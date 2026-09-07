@@ -770,6 +770,24 @@ const _hlVerifier = new HLVerifier({
   confirmTimeoutMs: 90_000,                // polls are seconds apart; give the candle tier a window
 });
 
+/* First finite number among the candidates, or null.
+ *
+ * Added 2026-09-02. `_updateOptHL` guards its OI write with
+ * `if (Number.isFinite(Number(oi)))` so that an unknown OI leaves the stored
+ * value alone — but every caller wrote `Number(leg.oi || 0)`, which is finite
+ * whether or not the feed supplied anything. The guard was correct and every
+ * caller disarmed it, so an absent OI was stored as 0 and reached the Buy Low
+ * page as "no open interest" on all 72 rows, while the OI analysis on the same
+ * rows showed millions. Absent has to stay absent all the way in. */
+const _numOrNull = (...vals) => {
+  for (const v of vals) {
+    if (v === null || v === undefined || v === '') continue;
+    const n = Number(v);
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+};
+
 function _updateOptHL(inst, strike, type, ltp, quoteHigh = 0, quoteLow = 0, oi = null, changeOI = null, meta = null) {
   // Before 09:15 Dhan may carry the previous session's option OHLC.
   // Today's candle reconciliation handles historical/after-close values.
@@ -960,7 +978,7 @@ function _persistOptCandles() {
 // untouched — they are already whole files.
 function _restoreOptCandles() {
   const day = _istDateStr();
-  let keys = 0, bars = 0;
+  let keys = 0, bars = 0, restoredHL = 0;
   try {
     const file = require('path').join(_optCandDir, `${day}.json`);
     if (!require('fs').existsSync(file)) return;
@@ -977,8 +995,55 @@ function _restoreOptCandles() {
         bars++;
       }
       if (m.size) { _optMin.set(key, { day, bars: m }); keys++; }
+
+      /* Restore the SESSION HIGH/LOW too, not just the candles.
+       *
+       * Until 2026-09-03 this loop rebuilt `_optMin` and left `_optHL` empty, so
+       * after any restart the chart showed the whole day while the Buy Low page
+       * showed only the range seen SINCE the restart. Measured immediately after
+       * a restart today: 58 low and 55 high disagreements against these same
+       * candles across 128 strikes, and 8 strikes reporting low > high — which is
+       * impossible from ticks alone and is what a half-restored record looks like.
+       *
+       * The extremes come from the candles' own h/l, which is the same data the
+       * verification endpoint compares against, so the two cannot drift apart. */
+      const parts = String(key).split('|');           // INST|STRIKE|TYPE
+      if (parts.length === 3 && _optHL[parts[0]] instanceof Map) {
+        let hi = -Infinity, lo = Infinity, hiAt = 0, loAt = 0, lastP = null, lastT = 0;
+        for (const [t, b] of m) {
+          if (b[1] > hi) { hi = b[1]; hiAt = t; }
+          if (b[2] < lo) { lo = b[2]; loAt = t; }
+          if (t >= lastT) { lastT = t; lastP = b[3]; }
+        }
+        if (Number.isFinite(hi) && Number.isFinite(lo) && hi >= lo) {
+          const hlKey = _optHLKey(parts[1], parts[2]);
+          const prev = _optHL[parts[0]].get(hlKey);
+          /* Never narrow a record that is already wider — a restore must only
+             ever ADD what was lost. */
+          _optHL[parts[0]].set(hlKey, {
+            date: day,
+            high: prev && prev.date === day ? Math.max(prev.high, hi) : hi,
+            low: prev && prev.date === day ? Math.min(prev.low, lo) : lo,
+            highAt: hiAt, lowAt: loAt,
+            highPath: (prev && prev.date === day && prev.highPath) || [],
+            lowPath: (prev && prev.date === day && prev.lowPath) || [],
+            tickPath: (prev && prev.date === day && prev.tickPath && prev.tickPath.length)
+              ? prev.tickPath
+              : (lastP != null ? [{ t: lastT, at: lastT, p: lastP }] : []),
+            restoredFromCandles: true,
+          });
+          /* Seed the VERIFIER too. rec.high/low only ever move on a confirmed
+             extreme, so a restored store with an empty verifier is thrown away
+             on the first live tick — the restore would have looked like it
+             worked and changed nothing. */
+          try { _hlVerifier.seed(`${parts[0]}:${parts[1]}${parts[2]}`, { high: hi, low: lo, highAt: hiAt, lowAt: loAt }); }
+          catch (e) { console.warn(`[opt-hl] verifier seed failed for ${key}: ${e.message}`); }
+          restoredHL++;
+        }
+      }
     }
     if (keys) console.log(`[opt-candles] restored ${bars} bars across ${keys} strikes from ${day} — the session continues instead of restarting`);
+    if (restoredHL) console.log(`[opt-hl] rebuilt session high/low for ${restoredHL} strikes from the candles — a restart no longer narrows the day's range`);
   } catch (e) {
     // A torn file must not stop the boot; it means today starts fresh, and saying
     // so is the point — silence here is what hid the missing mornings.
@@ -1295,7 +1360,7 @@ function _withLegHistory(inst, strike, leg, type) {
   if (!leg) return null;
   const ltp = Number(leg.ltp || 0);
   _updateOptHL(inst, strike, type, ltp, Number(leg.high || 0), Number(leg.low || 0),
-    Number(leg.oi || 0), Number(leg.changeOI || 0),
+    _numOrNull(leg.oi), _numOrNull(leg.changeOI),
     { bid: leg.bid, ask: leg.ask, volume: leg.volume });
   const hl = _getOptHL(inst, strike, type) || {};
   const sessionHigh = Number(hl.high || 0) || null;
@@ -2590,7 +2655,12 @@ app.get('/api/dhan/login', async (req, res) => {
     }
     res.redirect(`https://auth.dhan.co/login/consentApp-login?consentAppId=${j.consentAppId}`);
   } catch (err) {
-    res.status(500).send(`generate-consent failed: ${err.message}`);
+    /* Upstream failed us, we did not fail. The check two lines above already
+       answers 502 when Dhan replies with an error object; a malformed or empty
+       body is the same class of event and gets the same status. A 500 here sends
+       the operator hunting through this codebase for a fault that is at
+       auth.dhan.co — which is exactly what it did until 2026-09-02. */
+    res.status(502).send(`generate-consent failed upstream at auth.dhan.co: ${err.message}`);
   }
 });
 
@@ -2850,7 +2920,7 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
       if (!leg) return {};
       const ltp = Number(leg.ltp || 0);
       _updateOptHL(inst, strike, type, ltp, Number(leg.high || 0), Number(leg.low || 0),
-        Number(leg.oi || 0), Number(leg.changeOI || 0),
+        _numOrNull(leg.oi), _numOrNull(leg.changeOI),
         { bid: leg.bid, ask: leg.ask, volume: leg.volume });
       const hl = _getOptHL(inst, strike, type) || {};
       // Black-Scholes fill (FREE, no extra API): Upstox leaves IV/greeks at 0 on many
@@ -2867,7 +2937,34 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
       // expires Thursday), giving T = 5 days on expiry morning when the truth was 0.5.
       // `inst` is an argument, not instance state — this analyzer is a shared singleton.
       const fallback = bsm || optionAnalyzer.calculateGreeks(strike, type, spot, inst);
-      const metric = (name) => { const v = Number(leg[name]); return (Number.isFinite(v) && v !== 0) ? v : Number(fallback[name] || 0); };
+      /* Greek provenance, per Greek — not one label for all four.
+       *
+       * Measured 2026-09-02 on a live NIFTY chain, 166 legs: 91 had all four
+       * from the vendor, 2 had none, and 73 — 44% — were MIXED. A single
+       * `greekSource` string would have been false on nearly half the rows.
+       * The vendor supplies delta on 164 of 166 legs but gamma on only 91, so
+       * the mix is systematic, not noise.
+       *
+       * `null` is the third answer and it is a real one: neither the vendor nor
+       * the model produced a value. The number returned in that case is still 0
+       * — see the note below — so the marker is the only thing that tells a
+       * reader that the 0 is an absence rather than a measurement. */
+      const gsrc = {};
+      const metric = (name) => {
+        const v = Number(leg[name]);
+        if (Number.isFinite(v) && v !== 0) { gsrc[name] = 'feed'; return v; }
+        const f = Number(fallback[name]);
+        if (Number.isFinite(f) && f !== 0) { gsrc[name] = 'model'; return f; }
+        /* KNOWN DEFECT, left alone deliberately: an unavailable Greek is
+           reported as 0, which is indistinguishable from a true 0. Changing it
+           to null is the right fix and it is a behaviour change for every chart
+           and engine that reads these, so it is not being made inside a commit
+           about provenance. The marker below at least makes it detectable. */
+        gsrc[name] = null;
+        return 0;
+      };
+      const greeks = { delta: metric('delta'), gamma: metric('gamma'),
+                       theta: metric('theta'), vega: metric('vega') };
       return {
         ...leg,
         ltp,
@@ -2878,10 +2975,17 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
         volume: Number(leg.volume || 0),
         iv,
         ivSource: (Number(leg.iv || 0) <= 0 && iv > 0) ? 'bsm' : 'feed',
-        delta: metric('delta'),
-        gamma: metric('gamma'),
-        theta: metric('theta'),
-        vega: metric('vega')
+        ...greeks,
+        /* Read these before trusting the four numbers above. 'feed' is an
+           observation, 'model' is a Black-Scholes output computed here from a
+           solved IV, and null means neither existed. `ivSource` has marked IV
+           this way since the beginning; the Greeks went unmarked until
+           2026-09-02, which meant a model output and a market observation
+           reached every consumer wearing the same name. */
+        deltaSrc: gsrc.delta,
+        gammaSrc: gsrc.gamma,
+        thetaSrc: gsrc.theta,
+        vegaSrc: gsrc.vega
       };
     };
 
@@ -4934,7 +5038,37 @@ app.post('/api/pop/auto-paper', express.json(), async (req, res) => {
       .join(',');
     const autoKey = String(b.alertId || `${day}|${inst}|${legKey}`).slice(0, 200);
     const source = String(b.source || 'pine-pop-seller').slice(0, 48);
+
+    /* The same structure arriving twice. The instrument guard at the top of this
+       route catches the common case — anything open for this instrument skips —
+       so this catches the two it does not: a re-fired alert after the first
+       structure has CLOSED, and two requests that both read an empty book. */
+    const dup = popSeller.openByAutoKey(autoKey);
+    if (dup.length) {
+      return res.json({ ok: false, action: 'DUPLICATE', inst, autoKey,
+        reason: `autoKey already has ${dup.length} open position(s)`,
+        existingIds: dup.map((p) => p.id) });
+    }
+
+    /* EVERY leg is validated before ANY leg opens.
+       Before 2026-09-02 this loop opened legs one at a time and returned 403
+       BLOCKED on the first refusal — leaving the legs that had already opened in
+       the book. A two-leg strangle became a naked short while the caller was
+       told nothing had happened. Validation is now separated from opening. */
+    const plan = structure.legs.map((leg) => ({
+      leg,
+      check: popSeller.validateSell({ inst, premium: leg.premium, lot: structure.lot, tradeMode: 'paper', autoKey }),
+    }));
+    const bad = plan.filter((p) => !p.check.ok);
+    if (bad.length) {
+      return res.status(403).json({ ok: false, action: 'BLOCKED', inst, autoKey,
+        reason: `${bad.length} of ${plan.length} legs cannot be opened; nothing was opened`,
+        legs: bad.map((p) => ({ type: p.leg.type, strike: p.leg.strike, reason: p.check.reason })) });
+    }
+
+    const structureId = `${autoKey}#${Date.now().toString(36)}`;
     const positions = [];
+    let legIndex = 0;
     for (const leg of structure.legs) {
       const action = String(leg.action).toUpperCase() === 'BUY' ? 'BUY_' : 'SELL_';
       const result = popSeller.sellPoP({
@@ -4944,17 +5078,45 @@ app.post('/api/pop/auto-paper', express.json(), async (req, res) => {
         type: leg.type,
         premium: leg.premium,
         lot: structure.lot,
+        structureId,
+        legIndex: legIndex++,
+        legCount: structure.legs.length,
+        /* The builder is named buildIronCondor and returns two uncovered short
+           legs. That mislabel is already recorded in the module's health verdict,
+           on pop.html and in pop-seller.test.js — but none of it reached the
+           ledger, so a naked short landed in the book with nothing saying so.
+           A warning that lives only on a screen does not survive into the record. */
+        definedRisk: structure.definedRisk === true,
+        /* The legs of ONE structure share the key on purpose — that is what the
+           key is for. Only a SECOND structure under the same key is a duplicate,
+           and that was refused above. */
+        allowDuplicateAutoKey: true,
         pop: leg.pop,
         tradeMode: 'paper',
         source,
         auto: true,
         autoKey
       });
-      if (!result.ok) return res.status(403).json({ ok: false, action: 'BLOCKED', inst, reason: result.reason });
+      /* Validation said every leg could open, so reaching here means something
+         changed underneath us. Whatever opened is unwound before answering —
+         the one thing that must never happen is a half-open structure sitting
+         in the book behind a response that says BLOCKED. */
+      if (!result.ok) {
+        const undone = popSeller.unwindStructure(structureId, `leg ${legIndex} refused: ${result.reason}`);
+        return res.status(409).json({ ok: false, action: 'PARTIAL_UNWOUND', inst, autoKey, structureId,
+          reason: result.reason,
+          openedThenUnwound: undone.ids,
+          note: 'nothing is left open; the unwound rows stay in the book marked UNWOUND' });
+      }
       positions.push(result.position);
     }
 
-    res.json({ ok: true, action: 'PAPER_OPEN', inst, spot: +Number(spot).toFixed(2), minPoP, effectiveMinPoP: marketProfile.minPoP, marketProfile, autoKey, positions });
+    res.json({ ok: true, action: 'PAPER_OPEN', inst, spot: +Number(spot).toFixed(2), minPoP,
+      effectiveMinPoP: marketProfile.minPoP, marketProfile, autoKey, structureId,
+      structureType: structure.structureType || null,
+      definedRisk: structure.definedRisk === true,
+      riskNote: structure.riskNote || null,
+      positions });
   } catch (e) {
     res.status(500).json({ ok: false, action: 'ERROR', inst, error: e.message });
   }
@@ -6797,7 +6959,11 @@ app.get('/api/execution/status', (req, res) => {
 let _calibCache = { at: 0, val: null };
 function _calibrationStatus() {
   if (_calibCache.val && Date.now() - _calibCache.at < 60_000) return _calibCache.val;
-  const val = calibrateFile(path.join(__dirname, 'data', 'ai-agents-trades.json'), {
+  /* require('path') inline, the way the rest of this file does it. There is no
+   * module-level `path` binding here — the bare `path.join` that used to be on
+   * this line threw a ReferenceError on every /api/readiness call, and the page
+   * showed a 500 rather than its blockers. */
+  const val = calibrateFile(require('path').join(__dirname, 'data', 'ai-agents-trades.json'), {
     predictedOf: (x) => x.probability,
     outcomeOf: (x) => (x.exitAt != null && Number.isFinite(Number(x.pnl))) ? Number(x.pnl) > 0 : null,
   });
@@ -6999,6 +7165,8 @@ app.post('/api/execution/enable', (req, res) => {
    No auth-sensitive data, no broker call, no rate limit to respect — this is an
    in-memory search over a local file, so it can answer on every keystroke. */
 const stockUniverse = require('./stock-universe');
+const watchlists = require('./watchlists');
+const investingPro = require('./investing-pro');
 
 app.get('/api/stock/search', (req, res) => {
   try {
@@ -7013,6 +7181,172 @@ app.get('/api/stock/search', (req, res) => {
 });
 
 app.get('/api/stock/universe/status', (req, res) => res.json({ ok: true, ...stockUniverse.status() }));
+
+/* ==================== NAMED STOCK WATCHLISTS ====================
+ *
+ * Note the name: /api/watchlists, plural. /api/watchlist (singular) already
+ * exists and is an option-chain strike view for a single instrument — a
+ * different thing entirely. Two routes one character apart is not ideal, but
+ * renaming the older one would break the pages that call it, and a rename is a
+ * worse trade than a comment.
+ *
+ * Symbols are checked against the stock universe. `bySymbol` is wrapped in a
+ * `.has()` so it satisfies the same interface the module's tests use with a Set.
+ *
+ * The four mutating routes below are NOT on the route-guard allowlist, so the
+ * guard gates them automatically — gate by shape, not by hand. That was a choice
+ * against convenience: an exemption would have let a phone edit watchlists while
+ * CONTROL_TOKEN is blank, and widening what is reachable without a credential to
+ * save a click is the trade that leaves a hole nobody remembers making. From the
+ * browser on this machine the calls are loopback and pass.
+ */
+const _knownSymbols = { has: (s) => !!stockUniverse.bySymbol(s) };
+
+/** Send a refusal as 400 with its reason, or the store as 200. */
+function _wlReply(res, result) {
+  if (result.ok) return res.json({ ok: true, lists: result.store.lists });
+  /* A corrupt store is not the caller's fault and is not fixed by retrying, so it
+   * is a 500 with an operator action — not a 400 that reads as "bad input". */
+  return res.status(result.corrupt ? 500 : 400).json({ ok: false, reason: result.reason });
+}
+
+app.get('/api/watchlists', (_req, res) => {
+  const read = watchlists.load();
+  if (!read.ok) return res.status(500).json({ ok: false, reason: read.reason, corrupt: true });
+  res.json({ ok: true, lists: read.store.lists, limits: watchlists.LIMITS });
+});
+
+app.post('/api/watchlists', (req, res) =>
+  _wlReply(res, watchlists.mutate((s) => watchlists.createList(s, req.body?.name))));
+
+app.patch('/api/watchlists/:id', (req, res) =>
+  _wlReply(res, watchlists.mutate((s) => watchlists.renameList(s, req.params.id, req.body?.name))));
+
+app.delete('/api/watchlists/:id', (req, res) =>
+  _wlReply(res, watchlists.mutate((s) => watchlists.deleteList(s, req.params.id))));
+
+app.post('/api/watchlists/:id/symbols', (req, res) =>
+  _wlReply(res, watchlists.mutate((s) =>
+    watchlists.addSymbol(s, req.params.id, req.body?.symbol, { known: _knownSymbols }))));
+
+app.delete('/api/watchlists/:id/symbols/:symbol', (req, res) =>
+  _wlReply(res, watchlists.mutate((s) =>
+    watchlists.removeSymbol(s, req.params.id, req.params.symbol))));
+
+/* ProPicks rows for a batch of symbols, so a watchlist page makes one call
+ * instead of one per row. A symbol with no ProPicks row comes back with
+ * ok:false and its reason — never as an empty row, which on screen is
+ * indistinguishable from a row whose numbers are all zero. */
+/* Live quotes for a watchlist, in one call.
+ *
+ * Yahoo's quote() takes an array, so N symbols cost one request rather than N.
+ * Three things this route refuses to do:
+ *
+ *   - Return 0 for a symbol it could not price. A zero renders as a number and
+ *     reads as "this stock is worth nothing". Missing comes back ok:false with a
+ *     reason, and the page prints the reason.
+ *   - Present a stale price as a live one. `marketState` is passed through
+ *     verbatim, so the page can say "last close" on a Sunday instead of showing
+ *     Friday's number as if it were ticking.
+ *   - Hide a partial answer. `asked` and `answered` are both reported, so a
+ *     batch that silently dropped half the list is visible rather than looking
+ *     like a short watchlist.
+ */
+app.get('/api/watchlists/quotes', async (req, res) => {
+  const symbols = String(req.query.symbols || '')
+    .split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 250);
+  if (!symbols.length) return res.json({ ok: true, quotes: {}, asked: 0, answered: 0 });
+
+  const quotes = {};
+  try {
+    const YahooFinance = require('yahoo-finance2').default;
+    const yf = new YahooFinance({ suppressNotices: ['ripHistorical', 'yahooSurvey'] });
+
+    /* A quote is only usable if it agrees with itself. Measured 2026-09-01:
+       INDIGRID.NS returned 140.06 while reporting its own 52-week low as 161.01
+       — a price below its own floor, which cannot happen. The same trust on
+       INDIGRID.BO returned 174.88 inside a range of 161.8–180.96. Without this
+       check the page showed a real symbol at a price 20% under the truth, and
+       nothing about it looked wrong. */
+    const shape = (r, exchange) => {
+      const price = Number(r.regularMarketPrice);
+      if (!(price > 0)) return null;                 // no price is not a price of zero
+      const lo = Number(r.fiftyTwoWeekLow), hi = Number(r.fiftyTwoWeekHigh);
+      const contradicts = Number.isFinite(lo) && Number.isFinite(hi) &&
+                          (price < lo * 0.999 || price > hi * 1.001);
+      if (contradicts) return { contradicts, lo, hi, price, exchange };
+      return {
+        ok: true, price, exchange,
+        change: Number(r.regularMarketChange ?? 0),
+        changePct: Number(r.regularMarketChangePercent ?? 0),
+        dayHigh: Number(r.regularMarketDayHigh) || null,
+        dayLow: Number(r.regularMarketDayLow) || null,
+        prevClose: Number(r.regularMarketPreviousClose) || null,
+        wk52Low: Number.isFinite(lo) ? lo : null,
+        wk52High: Number.isFinite(hi) ? hi : null,
+        /* REGULAR means the number is ticking. Anything else means it is the
+           last print, and the page must say so. */
+        marketState: r.marketState || null,
+        at: r.regularMarketTime ? new Date(r.regularMarketTime).toISOString() : null,
+        currency: r.currency || null,
+      };
+    };
+
+    const pull = async (suffix, wanted) => {
+      const of = new Map(wanted.map((s) => [`${s}${suffix}`, s]));
+      const raw = await _withTimeout(
+        yf.quote([...of.keys()], undefined, { validateResult: false }),
+        Math.max(QUOTE_TIMEOUT_MS, 8000), `Yahoo watchlist quotes ${suffix}`);
+      const out = new Map();
+      for (const r of (Array.isArray(raw) ? raw : [raw]).filter(Boolean)) {
+        const sym = of.get(r.symbol);
+        if (sym) out.set(sym, shape(r, suffix === '.NS' ? 'NSE' : 'BSE'));
+      }
+      return out;
+    };
+
+    const nse = await pull('.NS', symbols);
+    /* Only the symbols NSE could not answer honestly are asked of BSE, so the
+       normal case still costs one request. */
+    const retry = symbols.filter((s) => !nse.get(s)?.ok);
+    const bse = retry.length ? await pull('.BO', retry).catch(() => new Map()) : new Map();
+
+    for (const s of symbols) {
+      const a = nse.get(s), b = bse.get(s);
+      if (a?.ok) { quotes[s] = a; continue; }
+      if (b?.ok) { quotes[s] = b; continue; }
+      const bad = a?.contradicts ? a : (b?.contradicts ? b : null);
+      if (bad) {
+        quotes[s] = { ok: false, reason:
+          `quote refused: ${bad.exchange} reported ${bad.price} against its own 52-week range ${bad.lo}–${bad.hi}, which cannot both be true` };
+      }
+    }
+  } catch (e) {
+    /* One failed batch is one failed batch — every symbol is unknown, and none
+       of them is zero. The page shows the reason on each row. */
+    for (const s of symbols) quotes[s] = { ok: false, reason: `quote lookup failed: ${e.message}` };
+    return res.json({ ok: true, quotes, asked: symbols.length, answered: 0, batchFailed: true });
+  }
+
+  for (const s of symbols) {
+    if (!quotes[s]) quotes[s] = { ok: false, reason: 'no quote returned for this symbol' };
+  }
+  res.json({
+    ok: true, quotes, asked: symbols.length,
+    answered: Object.values(quotes).filter((q) => q.ok).length,
+  });
+});
+
+app.get('/api/propicks/rows', (req, res) => {
+  const symbols = String(req.query.symbols || '')
+    .split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).slice(0, 250);
+  const rows = {};
+  for (const s of symbols) {
+    try { rows[s] = investingPro.forSymbol(s); }
+    catch (e) { rows[s] = { ok: false, symbol: s, reason: `lookup failed: ${e.message}` }; }
+  }
+  res.json({ ok: true, rows, covered: Object.keys(rows).length });
+});
 
 /* The whole list, once, for the browser page to filter locally.
    5,798 rows is small enough to send in one response and filter client-side;
@@ -8501,7 +8835,7 @@ app.get('/api/option-chain-full', async (req, res) => {
         const ltp       = Number(leg.ltp || 0);
         const prevClose = Number(leg.prevClose || leg.close || 0);
         const chng      = prevClose ? ltp - prevClose : 0;
-        _updateOptHL(inst, strike, type, ltp, 0, 0, Number(leg.oi || 0), Number(leg.changeOI || 0),
+        _updateOptHL(inst, strike, type, ltp, 0, 0, _numOrNull(leg.oi), _numOrNull(leg.changeOI),
           { bid: leg.bid, ask: leg.ask, volume: leg.volume });
         const hl = _getOptHL(inst, strike, type) || {};
         const pathOut = (arr) => (arr || []).map(e => ({ time: fmtT(e.t), price: +e.p.toFixed(2), ts: e.t, tier: e.tier || null }));
@@ -8709,7 +9043,25 @@ function _sellHighPlanForLowLeg({ last, low, high }) {
   const final = +(lo + (hi - lo) * 0.9).toFixed(2);
   const stop = +(Math.max(0.05, lo * 0.98).toFixed(2));
   const reward = Math.max(0, final - now);
-  const risk = Math.max(0.01, now - stop);
+  const rawRisk = now - stop;
+  const risk = Math.max(0.01, rawRisk);
+
+  /* The stop sits 2% under the day low. When the option is AT its low — which is
+     exactly what this page selects for — risk becomes 2% of the price and the
+     ratio explodes: measured 2026-09-02, the six rows sitting at their low showed
+     R:R between 25 and 34 on stops 2.0% away, against a median of 1.7 on stops
+     12% away across the same 72 rows.
+     The arithmetic is right and the number is not usable: a stop two percent from
+     entry on an option is inside the day's own movement, so it is the same class
+     of claim as a backtest that assumes a fill at its trigger. It is reported with
+     the two facts that make it readable rather than silently rescaled — rescaling
+     would be inventing a stop nobody chose. */
+  const stopDistancePct = now > 0 ? +((now - stop) / now * 100).toFixed(2) : null;
+  const dayRangePct = lo > 0 ? +((hi - lo) / lo * 100).toFixed(2) : null;
+  const shareOfDayRange = (stopDistancePct != null && dayRangePct > 0)
+    ? +(stopDistancePct / dayRangePct * 100).toFixed(1) : null;
+  const riskFloored = rawRisk < 0.01;
+
   return {
     sellPlan: {
       target1: t1,
@@ -8717,7 +9069,18 @@ function _sellHighPlanForLowLeg({ last, low, high }) {
       finalTarget: final,
       stop,
       rewardRisk: +(reward / risk).toFixed(2),
-      basis: '40% / 70% / 90% recovery toward the recorded day high',
+      stopDistancePct,
+      dayRangePct,
+      /* The stop expressed against the movement this option has ALREADY shown
+         today. Small here means the stop is inside today's own noise. */
+      stopAsShareOfDayRangePct: shareOfDayRange,
+      riskFloored,
+      rrCaveat: riskFloored
+        ? 'R:R is not meaningful — the risk leg was floored at ₹0.01, so the ratio is an artefact of the floor.'
+        : (shareOfDayRange != null && shareOfDayRange < 15)
+          ? `R:R is arithmetic only — the stop is ${stopDistancePct}% away, which is ${shareOfDayRange}% of the ${dayRangePct}% range this option has already covered today. A stop inside the day's own movement is likely to be hit by noise.`
+          : null,
+      basis: '40% / 70% / 90% recovery toward the recorded day high; stop 2% below the recorded day low',
       paperOnly: true,
     },
   };
@@ -8758,7 +9121,26 @@ function _trackOptLowResearchOutcome(row) {
   if (!['STRONG_START', 'START', 'WATCH', 'AVOID'].includes(status)) return null;
   const day = row.date || _istDateStr();
   const lowAt = Number(row.lowAt || 0);
-  const id = [day, row.inst, row.strike, row.type, lowAt || 'nolow', status].join('|');
+  /* The id must NOT contain the signal.
+   *
+   * It used to end in `status`, and the status is a field that CHANGES: a leg
+   * that rises off its low stops being START, becomes WATCH, then AVOID. Each
+   * change minted a NEW id, and the previous record was never touched again —
+   * so it stayed PENDING for ever.
+   *
+   * Measured 2026-09-07 over 1,000 recorded signals: 55 contracts had their
+   * record split this way, always in the same direction —
+   *
+   *     23800PE  →  AVOID:TARGET1  |  START:PENDING
+   *
+   * The tracker therefore resolved the setups that sat still and abandoned the
+   * ones that moved: START 0 of 15 resolved, WATCH 0 of 67, AVOID 376 of 917.
+   * Any accuracy read off that ledger measured survivorship, not skill.
+   *
+   * The identity is now the contract and the low it formed against; the signal
+   * rides along as a mutable field, and `signalHistory` keeps every value the
+   * row has held so a later reader can still ask what it was called at entry. */
+  const id = [day, row.inst, row.strike, row.type, lowAt || 'nolow'].join('|');
   const doc = _readOptLowOutcomes();
   if (!Array.isArray(doc.rows)) doc.rows = [];
   let rec = doc.rows.find(x => x.id === id);
@@ -8782,6 +9164,33 @@ function _trackOptLowResearchOutcome(row) {
       oiMix: row.oiMix,
       retestStatus: row.retest?.retestStatus || null,
       sellPlan: row.sellPlan || null,
+      /* Context that only exists at the moment of the signal. It was all being
+         dropped, so every question about WHY a call worked had to be re-derived
+         from prices afterwards — and some of it cannot be.
+         `fromLowPct` is the one that matters most: docs/111 measured on 465,400
+         contract-days that entering 5% above the low keeps 77% of the available
+         edge and 40% above keeps none. Without it stored, that curve can only be
+         checked in aggregate, never against the call that was actually made. */
+      fromLowPct: Number.isFinite(Number(row.fromLowPct)) ? +Number(row.fromLowPct).toFixed(2) : null,
+      posInRange: Number.isFinite(Number(row.pos)) ? +Number(row.pos).toFixed(1) : null,
+      dayRangePct: Number.isFinite(Number(row.rangePct)) ? +Number(row.rangePct).toFixed(2) : null,
+      /* Days to expiry decides which instrument this really is: docs/105 measured
+         56.6% of expiry-day near-ATM options closing at their own low against
+         19.0% at 14+ days. Averaging those is averaging a lottery with a grind. */
+      /* The Instrument Registry is the single source of truth for expiry —
+         pop-seller once had NIFTY and SENSEX weekdays swapped by hardcoding
+         them, so nothing here computes an expiry of its own. Unknown stays null;
+         a guessed DTE would put every row in the wrong bucket.
+         No try/catch: the registry is fail-closed and returns null for an
+         unknown, empty or missing instrument. Wrapping it would have added a
+         silent catch to guard against something that cannot happen. */
+      dte: (() => {
+        const e = instrumentRegistry.nextExpiry(row.inst);
+        return e ? Math.round((new Date(e) - new Date(day)) / 86400000) : null;
+      })(),
+      trapFlags: Array.isArray(row.trapFlags) ? row.trapFlags.slice(0, 6) : null,
+      liquidityStatus: row.liquidity?.status || null,
+      spreadPct: Number.isFinite(Number(row.liquidity?.spreadPct)) ? +Number(row.liquidity.spreadPct).toFixed(2) : null,
       paperOnly: true,
       status: resolved.status,
       reason: resolved.reason,
@@ -8795,6 +9204,14 @@ function _trackOptLowResearchOutcome(row) {
     rec.setupScore = row.setupScore;
     rec.probability = row.buyStartProbability;
     rec.retestStatus = row.retest?.retestStatus || rec.retestStatus || null;
+    /* The signal now moves on a record instead of forking it. `signal` is what
+       it was called FIRST — that is the call the research is judging — and
+       `signalNow` is where it has drifted to. Overwriting `signal` would quietly
+       relabel a START that failed as the AVOID it became. */
+    if (rec.signal !== status) {
+      rec.signalNow = status;
+      rec.signalHistory = (rec.signalHistory || [rec.signal]).concat(status).slice(-8);
+    }
     rec.status = resolved.status;
     rec.reason = resolved.reason;
   }
@@ -9116,7 +9533,7 @@ app.get('/api/opt-at-low', (req, res) => {
       const outRow = {
         inst, strike, type, last, high, low,
         date: today,
-        oi: Number(rec.oi || 0), changeOI: Number(rec.changeOI || 0),
+        oi: _numOrNull(rec.oi), changeOI: _numOrNull(rec.changeOI),
         highAt: rec.highAt || null, lowAt: rec.lowAt || null,
         points: +(high - low).toFixed(2),
         rangePct: +rangePct.toFixed(2),
@@ -9171,6 +9588,268 @@ app.get('/api/opt-at-low', (req, res) => {
       rows,
     });
   } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ── /api/opt-at-low/verify — is the page's data TRUE? ────────────────────────
+ *
+ * The `TRUTH` column already on the page is SELF-REFERENTIAL: it asks whether a
+ * high arrived after the latest low inside the same tracker. A tracker that
+ * recorded the wrong low would still answer that question happily.
+ *
+ * This asks a different question, the one that actually deserves the word
+ * verify: does an INDEPENDENT source agree? The 1-minute option candles in
+ * data/opt-candles are written by a separate path from the H/L tracker, so
+ * comparing the two is a real cross-check — the same method that caught a vendor
+ * quoting INDIGRID 20% below its own 52-week low.
+ *
+ * Three verdicts, never merged:
+ *   VERIFIED      an independent source was read and it agrees
+ *   MISMATCH      it was read and it disagrees — the rows are named
+ *   UNVERIFIABLE  there is nothing to compare against
+ *
+ * UNVERIFIABLE is the important one. No candle file must never render as a tick.
+ */
+/* One option tick. Below this, a percentage is arithmetic rather than a
+   disagreement — the exchange cannot quote a difference smaller than it. */
+const TICK = 0.05;
+
+app.get('/api/opt-at-low/verify', (req, res) => {
+  const inst = String(req.query.inst || 'NIFTY').toUpperCase();
+  const tolPct = Math.max(0.1, Number(req.query.tolPct) || 2);
+  const day = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const out = {
+    ok: true, inst, tradingDay: day, tolerancePct: tolPct,
+    checkedAt: new Date().toISOString(),
+  };
+  try {
+    const fs2 = require('fs');
+    const file = require('path').join(_optCandDir, `${day}.json`);
+
+    // ── internal consistency first: it needs no second source ──
+    /* _optHL[inst] is a Map keyed "<strike>_<TYPE>", and the record carries
+       neither strike nor type — they live only in the key. Object.values() on a
+       Map returns [], which would have made this panel report "nothing tracked"
+       instead of failing, and a verification panel that quietly finds nothing is
+       worse than no panel at all. */
+    const store = _optHL[inst] instanceof Map ? _optHL[inst] : new Map();
+    const rows = [];
+    for (const [key, r] of store) {
+      if (!r || r.date !== day) continue;
+      const [strike, type] = String(key).split('_');
+      rows.push({ ...r, strike: Number(strike), type, key });
+    }
+    /* Did the boot-time restore actually reach these records? Without this the
+       previous round of fixes could only be judged by whether the mismatch count
+       moved, which is the least informative signal available. */
+    const restoredFromCandles = rows.filter((r) => r.restoredFromCandles).length;
+    const impossible = [];
+    for (const r of rows) {
+      const lo = Number(r.low), hi = Number(r.high);
+      const last = Number(r.tickPath && r.tickPath.length ? r.tickPath[r.tickPath.length - 1].p : NaN);
+      if (Number.isFinite(lo) && Number.isFinite(hi) && lo > hi) impossible.push({ k: r.key, why: `low ${lo} > high ${hi}` });
+      else if (Number.isFinite(last) && Number.isFinite(lo) && last < lo - 0.001) impossible.push({ k: r.key, why: `last ${last} below its own low ${lo}` });
+      else if (Number.isFinite(last) && Number.isFinite(hi) && last > hi + 0.001) impossible.push({ k: r.key, why: `last ${last} above its own high ${hi}` });
+    }
+
+    if (!fs2.existsSync(file)) {
+      return res.json({ ...out, verdict: 'UNVERIFIABLE',
+        reason: `no option candles for ${day} — there is nothing to compare the tracker against`,
+        tracked: rows.length, internalImpossible: impossible.length, impossible: impossible.slice(0, 10),
+        note: 'This is an absence of evidence, not a clean bill of health.' });
+    }
+
+    const series = JSON.parse(fs2.readFileSync(file, 'utf8')).series || {};
+    let checked = 0, lowMismatch = 0, highMismatch = 0, notInCandles = 0;
+    const detail = [];
+    for (const r of rows) {
+      const bars = series[`${inst}|${r.strike}|${r.type}`];
+      if (!Array.isArray(bars) || !bars.length) { notInCandles++; continue; }
+      checked++;
+      const cLow = Math.min(...bars.map((b) => b[3]));
+      const cHigh = Math.max(...bars.map((b) => b[2]));
+      const dl = cLow > 0 ? (Number(r.low) - cLow) / cLow * 100 : 0;
+      const dh = cHigh > 0 ? (Number(r.high) - cHigh) / cHigh * 100 : 0;
+      /* A percentage alone cries wolf on penny options: one tick (₹0.05) is 4.3%
+         of a ₹1.15 premium, so a single-tick difference would fail every time and
+         the panel would be ignored inside a week. A disagreement has to clear BOTH
+         the percentage and one tick to count. */
+      const beyond = (diffPct, tracker, candles) =>
+        Math.abs(diffPct) > tolPct && Math.abs(tracker - candles) > TICK;
+      if (beyond(dl, Number(r.low), cLow)) { lowMismatch++; detail.push({ k: `${r.strike}${r.type}`, field: 'low', tracker: +Number(r.low).toFixed(2), candles: +cLow.toFixed(2), diffPct: +dl.toFixed(1) }); }
+      if (beyond(dh, Number(r.high), cHigh)) { highMismatch++; detail.push({ k: `${r.strike}${r.type}`, field: 'high', tracker: +Number(r.high).toFixed(2), candles: +cHigh.toFixed(2), diffPct: +dh.toFixed(1) }); }
+    }
+
+    const bad = lowMismatch + highMismatch + impossible.length;
+    res.json({ ...out,
+      verdict: checked === 0 ? 'UNVERIFIABLE' : (bad === 0 ? 'VERIFIED' : 'MISMATCH'),
+      tracked: rows.length, crossChecked: checked, notInCandles, restoredFromCandles,
+      lowMismatch, highMismatch, internalImpossible: impossible.length,
+      detail: detail.slice(0, 20), impossible: impossible.slice(0, 10),
+      source: 'data/opt-candles — written by a separate path from the H/L tracker',
+      reason: checked === 0
+        ? 'the candle file exists but holds none of the tracked strikes'
+        : bad === 0
+          ? `${checked} strikes agree with the candles within ${tolPct}%`
+          : `${bad} disagreement(s) across ${checked} cross-checked strikes`,
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, verdict: 'UNVERIFIABLE', reason: `verification failed: ${e.message}` });
+  }
+});
+
+/* ── /api/opt-at-low/accuracy — accuracy resolved against a SECOND source ─────
+ *
+ * The ledger's own status field cannot be trusted for this. Its id used to carry
+ * the signal, so a setup that moved off its low minted a new record and the old
+ * one stayed PENDING for ever — measured 2026-09-07: START 0 of 15 resolved,
+ * AVOID 376 of 917. The ledger resolved what sat still and abandoned what moved.
+ *
+ * This re-resolves every recorded signal against the 1-minute option candles,
+ * which are written by a different path, and reports on ONE yardstick: did the
+ * trade reach +1R / +2R / +3R before its stop, where R is the entry-to-stop
+ * distance the signal itself recorded. Raw target-hit rates are not comparable
+ * across signal classes — measured the same day, AVOID's target1 sat 8.5% away
+ * and START's 20.9%, so the easier target won on arithmetic alone.
+ *
+ * A minute bar holding both the stop and a target does not say which came first.
+ * The STOP is assumed. Never the profitable outcome.
+ */
+
+/* Wilson score interval. A rate quoted without one hides its own sample size:
+   27% from 15 signals and 27% from 500 are different claims, and the charter
+   requires the difference to be visible. */
+function _wilson(hits, n, z = 1.96) {
+  if (!n) return null;
+  const p = hits / n, d = 1 + z * z / n;
+  const c = (p + z * z / (2 * n)) / d;
+  const m = (z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d;
+  return [Math.max(0, +((c - m) * 100).toFixed(0)), Math.min(100, +((c + m) * 100).toFixed(0))];
+}
+
+app.get('/api/opt-at-low/accuracy', (req, res) => {
+  try {
+    const A = require('./bt-signal-accuracy.js');
+    /* The project's safe reader, not a raw JSON.parse: a torn ledger must come
+       back as an empty list with a recovery attempt, not throw inside a route. */
+    const doc = require('./safe-write.js').readJsonSync(
+      require('path').join(__dirname, 'data', 'opt-low-outcomes.json'),
+      { fallback: { rows: [] }, onRecover: () => {} });
+    const rows = doc.rows || [];
+    const cache = new Map();
+    const by = {}, ctrl = {}, byDTE = {};
+    let unverifiable = 0;
+    for (const s of rows) {
+      const sp = s.sellPlan || {};
+      const entry = Number(s.entry), stop = Number(sp.stop);
+      if (!(entry > 0) || !Number.isFinite(stop) || stop >= entry) { unverifiable++; continue; }
+      const bars = A.bars(s.day, s.inst, s.strike, s.type, cache);
+      if (!Array.isArray(bars) || !bars.length) { unverifiable++; continue; }
+      const after = bars.filter((b) => b[0] >= (Number(s.openedAt) || 0));
+      if (!after.length) { unverifiable++; continue; }
+      const R = entry - stop;
+      const k = s.signal || 'UNKNOWN';
+      const a = (by[k] = by[k] || { n: 0, r1: 0, r2: 0, r3: 0, stopped: 0, flat: 0 });
+      a.n++;
+      let best = 0;
+      for (const [, , hi, lo] of after) {
+        if (lo <= stop) { best = -1; break; }              // stop first, always assumed
+        if (hi >= entry + 3 * R) { best = 3; break; }
+        if (hi >= entry + 2 * R) best = Math.max(best, 2);
+        else if (hi >= entry + R) best = Math.max(best, 1);
+      }
+      if (best === -1) a.stopped++;
+      else if (best === 0) a.flat++;
+      else { a.r1++; if (best >= 2) a.r2++; if (best >= 3) a.r3++; }
+
+      /* THE CONTROL the charter requires. Same contract, same day, same stop and
+         targets in R terms — but entered at a random minute instead of when the
+         detector fired. If the signal cannot beat this, the entry has no edge,
+         and "no edge" is an acceptable finding.
+         The generator is seeded off the row's own identity so the control is
+         reproducible: an unseeded control gives a different answer every call
+         and can be re-rolled until it flatters the signal. */
+      const seed = (String(s.id || '') + '|' + s.openedAt).split('')
+        .reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 7) >>> 0;
+      const pick = bars[seed % bars.length];
+      const cEntry = Number(pick && pick[4]);
+      if (cEntry > 0) {
+        const cAfter = bars.filter((b) => b[0] >= pick[0]);
+        const cStop = cEntry - R;                       // the SAME risk, not the same price
+        const c = (ctrl[k] = ctrl[k] || { n: 0, r1: 0, stopped: 0, flat: 0 });
+        c.n++;
+        let cb = 0;
+        for (const [, , hi, lo] of cAfter) {
+          if (lo <= cStop) { cb = -1; break; }
+          if (hi >= cEntry + R) { cb = 1; break; }
+        }
+        if (cb === -1) c.stopped++; else if (cb === 1) c.r1++; else c.flat++;
+      }
+
+      /* Days to expiry decides which instrument this is. docs/105: 56.6% of
+         expiry-day near-ATM options close at their own low against 19.0% at
+         14+ days. One blended number hides that completely. */
+      const d = Number.isFinite(Number(s.dte)) ? Number(s.dte) : null;
+      const bucket = d === null ? 'unknown' : d <= 0 ? '0 expiry' : d <= 2 ? '1-2' : d <= 6 ? '3-6' : d <= 13 ? '7-13' : '14+';
+      const bd = (byDTE[bucket] = byDTE[bucket] || { n: 0, r1: 0, stopped: 0 });
+      bd.n++; if (best === -1) bd.stopped++; else if (best >= 1) bd.r1++;
+    }
+    const days = [...new Set(rows.map((r) => r.day))].sort();
+    const pct = (v, n) => (n ? +(v / n * 100).toFixed(0) : null);
+    res.json({
+      ok: true,
+      source: 'data/opt-candles — a separate writer from the outcome ledger',
+      yardstick: 'reached +1R/+2R/+3R before the stop; R = entry − stop as recorded',
+      ambiguousRule: 'a bar holding both stop and target counts as the STOP',
+      sessions: days.length, days, signalsExamined: rows.length, unverifiable,
+      /* The charter refuses a headline built on a thin sample, so the gate is in
+         the payload rather than left to whoever renders it. */
+      gate: { minSessions: 20, minPerClass: 30 },
+      classes: Object.fromEntries(Object.entries(by).map(([k, a]) => {
+        const c = ctrl[k];
+        return [k, {
+          n: a.n, stoppedPct: pct(a.stopped, a.n), flatPct: pct(a.flat, a.n),
+          r1Pct: pct(a.r1, a.n), r2Pct: pct(a.r2, a.n), r3Pct: pct(a.r3, a.n),
+          /* The interval, not just the midpoint. */
+          r1CI: _wilson(a.r1, a.n),
+          /* And the control beside it. `edge` is the signal minus a random entry
+             on the same contract with the same risk — the number that decides
+             whether the detector is doing anything. A negative or
+             interval-overlapping edge means it is not. */
+          control: c ? { n: c.n, r1Pct: pct(c.r1, c.n), r1CI: _wilson(c.r1, c.n) } : null,
+          edgeVsRandomPct: c && c.n ? +((a.r1 / a.n - c.r1 / c.n) * 100).toFixed(0) : null,
+          sufficient: a.n >= 30 && days.length >= 20,
+        }];
+      })),
+      /* Same yardstick, sliced by how far the contract was from expiry. */
+      byDTE: Object.fromEntries(Object.entries(byDTE).map(([k, a]) => [k, {
+        n: a.n, r1Pct: pct(a.r1, a.n), stoppedPct: pct(a.stopped, a.n), r1CI: _wilson(a.r1, a.n),
+      }])),
+      controlNote: 'random entry = a randomly chosen minute of the same session on the same '
+        + 'contract, carrying the same risk in R. Seeded off the row id so it is reproducible.',
+      /* Step 6 — where a call DRIFTS to after it is made.
+         A gate whose STARTs turn into AVOID within minutes fires too early; one
+         whose STARTs stay START and still lose fires wrongly. Those are different
+         defects with different fixes, and a single accuracy number cannot tell
+         them apart. `signal` is the first label, `signalNow` the latest —
+         recorded from 2026-09-07, so older rows report as `stable` by absence
+         and are counted separately rather than assumed unchanged. */
+      migration: (() => {
+        const m = {};
+        for (const s of rows) {
+          const from = s.signal || 'UNKNOWN';
+          const to = s.signalNow || null;
+          const g = (m[from] = m[from] || { n: 0, stayed: 0, movedTo: {}, notTracked: 0 });
+          g.n++;
+          if (!('signalNow' in s) && !Array.isArray(s.signalHistory)) g.notTracked++;
+          else if (!to || to === from) g.stayed++;
+          else g.movedTo[to] = (g.movedTo[to] || 0) + 1;
+        }
+        return m;
+      })(),
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, reason: `accuracy could not be resolved: ${e.message}` });
+  }
 });
 
 app.get('/api/opt-at-low/outcomes', (req, res) => {
@@ -9333,8 +10012,8 @@ app.get('/api/watchlist', async (req, res) => {
       // option quotes don't carry intraday OHLC (ohlc.high/low come back empty),
       // so without this the watchlist Low/High columns stay 0 → render as "--".
       if (ltp > 0) _updateOptHL(inst, m.strike, m.type, ltp, 0, 0,
-        Number(d.oi ?? d.open_interest ?? c.oi ?? 0),
-        Number(d.changeOI ?? d.change_oi ?? c.changeOI ?? 0),
+        _numOrNull(d.oi, d.open_interest, c.oi),
+        _numOrNull(d.changeOI, d.change_oi, c.changeOI),
         {
           bid: Number(d.buy_price ?? d.best_bid_price ?? c.bid ?? 0),
           ask: Number(d.sell_price ?? d.best_ask_price ?? c.ask ?? 0),
@@ -9620,7 +10299,15 @@ app.get("/api/webhook/status", (_req, res) => {
   res.json({
     endpoint: 'POST /api/webhook/tradingview',
     tradeMode: process.env.TRADE_MODE || 'paper',
-    tradesToday,
+    /* `tradesToday` was a module-level `let` until the day-counter refactor
+       (see the note at the top of this file). The variable went; this route kept
+       reading it, so every call threw a ReferenceError and answered 500. Nothing
+       noticed, because nothing executed the route.
+       `count()` is used here rather than `_tradesToday()` on purpose: the gate
+       fails closed and returns MAX_SAFE_INTEGER when the store is unreadable,
+       which is right for a gate and nonsense on a status page. A display says
+       null when it does not know. */
+    tradesToday: _dayCounter.count('SENSEX'),
     maxTrades: parseInt(process.env.MAX_TRADES_PER_DAY || 2),
     dhanConnected: live.connected
   });

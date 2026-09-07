@@ -78,7 +78,14 @@ function fixture(extra = []) {
   const pe = trades.find(t => t.right === 'PE');   // sold at 90, bought back at 0.05
   const swapped = roundTripCharges(pe.exit, pe.entry, pe.lot).total;
   const naive = roundTripCharges(pe.entry, pe.exit, pe.lot).total;
-  eq(pe.costShort, swapped, 'the short is charged with entry as the SELL leg');
+  /* Costs became PER UNIT on 2026-09-02, when the run was extended back to 2014:
+     the legacy bhavcopy carries no lot size, and inventing one per era would have
+     scaled whole years of P&L by a wrong factor. They are still computed on a
+     whole lot first, because brokerage is a flat per-ORDER charge that would
+     otherwise dwarf a single unit — then divided back down. */
+  eq(pe.costShort, swapped / pe.lot,
+     'the short is charged with entry as the SELL leg, and the total is expressed per unit');
+  eq(pe.costLot, pe.lot, 'the lot actually used to amortise the flat brokerage is reported, not hidden');
   ok(swapped > naive,
      'and that costs more than the naive call — a winning short pays STT on the ' +
      'larger entry premium, so getting it backwards flatters the seller exactly ' +

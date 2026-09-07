@@ -40,6 +40,12 @@ th{position:sticky;top:0;background:var(--panel2);font-size:var(--fs-xs);font-we
   text-align:right;white-space:nowrap;cursor:pointer;}
 th:first-child,th:nth-child(2){text-align:left;}
 th.sorted{color:var(--info);}
+/* Live-table sorting. The cursor is what tells you a header is clickable at all;
+   without it the feature is present and undiscoverable. */
+#headNow th[data-nk]{cursor:pointer;user-select:none;}
+#headNow th[data-nk]:hover{color:var(--info);}
+#headNow th.nsorted{color:var(--info);}
+#headNow th[data-nk]::after{content:attr(data-dir);font-size:.85em;margin-left:3px;opacity:.9;}
 td{padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--border);text-align:right;font-size:var(--fs-sm);
   font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap;}
 td:first-child,td:nth-child(2){text-align:left;font-family:var(--font-ui);font-weight:700;}
@@ -73,7 +79,22 @@ tbody tr{cursor:pointer;}
 <header class="topbar">
   <div class="brand">Buy Low → Sell High</div>
   <span class="tok-badge tok-est">HINDSIGHT · UPPER BOUND</span>
-  
+  <!-- Independent verification. The TRUTH column in the table is self-referential:
+       it asks whether a high arrived after the latest low inside the SAME tracker,
+       so a tracker holding a wrong low still answers it happily. This badge asks a
+       different question — does a separate source agree? — and reports UNVERIFIABLE
+       rather than a tick when there is nothing to compare against. -->
+  <span id="verifyBadge" class="tok-badge tok-unknown"
+        title="Checking the tracker's high/low against the 1-minute option candles, which are written by a separate path.">VERIFY · checking…</span>
+  <!-- Accuracy, re-resolved against the candles rather than read off the outcome
+       ledger. The ledger's own status cannot answer this: its id used to carry the
+       signal, so a setup that rose off its low minted a new record and the old one
+       stayed PENDING for ever — START 0 of 15 resolved against AVOID 376 of 917.
+       Until 20 sessions and 30 signals per class exist this shows the COUNT and
+       refuses the percentage, because a rate off a thin sample is the thing that
+       gets believed and should not be. -->
+  <span id="accBadge" class="tok-badge tok-unknown"
+        title="Signals re-resolved against the 1-minute option candles: did the trade reach +1R before its stop?">ACCURACY · checking…</span>
 </header>
 
 <div class="ctl">
@@ -167,10 +188,11 @@ tbody tr{cursor:pointer;}
         </tr>
         <tr id="headNow" style="display:none">
           <th class="rank">#</th>
-          <th>Strike</th>
-          <th>Now</th><th>Day low</th>
-          <th>Above low</th>
-          <th>In range</th>
+          <th data-nk="strike" onclick="setNowSort('strike')" title="Sort by strike price. Click again to reverse.">Strike</th>
+          <th data-nk="last" onclick="setNowSort('last')" title="Sort by current price.">Now</th>
+          <th data-nk="low" onclick="setNowSort('low')" title="Sort by the day's low.">Day low</th>
+          <th data-nk="fromLowPct" onclick="setNowSort('fromLowPct')" title="Sort by how far above the low it is.">Above low</th>
+          <th data-nk="pos" class="nsorted" onclick="setNowSort('pos')" title="Sort by position in the day range. This is the default.">In range</th>
           <th title="Research-only buy-start flag. START requires near-day-low, adjusted probability ≥75%, and no OI conflict.">Buy Start</th>
           <th title="Tick-path retest state: FIRST_TOUCH, BOUNCING, RETESTING, HELD_LOW, FAILED_LOW or UNKNOWN.">Retest</th>
           <th title="Paper outcome tracker for this shown setup. It records target/stop progress, not live P&L.">Result</th>
@@ -407,7 +429,10 @@ async function loadNow(opts){
       rows.push(...(p.rows || []));
       for (const k of Object.keys(c)) c[k] += (p.counts && p.counts[k]) || 0;
     }
-    rows.sort((a,b) => a.pos - b.pos || b.rangePct - a.rangePct);
+    /* Ordering moved into renderNow() on 2026-09-02. Sorting here meant every
+       poll rebuilt the order from scratch, so a chosen column would have been
+       silently undone once a minute — the user would click Strike, look away,
+       and find the table back on In range with nothing to explain it. */
     NOW_ROWS = rows.map(r => {
       const lot = lotOf(r.inst);
       return { ...r, lot, perLot: (lot != null && isFinite(r.points)) ? r.points * lot : null };
@@ -433,6 +458,50 @@ async function loadNow(opts){
   }
 }
 
+/* The live table's own ordering. Kept apart from SORT, which belongs to the
+   archive table above — one variable for two tables would make a click on one
+   silently reorder the other.
+
+   `pos` ascending is the default because this page exists to show what is
+   NEAREST its day low, and that is what pos measures. Every other column
+   defaults to descending, because on a price or a percentage the interesting
+   end is the big one. Clicking the same header again reverses it. */
+let NOW_SORT = 'pos', NOW_DIR = 1;
+
+function setNowSort(k){
+  if (NOW_SORT === k) NOW_DIR = -NOW_DIR;
+  else { NOW_SORT = k; NOW_DIR = (k === 'pos') ? 1 : -1; }
+  document.querySelectorAll('#headNow th[data-nk]').forEach(th => {
+    const on = th.dataset.nk === k;
+    th.classList.toggle('nsorted', on);
+    /* The arrow is the only thing telling you which way the column runs. Without
+       it a reversed sort looks identical to a different sort. */
+    th.dataset.dir = on ? (NOW_DIR > 0 ? '▲' : '▼') : '';
+  });
+  renderNow();
+}
+
+function sortNowRows(rows){
+  return rows.slice().sort((a,b) => {
+    const av = a[NOW_SORT], bv = b[NOW_SORT];
+    /* Number(null) is 0 and Number('') is 0, so Number.isFinite() alone calls a
+       missing value a perfectly good zero. Measured 2026-09-02: a row with
+       pos = null sorted to the TOP of the default ascending view, reading as the
+       strike sitting closest to its day low — the most interesting row on the
+       page — when in truth nothing was known about it. Reject the absent value
+       before it can be coerced.
+
+       A row with no value for the chosen column then sinks to the bottom in BOTH
+       directions, because "unknown" is not small and it is not large. */
+    const has = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+    const an = has(av), bn = has(bv);
+    if (!an && !bn) return 0;
+    if (!an) return 1;
+    if (!bn) return -1;
+    return (Number(av) - Number(bv)) * NOW_DIR || (b.rangePct - a.rangePct);
+  });
+}
+
 function renderNow(){
   if (!NOW_ROWS.length) {
     $('tb').innerHTML = `<tr><td colspan="19"><div class="tok-empty"><b>Nothing clears both filters</b>Lower “Min day range %” or “Min buy ₹”. Early in a session almost nothing has built a range yet.</div></td></tr>`;
@@ -440,16 +509,45 @@ function renderNow(){
   }
   const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000);
                      return m < 1 ? 'just now' : `${m}m ago`; };
-  $('tb').innerHTML = NOW_ROWS.map((r,i) => `
+
+  /* Step 10 — the measured decay curve, docs/111.
+     465,400 near-ATM contract-days, 12 years, net of charges: entering X% above
+     the day low keeps this share of the edge that buying the exact low would
+     have captured. It reaches zero at about +40%, where the entry is worth no
+     more than buying at the open.
+     Every row already carries fromLowPct. Showing where it sits on the curve is
+     what turns a number into a judgement the reader can actually make. */
+  const DECAY = [[0,100],[2,91],[5,77],[10,58],[20,32],[40,0]];
+  function edgeKept(fromLowPct) {
+    const x = Number(fromLowPct);
+    if (!Number.isFinite(x) || x < 0) return null;
+    if (x >= 40) return 0;
+    for (let i = 1; i < DECAY.length; i++) {
+      const [x0, y0] = DECAY[i - 1], [x1, y1] = DECAY[i];
+      if (x <= x1) return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0));
+    }
+    return 0;
+  }
+  $('tb').innerHTML = sortNowRows(NOW_ROWS).map((r,i) => `
     <tr onclick="openStrike('${r.inst}',${r.strike},'${r.type}')"
         title="Open ${r.inst} ${r.strike} ${r.type} high/low history in a new tab">
       <td class="rank">${i+1}</td>
       <td><span class="${r.type==='CE'?'ce':'pe'}">${r.inst} ${fmtN(r.strike)} ${r.type}</span></td>
       <td><span class="sell">₹${r.last}</span></td>
       <td><span class="buy">₹${r.low}</span><span class="t">${ago(r.lowAt)}</span></td>
-      <td>${r.atLow || r.fromLowPct === 0
-            ? '<span class="buy">at the low</span>'
-            : '+' + r.fromLowPct + '%'}</td>
+      <td title="${(() => { const k = edgeKept(r.fromLowPct); return k === null ? 'distance from the day low'
+            : `docs/111, measured on 465,400 contract-days: entering ${r.fromLowPct}% above the low keeps about ${k}% of the edge that buying the exact low would have captured. It reaches zero near +40%, where the entry is worth no more than buying at the open.`; })()}">${
+        r.atLow || r.fromLowPct === 0
+          ? '<span class="buy">at the low</span>'
+          : '+' + r.fromLowPct + '%'}${(() => {
+            const k = edgeKept(r.fromLowPct);
+            if (k === null) return '';
+            /* The share of the measured edge still on the table at this distance.
+               Coloured, but the number is always spelled out — colour alone is
+               not a statement. */
+            const cls = k >= 70 ? 'buy' : k >= 40 ? '' : 'sell';
+            return ` <span class="t ${cls}">${k}% edge</span>`;
+          })()}</td>
       <td class="gain">${r.pos}%</td>
       <td class="${r.buyStartStatus === 'START' || r.buyStartStatus === 'STRONG_START' ? 'gain' : r.buyStartStatus === 'AVOID' ? 'sell' : r.buyStartStatus === 'WATCH' ? '' : 'rank'}" title="${r.buyStartReason || 'Research-only buy-start gate.'}">
         ${r.buyStartStatus || 'WAIT'}<span class="t">${r.buyStartProbability != null ? r.buyStartProbability + '%' : ''}</span>
@@ -478,7 +576,16 @@ function renderNow(){
       <td class="${r.lowHighAccuracyPct === 100 ? 'gain' : r.lowHighAccuracyPct === 0 ? '' : 'rank'}" title="${r.accuracyReason || 'Visible Low→High accuracy contribution.'}">${r.lowHighAccuracyPct == null ? DASH : r.lowHighAccuracyPct + '%'}</td>
       <td title="${r.sellPlan ? `${r.sellPlan.basis}; stop ${r.sellPlan.stop}; R:R ${r.sellPlan.rewardRisk}` : 'Sell-high ladder unavailable.'}">
         ${r.sellPlan ? `₹${r.sellPlan.target1} / ₹${r.sellPlan.target2} / ₹${r.sellPlan.finalTarget}` : DASH}
-        <span class="t">${r.sellPlan && r.sellPlan.rewardRisk != null ? 'R:R ' + r.sellPlan.rewardRisk : ''}</span>
+        <span class="t">${r.sellPlan && r.sellPlan.rewardRisk != null ? 'R:R ' + r.sellPlan.rewardRisk : ''}${
+          /* A caveated R:R must not read like a clean one. The rows this page
+             selects for sit AT their low, which is exactly where the 2%-below-low
+             stop turns into a 30:1 ratio — the best-looking number on the board
+             and the least reachable. */
+          r.sellPlan && r.sellPlan.rrCaveat
+            ? ' <span class="tok-badge tok-unknown" title="'
+              + String(r.sellPlan.rrCaveat).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+              + '">noise stop</span>'
+            : ''}</span>
       </td>
       <td>${r.perLot != null ? '₹'+fmtN(Math.round(r.perLot)) : DASH}</td>
       <td style="color:var(--faint)">${r.low} – ${r.high} · ${r.rangePct}%</td>
@@ -505,15 +612,139 @@ loadDays().then(load).then(() => {
   // ones that are too soon for it. The live view costs nothing upstream, so it can
   // afford 20s; the archive changes at most every ten minutes, so 60s is already
   // generous.
+  /* The two integrity checks ride on THIS tick rather than owning clocks of their
+     own. A page that grows a timer per feature ends up polling on four
+     uncoordinated schedules, which is why this file pins the count at two. And
+     verifying more often than the data moves is waste — a counter gives each
+     check its own cadence off the one clock. */
+  let CHECK_TICK = 0;
   TIMER = setInterval(() => {
     if (!shouldPoll()) { paintFreshness(); return; }
     const due = MODE === 'now' ? NOW_POLL_MS : POLL_MS;
     if (Date.now() - LAST_OK >= due - 1000) load({silent:true});
     paintFreshness();
+    CHECK_TICK++;
+    if (CHECK_TICK % 3 === 0) paintVerify();
+    if (CHECK_TICK % 12 === 0) paintAccuracy();
   }, NOW_POLL_MS);
   // The chip counts minutes, so it has to tick faster than the poll or it would sit
   // on "just now" for a whole minute after the data had aged.
   setInterval(paintFreshness, 10000);
+
+  /* Verification badge. Three states, never merged:
+       VERIFIED      an independent source was read and agrees
+       MISMATCH      it was read and disagrees — the count is shown
+       UNVERIFIABLE  there was nothing to compare against
+     The third is the one that matters: an absent candle file must never render
+     as a tick, because "I could not check" is not "it is correct". */
+  async function paintVerify() {
+    const el = document.getElementById('verifyBadge');
+    if (!el) return;
+    /* Step 7 — all three instruments, not just the one selected.
+       The selector filters the TABLE; it must not narrow the integrity check.
+       A tracker that is wrong on SENSEX while NIFTY is being viewed is still
+       wrong, and the badge that says VERIFIED would have been reading one third
+       of the evidence. The worst verdict across the three wins. */
+    const chosen = (document.getElementById('iSel') || {}).value;
+    const insts = chosen ? [chosen] : ['NIFTY', 'SENSEX', 'BANKNIFTY'];
+    let j = null;
+    try {
+      const all = await Promise.all(insts.map((i) =>
+        fetch(`${location.origin}/api/opt-at-low/verify?inst=${encodeURIComponent(i)}`, { cache: 'no-store' })
+          .then((r) => r.json()).catch(() => null)));
+      const got = all.filter(Boolean);
+      if (!got.length) throw new Error('none answered');
+      const rank = { MISMATCH: 0, UNVERIFIABLE: 1, VERIFIED: 2 };
+      j = got.reduce((worst, x) => (rank[x.verdict] < rank[worst.verdict] ? x : worst), got[0]);
+      j = { ...j,
+        crossChecked: got.reduce((s, x) => s + (x.crossChecked || 0), 0),
+        lowMismatch: got.reduce((s, x) => s + (x.lowMismatch || 0), 0),
+        highMismatch: got.reduce((s, x) => s + (x.highMismatch || 0), 0),
+        internalImpossible: got.reduce((s, x) => s + (x.internalImpossible || 0), 0),
+        reason: got.map((x) => `${x.inst}: ${x.verdict} — ${x.reason}`).join('\n'),
+      };
+    } catch (_) {
+      el.className = 'tok-badge tok-unknown';
+      el.textContent = 'VERIFY · unreachable';
+      el.title = 'The verification endpoint did not answer. This is unknown, not clean.';
+      return;
+    }
+    const bad = (j.lowMismatch || 0) + (j.highMismatch || 0) + (j.internalImpossible || 0);
+    if (j.verdict === 'VERIFIED') {
+      el.className = 'tok-badge tok-feed';
+      el.textContent = `VERIFIED · ${j.crossChecked} strikes`;
+      el.title = j.reason + '\nSource: ' + (j.source || '');
+    } else if (j.verdict === 'MISMATCH') {
+      el.className = 'tok-badge tok-error';
+      el.textContent = `MISMATCH · ${bad} of ${j.crossChecked}`;
+      /* Step 9 — a disagreement announces itself.
+         This class of defect ran unnoticed for weeks because it was only visible
+         to someone who happened to look. It now fires ONCE per distinct
+         disagreement count, so a persistent mismatch does not become a beep
+         every poll that people learn to dismiss — the second-worst outcome after
+         not being told at all. */
+      if (window.__lastMismatch !== bad) {
+        window.__lastMismatch = bad;
+        console.warn(`[verify] ${bad} disagreement(s) against the option candles — ${j.reason}`);
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Buy Low → Sell High: data mismatch', {
+              body: `${bad} of ${j.crossChecked} strikes disagree with the 1-minute candles.`,
+              tag: 'agverify',
+            });
+          }
+        } catch (_) { /* notifications are a courtesy; the badge is the record */ }
+      }
+      const lines = (j.impossible || []).slice(0, 5).map((i) => `${i.k}: ${i.why}`)
+        .concat((j.detail || []).slice(0, 5).map((d) => `${d.k} ${d.field}: tracker ${d.tracker} vs candles ${d.candles} (${d.diffPct}%)`));
+      el.title = j.reason + '\n\n' + lines.join('\n');
+    } else {
+      el.className = 'tok-badge tok-unknown';
+      el.textContent = 'UNVERIFIABLE';
+      el.title = (j.reason || 'nothing to compare against') + '\n\nThis is an absence of evidence, not a clean bill of health.';
+    }
+  }
+  paintVerify();   // then re-checked from the single poll tick above
+
+  /* Accuracy badge. It shows a PERCENTAGE only once the gate in the payload is
+     met — 20 sessions and 30 signals in the class. Until then it shows the count
+     and says so. A rate off a thin sample is the number people remember, and
+     showing "27%" from 15 signals over 3 days would be the most misleading thing
+     on this page. */
+  async function paintAccuracy() {
+    const el = document.getElementById('accBadge');
+    if (!el) return;
+    let j = null;
+    try { j = await (await fetch(`${location.origin}/api/opt-at-low/accuracy`, { cache: 'no-store' })).json(); }
+    catch (_) {
+      el.className = 'tok-badge tok-unknown';
+      el.textContent = 'ACCURACY · unreachable';
+      el.title = 'The accuracy endpoint did not answer. Unknown, not clean.';
+      return;
+    }
+    if (!j.ok) {
+      el.className = 'tok-badge tok-unknown';
+      el.textContent = 'ACCURACY · unresolved';
+      el.title = j.reason || 'could not resolve';
+      return;
+    }
+    const start = (j.classes && (j.classes.START || j.classes.STRONG_START)) || null;
+    const lines = Object.entries(j.classes || {}).map(([k, c]) =>
+      `${k}: n=${c.n}  1R ${c.r1Pct}%  2R ${c.r2Pct}%  3R ${c.r3Pct}%  stopped ${c.stoppedPct}%`);
+    const head = `${j.sessions} session(s), ${j.signalsExamined} signals, ${j.unverifiable} unverifiable`;
+    const foot = `\n\nResolved against ${j.source}.\nYardstick: ${j.yardstick}.\n${j.ambiguousRule}.` +
+                 `\nGate: ${j.gate.minSessions} sessions and ${j.gate.minPerClass} signals per class.`;
+
+    if (start && start.sufficient) {
+      el.className = 'tok-badge tok-feed';
+      el.textContent = `ACCURACY · START 1R ${start.r1Pct}%`;
+    } else {
+      el.className = 'tok-badge tok-unknown';
+      el.textContent = `ACCURACY · ${j.sessions}/${j.gate.minSessions} sessions`;
+    }
+    el.title = head + '\n\n' + lines.join('\n') + foot;
+  }
+  paintAccuracy();   // then re-checked from the single poll tick above
   paintFreshness();
 });
 </script>

@@ -127,3 +127,15 @@ data/investing-propicks.json
 
 # screenshots taken while verifying UI work — evidence for a review, not source
 artifacts/
+
+# Generated backtest index — 22M across 2291 files, rebuilt by bt-bhav-history.js
+# from bt-data/bhav/, which is itself ignored. Committing a derived artifact whose
+# source is not in the repo makes it un-reproducible, not backed up.
+bt-data/index/
+bt-data/bhav-manifest.json
+
+# Live ledgers. Same class as data/signal-outcomes.json and data/pop-book.json
+# above: written by the running server, operator-owned, never a source file.
+data/opt-low-outcomes.json
+data/pop-seller-profiles.json
+data/stock-watchlists.json

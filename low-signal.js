@@ -54,6 +54,60 @@ const RESEARCH = {
   gate: '60 distinct signal days live, positive net of OPTION costs, before any live use',
 };
 
+/* ── the base rate, measured 2026-09-02 over twelve years — docs/105 ───────────
+ *
+ * 495,223 near-ATM NIFTY option contract-days, 2014-09 → 2026-09, traded rows
+ * only, from the NSE bhavcopy archive. For each contract-day: where did the CLOSE
+ * sit inside that day's own low-to-high range?
+ *
+ *   pos = 0  the option closed exactly at its low — the buyer got nothing
+ *   pos = 1  it closed at its high
+ *
+ * This is a CEILING, and it must be read as one. Nobody can buy at the day's low
+ * in real time; the low is only known once the day is over. The real rule buys a
+ * RUNNING low, which is a worse entry by construction. So a bad ceiling is proof
+ * of a bad rule, while a good ceiling proves nothing on its own.
+ *
+ * The distribution is a barbell, not a bell: the largest single bucket is
+ * "closed within 10% of its low" at 20.7% of all contract-days, and the second
+ * peak is at the high. That is why a tight trailing stop measured so badly in
+ * docs/095 — the money is entirely in a right tail, and a stop cuts tails.
+ *
+ * AND THE SPLIT THAT MATTERS MOST: expiry day is not the same trade.
+ * 56.6% of expiry-day contracts close at their own low. Presenting an expiry-day
+ * signal and a 14-day signal under one label is merging a lottery with a grind. */
+const BASE_RATE = {
+  asOf: '2026-09-02',
+  source: 'NSE bhavcopy 2014-09 → 2026-09, near-ATM (|strike-spot| <= 3%), traded rows',
+  contractDays: 495223,
+  ceiling: true,
+  meanPosAll: 0.423,
+  byDTE: {
+    0:  { label: 'expiry day', n: 18394,  meanPos: 0.232, meanRetPct: 460.7, diedAtLowPct: 56.6 },
+    2:  { label: '1-2 days',   n: 31729,  meanPos: 0.334, meanRetPct: 62.9,  diedAtLowPct: 25.9 },
+    6:  { label: '3-6 days',   n: 37480,  meanPos: 0.368, meanRetPct: 55.5,  diedAtLowPct: 19.7 },
+    13: { label: '7-13 days',  n: 85095,  meanPos: 0.407, meanRetPct: 35.6,  diedAtLowPct: 18.2 },
+    99: { label: '14+ days',   n: 322525, meanPos: 0.453, meanRetPct: 18.9,  diedAtLowPct: 19.0 },
+  },
+  /* ATM is measurably the best place for this rule on both counts, and the
+     difference is large enough to act on. */
+  byMoneyness: {
+    ATM:       { n: 92093,  meanRetPct: 85.2, diedAtLowPct: 18.6 },
+    'ITM-ish': { n: 114366, meanRetPct: 28.5, diedAtLowPct: 22.1 },
+    'OTM-ish': { n: 116328, meanRetPct: 32.9, diedAtLowPct: 22.0 },
+  },
+  warning: 'meanRetPct is dragged by a fat right tail — the median low-to-close move is '
+         + '+11.4% against a mean of +43.7%. Sizing to the mean will overstate a typical day.',
+};
+
+/** The base rate for a signal that is `dte` calendar days from expiry. */
+function baseRateForDTE(dte) {
+  if (dte === null || dte === undefined || !Number.isFinite(Number(dte))) return null;
+  const d = Number(dte);
+  for (const k of [0, 2, 6, 13, 99]) if (d <= k) return { dte: d, ...BASE_RATE.byDTE[k] };
+  return { dte: d, ...BASE_RATE.byDTE[99] };
+}
+
 const DEFAULTS = {
   warmupMs: 30 * 60000,      // the opening range is not a low signal
   cooldownMs: 15 * 60000,
@@ -115,7 +169,10 @@ class LowSignal {
    *  a silent detector that cannot explain its silence is indistinguishable from
    *  a broken one.
    */
-  tick(inst, price, t = this.now()) {
+  /* `opts.dte` — calendar days from this signal to the contract's expiry. Optional
+     and trailing, so every existing caller keeps working; when it is absent the
+     ENTRY says so rather than attaching a base rate that would be a guess. */
+  tick(inst, price, t = this.now(), opts = {}) {
     if (!this.enabled || !(price > 0)) return null;
     const day = istDate(t);
     const s = this._s(inst, day, t);
@@ -146,7 +203,18 @@ class LowSignal {
       exitRule: this.cfg.trailPct === null ? 'HOLD_TO_CLOSE' : `TRAIL_${this.cfg.trailPct}%`,
     };
     this.open.set(inst, pos);
-    const out = { kind: 'ENTRY', ...pos, research: RESEARCH.byInstrument[inst] || null };
+    /* The signal never travels without the odds. docs/095 shipped the t-statistic
+       for the same reason; this adds how often this kind of day ends with the
+       buyer holding nothing. An expiry-day signal and a 14-day signal look
+       identical on screen and are not the same bet — 56.6% against 19.0%. */
+    const out = {
+      kind: 'ENTRY', ...pos,
+      research: RESEARCH.byInstrument[inst] || null,
+      baseRate: baseRateForDTE(opts.dte),
+      baseRateNote: opts.dte === undefined
+        ? 'no expiry supplied by the caller, so no base rate could be attached — this is unknown, not favourable'
+        : BASE_RATE.warning,
+    };
     this._notify(out);
     return out;
   }
@@ -231,4 +299,4 @@ class LowSignal {
   }
 }
 
-module.exports = { LowSignal, RESEARCH, DEFAULTS };
+module.exports = { LowSignal, RESEARCH, DEFAULTS, BASE_RATE, baseRateForDTE };

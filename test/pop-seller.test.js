@@ -374,7 +374,16 @@ const registry = require('../instrument-registry.js');
   ok(ic && ic.legs, 'buildIronCondor returns a structure');
   ok(ic.legs.length === 2, 'DEFECT D6: only TWO legs — this is a short strangle, not an iron condor (backlog)');
   ok(ic.legs.every((l) => l.action === 'SELL'), 'DEFECT D6: both legs are SHORT, there are no protective wings (backlog)');
-  ok(!('maxLoss' in ic), 'DEFECT D6: no maxLoss field — the structure has unbounded risk (backlog)');
+  /* D6, restated 2026-09-02. This asserted that `maxLoss` was ABSENT, which
+     pinned the defect but also forbade the honest fix: the field is now present
+     and explicitly null, beside definedRisk:false and a riskNote. An absent
+     field makes every reader know to go looking; a null with a note tells them.
+     The teeth are unchanged — a NUMBER here would still fail, and a number is
+     only truthful once protective wings exist to compute a wing width from. */
+  ok('maxLoss' in ic && ic.maxLoss === null,
+    'D6: maxLoss is explicitly null — with no wings there is no wing width, so max loss is unknowable, not large and not zero');
+  ok(ic.definedRisk === false, 'D6: the structure declares that its risk is NOT defined');
+  ok(ic.structureType === 'SHORT_STRANGLE', 'D6: and calls itself what it is, whatever the builder is named');
   ok(ic.lot === 65, 'C1c-3: condor lot is the registry 65');
   near(ic.maxProfit, ic.credit * 65, 1, 'C1c-3: condor maxProfit = credit × 65');
   near(ic.credit, ic.legs[0].premium + ic.legs[1].premium, 0.01, 'credit = sum of both premiums');

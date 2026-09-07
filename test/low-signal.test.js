@@ -29,6 +29,7 @@ const t = (name, fn) => {
 };
 
 const { LowSignal, RESEARCH } = require('../low-signal');
+const L = require('../low-signal');
 
 /* 2026-08-13 is a Thursday. 09:15 IST = 03:45 UTC. */
 const T = (h, m) => Date.parse(`2026-08-13T${String(h - 5).padStart(2, '0')}:${String(m + 30 - 60 * (m + 30 >= 60 ? 1 : 0)).padStart(2, '0')}:00Z`)
@@ -241,6 +242,57 @@ t('a new IST day resets the session low', () => {
   const ev = s.tick('NIFTY', 24700, nextOpen + 45 * 60000);
   assert.ok(ev, 'yesterday\'s session low leaked into today');
   assert.strictEqual(ev.entry, 24700);
+});
+
+/* ── @test:regression — the odds travel with the signal (docs/105) ────────────
+ *
+ * Measured 2026-09-02 over 495,223 near-ATM contract-days: 56.6% of EXPIRY-DAY
+ * options close at their own low against 19.0% at 14+ days. Those are not the
+ * same bet, and on screen they look identical. */
+console.log('\n§ base rate');
+
+t('an expiry-day signal carries a different base rate from a far-dated one', () => {
+  const near = L.baseRateForDTE(0), far = L.baseRateForDTE(40);
+  assert.strictEqual(near.label, 'expiry day');
+  assert.strictEqual(far.label, '14+ days');
+  assert.ok(near.diedAtLowPct > far.diedAtLowPct * 2,
+    'expiry day kills the buyer more than twice as often — merging the two hides a lottery inside a grind');
+});
+
+t('a missing expiry yields null, never a default', () => {
+  assert.strictEqual(L.baseRateForDTE(undefined), null);
+  assert.strictEqual(L.baseRateForDTE(null), null);
+  assert.strictEqual(L.baseRateForDTE('x'), null,
+    'an unparseable dte is unknown; returning the 14+ bucket would report the friendliest odds in the table for a signal nobody dated');
+});
+
+t('the boundary lands in the bucket it names', () => {
+  assert.strictEqual(L.baseRateForDTE(2).label, '1-2 days');
+  assert.strictEqual(L.baseRateForDTE(3).label, '3-6 days');
+  assert.strictEqual(L.baseRateForDTE(13).label, '7-13 days');
+  assert.strictEqual(L.baseRateForDTE(14).label, '14+ days');
+});
+
+t('an ENTRY ships the base rate, and says so when it cannot', () => {
+  const mk = () => new L.LowSignal({ now: () => 0 });
+  const t0 = Date.parse('2026-09-02T04:00:00Z');
+  const withDte = mk(); withDte.tick('NIFTY', 100, t0);
+  const e1 = withDte.tick('NIFTY', 90, t0 + 40 * 60000, { dte: 0 });
+  assert.ok(e1 && e1.kind === 'ENTRY', 'a signal fired');
+  assert.strictEqual(e1.baseRate.diedAtLowPct, 56.6, 'the expiry-day odds are attached');
+
+  const noDte = mk(); noDte.tick('NIFTY', 100, t0);
+  const e2 = noDte.tick('NIFTY', 90, t0 + 40 * 60000);
+  assert.strictEqual(e2.baseRate, null, 'no expiry supplied → no base rate invented');
+  assert.ok(/unknown, not favourable/.test(e2.baseRateNote),
+    'and the absence is labelled unknown rather than left to read as fine');
+});
+
+t('the measurement declares itself a ceiling', () => {
+  assert.strictEqual(L.BASE_RATE.ceiling, true,
+    'nobody can buy the day low in real time; a reader who takes these as achievable returns has been misled');
+  assert.ok(/right tail/.test(L.BASE_RATE.warning),
+    'the mean-vs-median gap is stated, because sizing to a mean of +43.7% when the median is +11.4% overstates a typical day');
 });
 
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing`);

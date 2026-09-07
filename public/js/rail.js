@@ -94,6 +94,7 @@
     /* RESEARCH — hypotheses and what the evidence says about them. */
     { h: '/strategy.html',         i: '🧪', t: 'Strategy',       k: 'research' },
     { h: '/stock.html?tab=propicks', i: '📊', t: 'ProPicks',     k: 'research', s: 'Research' },
+    { h: '/watchlists.html',       i: '⭐', t: 'Watchlists',     k: 'research' },
     { h: '/help.html?doc=strategies', i: '🎯', t: 'Strategy Guide', k: 'research' },
 
     /* LEARN */

@@ -121,4 +121,45 @@ console.log('capture-live');
     'with the pipeline lag it is chasing written down beside it');
 }
 
+/* ── @test:regression — the live table sorts, and unknown is not zero ─────────
+ *
+ * Added 2026-09-02 with column sorting. The comparator is asserted from the page
+ * source because the alternative — trusting that it looked right once in a
+ * browser — is how the null bug below survived its first test run.
+ *
+ * That bug: Number(null) is 0 and Number.isFinite(0) is true, so a row with
+ * pos = null sorted to the TOP of the default ascending view. On this page the
+ * top row reads as the strike sitting closest to its day low — the single most
+ * interesting row — when in fact nothing was known about it. */
+{
+  const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'capture.html'), 'utf8');
+
+  ok(/function setNowSort\(/.test(src), 'the live table has its own sort entry point');
+  ok(/let NOW_SORT = 'pos'/.test(src),
+     'it defaults to position-in-range, which is what this page exists to show');
+  ok(!/\bSORT\s*=\s*k[\s\S]{0,80}renderNow\(\)/.test(src),
+     'the archive table\'s SORT is not reused for the live table — one variable for two tables '
+     + 'would make a click on one silently reorder the other');
+
+  ok(/v !== null && v !== undefined && v !== ''/.test(src),
+     'the comparator rejects an absent value BEFORE Number() can coerce it to 0');
+  ok(/sortNowRows\(NOW_ROWS\)/.test(src),
+     'renderNow sorts at render time, not at fetch time — sorting on fetch meant every poll '
+     + 'silently undid the chosen column about once a minute');
+  ok(!/rows\.sort\(\(a,b\) => a\.pos - b\.pos/.test(src),
+     'and the old fetch-time sort is gone rather than left running underneath');
+
+  for (const k of ['strike', 'last', 'low', 'fromLowPct', 'pos']) {
+    ok(new RegExp(`data-nk="${k}"`).test(src), `the ${k} column is sortable`);
+    ok(new RegExp(`setNowSort\\('${k}'\\)`).test(src), `and its header is wired to the sort`);
+  }
+  ok(/data-nk="fromLowPct"/.test(src) && !/data-nk="abovePct"/.test(src),
+     'the sort keys are the field names the API actually returns — a header wired to a field that '
+     + 'does not exist sorts by undefined and looks like a stable order');
+  ok(/#headNow th\[data-nk\]\{cursor:pointer/.test(src),
+     'the header shows it is clickable; a sort nobody can discover is not a feature');
+  ok(/content:attr\(data-dir\)/.test(src),
+     'and the direction arrow is rendered — without it a reversed sort looks identical to a different one');
+}
+
 console.log(`\n${n} assertions passed`);

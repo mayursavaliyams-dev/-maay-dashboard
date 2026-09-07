@@ -41,6 +41,25 @@ const BHAV = path.join(__dirname, 'bt-data', 'bhav');
 const STEP = 50;                       // NIFTY strike interval
 const OFFSETS = [-2, -1, 0, 1, 2];     // strikes either side of ATM, in steps
 
+/* Used ONLY to spread the flat per-order brokerage across a lot so it can be
+ * expressed per unit. Every other charge is a percentage and scale-free. This is
+ * the single assumption in the file; it is printed with the results. */
+const COST_LOT = 50;
+
+/* A monthly expiry and a weekly expiry are different trades — different theta,
+ * different open interest, different behaviour on the day. Before Feb 2019 NIFTY
+ * had monthly expiries only, so a twelve-year run that merged them would be
+ * comparing two instruments and calling the average an edge.
+ *
+ * Classified from the data rather than from a weekday rule, because the expiry
+ * weekday itself has changed: an expiry is MONTHLY when no later expiry exists in
+ * the same calendar month. */
+function seriesOf(date, allExpiries) {
+  const month = date.slice(0, 7);
+  const later = allExpiries.some((e) => e.slice(0, 7) === month && e > date);
+  return later ? 'weekly' : 'monthly';
+}
+
 /* Column positions in the NSE UDiFF bhavcopy. Named once so a shifted column is a
  * loud failure here rather than a silent one 200 lines down. */
 const C = { date: 0, type: 4, symbol: 7, expiry: 9, strike: 11, right: 12,
@@ -73,6 +92,9 @@ function run(byDate = loadExpiryData()) {
   const dates = [...byDate.keys()].sort();
   const trades = [];
   let skippedNoPrev = 0, skippedNoQuote = 0;
+  /* Every date on which something settled. seriesOf() needs the whole list to
+   * tell a mid-month weekly from the month's last expiry. */
+  const expiryDates = dates.filter((x) => (byDate.get(x).settling || []).length);
 
   for (let i = 1; i < dates.length; i++) {
     const d = dates[i];
@@ -94,27 +116,52 @@ function run(byDate = loadExpiryData()) {
 
         const entry = Number(row[C.open]);
         const exit = Number(row[C.close]);
-        const lot = Number(row[C.lot]);
         const vol = Number(row[C.vol]);
         /* A contract that never traded has an "open" that is a carried reference
          * price, not a fill. Counting it as a trade invents liquidity. */
-        if (!(entry > 0) || !Number.isFinite(exit) || !(lot > 0) || !(vol > 0)) {
+        if (!(entry > 0) || !Number.isFinite(exit) || !(vol > 0)) {
           skippedNoQuote++; continue;
         }
 
-        const qty = lot;
+        /* ONE UNIT, not one lot.
+         *
+         * The legacy bhavcopy (pre-2024) carries no lot size, and NIFTY's lot has
+         * changed several times across twelve years. Filling in a number per era
+         * would bury an assumption in every row, and getting it wrong would scale
+         * whole years of P&L by the wrong factor while everything still looked
+         * plausible.
+         *
+         * Working in premium points per unit removes the question entirely: the
+         * edge is a property of the premium, and lots are a position-sizing
+         * decision layered on top. Where a lot size IS present it is reported
+         * beside the result rather than multiplied into it. */
+        const lot = Number(row[C.lot]) || null;
+        const qty = 1;
         const grossLong = (exit - entry) * qty;
+
+        /* Costs are computed on a whole lot and then divided back down to one
+         * unit. They cannot be computed on a single unit directly: brokerage is a
+         * flat charge per ORDER, so charging it against one unit would make it
+         * look like the dominant cost in the market.
+         *
+         * COST_LOT is therefore an assumption, and it is the ONLY one in this
+         * file. It is named, reported in the output, and it touches the net
+         * columns only — the gross columns stay assumption-free. Where the file
+         * carries a real lot size that is used instead. */
+        const costLot = lot || COST_LOT;
         // Long: bought at entry, sold at exit.
-        const costLong = roundTripCharges(entry, exit, qty).total;
+        const costLong = roundTripCharges(entry, exit, costLot).total / costLot;
         // Short: SOLD at entry, bought back at exit — the arguments swap, so STT
         // lands on the entry premium where it belongs.
-        const costShort = roundTripCharges(exit, entry, qty).total;
+        const costShort = roundTripCharges(exit, entry, costLot).total / costLot;
 
         trades.push({
           date: d, strike, right, off, entry, exit, lot, vol,
+          series: seriesOf(d, expiryDates),
+          buyGross: grossLong, sellGross: -grossLong,
           buyNet: grossLong - costLong,
           sellNet: -grossLong - costShort,
-          costLong, costShort,
+          costLong, costShort, costLot,
         });
       }
     }

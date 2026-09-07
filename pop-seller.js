@@ -424,6 +424,21 @@ function buildIronCondor({ inst, spot, chainStrikes, minPoP=90, atmIV=null, now=
       { action:'SELL', type:'CE', strike:bestCE.strike, premium:bestCE.premium, pop:bestCE.pop, delta:bestCE.delta },
       { action:'SELL', type:'PE', strike:bestPE.strike, premium:bestPE.premium, pop:bestPE.pop, delta:bestPE.delta }
     ],
+    /* What this actually is. The function is named buildIronCondor and returns
+       two SHORT legs with no protective wings — the mislabel is already recorded
+       in this module's health verdict, on pop.html and in pop-seller.test.js
+       (D6). What was missing is that none of it reached the DATA: a position
+       opened from here landed in the ledger with nothing saying the loss is
+       uncapped. A warning that lives only on a screen does not survive into the
+       record, and the record is what anyone reads afterwards.
+
+       backtest-report.js defines IRON_CONDOR as "short strangle + protective
+       wings, max loss = wing width − net credit". This has no wings, so there is
+       no wing width and maxLoss is null — not a large number, not zero. */
+    structureType: 'SHORT_STRANGLE',
+    definedRisk: false,
+    maxLoss: null,
+    riskNote: 'Two uncovered short legs, no wings. Loss is not capped and maxLoss is unknowable, not large.',
     credit, maxProfit: +(credit*lot).toFixed(0),
     combinedPoP: combPoP,
     marketProfile: marketProfile ? marketProfile.profile : null,
@@ -465,7 +480,13 @@ function payoffCurve(legs, spot, lot, points=41) {
 // them (the "sixth book" finding). It now persists through safe-write with the same
 // contract as every other ledger: atomic + .bak, recover on corruption, and if the
 // file is unrecoverable REFUSE to save so the corrupt bytes survive for forensics.
-const _BOOK_FILE = require('path').join(__dirname, 'data', 'pop-book.json');
+/* POP_BOOK_FILE lets a test point the ledger somewhere disposable.
+ *
+ * Added 2026-09-02 after the new safety tests were found writing into the real
+ * paper book — they opened, closed and unwound positions in data/pop-book.json,
+ * leaving test rows in the operator's ledger. A test that has to touch the
+ * production ledger to run is a test nobody will want to run. */
+const _BOOK_FILE = process.env.POP_BOOK_FILE || require('path').join(__dirname, 'data', 'pop-book.json');
 const _safeWrite = require('./safe-write.js');
 let _book = [];
 let _idSeq = 1;
@@ -517,17 +538,96 @@ function _saveBook() {
   catch (e) { console.error(`[pop-seller] book save failed: ${e.message}`); }
 }
 
-function sellPoP({ inst, side, strike, type, premium, lot, pop, tradeMode='paper', confirmLive=false, source=null, auto=false, autoKey=null }) {
-  const wantLive = tradeMode === 'live';
-  if (wantLive && (!POP_LIVE_ENABLED || !confirmLive)) {
-    return { ok:false, reason:'LIVE blocked — POP_LIVE_ENABLED=true + confirmLive required. (IC backtest 0/26 wins — validate paper first.)' };
+/* The stored width of `autoKey`. It used to be sliced to 200 silently, which was
+ * harmless while nothing read the key back. Once the key decides whether a
+ * structure is a duplicate, two different alerts that agree for 200 characters
+ * become the same structure — so an over-long key is refused instead of trimmed. */
+const AUTOKEY_MAX = 200;
+
+/** Open positions carrying this autoKey. The empty array means "looked, none open". */
+function openByAutoKey(autoKey) {
+  if (!autoKey) return [];
+  const k = String(autoKey);
+  return _book.filter((p) => p.status === 'OPEN' && p.autoKey === k);
+}
+
+/**
+ * Everything sellPoP() would refuse, decided WITHOUT opening anything.
+ *
+ * This exists because the auto route opens a multi-leg structure one leg at a
+ * time. Discovering on leg 2 that the trade is impossible used to leave leg 1
+ * open while the caller was told BLOCKED — a naked short created by a response
+ * that said nothing had happened. Every leg is now checked before any leg opens.
+ *
+ * @returns {{ok:true, lot:number}|{ok:false, reason:string}}
+ */
+function validateSell({ inst, premium, lot, tradeMode = 'paper', confirmLive = false, autoKey = null }) {
+  if (tradeMode === 'live' && (!POP_LIVE_ENABLED || !confirmLive)) {
+    return { ok: false, reason: 'LIVE blocked — POP_LIVE_ENABLED=true + confirmLive required.' };
   }
-  // C1c-3: resolve the contract size before opening anything. `creditCollected` and the
-  // eventual `pnl` are both `× lot`, so an unverified lot fabricates every rupee figure
-  // on this position for the rest of its life.
+  if (autoKey != null && String(autoKey).length > AUTOKEY_MAX) {
+    return { ok: false, reason: `autoKey is longer than ${AUTOKEY_MAX} characters. It is refused rather than truncated: two alerts that agree for ${AUTOKEY_MAX} characters would become one structure.` };
+  }
   const resolvedLot = Number(lot) > 0 ? Number(lot) : lotSize(inst);
   if (!resolvedLot) {
-    return { ok:false, reason:`No verified contract size for ${inst}. The Instrument Registry does not know it, or it ships tradingEnabled:false. Set ${String(inst||'').toUpperCase()}_TRADING_ENABLED=true to opt in — the registry will supply the broker-verified lot.` };
+    return { ok: false, reason: `No verified contract size for ${inst}. The Instrument Registry does not know it, or it ships tradingEnabled:false. Set ${String(inst||'').toUpperCase()}_TRADING_ENABLED=true to opt in — the registry will supply the broker-verified lot.` };
+  }
+  if (!(Number(premium) > 0)) {
+    return { ok: false, reason: `premium must be a positive number, got ${JSON.stringify(premium)}. A zero premium collects no credit and would price every later P&L off it.` };
+  }
+  return { ok: true, lot: resolvedLot };
+}
+
+/**
+ * Mark every OPEN row of a structure as UNWOUND.
+ *
+ * Rows are marked, never removed. A position that should not have been opened
+ * still happened, and a ledger that deletes its mistakes cannot be audited —
+ * the same rule the rest of this file follows about not fabricating a book.
+ */
+function unwindStructure(structureId, reason = 'unwound') {
+  if (!structureId) return { ok: false, reason: 'no structureId' };
+  const hit = _book.filter((p) => p.status === 'OPEN' && p.structureId === structureId);
+  for (const p of hit) {
+    p.status = 'UNWOUND';
+    p.unwoundAt = new Date().toISOString();
+    p.unwindReason = String(reason).slice(0, 200);
+  }
+  if (hit.length) _saveBook();
+  return { ok: true, unwound: hit.length, ids: hit.map((p) => p.id) };
+}
+
+function sellPoP({ inst, side, strike, type, premium, lot, pop, tradeMode='paper', confirmLive=false, source=null, auto=false, autoKey=null,
+                   structureId=null, legIndex=null, legCount=null, allowDuplicateAutoKey=false, definedRisk=null }) {
+  const wantLive = tradeMode === 'live';
+  /* One rule, one place. These checks used to be written out here and again in
+     validateSell(), and the two had already drifted: validateSell refused a zero
+     premium and sellPoP did not, so the route was safe and a direct call was
+     not. A rule kept in two copies is a rule that disagrees with itself. */
+  const check = validateSell({ inst, premium, lot, tradeMode, confirmLive, autoKey });
+  if (!check.ok) {
+    return { ok:false, reason: wantLive && !POP_LIVE_ENABLED
+      ? 'LIVE blocked — POP_LIVE_ENABLED=true + confirmLive required. (IC backtest 0/26 wins — validate paper first.)'
+      : check.reason };
+  }
+  // C1c-3: the contract size is resolved before anything opens. `creditCollected`
+  // and the eventual `pnl` are both `× lot`, so an unverified lot fabricates every
+  // rupee figure on this position for the rest of its life.
+  const resolvedLot = check.lot;
+  /* An autoKey with an open position under it is the same structure arriving
+     twice. The route already skips while ANY position is open for the
+     instrument, which catches the common case; this catches the ones it does
+     not — a re-fired alert after the first structure closed, and two requests
+     that both read an empty book. `allowDuplicateAutoKey` exists so the legs of
+     ONE structure can share a key, which is the whole point of the key. */
+  if (autoKey && !allowDuplicateAutoKey) {
+    const already = openByAutoKey(autoKey);
+    if (already.length) {
+      return { ok:false, code:'DUPLICATE', reason:`autoKey ${autoKey} already has ${already.length} open position(s): ids ${already.map(p=>p.id).join(', ')}`, existing: already.map(p=>p.id) };
+    }
+  }
+  if (autoKey != null && String(autoKey).length > AUTOKEY_MAX) {
+    return { ok:false, reason:`autoKey is longer than ${AUTOKEY_MAX} characters and is refused rather than truncated.` };
   }
   const pos = {
     id: _idSeq++, inst, side, strike, type,
@@ -542,7 +642,21 @@ function sellPoP({ inst, side, strike, type, premium, lot, pop, tradeMode='paper
   };
   if (source) pos.source = String(source).slice(0, 48);
   if (auto) pos.auto = true;
-  if (autoKey) pos.autoKey = String(autoKey).slice(0, 200);
+  if (autoKey) pos.autoKey = String(autoKey);
+  /* Which structure this leg belongs to, and where in it. Without these a
+     two-leg strangle is two unrelated rows and a half-open structure is
+     invisible — you would have to count rows per autoKey to notice. */
+  if (structureId) pos.structureId = String(structureId).slice(0, 64);
+  /* Carried into the row, not just shown on a page. `definedRisk === false` is
+     an uncovered short: the loss is not capped. It is recorded explicitly
+     rather than inferred from `side`, because inferring it later means every
+     reader has to re-derive it and one of them will get it wrong. */
+  if (definedRisk === false || definedRisk === true) {
+    pos.definedRisk = definedRisk;
+    if (definedRisk === false) pos.riskNote = 'uncovered short — loss is not capped';
+  }
+  if (Number.isInteger(legIndex)) pos.legIndex = legIndex;
+  if (Number.isInteger(legCount)) pos.legCount = legCount;
   _book.push(pos);
   _saveBook();
   return { ok:true, position:pos };
@@ -721,6 +835,11 @@ const _svc = require('./module-contract.js').defineModule({
 module.exports = {
   scanPoP, buildIronCondor, payoffCurve,
   sellPoP, closePoP, getBook, popStatus,
+  validateSell, openByAutoKey, unwindStructure, AUTOKEY_MAX,
+  /* The ledger path this module actually resolved. Exported so a test can ASK
+     instead of assuming — a test that hardcoded data/pop-book.json is what
+     deleted the operator's live book on 2026-09-02. */
+  bookFile: () => _BOOK_FILE,
   lotSize, popFromDelta: (d) => +(1-Math.abs(Number(d)||0))*100,
   daysToExpiry, realPoP, bsDelta,
   buildMarketProfile, saveMarketProfile, loadMarketProfiles,

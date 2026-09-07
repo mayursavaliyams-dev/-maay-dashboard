@@ -28,7 +28,23 @@
   if (window.__agFit) return;
   window.__agFit = true;
 
-  var MIN = 320;          // below this a region is unreadable; better to let the page scroll
+  /* The floor below which a bounded region stops being worth reading.
+   *
+   * This was a flat 320, written for a tall window, and on a short one it became
+   * the reason the page scrolled: at a 600px viewport 320 is 53% of the screen,
+   * so the floor meant to keep the DATA readable made the whole PAGE unusable
+   * instead. Measured on dashboard.html 2026-09-05 — it fit at 900, scrolled 37px
+   * at 800, and after trimming the page's own chrome still scrolled 13px at 720
+   * with the region pinned at exactly 320.
+   *
+   * So the floor now scales with the window and keeps 320 as its ceiling: tall
+   * windows behave exactly as before, and short ones give the region a share of
+   * what actually exists rather than a number from a bigger screen. 42% is the
+   * share at which dashboard.html's frame and region both fit at 650px; below
+   * ~250px the region really is too small to read, so that stays absolute. */
+  function minHeight() {
+    return Math.max(250, Math.min(320, Math.round(window.innerHeight * 0.42)));
+  }
   var pending = false;
 
   function region() { return document.querySelector('[data-fit]'); }
@@ -62,7 +78,7 @@
     }
     below += parseFloat(getComputedStyle(document.body).marginBottom) || 0;
 
-    var h = Math.max(MIN, Math.round(window.innerHeight - top - below));
+    var h = Math.max(minHeight(), Math.round(window.innerHeight - top - below));
     var next = h + 'px';
     if (next === had) return;                 // unchanged: write nothing, so the observer stays quiet
     g.style.maxHeight = next;

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Watchlists | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1180px;margin:0 auto;padding:24px 18px 40px}
+    .top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:18px}
+    h1{margin:0;font-size:1.55rem;letter-spacing:0;font-weight:950}
+    .sub{color:var(--muted);font-size:.9rem;margin-top:5px}
+    .cols{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+    .card h2{margin:0 0 10px;font-size:.92rem;letter-spacing:0;font-weight:900}
+    .muted{color:var(--muted);font-size:.84rem;line-height:1.45}
+    button{border:1px solid rgba(91,156,255,.35);background:#0f2135;color:#eaf2ff;border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer;font-size:.82rem}
+    button.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+    button.danger{border-color:rgba(255,84,112,.35);background:rgba(255,84,112,.10);color:#ffc8d1}
+    input{background:#0c1420;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text);font-size:.84rem;font-family:inherit;min-width:0;width:100%}
+    .row{display:flex;gap:7px;align-items:center}
+    .lists{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-height:46vh;overflow-y:auto}
+    .li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:8px;padding:9px 10px;cursor:pointer}
+    .li.on{border-color:rgba(91,156,255,.45);background:rgba(91,156,255,.10)}
+    .li b{font-size:.88rem;font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .count{font-size:.72rem;font-weight:900;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+    table{width:100%;border-collapse:collapse;font-size:.84rem}
+    th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:900;padding:7px 8px;border-bottom:1px solid var(--line)}
+    td{padding:8px;border-bottom:1px solid rgba(255,255,255,.05)}
+    td.sym{font-weight:900}
+    .wrap{max-height:52vh;overflow-y:auto}
+    .tag{font-size:.7rem;font-weight:900;border-radius:999px;padding:2px 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+    .tag.yes{color:#a6f1dd;border-color:rgba(38,208,160,.28);background:rgba(38,208,160,.10)}
+    .tag.no{color:#ffe2a0;border-color:rgba(255,194,75,.28);background:rgba(255,194,75,.10)}
+    .note{margin-top:10px;font-size:.82rem;border-radius:8px;padding:9px 11px;display:none}
+    .note.bad{display:block;color:#ffc8d1;border:1px solid rgba(255,84,112,.28);background:rgba(255,84,112,.10)}
+    .note.ok{display:block;color:#a6f1dd;border:1px solid rgba(38,208,160,.26);background:rgba(38,208,160,.10)}
+    a{color:#b9d7ff}
+    @media(max-width:900px){.cols{grid-template-columns:1fr}}
+    @media(min-width:1920px){main{max-width:1680px}body{font-size:17px}.cols{grid-template-columns:340px minmax(0,1fr)}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div>
+        <h1>Watchlists</h1>
+        <div class="sub">Named stock lists, checked against the ProPicks export. A symbol with no ProPicks row says so — it never shows as blank.</div>
+      </div>
+      <button id="reload" class="ghost">Reload</button>
+    </div>
+
+    <div class="cols">
+      <div class="card">
+        <h2>Your lists</h2>
+        <div class="lists" id="lists"><div class="muted">loading…</div></div>
+        <div class="row">
+          <input id="newName" placeholder="New watchlist name" maxlength="40" />
+          <button id="add">Add</button>
+        </div>
+        <div class="note" id="listNote"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="display:flex;align-items:center;gap:9px"><span id="title">No list selected</span><span id="state"></span></h2>
+        <div class="row" style="margin-bottom:10px">
+          <input id="newSym" placeholder="Add symbol, e.g. TCS" />
+          <button id="addSym">Add</button>
+          <button id="rename" class="ghost">Rename</button>
+          <button id="del" class="danger">Delete</button>
+        </div>
+        <div class="wrap">
+          <table>
+            <thead><tr><th>Symbol</th><th>Name</th><th style="text-align:right">Price</th><th style="text-align:right">Change</th><th>ProPicks</th><th></th></tr></thead>
+            <tbody id="rows"><tr><td colspan="6" class="muted">Pick a list on the left, or create one.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="note" id="symNote"></div>
+      </div>
+    </div>
+  </main>
+
+<script src="/js/rail.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+let LISTS = [];
+let SEL = null;
+
+function note(el, msg, good) {
+  el.className = 'note' + (msg ? (good ? ' ok' : ' bad') : '');
+  el.textContent = msg || '';
+}
+
+/* Every write goes through here so a refusal is always shown. The API answers a
+ * refusal with a reason; swallowing it would leave a button that looks like it
+ * worked and a list that did not change. */
+async function call(method, url, body) {
+  const r = await fetch(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 404) {
+    return { ok: false, reason: 'this server build has no watchlist routes — restart it with `node server.js` and try again' };
+  }
+  let j = null;
+  try { j = await r.json(); } catch (_) { /* a non-JSON body is handled below */ }
+  if (!r.ok || !j || j.ok === false) {
+    return { ok: false, reason: (j && j.reason) || `${method} ${url} failed with ${r.status}` };
+  }
+  return j;
+}
+
+async function load() {
+  const r = await fetch('/api/watchlists');
+
+  /* A 404 means this build of the server has no such route — the process is
+   * running older code. That is a different failure from a store that cannot be
+   * parsed, and it has a different fix. Reporting it as "could not be read"
+   * would send someone to repair a file that is fine. */
+  if (r.status === 404) {
+    $('lists').innerHTML = '<div class="muted">This server build has no watchlist routes.<br><br>The running process is older than the code on disk. Restart it:<br><br><code>node server.js</code><br><br>Nothing is wrong with your data.</div>';
+    return;
+  }
+  const j = await r.json().catch(() => null);
+  if (!j || j.ok === false) {
+    /* A store that cannot be read is NOT an empty store. Rendering "no lists"
+     * here would tell the user their watchlists are gone when they are still on
+     * disk, and might prompt them to recreate over the top. */
+    $('lists').innerHTML = `<div class="muted">Watchlists could not be read.<br><br>${esc((j && j.reason) || `the server answered ${r.status} with no reason`)}<br><br>The file is left untouched. Repair or move <code>data/stock-watchlists.json</code>, then reload.</div>`;
+    return;
+  }
+  LISTS = j.lists || [];
+  if (SEL && !LISTS.some((l) => l.id === SEL)) SEL = null;
+  if (!SEL && LISTS.length) SEL = LISTS[0].id;
+  renderLists();
+  renderRows();
+}
+
+function renderLists() {
+  if (!LISTS.length) {
+    $('lists').innerHTML = '<div class="muted">No watchlists yet. Name one below and it appears here.</div>';
+    return;
+  }
+  $('lists').innerHTML = LISTS.map((l) => `
+    <div class="li ${l.id === SEL ? 'on' : ''}" data-id="${esc(l.id)}">
+      <b>${esc(l.name)}</b><span class="count">${l.symbols.length}</span>
+    </div>`).join('');
+  for (const el of $('lists').querySelectorAll('.li')) {
+    el.onclick = () => { SEL = el.dataset.id; note($('symNote'), ''); renderLists(); renderRows(); };
+  }
+}
+
+async function renderRows() {
+  const list = LISTS.find((l) => l.id === SEL);
+  $('title').textContent = list ? `${list.name} — ${list.symbols.length} symbol${list.symbols.length === 1 ? '' : 's'}` : 'No list selected';
+  if (!list) {
+    $('rows').innerHTML = '<tr><td colspan="5" class="muted">Pick a list on the left, or create one.</td></tr>';
+    return;
+  }
+  if (!list.symbols.length) {
+    $('rows').innerHTML = '<tr><td colspan="6" class="muted">Empty. Add a symbol above.</td></tr>';
+    return;
+  }
+
+  $('rows').innerHTML = list.symbols.map((s) =>
+    `<tr><td class="sym">${esc(s)}</td><td class="muted" colspan="4">loading…</td><td></td></tr>`).join('');
+
+  const syms = encodeURIComponent(list.symbols.join(','));
+  const [rows, quotes] = await Promise.all([
+    fetch(`/api/propicks/rows?symbols=${syms}`).then((r) => r.json()).then((j) => j.rows || {}).catch(() => ({})),
+    fetch(`/api/watchlists/quotes?symbols=${syms}`).then((r) => r.json()).then((j) => j.quotes || {}).catch(() => ({})),
+  ]);
+
+  /* One state line for the whole table rather than a badge per row: the market
+   * is open or it is not, and repeating that on twenty rows is noise. */
+  const states = [...new Set(Object.values(quotes).filter((q) => q.ok).map((q) => q.marketState))];
+  const live = states.length === 1 && states[0] === 'REGULAR';
+  /* Yahoo's own words — REGULAR, PREPRE, POSTPOST — mean nothing to a reader.
+   * Passing vendor jargon straight to the screen looks like precision and is
+   * just laziness; anything unrecognised falls back to the honest "closed". */
+  const SAY = { REGULAR: 'live', PRE: 'pre-open', PREPRE: 'pre-open',
+                POST: 'after hours', POSTPOST: 'closed', CLOSED: 'closed' };
+  $('state').innerHTML = !states.length ? ''
+    : live ? '<span class="tag yes">live</span>'
+           : `<span class="tag no">last close · ${esc(SAY[states[0]] || 'closed')}</span>`;
+
+  $('rows').innerHTML = list.symbols.map((s) => {
+    const p = rows[s];
+    const q = quotes[s];
+
+    /* Three distinct states, kept apart on screen: a ProPicks row exists; the
+     * symbol is known but has no row; the lookup itself did not answer. */
+    let tag, name;
+    if (!p) { tag = '<span class="tag">lookup did not answer</span>'; name = '—'; }
+    else if (p.ok) { tag = '<span class="tag yes">in ProPicks</span>'; name = esc(p.name || '—'); }
+    else { tag = '<span class="tag no">no ProPicks row</span>'; name = esc(p.name || '—'); }
+
+    /* A price that could not be fetched prints its reason. It never prints 0,
+     * which on a price column reads as "this stock is worth nothing". */
+    let price, change;
+    if (!q) { price = '<span class="muted">—</span>'; change = ''; }
+    else if (!q.ok) { price = `<span class="muted" title="${esc(q.reason || '')}">no quote</span>`; change = ''; }
+    else {
+      price = esc(q.price.toFixed(2));
+      const up = q.changePct >= 0;
+      change = `<span style="color:${up ? '#7ee7c3' : '#ff8fa3'};font-weight:900">${up ? '+' : ''}${q.changePct.toFixed(2)}%</span>`;
+    }
+
+    return `<tr>
+      <td class="sym"><a href="/stock.html?symbol=${encodeURIComponent(s)}&tab=propicks">${esc(s)}</a></td>
+      <td class="muted">${name}</td>
+      <td style="text-align:right">${price}</td>
+      <td style="text-align:right">${change}</td>
+      <td>${tag}</td>
+      <td style="text-align:right"><button class="ghost rm" data-s="${esc(s)}">Remove</button></td>
+    </tr>`;
+  }).join('');
+
+  for (const b of $('rows').querySelectorAll('.rm')) {
+    b.onclick = async () => {
+      const r = await call('DELETE', `/api/watchlists/${encodeURIComponent(SEL)}/symbols/${encodeURIComponent(b.dataset.s)}`);
+      if (!r.ok) return note($('symNote'), r.reason, false);
+      LISTS = r.lists; note($('symNote'), ''); renderLists(); renderRows();
+    };
+  }
+}
+
+$('add').onclick = async () => {
+  const name = $('newName').value;
+  const r = await call('POST', '/api/watchlists', { name });
+  if (!r.ok) return note($('listNote'), r.reason, false);
+  $('newName').value = '';
+  LISTS = r.lists;
+  SEL = LISTS[LISTS.length - 1].id;
+  note($('listNote'), `"${name.trim()}" created`, true);
+  renderLists(); renderRows();
+};
+
+$('addSym').onclick = async () => {
+  if (!SEL) return note($('symNote'), 'pick a list first', false);
+  const symbol = $('newSym').value;
+  const r = await call('POST', `/api/watchlists/${encodeURIComponent(SEL)}/symbols`, { symbol });
+  if (!r.ok) return note($('symNote'), r.reason, false);
+  $('newSym').value = '';
+  LISTS = r.lists; note($('symNote'), ''); renderLists(); renderRows();
+};
+
+$('rename').onclick = async () => {
+  const list = LISTS.find((l) => l.id === SEL);
+  if (!list) return note($('symNote'), 'pick a list first', false);
+  const name = prompt('New name for this watchlist', list.name);
+  if (name === null) return;
+  const r = await call('PATCH', `/api/watchlists/${encodeURIComponent(SEL)}`, { name });
+  if (!r.ok) return note($('symNote'), r.reason, false);
+  LISTS = r.lists; note($('symNote'), ''); renderLists(); renderRows();
+};
+
+$('del').onclick = async () => {
+  const list = LISTS.find((l) => l.id === SEL);
+  if (!list) return note($('symNote'), 'pick a list first', false);
+  if (!confirm(`Delete "${list.name}" and its ${list.symbols.length} symbol(s)? This cannot be undone.`)) return;
+  const r = await call('DELETE', `/api/watchlists/${encodeURIComponent(SEL)}`);
+  if (!r.ok) return note($('symNote'), r.reason, false);
+  LISTS = r.lists; SEL = LISTS.length ? LISTS[0].id : null;
+  note($('symNote'), ''); renderLists(); renderRows();
+};
+
+$('newName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('add').click(); });
+$('newSym').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('addSym').click(); });
+$('reload').onclick = load;
+
+load();
+</script>
+</body>
+</html>

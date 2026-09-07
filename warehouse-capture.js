@@ -184,11 +184,18 @@ const LEG_COLS = ['ltp','oi','changeOI','volume','iv','ivSource','open','high','
                   'prevClose','bid','ask','bidQty','askQty','delta','gamma','theta','vega','pop',
                   // The vendor's own contract key, e.g. 'NSE_FO|44983'. A string, so it
                   // must bypass num() — which would silently store null for every leg.
-                  'securityId'];
+                  'securityId',
+                  /* Per-Greek provenance: 'feed' (observed), 'model' (Black-Scholes,
+                     computed here) or null (neither). Measured 2026-09-02: 44% of legs
+                     mix the two, so one label for all four would be false on nearly half
+                     of them. Stored per Greek because a row whose delta is observed and
+                     whose gamma is modelled is a real and common row. */
+                  'deltaSrc', 'gammaSrc', 'thetaSrc', 'vegaSrc'];
 
 /* Columns that are text, not measurements. num() would turn each of them into null,
  * and a null identity reads exactly like an absent one. */
-const LEG_STR_COLS = new Set(['ivSource', 'securityId']);
+const LEG_STR_COLS = new Set(['ivSource', 'securityId',
+                              'deltaSrc', 'gammaSrc', 'thetaSrc', 'vegaSrc']);
 
 function legRow(leg) {
   if (!leg) return null;

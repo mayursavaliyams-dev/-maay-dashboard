@@ -270,7 +270,14 @@ function ledgerContract(name, mk, file, load, save, corrupt) {
 {
   console.log('\n  ── pop-seller book (P2) ──');
   const P = require('../pop-seller.js');
-  const bookFile = path.join(__dirname, '..', 'data', 'pop-book.json');
+  /* Ask the module where its ledger is; do not assume.
+   *
+   * This block used to hardcode data/pop-book.json and then unlink it — file and
+   * .bak — under a comment reading "leave no trace in the real data/ directory".
+   * On 2026-09-02 that deleted the operator's live paper book, eight rows
+   * including a manually opened position, with no recoverable copy anywhere on
+   * disk. The intent was tidiness; the effect was destroying the ledger. */
+  const bookFile = P.bookFile();
 
   const before = P.getBook().length;
   const r = P.sellPoP({ inst: 'NIFTY', side: 'SELL_CE', strike: 24500, type: 'CE', premium: 40 });
@@ -286,9 +293,18 @@ function ledgerContract(name, mk, file, load, save, corrupt) {
   ok(S.readJsonSync(bookFile).book.find((p) => p.id === r.position.id).status === 'CLOSED',
     'pop-seller: the close is persisted too');
 
-  // leave no trace in the real data/ directory
-  fs.unlinkSync(bookFile);
-  try { fs.unlinkSync(bookFile + '.bak'); } catch (_) {}
+  /* Clean up ONLY a redirected ledger. `npm test` points POP_BOOK_FILE at a
+     temp directory it removes afterwards, so there is nothing to tidy there
+     either — but a standalone run with no redirect must leave the operator's
+     book exactly as it found it, minus the row this block added. */
+  const redirected = !!process.env.POP_BOOK_FILE;
+  if (redirected) {
+    fs.unlinkSync(bookFile);
+    try { fs.unlinkSync(bookFile + '.bak'); } catch (_) {}
+  } else {
+    ok(true, 'running against the real ledger: the test row is closed, and NOTHING is deleted. '
+      + 'Set POP_BOOK_FILE (npm test does) to run against a disposable book.');
+  }
 }
 
 // ── afternoon-engine: the risk brake must FAIL CLOSED ──

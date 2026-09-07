@@ -71,6 +71,37 @@ class HLVerifier {
   }
 
   record(key) { return this._rec.get(key) || null; }
+
+  /**
+   * Seed a key's extremes from a source that is already trusted — the persisted
+   * 1-minute candles at boot.
+   *
+   * Without this, a restart leaves the verifier empty while the H/L store has
+   * been restored, and since `rec.high/low` only ever move on a CONFIRMED
+   * extreme, the verifier immediately re-initialises from the first live tick
+   * and the restored range is thrown away. Measured 2026-09-03: 57 low and 60
+   * high disagreements against those same candles across 148 strikes, and 5
+   * strikes reporting low > high — which ticks alone cannot produce.
+   *
+   * Seeding NEVER narrows an existing record. It only supplies what a restart
+   * lost, and the tier says the value came from a restore rather than a
+   * confirmed live print.
+   */
+  seed(key, { high, low, highAt = 0, lowAt = 0 } = {}) {
+    if (!key) return { ok: false, reason: 'no key' };
+    const hi = Number(high), lo = Number(low);
+    if (!Number.isFinite(hi) || !Number.isFinite(lo) || hi < lo) {
+      return { ok: false, reason: `refused: high ${high} / low ${low} is not a usable range` };
+    }
+    const prev = this._rec.get(key);
+    this._rec.set(key, prev
+      ? { ...prev,
+          high: Math.max(prev.high, hi), low: Math.min(prev.low, lo),
+          highAt: prev.high >= hi ? prev.highAt : highAt,
+          lowAt: prev.low <= lo ? prev.lowAt : lowAt }
+      : { high: hi, low: lo, highAt, lowAt, highTier: TIER.FEED, lowTier: TIER.FEED, seeded: true });
+    return { ok: true, widened: !prev };
+  }
   pending(key) { return this._pending.get(key) || null; }
   auditLog() { return this._log.slice(); }
 

@@ -15,12 +15,38 @@
  *          trade has run +trailAtPct, hard square-off before close, and exit if
  *          the detector's window closes.
  *
- * ⚠️ CANNOT be backtested here — we have no intraday OPTION-premium history, and
- * modelling 0-DTE premiums (BSM) is unreliable (IV/pin risk). So this is a PURE
- * PAPER FORWARD-TEST, off by default (GAMMA_BLAST_ENGINE_ENABLED). Never places a
- * live order. Buying is asymmetric: many small stops, occasional large winners —
- * judge it on net expectancy over many expiries, not win-rate. Forward-test before
- * trusting; wire a live order path only on explicit instruction.
+ * THE PREMISE IS NOW MEASURED — 2026-09-05, 12 years of real NSE bhavcopy,
+ * 2,688 expiry-day ATM±1 contract-days:
+ *
+ *     best gain available from the open (open → day HIGH, a ceiling)
+ *       median +55%   p75 +130%   p90 +266%
+ *       reached +100%: 31.7%   +200%: 15.3%   +300%: 8.5%
+ *
+ *     what HOLDING returns instead
+ *       open → close      median  −88%
+ *       open → day low    median  −99%   (p10 −100%)
+ *
+ * So the blast is real: about one expiry-day ATM option in three touches +100%
+ * at some moment. And the path to it runs through a median −99% drawdown, while
+ * simply holding loses 88%. The whole strategy is therefore an EXIT problem, not
+ * a detection problem — the move exists whether or not the detector fires, and
+ * the only thing that decides the outcome is where you get out.
+ *
+ * That also explains docs/104's finding that expiry-day option BUYING loses with
+ * t = −3.27 over 448 expiries: not because the blast is absent, but because the
+ * median hold ends at −88%.
+ *
+ * WHAT IS STILL UNMEASURED: whether entering on THIS detector's trigger beats
+ * entering at random on an expiry day. That needs intraday option premiums, and
+ * only 8 NIFTY expiry days exist in data/opt-candles. Until that random-entry
+ * control is run, the detector has no demonstrated edge — only a real phenomenon
+ * it points at.
+ *
+ * So this remains a PURE PAPER FORWARD-TEST, off by default
+ * (GAMMA_BLAST_ENGINE_ENABLED). Never places a live order. Buying is asymmetric:
+ * many total losses, occasional large winners — judge it on net expectancy over
+ * many expiries, never on win-rate. Wire a live order path only on explicit
+ * instruction.
  */
 const gammaBlastDetect = require('./gamma-blast-detect.js');
 const { roundTripCharges } = require('./charges.js');

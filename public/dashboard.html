@@ -124,6 +124,7 @@
   /* index cards */
   .idxrow{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
   @media(max-width:820px){ .idxrow{ grid-template-columns:1fr; } }
+
   .idx{ background:linear-gradient(160deg,var(--panel),var(--bg2)); border:1px solid var(--line); border-radius:16px; padding:14px 16px; position:relative; overflow:hidden; }
   .idx .top{ display:flex; align-items:baseline; gap:10px; }
   .idx .nm{ font-size:0.82rem; font-weight:900; letter-spacing:.5px; }
@@ -577,6 +578,57 @@
      Declared last so source order settles any tie with an earlier html rule. */
   @media (min-width:1900px){ html{ font-size:22px; } }
   @media (min-width:2400px){ html{ font-size:24px; } }
+
+  /* ── short windows ─────────────────────────────────────────────────────────
+     Measured 2026-09-05: this page fit down to a 900px viewport and scrolled 37px
+     at 800. The band above the data region is fixed at 423px — header 78,
+     linkbar 54, idxrow 188, dtabs 41 — and /js/fit.js stops bounding at its MIN
+     of 320px, so nothing below can absorb the difference.
+
+     Composition of one 183px index card, measured: padding 28, .top 52,
+     .chg 22, .spark 52 (38 + 14 of margin), .foot 22. The sparkline is the
+     largest single piece and the only one that carries no number — so on a short
+     window it goes and every value stays. Padding tightens; nothing is removed.
+
+     These rules live at the END of the stylesheet on purpose. An earlier version
+     sat above .idx{} and did nothing: a media query adds no specificity, so the
+     later plain rule won on source order and the padding never changed. */
+  @media(max-height:900px){
+    .idx{ padding:9px 13px; border-radius:12px; }
+    .idxrow{ gap:8px; }
+    .idx .spark{ display:none; }
+  }
+  /* Below 800 the chrome has to give as well. Measured at a 720px viewport:
+     header 78 (padding 16/12), linkbar 54 (10/10), dtabs 41, ticker 30 — 203px of
+     frame around a 320px region that /js/fit.js refuses to shrink further, against
+     a 45px overflow. The padding comes out of the frame, not out of the data, and
+     the disclaimer line is never touched: it is a compliance statement, not spacing. */
+  /* ── short AND wide: stop stacking ──────────────────────────────────────────
+     Measured 2026-09-05 at 2186x720: the High/Low tab holds 872px of content in a
+     302px region — 2.9x the space — while roughly 1600px of horizontal room sits
+     empty. The cause is .pane.full{grid-column:1/-1}, which makes every full pane
+     span the whole grid, so three panes 218 + 446 + 208 stack into one column on a
+     screen wide enough for four.
+
+     On a short window they flow into columns instead. The region then needs the
+     TALLEST pane rather than their sum, and the width each pane gains makes its
+     own content shorter. Tall windows keep the full-width layout, which is what
+     the page was designed for and reads better when there is room. */
+  @media(max-height:820px) and (min-width:1400px){
+    .pane.full{ grid-column:auto; }
+    .wrap-cols{ grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:0 12px; }
+  }
+
+  @media(max-height:800px){
+    header{ padding-top:8px; padding-bottom:6px; gap:10px; }
+    .linkbar{ padding-top:5px; padding-bottom:5px; gap:8px; }
+    .dtabs{ gap:4px; }
+    .dtabs button, .linkbar a, .linkbar button{ padding-top:4px; padding-bottom:4px; }
+  }
+  @media(max-height:760px){
+    .idx{ padding:6px 10px; }
+    .idxrow{ gap:6px; }
+  }
 </style>
 </head>
 <body>
@@ -2129,7 +2181,7 @@ async function loadPositions() {
 
 loadSparks().then(load); loadBot(); loadSignalEngine(); loadGammaBlast(); loadIndicators(); loadHL(); loadChain(); loadWatchlist(); loadPositioning(); loadStrikeList(); loadPnL(); loadGate(); loadPositions(); loadHLMap();
 setInterval(loadPositions, 5000);
-setInterval(loadGate, 12000);
+setInterval(loadGate, 5000);
 setInterval(loadPnL, 6000);
 setInterval(loadHL, 4000);
 setInterval(loadChain, 5000);
@@ -2138,9 +2190,9 @@ setInterval(loadPositioning, 6000);
 setInterval(() => { if (AUTO_ON) loadAutoMovers(); else loadStrikeTimeline(); }, 5000);
 setInterval(() => { if (AUTO_ON) loadAutoMovers(); }, 2000);   // fast refresh for the live premium movers
 setInterval(load, 5000);
-setInterval(loadBot, 10000);
+setInterval(loadBot, 5000);
 setInterval(() => loadSparks(), 30000);
-setInterval(loadSignalEngine, 15000);   // heavier full-pass — refresh slower
+setInterval(loadSignalEngine, 5000);   // heavier full-pass — refresh slower
 setInterval(loadGammaBlast, 8000);
 setInterval(loadIndicators, 5000);
 
@@ -2278,7 +2330,7 @@ setInterval(loadIndicators, 5000);
   };
 
   poll();
-  setInterval(poll, 10000);
+  setInterval(poll, 4000);
 })();
 </script>
 </body>
