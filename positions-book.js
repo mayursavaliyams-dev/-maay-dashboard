@@ -176,12 +176,107 @@ function fromAgents(status) {
     }));
 }
 
+/* ── THE ENGINES THAT CAN PLACE AN ORDER ─────────────────────────────────────
+ *
+ * Added 2026-09-08. Until this date the book had five adapters — strangle,
+ * bounce, gamma-blast, signal-paper, ai-agents — and NONE of the paths that can
+ * actually reach a broker was among them:
+ *
+ *   execution-engine (SENSEX + NIFTY)   ← 2 of the 11 placeOrder call sites
+ *   afternoon-engine (SENSEX + NIFTY)   ← 2 more
+ *   pop-seller                          ← its own persisted book, invisible everywhere
+ *   trend-ride-engine                   ← publishes openPositions and nobody read them
+ *
+ * So `maxDeployed`, `maxOpenPositions`, `maxLotsPerInstrument` and both
+ * concentration checks were evaluated against a book that systematically
+ * excluded the exposure the risk layer exists to cap — and `_runReconcile`
+ * compared the same partial book against the broker's real positions, which
+ * would have reported a MISMATCH it could not explain.
+ *
+ * Every adapter below follows the house rule the others established: publish
+ * null where the engine does not publish a value. An engine that does not price
+ * its open book has an UNKNOWN P&L, not a zero one.
+ */
+
+/* execution-engine and afternoon-engine both hold ONE long option per instrument,
+ * and both store it in server.js behind an injected getOpenPosition(). The shape
+ * is the same, so one adapter serves both — but they stay SEPARATE engine names
+ * in the book, because "which engine is holding this" is the question a
+ * concentration limit is trying to answer. */
+function fromLongOption(engineName) {
+  return (status) => arr(status && status.openPositions).map((p) => {
+    const px = num(p.entryPrice ?? p.entry);
+    return row(engineName, p.inst || p.instrument, 'LONG_OPTION',
+      [leg('BUY', p.type, p.strike, px, num(p.currentPrice ?? p.ltp))], {
+        /* `lots` on these engines is the lot COUNT; `quantity` is lots × lot size.
+           row() wants lots in qty and the contract size in lot, so passing
+           `quantity` here would multiply the notional by the lot size twice. */
+        qty: p.lots ?? p.qty,
+        lot: p.lot ?? p.lotSize,
+        entryAt: p.enteredAt ?? p.entryAt,
+        entryPx: px,
+        mtm: num(p.currentPrice ?? p.ltp),
+        /* Neither engine publishes an unrealised P&L on the open row — it is
+           computed at exit. Unknown, therefore null. */
+        pnl: p.unrealizedPnl ?? p.pnl ?? null,
+        note: p.signal ? `signal ${p.signal}` : '',
+      });
+  });
+}
+
+/* pop-seller keeps its own persisted book of INDIVIDUAL LEGS, one row per leg,
+ * tied together by structureId. Each leg is its own exposure and is published as
+ * its own row — a two-leg short strangle is genuinely two uncovered shorts, and
+ * collapsing them into one row would understate the count a position limit reads.
+ * `definedRisk === false` is carried through verbatim: it is the difference
+ * between a capped loss and an uncapped one. */
+function fromPopSeller(status) {
+  const rows = arr(status && (status.openPositions || status.book))
+    .filter((p) => p && String(p.status || 'OPEN').toUpperCase() === 'OPEN');
+  return rows.map((p) => row('pop-seller', p.inst,
+    p.definedRisk === false ? 'UNCOVERED_SHORT' : 'SHORT_OPTION',
+    [leg(p.side || 'SELL', p.type, p.strike, num(p.premium), num(p.ltp))], {
+      qty: p.qty ?? 1,
+      lot: p.lot,
+      entryAt: p.openAt,
+      entryPx: num(p.premium),
+      mtm: num(p.ltp),
+      /* pop-seller applies no charges and books P&L only on close — its own
+         verdict() says so. Open rows have no P&L, and null says that. */
+      pnl: p.pnl ?? null,
+      note: [p.structureId ? `struct ${p.structureId}` : '',
+             p.definedRisk === false ? 'UNCAPPED LOSS' : ''].filter(Boolean).join(' · '),
+    }));
+}
+
+/* trend-ride-engine publishes openPositions with entry and last, so its mark is
+ * real. It does not publish a rupee P&L; changePct is a percentage and is not
+ * one, so it goes in the note rather than into pnl. */
+function fromTrendRide(status) {
+  return arr(status && status.openPositions).map((p) =>
+    row('trend-ride', p.inst, 'LONG_OPTION',
+      [leg('BUY', p.side ?? p.type, p.strike, num(p.entry), num(p.last))], {
+        qty: p.qty,
+        lot: p.lot,
+        entryAt: p.entryAt ?? p.openAt,
+        entryPx: num(p.entry),
+        mtm: num(p.last),
+        pnl: p.pnl ?? null,
+        note: p.changePct != null ? `${p.changePct}%` : '',
+      }));
+}
+
 const ADAPTERS = {
   strangle: fromStrangle,
   bounce: fromBounce,
   'gamma-blast': fromGammaBlast,
   'signal-paper': fromSignalPaper,
   'ai-agents': fromAgents,
+  // the order-capable paths — see the block above
+  directional: fromLongOption('directional'),
+  afternoon: fromLongOption('afternoon'),
+  'pop-seller': fromPopSeller,
+  'trend-ride': fromTrendRide,
 };
 
 /**
@@ -244,4 +339,5 @@ function build(sources = {}) {
   return { positions, byEngine, byInstrument, totals, unavailable };
 }
 
-module.exports = { build, ADAPTERS, fromStrangle, fromBounce, fromGammaBlast, fromSignalPaper, fromAgents };
+module.exports = { build, ADAPTERS, fromStrangle, fromBounce, fromGammaBlast, fromSignalPaper,
+  fromAgents, fromLongOption, fromPopSeller, fromTrendRide };

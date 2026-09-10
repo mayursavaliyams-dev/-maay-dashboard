@@ -1,9 +1,42 @@
 /**
  * STRANGLE ENGINE — short-strangle premium-selling paper auto-trader.
  *
- * Implements EXACTLY the config validated in bt-strategies.js on 120 days of
- * real NIFTE bhavcopy data (the SHORT_STRANGLE leaderboard winner):
- *   - 89% win · +₹53k / ₹1L · max drawdown 4.3% · avg win ₹2.7k / avg loss ₹3.7k
+ * ⚠️ THE BACKTEST THIS ENGINE CITES IS VOID. Read this before trusting the engine.
+ *
+ * This header used to read: "Implements EXACTLY the config validated in
+ * bt-strategies.js on 120 days of real NIFTY bhavcopy data (the SHORT_STRANGLE
+ * leaderboard winner): 89% win · +₹53k / ₹1L · max drawdown 4.3%".
+ *
+ * That result is produced by look-ahead. `bt-lib.js:22` exposes `underlying` =
+ * UDiFF column 20 = the day's CLOSING level, and both `bt-strategies.js:94-95`
+ * and `bt-strangle-costs.js:45-47` centre the strangle on it, then sell at the
+ * SAME day's open. Removed, the strategy is a net loser at profit factor 0.55
+ * (88.4% → 46.5% win). See docs/REVIEW-selling-edge-invalidated.md.
+ *
+ * `bt-validate.js` independently returns FAIL (likely overfit) on it — deflated
+ * Sharpe 0.9999 → 0.0008 (docs/002).
+ *
+ * And when STRANGLE_FORCE_CONDOR is set — as it is in data/config-overrides.json
+ * today — this engine does not run a strangle at all. It runs an iron condor.
+ *
+ * What survives, and is NOT what this engine does: docs/104 measured weekly
+ * expiry-day selling with NO stop at t = 2.50 over 303 expiries. This engine
+ * carries stopMult 2.0 — the mechanism docs/109 measured as strictly worse in
+ * 400 of 400 seeded runs once real stop-fill slippage is applied.
+ *
+ * ⚠️ AND THE CONDOR HAS NOW BEEN MEASURED — docs/115, 2026-09-08.
+ *
+ * "No valid backtest exists" was true until that run. It is no longer, and the
+ * answer is worse than not knowing: over 448 expiries with the strike taken from
+ * the PRIOR session, this exact structure — 1.5% OTM shorts, 200-point wings,
+ * held to the close — returns a MEAN OF -0.4 POINTS PER EXPIRY. Weekly t = 0.57.
+ *
+ * The wings work: the worst expiry in twelve years is -162 against the naked
+ * structure's -521. They cost 5.2 points of mean P&L to do it, and the naked
+ * mean is 4.8 — so the protection costs more than the position earns.
+ *
+ * That measurement is the FAVOURABLE reading: no stop, no slippage, daily bars.
+ * `node bt-condor-clean.js`.
  *
  * Logic per weekly cycle:
  *   - SELL one ~OTM CE (≈ ATM + 1.5%) + one ~OTM PE (≈ ATM − 1.5%) for a credit.
@@ -47,6 +80,9 @@
 const { roundTripCharges } = require('./charges.js');
 const instrumentRegistry = require('./instrument-registry.js');
 const safeWrite = require('./safe-write.js');   // C3-02: atomic, fail-closed ledger writes
+/* A ledger path a test cannot redirect is a ledger a test will corrupt.
+   See docs/129 — this is how the fossil got in. */
+const { dataPath } = require('./data-paths');
 
 // Human-readable calculation-method labels recorded on every trade + report.
 const PNL_CALC_V1 = 'v1-legacy: pnlPerUnit × lots (NO lot multiplier, NO charges)';
@@ -60,9 +96,18 @@ class StrangleEngine {
     this.stopMult   = parseFloat(cfg.stopMult ?? process.env.STRANGLE_STOP_MULT ?? 2.0); // leg premium ×N = stop
     this.tpPct      = parseFloat(cfg.tpPct ?? process.env.STRANGLE_TP_PCT ?? 50);        // take profit at % of credit captured
     this.qtyPerLeg  = parseInt(cfg.qtyPerLeg ?? process.env.STRANGLE_QTY ?? 1);          // lots per leg
-    // Tier-1 #2 — IV-regime filter. Backtest (300d) showed selling ONLY when IV is
-    // in the upper half of its recent range nearly doubles net/trade and lowers
-    // drawdown. Sell only when IV percentile >= ivPctMin (0..1). Set 0 to disable.
+    /* Tier-1 #2 — IV-regime filter. Sell only when IV percentile >= ivPctMin (0..1);
+       0 disables.
+
+       This comment used to read: "Backtest (300d) showed selling ONLY when IV is in
+       the upper half of its recent range nearly doubles net/trade and lowers
+       drawdown." WITHDRAWN 2026-09-08 — that backtest is bt-strangle-regime.js,
+       which chooses strikes from the day's CLOSING price and trades them at the
+       same day's open. It is marked VOID in its own header.
+
+       The filter itself is a defensible prior: the variance-risk-premium
+       literature says sell when premium is rich. It is not a measured result, and
+       0.5 is a round number rather than a fitted one. */
     this.ivPctMin   = parseFloat(cfg.ivPctMin ?? process.env.STRANGLE_IV_PCT_MIN ?? 0.5);
     this.ivWindow   = parseInt(cfg.ivWindow ?? process.env.STRANGLE_IV_WINDOW ?? 40);    // trailing days for the percentile
     // Tier-1 #3 — TAIL-SAFE. When IV percentile is VERY high (>= tailSafePct), a
@@ -71,9 +116,20 @@ class StrangleEngine {
     // up the account. Costs ~half the credit, so only used in the danger regime.
     this.tailSafePct = parseFloat(cfg.tailSafePct ?? process.env.STRANGLE_TAILSAFE_PCT ?? 0.8); // >1 disables
     this.wingPts     = parseInt(cfg.wingPts ?? process.env.STRANGLE_WING_PTS ?? 200);
-    // ALWAYS hedge: buy wings every entry → defined-risk iron CONDOR regardless of
-    // IV-percentile. This is the backtest-validated structure (81% win, capped tail)
-    // and avoids naked strangles when IV history is too thin to classify the regime.
+    /* ALWAYS hedge: buy wings every entry → defined-risk iron CONDOR regardless of
+       IV-percentile, and avoid naked strangles when IV history is too thin to
+       classify the regime.
+
+       This used to say "the backtest-validated structure (81% win, capped tail)".
+       Both halves are now measured and only one survives:
+
+         capped tail   TRUE. docs/115: worst expiry in 12 years -162 with wings,
+                       -521 without. That is what the wings are for and they do it.
+         81% win       FALSE for this structure. The figure came from a naked
+                       strangle backtest with look-ahead. Measured clean, the
+                       CONDOR wins 53% of 444 expiries at a mean of -0.4 points.
+
+       Keeping the wings is a decision about survivability, not about edge. */
     this.forceCondor = String(cfg.forceCondor ?? process.env.STRANGLE_FORCE_CONDOR ?? 'false').toLowerCase() === 'true';
     // Tier-2 — margin-aware, fractional-Kelly, IV-scaled sizing. Surfaces the
     // recommended REAL-capital lot count (paper still trades qtyPerLeg unless
@@ -98,12 +154,12 @@ class StrangleEngine {
     this._ivHist = {};         // inst -> [{date, iv}] (persisted, one per day)
     this._ivRecorded = {};     // inst -> last date IV was recorded
     this._lastIv = {};         // inst -> { iv, pct } (latest, for status)
-    this._ivFile = require('path').join(__dirname, 'data', 'strangle-iv.json');
+    this._ivFile = dataPath('strangle-iv.json', 'STRANGLE_IV_FILE');
     this._loadIv();
     // Persistent ALL-TIME forward-test trade log — survives restarts and accrues
     // across days (_closed purges daily; this never does). The whole point of the
     // paper forward-test: accumulate real win-rate / P&L on the validated edge.
-    this._tradesFile = require('path').join(__dirname, 'data', 'strangle-trades.json');
+    this._tradesFile = dataPath('strangle-trades.json', 'STRANGLE_TRADES_FILE');
     this._allTrades = this._loadTrades();
     this.onTrade = null;       // optional callback(event, data)
 
@@ -235,7 +291,9 @@ class StrangleEngine {
   _logMigration(rec) {
     try {
       const fs = require('fs'), p = require('path');
-      const dir = p.join(__dirname, 'data', 'migrations');
+      /* Overridable for the same reason as the ledgers above: git shows
+         data/migrations/C1-strangle-pnl.jsonl modified by test runs. */
+      const dir = dataPath('migrations', 'MIGRATIONS_DIR');
       fs.mkdirSync(dir, { recursive: true });
       fs.appendFileSync(p.join(dir, 'C1-strangle-pnl.jsonl'), JSON.stringify(rec) + '\n');
     } catch (_) { /* logging must never break a trade close */ }

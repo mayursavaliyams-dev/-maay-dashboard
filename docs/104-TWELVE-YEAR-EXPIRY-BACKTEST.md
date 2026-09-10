@@ -10,6 +10,70 @@ Supersedes [099](099-EXPIRY-DAY-BUY-VS-SELL-BACKTEST.md), which covered 128
 expiries. The direction is unchanged; the detail is different, and the difference
 matters.
 
+> ## ADDENDUM, 2026-09-08 — the weekly result does NOT clear the deflated-Sharpe bar
+>
+> This document's headline is **t = 2.50 on 303 weekly expiries**, and that number
+> is unchanged. What has changed is that the result has now been put through
+> `bt-validate.js` — the repository's own Probabilistic and **Deflated** Sharpe
+> harness, which until today was called by no backtest at all.
+>
+> | | weekly | monthly |
+> |---|---|---|
+> | n (expiries) | 303 | 145 |
+> | mean / expiry | +6.07 | −0.06 |
+> | t | **2.50** | −0.02 |
+> | Sharpe / expiry | 0.144 | −0.002 |
+> | skew / kurtosis | **−1.52 / 11.31** | −2.02 / 12.54 |
+> | PSR (SR > 0) | 0.9866 | 0.4922 |
+> | **Deflated Sharpe (10 trials)** | **0.7918** | 0.0552 |
+> | **verdict at 95%** | **FAILS** | **FAILS** |
+>
+> **A t-statistic answers a narrower question than this document implied.** It asks
+> whether the mean beats zero. It does not account for the shape of the returns,
+> and it does not account for how many configurations were looked at before this
+> one was written down. The Deflated Sharpe does both, and the answer is 0.79
+> against a 0.95 bar.
+>
+> ### It is sensitive to one judgement, and that judgement is mine
+>
+> ```
+> declared trials   1     2     5     10    25    50
+> DSR             1.00  0.96  0.88  0.79  0.67  0.57
+>                  ✓     ✓     ·     ·     ·     ·
+> ```
+>
+> **It passes up to 2 declared trials and fails from 5.** I declared **10** — five
+> strike offsets × buy/sell, all of which this script prints rather than selects
+> from. A reader who thinks "sell on expiry day" was specified in advance from the
+> variance-risk-premium literature, rather than found by searching, would declare
+> fewer and get a pass. That disagreement is legitimate and it is the whole
+> verdict, so it is printed rather than buried.
+>
+> ### What is NOT established
+>
+> **[UNKNOWN] Whether the negative skew alone is what fails it.** Short premium is
+> the return shape DSR penalises hardest, and the obvious check is to compare
+> against a symmetric series of the same mean, size and Sharpe. Done with **one**
+> seeded draw it said the shape flips pass→fail. Done with **200**, the median is
+> 0.8371 with a p10–p90 band of **0.32 – 0.99** — a spread that straddles the
+> threshold. One draw of n=303 carries its own sampling noise in exactly the two
+> moments DSR reads. **The single-draw version of this claim was written, checked,
+> and withdrawn before publication**; the tool now reports the band and declines
+> the conclusion.
+>
+> ### What this does and does not change
+>
+> - **It does not make the edge fake.** DSR 0.79 is "79% confident the true Sharpe
+>   beats the expected-maximum-under-null benchmark", not "no edge".
+> - **It does remove the claim that this result is established at 95%.** Everywhere
+>   this document, `docs/109` or `docs/113` is cited for "the one surviving
+>   measured edge", that phrase now needs "…at t = 2.50, which does not clear a
+>   deflated Sharpe at the trial count its author declared."
+> - **Nothing here is a reason to trade it or not to.** It is a reason to stop
+>   describing it as settled.
+>
+> Run it yourself: `node bt-expiry-buy-vs-sell.js` prints all of the above.
+
 ---
 
 ## 1. THE HEADLINE

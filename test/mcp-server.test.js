@@ -95,7 +95,19 @@ async function return0(r) {
     p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }) + '\n');
     p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'nope' } }) + '\n');
     p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'bot_readiness', arguments: {} } }) + '\n');
-    setTimeout(() => { p.kill(); resolve(out.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l))); }, 6000);
+    /* KILL, THEN CLOSE THE PIPES. `p.kill()` alone is not enough on Windows:
+       the parent's read handle on p.stdout stays open, its 'data' listener keeps
+       the event loop alive, and this process prints "37 assertions passed" and
+       then never exits. Standalone it usually drains anyway; under the runner's
+       spawnSync — which waits without bound — it hung the entire run. Three such
+       runs were found alive at once on 2026-09-08, started hours apart.
+       unref() so a child that outlives the kill cannot hold us either. */
+    setTimeout(() => {
+      p.kill();
+      try { p.stdout.destroy(); p.stdin.destroy(); } catch (_) { /* already closed */ }
+      try { p.unref(); } catch (_) { /* not spawnable-detached, fine */ }
+      resolve(out.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+    }, 6000);
   });
 
   const msgs = await drive({ BOT_BASE: 'http://127.0.0.1:59999', MCP_TIMEOUT_MS: '1500' });
@@ -112,4 +124,22 @@ async function return0(r) {
      + 'which is a different and far more dangerous claim than "I could not look".');
 
   console.log(`\n${n} assertions passed`);
+
+  /* EXIT EXPLICITLY, as every other suite in this directory does — route-smoke,
+     capture-wiring, greek-provenance and route-guard-install all end this way.
+
+     This file did not. It relied on the event loop draining, and under `npm test`
+     it sometimes did not: on 2026-09-08 three runs were found alive at once,
+     hours apart, each stopped here after printing its results. They had been
+     accumulating on the machine and the only symptom was "the suite seems slow".
+     The runner now kills a hung suite at 300s and names it, which is how this was
+     finally seen rather than guessed at.
+
+     WHAT I DID NOT ESTABLISH: the precise race. A probe reproducing the spawn,
+     the kill and the pipe teardown shows NO lingering handle in the parent and
+     exits cleanly, so the leak is not something this file can point at. What is
+     certain is that the drain is not reliable here, and that an explicit exit is
+     both the convention in this directory and deterministic. The race is recorded
+     as unexplained rather than described as understood. */
+  process.exit(0);
 })();

@@ -24,6 +24,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 let failures = 0;
+let unevaluable = false;   // §3 needs a live server; see the note at the exit
 const t = (name, fn) => {
   try { fn(); console.log(`  ✓ ${name}`); }
   catch (e) { failures++; console.log(`  ✗ ${name}\n      ${e && e.message}`); }
@@ -158,6 +159,7 @@ t('the live router reports the allowlist and nothing else as ungated', async () 
     const res = await fetch('http://127.0.0.1:3000/api/attestation', { signal: AbortSignal.timeout(5000) });
     j = await res.json();
   } catch (_) {
+    unevaluable = true;
     console.log('      (no server on :3000 — skipped, and recorded as not verified in-process)');
     return;
   }
@@ -173,6 +175,11 @@ t('the live router reports the allowlist and nothing else as ungated', async () 
 (async () => {
   // §3 is async; give it a tick before the summary.
   await new Promise((r) => setTimeout(r, 6000));
-  console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing`);
-  process.exit(failures === 0 ? 0 : 1);
+  console.log(`\n${failures ? 'FAIL' : unevaluable ? 'UNEVALUABLE' : 'PASS'} — ${failures} failing${unevaluable ? ', and the running allowlist was NOT compared' : ''}`);
+/* EXIT 3 = UNEVALUABLE. It ran, it did not fail, and it checked nothing.
+ *
+ * `test/run.js` reads only the exit code. Exiting 0 from here put this suite in
+ * the passed count while its own output said the live checks had been skipped —
+ * the exact PASS/UNEVALUABLE merge this project refuses everywhere else. */
+  process.exit(failures ? 1 : unevaluable ? 3 : 0);
 })();

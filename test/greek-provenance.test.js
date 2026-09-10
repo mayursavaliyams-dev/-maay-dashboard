@@ -99,7 +99,12 @@ const SRC = ['delta', 'gamma', 'theta', 'vega'];
   } catch (_) {
     console.log('\n  UNEVALUABLE — no server on :3000, so the live invariant was NOT checked.');
     console.log(`  Source-level checks above still ran.\n\n${n} assertions passed`);
-    return;
+    /* EXIT 3 = UNEVALUABLE. It ran, it did not fail, and it checked nothing.
+     *
+     * `test/run.js` reads only the exit code. Exiting 0 from here put this suite in
+     * the passed count while its own output said the live checks had been skipped —
+     * the exact PASS/UNEVALUABLE merge this project refuses everywhere else.     */
+    process.exit(3);
   }
 
   const legs = [];
@@ -112,11 +117,26 @@ const SRC = ['delta', 'gamma', 'theta', 'vega'];
     const marks = SRC.map((g) => leg[`${g}Src`]);
     if (marks.some((m) => m === undefined)) { missing++; continue; }
     for (const g of SRC) {
-      const mark = leg[`${g}Src`], val = Number(leg[g]);
+      const mark = leg[`${g}Src`], val = leg[g];
       /* A marked Greek must have a value, and an unmarked one must not. If these
-         ever disagree, the marker is decorative and worse than nothing. */
-      if (mark && val === 0) disagree++;
-      if (!mark && val !== 0) disagree++;
+         ever disagree, the marker is decorative and worse than nothing.
+         ─────────────────────────────────────────────────────────────────────
+         CORRECTED 2026-09-09, and the proof is this file's own header.
+         Lines 26-28 say: "null means neither the vendor nor the model produced a
+         value. THE NUMBER IS STILL REPORTED AS 0 IN THAT CASE (a known defect,
+         documented at the call site)". The rule below was `val === 0`, and it was
+         only meaningful BECAUSE of that defect.
+         The defect is fixed: server.js metric() now returns null, not 0, when
+         neither produced a value — and its own comment says "It is that change".
+         So a marked 0 is now a GENUINE MEASUREMENT, and the old rule flagged it.
+         Measured against the live chain 2026-09-09, market open, 174 legs: 92
+         gammas, 60 thetas and 60 vegas are exactly 0 and marked `feed`. The
+         21900 CE, deep ITM, reports delta 1 and gamma 0 — which is precisely what
+         that option's Greeks are. The feed sent them; the marker is right.
+         The real invariant is presence, so it is tested as presence. */
+      const absent = val === null || val === undefined;
+      if (mark && absent) disagree++;
+      if (!mark && !absent) disagree++;
     }
     const set = new Set(marks);
     if (set.size > 1) tally.mixed++;
@@ -127,6 +147,25 @@ const SRC = ['delta', 'gamma', 'theta', 'vega'];
 
   console.log(`\n  live legs: ${legs.length} — all-feed ${tally.feed}, all-model ${tally.model}, ` +
               `mixed ${tally.mixed}, none ${tally.none}`);
+
+  /* PROOF THAT THE CORRECTED RULE IS NOT MERELY A WEAKER ONE.
+     The original defect was a marker sitting beside a value nobody produced. Both
+     shapes of that are constructed here and must still be caught — otherwise the
+     2026-09-09 correction above would have traded a real check for a green tick. */
+  {
+    const rule = (mark, val) => {
+      const absent = val === null || val === undefined;
+      return (mark && absent) || (!mark && !absent);
+    };
+    ok(rule('feed', null) === true,
+      'a marker beside a value nobody produced is STILL caught — that is the original defect');
+    ok(rule('model', undefined) === true, 'and so is a model marker on a missing value');
+    ok(rule(null, 0.42) === true, 'and an unmarked Greek that has a value is still caught');
+    ok(rule('feed', 0) === false,
+      'while a feed-supplied 0 now passes — a deep-ITM gamma really is 0, and calling that '
+      + 'decorative was the stale rule, not a defect');
+    ok(rule(null, null) === false, 'and an unmarked absence passes, as it should');
+  }
 
   eq(missing, 0, `${missing} leg(s) carried no markers at all — the producer did not reach them`);
   eq(disagree, 0,

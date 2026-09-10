@@ -12,7 +12,7 @@
     h1{margin:0;font-size:1.55rem;letter-spacing:0;font-weight:950}.sub{color:var(--muted);font-size:.9rem;margin-top:5px}
     .badge{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:8px;padding:7px 10px;font-weight:900;font-size:.78rem;white-space:nowrap}
     .badge.bad{color:#ffc8d1;border-color:rgba(255,84,112,.28);background:rgba(255,84,112,.10)}.badge.warn{color:#ffe2a0;border-color:rgba(255,194,75,.28);background:rgba(255,194,75,.10)}.badge.ok{color:#a6f1dd;border-color:rgba(38,208,160,.26);background:rgba(38,208,160,.10)}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}.card h2{margin:0 0 10px;font-size:.92rem;letter-spacing:0;font-weight:900}.big{font-size:1.45rem;font-weight:950}.muted{color:var(--muted);font-size:.84rem;line-height:1.45}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.check{border:1px solid var(--line);border-radius:8px;padding:12px;background:rgba(255,255,255,.02)}.check b{display:block;font-size:.88rem;margin-bottom:5px}.check .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pill{border-radius:999px;padding:2px 7px;font-size:.72rem;font-weight:900;border:1px solid var(--line);color:var(--muted)}.pill.blocked{color:#ffc8d1;border-color:rgba(255,84,112,.28);background:rgba(255,84,112,.10)}.pill.ready,.pill.granted{color:#a6f1dd;border-color:rgba(38,208,160,.28);background:rgba(38,208,160,.10)}.pill.paper,.pill.research_only,.pill.armed_key_1,.pill.blocked_by_policy{color:#ffe2a0;border-color:rgba(255,194,75,.28);background:rgba(255,194,75,.10)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}.card h2{margin:0 0 10px;font-size:.92rem;letter-spacing:0;font-weight:900}.big{font-size:1.45rem;font-weight:950}.muted{color:var(--muted);font-size:.84rem;line-height:1.45}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.check{border:1px solid var(--line);border-radius:8px;padding:12px;background:rgba(255,255,255,.02)}.check b{display:block;font-size:.88rem;margin-bottom:5px}.check .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pill{border-radius:999px;padding:2px 7px;font-size:.72rem;font-weight:900;border:1px solid var(--line);color:var(--muted)}.pill.blocked{color:#ffc8d1;border-color:rgba(255,84,112,.28);background:rgba(255,84,112,.10)}.pill.ready,.pill.granted{color:#a6f1dd;border-color:rgba(38,208,160,.28);background:rgba(38,208,160,.10)}.pill.paper,.pill.research_only,.pill.armed_key_1,.pill.blocked_by_policy,.pill.not_probed,.pill.uncalibrated,.pill.partial,.pill.unreachable,.pill.absent{color:#ffe2a0;border-color:rgba(255,194,75,.28);background:rgba(255,194,75,.10)}.pill.rejected,.pill.unreadable{color:#ffc8d1;border-color:rgba(255,84,112,.28);background:rgba(255,84,112,.10)}
     ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.5}code{color:#b9d7ff}button{border:1px solid rgba(91,156,255,.35);background:#0f2135;color:#eaf2ff;border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer}
     @media(max-width:900px){.grid,.checks{grid-template-columns:1fr}.top{flex-direction:column}}
     @media(min-width:1920px){main{max-width:1680px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.checks{grid-template-columns:repeat(3,minmax(0,1fr))}body{font-size:17px}}
@@ -47,11 +47,20 @@
     <section class="card" style="margin-top:12px">
       <h2>Required APIs</h2>
       <ul>
-        <li><code>GET /api/readiness</code> — main JSON payload for this page.</li>
+        <li><code>GET /api/readiness</code> — the ONLY call this page makes. Everything below is
+          folded into its <code>checks[]</code> rather than fetched separately, so the page cannot
+          show a blocker from one source next to stale data from another.</li>
+      </ul>
+      <div class="muted" style="margin-top:6px">Feeding it, server-side:</div>
+      <ul>
         <li><code>GET /api/execution/status</code> — broker order capability and execution mode.</li>
-        <li><code>GET /api/heartbeat</code> — server, capture, and reconciliation freshness.</li>
-        <li><code>GET /api/reconciliation</code> — internal book vs broker book status.</li>
-        <li><code>GET /api/signal-health</code> — calibration / recommendation readiness context.</li>
+        <li><code>GET /api/heartbeat</code> — server, capture and reconciliation freshness.</li>
+        <li><code>GET /api/reconciliation</code> — internal book vs broker book.</li>
+        <li><code>GET /api/signal-health</code> — calibration context for the trading signals.</li>
+        <li><code>npm run preflight:creds</code> — probed in the background, cached 10 minutes.
+          Presence is not readiness: a key can be set and still be refused.</li>
+        <li><code>GET /api/fo-monitor/calibration</code> — whether any agent forecast has ever been scored.</li>
+        <li><code>GET /api/fo-monitor/lanes</code> — how many catalyst lanes have a real source.</li>
       </ul>
       <div class="muted" style="margin-top:8px">If <code>/api/readiness</code> returns HTML or 404, restart the Node server from this repository so the new route is loaded.</div>
     </section>

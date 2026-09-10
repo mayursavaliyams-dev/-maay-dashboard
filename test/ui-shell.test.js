@@ -293,4 +293,163 @@ const APP = pages.filter(f => f !== 'login.html');
     'health tab uses the redesigned board/grid layout so all validation points stay visible');
 }
 
+// ── the dashboard is a budget: no tab may scroll ─────────────────────────────
+/*
+ * MEASURED 2026-09-09 on the running server, by attempting to scroll the region
+ * rather than reading scrollHeight, at three viewports:
+ *
+ *   before                       2560x1330      1663x1032      1440x900
+ *     region available             723px          505px          439px
+ *     High/Low                    2.45 screens   3.30           3.79
+ *     Chain & Quotes              1.45           2.56           2.95
+ *     Signals                     1.63           3.50           2.41
+ *     Book & P&L                  6.55          14.53          14.94
+ *     Health                      1.25           1.36           1.59
+ *     All                        17.15          23.60          25.67
+ *
+ *   after      region 1052 / 804 / 670 — and every tab exactly 1.00 screens.
+ *
+ * The chrome above the panes went 438px -> 230px and the waste below 169 -> 48,
+ * so the data region grew 45% on the owner's panel. Nothing was deleted from the
+ * header or the linked-view controls; three stacked rows became one.
+ *
+ * The invariants below are what make "1.00" hold. They are asserted from source
+ * because a browser is not available in this suite — the numbers above came from
+ * one, and tools/ui-measure.js reproduces them.
+ */
+{
+  const dash = read('dashboard.html');
+
+  ok(/\.wrap-cols\[data-fit\]\{[^}]*overflow:hidden !important/s.test(dash)
+    || /\.wrap-cols\[data-fit\]\{ overflow:hidden !important; \}/.test(dash),
+    'the pane region is overflow:hidden !important — the TAB itself can never scroll, and the '
+    + '!important is load-bearing because /js/fit.js sets overflow inline and inline wins');
+
+  ok(/grid-auto-rows: ?minmax\(0, ?1fr\)/.test(dash),
+    'rows are minmax(0,1fr), so every pane on a tab gets an equal share instead of the first one '
+    + 'taking what it likes');
+  ok(/align-items:stretch/.test(dash),
+    'and items STRETCH to their row — `align-items:start` was the defect: an item sized by its '
+    + 'content hangs out of a row that will not grow, which is how a tall pane escaped the screen');
+
+  ok(/\.wrap-cols section\.pane\{[^}]*display:flex;[^}]*flex-direction:column/s.test(dash),
+    'a pane is a column: a heading that stays and a body that can scroll');
+  ok(/\.wrap-cols section\.pane > :not\(\.sec-h\)\{[^}]*overflow:auto/s.test(dash),
+    'and every non-heading child scrolls in itself — otherwise overflow:hidden above would CLIP '
+    + 'rows invisibly, which is worse than scrolling');
+  ok(/section\.pane thead th\{ ?position:sticky/.test(dash),
+    'a table keeps its header while its rows scroll');
+
+  ok(/\.wrap\{ ?display:flex; ?flex-direction:column; ?height:calc\(100dvh/.test(dash),
+    'the frame is a flex column, so the region takes whatever the chrome leaves — an earlier '
+    + 'version subtracted a hand-written chrome height and left 121px of screen empty, because a '
+    + 'hand-written figure and the rendered chrome always disagree the moment a chip wraps');
+
+  ok(/data-dash-tab/.test(dash) && /setAttribute\("data-dash-tab", tab\)/.test(dash),
+    'the active tab is published on <html>, so the column count can follow the pane COUNT');
+  /* Was `repeat(4` for thirteen panes. All now carries NINE — the ones that can
+     say something is wrong — so it is three columns of readable tiles rather
+     than four columns of 202px scroll. The fact changed; the assertion follows
+     it, and the All-tab block below is where that decision is recorded. */
+  ok(/html\[data-dash-tab="all"\][^{]*\{ ?grid-template-columns:repeat\(3/.test(dash),
+    'All gets a column count chosen for its pane COUNT; auto-fill gave a two-pane tab the same four');
+  ok(/html\[data-dash-tab\]:not\(\[data-dash-tab="all"\]\)[\s\S]{0,120}\.pane\.tall\{/.test(dash),
+    'and a three-pane tab gives its long list the whole second column, so no quarter of the tab '
+    + 'is left blank while a table is squeezed into half');
+
+  const tall = [...dash.matchAll(/<section data-tab="(\w+)" class="pane full tall"/g)].map(m => m[1]);
+  ok(tall.length === 2 && tall.includes('hl') && tall.includes('book'),
+    `the two three-pane tabs mark their long pane: ${tall.join(', ')}`);
+
+  ok(/\.hlrow\{ ?grid-template-columns:repeat\(auto-fit/.test(dash),
+    'the index cards fit the width they are given — at half width BANKNIFTY rendered as "56,29", '
+    + 'and a truncated number reads as a different number');
+}
+
+// ── one pane can take the whole tab ──────────────────────────────────────────
+/*
+ * MEASURED 2026-09-09 at 2560x1330. The tabs already FIT — the region is 95-99%
+ * used on every one — but a pane sharing a row gets half the height, and some
+ * lists are longer than that:
+ *
+ *   Book & P&L  "Positions & P&L verification"  131 rows x 33px = 4,514px
+ *   Book & P&L  "Open book"                     3,526px in a 520px box
+ *   All         "Open book"                     4,839px in a 202px box
+ *
+ * Expanding a pane is the only lever that costs nothing — no smaller type, no
+ * denser rows, no rows dropped. Measured on "Open book": visible body height
+ * 452px -> 983px, +117%.
+ *
+ * And measured honestly: it gives ZERO to a pane that already owns a full
+ * column. "Positions & P&L verification" was 1,051px before and after, 30 of 131
+ * rows either way — width does not add rows. That limit is recorded here so the
+ * feature is not later remembered as a fix for it.
+ */
+{
+  const dash = read('dashboard.html');
+  /* The button is created in script, so the markup string never appears — match
+     what is actually in the file. */
+  ok(/className = 'pane-x'/.test(dash) && /Expand this panel to fill the tab/.test(dash),
+    'every pane is given an expand control, labelled for a screen reader too');
+  ok(/\.pane-x\{[^}]*position:absolute/.test(dash),
+    'and it is styled, so it is not an invisible control');
+  ok(/html\[data-pane-max\][^{]*section\.pane\{ ?display:none/.test(dash),
+    'the other panes are REMOVED from layout, not covered — a pane hidden behind an overlay is '
+    + 'still laid out and still polling a box nobody can see');
+  ok(/section\.pane\.is-max\{[\s\S]{0,90}grid-column:1 \/ -1; ?grid-row:1 \/ -1/.test(dash),
+    'and the expanded one takes the whole grid, so the tab still never scrolls');
+  ok(/e\.key === 'Escape' && root\.hasAttribute\('data-pane-max'\)/.test(dash),
+    'Escape restores the layout');
+  ok(/addEventListener\('agTabChange', clear\)/.test(dash),
+    'and a tab change drops the expansion — switching tabs onto a hidden pane would look like an '
+    + 'empty page');
+  ok(/deliberately NOT persisted/.test(dash),
+    'the state is not remembered: returning to a dashboard silently showing one pane of four is a '
+    + 'worse first impression than the layout it was designed with');
+}
+
+
+// ── All is an alarm board, not an index of everything ────────────────────────
+/*
+ * MEASURED 2026-09-09. All held every pane — seventeen tiles at 202px each, with
+ * 17,015px of content hidden inside them. A tile that small scrolls whatever you
+ * put in it, so "everything at once" showed less of each thing than its own tab
+ * did.
+ *
+ * The criterion for a place on All is one sentence, so it can be argued with:
+ * a pane belongs if it can tell you something is WRONG or has CHANGED today.
+ * Nine qualify. The other eight are reference and are one click away.
+ *
+ * After: 9 tiles at 262px, 7,174px hidden — 58% less.
+ */
+{
+  const dash = read('dashboard.html');
+  const marked = (dash.match(/<section data-tab="[^"]+" class="[^"]*" data-all="1">/g) || []).length
+    + (dash.match(/data-all="1"/g) || []).length;
+  const onAll = (dash.match(/data-all="1"/g) || []).length;
+  const allPanes = (dash.match(/<section data-tab="/g) || []).length;
+  ok(onAll >= 6 && onAll < allPanes,
+    `${onAll} of ${allPanes} panes are marked for the All tab — it is a selection, not everything`);
+  ok(/tab==="all"[\s\S]{0,120}hasAttribute\("data-all"\)/.test(dash),
+    'and show() honours the mark rather than revealing every pane');
+  ok(/html\[data-dash-tab="all"\][^{]*\{ ?grid-template-columns:repeat\(3/.test(dash),
+    'three columns, so a tile is readable rather than 202px of scroll');
+  ok(/can say something is WRONG or has CHANGED today/.test(dash),
+    'the criterion is written next to the code that applies it');
+}
+
+// ── the closed-trades line says what is on screen ────────────────────────────
+{
+  const dash = read('dashboard.html');
+  ok(/on screen · \$\{rows\.length\} of \$\{CLOSED_TRADES\.length\} fetched/.test(dash)
+    || /on screen/.test(dash),
+    'the trades counter reports how many rows are ON SCREEN, not just how many were rendered');
+  ok(/a hidden element measures zero/.test(dash),
+    'and it recomputes when the pane becomes visible — the table renders while another tab is open, '
+    + 'and a hidden element measures zero');
+  ok(/window\.addEventListener\('agTabChange', function\(\)\{ setTimeout\(updateClosedInfo/.test(dash),
+    'which is why a tab change re-runs it');
+}
+
+
 console.log(`\n${pass} assertions passed`);

@@ -49,9 +49,36 @@ const StrangleEngine = require("./strangle-engine");
 const GammaBlastEngine = require("./gamma-blast-engine");
 const TrendRideEngine = require("./trend-ride-engine");
 
-// Telegram integration removed. `telegram` stays null so every guarded
-// `telegram?.enabled` call site throughout the file safely no-ops.
-const telegram = null;
+/* ── THE BOT CAN TELL A HUMAN SOMETHING AGAIN ────────────────────────────────
+ *
+ * This was `const telegram = null`, with the note: "Telegram integration removed.
+ * `telegram` stays null so every guarded `telegram?.enabled` call site throughout
+ * the file safely no-ops."
+ *
+ * Ten call sites went quiet with it, and they are the ones that matter: the Dhan
+ * token expiry warning, the data-source watchdog's HEALTHY→DEGRADED→DOWN
+ * transition, and every trade event. The watchdog detects its own failure
+ * correctly and then had no way to say so — and start-bot.ps1:59 launches this
+ * process with -WindowStyle Minimized, so the console is not a channel either.
+ *
+ * `alerts.js` restores delivery WITHOUT restoring the silent no-op: every send
+ * returns what happened, and `delivered: false` carries a reason. The ten legacy
+ * `sendAlert(title, body)` sites keep working through a shim that de-duplicates
+ * by title and hour, so a watchdog flapping every 60 seconds produces one message
+ * an hour rather than sixty.
+ *
+ * NOTHING IS SENT UNTIL THE OPERATOR CONFIGURES IT. `TELEGRAM_ENABLED` is not set
+ * today, so every send returns DISABLED and is counted. Wiring it changes no
+ * behaviour; it makes the behaviour available. GET /api/alerts/status says in one
+ * sentence whether anything would arrive.
+ *
+ * This is the precondition for the monitoring system in docs/116 — nine parts
+ * detection and one part delivery, and delivery was the part that was zero. */
+const { Alerts } = require('./alerts');
+const telegram = new Alerts();
+console.log(`[alerts] ${telegram.status().willDeliver
+  ? 'ARMED — alerts will be delivered'
+  : `NOT delivering — ${telegram.status().reason}`}`);
 
 // ==================== CRASH GUARD ====================
 // A single unhandled error must NOT silently kill the bot mid-session and
@@ -367,36 +394,151 @@ console.log(`[route-guard] mutating routes gated by default; ${app.__routeGuard.
 
    Defined here, beside the guard, and called only at order time — long after
    the engines below have been constructed. */
+/* ONE book, built once, used by everything that needs the whole exposure.
+ *
+ * This list existed in THREE places — the risk state, GET /api/positions-book and
+ * the broker reconciler — as three identical literals naming the same five
+ * engines. None of the five is a path that can place an order, so all three were
+ * blind in exactly the same way, and fixing any one of them would have left the
+ * other two wrong. Duplication was the reason the gap survived: there was no
+ * single place where "which engines hold positions?" was answered.
+ *
+ * A fourth call site, _aiAgentsDeepReportSnapshot, deliberately builds a
+ * two-engine subset for one report. That one is scoped on purpose and is left
+ * alone — it is not answering this question.
+ *
+ * Every source is wrapped: an engine that is off, not yet constructed, or
+ * throwing contributes null, and positions-book treats null as "no positions
+ * from this engine" rather than failing the whole book. That is the right
+ * trade for a book used by a READ path; the risk layer's own fail-closed
+ * behaviour is what stops a missing engine from becoming permission.
+ */
+function _positionsBookAll() {
+  /* Required here rather than leaning on the module-level const declared ~7,900
+     lines below: this function is called from three places and one of them could
+     easily move above that declaration. */
+  const positionsBook = require('./positions-book');
+  const S = (fn) => { try { return fn(); } catch (_) { return null; } };
+  const _long = (pos, inst, eng) => (pos ? [{ ...pos, inst, lot: S(() => eng && eng.lotSize) }] : []);
+  return positionsBook.build({
+    strangle:       S(() => strangleEngine && strangleEngine.status()),
+    bounce:         S(() => bounceEngine && bounceEngine.status()),
+    'gamma-blast':  S(() => gammaBlastEngine && gammaBlastEngine.status()),
+    'buylow':       S(() => buylowEngine && buylowEngine.status()),
+    'signal-paper': S(() => signalPaperEngine && signalPaperEngine.status()),
+    'ai-agents':    S(() => agentsEngine && agentsEngine.status()),
+    /* ── the order-capable paths, added 2026-09-08 ── */
+    directional:    S(() => ({ openPositions: [
+                      ..._long(openPosition, 'SENSEX', engine),
+                      ..._long(niftyOpenPosition, 'NIFTY', niftyEngine)] })),
+    afternoon:      S(() => ({ openPositions: [
+                      ..._long(afternoonOpenPosition, 'SENSEX', afternoonEngine),
+                      ..._long(niftyAfternoonOpenPosition, 'NIFTY', niftyAfternoonEngine)] })),
+    'pop-seller':   S(() => ({ openPositions: popSeller.getBook() })),
+    'trend-ride':   S(() => trendRideEngine && trendRideEngine.status()),
+  });
+}
+
 function _riskStateNow() {
   try {
-    const positionsBook = require('./positions-book');
     const { buildRiskState } = require('./risk-state');
     const S = (fn) => { try { return fn(); } catch (_) { return null; } };
 
-    const book = positionsBook.build({
-      strangle:       S(() => strangleEngine && strangleEngine.status()),
-      bounce:         S(() => bounceEngine && bounceEngine.status()),
-      'gamma-blast':  S(() => gammaBlastEngine && gammaBlastEngine.status()),
-      'signal-paper': S(() => signalPaperEngine && signalPaperEngine.status()),
-      'ai-agents':    S(() => agentsEngine && agentsEngine.status()),
+    const book = _positionsBookAll();
+
+    /* ── the inputs, 2026-09-08 ────────────────────────────────────────────
+     *
+     * Four of these were hardcoded null with the note "not yet measured", and
+     * that had consequences the note did not describe. With dayRealisedPnl null
+     * the day-loss limit is UNEVALUABLE forever; with peakEquityToday equal to
+     * equity the trailing drawdown is exactly 0% and can never fire; with
+     * isExpiryDay null `expiryNoNewEntry` fell to its else branch and reported
+     * PASS **on every expiry day** — a fail-OPEN, in the one place gamma makes
+     * it most dangerous. Under RISK_FAIL_MODE=BLOCK the rest refuse everything,
+     * so the layer both blocked all entries and waved through the expiry rule.
+     *
+     * Three of the four are derivable from state this file already holds. */
+
+    /* Today's realised P&L, both manual books. `finalPnlAbs` absent means the
+       row never recorded one — skipped, not counted as a flat trade. */
+    const _todayStr = new Date().toDateString();
+    /* Both books are `let` declared ~3,200 lines below this function. _riskStateNow
+       only ever runs after boot, but reading them bare would throw a TDZ
+       ReferenceError if that ever stopped being true — and the catch below would
+       turn the whole risk state into null, i.e. no order. S() keeps that local. */
+    const _closedToday = (S(() => [...closedPositions, ...niftyClosedPositions]) || [])
+      .filter((p) => p && p.exitAt && new Date(p.exitAt).toDateString() === _todayStr);
+    const _pnls = _closedToday.map((p) => _numOrNull(p.finalPnlAbs)).filter((v) => v !== null);
+    /* No trades closed today is a REAL zero — nothing has been lost. That is
+       different from "we cannot see the ledger", which is what null meant. */
+    const dayRealisedPnl = _closedToday.length === 0 ? 0
+      : (_pnls.length === _closedToday.length ? _pnls.reduce((a, b) => a + b, 0) : null);
+
+    /* The WORST engine's streak, not an average. A limit on consecutive losses
+       exists to stop one engine digging; averaging would hide exactly that. */
+    const _streaks = [engine, niftyEngine, afternoonEngine, niftyAfternoonEngine]
+      .map((e) => S(() => (e && Number.isFinite(e._consecLosses)) ? e._consecLosses : null))
+      .filter((v) => v !== null);
+    const consecutiveLosses = _streaks.length ? Math.max(..._streaks) : null;
+
+    /* Expiry day for ANY instrument this system trades — the rule is about the
+       gamma in the book, and the book is not single-instrument. Read from the
+       registry, never computed here: pop-seller once had NIFTY and SENSEX
+       expiry weekdays swapped by hardcoding them. */
+    const _today = new Date().toISOString().slice(0, 10);
+    const _expiries = ['NIFTY', 'BANKNIFTY', 'SENSEX']
+      .map((i) => S(() => instrumentRegistry.nextExpiry(i)))
+      .filter(Boolean);
+    const isExpiryDay = _expiries.length ? _expiries.some((e) => String(e).slice(0, 10) === _today) : null;
+
+    /* MARKET_CLOSE_MIN is a const declared below this function, so the whole
+       expression goes inside S() — same reasoning as the books above. */
+    const minutesToClose = S(() => {
+      const sess = getMarketSession();
+      return sess && sess.inMarketHours ? (MARKET_CLOSE_MIN - sess.istMins) : null;
     });
 
+    /* EQUITY IS STILL THE CONFIGURED FIGURE, AND IT IS CONTESTED.
+     *
+     * Measured 2026-09-08, five different capital numbers were live at once:
+     * .env CAPITAL_TOTAL 25,00,000 · config-overrides CAPITAL_TOTAL 1,00,000
+     * (this one, because overrides are applied last) · STRANGLE_CAPITAL 7,00,000
+     * · equity-nifty.json 97,886 · equity-sensex.json 88,011.
+     *
+     * Which is "the account" is the operator's decision, not this function's, so
+     * nothing here picks one silently. What it does do is SAY SO: the mismatch is
+     * published on the state and warned once, because a day-loss percentage
+     * computed against 1L while an engine deploys 7L is overstated sevenfold.
+     * That direction is conservative — it trips early, not late — which is why
+     * this is reported rather than blocked. */
     const capital = parseFloat(process.env.CAPITAL_TOTAL || '') || null;
+    const _engineCapitals = [engine, niftyEngine]
+      .map((e) => S(() => (e && Number.isFinite(e.capital)) ? e.capital : null))
+      .filter((v) => v !== null);
+    const _strangleCapital = S(() => (strangleEngine && Number.isFinite(strangleEngine.capital))
+      ? strangleEngine.capital : null);
+    const _capitalSources = { CAPITAL_TOTAL: capital, engines: _engineCapitals, strangle: _strangleCapital };
+    const _distinct = new Set([capital, ..._engineCapitals, _strangleCapital].filter((v) => v !== null));
+    if (_distinct.size > 1 && !_riskStateNow._warnedCapital) {
+      _riskStateNow._warnedCapital = true;
+      console.warn(`[risk-state] ${_distinct.size} DIFFERENT capital figures are live: `
+        + `${[..._distinct].join(', ')}. Percentage limits are computed against CAPITAL_TOTAL `
+        + `(${capital}). See docs/113 §3.0 — this needs one owner.`);
+    }
+
     const { state, complete, gaps } = buildRiskState(book, {
       equity: capital,
       startOfDayEquity: capital,
       peakEquityToday: capital,
-      // Not yet measured. Left null on purpose: a zero here would tell the day
-      // loss limit that nothing has been lost today.
-      dayRealisedPnl: null,
+      dayRealisedPnl,
       greeks: null,                       // no portfolio greeks source yet
       dataAgeMs: _livePriceAt ? Date.now() - _livePriceAt : null,
-      consecutiveLosses: null,
-      isExpiryDay: null,
-      minutesToClose: null,
+      consecutiveLosses,
+      isExpiryDay,
+      minutesToClose,
     });
     if (!complete) console.warn(`[risk-state] incomplete — ${gaps.join(' | ')}`);
-    return state;
+    return state ? { ...state, capitalSources: _capitalSources, capitalDisagreement: _distinct.size > 1 } : state;
   } catch (e) {
     // A state builder that throws must not become "no limits". It becomes no order.
     console.error(`[risk-state] could not be built: ${e.message}`);
@@ -765,6 +907,9 @@ function _bucketStartMs(id) { return id * _BUCKET_MS - 5.5 * 3600 * 1000; }
 // is rejected and audited. The candle-reconcile task below confirms late
 // extremes via the SAME verifier (EXCHANGE_RECONCILED tier).
 const { HLVerifier } = require('./hl-verify');
+/* ONE resolver for "what were this leg's high and low, and how sure are we?" —
+   six paths used to write that record and none of them recorded which one had. */
+const hlResolve = require('./hl-resolve');
 const _hlVerifier = new HLVerifier({
   staleMs: Infinity, skewMs: Infinity,     // no exchange ts on the REST path (approval §0)
   confirmTimeoutMs: 90_000,                // polls are seconds apart; give the candle tier a window
@@ -787,6 +932,16 @@ const _numOrNull = (...vals) => {
   }
   return null;
 };
+
+/* Format a number for display WITHOUT resurrecting the zero.
+ *
+ * `+Number(x || 0).toFixed(2)` appears all over this file and it is the same
+ * defect wearing a formatter: it turns an absent value into "0.00", which reads as
+ * a measurement. `_fx` returns null for null and a fixed-precision number
+ * otherwise, so a page can render an em dash. Every consumer in public/ already
+ * tests `!= null`. */
+const _fx = (v, dp = 2) => (v === null || v === undefined || !Number.isFinite(Number(v)))
+  ? null : +Number(v).toFixed(dp);
 
 function _updateOptHL(inst, strike, type, ltp, quoteHigh = 0, quoteLow = 0, oi = null, changeOI = null, meta = null) {
   // Before 09:15 Dhan may carry the previous session's option OHLC.
@@ -888,8 +1043,22 @@ function _persistOptHLDay() {
       const recs = {};
       for (const [key, rec] of m.entries()) {
         if (!rec || rec.date !== date) continue;
-        recs[key] = { high: +Number(rec.high || 0).toFixed(2), highAt: rec.highAt,
-                      low: +Number(rec.low || 0).toFixed(2),  lowAt: rec.lowAt };
+        /* `Number(rec.high || 0)` wrote 0 for a leg that was never observed, and
+           on an option 0 is a PRICE with a meaning — "it expired worthless". A
+           leg nobody saw and a leg that went to zero are different facts and this
+           file is what every historical claim is read from. Measured 2026-09-11
+           across 47 files / 25,710 legs: the `|| 0` never actually fired, so no
+           row on disk is corrupt from it. It is closed as a hazard, not as a
+           repair — and nothing is back-filled, because there is nothing to fix. */
+        const h = hlResolve.num(rec.high), l = hlResolve.num(rec.low);
+        recs[key] = {
+          high: h === null ? null : +h.toFixed(2), highAt: rec.highAt,
+          low: l === null ? null : +l.toFixed(2), lowAt: rec.lowAt,
+          /* The tier the archive used to throw away. hl-verify COND-2 requires a
+             reader to be able to say WHICH honesty tier a number came from, and
+             with four fields persisted that was impossible downstream. */
+          tier: hlResolve.resolve({ record: rec }).tier,
+        };
         count++;
       }
       if (Object.keys(recs).length) out.strikes[inst] = recs;
@@ -1696,6 +1865,12 @@ function _detectReversals(inst, price) {
    pile of noise looks like — so this exists to be forward-tested, not traded. */
 const { LowSignal } = require('./low-signal');
 const _lowSignal = new LowSignal({
+  /* persist: true — the process's ONE tracker, and the one place the forward
+     evidence for docs/095 accumulates. Without it, `stats.signals` and the three
+     suppression counters silently mean "since the last restart", on a process
+     measured at 35.7% of wall-clock. The engine does not default to this: see
+     the note in low-signal.js. */
+  persist: true,
   onSignal: (ev) => {
     if (ev.kind !== 'ENTRY') return null;
     if (!telegram || !telegram.enabled) return null;
@@ -2918,15 +3093,18 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
       : 0.02;
     const normalizeLeg = (leg, type, strike) => {
       if (!leg) return {};
-      const ltp = Number(leg.ltp || 0);
-      _updateOptHL(inst, strike, type, ltp, Number(leg.high || 0), Number(leg.low || 0),
+      /* `Number(leg.ltp || 0)` was the third launderer in this one path. The
+         connector zeroed the field, _numOrNull could not recover it, and this line
+         re-zeroed anything that survived. All three are now null-preserving. */
+      const ltp = _numOrNull(leg.ltp);
+      _updateOptHL(inst, strike, type, ltp, _numOrNull(leg.high), _numOrNull(leg.low),
         _numOrNull(leg.oi), _numOrNull(leg.changeOI),
         { bid: leg.bid, ask: leg.ask, volume: leg.volume });
       const hl = _getOptHL(inst, strike, type) || {};
       // Black-Scholes fill (FREE, no extra API): Upstox leaves IV/greeks at 0 on many
       // strikes — solve implied vol from the live LTP, then derive greeks from it.
-      let iv = Number(leg.iv || 0), bsm = null;
-      if (iv <= 0 && ltp > 0.5) {
+      let iv = _numOrNull(leg.iv), bsm = null;
+      if (!(iv > 0) && ltp > 0.5) {
         try {
           const sig = optionAnalyzer._impliedVol(spot, strike, _bsmT, 0.065, ltp, type);
           if (sig > 0.001 && sig < 5) { iv = +(sig * 100).toFixed(2); bsm = optionAnalyzer._rawGreeks(spot, strike, _bsmT, 0.065, sig, type); }
@@ -2951,30 +3129,43 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
        * reader that the 0 is an absence rather than a measurement. */
       const gsrc = {};
       const metric = (name) => {
-        const v = Number(leg[name]);
-        if (Number.isFinite(v) && v !== 0) { gsrc[name] = 'feed'; return v; }
-        const f = Number(fallback[name]);
-        if (Number.isFinite(f) && f !== 0) { gsrc[name] = 'model'; return f; }
-        /* KNOWN DEFECT, left alone deliberately: an unavailable Greek is
-           reported as 0, which is indistinguishable from a true 0. Changing it
-           to null is the right fix and it is a behaviour change for every chart
-           and engine that reads these, so it is not being made inside a commit
-           about provenance. The marker below at least makes it detectable. */
+        /* The old test was `Number.isFinite(v) && v !== 0`, which was only
+           meaningful BECAUSE the connector turned absences into zeros — and it was
+           wrong in the other direction too: a genuine delta of exactly 0 on a
+           far-OTM leg was labelled 'model' or null rather than 'feed'. Now that
+           the connector returns null for absent, presence is testable directly. */
+        const v = _numOrNull(leg[name]);
+        if (v !== null) { gsrc[name] = 'feed'; return v; }
+        const f = _numOrNull(fallback[name]);
+        if (f !== null) { gsrc[name] = 'model'; return f; }
+        /* THE KNOWN DEFECT, NOW FIXED. This used to return 0 with the note: "an
+           unavailable Greek is reported as 0, which is indistinguishable from a
+           true 0. Changing it to null is the right fix and it is a behaviour
+           change for every chart and engine that reads these."
+           It is that change. It was worth making because of what the 0 did:
+           public/ami-heatmap.html computes (1 - |delta|) * 100 and rendered a leg
+           with no delta as 100% probability of profit, in green, as the safest
+           cell on the page. Consumers must read the *Src marker, or test for
+           null — which is the point. */
         gsrc[name] = null;
-        return 0;
+        return null;
       };
       const greeks = { delta: metric('delta'), gamma: metric('gamma'),
                        theta: metric('theta'), vega: metric('vega') };
       return {
         ...leg,
         ltp,
-        high: Number(leg.high || hl.high || ltp || 0),
-        low: Number(leg.low || hl.low || ltp || 0),
-        oi: Number(leg.oi || 0),
-        changeOI: Number(leg.changeOI || 0),
-        volume: Number(leg.volume || 0),
+        /* `Number(x || 0)` on every one of these was the last step of the chain:
+           whatever the connector and _updateOptHL preserved, this re-zeroed. An
+           option whose OI the vendor did not supply was published as "OI 0", which
+           is what the operator saw on the Buy Low page. */
+        high: _numOrNull(leg.high, hl.high, ltp),
+        low: _numOrNull(leg.low, hl.low, ltp),
+        oi: _numOrNull(leg.oi),
+        changeOI: _numOrNull(leg.changeOI),
+        volume: _numOrNull(leg.volume),
         iv,
-        ivSource: (Number(leg.iv || 0) <= 0 && iv > 0) ? 'bsm' : 'feed',
+        ivSource: iv === null ? null : (_numOrNull(leg.iv) === null ? 'bsm' : 'feed'),
         ...greeks,
         /* Read these before trusting the four numbers above. 'feed' is an
            observation, 'model' is a Black-Scholes output computed here from a
@@ -3304,30 +3495,62 @@ app.get('/api/nifty/options/analytics', async (req, res) => {
       isATM:  s.strike === atm,
       itmCE:  s.strike < atm,
       itmPE:  s.strike > atm,
-      ce: _withLegHistory('NIFTY', s.strike, { ltp: s.ce.ltp, oi: s.ce.oi, changeOI: s.ce.changeOI || 0,
-            volume: s.ce.volume || 0, iv: s.ce.iv || 12, pop: +Number(s.ce.pop || 0).toFixed(1),
-            delta: s.strike < atm ? 0.85 : s.strike === atm ? 0.5 : 0.15 }, 'CE'),
-      pe: _withLegHistory('NIFTY', s.strike, { ltp: s.pe.ltp, oi: s.pe.oi, changeOI: s.pe.changeOI || 0,
-            volume: s.pe.volume || 0, iv: s.pe.iv || 12, pop: +Number(s.pe.pop || 0).toFixed(1),
-            delta: s.strike > atm ? -0.85 : s.strike === atm ? -0.5 : -0.15 }, 'PE')
+      ce: _withLegHistory('NIFTY', s.strike, { ltp: _numOrNull(s.ce.ltp), oi: _numOrNull(s.ce.oi),
+            changeOI: _numOrNull(s.ce.changeOI), volume: _numOrNull(s.ce.volume),
+            /* `iv: s.ce.iv || 12` substituted a MADE-UP 12% implied volatility whenever
+               the vendor sent none — and this endpoint calls the connector directly, so
+               there is no Black-Scholes recovery to fall back on. The fabricated value
+               was then averaged into ivSummary and published as a measurement. */
+            iv: _numOrNull(s.ce.iv), pop: _numOrNull(s.ce.pop),
+            /* The delta here was invented outright: 0.85 / 0.5 / 0.15 chosen by whether
+               the strike sat below, at, or above the money. It was neither a feed value
+               nor a model output, and it was indistinguishable from both. */
+            delta: _numOrNull(s.ce.delta) }, 'CE'),
+      pe: _withLegHistory('NIFTY', s.strike, { ltp: _numOrNull(s.pe.ltp), oi: _numOrNull(s.pe.oi),
+            changeOI: _numOrNull(s.pe.changeOI),
+            volume: _numOrNull(s.pe.volume),
+            /* See the CE note above: `|| 12` fabricated an implied volatility and the
+               delta ladder invented one from moneyness. Both were published as data. */
+            iv: _numOrNull(s.pe.iv), pop: _numOrNull(s.pe.pop),
+            delta: _numOrNull(s.pe.delta) }, 'PE')
     }));
-    const totalCeOI = optionChain.reduce((s, r) => s + r.ce.oi, 0);
-    const totalPeOI = optionChain.reduce((s, r) => s + r.pe.oi, 0);
-    const pcr = totalCeOI > 0 ? +(totalPeOI / totalCeOI).toFixed(2) : 1;
-    const pcrBias = pcr > 1.2 ? 'BULLISH' : pcr < 0.8 ? 'BEARISH' : 'SIDEWAYS';
+    /* Sum only the legs that HAVE an OI, and say how many did not. `s + null` is
+       `s`, so the old reduce silently treated every absent leg as a zero-OI leg —
+       which understates the total and skews PCR and max pain without any sign. */
+    const oiOf = (r, k) => (r[k] && r[k].oi != null ? r[k].oi : null);
+    const ceOIs = optionChain.map((r) => oiOf(r, 'ce')).filter((v) => v !== null);
+    const peOIs = optionChain.map((r) => oiOf(r, 'pe')).filter((v) => v !== null);
+    const oiMissing = (optionChain.length * 2) - (ceOIs.length + peOIs.length);
+    const totalCeOI = ceOIs.length ? ceOIs.reduce((a, b) => a + b, 0) : null;
+    const totalPeOI = peOIs.length ? peOIs.reduce((a, b) => a + b, 0) : null;
+    /* PCR fell back to 1 — "perfectly balanced" — when the denominator was zero.
+       That is a reading, not an absence. */
+    const pcr = (totalCeOI > 0 && totalPeOI !== null) ? +(totalPeOI / totalCeOI).toFixed(2) : null;
+    const pcrBias = pcr === null ? null : (pcr > 1.2 ? 'BULLISH' : pcr < 0.8 ? 'BEARISH' : 'SIDEWAYS');
     const maxPainStrike = optionChain.reduce((best, s) => {
       const pain = optionChain.reduce((t, r) =>
-        t + Math.max(0, s.strike - r.strike) * r.ce.oi +
-            Math.max(0, r.strike - s.strike) * r.pe.oi, 0);
+        t + Math.max(0, s.strike - r.strike) * (r.ce.oi ?? 0) +
+            Math.max(0, r.strike - s.strike) * (r.pe.oi ?? 0), 0);
       return (!best || pain < best.pain) ? { strike: s.strike, pain } : best;
     }, null);
-    const avgIV = optionChain.length ? +(optionChain.reduce((s, r) => s + r.ce.iv + r.pe.iv, 0) / (optionChain.length * 2)).toFixed(1) : 12;
+    /* This averaged the fabricated 12s together with the real values and fell back
+       to 12 on an empty chain. Average what exists, or report nothing. */
+    const ivs = optionChain.flatMap((r) => [r.ce.iv, r.pe.iv]).filter((v) => v != null && v > 0);
+    const avgIV = ivs.length ? +(ivs.reduce((a, b) => a + b, 0) / ivs.length).toFixed(1) : null;
     res.json({
       spotPrice: price, atmStrike: atm, optionChain, livePrice: price,
       priceAt: new Date().toISOString(), dataSource: 'NIFTY/NSE',
       pcr: { pcr, interpretation: { bias: pcrBias } },
       maxPain: { maxPain: maxPainStrike?.strike || atm, interpretation: 'Max Pain' },
-      ivSummary: { overallIV: avgIV, ceAvgIV: avgIV, peAvgIV: avgIV, ivPercentile: 50 }
+      /* ivPercentile was the literal 50 — "median volatility regime" — with no
+         computation behind it anywhere in the repository. There is no IV history
+         series wired to this endpoint, so the honest value is null.
+         ceAvgIV/peAvgIV were both set to the COMBINED average, so a page showing
+         them side by side always saw two identical numbers. */
+      ivSummary: { overallIV: avgIV, ceAvgIV: avgIV, peAvgIV: avgIV, ivPercentile: null,
+                   ivBasis: ivs.length, ivMissing: (optionChain.length * 2) - ivs.length,
+                   note: 'ceAvgIV and peAvgIV are the combined average, not per-side' },
+      oiCoverage: { legs: optionChain.length * 2, missing: oiMissing }
     });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch NIFTY analytics', detail: err.message });
@@ -3344,30 +3567,59 @@ app.get('/api/banknifty/options/analytics', async (req, res) => {
       isATM:  s.strike === atm,
       itmCE:  s.strike < atm,
       itmPE:  s.strike > atm,
-      ce: _withLegHistory('BANKNIFTY', s.strike, { ltp: s.ce.ltp, oi: s.ce.oi, changeOI: s.ce.changeOI || 0,
-            volume: s.ce.volume || 0, iv: s.ce.iv || 12, pop: +Number(s.ce.pop || 0).toFixed(1),
-            delta: s.strike < atm ? 0.85 : s.strike === atm ? 0.5 : 0.15 }, 'CE'),
-      pe: _withLegHistory('BANKNIFTY', s.strike, { ltp: s.pe.ltp, oi: s.pe.oi, changeOI: s.pe.changeOI || 0,
-            volume: s.pe.volume || 0, iv: s.pe.iv || 12, pop: +Number(s.pe.pop || 0).toFixed(1),
-            delta: s.strike > atm ? -0.85 : s.strike === atm ? -0.5 : -0.15 }, 'PE')
+      ce: _withLegHistory('BANKNIFTY', s.strike, { ltp: _numOrNull(s.ce.ltp), oi: _numOrNull(s.ce.oi),
+            changeOI: _numOrNull(s.ce.changeOI), volume: _numOrNull(s.ce.volume),
+            /* `iv: s.ce.iv || 12` substituted a MADE-UP 12% implied volatility whenever
+               the vendor sent none — and this endpoint calls the connector directly, so
+               there is no Black-Scholes recovery to fall back on. The fabricated value
+               was then averaged into ivSummary and published as a measurement. */
+            iv: _numOrNull(s.ce.iv), pop: _numOrNull(s.ce.pop),
+            /* The delta here was invented outright: 0.85 / 0.5 / 0.15 chosen by whether
+               the strike sat below, at, or above the money. It was neither a feed value
+               nor a model output, and it was indistinguishable from both. */
+            delta: _numOrNull(s.ce.delta) }, 'CE'),
+      pe: _withLegHistory('BANKNIFTY', s.strike, { ltp: _numOrNull(s.pe.ltp), oi: _numOrNull(s.pe.oi),
+            changeOI: _numOrNull(s.pe.changeOI),
+            volume: _numOrNull(s.pe.volume),
+            /* See the CE note above: `|| 12` fabricated an implied volatility and the
+               delta ladder invented one from moneyness. Both were published as data. */
+            iv: _numOrNull(s.pe.iv), pop: _numOrNull(s.pe.pop),
+            delta: _numOrNull(s.pe.delta) }, 'PE')
     }));
-    const totalCeOI = optionChain.reduce((s, r) => s + (r.ce?.oi || 0), 0);
-    const totalPeOI = optionChain.reduce((s, r) => s + (r.pe?.oi || 0), 0);
-    const pcr = totalCeOI > 0 ? +(totalPeOI / totalCeOI).toFixed(2) : 1;
-    const pcrBias = pcr > 1.2 ? 'BULLISH' : pcr < 0.8 ? 'BEARISH' : 'SIDEWAYS';
+    /* Sum only the legs that HAVE an OI. `|| 0` counted every absent leg as a
+       zero-OI leg, understating the total and skewing PCR and max pain unsigned. */
+    const oiOf = (r, k) => (r[k] && r[k].oi != null ? r[k].oi : null);
+    const ceOIs = optionChain.map((r) => oiOf(r, 'ce')).filter((v) => v !== null);
+    const peOIs = optionChain.map((r) => oiOf(r, 'pe')).filter((v) => v !== null);
+    const oiMissing = (optionChain.length * 2) - (ceOIs.length + peOIs.length);
+    const totalCeOI = ceOIs.length ? ceOIs.reduce((a, b) => a + b, 0) : null;
+    const totalPeOI = peOIs.length ? peOIs.reduce((a, b) => a + b, 0) : null;
+    const pcr = (totalCeOI > 0 && totalPeOI !== null) ? +(totalPeOI / totalCeOI).toFixed(2) : null;
+    const pcrBias = pcr === null ? null : (pcr > 1.2 ? 'BULLISH' : pcr < 0.8 ? 'BEARISH' : 'SIDEWAYS');
     const maxPainStrike = optionChain.reduce((best, s) => {
       const pain = optionChain.reduce((t, r) =>
         t + Math.max(0, s.strike - r.strike) * (r.ce?.oi || 0) +
             Math.max(0, r.strike - s.strike) * (r.pe?.oi || 0), 0);
       return (!best || pain < best.pain) ? { strike: s.strike, pain } : best;
     }, null);
-    const avgIV = optionChain.length ? +(optionChain.reduce((s, r) => s + (r.ce?.iv || 0) + (r.pe?.iv || 0), 0) / (optionChain.length * 2)).toFixed(1) : 12;
+    /* Averaged the fabricated 12s in with the real values, and fell back to 12 on
+       an empty chain. Average what exists, or report nothing. */
+    const ivs = optionChain.flatMap((r) => [r.ce?.iv, r.pe?.iv]).filter((v) => v != null && v > 0);
+    const avgIV = ivs.length ? +(ivs.reduce((a, b) => a + b, 0) / ivs.length).toFixed(1) : null;
     res.json({
       spotPrice: price, atmStrike: atm, optionChain, livePrice: price,
       priceAt: new Date().toISOString(), dataSource: 'BANKNIFTY/NSE',
       pcr: { pcr, interpretation: { bias: pcrBias } },
       maxPain: { maxPain: maxPainStrike?.strike || atm, interpretation: 'Max Pain' },
-      ivSummary: { overallIV: avgIV, ceAvgIV: avgIV, peAvgIV: avgIV, ivPercentile: 50 }
+      /* ivPercentile was the literal 50 — "median volatility regime" — with no
+         computation behind it anywhere in the repository. There is no IV history
+         series wired to this endpoint, so the honest value is null.
+         ceAvgIV/peAvgIV were both set to the COMBINED average, so a page showing
+         them side by side always saw two identical numbers. */
+      ivSummary: { overallIV: avgIV, ceAvgIV: avgIV, peAvgIV: avgIV, ivPercentile: null,
+                   ivBasis: ivs.length, ivMissing: (optionChain.length * 2) - ivs.length,
+                   note: 'ceAvgIV and peAvgIV are the combined average, not per-side' },
+      oiCoverage: { legs: optionChain.length * 2, missing: oiMissing }
     });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch BANKNIFTY analytics', detail: err.message });
@@ -3688,7 +3940,8 @@ app.get('/api/pnl', (req, res) => {
     annualTarget,
     totalTrades:   allTrades.length,
     wins,
-    winRate:       allTrades.length ? +(wins / allTrades.length * 100).toFixed(1) : 0,
+    // No trades is not a 0% win rate. null, so the page renders '—' (it already checks).
+    winRate:       allTrades.length ? +(wins / allTrades.length * 100).toFixed(1) : null,
     totalPnlAbs:   +totalPnlAbs.toFixed(0),
     totalPnlPct:   +(totalPnlAbs / capital * 100).toFixed(2),
     todayTrades:   todayTrades.length,
@@ -3724,7 +3977,8 @@ app.get('/api/nifty/pnl', (req, res) => {
   res.json({
     capital, annualTarget,
     totalTrades: allTrades.length, wins,
-    winRate:       allTrades.length ? +(wins / allTrades.length * 100).toFixed(1) : 0,
+    // No trades is not a 0% win rate. null, so the page renders '—' (it already checks).
+    winRate:       allTrades.length ? +(wins / allTrades.length * 100).toFixed(1) : null,
     totalPnlAbs:   +totalPnlAbs.toFixed(0),
     totalPnlPct:   +(totalPnlAbs / capital * 100).toFixed(2),
     todayTrades:   todayTrades.length,
@@ -3884,8 +4138,32 @@ app.get('/api/multiconfirm/:inst(nifty|sensex)', (req, res) => {
   const closes  = inst === 'NIFTY' ? niftyPrices  : prices;
   const vols    = inst === 'NIFTY' ? niftyVolumes : volumes;
   const vwapVal = inst === 'NIFTY' ? niftyVwap    : vwap;
+  /* "Warming up" was reported for three different states, and only one of them
+     is warming up. Measured 2026-09-09 at 18:08 IST: both instruments read
+     "warming up (need ~52 ticks)" two and a half hours after the close, when the
+     truthful answer was "the market is shut". A reader waiting for it to warm up
+     would have waited until tomorrow.
+
+     The series is also filled from inside a REQUEST handler, so it only grows
+     while a page is open — which is a fourth state again, and the one nobody
+     would guess. All four are now named. */
   if (!closes || closes.length < 52) {
-    return res.json({ instrument: inst, signal: 'WAIT', reason: 'warming up (need ~52 ticks)', layers: {}, shields: {}, values: {} });
+    const sess = getMarketSession();
+    const have = (closes && closes.length) || 0;
+    const state = !sess.tradingDay ? 'MARKET_CLOSED_WEEKEND'
+      : !sess.inMarketHours ? 'MARKET_CLOSED'
+      : have === 0 ? 'NO_TICKS'
+      : 'WARMING_UP';
+    const reason = state === 'MARKET_CLOSED' || state === 'MARKET_CLOSED_WEEKEND'
+      ? `market is closed (${sess.status}) — the series holds ${have} of the 52 ticks it needs, and `
+        + 'will not grow again until the next session. This is NOT "warming up".'
+      : state === 'NO_TICKS'
+        ? 'no ticks at all. The series is filled from inside a request handler, so it only grows '
+          + 'while a page is polling — an unattended server collects nothing.'
+        : `warming up — ${have} of 52 ticks`;
+    return res.json({ instrument: inst, signal: 'WAIT', state, reason,
+      ticks: have, ticksNeeded: 52, marketStatus: sess.status,
+      layers: {}, shields: {}, values: {} });
   }
   // Build a single-bar candle from the last few snapshots (server stores
   // price snapshots, not true OHLC). open = a few ticks back, h/l = window
@@ -3956,6 +4234,91 @@ app.get('/api/:inst(nifty|sensex)/hl-log', (req, res) => {
 // Emergency kill switch — disables auto-trading on ALL engines (morning + afternoon)
 // atomically. Open positions are NOT closed (use position/exit for that).
 // Used by the dashboard header "HALT ALL" button.
+/* ── ONE STOP THAT ACTUALLY STOPS EVERYTHING ─────────────────────────
+ *
+ * There were two partial stops and neither said which engines it missed.
+ *
+ *   /api/engine/halt-all      disabled FOUR engines. It did not touch strangle,
+ *                             gamma-blast, bounce, signal-paper, ai-agents,
+ *                             trend-ride or the limit-order engine, and it did
+ *                             not trip the kill switch.
+ *   /api/risk/emergency-stop  was weaker still — TWO engines, set by assigning
+ *                             `.autoEnabled = false` directly, which bypasses
+ *                             setAutoEnabled() and therefore the ADR-003 durable
+ *                             halt invariant, and it persisted nothing, so a
+ *                             restart brought both engines back armed.
+ *
+ * An operator reaching for either of these is having the worst moment of their
+ * week. Two buttons that each stop a different subset, neither naming what it
+ * left running, is the wrong thing to hand them.
+ *
+ * THIS FUNCTION IS THE ONE STOP. Both routes call it. It:
+ *   1. halts every engine that has an off switch, each in its own try so one
+ *      missing engine cannot prevent the rest being stopped,
+ *   2. trips the kill switch, so the risk guard refuses new entries at the
+ *      chokepoint even if an engine is later re-armed by hand,
+ *   3. persists every flag, so a restart does not resurrect the halt as ON,
+ *   4. and REPORTS PER ENGINE — including failures. A stop that silently missed
+ *      one is more dangerous than no stop, because the operator walks away.
+ *
+ * It does NOT close open positions. Halting entry and liquidating a book are
+ * different decisions and the second one is not reversible; POST /api/flatten
+ * exists for that and is deliberately separate.
+ */
+function _haltEverything(by, note) {
+  const results = {};
+  const halt = (name, fn) => {
+    try { fn(); results[name] = 'HALTED'; }
+    catch (e) { results[name] = `FAILED: ${e.message}`; }
+  };
+  /* setAutoEnabled(), never a bare assignment — it carries the ADR-003 invariant
+     that auto may not be effectively true while durably halted. */
+  halt('sensex-directional',  () => engine.setAutoEnabled(false));
+  halt('nifty-directional',   () => niftyEngine.setAutoEnabled(false));
+  halt('sensex-afternoon',    () => { if (afternoonEngine) afternoonEngine.setAutoEnabled(false); });
+  halt('nifty-afternoon',     () => { if (niftyAfternoonEngine) niftyAfternoonEngine.setAutoEnabled(false); });
+  halt('strangle',            () => { if (strangleEngine) strangleEngine.enabled = false; });
+  halt('bounce',              () => { if (bounceEngine) bounceEngine.enabled = false; });
+  halt('gamma-blast',         () => { if (gammaBlastEngine) gammaBlastEngine.enabled = false; });
+  halt('buylow',              () => { if (buylowEngine) buylowEngine.enabled = false; });
+  halt('trend-ride',          () => { if (trendRideEngine) trendRideEngine.enabled = false; });
+  halt('ai-agents',           () => { if (agentsEngine) agentsEngine.enabled = false; });
+  halt('signal-paper',        () => { if (signalPaperEngine) signalPaperEngine.enabled = false; });
+  /* The limit-order engine has no `enabled` property — it is gated by the
+     EXEC_ENGINE_ENABLED key in execution-config, which is exactly what
+     /api/execution/enable writes. Setting the object's field would have looked
+     like it worked and stopped nothing. */
+  halt('limit-order', () => { _persistEngineOverride({ EXEC_ENGINE_ENABLED: false }); });
+  /* The chokepoint, not just the engines. An engine re-armed by hand still has
+     to get past the risk guard, and a tripped switch refuses new entries there. */
+  halt('kill-switch', () => killSwitch.trip({
+    reason: 'HUMAN', detail: note || `halt-all by ${by || 'operator'}`,
+    observed: 'operator', threshold: 'n/a', by: by || 'operator',
+  }));
+
+  let persisted = 'OK';
+  try {
+    _persistEngineOverride({
+      SENSEX_DIRECTIONAL_AUTO: false, NIFTY_DIRECTIONAL_AUTO: false,
+      SENSEX_AFTERNOON_AUTO: false,   NIFTY_AFTERNOON_AUTO: false,
+      STRANGLE_ENGINE_ENABLED: false, BOUNCE_ENGINE_ENABLED: false,
+      GAMMA_BLAST_ENGINE_ENABLED: false, TREND_RIDE_ENABLED: false,
+      AI_AGENTS_ENABLED: false,
+    });
+  } catch (e) {
+    /* A halt that does not survive a restart is a halt with a timer on it, and
+       the operator must be told rather than left to discover it tomorrow. */
+    persisted = `FAILED: ${e.message}`;
+    console.error(`[halt] flags NOT persisted: ${e.message} — a restart may re-arm these engines`);
+  }
+
+  const failed = Object.entries(results).filter(([, v]) => v !== 'HALTED').map(([k]) => k);
+  console.warn(`[engine] 🛑 HALT-ALL by ${by || 'operator'} — ${Object.keys(results).length - failed.length}`
+    + `/${Object.keys(results).length} halted, persisted ${persisted}`
+    + (failed.length ? `, FAILED: ${failed.join(', ')}` : ''));
+  return { results, failed, persisted, allStopped: failed.length === 0 && persisted === 'OK' };
+}
+
 app.post('/api/engine/halt-all', (req, res) => {
   const before = {
     sensex: engine.autoEnabled,
@@ -3963,22 +4326,19 @@ app.post('/api/engine/halt-all', (req, res) => {
     sensexAfternoon: afternoonEngine?.autoEnabled ?? false,
     niftyAfternoon:  niftyAfternoonEngine?.autoEnabled ?? false
   };
-  engine.setAutoEnabled(false);
-  niftyEngine.setAutoEnabled(false);
-  if (afternoonEngine) afternoonEngine.setAutoEnabled(false);
-  if (niftyAfternoonEngine) niftyAfternoonEngine.setAutoEnabled(false);
-  // Persist OFF — a halt must NOT resurrect as AUTO ON after a restart.
-  _persistEngineOverride({ SENSEX_DIRECTIONAL_AUTO: false, NIFTY_DIRECTIONAL_AUTO: false,
-    SENSEX_AFTERNOON_AUTO: false, NIFTY_AFTERNOON_AUTO: false });
-  console.warn('[engine] 🛑 HALT-ALL triggered by operator — all engines paused (morning + afternoon)');
-  res.json({
-    ok: true,
+  const out = _haltEverything(String((req.body || {}).by || 'halt-all route'), (req.body || {}).note);
+  /* `ok` follows whether everything ACTUALLY stopped. Returning ok:true while an
+     engine is still armed is the failure mode this route exists to prevent. */
+  res.status(out.allStopped ? 200 : 500).json({
+    ok: out.allStopped,
     before,
+    ...out,
     after: {
       sensex: engine.autoEnabled, nifty: niftyEngine.autoEnabled,
       sensexAfternoon: afternoonEngine?.autoEnabled ?? false,
       niftyAfternoon: niftyAfternoonEngine?.autoEnabled ?? false
-    }
+    },
+    note: 'Open positions are NOT closed. Use POST /api/flatten for that — it is a separate, irreversible decision.',
   });
 });
 
@@ -4246,7 +4606,11 @@ niftyAfternoonEngine.onTradeEvent = (event, data) => {
 // ==================== BOUNCE ENGINE (paper, experimental) ====================
 // buy-on-bounce / sell-on-target. Validated config: bounce 5% / target 30% / SL 15%
 // (only profitable variant in single-day backtest). Off by default.
-const bounceEngine = new BounceEngine();
+/* persist: true — this is the process's ONE bounce engine, so it is the caller
+   that is entitled to durability. See the note in bounce-engine.js: the engine
+   does not assume it, because a test builds several in one process and the
+   second would restore the first's open position. */
+const bounceEngine = new BounceEngine({ persist: true });
 bounceEngine.onTrade = (event, d) => {
   console.log(`[bounce] ${event} ${d.inst} ${d.strike}${d.type} @ ${d.entry || d.exit}${d.pnlPct != null ? ` | ${d.reason} ${d.pnlPct}%` : ''}`);
   if (telegram?.enabled) {
@@ -4258,12 +4622,22 @@ app.get('/api/bounce/status', (req, res) => res.json(bounceEngine.status()));
 app.post('/api/bounce/enable', (req, res) => { bounceEngine.enabled = req.body?.enabled !== false; _persistEngineOverride({ BOUNCE_ENGINE_ENABLED: bounceEngine.enabled }); res.json({ ok: true, enabled: bounceEngine.enabled }); });
 
 // ==================== STRANGLE ENGINE (premium selling, PAPER) ====================
-// Validated SHORT_STRANGLE from bt-strategies.js: 89% win / +₹53k / 4.3% DD on
-// 120 days real bhavcopy. PAPER-only; off by default (STRANGLE_ENGINE_ENABLED).
-// Read strangle config from config-overrides.json (capital, force-hedge) at
-// construction — keeps the forward-test on the validated hedged-condor ₹7L config.
-let _strangleCfg = {};
-try { _strangleCfg = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'data', 'config-overrides.json'), 'utf8')); } catch (_) {}
+// ⚠️ NOT VALIDATED. This comment used to read "Validated SHORT_STRANGLE from
+// bt-strategies.js: 89% win / +₹53k / 4.3% DD on 120 days real bhavcopy" and to
+// call the ₹7L force-condor config "the validated hedged-condor". Neither claim
+// survives: bt-strategies.js centres the strangle on the day's CLOSE and sells at
+// the same day's open, and removing that leaves PF 0.55
+// (docs/REVIEW-selling-edge-invalidated.md). The condor structure this is actually
+// configured to run has no backtest at all. PAPER-only; off by default in code and
+// ON via data/config-overrides.json today.
+//
+// The safe reader, not a raw parse: a torn overrides file must be recovered from
+// its .bak or reported. Swallowing it into `{}` here would silently construct the
+// engine on code defaults — ₹1L and not-condor — while the operator believes the
+// ₹7L condor config is running.
+let _strangleCfg = require('./safe-write.js').readJsonSync(
+  require('path').join(__dirname, 'data', 'config-overrides.json'),
+  { fallback: {}, onRecover: (e) => console.warn(`[strangle] overrides recovered from backup: ${e}`) }) || {};
 const strangleEngine = new StrangleEngine({
   capital:     _strangleCfg.STRANGLE_CAPITAL,
   forceCondor: _strangleCfg.STRANGLE_FORCE_CONDOR,
@@ -4284,7 +4658,13 @@ app.get('/api/strangle/status', (req, res) => res.json(strangleEngine.status()))
 app.post('/api/strangle/enable', (req, res) => { strangleEngine.enabled = req.body?.enabled !== false; res.json({ ok: true, enabled: strangleEngine.enabled }); });
 
 // ── GAMMA-BLAST ENGINE — expiry-day option-BUYING paper forward-test ──
-const gammaBlastEngine = new GammaBlastEngine({ enabled: _strangleCfg.GAMMA_BLAST_ENGINE_ENABLED });
+const gammaBlastEngine = new GammaBlastEngine({ persistOpen: true, enabled: _strangleCfg.GAMMA_BLAST_ENGINE_ENABLED });
+/* buy-low forward test. OFF by default: an engine whose expectation was MEASURED
+   negative (-36.4 a trade, docs/123) does not turn itself on because it was
+   merged. PAPER only — buylow-engine.js has no broker import and no order path. */
+const BuyLowEngine = require('./buylow-engine');
+const buylowEngine = new BuyLowEngine({});
+
 gammaBlastEngine.onTrade = (event, d) => {
   if (event === 'open') {
     console.log(`[gamma-blast] BUY ${d.inst} ${d.strike}${d.side} @ ₹${d.entry} (${d.qty} lot · score ${d.score}/${d.level})`);
@@ -4292,6 +4672,38 @@ gammaBlastEngine.onTrade = (event, d) => {
     console.log(`[gamma-blast] EXIT ${d.inst} ${d.strike}${d.side} ${d.reason} ₹${d.pnl} (${d.pnlPct}%)`);
   }
 };
+app.get('/api/buylow/status', (_req, res) => res.json(buylowEngine.status()));
+
+/* Enabling is a mutation and goes through the same guard as every other engine
+   switch. The response carries the warning, so nothing can turn this on without
+   the measured expectation coming back in the same payload. */
+app.post('/api/buylow/enable', express.json(), (req, res) => {
+  buylowEngine.enabled = req.body?.enabled !== false;
+  try {
+    /* Same shape as the gamma-blast switch: read through safe-write so a corrupt
+       overrides file is RECOVERED rather than read as `{}` and written back —
+       that defect once erased STRANGLE_CAPITAL and MAX_DAILY_LOSS_PERCENT.
+       There is no _readOverrides/_writeOverrides helper in this file; the first
+       version of this route called two that do not exist, which would have
+       thrown the moment somebody opened it. */
+    const fsx = require('fs'), px = require('path');
+    const f = px.join(__dirname, 'data', 'config-overrides.json');
+    const o = require('./safe-write.js').readJsonSync(f, {
+      fallback: {},
+      onRecover: (reason, bak) => console.warn(`[buylow] overrides were corrupt (${reason}); recovered from ${bak}.`),
+    });
+    o.BUYLOW_ENGINE_ENABLED = buylowEngine.enabled;
+    fsx.mkdirSync(px.dirname(f), { recursive: true });
+    require('./safe-write.js').writeJsonSync(f, o, { pretty: true, backup: true });
+  } catch (e) {
+    /* The switch still took effect in memory; the failure travels in saveError. */
+    buylowEngine._lastSaveError = `overrides: ${e.message}`;
+  }
+  const st = buylowEngine.status();
+  res.json({ ok: true, enabled: buylowEngine.enabled, mode: st.mode,
+             warning: st.warning, backtest: st.backtest, saveError: st.saveError });
+});
+
 app.get('/api/gamma-blast/status', (req, res) => res.json(gammaBlastEngine.status()));
 app.post('/api/gamma-blast/enable', (req, res) => {
   gammaBlastEngine.enabled = req.body?.enabled !== false;
@@ -4821,8 +5233,10 @@ function _eodSummary() {
       pnl: +pnl.toFixed(0),
       grossWin: +grossWin.toFixed(0),
       grossLoss: +grossLoss.toFixed(0),
-      bestTrade:   today.length ? +Math.max(...today.map(p => parseFloat(p.finalPnlAbs || 0))).toFixed(0) : 0,
-      worstTrade:  today.length ? +Math.min(...today.map(p => parseFloat(p.finalPnlAbs || 0))).toFixed(0) : 0,
+      // A day with no trades has no best or worst trade. Zero would read as
+      // "the best trade today broke even", which is a different claim.
+      bestTrade:   today.length ? +Math.max(...today.map(p => parseFloat(p.finalPnlAbs || 0))).toFixed(0) : null,
+      worstTrade:  today.length ? +Math.min(...today.map(p => parseFloat(p.finalPnlAbs || 0))).toFixed(0) : null,
       trades: today.map(p => ({
         type: p.type, strike: p.strike, entry: p.entryPrice, exit: p.exitPrice,
         pnl: +parseFloat(p.finalPnlAbs || 0).toFixed(0),
@@ -5611,7 +6025,12 @@ app.get('/api/strike-chart', async (req, res) => {
     const { ema200up, ema200dn, trend200 } = _ema200Trend(closes, tsMs);
     const last = bars.length ? bars[bars.length - 1] : null;
     res.json({ ok: true, inst, strike, type, atm, isATM: strike === atm, tf, source,
-      ltp: +Number(leg.ltp || (last ? last.c : 0)).toFixed(2), oi: Number(leg.oi || 0), iv: +Number(leg.iv || 0).toFixed(2),
+      /* `Number(leg.oi || 0)` here published an absent OI as 0 on the per-strike
+         candle panel — the same value, the same lie, a different route. `fx` keeps
+         a real number formatted and an absent one absent. */
+      ltp: _fx(_numOrNull(leg.ltp, last ? last.c : null), 2),
+      oi: _numOrNull(leg.oi),
+      iv: _fx(_numOrNull(leg.iv), 2),
       candles, ema9, ema21, ema200up, ema200dn, trend200, marketStatus: session.status, generatedAt: new Date().toISOString(),
       note: !candles.length
         ? (_dhanHistClient()
@@ -6634,6 +7053,26 @@ const dataGate = new DataGate({
   },
 });
 
+/* HAND THE GATE TO THE CHOKEPOINT.
+ *
+ * Assigned here rather than passed at construction because `guardedBroker` is
+ * built at server.js:261 — the risk layer is deliberately constructed BEFORE
+ * every engine — and the gate's own dependencies (dataQuality, feedHealth) are
+ * built here, six thousand lines later.
+ *
+ * That ordering is safe, and the reason is not "orders come later" as a hope:
+ * module evaluation is SYNCHRONOUS. No route handler, no timer tick and no
+ * engine method can run until this file has finished executing, so there is no
+ * instant at which an order could be placed against a guard that has no gate.
+ * Moving the gate's construction up to line 261 would also work; it would mean
+ * relocating three modules across six thousand lines in a protected file to buy
+ * a guarantee that already holds.
+ *
+ * OBSERVE-ONLY until DQ_BLOCK_ON_ORDER=true. See the note in risk-guard.js. */
+guardedBroker.dataGate = dataGate;
+console.log(`[risk-guard] data gate attached — ${guardedBroker.dataGateArmed ? 'ARMED (it can refuse orders)' : 'OBSERVE-ONLY (it counts, it does not block)'}`);
+
+
 /* Feed every chain snapshot through the quality tracker. This is the only place
    the gate learns anything, so it is wired at the point the chain is built
    rather than left for each engine to remember. */
@@ -6773,6 +7212,97 @@ app.get('/api/risk/status', (req, res) => {
     guard: guardedBroker.status(),
     recentBlocks: riskManager.auditTrail(50),
   });
+});
+
+/* ── LIVE SUPERVISOR ──────────────────────────────────────────────────────────
+   One question, answered continuously: can ANY of the four live paths send a
+   real order right now, and is that the state the operator recorded?
+
+   docs/132 mapped the four paths and found they share no controls. This route
+   is the place a human looks instead of assembling eight environment variables,
+   two credential pairs and a connector's source text by hand.
+
+   GET only for the report. The baseline write is gated like every other
+   mutating route. There is no route here that can ARM anything — deliberately:
+   live-supervisor.js exports nothing capable of it. */
+const _liveSupervisor = require('./live-supervisor');
+const _supWiring = require('./live-supervisor-wiring');
+
+function _superviseNow() {
+  const base = _liveSupervisor.loadBaseline();
+  return {
+    ..._liveSupervisor.supervise({
+      capabilityOf: _supWiring.declaredCapability,
+      configOf: _supWiring.execConfigValue,
+      killSwitch,
+      reconciliation: _supWiring.reconciliationVerdict({
+        reconciliation,
+        lastReconcile: (typeof _lastReconcile !== 'undefined') ? _lastReconcile : undefined,
+        heartbeat: (typeof _heartbeat !== 'undefined') ? _heartbeat : null,
+        expected: (typeof EXPECTED_COMPONENTS !== 'undefined') ? EXPECTED_COMPONENTS : undefined,
+      }),
+      baseline: base.fingerprint || undefined,
+    }),
+    baseline: { state: base.state, recordedAt: base.recordedAt, by: base.by || null },
+  };
+}
+
+/* THE WATCHER. A route is something a human must remember to open; this is the
+   part that notices while nobody is looking.
+
+   observe-only: `enforce` is NOT passed, so it can raise an alert and nothing
+   else. Turning it on is a deliberate act (LIVE_SUPERVISOR_ENFORCE=true) and
+   even then its only power is to TRIP the kill switch — an action that can only
+   reduce exposure.
+
+   It alerts on a TRANSITION, never on a state. An alert that fires every 30
+   seconds while nothing has changed is an alert that gets muted, and a muted
+   alert is worse than none because it is believed to be on. */
+const _liveWatcher = new _liveSupervisor.LiveSupervisor({
+  intervalMs: 30_000,
+  capabilityOf: _supWiring.declaredCapability,
+  configOf: _supWiring.execConfigValue,
+  /* A FUNCTION, not a value. Passed as a value it would be captured once, at
+     construction, when reconciliation has never run — and the watcher would
+     report "not supplied" forever. */
+  reconciliation: () => _supWiring.reconciliationVerdict({
+    reconciliation,
+    lastReconcile: (typeof _lastReconcile !== 'undefined') ? _lastReconcile : undefined,
+    heartbeat: (typeof _heartbeat !== 'undefined') ? _heartbeat : null,
+    expected: (typeof EXPECTED_COMPONENTS !== 'undefined') ? EXPECTED_COMPONENTS : undefined,
+  }),
+  killSwitch,
+  enforce: String(process.env.LIVE_SUPERVISOR_ENFORCE || '').toLowerCase() === 'true',
+  onAlert: (a, report) => {
+    const line = `[live-supervisor] ${a.from || 'first observation'} → ${a.to} — ${a.reason}`;
+    if (a.to === 'ARMED' || a.to === 'UNKNOWN') console.error(line);
+    else console.log(line);
+    if (report.drift.state === 'DRIFTED') {
+      console.error('[live-supervisor] DRIFT from the recorded baseline: '
+        + report.drift.changes.map((c) => `${c.id}.${c.field} ${c.from}→${c.to}`).join('; '));
+    }
+    for (const u of a.unknowns || []) console.error(`[live-supervisor] UNDETERMINED — ${u}`);
+  },
+}).start();
+
+app.get('/api/live-supervisor/alerts', (req, res) => {
+  res.json({ ok: true, alerts: _liveWatcher.history, watching: true, intervalMs: 30_000,
+    enforcing: String(process.env.LIVE_SUPERVISOR_ENFORCE || '').toLowerCase() === 'true' });
+});
+
+app.get('/api/live-supervisor', (req, res) => {
+  try { res.json({ ok: true, ..._superviseNow() }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* Record the CURRENT state as intended. Drift is measured against this, so
+   writing it is an operator act and is gated as one. */
+app.post('/api/live-supervisor/baseline', control('live-supervisor-baseline'), (req, res) => {
+  try {
+    const report = _superviseNow();
+    const saved = _liveSupervisor.recordBaseline(report, { by: (req.body && req.body.by) || 'operator' });
+    res.json({ ok: true, recorded: saved });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
 app.get('/api/risk/config', control('risk-config-read'), (req, res) => res.json({ ok: true, current: riskConfig.get(), ...riskConfig.describe(), changeLog: riskConfig.changeLog().slice(-100) }));
@@ -6971,6 +7501,52 @@ function _calibrationStatus() {
   return val;
 }
 
+/* ── the credential probe, cached ────────────────────────────────────────────
+ *
+ * `/api/readiness` is loaded every time the page opens, so it must not spend a
+ * network request per view. But a credential that is PRESENT and DEAD is exactly
+ * the runtime blocker this page exists to surface: measured 2026-09-08,
+ * `ANTHROPIC_API_KEY` was set, `aiAvailable()` reported `reason: null`, and every
+ * call returned HTTP 401. Nothing anywhere would have said so.
+ *
+ * So: probe in the BACKGROUND, at most once per TTL, and report NOT_PROBED until
+ * one has completed. NOT_PROBED is never "ready" — an unmeasured credential is
+ * unmeasured, which is the same discipline the lanes and the gates already use. */
+const _CRED_TTL_MS = 10 * 60 * 1000;
+let _credProbe = { at: 0, rows: null, running: false };
+
+function _credentialsCached() {
+  const age = Date.now() - _credProbe.at;
+  if (!_credProbe.running && (age > _CRED_TTL_MS || !_credProbe.rows)) {
+    _credProbe.running = true;
+    /* Deliberately not awaited. A slow or hanging probe must never delay the
+       readiness response — the page would then look broken because a third-party
+       API was slow, which is a different fault from the one it is reporting. */
+    require('./preflight-credentials').run()
+      .then((rows) => { _credProbe = { at: Date.now(), rows, running: false }; })
+      .catch((e) => { _credProbe = { at: Date.now(), rows: null, running: false, error: e.message }; });
+  }
+  return _credProbe;
+}
+
+/* One sentence about the model, from a real request rather than a string check. */
+function _modelHealth() {
+  const base = require('./claude-ai').aiAvailable();
+  const c = _credentialsCached();
+  const ai = (c.rows || []).find((r) => /Anthropic/.test(r.name)) || null;
+  if (!ai) {
+    return { ...base, probed: false, state: 'NOT_PROBED',
+             note: 'no real request has been made yet in this process. `keyPresent` is a string '
+                 + 'check and says nothing about whether the key works. A probe runs in the '
+                 + 'background; reload shortly, or run `npm run preflight:creds`.' };
+  }
+  return { ...base, probed: true, state: ai.status,
+           works: ai.status === 'READY',
+           note: ai.status === 'READY'
+             ? 'a real request to the Anthropic API succeeded'
+             : `${ai.detail} Until this is fixed every agent reads UNAVAILABLE.` };
+}
+
 function _readinessSnapshot() {
   const _calib = _calibrationStatus();
   const mode = process.env.TRADE_MODE || 'paper';
@@ -7081,6 +7657,70 @@ function _readinessSnapshot() {
         })),
       },
     },
+    /* ── added 2026-09-08: three runtime blockers this page could not see ──
+       All three are about the AGENT signals (docs/117-121), not about orders.
+       They sit in `recommendation` because that is what they gate: whether
+       anything this system writes may be presented as a recommendation. */
+    (() => {
+      const c = _credentialsCached();
+      const ai = (c.rows || []).find((r) => /Anthropic/.test(r.name)) || null;
+      if (!ai) {
+        return {
+          id: 'model-credential', area: 'recommendation', label: 'Model credential',
+          status: 'NOT_PROBED', blocking: true,
+          evidence: c.error ? `probe failed: ${c.error}` : 'no probe has completed yet',
+          detail: 'The Anthropic key has not been checked against the API in this process. '
+                + 'NOT_PROBED is not READY — an unmeasured credential is unmeasured. A probe runs '
+                + 'in the background; reload in a moment, or run `npm run preflight:creds`.',
+        };
+      }
+      return {
+        id: 'model-credential', area: 'recommendation', label: 'Model credential',
+        status: ai.status === 'READY' ? 'ready' : ai.status,
+        blocking: ai.status !== 'READY',
+        evidence: `${ai.status}${ai.shape ? ' · ' + ai.shape : ''}`,
+        detail: ai.status === 'READY'
+          ? 'A real request to the Anthropic API succeeded, so the ten F&O agents can answer.'
+          : `${ai.detail} Until this is fixed every agent reads UNAVAILABLE — and a bad key, a `
+            + 'timeout and a disabled integration are deliberately indistinguishable to a reader, '
+            + 'so nothing else would point at the cause.',
+      };
+    })(),
+    (() => {
+      let rep;
+      try { rep = require('./fo-calibration').report(); }
+      catch (e) { rep = { status: 'UNREADABLE', error: e.message, scored: null, minResolved: null }; }
+      return {
+        id: 'forecast-calibration', area: 'recommendation', label: 'Forecast calibration',
+        status: rep.status === 'CALIBRATED' ? 'ready' : rep.status,
+        blocking: rep.status !== 'CALIBRATED',
+        evidence: rep.status === 'UNREADABLE' ? `ledger unreadable: ${rep.error}`
+          : `${rep.scored} of a minimum ${rep.minResolved} forecasts scored`,
+        detail: 'Every likelihood an agent states is recorded with its scenario and anchor price, '
+              + 'then resolved HIT / MISS / UNRESOLVABLE against real prices. Below the minimum no '
+              + 'hit rate is published, because a percentage from a handful of cases is theatre. '
+              + 'Until this passes, every number an agent states is an UNSCORED FORECAST.',
+      };
+    })(),
+    (() => {
+      let sum, cov = null;
+      try { sum = require('./fo-lanes').laneSummary(); }
+      catch (e) { sum = null; }
+      try { cov = (_foLast && _foLast.coverage) || null; } catch (e) { cov = null; }
+      const blind = sum ? sum.partial + sum.noSource : null;
+      return {
+        id: 'fo-source-coverage', area: 'recommendation', label: 'Catalyst source coverage',
+        status: sum === null ? 'UNEVALUABLE' : (blind === 0 ? 'ready' : 'partial'),
+        blocking: sum === null || blind > 0,
+        evidence: sum === null ? 'lane definitions unavailable'
+          : `${sum.live} of ${sum.total} lanes have a real source`
+            + (cov ? ` · ${cov.pct}% of the F&O universe is visible` : ' · coverage not measured this run'),
+        detail: sum === null ? 'The ten monitoring lanes could not be loaded.'
+          : `${blind} of ${sum.total} lanes are PARTIAL or NO_SOURCE, and every source is Tier B `
+            + 'media. A quiet blind lane means "I cannot look", never "nothing happened" — so a '
+            + 'silent run is not evidence of a quiet market. See docs/117 for the build order.',
+      };
+    })(),
     {
       id: 'compliance',
       area: 'recommendation',
@@ -7108,6 +7748,9 @@ function _readinessSnapshot() {
       'Keep broker order placement disabled until position truth, reconciliation, heartbeat, and two-key checks pass.',
       'Use Research Signal / Market Context wording instead of recommendations.',
       'Persist shown confidence/probability with outcomes before publishing calibrated probabilities.',
+      'Run `npm run preflight:creds` — presence is not readiness, and a present-but-dead key reads '
+        + 'as a working one everywhere except in a real request.',
+      'Let forecasts resolve before quoting any hit rate. Nothing is calibrated yet.',
     ],
   };
 }
@@ -7209,6 +7852,642 @@ function _wlReply(res, result) {
    * is a 500 with an operator action — not a 400 that reads as "bad input". */
   return res.status(result.corrupt ? 500 : 400).json({ ok: false, reason: result.reason });
 }
+
+/* ── STOCK RESEARCH AGENTS — user-authored lenses over the deep report ────────
+ *
+ * The operator writes an agent: a name, a question in their own words, and which
+ * slices of the report it may see. Each one returns a verdict for a stock.
+ *
+ * EVERY MUTATING ROUTE HERE IS GATED, and not because each says so. They are
+ * registered AFTER installRouteGuard (server.js:298), which wraps every mutating
+ * route it did not exempt. Sixty routes are gated that way. Writing `control()`
+ * on each is not how gating works in this file, and believing otherwise is how
+ * docs/113 section 4 came to report 57 routes as open when 4 of the ones it named
+ * return 401.
+ *
+ * THE RUN ROUTE IS MUTATING ON PURPOSE. It changes no state, so GET would be
+ * defensible — but it spends money at a third party, once per enabled agent per
+ * call. An unauthenticated caller should not be able to run up a bill, so it is a
+ * POST and therefore behind the guard.
+ */
+const stockAgents = require('./stock-agents');
+
+const _saReply = (res, r) => {
+  if (r && r.ok) return res.json({ ok: true, agent: r.agent || null });
+  return res.status(400).json({ ok: false, error: (r && r.reason) || 'refused' });
+};
+
+/* A store that cannot be read is NOT an empty store. load() throws on an
+   unreadable or wrongly-shaped file rather than returning {}, so the route
+   answers 500 with the reason instead of showing the operator zero agents and
+   inviting them to write their questions again. */
+const _saGuard = (res, fn) => {
+  try { return fn(); }
+  catch (e) {
+    const unreadable = e.code === 'STORE_UNREADABLE' || e.code === 'STORE_SHAPE';
+    return res.status(unreadable ? 500 : 400).json({
+      ok: false, error: e.message,
+      hint: unreadable ? 'the file is present but not readable — it is NOT empty. Nothing was overwritten.' : undefined,
+    });
+  }
+};
+
+/* Whether an alert would actually arrive, in one sentence rather than two
+   booleans a reader has to combine. Never returns the token or the chat id. */
+/* ── TASK 1 OF THE MONITORING DESIGN — the F&O gate, hourly ──────────────────
+ *
+ * docs/116 researched the ten-task design and found Task 1 mostly already built:
+ * agents-engine has the event classes and the detector, news-engine has the feeds
+ * and the scoring, stock-universe has the 210 F&O names. What was missing was the
+ * gate every task in that document opens with, and a way to tell anyone.
+ *
+ * ONE task, not ten, deliberately. The recommendation in docs/116 §5 is to run a
+ * single lane for a week and count what it sends, because ten hourly routines is
+ * 240 sessions a day and nobody has measured the false-positive rate of even one.
+ *
+ * NO NEW TIMER. Folded into the existing 60-second reconcile tick with a counter,
+ * because test/capture-live.test.js ratchets timer counts and because a system
+ * with fourteen independent clocks is one nobody can reason about.
+ */
+const foMonitor = require('./fo-monitor');
+const propicksTrack = require('./propicks-track');
+const { dataPath } = require('./data-paths');
+const foLanes = require('./fo-lanes');
+const foAnalyst = require('./fo-analyst');
+const foAgents = require('./fo-agents');
+const foStock = require('./fo-stockdata');
+const foCalibration = require('./fo-calibration');
+
+/* Per-stock quotes, 60s TTL. The scan runs on the same tick, so without this the
+   same three symbols are fetched from Yahoo every minute all session. */
+const _foQuoteCache = new Map();
+
+/* One reading per candidate, not one per tick. A candidate survives for hours;
+   the scan runs every 60 seconds. Bounded and expired inside `readTop`. */
+const _foReadCache = new Map();
+let _foUniverse = null;
+let _foLast = { at: null, ran: 0, candidates: [], rejected: null, coverage: null, sent: [], eventsSeen: 0 };
+let _foTick = 0;
+
+/* Hourly, and only during the hours a catalyst can be acted on. The design says
+   24x7; this says market hours plus the two around them, because an alert nobody
+   can trade on at 03:00 is a notification that trains the operator to ignore the
+   channel. That is a deliberate departure and it is the kind that should be
+   argued rather than assumed. */
+const FO_SCAN_EVERY_TICKS = Number(process.env.FO_SCAN_EVERY_TICKS) || 60;   // 60 x 60s = hourly
+
+/* ── THE RESOLVER ────────────────────────────────────────────────────────────
+ *
+ * `fo-calibration.record()` was wired on 2026-09-08. `resolve()` was written the
+ * same day and **nothing called it**, which was a defect in the argument rather
+ * than in the code: docs/120 §0 claims the likelihood is legitimate BECAUSE it can
+ * be shown to be wrong, and a forecast that is never scored is never shown to be
+ * anything. Falsifiable in principle and never falsified in practice is exactly
+ * the number the design forbids, one level up.
+ *
+ * Two properties, both load-bearing:
+ *
+ *   - It fetches NOTHING unless something is actually due. The scan runs every 60
+ *     seconds; a resolver that priced every open forecast on every tick would cost
+ *     more than the readings it is scoring.
+ *   - It resolves against a LIVE price at the moment it runs, which may be later
+ *     than the horizon — the scan only runs 08:00-17:00 IST, so an INTRADAY
+ *     forecast made at 15:00 is scored the next morning. `resolvedAt` records when
+ *     that happened, so the lag is visible rather than assumed away. */
+let _foResolveLast = { at: null, resolved: 0, hit: 0, miss: 0, unresolvable: 0, pending: null, error: null };
+
+async function _resolveForecasts() {
+  try {
+    const st = foCalibration.load();
+    if (!st.readable) {
+      _foResolveLast = { ..._foResolveLast, at: new Date().toISOString(),
+                         error: `ledger unreadable: ${st.error}` };
+      return;
+    }
+    const now = Date.now();
+    const due = st.rows.filter((r) => !r.resolution && new Date(r.resolveAfter).getTime() <= now);
+    if (!due.length) {
+      /* Nothing to price. Recorded so a reader can tell "nothing was due" from
+         "the resolver never ran" — the same distinction the lanes draw. */
+      _foResolveLast = { ..._foResolveLast, at: new Date().toISOString(), resolved: 0,
+                         pending: st.rows.filter((r) => !r.resolution).length, error: null };
+      return;
+    }
+
+    const syms = [...new Set(due.map((r) => r.symbol))];
+    const { quotes, error } = await foStock.quotes(syms, { cache: _foQuoteCache });
+    /* A symbol with no quote is NOT skipped — it is passed as absent, and
+       `resolve()` marks it UNRESOLVABLE with its own reason. Skipping it would
+       leave it pending forever, which flatters the ledger by keeping the failures
+       out of the denominator. */
+    const priceBySymbol = {};
+    for (const sym of syms) {
+      const q = quotes.get(sym);
+      priceBySymbol[sym] = q ? q.price : null;
+    }
+
+    const out = foCalibration.resolve(priceBySymbol, {});
+    _foResolveLast = { at: new Date().toISOString(), ...out, quoteError: error || null };
+    if (out.resolved || out.unresolvable) {
+      console.log(`[fo-calibration] resolved ${out.resolved} (${out.hit} hit, ${out.miss} miss), `
+        + `${out.unresolvable} unresolvable, ${out.pending} still pending. `
+        + `${foCalibration.report().status}.`);
+    }
+  } catch (e) {
+    _foResolveLast = { ..._foResolveLast, at: new Date().toISOString(), error: e.message };
+    console.error(`[fo-calibration] resolve failed: ${e.message}`);
+  }
+}
+
+async function _foScan({ force = false } = {}) {
+  try {
+    if (!_foUniverse) _foUniverse = foMonitor.loadUniverse();
+    const sess = getMarketSession();
+    if (!force && !(sess.istHour >= 8 && sess.istHour <= 17)) return;
+
+    const items = (newsEngine && newsEngine.items) || [];
+    const { detectDealEvents, EVENT_TYPES } = require('./agents-engine');
+
+    /* A lane referencing an event class the detector no longer has would match
+       nothing, silently, forever. Checked every run rather than assumed. */
+    const typeCheck = foLanes.assertLaneTypes(EVENT_TYPES);
+    if (!typeCheck.ok) {
+      console.error(`[fo-monitor] LANE MISMATCH — ${typeCheck.unknown.join(', ')} `
+        + 'reference event classes the detector does not have. Those lanes can never fire.');
+    }
+
+    /* Lanes 1-8: detection. Each carries its own source status, so a quiet lane
+       is readable as "cannot look" rather than "nothing happened". */
+    const detectionLanes = foLanes.LANES.filter((l) => !l.confirmLane && !l.commanderLane);
+    const results = detectionLanes.map((l) =>
+      foMonitor.runLane(l, items, detectDealEvents, _foUniverse.map, { now: Date.now() }));
+
+    /* Lane 9: confirmation. Index-only here, and it says so per candidate. */
+    const allCandidates = results.flatMap((r) => r.candidates || []);
+    /* The index quotes, from the broker, the same way /api/... at :8149 gets them.
+       An earlier draft of this read a `_lastIndexQuotes` variable that does not
+       exist anywhere in this file — a plausible-looking name that would have made
+       every confirmation silently UNEVALUABLE while appearing to be wired.
+       `getIndexQuotes` returns { price, change, changePct, prevClose } keyed by
+       instrument key, with changePct derived from the broker's own net_change. */
+    const market = { index: {} };
+    try {
+      const metas = ['NIFTY', 'BANKNIFTY', 'SENSEX']
+        /* INSTRUMENTS, not getMeta(): getMeta returns a curated trading-surface
+           subset and does NOT carry underlyingKey. Checked rather than assumed —
+           the first version of this line used getMeta and would have produced an
+           empty key list and a permanently UNEVALUABLE lane 9 that looked wired. */
+        .map((inst) => ({ inst, key: ((instrumentRegistry.INSTRUMENTS || {})[inst] || {}).underlyingKey }))
+        .filter((m) => m.key);
+      const quotes = await live.getIndexQuotes(metas.map((m) => m.key));
+      for (const m of metas) {
+        const row = quotes[m.key];
+        if (row && Number.isFinite(Number(row.changePct))) {
+          market.index[m.inst] = { changePct: Number(row.changePct) };
+        }
+      }
+    } catch (e) {
+      /* No quotes is not "no move". confirmLane returns UNEVALUABLE per row with
+         its own reason, and that reason is the honest one. */
+      console.warn(`[fo-monitor] index quotes unavailable (${e.message}) — confirmation will read UNEVALUABLE`);
+    }
+    const confirm = foMonitor.confirmLane(allCandidates, market);
+
+    /* Lane 10: rank, and carry the field it ranked over. */
+    const commander = foMonitor.commanderLane(results, { minScore: 8.5 });
+
+    /* THE READING LAYER, and it routes.
+       ──────────────────────────────────────────────────────────────────────────
+       A single-stock catalyst and an index/sector catalyst confirm against
+       DIFFERENT data, so one reader cannot serve both:
+
+         stock candidate  -> fo-agents. The lane's own agent (one of nine, each
+                             asking its own question) plus agent 10, clamped
+                             against per-stock price and volume from Yahoo.
+         index/sector     -> fo-analyst. Per-stock gates are meaningless for a
+                             NIFTY-level catalyst; the index chain is the only
+                             thing that can confirm it.
+
+       Anything sent to a model here is at most the commander's top-2 — the whole
+       point of having a commander is that a small number of things get the
+       expensive treatment. `_foReadCache` and `_foQuoteCache` stop the same
+       unchanged headline and the same three symbols being re-fetched every 60
+       seconds for the rest of the session. */
+    const lanesById = {};
+    for (const l of foLanes.LANES) lanesById[l.id] = l;
+
+    /* A lane renamed out from under an agent would starve it silently, forever. */
+    const agentCheck = foAgents.assertAgentLanes(foLanes.LANES);
+    if (!agentCheck.ok) {
+      console.error(`[fo-monitor] AGENT MISMATCH — ${agentCheck.orphans.join(', ')} reference lanes `
+        + 'that no longer exist. Those agents can never run.');
+    }
+
+    const isStock = (c) => (c.symbols || []).some((x) => !['NIFTY', 'BANKNIFTY', 'SENSEX'].includes(x));
+    const stockTop = commander.top.filter(isStock);
+    const indexTop = commander.top.filter((c) => !isStock(c));
+
+    /* Per-stock price and volume. This is what turned the design's already-priced,
+       contradiction and confirmation gates from UNEVALUABLE into evaluated. */
+    const wantSyms = [...new Set(stockTop.flatMap((c) => c.symbols || []))];
+    const qres = await foStock.quotes(wantSyms, { cache: _foQuoteCache });
+    if (qres.error) {
+      console.warn(`[fo-monitor] per-stock quotes unavailable (${qres.error}) — every gate will read `
+        + 'UNEVALUABLE, which is a different claim from a gate that passed');
+    }
+
+    const agentRows = [];
+    for (const c of stockTop) {
+      const sym = (c.symbols || []).find((x) => qres.quotes.has(x)) || (c.symbols || [])[0];
+      const quote = qres.quotes.get(sym) || null;
+      /* The direction the gates are measured against comes from the DETECTOR's
+         event class, not from a model — the gates must not be steered by the
+         thing they exist to check. */
+      const direction = /RESULT|ORDER|DEAL|CAPITAL|M&A/i.test(c.eventType || '') ? 'POSITIVE' : 'NEGATIVE';
+      const gates = foStock.evaluate(sym, quote, direction);
+
+      for (const a of foAgents.agentsFor(c)) {
+        const key = `${a.id}:${c.id}`;
+        const hit = _foReadCache.get(key);
+        let row;
+        if (hit && Date.now() - hit.at < 14 * 3600 * 1000) {
+          /* The reading is durable; the gates are not. Re-clamp rather than
+             replay, so a stance refused a minute ago can be granted when the
+             tape moves — and taken back when it fades. */
+          const re = hit.row.reading ? foAgents.clampStance(hit.row.reading.stance, gates)
+                                     : { stance: 'WAIT', clamped: false, reason: 'no reading to clamp' };
+          row = { ...hit.row, cached: true, readAt: hit.row.at,
+                  computed: { ...hit.row.computed, gates },
+                  stance: re.stance, proposedStance: re.proposedStance || null,
+                  clamped: re.clamped, stanceReason: re.reason, failedGates: re.failed || null };
+        } else {
+          row = { ...(await foAgents.runAgent(a, c, gates)), cached: false };
+          if (row.outcome !== 'UNAVAILABLE') _foReadCache.set(key, { at: Date.now(), row });
+        }
+        agentRows.push(row);
+
+        /* THE FORECAST IS RECORDED. A likelihood nobody ever scores is the
+           unfalsifiable number the design forbids; recording it here is what
+           makes it legitimate. Refusals are counted, not swallowed. */
+        if (row.reading && row.reading.likelihood != null && quote) {
+          const rec = foCalibration.record({
+            id: row.id, agent: a.n, agentId: a.id, symbol: sym,
+            likelihood: row.reading.likelihood, scenario: row.reading.scenario,
+            direction: row.reading.direction, window: row.reading.window,
+            invalidation: row.reading.invalidation, anchorPrice: quote.price,
+          });
+          row.forecastRecorded = rec.recorded;
+          row.forecastRefusedBecause = rec.recorded ? null : rec.reason;
+        }
+      }
+    }
+
+    /* Index and sector catalysts keep the index-chain reader. */
+    const analyst = await foAnalyst.readTop(indexTop, lanesById, confirm.rows,
+      { cache: _foReadCache });
+
+    const agents = {
+      rows: agentRows,
+      tally: agentRows.reduce((m, r) => { m[r.outcome] = (m[r.outcome] || 0) + 1; return m; }, {}),
+      clampedToWait: agentRows.filter((r) => r.clamped).length,
+      quotesMissing: qres.missing,
+      quoteError: qres.error || null,
+      calibration: foCalibration.report(),
+    };
+
+    /* DELIVERY: only the commander's top-2. Alerting every lane's candidates is
+       how a monitoring channel becomes one nobody reads — the document's own
+       warning, and the reason it has a commander at all. */
+    const sent = [];
+    for (const row of agentRows) {
+      const c = commander.top.find((x) => x.id === row.id) || {};
+      const g = (row.computed && row.computed.gates) || {};
+      const r = row.reading;
+      const tr = g.transmission || {};
+      const body = [
+        `${(row.symbols || []).join(', ')} — ${row.title}`,
+        '',
+        'MEASURED',
+        `  score            ${c.score == null ? 'n/a' : c.score}/10 — ${c.basis || 'disclosed heuristic'}`,
+        `  source tier      ${row.computed.tier} — media report, not a filing`,
+        `  already priced   ${g.alreadyPriced ? g.alreadyPriced.status : 'not run'}`,
+        `  contradiction    ${g.contradiction ? g.contradiction.status : 'not run'}`,
+        `  confirmation     ${g.confirmation ? g.confirmation.status : 'not run'} (per-stock OI absent)`,
+        `  index impact     ${tr.status === 'ESTIMATED' ? tr.impactPct.NIFTY + '% of NIFTY [ESTIMATED]' : tr.status || 'not run'}`,
+        '',
+        `AGENT ${row.agent} — ${row.agentName}`,
+        `  ${row.question}`,
+      ];
+      if (r) {
+        body.push(
+          `  answer           ${r.answer || '-'}`,
+          `  direction        ${r.direction} · severity ${r.severity}`,
+          `  what changed     ${r.whatChanged || '-'}`,
+          `  window           ${r.window}`,
+          `  scenario         ${r.scenario}`,
+          `  likelihood       ${r.likelihood}/100 in THAT scenario [OPINION, UNCALIBRATED]`,
+          `  invalidated if   ${r.invalidation}`,
+          `  needs            ${r.missing || '-'}`);
+      } else {
+        body.push(`  ${row.outcome} — ${row.detail || 'no reading'}`,
+                  '  This is NOT "nothing to report". No reading was obtained.');
+      }
+      body.push('', `STANCE  ${row.stance}`, `  ${row.stanceReason}`);
+      if (row.clamped) body.push(`  (the model proposed ${row.proposedStance} and was overruled)`);
+      if (row.url) body.push('', row.url);
+
+      const sr = await telegram.send({
+        id: `${row.agentId}:${row.id}`, kind: 'fo-catalyst',
+        title: `${row.stance} · ${(row.symbols || []).join(', ')} — agent ${row.agent} ${row.agentId}`,
+        body: body.join('\n'),
+      });
+      sent.push({ id: row.id, agent: row.agentId, stance: row.stance, outcome: row.outcome,
+                  delivered: sr.delivered, reason: sr.reason || null });
+    }
+    for (const row of analyst.rows) {
+      const c = commander.top.find((x) => x.id === row.id) || {};
+      const r = await telegram.send({
+        id: row.id, kind: 'fo-catalyst',
+        /* The STANCE leads the title, because it is the only line a phone
+           notification reliably shows, and WAIT is the honest common case. */
+        title: `${row.stance} · ${(row.symbols || []).join(', ')} — ${c.eventType || 'CATALYST'}`,
+        body: [
+          foAnalyst.formatAlert(row),
+          '',
+          `lane ${c.laneN || '?'} ${c.lane || '?'} · field: `
+            + `${commander.field.lanesWithRealSource}/${commander.field.lanesRun} lanes had a real source`,
+          commander.field.blindLanes.length
+            ? `blind this run: ${commander.field.blindLanes.join(', ')} — their silence is not evidence`
+            : '',
+        ].filter(Boolean).join('\n'),
+      });
+      sent.push({ id: row.id, stance: row.stance, outcome: row.outcome,
+                  delivered: r.delivered, reason: r.reason || null });
+    }
+
+    /* Score whatever has come due. Folded into this tick rather than given a
+       timer of its own — the timer count is ratcheted, and fourteen independent
+       clocks is already more than anyone can reason about. */
+    await _resolveForecasts();
+
+    const detectable = [...new Set(items.flatMap((i) => i.stocks || []))];
+    const cov = foMonitor.coverage(_foUniverse.map, detectable);
+
+    _foLast = {
+      at: new Date().toISOString(), ran: _foLast.ran + 1,
+      eventsSeen: results.reduce((a, r) => a + (r.eventsSeen || 0), 0),
+      lanes: results.map((r) => ({ ...r.lane, candidates: (r.candidates || []).length,
+                                   cannotLook: !!r.cannotLook, note: r.note })),
+      candidates: allCandidates, confirm, commander, coverage: cov, sent,
+      laneTypeCheck: typeCheck, analyst, agents, agentCheck,
+    };
+
+    if (commander.top.length) {
+      console.log(`[fo-monitor] top ${commander.top.length} over ${commander.minScore}/10, `
+        + `${sent.filter((x) => x.delivered).length} delivered. `
+        + `${commander.field.lanesWithRealSource}/${commander.field.lanesRun} lanes had a real source. `
+        + `Coverage ${cov.pct}%.`);
+      /* Printed separately from the counts above, because it is the one number
+         that measures a MISSING FEED rather than a market condition. */
+      if (analyst.clampedToWait) {
+        console.log(`[fo-monitor] ${analyst.clampedToWait} of ${analyst.rows.length} readings clamped to `
+          + 'WAIT — the model proposed a directional watch and the derivatives did not confirm it. '
+          + 'For a single-stock catalyst that is permanent here: the option chain is index-only.');
+      }
+    }
+  } catch (e) {
+    _foLast = { ..._foLast, at: new Date().toISOString(), error: e.message };
+    console.error(`[fo-monitor] scan failed: ${e.message}`);
+  }
+}
+
+app.get('/api/fo-monitor', (_req, res) => res.json({
+  ok: true,
+  design: 'the ten tasks of docs/116, with each lane\'s source status',
+  /* FIRST, because it changes how everything below should be read. */
+  lanes: foLanes.laneSummary(),
+  lastRun: _foLast.at,
+  runs: _foLast.ran,
+  eventsSeen: _foLast.eventsSeen,
+  laneRuns: _foLast.lanes || null,
+  candidates: _foLast.candidates,
+  confirmation: _foLast.confirm || null,
+  commander: _foLast.commander || null,
+  coverage: _foLast.coverage,
+  delivery: _foLast.sent,
+  laneTypeCheck: _foLast.laneTypeCheck || null,
+  error: _foLast.error || null,
+  alerts: telegram.status(),
+  /* All three said every time, because all three are easy to forget when reading
+     a list of confident-looking scores. */
+  tier: 'B — every source is a media RSS feed; nothing here is traced to an exchange or regulator filing',
+  scoreBasis: 'heuristic over disclosed parts — NOT a measured probability of a move',
+  silence: 'a quiet PARTIAL or NO_SOURCE lane means "I cannot look", never "nothing happened"',
+}));
+
+app.get('/api/fo-monitor/lanes', (_req, res) => res.json({
+  ok: true, ...foLanes.laneSummary(),
+  lanes: foLanes.LANES.map((l) => ({ n: l.n, id: l.id, name: l.name, status: l.status,
+                                     minScore: l.minScore, sees: l.sees, missing: l.missing })),
+}));
+
+/* The ten agents: who they are, what each one asks, and what the last run said. */
+app.get('/api/fo-monitor/agents', (_req, res) => {
+  const a = _foLast.agents || null;
+  res.json({
+    ok: true,
+    /* PROBED, not merely present. `aiAvailable()` returns `reason: null` for a
+       key that is set and dead, and the panel rendered that as "Model: on" while
+       every call came back HTTP 401 — measured 2026-09-09, docs/129. The probe
+       is the cached one the readiness route already runs, so this costs nothing
+       per request and NOT_PROBED is never reported as working. */
+    model: _modelHealth(),
+    agents: foAgents.AGENTS.map((x) => ({ n: x.n, id: x.id, name: x.name, mode: x.mode,
+                                          question: x.question, laneId: x.laneId, note: x.note || null })),
+    laneCheck: _foLast.agentCheck || null,
+    lastRun: _foLast.at,
+    rows: a ? a.rows : [],
+    tally: a ? a.tally : null,
+    clampedToWait: a ? a.clampedToWait : null,
+    quotesMissing: a ? a.quotesMissing : null,
+    quoteError: a ? a.quoteError : null,
+    grade: 'OPINION — every field under a row\'s `reading` is written by a language model. The '
+         + '`computed.gates` block beside it is measured. They must never be merged.',
+    theNumber: 'a `likelihood` is a degree of belief in the row\'s stated SCENARIO, 0-100. It is NOT '
+             + 'a probability that the stock falls. The design forbids bare direction probability as '
+             + 'certainty language; a scenario with an invalidation, recorded and later scored, is '
+             + 'not that. See /api/fo-monitor/calibration for whether it has been scored yet.',
+    clamp: 'a directional stance requires ALL of: confirmation PRICE_VOLUME_ONLY, already-priced '
+         + 'FRESH, and contradiction not CONTRADICTED. Any UNEVALUABLE is a refusal, not a pass. '
+         + 'Per-stock OI is absent here, so even a passing clamp is NOT the design\'s full '
+         + 'price-volume-OI confirmation.',
+  });
+});
+
+/* Whether the numbers this system states have ever been checked. */
+app.get('/api/fo-monitor/calibration', (_req, res) => {
+  const rep = foCalibration.report();
+  res.json({
+    ok: true, ...rep,
+    ledger: 'data/fo-calibration.json (override with FO_CALIBRATION_FILE)',
+    lastResolve: _foResolveLast,
+    resolverNote: 'the resolver runs on the same 60-second scan tick, 08:00-17:00 IST, and fetches '
+                + 'prices ONLY when a forecast has actually come due. A forecast whose horizon passes '
+                + 'outside that window is scored at the next run, and `resolvedAt` on the row records '
+                + 'when that was — so the lag is visible rather than assumed away.',
+    horizons: foCalibration.HORIZON_MS,
+    whatThisIs: 'every likelihood an agent states is recorded here with its scenario, its anchor '
+              + 'price and the moment it can be checked, then resolved to HIT / MISS / UNRESOLVABLE '
+              + 'against real prices. UNRESOLVABLE is not a miss: folding it in would make the hit '
+              + 'rate depend on feed uptime.',
+    whyNoRate: rep.status === 'CALIBRATED' ? null
+      : `no hit rate is published below ${foCalibration.MIN_RESOLVED} scored forecasts. A percentage `
+      + 'from a handful of cases is theatre, and publishing one would be exactly the unverified '
+      + 'accuracy claim this project forbids.',
+  });
+});
+
+/* The reading layer, on its own, so a reader can inspect what the model said and
+   what the code did with it WITHOUT waiting for a message to arrive. */
+app.get('/api/fo-monitor/analyst', (_req, res) => {
+  const a = _foLast.analyst || null;
+  res.json({
+    ok: true,
+    /* PROBED, not merely present. `aiAvailable()` returns `reason: null` for a
+       key that is set and dead, and the panel rendered that as "Model: on" while
+       every call came back HTTP 401 — measured 2026-09-09, docs/129. The probe
+       is the cached one the readiness route already runs, so this costs nothing
+       per request and NOT_PROBED is never reported as working. */
+    model: _modelHealth(),
+    lastRun: _foLast.at,
+    rows: a ? a.rows : [],
+    tally: a ? a.tally : null,
+    modelCalls: a ? a.modelCalls : null,
+    reusedReadings: a ? a.reusedReadings : null,
+    clampedToWait: a ? a.clampedToWait : null,
+    cacheSize: _foReadCache.size,
+    grade: 'OPINION — every field under each row\'s `reading` is written by a language model from a '
+         + 'media headline. It is not measured and must never be merged with the `computed` block.',
+    clamp: `a directional stance is published only when the derivatives confirmation is `
+         + `${foAnalyst.STANCE_PERMITTING.join('/')}. Anything else is WAIT, whatever the model proposed. `
+         + 'This repository carries an INDEX option chain only, so a single-stock catalyst can never '
+         + 'reach that state — every one of them clamps, and clampedToWait counts it.',
+    outcomes: {
+      OK: 'the model answered in the required shape',
+      UNKNOWN: 'it read the headline and says it does not support a reading',
+      MALFORMED: 'it answered outside the closed vocabulary; its text is kept, not guessed at',
+      UNAVAILABLE: 'no answer was obtained — disabled, keyless, errored or timed out. '
+                 + 'This is NOT an all-clear.',
+    },
+  });
+});
+
+app.post('/api/fo-monitor/scan', express.json(), async (_req, res) => {
+  await _foScan({ force: true });
+  res.json({ ok: !_foLast.error, ...(_foLast) });
+});
+
+/* The bot's own inbox — the delivery channel that needs no token and cannot be
+   switched off. Telegram is a second copy; this is the first. */
+app.get('/api/alerts/inbox', (req, res) => {
+  const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+  res.json({ ok: true, ...telegram.inbox({ limit, unreadOnly: req.query.unread === '1' }) });
+});
+
+app.post('/api/alerts/read', express.json(), (req, res) => {
+  const ids = [].concat(req.body && req.body.ids || []);
+  if (!ids.length) return res.status(400).json({ ok: false, error: 'ids required' });
+  res.json({ ok: true, ...telegram.markRead(ids) });
+});
+
+app.get('/api/alerts/status', (_req, res) =>
+  res.json({ ok: true, ...telegram.status(), recent: telegram.recent(20) }));
+
+/* Send one test alert, so "is it wired?" is answerable without waiting for a
+   real event. Gated like every other mutating route — it costs a message. */
+app.post('/api/alerts/test', express.json(), async (req, res) => {
+  const note = String((req.body || {}).note || 'manual test').slice(0, 200);
+  /* A fresh id every time: a test the operator repeats must actually send, and
+     de-duplicating it would make a working transport look broken. */
+  const out = await telegram.send({
+    id: `test:${Date.now()}`, kind: 'test',
+    title: 'Antigravity test alert',
+    body: `${note}\n\nIf you can read this, delivery works.`,
+  });
+  res.status(out.delivered ? 200 : 503).json({ ok: out.delivered, ...out, status: telegram.status() });
+});
+
+app.get('/api/stock-agents', (_req, res) => _saGuard(res, () => {
+  const store = stockAgents.load();
+  const ai = require('./claude-ai').aiAvailable();
+  res.json({
+    ok: true,
+    agents: store.agents,
+    slices: stockAgents.SLICES,
+    limits: stockAgents.LIMITS,
+    verdicts: stockAgents.VERDICTS,
+    /* Said up front, so the page can warn BEFORE the operator writes an agent
+       that will only ever answer UNAVAILABLE. */
+    ai: { available: ai.enabled && ai.keyPresent, model: ai.model, reason: ai.reason },
+  });
+}));
+
+app.post('/api/stock-agents', express.json(), (req, res) => _saGuard(res, () =>
+  _saReply(res, stockAgents.mutate((st) => stockAgents.createAgent(st, req.body || {})))));
+
+app.patch('/api/stock-agents/:id', express.json(), (req, res) => _saGuard(res, () =>
+  _saReply(res, stockAgents.mutate((st) => stockAgents.updateAgent(st, req.params.id, req.body || {})))));
+
+app.delete('/api/stock-agents/:id', (req, res) => _saGuard(res, () =>
+  _saReply(res, stockAgents.mutate((st) => stockAgents.deleteAgent(st, req.params.id)))));
+
+app.post('/api/stock-agents/run', express.json(), async (req, res) => {
+  const q = String((req.body || {}).symbol || (req.body || {}).q || '').trim();
+  if (!q) return res.status(400).json({ ok: false, error: 'pass { symbol }' });
+
+  let store;
+  try { store = stockAgents.load(); }
+  catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
+
+  const enabled = store.agents.filter((a) => a.enabled);
+  if (!enabled.length) return res.json({ ok: true, symbol: q, results: [], tally: null,
+    note: 'no agents are enabled — nothing was asked, which is different from nothing being found' });
+
+  /* The same analyzer the deep report uses, called directly rather than over
+     HTTP. A loopback request would double the broker calls and would be the one
+     caller that cannot be gated. */
+  let report;
+  try {
+    const mod = require('yahoo-finance2');
+    const YF = mod.default || mod;
+    const yf = (typeof YF === 'function') ? new YF() : YF;
+    try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (_) {}
+    /* Required here rather than relying on the const declared ~1,100 lines below.
+       It only ever runs at request time so the ordering is fine today, but a
+       route that moved would fail with a TDZ ReferenceError and be reported as a
+       broken analyzer. */
+    report = await require('./stock-analyst').analyze(q, { newsItems: newsEngine.items, yf, deep: true });
+  } catch (e) {
+    return res.status(502).json({ ok: false, error: `could not build the deep report: ${e.message}` });
+  }
+  if (!report || !report.ok) {
+    return res.status(404).json({ ok: false, error: (report && report.error) || `no report for "${q}"` });
+  }
+
+  const run = await stockAgents.runAll(enabled, report);
+  res.json({
+    ok: true,
+    symbol: report.symbol,
+    at: new Date().toISOString(),
+    ...run,
+    /* The report's own verdict travels alongside, NEVER merged. One is computed
+       from disclosed parameters; the others are model opinions. Two things
+       produced differently must not arrive wearing the same name — the same rule
+       that put ivSource and the per-Greek *Src markers on the option chain. */
+    reportVerdict: report.verdict || null,
+    grades: { agents: 'OPINION — language model', reportVerdict: report.verdict ? 'computed from disclosed parameters' : null },
+  });
+});
 
 app.get('/api/watchlists', (_req, res) => {
   const read = watchlists.load();
@@ -7335,6 +8614,57 @@ app.get('/api/watchlists/quotes', async (req, res) => {
     ok: true, quotes, asked: symbols.length,
     answered: Object.values(quotes).filter((q) => q.ok).length,
   });
+});
+
+/* Did the picks work? Answerable only where the ENTRY ANCHOR can be corroborated
+   against the real close on the stated pick date. Measured 2026-09-08: 0 of 13
+   anchors in data/investing-propicks.json survive that check, so no return and no
+   average is reported for any of them. See docs/122. */
+app.get('/api/propicks/track', async (_req, res) => {
+  try {
+    /* Read, not require(). A data file is not a module: require() would make a
+       fresh clone fail to boot (test/repo-integrity.test.js C1c-0a), and it
+       caches, so an imported list would not be seen until a restart. An ABSENT
+       file is a legitimate state — nobody has imported a pick list yet — and it
+       is reported as that rather than as an error. */
+    const f = dataPath('investing-propicks.json', 'PROPICKS_FILE');
+    let store;
+    try {
+      store = JSON.parse(require('fs').readFileSync(f, 'utf8'));
+    } catch (e) {
+      return res.json({ ok: true, rows: [], total: 0, measurable: 0, aggregate: null,
+        status: e.code === 'ENOENT' ? 'NO_LIST' : 'UNREADABLE',
+        note: e.code === 'ENOENT'
+          ? 'no pick list has been imported. That is not an empty result — nothing has been looked at.'
+          : `the pick list could not be read (${e.message}). That is NOT an empty list.` });
+    }
+    const out = await propicksTrack.track(store.stocks || {});
+    res.json({ ok: true, source: store.source || null, updatedAt: store.updatedAt || null, ...out,
+      credentials: 'none. Investing.com publishes no retail API, and this path uses an export the '
+                 + 'user copies plus Yahoo prices, which need no login.' });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+/* Ingest a pasted export. No credential, and it never invents a pick date. */
+app.post('/api/propicks/import', express.text({ type: '*/*', limit: '512kb' }), (req, res) => {
+  const parsed = propicksTrack.parseExport(typeof req.body === 'string' ? req.body : '');
+  if (!parsed.ok) return res.status(400).json(parsed);
+  res.json({ ...parsed,
+    next: 'Nothing is written yet — review `warn` and `columnsUsed` first. A defaulted pick date is '
+        + 'exactly what made the existing file unmeasurable.' });
+});
+
+/* The buy-low + trailing-stop measurement. RESTATED, not recomputed: a full pass
+   is 4.29M candles. `measuredAt` travels with it so a stale figure cannot pass as
+   a fresh one. Nothing here is wired to trade — the measurement is why. */
+app.get('/api/buylow-research', (_req, res) => {
+  try {
+    res.json({ ok: true, ...require('./bt-buylow-trail').measured() });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
 });
 
 app.get('/api/propicks/rows', (req, res) => {
@@ -8115,13 +9445,7 @@ app.get('/api/positions', (req, res) => {
     const S = (f) => { try { return f(); } catch (_) { return null; } };   // engine down ⇒ null, not {}
     res.json({
       ok: true,
-      ...positionsBook.build({
-        strangle:       S(() => strangleEngine && strangleEngine.status()),
-        bounce:         S(() => bounceEngine && bounceEngine.status()),
-        'gamma-blast':  S(() => gammaBlastEngine && gammaBlastEngine.status()),
-        'signal-paper': S(() => signalPaperEngine && signalPaperEngine.status()),
-        'ai-agents':    S(() => agentsEngine && agentsEngine.status()),
-      }),
+      ..._positionsBookAll(),
       generatedAt: new Date().toISOString(),
     });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -8406,6 +9730,79 @@ async function _cfGather() {
     return { inst, spot, atm, strike: atm, ...a };
   });
 }
+/* Has any trend or momentum signal here ever worked? Computed from artefacts on
+   disk — the paper ledgers, the real-1-min backtest results, the confluence
+   learner and the confirmation ledger. Nothing in it is hard-coded, and no rate
+   is published below trend-verify.MIN_N. See docs/126. */
+/* ── RANGE INTELLIGENCE ENGINE ─────────────────────────────────────────────
+   The 100-module specification, built in the SPEC'S OWN priority order: data
+   quality first, trade opportunity last. See docs/128.
+
+   /api/range/modules          all 100 declared, with what each needs and whether
+                               that data exists. Six are NO_DATA permanently.
+   /api/range/:symbol          bars + quality per timeframe, and the detected
+                               range on each usable one. */
+app.get('/api/range/modules', (_req, res) => {
+  try {
+    const M = require('./range-modules');
+    res.json({ ok: true, ...M.summary(), modules: M.MODULES, buildOrder: M.buildOrder().slice(0, 20) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+app.get('/api/range/:symbol', async (req, res) => {
+  const sym = String(req.params.symbol || '').toUpperCase().replace(/[^A-Z0-9&_-]/g, '').slice(0, 24);
+  if (!sym) return res.status(400).json({ ok: false, error: 'no symbol' });
+  try {
+    const B = require('./range-bars');
+    const D = require('./range-detect');
+    const tfs = String(req.query.tf || '1d,1wk,1mo').split(',').map((x) => x.trim()).filter(Boolean);
+    const data = await B.fetchAll(sym, { timeframes: tfs });
+    const out = {};
+    for (const [k, v] of Object.entries(data.timeframes)) {
+      if (!v.ok) { out[k] = { status: v.status, error: v.error, note: v.note }; continue; }
+      /* A timeframe that failed its quality gate is NOT run through the detector.
+         A range drawn on bars we cannot vouch for is the first thing the spec's
+         priority order forbids. */
+      if (!v.quality.sufficient) {
+        out[k] = { status: 'NOT_RUN', quality: v.quality,
+                   note: 'the detector was not run: this timeframe did not pass its data-quality '
+                       + 'gate, and a range from bars that cannot be vouched for is worse than none.' };
+        continue;
+      }
+      out[k] = { status: 'OK', quality: v.quality, range: D.detect(v.bars) };
+    }
+
+    /* Modules 14, 2, 3, 4 — gaps and the relationships between timeframes. Each
+       is computed only from timeframes that passed their own quality gate, so a
+       confirmation is never drawn between a real range and a thin one. */
+    const S = require('./range-structure');
+    const R = {};
+    for (const [k, v] of Object.entries(out)) if (v.status === 'OK') R[k] = v.range;
+    const dailyBars = data.timeframes['1d'] && data.timeframes['1d'].ok
+      && data.timeframes['1d'].quality.sufficient ? data.timeframes['1d'].bars : null;
+    const monthlyBars = data.timeframes['1mo'] && data.timeframes['1mo'].ok
+      && data.timeframes['1mo'].quality.sufficient ? data.timeframes['1mo'].bars : null;
+
+    const structure = {
+      gaps: dailyBars ? S.gaps(dailyBars)
+        : { status: 'UNEVALUABLE', note: 'daily bars did not pass their quality gate.' },
+      dailyVsWeekly: S.confirm(R['1d'], R['1wk']),
+      structural: monthlyBars ? S.structural(monthlyBars)
+        : { status: 'UNEVALUABLE', note: 'monthly bars did not pass their quality gate.' },
+      nesting: S.nest(R),
+    };
+
+    res.json({ ok: true, symbol: sym, summary: data.summary, timeframes: out, structure,
+      grade: 'MEASURED — every figure is computed from vendor bars. Nothing here is a forecast, and '
+           + 'no module in this response states a probability, an expectancy or a win rate.' });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+app.get('/api/trend-verify', (_req, res) => {
+  try { res.json({ ok: true, ...require('./trend-verify').report() }); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 app.get('/api/confirmed-signals', async (req, res) => {
   try {
     const signals = await _cfGather();
@@ -8589,11 +9986,14 @@ app.get('/api/risk', (req, res) => {
 });
 
 // Emergency stop: disable both instrument auto-engines immediately
+/* Delegates to the one stop. It used to disable two engines by assigning
+   `.autoEnabled = false` directly — bypassing setAutoEnabled() and the ADR-003
+   durable-halt invariant — and persisted nothing, so a restart re-armed them.
+   Two stop buttons with different coverage is how an operator ends up believing
+   the system is halted while nine engines are still running. */
 app.post('/api/risk/emergency-stop', control('emergency-stop'), (req, res) => {
-  try { engine.autoEnabled = false; } catch(_) {}
-  try { niftyEngine.autoEnabled = false; } catch(_) {}
-  console.log('[risk] EMERGENCY STOP — both auto engines disabled');
-  res.json({ ok: true, sensexAutoEnabled: false, niftyAutoEnabled: false });
+  const out = _haltEverything(String((req.body || {}).by || 'emergency-stop'), 'emergency stop');
+  res.status(out.allStopped ? 200 : 500).json({ ok: out.allStopped, ...out });
 });
 
 // ==================== TRADE JOURNAL ====================
@@ -8713,10 +10113,15 @@ app.get('/api/performance', (req, res) => {
 
   if (!all.length) {
     return res.json({
-      totalTrades: 0, wins: 0, losses: 0, winRate: 0,
+      /* COUNTS are genuinely zero — nothing has been closed. RATES AND EXTREMES
+         are not: there is no win rate, no profit factor, no expectancy and no
+         drawdown for an empty set, and reporting 0 for them says "measured, and
+         it is zero". Every consumer in public/ already tests `!= null` and
+         renders an em dash. */
+      totalTrades: 0, wins: 0, losses: 0, winRate: null,
       grossProfit: 0, grossLoss: 0, netPnl: 0,
-      avgWin: 0, avgLoss: 0, profitFactor: 0, expectancy: 0,
-      bestTrade: 0, worstTrade: 0, maxDrawdown: 0,
+      avgWin: null, avgLoss: null, profitFactor: null, expectancy: null,
+      bestTrade: null, worstTrade: null, maxDrawdown: null,
       currentStreak: 0, longestWinStreak: 0, longestLossStreak: 0,
       byInstrument: {}, bySignal: {}, byExitReason: {},
       equityCurve: [], recentTrades: []
@@ -8832,10 +10237,14 @@ app.get('/api/option-chain-full', async (req, res) => {
       if (!row) return { strike, ce: null, pe: null, isATM: strike === atm };
       const buildLeg = (leg, type) => {
         if (!leg) return null;
-        const ltp       = Number(leg.ltp || 0);
-        const prevClose = Number(leg.prevClose || leg.close || 0);
-        const chng      = prevClose ? ltp - prevClose : 0;
-        _updateOptHL(inst, strike, type, ltp, 0, 0, _numOrNull(leg.oi), _numOrNull(leg.changeOI),
+        const ltp       = _numOrNull(leg.ltp);
+        const prevClose = _numOrNull(leg.prevClose, leg.close);
+        /* null, not 0: "we do not know yesterday's close" is not "it did not move". */
+        const chng      = (ltp === null || prevClose === null) ? null : (ltp - prevClose);
+        /* The two literal zeros were high and low. hl-verify's whole contract is that
+           a zero extreme is never merged into the day's range, so passing 0 here was
+           relying on the guard to reject an argument this call should not have made. */
+        _updateOptHL(inst, strike, type, ltp, null, null, _numOrNull(leg.oi), _numOrNull(leg.changeOI),
           { bid: leg.bid, ask: leg.ask, volume: leg.volume });
         const hl = _getOptHL(inst, strike, type) || {};
         const pathOut = (arr) => (arr || []).map(e => ({ time: fmtT(e.t), price: +e.p.toFixed(2), ts: e.t, tier: e.tier || null }));
@@ -8845,13 +10254,13 @@ app.get('/api/option-chain-full', async (req, res) => {
           low:       +(Number(leg.low  || hl.low  || 0)).toFixed(2),
           chng:      +chng.toFixed(2),
           chngPct:   prevClose ? +((chng / prevClose) * 100).toFixed(2) : 0,
-          bid:       +Number(leg.bid || 0).toFixed(2),
-          ask:       +Number(leg.ask || 0).toFixed(2),
-          volume:    Number(leg.volume || 0),
-          oi:        Number(leg.oi || 0),
-          changeOI:  Number(leg.changeOI || 0),
-          prevClose: +prevClose.toFixed(2),
-          iv:        +Number(leg.iv || 0).toFixed(2),
+          bid:       _fx(_numOrNull(leg.bid), 2),
+          ask:       _fx(_numOrNull(leg.ask), 2),
+          volume:    _numOrNull(leg.volume),
+          oi:        _numOrNull(leg.oi),
+          changeOI:  _numOrNull(leg.changeOI),
+          prevClose: _fx(prevClose, 2),
+          iv:        _fx(_numOrNull(leg.iv), 2),
           // Session H/L history (first = day-open baseline, last = current extreme)
           highHistory: pathOut(hl.highPath),
           lowHistory:  pathOut(hl.lowPath),
@@ -9915,10 +11324,10 @@ app.get('/api/option-strike-history', async (req, res) => {
       if (!leg) return null;
       const ltp = +Number(leg.ltp || 0).toFixed(2), iv = +Number(leg.iv || 0).toFixed(2);
       const base = _withLegHistory(inst, strike, {
-        ltp, high: +Number(leg.high || 0).toFixed(2), low: +Number(leg.low || 0).toFixed(2),
-        bid: +Number(leg.bid || 0).toFixed(2), ask: +Number(leg.ask || 0).toFixed(2),
-        oi: Number(leg.oi || 0), changeOI: Number(leg.changeOI || 0),
-        volume: Number(leg.volume || 0), iv
+        ltp, high: _fx(_numOrNull(leg.high), 2), low: _fx(_numOrNull(leg.low), 2),
+        bid: _fx(_numOrNull(leg.bid), 2), ask: _fx(_numOrNull(leg.ask), 2),
+        oi: _numOrNull(leg.oi), changeOI: _numOrNull(leg.changeOI),
+        volume: _numOrNull(leg.volume), iv
       }, type);
       return { ...base, ...(_optionDetails(spot, strike, ltp, iv, dte, type)) };
     };
@@ -10107,6 +11516,7 @@ function runBotEngine() {
           if (strangleEngine.enabled)   strangleEngine.update('NIFTY', feed);
           if (gammaBlastEngine.enabled) gammaBlastEngine.update('NIFTY', { spot: _niftyLivePrice, ...feed });
           if (trendRideEngine.enabled)  trendRideEngine.update('NIFTY', { spot: _niftyLivePrice, ...feed });
+          if (buylowEngine.enabled)     buylowEngine.update('NIFTY', { spot: _niftyLivePrice, ...feed });
         })
         .catch(() => {});
       // Multi-instrument forward-test: also feed SENSEX + BANKNIFTY to the strangle
@@ -10372,18 +11782,64 @@ async function _restoreFromRedis() {
   // Restore per-strike option H/L record timelines (survive restart, not just spot).
   try {
     const recs = await redisStore.loadAllOptHL();
-    let n = 0;
+    let n = 0, seedFailed = 0;
     for (const { inst, strike, type, rec } of recs) {
       if (!_optHL[inst]) continue;
-      _optHL[inst].set(_optHLKey(Number(strike), type), {
-        date: rec.date, high: rec.high, highAt: rec.highAt, low: rec.low, lowAt: rec.lowAt,
-        highPath: rec.highPath || [], lowPath: rec.lowPath || [], tickPath: rec.tickPath || []
+      const k = _optHLKey(Number(strike), type);
+      /* NEVER NARROW — measured 2026-09-11.
+       *
+       * `_restoreOptCandles()` runs at module load (line ~1205) and rebuilds the
+       * session H/L from data/opt-candles, widening only, and SEEDS hl-verify with
+       * what it found. `_restoreFromRedis()` is awaited later at startup, and
+       * until now it did a blind `.set()` here: no comparison, no verifier seed.
+       *
+       * Redis is a mirror of the SAMPLED tracker. So on every boot the wider,
+       * candle-derived range was overwritten by the narrower sampled one, and
+       * `_optHL` and hl-verify were left holding different numbers — the exact
+       * desync the 2026-08-13 note at line ~858 records as a defect.
+       *
+       * Both are real observations, so the union is taken, the same rule
+       * bt-hl-audit uses. A restore may only ever ADD what was lost. */
+      const prev = _optHL[inst].get(k);
+      const same = prev && prev.date === rec.date;
+      const pick = (a, b, cmp) => {
+        const x = hlResolve.num(a), y = hlResolve.num(b);
+        if (x === null) return y;
+        if (y === null) return x;
+        return cmp(x, y);
+      };
+      const high = same ? pick(prev.high, rec.high, Math.max) : hlResolve.num(rec.high);
+      const low = same ? pick(prev.low, rec.low, Math.min) : hlResolve.num(rec.low);
+      _optHL[inst].set(k, {
+        date: rec.date,
+        high, low,
+        highAt: same && hlResolve.num(prev.high) === high ? prev.highAt : rec.highAt,
+        lowAt: same && hlResolve.num(prev.low) === low ? prev.lowAt : rec.lowAt,
+        highPath: (same && prev.highPath && prev.highPath.length) ? prev.highPath : (rec.highPath || []),
+        lowPath: (same && prev.lowPath && prev.lowPath.length) ? prev.lowPath : (rec.lowPath || []),
+        tickPath: (same && prev.tickPath && prev.tickPath.length) ? prev.tickPath : (rec.tickPath || []),
+        restoredFromCandles: !!(same && prev.restoredFromCandles),
       });
+      /* And tell the verifier, so the two cannot part company. */
+      if (high !== null && low !== null) {
+        try {
+          _hlVerifier.seed(`${inst}:${strike}${type}`,
+            { high, low, highAt: rec.highAt || 0, lowAt: rec.lowAt || 0 });
+        } catch (e) {
+          /* NOT silent. A seed that fails leaves `_optHL` and the verifier holding
+             different numbers for this leg, which is the precise condition this
+             block was changed to prevent — swallowing it would restore the bug
+             while looking like the fix. */
+          seedFailed++;
+          if (seedFailed <= 3) console.warn(`[redis] hl-verify seed failed ${inst} ${strike}${type}: ${e.message}`);
+        }
+      }
       n++;
     }
     // Mark today's purge as already done so the first chain access does NOT clear
     // the records we just restored (the new-day purge fires when date != last-seen).
-    if (n) { _optHLPurgeDate = _istDateStr(); console.log(`[redis] Restored ${n} option-strike H/L records`); }
+    if (n) { _optHLPurgeDate = _istDateStr(); console.log(`[redis] Restored ${n} option-strike H/L records`
+      + (seedFailed ? ` — ${seedFailed} could NOT be seeded into hl-verify; those legs may disagree with the verifier` : '')); }
   } catch (e) {
     console.warn('[redis] restore optHL error:', e.message);
   }
@@ -10437,17 +11893,10 @@ app.get('/api/heartbeat', (req, res) => res.json(_heartbeat.status(EXPECTED_COMP
    one, because a check that silently stopped reads as agreement. */
 let _lastReconcile = null;
 async function _runReconcile() {
-  const positionsBook = require('./positions-book');
   const brokerPositions = require('./broker-positions');
   const S = (fn) => { try { return fn(); } catch (_) { return null; } };
   try {
-    const book = positionsBook.build({
-      strangle:       S(() => strangleEngine && strangleEngine.status()),
-      bounce:         S(() => bounceEngine && bounceEngine.status()),
-      'gamma-blast':  S(() => gammaBlastEngine && gammaBlastEngine.status()),
-      'signal-paper': S(() => signalPaperEngine && signalPaperEngine.status()),
-      'ai-agents':    S(() => agentsEngine && agentsEngine.status()),
-    });
+    const book = _positionsBookAll();
     const read = brokerPositions.brokerPositions || brokerPositions.read || brokerPositions.get
       || Object.values(brokerPositions).find((v) => typeof v === 'function');
     const broker = await read(live);
@@ -10468,7 +11917,136 @@ async function _runReconcile() {
   }
   _heartbeat.beat('reconcile', { intervalMs: 60_000, meta: { verdict: _lastReconcile.verdict } });
 }
-setInterval(_runReconcile, 60_000).unref?.();
+/* ── THE KILL SWITCH'S AUTOMATIC TRIGGERS, FINALLY CALLED ────────────────────
+ *
+ * `KillSwitch.evaluate({ dayPnlPct, consecutiveLosses, dataAgeMs })` has existed
+ * in kill-switch.js since it was written, fully implemented and covered by
+ * test/risk-layer.test.js. Measured 2026-09-08: its only callers in the whole
+ * repository were that test and scripts/replay-bad-day.js. In the RUNNING system
+ * the switch was only ever trip()-ed by hand or by the margin HARD alert, so the
+ * day-loss limit, the consecutive-loss limit and the data-staleness limit were
+ * dead code. The one automatic trigger that worked — broker error rate — only
+ * exists once orders are already going out.
+ *
+ * WHY THIS SHIPS IN OBSERVE-ONLY MODE, AND WHY THAT IS NOT A FUDGE
+ *
+ * A trip is STICKY and needs a human to reset. Three facts about today's numbers
+ * decide the default:
+ *
+ *   - RISK_KILL_DATA_STALENESS_MS is 15,000. Outside market hours the price feed
+ *     stops, so dataAgeMs grows without bound and an enforcing switch would trip
+ *     within seconds of the close, every single day. Gating on market hours fixes
+ *     that, but a single in-session poll hiccup still latches the whole system.
+ *   - Under RISK_FAIL_MODE=BLOCK a metric that is merely MISSING trips as
+ *     UNEVALUABLE. Those inputs only started being computed today.
+ *   - TRADE_MODE is paper. The thing being protected is a paper book, and the
+ *     cost of a false trip is the operator losing a day of forward-test data —
+ *     which is the scarcest thing this project has.
+ *
+ * docs/000 prescribes exactly this path for the risk singleton: "read-only
+ * `/api/risk` for two weeks, THEN may block". So this measures, publishes and
+ * logs what it WOULD have done, and changes nothing. Set
+ * RISK_KILL_AUTO_ENFORCE=true to arm it — after the observations show it would
+ * not have fired spuriously.
+ *
+ * NO NEW TIMER: folded into the reconcile tick that already runs every 60s. */
+let _lastKillEval = { at: null, verdict: null, wouldTrip: null, inputs: null,
+                     enforced: false, thresholds: null };
+
+function _evaluateKillSwitch() {
+  const enforce = String(process.env.RISK_KILL_AUTO_ENFORCE || 'false').toLowerCase() === 'true';
+  try {
+    const sess = getMarketSession();
+    /* Outside market hours a stale feed is the CORRECT state, not a fault. */
+    if (!sess.inMarketHours) {
+      _lastKillEval = { at: new Date().toISOString(), verdict: 'SKIPPED_CLOSED',
+                        wouldTrip: null, inputs: null, enforced: enforce };
+      return;
+    }
+    const cfg = riskConfig.get();
+    const st = _riskStateNow();
+    if (!st) {
+      /* The state builder failing is itself the alarming case, and it is already
+         fail-closed on the order path. Recorded, not silently skipped. */
+      _lastKillEval = { at: new Date().toISOString(), verdict: 'NO_RISK_STATE',
+                        wouldTrip: null, inputs: null, enforced: enforce };
+      return;
+    }
+    const equity = Number(st.startOfDayEquity ?? st.equity);
+    const realised = Number(st.dayRealisedPnl);
+    const inputs = {
+      dayPnlPct: (Number.isFinite(equity) && equity > 0 && Number.isFinite(realised))
+        ? +(realised / equity * 100).toFixed(3) : null,
+      consecutiveLosses: Number.isFinite(Number(st.consecutiveLosses)) ? Number(st.consecutiveLosses) : null,
+      dataAgeMs: Number.isFinite(Number(st.dataAgeMs)) ? Number(st.dataAgeMs) : null,
+    };
+
+    if (enforce) {
+      const r = killSwitch.evaluate(inputs);
+      _lastKillEval = { at: new Date().toISOString(), verdict: r ? r.reason : 'OK',
+                        wouldTrip: r ? r.reason : null, inputs, enforced: true,
+                        thresholds: riskConfig.get() };
+      if (r) console.error(`[kill-switch] TRIPPED automatically — ${r.reason}: ${r.detail}`);
+      return;
+    }
+
+    /* Observe-only: ask the same questions the switch asks, WITHOUT tripping.
+       Deliberately duplicated from kill-switch.js rather than refactored into a
+       shared predicate — the switch's own evaluate() is the authority and must
+       not be reshaped to serve a read-only caller. If these two ever disagree,
+       the switch is right and this is the bug. */
+    const missing = Object.entries(inputs).filter(([, v]) => v === null).map(([k]) => k);
+    let would = null;
+    if (missing.length && cfg.RISK_FAIL_MODE === 'BLOCK') would = `UNEVALUABLE (${missing.join(', ')})`;
+    else if (cfg.RISK_KILL_ON_DAY_LOSS && inputs.dayPnlPct !== null
+             && inputs.dayPnlPct <= -Math.abs(cfg.RISK_DAY_LOSS_LIMIT_PCT)) would = 'DAY_LOSS_LIMIT';
+    else if (inputs.consecutiveLosses !== null
+             && inputs.consecutiveLosses >= cfg.RISK_KILL_CONSECUTIVE_LOSSES) would = 'CONSECUTIVE_LOSSES';
+    else if (inputs.dataAgeMs !== null && inputs.dataAgeMs > cfg.RISK_KILL_DATA_STALENESS_MS) would = 'DATA_STALE';
+
+    if (would && _lastKillEval.wouldTrip !== would) {
+      console.warn(`[kill-switch] OBSERVE-ONLY: would have tripped — ${would}. `
+        + `inputs ${JSON.stringify(inputs)}. Nothing was halted. `
+        + `Set RISK_KILL_AUTO_ENFORCE=true to arm this.`);
+    }
+    _lastKillEval = { at: new Date().toISOString(), verdict: would || 'OK',
+                      wouldTrip: would, inputs, enforced: false,
+                      thresholds: {
+                        RISK_FAIL_MODE: cfg.RISK_FAIL_MODE,
+                        RISK_DAY_LOSS_LIMIT_PCT: cfg.RISK_DAY_LOSS_LIMIT_PCT,
+                        RISK_KILL_CONSECUTIVE_LOSSES: cfg.RISK_KILL_CONSECUTIVE_LOSSES,
+                        RISK_KILL_DATA_STALENESS_MS: cfg.RISK_KILL_DATA_STALENESS_MS } };
+  } catch (e) {
+    /* An evaluator that throws must not look like an evaluator that passed. */
+    _lastKillEval = { at: new Date().toISOString(), verdict: 'EVALUATOR_ERROR',
+                      wouldTrip: null, inputs: null, enforced: enforce, error: e.message };
+    console.error(`[kill-switch] evaluation failed: ${e.message}`);
+  }
+}
+
+/* The thresholds are captured by the evaluator, where the config is already in
+   hand, rather than re-read here inside a try/catch. Two reasons: a second read
+   could disagree with the one the verdict was actually computed against, and a
+   swallowed failure would publish `thresholds: null` next to a confident verdict.
+   Reporting the config as it was AT EVALUATION is the honest pairing. */
+app.get('/api/risk/kill-eval', (req, res) => res.json({
+  ok: true,
+  ...(_lastKillEval),
+  note: _lastKillEval.at === null
+    ? 'not evaluated yet — the first run is on the 60s reconcile tick'
+    : (_lastKillEval.enforced
+        ? 'ARMED — evaluate() trips the switch.'
+        : 'OBSERVE-ONLY — nothing is halted by this. RISK_KILL_AUTO_ENFORCE=true arms it.'),
+}));
+
+setInterval(() => {
+  _runReconcile();
+  _evaluateKillSwitch();
+  /* Hourly on a 60-second tick. A counter rather than a second interval: the
+     timer count is ratcheted, and fourteen clocks is already more than anyone
+     can reason about. */
+  if ((++_foTick % FO_SCAN_EVERY_TICKS) === 0) _foScan();
+}, 60_000).unref?.();
 setTimeout(_runReconcile, 8_000).unref?.();
 
 app.get('/api/reconciliation', (req, res) => {
@@ -10499,6 +12077,35 @@ app.get('/api/attestation', (req, res) => {
       },
       killConsumers: { riskManager: riskManager && riskManager.killSwitch },
       dataGate: typeof dataGate !== 'undefined' ? dataGate : null,
+      /* WITHOUT THIS LIST, THE ATTESTATION LIED BY OMISSION.
+       *
+       * consumersHolding() returns null when it is handed no consumers, and
+       * attestation.js then reports `active: null, note: "data gate exists but
+       * no consumers supplied — unevaluable"`. That sentence is literally true
+       * and it is indistinguishable from the actual state, which is not "we
+       * cannot tell" but "nobody uses it": dataGate.checkStrategy has zero call
+       * sites outside its own test, and DQ_BLOCK_ON_STALE: true is a setting
+       * that cannot block anything.
+       *
+       * Naming the consumers turns an unevaluable into a measurement. Today
+       * every one of them reads as bypassing, which is the correct and
+       * uncomfortable answer, and it is the number that has to move before the
+       * gate can be called a control. Each entry reads the property that engine
+       * would hold if it consulted the gate — the same identity comparison
+       * orderConsumers uses, not a name match. */
+      /* The consumer is the GUARD, not the five engines.
+       *
+       * The first version of this listed each engine, which reported "0 of 5
+       * hold the data gate" — true, and the wrong question. An engine that has
+       * to remember to ask is an engine that will forget; the guard is the one
+       * place every order passes, and asking there is asking once. This mirrors
+       * killConsumers, which names riskManager rather than every engine that
+       * might have consulted the kill switch.
+       *
+       * If this ever reads "1 of 1 do not hold", the wiring at the data-gate
+       * construction was removed and every order is again being sent without the
+       * feed being consulted. */
+      dataConsumers: { riskGuard: guardedBroker.dataGate },
     },
   }));
 });

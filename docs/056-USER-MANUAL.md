@@ -420,10 +420,27 @@ so the same mistake cannot return silently.
 
 # Part 6 — The honest summary
 
-**What is proven:** option **selling** has an edge across 600 days of real bhavcopy —
-81% to 91% win rates with single-digit drawdowns. The infrastructure is sound: no page
-scrolls, no data is hidden, the broker is no longer being over-called, and every
-collector survives a bad cycle.
+> **CORRECTION, 2026-09-08.** This section used to open: *"What is proven: option
+> selling has an edge across 600 days of real bhavcopy — 81% to 91% win rates with
+> single-digit drawdowns."* **That is withdrawn.** Those win rates came from a backtest
+> that picks its strikes using the closing price of the day it trades; removed, the same
+> strategy is a net loser at profit factor 0.55 (docs/REVIEW-selling-edge-invalidated.md,
+> and `bt-validate.js` independently returns FAIL/likely-overfit). It should not have
+> been filed under "proven", and it should not have stayed there for two months.
+
+**What is measured, and it is narrower than the above claimed:** across 12 years and
+**303 weekly expiries**, selling near-ATM options on expiry day and holding to the close
+returns a mean **+60.7 index points per expiry, t = 2.50**, net of charges and with **no
+stop** (docs/104). Two limits on that sentence, both material: **monthly expiries show
+t = −0.02 — no edge at all**, so the two must never be merged; and slippage is **not**
+applied in that measurement (docs/104 §3.4).
+
+**No engine in this repository currently implements that rule.** The selling engine that
+is running is an iron condor with a 2× stop — a structure with no backtest, using a
+mechanism docs/109 measured as strictly worse in 400 of 400 seeded runs.
+
+**The infrastructure claim stands:** no page scrolls, no data is hidden, the broker is
+no longer being over-called, and every collector survives a bad cycle.
 
 **What is disproven:** directional option **buying**. Two of the three tests lose money
 outright (profit factor 0.89 to 0.97 across three indices), and the one that does not

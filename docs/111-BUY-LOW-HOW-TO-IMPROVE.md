@@ -6,6 +6,37 @@ no-skill control is included and the result is reported net of charges.
 
 Grades: **[MEASURED]** · **[VERIFIED]** · **[OPINION]** · **[UNKNOWN]**. Never merged.
 
+> **CORRECTION, 2026-09-08 — the unit of observation.**
+>
+> Every `n = 465,400` below is a count of **contract-days, and they are not
+> independent**. Re-measured today: those rows fall across **2,949 days, about
+> 158 rows per day**, and every near-ATM strike on a given day shares one
+> underlying path. docs/104 states the rule this document should have followed —
+> *"ten strikes on one day move together and are not ten observations"* — and
+> reports its per-trade and per-expiry views side by side without merging them.
+> This document did not, and published no t-statistic at all, so a very large n
+> sat next to results implying a significance nobody had computed.
+>
+> `bt-buylow-slippage.js` now reports both units. On the NORMAL band:
+>
+> | unit | n | t |
+> |---|---|---|
+> | per day (**the honest unit**) | 2,949 | **54.0** |
+> | per contract-day (**not a significance claim**) | 465,400 | 266 |
+>
+> The **measured** inflation is **4.9×**. (√158 = 12.6× is the upper bound, which
+> would hold only if the rows within a day were perfectly correlated. They are
+> not, and quoting the bound as the measurement would repeat in miniature the
+> error being corrected.)
+>
+> **The means, medians and win rates below are unchanged** — clustering affects
+> the standard error, not the central estimate. What changes is that they may not
+> be read as significant on their sample size alone.
+>
+> And a per-day t of 54 is not evidence of skill either: **the entry is the day's
+> low, which is knowable only afterwards.** A large t on a ceiling measures the
+> ceiling. §1 is the answer to that, and it is the number that matters.
+
 ---
 
 ## 1. THE CONTROL FIRST — is the entry doing anything at all?

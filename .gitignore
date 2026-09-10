@@ -139,3 +139,19 @@ bt-data/bhav-manifest.json
 data/opt-low-outcomes.json
 data/pop-seller-profiles.json
 data/stock-watchlists.json
+
+# Per-day paper books written by the intraday engines (2026-09-08). Same class as
+# the ledgers above: written by the running server, operator-owned, never source.
+data/gamma-blast-open.json
+data/bounce-book.json
+data/low-signal-book.json
+
+# User-authored research agents (name + question + which slices they see). Same
+# class as data/stock-watchlists.json: nothing can regenerate a question someone
+# typed, and it is not source.
+data/stock-agents.json
+
+# What was actually delivered to the operator's phone, and what was suppressed.
+# A runtime ledger like the others; it is also the only record of whether a
+# monitoring alert ever arrived, so it must not be a test's to overwrite.
+data/alerts-sent.json

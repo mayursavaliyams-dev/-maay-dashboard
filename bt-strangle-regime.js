@@ -1,4 +1,41 @@
 // ============================================================================
+//  ⚠️  VOID — LOOK-AHEAD. DO NOT CITE THIS SCRIPT'S OUTPUT.
+//
+//  THE DEFECT, in this file: lines 35, 40 and 63.
+//  `atmStrike(day)` and `day.underlying` both read UDiFF column 20,
+//  `UndrlygPric`, which is the underlying's CLOSING level for that day
+//  (bt-lib.js:22-30 says so in its own comment). The strikes are chosen from a
+//  price that will not exist for another 6.5 hours, and the legs are then opened
+//  at the SAME day's OPEN (`ce.o` / `pe.o`).
+//
+//  This is the identical defect that invalidated bt-strangle-costs.js and
+//  bt-strategies.js: 88.4% → 46.5% win, profit factor 7.41 → 0.55 once removed
+//  (docs/REVIEW-selling-edge-invalidated.md). Those two were marked in 2026-09.
+//  This one was found on 2026-09-08 by sweeping every bt-* script for the same
+//  two symbols, which is what should have happened when the first was found.
+//
+//  bt-lib.js's own note is explicit about why it was left here: "Whether a
+//  strategy may see today's close is a STRATEGY decision, not a library one, so
+//  it is deliberately left to each script to fix, with its own review." That
+//  review had not happened for this file.
+//
+//  WHAT IT WAS USED FOR: the IVP >= 50 filter. `agents-engine.js:259`
+//  sets `ivpMinSell = 50` and it is live today (AI_AGENTS_ENABLED is true).
+//  docs/MODULE-AI-AGENTS.md:47 and docs/SIGNAL-ENGINE-ROADMAP.md:126 both justify
+//  that threshold as "the Tier-1 filter that ~doubled net/trade in backtest".
+//  THIS is that backtest. The threshold may still be a reasonable idea — selling
+//  only when premium is rich is a defensible prior — but it is not a measured
+//  one, and the two documents have been corrected to say so.
+//
+//  HOW TO FIX IT, IF THIS SCRIPT IS EVER REVIVED: take the reference price from
+//  the PRIOR session, as bt-expiry-buy-vs-sell.js:104-108 does with
+//  `prevUnderlying`. That script is the worked example, and it is the reason its
+//  result survived where these did not.
+//
+//  KEPT, NOT DELETED: comparing a biased run against a clean one is the only way
+//  to see what the bias was worth.
+// ============================================================================
+// ============================================================================
 //  bt-strangle-regime.js — Tier-1 #2: does a VRP / regime FILTER improve the
 //  strangle? (Honest test before wiring it live.)
 //

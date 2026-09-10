@@ -151,6 +151,11 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .pop-hi{background:rgba(0,230,118,.3);color:var(--green);}
 .pop-mid{background:rgba(255,215,64,.2);color:var(--yellow);}
 .pop-lo{background:rgba(255,68,68,.2);color:var(--red);}
+/* Unknown is not a low probability and not a high one — it must not sit anywhere
+   on the green-to-red ramp, because every colour on that ramp is a claim. Flat,
+   muted, dashed: the cell reads as "no information", which is what it is. */
+.ce-unknown,.pe-unknown{background:repeating-linear-gradient(45deg,rgba(128,128,128,.06) 0 6px,transparent 6px 12px);}
+.pop-unknown{background:rgba(128,128,128,.15);color:var(--muted,#8a8a8a);}
 .cell-bot{display:flex;justify-content:space-between;font-size:.58rem;color:rgba(255,255,255,.5);}
 .oi-bar-bg{height:2px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:2px;overflow:hidden;}
 .oi-bar-fill{height:100%;border-radius:99px;}
@@ -495,16 +500,36 @@ function paintAmi() {
 }
 
 // ── PoP helpers ─────────────────────────────────────────────────────────────
-function pop(delta){ return Math.max(0,Math.min(100,(1-Math.abs(Number(delta)||0))*100)); }
+/* pop(delta) — null in, null out. THIS USED TO BE THE WORST CELL ON THE PAGE.
+ *
+ * It read `(1 - Math.abs(Number(delta)||0)) * 100`. When the vendor supplied no
+ * greeks the connector handed over delta 0, so `||0` kept it at 0 and this returned
+ * (1-0)*100 = 100. popCls painted it the deepest green and popBadge printed "100%".
+ * A strike nobody had any information about was rendered as the highest-confidence,
+ * safest cell in the grid — ABSENCE RANKED BEST — and the endpoint had been shipping
+ * `deltaSrc` alongside precisely so this page could tell the difference. It never
+ * read it.
+ *
+ * The API now returns delta null when neither the vendor nor the model produced one.
+ * Null must survive to the screen as "—", never as a number. */
+function pop(delta){
+  if(delta===null||delta===undefined||delta==='')return null;
+  const d=Number(delta);
+  if(!Number.isFinite(d))return null;
+  return Math.max(0,Math.min(100,(1-Math.abs(d))*100));
+}
 function popCls(p,side){
   const s=side==='CE'?'ce':'pe';
+  if(p===null)return s+'-unknown';          // styled flat, never green
   if(p>=99)return s+'-100'; if(p>=95)return s+'-95'; if(p>=90)return s+'-90';
   if(p>=85)return s+'-85';  if(p>=80)return s+'-80'; return s+'-70';
 }
 function popBadge(p){
+  if(p===null)return `<span class="cell-pop pop-unknown" title="no delta from the feed and none from the model — probability of profit is unknown, not 100%">—</span>`;
   const c=p>=90?'pop-hi':p>=75?'pop-mid':'pop-lo';
   return `<span class="cell-pop ${c}">${p.toFixed(0)}%</span>`;
 }
+const popAttr=(p)=>p===null?'':p.toFixed(1);
 
 // ── Load data for one instrument ─────────────────────────────────────────────
 async function loadInst(inst) {
@@ -691,8 +716,8 @@ function renderHeatmap(inst) {
     if (isAmi && amiData.signal==='CALL') ceCls += ' ami-hl-ce';
     if (isAmi && amiData.signal==='PUT')  peCls += ' ami-hl-pe';
 
-    const ceD=`data-strike="${s.strike}" data-inst="${inst}" data-type="CE" data-ltp="${ceLtp}" data-pop="${cePop.toFixed(1)}" data-delta="${fmtP(Math.abs(ce.delta||0),4)}" data-iv="${ce.iv||0}" data-oi="${ceOI}" data-chgoi="${ceChg}" data-vol="${ce.volume||0}"`;
-    const peD=`data-strike="${s.strike}" data-inst="${inst}" data-type="PE" data-ltp="${peLtp}" data-pop="${pePop.toFixed(1)}" data-delta="${fmtP(Math.abs(pe.delta||0),4)}" data-iv="${pe.iv||0}" data-oi="${peOI}" data-chgoi="${peChg}" data-vol="${pe.volume||0}"`;
+    const ceD=`data-strike="${s.strike}" data-inst="${inst}" data-type="CE" data-ltp="${ceLtp}" data-pop="${popAttr(cePop)}" data-delta="${ce.delta==null?'':fmtP(Math.abs(ce.delta),4)}" data-iv="${ce.iv==null?'':ce.iv}" data-oi="${ceOI}" data-chgoi="${ceChg}" data-vol="${ce.volume||0}"`;
+    const peD=`data-strike="${s.strike}" data-inst="${inst}" data-type="PE" data-ltp="${peLtp}" data-pop="${popAttr(pePop)}" data-delta="${pe.delta==null?'':fmtP(Math.abs(pe.delta),4)}" data-iv="${pe.iv==null?'':pe.iv}" data-oi="${peOI}" data-chgoi="${peChg}" data-vol="${pe.volume||0}"`;
 
     html += `<div class="hm-row" style="grid-template-columns:${cols}">
       <div class="${ceCls}" ${ceD} onmouseenter="showTip(event,this)" onmouseleave="hideTip()" onclick="addToStrategy(this)">${ceCnt}</div>

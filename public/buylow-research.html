@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Buy Low + Trail — measured | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <!--
+    THE ONE THING THIS PAGE MUST NOT DO
+
+    Show a strategy as if it were ready. It is not: measured over 38 days of real
+    one-minute option candles, the rule loses money at a normal brokerage and is
+    indistinguishable from zero at no brokerage at all.
+
+    So the verdict is the first thing on the page, in the largest type, and the
+    numbers that produce it sit under it. A page that led with the gross figure —
+    which is positive — would be telling the truth and lying at the same time.
+  -->
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1180px;margin:0 auto;padding:20px 18px 24px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
+    h1{margin:0;font-size:1.5rem;font-weight:950}
+    .sub{color:var(--muted);font-size:.86rem;margin-top:5px;max-width:78ch;line-height:1.5}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}
+    .card h2{margin:0 0 9px;font-size:.9rem;font-weight:900}
+    .muted{color:var(--muted);font-size:.83rem;line-height:1.5}
+    code{color:#b9d7ff;font-size:.82rem}
+    a{color:#7fb0ff}
+
+    .verdict{border-radius:10px;padding:15px 18px;margin-bottom:12px;
+      border:1px solid rgba(255,84,112,.34);background:rgba(255,84,112,.09)}
+    .verdict .big{font-size:1.35rem;font-weight:950;color:#ffc8d1;line-height:1.25}
+    .verdict .why{color:#f2d6dc;font-size:.9rem;margin-top:7px;line-height:1.55;max-width:88ch}
+
+    .band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
+    .stat .n{font-size:1.4rem;font-weight:950;line-height:1.15}
+    .stat .l{color:var(--muted);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+    .neg{color:#ffc8d1}.pos{color:#a6f1dd}.warn{color:#ffe2a0}
+
+    table{width:100%;border-collapse:collapse;font-size:.85rem}
+    th{text-align:left;color:var(--muted);font-weight:900;font-size:.78rem;text-transform:uppercase;
+       letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+    td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
+    tr:last-child td{border-bottom:0}
+    td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+    .pts{margin:0;padding-left:19px;color:var(--muted);font-size:.84rem;line-height:1.6}
+    .pts b{color:var(--text)}
+    @media(max-width:1100px){.split{grid-template-columns:1fr}.band{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:1920px){main{max-width:1700px}body{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div>
+        <h1>Buy an intraday low, trail the stop — measured</h1>
+        <div class="sub">
+          The requested rule, run over <b>38 trading days</b> of real one-minute option
+          candles: 23,907 legs, 4.29 million candles. Costs are the real Indian round-trip
+          schedule. Within a minute the tick order is unknown, so the <b>stop is always
+          assumed to hit first</b>.
+        </div>
+      </div>
+      <a href="/capture.html" style="white-space:nowrap;font-weight:900;font-size:.85rem">← Buy Low panel</a>
+    </div>
+
+    <div class="verdict">
+      <div class="big" id="verdict">NOT WIRED — the rule loses money after costs</div>
+      <div class="why" id="why">
+        Five of six variants make money <b>before</b> costs and every one of them is destroyed
+        <b>by</b> costs. Removing brokerage entirely does not produce an edge — it produces a
+        coin flip (PF&nbsp;1.04, t*&nbsp;0.52). No live engine has been wired, because wiring
+        one would place trades this measurement says lose ₹33.5 each.
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="stat"><div class="n neg" id="net">−33.5</div><div class="l">net ₹ / trade @ ₹20 order</div></div>
+      <div class="stat"><div class="n pos" id="gross">+24.9</div><div class="l">gross ₹ / trade, before costs</div></div>
+      <div class="stat"><div class="n warn" id="cost">57.4</div><div class="l">cost ₹ / trade, round trip</div></div>
+      <div class="stat"><div class="n" id="n">4,207</div><div class="l">trades over 38 days</div></div>
+    </div>
+
+    <div class="split" data-fit>
+      <section class="card">
+        <h2>Every variant tested — gross, cost, and what survives</h2>
+        <table>
+          <thead><tr><th>variant</th><th class="num">n</th><th class="num">win%</th>
+            <th class="num">gross ₹</th><th class="num">charges ₹</th><th class="num">net ₹</th><th class="num">PF</th></tr></thead>
+          <tbody id="grid"></tbody>
+        </table>
+        <div class="muted" style="margin-top:9px" id="gridNote"></div>
+      </section>
+
+      <section>
+        <div class="card" style="margin-bottom:10px">
+          <h2>Does being more selective help?</h2>
+          <table>
+            <thead><tr><th>filter</th><th class="num">n</th><th class="num">win%</th>
+              <th class="num">gross/trade</th><th class="num">net/trade</th></tr></thead>
+            <tbody id="sel"></tbody>
+          </table>
+          <div class="muted" style="margin-top:9px">
+            <b>No.</b> The win rate climbs from 34.8% to 43.8% while the gross edge per trade
+            falls from +21.2 to −80.3. A higher win rate with a worse result is the signature of
+            losers growing faster than winners — which is what buying a more expensive option does.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>What would have to change</h2>
+          <ul class="pts">
+            <li><b>Brokerage is 40 of the 57 rupees.</b> At ₹0/order the same rule nets
+              +14.7/trade — but PF 1.04 and t* 0.52. <b>t* ignores clustering and is an upper
+              bound</b>, so 0.52 is not weak evidence, it is no evidence.</li>
+            <li><b>A hard +50% target is the worst variant</b>, and the only one that is gross
+              NEGATIVE. It caps the winners and keeps every loser.</li>
+            <li><b>The spread is not modelled at all.</b> For an option at ₹20–50 the spread is
+              the largest cost there is, so the real result is worse than the figure above.</li>
+            <li>What would change the answer: a rule whose gross edge per trade is several times
+              ₹57, or far fewer and much larger trades. Neither is what tuning the trail does.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="muted" style="margin-top:10px">
+      Reproduce: <code>node bt-buylow-trail.js --detail</code> ·
+      zero-brokerage scenario: <code>CHARGE_BROKERAGE_PER_ORDER=0 node bt-buylow-trail.js</code> ·
+      full write-up in <code>docs/123</code>. Measured <span id="at">2026-09-09</span>.
+    </div>
+  </main>
+
+  <script src="/js/rail.js"></script>
+  <script src="/js/fit.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    /* null is not 0. A figure that was never computed must not render as one. */
+    const nOr = (v, d) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? (d || '—') : Number(v));
+    const cls = (v) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
+
+    async function load() {
+      const r = await fetch('/api/buylow-research', { cache: 'no-store' });
+      if (!r.ok) throw new Error(`/api/buylow-research returned HTTP ${r.status} — restart node server.js`);
+      const ct = r.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) throw new Error('the route is not loaded; restart the server');
+      const d = await r.json();
+
+      $('grid').innerHTML = (d.grid || []).map(g => `<tr>
+        <td>${esc(g.label)}</td>
+        <td class="num">${nOr(g.n).toLocaleString()}</td>
+        <td class="num">${nOr(g.winPct)}%</td>
+        <td class="num ${cls(g.gross)}">${nOr(g.gross).toLocaleString()}</td>
+        <td class="num neg">${nOr(g.charges).toLocaleString()}</td>
+        <td class="num ${cls(g.net)}"><b>${nOr(g.net).toLocaleString()}</b></td>
+        <td class="num">${nOr(g.profitFactor)}</td></tr>`).join('');
+      $('gridNote').innerHTML = esc(d.gridNote || '');
+
+      $('sel').innerHTML = (d.selectivity || []).map(s => `<tr>
+        <td>${esc(s.label)}</td>
+        <td class="num">${nOr(s.n).toLocaleString()}</td>
+        <td class="num">${nOr(s.winPct)}%</td>
+        <td class="num ${cls(s.grossPerTrade)}">${nOr(s.grossPerTrade)}</td>
+        <td class="num ${cls(s.netPerTrade)}">${nOr(s.netPerTrade)}</td></tr>`).join('');
+
+      const base = (d.scenarios || []).find(s => s.brokeragePerOrder === 20);
+      if (base) {
+        $('net').textContent = nOr(base.netPerTrade);
+        $('gross').textContent = '+' + nOr(base.grossPerTrade);
+        $('cost').textContent = nOr(base.costPerTrade);
+        $('n').textContent = nOr(base.n).toLocaleString();
+      }
+      if (d.measuredAt) $('at').textContent = esc(d.measuredAt);
+      if (d.verdict) $('verdict').textContent = d.verdict;
+    }
+
+    load().catch((e) => {
+      /* Blank, not zeroed. A zero here would read as "the strategy broke even". */
+      $('verdict').textContent = 'The measurement could not be loaded';
+      $('why').innerHTML = esc(e.message)
+        + '<br><br>This page shows nothing rather than showing zeros — a zero here would read as '
+        + '"the strategy broke even", which is a different claim from "the number is missing".';
+      for (const id of ['net', 'gross', 'cost', 'n']) $(id).textContent = '?';
+      $('grid').innerHTML = ''; $('sel').innerHTML = '';
+    });
+  </script>
+</body>
+</html>

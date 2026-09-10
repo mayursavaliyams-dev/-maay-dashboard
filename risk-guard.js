@@ -61,7 +61,39 @@ class RiskGuardedBroker {
     this.now = deps.now || (() => Date.now());
     this._used = new Set();
     this._issued = new Map();          // token → approval
-    this.stats = { approved: 0, blocked: 0, sent: 0, refusedAtSend: 0, breakered: 0 };
+    this.stats = { approved: 0, blocked: 0, sent: 0, refusedAtSend: 0, breakered: 0,
+                   dataGateWouldBlock: 0, dataGateBlocked: 0, dataGateUneval: 0 };
+
+    /* ── THE DATA GATE, AT THE ONE PLACE EVERY ORDER PASSES ──────────────────
+     *
+     * Measured 2026-09-08: `data-gate.js` is a careful module whose
+     * `checkStrategy` had ZERO call sites outside its own test, and whose
+     * `DQ_BLOCK_ON_STALE: true` was a setting that could not block anything. No
+     * engine consulted it. The attestation reported it as "unevaluable" — which
+     * was literally true and indistinguishable from the actual state, which was
+     * "nobody uses it".
+     *
+     * It belongs HERE and not in five engines. The guard is the chokepoint: an
+     * engine that forgot to ask is an engine that trades on stale data, and
+     * asking in five places means five chances to forget. One place, and a test
+     * can say whether that place asks.
+     *
+     * OBSERVE-ONLY BY DEFAULT, for the same reason the kill switch's automatic
+     * triggers are (see server.js `_evaluateKillSwitch`). The gate has never run
+     * against real order flow. Arming a control on the day it is first wired,
+     * against a paper book, risks discovering its false-positive rate by having
+     * it refuse everything — and the cost of that is a day of forward-test data,
+     * the scarcest thing this project has. `DQ_BLOCK_ON_ORDER=true` arms it.
+     *
+     * REDUCING ORDERS ARE EXEMPT EVEN WHEN ARMED, and this is not a loophole.
+     * A feed outage is precisely when an operator most needs to be able to CLOSE
+     * a position. Blocking an exit because the data is stale keeps the risk on
+     * the book and adds no safety — the same argument, written down at length
+     * further up this file, that exempts exits from the kill switch and the
+     * breaker. */
+    this.dataGate = deps.dataGate || null;
+    this.dataGateArmed = String(process.env.DQ_BLOCK_ON_ORDER || 'false').toLowerCase() === 'true';
+    this.lastDataGate = null;
 
     /* Phase 2.5 — the automatic breaker. Constructed here rather than accepted
        as an optional dependency, for the same reason the risk layer defaults to
@@ -215,6 +247,44 @@ class RiskGuardedBroker {
       throw Object.assign(new Error(`risk-guard: kill switch tripped between approval and send (${st.reason})`), { code: 'RISK_KILLED' });
     }
 
+    /* THE DATA GATE. Consulted after the kill switch and before the breaker.
+     *
+     * Its verdict is recorded on every order whether or not it is enforced, so
+     * that when someone asks "should we arm this?" the answer comes from a count
+     * rather than from an opinion. UNEVALUABLE is its own tally: a gate that
+     * could not decide is not a gate that approved. */
+    if (this.dataGate && typeof this.dataGate.checkInstrument === 'function') {
+      let dg;
+      try {
+        dg = this.dataGate.checkInstrument(order.instrumentKey || order.securityId || order.instrument, {
+          needsOi: false,
+        });
+      } catch (e) {
+        /* A gate that throws has not approved anything. Recorded as UNEVALUABLE,
+           which under an armed gate blocks and under an unarmed one is counted. */
+        dg = { allowed: false, reason: 'GATE_ERROR', detail: `the data gate threw: ${e.message}` };
+        this.stats.dataGateUneval++;
+      }
+      this.lastDataGate = { at: new Date(this.now()).toISOString(), armed: this.dataGateArmed,
+                            reducing: !!known.reducing, ...dg };
+
+      if (!dg.allowed) {
+        if (known.reducing) {
+          /* Counted, never blocked. See the constructor note. */
+          this.log.warn(`[risk-guard] data gate says ${dg.reason} but this order REDUCES exposure — allowed. ${dg.detail || ''}`);
+        } else if (this.dataGateArmed) {
+          this.stats.dataGateBlocked++;
+          this.stats.refusedAtSend++;
+          throw Object.assign(new Error(`risk-guard: data gate refused — ${dg.reason}: ${dg.detail || ''}`),
+            { code: 'RISK_DATA_GATE', gate: dg });
+        } else {
+          this.stats.dataGateWouldBlock++;
+          this.log.warn(`[risk-guard] OBSERVE-ONLY: the data gate WOULD have refused this order — `
+            + `${dg.reason}: ${dg.detail || ''}. It was sent. Set DQ_BLOCK_ON_ORDER=true to arm this.`);
+        }
+      }
+    }
+
     /* The breaker is consulted LAST, immediately before the send, and it counts
        the order whether or not it is allowed — so a post-mortem shows what kept
        arriving after the latch, not just what got through. */
@@ -246,6 +316,21 @@ class RiskGuardedBroker {
       ttlMs: this.ttlMs,
       killSwitch: this.killSwitch ? this.killSwitch.status() : null,
       breaker: this.breaker ? this.breaker.status() : null,
+      /* The gate's observations, where the operator already looks. A count that
+         is recorded and never surfaced is a count nobody uses to decide, and the
+         whole point of the observe-only period is to produce evidence for the
+         arming decision. `wouldBlock` is that evidence. */
+      dataGate: this.dataGate ? {
+        attached: true,
+        armed: this.dataGateArmed,
+        mode: this.dataGateArmed ? 'ARMED — it can refuse orders'
+                                 : 'OBSERVE-ONLY — it counts, it does not block',
+        wouldBlock: this.stats.dataGateWouldBlock,
+        blocked: this.stats.dataGateBlocked,
+        unevaluable: this.stats.dataGateUneval,
+        last: this.lastDataGate,
+        arm: 'DQ_BLOCK_ON_ORDER=true',
+      } : { attached: false, note: 'no data gate was supplied — the feed is NOT consulted before an order' },
     };
   }
 }

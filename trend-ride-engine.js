@@ -31,6 +31,9 @@
 const { roundTripCharges } = require('./charges.js');
 const instrumentRegistry = require('./instrument-registry.js');
 const safeWrite = require('./safe-write.js');
+/* A ledger path a test cannot redirect is a ledger a test will corrupt.
+   See docs/129 — this is how the fossil got in. */
+const { dataPath } = require('./data-paths');
 const lotOf = (inst) => instrumentRegistry.lotSize(inst);   // null when unknown — never guess
 const LOT_SOURCE_REGISTRY = 'instrument-registry';
 
@@ -86,7 +89,7 @@ class TrendRideEngine {
     this._tradesToday = {};     // inst -> count today
     this._lastSignal = {};      // inst -> last entry-scan snapshot (for status)
     this._day = null;
-    this._tradesFile = require('path').join(__dirname, 'data', 'trend-ride-trades.json');
+    this._tradesFile = dataPath('trend-ride-trades.json', 'TREND_RIDE_TRADES_FILE');
     this._allTrades = this._loadTrades();
     this.onTrade = null;        // (event, data) => void   event 'open' | 'close'
   }

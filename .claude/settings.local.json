@@ -4,5 +4,9 @@
       "Bash(*)",
       "Bash(node -e ' *)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "antigravity"
+  ],
+  "enableAllProjectMcpServers": true
 }

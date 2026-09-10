@@ -25,12 +25,34 @@ const API_PATH       = '/v1/messages';
 
 // ─── internal: raw Claude call ───────────────────────────────────────────────
 
-async function _claude(systemPrompt, userPrompt, maxTokens = 300) {
+/**
+ * The raw call.
+ *
+ * `opts` was added 2026-09-08 for `stock-agents.js`, and the DEFAULTS ARE
+ * UNCHANGED so that every existing caller behaves exactly as before. The four
+ * trading-loop uses below pass no options and still get haiku, 6 seconds and
+ * their own token budget.
+ *
+ * The reason for the parameter: the 6-second timeout at the top of this file is
+ * correct for a filter sitting in the trading loop, where a slow answer is worse
+ * than no answer. A stock research agent is not in that loop — nobody's order
+ * waits on it — and 6 seconds is not enough to read a fundamentals block. Rather
+ * than open a second HTTPS client with its own retry and error semantics, the one
+ * that exists takes an argument.
+ *
+ * @param {object} [opts]
+ * @param {number} [opts.timeoutMs] hard timeout; default 6000, the trading value
+ * @param {string} [opts.model]     default haiku, the trading value
+ */
+async function _claude(systemPrompt, userPrompt, maxTokens = 300, opts = {}) {
   if (!ENABLED || !API_KEY) return null;
+
+  const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : TIMEOUT_MS;
+  const model = opts.model || MODEL;
 
   return new Promise((resolve) => {
     const body = JSON.stringify({
-      model: MODEL,
+      model,
       max_tokens: maxTokens,
       system: systemPrompt,
       messages: [{ role: 'user', content: userPrompt }]
@@ -58,7 +80,7 @@ async function _claude(systemPrompt, userPrompt, maxTokens = 300) {
     });
 
     req.on('error', () => resolve(null));
-    req.setTimeout(TIMEOUT_MS, () => { req.destroy(); resolve(null); });
+    req.setTimeout(timeoutMs, () => { req.destroy(); resolve(null); });
     req.write(body);
     req.end();
   });
@@ -343,10 +365,35 @@ function claudeAiStatus() {
   };
 }
 
+/**
+ * A general ask, for callers that are NOT in the trading loop.
+ *
+ * Returns the model's text, or null. Null means one of: the integration is
+ * disabled, there is no key, the request errored, or it timed out — and the
+ * caller CANNOT tell which, deliberately. Every one of them means the same
+ * thing to a consumer: no answer was obtained. What a consumer must not do is
+ * treat that as "nothing to report", which is why `stock-agents.js` renders it
+ * as UNAVAILABLE rather than as a clean bill of health.
+ */
+async function ask({ system, user, maxTokens = 700, timeoutMs = 25000, model } = {}) {
+  if (!system || !user) return null;
+  return _claude(system, user, maxTokens, { timeoutMs, model });
+}
+
+/** Whether a call could even be attempted. Lets a caller say WHY it has no answer. */
+function aiAvailable() {
+  return { enabled: ENABLED, keyPresent: !!API_KEY, model: MODEL,
+           reason: !ENABLED ? 'CLAUDE_AI_ENABLED is not true'
+                 : !API_KEY ? 'ANTHROPIC_API_KEY is absent'
+                 : null };
+}
+
 module.exports = {
   claudeSignalFilter,
   claudeTradeNarration,
   claudeGammaBlast,
   claudeMeanReversion,
-  claudeAiStatus
+  claudeAiStatus,
+  ask,
+  aiAvailable
 };

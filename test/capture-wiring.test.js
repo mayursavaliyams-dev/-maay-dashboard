@@ -35,6 +35,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 let failures = 0;
+let unevaluable = false;   // §3 needs a live server; see the note at the exit
 const t = (name, fn) => {
   try { const r = fn(); if (r && r.then) return r; console.log(`  ✓ ${name}`); }
   catch (e) { failures++; console.log(`  ✗ ${name}\n      ${e && e.message}`); }
@@ -147,6 +148,7 @@ console.log('\n§3 — a REAL cycle, against the live server if one is up');
     .then((r) => r.ok).catch(() => false);
 
   if (!up) {
+    unevaluable = true;
     console.log('  (no server on :3000 — §3 skipped, and recorded as NOT verified end to end)');
   } else {
     await ta('a real capture cycle writes real bytes for a real instrument', async () => {
@@ -204,6 +206,11 @@ console.log('\n§3 — a REAL cycle, against the live server if one is up');
       + 'would find it before concluding the capture is broken');
   });
 
-  console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing`);
-  process.exit(failures === 0 ? 0 : 1);
+  console.log(`\n${failures ? 'FAIL' : unevaluable ? 'UNEVALUABLE' : 'PASS'} — ${failures} failing${unevaluable ? ', and the end-to-end capture was NOT verified' : ''}`);
+/* EXIT 3 = UNEVALUABLE. It ran, it did not fail, and it checked nothing.
+ *
+ * `test/run.js` reads only the exit code. Exiting 0 from here put this suite in
+ * the passed count while its own output said the live checks had been skipped —
+ * the exact PASS/UNEVALUABLE merge this project refuses everywhere else. */
+  process.exit(failures ? 1 : unevaluable ? 3 : 0);
 })();

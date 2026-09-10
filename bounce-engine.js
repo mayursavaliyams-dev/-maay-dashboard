@@ -37,12 +37,81 @@ class BounceEngine {
     this._closed = [];         // closed paper trades (today)
     this._date  = '';
     this.onTrade = null;       // optional callback(event, data)
+
+    /* NOTHING HERE SURVIVED A RESTART, AND THE WIN RATE DID NOT SAY SO.
+     *
+     * `_open` and `_closed` were plain in-memory structures with no load and no
+     * save. A restart mid-session therefore did two things at once: an open
+     * paper position was never resumed and never closed — it simply ceased to
+     * exist and never reached `_closed` — and every statistic below was reset.
+     *
+     * Measured 2026-09-08: this process is up 35.7% of wall-clock since
+     * 2026-08-12. So `winRate` was computed over "trades that both opened AND
+     * closed since the last restart", a denominator that excludes exactly the
+     * positions a restart interrupted. Restarts are not random with respect to
+     * outcome — a crash mid-move, a redeploy after a bad session — which makes
+     * that survivorship, not noise.
+     *
+     * State is per-day by design (`_resetIfNewDay` clears everything), so what
+     * is restored is only ever TODAY's. A file from a previous day is ignored
+     * rather than merged: resuming yesterday's open position into today's book
+     * would be worse than losing it. */
+    /* PERSISTENCE IS OPT-IN, AND THAT IS DELIBERATE.
+     *
+     * The first version of this defaulted to the standard data/ path. Every
+     * instance in a process then shared one file, which is right in production —
+     * there is exactly one of these — and wrong everywhere else: test/bounce-engine.test.js
+     * builds several engines in one process, and the second one restored the
+     * first one's open position. The suite caught it immediately (9 failures),
+     * and the fix is not to teach the test about the file. It is to stop the
+     * engine having hidden shared state that nobody asked for.
+     *
+     * So a caller that wants durability names the file. `server.js` does. An
+     * engine with no `bookFile` keeps everything in memory and SAYS so in
+     * status() — `persisted: false` — rather than looking durable and not being.
+     */
+    this._file = cfg.bookFile
+      || (cfg.persist === true
+            ? require('./data-paths.js').dataPath('bounce-book.json', 'BOUNCE_BOOK_FILE')
+            : null);
+    this._safeWrite = this._file ? require('./safe-write.js') : null;
+    if (this._file) this._restore();
+  }
+
+  _restore() {
+    if (!this._file) return;
+    try {
+      const st = this._safeWrite.readJsonSync(this._file, {
+        fallback: null,
+        onRecover: (reason, bak) => console.warn(`[bounce] book was corrupt (${reason}); recovered from ${bak}.`),
+      });
+      if (!st || st.date !== this._today()) return;      // a different day is not our state
+      this._date = st.date;
+      for (const p of (st.open || [])) if (p && p.key) this._open.set(p.key, p);
+      this._closed = Array.isArray(st.closed) ? st.closed : [];
+      if (this._open.size || this._closed.length) {
+        console.log(`[bounce] restored ${this._open.size} open / ${this._closed.length} closed from today`);
+      }
+    } catch (e) {
+      console.error(`[bounce] book unreadable: ${e.message} — starting flat. Any open position is now unmanaged.`);
+    }
+  }
+
+  _persist() {
+    if (!this._file) return;
+    try {
+      this._safeWrite.writeJsonSync(this._file, {
+        date: this._date || this._today(),
+        open: [...this._open.entries()].map(([key, p]) => ({ ...p, key })),
+        closed: this._closed.slice(-500),
+      }, { backup: true });
+    } catch (e) { console.error(`[bounce] book save failed: ${e.message}`); }
   }
 
   _today() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
   _resetIfNewDay() {
     const d = this._today();
-    if (d !== this._date) { this._date = d; this._state.clear(); this._open.clear(); this._closed = []; }
+    if (d !== this._date) { this._date = d; this._state.clear(); this._open.clear(); this._closed = []; this._persist(); }
   }
   _hms() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(11, 19); }
 
@@ -72,6 +141,7 @@ class BounceEngine {
       if (st.runLow > 0 && (ltp - st.runLow) / st.runLow >= this.bouncePct / 100) {
         st.pos = { inst, strike, type, entry: ltp, entryAt: this._hms(), peak: ltp, qty: this.qtyPerLeg };
         this._open.set(key, st.pos);
+        this._persist();
         if (this.onTrade) try { this.onTrade('BUY', { ...st.pos, key }); } catch (_) {}
       }
     } else {
@@ -106,6 +176,7 @@ class BounceEngine {
                          pnlAbs: lot != null ? +((ltp - pos.entry) * pos.qty * lot).toFixed(2) : null,
                          lot, reason: slHit ? 'SL' : 'TARGET' };
         this._closed.push(closed);
+        this._persist();
         this._open.delete(key);
         st.pos = null; st.runLow = ltp; // reset, look for next bounce
         if (this.onTrade) try { this.onTrade('SELL', { ...closed, key }); } catch (_) {}
@@ -130,7 +201,21 @@ class BounceEngine {
       openPnlKnown: [...this._open.values()].filter(p => typeof p.pnl === 'number').length,
       openPnlUnknown: [...this._open.values()].filter(p => typeof p.pnl !== 'number').length,
       closedToday: this._closed.length,
-      wins, winRate: this._closed.length ? +(100 * wins / this._closed.length).toFixed(0) : 0,
+      wins,
+      /* null, not 0: no closed trades is not a 0% win rate. */
+      winRate: this._closed.length ? +(100 * wins / this._closed.length).toFixed(0) : null,
+      /* The denominator, stated. These figures cover TODAY only — the engine
+         resets at the day boundary by design — and they now survive a restart
+         within the day. Before 2026-09-08 they covered "since the last restart",
+         which on a process up ~36% of wall-clock is not a window a reader could
+         have guessed. */
+      /* The denominator, stated. Without a bookFile these cover only the time
+         since this process started, which on a server up ~36%% of wall-clock is
+         not a window a reader could have guessed. */
+      persisted: !!this._file,
+      window: this._file
+        ? 'today, persisted across restarts within the day'
+        : 'since this process started — NOT persisted (no bookFile configured)',
       netPnlPct: +net.toFixed(1),
       recent: this._closed.slice(-12).reverse(),
     };

@@ -300,23 +300,60 @@ class UpstoxConnector {
     return list[0];
   }
 
+  /* Build one option leg from the vendor payload.
+   *
+   * EVERY FIELD USES num(), AND THAT IS THE WHOLE POINT.
+   *
+   * This function used to carry fifteen `Number(x || 0)` coercions — on ltp, oi,
+   * volume, iv, bid, ask and all five greeks. `g = o.option_greeks || {}` means
+   * that when the vendor omits the greeks object entirely, `Number(undefined || 0)`
+   * made every greek a confident 0.
+   *
+   * That is the defect class this repository has now hit four times, and this was
+   * its source. Two consequences were traced on 2026-09-08:
+   *
+   *   - server.js added `_numOrNull` on 2026-09-02 to stop absent OI being written
+   *     as 0, and fixed its callers. It could not work: `leg.oi` arrived here
+   *     already converted, and `_numOrNull(0)` returns 0. The repair was applied to
+   *     the second launderer while the first sat one function upstream.
+   *   - public/ami-heatmap.html computes `pop = (1 - |delta|) * 100`. A leg with no
+   *     greeks got delta 0, so the strike the vendor knew NOTHING about rendered as
+   *     100% probability of profit, bright green, the safest-looking cell on the
+   *     page. Absence ranked best.
+   *
+   * `num()` is defined at the top of this file with the comment "null, never 0",
+   * and getBasketMargin and getIndexQuotes already use it. Same file, two
+   * standards; the market-data path had the wrong one.
+   *
+   * A CONSUMER MUST NOW HANDLE null. That is not a cost, it is the deliverable:
+   * arithmetic (`a + null`) behaves exactly as it did with 0, and every comparison
+   * that mattered (`null > 0` is false, `Number.isFinite(null)` is false) now
+   * answers "no" instead of answering "zero".
+   */
   _leg(o) {
     if (!o) return {};
     const md = o.market_data || {}, g = o.option_greeks || {};
-    const oi = Number(md.oi || 0), prevOi = Number(md.prev_oi || 0);
+    const oi = num(md.oi), prevOi = num(md.prev_oi);
     return {
       securityId: o.instrument_key || null,
-      ltp: Number(md.ltp || 0),
-      oi, changeOI: prevOi ? (oi - prevOi) : 0,
-      volume: Number(md.volume || 0),
-      iv: Number(g.iv || 0),
-      open: 0, high: 0, low: 0, close: Number(md.close_price || 0),
-      prevClose: Number(md.close_price || 0),
-      bid: Number(md.bid_price || 0), ask: Number(md.ask_price || 0),
-      bidQty: Number(md.bid_qty || 0), askQty: Number(md.ask_qty || 0),
-      delta: Number(g.delta || 0), gamma: Number(g.gamma || 0),
-      theta: Number(g.theta || 0), vega: Number(g.vega || 0),
-      pop: Number(g.pop || 0),
+      ltp: num(md.ltp),
+      oi,
+      /* Absent prev_oi means yesterday's OI is unknown. Reporting 0 said "OI did
+         not change", which is a measurement, and it fed the OI-buildup analytics. */
+      changeOI: (oi === null || prevOi === null) ? null : (oi - prevOi),
+      volume: num(md.volume),
+      iv: num(g.iv),
+      /* The vendor's chain response carries no intraday OHL for a leg. These were
+         literal zeros, which claim the option opened, peaked and bottomed at ₹0.
+         Null says what is true: this endpoint does not supply them. */
+      open: null, high: null, low: null,
+      close: num(md.close_price),
+      prevClose: num(md.close_price),
+      bid: num(md.bid_price), ask: num(md.ask_price),
+      bidQty: num(md.bid_qty), askQty: num(md.ask_qty),
+      delta: num(g.delta), gamma: num(g.gamma),
+      theta: num(g.theta), vega: num(g.vega),
+      pop: num(g.pop),
     };
   }
 

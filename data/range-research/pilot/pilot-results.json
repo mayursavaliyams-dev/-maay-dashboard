@@ -1,0 +1,249 @@
+{
+  "phase": 2,
+  "generatedAt": "2026-09-09T17:42:26.108Z",
+  "policy": "No range is published without verified adjusted real OHLCV.",
+  "inputDirectory": "C:\\Users\\Admin\\Downloads\\Expiry-Friday-5x\\data\\range-research\\daily",
+  "pilotCount": 20,
+  "results": [
+    {
+      "symbol": "HDFCBANK",
+      "isin": "INE040A01034",
+      "company": "HDFC Bank Limited",
+      "sector": "Financial Services",
+      "liquidityTurnoverCr22d": 2245.5654,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "ICICIBANK",
+      "isin": "INE090A01021",
+      "company": "ICICI Bank Limited",
+      "sector": "Financial Services",
+      "liquidityTurnoverCr22d": 1813.211,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "INFY",
+      "isin": "INE009A01021",
+      "company": "Infosys Limited",
+      "sector": "Information Technology",
+      "liquidityTurnoverCr22d": 1573.4488,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "RELIANCE",
+      "isin": "INE002A01018",
+      "company": "Reliance Industries Limited",
+      "sector": "Oil, Gas & Consumable Fuels",
+      "liquidityTurnoverCr22d": 1566.358,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "BHARTIARTL",
+      "isin": "INE397D01024",
+      "company": "Bharti Airtel Limited",
+      "sector": "Telecommunication",
+      "liquidityTurnoverCr22d": 1148.2647,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "TCS",
+      "isin": "INE467B01029",
+      "company": "Tata Consultancy Services Limited",
+      "sector": "Information Technology",
+      "liquidityTurnoverCr22d": 1035.3278,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "ETERNAL",
+      "isin": "INE758T01015",
+      "company": "ETERNAL LIMITED",
+      "sector": "Consumer Services",
+      "liquidityTurnoverCr22d": 988.1712,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "M&M",
+      "isin": "INE101A01026",
+      "company": "Mahindra & Mahindra Limited",
+      "sector": "Automobile and Auto Components",
+      "liquidityTurnoverCr22d": 833.728,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "LT",
+      "isin": "INE018A01030",
+      "company": "Larsen & Toubro Limited",
+      "sector": "Construction",
+      "liquidityTurnoverCr22d": 716.9702,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "MARUTI",
+      "isin": "INE585B01010",
+      "company": "Maruti Suzuki India Limited",
+      "sector": "Automobile and Auto Components",
+      "liquidityTurnoverCr22d": 583.31,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "HINDALCO",
+      "isin": "INE038A01020",
+      "company": "Hindalco Industries Limited",
+      "sector": "Metals & Mining",
+      "liquidityTurnoverCr22d": 501.8297,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "INDIGO",
+      "isin": "INE646L01027",
+      "company": "InterGlobe Aviation Limited",
+      "sector": "Services",
+      "liquidityTurnoverCr22d": 487.5274,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "SUNPHARMA",
+      "isin": "INE044A01036",
+      "company": "Sun Pharmaceutical Industries Limited",
+      "sector": "Healthcare",
+      "liquidityTurnoverCr22d": 486.0361,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "BEL",
+      "isin": "INE263A01024",
+      "company": "Bharat Electronics Limited",
+      "sector": "Capital Goods",
+      "liquidityTurnoverCr22d": 469.2935,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "TITAN",
+      "isin": "INE280A01028",
+      "company": "Titan Company Limited",
+      "sector": "Consumer Durables",
+      "liquidityTurnoverCr22d": 463.9161,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "ITC",
+      "isin": "INE154A01025",
+      "company": "ITC Limited",
+      "sector": "Fast Moving Consumer Goods",
+      "liquidityTurnoverCr22d": 438.9474,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "HINDUNILVR",
+      "isin": "INE030A01027",
+      "company": "Hindustan Unilever Limited",
+      "sector": "Fast Moving Consumer Goods",
+      "liquidityTurnoverCr22d": 408.6164,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "TATASTEEL",
+      "isin": "INE081A01020",
+      "company": "Tata Steel Limited",
+      "sector": "Metals & Mining",
+      "liquidityTurnoverCr22d": 405.5691,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "ADANIPORTS",
+      "isin": "INE742F01042",
+      "company": "Adani Ports and Special Economic Zone Limited",
+      "sector": "Services",
+      "liquidityTurnoverCr22d": 370.4369,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    },
+    {
+      "symbol": "ULTRACEMCO",
+      "isin": "INE481G01011",
+      "company": "UltraTech Cement Limited",
+      "sector": "Construction Materials",
+      "liquidityTurnoverCr22d": 348.8675,
+      "status": "DATA UNAVAILABLE / INSUFFICIENT DATA",
+      "errors": [
+        "VERIFIED_ADJUSTED_OHLCV_FILE_MISSING"
+      ],
+      "bars": 0
+    }
+  ]
+}

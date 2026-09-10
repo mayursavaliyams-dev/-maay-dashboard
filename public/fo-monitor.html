@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>F&amp;O Monitor | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <!--
+    THE ONE THING THIS PAGE MUST NOT DO
+
+    Six of the ten lanes are blind — five PARTIAL, one with no source at all
+    (docs/117). A grid of ten cards that all look the same reads as "all fine",
+    and a quiet blind lane then means "nothing happened" instead of "I cannot
+    look". That is the failure the whole monitoring build was written against,
+    and a UI can commit it more easily than an API can.
+
+    So: a lane's colour comes from whether it HAS A SOURCE, never from whether it
+    found something. NO_SOURCE is never green. A LIVE lane with nothing to report
+    is the only card allowed to be quiet AND calm.
+  -->
+  <style>
+    /* THE `hidden` ATTRIBUTE MUST ACTUALLY HIDE.
+       Measured 2026-09-09: `#detail` had hidden=true, computed display `flex`,
+       a 2378x1505 box and elementFromPoint at the centre returning `dbody`. The
+       empty panel sat over the whole page from load and swallowed every click.
+       Cause: `[hidden]{display:none}` comes from the USER-AGENT stylesheet, and
+       any author rule that sets `display` — here `.detail{display:flex}` — wins.
+       The scrim was fine only because it never set display.
+       This rule is first, and !important, so no later display rule can undo it. */
+    [hidden]{display:none!important}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1180px;margin:0 auto;padding:22px 18px 28px}
+    .top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:14px}
+    h1{margin:0;font-size:1.55rem;font-weight:950}
+    .sub{color:var(--muted);font-size:.88rem;margin-top:5px;max-width:74ch;line-height:1.45}
+    button{border:1px solid rgba(91,156,255,.35);background:#0f2135;color:#eaf2ff;border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px;min-width:0}
+    .card h2{margin:0 0 9px;font-size:.9rem;font-weight:900;letter-spacing:0}
+    .muted{color:var(--muted);font-size:.83rem;line-height:1.45}
+    code{color:#b9d7ff;font-size:.8rem}
+
+    .banner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
+    .stat .n{font-size:1.5rem;font-weight:950;line-height:1.1}
+    .stat .l{color:var(--muted);font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+
+    /* Source status is the ONLY thing that sets a lane's colour. */
+    .pill{border-radius:999px;padding:3px 9px;font-size:.78rem;font-weight:900;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+    .s-LIVE{color:#a6f1dd;border-color:rgba(38,208,160,.30);background:rgba(38,208,160,.10)}
+    .s-PARTIAL{color:#ffe2a0;border-color:rgba(255,194,75,.30);background:rgba(255,194,75,.10)}
+    .s-NO_SOURCE{color:#ffc8d1;border-color:rgba(255,84,112,.30);background:rgba(255,84,112,.12)}
+
+    .lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .lane{border:1px solid var(--line);border-radius:8px;padding:10px 11px;background:rgba(255,255,255,.02);border-left-width:3px}
+    .lane.L-LIVE{border-left-color:rgba(38,208,160,.55)}
+    .lane.L-PARTIAL{border-left-color:rgba(255,194,75,.55)}
+    .lane.L-NO_SOURCE{border-left-color:rgba(255,84,112,.60)}
+    .lane .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .lane b{font-size:.85rem;font-weight:900}
+    .lane .n{color:var(--muted);font-weight:900;font-size:.78rem}
+    .lane .miss{color:var(--muted);font-size:.79rem;line-height:1.4;margin-top:5px}
+    .lane .miss em{color:#ffb9c6;font-style:normal;font-weight:900}
+    .lane .cnt{font-size:.78rem;font-weight:900}
+
+    /* The alert. MEASURED and OPINION never share a background. */
+    .alert{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;overflow:hidden}
+    .alert .hd{padding:10px 12px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--line)}
+    .alert .hd b{font-size:.95rem;font-weight:950}
+    .stance{font-weight:950;font-size:.84rem;border-radius:6px;padding:3px 9px;border:1px solid var(--line)}
+    .st-WAIT{color:#cfe0f5;background:rgba(255,255,255,.05)}
+    .st-CALLWATCH{color:#a6f1dd;border-color:rgba(38,208,160,.35);background:rgba(38,208,160,.12)}
+    .st-PUTWATCH{color:#ffc8d1;border-color:rgba(255,84,112,.35);background:rgba(255,84,112,.12)}
+    .half{padding:10px 12px}
+    .half.measured{background:rgba(91,156,255,.05)}
+    .half.opinion{background:rgba(255,194,75,.045);border-top:1px dashed rgba(255,194,75,.35)}
+    .half .cap{font-size:.78rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+    .half.opinion .cap{color:#ffd88a}
+    .kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:3px 10px;font-size:.82rem}
+    .kv dt{color:var(--muted);font-weight:800}
+    .kv dd{margin:0}
+    .override{padding:8px 12px;font-size:.82rem;font-weight:800;color:#ffc8d1;background:rgba(255,84,112,.09);border-top:1px solid rgba(255,84,112,.22)}
+    .noread{padding:9px 12px;font-size:.82rem;color:#ffe2a0;background:rgba(255,194,75,.08)}
+
+    .empty{border:1px dashed rgba(255,194,75,.4);border-radius:8px;padding:14px;color:#ffe2a0;font-size:.85rem;line-height:1.5;background:rgba(255,194,75,.05)}
+    .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
+
+    /* THE DETAIL PANEL.
+       Fixed and self-scrolling, so opening it never makes the PAGE scroll —
+       /js/fit.js moves scrolling from the page into a region, and this follows
+       the same rule rather than fighting it. */
+    .clickable{cursor:pointer}
+    .clickable:hover{background:rgba(91,156,255,.07)}
+    .clickable:focus-visible{outline:2px solid rgba(91,156,255,.75);outline-offset:2px}
+    .more{color:#7fb0ff;font-size:.76rem;font-weight:900;margin-top:6px}
+    .scrim{position:fixed;inset:0;background:rgba(3,8,16,.72);z-index:9500}
+    .detail{position:fixed;inset:0;z-index:9600;display:flex;align-items:stretch;justify-content:center;padding:24px}
+    .detail .sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+      width:min(1100px,100%);display:flex;flex-direction:column;min-height:0;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+    .detail .dhd{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;
+      align-items:flex-start;gap:14px;flex:0 0 auto}
+    .detail .dhd h2{margin:0;font-size:1.1rem;font-weight:950}
+    .detail .dhd .who{color:var(--muted);font-size:.82rem;margin-top:4px;line-height:1.45}
+    .detail .dbody{padding:6px 18px 18px;overflow:auto;min-height:0;flex:1 1 auto}
+    .detail button.x{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);
+      border-radius:8px;padding:6px 11px;font-weight:900;cursor:pointer;flex:0 0 auto}
+    /* Point by point. The number is the point — it is generated, never typed. */
+    .pts{list-style:none;margin:0;padding:0;counter-reset:pt}
+    .pts>li{counter-increment:pt;padding:11px 0 11px 42px;border-bottom:1px solid rgba(255,255,255,.06);position:relative}
+    .pts>li:last-child{border-bottom:0}
+    .pts>li::before{content:counter(pt);position:absolute;left:0;top:11px;width:26px;height:26px;border-radius:7px;
+      background:rgba(91,156,255,.14);border:1px solid rgba(91,156,255,.3);color:#9cc4ff;
+      font-size:.8rem;font-weight:950;display:flex;align-items:center;justify-content:center}
+    .pts .k{font-size:.8rem;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+    .pts .v{font-size:.92rem;margin-top:3px;line-height:1.5}
+    .pts .n{font-size:.82rem;color:var(--muted);margin-top:4px;line-height:1.5}
+    .sec{margin:14px 0 2px;font-size:.78rem;font-weight:950;letter-spacing:.08em;text-transform:uppercase;
+      padding:7px 11px;border-radius:7px}
+    .sec.m{color:#9cc4ff;background:rgba(91,156,255,.10);border:1px solid rgba(91,156,255,.24)}
+    .sec.o{color:#ffd88a;background:rgba(255,194,75,.09);border:1px dashed rgba(255,194,75,.4)}
+    .sec.s{color:#cfe0f5;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+    @media(max-width:1100px){.split,.lanes{grid-template-columns:1fr}.banner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:1920px){main{max-width:1720px}body{font-size:16px}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">
+      <div>
+        <h1>F&amp;O Monitor — ten lanes</h1>
+        <div class="sub" id="sub">
+          The ten tasks of the big-movement design. Every source here is a media feed
+          (Tier B), and a lane's colour is set by whether it HAS a source — never by
+          whether it found something.
+        </div>
+      </div>
+      <button id="refresh">Refresh</button>
+    </div>
+
+    <div class="banner">
+      <div class="stat"><div class="n" id="nLive">–</div><div class="l">lanes with a real source</div></div>
+      <div class="stat"><div class="n" id="nBlind">–</div><div class="l">blind or partial</div></div>
+      <div class="stat"><div class="n" id="nCov">–</div><div class="l">F&amp;O universe visible</div></div>
+      <div class="stat"><div class="n" id="nClamp">–</div><div class="l">stances clamped to WAIT</div></div>
+    </div>
+
+    <div class="split" data-fit>
+      <section>
+        <div class="card" style="margin-bottom:10px">
+          <h2>Ranked this run — the commander's top 2</h2>
+          <div id="top"></div>
+        </div>
+        <div class="card">
+          <h2>Alerts — in this bot</h2>
+          <div id="inbox"></div>
+          <div class="muted" id="delivery" style="margin-top:9px">–</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>The ten lanes, and what each is missing</h2>
+        <div class="lanes" id="lanes"></div>
+        <div class="muted" id="laneNote" style="margin-top:9px"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <div id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
+    <div class="sheet">
+      <div class="dhd">
+        <div style="min-width:0">
+          <h2 id="dtitle">—</h2>
+          <div class="who" id="dwho"></div>
+        </div>
+        <button class="x" id="dclose">Close &nbsp;Esc</button>
+      </div>
+      <div class="dbody" id="dbody"></div>
+    </div>
+  </div>
+
+  <script src="/js/rail.js"></script>
+  <script src="/js/fit.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    /* null is not 0 and not "–". A count that was never computed must not render
+       as a computed zero, which is the defect this codebase keeps finding. */
+    const numOr = (v, dash) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? (dash || '–') : Number(v));
+
+    async function getJson(url) {
+      const r = await fetch(url, { cache: 'no-store' });
+      const ct = r.headers.get('content-type') || '';
+      if (!r.ok) throw new Error(`${url} returned HTTP ${r.status} — restart node server.js from this repo`);
+      if (!ct.includes('application/json')) throw new Error(`${url} returned ${ct || 'non-JSON'} — the route is not loaded; restart the server`);
+      return r.json();
+    }
+
+    function laneCard(l, run) {
+      /* `run` is this run's result for the lane, if the scan has run at all. A
+         lane with no run row shows no count — not a zero. */
+      const found = run ? run.candidates : null;
+      const cnt = found === null
+        ? '<span class="cnt muted">not run</span>'
+        : (l.status === 'NO_SOURCE'
+            ? '<span class="cnt s-NO_SOURCE" style="padding:1px 6px;border-radius:5px">cannot look</span>'
+            : found > 0
+              ? `<span class="cnt s-LIVE" style="padding:1px 6px;border-radius:5px">${numOr(found)} found</span>`
+              : `<span class="cnt muted">${l.status === 'LIVE' ? 'nothing this run' : 'quiet — but blind'}</span>`);
+      /* Clickable, and reachable by keyboard — a detail panel only a mouse can
+         open is a detail panel half the operators cannot open. */
+      return `<article class="lane L-${esc(l.status)} clickable" tabindex="0" role="button"
+                       data-detail="lane" data-key="${esc(l.id)}">
+        <div class="hd">
+          <div><span class="n">${esc(l.n)} ·</span> <b>${esc(l.name)}</b></div>
+          <span class="pill s-${esc(l.status)}">${esc(l.status)}</span>
+        </div>
+        <div class="miss" style="margin-top:5px">${cnt}</div>
+        <div class="miss"><em>missing:</em> ${esc(l.missing).slice(0, 120)}…</div>
+        <div class="more">Open full detail →</div>
+      </article>`;
+    }
+
+    function alertCard(row, cand) {
+      const r = row.reading;
+      const stKey = String(row.stance || 'WAIT').replace(/\s+/g, '');
+      const c = row.computed || {};
+      const measured = `
+        <div class="half measured">
+          <div class="cap">Measured</div>
+          <dl class="kv">
+            <dt>F&amp;O</dt><dd>ELIGIBLE — gated against the broker contract master</dd>
+            <dt>score</dt><dd>${numOr(c.score)}/10 · ${esc(c.scoreBasis || 'disclosed heuristic, not a probability')}</dd>
+            <dt>source tier</dt><dd>${esc(c.tier || 'B')} — media report, not a filing</dd>
+            <dt>derivatives</dt><dd>${esc(c.confirmation || 'not run')} — ${esc(c.confirmationReason || '')}</dd>
+          </dl>
+        </div>`;
+      const opinion = r ? `
+        <div class="half opinion">
+          <div class="cap">Reading — [OPINION] written by a language model, not measured</div>
+          <dl class="kv">
+            <dt>direction</dt><dd>${esc(r.direction)}</dd>
+            ${r.stage && r.stage !== 'NOT_ENFORCEMENT' ? `<dt>stage</dt><dd>${esc(r.stage)}</dd>` : ''}
+            <dt>what changed</dt><dd>${esc(r.why || '—')}</dd>
+            <dt>reaction window</dt><dd>${esc(r.window)}</dd>
+            <dt>needs</dt><dd>${esc(r.missing || '—')}</dd>
+            <dt>invalidated if</dt><dd>${esc(r.invalidation || '—')}</dd>
+            <dt>confidence</dt><dd>${esc(r.confidence)}</dd>
+          </dl>
+        </div>` : `
+        <div class="noread"><b>${esc(row.outcome)}</b> — ${esc(row.detail || 'no reading')}.
+        This is <b>not</b> "nothing to report". No reading was obtained.</div>`;
+
+      return `<div class="alert clickable" tabindex="0" role="button"
+                   data-detail="alert" data-key="${esc(row.id)}">
+        <div class="hd" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div style="min-width:0">
+            <b>${esc((row.symbols || []).join(', '))}</b>
+            <div class="muted" style="margin-top:3px">${esc(row.title)}</div>
+          </div>
+          <span class="stance st-${esc(stKey)}">${esc(row.stance)}</span>
+        </div>
+        ${measured}
+        ${opinion}
+        <div class="override" style="${row.clamped ? '' : 'display:none'}">
+          Overruled: the model proposed <b>${esc(row.proposedStance || '')}</b>. ${esc(row.stanceReason || '')}
+        </div>
+        <div class="muted" style="padding:8px 12px">
+          lane ${esc((cand && cand.laneN) || '?')} ${esc(row.lane || '?')} · ${esc(row.laneStatus || '')}
+          ${row.cached ? ' · reading cached, taken ' + esc(row.readAt || '') : ''}
+          <div class="more">Open full detail →</div>
+        </div>
+      </div>`;
+    }
+
+    async function load() {
+      const [mon, an, ag] = await Promise.all([
+        getJson('/api/fo-monitor'),
+        getJson('/api/fo-monitor/analyst').catch(() => null),
+        getJson('/api/fo-monitor/agents').catch(() => null),
+      ]);
+
+      const sum = mon.lanes || {};
+      $('nLive').textContent = `${numOr(sum.live)} / 10`;
+      $('nBlind').textContent = numOr((sum.partial || 0) + (sum.noSource || 0));
+      $('nCov').textContent = mon.coverage ? `${numOr(mon.coverage.pct)}%` : 'not run';
+      $('nClamp').textContent = an && an.clampedToWait !== null ? numOr(an.clampedToWait) : 'not run';
+
+      const runs = mon.laneRuns || [];
+      const runOf = (id) => runs.find(r => r.id === id) || null;
+      const lanesRes = await getJson('/api/fo-monitor/lanes');
+      /* Held so the detail panel can be built from what is already on screen,
+         rather than re-fetching four routes on every click. */
+      LAST = { monitor: mon, analyst: an, agents: ag, lanes: lanesRes };
+      $('lanes').innerHTML = (lanesRes.lanes || []).map(l => laneCard(l, runOf(l.id))).join('');
+      $('laneNote').innerHTML = esc(sum.note || '') + (mon.silence ? '<br>' + esc(mon.silence) : '');
+
+      /* THE SCAN NOT HAVING RUN IS NOT AN EMPTY RESULT. */
+      if (!mon.lastRun) {
+        $('top').innerHTML = `<div class="empty"><b>The scan has not run.</b>
+          This is not "nothing was found" — nothing has been looked at.
+          The scan is folded into the server's 60-second tick and runs 08:00–17:00 IST.
+          If the server was started before this build, restart it.</div>`;
+      } else {
+        const cmd = mon.commander || {};
+        /* Both readers feed one list: the ten agents handle stock catalysts,
+           fo-analyst handles index/sector ones. Deduped by id in allRows(). */
+        const rows = allRows();
+        if (!rows.length) {
+          $('top').innerHTML = `<div class="empty"><b>Nothing cleared ${numOr(cmd.minScore, '8.5')}/10.</b>
+            ${esc(cmd.note || 'This is not evidence that nothing happened.')}</div>`;
+        } else {
+          $('top').innerHTML = rows.map(row =>
+            alertCard(row, (cmd.top || []).find(t => t.id === row.id))).join('');
+        }
+      }
+
+      /* THE BOT'S OWN INBOX, first and largest.
+         The panel used to lead with Telegram's on/off state, so with no token it
+         read as though the monitor had nothing to say — when in fact it had
+         nothing to SEND, which is a different sentence. Alerts are written to
+         the bot regardless; this shows them. */
+      const box = await getJson('/api/alerts/inbox?limit=25').catch(() => null);
+      if (!box || !box.ok) {
+        $('inbox').innerHTML = `<div class="empty"><b>The inbox could not be read.</b>
+          ${esc((box && box.error) || 'no answer from /api/alerts/inbox')}<br>
+          That is <b>not</b> an empty inbox — alerts may be going nowhere.</div>`;
+      } else if (!box.rows.length) {
+        $('inbox').innerHTML = `<div class="muted">No alerts yet. The commander sends only what
+          clears its threshold, and ${numOr((mon.lanes || {}).partial) + numOr((mon.lanes || {}).noSource)}
+          of 10 lanes cannot look at all — so an empty inbox is not a quiet market.</div>`;
+      } else {
+        $('inbox').innerHTML = box.rows.map(r => `
+          <div class="alert" style="margin-bottom:8px">
+            <div class="hd" style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+              <b>${esc(r.title || r.id)}</b>
+              <span class="muted" style="white-space:nowrap">${esc(String(r.at || '').slice(0, 16).replace('T', ' '))}${
+                r.seenCount > 1 ? ' · seen ' + numOr(r.seenCount) + '×' : ''}</span>
+            </div>
+            <div class="half measured" style="white-space:pre-wrap">${esc(r.body || '')}</div>
+          </div>`).join('');
+      }
+
+      const ai = an && an.model ? an.model : null;
+      const sent = mon.delivery || [];
+      const tg = (mon.alerts && mon.alerts.telegram) || null;
+      /* `probed` is the whole point: a key that is SET and DEAD reported "on"
+         here for a day while every call returned HTTP 401. */
+      const modelLine = !ai ? 'unknown'
+        : ai.probed === false
+          ? `<b style="color:#ffe2a0">not checked yet</b> — a real request has not been made in this `
+            + `process. Present is not working.`
+        : ai.works
+          ? `on (${esc(ai.model || '')}) — a real request succeeded`
+          : `<b style="color:#ffc8d1">${esc(ai.state || 'not working')}</b> — ${esc(ai.note || '')}`;
+
+      $('delivery').innerHTML = [
+        `Model: ${modelLine}`,
+        `Telegram (optional second copy): ${tg && tg.willDeliver ? 'on'
+          : `<b style="color:#ffe2a0">off</b> — ${esc((tg && tg.reason) || 'not configured')}. `
+            + `Alerts still reach this inbox.`}`,
+        an ? `Model calls this run: ${numOr(an.modelCalls)} · readings reused from cache: ${numOr(an.reusedReadings)}` : '',
+        sent.length ? sent.map(s => `${esc(s.id)} → ${esc(s.reason || (s.delivered ? 'delivered' : 'not delivered'))}`).join('<br>') : '',
+      ].filter(Boolean).join('<br>');
+    }
+
+    /* ── THE DETAIL PANEL ──────────────────────────────────────────────────
+       Point by point, and the points are NUMBERED BY CSS rather than typed, so
+       inserting a fact can never leave the list mis-numbered.
+
+       The rule from the summary view carries through unchanged: MEASURED and
+       OPINION never share a section, and every "nothing here" says which KIND of
+       nothing it is. A detail view is where a reader goes to decide something,
+       which makes it the worst possible place to blur that line. */
+    let LAST = { monitor: null, analyst: null, agents: null, lanes: null };
+
+    /* ONE row list, used by BOTH the card grid and the detail panel.
+       The first version built the list separately in each place, in the opposite
+       order, so a card could show one row and its detail panel show a different
+       row with the same id. Caught by clicking it in a real browser: the card
+       rendered the agent's reading and the panel rendered the index reader's.
+       The agent row wins on a tie because it strictly carries more — the gates,
+       the question it was asked, and the recorded forecast. */
+    function allRows() {
+      const seen = new Map();
+      for (const r of ((LAST.agents && LAST.agents.rows) || [])) seen.set(r.id, r);
+      for (const r of ((LAST.analyst && LAST.analyst.rows) || [])) if (!seen.has(r.id)) seen.set(r.id, r);
+      return [...seen.values()];
+    }
+
+    const pt = (k, v, n) => `<li><div class="k">${esc(k)}</div><div class="v">${v}</div>`
+      + (n ? `<div class="n">${esc(n)}</div>` : '') + '</li>';
+    const sec = (cls, t) => `<div class="sec ${cls}">${esc(t)}</div>`;
+
+    function laneDetail(id) {
+      const l = ((LAST.lanes && LAST.lanes.lanes) || []).find((x) => x.id === id);
+      if (!l) return null;
+      const run = ((LAST.monitor && LAST.monitor.laneRuns) || []).find((x) => x.id === id) || null;
+      const ag = ((LAST.agents && LAST.agents.agents) || []).find((a) => a.laneId === id) || null;
+
+      const meaning = l.status === 'LIVE'
+        ? 'This lane has a real source. When it is quiet, that is evidence: nothing matching came through.'
+        : l.status === 'PARTIAL'
+          ? 'This lane reads media headlines only. When it is quiet, that proves NOTHING — it means '
+            + '"I cannot look", not "nothing happened".'
+          : 'This lane has NO source at all. It can never produce a candidate, whatever the news is. '
+            + 'It exists so the gap is countable rather than invisible.';
+
+      const pts = [
+        pt('Lane', `${esc(l.n)} · ${esc(l.name)}`, `id: ${l.id}`),
+        pt('Source status', `<span class="pill s-${esc(l.status)}">${esc(l.status)}</span>`, meaning),
+        pt('What it can see', esc(l.sees || '—')),
+        pt('What it is MISSING', esc(l.missing || '—'),
+           'This sentence is the build order. Adding this source is what upgrades the lane.'),
+        pt('Alert threshold', l.minScore == null ? 'not applicable — this is a sector lane'
+                                                 : `${numOr(l.minScore)}/10`),
+        pt('This run', run === null ? 'the scan has not run'
+            : l.status === 'NO_SOURCE' ? 'cannot look — it did not and could not produce a candidate'
+            : `${numOr(run.candidates)} candidate(s)`,
+           run === null ? 'Not zero candidates. Nothing has been looked at.' : (run.note || '')),
+        pt('Agent behind it', ag ? `Agent ${esc(ag.n)} — ${esc(ag.name)}` : 'none',
+           ag ? `Its question: "${ag.question}"` + (l.status === 'NO_SOURCE'
+                 ? ' — but this lane feeds it nothing, so however good the prompt is, it will never be asked.'
+                 : '') : ''),
+        pt('Source tier', 'B — media RSS',
+           'Nothing in this lane is traced to an exchange, SEBI, RBI or FDA document. The design calls '
+           + 'Tier B discovery-only.'),
+      ];
+      return { title: `Lane ${l.n} — ${l.name}`,
+               who: `${l.status} · ${l.id}`,   /* textContent — see openDetail */
+               body: `<ol class="pts">${pts.join('')}</ol>` };
+    }
+
+    function alertDetail(id) {
+      const row = allRows().find((r) => r.id === id);
+      if (!row) return null;
+      const c = row.computed || {};
+      const g = c.gates || {};
+      const r = row.reading;
+      const tr = g.transmission || {};
+
+      const measured = [
+        pt('F&amp;O eligibility', 'ELIGIBLE', 'Gated against the broker contract master. A name that is '
+           + 'not F&O eligible is rejected outright, not scored low.'),
+        pt('Materiality score', `${numOr(c.score)}/10`,
+           c.scoreBasis || 'A disclosed heuristic over stated parts. NOT a measured probability of a move.'),
+        pt('Source tier', `${esc(c.tier || 'B')} — media report, not a filing`),
+      ];
+      if (g.alreadyPriced) measured.push(pt('Already-priced gate', esc(g.alreadyPriced.status), g.alreadyPriced.reason));
+      if (g.contradiction) measured.push(pt('Contradiction check', esc(g.contradiction.status), g.contradiction.reason));
+      if (g.confirmation) measured.push(pt('Market confirmation', esc(g.confirmation.status), g.confirmation.reason));
+      if (c.confirmation) measured.push(pt('Derivatives (index)', esc(c.confirmation), c.confirmationReason || ''));
+      if (tr.status) measured.push(pt('Index transmission',
+        tr.status === 'ESTIMATED' ? `${numOr(tr.impactPct && tr.impactPct.NIFTY)}% of NIFTY <b>[ESTIMATED]</b>`
+                                  : esc(tr.status), tr.reason || ''));
+
+      const opinion = r ? [
+        pt('The question asked', esc(row.question || '—'),
+           row.agentName ? `Agent ${row.agent} — ${row.agentName}` : ''),
+        pt('Its answer', esc(r.answer || r.why || '—')),
+        pt('Direction', esc(r.direction) + (r.severity ? ` · severity ${esc(r.severity)}` : '')),
+        r.stage ? pt('Enforcement stage', esc(r.stage)) : '',
+        pt('What changed', esc(r.whatChanged || r.why || '—')),
+        pt('Reaction window', esc(r.window)),
+      ].filter(Boolean) : [
+        pt('No reading', `<b>${esc(row.outcome)}</b> — ${esc(row.detail || 'none')}`,
+           'This is NOT "nothing to report". No reading was obtained, and the four causes — disabled, '
+           + 'keyless, errored, timed out — are deliberately not distinguished, because all four mean '
+           + 'the same thing to a reader.'),
+      ];
+
+      const forecast = (r && r.likelihood != null) ? [
+        pt('Scenario', esc(r.scenario),
+           'A concrete, checkable claim. The design forbids a bare direction probability; a scenario '
+           + 'with an invalidation is not that.'),
+        pt('Likelihood in THAT scenario', `${numOr(r.likelihood)}/100 <b>[OPINION]</b>`,
+           'NOT a probability that the stock falls. It is a language model\'s degree of belief in the '
+           + 'scenario above, and it is UNCALIBRATED until enough have been scored.'),
+        pt('Invalidated if', esc(r.invalidation),
+           'A reading that cannot be shown wrong is not a reading.'),
+        pt('Recorded for scoring',
+           row.forecastRecorded === true ? 'yes — written to the calibration ledger'
+             : row.forecastRefusedBecause ? `no — ${esc(row.forecastRefusedBecause)}`
+             : 'not recorded this run',
+           'Every likelihood is stored with its anchor price and the moment it can be checked, then '
+           + 'resolved HIT / MISS / UNRESOLVABLE against real prices.'),
+      ] : [];
+
+      const stancePts = [
+        pt('Published stance', `<span class="stance st-${esc(String(row.stance).replace(/\s+/g, ''))}">${esc(row.stance)}</span>`,
+           row.stanceReason || ''),
+      ];
+      if (row.clamped) {
+        stancePts.push(pt('The model was OVERRULED',
+          `it proposed <b>${esc(row.proposedStance || '')}</b>, and the code published <b>${esc(row.stance)}</b>`,
+          'The model proposes; the code disposes. The proposal is kept here rather than erased, because '
+          + 'invisible disagreement is the failure this mechanism exists to prevent.'));
+        if (row.failedGates) stancePts.push(pt('Gates that failed', esc(row.failedGates.join(' · '))));
+      }
+      if (r && r.missing) stancePts.push(pt('What it would need to be sure', esc(r.missing)));
+      if (row.source) stancePts.push(pt('Source', esc(row.source) + (row.url ? ` — <a href="${esc(row.url)}" target="_blank" rel="noopener noreferrer" style="color:#7fb0ff">open</a>` : '')));
+      if (row.cached) stancePts.push(pt('Reading age', `cached, taken ${esc(row.readAt || '')}`,
+        'The reading is durable; the gates are not. The stance above was re-clamped against this run\'s '
+        + 'live data, not replayed from when the reading was made.'));
+
+      return {
+        title: (row.symbols || []).join(', ') || 'Catalyst',
+        who: row.title,                        /* textContent — see openDetail */
+        body: sec('m', 'Measured — computed from data, not written by a model')
+            + `<ol class="pts">${measured.join('')}</ol>`
+            + sec('o', 'Reading — [OPINION] written by a language model, not measured')
+            + `<ol class="pts">${opinion.join('')}</ol>`
+            + (forecast.length ? sec('o', 'The forecast, and how it will be scored')
+                                 + `<ol class="pts">${forecast.join('')}</ol>` : '')
+            + sec('s', 'Stance — decided in code')
+            + `<ol class="pts">${stancePts.join('')}</ol>`,
+      };
+    }
+
+    let lastFocus = null;
+    function openDetail(kind, key) {
+      const d = kind === 'lane' ? laneDetail(key) : alertDetail(key);
+      if (!d) return;
+      lastFocus = document.activeElement;
+      /* The header is plain text, so it is SET as text. textContent cannot be
+          made to execute markup, which means this pair can never be the hole —
+          and `title`/`who` are therefore the only two fields in this file that
+          are not run through esc(). Pinned by test/fo-analyst.test.js §9. */
+      $('dtitle').textContent = d.title;
+      $('dwho').textContent = d.who;
+      $('dbody').innerHTML = d.body;
+      $('scrim').hidden = false;
+      $('detail').hidden = false;
+      $('dclose').focus();
+    }
+    function closeDetail() {
+      $('scrim').hidden = true;
+      $('detail').hidden = true;
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    $('dclose').addEventListener('click', closeDetail);
+    $('scrim').addEventListener('click', closeDetail);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('detail').hidden) closeDetail(); });
+
+    /* Delegated, because the cards are re-rendered on every refresh and a
+       listener bound to a replaced node is a listener bound to nothing. */
+    function onActivate(e) {
+      const el = e.target.closest('[data-detail]');
+      if (!el) return;
+      if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.type === 'keydown') e.preventDefault();
+      openDetail(el.getAttribute('data-detail'), el.getAttribute('data-key'));
+    }
+    document.addEventListener('click', onActivate);
+    document.addEventListener('keydown', onActivate);
+
+    $('refresh').addEventListener('click', () => load().catch(showErr));
+    function showErr(e) {
+      $('top').innerHTML = `<div class="empty"><b>The monitor API did not answer.</b><br>${esc(e.message)}
+        <br><br>This page shows nothing rather than showing zeros — a zero here would be
+        indistinguishable from a quiet market.</div>`;
+      $('lanes').innerHTML = '';
+      $('delivery').textContent = 'unknown — the API did not answer';
+      for (const id of ['nLive','nBlind','nCov','nClamp']) $(id).textContent = '?';
+    }
+    load().catch(showErr);
+  </script>
+</body>
+</html>

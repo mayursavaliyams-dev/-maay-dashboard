@@ -3,6 +3,30 @@
  */
 'use strict';
 const assert = require('assert');
+
+/* ── REDIRECT EVERY LEDGER BEFORE THE ENGINE IS EVEN REQUIRED ───────────────
+ *
+ * This suite constructs AgentsEngine eight times and calls `_enter()` from four
+ * of those. Three blocks redirected `_tradesFile`/`_openFile` by hand and two
+ * did not — and those two wrote NIFTY CE 24000 @ 100 into the REAL
+ * data/ai-agents-open.json on every `npm test`. The next server boot restored
+ * it, managed it against a live chain, and wrote the close to the REAL ledger:
+ * 38 rows over 25 days, +₹421,393, one genuine OPEN line against 24 CLOSEs.
+ * See docs/129.
+ *
+ * The first fix was to add the missing line to one block. That was the same
+ * mistake at a smaller scale: a line somebody has to remember at every new
+ * block is not a protection. The paths now go through `dataPath`, so ONE
+ * redirect here covers every engine this file will ever construct, including
+ * ones added later by someone who never reads this comment.
+ *
+ * Set before the require: the paths are resolved in the constructor. */
+const _os = require('os'), _path = require('path'), _fs = require('fs');
+const TMPDIR = _fs.mkdtempSync(_path.join(_os.tmpdir(), 'agents-test-'));
+process.env.AI_AGENTS_TRADES_FILE = _path.join(TMPDIR, 'trades.json');
+process.env.AI_AGENTS_OPEN_FILE = _path.join(TMPDIR, 'open.json');
+process.env.AI_AGENTS_IMPACT_FILE = _path.join(TMPDIR, 'impact.json');
+
 const ag = require('../agents-engine');
 
 let pass = 0;
@@ -76,6 +100,12 @@ const item = (over = {}) => ({
 {
   const eng = new ag.AgentsEngine({ enabled: 'true', minProb: 60, qty: 1 });
   eng._tradesFile = require('path').join(require('os').tmpdir(), 'agents-test-trades.json');
+  /* _openFile TOO. This line was missing, and its absence is the whole fossil:
+     `_enter` below opens NIFTY CE 24000 at 100 and calls `_saveOpen()`, which
+     wrote that position into the REAL data/ai-agents-open.json on every test
+     run. The next server boot restored it, managed it against a live chain, and
+     wrote the close to the REAL ledger — 38 times over 25 days. docs/129. */
+  eng._openFile = require('path').join(require('os').tmpdir(), 'agents-test-open.json');
   eng._allTrades = [];
   const chain = { atm: 24000, rows: [{ strike: 24000, ce: { ltp: 100 }, pe: { ltp: 95 } }] };
   const { mins } = eng._ist();

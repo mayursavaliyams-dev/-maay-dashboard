@@ -4,13 +4,58 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+
+/* THIS FILE USED TO DELETE THE OPERATOR'S LEDGER.
+ *
+ * It built `path.join(__dirname, '..', 'data', 'confirmed-signals.json')` — the
+ * REAL accuracy history the confluence gate is measured against, gitignored and
+ * therefore unrecoverable — and called `fs.unlinkSync` on it four times per run,
+ * including as the last statement of the file. The module hardcoded the same path,
+ * so `test/run.js` could not redirect it. That is the identical defect that
+ * destroyed the paper book on 2026-09-02.
+ *
+ * The test was not wrong to want a clean slate. It was wrong to take it from data/.
+ *
+ * TWO CHANGES, AND THE SECOND IS THE ONE THAT MATTERS
+ *
+ *   1. `confirmed-signals.js` now resolves its path through `data-paths.js`, and
+ *      `test/run.js` points CONFIRMED_SIGNALS_FILE at a temp directory.
+ *   2. This file no longer TRUSTS that. If the variable is unset — a standalone
+ *      `node test/confirmed-signals.test.js`, which is how the damage happened —
+ *      it points the variable at its own temp directory BEFORE requiring the
+ *      module, rather than running against `data/` and hoping.
+ *
+ * Relying on the runner would leave the standalone path exactly as dangerous as it
+ * was; this way there is no invocation of this file that can touch data/.
+ *
+ * @test:unit @test:regression @test:failure @test:rollback @test:security
+ */
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-confirmed-'));
+if (!process.env.CONFIRMED_SIGNALS_FILE) {
+  process.env.CONFIRMED_SIGNALS_FILE = path.join(TMP, 'confirmed-signals.json');
+  console.log(`  (no redirect from the runner — using ${process.env.CONFIRMED_SIGNALS_FILE})`);
+}
+
+/* Required AFTER the variable is set: the module resolves its path at load time. */
 const { agree, ConfirmedTracker } = require('../confirmed-signals');
-const FILE = path.join(__dirname, '..', 'data', 'confirmed-signals.json');
+const FILE = require('../data-paths.js').dataPath('confirmed-signals.json', 'CONFIRMED_SIGNALS_FILE');
+
+/* The guard that makes the deletion below safe. `dataPath` returns the data/
+   default when the variable is absent, so a future edit that drops the block above
+   must not silently start unlinking the real file again. */
+const REAL = path.join(__dirname, '..', 'data', 'confirmed-signals.json');
+assert.notStrictEqual(path.resolve(FILE), path.resolve(REAL),
+  'REFUSING TO RUN: this suite deletes its ledger, and it is pointed at the real one.');
 
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
-const clean = () => { try { fs.unlinkSync(FILE); } catch (_) {} };
+const clean = () => {
+  try { fs.unlinkSync(FILE); } catch (_) {}
+  try { fs.unlinkSync(FILE + '.bak'); } catch (_) {}
+};
+process.on('exit', () => { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_) {} });
 
 console.log('Confirmed Signals engine');
 clean();

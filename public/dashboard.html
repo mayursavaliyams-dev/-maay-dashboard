@@ -579,6 +579,318 @@
   @media (min-width:1900px){ html{ font-size:22px; } }
   @media (min-width:2400px){ html{ font-size:24px; } }
 
+  /* ═══ THE SCREEN IS A BUDGET ══════════════════════════════════════════════
+     Rewritten 2026-09-09, replacing five accumulated max-height patches.
+
+     WHAT WAS MEASURED, at 2560x1330, before this:
+       chrome above the panes   438px   (header 83 + linkbar 71 + index 195 + tabs 57 + pad 32)
+       wasted below             169px   (main padding-bottom 56 + footer)
+       left for data            723px   — 54% of the screen
+       and every tab still overflowed it:
+         High/Low 2.45 screens · Chain 1.45 · Signals 1.63 · Book 6.55 · All 17.15
+
+     THE RULE, and it is one rule rather than a patch per window height:
+
+       The chrome takes a known, fixed share. The pane grid takes exactly the
+       rest and NEVER scrolls — `overflow:hidden` on the region enforces that,
+       so a tab can no longer quietly grow past the screen. Inside a pane, a list
+       longer than its share scrolls in its own card with its heading pinned.
+
+     That last sentence is the honest part. A 340-row position book does not fit
+     any screen at any density, and a design that claimed otherwise would be
+     hiding rows rather than showing them. What this guarantees is that the TAB
+     never scrolls: the layout is stable, every heading stays on screen, and the
+     only thing that moves is the inside of the one list that is genuinely
+     longer than the room it has. */
+
+  :root{
+    --tk: 30px;    /* the ticker strip from /js/ticker.js */
+    --bar: 46px;   /* the command bar */
+    --idx: 92px;   /* the index strip */
+    --gaps: 30px;  /* body padding-top + the three gaps between them */
+  }
+  .cmdbar{
+    display:flex; align-items:center; gap:12px; flex-wrap:nowrap;
+    min-height:var(--bar); padding:0 12px; margin:0 0 8px;
+    background:linear-gradient(180deg,var(--panel),var(--bg2));
+    border:1px solid var(--line2); border-radius:12px;
+    box-shadow:0 6px 20px rgba(0,0,0,.35);
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .cmdbar::-webkit-scrollbar{ display:none; }
+  .cmdbar .dtabs{ margin:0; flex:0 0 auto; }
+  .cmdbar .clock{ margin-left:auto; flex:0 0 auto; text-align:right; }
+  .linkgrp{ display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0;
+    padding-left:12px; border-left:1px solid var(--line2); }
+  /* MEASURED 2026-09-09, after a seventh tab was added: the bar ran 518px past
+     the window at 1663px wide and 741px at 1440px, carrying the clock and the
+     market state off-screen. It scrolled horizontally, which is not the same as
+     being readable — a clock you have to scroll to is a clock you do not have.
+
+     The linked-view price line is the element that gives way. It is the longest
+     thing on the row and the only one repeated elsewhere on the page; the clock,
+     the market state and the tabs are not. Below 1600px the bar wraps to two
+     rows rather than push anything out of sight. */
+  .linkgrp .lpx{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media(max-width:1600px){
+    .cmdbar{ flex-wrap:wrap; row-gap:6px; padding:6px 12px; }
+    .cmdbar .clock{ margin-left:auto; }
+    .dtabs button{ padding:6px 11px; font-size:.72rem; }
+  }
+  /* A minus sign on its own line is a different number. */
+  .tv-fig .v{ white-space:nowrap; }
+  .linkgrp .lb{ font-size:.6rem; font-weight:800; color:var(--dim2); white-space:nowrap; }
+  /* A vertical divider before the tabs, so the row reads as three groups —
+     what state the bot is in, where you are, and what you are linked to. */
+  .cmdbar .dtabs{ padding-left:12px; border-left:1px solid var(--line2); }
+
+  /* The index strip: one line per index, no sparkline. The sparkline was the
+     largest piece of a 183px card and the only one carrying no number. */
+  .idxrow{ gap:10px; margin:0 0 8px; }
+  .idx{ padding:8px 12px; border-radius:11px; }
+  .idx .spark{ display:none; }
+
+  /* THE REGION. A definite height, so `1fr` rows resolve and every pane on a tab
+     shares the space instead of the first one taking what it likes. */
+  /* NO MAGIC NUMBER. An earlier version subtracted a hand-written chrome height
+     and left 121px of the screen empty, because the hand-written figure and the
+     rendered chrome disagreed — and they always will, the moment a chip wraps.
+     The frame is a flex column instead: the region takes whatever is left, and
+     the arithmetic is the browser's. */
+  .wrap{ display:flex; flex-direction:column; height:calc(100dvh - var(--tk)); padding-bottom:6px; }
+  .wrap > *{ flex:0 0 auto; }
+  .wrap-cols[data-fit]{
+    flex:1 1 auto; height:auto; max-height:none !important;
+    display:grid; gap:10px;
+    grid-auto-rows: minmax(0, 1fr);
+    /* `align-items:start` was the reason a tall pane escaped its row: an item that
+       does not stretch is sized by its content, and a grid row of `minmax(0,1fr)`
+       will not grow to hold it, so it simply hung out the bottom. Stretch makes
+       every pane exactly its share, which is the whole premise of a budget.
+       `row dense` is dropped for the same reason it existed — backfilling gaps is
+       only useful when items have different sizes, and here they do not. */
+    align-items:stretch; align-content:stretch; grid-auto-flow:row;
+    overflow:hidden;              /* the tab itself can never scroll */
+  }
+  /* /js/fit.js sets `overflow:hidden auto` inline, and an inline style beats a
+     stylesheet. The region owns its own height here, so the cap is redundant and
+     the scroll it enables is exactly what this design removes. */
+  .wrap-cols[data-fit]{ overflow:hidden !important; }
+  .wrap{ padding-bottom:8px; }    /* was 48-56px of nothing */
+
+  /* A pane is a header that stays and a body that scrolls. */
+  .wrap-cols section.pane{
+    min-height:0; min-width:0; display:flex; flex-direction:column;
+    background:var(--panel); border:1px solid var(--line2); border-radius:12px;
+    padding:10px 12px; overflow:hidden;
+  }
+  .wrap-cols section.pane > .sec-h{
+    flex:0 0 auto; margin:0 0 8px !important; position:sticky; top:0; z-index:2;
+  }
+  .wrap-cols section.pane > :not(.sec-h){
+    flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain;
+  }
+  .wrap-cols section.pane > :not(.sec-h)::-webkit-scrollbar{ width:8px; height:8px; }
+  .wrap-cols section.pane > :not(.sec-h)::-webkit-scrollbar-thumb{ background:#243247; border-radius:5px; }
+  /* A table inside a pane keeps its header visible while its rows scroll. */
+  .wrap-cols section.pane thead th{ position:sticky; top:0; background:var(--panel); z-index:1; }
+
+  /* COLUMNS PER TAB. Set from the pane count, not from a breakpoint: a tab with
+     two panes wants two columns on any screen wide enough, and `auto-fill` gave
+     four tabs four different answers. */
+  html[data-dash-tab] .wrap-cols[data-fit]{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-dash-tab="hl"]     .wrap-cols[data-fit]{ grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); }
+  html[data-dash-tab="chain"]  .wrap-cols[data-fit]{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-dash-tab="signals"].wrap-cols[data-fit],
+  html[data-dash-tab="signals"] .wrap-cols[data-fit]{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-dash-tab="book"]   .wrap-cols[data-fit]{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html[data-dash-tab="health"] .wrap-cols[data-fit]{ grid-template-columns:minmax(0,1fr); }
+  /* Thirteen panes cannot be read as thirteen full panels. On All they become an
+     index of the whole system — four columns of compact tiles, each scrolling in
+     itself, so the tab answers "is anything wrong anywhere" in one look. */
+  /* Nine panes, not seventeen. At four columns and four rows each tile was 202px
+     and every one of them scrolled; at three columns and three rows they are
+     about 350px, which is a tile you can actually read. */
+  html[data-dash-tab="all"]    .wrap-cols[data-fit]{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  html[data-dash-tab="all"] .wrap-cols section.pane{ padding:9px 11px; }
+  html[data-dash-tab="all"] .wrap-cols section.pane > .sec-h{ font-size:.64rem; margin-bottom:5px !important; }
+
+  /* .pane.full spanned the whole grid, which is what stacked three panes into one
+     column on a screen wide enough for four. Inside a fixed budget a pane cannot
+     be allowed to claim a whole row. */
+  .wrap-cols[data-fit] .pane.full{ grid-column:auto; }
+
+  /* THREE PANES IN TWO COLUMNS LEAVE A HOLE. On High/Low the strike timeline is
+     the pane you actually watch, so it takes the whole right column and the two
+     reference panes stack on the left. Measured before this: the bottom-right
+     quarter of the tab was empty while the timeline was squeezed into half. */
+  /* A tab with three panes in two columns leaves one cell empty, and the pane
+     that deserves the room is always the one with the long list. It takes the
+     whole right column; the two reference panes stack on the left. Measured
+     before this: a quarter of both tabs was blank while the list was in half.
+     Not applied on All, where thirteen tiles have no spare row to give. */
+  html[data-dash-tab]:not([data-dash-tab="all"]) .wrap-cols[data-fit] .pane.tall{
+    grid-row:1 / span 2; grid-column:2;
+  }
+
+  /* ── MORE ROWS ON SCREEN, WITH THE COST STATED ───────────────────────────
+     Chosen by the owner 2026-09-09 after the three options were measured. The
+     Book tab shows about 30 of its closed trades at a time; these two changes
+     raise that, and neither is free.
+
+     1. DENSER TABLE ROWS — 33px to 24px. Padding and line-height only; the text
+        stays at its size, so this costs air, not legibility. Measured: about 41
+        rows in the same box instead of 30.
+
+     2. A SMALLER ROOT ON THE LARGE PANEL — 24px to 20px above 2400px. This one
+        contradicts an earlier measured decision (`AG-ROOT-SCALE`, which lifted
+        the root because the dominant text rendered too small on this display),
+        so it is recorded as a REVERSAL, not an improvement: the owner has
+        chosen more rows over larger type on the 2560px panel. The 1900-2400px
+        band is left at 22px, because that decision was about a different screen
+        and no one has looked at this on one.
+
+     Neither makes 131 rows fit. Nothing does: 131 rows in 1,051px is 8px a row. */
+  @media (min-width:2400px){ html{ font-size:20px; } }
+  table.pnl th, table.pnl td{ padding:3px 7px; line-height:1.25; }
+  table.pnl tbody tr{ height:auto; }
+  .wrap-cols section.pane table.pnl{ border-collapse:collapse; }
+
+  /* ── EXPAND ONE PANE TO THE WHOLE TAB ────────────────────────────────────
+     MEASURED 2026-09-09 at 2560x1330. The tab already fits — the region is
+     95-99% used on every tab — but a pane that shares a row only gets half the
+     height, and the lists inside are longer than that:
+
+       Book & P&L   "Positions & P&L verification"  131 rows x 33px = 4,514px
+                                                     in a 1,051px box -> ~30 shown
+                    "Open book"                     3,526px in a 520px box
+       All          "Open book"                     4,839px in a 202px box
+
+     Expanding a pane to the whole region is the one lever that costs nothing:
+     no smaller type, no denser rows, no rows removed. A pane sharing a row goes
+     from 520px to the full 1,051px — twice the rows — and on All from 202px,
+     which is five times.
+
+     It does NOT fix the 131-row table: 131 rows do not fit any screen at a
+     readable size, and a design that claimed otherwise would be hiding rows
+     rather than showing them. It doubles what a half-height pane can show. */
+  .pane-x{ position:absolute; top:8px; right:10px; z-index:3;
+    border:1px solid var(--line2); background:rgba(255,255,255,.05); color:var(--dim2);
+    border-radius:7px; padding:2px 8px; font:inherit; font-size:.62rem; font-weight:800;
+    cursor:pointer; line-height:1.5; }
+  .pane-x:hover{ color:#cfe0ff; border-color:var(--blue); }
+  .pane-x:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
+  .wrap-cols section.pane{ position:relative; }
+  /* The expanded pane takes the whole grid; the rest are removed from layout, not
+     merely covered, so nothing keeps polling a box it cannot be seen in. */
+  html[data-pane-max] .wrap-cols[data-fit] section.pane{ display:none; }
+  html[data-pane-max] .wrap-cols[data-fit] section.pane.is-max{
+    display:flex; grid-column:1 / -1; grid-row:1 / -1;
+  }
+  html[data-pane-max] .wrap-cols[data-fit] section.pane.is-max .pane-x{
+    color:#cfe0ff; border-color:var(--blue); background:rgba(91,156,255,.16); }
+
+  /* Trend Verify reads top-to-bottom as an argument: the verdict first, across
+     the full width, then the two supporting panes beside each other. Putting the
+     verdict in a side column would let a reader take in "4/4 engines agree"
+     before "expectancy is negative", which is the wrong order for those two
+     facts. */
+  html[data-dash-tab="trend"] .wrap-cols[data-fit]{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    /* The verdict is short and dense; the three record panes below it hold
+       tables. Measured: at 1.15fr the top row left a third of itself empty. */
+    grid-template-rows:minmax(0,0.62fr) minmax(0,1fr);
+  }
+  html[data-dash-tab="trend"] .wrap-cols[data-fit] .pane.verdict{ grid-column:1 / -1; }
+
+  /* Thirteen panes in four columns leave three empty cells on the last row. The
+     final pane spans the row instead, so the tab ends on a line rather than on a
+     gap. */
+  html[data-dash-tab="all"] .wrap-cols[data-fit] section.pane:last-of-type{ grid-column:1 / -1; }
+
+  /* ── TREND VERIFY ────────────────────────────────────────────────────────
+     The hero is a contradiction, not a chart: two numbers that disagree, set
+     large enough that you cannot read one without the other. A win rate on its
+     own is the most flattering number a trading system can print, and printing
+     it alone is how a losing strategy keeps its funding. */
+  .tv-body{ display:flex; flex-direction:column; gap:10px; }
+  .tv-hero{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+  .tv-fig{ padding:12px 14px; border-radius:12px; border:1px solid var(--line2); background:var(--bg2); min-width:0; }
+  .tv-fig .k{ font-size:.62rem; font-weight:800; color:var(--dim2); letter-spacing:.4px; }
+  .tv-fig .v{ font-size:1.9rem; font-weight:900; line-height:1.15; margin-top:2px;
+    font-family:ui-monospace,Menlo,monospace; }
+  .tv-fig .s{ font-size:.62rem; color:var(--dim2); margin-top:3px; line-height:1.4; }
+  .tv-fig.good .v{ color:#5ee9b5; } .tv-fig.bad .v{ color:#ff7b93; } .tv-fig.warn .v{ color:#ffd08a; }
+  .tv-fig.unk .v{ color:var(--dim2); font-size:1.15rem; }
+  /* The status band takes its colour from the verdict, so a DEGRADED system
+     cannot look the same as a healthy one at a glance. */
+  .tv-band{ grid-column:1 / -1; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    padding:10px 14px; border-radius:12px; font-weight:900; letter-spacing:.4px; }
+  .tv-band.DEGRADED{ background:rgba(255,84,112,.12); border:1px solid rgba(255,84,112,.4); color:#ffc8d1; }
+  .tv-band.HEALTHY{ background:rgba(38,208,160,.10); border:1px solid rgba(38,208,160,.35); color:#a6f1dd; }
+  .tv-band.LEARNING,.tv-band.UNKNOWN{ background:rgba(255,194,75,.10); border:1px solid rgba(255,194,75,.35); color:#ffe2a0; }
+  .tv-band .adv{ font-weight:600; font-size:.72rem; letter-spacing:0; }
+  .tv-reasons{ display:flex; flex-direction:column; gap:5px; }
+  .tv-reasons div{ font-size:.72rem; color:#ffc8d1; padding-left:14px; position:relative; line-height:1.45; }
+  .tv-reasons div::before{ content:"·"; position:absolute; left:4px; font-weight:900; }
+  .tv-drift{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:.72rem; color:var(--dim2); }
+  .tv-drift b{ font-family:ui-monospace,Menlo,monospace; color:var(--tx); font-size:.86rem; }
+  /* Reliability: what actually happened when the model claimed each confidence.
+     A calibrated forecaster's 0.7-0.8 bin resolves near 75%. */
+  .tv-cal{ display:grid; grid-template-columns:repeat(10,1fr); gap:3px; align-items:end; min-height:64px; }
+  .tv-bin{ display:flex; flex-direction:column; justify-content:flex-end; gap:2px; min-width:0; }
+  .tv-bin .bar{ background:rgba(91,156,255,.35); border:1px solid rgba(91,156,255,.5); border-radius:3px 3px 0 0; }
+  .tv-bin .bar.empty{ background:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(255,255,255,.07) 3px,rgba(255,255,255,.07) 6px);
+    border:1px dashed var(--line2); height:6px; }
+  .tv-bin .lb{ font-size:.5rem; color:var(--dim2); text-align:center; font-family:ui-monospace,Menlo,monospace; }
+  .tv-vote{ display:grid; grid-template-columns:auto repeat(4,1fr) auto; gap:6px 8px; align-items:center; font-size:.72rem; }
+  .tv-vote .hd{ font-size:.56rem; font-weight:800; color:var(--dim2); letter-spacing:.4px; text-transform:uppercase; }
+  .tv-vote .in{ font-weight:900; }
+  .tv-v{ text-align:center; padding:3px 6px; border-radius:6px; font-weight:800; font-size:.62rem; border:1px solid var(--line2); }
+  .tv-v.BULLISH{ color:#5ee9b5; border-color:rgba(38,208,160,.35); background:rgba(38,208,160,.10); }
+  .tv-v.BEARISH{ color:#ff7b93; border-color:rgba(255,84,112,.35); background:rgba(255,84,112,.10); }
+  .tv-v.NEUTRAL{ color:var(--dim2); }
+  .tv-note{ font-size:.66rem; color:var(--dim2); line-height:1.5; margin-top:8px; }
+  .tv-state{ padding:9px 12px; border-radius:10px; font-size:.72rem; line-height:1.5;
+    background:rgba(255,194,75,.08); border:1px solid rgba(255,194,75,.28); color:#ffe2a0; }
+  .tv-load{ font-size:.72rem; color:var(--dim2); }
+  .tv-cols{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+  .tv-cap{ font-size:.58rem; font-weight:900; letter-spacing:.6px; text-transform:uppercase;
+    color:var(--dim2); margin-bottom:6px; }
+  .tv-tbl{ display:grid; grid-template-columns:1fr auto auto auto auto; gap:3px 12px;
+    font-size:.74rem; align-items:baseline; }
+  .tv-tbl .h{ font-size:.55rem; font-weight:800; letter-spacing:.4px; text-transform:uppercase;
+    color:var(--dim2); }
+  .tv-tbl .n{ font-family:ui-monospace,Menlo,monospace; text-align:right; }
+  .tv-tbl .nm{ font-weight:800; }
+  .tv-pf{ font-family:ui-monospace,Menlo,monospace; font-weight:900; text-align:right; }
+  .tv-pf.lo{ color:#ff7b93; } .tv-pf.hi{ color:#5ee9b5; } .tv-pf.na{ color:var(--dim2); }
+  .tv-sub{ grid-column:1 / -1; font-size:.62rem; color:var(--dim2); line-height:1.45;
+    padding:2px 0 6px; }
+  .tv-big{ font-size:1.45rem; font-weight:900; line-height:1.25; }
+
+  /* Labels must not collide when a pane is half as wide. Measured on Signals:
+     the regime row rendered "BANKNIFTYSELL-ON" — two words touching read as one
+     word, which is the same failure as a truncated number. A gap and a shrinkable
+     name fix it without shortening either. */
+  .reg .r1{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .reg .r1 .in{ min-width:0; }
+  .reg .r1 .sc{ margin-left:auto; white-space:nowrap; }
+
+  /* The three index cards inside a pane were a fixed 3-up grid, so in a half-width
+     column BANKNIFTY rendered as "56,29" and "RAN" — a truncated number reads as a
+     different number, which is worse than not showing it. They fit to the width
+     they are given. */
+  .wrap-cols .hlrow{ grid-template-columns:repeat(auto-fit,minmax(215px,1fr)) !important; }
+
+  /* The disclaimer is a compliance line, not spacing: it stays, tightened. */
+  .wrap-cols[data-fit] ~ .disc, .wrap .disc{ margin:6px 0 0; font-size:.58rem; }
+
+  @media(max-width:1200px){
+    html[data-dash-tab] .wrap-cols[data-fit]{ grid-template-columns:minmax(0,1fr); }
+    .cmdbar{ flex-wrap:wrap; }
+  }
+
   /* ── short windows ─────────────────────────────────────────────────────────
      Measured 2026-09-05: this page fit down to a 900px viewport and scrolled 37px
      at 800. The band above the data region is fixed at 423px — header 78,
@@ -641,50 +953,57 @@
 <div class="wrap">
   <div class="stale" id="stale"></div>
 
-  <header>
-    <div class="brand"><span class="logo">🚀</span> ANTIGRAVITY <b>PRO</b></div>
+  <!-- ── COMMAND BAR ─────────────────────────────────────────────────────────
+       Header, linked-view controls and the section tabs were three stacked rows
+       costing 195px of a 1330px screen before a single number appeared. They are
+       one row now. Nothing was deleted: the PAPER badge, the bot dot, the clock,
+       the instrument selector, the strike and its price are all still here, and
+       the tabs sit between them.
+
+       The brand block went. The left rail already says which application this is,
+       and a logo is not information during market hours — it was the one thing on
+       the row that never changes. -->
+  <div class="cmdbar">
     <span class="paper">● PAPER</span>
     <span class="hstat"><span class="dot off" id="botDot"></span><span id="botTxt">bot —</span></span>
     <span class="bot" id="botBtn" style="cursor:default">—</span>
-    <div class="clock"><div class="t mono" id="clock">--:--:--</div><div class="m" id="mkt">—</div></div>
-  </header>
 
-  <!-- the horizontal nav moved into the left rail; it listed 8 of the 20 pages -->
-
-  <div class="linkbar">
-    <span class="lb">🔗 Linked view</span>
-    <div class="instsel" id="linkSel">
-      <button class="isbtn on" onclick="linkInst('NIFTY')">NIFTY</button>
-      <button class="isbtn" onclick="linkInst('SENSEX')">SENSEX</button>
-      <button class="isbtn" onclick="linkInst('BANKNIFTY')">BANKNIFTY</button>
-    </div>
-    <select class="lstrike" id="linkStrike" onchange="linkStrike(+this.value)"></select>
-    <span class="moneychip" id="linkMoney" title="strike distance from ATM — kept the same when you switch index">ATM</span>
-    <div class="lpx" id="linkPx"><span class="u">—</span></div>
-  </div>
-
-  <div class="idxrow" id="idxRow"></div>
-
-  <!-- two-column shell: narrow monitoring rail on the left, wide market data on the right -->
-  <!-- Section tabs. The home page held fourteen panes stacked seven screens deep,
-       which meant the most important number on it was whichever one you had
-       scrolled to. Grouping them makes the page one screen. Every pane stays
-       mounted and keeps polling, so switching shows data, never a spinner. -->
-  <div class="dtabs" role="tablist" aria-label="Dashboard sections">
+    <div class="dtabs" role="tablist" aria-label="Dashboard sections">
     <button role="tab" data-go="hl"      class="on" aria-selected="true">High / Low</button>
     <button role="tab" data-go="chain"   aria-selected="false">Chain &amp; Quotes</button>
     <button role="tab" data-go="signals" aria-selected="false">Signals</button>
+    <button role="tab" data-go="trend"   aria-selected="false">Trend Verify</button>
     <button role="tab" data-go="book"    aria-selected="false">Book &amp; P&amp;L</button>
     <button role="tab" data-go="health"  aria-selected="false">Health</button>
     <button role="tab" data-go="all"     aria-selected="false">All</button>
+    </div>
+
+    <div class="linkgrp">
+      <span class="lb">Linked</span>
+      <div class="instsel" id="linkSel">
+        <button class="isbtn on" onclick="linkInst('NIFTY')">NIFTY</button>
+        <button class="isbtn" onclick="linkInst('SENSEX')">SENSEX</button>
+        <button class="isbtn" onclick="linkInst('BANKNIFTY')">BANKNIFTY</button>
+      </div>
+      <select class="lstrike" id="linkStrike" onchange="linkStrike(+this.value)"></select>
+      <span class="moneychip" id="linkMoney" title="strike distance from ATM — kept the same when you switch index">ATM</span>
+      <div class="lpx" id="linkPx"><span class="u">—</span></div>
+    </div>
+
+    <div class="clock"><div class="t mono" id="clock">--:--:--</div><div class="m" id="mkt">—</div></div>
   </div>
+
+  <!-- The index strip now sits directly above the panes rather than above the
+       controls: it is context for the data, not part of the frame. -->
+  <div class="idxrow" id="idxRow"></div>
+
   <div class="wrap-cols" data-fit>
-  <section data-tab="hl" class="pane full">
+  <section data-tab="hl" class="pane full" data-all="1">
   <div class="sec-h">High / Low levels <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">day range · ORB · VWAP</small></div>
   <div class="hlrow" id="hlRow"></div>
 
   </section>
-  <section data-tab="hl" class="pane full">
+  <section data-tab="hl" class="pane full tall">
   <div class="sec-h" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Strike price timeline <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">CE/PE live price · high &amp; low record timeline</small>
     <span style="margin-left:auto;display:inline-flex;gap:6px;align-items:center;font-size:.58rem;font-weight:600;color:var(--dim2)" title="Confirmation tier: how each recorded high/low was verified before it was saved">
       confirmed: <span class="cf exch">EXCH</span><span style="color:var(--mut)">candle</span><span class="cf feed">FEED</span><span style="color:var(--mut)">next-poll</span></span></div>
@@ -823,12 +1142,12 @@
   </div>
 
   </section>
-  <section data-tab="book" class="pane compact">
+  <section data-tab="book" class="pane compact" data-all="1">
   <div class="sec-h">Performance · paper</div>
   <div class="stats" id="stats"></div>
 
   </section>
-  <section data-tab="book" class="pane full">
+  <section data-tab="book" class="pane full tall" data-all="1">
   <div class="sec-h">Positions & P&L verification <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">what makes the paper P&L · reconciled + math-checked</small></div>
   <div class="card">
     <div class="card-b">
@@ -855,7 +1174,7 @@
   </div>
 
   </section>
-  <section data-tab="book" class="pane compact">
+  <section data-tab="book" class="pane compact" data-all="1">
   <div class="sec-h">Open book</div>
   <div class="card" style="margin-bottom:16px">
     <div class="card-h">📒 Positions <small id="posSub">every open paper position · all engines</small></div>
@@ -863,7 +1182,7 @@
   </div>
 
   </section>
-  <section data-tab="signals" class="pane compact">
+  <section data-tab="signals" class="pane compact" data-all="1">
   <div class="sec-h">Signals & regime</div>
   <div class="grid2">
     <div class="card">
@@ -894,7 +1213,7 @@
   </div>
 
   </section>
-  <section data-tab="signals" class="pane compact">
+  <section data-tab="signals" class="pane compact" data-all="1">
   <div class="sec-h">Live signals & positioning
     <span class="instsel" id="posSel" style="margin-left:12px">
       <button class="isbtn on" onclick="setPosInst('NIFTY')">NIFTY</button>
@@ -950,7 +1269,43 @@
   </div>
 
   </section>
-  <section data-tab="health" class="pane full">
+  <!-- ══ TREND VERIFY ═════════════════════════════════════════════════════════
+       Every other tab answers "what is the trend saying?". This one answers
+       "was it ever right?", which is the question nobody was asking.
+
+       A first draft of this tab put /api/signal-health in the hero. Those 43
+       outcomes are every one an IRON CONDOR — a selling structure. Its 69.8%
+       win rate is real and has nothing to do with direction, and pairing it with
+       a momentum read-out would have been the most convincing wrong thing on
+       the page. The hero now reads the DIRECTIONAL ledgers instead. -->
+  <section data-tab="trend" class="pane full verdict" data-all="1">
+    <div class="sec-h">Has this ever worked? <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">every figure computed from a file on disk · paper and backtest only</small></div>
+    <div class="tv-body">
+      <div id="tvHead"><div class="tv-load">reading /api/trend-verify…</div></div>
+      <div class="tv-cols">
+        <div><div class="tv-cap">Live paper forward test</div><div id="tvLive"></div></div>
+        <div><div class="tv-cap">Standing backtest · real 1-minute index bars</div><div id="tvBack"></div></div>
+      </div>
+      <div class="tv-note" id="tvCaveat"></div>
+    </div>
+  </section>
+
+  <section data-tab="trend" class="pane compact">
+    <div class="sec-h">What the engines say now <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">four voters · agreement is not accuracy</small></div>
+    <div id="tvNow"><div class="tv-load">reading /api/confirmed-signals…</div></div>
+  </section>
+
+  <section data-tab="trend" class="pane compact">
+    <div class="sec-h">The confirmation gate's own record <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">with the flat outcomes put back</small></div>
+    <div id="tvConf"><div class="tv-load">reading /api/trend-verify…</div></div>
+  </section>
+
+  <section data-tab="trend" class="pane compact">
+    <div class="sec-h">Trend as a factor <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">how much the fusion trusts it · how often it was right</small></div>
+    <div id="tvFac"><div class="tv-load">reading /api/trend-verify…</div></div>
+  </section>
+
+  <section data-tab="health" class="pane full" data-all="1">
   <div class="sec-h">Trade plan, engine health & validation <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">defined-risk plans · calibration · gate-to-live · VRP · ops</small></div>
   <div class="health-board">
     <div class="health-grid">
@@ -976,7 +1331,7 @@
   </div>
 
   </section>
-  <section data-tab="signals" class="pane compact">
+  <section data-tab="signals" class="pane compact" data-all="1">
   <div class="sec-h">⚡ Gamma-Blast <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">expiry-day option BUYING · the only buy strategy with a rationale · paper</small></div>
   <div class="card">
     <div class="card-h">⚡ Gamma-Blast Engine <small id="gbState">—</small></div>
@@ -1280,11 +1635,45 @@ function renderClosedTrades(){
       <td>${mathOk?'<span class="vok">✓</span>':'<span class="vbad">✗ '+money(reNet)+'</span>'}</td>
     </tr>`;
   }).join('');
-  const info = document.getElementById('fltInfo');
-  if (info) info.textContent = CLOSED_TRADES.length
-    ? `showing ${rows.length}/${CLOSED_TRADES.length} · Σlots ${rows.reduce((s,r)=>s+(r.lotsKnown||0),0)}${rows.some(r=>r.lotsKnown==null)?'+?':''} · Σqty ${rows.reduce((s,r)=>s+r.contracts,0)} · Σamt ₹${Math.round(rows.reduce((s,r)=>s+r.amount,0)).toLocaleString('en-IN')}`
-    : '';
+  _PNL_SHOWN = rows;
+  updateClosedInfo();
 }
+
+/* "showing 100/100" implied you were looking at everything. Two things were
+   wrong with it: the fetch is capped, so 100 was never the whole ledger; and
+   about 30 of those 100 fit the box, the rest needing a scroll.
+
+   The count of what is ON SCREEN can only be measured while the pane is
+   VISIBLE — the table renders whenever data arrives, which is usually while
+   another tab is open, and a hidden element measures zero. So this runs again on
+   a tab change and on a resize, and until it can measure it says nothing about
+   the screen rather than guessing. */
+let _PNL_SHOWN = [];
+function updateClosedInfo(){
+  const info = document.getElementById('fltInfo');
+  if (!info) return;
+  const rows = _PNL_SHOWN;
+  if (!CLOSED_TRADES.length){ info.textContent = ''; return; }
+  const tb = document.getElementById('pnlClosed');
+  let box = tb ? tb.parentElement : null;
+  while (box && box.scrollHeight <= box.clientHeight + 2 && box !== document.body) box = box.parentElement;
+  let fit = null;
+  const tr0 = tb && tb.querySelector('tr');
+  if (tr0 && box){
+    const rh = tr0.getBoundingClientRect().height;
+    if (rh > 0 && box.clientHeight > 0) fit = Math.max(0, Math.floor((box.clientHeight - 40) / rh));
+  }
+  const onScreen = (fit == null) ? null : Math.min(fit, rows.length);
+  const head = onScreen === null
+    ? `showing ${rows.length} of ${CLOSED_TRADES.length} fetched`
+    : `${onScreen} on screen · ${rows.length} of ${CLOSED_TRADES.length} fetched · scroll for the rest`;
+  info.textContent = head
+    + ` · Σlots ${rows.reduce((s,r)=>s+(r.lotsKnown||0),0)}${rows.some(r=>r.lotsKnown==null)?'+?':''}`
+    + ` · Σqty ${rows.reduce((s,r)=>s+r.contracts,0)}`
+    + ` · Σamt ₹${Math.round(rows.reduce((s,r)=>s+r.amount,0)).toLocaleString('en-IN')}`;
+}
+window.addEventListener('agTabChange', function(){ setTimeout(updateClosedInfo, 60); });
+window.addEventListener('resize', function(){ setTimeout(updateClosedInfo, 60); });
 function setPnlSort(k){
   PNL_SORT = (PNL_SORT===k) ? null : k;
   const q=document.getElementById('fsQty'), a=document.getElementById('fsAmt');
@@ -2203,6 +2592,248 @@ setInterval(loadIndicators, 5000);
   chk(); setInterval(chk, 12000);
 })();
 </script>
+<script>
+/* ══ TREND VERIFY ═══════════════════════════════════════════════════════════
+   Two questions, and the order is the argument:
+
+     1. was it ever right?      /api/trend-verify
+     2. what is it saying now?  /api/confirmed-signals
+
+   Question 1 is first because every other tab starts at 2 and stops there.
+
+   NOTHING IS HARD-CODED. Every figure comes from a route that computed it from
+   a file on disk. A figure that is absent renders as the STATE that produced it
+   — never as a zero, and never as an empty box, because an empty box on a
+   trading screen reads as "nothing to worry about".
+
+   AND NO RATE IS SHOWN BELOW ITS SAMPLE. The server refuses to publish a rate
+   under trend-verify.MIN_N and returns null; this page prints the COUNT instead.
+   That rule exists because /api/confirmed-signals publishes an 83% hit rate
+   built from six decided calls. */
+(function(){
+  var esc = function(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var num = function(v){ return (v===null||v===undefined||v==='') ? null : (isFinite(+v)?+v:null); };
+  var money = function(v){ var n=num(v); return n===null?null
+    : (n<0?'-':'+')+'₹'+Math.abs(n).toLocaleString('en-IN',{maximumFractionDigits:0}); };
+  var pfCell = function(v){ var n=num(v);
+    if(n===null) return '<span class="tv-pf na">—</span>';
+    return '<span class="tv-pf '+(n>1?'hi':'lo')+'">'+n.toFixed(2)+'</span>'; };
+
+  function renderHead(v){
+    var h = v.headline||{};
+    var el = document.getElementById('tvHead');
+    var pos = num(h.withProfitFactorAboveOne), tot = num(h.measuredSets);
+    if (tot === null || tot === 0){
+      el.innerHTML = '<div class="tv-band UNKNOWN">NOTHING MEASURED'
+        + '<span class="adv">No directional ledger or backtest artefact was readable. That is not '
+        + 'a clean result — nothing has been checked.</span></div>';
+      return;
+    }
+    /* A profit factor of 1.0 is break-even BEFORE costs. The band is red at zero
+       survivors because that is what the files say, not because red is dramatic. */
+    el.innerHTML = '<div class="tv-band '+(pos>0?'LEARNING':'DEGRADED')+'">'
+      + '<span class="tv-big">'+pos+' of '+tot+'</span>'
+      + '<span class="adv">measured directional sets have a profit factor above 1.0 — and 1.0 is '
+      + 'break-even <b>before</b> brokerage, spread and slippage.</span></div>';
+  }
+
+  function tbl(head, rows){
+    return '<div class="tv-tbl">'
+      + head.map(function(h,i){ return '<div class="h"'+(i?' style="text-align:right"':'')+'>'+esc(h)+'</div>'; }).join('')
+      + rows.join('') + '</div>';
+  }
+
+  function renderLive(v){
+    var rows = (v.live||[]).map(function(x){
+      var wr = num(x.winRate);
+      return '<div class="nm">'+esc(x.label)+'</div>'
+        + '<div class="n">'+esc(x.n)+'</div>'
+        /* The rate is null under the minimum. The count is printed in its place,
+           not a percentage with an asterisk. */
+        + '<div class="n">'+(wr===null?'<span style="opacity:.6">n&lt;'+v.minN+'</span>':wr+'%')+'</div>'
+        + '<div class="n" style="color:'+(num(x.total)<0?'#ff7b93':'#5ee9b5')+'">'+esc(money(x.total)||'—')+'</div>'
+        + pfCell(x.pf)
+        + '<div class="tv-sub">'+esc(x.note||'')+'</div>';
+    });
+    document.getElementById('tvLive').innerHTML = rows.length
+      ? tbl(['engine','trades','win','total','PF'], rows)
+      : '<div class="tv-state">No directional ledger was readable.</div>';
+  }
+
+  function renderBack(v){
+    var rows = (v.standingBacktest||[]).map(function(x){
+      if (x.status !== 'MEASURED')
+        return '<div class="nm">'+esc(x.inst)+'</div><div class="tv-sub" style="grid-column:2 / -1">'
+          + esc(x.status)+' — '+esc(x.note||'no artefact')+'</div>';
+      return '<div class="nm">'+esc(x.inst)+'</div>'
+        + '<div class="n">'+esc(x.n)+'</div>'
+        + '<div class="n">'+esc(x.winRate)+'%</div>'
+        + '<div class="n" style="color:'+(num(x.netPoints)<0?'#ff7b93':'#5ee9b5')+'">'+esc(x.netPoints)+' pts</div>'
+        + pfCell(x.pf);
+    });
+    document.getElementById('tvBack').innerHTML = tbl(['index','trades','win','net','PF'], rows)
+      + '<div class="tv-note">Multi-confirm intraday directional, in real index points — no option '
+      + 'premium, so <b>no theta and no spread</b>. The live version of this is worse, not better.</div>';
+    document.getElementById('tvCaveat').textContent = v.caveat || '';
+  }
+
+  function renderConf(v){
+    var c = v.confirmation||{};
+    var el = document.getElementById('tvConf');
+    if (!c.status || c.status === 'NO_LEDGER' || c.status === 'UNREADABLE'){
+      el.innerHTML = '<div class="tv-state">'+esc(c.note||'the confirmation ledger could not be read')+'</div>';
+      return;
+    }
+    var dec = num(c.decided)||0, cor = num(c.correct)||0;
+    el.innerHTML = '<div class="tv-tbl" style="grid-template-columns:1fr auto">'
+      + '<div>stored</div><div class="n">'+esc(c.stored)+'</div>'
+      + '<div>resolved</div><div class="n">'+esc(c.resolved)+'</div>'
+      + '<div style="color:#ffd08a">of those, <b>flat</b> — excluded from the usual hit rate</div>'
+        + '<div class="n" style="color:#ffd08a">'+esc(c.flat)+'</div>'
+      + '<div>left <b>decided</b></div><div class="n">'+esc(c.decided)+'</div>'
+      + '<div>correct</div><div class="n">'+esc(c.correct)+'</div>'
+      + '</div>'
+      + '<div class="tv-state" style="margin-top:8px">'
+      + (c.hitRate===null
+          ? '<b>No hit rate is published.</b> '+esc(c.note)
+          : '<b>'+esc(c.hitRate)+'%</b> over '+esc(c.decided)+' decided calls.')
+      + '</div>'
+      + (dec>0 && dec<(num(v.minN)||30)
+        ? '<div class="tv-note"><b>/api/confirmed-signals publishes '
+          + (dec? Math.round((cor/dec)*100):0)+'% from this same ledger</b>, because it has no '
+          + 'minimum-sample gate. fo-calibration uses 30 and calibration.js uses 200.</div>'
+        : '');
+  }
+
+  function renderFac(v){
+    var f = v.factors||{}, el = document.getElementById('tvFac');
+    if (!f.rows || !f.rows.length){
+      el.innerHTML = '<div class="tv-state">'+esc(f.note||'no factor record')+'</div>'; return;
+    }
+    var rows = f.rows.map(function(x){
+      var acc = num(x.trendAccuracy);
+      return '<div class="nm">'+esc(x.inst)+'</div>'
+        + '<div class="n">'+(x.trendSeen?esc(x.trendCorrect)+'/'+esc(x.trendSeen):'—')+'</div>'
+        + '<div class="n" style="color:'+(acc===null?'var(--dim2)':(acc<50?'#ff7b93':'#5ee9b5'))+'">'
+          + (acc===null?'never scored':acc+'%')+'</div>'
+        + '<div class="n">'+esc(x.trendWeight==null?'—':x.trendWeight)+'</div>'
+        + '<div class="n" style="font-size:.62rem;color:var(--dim2)">'+esc(x.highestWeightedFactor||'')+'</div>';
+    });
+    /* The pairing is the point: the weight the fusion assigns, next to how often
+       the factor was actually right. */
+    var trusted = f.rows.filter(function(x){ return x.highestWeightedFactor==='trend'; }).length;
+    el.innerHTML = tbl(['index','right/seen','accuracy','weight','top factor'], rows)
+      + '<div class="tv-note">'
+      + (trusted===f.rows.length
+        ? '<b>Trend carries the largest weight on all '+trusted+' instruments</b>, and where it has '
+          + 'been scored it is right less than half the time. The learner raised the weight of the '
+          + 'factor it had the least success with.'
+        : 'Weight is what the fusion trusts; accuracy is what the closed trades say. They are read '
+          + 'together here because they live in the same file and are never compared.')
+      + '</div>';
+  }
+
+  function renderNow(cs){
+    var el = document.getElementById('tvNow');
+    var sig = (cs && cs.signals) || [];
+    if (!sig.length){ el.innerHTML = '<div class="tv-state">No signal rows. That is the feed being '
+      + 'quiet, not the market being quiet — the two look identical here.</div>'; return; }
+    var eng = ['pattern','oi','early','orb'];
+    var head = '<div class="tv-vote"><div class="hd">index</div>'
+      + eng.map(function(e){ return '<div class="hd" style="text-align:center">'+e+'</div>'; }).join('')
+      + '<div class="hd" style="text-align:right">agree</div>';
+    var rows = sig.map(function(x){
+      var v = x.engines||{};
+      return '<div class="in">'+esc(x.inst)+'</div>'
+        + eng.map(function(e){ var d=v[e]||'—';
+            return '<div class="tv-v '+esc(d)+'">'+esc(d)+'</div>'; }).join('')
+        + '<div style="text-align:right;font-weight:900;font-family:ui-monospace,Menlo,monospace">'
+        + esc(x.agreeN==null?'—':x.agreeN)+'/4</div>';
+    }).join('');
+    el.innerHTML = head + rows + '</div>'
+      + '<div class="tv-note"><b>Agreement is not accuracy.</b> Four engines agreeing means they read '
+      + 'the same tape the same way, which is what correlated indicators do. How often that has been '
+      + 'right is the pane to the right of this one.</div>';
+  }
+
+  function j(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
+                        .catch(function(){ return null; }); }
+
+  function load(){
+    if (document.documentElement.getAttribute('data-dash-tab') !== 'trend') return;
+    j('/api/trend-verify').then(function(v){
+      if (!v || !v.ok){
+        document.getElementById('tvHead').innerHTML =
+          '<div class="tv-band UNKNOWN">ROUTE DID NOT ANSWER<span class="adv">/api/trend-verify is '
+          + 'not loaded. Restart the server from this repository. This page shows nothing rather '
+          + 'than zeros.</span></div>';
+        return;
+      }
+      renderHead(v); renderLive(v); renderBack(v); renderConf(v); renderFac(v);
+    });
+    j('/api/confirmed-signals').then(renderNow);
+  }
+
+  window.addEventListener('agTabChange', load);
+  document.addEventListener('DOMContentLoaded', load);
+  setInterval(load, 60000);
+  load();
+})();
+</script>
+<script>
+/* ══ EXPAND A PANE ══════════════════════════════════════════════════════════
+   Every pane gets a button that gives it the whole tab. The tab still never
+   scrolls; the pane simply stops sharing.
+
+   Measured gain, 2560x1330: a pane on a shared row goes 520px -> 1,051px, so a
+   list inside it shows about twice as many rows. On the All tab a tile goes
+   202px -> 1,051px. Nothing is made smaller and no row is removed to achieve it.
+
+   Escape restores. The state is deliberately NOT persisted: coming back to a
+   dashboard that is silently showing one pane of four, with the others merely
+   `display:none`, is a worse first impression than the layout you designed. */
+(function(){
+  var root = document.documentElement;
+  function clear(){
+    root.removeAttribute('data-pane-max');
+    var m = document.querySelector('.wrap-cols section.pane.is-max');
+    if (m){ m.classList.remove('is-max'); var b = m.querySelector('.pane-x'); if (b) b.textContent = 'Expand'; }
+    window.dispatchEvent(new Event('resize'));
+  }
+  function toggle(pane){
+    var already = pane.classList.contains('is-max');
+    clear();
+    if (already) return;
+    pane.classList.add('is-max');
+    root.setAttribute('data-pane-max', '1');
+    var b = pane.querySelector('.pane-x'); if (b) b.textContent = 'Collapse  Esc';
+    /* Canvases and tables size to the box they can now see. */
+    window.dispatchEvent(new Event('resize'));
+  }
+  function mount(){
+    var panes = document.querySelectorAll('.wrap-cols section.pane');
+    for (var i = 0; i < panes.length; i++){
+      if (panes[i].querySelector(':scope > .pane-x')) continue;
+      var b = document.createElement('button');
+      b.className = 'pane-x'; b.type = 'button'; b.textContent = 'Expand';
+      b.title = 'Give this pane the whole tab';
+      b.setAttribute('aria-label', 'Expand this panel to fill the tab');
+      (function(pane, btn){ btn.addEventListener('click', function(e){
+        e.stopPropagation(); toggle(pane); }); })(panes[i], b);
+      panes[i].appendChild(b);
+    }
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && root.hasAttribute('data-pane-max')) clear();
+  });
+  /* A tab change must drop the expansion, or switching tabs would land on a
+     hidden pane and look like an empty page. */
+  window.addEventListener('agTabChange', clear);
+  document.addEventListener('DOMContentLoaded', mount);
+  mount();
+})();
+</script>
 <script src="/js/rail.js"></script>
 <script src="/js/fit.js"></script>
 <script>
@@ -2213,7 +2844,19 @@ setInterval(loadIndicators, 5000);
   var panes = Array.prototype.slice.call(document.querySelectorAll(".wrap-cols section.pane"));
   var KEY = "ag-dash-tab", storageOk = true;
   function show(tab){
-    for(var i=0;i<panes.length;i++) panes[i].hidden = (tab!=="all" && panes[i].getAttribute("data-tab")!==tab);
+    /* Published on <html> so the stylesheet can give each tab a column count that
+       suits its pane COUNT. Without it the grid used auto-fill, which handed a
+       two-pane tab four columns and a thirteen-pane tab the same four. */
+    document.documentElement.setAttribute("data-dash-tab", tab);
+    /* On All, only the panes marked data-all. Seventeen panes at 202px each was
+       an index nobody could read; the criterion for a place here is that the
+       pane can say something is WRONG or has CHANGED today. The rest are
+       reference and are one click away on their own tab. */
+    for(var i=0;i<panes.length;i++){
+      panes[i].hidden = (tab==="all")
+        ? !panes[i].hasAttribute("data-all")
+        : panes[i].getAttribute("data-tab")!==tab;
+    }
     var bs = bar.querySelectorAll("button");
     for(var j=0;j<bs.length;j++){
       var on = bs[j].getAttribute("data-go")===tab;
@@ -2222,6 +2865,10 @@ setInterval(loadIndicators, 5000);
     }
     if(storageOk){ try{ localStorage.setItem(KEY, tab); }catch(e){ storageOk = false; } }
     window.dispatchEvent(new Event("resize"));   // let canvases size to the box they can now see
+    /* Panels that only fetch while they are visible need to know when they become
+       visible. Without this the Trend Verify tab showed its loading line until the
+       next 30s tick. */
+    window.dispatchEvent(new Event("agTabChange"));
   }
   bar.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("button[data-go]") : null;

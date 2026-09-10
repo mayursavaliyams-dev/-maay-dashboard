@@ -736,7 +736,23 @@ class ExecutionEngine {
 
     const mult   = ltp / pos.entryPrice;
     const pnlPct = ((mult - 1) * 100).toFixed(1);
+    /* The GROSS mark. Kept under its original name so nothing that already reads
+       pos.pnlAbs changes meaning underneath it. */
     const pnlAbs = ((mult - 1) * pos.deployed).toFixed(0);
+    /* And the number the operator is actually asking for.
+       `pos.pnlAbs` is displayed as this position's P&L, and it is read as "what I
+       get if I exit now" — which is net of the round trip. Showing gross there
+       overstates every open position by the charge, and it overstates it most
+       exactly when the position is small and the decision is closest. Same
+       reasoning as the realised path in _exit(); see the note there. */
+    const _mtmQty = Number(pos.quantity)
+      || (Number(pos.lots) > 0 && Number(this.lotSize) > 0 ? Number(pos.lots) * Number(this.lotSize) : null);
+    let _mtmCharges = null;
+    if (_mtmQty && Number.isFinite(pos.entryPrice) && Number.isFinite(ltp)) {
+      try { _mtmCharges = roundTripCharges(pos.entryPrice, ltp, _mtmQty).total; }
+      catch (_) { _mtmCharges = null; }
+    }
+    const pnlAbsNet = _mtmCharges === null ? null : ((mult - 1) * pos.deployed - _mtmCharges).toFixed(0);
 
     if (mult >= this.targetMult) {
       console.log(`[${this.instrumentName}] TARGET HIT ${mult.toFixed(2)}x`);
@@ -756,6 +772,13 @@ class ExecutionEngine {
     pos.mult   = mult.toFixed(3);
     pos.pnlPct = pnlPct;
     pos.pnlAbs = pnlAbs;
+    /* null when the contract count could not be resolved — an unknown charge is
+       not a zero charge, and a reader must be able to tell the two apart. */
+    pos.pnlAbsNet = pnlAbsNet;
+    pos.mtmCharges = _mtmCharges === null ? null : +_mtmCharges.toFixed(2);
+    pos.pnlBasis = _mtmCharges === null
+      ? 'pnlAbs is GROSS; charges could not be computed'
+      : 'pnlAbs is GROSS, pnlAbsNet is net of the round trip';
     this.setOpenPosition(pos);
   }
 
@@ -800,7 +823,32 @@ class ExecutionEngine {
 
     const mult   = exitPrice / pos.entryPrice;
     const pnlPct = ((mult - 1) * 100).toFixed(1);
-    const pnlAbs = ((mult - 1) * pos.deployed).toFixed(0);
+    const grossAbs = (mult - 1) * pos.deployed;
+
+    /* CHARGES ARE APPLIED HERE, NOT ONLY IN THE PRE-TRADE GUARD.
+     *
+     * `roundTripCharges` was imported by this file and used in exactly one place:
+     * the edge guard at entry, which decides whether a trade is worth taking. The
+     * realised P&L was GROSS — and `recordTradeResult` compounds that figure into
+     * `this.capital` and persists it to data/equity-*.json. So the engine's own
+     * equity curve drifted UPWARD by the full charge amount on every round trip,
+     * and that equity is what sizing and the day-loss brake read. A paper book
+     * that quietly pays no brokerage is not a paper book; it is a different
+     * strategy with better economics than the one that would be run live.
+     *
+     * The quantity is contracts, not lots — charges are on turnover.
+     * If it cannot be determined the charge is UNKNOWN, and an unknown charge is
+     * not zero: the trade is booked gross and SAYS SO on the row, so nothing
+     * downstream can mistake it for a net figure. */
+    const qty = Number(pos.quantity)
+      || (Number(pos.lots) > 0 && Number(this.lotSize) > 0 ? Number(pos.lots) * Number(this.lotSize) : null);
+    let charges = null;
+    if (qty && Number.isFinite(pos.entryPrice) && Number.isFinite(exitPrice)) {
+      try { charges = roundTripCharges(pos.entryPrice, exitPrice, qty).total; }
+      catch (e) { charges = null; console.warn(`[${this.instrumentName}] charge calculation failed: ${e.message}`); }
+    }
+    const netAbs = charges === null ? grossAbs : (grossAbs - charges);
+    const pnlAbs = netAbs.toFixed(0);
 
     const closed = {
       ...pos,
@@ -808,8 +856,12 @@ class ExecutionEngine {
       exitAt:      new Date().toISOString(),
       exitReason:  reason,
       finalMult:   mult.toFixed(3),
-      finalPnlPct: pnlPct,
-      finalPnlAbs: pnlAbs,
+      finalPnlPct: pnlPct,            // still the GROSS move on the premium
+      finalPnlAbs: pnlAbs,            // net of charges when they could be computed
+      grossPnlAbs: grossAbs.toFixed(0),
+      charges:     charges === null ? null : +charges.toFixed(2),
+      /* The one field a reader must check before treating finalPnlAbs as net. */
+      pnlBasis:    charges === null ? 'GROSS — charges could not be computed' : 'NET of charges',
       status:      reason
     };
 
@@ -819,8 +871,9 @@ class ExecutionEngine {
     // Update consecutive-loss counter — may halt the engine if streak limit hit.
     this.recordTradeResult({ pnl: parseFloat(pnlAbs) });
 
-    const emoji = mult >= 1 ? '✅' : '❌';
-    console.log(`[${this.instrumentName}] ${emoji} EXIT ${reason} | ${pos.signal} ${pos.strike}${pos.type} | ${mult.toFixed(2)}x | ${pnlPct}% | ₹${pnlAbs}`);
+    const emoji = netAbs >= 0 ? '✅' : '❌';
+    const chTxt = charges === null ? ' | charges UNKNOWN' : ` | charges ₹${charges.toFixed(0)}`;
+    console.log(`[${this.instrumentName}] ${emoji} EXIT ${reason} | ${pos.signal} ${pos.strike}${pos.type} | ${mult.toFixed(2)}x | ${pnlPct}% | net ₹${pnlAbs}${chTxt}`);
   }
 
   setAutoEnabled(v) {

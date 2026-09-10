@@ -60,6 +60,7 @@
        comparing OI against a heatmap against a payoff meant crossing three
        groups for pages that all describe the same option chain. */
     { h: '/capture.html',          i: '🎯', t: 'Buy Low → Sell High', k: 'options' },
+    { h: '/buylow-research.html',  i: '🧪', t: 'Buy Low — measured', k: 'options', s: 'Not wired' },
     { h: '/greeks.html',           i: 'Δ',  t: 'Greeks → P&L',   k: 'options' },
     { h: '/oi.html',               i: '🧱', t: 'OI Analysis',    k: 'options' },
     { h: '/pop.html',              i: '🎲', t: 'PoP Seller',     k: 'options' },
@@ -79,6 +80,7 @@
     { h: '/quant.html',            i: '⚡', t: 'Quant Center',   k: 'engines' },
     { h: '/strangle-monitor.html', i: '🎚️', t: 'Strangle',       k: 'engines' },
     { h: '/signals4.html',         i: '✅', t: '4 Engines',      k: 'engines' },
+    { h: '/fo-monitor.html',       i: '📡', t: 'F&O Monitor',    k: 'engines', s: 'Tier B' },
 
     /* DATA — what was recorded, and how far it can be trusted.
        Separate from Research on purpose: Data is what we HAVE, Research is what

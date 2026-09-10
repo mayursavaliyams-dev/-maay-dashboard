@@ -321,7 +321,12 @@ function renderCards(signals){
       <div class="v-row">
         <span class="v-bias ${k}">${b.bias}</span>
         <span class="conv ${(b.conviction||'LOW').toLowerCase()}" title="conviction — higher TF + more factors agreeing">${b.conviction||'LOW'}</span>
-        <div class="v-conf ${k}"><div class="bar"><i style="width:${b.confidence}%"></i></div><div class="lab">${b.confidence}% confidence · ${b.agreeN||0}/4 agree · ${s.tfLabel} reliability ${Math.round((b.tfRel||1)*100)}%</div></div>
+        <!-- Neither number below is a measured rate. `confidence` is a rescaled
+             factor-agreement score clamped to [45,95]; `tfRel` is an assumed
+             weight in [0,1] with no backtest behind it (candlestick-patterns.js).
+             They used to read "N% confidence" and "reliability N%", which a
+             reader cannot tell apart from a measured win rate. -->
+        <div class="v-conf ${k}"><div class="bar"><i style="width:${b.confidence}%"></i></div><div class="lab">agreement score ${b.confidence}/100 · ${b.agreeN||0}/4 agree · ${s.tfLabel} weight ${(b.tfRel ?? 1).toFixed(1)} <span style="opacity:.6">(assumed, not backtested)</span></div></div>
       </div>
       <div class="legs">
         ${legHtml(s.reco && s.reco.buy, s.inst)}

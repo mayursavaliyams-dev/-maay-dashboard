@@ -25,6 +25,7 @@
  */
 'use strict';
 const { roundTripCharges } = require('./charges.js');
+const { dataPath } = require('./data-paths');
 
 // ── MIGRATION C1b (2026-07-09) ─────────────────────────────────────────────────
 // This module previously hardcoded `const LOT = { NIFTY: 75, BANKNIFTY: 35, SENSEX: 20 }`
@@ -266,9 +267,33 @@ class AgentsEngine {
     this._tradesToday = {};
     this._sellsToday = {};
     this._closedToday = [];
-    this._tradesFile = require('path').join(__dirname, 'data', 'ai-agents-trades.json');
-    this._openFile = require('path').join(__dirname, 'data', 'ai-agents-open.json');
-    this._impactFile = require('path').join(__dirname, 'data', 'ai-agents-impact-history.json');
+    /* PATHS THROUGH dataPath, NOT __dirname — the root cause of the fossil.
+       ────────────────────────────────────────────────────────────────────────
+       These were `path.join(__dirname, 'data', ...)`, which no test can
+       redirect. `test/agents-engine.test.js:78` pointed `_tradesFile` at a temp
+       file and did NOT point `_openFile` anywhere, so every `npm test` run
+       called `_enter()` with the fixture chain — atm 24000, ce.ltp 100,
+       probability 72, mins 600 — and `_saveOpen()` wrote that position into the
+       REAL data/ai-agents-open.json.
+
+       The next server boot restored it, managed it against a live chain where
+       24000 CE is worth 10 against an entry of 100, stopped it out, and wrote
+       the close to the REAL ledger. Thirty-eight times, across 25 days: one
+       genuine OPEN line in the log against 24 CLOSE lines.
+
+       In July, with NIFTY near 24,000, those harvests fabricated +421,393 of
+       profit and made this the only engine in the repository that looked like it
+       worked. See docs/124, docs/127, docs/129.
+
+       `dataPath` requires an override name, so a path that cannot be redirected
+       is now a TypeError at construction rather than a silent write into
+       production. */
+    this._tradesFile = dataPath('ai-agents-trades.json', 'AI_AGENTS_TRADES_FILE');
+    this._openFile = dataPath('ai-agents-open.json', 'AI_AGENTS_OPEN_FILE');
+    /* Positions restored from disk whose strike is not in the live chain. Held,
+       never managed, never auto-closed. See the fossil guard in tick(). */
+    this._orphans = new Map();
+    this._impactFile = dataPath('ai-agents-impact-history.json', 'AI_AGENTS_IMPACT_FILE');
     this._allTrades = this._loadTrades();
     this._impactHistory = this._loadImpactHistory();          // stock-analysis archive — grows over time, survives restarts
     this._impactSeen = new Set(this._impactHistory.map(h => h.key));  // dedup: never archive the same event twice
@@ -540,7 +565,48 @@ class AgentsEngine {
 
       // manage whatever is open first (directional intraday + condor multi-day)
       const pos = this._open.get(inst);
-      if (pos && chain) { const act = this._manage(inst, pos, chain, mins); if (act) actions.push(act); }
+      /* THE FOSSIL GUARD — added 2026-09-09, after a measured defect.
+         ────────────────────────────────────────────────────────────────────
+         A NIFTY 24000 CE at entry 100 sat in data/ai-agents-open.json from
+         2026-07, when 24000 WAS the at-the-money strike and 100 WAS its
+         premium. NIFTY then moved 550 points away. The position was still
+         restored and still managed against the LIVE chain, where that strike
+         is worth 10, so it stopped out — and was written to the trades ledger.
+         Thirty-seven times.
+
+         Those 37 rows carried +421,393 of the ledger's P&L. The other 99 rows
+         totalled -25,156. The engine looked profitable because of a position
+         that no longer existed. Measured in docs/124.
+
+         So a position is checked against the chain it is about to be managed
+         against. If its strike is not in that chain, it is not stale data — it
+         is data about a different market, and managing it produces a fabricated
+         P&L that looks exactly like a real one.
+
+         It is NOT auto-closed. Closing writes a number to the ledger, and a
+         fabricated close is the thing this guard exists to prevent. It is
+         quarantined, counted and reported, and a human decides. */
+      if (pos && chain) {
+        const known = (chain.rows || []).some((r) => Number(r.strike) === Number(pos.strike));
+        if (!known) {
+          if (!this._orphans.has(inst)) {
+            console.error(`[agents] ORPHANED POSITION — ${inst} ${pos.side} ${pos.strike} @ ${pos.entry} `
+              + `is not in the live chain (atm ${chain.atm}). It is NOT being managed and NOT being `
+              + 'closed: closing it would write a fabricated P&L to the ledger. Reconcile '
+              + 'data/ai-agents-open.json by hand.');
+          }
+          this._orphans.set(inst, {
+            inst, side: pos.side, strike: pos.strike, entry: pos.entry,
+            openedAt: pos.openedAt || null, chainAtm: chain.atm,
+            detectedAt: new Date().toISOString(),
+            reason: `strike ${pos.strike} is not in the live chain (atm ${chain.atm})`,
+          });
+        } else {
+          this._orphans.delete(inst);
+          const act = this._manage(inst, pos, chain, mins);
+          if (act) actions.push(act);
+        }
+      }
       const condor = this._openCondor.get(inst);
       if (condor && chain) { const act = this._manageCondor(inst, condor, chain, date, mins); if (act) actions.push(act); }
 
@@ -566,7 +632,10 @@ class AgentsEngine {
 
   _enter(inst, sig, chain, mins, factors) {
     const side = sig.decision === 'BUY' ? 'CE' : 'PE';
+    /* The same defect from the other end: an entry taken against a chain whose
+       ATM no longer exists in its own rows is an entry at a price nobody quoted. */
     const row = (chain.rows || []).find(r => Number(r.strike) === Number(chain.atm));
+    if (!row) return null;
     const ltp = side === 'CE' ? Number(row?.ce?.ltp || 0) : Number(row?.pe?.ltp || 0);
     if (!(ltp > 0)) return null;
     const lot = lotOf(inst);                    // C1b: registry, never a hardcoded fallback
@@ -642,6 +711,35 @@ class AgentsEngine {
     // mark it legacy; its pnl IS the legacy value. New positions are calcVersion 2.
     const { calcVersion, lotSource, pnlLegacy } = this._closeCalcMeta(pos, pnl);
     const rec = { ...pos, exit: round(exitLtp), exitAt: new Date().toISOString(), reason, gross: round(gross), charges: round(charges), pnl, calcVersion, lotSource, pnlLegacy };
+
+    /* CAUSALITY, CHECKED AT THE ONE PLACE IT CAN BE.
+       ────────────────────────────────────────────────────────────────────────
+       A record whose exit does not follow its entry did not happen, whatever
+       else it says. Nothing in this repository checked that until 2026-09-09,
+       and the check belongs here rather than in a report: a report can only
+       describe a ledger it has already been given.
+
+       It is REFUSED, not corrected. A close with an impossible timestamp cannot
+       be repaired into a real one — the P&L attached to it is as unexplained as
+       the timestamp. The position stays open and is quarantined so a human sees
+       it, which is the same choice the fossil guard above makes and for the same
+       reason: an automatic fix here writes a number nobody can trace. */
+    const tOpen = Date.parse(pos.openedAt || '');
+    const tExit = Date.parse(rec.exitAt);
+    if (Number.isFinite(tOpen) && tExit <= tOpen) {
+      this._orphans.set(inst, {
+        inst, side: pos.side, strike: pos.strike, entry: pos.entry,
+        openedAt: pos.openedAt || null, chainAtm: null,
+        detectedAt: new Date().toISOString(),
+        reason: `close at ${rec.exitAt} is not after the open at ${pos.openedAt}. A trade whose exit `
+              + 'does not follow its entry did not happen; the record is REFUSED and the position is '
+              + 'left open for a human to reconcile.',
+      });
+      console.error(`[agents] REFUSED A CLOSE — ${inst} ${pos.side} ${pos.strike}: exit ${rec.exitAt} `
+        + `is not after open ${pos.openedAt}. Nothing written to the ledger.`);
+      return null;
+    }
+
     this._open.delete(inst);
     this._closedToday.push(rec);
     this._allTrades.push(rec);
@@ -751,6 +849,13 @@ class AgentsEngine {
     };
     return {
       enabled: this.enabled, mode: 'PAPER',
+      /* Quarantined positions. Present even when empty, because an absent field
+         and an empty list read the same and only one of them means "checked". */
+      orphans: [...this._orphans.values()],
+      orphanNote: this._orphans.size
+        ? 'A restored position is not in the live chain. It is NOT managed and NOT auto-closed — '
+        + 'closing it would write a fabricated P&L. Reconcile data/ai-agents-open.json by hand.'
+        : 'no quarantined positions',
       config: { tpPct: this.tpPct, slPct: this.slPct, trailAtPct: this.trailAtPct, trailGiveback: this.trailGiveback,
         minProb: this.minProb, maxTradesPerDay: this.maxTradesPerDay, maxDailyLoss: this.maxDailyLoss, qty: this.qty,
         sellEnabled: this.sellEnabled, sellTpPct: this.sellTpPct, sellStopMult: this.sellStopMult,
@@ -765,9 +870,26 @@ class AgentsEngine {
         calc: this._calcBreakdown(all) },
       lotSource: LOT_SOURCE_REGISTRY,
       lotSizes: Object.fromEntries(this.instruments.map(i => [i, lotOf(i)])),
-      disclaimer: 'Paper auto-trading. Impact probability is a disclosed-parameter heuristic, not a promise. Directional buying backtested weak — high probability floor + caps applied; the condor play follows the backtested selling edge (81% win, defined risk) with an IVP≥50 filter. Educational, not advice.',
+      /* The condor half of this string used to read "follows the backtested selling
+         edge (81% win, defined risk)". That number came from bt-strangle-costs.js,
+         which chose its strikes from the CLOSING price of the day it traded; removed,
+         the same strategy is a net loser at PF 0.55 (docs/REVIEW-selling-edge-
+         invalidated.md). It was rendered verbatim in agents.html and quant.html. A
+         retracted result shown to the operator as a reason to trust a live engine is
+         worse than no disclaimer at all. */
+      disclaimer: 'Paper auto-trading. Impact probability is a disclosed-parameter heuristic, not a promise. ' +
+        'Directional buying backtested weak — high probability floor + caps applied. ' +
+        'The condor play has NO validated backtest: the selling result it was built on was produced by ' +
+        'look-ahead and collapses to profit factor 0.55 once that is removed, and the condor structure ' +
+        'itself has never been backtested at all. Educational, not advice.',
     };
   }
 }
 
-module.exports = { AgentsEngine, detectDealEvents, computeImpact, combineSignal, riskGate, rangeGate, snapshotFactors, EVENT_TYPES };
+/* INDEX_WEIGHT is exported so fo-stockdata.js can compute index transmission from the
+   SAME table this engine uses, rather than keeping a second copy that drifts.
+   Note for any reader: `idxWeight` above defaults an unknown symbol to 0.5, which is
+   an invented weight. That default is left alone here because this engine's behaviour
+   is not in scope, but fo-stockdata deliberately does NOT reuse it — an unknown symbol
+   there yields UNKNOWN rather than a fabricated 0.5. */
+module.exports = { AgentsEngine, detectDealEvents, computeImpact, combineSignal, riskGate, rangeGate, snapshotFactors, EVENT_TYPES, INDEX_WEIGHT };

@@ -148,11 +148,58 @@ t('the real opt-candles archive is measured, and the answer is stated', () => {
   console.log(`      worst                    : ${worst.day} — ${worst.missed} min`);
 
   assert.ok(files.length > 0, 'the archive is empty');
-  /* This is a RATCHET on a measured fact, not a target. If capture improves,
-     this fails and the numbers get re-derived — deliberately, so an improvement
-     is recorded rather than absorbed. */
-  assert.ok(fromOpen <= files.length, 'arithmetic');
-  assert.ok(mean >= 0);
+
+  /* THE TWO ASSERTIONS THAT USED TO BE HERE COULD NOT FAIL.
+   *
+   *     assert.ok(fromOpen <= files.length, 'arithmetic');
+   *     assert.ok(mean >= 0);
+   *
+   * A count of a subset can never exceed the whole, and a mean of non-negative
+   * minutes can never be negative. The block was labelled "a RATCHET on a
+   * measured fact" and it printed the real numbers — days in archive, days
+   * captured from the open, mean minutes missed — and then asserted NONE of
+   * them. Capture could have regressed to zero days from the open and this
+   * stayed green.
+   *
+   * These are the measured facts, pinned in the direction that matters.
+   * Re-measured 2026-09-08 against data/opt-candles: 37 days in the archive,
+   * 10 captured from the open, mean 117 minutes missed, worst 358.
+   *
+   * FROM-OPEN IS A FLOOR — it may only rise. The archive only grows, so a day
+   * captured from the open is permanent; the count going DOWN is impossible
+   * unless files are deleted, and that is worth failing over too.
+   *
+   * MEAN-MISSED IS A CEILING — it may only fall. It is the number the scheduled
+   * task fix in docs/113 §2 exists to move: the task is registered "Interactive
+   * only", so at 08:50 nobody is logged on and the bot starts at logon instead.
+   *
+   * When either improves, this fails ON PURPOSE and the numbers are re-derived
+   * in the same commit — which is how an improvement gets recorded rather than
+   * silently absorbed. */
+  /* TIGHTENED 2026-09-10, 10 -> 11 and 117 -> 115, as the test's own message
+     instructs when capture improves. The cause is not a code change: the server
+     started at 09:09 today, before the 09:15 open, so the session was captured
+     from the first minute for the first time in a week.
+
+     That is one day, and one day is why the floor rises rather than the mean
+     being celebrated: the mean is still 115 minutes missed per day across 39
+     days, which is nearly two hours of every session. The ratchet moving is not
+     the gap closing. docs/125 §6 remains the fix — the 08:50 task is registered
+     Interactive-only, so capture still begins when someone logs in. */
+  const FROM_OPEN_FLOOR = 11;
+  const MEAN_MISSED_CEILING = 115;
+
+  assert.ok(fromOpen >= FROM_OPEN_FLOOR,
+    `${fromOpen} days captured from the open, floor ${FROM_OPEN_FLOOR}. This may only go UP. `
+    + 'A drop means either capture regressed or archive files were removed.');
+  assert.ok(mean <= MEAN_MISSED_CEILING,
+    `mean ${mean} minutes missed at the open, ceiling ${MEAN_MISSED_CEILING}. This may only go DOWN. `
+    + 'See docs/113 §2 — the 08:50 scheduled task is registered Interactive-only and does not run.');
+
+  if (fromOpen > FROM_OPEN_FLOOR || mean < MEAN_MISSED_CEILING) {
+    console.log(`      RATCHET: capture improved — raise the floor to ${fromOpen} `
+      + `and lower the ceiling to ${mean} in this commit.`);
+  }
 });
 
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing`);

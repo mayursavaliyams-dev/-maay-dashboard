@@ -84,6 +84,40 @@
   .chip:hover{ border-color:var(--cyan); color:var(--cyan); }
   .banner{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:7px; padding:9px 11px; font-size:.82rem; color:#f0dcae; line-height:1.5; margin-bottom:12px; }
   .banner b{ color:var(--amber); }
+  /* AI agents pane. The list scrolls INSIDE its card; the page never does. */
+  .ag-list{ max-height:calc(100vh - 340px); overflow:auto; }
+  .ag{ border:1px solid var(--border); border-radius:7px; padding:8px 10px; margin-bottom:7px; background:#080e16; }
+  .ag h4{ margin:0 0 3px; font-size:.8rem; font-weight:800; display:flex; align-items:center; gap:7px; }
+  .ag .qq{ font-size:.75rem; color:var(--muted); line-height:1.45; }
+  .ag .sees{ font-size:.66rem; color:var(--dim); margin-top:4px; letter-spacing:.02em; }
+  .ag .acts{ margin-left:auto; display:flex; gap:5px; }
+  .ag button{ font-size:.66rem; padding:2px 7px; border-radius:5px; border:1px solid var(--border);
+              background:#0b1420; color:var(--muted); cursor:pointer; font-weight:700; }
+  .ag button:hover{ border-color:var(--fg); color:var(--fg); }
+  .ag.off{ opacity:.45; }
+  /* An UNKNOWN or UNAVAILABLE verdict must not sit anywhere on the green-red
+     ramp — every colour on that ramp is a claim, and these are the absence of
+     one. Same reasoning as the PoP heatmap's unknown cell. */
+  .vd{ display:inline-flex; font-size:.66rem; font-weight:900; padding:2px 8px; border-radius:99px;
+       border:1px solid var(--border); background:#09101a; letter-spacing:.04em; }
+  .vd.POSITIVE{ color:var(--green); border-color:var(--green-line); background:var(--green-dim); }
+  .vd.NEGATIVE{ color:var(--red); border-color:var(--red-line); background:var(--red-dim); }
+  .vd.NEUTRAL{ color:var(--muted); }
+  .vd.UNKNOWN, .vd.UNAVAILABLE, .vd.MALFORMED{ color:var(--dim); border-style:dashed;
+       background:repeating-linear-gradient(45deg,rgba(128,128,128,.06) 0 6px,transparent 6px 12px); }
+  .ag-form input, .ag-form textarea{ width:100%; box-sizing:border-box; background:#070d14; color:var(--fg);
+       border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:.76rem; font-family:inherit; }
+  .ag-form textarea{ resize:vertical; min-height:46px; line-height:1.45; }
+  .ag-form label{ display:block; font-size:.68rem; color:var(--dim); margin:7px 0 3px; letter-spacing:.03em; }
+  .ag-form .slices{ display:flex; flex-wrap:wrap; gap:5px; margin-top:3px; }
+  .ag-form .slices label{ margin:0; display:inline-flex; align-items:center; gap:4px; font-size:.68rem;
+       color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:2px 8px; cursor:pointer; }
+  .ag-form .slices input{ width:auto; }
+  .ag-go{ margin-top:9px; width:100%; padding:6px; border-radius:6px; border:1px solid var(--border);
+       background:#0d1826; color:var(--fg); font-weight:800; font-size:.76rem; cursor:pointer; }
+  .ag-go:hover{ border-color:var(--fg); }
+  .ag-err{ color:var(--red); font-size:.72rem; margin-top:6px; }
+  .cit-warn{ color:var(--amber); font-size:.68rem; margin-top:4px; }
   .msg{ margin:34px auto; max-width:640px; padding:28px 18px; text-align:center; color:var(--muted); font-size:.93rem; border:1px dashed var(--border); border-radius:8px; background:rgba(13,20,32,.52); }
   .msg.err{ color:var(--red); border-color:var(--red-line); background:var(--red-dim); }
   .linkHero{ display:grid; grid-template-columns:minmax(280px,.8fr) minmax(420px,1.2fr); gap:12px; }
@@ -195,6 +229,7 @@
     <button data-t="propicks">ProPicks</button>
     <button data-t="ownership">Ownership &amp; Analysts</button>
     <button data-t="news">News</button>
+    <button data-t="agents">AI Agents</button>
     <button data-t="gaps">Not available</button>
   </div>
 
@@ -319,7 +354,7 @@ document.getElementById('tabs').addEventListener('click', e => {
 function render() {
   [...document.querySelectorAll('#tabs button')].forEach(x => x.classList.toggle('on', x.dataset.t === TAB));
   document.getElementById('body').innerHTML =
-    ({ overview, highlow: highLowMap, technical, fundamental, linked, company: companyInside, propicks: propicksTab, ownership, news: newsTab, gaps })[TAB]();
+    ({ overview, highlow: highLowMap, technical, fundamental, linked, company: companyInside, propicks: propicksTab, ownership, news: newsTab, agents: agentsTab, gaps })[TAB]();
 }
 
 /* ── OVERVIEW ─────────────────────────────────────────────────────────────── */
@@ -877,6 +912,159 @@ function newsTab() {
     ${card('Headlines (48 hours)', list + `<div class="note" style="margin-top:8px">Sentiment counts: ${int(nw.positive)??0} positive, ${int(nw.negative)??0} negative, ${int(nw.neutral)??0} neutral.</div>`)}
     ${card('Deal-class events', deals, 'parameters disclosed')}
   </div>`;
+}
+
+/* ── AI AGENTS ────────────────────────────────────────────────────────────────
+ *
+ * User-authored research lenses. Each is a name, a question, and the slices of
+ * the report it may see; each returns ONE verdict for this stock.
+ *
+ * THE RULE THIS PANE EXISTS TO OBEY: a model opinion is never rendered as a
+ * measurement, and it is never merged with the report's own verdict. The report's
+ * verdict is computed from disclosed parameters. These are language-model
+ * answers. Both are shown; they are labelled differently and they are never
+ * added together, averaged, or turned into a score. Averaging them would produce
+ * exactly the confident number this page exists to avoid.
+ *
+ * UNKNOWN, UNAVAILABLE and MALFORMED are three different non-answers and are
+ * styled identically OFF the colour ramp — see the note by .vd in the stylesheet.
+ */
+let AGENTS = null;        // the store, or null = not loaded yet
+let AG_AI = null;         // whether a model call can even be attempted
+let AG_RUN = null;        // the last run for THIS symbol
+let AG_BUSY = false;
+let AG_ERR = null;
+
+async function agLoad() {
+  try {
+    const r = await (await fetch(`${API}/api/stock-agents`, { cache: 'no-store' })).json();
+    if (!r.ok) { AG_ERR = r.error || 'could not read the agent store'; AGENTS = []; }
+    else { AGENTS = r.agents; AG_AI = r.ai; AG_SLICES = r.slices; AG_LIMITS = r.limits; AG_ERR = null; }
+  } catch (e) { AG_ERR = e.message; AGENTS = []; }
+  if (TAB === 'agents') render();
+}
+let AG_SLICES = null, AG_LIMITS = null;
+
+async function agPost(path, method, body) {
+  AG_ERR = null;
+  try {
+    const res = await fetch(`${API}${path}`, {
+      method, cache: 'no-store',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const j = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+    if (!j.ok) AG_ERR = j.error || `HTTP ${res.status}`;
+    return j;
+  } catch (e) { AG_ERR = e.message; return { ok: false, error: e.message }; }
+}
+
+async function agAdd() {
+  const name = document.getElementById('agName').value;
+  const question = document.getElementById('agQ').value;
+  const sees = [...document.querySelectorAll('#agSlices input:checked')].map(x => x.value);
+  const j = await agPost('/api/stock-agents', 'POST', { name, question, sees });
+  if (j.ok) { document.getElementById('agName').value = ''; document.getElementById('agQ').value = ''; }
+  await agLoad();
+}
+async function agToggle(id, on) { await agPost(`/api/stock-agents/${id}`, 'PATCH', { enabled: on }); await agLoad(); }
+async function agDel(id) { await agPost(`/api/stock-agents/${id}`, 'DELETE'); await agLoad(); }
+
+async function agRun() {
+  if (!DATA || !DATA.symbol || AG_BUSY) return;
+  AG_BUSY = true; AG_RUN = null; render();
+  const j = await agPost('/api/stock-agents/run', 'POST', { symbol: DATA.symbol });
+  AG_RUN = j.ok ? j : null;
+  AG_BUSY = false;
+  render();
+}
+
+function agResultRow(r) {
+  const v = esc(r.verdict || 'UNAVAILABLE');
+  const saw = (r.sawKeys || []).length ? `saw ${r.sawKeys.length} field${r.sawKeys.length === 1 ? '' : 's'}: ${esc((r.sawKeys || []).join(', '))}` : 'saw nothing';
+  const miss = (r.missing || []).length ? ` · <span class="dn">missing: ${esc(r.missing.join(', '))}</span>` : '';
+  const trunc = (r.truncated || []).length ? ` · dropped for size: ${esc(r.truncated.join(', '))}` : '';
+  return `<div class="ag">
+    <h4>${esc(r.name)} <span class="vd ${v}">${v}</span>
+      <span class="tag">OPINION · model</span></h4>
+    ${r.reason ? `<div class="qq">${esc(r.reason)}</div>`
+               : `<div class="qq na">${esc(r.detail || 'no reason given')}</div>`}
+    ${r.citationWarning ? `<div class="cit-warn">⚠ ${esc(r.citationWarning)} — a model naming data it was not given is the clearest sign an answer was generated rather than read.</div>` : ''}
+    ${r.raw ? `<div class="note">raw answer, unparsed: ${esc(r.raw)}</div>` : ''}
+    <div class="sees">${saw}${miss}${trunc}${r.ms != null ? ` · ${r.ms} ms` : ''}</div>
+  </div>`;
+}
+
+function agentsTab() {
+  if (AGENTS === null) { agLoad(); return `<div class="prose">loading agents…</div>`; }
+
+  const slices = AG_SLICES || {};
+  const aiOff = AG_AI && !AG_AI.available;
+
+  /* The list */
+  const list = AGENTS.length
+    ? AGENTS.map(a => `<div class="ag${a.enabled ? '' : ' off'}">
+        <h4>${esc(a.name)}
+          <span class="acts">
+            <button onclick="agToggle('${esc(a.id)}',${a.enabled ? 'false' : 'true'})">${a.enabled ? 'disable' : 'enable'}</button>
+            <button onclick="agDel('${esc(a.id)}')">delete</button>
+          </span></h4>
+        <div class="qq">${esc(a.question)}</div>
+        <div class="sees">sees: ${esc((a.sees || []).join(', '))}</div>
+      </div>`).join('')
+    : `<div class="prose">No agents yet. Write one on the right — a name and a question in your own
+       words. It runs against every stock you open.</div>`;
+
+  /* The add form */
+  const sliceBoxes = Object.keys(slices).map(k =>
+    `<label title="${esc(slices[k])}"><input type="checkbox" value="${esc(k)}">${esc(k)}</label>`).join('');
+
+  const form = `<div class="ag-form">
+    <label>NAME</label><input id="agName" maxlength="${(AG_LIMITS && AG_LIMITS.maxNameLength) || 48}" placeholder="Debt Watch">
+    <label>QUESTION — in your own words</label>
+    <textarea id="agQ" maxlength="${(AG_LIMITS && AG_LIMITS.maxQuestionLength) || 500}"
+      placeholder="Is leverage rising, and is interest cover thin?"></textarea>
+    <label>WHAT IT MAY SEE — pick only what the question needs</label>
+    <div class="slices" id="agSlices">${sliceBoxes}</div>
+    <button class="ag-go" onclick="agAdd()">Add agent</button>
+    ${AG_ERR ? `<div class="ag-err">${esc(AG_ERR)}</div>` : ''}
+    <div class="note">Give an agent the fewest slices its question needs. The narrower the data, the
+      more it means when the answer cites it — and every answer is checked against what it was actually
+      sent.</div>
+  </div>`;
+
+  /* Results */
+  let results;
+  if (AG_BUSY) results = `<div class="prose">asking ${AGENTS.filter(a => a.enabled).length} agent(s)…</div>`;
+  else if (!AG_RUN) results = `<div class="prose">Press <b>Run agents</b> to ask them about
+      ${esc(DATA.symbol || 'this stock')}. Nothing runs on a timer: each run costs a model call per
+      enabled agent.</div>`;
+  else if (!AG_RUN.results.length) results = `<div class="prose">${esc(AG_RUN.note || 'no agents are enabled')}</div>`;
+  else {
+    const t = AG_RUN.tally || {};
+    const counts = Object.keys(t).filter(k => t[k] > 0).map(k => `<span class="vd ${k}">${k} ${t[k]}</span>`).join(' ');
+    const rv = AG_RUN.reportVerdict;
+    results = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">${counts}</div>
+      ${rv ? `<div class="note" style="margin:0 0 9px">The report's own verdict for comparison —
+        <b>${esc(rv.direction || '—')}</b>${rv.probability != null ? ` at ${esc(String(rv.probability))}%` : ''} —
+        is computed from disclosed parameters and is <b>not</b> combined with the opinions below.</div>` : ''}
+      <div class="ag-list">${AG_RUN.results.map(agResultRow).join('')}</div>
+      <div class="note">${esc(AG_RUN.note || '')}</div>`;
+  }
+
+  return `<div class="banner">Everything in this pane is a <b>language-model opinion</b>, graded
+      <b>[OPINION]</b>, produced from the slices each agent was given and nothing else. It is never merged
+      with the report's computed verdict. <b>UNKNOWN</b> means the model saw the data and could not tell;
+      <b>UNAVAILABLE</b> means it was never asked. Those are different, and neither is "no concerns".</div>
+    ${aiOff ? `<div class="banner"><b>The model is not reachable:</b> ${esc(AG_AI.reason || 'not configured')}.
+      Agents can still be written and saved; every verdict will read UNAVAILABLE until this is set.</div>` : ''}
+    <div class="cols c2">
+      ${card('Agents' + (AGENTS.length ? ` · ${AGENTS.filter(a => a.enabled).length} of ${AGENTS.length} enabled` : ''),
+             `<div class="ag-list">${list}</div>` +
+             `<button class="ag-go" onclick="agRun()" ${AG_BUSY ? 'disabled' : ''}>Run agents on ${esc(DATA.symbol || '—')}</button>`)}
+      ${card('New agent', form)}
+    </div>
+    <div style="margin-top:10px">${card(`Verdicts${AG_RUN ? ` · ${esc(AG_RUN.symbol)}` : ''}`, results, 'OPINION')}</div>`;
 }
 
 /* ── NOT AVAILABLE ────────────────────────────────────────────────────────── */

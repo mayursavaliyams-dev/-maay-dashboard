@@ -38,7 +38,7 @@
         ]
       },
       "optionalEngineStatus": {
-        "why": "reads a status field from an engine that may be off, unbuilt, or mid-restart. An engine that is not running has no status, and that is a fact rather than a failure.",
+        "why": "reads a status field from an engine that may be off, unbuilt, or mid-restart. An engine that is not running has no status, and that is a fact rather than a failure. Added 2026-09-08: _positionsBookAll() is the one place that now answers \"which engines hold positions?\" for the risk state, /api/positions-book and the broker reconciler. It wraps every source in this helper on purpose — an engine that is off, not yet constructed, or throwing contributes null, and positions-book reads null as \"no positions from this engine\" rather than failing the whole book. The book is a READ path; what stops a missing engine becoming permission is the risk layer being fail-closed downstream, not this catch.",
         "keys": [
           "439a8e14f166#0",
           "ecc568fffc77#0",
@@ -58,7 +58,8 @@
           "f5c9831a7216#0",
           "d61d17b3128a#0",
           "d796ff904cb3#0",
-          "36bcdc5e6516#1"
+          "36bcdc5e6516#1",
+          "3454a011e194#0"
         ]
       },
       "derivedDataWithDocumentedFallback": {
@@ -94,13 +95,14 @@
         ]
       },
       "featureDetection": {
-        "why": "an optional require or capability probe. Absence is the answer being asked for.",
+        "why": "an optional require or capability probe. Absence is the answer being asked for. Added 2026-09-08: yahoo-finance2.suppressNotices() on the stock-agents run route — the same line, for the same reason, as the one on /api/agents/stock. It silences a vendor console notice. The guard already checks the method exists; this catch covers the library throwing from inside it, which would be a cosmetic failure with no effect on the report being built. If it threw every time, nothing would break except a noisier log.",
         "keys": [
           "238f0d5e9c5b#0",
           "45bb5aa08d6c#0",
           "494620188de7#0",
           "759edfb5123f#0",
-          "3e7948602c67#0"
+          "3e7948602c67#0",
+          "759edfb5123f#1"
         ]
       },
       "fileMissingIsNormal": {

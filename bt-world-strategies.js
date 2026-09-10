@@ -1,4 +1,39 @@
 // ============================================================================
+//  ⚠️  VOID — LOOK-AHEAD. DO NOT CITE THIS SCRIPT'S OUTPUT.
+//
+//  THE DEFECT, in this file: lines 82, 91 and 100.
+//  `atmStrike(day)` and `day.underlying` both read UDiFF column 20,
+//  `UndrlygPric`, which is the underlying's CLOSING level for that day
+//  (bt-lib.js:22-30 says so in its own comment). The strikes are chosen from a
+//  price that will not exist for another 6.5 hours, and the legs are then opened
+//  at the SAME day's OPEN (`ce.o` / `pe.o`).
+//
+//  This is the identical defect that invalidated bt-strangle-costs.js and
+//  bt-strategies.js: 88.4% → 46.5% win, profit factor 7.41 → 0.55 once removed
+//  (docs/REVIEW-selling-edge-invalidated.md). Those two were marked in 2026-09.
+//  This one was found on 2026-09-08 by sweeping every bt-* script for the same
+//  two symbols, which is what should have happened when the first was found.
+//
+//  bt-lib.js's own note is explicit about why it was left here: "Whether a
+//  strategy may see today's close is a STRATEGY decision, not a library one, so
+//  it is deliberately left to each script to fix, with its own review." That
+//  review had not happened for this file.
+//
+//  WHAT IT WAS USED FOR: re-testing the documented mechanics of
+//  tastytrade-style management (exit at 50%% of max profit) and similar on NIFTY.
+//  Its conclusions feed docs/WORLD-STRATEGIES.md. Note the direction of the bias
+//  is not obvious for a MANAGEMENT rule the way it is for an entry rule — which
+//  is a reason to re-run it cleanly, not a reason to keep citing it.
+//
+//  HOW TO FIX IT, IF THIS SCRIPT IS EVER REVIVED: take the reference price from
+//  the PRIOR session, as bt-expiry-buy-vs-sell.js:104-108 does with
+//  `prevUnderlying`. That script is the worked example, and it is the reason its
+//  result survived where these did not.
+//
+//  KEPT, NOT DELETED: comparing a biased run against a clean one is the only way
+//  to see what the bias was worth.
+// ============================================================================
+// ============================================================================
 //  bt-world-strategies.js — the WORLD'S documented profitable option mechanics,
 //  re-tested honestly on REAL NIFTY bhavcopy (same 600-day dataset, charges.js).
 //

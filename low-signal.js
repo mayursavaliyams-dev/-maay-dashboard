@@ -145,6 +145,76 @@ class LowSignal {
     this.closed = [];
     this.stats = { signals: 0, suppressedWarmup: 0, suppressedCooldown: 0, suppressedOpen: 0 };
     this.onSignal = opts.onSignal || null;
+
+    /* THE TRACKER FORGOT EVERYTHING ON RESTART, INCLUDING ITS OWN SUPPRESSIONS.
+     *
+     * `open`, `closed` and `stats` were in-memory only — this file contained no
+     * fs call at all. A restart lost any open paper position (never resumed,
+     * never closed, never counted) and reset every counter, so `stats.signals`
+     * and the three suppression counts read as "since the last restart" while
+     * being rendered as the tracker's totals.
+     *
+     * That matters more here than elsewhere because this is the best-evidenced
+     * rule in the repository (docs/095: best case t = 1.99, n = 96, ~30 variants
+     * tried) and this tracker is how its forward evidence accumulates. Evidence
+     * that resets 35.7% of the way through wall-clock is not evidence.
+     *
+     * Restored only for TODAY: a stale day is ignored rather than merged. */
+    /* PERSISTENCE IS OPT-IN, AND THAT IS DELIBERATE.
+     *
+     * The first version of this defaulted to the standard data/ path. Every
+     * instance in a process then shared one file, which is right in production —
+     * there is exactly one of these — and wrong everywhere else: test/low-signal.test.js
+     * builds several engines in one process, and the second one restored the
+     * first one's open position. The suite caught it immediately (9 failures),
+     * and the fix is not to teach the test about the file. It is to stop the
+     * engine having hidden shared state that nobody asked for.
+     *
+     * So a caller that wants durability names the file. `server.js` does. An
+     * engine with no `bookFile` keeps everything in memory and SAYS so in
+     * status() — `persisted: false` — rather than looking durable and not being.
+     */
+    this._file = opts.bookFile
+      || (opts.persist === true
+            ? require('./data-paths.js').dataPath('low-signal-book.json', 'LOW_SIGNAL_BOOK_FILE')
+            : null);
+    this._safeWrite = this._file ? require('./safe-write.js') : null;
+    if (this._file) this._restore();
+  }
+
+  _day() { return new Date(this.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
+
+  _restore() {
+    if (!this._file) return;
+    try {
+      const st = this._safeWrite.readJsonSync(this._file, {
+        fallback: null,
+        onRecover: (reason, bak) => this.log.warn(`[low-signal] book was corrupt (${reason}); recovered from ${bak}.`),
+      });
+      if (!st || st.day !== this._day()) return;
+      for (const p of (st.open || [])) if (p && p.inst) this.open.set(p.inst, p);
+      this.closed = Array.isArray(st.closed) ? st.closed : [];
+      if (st.stats && typeof st.stats === 'object') this.stats = { ...this.stats, ...st.stats };
+      for (const sRec of (st.sess || [])) if (sRec && sRec.inst) this._sess.set(sRec.inst, sRec);
+      if (this.open.size || this.closed.length) {
+        this.log.log?.(`[low-signal] restored ${this.open.size} open / ${this.closed.length} closed from today`);
+      }
+    } catch (e) {
+      this.log.error(`[low-signal] book unreadable: ${e.message} — starting flat.`);
+    }
+  }
+
+  _persist() {
+    if (!this._file) return;
+    try {
+      this._safeWrite.writeJsonSync(this._file, {
+        day: this._day(),
+        open: [...this.open.values()],
+        closed: this.closed.slice(-500),
+        stats: this.stats,
+        sess: [...this._sess.entries()].map(([inst, v]) => ({ ...v, inst })),
+      }, { backup: true });
+    } catch (e) { this.log.error(`[low-signal] book save failed: ${e.message}`); }
   }
 
   setEnabled(v) { this.enabled = !!v; return this.enabled; }
@@ -203,6 +273,7 @@ class LowSignal {
       exitRule: this.cfg.trailPct === null ? 'HOLD_TO_CLOSE' : `TRAIL_${this.cfg.trailPct}%`,
     };
     this.open.set(inst, pos);
+    this._persist();
     /* The signal never travels without the odds. docs/095 shipped the t-statistic
        for the same reason; this adds how often this kind of day ends with the
        buyer holding nothing. An expiry-day signal and a 14-day signal look
@@ -232,6 +303,7 @@ class LowSignal {
 
     if (!reason) return null;
     this.open.delete(inst);
+    this._persist();
 
     const pnlPct = ((price - pos.entry) / pos.entry) * 100;
     const rec = {
@@ -292,6 +364,12 @@ class LowSignal {
       stats: { ...this.stats },
       open: [...this.open.values()],
       recent: this.closed.slice(-20),
+      /* The window these counters cover, stated rather than assumed. Before
+         2026-09-08 they silently meant "since the last restart". */
+      persisted: !!this._file,
+      window: this._file
+        ? 'today, persisted across restarts within the day'
+        : 'since this process started — NOT persisted (no bookFile configured)',
       forward,
       research: RESEARCH,
       paperOnly: true,

@@ -17,7 +17,15 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const FILE = path.join(__dirname, 'data', 'confirmed-signals.json');
+/* CONFIRMED_SIGNALS_FILE lets a test point this ledger somewhere disposable.
+ *
+ * Added 2026-09-08. `test/confirmed-signals.test.js` was calling fs.unlinkSync on
+ * the real file — four times per run, including as its last statement — and the
+ * hardcoded path here is why the test runner could not redirect it. This holds the
+ * accuracy history the confluence gate is measured against, and it is gitignored,
+ * so a deletion is unrecoverable. Same defect as the pop-book incident of
+ * 2026-09-02; see data-paths.js. */
+const FILE = require('./data-paths.js').dataPath('confirmed-signals.json', 'CONFIRMED_SIGNALS_FILE');
 
 const DIR = { BULLISH: 1, BEARISH: -1, NEUTRAL: 0 };
 const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0);

@@ -154,7 +154,25 @@ was written for. Today, for the first time, I pointed it at the strategy it was 
 | **`bt-strangle-costs / -regime / -tailsafe / -trend`** | variants | 🔴 **all read `day.underlying`** | 🔴 **INVALIDATED — same leak** |
 | **`bt-world-strategies`** | VRP thesis | 🔴 **same leak** | 🔴 **INVALIDATED as measured** |
 | **`gamma-blast-engine`** | expiry-day buying | ⚪ **"not backtestable"** | ⚪ **UNKNOWN — correctly labelled** |
-| 🟢 **Paper trading ledgers** | — | 🟢 **REAL FORWARD EVIDENCE** | 🟢 **VALID — the only uncontaminated evidence in the repository** |
+| 🔴 **Paper trading ledgers** | — | 🔴 **one of four contaminated** | 🔴 **NO LONGER VALID AS A CLASS — see below** |
+
+> **CORRECTED 2026-09-09.** This row read *"VALID — the only uncontaminated
+> evidence in the repository"*. It is no longer true, and the correction is the
+> point: `docs/124` traced a fossil position — NIFTY 24000 CE at entry ₹100,
+> stuck in `data/ai-agents-open.json` since July — that was restored every boot,
+> managed against a chain 550 points away, and written to the trades ledger **37
+> times**, carrying **+₹421,393**. That was the ledger's entire reported profit;
+> the other 99 rows total −₹25,156.
+>
+> `docs/122` audited all four ledgers: one UNTRUSTWORTHY, three MEASURED and all
+> three losing — −₹10,117 over 87 trades as of 2026-09-09 16:00 IST. The ledgers
+> are LIVE, so `npm run audit:paper` is the current answer, not this line.
+>
+> **So no evidence class in this repository is uncontaminated by default.** The
+> two clean measurements that exist were both built this week and are both
+> negative: `bt-condor-clean.js` (−0.4 points per expiry) and
+> `bt-buylow-trail.js` (−36.4 per trade over 4.29M candles). See `docs/125` for
+> what is left to try.
 | **`confluence-learner`** | AI weights | 🔴 **33.8% correct over 130 obs** *(041)* | 🔴 **INVALIDATED** |
 | **`meta-label`** | AUC 0.685 | 🔴 **permutation p = 0.191 — CHANCE** *(019)* | 🔴 **INVALIDATED** |
 | 🔴 **Research notes / hypothesis register** | — | — | 🔴 **DOES NOT EXIST** |

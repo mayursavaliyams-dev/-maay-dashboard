@@ -276,6 +276,11 @@ function buildConfluence(pattern, momentum, oi, trend, opts = {}) {
   const score = factors.reduce((s, f) => s + f.dir * f.w, 0) / wsum; // [-1,1]
   const biasPct = Math.round(score * 100);
   const bias = biasPct >= 15 ? 'BULLISH' : biasPct <= -15 ? 'BEARISH' : 'NEUTRAL';
+  /* A rescaled |score|, clamped to [45,95]. It is NOT a probability and no
+     measurement stands behind the mapping — it cannot fall below 45 however
+     little the factors agree. Rendered as a bare "N% confidence" it is
+     indistinguishable from a measured win rate, so the page must label it as a
+     score. See the note on tfRel above. */
   const confidence = Math.max(45, Math.min(95, Math.round(50 + Math.abs(score) * 50)));
   // agreement = which factors point the same way as the verdict
   const agree = factors.filter(f => f.dir !== 0 && Math.sign(f.dir) === Math.sign(score) && f.w > 0).map(f => f.key);
@@ -341,7 +346,18 @@ function analyzeTimeframe({ oneMin, minutesPerBar, analytics, lot }) {
   const ema50 = closes1m.length >= 50 ? ema(closes1m, 50) : null;
   const trend = trendBias(spot, vwapVal, ema50);
 
-  // TF reliability (backtest-grounded): 1hr patterns are far more predictive than 15m/5m.
+  /* Timeframe WEIGHT — an assumption, not a measurement.
+   *
+   * This line used to say "(backtest-grounded)". It is not. There is no
+   * bt-patterns.js and no candlestick backtest anywhere in this repository, and
+   * that gap has been filed as P0 in six separate audit documents (001-D:390,
+   * 001-D:428, 001-F:164, 001-F:230, 002:86, 009:219). The three numbers below
+   * encode a belief that higher timeframes are more predictive. That belief is
+   * conventional and may well be right; nothing here has tested it.
+   *
+   * It is a relative weight in [0,1], NOT a probability, and it must never be
+   * rendered as "reliability N%" — a reader cannot tell that apart from a
+   * measured hit rate. */
   const tfRel = minutesPerBar >= 60 ? 1.0 : minutesPerBar >= 15 ? 0.7 : 0.5;
   const conf = buildConfluence(pattern, momentum, oi, trend, { tfRel });
   const reco = analytics ? recommendStrikes(conf.bias, analytics, lot) : null;

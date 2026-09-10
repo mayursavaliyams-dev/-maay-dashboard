@@ -239,6 +239,58 @@ if (require.main === module) {
     console.log(line(`${right} SELL`, stats(sub.map(t => t.sellNet))));
   }
 
+  /* ── THE HONEST UNIT, AND THE VALIDATOR ──────────────────────────────────
+   *
+   * Every table above counts TRADES. On one expiry this script opens ten
+   * strikes across CE and PE, and they all sit on one underlying path — so the
+   * per-trade n of ~4,480 is not 4,480 independent observations. docs/104 states
+   * the rule and reports both views side by side; this script printed only the
+   * first one, and the second is where the surviving result actually lives.
+   *
+   * WEEKLY AND MONTHLY ARE NEVER MERGED. docs/104 measured weekly at t = 2.50
+   * over 303 expiries and monthly at t = -0.02 over 145 — merging them produces
+   * a blended t that invents a monthly edge nobody measured. They are reported
+   * separately here for the same reason, and the blend is deliberately absent.
+   *
+   * Routed through bt-report so the trial count is declared. Nothing in this
+   * repository did that before 2026-09-08: of 24 bt-* scripts, 2 computed a
+   * Sharpe, 1 reported a t, and 0 said how many configurations were tried —
+   * while bt-validate.js sat unused with the mathematics already in it. */
+  const { report } = require('./bt-report.js');
+
+  const perExpiry = (rows, key) => {
+    const byDate = new Map();
+    for (const t of rows) {
+      let d = byDate.get(t.date);
+      if (!d) { d = { sum: 0, n: 0 }; byDate.set(t.date, d); }
+      d.sum += t[key]; d.n++;
+    }
+    return [...byDate.values()].map((d) => d.sum / d.n);
+  };
+
+  console.log('\n  ── per EXPIRY, which is the unit that is independent ──');
+  for (const series of ['weekly', 'monthly']) {
+    const sub = trades.filter((t) => t.series === series);
+    if (!sub.length) { console.log(`\n  no ${series} expiries in this window`); continue; }
+    report({
+      label: `NIFTY expiry-day SELL, ${series} expiries, open → close, net of charges`,
+      returns: perExpiry(sub, 'sellNet'),
+      unit: 'expiry',
+      /* Two sides (BUY/SELL) x five strike offsets = ten configurations, and ALL
+         TEN are printed above rather than selected from. The offsets come from
+         OFFSETS at the top of this file and were not swept for a result. If a
+         later edit adds an offset, a stop, or an entry-time filter, this number
+         must rise with it — otherwise the deflated Sharpe below is flattering by
+         exactly the amount that was searched and not declared. */
+      nTrials: OFFSETS.length * 2,
+      notes: [
+        'weekly and monthly are NOT merged — docs/104 measured them at t = 2.50 and t = -0.02',
+        'slippage is NOT applied here; docs/108 measured option stop fills at a median 3.9% past trigger',
+        `${sub.length} trades collapse to ${perExpiry(sub, 'sellNet').length} expiries — about ${(sub.length / Math.max(1, perExpiry(sub, 'sellNet').length)).toFixed(0)} correlated strikes per expiry`,
+      ],
+    });
+  }
+
   const cost = trades.reduce((a, t) => a + t.costShort, 0);
   const grossSell = trades.reduce((a, t) => a + t.sellNet + t.costShort, 0);
   console.log(`\n  cost drag on the SELL side: ${money(-cost)} against a gross of ${money(grossSell)}` +
@@ -246,4 +298,7 @@ if (require.main === module) {
   console.log(`\n  computed in ${((Date.now() - t0) / 1000).toFixed(1)}s\n`);
 }
 
-module.exports = { run, stats, loadExpiryData, C, OFFSETS, STEP };
+/* `seriesOf` is exported so bt-condor-clean.js classifies expiries with the SAME
+   rule rather than its own copy. Two definitions of "weekly" would eventually
+   disagree, and the disagreement would look like a result. */
+module.exports = { run, stats, loadExpiryData, seriesOf, C, OFFSETS, STEP };

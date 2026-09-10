@@ -425,9 +425,29 @@ function makeGammaPersist(f) {
          NIFTY_DIRECTIONAL_AUTO · SENSEX_DIRECTIONAL_AUTO · STRANGLE_CAPITAL
          STRANGLE_FORCE_CONDOR · GAMMA_BLAST_ENGINE_ENABLED · AI_AGENTS_ENABLED
          SENSEX_AFTERNOON_AUTO · NIFTY_AFTERNOON_AUTO · BOUNCE_ENGINE_ENABLED
-         TREND_RIDE_ENABLED · HL_ALERTS_ENABLED */
-    eq(Object.keys(live).length, 14,
-      'and it still carries its fourteen keys (13 + HL_ALERTS_ENABLED)');
+         TREND_RIDE_ENABLED · HL_ALERTS_ENABLED · BUYLOW_ENGINE_ENABLED
+
+       RAISED 14 -> 15 on 2026-09-09, adding BUYLOW_ENGINE_ENABLED, and argued
+       here as this comment requires.
+
+       WHAT IT IS: the on/off switch for buylow-engine.js, a forward test of
+       "buy an intraday low, trail the stop" that the owner asked for after
+       seeing its measurement. It is PAPER — the module has no broker import and
+       no order path, asserted in test/buylow-engine.test.js §1.
+
+       WHY IT IS WORTH A PERSISTED KEY: without one the engine forgets it was
+       switched on at every restart, and a forward test that silently stops
+       collecting is worse than one that never started — it produces a sample
+       with holes nobody can see.
+
+       WHAT MAKES IT SAFE TO SURVIVE A REBOOT, which is what this ratchet exists
+       to ask: one lot, not configurable upward; a daily trade cap and a daily
+       loss cap; no entry after 15:00 IST and flat by 15:20; the kill switch
+       reaches it (`halt('buylow')`); and its expectation is MEASURED at -36.4 a
+       trade (docs/123), which the status and the enable response both carry, so
+       it cannot be left running under the impression that it is an edge. */
+    eq(Object.keys(live).length, 15,
+      'and it still carries its fifteen keys (14 + BUYLOW_ENGINE_ENABLED)');
     ok(Object.prototype.hasOwnProperty.call(live, 'HL_ALERTS_ENABLED'),
       'the H/L alert toggle persists — an alert the operator asked for must not need '
       + 're-enabling after every restart');

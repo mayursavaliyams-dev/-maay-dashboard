@@ -63,10 +63,25 @@ function registeredGetRoutes(src) {
 /* `/api/gex/:inst(nifty|sensex|banknifty)` declares its own valid values in the
  * pattern. Use the first alternative rather than inventing one — a guessed
  * parameter tests the guess, not the route. */
+/* Some parameters are legitimately OPEN-ENDED. `/api/range/:symbol` accepts any
+ * NSE equity — constraining it to a fixed list to satisfy this file would break
+ * the route to make a test pass. So such routes declare a SAMPLE here instead,
+ * and are then genuinely exercised rather than exempted. Covering is strictly
+ * better than excusing: an exemption list grows and an exercised route does not.
+ *
+ * A sample must be a value the route is MEANT to take. If a sample ever needs to
+ * be something odd to get a 200, that is the route telling you something. */
+const SAMPLES = {
+  '/api/range/:symbol': 'RELIANCE',
+};
+
 function concreteUrl(route) {
   const m = route.match(/:([a-zA-Z_]+)\(([^)]+)\)/);
   if (m) return { url: route.replace(/:[a-zA-Z_]+\([^)]+\)/, m[2].split('|')[0]), covered: true };
-  if (route.includes(':')) return { url: null, covered: false, why: 'takes a parameter with no declared value set' };
+  if (Object.prototype.hasOwnProperty.call(SAMPLES, route)) {
+    return { url: route.replace(/:[a-zA-Z_]+/, SAMPLES[route]), covered: true, sampled: true };
+  }
+  if (route.includes(':')) return { url: null, covered: false, why: 'takes a parameter with no declared value set, and no SAMPLES entry' };
   return { url: route, covered: true };
 }
 
@@ -124,8 +139,19 @@ async function pool(items, worker, width) {
     console.log(`\n  UNEVALUABLE — nothing is listening on ${BASE}.`);
     console.log(`  ${testable.length} routes were NOT checked. This is not a pass; it is an absence of evidence.`);
     console.log(`  Start the server and run again:  node server.js\n`);
-    console.log(`${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing (route execution UNEVALUABLE)`);
-    process.exit(failures === 0 ? 0 : 1);
+    console.log(`${failures === 0 ? 'UNEVALUABLE' : 'FAIL'} — ${failures} failing, and the live routes were NOT checked`);
+  /* EXIT 3 = UNEVALUABLE, and it is not the same thing as PASS.
+   *
+   * This branch is reached when the evidence could not be gathered — nothing is
+   * listening, so the live checks did not run. The file's own output already said
+   * so in words. The EXIT CODE said 0, and `test/run.js` reads only the exit
+   * code, so the summary line counted this suite among the passes: "121/121
+   * suites passed" while four suites had checked nothing.
+   *
+   * That is the one merge this project forbids everywhere else — PASS, BLOCKED
+   * and UNEVALUABLE are three outcomes, never two. The runner now counts 3
+   * separately and refuses to call it a pass. */
+    process.exit(failures === 0 ? 3 : 1);
   }
 
   const results = await pool(testable.map((p) => p.url), hit, CONCURRENCY);

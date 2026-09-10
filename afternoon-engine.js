@@ -722,7 +722,23 @@ class AfternoonEngine {
 
     const mult   = ltp / pos.entryPrice;
     const pnlPct = ((mult - 1) * 100).toFixed(1);
+    /* The GROSS mark. Kept under its original name so nothing that already reads
+       pos.pnlAbs changes meaning underneath it. */
     const pnlAbs = ((mult - 1) * pos.deployed).toFixed(0);
+    /* And the number the operator is actually asking for.
+       `pos.pnlAbs` is displayed as this position's P&L, and it is read as "what I
+       get if I exit now" — which is net of the round trip. Showing gross there
+       overstates every open position by the charge, and it overstates it most
+       exactly when the position is small and the decision is closest. Same
+       reasoning as the realised path in _exit(); see the note there. */
+    const _mtmQty = Number(pos.quantity)
+      || (Number(pos.lots) > 0 && Number(this.lotSize) > 0 ? Number(pos.lots) * Number(this.lotSize) : null);
+    let _mtmCharges = null;
+    if (_mtmQty && Number.isFinite(pos.entryPrice) && Number.isFinite(ltp)) {
+      try { _mtmCharges = roundTripCharges(pos.entryPrice, ltp, _mtmQty).total; }
+      catch (_) { _mtmCharges = null; }
+    }
+    const pnlAbsNet = _mtmCharges === null ? null : ((mult - 1) * pos.deployed - _mtmCharges).toFixed(0);
 
     // Target hit
     if (mult >= this.targetMult) {
@@ -754,6 +770,13 @@ class AfternoonEngine {
     pos.mult   = mult.toFixed(3);
     pos.pnlPct = pnlPct;
     pos.pnlAbs = pnlAbs;
+    /* null when the contract count could not be resolved — an unknown charge is
+       not a zero charge, and a reader must be able to tell the two apart. */
+    pos.pnlAbsNet = pnlAbsNet;
+    pos.mtmCharges = _mtmCharges === null ? null : +_mtmCharges.toFixed(2);
+    pos.pnlBasis = _mtmCharges === null
+      ? 'pnlAbs is GROSS; charges could not be computed'
+      : 'pnlAbs is GROSS, pnlAbsNet is net of the round trip';
     this.setOpenPosition(pos);
   }
 
@@ -795,7 +818,22 @@ class AfternoonEngine {
 
     const mult   = exitPrice / pos.entryPrice;
     const pnlPct = ((mult - 1) * 100).toFixed(1);
-    const pnlAbs = ((mult - 1) * pos.deployed).toFixed(0);
+    const grossAbs = (mult - 1) * pos.deployed;
+
+    /* Charges applied at the point the P&L is BOOKED, not only in the entry-time
+       edge guard. See the long note at the equivalent site in execution-engine.js:
+       recordTradeResult compounds this number into persisted equity, so a gross
+       figure makes the paper equity curve drift upward by the charge on every
+       round trip. An uncomputable charge is null, and the row says GROSS. */
+    const qty = Number(pos.quantity)
+      || (Number(pos.lots) > 0 && Number(this.lotSize) > 0 ? Number(pos.lots) * Number(this.lotSize) : null);
+    let charges = null;
+    if (qty && Number.isFinite(pos.entryPrice) && Number.isFinite(exitPrice)) {
+      try { charges = roundTripCharges(pos.entryPrice, exitPrice, qty).total; }
+      catch (e) { charges = null; console.warn(`[${this.instrumentName}-AFT] charge calculation failed: ${e.message}`); }
+    }
+    const netAbs = charges === null ? grossAbs : (grossAbs - charges);
+    const pnlAbs = netAbs.toFixed(0);
 
     const closed = {
       ...pos,
@@ -805,6 +843,9 @@ class AfternoonEngine {
       finalMult:   mult.toFixed(3),
       finalPnlPct: pnlPct,
       finalPnlAbs: pnlAbs,
+      grossPnlAbs: grossAbs.toFixed(0),
+      charges:     charges === null ? null : +charges.toFixed(2),
+      pnlBasis:    charges === null ? 'GROSS — charges could not be computed' : 'NET of charges',
       status:      reason
     };
 
@@ -819,8 +860,12 @@ class AfternoonEngine {
     // Update equity + streaks
     this.recordTradeResult({ pnl: parseFloat(pnlAbs) });
 
-    const emoji = mult >= 1 ? '✅' : '❌';
-    console.log(`[${this.instrumentName}-AFT] ${emoji} EXIT ${reason} | ${pos.signal} ${pos.strike}${pos.type} | ${mult.toFixed(2)}x | ${pnlPct}% | ₹${pnlAbs}`);
+    /* The tick mark follows the NET result. A trade that moved +1% and paid 1.4%
+       in charges is a loss, and logging it with a tick is how a losing strategy
+       reads as a winning one in the scrollback. */
+    const emoji = netAbs >= 0 ? '✅' : '❌';
+    const chTxt = charges === null ? ' | charges UNKNOWN' : ` | charges ₹${charges.toFixed(0)}`;
+    console.log(`[${this.instrumentName}-AFT] ${emoji} EXIT ${reason} | ${pos.signal} ${pos.strike}${pos.type} | ${mult.toFixed(2)}x | ${pnlPct}% | net ₹${pnlAbs}${chTxt}`);
 
     // Notify server for telegram alert
     if (this.onTradeEvent) {

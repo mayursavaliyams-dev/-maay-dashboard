@@ -33,7 +33,23 @@ input[type=number]{width:78px;text-align:center;font-family:var(--font-num);}
 .note b{color:var(--text);}
 .counts{display:flex;gap:var(--sp-4);flex-wrap:wrap;font-size:var(--fs-sm);color:var(--muted);margin-bottom:var(--sp-3);}
 .counts b{color:var(--text);font-family:var(--font-num);}
-.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);}
+/* The horizontal scroll must be VISIBLE.
+   This container already scrolled, and that was the whole defect: the last
+   columns — Sell Plan among them — sat past the right edge with nothing on
+   screen to say so, so a reader concluded the data was missing rather than
+   off-screen. Measured 2026-09-10 at 2560px: the row was 3590px wide and SEVEN
+   columns were cut. Trimming repeated boilerplate into tooltips brought that
+   down, but a wider dataset will overflow again, and a silent cut is the thing
+   being fixed — not this particular overflow. */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);
+  scrollbar-width:thin;scrollbar-color:var(--info) transparent;}
+.tbl-wrap::-webkit-scrollbar{height:10px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--info);border-radius:5px}
+.tbl-wrap::-webkit-scrollbar-track{background:rgba(255,255,255,.06)}
+/* A fade at the right edge, shown only while there is something past it. */
+.tbl-wrap.more{position:relative}
+.tbl-wrap.more::after{content:'';position:sticky;float:right;top:0;right:0;width:46px;height:100%;
+  pointer-events:none;background:linear-gradient(90deg,transparent,var(--panel));}
 table{width:100%;border-collapse:collapse;}
 th{position:sticky;top:0;background:var(--panel2);font-size:var(--fs-xs);font-weight:700;letter-spacing:.05em;
   text-transform:uppercase;color:var(--muted);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--border);
@@ -75,6 +91,18 @@ tbody tr{cursor:pointer;}
 </style>
 </head>
 <body>
+
+<!-- Added 2026-09-09. This page finds lows. Whether ACTING on them makes money is
+     a separate question, and it has now been measured over 38 days of one-minute
+     option candles: it does not. The answer belongs next to the signals rather
+     than in a document, because this is the page someone would act from. One line,
+     because the page is already tight against its no-scroll budget. -->
+<div style="margin:8px 12px 0;padding:8px 12px;border-radius:8px;font-size:.84rem;line-height:1.5;
+            border:1px solid rgba(255,84,112,.32);background:rgba(255,84,112,.09);color:#ffc8d1">
+  <b>Buying these lows was measured and it loses.</b> 38 days, 4.29M option candles, real costs:
+  net <b>−₹33.5 per trade</b> at ₹20/order. Gross is positive (+₹24.9) and charges take all of it.
+  <a href="/buylow-research.html" style="color:#ffd8de;font-weight:900">See the measurement →</a>
+</div>
 
 <header class="topbar">
   <div class="brand">Buy Low → Sell High</div>
@@ -202,10 +230,8 @@ tbody tr{cursor:pointer;}
           <th title="Same-strike CE/PE change-OI values used for OI Mix. Shows CE ΔOI / PE ΔOI and source.">OI Analysis</th>
           <th title="Research-only bounce score from past intraday range, low proximity and distance above low. Not calibrated.">Past PoP</th>
           <th title="TRUE means high happened after low today. PENDING means the current low is newer than the high.">Truth</th>
-          <th title="Per-row contribution to visible Low→High accuracy: TRUE=100%, PENDING=0%, UNKNOWN excluded.">Accuracy</th>
           <th title="Paper/research sell-high ladder: 40%, 70%, and 90% recovery toward day high.">Sell Plan</th>
-          <th>Day range ₹/lot</th>
-          <th>Day range</th>
+          <th title="One lot of the day's whole low-to-high move, in rupees. Hover a cell for the raw range and what share of the premium it is.">Day range ₹/lot</th>
         </tr>
       </thead>
       <tbody id="tb"><tr><td colspan="8"><div class="tok-loading"><b>Loading…</b></div></td></tr></tbody>
@@ -220,7 +246,18 @@ let SORT = 'gainPct', ROWS = [];
 const $ = id => document.getElementById(id);
 const fmtN = v => Number(v).toLocaleString('en-IN');
 const DASH = '<span class="tok-dash"></span>';
-const fmtSigned = v => v == null || !isFinite(Number(v)) ? '—' : (Number(v) > 0 ? '+' : '') + fmtN(Math.round(Number(v)));
+/* Change-OI runs to eight digits — `+42,55,760` is both wide and hard to read at
+   a glance. Thousands and lakhs on screen, the exact figure in the cell's own
+   tooltip. `null` still renders as an em dash and a real 0 still renders as 0:
+   an OI the feed did not supply is not an OI that did not change. */
+const fmtSigned = v => {
+  if (v == null || !isFinite(Number(v))) return '—';
+  const n = Number(v), sign = n > 0 ? '+' : n < 0 ? '−' : '';
+  const a = Math.abs(n);
+  if (a >= 100000) return sign + (a / 100000).toFixed(a >= 1000000 ? 0 : 1) + 'L';
+  if (a >= 1000) return sign + (a / 1000).toFixed(1) + 'k';
+  return sign + fmtN(Math.round(a));
+};
 /* Lot from the registry only. Unknown lot ⇒ the rupee column is withheld, never
    filled with a literal — a per-lot figure built on a guessed contract size is a
    fabricated number wearing a currency symbol. */
@@ -384,6 +421,7 @@ function render(){
       <td>${r.perLot!=null ? '₹'+fmtN(Math.round(r.perLot)) : DASH}</td>
       <td style="color:var(--faint)">${r.low!=null?r.low:'—'} – ${r.high!=null?r.high:'—'}</td>
     </tr>`).join('');
+  markOverflow();   // column widths depend on the data, so re-check every repaint
 }
 
 /* ── "At the low now" ────────────────────────────────────────────────────────
@@ -546,15 +584,16 @@ function renderNow(){
                Coloured, but the number is always spelled out — colour alone is
                not a statement. */
             const cls = k >= 70 ? 'buy' : k >= 40 ? '' : 'sell';
-            return ` <span class="t ${cls}">${k}% edge</span>`;
+            /* Kept as a bare number: the word "edge" repeats on every row and
+               the tooltip already spells the whole sentence out. */
+            return ` <span class="t ${cls}">${k}%</span>`;
           })()}</td>
       <td class="gain">${r.pos}%</td>
       <td class="${r.buyStartStatus === 'START' || r.buyStartStatus === 'STRONG_START' ? 'gain' : r.buyStartStatus === 'AVOID' ? 'sell' : r.buyStartStatus === 'WATCH' ? '' : 'rank'}" title="${r.buyStartReason || 'Research-only buy-start gate.'}">
         ${r.buyStartStatus || 'WAIT'}<span class="t">${r.buyStartProbability != null ? r.buyStartProbability + '%' : ''}</span>
       </td>
-      <td class="${r.retest && r.retest.retestStatus === 'HELD_LOW' ? 'gain' : r.retest && r.retest.retestStatus === 'FAILED_LOW' ? 'sell' : 'rank'}" title="${r.retest && r.retest.retestReason || 'Tick-path retest status.'}">
+      <td class="${r.retest && r.retest.retestStatus === 'HELD_LOW' ? 'gain' : r.retest && r.retest.retestStatus === 'FAILED_LOW' ? 'sell' : 'rank'}" title="${(r.retest && r.retest.entryZone ? `entry zone ₹${r.retest.entryZone.low}-${r.retest.entryZone.high} \u00b7 ` : '') + (r.retest && r.retest.retestReason || 'Tick-path retest status.')}">
         ${r.retest && r.retest.retestStatus || 'UNKNOWN'}
-        <span class="t">${r.retest && r.retest.entryZone ? `zone ₹${r.retest.entryZone.low}-${r.retest.entryZone.high}` : ''}</span>
       </td>
       <td class="${r.researchOutcome && /TARGET/.test(r.researchOutcome.status || '') ? 'gain' : r.researchOutcome && /STOP|FAILED/.test(r.researchOutcome.status || '') ? 'sell' : 'rank'}" title="${r.researchOutcome && r.researchOutcome.reason || 'Paper outcome tracker.'}">
         ${r.researchOutcome && r.researchOutcome.status || '—'}
@@ -562,21 +601,26 @@ function renderNow(){
       <td class="${r.setupStatus === 'READY' ? 'gain' : r.setupStatus === 'AVOID' ? 'sell' : 'rank'}" title="${r.setupReason || 'Research setup score.'}">
         ${r.setupStatus || 'WAIT'}<span class="t">${r.setupScore != null ? r.setupScore + '%' : ''}</span>
       </td>
-      <td title="${[r.priceFreshness && r.priceFreshness.reason, r.oiFreshness && r.oiFreshness.reason, r.liquidity && r.liquidity.reason].filter(Boolean).join(' · ')}">
+      <td title="${(r.liquidity && r.liquidity.spreadPct != null ? r.liquidity.spreadPct + '% spread \u00b7 ' : 'spread unknown \u00b7 ') + [r.priceFreshness && r.priceFreshness.reason, r.oiFreshness && r.oiFreshness.reason, r.liquidity && r.liquidity.reason].filter(Boolean).join(' \u00b7 ')}">
         ${(r.priceFreshness && r.priceFreshness.status) || 'UNKNOWN'} / ${(r.liquidity && r.liquidity.status) || 'UNKNOWN'}
-        <span class="t">${r.liquidity && r.liquidity.spreadPct != null ? r.liquidity.spreadPct + '% spread' : 'spread unknown'}</span>
       </td>
       <td class="${r.oiMix === 'SUPPORT' ? 'gain' : r.oiMix === 'CONFLICT' ? 'sell' : 'rank'}" title="${r.oiMixReason || 'Same-strike CE/PE change-OI mix.'}">${r.oiMix || 'UNKNOWN'}</td>
-      <td title="${(r.oiAnalysis && r.oiAnalysis.note) || r.oiMixReason || 'Same-strike CE/PE change-OI analysis.'}">
+      <td title="exact: CE ${(r.oiAnalysis && r.oiAnalysis.ceChangeOI) ?? '\u2014'} / PE ${(r.oiAnalysis && r.oiAnalysis.peChangeOI) ?? '\u2014'} \u00b7 source: ${(r.oiAnalysis && r.oiAnalysis.source) || 'none'} \u00b7 ${(r.oiAnalysis && r.oiAnalysis.note) || r.oiMixReason || 'Same-strike CE/PE change-OI analysis.'}">
         CE ${fmtSigned(r.oiAnalysis && r.oiAnalysis.ceChangeOI)} / PE ${fmtSigned(r.oiAnalysis && r.oiAnalysis.peChangeOI)}
-        <span class="t">${(r.oiAnalysis && r.oiAnalysis.source) || 'none'}</span>
       </td>
       <td class="${r.bouncePoP >= 65 ? 'gain' : ''}" title="${r.popReason || 'Research-only bounce score from past intraday range and low proximity.'}">${r.bouncePoP != null ? r.bouncePoP + '%' : DASH}</td>
-      <td class="${r.lowHighTruth === 'TRUE' ? 'gain' : r.lowHighTruth === 'PENDING' ? '' : 'rank'}" title="${r.truthReason || 'Low-to-high path verification.'}">${r.lowHighTruth || 'UNKNOWN'}</td>
-      <td class="${r.lowHighAccuracyPct === 100 ? 'gain' : r.lowHighAccuracyPct === 0 ? '' : 'rank'}" title="${r.accuracyReason || 'Visible Low→High accuracy contribution.'}">${r.lowHighAccuracyPct == null ? DASH : r.lowHighAccuracyPct + '%'}</td>
+      <!-- The truth state and the accuracy it contributes, in one cell.
+           A previous edit merged the two columns and kept only the REASON in the
+           tooltip, which dropped the per-row percentage from the page while
+           server.js:10805 still computed and sent it — a field shipped to the
+           client that nothing rendered. The merge is kept; the number is back
+           beside the state, because "TRUE" and "TRUE · 100%" answer different
+           questions and only the second says what this row put into the
+           denominator. -->
+      <td class="${r.lowHighTruth === 'TRUE' ? 'gain' : r.lowHighTruth === 'PENDING' ? '' : 'rank'}" title="${[r.truthReason, r.accuracyReason].filter(Boolean).join(' \u00b7 ') || 'Low-to-high path verification.'}">${r.lowHighTruth || 'UNKNOWN'}<span class="t">${r.lowHighAccuracyPct == null ? '' : ' · ' + r.lowHighAccuracyPct + '%'}</span></td>
       <td title="${r.sellPlan ? `${r.sellPlan.basis}; stop ${r.sellPlan.stop}; R:R ${r.sellPlan.rewardRisk}` : 'Sell-high ladder unavailable.'}">
-        ${r.sellPlan ? `₹${r.sellPlan.target1} / ₹${r.sellPlan.target2} / ₹${r.sellPlan.finalTarget}` : DASH}
-        <span class="t">${r.sellPlan && r.sellPlan.rewardRisk != null ? 'R:R ' + r.sellPlan.rewardRisk : ''}${
+        ${r.sellPlan ? `₹${r.sellPlan.target1}/${r.sellPlan.target2}/${r.sellPlan.finalTarget}` : DASH}
+        <span class="t">${
           /* A caveated R:R must not read like a clean one. The rows this page
              selects for sit AT their low, which is exactly where the 2%-below-low
              stop turns into a 30:1 ratio — the best-looking number on the board
@@ -584,13 +628,26 @@ function renderNow(){
           r.sellPlan && r.sellPlan.rrCaveat
             ? ' <span class="tok-badge tok-unknown" title="'
               + String(r.sellPlan.rrCaveat).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-              + '">noise stop</span>'
+              + '">⚠ stop</span>'
             : ''}</span>
       </td>
-      <td>${r.perLot != null ? '₹'+fmtN(Math.round(r.perLot)) : DASH}</td>
-      <td style="color:var(--faint)">${r.low} – ${r.high} · ${r.rangePct}%</td>
+      <td title="day range ₹${r.low} – ₹${r.high} (${r.rangePct}% of premium)">${r.perLot != null ? '₹'+fmtN(Math.round(r.perLot)) : DASH}</td>
     </tr>`).join('');
+  markOverflow();   // column widths depend on the data, so re-check every repaint
 }
+
+/* Toggle the edge fade only while something is actually past the right edge.
+   A permanent fade would say "there is more" on a table that fits, which is the
+   same class of lie as a permanent 0%. Re-checked on resize and after each
+   repaint, because the column widths depend on the data. */
+function markOverflow() {
+  for (const w of document.querySelectorAll('.tbl-wrap')) {
+    const more = w.scrollWidth > w.clientWidth + 2 && w.scrollLeft + w.clientWidth < w.scrollWidth - 2;
+    w.classList.toggle('more', more);
+  }
+}
+addEventListener('resize', markOverflow);
+addEventListener('scroll', markOverflow, true);
 
 function openStrike(inst, strike, type){
   window.open(`/strike-history.html?inst=${encodeURIComponent(inst)}&strike=${strike}&type=${type}&focus=highlow`,

@@ -88,8 +88,32 @@ class GammaBlastEngine {
     this._lastDetect = {};       // inst -> last detector snapshot (for status)
     this._tradesToday = {};      // inst -> count today
     this._day = null;
-    this._tradesFile = require('path').join(__dirname, 'data', 'gamma-blast-trades.json');
+    const { dataPath } = require('./data-paths.js');
+    this._tradesFile = dataPath('gamma-blast-trades.json', 'GAMMA_BLAST_TRADES_FILE');
+    /* OPEN positions get their own file, and until 2026-09-08 they had none.
+     *
+     * A record reached `_allTrades` only on CLOSE. `_open` was a plain Map with no
+     * load and no save, so a restart with a position open meant that position was
+     * never resumed, never closed, and NEVER APPEARED IN THE LEDGER AT ALL — and
+     * this ledger is the entire evidence base for a strategy that cannot be
+     * backtested. Every win rate and expectancy computed from it was therefore
+     * drawn from the subset of trades that happened to close before a restart.
+     * Restarts are not random with respect to outcome — a crash mid-move, a
+     * redeploy after a bad session — so that is survivorship bias, not noise.
+     *
+     * The pattern already existed one module away: agents-engine.js:275,
+     * `this._loadOpen(); // condors hold across days → survive restarts`. */
+    /* Opt-in, for the same reason low-signal and bounce are: two suites construct
+       this engine in one process, and a shared open book means the second
+       restores whatever the first left open. Production has exactly one instance
+       and server.js names the file; a test that does not ask for durability does
+       not silently get shared state. The TRADE ledger above is unconditional and
+       predates this — it is the forward-test record and losing it loses the
+       experiment — but the OPEN book is per-session state and behaves like one. */
+    this._openFile = cfg.openFile
+      || (cfg.persistOpen === true ? dataPath('gamma-blast-open.json', 'GAMMA_BLAST_OPEN_FILE') : null);
     this._allTrades = this._loadTrades();
+    if (this._openFile) this._loadOpen();
     this.onTrade = null;         // (event, data) => void   event: 'open' | 'close'
   }
 
@@ -112,6 +136,31 @@ class GammaBlastEngine {
       return [];
     }
   }
+  /* The open book is restored, never invented. A corrupt file leaves `_open`
+     empty AND says so loudly — silently resuming a half-read position would be
+     worse than starting flat, because the engine would manage a position whose
+     entry price it is not sure of. */
+  _loadOpen() {
+    if (!this._openFile) return;
+    try {
+      const rows = safeWrite.readJsonSync(this._openFile, {
+        fallback: [],
+        onRecover: (reason, bak) => console.warn(`[gamma-blast] open book was corrupt (${reason}); recovered from ${bak}.`),
+      });
+      const list = Array.isArray(rows) ? rows : [];
+      for (const p of list) if (p && p.inst) this._open.set(p.inst, p);
+      if (list.length) console.log(`[gamma-blast] restored ${list.length} open position(s) across a restart`);
+    } catch (e) {
+      console.error(`[gamma-blast] OPEN BOOK UNREADABLE: ${e.message} — starting with no open positions.`);
+      console.error('[gamma-blast] Any position that was open is now unmanaged. It will not be closed by this engine.');
+    }
+  }
+  _saveOpen() {
+    if (!this._openFile) return;
+    try { safeWrite.writeJsonSync(this._openFile, [...this._open.values()], { backup: true }); }
+    catch (e) { this._lastSaveError = `open: ${e.message}`; console.error(`[gamma-blast] open book save failed: ${e.message}`); }
+  }
+
   _saveTrades() {
     if (this._ledgerCorrupt) return;
     try { safeWrite.writeJsonSync(this._tradesFile, this._allTrades.slice(-5000), { backup: true }); this._lastSaveError = null; }
@@ -157,6 +206,7 @@ class GammaBlastEngine {
       openMins: istMins, expiry: det.expiry, score: det.score, level: det.level,
     };
     this._open.set(inst, position);
+    this._saveOpen();          // before the hook: a throw there must not lose the entry
     this._tradesToday[inst] = (this._tradesToday[inst] || 0) + 1;
     if (this.onTrade) try { this.onTrade('open', position); } catch (_) {}
   }
@@ -223,6 +273,7 @@ class GammaBlastEngine {
       calcVersion, lotSource, pnlLegacy,
     };
     this._open.delete(inst);
+    this._saveOpen();
     this._closed.push(rec);
     this._allTrades.push(rec);
     this._saveTrades();

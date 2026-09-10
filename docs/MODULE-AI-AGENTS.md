@@ -35,14 +35,32 @@ index when everything lines up, booking profit at target.
 
 The executor now runs TWO plays, and the profitable one leads:
 
-- **RANGE CONDOR (the edge)** — defined-risk iron condor (shorts ATM±2 strikes,
-  wings ±4), the structure the 600-day backtest validated (81% win, capped
-  tail). Gated by its own transparent `rangeGate`: NO directional signal (quiet
-  market), **IVP ≥ 50** (sell only rich premium — the Tier-1 filter that ~doubled
-  net/trade in backtest), event-risk < 50, VIX < 20, 1/day/inst. Managed by
+- **RANGE CONDOR (NOT a validated edge — see below)** — defined-risk iron condor
+  (shorts ATM±2 strikes, wings ±4). This used to say *"the structure the 600-day
+  backtest validated (81% win, capped tail)"*. **Withdrawn 2026-09-08:** that
+  backtest chooses strikes from the day's close and collapses to PF 0.55 once the
+  look-ahead is removed (docs/REVIEW-selling-edge-invalidated.md), and it tested a
+  naked strangle — **the condor structure has never been backtested at all.** What
+  is defensible about it is the *shape*: the wings cap the tail, which the naked
+  strangle does not. That is a risk property, not an edge. Gated by its own
+  transparent `rangeGate`: NO directional signal (quiet market), **IVP ≥ 50**,
+  event-risk < 50, VIX < 20, 1/day/inst. Managed by
   credit capture: book at 50% of credit, stop if cost-to-close ≥ 1.6× credit,
   close on expiry day. Multi-day hold — open positions persist to
   `data/ai-agents-open.json` and survive restarts.
+
+  > **The IVP ≥ 50 threshold: WITHDRAWN as a measured result, 2026-09-08.**
+  > This document and `docs/SIGNAL-ENGINE-ROADMAP.md` both justified it as *"the
+  > Tier-1 filter that ~doubled net/trade in backtest"*. That backtest is
+  > `bt-strangle-regime.js`, which chooses its strikes from the day's **closing**
+  > price and then trades them at the **same day's open** — the same look-ahead
+  > that voided `bt-strategies.js` and `bt-strangle-costs.js`. It is now marked
+  > VOID in its own header.
+  >
+  > The threshold is **live**: `agents-engine.js:259` sets `ivpMinSell = 50` and
+  > `AI_AGENTS_ENABLED` is true. Selling only when premium is rich remains a
+  > perfectly defensible prior — it is what the variance-risk-premium literature
+  > would suggest. It is not a number this repository measured.
 - **DIR BUY (rare)** — unchanged high bar (prob ≥ 65%) plus a new IVP ≤ 70
   check: never buy rich premium (the classic retail bleed).
 - **Self-learning loop** — every closed directional trade teaches

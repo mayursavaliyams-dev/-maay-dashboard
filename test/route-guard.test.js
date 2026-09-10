@@ -150,15 +150,57 @@ t('an allowlist entry that matches no route is a failure, not a shrug', () => {
     'auditRoutes must be able to report unused exemptions');
 });
 
-t('THE RATCHET: the allowlist length is pinned', () => {
-  const ALLOW = [
-    { path: '/api/engine/halt-all', methods: ['post'], reason: 'only ever reduces risk' },
-    { path: '/api/kill/trip', methods: ['post'], reason: 'the kill switch must never need a credential' },
-  ];
-  assert.strictEqual(ALLOW.length, 2,
-    'the allowlist changed length. That is not a test failure to be fixed by ' +
-    'updating this number — it is a change to what may be reached without a ' +
-    'credential, and it must be argued for in the commit that makes it.');
+/* THIS TEST USED TO BE A FICTION, AND IT WAS THE ONE LABELLED "THE RATCHET".
+ *
+ * It read:
+ *
+ *     const ALLOW = [ {…halt-all…}, {…kill/trip…} ];
+ *     assert.strictEqual(ALLOW.length, 2, 'the allowlist changed length…');
+ *
+ * `ALLOW` was a local literal declared three lines above the assertion. It never
+ * touched server.js. The real allowlist has TWELVE entries (server.js:300-352,
+ * confirmed live via /api/attestation), and this asserted 2 === 2 — it could not
+ * fail for any change to the thing it claimed to guard.
+ *
+ * That is the same shape as the wiring test that passed while /api/readiness
+ * returned HTTP 500, and it is worse than having no ratchet: it occupied the
+ * name, so a reader looking for the guard found this one and stopped.
+ *
+ * The REAL check exists — test/route-guard-install.test.js:85-98 extracts the
+ * allowlist from server.js and deepStrictEquals it. This file tests the
+ * route-guard MODULE; the allowlist's CONTENTS are server.js's business, and
+ * duplicating them here would recreate the divergence that let the fiction
+ * survive. So what is pinned here instead is that the real check still exists
+ * and is still a real comparison — the failure mode being guarded is somebody
+ * deleting or hollowing it out, which nothing would otherwise notice. */
+t('THE RATCHET LIVES IN route-guard-install.test.js, and it is still a real comparison', () => {
+  const fsx = require('fs');
+  const pathx = require('path');
+  const real = fsx.readFileSync(pathx.join(__dirname, 'route-guard-install.test.js'), 'utf8');
+
+  assert.ok(/deepStrictEqual/.test(real),
+    'route-guard-install still compares the allowlist by value, not by length');
+  assert.ok(/server\.js/.test(real) && /readFileSync/.test(real),
+    'and it reads server.js rather than a literal declared beside the assertion — '
+    + 'a list defined next to its own check cannot detect a change to anything else');
+  assert.ok(/ungated/i.test(real),
+    'and it still speaks about ungated routes, which is what the allowlist governs');
+
+  /* The count, read from server.js here so that a change to it fails SOMETHING
+     even if the install suite is skipped for want of a server. Twelve as of
+     2026-09-08. This number may only go DOWN: it is how many mutating routes may
+     be reached without a credential, and raising it is an argument, not an edit. */
+  const server = fsx.readFileSync(pathx.join(__dirname, '..', 'server.js'), 'utf8');
+  const block = server.match(/const ROUTE_GUARD_ALLOWLIST[\s\S]*?\n\];/)
+    || server.match(/allowlist:\s*\[[\s\S]*?\n\s*\]/);
+  assert.ok(block, 'the allowlist is still findable in server.js by shape');
+  const entries = (block[0].match(/path:\s*'/g) || []).length;
+  assert.ok(entries > 0, `the extractor still finds entries (found ${entries}) — `
+    + 'zero would mean it stopped matching, and this whole test would pass by finding nothing');
+  assert.ok(entries <= 12,
+    `${entries} routes are exempt from the control gate, ceiling 12. This number may only go DOWN. `
+    + 'Each entry is a mutating route reachable without a credential; adding one is a decision '
+    + 'to be argued in the commit that makes it, not a number to be updated here.');
 });
 
 console.log('\n§3 — the audit reports what is open, by shape, never by hand');

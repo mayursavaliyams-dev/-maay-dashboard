@@ -123,7 +123,7 @@ premium regime score**.
   (e) event-calendar blackout. **Smooth** the composite (moving average) so it
   doesn't whipsaw. Output: SELL-ON / REDUCE / STAND-DOWN + a 0-100 richness score.
 - **Why:** VRP is real but *inverts ~25% of days* (our SSRN finding) and the
-  IVP≥50 filter roughly doubled net/trade in backtest. Term-structure
+  ~~IVP≥50 filter roughly doubled net/trade in backtest.~~ **WITHDRAWN 2026-09-08 — that backtest (`bt-strangle-regime.js`) picks strikes from the day's close and trades them at the same day's open; it is marked VOID.** Term-structure
   backwardation is the classic "don't sell vol now" flag. **PCR-conditioned
   writing beat VIX-conditioned writing** (higher return, lower risk) in a Taiwan
   index-options study [ScienceDirect] — so PCR earns a first-class seat, not a

@@ -77,14 +77,47 @@ ok(/deep=1/.test(PAGE), 'the page asks for the deep payload');
 ok(/encodeURIComponent\(q\)/.test(PAGE), 'the query is encoded');
 ok(/\/api\/agents\/stock\?q=\$\{encodeURIComponent\(q\)\}&deep=1/.test(PAGE),
   'one request carries everything — the page does not fan out a call per panel');
-/* Two fetches, and only two. The invariant was never "one fetch"; it was that the
-   ANALYSIS is a single request rather than one per panel. Autocomplete is the
-   second, deliberately separate: it is a local in-memory search that costs the
-   broker nothing and must answer on every keystroke, while the analysis is an
-   expensive multi-source call made once per stock. Collapsing them would make
-   every keystroke expensive. */
-const fetches = (PAGE.match(/await fetch\(/g) || []).length;
-ok(fetches === 2, `two fetches in the page (${fetches}) — the analysis, and the autocomplete`);
+/* THE INVARIANT IS NOT A COUNT, AND COUNTING WAS THE WRONG PROXY FOR IT.
+ *
+ * This used to assert `fetches === 2`, with a comment that stated the real rule
+ * in its own first sentence: "the invariant was never 'one fetch'; it was that
+ * the ANALYSIS is a single request rather than one per panel."
+ *
+ * On 2026-09-08 the page gained an AI-agents tab with two calls of its own — a
+ * store read and a mutate/run — and the count assertion failed while the actual
+ * invariant was untouched. Neither new call is a per-panel analysis fetch. A test
+ * that fails for a change it does not care about trains people to edit the number,
+ * and the next time the number is edited it will be to accommodate the fan-out
+ * this test exists to prevent.
+ *
+ * So it now asserts the property. Every fetch in the page must be one of an
+ * ENUMERATED set of purposes: adding one means naming it here, which is the
+ * argument, rather than incrementing a total, which is not. */
+const fetchLines = PAGE.split('\n').filter((l) => /await fetch\(/.test(l));
+const PURPOSES = [
+  { re: /\/api\/agents\/stock\?q=/, why: 'the analysis — ONE multi-source call per stock, never one per panel' },
+  { re: /\/api\/stock\/search\?q=/, why: 'autocomplete — a local in-memory search, answers every keystroke, costs the broker nothing' },
+  { re: /\/api\/stock-agents/,        why: 'the agent store — read once when the Agents tab opens' },
+  { re: /fetch\(`\$\{API\}\$\{path\}`/, why: 'the agent mutate/run helper — one call, only on a button press' },
+];
+
+ok(fetchLines.length > 0, 'the page fetches something at all');
+const unaccounted = fetchLines.filter((l) => !PURPOSES.some((x) => x.re.test(l)));
+ok(unaccounted.length === 0,
+  `every fetch in the page is one of the ${PURPOSES.length} named purposes. Unaccounted: `
+  + (unaccounted.map((l) => l.trim().slice(0, 80)).join(' | ') || 'none')
+  + '. A new fetch must be NAMED here, not counted.');
+
+/* The rule the count was standing in for, tested directly: exactly one analysis
+   call. This is what a per-panel fan-out would break, and it is what the old
+   assertion could not distinguish from an unrelated new feature. */
+const analysisCalls = fetchLines.filter((l) => /\/api\/agents\/stock\?q=/.test(l)).length;
+ok(analysisCalls === 1,
+  `the analysis is fetched exactly once in the page (${analysisCalls}) — one request carries every panel`);
+
+/* And the expensive call must not be reachable from a keystroke handler. */
+ok(!/oninput[\s\S]{0,200}\/api\/agents\/stock/.test(PAGE),
+  'the analysis is not wired to an input event — autocomplete stays the cheap path');
 ok(/api\/stock\/search/.test(PAGE), 'the second is the local symbol search');
 ok((PAGE.match(/api\/agents\/stock/g) || []).length === 1,
   'and the analysis is still requested exactly once, not once per panel');

@@ -1,4 +1,34 @@
 // ============================================================================
+//  ⚠️  VOID — LOOK-AHEAD. DO NOT CITE THIS SCRIPT'S OUTPUT.
+//
+//  This is the backtest behind the "89%/81% win, PF 7.41" selling claim that
+//  strangle-engine.js, agents-engine.js, docs/056-USER-MANUAL.md and
+//  docs/SIGNAL-ENGINE-ROADMAP.md all quoted as validation.
+//
+//  THE DEFECT: `bt-lib.js:22` exposes `underlying` = UDiFF column 20 =
+//  `UndrlygPric` = the day's CLOSING level. This script reads it at `:45-47`
+//  (`const off = Math.round((day.underlying * OTM_PCT) / 50) * 50`).
+//  The strike is chosen from a price that will not exist for another 6.5 hours,
+//  and the position is then opened at the SAME day's open.
+//
+//  MEASURED WITH THE LOOK-AHEAD REMOVED: 88.4% → 46.5% win, profit factor
+//  7.41 → 0.55. A net loser. See docs/REVIEW-selling-edge-invalidated.md.
+//  `bt-validate.js` agrees independently: deflated Sharpe 0.9999 → 0.0008,
+//  verdict FAIL (likely overfit) — docs/002.
+//
+//  SECOND DEFECT: `bt-lib.js:16 LOT = 75`, measured wrong on 356 of 600 days
+//  (59.3%). Every rupee figure this produced is scaled by the wrong lot.
+//
+//  The JSON artefacts were renamed `…-VOID-lookahead.json` on discovery. The
+//  scripts were not, and for two months a reader who opened this file found a
+//  header describing a validated run. That is what this block fixes.
+//
+//  KEPT, NOT DELETED, deliberately: docs/104 re-ran the question without the
+//  look-ahead and found a real but much narrower result — weekly expiry-day
+//  selling, no stop, t = 2.50 over 303 expiries. Comparing the two is the only
+//  way to see what the bias was worth, and that comparison needs this file.
+// ============================================================================
+// ============================================================================
 //  bt-strangle-costs.js — COST-STRESS re-validation of the SHORT_STRANGLE.
 //
 //  Tier-1 #1 of the strategy-research roadmap. The deep-research finding (3-0
@@ -15,7 +45,8 @@
 //    so a seller collects less premium AND pays more to close.
 //  Charges (charges.js) are applied on top, on the nominal turnover.
 //
-//  Same data + same config as the validated run: ATM±1.5% legs, 2x leg stop,
+//  Same data + same config as the run that was BELIEVED validated (see the VOID
+//  banner above — it was not): ATM±1.5% legs, 2x leg stop,
 //  hold to expiry close, weekly re-entry, 5%-capital sizing, real NSE bhavcopy.
 // ============================================================================
 const fs = require('fs');
