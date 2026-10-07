@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Screener — ANTIGRAVITY PRO</title>
 <link rel="stylesheet" href="/css/tokens.css">
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <style>
   body{margin:0;background:#080d15;color:#dbe4f0;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
   /* The index ticker is a fixed 30px strip that shifts the page down with body
@@ -79,8 +79,8 @@
 
   <div class="chips" id="chips"></div>
   <div style="margin-bottom:8px;"><button id="fieldsToggle" class="chip" style="cursor:pointer;">📋 All fields / parameters ▾</button>
-    <span style="font-size:10.5px;color:#7c8aa0;margin-left:8px;">click any field to insert it into the query</span></div>
-  <div id="fieldsPanel" style="display:none;border:1px solid #24304a;border-radius:8px;background:#0b1119;padding:10px 12px;margin-bottom:10px;"></div>
+    <span style="font-size:10.5px;color:#8291a8;margin-left:8px;">click any field to insert it into the query</span></div>
+  <div id="fieldsPanel" style="display:none;border:1px solid #1a2536;border-radius:8px;background:#0d1420;padding:10px 12px;margin-bottom:10px;"></div>
   <div id="err" class="err" style="display:none"></div>
 
   <div class="verdicts">
@@ -92,13 +92,13 @@
 
   <div class="note" id="prov">Run a query to see where its numbers came from.</div>
 
-  <div id="btbox" style="display:none;border:1px solid #24304a;border-radius:8px;background:#0b1119;padding:9px 12px;margin-bottom:8px;">
+  <div id="btbox" style="display:none;border:1px solid #1a2536;border-radius:8px;background:#0d1420;padding:9px 12px;margin-bottom:8px;">
     <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;">
-      <span style="font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#7c8aa0;">Backtest</span>
+      <span style="font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#8291a8;">Backtest</span>
       <span id="btEdge" style="font-size:17px;font-weight:800;"></span>
-      <span id="btDetail" style="font-size:11.5px;color:#93a2b8;"></span>
+      <span id="btDetail" style="font-size:11.5px;color:#8291a8;"></span>
     </div>
-    <div id="btDates" style="font-size:10.5px;color:#7c8aa0;margin-top:5px;font-family:ui-monospace,Consolas,monospace;"></div>
+    <div id="btDates" style="font-size:10.5px;color:#8291a8;margin-top:5px;font-family:ui-monospace,Consolas,monospace;"></div>
     <div id="btLimits" style="font-size:10.5px;color:#8a7a4a;margin-top:6px;line-height:1.5;"></div>
   </div>
 
@@ -113,6 +113,7 @@
 </div>
 
 <script src="/js/fit.js" defer></script>
+<script src="/js/links.js"></script>
 <script>
 (function () {
   'use strict';
@@ -173,7 +174,7 @@
     groups.forEach(function (g) {
       if (!g[1].length) return;
       var h = document.createElement('div');
-      h.style.cssText = 'font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#7c8aa0;margin:6px 0 5px;';
+      h.style.cssText = 'font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#8291a8;margin:6px 0 5px;';
       h.textContent = g[0] + '  (' + g[1].length + ')';
       panel.appendChild(h);
       var row = document.createElement('div'); row.className = 'chips';
@@ -230,7 +231,7 @@
     }).join('') + '</tr>';
 
     if (!rows.length) {
-      $('tbody').innerHTML = '<tr><td colspan="' + cols.length + '" style="text-align:center;color:#5a6577;padding:26px">'
+      $('tbody').innerHTML = '<tr><td colspan="' + cols.length + '" style="text-align:center;color:#64748b;padding:26px">'
         + (tab === 'matched' ? 'No stock matched. That is an answer, not an error — check the Unevaluable count before trusting it.'
                              : 'Nothing was unevaluable: every stock had every field this query needed.')
         + '</td></tr>';
@@ -239,9 +240,9 @@
 
     $('tbody').innerHTML = rows.map(function (r) {
       return '<tr>' + cols.map(function (c) {
-        if (c === 'symbol') return '<td class="sym">' + (r.symbol || '') + '</td>';
+        if (c === 'symbol') return '<td class="sym">' + (window.agLinks ? agLinks.stock(r.symbol) : (r.symbol || '')) + '</td>';
         if (c === 'name') return '<td>' + (r.name || '') + '</td>';
-        if (c === 'missing') return '<td style="text-align:left;color:#fbbf24">' + (r.missing || []).join(', ') + '</td>';
+        if (c === 'missing') return '<td style="text-align:left;color:#ffc24b">' + (r.missing || []).join(', ') + '</td>';
         if (c === 'asOf') return '<td class="nul">' + (r.asOf ? r.asOf.slice(5, 16).replace('T', ' ') : '—') + '</td>';
         var v = fmt(r[c]);
         return v === null ? '<td class="nul">—</td>' : '<td>' + v + '</td>';
@@ -319,13 +320,13 @@
         /* null, not 0. A backtest reporting 0% on no observations is
            indistinguishable from one that measured no edge. */
         $('btEdge').textContent = 'no observations';
-        $('btEdge').style.color = '#8b97ab';
+        $('btEdge').style.color = '#8291a8';
         $('btDetail').textContent = 'the data does not reach far enough back for this horizon';
         $('btDates').textContent = '';
       } else {
         var e = a.edgePct;
         $('btEdge').textContent = (e > 0 ? '+' : '') + e + '% edge';
-        $('btEdge').style.color = e > 0 ? '#4ade80' : '#f87171';
+        $('btEdge').style.color = e > 0 ? '#26d0a0' : '#ff5470';
         $('btDetail').textContent = 'screen ' + a.meanPct + '% vs market ' + a.benchMeanPct + '%'
           + ' · win ' + a.winRatePct + '%'
           + ' · n=' + a.observations + ' over ' + a.datesWithForward + ' dates'

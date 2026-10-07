@@ -19,13 +19,11 @@ const StockExecutionEngine = require('./stock-engine');
 const EquityConnector      = require('./equity-connector');
 const { getStrategy, listStrategies } = require('./stock-backtest/strategies');
 const { cfgFromEnv }       = require('./stock-backtest/engine');
-const TelegramAlerter      = require('./telegram');
 const tokenMonitor         = require('./token-monitor');
 
 const STRATEGY = (process.env.STRATEGY || 'orb').toLowerCase();
 const strategy = getStrategy(STRATEGY);
 const stratCfg = cfgFromEnv();   // strategy params shared with backtest
-const telegram = new TelegramAlerter();
 
 const app = express();
 app.use(cors());
@@ -129,12 +127,8 @@ for (const sym of WATCHLIST) {
     getVwap:            () => state[sym].vwap,
     getVolume:          () => ({ last: state[sym].lastVol, avg: state[sym].avgVol }),
     getOpenPosition:    () => state[sym].openPosition,
-    setOpenPosition:    (p) => {
-      const wasOpen = !!state[sym].openPosition;
-      state[sym].openPosition = p;
-      if (p && !wasOpen) telegram.sendEntry(p);          // alert on new entry
-    },
-    pushClosedPosition: (p) => { state[sym].closedPositions.push(p); telegram.sendExit(p); },
+    setOpenPosition:    (p) => { state[sym].openPosition = p; },
+    pushClosedPosition: (p) => { state[sym].closedPositions.push(p); },
     incrementTrades:    () => { state[sym].tradesToday++; },
     getTradesToday:     () => state[sym].tradesToday,
     getMaxTrades:       () => parseInt(process.env.MAX_TRADES_PER_DAY || 3),
@@ -241,7 +235,6 @@ function checkHaltTransitions() {
     const r = engines[sym]._haltedReason;
     if (r && r !== _lastHalt[sym]) {
       console.warn(`[${sym}] halt → ${r}`);
-      telegram.sendHalt(sym, r);
     }
     _lastHalt[sym] = r;
   }
@@ -396,13 +389,6 @@ app.get('/api/risk', (_req, res) => {
 // Dhan token status (decoded JWT expiry).
 app.get('/api/token-status', (_req, res) => res.json(tokenMonitor.tokenStatus()));
 
-// Send a Telegram test message (verifies bot token + chat id).
-app.post('/api/telegram/test', async (_req, res) => {
-  if (!telegram.enabled) return res.json({ ok: false, error: 'telegram disabled (set TELEGRAM_ENABLED=true + token + chat id)' });
-  const r = await telegram.sendTest();
-  res.json({ ok: !!r.ok, result: r });
-});
-
 // Strategy config (read/patch) — applies to all engines.
 app.get('/api/strategy-config', (_req, res) => {
   res.json(engines[WATCHLIST[0]].getConfig());
@@ -465,7 +451,6 @@ setInterval(() => {
   try {
     fs.writeFileSync(path.join(DATA_DIR, `stock-eod-${day}.json`), JSON.stringify(s, null, 2));
     console.log(`[EOD ${day}] net ₹${s.totalPnl} | win ${s.overallWinRate}% — saved`);
-    telegram.sendEod(s);
   } catch (e) { console.warn('[EOD] write failed:', e.message); }
 }, 60 * 1000);
 
@@ -528,13 +513,8 @@ app.listen(PORT, '0.0.0.0', async () => {
   // Token expiry monitor (live mode only — paper has no broker token to track).
   tokenMonitor.startMonitor({
     paperMode: live.paperMode,
-    onWarn: (title, msg) => telegram.sendAlert(title, msg)
   });
 
-  if (telegram.enabled) {
-    telegram.sendAlert('🟢 Stock Bot Online',
-      `Mode: ${process.env.TRADE_MODE || 'paper'}\nStrategy: ${STRATEGY}\nWatchlist: ${WATCHLIST.join(', ')}`);
-  }
 });
 
 module.exports = app;

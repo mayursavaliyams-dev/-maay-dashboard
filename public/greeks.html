@@ -154,9 +154,9 @@ tbody tr:last-child td{border-bottom:none;}
 .chain-table th{position:sticky;top:0;z-index:2;background:var(--panel-3);}
 .chain-table tr.atm td{background:var(--amber-dim);}
 .atm-chip{font-size:.6rem;font-weight:800;padding:1px 5px;border-radius:99px;background:var(--amber);
-  color:#fff;margin-left:var(--s1);font-family:var(--ui);}
+  color:var(--text);margin-left:var(--s1);font-family:var(--ui);}
 :root[data-theme="dark"] .atm-chip,
-:root:not([data-theme="light"]) .atm-chip{color:#000;}
+:root:not([data-theme="light"]) .atm-chip{color:var(--text);}
 .add-btn{background:none;border:1px solid transparent;border-radius:5px;cursor:pointer;min-height:32px;
   padding:2px 6px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;}
 .add-btn.ce{color:var(--green);} .add-btn.pe{color:var(--red);}
@@ -175,12 +175,12 @@ details p b{color:var(--text);}
 @media (min-width:2560px){ html{font-size:18px;} .wrap,.layout{max-width:2800px;} }
 </style>
 </head>
-<body>
+<body  data-workspace="options">
 
 <header class="topbar">
   <div class="brand">Greeks → P&amp;L</div>
   <span class="chip" title="Research view. No orders can be placed from this page.">RESEARCH · READ-ONLY</span>
-  
+
 </header>
 
 <div class="controls">
@@ -277,6 +277,7 @@ details p b{color:var(--text);}
 </main>
 
 <script src="/js/instrument-meta.js"></script>
+<script src="/js/links.js"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════════
    STATE
@@ -789,9 +790,10 @@ $('pfCanvas').addEventListener('mouseleave', ()=>$('pfTip').classList.remove('sh
 
 renderLegs(); renderBoard(); renderScenarios(); drawPayoff();
 refreshAll();
+window.agLinks && agLinks.applyInstFromUrl({ select: 'instSel' });   // /greeks.html?inst=BANKNIFTY
 setInterval(refreshAll, 30000);
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

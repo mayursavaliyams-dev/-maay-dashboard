@@ -12,48 +12,50 @@
 'use strict';
 require('dotenv').config();
 
-const https = require('https');
 const registry = require('./instrument-registry.js');
 const { checkDrift, formatReport } = require('./registry-drift.js');
+const master = require('./dhan-contracts.js');
 
-const TOKEN = process.env.UPSTOX_ACCESS_TOKEN;
+/* THE BROKER THIS BOT ACTUALLY TRADES THROUGH.
+ *
+ * Until 2026-09-25 this file verified the registry against UPSTOX, months after the
+ * feed moved to Dhan (docs/181 §9). A registry that agrees with a broker the bot does
+ * not use is not a verified registry; it is a green light for the wrong exchange.
+ *
+ * Dhan publishes its whole contract master as a public CSV, so this check needs no
+ * token at all — which also removes the old failure where a missing token exited 2
+ * and nobody noticed the registry had gone unverified for the day. */
+const MAX_AGE_H = Number(process.env.PREFLIGHT_MASTER_MAX_AGE_H || 30);
 const c = (n, s) => `\x1b[${n}m${s}\x1b[0m`;
 
-function getJson(url) {
-  return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { Accept: 'application/json', Authorization: `Bearer ${TOKEN}` }, timeout: 15000 }, (res) => {
-      let d = '';
-      res.on('data', (x) => (d += x));
-      res.on('end', () => {
-        try {
-          const j = JSON.parse(d);
-          if (res.statusCode !== 200 || j.status !== 'success') return reject(new Error(`HTTP ${res.statusCode}: ${(j.errors && j.errors[0] && j.errors[0].message) || d.slice(0, 80)}`));
-          resolve(j);
-        } catch (e) { reject(new Error(`bad JSON (HTTP ${res.statusCode})`)); }
-      });
-    });
-    req.on('error', reject);
-    req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
-  });
-}
 
-const fetchContracts = async (inst) => {
-  const key = registry.catalog(inst).underlyingKey;
-  const j = await getJson(`https://api.upstox.com/v2/option/contract?instrument_key=${encodeURIComponent(key)}`);
-  return j.data;
-};
+/* The registry names an instrument the way the exchange does — NIFTY, BANKEX — and so
+   does Dhan's UNDERLYING_SYMBOL column, so no translation table is needed and none is
+   invented. An instrument the master does not carry returns no rows, which checkDrift
+   reports as "broker returned no contracts" rather than as agreement. */
+const fetchContracts = async (inst) => master.contracts(inst);
 
 (async () => {
   console.log(`\n${c(36, 'Instrument Registry — broker drift check')}`);
-  console.log(`  source     : Upstox GET /v2/option/contract`);
+  console.log(`  source     : Dhan contract master (${master.URL})`);
   console.log(`  registry   : verified ${registry.PROVENANCE.verifiedAt}`);
-  console.log(`  instruments: ${registry.allInstruments().join(', ')}\n`);
+  console.log(`  instruments: ${registry.allInstruments().join(', ')}`);
 
-  if (!TOKEN) {
-    console.log(c(33, '  ⚠ UPSTOX_ACCESS_TOKEN not set — cannot reach the broker.'));
-    console.log(c(33, '    The registry could NOT be verified. This is not a pass.\n'));
-    process.exit(2);
+  /* A STALE MASTER IS NOT A CHECK.
+     Lot sizes change on expiry weekends. Comparing today's registry against last
+     week's master would agree for the wrong reason, so the file is refreshed when it
+     is older than the allowance and the run is abandoned if it cannot be. */
+  let a = master.age();
+  if (!a.exists || a.hours === null || a.hours > MAX_AGE_H) {
+    console.log(`  master     : ${a.exists ? a.hours + 'h old' : 'absent'} — downloading a fresh one`);
+    try { a = await master.refresh(); }
+    catch (e) {
+      console.log(c(33, `\n  ⚠ could not download the contract master: ${e.message}`));
+      console.log(c(33, '    The registry could NOT be verified. This is not a pass.\n'));
+      process.exit(2);
+    }
   }
+  console.log(`  master     : ${a.builtAt} (${a.hours}h old, ${(a.bytes / 1e6).toFixed(1)} MB)\n`);
 
   let report;
   try {

@@ -102,34 +102,15 @@ async function anthropic() {
 
   if (r.status === null) return { name, vars, status: 'UNREACHABLE', detail: scrub(r.error), shape: shapeOf(key) };
   if (r.status === 200) return { name, vars, status: 'READY', detail: 'a real request succeeded', shape: shapeOf(key) };
-  return { name, vars, status: 'REJECTED', detail: `HTTP ${r.status} — ${jsonMsg(r.body)}`, shape: shapeOf(key) };
-}
-
-async function telegram() {
-  const name = 'Telegram — alert delivery';
-  const vars = ['TELEGRAM_ENABLED', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'];
-  const token = env('TELEGRAM_BOT_TOKEN');
-  const chat = env('TELEGRAM_CHAT_ID');
-  const on = String(env('TELEGRAM_ENABLED') || '').toLowerCase() === 'true';
-
-  if (!token) return { name, vars, status: 'ABSENT', detail: 'TELEGRAM_BOT_TOKEN is not set — every send returns DISABLED and is counted' };
-  if (!chat) return { name, vars, status: 'ABSENT', detail: 'a token without TELEGRAM_CHAT_ID has nowhere to send', shape: shapeOf(token) };
-  if (!on) return { name, vars, status: 'ABSENT', detail: 'token and chat are set but TELEGRAM_ENABLED is not "true"', shape: shapeOf(token) };
-
-  /* getMe proves the token. It does not prove the chat id, and this says so
-     rather than implying a message would arrive. */
-  const r = await post({ hostname: 'api.telegram.org', path: `/bot${token}/getMe`, method: 'GET' }, null);
-  if (r.status === null) return { name, vars, status: 'UNREACHABLE', detail: scrub(r.error), shape: shapeOf(token) };
-  if (r.status === 200) {
-    return { name, vars, status: 'READY', shape: shapeOf(token),
-             detail: 'the bot token is valid. NOTE: this does not prove TELEGRAM_CHAT_ID is right — '
-                   + 'only an actual send does. Use POST /api/alerts/test for that.' };
-  }
-  return { name, vars, status: 'REJECTED', detail: `HTTP ${r.status} — ${jsonMsg(r.body)}`, shape: shapeOf(token) };
+  /* A Claude subscription is not an API key. An operator who has only the former
+     should turn the integration off, not go looking for a replacement key. */
+  return { name, vars, status: 'REJECTED', shape: shapeOf(key),
+           detail: `HTTP ${r.status} — ${jsonMsg(r.body)} If you have no Anthropic API key (a Claude `
+                 + 'subscription is not one), set CLAUDE_AI_ENABLED=false instead.' };
 }
 
 async function upstox() {
-  const name = 'Upstox — the market feed';
+  const name = 'Upstox — market feed and account';
   const vars = ['UPSTOX_ACCESS_TOKEN', 'UPSTOX_API_KEY', 'UPSTOX_API_SECRET'];
   const token = env('UPSTOX_ACCESS_TOKEN');
   if (!token) return { name, vars, status: 'ABSENT', detail: 'UPSTOX_ACCESS_TOKEN is not set — no live chain, no live index quotes' };
@@ -144,9 +125,128 @@ async function upstox() {
       ? ' — but UPSTOX_API_KEY/SECRET are absent, so the token cannot be refreshed automatically and '
         + 'will need replacing by hand when it expires'
       : '';
-    return { name, vars, status: 'READY', detail: 'a real quote request succeeded' + extra, shape: shapeOf(token) };
+    /* THE QUOTE PROVES THE TOKEN. IT DOES NOT PROVE THE ACCOUNT.
+       Measured 2026-09-14: this check graded Upstox READY because the market-quote
+       endpoint returned 200 — while profile, funds, positions, holdings, the order
+       book and the trade book ALL returned HTTP 401, "permitted only when requested
+       from the static IP configured in your account". Reconciliation sat at
+       UNAVAILABLE and this file said READY. Presence is not readiness, again: a
+       credential that works for half its job is not ready for the other half.
+       So a second request is spent on an account endpoint, and both scopes are
+       reported and never merged into one word. */
+    const a = await post({ hostname: 'api.upstox.com', method: 'GET', path: '/v2/user/profile',
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` } }, null);
+    const account = classifyUpstoxAccount(a.status, a.body, a.error);
+    if (account.scope === 'READY') {
+      return { name, vars, status: 'READY', scopes: { data: 'READY', account: 'READY' },
+               detail: 'a real quote request and a real account request both succeeded' + extra,
+               shape: shapeOf(token) };
+    }
+    return { name, vars, status: account.scope, cause: account.cause,
+             scopes: { data: 'READY', account: account.scope },
+             detail: account.detail + extra, shape: shapeOf(token) };
   }
   return { name, vars, status: 'REJECTED', detail: `HTTP ${r.status} — ${jsonMsg(r.body)}`, shape: shapeOf(token) };
+}
+
+/* Pure, so the classification is testable without a network.
+   A static-IP refusal is REJECTED — the service answered and refused — but its
+   CAUSE is not the credential, and the one piece of advice this file prints for
+   REJECTED ("replace the value in .env") would send the operator to break a token
+   that works. So the cause is carried separately and the advice follows it. */
+function classifyUpstoxAccount(status, body, error) {
+  if (status === null || status === undefined) {
+    return { scope: 'UNREACHABLE', cause: 'NETWORK',
+             detail: `market data works, but the account request got no answer: ${scrub(error)}` };
+  }
+  if (status === 200) return { scope: 'READY', cause: null, detail: 'the account request succeeded' };
+  if (/static IP/i.test(String(body || ''))) {
+    return { scope: 'REJECTED', cause: 'IP_NOT_WHITELISTED',
+             detail: 'the TOKEN IS VALID — market data works. Every ACCOUNT API (profile, funds, positions, '
+                   + 'orders) is refused because this request did not come from the static IP registered in '
+                   + 'your Upstox developer app. Do NOT replace the token. Register this machine\'s public IP '
+                   + 'there, or run from the machine whose IP is registered.' };
+  }
+  return { scope: 'REJECTED', cause: 'ACCOUNT_REFUSED',
+           detail: `market data works, but the account API refused: HTTP ${status} — ${jsonMsg(body)}` };
+}
+
+/**
+ * Dhan — the broker this bot now reads its market data from.
+ *
+ * Added 2026-09-25. Until then this file graded UPSTOX and said nothing at all about
+ * Dhan, so the credential that every live price depends on was the one credential
+ * nobody checked. Two scopes are spent and reported separately, for the same reason
+ * the Upstox check does it: a token that answers for quotes and is refused for the
+ * account is not "ready", it is half ready, and merging those into one word is how
+ * reconciliation sat UNAVAILABLE while a preflight said READY.
+ *
+ * No credential value is printed. The PIN and the TOTP secret are never sent anywhere
+ * by this check — it verifies the token that is already minted and does not mint one,
+ * because a preflight that quietly rotates a credential is not a preflight.
+ */
+async function dhan() {
+  const name = 'Dhan — market feed and account';
+  const vars = ['DHAN_CLIENT_CODE', 'DHAN_ACCESS_TOKEN or DHAN_PIN + DHAN_TOTP_SECRET'];
+  let auth;
+  try { auth = require('./dhan-auth.js'); }
+  catch (e) { return { name, vars, status: 'ABSENT', detail: `dhan-auth is not loadable: ${scrub(e.message)}` }; }
+
+  const client = env('DHAN_CLIENT_CODE') || env('DHAN_CLIENT_ID');
+  if (!client) return { name, vars, status: 'ABSENT', detail: 'DHAN_CLIENT_CODE is not set — no live chain, no live index quotes' };
+
+  let stored = null;
+  try { stored = auth.readStored(); } catch (_) { stored = null; }
+  const token = (stored && stored.token) || env('DHAN_ACCESS_TOKEN');
+  if (!token) {
+    return { name, vars, status: 'ABSENT',
+             detail: 'no access token on disk or in the environment — the bot mints one at boot from the PIN and TOTP secret; run the server, or set DHAN_ACCESS_TOKEN' };
+  }
+
+  const head = { Accept: 'application/json', 'access-token': token, 'client-id': client };
+  const base = String(process.env.DHAN_BASE_URL || 'https://api.dhan.co').replace(/^https?:\/\//, '').replace(/\/+$/, '');
+
+  /* scope 1: market data */
+  const q = await post({ hostname: base, method: 'POST', path: '/v2/marketfeed/ltp',
+    headers: { ...head, 'Content-Type': 'application/json' } }, JSON.stringify({ IDX_I: [13] }));
+  if (q.status === null) return { name, vars, status: 'UNREACHABLE', detail: scrub(q.error), shape: shapeOf(token) };
+
+  /* Dhan answers HTTP 200 even when it refuses, so the BODY decides, not the status. */
+  const refusedBody = (b) => /DH-90[0-9]|Invalid|Unauthor|expired/i.test(String(b || ''));
+  /* A RATE LIMIT IS NOT A BAD CREDENTIAL.
+     Measured 2026-09-25 on the first run of this check: Dhan answered 429 because the
+     live server and a tool were reading on the same account, and this file duly told
+     the operator to "replace the value in .env" — advice that would have destroyed a
+     working credential to fix a queue. The refusal has to be classified by its cause,
+     which is the lesson the Upstox branch below already carries in writing. */
+  const throttled = (r) => r.status === 429 || /too many|rate limit|\b805\b/i.test(String(r.body || ''));
+  if (throttled(q)) {
+    return { name, vars, status: 'UNREACHABLE', cause: 'RATE_LIMITED',
+             detail: 'the broker throttled this check (HTTP 429) — the credential was never judged. Dhan counts per ACCOUNT, so the running bot and this check compete; re-run it when the bot is stopped, or outside market hours.',
+             shape: shapeOf(token) };
+  }
+  const dataOk = q.status === 200 && !refusedBody(q.body);
+  if (!dataOk) {
+    return { name, vars, status: 'REJECTED', cause: 'TOKEN',
+             detail: `market data refused — HTTP ${q.status}, ${jsonMsg(q.body)} The token is minted daily from the PIN and TOTP secret; check those, not the token.`,
+             shape: shapeOf(token) };
+  }
+
+  /* scope 2: the account */
+  const f = await post({ hostname: base, method: 'GET', path: '/v2/fundlimit', headers: head }, null);
+  if (throttled(f)) {
+    return { name, vars, status: 'READY', scopes: { data: 'READY', account: 'UNKNOWN' },
+             detail: 'market data works; the account scope was throttled (HTTP 429) and therefore NOT checked — it is unknown, not broken',
+             shape: shapeOf(token) };
+  }
+  const accountOk = f.status === 200 && !refusedBody(f.body);
+  if (accountOk) {
+    return { name, vars, status: 'READY', scopes: { data: 'READY', account: 'READY' },
+             detail: 'a real quote request and a real account request both succeeded', shape: shapeOf(token) };
+  }
+  return { name, vars, status: 'REJECTED', cause: 'ACCOUNT_SCOPE', scopes: { data: 'READY', account: 'REJECTED' },
+           detail: `market data works; the account endpoint refused — HTTP ${f.status}, ${jsonMsg(f.body)} Reads are fine, reconciliation and funds are not. Do NOT replace a token that just answered a quote.`,
+           shape: shapeOf(token) };
 }
 
 async function yahoo() {
@@ -185,7 +285,7 @@ function shapeOf(v) {
 const COLOUR = { READY: 32, REJECTED: 31, UNREACHABLE: 33, ABSENT: 90 };
 
 async function run() {
-  return Promise.all([anthropic(), telegram(), upstox(), yahoo()]);
+  return Promise.all([anthropic(), dhan(), upstox(), yahoo()]);
 }
 
 if (require.main === module) {
@@ -207,8 +307,21 @@ if (require.main === module) {
     const absent = rows.filter((r) => r.status === 'ABSENT');
 
     if (rejected.length) {
-      console.log(`  ${c(31, '✗ ' + rejected.length + ' credential(s) REJECTED')} — the service answered and refused them.`);
-      console.log('    Replace the value in .env. Do not paste it into a chat or a commit.\n');
+      /* The advice follows the CAUSE. Telling the operator to replace a token that
+         works, because the refusal was about where the request came from, is how a
+         working integration gets broken while trying to fix it. */
+      const ipOnly = rejected.filter((r) => r.cause === 'IP_NOT_WHITELISTED');
+      const badKey = rejected.filter((r) => r.cause !== 'IP_NOT_WHITELISTED');
+      console.log(`  ${c(31, '✗ ' + rejected.length + ' REJECTED')} — the service answered and refused.`);
+      if (badKey.length) {
+        console.log(`    Replace the value in .env for: ${badKey.map((r) => r.name).join('; ')}.`);
+        console.log('    Do not paste it into a chat or a commit.');
+      }
+      if (ipOnly.length) {
+        console.log(`    Do NOT replace the token for: ${ipOnly.map((r) => r.name).join('; ')}.`);
+        console.log('    Register this machine\'s public IP as the static IP in the broker\'s developer app.');
+      }
+      console.log('');
       process.exit(1);
     }
     if (unreachable.length) {
@@ -222,4 +335,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = { run, anthropic, telegram, upstox, yahoo, shapeOf, scrub };
+module.exports = { run, anthropic, upstox, yahoo, shapeOf, scrub, classifyUpstoxAccount };

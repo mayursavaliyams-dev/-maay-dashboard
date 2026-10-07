@@ -61,7 +61,9 @@ t('THE RATCHET: the number of silent catches may only go DOWN', () => {
      Raising this number is not the fix for a failing build. A new silent catch
      is a new place the system cannot say what happened, and it needs the same
      argument every one of the 79 got. */
-  const CEILING = 78;
+  /* 77 on 2026-09-14: one went with Telegram's removal — the data-source watchdog's
+     `catch (_) {}` around a send that no longer exists. */
+  const CEILING = 77;
   assert.ok(report.total <= CEILING,
     `${report.total} silent catches, ceiling ${CEILING}. If one was added deliberately, `
     + 'lower nothing — argue for it in the commit and move the ceiling in the same change.');

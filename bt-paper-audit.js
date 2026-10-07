@@ -95,7 +95,9 @@ function load(spec) {
  * Each returns a finding or null. None of them is clever; all of them are things
  * a real ledger cannot contain. */
 
-function checkRepeatedEntry(rows) {
+/** The one entry premium repeated so often it cannot be a market price (or null). Shared by
+    checkRepeatedEntry and splitPlausible so the audit and the AI Agents page never disagree. */
+function repeatedEntry(rows) {
   const counts = new Map();
   for (const t of rows) {
     const e = num(t.entry);
@@ -108,6 +110,28 @@ function checkRepeatedEntry(rows) {
   /* One repeated price is normal for a round number in a thin book. A price that
      is a fifth of the whole ledger, while every other price occurs once, is not. */
   if (n < 5 || n / withEntry < 0.1) return null;
+  return { price, n, withEntry, counts };
+}
+
+/**
+ * 05-10-2026 (owner's "START" on the 04-10 audit): the AI Agents page headline showed
+ * +₹3,85,591 — 39 NIFTY CE rows with entry exactly 100 carried +₹4,09,195 and the 122 real
+ * trades were −₹23,604. Split a ledger into the rows that can be trades and the rows that
+ * cannot, so a page can show the real number first and the rest beside it. Rows are never
+ * deleted — only kept out of the headline, with the reason.
+ */
+function splitPlausible(rows) {
+  const r = repeatedEntry(rows || []);
+  if (!r) return { good: rows || [], bad: [], why: null };
+  const good = [], bad = [];
+  for (const t of rows) (num(t.entry) === r.price ? bad : good).push(t);
+  return { good, bad, why: `entry premium ${r.price} repeated in ${r.n} of ${r.withEntry} rows — not a market price` };
+}
+
+function checkRepeatedEntry(rows) {
+  const r = repeatedEntry(rows);
+  if (!r) return null;
+  const { price, n, withEntry, counts } = r;
   const singles = [...counts.values()].filter((x) => x === 1).length;
   const pnl = rows.filter((t) => num(t.entry) === price).reduce((a, t) => a + (pnlOf(t) || 0), 0);
   return {
@@ -338,4 +362,4 @@ if (require.main === module) {
 }
 
 module.exports = { LEDGERS, load, audit, run, pnlOf, num, checkTimeOrder, checkFrozenFields,
-                   checkRepeatedEntry, checkMalformed, checkTargetOvershoot, checkConcentration };
+                   checkRepeatedEntry, checkMalformed, checkTargetOvershoot, checkConcentration, repeatedEntry, splitPlausible };

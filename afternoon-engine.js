@@ -15,13 +15,14 @@
  *   • Gamma is soft scoring (not a hard gate)
  *   • Works any day (not expiry-only)
  *
- * Shares the same live connector, telegram alerter, and global risk caps
+ * Shares the same live connector and global risk caps
  * (daily loss limit, max drawdown) with the morning engine.
  */
 
 const { roundTripCharges } = require('./charges');
 const { placeGuarded } = require('./place-guarded');
 const { maySendLive } = require('./live-permission');
+const stopLoss = require('./stop-loss');
 const { assertLimits } = require('./limits');
 
 /* RISK LIMITS THROUGH limits.js — docs/089 §1B.
@@ -124,8 +125,7 @@ class AfternoonEngine {
     this.getEmaStack      = opts.getEmaStack      || (() => null);
     this.getPattern       = opts.getPattern       || (() => null);
     this.getMorningPnl    = opts.getMorningPnl    || (() => 0);
-    // Callback for trade events (entry/exit) — server.js injects this
-    // to send telegram alerts tagged [🌅 AFTERNOON].
+    // Optional callback for trade events (entry/exit). Nothing attaches one today.
     this.onTradeEvent     = opts.onTradeEvent     || null;
 
     // Instrument identity
@@ -159,6 +159,10 @@ class AfternoonEngine {
     this.strikeOffset  = parseInt(process.env.STRIKE_OFFSET                    || 1);
 
     this.paperMode     = (process.env.TRADE_MODE || 'paper') !== 'live';
+    /* How old a quote may be before the stop is declared unmeasured, and how long
+       a PAPER position may stay unobservable before it is closed as FEED_STALE. */
+    this.maxPriceAgeMs    = Number(process.env.MAX_PRICE_AGE_MS) || 45000;
+    this.stalePaperExitMs = Number(process.env.STALE_PAPER_EXIT_MS) || 180000;
 
     // Entry window: 12:00 – 14:30 IST (configurable)
     this.entryStartH   = parseInt(process.env.AFTERNOON_ENTRY_START_HOUR   || 12);
@@ -671,7 +675,7 @@ class AfternoonEngine {
 
     console.log(`[${this.instrumentName}-AFT] 🌅 ENTERED ${signal} ${strike}${type} @ ${ltp.toFixed(1)} | ${lots} lots | deployed ₹${deployed.toFixed(0)} | SL ${pos.sl.toFixed(1)} | score ${score}`);
 
-    // Notify server for telegram alert
+    // Notify an optional listener (none is attached today)
     if (this.onTradeEvent) {
       try { this.onTradeEvent('ENTRY', pos); } catch (_) {}
     }
@@ -682,18 +686,56 @@ class AfternoonEngine {
     const pos = this.getOpenPosition();
     if (!pos) return;
 
-    let ltp = pos.currentPrice;
+    let ltp = pos.currentPrice, fresh = false;
     try {
       const spot  = this.getPrice();
       const chain = await this._getChain(spot);
       const row   = chain?.strikes?.find(s => Number(s.strike) === Number(pos.strike));
       if (row) {
         const side = pos.type === 'CE' ? row.ce : row.pe;
-        if (side?.ltp > 0) ltp = side.ltp;
+        if (side?.ltp > 0) { ltp = side.ltp; fresh = true; }
       }
-    } catch (_) { /* use last known */ }
+    } catch (e) { pos.lastPriceError = String(e && e.message || e); }
 
     pos.currentPrice = ltp;
+
+    /* ── A STOP MEASURED AGAINST A FROZEN PRICE IS NOT A STOP ─────────────────
+       Until 2026-09-15 this loop kept `ltp = pos.currentPrice` whenever the chain
+       call failed and carried on: the trail, the target and `ltp <= pos.sl` were
+       all evaluated against the last price that ever worked, for as long as the
+       outage lasted. The position reported OPEN with a steady P&L while nothing
+       was measuring it. test/engine-stale-price.test.js proved it on the live
+       code before this block existed.
+
+       Now every fresh quote stamps `pos.priceAt`; stop-loss.freshness() decides
+       whether the price can be trusted; and an unobservable position is
+       (a) marked PRICE_STALE with its age, (b) NOT evaluated for stop/target/trail
+       on the frozen number, and (c) in PAPER mode closed as FEED_STALE once it has
+       been unobservable for `stalePaperExitMs`, at the last known price and
+       labelled so. In LIVE mode there is no honest price to close at, so it stays
+       PRICE_STALE and loud — that is the supervisor's and the operator's problem
+       to act on, not a number to invent. */
+    const nowMs = Date.now();
+    if (fresh) { pos.priceAt = nowMs; pos.priceStale = false; pos.priceAgeMs = 0; pos.staleSince = null; }
+    const fr = stopLoss.freshness({ priceAt: pos.priceAt ?? null, now: nowMs, maxAgeMs: this.maxPriceAgeMs });
+    if (!fr.trusted) {
+      if (!pos.staleSince) pos.staleSince = nowMs;
+      pos.priceStale = true;
+      pos.priceAgeMs = fr.ageMs;
+      pos.status = 'PRICE_STALE';
+      pos.priceStaleReason = fr.reason;
+      if (!this._lastStaleLogMs || nowMs - this._lastStaleLogMs > 60000) {
+        this._lastStaleLogMs = nowMs;
+        console.error(`[${this.instrumentName}] PRICE STALE — ${fr.reason}. The stop at ${pos.movingStop ?? pos.sl} is NOT being measured.`);
+      }
+      const unobservedMs = nowMs - pos.staleSince;
+      if (this.paperMode && unobservedMs >= this.stalePaperExitMs) {
+        console.error(`[${this.instrumentName}] FEED_STALE for ${Math.round(unobservedMs / 1000)}s — paper position closed at the last known price ${ltp}. This exit is a labelled assumption, not a fill.`);
+        return this._exit(pos, ltp, 'FEED_STALE');
+      }
+      this.setOpenPosition(pos);
+      return;
+    }
     if (ltp > pos.peakPrice) pos.peakPrice = ltp;
 
     // Trail activation
@@ -867,7 +909,7 @@ class AfternoonEngine {
     const chTxt = charges === null ? ' | charges UNKNOWN' : ` | charges ₹${charges.toFixed(0)}`;
     console.log(`[${this.instrumentName}-AFT] ${emoji} EXIT ${reason} | ${pos.signal} ${pos.strike}${pos.type} | ${mult.toFixed(2)}x | ${pnlPct}% | net ₹${pnlAbs}${chTxt}`);
 
-    // Notify server for telegram alert
+    // Notify an optional listener (none is attached today)
     if (this.onTradeEvent) {
       try { this.onTradeEvent('EXIT', closed); } catch (_) {}
     }

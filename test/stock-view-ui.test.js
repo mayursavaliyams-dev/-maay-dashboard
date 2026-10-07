@@ -99,6 +99,9 @@ const PURPOSES = [
   { re: /\/api\/stock\/search\?q=/, why: 'autocomplete — a local in-memory search, answers every keystroke, costs the broker nothing' },
   { re: /\/api\/stock-agents/,        why: 'the agent store — read once when the Agents tab opens' },
   { re: /fetch\(`\$\{API\}\$\{path\}`/, why: 'the agent mutate/run helper — one call, only on a button press' },
+  /* 2026-09-14: the ProPicks tab says how many imported picks were MEASURABLE. Read once
+     when that tab renders; it is the count docs/137 task 9 asked the panel to state. */
+  { re: /\/api\/propicks\/track/, why: 'the ProPicks measurability count — one read when the ProPicks tab renders' },
 ];
 
 ok(fetchLines.length > 0, 'the page fetches something at all');

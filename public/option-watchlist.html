@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Option Watchlist | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1680px;margin:0 auto;padding:22px 18px 42px}
+    @media (min-width:1900px){ main{ max-width:2100px; } html{ font-size:19px; } }
+    @media (min-width:2400px){ main{ max-width:2400px; } html{ font-size:21px; } }
+    h1{margin:0;font-size:1.5rem;font-weight:950}
+    h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 9px;font-weight:900}
+    .sub{margin-top:5px;color:var(--muted);font-size:.86rem;line-height:1.55}
+    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    table{width:100%;border-collapse:collapse;font-size:.8rem}
+    th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+    th{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:900}
+    th:first-child,td:first-child,td.l{text-align:left}
+    .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
+    .chip{display:inline-block;font-size:.66rem;font-weight:900;padding:1px 7px;border-radius:5px;background:var(--bg2);border:1px solid var(--line)}
+    .ce{color:var(--green)}.pe{color:var(--red)}
+    button{border:1px solid rgba(91,156,255,.34);background:var(--panel);color:var(--text);border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer}
+    .note{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.5}
+    a{color:var(--blue)}
+  </style>
+</head>
+<body  data-workspace="options">
+<main>
+  <h1>👁 Option Watchlist</h1>
+  <div class="sub">ઉમેરેલા option contracts, ઉમેરતી વખતનો ભાવ અને score, અને અત્યારનો ભાવ. ભાવ stock-option sweep માંથી (~14 મિનિટે). <b>કોઈ ખરીદ/વેચાણ સલાહ નથી.</b> <span class="muted" id="upd"></span></div>
+  <div id="lists"><div class="note">loading…</div></div>
+  <div class="note" id="note"></div>
+</main>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script>
+(function(){
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function f(n,d){ return n==null||!isFinite(n)?'—':Number(n).toFixed(d==null?2:d); }
+  function inr(n){ return n==null||!isFinite(n)?'—':(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+  function dte(e){ var d=(Date.parse(e+'T15:30:00+05:30')-Date.now())/86400000; return d<0?'expired':Math.ceil(d)+' દિવસ'; }
+  function load(){
+    fetch('/api/option-watchlist').then(function(r){return r.json();}).then(function(j){
+      document.getElementById('upd').textContent='· તાજું '+new Date().toLocaleTimeString('en-IN',{hour12:false});
+      if(!j.ok){ document.getElementById('lists').innerHTML='<div class="note bad">'+esc(j.error)+'</div>'; return; }
+      var names=Object.keys(j.lists);
+      if(!names.length){ document.getElementById('lists').innerHTML='<div class="note">કોઈ watchlist નથી.</div>'; return; }
+      document.getElementById('lists').innerHTML=names.map(function(n){
+        var L=j.lists[n], up=L.filter(function(x){return x.chgPct>0;}).length;
+        var priced=L.filter(function(x){return x.pnl1Lot!==null&&x.pnl1Lot!==undefined&&isFinite(Number(x.pnl1Lot));});
+        var tot=priced.reduce(function(s,x){return s+Number(x.pnl1Lot);},0), unpriced=L.length-priced.length;
+        var totalLabel=unpriced?'Known subtotal (1 lot દરેક, LTP પર)':'કુલ (1 lot દરેક, LTP પર)';
+        var totalValue=priced.length||!L.length?inr(tot):'—';
+        return '<h2>'+esc(n)+' · '+L.length+' contracts · વધ્યા '+up+' · '+totalLabel+' <span class="'+(priced.length?(tot>=0?'ok':'bad'):'muted')+'">'+totalValue+'</span>'+(unpriced?' <span class="muted">· '+unpriced+' unpriced</span>':'')+'</h2>'
+          +'<div class="tw"><table><thead><tr><th>Stock</th><th>Strike</th><th>Expiry</th><th>બાકી</th><th>Score</th><th>ઉમેર્યો ત્યારે</th><th>અત્યારે</th><th>ફેરફાર</th><th>1 lot P&amp;L</th><th>Bid / Ask</th><th>Spot</th><th>Read</th><th>નોંધ</th><th></th></tr></thead><tbody>'
+          +L.map(function(x){
+            return '<tr><td><b><a href="/stock.html?q='+encodeURIComponent(x.symbol)+'">'+esc(x.symbol)+'</a></b></td>'
+              +'<td class="'+(x.type==='CE'?'ce':'pe')+'"><b>'+x.strike+' '+x.type+'</b></td><td>'+esc(x.expiry)+(x.expiryMatches===false?' <span class="chip warn">sweep expiry અલગ</span>':'')+'</td><td>'+dte(x.expiry)+'</td>'
+              +'<td>'+(x.score==null?'—':'<span class="chip">'+x.score+'</span>')+'</td><td>'+f(x.addedLtp)+'<div class="muted" style="font-size:.66rem">'+esc((x.addedAt||'').replace('T',' ').slice(5,16))+' UTC</div></td>'
+              +'<td><b>'+f(x.ltp)+'</b></td><td class="'+(x.chgPct>0?'ok':x.chgPct<0?'bad':'')+'">'+(x.chgPct==null?'—':(x.chgPct>0?'+':'')+x.chgPct+'%')+'</td>'
+              +'<td class="'+(x.pnl1Lot>0?'ok':x.pnl1Lot<0?'bad':'')+'">'+inr(x.pnl1Lot)+'</td><td>'+f(x.bid)+' / '+f(x.ask)+'</td><td>'+f(x.spot)+'</td><td>'+esc(x.readAt||x.stale||'—')+'</td>'
+              +'<td class="l muted" style="font-size:.7rem">'+esc(x.note||'')+'</td><td><button data-l="'+esc(n)+'" data-id="'+esc(x.id)+'">કાઢો</button></td></tr>';
+          }).join('')+'</tbody></table></div>';
+      }).join('');
+      document.getElementById('note').textContent=j.note;
+    });
+  }
+  document.addEventListener('click',function(e){ var b=e.target.closest('button[data-id]'); if(!b) return;
+    fetch('/api/option-watchlist/'+encodeURIComponent(b.dataset.l)+'/'+encodeURIComponent(b.dataset.id),{method:'DELETE'}).then(load); });
+  load(); setInterval(load,60000);
+})();
+</script>
+</body>
+</html>

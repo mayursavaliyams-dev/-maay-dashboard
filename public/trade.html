@@ -223,9 +223,9 @@
 <div data-fit>
 
 <!-- LIVE TRADES (both instruments) -->
-<div class="sec"><h2>⚡ Live Trades</h2><div class="ln"></div><span class="meta" id="liveMeta"></span></div>
+<div class="sec"><h2>Manual positions</h2><div class="ln"></div><span class="meta" id="liveMeta"></span></div>
 <div id="liveCards">
-  <div class="empty">No open positions — tap <b>BUY</b> on any strike below to open a paper trade.</div>
+  <div class="empty">No manual positions. <a href="/dashboard.html">View Overview for engine positions.</a></div>
 </div>
 
 <!-- STRANGLE ENGINE (paper, validated) -->
@@ -323,6 +323,26 @@ async function loadChain(inst){
 }
 function loadAllChains(){ INSTS.forEach(loadChain); }
 
+// Populate header quotes from the same index source as the workspace ticker.
+// Option-chain requests can take longer and should not leave the header blank.
+async function loadIndexQuotes(){
+  try{
+    const r = await fetch(`${API}/api/indices`, { cache:'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d.ok) return;
+    (d.indices || []).forEach(q => {
+      if (!INSTS.includes(q.inst)) return;
+      const el = $('spot_'+q.inst), price = Number(q.price);
+      if (q.price == null || !Number.isFinite(price) || price <= 0) {
+        el.textContent = '—'; el.title = 'Index price unavailable'; return;
+      }
+      el.textContent = fmt(price);
+      el.title = [q.source, q.freshness === 'closed' ? 'Market closed · last quote' : q.freshness, q.updatedAt ? new Date(q.updatedAt).toLocaleString('en-IN', { timeZone:'Asia/Kolkata' }) + ' IST' : ''].filter(Boolean).join(' · ');
+    });
+  }catch(_){ /* The chain response may still provide the header quote. */ }
+}
+
 function renderChain(inst, d){
   const tbody = $('body_'+inst);
   let rows = d.rows || [];
@@ -388,12 +408,13 @@ async function exitPos(inst){
 // ---------- live trades (both) ----------
 async function loadLiveTrades(){
   const results = await Promise.all(INSTS.map(async inst => {
-    try{ const r = await fetch(`${API}${CFG[inst].posApi}`, { cache:'no-store' }); return { inst, d: await r.json() }; }
+    try{ const r = await fetch(`${API}${CFG[inst].posApi}`, { cache:'no-store' }); return { inst, d: r.ok ? await r.json() : null }; }
     catch(e){ return { inst, d:null }; }
   }));
-  let html = '', open = 0;
+  let html = '', open = 0, unavailable = 0;
   results.forEach(({inst,d}) => {
-    if (!d || !d.open || !d.position){ _seen[inst]=null; return; }
+    if (!d){ unavailable++; _seen[inst]=null; return; }
+    if (!d.open || !d.position){ _seen[inst]=null; return; }
     open++;
     const p = d.position;
     const ltp = Number(d.currentPrice ?? p.currentPrice ?? p.entryPrice);
@@ -444,8 +465,8 @@ async function loadLiveTrades(){
       </div>
     </div>`;
   });
-  $('liveCards').innerHTML = html + (open ? '' : '<div class="empty">No open positions — tap <b>BUY</b> on any strike below to open a paper trade.</div>');
-  $('liveMeta').textContent = open ? `${open} open` : '';
+  $('liveCards').innerHTML = html + (unavailable ? '<div class="empty">Manual position data is unavailable. <a href="/dashboard.html">View Overview for the engine book.</a></div>' : open ? '' : '<div class="empty">No manual positions. <a href="/dashboard.html">View Overview for engine positions.</a></div>');
+  $('liveMeta').textContent = [open ? `${open} manual open` : '', unavailable ? `${unavailable} unavailable` : ''].filter(Boolean).join(' · ');
 }
 
 // ---------- mode badge ----------
@@ -524,6 +545,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- boot ----------
 loadMode();
+loadIndexQuotes();
 loadAllChains();
 loadLiveTrades();
 loadStrangle();
@@ -531,7 +553,7 @@ setInterval(loadAllChains, 5000);
 setInterval(loadLiveTrades, 2000);
 setInterval(loadStrangle, 4000);
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

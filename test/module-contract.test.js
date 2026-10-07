@@ -71,7 +71,7 @@ const CLOCK = () => '2026-07-09T00:00:00.000Z';   // injected: nothing here read
     UPSTOX_ACCESS_TOKEN: 'live-token-aaaaaaaaaaaaaaaaaaaaaaaaaa',
     ANTHROPIC_API_KEY: 'sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
     AUTH_SECRET: 'super-secret-signing-key-0123456789',
-    TELEGRAM_BOT_TOKEN: '123456:AAH-xxxxxxxxxxxxxxxxxxxxxxxxx',
+    AMIBROKER_API_KEY: 'ami-shared-secret-xxxxxxxxxxxxxxxxxx',
     KOTAK_CONSUMER_KEY: 'ck_live_xxxxxxxxxxxxxxxxxxxxxxxxxxx',
     AUTH_TOKEN_TTL_HOURS: 12,
     STRANGLE_CAPITAL: 700000,
@@ -80,7 +80,7 @@ const CLOCK = () => '2026-07-09T00:00:00.000Z';   // injected: nothing here read
   };
   const r = M.redactConfig(real);
   for (const k of ['DHAN_ACCESS_TOKEN', 'UPSTOX_ACCESS_TOKEN', 'ANTHROPIC_API_KEY', 'AUTH_SECRET',
-    'TELEGRAM_BOT_TOKEN', 'KOTAK_CONSUMER_KEY']) {
+    'AMIBROKER_API_KEY', 'KOTAK_CONSUMER_KEY']) {
     eq(r[k], '[REDACTED]', `${k} is redacted — /config must never become an exfiltration route`);
   }
   // AUTH_TOKEN_TTL_HOURS is a harmless integer, and it is redacted anyway because its name

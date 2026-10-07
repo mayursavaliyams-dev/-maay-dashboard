@@ -212,7 +212,7 @@
             <tr><td><span id="check-mode" class="dot"></span></td><td>Trade mode safe</td><td class="num" id="check-mode-msg">—</td></tr>
           </tbody>
         </table>
-        <div style="margin-top:16px; padding:12px; border-radius:8px; background:rgba(38,208,160,.08); border:1px solid rgba(38,208,160,.2); font-size:0.75rem; font-weight:700; color:#7eff9e;" id="overall-status">
+        <div style="margin-top:16px; padding:12px; border-radius:8px; background:rgba(38,208,160,.08); border:1px solid rgba(38,208,160,.2); font-size:0.75rem; font-weight:700; color:#26d0a0;" id="overall-status">
           All systems go ✓
         </div>
       </div>
@@ -224,7 +224,7 @@
     const API_BASE = (window.location.protocol + '//' + window.location.host + (window.PUBLIC_API_BASE_URL || ''));
     let lastRefresh = 0;
 
-    function refresh() {
+    async function refresh() {
       const now = Date.now();
       if (now - lastRefresh < 3000) return;
       lastRefresh = now;
@@ -283,7 +283,7 @@
       if (dataHealth.status === 'DOWN') {
         alerts += `<div class="alert bad">🛑 <strong>Data Down</strong> — ${dataHealth.reasons.join('; ')}</div>`;
       }
-      if (alerts) document.getElementById('alerts-container').innerHTML = alerts;
+      document.getElementById('alerts-container').innerHTML = alerts;
     }
 
     function renderConnectivity(health, dataHealth) {
@@ -301,17 +301,13 @@
     }
 
     function renderResources() {
-      const mem = process.memoryUsage ? process.memoryUsage() : {};
-      const memMB = Math.round((mem.heapUsed || 0) / 1024 / 1024);
-      const memPct = Math.min(100, Math.round((memMB / 500) * 100));  // assume 500MB max
-      document.getElementById('mem-val').textContent = memMB + ' MB';
-      document.getElementById('mem-bar').style.width = memPct + '%';
-      document.getElementById('mem-sub').textContent = memPct < 70 ? '✓ Normal' : memPct < 85 ? '⚠ Watch' : '❌ High';
-
-      // Disk is server-side; mock client-side
-      document.getElementById('disk-val').textContent = '? GB';
-      document.getElementById('disk-bar').style.width = '50%';
-      document.getElementById('disk-sub').textContent = 'Monitor on server';
+      // Server resource usage is not part of the health response.
+      document.getElementById('mem-val').textContent = '—';
+      document.getElementById('mem-bar').style.width = '0%';
+      document.getElementById('mem-sub').textContent = 'Not reported by the server';
+      document.getElementById('disk-val').textContent = '—';
+      document.getElementById('disk-bar').style.width = '0%';
+      document.getElementById('disk-sub').textContent = 'Not reported by the server';
     }
 
     function renderTradingState(health, strangle) {
@@ -353,7 +349,7 @@
       } else {
         for (const crash of recent) {
           const lines = crash.message.split('\n').slice(0, 2).join(' ');
-          errorsHtml += `<div style="margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid rgba(255,255,255,.1);">
+          errorsHtml += `<div style="margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid rgba(23,37,61,0.135);">
             <div style="font-weight:700;">${crash.errorType}</div>
             <div style="color:#aaa; font-size:0.6rem;">${crash.timestamp}</div>
             <div style="color:#999; margin-top:2px;">${lines.substring(0, 100)}...</div>
@@ -374,15 +370,11 @@
       document.getElementById('check-token').className = 'dot ' + (tokenOk ? 'good' : 'bad');
       document.getElementById('check-token-msg').textContent = tokenOk ? '✓' : '✗ Refresh needed';
 
-      // Memory (mocked)
-      const memOk = true;
-      document.getElementById('check-memory').className = 'dot good';
-      document.getElementById('check-memory-msg').textContent = '✓';
-
-      // Disk (mocked)
-      const diskOk = true;
-      document.getElementById('check-disk').className = 'dot good';
-      document.getElementById('check-disk-msg').textContent = '✓';
+      const memOk = false, diskOk = false;
+      document.getElementById('check-memory').className = 'dot warn';
+      document.getElementById('check-memory-msg').textContent = 'Not reported';
+      document.getElementById('check-disk').className = 'dot warn';
+      document.getElementById('check-disk-msg').textContent = 'Not reported';
 
       // Crashes
       crashes = crashes || {};
@@ -399,8 +391,8 @@
       // Overall
       const allOk = dataOk && tokenOk && memOk && diskOk && crashOk;
       const overall = allOk 
-        ? '<span style="color:#7eff9e;">✓ All systems go</span>' 
-        : '<span style="color:#ffd966;">⚠ Check items above</span>';
+        ? '<span style="color:#26d0a0;">✓ All systems go</span>' 
+        : '<span style="color:#ffc24b;">⚠ Check items above</span>';
       document.getElementById('overall-status').innerHTML = overall;
     }
 
@@ -425,7 +417,7 @@
     refresh();
     setInterval(refresh, 5000);
   </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

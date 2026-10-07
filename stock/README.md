@@ -54,9 +54,7 @@ outside market hours in paper mode, set `PAPER_FORCE_OPEN=true`.
 ## Production ops
 
 - **Token monitor** — decodes the Dhan JWT, warns at ~08:30 IST if it expires within
-  2h (and on Telegram). Live auto-entries refuse on an expired token. Status: `GET /api/token-status`.
-- **Telegram alerts** — set `TELEGRAM_ENABLED=true` + `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`.
-  Sends entry / exit / halt / EOD / startup. Test with `POST /api/telegram/test`.
+  2h. Live auto-entries refuse on an expired token. Status: `GET /api/token-status`.
 - **Auto-restart** — `npm run pm2:start` (uses `ecosystem.config.js`); bot auto-starts on boot
   and restores equity + ORB state from disk after a restart.
 
@@ -101,7 +99,6 @@ DO-NOT-USE). Also runnable from the dashboard's **Backtest → Run** button, or
 | `GET /api/backtest/report` | last backtest report (metrics + walk-forward) |
 | `GET /api/backtest/status` | is a backtest running? |
 | `GET /api/token-status` | Dhan JWT expiry status |
-| `POST /api/telegram/test` | send a Telegram test alert |
 
 > ⚠️ Backtest profit does not guarantee future profit. Trading involves risk.
 > Use paper trading before live. Charges and slippage erode returns.

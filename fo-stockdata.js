@@ -197,12 +197,14 @@ async function quotes(symbols, deps = {}) {
  * different facts that a boolean merges. */
 
 const DEFAULTS = Object.freeze({
-  /* How much of a move counts as "already priced". The design gives no number,
-     so this is a judgement and it is disclosed rather than buried: a stock that
-     has already moved 3% in the catalyst's direction is more likely to be
-     reacting to it than waiting for it. NOT measured — no test has produced a
-     false-positive rate for this threshold. */
-  alreadyPricedPct: 3,
+  /* How much of a move counts as "already priced". Until 2026-09-15 this was 3,
+     a judgement made because the design gave no number. The owner's master
+     prompt (docs/158, "MOVE ALREADY HAPPENED?") now states one: "approximately
+     4–6% or more before our alert" → MOVE MOSTLY CAPTURED / WAIT. The lower
+     bound is taken — refusing to chase from 4% is the conservative side of the
+     rule. Still NOT measured — no test has produced a false-positive rate for
+     this threshold; the number's source changed, not its evidence grade. */
+  alreadyPricedPct: 4,
   /* How far the wrong way before a headline and a tape are in open conflict. */
   contradictionPct: 1,
   /* Volume that says the tape noticed. 1.5x the 10-day average. */

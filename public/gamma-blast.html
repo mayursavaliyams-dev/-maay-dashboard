@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gamma Blast v2 | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1680px;margin:0 auto;padding:22px 18px 42px}
+    @media (min-width:1900px){ main{ max-width:2100px; } html{ font-size:19px; } }
+    @media (min-width:2400px){ main{ max-width:2400px; } html{ font-size:21px; } }
+    .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+    h1{margin:0;font-size:1.5rem;font-weight:950}
+    h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 0 9px;font-weight:900}
+    .sub{margin-top:5px;color:var(--muted);font-size:.88rem;max-width:80ch;line-height:1.55}
+    button{border:1px solid rgba(91,156,255,.34);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.84rem}
+    button.on{background:var(--green);border-color:var(--green);color:#04130d}
+    .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
+    .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    @media (max-width:1100px){ .grid3{grid-template-columns:1fr} }
+    .card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:14px;min-width:0}
+    .ih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .ih .nm{font-weight:950;font-size:1.05rem}
+    .chip{font-size:.7rem;font-weight:900;padding:3px 8px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+    .chip.CALL{background:rgba(38,208,160,.15);color:var(--green);border-color:rgba(38,208,160,.4)}
+    .chip.PUT{background:rgba(255,77,109,.14);color:var(--red);border-color:rgba(255,77,109,.4)}
+    .chip.exp{background:rgba(255,194,75,.14);color:var(--amber);border-color:rgba(255,194,75,.4)}
+    .pick{display:flex;align-items:center;gap:14px;margin:12px 0 8px}
+    .big{font-size:2.6rem;font-weight:950;line-height:1;font-family:ui-monospace,Menlo,monospace}
+    .big small{font-size:.9rem;color:var(--muted)}
+    .buy{font-size:1.02rem;font-weight:900}
+    .meter{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0 10px}
+    .meter i{height:8px;border-radius:2px;background:var(--bg2);border:1px solid var(--line)}
+    .meter i.f1{background:color-mix(in srgb,var(--blue) 8%,var(--panel))}.meter i.f2{background:var(--amber)}.meter i.f3{background:var(--green)}
+    .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+    .kv div{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0}
+    .kv b{display:block;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:900}
+    .kv span{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:.86rem}
+    .why{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+    .why span{font-size:.68rem;padding:2px 7px;border-radius:5px;background:var(--bg2);border:1px solid var(--line);font-family:ui-monospace,Menlo,monospace}
+    .note{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.5}
+    .note.warn{color:var(--amber)}
+    .tabs{display:flex;gap:6px;margin-bottom:8px}
+    .tabs button.sel{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-color:#5b9cff}
+    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    table{width:100%;border-collapse:collapse;font-size:.8rem}
+    th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+    th{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900;background:var(--panel);position:sticky;top:0}
+    td:first-child,th:first-child{text-align:left}
+    tr.best td{background:rgba(91,156,255,.08)}
+    .sc{display:inline-block;min-width:28px;text-align:center;border-radius:5px;padding:2px 5px;font-weight:950;font-family:ui-monospace,Menlo,monospace}
+    .sc.h{background:var(--green);color:#04130d}.sc.m{background:var(--amber);color:#1a1400}.sc.l{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+    .parts{display:inline-flex;gap:2px;vertical-align:middle}
+    .parts i{width:6px;height:16px;background:var(--bg2);border-radius:2px;position:relative;overflow:hidden}
+    .parts i u{position:absolute;left:0;right:0;bottom:0;background:#5b9cff}
+    .rules{line-height:1.7;font-size:.86rem;margin:0;padding-left:20px}
+    .sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+    @media (max-width:900px){ .sum{grid-template-columns:repeat(2,1fr)} .kv{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body >
+<main>
+  <div class="top">
+    <div>
+      <h1>Gamma Blast</h1>
+      <div class="sub">Volume + OI + OI ફેરફાર પરથી દરેક CE/PE ને <b>1 થી 10</b> score. સૌથી સારો strike, CALL કે PUT, entry, stop અને target સાથે. દર 5 સેકન્ડે તાજું થાય છે. <b>ફક્ત PAPER</b>: આ engine સાચો order મૂકી શકતું નથી.</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="muted mono" id="upd">—</span>
+      <button id="alertBtn">🔕 Alert</button>
+      <button id="tog">Paper trading —</button>
+    </div>
+  </div>
+
+  <div class="grid3" id="insts"></div>
+
+  <h2>બધા strikes નો score</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="tw"><table><thead><tr>
+    <th>Strike</th><th>Score</th><th>ભાગ (dir·vol·OI·mom·gamma·liq)</th><th>LTP</th><th>Bid / Ask</th><th>Spread</th>
+    <th>Vol 5m</th><th>OI 5m</th><th>Prem 5m</th><th>IV 5m</th><th>0.3% ચાલ =</th><th>Build-up</th><th>Day ΔOI</th><th>ફેરફાર</th>
+  </tr></thead><tbody id="tbody"><tr><td colspan="14" class="muted">loading…</td></tr></tbody></table></div>
+
+  <h2>Paper trades</h2>
+  <div class="sum" id="sum"></div>
+  <div id="openBox" style="margin-top:10px"></div>
+  <div class="tw" style="margin-top:10px"><table><thead><tr>
+    <th>તારીખ</th><th>Contract</th><th>Score</th><th>Entry</th><th>Peak</th><th>Exit ભાગ</th><th>કારણ</th><th>P&amp;L</th>
+  </tr></thead><tbody id="recent"></tbody></table></div>
+
+  <h2>Score vs random (સરખામણી)</h2>
+  <div class="card" id="ctlBox"><div class="muted">loading…</div></div>
+
+  <h2>Score સાચો પડે છે? (log પરથી)</h2>
+  <div class="card" id="calBox"><div class="muted">loading…</div></div>
+
+  <h2>Stock options: ફક્ત liquid 10 (ક્રમ માટે, trade નહીં)</h2>
+  <div class="note" id="stkNote" style="margin:-2px 0 8px"></div>
+  <div class="tw"><table><thead><tr>
+    <th>Stock</th><th>દિશા</th><th>Pick</th><th>Score</th><th>LTP</th><th>Spread</th><th>Lot</th><th>મૂડી (1 lot)</th><th>કારણ</th>
+  </tr></thead><tbody id="stkBody"><tr><td colspan="9" class="muted">loading…</td></tr></tbody></table></div>
+
+  <h2>Max profit માટે exit નિયમ</h2>
+  <div class="card">
+    <ol class="rules" id="rules"></ol>
+    <div class="note">કેમ: 12 વર્ષના NSE data મુજબ expiry-day ATM option માં દિવસ દરમિયાન મળતો સૌથી વધુ નફો median +55% અને p90 +266% છે, પણ close સુધી પકડી રાખો તો median −88%. એટલે નફો સાચા exit માંથી આવે છે, entry માંથી નહીં.</div>
+    <div class="note warn">Score એ ક્રમ છે, જીતવાની ગેરંટી નથી. આ score નું હજુ backtest થયું નથી (intraday OI નો જૂનો data નથી). ઘણી expiry સુધી paper માં ચલાવીને ચોખ્ખો P&amp;L જોઈને જ નક્કી કરો.</div>
+  </div>
+</main>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/gb2-alert.js"></script>
+<script>
+(function(){
+  var sel = 'NIFTY', last = null;
+  try { sel = localStorage.getItem('gb2.sel') || 'NIFTY'; } catch(_){}
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function f(n,d){ return n==null||!isFinite(n) ? '—' : Number(n).toFixed(d==null?2:d); }
+  function inr(n){ return n==null||!isFinite(n) ? '—' : (n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+  function big(n){ if(n==null) return '—'; var a=Math.abs(n); return (n<0?'-':'')+(a>=1e7?(a/1e7).toFixed(2)+'Cr':a>=1e5?(a/1e5).toFixed(1)+'L':a>=1e3?(a/1e3).toFixed(1)+'K':String(Math.round(a))); }
+  function scc(s){ return s>=8?'h':s>=6?'m':'l'; }
+  function pct(n){ return n==null ? '—' : (n>=0?'+':'')+Number(n).toFixed(1)+'%'; }
+  var BU = {SHORT_COVER:'short covering',LONG_BUILD:'long build-up',PRICE_UP:'price up',LONG_UNWIND:'long unwinding',SHORT_BUILD:'short build-up',PRICE_DOWN:'price down',FLAT:'flat'};
+
+  function instCard(name, v, st){
+    if(!v) return '<div class="card"><div class="ih"><span class="nm">'+name+'</span></div><div class="note">હજુ chain આવી નથી. બજાર ચાલુ થશે ત્યારે દેખાશે.</div></div>';
+    var b=v.best, p=v.plan, h='';
+    h+='<div class="card"><div class="ih"><span class="nm">'+name+'</span>'
+      +'<span class="chip '+v.bias+'">'+(v.bias==='CALL'?'▲ CALL':v.bias==='PUT'?'▼ PUT':'— NEUTRAL')+'</span>'
+      +(v.isExpiryToday?'<span class="chip exp">આજે EXPIRY</span>':'<span class="chip">expiry '+esc(v.expiry||'?')+'</span>')
+      +'<span class="muted mono" style="margin-left:auto">'+f(v.spot,2)+'</span></div>';
+    if(b){
+      var fill=''; for(var i=1;i<=10;i++) fill+='<i class="'+(i<=b.score?(b.score>=8?'f3':b.score>=6?'f2':'f1'):'')+'"></i>';
+      h+='<div class="pick"><div class="big">'+b.score+'<small>/10</small></div><div><div class="buy">BUY '+b.strike+' '+b.side+'</div>'
+        +'<div class="muted mono" style="font-size:.8rem">LTP '+f(b.ltp)+' · '+esc(b.moneyness)+' · bid '+f(b.bid)+' / ask '+f(b.ask)+'</div></div></div>'
+        +'<div class="meter">'+fill+'</div>';
+      if(p) h+='<div class="kv"><div><b>Entry (ask)</b><span>'+f(p.entry)+'</span></div><div><b>Stop</b><span class="bad">'+f(p.stop)+'</span></div><div><b>T1 (અડધું બુક)</b><span class="ok">'+f(p.t1)+'</span></div>'
+        +'<div><b>T2 (OI દીવાલ'+(p.t2Wall?' '+p.t2Wall:'')+')</b><span class="ok">'+(p.t2==null?'—':f(p.t2))+'</span></div>'
+        +'<div><b>Trail ચાલુ</b><span>'+f(p.trailArm)+'</span></div><div><b>0.3% ચાલ પર</b><span class="ok">'+(p.blastGainPct==null?'—':'+'+f(p.blastGainPct,0)+'%')+'</span></div><div><b>મૂડી ('+p.lots+'×'+p.lot+')</b><span>'+inr(p.capital)+'</span></div><div><b>વધુમાં વધુ નુકસાન</b><span class="bad">'+inr(p.maxLoss)+'</span></div></div>';
+      h+='<div class="why">'+b.why.map(function(w){return '<span>'+esc(w)+'</span>';}).join('')+'</div>';
+      if(b.adj&&b.adj.length) h+='<div class="note">ફેરફાર: '+esc(b.adj.join(' · '))+'</div>';
+      if(b.caps&&b.caps.length) h+='<div class="note warn">Score રોકાયો: '+esc(b.caps.join(' · '))+'</div>';
+      if(b.verdict) h+='<div class="note '+(b.verdict.level==='WORKABLE'?'':'warn')+'">Spread verdict: <b>'+esc(b.verdict.level)+'</b></div>';
+    }
+    var d=v.directionParts||{};
+    h+='<div class="note">દિશા '+f(v.direction,2)+' = OI 5m '+f(d.oiFlow5m,2)+' · OI દિવસ '+f(d.oiDay,2)+' · spot 5m '+pct(d.spotMove5mPct)+' · PCR '+f(v.pcrOI,2)+' · ΔOI PCR '+f(v.pcrChgOI,2)+'</div>';
+    var wl=v.walls||{};
+    h+='<div class="note">OI દીવાલ: ઉપર call '+(wl.call?wl.call.strike+' ('+big(wl.call.oi)+')':'—')+' · નીચે put '+(wl.put?wl.put.strike+' ('+big(wl.put.oi)+')':'—')+'</div>';
+    if(v.ami) h+='<div class="note '+(v.ami.usable?'':'warn')+'">AmiBroker: '+(v.ami.usable?('દિશા '+f(v.ami.bias,2)+' ('+(v.ami.bias>0?'BUY':v.ami.bias<0?'SELL':'—')+')'):('વપરાયો નથી — '+esc(v.ami.reason||'')))+'</div>';
+    if(v.isExpiryToday) h+='<div class="note">સમયનું વજન '+f(v.timeWeight,2)+(v.timeWeight>=1?' · blast સમય':'')+'</div>';
+    if(v.warming) h+='<div class="note warn">શરૂઆત: '+f(v.historyMin,1)+' મિનિટનો જ data છે. 2 મિનિટ પછી પૂરો score મળશે.</div>';
+    var es=(st.entryState||{})[name]; if(es) h+='<div class="note">Paper engine: '+esc(es)+'</div>';
+    h+='<div class="note mono" style="font-size:.66rem">'+esc(new Date(v.at).toLocaleTimeString('en-IN',{hour12:false}))+'</div></div>';
+    return h;
+  }
+
+  function render(st){
+    last = st;
+    var tog=document.getElementById('tog'); tog.textContent='Paper trading '+(st.enabled?'ચાલુ':'બંધ'); tog.className=st.enabled?'on':'';
+    document.getElementById('upd').textContent=(st.marketClosed?'બજાર બંધ · છેલ્લા session નો data · ':'')+'તાજું '+new Date().toLocaleTimeString('en-IN',{hour12:false});
+    var I=st.instruments||{};
+    document.getElementById('insts').innerHTML=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){return instCard(n,I[n],st);}).join('');
+    document.getElementById('tabs').innerHTML=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){return '<button data-i="'+n+'" class="'+(n===sel?'sel':'')+'">'+n+'</button>';}).join('');
+    var v=I[sel], rows='';
+    if(!v) rows='<tr><td colspan="14" class="muted">'+sel+' ની chain હજુ આવી નથી</td></tr>';
+    else v.candidates.forEach(function(c){
+      var isB=v.best&&c.strike===v.best.strike&&c.side===v.best.side;
+      var pp=c.parts, bars=['dir','vol','oi','mom','gam','liq'].map(function(k){return '<i title="'+k+' '+pp[k]+'"><u style="height:'+Math.round(pp[k]*100)+'%"></u></i>';}).join('');
+      rows+='<tr class="'+(isB?'best':'')+'"><td class="mono"><b>'+c.strike+' '+c.side+'</b> <span class="muted">'+esc(c.moneyness)+'</span></td>'
+        +'<td><span class="sc '+scc(c.score)+'">'+c.score+'</span></td><td><span class="parts">'+bars+'</span></td>'
+        +'<td class="mono">'+f(c.ltp)+'</td><td class="mono">'+f(c.bid)+' / '+f(c.ask)+'</td><td class="mono">'+(c.spreadPct==null?'—':f(c.spreadPct,1)+'%')+'</td>'
+        +'<td class="mono">'+(c.volRatio==null?'—':f(c.volRatio,1)+'x')+'</td><td class="mono">'+pct(c.oiChg5)+'</td><td class="mono">'+pct(c.premChg5)+'</td>'
+        +'<td class="mono '+(c.ivChg5!=null&&c.ivChg5<=-1?'bad':'')+'">'+(c.ivChg5==null?'—':(c.ivChg5>=0?'+':'')+f(c.ivChg5,1))+'</td>'
+        +'<td class="mono">'+(c.blastGainPct==null?'—':'+'+f(c.blastGainPct,0)+'%')+'</td>'
+        +'<td>'+esc(BU[c.buildup]||c.buildup)+'</td><td class="mono">'+big(c.changeOI)+'</td>'
+        +'<td class="muted" style="text-align:left;font-size:.72rem">'+esc((c.adj||[]).concat(c.caps||[]).join(' · '))+'</td></tr>';
+    });
+    document.getElementById('tbody').innerHTML=rows;
+
+    var T=st.today||{}, A=st.allTime||{};
+    document.getElementById('sum').innerHTML=[
+      ['આજે trades',T.trades],['આજે P&L',inr(T.netPnl)],['કુલ trades',A.trades],['કુલ P&L',inr(A.netPnl)],['Win %',A.winRate!=null?A.winRate+'%':'—'],['Profit factor',A.profitFactor]
+    ].map(function(x){return '<div class="card"><div class="muted" style="font-size:.66rem;font-weight:900;text-transform:uppercase">'+x[0]+'</div><div class="mono" style="font-size:1.1rem;font-weight:900;margin-top:4px">'+esc(x[1]==null?'—':x[1])+'</div></div>';}).join('');
+    var op=st.openPositions||[];
+    document.getElementById('openBox').innerHTML = op.length ? op.map(function(p){
+      return '<div class="card"><b>ખુલ્લું: '+esc(p.inst)+' '+p.strike+' '+p.side+'</b> · entry '+f(p.entry)+' · હાલ '+f(p.mark)+' ('+pct(p.gainPct)+') · peak '+f(p.peak)+' · stop '+f(p.stop)+' · '+p.lotsOpen+'/'+p.lotsInit+' lot · P&L <b class="'+(p.openPnl>=0?'ok':'bad')+'">'+inr(p.openPnl)+'</b>'+(p.t1Done?' · <span class="ok">T1 થઈ ગયો</span>':'')+'</div>';
+    }).join('') : '<div class="note">કોઈ ખુલ્લો paper trade નથી.</div>';
+    var rc=st.recent||[];
+    document.getElementById('recent').innerHTML = rc.length ? rc.map(function(t){
+      return '<tr><td class="mono">'+esc(t.date)+'</td><td class="mono">'+esc(t.inst)+' '+t.strike+' '+t.side+'</td><td><span class="sc '+scc(t.score)+'">'+t.score+'</span></td>'
+        +'<td class="mono">'+f(t.entry)+'</td><td class="mono">'+f(t.peak)+' ('+pct(t.peakPct)+')</td>'
+        +'<td class="mono">'+(t.parts||[]).map(function(x){return x.lots+'@'+f(x.exit);}).join(', ')+'</td><td>'+esc(t.reason)+'</td>'
+        +'<td class="mono '+(t.pnl>=0?'ok':'bad')+'">'+inr(t.pnl)+'</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="muted">હજુ કોઈ trade નથી</td></tr>';
+
+    var K=st.control||{}, ka=K.allTime||{}, ma=st.allTime||{};
+    document.getElementById('ctlBox').innerHTML='<div class="sum">'
+      +[['Score trades',ma.trades],['Score સરેરાશ/trade',inr(ma.avgPerTrade)],['Score PF',ma.profitFactor],['Random trades',ka.trades],['Random સરેરાશ/trade',inr(ka.avgPerTrade)],['Random PF',ka.profitFactor]]
+        .map(function(x){return '<div class="card"><div class="muted" style="font-size:.66rem;font-weight:900;text-transform:uppercase">'+x[0]+'</div><div class="mono" style="font-size:1.05rem;font-weight:900;margin-top:4px">'+esc(x[1]==null?'—':x[1])+'</div></div>';}).join('')
+      +'</div><div class="note"><b>'+esc(K.verdict||'')+'</b>. Random: એ જ દિવસે, એ જ સમયમાં, એ જ exit નિયમથી, પણ CE/PE અને સમય સિક્કો ઉછાળીને નક્કી થાય. Score ની સાચી ધાર હોય તો એની સરેરાશ random કરતાં ઘણી ઉપર હોવી જોઈએ.</div>';
+    var anyPlan=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){return I[n]&&I[n].plan;}).filter(Boolean)[0];
+    var C=st.config||{};
+    document.getElementById('rules').innerHTML=[
+      'Entry: score '+C.minScore+'+ હોય, દિશા CALL કે PUT સ્પષ્ટ હોય, spread '+C.maxSpreadPct+'% થી ઓછો હોય, અને સતત 2 વાર એ જ strike આવે'+(C.expiryOnly?', ફક્ત expiry ના દિવસે':'')+' ('+esc(C.window)+')',
+      'Stop: entry થી '+C.slPct+'% નીચે',
+      'T1: +'+C.t1Pct+'% પર અડધા lot બુક કરો અને stop ને cost પર લાવો. પછી નુકસાન નહીં થાય',
+      'Trail: +'+C.trailArmPct+'% પછી, peak ના નફામાંથી '+Math.round((C.trailGiveFrac||0)*100)+'% પાછું જાય તો બાકીનું વેચો',
+      'કંઈ ન થાય તો: '+C.noMoveMins+' મિનિટમાં +10% ન થાય તો બહાર',
+      'કારણ જાય તો: score 4 કે ઓછો થાય, અથવા OI ની દિશા ઊલટી થાય (નફો +20% થી ઓછો હોય ત્યારે), તો બહાર',
+      '15:20 એ બધું બંધ · દિવસમાં '+C.maxTrades+' trade સુધી · exit પછી '+C.cooldownMins+' મિનિટ રાહ'
+    ].map(function(x){return '<li>'+x+'</li>';}).join('');
+  }
+
+  document.getElementById('tabs').addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b) return; sel=b.getAttribute('data-i'); try{localStorage.setItem('gb2.sel',sel);}catch(_){} if(last) render(last); });
+  document.getElementById('tog').addEventListener('click',function(){
+    if(!last) return;
+    fetch('/api/gamma-blast/v2/enable',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:!last.enabled})})
+      .then(function(r){return r.json();}).then(function(j){ if(!j.ok) document.getElementById('upd').textContent=j.error||'failed'; load(); });
+  });
+  function loadCal(){
+    fetch('/api/gamma-blast/v2/calibration').then(function(r){return r.json();}).then(function(c){
+      var h='';
+      if(!c.ok){ document.getElementById('calBox').innerHTML='<div class="muted">'+esc(c.reason||'—')+'</div>'; return; }
+      h+='<div class="note" style="margin-top:0">'+c.samples.toLocaleString('en-IN')+' નમૂના · '+c.days+' દિવસ · '+c.expiryDays+' expiry દિવસ · pending '+c.pending+'</div>';
+      h+='<div class="tw" style="margin-top:8px"><table><thead><tr><th>Score</th><th>નમૂના</th><th>30 મિનિટમાં મળેલો સૌથી સારો bid (median)</th><th>15 મિનિટે (median)</th><th>+50% સુધી પહોંચ્યા</th></tr></thead><tbody>'
+        +c.buckets.map(function(b){return '<tr><td><span class="sc '+(b.score==='8-10'?'h':b.score==='6-7'?'m':'l')+'">'+b.score+'</span></td><td class="mono">'+b.n+'</td><td class="mono">'+pct(b.medianBest30)+'</td><td class="mono">'+pct(b.medianAt15)+'</td><td class="mono">'+(b.hit50Pct==null?'—':b.hit50Pct+'%')+'</td></tr>';}).join('')
+        +'</tbody></table></div>';
+      var cr=c.correlation||{}, cw=c.currentWeights||{}, sw=c.suggestedWeights;
+      h+='<div class="note">દરેક ભાગનો 30 મિનિટના પરિણામ સાથે સંબંધ (correlation): '+Object.keys(cw).map(function(k){return k+' '+(cr[k]==null?'—':f(cr[k],2));}).join(' · ')+'</div>';
+      h+=sw ? '<div class="note ok">સૂચવેલા weights: '+Object.keys(sw).map(function(k){return k+' '+Math.round(sw[k]*100)+'% (હાલ '+Math.round(cw[k]*100)+'%)';}).join(' · ')+'. જાતે બદલાતા નથી, તમે કહો ત્યારે જ બદલાય.</div>'
+             : '<div class="note">Weights સૂચવવા હજુ data ઓછો છે: '+esc(c.need)+'.</div>';
+      if(c.ruleCheck){ var R=c.ruleCheck; h+='<div class="note">નવા નિયમોની ચકાસણી (score 6+, 30 મિનિટે સરેરાશ): દિશા સાથે '+R.withDirection.n+' → '+pct(R.withDirection.meanR30)+' · દિશા વિરુદ્ધ '+R.againstDirection.n+' → '+pct(R.againstDirection.meanR30)+' · 09:30 પહેલાં '+R.before0930.n+' → '+pct(R.before0930.meanR30)+' · 09:30 પછી '+R.from0930.n+' → '+pct(R.from0930.meanR30)+'</div>'; }
+      if(c.perDay&&c.perDay.length){ h+='<div class="tw" style="margin-top:8px"><table><thead><tr><th>દિવસ</th><th>નમૂના</th><th>8-10 (30 મિ. સરેરાશ)</th><th>6-7</th><th>4-5</th><th>1-3</th></tr></thead><tbody>'+c.perDay.map(function(d){return '<tr><td class="mono">'+esc(d.day)+(d.expiry?' <span class="muted">expiry</span>':'')+'</td><td class="mono">'+d.n+'</td>'+['8-10','6-7','4-5','1-3'].map(function(k){var x=d[k]||{};return '<td class="mono">'+(x.n?pct(x.meanR30)+' <span class="muted">('+x.n+')</span>':'—')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div><div class="note">score ત્યારે જ કામનો કહેવાય જ્યારે દરેક દિવસે 8-10 નું પરિણામ 1-3 કરતાં સારું હોય — એક દિવસ પૂરતો નથી.</div>'; }
+      document.getElementById('calBox').innerHTML=h;
+    }).catch(function(){});
+  }
+  function loadStocks(){
+    fetch('/api/gamma-blast/v2/stocks').then(function(r){return r.json();}).then(function(j){
+      var P=j.pick||{}, I=j.instruments||{};
+      document.getElementById('stkNote').textContent=(P.considered!=null?P.considered+' stocks માં ATM CE અને PE બંનેનો spread 1.5% થી ઓછો છે. એમાંથી સૌથી વધુ volume વાળા 10. ':'')+(P.reason||'')+' Stock chain દર ~14 મિનિટે વંચાય છે, એટલે આ ફક્ત ક્રમ છે, entry નો સમય નહીં.';
+      var syms=(P.symbols||[]).filter(function(x){return I[x];});
+      document.getElementById('stkBody').innerHTML = syms.length ? syms.map(function(n){
+        var v=I[n], b=v.best||{}, cap=v.lot&&b.ask?Math.round(b.ask*v.lot):null;
+        return '<tr><td class="mono"><a href="/stock.html?q='+encodeURIComponent(n)+'" style="color:inherit">'+esc(n)+'</a></td><td><span class="chip '+v.bias+'">'+v.bias+'</span></td>'
+          +'<td class="mono">'+(b.strike!=null?b.strike+' '+b.side:'—')+'</td><td><span class="sc '+scc(b.score||0)+'">'+(b.score||'—')+'</span></td>'
+          +'<td class="mono">'+f(b.ltp)+'</td><td class="mono">'+(b.spreadPct==null?'—':f(b.spreadPct,1)+'%')+'</td><td class="mono">'+(v.lot||'—')+'</td><td class="mono">'+inr(cap)+'</td>'
+          +'<td class="muted" style="text-align:left;font-size:.72rem">'+(v.news?'<b class="'+(v.news.dir==='+'?'ok':v.news.dir==='−'?'bad':'')+'">સમાચાર '+v.news.score+' '+esc(v.news.dir)+'</b> '+esc(String(v.news.headline||'').slice(0,90))+' ('+esc(v.news.source)+' '+esc(v.news.time)+')<br>':'<span>સમાચાર મળ્યા નથી</span><br>')+esc((b.adj||[]).concat(b.why||[]).concat(b.caps||[]).slice(0,6).join(' · '))+'</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="muted">હજુ કોઈ stock નથી</td></tr>';
+    }).catch(function(){});
+  }
+  if(window.GB2Alert) GB2Alert.bind(document.getElementById('alertBtn'));
+  loadCal(); setInterval(loadCal,60000); loadStocks(); setInterval(loadStocks,60000);
+  function load(){ fetch('/api/gamma-blast/v2').then(function(r){return r.json();}).then(render).catch(function(e){ document.getElementById('upd').textContent='bot સાથે જોડાણ નથી'; }); }
+  load(); setInterval(load,5000);
+})();
+</script>
+</body>
+</html>

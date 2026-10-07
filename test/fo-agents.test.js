@@ -281,10 +281,28 @@ ok(clamped.stance === 'WAIT' && clamped.clamped === true
 /* ── §8 — no failure is shaped like success ─────────────────────────────────*/
 console.log('\n  §8 — the four outcomes');
 
-const off = await A.runAgent(A.agent('reg30'), cand, null,
+/* CHANGED 2026-09-17, with the proof: this assertion used agent 'reg30' and
+   required UNAVAILABLE. That was true while no agent could answer without a model.
+   fo-rules now answers the eight LANE questions from the source's own words, and
+   the operator's standing configuration is CLAUDE_AI_ENABLED=false — measured that
+   day, every lane card said "could not assess" and every stock candidate came back
+   UNAVAILABLE. The guarantee the assertion protected is kept, and split in two:
+   (1) an agent with no rule reader (agent 10) is still UNAVAILABLE with no reading
+   and WAIT; (2) a lane agent answered by rules is NOT shaped like a model reading
+   — reading null, stance WAIT, no likelihood, grade RULE. */
+const off = await A.runAgent(A.agent('down-brief'), cand, null,
   { ask: says(GOOD), aiAvailable: () => ({ reason: 'CLAUDE_AI_ENABLED is not true' }) });
 ok(off.outcome === 'UNAVAILABLE' && off.reading === null && off.stance === 'WAIT',
-  'a disabled model is UNAVAILABLE with no reading and a WAIT stance');
+  'a disabled model is UNAVAILABLE with no reading and a WAIT stance, for an agent with no rule reader');
+const offRule = await A.runAgent(A.agent('governance'), cand, null,
+  { ask: says(GOOD), aiAvailable: () => ({ reason: 'CLAUDE_AI_ENABLED is not true' }) });
+ok(offRule.outcome === 'RULE_READ' && offRule.rule && offRule.rule.answer === 'INTERIM_ORDER',
+  'a lane agent with the model off answers its lane question by rule — "SEBI interim order" is INTERIM_ORDER');
+ok(offRule.reading === null && offRule.stance === 'WAIT' && offRule.proposedStance === null
+  && offRule.grade === 'RULE' && !('likelihood' in offRule) && offRule.rule.likelihood === undefined,
+  'and it is NOT shaped like a model reading: no reading, WAIT, no likelihood, graded RULE — nothing for the calibration ledger');
+ok(/model not used/.test(offRule.detail) && /CLAUDE_AI_ENABLED/.test(offRule.detail),
+  'and it says the model was not used, and why');
 const unclear = await A.runAgent(A.agent('reg30'), cand, null,
   deps({ ...GOOD, direction: 'UNCLEAR', stance: 'WAIT' }));
 ok(unclear.outcome === 'UNKNOWN' && unclear.reading !== null,

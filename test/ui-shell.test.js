@@ -264,7 +264,7 @@ const APP = pages.filter(f => f !== 'login.html');
   // The dashboard and the connection state open together: when a number looks
   // wrong the first question is whether the feed is stale.
   const live = pages.filter(p => p.k === 'live').map(p => p.h);
-  ok(live.includes('/dashboard.html') && live.includes('/health-dashboard.html') && live.includes('/readiness.html'),
+  ok(live.includes('/dashboard.html') && live.includes('/data-panel.html') && live.includes('/readiness.html'),
     'the readiness and connection views sit with the dashboard, not inside a hidden group');
   ok(/agrail-status/.test(rail) && /Readiness/.test(rail) && /Blocked/.test(rail),
     'risky/live surfaces carry visible status chips in the open rail');

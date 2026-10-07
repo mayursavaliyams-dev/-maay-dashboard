@@ -1,0 +1,62 @@
+
+bt-big-move-news · 2026-09-16T09:44:52.222Z
+sessions measured 11629 (210 symbols priced, 0 not) · 420 symbol-sessions dropped as outside the news window
+
+BASE RATE — how often an F&O stock moves this much in one session (close-to-close)
+  3–5%     n=  744     6.4% of all symbol-sessions  · 13.3 per trading day across the whole F&O universe
+  5–10%    n=  172     1.5% of all symbol-sessions  · 3.1 per trading day across the whole F&O universe
+  10–20%   n=   15     0.1% of all symbol-sessions  · 0.3 per trading day across the whole F&O universe
+  ≥ 20%    n=    0     0.0% of all symbol-sessions  · 0.0 per trading day across the whole F&O universe
+  ≥ 5% happened on 48 of 56 sessions · per day min 1, median 3, max 10
+
+THE NEWS BEHIND THE 187 MOVES OF ≥ 5%  (window: 24 h before the open, through the close)
+  any item naming the stock        108    57.8%
+    …a classified lane event        39    20.9%
+    …and it LED the move            32    17.1%   ← the only catchable set
+    …only a report of the move      52    27.8%
+  only a market round-up             13     7.0%   (names 4+ stocks or reads as a list — not a cause)
+  SILENT — nothing in our feeds     66    35.3%   (a statement about our feeds, not about the world)
+
+OF THE LEADING ONES — how much of the move was still available after the news
+  news before the open   n=  15  mean gap 2.62%  mean REST-of-session 4.03%  (the gap is gone before anyone can act)
+  news during the day    n=  17  mean day 7.22%  mean open→close 5.79%
+  event classes among them: {"M&A / STAKE":6,"CAPITAL":3,"RESULTS":38,"REGULATORY":23}
+
+DIRECTION — of the 32 leading cases, did the move go the way the class implies?
+  matched 18/32 = 56.3% — the class→direction rule is the detector's own, and it is crude
+
+THE TWENTY LARGEST MOVES IN THE WINDOW, each with what our archive had
+  2026-07-09  KALYANKJIL      18.4%  (gap   1.56%, open→close  16.58%)  report-only  Kalyan Jewellers shares gain 6% on Q1 update; MOFSL sees 47% upsid  [reports the move]
+  2026-07-01  KPITTECH      -16.98%  (gap    -10%, open→close  -7.75%)  report-only  Explained: Why Tata Elxsi shares crashed 7% after KPIT Tech’s Q1 r  [reports the move]
+  2026-07-22  BANDHANBNK    -16.92%  (gap    -10%, open→close  -7.69%)  SILENT       —
+  2026-07-15  PATANJALI     -14.64%  (gap  -0.01%, open→close -14.63%)  report-only  Patanjali Foods tanks 15% on huge volumes; stock hits 6-year low  [reports the move]
+  2026-08-04  ATHERENERG     13.96%  (gap   5.38%, open→close   8.14%)  report-only  Ather Energy shares zoom 18% after Q1 results. Why is it Nomura's   [reports the move]
+  2026-09-15  SOLARINDS     -13.64%  (gap   0.13%, open→close -13.75%)  LED          3,400% stock returns in 10 yrs; from ₹1 lakh to ₹35 lakh - Defence
+  2026-07-07  NAUKRI          13.1%  (gap   0.67%, open→close  12.35%)  report-only  Info Edge surges nearly 7% on upbeat Q1 business update  [reports the move]
+  2026-07-29  KAYNES         12.73%  (gap   1.34%, open→close  11.24%)  round-up     Paradeep Phosphates Ltd leads gainers in 'A' group  [round-up]
+  2026-07-07  TRENT         -12.44%  (gap  -7.89%, open→close  -4.94%)  report-only  Trent Q1 Update: Standalone revenue rises 19%, driven by Zudio exp
+  2026-08-12  GODREJCP      -11.22%  (gap    -10%, open→close  -1.36%)  report-only  Godrej Consumer Products shares tank 10% after CEO’s sudden exit.   [reports the move]
+  2026-07-27  KFINTECH       10.67%  (gap    1.7%, open→close   8.82%)  SILENT       —
+  2026-08-10  POWERINDIA     10.58%  (gap   7.36%, open→close      3%)  report-only  Hitachi Energy jumps 7% after Q1 results. Here's why Nomura initia  [reports the move]
+  2026-07-16  ICICIGI       -10.51%  (gap  -6.32%, open→close  -4.48%)  report-only  ICICI Lombard General Insurance shares tumble 15% after Q1 profit   [reports the move]
+  2026-08-31  ADANIENSOL    -10.37%  (gap   0.48%, open→close  -10.8%)  SILENT       —
+  2026-07-28  COFORGE        10.31%  (gap   2.72%, open→close   7.39%)  report-only  Coforge shares surge 7% after Q1 profit spikes 63% YoY  [reports the move]
+  2026-08-10  PAYTM           9.88%  (gap   0.24%, open→close   9.63%)  report-only  Paytm shares jump 5% after Bernstein assigns target price above IP  [reports the move]
+  2026-07-10  INDIANB         9.78%  (gap   0.86%, open→close   8.84%)  LED          Gift Nifty signals positive start, Vaishali Parekh recommends thre
+  2026-08-31  ADANIENT       -9.76%  (gap  -0.11%, open→close  -9.67%)  SILENT       —
+  2026-08-24  VMM             9.74%  (gap   5.58%, open→close   3.94%)  report-only  Vishal Mega Mart surges after board reappoints Gunender Kapur as M  [reports the move]
+  2026-07-28  SUZLON         -9.65%  (gap      0%, open→close  -9.65%)  late         Suzlon Energy Q1 Results: Net profit falls 6% YoY to Rs 305 crore,
+
+WHAT A MOVE LIKE THIS DOES TO AN OPTION [ESTIMATED — no historical stock-option premium archive exists here]
+  An ATM option on a monthly expiry costs roughly 3–4% of spot for a typical F&O stock and has delta ≈ 0.5.
+  So a 5% spot move ≈ 5 × 0.5 / 3.5 ≈ 71% on the premium, BEFORE the IV crush that follows a resolved event,
+  and before spread and brokerage. The repository has NO archive of single-stock option prices, so this is
+  arithmetic on assumptions, not a measurement. It is ALSO too generous on three counts measured
+  2026-09-16: the 3-4% cost holds near 30 days to expiry, and the sample median is 17 (cost 2.58%,
+  so the same move returns +127%); the movers are the high-IV tail, not the universe median; and
+  part of the 5% is the overnight gap, which no buyer holds at the prior close.
+  data/stock-options/ DOES NOT EXIST and has never been written — the sweep only runs inside the
+  live process and the bot has not been restarted since it was wired. Until it does, every option
+  number here is arithmetic, and no completion date for a measured version can be claimed.
+
+grade: MEASURED on Yahoo daily bars and this repository's own news archive. The SILENT share is bounded by our feeds only.

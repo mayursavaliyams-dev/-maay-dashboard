@@ -5,14 +5,40 @@
  * credit/debit, combined Greeks (Black-Scholes), and Probability-of-Profit (PoP,
  * lognormal at expiry). PURE — no I/O; the server supplies leg premiums/IV/spot.
  *
- * leg = { type:'CE'|'PE', side:'BUY'|'SELL', strike, premium, lots, iv? }
- * ctx = { spot, dteDays, lotSize, riskFreeRate=0.06 }
+ * leg = { type:'CE'|'PE', side:'BUY'|'SELL', strike, premium, lots, iv?, bid?, ask? }
+ * ctx = { spot, dteDays, lotSize, riskFreeRate=0.06, pricing, applyCosts }
  *
- * The #1 feature retail options tools compete on (OptionStrat / thinkorswim).
- * Honest: PoP is a lognormal estimate (not a guarantee); naked shorts flag
- * unbounded risk explicitly.
+ * ── WHY LEGS ARE PRICED AT ASK/BID AND NOT AT LTP ──────────────────────────
+ * This builder used to price every leg at the last traded price. That is the
+ * single most flattering assumption an options tool can make, and on this
+ * universe it is wrong by a lot. Measured on our own chain archive for
+ * 2026-09-18 — 210 stocks, 5,565 sweeps, 316,475 two-sided quotes:
+ *
+ *     median (ask − bid) / mid ............  7.3%
+ *     ATM (within 2% of spot) .............  1.9%
+ *     premium under Rs.1 .................. 28.6%
+ *     strike-side with zero volume ........ 10.6%
+ *
+ * Against that, the whole round-trip charge bill is ~0.42% of a Rs.20,000
+ * premium. The spread is not a rounding error next to charges; it is 15x the
+ * charges and it is the entire question. A payoff curve drawn at LTP shows a
+ * profit that the book never offered.
+ *
+ * So: a BUY leg fills at the ASK, a SELL leg fills at the BID. `pricing:'ltp'`
+ * restores the old behaviour, and is labelled optimistic wherever it is shown,
+ * because it is. When a leg carries no two-sided quote we fall back to LTP and
+ * say so per leg in `costs.legs[].priced` — we do not invent a spread.
+ *
+ * ── WHICH COSTS LAND WHERE ─────────────────────────────────────────────────
+ * Entry spread is already inside the fill price, so it is not subtracted again.
+ * At expiry an option settles at intrinsic and there is no book to cross, so a
+ * held-to-expiry curve carries charges only. Exiting early crosses the spread a
+ * second time, which is `costs.exitAtMarket`. Both are reported; the curve is
+ * drawn on the expiry basis because that is what a payoff diagram means.
  */
 'use strict';
+
+const { roundTripCharges } = require('./charges');
 
 const round = (v, d = 2) => +(+v).toFixed(d);
 const npdf = x => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
@@ -23,6 +49,8 @@ function ncdf(x) {
   const p = 1 - npdf(x) * d;
   return x >= 0 ? p : 1 - p;
 }
+
+const n = v => (v === null || v === undefined || !isFinite(Number(v))) ? null : Number(v);
 
 /** payoff of a single leg at expiry spot S, per unit (before ×lots×lotSize). */
 function legPayoff(leg, S) {
@@ -46,20 +74,128 @@ function legGreeks(leg, spot, dteDays, r) {
   return { delta, gamma, theta: thetaAnnual / 365, vega };
 }
 
+/**
+ * Decide what one leg actually fills at, and what crossing the book costs.
+ *
+ * Returns { fill, mid, spread, spreadPct, priced, why } where `priced` is one of
+ * 'ask' | 'bid' | 'ltp' — the caller shows it, so a leg that silently fell back
+ * to LTP is visible as such instead of passing for a real quote.
+ */
+function priceLeg(leg, pricing) {
+  const bid = n(leg.bid), ask = n(leg.ask), ltp = n(leg.premium) ?? n(leg.ltp) ?? 0;
+  const twoSided = bid !== null && ask !== null && bid > 0 && ask > 0 && ask >= bid;
+
+  if (pricing === 'ltp' || !twoSided) {
+    return {
+      fill: ltp, mid: twoSided ? round((bid + ask) / 2, 4) : ltp,
+      spread: twoSided ? round(ask - bid, 4) : null,
+      spreadPct: twoSided ? round((ask - bid) / ((ask + bid) / 2) * 100, 2) : null,
+      priced: 'ltp',
+      /* `forced` separates "this strike side has no book" from "you asked for LTP".
+         Both end up at the LTP, but only the first is a data gap worth warning
+         about; counting a deliberate LTP run as 2 unpriced legs told the user
+         their quotes were missing when they were sitting right there. */
+      forced: !twoSided,
+      why: !twoSided
+        ? 'no two-sided quote on this strike side — fell back to LTP, spread unknown (not assumed zero)'
+        : 'priced at LTP because you asked for it — optimistic, the book may not be there',
+    };
+  }
+  const mid = (bid + ask) / 2;
+  const buy = leg.side === 'BUY';
+  return {
+    forced: false,
+    fill: buy ? ask : bid,
+    mid: round(mid, 4),
+    spread: round(ask - bid, 4),
+    spreadPct: round((ask - bid) / mid * 100, 2),
+    priced: buy ? 'ask' : 'bid',
+    why: buy ? 'a buy lifts the ask' : 'a sell hits the bid',
+  };
+}
+
+/**
+ * Money, per leg and in total: what leaves the account, what comes back, what
+ * the spread took, what the exchange took.
+ *
+ * `buyAmount` is the headline number — the gross rupees the long legs cost at
+ * the ask. It is NOT netted against the short legs' credit, because that credit
+ * does not reduce the cash the broker blocks on a debit spread's long leg, and
+ * netting it is how a Rs.40,000 position gets described as a Rs.9,000 one.
+ */
+function computeCosts(L, lotSize, pricing) {
+  const qty = l => l.lots * lotSize;
+  const legs = [];
+  let buyAmount = 0, sellCredit = 0, entrySpread = 0, charges = 0, unpriced = 0;
+
+  for (const l of L) {
+    const p = priceLeg(l, pricing);
+    const q = qty(l);
+    const gross = p.fill * q;
+    if (l.side === 'BUY') buyAmount += gross; else sellCredit += gross;
+    if (p.forced) unpriced++;
+    // distance from mid, per unit, times quantity — what crossing cost on entry
+    if (p.spread !== null) entrySpread += (p.spread / 2) * q;
+    // each leg is its own contract and its own pair of orders
+    charges += roundTripCharges(p.fill, p.fill, q).total;
+
+    legs.push({
+      side: l.side, type: l.type, strike: l.strike, lots: l.lots, qty: q,
+      bid: n(l.bid), ask: n(l.ask), ltp: n(l.premium),
+      fill: round(p.fill), mid: p.mid, spread: p.spread, spreadPct: p.spreadPct,
+      priced: p.priced, forced: !!p.forced, why: p.why,
+      gross: round(gross),
+    });
+  }
+
+  const netDebit = buyAmount - sellCredit;
+  return {
+    legs,
+    buyAmount: round(buyAmount),
+    sellCredit: round(sellCredit),
+    netDebit: round(netDebit),
+    netType: netDebit >= 0 ? 'DEBIT' : 'CREDIT',
+    entrySpread: round(entrySpread),
+    exitSpread: round(entrySpread),          // crossing back costs the same, if the book is unchanged
+    charges: round(charges),
+    // held to expiry: entry spread is already inside the fill price, and an
+    // expiring option settles at intrinsic — there is no book to cross.
+    heldToExpiry: round(charges),
+    // closed in the market before expiry: you cross the book a second time.
+    exitAtMarket: round(charges + entrySpread),
+    unpricedLegs: unpriced,
+    pricing: pricing === 'ltp' ? 'ltp' : 'ask-bid',
+    note: pricing === 'ltp'
+      ? 'Legs priced at LTP. The spread is NOT in these numbers — treat every figure here as the best case that the book may never have offered.'
+      : 'Buy legs filled at the ask, sell legs at the bid. Entry spread is already inside the fill price, so it is not charged twice. "Exit at market" adds crossing the book a second time.',
+  };
+}
+
 function buildPayoff(legs, ctx = {}) {
   const L = (legs || []).filter(l => l && l.strike > 0 && (l.type === 'CE' || l.type === 'PE'))
-    .map(l => ({ type: l.type, side: l.side === 'SELL' ? 'SELL' : 'BUY', strike: +l.strike, premium: Number(l.premium) || 0, lots: Math.max(1, Number(l.lots) || 1), iv: Number(l.iv) || null }));
+    .map(l => ({ type: l.type, side: l.side === 'SELL' ? 'SELL' : 'BUY', strike: +l.strike, premium: Number(l.premium) || 0, lots: Math.max(1, Number(l.lots) || 1), iv: Number(l.iv) || null, bid: n(l.bid), ask: n(l.ask) }));
   if (!L.length) return { available: false, reason: 'no valid legs' };
   const spot = Number(ctx.spot) || 0;
   const lotSize = Math.max(1, Number(ctx.lotSize) || 1);
   const dteDays = Math.max(0.5, Number(ctx.dteDays) || 3);
   const r = ctx.riskFreeRate != null ? ctx.riskFreeRate : 0.06;
+  const pricing = ctx.pricing === 'ltp' ? 'ltp' : 'ask-bid';
+  const applyCosts = ctx.applyCosts !== false;
   if (!(spot > 0)) return { available: false, reason: 'spot required' };
 
-  const qty = l => l.lots * lotSize;
-  const total = S => L.reduce((s, l) => s + legPayoff(l, S) * qty(l), 0);
+  const costs = computeCosts(L, lotSize, pricing);
 
-  // net credit(+)/debit(-)
+  /* The curve is drawn on the fill price, not the LTP. Overwriting `premium`
+     here rather than threading a second field through legPayoff keeps one
+     definition of "what this leg cost" for every number below it. */
+  costs.legs.forEach((c, i) => { L[i].premium = c.fill; });
+
+  const qty = l => l.lots * lotSize;
+  // charges ride on the whole position, so they shift the curve, they do not tilt it
+  const drag = applyCosts ? costs.heldToExpiry : 0;
+  const total = S => L.reduce((s, l) => s + legPayoff(l, S) * qty(l), 0) - drag;
+
+  // net credit(+)/debit(-) at the fill price
   const netCredit = round(L.reduce((s, l) => s + (l.side === 'SELL' ? l.premium : -l.premium) * qty(l), 0));
 
   // curve ±35% of spot
@@ -114,6 +250,14 @@ function buildPayoff(legs, ctx = {}) {
     ? round(nakedShorts * spot * lotSize * 0.12)
     : round(Math.abs(maxLoss));
 
+  /* How far the position has to travel before it is even. Expressed against the
+     money actually at risk, because "you need +18% on the premium" is the number
+     that decides whether a 2% ATM spread is survivable and a 29% far-OTM one is
+     not. Null when nothing was paid (a pure credit position). */
+  const atRisk = costs.buyAmount > 0 ? costs.buyAmount : Math.abs(costs.netDebit);
+  const breakEvenPctOfOutlay = atRisk > 0 ? round(costs.heldToExpiry / atRisk * 100, 2) : null;
+  const breakEvenPctIfExited = atRisk > 0 ? round(costs.exitAtMarket / atRisk * 100, 2) : null;
+
   return {
     available: true,
     legs: L, spot: round(spot), lotSize, dteDays: round(dteDays, 1),
@@ -127,8 +271,14 @@ function buildPayoff(legs, ctx = {}) {
     marginEst,
     riskReward: (isFinite(maxProfit) && maxLoss < 0 && !(unbounded.upside || unbounded.downside)) ? round(maxProfit / Math.abs(maxLoss), 2) : null,
     curve,
-    note: 'PoP is a lognormal estimate at expiry, not a guarantee. Greeks are Black-Scholes (r=' + r + ').',
+    costs,
+    costsApplied: applyCosts,
+    breakEvenPctOfOutlay, breakEvenPctIfExited,
+    note: 'PoP is a lognormal estimate at expiry, not a guarantee. Greeks are Black-Scholes (r=' + r + '). '
+      + (applyCosts
+        ? 'The curve already has ' + costs.heldToExpiry + ' of charges subtracted, and every leg is filled at ' + (pricing === 'ltp' ? 'LTP' : 'the ask/bid') + '.'
+        : 'Costs are NOT subtracted from this curve.'),
   };
 }
 
-module.exports = { buildPayoff, legPayoff, legGreeks, ncdf };
+module.exports = { buildPayoff, legPayoff, legGreeks, ncdf, computeCosts, priceLeg };

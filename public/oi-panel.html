@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OI Panel | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,var(--panel));color:var(--text,var(--text));font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:1600px}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted,var(--muted));font-size:.82rem;margin-top:3px}
+    .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line,var(--line));margin-top:12px}
+    .tab{padding:9px 14px;font-size:.84rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;user-select:none}
+    .tab.on{color:var(--blue);border-bottom-color:#5b8cff}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+    .card{background:var(--panel,var(--panel));border:1px solid var(--line,var(--line));border-radius:10px;padding:9px 12px;cursor:pointer;user-select:none}
+    .card.on{border-color:var(--blue)} .card b{display:block;font-size:1.25rem;margin-top:2px} .card span{font-size:.74rem;color:var(--muted)}
+    .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:.82rem}
+    input,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
+    button{cursor:pointer;font-weight:700} button:disabled{opacity:.6}
+    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel));max-height:calc(100vh - 300px)}
+    table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:var(--panel);color:var(--text);text-align:right;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line,var(--line))}
+    th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+    td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.08);text-align:right;white-space:nowrap}
+    td.why{text-align:left;white-space:normal;color:var(--muted);font-size:.74rem;min-width:220px}
+    .b{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:5px}
+    .LB{background:var(--green-dim);color:var(--gain)} .SB{background:var(--red-dim);color:var(--loss)} .SC{background:var(--blue-dim);color:var(--blue)} .LU{background:var(--amber-dim);color:var(--warn)} .NC{background:var(--panel);color:var(--muted)}
+    .s{display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 5px;font-weight:800}
+    .s-hi{background:var(--green-dim);color:var(--gain)} .s-mid{background:var(--panel);color:var(--text)} .s-lo{background:var(--panel);color:var(--muted)}
+    .up{color:var(--gain)} .dn{color:var(--loss)} .mut{color:var(--muted)}
+    .CALL{color:var(--gain);font-weight:800} .PUT{color:var(--loss);font-weight:800} .WAIT{color:var(--muted);font-weight:800}
+    a.sym{color:var(--text);font-weight:800;text-decoration:none} a.sym:hover{color:var(--blue)}
+    .rule{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.5}
+  </style>
+</head>
+<body  data-workspace="options">
+<main>
+  <h1>OI Panel</h1>
+  <div class="sub">Open interest of every F&amp;O stock: who is adding and who is leaving. End of day from NSE's own F&amp;O bhavcopy (complete); live during market hours from NSE OI + the bot's 2940 contracts. Research only — no orders.</div>
+  <div class="tabs"><div class="tab on" data-v="eod">End of day</div><div class="tab" data-v="live">Live (today)</div><div class="tab" data-v="score">Scorecard</div></div>
+  <div id="scBox" style="display:none;margin-top:12px"></div>
+  <div class="cards" id="cards"></div>
+  <div class="bar" id="barWrap">
+    <input id="q" placeholder="Search stock" style="width:180px">
+    <button id="ref">⟳ Refresh</button>
+    <span class="mut" id="st"></span>
+  </div>
+  <div class="tw" id="tbWrap"><table class="sortable">
+    <thead><tr><th>#</th><th>Stock</th><th>Build-up</th><th>Price</th><th>Price %</th><th>OI %</th><th>PCR</th><th>PUT OI added</th><th>CALL OI added</th><th>Support</th><th>Resistance</th><th>Score</th><th>+/−</th><th>Side</th><th>Why</th></tr></thead>
+    <tbody id="tb"><tr><td colspan="15" class="mut">loading…</td></tr></tbody>
+  </table></div>
+  <div class="rule"><b>Score rule:</b> <span id="rule"></span></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  const BC = { 'LONG BUILD-UP': 'LB', 'SHORT BUILD-UP': 'SB', 'SHORT COVERING': 'SC', 'LONG UNWINDING': 'LU', 'NO CLEAR BUILD-UP': 'NC' };
+  const num = (v, d = 2) => v == null ? '—' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: d });
+  const big = (v) => { if (v == null) return '—'; const a = Math.abs(v), s = v > 0 ? '+' : v < 0 ? '−' : ''; return s + (a >= 1e7 ? (a / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (a / 1e5).toFixed(2) + ' L' : a.toLocaleString('en-IN')); };
+  const pc = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${num(v)}%</span>`;
+  let VIEW = ls.get('oi_view') || 'eod', BUILD = '', timer = null;
+  function setView(v) { VIEW = v; ls.set('oi_view', v); document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.v === v)); BUILD = ''; load(); }
+  document.querySelectorAll('.tab').forEach((t) => t.onclick = () => setView(t.dataset.v));
+  async function load() {
+    clearTimeout(timer);
+    const p = new URLSearchParams({ view: VIEW, build: BUILD, q: $('q').value.trim() });
+    let j; try { j = await (await fetch('/api/oi-panel?' + p, { cache: 'no-store' })).json(); } catch (_) { $('st').textContent = 'bot not reachable'; timer = setTimeout(load, 30000); return; }
+    if (!j.ok) { $('st').textContent = j.error || 'error'; timer = setTimeout(load, 30000); return; }
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.v === j.view));
+    const isSc = j.view === 'score';
+    for (const id of ['cards', 'tbWrap', 'barWrap']) { const el = $(id); if (el) el.style.display = isSc ? 'none' : ''; }
+    $('scBox').style.display = isSc ? '' : 'none';
+    if (isSc) { renderScore(j.scorecard); $('rule').textContent = j.rule; timer = setTimeout(load, 600000); return; }
+    const part = j.view === 'live' ? j.live : j.eod, c = part.counts || {};
+    $('cards').innerHTML = [['', 'All stocks', Object.keys(BC).reduce((a, k) => a + (c[k] || 0), 0), `CALL ${c.call || 0} · PUT ${c.put || 0}`], ...Object.keys(BC).map((k) => [k, k.toLowerCase().replace(/^./, (x) => x.toUpperCase()), c[k] || 0, ''])]
+      .map(([k, t, v, s]) => `<div class="card ${BUILD === k ? 'on' : ''}" data-b="${esc(k)}"><span>${esc(t)}</span><b>${v}</b><span>${esc(s)}</span></div>`).join('');
+    document.querySelectorAll('.card').forEach((d) => d.onclick = () => { BUILD = d.dataset.b; load(); });
+    $('st').textContent = j.view === 'live' ? (part.error || part.note || '') + (part.at ? ` · updated ${new Date(part.at).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' })}` : '')
+      : (part.day ? `NSE bhavcopy of ${part.day}` : '') + (part.error ? ` · ${part.error}` : '');
+    $('tb').innerHTML = j.rows.map((r, i) => `<tr><td class="mut">${i + 1}</td><td><a class="sym" href="/chart-any.html?q=${encodeURIComponent(r.symbol)}" target="_blank">${esc(r.symbol)}</a></td><td><span class="b ${BC[r.buildUp] || 'NC'}">${esc(r.buildUp)}</span></td>
+      <td>${num(r.price)}</td><td>${pc(r.priceChg)}</td><td>${pc(r.oiChgPct)}</td><td>${num(r.pcr)}</td><td>${big(r.peAdded)}</td><td>${big(r.ceAdded)}</td><td>${num(r.support)}</td><td>${num(r.resistance)}</td>
+      <td><span class="s ${r.score >= 7 ? 's-hi' : r.score >= 4 ? 's-mid' : 's-lo'}">${r.score}</span></td><td class="${r.sign === '+' ? 'up' : r.sign === '−' ? 'dn' : 'mut'}"><b>${esc(r.sign)}</b></td><td class="${esc(r.side)}">${esc(r.side)}</td><td class="why">${esc(r.why)}</td></tr>`).join('')
+      || `<tr><td colspan="15" class="mut">${j.view === 'live' ? (part.error || 'no live OI yet') : 'no end-of-day data yet — the bot reads the NSE bhavcopy in the evening'}</td></tr>`;
+    $('rule').textContent = j.rule;
+    timer = setTimeout(load, j.view === 'live' && j.market ? 60000 : 300000);
+  }
+  /* Scorecard: did the OI CALL / PUT come true the next session? Compared with simply following the market that day */
+  function scTable(title, o, keyName) {
+    const rows = Object.entries(o || {}).filter(([, v]) => v && v.n);
+    return `<h3 style="font-size:.95rem;margin:14px 0 6px">${esc(title)}</h3><div class="tw"><table class="sortable"><thead><tr><th>${esc(keyName)}</th><th>Checked</th><th>Came true</th><th>Market alone</th><th>Edge</th><th>Next open right</th><th>Avg move</th></tr></thead><tbody>`
+      + rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v.n}</td><td>${v.hitPct ?? '—'}%</td><td>${v.marketPct ?? '—'}%</td><td class="${v.edgePts > 0 ? 'up' : v.edgePts < 0 ? 'dn' : ''}"><b>${v.edgePts > 0 ? '+' : ''}${v.edgePts ?? '—'} pts</b></td><td>${v.gapHitPct ?? '—'}%</td><td class="${v.avgMovePct > 0 ? 'up' : v.avgMovePct < 0 ? 'dn' : ''}">${v.avgMovePct > 0 ? '+' : ''}${v.avgMovePct ?? '—'}%</td></tr>`).join('') + '</tbody></table></div>';
+  }
+  function renderScore(sc) {
+    if (!sc) { $('scBox').innerHTML = '<div class="mut">The scorecard is being built (it reads the last 20 sessions from NSE once, then adds one session a day).</div>'; return; }
+    const a = sc.all || {};
+    $('scBox').innerHTML = `<div class="sub">Every stock's OI direction of session D checked against session D+1 (near-month future, close to close), ${sc.sessions} sessions ${esc(sc.from || '')} → ${esc(sc.to || '')}.
+      <b>Market alone</b> = how often a random stock moved that way the same day; <b>Edge</b> = came true minus market alone (positive = the OI rule helped).</div>
+      <div class="cards"><div class="card"><span>All directional rows</span><b>${a.n ?? '—'}</b></div><div class="card"><span>Came true</span><b>${a.hitPct ?? '—'}%</b></div><div class="card"><span>Market alone</span><b>${a.marketPct ?? '—'}%</b></div><div class="card"><span>Edge</span><b class="${a.edgePts > 0 ? 'up' : 'dn'}">${a.edgePts > 0 ? '+' : ''}${a.edgePts ?? '—'} pts</b></div></div>`
+      + scTable('By side (score 7+)', sc.side, 'Side') + scTable('By score', sc.score, 'Score') + scTable('By build-up', sc.build, 'Build-up');
+  }
+  let qt = null; $('q').oninput = () => { clearTimeout(qt); qt = setTimeout(load, 300); };
+  $('ref').onclick = async () => { const b = $('ref'); b.disabled = true; b.textContent = '⟳ Reading…'; try { await fetch('/api/oi-panel/refresh', { method: 'POST' }); } catch (_) {} b.textContent = '⟳ Refresh'; b.disabled = false; load(); };
+  setView(VIEW);
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

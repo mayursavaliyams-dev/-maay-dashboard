@@ -39,7 +39,12 @@ function declaredCapability(name) {
       return orderCapability(new (require('./upstox-connector'))({ accessToken: 'x' }));
     }
     if (name === 'dhan') {
-      return orderCapability(new (require('./live-connector'))({ dhanClientId: 'x', dhanAccessToken: 'x' }));
+      /* CHANGED 2026-09-24: live-connector.js was the OLD Dhan path and could not even be
+         loaded — it requires dhan-client.js, dhan-ws-feed.js and dhan-auth's old shape,
+         all three deleted when that account closed. Requiring it threw, the catch below
+         reported "unknown", and "we could not check" is not the same claim as "the module
+         is gone". dhan-connector.js is the real one now (docs/181); it reports "refuses". */
+      return orderCapability(new (require('./dhan-connector'))({}));
     }
   } catch (e) {
     console.error(`[live-supervisor] capability lookup for "${name}" failed: ${e.message} — reporting UNKNOWN, which is not the same as "cannot trade".`);

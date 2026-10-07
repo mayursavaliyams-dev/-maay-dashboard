@@ -44,7 +44,16 @@ function Start-IfMissing {
     # held open by that component, so writing decisions into it fails the moment the
     # component is already running - which is precisely when there is something to say.
     $decisions = Join-Path $LogDir 'launcher.log'
-    $already = $running | Where-Object { $_.CommandLine -and $_.CommandLine -like "*$Match*" }
+    # MATCH THE SCRIPT AS A WHOLE WORD, NOT A SUBSTRING.
+    # Measured 2026-09-16 in launcher.log: the 'server.js' guard reported THREE pids
+    # (21284, 35628, 35560) because '*server.js*' also matched 'mcp-server.js', the
+    # read-only MCP bridge. The bridge outlives a server crash, so with this guard
+    # the 08:50 task would have skipped restarting a dead server for as long as the
+    # bridge stayed up - a guard that cannot see the thing it guards. The pattern
+    # below requires the script name to follow 'node' and whitespace, so
+    # 'mcp-server.js' no longer satisfies 'server.js'. ASCII only, per the header.
+    $pattern = 'node\s+' + [regex]::Escape($Match) + '(\s|$)'
+    $already = $running | Where-Object { $_.CommandLine -and ($_.CommandLine -match $pattern) }
     if ($already) {
         $ids = ($already | ForEach-Object { $_.ProcessId }) -join ', '
         Add-Content -Path $decisions -Value ("[skip]  {0} already running (pid {1}) - not started again" -f $Match, $ids)

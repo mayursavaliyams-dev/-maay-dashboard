@@ -89,7 +89,7 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 .spot-info .live{color:var(--text);}
 
 /* ── STICKY SUMMARY BAR — the decision, always on screen ─────────────────── */
-.summarybar{position:sticky;top:57px;z-index:55;background:var(--panel);
+.summarybar{position:sticky;top:var(--workspace-offset,104px);z-index:55;background:var(--panel);
   border-bottom:1px solid var(--border);padding:var(--s3) var(--s4);
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s2);}
 .sum-card{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-sm);
@@ -394,6 +394,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
 </main>
 
 <script src="/js/instrument-meta.js"></script>
+<script src="/js/links.js"></script>
 <script>
   /* ══════════════════════════════════════════════════════════════════════════
      STATE — the source of truth. Unchanged from the previous build.
@@ -1105,8 +1106,9 @@ tr.leg-new{animation:legIn .45s ease-out;}
   calcSummary();
   drawPayoff();
   loadChain();
+  window.agLinks && agLinks.applyInstFromUrl({ select: 'instSel' });   // /strategy.html?inst=SENSEX
   setInterval(loadChain, 15000);
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

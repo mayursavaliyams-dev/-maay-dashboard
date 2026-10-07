@@ -1,0 +1,14 @@
+{
+  "_why": "Copy to data/config-overrides.json. This app's OWN persisted state, deliberately separate from the Node bot's data/config-overrides.json. One file arming two deployables is the coupling PY_TRADE_MODE exists to prevent: flipping a flag for one would flip it for the other, and only one of them has a chokepoint.",
+  "_precedence": "this file > environment > built-in default. The reverse of the usual order, so that a deploy or a stale .env cannot silently re-enable an engine somebody switched off.",
+  "_absent_is_fine": "With no file at all the app runs on environment and built-in defaults, and /api/config reports fileExists:false. An UNREADABLE file is a different state: it reports fileReadable:false and is never treated as an empty one.",
+  "_lives_here_because": "data/*.json is gitignored, since data/ holds operator runtime state that must not be committed. The example sits beside .env.example instead.",
+  "PY_TRADE_MODE": "paper",
+  "STRANGLE_ENGINE_ENABLED": true,
+  "STRANGLE_FORCE_CONDOR": true,
+  "STRANGLE_CAPITAL": 700000,
+  "NIFTY_DIRECTIONAL_AUTO": false,
+  "SENSEX_DIRECTIONAL_AUTO": false,
+  "MAX_DAILY_LOSS_PERCENT": 5,
+  "CAPITAL_TOTAL": 100000
+}

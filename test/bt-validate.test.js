@@ -91,4 +91,14 @@ near(V.normInv(0.025), -1.96, 1e-3, 'normInv(0.025) ≈ -1.96');
   near(e.payoff, 0.33, 0.01, 'payoff = avgWin/|avgLoss|');
 }
 
+
+// ── one trial is no selection (found in review 2026-09-15) ──
+{
+  const losers = Array.from({ length: 10 }, (_, i) => -5 + i * 0.01);
+  const d = V.deflatedSharpe(losers, 1);
+  ok(d.dsr !== null && d.dsr < 0.05, `ten straight losses do NOT pass DSR at one declared trial (dsr ${d.dsr})`);
+  ok(V.expectedMaxSharpe(1, 0.04) === 0, 'E[max SR] of a single null trial is 0, not -Infinity');
+  ok(Math.abs(d.dsr - V.probabilisticSharpe(losers, 0).psr) < 1e-9, 'and at one trial the DSR equals the PSR');
+}
+
 console.log(`\n${pass} assertions passed`);

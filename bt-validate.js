@@ -77,6 +77,12 @@ function probabilisticSharpe(rets, srBenchmark = 0) {
 // E[max SR] ≈ sqrt(V) · [ (1−γ)·Φ⁻¹(1−1/N) + γ·Φ⁻¹(1−1/(N·e)) ]
 function expectedMaxSharpe(nTrials, trialSharpeVar) {
   const N = Math.max(1, nTrials), gamma = 0.5772156649;
+  /* ONE TRIAL IS NO SELECTION. Found in review 2026-09-15: at N=1 the formula
+     evaluates Φ⁻¹(1 − 1/1) = Φ⁻¹(0) = −∞, so the benchmark was −∞ and DSR came
+     out 1.0 — "PASS" — for ANY series, including ten straight losses. The
+     expected maximum of a single draw from the null is the null mean, 0, and
+     the DSR then reduces to the PSR, which is the correct statement. */
+  if (N <= 1) return 0;
   const v = Math.sqrt(Math.max(trialSharpeVar, 1e-12));
   return v * ((1 - gamma) * normInv(1 - 1 / N) + gamma * normInv(1 - 1 / (N * Math.E)));
 }

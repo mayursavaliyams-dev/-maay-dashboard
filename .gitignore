@@ -134,6 +134,16 @@ artifacts/
 bt-data/index/
 bt-data/bhav-manifest.json
 
+# The four-index bhavcopy pull: 1.8 GB across 2,965 files, twelve years, NIFTY +
+# BANKNIFTY + FINNIFTY + MIDCPNIFTY. Same class as bt-data/bhav/ above — it is NSE's
+# own published file, downloadable again at any time by
+#   BHAV_SYMBOLS="NIFTY,BANKNIFTY,FINNIFTY,MIDCPNIFTY" BHAV_OUTDIR=bhav-multi \
+#   BHAV_MANIFEST=bhav-multi-manifest.json BHAV_PREFIX=idx node bt-bhav-history.js 2014-09-01
+# and it took 45 minutes with zero errors. The finding lives in docs/182, not in the bytes.
+bt-data/bhav-multi/
+bt-data/bhav-multi-manifest.json
+bt-data/expiry-1200-trades.json
+
 # Live ledgers. Same class as data/signal-outcomes.json and data/pop-book.json
 # above: written by the running server, operator-owned, never a source file.
 data/opt-low-outcomes.json
@@ -155,3 +165,44 @@ data/stock-agents.json
 # A runtime ledger like the others; it is also the only record of whether a
 # monitoring alert ever arrived, so it must not be a test's to overwrite.
 data/alerts-sent.json
+
+# The stock-news ledger: a growing append-only record of what we saw, like data/news/.
+# It is data, not code, and is rebuilt for old days by tools/backfill-stock-news.js.
+data/stock-news/
+
+# The news agent: what it was told, and the model it learned. Data, not code.
+data/news-labels.jsonl
+data/news-finder-model.json
+
+# Fraud-radar signal ledger: data, not code.
+data/fraud-signals/
+
+# Daily candle cache for the news-outcome measurement (re-fetchable market data).
+data/daily-cache/
+data/news-flag-outcomes.json
+
+# The daily Dhan token the bot mints for itself. A credential: never in git.
+data/dhan-token.json
+
+# EMA 9/21 scanner: paper book, daily reports, tail bars, verify reports (2026-09-26)
+data/ema-scanner/
+
+# The daily 5paisa access token + scrip master the bot keeps for itself. A credential: never in git.
+data/5paisa/
+
+# All-time-low history per option contract (option-atl.js). A cache of Dhan daily bars,
+# rebuilt by the server one contract at a time; nothing here is a source file.
+data/option-atl/
+
+# bt-greek-buy.js output — regenerated from data/stock-options/ (docs/187)
+bt-data/greek-buy-result*.json
+bt-data/greek-buy-12y-result.json
+
+# Twelve years of stock options from NSE bhavcopy (bt-bhav-stocks.js) — ~450 MB, re-downloadable
+bt-data/bhav-stocks/
+bt-data/bhav-stocks-manifest.json
+
+# bt-greek-buy-12y-stocks.js output, and the 60 MB Dhan scrip-master CSVs (re-downloadable;
+# the 90 KB instrument-map.json beside them IS committed — a module reads it at boot)
+bt-data/greek-buy-12y-stocks-result.json
+data/dhan/*.csv

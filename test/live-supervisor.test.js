@@ -3,6 +3,16 @@
  * The supervisor's whole value is that it refuses to say "safe" when it means
  * "I could not tell". Most of these tests exist to make that refusal expensive
  * to remove.
+ *
+ * @test:unit      supervise/assessPath/readFlag/trail/diff, all with injected deps
+ * @test:failure   unreadable flags, a throwing kill switch, a corrupt baseline,
+ *                 a failing capability lookup, a kill switch that refuses to trip
+ * @test:boundary  one-key vs two-key paths, inverted flags, partial coverage
+ * @test:regression the default baseline path and the deferred first check are
+ *                 pinned because BOOTING the server, not a test, found both
+ * @test:security  no credential value may appear in the serialised report
+ *
+ * NOT claimed: characterization (new module), performance, memory-leak, rollback.
  */
 'use strict';
 
@@ -86,8 +96,11 @@ console.log('\n3. unknown never becomes disarmed');
   const r = supervise({ env, capabilityOf: refuses, configOf: paperCfg });
   const idx = r.paths.find((p) => p.id === 'options-index');
   eq(idx.armed, null, 'an unrecognised permission value makes that path undetermined, not withheld');
-  eq(r.verdict, VERDICT.ARMED, 'and the headline is ARMED because the one-key paths are armed');
+  eq(r.verdict, VERDICT.UNKNOWN,
+    'and the headline is UNKNOWN — now that every path reads ALLOW_LIVE, a bad value makes them all undetermined');
   ok(r.unknowns.some((u) => /options-index/.test(u)), 'the undetermined path is still named');
+  ok(r.unknowns.some((u) => /tradingview-webhook/.test(u)),
+    'including the paths whose second key is enforced centrally — they read the same flag');
 }
 
 /* ── 4. armed outranks unknown ────────────────────────────────────────────── */
@@ -108,34 +121,42 @@ console.log('\n4. precedence');
 /* ── 5. two keys, and the credential barrier ──────────────────────────────── */
 console.log('\n5. two keys and credentials');
 {
-  /* ═══ THE FINDING THIS SUITE EXISTS FOR ═══
-     "One key gives you PAPER, not live" is written in execution-engine.js and it
-     is true THERE. It is not true of the estate. TRADE_MODE=live, with nothing
-     else set, ARMS THREE PATHS: the AmiBroker order route, the manual trade
-     route and the TradingView webhook. Neither place-guarded.js nor
-     risk-guard.js enforces ALLOW_LIVE — grepped, the string is in neither.
+  /* ═══ THE FINDING THIS SUITE EXISTS FOR, AND ITS FIX ═══
+     "One key gives you PAPER, not live" is written in execution-engine.js and
+     it was true THERE and nowhere else. Three paths — the AmiBroker order
+     route, the manual trade route and the TradingView webhook — checked
+     `TRADE_MODE === 'live'` and nothing more. Measured at the time: with
+     TRADE_MODE=live and nothing else set, the verdict was
 
-     An earlier version of this test asserted DISARMED here and passed, because
-     the paths table only had four entries and none of the three was in it. */
+         ARMED — armed: amibroker-order-route, manual-trade-route,
+                        tradingview-webhook
+
+     KEY 2 now lives in place-guarded.js, the one function six of the seven
+     paths pass through, so the estate is on two keys everywhere. This test
+     pins the fixed state AND the way it is enforced, because a path rewired
+     around the chokepoint would lose its second key without a word. */
   const one = supervise({ env: { ...DISARMED, TRADE_MODE: 'live' }, capabilityOf: refuses, configOf: paperCfg });
 
-  const twoKey = one.paths.filter((p) => p.keys.count === 2);
-  const oneKey = one.paths.filter((p) => p.keys.count === 1);
-  eq(oneKey.length, 3, 'three paths have a single key');
-  ok(oneKey.every((p) => p.armed === true), 'and TRADE_MODE=live alone ARMS all three');
-  ok(twoKey.filter((p) => p.capabilityVar !== 'STOCK_TRADE_MODE').every((p) => p.armed !== true),
-    'while every two-key path stays unarmed');
-  eq(one.verdict, VERDICT.ARMED, 'so the estate verdict is ARMED on one flag');
+  eq(one.verdict, VERDICT.DISARMED, 'TRADE_MODE=live ALONE now arms nothing');
+  ok(one.paths.every((p) => p.keys.count === 2), 'every path has two keys');
+
+  const central = one.paths.filter((p) => p.keys.permission.enforcedAt === 'place-guarded.js');
+  eq(central.length, 3, 'and three of them get key 2 from the chokepoint rather than their own code');
+  ok(central.every((p) => p.armed === false), 'all three are withheld by it');
+  ok(central.every((p) => p.notes.some((n) => /ENFORCED CENTRALLY/.test(n))),
+    'each says so on every report — a control that lives elsewhere must be findable');
+  ok(central.every((p) => p.notes.some((n) => /rewired around the chokepoint/.test(n))),
+    'and names how the protection could be lost again');
 
   const p = one.paths.find((x) => x.id === 'options-index');
-  eq(p.armed, false, 'the options engine itself is correctly withheld');
+  eq(p.armed, false, 'the options engine is withheld too');
   ok(/ALLOW_LIVE/.test(p.reason), 'and the refusal names WHICH key was missing');
+  eq(p.keys.permission.enforcedAt, 'call site', 'it checks its own second key, at the call site');
 
   const tv = one.paths.find((x) => x.id === 'tradingview-webhook');
-  ok(tv.notes.some((n) => /ONE KEY/.test(n)),
-    'a one-key path says so on EVERY report, armed or not — it is a finding, not a footnote');
   ok(tv.notes.some((n) => /UNAUTHENTICATED/.test(n)),
-    'and this one records that its callers cannot be enumerated from source');
+    'the webhook still records that its callers cannot be enumerated from source — the second key '
+    + 'reduced the exposure, it did not make the route trusted');
 }
 {
   const env = { ...DISARMED, STOCK_TRADE_MODE: 'live', STOCK_ALLOW_LIVE: 'true' };
@@ -426,6 +447,70 @@ console.log('\n14. the default baseline path');
   }
 }
 
-/* ── summary ──────────────────────────────────────────────────────────────── */
-console.log(`\n${pass} passed, ${fail} failed`);
-if (fail) process.exit(1);
+/* ── 15. reconciliation is re-read every tick ────────────────────────
+   It was passed as a VALUE at construction, when reconciliation has never run,
+   so the watcher reported "not supplied" for the life of the process. */
+console.log('\n15. reconciliation is re-read every tick');
+{
+  let calls = 0;
+  const states = [null, { verdict: 'AGREED', blocking: false }];
+  const sup = new LiveSupervisor({
+    env: DISARMED, capabilityOf: refuses, configOf: paperCfg, baseline: null,
+    reconciliation: () => states[Math.min(calls++, 1)],
+  });
+  const a = sup.check();
+  const b = sup.check();
+  eq(a.guards.reconciliation.state, 'UNKNOWN', 'first tick: reconciliation has not run');
+  eq(b.guards.reconciliation.state, 'AGREED', 'second tick: it has, and the watcher sees it');
+  ok(calls >= 2, 'the getter is called once per check, not once per process');
+}
+
+/* ── 16. the watcher wakes on drift alone ────────────────────────────
+   Capability deliberately does not feed `armed`, so a connector that BECOMES
+   live-capable leaves the verdict unchanged. Alerting on verdict alone would
+   have stayed silent through the single event this agent exists for. */
+console.log('\n16. the watcher wakes on drift alone');
+{
+  const alerts = [];
+  const base = supervise({ env: DISARMED, capabilityOf: refuses, configOf: paperCfg }).fingerprint;
+  let cap = refuses;
+  const sup = new LiveSupervisor({
+    env: DISARMED, capabilityOf: (n) => cap(n), configOf: paperCfg, baseline: base,
+    onAlert: (a) => alerts.push(a),
+  });
+  sup.check();
+  const afterFirst = alerts.length;
+  cap = capable;                       // the connector starts working
+  const r = sup.check();
+  eq(r.verdict, VERDICT.DISARMED, 'the verdict has NOT changed — every key is still withheld');
+  eq(r.drift.state, 'DRIFTED', 'but the estate drifted');
+  ok(alerts.length > afterFirst, 'and the watcher raised an alert anyway');
+  eq(alerts[alerts.length - 1].trigger, 'drift', 'the alert says it was drift, not a verdict change');
+  ok(alerts[alerts.length - 1].drift.some((c) => c.field === 'capabilityDeclared' && c.to === 'live-capable'),
+    'and names the connector that became able to place orders');
+}
+
+/* ── 17. start() must not observe during module load ──────────────────
+   Booting the server threw `ReferenceError: Cannot access 'reconciliation'
+   before initialization`: the watcher is constructed part-way down server.js
+   and its getter closes over a const declared thousands of lines later. A
+   synchronous first check runs inside that temporal dead zone. */
+console.log('\n17. the first check is deferred');
+{
+  let checks = 0;
+  const sup = new LiveSupervisor({
+    env: DISARMED, capabilityOf: refuses, configOf: paperCfg, baseline: null,
+    intervalMs: 3600000,
+    reconciliation: () => { checks++; return null; },
+  });
+  sup.start();
+  eq(checks, 0, 'start() does NOT observe synchronously — the module around it may be half-built');
+  eq(sup.last(), null, 'and there is no report yet');
+  setImmediate(() => {
+    ok(checks >= 1, 'the first observation lands on the next tick');
+    ok(sup.last() !== null, 'and a report exists then');
+    sup.stop();
+    console.log(`\n${pass} passed, ${fail} failed`);
+    if (fail) process.exit(1);
+  });
+}

@@ -13,53 +13,53 @@
   .topbar{ padding:10px 4px 6px; display:flex; align-items:center; gap:12px; }
   .brand{ font-size:1rem; font-weight:800; color:var(--blue); }
   nav{ display:flex; gap:4px; padding:4px 2px 10px; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:14px; }
-  nav a{ color:#9fb0c8; text-decoration:none; font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:7px; }
-  nav a:hover{ background:rgba(122,162,255,.14); color:#cfe0ff; }
-  nav a.active{ background:rgba(122,162,255,.18); color:#cfe0ff; }
+  nav a{ color:var(--blue); text-decoration:none; font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:7px; }
+  nav a:hover{ background:rgba(122,162,255,.14); color:var(--blue); }
+  nav a.active{ background:rgba(122,162,255,.18); color:var(--blue); }
 
   /* ── USER-FIRST HERO ─────────────────────────────────────── */
-  .hero{ background:linear-gradient(135deg,#0c131f,#101b30); border:1px solid #22355c; border-radius:16px; padding:14px 16px 12px; margin-bottom:12px; }
+  .hero{ background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 8%,var(--panel)),color-mix(in srgb,var(--blue) 8%,var(--panel))); border:1px solid var(--line); border-radius:16px; padding:14px 16px 12px; margin-bottom:12px; }
   .hero-top{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   .hero-title{ font-size:1.05rem; font-weight:900; display:flex; align-items:center; gap:8px; }
   .v2{ font-size:0.52rem; font-weight:900; background:var(--violet); color:#0b0517; border-radius:5px; padding:2px 6px; letter-spacing:.5px; }
-  .paper-badge{ font-size:0.6rem; font-weight:800; padding:2px 10px; border-radius:999px; background:#3a2d10; color:var(--amber); }
+  .paper-badge{ font-size:0.6rem; font-weight:800; padding:2px 10px; border-radius:999px; background:color-mix(in srgb,var(--red) 8%,var(--panel)); color:var(--amber); }
   .toggle{ margin-left:auto; display:flex; align-items:center; gap:8px; }
-  .tog-btn{ padding:5px 16px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:#9fb0c8; font-size:0.72rem; font-weight:800; cursor:pointer; }
-  .tog-btn.on{ border-color:#1c5a38; color:var(--green); background:rgba(34,211,154,.1); }
+  .tog-btn{ padding:5px 16px; border-radius:9px; border:1px solid var(--border); background:var(--panel); color:var(--blue); font-size:0.72rem; font-weight:800; cursor:pointer; }
+  .tog-btn.on{ border-color:var(--line); color:var(--green); background:rgba(34,211,154,.1); }
   .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-top:12px; }
-  .stat{ background:rgba(7,11,18,.55); border:1px solid #1b2a42; border-radius:12px; padding:9px 12px; }
+  .stat{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 12px; }
   .stat .l{ font-size:0.56rem; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
   .stat .v{ font-size:1.25rem; font-weight:900; margin-top:2px; font-variant-numeric:tabular-nums; }
-  .stat .s{ font-size:0.56rem; color:#64748b; margin-top:1px; }
-  .up{ color:var(--green); } .dn{ color:var(--red); } .flat{ color:#9ca3af; }
+  .stat .s{ font-size:0.56rem; color:var(--blue); margin-top:1px; }
+  .up{ color:var(--green); } .dn{ color:var(--red); } .flat{ color:var(--muted); }
 
   /* next action strip — plain-language why/when */
   .next{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:8px; margin-top:10px; }
-  .next-card{ background:rgba(7,11,18,.55); border:1px solid #1f2f52; border-radius:12px; padding:9px 12px; }
+  .next-card{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 12px; }
   .next-card .in{ font-size:0.66rem; font-weight:900; margin-bottom:3px; display:flex; gap:8px; align-items:center; }
-  .next-card .line{ font-size:0.68rem; line-height:1.5; color:#cbd5e1; }
+  .next-card .line{ font-size:0.68rem; line-height:1.5; color:var(--text); }
   .next-card .line b{ font-weight:800; }
   .go-chip{ font-size:0.54rem; font-weight:900; padding:1px 8px; border-radius:999px; }
-  .go-chip.go{ background:#06281c; color:var(--green); } .go-chip.no{ background:#1f2937; color:#9ca3af; }
+  .go-chip.go{ background:color-mix(in srgb,var(--green) 8%,var(--panel)); color:var(--green); } .go-chip.no{ background:color-mix(in srgb,var(--blue) 8%,var(--panel)); color:var(--muted); }
 
   /* open positions — big cards with progress to target */
   .book{ margin-top:10px; }
   .book-h{ font-size:0.62rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin:8px 2px 6px; }
   .poscards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px; }
-  .pos{ background:rgba(7,11,18,.6); border:1px solid #1f2f52; border-radius:12px; padding:10px 12px; }
+  .pos{ background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
   .pos .r1{ display:flex; align-items:baseline; gap:8px; }
   .pos .nm{ font-weight:900; font-size:0.8rem; }
   .pos .pnl{ margin-left:auto; font-weight:900; font-size:0.95rem; font-variant-numeric:tabular-nums; }
   .pos .meta{ font-size:0.6rem; color:var(--muted); margin:3px 0 6px; }
-  .bar{ height:7px; background:#111a2c; border-radius:99px; overflow:hidden; }
+  .bar{ height:7px; background:color-mix(in srgb,var(--blue) 8%,var(--panel)); border-radius:99px; overflow:hidden; }
   .bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#22d39a,#7aa2ff); }
-  .bar-lbl{ display:flex; justify-content:space-between; font-size:0.54rem; color:#64748b; margin-top:3px; }
+  .bar-lbl{ display:flex; justify-content:space-between; font-size:0.54rem; color:var(--blue); margin-top:3px; }
   .noopen{ font-size:0.68rem; color:var(--muted); font-style:italic; padding:8px 2px; }
 
   /* today's trades */
   table{ width:100%; border-collapse:collapse; font-size:0.7rem; }
-  th{ text-align:left; color:#7c8aa0; font-weight:700; font-size:0.55rem; text-transform:uppercase; letter-spacing:.5px; padding:7px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
-  td{ padding:7px 12px; border-bottom:1px solid #111a28; vertical-align:top; font-variant-numeric:tabular-nums; }
+  th{ text-align:left; color:var(--blue); font-weight:700; font-size:0.55rem; text-transform:uppercase; letter-spacing:.5px; padding:7px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  td{ padding:7px 12px; border-bottom:1px solid var(--line); vertical-align:top; font-variant-numeric:tabular-nums; }
   tr:last-child td{ border-bottom:0; }
   .empty{ padding:18px; text-align:center; color:var(--muted); font-size:0.68rem; font-style:italic; }
 
@@ -73,19 +73,19 @@
   .pipeline{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; padding:10px 12px; }
   @media(max-width:1100px){ .pipeline{ grid-template-columns:repeat(2,1fr); } }
   @media(max-width:640px){ .pipeline{ grid-template-columns:1fr; } }
-  .agent{ background:var(--panel2); border:1px solid #16233c; border-radius:11px; padding:9px 10px; position:relative; }
+  .agent{ background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:9px 10px; position:relative; }
   .agent .hdr{ display:flex; align-items:center; gap:6px; margin-bottom:4px; }
   .agent .emoji{ font-size:0.95rem; }
   .agent .nm{ font-size:0.68rem; font-weight:800; }
-  .agent .st{ margin-left:auto; font-size:0.5rem; font-weight:800; padding:1px 7px; border-radius:999px; background:#1f2937; color:#9ca3af; white-space:nowrap; }
-  .agent .st.active,.agent .st.go{ background:#06281c; color:var(--green); }
-  .agent .st.trade{ background:#3a2d10; color:var(--amber); }
-  .agent .body{ font-size:0.58rem; color:#a8b6c9; line-height:1.45; }
+  .agent .st{ margin-left:auto; font-size:0.5rem; font-weight:800; padding:1px 7px; border-radius:999px; background:color-mix(in srgb,var(--blue) 8%,var(--panel)); color:var(--muted); white-space:nowrap; }
+  .agent .st.active,.agent .st.go{ background:color-mix(in srgb,var(--green) 8%,var(--panel)); color:var(--green); }
+  .agent .st.trade{ background:color-mix(in srgb,var(--red) 8%,var(--panel)); color:var(--amber); }
+  .agent .body{ font-size:0.58rem; color:var(--muted); line-height:1.45; }
 
   .pill{ font-size:0.54rem; font-weight:800; padding:1px 8px; border-radius:999px; white-space:nowrap; }
-  .p-ma{ background:#231536; color:var(--violet); } .p-ord{ background:#0d2a1a; color:var(--green); }
-  .p-reg{ background:#2d1d10; color:#fb923c; } .p-cap{ background:#102a3a; color:#38bdf8; } .p-res{ background:#1f2937; color:#9ca3af; }
-  .params{ font-size:0.56rem; color:#64748b; }
+  .p-ma{ background:color-mix(in srgb,var(--blue) 8%,var(--panel)); color:var(--violet); } .p-ord{ background:color-mix(in srgb,var(--green) 8%,var(--panel)); color:var(--green); }
+  .p-reg{ background:color-mix(in srgb,var(--red) 8%,var(--panel)); color:var(--red); } .p-cap{ background:color-mix(in srgb,var(--blue) 8%,var(--panel)); color:var(--blue); } .p-res{ background:color-mix(in srgb,var(--blue) 8%,var(--panel)); color:var(--muted); }
+  .params{ font-size:0.56rem; color:var(--blue); }
   .prob{ font-weight:800; }
   .sigrow{ display:flex; gap:10px; flex-wrap:wrap; padding:10px 14px; }
   .sigcard{ flex:1; min-width:200px; background:var(--panel2); border-radius:10px; padding:9px 12px; }
@@ -94,11 +94,11 @@
   .sigcard .meta{ font-size:0.56rem; color:var(--muted); line-height:1.4; }
   .chk{ display:flex; gap:6px; align-items:center; font-size:0.62rem; padding:1px 0; }
   .chk .t{ color:var(--green); } .chk .f{ color:var(--red); }
-  details{ border-bottom:1px solid #111a28; }
+  details{ border-bottom:1px solid var(--line); }
   details:last-child{ border-bottom:0; }
   summary{ cursor:pointer; padding:9px 14px; font-size:0.68rem; font-weight:800; list-style:none; display:flex; align-items:center; gap:8px; }
   summary::-webkit-details-marker{ display:none; }
-  summary .caret{ margin-left:auto; color:#475569; font-size:0.6rem; }
+  summary .caret{ margin-left:auto; color:var(--muted); font-size:0.6rem; }
   .gate-body{ padding:0 14px 10px; }
   /* A ticker you can click. It has to LOOK clickable — a bold word that happens to be
      a button teaches nobody it is one. */
@@ -108,17 +108,17 @@
         /* it is an <a> now, so it must not pick up link underlining, and it needs
            inline-block so the padding does not collapse inside a table cell */
         text-decoration:none; display:inline-block; }
-  .tkr:hover{ background:rgba(91,156,255,.22); color:#cfe0ff; border-color:var(--blue); }
+  .tkr:hover{ background:rgba(91,156,255,.22); color:var(--blue); border-color:var(--blue); }
   .tkr:active{ transform:translateY(1px); }
   .tkr:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 
-  .note{ font-size:0.58rem; color:#6b7787; margin:12px 2px 0; line-height:1.5; }
+  .note{ font-size:0.58rem; color:var(--muted); margin:12px 2px 0; line-height:1.5; }
 
   /* stock analyst */
   .ask-row{ display:flex; gap:8px; padding:12px 14px 4px; }
-  .ask-in{ flex:1; background:#0a111d; border:1px solid var(--border); color:#e6edf6; border-radius:10px; padding:9px 12px; font-size:0.78rem; }
+  .ask-in{ flex:1; background:color-mix(in srgb,var(--blue) 8%,var(--panel)); border:1px solid var(--border); color:var(--text); border-radius:10px; padding:9px 12px; font-size:0.78rem; }
   .ask-in:focus{ outline:none; border-color:var(--blue); }
-  .ask-btn{ background:linear-gradient(135deg,#3b5bd6,#7aa2ff); border:0; color:#fff; font-weight:900; font-size:0.72rem; padding:9px 20px; border-radius:10px; cursor:pointer; }
+  .ask-btn{ background:linear-gradient(135deg,#3b5bd6,#7aa2ff); border:0; color:var(--text); font-weight:900; font-size:0.72rem; padding:9px 20px; border-radius:10px; cursor:pointer; }
   .ask-btn:disabled{ opacity:.5; }
   .sa{ padding:10px 14px 14px; }
   .sa-hd{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
@@ -133,7 +133,7 @@
   .sa-m .l{ font-size:0.52rem; color:var(--muted); text-transform:uppercase; }
   .sa-m .v{ font-size:0.76rem; font-weight:800; font-variant-numeric:tabular-nums; }
   .sa-news{ font-size:0.66rem; line-height:1.5; }
-  .sa-news li{ margin-bottom:4px; color:#cbd5e1; }
+  .sa-news li{ margin-bottom:4px; color:var(--text); }
   .sa-err{ padding:12px 14px; color:var(--red); font-size:0.7rem; }
   /* AG-WIDE-DISPLAY — the owner runs a 32-inch panel. The cap above was written for a
      laptop; on 2560px it left roughly a thousand pixels of empty margin on each
@@ -148,7 +148,7 @@
   @media (min-width:2400px){ html{ font-size:22px; } }
 </style>
 </head>
-<body>
+<body >
 <div class="wrap">
   <div class="topbar"><div class="brand">🚀 ANTIGRAVITY PRO</div></div>
   
@@ -156,7 +156,7 @@
   <!-- ═══════ 1. USER-FIRST HERO — your money, your trades, what happens next ═══════ -->
   <section class="hero">
     <div class="hero-top">
-      <span class="hero-title">🤖 AI Agents <span class="v2">V2</span></span>
+      <span class="hero-title">AI Agents <span class="v2">V2</span></span>
       <span class="paper-badge">PAPER</span>
       <div class="toggle"><button class="tog-btn" id="togBtn" onclick="toggleAgents()">…</button></div>
     </div>
@@ -220,9 +220,9 @@
       </section>
       <section class="pane">
         <div class="pane-hd">🗂️ Analysis History <small id="histHd">— saved forever · old + today's analysis</small>
-          <input id="histFilter" placeholder="filter stock / event…" style="float:right;margin-top:-2px;background:var(--panel2);border:1px solid var(--border);color:#cbd5e1;border-radius:6px;padding:3px 8px;font-size:0.65rem;width:130px;">
+          <input id="histFilter" placeholder="filter stock / event…" style="float:right;margin-top:-2px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 8px;font-size:0.65rem;width:130px;">
         </div>
-        <div id="accStrip" style="padding:6px 2px 10px;font-size:0.68rem;color:#94a3b8;">measuring accuracy…</div>
+        <div id="accStrip" style="padding:6px 2px 10px;font-size:0.68rem;color:var(--blue);">measuring accuracy…</div>
         <table>
           <thead><tr><th>Date</th><th>Event</th><th>Stocks</th><th>Dir</th><th>Prob</th><th>Next %</th><th>Actual</th><th></th></tr></thead>
           <tbody id="tbHist"><tr><td colspan="8" class="empty">loading archive…</td></tr></tbody>
@@ -244,6 +244,7 @@
 
   <div class="note" id="disclaimer">Paper auto-trading. Impact probability is a disclosed-parameter heuristic, not a promise. Educational, not advice.</div>
 </div>
+<script src="/js/links.js"></script>
 
 <script>
 const API = '';
@@ -300,7 +301,9 @@ async function load() {
   document.getElementById('stDayS').textContent = `${(d.closedToday||[]).length} closed today`;
   const stNet = document.getElementById('stNet');
   stNet.textContent = inr(at.netPnl||0); stNet.className = 'v ' + ((at.netPnl||0)>=0?'up':'dn');
-  document.getElementById('stNetS').textContent = `${at.trades||0} trades all-time`;
+  const lo = at.leftOut || {};
+  document.getElementById('stNetS').textContent = `${at.trades||0} real trades all-time` + (lo.trades ? ` · ${lo.trades} fake rows left out (${inr(lo.netPnl||0)}) · raw ${inr((at.raw||{}).netPnl||0)}` : '');
+  document.getElementById('stNetS').title = lo.why || '';
   document.getElementById('stWin').textContent = at.winRate!=null ? at.winRate+'%' : '—';
   document.getElementById('stWinS').textContent = `buy ${dirS.trades||0} · condor ${conS.trades||0}`;
   const nOpen = (d.open||[]).length + (d.condors||[]).length;
@@ -361,23 +364,23 @@ async function load() {
   document.getElementById('tbToday').innerHTML = closed.length ? closed.join('')
     : '<tr><td colspan="5" class="empty">no closed trades yet today</td></tr>';
   document.getElementById('allTime').textContent =
-    at.trades ? `— all-time: ${at.trades} trades · ${at.winRate??'—'}% win · net ${inr(at.netPnl||0)} (buy ${inr(dirS.netPnl||0)} · condor ${inr(conS.netPnl||0)})` : '— all-time: no trades yet';
+    at.trades ? `— all-time: ${at.trades} real trades · ${at.winRate??'—'}% win · net ${inr(at.netPnl||0)} (buy ${inr(dirS.netPnl||0)} · condor ${inr(conS.netPnl||0)})${(at.leftOut||{}).trades ? ` · left out ${at.leftOut.trades} rows (${inr(at.leftOut.netPnl||0)}): ${at.leftOut.why}` : ''}` : '— all-time: no trades yet';
 
   // ── engine room: pipeline cards ──
   document.getElementById('pipeline').innerHTML = AGENT_ORDER.map(k => {
     const a = d.agents[k]; if (!a) return '';
     let body = '';
-    if (k==='news') { const o=a.output||{}; body = `${o.events??0} deal events (24h)` + (o.latest?`<br><span style="color:#8fa0b8">${(o.latest.title||'').slice(0,58)}…</span>`:''); }
+    if (k==='news') { const o=a.output||{}; body = `${o.events??0} deal events (24h)` + (o.latest?`<br><span style="color:var(--blue)">${(o.latest.title||'').slice(0,58)}…</span>`:''); }
     if (k==='impact') { const o=a.output||{}; const b=o.indexBias||{}; body = `${o.withStocks??0} events hit stocks · bias ${INSTS.map(x=>x[0]+' '+(b[x]??0)).join(' / ')}`; }
     if (k==='signal') { const o=a.output||{}; body = INSTS.map(x=>{const s=o[x]||{};return `${x} <b>${s.decision||'—'}</b> ${s.probability!=null?s.probability+'%':''}`;}).join(' · '); }
     if (k==='risk') { const o=a.output||{}; body = INSTS.map(x=>{const g=o[x]||{};const s=(o.sell||{})[x]||{};return `${x}: buy ${g.go?'<b class="up">GO</b>':'NO'} · condor ${s.go?'<b class="up">GO</b>':'NO'}`;}).join('<br>'); }
     if (k==='executor') { const o=a.output||{}; body = `${(o.open||[]).length+(o.condors||[]).length} open · ${(o.closedToday||[]).length} closed · day ${inr(o.dayPnl||0)}`; }
-    if (k==='analyst') { const o=a.output; body = o ? `last: <b>${o.symbol}</b> ₹${o.price} → <b class="${o.direction==='UP'?'up':o.direction==='DOWN'?'dn':'flat'}">${o.direction} ${o.probability}%</b>` : 'ask any stock above ↑'; }
+    if (k==='analyst') { const o=a.output; body = o ? `last: <b>${window.agLinks ? agLinks.stock(o.symbol) : o.symbol}</b> ₹${o.price} → <b class="${o.direction==='UP'?'up':o.direction==='DOWN'?'dn':'flat'}">${o.direction} ${o.probability}%</b>` : 'ask any stock above ↑'; }
     return `<div class="agent">
       <div class="hdr"><span class="emoji">${a.emoji}</span><span class="nm">${a.name}</span><span class="st ${ST_CLASS(a.state)}">${a.state}</span></div>
-      <div style="font-size:0.5rem;color:#6b7a93;margin-bottom:4px;">${a.role || ''}</div>
+      <div style="font-size:0.5rem;color:var(--blue);margin-bottom:4px;">${a.role || ''}</div>
       <div class="body">${body}</div>
-      <div style="font-size:0.48rem;color:#475569;margin-top:4px;">last run ${fmtT(a.lastRun)}</div>
+      <div style="font-size:0.48rem;color:var(--muted);margin-top:4px;">last run ${fmtT(a.lastRun)}</div>
     </div>`;
   }).join('');
 
@@ -409,7 +412,7 @@ async function load() {
   }).join('');
 
   // ── risk gates: collapsible detail ──
-  const renderChecks = g => (g.checks||[]).map(c=>`<div class="chk"><span class="${c.pass?'t':'f'}">${c.pass?'✓':'✗'}</span><span>${c.name}</span><span style="color:#64748b;margin-left:auto;">${c.note||''}</span></div>`).join('');
+  const renderChecks = g => (g.checks||[]).map(c=>`<div class="chk"><span class="${c.pass?'t':'f'}">${c.pass?'✓':'✗'}</span><span>${c.name}</span><span style="color:var(--blue);margin-left:auto;">${c.note||''}</span></div>`).join('');
   document.getElementById('riskBox').innerHTML = INSTS.map(x => {
     const g = rk[x] || {}, s = (rk.sell||{})[x] || {};
     return `<details>
@@ -500,7 +503,7 @@ async function askStock() {
       ${(r.dealImpacts||[]).length ? `<div class="book-h">🎯 Deal events on this stock</div><ul class="sa-news">` +
         r.dealImpacts.map(d=>`<li><span class="pill ${pillClass(d.type||'')}">${d.type}</span> ${d.title} → <b class="${d.direction==='UP'?'up':d.direction==='DOWN'?'dn':'flat'}">${d.direction} ${d.probability}%</b></li>`).join('') + '</ul>' : ''}
       ${(r.headlines||[]).length ? `<div class="book-h">📰 Latest headlines</div><ul class="sa-news">` +
-        r.headlines.map(h=>`<li>${h.title} <span style="color:#64748b">· ${h.source} · ${h.sentiment}</span></li>`).join('') + '</ul>'
+        r.headlines.map(h=>`<li>${h.title} <span style="color:var(--blue)">· ${h.source} · ${h.sentiment}</span></li>`).join('') + '</ul>'
         : '<div class="params">no headlines for this stock in the last 48h — verdict is market-data only</div>'}
       <div class="params" style="margin-top:8px;">${r.disclaimer||''}</div>
     </div>
@@ -561,7 +564,7 @@ function fundamentalsHtml(f){
     <div class="bar" style="display:flex;height:12px">
       ${h.insiders!==null?`<i style="width:${h.insiders}%;background:var(--blue)" title="Insiders / promoter-like: ${pc(h.insiders)}"></i>`:''}
       ${h.institutions!==null?`<i style="width:${h.institutions}%;background:var(--green)" title="Institutions: ${pc(h.institutions)}"></i>`:''}
-      ${h.other!==null&&h.other>0?`<i style="width:${h.other}%;background:#475569" title="Everyone else, unclassified by the source: ${pc(h.other)}"></i>`:''}
+      ${h.other!==null&&h.other>0?`<i style="width:${h.other}%;background:color-mix(in srgb,var(--blue) 8%,var(--panel))" title="Everyone else, unclassified by the source: ${pc(h.other)}"></i>`:''}
     </div>
     <div class="params" style="margin-top:4px">
       insiders <b>${pc(h.insiders)}</b> · institutions <b>${pc(h.institutions)}</b> · other <b>${pc(h.other)}</b>
@@ -576,7 +579,7 @@ function fundamentalsHtml(f){
   const big = v => (v===null||v===undefined||!isFinite(v)) ? '—'
     : v>=1e7 ? (v/1e7).toLocaleString('en-IN',{maximumFractionDigits: v>=1e9 ? 0 : 2})+' Cr'
     : v.toLocaleString('en-IN',{maximumFractionDigits:0});
-  const grp = (title, cells) => cells.trim() ? `<div class="params" style="margin:8px 0 3px;font-weight:800;color:#93a2b8">${title}</div><div class="sa-grid">${cells}</div>` : '';
+  const grp = (title, cells) => cells.trim() ? `<div class="params" style="margin:8px 0 3px;font-weight:800;color:var(--blue)">${title}</div><div class="sa-grid">${cells}</div>` : '';
 
   return `
     <div class="book-h">📊 Fundamentals</div>
@@ -637,7 +640,7 @@ function fundamentalsHtml(f){
     ${grp('Shares and market', `
       ${cell('Shares outstanding', big(SH.outstanding))}
       ${cell('Free float', big(SH.float))}
-      ${cell('Last split', SH.lastSplitFactor ? `${SH.lastSplitFactor}<span style="color:#64748b"> ${SH.lastSplitDate||''}</span>` : '—')}
+      ${cell('Last split', SH.lastSplitFactor ? `${SH.lastSplitFactor}<span style="color:var(--blue)"> ${SH.lastSplitDate||''}</span>` : '—')}
       ${cell('Beta', n(M.beta), 'Volatility against the index. Below 1 moves less than the market.')}
       ${cell('Volume', big(M.volume))}
       ${cell('Avg volume', big(M.avgVolume))}
@@ -645,7 +648,7 @@ function fundamentalsHtml(f){
       ${cell('All-time low', n(M.allTimeLow))}`)}
 
     ${A.count ? `
-      <div class="params" style="margin:8px 0 3px;font-weight:800;color:#93a2b8">Analyst consensus <span class="pill p-res">OPINION</span></div>
+      <div class="params" style="margin:8px 0 3px;font-weight:800;color:var(--blue)">Analyst consensus <span class="pill p-res">OPINION</span></div>
       <div class="sa-grid">
         ${cell('Rating', (A.recommendation||'—').toUpperCase())}
         ${cell('Mean score', n(A.mean), '1 is a strong buy, 5 a strong sell.')}
@@ -660,7 +663,7 @@ function fundamentalsHtml(f){
     ${rows(yrs, `📅 Yearly results${f.fiscalYearEnd?` <small style="font-weight:400;color:var(--muted)">— FY ends ${f.fiscalYearEnd}</small>`:''}`)}
     ${rows(qts, `🗓️ Quarterly results${f.lastQuarter?` <small style="font-weight:400;color:var(--muted)">— latest ${f.lastQuarter}</small>`:''}`)}
     ${qeps.length ? `<div class="params" style="margin-top:6px">quarterly EPS: ` +
-      qeps.map(q=>`${q.period} <b>${n(q.eps)}</b>${q.estimate!==null?` <span style="color:#64748b">(est ${n(q.estimate)})</span>`:''}`).join(' · ') +
+      qeps.map(q=>`${q.period} <b>${n(q.eps)}</b>${q.estimate!==null?` <span style="color:var(--blue)">(est ${n(q.estimate)})</span>`:''}`).join(' · ') +
       '</div>' : ''}
     ${bar}
     <div class="params" style="margin:6px 0 8px">Every blank above is a figure the source does not report for this issuer — unknown, never zero. Fundamentals are context, not part of the verdict: the verdict is the disclosed momentum-and-news heuristic and does not read any figure in this block.</div>`;
@@ -681,7 +684,7 @@ function _hedgeCol(r, tag, tagCol){
   const qt=r.quote||{}, v=r.verdict||{}, dd=_dir(r);
   const head=(r.headlines||[])[0];
   const deal=(r.dealImpacts||[])[0];
-  return `<div style="flex:1;min-width:200px;background:#0b1119;border:1px solid #17324a;border-radius:10px;padding:11px 13px">
+  return `<div style="flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 13px">
     <div style="font-size:.5rem;font-weight:800;letter-spacing:.5px;color:${tagCol};text-transform:uppercase;margin-bottom:4px">${tag}</div>
     <div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap">
       <a class="tkr" href="/stock.html?q=${encodeURIComponent(r.symbol)}" title="Open the full view for ${r.symbol}">${r.symbol}</a>
@@ -689,7 +692,7 @@ function _hedgeCol(r, tag, tagCol){
       <span style="margin-left:auto;font-size:.66rem">₹${(qt.price||0).toLocaleString('en-IN')}</span>
       <span class="${qt.changePct>=0?'up':'dn'}" style="font-size:.62rem">${qt.changePct>=0?'+':''}${(qt.changePct||0).toFixed(2)}%</span></div>
     <div class="${dd.cls}" style="font-weight:800;font-size:.82rem;margin:5px 0">${dd.txt} · ${v.probability}%</div>
-    <div style="font-size:.58rem;color:#8fa0b5;line-height:1.35">${deal? '🎯 '+deal.title : head? '📰 '+head.title : 'no recent news — market-data only'}</div>
+    <div style="font-size:.58rem;color:var(--blue);line-height:1.35">${deal? '🎯 '+deal.title : head? '📰 '+head.title : 'no recent news — market-data only'}</div>
   </div>`;
 }
 async function renderHedge(primary){
@@ -738,7 +741,7 @@ function renderHist() {
     const scored = h.actualMovePct != null;
     const actCol = scored ? (h.actualMovePct>0?'var(--green)':h.actualMovePct<0?'var(--red)':'#9ca3af') : '#475569';
     return `<tr>
-      <td style="white-space:nowrap;color:#94a3b8;">${h.date||''}</td>
+      <td style="white-space:nowrap;color:var(--blue);">${h.date||''}</td>
       <td style="max-width:200px;">${(h.title||'').slice(0,72)}</td>
       <td>${tickers(h.stocks)}</td>
       <td class="${h.direction==='UP'?'up':h.direction==='DOWN'?'dn':'flat'}">${h.direction==='UP'?'▲':h.direction==='DOWN'?'▼':'—'}</td>
@@ -750,13 +753,13 @@ function renderHist() {
 }
 function renderAcc(s) {
   const el = document.getElementById('accStrip');
-  if (!s || !s.scored) { el.innerHTML = `<span style="color:#64748b">accuracy: ${s&&s.pending?s.pending+' predictions awaiting outcome (scores next trading day)':'building…'}</span>`; return; }
+  if (!s || !s.scored) { el.innerHTML = `<span style="color:var(--blue)">accuracy: ${s&&s.pending?s.pending+' predictions awaiting outcome (scores next trading day)':'building…'}</span>`; return; }
   const hc = s.hitRate>=60?'var(--green)':s.hitRate>=50?'var(--amber)':'var(--red)';
   const chip = g => { const c = g.hitRate>=60?'var(--green)':g.hitRate>=50?'var(--amber)':'var(--red)';
-    return `<span style="display:inline-block;margin:2px 6px 2px 0;padding:1px 7px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;font-size:0.62rem;">${g.key} <b style="color:${c}">${g.hitRate}%</b> <span style="color:#475569">${g.hits}/${g.scored}</span></span>`; };
-  el.innerHTML = `<b style="color:${hc}">${s.hitRate}% direction accuracy</b> <span style="color:#64748b">· ${s.hits}/${s.scored} hits · move error ±${s.meanAbsMoveError}% (actual avg ${s.avgActualAbsMove}%) · ${s.pending} pending</span>`
-    + ((s.byType&&s.byType.length) ? `<div style="margin-top:5px;"><span style="color:#64748b;font-size:0.62rem;">by event type: </span>${s.byType.map(chip).join('')}</div>` : '')
-    + ((s.byDirection&&s.byDirection.length) ? `<div style="margin-top:2px;"><span style="color:#64748b;font-size:0.62rem;">by direction: </span>${s.byDirection.map(chip).join('')}</div>` : '');
+    return `<span style="display:inline-block;margin:2px 6px 2px 0;padding:1px 7px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;font-size:0.62rem;">${g.key} <b style="color:${c}">${g.hitRate}%</b> <span style="color:var(--muted)">${g.hits}/${g.scored}</span></span>`; };
+  el.innerHTML = `<b style="color:${hc}">${s.hitRate}% direction accuracy</b> <span style="color:var(--blue)">· ${s.hits}/${s.scored} hits · move error ±${s.meanAbsMoveError}% (actual avg ${s.avgActualAbsMove}%) · ${s.pending} pending</span>`
+    + ((s.byType&&s.byType.length) ? `<div style="margin-top:5px;"><span style="color:var(--blue);font-size:0.62rem;">by event type: </span>${s.byType.map(chip).join('')}</div>` : '')
+    + ((s.byDirection&&s.byDirection.length) ? `<div style="margin-top:2px;"><span style="color:var(--blue);font-size:0.62rem;">by direction: </span>${s.byDirection.map(chip).join('')}</div>` : '');
 }
 async function loadHist() {
   try {
@@ -788,13 +791,13 @@ setInterval(loadHist, 30000);
   async function chk() {
     try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
       if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { b.textContent = '⟳ new build…'; setTimeout(() => location.reload(), 900); return; }
-      b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = '#22c55e';
+      b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = 'var(--green)';
     } catch (_) {}
   }
   chk(); setInterval(chk, 12000);
 })();
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

@@ -1,0 +1,17 @@
+
+news-same-session · 2026-09-16T08:03:59.079Z
+scored 1151 · unresolvable 68 (fetch errors 2) · window: same session as the headline (entry = first bar at/after publish, exit = session close)
+  ALL (same session)     n=1151  direction right  54.7%  mean|move| 0.9%  mean(expected−actual) 1.5 pp
+    intraday news        n= 458  direction right  56.8%  mean|move| 0.69%  mean(expected−actual) 1.45 pp
+    overnight news       n= 693  direction right  53.4%  mean|move| 1.03%  mean(expected−actual) 1.52 pp
+    UP                   n= 673  direction right  53.3%  mean|move| 0.96%  mean(expected−actual) 1.06 pp
+    DOWN                 n= 478  direction right  56.7%  mean|move| 0.81%  mean(expected−actual) 2.11 pp
+    REGULATORY           n= 634  direction right  56.3%  mean|move| 0.77%  mean(expected−actual) 1.69 pp
+    M&A / STAKE          n=  56  direction right  53.6%  mean|move| 1.02%  mean(expected−actual) 1.37 pp
+    RESULTS              n= 246  direction right  49.6%  mean|move| 1.09%  mean(expected−actual) 1.36 pp
+    CAPITAL              n= 182  direction right  58.8%  mean|move| 0.99%  mean(expected−actual) 1.06 pp
+    ORDER / DEAL         n=  33  direction right  42.4%  mean|move| 1.09%  mean(expected−actual) 1.41 pp
+  ledger next-day figure on the SAME 1109 rows: direction right 51.7%
+  |news-session move| / symbol's median |session move|: median 1.00×, p75 1.68× (n=1151) — 1.0× means a news day moved like any other day
+  bars used: {"1h":260,"15m":891} · unresolvable reasons: {"entry bar is the last bar of the session":16,"published DATET09:58:53.000Z after the l":1,"published DATET09:46:01.000Z after the l":1,"published DATET09:47:55.000Z after the l":1,"no intraday bars for DATE":13,"published DATET09:46:36.000Z after the l":1,"published DATET09:57:29.000Z after the l":1,"published DATET09:46:23.000Z after the l":1,"published DATET09:54:09.000Z after the l":1,"published DATET09:47:09.000Z after the l":2,"published DATET09:49:23.000Z after the l":1,"published DATET09:42:57.000Z after the l":1,"published DATET09:47:18.000Z after the l":1,"published DATET09:43:44.000Z after the l":1,"published DATET09:46:18.000Z after the l":1,"yahoo: No data found, symbol may be deli":23,"published DATET09:53:23.000Z after the l":1,"published DATET09:46:10.000Z after the l":1}
+  grade: MEASURED on Yahoo intraday bars; direction accuracy near 50% is what a coin does; no probability is claimed

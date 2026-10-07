@@ -339,6 +339,20 @@ function measured() {
       { label: 'lookback 90 · premium 80-400', n: 1934, winPct: 41.9, grossPerTrade: -18.4, netPerTrade: -80.3 },
       { label: 'lookback 120 · premium 100-400', n: 1381, winPct: 43.8, grossPerTrade: -80.3, netPerTrade: -143.4 },
     ],
+    /* The owner asked for a SMALLER hard stop (2026-09-15). Measured on the same
+       archive, same rule, only the stop and trail changed. Tighter stops lose
+       less per trade and never turn positive: more trades, more charges. */
+    stopSweep: [
+      { label: 'hard 25 / trail 15 / arm 15 (baseline)', n: 6114, winPct: 35.3, gross: 145687, charges: 348241, net: -202553, netPerTrade: -33.1, profitFactor: 0.93 },
+      { label: 'hard 15 / trail 15 / arm 15', n: 7408, winPct: 31.8, gross: 211138, charges: 420087, net: -208948, netPerTrade: -28.2, profitFactor: 0.93 },
+      { label: 'hard 10 / trail 15 / arm 15', n: 8913, winPct: 28.4, gross: 334693, charges: 505012, net: -170318, netPerTrade: -19.1, profitFactor: 0.94 },
+      { label: 'hard 10 / trail 10 / arm 10', n: 10037, winPct: 33.0, gross: 388115, charges: 570455, net: -182340, netPerTrade: -18.2, profitFactor: 0.94 },
+      { label: 'hard 15 / trail 20 / arm 20', n: 6898, winPct: 29.6, gross: 247024, charges: 391402, net: -144378, netPerTrade: -20.9, profitFactor: 0.95 },
+    ],
+    stopSweepNote: 'measured 2026-09-15 on the 38-day archive (the baseline row differs slightly from the '
+                 + 'grid above because the archive grew from 5,681 to 6,114 trades). A tighter hard stop '
+                 + 'raises gross and raises charges faster than net improves; the best row is still '
+                 + '-20.9 a trade before spread.',
     ...costScenarioNote(),
     limits: [
       'Within a minute the tick order is unknown. The STOP is always assumed to hit first.',

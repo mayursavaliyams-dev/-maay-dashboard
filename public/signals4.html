@@ -11,11 +11,11 @@
   body{ margin:0; background:var(--bg-wash); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
   .wrap{ padding:0 14px 30px; max-width:1600px; margin:0 auto; }
   .topbar{ padding:10px 4px 6px; display:flex; align-items:center; gap:12px; }
-  .brand{ font-size:1rem; font-weight:800; color:#7aa2ff; }
+  .brand{ font-size:1rem; font-weight:800; color:var(--blue); }
   nav{ display:flex; gap:4px; padding:4px 2px 10px; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:14px; }
-  nav a{ color:#9fb0c8; text-decoration:none; font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:7px; }
-  nav a:hover{ background:rgba(122,162,255,.14); color:#cfe0ff; }
-  nav a.active{ background:rgba(122,162,255,.18); color:#cfe0ff; }
+  nav a{ color:var(--blue); text-decoration:none; font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:7px; }
+  nav a:hover{ background:rgba(122,162,255,.14); color:var(--blue); }
+  nav a.active{ background:rgba(122,162,255,.18); color:var(--blue); }
   .hd{ display:flex; align-items:baseline; gap:12px; margin:4px 2px 16px; flex-wrap:wrap; }
   .hd h1{ font-size:1.15rem; margin:0; }
   .hd .sub{ font-size:0.7rem; color:var(--muted); }
@@ -29,22 +29,22 @@
   .pane-hd .upd{ margin-left:auto; font-size:0.58rem; color:var(--muted); display:flex; align-items:center; gap:6px; }
   .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
   table{ width:100%; border-collapse:collapse; font-size:0.74rem; }
-  th{ text-align:left; color:#7c8aa0; font-weight:700; font-size:0.58rem; text-transform:uppercase; letter-spacing:.5px; padding:9px 14px; border-bottom:1px solid var(--border); white-space:nowrap; }
-  td{ padding:10px 14px; border-bottom:1px solid #111a28; font-variant-numeric:tabular-nums; vertical-align:middle; }
+  th{ text-align:left; color:var(--blue); font-weight:700; font-size:0.58rem; text-transform:uppercase; letter-spacing:.5px; padding:9px 14px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  td{ padding:10px 14px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; vertical-align:middle; }
   tr:last-child td{ border-bottom:0; }
-  tr:hover td{ background:rgba(255,255,255,.02); }
+  tr:hover td{ background:var(--panel2); }
   .sym{ font-weight:800; }
-  .sym.nifty{ color:#f59e0b; } .sym.sensex{ color:#38bdf8; } .sym.banknifty{ color:#a78bfa; }
+  .sym.nifty{ color:var(--red); } .sym.sensex{ color:var(--blue); } .sym.banknifty{ color:var(--blue); }
   .strike{ font-weight:800; font-size:0.82rem; }
-  .opt{ font-size:0.62rem; color:#9fb0c8; }
-  .px{ color:#9fe6c4; font-weight:700; }
+  .opt{ font-size:0.62rem; color:var(--blue); }
+  .px{ color:var(--green); font-weight:700; }
   .pill{ font-size:0.56rem; font-weight:800; padding:2px 9px; border-radius:999px; white-space:nowrap; }
-  .bull{ background:#0d2a1a; color:var(--green); } .bear{ background:#2a0f17; color:var(--red); } .neu{ background:#1f2937; color:#9ca3af; }
-  .tag-confirmed{ background:#06281c; color:var(--green); } .tag-early{ background:#3a2d10; color:var(--amber); } .tag-divergent{ background:#241016; color:var(--red); }
+  .bull{ background:color-mix(in srgb,var(--green) 8%,var(--panel)); color:var(--green); } .bear{ background:color-mix(in srgb,var(--red) 8%,var(--panel)); color:var(--red); } .neu{ background:color-mix(in srgb,var(--blue) 8%,var(--panel)); color:var(--muted); }
+  .tag-confirmed{ background:color-mix(in srgb,var(--green) 8%,var(--panel)); color:var(--green); } .tag-early{ background:color-mix(in srgb,var(--red) 8%,var(--panel)); color:var(--amber); } .tag-divergent{ background:color-mix(in srgb,var(--red) 8%,var(--panel)); color:var(--red); }
   .buy{ color:var(--green); font-weight:800; } .sell{ color:var(--red); font-weight:800; }
   .muted{ color:var(--muted); } .up{ color:var(--green); } .dn{ color:var(--red); }
   .empty{ padding:26px; text-align:center; color:var(--muted); font-size:0.72rem; font-style:italic; }
-  .note{ font-size:0.6rem; color:#6b7787; margin:16px 2px 0; line-height:1.5; }
+  .note{ font-size:0.6rem; color:var(--muted); margin:16px 2px 0; line-height:1.5; }
   /* AG-WIDE-DISPLAY — the owner runs a 32-inch panel. The cap above was written for a
      laptop; on 2560px it left roughly a thousand pixels of empty margin on each
      side while the tables stayed cramped. Same steps capture/greeks/pop use. */
@@ -58,12 +58,12 @@
   @media (min-width:2400px){ html{ font-size:19px; } }
 </style>
 </head>
-<body>
+<body >
 <div class="wrap">
   <div class="topbar"><div class="brand">🚀 ANTIGRAVITY PRO</div></div>
   
   <div class="hd">
-    <h1>⚡ 4 Signal Engines</h1>
+    <h1>Signal engines</h1>
     <span class="sub">Pattern × Candle · OI Build-up · Early H/L break · ORB — live, auto-refresh · <b>paper / educational, not advice</b></span>
   </div>
 
@@ -74,7 +74,7 @@
   <div data-fit>
 
   <!-- ✅ CONFIRMED — the low-false-signal hero: ≥3 engines agree, tracked accuracy -->
-  <section class="pane" style="margin-bottom:16px;border-color:#1c5a38;">
+  <section class="pane" style="margin-bottom:16px;border-color:var(--line);">
     <div class="pane-hd" style="background:rgba(34,211,154,.06)"><span class="ic">✅</span><div><h2>CONFIRMED Signals <span style="font-size:0.6rem;color:var(--muted);font-weight:400">— ≥3 of 4 engines agree, none opposing → far fewer, higher-quality</span></h2><div class="desc" id="cfAcc">accuracy: building…</div></div><div class="upd"><span class="dot"></span><span id="updConfirmed">—</span></div></div>
     <table><thead><tr><th>Symbol</th><th>Direction</th><th>Trade</th><th>Agree</th><th>Which engines</th></tr></thead><tbody id="tbConfirmed"><tr><td colspan="5" class="empty">loading…</td></tr></tbody></table>
   </section>
@@ -107,6 +107,7 @@
   <div class="note">All four read the same live Upstox feed. Strikes are ATM-referenced. BUY leg = directional option (theta-risk); SELL leg = premium credit with the same bias. Educational only — not investment advice.</div>
   </div><!-- /data-fit -->
 </div>
+<script src="/js/links.js"></script>
 <script>
 const money = v => '₹' + Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const symCls = s => (s || '').toLowerCase();
@@ -124,13 +125,13 @@ async function loadPattern() {
   const html = (d.signals || []).slice(0, 12).map(s => {
     const b = s.confluence || {}; const buy = s.reco && s.reco.buy, sell = s.reco && s.reco.sell;
     return `<tr>
-      <td class="sym ${symCls(s.inst)}">${s.inst}</td>
+      <td class="sym ${symCls(s.inst)}">${window.agLinks ? agLinks.inst(s.inst, 'pattern-signals.html') : s.inst}</td>
       <td>${s.pattern.name} <span class="pill ${s.pattern.sentiment === 'Bullish' ? 'bull' : s.pattern.sentiment === 'Bearish' ? 'bear' : 'neu'}">${s.pattern.sentiment}</span></td>
       <td class="muted">${s.tfLabel}</td>
       <td>${biasPill(b.bias)}</td>
       <td>${b.confidence || 0}% <span class="muted">${b.conviction || ''}</span></td>
-      <td>${buy ? `<span class="buy">${buy.strike} ${buy.type}</span> <span class="px">${money(buy.ltp)}</span>` : '—'}</td>
-      <td>${sell ? `<span class="sell">${sell.strike} ${sell.type}</span> <span class="muted">${money(sell.ltp)}</span>` : '—'}</td>
+      <td>${buy ? `<span class="buy">${window.agLinks ? agLinks.strike(s.inst, buy.strike, buy.type) : buy.strike + ' ' + buy.type}</span> <span class="px">${money(buy.ltp)}</span>` : '—'}</td>
+      <td>${sell ? `<span class="sell">${window.agLinks ? agLinks.strike(s.inst, sell.strike, sell.type) : sell.strike + ' ' + sell.type}</span> <span class="muted">${money(sell.ltp)}</span>` : '—'}</td>
     </tr>`;
   }).join('');
   rows('tbPattern', html, 7); stamp('updPattern');
@@ -148,8 +149,8 @@ async function loadOI() {
   });
   out.sort((a, b) => b.strength - a.strength);
   const html = out.slice(0, 12).map(r => `<tr>
-    <td class="sym ${symCls(r.inst)}">${r.inst}</td>
-    <td><span class="strike">${r.strike}</span> <span class="opt">${r.type}</span></td>
+    <td class="sym ${symCls(r.inst)}">${window.agLinks ? agLinks.inst(r.inst, 'oi.html') : r.inst}</td>
+    <td><span class="strike">${window.agLinks ? agLinks.strike(r.inst, r.strike, r.type, { text: String(r.strike) }) : r.strike}</span> <span class="opt">${r.type}</span></td>
     <td>${r.buildup}</td>
     <td>${biasPill(r.dir > 0 ? 'BULLISH' : r.dir < 0 ? 'BEARISH' : 'NEUTRAL')}</td>
     <td class="${r.dir > 0 ? 'up' : 'dn'}">${lakh(r.oiChg)}</td>
@@ -162,7 +163,7 @@ async function loadEarly() {
   const d = await jget('/api/early-signals');
   if (!d || !d.ok) return rows('tbEarly', '', 6);
   const html = (d.signals || []).slice(0, 12).map(s => `<tr>
-    <td class="sym ${symCls(s.inst)}">${s.inst}</td>
+    <td class="sym ${symCls(s.inst)}">${window.agLinks ? agLinks.inst(s.inst, 'signal-heatmap.html') : s.inst}</td>
     <td><span class="strike">${s.strike}</span> <span class="opt">${s.type}</span></td>
     <td>${s.type} ${s.kind === 'HIGH' ? '↑ new high' : '↓ new low'}</td>
     <td><span class="pill tag-${(s.status || 'early').toLowerCase()}">${s.status}</span></td>
@@ -197,7 +198,7 @@ async function loadConfirmed() {
     const trade = `${s.strike} ${s.direction === 'BULLISH' ? 'CE' : 'PE'}`;
     const eng = Object.entries(s.engines || {}).filter(([k, v]) => v === s.direction).map(([k]) => k).join(' · ');
     return `<tr>
-      <td class="sym ${symCls(s.inst)}">${s.inst}</td>
+      <td class="sym ${symCls(s.inst)}">${window.agLinks ? agLinks.inst(s.inst, 'signal-heatmap.html') : s.inst}</td>
       <td>${biasPill(s.direction)}</td>
       <td class="${s.direction === 'BULLISH' ? 'buy' : 'sell'}" style="font-size:0.82rem;font-weight:800">${trade}</td>
       <td><span class="pill tag-confirmed">${s.agreeN}/4</span></td>
@@ -227,7 +228,7 @@ setInterval(loadAll, 12000);
   chk(); setInterval(chk, 12000);
 })();
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

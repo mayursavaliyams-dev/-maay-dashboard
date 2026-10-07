@@ -88,6 +88,7 @@ const signalPaper = {
   const b = B.build({ 'signal-paper': signalPaper });
   const p = b.positions[0];
   eq(p.pnl, -188, 'the RUPEE P&L is `mtm`');
+  eq(p.mtmUnit, 'rupees', 'signal-paper MTM is rupees, never an LTP premium');
   eq(p.note, '-6.25 pts', 'and `pnlPts` is a different unit — it lives in the note, never in the total');
   eq(p.entryPx, 386.7, '`entryNet` is the price; `credit: true` is a BOOLEAN and must not be read as one');
   eq(p.legs.length, 4, 'four legs parsed out of strings like "59700CE"');
@@ -196,6 +197,37 @@ const signalPaper = {
   eq(b.positions[0].mtm, null, 'explicit ltp:null stays null');
   eq(b.totals.pnlUnknown, 1, 'and it counts as UNKNOWN, not as break-even');
   eq(b.totals.pnl, null, 'the total refuses to fabricate');
+}
+
+// Buy-low was supplied by server.js but had no adapter, so its exposure vanished.
+{
+  const source = { openCorrupt: false, open: [
+    { inst: 'NIFTY', strike: 24500, type: 'CE', entry: 50, last: 62, qty: 1, lot: 65,
+      openedAt: '2026-10-05T05:00:00.000Z', rule: 'low + confirm' },
+    { inst: 'SENSEX', strike: 72000, type: 'PE', entry: 80, last: 70, qty: 1, lot: 20,
+      openedAt: '2026-10-05T05:01:00.000Z' },
+  ], orphans: [{ inst: 'SENSEX', strike: 72000, type: 'PE', reason: 'strike absent from chain' }] };
+  const before = JSON.stringify(source);
+  const b = B.build({ buylow: source });
+  eq(b.totals.open, 2, 'both buy-low positions remain visible, including its orphan');
+  eq(b.unavailable.includes('buylow'), false, 'a readable buy-low book is available');
+  const current = b.positions.find(p => p.inst === 'NIFTY');
+  eq(current.lot, 65, 'the engine entry lot is retained');
+  eq(current.notional, 3250, 'buy-low exposure reaches the unified total');
+  eq(current.entryAt, source.open[0].openedAt, 'openedAt is the real engine timestamp');
+  eq(current.mtm, 62, 'last is a premium mark, not rupee P&L');
+  eq(current.mtmUnit, 'premium', 'buy-low mark is explicitly a premium quote');
+  eq(current.legs[0].ltp, 62, 'the priced leg carries its engine mark');
+  eq(current.pnl, null, 'buy-low does not publish an open rupee P&L');
+  const orphan = b.positions.find(p => p.inst === 'SENSEX');
+  eq(orphan.mtm, null, 'the orphan historical mark is not presented as current');
+  eq(orphan.legs[0].ltp, null, 'its leg is also unpriced');
+  ok(orphan.note.includes('ORPHANED'), 'an orphan is visible for review');
+  eq(JSON.stringify(source), before, 'the engine ledger is unchanged');
+  const unreadable = B.build({ buylow: { ...source, openCorrupt: true } });
+  ok(unreadable.unavailable.includes('buylow'), 'an unreadable buy-low ledger is unavailable, never flat');
+  const missingBook = B.build({ buylow: { enabled: true } });
+  ok(missingBook.unavailable.includes('buylow'), 'a missing open collection is unavailable');
 }
 
 // ── 8. grouping ────────────────────────────────────────────────────────────

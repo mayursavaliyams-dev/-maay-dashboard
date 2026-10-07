@@ -84,6 +84,22 @@ function normalise(row) {
  *                       distinguish that from a failure. NOT "flat".
  *   UNAVAILABLE         no way to ask at all.
  */
+/* A refusal whose cause the broker NAMED deserves the named fix.
+   Measured 2026-09-14: Upstox answered getPositions() with HTTP 401, "permitted
+   only when requested from the static IP configured in your account", and the
+   screen told the operator "This screen cannot tell you anything." It could — the
+   broker had said exactly what was wrong and what would fix it. The position is
+   still UNAVAILABLE and still blocks; only the instruction becomes useful. */
+function operatorActionForFailure(e) {
+  const m = String((e && e.message) || '');
+  if (/static IP/i.test(m)) {
+    return 'The broker refused this request because it did not come from the static IP registered in your '
+      + 'broker developer app. The token is not the problem. Register this machine\'s public IP there, or run '
+      + 'the server from the registered machine. Until then, open the broker app to see your positions.';
+  }
+  return 'Open the broker app. This screen cannot tell you anything.';
+}
+
 async function readBrokerPositions(connector) {
   const at = new Date().toISOString();
 
@@ -102,7 +118,7 @@ async function readBrokerPositions(connector) {
     return {
       at, status: 'UNAVAILABLE', positions: null, legCount: null, openLegs: null,
       reason: `getPositions() threw: ${e.message}`,
-      operatorAction: 'Open the broker app. This screen cannot tell you anything.',
+      operatorAction: operatorActionForFailure(e),
     };
   }
 

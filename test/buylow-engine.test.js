@@ -247,6 +247,15 @@ const scode = server.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]
 ok(/buylowEngine\.update\('NIFTY'/.test(scode), 'the live chain feeds it');
 ok(/if \(buylowEngine\.enabled\)\s+buylowEngine\.update/.test(scode),
   'only when enabled — a disabled engine does no work per tick');
+/* THE SWITCH REACHES THE ENGINE. (2026-09-15) Measured on 2026-09-11: the
+   override file said BUYLOW_ENGINE_ENABLED true, the toggle rendered ON, and
+   the engine was constructed with `{}` and read by no boot path — the only
+   engine in the system with that defect. Both ledgers had never been created.
+   "Automatic, no start or stop" is exactly this line. */
+ok(/new BuyLowEngine\(\{ enabled: _strangleCfg\.BUYLOW_ENGINE_ENABLED \}\)/.test(scode),
+  'the constructor receives the persisted switch, like gamma-blast and trend-ride');
+ok(/_cfgOverrides\?\.BUYLOW_ENGINE_ENABLED === 'boolean'\) buylowEngine\.enabled = _cfgOverrides\.BUYLOW_ENGINE_ENABLED/.test(scode),
+  'and the boot-apply block re-applies it after env-based init, so a restart never silently turns it off');
 ok(/halt\('buylow'/.test(scode),
   'the kill switch reaches it — an engine the panic button cannot stop is not an engine, it is a risk');
 ok(/app\.get\('\/api\/buylow\/status'/.test(scode) && /app\.post\('\/api\/buylow\/enable'/.test(scode),

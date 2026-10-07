@@ -170,7 +170,7 @@ t('disabled means nothing is emitted at all', () => {
 
 t('a delivery that THROWS still leaves the event on the record', () => {
   /* A notifier whose only trace is the message it could not send has no trace. */
-  const { a } = make({ onEvent: () => { throw new Error('telegram down'); } });
+  const { a } = make({ onEvent: () => { throw new Error('notifier down'); } });
   const ev = a.tick('NIFTY', 24600, day(24600, 24400), { newHigh: true });
   assert.ok(ev, 'the event was lost because delivery failed');
   assert.strictEqual(a.status().recent.length, 1);

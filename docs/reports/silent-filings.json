@@ -1,0 +1,1246 @@
+[
+ {
+  "d": "2026-08-31",
+  "s": "ADANIENSOL",
+  "dayPct": -10.37,
+  "gapPct": 0.48,
+  "intraPct": -10.8,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ADANIENSOL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIENT",
+  "dayPct": -9.76,
+  "gapPct": -0.11,
+  "intraPct": -9.67,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ADANIENT in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIGREEN",
+  "dayPct": -7.33,
+  "gapPct": -0.24,
+  "intraPct": -7.1,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ADANIGREEN in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIPORTS",
+  "dayPct": -6.7,
+  "gapPct": 0.15,
+  "intraPct": -6.84,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ADANIPORTS in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIPOWER",
+  "dayPct": -6.88,
+  "gapPct": -0.12,
+  "intraPct": -6.77,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ADANIPOWER in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-25",
+  "s": "ANGELONE",
+  "dayPct": 5.21,
+  "gapPct": 0.28,
+  "intraPct": 4.92,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ANGELONE in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "APLAPOLLO",
+  "dayPct": 6.71,
+  "gapPct": 0.04,
+  "intraPct": 6.66,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-02T10:00:36.000Z",
+    "category": "Copy of Newspaper Publication",
+    "text": "APL Apollo Tubes Limited has informed the Exchange about Newspaper Publication of the Unaudited Financial Results for th"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "ASHOKLEY",
+  "dayPct": 5.12,
+  "gapPct": 1.14,
+  "intraPct": 3.93,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ASHOKLEY in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "ASHOKLEY",
+  "dayPct": 5.04,
+  "gapPct": 1.87,
+  "intraPct": 3.11,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-03T03:00:41.000Z",
+    "category": "Monthly Business Updates",
+    "text": "Ashok Leyland Limited has informed the Exchange regarding Monthly Business Updates for the month of July 2026"
+   },
+   {
+    "at": "2026-08-03T05:36:17.000Z",
+    "category": "General Updates",
+    "text": "Ashok Leyland Limited has informed the Exchange about General Updates"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-08",
+  "s": "ATHERENERG",
+  "dayPct": 5.21,
+  "gapPct": -0.01,
+  "intraPct": 5.22,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_INTRADAY",
+  "why": "2 filing(s) landed during the session",
+  "filings": [
+   {
+    "at": "2026-07-08T08:03:31.000Z",
+    "category": "News Verification",
+    "text": "The Exchange has sought clarification from Ather Energy Limited with respect to recent news item captioned Ather Energy "
+   },
+   {
+    "at": "2026-07-08T09:59:00.000Z",
+    "category": "News Verification",
+    "text": "The Exchange has sought clarification from Ather Energy Limited with respect to recent news item captioned Ather Energy "
+   }
+  ]
+ },
+ {
+  "d": "2026-09-15",
+  "s": "ATHERENERG",
+  "dayPct": -5.28,
+  "gapPct": 0.28,
+  "intraPct": -5.55,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ATHERENERG in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-22",
+  "s": "BANDHANBNK",
+  "dayPct": -16.92,
+  "gapPct": -10,
+  "intraPct": -7.69,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "4 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-21T10:44:23.000Z",
+    "category": "Outcome of Board Meeting",
+    "text": "Bandhan Bank Limited has submitted to the Exchange, the Outcome of Board Meeting, including Unaudited Financial Results,"
+   },
+   {
+    "at": "2026-07-21T10:55:14.000Z",
+    "category": "Investor Presentation",
+    "text": "Bandhan Bank Limited has informed the Exchange about Investor Presentation"
+   },
+   {
+    "at": "2026-07-21T11:39:14.000Z",
+    "category": "Record Date",
+    "text": "The 12th Annual General Meeting of the Members of the Bank will be held on Monday, August 24, 2026. The Record Date for "
+   },
+   {
+    "at": "2026-07-21T15:37:10.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "Bandhan Bank Limited has informed the Exchange about Audio Recordings of the Press Conference and the Earnings Call on t"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-08",
+  "s": "BANKINDIA",
+  "dayPct": -5.12,
+  "gapPct": -0.48,
+  "intraPct": -4.66,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for BANKINDIA in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "BEL",
+  "dayPct": -5.3,
+  "gapPct": -0.58,
+  "intraPct": -4.75,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for BEL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-06",
+  "s": "BLUESTARCO",
+  "dayPct": -5.65,
+  "gapPct": -0.41,
+  "intraPct": -5.25,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-05T14:14:33.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "Blue Star Limited has informed the Exchange about Schedule of meet"
+   },
+   {
+    "at": "2026-08-06T09:02:17.000Z",
+    "category": "Outcome of Board Meeting",
+    "text": "Blue Star Limited has submitted to the Exchange, the financial results for the period ended Jun 30, 2026."
+   },
+   {
+    "at": "2026-08-06T09:04:57.000Z",
+    "category": "Appointment",
+    "text": "Blue Star Limited has informed the Exchange regarding Appointment of Mr Nikhilesh Panchal as Independent Director of the"
+   },
+   {
+    "at": "2026-08-06T09:07:07.000Z",
+    "category": "Outcome of Board Meeting",
+    "text": "Blue Star Limited has informed the Exchange regarding Outcome of Board Meeting held on August 06, 2026."
+   }
+  ]
+ },
+ {
+  "d": "2026-07-10",
+  "s": "CDSL",
+  "dayPct": 6.34,
+  "gapPct": 0.52,
+  "intraPct": 5.79,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "2 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-09T08:41:05.000Z",
+    "category": "General Updates",
+    "text": "CDSL has informed the Exchange about SEBI Approval for investment in India International Bullion Holding IFSC Limited."
+   },
+   {
+    "at": "2026-07-09T13:42:55.000Z",
+    "category": "Copy of Newspaper Publication",
+    "text": "CDSL has informed the Exchange about Copy of Newspaper Publication for the 28th Annual General Meeting of the Company."
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "CGPOWER",
+  "dayPct": -6.97,
+  "gapPct": -5,
+  "intraPct": -2.07,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for CGPOWER in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-04",
+  "s": "CGPOWER",
+  "dayPct": 6.53,
+  "gapPct": 2.48,
+  "intraPct": 3.95,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for CGPOWER in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "CGPOWER",
+  "dayPct": -5.61,
+  "gapPct": 0,
+  "intraPct": -5.61,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for CGPOWER in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-29",
+  "s": "CROMPTON",
+  "dayPct": 6.81,
+  "gapPct": 0.12,
+  "intraPct": 6.68,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for CROMPTON in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-01",
+  "s": "DABUR",
+  "dayPct": 5.34,
+  "gapPct": 0.17,
+  "intraPct": 5.17,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for DABUR in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-01",
+  "s": "ETERNAL",
+  "dayPct": 5.71,
+  "gapPct": 0.64,
+  "intraPct": 5.03,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ETERNAL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-27",
+  "s": "ETERNAL",
+  "dayPct": 5.66,
+  "gapPct": 0.54,
+  "intraPct": 5.1,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for ETERNAL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-12",
+  "s": "FORCEMOT",
+  "dayPct": 5.12,
+  "gapPct": 0.09,
+  "intraPct": 5.03,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for FORCEMOT in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "GMRAIRPORT",
+  "dayPct": -5.11,
+  "gapPct": 0.02,
+  "intraPct": -5.13,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for GMRAIRPORT in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "GODFRYPHLP",
+  "dayPct": 5.32,
+  "gapPct": 0.53,
+  "intraPct": 4.77,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for GODFRYPHLP in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-10",
+  "s": "GODREJPROP",
+  "dayPct": 5.08,
+  "gapPct": 0.91,
+  "intraPct": 4.13,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "4 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-09T08:44:23.000Z",
+    "category": "Updates",
+    "text": "Please find enclosed disclosure regarding Communication to Shareholders - Intimation of Tax Deduction on Dividend."
+   },
+   {
+    "at": "2026-07-09T08:49:16.000Z",
+    "category": "Copy of Newspaper Publication",
+    "text": "Godrej Properties Limited has informed the Exchange about Copy of Newspaper Publication"
+   },
+   {
+    "at": "2026-07-09T11:14:40.000Z",
+    "category": "Amalgamation/Merger",
+    "text": "Godrej Properties Limited has informed the Exchange about Amalgamation/Merger"
+   },
+   {
+    "at": "2026-07-09T11:17:34.000Z",
+    "category": "Updates",
+    "text": "Godrej Properties Limited has informed the Exchange regarding 'NCLT Order of Approval of Merger'."
+   }
+  ]
+ },
+ {
+  "d": "2026-09-15",
+  "s": "GODREJPROP",
+  "dayPct": -5.07,
+  "gapPct": 0.34,
+  "intraPct": -5.4,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for GODREJPROP in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "GRASIM",
+  "dayPct": 5.13,
+  "gapPct": 0.62,
+  "intraPct": 4.49,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for GRASIM in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-03",
+  "s": "GVT&D",
+  "dayPct": -8.74,
+  "gapPct": -5,
+  "intraPct": -3.93,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for GVT&D in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-08",
+  "s": "GVT&D",
+  "dayPct": 8.77,
+  "gapPct": 6.16,
+  "intraPct": 2.46,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-09-07T11:36:18.000Z",
+    "category": "Bagging/Receiving of orders/contracts",
+    "text": "GE Vernova T&D India Limited has informed the Exchange about Bagging/Receiving of orders/contracts"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-15",
+  "s": "GVT&D",
+  "dayPct": -6.62,
+  "gapPct": -0.62,
+  "intraPct": -6.04,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for GVT&D in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-08",
+  "s": "ICICIPRULI",
+  "dayPct": -5.11,
+  "gapPct": -3.58,
+  "intraPct": -1.58,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-09-07T11:47:52.000Z",
+    "category": "General Updates",
+    "text": "ICICI Prudential Life Insurance Company Limited has informed the Exchange about monthly business performance update for "
+   },
+   {
+    "at": "2026-09-08T09:15:49.000Z",
+    "category": "ESOP/ESOS/ESPS",
+    "text": "ICICI Prudential Life Insurance Company Limited has informed the Exchange regarding allotment of 184265 equity shares un"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-17",
+  "s": "INOXWIND",
+  "dayPct": 6.05,
+  "gapPct": 0.69,
+  "intraPct": 5.32,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for INOXWIND in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-29",
+  "s": "JIOFIN",
+  "dayPct": 5.23,
+  "gapPct": 0.39,
+  "intraPct": 4.82,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for JIOFIN in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "JUBLFOOD",
+  "dayPct": 7.24,
+  "gapPct": 0.39,
+  "intraPct": 6.83,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for JUBLFOOD in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-13",
+  "s": "KALYANKJIL",
+  "dayPct": 7.25,
+  "gapPct": -1.19,
+  "intraPct": 8.53,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for KALYANKJIL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-17",
+  "s": "KALYANKJIL",
+  "dayPct": 5.09,
+  "gapPct": -0.84,
+  "intraPct": 5.98,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for KALYANKJIL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-28",
+  "s": "KALYANKJIL",
+  "dayPct": 7.75,
+  "gapPct": 0.07,
+  "intraPct": 7.67,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-27T06:28:42.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "Kalyan Jewellers India Limited has informed the Exchange about Schedule of meet"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "KAYNES",
+  "dayPct": 5.55,
+  "gapPct": 0.52,
+  "intraPct": 5,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "2 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-02T09:22:06.000Z",
+    "category": "Outcome of Board Meeting",
+    "text": "Outcome of the Board meeting - Appointment of Internal Auditor for the FY 2026-27."
+   },
+   {
+    "at": "2026-07-02T09:49:52.000Z",
+    "category": "Change in Management",
+    "text": "Kaynes Technology India Limited has informed the Exchange about Appointment of Internal Auditor for the FY 2026-27."
+   }
+  ]
+ },
+ {
+  "d": "2026-07-09",
+  "s": "KAYNES",
+  "dayPct": 6.8,
+  "gapPct": 0.96,
+  "intraPct": 5.79,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-08T07:39:30.000Z",
+    "category": "Copy of Newspaper Publication",
+    "text": "Kaynes Technology India Limited has informed the Exchange about Copy of Newspaper Publication"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "KAYNES",
+  "dayPct": 5.06,
+  "gapPct": 0.64,
+  "intraPct": 4.39,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-30T09:29:48.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "Kaynes Technology India Limited has informed the Exchange about Schedule of meet"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-01",
+  "s": "KEI",
+  "dayPct": -6.83,
+  "gapPct": -2.88,
+  "intraPct": -4.07,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-31T10:55:01.000Z",
+    "category": "Updates",
+    "text": "KEI Industries Limited has informed the Exchange regarding 'Disclosure pursuant to Regulation 47 of SEBI (Listing Obliga"
+   },
+   {
+    "at": "2026-09-01T05:54:14.000Z",
+    "category": "Reply to Clarification- Financial results",
+    "text": "The Exchange had sought clarification from KEI Industries Limited for the quarter ended 30-Jun-2026 with respect to Regu"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-04",
+  "s": "KEI",
+  "dayPct": -8.95,
+  "gapPct": -6.14,
+  "intraPct": -3,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for KEI in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-27",
+  "s": "KFINTECH",
+  "dayPct": 10.67,
+  "gapPct": 1.7,
+  "intraPct": 8.82,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "UNREACHABLE",
+  "why": "UNREACHABLE: The operation was aborted due to timeout",
+  "filings": []
+ },
+ {
+  "d": "2026-07-24",
+  "s": "KPITTECH",
+  "dayPct": 5.86,
+  "gapPct": -0.7,
+  "intraPct": 6.61,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for KPITTECH in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-03",
+  "s": "LODHA",
+  "dayPct": 5.05,
+  "gapPct": 0.87,
+  "intraPct": 4.14,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for LODHA in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-09",
+  "s": "LODHA",
+  "dayPct": 6.91,
+  "gapPct": -0.65,
+  "intraPct": 7.61,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_INTRADAY",
+  "why": "1 filing(s) landed during the session",
+  "filings": [
+   {
+    "at": "2026-07-09T09:11:09.000Z",
+    "category": "ESOP/ESOS/ESPS",
+    "text": "Lodha Developers Limited has informed the Exchange regarding Allotment of 22798  Shares."
+   }
+  ]
+ },
+ {
+  "d": "2026-08-31",
+  "s": "LODHA",
+  "dayPct": -5.92,
+  "gapPct": -1.1,
+  "intraPct": -4.87,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for LODHA in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-08",
+  "s": "LTF",
+  "dayPct": -5.95,
+  "gapPct": -1.2,
+  "intraPct": -4.82,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-07T13:30:33.000Z",
+    "category": "Allotment of Securities",
+    "text": "L&T Finance Limited has informed the Exchange regarding allotment of 100000 Non Convertible Debentures on July 07, 2026"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "LTM",
+  "dayPct": 7.52,
+  "gapPct": 0.85,
+  "intraPct": 6.62,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for LTM in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "MAHABANK",
+  "dayPct": -5.51,
+  "gapPct": 0,
+  "intraPct": -5.51,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for MAHABANK in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-06",
+  "s": "MANAPPURAM",
+  "dayPct": 5.45,
+  "gapPct": -0.46,
+  "intraPct": 5.94,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for MANAPPURAM in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-06",
+  "s": "MAZDOCK",
+  "dayPct": 6.28,
+  "gapPct": 0,
+  "intraPct": 6.28,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "2 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-05T11:44:11.000Z",
+    "category": "Copy of Newspaper Publication",
+    "text": "Mazagon Dock Shipbuilders Limited has informed the Exchange about Copy of Newspaper Publication w.r.t 93rd Annual Genera"
+   },
+   {
+    "at": "2026-08-05T12:13:24.000Z",
+    "category": "General Updates",
+    "text": "Mazagon Dock Shipbuilders Limited has informed the Exchange about web-link letter dispatched to the Members, for accessi"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-17",
+  "s": "MOTILALOFS",
+  "dayPct": 5.68,
+  "gapPct": -0.01,
+  "intraPct": 5.68,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for MOTILALOFS in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-02",
+  "s": "MPHASIS",
+  "dayPct": 5.58,
+  "gapPct": 1.5,
+  "intraPct": 4.02,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "3 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-01T14:17:54.000Z",
+    "category": "Shareholders meeting",
+    "text": "MphasiS Limited has informed the Exchange regarding Notice of Annual General Meeting to be held on July 23, 2026"
+   },
+   {
+    "at": "2026-07-01T14:41:32.000Z",
+    "category": "Updates",
+    "text": "MphasiS Limited has informed the Exchange regarding 'Business Responsibility and Sustainability Report for the financial"
+   },
+   {
+    "at": "2026-07-01T15:09:24.000Z",
+    "category": "Updates",
+    "text": "MphasiS Limited has informed the Exchange regarding 'Communication to the shareholders on weblink of Notice of 35th Annu"
+   },
+   {
+    "at": "2026-07-02T09:28:08.000Z",
+    "category": "Shareholders meeting",
+    "text": "MphasiS Limited has informed the Exchange regarding Notice of Annual General Meeting to be held on July 23, 2026"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-08",
+  "s": "MPHASIS",
+  "dayPct": -5.59,
+  "gapPct": -2.17,
+  "intraPct": -3.49,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-07-07T09:52:38.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "MphasiS Limited has informed the Exchange about Schedule of meet"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "MUTHOOTFIN",
+  "dayPct": -7.33,
+  "gapPct": -7.81,
+  "intraPct": 0.52,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-02T05:26:07.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "Muthoot Finance Limited has informed the Exchange about Link of Recording"
+   },
+   {
+    "at": "2026-08-03T09:59:43.000Z",
+    "category": "Copy of Newspaper Publication",
+    "text": "Muthoot Finance Limited has informed the Exchange about Copy of Newspaper Publication"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "NATIONALUM",
+  "dayPct": 5.41,
+  "gapPct": 2.26,
+  "intraPct": 3.09,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_INTRADAY",
+  "why": "1 filing(s) landed during the session",
+  "filings": [
+   {
+    "at": "2026-08-03T04:05:05.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "National Aluminium Company Limited has informed the Exchange about Presentation"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-22",
+  "s": "OFSS",
+  "dayPct": -6.71,
+  "gapPct": 0,
+  "intraPct": -6.71,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_INTRADAY",
+  "why": "1 filing(s) landed during the session",
+  "filings": [
+   {
+    "at": "2026-07-22T06:08:17.000Z",
+    "category": "Updates",
+    "text": "Oracle Financial Services Software Limited has informed the Exchange regarding 'Allotment of 3,371 equity shares pursuan"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-01",
+  "s": "PAGEIND",
+  "dayPct": 5.41,
+  "gapPct": 2.07,
+  "intraPct": 3.28,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for PAGEIND in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-01",
+  "s": "PAYTM",
+  "dayPct": 5.45,
+  "gapPct": 0.93,
+  "intraPct": 4.48,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for PAYTM in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-10",
+  "s": "PFC",
+  "dayPct": -8.3,
+  "gapPct": -1.88,
+  "intraPct": -6.54,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-09T06:20:06.000Z",
+    "category": "Shareholders meeting",
+    "text": "Power Finance Corporation Limited has informed the Exchange regarding Notice of Annual General Meeting to be held on Aug"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-22",
+  "s": "PGEL",
+  "dayPct": -5.7,
+  "gapPct": -0.91,
+  "intraPct": -4.83,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for PGEL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-11",
+  "s": "POLICYBZR",
+  "dayPct": 6.32,
+  "gapPct": -0.61,
+  "intraPct": 6.98,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for POLICYBZR in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-30",
+  "s": "PREMIERENE",
+  "dayPct": -5.16,
+  "gapPct": -1.76,
+  "intraPct": -3.47,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for PREMIERENE in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-16",
+  "s": "PREMIERENE",
+  "dayPct": -7.65,
+  "gapPct": -3.47,
+  "intraPct": -4.33,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for PREMIERENE in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "PRESTIGE",
+  "dayPct": -5.41,
+  "gapPct": 0.01,
+  "intraPct": -5.42,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for PRESTIGE in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-10",
+  "s": "RECLTD",
+  "dayPct": -6.34,
+  "gapPct": -0.19,
+  "intraPct": -6.16,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for RECLTD in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-04",
+  "s": "SAIL",
+  "dayPct": 5.18,
+  "gapPct": 1.97,
+  "intraPct": 3.15,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for SAIL in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-08-26",
+  "s": "SAIL",
+  "dayPct": 5.59,
+  "gapPct": 0.74,
+  "intraPct": 4.81,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-25T10:54:20.000Z",
+    "category": "Copy of Newspaper Publication",
+    "text": "Steel Authority of India Limited has informed the Exchange about Copy of Newspaper Publication"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-15",
+  "s": "SBICARD",
+  "dayPct": -5.59,
+  "gapPct": -0.47,
+  "intraPct": -5.14,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for SBICARD in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-02",
+  "s": "SONACOMS",
+  "dayPct": 6.93,
+  "gapPct": 0.58,
+  "intraPct": 6.31,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for SONACOMS in the 24h before the close",
+  "filings": []
+ },
+ {
+  "d": "2026-07-30",
+  "s": "SONACOMS",
+  "dayPct": 6,
+  "gapPct": -0.76,
+  "intraPct": 6.81,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_INTRADAY",
+  "why": "1 filing(s) landed during the session",
+  "filings": [
+   {
+    "at": "2026-07-30T08:52:42.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "Sona Blw Precision Forgings Limited has informed the Exchange about Transcript"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-18",
+  "s": "TIINDIA",
+  "dayPct": 7.94,
+  "gapPct": 0.53,
+  "intraPct": 7.37,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "FILED_BEFORE_OPEN",
+  "why": "1 filing(s) landed before the open",
+  "filings": [
+   {
+    "at": "2026-08-17T12:13:34.000Z",
+    "category": "Analysts/Institutional Investor Meet/Con. Call Updates",
+    "text": "Tube Investments of India Limited has informed the Exchange about Link of Recording"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-11",
+  "s": "YESBANK",
+  "dayPct": 5.29,
+  "gapPct": -0.31,
+  "intraPct": 5.62,
+  "tag": "SILENT",
+  "lead": null,
+  "news": [],
+  "verdict": "NO_FILING",
+  "why": "the exchange has nothing for YESBANK in the 24h before the close",
+  "filings": []
+ }
+]

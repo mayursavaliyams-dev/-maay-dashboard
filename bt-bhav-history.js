@@ -42,9 +42,33 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 
-const OUTDIR = path.join(__dirname, 'bt-data', 'bhav');
+const OUTDIR = path.join(__dirname, 'bt-data', process.env.BHAV_OUTDIR || 'bhav');
 const IDXDIR = path.join(__dirname, 'bt-data', 'index');
-const MANIFEST = path.join(__dirname, 'bt-data', 'bhav-manifest.json');
+const MANIFEST = path.join(__dirname, 'bt-data', process.env.BHAV_MANIFEST || 'bhav-manifest.json');
+
+/* ── WHICH UNDERLYINGS ────────────────────────────────────────────────────────
+ * The default is NIFTY alone, which is what every existing file in bt-data/bhav
+ * holds, so nothing already downloaded changes meaning. BHAV_SYMBOLS widens it.
+ *
+ * The legacy files (before 2024-07) carry no underlying price, so each symbol
+ * needs its own line in NSE's index close file. Those names are NOT guessable —
+ * they were read out of the archive itself (bt-data/index): NSE renamed the whole
+ * family from "CNX ..." to "Nifty ..." in late 2015, and there are near-misses
+ * that must not match, such as "Nifty Financial Services 25/50" beside
+ * "Nifty Financial Services". Each pattern below is anchored to the whole field. */
+const INDEX_NAME = {
+  NIFTY:      /^(nifty 50|cnx nifty),/i,
+  BANKNIFTY:  /^(nifty bank|cnx bank),/i,
+  FINNIFTY:   /^(nifty financial services),/i,
+  MIDCPNIFTY: /^(nifty midcap select),/i,
+};
+const SYMBOLS = String(process.env.BHAV_SYMBOLS || 'NIFTY')
+  .split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
+for (const sym of SYMBOLS) {
+  if (!INDEX_NAME[sym]) throw new Error('bhav: no index-close name known for ' + sym + ' — add it to INDEX_NAME rather than let the legacy era fill in a silent zero');
+}
+const SYMSET = new Set(SYMBOLS);
+const FILE_PREFIX = process.env.BHAV_PREFIX || (SYMBOLS.length === 1 ? SYMBOLS[0].toLowerCase() : 'idx');
 
 const H = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36',
@@ -80,7 +104,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const stampOf = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}`;
 
 /* ── the index close, used to fill the underlying the legacy file omits ─────── */
-async function indexClose(d) {
+async function indexClose(d, symbol = 'NIFTY') {
   const key = stampOf(d);
   const cached = path.join(IDXDIR, `${key}.csv`);
   let txt = null;
@@ -97,7 +121,9 @@ async function indexClose(d) {
    * twelve-year study toward recent years while looking like ordinary gaps.
    * The anchors matter: "CNX Nifty Junior" and "CNX Nifty Dividend" are
    * different indices and must not match. */
-  const line = txt.split(/\r?\n/).find((l) => /^(nifty 50|cnx nifty),/i.test(l));
+  const re = INDEX_NAME[symbol];
+  if (!re) return null;
+  const line = txt.split(/\r?\n/).find((l) => re.test(l));
   if (!line) return null;
   const c = line.split(',');
   const close = Number(c[5]);                     // Closing Index Value
@@ -132,14 +158,22 @@ function legacyToUdiff(cols, isoDate, underlying) {
 
 async function fetchDay(d) {
   const stamp = stampOf(d);
-  const out = path.join(OUTDIR, `nifty-${stamp}.csv`);
+  const out = path.join(OUTDIR, `${FILE_PREFIX}-${stamp}.csv`);
   if (fs.existsSync(out)) return { status: 'cached' };
 
   // 1. UDiFF
   const udiff = await get(`https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_${stamp}_F_0000.csv.zip`, true);
   if (udiff && udiff[0] === 0x50) {
+    /* The symbol is column 7 and the option type column 12. The old line test
+       (/,NIFTY,/) happened to be right for one symbol and would be wrong for a set:
+       ",NIFTY," appears inside no other index name, but "NIFTYNXT50" and the stock
+       rows would slip past a looser one. Columns do not have that problem. */
     const rows = unzipFirst(udiff).split(/\r?\n/)
-      .filter((l) => /^[^,]*,[^,]*,FO,NSE,IDO,/.test(l) && /,NIFTY,/.test(l) && /,(CE|PE),/.test(l));
+      .filter((l) => {
+        if (!/^[^,]*,[^,]*,FO,NSE,IDO,/.test(l)) return false;
+        const c = l.split(',');
+        return SYMSET.has(c[7]) && (c[12] === 'CE' || c[12] === 'PE');
+      });
     if (rows.length) { fs.writeFileSync(out, rows.join('\n')); return { status: 'udiff', rows: rows.length }; }
   }
 
@@ -149,18 +183,23 @@ async function fetchDay(d) {
   const leg = await get(url, true);
   if (!leg || leg[0] !== 0x50) return { status: 'holiday' };
 
-  const under = await indexClose(d);
+  /* One index close per symbol. Reading NIFTY's close into a BANKNIFTY row would
+     put a wrong underlying under every moneyness calculation in the study. */
+  const under = {};
+  for (const sym of SYMBOLS) under[sym] = await indexClose(d, sym);
   const rows = [];
+  let missingUnderlying = 0;
   for (const line of unzipFirst(leg).split(/\r?\n/)) {
     const c = line.split(',');
-    if (c[0] !== 'OPTIDX' || c[1] !== 'NIFTY') continue;
+    if (c[0] !== 'OPTIDX' || !SYMSET.has(c[1])) continue;
     if (c[4] !== 'CE' && c[4] !== 'PE') continue;
-    const r = legacyToUdiff(c, iso, under);
+    if (under[c[1]] == null) { missingUnderlying++; continue; }
+    const r = legacyToUdiff(c, iso, under[c[1]]);
     if (r) rows.push(r);
   }
   if (!rows.length) return { status: 'holiday' };
   fs.writeFileSync(out, rows.join('\n'));
-  return { status: 'legacy', rows: rows.length, underlying: under };
+  return { status: 'legacy', rows: rows.length, underlying: under[SYMBOLS[0]], missingUnderlying };
 }
 
 (async () => {
@@ -194,6 +233,8 @@ async function fetchDay(d) {
   fs.writeFileSync(MANIFEST, JSON.stringify({
     builtAt: new Date().toISOString(),
     range: [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)],
+    symbols: SYMBOLS,
+    filePrefix: FILE_PREFIX,
     tally,
     note: 'legacy rows carry underlying from ind_close_all and NO lot size. Work in premium points per unit.',
   }, null, 2));

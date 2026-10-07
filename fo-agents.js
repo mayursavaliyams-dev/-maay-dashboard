@@ -445,13 +445,40 @@ async function runAgent(a, cand, gates, deps = {}) {
 
   const askFn = deps.ask || require('./claude-ai').ask;
   const availFn = deps.aiAvailable || require('./claude-ai').aiAvailable;
+  const rulesMod = deps.rules || require('./fo-rules');
+
+  /* THE RULE READING, for every lane agent, model or not. When the lane already
+     attached one to the candidate (fo-monitor.runLane — it has the source's own
+     fields, such as openFDA's classification) that one is used. */
+  const rule = a.laneId && rulesMod.has(a.laneId)
+    ? ((cand && cand.rule && cand.rule.lane === a.laneId) ? cand.rule : rulesMod.read(a.laneId, cand, deps.ruleCtx || {}))
+    : null;
 
   const avail = availFn();
   if (avail.reason) {
+    /* NO MODEL — measured 2026-09-17 as the operator's standing configuration
+       (CLAUDE_AI_ENABLED=false; there is no API key). Before this, every lane agent
+       returned UNAVAILABLE and the page printed "could not assess" on eight lanes.
+       The lane's own question is answered from the source's words instead.
+
+       What does NOT change: `reading` stays null, because nothing here is a
+       model's opinion; the stance stays WAIT, because a phrase list is an
+       event-class reader and docs/164 forbids direction from the event class; and
+       no likelihood exists, so nothing reaches the calibration ledger. */
+    if (rule) {
+      const unclear = rule.answer === 'UNCLEAR' || rule.answer === 'NO_CHANNEL';
+      return { ...base, outcome: unclear ? 'RULE_UNCLEAR' : 'RULE_READ', grade: 'RULE',
+               gradeNote: `answered by fixed phrases (fo-rules ${rule.version}), not by a model: ${rule.limits}`,
+               reading: null, rule, detail: `model not used — ${avail.reason}`, ms: 0,
+               stance: 'WAIT', proposedStance: null, clamped: false,
+               stanceReason: 'a rule reading answers the lane question only and never proposes a stance — '
+                           + 'direction from the event class is unsupported (docs/164)' };
+    }
     return { ...base, outcome: 'UNAVAILABLE', reading: null, detail: avail.reason, ms: 0,
              stance: 'WAIT', proposedStance: null, clamped: false,
              stanceReason: 'no reading was obtained, so there is no stance to clamp' };
   }
+  base.rule = rule;   // beside a model reading, so a disagreement between the two is visible
 
   let text;
   try {

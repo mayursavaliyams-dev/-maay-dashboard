@@ -18,8 +18,8 @@
  * different sentence, and the panel said the first while meaning the second. The
  * bot has a screen; needing a third-party token to use it was the defect.
  *
- * So every alert is now written to the inbox FIRST, before any transport gate can
- * refuse it, and Telegram is an optional second copy. The assertions below are
+ * So every alert is now written to the inbox, and on 2026-09-14 Telegram was removed
+ * entirely at the operator's request. The assertions below are
  * about the three things that makes necessary:
  *
  *   1. the inbox cannot be switched off, and does not depend on a token
@@ -57,14 +57,14 @@ console.log('alerts-inbox\n');
 console.log('  §1 — no token, no switch, no excuse');
 
 {
-  const a = mk();                       // Telegram entirely unconfigured
+  const a = mk();                       // no token, no transport, nothing to configure
   const r = await a.send({ id: 'x1', title: 'SEBI interim order', body: 'RELIANCE', kind: 'fo-catalyst' });
   ok(r.delivered === true && r.channel === 'inbox',
-    'with Telegram off the alert is still DELIVERED — to the bot');
-  ok(r.reason === 'INBOX_ONLY',
-    'and the reason says which channel it reached, not merely that another one refused it');
-  ok(/a setting, not a failure/.test(r.detail),
-    'Telegram being off is described as a setting — it is, and the old wording read as a fault');
+    'the alert is DELIVERED — to the bot, which is the only channel there is');
+  ok(r.reason === null,
+    'and a delivered alert carries no failure reason — the inbox is not a fallback for something else');
+  ok(/inbox/.test(r.detail),
+    'and the detail says where it went');
 
   const box = a.inbox();
   ok(box.ok && box.total === 1 && box.rows[0].title === 'SEBI interim order',
@@ -104,7 +104,7 @@ console.log('\n  §3 — when the disk refuses');
     'an alert that could not be stored is NOT delivered — the inbox failing must not read as the '
     + 'inbox working, which is the whole reason it is checked rather than assumed');
   ok(r.reason === 'INBOX_FAILED' && /NOWHERE/.test(r.detail),
-    'and the detail says the alert is nowhere, because with Telegram off that is exactly true');
+    'and the detail says the alert is nowhere, because the inbox is the only channel');
   ok(a.status().stats.inboxFailed === 1,
     'the failure is COUNTED — a silently dropped alert is worse than no inbox at all');
 
@@ -143,21 +143,9 @@ console.log('\n  §5 — what the panel is told');
     'status carries the inbox');
   ok(/This is where the bot shows you things/.test(st.inbox.note),
     'and names it as the place alerts appear');
-  ok(st.telegram && st.telegram.willDeliver === false
-    && /still reach the bot inbox/.test(st.telegram.optional),
-    'while Telegram is reported as an OPTIONAL second copy, with the fact that alerts arrive anyway');
-
-  /* Scoped to status(). The first version searched the whole file, and adding a
-     per-channel `telegram: {}` to send() — which sits earlier — broke it while
-     the ordering it checks was untouched. The assertion is about the STATUS
-     payload, so it reads only that, and then checks the delivered object too. */
-  const src = fs.readFileSync(path.join(ROOT, 'alerts.js'), 'utf8');
-  const body = src.slice(src.indexOf('  status() {'));
-  ok(body.indexOf('inbox: {') < body.indexOf('telegram: {'),
-    'and the inbox comes FIRST in the status payload — leading with an optional transport\'s off '
-    + 'switch is what made the panel read as though the monitor had nothing to say');
-  ok(Object.keys(st).indexOf('inbox') < Object.keys(st).indexOf('telegram'),
-    'and first in the object a caller actually receives, not only in the source');
+  ok(!('telegram' in st) && !('willDeliver' in st) && !('enabled' in st),
+    'and carries no Telegram fields — the transport was removed on 2026-09-14, and a status page '
+    + 'that still reported an off switch for it would describe something that no longer exists');
 }
 
 /* ── §6 — the panel, and the model line that used to lie ───────────────────*/
@@ -173,8 +161,7 @@ console.log('\n  §6 — the page');
   ok(/an empty inbox is not a quiet market/.test(page),
     'and an EMPTY inbox says why it may be empty — six of ten lanes cannot look, so silence is '
     + 'not evidence');
-  ok(/Telegram \(optional second copy\)/.test(page),
-    'Telegram is labelled optional on the page too');
+  ok(!/telegram/i.test(page), 'and the page no longer mentions Telegram anywhere');
 
   const server = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   ok(/function _modelHealth\(\)/.test(server) && /model: _modelHealth\(\)/.test(server),
@@ -186,6 +173,19 @@ console.log('\n  §6 — the page');
     'which the page spells out');
 }
 
+
+/* ── §7 — retention never drops an unread row while a read one survives ──── */
+console.log('\n  §7 — retention (found in review 2026-09-15: slice(-0) kept every read row)');
+{
+  let t = 1_700_000_000_000;
+  const a = mk({ now: () => t, opts: { keepRows: 5 } });
+  for (let i = 0; i < 5; i++) { t += 1000; await a.send({ id: `u${i}`, title: 'unread', body: 'b' }); }
+  t += 1000; await a.send({ id: 'r1', title: 'read', body: 'b' }); a.markRead(['r1']);
+  t += 1000; await a.send({ id: 'u5', title: 'unread', body: 'b' });   // 6 unread + 1 read, cap 5
+  const rows = a.inbox({ limit: 50 }).rows;
+  ok(!rows.some((r) => r.id === 'r1'), 'the READ row is the one dropped');
+  ok(rows.filter((r) => !r.read).length === 5, 'and five unread rows survive under a cap of five');
+}
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log(`\n${pass} assertions passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

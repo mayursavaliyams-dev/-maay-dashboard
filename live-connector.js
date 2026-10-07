@@ -7,6 +7,7 @@
 const DhanClient = require('./dhan-client');
 const DhanWsFeed = require('./dhan-ws-feed');
 const { normalizeDhanAccessToken, normalizeDhanClientId, validateDhanCredentials } = require('./dhan-auth');
+const MC_ = (() => { try { return require('./market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 const SENSEX_SECURITY_ID = process.env.DHAN_SENSEX_SECURITY_ID || '51';
 const NIFTY_SECURITY_ID  = process.env.DHAN_NIFTY_SECURITY_ID  || '13';
@@ -484,6 +485,7 @@ class LiveConnector {
     const ist = new Date(istMs);
     const day = ist.getUTCDay();
     if (day === 0 || day === 6) return false;
+    if (isHol_(ist.toISOString().slice(0, 10))) return false;
     const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
     return mins >= 9 * 60 + 15 && mins <= 15 * 60 + 30;
   }

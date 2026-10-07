@@ -45,7 +45,7 @@ input[type=number]{width:78px;text-align:center;font-family:var(--font-num);}
   scrollbar-width:thin;scrollbar-color:var(--info) transparent;}
 .tbl-wrap::-webkit-scrollbar{height:10px}
 .tbl-wrap::-webkit-scrollbar-thumb{background:var(--info);border-radius:5px}
-.tbl-wrap::-webkit-scrollbar-track{background:rgba(255,255,255,.06)}
+.tbl-wrap::-webkit-scrollbar-track{background:var(--panel2)}
 /* A fade at the right edge, shown only while there is something past it. */
 .tbl-wrap.more{position:relative}
 .tbl-wrap.more::after{content:'';position:sticky;float:right;top:0;right:0;width:46px;height:100%;
@@ -90,7 +90,7 @@ tbody tr{cursor:pointer;}
 @media (min-width:2560px){ html{font-size:18px;} .wrap,.layout{max-width:2800px;} }
 </style>
 </head>
-<body>
+<body  data-workspace="options">
 
 <!-- Added 2026-09-09. This page finds lows. Whether ACTING on them makes money is
      a separate question, and it has now been measured over 38 days of one-minute
@@ -98,10 +98,10 @@ tbody tr{cursor:pointer;}
      than in a document, because this is the page someone would act from. One line,
      because the page is already tight against its no-scroll budget. -->
 <div style="margin:8px 12px 0;padding:8px 12px;border-radius:8px;font-size:.84rem;line-height:1.5;
-            border:1px solid rgba(255,84,112,.32);background:rgba(255,84,112,.09);color:#ffc8d1">
+            border:1px solid rgba(255,84,112,.32);background:rgba(255,84,112,.09);color:var(--loss)">
   <b>Buying these lows was measured and it loses.</b> 38 days, 4.29M option candles, real costs:
   net <b>−₹33.5 per trade</b> at ₹20/order. Gross is positive (+₹24.9) and charges take all of it.
-  <a href="/buylow-research.html" style="color:#ffd8de;font-weight:900">See the measurement →</a>
+  <a href="/buylow-research.html" style="color:var(--loss);font-weight:900">See the measurement →</a>
 </div>
 
 <header class="topbar">
@@ -240,6 +240,8 @@ tbody tr{cursor:pointer;}
 </main>
 
 <script src="/js/instrument-meta.js"></script>
+<script src="/js/links.js"></script>
+<script src="/js/market-day.js"></script>
 <script>
 const WH = `${location.protocol}//${location.hostname}:3100`;
 let SORT = 'gainPct', ROWS = [];
@@ -349,6 +351,7 @@ function marketOpen(){
   const ist = new Date(Date.now() + (new Date().getTimezoneOffset() + 330) * 60000);
   const day = ist.getDay();
   if (day === 0 || day === 6) return false;
+  if ((window.AGMarket && window.AGMarket.isHoliday())) return false;      // NSE holiday (02-10-2026)
   const mins = ist.getHours() * 60 + ist.getMinutes();
   return mins >= 555 && mins <= 935;          // 09:15 to 15:35, a little past the close
 }
@@ -378,7 +381,7 @@ function paintFreshness(){
       : (DERIVED_AT ? `Derived at ${new Date(stamp).toLocaleTimeString('en-IN')}. ` : '')
         + 'The archive trails the live price by the capture, mirror and derive cycles — up to about 15 minutes. ')
     + (live ? `Refreshing every ${(now ? NOW_POLL_MS : POLL_MS)/1000}s.`
-            : !marketOpen() ? 'The market is closed — nothing new is being captured.'
+            : !marketOpen() ? ((window.AGMarket && window.AGMarket.isHoliday()) ? `NSE holiday (${window.AGMarket.name()}) — the market is closed, nothing new is being captured.` : 'The market is closed — nothing new is being captured.')
             : document.visibilityState !== 'visible' ? 'This tab is in the background.'
             : 'A past day never changes, so it is not polled.');
 }
@@ -804,8 +807,12 @@ loadDays().then(load).then(() => {
   paintAccuracy();   // then re-checked from the single poll tick above
   paintFreshness();
 });
+/* Runs LAST, after every handler is bound and the first load has been issued —
+   inside setMode() it ran before boot and the select was reset by the boot path
+   (measured 2026-09-15: /capture.html?inst=SENSEX opened on All). */
+window.agLinks && agLinks.applyInstFromUrl({ select: 'iSel' });   // /capture.html?inst=SENSEX
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

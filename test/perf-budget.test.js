@@ -226,9 +226,13 @@ const strip = (src) => src.replace(/\r/g, '')
     // TARGET: Dashboard refresh 250ms    — @test:integration
     // ═════════════════════════════════════════════════════════════════════════
     {
-      const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard.html'), 'utf8');
+      // Preserve the measured characterization on the retained detailed view.
+      // The rebuilt home overview has its own single-flight polling regression
+      // tests in dashboard-overview.test.js; it must not inherit a minimum
+      // number of independent timers from the problem it replaces.
+      const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard-advanced.html'), 'utf8');
       const intervals = [...dash.matchAll(/setInterval\([^,]+,\s*(\d+)\)/g)].map((m2) => Number(m2[1]));
-      ok(intervals.length >= 15, `dashboard.html runs ${intervals.length} independent polling timers`);
+      ok(intervals.length >= 15, `advanced dashboard runs ${intervals.length} independent polling timers`);
       const fastest = Math.min(...intervals);
       eq(fastest, 1000, 'the fastest timer polls once per second');
 
@@ -238,7 +242,7 @@ const strip = (src) => src.replace(/\r/g, '')
       ok(fastest >= 1000,
         'no timer polls faster than 1s. A 250 ms refresh is achievable only by pushing over a ' +
         'WebSocket — polling 16 endpoints at 250 ms would issue 64 req/s per tab');
-      console.log(`  Dashboard: ${intervals.length} timers, fastest ${fastest} ms. ` +
+      console.log(`  Advanced dashboard: ${intervals.length} timers, fastest ${fastest} ms. ` +
         '250 ms refresh is BLOCKED on the WebSocket server (UI-03).');
     }
 

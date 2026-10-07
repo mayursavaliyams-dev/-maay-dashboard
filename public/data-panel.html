@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Data Panel | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,#0d1420);color:var(--text,#e6edf6);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1400px;margin:0 auto;padding:20px 16px 40px}
+    h1{margin:0;font-size:1.45rem;font-weight:950} h2{margin:22px 0 8px;font-size:1rem;font-weight:900}
+    .sub{color:var(--muted,#8291a8);font-size:.86rem;margin-top:4px;line-height:1.45}
+    .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+    .card{background:var(--panel,#0d1420);border:1px solid var(--line,#1a2536);border-radius:8px;padding:12px;min-width:0}
+    .k{color:var(--muted,#8291a8);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em}.v{font-size:1.25rem;font-weight:950;margin-top:4px}
+    .tw{overflow-x:auto;border:1px solid var(--line,#1a2536);border-radius:8px;background:var(--panel,#0d1420)}
+    table{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+    th,td{padding:8px 10px;border-bottom:1px solid var(--line,#1a2536);text-align:left;vertical-align:top;white-space:nowrap} th{color:var(--muted,#8291a8);font-weight:800;background:#111a28}
+    td.n{text-align:right} td.w{white-space:normal}
+    .pill{font-size:.72rem;font-weight:900;border-radius:999px;padding:2px 9px;display:inline-block}
+    .high{background:rgba(239,68,68,.15);color:#ff5470}.mid{background:rgba(234,179,8,.15);color:#ffc24b}.low{background:rgba(59,130,246,.15);color:#5b9cff}.info{background:rgba(148,163,184,.12);color:#e6edf6}
+    .ok{background:rgba(34,197,94,.15);color:#26d0a0}
+    .up{color:#26d0a0}.dn{color:#ff5470}.warn{color:#ffc24b}.mut{color:#64748b}
+    select,button{border:1px solid var(--line,#1a2536);background:#111a28;color:#e6edf6;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}
+    svg text{fill:#8291a8;font-size:10px}
+    ol li{margin:6px 0;line-height:1.45}
+    @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Data Panel</h1>
+      <div class="sub">Which broker feed or API is slow — measured from the feeds' own counters every 30 s (nothing is asked from a broker for this page). Delay = exchange trade time → bot receive time.</div>
+    </div>
+    <div><select id="day"></select> <button id="ref">Refresh</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>1 · Issues and fixes (now)</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Level</th><th>Source</th><th>What was measured</th><th>Rule</th><th>Fix</th></tr></thead><tbody id="iss"></tbody></table></div>
+
+  <h2>2 · Live feeds</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Feed</th><th>Status</th><th>Connections</th><th>Coverage</th><th>Last message</th><th>Msgs / min</th><th>Delay median</th><th>Delay p90</th><th>Ticks (15 s)</th><th>Fell back</th><th>Last error</th></tr></thead><tbody id="feeds"></tbody></table></div>
+
+  <h2>3 · Broker REST lanes (Dhan)</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Lane</th><th>Calls</th><th>Calls / min</th><th>429 refusals</th><th>Waited in queue</th><th>Paused</th><th>Resting now</th><th>Queued</th></tr></thead><tbody id="lanes"></tbody></table></div>
+
+  <div class="sub" id="ccache" style="margin-top:6px"></div>
+  <h3 style="margin:14px 0 6px;font-size:.9rem">Who calls Dhan — calls per module since the bot started</h3>
+  <div class="tw"><table class="sortable"><thead><tr><th>Lane</th><th>Module · function</th><th>Calls</th><th>Share of lane</th><th>Last call</th></tr></thead><tbody id="callers"></tbody></table></div>
+
+  <h2>4 · 2940 scanner loop</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Day</th><th>Instruments</th><th>Priced</th><th>Price rounds / min</th><th>Prices over REST</th><th>Last round</th><th>REST error</th></tr></thead><tbody id="ex"></tbody></table></div>
+
+  <h2>5 · Delay per feed for the day (market minutes)</h2>
+  <div class="card"><svg id="chart" viewBox="0 0 1000 180" width="100%" height="180"></svg><div class="sub" id="legend"></div></div>
+
+  <h2>6 · Day summary — which one was slow <span class="mut" id="sumday"></span></h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Feed</th><th>Market minutes seen</th><th>Live %</th><th>Delay median</th><th>Delay p90</th><th>Coverage (median)</th><th>Msgs / min</th></tr></thead><tbody id="sum"></tbody></table></div>
+  <div class="sub" id="sum2"></div>
+
+  <h2>7 · What to build next (proposals, not measurements)</h2>
+  <div class="card"><ol id="next">
+    <li><b>Upstox feed for all 2940 contracts, Dhan feed as backup</b> <span style="color:#8291a8">(done 03-10 — check on Monday)</span> — Dhan REST answered 429 on busy mornings; feeds do not count against the REST limit. Watch section 2 coverage reach 100%.</li>
+    <li><b>UCL / LCL once a day</b> — one REST quote round at 09:16 for the 2940 contracts, to fill the circuit columns of Watchlist 2940.</li>
+    <li><b>Automatic expiry roll</b> <span style="color:#8291a8">(done 03-10)</span> — on the day after 27-10, rebuild the 2940 list for November from the NSE bhavcopy (same ATM ±3 rule) for the bot, and a ready list to paste into Kite.</li>
+    <li><b>Weekly scorecard of RIGHT signals</b> — every Friday: how many reached +10%, by sector list and by time of day, so the rule is tuned on numbers.</li>
+  </ol></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const sec = (ms) => ms == null ? '—' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s';
+  const d0 = (v) => v == null ? '—' : v;
+  async function load() {
+    const d = $('day').value;
+    let j; try { j = await (await fetch('/api/data-panel' + (d ? '?day=' + d : ''), { cache: 'no-store' })).json(); } catch (e) { $('iss').innerHTML = '<tr><td colspan="5">bot not reachable</td></tr>'; return; }
+    if (!j.ok) { $('iss').innerHTML = `<tr><td colspan="5">${esc(j.error)}</td></tr>`; return; }
+    if (!$('day').options.length) $('day').innerHTML = '<option value="">today</option>' + (j.days || []).map((x) => `<option>${x}</option>`).join('');
+    const n = j.now || { feeds: [], lanes: {} }, pm = j.perMin || { feeds: {}, lanes: {} };
+    const worst = (j.issues || [])[0];
+    const ref = Object.values(n.lanes || {}).reduce((a, L) => a + (L.refusals || 0), 0);
+    $('kpis').innerHTML = [
+      ['Status now', worst && worst.sev !== 'info' ? `<span class="pill ${worst.sev}">${worst.sev.toUpperCase()}</span> ${esc(worst.source)}` : '<span class="pill ok">OK</span>'],
+      ['Market', n.market ? '<span class="up">open</span>' : '<span class="mut">closed — feeds idle</span>'],
+      ['Slowest feed today', esc((j.today && j.today.slowest) || '—')],
+      ['429 refusals since start', ref ? `<span class="dn">${ref}</span>` : '0'],
+    ].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('iss').innerHTML = (j.issues || []).map((i) => `<tr><td><span class="pill ${i.sev}">${i.sev.toUpperCase()}</span></td><td><b>${esc(i.source)}</b></td><td class="w">${esc(i.what)}</td><td class="w mut">${esc(i.rule || '')}</td><td class="w">${esc(i.fix || '')}</td></tr>`).join('') || '<tr><td colspan="5"><span class="pill ok">OK</span> no issue measured right now</td></tr>';
+    $('feeds').innerHTML = n.feeds.map((f) => !f.present ? `<tr><td><b>${esc(f.name)}</b></td><td colspan="10" class="mut">not started — it starts when a scanner asks for prices</td></tr>` :
+      `<tr><td><b>${esc(f.name)}</b></td><td>${f.live ? '<span class="pill ok">LIVE</span>' : '<span class="pill high">DOWN</span>'}</td><td class="n">${d0(f.connections)}</td><td class="n ${f.coverage != null && f.coverage < 90 ? 'warn' : ''}">${f.wanted ? `${f.withData}/${f.wanted} (${f.coverage}%)` : '—'}</td><td class="n ${f.lastMsgAgeSec > 10 ? 'dn' : ''}">${f.lastMsgAgeSec == null ? '—' : f.lastMsgAgeSec + ' s'}</td><td class="n">${d0(pm.feeds[f.name] && pm.feeds[f.name].msgsPerMin)}</td><td class="n">${sec(f.p50ms)}</td><td class="n ${f.p90ms > 3000 ? 'dn' : ''}">${sec(f.p90ms)}</td><td class="n">${d0(f.ticks15s)}</td><td class="n">${d0(f.fellBack)}</td><td class="w mut">${esc(f.lastError || (f.lastDisconnect && f.lastDisconnect.why) || '')}</td></tr>`).join('') +
+      (n.fivepaisa ? `<tr><td><b>5paisa feed</b></td><td>${n.fivepaisa.enabled ? (n.fivepaisa.live ? '<span class="pill ok">LIVE</span>' : '<span class="pill mid">SET UP</span>') : '<span class="pill info">OFF</span>'}</td><td colspan="9" class="mut">${n.fivepaisa.enabled ? `${d0(n.fivepaisa.withData)} of ${d0(n.fivepaisa.wanted)} with data` : 'keys not in .env — third backup feed unused'}</td></tr>` : '');
+    const cc = n.candleCache; $('ccache').innerHTML = cc ? `<b>Finished-day candle memory:</b> ${cc.hits} answers served without asking Dhan · ${cc.skippedClosedDays} weekend/holiday asks skipped · ${cc.sharedInFlight || 0} duplicate asks shared · ${cc.entries} days kept · hit rate ${cc.hitRate == null ? '—' : cc.hitRate + '%'}` : '';
+    $('callers').innerHTML = Object.entries(n.lanes || {}).flatMap(([k, L]) => (L.byCaller || []).map((c) => `<tr><td><b>${esc(k)}</b></td><td>${esc(c.who)}</td><td class="n">${c.calls}</td><td class="n">${L.calls ? Math.round((c.calls / L.calls) * 100) : 0}%</td><td>${c.lastAt ? new Date(c.lastAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' }) : '—'}</td></tr>`)).join('') || '<tr><td colspan="5" class="mut">no Dhan call yet (or the bot was started before this counter existed)</td></tr>';
+    $('lanes').innerHTML = Object.entries(n.lanes || {}).map(([k, L]) => `<tr><td><b>${esc(k)}</b></td><td class="n">${L.calls}</td><td class="n">${d0(pm.lanes[k] && pm.lanes[k].callsPerMin)}</td><td class="n ${L.refusals ? 'dn' : ''}">${L.refusals}${L.lastRefusalAt ? ` <span class="mut">last ${new Date(L.lastRefusalAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' })}</span>` : ''}</td><td class="n">${L.waitedSec} s</td><td class="n">${L.pausedSec} s</td><td class="n ${L.restingForSec ? 'dn' : ''}">${L.restingForSec ? L.restingForSec + ' s' : '—'}</td><td class="n">${L.queued}</td></tr>`).join('') || '<tr><td colspan="8" class="mut">no REST call yet</td></tr>';
+    const x = n.ex;
+    $('ex').innerHTML = x ? `<tr><td>${esc(x.day || '—')}</td><td class="n">${x.items}</td><td class="n">${x.priced}</td><td class="n">${d0(pm.ex && pm.ex.pollsPerMin)}</td><td class="n">${pm.ex && pm.ex.restShare != null ? pm.ex.restShare + '%' : '—'}</td><td>${x.lastPollAt ? new Date(x.lastPollAt).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' }) : '—'}</td><td class="w mut">${esc(x.restError || '')}</td></tr>` + (x.bySrc && Object.keys(x.bySrc).length ? `<tr><td colspan="7" class="mut">Prices by source since start (Upstox first, Dhan for the rest): ${Object.entries(x.bySrc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${Number(v).toLocaleString('en-IN')}`).join(' · ')}</td></tr>` : '') : '<tr><td colspan="7" class="mut">scanner not loaded</td></tr>';
+    const S = j.day || j.today; $('sumday').textContent = '· ' + (S ? S.day : '');
+    $('sum').innerHTML = (S && S.feeds || []).map((f) => `<tr><td><b>${esc(f.name)}</b>${S.slowest === f.name ? ' <span class="pill mid">slowest</span>' : ''}</td><td class="n">${f.minutes}</td><td class="n">${d0(f.livePct)}%</td><td class="n">${f.delayP50s == null ? '—' : f.delayP50s + ' s'}</td><td class="n">${f.delayP90s == null ? '—' : f.delayP90s + ' s'}</td><td class="n">${f.coverage == null ? '—' : f.coverage + '%'}</td><td class="n">${d0(f.msgsPerMin)}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">no market minute recorded for this day yet</td></tr>';
+    $('sum2').textContent = S ? `REST: ${Object.entries(S.lanes || {}).map(([k, v]) => `${k} ${v.calls} calls, ${v.refusals} refusals`).join(' · ') || '—'} · scanner rounds/min median ${d0(S.scanner.pollsPerMinP50)} · prices over REST median ${S.scanner.restShareP50 == null ? '—' : S.scanner.restShareP50 + '%'}` : '';
+    chart(d || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10));
+  }
+  async function chart(day) {
+    // the minute lines for the day are summarised server-side; the chart reads them through the summary's raw lines endpoint-less path: re-use /api/data-panel?day= (feeds per minute are not sent) → simple per-feed bars from summary
+    const j = await (await fetch('/api/data-panel?day=' + day, { cache: 'no-store' })).json();
+    const S = j.day; const svg = $('chart'); if (!S || !S.feeds.length) { svg.innerHTML = '<text x="10" y="90">no market minutes recorded for this day yet</text>'; $('legend').textContent = ''; return; }
+    const max = Math.max(1, ...S.feeds.map((f) => f.delayP90s || 0));
+    const cols = ['#5b9cff', '#26d0a0', '#ffc24b'];
+    svg.innerHTML = S.feeds.map((f, i) => { const y = 20 + i * 50, w50 = ((f.delayP50s || 0) / max) * 760, w90 = ((f.delayP90s || 0) / max) * 760;
+      return `<text x="10" y="${y + 14}">${esc(f.name)}</text><rect x="150" y="${y}" width="${w90}" height="20" fill="${cols[i % 3]}" opacity=".3"/><rect x="150" y="${y}" width="${w50}" height="20" fill="${cols[i % 3]}"/><text x="${156 + w90}" y="${y + 14}">median ${f.delayP50s ?? '—'} s · p90 ${f.delayP90s ?? '—'} s</text>`; }).join('');
+    $('legend').textContent = 'Dark bar = median delay, light bar = p90 delay, over the market minutes of ' + day + '. Shorter is faster.';
+  }
+  $('day').onchange = load; $('ref').onclick = load;
+  load(); setInterval(load, 30000);
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

@@ -326,5 +326,71 @@ async function return_(guard, d, broker) {
     }
   }
 
+  /* KEY 2 LIVES HERE NOW. docs/132 3: three order paths - the AmiBroker order
+     route, the manual trade route and the TradingView webhook - checked
+     TRADE_MODE and nothing else, so ONE variable armed three paths including an
+     unauthenticated external webhook. Patching three call sites is how the gap
+     appeared; the second key is evaluated in the one function they all pass
+     through. These assertions exist so the check cannot be quietly removed, and
+     so the exit exemption cannot be quietly widened. */
+  {
+    const pg = code('place-guarded.js');
+    ok(/maySendLive/.test(pg), 'place-guarded evaluates the live permission itself');
+    ok(!/reducesExposure/.test(pg),
+      'and offers NO caller-declared exemption - an entry payload must not be able to claim it reduces exposure');
+
+    const { placeGuarded } = require('../place-guarded');
+    const broker = {
+      requestApproval: () => ({ approved: true, approval: { id: 'a1' } }),
+      placeOrder: async (o) => ({ orderId: 'OK', got: o }),
+    };
+    const intent = { instrument: 'NIFTY', strike: 24000, optionType: 'CE', side: 'BUY', requestedLots: 1 };
+    const state = { equity: 100000 };
+    const prevMode = process.env.TRADE_MODE, prevLive = process.env.ALLOW_LIVE;
+    process.env.TRADE_MODE = 'live';
+    delete process.env.ALLOW_LIVE;
+    try {
+      let refused = null;
+      try {
+        await placeGuarded({ broker, intent, state, order: { securityId: 'X', quantity: 75 }, log: { warn: () => {} } });
+      } catch (e) { refused = e.code; }
+      ok(refused === 'LIVE_NOT_PERMITTED',
+        'TRADE_MODE=live without ALLOW_LIVE is refused AT THE CHOKEPOINT (got ' + refused + ')');
+
+      /* A caller's CLAIM is not a key. Review 2026-09-15 removed the
+         reducesExposure exemption: exits never come through this door (they use
+         the reducing approval directly), so honouring the flag only let an entry
+         payload skip the second key by asserting it. */
+      let claimed = null;
+      try {
+        await placeGuarded({ broker, intent, state,
+          order: { securityId: 'X', quantity: 75, reducesExposure: true }, log: { warn: () => {} } });
+      } catch (e) { claimed = e.code; }
+      ok(claimed === 'LIVE_NOT_PERMITTED',
+        'an order that merely claims reducesExposure is still refused without key 2');
+
+      process.env.ALLOW_LIVE = 'true';
+      const entry = await placeGuarded({ broker, intent, state,
+        order: { securityId: 'X', quantity: 75 }, log: { warn: () => {} } });
+      ok(entry && entry.orderId === 'OK', 'and with both keys an entry proceeds');
+    } finally {
+      if (prevMode === undefined) delete process.env.TRADE_MODE; else process.env.TRADE_MODE = prevMode;
+      if (prevLive === undefined) delete process.env.ALLOW_LIVE; else process.env.ALLOW_LIVE = prevLive;
+    }
+  }
+
+  /* ── the three centrally-keyed routes really reach placeGuarded (review 2026-09-15) ──
+     live-supervisor's table says their second key is enforced in place-guarded.js.
+     A table is a claim; this reads the source. */
+  {
+    const ami = code('amibroker-bridge.js');
+    ok(/placeGuarded\(\{/.test(ami), 'the AmiBroker order route calls placeGuarded');
+    ok(/liveFlag:\s*'AMIBROKER_ALLOW_LIVE'/.test(ami), "and passes its OWN second key, not the options engine's");
+    const srv = code('server.js');
+    const manual = srv.indexOf("strategy: 'MANUAL'"), tv = srv.indexOf("strategy: 'TV_WEBHOOK'");
+    ok(manual > 0 && /placeGuarded\(\{/.test(srv.slice(manual - 400, manual)), 'the MANUAL route calls placeGuarded');
+    ok(tv > 0 && /placeGuarded\(\{/.test(srv.slice(tv - 400, tv)), 'the TradingView webhook calls placeGuarded');
+  }
+
   console.log(`\n${n} assertions passed`);
 })().catch(e => { console.error('\n✗ ' + (e.stack || e.message)); process.exit(1); });

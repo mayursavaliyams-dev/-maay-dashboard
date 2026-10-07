@@ -27,13 +27,37 @@ def _jsround(x: float) -> int:
     return math.floor(x + 0.5)
 
 
+UNDERLYING_COL = 20
+
+
+def _underlying_of(rows):
+    """
+    The index close for the day, from whichever row carries it.
+
+    MEASURED 2026-09-16: 10 of 2,959 bhavcopy files carry an EMPTY underlying
+    column on every row. Reading it from row 0 alone raised ValueError out of
+    load_day and took down the entire load_days() sweep - one malformed file
+    stopping twelve years of data. A day whose underlying cannot be read is
+    SKIPPED. It is never defaulted to 0, which would price every strike that
+    day against a spot of zero.
+    """
+    for r in rows:
+        if len(r) > UNDERLYING_COL and r[UNDERLYING_COL].strip():
+            try:
+                return float(r[UNDERLYING_COL])
+            except ValueError:
+                continue
+    return None
+
 def load_day(file: str) -> dict | None:
     with open(file, "r", encoding="utf-8") as f:
         rows = [ln.split(",") for ln in f.read().strip().split("\n") if ln]
     if not rows:
         return None
     date = rows[0][0]
-    underlying = float(rows[0][20])
+    underlying = _underlying_of(rows)
+    if underlying is None:
+        return None
     opts = []
     for r in rows:
         try:
@@ -68,8 +92,22 @@ def size_lots(cap: float, prem: float) -> int:
     return min(25, max(1, math.floor((cap * RISK_PCT) / max(1, prem * LOT))))
 
 
-def load_days(directory: str = BHAV) -> list[dict]:
+def load_days(directory: str = BHAV, start: str | None = None, end: str | None = None) -> list[dict]:
+    """
+    Every tradable day in the archive, optionally bounded by an ISO date window.
+
+    THE WINDOW IS NOT DECORATION. The archive grew from 600 files to 2,959
+    (2014-09-01..2026-09-01). A result measured over "whatever is on disk" is
+    not reproducible, and the Node parity numbers describe 2024-01-08..
+    2026-06-17 specifically. A measurement must name its window or it cannot
+    be checked later.
+    """
     files = sorted(f for f in os.listdir(directory)
                    if f.startswith("nifty-") and f.endswith(".csv"))
     days = [load_day(os.path.join(directory, f)) for f in files]
-    return [d for d in days if d]
+    days = [d for d in days if d]
+    if start:
+        days = [d for d in days if d["date"] >= start]
+    if end:
+        days = [d for d in days if d["date"] <= end]
+    return days

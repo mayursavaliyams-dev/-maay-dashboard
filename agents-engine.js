@@ -61,7 +61,14 @@ const MOVE_CALIBRATION = 0.4;
 const EVENT_TYPES = [
   { type: 'M&A / STAKE',   w: 1.00, kws: ['acquire', 'acquisition', 'merger', 'stake buy', 'stake sale', 'takeover', 'buyout', 'demerger', 'delisting'] },
   { type: 'ORDER / DEAL',  w: 0.90, kws: ['order win', 'wins order', 'bags order', 'bags contract', 'contract worth', 'deal worth', 'deal win', 'mega deal', 'mou ', 'tie-up', 'partnership', 'joint venture', 'wins bid'] },
-  { type: 'REGULATORY',    w: 0.85, kws: ['approval', 'approved', 'usfda', 'license', 'licence', 'patent', 'ban', 'penalty', 'probe', 'raid', 'show cause', 'gst notice'] },
+  /* 'ban' WAS MATCHED AS A SUBSTRING until 2026-09-16, so "bank", "banking",
+     "urban" and "investment banks" all typed REGULATORY. MEASURED over the
+     23,086-item archive: 2,929 items typed REGULATORY and only 38 of them
+     contained the word "ban" — 98.7% of the class was noise, and it gated the
+     catalyst tag in fo-monitor. Matching is now word-boundary (see `matches`
+     below) and the inflections are listed rather than smuggled in by a loose
+     substring. */
+  { type: 'REGULATORY',    w: 0.85, kws: ['approval', 'approvals', 'approved', 'usfda', 'license', 'licence', 'patent', 'ban', 'bans', 'banned', 'penalty', 'probe', 'raid', 'show cause', 'gst notice'] },
   { type: 'CAPITAL',       w: 0.75, kws: ['buyback', 'dividend', 'bonus issue', 'stock split', 'fund raise', 'fundraise', 'qip', 'rights issue', 'block deal', 'ipo', 'preferential'] },
   { type: 'RESULTS',       w: 0.70, kws: ['q1 results', 'q2 results', 'q3 results', 'q4 results', 'quarterly results', 'net profit', 'revenue up', 'revenue fell', 'guidance', 'margin expansion', 'profit jumps', 'profit falls', 'loss widens'] },
 ];
@@ -85,6 +92,30 @@ const INDEX_WEIGHT = {
 const INSTRUMENTS = ['NIFTY', 'SENSEX', 'BANKNIFTY'];
 const idxWeight = (sym, idx) => (INDEX_WEIGHT[sym.replace('&', '_')] || {})[idx] != null ? (INDEX_WEIGHT[sym.replace('&', '_')] || {})[idx] : (idx === 'BANKNIFTY' ? 0 : 0.5);
 
+/* Word-boundary keyword matching. `String.includes` cannot tell "ban" from
+   "urban", and an event class that fires on a substring manufactures catalysts.
+   The text is normalised so punctuation does not hide a boundary: "Q1 results:"
+   must still match "q1 results". */
+const _kwNorm = (s) => ' ' + String(s || '').toLowerCase().replace(/[^a-z0-9&]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+const _kwRe = new Map();
+function matchesKeyword(normText, kw) {
+  /* A LEADING boundary kills "urban"; a TRAILING one kills "bank"; the suffix
+     group keeps the inflections the list relies on — "acquire" must still match
+     "acquires" and "acquired", which an exact-token match broke (caught by
+     test/agents-engine.test.js on "Reliance acquires stake in solar firm"). */
+  let re = _kwRe.get(kw);
+  if (!re) {
+    /* No regex escaping is needed and none is attempted: _kwNorm has already
+       reduced the keyword to letters, digits, ampersands and single spaces,
+       none of which are regex metacharacters. An earlier version tried to
+       escape and corrupted its own character class. */
+    const esc = _kwNorm(kw).trim();
+    re = new RegExp('\\b' + esc + '(s|es|d|ed|ing)?\\b');
+    _kwRe.set(kw, re);
+  }
+  return re.test(normText);
+}
+
 // ── PURE: 1. detect deal-class events in news items ──────────────────────────
 function detectDealEvents(items, opts = {}) {
   const maxAgeH = opts.maxAgeH || 24;
@@ -92,9 +123,9 @@ function detectDealEvents(items, opts = {}) {
   const out = [];
   for (const a of items || []) {
     if (!a || a.ts < cut) continue;
-    const t = ' ' + String(a.title + ' ' + (a.summary || '')).toLowerCase() + ' ';
+    const t = _kwNorm(a.title + ' ' + (a.summary || ''));
     let hit = null;
-    for (const et of EVENT_TYPES) { if (et.kws.some(k => t.includes(k))) { hit = et; break; } }
+    for (const et of EVENT_TYPES) { if (et.kws.some(k => matchesKeyword(t, k))) { hit = et; break; } }
     if (!hit) continue;
     out.push({
       id: a.id, title: a.title, url: a.url, source: a.sourceName || a.source, ts: a.ts,
@@ -102,6 +133,7 @@ function detectDealEvents(items, opts = {}) {
       stocks: a.stocks || [], sectors: a.sectors || [],
       sentiment: a.sentiment || { score: 0, label: 'NEUTRAL', confidence: 35 },
       impactScore: a.impactScore || 0, sourceWeight: a.weight || 1,
+      duplicateOf: a.duplicateOf || null,   // news-engine's cross-outlet/cross-day mark; the scan rejects, never drops
     });
   }
   return out.sort((a, b) => b.ts - a.ts);
@@ -840,7 +872,13 @@ class AgentsEngine {
   }
 
   status() {
-    const all = this._allTrades;
+    /* 05-10-2026: the headline counts only rows that can be trades (bt-paper-audit.splitPlausible).
+       The 39 NIFTY CE rows with entry exactly 100 stay in the file, are listed as left out with the
+       reason, and the raw total is still given — small, beside the real one. */
+    const raw = this._allTrades;
+    let split = { good: raw, bad: [], why: null };
+    try { split = require('./bt-paper-audit').splitPlausible(raw); } catch (_) { /* audit unavailable → raw, said below */ }
+    const all = split.good;
     const wins = all.filter(t => t.pnl > 0).length;
     const bucket = kind => {
       const b = all.filter(t => (t.kind || 'DIR') === kind);
@@ -867,7 +905,9 @@ class AgentsEngine {
       allTime: { trades: all.length, wins, winRate: all.length ? round(wins / all.length * 100, 1) : null,
         netPnl: round(all.reduce((s, t) => s + (t.pnl || 0), 0)),
         directional: bucket('DIR'), condor: bucket('CONDOR'),
-        calc: this._calcBreakdown(all) },
+        calc: this._calcBreakdown(all),
+        leftOut: { trades: split.bad.length, netPnl: round(split.bad.reduce((s, t) => s + (Number(t.pnl) || 0), 0)), why: split.why },
+        raw: { trades: raw.length, netPnl: round(raw.reduce((s, t) => s + (Number(t.pnl) || 0), 0)) } },
       lotSource: LOT_SOURCE_REGISTRY,
       lotSizes: Object.fromEntries(this.instruments.map(i => [i, lotOf(i)])),
       /* The condor half of this string used to read "follows the backtested selling
@@ -892,4 +932,4 @@ class AgentsEngine {
    an invented weight. That default is left alone here because this engine's behaviour
    is not in scope, but fo-stockdata deliberately does NOT reuse it — an unknown symbol
    there yields UNKNOWN rather than a fabricated 0.5. */
-module.exports = { AgentsEngine, detectDealEvents, computeImpact, combineSignal, riskGate, rangeGate, snapshotFactors, EVENT_TYPES, INDEX_WEIGHT };
+module.exports = { AgentsEngine, detectDealEvents, computeImpact, combineSignal, riskGate, rangeGate, snapshotFactors, EVENT_TYPES, INDEX_WEIGHT, matchesKeyword};

@@ -48,6 +48,7 @@ const num = (v) => {
 };
 
 /** Per-leg min of candle LOWS and max of candle HIGHS, plus when they happened. */
+const { feedSpikes, cleanBars } = require('./spike-filter');
 function fromCandles(dateISO) {
   const f = path.join(dataPath('opt-candles', 'OPT_CANDLES_DIR'), `${dateISO}.json`);
   let day;
@@ -58,8 +59,19 @@ function fromCandles(dateISO) {
       : `candle archive unreadable: ${e.message}` };
   }
   const out = new Map();
-  for (const [key, series] of Object.entries(day.series || {})) {
-    if (!Array.isArray(series) || !series.length) continue;
+  let spikeBars = 0;
+  /* INVENTED BARS OUT BEFORE ANYTHING IS BELIEVED. (2026-09-14)
+     The SENSEX analytics route wrote option-analyzer's SIMULATED chain into the
+     tracker whenever Sensibull failed — every OTM leg exactly 5.00 — and those
+     bars are in these files. The reconcile below takes the LOWER low, so without
+     this `--reconcile --write` would copy them back into data/opthl.
+     Judged across the whole day, not leg by leg: an invented chain knocks calls
+     AND puts the same way in one minute; a real spot move pushes them apart. */
+  const feed = feedSpikes(day.series || {});
+  for (const [key, raw] of Object.entries(day.series || {})) {
+    if (!Array.isArray(raw) || !raw.length) continue;
+    const { bars: series, removed } = cleanBars(key, raw, feed);
+    spikeBars += removed;
     let lo = null, hi = null, loAt = null, hiAt = null, bars = 0;
     for (const [ts, , h, l] of series) {
       const H = num(h), L = num(l);
@@ -69,7 +81,7 @@ function fromCandles(dateISO) {
     if (lo === null) continue;
     out.set(key, { low: lo, high: hi, lowAt: loAt, highAt: hiAt, bars });
   }
-  return { ok: true, legs: out, file: f };
+  return { ok: true, legs: out, file: f, spikeBarsCleaned: spikeBars };
 }
 
 function getJson(url) {
@@ -291,6 +303,74 @@ function reconcileDay(dateISO, { write = false } = {}) {
   return { ok: true, date: dateISO, legs, lowsFixed: lows, highsFixed: highs, changed, wrote: !!write && !!(lows || highs) };
 }
 
+/**
+ * Repair archived lows that are INVENTED prices. (2026-09-14, docs/143)
+ *
+ * `reconcileDay` can only LOWER a low, so it cannot undo a 5.00 low written by the
+ * simulated SENSEX chain — the real minimum is higher. This does the opposite, for
+ * those rows only: a saved low is raised when it equals an invented bar in that
+ * day's candles, to the minimum of that leg's bars once invented bars are removed.
+ *
+ * DRY RUN unless `write`. Every changed row keeps `wasLow`, `lowFrom:
+ * 'invented-removed'`, and the file records when and by what rule. A second run
+ * never overwrites the original `wasLow`.
+ */
+function repairInventedDay(dateISO, { write = false } = {}) {
+  const cf = path.join(dataPath('opt-candles', 'OPT_CANDLES_DIR'), `${dateISO}.json`);
+  const hf = path.join(dataPath('opthl', 'OPTHL_DIR'), `${dateISO}.json`);
+  let day, hl;
+  try { day = JSON.parse(fs.readFileSync(cf, 'utf8')); }
+  catch (e) { return { ok: false, date: dateISO, reason: `candles unreadable: ${e.message}` }; }
+  try { hl = JSON.parse(fs.readFileSync(hf, 'utf8')); }
+  catch (e) { return { ok: false, date: dateISO, reason: `high/low file unreadable: ${e.message}` }; }
+
+  const series = day.series || {};
+  const feed = feedSpikes(series);
+  const rows = [];
+  for (const [key, raw] of Object.entries(series)) {
+    if (!Array.isArray(raw)) continue;
+    const invented = raw.filter((b) => Array.isArray(b) && feed.has(`${key}|${b[0]}`));
+    if (!invented.length) continue;
+    const [inst, strike, type] = key.split('|');
+    const rec = (hl.strikes && hl.strikes[inst] || {})[`${strike}_${type}`];
+    if (!rec) continue;
+    const saved = num(rec.low);
+    if (saved === null) continue;
+    if (!invented.some((b) => Math.abs(num(b[3]) - saved) < 1e-9)) continue;
+    const clean = cleanBars(key, raw, feed).bars;
+    let lo = null, loAt = null;
+    for (const b of clean) { const L = num(b[3]); if (L !== null && L > 0 && (lo === null || L < lo)) { lo = L; loAt = b[0]; } }
+    if (lo === null || lo <= saved) continue;
+    rows.push({ key, saved, clean: lo });
+    if (write) {
+      if (rec.wasLow === undefined) rec.wasLow = saved;
+      rec.low = lo; rec.lowAt = loAt; rec.lowFrom = 'invented-removed';
+    }
+  }
+  if (write && rows.length) {
+    hl.inventedRepairedAt = new Date().toISOString();
+    hl.inventedRepairRule = 'docs/143 — a low equal to a simulated-chain bar is raised to the leg minimum with those bars removed';
+    require('./safe-write').writeJsonSync(hf, hl, { backup: true });
+  }
+  return { ok: true, date: dateISO, repaired: rows.length, rows, wrote: !!write && rows.length > 0 };
+}
+
+if (require.main === module && process.argv.includes('--repair-invented')) {
+  const write = process.argv.includes('--write');
+  const dir = dataPath('opthl', 'OPTHL_DIR');
+  const days = fs.readdirSync(dir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).map((x) => x.slice(0, 10)).sort();
+  console.log(`\n  invented-low repair — ${write ? 'WRITING' : 'DRY RUN (pass --write to apply)'}\n`);
+  let total = 0;
+  for (const d of days) {
+    const r = repairInventedDay(d, { write });
+    if (!r.ok || !r.repaired) continue;
+    total += r.repaired;
+    const worst = r.rows.slice().sort((a, b) => (b.clean - b.saved) - (a.clean - a.saved))[0];
+    console.log(`  ${d}  ${String(r.repaired).padStart(4)} lows   worst ${worst.key} ${worst.saved} → ${worst.clean}`);
+  }
+  console.log(`\n  total ${total} archived low(s) ${write ? 'repaired' : 'would be repaired'}\n`);
+}
+
 if (require.main === module && process.argv.includes('--reconcile')) {
   const write = process.argv.includes('--write');
   const dir = dataPath('opthl', 'OPTHL_DIR');
@@ -346,7 +426,9 @@ if (require.main === module && process.argv.includes('--archive')) {
   process.exit(tw ? 1 : 0);
 }
 
-if (require.main === module) {
+/* The live audit runs only when no other mode was asked for. It used to run after
+   `--repair-invented` too, appending an unrelated report to the repair output. */
+if (require.main === module && !process.argv.some((a) => ['--repair-invented', '--reconcile', '--archive'].includes(a))) {
   (async () => {
     const date = process.argv.find((a) => /^\d{4}-\d{2}-\d{2}$/.test(a));
     const r = await run({ date });
@@ -370,4 +452,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = { run, fromCandles, compare, auditArchiveDay, reconcileDay, TOL_PCT };
+module.exports = { run, fromCandles, compare, auditArchiveDay, reconcileDay, repairInventedDay, TOL_PCT };

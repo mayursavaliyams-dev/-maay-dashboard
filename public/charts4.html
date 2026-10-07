@@ -71,7 +71,7 @@
 
 <script>
 const API = '';
-const UP = '#26a69a', DN = '#ef5350', AMBER = '#fcd34d';
+const UP = '#26d0a0', DN = '#ff5470', AMBER = '#ffc24b';
 const tfLabel = { 3: '3m', 5: '5m', 15: '15m', 60: '1h', 120: '2h' };
 const INSTS = ['NIFTY', 'SENSEX', 'BANKNIFTY'], TFS = [3, 5, 15, 60, 120];
 
@@ -140,11 +140,11 @@ function build(i, d) {
       events: { load() { const n = d.candles.length; if (n > 45) this.xAxis[0].setExtremes(d.candles[n - 45][0], d.candles[n - 1][0], true, false); setOHLC(i, n - 1); } } },
     time: { timezone: 'Asia/Kolkata', timezoneOffset: -330 },
     rangeSelector: { enabled: false }, scrollbar: { enabled: false }, credits: { enabled: false }, navigator: { enabled: false },
-    xAxis: { lineColor: '#1c2735', tickColor: '#1c2735', gridLineColor: 'rgba(255,255,255,.03)', gridLineWidth: 1,
-      labels: { style: { color: '#7c8aa0', fontSize: AXIS_FS } }, ordinal: true,
-      crosshair: { width: 1, color: 'rgba(255,255,255,.22)', dashStyle: 'ShortDot' } },
-    yAxis: { labels: { style: { color: '#7c8aa0', fontSize: AXIS_FS }, align: 'left', x: 4 }, gridLineColor: 'rgba(255,255,255,.04)', opposite: true, lineWidth: 0,
-      crosshair: { width: 1, color: 'rgba(255,255,255,.22)', dashStyle: 'ShortDot', label: { enabled: true, backgroundColor: '#2a3346', style: { color: '#e6edf6', fontSize: AXIS_FS }, format: '{value:,.0f}' } } },
+    xAxis: { lineColor: '#1a2536', tickColor: '#1a2536', gridLineColor: 'rgba(23,37,61,0.065)', gridLineWidth: 1,
+      labels: { style: { color: '#8291a8', fontSize: AXIS_FS } }, ordinal: true,
+      crosshair: { width: 1, color: 'rgba(23,37,61,0.255)', dashStyle: 'ShortDot' } },
+    yAxis: { labels: { style: { color: '#8291a8', fontSize: AXIS_FS }, align: 'left', x: 4 }, gridLineColor: 'rgba(23,37,61,0.07500000000000001)', opposite: true, lineWidth: 0,
+      crosshair: { width: 1, color: 'rgba(23,37,61,0.255)', dashStyle: 'ShortDot', label: { enabled: true, backgroundColor: '#1a2536', style: { color: '#e6edf6', fontSize: AXIS_FS }, format: '{value:,.0f}' } } },
     tooltip: { enabled: false },
     plotOptions: {
       candlestick: { pointPadding: 0.18, maxPointWidth: 7, point: { events: { mouseOver() { setOHLC(i, this.index); } } },
@@ -153,7 +153,7 @@ function build(i, d) {
     },
     series: [
       { type: 'candlestick', id: 'px', data: d.candles, color: DN, lineColor: DN, upColor: UP, upLineColor: UP, dataGrouping: { enabled: false } },
-      { type: 'line', id: 'e9', data: d.ema9, color: '#ffd400', lineWidth: 1 },
+      { type: 'line', id: 'e9', data: d.ema9, color: '#ffc24b', lineWidth: 1 },
       { type: 'line', id: 'e21', data: d.ema21, color: '#1565c0', lineWidth: 1 },
       { type: 'line', id: 'e2u', data: d.ema200up || [], color: UP, lineWidth: 1.6, connectNulls: false },
       { type: 'line', id: 'e2d', data: d.ema200dn || [], color: DN, lineWidth: 1.6, connectNulls: false },
@@ -173,11 +173,11 @@ async function load(i, rebuild) {
     document.getElementById('px' + i).textContent = d.spot ? d.spot.toLocaleString('en-IN') : '—';
     const tr = d.trend200 || 'n/a', te = document.getElementById('tr' + i);
     te.textContent = tr === 'UP' ? '▲ UP' : tr === 'DOWN' ? '▼ DOWN' : '—';
-    te.style.color = tr === 'UP' ? UP : tr === 'DOWN' ? DN : '#7c8aa0';
+    te.style.color = tr === 'UP' ? UP : tr === 'DOWN' ? DN : '#8291a8';
     te.style.borderColor = tr === 'UP' ? 'rgba(38,166,154,.4)' : tr === 'DOWN' ? 'rgba(239,83,80,.4)' : 'var(--border)';
     const lp = d.patterns[d.patterns.length - 1];
     const pe = document.getElementById('pat' + i);
-    if (lp) { pe.textContent = lp.name + ' ' + lp.strength; pe.style.color = lp.sentiment === 'Bullish' ? UP : lp.sentiment === 'Bearish' ? DN : '#7c8aa0'; }
+    if (lp) { pe.textContent = lp.name + ' ' + lp.strength; pe.style.color = lp.sentiment === 'Bullish' ? UP : lp.sentiment === 'Bearish' ? DN : '#8291a8'; }
     else { pe.textContent = ''; }
 
     if (!charts[i] || rebuild) { if (charts[i]) { try { charts[i].destroy(); } catch (_) {} charts[i] = null; } if (d.candles.length) build(i, d); return; }
@@ -195,14 +195,14 @@ setInterval(() => cells.forEach((_, i) => load(i, false)), 5000);
 // build badge + auto-reload
 (function () {
   let bid = null; const b = document.createElement('div');
-  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(10,14,20,.8);border:1px solid #1c2735;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
+  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(10,14,20,.8);border:1px solid #1a2536;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
   document.body.appendChild(b);
   async function chk() { try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
     if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { location.reload(); return; }
-    b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = '#26a69a'; } catch (_) {} }
+    b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = '#26d0a0'; } catch (_) {} }
   chk(); setInterval(chk, 12000);
 })();
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

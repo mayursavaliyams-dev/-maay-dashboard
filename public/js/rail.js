@@ -32,7 +32,8 @@
     { k: 'engines',  i: '🤖', t: 'Engines' },
     { k: 'data',     i: '🗄',  t: 'Data' },
     { k: 'research', i: '🔬', t: 'Research' },
-    { k: 'learn',    i: '📖', t: 'Learn' }
+    { k: 'learn',    i: '📖', t: 'Learn' },
+    { k: 'old',      i: '🗃', t: 'Old' }
   ];
 
   /* ── the ONE list. Add a page here and it appears everywhere. ───────────────
@@ -45,9 +46,11 @@
        Health sits here rather than in its own group because the connection state
        is the first thing you need when the dashboard looks wrong: the question
        "is this number stale?" is answered by the feed, not by the number. */
+    { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs' },
     { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live' },
+    { h: '/news-panel.html',       i: '📰', t: 'News Panel',     k: 'live', s: 'All sources 24×7' },
     { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked' },
-    { h: '/health-dashboard.html', i: '🩺', t: 'Connections',    k: 'live' },
+        { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed' },
     { h: '/trade.html',            i: '💼', t: 'Trade',          k: 'live', s: 'Paper' },
 
     /* STOCK — the equity side, kept apart from the index-option side because the
@@ -63,24 +66,34 @@
     { h: '/buylow-research.html',  i: '🧪', t: 'Buy Low — measured', k: 'options', s: 'Not wired' },
     { h: '/greeks.html',           i: 'Δ',  t: 'Greeks → P&L',   k: 'options' },
     { h: '/oi.html',               i: '🧱', t: 'OI Analysis',    k: 'options' },
+    { h: '/option-chains.html',    i: '⛓️', t: 'Option Chains 210', k: 'options', s: 'Live' },
     { h: '/pop.html',              i: '🎲', t: 'PoP Seller',     k: 'options' },
     { h: '/payoff.html',           i: '📐', t: 'Payoff',         k: 'options' },
-    { h: '/heatmap.html',          i: '🗺️', t: 'Heatmap',        k: 'options' },
-    { h: '/signal-heatmap.html',   i: '🔥', t: 'Signal Heatmap', k: 'options' },
-    { h: '/ami-heatmap.html',      i: '🧭', t: 'AMI Heatmap',    k: 'options' },
+    { h: '/heatmap.html',          i: '🗺️', t: 'Index Option Chain', k: 'options', s: 'Nifty · BankNifty' },
+    { h: '/ami-signals.html',      i: '📶', t: 'AMI Signals',    k: 'options', s: 'Live' },
+    { h: '/ami-feed.html',         i: '🤝', t: 'AMI × Bot',      k: 'options', s: 'Agree score' },
+    { h: '/fno-2x.html',           i: '📈', t: 'F&O 2X Scanner', k: 'options' },
+    { h: '/two-side.html',         i: '⚖️', t: 'Two-Side Buy', k: 'options' },
+    { h: '/option-watchlist.html', i: '👁', t: 'My Contracts',   k: 'options', s: 'Hand-picked' },
+    { h: '/opt-watch.html',        i: '📋', t: 'Watchlist 2940', k: 'options', s: 'Kite-style table' },
+    { h: '/oi-panel.html',         i: '🧮', t: 'OI Panel',       k: 'options', s: 'Build-up · PCR' },
+    { h: '/blast-watch.html',      i: '🚀', t: 'Blast Watch',    k: 'options', s: 'Premium ×2 alert' },
+    { h: '/fno-table.html',        i: '▤',  t: 'F&O Table 210', k: 'options', s: 'Live' },
+    { h: '/orb-scanner.html',      i: '⏱', t: 'ORB · EMA-X · BTST', k: 'options', s: 'Live' },
+    { h: '/ema-scanner.html',      i: '〽', t: 'EMA 9/21 Scanner', k: 'options', s: 'Stocks 3/5/15m' },
     { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options' },
 
     /* CHARTS — price, drawn. */
-    { h: '/chart.html',            i: '📈', t: 'Chart',          k: 'charts' },
-    { h: '/charts4.html',          i: '▦',  t: '4 Charts',       k: 'charts' },
+    { h: '/chart-any.html',        i: '🕯️', t: 'Any Chart',      k: 'charts', s: 'CE/PE' },
 
     /* ENGINES — the things that decide, as opposed to the things that display. */
     { h: '/agents.html',           i: '🤖', t: 'AI Agents',      k: 'engines' },
+    { h: '/gamma-blast.html',      i: '⚡', t: 'Gamma Blast v2', k: 'engines', s: 'Paper' },
     { h: '/ai-report.html',        i: '▣',  t: 'AI Report',      k: 'engines', s: 'Deep' },
     { h: '/quant.html',            i: '⚡', t: 'Quant Center',   k: 'engines' },
     { h: '/strangle-monitor.html', i: '🎚️', t: 'Strangle',       k: 'engines' },
-    { h: '/signals4.html',         i: '✅', t: '4 Engines',      k: 'engines' },
     { h: '/fo-monitor.html',       i: '📡', t: 'F&O Monitor',    k: 'engines', s: 'Tier B' },
+    { h: '/news-speed.html',       i: '⏩', t: 'News Speed',     k: 'engines', s: '06:00 report' },
 
     /* DATA — what was recorded, and how far it can be trusted.
        Separate from Research on purpose: Data is what we HAVE, Research is what
@@ -98,19 +111,37 @@
     { h: '/stock.html?tab=propicks', i: '📊', t: 'ProPicks',     k: 'research', s: 'Research' },
     { h: '/watchlists.html',       i: '⭐', t: 'Watchlists',     k: 'research' },
     { h: '/help.html?doc=strategies', i: '🎯', t: 'Strategy Guide', k: 'research' },
+    { h: '/big-multiplier.html',   i: '💥', t: 'Big Multiplier', k: 'research', s: '+400% / +2500%' },
 
     /* LEARN */
     { h: '/help.html',             i: '📖', t: 'User Manual',    k: 'learn' },
-    { h: '/help.html?doc=whatsinside', i: '🧭', t: 'What Is In The Bot', k: 'learn' }
+    { h: '/help.html?doc=whatsinside', i: '🧭', t: 'What Is In The Bot', k: 'learn' },
+
+    /* OLD (03-10-2026) — pages whose work a newer page now does. Kept open, not
+       deleted: the owner can still reach every one, they are simply out of the
+       main list so two pages doing the same job are not mistaken for two answers.
+         Connections     → Data Panel (feeds, broker speed, sources)
+         Signal / AMI Heatmap → AMI Signals + AMI × Bot
+         Chart / 4 Charts / Free Chart → Any Chart
+         4 Engines       → ORB · EMA-X · BTST and the scanners
+         Command / Command Pro → Command (dashboard.html) */
+    { h: '/health-dashboard.html', i: '🩺', t: 'Connections (old)',   k: 'old' },
+    { h: '/signal-heatmap.html',   i: '🔥', t: 'Signal Heatmap (old)', k: 'old' },
+    { h: '/ami-heatmap.html',      i: '🧭', t: 'AMI Heatmap (old)',   k: 'old' },
+    { h: '/chart.html',            i: '📈', t: 'Chart (old)',         k: 'old' },
+    { h: '/charts4.html',          i: '▦',  t: '4 Charts (old)',      k: 'old' },
+    { h: '/freechart.html',        i: '🌐', t: 'Free Chart (old)',    k: 'old', s: 'FX' },
+    { h: '/signals4.html',         i: '✅', t: '4 Engines (old)',     k: 'old' },
+    { h: '/command.html',          i: '⌂',  t: 'Command (old)',       k: 'old' },
+    { h: '/command-pro.html',      i: '⌂',  t: 'Command Pro (old)',   k: 'old' }
   ];
 
   /* Pages deliberately absent from the rail, recorded so their absence is a
      decision rather than an oversight:
        login.html        — pre-auth; the rail must not appear before sign-in
-       command.html      — superseded by dashboard.html
-       command-pro.html  — superseded by dashboard.html
+       (command.html and command-pro.html were here; since 03-10-2026 they are
+        reachable under Old, superseded by dashboard.html)
      test/ui-shell.test.js asserts this list stays the complete set. */
-
   var W = 276, WMIN = 64;
 
   /* localStorage throws in private mode and under some embedded webviews. That is a
@@ -186,6 +217,31 @@
     + '.agrail-top{padding:10px 7px 11px;flex-direction:column;gap:8px;}'
     + '.agrail-actions{margin-left:0;flex-direction:column;gap:6px;}'
     + '.agrail-logo{width:32px;height:32px;}.agrail-btn,.agrail-tg{display:grid;width:34px;height:34px;}}'
+    /* ── PHONE. ──────────────────────────────────────────────────────────────
+       Down to 820px the rail narrows to 64px of icons and the page is padded by
+       that much. On a 375px phone those 64px are a sixth of the screen, spent on
+       icons with no labels — the worst of both. Below 560px the rail leaves the
+       flow entirely and slides in over the page when asked, so the content gets
+       the whole width. `transform` rather than `display` so it can animate and
+       so focus order does not jump around. */
+    + '@media(max-width:560px){'
+    +   '.agrail{width:' + W + 'px;max-width:86vw;transform:translateX(-101%);transition:transform .18s ease;}'
+    +   'html.agrail-open .agrail{transform:none;}'
+    +   'html.agrail-min .agrail{width:' + W + 'px;}'
+    +   '.agrail-nav a span{display:inline;}'
+    +   '.agrail-tg{display:none!important;}'
+    +   '.agrail-open-btn{display:grid!important;}'
+    +   'html.agrail-open .agrail-scrim{display:block;}'
+       /* The ticker positions itself against the rail's body padding, which is 0
+          here — so without this the opener sits on top of the first quote and
+          "NIFTY" reads as a bare number. */
+    +   '.agtk{padding-left:52px;}'
+    + '}'
+    /* The opener. Fixed, thumb-sized, and only ever visible on a phone. */
+    + '.agrail-open-btn{display:none;position:fixed;left:8px;top:8px;z-index:9002;width:40px;height:40px;'
+    + 'place-items:center;border-radius:10px;border:1px solid rgba(91,156,255,.28);background:#0b1626;'
+    + 'color:#cfe0f5;font-size:17px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);}'
+    + '.agrail-scrim{display:none;position:fixed;inset:0;z-index:8999;background:rgba(3,8,15,.55);}'
     + '@media (prefers-reduced-motion: reduce){.agrail{transition:none;}}';
 
   function injectCss() {
@@ -257,6 +313,33 @@
       + '<nav class="agrail-nav" id="agrailNav" aria-label="Pages"></nav>';
 
     document.body.insertBefore(aside, document.body.firstChild);
+
+    /* Opener and scrim live outside the rail so the rail can slide off-screen
+       without taking its own open button with it. */
+    var scrim = document.createElement('div');
+    scrim.className = 'agrail-scrim';
+    scrim.id = 'agrailScrim';
+    scrim.addEventListener('click', closePhoneRail);
+    document.body.insertBefore(scrim, document.body.firstChild);
+
+    var opener = document.createElement('button');
+    opener.className = 'agrail-open-btn';
+    opener.id = 'agrailOpen';
+    opener.type = 'button';
+    opener.setAttribute('aria-label', 'Open navigation');
+    opener.textContent = '\u2630';
+    opener.addEventListener('click', function () {
+      document.documentElement.classList.toggle('agrail-open');
+    });
+    document.body.insertBefore(opener, document.body.firstChild);
+
+    /* Tapping a link must close the overlay. On a phone the page underneath is
+       what you were trying to reach; leaving the rail open over it is the bug
+       every hand-rolled drawer ships with. */
+    aside.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a')) closePhoneRail();
+    });
+
     paint();
 
     // Inline offset so a page's own `body{padding}` cannot cancel it.
@@ -267,9 +350,21 @@
     applyFullscreenState();
   }
 
+  function isPhone() { return window.matchMedia('(max-width:560px)').matches; }
+
+  function closePhoneRail() { document.documentElement.classList.remove('agrail-open'); }
+
   function applyOffset() {
     var min = document.documentElement.classList.contains('agrail-min');
     var narrow = window.matchMedia('(max-width:820px)').matches;
+    /* A phone gets the whole width: the rail is an overlay there, not a column. */
+    if (isPhone()) {
+      document.body.style.paddingLeft = '0px';
+      var bp = document.getElementById('agrailTg');
+      if (bp) { bp.textContent = '\u2039'; }
+      return;
+    }
+    closePhoneRail();          // leaving phone width must not strand an overlay open
     document.body.style.paddingLeft = ((min || narrow) ? WMIN : W) + 'px';
     var b = document.getElementById('agrailTg');
     if (b) { b.textContent = min ? '›' : '‹'; b.title = (min ? 'Expand' : 'Collapse') + ' (b)'; }
@@ -316,6 +411,7 @@
     build();
     window.addEventListener('resize', applyOffset);
     document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { closePhoneRail(); return; }
       if ((e.key !== 'b' && e.key !== 'f') || e.ctrlKey || e.metaKey || e.altKey) return;
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
@@ -335,7 +431,7 @@
     if (document.getElementById('agtk-js')) return;
     var s = document.createElement('script');
     s.id = 'agtk-js';
-    s.src = '/js/ticker.js';
+    s.src = '/js/ticker.js?v=20261005-restored';
     s.defer = true;
     document.head.appendChild(s);
   }

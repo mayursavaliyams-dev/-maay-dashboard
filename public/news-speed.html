@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>News Speed | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1280px;margin:0 auto;padding:22px 16px 40px}
+    .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap}
+    h1{margin:0;font-size:1.5rem;font-weight:950}.sub{color:var(--muted);font-size:.88rem;margin-top:5px;max-width:820px;line-height:1.45}
+    h2{margin:22px 0 8px;font-size:1rem;font-weight:900}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    table{border-collapse:collapse;width:100%;font-size:.84rem} th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{color:var(--muted);font-weight:800;white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+    td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .muted{color:var(--muted)} .up{color:#26d0a0} .dn{color:#ff5470} .warn{color:#ffc24b}
+    .stage{font-weight:900;font-size:.72rem;border-radius:999px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
+    .s-ORIGIN{color:#26d0a0;border-color:rgba(38,208,160,.3);background:rgba(38,208,160,.1)} .s-PRESS{color:#5b9cff;border-color:rgba(91,156,255,.3);background:rgba(91,156,255,.1)}
+    .s-YOUR{color:#a78bff;border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.12)} .s-MEDIA{color:#ffc24b;border-color:rgba(255,194,75,.3);background:rgba(255,194,75,.1)} .s-PAID{color:#ff5470;border-color:rgba(255,84,112,.3);background:rgba(255,84,112,.1)}
+    .flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-top:6px}.flow .card{flex:1 1 200px}.flow .arr{align-self:center;color:var(--muted);font-weight:900}
+    .flow b{display:block;margin-bottom:4px}.flow small{color:var(--muted);line-height:1.4;display:block}
+    select,button{border:1px solid rgba(91,156,255,.35);background:#e9eff8;color:#e6edf6;border-radius:8px;padding:7px 10px;font-weight:800;cursor:pointer}
+    a{color:#5b9cff}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpis .v{font-size:1.3rem;font-weight:950}.kpis .k{color:var(--muted);font-size:.75rem;font-weight:800;text-transform:uppercase}
+    textarea,input[type=text],input[type=time]{border:1px solid var(--line);background:#111a28;color:var(--text);border-radius:8px;padding:8px;font:inherit;width:100%}
+    .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.row>*{width:auto}
+    .v-YOU{color:#26d0a0;font-weight:900}.v-BOT{color:#5b9cff;font-weight:900}.v-NEVER{color:#ff5470;font-weight:900}
+    @media(max-width:800px){.grid2{grid-template-columns:1fr}}
+    @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:1920px){main{max-width:1680px}body{font-size:17px}}
+    details.ft{margin:2px 0 6px 10px} details.ft summary{cursor:pointer;color:#5b9cff;font-size:.74rem} details.ft pre{white-space:pre-wrap;font:12px/1.45 system-ui,sans-serif;color:#e6edf6;background:#0d1420;border:1px solid #1a2536;padding:8px;border-radius:6px;max-height:320px;overflow:auto;margin:4px 0} .ftn{margin-left:10px;font-size:.74rem;color:#8291a8}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>News Speed</h1>
+      <div class="sub">Where a news item starts, where it travels, and how late this bot sees it. Every number is measured: the source's own publish time against the moment the bot first saw the item. Paid terminals and X are not read; your own Telegram channels and anything you paste (section 0) are compared with the bot.</div>
+    </div>
+    <div><select id="day"></select> <button id="refresh">Refresh</button></div>
+  </div>
+
+  <h2>0 · Your fast sources — who got the news first?</h2>
+  <div class="grid2">
+    <div class="card">
+      <b>Paste news from WhatsApp / broker app / TV</b> <span class="muted">— works from this PC or a phone on the same Wi-Fi</span>
+      <textarea id="tipText" rows="4" placeholder="Paste one news item here, e.g. &quot;HAL bags Rs 2,000 cr order from MoD&quot;"></textarea>
+      <div class="row"><label>From <select id="tipFrom"></select></label><label>Got it at (IST) <input type="time" id="tipAt"></label>
+        <label>Stocks (optional) <input type="text" id="tipSyms" placeholder="HAL, BEL" style="width:140px"></label><button id="tipSave">Save</button> <span id="tipMsg" class="muted"></span></div>
+    </div>
+    <div class="card">
+      <b>Your public Telegram channels</b> <span class="muted">— read every 60 s from t.me/s/&lt;name&gt;, no login</span>
+      <textarea id="tgList" rows="3" placeholder="one channel per line: name, @name or t.me/name"></textarea>
+      <div class="row"><button id="tgSave">Save channels</button> <span id="tgMsg" class="muted"></span></div>
+      <div id="tgStat" style="margin-top:6px;font-size:.82rem"></div>
+    </div>
+  </div>
+  <div class="kpis" id="fk" style="margin-top:10px"></div>
+  <div class="tw" style="margin-top:10px"><table class="sortable"><thead><tr><th>Source</th><th>Items checked</th><th>You first</th><th>Bot first</th><th>Bot never got it</th></tr></thead><tbody id="fsrc"></tbody></table></div>
+  <div class="tw" style="margin-top:10px;max-height:520px"><table class="sortable"><thead><tr><th>You got it</th><th>From</th><th>Stock</th><th>News</th><th>NSE filing reached bot</th><th>First newspaper reached bot</th><th>Result</th></tr></thead><tbody id="lead"></tbody></table></div>
+  <div class="muted" style="font-size:.8rem;margin-top:4px">Matched by stock within −2 h … +18 h of your time. + minutes = your source was that much earlier. Check the headline to be sure it is the same story.</div>
+  <h2>Latest from your sources</h2>
+  <div class="tw" style="max-height:320px"><table class="sortable"><thead><tr><th>Time</th><th>Seen by bot</th><th>From</th><th>Stocks</th><th>Text</th></tr></thead><tbody id="flat"></tbody></table></div>
+
+  <h2>1 · The chain — from the origin to the newspaper</h2>
+  <div class="flow">
+    <div class="card"><span class="stage s-ORIGIN">ORIGIN</span><b>Company / regulator</b><small>NSE Reg-30 filing · SEC 8-K / 6-K · SEBI · RBI · PIB</small></div><div class="arr">→</div>
+    <div class="card"><span class="stage s-PRESS">PRESS WIRE</span><b>Company's own release</b><small>PR Newswire · GlobeNewswire · Business Wire</small></div><div class="arr">→</div>
+    <div class="card"><span class="stage s-PAID">PAID / SOCIAL</span><b>Terminals, TV, X</b><small>Bloomberg · Reuters · CNBC-TV18 "sources" — not read (paid / no feed)</small></div><div class="arr">→</div>
+    <div class="card"><span class="stage s-MEDIA">MEDIA</span><b>Newspaper websites</b><small>ET · Moneycontrol · Business Standard · Mint — rewrite the filing</small></div>
+  </div>
+  <div class="tw" style="margin-top:10px"><table class="sortable"><thead><tr><th>Stage</th><th>Source</th><th>Website</th><th>What it carries</th><th>Rule / timing</th><th>In the bot</th></tr></thead><tbody id="chain"></tbody></table></div>
+
+  <h2>2 · How late we see each source <span class="muted" id="spday"></span></h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Stage</th><th>Source</th><th>Items</th><th>Bad time</th><th>Fast 10%</th><th>Median</th><th>Slow 10%</th><th>Measured</th></tr></thead><tbody id="speed"></tbody></table></div>
+
+  <h2>3 · Origin feeds added 02-10 — live status</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Source</th><th>Stage</th><th>Every</th><th>Last read</th><th>Items in feed</th><th>Kept (watched names)</th><th>Status</th></tr></thead><tbody id="src"></tbody></table></div>
+
+  <h2>4 · The trail — NSE filing → first newspaper story (F&amp;O stocks)</h2>
+  <div class="kpis" id="tk"></div>
+  <div class="tw" style="margin-top:10px;max-height:460px"><table class="sortable"><thead><tr><th>Stock</th><th>Filing</th><th>Exchange time</th><th>Bot saw (+sec)</th><th>First newspaper</th><th>Gap</th><th>Headline</th></tr></thead><tbody id="trail"></tbody></table></div>
+
+  <h2>5 · Global origin items today (watched companies)</h2>
+  <div class="tw" style="max-height:360px"><table class="sortable"><thead><tr><th>Seen</th><th>Source</th><th>Title</th><th>Published</th><th>Delay</th><th>Moves</th></tr></thead><tbody id="orig"></tbody></table></div>
+
+  <h2>6 · Morning news report (saved daily, built 05:40 IST) <select id="rday"></select> <button id="build">Build now</button> <a id="rhtml" target="_blank">open HTML</a></h2>
+  <div class="muted" id="rinfo"></div>
+  <div class="tw" style="margin-top:8px"><table class="sortable"><thead><tr><th>Stock</th><th>Score</th><th>+/−</th><th>Side</th><th>First seen</th><th>News (oldest first)</th></tr></thead><tbody id="rep"></tbody></table></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const hm = (ms) => ms ? new Date(ms + 5.5 * 3600e3).toISOString().slice(11, 16) : '—';
+  const stg = (s) => `<span class="stage s-${esc(String(s || '').split(/[ /]/)[0])}">${esc(s)}</span>`;
+  const ist = (d) => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const fmtLag = (v, unit) => v == null ? '—' : unit === 'sec' ? (v < 120 ? v + ' s' : (v / 60).toFixed(1) + ' min') : (v < 120 ? v + ' min' : (v / 60).toFixed(1) + ' h');
+  async function load() {
+    const day = $('day').value || ist();
+    let j; try { j = await (await fetch('/api/news-speed?day=' + day, { cache: 'no-store' })).json(); } catch (e) { $('chain').innerHTML = '<tr><td colspan="6">load failed</td></tr>'; return; }
+    if (!j.ok) { $('chain').innerHTML = `<tr><td colspan="6">${esc(j.error)}</td></tr>`; return; }
+    if (!$('day').options.length) { const ds = []; for (let k = 0; k < 10; k++) ds.push(new Date(Date.now() + 5.5 * 3600e3 - k * 86400e3).toISOString().slice(0, 10)); $('day').innerHTML = ds.map((d) => `<option>${d}</option>`).join(''); }
+    $('chain').innerHTML = j.chain.map((c) => `<tr><td>${stg(c.stage)}</td><td><b>${esc(c.name)}</b></td><td class="muted">${esc(c.site)}</td><td>${esc(c.what)}</td><td class="muted">${esc(c.rule)}</td><td class="${/^YES|^ADDED/.test(c.inBot) ? 'up' : /^PARTLY/.test(c.inBot) ? 'warn' : 'dn'}">${esc(c.inBot)}</td></tr>`).join('');
+    $('spday').textContent = '· ' + j.day;
+    $('speed').innerHTML = j.speed.map((r) => `<tr><td>${stg(r.stage)}</td><td><b>${esc(r.source)}</b></td><td class="n">${r.n}</td><td class="n ${r.bad ? 'warn' : ''}">${r.bad}</td><td class="n">${fmtLag(r.p10, r.unit)}</td><td class="n"><b>${fmtLag(r.p50, r.unit)}</b></td><td class="n">${fmtLag(r.p90, r.unit)}</td><td class="muted">${esc(r.note)}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">nothing recorded for this day</td></tr>';
+    $('src').innerHTML = (j.sources || []).map((s) => `<tr><td><b>${esc(s.name)}</b><div class="muted">${esc(s.carries)}</div></td><td>${stg(s.stage)}</td><td class="n">${s.gapSec} s</td><td>${hm(s.at)}</td><td class="n">${s.items ?? '—'}</td><td class="n">${s.kept ?? '—'}</td><td class="${s.ok ? 'up' : s.ok === false ? 'dn' : 'muted'}">${s.ok ? 'ok' : s.ok === false ? esc(s.error) : 'not read yet'}</td></tr>`).join('');
+    const t = j.trail;
+    $('tk').innerHTML = [['F&O filings', t.filings], ['Reached a newspaper', t.withMedia], ['Newspaper first (scoop / earlier story)', t.mediaBefore], ['Newspaper after filing — median', t.gapMin.p50 == null ? '—' : t.gapMin.p50 + ' min']].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('trail').innerHTML = t.rows.map((r) => `<tr><td><b>${esc(r.symbol)}</b></td><td>${esc(r.subject)}</td><td>${esc(r.filingHm)}</td><td>${esc(r.weSawAt || '—')} <span class="muted">(+${r.weSawSec ?? '—'} s)</span></td><td>${r.media ? esc(r.media.source) + ' ' + esc(r.media.at) : '<span class="muted">none</span>'}</td><td class="n ${r.media && r.media.gapMin < 0 ? 'warn' : ''}">${r.media ? (r.media.gapMin > 0 ? '+' : '') + r.media.gapMin + ' min' : '—'}</td><td>${r.media ? `<a href="${esc(r.media.url)}" target="_blank">${esc(r.media.title)}</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">no F&O filing logged this day</td></tr>';
+    $('orig').innerHTML = (j.originToday || []).map((o) => `<tr><td>${hm(o.seenAt)}</td><td>${esc(o.sourceName)}</td><td>${o.link ? `<a href="${esc(o.link)}" target="_blank">${esc(o.title)}</a>` : esc(o.title)}</td><td>${hm(o.publishedAt)}</td><td class="n">${o.firstRead ? '<span class="muted">first read</span>' : fmtLag(o.lagSec, 'sec')}</td><td>${esc((o.moves || []).join(', '))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">no item from a watched company yet today</td></tr>';
+    renderFast(j.fast);
+    const rd = $('rday'), cur = rd.value; rd.innerHTML = (j.reportDays || []).map((d) => `<option>${d}</option>`).join('') || '<option value="">no report yet</option>'; if ([...rd.options].some((o) => o.value === cur)) rd.value = cur;
+    loadReport();
+  }
+  const leadTxt = (x) => x == null ? '' : `<b class="${x > 0 ? 'up' : 'dn'}">${x > 0 ? '+' : ''}${x} min</b>`;
+  let tgFilled = false;
+  function renderFast(f) {
+    if (!f) { $('fk').innerHTML = '<div class="card muted">fast-news not loaded</div>'; return; }
+    if (!$('tipFrom').options.length) $('tipFrom').innerHTML = f.from.map((x) => `<option>${esc(x)}</option>`).join('');
+    if (!tgFilled && document.activeElement !== $('tgList')) { $('tgList').value = f.channels.map((c) => c.name).join('\n'); tgFilled = true; }
+    $('tgStat').innerHTML = f.channels.map((c) => `<div><a href="${esc(c.link)}" target="_blank">@${esc(c.name)}</a> — <span class="${c.ok ? 'up' : c.ok === false ? 'dn' : 'muted'}">${c.ok ? 'ok · ' + (c.posts ?? 0) + ' posts on page · read ' + hm(c.at) : c.ok === false ? esc(c.error) : 'not read yet'}</span></div>`).join('') || '<span class="muted">no channel listed yet</span>';
+    const L = f.leads;
+    $('fk').innerHTML = [['Your items with a stock', L.items + ` <small class="muted">(${L.telegramPosts} Telegram · ${L.pasted} pasted)</small>`], ['You first', `<span class="up">${L.youFirst}</span>` + (L.youFirstMedianMin != null ? ` <small class="muted">median ${L.youFirstMedianMin} min earlier</small>` : '')], ['Bot first', `<span class="v-BOT">${L.botFirst}</span>`], ['Bot never got it', `<span class="dn">${L.never}</span>`]].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('fsrc').innerHTML = L.bySource.map((b) => `<tr><td><b>${esc(b.source)}</b></td><td class="n">${b.n}</td><td class="n up">${b.youFirst}</td><td class="n">${b.botFirst}</td><td class="n dn">${b.never}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nothing yet — paste an item or list a channel</td></tr>';
+    $('lead').innerHTML = L.rows.map((r) => `<tr><td>${esc(r.hm)}</td><td>${esc(r.source)}</td><td><b>${esc(r.symbol)}</b></td><td>${r.link ? `<a href="${esc(r.link)}" target="_blank">${esc(r.text)}</a>` : esc(r.text)}</td><td>${r.filing ? `${esc(r.filing.at)} ${leadTxt(r.filing.leadMin)}<div class="muted">${esc(r.filing.subject)}</div>` : '<span class="muted">none</span>'}</td><td>${r.media ? `${esc(r.media.at)} ${leadTxt(r.media.leadMin)}<div class="muted">${esc(r.media.source)} — <a href="${esc(r.media.url)}" target="_blank">${esc(r.media.title)}</a></div>` : '<span class="muted">none</span>'}</td><td class="v-${r.verdict.split(' ')[0] === 'BOT' && /NEVER/.test(r.verdict) ? 'NEVER' : r.verdict.split(' ')[0]}">${esc(r.verdict)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">no item with a stock name yet for this day</td></tr>';
+    $('flat').innerHTML = f.latest.map((r) => `<tr><td>${hm(r.postedAt)}</td><td>${hm(r.seenAt)}</td><td>${esc(r.source)}</td><td><b>${esc((r.stocks || []).join(', '))}</b></td><td>${r.link ? `<a href="${esc(r.link)}" target="_blank">${esc(String(r.text).slice(0, 260))}</a>` : esc(String(r.text).slice(0, 260))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nothing yet today</td></tr>';
+  }
+  const nowHm = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(11, 16);
+  $('tipAt').value = nowHm();
+  $('tipSave').onclick = async () => {
+    $('tipMsg').textContent = '…';
+    try {
+      const j = await (await fetch('/api/fast-news/tip', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: $('tipText').value, from: $('tipFrom').value, heardAt: $('tipAt').value, symbols: $('tipSyms').value }) })).json();
+      if (!j.ok) { $('tipMsg').innerHTML = `<span class="dn">${esc(j.error)}</span>`; return; }
+      $('tipMsg').innerHTML = `<span class="up">saved</span> · stocks: <b>${esc(j.row.stocks.join(', ') || 'none found — add them in Stocks')}</b>`;
+      $('tipText').value = ''; $('tipSyms').value = ''; $('tipAt').value = nowHm(); load();
+    } catch (e) { $('tipMsg').textContent = 'failed: ' + e.message; }
+  };
+  $('tgSave').onclick = async () => {
+    $('tgMsg').textContent = '…';
+    try {
+      const j = await (await fetch('/api/fast-news/channels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channels: $('tgList').value.split(/[\s,]+/).filter(Boolean) }) })).json();
+      $('tgMsg').innerHTML = j.ok ? `<span class="up">saved ${j.channels.length}</span>${j.rejected.length ? ` · <span class="dn">not a public channel: ${esc(j.rejected.join(', '))}</span>` : ''}` : `<span class="dn">${esc(j.error)}</span>`;
+      tgFilled = false; load();
+    } catch (e) { $('tgMsg').textContent = 'failed: ' + e.message; }
+  };
+  /* the full text behind a headline (read by the News Panel): opens under it */
+  const ft = (d) => !d ? '' : (d.status === 'ok' || d.status === 'partial') ? `<details class="ft"><summary>Full text (${d.chars} chars${d.status === 'partial' ? ', paywalled — part only' : ''})</summary><pre>${esc(d.text)}${d.chars > (d.text || '').length ? '\n…' : ''}</pre></details>` : `<div class="ftn">full text: ${esc(d.status)}${d.note ? ' — ' + esc(d.note) : ''}</div>`;
+  async function loadReport() {
+    const d = $('rday').value; if (!d) { $('rinfo').textContent = 'The first report is saved at 05:40 IST (or press Build now).'; $('rep').innerHTML = ''; return; }
+    const j = await (await fetch('/api/news-report?day=' + d, { cache: 'no-store' })).json(); if (!j.ok) { $('rinfo').textContent = j.error; return; }
+    const r = j.report; $('rhtml').href = '/api/news-report/html?day=' + d;
+    $('rinfo').innerHTML = `${esc(r.day)} · built ${esc(r.builtAt.slice(11, 16))} UTC · ${r.counts.stocks} stocks · <span class="up">CALL ${r.counts.call}</span> · <span class="dn">PUT ${r.counts.put}</span> · <span class="warn">WAIT ${r.counts.wait}</span><br><small>${esc(r.rule)}</small>${r.inputs ? `<br><small>Sources used: News Panel ${r.inputs.panel} · NSE 60 s logger ${r.inputs.logger} (not already in the panel) · old media feeds ${r.inputs.media} · global ${r.inputs.origin} · your sources ${r.inputs.yours} · with full text ${r.inputs.withText}</small>` : ''}`;
+    $('rep').innerHTML = r.rows.map((x) => `<tr><td><b>${esc(x.symbol)}</b></td><td class="n"><b>${x.score}</b>/10</td><td class="${x.sign === '+' ? 'up' : x.sign === '−' ? 'dn' : 'muted'}"><b>${esc(x.sign)}</b></td><td class="${x.side === 'CALL' ? 'up' : x.side === 'PUT' ? 'dn' : 'warn'}"><b>${x.side}</b></td><td>${esc(x.first.at)} · ${esc(x.first.source)}</td><td>${x.items.map((i) => `<div><span class="muted">${esc(i.day.slice(5))} ${esc(i.at)} ${esc(i.source)}</span> — ${i.link ? `<a href="${esc(i.link)}" target="_blank">${esc(i.title)}</a>` : esc(i.title)}${ft(i.detail)}</div>`).join('')}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">no F&O news in this window</td></tr>';
+  }
+  $('day').onchange = load; $('refresh').onclick = load; $('rday').onchange = loadReport;
+  $('build').onclick = async () => { $('build').textContent = '…'; const d = ist(); const j = await (await fetch('/api/news-report/build', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ day: d }) })).json(); $('build').textContent = j.ok ? 'Built' : (j.error || 'failed'); load(); };
+  load(); setInterval(load, 60000);
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Option Chains — all F&amp;O stocks | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <!--
+    ALL 210 F&O STOCKS, ONE ROW EACH (docs/169, docs/170).
+
+    The sweep in stock-options.js reads every F&O stock's option chain, 15 stocks a
+    minute inside market hours, and archives each record. This page shows what the
+    sweep HOLDS — it never calls the broker on load.
+
+    PLAIN LANGUAGE (docs/170). Column names were trader shorthand — "Straddle %",
+    "PCR", "DTE", "CE OI chg". Every column now has an everyday name and a one-line
+    meaning on hover, in English or Gujarati.
+
+    SETTINGS. Refresh interval, when a row counts as old, when a change is marked
+    big, simple or full table, and language — chosen on the page, remembered in this
+    browser only. How the DATA is collected (stocks per minute, minutes per round)
+    comes from the server and is shown, not editable here: changing it changes broker
+    calls, and that is a server decision.
+
+    What it refuses:
+      - a stock not read yet is a grey row that says so, never a missing row;
+      - every row shows its own age;
+      - a dash is a value the broker did not send — never 0;
+      - a highlighted "big change" is a FACT about today's price, not a signal.
+  -->
+  <style>
+    [hidden]{display:none!important}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,"Noto Sans Gujarati",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:18px 18px 22px}
+    .top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+    h1{margin:0;font-size:1.4rem;font-weight:950}
+    .sub{color:var(--muted);font-size:.86rem;margin-top:4px;max-width:92ch;line-height:1.5}
+    .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+    input,select,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit;font-size:.84rem}
+    button{font-weight:900;cursor:pointer;border-color:rgba(91,156,255,.35)}
+    button.on{background:var(--panel)}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted)}
+    .chip b{color:var(--text)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+    .tablewrap{overflow:auto}
+    table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+    th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+    th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:.74rem;font-weight:800;cursor:pointer;z-index:1;user-select:none;line-height:1.25;white-space:normal;min-width:74px;vertical-align:bottom}
+    th .h{border-bottom:1px dotted rgba(170,181,196,.5)}
+    th.l,td.l{text-align:left}
+    tbody tr{cursor:pointer}
+    tbody tr:hover{background:rgba(91,156,255,.07)}
+    tr.NOT_SWEPT td,tr.FAILED td{color:var(--muted)}
+    tr.STALE td.age{color:var(--warn);font-weight:900}
+    td.sym{font-weight:900;color:var(--text)}
+    td.big{background:rgba(255,194,75,.12);font-weight:900}
+    .fb{color:var(--gain);font-weight:900}
+    .fs{color:var(--loss);font-weight:900}
+    .chip.fb{border-color:rgba(38,208,160,.35)}
+    .tag{font-size:.68rem;font-weight:900;margin-left:5px;border-radius:4px;padding:0 4px}
+    .ban{color:var(--loss);background:rgba(255,84,112,.12)}
+    .mt{color:var(--warn);background:rgba(255,194,75,.12)}
+    .up{color:var(--gain)}.dn{color:var(--loss)}.mu{color:var(--muted)}
+    .legend{color:var(--muted);font-size:.8rem;line-height:1.6;padding:9px 11px}
+    .legend b{color:var(--text)}
+    /* settings */
+    .setup{padding:12px 14px;margin-bottom:10px}
+    .setup h2{margin:0 0 8px;font-size:.95rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px}
+    .field label{display:block;font-size:.8rem;font-weight:800;margin-bottom:3px}
+    .field .hint{color:var(--muted);font-size:.74rem;margin-top:3px;line-height:1.4}
+    .field select{width:100%}
+    .facts{margin-top:10px;border-top:1px solid var(--line);padding-top:9px;color:var(--muted);font-size:.8rem;line-height:1.6}
+    .facts b{color:var(--text)}
+    .scrim{position:fixed;inset:0;background:rgba(3,8,16,.72);z-index:9500}
+    .detail{position:fixed;inset:0;z-index:9600;display:flex;align-items:stretch;justify-content:center;padding:24px}
+    .sheet{background:var(--panel);border:1px solid var(--line);border-radius:10px;width:min(1480px,100%);display:flex;flex-direction:column;min-height:0}
+    .dhd{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .dhd h2{margin:0;font-size:1.05rem}
+    .dbody{padding:8px 12px 14px;overflow:auto;min-height:0;flex:1 1 auto}
+    .chain td.k{text-align:center;font-weight:900;background:var(--panel2)}
+    .chain tr.atm td{background:rgba(91,156,255,.12)}
+    .chain th{cursor:default}
+    /* table + news side by side inside the ONE fit region; each pane scrolls itself */
+    .split[data-fit]{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:10px;overflow:hidden !important}
+    .split > .card{max-height:inherit;overflow:auto;min-height:0}
+    .split.nonews{grid-template-columns:minmax(0,1fr)}
+    .split.nonews .newsp{display:none}
+    @media(max-width:1100px){
+      .split[data-fit]{grid-template-columns:minmax(0,1fr)}
+      .split .newsp{display:none}
+      .split.newsonly .newsp{display:block}
+      .split.newsonly .tablewrap{display:none}
+    }
+    .newsp{padding:0}
+    .nhd{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:9px 11px;z-index:2}
+    .nhd h2{margin:0;font-size:.95rem;display:flex;justify-content:space-between;gap:8px;align-items:center}
+    .nhd .mu{font-size:.74rem;line-height:1.45;margin-top:3px}
+    .nsrc{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+    .nsrc span{font-size:.68rem;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+    .nsrc span.bad{color:var(--warn);border-color:rgba(255,194,75,.35)}
+    .ni{padding:8px 11px;border-bottom:1px solid var(--line);font-size:.8rem;line-height:1.4}
+    .ni .t{font-weight:800;color:var(--text)}
+    .ni a{color:var(--blue);text-decoration:none}
+    .ni .m{color:var(--muted);font-size:.72rem;margin-top:2px}
+    .badge{font-size:.64rem;font-weight:900;border-radius:4px;padding:0 5px;margin-right:4px;white-space:nowrap}
+    .b-off{color:var(--gain);background:rgba(38,208,160,.13)}
+    .b-med{color:var(--text);background:var(--panel2)}
+    .b-bad{color:var(--loss);background:rgba(255,84,112,.14)}
+    .b-bef{color:var(--warn);background:rgba(255,194,75,.13)}
+    .b-aft{color:var(--muted);background:rgba(170,181,196,.12)}
+    .vote{float:right;display:inline-flex;gap:3px;margin-left:6px}
+    .vote button{padding:0 5px;font-size:.72rem;line-height:1.5;border-radius:5px}
+    .symtag{font-size:.68rem;font-weight:900;color:var(--blue);cursor:pointer;margin-right:4px}
+    td .hl{font-size:.74rem;line-height:1.25}
+    a.xlink{color:inherit;text-decoration:none;border-bottom:1px dotted rgba(142,193,255,.45)}
+    a.xlink:hover{color:var(--blue);border-bottom-color:#8ec1ff}
+    td .hl i{font-style:normal;color:var(--muted);font-size:.66rem}
+    .dsec{margin:6px 0 12px}
+    .dsec h3{font-size:.86rem;margin:8px 0 6px}
+    .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 14px;font-size:.8rem}
+    .kv div{background:var(--panel2);border-radius:6px;padding:6px 8px}
+    .kv b{display:block;font-size:.7rem;color:var(--muted);font-weight:800}
+    details summary{cursor:pointer;font-size:.8rem;font-weight:800;color:var(--text)}
+    @media(max-width:700px){main{padding:12px}}
+    /* AG-ROOT-SCALE — rem drives font-size only; on the owner's 2560px panel the table
+       text is lifted without moving a box. */
+    @media (min-width:1900px){ html{ font-size:19px; } }
+    @media (min-width:2400px){ html{ font-size:21px; } }
+  </style>
+<script src="/vendor/lightweight-charts.js"></script>
+<script src="/js/agchart.js"></script>
+</head>
+<body  data-workspace="options">
+  <main>
+    <div class="top">
+      <div>
+        <h1 id="title">Option Chains — every F&amp;O stock</h1>
+        <div class="sub" id="sub">–</div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="bar">
+      <input id="q" autocomplete="off" size="16">
+      <select id="sector"></select>
+      <select id="show"></select>
+      <button id="refresh">Refresh</button>
+      <button id="setupBtn" aria-expanded="false">⚙ Settings</button>
+      <button id="newsBtn" class="on" aria-pressed="true">📰 News</button>
+      <span class="mu" id="updated" style="font-size:.8rem">–</span>
+    </div>
+
+    <section class="card setup" id="setup" hidden>
+      <h2 id="setupTitle">Settings</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="optLang" id="lLang">Language</label>
+          <select id="optLang"><option value="en">English</option><option value="gu">ગુજરાતી</option></select>
+        </div>
+        <div class="field">
+          <label for="optCols" id="lCols">Table</label>
+          <select id="optCols"><option value="simple"></option><option value="full"></option></select>
+          <div class="hint" id="hCols"></div>
+        </div>
+        <div class="field">
+          <label for="optRefresh" id="lRefresh">Refresh the page every</label>
+          <select id="optRefresh"><option value="0"></option><option value="30"></option><option value="60"></option><option value="300"></option></select>
+          <div class="hint" id="hRefresh"></div>
+        </div>
+        <div class="field">
+          <label for="optStale" id="lStale">Mark a row as old after</label>
+          <select id="optStale"><option value="15"></option><option value="30"></option><option value="60"></option></select>
+          <div class="hint" id="hStale"></div>
+        </div>
+        <div class="field">
+          <label for="optBig" id="lBig">Highlight a price change today of at least</label>
+          <select id="optBig"><option value="0"></option><option value="10"></option><option value="20"></option><option value="30"></option><option value="50"></option></select>
+          <div class="hint" id="hBig"></div>
+        </div>
+      </div>
+      <div class="facts" id="facts">–</div>
+      <div style="margin-top:8px"><button id="optReset">Reset to defaults</button></div>
+    </section>
+
+    <div class="split" id="split" data-fit>
+      <section class="card tablewrap">
+        <table>
+          <thead><tr id="head"></tr></thead>
+          <tbody id="rows"><tr><td class="l mu" colspan="20">…</td></tr></tbody>
+        </table>
+        <div class="legend" id="legend"></div>
+      </section>
+      <aside class="card newsp" id="newsp" aria-labelledby="nTitle">
+        <div class="nhd">
+          <h2><span id="nTitle">News</span>
+            <select id="nKind" style="font-size:.72rem;padding:3px 6px"><option value=""></option><option value="REDFLAG"></option><option value="EVENT"></option><option value="ENFORCEMENT"></option><option value="FILING"></option><option value="MEDIA"></option></select></h2>
+          <div class="mu" id="nWhen">–</div>
+          <div class="nsrc" id="nSrc"></div>
+        </div>
+        <div id="nList"><div class="ni mu">…</div></div>
+        <div class="legend" id="nLegend"></div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <div id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden>
+    <div class="sheet">
+      <div class="dhd">
+        <div><h2 id="dtitle">—</h2><div class="mu" id="dwho" style="font-size:.82rem;margin-top:3px"></div></div>
+        <div style="display:flex;gap:8px"><a id="dlink" class="mu" style="font-size:.82rem;align-self:center" href="#">Stock view →</a><button id="dclose">Close  Esc</button></div>
+      </div>
+      <div class="dbody" id="dbody"></div>
+    </div>
+  </div>
+
+<script src="/js/links.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ── words: every label in plain English and Gujarati ─────────────────────── */
+  const TXT = {
+    en: {
+      title: 'Option Chains — every F&O stock',
+      search: 'Search a stock', allSectors: 'All sectors', refresh: 'Refresh', settings: '⚙ Settings',
+      states: { '': 'All rows', CE_BUYERS: 'Calls: only buyers', PE_BUYERS: 'Puts: only buyers', CE_SELLERS: 'Calls: only sellers', PE_SELLERS: 'Puts: only sellers',
+                FRESH: 'Up to date', STALE: 'Old', NOT_SWEPT: 'Not read yet', FAILED: 'Read failed', MEETING: 'Board meeting within 7 days' },
+      flow: { ONLY_BUYERS: 'only buyers', ONLY_SELLERS: 'only sellers', MIXED: 'both sides', NOT_EVALUABLE: '—' },
+      flowChip: (c, p) => `only buyers: calls ${c} · puts ${p}`,
+      flowWho: (f) => `Calls: ${f.ce} · Puts: ${f.pe}`,
+      chips: { stocks: 'stocks', FRESH: 'up to date', STALE: 'old', NOT_SWEPT: 'not read yet', FAILED: 'read failed', marketOpen: 'market open', marketClosed: 'market closed — no new data', meetingsOk: 'meetings loaded', meetingsNo: 'meetings not loaded yet — unknown, not "none"' },
+      sub: (d) => `Each stock's options, as last read from the broker. A full round of all ${d.total} stocks takes about ${d.roundMin} minutes, during market hours only. Half the rows were updated within ${d.median ?? '—'} minutes. This is information, not a buy or sell signal.`,
+      updated: (t) => `page refreshed at ${t}`,
+      cols: {
+        symbol: ['Stock', 'The company'],
+        spot: ['Share price', 'The stock\'s own price when its options were last read'],
+        atmStrike: ['Nearest strike', 'The option strike closest to the share price — the one most people trade'],
+        ce: ['Call price', 'Price of the nearest-strike CALL (pays if the stock goes up)'],
+        pe: ['Put price', 'Price of the nearest-strike PUT (pays if the stock goes down)'],
+        straddlePct: ['Expected move %', '(Call price + Put price) ÷ share price. Roughly how big a move, either way, the option market is charging for until expiry'],
+        atmIv: ['Fear level (IV)', 'Implied volatility of the nearest options. Higher = options are more expensive, the market expects bigger swings'],
+        openCe: ['Call change today', 'How much the call price changed since today\'s first reading. ↻ = the nearest strike moved, so that strike is compared with its own first price'],
+        openPe: ['Put change today', 'How much the put price changed since today\'s first reading'],
+        openIv: ['Fear level change today', 'Change in IV since today\'s first reading, in points'],
+        pcrOi: ['Puts vs calls', 'Open puts ÷ open calls. Above 1 = more puts are held than calls'],
+        ceOiChg: ['New call positions', 'Change in open call contracts since yesterday'],
+        peOiChg: ['New put positions', 'Change in open put contracts since yesterday'],
+        ceVol: ['Calls traded', 'Call contracts traded today'],
+        peVol: ['Puts traded', 'Put contracts traded today'],
+        maxPainDistPct: ['Max pain distance %', 'How far the "max pain" strike (where option buyers lose most at expiry) is from the share price'],
+        ceSpreadPct: ['Buy-sell gap %', 'Gap between the buy and sell price of the call. Bigger gap = costlier to trade'],
+        dte: ['Days to expiry', 'Days left until these options expire'],
+        ageMin: ['Updated', 'Minutes since this stock was last read. * = reloaded after a restart'],
+        ceFlow: ['Calls: who is active', 'Since the last read (about 15 min), near the nearest strike. "only buyers" needs ALL of: buy orders waiting are at least 3× sell orders, the call price rose, contracts traded, and at least 80% of the change in open contracts was buying or sellers closing. A description of the last few minutes, not a prediction. Hover a cell for the reason.'],
+        peFlow: ['Puts: who is active', 'The same measure for puts. "only sellers" is the mirror image.'],
+      },
+      simpleHint: 'Simple shows the most useful columns. Full shows all of them.',
+      simple: 'Simple', full: 'Full',
+      refreshOpts: { 0: 'Never — only when I press Refresh', 30: '30 seconds', 60: '1 minute', 300: '5 minutes' },
+      refreshHint: 'This only reloads the page. It never asks the broker for extra data.',
+      staleOpts: { 15: '15 minutes', 30: '30 minutes', 60: '60 minutes' },
+      staleHint: 'Rows older than this are shown in yellow as "Old".',
+      bigOpts: { 0: 'Off', 10: '10%', 20: '20%', 30: '30%', 50: '50%' },
+      bigHint: 'Marks a call or put whose price moved this much today. A fact, not a signal.',
+      lLang: 'Language', lCols: 'Table', lRefresh: 'Refresh the page every', lStale: 'Mark a row as old after', lBig: 'Highlight a price change today of at least',
+      setupTitle: 'Settings', reset: 'Reset to defaults',
+      facts: (s) => `<b>How the data is collected</b> (set on the server, not here): ${s.perTick} stocks are read every minute, so all ${s.symbols} are refreshed about every ${s.roundMin} minutes, only while the market is open. Source: the broker's option chain, nearest expiry. Every reading is also saved to disk for the day. Settings on this page are remembered in this browser only.`,
+      legend: '<b>How to read this:</b> each row is one stock. A dash (—) means the broker did not send that number — it is not zero. Hover on any column name for its meaning. Click a row to see all strikes. <b>BAN</b> = stock in the exchange ban list today. <b>BM</b> = board meeting date. Nothing here tells you to buy or sell.',
+      notRead: 'not read yet', readFailed: 'last read failed: ', noMatch: 'no stock matches the filter',
+      loadFail: (m) => `the table could not be loaded (${m}) — this does not mean "nothing moved"`,
+      chainTitle: (s) => `${s} — all strikes`, loading: 'loading…', stockView: 'Stock view →', close: 'Close  Esc',
+      chainNotSwept: 'not read yet — no chain to show', chainFailed: 'the last read failed — no chain to show',
+      chainWho: (c, t) => `share price ${c.spot} · expiry ${c.expiry} · nearest strike ${c.atm} · max pain ${c.maxPain} · read at ${t}`,
+      chainCols: ['Open calls', 'New calls', 'Calls traded', 'Call queue buy : sell', 'Call IV', 'Call price', 'Strike', 'Put price', 'Put IV', 'Put queue buy : sell', 'Puts traded', 'New puts', 'Open puts'],
+      flowClass: { NEW_BUYING: 'new buying', SELLERS_COVERING: 'sellers closing', NEW_SELLING: 'new selling', BUYERS_EXITING: 'buyers closing' },
+      chainLegend: 'The highlighted row is the strike nearest the share price. A price of 0 with 0 traded means the option has not traded today.',
+      restoredNote: 'reloaded after a restart — buy/sell quotes per strike are not saved',
+      cols2: {
+        hlCe: ['Call high / low today', 'Highest and lowest price of the nearest-strike CALL at our reads today, with the time of each. Our reads are about every 14 minutes, so this is not the exchange\'s own traded high/low'],
+        hlPe: ['Put high / low today', 'The same for the nearest-strike PUT'],
+        sincePrev: ['Change since last read', 'How much the call (C) and put (P) price changed between the previous read and the latest one, and how many minutes apart the two reads were'],
+        readTimes: ['Read at / next', 'When this stock was last read, the read before it, and when the next read is due (only while the market is open)'],
+        bestX: ['Biggest X today', 'The largest multiple anywhere in this stock\'s chain today: the day\'s highest price of a strike divided by its lowest, AT OUR READS (about every 14 minutes). A green ↑ means the low came BEFORE the high, so a buyer could in principle have caught it; a grey ✗ means the high came first and nobody could. It is arithmetic about the day, not a trade and not a forecast. Measured 2026-09-17 across 7,805 strike-sides: 12.2% reached 2X but only 3.7% reached 2X with the low first, 0.45% reached 5X, and 10X happened 7 times in the whole day.'],
+        cost: ['Cost to buy 1 lot', 'One lot is the smallest quantity the exchange lets you trade. This is the price of the nearest-strike call and put multiplied by that quantity — what buying one lot actually costs in rupees, before brokerage and taxes. It is NOT what selling needs: selling needs margin, which the option chain does not give.'],
+        news: ['News (24 h)', 'News items naming this stock in the last 24 hours. ★ = at least one official NSE filing. The time is the newest item. Click the row to read them'],
+      },
+      xTitle: 'Biggest X today', xNone: 'no multiple yet — a strike needs two reads',
+      xCatch: 'the low came first — catchable in principle', xNoCatch: 'the high came first — nobody could have caught it',
+      xFromFirst: (v) => `${v}X from its first price of the day`,
+      lotWord: (n) => `1 lot = ${n} shares`, perLot: 'per lot', noLot: 'lot size not known', costTitle: 'Cost to buy 1 lot',
+      tradedValue: 'Money traded today on this chain', tradedCe: 'calls', tradedPe: 'puts',
+      at: 'at', prev: 'prev', next: 'next', closedNext: 'next: after the open', minApart: (m) => `${m} min apart`,
+      // news panel
+      newsBtn: '📰 News', nTitle: 'News — F&O stocks', nKinds: { '': 'All', REDFLAG: '🚩 Fraud / governance red flags', EVENT: 'Company events only (agent)', ENFORCEMENT: 'Government action / fraud', FILING: 'Official filings', MEDIA: 'Media reports' },
+      useful: '👍 useful', notUseful: '👎 not useful', labelled: (l) => `marked ${l === 'EVENT' ? 'useful' : 'not useful'}`,
+      labelThanks: (n) => `${n} of your labels saved — the agent uses them once there are 50`,
+      labelFail: (m) => `the label could not be saved (${m})`,
+      agentChatter: 'the agent reads this as market chatter, not a company event',
+      agentEvent: 'the agent reads this as a company event',
+      agentBy: (by) => (by === 'model' ? 'trained model' : 'rules (no model in use yet)'),
+      flagSev: { HIGH: 'the company filed it, or an authority decided it', MEDIUM: 'official, or decided, but not both', LOW: 'a media report only', CLOSED: 'the matter was CLOSED' },
+      flagLine: (f) => `${f.name} · ${f.channel} · ${f.why}`,
+      flagLimit: 'Red flags are things that were PUBLISHED, with their time and source. Nothing here says what the share price will do, and nothing here is a suggestion to buy a put. A fraud that has not been disclosed cannot appear here — seeking it would be unpublished price-sensitive information.',
+      enfStatus: { CLAIMED: 'CLAIMED — not decided', ORDERED: 'ORDER PASSED', CLOSED: 'CLOSED / DROPPED', APPEAL: 'UNDER APPEAL', UNCLEAR: 'STAGE UNCLEAR' },
+      enfAuth: { SEBI: 'SEBI (market regulator)', RBI: 'RBI', ED: 'Enforcement Directorate', CBI: 'CBI', SFIO: 'SFIO (serious fraud office)',
+        TAX: 'Income Tax department', GST: 'GST / DGGI', CUSTOMS: 'Customs / DRI', CCI: 'CCI (competition)', NCLT: 'NCLT / NCLAT',
+        SAT: 'SAT (appeals tribunal)', COURT: 'a court', MCA: 'MCA / Registrar of Companies', POLICE: 'police / FIR',
+        EXCHANGE: 'the exchange (NSE / BSE)', IRDAI: 'IRDAI', CAG: 'CAG' },
+      enfKind: { FRAUD: 'fraud allegation', TAX: 'tax matter', INSOLVENCY: 'default or insolvency', DISCLOSURE: 'disclosure or compliance lapse',
+        AUDIT: 'auditor or accounts', OTHER_LEGAL: 'other legal or regulatory matter' },
+      enfMeaning: { ALLEGATION: 'someone has alleged this; nothing is decided', INVESTIGATION: 'an investigation is going on; nothing is decided',
+        SHOW_CAUSE: 'the authority has asked the company to explain; nothing is decided', INTERIM_ORDER: 'an interim order is in force; the final decision is still to come',
+        FINAL_ORDER: 'the authority has passed an order', CLOSED: 'the matter was dropped, set aside or closed',
+        APPEAL: 'the matter has been taken to an appeal', UNCLEAR: 'the headline does not say which stage this is at' },
+      enfAffectsWord: { PERSONS: 'against the people named, not the company itself', PRIVATE_COMPANY: 'against a private company, not the listed one' },
+      enfNoAuth: 'no authority named in the headline',
+      enfLine: (e) => `${e.authorities.map((a) => W().enfAuth[a.id] || a.name).join(' + ') || W().enfNoAuth} · ${W().enfKind[e.kind] || e.kindName} · ${W().enfMeaning[e.stage] || e.meaning}`,
+      enfAffects: (code) => `who it is against: ${W().enfAffectsWord[code] || code}`,
+      enfPenalty: (p) => `amount named: ${p}`,
+      enfCount: (n) => `${n} about a government action or fraud`,
+      enfLegend: 'A government or regulator item shows the STAGE from the headline\'s own words: an investigation, a show-cause notice or an allegation is CLAIMED and nothing is decided; only an order is a decision; a dropped case says so. The claim may be against a person or another company, not the listed one — that is stated when the headline says it. Nothing here says what the share price will do.',
+      nWhen: (d) => `panel refreshed ${d.at} · ${d.total} items in ${d.hours} h (showing ${d.shown}) · ${d.marketOpen ? 'market open' : 'market closed — news still updates'} · media checked every ${d.every}`,
+      nFilings: (f) => `NSE filings: last read ${f}`,
+      official: 'OFFICIAL', media: 'MEDIA', linkOk: 'link ✓', linkBad: 'link ✗', linkNone: 'no link',
+      published: 'published', seen: 'we saw it', lag: (m) => `${m} min later`,
+      before: (m) => `${m} min BEFORE the move`, after: (m) => `${m} min AFTER the move`,
+      nLegend: '<b>OFFICIAL</b> = the company\'s own filing on NSE. <b>MEDIA</b> = a news outlet\'s report, not an official filing. <b>link ✓</b> = the link really belongs to the named source. <b>published</b> is the time the source gives; <b>we saw it</b> is when our collector first read it. A news item next to a move is a TIME fact — it does not prove the news caused the move.',
+      nEmpty: 'no news naming an F&O stock in this window', nFail: (m) => `news could not be loaded (${m}) — this does not mean "no news"`,
+      srcStatus: { OK: 'ok', QUIET_HOURS: 'quiet hours', SILENT: 'SILENT', UNKNOWN: 'unknown' },
+      // chain detail
+      dTiming: 'When this stock is read', lastRead: 'Last read', prevRead: 'Read before that', gap: 'Gap between reads', nextRead: 'Next read due',
+      readsToday: 'Reads today', firstRead: 'First read today', sinceTitle: 'Change since the previous read (nearest strike)',
+      callPrice: 'Call price', putPrice: 'Put price', ivPts: 'Fear level (IV) points', notComparable: 'not comparable',
+      biggest: 'Biggest change between two reads today', noBiggest: 'not enough reads today',
+      readsTitle: (n) => `All reads today (${n})`, readsCols: ['Time', 'Share price', 'Nearest strike', 'Call', 'Put', 'IV'],
+      hlCols: ['Call high (time)', 'Call low (time)', 'Put low (time)', 'Put high (time)'],
+      newsTitle: (s, n) => `News for ${s} — last 48 h (${n})`, newsNone: 'no news naming this stock in the last 48 hours',
+      movesTitle: 'Moves used for BEFORE/AFTER', noMoves: 'no recorded move for this stock — BEFORE/AFTER cannot be shown',
+      histTitle: (n, d) => `Saved history — ${n} items over ${d} days`, histLoad: 'reading the saved history…',
+      histEmpty: (d) => `nothing saved for this stock in ${d} days`,
+      histMissing: (n, d) => `${n} of those ${d} days have no file — nothing was saved then, which is not "no news"`,
+      histArchive: 'dated by the day our collector wrote it (the item carried no time of its own)',
+      histFail: (m) => `the saved history could not be read (${m})`,
+    },
+    gu: {
+      title: 'ઑપ્શન ચેઇન — બધા F&O સ્ટોક',
+      search: 'સ્ટોક શોધો', allSectors: 'બધા સેક્ટર', refresh: 'તાજું કરો', settings: '⚙ સેટિંગ',
+      states: { '': 'બધી હરોળ', CE_BUYERS: 'Call: ફક્ત ખરીદનારા', PE_BUYERS: 'Put: ફક્ત ખરીદનારા', CE_SELLERS: 'Call: ફક્ત વેચનારા', PE_SELLERS: 'Put: ફક્ત વેચનારા',
+                FRESH: 'તાજો ડેટા', STALE: 'જૂનો', NOT_SWEPT: 'હજી વાંચ્યું નથી', FAILED: 'વાંચવામાં ભૂલ', MEETING: '7 દિવસમાં બોર્ડ મીટિંગ' },
+      flow: { ONLY_BUYERS: 'ફક્ત ખરીદનારા', ONLY_SELLERS: 'ફક્ત વેચનારા', MIXED: 'બંને બાજુ', NOT_EVALUABLE: '—' },
+      flowChip: (c, p) => `ફક્ત ખરીદનારા: Call ${c} · Put ${p}`,
+      flowWho: (f) => `Call: ${f.ce} · Put: ${f.pe}`,
+      chips: { stocks: 'સ્ટોક', FRESH: 'તાજા', STALE: 'જૂના', NOT_SWEPT: 'હજી વાંચ્યા નથી', FAILED: 'ભૂલ', marketOpen: 'બજાર ચાલુ', marketClosed: 'બજાર બંધ — નવો ડેટા નહીં', meetingsOk: 'મીટિંગ લોડ થઈ', meetingsNo: 'મીટિંગ હજી લોડ નથી — ખબર નથી, "નથી" નહીં' },
+      sub: (d) => `દરેક સ્ટોકના ઑપ્શન, broker પાસેથી છેલ્લે વાંચ્યા મુજબ. બધા ${d.total} સ્ટોકનો એક round આશરે ${d.roundMin} મિનિટ લે છે, ફક્ત બજાર ચાલુ હોય ત્યારે. અડધી હરોળ ${d.median ?? '—'} મિનિટમાં અપડેટ થઈ છે. આ માહિતી છે, ખરીદ-વેચાણનો સંકેત નથી.`,
+      updated: (t) => `પેજ ${t} વાગ્યે તાજું થયું`,
+      cols: {
+        symbol: ['સ્ટોક', 'કંપની'],
+        spot: ['શેરનો ભાવ', 'ઑપ્શન છેલ્લે વાંચ્યા ત્યારે શેરનો પોતાનો ભાવ'],
+        atmStrike: ['નજીકનો strike', 'શેરના ભાવની સૌથી નજીકનો strike — જેમાં સૌથી વધુ વેપાર થાય'],
+        ce: ['Call નો ભાવ', 'નજીકના strike ના CALL નો ભાવ (શેર ઉપર જાય તો ફાયદો)'],
+        pe: ['Put નો ભાવ', 'નજીકના strike ના PUT નો ભાવ (શેર નીચે જાય તો ફાયદો)'],
+        straddlePct: ['અપેક્ષિત હલચલ %', '(Call + Put નો ભાવ) ÷ શેરનો ભાવ. Expiry સુધી બજાર કોઈ પણ દિશામાં આશરે કેટલી હલચલની કિંમત વસૂલે છે'],
+        atmIv: ['ડર-સ્તર (IV)', 'નજીકના ઑપ્શનની implied volatility. વધારે = ઑપ્શન મોંઘા, બજાર મોટી હલચલની અપેક્ષા રાખે છે'],
+        openCe: ['Call આજે બદલાયો', 'આજના પહેલા ભાવથી Call નો ભાવ કેટલો બદલાયો. ↻ = નજીકનો strike ખસ્યો, એટલે એ strike ને એના પોતાના પહેલા ભાવ સાથે સરખાવ્યો'],
+        openPe: ['Put આજે બદલાયો', 'આજના પહેલા ભાવથી Put નો ભાવ કેટલો બદલાયો'],
+        openIv: ['ડર-સ્તર આજે બદલાયું', 'આજના પહેલા વાંચનથી IV માં ફેરફાર (points)'],
+        pcrOi: ['Put સામે Call', 'ખુલ્લા Put ÷ ખુલ્લા Call. 1 થી વધુ = Call કરતાં વધુ Put પકડાયેલા છે'],
+        ceOiChg: ['નવી Call પોઝિશન', 'ગઈકાલથી ખુલ્લા Call contract માં ફેરફાર'],
+        peOiChg: ['નવી Put પોઝિશન', 'ગઈકાલથી ખુલ્લા Put contract માં ફેરફાર'],
+        ceVol: ['Call નો વેપાર', 'આજે વેચાયેલા/ખરીદાયેલા Call contract'],
+        peVol: ['Put નો વેપાર', 'આજે વેચાયેલા/ખરીદાયેલા Put contract'],
+        maxPainDistPct: ['Max pain અંતર %', '"Max pain" strike (જ્યાં expiry એ ઑપ્શન ખરીદનાર સૌથી વધુ ગુમાવે) શેરના ભાવથી કેટલો દૂર છે'],
+        ceSpreadPct: ['ખરીદ-વેચ તફાવત %', 'Call ના ખરીદ અને વેચાણ ભાવ વચ્ચેનો તફાવત. વધુ તફાવત = વેપાર મોંઘો'],
+        dte: ['Expiry સુધી દિવસ', 'આ ઑપ્શન expire થવામાં બાકી દિવસ'],
+        ageMin: ['અપડેટ', 'આ સ્ટોક છેલ્લે કેટલી મિનિટ પહેલાં વંચાયો. * = restart પછી ફરી લોડ થયેલો'],
+        ceFlow: ['Call: કોણ સક્રિય', 'છેલ્લા વાંચન (આશરે 15 મિનિટ) થી, નજીકના strike આસપાસ. "ફક્ત ખરીદનારા" માટે બધું જરૂરી: ખરીદના ઑર્ડર વેચના ઑર્ડર કરતાં ઓછામાં ઓછા 3 ગણા, Call નો ભાવ વધ્યો, સોદા થયા, અને ખુલ્લા contract નો ઓછામાં ઓછો 80% ફેરફાર ખરીદી અથવા વેચનારાએ પોઝિશન બંધ કરી એમાંથી. આ છેલ્લી થોડી મિનિટનું વર્ણન છે, આગાહી નથી. કારણ જોવા ખાના પર mouse રાખો.'],
+        peFlow: ['Put: કોણ સક્રિય', 'Put માટે એ જ માપ. "ફક્ત વેચનારા" એનું ઊંધું છે.'],
+      },
+      simpleHint: 'સાદું = સૌથી ઉપયોગી કૉલમ. પૂરું = બધી કૉલમ.',
+      simple: 'સાદું', full: 'પૂરું',
+      refreshOpts: { 0: 'ક્યારેય નહીં — ફક્ત બટન દબાવું ત્યારે', 30: '30 સેકન્ડ', 60: '1 મિનિટ', 300: '5 મિનિટ' },
+      refreshHint: 'આ ફક્ત પેજ ફરી લોડ કરે છે. Broker પાસે વધારાનો ડેટા ક્યારેય માગતું નથી.',
+      staleOpts: { 15: '15 મિનિટ', 30: '30 મિનિટ', 60: '60 મિનિટ' },
+      staleHint: 'આનાથી જૂની હરોળ પીળા રંગમાં "જૂનો" દેખાશે.',
+      bigOpts: { 0: 'બંધ', 10: '10%', 20: '20%', 30: '30%', 50: '50%' },
+      bigHint: 'આજે જેના Call કે Put નો ભાવ આટલો બદલાયો હોય એ ચિહ્નિત થાય. આ હકીકત છે, સંકેત નથી.',
+      lLang: 'ભાષા', lCols: 'ટેબલ', lRefresh: 'પેજ કેટલી વારે તાજું થાય', lStale: 'કેટલી મિનિટ પછી હરોળ જૂની ગણાય', lBig: 'આજનો ભાવ ફેરફાર ઓછામાં ઓછો આટલો હોય તો ચિહ્નિત કરો',
+      setupTitle: 'સેટિંગ', reset: 'મૂળ સેટિંગ પાછા લાવો',
+      facts: (s) => `<b>ડેટા કેવી રીતે આવે છે</b> (server પર નક્કી થાય છે, અહીં નહીં): દર મિનિટે ${s.perTick} સ્ટોક વંચાય છે, એટલે બધા ${s.symbols} સ્ટોક આશરે દર ${s.roundMin} મિનિટે તાજા થાય છે, ફક્ત બજાર ચાલુ હોય ત્યારે. સ્રોત: broker નો option chain, સૌથી નજીકની expiry. દરેક વાંચન દિવસ માટે ડિસ્ક પર પણ સચવાય છે. આ પેજના સેટિંગ ફક્ત આ browser માં યાદ રહે છે.`,
+      legend: '<b>કેવી રીતે વાંચવું:</b> દરેક હરોળ એક સ્ટોક છે. ડૅશ (—) એટલે broker એ એ આંકડો મોકલ્યો નથી — એ શૂન્ય નથી. કોઈ પણ કૉલમના નામ પર mouse રાખો, અર્થ દેખાશે. બધા strike જોવા હરોળ પર click કરો. <b>BAN</b> = આજે exchange ની ban યાદીમાં. <b>BM</b> = બોર્ડ મીટિંગની તારીખ. અહીં કશું ખરીદવા કે વેચવાનું કહેતું નથી.',
+      notRead: 'હજી વાંચ્યું નથી', readFailed: 'છેલ્લું વાંચન નિષ્ફળ: ', noMatch: 'કોઈ સ્ટોક મળ્યો નહીં',
+      loadFail: (m) => `table લોડ ન થયું (${m}) — એનો અર્થ "કશું બદલાયું નથી" એવો નથી`,
+      chainTitle: (s) => `${s} — બધા strike`, loading: 'લોડ થાય છે…', stockView: 'સ્ટોક પેજ →', close: 'બંધ કરો  Esc',
+      chainNotSwept: 'હજી વાંચ્યું નથી — chain નથી', chainFailed: 'છેલ્લું વાંચન નિષ્ફળ — chain નથી',
+      chainWho: (c, t) => `શેરનો ભાવ ${c.spot} · expiry ${c.expiry} · નજીકનો strike ${c.atm} · max pain ${c.maxPain} · ${t} વાગ્યે વાંચ્યું`,
+      chainCols: ['ખુલ્લા Call', 'નવા Call', 'Call વેપાર', 'Call કતાર ખરીદ : વેચ', 'Call IV', 'Call ભાવ', 'Strike', 'Put ભાવ', 'Put IV', 'Put કતાર ખરીદ : વેચ', 'Put વેપાર', 'નવા Put', 'ખુલ્લા Put'],
+      flowClass: { NEW_BUYING: 'નવી ખરીદી', SELLERS_COVERING: 'વેચનારા બંધ કરે છે', NEW_SELLING: 'નવું વેચાણ', BUYERS_EXITING: 'ખરીદનારા બંધ કરે છે' },
+      chainLegend: 'પ્રકાશિત હરોળ શેરના ભાવની સૌથી નજીકનો strike છે. ભાવ 0 અને વેપાર 0 એટલે એ ઑપ્શનમાં આજે વેપાર થયો નથી.',
+      restoredNote: 'restart પછી ફરી લોડ થયેલું — દરેક strike ના ખરીદ/વેચ ભાવ સચવાતા નથી',
+      cols2: {
+        hlCe: ['Call આજનો ઊંચો / નીચો', 'આજે અમારા વાંચનમાં નજીકના strike ના CALL નો સૌથી ઊંચો અને સૌથી નીચો ભાવ, દરેકના સમય સાથે. અમે આશરે દર 14 મિનિટે વાંચીએ છીએ, એટલે આ exchange નો પોતાનો high/low નથી'],
+        hlPe: ['Put આજનો ઊંચો / નીચો', 'નજીકના strike ના PUT માટે એ જ'],
+        sincePrev: ['છેલ્લા વાંચનથી ફેરફાર', 'આગલા વાંચન અને છેલ્લા વાંચન વચ્ચે Call (C) અને Put (P) નો ભાવ કેટલો બદલાયો, અને બે વાંચન વચ્ચે કેટલી મિનિટ હતી'],
+        readTimes: ['ક્યારે વંચાયું / હવે ક્યારે', 'આ સ્ટોક છેલ્લે ક્યારે વંચાયો, એની પહેલાં ક્યારે, અને હવે પછી ક્યારે વંચાશે (ફક્ત બજાર ચાલુ હોય ત્યારે)'],
+        bestX: ['આજનો સૌથી મોટો X', 'આ સ્ટોકની આખી chain માં આજે સૌથી મોટો ગુણાકાર: કોઈ strike નો આજનો સૌથી ઊંચો ભાવ ÷ સૌથી નીચો ભાવ, અમારા વાંચન પ્રમાણે (આશરે દર 14 મિનિટે). લીલું ↑ એટલે નીચો ભાવ ઊંચા ભાવ *પહેલાં* આવ્યો — એટલે ખરીદી શકાત. ભૂખરું ✗ એટલે ઊંચો ભાવ પહેલાં આવી ગયો હતો, કોઈ પકડી ન શકે. આ ફક્ત દિવસનો હિસાબ છે — સોદો પણ નથી અને આગાહી પણ નથી. 17 સપ્ટેમ્બરે 7,805 strike-side માં માપ્યું: 12.2% એ 2X કર્યું, પણ નીચો ભાવ પહેલાં હોય એવા ફક્ત 3.7%; 5X ફક્ત 0.45%; અને 10X આખા દિવસમાં 7 વાર.'],
+        cost: ['1 લોટ ખરીદવાનો ખર્ચ', 'એક લોટ એટલે exchange માં ખરીદી શકાય એવો સૌથી નાનો જથ્થો. નજીકના strike ના Call અને Put ના ભાવને એ જથ્થા સાથે ગુણ્યા છે — એટલે એક લોટ ખરીદવા ખરેખર કેટલા રૂપિયા જોઈએ (brokerage અને ટેક્સ પહેલાં). વેચવા માટે આટલા નથી જોઈતા: વેચવા માટે margin જોઈએ, જે option chain માં આવતું નથી.'],
+        news: ['સમાચાર (24 કલાક)', 'છેલ્લા 24 કલાકમાં આ સ્ટોકનું નામ લેતા સમાચાર. ★ = ઓછામાં ઓછું એક સત્તાવાર NSE filing. સમય = સૌથી નવા સમાચારનો. વાંચવા હરોળ પર click કરો'],
+      },
+      xTitle: 'આજનો સૌથી મોટો X', xNone: 'હજી કોઈ ગુણાકાર નથી — strike ના બે વાંચન જોઈએ',
+      xCatch: 'નીચો ભાવ પહેલાં આવ્યો — સિદ્ધાંતમાં પકડી શકાત', xNoCatch: 'ઊંચો ભાવ પહેલાં આવી ગયો — કોઈ પકડી ન શકે',
+      xFromFirst: (v) => `આજના પહેલા ભાવથી ${v}X`,
+      lotWord: (n) => `1 લોટ = ${n} શેર`, perLot: 'એક લોટના', noLot: 'લોટનો જથ્થો ખબર નથી', costTitle: '1 લોટ ખરીદવાનો ખર્ચ',
+      tradedValue: 'આજે આ chain માં કેટલા રૂપિયાનો વેપાર થયો', tradedCe: 'Call', tradedPe: 'Put',
+      at: 'વાંચ્યું', prev: 'પહેલાં', next: 'હવે', closedNext: 'હવે: બજાર ખૂલે પછી', minApart: (m) => `${m} મિનિટના અંતરે`,
+      newsBtn: '📰 સમાચાર', nTitle: 'સમાચાર — F&O સ્ટોક', nKinds: { '': 'બધા', REDFLAG: '🚩 છેતરપિંડી / governance ની ચેતવણી', EVENT: 'ફક્ત કંપનીની ઘટના (agent)', ENFORCEMENT: 'સરકારી પગલાં / છેતરપિંડી', FILING: 'સત્તાવાર filing', MEDIA: 'મીડિયા સમાચાર' },
+      useful: '👍 કામનું', notUseful: '👎 નકામું', labelled: (l) => `${l === 'EVENT' ? 'કામનું' : 'નકામું'} તરીકે નોંધ્યું`,
+      labelThanks: (n) => `તમારા ${n} જવાબ સચવાયા — 50 થાય પછી agent એ વાપરશે`,
+      labelFail: (m) => `જવાબ સચવાયો નહીં (${m})`,
+      agentChatter: 'agent ના મતે આ બજારની સામાન્ય વાત છે, કંપનીની ઘટના નથી',
+      agentEvent: 'agent ના મતે આ કંપનીની ઘટના છે',
+      agentBy: (by) => (by === 'model' ? 'શીખેલું model' : 'નિયમો (model હજી વપરાતું નથી)'),
+      flagSev: { HIGH: 'કંપનીએ પોતે exchange ને જણાવ્યું, અથવા સંસ્થાએ નિર્ણય કર્યો', MEDIUM: 'સત્તાવાર છે અથવા નિર્ણય થયો, પણ બંને નહીં', LOW: 'ફક્ત મીડિયાનો અહેવાલ', CLOSED: 'આ બાબત બંધ થઈ ગઈ' },
+      flagLine: (f) => `${f.name} · ${f.channel} · ${f.why}`,
+      flagLimit: 'ચેતવણી એટલે જે વાત જાહેર થઈ ચૂકી છે, એના સમય અને સ્રોત સાથે. અહીં ભાવ શું થશે એ કશું કહેતું નથી, અને put ખરીદવાની સલાહ તો બિલકુલ નથી. જે છેતરપિંડી હજી જાહેર થઈ નથી એ અહીં આવી જ ન શકે — એ શોધવી એટલે અપ્રકાશિત ભાવ-સંવેદનશીલ માહિતી, જે વાપરવી ગુનો છે.',
+      enfStatus: { CLAIMED: 'ફક્ત આરોપ — નક્કી નથી', ORDERED: 'હુકમ થયો', CLOSED: 'કેસ બંધ / પાછો ખેંચ્યો', APPEAL: 'અપીલમાં', UNCLEAR: 'તબક્કો સ્પષ્ટ નથી' },
+      enfAuth: { SEBI: 'SEBI (શેરબજારનું નિયામક)', RBI: 'RBI (રિઝર્વ બૅન્ક)', ED: 'ED (એન્ફોર્સમેન્ટ ડિરેક્ટોરેટ)', CBI: 'CBI', SFIO: 'SFIO (ગંભીર છેતરપિંડી કચેરી)',
+        TAX: 'આવકવેરા ખાતું', GST: 'GST / DGGI', CUSTOMS: 'કસ્ટમ્સ / DRI', CCI: 'CCI (સ્પર્ધા પંચ)', NCLT: 'NCLT / NCLAT',
+        SAT: 'SAT (અપીલ ટ્રિબ્યુનલ)', COURT: 'કોર્ટ', MCA: 'કંપની બાબતોનું મંત્રાલય / RoC', POLICE: 'પોલીસ / FIR',
+        EXCHANGE: 'exchange (NSE / BSE)', IRDAI: 'IRDAI (વીમા નિયામક)', CAG: 'CAG' },
+      enfKind: { FRAUD: 'છેતરપિંડીનો આરોપ', TAX: 'ટેક્સની બાબત', INSOLVENCY: 'ચુકવણી ન થઈ / નાદારી', DISCLOSURE: 'માહિતી જાહેર કરવામાં ચૂક',
+        AUDIT: 'ઑડિટર કે હિસાબની બાબત', OTHER_LEGAL: 'બીજી કાનૂની કે નિયામકની બાબત' },
+      enfMeaning: { ALLEGATION: 'કોઈએ આરોપ મૂક્યો છે; કશું નક્કી થયું નથી', INVESTIGATION: 'તપાસ ચાલે છે; કશું નક્કી થયું નથી',
+        SHOW_CAUSE: 'સંસ્થાએ કંપની પાસે ખુલાસો માગ્યો છે; કશું નક્કી થયું નથી', INTERIM_ORDER: 'વચગાળાનો હુકમ લાગુ છે; આખરી નિર્ણય બાકી છે',
+        FINAL_ORDER: 'સંસ્થાએ હુકમ કર્યો છે', CLOSED: 'આ બાબત પાછી ખેંચાઈ કે રદ થઈ',
+        APPEAL: 'આ બાબત અપીલમાં ગઈ છે', UNCLEAR: 'શીર્ષક પરથી તબક્કો ખબર પડતો નથી' },
+      enfAffectsWord: { PERSONS: 'નામ આપેલી વ્યક્તિઓ સામે, કંપની સામે નહીં', PRIVATE_COMPANY: 'ખાનગી કંપની સામે, listed કંપની સામે નહીં' },
+      enfNoAuth: 'શીર્ષકમાં કોઈ સંસ્થાનું નામ નથી',
+      enfLine: (e) => `${e.authorities.map((a) => W().enfAuth[a.id] || a.name).join(' + ') || W().enfNoAuth} · ${W().enfKind[e.kind] || e.kindName} · ${W().enfMeaning[e.stage] || e.meaning}`,
+      enfAffects: (code) => `કોની સામે: ${W().enfAffectsWord[code] || code}`,
+      enfPenalty: (p) => `જણાવેલી રકમ: ${p}`,
+      enfCount: (n) => `${n} સરકારી પગલાં કે છેતરપિંડી અંગે`,
+      enfLegend: 'સરકારી કે નિયામકના સમાચારમાં તબક્કો શીર્ષકના પોતાના શબ્દો પરથી બતાવાય છે: તપાસ, ખુલાસો માગતી નોટિસ કે આરોપ એટલે "ફક્ત આરોપ" — કશું નક્કી નથી. ફક્ત હુકમ એ નિર્ણય છે, અને કેસ પાછો ખેંચાયો હોય તો એ પણ લખાય છે. આરોપ કંપની સામે નહીં, કોઈ વ્યક્તિ કે બીજી કંપની સામે પણ હોઈ શકે — શીર્ષકમાં લખ્યું હોય તો એ બતાવાય છે. અહીં કશું ભાવ વિશે કહેતું નથી.',
+      nWhen: (d) => `panel ${d.at} વાગ્યે તાજું · ${d.hours} કલાકમાં ${d.total} સમાચાર (${d.shown} બતાવ્યા) · ${d.marketOpen ? 'બજાર ચાલુ' : 'બજાર બંધ — સમાચાર તો પણ આવે છે'} · મીડિયા દર ${d.every} તપાસાય છે`,
+      nFilings: (f) => `NSE filing: છેલ્લે ${f} વાગ્યે વાંચ્યું`,
+      official: 'સત્તાવાર', media: 'મીડિયા', linkOk: 'link ✓', linkBad: 'link ✗', linkNone: 'link નથી',
+      published: 'પ્રકાશિત', seen: 'અમે જોયું', lag: (m) => `${m} મિનિટ પછી`,
+      before: (m) => `હલચલના ${m} મિનિટ પહેલાં`, after: (m) => `હલચલના ${m} મિનિટ પછી`,
+      nLegend: '<b>સત્તાવાર</b> = NSE પર કંપનીનું પોતાનું filing. <b>મીડિયા</b> = સમાચાર સંસ્થાનો અહેવાલ, સત્તાવાર filing નથી. <b>link ✓</b> = link ખરેખર એ જ સ્રોતની વેબસાઇટનો છે. <b>પ્રકાશિત</b> = સ્રોતે આપેલો સમય; <b>અમે જોયું</b> = અમારા collector એ પહેલી વાર ક્યારે વાંચ્યું. હલચલની બાજુમાં સમાચાર એ ફક્ત સમયની હકીકત છે — સમાચારને કારણે જ હલચલ આવી એવું સાબિત નથી કરતું.',
+      nEmpty: 'આ સમયમાં કોઈ F&O સ્ટોકનું નામ લેતા સમાચાર નથી', nFail: (m) => `સમાચાર લોડ ન થયા (${m}) — એનો અર્થ "કોઈ સમાચાર નથી" એવો નથી`,
+      srcStatus: { OK: 'બરાબર', QUIET_HOURS: 'શાંત સમય', SILENT: 'બંધ જેવું', UNKNOWN: 'ખબર નથી' },
+      dTiming: 'આ સ્ટોક ક્યારે વંચાય છે', lastRead: 'છેલ્લું વાંચન', prevRead: 'એની પહેલાંનું વાંચન', gap: 'બે વાંચન વચ્ચે', nextRead: 'હવે પછીનું વાંચન',
+      readsToday: 'આજે કેટલી વાર વંચાયો', firstRead: 'આજનું પહેલું વાંચન', sinceTitle: 'આગલા વાંચનથી ફેરફાર (નજીકનો strike)',
+      callPrice: 'Call ભાવ', putPrice: 'Put ભાવ', ivPts: 'ડર-સ્તર (IV) points', notComparable: 'સરખાવી શકાય નહીં',
+      biggest: 'આજે બે વાંચન વચ્ચેનો સૌથી મોટો ફેરફાર', noBiggest: 'આજે પૂરતાં વાંચન નથી',
+      readsTitle: (n) => `આજનાં બધાં વાંચન (${n})`, readsCols: ['સમય', 'શેરનો ભાવ', 'નજીકનો strike', 'Call', 'Put', 'IV'],
+      hlCols: ['Call ઊંચો (સમય)', 'Call નીચો (સમય)', 'Put નીચો (સમય)', 'Put ઊંચો (સમય)'],
+      newsTitle: (s, n) => `${s} ના સમાચાર — છેલ્લા 48 કલાક (${n})`, newsNone: 'છેલ્લા 48 કલાકમાં આ સ્ટોકનું નામ લેતા સમાચાર નથી',
+      movesTitle: 'પહેલાં/પછી માટે વપરાયેલી હલચલ', noMoves: 'આ સ્ટોકની કોઈ નોંધાયેલી હલચલ નથી — પહેલાં/પછી બતાવી શકાય નહીં',
+      histTitle: (n, d) => `સાચવેલો ઇતિહાસ — ${d} દિવસમાં ${n} સમાચાર`, histLoad: 'સાચવેલો ઇતિહાસ વંચાય છે…',
+      histEmpty: (d) => `${d} દિવસમાં આ સ્ટોકનું કશું સચવાયું નથી`,
+      histMissing: (n, d) => `એ ${d} દિવસમાંથી ${n} દિવસની ફાઈલ જ નથી — ત્યારે કશું સચવાયું નહોતું, એનો અર્થ "સમાચાર નહોતા" એવો નથી`,
+      histArchive: 'અમારા collector એ જે દિવસે લખ્યું એ દિવસ ગણ્યો છે (સમાચારમાં પોતાનો સમય નહોતો)',
+      histFail: (m) => `સાચવેલો ઇતિહાસ વંચાયો નહીં (${m})`,
+    },
+  };
+
+  /* ── settings, remembered in this browser only ─────────────────────────────── */
+  const DEFAULTS = { lang: 'en', cols: 'simple', refresh: 60, stale: 30, big: 20, news: true };
+  const load_ = () => { try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem('ag-option-chains') || '{}')) }; } catch (_) { return { ...DEFAULTS }; } };
+  const save_ = () => { try { localStorage.setItem('ag-option-chains', JSON.stringify(OPT)); } catch (_) { /* private window: settings last for this visit only */ } };
+  let OPT = load_();
+  const W = () => TXT[OPT.lang] || TXT.en;
+
+  const dash = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? '—' : Number(x).toLocaleString('en-IN', { maximumFractionDigits: d }));
+  const big = (x) => {
+    if (x === null || x === undefined || !Number.isFinite(Number(x))) return '—';
+    const n = Number(x), a = Math.abs(n);
+    return a >= 1e7 ? (n / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (n / 1e5).toFixed(1) + ' L' : n.toLocaleString('en-IN');
+  };
+  /* rupees, Indian grouping; null stays a dash — never 0 */
+  const rs = (x) => (x === null || x === undefined || !Number.isFinite(Number(x)) ? '—' : '₹' + Number(x).toLocaleString('en-IN', { maximumFractionDigits: 0 }));
+  const sgn = (x, unit = '%') => (x === null || x === undefined ? '<span class="mu">—</span>'
+    : `<span class="${x > 0 ? 'up' : x < 0 ? 'dn' : 'mu'}">${x > 0 ? '+' : ''}${dash(x)}${unit}</span>`);
+
+  const ALL = ['symbol', 'spot', 'atmStrike', 'ce', 'pe', 'cost', 'hlCe', 'hlPe', 'bestX', 'sincePrev', 'straddlePct', 'atmIv', 'openCe', 'openPe', 'openIv', 'ceFlow', 'peFlow', 'pcrOi',
+               'ceOiChg', 'peOiChg', 'ceVol', 'peVol', 'maxPainDistPct', 'ceSpreadPct', 'dte', 'news', 'readTimes', 'ageMin'];
+  const SIMPLE = ['symbol', 'spot', 'ce', 'pe', 'cost', 'hlCe', 'hlPe', 'bestX', 'sincePrev', 'atmIv', 'openCe', 'openPe', 'ceFlow', 'peFlow', 'news', 'readTimes'];
+  /* a time as HH:MM in India time, from epoch ms or an ISO string; null stays a dash */
+  const hm = (x) => { if (x === null || x === undefined || x === '') return '—'; const d = new Date(typeof x === 'number' ? x : Date.parse(x)); return Number.isFinite(d.getTime()) ? d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : '—'; };
+  const dhm = (x) => { if (!x) return '—'; const d = new Date(typeof x === 'number' ? x : Date.parse(x)); if (!Number.isFinite(d.getTime())) return '—';
+    const day = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' }); const today = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' });
+    return (day === today ? '' : day + ' ') + hm(x); };
+  const colText = (k) => W().cols[k] || W().cols2[k] || [k, ''];
+  /* flow sorts ONLY_BUYERS first, then ONLY_SELLERS, MIXED, and not-evaluable last */
+  const FLOW_RANK = { ONLY_BUYERS: 3, ONLY_SELLERS: 2, MIXED: 1 };
+  const flowOf = (r, s) => (r.flow && r.flow[s] ? r.flow[s] : null);
+  const GET = { openCe: (r) => r.sinceOpen ? r.sinceOpen.ce : null, openPe: (r) => r.sinceOpen ? r.sinceOpen.pe : null, openIv: (r) => r.sinceOpen ? r.sinceOpen.ivPts : null,
+                ceFlow: (r) => (flowOf(r, 'ce') && FLOW_RANK[flowOf(r, 'ce').state]) || null,
+                peFlow: (r) => (flowOf(r, 'pe') && FLOW_RANK[flowOf(r, 'pe').state]) || null,
+                hlCe: (r) => (r.hl && r.hl.ce ? r.hl.ce.high : null), hlPe: (r) => (r.hl && r.hl.pe ? r.hl.pe.high : null),
+                sincePrev: (r) => (r.sincePrevRead && r.sincePrevRead.available && r.sincePrevRead.sameAtm ? Math.max(Math.abs(r.sincePrevRead.ceLtpPct || 0), Math.abs(r.sincePrevRead.peLtpPct || 0)) : null),
+                news: (r) => (r.news && r.news.count ? r.news.count + (r.news.official ? 1000 : 0) : null),
+                readTimes: (r) => (r.timing ? r.timing.lastReadAt : null),
+                cost: (r) => (r.cost && r.cost.both !== null ? r.cost.both : null),
+                bestX: (r) => (r.bestX ? r.bestX.x : null) };
+  const valOf = (r, k) => (GET[k] ? GET[k](r) : r[k]);
+  const cols = () => (OPT.cols === 'full' ? ALL : SIMPLE);
+
+  let DATA = null;
+  let sortKey = 'symbol', sortDir = 1;
+  let TIMER = null;
+
+  function words() {
+    const w = W();
+    document.documentElement.lang = OPT.lang === 'gu' ? 'gu' : 'en';
+    $('title').textContent = w.title;
+    $('q').placeholder = w.search;
+    $('refresh').textContent = w.refresh;
+    $('setupBtn').textContent = w.settings;
+    const show = $('show').value;
+    $('show').innerHTML = Object.entries(w.states).map(([k, t]) => `<option value="${k}"${k === show ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    $('setupTitle').textContent = w.setupTitle;
+    $('lLang').textContent = w.lLang; $('lCols').textContent = w.lCols; $('lRefresh').textContent = w.lRefresh;
+    $('lStale').textContent = w.lStale; $('lBig').textContent = w.lBig;
+    $('optCols').options[0].textContent = w.simple; $('optCols').options[1].textContent = w.full; $('hCols').textContent = w.simpleHint;
+    [...$('optRefresh').options].forEach((o) => { o.textContent = w.refreshOpts[o.value]; }); $('hRefresh').textContent = w.refreshHint;
+    [...$('optStale').options].forEach((o) => { o.textContent = w.staleOpts[o.value]; }); $('hStale').textContent = w.staleHint;
+    [...$('optBig').options].forEach((o) => { o.textContent = w.bigOpts[o.value]; }); $('hBig').textContent = w.bigHint;
+    $('optReset').textContent = w.reset;
+    $('legend').innerHTML = w.legend;
+    $('dlink').textContent = w.stockView; $('dclose').textContent = w.close;
+    $('newsBtn').textContent = w.newsBtn; $('nTitle').textContent = w.nTitle; $('nLegend').innerHTML = w.nLegend + ' ' + w.enfLegend + ' ' + w.flagLimit;
+    [...$('nKind').options].forEach((o) => { o.textContent = w.nKinds[o.value]; });
+    $('optLang').value = OPT.lang; $('optCols').value = OPT.cols; $('optRefresh').value = String(OPT.refresh);
+    $('optStale').value = String(OPT.stale); $('optBig').value = String(OPT.big);
+  }
+
+  function head() {
+    const w = W();
+    $('head').innerHTML = cols().map((k) => {
+      const [name, meaning] = colText(k);
+      return `<th class="${k === 'symbol' ? 'l' : ''}" data-k="${k}" title="${esc(meaning)}"><span class="h">${esc(name)}</span>${sortKey === k ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
+    }).join('');
+  }
+
+  function cell(r, k) {
+    const w = W();
+    const so = r.sinceOpen || {};
+    const rolled = so.basis && so.basis !== 'same ATM contract';
+    const why = so.why ? ` title="${esc(so.why)}"` : rolled ? ` title="${esc(so.basis)}"` : '';
+    const mark = rolled ? '<span class="mu" style="font-size:.66rem"> ↻</span>' : '';
+    const isBig = (x) => OPT.big > 0 && x !== null && x !== undefined && Math.abs(x) >= OPT.big;
+    switch (k) {
+      /* The stock name is a way out of this page, not just a label. Until
+         2026-09-18 this table linked to nothing at all: you could see that
+         ITC's chain had moved and had no route to the signals on it. */
+      case 'symbol': return `<td class="l sym"><a class="xlink" href="/ami-signals.html?underlying=${encodeURIComponent(r.symbol)}" title="AmiBroker signals on ${esc(r.symbol)}">${esc(r.symbol)}</a>${r.ban ? '<span class="tag ban">BAN</span>' : ''}${r.meeting ? `<span class="tag mt" title="${esc(r.meeting.kind || '')}">BM ${esc(String(r.meeting.date).slice(5))}</span>` : ''}</td>`;
+      case 'spot': case 'atmStrike': case 'ce': case 'pe': case 'straddlePct': case 'atmIv': case 'pcrOi': case 'ceSpreadPct': return `<td>${dash(r[k])}</td>`;
+      case 'dte': return `<td>${dash(r.dte, 0)}</td>`;
+      case 'openCe': return `<td class="${isBig(so.ce) ? 'big' : ''}"${why}>${sgn(so.ce)}${mark}</td>`;
+      case 'openPe': return `<td class="${isBig(so.pe) ? 'big' : ''}"${why}>${sgn(so.pe)}${mark}</td>`;
+      case 'openIv': return `<td${why}>${sgn(so.ivPts, '')}</td>`;
+      case 'ceOiChg': case 'peOiChg': case 'ceVol': case 'peVol': return `<td>${big(r[k])}</td>`;
+      case 'maxPainDistPct': return `<td>${sgn(r.maxPainDistPct)}</td>`;
+      case 'ceFlow': case 'peFlow': {
+        const f = flowOf(r, k === 'ceFlow' ? 'ce' : 'pe');
+        if (!f || f.state === 'NOT_EVALUABLE') return `<td class="mu" title="${esc((f && f.why) || '')}">—</td>`;
+        const cls = f.state === 'ONLY_BUYERS' ? 'fb' : f.state === 'ONLY_SELLERS' ? 'fs' : 'mu';
+        const detail = `${f.why || ''} · buy pressure ${f.buyPressure ?? '—'} · price ${f.premiumChangePct ?? '—'}% · sellers not quoting on ${f.sellersNotQuoting ?? '—'} strikes`;
+        return `<td class="${cls}" title="${esc(detail)}">${esc(W().flow[f.state] || f.state)}</td>`;
+      }
+      case 'hlCe': case 'hlPe': {
+        const h = r.hl ? r.hl[k === 'hlCe' ? 'ce' : 'pe'] : null;
+        if (!h) return '<td class="mu">—</td>';
+        return `<td title="${esc(r.hl.note || '')}"><div class="hl"><span class="up">${dash(h.high)}</span> <i>${hm(h.highAt)}</i><br><span class="dn">${dash(h.low)}</span> <i>${hm(h.lowAt)}</i></div></td>`;
+      }
+      case 'bestX': {
+        const b = r.bestX;
+        if (!b || b.x === null) return `<td class="mu" title="${esc(w.xNone)}">—</td>`;
+        const can = b.lowCameFirst === true;
+        const tip = [`${b.side} ${b.strike}: ${b.low} → ${b.high}`, can ? w.xCatch : w.xNoCatch,
+                     b.fromFirst ? w.xFromFirst(b.fromFirst) : null, b.note].filter(Boolean).join(' · ');
+        return `<td title="${esc(tip)}"><div class="hl"><b class="${can ? 'up' : 'mu'}">${b.x}X</b> ${can ? '<span class="up">↑</span>' : '<span class="mu">✗</span>'}<br><i>${esc(b.side)} ${dash(b.strike)}</i></div></td>`;
+      }
+      case 'sincePrev': {
+        const p = r.sincePrevRead;
+        if (!p || !p.available) return `<td class="mu" title="${esc((p && p.why) || '')}">—</td>`;
+        if (!p.sameAtm) return `<td class="mu" title="${esc(p.why || '')}">↻</td>`;
+        return `<td><div class="hl">C ${sgn(p.ceLtpPct)} · P ${sgn(p.peLtpPct)}<br><i>${esc(w.minApart(p.minutes ?? '—'))}</i></div></td>`;
+      }
+      case 'cost': {
+        const c = r.cost;
+        if (!c || !c.lot) return `<td class="mu" title="${esc((c && c.why) || '')}">—</td>`;
+        return `<td title="${esc(c.basis)}"><div class="hl">C ${rs(c.ce)} · P ${rs(c.pe)}<br><i>${esc(W().lotWord(c.lot.toLocaleString('en-IN')))}</i></div></td>`;
+      }
+      case 'news': {
+        const n = r.news;
+        if (!n) return '<td class="mu" title="news not loaded">?</td>';
+        if (!n.count) return '<td class="mu">0</td>';
+        return `<td><b>${n.count}</b>${n.enforcement ? ` <span class="fs" title="${esc(W().enfCount(n.enforcement))}">⚖</span>` : ''}${n.official ? ' <span class="fb">★</span>' : ''} <span class="mu" style="font-size:.7rem">${esc(dhm(n.latestAt))}</span></td>`;
+      }
+      case 'readTimes': {
+        const t = r.timing || {};
+        return `<td class="age"><div class="hl">${esc(w.at)} <b>${hm(t.lastReadAt)}</b>${r.restored ? '*' : ''} <i>${esc(w.prev)} ${hm(t.prevReadAt)}</i><br><i>${t.nextReadDueAt ? esc(w.next) + ' ' + hm(t.nextReadDueAt) : esc(w.closedNext)}</i></div></td>`;
+      }
+      case 'ageMin': return `<td class="age"${r.restored ? ` title="${esc(W().cols.ageMin[1])}"` : ''}>${dash(r.ageMin, 0)} min${r.restored ? '*' : ''}</td>`;
+      default: return '<td>—</td>';
+    }
+  }
+
+  function render() {
+    if (!DATA) return;
+    const w = W();
+    const q = $('q').value.trim().toUpperCase();
+    const sec = $('sector').value, show = $('show').value;
+    let rows = DATA.rows.filter((r) => (!q || r.symbol.includes(q))
+      && (!sec || r.sector === sec)
+      && (!show || (show === 'MEETING' ? !!r.meeting
+        : show === 'CE_BUYERS' ? (flowOf(r, 'ce') || {}).state === 'ONLY_BUYERS'
+        : show === 'PE_BUYERS' ? (flowOf(r, 'pe') || {}).state === 'ONLY_BUYERS'
+        : show === 'CE_SELLERS' ? (flowOf(r, 'ce') || {}).state === 'ONLY_SELLERS'
+        : show === 'PE_SELLERS' ? (flowOf(r, 'pe') || {}).state === 'ONLY_SELLERS'
+        : r.state === show)));
+    rows = rows.slice().sort((a, b) => {
+      const x = valOf(a, sortKey), y = valOf(b, sortKey);
+      if (x === null || x === undefined) return 1;
+      if (y === null || y === undefined) return -1;
+      return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir;
+    });
+    const n = cols().length;
+    $('rows').innerHTML = rows.length ? rows.map((r) => {
+      if (r.state === 'NOT_SWEPT' || r.state === 'FAILED') {
+        return `<tr class="${esc(r.state)}" data-s="${esc(r.symbol)}"><td class="l sym">${esc(r.symbol)}</td>`
+          + `<td class="l" colspan="${n - 2}">${r.state === 'FAILED' ? esc(w.readFailed) + esc(r.why || '') : esc(w.notRead)}</td><td class="age">${dash(r.ageMin, 0)}</td></tr>`;
+      }
+      return `<tr class="${esc(r.state)}" data-s="${esc(r.symbol)}">${cols().map((k) => cell(r, k)).join('')}</tr>`;
+    }).join('') : `<tr><td class="l mu" colspan="${n}">${esc(w.noMatch)}</td></tr>`;
+  }
+
+  function header() {
+    if (!DATA) return;
+    const w = W(), c = DATA.counts || {}, s = DATA.sweep || {};
+    const roundMin = s.perTick ? Math.ceil((s.symbols || DATA.total) / s.perTick) : null;
+    $('chips').innerHTML = [
+      `<span class="chip">${esc(w.chips.stocks)} <b>${dash(DATA.total, 0)}</b></span>`,
+      `<span class="chip">${esc(w.chips.FRESH)} <b>${dash(c.FRESH || 0, 0)}</b></span>`,
+      `<span class="chip">${esc(w.chips.STALE)} <b>${dash(c.STALE || 0, 0)}</b></span>`,
+      `<span class="chip">${esc(w.chips.NOT_SWEPT)} <b>${dash(c.NOT_SWEPT || 0, 0)}</b></span>`,
+      `<span class="chip">${esc(w.chips.FAILED)} <b>${dash(c.FAILED || 0, 0)}</b></span>`,
+      `<span class="chip"><b>${esc(DATA.marketOpen ? w.chips.marketOpen : w.chips.marketClosed)}</b></span>`,
+      `<span class="chip fb">${esc(w.flowChip(((DATA.flowCounts || {}).ce || {}).ONLY_BUYERS || 0, ((DATA.flowCounts || {}).pe || {}).ONLY_BUYERS || 0))}</span>`,
+      DATA.meetingsKnown === false || DATA.meetingsError
+        ? `<span class="chip" style="color:var(--warn)" title="${esc(DATA.meetingsError || DATA.meetingsNote || '')}">${esc(w.chips.meetingsNo)}</span>`
+        : `<span class="chip">${esc(w.chips.meetingsOk)}</span>`,
+    ].join('');
+    $('sub').textContent = w.sub({ total: DATA.total, roundMin: roundMin ?? '—', median: DATA.medianAgeMin });
+    $('facts').innerHTML = w.facts({ perTick: s.perTick ?? '—', symbols: s.symbols ?? DATA.total, roundMin: roundMin ?? '—' });
+    const secs = [...new Set(DATA.rows.map((x) => x.sector).filter(Boolean))].sort();
+    const cur = $('sector').value;
+    $('sector').innerHTML = `<option value="">${esc(w.allSectors)}</option>` + secs.map((x) => `<option${x === cur ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  }
+
+  async function load() {
+    try {
+      const r = await fetch(`/api/stock-options/table?staleMin=${encodeURIComponent(OPT.stale)}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      DATA = await r.json();
+      header();
+      $('updated').textContent = W().updated(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      render();
+    } catch (e) {
+      /* An API failure blanks the table rather than keeping numbers that may be old. */
+      DATA = null;
+      $('rows').innerHTML = `<tr><td class="l" colspan="${cols().length}" style="color:var(--loss)">${esc(W().loadFail(e.message))}</td></tr>`;
+    }
+  }
+
+  /* ── THE NEWS PANEL: F&O-stock news with its times and a source check ─────────
+     Works with the market closed: the news engine reads its feeds 24/7 and the
+     server reads the NSE filings day-feed when it is older than 15 minutes. */
+  let NEWS = null;
+  function linkBadge(v) {
+    const w = W(), l = (v && v.link) || {};
+    if (l.matches === true) return `<span class="badge b-off" title="${esc(l.host || '')}">${esc(w.linkOk)}</span>`;
+    if (l.matches === false) return `<span class="badge b-bad" title="${esc(l.why || '')}">${esc(w.linkBad)}</span>`;
+    return `<span class="badge b-med" title="${esc(l.why || '')}">${esc(w.linkNone)}</span>`;
+  }
+  function newsItem(it, withSymbols) {
+    const w = W(), v = it.verification || {};
+    const lvl = v.level === 'OFFICIAL' ? `<span class="badge b-off" title="${esc(v.label || '')}">${esc(w.official)}</span>`
+                                       : `<span class="badge b-med" title="${esc(v.label || '')}">${esc(w.media)}</span>`;
+    const rel = it.vsMove ? (it.vsMove.when === 'BEFORE'
+        ? `<span class="badge b-bef" title="${esc(it.vsMove.moveLabel || '')} @ ${esc(dhm(it.vsMove.moveAt))}">${esc(w.before(it.vsMove.minutes))}</span>`
+        : `<span class="badge b-aft" title="${esc(it.vsMove.moveLabel || '')} @ ${esc(dhm(it.vsMove.moveAt))}">${esc(w.after(it.vsMove.minutes))}</span>`) : '';
+    const title = it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title);
+    const syms = withSymbols ? (it.symbols || []).slice(0, 4).map((x) => `<span class="symtag" data-open="${esc(x)}">${esc(x)}</span>`).join('') : '';
+    const seen = it.capturedAt ? ` · ${esc(w.seen)} ${esc(dhm(it.capturedAt))}${it.lagMin !== null && it.lagMin !== undefined && it.lagMin > 0 ? ' (' + esc(w.lag(it.lagMin)) + ')' : ''}`
+                               : (it.capturedWhy ? ` · <span title="${esc(it.capturedWhy)}">${esc(w.seen)} —</span>` : '');
+    const e = it.enforcement;
+    const enf = e ? `<span class="badge ${e.status === 'ORDERED' ? 'b-bad' : e.status === 'CLOSED' ? 'b-off' : 'b-bef'}" `
+        + `title="${esc([w.enfLine(e), e.affectsCode ? w.enfAffects(e.affectsCode) : '', e.penalty ? w.enfPenalty(e.penalty) : '', (e.matched || []).join(', ')].filter(Boolean).join(' · '))}">`
+        + `⚖ ${esc(w.enfStatus[e.status] || e.status)}</span>` : '';
+    const enfLine = e ? `<div class="m">${esc(w.enfLine(e))}${e.affectsCode ? ' · ' + esc(w.enfAffects(e.affectsCode)) : ''}${e.penalty ? ' · ' + esc(w.enfPenalty(e.penalty)) : ''}</div>` : '';
+    const rf = it.redFlag ? `<span class="badge ${it.redFlag.severity === 'HIGH' ? 'b-bad' : it.redFlag.severity === 'CLOSED' ? 'b-off' : 'b-bef'}" `
+        + `title="${esc(w.flagLine(it.redFlag) + ' · ' + (w.flagSev[it.redFlag.severity] || '') + ' · ' + it.redFlag.limit)}">🚩 ${esc(it.redFlag.severity)}</span>` : '';
+    const fnd = it.finder ? `<span class="badge ${it.finder.label === 'EVENT' ? 'b-off' : 'b-med'}" `
+        + `title="${esc((it.finder.label === 'EVENT' ? w.agentEvent : w.agentChatter) + ' · ' + w.agentBy(it.finder.by) + ' · ' + (it.finder.why || []).join(' · '))}">`
+        + `${it.finder.label === 'EVENT' ? '◆' : '◇'} ${it.finder.score}</span>` : '';
+    const vote = withSymbols ? `<span class="vote" data-id="${esc(it.id)}" data-title="${esc(it.title)}">`
+        + `<button data-label="EVENT" title="${esc(w.useful)}">👍</button><button data-label="CHATTER" title="${esc(w.notUseful)}">👎</button></span>` : '';
+    return `<div class="ni">${syms}${rf}${fnd}${enf}${lvl}${linkBadge(v)}${rel}${vote}<div class="t">${title}</div>${enfLine}`
+      + `<div class="m">${esc(it.sourceName || it.source || '')} · ${esc(w.published)} <b>${esc(dhm(it.publishedAt))}</b>${seen}</div></div>`;
+  }
+  async function loadNews() {
+    if (!OPT.news && !$('split').classList.contains('newsonly')) return;
+    const w = W();
+    try {
+      const k = $('nKind').value;
+      const q = k === 'EVENT' ? '&only=EVENT' : k === 'REDFLAG' ? '&only=REDFLAG' : k ? '&kind=' + k : '';
+      const r = await fetch(`/api/stock-options/news-feed?hours=24&limit=150${q}`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      NEWS = await r.json();
+      const src = NEWS.sources || {};
+      $('nWhen').textContent = w.nWhen({ at: hm(NEWS.at), total: NEWS.total, shown: NEWS.shown, hours: NEWS.hours, marketOpen: NEWS.marketOpen,
+        every: src.mediaRefreshSec ? Math.round(src.mediaRefreshSec / 60) + ' min' : '—' });
+      const fl = src.filings || {};
+      $('nSrc').innerHTML = (src.media || []).map((m) => `<span class="${m.status === 'SILENT' ? 'bad' : ''}" title="${esc((m.why || '') + (m.lastNewItemAt ? ' · last new item ' + dhm(m.lastNewItemAt) : ''))}">${esc(m.name)}: ${esc(w.srcStatus[m.status] || m.status)}</span>`).join('')
+        + `<span class="${fl.lastError || !fl.lastOkAt ? 'bad' : ''}" title="${esc((fl.lastError || '') + ' ' + (fl.read || ''))}">${esc(w.nFilings(dhm(fl.lastOkAt)))}</span>`;
+      $('nList').innerHTML = NEWS.items && NEWS.items.length ? NEWS.items.map((it) => newsItem(it, true)).join('') : `<div class="ni mu">${esc(w.nEmpty)}</div>`;
+    } catch (e) {
+      NEWS = null;
+      $('nList').innerHTML = `<div class="ni" style="color:var(--loss)">${esc(w.nFail(e.message))}</div>`;
+    }
+  }
+  function newsView() {
+    const narrow = window.matchMedia('(max-width:1100px)').matches;
+    $('split').classList.toggle('nonews', !narrow && !OPT.news);
+    $('newsBtn').classList.toggle('on', narrow ? $('split').classList.contains('newsonly') : !!OPT.news);
+    $('newsBtn').setAttribute('aria-pressed', $('newsBtn').classList.contains('on') ? 'true' : 'false');
+  }
+
+  function schedule() {
+    if (TIMER) { clearInterval(TIMER); TIMER = null; }
+    const sec = Number(OPT.refresh) || 0;
+    /* Reloads the page's own view only — the sweep's pace is set on the server. */
+    if (sec > 0) TIMER = setInterval(() => { if (!document.hidden) load(); }, sec * 1000);
+  }
+
+  async function openChain(sym) {
+    const w = W();
+    $('dtitle').textContent = w.chainTitle(sym);
+    $('dwho').textContent = w.loading;
+    $('dlink').href = window.agLinks ? window.agLinks.stockUrl(sym) : `/stock.html?q=${encodeURIComponent(sym)}`;
+    /* The candle chart goes in first, above the chain, so the drawer opens on
+       "what has this been doing" before "what is it quoting right now". It is
+       mounted once and re-pointed on later opens — remounting on every open
+       would leak a chart instance per click. */
+    $('dbody').innerHTML = '<div class="dsec" id="agcSec"><div id="agcBox"></div></div>';
+    $('scrim').hidden = false; $('detail').hidden = false;
+    /* The line above replaced the drawer's contents, so the previous chart's
+       DOM is already gone — its Lightweight Charts instance is not. Dispose of
+       it explicitly before mounting the next one, or every open leaks a chart
+       and its resize observer. */
+    if (window.__agc) { try { window.__agc.destroy(); } catch (_) {} window.__agc = null; }
+    if (window.AGChart) window.__agc = AGChart.mount($('agcBox'), sym, { height: 360 });
+    try {
+      const c = await (await fetch(`/api/stock-options/chain?s=${encodeURIComponent(sym)}`, { cache: 'no-store' })).json();
+      const newsHtml = chainNews(sym, c);
+      if (!c.ok) {
+        $('dwho').textContent = c.reason === 'NOT_SWEPT' ? w.chainNotSwept : w.chainFailed;
+        $('dbody').insertAdjacentHTML('beforeend', newsHtml + `<div class="dsec" id="hist"><div class="ni mu">${esc(w.histLoad)}</div></div>`);
+        loadHistory(sym); return;
+      }
+      const t = new Date(c.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      $('dwho').textContent = w.chainWho({ spot: dash(c.spot), expiry: c.expiry, atm: dash(c.atmStrike), maxPain: dash(c.maxPain) }, t)
+        + (c.restored ? ' · ' + w.restoredNote : '')
+        + (c.flow ? ' · ' + w.flowWho({ ce: w.flow[c.flow.ce.state] || c.flow.ce.state, pe: w.flow[c.flow.pe.state] || c.flow.pe.state }) : '');
+      const h = w.chainCols;
+      const q = (l) => (l.bidQty == null && l.askQty == null ? '—' : `${big(l.bidQty)} : ${big(l.askQty)}`);
+      const tag = (l) => (l.flow ? `<div class="mu" style="font-size:.66rem">${esc(w.flowClass[l.flow] || l.flow)}</div>` : '');
+      const hc = w.hlCols;
+      const hlv = (x, hi) => (x ? `<span class="${hi ? 'up' : 'dn'}">${dash(hi ? x.high : x.low)}</span> <span class="mu" style="font-size:.68rem">${hm(hi ? x.highAt : x.lowAt)}</span>`
+        + (hi && x.x !== null && x.x >= 1.5 ? ` <b class="${x.lowCameFirst ? 'up' : 'mu'}" style="font-size:.68rem" title="${esc(x.lowCameFirst ? w.xCatch : w.xNoCatch)}">${x.x}X</b>` : '') : '—');
+      const cols13 = [...h.slice(0, 6), hc[0], hc[1], h[6], hc[2], hc[3], ...h.slice(7)];
+      $('dbody').insertAdjacentHTML('beforeend', timingHtml(c)
+        + `<table class="chain"><thead><tr>`
+        + cols13.map((x, i) => `<th${i === 8 ? ' style="text-align:center"' : ''}${i === 6 || i === 7 || i === 9 || i === 10 ? ` title="${esc(c.hlNote || '')}"` : ''}>${esc(x)}</th>`).join('') + `</tr></thead><tbody>`
+        + c.strikes.map((s) => `<tr class="${s.k === c.atmStrike ? 'atm' : ''}">`
+          + `<td>${big(s.ce.oi)}</td><td>${big(s.ce.oiChg)}</td><td>${big(s.ce.vol)}</td><td>${q(s.ce)}${tag(s.ce)}</td><td>${dash(s.ce.iv)}</td><td>${dash(s.ce.ltp)}${s.ce.cost ? `<div class="mu" style="font-size:.66rem">${rs(s.ce.cost)}</div>` : ''}</td>`
+          + `<td>${hlv(s.hl && s.hl.ce, true)}</td><td>${hlv(s.hl && s.hl.ce, false)}</td>`
+          + `<td class="k">${dash(s.k)}</td>`
+          + `<td>${hlv(s.hl && s.hl.pe, false)}</td><td>${hlv(s.hl && s.hl.pe, true)}</td>`
+          + `<td>${dash(s.pe.ltp)}${s.pe.cost ? `<div class="mu" style="font-size:.66rem">${rs(s.pe.cost)}</div>` : ''}</td><td>${dash(s.pe.iv)}</td><td>${q(s.pe)}${tag(s.pe)}</td><td>${big(s.pe.vol)}</td><td>${big(s.pe.oiChg)}</td><td>${big(s.pe.oi)}</td></tr>`).join('')
+        + `</tbody></table><div class="legend">${esc(w.chainLegend)} ${esc(c.hlNote || '')} ${esc(c.xNote || '')}</div>`
+        + newsHtml
+        + `<div class="dsec" id="hist"><div class="ni mu">${esc(w.histLoad)}</div></div>`);
+      loadHistory(sym);
+    } catch (e) { $('dwho').textContent = e.message; }
+  }
+  function timingHtml(c) {
+    const w = W(), t = c.timing || {}, reads = c.reads || [], p = c.sincePrevRead || {};
+    const last = reads.length ? reads[reads.length - 1].at : c.at;
+    const prev = reads.length > 1 ? reads[reads.length - 2].at : null;
+    const next = DATA && DATA.marketOpen && DATA.roundMin ? hm(last + DATA.roundMin * 60000) : w.closedNext;
+    const bm = c.biggestMove;
+    const kv = (k, v) => `<div><b>${esc(k)}</b>${v}</div>`;
+    return `<div class="dsec"><h3>${esc(w.dTiming)}</h3><div class="kv">`
+      + kv(w.lastRead, hm(last)) + kv(w.prevRead, hm(prev))
+      + kv(w.gap, prev ? esc(w.minApart(Math.round((last - prev) / 60000))) : '—')
+      + kv(w.nextRead, esc(next)) + kv(w.readsToday, dash(reads.length, 0)) + kv(w.firstRead, reads.length ? hm(reads[0].at) : '—')
+      + `</div><h3>${esc(w.sinceTitle)}</h3><div class="kv">`
+      + (p.available && p.sameAtm
+          ? kv(w.callPrice, sgn(p.ceLtpPct)) + kv(w.putPrice, sgn(p.peLtpPct)) + kv(w.ivPts, sgn(p.ivPts, '')) + kv(w.gap, esc(w.minApart(p.minutes ?? '—')))
+          : kv('—', esc(p.why || w.notComparable)))
+      + kv(w.xTitle, c.bestX && c.bestX.x !== null
+          ? `<b class="${c.bestX.lowCameFirst ? 'up' : 'mu'}">${c.bestX.x}X</b> ${esc(c.bestX.side)} ${dash(c.bestX.strike)} <span class="mu">${dash(c.bestX.low)} → ${dash(c.bestX.high)} · ${esc(c.bestX.lowCameFirst ? w.xCatch : w.xNoCatch)}</span>`
+          : `<span class="mu">${esc(w.xNone)}</span>`)
+      + kv(w.costTitle, c.cost && c.cost.lot
+          ? `C ${rs(c.cost.ce)} · P ${rs(c.cost.pe)} <span class="mu">· ${esc(w.lotWord(c.cost.lot.toLocaleString('en-IN')))}</span>`
+          : `<span class="mu">${esc(w.noLot)}</span>`)
+      + kv(w.tradedValue, c.tradedValue && c.tradedValue.ce !== null
+          ? `${esc(w.tradedCe)} ${rs(c.tradedValue.ce)} · ${esc(w.tradedPe)} ${rs(c.tradedValue.pe)}`
+          : '<span class="mu">—</span>')
+      + kv(w.biggest, bm ? `${esc(bm.side)} ${dash(bm.strike)} ${sgn(bm.pct)} <span class="mu">(${dash(bm.from)} → ${dash(bm.to)}, ${hm(bm.fromAt)} → ${hm(bm.at)})</span>` : esc(w.noBiggest))
+      + `</div>`
+      + (reads.length ? `<details style="margin-top:8px"><summary>${esc(w.readsTitle(reads.length))}</summary><table class="chain" style="margin-top:6px"><thead><tr>`
+          + w.readsCols.map((x) => `<th>${esc(x)}</th>`).join('') + `</tr></thead><tbody>`
+          + reads.slice().reverse().map((x) => `<tr><td>${hm(x.at)}${x.restored ? '*' : ''}</td><td>${dash(x.spot)}</td><td>${dash(x.atm)}</td><td>${dash(x.ce)}</td><td>${dash(x.pe)}</td><td>${dash(x.atmIv)}</td></tr>`).join('')
+          + `</tbody></table></details>` : '')
+      + `</div>`;
+  }
+  function chainNews(sym, c) {
+    const w = W(), n = c.news;
+    if (!n) return `<div class="dsec"><h3>${esc(w.newsTitle(sym, '—'))}</h3><div class="ni" style="color:var(--loss)">${esc(w.nFail(c.newsError || 'unavailable'))}</div></div>`;
+    const moves = (n.moves || []).length
+      ? (n.moves || []).map((m) => `<div class="ni mu">${esc(dhm(m.at))} · ${esc(m.label || m.kind)}</div>`).join('')
+      : `<div class="ni mu">${esc(w.noMoves)}</div>`;
+    return `<div class="dsec"><h3>${esc(w.newsTitle(sym, n.count))}${n.enforcement ? ` <span class="fs" style="font-size:.78rem">⚖ ${esc(w.enfCount(n.enforcement))}</span>` : ''}</h3>`
+      + (n.items.length ? n.items.map((it) => newsItem(it, false)).join('') : `<div class="ni mu">${esc(w.newsNone)}</div>`)
+      + `<details style="margin-top:6px"><summary>${esc(w.movesTitle)}</summary>${moves}<div class="legend">${esc(n.rule || '')}</div></details>`
+      + `<div class="legend">${w.nLegend} ${n.enforcement ? w.enfLegend : ''}</div></div>`;
+  }
+  /* THE SAVED HISTORY (docs/175): the ledger on disk, not the live feeds. It is the only
+     place an NSE filing from an earlier day still exists. */
+  async function loadHistory(sym) {
+    const w = W(), box = document.getElementById('hist');
+    if (!box) return;
+    try {
+      const r = await fetch(`/api/stock-news/history?s=${encodeURIComponent(sym)}&days=60`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const h = await r.json();
+      if (!h.ok) throw new Error(h.error || 'not ok');
+      const rows = h.rows.map((x) => {
+        const lvl = x.verification && x.verification.level === 'OFFICIAL'
+          ? `<span class="badge b-off">${esc(w.official)}</span>` : `<span class="badge b-med">${esc(w.media)}</span>`;
+        const link = x.verification && x.verification.linkMatches === true ? `<span class="badge b-off">${esc(w.linkOk)}</span>`
+          : x.verification && x.verification.linkMatches === false ? `<span class="badge b-bad">${esc(w.linkBad)}</span>`
+          : `<span class="badge b-med">${esc(w.linkNone)}</span>`;
+        const e = x.enforcement ? `<span class="badge ${x.enforcement.status === 'ORDERED' ? 'b-bad' : x.enforcement.status === 'CLOSED' ? 'b-off' : 'b-bef'}" `
+          + `title="${esc((x.enforcement.authorities || []).map((id) => w.enfAuth[id] || id).join(' + '))} · ${esc(w.enfKind[x.enforcement.kind] || x.enforcement.kind)}${x.enforcement.penalty ? ' · ' + esc(w.enfPenalty(x.enforcement.penalty)) : ''}">`
+          + `⚖ ${esc(w.enfStatus[x.enforcement.status] || x.enforcement.status)}</span>` : '';
+        const t = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>` : esc(x.title);
+        return `<div class="ni">${e}${lvl}${link}<div class="t">${t}</div>`
+          + `<div class="m">${esc(x.sourceName || x.source || '')} · ${esc(w.published)} <b>${esc(dhm(x.publishedAt))}</b>`
+          + ` · <span${x.firstSeenIsArchive ? ` title="${esc(w.histArchive)}"` : ''}>${esc(x.day)}${x.firstSeenIsArchive ? ' *' : ''}</span></div></div>`;
+      }).join('');
+      box.innerHTML = `<h3>${esc(w.histTitle(h.count, h.days))}</h3>`
+        + (h.count ? rows : `<div class="ni mu">${esc(w.histEmpty(h.days))}</div>`)
+        + (h.missingDays && h.missingDays.length ? `<div class="legend">${esc(w.histMissing(h.missingDays.length, h.days))}</div>` : '');
+    } catch (e) {
+      box.innerHTML = `<div class="ni" style="color:var(--loss)">${esc(W().histFail(e.message))}</div>`;
+    }
+  }
+  function closeChain() { $('scrim').hidden = true; $('detail').hidden = true; }
+
+  function applySetting() {
+    OPT = { lang: $('optLang').value, cols: $('optCols').value, refresh: Number($('optRefresh').value),
+            stale: Number($('optStale').value), big: Number($('optBig').value), news: OPT.news };
+    if (!cols().includes(sortKey)) { sortKey = 'symbol'; sortDir = 1; }
+    save_(); words(); head(); header(); render(); schedule();
+  }
+
+  $('head').addEventListener('click', (e) => {
+    const th = e.target.closest('th'); if (!th) return;
+    const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : (k === 'symbol' ? 1 : -1); sortKey = k; head(); render();
+  });
+  $('rows').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-s]'); if (tr) openChain(tr.dataset.s); });
+  $('q').addEventListener('input', render);
+  $('sector').addEventListener('change', render);
+  $('show').addEventListener('change', render);
+  $('refresh').addEventListener('click', load);
+  $('setupBtn').addEventListener('click', () => {
+    const open = $('setup').hidden; $('setup').hidden = !open;
+    $('setupBtn').classList.toggle('on', open); $('setupBtn').setAttribute('aria-expanded', String(open));
+  });
+  ['optLang', 'optCols', 'optRefresh', 'optBig'].forEach((id) => $(id).addEventListener('change', applySetting));
+  $('optStale').addEventListener('change', () => { applySetting(); load(); });
+  $('optReset').addEventListener('click', () => { OPT = { ...DEFAULTS }; save_(); words(); head(); schedule(); load(); });
+  $('dclose').addEventListener('click', closeChain);
+  $('newsBtn').addEventListener('click', () => {
+    if (window.matchMedia('(max-width:1100px)').matches) $('split').classList.toggle('newsonly');
+    else { OPT = { ...OPT, news: !OPT.news }; save_(); }
+    newsView(); loadNews();
+  });
+  $('nKind').addEventListener('change', loadNews);
+  /* one click teaches the agent; the answer is appended to data/news-labels.jsonl */
+  $('nList').addEventListener('click', async (e) => {
+    const b = e.target.closest('.vote button'); if (!b) return;
+    const box = b.closest('.vote'); const w = W();
+    try {
+      const r = await fetch('/api/news-finder/label', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: box.dataset.id, label: b.dataset.label, title: box.dataset.title }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'not ok');
+      box.innerHTML = `<span class="mu" style="font-size:.7rem">${esc(w.labelled(b.dataset.label))} · ${esc(w.labelThanks(j.yours))}</span>`;
+    } catch (err) { box.innerHTML = `<span style="color:var(--loss);font-size:.7rem">${esc(W().labelFail(err.message))}</span>`; }
+  });
+  $('nList').addEventListener('click', (e) => { const t = e.target.closest('[data-open]'); if (t) openChain(t.dataset.open); });
+  $('dbody').addEventListener('click', (e) => { const t = e.target.closest('[data-open]'); if (t) openChain(t.dataset.open); });
+  window.addEventListener('resize', newsView);
+  /* the news panel refreshes on its own every 2 minutes, whatever the table setting — news arrives with the market closed too */
+  setInterval(() => { if (!document.hidden) loadNews(); }, 120000);
+  $('scrim').addEventListener('click', closeChain);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChain(); });
+  const params = new URLSearchParams(location.search);
+  const qs = params.get('q'); if (qs) $('q').value = qs.toUpperCase();
+  /* ?lang=gu and ?setup=1 open the page that way for this visit, without changing
+     what this browser remembers — so a shared link shows what the sender saw. */
+  if (params.get('lang') === 'gu' || params.get('lang') === 'en') OPT = { ...OPT, lang: params.get('lang') };
+  if (params.get('setup') === '1') { $('setup').hidden = false; $('setupBtn').classList.add('on'); $('setupBtn').setAttribute('aria-expanded', 'true'); }
+
+  words();
+  head();
+  newsView();
+  load();
+  loadNews();
+  schedule();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

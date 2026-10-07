@@ -59,14 +59,23 @@ const REQUIRE_RX = /require\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g;
 const untrackedEdges = [];
 const danglingEdges = [];
 
+/* INSTALLERS: FILES WHOSE require() TEXT IS DESTINED FOR server.js.
+   A tools/<name>-install.js carries a hunk of code as a string and inserts it into
+   server.js; the require('./...') lines inside that hunk are written for server.js's
+   directory, not for tools/. Scanned from tools/ they "resolve to NOTHING" — a false
+   alarm measured on 2026-10-07. Resolving them from where they will actually run keeps
+   the check WORKING: if a hunk ever names a module that is missing or untracked, this
+   still fails. (Matched by the naming rule, not by name, so this file names no module.) */
+const INSTALLER = /^tools\/[^/]+-install\.js$/;
+
 for (const file of sources) {
   const code = stripComments(fs.readFileSync(path.join(ROOT, file), 'utf8'));
-  const dir = path.posix.dirname(file);
+  const dir = INSTALLER.test(file) ? '' : path.posix.dirname(file);           // '' = the repository root
   let m;
   REQUIRE_RX.lastIndex = 0;
   while ((m = REQUIRE_RX.exec(code))) {
     const spec = m[1];
-    const base = path.posix.normalize(`${dir}/${spec}`).replace(/^\.\//, '');
+    const base = (dir ? path.posix.normalize(`${dir}/${spec}`) : path.posix.normalize(spec)).replace(/^\.\//, '');
     const candidates = [base, `${base}.js`, `${base}.json`, `${base}/index.js`];
 
     const inGit = candidates.some((c) => tracked.has(c));

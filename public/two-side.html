@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Two-Side Buy Data Manager | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1780px;margin:0 auto;padding:22px 18px 42px}
+    @media (min-width:1900px){ main{ max-width:2200px; } html{ font-size:19px; } }
+    @media (min-width:2400px){ main{ max-width:2400px; } html{ font-size:21px; } }
+    h1{margin:0;font-size:1.5rem;font-weight:950}
+    h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:20px 0 9px;font-weight:900}
+    .sub{margin-top:5px;color:var(--muted);font-size:.86rem;max-width:95ch;line-height:1.55}
+    .card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;min-width:0}
+    .flt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+    .flt label{display:block;font-size:.66rem;color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:.05em}
+    .flt input,.flt select{width:100%;margin-top:4px;background:var(--panel);border:1px solid rgba(91,156,255,.34);color:var(--text);border-radius:7px;padding:6px 8px;font-family:ui-monospace,Menlo,monospace;font-size:.82rem}
+    .flt .chk{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:.78rem;color:var(--text);text-transform:none;letter-spacing:0;font-weight:700}
+    .flt .chk input{width:auto;margin:0}
+    .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    button{border:1px solid rgba(91,156,255,.34);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.82rem}
+    button.pri{background:var(--panel);border-color:var(--blue)}
+    .sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+    @media (max-width:1000px){ .sum{grid-template-columns:repeat(2,1fr)} }
+    .k{font-size:.64rem;color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:.06em}
+    .v{font-size:1.05rem;font-weight:900;margin-top:4px;font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+    .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
+    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    table{width:100%;border-collapse:collapse;font-size:.78rem}
+    th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+    th{font-size:.62rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:900;cursor:pointer;position:sticky;top:0;background:var(--panel)}
+    th:first-child,td:first-child{text-align:left}
+    td.l{text-align:left;white-space:normal;max-width:280px}
+    .chip{display:inline-block;font-size:.64rem;font-weight:900;padding:1px 6px;border-radius:5px;background:var(--bg2);border:1px solid var(--line);margin:1px 2px 1px 0}
+    .chip.red{color:var(--red);border-color:rgba(255,77,109,.4)}.chip.grn{color:var(--green)}
+    .note{font-size:.74rem;color:var(--muted);line-height:1.55;margin-top:6px}
+    a{color:var(--blue)}
+  </style>
+</head>
+<body  data-workspace="options">
+<main>
+  <h1>⚖️ Two-Side Buy · Data Manager</h1>
+  <div class="sub">210 F&amp;O stocks માં ATM CE + PE (અથવા 1 strike દૂરનું strangle) બંને ખરીદવા માટે filter. Entry = બંનેનો <b>ask</b>, exit = બંનેનો <b>bid</b>, 1 lot ના charges સાથે. નીચે એ જ filter જૂના દિવસો પર ચલાવીને એનું પરિણામ પણ દેખાય છે. <b>કોઈ ખરીદ/વેચાણ સલાહ નથી.</b></div>
+
+  <div class="flt card" id="flt">
+    <div><label>Max spread %</label><input type="number" step="0.1" id="f_sp" value="2"></div>
+    <div><label>Max breakeven %</label><input type="number" step="0.1" id="f_be" value="3"></div>
+    <div><label>Min open gap % (±)</label><input type="number" step="0.1" id="f_gap" value="0"></div>
+    <div><label>Min move so far % (±)</label><input type="number" step="0.1" id="f_mv" value="0"></div>
+    <div><label>Max મૂડી ₹ (1 lot)</label><input type="number" step="1000" id="f_cap" value="0"></div>
+    <div><label>Min ATM volume (contracts)</label><input type="number" step="100" id="f_vol" value="500"></div>
+    <div><label>Min lots at top of book</label><input type="number" step="1" id="f_depth" value="1"></div>
+    <div><label>Max IV ફેરફાર (points)</label><input type="number" step="0.5" id="f_iv" value=""></div>
+    <div><label>Sort</label><select id="f_sort">
+      <option value="rangePct">દિવસની ચાલ %</option><option value="spreadPct">Spread % (ઓછો પહેલાં)</option><option value="breakevenPct">Breakeven % (ઓછો પહેલાં)</option>
+      <option value="sinceOpenPct">Open થી P&amp;L %</option><option value="gapAbs">Gap % (મોટો પહેલાં)</option><option value="atmVolContracts">Volume</option></select></div>
+    <div><label class="chk"><input type="checkbox" id="f_evt"> ફક્ત ઘટના વાળા</label><label class="chk"><input type="checkbox" id="f_ban"> ban વાળા કાઢો</label></div>
+  </div>
+  <div class="bar"><button class="pri" id="apply">Filter લાગુ કરો</button><button id="reset">Reset</button><button id="save">Preset સેવ</button><select id="presets" style="background:var(--panel);color:var(--text);border:1px solid rgba(91,156,255,.34);border-radius:8px;padding:6px"><option value="">— preset —</option></select><button id="csv">CSV</button><span class="muted" id="upd">—</span></div>
+
+  <h2>આજનું ચિત્ર</h2>
+  <div class="sum" id="sum"></div>
+
+  <h2>Filter પછીના stocks</h2>
+  <div class="tw"><table><thead><tr id="hdr">
+    <th data-s="symbol">Stock</th><th data-s="spot">Spot</th><th data-s="gapAbs">Gap %</th><th data-s="movePct">Move %</th><th data-s="rangePct">Range %</th>
+    <th data-s="atm">ATM</th><th data-s="cost">CE+PE ask</th><th data-s="capital">મૂડી</th><th data-s="spreadPct">Spread %</th><th data-s="breakevenPct">Breakeven %</th>
+    <th data-s="impliedMovePct">Premium/Spot %</th><th data-s="ivChg">IV ફેરફાર</th><th data-s="atmVolContracts">ATM vol</th><th data-s="lotsAtTop">Depth lots</th>
+    <th data-s="sinceOpenPct">Open થી %</th><th>Strangle</th><th>ઘટના</th>
+  </tr></thead><tbody id="tb"><tr><td colspan="17" class="muted">loading…</td></tr></tbody></table></div>
+
+  <h2>આ filter જૂના દિવસો પર (back-test)</h2>
+  <div class="card">
+    <div class="flt" style="margin-top:0">
+      <div><label>પ્રકાર</label><select id="b_kind"><option value="straddle">Straddle (ATM)</option><option value="strangle">Strangle (1 OTM)</option></select></div>
+      <div><label>Entry સમય</label><input id="b_entry" value="09:15"></div>
+      <div><label>Target % (બંને legs)</label><input type="number" id="b_tp" value="15"></div>
+      <div><label>Stop %</label><input type="number" id="b_sl" value="10"></div>
+      <div><label>Max hold (મિનિટ)</label><input type="number" id="b_hold" value="120"></div>
+    </div>
+    <div class="bar"><button class="pri" id="runbt">Back-test ચલાવો</button><span class="note" style="margin:0">ઉપરના spread, gap, move અને મૂડી filter પણ અહીં લાગુ થાય છે.</span></div>
+    <div id="bt" class="note"></div>
+  </div>
+  <h2>નોંધ</h2><div class="note" id="notes"></div>
+</main>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script>
+(function(){
+  var DATA=null, sortKey='rangePct', view=[];
+  var F=['f_sp','f_be','f_gap','f_mv','f_cap','f_vol','f_depth','f_iv','f_sort','f_evt','f_ban','b_kind','b_entry','b_tp','b_sl','b_hold'];
+  var DEF={}; F.forEach(function(id){ var e=document.getElementById(id); DEF[id]=e.type==='checkbox'?e.checked:e.value; });
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function f(n,d){ return n==null||!isFinite(n)?'—':Number(n).toFixed(d==null?2:d); }
+  function inr(n){ return n==null||!isFinite(n)?'—':(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN'); }
+  function val(id){ var e=document.getElementById(id); if(e.type==='checkbox') return e.checked; var v=e.value; return v===''?null:(isNaN(+v)?v:+v); }
+  function state(){ var o={}; F.forEach(function(id){ o[id]=val(id); }); return o; }
+  function setState(o){ F.forEach(function(id){ if(!(id in o)) return; var e=document.getElementById(id); if(e.type==='checkbox') e.checked=!!o[id]; else e.value=o[id]==null?'':o[id]; }); }
+  function presets(){ try{ return JSON.parse(localStorage.getItem('twoside.presets')||'{}'); }catch(_){ return {}; } }
+  function paintPresets(){ var p=presets(), s=document.getElementById('presets'); s.innerHTML='<option value="">— preset —</option>'+Object.keys(p).map(function(k){return '<option>'+esc(k)+'</option>';}).join(''); }
+  try{ var last=JSON.parse(localStorage.getItem('twoside.last')||'null'); if(last) setState(last); }catch(_){}
+
+  function applyF(){
+    if(!DATA) return;
+    var s=state(); try{ localStorage.setItem('twoside.last',JSON.stringify(s)); }catch(_){}
+    view=DATA.rows.filter(function(r){
+      if(r.noQuote) return false;
+      if(s.f_sp!=null && !(r.spreadPct<=s.f_sp)) return false;
+      if(s.f_be!=null && !(r.breakevenPct<=s.f_be)) return false;
+      if(s.f_gap && !(r.gapPct!=null && Math.abs(r.gapPct)>=s.f_gap)) return false;
+      if(s.f_mv && !(r.movePct!=null && Math.abs(r.movePct)>=s.f_mv)) return false;
+      if(s.f_cap && !(r.capital<=s.f_cap)) return false;
+      if(s.f_vol && !(r.atmVolContracts>=s.f_vol)) return false;
+      if(s.f_depth && !(r.lotsAtTop>=s.f_depth)) return false;
+      if(s.f_iv!=null && s.f_iv!=='' && !(r.ivChg!=null && r.ivChg<=s.f_iv)) return false;
+      if(s.f_evt && !r.event) return false;
+      if(s.f_ban && r.inBan) return false;
+      return true;
+    });
+    view.forEach(function(r){ r.gapAbs=r.gapPct==null?null:Math.abs(r.gapPct); });
+    var k=s.f_sort||sortKey, asc=(k==='spreadPct'||k==='breakevenPct');
+    view.sort(function(a,b){ var x=a[k],y=b[k]; if(x==null) return 1; if(y==null) return -1; if(typeof x==='string') return x.localeCompare(y); return asc?x-y:y-x; });
+    render();
+  }
+  function render(){
+    var R=DATA.rows.filter(function(r){return !r.noQuote;});
+    var q=function(a,p){ a=a.filter(function(x){return x!=null&&isFinite(x);}).sort(function(x,y){return x-y;}); return a.length?a[Math.floor(p*(a.length-1))]:null; };
+    document.getElementById('sum').innerHTML=[
+      ['Session',DATA.day+(DATA.previous?' (prev '+DATA.previous+')':'')],['Stocks',DATA.count+' / '+DATA.total+' · filter પછી '+view.length],
+      ['Spread median',f(q(R.map(function(r){return r.spreadPct;}),.5))+'%'],['Breakeven median',f(q(R.map(function(r){return r.breakevenPct;}),.5))+'%'],
+      ['2%+ ચાલેલા stocks',R.filter(function(r){return r.rangePct>=2;}).length+' (3%+: '+R.filter(function(r){return r.rangePct>=3;}).length+')'],
+      ['Open થી ખરીદી નફામાં',R.filter(function(r){return r.sinceOpenPct>0;}).length+' / '+R.filter(function(r){return r.sinceOpenPct!=null;}).length]
+    ].map(function(x){return '<div class="card"><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1])+'</div></div>';}).join('');
+    document.getElementById('tb').innerHTML=view.map(function(r){
+      var ev=[];
+      if(r.inBan) ev.push('<span class="chip red">ban</span>'); if(r.banEntered) ev.push('<span class="chip red">ban માં નવો</span>'); if(r.banExited) ev.push('<span class="chip grn">ban માંથી બહાર</span>');
+      if(r.filings) ev.push('<span class="chip" title="'+esc(r.lastFiling&&r.lastFiling.subject)+'">'+r.filings+' filing · '+esc(r.lastFiling&&r.lastFiling.time)+'</span>');
+      if(r.deals) ev.push('<span class="chip">'+r.deals+' deal</span>');
+      if(r.research) ev.push('<span class="chip" title="'+esc(r.lastResearch&&(r.lastResearch.broker+' '+r.lastResearch.rating+' '+r.lastResearch.target))+'">'+r.research+' report</span>');
+      return '<tr><td><b><a href="/stock.html?q='+encodeURIComponent(r.symbol)+'">'+esc(r.symbol)+'</a></b> <span class="muted" style="font-size:.66rem">'+esc(r.readAt)+'</span></td>'
+        +'<td>'+f(r.spot)+'</td><td class="'+(r.gapPct>0?'ok':r.gapPct<0?'bad':'')+'">'+f(r.gapPct)+'</td><td class="'+(r.movePct>0?'ok':r.movePct<0?'bad':'')+'">'+f(r.movePct)+'</td><td><b>'+f(r.rangePct)+'</b></td>'
+        +'<td>'+esc(r.atm)+'</td><td title="CE '+r.ceAsk+' + PE '+r.peAsk+'">'+f(r.cost)+'</td><td>'+inr(r.capital)+'</td>'
+        +'<td class="'+(r.spreadPct<=2?'ok':r.spreadPct>8?'bad':'warn')+'">'+f(r.spreadPct)+'</td><td>'+f(r.breakevenPct)+'</td><td>'+f(r.impliedMovePct)+'</td>'
+        +'<td class="'+(r.ivChg>0?'warn':'')+'">'+f(r.ivChg,1)+'</td><td>'+esc(r.atmVolContracts)+'</td><td>'+esc(r.lotsAtTop)+'</td>'
+        +'<td class="'+(r.sinceOpenPct>0?'ok':'bad')+'">'+f(r.sinceOpenPct,1)+'</td>'
+        +'<td>'+(r.strangle?r.strangle.ce+'/'+r.strangle.pe+' · '+inr(r.strangle.capital)+' · '+f(r.strangle.spreadPct)+'%':'—')+'</td><td class="l">'+(ev.join(' ')||'<span class="muted">—</span>')+'</td></tr>';
+    }).join('')||'<tr><td colspan="17" class="muted">આ filter માં કોઈ stock નથી</td></tr>';
+    document.getElementById('notes').innerHTML=DATA.notes.map(esc).join(' · ')+(DATA.ban?' · ban ('+esc(DATA.ban.tradeDate)+'): '+esc(DATA.ban.symbols.join(', ')):'')+(DATA.missing.length?' · data નથી: '+esc(DATA.missing.map(function(m){return m.symbol;}).join(', ')):'')
+      +'<br>Breakeven % = (ask − bid) ÷ ask + charges ÷ મૂડી. Premium/Spot % = straddle ની કિંમત spot ના કેટલા % છે, એટલે expiry સુધીમાં stock ને આશરે એટલો ચાલવું પડે.';
+    document.getElementById('upd').textContent='છેલ્લો read '+(R[0]?R[0].readAt:'—');
+  }
+  function load(fresh){ fetch('/api/two-side/screen'+(fresh?'?fresh=1':'')).then(function(r){return r.json();}).then(function(j){ if(!j.ok){ document.getElementById('tb').innerHTML='<tr><td colspan="17" class="bad">'+esc(j.error)+'</td></tr>'; return; } DATA=j; applyF(); }); }
+  function runBt(){
+    var s=state(), p=new URLSearchParams({kind:s.b_kind,entry:s.b_entry||'09:15',tp:s.b_tp||0,sl:s.b_sl||0,maxHold:s.b_hold||0,maxSpread:s.f_sp||0,minGap:s.f_gap||0,minMove:s.f_mv||0,maxCapital:s.f_cap||0});
+    document.getElementById('bt').textContent='ચાલે છે…';
+    fetch('/api/two-side/backtest?'+p).then(function(r){return r.json();}).then(function(b){
+      if(!b.ok){ document.getElementById('bt').textContent=b.error; return; }
+      var h='<div class="sum" style="margin-top:8px">'+[['દિવસો',b.daysUsed.join(', ')||'—'],['Trades',b.trades],['નફાવાળા',b.winPct==null?'—':b.winPct+'%'],['કુલ P&L (1 lot દરેક)',inr(b.netPnl)],['સરેરાશ / median %',f(b.avgPct,1)+' / '+f(b.medianPct,1)],['બહાર નીકળ્યા',Object.keys(b.byExit).map(function(k){return k+' '+b.byExit[k];}).join(', ')]]
+        .map(function(x){return '<div class="card"><div class="k">'+x[0]+'</div><div class="v" style="font-size:.9rem">'+esc(x[1])+'</div></div>';}).join('')+'</div>';
+      if(b.caution) h+='<div class="note warn">⚠ '+esc(b.caution)+'</div>';
+      h+='<div class="note">સૌથી સારા: '+b.top.map(function(t){return esc(t.day.slice(5)+' '+t.symbol+' '+t.strikes+' '+t.pct+'% ('+t.why+')');}).join(' · ')+'</div>';
+      h+='<div class="note">સૌથી ખરાબ: '+b.worst.map(function(t){return esc(t.day.slice(5)+' '+t.symbol+' '+t.pct+'%');}).join(' · ')+'</div>';
+      document.getElementById('bt').innerHTML=h;
+    });
+  }
+  document.getElementById('apply').onclick=applyF;
+  document.getElementById('runbt').onclick=runBt;
+  document.getElementById('reset').onclick=function(){ setState(DEF); applyF(); };
+  document.getElementById('save').onclick=function(){ var name='preset '+(Object.keys(presets()).length+1); var p=presets(); p[name]=state(); try{ localStorage.setItem('twoside.presets',JSON.stringify(p)); }catch(_){} paintPresets(); document.getElementById('presets').value=name; };
+  document.getElementById('presets').onchange=function(){ var p=presets()[this.value]; if(p){ setState(p); applyF(); } };
+  document.getElementById('hdr').onclick=function(e){ var th=e.target.closest('th[data-s]'); if(!th) return; var s=document.getElementById('f_sort'); var k=th.getAttribute('data-s'); if(![].some.call(s.options,function(o){return o.value===k;})){ var o=document.createElement('option'); o.value=k; o.textContent=k; s.appendChild(o); } s.value=k; applyF(); };
+  document.getElementById('csv').onclick=function(){
+    var cols=['symbol','spot','gapPct','movePct','rangePct','atm','ceAsk','peAsk','ceBid','peBid','cost','capital','spreadPct','breakevenPct','impliedMovePct','atmIv','ivChg','atmVolContracts','lotsAtTop','sinceOpenPct','inBan','filings','deals','research'];
+    var lines=[cols.join(',')].concat(view.map(function(r){ return cols.map(function(c){ var v=r[c]; return v==null?'':String(v).replace(/,/g,' '); }).join(','); }));
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'})); a.download='two-side-'+(DATA?DATA.day:'')+'.csv'; a.click();
+  };
+  paintPresets(); load(false); setInterval(function(){ load(true); }, 120000);
+})();
+</script>
+</body>
+</html>

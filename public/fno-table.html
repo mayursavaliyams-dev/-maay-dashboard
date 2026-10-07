@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>F&amp;O Table 210 | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:none;margin:0 auto;padding:18px 14px 42px}
+    h1{margin:0;font-size:1.4rem;font-weight:950}
+    .sub{margin-top:5px;color:var(--muted);font-size:.84rem;max-width:110ch;line-height:1.55}
+    .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+    button,select,input{border:1px solid rgba(91,156,255,.34);background:var(--panel);color:var(--text);border-radius:8px;padding:6px 10px;font-weight:700;font-family:inherit;font-size:.82rem}
+    button{cursor:pointer}
+    .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+    .bar .seg button.on{background:var(--blue);border-color:var(--blue)}
+    .sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px}
+    .k{font-size:.64rem;color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:.06em}
+    .v{font-size:1.02rem;font-weight:900;margin-top:2px;font-family:ui-monospace,Menlo,monospace}
+    .up{color:var(--green)}.dn{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
+    .tw{overflow-x:auto;overflow-y:visible;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    table{width:100%;border-collapse:collapse;font-size:.8rem}
+    th,td{padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+    th{position:sticky;top:0;background:var(--panel);font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:900;cursor:pointer;user-select:none;text-align:right;z-index:2}
+    th.l,td.l{text-align:left}
+    th .ar{opacity:.5}
+    td{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+    td.l{font-family:inherit}
+    tr.row{cursor:pointer}
+    tr.row:hover td{background:rgba(91,156,255,.06)}
+    tr.open td{background:rgba(91,156,255,.09)}
+    .sym{font-weight:900}.exch{font-size:.62rem;color:var(--muted);margin-left:5px}
+    .sc{display:inline-block;min-width:28px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:900}
+    .s9{background:rgba(34,197,94,.22);color:var(--gain)}.s7{background:rgba(234,179,8,.2);color:var(--warn)}.s4{background:rgba(91,156,255,.14);color:var(--blue)}.s1{background:var(--bg2);color:var(--muted)}
+    .chip{display:inline-block;font-size:.62rem;font-weight:900;padding:1px 6px;border-radius:5px;margin-left:4px}
+    .chip.ban{background:rgba(255,77,109,.16);color:var(--red);border:1px solid rgba(255,77,109,.4)}
+    .chain td{background:rgba(0,0,0,.18);padding:10px 12px}
+    .chain table{font-size:.76rem;width:auto;min-width:720px}
+    .chain th{position:static;cursor:default}
+    .chains{display:flex;gap:18px;flex-wrap:wrap}
+    .note{font-size:.74rem;color:var(--muted);line-height:1.55;margin-top:10px}
+  </style>
+</head>
+<body  data-workspace="options">
+<main>
+  <div class="top">
+    <div>
+      <h1>▤ F&amp;O Table 210</h1>
+      <div class="sub">બધા F&amp;O સ્ટોક એક ટેબલમાં — ભાવ, Volume, <b>OI અને OI ફેરફાર</b>, PCR, IV, Bid/Ask, ban અને <b>સ્કોર 1–10 + દિશા</b>. કોઈ પણ કોલમ દબાવો એટલે ક્રમ બદલાશે. સ્ટોકની હરોળ દબાવો એટલે 6 CALL + 6 PUT ખૂલશે. <b>કોઈ ખરીદ/વેચાણ સલાહ નથી.</b></div>
+    </div>
+    <div><span class="muted mono" id="upd">—</span> <button id="ref">તાજું કરો</button></div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="bar">
+    <select id="wl" title="Watchlist"><option value="">બધા F&amp;O સ્ટોક</option></select>
+    <input id="q" placeholder="સ્ટોક શોધો…" style="width:170px">
+    <span class="seg" id="seg">
+      <button data-f="all" class="on">બધા</button>
+      <button data-f="up">વધ્યા (+)</button>
+      <button data-f="dn">ઘટ્યા (−)</button>
+      <button data-f="hi">સ્કોર 7+</button>
+      <button data-f="ban">Ban</button>
+    </span>
+    <label class="muted" style="font-size:.78rem"><input type="checkbox" id="auto" checked style="padding:0"> દર 60 સેકન્ડે તાજું</label>
+  </div>
+  <div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="tb"><tr><td class="l muted" colspan="30">loading…</td></tr></tbody></table></div>
+  <div class="note" id="notes"></div>
+</main>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script>
+(function(){
+  const COLS = [
+    ['score','સ્કોર',0],['dir','દિશા',0],['symbol','Stock',1],['ltp','LTP',0],['chg','Change',0],['chgPct','Change %',0],
+    ['open','Open',0],['high','High',0],['low','Low',0],['prevClose','Prev Close',0],['volume','Volume',0],['volRatio','Vol × avg',0],
+    ['oiAll','OI',0],['oiAllChg','OI ફેરફાર',0],['oiAllChgPct','OI ફેરફાર %',0],['totOi','Opt OI (નજીકની expiry)',0],['oiChgPct','Opt OI ફેરફાર %',0],['ceOiChg','CE OI ફેરફાર',0],['peOiChg','PE OI ફેરફાર',0],['pcr','PCR',0],
+    ['optVolContracts','Opt Vol (lots)',0],['atmStrike','ATM',0],['atmIv','ATM IV',0],['atmIvChg','IV ફેરફાર',0],
+    ['atmCe','ATM CE bid/ask',0],['atmPe','ATM PE bid/ask',0],['atmSpreadPct','Spread %',0],['maxPain','Max Pain',0],['lot','Lot',0],['readAt','Read',0]];
+  let WL = new Map(), wlSel = new URLSearchParams(location.search).get('wl') || '';
+  let data = null, sortKey = 'chgPct', sortDir = -1, filt = 'all', openSym = null, timer = null;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const f2 = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const big = (v) => { if (v == null) return '—'; const a = Math.abs(v), sg = v < 0 ? '-' : '';
+    if (a >= 1e7) return sg + (a/1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return sg + (a/1e5).toFixed(2) + ' L'; return sg + Math.round(a).toLocaleString('en-IN'); };
+  const cls = (v) => v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '';
+  const sgn = (v, t) => v == null ? '—' : (v > 0 ? '+' : '') + t;
+  const scCls = (s) => s >= 9 ? 's9' : s >= 7 ? 's7' : s >= 4 ? 's4' : 's1';
+
+  function head(){
+    $('hd').innerHTML = COLS.map(([k,t,l]) => `<th data-k="${k}" class="${l?'l':''}">${esc(t)} <span class="ar">${sortKey===k?(sortDir<0?'▼':'▲'):''}</span></th>`).join('');
+    $('hd').querySelectorAll('th').forEach((th) => th.onclick = () => { const k = th.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === 'symbol' ? 1 : -1; } render(); });
+  }
+  function val(r, k){ if (k === 'atmCe' || k === 'atmPe') return r[k] ? r[k].ltp : null; if (k === 'dir') return r.dir === '+' ? 1 : r.dir === '−' ? -1 : 0; return r[k]; }
+  function cell(r, k){
+    switch (k) {
+      case 'score': return r.score == null ? '<td>—</td>' : `<td title="${esc(r.why)}"><span class="sc ${scCls(r.score)}">${r.score}</span></td>`;
+      case 'dir': return `<td class="${r.dir==='+'?'up':r.dir==='−'?'dn':'warn'}" style="font-weight:900">${esc(r.dir||'—')}</td>`;
+      case 'symbol': return `<td class="l"><span class="sym">${esc(r.symbol)}</span><span class="exch">NSE</span>${r.ban?'<span class="chip ban">BAN</span>':''}${r.status!=='OK'?`<span class="chip" style="color:var(--amber)">${esc(r.status)}</span>`:''}</td>`;
+      case 'ltp': return `<td class="${cls(r.chg)}">${f2(r.ltp)} ${r.chg>0?'▲':r.chg<0?'▼':''}</td>`;
+      case 'chg': return `<td class="${cls(r.chg)}">${sgn(r.chg, f2(r.chg))}</td>`;
+      case 'chgPct': return `<td class="${cls(r.chgPct)}">${sgn(r.chgPct, f2(r.chgPct)+'%')}</td>`;
+      case 'volume': case 'totOi': case 'oiAll': return `<td>${big(r[k])}</td>`;
+      case 'ceOiChg': case 'peOiChg': case 'oiAllChg': return `<td class="${cls(r[k])}">${sgn(r[k], big(r[k]))}</td>`;
+      case 'oiChgPct': case 'atmIvChg': case 'oiAllChgPct': return `<td class="${cls(r[k])}">${sgn(r[k], f2(r[k]))}</td>`;
+      case 'volRatio': return `<td class="${r.volRatio>=1.5?'warn':''}">${r.volRatio==null?'—':r.volRatio+'×'}</td>`;
+      case 'optVolContracts': case 'lot': case 'atmStrike': case 'maxPain': return `<td>${r[k]==null?'—':Number(r[k]).toLocaleString('en-IN')}</td>`;
+      case 'atmCe': case 'atmPe': { const x = r[k]; return `<td>${x?`${f2(x.bid)} / ${f2(x.ask)}`:'—'}</td>`; }
+      case 'atmSpreadPct': return `<td class="${r.atmSpreadPct>3?'warn':''}">${r.atmSpreadPct==null?'—':f2(r.atmSpreadPct)+'%'}</td>`;
+      case 'readAt': return `<td class="${r.ageMin>30?'warn':'muted'}" title="${r.ltpSrc==='quote'?'LTP quote માંથી; OI/IV આ સમયના chain read માંથી':'chain read નો સમય'}">${esc(r.readAt||'—')}${r.ltpSrc==='quote'?' <span class="chip" style="background:var(--bg2)">Q</span>':''}</td>`;
+      default: return `<td>${f2(r[k])}</td>`;
+    }
+  }
+  function render(){
+    if (!data) return;
+    head();
+    const q = $('q').value.trim().toUpperCase();
+    let rows = data.rows.filter((r) => !q || r.symbol.includes(q) || String(r.name||'').toUpperCase().includes(q));
+    if (wlSel && WL.has(wlSel)) { const set = new Set(WL.get(wlSel).symbols); rows = rows.filter((r) => set.has(r.symbol)); }
+    if (filt === 'up') rows = rows.filter((r) => r.chgPct > 0);
+    if (filt === 'dn') rows = rows.filter((r) => r.chgPct < 0);
+    if (filt === 'hi') rows = rows.filter((r) => r.score >= 7);
+    if (filt === 'ban') rows = rows.filter((r) => r.ban);
+    rows.sort((a, b) => { const x = val(a, sortKey), y = val(b, sortKey);
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sortDir; });
+    const html = [];
+    for (const r of rows) {
+      html.push(`<tr class="row${openSym===r.symbol?' open':''}" data-s="${esc(r.symbol)}">${COLS.map(([k]) => cell(r, k)).join('')}</tr>`);
+      if (openSym === r.symbol) html.push(`<tr class="chain"><td class="l" colspan="${COLS.length}" id="ch-${esc(r.symbol)}">loading chain…</td></tr>`);
+    }
+    $('tb').innerHTML = html.join('') || `<tr><td class="l muted" colspan="${COLS.length}">કોઈ સ્ટોક નથી</td></tr>`;
+    $('tb').querySelectorAll('tr.row').forEach((tr) => tr.onclick = () => { openSym = openSym === tr.dataset.s ? null : tr.dataset.s; render(); });
+    if (openSym) loadChain(openSym);
+  }
+  async function loadChain(sym){
+    const el = document.getElementById('ch-' + sym); if (!el) return;
+    try {
+      const j = await (await fetch('/api/fno-table/chain?s=' + encodeURIComponent(sym))).json();
+      if (!j.ok) { el.innerHTML = `<span class="warn">${esc(j.error)}</span>`; return; }
+      const t = (legs, label) => `<div><div class="k" style="margin-bottom:6px">${label}</div><table><thead><tr><th class="l">Strike</th><th>LTP</th><th>પહેલા read થી %</th><th>Bid</th><th>Ask</th><th>OI</th><th>OI ફેરફાર</th><th>Vol (lots)</th><th>IV</th></tr></thead><tbody>${
+        legs.map((x) => `<tr><td class="l"><b>${x.strike} ${x.type}</b>${x.strike===j.atmStrike?' <span class="chip" style="background:var(--bg2)">ATM</span>':''}</td><td>${f2(x.ltp)}</td><td class="${cls(x.chgSinceFirstPct)}">${sgn(x.chgSinceFirstPct, f2(x.chgSinceFirstPct)+'%')}</td><td>${f2(x.bid)}</td><td>${f2(x.ask)}</td><td>${big(x.oi)}</td><td class="${cls(x.oiChg)}">${sgn(x.oiChg, big(x.oiChg))}</td><td>${x.volContracts==null?'—':x.volContracts.toLocaleString('en-IN')}</td><td>${f2(x.iv)}</td></tr>`).join('')}</tbody></table></div>`;
+      el.innerHTML = `<div class="muted" style="font-size:.74rem;margin-bottom:8px">${esc(sym)} · spot ${f2(j.spot)} · expiry ${esc(j.expiry||'—')} · lot ${j.lot||'—'} · read ${esc(j.readAt||'—')} — ${esc(j.note)}</div><div class="chains">${t(j.ce,'6 CALL (ATM અને ઉપર)')}${t(j.pe,'6 PUT (ATM અને નીચે)')}</div>`;
+    } catch (e) { el.innerHTML = `<span class="warn">chain load failed: ${esc(e.message)}</span>`; }
+  }
+  async function load(){
+    try {
+      const j = await (await fetch('/api/fno-table', {cache:'no-store'})).json();
+      if (!j.ok) throw new Error(j.error || 'failed');
+      data = j;
+      const ok = j.rows.filter((r) => r.status === 'OK');
+      const up = ok.filter((r) => r.chgPct > 0).length, dn = ok.filter((r) => r.chgPct < 0).length;
+      const hi = ok.filter((r) => r.score >= 7).length;
+      $('sum').innerHTML = [
+        ['સ્ટોક', `${j.read} / ${j.count}`], ['વધ્યા', `<span class="up">${up}</span>`], ['ઘટ્યા', `<span class="dn">${dn}</span>`],
+        ['સ્કોર 7+', hi], ['Ban', j.ban.symbols.length ? j.ban.symbols.join(', ') : (j.ban.error ? 'unknown' : '0')],
+        ['OI (NSE)', j.oiAll && j.oiAll.ok ? `${j.oiAll.count} (${esc(String(j.oiAll.at||'').slice(-8,-3))})` : `<span class="warn">${esc((j.oiAll&&j.oiAll.error)||'—')}</span>`],
+        ['Quote', j.quotesCount ? `${j.quotesCount} (${new Date(j.quotesAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})})` : 'sweep પૂરો થયો નથી'],
+      ].map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+      $('notes').innerHTML = j.notes.map(esc).join('<br>') + (j.notRead.length ? `<br><span class="warn">હજુ read નથી: ${esc(j.notRead.join(', '))}</span>` : '');
+      $('upd').textContent = new Date().toLocaleTimeString('en-IN');
+      render();
+    } catch (e) { $('tb').innerHTML = `<tr><td class="l warn" colspan="30">load failed: ${esc(e.message)}</td></tr>`; }
+  }
+  async function loadWl(){
+    try { const j = await (await fetch('/api/watchlists')).json();
+      WL = new Map((j.lists || []).map((l) => [l.id, l]));
+      $('wl').innerHTML = '<option value="">બધા F&amp;O સ્ટોક</option>' + (j.lists || []).map((l) => `<option value="${esc(l.id)}">${esc(l.name)} (${l.symbols.length})</option>`).join('');
+      if (!WL.has(wlSel)) { const fo = (j.lists || []).find((l) => l.name === 'F&O 210'); wlSel = wlSel ? '' : (fo ? fo.id : ''); }
+      $('wl').value = wlSel; render();
+    } catch (e) { /* the table still works on all stocks */ }
+  }
+  $('wl').onchange = () => { wlSel = $('wl').value; const u = new URL(location.href); if (wlSel) u.searchParams.set('wl', wlSel); else u.searchParams.delete('wl'); history.replaceState(null, '', u); render(); };
+  loadWl();
+  $('ref').onclick = load;
+  $('q').oninput = render;
+  $('seg').querySelectorAll('button').forEach((b) => b.onclick = () => { filt = b.dataset.f; $('seg').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
+  const arm = () => { clearInterval(timer); if ($('auto').checked) timer = setInterval(load, 60000); };
+  $('auto').onchange = arm;
+  load(); arm();
+})();
+</script>
+</body>
+</html>

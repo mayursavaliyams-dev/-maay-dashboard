@@ -14,6 +14,21 @@
 const fetch = require('node-fetch');
 
 const BASE = 'https://api.upstox.com/v2';
+/* Orders live on their own version. The quote/chain endpoints this file uses are
+   v2; place-order is v3 (it returns `order_ids` as an array and supports
+   slicing). Env-overridable so a version bump is a config change, not a patch —
+   `https://api-hft.upstox.com/v2` is the older single-`order_id` endpoint and the
+   response reader below accepts either shape. */
+const ORDER_BASE = process.env.UPSTOX_ORDER_BASE || 'https://api.upstox.com/v3';
+
+/* Upstox's own vocabulary, listed rather than free-typed, so a typo is caught
+   here with a sentence instead of at the broker with a code. */
+const SIDES = new Set(['BUY', 'SELL']);
+const ORDER_TYPES = new Set(['MARKET', 'LIMIT', 'SL', 'SL-M']);
+const PRODUCTS = new Set(['I', 'D', 'MTF']);
+const VALIDITIES = new Set(['DAY', 'IOC']);
+
+const { livePermission } = require('./live-permission');
 
 /* null, never 0. A margin figure the broker did not return must not become a
    zero — a basket costing "₹0" would pass every headroom check there is. */
@@ -41,6 +56,7 @@ const IKEY = {
 // Instrument Registry via strike-resolver, so MIDCPNIFTY's interval of 25 can never be
 // silently rounded to 50.
 const strikeResolver = require('./strike-resolver.js');
+const MC_ = (() => { try { return require('./market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 function enc(k) { return encodeURIComponent(k); }
 
@@ -462,11 +478,22 @@ class UpstoxConnector {
   async _clientPost(path, body) {
     if (path.includes('charts/intraday')) {
       const sid = String(body.securityId || '');
-      // Dhan ids: NIFTY=13, SENSEX=51, BANKNIFTY=25 → upstox keys
-      const inst = sid === '13' ? 'NIFTY' : sid === '25' ? 'BANKNIFTY' : sid === '51' ? 'SENSEX'
-                 : body.instrument === 'OPTIDX' ? null : 'NIFTY';
-      const ikey = inst ? IKEY[inst] : null;
-      if (!ikey) return { timestamp: [], open: [], high: [], low: [], close: [], volume: [] }; // option intraday not mapped
+      /* AN OPTION LEG IS ALREADY AN UPSTOX KEY. (2026-09-14)
+       *
+       * This shim only knew three Dhan INDEX ids and returned empty arrays for every
+       * option, commented "option intraday not mapped". server.js passes the chain
+       * leg's own `securityId`, which under this connector IS the Upstox instrument
+       * key ('NSE_FO|47215', 'BSE_FO|888809'). So `_backfillOptHLFromDhan` — the only
+       * path that can make an option high/low EXCHANGE_RECONCILED — failed 10,220
+       * times with 0 successes, every one "No intraday candles yet".
+       *
+       * Verified live: /historical-candle/NSE_FO|47215/1minute/2026-09-11 returned
+       * 385 one-minute candles, and BSE_FO|888809 returned 177. A key carrying '|'
+       * is used as-is; the three index ids keep their old mapping; anything else is
+       * still refused rather than guessed at. */
+      const inst = sid === '13' ? 'NIFTY' : sid === '25' ? 'BANKNIFTY' : sid === '51' ? 'SENSEX' : null;
+      const ikey = sid.includes('|') ? sid : (inst ? IKEY[inst] : (body.instrument === 'OPTIDX' ? null : IKEY.NIFTY));
+      if (!ikey) return { timestamp: [], open: [], high: [], low: [], close: [], volume: [] };
       // Upstox's intraday endpoint only returns TODAY. server.js's last-session-hl
       // walks back to past days, so for a past fromDate use the HISTORICAL endpoint.
       const today = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
@@ -484,7 +511,7 @@ class UpstoxConnector {
       const out = { timestamp: [], open: [], high: [], low: [], close: [], volume: [] };
       for (const c of candles) {
         out.timestamp.push(Math.floor(new Date(c[0]).getTime() / 1000));
-        out.open.push(c[1]); out.high.push(c[2]); out.low.push(c[3]); out.close.push(c[4]); out.volume.push(c[5] || 0);
+        out.open.push(c[1]); out.high.push(c[2]); out.low.push(c[3]); out.close.push(c[4]); out.volume.push(c[5] ?? null);
       }
       return out;
     }
@@ -538,16 +565,152 @@ class UpstoxConnector {
       );
     }
   }
-  async placeOrder(/* params */) {
-    // Live order placement intentionally not implemented here — keep paper-mode safe.
-    // Wire to POST /v2/order/place with Upstox order schema when going live.
-    throw new Error('Upstox placeOrder not implemented — paper mode only');
+  /* ── ORDER PLACEMENT ────────────────────────────────────────────────────────
+   *
+   * Written 2026-09-18. Until then this method threw, and the Readiness page
+   * reported "Broker order path: blocked — connector placeOrder refuses". That
+   * was accurate: the Dhan connector had a working placeOrder and the Upstox one
+   * never did, so moving to Upstox quietly removed the bot's ability to send an
+   * order at all.
+   *
+   * WRITING IT DOES NOT SWITCH ANYTHING ON.
+   *
+   * There are three gates above this method and one inside it:
+   *
+   *   above   risk-guard replaces this function with a thrower unless the guard
+   *           itself is satisfied; live-permission demands a per-deployable
+   *           ALLOW_LIVE flag; place-guarded checks the order itself.
+   *   inside  the two lines below: TRADE_MODE must be "live" AND the generic
+   *           ALLOW_LIVE must be "true".
+   *
+   * The inside gate is deliberate duplication. Every other gate can be bypassed
+   * by calling this method directly — a script, a REPL, a future caller that
+   * does not know the guards exist. A transport that cannot send a live order
+   * without a flag is the one place the rule cannot be routed around. The
+   * refusal names the flag, so nobody has to read code during an incident.
+   *
+   * WHAT IS VALIDATED, AND WHY EACH ONE
+   *
+   * Every field is checked before the call rather than after the rejection,
+   * because an Upstox rejection arrives as a code like UDAPI1026 and a reader
+   * has to go look it up. A LIMIT order with no price, an SL with no trigger and
+   * a quantity of 0 are the three mistakes that actually happen; each is named
+   * here in words.
+   */
+  async _postOrder(path, body) {
+    this._stats.calls++; this._stats.lastCallAt = Date.now();
+    const r = await fetch(`${ORDER_BASE}${path}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.accessToken}`,
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+      timeout: Number(process.env.UPSTOX_ORDER_TIMEOUT_MS) || 10000,
+    });
+    const txt = await r.text();
+    let j; try { j = JSON.parse(txt); } catch { j = { raw: txt }; }
+    if (!r.ok || j.status === 'error') {
+      this._stats.errors++;
+      const first = (j.errors && j.errors[0]) || {};
+      this._stats.lastError = `${r.status} ${first.errorCode || first.error_code || ''} ${first.message || txt.slice(0, 160)}`.trim();
+      this._stats.lastErrorAt = Date.now();
+      const e = new Error(`Upstox ${path}: ${this._stats.lastError}`);
+      e.status = r.status;
+      e.brokerCode = first.errorCode || first.error_code || null;
+      if (r.status === 401 || r.status === 403) e.code = 'UPSTOX_AUTH';
+      throw e;
+    }
+    return j;
+  }
+
+  /**
+   * Place one order.
+   *
+   * @param {object} p
+   *   instrumentKey | instrument_token | securityId  'NSE_FO|47215'
+   *   side | transaction_type                        BUY | SELL
+   *   quantity                                       > 0, in UNITS not lots
+   *   orderType | order_type                         MARKET | LIMIT | SL | SL-M   (default MARKET)
+   *   product                                        I (intraday) | D (delivery) | MTF  (default I)
+   *   validity                                       DAY | IOC                    (default DAY)
+   *   price                                          required for LIMIT and SL
+   *   triggerPrice | trigger_price                   required for SL and SL-M
+   *   tag                                            <= 40 chars, for your own reconciliation
+   * @returns {{orderId, orderIds, raw, request}}
+   */
+  async placeOrder(p = {}) {
+    /* ── the gate inside the transport ── */
+    const mode = String(process.env.TRADE_MODE || 'paper').trim().toLowerCase();
+    if (mode !== 'live') {
+      throw Object.assign(new Error(
+        `refusing to send a broker order: TRADE_MODE="${process.env.TRADE_MODE || '(unset)'}" — only "live" sends. `
+        + 'This is the platform mode switch, not a fault.'), { code: 'LIVE_BLOCKED', flag: 'TRADE_MODE' });
+    }
+    const perm = livePermission('ALLOW_LIVE');
+    if (!perm.granted) {
+      throw Object.assign(new Error(`refusing to send a broker order: ${perm.reason}`),
+                          { code: 'LIVE_BLOCKED', flag: perm.flag });
+    }
+
+    this._assertConnected();
+
+    /* ── field normalisation: accept the names this codebase already uses ── */
+    const ikey = String(p.instrumentKey || p.instrument_token || p.securityId || '').trim();
+    const side = String(p.side || p.transaction_type || '').trim().toUpperCase();
+    const type = String(p.orderType || p.order_type || 'MARKET').trim().toUpperCase();
+    const product = String(p.product || 'I').trim().toUpperCase();
+    const validity = String(p.validity || 'DAY').trim().toUpperCase();
+    const qty = Number(p.quantity);
+    const price = p.price === undefined || p.price === null ? 0 : Number(p.price);
+    const trigger = p.triggerPrice === undefined && p.trigger_price === undefined
+      ? 0 : Number(p.triggerPrice !== undefined ? p.triggerPrice : p.trigger_price);
+
+    const bad = [];
+    if (!ikey) bad.push('instrumentKey is missing — an order needs the Upstox instrument key, e.g. "NSE_FO|47215"');
+    else if (!ikey.includes('|')) bad.push(`instrumentKey "${ikey}" is not an Upstox key (it must contain "|", e.g. "NSE_FO|47215")`);
+    if (!SIDES.has(side)) bad.push(`side must be BUY or SELL, got "${side || '(missing)'}"`);
+    if (!Number.isFinite(qty) || qty <= 0 || Math.floor(qty) !== qty) bad.push(`quantity must be a whole number above 0, got "${p.quantity}" (this is UNITS, not lots)`);
+    if (!ORDER_TYPES.has(type)) bad.push(`orderType must be one of ${[...ORDER_TYPES].join(', ')}, got "${type}"`);
+    if (!PRODUCTS.has(product)) bad.push(`product must be one of ${[...PRODUCTS].join(', ')} (I=intraday, D=delivery), got "${product}"`);
+    if (!VALIDITIES.has(validity)) bad.push(`validity must be DAY or IOC, got "${validity}"`);
+    if ((type === 'LIMIT' || type === 'SL') && !(price > 0)) bad.push(`a ${type} order needs a price above 0, got "${p.price}"`);
+    if ((type === 'SL' || type === 'SL-M') && !(trigger > 0)) bad.push(`a ${type} order needs a triggerPrice above 0, got "${p.triggerPrice ?? p.trigger_price}"`);
+    if (type === 'MARKET' && price > 0) bad.push('a MARKET order must not carry a price — send orderType LIMIT if you meant a limit');
+    if (bad.length) {
+      throw Object.assign(new Error(`Upstox placeOrder: ${bad.length} problem(s) with this order:\n  · ${bad.join('\n  · ')}`),
+                          { code: 'ORDER_INVALID', problems: bad });
+    }
+
+    const body = {
+      instrument_token: ikey,
+      transaction_type: side,
+      quantity: qty,
+      order_type: type,
+      product,
+      validity,
+      price: type === 'MARKET' || type === 'SL-M' ? 0 : price,
+      trigger_price: type === 'SL' || type === 'SL-M' ? trigger : 0,
+      disclosed_quantity: Number(p.disclosedQuantity || p.disclosed_quantity || 0),
+      is_amo: !!(p.isAmo || p.is_amo),
+      /* NEVER auto-slice. Upstox will split an oversized order into as many as 25
+         child orders; a caller that asked for one order and got 25 fills at 25
+         prices has lost the only number it was going to reconcile against. If an
+         order is too big for one lot limit, the caller must say so. */
+      slice: false,
+      tag: String(p.tag || 'antigravity').slice(0, 40),
+    };
+
+    const j = await this._postOrder('/order/place', body);
+    const ids = (j && j.data && (j.data.order_ids || (j.data.order_id ? [j.data.order_id] : []))) || [];
+    return { orderId: ids[0] || null, orderIds: ids, raw: j, request: body };
   }
 
   isMarketOpen() {
     const ist = new Date(Date.now() + 5.5 * 3600 * 1000);
     const d = ist.getUTCDay(), m = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-    return d >= 1 && d <= 5 && m >= 555 && m < 930;
+    return d >= 1 && d <= 5 && !isHol_(ist.toISOString().slice(0, 10)) && m >= 555 && m < 930;
   }
   isExpiryDay() { return false; }
   disconnect() { this.connected = false; }

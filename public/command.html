@@ -1007,7 +1007,7 @@
     var h=await getJSON("/api/data-health"); var el=$("dataBanner");
     if(!h||h.status==="HEALTHY"||h.status==="UNKNOWN"){ el.style.display="none"; return; }
     var down=h.status==="DOWN", mins=h.since?Math.max(0,Math.round((Date.now()-h.since)/60000)):0;
-    el.style.background=down?"#3a0d0d":"#3a2c0d"; el.style.color=down?"#ff8a8a":"#f5c14a"; el.style.border="1px solid "+(down?"#7a2b2b":"#7a5e1f");
+    el.style.background=down?"#2a0c14":"#291f0c"; el.style.color=down?"#ff5470":"#ffc24b"; el.style.border="1px solid "+(down?"#4b1f2d":"#624a1c");
     el.innerHTML=(down?"⛔ DATA SOURCE DOWN":"⚠️ DATA SOURCE DEGRADED")+" — "+(h.connector||"")+" · "+mins+"m"+(h.reasons&&h.reasons.length?'<div style="font-weight:500;opacity:.85;font-size:10px;margin-top:2px">'+h.reasons.join(" · ")+'</div>':'');
     el.style.display="block";
   }
@@ -1023,7 +1023,7 @@
     var c=s.config||{}, iv=s.ivRegime&&(s.ivRegime[inst]||s.ivRegime.NIFTY||s.ivRegime.SENSEX);
     var ivPct=iv&&iv.pct!=null?iv.pct:null, minP=Math.round((c.ivPctMin||.5)*100), tailP=Math.round((c.tailSafePct||.8)*100);
     var rung=ivPct==null?'wait':ivPct<minP?'skip':ivPct>=tailP?'condor':'strangle';
-    var step=function(id,lab,dn){ var on=rung===id; return '<div style="flex:1;text-align:center;font-size:8.5px;font-weight:700;padding:3px 2px;border-radius:5px;background:'+(on?(dn?'var(--redbg,#2c1212)':'rgba(56,211,159,.15)'):'var(--panel2)')+';color:'+(on?(dn?'var(--red)':'var(--green)'):'var(--dimmer)')+';border:1px solid '+(on?(dn?'var(--red)':'var(--green)'):'var(--line2)')+'">'+lab+'</div>'; };
+    var step=function(id,lab,dn){ var on=rung===id; return '<div style="flex:1;text-align:center;font-size:8.5px;font-weight:700;padding:3px 2px;border-radius:5px;background:'+(on?(dn?'var(--redbg,#2a0c14)':'rgba(56,211,159,.15)'):'var(--panel2)')+';color:'+(on?(dn?'var(--red)':'var(--green)'):'var(--dimmer)')+';border:1px solid '+(on?(dn?'var(--red)':'var(--green)'):'var(--line2)')+'">'+lab+'</div>'; };
     var sz=s.sizing||{}, szLine=sz.strangle?('naked '+sz.strangle.recommendedLots+' · condor '+(sz.condor?sz.condor.recommendedLots:'–')+' lot'):'—';
     var recent=(s.recent||[]).slice(0,3).map(function(t){ return '<div style="display:flex;justify-content:space-between;font-size:10px;font-family:var(--mono);padding:2px 0"><span style="color:var(--dim)">'+(t.reason==='TAKE_PROFIT'?'TP':'STOP')+' '+(t.inst||'')+'</span><span style="color:'+(t.pnlAbs>=0?'var(--green)':'var(--red)')+'">'+(t.pnlAbs>=0?'+':'')+'₹'+Math.round(t.pnlAbs)+'</span></div>'; }).join('');
     $("strBody").innerHTML=
@@ -1063,7 +1063,7 @@
     // Gamma blast AI
     if(gb&&gb.ai){
       var g=gb.ai, gc=/bull/i.test(g.setup)?"up":/bear/i.test(g.setup)?"down":"neu";
-      html+='<div style="border-left:3px solid var(--violet,#a78bfa);background:var(--panel2);border-radius:8px;padding:9px">'+
+      html+='<div style="border-left:3px solid var(--violet,#a78bff);background:var(--panel2);border-radius:8px;padding:9px">'+
         '<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b class="'+gc+'" style="font-size:12px">⚡ '+g.setup+'</b><span style="font-size:10px;color:var(--dim)">prob '+(g.probability!=null?g.probability+"%":"--")+'</span></div>'+
         '<div style="font-family:var(--mono);font-size:10.5px;color:var(--dim)">Strike '+(g.targetStrike||'--')+' · Entry '+(g.entryTriggerSpot||'--')+'</div>'+
         (g.logic?'<div class="reason" style="margin-top:6px">'+g.logic+'</div>':'')+'</div>';
@@ -1179,7 +1179,7 @@ document.addEventListener('keydown', function(e){
       && !/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||''))) { hardRefresh(); }
 });
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

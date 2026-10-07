@@ -1,10 +1,20 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-const { normalizeDhanAccessToken, getDhanTokenStatus } = require("./dhan-auth");
+/* THE DHAN ACCOUNT WAS CLOSED, 2026-09-18.
+ *
+ * Quotes, the option chain, orders, index candles and option history now all come
+ * from Upstox, and this file loads no Dhan module at all. dhan-client.js,
+ * dhan-ws-feed.js, dhan-auth.js and live-connector.js are still on disk but
+ * nothing requires them any more — they can be deleted.
+ *
+ * broker-token.js is dhan-auth's JWT expiry reader with the vendor name taken
+ * out: it reads the token of whichever connector this process DECLARED, so the
+ * health panel can no longer report a broker we do not use. */
+const { statusForConnector, normalizeToken } = require("./broker-token");
 
-if (process.env.DHAN_ACCESS_TOKEN) {
-  process.env.DHAN_ACCESS_TOKEN = normalizeDhanAccessToken(process.env.DHAN_ACCESS_TOKEN);
+if (process.env.UPSTOX_ACCESS_TOKEN) {
+  process.env.UPSTOX_ACCESS_TOKEN = normalizeToken(process.env.UPSTOX_ACCESS_TOKEN);
 }
 
 const { calculateVWAP, detectTrend } = require("./strategy");
@@ -24,7 +34,9 @@ const candlestickPatterns = require("./candlestick-patterns");
 const smartMoney = require("./smart-money");
 const volContext = require("./vol-context");
 const payoffEngine = require("./payoff-engine");
+const spreadVerdict = require("./spread-verdict");
 const marketIndicators = require("./market-indicators");
+const dashboardData = require('./dashboard-data');
 // Signal-Engine Roadmap heads (docs/SIGNAL-ENGINE-ROADMAP.md)
 const tradePlanner = require("./trade-planner");   // Phase 4 — signal → structure → size
 const gexSkew = require("./gex-skew");             // Phase 2 — GEX/OI range/trend label + skew
@@ -35,7 +47,6 @@ const agentsEngine = new AgentsEngine();
 const pineConverter = require("./pine-converter");
 const OptionAnalyzer = require("./option-analyzer");
 const SimpleDB = require("./database");
-const LiveConnector = require("./live-connector");
 const KotakNeoConnector = require("./kotak-neo-connector");
 const UpstoxConnector = require("./upstox-connector");
 const { getChainAroundATM } = require("./sensibull-fetcher");
@@ -47,38 +58,25 @@ const AfternoonEngine = require("./afternoon-engine");
 const BounceEngine = require("./bounce-engine");
 const StrangleEngine = require("./strangle-engine");
 const GammaBlastEngine = require("./gamma-blast-engine");
+const GammaBlastV2 = require("./gamma-blast-v2");
 const TrendRideEngine = require("./trend-ride-engine");
 
-/* ── THE BOT CAN TELL A HUMAN SOMETHING AGAIN ────────────────────────────────
+/* ── THE BOT'S OWN INBOX ──────────────────────────────────────────────────────
  *
- * This was `const telegram = null`, with the note: "Telegram integration removed.
- * `telegram` stays null so every guarded `telegram?.enabled` call site throughout
- * the file safely no-ops."
+ * Every alert this process raises is written to the in-bot inbox, which
+ * /api/alerts/inbox serves and the F&O monitor page shows.
  *
- * Ten call sites went quiet with it, and they are the ones that matter: the Dhan
- * token expiry warning, the data-source watchdog's HEALTHY→DEGRADED→DOWN
- * transition, and every trade event. The watchdog detects its own failure
- * correctly and then had no way to say so — and start-bot.ps1:59 launches this
- * process with -WindowStyle Minimized, so the console is not a channel either.
- *
- * `alerts.js` restores delivery WITHOUT restoring the silent no-op: every send
- * returns what happened, and `delivered: false` carries a reason. The ten legacy
- * `sendAlert(title, body)` sites keep working through a shim that de-duplicates
- * by title and hour, so a watchdog flapping every 60 seconds produces one message
- * an hour rather than sixty.
- *
- * NOTHING IS SENT UNTIL THE OPERATOR CONFIGURES IT. `TELEGRAM_ENABLED` is not set
- * today, so every send returns DISABLED and is counted. Wiring it changes no
- * behaviour; it makes the behaviour available. GET /api/alerts/status says in one
- * sentence whether anything would arrive.
- *
- * This is the precondition for the monitoring system in docs/116 — nine parts
- * detection and one part delivery, and delivery was the part that was zero. */
+ * TELEGRAM WAS REMOVED ON 2026-09-14, at the operator's request. It had never
+ * been configured, so every call site guarded by `telegram?.enabled` had never
+ * run; deleting those sites changed no behaviour of the running system. What
+ * they carried — Dhan token expiry, the data-source watchdog, trade events —
+ * still reaches the console exactly as it did before. */
 const { Alerts } = require('./alerts');
-const telegram = new Alerts();
-console.log(`[alerts] ${telegram.status().willDeliver
-  ? 'ARMED — alerts will be delivered'
-  : `NOT delivering — ${telegram.status().reason}`}`);
+const alerter = new Alerts();
+{
+  const st = alerter.status();
+  console.log(`[alerts] delivering to the bot inbox — ${st.inbox.works ? 'readable' : 'NOT readable: ' + st.inbox.error}`);
+}
 
 // ==================== CRASH GUARD ====================
 // A single unhandled error must NOT silently kill the bot mid-session and
@@ -199,8 +197,20 @@ app.use('/docs', (req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 
+/* The three index ids the candle shim understands.
+ *
+ * These were DHAN_*_SECURITY_ID in .env. They are plain numbers, not
+ * credentials, and upstox-connector's `_clientPost` still maps 13/25/51 to its
+ * own instrument keys — so they outlive the broker that issued them. Hard-coded
+ * here rather than read from .env because there is no longer an account whose
+ * ids could differ, and an env var nobody sets is a knob that only ever misleads. */
+const INDEX_ID = Object.freeze({ NIFTY: '13', BANKNIFTY: '25', SENSEX: '51' });
+
 /* ── CONNECTOR SELECTION ──────────────────────────────────────────────────────
-   LIVE_CONNECTOR names the broker. It is REQUIRED — one of upstox, kotak, dhan.
+   LIVE_CONNECTOR names the broker. It is REQUIRED — one of upstox, kotak.
+   ("dhan" was a third option until 2026-09-18, when the account was closed; it
+   is gone from connector-select's KNOWN list rather than left as a name that
+   would boot against credentials nobody can renew.)
 
    There used to be an "auto" mode here that chose by inspecting credentials:
    Upstox if its token was longer than 40 characters, else Kotak if its key was
@@ -216,13 +226,20 @@ const PORT = process.env.PORT || 3000;
    moment something was already wrong. A missing credential is now a startup
    failure naming what is missing, and nothing is ever substituted for anything
    else. See connector-select.js. */
+const DhanConnector = require('./dhan-connector');
 const { selectConnector, orderCapability } = require('./connector-select');
 const { livePermission } = require('./live-permission');
 
 let live, CONNECTOR_NAME, CONNECTOR_ORDER_CAPABILITY;
 try {
   const sel = selectConnector(process.env, {
-    upstox: UpstoxConnector, kotak: KotakNeoConnector, dhan: LiveConnector,
+    upstox: UpstoxConnector, kotak: KotakNeoConnector,
+    /* ADDED 2026-09-24 with the move to Dhan (docs/181). Leaving it out is what
+       kept this process down overnight: connector-select accepted the NAME "dhan"
+       while this map had no class for it, so the server refused to start with
+       CONNECTOR_UNKNOWN. That refusal was correct — a name without a class is a
+       connector nobody can inspect — and the fix is the class, not a softer rule. */
+    dhan: DhanConnector,
   });
   live = sel.connector;
   CONNECTOR_NAME = sel.name;
@@ -241,10 +258,10 @@ try {
 }
 
 // Human-readable name of the active data source — used in `source:` fields and
-// the health label so the UI reflects the real provider (not a hardcoded "dhan").
+// the health label so the UI reflects the real provider (never a hardcoded name).
 const DATA_SOURCE = live instanceof UpstoxConnector ? 'upstox'
                   : live instanceof KotakNeoConnector ? 'kotak'
-                  : 'dhan';
+                  : CONNECTOR_NAME;
 
 // Initialize Option Analyzer, Database
 const optionAnalyzer = new OptionAnalyzer();
@@ -694,16 +711,21 @@ function getMarketSession(now = new Date()) {
   const ist = new Date(now.getTime() + IST_OFFSET_MIN * 60 * 1000);
   const day = ist.getUTCDay();
   const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  const tradingDay = day >= 1 && day <= 5;
+  /* 2026-10-02 (owner: "the market is closed today, why does it show market open?"): a weekday that is an
+     NSE trading holiday is NOT a trading day — the list is config/market-holidays.json (market-calendar.js) */
+  let holiday = null; try { holiday = require('./market-calendar').holidayName(ist.toISOString().slice(0, 10)); } catch (_) {}
+  const tradingDay = day >= 1 && day <= 5 && !holiday;
   return {
     tradingDay,
+    holiday,
     inMarketHours: tradingDay && mins >= MARKET_OPEN_MIN && mins < MARKET_CLOSE_MIN,
     beforeOpen: tradingDay && mins < MARKET_OPEN_MIN,
     afterClose: tradingDay && mins >= MARKET_CLOSE_MIN,
     istHour: ist.getUTCHours(),
     istMinute: ist.getUTCMinutes(),
     istMins: mins,
-    status: !tradingDay ? 'MARKET_CLOSED_WEEKEND'
+    status: holiday ? 'MARKET_CLOSED_HOLIDAY'
+      : !tradingDay ? 'MARKET_CLOSED_WEEKEND'
       : mins < MARKET_OPEN_MIN ? 'MARKET_NOT_OPEN'
       : mins >= MARKET_CLOSE_MIN ? 'MARKET_CLOSED'
       : 'MARKET_OPEN'
@@ -765,6 +787,140 @@ amiBridge.registerRoutes(app, {
   getRiskState: _riskStateNow
 });
 
+/* ── AmiBroker bridge parameters: show in the dashboard, change three of them ──
+   GET  /api/amibroker/bridge-panel   everything the dashboard card shows
+   POST /api/amibroker/params         change minConfidence / dedupeSeconds /
+                                      signalTtlMinutes (local machine only)
+   The three values are read by amibroker-bridge.js on every signal, so a change
+   takes effect on the next signal without a restart. They are kept in
+   data/amibroker-params.json so a restart does not undo them (.env is not
+   rewritten). autoTrade and allowLive are SHOWN but not editable here: turning
+   on real-money orders from a web page is not a click this card should offer —
+   they stay in .env (AMIBROKER_AUTO_TRADE / AMIBROKER_ALLOW_LIVE). */
+const _AMI_PARAMS_FILE = require('path').join(__dirname, 'data', 'amibroker-params.json');
+const _AMI_PARAM_SPEC = {
+  minConfidence:    { min: 0, max: 100,  label: 'minimum confidence %',
+                      get: () => amiBridge.minConfidence,
+                      set: (v) => { amiBridge.minConfidence = v; },
+                      env: 'AMIBROKER_MIN_CONFIDENCE', def: 70 },
+  dedupeSeconds:    { min: 0, max: 600,  label: 'duplicate window (seconds)',
+                      get: () => amiBridge.dedupeMs / 1000,
+                      set: (v) => { amiBridge.dedupeMs = v * 1000; },
+                      env: 'AMIBROKER_DEDUPE_SECONDS', def: 30 },
+  signalTtlMinutes: { min: 0, max: 1440, label: 'signal life (minutes, 0 = never expires)',
+                      get: () => amiBridge.signalTtlMs / 60000,
+                      set: (v) => { amiBridge.signalTtlMs = v * 60000; },
+                      env: 'AMIBROKER_SIGNAL_TTL_MIN', def: 30 },
+};
+let _amiParamsSaved = {};
+let _amiParamsLoadError = null;
+(function _loadAmiParams() {
+  try {
+    if (!require('fs').existsSync(_AMI_PARAMS_FILE)) return;
+    const j = JSON.parse(require('fs').readFileSync(_AMI_PARAMS_FILE, 'utf8'));
+    for (const [k, spec] of Object.entries(_AMI_PARAM_SPEC)) {
+      const v = Number(j && j[k]);
+      if (j && k in j && Number.isFinite(v) && v >= spec.min && v <= spec.max) {
+        spec.set(v); _amiParamsSaved[k] = v;
+      }
+    }
+    if (Object.keys(_amiParamsSaved).length) console.log('[amibroker] saved params applied:', JSON.stringify(_amiParamsSaved));
+  } catch (e) { _amiParamsLoadError = e.message; console.log('[amibroker] params file unreadable, using .env/defaults:', e.message); }
+})();
+
+function _amiParamsView() {
+  const out = {};
+  for (const [k, spec] of Object.entries(_AMI_PARAM_SPEC)) {
+    out[k] = { value: spec.get(), min: spec.min, max: spec.max, label: spec.label,
+               source: (k in _amiParamsSaved) ? 'saved' : (process.env[spec.env] ? '.env' : 'default'),
+               default: spec.def };
+  }
+  return out;
+}
+
+app.get('/api/amibroker/bridge-panel', (req, res) => {
+  const st = amiBridge.stats || {};
+  const now = Date.now();
+  const ago = (t) => { const x = t ? Date.parse(t) : NaN; return Number.isFinite(x) ? Math.round((now - x) / 1000) : null; };
+  res.json({
+    ok: true,
+    bridge: {
+      enabled: !!amiBridge.enabled,
+      connected: !!amiBridge.connected,
+      autoTrade: !!amiBridge.autoTrade,
+      allowLive: !!amiBridge.allowLive,
+      tradeMode: process.env.TRADE_MODE || 'paper',
+      apiKeySet: !!(amiBridge.apiKey && amiBridge.apiKey !== 'antigravity'),
+    },
+    params: _amiParamsView(),
+    paramsFile: _AMI_PARAMS_FILE,
+    paramsLoadError: _amiParamsLoadError,
+    stats: Object.assign({}, st, {
+      lastSignalAgoSec: ago(st.lastSignalAt),
+      lastPollAgoSec: ago(st.lastPollAt),
+      lastExecutionAgoSec: ago(st.lastExecutionAt),
+    }),
+    lastSignal: amiBridge.lastAflSignal || null,
+    todaySignals: (amiBridge.signalHistory || []).length,
+    symbolList: (typeof _dashSymAuto !== 'undefined') ? _dashSymAuto : null,
+    bootAt: new Date(_bootAt).toISOString(),
+  });
+});
+
+app.post('/api/amibroker/params', express.json(), (req, res) => {
+  const ip = String(req.socket.remoteAddress || '');
+  if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) {
+    return res.status(403).json({ ok: false, error: 'local only - the network does not get to change how signals are traded' });
+  }
+  const body = req.body || {};
+  const errors = [], changed = {};
+  for (const [k, spec] of Object.entries(_AMI_PARAM_SPEC)) {
+    if (!(k in body)) continue;
+    const v = Number(body[k]);
+    if (!Number.isFinite(v) || v < spec.min || v > spec.max) {
+      errors.push(`${k} must be a number from ${spec.min} to ${spec.max}`); continue;
+    }
+    changed[k] = v;
+  }
+  for (const k of ['autoTrade', 'allowLive', 'enabled']) {
+    if (k in body) errors.push(`${k} is not changed from here - set it in .env and restart`);
+  }
+  if (errors.length) return res.status(400).json({ ok: false, errors, params: _amiParamsView() });
+  if (!Object.keys(changed).length) return res.status(400).json({ ok: false, errors: ['nothing to change'], params: _amiParamsView() });
+  const next = Object.assign({}, _amiParamsSaved, changed);
+  try {
+    const fs = require('fs');
+    fs.mkdirSync(require('path').dirname(_AMI_PARAMS_FILE), { recursive: true });
+    const tmp = _AMI_PARAMS_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(Object.assign({ savedAt: new Date().toISOString() }, next), null, 2));
+    fs.renameSync(tmp, _AMI_PARAMS_FILE);
+  } catch (e) {
+    return res.status(500).json({ ok: false, errors: ['could not save: ' + e.message], params: _amiParamsView() });
+  }
+  for (const [k, v] of Object.entries(changed)) _AMI_PARAM_SPEC[k].set(v);
+  _amiParamsSaved = next;
+  console.log('[amibroker] params changed from dashboard:', JSON.stringify(changed));
+  res.json({ ok: true, changed, params: _amiParamsView() });
+});
+
+/* reset one or all saved values back to .env / default */
+app.post('/api/amibroker/params/reset', express.json(), (req, res) => {
+  const ip = String(req.socket.remoteAddress || '');
+  if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) {
+    return res.status(403).json({ ok: false, error: 'local only' });
+  }
+  const fs = require('fs');
+  for (const [k, spec] of Object.entries(_AMI_PARAM_SPEC)) {
+    const envV = Number(process.env[spec.env]);
+    spec.set(Number.isFinite(envV) && process.env[spec.env] ? envV : spec.def);
+  }
+  _amiParamsSaved = {};
+  try { if (fs.existsSync(_AMI_PARAMS_FILE)) fs.unlinkSync(_AMI_PARAMS_FILE); } catch (e) {
+    return res.status(500).json({ ok: false, error: 'values reset for now, but the saved file could not be removed: ' + e.message });
+  }
+  res.json({ ok: true, params: _amiParamsView() });
+});
+
 // ==================== HELPER FUNCTIONS ====================
 
 // Live price cache
@@ -789,6 +945,22 @@ const _marketPollState = {
   lastError: null,
   reads: 0,
 };
+// Only successful source observations enter this map. Startup defaults and a
+// cached response are never a new observation, even if a page asks again.
+const _indexObservations = new Map();
+const _indexCandleHistory = {};
+function _observeIndexQuote(inst, quote, source = DATA_SOURCE, receivedAt = Date.now()) {
+  const price = dashboardData.number(quote && quote.price);
+  if (!(price > 0)) return;
+  let at = dashboardData.timestamp(quote.at || quote.timestamp) || receivedAt;
+  // Dhan's single-index wrapper stamps a new Date even when _indexPrice read
+  // its local cache. Preserve the cache's source receipt time on that path.
+  if (source === DATA_SOURCE && live._quoteCache instanceof Map) {
+    const cached = live._quoteCache.get(inst);
+    if (cached && cached.price === price && dashboardData.timestamp(cached.at)) at = Math.min(at, cached.at);
+  }
+  _indexObservations.set(inst, { ...quote, price, at, timestampBasis: quote.timestampBasis || 'receipt', source: quote.source || source });
+}
 
 function _withTimeout(promise, ms, label = 'operation') {
   let timer;
@@ -943,14 +1115,38 @@ const _numOrNull = (...vals) => {
 const _fx = (v, dp = 2) => (v === null || v === undefined || !Number.isFinite(Number(v)))
   ? null : +Number(v).toFixed(dp);
 
+const _offTick = { n: 0, last: null };
+const _untraded = { n: 0, last: null };
 function _updateOptHL(inst, strike, type, ltp, quoteHigh = 0, quoteLow = 0, oi = null, changeOI = null, meta = null) {
-  // Before 09:15 Dhan may carry the previous session's option OHLC.
+  // Before 09:15 the feed may still carry the previous session's option OHLC.
   // Today's candle reconciliation handles historical/after-close values.
   if (!getMarketSession().inMarketHours) return;
   const last = Number(ltp || 0);
   // Chain OHLC has no event timestamp and can temporarily contain yesterday's
   // values. LTP gives immediate updates; one-minute candles provide exact H/L.
   if (last <= 0 || !isFinite(last)) return;
+  /* NO TRADE TODAY, NO PRICE TODAY (see the note above this function).
+     A leg whose session volume is a known zero is carrying a price from some
+     earlier day. Writing it here would make it a candle, then a session low, then
+     a row in the archive - a measurement of something that did not happen.
+     Null volume is not zero volume: an unknown must not refuse a real print. */
+  const _vol = meta && meta.volume;
+  if (_vol !== null && _vol !== undefined && Number.isFinite(Number(_vol)) && Number(_vol) === 0) {
+    _untraded.n++; _untraded.last = { inst, strike, type, price: last, at: Date.now() };
+    if (_untraded.n <= 10) console.warn(`[hl] untraded leg refused: ${inst} ${strike}${type} carries ${last} on zero volume`);
+    return;
+  }
+  /* TICK VALIDITY (docs/150 #3). Index options trade in 0.05 steps. A price that
+     is not on the tick did not trade on the exchange — docs/143 measured 76 of
+     102 invented prices off the tick against 0.27% of real bars. Such a print
+     is counted and refused here, before it can become a candle or a low. The
+     0.27% of genuine bars that land off-tick are rounding artefacts of the
+     vendor's floats, so the check tolerates 0.004 rupee. */
+  if (Math.abs(Math.round(last * 100) % 5) > 0 && Math.abs(last * 20 - Math.round(last * 20)) > 0.08) {
+    _offTick.n++; _offTick.last = { inst, strike, type, price: last, at: Date.now() };
+    if (_offTick.n <= 20) console.warn(`[hl] off-tick price refused: ${inst} ${strike}${type} ${last}`);
+    return;
+  }
   _recordOptCandle(inst, strike, type, last, Date.now());   // persistent 1-min premium candles
   const observedHigh = last;
   const observedLow = last;
@@ -973,6 +1169,35 @@ function _updateOptHL(inst, strike, type, ltp, quoteHigh = 0, quoteLow = 0, oi =
     rec.quoteAt = now;
     if (last > 0 && isFinite(last)) rec.tickPath.push({ t: now, at: now, p: last });
     store.set(key, rec);
+    /* SEED THE VERIFIER WITH THE SAME FIRST OBSERVATION.
+     *
+     * Measured 2026-09-11, and caught by the hl-resolve ratchet rather than by
+     * reading code: 23 SENSEX legs persisted with high BELOW low, which ticks
+     * cannot produce. 22 of the 23 were PE. The pattern was exact —
+     *
+     *   SENSEX 70000 PE   low 16.00 at 11:44:56   high 15.45 at 11:59:56
+     *
+     * — every low stamped at the FIRST poll after the 11:39 restart, every high
+     * later and lower.
+     *
+     * The record is created here with high = low = the first price. The verifier
+     * is a SEPARATE owner of the same truth and was not told. Holding older,
+     * lower state from a restore, it then confirmed a "HIGH" that was below this
+     * record's low, and the write above put it straight into `rec.high`.
+     *
+     * hl-verify's COND-1 says it is "the single gate for H/L truth". That holds
+     * only if it is told when a record begins. `seed()` never narrows — it takes
+     * the union — so this cannot discard anything the verifier already knew; it
+     * only stops the two owners starting a day disagreeing.
+     *
+     * The IMPOSSIBLE rows already on disk are NOT repaired here. They are the
+     * evidence, and hl-resolve reports them as IMPOSSIBLE rather than swapping
+     * them into something that looks trustworthy. */
+    if (last > 0 && isFinite(last)) {
+      const r = _hlVerifier.seed(`${inst}:${strike}${type}`,
+        { high: observedHigh, low: observedLow, highAt: now, lowAt: now });
+      if (!r.ok) console.warn(`[hl] verifier seed refused for ${inst} ${strike}${type}: ${r.reason}`);
+    }
     return;
   }
   if (Number.isFinite(Number(oi))) rec.oi = Number(oi);
@@ -1088,6 +1313,19 @@ setInterval(_persistOptHLDay, 60 * 1000);
 // survives restarts. Key = "INST|strike|TYPE"; bar = [minuteMs, o, h, l, c].
 const _optCandDir = require('path').join(__dirname, 'data', 'opt-candles');
 const _optMin = new Map();                 // key → { day, bars: Map(minMs → [o,h,l,c]) }
+/* NO PER-LEG SPIKE FILTER HERE — deliberately. (2026-09-14)
+ *
+ * One was added and removed the same day. It dropped any price far from both
+ * neighbours while they agreed, and measured against the archive that also
+ * deleted REAL moves: 69 expiry-day bars in the final ten minutes where CE and
+ * PE moved in OPPOSITE directions — a genuine spot whipsaw, e.g. SENSEX 77800 CE
+ * 158.90 → 81.85 → 165.35 while 77900 PE went 11.10 → 39.40 → 7.85.
+ *
+ * The 5.00 spikes were not a feed fault to be filtered. They were INVENTED:
+ * `/api/options/analytics` fell back to option-analyzer's simulated chain
+ * (`Math.max(5, … Math.random() …)`) and wrote it into this tracker. That write
+ * is now cut at the source (`_withLegHistory(..., { write: false })`), so the
+ * candle records what the real chain poll saw, unfiltered. */
 function _recordOptCandle(inst, strike, type, ltp, now) {
   const day = _istDateStr();
   const key = `${inst}|${strike}|${type}`;
@@ -1405,12 +1643,16 @@ const OPT_HL_RECONCILE_MS = 60 * 1000;
 const OPT_HL_RETRY_MS = 15 * 1000;
 const _backfillAttempts = new Map(); // key -> { status, at, promise }
 let _backfillPurgeDate = '';
-async function _backfillOptHLFromDhan(inst, strike, type, securityId) {
+let _hlReconcileStats = { day: null, ok: 0, failed: 0, firstOkAt: null };
+async function _backfillOptHLFromBroker(inst, strike, type, securityId) {
   if (!securityId) return false;
   // Establish today's map before writing candle history. Otherwise the first
   // subsequent live tick would run the new-day purge and erase this backfill.
   _purgeOptHLIfNewDay();
   const today = _istDateStr();
+  /* No exchange candles exist on a weekend. The log held 1,894 attempts for
+     2026-08-23, a Sunday, each retried and each logged as "deferred". */
+  if (!getMarketSession().tradingDay) return false;
   // Purge stale keys from previous days to prevent Map growth
   if (_backfillPurgeDate !== today) {
     _backfillPurgeDate = today;
@@ -1437,7 +1679,7 @@ async function _backfillOptHLFromDhan(inst, strike, type, securityId) {
       instrument: 'OPTIDX',
       interval: '1',
       oi: false,
-      // Dhan's intraday range starts after fromDate, so request one minute
+      // The intraday range starts after fromDate, so request one minute
       // earlier to include the 09:15 opening candle.
       fromDate: `${today} 09:14:00`,
       toDate: `${today} ${endTime}`,
@@ -1516,24 +1758,45 @@ async function _backfillOptHLFromDhan(inst, strike, type, securityId) {
 
   const task = reconcile.then(() => {
     _backfillAttempts.set(key, { status: 'done', at: Date.now(), promise: null });
+    /* Counted, because for 10,220 attempts there was no success and no line that
+       would have shown it. The first success of each day is printed once. */
+    if (_hlReconcileStats.day !== today) _hlReconcileStats = { day: today, ok: 0, failed: 0, firstOkAt: null };
+    _hlReconcileStats.ok++;
+    if (!_hlReconcileStats.firstOkAt) {
+      _hlReconcileStats.firstOkAt = new Date().toISOString();
+      console.log(`[hl-reconcile] first EXCHANGE candle reconcile of ${today}: ${inst} ${strike}${type}`);
+    }
     return true;
   }).catch(err => {
     _backfillAttempts.set(key, { status: 'fail', at: Date.now(), promise: null });
+    if (_hlReconcileStats.day !== today) _hlReconcileStats = { day: today, ok: 0, failed: 0, firstOkAt: null };
+    _hlReconcileStats.failed++;
     console.log(`[${inst} ${strike}${type}] H/L reconcile deferred: ${err.message}`);
     return false;
   });
   _backfillAttempts.set(key, { status: 'pending', at: Date.now(), promise: task });
   return task;
 }
-function _withLegHistory(inst, strike, leg, type) {
+/* `opts.write === false` READS the session H/L and never feeds the tracker.
+ *
+ * Measured 2026-09-14: `/api/options/analytics` fell back, whenever Sensibull
+ * failed, to option-analyzer's SIMULATED chain — `Math.max(5, 50 - decay +
+ * (Math.random()*20 - 10))`, so every OTM leg was exactly 5.00 — and this
+ * function wrote those invented prices into the real SENSEX tracker. Pattern
+ * Signals polls that route, so each outage stamped a fake chain into the day:
+ * 15 events, ~25 legs each, 197 archived day lows. The route now reads only. */
+function _withLegHistory(inst, strike, leg, type, opts = {}) {
   if (!leg) return null;
-  const ltp = Number(leg.ltp || 0);
-  _updateOptHL(inst, strike, type, ltp, Number(leg.high || 0), Number(leg.low || 0),
-    _numOrNull(leg.oi), _numOrNull(leg.changeOI),
-    { bid: leg.bid, ask: leg.ask, volume: leg.volume });
+  /* null stays null: `Number(x || 0)` made an absent price a price of zero. */
+  const ltp = _numOrNull(leg.ltp);
+  if (opts.write !== false) {
+    _updateOptHL(inst, strike, type, ltp, _numOrNull(leg.high), _numOrNull(leg.low),
+      _numOrNull(leg.oi), _numOrNull(leg.changeOI),
+      { bid: leg.bid, ask: leg.ask, volume: leg.volume });
+  }
   const hl = _getOptHL(inst, strike, type) || {};
-  const sessionHigh = Number(hl.high || 0) || null;
-  const sessionLowCandidates = [Number(hl.low || 0)].filter(v => v > 0 && isFinite(v));
+  const sessionHigh = _numOrNull(hl.high) > 0 ? _numOrNull(hl.high) : null;
+  const sessionLowCandidates = [_numOrNull(hl.low)].filter(v => v !== null && v > 0);
   const sessionLow = sessionLowCandidates.length ? Math.min(...sessionLowCandidates) : null;
   const lastTick = hl.tickPath?.at(-1);
   return {
@@ -1570,7 +1833,7 @@ function _istDateStr() {
 // errors but never blocks the price-update pipeline.
 //
 // Throttle: during fast moves the same inst can print 5+ H/L breaks per
-// second — each was triggering a chain fetch and getting Dhan 429-rate-limited.
+// second — each was triggering a chain fetch and getting 429-rate-limited.
 // Skip if the previous snapshot for this inst was within the cooldown.
 const _hlSnapshotCooldownMs = 5000;
 const _hlLastSnapshotAt = { SENSEX: 0, NIFTY: 0 };
@@ -1846,7 +2109,7 @@ function _detectReversals(inst, price) {
    defined below its caller is the defect that put the risk guard 2,300 lines
    after the engines.
 
-   Delivery is Telegram when configured. The browser has no push channel in this
+   The browser has no push channel in this
    system, so the page polls /api/hl-alerts?since= and raises its own
    notification: that is a fact about the architecture, not a shortcut.
 
@@ -1871,21 +2134,6 @@ const _lowSignal = new LowSignal({
      measured at 35.7% of wall-clock. The engine does not default to this: see
      the note in low-signal.js. */
   persist: true,
-  onSignal: (ev) => {
-    if (ev.kind !== 'ENTRY') return null;
-    if (!telegram || !telegram.enabled) return null;
-    const r = ev.research;
-    return telegram.sendAlert(
-      `${ev.inst} low signal (paper)`,
-      [
-        `${ev.inst} ${ev.entry} — new session low, holding to the close.`,
-        /* The expectation NEVER travels without its t. A message that says
-           "+0.079% mean" and stops is how a not-significant edge becomes a
-           belief. */
-        r ? `in-sample: ${r.meanPct > 0 ? '+' : ''}${r.meanPct}% mean, t=${r.t} on n=${r.n} — NOT significant` : null,
-        'PAPER. docs/095.',
-      ].filter(Boolean).join('\n'));
-  },
 });
 
 app.get('/api/low-signal', (req, res) => res.json({ ok: true, ..._lowSignal.status() }));
@@ -1901,13 +2149,8 @@ app.post('/api/low-signal/toggle', control('low-signal-toggle'), (req, res) => {
 
 const { HLAlerts } = require('./hl-alerts');
 const _hlAlerts = new HLAlerts({
-  onEvent: (ev) => {
-    /* Returned, not awaited: hl-alerts counts the resolution or rejection
-       itself, and _updateHL is on the price path and must not wait for a
-       network call. */
-    if (!telegram || !telegram.enabled) return null;
-    return telegram.sendAlert(ev.title, ev.message);
-  },
+  /* No push transport: /api/hl-alerts serves the events and the page raises its
+     own notification. */
 });
 
 app.get('/api/hl-alerts', (req, res) => {
@@ -1918,7 +2161,7 @@ app.get('/api/hl-alerts', (req, res) => {
     ...(_hlAlerts.status()),
     /* Named so the page can tell "no alerts because it is off" from "no alerts
        because nothing happened". They look identical on screen otherwise. */
-    deliveryChannel: (telegram && telegram.enabled) ? 'telegram+page' : 'page only (telegram not configured)',
+    deliveryChannel: 'page only — the page polls this route and raises its own notification',
   });
 });
 
@@ -2000,15 +2243,16 @@ function _updateHL(inst, price) {
 
 async function getLivePrice() {
   if (Date.now() - _livePriceAt < 5000 && _livePrice > 10000) return _livePrice;
-  // Try Dhan first
+  // Try the live feed first
   try {
-    const quote = await _withTimeout(live.getSensexPrice(), QUOTE_TIMEOUT_MS, 'Dhan SENSEX quote');
+    const quote = await _withTimeout(live.getSensexPrice(), QUOTE_TIMEOUT_MS, 'SENSEX quote');
     const p = Number(quote.price);
-    if (p > 10000) { _livePrice = p; _livePriceAt = Date.now(); _updateHL('SENSEX', p); return _livePrice; }
+    if (p > 10000) { _livePrice = p; _livePriceAt = Date.now(); _observeIndexQuote('SENSEX', quote); _updateHL('SENSEX', p); return _livePrice; }
   } catch (_) { /* fall through */ }
   // Fallback: Yahoo Finance real-time quote
   const yp = await _fetchYahooPrice();
-  if (yp > 10000) { _livePrice = yp; _livePriceAt = Date.now(); _updateHL('SENSEX', yp); }
+  if (yp > 10000) { _livePrice = yp; _livePriceAt = _yahooPriceAt; _observeIndexQuote('SENSEX', { price: yp, at: _yahooPriceAt }, 'yahoo_fallback'); _updateHL('SENSEX', yp); }
+  if (!_livePriceAt) throw new Error('No recorded SENSEX quote is available');
   return _livePrice;
 }
 
@@ -2016,36 +2260,35 @@ async function getLivePrice() {
 async function getLiveNiftyPrice() {
   if (Date.now() - _niftyLivePriceAt < 5000 && _niftyLivePrice > 10000) return _niftyLivePrice;
   try {
-    const quote = await _withTimeout(live.getNiftyPrice(), QUOTE_TIMEOUT_MS, 'Dhan NIFTY quote');
+    const quote = await _withTimeout(live.getNiftyPrice(), QUOTE_TIMEOUT_MS, 'NIFTY quote');
     const p = Number(quote.price);
-    if (p > 10000) { _niftyLivePrice = p; _niftyLivePriceAt = Date.now(); _updateHL('NIFTY', p); return _niftyLivePrice; }
+    if (p > 10000) { _niftyLivePrice = p; _niftyLivePriceAt = Date.now(); _observeIndexQuote('NIFTY', quote); _updateHL('NIFTY', p); return _niftyLivePrice; }
   } catch (_) { /* use cached */ }
+  if (!_niftyLivePriceAt) throw new Error('No recorded NIFTY quote is available');
   return _niftyLivePrice;
 }
 
 async function getLiveBankNiftyPrice() {
   if (Date.now() - _bankNiftyLivePriceAt < 5000 && _bankNiftyLivePrice > 10000) return _bankNiftyLivePrice;
   try {
-    const quote = await _withTimeout(live.getBankNiftyPrice(), QUOTE_TIMEOUT_MS, 'Dhan BANKNIFTY quote');
+    const quote = await _withTimeout(live.getBankNiftyPrice(), QUOTE_TIMEOUT_MS, 'BANKNIFTY quote');
     const p = Number(quote.price);
     if (p > 10000) {
       _bankNiftyLivePrice = p;
       _bankNiftyLivePriceAt = Date.now();
+      _observeIndexQuote('BANKNIFTY', quote);
       _updateHL('BANKNIFTY', p);
       return _bankNiftyLivePrice;
     }
   } catch (_) { /* use cached */ }
+  if (!_bankNiftyLivePriceAt) throw new Error('No recorded BANKNIFTY quote is available');
   return _bankNiftyLivePrice;
 }
 
-function _recordMarketSample(inst, price, volume = 0, source = 'server-poller') {
+function _recordMarketSample(inst, quote) {
   const key = String(inst || '').toUpperCase();
   if (!_marketSamples[key]) return;
-  const p = Number(price);
-  if (!Number.isFinite(p) || p <= 0) return;
-  const rows = _marketSamples[key];
-  rows.push({ t: Date.now(), price: p, volume: Number(volume || 0), source });
-  while (rows.length > MARKET_DATA_SAMPLE_MAX) rows.shift();
+  return dashboardData.recordSample(_marketSamples[key], quote, { maxSamples: MARKET_DATA_SAMPLE_MAX });
 }
 
 async function _pollMarketDataIndicators() {
@@ -2059,14 +2302,23 @@ async function _pollMarketDataIndicators() {
       getLiveNiftyPrice(),
       getLiveBankNiftyPrice(),
     ]);
-    if (sensex.status === 'fulfilled') _recordMarketSample('SENSEX', sensex.value, 0);
-    if (nifty.status === 'fulfilled') _recordMarketSample('NIFTY', nifty.value, 0);
-    if (banknifty.status === 'fulfilled') _recordMarketSample('BANKNIFTY', banknifty.value, 0);
+    // These helpers also return an old cached number after a failed request.
+    // Sample the observation's original time, never the poll's wall clock.
+    const results = [sensex, nifty, banknifty];
+    const names = ['SENSEX', 'NIFTY', 'BANKNIFTY'];
+    const missing = [];
+    results.forEach((result, index) => {
+      const name = names[index], quote = _indexObservations.get(name);
+      if (result.status === 'fulfilled' && quote && dashboardData.freshness(quote.price, quote.at, Date.now(), true) === 'fresh') {
+        _recordMarketSample(name, quote);
+      } else missing.push(name);
+    });
 
     const failed = [sensex, nifty, banknifty].filter(r => r.status === 'rejected');
     _marketPollState.lastRunAt = new Date().toISOString();
     _marketPollState.reads += 1;
-    _marketPollState.lastError = failed.length ? failed.map(r => r.reason?.message || String(r.reason)).join(' | ') : null;
+    _marketPollState.lastError = failed.length ? failed.map(r => r.reason?.message || String(r.reason)).join(' | ')
+      : missing.length ? `No fresh source observation for ${missing.join(', ')}` : null;
   } catch (e) {
     _marketPollState.lastError = e.message;
   }
@@ -2182,7 +2434,7 @@ _restoreMarketState();
 // ==================== ORB BACKFILL ====================
 // If the server starts after 09:30 IST and ORB is still null (no in-process
 // capture this session, no persisted state from earlier today), pull today's
-// 1-min index candles from Dhan and compute the 09:15-09:30 ORB ourselves.
+// 1-min index candles from the feed and compute the 09:15-09:30 ORB ourselves.
 // Without this, every late restart wastes the trading day (root cause of
 // multiple failed paper-validation attempts).
 async function _backfillORBFromCandles() {
@@ -2204,6 +2456,10 @@ async function _backfillORBFromCandles() {
         toDate: today,
       });
       const ts = r?.timestamp || [];
+      // This request already exists to recover the opening range. Preserve its
+      // real minute closes for the overview instead of asking for them again.
+      const history = dashboardData.historyFromCandles(r);
+      if (history.length) _indexCandleHistory[label] = history;
       const hi = r?.high || [];
       const lo = r?.low  || [];
       let oH = null, oL = null, dH = null, dL = null;
@@ -2265,13 +2521,13 @@ async function _backfillORBFromCandles() {
 
   // Always fetch so we can backfill H/L break paths even if ORB was restored
   // from disk. Skip the ORB write itself if already populated.
-  const sx = await fetchOne(process.env.DHAN_SENSEX_SECURITY_ID || '51', 'SENSEX');
+  const sx = await fetchOne(INDEX_ID.SENSEX, 'SENSEX');
   if (sx) {
     if ((orbHigh === null || orbLow === null) && sx.orbHigh && sx.orbLow) {
       orbHigh = sx.orbHigh; orbLow = sx.orbLow;
       console.log(`📊 Backfilled SENSEX ORB: ${orbHigh}/${orbLow}`);
     }
-    // Day H/L: always merge the full-day extreme from Dhan, regardless of
+    // Day H/L: always merge the full-day extreme from the feed, regardless of
     // whether ORB was restored from disk. Take the widest range so a restart
     // never loses an earlier high/low that today's live ticks haven't re-hit.
     if (sx.dayHigh && (dayHigh === null || sx.dayHigh > dayHigh)) dayHigh = sx.dayHigh;
@@ -2279,7 +2535,7 @@ async function _backfillORBFromCandles() {
     console.log(`📊 SENSEX Day H/L: ${dayHigh}/${dayLow}`);
     applyHL('SENSEX', sx);
   }
-  const nf = await fetchOne(process.env.DHAN_NIFTY_SECURITY_ID || '13', 'NIFTY');
+  const nf = await fetchOne(INDEX_ID.NIFTY, 'NIFTY');
   if (nf) {
     if ((niftyOrbHigh === null || niftyOrbLow === null) && nf.orbHigh && nf.orbLow) {
       niftyOrbHigh = nf.orbHigh; niftyOrbLow = nf.orbLow;
@@ -2302,19 +2558,20 @@ async function _backfillORBFromCandles() {
     console.log(`⚠ ORB backfill returned no candles — ${isWeekend ? 'weekend' : 'likely market holiday'} or pre-open. Engine signals will WAIT until live ticks build.`);
   }
 }
-// Fire on boot — give Dhan client 3s to finish handshake first.
+// Fire on boot — give the broker client 3s to finish its handshake first.
 setTimeout(() => { _backfillORBFromCandles().catch(() => {}); }, 3000);
 
 // ==================== API ROUTES ====================
 
-// Get live Sensex data (Dhan or demo fallback)
+// Get live Sensex data (broker feed or demo fallback)
 app.get("/api/sensex", async (req, res) => {
   try {
-    const quote = await _withTimeout(live.getSensexPrice(), QUOTE_TIMEOUT_MS, 'Dhan SENSEX quote');
+    const quote = await _withTimeout(live.getSensexPrice(), QUOTE_TIMEOUT_MS, 'SENSEX quote');
     const price = Number(quote.price);
     const volume = Number(quote.volume);
     _livePrice = price;
     _livePriceAt = Date.now();
+    _observeIndexQuote('SENSEX', quote);
     _updateHL('SENSEX', price);
 
     const now = new Date();
@@ -2375,7 +2632,7 @@ app.get("/api/sensex", async (req, res) => {
     // Trend from recent price history vs VWAP — required for full scoring (15pt)
     const sensexTrend = prices.length >= 5 ? detectTrend(prices, vwap) : null;
 
-    // Index feeds carry no volume (Dhan returns 0) — flag it so the volume gate
+    // Index feeds carry no volume (the feed returns 0) — flag it so the volume gate
     // stays neutral instead of silently costing 20 pts and delaying entries.
     const sensexVolAvailable = volumes.slice(-10).some(v => Number(v) > 0);
 
@@ -2451,13 +2708,13 @@ app.get("/api/nifty", async (req, res) => {
     let quote;
     let source = DATA_SOURCE;
     try {
-      quote = await _withTimeout(live.getNiftyPrice(), QUOTE_TIMEOUT_MS, 'Dhan NIFTY quote');
+      quote = await _withTimeout(live.getNiftyPrice(), QUOTE_TIMEOUT_MS, 'NIFTY quote');
     } catch (_) {
       const yp = await _fetchYahooNiftyPrice();
       if (yp > 10000) {
         quote = { price: yp, volume: 0 };
         source = 'yahoo_fallback';
-      } else if (_niftyLivePrice > 10000) {
+      } else if (_niftyLivePriceAt && _niftyLivePrice > 10000) {
         quote = { price: _niftyLivePrice, volume: 0 };
         source = 'cache';
       } else {
@@ -2466,7 +2723,11 @@ app.get("/api/nifty", async (req, res) => {
     }
     const price  = Number(quote.price);
     const volume = Number(quote.volume);
-    _niftyLivePrice = price; _niftyLivePriceAt = Date.now();
+    _niftyLivePrice = price;
+    if (source !== 'cache') {
+      _niftyLivePriceAt = source === 'yahoo_fallback' ? _yahooNiftyPriceAt : Date.now();
+      _observeIndexQuote('NIFTY', { ...quote, at: _niftyLivePriceAt }, source);
+    }
     _updateHL('NIFTY', price);  // H/L break tracker with option-chain snapshots
 
     const now    = new Date();
@@ -2559,7 +2820,7 @@ app.get("/api/nifty", async (req, res) => {
     console.error('[nifty] fetch error:', err && err.message ? err.message : err);
     if (!res.headersSent) {
       const session = getMarketSession();
-      const cached = _niftyLivePrice > 10000 ? _niftyLivePrice : 0;
+      const cached = _niftyLivePriceAt && _niftyLivePrice > 10000 ? _niftyLivePrice : 0;
       if (cached) {
         clearSignalsForClosedMarket(session);
         return res.json({
@@ -2591,9 +2852,9 @@ app.get("/api/banknifty", async (req, res) => {
     let quote;
     let source = DATA_SOURCE;
     try {
-      quote = await _withTimeout(live.getBankNiftyPrice(), QUOTE_TIMEOUT_MS, 'Dhan BANKNIFTY quote');
+      quote = await _withTimeout(live.getBankNiftyPrice(), QUOTE_TIMEOUT_MS, 'BANKNIFTY quote');
     } catch (_) {
-      if (_bankNiftyLivePrice > 10000) {
+      if (_bankNiftyLivePriceAt && _bankNiftyLivePrice > 10000) {
         quote = { price: _bankNiftyLivePrice, volume: 0 };
         source = 'cache';
       } else {
@@ -2603,7 +2864,10 @@ app.get("/api/banknifty", async (req, res) => {
     const price = Number(quote.price);
     const volume = Number(quote.volume || 0);
     _bankNiftyLivePrice = price;
-    _bankNiftyLivePriceAt = Date.now();
+    if (source !== 'cache') {
+      _bankNiftyLivePriceAt = Date.now();
+      _observeIndexQuote('BANKNIFTY', quote, source);
+    }
     _updateHL('BANKNIFTY', price);
 
     const now = new Date();
@@ -2661,7 +2925,7 @@ app.get("/api/bot/status", (req, res) => {
   });
 });
 
-// Execute trade via Dhan (semi-auto: user confirms)
+// Execute trade via the broker (semi-auto: user confirms)
 app.post("/api/trade/execute", async (req, res) => {
   const { securityId, strike, type, quantity } = req.body;
 
@@ -2677,7 +2941,7 @@ app.post("/api/trade/execute", async (req, res) => {
   }
 
   if (!securityId) {
-    return res.status(400).json({ error: "securityId required (Dhan option contract id)" });
+    return res.status(400).json({ error: "securityId required (the broker's option contract id)" });
   }
 
   try {
@@ -2803,115 +3067,47 @@ app.get("/api/config", (_req, res) => {
   });
 });
 
-// ==================== DHAN ONE-CLICK TOKEN REFRESH ====================
-// Flow: GET /api/dhan/login → Dhan consent page → user logs in →
-// Dhan redirects to /api/dhan/oauth-callback?tokenId=... → server
-// exchanges tokenId for JWT, writes it to .env, restarts engines.
-const _dhanFetch = require('node-fetch');
-const _fs = require('fs');
-const _envPath = require('path').resolve('./.env');
-
-app.get('/api/dhan/login', async (req, res) => {
-  const apiKey    = process.env.DHAN_API_KEY;
-  const apiSecret = process.env.DHAN_API_SECRET;
-  const clientId  = process.env.DHAN_CLIENT_ID;
-  if (!apiKey || !apiSecret || !clientId) {
-    return res.status(400).send('Missing DHAN_API_KEY / DHAN_API_SECRET / DHAN_CLIENT_ID in .env');
-  }
-  try {
-    const r = await _dhanFetch(`https://auth.dhan.co/app/generate-consent?client_id=${clientId}`, {
-      method: 'POST',
-      headers: { app_id: apiKey, app_secret: apiSecret, Accept: 'application/json' },
-      timeout: 15000
-    });
-    const j = await r.json();
-    if (!r.ok || !j.consentAppId) {
-      return res.status(502).send(`Step 1 failed (${r.status}): ${JSON.stringify(j)}`);
-    }
-    res.redirect(`https://auth.dhan.co/login/consentApp-login?consentAppId=${j.consentAppId}`);
-  } catch (err) {
-    /* Upstream failed us, we did not fail. The check two lines above already
-       answers 502 when Dhan replies with an error object; a malformed or empty
-       body is the same class of event and gets the same status. A 500 here sends
-       the operator hunting through this codebase for a fault that is at
-       auth.dhan.co — which is exactly what it did until 2026-09-02. */
-    res.status(502).send(`generate-consent failed upstream at auth.dhan.co: ${err.message}`);
-  }
-});
-
-app.get('/api/dhan/oauth-callback', async (req, res) => {
-  const { tokenId } = req.query;
-  if (!tokenId) return res.status(400).send('Missing tokenId in callback');
-  const apiKey    = process.env.DHAN_API_KEY;
-  const apiSecret = process.env.DHAN_API_SECRET;
-  try {
-    const r = await _dhanFetch(`https://auth.dhan.co/app/consumeApp-consent?tokenId=${tokenId}`, {
-      method: 'POST',
-      headers: { app_id: apiKey, app_secret: apiSecret, Accept: 'application/json' },
-      timeout: 15000
-    });
-    const j = await r.json();
-    if (!r.ok || !j.accessToken) {
-      return res.status(502).send(`Step 3 failed (${r.status}): ${JSON.stringify(j)}`);
-    }
-
-    const cleanToken = normalizeDhanAccessToken(j.accessToken);
-
-    // Persist new token to .env (preserve every other line as-is)
-    let env = _fs.readFileSync(_envPath, 'utf8');
-    if (env.match(/^DHAN_ACCESS_TOKEN=/m)) {
-      env = env.replace(/^DHAN_ACCESS_TOKEN=.*$/m, `DHAN_ACCESS_TOKEN=${cleanToken}`);
-    } else {
-      env += `\nDHAN_ACCESS_TOKEN=${cleanToken}\n`;
-    }
-    _fs.writeFileSync(_envPath, env);
-
-    // Apply in-memory + reconnect Dhan client (no restart needed)
-    process.env.DHAN_ACCESS_TOKEN = cleanToken;
-    try {
-      if (live?.refreshAuth) {
-        await live.refreshAuth({ accessToken: cleanToken });
-      } else if (live?.client) {
-        live.client.accessToken = cleanToken;
-      }
-    } catch (e) {
-      console.warn('[dhan] token refresh applied, but reconnect failed:', e.message);
-    }
-
-    res.send(`<!doctype html><html><head><meta charset="utf-8"><title>Dhan token refreshed</title>
-      <style>body{font-family:system-ui;background:#0B0F1A;color:#e5e7eb;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
-      .card{background:#121826;border:1px solid #1E293B;border-radius:12px;padding:32px;max-width:420px;text-align:center}
-      h1{color:#00FFB2;margin:0 0 12px}small{color:#94A3B8;display:block;margin-top:14px}</style></head>
-      <body><div class="card"><h1>✓ Token refreshed</h1>
-      <div>Expires: ${j.expiryTime || 'in 24h'}</div>
-      <small>Saved to .env, applied in-memory.</small>
-      <small><a href="/app.html" style="color:#00FFB2">→ open dashboard</a></small>
-      </div></body></html>`);
-  } catch (err) {
-    res.status(500).send(`oauth-callback failed: ${err.message}`);
-  }
+/* ==================== THE DHAN OAUTH ROUTES ARE GONE ====================
+ *
+ * /api/dhan/login and /api/dhan/oauth-callback drove Dhan's consent flow and
+ * wrote the returned JWT back into .env. The account was closed on 2026-09-18,
+ * so the flow cannot complete and the token it wrote cannot be renewed by
+ * anyone. Deleting the routes outright would answer a bookmarked link with a
+ * bare "Cannot GET", which reads like a broken build rather than a closed
+ * account, so they answer 410 Gone and say which it is. */
+app.get(['/api/dhan/login', '/api/dhan/oauth-callback', '/api/dhan/token-status'], (_req, res) => {
+  res.status(410).json({
+    ok: false,
+    error: 'The Dhan account was closed on 2026-09-18. This bot runs on Upstox only.',
+    tokenStatus: '/api/health (field: token) or /api/broker/token-status',
+    connectorStats: '/api/broker-stats',
+  });
 });
 
 // Decode the JWT to extract `exp` (seconds since epoch). Returns null on
 // any parse error — token might be missing, malformed, or non-JWT.
-function _decodeDhanTokenExp() {
-  return Number(getDhanTokenStatus(process.env.DHAN_ACCESS_TOKEN)?.payload?.exp || 0) || null;
+function _decodeTokenExp() {
+  return Number(statusForConnector(CONNECTOR_NAME)?.payload?.exp || 0) || null;
 }
 
+/* The token of the connector this process DECLARED — not a fixed vendor's.
+   Until 2026-09-18 this read DHAN_ACCESS_TOKEN unconditionally, so /api/health
+   reported "expired 2026-07-06" on a bot that was in fact running on a live
+   Upstox token good until 2027. A panel that invents an outage is worse than no
+   panel: it hides the expiry that would be a real one. */
 function _tokenStatus() {
   const apiAuth = live?.client?.getAuthStatus?.();
   return {
-    ...getDhanTokenStatus(process.env.DHAN_ACCESS_TOKEN),
+    ...statusForConnector(CONNECTOR_NAME),
     serverValid: apiAuth?.blocked ? false : (live?.connected ? true : null),
     serverError: apiAuth?.blocked ? apiAuth.message : null,
-    refreshUrl: '/api/dhan/login'
   };
 }
 
-app.get('/api/dhan/token-status', (req, res) => res.json(_tokenStatus()));
+app.get('/api/broker/token-status', (req, res) => res.json(_tokenStatus()));
 
-// Daily 08:30 IST token expiry check. If <2h remain, log a console banner
-// and (if Telegram is wired) fire an alert. Use a 1-minute interval to
+// Daily 08:30 IST token expiry check. If <2h remain, log a console banner.
+// Use a 1-minute interval to
 // catch the 08:30 IST window regardless of restart time.
 let _tokenWarnedDate = '';
 setInterval(async () => {
@@ -2924,20 +3120,20 @@ setInterval(async () => {
     _tokenWarnedDate = dayStr;
     const st = _tokenStatus();
     if (st.valid && st.hoursLeft > 2) return;
+    const who = (st.connector || 'broker').toUpperCase();
     const msg = st.valid
-      ? `⚠ Dhan token expires in ${st.hoursLeft}h (${st.expiresAtIST}). Refresh at ${process.env.PUBLIC_API_BASE_URL || ''}/api/dhan/login before market open.`
-      : `⛔ Dhan token INVALID. Refresh now: ${process.env.PUBLIC_API_BASE_URL || ''}/api/dhan/login`;
+      ? `⚠ ${who} token expires in ${st.hoursLeft}h (${st.expiresAtIST}). Renew it in the broker's developer console before market open.`
+      : st.valid === null
+        ? `⚠ ${who} token state unknown — ${st.reason}. This is "not known", not "expired".`
+        : `⛔ ${who} token INVALID (${st.reason}). Renew it in the broker's developer console.`;
     console.log('\n' + '='.repeat(70) + '\n  ' + msg + '\n' + '='.repeat(70) + '\n');
-    if (telegram?.enabled) {
-      try { await telegram.sendAlert(st.valid ? 'Dhan token expiring' : 'Dhan token invalid', msg); }
-      catch (e) { console.log('Telegram alert failed:', e.message); }
-    }
+
   } catch (_) { /* never crash on monitor */ }
 }, 60 * 1000);
 
 // Health check
 app.get("/api/health", (req, res) => {
-  const source = live instanceof UpstoxConnector ? 'Upstox' : live instanceof KotakNeoConnector ? 'Kotak Neo' : 'Dhan';
+  const source = live instanceof UpstoxConnector ? 'Upstox' : live instanceof KotakNeoConnector ? 'Kotak Neo' : CONNECTOR_NAME;
   res.json({
     status: "OK",
     mode: live.connected ? `DATA (${source})` : "DISCONNECTED",
@@ -2947,7 +3143,6 @@ app.get("/api/health", (req, res) => {
       nifty: niftyEngine?.autoEnabled ?? false
     },
     connector: source,
-    telegram: telegram ? { enabled: telegram.enabled, connected: telegram.connected, hasToken: !!telegram.botToken, hasChat: !!telegram.chatId } : { enabled: false },
     token: _tokenStatus(),
     uptime: process.uptime(),
     timestamp: new Date().toISOString()
@@ -2960,11 +3155,16 @@ app.get("/api/health", (req, res) => {
 // to Yahoo and every option chain 401'd, with zero visible warning.) This probes
 // the live connector every 60s — a real price quote AND a real option chain — and
 // classifies the data source HEALTHY / DEGRADED / DOWN. On any state change it
-// logs loudly and Telegram-alerts so an outage surfaces immediately.
+// logs loudly so an outage surfaces immediately.
 let _dataHealth = {
   status: 'UNKNOWN', since: Date.now(), reasons: [], priceLive: null, chainOk: null,
   connector: DATA_SOURCE, lastOkAt: 0, lastProbeAt: 0
 };
+
+/* How long a chain stays evidence that the feed is alive. The sweep can hold the
+   lane for about 45 s at Dhan's one-every-3-seconds floor, so three minutes is well
+   clear of normal queueing and still catches a real outage quickly. */
+const CHAIN_FRESH_MS = Number(process.env.CHAIN_FRESH_MS || 180000);
 
 async function _probeDataHealth() {
   const reasons = [];
@@ -2976,7 +3176,18 @@ async function _probeDataHealth() {
   try {
     const c = await _withTimeout(live.getNiftyOptionChain(), 6000, 'probe chain');
     if (c && Array.isArray(c.strikes) && c.strikes.length) chainOk = true; else reasons.push('chain: empty');
-  } catch (e) { reasons.push('chain: ' + String(e.message || 'fail').slice(0, 90)); }
+  } catch (e) {
+    /* See the note above: a timeout here usually means our own rate limiter, not the
+       broker. Ask when a chain last ARRIVED before calling the feed degraded. */
+    const lastAt = typeof live.lastChainAt === 'function' ? live.lastChainAt('NIFTY') : null;
+    const ageMs = lastAt ? Date.now() - lastAt : null;
+    if (ageMs !== null && ageMs < CHAIN_FRESH_MS) {
+      chainOk = true;
+      reasons.push(`chain: probe queued behind the rate limiter; last chain arrived ${Math.round(ageMs / 1000)}s ago`);
+    } else {
+      reasons.push('chain: ' + String(e.message || 'fail').slice(0, 90) + (ageMs === null ? '' : ' (last chain ' + Math.round(ageMs / 1000) + 's ago)'));
+    }
+  }
 
   const status = (priceLive && chainOk) ? 'HEALTHY' : (!priceLive && !chainOk) ? 'DOWN' : 'DEGRADED';
   const prev = _dataHealth.status;
@@ -2988,14 +3199,9 @@ async function _probeDataHealth() {
   };
 
   if (status !== prev && prev !== 'UNKNOWN') {
-    const sess = getMarketSession();
     const emoji = status === 'HEALTHY' ? '✅' : status === 'DEGRADED' ? '⚠️' : '⛔';
     const msg = `${emoji} Data source ${status} (${DATA_SOURCE})` + (reasons.length ? `\n${reasons.join('; ')}` : '');
     console.log('\n' + '='.repeat(70) + '\n  ' + msg + '\n' + '='.repeat(70) + '\n');
-    // Alert on any degrade/down, and on recovery. Skip degrade noise outside market hours.
-    if (telegram?.enabled && (sess.inMarketHours || status === 'HEALTHY')) {
-      try { await telegram.sendAlert(`Data source ${status}`, msg); } catch (_) {}
-    }
   }
 }
 setTimeout(() => { _probeDataHealth().catch(() => {}); }, 12000);
@@ -3049,8 +3255,13 @@ app.post("/api/kotak/otp", async (req, res) => {
 const OPTION_SNAPSHOT_TTL_MS = 4000;
 const _optionSnapshotCache = new Map();
 
+/* The old DHAN_AUTH / DHAN_AUTH_BLOCKED codes are still matched: they are what an
+   archived error object carries, and dropping them would make an old record read
+   as a generic failure. New ones arrive from upstox-connector as UPSTOX_AUTH. */
 function _optionAuthRequired(error) {
-  return error?.code === 'DHAN_AUTH'
+  return error?.code === 'UPSTOX_AUTH'
+    || error?.code === 'BROKER_AUTH'
+    || error?.code === 'DHAN_AUTH'
     || error?.code === 'DHAN_AUTH_BLOCKED'
     || error?.status === 401
     || error?.status === 403;
@@ -3059,9 +3270,9 @@ function _optionAuthRequired(error) {
 function _optionSnapshotError(res, error) {
   const authRequired = _optionAuthRequired(error);
   return res.status(authRequired ? 503 : 500).json({
-    error: authRequired ? 'Dhan authentication required' : 'Failed to fetch option snapshot',
-    code: authRequired ? 'DHAN_AUTH_REQUIRED' : 'OPTION_SNAPSHOT_FAILED',
-    refreshUrl: authRequired ? '/api/dhan/login' : undefined
+    error: authRequired ? 'Broker authentication required — check the access token' : 'Failed to fetch option snapshot',
+    code: authRequired ? 'BROKER_AUTH_REQUIRED' : 'OPTION_SNAPSHOT_FAILED',
+    tokenStatus: authRequired ? '/api/broker/token-status' : undefined
   });
 }
 
@@ -3323,9 +3534,11 @@ app.get("/api/options/oi-analysis", async (req, res) => {
       ce: { changeOI: Number(s.ce?.changeOI || 0), ltp: Number(s.ce?.ltp || 0) },
       pe: { changeOI: Number(s.pe?.changeOI || 0), ltp: Number(s.pe?.ltp || 0) },
     }));
-    if (!strikes.length) { // fall back to the old synthetic path only if no real chain
-      optionAnalyzer.initialize(spot, 20);
-      return res.json({ instrument: inst, spot: Math.round(spot), synthetic: true, ...optionAnalyzer.analyzeOIBuildup() });
+    if (!strikes.length) {
+      /* No synthetic fallback (docs/143): OI buildup from a random chain was served
+         with only a `synthetic: true` flag that no page read. */
+      return res.status(503).json({ ok: false, code: 'SIMULATED_DATA_REMOVED', instrument: inst,
+        reason: 'no live option chain — OI buildup is not computed from invented data' });
     }
     res.json({ instrument: inst, spot: Math.round(spot), ...optionAnalyzer.analyzeOIBuildup(strikes) });
   } catch (error) {
@@ -3342,8 +3555,11 @@ app.get("/api/options/greeks-matrix", async (req, res) => {
     const interval = meta.step;
     const atm = Math.round(spot / interval) * interval;
 
-    optionAnalyzer.initialize(spot, 20);
-    const chain = optionAnalyzer.optionChain;
+    /* REAL chain, not option-analyzer's simulated one (docs/143). The Greeks carry
+       their own *Src markers: 'feed' observed, 'model' Black-Scholes, null neither. */
+    const snap = await _buildOptionSnapshot(inst);
+    const chain = (snap && snap.strikes) || [];
+    if (!chain.length) return res.status(503).json({ ok: false, code: 'NO_REAL_CHAIN', inst, reason: 'no live option chain — nothing is simulated in its place' });
 
     const offsets = [-2, -1, 0, 1, 2];
     const rows = offsets.map(off => {
@@ -3351,12 +3567,12 @@ app.get("/api/options/greeks-matrix", async (req, res) => {
       const row = chain.find(r => r.strike === strike);
       if (!row) return { strike, offset: off, ce: null, pe: null };
       const pick = (leg) => leg ? {
-        ltp:   parseFloat(leg.ltp),
-        delta: parseFloat(leg.delta),
-        gamma: parseFloat(leg.gamma),
-        theta: parseFloat(leg.theta),
-        vega:  parseFloat(leg.vega),
-        iv:    parseFloat(leg.iv)
+        ltp:   _numOrNull(leg.ltp),
+        delta: _numOrNull(leg.delta), deltaSrc: leg.deltaSrc ?? null,
+        gamma: _numOrNull(leg.gamma), gammaSrc: leg.gammaSrc ?? null,
+        theta: _numOrNull(leg.theta), thetaSrc: leg.thetaSrc ?? null,
+        vega:  _numOrNull(leg.vega),  vegaSrc: leg.vegaSrc ?? null,
+        iv:    _numOrNull(leg.iv),    ivSource: leg.ivSource ?? null
       } : null;
       return {
         strike,
@@ -3410,9 +3626,9 @@ app.get("/api/options/greeks", async (req, res) => {
   try {
     const { strike, type } = req.query;
     const spotPrice = await getLivePrice();
-    optionAnalyzer.initialize(spotPrice, 20);
-
-    const strikeData = optionAnalyzer.optionChain.find(s => s.strike == strike);
+    /* REAL SENSEX chain, not the simulated generator (docs/143). */
+    const snap = await _buildOptionSnapshot('SENSEX');
+    const strikeData = ((snap && snap.strikes) || []).find(s => s.strike == strike);
     if (!strikeData) return res.status(404).json({ error: "Strike not found" });
 
     const greeks = type === 'CE' ? strikeData.ce : strikeData.pe;
@@ -3431,8 +3647,10 @@ app.get("/api/options/greeks", async (req, res) => {
 app.get("/api/options/iv-analysis", async (req, res) => {
   try {
     const price = await getLivePrice();
-    optionAnalyzer.initialize(price, 20);
-    res.json(optionAnalyzer.getIVSummary());
+    /* Withdrawn (docs/143): this IV summary was computed from option-analyzer's
+       SIMULATED chain, including an ivPercentile drawn from Math.random(). */
+    res.status(503).json({ ok: false, code: 'SIMULATED_DATA_REMOVED', price,
+      reason: 'iv-analysis was computed from a simulated chain and has been withdrawn; IV per leg is in /api/options/chain' });
   } catch (error) {
     res.status(500).json({ error: "Failed to analyze IV" });
   }
@@ -3455,29 +3673,32 @@ app.get("/api/options/analytics", async (req, res) => {
   try {
     const price = await getLivePrice();
     // Try real Sensibull data first, fall back to simulated
+    /* READ-ONLY toward the H/L tracker, in BOTH branches. The simulated fallback
+       invents prices; the Sensibull branch is a second vendor whose own fetcher
+       describes its data as "last market close". SENSEX H/L is fed by the real
+       chain poll (INSTRUMENT_META.SENSEX.chainGetter → live.getOptionChain). */
     try {
       const realChain = await getChainAroundATM(price, null, 10);
       optionAnalyzer.initializeFromRealData(realChain, price);
       const analytics = optionAnalyzer.getCompleteAnalytics();
       const optionChain = (analytics.optionChain || []).map(row => ({
         ...row,
-        ce: _withLegHistory('SENSEX', row.strike, row.ce, 'CE'),
-        pe: _withLegHistory('SENSEX', row.strike, row.pe, 'PE')
+        ce: _withLegHistory('SENSEX', row.strike, row.ce, 'CE', { write: false }),
+        pe: _withLegHistory('SENSEX', row.strike, row.pe, 'PE', { write: false })
       }));
       res.json({ ...analytics, optionChain, livePrice: price, priceAt: new Date().toISOString(),
                  dataSource: 'Sensibull/BFO', expiry: realChain.expiry,
+                 /* A second vendor. Its fetcher describes the data as "last market close";
+                    SENSEX H/L and the chain page use the broker (live.getOptionChain). */
+                 priceSource: { vendor: 'sensibull', note: 'last market close per sensibull-fetcher.js, not the broker chain', writesTracker: false },
                  lastUpdated: realChain.lastUpdated });
     } catch (sbErr) {
-      // Sensibull unavailable — fall back to simulated chain
-      optionAnalyzer.initialize(price, 20);
-      const analytics = optionAnalyzer.getCompleteAnalytics();
-      const optionChain = (analytics.optionChain || []).map(row => ({
-        ...row,
-        ce: _withLegHistory('SENSEX', row.strike, row.ce, 'CE'),
-        pe: _withLegHistory('SENSEX', row.strike, row.pe, 'PE')
-      }));
-      res.json({ ...analytics, optionChain, livePrice: price, priceAt: new Date().toISOString(),
-                 dataSource: 'Simulated (Sensibull unavailable: ' + sbErr.message + ')' });
+      /* No simulated fallback (docs/143). This branch served a random chain — every
+         OTM leg exactly 5.00 — to Pattern Signals every 30 seconds, and until the
+         same day wrote it into the H/L tracker. Refused instead. */
+      res.status(503).json({ ok: false, code: 'SIMULATED_DATA_REMOVED', livePrice: price,
+        optionChain: [], priceSource: null,
+        reason: 'Sensibull unavailable (' + sbErr.message + ') — no simulated chain is served in its place' });
     }
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch analytics" });
@@ -3630,8 +3851,10 @@ app.get('/api/banknifty/options/analytics', async (req, res) => {
 app.get("/api/options/top-activity", async (req, res) => {
   try {
     const price = await getLivePrice();
-    optionAnalyzer.initialize(price, 20);
-    res.json(optionAnalyzer.getTopActivity());
+    /* This route only ever served option-analyzer's SIMULATED chain (docs/143).
+       Refused, rather than inventing the market's most active strikes. */
+    res.status(503).json({ ok: false, code: 'SIMULATED_DATA_REMOVED', price,
+      reason: 'top-activity was computed from a simulated chain and has been withdrawn; use /api/options/chain' });
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch activity" });
   }
@@ -3645,8 +3868,11 @@ app.get("/api/options/gamma-blast", async (req, res) => {
     try {
       realChain = await getChainAroundATM(price, null, 10);
       optionAnalyzer.initializeFromRealData(realChain, price);
-    } catch (_) {
-      optionAnalyzer.initialize(price, 20);
+    } catch (sbErr) {
+      /* No simulated fallback (docs/143): a gamma alert built from random prices
+         was indistinguishable from a real one on command.html. */
+      return res.status(503).json({ ok: false, code: 'SIMULATED_DATA_REMOVED',
+        reason: `Sensibull chain unavailable (${sbErr.message}) — no gamma alert is computed from invented prices` });
     }
     const blast = optionAnalyzer.getGammaBlastAlert({ spotPrice: price });
 
@@ -3893,31 +4119,6 @@ app.post("/api/position/exit", async (req, res) => {
 
   console.log(`[position] EXITED @ ${exitPrice} → ${mult.toFixed(2)}x (${pnlPct}%)`);
 
-  // Claude-written Telegram narration for this exit (non-blocking)
-  if (telegram?.enabled) {
-    const evtType = closed.exitReason?.includes('SL') ? 'SL_HIT'
-                  : closed.exitReason?.includes('TARGET') ? 'TARGET_HIT'
-                  : closed.exitReason?.includes('TRAIL') ? 'TRAIL_LOCKED'
-                  : 'EXIT';
-    claudeTradeNarration(evtType, {
-      instrument: 'SENSEX',
-      signal:     closed.signal,
-      strike:     closed.strike,
-      premium:    closed.entryPrice,
-      lots:       closed.lots,
-      pnlAbs:     closed.finalPnlAbs,
-      pnlPct:     closed.finalPnlPct,
-      exitReason: closed.exitReason,
-      confidence: closed.aiConfidence,
-      orbHigh:    closed.orbHigh,
-      orbLow:     closed.orbLow,
-      vwap:       closed.vwap,
-      tradeMode:  process.env.TRADE_MODE || 'paper'
-    }).then(msg => {
-      if (msg) telegram.sendAlert(evtType, msg).catch(() => {});
-    }).catch(() => {});
-  }
-
   res.json({ ok: true, trade: closed });
 });
 
@@ -4150,11 +4351,11 @@ app.get('/api/multiconfirm/:inst(nifty|sensex)', (req, res) => {
   if (!closes || closes.length < 52) {
     const sess = getMarketSession();
     const have = (closes && closes.length) || 0;
-    const state = !sess.tradingDay ? 'MARKET_CLOSED_WEEKEND'
+    const state = !sess.tradingDay ? (sess.holiday ? 'MARKET_CLOSED_HOLIDAY' : 'MARKET_CLOSED_WEEKEND')
       : !sess.inMarketHours ? 'MARKET_CLOSED'
       : have === 0 ? 'NO_TICKS'
       : 'WARMING_UP';
-    const reason = state === 'MARKET_CLOSED' || state === 'MARKET_CLOSED_WEEKEND'
+    const reason = state === 'MARKET_CLOSED' || state === 'MARKET_CLOSED_WEEKEND' || state === 'MARKET_CLOSED_HOLIDAY'
       ? `market is closed (${sess.status}) — the series holds ${have} of the 52 ticks it needs, and `
         + 'will not grow again until the next session. This is NOT "warming up".'
       : state === 'NO_TICKS'
@@ -4280,6 +4481,7 @@ function _haltEverything(by, note) {
   halt('strangle',            () => { if (strangleEngine) strangleEngine.enabled = false; });
   halt('bounce',              () => { if (bounceEngine) bounceEngine.enabled = false; });
   halt('gamma-blast',         () => { if (gammaBlastEngine) gammaBlastEngine.enabled = false; });
+  halt('gamma-blast-v2',      () => { if (gb2Engine) gb2Engine.enabled = false; });
   halt('buylow',              () => { if (buylowEngine) buylowEngine.enabled = false; });
   halt('trend-ride',          () => { if (trendRideEngine) trendRideEngine.enabled = false; });
   halt('ai-agents',           () => { if (agentsEngine) agentsEngine.enabled = false; });
@@ -4303,7 +4505,7 @@ function _haltEverything(by, note) {
       SENSEX_AFTERNOON_AUTO: false,   NIFTY_AFTERNOON_AUTO: false,
       STRANGLE_ENGINE_ENABLED: false, BOUNCE_ENGINE_ENABLED: false,
       GAMMA_BLAST_ENGINE_ENABLED: false, TREND_RIDE_ENABLED: false,
-      AI_AGENTS_ENABLED: false,
+      AI_AGENTS_ENABLED: false, GAMMA_BLAST_V2_ENABLED: false,
     });
   } catch (e) {
     /* A halt that does not survive a restart is a halt with a timer on it, and
@@ -4488,12 +4690,11 @@ const afternoonEngine = new AfternoonEngine({
   getOpenPosition:     () => afternoonOpenPosition,
   setOpenPosition:     (p) => { afternoonOpenPosition = p; },
   pushClosedPosition:  (p) => { afternoonClosedPositions.push(p); },
-  getGammaBlast:       () => {
-    try {
-      optionAnalyzer.initialize(_livePrice, 20);
-      return optionAnalyzer.getGammaBlastAlert({ spotPrice: _livePrice });
-    } catch (_) { return null; }
-  },
+  /* null, not a simulated alert. (docs/143) This called optionAnalyzer.initialize()
+     on every tick — a RANDOM chain — and its blastLevel multiplied the SENSEX
+     afternoon engine's conviction by up to x1.4. The engine already treats null as
+     "no gamma" (multiplier 1.0), so the invented signal simply stops counting. */
+  getGammaBlast:       () => null,
   getReversals:        () => (_reversalLog.SENSEX?.events || []),
   getMaxPain:          () => {
     try { return optionAnalyzer.calculateMaxPain ? { maxPainStrike: optionAnalyzer._lastMaxPain || 0 } : null; }
@@ -4520,27 +4721,6 @@ afternoonEngine._getDailyPnl = () => {
     .reduce((s, p) => s + parseFloat(p.finalPnlAbs || 0), 0);
 };
 afternoonEngine.restoreEquity();
-
-// Telegram alerts for afternoon trades — tagged [🌅 AFTERNOON]
-afternoonEngine.onTradeEvent = (event, data) => {
-  if (!telegram?.enabled) return;
-  const tag = '🌅 AFTERNOON';
-  if (event === 'ENTRY') {
-    telegram.sendAlert(`[${tag}] ENTRY`,
-      `${data.signal} ${data.strike}${data.type} @ ₹${data.quotedEntry?.toFixed(1) || '?'}\n` +
-      `${data.lots} lot(s) | Deployed ₹${data.deployed?.toFixed(0) || '?'}\n` +
-      `Score: ${data.score || '?'}/100 | SL ₹${data.sl?.toFixed(1) || '?'}\n` +
-      `Mode: ${data.paperMode ? 'PAPER' : 'LIVE'}`
-    ).catch(() => {});
-  } else if (event === 'EXIT') {
-    const emoji = parseFloat(data.finalPnlAbs || 0) >= 0 ? '✅' : '❌';
-    telegram.sendAlert(`[${tag}] EXIT ${emoji}`,
-      `${data.signal} ${data.strike}${data.type}\n` +
-      `${data.exitReason} | ${data.finalMult}x | ${data.finalPnlPct}%\n` +
-      `P&L: ₹${data.finalPnlAbs}`
-    ).catch(() => {});
-  }
-};
 
 // ==================== AFTERNOON ENGINE — NIFTY ====================
 const niftyAfternoonEngine = new AfternoonEngine({
@@ -4584,25 +4764,6 @@ niftyAfternoonEngine._getDailyPnl = () => {
 };
 niftyAfternoonEngine.restoreEquity();
 
-// Telegram alerts for NIFTY afternoon trades
-niftyAfternoonEngine.onTradeEvent = (event, data) => {
-  if (!telegram?.enabled) return;
-  const tag = '🌅 NIFTY AFT';
-  if (event === 'ENTRY') {
-    telegram.sendAlert(`[${tag}] ENTRY`,
-      `${data.signal} ${data.strike}${data.type} @ ₹${data.quotedEntry?.toFixed(1) || '?'}\n` +
-      `${data.lots} lot(s) | Score: ${data.score || '?'}/100\n` +
-      `Mode: ${data.paperMode ? 'PAPER' : 'LIVE'}`
-    ).catch(() => {});
-  } else if (event === 'EXIT') {
-    const emoji = parseFloat(data.finalPnlAbs || 0) >= 0 ? '✅' : '❌';
-    telegram.sendAlert(`[${tag}] EXIT ${emoji}`,
-      `${data.signal} ${data.strike}${data.type}\n` +
-      `${data.exitReason} | ${data.finalMult}x | P&L: ₹${data.finalPnlAbs}`
-    ).catch(() => {});
-  }
-};
-
 // ==================== BOUNCE ENGINE (paper, experimental) ====================
 // buy-on-bounce / sell-on-target. Validated config: bounce 5% / target 30% / SL 15%
 // (only profitable variant in single-day backtest). Off by default.
@@ -4613,10 +4774,7 @@ niftyAfternoonEngine.onTradeEvent = (event, data) => {
 const bounceEngine = new BounceEngine({ persist: true });
 bounceEngine.onTrade = (event, d) => {
   console.log(`[bounce] ${event} ${d.inst} ${d.strike}${d.type} @ ${d.entry || d.exit}${d.pnlPct != null ? ` | ${d.reason} ${d.pnlPct}%` : ''}`);
-  if (telegram?.enabled) {
-    if (event === 'BUY') telegram.sendAlert('🔵 Bounce BUY', `${d.inst} ${d.strike}${d.type} @ ₹${d.entry}`).catch(() => {});
-    else telegram.sendAlert(d.pnlPct >= 0 ? '✅ Bounce SELL' : '❌ Bounce SELL', `${d.inst} ${d.strike}${d.type} ${d.reason} ${d.pnlPct}% (₹${d.entry}→₹${d.exit})`).catch(() => {});
-  }
+
 };
 app.get('/api/bounce/status', (req, res) => res.json(bounceEngine.status()));
 app.post('/api/bounce/enable', (req, res) => { bounceEngine.enabled = req.body?.enabled !== false; _persistEngineOverride({ BOUNCE_ENGINE_ENABLED: bounceEngine.enabled }); res.json({ ok: true, enabled: bounceEngine.enabled }); });
@@ -4645,13 +4803,10 @@ const strangleEngine = new StrangleEngine({
 strangleEngine.onTrade = (event, d) => {
   if (event === 'SELL_OPEN') {
     console.log(`[strangle] OPEN ${d.structure} ${d.inst} ${d.pe.strike}PE/${d.ce.strike}CE credit ₹${d.credit}${d.maxLoss ? ` maxLoss ₹${d.maxLoss}` : ''} (exp ${d.expiry})`);
-    if (telegram?.enabled) telegram.sendAlert(`🟣 ${d.structure} OPEN`, `${d.inst} ${d.pe.strike}PE + ${d.ce.strike}CE\nCredit ₹${d.credit}${d.maxLoss ? ` · maxLoss ₹${d.maxLoss}` : ''}`).catch(() => {});
   } else if (event === 'ADJUST') {
     console.log(`[strangle] ⚠️ ADJUST ${d.inst} ${d.tested} tested @ ${d.mult}x — ${d.suggestion}`);
-    if (telegram?.enabled) telegram.sendAlert('⚠️ Strangle ADJUST', `${d.inst} ${d.tested} side tested @ ${d.mult}x\n${d.suggestion}`).catch(() => {});
   } else {
     console.log(`[strangle] CLOSE ${d.inst} ${d.reason} ₹${d.pnlAbs} (${d.pnlPct}% of credit)`);
-    if (telegram?.enabled) telegram.sendAlert(d.pnlAbs >= 0 ? '✅ Strangle CLOSE' : '❌ Strangle CLOSE', `${d.inst} ${d.reason}\nP&L ₹${d.pnlAbs} (${d.pnlPct}%)`).catch(() => {});
   }
 };
 app.get('/api/strangle/status', (req, res) => res.json(strangleEngine.status()));
@@ -4663,7 +4818,11 @@ const gammaBlastEngine = new GammaBlastEngine({ persistOpen: true, enabled: _str
    negative (-36.4 a trade, docs/123) does not turn itself on because it was
    merged. PAPER only — buylow-engine.js has no broker import and no order path. */
 const BuyLowEngine = require('./buylow-engine');
-const buylowEngine = new BuyLowEngine({});
+/* AUTOMATIC, from the same persisted switch every other engine reads. Until
+   2026-09-15 this was `new BuyLowEngine({})`: the override file said true, the
+   toggle rendered ON, and the engine had never once run — the only engine whose
+   switch reached it by neither the constructor nor the boot-apply block. */
+const buylowEngine = new BuyLowEngine({ enabled: _strangleCfg.BUYLOW_ENGINE_ENABLED });
 
 gammaBlastEngine.onTrade = (event, d) => {
   if (event === 'open') {
@@ -4705,6 +4864,155 @@ app.post('/api/buylow/enable', express.json(), (req, res) => {
 });
 
 app.get('/api/gamma-blast/status', (req, res) => res.json(gammaBlastEngine.status()));
+
+/* ── GAMMA-BLAST v2 — volume + OI + OI-change score (1-10), best strike, paper buyer ──
+   The SCORE runs whenever a chain arrives, every day, for NIFTY / SENSEX / BANKNIFTY.
+   Paper TRADING is a separate switch, OFF until turned on (an engine does not arm
+   itself by being merged), persisted like every other engine switch, and stopped by
+   HALT-ALL. gamma-blast-v2.js has no broker import: it cannot place an order. */
+const gb2Engine = new GammaBlastV2({
+  enabled: _strangleCfg.GAMMA_BLAST_V2_ENABLED === true,
+  amiIndex: (inst) => require('./ami-signals').indexView(inst),
+  weightsFile: require('./data-paths.js').dataPath('gb2-weights.json', 'GB2_WEIGHTS_FILE'),
+});
+gb2Engine.onTrade = (event, d) => {
+  if (d.control) return;   // the random-entry control trades quietly
+  if (event === 'open') console.log(`[gb2] PAPER BUY ${d.inst} ${d.strike}${d.side} @ ${d.entry} x${d.lotsInit} lot · score ${d.score}/10 · ${d.bias}`);
+  else console.log(`[gb2] PAPER EXIT ${d.inst} ${d.strike}${d.side} ${d.reason} Rs ${d.pnl} (${d.pnlPct}%, peak +${d.peakPct}%)`);
+};
+/* Outside market hours the bot loop does not fetch chains, so the page would be
+   blank until 09:15. When the market is closed, a page view pulls the last chain
+   once a minute (the connector caches it) so the score of the last session shows,
+   marked closed. It is still one snapshot, so it shows as warming (max 6/10), and
+   the paper engine cannot enter outside its window anyway. */
+let _gb2ProbeAt = 0;
+app.get('/api/gamma-blast/v2', async (req, res) => {
+  let session = null;
+  try { session = getMarketSession(); } catch (_) {}
+  const closed = !!(session && !session.inMarketHours);
+  if (closed && Date.now() - _gb2ProbeAt > 60000) {
+    _gb2ProbeAt = Date.now();
+    const feeds = [
+      ['NIFTY', () => live.getNiftyOptionChain(_niftyLivePrice), 50, (c) => c.spotPrice ?? _niftyLivePrice],
+      ['SENSEX', () => live.getOptionChain(), 100, (c) => c.spotPrice ?? _livePrice],
+      ['BANKNIFTY', () => live.getBankNiftyOptionChain(_bankNiftyLivePrice), 100, (c) => c.spotPrice ?? _bankNiftyLivePrice],
+    ];
+    await Promise.all(feeds.map(([inst, get, step, spotOf]) =>
+      Promise.race([get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))])
+        .then((c) => gb2Engine.update(inst, { spot: spotOf(c), atm: c.atmStrike, interval: step, rows: c.strikes, expiry: c.expiry }))
+        .catch(() => {})));
+  }
+  res.json(Object.assign(gb2Engine.status(), { marketClosed: closed }));
+});
+app.get('/api/gamma-blast/v2/calibration', (req, res) => res.json(gb2Engine.calibration()));
+app.get('/api/gamma-blast/v2/stocks/calibration', (req, res) => res.json(gb2Stocks.calibration()));
+/* Weights: set by hand, take the calibration's suggestion (only when it says there is
+   enough data, unless force), or go back to the defaults. Local only. */
+app.post('/api/gamma-blast/v2/weights', express.json(), (req, res) => {
+  if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(String(req.socket.remoteAddress || ''))) return res.status(403).json({ ok: false, error: 'local only' });
+  const eng = req.query.engine === 'stocks' ? gb2Stocks : gb2Engine;
+  const b = req.body || {};
+  try {
+    if (b.reset) return res.json({ ok: true, weights: eng.resetWeights(), note: 'defaults' });
+    if (b.apply === 'suggested') {
+      const cal = eng.calibration();
+      if (!cal.suggestedWeights) return res.status(409).json({ ok: false, error: 'no suggestion yet — ' + cal.need, samples: cal.samples, expiryDays: cal.expiryDays });
+      return res.json({ ok: true, weights: eng.setWeights(cal.suggestedWeights, { from: 'calibration', samples: cal.samples, days: cal.days }) });
+    }
+    if (b.weights) return res.json({ ok: true, weights: eng.setWeights(b.weights, { from: 'manual' }) });
+    res.status(400).json({ ok: false, error: 'send {weights:{dir,vol,oi,mom,gam,liq}} or {apply:"suggested"} or {reset:true}' });
+  } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+
+/* ── stock options, the liquid few ──────────────────────────────────────────
+   The same scorer over the stock-option sweep. Stock chains are re-read about
+   every 14 minutes, so the "right now" window is 20 minutes, not 5, and the
+   scanner never trades: it only ranks. Only stocks whose ATM call AND put
+   spread are both under 1.5% qualify — the 18-09 measurement put the median
+   stock-option spread at 7.3%, which eats a gamma move whole. */
+const gb2Stocks = new GammaBlastV2({
+  name: 'stocks', enabled: false, control: false, logDir: null, windowMin: 20, depth: 3, minPremium: 2,
+  tradesFile: require('./data-paths.js').dataPath('gb2-stocks-trades.json', 'GB2_STOCKS_TRADES_FILE'),
+  openFile: require('./data-paths.js').dataPath('gb2-stocks-open.json', 'GB2_STOCKS_OPEN_FILE'),
+  controlFile: require('./data-paths.js').dataPath('gb2-stocks-control.json', 'GB2_STOCKS_CONTROL_FILE'),
+  /* logged too (22-09-2026) so the stock score gets its own calibration */
+  logDir: require('./data-paths.js').dataPath('gb2-stocks-score-log', 'GB2_STOCKS_LOG_DIR'),
+  weightsFile: require('./data-paths.js').dataPath('gb2-stocks-weights.json', 'GB2_STOCKS_WEIGHTS_FILE'),
+  lotOf: (s) => require('./nse-sources').lotOf(s) || null,
+  newsOf: (s) => _gb2NewsOf(s),
+});
+/* The strongest news item on a stock in the last 24 h, scored 1-10 with a direction
+   by the same rule the ORB scanner uses (impact, freshness, surprise, source).
+   An estimate, not a forecast. Cached a minute per stock. */
+const _gb2NewsCache = new Map();
+function _gb2NewsOf(sym) {
+  const hit = _gb2NewsCache.get(sym); if (hit && Date.now() - hit.at < 60000) return hit.v;
+  let v = null;
+  try {
+    const { scoreNews } = require('./orb-scanner');
+    const cut = Date.now() - 24 * 3600e3;
+    for (const it of (_stockNewsItems().items || [])) {
+      if (!(it.symbols || []).includes(sym)) continue;
+      const at = Date.parse(it.publishedAt || it.capturedAt || ''); if (!Number.isFinite(at) || at < cut) continue;
+      const sc = scoreNews({ headline: it.title, detail: it.summary, at, tier: it.tier, kind: it.tier === 'A1' ? 'FILING' : 'MEDIA' }, Date.now());
+      if (!v || sc.score > v.score) v = { score: sc.score, dir: sc.dir, headline: it.title, source: it.tier === 'A1' ? 'NSE filing' : (it.sourceName || it.source || 'media'), link: it.url || null,
+        time: new Date(at + 330 * 60000).toISOString().slice(11, 16), label: 'આ અંદાજ છે, ખાતરી નથી.' };
+    }
+  } catch (_) { v = null; }
+  _gb2NewsCache.set(sym, { at: Date.now(), v });
+  return v;
+}
+let _gb2StockPick = { at: null, symbols: [], considered: 0, reason: 'not run yet' };
+function _gb2FeedStocks() {
+  try {
+    const cands = [];
+    for (const [sym, rec] of (_soStore.latest || new Map())) {
+      if (!rec || !rec.ok || !rec.ind || !Array.isArray(rec.strikes)) continue;
+      const iv = (k) => (rec.ind[k] ? rec.ind[k].v : null);
+      const sc = iv('atmCeSpreadPct'), sp = iv('atmPeSpreadPct'), spot = iv('spot'), atmK = iv('atmStrike');
+      if (!(sc != null && sp != null && sc <= 1.5 && sp <= 1.5 && spot > 0 && atmK != null)) continue;
+      if (rec.master && rec.master.banToday) continue;
+      const atmRow = rec.strikes.find((x) => x.k === atmK) || {};
+      const vol = (Number(atmRow.ce && atmRow.ce.vol) || 0) + (Number(atmRow.pe && atmRow.pe.vol) || 0);
+      cands.push({ sym, rec, vol, spot });
+    }
+    cands.sort((a, b) => b.vol - a.vol);
+    const pick = cands.slice(0, 10);
+    for (const c of pick) {
+      const ks = c.rec.strikes.map((x) => x.k).filter((k) => k != null).sort((a, b) => a - b);
+      const steps = []; for (let i = 1; i < ks.length; i++) steps.push(ks[i] - ks[i - 1]);
+      steps.sort((a, b) => a - b);
+      const interval = steps.length ? steps[Math.floor(steps.length / 2)] : 0;
+      if (!(interval > 0)) continue;
+      const leg = (L) => (L ? { ltp: L.ltp, bid: L.bid, ask: L.ask, oi: L.oi, prevOi: L.prevOi, volume: L.vol, iv: L.iv, bidQty: L.bidQty, askQty: L.askQty } : null);
+      gb2Stocks.update(c.sym, {
+        at: c.rec.at, spot: c.spot, interval, expiry: c.rec.ind.expiry ? c.rec.ind.expiry.v : null,
+        lot: require('./nse-sources').lotOf(c.sym) || (c.rec.master ? c.rec.master.lot : null),
+        rows: c.rec.strikes.map((x) => ({ strike: x.k, ce: leg(x.ce), pe: leg(x.pe) })),
+      });
+    }
+    _gb2StockPick = { at: new Date().toISOString(), symbols: pick.map((c) => c.sym), considered: cands.length,
+      reason: pick.length ? null : 'no stock had ATM call and put spread both under 1.5%' };
+  } catch (e) { _gb2StockPick = Object.assign({}, _gb2StockPick, { reason: 'error: ' + e.message }); }
+}
+setInterval(() => { try { if (getMarketSession().inMarketHours) _gb2FeedStocks(); } catch (_) {} }, 60000);
+app.get('/api/gamma-blast/v2/stocks', (req, res) => {
+  if (!_gb2StockPick.at || Date.now() - Date.parse(_gb2StockPick.at) > 60000) _gb2FeedStocks();
+  const st = gb2Stocks.status();
+  const inst = {};
+  for (const s of _gb2StockPick.symbols) if (st.instruments[s]) inst[s] = st.instruments[s];
+  res.json({ ok: true, pick: _gb2StockPick, instruments: inst, windowMin: 20,
+    note: 'Stock chains are read about every 14 minutes, so this ranks, it does not time. No paper trades. Lot size from the stock master.' });
+});
+app.post('/api/gamma-blast/v2/enable', express.json(), (req, res) => {
+  const ip = String(req.socket.remoteAddress || '');
+  if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) {
+    return res.status(403).json({ ok: false, error: 'local only - the network does not get to arm a trading engine' });
+  }
+  gb2Engine.enabled = req.body?.enabled !== false;
+  _persistEngineOverride({ GAMMA_BLAST_V2_ENABLED: gb2Engine.enabled });
+  res.json({ ok: true, enabled: gb2Engine.enabled, note: 'paper only' });
+});
 app.post('/api/gamma-blast/enable', (req, res) => {
   gammaBlastEngine.enabled = req.body?.enabled !== false;
   // persist across restarts (same mechanism as strangle/directional engine state)
@@ -5003,8 +5311,8 @@ async function _fetchPrevTradingDayLevels(inst) {
   if (!live?.client?._post) throw new Error('historical index feed unavailable');
 
   const securityId = upperInst === 'NIFTY'
-    ? (process.env.DHAN_NIFTY_SECURITY_ID || '13')
-    : (process.env.DHAN_SENSEX_SECURITY_ID || '51');
+    ? (INDEX_ID.NIFTY)
+    : (INDEX_ID.SENSEX);
 
   const todayIST = new Date(Date.now() + IST_OFFSET_MIN * 60 * 1000);
   for (let back = 1; back <= 7; back++) {
@@ -5295,7 +5603,7 @@ app.get('/api/hl-alerts', (req, res) => {
   res.json({ inst, count: list.length, alerts: list.slice(0, limit) });
 });
 
-// ── Last trading-session index H/L (real, from Dhan 1-min candles) ───────────
+// ── Last trading-session index H/L (real, from the feed's 1-min candles) ─────
 // When today has no candles (holiday / pre-open / after a fresh restart with an
 // empty live H/L store), the dashboard would otherwise show "--". This serves
 // the most recent trading day's REAL index high/low + times so the panel is
@@ -5307,9 +5615,9 @@ app.get('/api/last-session-hl', async (req, res) => {
     const cached = _lastHlCache[inst];
     if (cached && Date.now() - cached.at < 5 * 60 * 1000) return res.json(cached.data);
     const meta = getInstrumentMeta(inst);
-    const secId = inst === 'NIFTY' ? (process.env.DHAN_NIFTY_SECURITY_ID || '13')
-                : inst === 'BANKNIFTY' ? (process.env.DHAN_BANKNIFTY_SECURITY_ID || '25')
-                : (process.env.DHAN_SENSEX_SECURITY_ID || '51');
+    const secId = inst === 'NIFTY' ? (INDEX_ID.NIFTY)
+                : inst === 'BANKNIFTY' ? (INDEX_ID.BANKNIFTY)
+                : (INDEX_ID.SENSEX);
     const idxSeg = inst === 'SENSEX' ? 'IDX_I' : 'IDX_I';
     // Walk back up to 7 days to the most recent day that actually traded.
     const istNow = new Date(Date.now() + IST_OFFSET_MIN * 60 * 1000);
@@ -5328,7 +5636,7 @@ app.get('/api/last-session-hl', async (req, res) => {
         const hIdx = H.indexOf(hi), lIdx = L.indexOf(lo);
         const tm = (i) => { const t = new Date(ts[i] * 1000 + IST_OFFSET_MIN * 60000); return String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0'); };
         found = {
-          inst, date: day, source: 'dhan-1min', live: false,
+          inst, date: day, source: `${DATA_SOURCE}-1min`, live: false,
           high: +hi.toFixed(2), highAt: tm(hIdx),
           low: +lo.toFixed(2), lowAt: tm(lIdx),
           open: +Number(O[0] || 0).toFixed(2), close: +Number(C[C.length - 1] || 0).toFixed(2),
@@ -5737,8 +6045,8 @@ app.get('/api/ema-stack', async (req, res) => {
     return res.json(await _augmentMeanReversionAI(inst, { ..._emaCache[inst] }, _emaClosesCache[inst] || null));
   }
   const secId = inst === 'NIFTY'
-    ? (process.env.DHAN_NIFTY_SECURITY_ID  || '13')
-    : (process.env.DHAN_SENSEX_SECURITY_ID || '51');
+    ? (INDEX_ID.NIFTY)
+    : (INDEX_ID.SENSEX);
   const today = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
   try {
     const r = await live.client._post('/v2/charts/intraday', {
@@ -5797,9 +6105,9 @@ app.get('/api/ema-stack', async (req, res) => {
 // + trend into a BULLISH/BEARISH/NEUTRAL verdict, and names a BUY leg + SELL leg.
 // ════════════════════════════════════════════════════════════════════════════
 const PS_INSTS = {
-  NIFTY:     { sid: process.env.DHAN_NIFTY_SECURITY_ID     || '13', step: 50,  lot: Number(process.env.NIFTY_LOT_SIZE     || 65), label: 'Nifty 50',   analytics: '/api/nifty/options/analytics' },
-  BANKNIFTY: { sid: process.env.DHAN_BANKNIFTY_SECURITY_ID || '25', step: 100, lot: Number(process.env.BANKNIFTY_LOT_SIZE || 30), label: 'Nifty Bank',  analytics: '/api/banknifty/options/analytics' },
-  SENSEX:    { sid: process.env.DHAN_SENSEX_SECURITY_ID    || '51', step: 100, lot: Number(process.env.SENSEX_LOT_SIZE    || 20), label: 'BSE Sensex', analytics: '/api/options/analytics' },
+  NIFTY:     { sid: INDEX_ID.NIFTY, step: 50,  lot: Number(process.env.NIFTY_LOT_SIZE     || 65), label: 'Nifty 50',   analytics: '/api/nifty/options/analytics' },
+  BANKNIFTY: { sid: INDEX_ID.BANKNIFTY, step: 100, lot: Number(process.env.BANKNIFTY_LOT_SIZE || 30), label: 'Nifty Bank',  analytics: '/api/banknifty/options/analytics' },
+  SENSEX:    { sid: INDEX_ID.SENSEX, step: 100, lot: Number(process.env.SENSEX_LOT_SIZE    || 20), label: 'BSE Sensex', analytics: '/api/options/analytics' },
 };
 const PS_TFS = [{ m: 5, label: '5m' }, { m: 15, label: '15m' }, { m: 60, label: '1hr' }];
 const PS_CACHE_MS = Number(process.env.PATTERN_SIGNALS_CACHE_MS) || 30000;
@@ -5819,7 +6127,7 @@ async function _psFetchCandles(inst) {
 
 // Multi-day 1-min candles for the TradingView-style chart — more bars = thin,
 // scrollable candles (separate 30s cache; does NOT touch the pattern-signal feed).
-// Dhan INDEX intraday only serves ONE day per call, so fetch the last N trading
+// INDEX intraday serves ONE day per call, so fetch the last N trading
 // days separately and merge — gives the chart many thin, scrollable candles.
 const _chartCandleCache = {}, _chartCandleAt = {};
 async function _chartFetchCandles(inst, days = 5) {
@@ -5851,33 +6159,39 @@ async function _chartFetchCandles(inst, days = 5) {
 const _psAnalyticsCache = {}, _psAnalyticsAt = {};
 async function _psFetchAnalytics(inst) {
   const now = Date.now();
-  if (_psAnalyticsCache[inst] && now - (_psAnalyticsAt[inst] || 0) < PS_CACHE_MS) return _psAnalyticsCache[inst];
+  const cachedAt = _psAnalyticsAt[inst];
+  if (_psAnalyticsCache[inst] && cachedAt && now - cachedAt < PS_CACHE_MS) return _psAnalyticsCache[inst];
   const cfg = PS_INSTS[inst];
   // Reuse the existing analytics routes in-process (keeps PCR/max-pain logic single-sourced).
   const resp = await fetch(`http://127.0.0.1:${PORT}${cfg.analytics}`, { headers: { 'cache-control': 'no-store' } });
   const a = await resp.json();
-  const spot = Number(a.spotPrice || a.livePrice || 0);
+  /* null, not 0, when no spot came back — a spot of zero is a false price. */
+  const spot = _numOrNull(a.spotPrice, a.livePrice);
   const rows = (a.optionChain || []).map(r => ({
     strike: Number(r.strike),
-    ce: { ltp: Number(r.ce?.ltp || 0), oi: Number(r.ce?.oi || 0), changeOI: Number(r.ce?.changeOI || 0) },
-    pe: { ltp: Number(r.pe?.ltp || 0), oi: Number(r.pe?.oi || 0), changeOI: Number(r.pe?.changeOI || 0) },
+    /* null stays null — an OI the vendor did not send is not "zero open interest". */
+    ce: { ltp: _numOrNull(r.ce?.ltp), oi: _numOrNull(r.ce?.oi), changeOI: _numOrNull(r.ce?.changeOI) },
+    pe: { ltp: _numOrNull(r.pe?.ltp), oi: _numOrNull(r.pe?.oi), changeOI: _numOrNull(r.pe?.changeOI) },
   }));
   const norm = {
     spot,
-    atm: Number(a.atmStrike || (cfg.step ? Math.round(spot / cfg.step) * cfg.step : 0)),
+    /* 0 is kept for atm on purpose: both readers (server.js _psFetchAnalytics callers)
+       already start from `let atm = 0` as their own "unknown", and a null would turn
+       their strike arithmetic into NaN. */
+    atm: _numOrNull(a.atmStrike) ?? (spot !== null && cfg.step ? Math.round(spot / cfg.step) * cfg.step : 0),
     step: cfg.step, rows,
-    pcr: Number(a.pcr?.pcr ?? a.pcr ?? 0) || null,
+    pcr: _numOrNull(a.pcr?.pcr, a.pcr),
     pcrBias: a.pcr?.interpretation?.bias || 'SIDEWAYS',
-    maxPain: Number(a.maxPain?.maxPain ?? a.maxPain ?? 0) || null,
-    iv: Number(a.ivSummary?.overallIV ?? 0) || null,
-    ivPctile: Number(a.ivSummary?.ivPercentile ?? 0) || null,
+    maxPain: _numOrNull(a.maxPain?.maxPain, a.maxPain),
+    iv: _numOrNull(a.ivSummary?.overallIV),
+    ivPctile: _numOrNull(a.ivSummary?.ivPercentile),
   };
   _psAnalyticsCache[inst] = norm; _psAnalyticsAt[inst] = now;
   return norm;
 }
 
 // Strike premium chart — intraday OHLC candles of ONE option strike's premium
-// (CE or PE) via Dhan OPTIDX intraday, aggregated to the requested timeframe,
+// (CE or PE) via OPTIDX intraday, aggregated to the requested timeframe,
 // with EMA9/EMA21 overlays. Powers the Highcharts panel on strike-history.html
 // so selecting a strike in the bot opens its live premium candle chart.
 //   GET /api/strike-chart?inst=NIFTY&strike=24250&type=CE&tf=5
@@ -5930,23 +6244,19 @@ function _ticksToBars(ticks, tfMin) {
   }
   return order.sort((a, b) => a - b).map(b => byBucket.get(b));
 }
-// Lazy Dhan client used ONLY to pull option intraday HISTORY (Dhan serves it,
-// Upstox does not). Uses the .env Dhan token; if that token is expired/invalid
-// the call throws and the strike chart falls back to our saved/recorded candles.
-// Refresh the token at /api/dhan/login to enable full historical option candles.
-let _dhanHist = null, _dhanHistTried = false;
-function _dhanHistClient() {
-  if (_dhanHistTried) return _dhanHist;
-  _dhanHistTried = true;
-  try {
-    if (!process.env.DHAN_ACCESS_TOKEN || !process.env.DHAN_CLIENT_ID) return null;
-    const st = getDhanTokenStatus(process.env.DHAN_ACCESS_TOKEN);
-    if (st && st.expired) return null;                       // don't bother with a dead token
-    const DhanClient = require('./dhan-client');
-    _dhanHist = new DhanClient({ clientId: process.env.DHAN_CLIENT_ID, accessToken: process.env.DHAN_ACCESS_TOKEN, onAuthFailure: () => {} });
-  } catch (_) { _dhanHist = null; }
-  return _dhanHist;
-}
+/* OPTION HISTORY COMES FROM UPSTOX NOW. (2026-09-18)
+ *
+ * There used to be a second, Dhan-only client here whose whole job was option
+ * intraday history, on the belief that "Dhan serves it, Upstox does not". That
+ * stopped being true on 2026-09-14, when upstox-connector's candle shim learned
+ * that an option leg's securityId under this connector already IS an Upstox
+ * instrument key — /historical-candle/NSE_FO|47215/1minute/<date> returned 385
+ * one-minute candles, BSE_FO|888809 returned 177. The Dhan client survived the
+ * fix by three days and the note telling the operator to "refresh the Dhan
+ * token" survived it until the account was closed.
+ *
+ * So there is one path: `live.client._post('/v2/charts/intraday', …)`, which the
+ * active connector answers. Nothing here is broker-specific any more. */
 
 app.get('/api/strike-chart', async (req, res) => {
   try {
@@ -5970,10 +6280,10 @@ app.get('/api/strike-chart', async (req, res) => {
     const istNow = new Date(Date.now() + IST_OFFSET_MIN * 60 * 1000);
     const endTime = session.afterClose ? '15:30:00' : istNow.toISOString().slice(11, 19);
 
-    // Source 1 — OPTIDX intraday candles over the last few TRADING days (Dhan serves
-    // one day per call), merged — so the strike premium chart has history even on a
-    // weekend/holiday (not just today). The option's securityId is valid for the days
-    // the contract existed; older days simply return empty and are skipped.
+    // Source 1 — OPTIDX intraday candles over the last few TRADING days (the feed
+    // serves one day per call), merged — so the strike premium chart has history even
+    // on a weekend/holiday (not just today). The option's securityId is valid for the
+    // days the contract existed; older days simply return empty and are skipped.
     let bars = [], source = 'intraday';
     try {
       const dates = [];
@@ -5983,27 +6293,26 @@ app.get('/api/strike-chart', async (req, res) => {
         dates.push(d.toISOString().slice(0, 10));
       }
       dates.reverse();
-      // Dhan serves option intraday history; use the dedicated Dhan hist client if
-      // its token is valid, else the active connector (works on a Dhan-native build).
-      const dh = _dhanHistClient();
-      const fetchDay = (dt, end) => dh
-        ? dh.getIntradayCandles({ securityId: String(securityId), exchangeSegment: meta.segment, instrument: 'OPTIDX', interval: 1, fromDate: `${dt} 09:14:00`, toDate: `${dt} ${end}`, oi: false }).catch(() => null)
-        : live.client._post('/v2/charts/intraday', { securityId: String(securityId), exchangeSegment: meta.segment, instrument: 'OPTIDX', interval: '1', oi: false, fromDate: `${dt} 09:14:00`, toDate: `${dt} ${end}` }).catch(() => null);
+      const fetchDay = (dt, end) => live.client._post('/v2/charts/intraday', {
+        securityId: String(securityId), exchangeSegment: meta.segment, instrument: 'OPTIDX',
+        interval: '1', oi: false, fromDate: `${dt} 09:14:00`, toDate: `${dt} ${end}`,
+      }).catch(() => null);
       const parts = await Promise.all(dates.map((dt, i) => fetchDay(dt, (i === dates.length - 1 && !session.afterClose && dt === today) ? endTime : '15:30:00')));
       const oneMin = { timestamp: [], open: [], high: [], low: [], close: [], volume: [] };
       for (const r of parts) { if (!r || !r.timestamp || !r.timestamp.length) continue; for (const f of ['timestamp', 'open', 'high', 'low', 'close', 'volume']) if (Array.isArray(r[f])) oneMin[f].push(...r[f]); }
       bars = candlestickPatterns.aggregate(oneMin, tf);
-      if (bars.length && dh) source = 'dhan-history';
+      if (bars.length) source = 'broker-history';
     } catch (_) {}
-    // Source 1b — our own SAVED premium candles (recorded live + persisted). This
-    // is what makes the chart work on Upstox (no option history) and across days.
+    // Source 1b — our own SAVED premium candles (recorded live + persisted). Still
+    // the fallback when the feed returns nothing for a day, and the only source for
+    // a contract that has already expired.
     if (!bars.length) {
       const saved = _loadOptCandles(inst, strike, type, 7);
       if (saved.timestamp.length) { bars = candlestickPatterns.aggregate(saved, tf); source = 'saved'; }
     }
-    // Source 2 — live tick tracker (Upstox build: option intraday history is
-    // unavailable, but every LTP move is recorded in _optHL.tickPath and persisted
-    // to Redis). Aggregate those ticks into candles so the chart still moves live.
+    // Source 2 — live tick tracker. Every LTP move is recorded in _optHL.tickPath and
+    // persisted to Redis, so the chart still moves in a session where the candle feed
+    // has nothing yet. Aggregate those ticks into candles.
     if (!bars.length) {
       const hl = _getOptHL(inst, strike, type);
       // merge tickPath (live LTP moves) + high/low extremes (restored from Redis
@@ -6033,13 +6342,148 @@ app.get('/api/strike-chart', async (req, res) => {
       iv: _fx(_numOrNull(leg.iv), 2),
       candles, ema9, ema21, ema200up, ema200dn, trend200, marketStatus: session.status, generatedAt: new Date().toISOString(),
       note: !candles.length
-        ? (_dhanHistClient()
-            ? (session.inMarketHours ? 'recording premium candles now — appears within a minute' : 'no saved candles for this strike yet — recorded live during market hours')
-            : 'For full HISTORICAL option candles, refresh the Dhan token at /api/dhan/login (Dhan serves option history; the current Upstox feed does not). Meanwhile premium candles are recorded & saved live during market hours.')
-        : source === 'dhan-history' ? 'historical option candles (Dhan)'
+        ? (session.inMarketHours
+            ? 'recording premium candles now — appears within a minute'
+            : 'no candles for this strike yet. The feed serves history only while the contract is live; once it expires, only the premium candles recorded here remain.')
+        : source === 'broker-history' ? `historical option candles (${DATA_SOURCE})`
         : source === 'saved' ? 'saved premium candles (recorded live, persisted across days)'
         : source === 'live-ticks' ? 'live tick candles — building this session' : undefined });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ============================ ONE CHART, FOUR KINDS ============================
+ *
+ * Until 2026-09-25 this bot could chart an INDEX and an INDEX OPTION and nothing else:
+ * /api/chart-patterns refused anything outside NIFTY/BANKNIFTY/SENSEX by name, and
+ * /api/strike-chart resolved its leg out of an index chain. A stock, and a stock's
+ * call or put, had no chart at all.
+ *
+ * This route serves all four from one place, through dhan-history.js, which already
+ * knows the three things about Dhan's chart endpoints that are easy to get wrong:
+ * the daily toDate is exclusive, an intraday range wider than about five days comes
+ * back as a FAKE rate error, and an equity's intraday series stops at 15:15.
+ *
+ * Option contracts are resolved from the broker's own contract master, so any listed
+ * expiry works, index (OPTIDX, and BSE_FNO for SENSEX/BANKEX) and stock (OPTSTK) alike.
+ * A strike that is not listed is refused; the nearest listed strike is NOT substituted,
+ * because a chart labelled 23200 PE that is really 23250 PE is worse than no chart.
+ */
+const _chartHistory = (() => { let h = null; return () => (h || (h = new (require('./dhan-history'))({}))); })();
+const _chartAnyCache = new Map();          // key -> { at, payload }
+
+app.get('/api/chart/candles', async (req, res) => {
+  try {
+    const symbol = String(req.query.symbol || req.query.inst || '').trim().toUpperCase();
+    if (!symbol) return res.status(400).json({ ok: false, error: 'symbol required' });
+    const tfAllowed = [1, 3, 5, 15, 30, 60, 120];
+    let tf = parseInt(req.query.tf, 10) || 5;
+    if (!tfAllowed.includes(tf)) tf = 5;
+    const hist = _chartHistory();
+
+    const strike = req.query.strike === undefined ? null : Number(req.query.strike);
+    const type = req.query.type ? String(req.query.type).toUpperCase() : null;
+    const wantsOption = strike !== null && (type === 'CE' || type === 'PE');
+
+    let target = null, kind = null;
+    if (wantsOption) {
+      target = hist.resolveOption(symbol, { expiry: req.query.expiry || null, strike, type });
+      kind = 'option';
+      if (!target) {
+        const exps = hist.expiries(symbol);
+        return res.json({ ok: false, error: 'contract not listed', symbol, strike, type,
+          expiry: req.query.expiry || exps[0] || null, expiries: exps.slice(0, 6),
+          strikes: hist.strikes(symbol, req.query.expiry || null).slice(0, 400),
+          note: 'that strike is not in the broker contract master for this expiry. The nearest listed strike is deliberately NOT substituted.' });
+      }
+    } else {
+      target = hist.resolve(symbol);
+      kind = target ? target.kind : null;
+      if (!target) return res.status(404).json({ ok: false, error: 'unknown symbol', symbol,
+        note: 'no Dhan security id for this name, in the index table or the F&O equity map. Refusing rather than charting a different instrument under the name you asked for.' });
+    }
+
+    /* Calendar days to ask for. An EMA200 on a 5-minute chart needs 200 bars, which is
+       more than two sessions, so the ask is scaled to the timeframe.
+       The CAP IS A REQUEST BUDGET, not a preference: Dhan serves at most about five
+       days per intraday call, so 20 days is four calls on one shared per-account lane
+       that the 210-stock sweep is also using. 1m/3m/5m come back in a single call.
+       A consequence, stated rather than hidden: on a 1-hour chart 20 days is roughly
+       130 bars, so EMA200 does not appear there — the same limit /chart.html already
+       carries. A shorter line drawn as if it were EMA200 would be worse. */
+    const days = Math.max(2, Math.min(20, parseInt(req.query.days, 10) || Math.ceil(250 * tf / 375) + 1));
+    const today = _istDateStr();
+    const from = new Date(Date.parse(today) - days * 86400e3).toISOString().slice(0, 10);
+
+    const ck = [target.securityId, target.segment, tf, days].join('|');
+    const hit = _chartAnyCache.get(ck);
+    if (hit && Date.now() - hit.at < 30000) return res.json({ ...hit.payload, cached: true });
+
+    const rows = await hist.intraday(target, { interval: '1', from, to: today });
+    /* aggregate() reads six parallel arrays with timestamps in SECONDS — the same shape
+       the broker sends and the same one the index chart has always used. */
+    const oneMin = { timestamp: [], open: [], high: [], low: [], close: [], volume: [] };
+    for (const r of rows) {
+      oneMin.timestamp.push(Math.round(r.ts / 1000));
+      oneMin.open.push(r.open); oneMin.high.push(r.high); oneMin.low.push(r.low);
+      oneMin.close.push(r.close); oneMin.volume.push(r.volume === null ? 0 : r.volume);
+    }
+    const bars = candlestickPatterns.aggregate(oneMin, tf);
+
+    const closes = bars.map((b) => +b.c.toFixed(2));
+    const tsMs = bars.map((b) => b.t * 1000);
+    const e9 = _emaSeries(closes, 9), e21 = _emaSeries(closes, 21), e50 = _emaSeries(closes, 50);
+    const { ema200up, ema200dn, trend200 } = _ema200Trend(closes, tsMs);
+    const session = getMarketSession();
+    const coverage = hist.intradayCoverage(kind === 'equity' ? 'equity' : 'index');
+
+    const payload = {
+      ok: true, symbol, kind, tf, days,
+      resolved: { securityId: target.securityId, segment: target.segment, instrument: target.instrument,
+                  expiry: target.expiry || null, strike: target.strike ?? null, type: target.type || null, lot: target.lot ?? null },
+      candles: bars.map((b) => [b.t * 1000, +b.o.toFixed(2), +b.h.toFixed(2), +b.l.toFixed(2), +b.c.toFixed(2)]),
+      volume: bars.map((b) => ({ x: b.t * 1000, y: Math.round(Number(b.v) || 0), color: b.c >= b.o ? 'rgba(38,166,154,.5)' : 'rgba(239,83,80,.5)' })),
+      ema9: bars.map((b, i) => [b.t * 1000, e9[i]]),
+      ema21: bars.map((b, i) => [b.t * 1000, e21[i]]),
+      ema50: bars.map((b, i) => [b.t * 1000, e50[i]]),
+      ema200up, ema200dn, trend200,
+      bars: bars.length, minutes: rows.length,
+      last: bars.length ? +bars[bars.length - 1].c.toFixed(2) : null,
+      source: 'dhan-history /v2/charts/intraday',
+      marketStatus: session.status,
+      /* Said on the answer, not buried in a module: an equity day here is short of its
+         last fifteen minutes, and a statistic about a whole day must not be read off it. */
+      coverage: kind === 'equity' ? coverage : { lastBar: '15:29', coversTo: '15:30', complete: true },
+      generatedAt: new Date().toISOString(),
+      note: bars.length ? undefined : 'no candles in this window (holiday, or the contract had not started trading)',
+    };
+    _chartAnyCache.set(ck, { at: Date.now(), payload });
+    res.json(payload);
+  } catch (e) {
+    res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) });
+  }
+});
+
+/* What CAN be charted: the index list, every F&O stock, and the listed contracts for one
+   of them. The page asks this instead of carrying a symbol list that goes stale. */
+app.get('/api/chart/universe', (req, res) => {
+  try {
+    const hist = _chartHistory();
+    const symbol = String(req.query.symbol || '').trim().toUpperCase();
+    if (symbol) {
+      const expiry = req.query.expiry ? String(req.query.expiry) : null;
+      const target = hist.resolve(symbol);
+      return res.json({ ok: true, symbol, resolved: target,
+        expiries: hist.expiries(symbol), strikes: hist.strikes(symbol, expiry) });
+    }
+    const stocks = hist.symbols();
+    res.json({ ok: true,
+      indices: Object.keys(require('./dhan-history').INDEX),
+      stocks,
+      /* An empty stock list is a real state, not an error: the instrument map is built by
+         tools/dhan-map-instruments.js and a fresh clone has not run it yet. Say which,
+         rather than letting the page show six instruments and look complete. */
+      note: stocks.length ? undefined : 'no stock instrument map on disk — run `node tools/dhan-map-instruments.js --write`. Indices still chart.' });
+  } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
 });
 
 // Chart feed — candles + per-bar pattern marks + confirmed trade signals, for
@@ -6053,7 +6497,7 @@ app.get('/api/chart-patterns', async (req, res) => {
     let tf = parseInt(req.query.tf) || 15;
     if (!tfAllowed.includes(tf)) tf = 15;
     // scale history to the timeframe so EMA200 has ~250 bars where feasible (cap 15 days).
-    // 3m/5m/15m get a full EMA200; 1h/2h intraday can't (Dhan serves limited days) → EMA200 shows once ≥200 bars exist.
+    // 3m/5m/15m get a full EMA200; 1h/2h intraday can't (the feed serves limited days) → EMA200 shows once ≥200 bars exist.
     const days = Math.max(5, Math.min(15, Math.ceil(250 * tf / 375)));
     if (!PS_INSTS[inst]) return res.status(400).json({ ok: false, error: 'inst must be ' + Object.keys(PS_INSTS).join('|') });
     const oneMin = await _chartFetchCandles(inst, days);
@@ -6595,12 +7039,72 @@ app.get('/api/selftest', async (req, res) => {
 // RSS → dedup → sentiment → stocks/sectors → scores; India VIX (live) + FII/DII +
 // event calendar → Event Risk Score. Graceful when sources are down / no AI key.
 // ════════════════════════════════════════════════════════════════════════════
-const { NewsEngine } = require('./news-engine');
+const { NewsEngine, STOCKS: NEWS_ALIAS_TABLE } = require('./news-engine');
 const { EventEngine } = require('./event-engine');
 const newsEngine = new NewsEngine();
 const eventEngine = new EventEngine();
-setTimeout(() => newsEngine.refresh().then(r => console.log(`[news] initial refresh: +${r.added}/${r.total}`)).catch(() => {}), 4000);
-setInterval(() => newsEngine.refresh().catch(() => {}), Math.max(60, Number(process.env.NEWS_REFRESH_SEC || 300)) * 1000);
+/* THE WORLD OUTSIDE INDIA (docs/168) — FRED daily closes, Fed/ECB/BoE/EIA RSS
+   and the FOMC calendar, official and keyless, probed live 2026-09-17. It rides
+   the news tick below rather than a clock of its own (the server's setInterval
+   count is ratcheted); each feed enforces its own gap — RSS 15 min, FRED 60 min,
+   the FOMC calendar 12 h — so a 5-minute tick fetches only what is due. */
+const _world = new (require('./world-data').WorldData)();
+const foRules = require('./fo-rules');
+setTimeout(() => newsEngine.refresh().then(r => console.log(`[news] initial refresh: +${r.added}/${r.total}`)).catch(() => {})
+  .then(() => _world.refresh())
+  .then((w) => { if (w) console.log(`[world] initial refresh: ${w.series.length} series, ${w.items.length} macro items, next FOMC ${w.fomc.next ? w.fomc.next.decisionDate : 'unknown'}`); })
+  .catch((e) => console.warn(`[world] initial refresh failed: ${e.message}`)), 4000);
+/* docs/157 F9: a feed that goes quiet must not read as a quiet day. After every
+   refresh the engine's own per-source silence check runs; a SILENT source is
+   written to the inbox once per source per IST day (the id carries the day, so
+   the inbox de-duplicates it). Same timer as before — no new clock. */
+const _newsSilentSent = new Map();   // source id → IST day already alerted
+async function _newsRefreshTick() {
+  try { await newsEngine.refresh(); }
+  catch (e) { console.warn(`[news] refresh failed: ${e.message}`); }
+  try {
+    const sil = newsEngine.silence();
+    const day = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    for (const src of sil.sources) {
+      if (src.status !== 'SILENT' || _newsSilentSent.get(src.id) === day) continue;
+      const r = await alerter.send({
+        id: `news-silent:${src.id}:${day}`, kind: 'source-silent',
+        title: `SILENT · news source ${src.name}`,
+        body: [`${src.why}.`, `last ok fetch ${src.lastOkAt || 'never'} · last error ${src.lastError || 'none'} · fetches ${src.ok}/${src.fetches} ok`,
+               'A silent feed is not a quiet day (docs/157 F9). Media is the only path that answers "daily".'].join('\n'),
+      });
+      if (r.delivered) _newsSilentSent.set(src.id, day);
+    }
+  } catch (e) { console.warn(`[news] silence check failed: ${e.message}`); }
+  /* Every refresh is also written to the stock-news ledger, so an item is kept even
+     when nobody opens a page between two refreshes. */
+  try { _stockNewsCache.at = 0; const p = _stockNewsItems(); void p; } catch (e) { console.warn(`[stock-news] save on tick failed: ${e.message}`); }
+  /* A HIGH red flag goes to the inbox once per flag per IST day. HIGH means the company
+     itself filed it or an authority decided it — never an outlet's allegation, and never
+     a suggestion to trade. */
+  try {
+    const day = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    for (const sig of (_stockNewsCache.flags || [])) {
+      if (sig.flag.severity !== 'HIGH') continue;
+      const key = `fraud:${sig.id}`;
+      if (_fraudAlerted.get(key) === day) continue;
+      const r = await alerter.send({ id: `${key}:${day}`, kind: 'fraud-red-flag',
+        title: `RED FLAG · ${sig.flag.name} · ${sig.symbols.join(', ') || 'no F&O stock named'}`,
+        body: [sig.title, `${sig.flag.channel} · ${sig.source || 'unknown source'} · published ${sig.at}`,
+               sig.flag.why, sig.flag.limit].join('\n') });
+      if (r.delivered) _fraudAlerted.set(key, day);
+    }
+  } catch (e) { console.warn(`[fraud-radar] alert failed: ${e.message}`); }
+  /* World data, on this same tick — see `_world` above. It never throws. */
+  try { await _world.refresh(); } catch (e) { console.warn(`[world] refresh failed: ${e.message}`); }
+}
+setInterval(_newsRefreshTick, Math.max(60, Number(process.env.NEWS_REFRESH_SEC || 300)) * 1000);
+app.get('/api/news/silence', (_req, res) => res.json({ ok: true, ...newsEngine.silence() }));
+
+/* The world snapshot: every FRED value WITH its observation date and lag, the
+   last 72 h of central-bank and energy releases each with its lane-7 channel
+   reading, and the next FOMC decision. Daily closes — never presented as live. */
+app.get('/api/world', (_req, res) => res.json({ ok: true, ..._world.snapshot(), status: _world.status() }));
 
 app.get('/api/news', (req, res) => {
   const { sector, stock, sentiment, limit } = req.query;
@@ -6883,12 +7387,132 @@ function payoffDteDays(inst) {
   return 3;
 }
 
+/* ── stock underlyings in the payoff builder ────────────────────────────────
+   The builder was index-only. Stock options are a different animal: the lot
+   size is per-symbol, the strike step is per-symbol, and — as the chain archive
+   for 2026-09-18 shows — the book is far wider than an index book (median
+   spread 7.3% against NIFTY-class single digits). All three have to come from
+   the live chain rather than a constants table, so this reads the sweep store.
+
+   A stock arrives as ?symbol=ITC, NOT as ?inst=ITC. instrument-guard is mounted
+   on /api and refuses an unknown `inst` on purpose — that guard is what stopped
+   /api/options/snapshot?instrument=TMPV from answering with SENSEX's price. A
+   separate parameter leaves it intact instead of widening its known-list to 210
+   names and losing the protection everywhere else. */
+
+/* The listed ladder decides the step — never ATM-index arithmetic.
+
+   This is the ITC lesson written into code. A strike list built as
+   "ATM ± n × 50" produced ITC strikes from -338 to 862 while ITC trades at 264
+   in steps of 5, and 150 of 921 signals pointed at contracts that cannot exist
+   and still reported "alive". The exchange's own ladder is the only authority
+   on what strikes exist, so the step is read back out of it as the commonest
+   gap between neighbours, and a ladder too short to have a gap returns null
+   rather than a guess. */
+function ladderStep(ks) {
+  const sorted = [...new Set(ks.filter(Number.isFinite))].sort((a, b) => a - b);
+  if (sorted.length < 3) return null;
+  const tally = new Map();
+  for (let i = 1; i < sorted.length; i++) {
+    const d = +(sorted[i] - sorted[i - 1]).toFixed(4);
+    if (d > 0) tally.set(d, (tally.get(d) || 0) + 1);
+  }
+  let best = null, n = 0;
+  for (const [d, c] of tally) if (c > n) { best = d; n = c; }
+  return best;
+}
+
+const _num2 = (v) => (v === null || v === undefined || !isFinite(Number(v))) ? null : +Number(v).toFixed(2);
+/* Every leg quote the builder hands the UI carries bid and ask beside the ltp.
+   The UI needs all three: the fill price comes from the book, and the LTP stays
+   visible so the gap between "last traded" and "what you would actually pay" is
+   on screen rather than hidden inside a number. */
+const _payoffQuote = (s) => s ? {
+  ltp: _num2(s.ltp), bid: _num2(s.bid), ask: _num2(s.ask),
+  iv: _num2(s.iv), vol: _num2(s.vol ?? s.volume), oi: _num2(s.oi),
+  bidQty: _num2(s.bidQty), askQty: _num2(s.askQty),
+} : null;
+
+/* Which stocks the builder can offer — the ones actually swept today, so the
+   dropdown never lists a symbol whose chain we cannot price. */
+app.get('/api/strategy/payoff/symbols', (_req, res) => {
+  try {
+    const all = _soStore.symbols();
+    const ready = all.filter((s) => {
+      const r = _soStore.latest.get(s);
+      return r && r.ok && (r.strikes || []).length;
+    });
+    res.json({
+      ok: true, total: all.length, ready: ready.length, symbols: ready,
+      note: ready.length < all.length
+        ? `${all.length - ready.length} of ${all.length} stocks are not offered because this session has not swept them yet — each stock is re-read once per ~14-minute round, so a symbol missing here should appear within one round of market open.`
+        : 'every swept stock is priceable',
+      ts: Date.now(),
+    });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 // Prefill for the builder UI: spot, ATM, step, lot size, DTE + nearby strikes
-// with live CE/PE premium & IV so legs auto-fill from the chain.
+// with live CE/PE premium, IV **and the two-sided quote**, so legs auto-fill
+// from the chain at a price the book actually showed.
 app.get('/api/strategy/payoff/prefill', async (req, res) => {
   try {
-    const inst = String(req.query.inst || 'NIFTY').toUpperCase();
     const depth = Math.min(12, Math.max(2, parseInt(req.query.depth) || 8));
+    const symbol = String(req.query.symbol || '').trim().toUpperCase();
+
+    /* ── stock underlying ── */
+    if (symbol) {
+      let rec = _soStore.latest.get(symbol) || null;
+      if ((!rec || !rec.ok) && getMarketSession().inMarketHours) {
+        try { rec = await _soStore.refresh(symbol); } catch (e) { rec = null; }
+      }
+      if (!rec || !rec.ok || !(rec.strikes || []).length) {
+        return res.json({
+          ok: false, kind: 'stock', symbol,
+          error: _soStore.latest.has(symbol)
+            ? 'the last sweep of this stock returned no strikes'
+            : 'this stock has not been swept yet in this session',
+          reason: (rec && rec.reason) || 'NOT_SWEPT',
+        });
+      }
+      const spot = (rec.ind && rec.ind.spot && rec.ind.spot.v) || 0;
+      const expiry = (rec.ind && rec.ind.expiry && rec.ind.expiry.v) || null;
+      const ks = (rec.strikes || []).map((s) => s.k);
+      const step = ladderStep(ks);
+      const atm = spot > 0 && ks.length
+        ? ks.reduce((b, k) => (Math.abs(k - spot) < Math.abs(b - spot) ? k : b), ks[0])
+        : null;
+      const atmIdx = ks.indexOf(atm);
+      /* Slice the REAL ladder around ATM rather than generating atm ± n×step, so
+         a ladder with an irregular gap is shown as it is, not as arithmetic. */
+      const lo = Math.max(0, atmIdx - depth), hi = Math.min(ks.length, atmIdx + depth + 1);
+      const strikes = (rec.strikes || []).slice(lo, hi).map((s) => ({
+        strike: s.k, isATM: s.k === atm, ce: _payoffQuote(s.ce), pe: _payoffQuote(s.pe),
+      }));
+      const lotSize = (rec.master && rec.master.lot) || null;
+      const dteDays = expiry
+        ? Math.max(0.5, (Date.parse(expiry + 'T15:30:00+05:30') - Date.now()) / 86400000)
+        : 3;
+      return res.json({
+        ok: true, kind: 'stock', inst: symbol, symbol,
+        spot: +Number(spot).toFixed(2), atm, step,
+        lotSize: lotSize || 1,
+        lotSizeKnown: !!lotSize,
+        expiry, dteDays: +dteDays.toFixed(1),
+        strikes, listedStrikes: ks.length,
+        sweptAt: rec.at || null,
+        banToday: !!(rec.master && rec.master.banToday),
+        note: lotSize
+          ? null
+          : 'lot size is unknown for this symbol (absent from india_stock_master) — the builder defaults to 1, so every rupee figure is per single share, not per lot',
+        stale: rec.at ? Math.round((Date.now() - rec.at) / 60000) : null,
+        staleNote: 'this chain was last read at the timestamp above; the sweep reaches each stock once per ~14-minute round, so quotes here can be up to a round old',
+        ts: Date.now(),
+      });
+    }
+
+    /* ── index underlying ── */
+    const inst = String(req.query.inst || 'NIFTY').toUpperCase();
     const meta = getInstrumentMeta(inst);
     const spot = await meta.priceGetter();
     const chain = await meta.chainGetter(spot);
@@ -6898,34 +7522,106 @@ app.get('/api/strategy/payoff/prefill', async (req, res) => {
     for (let o = -depth; o <= depth; o++) {
       const k = atm + o * step;
       const row = (chain.strikes || []).find(r => r.strike === k);
-      strikes.push({
-        strike: k, isATM: k === atm,
-        ce: row?.ce ? { ltp: +Number(row.ce.ltp || 0).toFixed(2), iv: +Number(row.ce.iv || 0).toFixed(2) } : null,
-        pe: row?.pe ? { ltp: +Number(row.pe.ltp || 0).toFixed(2), iv: +Number(row.pe.iv || 0).toFixed(2) } : null,
-      });
+      strikes.push({ strike: k, isATM: k === atm, ce: _payoffQuote(row && row.ce), pe: _payoffQuote(row && row.pe) });
     }
-    res.json({ ok: true, inst, spot: +spot.toFixed(2), atm, step,
+    res.json({ ok: true, kind: 'index', inst, spot: +spot.toFixed(2), atm, step,
       lotSize: meta.lotSize || (PS_INSTS[inst] && PS_INSTS[inst].lot) || 1,
+      lotSizeKnown: true,
       dteDays: +payoffDteDays(inst).toFixed(1), strikes, ts: Date.now() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-// Compute payoff for user-built legs. Body: { legs:[{type,side,strike,premium,lots,iv?}],
-// inst?, spot?, dteDays?, lotSize? } — spot/lotSize/dte auto-fill from inst when omitted.
+/* Book and day-range context for one leg, read from OUR OWN store rather than
+   from the request body.
+
+   The client already sends bid/ask, but depth, today's volume and the day's
+   high/low decide the verdict, and a verdict computed from numbers the caller
+   supplied is a verdict the caller can talk into any answer. These come from the
+   sweep store (stocks) or the live tick tracker (indices) — the same sources the
+   rest of the bot reports from.
+
+   The two sources are NOT the same fidelity and the verdict is told which is
+   which: an index leg's high/low comes off the live tick stream, a stock leg's
+   off sweeps roughly 14 minutes apart, so a stock leg's range is a floor. */
+function _payoffLegContext({ symbol, inst, strike, type }) {
+  const side = type === 'CE' ? 'ce' : 'pe';
+  const out = { vol: null, bidQty: null, askQty: null, dayHigh: null, dayLow: null, dayReads: null, hlSource: null };
+  try {
+    if (symbol) {
+      const rec = _soStore.latest.get(symbol);
+      const row = rec && (rec.strikes || []).find((x) => x.k === strike);
+      if (row && row[side]) { out.vol = row[side].vol ?? null; out.bidQty = row[side].bidQty ?? null; out.askQty = row[side].askQty ?? null; }
+      const series = _soStore.seriesOf(symbol);
+      const h = series && series.hl.get(strike);
+      if (h && h[side]) { out.dayHigh = h[side].high; out.dayLow = h[side].low; out.dayReads = h[side].reads; out.hlSource = 'chain-sweep'; }
+    } else if (inst) {
+      const h = _getOptHL(inst, strike, type);
+      if (h) { out.dayHigh = h.high ?? null; out.dayLow = h.low ?? null; out.dayReads = h.reads ?? null; out.hlSource = 'live-ticks'; }
+    }
+  } catch (_) { /* context is best-effort; a missing anchor yields UNKNOWN, never a pass */ }
+  return out;
+}
+
+/* Compute payoff for user-built legs.
+   Body: { legs:[{type,side,strike,premium,lots,iv?,bid?,ask?}], inst?|symbol?,
+           spot?, dteDays?, lotSize?, pricing?:'ask-bid'|'ltp', applyCosts? }
+
+   `pricing` defaults to 'ask-bid': a buy fills at the ask and a sell at the bid.
+   That default is the point of this route — see the header of payoff-engine.js
+   for the measurement behind it. 'ltp' is available and is labelled optimistic
+   everywhere it surfaces. */
 app.post('/api/strategy/payoff', async (req, res) => {
   try {
     const b = req.body || {};
-    const inst = String(b.inst || 'NIFTY').toUpperCase();
-    const meta = getInstrumentMeta(inst);
+    const symbol = String(b.symbol || '').trim().toUpperCase();
     let spot = Number(b.spot) || 0;
-    if (!spot) { try { spot = await meta.priceGetter(); } catch (_) {} }
+    let lotSize = Number(b.lotSize) || 0;
+    let dteDays = Number(b.dteDays) || 0;
+    let label = symbol;
+
+    if (symbol) {
+      const rec = _soStore.latest.get(symbol) || null;
+      if (!spot) spot = (rec && rec.ind && rec.ind.spot && rec.ind.spot.v) || 0;
+      if (!lotSize) lotSize = (rec && rec.master && rec.master.lot) || 0;
+      if (!dteDays) {
+        const exp = rec && rec.ind && rec.ind.expiry && rec.ind.expiry.v;
+        if (exp) dteDays = Math.max(0.5, (Date.parse(exp + 'T15:30:00+05:30') - Date.now()) / 86400000);
+      }
+    } else {
+      const inst = String(b.inst || 'NIFTY').toUpperCase();
+      label = inst;
+      const meta = getInstrumentMeta(inst);
+      if (!spot) { try { spot = await meta.priceGetter(); } catch (_) {} }
+      if (!lotSize) lotSize = meta.lotSize || 1;
+      if (!dteDays) dteDays = payoffDteDays(inst);
+    }
+
     const out = payoffEngine.buildPayoff(b.legs, {
       spot,
-      dteDays: Number(b.dteDays) || payoffDteDays(inst),
-      lotSize: Number(b.lotSize) || meta.lotSize || 1,
+      dteDays: dteDays || 3,
+      lotSize: lotSize || 1,
       ivPct: Number(b.ivPct) || undefined,
+      pricing: b.pricing === 'ltp' ? 'ltp' : 'ask-bid',
+      applyCosts: b.applyCosts !== false,
     });
-    res.json({ ok: out.available !== false, inst, ...out });
+
+    /* Can this position clear its own costs? Judged against what these exact
+       contracts have actually done today, not against an assumed volatility. */
+    let verdict = null;
+    if (out.available !== false) {
+      const vLegs = (out.costs.legs || []).map((l) => ({
+        ...l,
+        ...(_payoffLegContext({ symbol: symbol || null, inst: symbol ? null : label, strike: l.strike, type: l.type })),
+      }));
+      verdict = spreadVerdict.verdict({
+        costs: out.costs, legs: vLegs,
+        hurdlePct: out.breakEvenPctIfExited, hurdleHeldPct: out.breakEvenPctOfOutlay,
+        lotSizeKnown: !!lotSize,
+      });
+    }
+
+    res.json({ ok: out.available !== false, inst: label, symbol: symbol || null,
+      lotSizeKnown: !!lotSize, verdict, ...out });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -7626,6 +8322,7 @@ function _readinessSnapshot() {
       status: recon.verdict || 'UNAVAILABLE',
       blocking: recon.blocking !== false,
       evidence: recon.reason || recon.operatorAction || '',
+      operatorAction: recon.operatorAction || null,
       detail: 'Internal open book and broker positions must agree before live entries.',
     },
     {
@@ -7681,9 +8378,20 @@ function _readinessSnapshot() {
         evidence: `${ai.status}${ai.shape ? ' · ' + ai.shape : ''}`,
         detail: ai.status === 'READY'
           ? 'A real request to the Anthropic API succeeded, so the ten F&O agents can answer.'
-          : `${ai.detail} Until this is fixed every agent reads UNAVAILABLE — and a bad key, a `
-            + 'timeout and a disabled integration are deliberately indistinguishable to a reader, '
-            + 'so nothing else would point at the cause.',
+          : ai.status === 'ABSENT'
+            /* NOT CONFIGURED IS A CHOICE, NOT A FAULT. 2026-09-14: the operator uses Claude
+               through a subscription and has no Anthropic API key. Those are separate
+               products, and a subscription cannot be called by this server. Saying
+               "until this is fixed" sends that operator hunting for a fault they do not
+               have. The row still blocks — model-written recommendations genuinely cannot
+               exist without a key — only the description changes. */
+            ? `${ai.detail}. The nine model-written F&O agents are OFF and report UNAVAILABLE; the `
+              + 'computed agent still runs. A Claude subscription is not an API key: this server can '
+              + 'only call the model with a key from console.anthropic.com, billed separately.'
+            : `${ai.detail} Until this is fixed every agent reads UNAVAILABLE — and a bad key, a `
+              + 'timeout and a disabled integration are deliberately indistinguishable to a reader, '
+              + 'so nothing else would point at the cause. If there is no API key at all — a Claude '
+              + 'subscription is not one — set CLAUDE_AI_ENABLED=false so this reads as not configured.',
       };
     })(),
     (() => {
@@ -7704,7 +8412,7 @@ function _readinessSnapshot() {
     })(),
     (() => {
       let sum, cov = null;
-      try { sum = require('./fo-lanes').laneSummary(); }
+      try { sum = (_foLast && _foLast.laneSummary) || require('./fo-lanes').laneSummary(); }
       catch (e) { sum = null; }
       try { cov = (_foLast && _foLast.coverage) || null; } catch (e) { cov = null; }
       const blind = sum ? sum.partial + sum.noSource : null;
@@ -7713,12 +8421,14 @@ function _readinessSnapshot() {
         status: sum === null ? 'UNEVALUABLE' : (blind === 0 ? 'ready' : 'partial'),
         blocking: sum === null || blind > 0,
         evidence: sum === null ? 'lane definitions unavailable'
-          : `${sum.live} of ${sum.total} lanes have a real source`
+          : `${sum.live} of ${sum.total} lanes have a primary source${sum.computed ? ' answering at the last scan' : ' (declared, not yet evaluated)'}`
             + (cov ? ` · ${cov.pct}% of the F&O universe is visible` : ' · coverage not measured this run'),
+        /* "every source is Tier B media" was printed here until 2026-09-17 — false
+           since the NSE, SEBI, RBI, deals and openFDA feeds were wired. */
         detail: sum === null ? 'The ten monitoring lanes could not be loaded.'
-          : `${blind} of ${sum.total} lanes are PARTIAL or NO_SOURCE, and every source is Tier B `
-            + 'media. A quiet blind lane means "I cannot look", never "nothing happened" — so a '
-            + 'silent run is not evidence of a quiet market. See docs/117 for the build order.',
+          : `${blind} of ${sum.total} lanes are PARTIAL or NO_SOURCE (${[...sum.byStatus.PARTIAL, ...sum.byStatus.NO_SOURCE].join(', ') || 'none'}). `
+            + 'A quiet PARTIAL or NO_SOURCE lane means "I cannot look", never "nothing happened" — so a '
+            + 'silent run is not evidence of a quiet market. See docs/168 for what each lane reads.',
       };
     })(),
     {
@@ -7745,6 +8455,13 @@ function _readinessSnapshot() {
     checks,
     blockers: blockers.map((c) => c.id),
     nextActions: [
+      /* A cause the broker NAMED goes first. Measured 2026-09-14: reconciliation was
+         UNAVAILABLE because Upstox refuses every account API from an unregistered IP,
+         and this list showed only static advice — the one actionable fix was buried
+         in the evidence string of one row. A generic "open the broker app" is not
+         promoted; only a specific instruction earns the top line. */
+      ...((recon.operatorAction && !/cannot tell you anything/.test(recon.operatorAction))
+        ? [`Reconciliation: ${recon.operatorAction}`] : []),
       'Keep broker order placement disabled until position truth, reconciliation, heartbeat, and two-key checks pass.',
       'Use Research Signal / Market Context wording instead of recommendations.',
       'Persist shown confidence/probability with outcomes before publishing calibrated probabilities.',
@@ -7916,6 +8633,10 @@ const foLanes = require('./fo-lanes');
 const foAnalyst = require('./fo-analyst');
 const foAgents = require('./fo-agents');
 const foStock = require('./fo-stockdata');
+/* docs/158: the master prompt's clock/number rules, applied without a model. */
+const foSpec = require('./fo-spec');
+/* docs/158 FINAL EXECUTIVE SUMMARY: the nine lines, from what the scan measured. */
+const foBrief = require('./fo-brief');
 const foCalibration = require('./fo-calibration');
 
 /* Per-stock quotes, 60s TTL. The scan runs on the same tick, so without this the
@@ -8016,11 +8737,124 @@ async function _foScan({ force = false } = {}) {
         + 'reference event classes the detector does not have. Those lanes can never fire.');
     }
 
+    /* THE FIRST PRIMARY SOURCE, ALONGSIDE THE HEADLINES — NOT INSTEAD OF THEM.
+     *
+     * Until 2026-09-11 every lane read only Tier-B media: 21,820 items over 60
+     * days from five outlets. Lane 1 named the cost itself — "a large order
+     * reported nowhere in the media is invisible."
+     *
+     * Exchange filings are added as a SECOND stream, and the two are unioned
+     * rather than one replacing the other. Media is faster and wider; filings are
+     * authoritative and correctly attributed. Dropping either would trade one
+     * blindness for another.
+     *
+     * The filings do NOT go through `detectDealEvents`. A headline needs its class
+     * inferred from keywords; a filing states its class, and the exchange also
+     * states WHO filed it — so the two largest error sources in the media path,
+     * classification and attribution, simply do not arise. Categories with no
+     * decision yet produce no events and are counted in `_foFilings.status()`.
+     *
+     * A filing fetch that FAILS must not look like a quiet day: `ok:false` is
+     * carried into the scan result, never flattened into an empty list. */
+    let filingEvents = [];
+    let filingsState = { ok: false, reason: 'NOT_CALLED', count: 0 };
+    try {
+      const f = await _nseAnn.fetch();
+      /* The RSS day-feed beside the 20-row API. A failure on EITHER is carried
+         as its own state; neither is allowed to look like a quiet exchange. */
+      let rss = { ok: false, reason: 'NOT_CALLED', rows: [] };
+      try { rss = await _nseRss.fetch(); } catch (e) { rss = { ok: false, reason: 'THREW', detail: e.message, rows: [] }; }
+      const seen = new Set();
+      const union = [];
+      for (const row of [...(f.ok ? f.rows : []), ...(rss.ok ? _nseRss.foRows() : [])]) {
+        if (!row || !row.symbol) continue;
+        const k = `${row.symbol}|${row.at}|${String(row.category || '').trim()}`;
+        if (seen.has(k)) continue;
+        seen.add(k); union.push(row);
+      }
+      filingsState = { ok: f.ok || rss.ok,
+        api: { ok: f.ok, reason: f.reason, count: f.rows.length, at: f.at, cached: !!f.cached },
+        rss: { ok: rss.ok, reason: rss.reason || null, count: rss.ok ? rss.rows.length : 0, fo: rss.ok ? _nseRss.foRows().length : 0, cached: !!rss.cached },
+        count: union.length, unioned: true };
+      if (union.length) filingEvents = _foFilings.toEvents(union, { now: Date.now() });
+    } catch (e) {
+      filingsState = { ok: false, reason: 'THREW', detail: e.message, count: 0 };
+      console.warn(`[fo-monitor] exchange filings unavailable: ${e.message}`);
+    }
+
     /* Lanes 1-8: detection. Each carries its own source status, so a quiet lane
        is readable as "cannot look" rather than "nothing happened". */
     const detectionLanes = foLanes.LANES.filter((l) => !l.confirmLane && !l.commanderLane);
+    /* The four primary feeds, unioned the same way. Only rows with a stated or
+       whole-name-matched F&O symbol become SYMBOL events; the rest are counted in
+       `_foLastFeeds.unattributed` so the gap stays visible. RBI directions and
+       SEBI press releases become SECTOR events for lane 6 (docs/168) — market
+       operations among them are counted in `macroSkipped`, not sent. */
+    let feedEvents = [];
+    const got = {};
+    try {
+      for (const [k, f] of Object.entries(_foFeeds)) {
+        const r = await f.fetch();
+        got[k] = { ok: r.ok, reason: r.reason, rows: r.rows.length, cached: !!r.cached };
+        got[k].data = r.ok ? r.rows : [];
+      }
+      const conv = _pf.toEvents({ sebi: got.sebi.data, rbi: got.rbi.data, deals: got.deals.data, fda: got.fda.data }, _foUniverse.map, { now: Date.now() });
+      const fresh = _foSeen.mark(conv.events.map((e) => e.id));
+      feedEvents = [...conv.events, ...conv.macro];
+      for (const k of Object.keys(got)) delete got[k].data;
+      _foLastFeeds = { at: new Date().toISOString(), fetched: got, events: conv.events.length, newIds: fresh.length,
+                       macro: conv.macro.length, macroSkipped: conv.macroSkipped,
+                       unattributed: conv.unattributed, rbi: conv.rbi, noTime: conv.noTime, seen: _foSeen.status() };
+    } catch (e) {
+      _foLastFeeds = { ..._foLastFeeds, at: new Date().toISOString(), error: e.message };
+      console.warn(`[fo-monitor] primary feeds failed: ${e.message}`);
+    }
+
+    /* Lane 7's primary sources (Fed/ECB/BoE/EIA releases that name a channel)
+       and lane 4's (media headlines naming a broker action). Both are built in
+       their own modules and bound to their lane by `laneHint`. */
+    let worldEvents = { events: [], skipped: {} };
+    try { worldEvents = _world.events(); } catch (e) { console.warn(`[fo-monitor] world events failed: ${e.message}`); }
+    let brokerEvents = [];
+    try { brokerEvents = foRules.brokerageEvents(items, { now: Date.now() }); } catch (e) { console.warn(`[fo-monitor] brokerage events failed: ${e.message}`); }
+    feedEvents = [...feedEvents, ...worldEvents.events, ...brokerEvents];
+    _foLastFeeds = { ..._foLastFeeds, world: { events: worldEvents.events.length, skipped: worldEvents.skipped },
+                     brokerage: brokerEvents.length };
+
+    /* EACH LANE'S STATUS, FROM ITS SOURCES' HEALTH THIS SCAN (docs/168).
+       Until 2026-09-17 the statuses were typed on 2026-09-11 and the page said
+       "missing: SEBI orders" about a SEBI feed answering every scan. A source is
+       OK here when THIS scan's fetch answered (a cached answer inside its own gap
+       counts — it is the latest good one), not when it once worked. */
+    const nowMs = Date.now();
+    const feedOk = (k) => got[k] ? { ok: !!got[k].ok, reason: got[k].ok ? null : (got[k].reason || 'failed') } : { ok: false, reason: 'not fetched this scan' };
+    const mediaRows = (newsEngine.silence(nowMs).sources || []);
+    const mediaLive = mediaRows.filter((s) => s.lastOkAt && nowMs - Date.parse(s.lastOkAt) < 20 * 60e3);
+    const worldHealth = _world.health(nowMs);
+    const laneHealth = {
+      media: { ok: mediaLive.length > 0,
+               reason: mediaLive.length ? null : `no media source fetched OK in the last 20 min (${mediaRows.length} configured)` },
+      nseFilings: { ok: !!filingsState.ok, reason: filingsState.ok ? null : `API ${filingsState.api ? filingsState.api.reason : filingsState.reason}; RSS ${filingsState.rss ? filingsState.rss.reason : 'n/a'}` },
+      sebi: feedOk('sebi'), rbi: feedOk('rbi'), nseDeals: feedOk('deals'), fdaRecalls: feedOk('fda'),
+      centralBanks: worldHealth.centralBanks, energy: worldHealth.energy, fred: worldHealth.fred,
+    };
+    const laneStatus = Object.fromEntries(foLanes.LANES.map((l) => [l.id, foLanes.laneStatusNow(l, laneHealth)]));
+    const ruleCtx = { world: _world.snapshot() };
+
+    const detectBoth = (list, o) => [...detectDealEvents(list, o), ...filingEvents, ...feedEvents];
     const results = detectionLanes.map((l) =>
-      foMonitor.runLane(l, items, detectDealEvents, _foUniverse.map, { now: Date.now() }));
+      foMonitor.runLane(l, items, detectBoth, _foUniverse.map,
+        { now: Date.now(), status: laneStatus[l.id].status, missingNow: laneStatus[l.id].missingNow, ruleCtx }));
+    /* EVERY F&O-attributed event, BEFORE the 8/10 threshold. Measured 2026-09-15:
+       today's news produced 29 F&O events (15 symbols) and the lanes' minScore of
+       8 passed 0 of them — the day's top score was 6.5. The stock-moment detector
+       asks "is there a catalyst for this symbol", not "did it clear the alert
+       bar", so it is given this list, gated for F&O eligibility only. */
+    try {
+      const all = foMonitor.scan(items, detectBoth, _foUniverse.map, { now: Date.now(), minScore: 0 });
+      _foLastEvents = all.candidates;
+    } catch (e) { console.warn(`[fo-monitor] pre-threshold event list failed: ${e.message}`); }
+    _foLastFilings = { ...filingsState, events: filingEvents.length, mapping: _foFilings.status() };
 
     /* Lane 9: confirmation. Index-only here, and it says so per candidate. */
     const allCandidates = results.flatMap((r) => r.candidates || []);
@@ -8051,7 +8885,37 @@ async function _foScan({ force = false } = {}) {
          its own reason, and that reason is the honest one. */
       console.warn(`[fo-monitor] index quotes unavailable (${e.message}) — confirmation will read UNEVALUABLE`);
     }
-    const confirm = foMonitor.confirmLane(allCandidates, market);
+    /* Single-stock chains, for the candidates that actually reached lane 9 — not
+       for the 210-symbol F&O universe. A catalyst run usually produces a handful
+       of stocks, so this is naturally bounded; the cap is there for the day it is
+       not, and the symbols it drops are named rather than silently missing. */
+    const stockSyms = [...new Set(allCandidates.flatMap((c) => c.symbols || [])
+      .filter((s) => !['NIFTY', 'BANKNIFTY', 'SENSEX', 'FINNIFTY', 'MIDCPNIFTY', 'BANKEX'].includes(s)))];
+    const CAP = 12;
+    const take = stockSyms.slice(0, CAP);
+    const skipped = stockSyms.slice(CAP);
+    const stock = {};
+    for (const s of take) {
+      try { stock[s] = await _stockChain.get(s); }
+      catch (e) { stock[s] = { ok: false, symbol: s, reason: 'THREW', detail: e.message }; }
+    }
+    if (skipped.length) {
+      console.warn(`[fo-monitor] ${skipped.length} candidate symbol(s) past the per-scan chain cap `
+        + `of ${CAP}: ${skipped.join(', ')} — they will read UNEVALUABLE, not NOT_CONFIRMED.`);
+    }
+    const confirm = foMonitor.confirmLane(allCandidates, market, { stock });
+
+    try {
+      const askBse = stockSyms.slice(0, BSE_PER_SCAN);
+      const bySymbol = {}; let rowsN = 0;
+      for (const s of askBse) {
+        const r = await _bse.get(s);
+        bySymbol[s] = { ok: r.ok, reason: r.reason, rows: r.rows.length, cached: !!r.cached,
+                        latest: r.rows.slice(0, 3).map((x) => ({ at: x.at, category: x.category, title: x.title })) };
+        rowsN += r.rows.length;
+      }
+      _foLastBse = { at: new Date().toISOString(), asked: askBse, skipped: stockSyms.slice(BSE_PER_SCAN), rows: rowsN, bySymbol };
+    } catch (e) { _foLastBse = { ..._foLastBse, at: new Date().toISOString(), error: e.message }; }
 
     /* Lane 10: rank, and carry the field it ranked over. */
     const commander = foMonitor.commanderLane(results, { minScore: 8.5 });
@@ -8105,6 +8969,26 @@ async function _foScan({ force = false } = {}) {
          thing they exist to check. */
       const direction = /RESULT|ORDER|DEAL|CAPITAL|M&A/i.test(c.eventType || '') ? 'POSITIVE' : 'NEGATIVE';
       const gates = foStock.evaluate(sym, quote, direction);
+      /* docs/158 rules that need no model: "MOVE ALREADY HAPPENED?", the 10:30
+         recheck, and the prompt's ten-weight commander score computed over the
+         parts this repository can evaluate — with the ceiling stated, so a 6.2
+         is never mistaken for 6.2 out of 10 when the reachable maximum is 7. */
+      const captured = foSpec.moveCaptured(quote, direction);
+      const recheck = foSpec.openingRecheck(quote, direction, Date.now());
+      const confirmRow = ((confirm && confirm.rows) || []).find((r) => r.id === c.id) || null;
+      const specScore = foSpec.specScore({
+        materiality: { v: c.score / 10, src: 'fo-monitor materiality (heuristic)' },
+        freshness: { v: foSpec.freshnessValue(c.priority), src: `freshness priority ${c.priority ?? 'n/a'}` },
+        sourceQuality: { v: c.tier === 'A1' ? 1 : 0.5, src: `tier ${c.tier || 'B'}` },
+        unexpectedness: { v: null, src: 'not evaluable — needs a prior expectation to compare against' },
+        financialImpact: { v: null, src: 'not evaluable — event value as % of market cap is not extracted from text' },
+        priceConfirmation: { v: gates.contradiction.status === 'ALIGNED' ? 1 : gates.contradiction.status === 'NEUTRAL' ? 0.5
+                              : gates.contradiction.status === 'CONTRADICTED' ? 0 : null, src: 'fo-stockdata contradiction gate (Yahoo quote)' },
+        volumeConfirmation: { v: gates.confirmation.volumeRatio == null ? null : Math.min(1, gates.confirmation.volumeRatio / 1.5), src: 'volume vs 10-day average (Yahoo)' },
+        futuresOi: { v: null, src: 'not evaluable — no per-stock futures OI in this repository' },
+        optionsConfirmation: { v: !confirmRow || confirmRow.verdict === 'UNEVALUABLE' ? null : confirmRow.verdict === 'MOVING' ? 1 : 0, src: 'lane 9 stock option chain (Upstox)' },
+        remainingMove: { v: null, src: 'not evaluable — needs a target or valuation model' },
+      });
 
       for (const a of foAgents.agentsFor(c)) {
         const key = `${a.id}:${c.id}`;
@@ -8121,9 +9005,12 @@ async function _foScan({ force = false } = {}) {
                   stance: re.stance, proposedStance: re.proposedStance || null,
                   clamped: re.clamped, stanceReason: re.reason, failedGates: re.failed || null };
         } else {
-          row = { ...(await foAgents.runAgent(a, c, gates)), cached: false };
-          if (row.outcome !== 'UNAVAILABLE') _foReadCache.set(key, { at: Date.now(), row });
+          row = { ...(await foAgents.runAgent(a, c, gates, { ruleCtx })), cached: false };
+          /* Only a MODEL reading is cached: a rule reading costs nothing to redo, and
+             caching one for 14 h would keep a model switched on later from reading. */
+          if (!['UNAVAILABLE', 'RULE_READ', 'RULE_UNCLEAR'].includes(row.outcome)) _foReadCache.set(key, { at: Date.now(), row });
         }
+        row.computed = { ...(row.computed || {}), captured, recheck, spec: specScore };
         agentRows.push(row);
 
         /* THE FORECAST IS RECORDED. A likelihood nobody ever scores is the
@@ -8174,6 +9061,9 @@ async function _foScan({ force = false } = {}) {
         `  contradiction    ${g.contradiction ? g.contradiction.status : 'not run'}`,
         `  confirmation     ${g.confirmation ? g.confirmation.status : 'not run'} (per-stock OI absent)`,
         `  index impact     ${tr.status === 'ESTIMATED' ? tr.impactPct.NIFTY + '% of NIFTY [ESTIMATED]' : tr.status || 'not run'}`,
+        `  move captured    ${row.computed.captured ? row.computed.captured.status : 'not run'} (docs/158 "move already happened?", ${foSpec.MOVE_CAPTURED_PCT}% line)`,
+        `  10:30 recheck    ${row.computed.recheck ? row.computed.recheck.status : 'not run'}`,
+        `  spec score       ${row.computed.spec && row.computed.spec.score != null ? row.computed.spec.score + '/10, ceiling ' + row.computed.spec.maxReachable : 'n/a'} — ten prompt weights over evaluable parts`,
         '',
         `AGENT ${row.agent} — ${row.agentName}`,
         `  ${row.question}`,
@@ -8188,6 +9078,14 @@ async function _foScan({ force = false } = {}) {
           `  likelihood       ${r.likelihood}/100 in THAT scenario [OPINION, UNCALIBRATED]`,
           `  invalidated if   ${r.invalidation}`,
           `  needs            ${r.missing || '-'}`);
+      } else if (row.rule) {
+        const rr = row.rule;
+        body.push(
+          `  RULE READING     ${rr.answer}   [RULE — fixed phrases, not a model; ${row.detail || ''}]`,
+          `  decided by       ${(rr.matched || []).join(', ') || '-'}`,
+          ...(rr.alsoMatched && rr.alsoMatched.length ? [`  also matched     ${rr.alsoMatched.map((x) => x.answer).join(', ')}`] : []),
+          `  needs            ${(rr.missing || []).join('; ') || '-'}`,
+          '  No direction, no stance, no likelihood: a rule answers the lane question only.');
       } else {
         body.push(`  ${row.outcome} — ${row.detail || 'no reading'}`,
                   '  This is NOT "nothing to report". No reading was obtained.');
@@ -8196,7 +9094,7 @@ async function _foScan({ force = false } = {}) {
       if (row.clamped) body.push(`  (the model proposed ${row.proposedStance} and was overruled)`);
       if (row.url) body.push('', row.url);
 
-      const sr = await telegram.send({
+      const sr = await alerter.send({
         id: `${row.agentId}:${row.id}`, kind: 'fo-catalyst',
         title: `${row.stance} · ${(row.symbols || []).join(', ')} — agent ${row.agent} ${row.agentId}`,
         body: body.join('\n'),
@@ -8206,7 +9104,7 @@ async function _foScan({ force = false } = {}) {
     }
     for (const row of analyst.rows) {
       const c = commander.top.find((x) => x.id === row.id) || {};
-      const r = await telegram.send({
+      const r = await alerter.send({
         id: row.id, kind: 'fo-catalyst',
         /* The STANCE leads the title, because it is the only line a phone
            notification reliably shows, and WAIT is the honest common case. */
@@ -8225,21 +9123,109 @@ async function _foScan({ force = false } = {}) {
                   delivered: r.delivered, reason: r.reason || null });
     }
 
+    /* Eligibility first, so the calendar and the filings matcher gate on today's
+       set. A failed fetch keeps yesterday's snapshot and is reported as stale. */
+    try {
+      const er = await _foElig.fetch();
+      if (er.ok) {
+        const syms = _foElig.symbols();
+        _calendar.universe = syms;
+        _nseRss.match = require('./nse-filings-rss').buildMatcher(_foElig.universeRows(_foNames));
+      } else console.warn(`[fo-eligibility] ${er.reason}: ${er.detail || ''} — using the snapshot of ${_foElig.status().day || 'never'}`);
+    } catch (e) { console.warn(`[fo-eligibility] refresh threw: ${e.message}`); }
+
+    /* The scheduled-catalyst calendar, on the same hourly scan — no new timer.
+       A failure is recorded, never rendered as an empty calendar. */
+    try {
+      const c = await _calendar.refresh();
+      _calendarLast = { at: c.at, ok: !!(c.bmOk && c.caOk), window: c.window,
+                        meetings: c.meetings, exDates: c.actions,
+                        reason: c.bmOk && c.caOk ? null : `boardMeetings=${c.bmReason || 'ok'} corporateActions=${c.caReason || 'ok'}` };
+    } catch (e) {
+      _calendarLast = { ..._calendarLast, at: new Date().toISOString(), ok: false, reason: `THREW: ${e.message}` };
+      console.warn(`[catalyst-calendar] refresh failed: ${e.message}`);
+    }
+
     /* Score whatever has come due. Folded into this tick rather than given a
        timer of its own — the timer count is ratcheted, and fourteen independent
        clocks is already more than anyone can reason about. */
     await _resolveForecasts();
 
-    const detectable = [...new Set(items.flatMap((i) => i.stocks || []))];
-    const cov = foMonitor.coverage(_foUniverse.map, detectable);
+    /* THE WATCH (docs/164 items 4-7). Deliberately AFTER _resolveForecasts():
+       a meeting-day forecast registered last evening comes due at 15:45 IST, so
+       resolving first means this tick's targets count it the same hour it was
+       scored rather than an hour later. It owns no timer of its own.
+
+       A failure here must not take the scan down: the scan's own results are
+       already computed above, and losing them to an inbox write would be the
+       tail wagging the dog. */
+    try {
+      _foLastWatch = await _foWatch.tick({
+        calendar: _calendar,
+        eligibility: _foElig.snapshot ? _foElig : null,
+        latest: _soStore.latest,
+        quotes: _soLastQuotes,
+        /* The cached map is empty outside market hours, and the evening is the
+           only time a meeting-day forecast can be registered. Only the handful
+           of symbols with a meeting are ever asked for, through the same cache
+           the sweep uses. */
+        fetchQuotes: (syms) => foStock.quotes(syms, { cache: _soQuoteCache, ttlMs: 5 * 60e3 }),
+        alerter,
+      });
+      const w = _foLastWatch;
+      if (w.alerted.length || w.forecasted.length || w.changed.length || w.collector && w.collector.sent.length) {
+        console.log(`[fo-watch] alerted ${w.alerted.length} · forecast ${w.forecasted.length} · changed ${w.changed.length}`
+          + ` · iv ${w.iv.before.length}/${w.iv.after.length} · collector ${(w.collector && w.collector.sent.length) || 0}`);
+      }
+      if (w.errors.length) console.warn(`[fo-watch] ${w.errors.length} error(s): ${w.errors.join(' · ')}`);
+    } catch (e) {
+      _foLastWatch = { at: new Date().toISOString(), threw: e.message };
+      console.warn(`[fo-watch] tick threw: ${e.message}`);
+    }
+
+    /* COVERAGE MEASURES CAPACITY, NOT THIS RUN'S LUCK.  (fixed 2026-09-18)
+     *
+     * Until now `detectable` was the set of symbols these 255 headlines happened
+     * to name, so a quiet tape reported "blind to 185 of 210" — and the brief
+     * printed "11.9% of the F&O universe is detectable" on a morning when the
+     * alias table could in fact name almost all of them. That is the exact
+     * confusion this file keeps warning about, inverted: it made silence look
+     * like blindness.
+     *
+     * Capacity is what the alias table CAN attribute (news-engine's STOCKS,
+     * curated rows plus the ones generated from the instrument master). What this
+     * run actually named is reported beside it, and never as coverage. */
+    const aliasCapacity = [...new Set((NEWS_ALIAS_TABLE || []).map((r) => String(r[0] || '').toUpperCase()).filter(Boolean))];
+    const namedThisRun = [...new Set(items.flatMap((i) => i.stocks || []).map((x) => String(x).toUpperCase()))];
+    const cov = foMonitor.coverage(_foUniverse.map, aliasCapacity);
+    cov.namedThisRun = namedThisRun.filter((x) => _foUniverse.map.has(x) && _foUniverse.map.get(x).f === 1).length;
+    cov.aliasRows = aliasCapacity.length;
+    cov.note = 'detectable = F&O names the alias table can attribute (news-engine.js STOCKS). '
+             + 'namedThisRun = how many of those these headlines actually mentioned — a small number '
+             + 'there is a quiet tape, not blindness. staleAliases are aliases pointing at symbols the '
+             + 'instrument master no longer lists; detectableButNotFo are aliases for listed names the '
+             + 'F&O gate rejects.';
 
     _foLast = {
       at: new Date().toISOString(), ran: _foLast.ran + 1,
       eventsSeen: results.reduce((a, r) => a + (r.eventsSeen || 0), 0),
-      lanes: results.map((r) => ({ ...r.lane, candidates: (r.candidates || []).length,
-                                   cannotLook: !!r.cannotLook, note: r.note })),
+      lanes: results.map((r) => {
+        const ls = laneStatus[r.lane.id] || {};
+        return { ...r.lane, candidates: (r.candidates || []).length,
+                 cannotLook: !!r.cannotLook, note: r.note,
+                 eventsSeen: r.eventsSeen === undefined ? null : r.eventsSeen,
+                 ruleTally: r.ruleTally || null, tierCount: r.tierCount || null,
+                 evaluated: !!ls.evaluated, degraded: !!ls.degraded, why: ls.why || null,
+                 sources: ls.sources || [], missingNow: ls.missingNow || null };
+      }),
+      laneHealth, laneStatus,
+      laneSummary: foLanes.laneSummary(Object.fromEntries(Object.entries(laneStatus).map(([k, v]) => [k, v.status]))),
       candidates: allCandidates, confirm, commander, coverage: cov, sent,
       laneTypeCheck: typeCheck, analyst, agents, agentCheck,
+      /* The index quotes this scan already fetched for lane 9. They were
+         discarded, so the executive summary had no source for MARKET BIAS and
+         had to print DATA NOT AVAILABLE for a number the scan was holding. */
+      market,
     };
 
     if (commander.top.length) {
@@ -8263,10 +9249,26 @@ async function _foScan({ force = false } = {}) {
 
 app.get('/api/fo-monitor', (_req, res) => res.json({
   ok: true,
+  /* docs/158: which clock rule applies right now, and the spec version the
+     deterministic rules were taken from. */
+  phase: foSpec.sessionPhase(Date.now()),
+  spec: { version: foSpec.SPEC_VERSION, doc: foSpec.SPEC_DOC,
+          deterministic: 'freshness priority 1–6, materiality band, lagging-headline flag, move-captured (4%), 10:30 recheck, ten-weight score with its ceiling stated',
+          reading: 'everything else in the prompt is a judgement and belongs to fo-agents / fo-analyst. With the model off '
+                 + '(CLAUDE_AI_ENABLED is not true) each lane\'s own question is answered by fo-rules from the source\'s '
+                 + 'words — graded RULE, never a direction, stance or likelihood' },
   design: 'the ten tasks of docs/116, with each lane\'s source status',
-  /* FIRST, because it changes how everything below should be read. */
-  lanes: foLanes.laneSummary(),
+  /* FIRST, because it changes how everything below should be read. COMPUTED from
+     the last scan's source health when a scan has run; the declared statuses,
+     marked as such, before that. */
+  lanes: _foLast.laneSummary || foLanes.laneSummary(),
   lastRun: _foLast.at,
+  /* The scan runs on the 60-second reconcile tick, once every FO_SCAN_EVERY_TICKS
+     ticks (hourly by default), inside 08:00–17:00 IST. docs/137 task 2 said there
+     was no timer; that was wrong, and this is the cadence it missed. */
+  cadence: { everyTicks: FO_SCAN_EVERY_TICKS, tickMs: 60000, everyMs: FO_SCAN_EVERY_TICKS * 60000,
+             marketHoursOnly: '08:00-17:00 IST',
+             nextRunInMs: ((FO_SCAN_EVERY_TICKS - (_foTick % FO_SCAN_EVERY_TICKS)) % FO_SCAN_EVERY_TICKS || FO_SCAN_EVERY_TICKS) * 60000 },
   runs: _foLast.ran,
   eventsSeen: _foLast.eventsSeen,
   laneRuns: _foLast.lanes || null,
@@ -8277,19 +9279,785 @@ app.get('/api/fo-monitor', (_req, res) => res.json({
   delivery: _foLast.sent,
   laneTypeCheck: _foLast.laneTypeCheck || null,
   error: _foLast.error || null,
-  alerts: telegram.status(),
+  alerts: alerter.status(),
   /* All three said every time, because all three are easy to forget when reading
      a list of confident-looking scores. */
-  tier: 'B — every source is a media RSS feed; nothing here is traced to an exchange or regulator filing',
+  /* This line said "every source is a media RSS feed" until 2026-09-17 — false since
+     2026-09-11. Each candidate and each lane hit carries its own tier. */
+  tier: 'per event: A1 for NSE filings, NSE deals, SEBI, RBI, openFDA and Fed/ECB/BoE/EIA releases; B for media headlines. '
+      + 'Every candidate states its own tier — read it there, not here',
   scoreBasis: 'heuristic over disclosed parts — NOT a measured probability of a move',
   silence: 'a quiet PARTIAL or NO_SOURCE lane means "I cannot look", never "nothing happened"',
 }));
 
-app.get('/api/fo-monitor/lanes', (_req, res) => res.json({
-  ok: true, ...foLanes.laneSummary(),
-  lanes: foLanes.LANES.map((l) => ({ n: l.n, id: l.id, name: l.name, status: l.status,
-                                     minScore: l.minScore, sees: l.sees, missing: l.missing })),
+/* THE SPEC'S OWN LAST SECTION (docs/158 FINAL EXECUTIVE SUMMARY): nine lines,
+ * readable in 30 seconds. A line is never omitted and never guessed — an absent
+ * input prints the spec's exact phrase, DATA NOT AVAILABLE / NOT VERIFIED, with
+ * the reason beside it, because that is a different claim from "nothing
+ * happened". */
+app.get('/api/fo-monitor/brief', (_req, res) => {
+  let calibration = null;
+  try { calibration = foCalibration.report(); } catch (e) { calibration = null; }
+  res.json({
+    ok: true,
+    ...foBrief.brief({
+      last: _foLast,
+      phase: foSpec.sessionPhase(Date.now()),
+      calibration,
+      preThreshold: _foLastEvents.length,
+    }),
+    lastRun: _foLast.at,
+    cadence: { everyTicks: FO_SCAN_EVERY_TICKS, marketHoursOnly: '08:00-17:00 IST' },
+  });
+});
+
+app.get('/api/fo-monitor/lanes', (_req, res) => {
+  /* `status` is the COMPUTED one when a scan has evaluated source health, and
+     `declared` beside it; before any scan `evaluated` is false and says so. */
+  const st = _foLast.laneStatus || null;
+  res.json({
+    ok: true, ...(_foLast.laneSummary || foLanes.laneSummary()),
+    asOf: st ? _foLast.at : null,
+    lanes: foLanes.LANES.map((l) => {
+      const s = st && st[l.id] ? st[l.id] : foLanes.laneStatusNow(l, null);
+      return { n: l.n, id: l.id, name: l.name, status: s.status, declared: l.status, evaluated: s.evaluated,
+               degraded: !!s.degraded, why: s.why, sources: s.sources, minScore: l.minScore, sees: l.sees,
+               missing: l.missing, missingNow: s.missingNow, rules: foRules.has(l.id) };
+    }),
+  });
+});
+
+/* THE FIRST PRIMARY SOURCE ANY LANE HAS EVER HAD.
+ *
+ * Measured 2026-09-11: all ten lanes read only Tier-B media — 21,820 items over
+ * 60 days from five outlets, no exchange filing anywhere. Lane 1 states the cost
+ * itself: "a large order reported nowhere in the media is invisible."
+ *
+ * Probed live the same day: HTTP 200, 20 filings, 11 symbols, including
+ * `3IINFOLTD — Bagging/Receiving of orders/contracts`.
+ *
+ * As of the same day it DOES feed the lanes, unioned with the media headlines
+ * rather than replacing them — see `_foScan`. This route is the window onto it:
+ * what the source returned, and what the last scan managed to map. */
+const _nseAnn = new (require('./nse-announcements').NseAnnouncements)();
+/* THE SAME EXCHANGE, THE WHOLE DAY, ONE CALL (docs/164 item 2, revised 2026-09-16).
+   The API above returns its latest ~20 rows; the archive's RSS returned 976
+   filings for the same day, timestamped to the second, each carrying the
+   exchange's own category. Attribution is by whole company name against the
+   F&O universe — measured 210 of 210 on the universe's own names. Both sources
+   are unioned below and de-duplicated, so a filing present in both counts once. */
+const { NseFilingsRss } = require('./nse-filings-rss');
+/* ELIGIBILITY, LOT AND BAN FROM THE EXCHANGE, DATED (docs/164 item 1, user item 2).
+   MEASURED 2026-09-16: the repo's lot/ban data was 36 days stale. This fetches
+   fo_mktlots.csv + fo_secban.csv on the hourly scan, writes one snapshot per day
+   under data/fo-eligibility/, diffs it against the previous day, and feeds the
+   calendar and the RSS matcher a universe that is as of TODAY. */
+const { FoEligibility } = require('./fo-eligibility');
+const _foElig = new FoEligibility();
+const _foNames = new Map();   // symbol -> official name, for the RSS matcher
+/* THE WATCH (docs/164 items 4-7): board-meeting alert + pre-registered forecast,
+   IV before/after pairs, collector alarm, source registry. One tick per scan. */
+const { FoWatch } = require('./fo-watch');
+const _foWatch = new FoWatch();
+let _foLastWatch = null;
+const _nseRss = new NseFilingsRss({
+  universe: (require('./safe-write').readJsonSync(require('path').join(__dirname, 'data', 'stock-universe.json'), { fallback: { stocks: [] } }).stocks || []).filter((r) => r && r.f === 1),
+});
+/* Exchange categories are mapped only where they were actually OBSERVED; the
+   rest become a visible worklist rather than a guessed event class. */
+const _FE = require('./filing-events');
+const _foFilings = new _FE.FilingEvents();
+/* The four remaining primary sources docs/139 verified live. Each keeps the
+   nse-announcements contract: ok:false is "could not look", ok:true with no rows
+   is "looked, nothing there". SEBI and RBI are rolling windows (30 and 10 items),
+   so what has been seen is remembered on disk — a nightly read would lose events. */
+const _pf = require('./primary-feeds');
+const _foFeeds = { sebi: new _pf.SebiFeed(), rbi: new _pf.RbiFeed(), deals: new _pf.NseDeals(), fda: new _pf.FdaRecalls() };
+const _foSeen = new (require('./feed-seen').SeenStore)();
+/* BSE cannot be polled market-wide (docs/139). It is asked ONLY for the symbols
+   that produced a candidate this scan, capped, and its rows are surfaced — not
+   classified: no BSE category has been observed often enough to map. */
+const _bse = new (require('./bse-announcements').BseAnnouncements)();
+const BSE_PER_SCAN = Number(process.env.BSE_PER_SCAN) || 8;
+let _foLastBse = { at: null, asked: [], skipped: [], rows: 0, bySymbol: {} };
+let _foLastFeeds = { at: null, fetched: {}, events: 0, unattributed: null, rbi: 0, newIds: 0 };
+let _foLastEvents = [];   // every F&O-attributed event of the last scan, pre-threshold
+/* Lane 9's declared "largest gap" was upstox-connector's three-entry IKEY table,
+   not the subscription. Verified on RELIANCE, TCS, ABCAPITAL and 360ONE. */
+/* WHICH BROKER ANSWERS THE 210-STOCK SWEEP (docs/181).
+   Named, never inferred — the same rule connector-select.js keeps for orders. An
+   unknown name is a startup failure, because a sweep that silently ran on the wrong
+   broker would be discovered from the numbers, which is far too late.
+
+   Both modules return the SAME chain shape, so nothing downstream knows or cares. */
+const STOCK_CHAIN_SOURCE = String(process.env.STOCK_CHAIN_SOURCE || 'dhan').trim().toLowerCase();
+if (!['dhan', 'upstox'].includes(STOCK_CHAIN_SOURCE)) {
+  throw new Error(`STOCK_CHAIN_SOURCE is "${STOCK_CHAIN_SOURCE}" — it must be "dhan" or "upstox". Refusing to start rather than guessing which broker to read the market from.`);
+}
+const _stockChain = STOCK_CHAIN_SOURCE === 'dhan'
+  ? new (require('./dhan-chain').DhanChain)()
+  : new (require('./stock-chain').StockChain)();
+console.log(`[stock-chain] the 210-stock sweep reads from ${STOCK_CHAIN_SOURCE.toUpperCase()}` +
+  (STOCK_CHAIN_SOURCE === 'dhan' ? ` · one chain request every ${process.env.DHAN_CHAIN_MIN_GAP_MS || 3100} ms (Dhan's limit), expiries from the scrip master` : ''));
+/* THE FULL STOCK-OPTION STRUCTURE (docs/155): one record per F&O stock per
+   sweep, every indicator with its source, and the line-by-line "moment". Swept
+   in bounded batches on the 60s tick inside market hours; quotes for all
+   symbols are batched once per completed sweep; moments are assessed then. */
+const _so = require('./stock-options');
+const _sm = require('./stock-moments');
+/* THE CATALYSTS THAT ARE KNOWN BEFORE THEY HAPPEN (docs/160).
+   MEASURED 2026-09-16, POOLED over 2026-04-01..06-30 and 2026-07-01..09-16: a
+   scheduled F&O board-meeting day moved >= 5% on 6.07% of 428 symbol-days,
+   against 2.43% on non-meeting symbol-days of the SAME dates — 2.50x, 95% CI
+   1.71x-3.68x, z = 4.76. The 4.4x first published came from the later window
+   alone and did not replicate on the earlier one. It finds the DAY, not the size
+   (median 1.33%) and not the side (9 up / 6 down of 15). Its second job is to stop a
+   dividend ex-date being called an event. */
+const { CatalystCalendar } = require('./catalyst-calendar');
+/* THE OPTION THAT MOVED, ranked on the PREMIUM rather than on the stock, and
+   the scheduled side beside it. Pure — computed from the store on demand, so
+   the route is never staler than the last sweep. */
+const _mv = require('./stock-option-movers');
+const _soMaster = (() => {
+  const m = new Map();
+  try {
+    const rows = require('./safe-write').readJsonSync(require('path').join(__dirname, 'market-data', 'india_stock_master.json'), {});
+    for (const r of Array.isArray(rows) ? rows : []) if (r && r.nse_symbol) m.set(String(r.nse_symbol).toUpperCase(), r);
+  } catch (e) { console.warn(`[stock-options] stock master unreadable: ${e.message} — records will carry no master context`); }
+  return m;
+})();
+const _soUniverse = (() => {
+  const m = new Map();
+  try { for (const r of (require('./safe-write').readJsonSync(require('path').join(__dirname, 'data', 'stock-universe.json'), {}).stocks || [])) { m.set(String(r.s).toUpperCase(), r); if (r && r.n) _foNames.set(String(r.s).toUpperCase(), r.n); } }
+  catch (e) { console.warn(`[stock-options] stock universe unreadable: ${e.message} — nothing will be swept`); }
+  return m;
+})();
+const _soStore = new _so.StockOptionsStore({ chain: _stockChain, universe: _soUniverse, master: _soMaster,
+  perTick: Number(process.env.STOCK_OPTIONS_PER_TICK) || 15 });
+/* TODAY'S RECORDS BACK FROM DISK, before the first sweep (docs/169). Without this
+   a restart left the 210-stock table empty for ~14 minutes and redefined "the
+   day's first record" as the first one after the restart. */
+try {
+  const rs = _soStore.restoreToday();
+  console.log(`[stock-options] restored ${rs.symbols || 0} symbols from ${rs.lines || 0} archived lines today${rs.badLines ? ` (${rs.badLines} unreadable)` : ''}${rs.note ? ' — ' + rs.note : ''}`);
+} catch (e) { console.warn(`[stock-options] restore from today's archive failed: ${e.message} — the table starts empty`); }
+const _soTable = require('./stock-option-table');
+const _soQuoteCache = new Map();
+/* The quote map from the last completed sweep, kept so the movers route can put
+   the underlying's own move beside the option's without re-fetching 210 quotes
+   on a page load. Empty until a sweep completes, and the route says so. */
+let _soLastQuotes = new Map();
+/* F&O NAMES ONLY. `_soUniverse` holds every listed row (5,869) because the
+   sweep filters on `f === 1` itself; the calendar does not, so handing it
+   `.keys()` made its "F&O only" gate pass everything. Observed live on
+   2026-09-16 17:43 IST: EQUITASBNK, MUTHOOTCAP, TEMPSENS, VENUSPIPES — all
+   f=0 — listed as F&O meetings. The gate is only as good as the set it is given. */
+const _calendar = new CatalystCalendar({
+  universe: new Set([..._soUniverse.entries()].filter(([, r]) => r && r.f === 1).map(([s]) => s)),
+  aheadDays: 21, behindDays: 3,
+});
+let _calendarLast = { at: null, ok: false, reason: 'NOT_CALLED' };
+/* docs/157 item 5: every moment written at the time it was seen, with the
+   price it was seen at. One row per symbol per verdict transition per day;
+   `bt-moments-resolve.js` prices the rows afterwards. */
+const _momentsLedger = new (require('./moments-ledger').MomentsLedger)();
+/* STOCK NEWS (docs/172). Media from the news engine (in memory) plus yesterday's
+   archive, and the NSE filings day-feed, normalised once a minute — the table
+   route runs this for 210 rows on every page refresh. */
+/* ── DHAN TOKEN (docs/180) ──────────────────────────────────────────────────
+   A token is checked by USING it, never by reading the date inside it: a JWT can
+   be inside its own validity and already dead (a new login elsewhere, a PIN
+   change, revoked API access). If the broker refuses it, a new one is minted.
+
+   If the broker cannot be REACHED, nothing is minted — "could not ask" is not
+   "not valid", and treating it as such would burn the daily quota on every
+   network hiccup and hide the real fault. */
+const _dhanAuth = require('./dhan-auth');
+let _dhanToken = { checkedAt: null, ok: null, state: 'NOT_CHECKED', minted: false, expiresAt: null, message: null };
+async function _dhanTokenCheck(why) {
+  if (!_dhanAuth.status().canMintWithoutBrowser && !process.env.DHAN_ACCESS_TOKEN) {
+    _dhanToken = { checkedAt: new Date().toISOString(), ok: false, state: 'NO_CREDENTIALS', minted: false, expiresAt: null,
+                   message: 'no Dhan credentials in .env — nothing to check' };
+    return _dhanToken;
+  }
+  try {
+    const r = await _dhanAuth.ensureValid();
+    _dhanToken = { checkedAt: new Date().toISOString(), ok: !!r.ok,
+                   state: r.ok ? (r.minted ? 'MINTED' : 'VALID') : r.unreachable ? 'UNREACHABLE' : 'FAILED',
+                   minted: !!r.minted, expiresAt: r.expiresAt || null, message: r.message || r.replacedBecause || null, why };
+  } catch (e) {
+    _dhanToken = { checkedAt: new Date().toISOString(), ok: false, state: 'THREW', minted: false, expiresAt: null, message: e.message, why };
+  }
+  const tag = _dhanToken.state === 'VALID' ? 'valid' : _dhanToken.state === 'MINTED' ? 'a new one was minted (the old one was refused)'
+    : _dhanToken.state === 'UNREACHABLE' ? 'could NOT be checked — the broker was unreachable, so nothing was minted'
+    : _dhanToken.state === 'NO_CREDENTIALS' ? 'no credentials' : 'FAILED';
+  console.log(`[dhan] token ${tag}${_dhanToken.expiresAt ? ` · expires ${_dhanToken.expiresAt}` : ''}${_dhanToken.message ? ` · ${_dhanToken.message}` : ''}`);
+  return _dhanToken;
+}
+/* At boot, and then on a slow clock: a 24-hour token has to be replaced during a
+   session that runs all day, and a revoked one should be noticed in minutes. */
+setTimeout(() => _dhanTokenCheck('boot'), 2500);
+setInterval(() => _dhanTokenCheck('periodic'), Math.max(5, Number(process.env.DHAN_TOKEN_CHECK_MIN || 30)) * 60000);
+
+const _stockNews = require('./stock-news');
+/* EVERY ITEM THAT NAMES AN F&O STOCK IS NOW SAVED (docs/175). Before this, NSE
+   filings lived only in the RSS object in memory — a restart or the feed rolling
+   forward lost them, and the stock link, the source check and the enforcement
+   reading were recomputed on every page load and never kept. */
+const _stockNewsStore = new (require('./stock-news-store').StockNewsStore)();
+/* THE NEWS AGENT (docs/176). No API key exists, so this is not a language model: it is
+   a classifier trained on this machine from the operator's own labels, with the rule
+   baseline in charge until a trained model beats it on headlines it never saw. */
+const _finder = require('./news-finder');
+/* THE FRAUD RADAR (docs/177). Public channels only: the company's own Reg-30 filings
+   and the media. It cannot and must not reach anything a company has not disclosed —
+   that is unpublished price-sensitive information and trading on it is insider trading. */
+const _fraud = require('./fraud-radar');
+const _fraudLedger = new _fraud.FraudLedger();
+const _fraudAlerted = new Map();     // key → IST day already sent
+const _newsLabels = new (require('./news-labels').NewsLabels)();
+let _finderModel = null, _finderReport = null;
+function _loadFinderModel() {
+  const p = require('path').join(__dirname, 'data', 'news-finder-model.json');
+  try {
+    if (!require('fs').existsSync(p)) { _finderModel = null; _finderReport = null; return 'no model yet — the rules answer'; }
+    const j = JSON.parse(require('fs').readFileSync(p, 'utf8'));
+    _finderModel = j.model || null; _finderReport = j.report || null;
+    return `model of ${j.savedAt}, trained on ${j.report && j.report.trainedOn} headlines, won ${j.foldsWon} of 5 folds`;
+  } catch (e) { _finderModel = null; _finderReport = null; return `model unreadable (${e.message}) — the rules answer`; }
+}
+console.log(`[news-finder] ${_loadFinderModel()}`);
+const _stockNewsCache = { at: 0, items: [], yday: { day: null, rows: [] } };
+/* Rows saved earlier today, so a restart does not empty the panel and yesterday's
+   filing does not vanish with the feed. Kept as stock-news items. */
+let _stockNewsSaved = [];
+function _loadSavedNews() {
+  const out = [];
+  for (const day of [new Date(Date.now() + 330 * 60000 - 86400000).toISOString().slice(0, 10),
+                     new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10)]) {
+    for (const r of _stockNewsStore.read(day).rows) {
+      out.push({ id: r.id, kind: r.kind, tier: r.tier, title: r.title, summary: null, url: r.url,
+        source: r.source, sourceName: r.sourceName, category: r.category || null,
+        publishedAt: r.publishedAt, capturedAt: r.capturedAt, lagMin: r.lagMin,
+        symbols: r.symbols || [], sectors: r.sectors || [], duplicateOf: r.duplicateOf || null,
+        fromStore: true, storedAt: r.writtenAt,
+        verification: { level: r.verification ? r.verification.level : null,
+          label: r.tier === 'A1' ? 'exchange filing on NSE — the company\'s own disclosure' : `media report by ${r.sourceName || r.source || 'an outlet'} — not an official filing`,
+          link: { host: r.verification ? r.verification.linkHost : null, matches: r.verification ? r.verification.linkMatches : null, why: r.verification ? r.verification.linkWhy : null },
+          feed: r.verification && r.verification.feedLastOkAt ? { lastOkAt: r.verification.feedLastOkAt, status: null } : null },
+        enforcement: r.enforcement ? { ...r.enforcement, authorities: (r.enforcement.authorities || []).map((id) => ({ id, name: id })),
+          authorityNames: (r.enforcement.authorities || []), meaning: null, rule: 'read when the item was saved' } : null });
+    }
+  }
+  _stockNewsSaved = out;
+  return out.length;
+}
+try { console.log(`[stock-news] restored ${_loadSavedNews()} saved rows (${_stockNewsStore.status().days} days on disk)`); }
+catch (e) { console.warn(`[stock-news] could not read the saved rows: ${e.message} — the panel starts with live items only`); }
+function _stockNewsItems() {
+  const now = Date.now();
+  if (now - _stockNewsCache.at < 60000) return _stockNewsCache;
+  const yday = new Date(now + 330 * 60000 - 86400000).toISOString().slice(0, 10);
+  if (_stockNewsCache.yday.day !== yday) {
+    const rows = [];
+    try {
+      const p = require('path').join(__dirname, 'data', 'news', `news-${yday}.jsonl`);
+      const fsN = require('fs');
+      if (fsN.existsSync(p)) for (const l of fsN.readFileSync(p, 'utf8').split('\n')) { if (!l.trim()) continue; try { rows.push(JSON.parse(l)); } catch (lineErr) { _stockNewsCache.badLines = (_stockNewsCache.badLines || 0) + 1; } }
+    } catch (e) { console.warn(`[stock-news] yesterday's news archive unreadable: ${e.message}`); }
+    _stockNewsCache.yday = { day: yday, rows };
+  }
+  let health = {};
+  try { for (const x of newsEngine.silence().sources) health[x.id] = { lastOkAt: x.lastOkAt, status: x.status }; _stockNewsCache.healthError = null; }
+  catch (e) { health = {}; _stockNewsCache.healthError = e.message; }
+  const st = _nseRss.status();
+  const live = _stockNews.collect({ media: [...newsEngine.items, ..._stockNewsCache.yday.rows], filings: _nseRss.foRows(),
+    sourceHealth: health, filingsStatus: { lastOkAt: st.lastOkAt || null, lastError: st.lastError || null } });
+  /* SAVE FIRST, then show. A row is written on the day we first see it; ids already
+     on today's file are skipped, so this is safe to call on every rebuild. */
+  const w = _stockNewsStore.record(live, now);
+  if (w.error) console.warn(`[stock-news] write failed: ${w.error}`);
+  else if (w.written) _loadSavedNews();
+  /* Live items win over the saved copy of the same id; the saved ones fill the gap
+     the feeds no longer carry. */
+  const byId = new Map(_stockNewsSaved.map((x) => [x.id, x]));
+  for (const x of live) byId.set(x.id, x);
+  _stockNewsCache.items = [...byId.values()].sort((a, b) => Date.parse(b.publishedAt || b.capturedAt || 0) - Date.parse(a.publishedAt || a.capturedAt || 0));
+  /* RED FLAGS, written down with the price at the moment they were seen, so the
+     question "was this worth trading?" can be measured later instead of assumed. */
+  try {
+    const flags = _fraud.scan(_stockNewsCache.items, { now, hours: 48 });
+    _stockNewsCache.flags = flags;
+    const ctx = new Map();
+    for (const sig of flags) for (const sym of sig.symbols) {
+      if (ctx.has(sym)) continue;
+      const rec = _soStore.latest.get(sym);
+      if (rec && rec.ok && rec.ind) ctx.set(sym, { spot: rec.ind.spot && rec.ind.spot.v, atmStrike: rec.ind.atmStrike && rec.ind.atmStrike.v,
+        ce: rec.ind.atmCeLtp && rec.ind.atmCeLtp.v, pe: rec.ind.atmPeLtp && rec.ind.atmPeLtp.v, at: new Date(Number(rec.at)).toISOString() });
+    }
+    const w = _fraudLedger.record(flags, ctx, now);
+    if (w.error) console.warn(`[fraud-radar] write failed: ${w.error}`);
+  } catch (e) { console.warn(`[fraud-radar] scan failed: ${e.message}`); _stockNewsCache.flags = []; }
+  _stockNewsCache.at = now;
+  return _stockNewsCache;
+}
+/* A stock's moves, for placing its news BEFORE or AFTER: the moments ledger's
+   MOMENT/WATCH transitions (today and yesterday) and the day's biggest ATM
+   premium change between two reads. Times only — never a cause. */
+function _stockNewsFor(symbol, series) {
+  const moves = [];
+  const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const yday = new Date(Date.now() + 330 * 60000 - 86400000).toISOString().slice(0, 10);
+  for (const day of [yday, today]) {
+    const rows = (_momentsLedger.read(day) || {}).rows || [];
+    for (const r of rows) if (r && r.symbol === symbol && (r.verdict === 'MOMENT' || r.verdict === 'WATCH'))
+      moves.push({ at: Date.parse(r.at), kind: r.verdict, label: `${r.verdict}: ${r.why || ''}${Number.isFinite(r.changePct) ? ` (stock ${r.changePct.toFixed(2)}%)` : ''}` });
+  }
+  const bm = _soTable.biggestMove(series);
+  if (bm) moves.push({ at: bm.at, kind: 'BIGGEST_PREMIUM_CHANGE', label: `${bm.side} ${bm.strike} ${bm.pct > 0 ? '+' : ''}${bm.pct}% between two reads (${bm.from} → ${bm.to})` });
+  return _stockNews.forSymbol(symbol, { items: _stockNewsItems().items, moves, now: Date.now(), hours: 48 });
+}
+let _soMoments = { at: null, sweep: null, quotes: { asked: 0, got: 0, missing: 0, error: null }, rows: [], counts: null };
+async function _soTick() {
+  try {
+    if (!getMarketSession().inMarketHours) return;
+    const r = await _soStore.tick();
+    if (r && r.remaining === 0 && r.processed > 0) {
+      /* Sweep complete: one batched quote call for every symbol, then assess. */
+      const syms = _soStore.symbols();
+      const q = await foStock.quotes(syms, { cache: _soQuoteCache, ttlMs: 5 * 60e3 });
+      _soLastQuotes = q.quotes;
+      /* Catalysts are the PRE-threshold events: a filing or headline about the
+         symbol counts as an explanation whether or not it cleared the alert bar. */
+      const cands = _foLastEvents.length ? _foLastEvents : ((_foLast && _foLast.candidates) || []);
+      /* Ex-dates for today, so a dividend drop is never called a moment. */
+      const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+      const exDates = new Map();
+      for (const sym of syms) {
+        const qq = q.quotes.get(sym);
+        const m = _calendar.mechanical(sym, today, { dayPct: qq ? qq.changePct : null, prevClose: qq && qq.price != null && qq.changePct != null ? qq.price / (1 + qq.changePct / 100) : null });
+        if (m.status !== 'NOT_EX_DATE') exDates.set(sym, m);
+      }
+      const rows = _sm.assessAll({ records: _soStore.latest, quotes: q.quotes, candidates: cands, now: Date.now(), exDates });
+      const counts = {}; for (const x of rows) counts[x.verdict] = (counts[x.verdict] || 0) + 1;
+      const led = _momentsLedger.record(rows, q.quotes);
+      _soMoments = { at: new Date().toISOString(), sweep: _soStore.status().sweeps,
+                     quotes: { asked: syms.length, got: q.quotes.size, missing: q.missing.length, error: q.error || null }, rows, counts,
+                     ledger: { written: led.written, unchanged: led.unchanged, writeErrors: _momentsLedger.stats.writeErrors } };
+      const top = rows.filter((x) => x.verdict === 'MOMENT');
+      if (top.length) console.log(`[stock-moments] ${top.length} MOMENT: ${top.map((x) => x.symbol + (x.explained ? '' : '(unexplained)')).join(', ')}`);
+    }
+  } catch (e) { console.warn(`[stock-options] tick failed: ${e.message}`); }
+}
+let _foLastFilings = { ok: false, reason: 'NOT_CALLED', count: 0, events: 0 };
+/* Every primary source in one place: works / last ok / last error, and what
+   the last scan made of them. A lane that is quiet reads differently when its
+   source says "never called" than when it says "20 rows, none attributable". */
+app.get('/api/fo-monitor/sources', (_req, res) => res.json({
+  ok: true,
+  sources: {
+    nseAnnouncements: _nseAnn.status(),
+    nseFilingsRss: _nseRss.status(),
+    sebi: _foFeeds.sebi.status(), rbi: _foFeeds.rbi.status(),
+    nseDeals: _foFeeds.deals.status(), fdaRecalls: _foFeeds.fda.status(),
+    stockChain: _stockChain.status(),
+    bseAnnouncements: _bse.status(),
+    worldFred: _world.fred.status(), worldRss: { ..._world.rss.status(), bySource: _world.rss.bySource },
+    fomcCalendar: _world.fomc.status(),
+  },
+  /* Per LANE source, as the last scan judged it — what the lane statuses were computed from. */
+  laneHealth: _foLast.laneHealth || null,
+  lastBse: _foLastBse,
+  offTickRefused: _offTick,
+  untradedRefused: _untraded,
+  hlReconcile: { ..._hlReconcileStats,
+    note: _hlReconcileStats.ok ? null : 'no option high/low has been confirmed against an exchange candle in this process today' },
+  lastScan: { filings: _foLastFilings, feeds: _foLastFeeds,
+    events: { total: _foLastEvents.length, symbols: new Set(_foLastEvents.flatMap((e) => e.symbols || [])).size,
+              byTier: _foLastEvents.reduce((a, e) => { a[e.tier || 'B'] = (a[e.tier || 'B'] || 0) + 1; return a; }, {}),
+              note: 'F&O-attributed events BEFORE the lane threshold; the alert bar (8/10) is applied separately' } },
+  attribution: 'a SEBI order or FDA row becomes a SYMBOL event only when a WHOLE company name from the instrument '
+    + 'master appears in it; fragments are never matched. RBI releases and SEBI press releases read as DECIDED or '
+    + 'PROPOSED become SECTOR events for lane 6; market operations are counted in lastScan.feeds.macroSkipped.',
+  /* ONE READABLE TABLE (docs/164 item 7). The block above is per-source detail;
+     this is the same sources reduced to the four things an operator checks:
+     when it was last TRIED, when it last WORKED, what it said when it failed,
+     and how old the newest good answer is. A source that has never been called
+     reads differently from one that is failing, and both read differently from
+     one that is merely stale. */
+  registry: _foWatch.registry({
+    feeds: {
+      nseAnnouncements: _nseAnn.status(), nseFilingsRss: _nseRss.status(),
+      sebi: _foFeeds.sebi.status(), rbi: _foFeeds.rbi.status(),
+      nseDeals: _foFeeds.deals.status(), fdaRecalls: _foFeeds.fda.status(),
+      stockChain: _stockChain.status(), bseAnnouncements: _bse.status(),
+      worldFred: _world.fred.status(), worldRss: _world.rss.status(), fomcCalendar: _world.fomc.status(),
+    },
+    calendar: _calendar, eligibility: _foElig, ledgerReport: foCalibration.report(),
+  }),
 }));
+
+/* The watch itself: what it alerted, what it pre-registered, the IV pairs it
+   holds, and the three success counters from docs/164 - each of which says
+   whether it is COLLECTING or REACHED, because a count is not a proof. */
+app.get('/api/fo-watch', (_req, res) => {
+  const rep = foCalibration.report();
+  res.json({ ok: true, ..._foWatch.status(), lastTick: _foLastWatch,
+    targets: _foWatch.targets({ ledgerReport: rep }),
+    ledger: { status: rep.status, total: rep.total, scored: rep.scored, pending: rep.PENDING,
+              unresolvable: rep.UNRESOLVABLE, metrics: rep.metrics, integrity: rep.integrity },
+    note: 'the board-meeting alert carries the CORRECTED pooled lift of 2.50x (95% CI 1.71x-3.68x), not the 4.4x an '
+        + 'earlier draft of docs/164 quoted from the in-sample window alone. Every alert is also a pre-registered '
+        + 'forecast in the calibration ledger, so the calendar is scored forward and out of sample.' });
+});
+
+app.get('/api/fo-eligibility', (req, res) => {
+  const st = _foElig.status();
+  const q = String(req.query.s || '').toUpperCase();
+  res.json({ ok: true, ...st,
+    lookup: q ? { symbol: q, eligible: _foElig.isEligible(q), lot: _foElig.lot(q), banned: _foElig.banned(q) } : null,
+    note: 'eligibility, lot and ban are facts about a DATE. stale:true means the answer is from an earlier day and says which.' });
+});
+app.get('/api/catalyst-calendar', (req, res) => {
+  const days = Math.max(1, Math.min(60, Number(req.query.days) || 21));
+  const st = _calendar.status();
+  res.json({
+    ok: true,
+    lastRefresh: _calendarLast,
+    upcoming: _calendar.upcoming(days, { foOnly: req.query.all !== '1' }),
+    days,
+    held: st.held,
+    sources: { boardMeetings: st.boardMeetings, corporateActions: st.corporateActions },
+    measured: st.measured,
+    notice: st.notice,
+    note: 'a scheduled meeting says WHEN, not how far and not which way. Buying premium into one is '
+        + 'NOT supported by the measurement; see `measured.straddle`.',
+  });
+});
+app.get('/api/stock-moments/ledger', (req, res) => {
+  const st = _momentsLedger.status();
+  const day = String(req.query.day || st.day);
+  const r = _momentsLedger.read(day);
+  res.json({ ok: true, ...st, requestedDay: day, rows: r.rows.slice(-(Number(req.query.limit) || 100)), badLines: r.badLines,
+             note: 'rows with resolution === null are unpriced; run `npm run moments:resolve` after the close' });
+});
+app.get('/api/stock-options/status', (_req, res) => res.json({ ok: true, ...(_soStore.status()), chain: _stockChain.status(), momentsLedger: _momentsLedger.status(),
+  moments: { at: _soMoments.at, sweep: _soMoments.sweep, counts: _soMoments.counts, quotes: _soMoments.quotes },
+  note: 'one record per F&O stock per sweep; every indicator carries its source (docs/155)' }));
+/* ALL 210 F&O STOCKS, one row each, from what the sweep holds — no broker call on
+   page load. A stock not yet swept is a NOT_SWEPT row, never a missing one. */
+app.get('/api/stock-options/table', (req, res) => {
+  const meetings = new Map();
+  /* A calendar that cannot be read leaves the meeting column empty AND says so in
+     `meetingsError` — an empty column must not read as "no meetings scheduled". */
+  let meetingsError = null;
+  try { for (const m of _calendar.upcoming(7, { foOnly: true })) if (!meetings.has(m.symbol)) meetings.set(m.symbol, { date: m.date, kind: m.kind || null }); }
+  catch (e) { meetingsError = e.message; }
+  const sess = getMarketSession();
+  const _roundMin = Math.ceil(_soStore.symbols().length / (_soStore.status().perTick || 15));
+  let newsBySymbol = null, newsError = null;
+  try { newsBySymbol = _stockNews.summaryBySymbol(_stockNewsItems().items, { now: Date.now(), hours: 24 }); }
+  catch (e) { newsError = e.message; }
+  const t = _soTable.table({ symbols: _soStore.symbols(), latest: _soStore.latest, dayFirst: _soStore.dayFirst,
+                             meetings, now: Date.now(), staleMin: Number(req.query.staleMin) || 30,
+                             seriesOf: (x) => _soStore.seriesOf(x), newsBySymbol, roundMin: _roundMin, marketOpen: !!sess.inMarketHours });
+  /* Measured 10:35 IST after a restart: POWERGRID, VEDL and FEDERALBNK all had a
+     meeting and all read `meeting: null`, because the calendar is refreshed by the
+     hourly scan and had not been yet. An empty column then says "no meeting". */
+  const meetingsKnown = !!(_calendarLast && _calendarLast.at && _calendarLast.ok);
+  res.json({ ok: true, ...t, sweep: _soStore.status(), marketOpen: !!sess.inMarketHours, meetingsError, newsError, roundMin: _roundMin,
+    meetingsKnown, meetingsNote: meetingsKnown ? `board-meeting calendar as of ${_calendarLast.at}`
+      : `the board-meeting calendar has not been read in this process yet (${(_calendarLast && _calendarLast.reason) || 'not called'}) — a blank meeting column is UNKNOWN, not "no meeting"`,
+    cadence: `each stock is re-read once per sweep: ${_soStore.status().perTick} stocks per 60-second tick, ~${Math.ceil(_soStore.symbols().length / _soStore.status().perTick)} minutes for all ${_soStore.symbols().length}, inside market hours only`,
+    grade: 'MEASURED — Upstox option chain, nearest expiry, as swept; every row states its own age' });
+});
+/* One stock's full chain, strike by strike, from the held record (no broker call). */
+app.get('/api/stock-options/chain', (req, res) => {
+  const s = String(req.query.s || '').toUpperCase();
+  const series = _soStore.seriesOf(s);
+  const c = _soTable.chainOf(_soStore.latest.get(s) || null, series);
+  /* The stock's news comes with the chain even when the chain itself is missing:
+     a stock not swept yet can still have filings and reports. */
+  let news = null, newsError = null;
+  try { news = _stockNewsFor(s, series); } catch (e) { newsError = e.message; }
+  if (!c) return res.json({ ok: false, symbol: s, reason: _soStore.latest.has(s) ? 'LAST_SWEEP_FAILED' : 'NOT_SWEPT', news, newsError });
+  res.json({ ok: true, ...c, news, newsError });
+});
+/* THE NEWS PANEL (docs/172): media reports and NSE filings for F&O stocks, newest
+   first, each with the time the source gives, the time we saw it, and whether the
+   link belongs to the named source. It works with the market closed — the news
+   engine refreshes 24/7 and the filings day-feed is read here when it is older
+   than 15 minutes (single-flight, the feed's own minimum gap still applies). This
+   never triggers the F&O scan, so no IV quote is written from this route. */
+/* WHAT WAS SAVED, and for one stock, its whole saved history. The store is the only
+   place a filing from an earlier day still exists. */
+/* The Dhan token's state — never the token itself, and never a secret. */
+app.get('/api/dhan/token', (_req, res) => res.json({ ok: true, ..._dhanToken, credentials: _dhanAuth.status() }));
+app.post('/api/dhan/token/refresh', async (_req, res) => {
+  const before = _dhanToken.expiresAt;
+  const r = await _dhanTokenCheck('asked');
+  res.json({ ok: r.ok, ...r, previousExpiry: before });
+});
+app.get('/api/stock-news/status', (_req, res) => res.json({ ok: true, ..._stockNewsStore.status(), inMemory: _stockNewsSaved.length }));
+/* THE AGENT: what it has been told, what it learned, and whether it is allowed to answer. */
+/* THE FRAUD RADAR: what has been published, when, and by whom. Never a direction. */
+app.get('/api/fraud-radar/live', (req, res) => {
+  const hours = Math.max(1, Math.min(168, Number(req.query.hours) || 48));
+  const pack = _stockNewsItems();
+  const flags = _fraud.scan(pack.items, { now: Date.now(), hours });
+  const sev = flags.reduce((m, f) => { m[f.flag.severity] = (m[f.flag.severity] || 0) + 1; return m; }, {});
+  res.json({ ok: true, at: new Date().toISOString(), hours, count: flags.length, bySeverity: sev,
+    withFoStock: flags.filter((f) => f.symbols.length).length, flags,
+    limits: ['Public channels only: the company\'s own exchange filings and media reports.',
+             'A fraud that has not been disclosed cannot be here, and must not be sought — that is unpublished price-sensitive information.',
+             'Nothing here says what a share price will do. docs/160: of 187 moves of 5%+, only 3 had a genuine earlier news cause.',
+             'Which stock an item belongs to comes from a name matcher with known false claims (docs/160).'] });
+});
+app.get('/api/fraud-radar/status', (_req, res) => res.json({ ok: true, ..._fraudLedger.status() }));
+app.get('/api/fraud-radar/history', (req, res) => {
+  const s = String(req.query.s || '').trim().toUpperCase();
+  if (!s) return res.status(400).json({ ok: false, error: 'pass ?s=SYMBOL' });
+  res.json({ ok: true, ..._fraudLedger.history(s, { days: Math.max(1, Math.min(400, Number(req.query.days) || 60)) }) });
+});
+app.get('/api/news-finder/status', (_req, res) => res.json({ ok: true,
+  labels: _newsLabels.status(),
+  model: _finderModel ? { inUse: _finder.shouldUse(_finderReport), trainedOn: _finderReport && _finderReport.trainedOn,
+                          heldOut: _finderReport && _finderReport.heldOut, modelScore: _finderReport && _finderReport.modelScore,
+                          baseline: _finderReport && _finderReport.baseline, why: _finderReport && _finderReport.why } : null,
+  answering: _finder.shouldUse(_finderReport) ? 'the trained model' : 'the rule baseline',
+  note: 'no language model and no API key is involved. Train with: node tools/train-news-finder.js --write' }));
+/* One label from the operator. Append-only; an operator label beats any weak one. */
+app.post('/api/news-finder/label', (req, res) => {
+  const b = req.body || {};
+  const r = _newsLabels.add({ id: String(b.id || ''), label: String(b.label || '').toUpperCase(), by: 'operator',
+                              title: b.title ? String(b.title).slice(0, 300) : null, note: b.note ? String(b.note).slice(0, 300) : null });
+  if (!r.ok) return res.status(400).json({ ok: false, error: r.error });
+  const st = _newsLabels.status();
+  res.json({ ok: true, yours: st.operatorLabels, total: st.distinctIds,
+             note: `${st.operatorLabels} of your labels so far; the model is not used until 50 of them exist and it beats the rules on unseen headlines` });
+});
+app.post('/api/news-finder/reload', (_req, res) => res.json({ ok: true, loaded: _loadFinderModel() }));
+app.get('/api/stock-news/history', (req, res) => {
+  const s = String(req.query.s || '').trim().toUpperCase();
+  if (!s) return res.status(400).json({ ok: false, error: 'pass ?s=SYMBOL' });
+  const days = Math.max(1, Math.min(400, Number(req.query.days) || 30));
+  const h = _stockNewsStore.history(s, { days });
+  res.json({ ok: true, ...h, count: h.rows.length,
+    grade: 'MEASURED — each row is what was known when it was saved; nothing is recomputed on read' });
+});
+app.get('/api/stock-options/news-feed', async (req, res) => {
+  const st0 = _nseRss.status();
+  let filingsRead = 'CACHED';
+  if (!st0.lastOkAt || Date.now() - st0.lastOkAt > 15 * 60000) {
+    try { const r = await _nseRss.fetch(); filingsRead = r && r.ok ? (r.cached ? 'CACHED' : 'READ_NOW') : `FAILED: ${(r && (r.reason || r.detail)) || 'unknown'}`; _stockNewsCache.at = 0; }
+    catch (e) { filingsRead = `THREW: ${e.message}`; }
+  }
+  const hours = Math.max(1, Math.min(48, Number(req.query.hours) || 24));
+  const limit = Math.max(1, Math.min(500, Number(req.query.limit) || 150));
+  const sym = String(req.query.symbol || '').trim().toUpperCase();
+  const kind = String(req.query.kind || '').trim().toUpperCase();
+  const pack = _stockNewsItems();
+  const cut = Date.now() - hours * 3600000;
+  /* The panel is about F&O stocks, so an item naming none is left out — EXCEPT when the
+     government-action filter is on: a regulator order on a firm outside the F&O list is
+     still market news, and hiding it would read as "nothing happened". */
+  const needStock = kind !== 'ENFORCEMENT';
+  let rows = pack.items.filter((it) => (!needStock || (it.symbols || []).length) && Date.parse(it.publishedAt || it.capturedAt || 0) >= cut);
+  if (sym) rows = rows.filter((it) => it.symbols.includes(sym));
+  if (kind === 'FILING' || kind === 'MEDIA') rows = rows.filter((it) => it.kind === kind);
+  /* government / regulator action and fraud allegations only */
+  if (kind === 'ENFORCEMENT') rows = rows.filter((it) => it.enforcement);
+  /* the agent's reading rides along: EVENT or CHATTER, and which one answered */
+  rows = rows.map((it) => ({ ...it, finder: _finder.assess(it, { model: _finderModel, report: _finderReport }),
+                             redFlag: _fraud.classify(it) }));
+  if (String(req.query.only || '').toUpperCase() === 'REDFLAG') rows = rows.filter((it) => it.redFlag);
+  if (String(req.query.only || '').toUpperCase() === 'EVENT') rows = rows.filter((it) => it.finder.label === 'EVENT');
+  const total = rows.length;
+  const enforcementCount = rows.filter((it) => it.enforcement).length;
+  rows = rows.slice(0, limit);
+  let silence = null; try { silence = newsEngine.silence(); } catch (e) { silence = { error: e.message }; }
+  const st = _nseRss.status();
+  res.json({ ok: true, at: new Date().toISOString(), marketOpen: !!getMarketSession().inMarketHours, hours, total, shown: rows.length, enforcementCount, items: rows,
+    sources: {
+      media: silence && silence.sources ? silence.sources.map((x) => ({ id: x.id, name: x.name, status: x.status, why: x.why, lastOkAt: x.lastOkAt, lastNewItemAt: x.lastNewItemAt })) : [],
+      mediaError: silence && silence.error ? silence.error : null,
+      mediaRefreshSec: newsEngine.status().refreshSec, mediaLastRefresh: newsEngine.status().lastRefresh,
+      filings: { name: st.source, lastOkAt: st.lastOkAt ? new Date(st.lastOkAt).toISOString() : null, lastError: st.lastError, read: filingsRead,
+                 rows: st.rowsLastTime, note: st.note || 'NSE corporate-announcements RSS: the day\'s filings, read on the F&O scan and by this panel' },
+    },
+    builtAt: pack.at ? new Date(pack.at).toISOString() : null,
+    rule: 'MEDIA = a news outlet\'s report (not an official filing); OFFICIAL = the company\'s own disclosure on NSE. '
+        + 'Link check = the link\'s web address belongs to the named source. Items are only those naming an F&O stock.',
+    grade: 'MEASURED times as the sources state them; stock attribution is by name match (docs/160: name matching has known false claims, corrected where measured)' });
+});
+
+app.get('/api/stock-options/symbol', async (req, res) => {
+  const s = String(req.query.s || '').toUpperCase();
+  if (!s) return res.status(400).json({ ok: false, error: 'pass ?s=SYMBOL' });
+  let rec = _soStore.latest.get(s) || null;
+  if ((!rec || req.query.refresh === '1') && getMarketSession().inMarketHours) { try { rec = await _soStore.refresh(s); } catch (e) { rec = { ok: false, reason: 'THREW', detail: e.message }; } }
+  if (!rec) return res.json({ ok: false, symbol: s, reason: 'NO_RECORD', detail: 'not swept yet in this process, and the market is closed so no refresh was attempted' });
+  res.json({ ok: true, record: rec, master: rec.master || _soMaster.get(s) || null });
+});
+/* THE STOCK-OPTION MONITOR: what has moved, and what is scheduled to.
+ *
+ * Two lists, kept apart because they are answered by different evidence.
+ * MOVED is arithmetic on two readings of the same contract and predicts nothing.
+ * COMING rests on one measurement, pooled over two windows: a scheduled F&O
+ * board-meeting day moved >= 5% on 6.07% of 428 symbol-days against 2.43% on
+ * non-meeting days of the SAME dates. That is the DAY being 2.50x more likely
+ * (95% CI 1.71x-3.68x), not the size and not the side, and every row says so.
+ * The 4.4x this comment used to quote was in-sample only and is retracted.
+ */
+app.get('/api/stock-options/movers', (req, res) => {
+  const limit = Math.max(1, Math.min(210, Number(req.query.limit) || 40));
+  const days = Math.max(1, Math.min(60, Number(req.query.days) || 7));
+  const opts = {};
+  for (const k of ['sinceOpenPct', 'sinceSweepPct', 'minPremium', 'ivPts']) {
+    if (req.query[k] !== undefined && Number.isFinite(Number(req.query[k]))) opts[k] = Number(req.query[k]);
+  }
+  const moved = _mv.movers({ latest: _soStore.latest, dayFirst: _soStore.dayFirst, quotes: _soLastQuotes, opts });
+  /* The forecast map ties each COMING row to the ledger row that will score it. */
+  const scheduled = _mv.coming({ calendar: _calendar, days, latest: _soStore.latest,
+                                 forecasts: (_foWatch.state && _foWatch.state.forecasted) || null });
+  const only = String(req.query.verdict || '').toUpperCase();
+  const rows = only ? moved.rows.filter((r) => r.verdict === only) : moved.rows;
+  res.json({
+    ok: true,
+    moved: { ...moved, rows: rows.slice(0, limit), total: rows.length },
+    coming: scheduled,
+    sweep: _soStore.status(),
+    quotes: { have: _soLastQuotes.size, note: _soLastQuotes.size ? null : 'no sweep has completed, so no underlying quote is shown beside any option' },
+    note: 'MOVED is measured on the premium of the SAME ATM contract at two times. A null percentage '
+        + 'means the two readings are not comparable and the row says why. COMING is a likelihood of '
+        + 'the DAY, measured at 2.50x (95% CI 1.71x-3.68x, pooled over two windows), and carries '
+        + 'neither a direction nor a size. An earlier version of this line said 4.4x, which was the '
+        + 'in-sample window alone and did not replicate on a holdout.',
+  });
+});
+app.get('/api/stock-moments', (req, res) => {
+  const only = String(req.query.verdict || '').toUpperCase();
+  const rows = only ? _soMoments.rows.filter((x) => x.verdict === only) : _soMoments.rows;
+  res.json({ ok: true, at: _soMoments.at, sweep: _soMoments.sweep, counts: _soMoments.counts, quotes: _soMoments.quotes,
+             rows: rows.slice(0, Number(req.query.limit) || 50), total: rows.length,
+             note: _soMoments.at ? 'a MOMENT is three measured things together; UNEXPLAINED means no catalyst was found, not that none exists'
+                                 : 'no sweep has completed in this process yet — nothing has been assessed' });
+});
+
+app.get('/api/fo-monitor/filings', async (req, res) => {
+  /* BOUNDED. Caught by route-smoke, not by reading code: this route awaited a
+     live exchange fetch whose own timeout is 25s, so it blew the 12s smoke
+     budget and simply never answered. A page route must not inherit a third
+     party's patience — the scan path can wait, a browser cannot.
+     On the deadline we say the source is SLOW. That is a third answer, and it is
+     neither "no filings" nor "the source is broken". */
+  const budgetMs = Math.min(Number(req.query.waitMs) || 8000, 20000);
+  const r = await Promise.race([
+    _nseAnn.fetch({ force: req.query.force === '1' }),
+    new Promise((resolve) => setTimeout(() => resolve({
+      ok: false, rows: [], at: null, reason: 'SLOW_SOURCE',
+      detail: `the exchange did not answer within ${budgetMs}ms. This is NOT an empty day, and it `
+        + 'is not a failure yet — the fetch is still running and the next read may have it.',
+      cached: false,
+    }), budgetMs)),
+  ]);
+  res.json({
+    /* `ok:false` means we could not look. `ok:true` with no rows means we looked
+       and the exchange had nothing. Merging those is the defect this whole
+       feature exists to avoid, so the reason travels with the rows. */
+    ok: r.ok, rows: r.rows, count: r.rows.length, at: r.at, cached: !!r.cached,
+    reason: r.reason, detail: r.detail,
+    source: _nseAnn.status(),
+    note: r.ok && !r.rows.length
+      ? 'the exchange returned no filings — this is an answer, not a failure'
+      : (!r.ok ? 'this is NOT an empty day. The source could not be read.' : null),
+    feedsLane: true,
+    feedsLaneNote: 'filings are unioned with the media headlines and run through the same lanes. '
+      + 'They are NOT keyword-classified: the exchange states the category and the filer, so a '
+      + 'filing carries tier A1 while a headline carries B.',
+    /* What the LAST scan actually did with them. Without this the mapping gap is
+       invisible: a category nobody has decided on produces no event, and silence
+       from a working source is the one failure this feature exists to prevent. */
+    lastScan: _foLastFilings,
+    mapping: _foFilings.status(),
+  });
+});
+
+/* WHAT ONE STOCK HAS FILED, AND WHETHER ANY OF IT IS A CATALYST AT ALL.
+   (docs/164 item 2 / the owner's item 3.)
+
+   The per-symbol announcements API returns ~20 market-wide rows per call and
+   would need 210 calls to cover the F&O universe. The exchange's RSS filing
+   feed returned 976-1008 rows in ONE call on 2026-09-16, each with a timestamp
+   to the second and the exchange's own category, so this route reads THAT and
+   filters it, rather than polling per symbol.
+
+   THE CATEGORY FILTER IS THE POINT. Of the 21 pre-open filings found behind
+   otherwise silent big moves, 13 were categories already decided NOT to be
+   catalysts - newspaper reprints, investor-meet notices, general updates.
+   Without the filter this list is noise with a filing's authority on it.
+
+   This route does NOT fetch: it reads what the last scan collected and says how
+   old that is. An unread feed answers ok:false with a reason, never an empty
+   list, because "this stock has filed nothing" and "we have not looked" are
+   different answers and only one of them is about the company. */
+app.get('/api/fo-monitor/filings-by-stock', (req, res) => {
+  const st = _nseRss.status();
+  const never = !st.stats || st.stats.calls === 0;
+  const hours = Math.max(1, Math.min(168, Number(req.query.hours) || 24));
+  const since = Date.now() - hours * 3600000;
+  const sym = String(req.query.symbol || '').trim().toUpperCase();
+  const cat = String(req.query.category || '').trim();
+  const want = String(req.query.verdict || '').trim().toUpperCase();
+  const limit = Math.max(1, Math.min(500, Number(req.query.limit) || 100));
+
+  if (never || !st.lastOkAt) {
+    return res.json({ ok: false, reason: never ? 'NEVER_CALLED' : 'NO_SUCCESSFUL_READ', rows: [], count: 0,
+      source: st, lastError: st.lastError || null,
+      note: 'the filing feed has not been read successfully in this process. This is NOT "no filings" for any '
+          + 'stock; nothing has been looked at. It is read on the F&O scan.' });
+  }
+
+  /* Attributed rows only - foRows() keeps rows whose company name resolved to at
+     least one F&O symbol. The unattributed remainder is reported as a count
+     below, because a stock missing from this list because its NAME did not match
+     is a different failure from a stock that filed nothing. */
+  const all = _nseRss.foRows(since).map((r) => ({ ...r, mapping: _FE.classify(r.category) }));
+  let rows = all;
+  if (sym) rows = rows.filter((r) => (r.symbols || []).includes(sym));
+  if (cat) rows = rows.filter((r) => String(r.category || '').trim().toLowerCase() === cat.toLowerCase());
+  if (want) rows = rows.filter((r) => r.mapping.verdict === want);
+
+  const tally = (list, key) => list.reduce((m, r) => { const k = key(r); m[k] = (m[k] || 0) + 1; return m; }, {});
+  const bySymbol = {};
+  for (const r of rows) for (const s of (r.symbols || [])) bySymbol[s] = (bySymbol[s] || 0) + 1;
+
+  res.json({
+    ok: true,
+    query: { symbol: sym || null, category: cat || null, verdict: want || null, hours, limit },
+    count: rows.length,
+    rows: rows.slice(0, limit),
+    truncated: rows.length > limit,
+    /* The five verdicts, over the WHOLE window before the query filters, so the
+       denominator of "is any of this a catalyst" is visible. */
+    verdicts: tally(all, (r) => r.mapping.verdict),
+    categories: tally(all, (r) => r.mapping.category || '(none)'),
+    bySymbol,
+    window: { hours, since: new Date(since).toISOString(), attributedInWindow: all.length },
+    feed: { lastOkAt: st.lastOkAt ? new Date(st.lastOkAt).toISOString() : null,
+            ageMin: st.lastOkAt ? Math.round((Date.now() - st.lastOkAt) / 60000) : null,
+            rowsLastTime: st.rowsLastTime, lastCounts: st.lastCounts, attribution: st.attribution,
+            lastError: st.lastError || null },
+    mapping: _foFilings.status(),
+    note: 'MAPPED = the exchange category is a decided catalyst class. NOT_A_CATALYST = decided it is not, '
+        + 'with the reason on the row. UNREADABLE = decided it MAY be material, but the category does not '
+        + 'say which way and the answer is in an attachment this pipeline does not open - its silence is '
+        + 'not evidence that nothing happened. UNMAPPED = never decided - a worklist entry, NOT a decision. '
+        + 'NO_CATEGORY = the feed carried no category and none was guessed from the prose. '
+        + 'A stock absent from this list either filed nothing, or its company name did not resolve to a '
+        + 'ticker; feed.lastCounts shows how many rows went unattributed.',
+  });
+});
 
 /* The ten agents: who they are, what each one asks, and what the last run said. */
 app.get('/api/fo-monitor/agents', (_req, res) => {
@@ -8302,8 +10070,21 @@ app.get('/api/fo-monitor/agents', (_req, res) => {
        is the cached one the readiness route already runs, so this costs nothing
        per request and NOT_PROBED is never reported as working. */
     model: _modelHealth(),
-    agents: foAgents.AGENTS.map((x) => ({ n: x.n, id: x.id, name: x.name, mode: x.mode,
-                                          question: x.question, laneId: x.laneId, note: x.note || null })),
+    /* HOW EACH AGENT IS ACTUALLY READING RIGHT NOW. `mode` is what it was built
+       as; `readingMode` is what happens today: 'model' when a probed model works,
+       'rules' when it does not and fo-rules answers the lane question, 'computed'
+       for agent 9, 'none' for an agent with neither (agent 10 with the model off).
+       Until 2026-09-17 the page could only say "could not assess" for eight lanes. */
+    agents: (() => {
+      const m = _modelHealth();
+      const works = !!(m && m.works);
+      return foAgents.AGENTS.map((x) => ({ n: x.n, id: x.id, name: x.name, mode: x.mode,
+        question: x.question, laneId: x.laneId, note: x.note || null,
+        rules: !!(x.laneId && foRules.has(x.laneId)),
+        readingMode: x.mode === 'computed' ? 'computed' : works ? 'model'
+          : (x.laneId && foRules.has(x.laneId)) ? 'rules' : 'none' }));
+    })(),
+    modelOffBySetting: (() => { const m = _modelHealth(); return !!(m && m.enabled === false); })(),
     laneCheck: _foLast.agentCheck || null,
     lastRun: _foLast.at,
     rows: a ? a.rows : [],
@@ -8387,21 +10168,21 @@ app.post('/api/fo-monitor/scan', express.json(), async (_req, res) => {
   res.json({ ok: !_foLast.error, ...(_foLast) });
 });
 
-/* The bot's own inbox — the delivery channel that needs no token and cannot be
-   switched off. Telegram is a second copy; this is the first. */
+/* The bot's own inbox — the delivery channel. It needs no token and cannot be
+   switched off. */
 app.get('/api/alerts/inbox', (req, res) => {
   const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
-  res.json({ ok: true, ...telegram.inbox({ limit, unreadOnly: req.query.unread === '1' }) });
+  res.json({ ok: true, ...alerter.inbox({ limit, unreadOnly: req.query.unread === '1' }) });
 });
 
 app.post('/api/alerts/read', express.json(), (req, res) => {
   const ids = [].concat(req.body && req.body.ids || []);
   if (!ids.length) return res.status(400).json({ ok: false, error: 'ids required' });
-  res.json({ ok: true, ...telegram.markRead(ids) });
+  res.json({ ok: true, ...alerter.markRead(ids) });
 });
 
 app.get('/api/alerts/status', (_req, res) =>
-  res.json({ ok: true, ...telegram.status(), recent: telegram.recent(20) }));
+  res.json({ ok: true, ...alerter.status(), recent: alerter.inbox({ limit: 20 }).rows }));
 
 /* Send one test alert, so "is it wired?" is answerable without waiting for a
    real event. Gated like every other mutating route — it costs a message. */
@@ -8409,12 +10190,12 @@ app.post('/api/alerts/test', express.json(), async (req, res) => {
   const note = String((req.body || {}).note || 'manual test').slice(0, 200);
   /* A fresh id every time: a test the operator repeats must actually send, and
      de-duplicating it would make a working transport look broken. */
-  const out = await telegram.send({
+  const out = await alerter.send({
     id: `test:${Date.now()}`, kind: 'test',
     title: 'Antigravity test alert',
     body: `${note}\n\nIf you can read this, delivery works.`,
   });
-  res.status(out.delivered ? 200 : 503).json({ ok: out.delivered, ...out, status: telegram.status() });
+  res.status(out.delivered ? 200 : 503).json({ ok: out.delivered, ...out, status: alerter.status() });
 });
 
 app.get('/api/stock-agents', (_req, res) => _saGuard(res, () => {
@@ -8825,58 +10606,141 @@ app.get('/api/stock/universe/all', (req, res) => {
    are watched but NOT traded by any engine here. Showing a price beside a name
    implies nothing about whether this system trades it, and the difference is
    worth stating rather than leaving to be assumed. */
-const _idxCache = { at: 0, data: null };
+const _idxCache = { at: 0, data: null, promise: null };
 const IDX_CACHE_MS = 4000;
 
-app.get('/api/indices', async (req, res) => {
-  try {
-    if (_idxCache.data && Date.now() - _idxCache.at < IDX_CACHE_MS) {
-      return res.json({ ..._idxCache.data, cached: true });
-    }
+async function _refreshIndexSnapshot() {
+    if (_idxCache.data && Date.now() - _idxCache.at < IDX_CACHE_MS) return { ..._idxCache.data, cached: true };
+    if (_idxCache.promise) return _idxCache.promise;
     const registry = require('./instrument-registry');
     const names = registry.allInstruments();
     const metas = names.map(n => ({ inst: n, ...registry.catalog(n) }));
 
-    // Weekday in IST — the expiry badge is wrong by a day if computed in UTC.
-    const ist = new Date(Date.now() + 330 * 60 * 1000);
-    const dow = ist.getUTCDay();
+    _idxCache.promise = (async () => {
+      let quotes = {};
+      let quoteError = null;
+      let receivedAt = null;
+      try {
+        quotes = await live.getIndexQuotes(metas.map(m => m.underlyingKey).filter(Boolean));
+        receivedAt = Date.now();
+      } catch (e) { quoteError = e.message; }
 
-    let quotes = {};
-    let quoteError = null;
-    try {
-      quotes = await live.getIndexQuotes(metas.map(m => m.underlyingKey).filter(Boolean));
-    } catch (e) { quoteError = e.message; }
+      // Dhan returns uppercase keys; Upstox preserves mixed-case registry keys.
+      // Normalize both sides once so Nifty 50/Bank/Fin Service are not lost.
+      const indices = dashboardData.normalizeIndexQuotes(metas, quotes, {
+        now: Date.now(), receivedAt, connector: CONNECTOR_NAME, marketOpen: getMarketSession().inMarketHours,
+      });
+      for (const quote of indices) if (quote.price !== null && quote.updatedAt) {
+        _observeIndexQuote(quote.inst, { ...quote, at: Date.parse(quote.updatedAt) }, CONNECTOR_NAME);
+      }
 
-    const indices = metas.map(m => {
-      const q = m.underlyingKey ? quotes[m.underlyingKey] : null;
-      return {
-        inst: m.inst,
-        // null, never 0. A missing quote renders as a blank; a flat market and an
-        // unreachable feed must not look the same.
-        price: q ? q.price : null,
-        change: q ? q.change : null,
-        changePct: q ? q.changePct : null,
-        prevClose: q ? q.prevClose : null,
-        expiryToday: Number.isInteger(m.expiryDow) ? m.expiryDow === dow : null,
-        expiryDow: Number.isInteger(m.expiryDow) ? m.expiryDow : null,
-        traded: m.tradingEnabled === true,
-        source: q ? 'broker' : null,
+      const out = {
+        ok: true,
+        indices,
+        quoted: indices.filter(i => i.price !== null).length,
+        total: indices.length,
+        // A failed source read is visible alongside the missing quotes.
+        error: quoteError || (indices.some(i => i.price === null) ? 'Some index quotes were not returned' : null),
+        ts: new Date().toISOString(),
       };
-    });
+      _idxCache.at = Date.now(); _idxCache.data = out;
+      return out;
+    })();
+    const promise = _idxCache.promise;
+    try { return await promise; }
+    finally { if (_idxCache.promise === promise) _idxCache.promise = null; }
+}
 
-    const out = {
-      ok: true,
-      indices,
-      quoted: indices.filter(i => i.price !== null).length,
-      total: indices.length,
-      // Surfaced rather than swallowed: if the feed failed, the strip says so
-      // instead of showing six blanks that look like a quiet market.
-      error: quoteError,
-      ts: new Date().toISOString(),
-    };
-    _idxCache.at = Date.now(); _idxCache.data = out;
-    res.json(out);
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+// Collect a genuine batch at boot and throughout the trading session. A home
+// page never needs to warm the data by hitting the legacy quote routes. Closed
+// sessions reuse the one snapshot; an unavailable source retries once a minute.
+async function _pollDashboardIndices() {
+  const now = Date.now(), last = _idxCache.data;
+  const sameDay = last && _istDateStr() === new Date(Date.parse(last.ts) + 330 * 60000).toISOString().slice(0, 10);
+  const session = getMarketSession();
+  if (!session.inMarketHours && sameDay && (last.quoted > 0 || now - _idxCache.at < 60000)) return;
+  await _refreshIndexSnapshot();
+}
+setTimeout(() => { liveConnectPromise.then(() => _pollDashboardIndices()).catch(() => {}); }, 5000).unref?.();
+setInterval(() => { _pollDashboardIndices().catch(() => {}); }, MARKET_DATA_POLL_MS).unref?.();
+
+app.get('/api/indices', async (_req, res) => {
+  try { res.json(await _refreshIndexSnapshot()); }
+  catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+// The home dashboard reads local snapshots only. Opening another browser tab
+// therefore adds no quote/chain calls and cannot consume the broker rate limit.
+app.get('/api/dashboard', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const now = Date.now(), safe = fn => { try { return fn(); } catch (_) { return null; } };
+    const registry = require('./instrument-registry');
+    const metas = registry.allInstruments().map(inst => ({ inst, ...registry.catalog(inst) }));
+    const quotes = Object.fromEntries(metas.map(meta => [meta.inst, []]));
+    const add = (inst, quote) => { if (quote && quotes[inst]) quotes[inst].push(quote); };
+    const feedItems = [];
+    const indexIds = DhanConnector.INDEX || {};
+    for (const [name, moduleName] of [['Dhan', './dhan-tick-feed'], ['Upstox', './upstox-tick-feed']]) {
+      const feed = safe(() => require(moduleName).peek());
+      if (!feed) { feedItems.push({ name, present: false, live: false }); continue; }
+      const status = safe(() => feed.status(now));
+      feedItems.push({ name, present: true, ...(status || { live: false }) });
+      for (const meta of metas) {
+        const id = indexIds[meta.inst] && indexIds[meta.inst].id;
+        const key = name === 'Dhan' ? `IDX_I:${id}` : safe(() => feed.map.get(`IDX_I:${id}`)) || meta.underlyingKey;
+        const quote = safe(() => feed.last.get(key));
+        if (quote) add(meta.inst, { price: quote.last_price, at: quote.at,
+          timestampBasis: 'receipt',
+          prevClose: quote.prevClose, high: quote.ohlc && quote.ohlc.high,
+          low: quote.ohlc && quote.ohlc.low, source: `${name.toLowerCase()}_ws` });
+      }
+    }
+    for (const meta of metas) {
+      add(meta.inst, _indexObservations.get(meta.inst));
+      // Connector caches have a source receipt time, unlike the legacy startup
+      // defaults (_livePrice etc.), which are deliberately not read here.
+      const cached = safe(() => live._quoteCache && live._quoteCache.get(meta.inst));
+      if (cached) add(meta.inst, { ...cached, source: CONNECTOR_NAME });
+      const priceCached = safe(() => live._priceCache && live._priceCache[meta.inst]);
+      if (priceCached) add(meta.inst, { ...priceCached.data, at: priceCached.at, source: CONNECTOR_NAME });
+      const strip = _idxCache.data && _idxCache.data.indices.find(index => index.inst === meta.inst);
+      if (strip && strip.price !== null) add(meta.inst, { ...strip, at: dashboardData.timestamp(strip.updatedAt) });
+    }
+    const histories = {};
+    for (const meta of metas) {
+      const points = [...(_indexCandleHistory[meta.inst] || [])];
+      for (const [key, candles] of Object.entries(_chartCandleCache)) if (key.startsWith(`${meta.inst}:`)) points.push(...dashboardData.historyFromCandles(candles, { now }));
+      if (_psCandleCache[meta.inst]) points.push(...dashboardData.historyFromCandles(_psCandleCache[meta.inst], { now }));
+      const unique = new Map(points.map(point => [point.t, point]));
+      histories[meta.inst] = [...unique.values()].sort((a, b) => a.t - b.t);
+    }
+    const engineDefs = [
+      ['sensex', 'SENSEX directional', 'directional', 'SENSEX', () => ({ ...engine.status(), halt: engine.getHaltStatus() })],
+      ['nifty', 'NIFTY directional', 'directional', 'NIFTY', () => ({ ...niftyEngine.status(), halt: niftyEngine.getHaltStatus() })],
+      ['sensex-afternoon', 'SENSEX afternoon', 'afternoon', 'SENSEX', () => ({ ...afternoonEngine.status(), halt: afternoonEngine.getHaltStatus() })],
+      ['nifty-afternoon', 'NIFTY afternoon', 'afternoon', 'NIFTY', () => ({ ...niftyAfternoonEngine.status(), halt: niftyAfternoonEngine.getHaltStatus() })],
+      ['strangle', 'Condor / strangle', 'strangle', null, () => strangleEngine.status()],
+      ['gamma', 'Gamma blast', 'gamma-blast', null, () => gammaBlastEngine.status()],
+      ['bounce', 'Bounce', 'bounce', null, () => bounceEngine.status()],
+      ['buylow', 'Buy low', 'buylow', null, () => buylowEngine.status()],
+      ['signals', 'Signal paper', 'signal-paper', null, () => signalPaperEngine.status()],
+      ['agents', 'AI agents', 'ai-agents', null, () => agentsEngine.status()],
+      ['trend', 'Trend ride', 'trend-ride', null, () => trendRideEngine.status()],
+    ];
+    res.json(dashboardData.buildDashboard({
+      now, session: getMarketSession(new Date(now)),
+      nextTradingDay: safe(() => require('./market-calendar').nextTradingDay(now)),
+      metas, quotes, samples: _marketSamples, histories, highLow: _hlRecord,
+      book: safe(() => _positionsBookAll()), closed: safe(() => [...closedPositions, ...niftyClosedPositions]),
+      bot: { mode: String(process.env.TRADE_MODE || 'paper').toUpperCase(), configuredMode: String(process.env.TRADE_MODE || 'paper').toUpperCase(), running: botRunning,
+        connector: CONNECTOR_NAME, connected: !!live.connected, uptimeSec: Math.round(process.uptime()) },
+      gate: safe(() => dataGate.status()), feedItems, brokerHealth: _dataHealth,
+      engines: engineDefs.map(([key, label, bookKey, instrument, read]) => ({ key, label, bookKey, instrument,
+        paperOnly: !['sensex', 'nifty', 'sensex-afternoon', 'nifty-afternoon'].includes(key), status: safe(read) })),
+      inbox: safe(() => alerter.inbox({ limit: 12 })),
+    }));
+  } catch (error) { res.status(500).json({ ok: false, error: error.message }); }
 });
 
 app.get('/api/market-data/indicators', (req, res) => {
@@ -9461,6 +11325,76 @@ app.get('/api/hl-audit.csv', (req, res) => {
   res.type('text/csv').send(_hlVerifier.toCSV());
 });
 
+/* ── WHICH ADDRESS DO I OPEN ON MY PHONE? ───────────────────────────────────
+ *
+ * The server has bound 0.0.0.0 since it was written, so it has always been
+ * reachable from another device on the same network — but nothing ever printed
+ * the address, so the answer was "find your IPv4 in ipconfig". This returns it.
+ *
+ * LOOPBACK ONLY, the same rule /api/hl-audit.csv uses and for a stronger reason:
+ * this route's whole output is a map of where else this machine can be reached.
+ * A caller already on the LAN does not need it, and a caller who should not be
+ * on the LAN must not have it.
+ *
+ * Link-local (169.254.x) and Docker/WSL bridge addresses are listed separately
+ * from the real ones, because handing someone a 172.x bridge address and letting
+ * them conclude "my phone can't reach the bot" wastes an evening. */
+function _lanAddresses() {
+  const os = require('os');
+  const real = [], other = [];
+  for (const [iface, addrs] of Object.entries(os.networkInterfaces() || {})) {
+    for (const a of addrs || []) {
+      if (a.family !== 'IPv4' || a.internal) continue;
+      const row = { iface, address: a.address, netmask: a.netmask };
+      const ip = a.address;
+      const isPrivate = /^10\./.test(ip)
+        || /^192\.168\./.test(ip)
+        || /^172\.(1[6-9]|2\d|3[01])\./.test(ip);
+      /* The interface NAME is not enough. Windows called this machine's VirtualBox
+         host-only adapter "Ethernet 2", so the name test passed it as real and
+         /api/net/lan offered http://192.168.56.1:3000 as a phone URL — a number
+         no phone can reach. So the well-known virtual RANGES are named too:
+         192.168.56.0/24 is VirtualBox's documented host-only default and
+         192.168.99.0/24 was docker-machine's. They are still listed, with the
+         reason, rather than hidden — an address that exists should not vanish
+         from a route whose job is to show where this machine answers. */
+      const virtualRange = /^192\.168\.56\./.test(ip) ? 'VirtualBox host-only default range (192.168.56.0/24) — reaches the VM, not your phone'
+        : /^192\.168\.99\./.test(ip) ? 'docker-machine default range (192.168.99.0/24)'
+        : /^169\.254\./.test(ip) ? 'link-local — this adapter never got an address from the router'
+        : null;
+      const looksVirtual = /vEthernet|WSL|Docker|Hyper-V|VirtualBox|VMware|Loopback/i.test(iface) || !!virtualRange;
+      if (virtualRange) row.why = virtualRange;
+      (isPrivate && !looksVirtual ? real : other).push(row);
+    }
+  }
+  return { real, other };
+}
+
+app.get('/api/net/lan', (req, res) => {
+  const ip = String(req.socket.remoteAddress || '');
+  if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) {
+    return res.status(403).json({ ok: false, error: 'local only — this route maps where else this machine answers' });
+  }
+  const { real, other } = _lanAddresses();
+  res.json({
+    ok: true,
+    port: PORT,
+    boundTo: '0.0.0.0',
+    urls: real.map((r) => `http://${r.address}:${PORT}/dashboard.html`),
+    addresses: real,
+    otherAddresses: other,
+    note: real.length
+      ? 'Open one of `urls` on a device on the SAME network. If it times out, the server is fine — '
+        + 'Windows Firewall is refusing the inbound connection on this port; allow TCP ' + PORT + ' for Private networks.'
+      : 'No ordinary private IPv4 was found on this machine. Either it is on Wi-Fi that has not handed out an '
+        + 'address yet, or every adapter is a virtual one — see otherAddresses.',
+    auth: String(process.env.AUTH_ENABLED || 'false').toLowerCase() === 'true'
+      ? 'AUTH_ENABLED=true — callers must log in.'
+      : 'AUTH_ENABLED is not true: every route on this port is open to anyone who can reach it. On a home '
+        + 'network that is your own devices; on a shared or office network it is not.',
+  });
+});
+
 // #6 Consolidated ops health (foundation module — see docs/OPS-PLAYBOOK.md)
 const { opsHealthSnapshot } = require('./ops-health');
 app.get('/api/ops/health', (req, res) => {
@@ -9479,7 +11413,11 @@ app.get('/api/ops/health', (req, res) => {
       { label: 'ai-agents', enabled: !!agentsEngine.enabled },
     ],
   }, Date.now());
-  res.json({ ok: true, ...snap, generatedAt: new Date().toISOString() });
+  /* docs/150 #94: a restart is invisible in every ledger. The boot time is the
+     one fact that tells a reader which code a number came from. Measured
+     2026-09-15: two restarts before noon, and an in-memory reconcile counter
+     that read 0 because of the second one. */
+  res.json({ ok: true, bootAt: new Date(_bootAt).toISOString(), pid: process.pid, ...snap, generatedAt: new Date().toISOString() });
 });
 
 // #9 ⭐ Forward-test validation report — THE quantified gate-to-live verdict
@@ -9820,11 +11758,13 @@ setInterval(async () => {
   } catch (_) {}
 }, 60000);
 
-// ==================== DHAN CLIENT STATS ====================
+// ==================== BROKER CLIENT STATS ====================
 // Exposes in-flight coalescing / cache / rate-limit counters for observability.
-app.get('/api/dhan-stats', (req, res) => {
+// Was /api/dhan-stats; the counters were never Dhan's, they are the active
+// connector's. The old path still answers so a bookmark does not break.
+app.get(['/api/broker-stats', '/api/dhan-stats'], (req, res) => {
   if (!live?.client?.getStats) {
-    return res.json({ connected: false, error: 'Dhan client not initialized' });
+    return res.json({ connected: false, error: `the ${CONNECTOR_NAME} connector exposes no request stats` });
   }
   const s = live.client.getStats();
   const totalRequests = s.calls + s.coalesced + s.cacheHits;
@@ -9849,7 +11789,7 @@ app.get('/api/dhan-stats', (req, res) => {
 
 // ==================== LIVE LOG STREAM ====================
 // Tail of PM2 out.log + error.log with optional level filter.
-// Query: ?limit=50&level=all|info|warn|err|dhan  (level filters on last message tokens)
+// Query: ?limit=50&level=all|info|warn|err|broker  (level filters on last message tokens)
 app.get('/api/logs', (req, res) => {
   const fs = require('fs');
   const path = require('path');
@@ -9877,7 +11817,7 @@ app.get('/api/logs', (req, res) => {
         const msg = m ? m[2] : line;
         const lvl = /error|fail|invalid|401|403|500|rejected/i.test(msg) ? 'err'
                   : /warn|429|timeout|rate-limit|backing off/i.test(msg) ? 'warn'
-                  : /dhan|neo|token/i.test(msg) ? 'dhan'
+                  : /upstox|neo|broker|token/i.test(msg) ? 'broker'
                   : 'info';
         all.push({ ts, stream: f.stream, level: lvl, msg });
       }
@@ -9940,12 +11880,12 @@ app.get('/api/risk', (req, res) => {
     : (sensexStatus === 'WARN' || niftyStatus === 'WARN' || usedPct >= 50) ? 'WARN'
     : 'OK';
 
-  // Dhan token expiry from JWT payload
+  // Broker token expiry from the JWT payload of the DECLARED connector
   let tokenExpiryDays = null;
   let tokenExpiryHours = null;
   let tokenExpired = false;
   try {
-    const token = process.env.DHAN_ACCESS_TOKEN || '';
+    const token = process.env[statusForConnector(CONNECTOR_NAME).tokenEnv] || '';
     const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const payload = JSON.parse(Buffer.from(b64, 'base64').toString());
     const expiresAt = payload.exp * 1000;
@@ -10248,12 +12188,17 @@ app.get('/api/option-chain-full', async (req, res) => {
           { bid: leg.bid, ask: leg.ask, volume: leg.volume });
         const hl = _getOptHL(inst, strike, type) || {};
         const pathOut = (arr) => (arr || []).map(e => ({ time: fmtT(e.t), price: +e.p.toFixed(2), ts: e.t, tier: e.tier || null }));
+        /* null-safe: a leg without an LTP made `ltp.toFixed` throw and emptied the
+           whole response. The tier says how sure the low is (hl-resolve). */
+        const tierOf = hlResolve.resolve({ record: hl && (hl.high != null || hl.low != null) ? hl : null });
         return {
-          ltp:       +ltp.toFixed(2),
-          high:      +(Number(leg.high || hl.high || 0)).toFixed(2),
-          low:       +(Number(leg.low  || hl.low  || 0)).toFixed(2),
-          chng:      +chng.toFixed(2),
-          chngPct:   prevClose ? +((chng / prevClose) * 100).toFixed(2) : 0,
+          ltp:       _fx(ltp, 2),
+          high:      _fx(_numOrNull(leg.high) > 0 ? leg.high : _numOrNull(hl.high), 2),
+          low:       _fx(_numOrNull(leg.low) > 0 ? leg.low : _numOrNull(hl.low), 2),
+          hlTier:    tierOf.tier,
+          hlUsable:  tierOf.usable,
+          chng:      _fx(chng, 2),
+          chngPct:   (chng === null || !(prevClose > 0)) ? null : _fx((chng / prevClose) * 100, 2),
           bid:       _fx(_numOrNull(leg.bid), 2),
           ask:       _fx(_numOrNull(leg.ask), 2),
           volume:    _numOrNull(leg.volume),
@@ -10274,7 +12219,7 @@ app.get('/api/option-chain-full', async (req, res) => {
     res.json({ inst, spot: +spot.toFixed(2), atm, interval, depth, rows, ts: Date.now() });
   } catch (err) {
     if (err?.code === 'DHAN_AUTH' || err?.code === 'DHAN_AUTH_BLOCKED' || err?.status === 401 || err?.status === 403) {
-      return res.status(503).json({ error: err.message, code: 'DHAN_AUTH_REQUIRED', refreshUrl: '/api/dhan/login', rows: [] });
+      return res.status(503).json({ error: err.message, code: 'BROKER_AUTH_REQUIRED', tokenStatus: '/api/broker/token-status', rows: [] });
     }
     res.status(500).json({ error: err.message, rows: [] });
   }
@@ -10510,6 +12455,32 @@ function _resolveOptLowOutcome(row, existing = null) {
   const retestStatus = row.retest?.retestStatus || row.retestStatus || null;
   let status = existing?.status || 'PENDING';
   let reason = existing?.reason || 'waiting for target, stop, or failed-low evidence';
+
+  /* A ROW THAT WAS ALREADY PAST ITS TARGET WHEN IT WAS RECORDED IS NOT A TEST.
+   *
+   * The targets are a recovery toward the day's high, so a leg recorded while it
+   * is ALREADY high in its own range gets a target1 that sits BELOW the price it
+   * was recorded at. The next poll then reports "last price reached target1" and
+   * the row scores as a hit, having predicted nothing and moved nowhere.
+   *
+   * Measured 2026-09-11 over the 394 resolved rows in data/opt-low-outcomes.json:
+   * 292 of them — 74.1% — had entry at or above target1 on the day they were
+   * written, and 292 of those 292 "hit". The remaining 102 genuine setups hit
+   * 84.3%. Reading 95.9% off the whole file measured a race that was already won.
+   *
+   * These get their own status. They are NOT folded into hits and NOT folded into
+   * misses, because they are neither: nothing was risked and nothing was
+   * forecast. Existing rows on disk are left exactly as they are — this changes
+   * what gets WRITTEN from here, not what was already recorded. */
+  const entryPx = Number(existing?.entry ?? row.last);
+  if (sp.target1 != null && Number.isFinite(entryPx) && entryPx >= Number(sp.target1)) {
+    return {
+      status: 'NOT_A_TEST',
+      reason: `entry ${entryPx} was already at or above target1 ${sp.target1} when recorded — `
+        + 'nothing was forecast, so this row is neither a hit nor a miss',
+    };
+  }
+
   if (retestStatus === 'FAILED_LOW' || (sp.stop != null && last > 0 && last <= Number(sp.stop))) {
     status = 'STOP_OR_FAILED_LOW';
     reason = retestStatus === 'FAILED_LOW' ? 'retest failed below low zone' : `last price reached stop ${sp.stop}`;
@@ -10624,7 +12595,13 @@ function _trackOptLowResearchOutcome(row) {
     rec.status = resolved.status;
     rec.reason = resolved.reason;
   }
-  doc.rows = doc.rows.slice(-1000);
+  /* Retention by DAY, not by row count (docs/150 #46). 1,000 rows spanned two
+     days, so the calibration table could never reach the 30 days it needs.
+     Keep the last 45 trading-day files' worth of rows; a hard ceiling of 20,000
+     rows stays as the safety net. */
+  const keepDays = [...new Set(doc.rows.map((r) => r.day))].sort().slice(-45);
+  const keepSet = new Set(keepDays);
+  doc.rows = doc.rows.filter((r) => keepSet.has(r.day)).slice(-20000);
   doc.updatedAt = now;
   _writeOptLowOutcomes(doc);
   return { id: rec.id, status: rec.status, reason: rec.reason, paperOnly: true };
@@ -11261,6 +13238,58 @@ app.get('/api/opt-at-low/accuracy', (req, res) => {
   }
 });
 
+/* THE CALIBRATION TABLE FOR THE BUY-LOW CALL. (docs/136, docs/150 #41)
+ *
+ * Rows that were never a test are excluded twice over: NOT_A_TEST as written by
+ * the resolver since 2026-09-14, AND any older row whose entry was already at or
+ * above target1 when recorded (74.1% of the first 394 resolved rows). PENDING
+ * rows are counted but not scored. Below MIN_RESOLVED (30, the same bar as
+ * fo-calibration) no rate is published — the bands are shown with counts only,
+ * and the response says why. */
+app.get('/api/opt-at-low/calibration', (_req, res) => {
+  try {
+    const doc = _readOptLowOutcomes();
+    const rows = Array.isArray(doc.rows) ? doc.rows : [];
+    const MIN = 30;
+    const isTest = (r) => {
+      const t1 = r.sellPlan && r.sellPlan.target1;
+      if (r.status === 'NOT_A_TEST') return false;
+      if (t1 != null && Number(r.entry) >= Number(t1)) return false;   // pre-fix rows that were already past target
+      return true;
+    };
+    const tests = rows.filter(isTest);
+    const scoredRows = tests.filter((r) => r.status && r.status !== 'PENDING');
+    const hit = (r) => ['TARGET1', 'TARGET2', 'FINAL_TARGET'].includes(r.status);
+    const bands = {};
+    for (const r of scoredRows) {
+      const p = Number(r.probability);
+      if (!Number.isFinite(p)) continue;
+      const b = `${Math.floor(p / 10) * 10}-${Math.floor(p / 10) * 10 + 9}`;
+      bands[b] = bands[b] || { n: 0, hit: 0 };
+      bands[b].n++; if (hit(r)) bands[b].hit++;
+    }
+    const days = [...new Set(rows.map((r) => r.day))].sort();
+    const scored = scoredRows.length;
+    const calibrated = scored >= MIN;
+    for (const b of Object.values(bands)) b.observedPct = calibrated ? Math.round((b.hit / b.n) * 1000) / 10 : null;
+    res.json({
+      ok: true, updatedAt: doc.updatedAt || null,
+      rows: rows.length, tests: tests.length, notTests: rows.length - tests.length,
+      scored, pending: tests.length - scored, hits: scoredRows.filter(hit).length,
+      minResolved: MIN, status: calibrated ? 'CALIBRATED' : 'UNCALIBRATED',
+      hitRate: calibrated ? Math.round((scoredRows.filter(hit).length / scored) * 1000) / 10 : null,
+      bands, days: { count: days.length, first: days[0] || null, last: days[days.length - 1] || null },
+      note: !calibrated
+        ? `${scored} scored tests of a minimum ${MIN}. Band counts are shown; no rate is published, because a percentage from a handful of cases is theatre.`
+        : `observedPct per band is what happened when the call stated that band. Stated 0-9% resolving near 75% (docs/136) means the level is wrong even though the ordering is right.`,
+      caveats: [
+        '"hit" means the polled price touched the target; fills, spread and stop-before-target ordering are not resolved (docs/150 #42, #43)',
+        days.length < 30 ? `only ${days.length} day(s) covered — a rate from fewer than 30 days is an anecdote` : null,
+      ].filter(Boolean),
+    });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
 app.get('/api/opt-at-low/outcomes', (req, res) => {
   try {
     const inst = req.query.inst ? String(req.query.inst).toUpperCase() : null;
@@ -11334,8 +13363,8 @@ app.get('/api/option-strike-history', async (req, res) => {
     // Reconcile with today's one-minute candles before returning the cards.
     // Calls are coalesced and limited to once per minute per contract.
     await Promise.all([
-      _backfillOptHLFromDhan(inst, strike, 'CE', row.ce?.securityId),
-      _backfillOptHLFromDhan(inst, strike, 'PE', row.pe?.securityId)
+      _backfillOptHLFromBroker(inst, strike, 'CE', row.ce?.securityId),
+      _backfillOptHLFromBroker(inst, strike, 'PE', row.pe?.securityId)
     ]);
     const session = getMarketSession();
     res.json({
@@ -11413,10 +13442,12 @@ app.get('/api/watchlist', async (req, res) => {
       const c = m.chain;
       const d = fq[m.secId] || {};
       const ohlc = d.ohlc || {};
-      const ltp  = Number(d.last_price ?? d.ltp ?? c.ltp ?? 0);
-      const prevClose = Number(ohlc.close ?? d.previous_close ?? c.prevClose ?? c.close ?? 0);
-      const chng = prevClose ? ltp - prevClose : 0;
-      const chngPct = prevClose ? (chng / prevClose) * 100 : 0;
+      /* null stays null. An unknown previous close used to report "no change",
+         and a missing LTP was a price of 0 — both measurements nobody made. */
+      const ltp  = _numOrNull(d.last_price, d.ltp, c.ltp);
+      const prevClose = _numOrNull(ohlc.close, d.previous_close, c.prevClose, c.close);
+      const chng = (ltp === null || !(prevClose > 0)) ? null : ltp - prevClose;
+      const chngPct = chng === null ? null : (chng / prevClose) * 100;
       // Feed the live tick into the session H/L tracker, then read it back. Upstox
       // option quotes don't carry intraday OHLC (ohlc.high/low come back empty),
       // so without this the watchlist Low/High columns stay 0 → render as "--".
@@ -11424,54 +13455,55 @@ app.get('/api/watchlist', async (req, res) => {
         _numOrNull(d.oi, d.open_interest, c.oi),
         _numOrNull(d.changeOI, d.change_oi, c.changeOI),
         {
-          bid: Number(d.buy_price ?? d.best_bid_price ?? c.bid ?? 0),
-          ask: Number(d.sell_price ?? d.best_ask_price ?? c.ask ?? 0),
-          volume: Number(d.volume ?? c.volume ?? 0),
+          bid: _numOrNull(d.buy_price, d.best_bid_price, c.bid),
+          ask: _numOrNull(d.sell_price, d.best_ask_price, c.ask),
+          volume: _numOrNull(d.volume, c.volume),
         });
       const hl = _getOptHL(inst, m.strike, m.type) || {};
       // Prefer the broker quote/chain OHLC, but those come back as 0 for Upstox
       // options (not null), so `??` wouldn't fall through — use the session
       // H/L tracker as the real intraday extreme. `||` skips the 0s correctly.
-      const high = Number(ohlc.high || c.high || hl.high || 0);
-      const low  = Number(ohlc.low  || c.low  || hl.low  || 0);
-      // Typical price = (H+L+C)/3 when exchange avg not provided
-      const avg  = Number(d.average_price ?? d.avg_price ?? 0)
-                || (high && low && ltp ? (high + low + ltp) / 3 : 0);
-      // UCL/LCL: if quote didn't provide, default to ±20% of prev close (NSE/BSE daily band)
-      const ucl = Number(d.upper_circuit_limit ?? d.upper_circuit ?? 0)
-                || (prevClose ? prevClose * 1.2 : 0);
-      const lcl = Number(d.lower_circuit_limit ?? d.lower_circuit ?? 0)
-                || (prevClose ? prevClose * 0.8 : 0);
+      /* Broker option OHLC comes back 0 for Upstox, so a positive value is required
+         before it counts; the session tracker is the fallback; otherwise null. */
+      const pos = (v) => { const n = _numOrNull(v); return n !== null && n > 0 ? n : null; };
+      const high = pos(ohlc.high) ?? pos(c.high) ?? pos(hl.high);
+      const low  = pos(ohlc.low)  ?? pos(c.low)  ?? pos(hl.low);
+      const avg  = pos(d.average_price) ?? pos(d.avg_price)
+                ?? (high !== null && low !== null && ltp !== null ? (high + low + ltp) / 3 : null);
+      /* A circuit band the exchange did not send is not invented: the old ±20% of
+         previous close was a guess presented as a limit. */
+      const ucl = pos(d.upper_circuit_limit) ?? pos(d.upper_circuit);
+      const lcl = pos(d.lower_circuit_limit) ?? pos(d.lower_circuit);
       return {
         label: `${inst} ${m.strike} ${m.type}`,
         strike: m.strike, type: m.type,
-        ltp:      +ltp.toFixed(2),
-        low:      +low.toFixed(2),
-        high:     +high.toFixed(2),
-        chng:     +chng.toFixed(2),
-        chngPct:  +chngPct.toFixed(2),
-        bid:      +Number(d.buy_price  ?? d.best_bid_price ?? c.bid ?? 0).toFixed(2),
-        ask:      +Number(d.sell_price ?? d.best_ask_price ?? c.ask ?? 0).toFixed(2),
-        volume:   Number(d.volume ?? c.volume ?? 0),
-        oi:       Number(d.oi ?? d.open_interest ?? c.oi ?? 0),
-        open:     +Number(ohlc.open ?? d.open ?? c.open ?? 0).toFixed(2),
-        prevClose:+prevClose.toFixed(2),
-        ucl:      +ucl.toFixed(2),
-        lcl:      +lcl.toFixed(2),
-        wkHigh:   +Number(d.fifty_two_week_high ?? d.week_52_high ?? high).toFixed(2),
-        wkLow:    +Number(d.fifty_two_week_low  ?? d.week_52_low  ?? low).toFixed(2),
-        avgPrice: +avg.toFixed(2),
-        pop: +Number(c.pop || 0).toFixed(1)   // Probability of Profit (buyer, breakeven-adjusted)
+        ltp:      _fx(ltp, 2),
+        low:      _fx(low, 2),
+        high:     _fx(high, 2),
+        chng:     _fx(chng, 2),
+        chngPct:  _fx(chngPct, 2),
+        bid:      _fx(_numOrNull(d.buy_price, d.best_bid_price, c.bid), 2),
+        ask:      _fx(_numOrNull(d.sell_price, d.best_ask_price, c.ask), 2),
+        volume:   _numOrNull(d.volume, c.volume),
+        oi:       _numOrNull(d.oi, d.open_interest, c.oi),
+        open:     _fx(pos(ohlc.open) ?? pos(d.open) ?? pos(c.open), 2),
+        prevClose:_fx(prevClose, 2),
+        ucl:      _fx(ucl, 2),
+        lcl:      _fx(lcl, 2),
+        wkHigh:   _fx(pos(d.fifty_two_week_high) ?? pos(d.week_52_high), 2),
+        wkLow:    _fx(pos(d.fifty_two_week_low) ?? pos(d.week_52_low), 2),
+        avgPrice: _fx(avg, 2),
+        pop: _fx(_numOrNull(c.pop), 1)   // Probability of Profit (buyer, breakeven-adjusted)
       };
     });
 
-    res.json({ rows, spot, atm, inst, seg, lotSize: meta.lotSize, source: Object.keys(fq).length ? 'dhan' : 'chain' });
+    res.json({ rows, spot, atm, inst, seg, lotSize: meta.lotSize, source: Object.keys(fq).length ? DATA_SOURCE : 'chain' });
   } catch (err) {
     if (err?.code === 'DHAN_AUTH' || err?.code === 'DHAN_AUTH_BLOCKED' || err?.status === 401 || err?.status === 403) {
       return res.status(503).json({
-        error: 'Dhan authentication required',
-        code: 'DHAN_AUTH_REQUIRED',
-        refreshUrl: '/api/dhan/login',
+        error: 'Broker authentication required — check the access token',
+        code: 'BROKER_AUTH_REQUIRED',
+        tokenStatus: '/api/broker/token-status',
         rows: []
       });
     }
@@ -11493,10 +13525,10 @@ function runBotEngine() {
 
   // Morning engines
   engine.tick().catch(err => console.error('[engine] tick error:', err.message));
-  // NIFTY engine offset by 2.5s to avoid simultaneous Dhan API calls
+  // NIFTY engine offset by 2.5s to avoid simultaneous broker API calls
   setTimeout(() => niftyEngine.tick().catch(err => console.error('[nifty-engine] tick error:', err.message)), 2500);
 
-  // Afternoon engines — offset by 3.5s/4s to stagger Dhan API calls.
+  // Afternoon engines — offset by 3.5s/4s to stagger broker API calls.
   // AfternoonEngine.tick() internally checks its own 12:00-14:30 entry window
   // and 15:10 EOD exit, so it's safe to call every cycle.
   setTimeout(() => {
@@ -11507,7 +13539,7 @@ function runBotEngine() {
   }, 4000);
 
   // Bounce + Strangle + Gamma-blast + Trend-ride engines (paper) — feed live chains once per loop.
-  if (bounceEngine.enabled || strangleEngine.enabled || gammaBlastEngine.enabled || trendRideEngine.enabled) {
+  if (bounceEngine.enabled || strangleEngine.enabled || gammaBlastEngine.enabled || trendRideEngine.enabled || gb2Engine) {
     setTimeout(() => {
       live.getNiftyOptionChain(_niftyLivePrice)
         .then(chain => {
@@ -11517,6 +13549,7 @@ function runBotEngine() {
           if (gammaBlastEngine.enabled) gammaBlastEngine.update('NIFTY', { spot: _niftyLivePrice, ...feed });
           if (trendRideEngine.enabled)  trendRideEngine.update('NIFTY', { spot: _niftyLivePrice, ...feed });
           if (buylowEngine.enabled)     buylowEngine.update('NIFTY', { spot: _niftyLivePrice, ...feed });
+          try { gb2Engine.update('NIFTY', { spot: chain.spotPrice ?? _niftyLivePrice, ...feed }); } catch (e) { console.error('[gb2] NIFTY:', e.message); }
         })
         .catch(() => {});
       // Multi-instrument forward-test: also feed SENSEX + BANKNIFTY to the strangle
@@ -11537,6 +13570,14 @@ function runBotEngine() {
           .then(chain => gammaBlastEngine.update('SENSEX', { spot: _livePrice, atm: chain.atmStrike, interval: 100, rows: chain.strikes, expiry: chain.expiry }))
           .catch(() => {});
       }
+      // Gamma-blast v2 scores SENSEX + BANKNIFTY every loop. One fetch each, on its
+      // own, so the score does not depend on which other engines happen to be on.
+      live.getOptionChain()
+        .then(chain => { try { gb2Engine.update('SENSEX', { spot: chain.spotPrice ?? _livePrice, atm: chain.atmStrike, interval: 100, rows: chain.strikes, expiry: chain.expiry }); } catch (e) { console.error('[gb2] SENSEX:', e.message); } })
+        .catch(() => {});
+      live.getBankNiftyOptionChain(_bankNiftyLivePrice)
+        .then(chain => { try { gb2Engine.update('BANKNIFTY', { spot: chain.spotPrice ?? _bankNiftyLivePrice, atm: chain.atmStrike, interval: 100, rows: chain.strikes, expiry: chain.expiry }); } catch (e) { console.error('[gb2] BANKNIFTY:', e.message); } })
+        .catch(() => {});
       // Trend-ride watches SENSEX + BANKNIFTY too (needs the REAL live spot for the
       // trend trigger — chain.spotPrice is the Upstox underlying, not the rounded ATM).
       if (trendRideEngine.enabled) {
@@ -11671,7 +13712,7 @@ app.post("/api/webhook/tradingview", async (req, res) => {
     currentSignal   = signal;
     suggestedStrike = `${strikeNum} ${optType}`;
 
-    // ── Claude AI narration → Telegram (non-blocking, opt-in via CLAUDE_AI_ENABLED) ──
+    // ── Claude AI narration → console (non-blocking, opt-in via CLAUDE_AI_ENABLED) ──
     // Never blocks the webhook response — fire-and-forget with its own 6s internal timeout.
     (async () => {
       try {
@@ -11680,9 +13721,7 @@ app.post("/api/webhook/tradingview", async (req, res) => {
           signal: optType, strike: strikeNum, premium: entry || price,
           tradeMode, confidence: conf, vwap: undefined,
         });
-        if (narration && telegram?.enabled) {
-          await telegram.sendAlert(`🤖 ${index || 'SENSEX'} ${signal} ${strikeNum}${optType}`, narration).catch(() => {});
-        } else if (narration) {
+        if (narration) {
           console.log(`[webhook/tv] Claude: ${narration}`);
         }
       } catch (e) { console.warn('[webhook/tv] Claude narration skipped:', e.message); }
@@ -11719,7 +13758,8 @@ app.get("/api/webhook/status", (_req, res) => {
        null when it does not know. */
     tradesToday: _dayCounter.count('SENSEX'),
     maxTrades: parseInt(process.env.MAX_TRADES_PER_DAY || 2),
-    dhanConnected: live.connected
+    brokerConnected: live.connected,
+    connector: CONNECTOR_NAME
   });
 });
 
@@ -12046,6 +14086,7 @@ setInterval(() => {
      timer count is ratcheted, and fourteen clocks is already more than anyone
      can reason about. */
   if ((++_foTick % FO_SCAN_EVERY_TICKS) === 0) _foScan();
+  _soTick();
 }, 60_000).unref?.();
 setTimeout(_runReconcile, 8_000).unref?.();
 
@@ -12110,6 +14151,444 @@ app.get('/api/attestation', (req, res) => {
   }));
 });
 
+// ==================== AMI SIGNALS PAGE (AmiBroker export -> /ami-signals.html) ====================
+/* Read-only view of what AmiBroker writes into the ami_export folder. Wrapped so a
+   missing file or folder can never stop the server from booting. */
+/* ── RESTART, WITHOUT THE DETOUR ─────────────────────────────────────────────
+ *
+ * Every code change in this file needs the process restarted, and until now the
+ * only way to do that on this machine was to open AmiBroker's formula editor and
+ * run a one-line ShellExecute from the debugger. That is a long way round for a
+ * thing done ten times a day, and it means a restart depends on a charting app
+ * being open.
+ *
+ * LOOPBACK ONLY, and not negotiable. The server binds 0.0.0.0, nothing on this
+ * port is authenticated (audit 023), and a phone on the same Wi-Fi can reach
+ * every other route. A route that stops the trading process must not be one of
+ * them. Same test as /api/hl-audit.csv and /api/net/lan.
+ *
+ * It spawns the existing restart-bot.bat DETACHED, so the batch outlives the
+ * process it is about to kill — exactly what AmiBroker's ShellExecute did, minus
+ * AmiBroker. The reply is sent first: a caller that gets no answer cannot tell a
+ * restart from a crash.
+ */
+app.post('/api/ops/restart', (req, res) => {
+  const ip = String(req.socket.remoteAddress || '');
+  if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) {
+    return res.status(403).json({ ok: false, error: 'local only — a restart is not something the network gets to ask for' });
+  }
+  const bat = require('path').join(__dirname, 'restart-bot.bat');
+  if (!require('fs').existsSync(bat)) {
+    return res.status(500).json({ ok: false, error: `restart-bot.bat not found at ${bat}` });
+  }
+  res.json({ ok: true, pid: process.pid, bootAt: new Date(_bootAt).toISOString(),
+             note: 'restart-bot.bat has been started. This process is about to be killed; poll /api/ops/health until bootAt changes.' });
+  setTimeout(() => {
+    try {
+      const child = require('child_process').spawn('cmd.exe', ['/c', bat], {
+        cwd: __dirname, detached: true, stdio: 'ignore', windowsHide: false,
+      });
+      child.unref();
+    } catch (e) {
+      console.error('[ops] restart failed to spawn:', e.message);
+    }
+  }, 150);
+});
+
+/* ── THE OPTION'S OWN DAY HIGH AND LOW, HANDED TO THE SIGNAL PAGE ────────────
+ *
+ * An AmiBroker signal states an entry, a stop and a target, and its status comes
+ * from AmiBroker's own bars. That is one witness. This is a second, independent
+ * one: what the option's premium actually did today according to the broker feed
+ * this bot reads.
+ *
+ * TWO SOURCES, AND THEY ARE NOT THE SAME QUALITY. Saying so is the whole point:
+ *
+ *   index options   _optHL — driven by the live LTP stream, updated every few
+ *                   seconds. Close to a real session high/low.
+ *   stock options   the 210-stock chain sweep — each stock is re-read about once
+ *                   every 14 minutes, so this is the highest and lowest premium
+ *                   AT OUR READS. A spike between two reads leaves no trace.
+ *
+ * So a target sitting inside the observed range is NOT proof it traded, and this
+ * never says "hit". It reports the range, how many reads produced it, and which
+ * source — and lets the reader draw the line. A sampled high dressed up as a
+ * touch is exactly the kind of number this codebase keeps deleting.
+ */
+function _amiOptionHL(q) {
+  try {
+    if (!q || q.strike === null || q.strike === undefined) return null;
+    const side = q.opt_type === 'CE' ? 'ce' : q.opt_type === 'PE' ? 'pe' : null;
+    if (!side) return null;
+    const strike = Number(q.strike);
+    if (!Number.isFinite(strike)) return null;
+
+    /* Index options: the tick-driven map. */
+    if (q.segment === 'index_option' && _optHL[q.underlying]) {
+      const r = _getOptHL(q.underlying, strike, q.opt_type);
+      if (!r || !(r.high > 0)) return null;
+      return {
+        high: r.high, low: r.low, highAt: r.highAt || null, lowAt: r.lowAt || null,
+        reads: Array.isArray(r.tickPath) ? r.tickPath.length : null,
+        source: 'live-ticks',
+        note: 'from the live LTP stream, updated every few seconds while the market is open',
+      };
+    }
+
+    /* Stock options: the sweep's per-strike series. */
+    const series = _soStore && _soStore.seriesOf ? _soStore.seriesOf(q.underlying) : null;
+    if (!series || !series.hl) return null;
+    const h = series.hl.get(strike);
+    const v = h && h[side];
+    if (!v || !(v.high > 0)) return null;
+    return {
+      high: v.high, low: v.low, highAt: v.highAt || null, lowAt: v.lowAt || null,
+      reads: v.reads || null,
+      source: 'chain-sweep',
+      note: 'highest and lowest premium AT OUR READS — each stock is re-read about '
+          + 'once every 14 minutes, so a move between two reads leaves no trace here',
+    };
+  } catch (_) { return null; }
+}
+
+/* ── the symbol list LIVE_DASHBOARD.afl scans ─────────────────────────────
+   It used to be a string literal inside the AFL, and on 2026-09-21 that literal
+   was wrong in five ways at once: 50 ITC option strikes that do not exist
+   (-338 to 862, generated as ATM +/- n x 50 around an ATM of 12), 50 BANKNIFTY
+   options for an expiry that ended on 25 Aug, 28 stocks that have left F&O,
+   22 current F&O stocks it never listed, and 5 futures with no contract.
+
+   A list that describes the market cannot live as a constant in code, because
+   the market moves out from under it every week. So it is built here, from the
+   same sources the rest of the bot trusts, and written to a file the AFL reads:
+
+     STK:<name>   every F&O stock (the sweep universe, 210 on 2026-09-21).
+                  The AFL tries the cash symbol first and the <name>1! future
+                  only if the cash has no bars — so today's 23 stocks that only
+                  have futures data still get a signal, and they move to cash
+                  on their own once the TradingView login gives the cash data.
+     index        NSE:NIFTY1! and SENSEX, as before.
+     options      NIFTY and BANKNIFTY, current expiry, 12 LISTED strikes either
+                  side of ATM — positions in the broker's own ladder, never
+                  atm +/- n x step. That arithmetic is what produced -338.
+
+   Weekly options mean the file goes stale every week. Re-run this once a week
+   (or after an expiry) — ?write=1 rewrites dashboard_symbols.txt in place.
+
+   WRITE IS LOOPBACK ONLY. It changes what the signal engine scans. Same rule
+   as /api/ops/restart: the network does not get to reach in and edit it. */
+function _optSym(root, expiryISO, type, strike) {
+  const e = String(expiryISO || '');
+  const yymmdd = e.slice(2, 4) + e.slice(5, 7) + e.slice(8, 10);
+  return `${root}${yymmdd}${type}${Number(strike)}`;
+}
+
+/* Build the list. Shared by the route and the daily timer below, so the file
+   a human rebuilds by hand and the one the timer rebuilds are the same thing. */
+async function _buildDashboardSymbols() {
+  const lines = [];
+  const notes = [];
+  const universe = (_soStore.symbols() || []).slice().sort();
+  for (const s of universe) lines.push('STK:' + s);
+  notes.push(`${universe.length} F&O stocks from the sweep universe`);
+  lines.push('NSE:NIFTY1!', 'SENSEX');
+
+  const optCounts = {};
+  for (const inst of ['NIFTY', 'BANKNIFTY']) {
+    try {
+      const snap = await _buildOptionSnapshot(inst);
+      const ladder = [...new Set((snap.strikes || []).map(x => Number(x.strike)).filter(Number.isFinite))].sort((a, b) => a - b);
+      if (!snap.expiry || !ladder.length) { notes.push(`${inst}: no live chain - options skipped, not guessed`); continue; }
+      const atm = Number(snap.atmStrike) || ladder.reduce((b, k) => Math.abs(k - snap.spotPrice) < Math.abs(b - snap.spotPrice) ? k : b, ladder[0]);
+      let i = ladder.indexOf(atm);
+      if (i < 0) i = ladder.reduce((bi, k, j) => Math.abs(k - atm) < Math.abs(ladder[bi] - atm) ? j : bi, 0);
+      const picked = ladder.slice(Math.max(0, i - 12), Math.min(ladder.length, i + 13));
+      for (const k of picked) { lines.push(_optSym(inst, snap.expiry, 'C', k)); lines.push(_optSym(inst, snap.expiry, 'P', k)); }
+      optCounts[inst] = { expiry: snap.expiry, atm, strikes: picked.length, from: picked[0], to: picked[picked.length - 1] };
+      notes.push(`${inst} ${snap.expiry}: ${picked.length} listed strikes ${picked[0]}..${picked[picked.length - 1]} around ATM ${atm}`);
+    } catch (e) { notes.push(`${inst}: chain failed (${e.message}) - options skipped, not guessed`); }
+  }
+  const body = '# dashboard_symbols.txt - built by /api/ami-signals/build-symbols\n'
+    + '# built ' + new Date().toISOString() + '\n'
+    + notes.map(n => '# ' + n).join('\n') + '\n'
+    + lines.join('\n') + '\n';
+  return { lines, notes, optCounts, universe, body };
+}
+
+function _dashboardSymbolsFile() {
+  const dir = process.env.AMI_EXPORT_DIR || require('path').join(process.env.USERPROFILE || process.env.HOME || '', 'Documents', 'ami_export');
+  return require('path').join(dir, 'dashboard_symbols.txt');
+}
+
+app.get('/api/ami-signals/build-symbols', async (req, res) => {
+  try {
+    const b = await _buildDashboardSymbols();
+    let written = false, file = null, writeRefused = null;
+    if (String(req.query.write || '') === '1') {
+      const ip = String(req.socket.remoteAddress || '');
+      if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) {
+        writeRefused = 'write is local only - the network does not get to change what the signal engine scans';
+      } else {
+        file = _dashboardSymbolsFile();
+        require('fs').writeFileSync(file, b.body);
+        written = true;
+      }
+    }
+    res.json({ ok: true, count: b.lines.length, stocks: b.universe.length, options: b.optCounts,
+               notes: b.notes, written, file, writeRefused, lastAuto: _dashSymAuto,
+               preview: b.lines.slice(0, 5).concat(['...'], b.lines.slice(-4)) });
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+});
+
+/* ── rebuild the list by itself, every trading morning ─────────────────────
+   Weekly options mean the list goes stale on every expiry. BANKNIFTY260825 sat
+   in the scan for 26 days after its expiry because nothing rebuilt it; the
+   NIFTY strikes built on 2026-09-21 expire on 2026-09-22. So the bot rebuilds
+   the file once per trading day, after 09:05 IST when the new expiry's chain
+   is live, and never on a weekend.
+
+   It refuses to OVERWRITE a good list with a worse one: if the rebuild comes
+   back with no stocks (sweep not ready) or loses an index's options that the
+   current file has (chain unreachable), it keeps the old file and says so,
+   because an empty or half list would make the engine silently scan less. */
+let _dashSymAuto = { at: null, day: null, result: 'not yet run', count: null };
+
+async function _autoRebuildDashboardSymbols(force) {
+  const ist = new Date(Date.now() + 5.5 * 3600e3);
+  const day = ist.toISOString().slice(0, 10);
+  const dow = ist.getUTCDay();
+  const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  if (!force) {
+    if (dow === 0 || dow === 6) return;               // weekend
+    if (mins < 9 * 60 + 5) return;                    // before the new chain is live
+    if (_dashSymAuto.day === day) return;             // already done today
+  }
+  try {
+    const b = await _buildDashboardSymbols();
+    const fs2 = require('fs'), file = _dashboardSymbolsFile();
+    let prev = '';
+    try { prev = fs2.readFileSync(file, 'utf8'); } catch (_) {}
+    const prevHas = (root) => new RegExp('^' + root + '\\d{6}[CP]', 'm').test(prev);
+    const lost = ['NIFTY', 'BANKNIFTY'].filter(r => prevHas(r) && !b.optCounts[r]);
+    if (!b.universe.length) {
+      _dashSymAuto = { at: new Date().toISOString(), day: null, result: 'kept old list - sweep universe empty', count: null };
+    } else if (lost.length) {
+      _dashSymAuto = { at: new Date().toISOString(), day: null, result: 'kept old list - no live chain for ' + lost.join(', '), count: null };
+    } else {
+      fs2.writeFileSync(file, b.body);
+      _dashSymAuto = { at: new Date().toISOString(), day, result: 'rebuilt', count: b.lines.length, options: b.optCounts };
+    }
+  } catch (e) {
+    _dashSymAuto = { at: new Date().toISOString(), day: null, result: 'failed: ' + e.message, count: null };
+  }
+}
+setInterval(() => { _autoRebuildDashboardSymbols(false).catch(() => {}); }, 10 * 60 * 1000);
+setTimeout(() => { _autoRebuildDashboardSymbols(false).catch(() => {}); }, 90 * 1000);
+
+/* Daily bars for a stock AmiBroker never exported.
+   Deliberately a different timeframe rather than a stand-in for the 5-minute
+   export: there is no honest way to synthesise intraday bars we do not have,
+   and a chart that silently mixed daily candles into an intraday series would
+   be wrong in a way nobody could see. The caller labels it. */
+async function _stockCandleFallback(symbol, limit) {
+  try {
+    const local = stockAnalyst.resolveLocal(symbol);
+    const ysym = ((local && local.symbol) ? local.symbol : symbol).replace('&', '_') + '.NS';
+    const YF = require('yahoo-finance2').default;
+    const yf = new YF({ suppressNotices: ['ripHistorical', 'yahooSurvey'] });
+    const period1 = new Date(Date.now() - 400 * 86400000);
+    const rows = await yf.historical(ysym, { period1, period2: new Date(Date.now() + 86400000), interval: '1d' });
+    const candles = (rows || [])
+      .filter(r => r && isFinite(r.close) && isFinite(r.open))
+      .map(r => ({ t: new Date(r.date).getTime(), o: +r.open, h: +r.high, l: +r.low, c: +r.close, v: isFinite(r.volume) ? +r.volume : null }))
+      .sort((a, b) => a.t - b.t)
+      .slice(-limit);
+    if (!candles.length) return null;
+    return {
+      source: 'yahoo-daily', sourceLabel: 'Yahoo (daily)',
+      intervalMin: 1440, bars: candles.length, totalBars: candles.length,
+      first: candles[0].t, last: candles[candles.length - 1].t,
+      fileAgeMin: null, stale: false,
+      note: 'DAILY candles, not intraday.',
+      timeNote: 'Daily bars are dated at the session close.',
+      candles,
+    };
+  } catch (_) { return null; }
+}
+
+try { require('./ami-signals')(app, { optionHL: _amiOptionHL, candleFallback: _stockCandleFallback }); }
+catch (err) { console.error('[ami-signals] not mounted:', err && err.message); }
+/* Outside sources found by the 21-09 source hunt: NSE dated ban file, NSE filings
+   with exact time, NSE bulk/block deals, Business Standard research reports.
+   Read-only; each reports ok / blocked / parse_failed. See nse-sources.js. */
+try { require('./nse-sources').mount(app); } catch (e) { console.error('[sources] mount failed:', e.message); }
+/* Filings logger (NSE gives only the latest ~20) + the 2X option scanner that
+   uses these sources. The scanner universe is NSE's own F&O list (fo_mktlots)
+   once loaded; a stock on that list the sweep does not read is reported as
+   failed, never dropped. */
+try {
+  const _src = require('./nse-sources');
+  const _dp = require('./data-paths.js').dataPath;
+  _src.startLogger(_dp('nse-filings', 'NSE_FILINGS_DIR'));
+  require('./fno-2x')(app, {
+    dir: _dp('stock-options', 'STOCK_OPTIONS_DIR'),
+    sources: _src,
+    lotOf: (s) => _src.lotOf(s) || Number((_soMaster.get(s) || {}).lot_size_current) || null,
+    nameOf: (s) => _foNames.get(s) || (_soMaster.get(s) || {}).company_name || null,
+    sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
+    universe: () => { const l = _src.foSymbols(); return l.length ? l : _soStore.symbols(); },
+  });
+} catch (e) { console.error('[fno-2x] mount failed:', e.message); }
+/* Two-side buy (CE + PE) data manager: live filter over the 210 stocks and a
+   back-test of the same filter on every archived day with bid/ask. */
+try {
+  const _src = require('./nse-sources');
+  require('./two-side')(app, {
+    dir: require('./data-paths.js').dataPath('stock-options', 'STOCK_OPTIONS_DIR'),
+    sources: _src,
+    lotOf: (s) => _src.lotOf(s) || Number((_soMaster.get(s) || {}).lot_size_current) || null,
+    nameOf: (s) => _foNames.get(s) || (_soMaster.get(s) || {}).company_name || null,
+    sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
+    universe: () => { const l = _src.foSymbols(); return l.length ? l : _soStore.symbols(); },
+  });
+} catch (e) { console.error('[two-side] mount failed:', e.message); }
+/* Watchlist of option contracts (symbol + strike + CE/PE + expiry), priced from the sweep. */
+try {
+  require('./option-watchlist')(app, {
+    file: require('./data-paths.js').dataPath('option-watchlist.json', 'OPTION_WATCHLIST_FILE'),
+    latest: (s) => (_soStore.latest && _soStore.latest.get(String(s).toUpperCase())) || null,
+    lotOf: (s) => require('./nse-sources').lotOf(s) || Number((_soMaster.get(s) || {}).lot_size_current) || null,
+  });
+} catch (e) { console.error('[option-watchlist] mount failed:', e.message); }
+/* One grid for every F&O stock (broker-style table) from the held sweep: price,
+   OI, option volume, PCR, IV, ban flag and an activity score 1-10 with direction. */
+try {
+  const _src = require('./nse-sources');
+  require('./fno-table')(app, {
+    latest: () => _soStore.latest || new Map(),
+    dayFirst: () => _soStore.dayFirst || new Map(),
+    seriesOf: (s) => _soStore.seriesOf(s),
+    quotes: () => _soLastQuotes || new Map(),
+    fetchQuotes: (syms) => foStock.quotes(syms, { cache: _soQuoteCache, ttlMs: 5 * 60e3 }),
+    sources: _src,
+    lotOf: (s) => _src.lotOf(s) || Number((_soMaster.get(s) || {}).lot_size_current) || null,
+    nameOf: (s) => _foNames.get(s) || (_soMaster.get(s) || {}).company_name || null,
+    sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
+    universe: () => { const l = _src.foSymbols(); return l.length ? l : _soStore.symbols(); },
+  });
+} catch (e) { console.error('[fno-table] mount failed:', e.message); }
+/* 3-minute ORB BUY scanner + volume spike + news check for every spiking stock
+   (owner's spec 22-09-2026). Paper only; see orb-scanner.js. */
+try {
+  const _src = require('./nse-sources');
+  require('./orb-scanner')(app, {
+    dir: require('./data-paths.js').dataPath('orb-scanner', 'ORB_SCANNER_DIR'),
+    archiveDir: require('./data-paths.js').dataPath('stock-options', 'STOCK_OPTIONS_DIR'),
+    lotOf: (s) => _src.lotOf(s) || null,
+    sources: _src,
+    universe: () => { const l = _src.foSymbols(); return l.length ? l : _soStore.symbols(); },
+    keyOf: (s) => { const r = _soUniverse.get(String(s).toUpperCase()); return r && r.k ? r.k : null; },
+    /* Supplied only when the live connector can actually quote a basket. Handing over
+       a function that always rejects would let the scanner's readiness check pass and
+       then fail every poll — the absence is the honest answer. */
+    quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
+    nameOf: (s) => _foNames.get(s) || (_soMaster.get(s) || {}).company_name || null,
+    sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
+    newsItems: () => { try { return _stockNewsItems().items || []; } catch (_) { return []; } },
+  });
+} catch (e) { console.error('[orb-scanner] mount failed:', e.message); }
+
+/* >>> ema-scanner mount (docs/EMA-SCANNER-05-APPROVAL-PACKAGE.md) >>> */
+/* EMA 9/21 CE/PE scanner. PAPER ONLY: no order code, no order route, no order button.
+   Reads the existing Dhan token through dhan-history; quotes through the live connector. */
+try {
+  const _emaSrc = require('./nse-sources');
+  const _emaReg = require('./instrument-registry');
+  require('./ema-scanner')(app, {
+    scannerOnly: true,   // owner 2026-09-26: scanner only, no paper book — the decision is the owner's
+    dir: require('./data-paths.js').dataPath('ema-scanner', 'EMA_SCANNER_DIR'),
+    universe: () => { const l = _emaSrc.foSymbols(); return l.length ? l : _soStore.symbols(); },
+    quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
+    nseLot: (s) => _emaSrc.lotOf(s) || null,
+    registryLot: (s) => { try { return _emaReg.lotSize(s); } catch (_) { return null; } },
+    banList: () => _emaSrc.banList(),
+    eventToday: (s, d) => (_calendarLast && _calendarLast.ok ? _calendar.isMeetingDay(s, d) : null),
+    newsFor: (s) => {
+      const ev = (_foLastEvents || []).filter((e) => Array.isArray(e.symbols) && e.symbols.includes(s));
+      if (!ev.length) return null;
+      const best = ev.reduce((a, b) => ((b.score || 0) > (a.score || 0) ? b : a));
+      return { score: best.score ?? null, dir: best.direction || best.sentiment || null, title: best.title || null };
+    },
+    optionIv: (s, k, leg) => {
+      const rec = _soStore.latest && _soStore.latest.get(s);
+      const row = rec && Array.isArray(rec.strikes) ? rec.strikes.find((x) => x && x.k === k) : null;
+      const side = row ? row[leg === 'CE' ? 'ce' : 'pe'] : null;
+      return side && side.iv !== null && side.iv !== undefined ? { iv: side.iv, ageMin: (Date.now() - Number(rec.at)) / 60000 } : null;
+    },
+  });
+} catch (e) { console.error('[ema-scanner] mount failed:', e.message); }
+
+/* ===================== ALL-TIME LOW OF EVERY ATM OPTION =====================
+ * Owner, 2026-10-06: "ALL TIME LOW - STOCK OPTION PAN ADD KARO / PANAL ADD KARO".
+ * See option-atl.js for the three rules (traded days only; today from the live quote;
+ * a contract listed yesterday is THIN, not "at its all-time low").
+ *
+ * The contracts are the EMA scanner's own ATM CE and PE — the same strike and expiry
+ * the watch list shows in its "ATM strike" column — so the two panels on one page can
+ * never disagree about which contract a row means. They are read through the board
+ * route in-process (the same _stFetch pattern selftest uses), not by reaching into the
+ * scanner's internals, so this survives that module changing shape.
+ */
+let _optionAtl = null;
+try {
+  const OptionATL = require('./option-atl');
+  _optionAtl = new OptionATL({
+    history: new (require('./dhan-history'))({}),
+    quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
+    dir: require('./data-paths.js').dataPath('option-atl', 'OPTION_ATL_DIR'),
+    contractSource: async () => {
+      const b = await _stFetch('/api/ema-scanner/board', 20000);
+      if (!b || !b.ok || !Array.isArray(b.rows)) throw new Error('EMA scanner board not available');
+      const out = [];
+      for (const r of b.rows) {
+        const o = r.option;
+        if (!o || o.strike === null || o.strike === undefined || !o.expiry) continue;
+        for (const type of ['CE', 'PE']) out.push({ symbol: r.symbol, kind: r.kind, type, strike: o.strike, expiry: o.expiry, lot: o.lot });
+      }
+      return out;
+    },
+  });
+  /* First pass 90 s after boot: the board needs the scanner warm before its ATM
+     strikes exist. After that the module paces itself, one contract at a time. */
+  _optionAtl.start({ firstDelayMs: 90000, gapMs: 1500 });
+  console.log('[option-atl] mounted — all-time lows of the ATM CE/PE for every underlying the EMA scanner reads');
+} catch (e) { console.error('[option-atl] mount failed:', e.message); }
+
+app.get('/api/option-atl', async (req, res) => {
+  if (!_optionAtl) return res.status(503).json({ ok: false, error: 'option-atl not mounted' });
+  try {
+    if (!_optionAtl.contracts.length) await _optionAtl.syncContracts({ force: true });
+    const floor = Number.isFinite(Number(req.query.floor)) && req.query.floor !== undefined
+      ? Math.max(0, Number(req.query.floor)) : Number(process.env.OPTION_AT_LOW_FLOOR || 2);
+    const minRangePct = Math.max(0, Number(req.query.minRangePct) || 0);
+    const rows = await _optionAtl.rows({ floor, minRangePct });
+    res.json({
+      ok: true, at: new Date().toISOString(), status: _optionAtl.status(), rows,
+      floor, minRangePct,
+      /* "near today's low" = the index page's own buy-start gate (_buyStartForLowLeg),
+         so the word means the same thing on capture.html and here */
+      nearGate: { maxPosPct: 12, maxFromLowPct: 8 },
+      rules: {
+        tradedOnly: 'A day counts only if the contract TRADED (volume > 0). Settlement prints are excluded and counted.',
+        today: 'Today is the live quote\'s own low, and only on non-zero volume.',
+        thin: 'Fewer than ' + Number(process.env.OPTION_ATL_THIN_DAYS || 5) + ' traded days = THIN: listed too recently for "all-time" to mean anything.',
+        dayLow: 'Near TODAY\'s low uses the index definitions (/api/opt-at-low): pos = where the LTP sits in today\'s range (0 = at the low), atLow = LTP at or below the low. Never traded today, no range, or under the price floor are excluded. "Low seen at" is the poll that first showed that low — known only since this process started watching.',
+        theta: 'An option loses value every day it is not in the money. Near its all-time low is where an out-of-the-money option usually IS late in its life — a description, not a reason to buy.',
+      },
+    });
+  } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+});
+/* <<< ema-scanner mount <<< */
 app.listen(PORT, '0.0.0.0', async () => {
   // Connect Redis + restore today's high/low data
   await redisStore.connect();
@@ -12128,6 +14607,7 @@ app.listen(PORT, '0.0.0.0', async () => {
 ║   Redis: ${redisStore.isReady() ? "ON (high/low persisted)" : "OFF (in-memory only)"}
 ║   Public: ${PUBLIC_BASE}
 ║   Local:  http://localhost:${PORT}/dashboard.html
+║   LAN:    ${(_lanAddresses().real[0] && `http://${_lanAddresses().real[0].address}:${PORT}/dashboard.html`) || 'no private IPv4 found — see /api/net/lan'}
 ║                                                          ║
 ╚══════════════════════════════════════════════════════════╝
   `);
@@ -12137,6 +14617,7 @@ app.listen(PORT, '0.0.0.0', async () => {
   try {
     if (typeof _cfgOverrides?.STRANGLE_ENGINE_ENABLED === 'boolean') strangleEngine.enabled = _cfgOverrides.STRANGLE_ENGINE_ENABLED;
     if (typeof _cfgOverrides?.GAMMA_BLAST_ENGINE_ENABLED === 'boolean') gammaBlastEngine.enabled = _cfgOverrides.GAMMA_BLAST_ENGINE_ENABLED;
+    if (typeof _cfgOverrides?.BUYLOW_ENGINE_ENABLED === 'boolean') buylowEngine.enabled = _cfgOverrides.BUYLOW_ENGINE_ENABLED;
     if (typeof _cfgOverrides?.AI_AGENTS_ENABLED === 'boolean') agentsEngine.enabled = _cfgOverrides.AI_AGENTS_ENABLED;
     if (typeof _cfgOverrides?.BOUNCE_ENGINE_ENABLED === 'boolean') bounceEngine.enabled = _cfgOverrides.BOUNCE_ENGINE_ENABLED;
     if (typeof _cfgOverrides?.SENSEX_AFTERNOON_AUTO === 'boolean' && afternoonEngine?.setAutoEnabled) afternoonEngine.setAutoEnabled(_cfgOverrides.SENSEX_AFTERNOON_AUTO);

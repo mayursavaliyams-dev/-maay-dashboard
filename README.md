@@ -22,6 +22,25 @@ npm start
 
 Open `http://localhost:3000/dashboard.html`.
 
+The original UI has been restored across all 53 pages: the full tabbed dashboard,
+original dark palette, open grouped navigation, and native page layouts. The EMA
+alert controls use their original full-width panel above the scanner tabs.
+
+Backend data fixes remain in place, including batched index quotes, original quote
+timestamps, and unified position-book accounting. `/api/dashboard` remains a
+read-only data endpoint. Missing stock changes and incomplete watchlist P&L are
+explicitly unreported. The running bot and its settings are unchanged.
+
+Data and UI checks:
+
+```bash
+node test/dashboard-data.test.js
+node test/dhan-index-quotes.test.js
+node test/ui-tokens.test.js
+node test/dashboard-rule.test.js
+node test/ticker.test.js
+```
+
 Optional commands:
 
 ```bash

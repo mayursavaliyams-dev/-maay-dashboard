@@ -172,7 +172,48 @@ const line = (label, s) => s
     + `${s.worst.toFixed(0).padStart(10)}${s.best.toFixed(0).padStart(9)}`
   : `  ${label.padEnd(22)}  no data`;
 
-if (require.main === module) {
+/* MACHINE-READABLE OUTPUT, for research/condor.py.
+   The Python port is not trusted until it reproduces these counts, totals and
+   validation figures. Comparing the printed report would compare rounding. */
+if (require.main === module && process.argv.includes('--json')) {
+  const V = require('./bt-validate.js');
+  const { rows, skippedNoPrev, skippedNoQuote, skippedNoWings } = run();
+  const sumOf = (xs) => { let s = 0; for (const x of xs) s += x; return s; };
+  const paired = rows.filter((r) => r.condorNet !== null);
+  const bySeries = {};
+  for (const series of ['weekly', 'monthly']) {
+    const sub = rows.filter((r) => r.series === series);
+    const rets = sub.map((r) => r.condorNet).filter((x) => x !== null && Number.isFinite(x));
+    if (sub.length < 4) { bySeries[series] = { expiries: sub.length, tooFew: true }; continue; }
+    const out = report({ label: series, returns: rets, unit: 'expiry', nTrials: 4, log: () => {} });
+    bySeries[series] = {
+      expiries: sub.length, n: rets.length,
+      mean: V.mean(rets), sd: V.std(rets, true), skew: V.skewness(rets), kurt: V.kurtosis(rets),
+      sharpe: out.sharpe, t: out.t, psr: out.psr, dsr: out.dsr, verdict: out.verdict,
+      symmetricDsrMedian: out.symmetricDsrMedian ?? null,
+      ladder: [1, 2, 5, 10, 25, 50].map((k) => (V.deflatedSharpe(rets, k) || {}).dsr ?? null),
+    };
+  }
+  console.log(JSON.stringify({
+    expiries: rows.length, skippedNoPrev, skippedNoQuote, skippedNoWings,
+    weeklyCount: rows.filter((r) => r.series === 'weekly').length,
+    firstDate: rows.length ? rows[0].date : null,
+    lastDate: rows.length ? rows[rows.length - 1].date : null,
+    sumNakedNet: sumOf(rows.map((r) => r.nakedNet)),
+    sumCondorNet: sumOf(paired.map((r) => r.condorNet)),
+    sumCredit: sumOf(rows.map((r) => r.credit)),
+    naked: stat(rows.map((r) => r.nakedNet)),
+    condor: stat(rows.map((r) => r.condorNet)),
+    wings: paired.length ? {
+      paired: paired.length,
+      dCredit: paired.reduce((a, r) => a + (r.credit - r.condorCredit), 0) / paired.length,
+      dNet: paired.reduce((a, r) => a + (r.nakedNet - r.condorNet), 0) / paired.length,
+      nakedWorst: Math.min(...paired.map((r) => r.nakedNet)),
+      condorWorst: Math.min(...paired.map((r) => r.condorNet)),
+    } : null,
+    bySeries,
+  }));
+} else if (require.main === module) {
   const t0 = Date.now();
   const { rows, skippedNoPrev, skippedNoQuote, skippedNoWings } = run();
 

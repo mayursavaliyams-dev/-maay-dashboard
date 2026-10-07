@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>News Panel | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,#0d1420);color:var(--text,#e6edf6);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:1600px}
+    .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted,#8291a8);font-size:.82rem;margin-top:3px}
+    .kpi{font-size:.82rem;color:#8291a8} .kpi b{color:#e6edf6}
+    .src{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin:12px 0}
+    .sc{background:var(--panel,#0d1420);border:1px solid var(--line,#1a2536);border-radius:8px;padding:7px 9px;font-size:.74rem;color:#8291a8;line-height:1.45}
+    .sc b{color:#e6edf6;font-size:.8rem} .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+    .OK{background:#26d0a0} .WAITING{background:#64748b} .LATE{background:#ffc24b} .FAIL{background:#ff5470} .STALE{background:#f97316}
+    .sc.FAILc{border-color:#4b1f2d} .sc.LATEc{border-color:#291f0c} .sc.STALEc{border-color:#291f0c}
+    .err{color:#ff5470}
+    .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line,#1a2536);margin-top:6px}
+    .tab{padding:9px 14px;font-size:.84rem;font-weight:700;color:#8291a8;cursor:pointer;border-bottom:2px solid transparent;user-select:none}
+    .tab.on{color:#5b9cff;border-bottom-color:#5b9cff}
+    .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:.82rem}
+    input,select,button{border:1px solid var(--line,#1a2536);background:#111a28;color:#e6edf6;border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
+    button{cursor:pointer;font-weight:700} button:hover{border-color:#5b9cff} button:disabled{opacity:.6;cursor:wait}
+    label{display:flex;gap:5px;align-items:center;color:#e6edf6;cursor:pointer}
+    .tw{overflow:auto;border:1px solid var(--line,#1a2536);border-radius:8px;background:var(--panel,#0d1420);max-height:calc(100vh - 290px)}
+    table{border-collapse:collapse;width:100%;font-size:.82rem}
+    th{position:sticky;top:0;z-index:2;background:#111a28;color:#e6edf6;text-align:left;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line,#1a2536)}
+    td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}
+    td.n{text-align:right;white-space:nowrap} td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+    tr.new{animation:flash 3s ease-out} @keyframes flash{from{background:#12243b}to{background:transparent}}
+    .k{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 6px;border-radius:5px;background:#1a2536;color:#e6edf6;white-space:nowrap}
+    .k-FILING,.k-RESULT{background:#12243b;color:#5b9cff} .k-DEAL{background:#201731;color:#a78bff} .k-REGULATOR{background:#291f0c;color:#ffc24b}
+    .k-GLOBAL{background:#0c241d;color:#26d0a0} .k-YOURSOURCE{background:#2a0c14;color:#ff5470} .k-MEDIA{background:#111a28;color:#e6edf6}
+    .chip{display:inline-block;margin:0 4px 2px 0;padding:1px 6px;border-radius:5px;background:#0c241d;color:#26d0a0;font-weight:800;font-size:.74rem;text-decoration:none}
+    .s{display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 5px;font-weight:800}
+    .s-hi{background:#0c241d;color:#26d0a0} .s-mid{background:#111a28;color:#e6edf6} .s-lo{background:#111a28;color:#71717a}
+    .up{color:#26d0a0;font-weight:800} .dn{color:#ff5470;font-weight:800} .mut{color:#64748b} .small{font-size:.72rem;color:#8291a8}
+    .CALL{color:#26d0a0;font-weight:800} .PUT{color:#ff5470;font-weight:800} .WAIT{color:#8291a8;font-weight:800}
+    a.h{color:#e6edf6;text-decoration:none} a.h:hover{color:#5b9cff;text-decoration:underline}
+    .rule{font-size:.74rem;color:#8291a8;margin-top:8px;line-height:1.5}
+    a.dt{font-size:.72rem;font-weight:800;text-decoration:none;margin-left:6px;white-space:nowrap} a.dt-ok{color:#5b9cff} a.dt-no{color:#71717a}
+    tr.full td{background:#0d1420} .ft{white-space:pre-wrap;font-size:.82rem;line-height:1.55;color:#e6edf6;max-height:420px;overflow:auto;padding:4px 2px}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>News Panel</h1>
+      <div class="sub">Every source is read on its own clock, round the clock (weekends too) — NSE filings every 60 s, 12 media feeds every 2 min, SEBI / RBI / deals, your Telegram. Research only — no orders.</div>
+    </div>
+    <div class="kpi" id="kpi"></div>
+  </div>
+  <div class="src" id="src"></div>
+  <div class="tabs"><div class="tab on" data-t="feed">Live feed</div><div class="tab" data-t="stocks">F&amp;O stocks (24 h)</div></div>
+  <div class="bar" id="bar">
+    <label><input type="checkbox" id="fo" checked> F&amp;O only</label>
+    <label><input type="checkbox" id="imp"> Important only (score 4+)</label>
+    <select id="kind"><option value="">All kinds</option><option>FILING</option><option>RESULT</option><option>DEAL</option><option>INSIDER</option><option>CORP ACTION</option><option>REGULATOR</option><option>MEDIA</option><option>GLOBAL</option><option>YOUR SOURCE</option></select>
+    <input id="q" placeholder="Search stock or words" style="width:220px">
+    <button id="refresh" title="Read every news source now">⟳ Refresh news</button>
+    <span class="small" id="upd"></span>
+  </div>
+  <div class="tw" id="feedBox"><table class="sortable"><thead><tr><th>Time</th><th>Source</th><th>Kind</th><th>Stocks</th><th>Headline</th><th>Score</th><th>+/−</th><th>Side</th></tr></thead><tbody id="tb"><tr><td colspan="8" class="mut">loading…</td></tr></tbody></table></div>
+  <div class="tw" id="stBox" style="display:none"><table class="sortable"><thead><tr><th>#</th><th>Stock</th><th>Score</th><th>+/−</th><th>Side</th><th>Items</th><th>Kinds</th><th>Latest news</th><th>Why</th></tr></thead><tbody id="st"></tbody></table></div>
+  <div class="rule"><b>Score rule:</b> <span id="rule"></span></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  const hm = (ms) => ms ? new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) : '—';
+  const dm = (ms) => ms ? new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit' }) : '';
+  const ago = (ms, now) => { if (!ms) return 'never'; const s = Math.max(0, Math.round((now - ms) / 1000)); return s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
+  const scls = (v) => v >= 6 ? 's-hi' : v >= 4 ? 's-mid' : 's-lo';
+  let TAB = ls.get('np_tab') || 'feed', known = null, timer = null;
+  ['fo', 'imp'].forEach((k) => { const v = ls.get('np_' + k); if (v != null) $(k).checked = v === '1'; });
+  $('kind').value = ls.get('np_kind') || '';
+  function setTab(t) { TAB = t; ls.set('np_tab', t); document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.dataset.t === t)); $('feedBox').style.display = t === 'feed' ? '' : 'none'; $('stBox').style.display = t === 'stocks' ? '' : 'none'; }
+  document.querySelectorAll('.tab').forEach((x) => x.onclick = () => setTab(x.dataset.t)); setTab(TAB);
+  async function load() {
+    clearTimeout(timer);
+    const p = new URLSearchParams({ fo: $('fo').checked ? '1' : '0', min: $('imp').checked ? '4' : '1', kind: $('kind').value, q: $('q').value.trim() });
+    let j; try { j = await (await fetch('/api/news-panel?' + p, { cache: 'no-store' })).json(); } catch (_) { $('upd').textContent = 'bot not reachable — retrying'; timer = setTimeout(load, 15000); return; }
+    if (!j.ok) { $('upd').textContent = j.error || 'error'; timer = setTimeout(load, 15000); return; }
+    const now = j.now;
+    $('kpi').innerHTML = `<b>${j.counts.lastHour}</b> new in the last hour · <b>${j.counts.last24h}</b> in 24 h · <b>${j.counts.fo24h}</b> name an F&amp;O stock${j.details ? ` · full text read: <b>${j.details.today}</b> today, ${j.details.waiting} waiting` : ''}${j.counts.duplicates24h ? ` · ${j.counts.duplicates24h} repeat copies hidden` : ''}`;
+    $('src').innerHTML = j.sources.map((s) => `<div class="sc ${s.state}c"><span class="dot ${s.state}"></span><b>${esc(s.name)}</b> <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>read ${ago(s.lastOkAt || s.lastReadAt, now)} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`).join('');
+    const fresh = new Set();
+    if (known) for (const x of j.items) if (!known.has(x.id)) fresh.add(x.id);
+    known = new Set([...(known || []), ...j.items.map((x) => x.id)]);
+    $('tb').innerHTML = j.items.map((x) => {
+      const t = x.at || x.seen, lag = x.at ? Math.round((x.seen - x.at) / 60000) : null;
+      const chips = (x.symbols || []).map((s) => `<a class="chip" href="/chart-any.html?q=${encodeURIComponent(s)}" target="_blank">${esc(s)}</a>`).join('');
+      return `<tr data-id="${esc(x.id)}" class="${fresh.has(x.id) ? 'new' : ''}"><td class="t">${hm(t)}<div class="small">${dm(t)}${lag != null && lag > 1 ? ` · seen +${lag < 120 ? lag + ' min' : Math.round(lag / 60) + ' h'}` : ''}</div></td><td class="small">${esc(x.srcName)}</td><td><span class="k k-${esc(String(x.kind).replace(/\s/g, ''))}">${esc(x.kind)}</span>${x.cls ? `<div class="small">${esc(x.cls)}</div>` : ''}</td><td>${chips || '<span class="mut">—</span>'}</td><td>${x.link ? `<a class="h" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}${(x.flags || []).length ? ` <span class="k">${esc(x.flags.join(', '))}</span>` : ''}${dtLink(x)}${x.text && x.kind !== 'MEDIA' ? `<div class="small">${esc(String(x.text).slice(0, 220))}</div>` : ''}</td><td><span class="s ${scls(x.score)}">${x.score}</span></td><td class="${x.sign === '+' ? 'up' : x.sign === '−' ? 'dn' : 'mut'}">${esc(x.sign)}</td><td class="${esc(x.side)}">${esc(x.side)}</td></tr>`;
+    }).join('') || '<tr><td colspan="8" class="mut">nothing in the last 24 h with these filters</td></tr>';
+    $('st').innerHTML = j.stocks.map((r, i) => `<tr><td class="n mut">${i + 1}</td><td><a class="chip" href="/chart-any.html?q=${encodeURIComponent(r.symbol)}" target="_blank">${esc(r.symbol)}</a></td><td><span class="s ${scls(r.score)}">${r.score}</span></td><td class="${r.sign === '+' ? 'up' : r.sign === '−' ? 'dn' : 'mut'}">${esc(r.sign)}</td><td class="${esc(r.side)}">${esc(r.side)}</td><td class="n">${r.items}</td><td>${r.kinds.map((k) => `<span class="k k-${esc(k.replace(/\s/g, ''))}">${esc(k)}</span>`).join(' ')}</td><td><span class="small">${hm(r.latest.at)} · ${esc(r.latest.src)}</span><br>${r.latest.link ? `<a class="h" href="${esc(r.latest.link)}" target="_blank" rel="noopener">${esc(r.latest.title)}</a>` : esc(r.latest.title)}</td><td class="small">${esc(r.why)}</td></tr>`).join('') || '<tr><td colspan="9" class="mut">no F&amp;O stock news in the last 24 h yet</td></tr>';
+    reopen();
+    $('rule').textContent = j.rule;
+    $('upd').textContent = 'updated ' + new Date(now).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' });
+    timer = setTimeout(load, 15000);
+  }
+  for (const id of ['fo', 'imp']) $(id).onchange = () => { ls.set('np_' + id, $(id).checked ? '1' : '0'); load(); };
+  $('kind').onchange = () => { ls.set('np_kind', $('kind').value); load(); };
+  let qt = null; $('q').oninput = () => { clearTimeout(qt); qt = setTimeout(load, 300); };
+  /* FULL TEXT: the filing's PDF / the article / the regulator's page, read by the bot and kept on this PC */
+  const OPEN = new Set(), TXT = new Map();
+  const DT = { ok: 'Full text', partial: 'Part text (paywall)', scanned: 'Scanned PDF', failed: 'Not readable', waiting: 'Full text: reading…' };
+  function dtLink(x) {
+    const d = x.detail; if (!d) return '';
+    const can = d.status === 'ok' || d.status === 'partial';
+    return ` <a class="dt ${can ? 'dt-ok' : 'dt-no'}" data-dt="${esc(x.id)}" href="#">${esc(DT[d.status] || d.status)}${can && d.chars ? ` (${Math.round(d.chars / 100) / 10}k)` : ''} ${OPEN.has(x.id) ? '▾' : '▸'}</a>`;
+  }
+  async function showText(id) {
+    const tr = document.querySelector(`tr[data-id="${CSS.escape(id)}"]`); if (!tr) return;
+    let d = TXT.get(id);
+    if (!d || d.status === 'waiting') { try { d = await (await fetch('/api/news-panel/details?id=' + encodeURIComponent(id), { cache: 'no-store' })).json(); } catch (_) { d = { status: 'failed', error: 'bot not reachable' }; } if (d.status !== 'waiting') TXT.set(id, d); }
+    const old = tr.nextElementSibling; if (old && old.classList.contains('full')) old.remove();
+    const body = d.text ? esc(d.text) : `<span class="mut">${esc(d.note || d.error || (d.status === 'waiting' ? 'the bot has not read this one yet — it reads newest first, one every few seconds' : 'no text'))}</span>`;
+    tr.insertAdjacentHTML('afterend', `<tr class="full"><td colspan="8"><div class="ft">${d.note && d.text ? `<div class="small" style="margin-bottom:6px">${esc(d.note)}</div>` : ''}${body}</div></td></tr>`);
+  }
+  function reopen() { for (const id of OPEN) showText(id); }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-dt]'); if (!a) return; e.preventDefault();
+    const id = a.dataset.dt;
+    if (OPEN.has(id)) { OPEN.delete(id); const tr = document.querySelector(`tr[data-id="${CSS.escape(id)}"]`); const n = tr && tr.nextElementSibling; if (n && n.classList.contains('full')) n.remove(); a.innerHTML = a.innerHTML.replace('▾', '▸'); }
+    else { OPEN.add(id); a.innerHTML = a.innerHTML.replace('▸', '▾'); showText(id); }
+  });
+  /* Refresh: the bot reads every source now, then the page reloads the list */
+  $('refresh').onclick = async () => {
+    const b = $('refresh'); b.disabled = true; b.textContent = '⟳ Reading sources…';
+    try {
+      const j = await (await fetch('/api/news-panel/refresh', { method: 'POST' })).json();
+      $('upd').textContent = j.ok ? `${j.added} new item(s) from the sources` : (j.error || 'refresh failed');
+    } catch (_) { $('upd').textContent = 'bot not reachable'; }
+    b.textContent = '⟳ Refresh news'; b.disabled = false; load();
+  };
+  load();
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

@@ -154,6 +154,6 @@ ok(/_foTick % FO_SCAN_EVERY_TICKS/.test(code),
 ok((code.match(/setInterval\(/g) || []).length <= 16,
   `the timer count did not rise (${(code.match(/setInterval\(/g) || []).length}) — `
   + 'a system with fourteen independent clocks is one nobody can reason about');
-ok(/telegram\.send\(/.test(code), 'and a candidate is delivered through the alerter, not console.log');
+ok(/alerter\.send\(/.test(code), 'and a candidate is delivered through the alerter, not console.log');
 
 console.log(`\n${pass} assertions passed`);

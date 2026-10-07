@@ -43,7 +43,7 @@ console.log('  §1 — the credential does not come back out');
 const SECRETS = [
   'sk-ant-api03-REALLOOKINGKEYMATERIAL0123456789abcdefXYZ',
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.PAYLOADPAYLOADPAYLOAD.SIGNATURE',
-  '7123456789:AAHfake-telegram-bot-token-value-abcdefghijk',
+  '7123456789:AAHfake-bot-token-value-abcdefghijklmnop',
 ];
 for (const s of SECRETS) {
   const out = P.scrub(`the service said: ${s} was rejected`);
@@ -96,7 +96,24 @@ ok(['READY', 'REJECTED', 'UNREACHABLE', 'ABSENT'].length === 4,
 console.log('\n  §4 — the real run');
 
 const rows = await P.run();
-ok(rows.length === 4, 'four services are checked: Anthropic, Telegram, Upstox, Yahoo');
+ok(rows.length === 4, 'four services are checked: Anthropic, Dhan, Upstox, Yahoo — Telegram was removed on 2026-09-14');
+ok(!rows.some((x) => /Telegram/.test(x.name)), 'and no Telegram row remains');
+/* DHAN IS CHECKED AT ALL.
+   Until 2026-09-25 this file graded Upstox and said nothing about Dhan — so the one
+   credential every live price now depends on was the one nobody verified. */
+ok(rows.find((x) => /Dhan/.test(x.name)), 'Dhan is checked — it is the broker the live feed reads from');
+{
+  const d = rows.find((x) => /Dhan/.test(x.name));
+  ok(d.scopes === undefined || ('data' in d.scopes && 'account' in d.scopes),
+    'and when it reports scopes it reports BOTH — data and account are refused independently, '
+    + 'which is exactly how Upstox looked READY while every account call was 401');
+  /* A RATE LIMIT IS NOT A BAD CREDENTIAL.
+     The first run of this check met an HTTP 429 (the live bot and this check share one
+     account) and told the operator to replace a working credential. The classifier must
+     never send anyone to .env because of a queue. */
+  ok(!(d.status === 'REJECTED' && d.cause === 'RATE_LIMITED'),
+    'a throttled Dhan check is never graded REJECTED — a 429 means it was not judged, not that it failed');
+}
 ok(rows.every((x) => ['READY', 'REJECTED', 'UNREACHABLE', 'ABSENT'].includes(x.status)),
   'every one returns one of the four statuses — none returns a boolean, which would merge two of them');
 ok(rows.every((x) => typeof x.detail === 'string' && x.detail.length > 10),
@@ -105,7 +122,7 @@ ok(rows.every((x) => typeof x.detail === 'string' && x.detail.length > 10),
 /* The security assertion that matters most: whatever is in the environment right
    now must not appear anywhere in the report. */
 const printed = JSON.stringify(rows);
-const live = ['ANTHROPIC_API_KEY', 'TELEGRAM_BOT_TOKEN', 'UPSTOX_ACCESS_TOKEN', 'DHAN_ACCESS_TOKEN',
+const live = ['ANTHROPIC_API_KEY', 'UPSTOX_ACCESS_TOKEN', 'DHAN_ACCESS_TOKEN',
               'DHAN_API_SECRET', 'AUTH_ADMIN_PASS']
   .map((k) => process.env[k]).filter((v) => v && String(v).length >= 8);
 const leaked = live.filter((v) => printed.includes(v));
@@ -119,6 +136,37 @@ ok(rows.find((x) => /Yahoo/.test(x.name)),
   'Yahoo is checked even though it needs no credential — it is the source the three DOWN-capture '
   + 'gates run on, so a preflight that skipped it would call the system ready while the gates '
   + 'could not evaluate');
+
+/* ── §5 — a token that works for data and is refused for the account ────────
+   Measured 2026-09-14: the market-quote endpoint returned 200 and this file said
+   READY, while profile, funds, positions, holdings, orders and trades all returned
+   401 "permitted only when requested from the static IP configured in your
+   account". Reconciliation was UNAVAILABLE the whole time. */
+console.log('\n  §5 — data scope and account scope are two answers');
+
+const { classifyUpstoxAccount: K } = P;
+ok(K(200, '{"status":"success"}').scope === 'READY', 'an account request that succeeds is READY');
+
+const ipBody = '{"status":"error","errors":[{"message":"The API you are trying to access is permitted only '
+  + 'when requested from the static IP configured in your account."}]}';
+const ipRes = K(401, ipBody);
+ok(ipRes.scope === 'REJECTED', 'a static-IP refusal is REJECTED — the service answered and refused');
+ok(ipRes.cause === 'IP_NOT_WHITELISTED', 'but its CAUSE is recorded separately from a bad credential');
+ok(/Do NOT replace the token/.test(ipRes.detail),
+  'and the detail tells the operator NOT to replace a token that works');
+
+const badRes = K(401, '{"status":"error","errors":[{"message":"Invalid token used to access API"}]}');
+ok(badRes.scope === 'REJECTED' && badRes.cause === 'ACCOUNT_REFUSED',
+  'an ordinary refusal is REJECTED with a different cause — the two are never merged');
+
+const netRes = K(null, '', 'timed out after 15s');
+ok(netRes.scope === 'UNREACHABLE', 'no answer is UNREACHABLE, not REJECTED');
+
+const up = rows.find((x) => /Upstox/.test(x.name));
+if (up && up.scopes) {
+  ok(up.status === 'READY' ? up.scopes.account === 'READY' : true,
+    'the real run never reports Upstox READY while its account scope is not READY');
+}
 
 console.log(`\n${pass} assertions passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

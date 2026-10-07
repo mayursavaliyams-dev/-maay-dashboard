@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Watchlist 2940 | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,var(--panel));color:var(--text,var(--text));font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:100%}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted,var(--muted));font-size:.82rem;margin-top:3px}
+    .tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line,var(--line));margin:8px 0 0;scrollbar-width:thin}
+    .tab{padding:9px 12px;font-size:.8rem;font-weight:700;color:var(--muted,var(--muted));cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;user-select:none}
+    .tab.on{color:var(--blue);border-bottom-color:#5b8cff}
+    .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+    input,select,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
+    button{cursor:pointer;font-weight:700}
+    .note{font-size:.8rem;color:var(--warn)}
+    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;max-height:calc(100vh - 210px);background:var(--panel,var(--panel))}
+    table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--text);font-weight:700;text-align:right;padding:10px 10px;white-space:nowrap;cursor:pointer;user-select:none;border-bottom:1px solid var(--line,var(--line))}
+    th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit}
+    th:first-child{background:var(--panel);z-index:3}
+    td{padding:11px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(148,163,184,.08)}
+    tbody tr{background:var(--panel,var(--panel))} tbody tr:hover{background:var(--panel)}
+    td:first-child{font-weight:800;background:inherit} td:first-child small{color:var(--muted);font-weight:600;margin-left:6px;font-size:.68rem}
+    .up{color:var(--gain)} .dn{color:var(--loss)} .mut{color:var(--muted)}
+    .ce{color:var(--gain);font-weight:800} .pe{color:var(--loss);font-weight:800}
+    a.lk{color:inherit;text-decoration:none} a.lk u{text-decoration:underline dotted;text-underline-offset:3px} a.lk:hover{color:var(--blue)} a.lk:hover u{text-decoration:underline}
+    /* 03-10: ▲ = low → high, ▼ = high → low, each clickable on its own; the active one is blue */
+    th .ar{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:6px;line-height:.75}
+    th .ar b{font-size:.62rem;padding:1px 4px;border-radius:3px;color:var(--muted);cursor:pointer} th .ar b:hover{color:var(--text);background:var(--panel)}
+    th .ar b.on{color:var(--blue);background:rgba(91,140,255,.15)}
+    .kpi{font-size:.8rem;color:var(--muted,var(--muted))} .kpi b{color:var(--text)}
+    @media(min-width:1920px){body{font-size:17px}}
+  </style>
+</head>
+<body  data-workspace="options">
+<main>
+  <div class="top">
+    <div>
+      <h1>Watchlist 2940</h1>
+      <div class="sub">210 F&amp;O stocks · 7 strikes (ATM ±3) × CE + PE = 2940 contracts · same lists as Kite OPT01–OPT16. View only — no orders.</div>
+      <div class="sub" id="roll"></div>
+    </div>
+    <div class="kpi" id="kpi"></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="bar">
+    <input id="q" placeholder="Search symbol, e.g. HDFCBANK 720" style="width:240px">
+    <select id="side"><option value="">CE + PE</option><option value="CE">CE only</option><option value="PE">PE only</option></select>
+    <button id="ref">Refresh</button>
+    <span class="note" id="note"></span>
+  </div>
+  <div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="tb"><tr><td colspan="17" class="mut">loading…</td></tr></tbody></table></div>
+  <div class="sub" id="foot" style="margin-top:6px"></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const COLS = [
+    ['name', 'Scrip Name'], ['ltp', 'LTP'], ['chg', 'Change'], ['chgPct', 'Change %'], ['bid', 'Bid'], ['ask', 'Ask'], ['vol', 'Volume'], ['oi', 'OI'],
+    ['open', 'Open'], ['prevClose', 'Previous Close'], ['high', 'High'], ['low', 'Low'], ['ucl', 'UCL'], ['lcl', 'LCL'], ['w52h', '52 Wk High'], ['w52l', '52 Wk Low'], ['avg', 'Average Price'],
+  ];
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  let TAB = ls.get('ow_tab') || 'ALL', SORT = ls.get('ow_sort') || '', DIR = ls.get('ow_dir') === 'asc' ? 1 : -1, DATA = null, timer = null;
+  const inr = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const big = (v) => { if (v == null) return '—'; const a = Math.abs(v); return a >= 1e7 ? (v / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (v / 1e5).toFixed(2) + ' L' : Number(v).toLocaleString('en-IN'); };
+  const sgn = (v, f) => v == null ? '—' : (v > 0 ? '+' : '') + f(v);
+  function head() {
+    $('hd').innerHTML = COLS.map(([k, t]) => `<th data-k="${k}" class="${SORT === k ? 's' : ''}">${esc(t)}<span class="ar"><b data-d="1" title="Low → high" class="${SORT === k && DIR > 0 ? 'on' : ''}">▲</b><b data-d="-1" title="High → low" class="${SORT === k && DIR < 0 ? 'on' : ''}">▼</b></span></th>`).join('');
+    const setSort = (k, d) => { SORT = k; DIR = d; ls.set('ow_sort', SORT); ls.set('ow_dir', DIR > 0 ? 'asc' : 'desc'); head(); draw(); };
+    [...$('hd').children].forEach((th) => th.onclick = (e) => {
+      const k = th.dataset.k, arrow = e.target.closest('b[data-d]');
+      if (arrow) return setSort(k, Number(arrow.dataset.d));                                  // ▲ / ▼ clicked: that order
+      if (SORT === k) setSort(k, -DIR); else setSort(k, k === 'name' ? 1 : -1);              // the name clicked: flip
+    });
+  }
+  function tabs(lists) {
+    const all = [['ALL', 'ALL 2940'], ['COMMON', 'COMMON'], ...lists.map((l, i) => [l, 'OPT' + String(l).slice(0, 2) + ' ' + String(l).slice(3)])];   // ALL 2940 first (owner, 02-10)
+    if (!all.some(([k]) => k === TAB)) TAB = 'ALL';
+    $('tabs').innerHTML = all.map(([k, t]) => `<div class="tab ${k === TAB ? 'on' : ''}" data-k="${esc(k)}">${esc(t)}</div>`).join('');
+    [...$('tabs').children].forEach((d) => d.onclick = () => { TAB = d.dataset.k; ls.set('ow_tab', TAB); load(); });
+  }
+  function draw() {
+    if (!DATA) return;
+    const q = $('q').value.trim().toUpperCase().split(/\s+/).filter(Boolean), side = $('side').value;
+    let rows = DATA.rows.filter((r) => (!side || r.type === side || r.kind === 'STOCK') && q.every((w) => r.name.toUpperCase().includes(w)));
+    if (SORT) rows = rows.slice().sort((a, b) => { const x = a[SORT], y = b[SORT]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * DIR; });
+    $('tb').innerHTML = rows.map((r) => {
+      const c = r.chg == null ? 'mut' : r.chg > 0 ? 'up' : r.chg < 0 ? 'dn' : '';
+      /* 02-10: the name / strike opens that exact contract on the Any Chart page (new tab) */
+      const href = r.kind === 'STOCK' ? `/chart-any.html?q=${encodeURIComponent(r.sym)}` : `/chart-any.html?q=${encodeURIComponent(r.sym)}&type=${r.type}${r.expiry ? '&expiry=' + encodeURIComponent(r.expiry) : ''}&strike=${encodeURIComponent(r.strike)}`;
+      const nm = r.kind === 'STOCK' ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.name)}</a><small>NSE</small>` : `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.sym)} <span class="mut">${esc(r.name.split(' ')[1])}</span> <u>${esc(r.strike)}</u> <span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.type)}</span></a><small>NFO</small>`;
+      return `<tr><td>${nm}</td><td class="${c}">${inr(r.ltp)}${r.chg > 0 ? ' ▲' : r.chg < 0 ? ' ▼' : ''}</td><td class="${c}">${sgn(r.chg, inr)}</td><td class="${c}">${r.chgPct == null ? '—' : sgn(r.chgPct, (v) => v.toFixed(2)) + '%'}</td>
+        <td>${inr(r.bid)}</td><td>${inr(r.ask)}</td><td>${big(r.vol)}</td><td>${big(r.oi)}</td><td>${inr(r.open)}</td><td>${inr(r.prevClose)}</td><td>${inr(r.high)}</td><td>${inr(r.low)}</td>
+        <td>${inr(r.ucl)}</td><td>${inr(r.lcl)}</td><td>${inr(r.w52h)}</td><td>${inr(r.w52l)}</td><td>${inr(r.avg)}</td></tr>`;
+    }).join('') || `<tr><td colspan="17" class="mut">${DATA.rows.length ? 'no row matches the search' : 'no prices yet — the lists load when the market day starts'}</td></tr>`;
+    $('foot').textContent = `${rows.length} rows shown · ${DATA.missing}`;
+  }
+  async function load() {
+    clearTimeout(timer);
+    let j; try { j = await (await fetch('/api/opt-watch?list=' + encodeURIComponent(TAB), { cache: 'no-store' })).json(); } catch (e) { $('note').textContent = 'bot not reachable'; timer = setTimeout(load, 15000); return; }
+    if (!j.ok) { $('note').textContent = j.error || 'error'; timer = setTimeout(load, 15000); return; }
+    DATA = j; tabs(j.lists || []);
+    $('note').textContent = j.note || '';
+    $('kpi').innerHTML = `<b>${j.counts.stocks}</b> stocks · <b>${j.counts.contracts}</b> contracts · <b>${j.counts.priced}</b> priced · ${j.source === 'live' ? '<span class="up">● live</span>' : '<span class="mut">● ' + esc(j.source) + '</span>'}`;
+    draw();
+    timer = setTimeout(load, j.source === 'live' ? 3000 : 60000);
+  }
+  $('q').oninput = draw; $('side').onchange = draw; $('ref').onclick = load;
+  head(); load();
+  /* 03-10: which expiry the list is on, and when it rolls to the next one by itself */
+  fetch('/api/expiry-roll', { cache: 'no-store' }).then((r) => r.json()).then((x) => {
+    if (!x || !x.expiry) return;
+    const d = (s) => s ? s.slice(8, 10) + '-' + s.slice(5, 7) + '-' + s.slice(0, 4) : '';
+    $('roll').innerHTML = `Expiry <b>${esc(d(x.expiry))}</b>${x.sessionsLeft != null ? ` · ${x.sessionsLeft} session(s) left before expiry day` : ''} · rolls to the next expiry by itself on the expiry day after 17:30 (NSE closing prices, ATM ±3)${x.lastRoll ? ` · last roll ${esc(x.lastRoll.from)} → ${esc(x.lastRoll.to)}` : ''}${x.lastError ? ` · <span class="note">${esc(x.lastError)}</span>` : ''}`;
+  }).catch(() => {});
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

@@ -61,6 +61,10 @@ const GOVERNED = Object.freeze({
   // 2026-07: the unified open-position book and the H/L data-verification engine.
   'positions-book':         { suite: 'positions-book.test.js',         kind: 'new' },
   'hl-verify':              { suite: 'hl-verify.test.js',              kind: 'new' },
+  // 2026-09: the EMA 9/21 CE/PE scanner, one suite per step.
+  'ema-scanner':            { suite: 'ema-scanner.test.js',            kind: 'new' },
+  'ema-scanner-signals':    { suite: 'ema-scanner-signals.test.js',    kind: 'new' },
+  'ema-scanner-live':       { suite: 'ema-scanner-live.test.js',       kind: 'new' },
 });
 
 const markersIn = (file) => {

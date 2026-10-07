@@ -1,0 +1,5 @@
+# research/ — Python analysis over bt-data/ and data/. Not used by the Node bot.
+# The root requirements.txt pins pandas<3.0 for the API; frames.py works on both.
+pandas>=2.2
+numpy>=2.0
+pytest>=8.0

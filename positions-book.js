@@ -75,6 +75,7 @@ function row(engine, inst, structure, legs, extra = {}) {
     entryAt: extra.entryAt != null ? extra.entryAt : null,
     entryPx,
     mtm: num(extra.mtm),          // null when the engine does not publish one
+    mtmUnit: extra.mtmUnit || 'premium',
     pnl: num(extra.pnl),          // null when unknown — NEVER 0
     note: extra.note || '',
   };
@@ -128,6 +129,25 @@ function fromBounce(status) {
     }));
 }
 
+// buylow publishes `open`, with `openedAt`, `last`, qty and the actual entry
+// lot. It reports rupee P&L only at exit; reading its last premium as P&L would
+// confuse points with money. Orphans remain in `open` and must remain exposure,
+// but their historical mark is unusable while the engine cannot find the leg.
+function fromBuyLow(status) {
+  if (status && status.openCorrupt) throw new Error('buylow open ledger is unreadable');
+  if (!status || !Array.isArray(status.open)) throw new Error('buylow open book is unavailable');
+  const orphans = arr(status.orphans);
+  return status.open.map(p => {
+    const orphan = orphans.find(o => o && o.inst === p.inst && num(o.strike) === num(p.strike) && o.type === p.type);
+    const mark = orphan ? null : p.last;
+    return row('buylow', p.inst, 'LONG_OPTION', [leg('BUY', p.type, p.strike, p.entry, mark)], {
+      qty: p.qty, lot: p.lot, entryAt: p.openedAt, entryPx: p.entry,
+      mtm: mark, pnl: orphan ? null : p.pnl,
+      note: orphan ? `ORPHANED: ${orphan.reason || 'contract missing from live chain'}` : p.rule || '',
+    });
+  });
+}
+
 // gamma-blast-engine: { openPositions: [{ inst, side, strike, entry, qty, lot }] }
 function fromGammaBlast(status) {
   return arr(status && status.openPositions).map((p) =>
@@ -158,6 +178,7 @@ function fromSignalPaper(status) {
       entryAt: p.entryAt,
       entryPx: p.entryNet,             // `credit` is a boolean here, NOT a price
       mtm: p.mtm,
+      mtmUnit: 'rupees',
       pnl: p.mtm,                      // ◀── `mtm` IS the rupee P&L on this engine. Verified live.
       note: p.pnlPts != null ? `${p.pnlPts} pts` : '',
     }));
@@ -269,6 +290,7 @@ function fromTrendRide(status) {
 const ADAPTERS = {
   strangle: fromStrangle,
   bounce: fromBounce,
+  buylow: fromBuyLow,
   'gamma-blast': fromGammaBlast,
   'signal-paper': fromSignalPaper,
   'ai-agents': fromAgents,
@@ -339,5 +361,5 @@ function build(sources = {}) {
   return { positions, byEngine, byInstrument, totals, unavailable };
 }
 
-module.exports = { build, ADAPTERS, fromStrangle, fromBounce, fromGammaBlast, fromSignalPaper,
+module.exports = { build, ADAPTERS, fromStrangle, fromBounce, fromBuyLow, fromGammaBlast, fromSignalPaper,
   fromAgents, fromLongOption, fromPopSeller, fromTrendRide };

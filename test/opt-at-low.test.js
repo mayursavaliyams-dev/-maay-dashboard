@@ -277,8 +277,13 @@ console.log('opt-at-low');
     'each tracked row can carry paper outcome status');
   ok(/FINAL_TARGET/.test(SRV) && /TARGET2/.test(SRV) && /TARGET1/.test(SRV) && /STOP_OR_FAILED_LOW/.test(SRV),
     'outcomes distinguish target progress from stop/failed-low');
-  ok(/slice\(-1000\)/.test(SRV) && /paperOnly:\s*true/.test(SRV),
-    'the outcome ledger is bounded and explicitly paper-only');
+  /* The bound changed on 2026-09-15 (docs/150 #46): `slice(-1000)` kept 1,000
+     rows, which spanned TWO days, so the calibration table could never reach the
+     30 days it needs. It is now bounded by DAYS (last 45) with a 20,000-row hard
+     ceiling. The property this assertion guards — bounded, and paper-only — is
+     unchanged; only the shape of the bound is. */
+  ok(/\.slice\(-45\)/.test(SRV) && /\.slice\(-20000\)/.test(SRV) && /paperOnly:\s*true/.test(SRV),
+    'the outcome ledger is bounded (45 days, 20,000-row ceiling) and explicitly paper-only');
   const resolve = ({ last, sp, retestStatus }) => {
     if (retestStatus === 'FAILED_LOW' || (sp.stop != null && last <= sp.stop)) return 'STOP_OR_FAILED_LOW';
     if (sp.finalTarget != null && last >= sp.finalTarget) return 'FINAL_TARGET';

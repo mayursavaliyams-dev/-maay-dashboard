@@ -35,7 +35,7 @@ html, body { background:var(--bg-wash); color: var(--text); font-family: 'Segoe 
 }
 .sig-call { background: rgba(0,230,118,.15); color: var(--green); border: 1px solid rgba(0,230,118,.3); }
 .sig-put  { background: rgba(255,68,68,.15);  color: var(--red);   border: 1px solid rgba(255,68,68,.3); }
-.sig-wait { background: rgba(74,74,106,.2);   color: var(--muted); border: 1px solid #333; }
+.sig-wait { background:rgba(74,74,106,.2);   color:var(--muted); border:1px solid var(--line); }
 
 .refresh-btn {
   padding: 4px 12px; border-radius: 5px; font-size: .72rem; font-weight: 700;
@@ -64,7 +64,7 @@ html, body { background:var(--bg-wash); color: var(--text); font-family: 'Segoe 
 .si-val { font-size: .88rem; font-weight: 700; }
 
 /* OI BAR */
-.oi-bar-wrap { width: 40px; height: 6px; background: #111; border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 4px; }
+.oi-bar-wrap { width: 40px; height: 6px; background:var(--panel); border-radius: 99px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 4px; }
 .oi-bar-fill { height: 100%; border-radius: 99px; }
 
 /* CHAIN TABLE */
@@ -112,9 +112,9 @@ td.strike {
   position: relative;
 }
 td.strike.atm {
-  background: #1a1400 !important; color: #fff !important;
-  border-left: 2px solid var(--yellow) !important;
-  border-right: 2px solid var(--yellow) !important;
+  background:var(--amber-dim) !important; color:var(--text) !important;
+  border-left:2px solid var(--yellow) !important;
+  border-right:2px solid var(--yellow) !important;
 }
 td.strike.atm::after { content: " ★"; color: var(--yellow); font-size: .7rem; }
 
@@ -169,7 +169,7 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 99px; }
+::-webkit-scrollbar-thumb { background:var(--panel); border-radius: 99px; }
   /* AG-ROOT-SCALE — measured, not guessed. On the owner's 2560px panel the dominant text
      on this page rendered far below a comfortable reading size; rem here drives
      font-size only, so lifting the root enlarges the type without moving a box.
@@ -178,7 +178,7 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
   @media (min-width:2400px){ html{ font-size:21px; } }
 </style>
 </head>
-<body>
+<body  data-workspace="options">
 
 <!-- TOP BAR -->
 <div class="topbar">
@@ -199,7 +199,7 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
   <div class="tb-chip"><div class="tb-lbl">Confidence</div><div class="tb-val" id="tbConf" style="color:var(--yellow)">--</div></div>
   <button class="refresh-btn" id="refreshBtn" onclick="loadChain()">⟳ Refresh</button>
   <div class="last-upd" id="lastUpd">--</div>
-  
+
 </div>
 
 <!-- SUMMARY STRIP -->
@@ -249,6 +249,7 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
 </div><!-- chain-side -->
 
 </div><!-- main-layout -->
+<script src="/js/links.js"></script>
 
 <script>
   // ── CHAIN STATE ─────────────────────────────────────────────
@@ -399,7 +400,7 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
         </td>
         <td class="${isItmCe ? 'ce-itm' : 'ce'} ${ivCls(ceIV)}">${ceIV ? ceIV.toFixed(1)+'%' : '--'}</td>
 
-        <td class="strike ${isATM ? 'atm' : ''}">${fmtN(s.strike)}</td>
+        <td class="strike ${isATM ? 'atm' : ''}">${window.agLinks ? agLinks.strike(activeInst, s.strike, null, { text: fmtN(s.strike) }) : fmtN(s.strike)}</td>
 
         <td class="${isItmPe ? 'pe-itm' : 'pe'} ${ivCls(peIV)}">${peIV ? peIV.toFixed(1)+'%' : '--'}</td>
         <td class="${isItmPe ? 'pe-itm' : 'pe'}">
@@ -516,7 +517,8 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
   // Refresh the ordered live snapshot every five seconds.
   loadChain();
   autoTimer = setInterval(loadChain, CHAIN_REFRESH_MS);
+window.agLinks && agLinks.applyInstFromUrl({ click: i => `.inst-tab[data-inst="${i}"]` });   // /heatmap.html?inst=BANKNIFTY
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

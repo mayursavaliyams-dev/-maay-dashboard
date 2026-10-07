@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ORB Scanner 3-min | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1680px;margin:0 auto;padding:18px 14px 42px}
+    h1{margin:0;font-size:1.4rem;font-weight:950}
+    h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 9px;font-weight:900}
+    .sub{margin-top:5px;color:var(--muted);font-size:.84rem;max-width:115ch;line-height:1.55}
+    .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+    button,input,select{border:1px solid rgba(91,156,255,.34);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;padding:6px 11px;font-weight:700;font-family:inherit;font-size:.82rem}
+    button{cursor:pointer}
+    .sum{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 12px}
+    .k{font-size:.64rem;color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:.06em}
+    .v{font-size:1rem;font-weight:900;margin-top:2px;font-family:ui-monospace,Menlo,monospace}
+    .up{color:var(--green)}.dn{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
+    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+    table{width:100%;border-collapse:collapse;font-size:.8rem}
+    th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{font-size:.64rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:900;white-space:nowrap}
+    td.n{text-align:right;font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+    .st{display:inline-block;font-weight:900;border-radius:6px;padding:2px 8px;font-size:.74rem}
+    .st.m{background:rgba(34,197,94,.2);color:var(--green)}.st.s{background:rgba(91,156,255,.16);color:var(--blue)}.st.c{background:rgba(255,77,109,.18);color:var(--red)}.st.w{background:rgba(234,179,8,.18);color:var(--amber)}
+    .alert{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:5px 0}
+    .note{font-size:.74rem;color:var(--muted);line-height:1.55;margin-top:8px}
+    details summary{cursor:pointer;color:var(--blue);font-size:.74rem}
+    a{color:var(--blue)}
+    .tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+    .tabs button.on{background:#1d4ed8;border-color:#60a5fa}
+    .hide{display:none}
+    tr.above td{background:rgba(34,197,94,.07)} tr.below td{background:rgba(255,77,109,.06)}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+    #oo_tbl td,#st_tbl td,#st_near td{padding:4px 7px}
+    canvas#st_chart{width:100%;height:340px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+    .pill{display:inline-block;border-radius:5px;padding:1px 6px;font-size:.7rem;font-weight:900}
+    .pill.ok{background:rgba(34,197,94,.2);color:var(--green)}.pill.bad{background:rgba(255,77,109,.2);color:var(--red)}.pill.pend{background:rgba(234,179,8,.18);color:var(--amber)}
+  </style>
+</head>
+<body >
+<main>
+  <div class="tabs"><button data-tab="stock" class="on">Stock ORB</button><button data-tab="oo">Option ORB (1260)</button><button data-tab="st">ORB + EMA + ST (2X)</button><button data-tab="ex">EMA Cross 5m</button><button data-tab="x9">EMA 9×21 Cross</button><button data-tab="bt">BTST 15:05</button><button data-tab="gm">Global Market</button><span class="note" id="hl_bar" style="margin-left:auto"></span></div>
+  <section id="tab-stock">
+  <div class="top">
+    <div>
+      <h1>Opening range scanner</h1>
+      <div class="sub">બધા F&amp;O સ્ટોક, 3 મિનિટની candle. ORB = 09:15–09:18 candle. <b>CALL BUY</b> = close ORB High ઉપર + volume spike (છેલ્લી 20 candle ની સરેરાશ કરતાં 1.5 ગણું) + close EMA20 ઉપર + EMA9 &gt; EMA20. <b>PUT BUY</b> = close ORB Low નીચે + volume spike + close EMA20 નીચે + EMA9 &lt; EMA20. 09:18–14:30, દરેક સ્ટોકમાં દરેક બાજુ દિવસમાં એક જ. ઓપ્શન: ATM (અથવા 1 ITM), ચાલુ expiry (2 દિવસ કે ઓછા બાકી હોય તો આવતી). રકમ = premium × NSE lot. 15:15 એ બંધ. <b>ફક્ત કાગળ પર — કોઈ ઓર્ડર નથી, કોઈ ખરીદ/વેચાણ સલાહ નથી.</b></div>
+    </div>
+    <div>
+      <input type="date" id="day"> <button id="load">જુઓ</button>
+      <label class="muted" style="font-size:.78rem"><input type="checkbox" id="snd" checked style="padding:0"> CALL/PUT signal પર અવાજ</label>
+    </div>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="note" id="st"></div>
+  <div class="sum" id="setbar" style="align-items:flex-end">
+    <label class="card"><div class="k">મૂડી ₹</div><input id="s_capital" type="number" style="width:120px"></label>
+    <label class="card"><div class="k">Option SL %</div><input id="s_slPct" type="number" style="width:70px"></label>
+    <label class="card"><div class="k">Option Target %</div><input id="s_tgtPct" type="number" style="width:70px"></label>
+    <label class="card"><div class="k">Strike</div><select id="s_strike"><option>ATM</option><option value="1ITM">1 ITM</option></select></label>
+    <label class="card"><div class="k">આવતી expiry જો બાકી દિવસ ≤</div><input id="s_nextExpiryIfDaysLeft" type="number" style="width:60px"></label>
+    <button id="saveSet">સાચવો</button> <span class="note" id="setMsg"></span>
+  </div>
+
+  <h2 style="margin-top:14px">⚠ Traps — ORB signal closed back inside the opening range</h2>
+  <div class="note" id="trapRule"></div>
+  <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Stock</th><th>Signal</th><th>Signal time</th><th>Trap</th><th>Closed at</th><th>ORB level</th><th>Candles after</th><th>Trap vol ×</th><th>Watch</th></tr></thead><tbody id="traps"></tbody></table></div>
+  <h2 style="margin-top:14px">🪤 Trap watch list — every F&amp;O stock's ORB break, trap and re-break today</h2>
+  <div class="sum" id="tzCard"></div>
+  <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Stock</th><th>Kind</th><th>Watch</th><th>Close</th><th>ORB level</th><th>Candles</th><th>Vol ×</th><th>Up 60m %</th><th>Down 60m %</th><th>What the 6 months said</th><th>Sent</th></tr></thead><tbody id="tz"></tbody></table></div>
+  <h2 style="margin-top:14px">⚡ Fast alerts — NOT CONFIRMED until the candle closes</h2>
+  <div class="note" id="fastRule"></div>
+  <div class="sum" id="fastCard"></div>
+  <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Stock</th><th>Side</th><th>Price</th><th>ORB level</th><th>Volume so far ×</th><th>Candle closes</th><th>Seconds early</th><th>Status</th></tr></thead><tbody id="fast"></tbody></table></div>
+  <h2>1. CALL BUY</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Stock</th><th>Time</th><th>Spot</th><th>Strike</th><th>Expiry</th><th>Premium</th><th>Lot</th><th>1 lot ₹</th><th>Lots</th><th>Total ₹</th><th>SL ₹ (loss)</th><th>Target ₹ (profit)</th><th>Vol x</th><th>News score</th><th>+/−</th><th>Strength</th><th>Spot SL</th><th>પછી (spot, કાગળ પર)</th></tr></thead><tbody id="ce"></tbody></table></div>
+
+  <h2>2. PUT BUY</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Stock</th><th>Time</th><th>Spot</th><th>Strike</th><th>Expiry</th><th>Premium</th><th>Lot</th><th>1 lot ₹</th><th>Lots</th><th>Total ₹</th><th>SL ₹ (loss)</th><th>Target ₹ (profit)</th><th>Vol x</th><th>News score</th><th>+/−</th><th>Strength</th><th>Spot SL</th><th>પછી (spot, કાગળ પર)</th></tr></thead><tbody id="pe"></tbody></table></div>
+
+  <h2>3. Volume spike</h2>
+  <div class="tw"><table class="sortable"><thead><tr><th>Stock</th><th>Time</th><th>Vol ratio</th><th>News (એક લીટી)</th><th>Score</th><th>+/−</th><th>Before/After</th><th>Signal?</th><th>Strength</th></tr></thead><tbody id="spk"></tbody></table></div>
+
+  <h2>4. સમાચાર મળ્યા નથી</h2>
+  <div id="none" class="note"></div>
+
+  <h2>5. Alert</h2>
+  <div id="alerts"></div>
+
+  <h2>6. જૂના દિવસો પર ચકાસણી (study)</h2>
+  <div class="note" id="studyInfo">—</div>
+  <div class="tw"><table class="sortable"><thead><tr><th>Spike ≥</th><th>છેલ્લો સમય</th><th>બાજુ</th><th>Signals</th><th>Spot સરેરાશ R</th><th>Spot Target %</th><th>Spot SL %</th><th>Option: સંખ્યા</th><th>Option સરેરાશ %</th><th>Option જીત %</th><th>લિક્વિડ: સંખ્યા</th><th>લિક્વિડ સરેરાશ %</th><th>લિક્વિડ જીત %</th></tr></thead><tbody id="study"></tbody></table></div>
+
+  <h2>ચલાવી ન શકાયા</h2>
+  <div id="failed" class="note"></div>
+  <div class="note">News score (1–10) અને દિશા <b>આ અંદાજ છે, ખાતરી નથી.</b> સમાચાર બોટના પોતાના sources માંથી: NSE filings (RSS + announcements), media feeds, NSE bulk/block deals, F&amp;O ban list, Business Standard broker reports, એક જ sector ના 3+ સ્ટોકમાં સાથે spike. વેબ પર શોધ (Moneycontrol, ET વગેરે), BSE filings અને SEBI/RBI/USFDA સાઇટ બોટ અંદરથી તપાસાતી નથી.</div>
+  </section>
+
+  <section id="tab-oo" class="hide">
+    <h1>Option ORB — ATM / ITM1 / OTM1 × CE / PE, all F&amp;O stocks (indices off — stocks are the focus)</h1>
+    <div class="sub">Rule: a 3-min candle of the option PREMIUM closes above its 09:15–09:18 high, volume ≥ volX × average → BUY. SL = premium ORB low, target 2R. One signal per contract per day. Prices every 2 s (Dhan live feed). ORB marked * is from live samples until Dhan's exact candles confirm it. Scanner only — not advice.</div>
+    <div class="sum" id="oo_sum"></div>
+    <div class="note" id="oo_st"></div>
+    <h2>Signals</h2>
+    <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Stock</th><th>Contract</th><th>Tag</th><th>Entry</th><th>ORB H / L</th><th>SL</th><th>Target</th><th>Vol ×</th><th>Bid / Ask</th><th>Spread</th><th>Lots</th><th>₹ total</th><th>₹ loss at SL</th><th>Check</th><th>Outcome</th></tr></thead><tbody id="oo_sig"></tbody></table></div>
+    <h2>All contracts (live)</h2>
+    <div class="filters">
+      <select id="oo_type"><option value="">CE + PE</option><option>CE</option><option>PE</option></select>
+      <select id="oo_tag"><option value="">All tags</option><option>ATM</option><option value="ITM">ITM</option><option value="OTM">OTM</option></select>
+      <label class="muted"><input type="checkbox" id="oo_above" style="padding:0"> Above ORB only</label>
+      <label class="muted"><input type="checkbox" id="oo_sigonly" style="padding:0"> Signals only</label>
+      <input id="oo_q" placeholder="Search stock" style="width:140px">
+      <button id="oo_csv">CSV</button> <span class="note" id="oo_n"></span>
+    </div>
+    <div class="tw"><table class="sortable" id="oo_tbl"><thead><tr><th>Stock</th><th>Contract</th><th>Tag</th><th>LTP</th><th>Chg %</th><th>ORB H</th><th>ORB L</th><th>vs ORB H</th><th>Volume</th><th>Vol ×</th><th>Bid</th><th>Ask</th><th>OI</th><th>Signal</th><th>Lot</th><th>Age s</th></tr></thead><tbody id="oo_rows"></tbody></table></div>
+  </section>
+
+  <section id="tab-st" class="hide">
+    <h1>ORB + EMA 9 / 21 / 50 / 200 + Supertrend (10,3) — "2X"</h1>
+    <div class="sub">All on the option premium's 3-min chart, on the SAME closed candle, the first time today: close &gt; ORB high, &gt; EMA9, &gt; EMA21 (EMA9 &gt; EMA21), &gt; EMA50, &gt; EMA200 and the stock agrees with its own EMA200 (CE above, PE below), Supertrend UP, volume ≥ 1.5×, 09:21–14:30. SL = max(EMA50, ORB low), trail = Supertrend, T1 = 1R, target = 2 × entry. EMA200 needs 200 candles of history — a contract without enough shows "—" and gets no signal. Scanner only — not advice; 2X is a target, not a promise.</div>
+    <div class="sum" id="st_sum"></div>
+    <div class="note" id="st_st"></div>
+    <div class="filters"><label class="muted"><input type="checkbox" id="st_star" style="padding:0"> ⭐ only</label><label class="muted"><input type="checkbox" id="st_snd" checked style="padding:0"> Beep on new signal</label><button id="st_csv">CSV</button><button id="st_study">Run study (10 days)</button><span class="note" id="st_studymsg"></span></div>
+    <h2>Signals</h2>
+    <div class="tw"><table class="sortable" id="st_tbl"><thead><tr><th>⭐</th><th>Time</th><th>Stock</th><th>Contract</th><th>Tag</th><th>Entry</th><th>Live ask</th><th>SL</th><th>Trail</th><th>T1</th><th>2X</th><th>Risk %</th><th>Lots</th><th>₹ risk</th><th>₹ at 2X</th><th>Vol ×</th><th>Spread</th><th>Score</th><th>Delay s</th><th>Check</th><th>Outcome</th></tr></thead><tbody id="st_rows"></tbody></table></div>
+    <h2>Chart</h2>
+    <div class="note" id="st_chartname">Click a signal or a "near" row.</div>
+    <canvas id="st_chart" width="1400" height="340"></canvas>
+    <div class="note"><span style="color:var(--amber)">EMA9</span> · <span style="color:var(--blue)">EMA21</span> · <span style="color:var(--blue)">EMA50</span> · <span style="color:var(--red)">EMA200</span> · <span style="color:var(--green)">Supertrend</span> · ORB dashed · entry / SL / 2X lines</div>
+    <h2>Near (5 of 6 price conditions)</h2>
+    <div class="tw"><table class="sortable" id="st_near"><thead><tr><th>Stock</th><th>Contract</th><th>Tag</th><th>LTP</th><th>Have</th><th>Missing</th></tr></thead><tbody id="st_nrows"></tbody></table></div>
+    <h2>Study</h2>
+    <div class="tw"><table class="sortable"><thead><tr><th>Variant</th><th>Group</th><th>Signals</th><th>T1 %</th><th>2X %</th><th>SL %</th><th>Avg R</th><th>Median min to 2X</th></tr></thead><tbody id="st_studyrows"></tbody></table></div>
+    <div class="note" id="st_studynotes"></div>
+  </section>
+  <section id="tab-ex" class="hide">
+    <h1>EMA 9 / 21 / 50 Cross — 5-min, 210 stocks + 2940 watchlist contracts</h1>
+    <div class="sub">Alert when a CLOSED 5-min candle turns EMA9 &gt; EMA21 &gt; EMA50 with close &gt; EMA50, and the candle before did not (a new alignment: EMA9 crossing 21, EMA21 crossing 50, or price crossing 50). BUY side only. Prices every 3 s (Dhan live feed); EMAs need history — an instrument with less than 100 candles shows no alert. "History" rows were found in Dhan's candles after a late start (no beep). Scanner only — not advice.</div>
+    <div class="sum" id="ex_sum"></div>
+    <div class="note" id="ex_st"></div>
+    <h3 style="margin:10px 0 4px">Stock alerts — one per stock per side per 60 min, 09:30–15:00 (CALL / PUT / WAIT)</h3>
+    <div class="note" id="ex_sa_rule"></div>
+    <div class="sum" id="ex_sa_card"></div>
+    <div class="tw"><table class="sortable" id="ex_sa_tbl"><thead><tr><th>Time</th><th>Stock</th><th>Score</th><th>+/−</th><th>Side</th><th>Close</th><th>Vol ×</th><th>Contracts aligned</th><th>Day %</th><th>LTP now</th><th>Since alert %</th><th>+15m %</th><th>+30m %</th><th>+60m %</th><th>Lag s</th><th>Telegram</th><th>Why</th></tr></thead><tbody id="ex_sa_rows"></tbody></table></div>
+    <h3 style="margin:12px 0 4px">🪤 OI / writer traps — price beyond the biggest-OI strike while that OI falls (short-covering)</h3>
+    <div class="note" id="ex_wt_rule"></div>
+    <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Stock</th><th>Trap</th><th>Score</th><th>+/−</th><th>Side</th><th>Wall strike</th><th>OI open → now</th><th>OI %</th><th>Close</th><th>LTP now</th><th>+15m %</th><th>+30m %</th><th>+60m %</th><th>Telegram</th></tr></thead><tbody id="ex_wt_rows"></tbody></table></div>
+    <h3 style="margin:12px 0 4px">⚡ Fast alerts — EMA trigger price passed during the candle (NOT CONFIRMED until it closes)</h3>
+    <div class="note" id="ex_fa_rule"></div>
+    <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Stock</th><th>Side</th><th>Trigger</th><th>Price</th><th>Candle closes</th><th>Seconds early</th><th>Status</th><th>Close at candle</th></tr></thead><tbody id="ex_fa_rows"></tbody></table></div>
+    <h3 style="margin:12px 0 4px">Raw alignments (every stock and contract, BUY side) — data only, no alert</h3>
+    <div class="filters">
+      <select id="ex_kind"><option value="">Stock + CE + PE</option><option value="STOCK">Stock</option><option>CE</option><option>PE</option></select>
+      <select id="ex_list"><option value="">All watchlists</option></select>
+      <input id="ex_q" placeholder="Search stock" style="width:140px">
+      <label class="muted"><input type="checkbox" id="ex_live" style="padding:0"> Live only (hide history)</label>
+      <label class="muted"><input type="checkbox" id="ex_still" style="padding:0"> Still aligned only</label>
+      <label class="muted"><input type="checkbox" id="ex_snd" checked style="padding:0"> Beep on new alert</label>
+      <button id="ex_csv">CSV</button> <span class="note" id="ex_n"></span>
+    </div>
+    <div class="tw"><table class="sortable" id="ex_tbl"><thead><tr><th>Time</th><th>Stock</th><th>Contract</th><th>Watchlist</th><th>Close</th><th>EMA9</th><th>EMA21</th><th>EMA50</th><th>Crossed</th><th>LTP now</th><th>Since alert</th><th>Still aligned</th><th>Source</th></tr></thead><tbody id="ex_rows"></tbody></table></div>
+  </section>
+  <section id="tab-x9" class="hide">
+    <h1>EMA 9 × 21 Cross — exact cross candle, stock options, 5-min</h1>
+    <div class="sub">BUY CROSS when the previous closed candle had EMA9 ≤ EMA21 and this one has EMA9 &gt; EMA21; SELL CROSS the other way. One cross = one alert, marked on the cross candle itself, with a photo. EMAs from CLOSE only; no signal until 105 candles of history. Alert only — no orders.</div>
+    <div class="sum" id="x9_sum"></div>
+    <div class="note" id="x9_st"></div>
+    <div class="filters">
+      <label class="muted">Mode <select id="x9_mode"><option>CONFIRMED</option><option>LIVE</option></select></label>
+      <label class="muted">Pair <select id="x9_pair"><option>9x21</option><option>9x50</option><option>21x50</option><option>50x80</option><option>50x200</option><option>80x200</option></select></label>
+      <label class="muted">Universe <select id="x9_uni"><option value="custom">Custom watchlist</option><option value="all">All 2940 contracts</option></select></label>
+      <input id="x9_watch" placeholder="RELIANCE, SBIN (ATM CE+PE)" style="width:230px">
+      <button id="x9_save">Save settings</button>
+      <label class="muted"><input type="checkbox" id="x9_snd" checked style="padding:0"> Beep</label>
+      <button id="x9_notif">Desktop notification</button>
+      <span class="note" id="x9_msg"></span>
+    </div>
+    <h2>Main contracts (custom watch — long history, automatic photo)</h2>
+    <div class="tw"><table class="sortable"><thead><tr><th>Contract</th><th>LTP</th><th>Candles</th><th>EMA9</th><th>EMA21</th><th>EMA50</th><th>EMA100</th><th>EMA200</th><th>Now</th><th>Trend</th><th>Last candle</th><th>Last cross</th><th>Live warning</th><th>Why no signal</th><th></th></tr></thead><tbody id="x9_w"></tbody></table></div>
+    <h2>Signals today (newest first)</h2>
+    <div class="filters"><select id="x9_fdir"><option value="">BUY + SELL</option><option>BUY</option><option>SELL</option></select><select id="x9_fst"><option value="CONFIRMED">Right signals (alerted)</option><option value="WEAK">Weak crosses (not alerted)</option><option value="">All</option><option value="HISTORY">History only</option></select><select id="x9_fres"><option value="">Any result</option><option>SUCCESS</option><option>FAILED</option><option>RUNNING</option><option>OPEN</option></select>
+      <select id="x9_fmin"><option value="1">Any score</option><option value="5">Score 5+</option><option value="6" selected>Score 6+ (CALL/PUT)</option><option value="7">Score 7+</option><option value="8">Score 8+</option></select>
+      <select id="x9_fsort"><option value="score">Strongest first</option><option value="time">Newest first</option></select>
+      <select id="x9_fday" title="Saved days — old signals stay saved"><option value="">Today</option></select><input id="x9_fq" placeholder="Stock" style="width:120px"><label class="muted"><input type="checkbox" id="x9_falign" style="padding:0"> Trend agrees with the cross</label><span class="note" id="x9_fn"></span></div>
+    <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Contract</th><th>Price</th><th>TF</th><th>Pair</th><th>Cross</th><th>Score</th><th>+/−</th><th>Side</th><th>EMA9</th><th>EMA21</th><th>EMA50</th><th>EMA100</th><th>EMA200</th><th>Trend</th><th>Vol ×</th><th>Provider</th><th>Photo</th><th>Status</th><th>Result</th><th>Latency</th></tr></thead><tbody id="x9_sig"></tbody></table></div>
+    <h2>Chart</h2>
+    <div class="note" id="x9_cname">Click a signal, a watched contract or a search result.</div>
+    <canvas id="x9_chart" width="1400" height="420" style="width:100%;height:420px;background:var(--panel);border:1px solid var(--line);border-radius:10px"></canvas>
+    <div class="note"><span style="color:var(--blue)">EMA9</span> · <span style="color:var(--amber)">EMA21</span> · <span style="color:var(--green)">EMA50</span> · <span style="color:var(--red)">EMA80</span> · <span style="color:var(--amber)">EMA200</span> · ▲ BUY / ▼ SELL (solid = confirmed alert, outline = history / not alerted) · red circle = the cross point</div>
+    <div class="alert" id="x9_proof" style="display:none"></div>
+    <h2>Search</h2>
+    <div class="filters"><input id="x9_q" placeholder="RELIANCE, SBIN, TCS…" style="width:200px"><button id="x9_go">Search</button><span class="note" id="x9_qn"></span></div>
+    <div class="tw"><table class="sortable"><thead><tr><th>Contract</th><th>LTP</th><th>Candles</th><th>EMA9</th><th>EMA21</th><th>EMA50</th><th>Now</th><th>Last cross</th><th>Previous cross</th><th></th></tr></thead><tbody id="x9_res"></tbody></table></div>
+    <h2>Historical cross test</h2>
+    <div class="filters"><span class="note" id="x9_hkey">Pick a contract first (Chart button).</span><select id="x9_days"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 1 year</option></select><button id="x9_hgo">Show all crosses</button><span class="note" id="x9_hn"></span></div>
+    <div class="tw"><table class="sortable"><thead><tr><th>Date</th><th>Candle</th><th>Cross</th><th>Price</th><th>Prev EMA9 / 21</th><th>Now EMA9 / 21</th><th>EMA50</th><th>EMA200</th><th>Trend</th></tr></thead><tbody id="x9_hist"></tbody></table></div>
+    <div class="note">Historical signal verification only — not a claim about future performance.</div>
+    <h2>Log</h2><div class="note" id="x9_log"></div>
+  </section>
+  <div id="x9_toast" style="position:fixed;right:18px;bottom:18px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:380px"></div>
+  <section id="tab-bt" class="hide">
+    <h1>BTST — buy today, sell tomorrow · 2940 stock-option contracts</h1>
+    <div class="sub">The 7 rules from the research PDF (page 4), checked on every contract: <b>1 Range</b> stock closes in the top 20% of its day range (CE) / bottom 20% (PE) · <b>2 VWAP</b> stock above its VWAP (CE) / below (PE) and the premium above its own VWAP · <b>3 Volume</b> contract volume ≥ 1.5× its past-session average · <b>4 OI</b> premium up and OI up (long build-up) · <b>5 Market</b> ≥ 60% of the 210 stocks up (CE) / ≤ 40% (PE) · <b>6 Ban</b> not in the F&amp;O ban list · <b>7 Event</b> a scheduled event before the next session. Preview from 14:30, pick at 15:05. <b>CALL / PUT only at 7 of 7</b>, otherwise WAIT. A missing number is “—”, never a guess. Alert only — no order.</div>
+    <div class="sum" id="bt_sum"></div>
+    <div class="note" id="bt_st"></div>
+    <div class="filters">
+      <select id="bt_side"><option value="">All sides</option><option>CALL</option><option>PUT</option><option>WAIT</option></select>
+      <select id="bt_type"><option value="">CE + PE</option><option>CE</option><option>PE</option></select>
+      <select id="bt_min"><option value="0">Any rules</option><option value="5">5+ of 7</option><option value="6" selected>6+ of 7</option><option value="7">7 of 7</option></select>
+      <input id="bt_q" placeholder="Stock" style="width:120px">
+      <button id="bt_scan">Scan now</button>
+      <label class="muted"><input type="checkbox" id="bt_snd" checked style="padding:0"> Beep at the pick</label>
+      <span class="note" id="bt_msg"></span>
+    </div>
+    <div class="tw"><table class="sortable" id="bt_tbl"><thead><tr><th>Contract</th><th>LTP</th><th>Chg %</th><th>Stock chg %</th><th>Range pos</th><th>VWAP</th><th>Vol ×</th><th>OI chg %</th><th title="The stock's PCR change and its F&amp;O OI build-up. Shown only — not in the score (the OI scorecard showed no edge yet)">OI view</th><th>Rules 1-7</th><th>Score</th><th>+/−</th><th>Side</th><th>Money</th><th>Days to expiry</th><th>Event</th><th>Src</th></tr></thead><tbody id="bt_rows"></tbody></table></div>
+    <h2>Yesterday's picks — what the gap gave</h2>
+    <div class="note" id="bt_pn"></div>
+    <div class="tw"><table class="sortable"><thead><tr><th>Contract</th><th>Side</th><th>Rules</th><th>Price 15:05</th><th>09:20</th><th>09:20 %</th><th>09:45</th><th>09:45 %</th></tr></thead><tbody id="bt_picks"></tbody></table></div>
+    <div class="note">Scanner only. Rules, score and side are an analysis, not advice. Before an event (RBI, results) option premiums carry extra fear (IV) that drops after it — a right direction with a small move can still lose.</div>
+  </section>
+  <section id="tab-gm" class="hide">
+    <h1>Global Market — which way NIFTY / BANKNIFTY lean</h1>
+    <div class="sub">From world prices (70 %) and market news (30 %), every 5 minutes, 24×7. A lean, not a forecast. Scanner only — not advice.</div>
+    <div class="sum" id="gm_cards"></div>
+    <div class="note" id="gm_st"></div>
+    <div class="filters"><button id="gm_refresh">Refresh now</button><span class="note" id="gm_msg"></span></div>
+    <h2>World markets</h2>
+    <div class="tw"><table class="sortable"><thead><tr><th>Group</th><th>Market</th><th>Last</th><th>Change</th><th>As of (age)</th><th>Up is</th><th>Effect on India</th><th>Weight N / BN</th><th>Counted</th></tr></thead><tbody id="gm_rows"></tbody></table></div>
+    <h2>News that matched a rule (last 12 h)</h2>
+    <div class="filters"><select id="gm_ndir"><option value="">+ and −</option><option value="1">+ only</option><option value="-1">− only</option></select><span class="note" id="gm_nn"></span></div>
+    <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Age</th><th>Source</th><th>Headline</th><th>Rule</th><th>+/−</th></tr></thead><tbody id="gm_news"></tbody></table></div>
+    <h2>Today's verdicts</h2>
+    <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Phase</th><th>NIFTY</th><th>Score</th><th>Side</th><th>BANKNIFTY</th><th>Score</th><th>Side</th><th>NIFTY at</th></tr></thead><tbody id="gm_hist"></tbody></table></div>
+    <h2>Method</h2><div class="note" id="gm_method"></div>
+    <div class="note" id="gm_feeds"></div>
+  </section>
+</main>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const f2 = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const stc = (s) => s === 'મજબૂત' ? 'm' : s === 'સાવધાન' ? 'c' : s === 'સામાન્ય' ? 's' : 'w';
+  const dirc = (d) => d === '+' ? 'up' : d === '−' ? 'dn' : 'warn';
+  let seen = new Set(), first = true, viewDay = '', setLoaded = false;
+  function beep(){ if (!$('snd').checked) return; try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); setTimeout(() => { o.frequency.value = 1320; }, 180); setTimeout(() => { o.stop(); a.close(); }, 420); } catch (_) {} }
+  function newsDetail(n){
+    if (!n) return '';
+    const items = (n.items || []).map((x) => `<li><b>${esc(x.headline)}</b> — ${esc(x.source)}${x.time ? ' · ' + esc(x.time) : ''} · ${esc(x.vsSpike || '')} · score ${x.score} ${esc(x.dir)}${x.link ? ` · <a href="${esc(x.link)}" target="_blank" rel="noopener">link</a>` : ''}</li>`).join('');
+    return `<details><summary>વિગત</summary><ul style="margin:6px 0;padding-left:18px">${items || '<li>સમાચાર મળ્યા નથી</li>'}</ul><div class="muted" style="font-size:.7rem">તપાસ્યું: ${esc((n.checked||[]).join(', '))}${(n.errors||[]).length ? ' · ભૂલ: ' + esc(n.errors.join('; ')) : ''}<br>નથી તપાસ્યું: ${esc((n.notChecked||[]).join('; '))}<br>${esc(n.label||'')}</div></details>`;
+  }
+  function render(j){
+    const sig = j.signals || [], spk = (j.spikes || []).slice().sort((a,b) => b.at - a.at), news = j.news || {};
+    $('sum').innerHTML = [
+      ['દિવસ', esc(j.day || '—')], ['આગલો દિવસ', esc(j.prevDay || '—')], ['CALL BUY', sig.filter((g)=>g.side==='CE').length], ['PUT BUY', sig.filter((g)=>g.side==='PE').length], ['Volume spike', spk.length],
+      ['સ્ટોક (spike)', new Set(spk.map((r) => r.symbol)).size], ['છેલ્લી candle', esc(j.lastEval ? j.lastEval.candle : '—')],
+    ].map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    const bits = [];
+    if (j.live) bits.push(`live: polls ${j.live.polls}${j.live.lastPollAt ? ' · last ' + new Date(j.live.lastPollAt).toLocaleTimeString('en-IN') : ''}${j.live.lastError ? ' · <span class="warn">' + esc(j.live.lastError) + '</span>' : ''}`);
+    if (j.api) bits.push(`broker calls ${j.api.calls} (ok ${j.api.ok}, failed ${j.api.failed}, 429 ${j.api.rateLimited})`);
+    if (j.replay) bits.push(`replay ${esc(j.replay.day)}: ${j.replay.progress}/${j.replay.total}${j.replay.done ? ' ✓' : ''}${j.replay.error ? ' <span class="warn">' + esc(j.replay.error) + '</span>' : ''}`);
+    if (j.from) bits.push('saved file: ' + esc(j.from));
+    (j.notes || []).forEach((n) => bits.push('<span class="warn">' + esc(n) + '</span>'));
+    $('st').innerHTML = bits.join(' · ');
+    const row = (g) => { const o = g.option || {}, a = o.amounts, u = g.outcome;
+      const bad = o.status && o.status !== 'OK';
+      const miss = (v) => v == null ? '<span class="warn">ડેટા મળ્યો નથી</span>' : v;
+      return `<tr${bad ? ' style="opacity:.8"' : ''}><td><b>${esc(g.symbol)}</b>${bad ? `<br><span class="st w" title="${esc((o.liquidity && o.liquidity.why || []).join(', ') || o.error || '')}">${esc(o.status)}</span>` : ''}</td><td>${esc(g.time)}${g.late ? ' <span class="st w" title="rebuilt after a restart / replay — not a live alert">LATE</span>' : g.lagSec != null ? `<br><span class="muted" title="seconds after the candle close">lag ${g.lagSec}s</span>` : ''}${g.trap ? `<br><span class="st c" title="${esc(g.trap.note || '')}">⚠ ${esc(g.trap.kind)} ${esc(g.trap.time)}${g.trap.watch ? ' · ' + esc(g.trap.watch) : ''}</span>` : ''}</td><td class="n">${f2(g.spot)}</td>
+        <td class="n">${o.strike != null ? esc(o.strike) + ' ' + g.side : miss(null)}</td><td>${esc(o.expiry || '—')}${o.rolled ? ' <span class="muted">(આવતી)</span>' : ''}</td>
+        <td class="n" title="bid ${esc(o.bid)} / ask ${esc(o.ask)} · vol ${esc(o.volContracts)} lots · OI ${esc(o.oi)} · IV ${esc(o.iv)} · ${esc(o.src || '')}">${o.premium != null ? f2(o.premium) + (o.lateNote ? ' <span class="muted" title="' + esc(o.lateNote) + '">*</span>' : '') : miss(null)}</td>
+        <td class="n">${o.lot != null ? o.lot : miss(null)}</td><td class="n">${a ? '₹' + f2(a.oneLot) : '—'}</td><td class="n">${a ? a.lots : '—'}</td><td class="n">${a ? '₹' + f2(a.total) : '—'}</td>
+        <td class="n dn">${a ? '₹' + f2(a.totalLoss) + `<br><span class="muted">${f2(a.slPremium)} પર</span>` : '—'}</td><td class="n up">${a ? '₹' + f2(a.totalProfit) + `<br><span class="muted">${f2(a.tgtPremium)} પર</span>` : '—'}</td>
+        <td class="n">${g.volRatio}x</td><td class="n">${g.newsScore ?? '—'}</td><td class="${dirc(g.newsDir)}"><b>${esc(g.newsDir || '—')}</b></td><td><span class="st ${stc(g.strength)}">${esc(g.strength || '—')}</span></td>
+        <td class="n">${f2(g.spotSl)}</td><td>${u ? `${esc(u.kind)} ${esc(u.at)} @ ${f2(u.price)} (${u.r}R)` : '—'}</td></tr>`; };
+    $('trapRule').textContent = j.trapRule || '';
+    $('traps').innerHTML = (j.traps || []).map((t) => `<tr><td>${esc(t.time)}</td><td><b>${esc(t.symbol)}</b></td><td>${esc(t.kind)}</td><td>${esc(t.signalTime)}</td><td class="dn"><b>${esc(t.kind === 'CALL BUY' ? 'BULL TRAP' : 'BEAR TRAP')}</b></td><td class="n">${f2(t.close)}</td><td class="n">${f2(t.level)}</td><td class="n">${t.candlesAfter}</td><td class="n">${t.volX ?? '—'}</td><td>${t.watch ? '<b class="dn">' + esc(t.watch) + '</b>' : '—'}</td></tr>`).join('') || '<tr><td colspan="10" class="muted">no trap today</td></tr>';
+    const tcd = j.trapCard || {};
+    $('tzCard').innerHTML = ['BEAR TRAP', 'RE-BREAK UP', 'BULL TRAP', 'RE-BREAK DOWN'].map((k) => { const x = tcd[k] || {}; return `<div class="card"><div class="k">${k}</div><div class="v" style="font-size:13px">${x.n ?? 0} today${x.measured ? ` · ≥1.5% up ${x.up15}% / down ${x.dn15}% (${x.measured} measured)` : ''}</div></div>`; }).join('');
+    $('tz').innerHTML = (j.trapZone || []).map((q) => `<tr><td>${esc(q.time)}${q.late ? ' <span class="st w">LATE</span>' : ''}</td><td><b>${esc(q.symbol)}</b></td><td>${esc(q.kind)}</td><td>${q.watch ? '<b class="up">' + esc(q.watch) + '</b>' : '<span class="muted">no side</span>'}</td><td class="n">${f2(q.close)}</td><td class="n">${f2(q.level)}</td><td class="n">${q.candles}</td><td class="n">${q.volX ?? '—'}</td><td class="n">${q.up60 ?? '—'}</td><td class="n">${q.dn60 ?? '—'}</td><td class="muted">${esc(q.odds || '')}</td><td>${q.sent ? '🪤' : '—'}</td></tr>`).join('') || '<tr><td colspan="12" class="muted">no trap yet today</td></tr>';
+    const fa = j.early || [];
+    $('fastRule').textContent = j.earlyRule || '';
+    const fc = j.earlyCard || {}; $('fastCard').innerHTML = [['⚡ alerts', fc.alerts ?? fa.length], ['Confirmed', fc.confirmed ?? '—'], ['Cancelled', fc.cancelled ?? '—'], ['Confirmed %', fc.confirmedPct ?? '—'], ['Median seconds early', fc.medianSecondsGained ?? '—']]
+      .map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('fast').innerHTML = fa.map((e) => `<tr><td>${esc(e.time)}</td><td><b>${esc(e.symbol)}</b></td><td class="${e.side === 'CE' ? 'up' : 'dn'}"><b>${esc(e.kind)}</b></td><td class="n">${f2(e.price)}</td><td class="n">${f2(e.level)}</td><td class="n">${e.volX ?? '—'}</td><td>${esc(e.closesAt)}</td><td class="n">${e.secondsGained}</td><td><span class="st ${e.status === 'CONFIRMED' ? 'm' : e.status === 'CANCELLED' ? 'c' : 'w'}">${esc(e.status)}</span></td></tr>`).join('') || '<tr><td colspan="9" class="muted">no fast alert yet today</td></tr>';
+    const ce = sig.filter((g) => g.side === 'CE'), pe = sig.filter((g) => g.side === 'PE');
+    $('ce').innerHTML = ce.map(row).join('') || '<tr><td colspan="18" class="muted">હજુ કોઈ CALL BUY નથી</td></tr>';
+    $('pe').innerHTML = pe.map(row).join('') || '<tr><td colspan="18" class="muted">હજુ કોઈ PUT BUY નથી</td></tr>';
+    if (j.settings && !setLoaded) { setLoaded = true; for (const k of ['capital','slPct','tgtPct','strike','nextExpiryIfDaysLeft']) { const el = $('s_' + k); if (el && j.settings[k] != null) el.value = j.settings[k]; } }
+    $('spk').innerHTML = spk.map((r) => { const t = r.newsTop; const n = news[r.symbol]; return `<tr><td><b>${esc(r.symbol)}</b></td><td>${esc(r.candle)}</td><td class="n">${r.ratio}x</td><td>${t ? esc(t.headline).slice(0, 140) : '<span class="muted">સમાચાર મળ્યા નથી</span>'}${newsDetail(n)}</td><td class="n">${r.newsScore}</td><td class="${dirc(r.newsDir)}"><b>${esc(r.newsDir)}</b></td><td>${t ? esc(t.vsSpike) : '—'}</td><td>${r.orbBuy ? `<b class="${r.side==='PE'?'dn':'up'}">${r.side==='PE'?'PUT':'CALL'}</b>` : `<span class="muted" title="${esc((r.noSignalWhy||[]).join(', '))}">ના</span>`}</td><td><span class="st ${stc(r.strength)}">${esc(r.strength)}</span></td></tr>`; }).join('') || '<tr><td colspan="9" class="muted">હજુ કોઈ spike નથી</td></tr>';
+    $('none').textContent = (j.noNews || []).length ? j.noNews.join(', ') : '—';
+    $('alerts').innerHTML = (j.alerts || []).map((a) => `<div class="alert">${esc(a)}</div>`).join('') || '<div class="muted note">—</div>';
+    const f = Object.entries(j.failed || {}); $('failed').textContent = f.length ? f.map(([k,v]) => `${k}: ${v}`).join(' · ') : 'કોઈ નહીં';
+    if (!viewDay) { const fresh = []; for (const g of sig) { const id = g.symbol + g.at; if (!seen.has(id)) { seen.add(id); if (!first && !g.late) fresh.push(g); } } if (fresh.length) { beep();
+      try { if (window.Notification && Notification.permission === 'granted') for (const g of fresh.slice(0, 3)) new Notification(`ORB ${g.side === 'CE' ? 'CALL' : 'PUT'} BUY — ${g.symbol}`, { body: `${g.time} · spot ${g.spot} · SL ${g.spotSl} · lag ${g.lagSec ?? '—'} s` }); } catch (_) {} } first = false; }
+  }
+  async function load(){
+    try { const q = viewDay ? '?day=' + encodeURIComponent(viewDay) : ''; const j = await (await fetch('/api/orb-scanner' + q, {cache:'no-store'})).json();
+      if (!j.ok) { $('st').innerHTML = '<span class="warn">' + esc(j.error) + '</span>'; return; } render(j);
+    } catch (e) { $('st').innerHTML = '<span class="warn">load failed: ' + esc(e.message) + '</span>'; }
+  }
+  $('saveSet').onclick = async () => {
+    const b = { capital: +$('s_capital').value, slPct: +$('s_slPct').value, tgtPct: +$('s_tgtPct').value, strike: $('s_strike').value, nextExpiryIfDaysLeft: +$('s_nextExpiryIfDaysLeft').value };
+    try { const j = await (await fetch('/api/orb-scanner/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json();
+      $('setMsg').innerHTML = j.ok ? '<span class="up">સાચવ્યું — હવેના signal પર લાગુ</span>' : '<span class="warn">' + esc(j.error) + '</span>'; } catch (e) { $('setMsg').textContent = e.message; }
+  };
+  $('load').onclick = () => { viewDay = $('day').value || ''; load(); };
+  /* 05-10: every 5 s (was 20 s) — the page is local, the call is cheap, and the signal is out as soon as the bot decides */
+  load(); setInterval(() => { if (!viewDay) load(); }, 5000);
+  async function loadStudy(){
+    try { const j = await (await fetch('/api/orb-scanner/study')).json(); const R = j.result;
+      if (!R) { $('studyInfo').textContent = j.running ? 'ચાલી રહ્યું છે… ' + JSON.stringify(j.progress) : 'હજુ ચલાવ્યું નથી (બજાર બંધ થયા પછી POST /api/orb-scanner/study?days=8)'; return; }
+      $('studyInfo').innerHTML = `દિવસો: ${esc(R.days.join(', '))} · ${esc(R.at)}<br>` + R.notes.map(esc).join('<br>');
+      const cell = (v, pct) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v}${pct ? '%' : ''}</span>`;
+      const rows = [];
+      for (const g of R.grid) for (const [lab, st] of [['બધા', g.all], ['CE', g.CE], ['PE', g.PE]]) {
+        if (!st.n) continue;
+        rows.push(`<tr><td>${g.spikeX}x</td><td>${esc(g.lastTime)}</td><td>${lab}</td><td class="n">${st.n}</td><td class="n">${cell(st.spotAvgR)}</td><td class="n">${st.spotTargetPct}%</td><td class="n">${st.spotSlPct}%</td><td class="n">${st.option.n}</td><td class="n">${cell(st.option.avgRetPct, 1)}</td><td class="n">${st.option.win ?? '—'}%</td><td class="n">${st.optionLiquidOnly.n}</td><td class="n">${cell(st.optionLiquidOnly.avgRetPct, 1)}</td><td class="n">${st.optionLiquidOnly.win ?? '—'}%</td></tr>`);
+      }
+      $('study').innerHTML = rows.join('');
+    } catch (e) { $('studyInfo').textContent = 'study load failed: ' + e.message; }
+  }
+  loadStudy();
+})();
+</script>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const f2 = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const n0 = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN');
+  let tab = 'stock';
+  try { tab = localStorage.getItem('orbTab') || 'stock'; } catch (_) {}
+  function show(t){ tab = t; for (const b of document.querySelectorAll('.tabs button')) b.classList.toggle('on', b.dataset.tab === t);
+    for (const k of ['stock','oo','st','ex','x9','bt','gm']) $('tab-' + k).classList.toggle('hide', k !== t); try { localStorage.setItem('orbTab', t); } catch (_) {} tickNow(); }
+  for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => show(b.dataset.tab);
+  const pill = (c) => c === 'confirmed' ? '<span class="pill ok">confirmed</span>' : c === 'cancelled' ? '<span class="pill bad">cancelled</span>' : `<span class="pill pend">${esc(c || 'pending')}</span>`;
+  const outc = (o) => o ? `${esc(o.kind)} ${esc(o.at || '')}${o.r != null ? ' (' + o.r + 'R)' : ''}` : '—';
+  function beep(){ try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 990; o.connect(g); g.connect(a.destination); g.gain.value = .15; o.start(); o.stop(a.currentTime + .25); } catch (_) {} }
+  function csv(name, head, rows){ const b = new Blob([[head].concat(rows).map((r) => r.map((x) => `"${String(x == null ? '' : x).replace(/"/g,'""')}"`).join(',')).join('\n')], {type:'text/csv'}); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); }
+  /* ── Option ORB ── */
+  let OOJ = null, ooSeen = null;
+  async function loadOO(){
+    try { const j = await (await fetch('/api/orb-scanner/options', {cache:'no-store'})).json(); OOJ = j; if (!j.ok) { $('oo_st').textContent = j.error || 'error'; return; }
+      const c = j.counts || {};
+      $('oo_sum').innerHTML = [['Contracts', c.contracts], ['Priced', c.priced], ['With ORB', c.withOrb], ['Above ORB', c.above], ['Signals', c.signals], ['Feed', j.feed ? (j.feed.live ? 'live' : 'down') : '—'], ['Last poll', j.live && j.live.lastPollAt ? new Date(j.live.lastPollAt).toLocaleTimeString('en-IN') : '—'], ['Confirm queue', j.live ? j.live.queue : '—']]
+        .map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v == null ? '—' : v}</div></div>`).join('');
+      $('oo_st').innerHTML = [j.live && j.live.lastError ? '<span class="warn">' + esc(j.live.lastError) + '</span>' : '', (j.errors || []).length ? 'not resolved: ' + esc(j.errors.slice(0, 8).join(' · ')) : '', (j.notes || []).map(esc).join(' · ')].filter(Boolean).join(' · ');
+      const sig = (j.signals || []).slice().sort((a,b) => b.at - a.at);
+      if (ooSeen && sig.some((g) => !ooSeen.has(g.key))) beep();
+      ooSeen = new Set(sig.map((g) => g.key));
+      $('oo_sig').innerHTML = sig.map((g) => `<tr><td>${esc(g.time)}</td><td><b>${esc(g.symbol)}</b></td><td>${esc(g.strike)} ${esc(g.type)} <span class="muted">${esc(g.expiry)}</span></td><td>${esc(g.tag)}</td><td class="n">${f2(g.entry)}</td><td class="n">${f2(g.orbHigh)} / ${f2(g.orbLow)}${g.orbExact ? '' : '*'}</td><td class="n dn">${f2(g.sl)}</td><td class="n up">${f2(g.target)}</td><td class="n">${g.volRatio ?? '—'}×</td><td class="n">${f2(g.bid)} / ${f2(g.ask)}</td><td class="n ${g.liquidity === 'OK' ? '' : 'warn'}">${g.spreadPct == null ? '—' : g.spreadPct + '%'}</td><td class="n">${g.lots ?? '—'}</td><td class="n">${g.total == null ? '—' : '₹' + f2(g.total)}</td><td class="n dn">${g.lossAtSl == null ? '—' : '₹' + f2(g.lossAtSl)}</td><td>${pill(g.confirm)}${g.cancelWhy ? '<br><span class="muted">' + esc(g.cancelWhy) + '</span>' : ''}</td><td>${outc(g.outcome)}</td></tr>`).join('') || '<tr><td colspan="16" class="muted">No signal yet</td></tr>';
+      renderOO();
+    } catch (e) { $('oo_st').textContent = 'load failed: ' + e.message; }
+  }
+  function ooFiltered(){
+    if (!OOJ || !OOJ.rows) return [];
+    const ty = $('oo_type').value, tg = $('oo_tag').value, ab = $('oo_above').checked, so = $('oo_sigonly').checked, q = $('oo_q').value.trim().toUpperCase();
+    return OOJ.rows.filter((r) => (!ty || r[1] === ty) && (!tg || String(r[3]).startsWith(tg)) && (!ab || r[10] === 'above') && (!so || r[17]) && (!q || r[0].includes(q)))
+      .sort((a, b) => (b[11] ?? -1e9) - (a[11] ?? -1e9));
+  }
+  function renderOO(){
+    const rows = ooFiltered(); $('oo_n').textContent = `${rows.length} of ${OOJ && OOJ.rows ? OOJ.rows.length : 0}`;
+    $('oo_rows').innerHTML = rows.slice(0, 400).map((r) => `<tr class="${r[10] || ''}"><td><b>${esc(r[0])}</b></td><td>${esc(r[2])} ${esc(r[1])}</td><td>${esc(r[3])}</td><td class="n">${f2(r[5])}</td><td class="n ${r[6] > 0 ? 'up' : r[6] < 0 ? 'dn' : ''}">${r[6] == null ? '—' : r[6] + '%'}</td><td class="n">${f2(r[7])}${r[9] === 0 ? '*' : ''}</td><td class="n">${f2(r[8])}</td><td class="n ${r[11] > 0 ? 'up' : 'dn'}">${r[11] == null ? '—' : r[11] + '%'}</td><td class="n">${n0(r[12])}</td><td class="n">${r[13] ?? '—'}</td><td class="n">${f2(r[14])}</td><td class="n">${f2(r[15])}</td><td class="n">${n0(r[16])}</td><td>${r[17] ? '<b class="up">' + esc(r[17]) + '</b>' : ''}</td><td class="n">${r[18] ?? '—'}</td><td class="n ${r[19] > 30 ? 'warn' : ''}">${r[19] ?? '—'}</td></tr>`).join('') + (rows.length > 400 ? `<tr><td colspan="16" class="muted">showing 400 of ${rows.length} — use the filters</td></tr>` : '');
+  }
+  for (const id of ['oo_type','oo_tag','oo_above','oo_sigonly']) $(id).onchange = renderOO;
+  $('oo_q').oninput = renderOO;
+  $('oo_csv').onclick = () => OOJ && csv('option-orb.csv', OOJ.cols, ooFiltered());
+  /* ── Strategy ── */
+  let STJ = null, stSeen = null, chartKey = null;
+  async function loadST(){
+    try { const j = await (await fetch('/api/orb-scanner/strategy', {cache:'no-store'})).json(); STJ = j; if (!j.ok) { $('st_st').textContent = j.error || 'error'; return; }
+      const w = j.warm || {}, c = j.counts || {};
+      $('st_sum').innerHTML = [['Signals', c.signals], ['Valid', c.valid], ['⭐', c.stars], ['Confirmed', c.confirmed], ['History warm', `${w.warm ?? 0} / ${w.contracts ?? 0}`], ['Stocks warm', w.stocksWarm], ['Warm-up ETA', w.queue ? w.etaMin + ' min' : 'done'], ['Last candle', j.lastEval ? j.lastEval.candle : '—']]
+        .map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v == null ? '—' : v}</div></div>`).join('');
+      $('st_st').innerHTML = [w.lastError ? '<span class="warn">warm-up: ' + esc(w.lastError) + '</span>' : '', w.failed ? w.failed + ' contracts failed to warm' : '', (j.notes || []).map(esc).join(' · ')].filter(Boolean).join(' · ');
+      const sig = (j.signals || []).filter((g) => !$('st_star').checked || g.star);
+      if (stSeen && (j.signals || []).some((g) => g.valid && !stSeen.has(g.key)) && $('st_snd').checked) beep();
+      stSeen = new Set((j.signals || []).map((g) => g.key));
+      $('st_rows').innerHTML = sig.map((g) => `<tr data-key="${esc(g.key)}" style="cursor:pointer${g.valid ? '' : ';opacity:.6'}"><td>${g.star ? '⭐' : ''}</td><td>${esc(g.time)}</td><td><b>${esc(g.symbol)}</b></td><td>${esc(g.strike)} ${esc(g.type)}</td><td>${esc(g.tag)}</td><td class="n">${f2(g.entry)}</td><td class="n">${f2(g.liveAsk)}</td><td class="n dn">${f2(g.sl)}</td><td class="n dn">${f2(g.trail)}</td><td class="n up">${f2(g.t1)}${g.t1Hit ? ' ✓' : ''}</td><td class="n up"><b>${f2(g.x2)}</b></td><td class="n">${g.riskPct ?? '—'}%</td><td class="n">${g.lots ?? '—'}</td><td class="n">${g.rsAtRisk == null ? '—' : '₹' + f2(g.rsAtRisk)}</td><td class="n">${g.rsAt2x == null ? '—' : '₹' + f2(g.rsAt2x)}</td><td class="n">${g.volRatio ?? '—'}×</td><td class="n ${g.liquidity === 'OK' ? '' : 'warn'}">${g.spreadPct == null ? '—' : g.spreadPct + '%'}</td><td class="n"><b>${g.score}</b>/10</td><td class="n">${g.delaySec ?? '—'}</td><td>${g.valid ? pill(g.confirm) : '<span class="pill bad">' + esc(g.invalidWhy) + '</span>'}</td><td>${outc(g.outcome)}</td></tr>`).join('') || '<tr><td colspan="21" class="muted">No signal yet</td></tr>';
+      $('st_nrows').innerHTML = (j.near || []).slice(0, 200).map((x) => `<tr data-key="${esc(x.key)}" style="cursor:pointer"><td><b>${esc(x.symbol)}</b></td><td>${esc(x.strike)} ${esc(x.type)}</td><td>${esc(x.tag)}</td><td class="n">${f2(x.ltp)}</td><td class="n">${x.have}/6</td><td class="warn">${esc(x.missing.join(', '))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">—</td></tr>';
+      if (chartKey) drawChart(chartKey);
+    } catch (e) { $('st_st').textContent = 'load failed: ' + e.message; }
+  }
+  for (const id of ['st_rows','st_nrows']) $(id).onclick = (e) => { const tr = e.target.closest('tr[data-key]'); if (tr) { chartKey = tr.dataset.key; drawChart(chartKey); } };
+  $('st_star').onchange = loadST;
+  $('st_csv').onclick = () => STJ && csv('orb-ema-st.csv', ['time','symbol','strike','type','tag','entry','sl','trail','t1','x2','riskPct','lots','score','confirm','outcome'], (STJ.signals || []).map((g) => [g.time,g.symbol,g.strike,g.type,g.tag,g.entry,g.sl,g.trail,g.t1,g.x2,g.riskPct,g.lots,g.score,g.confirm,g.outcome ? g.outcome.kind : '']));
+  $('st_study').onclick = async () => { $('st_studymsg').textContent = 'running…';
+    try { const j = await (await fetch('/api/orb-scanner/strategy/study', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({days:10})})).json();
+      if (!j.ok) { $('st_studymsg').textContent = j.error; return; } $('st_studymsg').textContent = 'done ' + new Date().toLocaleTimeString('en-IN');
+      const rows = []; for (const [v, R] of Object.entries(j.result.variants)) { const push = (g, a) => a && a.n ? rows.push(`<tr><td>${esc(v)}</td><td>${esc(g)}</td><td class="n">${a.n}</td><td class="n">${a.t1Pct}%</td><td class="n up">${a.x2Pct}%</td><td class="n dn">${a.slPct}%</td><td class="n">${a.avgR}</td><td class="n">${a.medianMinTo2x ?? '—'}</td></tr>`) : 0;
+        push('all', R.all); push('CE', R.CE); push('PE', R.PE); for (const [t, a] of Object.entries(R.byTag)) push(t, a); for (const [t, a] of Object.entries(R.byTime)) push(t, a); }
+      $('st_studyrows').innerHTML = rows.join('') || '<tr><td colspan="8" class="muted">no signals in the cached history</td></tr>';
+      $('st_studynotes').innerHTML = (j.result.notes || []).map(esc).join('<br>');
+    } catch (e) { $('st_studymsg').textContent = e.message; } };
+  async function drawChart(key){
+    try { const j = await (await fetch('/api/orb-scanner/strategy/chart?key=' + encodeURIComponent(key), {cache:'no-store'})).json(); if (!j.ok) return;
+      $('st_chartname').textContent = `${j.symbol} ${j.strike} ${j.type} — last ${Math.min(120, j.bars.length)} × 3-min candles`;
+      const cv = $('st_chart'), x = cv.getContext('2d'), W = cv.width, H = cv.height, B = j.bars.slice(-120); x.clearRect(0,0,W,H); if (!B.length) return;
+      const vals = []; for (const b of B) { vals.push(b[2], b[3]); for (const k of [6,7,8,9,10]) if (b[k] != null) vals.push(b[k]); }
+      const s = j.signal; if (s) vals.push(s.sl, s.entry); if (j.orb) vals.push(j.orb.h, j.orb.l);
+      const lo = Math.min(...vals), hi = Math.max(...vals), py = (v) => H - 20 - ((v - lo) / (hi - lo || 1)) * (H - 40), cw = W / B.length;
+      B.forEach((b, i) => { const up = b[4] >= b[1]; x.strokeStyle = x.fillStyle = up ? '#22c55e' : '#ef4444'; x.beginPath(); x.moveTo(i*cw+cw/2, py(b[2])); x.lineTo(i*cw+cw/2, py(b[3])); x.stroke(); x.fillRect(i*cw+1, py(Math.max(b[1],b[4])), Math.max(1,cw-2), Math.max(1, Math.abs(py(b[1])-py(b[4])))); });
+      const line = (k, col) => { x.strokeStyle = col; x.lineWidth = 1.5; x.beginPath(); let st = false; B.forEach((b, i) => { if (b[k] == null) { st = false; return; } const X = i*cw+cw/2, Y = py(b[k]); if (!st) { x.moveTo(X,Y); st = true; } else x.lineTo(X,Y); }); x.stroke(); x.lineWidth = 1; };
+      line(6,'#b77916'); line(7,'#3b82f6'); line(8,'#a855f7'); line(9,'#f97316'); line(10,'#22c55e');
+      const hl = (v, col, dash, label) => { if (v == null) return; x.setLineDash(dash); x.strokeStyle = col; x.beginPath(); x.moveTo(0, py(v)); x.lineTo(W, py(v)); x.stroke(); x.setLineDash([]); x.fillStyle = col; x.font = '12px sans-serif'; x.fillText(label + ' ' + v, 4, py(v) - 3); };
+      if (j.orb) { hl(j.orb.h, '#94a3b8', [6,4], 'ORB H'); hl(j.orb.l, '#94a3b8', [6,4], 'ORB L'); }
+      if (s) { hl(s.entry, getComputedStyle(document.documentElement).getPropertyValue('--text').trim(), [], 'Entry'); hl(s.sl, '#ef4444', [3,3], 'SL'); if (s.x2 <= hi) hl(s.x2, '#22c55e', [3,3], '2X'); else { x.fillStyle = '#22c55e'; x.font = '12px sans-serif'; x.fillText('2X ' + s.x2 + ' ↑ (above the chart)', 4, 14); } }
+    } catch (_) {}
+  }
+  /* ── EMA Cross 5m ── */
+  let EXJ = null, exSeen = null;
+  async function loadEX(){
+    try { const j = await (await fetch('/api/orb-scanner/ema-cross', {cache:'no-store'})).json(); EXJ = j; if (!j.ok) { $('ex_st').textContent = j.error || 'error'; return; }
+      const c = j.counts || {}, w = j.warm || {};
+      $('ex_sum').innerHTML = [['Instruments', c.instruments], ['Stocks', c.stocks], ['Contracts', c.contracts], ['Priced', c.priced], ['History warm', `${c.warm ?? 0} / ${c.instruments ?? 0}`], ['Short history', c.short], ['Aligned now', c.alignedNow], ['Alerts', c.alerts], ['Warm-up ETA', w.queue ? w.etaMin + ' min' : 'done'], ['Last candle', j.live && j.live.lastEval ? j.live.lastEval.candle : '—'], ['Feed', j.feed ? (j.feed.live ? 'live' : 'down') : '—']]
+        .map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v == null ? '—' : v}</div></div>`).join('');
+      $('ex_st').innerHTML = [j.live && j.live.lastError ? '<span class="warn">' + esc(j.live.lastError) + '</span>' : '', w.lastError ? '<span class="warn">warm-up: ' + esc(w.lastError) + '</span>' : '', w.failed ? w.failed + ' failed to warm' : '',
+        j.feed && j.feed.overLimit ? '<span class="warn">feed over its 5000 limit: ' + j.feed.overLimit + ' (REST fallback)</span>' : '', (j.unresolved || []).length ? 'not resolved: ' + esc(j.unresolved.slice(0, 10).join(' · ')) + (c.unresolved > 10 ? ' …(' + c.unresolved + ')' : '') : '',
+        j.expiry ? 'contracts expiry ' + esc(j.expiry) : '', j.evening && j.evening.day ? `evening cache: ${j.evening.done} done, ${j.evening.queue} left` : '', (j.notes || []).map(esc).join(' · ')].filter(Boolean).join(' · ');
+      const sel = $('ex_list'); if (sel.options.length <= 1) for (const l of j.lists || []) { const o = document.createElement('option'); o.textContent = l; sel.appendChild(o); }
+      /* 05-10: beep / popup only for STOCK alerts (the raw contract list no longer alerts) */
+      const sa = j.stockAlerts || [];
+      $('ex_sa_rule').textContent = j.stockRule || '';
+      $('ex_wt_rule').textContent = j.writerRule || '';
+      const pcW = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
+      $('ex_wt_rows').innerHTML = (j.writerTraps || []).map((w) => `<tr><td>${esc(w.time)}</td><td><b>${esc(w.symbol)}</b></td><td>${esc(w.kind)}</td><td>${w.score}</td><td class="${w.sign === '+' ? 'up' : 'dn'}">${esc(w.sign)}</td><td class="${w.side === 'CALL' ? 'up' : w.side === 'PUT' ? 'dn' : 'muted'}"><b>${esc(w.side)}</b></td><td>${w.wall}</td><td>${w.oiStart} → ${w.oiNow}</td><td>${pcW(w.oiChgPct)}</td><td>${w.close}</td><td>${w.ltp ?? '—'}</td><td>${pcW(w.m15)}</td><td>${pcW(w.m30)}</td><td>${pcW(w.m60)}</td><td class="muted">${esc(w.telegram || '—')}</td></tr>`).join('') || '<tr><td colspan="15" class="muted">no writer trap today</td></tr>';
+      const ec = j.earlyCard || {}; $('ex_fa_rule').textContent = (j.earlyRule || '') + ` — today: ${ec.alerts ?? 0} ⚡, confirmed ${ec.confirmedPct ?? '—'}%, median ${ec.medianSecondsGained ?? '—'} s early`;
+      $('ex_fa_rows').innerHTML = (j.early || []).map((e) => `<tr><td>${esc(e.time)}</td><td><b>${esc(e.symbol)}</b></td><td class="${e.lean === 'CALL' ? 'up' : 'dn'}"><b>${esc(e.lean)}</b></td><td>${e.trigger}</td><td>${e.price}</td><td>${esc(e.closesAt)}</td><td>${e.secondsGained}</td><td><b>${esc(e.status)}</b></td><td>${e.closeAtCandle ?? '—'}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">no fast alert yet today</td></tr>';
+      const sc = j.scorecard || {}; const scc = (k) => { const x = sc[k] || {}; return `${x.alerts ?? 0} alerts · +30m hit ${x.hit30 ?? '—'}% · avg ${x.avg30 ?? '—'}%`; };
+      $('ex_sa_card').innerHTML = [['CALL side', scc('CALL')], ['PUT side', scc('PUT')], ['Raw alignments', (j.counts || {}).alerts ?? 0]].map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v" style="font-size:13px">${v}</div></div>`).join('');
+      const pc = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
+      $('ex_sa_rows').innerHTML = sa.map((a) => `<tr><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.score}</td><td class="${a.sign === '+' ? 'up' : 'dn'}">${esc(a.sign)}</td><td class="${a.side === 'CALL' ? 'up' : a.side === 'PUT' ? 'dn' : 'muted'}"><b>${esc(a.side)}</b></td><td>${a.close ?? '—'}</td><td>${a.volX ?? '—'}</td><td>${a.contracts ? a.contracts.same + '/' + a.contracts.of : '—'}</td><td>${pc(a.dayChgPct)}</td><td>${a.ltp ?? '—'}</td><td>${pc(a.sinceAlertPct)}</td><td>${pc(a.m15)}</td><td>${pc(a.m30)}</td><td>${pc(a.m60)}</td><td>${a.lagSec ?? '—'}</td><td class="muted">${esc(a.telegram || '—')}</td><td class="muted">${esc(a.why || '')}</td></tr>`).join('') || '<tr><td colspan="17" class="muted">no stock alert yet today</td></tr>';
+      if (exSeen && sa.some((a) => !exSeen.has(a.id))) {
+        const fresh = sa.filter((a) => !exSeen.has(a.id));
+        if ($('ex_snd').checked) beep();
+        try { if (window.Notification && Notification.permission === 'granted') for (const a of fresh.slice(0, 3)) new Notification(`EMA ${a.lean} side — ${a.symbol} ${a.score}/10 ${a.side}`, { body: `${a.time} · close ₹${a.close} · ${a.why}` }); } catch (_) {}
+      }
+      exSeen = new Set(sa.map((a) => a.id));
+      renderEX();
+    } catch (e) { $('ex_st').textContent = 'load failed: ' + e.message; }
+  }
+  function exFiltered(){
+    if (!EXJ || !EXJ.alerts) return [];
+    const k = $('ex_kind').value, l = $('ex_list').value, q = $('ex_q').value.trim().toUpperCase(), lv = $('ex_live').checked, st = $('ex_still').checked;
+    return EXJ.alerts.filter((a) => (!k || a.kind === k) && (!l || a.list === l) && (!q || a.symbol.includes(q)) && (!lv || !a.fromHistory) && (!st || a.stillAligned === true));
+  }
+  function renderEX(){
+    const rows = exFiltered(); $('ex_n').textContent = `${rows.length} of ${EXJ && EXJ.alerts ? EXJ.alerts.length : 0}`;
+    $('ex_rows').innerHTML = rows.slice(0, 500).map((a) => `<tr class="${a.stillAligned ? 'above' : ''}"><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.kind === 'STOCK' ? 'Stock' : esc(a.strike) + ' ' + esc(a.type)}</td><td class="muted">${esc(a.list)}</td><td class="n">${f2(a.close)}</td><td class="n">${f2(a.ema9)}</td><td class="n">${f2(a.ema21)}</td><td class="n">${f2(a.ema50)}</td><td>${esc((a.what || []).join(', '))}</td><td class="n">${f2(a.ltp)}</td><td class="n ${a.chgFromAlert > 0 ? 'up' : a.chgFromAlert < 0 ? 'dn' : ''}">${a.chgFromAlert == null ? '—' : a.chgFromAlert + '%'}</td><td>${a.stillAligned === true ? '<span class="pill ok">yes</span>' : a.stillAligned === false ? '<span class="pill bad">no</span>' : '—'}</td><td class="muted">${a.fromHistory ? 'history' : 'live'}${a.exact ? ' · exact' : ''}</td></tr>`).join('') || '<tr><td colspan="13" class="muted">No alert yet</td></tr>'
+      + (rows.length > 500 ? `<tr><td colspan="13" class="muted">showing 500 of ${rows.length} — use the filters</td></tr>` : '');
+  }
+  for (const id of ['ex_kind','ex_list','ex_live','ex_still']) $(id).onchange = renderEX;
+  $('ex_q').oninput = renderEX;
+  $('ex_csv').onclick = () => EXJ && csv('ema-cross-5m.csv', ['time','symbol','kind','strike','type','watchlist','close','ema9','ema21','ema50','crossed','ltp','sinceAlertPct','stillAligned','source'], exFiltered().map((a) => [a.time,a.symbol,a.kind,a.strike,a.type,a.list,a.close,a.ema9,a.ema21,a.ema50,(a.what||[]).join(' / '),a.ltp,a.chgFromAlert,a.stillAligned,a.fromHistory ? 'history' : 'live']));
+  /* ── EMA 9×21 Cross (ema-x) ── */
+  let X9 = null, x9Seen = null, x9Key = null, x9Png = new Set(), x9Chart = null;
+  const hmI = (ms) => ms ? new Date(ms).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Kolkata'}) : '—';
+  const dirTag = (d, st) => d === 'BUY' ? `<span class="up"><b>▲ BUY CROSS</b></span>` : d === 'SELL' ? `<span class="dn"><b>▼ SELL CROSS</b></span>` : '—';
+  function x9Toast(s){
+    const el = document.createElement('div'); el.className = 'alert'; el.style.borderColor = s.direction === 'BUY' ? '#22c55e' : '#ef4444';
+    el.innerHTML = `<b>RIGHT SIGNAL — EMA 9 crossed ABOVE EMA 21</b> · score <b>${s.score ?? '—'}</b>/10 · <b class="${s.side === 'CALL' ? 'up' : s.side === 'PUT' ? 'dn' : 'warn'}">${esc(s.side || '')}</b> (${esc(s.sign || '')})<br>${esc(s.symbol)}<br>${dirTag(s.direction)} · ${s.tf} MIN · ${hmI(s.candle_end)}<br>Close ₹${f2(s.c)} · EMA9 ${f2(s.ema9)} · EMA21 ${f2(s.ema21)}<br><span class="muted">${esc(s.trend || '')} · ${esc(s.status)} · ${esc(s.provider || '')}</span>`;
+    el.onclick = () => { el.remove(); x9Open(s.meta && s.meta.key, s); };
+    $('x9_toast').appendChild(el); setTimeout(() => el.remove(), 60000);
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('EMA CROSS ' + s.direction, { body: `${s.symbol}\n${s.direction === 'BUY' ? 'EMA9 crossed ABOVE EMA21' : 'EMA9 crossed BELOW EMA21'} · ${hmI(s.candle_end)} · ₹${f2(s.c)}` }); } catch (_) {}
+  }
+  async function x9MakePng(s){
+    if (!s.screenshot || x9Png.has(s.screenshot)) return; x9Png.add(s.screenshot);
+    const name = s.screenshot.split('/').pop();
+    try {
+      const svg = await (await fetch('/api/ema-x/shot?name=' + encodeURIComponent(name))).text();
+      const img = new Image(); const url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+      await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
+      const c = document.createElement('canvas'); c.width = img.width || 1000; c.height = img.height || 640; c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(url);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      await fetch('/api/ema-x/shot-png?name=' + encodeURIComponent(name.replace(/\.svg$/, '.png')), { method:'POST', headers:{'Content-Type':'application/octet-stream'}, body: blob });
+    } catch (_) {}
+  }
+  async function loadX9(){
+    try { const j = await (await fetch('/api/ema-x/state', {cache:'no-store'})).json(); X9 = j; if (!j.ok) { $('x9_st').textContent = j.error || 'error'; return; }
+      const c = j.counters || {}, F = j.feeds || {}, L = j.latency && j.latency.last;
+      const fd = (f) => !f ? '—' : f.live ? `<span class="up">live</span> (${f.withData ?? f.subscribed ?? '—'})` : '<span class="dn">down</span>';
+      $('x9_sum').innerHTML = [['Watched', `${c.monitored ?? 0}${j.cfg.universe === 'all' ? ' (all)' : ''}`], ['With history', c.withHistory], ['Ready (105+ candles)', c.warm], ['Contracts priced', c.contractsWithPrices], ['RIGHT signals today', `<span class="up">${c.bullToday ?? 0}</span>`], ['Weak crosses (silent)', c.weakToday ?? 0], ['Success', `<span class="up">${(c.outcome || {}).SUCCESS ?? 0}</span>`], ['Failed', `<span class="dn">${(c.outcome || {}).FAILED ?? 0}</span>`], ['Running', (c.outcome || {}).RUNNING ?? 0], ['Success rate', (c.outcome || {}).successPct != null ? c.outcome.successPct + '%' : '—'], ['Market', c.marketOpenDay === false ? '<span class="warn">closed (holiday)</span>' : 'open day'],
+        ['Dhan feed', fd(F.dhan)], ['Upstox feed', fd(F.upstox)], ['Dhan candles', F.dhanCandleLane ? (F.dhanCandleLane.refusedInARow >= 2 ? '<span class="warn">refusing → Upstox</span>' : '<span class="up">ok</span>') : '—'],
+        ['Last tick', hmI(c.lastTickAt)], ['Mode · pair', `${esc(j.cfg.mode)} · ${esc(j.cfg.pair)}`], ['Store', esc(j.store)], ['Last latency', L ? `${L.alerted} ms` : '—']]
+        .map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v == null ? '—' : v}</div></div>`).join('');
+      $('x9_st').innerHTML = [j.lastError ? '<span class="warn">' + esc(j.lastError) + '</span>' : '', j.eval && j.eval.lastAt ? `last evaluation ${hmI(Date.parse(j.eval.lastAt))} (${j.eval.ms} ms)` : 'waiting for the first closed candle',
+        Object.keys((j.eval && j.eval.skipped) || {}).length ? 'skipped: ' + Object.entries(j.eval.skipped).map(([k, v]) => `${esc(k)} ${v}`).join(', ') : '', (j.notes || []).map(esc).join(' · ')].filter(Boolean).join(' · ');
+      if (!$('x9_mode').dataset.set) { $('x9_mode').value = j.cfg.mode; $('x9_pair').value = j.cfg.pair; $('x9_uni').value = j.cfg.universe; $('x9_watch').value = (j.cfg.watch || []).map((w) => typeof w === 'string' ? w : w.symbol).join(', '); $('x9_mode').dataset.set = '1'; }
+      $('x9_w').innerHTML = (j.watched || []).map((w) => `<tr><td><b>${esc(w.contract)}</b></td><td class="n">${f2(w.ltp)}</td><td class="n">${w.bars ?? '—'}${w.warm ? '' : ' <span class="warn">(short)</span>'}</td>
+        ${[9,21,50,100,200].map((p) => `<td class="n">${f2(w.ema && w.ema[p])}</td>`).join('')}<td>${w.state ? esc(w.state) : '—'}</td><td class="muted">${esc(w.trend || '—')}</td><td>${esc(w.lastCandle || '—')}</td>
+        <td>${w.lastCross ? dirTag(w.lastCross.dir) + ' ' + hmI(w.lastCross.t + 300000) + ' <span class="muted">' + esc(w.lastCross.status) + '</span>' : '—'}</td>
+        <td>${w.pending ? '<span class="pill pend">UNCONFIRMED ' + esc(w.pending.dir) + '</span>' : '—'}</td><td class="muted">${esc(w.why || '')}${w.atmNote ? '<br><span class="warn">' + esc(w.atmNote) + '</span>' : ''}</td><td><button data-x9k="${esc(w.key)}">Chart</button></td></tr>`).join('') || '<tr><td colspan="15" class="muted">no contracts yet — the watchlist resolves after 08:00</td></tr>';
+      const sig = j.signals || [];
+      const live = sig.filter((s) => s.status === 'CONFIRMED');
+      if (x9Seen) {
+        const min = Number($('x9_fmin').value) || 1;
+        const fresh = live.filter((s) => !x9Seen.has(s.signal_key) && (s.score || 0) >= min).sort((a, b) => (b.score || 0) - (a.score || 0));
+        /* one BEST signal per candle close (highest score), the other right signals only in the table */
+        fresh.slice(0, 1).forEach(x9Toast);
+        if (fresh.length > 1) { const el = document.createElement('div'); el.className = 'alert'; el.innerHTML = `<b>BEST of ${fresh.length} right signals</b> shown above — the other ${fresh.length - 1} are in the table`; $('x9_toast').appendChild(el); setTimeout(() => el.remove(), 30000); }
+        if (fresh.length && $('x9_snd').checked) beep();
+      }
+      x9Seen = new Set(live.map((s) => s.signal_key));
+      if (tab === 'x9') loadX9Sig();
+      for (const s of sig.slice(0, 20)) x9MakePng(s);
+    } catch (e) { $('x9_st').textContent = 'load failed: ' + e.message; }
+  }
+  let X9S = [];
+  /* result of an alert: SUCCESS = premium rose targetPct % before a close below EMA 21; FAILED = closed below EMA 21 first */
+  const x9Res = (s) => { const o = s.outcome; if (!o) return '—'; const cls = o.result === 'SUCCESS' ? 'ok' : o.result === 'FAILED' ? 'bad' : 'pend';
+    const tip = `best ${o.maxPct ?? 0}% · last ${o.lastPct ?? 0}% · ${o.candles || 0} candles${o.doneAt ? ' · done ' + hmI(o.doneAt + 300000) : ''}${s.meta && s.meta.failed && s.meta.failed.length ? ' · not right: ' + s.meta.failed.join(', ') : ''}`;
+    return `<span class="pill ${cls}" title="${esc(tip)}">${esc(o.result)}</span> <span class="muted">${o.maxPct != null ? '+' + o.maxPct + '%' : ''}</span>`; };
+  const aligned = (s) => s.trend && ((s.direction === 'BUY' && /BULLISH/.test(s.trend)) || (s.direction === 'SELL' && /BEARISH/.test(s.trend)));
+  async function loadX9Sig(){
+    try { const qs = new URLSearchParams({ day: $('x9_fday').value, dir: $('x9_fdir').value, status: $('x9_fst').value, result: $('x9_fres').value, q: $('x9_fq').value.trim(), limit: 500, minScore: $('x9_fmin').value, sort: $('x9_fsort').value });
+      const j = await (await fetch('/api/ema-x/signals?' + qs, {cache:'no-store'})).json(); if (!j.ok) return;
+      X9S = (j.signals || []).filter((s) => !$('x9_falign').checked || aligned(s));
+      const c = j.counts || {}; const oc = j.outcome || {}; $('x9_fn').textContent = `${X9S.length} shown · ${$('x9_fday').value || 'today'}: ${c.BUY || 0} BUY alerts (${oc.SUCCESS || 0} success, ${oc.FAILED || 0} failed, ${oc.RUNNING || 0} running) · ${c.WEAK || 0} weak · ${c.HISTORY || 0} history`;
+      $('x9_sig').innerHTML = X9S.map((s, i) => `<tr data-x9s="${i}" style="cursor:pointer" class="${s.direction === 'BUY' ? 'above' : 'below'}"><td>${hmI(s.candle_end)}</td><td><b>${esc(s.symbol)}</b></td><td class="n">${f2(s.c)}</td><td>${s.tf}m</td><td>${esc(s.pair)}</td><td>${dirTag(s.direction)}</td><td class="n" title="${esc(s.scoreWhy || '')}"><b>${s.score ?? '—'}</b>/10</td><td class="${s.sign === '+' ? 'up' : 'dn'}"><b>${esc(s.sign || '')}</b></td><td class="${s.side === 'CALL' ? 'up' : s.side === 'PUT' ? 'dn' : 'warn'}"><b>${esc(s.side || '')}</b></td>
+        ${['ema9','ema21','ema50','ema100','ema200'].map((k) => `<td class="n">${f2(s[k])}</td>`).join('')}<td class="${aligned(s) ? (s.direction === 'BUY' ? 'up' : 'dn') : 'muted'}">${esc(s.trend || '')}</td><td class="n ${s.quality && s.quality.volRatio >= 2 ? 'warn' : ''}">${s.quality && s.quality.volRatio != null ? s.quality.volRatio : '—'}</td><td class="muted">${esc(s.provider || '')}</td>
+        <td>${s.screenshot ? `<a target="_blank" href="/api/ema-x/shot?name=${encodeURIComponent(s.screenshot.split('/').pop())}">SVG</a>` : `<button data-x9mk="${esc(s.signal_key)}">Make photo</button>`}</td>
+        <td>${s.status === 'CONFIRMED' ? '<span class="pill ok">CONFIRMED</span>' : '<span class="pill pend">' + esc(s.status) + '</span>'}</td><td>${x9Res(s)}</td><td class="n">${s.alerted_at ? (s.alerted_at - s.candle_end) + ' ms' : '—'}</td></tr>`).join('') || '<tr><td colspan="21" class="muted">no cross for this filter</td></tr>';
+      for (const s of X9S.slice(0, 20)) x9MakePng(s);
+    } catch (_) {}
+  }
+  for (const id of ['x9_fdir', 'x9_fst', 'x9_fres', 'x9_falign', 'x9_fmin', 'x9_fsort']) $(id).onchange = loadX9Sig;
+  /* saved days: fill the day list (newest first) with each day's right signals and success count */
+  async function loadX9Days(){
+    try { const j = await (await fetch('/api/ema-x/days', {cache:'no-store'})).json(); if (!j.ok) return;
+      const sel = $('x9_fday'), cur = sel.value;
+      sel.innerHTML = '<option value="">Today</option>' + (j.days || []).filter((d) => d.day !== j.today).map((d) => `<option value="${esc(d.day)}">${esc(d.day)} · ${d.CONFIRMED || 0} alerts${d.outcome && (d.outcome.SUCCESS + d.outcome.FAILED + d.outcome.OPEN) ? ' · ' + d.outcome.SUCCESS + ' success' : ''}</option>`).join('');
+      if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
+    } catch (_) {}
+  }
+  $('x9_fday').onchange = loadX9Sig; loadX9Days(); setInterval(loadX9Days, 5 * 60e3);
+  $('x9_fq').oninput = () => { clearTimeout(window._x9q); window._x9q = setTimeout(loadX9Sig, 400); };
+  function drawX9(j){
+    const cv = $('x9_chart'), x = cv.getContext('2d'), W = cv.width, H = cv.height; x.clearRect(0, 0, W, H);
+    if (!j || !j.ok || !j.bars.length) { x.fillStyle = '#9aa3b2'; x.font = '14px sans-serif'; x.fillText(j && j.error ? j.error : 'no candles', 20, 30); return; }
+    const B = j.bars, n = B.length, L = 60, R = W - 90, T = 20, Bt = H - 30;
+    const vals = []; B.forEach((b, k) => { vals.push(b[2], b[3]); for (const p of [9,21,50,80,200]) { const v = j.ema[p][k]; if (v != null) vals.push(v); } });
+    let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo || 1) * .06; lo -= pad; hi += pad;
+    const step = (R - L) / n, X = (k) => L + step * (k + .5), Y = (v) => T + (hi - v) / (hi - lo) * (Bt - T), bw = Math.max(1.5, step * .6);
+    x.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--line').trim(); x.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim(); x.font = '12px sans-serif';
+    for (let g = 0; g <= 6; g++) { const v = lo + (hi - lo) * g / 6; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(R, Y(v)); x.stroke(); x.fillText(f2(v), R + 6, Y(v) + 4); }
+    for (let k = 0; k < n; k += Math.ceil(n / 12)) x.fillText(hmI(B[k][0]), X(k) - 16, H - 10);
+    B.forEach((b, k) => { const up = b[4] >= b[1]; x.strokeStyle = x.fillStyle = up ? '#26a69a' : '#ef5350'; x.beginPath(); x.moveTo(X(k), Y(b[2])); x.lineTo(X(k), Y(b[3])); x.stroke(); const y1 = Y(Math.max(b[1], b[4])), y2 = Y(Math.min(b[1], b[4])); x.fillRect(X(k) - bw / 2, y1, bw, Math.max(1, y2 - y1)); });
+    const col = {9:'#2962ff', 21:'#b77916', 50:'#18845e', 80:'#be4777', 200:'#745dac'};
+    for (const p of [200,80,50,21,9]) { x.strokeStyle = col[p]; x.lineWidth = p <= 21 ? 2 : 1.4; x.beginPath(); let on = false; j.ema[p].forEach((v, k) => { if (v == null) { on = false; return; } if (!on) { x.moveTo(X(k), Y(v)); on = true; } else x.lineTo(X(k), Y(v)); }); x.stroke(); }
+    x.lineWidth = 1;
+    for (const c of j.crosses || []) {
+      const k = c.i - j.from, b = B[k]; if (!b) continue; const buy = c.dir === 'BUY', solid = c.status === 'CONFIRMED', cx = X(k);
+      const cy = Y((c.cur.fast + c.cur.slow) / 2);
+      x.strokeStyle = '#ff1744'; x.lineWidth = 2.5; x.beginPath(); x.arc(cx, cy, 14, 0, Math.PI * 2); x.stroke(); x.lineWidth = 1;
+      const ty = buy ? Y(b[3]) + 22 : Y(b[2]) - 22; x.beginPath(); if (buy) { x.moveTo(cx - 8, ty + 8); x.lineTo(cx + 8, ty + 8); x.lineTo(cx, ty - 6); } else { x.moveTo(cx - 8, ty - 8); x.lineTo(cx + 8, ty - 8); x.lineTo(cx, ty + 6); } x.closePath();
+      x.strokeStyle = x.fillStyle = buy ? '#00e676' : '#ff1744'; if (solid) x.fill(); else x.stroke();
+      x.font = 'bold 12px sans-serif'; x.fillText((buy ? 'BUY CROSS' : 'SELL CROSS') + (solid ? '' : ' (' + c.status.split(' ')[0].toLowerCase() + ')'), cx - 34, buy ? ty + 24 : ty - 14);
+    }
+    x9Chart = j;
+  }
+  function x9Proof(s){
+    const el = $('x9_proof'); if (!s) { el.style.display = 'none'; return; }
+    const buy = s.direction === 'BUY', pf = (s.pair || '9x21').split('x');
+    el.style.display = ''; el.innerHTML = `<b>${esc(s.symbol)}</b> · ${dirTag(s.direction)} · candle ${hmI(s.candle_start)}–${hmI(s.candle_end)} · ${esc(s.status)} · ${esc(s.provider || '')}<br>
+      Previous candle: EMA${pf[0]} = ${f2(s.prev_fast)}, EMA${pf[1]} = ${f2(s.prev_slow)} (${buy ? '≤' : '≥'})<br>This candle: EMA${pf[0]} = ${f2(s.cur_fast)}, EMA${pf[1]} = ${f2(s.cur_slow)} (${buy ? '>' : '<'})<br>
+      Therefore EMA${pf[0]} crossed ${buy ? 'ABOVE' : 'BELOW'} EMA${pf[1]} on this candle. Close ₹${f2(s.c)} · O ${f2(s.o)} H ${f2(s.h)} L ${f2(s.l)} · EMA50 ${f2(s.ema50)} · EMA100 ${f2(s.ema100)} · EMA200 ${f2(s.ema200)} · trend ${esc(s.trend || '—')}`;
+  }
+  async function x9Open(key, s){
+    if (!key) return; x9Key = key; $('x9_hkey').textContent = key; x9Proof(s || null);
+    try { const j = await (await fetch('/api/ema-x/chart?n=160&key=' + encodeURIComponent(key), {cache:'no-store'})).json(); $('x9_cname').textContent = j.ok ? `${j.contract} · ${j.tf} min · pair ${j.pair} · ${j.total} candles (last ${j.bars.length} shown)` : (j.error || 'error'); drawX9(j);
+      if (!s && j.ok && j.lastCross) $('x9_proof').style.display = 'none';
+    } catch (e) { $('x9_cname').textContent = 'chart failed: ' + e.message; }
+  }
+  $('tab-x9').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-x9k]'); if (b) { x9Open(b.dataset.x9k); return; }
+    const mkb = ev.target.closest('[data-x9mk]'); if (mkb) { mkb.textContent = '…'; fetch('/api/ema-x/shot-make', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: mkb.dataset.x9mk }) }).then((r) => r.json()).then((j) => { if (j.ok) { window.open('/api/ema-x/shot?name=' + encodeURIComponent(j.screenshot.split('/').pop()), '_blank'); loadX9Sig(); } else mkb.textContent = j.error || 'failed'; }); return; }
+    const r = ev.target.closest('[data-x9s]'); if (r && !ev.target.closest('a')) { const s = X9S[Number(r.dataset.x9s)]; if (s) x9Open(s.meta && s.meta.key, s); }
+  });
+  $('x9_go').onclick = async () => { const q = $('x9_q').value.trim(); if (!q) return; $('x9_qn').textContent = 'searching…';
+    try { const j = await (await fetch('/api/ema-x/search?q=' + encodeURIComponent(q))).json(); const R = j.results || []; $('x9_qn').textContent = R.length + ' found';
+      $('x9_res').innerHTML = R.map((r) => `<tr><td><b>${esc(r.contract)}</b>${r.watched ? ' <span class="pill ok">watched</span>' : ''}</td><td class="n">${f2(r.ltp)}</td><td class="n">${r.bars}</td><td class="n">${f2(r.ema && r.ema[9])}</td><td class="n">${f2(r.ema && r.ema[21])}</td><td class="n">${f2(r.ema && r.ema[50])}</td>
+        <td>${esc(r.state || '—')}</td><td>${r.lastCross ? dirTag(r.lastCross.dir) + ' ' + hmI(r.lastCross.t + 300000) : '—'}</td><td>${r.prevCross ? dirTag(r.prevCross.dir) + ' ' + hmI(r.prevCross.t + 300000) : '—'}</td><td><button data-x9k="${esc(r.key)}">Chart</button></td></tr>`).join('');
+    } catch (e) { $('x9_qn').textContent = 'failed: ' + e.message; } };
+  $('x9_q').onkeydown = (e) => { if (e.key === 'Enter') $('x9_go').click(); };
+  $('x9_hgo').onclick = async () => { if (!x9Key) { $('x9_hn').textContent = 'pick a contract first'; return; } $('x9_hn').textContent = 'reading history…';
+    try { const j = await (await fetch(`/api/ema-x/history?days=${$('x9_days').value}&key=${encodeURIComponent(x9Key)}`)).json(); if (!j.ok) { $('x9_hn').textContent = j.error || 'error'; return; }
+      $('x9_hn').textContent = `${j.contract}: ${j.crosses.length} crosses in ${j.candles} candles (${j.from} → ${j.to})`;
+      $('x9_hist').innerHTML = j.crosses.map((c) => `<tr><td>${esc(c.date)}</td><td>${esc(c.candle)}</td><td>${dirTag(c.dir)}</td><td class="n">${f2(c.price)}</td><td class="n">${f2(c.prev.fast)} / ${f2(c.prev.slow)}</td><td class="n">${f2(c.cur.fast)} / ${f2(c.cur.slow)}</td><td class="n">${f2(c.ema[50])}</td><td class="n">${f2(c.ema[200])}</td><td class="muted">${esc(c.trend)}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">no cross in this period</td></tr>';
+    } catch (e) { $('x9_hn').textContent = 'failed: ' + e.message; } };
+  $('x9_save').onclick = async () => {
+    const watch = $('x9_watch').value.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean).map((symbol) => ({ symbol, strikes: 'ATM', types: ['CE', 'PE'] }));
+    try { const j = await (await fetch('/api/ema-x/settings', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ mode: $('x9_mode').value, pair: $('x9_pair').value, universe: $('x9_uni').value, watch }) })).json();
+      $('x9_msg').textContent = j.ok ? 'saved ' + new Date().toLocaleTimeString('en-IN') : 'not saved: ' + (j.error || (j.bad || []).join(', ')); loadX9(); } catch (e) { $('x9_msg').textContent = 'failed: ' + e.message; } };
+  $('x9_notif').onclick = () => { try { Notification.requestPermission().then((p) => { $('x9_msg').textContent = 'desktop notification: ' + p; }); } catch (_) { $('x9_msg').textContent = 'this browser has no notifications'; } };
+  async function loadX9Log(){ try { const j = await (await fetch('/api/ema-x/logs')).json(); $('x9_log').innerHTML = (j.logs || []).slice(0, 12).map((l) => `${hmI(l.at)} ${esc(l.level)} ${esc(l.what)} ${esc(String(l.detail || '').slice(0, 140))}`).join('<br>'); } catch (_) {} }
+  /* ── Global Market ── */
+  let GMJ = null;
+  const dcls = (d) => d === 'UP' ? 'up' : d === 'DOWN' ? 'dn' : 'warn';
+  const scls = (s) => s === 'CALL' ? 'up' : s === 'PUT' ? 'dn' : 'warn';
+  const age = (m) => m == null ? '—' : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d';
+  async function loadGM(){
+    try { const j = await (await fetch('/api/orb-scanner/global', {cache:'no-store'})).json(); GMJ = j; if (!j.ok) { $('gm_st').textContent = j.error || 'error'; return; } renderGM(); }
+    catch (e) { $('gm_st').textContent = 'load failed: ' + e.message; }
+  }
+  function renderGM(){
+    const j = GMJ, v = j.verdict;
+    const card = (name, x) => !x ? `<div class="card"><div class="k">${name}</div><div class="v">—</div></div>` :
+      `<div class="card" style="min-width:230px"><div class="k">${name}</div><div class="v"><span class="${dcls(x.direction)}">${esc(x.direction || '—')}</span> · Score <b>${x.score ?? '—'}</b>/10 · <span class="${scls(x.side)}">${esc(x.side)}</span></div>
+       <div class="note" style="margin-top:4px">total ${x.total ?? '—'} = prices ${x.price ?? '—'} × 0.7 + news ${x.news ?? '—'} × 0.3${x.why ? ' · ' + esc(x.why) : ''} · ${x.headlines} headlines</div></div>`;
+    $('gm_cards').innerHTML = v ? card('NIFTY', v.nifty) + card('BANKNIFTY', v.bank) + `<div class="card"><div class="k">Phase</div><div class="v">${esc(v.phase)}</div><div class="note">at ${new Date(v.at).toLocaleTimeString('en-IN')}</div></div>` : '<div class="card"><div class="v">first read in progress…</div></div>';
+    $('gm_st').innerHTML = [j.lastPrices ? `prices ${j.lastPrices.ok}/${j.lastPrices.of} at ${new Date(j.lastPrices.at).toLocaleTimeString('en-IN')}` : '', j.lastNews ? `news feeds ${j.lastNews.feedsOk}/${j.lastNews.feeds}` : '', (j.errors || []).length ? '<span class="warn">' + esc(j.errors.slice(0, 5).join(' · ')) + '</span>' : ''].filter(Boolean).join(' · ');
+    $('gm_rows').innerHTML = (j.markets || []).map((m) => `<tr><td class="muted">${esc(m.group)}</td><td><b>${esc(m.name)}</b> <span class="muted">${esc(m.sym)}</span></td><td class="n">${f2(m.last)}</td>
+      <td class="n ${m.chgPct > 0 ? 'up' : m.chgPct < 0 ? 'dn' : ''}">${m.chgBp != null ? (m.chgBp > 0 ? '+' : '') + m.chgBp + ' bp' : m.chgPct == null ? '—' : (m.chgPct > 0 ? '+' : '') + m.chgPct + '%'}</td>
+      <td class="muted">${m.asOf ? new Date(m.asOf).toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}) : '—'} (${age(m.ageMin)})</td><td class="muted">${esc(m.upIs)}</td>
+      <td class="n ${m.effect > 0 ? 'up' : m.effect < 0 ? 'dn' : ''}">${m.effect == null ? '—' : (m.effect > 0 ? '+' : '') + m.effect}</td><td class="n">${m.weight} / ${m.weightBank}</td><td>${m.counted ? 'full' : m.half ? 'half (closed)' : m.weight ? 'no (stale)' : '—'}</td></tr>`).join('');
+    const nd = $('gm_ndir').value; const news = (j.news || []).filter((x) => !nd || String(x.dir) === nd);
+    $('gm_nn').textContent = `${news.length} of ${(j.news || []).length}`;
+    $('gm_news').innerHTML = news.map((x) => `<tr><td>${esc(x.time)}</td><td class="muted">${age(x.ageMin)}</td><td class="muted">${esc(x.source)}</td><td>${x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)}</td><td class="muted">${esc(x.rules.join('; '))}</td><td class="${x.dir > 0 ? 'up' : x.dir < 0 ? 'dn' : ''}"><b>${x.dir > 0 ? '+' : x.dir < 0 ? '−' : '0'}</b></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No headline matched a rule</td></tr>';
+    $('gm_hist').innerHTML = (j.history || []).slice().reverse().map((h) => `<tr><td>${esc(h.time)}</td><td class="muted">${esc(h.phase)}</td><td class="${dcls(h.nifty)}">${esc(h.nifty || '—')}</td><td class="n">${h.nScore ?? '—'}</td><td class="${scls(h.nSide)}">${esc(h.nSide)}</td><td class="${dcls(h.bank)}">${esc(h.bank || '—')}</td><td class="n">${h.bScore ?? '—'}</td><td class="${scls(h.bSide)}">${esc(h.bSide)}</td><td class="n">${f2(h.niftyAt)}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">—</td></tr>';
+    $('gm_method').innerHTML = (j.method || []).map(esc).join('<br>');
+    $('gm_feeds').innerHTML = 'Feeds: ' + Object.values(j.feeds || {}).map((f) => `${esc(f.name)} ${f.ok ? '<span class="up">ok</span> (' + f.items + ')' : '<span class="dn">' + esc(f.error || 'fail') + '</span>'}`).join(' · ');
+  }
+  $('gm_ndir').onchange = () => GMJ && renderGM();
+  $('gm_refresh').onclick = async () => { $('gm_msg').textContent = 'reading 21 markets + 7 feeds…'; try { const j = await (await fetch('/api/orb-scanner/global/refresh', {method:'POST'})).json(); if (j.ok) { GMJ = j; renderGM(); $('gm_msg').textContent = 'done ' + new Date().toLocaleTimeString('en-IN'); } else $('gm_msg').textContent = j.error; } catch (e) { $('gm_msg').textContent = e.message; } };
+  /* ── BTST 15:05 ── */
+  let BTJ = null, btBeeped = null;
+  const RN = ['range','vwap','volume','oi','market','ban','event'];
+  const dot = (v, i) => `<span title="${RN[i]}" style="display:inline-block;width:14px;text-align:center;font-weight:900;color:${v === true ? 'var(--green)' : v === false ? 'var(--red)' : 'var(--muted)'}">${v === true ? '✓' : v === false ? '✗' : '?'}</span>`;
+  const sideSt = (s) => s === 'CALL' ? '<span class="st m">CALL</span>' : s === 'PUT' ? '<span class="st c">PUT</span>' : '<span class="st w">WAIT</span>';
+  const pc = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${f2(v)}</span>`;
+  /* 03-10: OI around the contract — PCR of the stock (and its change) + F&O OI build-up; the score moves ±1 each */
+  const oiv = (c) => { if (!c) return '<span class="muted">—</span>'; const p = c.plus > 0 ? 'up' : c.plus < 0 ? 'dn' : 'muted';
+    return `<span class="${p}" title="${esc(c.why || 'no OI signal')}"><b>${c.plus > 0 ? '+' : ''}${c.plus}</b></span> <span class="muted">PCR ${c.pcr ?? '—'}${c.pcrChg != null ? ' (' + (c.pcrChg > 0 ? '+' : '') + c.pcrChg + ')' : ''}${c.build ? ' · ' + esc(c.build.toLowerCase()) : ''}</span>`; };
+  async function loadBT(){
+    try {
+      const qs = new URLSearchParams({ side: $('bt_side').value, type: $('bt_type').value, minPasses: $('bt_min').value, q: $('bt_q').value.trim(), limit: 300 });
+      const j = await (await fetch('/api/btst/state?' + qs, {cache:'no-store'})).json(); BTJ = j; if (!j.ok) { $('bt_st').textContent = j.error || 'error'; return; }
+      const c = j.counts || {};
+      $('bt_sum').innerHTML = [['Contracts', c.contracts], ['Liquid', c.liquid], ['CALL 7/7', c.call], ['PUT 7/7', c.put], ['6 of 7', c.six], ['With OI', c.withOi], ['With VWAP', c.withVwap], ['Breadth up', j.breadth ? (j.breadth.share == null ? '—' : Math.round(j.breadth.share * 100) + '%') : '—'], ['Next session', j.tomorrow], ['Last scan', j.at ? new Date(j.at).toLocaleTimeString('en-IN') : '—'], ['Pick', j.pickAt ? new Date(j.pickAt).toLocaleTimeString('en-IN') : 'at ' + (j.cfg ? j.cfg.pickAt : '15:05')]]
+        .map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v == null ? '—' : v}</div></div>`).join('');
+      $('bt_st').innerHTML = (j.notes || []).map(esc).join(' · ') + (j.scanMs != null ? ` · scan ${j.scanMs} ms` : '');
+      $('bt_rows').innerHTML = (j.rows || []).map((r) => `<tr><td><b>${esc(r.sym)}</b> ${esc(r.strike)} ${esc(r.type)}</td><td class="n">${f2(r.ltp)}</td><td class="n">${pc(r.chgPct)}</td><td class="n">${pc(r.stockChgPct)}</td><td class="n">${r.stockRangePos == null ? '—' : Math.round(r.stockRangePos * 100) + '%'}</td><td class="n">${f2(r.vwap)}</td><td class="n">${r.volRatio == null ? '—' : r.volRatio + '×'}</td><td class="n">${pc(r.oiChgPct)}</td><td>${oiv(r.oiCtx)}</td><td>${RN.map((k, i) => dot(r.checks[k], i)).join('')} <span class="muted">${r.passes}/7</span></td><td class="n">${r.score}/10${r.baseScore != null && r.baseScore !== r.score ? ` <span class="muted">(${r.baseScore}${r.score > r.baseScore ? '+' : '−'}${Math.abs(r.score - r.baseScore)})</span>` : ''}</td><td>${esc(r.dir)}</td><td>${sideSt(r.side)}</td><td>${esc(r.moneyness || '—')}</td><td class="n">${r.daysToExpiry == null ? '—' : r.daysToExpiry}${r.daysToExpiry != null && r.daysToExpiry < 7 ? ' <span class="warn">next month</span>' : ''}</td><td>${r.event ? esc(r.event.id + (r.event.lean ? ' (' + r.event.lean + ')' : '')) : '—'}</td><td class="muted">${esc(r.src || '—')}</td></tr>`).join('') || '<tr><td colspan="17" class="muted">No contract matches the filter.</td></tr>';
+      $('bt_msg').textContent = `${j.total} shown`;
+      const hot = (c.call || 0) + (c.put || 0);
+      if (j.pickAt && hot && btBeeped !== j.pickAt) { btBeeped = j.pickAt; if ($('bt_snd').checked) beep(); }
+    } catch (e) { $('bt_st').textContent = 'load failed: ' + e.message; }
+  }
+  async function loadBTPicks(){
+    try { const j = await (await fetch('/api/btst/picks', {cache:'no-store'})).json(); const P = j.picks; if (!P) { $('bt_pn').textContent = 'No saved pick yet (first one at 15:05).'; $('bt_picks').innerHTML = ''; return; }
+      const o = P.outcome || {}; $('bt_pn').textContent = `Pick of ${P.day} ${P.at ? new Date(P.at).toLocaleTimeString('en-IN') : ''} → sell session ${P.exitDay} · ${(P.picks || []).length} contracts (6+ of 7)`;
+      $('bt_picks').innerHTML = (P.picks || []).slice(0, 60).map((p) => { const a = (o['09:20'] || {})[p.key] || {}, b = (o['09:45'] || {})[p.key] || {};
+        return `<tr><td><b>${esc(p.sym)}</b> ${esc(p.strike)} ${esc(p.type)}</td><td>${sideSt(p.side)}</td><td>${p.passes}/7</td><td class="n">${f2(p.ltp)}</td><td class="n">${f2(a.ltp)}</td><td class="n">${pc(a.pct)}</td><td class="n">${f2(b.ltp)}</td><td class="n">${pc(b.pct)}</td></tr>`; }).join('');
+    } catch (e) { $('bt_pn').textContent = 'picks load failed: ' + e.message; }
+  }
+  for (const id of ['bt_side','bt_type','bt_min']) $(id).onchange = loadBT;
+  $('bt_q').oninput = () => { clearTimeout(loadBT._t); loadBT._t = setTimeout(loadBT, 300); };
+  $('bt_scan').onclick = async () => { $('bt_msg').textContent = 'scanning 2940 contracts…'; try { const j = await (await fetch('/api/btst/scan', {method:'POST'})).json(); $('bt_msg').textContent = j.ok ? 'done' : (j.error || 'failed'); loadBT(); } catch (e) { $('bt_msg').textContent = e.message; } };
+  /* ── health bar ── */
+  async function loadHL(){ try { const j = await (await fetch('/api/orb-scanner/health', {cache:'no-store'})).json();
+    $('hl_bar').innerHTML = `Feed: ${j.feed ? (j.feed.live ? '<span class="up">live</span>' : '<span class="dn">down</span>') : '—'} · Upstox feed: ${j.upstoxFeed ? (j.upstoxFeed.live ? '<span class="up">live</span> (' + j.upstoxFeed.withData + ')' : '<span class="muted">standby</span>') : '<span class="muted">off</span>'} · Telegram: ${j.telegram && j.telegram.enabled ? '<span class="up">on</span>' : '<span class="muted">off</span>'}${j.health && j.health.alerts.length ? ' · last alert: ' + esc(j.health.alerts[j.health.alerts.length - 1].text).slice(0, 80) : ''}`; } catch (_) {} }
+  function tickNow(){ if (document.hidden) return; if (tab === 'oo') loadOO(); if (tab === 'st') loadST(); if (tab === 'ex') loadEX(); if (tab === 'x9') { loadX9(); if (!X9 || Date.now() - (X9._lt || 0) > 20000) { loadX9Log(); if (X9) X9._lt = Date.now(); } if (x9Key && Math.random() < .2) x9Open(x9Key, null); } if (tab === 'bt' && (!BTJ || Date.now() - (BTJ._t || 0) > 10000)) { loadBT().then(() => { if (BTJ) BTJ._t = Date.now(); }); if (Math.random() < .1) loadBTPicks(); } if (tab === 'gm' && (!GMJ || Date.now() - (GMJ._t || 0) > 30000)) { loadGM().then(() => { if (GMJ) GMJ._t = Date.now(); }); } }
+  setInterval(tickNow, 2000); setInterval(loadHL, 15000);
+  /* the EMA-cross alert beeps even while another tab (or the window) is in front */
+  setInterval(() => { if (tab !== 'ex' || document.hidden) loadEX(); }, 5000);
+  /* the EMA 9×21 alert pops, beeps and saves its PNG from any tab */
+  /* the BTST pick beeps from any tab (15:05) */
+  setInterval(() => { if (tab !== 'bt') loadBT(); }, 60000); loadBTPicks();
+  setInterval(() => { if (tab !== 'x9' || document.hidden) loadX9(); }, 5000); loadX9(); if (tab !== 'ex') loadEX(); loadHL(); show(tab);
+})();
+</script>
+</body>
+</html>

@@ -133,6 +133,27 @@ console.log('\n§2 — the three answers are now three answers');
     assert.match(r.reason, /no getPositions/);
   });
 
+  await ta('a refusal whose cause the broker NAMED gets the named fix (static IP, 2026-09-14)', async () => {
+    /* Upstox answered getPositions() with HTTP 401 "permitted only when requested
+       from the static IP configured in your account", and the screen said "This
+       screen cannot tell you anything." The broker had said exactly what was wrong. */
+    const ip = await read({ connected: true, positionsDistinguishEmptyFromError: true, async getPositions() {
+      throw new Error('upstox getPositions failed: Upstox /portfolio/short-term-positions: 401 The API you are '
+        + 'trying to access is permitted only when requested from the static IP configured in your account.');
+    } });
+    assert.strictEqual(ip.status, 'UNAVAILABLE', 'still UNAVAILABLE — a named cause does not make the book readable');
+    assert.strictEqual(ip.positions, null, 'and still carries no positions');
+    assert.match(ip.operatorAction, /static IP/, 'the instruction names the cause');
+    assert.match(ip.operatorAction, /token is not the problem/, 'and heads off replacing a working token');
+    assert.match(ip.operatorAction, /broker app/, 'and still gives the path that works meanwhile');
+
+    const other = await read({ connected: true, positionsDistinguishEmptyFromError: true, async getPositions() {
+      throw new Error('socket hang up');
+    } });
+    assert.match(other.operatorAction, /cannot tell you anything/,
+      'an unnamed failure keeps the honest generic answer — the specific one is not guessed');
+  });
+
   console.log('\n§3 — what this unblocks, and what it does not');
 
   t('reconciliation is now BUILDABLE — recorded, not built', () => {

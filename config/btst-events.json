@@ -1,0 +1,224 @@
+{
+ "_note": "BTST scanner rule 7 (event). Built 30-09-2026 from the owner's research PDF v2.2 (pages 5-6). entry = the session to buy (15:05), exit = the session to sell. all=true: market-wide event. lean: a symbol whose side the event leans (+ or -); a CE/PE against the lean fails rule 7. Update when dates change.",
+ "holidays": [
+  "2026-10-02",
+  "2026-10-20",
+  "2026-11-10",
+  "2026-11-24",
+  "2026-12-25",
+  "2027-01-26"
+ ],
+ "events": [
+  {
+   "id": "B01",
+   "name": "US NFP (02-10, ભારત બંધ) + OPEC JMMC (04-10) + બેન્ક Q2 update (પેટર્ન 03–05-10)",
+   "eventTime": "02-10 18:00 · 04-10",
+   "entry": "2026-10-01",
+   "exit": "2026-10-05",
+   "score": 5,
+   "all": true
+  },
+  {
+   "id": "B02",
+   "name": "RBI MPC નિર્ણય",
+   "eventTime": "07-10 ~10:00 (પેટર્ન)",
+   "entry": "2026-10-06",
+   "exit": "2026-10-07",
+   "score": 8,
+   "all": true,
+   "lean": {
+    "BAJFINANCE": "-",
+    "SHRIRAMFIN": "-",
+    "CHOLAFIN": "-"
+   }
+  },
+  {
+   "id": "B03",
+   "name": "TCS પરિણામ",
+   "eventTime": "08-10 (સમય ચકાસો)",
+   "entry": "2026-10-08",
+   "exit": "2026-10-09",
+   "score": 8,
+   "symbols": [
+    "TCS",
+    "INFY",
+    "HCLTECH",
+    "WIPRO",
+    "TECHM",
+    "LTM"
+   ]
+  },
+  {
+   "id": "B04",
+   "name": "HCLTECH પરિણામ + India CPI (Sep)",
+   "eventTime": "12-10 · CPI 16:00*",
+   "entry": "2026-10-12",
+   "exit": "2026-10-13",
+   "score": 7,
+   "all": true
+  },
+  {
+   "id": "B05",
+   "name": "US CPI (Sep)",
+   "eventTime": "14-10 18:00",
+   "entry": "2026-10-14",
+   "exit": "2026-10-15",
+   "score": 5,
+   "all": true
+  },
+  {
+   "id": "B06",
+   "name": "WIPRO પરિણામ (બજાર બંધ પછી)",
+   "eventTime": "15-10 બજાર પછી",
+   "entry": "2026-10-15",
+   "exit": "2026-10-16",
+   "score": 7,
+   "symbols": [
+    "WIPRO",
+    "TECHM"
+   ]
+  },
+  {
+   "id": "B07",
+   "name": "HDFCBANK · ICICIBANK · AXISBANK પરિણામ (શનિ)",
+   "eventTime": "17-10",
+   "entry": "2026-10-16",
+   "exit": "2026-10-19",
+   "score": 8,
+   "symbols": [
+    "HDFCBANK",
+    "ICICIBANK",
+    "AXISBANK"
+   ]
+  },
+  {
+   "id": "B08",
+   "name": "INFY પરિણામ + IDFCFIRSTB (શનિ)",
+   "eventTime": "23-10 · 24-10",
+   "entry": "2026-10-23",
+   "exit": "2026-10-26",
+   "score": 8,
+   "symbols": [
+    "INFY",
+    "IDFCFIRSTB"
+   ]
+  },
+  {
+   "id": "B09",
+   "name": "US Fed FOMC",
+   "eventTime": "28-10 23:30",
+   "entry": "2026-10-28",
+   "exit": "2026-10-29",
+   "score": 6,
+   "all": true
+  },
+  {
+   "id": "B10",
+   "name": "US midterm પરિણામ",
+   "eventTime": "04-11 સવાર",
+   "entry": "2026-11-03",
+   "exit": "2026-11-04",
+   "score": 5,
+   "all": true
+  },
+  {
+   "id": "B11",
+   "name": "US CPI (Oct) — 10-11 ભારત બંધ",
+   "eventTime": "10-11 19:00",
+   "entry": "2026-11-09",
+   "exit": "2026-11-11",
+   "score": 5,
+   "all": true
+  },
+  {
+   "id": "B12",
+   "name": "MSCI Nov review જાહેરાત",
+   "eventTime": "12-11 વહેલી સવાર",
+   "entry": "2026-11-11",
+   "exit": "2026-11-12",
+   "score": 5,
+   "symbols": []
+  },
+  {
+   "id": "B13",
+   "name": "India CPI (Oct)",
+   "eventTime": "12-11 16:00*",
+   "entry": "2026-11-12",
+   "exit": "2026-11-13",
+   "score": 6,
+   "all": true
+  },
+  {
+   "id": "B14",
+   "name": "IIP (શનિ) + OPEC Ministerial (રવિ)",
+   "eventTime": "28-11 · 29-11",
+   "entry": "2026-11-27",
+   "exit": "2026-11-30",
+   "score": 6,
+   "all": true
+  },
+  {
+   "id": "B15",
+   "name": "India GDP Q2 FY27",
+   "eventTime": "30-11 16:00*",
+   "entry": "2026-11-30",
+   "exit": "2026-12-01",
+   "score": 7,
+   "all": true
+  },
+  {
+   "id": "B16",
+   "name": "RBI MPC નિર્ણય",
+   "eventTime": "04-12 ~10:00 (પેટર્ન)",
+   "entry": "2026-12-03",
+   "exit": "2026-12-04",
+   "score": 8,
+   "all": true
+  },
+  {
+   "id": "B17",
+   "name": "US NFP (Nov)",
+   "eventTime": "04-12 19:00",
+   "entry": "2026-12-04",
+   "exit": "2026-12-07",
+   "score": 5,
+   "all": true
+  },
+  {
+   "id": "B18",
+   "name": "US Fed FOMC + projections",
+   "eventTime": "10-12 00:30",
+   "entry": "2026-12-09",
+   "exit": "2026-12-10",
+   "score": 7,
+   "all": true
+  },
+  {
+   "id": "B19",
+   "name": "US CPI (Nov)",
+   "eventTime": "10-12 19:00",
+   "entry": "2026-12-10",
+   "exit": "2026-12-11",
+   "score": 5,
+   "all": true
+  },
+  {
+   "id": "B20",
+   "name": "India CPI (Nov) — શનિ",
+   "eventTime": "12-12 16:00*",
+   "entry": "2026-12-11",
+   "exit": "2026-12-14",
+   "score": 6,
+   "all": true
+  },
+  {
+   "id": "B21",
+   "name": "ECB + BoE (17-12) · BoJ (18-12)",
+   "eventTime": "17-12 સાંજ · 18-12",
+   "entry": "2026-12-17",
+   "exit": "2026-12-18",
+   "score": 4,
+   "all": true
+  }
+ ]
+}

@@ -3,7 +3,7 @@
  *
  * Three capabilities:
  *   1. claudeSignalFilter()   — validates a CALL/PUT signal with Claude reasoning
- *   2. claudeTradeNarration() — writes a human-readable Telegram alert for any trade event
+ *   2. claudeTradeNarration() — writes a short human-readable note for any trade event
  *   3. claudeEodJournal()     — writes end-of-day session recap from closed trades
  *
  * Requirements:
@@ -142,7 +142,7 @@ Approve this trade? JSON only.`;
 // ─── 2. Trade Narration ───────────────────────────────────────────────────────
 
 /**
- * Writes a sharp Telegram-ready alert for a trade event.
+ * Writes a short human-readable note for a trade event.
  * event: 'ENTRY' | 'EXIT' | 'SL_HIT' | 'TARGET_HIT' | 'TRAIL_LOCKED'
  *
  * Returns a string or null if disabled/timeout.
@@ -156,7 +156,7 @@ async function claudeTradeNarration(event, tradeCtx) {
     confidence, orbHigh, orbLow, vwap, tradeMode = 'paper'
   } = tradeCtx;
 
-  const system = `You are a compact trading assistant writing Telegram alerts for an options bot.
+  const system = `You are a compact trading assistant writing short trade notes for an options bot.
 Write in plain text (no markdown headers, no emojis unless they aid clarity).
 Max 4 lines. Be direct: what happened, key numbers, one-line risk note.
 Never use hype language or predictions.`;
@@ -173,7 +173,7 @@ Never use hype language or predictions.`;
 ${eventDescs[event] || event}
 Context: ORB High=${orbHigh || 'N/A'} ORB Low=${orbLow || 'N/A'} VWAP=${vwap || 'N/A'} AI confidence=${confidence || 'N/A'}%
 Mode: ${tradeMode.toUpperCase()}
-Write the Telegram alert now.`;
+Write the note now.`;
 
   try {
     const text = await _claude(system, user, 200);

@@ -46,8 +46,23 @@ const LEDGER_ENV = {
   BOUNCE_BOOK_FILE:       path.join(LEDGER_TMP, 'bounce-book.json'),
   LOW_SIGNAL_BOOK_FILE:   path.join(LEDGER_TMP, 'low-signal-book.json'),
   STOCK_AGENTS_FILE:      path.join(LEDGER_TMP, 'stock-agents.json'),
-  ALERTS_LEDGER_FILE:     path.join(LEDGER_TMP, 'alerts-sent.json'),
+  /* The alerts inbox, not the removed Telegram send-ledger. 2026-09-14: the runner
+     redirected ALERTS_LEDGER_FILE and never ALERTS_INBOX_FILE, so suites that
+     wrote alerts landed in the REAL data/alerts-inbox.json — which is how rows
+     titled "Order win" and "r0".."r11" reached the operator's inbox panel. */
+  ALERTS_INBOX_FILE:      path.join(LEDGER_TMP, 'alerts-inbox.json'),
   FO_MONITOR_FILE:        path.join(LEDGER_TMP, 'fo-monitor.json'),
+  /* The FORECAST ledger and the watch state, added 2026-09-16. fo-watch.js
+     defaults ledgerFile to null, which means fo-calibration's own default path
+     - the operator's real data/fo-calibration.json. A suite that constructs
+     FoWatch without passing a ledger file and ticks would append live forecasts
+     to it, which is the same class of defect that put rows titled "Order win"
+     in the real inbox. */
+  FO_CALIBRATION_FILE:    path.join(LEDGER_TMP, 'fo-calibration.json'),
+  FO_WATCH_FILE:          path.join(LEDGER_TMP, 'fo-watch.json'),
+  IV_CONTEXT_FILE:        path.join(LEDGER_TMP, 'iv-context.jsonl'),
+  FO_ELIGIBILITY_DIR:     path.join(LEDGER_TMP, 'fo-eligibility'),
+  CATALYST_CALENDAR_FILE: path.join(LEDGER_TMP, 'catalyst-calendar.json'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 

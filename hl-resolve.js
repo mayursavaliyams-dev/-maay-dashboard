@@ -92,7 +92,13 @@ function resolve({ record = null, verified = null, candle = null, day = null } =
       || record.highFrom === 'candles';
     parts.push({
       src: fromCandles ? 'candles-restore' : 'tracker',
-      tier: fromCandles ? TIER.EXCHANGE : (record.tier && RANK[record.tier] ? record.tier : TIER.SAMPLED),
+      /* NOT EXCHANGE. Corrected 2026-09-14: data/opt-candles is built by
+         `_recordOptCandle` from the SAME polled LTP as the tracker, and it ran
+         before the verifier, so it carried prints the verifier rejects — 57 legs
+         archived with a 5.00 spike as their day low. Self-built candles are
+         sampled data with no second look. Only a verifier confirmation against an
+         exchange candle (`verified.tier`) earns EXCHANGE_RECONCILED. */
+      tier: fromCandles ? TIER.SAMPLED : (record.tier && RANK[record.tier] ? record.tier : TIER.SAMPLED),
       high: num(record.high), low: num(record.low),
       highAt: num(record.highAt), lowAt: num(record.lowAt),
     });
@@ -108,7 +114,7 @@ function resolve({ record = null, verified = null, candle = null, day = null } =
   if (candle && (num(candle.high) !== null || num(candle.low) !== null)) {
     parts.push({
       src: 'opt-candles',
-      tier: TIER.EXCHANGE,
+      tier: TIER.SAMPLED,   // self-built from polls — see the note above, not an exchange record
       high: num(candle.high), low: num(candle.low),
       highAt: num(candle.highAt), lowAt: num(candle.lowAt),
     });

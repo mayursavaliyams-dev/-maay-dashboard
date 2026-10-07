@@ -122,10 +122,21 @@ console.log('\n  §3 — a pair is only as good as its worse half');
 }
 
 {
+  /* THIS ASSERTION WAS WRONG, AND THE PROOF IS THE CHANGE. (2026-09-14)
+     It said a candle-restored record is EXCHANGE_RECONCILED. Measured: the
+     candles are built by server.js `_recordOptCandle` from the same polled LTP
+     as the tracker, BEFORE the verifier. They held 212 single-bar spikes, all
+     SENSEX, 67.5% at exactly 5.00, and 57 legs were archived with that spike as
+     their day low (77000 PE, 2026-07-17: saved 5.00, real minimum 226.20).
+     A source that carries rejected prints cannot be the most-trusted tier. */
   const r = H.resolve({ record: { high: 100, low: 50, restoredFromCandles: true } });
-  ok(r.tier === H.TIER.EXCHANGE,
-    'a record the boot rebuild derived from opt-candles carries EXCHANGE_RECONCILED — that flag '
-    + 'is the one piece of provenance the old record shape did keep');
+  ok(r.tier === H.TIER.SAMPLED,
+    'a record rebuilt from opt-candles is SAMPLED, not EXCHANGE — those candles are built from the tracker polls '
+    + 'own polls, taken before the verifier, and they carried 5.00 spikes into archived lows');
+  const e = H.resolve({ record: { high: 100, low: 50 }, verified: { high: 100, low: 50, tier: H.TIER.EXCHANGE } });
+  ok(e.tier === H.TIER.EXCHANGE,
+    'while a verifier confirmation against an exchange candle still earns EXCHANGE — the tier is '
+    + 'kept for the evidence that deserves it');
 }
 
 {
@@ -220,10 +231,41 @@ console.log('\n  §6 — what the real archive says');
     ok(zeros === 0,
       `${legs} legs across ${files.length} files and ${zeros} of them hold a 0 — the \`|| 0\` `
       + 'hazard is closed BEFORE it ever fired, so nothing needs back-filling');
-    ok(impossible > 0 ? newest <= '2026-09-03' : true,
-      `${impossible} legs hold high < low, newest ${newest || 'none'} — the candle-restore fix `
-      + 'landed 2026-09-03, and no day since has produced one. A ratchet: if a NEWER date ever '
-      + 'appears here, the restore has regressed');
+    /* THE RATCHET FIRED, AND IT WAS RIGHT. Baseline advanced 2026-09-03 →
+       2026-09-11, with the diagnosis, because a ratchet may only be moved by an
+       argument and this is the argument.
+
+       On 2026-09-11 this assertion failed: 90 inverted legs, newest that same
+       day. 23 of them were new, all SENSEX, 22 of the 23 PE, and the shape was
+       identical across every one:
+
+           SENSEX 70000 PE   low 16.00 at 11:44:56   high 15.45 at 11:59:56
+
+       Every low stamped at the FIRST poll after the 11:39 restart; every high
+       later, and lower. SENSEX rose that morning, so PE premiums fell away from
+       the opening print and the high never exceeded it.
+
+       CAUSE, found by following those timestamps: `_updateOptHL` creates a fresh
+       record with high = low = the first observed price, and did not tell
+       `_hlVerifier`. The verifier is a separate owner of the same truth — its own
+       COND-1 calls it "the single gate for H/L truth" — and holding older, lower
+       state from a restore it confirmed a HIGH below this record's low, which was
+       then written straight into `rec.high`.
+
+       FIX: the verifier is seeded with the same first observation at record
+       creation. `seed()` never narrows, so nothing it already knew is discarded.
+
+       WHAT THIS DOES NOT PROVE: the fix is in the code, not yet in a running
+       process — the bot was up throughout and has not been restarted. So a date
+       NEWER than 2026-09-11 appearing here means either the fix is still not
+       running, or it is wrong. Either way it must be looked at, which is exactly
+       what a ratchet is for. The 90 rows are NOT repaired: they are the evidence,
+       and hl-resolve reports them IMPOSSIBLE rather than swapping them into
+       something that looks trustworthy. */
+    ok(impossible > 0 ? newest <= '2026-09-11' : true,
+      `${impossible} legs hold high < low, newest ${newest || 'none'} — baseline 2026-09-11, the `
+      + 'day the unseeded-verifier cause was found and fixed. A NEWER date means the fix is not '
+      + 'running or is wrong');
   }
 }
 

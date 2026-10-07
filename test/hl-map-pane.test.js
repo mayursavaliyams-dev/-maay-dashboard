@@ -29,7 +29,8 @@ const path = require('path');
 let n = 0;
 const ok = (c, m) => { n++; assert.ok(c, m); console.log('  ✓ ' + m); };
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'public', 'dashboard.html'), 'utf8');
+// The archive grid remains available in the preserved advanced dashboard.
+const SRC = fs.readFileSync(path.join(__dirname, '..', 'public', 'dashboard-advanced.html'), 'utf8');
 const FN = SRC.slice(SRC.indexOf('async function loadHLMap()'),
                      SRC.indexOf('function renderWatchlist()'));
 

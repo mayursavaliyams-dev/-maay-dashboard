@@ -1,0 +1,4624 @@
+[
+ {
+  "d": "2026-07-08",
+  "s": "360ONE",
+  "dayPct": -5.08,
+  "gapPct": -0.63,
+  "intraPct": -4.47,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-07T15:28:05.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Market Trading Guide: 360 One Wam among 2 stock recommendations for Wednesday",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-07T15:28:05.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Market Trading Guide: 360 One Wam among 6 stock recommendations for Wednesday",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-16",
+  "s": "ABB",
+  "dayPct": 6.43,
+  "gapPct": 0.08,
+  "intraPct": 6.34,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-16T08:15:59.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "ABB India shares surge 10%. What’s fuelling the rally?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-16T09:35:26.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "ABB India spurts after parent highlights robust India order inflows",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIENSOL",
+  "dayPct": -10.37,
+  "gapPct": 0.48,
+  "intraPct": -10.8,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIENT",
+  "dayPct": -9.76,
+  "gapPct": -0.11,
+  "intraPct": -9.67,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-09",
+  "s": "ADANIENT",
+  "dayPct": 5.13,
+  "gapPct": 0.23,
+  "intraPct": 4.89,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-09-09T05:19:18.000Z",
+   "type": "M&A / STAKE",
+   "title": "Adani Enterprises: Nifty's 2026 winner jumps 6% on airport biz stake sale",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-09-09T02:48:34.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Adani Ent Share Price Live Updates: Adani Enterprises Trading Above Key Resistance Level",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-09-09T03:26:55.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Adani Airports to raise Rs 9,825 crore from Temasek, BlackRock, Premji Invest and Alpha Wave",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-09-09T05:19:18.000Z",
+    "type": "M&A / STAKE",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Adani Enterprises: Nifty's 2026 winner jumps 6% on airport biz stake sale",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-23",
+  "s": "ADANIGREEN",
+  "dayPct": -6.28,
+  "gapPct": -0.29,
+  "intraPct": -6,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-23T05:19:35.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Adani Green shares tumble 5% after Q1 results. Here’s why Bernstein has an Underperform rating",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-23T09:46:23.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "CIE Automotive India Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIGREEN",
+  "dayPct": -7.33,
+  "gapPct": -0.24,
+  "intraPct": -7.1,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIPORTS",
+  "dayPct": -6.7,
+  "gapPct": 0.15,
+  "intraPct": -6.84,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ADANIPOWER",
+  "dayPct": -6.88,
+  "gapPct": -0.12,
+  "intraPct": -6.77,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-25",
+  "s": "ANGELONE",
+  "dayPct": 5.21,
+  "gapPct": 0.28,
+  "intraPct": 4.92,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "APLAPOLLO",
+  "dayPct": 6.71,
+  "gapPct": 0.04,
+  "intraPct": 6.66,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-31",
+  "s": "ASHOKLEY",
+  "dayPct": 5.12,
+  "gapPct": 1.14,
+  "intraPct": 3.93,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-31T06:56:50.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Auto stocks in fast lane; Hyundai, Ashok Leyland, TaMo CV soar up to 9%",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "ASHOKLEY",
+  "dayPct": 5.04,
+  "gapPct": 1.87,
+  "intraPct": 3.11,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-13",
+  "s": "ASTRAL",
+  "dayPct": 8.74,
+  "gapPct": 2.39,
+  "intraPct": 6.2,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-08-12T11:37:05.000Z",
+   "type": "RESULTS",
+   "title": "Astral consolidated net profit rises 48.21% in the June 2026 quarter",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-08-12T11:37:05.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Astral consolidated net profit rises 48.21% in the June 2026 quarter",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-13T02:28:06.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "MSCI Rejig: Adani Energy Solutions, Lenskart Solutions make the cut; SBI Cards, Astral to be excluded",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-13T04:20:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Astral Ltd Spurts 2.31%",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-08",
+  "s": "ATHERENERG",
+  "dayPct": 5.21,
+  "gapPct": -0.01,
+  "intraPct": 5.22,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-15",
+  "s": "ATHERENERG",
+  "dayPct": 7.87,
+  "gapPct": 1.93,
+  "intraPct": 5.83,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-15T05:03:01.000Z",
+   "type": "REGULATORY",
+   "title": "Ather Energy shares rally 6% after Hero MotoCorp approves Rs 1,000 crore additional investment",
+   "source": "ET Markets",
+   "nSyms": 2
+  },
+  "news": [
+   {
+    "at": "2026-07-15T02:26:38.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Stocks to Watch today: Groww, Ather Energy, Delhivery, IT stocks & more",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-15T05:03:01.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Ather Energy shares rally 6% after Hero MotoCorp approves Rs 1,000 crore additional investment",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-15T05:12:34.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Ather Energy share price jumps 9% to 52-week high after Hero MotoCorp approves ₹1,000 crore investment",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-04",
+  "s": "ATHERENERG",
+  "dayPct": 13.96,
+  "gapPct": 5.38,
+  "intraPct": 8.14,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-04T04:29:22.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Ather Energy shares zoom 18% after Q1 results. Why is it Nomura's top 2-wheeler pick?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-04T04:30:13.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Ather Energy jumps 18% to new peak on lower Q1 loss; Nomura sees 35% upside",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-04T06:14:30.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Ather Energy share price target goes up to Rs 1,714. What are CLSA, Nomura, and HSBC saying?",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-28",
+  "s": "ATHERENERG",
+  "dayPct": 8.09,
+  "gapPct": 1.9,
+  "intraPct": 6.08,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-28T00:17:11.000Z",
+    "type": "ORDER / DEAL",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 4,
+    "title": "Stocks in news: Wipro, Lenskart, Tata Motors PV, Ather Energy and Kotak Bank",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-31",
+  "s": "ATHERENERG",
+  "dayPct": 6.27,
+  "gapPct": 2.39,
+  "intraPct": 3.79,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-31T05:57:03.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Ather Energy shares rally 4% after launch of Konarc electric scooter at Rs 99,999. Buy, sell or hold the stock?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-31T08:10:09.000Z",
+    "type": "CAPITAL",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Ather Energy share price hits lifetime high | Delivers 423% returns from IPO price",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-15",
+  "s": "ATHERENERG",
+  "dayPct": -5.28,
+  "gapPct": 0.28,
+  "intraPct": -5.55,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-20",
+  "s": "AXISBANK",
+  "dayPct": -5.46,
+  "gapPct": -4.03,
+  "intraPct": -1.49,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-19T05:50:54.000Z",
+   "type": "REGULATORY",
+   "title": "Axis Bank standalone profit soars 23% in Q1",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-19T05:50:54.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Axis Bank standalone profit soars 23% in Q1",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-20T01:37:24.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Buy or sell: Vaishali Parekh recommends three intraday stocks to buy today — 20 July 2026",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-20T04:00:41.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "HDFC, Axis, Kotak to Yes Bank: Private bank stocks slip over 5% after Q1 results; ICICI Bank shares outperform",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-22",
+  "s": "BAJAJ-AUTO",
+  "dayPct": 5.72,
+  "gapPct": 1.98,
+  "intraPct": 3.66,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-21T05:36:41.000Z",
+   "type": "RESULTS",
+   "title": "Bajaj Auto Q1 results 2026 LIVE: Consolidated net profit jumps 46% to ₹3,226 crore, revenue hits record high",
+   "source": "Mint Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-21T05:36:41.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Auto Q1 results 2026 LIVE: Consolidated net profit jumps 46% to ₹3,226 crore, revenue hits record high",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-21T07:26:16.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Auto Q1 results: Net profit jumps 42% to ₹2,983 crore; revenue grows 37% YoY",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-21T07:33:32.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Auto Q1 Results: Cons PAT surges 46% YoY to Rs 3,226 crore; revenue zooms 65%",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "BAJAJFINSV",
+  "dayPct": 6.27,
+  "gapPct": 1.18,
+  "intraPct": 5.03,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-31T06:39:33.000Z",
+   "type": "RESULTS",
+   "title": "Bajaj Finserv Q1 Results: Net profit rises 12% YoY to Rs 3,132 crore; shares rally 5%",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-31T02:46:10.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Finserv Share Price Live Updates: Bajaj Finserv's Performance Today",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-31T03:09:16.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 4,
+    "title": "Q1 results 2026: ITC to Maruti Suzuki, Sun Pharma, among companies to declare Q1 earnings today; full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-31T06:39:33.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Finserv Q1 Results: Net profit rises 12% YoY to Rs 3,132 crore; shares rally 5%",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "BAJFINANCE",
+  "dayPct": 8.32,
+  "gapPct": 3.94,
+  "intraPct": 4.22,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-30T10:02:38.000Z",
+   "type": "RESULTS",
+   "title": "Bajaj Finance Q1 Results: Profit jumps 28% YoY to Rs 6,081 crore, NII surges 23%",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-30T10:02:38.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Finance Q1 Results: Profit jumps 28% YoY to Rs 6,081 crore, NII surges 23%",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-30T10:11:29.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Finance Q1 Results: Net profit jumps 27% to ₹5,986 crore; NII up 23%",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-30T10:34:02.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Finance Q1 PAT climbs 27% YoY to Rs 5,985 cr; AUM tops Rs 5.46 lakh crore",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-07",
+  "s": "BAJFINANCE",
+  "dayPct": -5.84,
+  "gapPct": -2.78,
+  "intraPct": -3.14,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-07T02:30:49.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Finance Share Price Live Updates: Bajaj Finance Sees Over 5% Drop in Share Price",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-07T05:44:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bajaj Finance's 5% crash erodes ₹33K cr from m-cap. What's behind the fall?",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-10",
+  "s": "BANDHANBNK",
+  "dayPct": 5.07,
+  "gapPct": 0.57,
+  "intraPct": 4.48,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-10T06:43:23.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Nifty Midcap, Smallcap indices hit 52-week highs; what's driving the rally?",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-22",
+  "s": "BANDHANBNK",
+  "dayPct": -16.92,
+  "gapPct": -10,
+  "intraPct": -7.69,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-08",
+  "s": "BANKINDIA",
+  "dayPct": -5.12,
+  "gapPct": -0.48,
+  "intraPct": -4.66,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "BEL",
+  "dayPct": -5.3,
+  "gapPct": -0.58,
+  "intraPct": -4.75,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-15T06:24:35.000Z",
+    "type": "M&A / STAKE",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Solar Industries, Bharat Electronics, and CG Power shares fall up to 10% today: What’s driving the sell-off?",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-10",
+  "s": "BHARATFORG",
+  "dayPct": -7.6,
+  "gapPct": 0.6,
+  "intraPct": -8.15,
+  "tag": "LATE",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-09T06:36:30.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 5,
+    "title": "Q1 results 2026: Vodafone Idea to RVNL among companies to declare Q1 results next week; check full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-08-10T03:03:59.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "Q1 results 2026: Vodafone Idea to Bharat Forge among companies to declare Q1 results today; full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-08-10T03:23:51.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Stocks to buy for short term: Bharat Forge among 3 shares Anand Rathi's Jigar Patel recommends for the next 1-2 weeks",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-14",
+  "s": "BIOCON",
+  "dayPct": 6.41,
+  "gapPct": 3.99,
+  "intraPct": 2.33,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-14T04:54:05.000Z",
+    "type": "CAPITAL",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Biocon surges 6%, nears 52-week high after block deals; Mylan likely seller",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-14T05:05:53.000Z",
+    "type": "M&A / STAKE",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Biocon shares jump 6% as Mylan likely exits drugmaker after Rs 3,481 crore stake sale",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-14T05:23:17.000Z",
+    "type": "CAPITAL",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Biocon rallies after reports of Mylan's exit",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-06",
+  "s": "BLUESTARCO",
+  "dayPct": -5.65,
+  "gapPct": -0.41,
+  "intraPct": -5.25,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-10",
+  "s": "CDSL",
+  "dayPct": 6.34,
+  "gapPct": 0.52,
+  "intraPct": 5.79,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-03",
+  "s": "CGPOWER",
+  "dayPct": -6.97,
+  "gapPct": -5,
+  "intraPct": -2.07,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-04",
+  "s": "CGPOWER",
+  "dayPct": 6.53,
+  "gapPct": 2.48,
+  "intraPct": 3.95,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "CGPOWER",
+  "dayPct": -5.61,
+  "gapPct": 0,
+  "intraPct": -5.61,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-11",
+  "s": "COCHINSHIP",
+  "dayPct": -9.17,
+  "gapPct": -0.68,
+  "intraPct": -8.54,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-11T08:38:40.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Cochin Shipyard shares crash nearly 9% - Is it opportunity to buy? Should you take fresh entry? Expert suggests this",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-01",
+  "s": "COFORGE",
+  "dayPct": -6.48,
+  "gapPct": 0.31,
+  "intraPct": -6.77,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-01T09:35:16.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "KPIT Technologies Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-02",
+  "s": "COFORGE",
+  "dayPct": 5.19,
+  "gapPct": 1.77,
+  "intraPct": 3.36,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-01T09:35:16.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "KPIT Technologies Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-02T04:40:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Infosys, TCS and other IT stocks jump up to 5% on dip buying. Is the worst over?",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-28",
+  "s": "COFORGE",
+  "dayPct": 10.31,
+  "gapPct": 2.72,
+  "intraPct": 7.39,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-27T06:54:38.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Q1 Results today: Coal India, Tata Power, BEL, Coforge, among 68 companies to announce earnings",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-27T07:31:50.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "Infosys, TCS, Coforge: Nifty IT pack jumps 2.5%. What's behind the gains?",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-28T04:03:38.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 4,
+    "title": "Coforge, Infosys to TCS: IT stocks rally as US software stocks outperform SOX last night; Nifty IT index jumps around 3%",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-28",
+  "s": "COFORGE",
+  "dayPct": 5.93,
+  "gapPct": 0.69,
+  "intraPct": 5.2,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-27T06:01:15.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Coforge certified as a Great Place To Work for 6th consecutive year",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-09",
+  "s": "COFORGE",
+  "dayPct": -5.38,
+  "gapPct": -6.9,
+  "intraPct": 1.62,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-09-08T04:06:31.000Z",
+   "type": "RESULTS",
+   "title": "Coforge shares double from March low, outperform Nifty IT peers. Is more steam left in the rally?",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-09-08T04:06:31.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Coforge shares double from March low, outperform Nifty IT peers. Is more steam left in the rally?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-09-08T18:30:19.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Top stocks in focus today: Investors must watch Innovision, Coforge, Bank of Baroda shares on Wed, 9 Sept | Triggers",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-09-09T03:43:10.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Coforge shares crash 9% after Chairman Om Prakash Bhatt resigns post audit",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-14",
+  "s": "CONCOR",
+  "dayPct": 6.29,
+  "gapPct": 0.89,
+  "intraPct": 5.35,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-14T06:34:19.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Just Dial Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-27",
+  "s": "CONCOR",
+  "dayPct": 6.9,
+  "gapPct": -1.58,
+  "intraPct": 8.62,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-27T06:01:34.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "CONCOR gains after Q1 PAT inches up to Rs 269 crore",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-29",
+  "s": "CROMPTON",
+  "dayPct": 6.81,
+  "gapPct": 0.12,
+  "intraPct": 6.68,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-07",
+  "s": "CROMPTON",
+  "dayPct": -7.43,
+  "gapPct": 0,
+  "intraPct": -7.43,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-08-07T06:22:39.000Z",
+   "type": "RESULTS",
+   "title": "Crompton Greaves shares crash 7% despite strong Q1 results",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-08-07T06:22:39.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Crompton Greaves shares crash 7% despite strong Q1 results",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-01",
+  "s": "DABUR",
+  "dayPct": 5.34,
+  "gapPct": 0.17,
+  "intraPct": 5.17,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-01",
+  "s": "DELHIVERY",
+  "dayPct": 7.55,
+  "gapPct": -0.02,
+  "intraPct": 7.57,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-01T07:06:02.000Z",
+   "type": "REGULATORY",
+   "title": "Stocks to buy for the long term: Axis Bank, Delhivery among Ventura's top picks with 19% to 58% upside",
+   "source": "Mint Markets",
+   "nSyms": 3
+  },
+  "news": [
+   {
+    "at": "2026-07-01T07:06:02.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "Stocks to buy for the long term: Axis Bank, Delhivery among Ventura's top picks with 19% to 58% upside",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "DIVISLAB",
+  "dayPct": 6.57,
+  "gapPct": 4.02,
+  "intraPct": 2.45,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-06",
+  "s": "DIXON",
+  "dayPct": 6.81,
+  "gapPct": 0.19,
+  "intraPct": 6.6,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-06T09:21:50.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Dixon Tech jumps as foreign brokerage raises target price to Rs 16,200",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-16",
+  "s": "DIXON",
+  "dayPct": 6.27,
+  "gapPct": 3.3,
+  "intraPct": 2.88,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-16T06:15:50.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "From Dixon Tech to Cyient DLM- why are electronics manufacturing services stocks rising? Explained",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-09",
+  "s": "DRREDDY",
+  "dayPct": -5.89,
+  "gapPct": -0.67,
+  "intraPct": -5.26,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-09T06:21:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Dr Reddy's Lab drops after quality issue delays semaglutide supplies",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-09T06:40:17.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Dr Reddy's plunges 6% on semaglutide batch quality, supply delay concerns",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-09T07:39:22.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Dr Reddy's shares slide 7% after delay in semaglutide supplies over quality concerns",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-01",
+  "s": "ETERNAL",
+  "dayPct": 5.71,
+  "gapPct": 0.64,
+  "intraPct": 5.03,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-27",
+  "s": "ETERNAL",
+  "dayPct": 5.66,
+  "gapPct": 0.54,
+  "intraPct": 5.1,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-17",
+  "s": "FEDERALBNK",
+  "dayPct": 6.86,
+  "gapPct": 0.64,
+  "intraPct": 6.18,
+  "tag": "LATE",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-17T03:06:25.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "Q1 results today 2026: RIL to Federal Bank among companies to declare Q1 earnings on 17 July; full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-17T08:11:26.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Federal Bank Q1 Results: Profit jumps 36.5% YoY to ₹1,177 crore",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-17T08:11:26.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Federal Bank Q1 Results: Profit jumps 36.5% YoY to ₹1,177 crore",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-02",
+  "s": "FORCEMOT",
+  "dayPct": 5.7,
+  "gapPct": 1.8,
+  "intraPct": 3.83,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-02T04:21:09.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Force Motors jumps as June sales rises 24% YoY",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-12",
+  "s": "FORCEMOT",
+  "dayPct": 5.12,
+  "gapPct": 0.09,
+  "intraPct": 5.03,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "GMRAIRPORT",
+  "dayPct": -5.11,
+  "gapPct": 0.02,
+  "intraPct": -5.13,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-28",
+  "s": "GODFRYPHLP",
+  "dayPct": -8.11,
+  "gapPct": -3.31,
+  "intraPct": -4.96,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-27T06:54:38.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Q1 Results today: Coal India, Tata Power, BEL, Coforge, among 68 companies to announce earnings",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-28T05:01:02.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Godfrey Phillips drops after Q1 PAT tumbles 44%; margin shrinks to 3.2%",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-28T05:01:02.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Godfrey Phillips drops after Q1 PAT tumbles 44% YoY; margin shrinks to 3.2%",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "GODFRYPHLP",
+  "dayPct": 5.32,
+  "gapPct": 0.53,
+  "intraPct": 4.77,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-12",
+  "s": "GODREJCP",
+  "dayPct": -11.22,
+  "gapPct": -10,
+  "intraPct": -1.36,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-12T03:57:48.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Godrej Consumer Products shares tank 10% after CEO’s sudden exit. What Citi analysts are saying",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-12T03:57:48.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Godrej Consumer Products shares tank 10% after CEO’s sudden exit; HSBC downgrades to Hold",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-12T04:34:03.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Godrej Consumer Products CEO Sitapati's exit triggers 10% slide in stock",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-10",
+  "s": "GODREJPROP",
+  "dayPct": 5.08,
+  "gapPct": 0.91,
+  "intraPct": 4.13,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-09T08:47:57.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "Nifty Realty up 3%; Brigade, Phoenix jump 5%; here are top bets by HDFC Sec",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-11",
+  "s": "GODREJPROP",
+  "dayPct": -6.62,
+  "gapPct": -0.91,
+  "intraPct": -5.77,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-11T05:54:51.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Godrej Properties share price falls 7%: What triggered the sudden sell-off in trade today?",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-09-11T06:07:33.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Realty rout! Index tanks 4.5% as rate hike bets spark risk-off mood",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-15",
+  "s": "GODREJPROP",
+  "dayPct": -5.07,
+  "gapPct": 0.34,
+  "intraPct": -5.4,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "GRASIM",
+  "dayPct": 5.13,
+  "gapPct": 0.62,
+  "intraPct": 4.49,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-03",
+  "s": "GVT&D",
+  "dayPct": -8.74,
+  "gapPct": -5,
+  "intraPct": -3.93,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-08",
+  "s": "GVT&D",
+  "dayPct": 8.77,
+  "gapPct": 6.16,
+  "intraPct": 2.46,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "GVT&D",
+  "dayPct": -6.62,
+  "gapPct": -0.62,
+  "intraPct": -6.04,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-06",
+  "s": "HAL",
+  "dayPct": 5.92,
+  "gapPct": 1.08,
+  "intraPct": 4.79,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-06T06:48:09.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "Navin Fluorine International Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "HCLTECH",
+  "dayPct": 5.65,
+  "gapPct": 4.55,
+  "intraPct": 1.06,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-02T04:40:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Infosys, TCS and other IT stocks jump up to 5% on dip buying. Is the worst over?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-02T06:22:32.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 4,
+    "title": "TCS, Infosys: 8 out of 9 Nifty IT stocks trade up to 26% below 200-DMA",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-03T03:50:52.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "HCL Tech surges 6% on $1.14 billion AI deal; Mercedes-Benz likely client",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-20",
+  "s": "HDFCBANK",
+  "dayPct": -5.12,
+  "gapPct": -3.61,
+  "intraPct": -1.57,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-19T04:12:46.000Z",
+   "type": "REGULATORY",
+   "title": "F&O Talk: Nifty IT gaining strong momentum, says Sudeep Shah; outlines HDFC Bank, ICICI Bank strategy after Q1",
+   "source": "ET Markets",
+   "nSyms": 2
+  },
+  "news": [
+   {
+    "at": "2026-07-19T04:12:46.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "F&O Talk: Nifty IT gaining strong momentum, says Sudeep Shah; outlines HDFC Bank, ICICI Bank strategy after Q1",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-19T05:36:01.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "HDFC Bank logs 5% rise in profit on margin pressure",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-19T08:24:09.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "HDFC Bank vs ICICI Bank vs Yes Bank: Which stock to buy after Q1 results 2026?",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-28",
+  "s": "HINDUNILVR",
+  "dayPct": -6.99,
+  "gapPct": 0,
+  "intraPct": -6.99,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-28T02:22:57.000Z",
+   "type": "REGULATORY",
+   "title": "Stocks to watch: L&T, HUL, HDFC Bank among shares in focus today; check list here",
+   "source": "Mint Markets",
+   "nSyms": 3
+  },
+  "news": [
+   {
+    "at": "2026-07-27T03:56:25.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "HUL Q1 preview: PAT may rise by 10%; volume growth to aid topline",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-27T06:51:24.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "HUL Share Price Live Updates: HUL Stock Update: Price and Volatility",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-27T06:51:24.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "HUL Share Price Highlights: HUL Stock Price History",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-05",
+  "s": "HINDZINC",
+  "dayPct": 6.05,
+  "gapPct": 1.26,
+  "intraPct": 4.73,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-04T08:47:35.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hindustan Zinc Ltd spurts 1.98%, rises for third straight session",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-26",
+  "s": "HINDZINC",
+  "dayPct": 5.72,
+  "gapPct": 2.09,
+  "intraPct": 3.55,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-25T10:06:58.000Z",
+    "type": "M&A / STAKE",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hindustan Zinc shares fall 3% on reports of fresh government stake sale via OFS",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-26T05:34:32.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hindustan Zinc up 5% as Jefferies sees earnings boost on firm metal prices",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-26T07:32:10.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Hindustan Zinc vs Hindalco: Why Jefferies raised target prices for both, but prefers one over the other",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "HYUNDAI",
+  "dayPct": 8.05,
+  "gapPct": 4,
+  "intraPct": 3.89,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-30T10:13:16.000Z",
+   "type": "RESULTS",
+   "title": "Hyundai Motor Q1 Results: Profit slumps 35% YoY to Rs 889 crore as headwinds weigh on volumes",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-30T10:13:16.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hyundai Motor Q1 Results: Profit slumps 35% YoY to Rs 889 crore as headwinds weigh on volumes",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-30T12:51:05.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hyundai India Q1 profit misses estimates, drops 35% on disruptions",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-30T13:34:02.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hyundai Motor posts over 35% YoY fall in Q1 PAT; sells over 1.78 lakh auto units",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-16",
+  "s": "ICICIGI",
+  "dayPct": -10.51,
+  "gapPct": -6.32,
+  "intraPct": -4.48,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-16T05:17:33.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "ICICI Lombard General Insurance shares tumble 15% after Q1 profit takes a hit",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-16T09:35:36.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "ICICI Lombard General Insurance Company Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-08",
+  "s": "ICICIPRULI",
+  "dayPct": -5.11,
+  "gapPct": -3.58,
+  "intraPct": -1.58,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-25",
+  "s": "IDEA",
+  "dayPct": 7.96,
+  "gapPct": 0.14,
+  "intraPct": 7.81,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-25T05:26:55.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Vodafone Idea surges 5% in weak market on huge volume; here's why",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-25T06:49:14.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "Rashtriya Chemicals & Fertilizers Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-25T09:10:40.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Vodafone Idea shares surge 7%: Is SBI-led debt deal finally nearing closure?",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-27",
+  "s": "IDFCFIRSTB",
+  "dayPct": 5.06,
+  "gapPct": 6.82,
+  "intraPct": -1.65,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-26T04:09:41.000Z",
+   "type": "REGULATORY",
+   "title": "IDFC First Bank Q1 profit tops 1,000 cr",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-26T04:09:41.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "IDFC First Bank Q1 profit tops 1,000 cr",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-27T02:04:48.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Stocks to buy in 2026 for long term: Dr Lal PathLabs, IDFC First Bank among 5 stocks that could give 10-30% return",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-27T03:24:37.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "IDFC First Bank shares soar 9% after Q1 profit jumps 132% to Rs 1,075 crore. What are analysts saying?",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-10",
+  "s": "INDIANB",
+  "dayPct": 9.78,
+  "gapPct": 0.86,
+  "intraPct": 8.84,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-10T02:25:03.000Z",
+   "type": "REGULATORY",
+   "title": "Gift Nifty signals positive start, Vaishali Parekh recommends three stocks to buy or sell on Friday — 10 July 2026",
+   "source": "Mint Markets",
+   "nSyms": 3
+  },
+  "news": [
+   {
+    "at": "2026-07-10T02:25:03.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "Gift Nifty signals positive start, Vaishali Parekh recommends three stocks to buy or sell on Friday — 10 July 2026",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-10T04:37:13.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Indian Bank share price rises ahead of the Q1 results 2026",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-10T07:35:27.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Indian Bank Q1 Results: Standalone net profit rises 10% YoY to Rs 3,273 crore; shares zoom 10%",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-08",
+  "s": "INDIGO",
+  "dayPct": -5.02,
+  "gapPct": -2.38,
+  "intraPct": -2.71,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-08T05:41:39.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "DGCA May data, soaring oil prices drag InterGlobe Aviation shares 3%",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-23",
+  "s": "INDUSINDBK",
+  "dayPct": -5.97,
+  "gapPct": -3.06,
+  "intraPct": -3,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-23T06:38:36.000Z",
+   "type": "REGULATORY",
+   "title": "Why IndusInd Bank's Q1 turnaround needs more proof",
+   "source": "Mint Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-23T03:57:15.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "IndusInd Bank share price falls over 4% after Q1 results. Opportunity to buy?",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-23T04:01:21.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "IndusInd Bank shares fall 5% despite 72% YoY Q1 profit surge. Why analysts remain bullish?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-23T06:38:36.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Why IndusInd Bank's Q1 turnaround needs more proof",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-02",
+  "s": "INFY",
+  "dayPct": 5.64,
+  "gapPct": 2.14,
+  "intraPct": 3.43,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-01T11:21:01.000Z",
+   "type": "REGULATORY",
+   "title": "Nifty July futures trade at premium",
+   "source": "Business Std",
+   "nSyms": 3
+  },
+  "news": [
+   {
+    "at": "2026-07-01T09:17:11.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Nomura expects IT firms to see 'anaemic' growth in FY27. Here are latest target prices for Infosys, TCS, and others",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-01T09:29:11.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Infosys shares slip below ₹1,000 for first time since 2020 as IT rout deepens; m-cap falls to ₹4 lakh crore",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-01T09:29:11.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Infosys shares slip below ₹1,000 for first time since 2020 as IT rout deepens; m-cap falls to ₹4 lakh crore",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-10",
+  "s": "INOXWIND",
+  "dayPct": -5.77,
+  "gapPct": -3.22,
+  "intraPct": -2.64,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-08-10T04:58:41.000Z",
+   "type": "RESULTS",
+   "title": "Inox Wind shares crack 6%, hit 52-wk low post Q1 miss; should you buy?",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-08-09T08:47:50.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "9 Nifty 500 stocks with up to 50% upside potential: Do you own any?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-10T04:58:41.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Inox Wind shares crack 6%, hit 52-wk low post Q1 miss; should you buy?",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-17",
+  "s": "INOXWIND",
+  "dayPct": 6.05,
+  "gapPct": 0.69,
+  "intraPct": 5.32,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-08",
+  "s": "JIOFIN",
+  "dayPct": -5.38,
+  "gapPct": -0.44,
+  "intraPct": -4.96,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-08T02:31:23.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Jio Financial Services Share Price Live Updates: Jio Financial Services shows resilience in returns.",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-08T02:31:23.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Jio Financial Services Share Price Live Updates: Market Update: Jio Financial Services",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-29",
+  "s": "JIOFIN",
+  "dayPct": 5.23,
+  "gapPct": 0.39,
+  "intraPct": 4.82,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-08",
+  "s": "JUBLFOOD",
+  "dayPct": -5.66,
+  "gapPct": -1.55,
+  "intraPct": -4.18,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-07T05:21:09.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Jubilant FoodWorks gains as Q1 FY27 revenue rises 14% YoY to Rs 2,569 crore",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-07T06:36:25.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Jubilant FoodWorks gains 4% on Q1 update; Motilal Oswal stays 'Neutral'",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-08T03:15:57.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Jubilant FoodWorks among 4 stocks closed above VWAP, signalling bullish shift",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "JUBLFOOD",
+  "dayPct": 7.24,
+  "gapPct": 0.39,
+  "intraPct": 6.83,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-07",
+  "s": "KALYANKJIL",
+  "dayPct": -6.95,
+  "gapPct": -5.35,
+  "intraPct": -1.69,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-07T04:16:44.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers share price crashes 9% after Q1FY27 business update; details here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-07T04:33:09.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers shares tumble 7% despite strong Q1 update. Details here",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-08",
+  "s": "KALYANKJIL",
+  "dayPct": 5.47,
+  "gapPct": 1.48,
+  "intraPct": 3.93,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-07T04:16:44.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers share price crashes 9% after Q1FY27 business update; details here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-07T04:33:09.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers shares tumble 7% despite strong Q1 update. Details here",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-07T10:01:59.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Trent Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-09",
+  "s": "KALYANKJIL",
+  "dayPct": 18.4,
+  "gapPct": 1.56,
+  "intraPct": 16.58,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-08T06:08:28.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers shares gain 6% on Q1 update; MOFSL sees 47% upside",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-08T06:24:37.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers shares soar over 6% as 38% YoY revenue jump in Q1 update",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-08T06:34:53.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "PC Jeweller Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-10",
+  "s": "KALYANKJIL",
+  "dayPct": 7.48,
+  "gapPct": 1.83,
+  "intraPct": 5.55,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-09T04:22:16.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers share price hits 10% upper circuit, up for second straight session after strong Q1 business update",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-09T04:58:26.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers shares jump 9%, extend two-day rally to over 15% after robust Q1 business update",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-09T05:24:12.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers extends rally, spurts over 19% in two days",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-13",
+  "s": "KALYANKJIL",
+  "dayPct": 7.25,
+  "gapPct": -1.19,
+  "intraPct": 8.53,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-12T05:35:56.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "From Kalyan Jewellers' 52-week high to Trent's reality check: LKP Securities' top trading ideas",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-17",
+  "s": "KALYANKJIL",
+  "dayPct": 5.09,
+  "gapPct": -0.84,
+  "intraPct": 5.98,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-28",
+  "s": "KALYANKJIL",
+  "dayPct": 7.75,
+  "gapPct": 0.07,
+  "intraPct": 7.67,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-06",
+  "s": "KALYANKJIL",
+  "dayPct": 5,
+  "gapPct": 0.97,
+  "intraPct": 4,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-08-05T03:55:06.000Z",
+   "type": "RESULTS",
+   "title": "Kalyan Jewellers slips 3% as Q1 margin pressure overshadows 32% jump in net profit",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-08-05T03:55:06.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers slips 3% as Q1 margin pressure overshadows 32% jump in net profit",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-05T07:01:10.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers Q1 PAT jumps 32% YoY to Rs 349 cr",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-05T09:24:50.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Kalyan Jewellers shares extend slide, tumble 5% after Q1 results; down 11% in four days",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "KAYNES",
+  "dayPct": 5.55,
+  "gapPct": 0.52,
+  "intraPct": 5,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-03T09:03:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "India semiconductor push gathers pace; Equirius flags full-stack transition",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-09",
+  "s": "KAYNES",
+  "dayPct": 6.8,
+  "gapPct": 0.96,
+  "intraPct": 5.79,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-09T09:24:14.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Syrma SGS to Kaynes Tech: EMS stocks jump up to 7.5% as Centre waives customs duty on key electronic components",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-29",
+  "s": "KAYNES",
+  "dayPct": 12.73,
+  "gapPct": 1.34,
+  "intraPct": 11.24,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-29T06:46:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Paradeep Phosphates Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "KAYNES",
+  "dayPct": 5.06,
+  "gapPct": 0.64,
+  "intraPct": 4.39,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-31",
+  "s": "KAYNES",
+  "dayPct": -6.55,
+  "gapPct": 0,
+  "intraPct": -6.54,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-31T09:06:57.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Explained: Why Jefferies prefers Kaynes Tech shares over Dixon Tech; urges caution on Syrma SGS",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-04",
+  "s": "KEI",
+  "dayPct": 9.49,
+  "gapPct": 3.54,
+  "intraPct": 5.75,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-04T05:03:51.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Q1 beat drives KEI Industries shares 7% higher; JM Fin sees 15% upside",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-04T05:25:29.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KEI Industries shares surge 7% after Q1FY27 profit jumps 40%, revenue rises 23%",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-04T07:04:12.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Restaurant Brands Asia Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-01",
+  "s": "KEI",
+  "dayPct": -6.83,
+  "gapPct": -2.88,
+  "intraPct": -4.07,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-04",
+  "s": "KEI",
+  "dayPct": -8.95,
+  "gapPct": -6.14,
+  "intraPct": -3,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-04T07:25:41.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "Ultravolt to power UltraTech, but its current can rattle rivals",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-27",
+  "s": "KFINTECH",
+  "dayPct": 10.67,
+  "gapPct": 1.7,
+  "intraPct": 8.82,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-01",
+  "s": "KPITTECH",
+  "dayPct": -16.98,
+  "gapPct": -10,
+  "intraPct": -7.75,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-06-30T10:21:20.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Genus Power Infrastructures Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-06-30T17:17:12.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Technologies flags weak June-quarter performance; margins under pressure",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-01T04:08:22.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Tech share price crashes 15% on weaker Q1 business update. Buy or sell?",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-24",
+  "s": "KPITTECH",
+  "dayPct": 5.86,
+  "gapPct": -0.7,
+  "intraPct": 6.61,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-29",
+  "s": "KPITTECH",
+  "dayPct": 6.03,
+  "gapPct": 1.25,
+  "intraPct": 4.71,
+  "tag": "LATE",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-29T06:05:40.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Technologies shares rise 4% ahead of Q1FY27 results",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-29T08:53:19.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Tech Q1 Results: Shares rally 10% even as net profit drops 32% YoY to Rs 117 crore. Here's why",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-29T09:02:53.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Technologies consolidated net profit declines 31.83% in the June 2026 quarter",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-30",
+  "s": "KPITTECH",
+  "dayPct": -7.67,
+  "gapPct": -4.5,
+  "intraPct": -3.32,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-29T09:02:53.000Z",
+   "type": "RESULTS",
+   "title": "KPIT Technologies consolidated net profit declines 31.83% in the June 2026 quarter",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-29T06:05:40.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Technologies shares rise 4% ahead of Q1FY27 results",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-29T08:53:19.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Tech Q1 Results: Shares rally 10% even as net profit drops 32% YoY to Rs 117 crore. Here's why",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-29T09:02:53.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "KPIT Technologies consolidated net profit declines 31.83% in the June 2026 quarter",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-27",
+  "s": "LAURUSLABS",
+  "dayPct": 7.01,
+  "gapPct": 1.47,
+  "intraPct": 5.45,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-27T04:46:48.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Laurus Labs rallies 4%, up 55% in 5 months; brokerages see more upside",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-27T05:31:23.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Laurus Labs shares rally over 4% as Q1FY27 profit jumps 126% on strong CDMO growth",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-08",
+  "s": "LAURUSLABS",
+  "dayPct": 5.81,
+  "gapPct": 1.67,
+  "intraPct": 4.07,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-08T03:11:39.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "Stock market today: Gift Nifty down | Vaishali Parekh recommends three stocks to buy today",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-04",
+  "s": "LICI",
+  "dayPct": -8.68,
+  "gapPct": -8.52,
+  "intraPct": -0.18,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-04T02:27:07.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Stocks to watch: Bharti Airtel, Nykaa, LIC among shares in focus today; check list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-08-04T03:35:42.000Z",
+    "type": "M&A / STAKE",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "LIC shares tumble 9% as OFS opens at 11% discount. Here's all you need to know",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-04T03:35:42.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "LIC shares sink 9% as OFS opens at 11% discount. Here's all you need to know",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "LODHA",
+  "dayPct": 5.05,
+  "gapPct": 0.87,
+  "intraPct": 4.14,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-03T08:05:00.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 4,
+    "title": "MOFSL bullish on realty; sees K-shaped recovery; Lodha, DLF among top bets",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-09",
+  "s": "LODHA",
+  "dayPct": 6.91,
+  "gapPct": -0.65,
+  "intraPct": 7.61,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-09T04:09:31.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 5,
+    "title": "Cochin Shipyard among 5 F&O stocks with a sharp rise in futures open interest",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-28",
+  "s": "LODHA",
+  "dayPct": 8.57,
+  "gapPct": 2.88,
+  "intraPct": 5.53,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-27T06:01:44.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Lodha Developers rises after Q1 PAT more than doubles to Rs 1,372 crore",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-28T05:37:09.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Lodha Developers zooms 99% from April low, hits 11-month high; here's why",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-28T07:01:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Coforge Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-31",
+  "s": "LODHA",
+  "dayPct": -5.92,
+  "gapPct": -1.1,
+  "intraPct": -4.87,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-08",
+  "s": "LTF",
+  "dayPct": -5.95,
+  "gapPct": -1.2,
+  "intraPct": -4.82,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "LTM",
+  "dayPct": 7.52,
+  "gapPct": 0.85,
+  "intraPct": 6.62,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "MAHABANK",
+  "dayPct": -5.51,
+  "gapPct": 0,
+  "intraPct": -5.51,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-06",
+  "s": "MANAPPURAM",
+  "dayPct": 5.45,
+  "gapPct": -0.46,
+  "intraPct": 5.94,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-06",
+  "s": "MAZDOCK",
+  "dayPct": 6.28,
+  "gapPct": 0,
+  "intraPct": 6.28,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-20",
+  "s": "MCX",
+  "dayPct": 5.15,
+  "gapPct": 1.58,
+  "intraPct": 3.51,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-20T05:05:00.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Gold crosses $4,550, silver tops $67 in global market on weak dollar",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-07",
+  "s": "MOTHERSON",
+  "dayPct": 8.71,
+  "gapPct": 0.11,
+  "intraPct": 8.59,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-08-06T07:05:17.000Z",
+   "type": "RESULTS",
+   "title": "Samvardhana Motherson International Q1 results 2026: Net profit rises 102% to ₹1,032 crore",
+   "source": "Mint Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-08-06T07:03:32.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Samvardhana Motherson rises after Q1 PAT jumps 102% YoY to Rs 1,032 cr",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-06T07:05:17.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Samvardhana Motherson International Q1 results 2026: Net profit rises 102% to ₹1,032 crore",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-08-06T07:20:28.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Samvardhana Motherson International consolidated net profit rises 101.64% in the June 2026 quarter",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-24",
+  "s": "MOTILALOFS",
+  "dayPct": -7.26,
+  "gapPct": 0.45,
+  "intraPct": -7.68,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-23T12:01:58.000Z",
+   "type": "RESULTS",
+   "title": "Motilal Oswal Q1 Results: Net profit rises 10% YoY to Rs 1,273 crore; revenue climbs 25%",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-23T12:01:58.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Motilal Oswal Q1 Results: Net profit rises 10% YoY to Rs 1,273 crore; revenue climbs 25%",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-23T12:01:58.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Motilal Oswal Q1 Results: Net profit rises 10% YoY to Rs 1,273 crore; revenue climbs 25%",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-23T12:34:58.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Motilal Oswal Financial Services consolidated net profit rises 9.56% in the June 2026 quarter",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-17",
+  "s": "MOTILALOFS",
+  "dayPct": 5.68,
+  "gapPct": -0.01,
+  "intraPct": 5.68,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-02",
+  "s": "MPHASIS",
+  "dayPct": 5.58,
+  "gapPct": 1.5,
+  "intraPct": 4.02,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-02T04:40:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Infosys, TCS and other IT stocks jump up to 5% on dip buying. Is the worst over?",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-08",
+  "s": "MPHASIS",
+  "dayPct": -5.59,
+  "gapPct": -2.17,
+  "intraPct": -3.49,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-03",
+  "s": "MUTHOOTFIN",
+  "dayPct": -7.33,
+  "gapPct": -7.81,
+  "intraPct": 0.52,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-24",
+  "s": "MUTHOOTFIN",
+  "dayPct": 6.19,
+  "gapPct": 1.13,
+  "intraPct": 5.01,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-24T07:30:07.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Muthoot Finance, Manappuram Finance shares rally up to 11% in 4 days as gold crosses Rs 1.63 lakh",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-24T08:01:18.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Muthoot Finance Ltd gains for third straight session",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-03",
+  "s": "NATIONALUM",
+  "dayPct": 5.41,
+  "gapPct": 2.26,
+  "intraPct": 3.09,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-12",
+  "s": "NATIONALUM",
+  "dayPct": 8.25,
+  "gapPct": 2.71,
+  "intraPct": 5.4,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-11T04:20:53.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "National Aluminium Company Ltd Spikes 2.01%, BSE Metal index Rises 1.03%",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-12T04:34:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "National Aluminium Company Ltd Spurts 4.45%",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-12T06:46:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "TD Power Systems Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-14",
+  "s": "NATIONALUM",
+  "dayPct": -6.12,
+  "gapPct": -5.47,
+  "intraPct": -0.69,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-13T04:20:11.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "National Aluminium Company Ltd Falls 1.57%",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-14T04:46:09.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "National Aluminium Company Ltd Slides 5.85%",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-07",
+  "s": "NAUKRI",
+  "dayPct": 13.1,
+  "gapPct": 0.67,
+  "intraPct": 12.35,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-07T05:19:05.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Info Edge surges nearly 7% on upbeat Q1 business update",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-07T05:46:52.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Info Edge surges as Q1 billings rise 14% YoY to Rs 737 crore",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-07T06:50:01.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Info Edge India shares rise 11% after announcement of Q1FY27 business update",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-11",
+  "s": "NAUKRI",
+  "dayPct": 6.08,
+  "gapPct": 1.17,
+  "intraPct": 4.86,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-08-10T08:37:37.000Z",
+   "type": "RESULTS",
+   "title": "Info Edge (India) consolidated net profit rises 50.63% in the June 2026 quarter",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-08-10T08:37:37.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Info Edge (India) consolidated net profit rises 50.63% in the June 2026 quarter",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-10T10:02:40.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Info Edge Q1 Results: Standalone Profit falls 6% YoY to Rs 245 crore",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-11T05:06:49.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Info Edge shares jump 4% after strong Q1 show. What Nomura, Nuvama and other brokerages expect next",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-22",
+  "s": "OFSS",
+  "dayPct": -6.71,
+  "gapPct": 0,
+  "intraPct": -6.71,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-01",
+  "s": "PAGEIND",
+  "dayPct": 5.41,
+  "gapPct": 2.07,
+  "intraPct": 3.28,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-15",
+  "s": "PATANJALI",
+  "dayPct": -14.64,
+  "gapPct": -0.01,
+  "intraPct": -14.63,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-15T06:40:05.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Patanjali Foods tanks 15% on huge volumes; stock hits 6-year low",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-15T07:08:00.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Patanjali Foods share price crashes 20%, extends its losses for third session; What should investors do?",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-15T07:08:00.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Patanjali Foods share price crashes 20%, extends losses for third straight session; What should investors do?",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-16",
+  "s": "PATANJALI",
+  "dayPct": 7.49,
+  "gapPct": 0.15,
+  "intraPct": 7.33,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-16T07:20:10.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "Pondy Oxides & Chemicals Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-09-16T09:19:01.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Patanjali Foods share price rises 5% today. What is driving the rally in the FMCG stock?",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-01",
+  "s": "PAYTM",
+  "dayPct": 5.45,
+  "gapPct": 0.93,
+  "intraPct": 4.48,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-10",
+  "s": "PAYTM",
+  "dayPct": 6.25,
+  "gapPct": 0.48,
+  "intraPct": 5.75,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-10T04:23:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Rajesh Palviya of Axis Sec suggests Paytm, Anand Rathi, Nykaa shares to buy today",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-10",
+  "s": "PAYTM",
+  "dayPct": 9.88,
+  "gapPct": 0.24,
+  "intraPct": 9.63,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-10T06:00:48.000Z",
+    "type": "CAPITAL",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Paytm shares jump 5% after Bernstein assigns target price above IPO price for first time",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-10T07:01:11.000Z",
+    "type": "CAPITAL",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Paytm jumps 8% on 1st target above IPO price; why is Bernstein so bullish?",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-10T07:01:26.000Z",
+    "type": "CAPITAL",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Bernstein's outperform rating on Paytm sees stock jump 8% on Monday",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-25",
+  "s": "PAYTM",
+  "dayPct": 5.82,
+  "gapPct": -0.05,
+  "intraPct": 5.87,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-08-25T05:20:05.000Z",
+   "type": "CAPITAL",
+   "title": "From IPO mockery to Rs 1 lakh crore m-cap: Why investors are still betting on Lenskart’s vision",
+   "source": "ET Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-08-25T05:20:05.000Z",
+    "type": "CAPITAL",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "From IPO mockery to Rs 1 lakh crore m-cap: Why investors are still betting on Lenskart’s vision",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-25T09:29:32.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Paytm zooms 81% from March low; hits highest level since December 2021",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-02",
+  "s": "PERSISTENT",
+  "dayPct": 5.78,
+  "gapPct": 1.24,
+  "intraPct": 4.48,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-02T04:40:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Infosys, TCS and other IT stocks jump up to 5% on dip buying. Is the worst over?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-02T08:22:15.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Persistent Systems Ltd soars 5.31%, up for third straight session",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-10",
+  "s": "PFC",
+  "dayPct": -8.3,
+  "gapPct": -1.88,
+  "intraPct": -6.54,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-22",
+  "s": "PGEL",
+  "dayPct": -5.7,
+  "gapPct": -0.91,
+  "intraPct": -4.83,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-29",
+  "s": "PHOENIXLTD",
+  "dayPct": -5.57,
+  "gapPct": -1.65,
+  "intraPct": -3.99,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-29T06:20:35.000Z",
+   "type": "RESULTS",
+   "title": "The Phoenix Mills slips after Q1 PAT falls 26% QoQ to Rs 297 cr",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-29T06:20:35.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "The Phoenix Mills slips after Q1 PAT falls 26% QoQ to Rs 297 cr",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-29T07:33:05.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Phoenix Mills shares fall 6% after Q1 miss; Nomura sees 16% downside",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-12",
+  "s": "PIIND",
+  "dayPct": -9.05,
+  "gapPct": -1.08,
+  "intraPct": -8.05,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-12T05:34:02.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "PI Industries slumps after Q1 PAT falls 39% YoY to Rs 244 crore",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-20",
+  "s": "PNB",
+  "dayPct": 5.66,
+  "gapPct": 2.35,
+  "intraPct": 3.23,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-20T04:50:04.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "PNB shares jump 6% as Q1 profit soars 214%, beats Street estimates. What next?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-20T05:30:31.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "PNB gains 6% post Q1; brokerages retain bullish view, see up to 22% upside",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-20T07:02:13.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "PNB climbs after Q1 profit surges over three-fold to Rs 5,253 cr",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "POLICYBZR",
+  "dayPct": -5.4,
+  "gapPct": -3.69,
+  "intraPct": -1.78,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-02T15:20:09.000Z",
+   "type": "REGULATORY",
+   "title": "Temasek to sell $200 million stake in Policybazaar via block deal",
+   "source": "Mint Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-02T14:23:04.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "MacRitchie to sell up to $200 million stake in India's PB Fintech, term sheet shows",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-02T15:20:09.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Temasek to sell $200 million stake in Policybazaar via block deal",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-03T04:37:31.000Z",
+    "type": "CAPITAL",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "PB Fintech crashes 8% on block deal buzz; 17 mn shares traded in first hour",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-11",
+  "s": "POLICYBZR",
+  "dayPct": 6.32,
+  "gapPct": -0.61,
+  "intraPct": 6.98,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-01",
+  "s": "POLYCAB",
+  "dayPct": -5.82,
+  "gapPct": -2.59,
+  "intraPct": -3.31,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-01T05:57:19.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Stocks to buy for short term: Sagility, Polycab India among 6 stocks experts recommend buying today; do you own any?",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-09-01T05:57:19.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Stocks to buy for short term: Sagility, Polycab India among 6 stocks experts recommend buying today; do you own any?",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-04",
+  "s": "POLYCAB",
+  "dayPct": -5.76,
+  "gapPct": -3.49,
+  "intraPct": -2.35,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-04T07:25:41.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "Ultravolt to power UltraTech, but its current can rattle rivals",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "POWERINDIA",
+  "dayPct": -8.1,
+  "gapPct": -5,
+  "intraPct": -3.26,
+  "tag": "UNCLASSIFIED",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-03T05:03:52.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hitachi Energy, GE Vernova, Siemens Energy, other power equipment stocks crash up to 10%. Here’s why",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-03T08:34:31.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "10 high-priced stocks rally up to 85% in CY26; here’s FII and MF exposure",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-03T08:34:31.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "10 high-priced stocks rally up to 85% in CY26; here’s FII and MF exposure",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-10",
+  "s": "POWERINDIA",
+  "dayPct": 10.58,
+  "gapPct": 7.36,
+  "intraPct": 3,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-10T05:49:22.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hitachi Energy jumps 7% after Q1 results. Here's why Nomura initiated coverage on stock",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-10T05:54:37.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Hitachi Energy shares zoom 10% after Q1 PAT rises 2x ; brokerages hike TP",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-10T07:20:10.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "Aarti Pharmalabs Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-30",
+  "s": "PREMIERENE",
+  "dayPct": -5.16,
+  "gapPct": -1.76,
+  "intraPct": -3.47,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-16",
+  "s": "PREMIERENE",
+  "dayPct": -7.65,
+  "gapPct": -3.47,
+  "intraPct": -4.33,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "PRESTIGE",
+  "dayPct": -5.41,
+  "gapPct": 0.01,
+  "intraPct": -5.42,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-06",
+  "s": "RADICO",
+  "dayPct": 5.51,
+  "gapPct": 1.23,
+  "intraPct": 4.23,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-06T02:30:41.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 8,
+    "title": "Stocks to Watch today: HDFC Bank, Coal India, Tata Steel, Sobha, BoB, Nykaa",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-06T06:50:03.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Radico Khaitan soars 5%, hits new high; stock up 64% from March low",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-06T06:50:45.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Radico Khaitan soars 5%, hits new high; stock up 64% March low; here's why",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-10",
+  "s": "RECLTD",
+  "dayPct": -6.34,
+  "gapPct": -0.19,
+  "intraPct": -6.16,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-27",
+  "s": "SAGILITY",
+  "dayPct": 7.1,
+  "gapPct": 1.16,
+  "intraPct": 5.87,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-27T07:01:10.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 1,
+    "title": "Cartrade Tech Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "SAGILITY",
+  "dayPct": -5.61,
+  "gapPct": 0,
+  "intraPct": -5.61,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-31T03:42:03.000Z",
+   "type": "REGULATORY",
+   "title": "Karnataka Bank among 4 stocks flashing bullish signals, hinting at a possible uptrend",
+   "source": "ET Markets",
+   "nSyms": 2
+  },
+  "news": [
+   {
+    "at": "2026-07-31T03:42:03.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Karnataka Bank among 4 stocks flashing bullish signals, hinting at a possible uptrend",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-31T09:34:18.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Thangamayil Jewellery Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-04",
+  "s": "SAIL",
+  "dayPct": 5.18,
+  "gapPct": 1.97,
+  "intraPct": 3.15,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-26",
+  "s": "SAIL",
+  "dayPct": 5.59,
+  "gapPct": 0.74,
+  "intraPct": 4.81,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-09-15",
+  "s": "SBICARD",
+  "dayPct": -5.59,
+  "gapPct": -0.47,
+  "intraPct": -5.14,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-08-13",
+  "s": "SOLARINDS",
+  "dayPct": 8.51,
+  "gapPct": 0.6,
+  "intraPct": 7.86,
+  "tag": "LATE",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-12T06:46:10.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Saatvik Green Energy gains after bagging Rs 400-cr order",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-13T09:45:24.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Solar Industries shares jump 8% to fresh lifetime high after Q1 net profit soars 93% YoY to Rs 653 crore",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-13T09:45:24.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Solar Industries shares jump 8% to fresh lifetime high after Q1 net profit soars 93% YoY to Rs 653 crore",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-15",
+  "s": "SOLARINDS",
+  "dayPct": -13.64,
+  "gapPct": 0.13,
+  "intraPct": -13.75,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-09-14T09:56:51.000Z",
+   "type": "M&A / STAKE",
+   "title": "3,400% stock returns in 10 yrs; from ₹1 lakh to ₹35 lakh - Defence company announces business expansion in South Africa",
+   "source": "Mint Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-09-14T09:56:51.000Z",
+    "type": "M&A / STAKE",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "3,400% stock returns in 10 yrs; from ₹1 lakh to ₹35 lakh - Defence company announces business expansion in South Africa",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-09-15T05:52:44.000Z",
+    "type": "M&A / STAKE",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Solar Ind to acquire South Africa's Omnia for ₹12,951-crore; stock slips 9%",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-09-15T06:24:35.000Z",
+    "type": "M&A / STAKE",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Solar Industries, Bharat Electronics, and CG Power shares fall up to 10% today: What’s driving the sell-off?",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-02",
+  "s": "SONACOMS",
+  "dayPct": 6.93,
+  "gapPct": 0.58,
+  "intraPct": 6.31,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-30",
+  "s": "SONACOMS",
+  "dayPct": 6,
+  "gapPct": -0.76,
+  "intraPct": 6.81,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-23",
+  "s": "SRF",
+  "dayPct": -8.53,
+  "gapPct": -0.81,
+  "intraPct": -7.78,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-23T09:43:37.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "SRF tanks 9% post June quarter results; board approves ₹250 cr capex",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-23T09:46:23.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "CIE Automotive India Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-28",
+  "s": "SUZLON",
+  "dayPct": -9.65,
+  "gapPct": 0,
+  "intraPct": -9.65,
+  "tag": "LATE",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-28T02:49:45.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 5,
+    "title": "Q1 results 2026: L&T to HUL among companies to declare Q1 results today; full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-28T08:31:18.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Suzlon Energy Q1 Results: Net profit falls 6% YoY to Rs 305 crore, but revenue rises 22%",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-28T08:31:18.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Suzlon Energy Q1 Results: Net profit falls 6% YoY to Rs 305 crore; stock sinks 7%",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-07",
+  "s": "SWIGGY",
+  "dayPct": 7.21,
+  "gapPct": 0.68,
+  "intraPct": 6.49,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-07T08:47:00.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Swiggy share price jumps 6% after this foreign investment update. Do you own?",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-07T08:59:18.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Swiggy gains 6% after foreign investment hits 49.76%; IOCC status in focus",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-07T09:56:21.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Swiggy shares jump 7% as foreign ownership falls below 50%. What this means quick commerce giant?",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-09",
+  "s": "SWIGGY",
+  "dayPct": 7.47,
+  "gapPct": 0.23,
+  "intraPct": 7.23,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-08T05:25:36.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Swiggy's foreign shareholding falls below 50%: What it means for investors",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-09T04:43:34.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Swiggy gains 7% on expansion of Food on Train network; book profit or hold?",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-09T06:33:50.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Swiggy, Eternal surge up to 7%. Should investors chase the rally?",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-29",
+  "s": "SWIGGY",
+  "dayPct": 7.03,
+  "gapPct": 1.31,
+  "intraPct": 5.64,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-28T08:01:44.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Swiggy share price jumps 5.4% after resignation of CEO Amitesh Kumar Jha",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-28T10:12:16.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": true,
+    "nSyms": 4,
+    "title": "Top Gainers & Losers on 28 July: Coforge, City Union Bank, Swiggy, TCS, Pine Labs, Nestle, among top gainers",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-29T06:46:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 2,
+    "title": "Paradeep Phosphates Ltd leads gainers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-01",
+  "s": "TATAELXSI",
+  "dayPct": -6.32,
+  "gapPct": -1.56,
+  "intraPct": -4.83,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-01T08:20:56.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Explained: Why Tata Elxsi shares crashed 7% after KPIT Tech’s Q1 revenue, profit guidance warning",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-01T09:35:08.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Tata Elxsi tumbles as KPIT Technologies' weak outlook weighs on auto engineering peers",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-01T09:35:16.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 3,
+    "title": "KPIT Technologies Ltd leads losers in 'A' group",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-13",
+  "s": "TCS",
+  "dayPct": 5.44,
+  "gapPct": 0.29,
+  "intraPct": 5.13,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-12T04:16:04.000Z",
+   "type": "CAPITAL",
+   "title": "Dividends and stock splits: TCS, Dabur, MRF among nearly 100 stocks turning ex-date this week. Do you own any?",
+   "source": "ET Markets",
+   "nSyms": 2
+  },
+  "news": [
+   {
+    "at": "2026-07-12T04:16:04.000Z",
+    "type": "CAPITAL",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 2,
+    "title": "Dividends and stock splits: TCS, Dabur, MRF among nearly 100 stocks turning ex-date this week. Do you own any?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-12T08:23:07.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Ahead of Market: 10 things that will decide stock market action on Monday",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-12T10:24:07.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": true,
+    "nSyms": 9,
+    "title": "Mcap of 4 of top-10 most valued firms jumps ₹92,995 cr; HDFC Bank, Airtel top gainers",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-18",
+  "s": "TIINDIA",
+  "dayPct": 7.94,
+  "gapPct": 0.53,
+  "intraPct": 7.37,
+  "tag": "SILENT",
+  "lead": null,
+  "news": []
+ },
+ {
+  "d": "2026-07-20",
+  "s": "TORNTPHARM",
+  "dayPct": 5.09,
+  "gapPct": -0.27,
+  "intraPct": 5.38,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-20T07:08:08.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Cipla, Ajanta Pharma to Alkem Laboratories: Pharma stocks rise amid weak trends on Dalal Street",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-31",
+  "s": "TORNTPHARM",
+  "dayPct": 5.15,
+  "gapPct": 1.56,
+  "intraPct": 3.53,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-30T12:22:17.000Z",
+   "type": "RESULTS",
+   "title": "Torrent Pharmaceuticals consolidated net profit rises 3.28% in the June 2026 quarter",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-30T12:22:17.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Torrent Pharmaceuticals consolidated net profit rises 3.28% in the June 2026 quarter",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-30T12:49:44.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Torrent Pharmaceuticals Q1 Results: Profit rises 3% to Rs 566 crore",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-07",
+  "s": "TRENT",
+  "dayPct": -12.44,
+  "gapPct": -7.89,
+  "intraPct": -4.94,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-06T15:05:51.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Trent Q1 Update: Standalone revenue rises 19%, driven by Zudio expansion",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-06T15:48:36.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Trent Q1 business update: Revenue grows 19%, store network expands",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-07T01:04:59.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": true,
+    "nSyms": 6,
+    "title": "Stocks in news: RIL, Trent, Titan, Cochin Shipyard, Nestle, Indian Oil",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-21",
+  "s": "TVSMOTOR",
+  "dayPct": 5.62,
+  "gapPct": 0,
+  "intraPct": 5.62,
+  "tag": "LATE",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-07-21T02:56:46.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 5,
+    "title": "Q1 results 2026: Bajaj Auto to Adani Energy among companies to declare Q1 results today; full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-21T09:10:17.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "TVS Motor shares jump 6% after Q1 net profit soars 67% YoY to Rs 1,019 crore, revenue up 33%",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-21T09:18:37.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "TVS Motor Company Q1 results: Profit jumps 67% YoY; board approves fundraising proposal",
+    "source": "Mint Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-03",
+  "s": "UNIONBANK",
+  "dayPct": -6.46,
+  "gapPct": -3.19,
+  "intraPct": -3.38,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-03T07:02:14.000Z",
+   "type": "REGULATORY",
+   "title": "Union Bank of India's global business rises to Rs 23.79 lakh crore in Q1 FY26",
+   "source": "Business Std",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-03T05:20:52.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Union Bank of India shares drop 5% post Q1 business update, global business decline marginally on quarterly basis",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-07-03T05:42:10.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Union Bank stock plunges 7% post Q1 business update; details here",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-07-03T07:02:14.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Union Bank of India's global business rises to Rs 23.79 lakh crore in Q1 FY26",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-04",
+  "s": "UPL",
+  "dayPct": -6.15,
+  "gapPct": -0.2,
+  "intraPct": -5.96,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-04T02:30:44.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "UPL Share Price Live Updates: UPL's Current Market Price",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-04T04:20:02.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "UPL announces change in senior management",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-04T08:43:25.000Z",
+    "type": "RESULTS",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "UPL plunges 7% as Q1 results disappoint investors; analysts mixed on stock",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-07-28",
+  "s": "VBL",
+  "dayPct": -7.43,
+  "gapPct": 0.04,
+  "intraPct": -7.47,
+  "tag": "LED",
+  "lead": {
+   "at": "2026-07-28T07:03:56.000Z",
+   "type": "RESULTS",
+   "title": "Varun Beverages Q2 Results: Net profit rises 15% to ₹1,525 crore, revenue up 20%",
+   "source": "Mint Markets",
+   "nSyms": 1
+  },
+  "news": [
+   {
+    "at": "2026-07-28T02:49:45.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 5,
+    "title": "Q1 results 2026: L&T to HUL among companies to declare Q1 results today; full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-28T07:03:56.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Varun Beverages Q2 Results: Net profit rises 15% to ₹1,525 crore, revenue up 20%",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-07-28T07:45:58.000Z",
+    "type": "M&A / STAKE",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Varun Beverages shares fall 5% as Q2 margins shrink after Twizza acquisition in South Africa; net profit rises 15%",
+    "source": "ET Markets"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-24",
+  "s": "VMM",
+  "dayPct": 9.74,
+  "gapPct": 5.58,
+  "intraPct": 3.94,
+  "tag": "REPORT_ONLY",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-23T06:02:29.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "10 midcap stocks with massive upside potential of up to 55%! Do you own any?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-23T06:02:29.000Z",
+    "type": null,
+    "lagging": false,
+    "broad": false,
+    "nSyms": 3,
+    "title": "10 midcap stocks with massive upside potential of up to 55%! Do you own any?",
+    "source": "ET Markets"
+   },
+   {
+    "at": "2026-08-24T04:20:30.000Z",
+    "type": "REGULATORY",
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Vishal Mega Mart surges after board reappoints Gunender Kapur as MD & CEO",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-09-11",
+  "s": "YESBANK",
+  "dayPct": 5.29,
+  "gapPct": -0.31,
+  "intraPct": 5.62,
+  "tag": "ROUND_UP",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-09-11T02:52:50.000Z",
+    "type": "REGULATORY",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 5,
+    "title": "Stocks to watch: Vi, OMCs, SBI, Texmaco Rail, PNB, HDFC Bank, YES Bank",
+    "source": "Business Std"
+   }
+  ]
+ },
+ {
+  "d": "2026-08-11",
+  "s": "ZYDUSLIFE",
+  "dayPct": 6.43,
+  "gapPct": 0,
+  "intraPct": 6.43,
+  "tag": "LATE",
+  "lead": null,
+  "news": [
+   {
+    "at": "2026-08-10T12:34:06.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Zydus Lifesciences gains after launching once-daily nebulised COPD treatment",
+    "source": "Business Std"
+   },
+   {
+    "at": "2026-08-11T02:54:21.000Z",
+    "type": "RESULTS",
+    "lagging": false,
+    "broad": true,
+    "nSyms": 4,
+    "title": "Q1 results 2026: RVNL to MRF among companies to declare Q1 results today; full list here",
+    "source": "Mint Markets"
+   },
+   {
+    "at": "2026-08-11T07:46:26.000Z",
+    "type": null,
+    "lagging": true,
+    "broad": false,
+    "nSyms": 1,
+    "title": "Zydus Lifesciences Ltd gains for third straight session",
+    "source": "Business Std"
+   }
+  ]
+ }
+]

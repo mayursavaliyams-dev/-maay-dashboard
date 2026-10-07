@@ -68,9 +68,18 @@ function readState() {
     });
   } catch (e) { console.warn(`[capture] state unreadable: ${e.message} — starting a fresh baseline`); return {}; }
 }
+/* The capture cadence, written INTO the manifest. docs/144 §9: the raw chain layer
+   holds 86 snapshots a day — a five-minute sample, not a tick record — and the
+   14:33 invented-chain event on 2026-09-10 fell between two of them. A reader of
+   this warehouse must be able to see that from the manifest, not infer it. */
+let CADENCE_SEC = null;
 function writeState(s) {
   try {
     fs.mkdirSync(path.dirname(STATE_F), { recursive: true });
+    s.captureEverySec = CADENCE_SEC;
+    s.cadenceNote = CADENCE_SEC
+      ? `chain snapshots are taken every ${CADENCE_SEC}s and only written when observed columns changed; this is a sample, not a tick record — a one-minute event can fall between two snapshots`
+      : 'one-shot run — no cadence';
     require('./safe-write.js').writeJsonSync(STATE_F, s, { pretty: true, backup: true });
   } catch (e) { console.warn(`[capture] state write failed: ${e.message}`); }
 }
@@ -99,6 +108,34 @@ const _journal = new RawJournal({
   writer: `warehouse-capture@${process.pid}`,
 });
 const _coverage = new CaptureCoverage({ dir: path.join(__dirname, 'data', 'capture-coverage') });
+/* CAPTURE WATCHDOG (docs/150 #22). Coverage was a file nobody read: two days at
+   0% capture and 118 minutes missed at the open went unnoticed. Now, inside the
+   session, 6 consecutive error slots (30 minutes) raise ONE inbox alert per day
+   through the same inbox the bot shows; recovery raises a second, once. */
+let _wdErrors = 0, _wdAlertedDay = null, _wdRecoveredDay = null;
+function _watchdog(outcome, detail, now) {
+  try {
+    const ist = new Date(now + 5.5 * 3600e3); const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+    if (mins < 9 * 60 + 15 || mins >= 15 * 60 + 30) return;
+    const day = ist.toISOString().slice(0, 10);
+    if (outcome === 'error') { _wdErrors++; } else {
+      if (_wdErrors >= 6 && _wdAlertedDay === day && _wdRecoveredDay !== day) {
+        _wdRecoveredDay = day;
+        new (require('./alerts').Alerts)().send({ id: `capture-recovered:${day}`, kind: 'capture',
+          title: 'Capture recovered', body: `chain capture is succeeding again after ${_wdErrors} consecutive error slots` }).catch(() => {});
+      }
+      _wdErrors = 0;
+    }
+    if (_wdErrors === 6 && _wdAlertedDay !== day) {
+      _wdAlertedDay = day;
+      new (require('./alerts').Alerts)().send({ id: `capture-down:${day}`, kind: 'capture',
+        title: 'Capture DOWN — 30 minutes of errors inside the session',
+        body: `six consecutive five-minute slots failed. last error: ${String(detail || '').slice(0, 160)}
+Every strategy here is built on the day's low; minutes missed now are not recoverable from this recorder.` })
+        .catch((e) => console.warn(`[capture] watchdog alert failed: ${e.message}`));
+    }
+  } catch (e) { console.warn(`[capture] watchdog error: ${e.message}`); }
+}
 
 /* source -> sha256 of the last body written as a full observation. In memory
    only: on restart the first poll writes a full observation again, which is the
@@ -197,11 +234,26 @@ const LEG_COLS = ['ltp','oi','changeOI','volume','iv','ivSource','open','high','
 const LEG_STR_COLS = new Set(['ivSource', 'securityId',
                               'deltaSrc', 'gammaSrc', 'thetaSrc', 'vegaSrc']);
 
+/* A PRICE OF ZERO IS NOT A PRICE. (2026-09-14)
+ *
+ * The vendor sends ltp 0 — and high/low/close/bid/ask 0 — for a contract that has
+ * not traded or has no quote. The smallest option tick is 0.05, so 0 cannot be a
+ * trade; it is the vendor's way of saying "nothing". Stored verbatim it reads as
+ * "expired worthless". Measured on the raw layer: SENSEX 2026-09-10 held 6,139
+ * legs at ltp 0 against 4 at null, and 2026-09-14 was still writing them.
+ *
+ * Price columns turn 0 into null. OI, volume and quantities keep a real 0 — "no
+ * open interest" is a genuine measurement. Files already written are not
+ * rewritten: this layer is write-once, and they are documented instead. */
+const PRICE_COLS = new Set(['ltp', 'open', 'high', 'low', 'close', 'prevClose', 'bid', 'ask']);
+
 function legRow(leg) {
   if (!leg) return null;
   const o = {};
   for (const c of LEG_COLS) {
-    o[c] = LEG_STR_COLS.has(c) ? (leg[c] ?? null) : num(leg[c]);
+    if (LEG_STR_COLS.has(c)) { o[c] = leg[c] ?? null; continue; }
+    const v = num(leg[c]);
+    o[c] = PRICE_COLS.has(c) && v === 0 ? null : v;
   }
   return o;
 }
@@ -356,7 +408,7 @@ async function captureOnce(opts = {}) {
        we looked and it was the same — and it is not the same as `absent`, which
        is us not looking. That distinction is the entire point of the module. */
     if (!res.ok) {
-      _coverage.record('error', res.error, now);
+      _coverage.record('error', res.error, now); _watchdog('error', res.error, now);
       summary.chain[inst] = `error(${res.error})`;
       summary.errors.push(`chain ${inst}: ${res.error}`);
       continue;
@@ -369,7 +421,7 @@ async function captureOnce(opts = {}) {
          facts: the journal says the feed answered, coverage says we were here. */
       try { _journal.gap(`chain:${inst}`, 'response carried no usable chain', { url: `${API}/api/options/chain?instrument=${inst}` }); }
       catch (je) { console.warn(`[capture] journal gap-write failed: ${je.message}`); }
-      _coverage.record('unchanged', `no usable chain for ${inst}`, now);
+      _coverage.record('unchanged', `no usable chain for ${inst}`, now); _watchdog('unchanged', `no usable chain for ${inst}`, now);
       summary.chain[inst] = 'no-data';
       continue;
     }
@@ -377,17 +429,17 @@ async function captureOnce(opts = {}) {
     snaps[inst] = snap;
     const fp = chainFingerprint(snap);
     if (state[`chain:${inst}`] === fp) {
-      _coverage.record('unchanged', inst, now);
+      _coverage.record('unchanged', inst, now); _watchdog('unchanged', inst, now);
       summary.chain[inst] = 'unchanged';
       continue;
     }
     try {
       appendLine(path.join(CHAIN_DIR, inst, `${snap.tradingDay}.jsonl`), snap);
       state[`chain:${inst}`] = fp;
-      _coverage.record('captured', inst, now);
+      _coverage.record('captured', inst, now); _watchdog('captured', inst, now);
       summary.chain[inst] = `appended(${snap.strikes.length})`;
     } catch (e) {
-      _coverage.record('error', `append failed: ${e.message}`, now);
+      _coverage.record('error', `append failed: ${e.message}`, now); _watchdog('error', `append failed: ${e.message}`, now);
       summary.errors.push(`chain ${inst}: ${e.message}`);
     }
   }
@@ -445,6 +497,7 @@ if (require.main === module) {
   const args = process.argv.slice(2);
   const ix = args.indexOf('--every');
   const every = ix >= 0 ? Math.max(15, parseInt(args[ix + 1] || '60', 10)) : 0;
+  CADENCE_SEC = every || null;
   const run = async () => {
     const s = await captureOnce();
     const ch = Object.entries(s.chain).map(([k, v]) => `${k}:${v}`).join(' ');

@@ -119,7 +119,9 @@ for (const row of T.liveRecord()) {
 /* ── §7 — the wrong number, kept off the page ───────────────────────────────*/
 console.log('\n  §7 — a selling win rate does not belong on a direction page');
 
-const page = fs.readFileSync(path.join(ROOT, 'public', 'dashboard.html'), 'utf8');
+// Trend verification is retained on the advanced dashboard; the home page now
+// presents the consolidated overview rather than this detailed research pane.
+const page = fs.readFileSync(path.join(ROOT, 'public', 'dashboard-advanced.html'), 'utf8');
 const tabStart = page.indexOf('══ TREND VERIFY');
 const tab = page.slice(tabStart, page.indexOf('data-tab="health"', tabStart));
 ok(tabStart > 0, 'the Trend Verify tab is in the page');

@@ -635,6 +635,10 @@ class AmiBrokerBridge {
             broker: deps.broker,
             intent: {
               strategy: 'AMIBROKER',
+              /* This deployable's own second key — .env.example documents
+                 AMIBROKER_ALLOW_LIVE, readiness reads it, and without this the
+                 chokepoint would demand the options engine's ALLOW_LIVE instead. */
+              liveFlag: 'AMIBROKER_ALLOW_LIVE',
               instrument: String(order.instrument || order.symbol || '').toUpperCase(),
               strike: order.strike ?? null,
               optionType: order.optionType || null,

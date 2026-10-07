@@ -44,6 +44,8 @@
 'use strict';
 
 const { dataPath } = require('./data-paths.js');
+const spec = require('./fo-spec');
+const rules = require('./fo-rules');
 
 /* ── the gate ───────────────────────────────────────────────────────────────── */
 
@@ -116,6 +118,9 @@ function materiality({ eventWeight = 0, impact = 0, sourceWeight = 1, ageMs = 0,
   const score = Math.max(0, Math.min(10, raw * (0.7 + 0.3 * focus)));
   return {
     score: +score.toFixed(1),
+    /* The prompt's bands (docs/158 MATERIALITY SCORE): 1–4 ignore · 5–6 minor ·
+       7 watch · 8 meaningful · 9 major · 10 exceptional. A label, not a second number. */
+    band: spec.materialityBand(+score.toFixed(1)),
     parts: { eventClass: +ev.toFixed(2), newsImpact: +im.toFixed(2), sourceWeight: +src.toFixed(2),
              freshness: +fresh.toFixed(2), focusMultiplier: +(0.7 + 0.3 * focus).toFixed(2), namedSymbols: symbols },
     /* Said every time it is returned. */
@@ -139,11 +144,22 @@ function scan(items, detect, universe, opts = {}) {
   const now = opts.now || Date.now();
   const minScore = opts.minScore != null ? opts.minScore : 8;
 
-  const events = detect(items || []) || [];
+  /* The scan's clock is handed to the detector: agents-engine's 24-hour window
+     must be measured from the same `now` the freshness priority uses, or a
+     replay (and a test with a fixed clock) drops every event as too old. */
+  const events = detect(items || [], { now }) || [];
   const candidates = [];
-  const rejected = { NOT_FO: [], UNKNOWN: [], BELOW_THRESHOLD: [] };
+  const rejected = { NOT_FO: [], UNKNOWN: [], BELOW_THRESHOLD: [], DUPLICATE: [], STALE: [] };
 
   for (const ev of events) {
+    /* The prompt's FRESHNESS ENGINE rejects "duplicate articles" and "old
+       recycled headlines". A duplicate is the same story already seen from
+       another outlet or an earlier day (news-engine marks it, never drops it);
+       STALE is older than 48 hours. Both are counted, so a quiet scan can be
+       told from a scan that threw everything away. */
+    if (ev.duplicateOf) { rejected.DUPLICATE.push({ id: ev.id, duplicateOf: ev.duplicateOf }); continue; }
+    const fresh = spec.freshnessPriority(ev.ts, now);
+    if (fresh.reject) { rejected.STALE.push({ id: ev.id, ageH: fresh.ageH }); continue; }
     const syms = ev.stocks || ev.symbols || [];
     const gated = syms.map((s) => gate(s, universe));
     const eligible = gated.filter((g) => g.status === 'ELIGIBLE');
@@ -177,10 +193,26 @@ function scan(items, detect, universe, opts = {}) {
       source: ev.sourceName || ev.source || null,
       at: new Date(ev.ts || now).toISOString(),
       ...m,
-      /* Never omitted. Every source here is Tier B by the design's own hierarchy. */
-      tier: 'B',
-      tierNote: 'media headline, NOT traced to an exchange/regulator filing. The design calls this '
-              + 'discovery-only; a Tier A1 source would be an exchange, SEBI, RBI or FDA document.',
+      /* NEVER OMITTED — and, since 2026-09-11, no longer always 'B'.
+       *
+       * This was hardcoded, with the note "Every source here is Tier B". That was
+       * true for as long as every lane read only media, and `nse-announcements.js`
+       * made it false: an exchange Reg-30 filing is Tier A1 by the design's own
+       * hierarchy. The rule the hardcode was protecting is that a tier is ALWAYS
+       * stated, never that it is always the same one — so the tier now comes from
+       * the event and defaults to B, which is what an unlabelled source is.
+       *
+       * Defaulting the other way would let a new source silently inherit the
+       * exchange's authority by saying nothing. */
+      /* docs/158 FRESHNESS ENGINE priority 1–6, and whether the headline is the
+         REPORT of a move rather than its cause. `lagging` rows still score and
+         still reach the lanes; the commander leaves them out (see below). */
+      priority: fresh.priority, priorityLabel: fresh.label, sessionsSince: fresh.sessionsSince,
+      lagging: spec.laggingHeadline(ev.title),
+      tier: ev.tier || 'B',
+      tierNote: ev.tierNote
+        || 'media headline, NOT traced to an exchange/regulator filing. The design calls this '
+         + 'discovery-only; a Tier A1 source would be an exchange, SEBI, RBI or FDA document.',
       rejectedSymbols: gated.filter((g) => g.status !== 'ELIGIBLE'),
     };
 
@@ -233,15 +265,34 @@ function coverage(universe, detectableSymbols) {
  * lane that looked and found nothing. That distinction is the whole file.
  */
 
+/* Whole-word keyword matchers, built once per lane. Until 2026-09-17 this was a
+   substring test: "ban" matched IPO "price band", "war" matched "Stalwart",
+   "ed " matched every past-tense verb — measured, fo-lanes.js header. */
+const _laneRe = new WeakMap();
+const _escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function laneKeywordRes(lane) {
+  if (!_laneRe.has(lane)) {
+    _laneRe.set(lane, (lane.require || []).map((k) =>
+      new RegExp(`(?:^|[^a-z0-9])${_escRe(String(k).trim().toLowerCase())}(?=$|[^a-z0-9])`, 'i')));
+  }
+  return _laneRe.get(lane);
+}
+
 /** Does this event belong to this lane? */
 function laneMatches(lane, ev) {
+  /* A source that STATES its lane is not re-guessed by keyword: a SEBI order is
+     governance, an openFDA recall is pharma, an NSE deal is flows, an RBI
+     direction is India macro. Before this, an NSE bulk deal (CAPITAL) also landed
+     in lane 1 as if a third party's trade were the company's corporate action. */
+  if (ev && ev.laneHint) return ev.laneHint === lane.id;
+  if (lane.hintOnly) return false;
   if (Array.isArray(lane.types) && lane.types.length) {
     const t = ev.type || ev.eventType || '';
     if (!lane.types.includes(t)) return false;
   }
   if (Array.isArray(lane.require) && lane.require.length) {
-    const hay = ' ' + String(`${ev.title || ''} ${ev.summary || ''}`).toLowerCase() + ' ';
-    if (!lane.require.some((k) => hay.includes(k))) return false;
+    const hay = String(`${ev.title || ''} ${ev.summary || ''}`);
+    if (!laneKeywordRes(lane).some((re) => re.test(hay))) return false;
   }
   return true;
 }
@@ -251,17 +302,30 @@ function laneMatches(lane, ev) {
  *
  * @returns {{lane, status, candidates, rejected, cannotLook, note}}
  */
+/**
+ * @param {object} [opts]  { now, status, missingNow, ruleCtx }
+ *   status      the COMPUTED status (fo-lanes.laneStatusNow); the declared one when absent
+ *   missingNow  the computed missing sentence, failing sources first
+ *   ruleCtx     context for fo-rules (the world snapshot, for lane 7's driver size)
+ */
 function runLane(lane, items, detect, universe, opts = {}) {
-  const base = { lane: { n: lane.n, id: lane.id, name: lane.name, status: lane.status },
+  const status = opts.status || lane.status;
+  const missing = opts.missingNow || lane.missing;
+  const base = { lane: { n: lane.n, id: lane.id, name: lane.name, status, declared: lane.status },
                  candidates: [], rejected: { NOT_FO: [], UNKNOWN: [], BELOW_THRESHOLD: [] } };
 
-  if (lane.status === 'NO_SOURCE') {
+  if (status === 'NO_SOURCE') {
     /* Not "found nothing". Never looked. */
     return { ...base, cannotLook: true,
-             note: `lane ${lane.n} (${lane.id}) has NO SOURCE — ${lane.missing}` };
+             note: `lane ${lane.n} (${lane.id}) has NO SOURCE — ${missing}` };
   }
 
   const events = (detect(items || []) || []).filter((ev) => laneMatches(lane, ev));
+  /* The lane's own question, answered from each event's words with no model —
+     over EVERY event it saw, including those below the 8/10 bar, so a lane that
+     alerts on nothing still says what it read. Never a direction or a stance. */
+  const ruleTally = rules.tally(lane.id, events, opts.ruleCtx);
+  const tierCount = events.reduce((m, ev) => { const t = ev.tier || 'B'; m[t] = (m[t] || 0) + 1; return m; }, {});
 
   if (lane.sectorLane) {
     /* Index/sector level. The F&O symbol gate does not apply and is not silently
@@ -272,25 +336,37 @@ function runLane(lane, items, detect, universe, opts = {}) {
       sectors: ev.sectors || [], title: ev.title || '', url: ev.url || null,
       source: ev.sourceName || ev.source || null,
       at: new Date(ev.ts || Date.now()).toISOString(),
-      tier: 'B', tierNote: 'media headline, not a policy document',
+      /* The tier comes from the event. A hardcoded 'B' here called the Fed's
+         FOMC statement and an RBI direction "media headline". */
+      tier: ev.tier || 'B',
+      tierNote: ev.tierNote || 'media headline, not a policy document',
+      rule: rules.read(lane.id, ev, opts.ruleCtx),
       gate: 'NOT APPLICABLE — this lane is about indices and sectors, not F&O symbols. '
           + 'The design does not say what should gate it, so nothing is claimed.',
     }));
-    return { ...base, candidates: hits,
-             note: `lane ${lane.n} is PARTIAL — ${lane.missing}` };
+    return { ...base, candidates: hits, eventsSeen: events.length, ruleTally, tierCount,
+             note: status === 'LIVE'
+               ? `lane ${lane.n} is LIVE (${tierCount.A1 || 0} primary, ${tierCount.B || 0} media this run). Still missing: ${missing}`
+               : `lane ${lane.n} is ${status} — ${missing}` };
   }
 
   const out = scan(events, (x) => x, universe, { ...opts, minScore: lane.minScore });
-  for (const c of out.candidates) { c.lane = lane.id; c.laneN = lane.n; c.id = `fo${lane.n}:${c.id.replace(/^fo1:/, '')}`; }
+  const evByKey = new Map(events.map((ev) => [String(ev.id || ev.newsId || slugOf(ev.title)), ev]));
+  for (const c of out.candidates) {
+    c.lane = lane.id; c.laneN = lane.n; c.id = `fo${lane.n}:${c.id.replace(/^fo1:/, '')}`;
+    const key = c.id.slice(c.id.indexOf(':', c.id.indexOf(':') + 1) + 1);
+    c.rule = rules.read(lane.id, evByKey.get(key) || c, opts.ruleCtx);
+  }
 
   return {
     ...base,
     candidates: out.candidates,
     rejected: out.rejected,
     eventsSeen: events.length,
-    note: lane.status === 'PARTIAL'
-      ? `lane ${lane.n} is PARTIAL — a quiet run here means "I cannot look", not "nothing happened". Missing: ${lane.missing}`
-      : `lane ${lane.n} is LIVE over Tier B sources only. Missing: ${lane.missing}`,
+    ruleTally, tierCount,
+    note: status === 'PARTIAL'
+      ? `lane ${lane.n} is PARTIAL — a quiet run here means "I cannot look", not "nothing happened". Missing: ${missing}`
+      : `lane ${lane.n} is LIVE (${tierCount.A1 || 0} primary, ${tierCount.B || 0} media events this run). Still missing: ${missing}`,
   };
 }
 
@@ -312,10 +388,60 @@ function confirmLane(candidates, market, opts = {}) {
     const syms = c.symbols || [];
     const indexOnly = syms.every((s) => INDEXES.has(s));
     if (!indexOnly) {
-      return { id: c.id, symbols: syms, verdict: 'UNEVALUABLE',
-               reason: 'this repository carries an INDEX option chain only. Confirming a single-stock '
-                     + 'catalyst needs that stock\'s own futures/options — price, volume, OI, IV — and '
-                     + 'no source here supplies them. This is not "not confirmed"; it is "not measured".' };
+      /* THE INDEX-ONLY LIMIT WAS A TABLE, NOT A SUBSCRIPTION.
+       *
+       * This branch used to return UNEVALUABLE for every stock, because
+       * upstox-connector.js restricts the chain to three hardcoded INDEX keys
+       * while the broker endpoint takes any instrument_key. [VERIFIED 2026-09-11]
+       * on RELIANCE, TCS, ABCAPITAL and 360ONE — full strikes, OI, volume and IV
+       * on the existing subscription.
+       *
+       * `opts.stock` is a symbol → stock-chain summary map, supplied only for the
+       * candidates that actually reached this lane. Absent, the old honest
+       * refusal stands: still UNEVALUABLE, never NOT_CONFIRMED. */
+      const s = opts.stock && opts.stock[syms[0]];
+      if (!s) {
+        return { id: c.id, symbols: syms, verdict: 'UNEVALUABLE',
+                 reason: 'no single-stock chain was fetched for this candidate. The capability '
+                       + 'exists; this particular lookup was not made or is still in flight. This '
+                       + 'is not "not confirmed"; it is "not measured".' };
+      }
+      if (!s.ok) {
+        return { id: c.id, symbols: syms, verdict: 'UNEVALUABLE',
+                 reason: `the stock chain could not be read (${s.reason})`,
+                 detail: s.detail || null,
+                 note: 'a chain that FAILED to load is not a quiet chain. Reporting this as '
+                     + 'NOT_CONFIRMED would turn a broken lookup into evidence against the catalyst.' };
+      }
+      if (s.reason === 'NO_CONTRACTS') {
+        return { id: c.id, symbols: syms, verdict: 'UNEVALUABLE',
+                 reason: 'the broker lists no option contracts for this stock, so there are no '
+                       + 'derivatives to confirm on. Measured, and still not a confirmation.' };
+      }
+      /* Both sides must be READ before either can be judged. `null` here means
+         the field was absent, and Number(null) is 0 — the coercion that has bitten
+         this codebase at four layers. A zero OI on a listed strike is a real
+         fact; a missing one is not that fact. */
+      if (s.ceOi === null && s.peOi === null && s.ceVol === null && s.peVol === null) {
+        return { id: c.id, symbols: syms, verdict: 'UNEVALUABLE',
+                 reason: 'the chain loaded but carried no open interest or volume figures at all — '
+                       + 'absent, which is not the same as zero' };
+      }
+      const oi = (s.ceOi || 0) + (s.peOi || 0);
+      const vol = (s.ceVol || 0) + (s.peVol || 0);
+      const dead = oi <= 0 && vol <= 0;
+      return { id: c.id, symbols: syms, verdict: dead ? 'NOT_CONFIRMED' : 'MOVING',
+               expiry: s.expiry, strikes: s.strikes, ceOi: s.ceOi, peOi: s.peOi,
+               ceVol: s.ceVol, peVol: s.peVol, atmIv: s.atmIv,
+               reason: dead
+                 ? 'the stock\'s own options show no open interest and no volume — the catalyst has '
+                   + 'not reached its derivatives'
+                 : `the stock's own options are active: OI ${oi}, volume ${vol} across ${s.strikes} `
+                   + `strikes (${s.expiry})`,
+               note: 'MOVING is not CONFIRMED. Activity says the derivatives are alive, NOT that '
+                   + 'they moved in the catalyst\'s direction — that pairing is still not computed, '
+                   + 'because the catalyst direction is a media-derived sentiment and joining two '
+                   + 'weak signals produces a confident-looking one.' };
     }
     const m = market && market.index && market.index[syms[0]];
     if (!m || !Number.isFinite(Number(m.changePct))) {
@@ -346,7 +472,16 @@ function confirmLane(candidates, market, opts = {}) {
 function commanderLane(laneResults, opts = {}) {
   const minScore = opts.minScore ?? 8.5;
   const all = [];
-  for (const r of (laneResults || [])) for (const c of (r.candidates || [])) if (c.score != null) all.push(c);
+  /* docs/157 §3 measured that 66.5% of the headlines that would clear the bar
+     REPORT a move already made ("shares jump 11%"). The prompt's own test —
+     "MOVE ALREADY HAPPENED?" — says do not chase those. They stay in the lanes
+     as candidates; they are not ranked for the top-2, and the count is carried. */
+  let laggingExcluded = 0;
+  for (const r of (laneResults || [])) for (const c of (r.candidates || [])) {
+    if (c.score == null) continue;
+    if (c.lagging) { laggingExcluded++; continue; }
+    all.push(c);
+  }
 
   /* One event can reach two lanes (an M&A headline is lane 1; a block deal is 1
      and 8). Keyed on the symbols, keeping the highest score and naming both. */
@@ -367,6 +502,7 @@ function commanderLane(laneResults, opts = {}) {
     top, minScore,
     consideredCandidates: all.length, afterDedupe: ranked.length,
     field: {
+      laggingExcluded,
       lanesRun: (laneResults || []).length,
       lanesWithRealSource: (laneResults || []).filter((r) => r.lane.status === 'LIVE').length,
       blindLanes: blind.map((r) => `${r.lane.n} ${r.lane.id} (${r.lane.status})`),

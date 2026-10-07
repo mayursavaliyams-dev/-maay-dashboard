@@ -67,6 +67,7 @@
         <div class="row" style="margin-bottom:10px">
           <input id="newSym" placeholder="Add symbol, e.g. TCS" />
           <button id="addSym">Add</button>
+          <button id="toTable" class="ghost" title="OI, volume, PCR, IV, score સાથે">📊 F&amp;O ટેબલ</button>
           <button id="rename" class="ghost">Rename</button>
           <button id="del" class="danger">Delete</button>
         </div>
@@ -81,7 +82,8 @@
     </div>
   </main>
 
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/links.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
@@ -167,7 +169,7 @@ async function renderRows() {
   }
 
   $('rows').innerHTML = list.symbols.map((s) =>
-    `<tr><td class="sym">${esc(s)}</td><td class="muted" colspan="4">loading…</td><td></td></tr>`).join('');
+    `<tr><td class="sym">${agLinks.stock(s, { tab: 'propicks' })}</td><td class="muted" colspan="4">loading…</td><td></td></tr>`).join('');
 
   const syms = encodeURIComponent(list.symbols.join(','));
   const [rows, quotes] = await Promise.all([
@@ -207,11 +209,11 @@ async function renderRows() {
     else {
       price = esc(q.price.toFixed(2));
       const up = q.changePct >= 0;
-      change = `<span style="color:${up ? '#7ee7c3' : '#ff8fa3'};font-weight:900">${up ? '+' : ''}${q.changePct.toFixed(2)}%</span>`;
+      change = `<span style="color:${up ? '#26d0a0' : '#ff5470'};font-weight:900">${up ? '+' : ''}${q.changePct.toFixed(2)}%</span>`;
     }
 
     return `<tr>
-      <td class="sym"><a href="/stock.html?symbol=${encodeURIComponent(s)}&tab=propicks">${esc(s)}</a></td>
+      <td class="sym">${agLinks.stock(s, { tab: 'propicks' })}</td>
       <td class="muted">${name}</td>
       <td style="text-align:right">${price}</td>
       <td style="text-align:right">${change}</td>
@@ -249,6 +251,7 @@ $('addSym').onclick = async () => {
   LISTS = r.lists; note($('symNote'), ''); renderLists(); renderRows();
 };
 
+$('toTable').onclick = () => { if (SEL) location.href = '/fno-table.html?wl=' + encodeURIComponent(SEL); };
 $('rename').onclick = async () => {
   const list = LISTS.find((l) => l.id === SEL);
   if (!list) return note($('symNote'), 'pick a list first', false);

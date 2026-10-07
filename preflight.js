@@ -117,26 +117,28 @@ async function main() {
   // Comparison logic lives in registry-drift.js (pure, unit-tested). Deeper CLI:
   //   npm run preflight:registry     (needs no server — only a broker token)
   await check('Instrument Registry vs broker', async () => {
-    if (!process.env.UPSTOX_ACCESS_TOKEN) return { warn: 'UPSTOX_ACCESS_TOKEN unset — registry NOT verified' };
     const registry = require('./instrument-registry.js');
     const { checkDrift } = require('./registry-drift.js');
+    const master = require('./dhan-contracts.js');
 
-    const fetchContracts = (inst) => new Promise((resolve, reject) => {
-      const key = registry.catalog(inst).underlyingKey;
-      const req = require('https').get(
-        `https://api.upstox.com/v2/option/contract?instrument_key=${encodeURIComponent(key)}`,
-        { headers: { Accept: 'application/json', Authorization: `Bearer ${process.env.UPSTOX_ACCESS_TOKEN}` }, timeout: 12000 },
-        (res) => { let d = ''; res.on('data', (x) => (d += x)); res.on('end', () => { try { const j = JSON.parse(d); j.status === 'success' ? resolve(j.data) : reject(new Error(`HTTP ${res.statusCode}`)); } catch { reject(new Error('bad JSON')); } }); }
-      );
-      req.on('error', reject);
-      req.on('timeout', () => { req.destroy(); reject(new Error('timeout')); });
-    });
+    /* VERIFIED AGAINST THE BROKER THIS BOT ACTUALLY TRADES THROUGH.
+       This asked Upstox until 2026-09-25, months after the feed moved to Dhan
+       (docs/181 §9). A registry that agrees with a broker the bot does not use is not
+       a verified registry. Dhan publishes its contract master as a public CSV, so the
+       check needs no token at all — which also retires the old outcome where an unset
+       token turned this into a warning and the registry quietly went unverified. */
+    const a = master.age();
+    if (!a.exists) return { warn: 'Dhan contract master not downloaded — run `npm run preflight:registry` — registry NOT verified' };
+    if (a.hours > Number(process.env.PREFLIGHT_MASTER_MAX_AGE_H || 30)) {
+      return { warn: `Dhan contract master is ${a.hours}h old — registry NOT verified against a current master` };
+    }
+    const fetchContracts = async (inst) => master.contracts(inst);
 
     let report;
     try { report = await checkDrift({ fetchContracts }); }
     catch (e) { return { warn: `could not verify: ${e.message}` }; }
 
-    if (report.ok) return `${report.checked} instruments match the broker contract master`;
+    if (report.ok) return `${report.checked} instruments match the Dhan contract master (${a.hours}h old)`;
     if (report.drifted > 0) {
       const first = report.results.find((r) => !r.ok && !r.error);
       const d = first.diffs[0];

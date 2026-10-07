@@ -59,12 +59,22 @@ const { writeJsonSync, readJsonSync } = require('./safe-write');
      amibroker-bridge.js:634             server.js  (MANUAL)
      server.js  (TV_WEBHOOK)
 
-   AND THE PART THAT MATTERS: three of them have ONE key, not two.
-   amibroker-bridge.js:634, the MANUAL trade route and the TradingView webhook
-   are gated by `TRADE_MODE === 'live'` alone. Neither place-guarded.js nor
-   risk-guard.js enforces ALLOW_LIVE (grepped: the string is in neither file).
-   So the two-key model is real, careful and NOT universal — and TRADE_MODE=live
-   by itself arms three paths, one of them an unauthenticated external webhook.
+   WHAT THIS TABLE FOUND, AND WHAT WAS DONE ABOUT IT.
+   Three of these — amibroker-bridge.js:634, the MANUAL route and the
+   TradingView webhook — checked `TRADE_MODE === 'live'` and nothing else.
+   Neither place-guarded.js nor risk-guard.js enforced ALLOW_LIVE, so ONE
+   variable armed three paths, one of them an unauthenticated external webhook.
+
+   The fix was not to patch three call sites; that is how the gap appeared in
+   the first place, each new path having to REMEMBER the second key. KEY 2 is
+   now evaluated inside place-guarded.js, the one function six of these seven
+   pass through. `permissionEnforcedAt` records which paths get their second key
+   centrally rather than at the call site — because a control that lives
+   somewhere else is still a control, and a reader must be able to find it.
+
+   Orders carrying `reducesExposure: true` skip key 2 deliberately: an exit that
+   needs a permission is a position that cannot be closed during the incident
+   that made closing necessary.
 
    `marker` is a greppable string that survives edits; `callSite` is a line
    number as of the date above and will drift as files change. When the two
@@ -132,10 +142,11 @@ const PATHS = [
     marker: "strategy: 'AMIBROKER'",
     capabilityVar: 'TRADE_MODE',
     capabilityLiveValue: 'live',
-    permissionVar: null,                 // ← ONE KEY
+    permissionVar: 'AMIBROKER_ALLOW_LIVE',      // passed as intent.liveFlag to the chokepoint
+    permissionEnforcedAt: 'place-guarded.js',   // centrally, not at the call site
     credentialVars: [],
     connectorVar: 'LIVE_CONNECTOR',
-    note: 'Gated by deps.getTradeMode() === "live" only. No ALLOW_LIVE check on this route.',
+    note: 'The route itself checks only deps.getTradeMode() === "live". Its second key is enforced centrally in place-guarded.js, which it goes through.',
   },
   {
     id: 'manual-trade-route',
@@ -144,10 +155,11 @@ const PATHS = [
     marker: "strategy: 'MANUAL'",
     capabilityVar: 'TRADE_MODE',
     capabilityLiveValue: 'live',
-    permissionVar: null,                 // ← ONE KEY
+    permissionVar: 'ALLOW_LIVE',
+    permissionEnforcedAt: 'place-guarded.js',   // centrally, not at the call site
     credentialVars: [],
     connectorVar: 'LIVE_CONNECTOR',
-    note: 'A human pressing a button is still a trade; it is risk-evaluated, but it has no second key.',
+    note: 'A human pressing a button is still a trade. The route checks only TRADE_MODE; the second key comes from the chokepoint.',
   },
   {
     id: 'tradingview-webhook',
@@ -156,10 +168,11 @@ const PATHS = [
     marker: "strategy: 'TV_WEBHOOK'",
     capabilityVar: 'TRADE_MODE',
     capabilityLiveValue: 'live',
-    permissionVar: null,                 // ← ONE KEY
+    permissionVar: 'ALLOW_LIVE',
+    permissionEnforcedAt: 'place-guarded.js',   // centrally, not at the call site
     credentialVars: [],
     connectorVar: 'LIVE_CONNECTOR',
-    note: 'An UNAUTHENTICATED external webhook whose callers cannot be enumerated from source, gated by one flag.',
+    note: 'An UNAUTHENTICATED external webhook whose callers cannot be enumerated from source. Its second key comes from the chokepoint, not from the route.',
   },
 ];
 
@@ -282,12 +295,14 @@ function assessPath(def, env, capabilityOf, configOf) {
      recorded as a finding on every single report, armed or not. */
   const hasKey2 = def.permissionVar !== null && def.permissionVar !== undefined;
   const key2 = hasKey2
-    ? readPermission(env, def.permissionVar)
-    : { var: null, state: 'absent-by-design', raw: null };
+    ? { ...readPermission(env, def.permissionVar), enforcedAt: def.permissionEnforcedAt || 'call site' }
+    : { var: null, state: 'absent-by-design', raw: null, enforcedAt: null };
   if (!hasKey2) {
     notes.push('ONE KEY. This path has no second permission flag: '
-      + `${def.capabilityVar}=${def.capabilityLiveValue} alone arms it. `
-      + 'Neither place-guarded.js nor risk-guard.js enforces ALLOW_LIVE.');
+      + `${def.capabilityVar}=${def.capabilityLiveValue} alone arms it.`);
+  } else if (def.permissionEnforcedAt) {
+    notes.push(`KEY 2 IS ENFORCED CENTRALLY, in ${def.permissionEnforcedAt} — this route does not check `
+      + 'it itself. If this path is ever rewired around the chokepoint, it loses its second key silently.');
   }
 
   const creds = readCredentials(env, def.credentialVars);
@@ -440,6 +455,7 @@ function fingerprint(report) {
     key1: p.keys.capability.state,
     key2: p.keys.permission.state,
     keyCount: p.keys.count,
+    key2At: p.keys.permission.enforcedAt || null,
     creds: p.credentials.map((c) => `${c.var}:${c.present ? 'set' : 'unset'}`).join(','),
     connector: p.connector,
     capabilityDeclared: p.capabilityDeclared,
@@ -619,7 +635,24 @@ class LiveSupervisor {
 
   start() {
     if (this._timer) return this;
-    this.check();
+
+    /* THE FIRST CHECK IS DEFERRED, DELIBERATELY.
+       An earlier version called check() synchronously here. In server.js the
+       watcher is constructed part-way down a 12,000-line module, and its
+       reconciliation getter closes over `const reconciliation` declared 4,600
+       lines further on. Running during module initialisation threw
+       `ReferenceError: Cannot access 'reconciliation' before initialization` —
+       the temporal dead zone, and the same class of defect as the risk guard
+       once being constructed after the engines that needed it.
+
+       Booting the server is what found this; every unit test injects its
+       dependencies and so never sees a half-built module. setImmediate puts the
+       first observation after the current module finishes loading. */
+    setImmediate(() => {
+      try { this.check(); }
+      catch (e) { console.error(`[live-supervisor] first check failed: ${e.message} — the estate state is UNOBSERVED until the next tick.`); }
+    });
+
     this._timer = setInterval(() => {
       try { this.check(); }
       catch (e) { console.error(`[live-supervisor] check() threw: ${e.message} — the estate state is now UNOBSERVED.`); }

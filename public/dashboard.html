@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Command Center · Antigravity Pro</title>
+<title>Antigravity Pro — NIFTY · SENSEX · Options</title>
 <link rel="stylesheet" href="/css/tokens.css">
 <style>
   
@@ -942,6 +942,60 @@
     .idxrow{ gap:6px; }
   }
 </style>
+<style>
+  /* ── AmiBroker bridge card ── */
+  .amichip{ display:inline-flex; align-items:center; gap:6px; font-size:.6rem; font-weight:900; padding:4px 9px; border-radius:8px;
+    background:var(--bg2); border:1px solid var(--line); color:var(--dim2); cursor:pointer; white-space:nowrap; }
+  .amichip .d{ width:7px; height:7px; border-radius:50%; background:var(--dim2); }
+  .amichip.ok .d{ background:var(--up); } .amichip.warn .d{ background:var(--amber); } .amichip.bad .d{ background:var(--dn); }
+  .amichip.ok{ color:#26d0a0; } .amichip.warn{ color:var(--amber); } .amichip.bad{ color:#ff5470; }
+  .abg{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  .abg .m{ background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-width:0; }
+  .abg .k{ font-size:.55rem; color:var(--mut); text-transform:uppercase; letter-spacing:.5px; }
+  .abg .v{ font-size:.8rem; font-weight:900; margin-top:3px; font-family:ui-monospace,Menlo,monospace; overflow-wrap:anywhere; }
+  .abg .s{ font-size:.56rem; color:var(--dim2); margin-top:2px; overflow-wrap:anywhere; }
+  .abg .v.ok{ color:var(--up); } .abg .v.warn{ color:var(--amber); } .abg .v.bad{ color:var(--dn); }
+  .abh{ font-size:.58rem; color:var(--mut); text-transform:uppercase; letter-spacing:.6px; margin:13px 0 7px; }
+  .abmsg{ font-size:.62rem; padding:7px 10px; border-radius:8px; margin-top:8px; background:var(--bg2); border:1px solid var(--line); }
+  .abmsg.bad{ border-color:var(--dn); color:#ff5470; } .abmsg.warn{ border-color:var(--amber); color:var(--amber); }
+  .abprm{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+  .abprm label{ display:block; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .abprm .k{ font-size:.6rem; font-weight:800; }
+  .abprm .s{ font-size:.55rem; color:var(--dim2); margin-top:2px; }
+  .abprm input{ width:100%; box-sizing:border-box; margin-top:6px; background:var(--panel); border:1px solid var(--line); border-radius:7px;
+    color:var(--txt,#e6edf6); padding:5px 8px; font-size:.75rem; font-family:ui-monospace,Menlo,monospace; }
+  .abprm input.dirty{ border-color:var(--blue); }
+  .abbtns{ display:flex; gap:8px; margin-top:9px; flex-wrap:wrap; align-items:center; }
+  .abbtns button{ background:var(--bg2); border:1px solid var(--line); border-radius:8px; color:var(--txt,#e6edf6); padding:6px 12px; font-size:.62rem; font-weight:800; cursor:pointer; }
+  .abbtns button.pri{ background:var(--blue); border-color:var(--blue); color:#17253d; }
+  .abbtns button:disabled{ opacity:.5; cursor:default; }
+</style>
+<style>
+  /* ═══ NO SCROLL INSIDE A PANEL (owner, 2026-09-21) ═══════════════════════
+     REVERSES "THE SCREEN IS A BUDGET" (2026-09-09). That design fitted each tab
+     into one screen and made every pane scroll inside itself; on the owner's
+     screen that clipped cards mid-way (AmiBroker Bridge, Gamma-Blast, Live
+     Signals) and hid content behind small inner scrollbars. The owner asked for
+     no scrolling inside panels on any tab. So: every pane is as tall as what it
+     holds, rows size to their tallest pane, and the PAGE scrolls instead.
+     The trade-off, stated: on long tabs (Book, All) the tab headings scroll away
+     with the page. The command bar stays sticky so the tabs remain reachable.
+     Declared last and with !important because /js/fit.js writes max-height and
+     overflow inline. */
+  .wrap{ height:auto !important; min-height:calc(100dvh - var(--tk)); }
+  .wrap-cols[data-fit]{
+    height:auto !important; max-height:none !important; overflow:visible !important;
+    grid-auto-rows:auto !important; grid-template-rows:none !important;
+    align-items:start !important; align-content:start !important;
+  }
+  .wrap-cols section.pane{ overflow:visible !important; min-height:0; }
+  .wrap-cols section.pane > :not(.sec-h){ overflow:visible !important; flex:0 0 auto !important; min-height:auto !important; max-height:none !important; }
+  .wrap-cols section.pane > .sec-h{ position:static !important; }
+  .wrap-cols section.pane thead th{ position:static !important; }
+  .wrap-cols section.pane .stkscroll{ max-height:none !important; overflow:visible !important; }
+  html[data-dash-tab] .wrap-cols[data-fit] .pane.tall{ align-self:start; }
+  .cmdbar{ position:sticky; top:0; z-index:30; }
+</style>
 </head>
 <body>
 <!-- ── LEFT RAIL ──────────────────────────────────────────────────────────────
@@ -967,6 +1021,7 @@
     <span class="paper">● PAPER</span>
     <span class="hstat"><span class="dot off" id="botDot"></span><span id="botTxt">bot —</span></span>
     <span class="bot" id="botBtn" style="cursor:default">—</span>
+    <span class="amichip" id="amiChip" title="AmiBroker bridge"><span class="d"></span><span class="t">AMI …</span></span>
 
     <div class="dtabs" role="tablist" aria-label="Dashboard sections">
     <button role="tab" data-go="hl"      class="on" aria-selected="true">High / Low</button>
@@ -1143,16 +1198,16 @@
 
   </section>
   <section data-tab="book" class="pane compact" data-all="1">
-  <div class="sec-h">Performance · paper</div>
+  <div class="sec-h">Performance · AI / VRP / Gamma</div>
   <div class="stats" id="stats"></div>
 
   </section>
   <section data-tab="book" class="pane full tall" data-all="1">
-  <div class="sec-h">Positions & P&L verification <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">what makes the paper P&L · reconciled + math-checked</small></div>
+  <div class="sec-h">Positions & P&L verification <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">AI agent realized P&L · all-engine open book</small></div>
   <div class="card">
     <div class="card-b">
       <div class="pverify ok" id="pnlVerify">checking…</div>
-      <div class="possub">Closed trades (realized)</div>
+      <div class="possub">AI agent closed trades (realized)</div>
       <div class="pnlfilt" id="pnlFilt">
         <span class="fl">Qty ≥</span><input type="number" min="0" id="fltQty" placeholder="all" oninput="renderClosedTrades()">
         <span class="fl">Amount ≥ ₹</span><input type="number" min="0" step="1000" id="fltAmt" placeholder="all" oninput="renderClosedTrades()">
@@ -1329,7 +1384,18 @@
       </div>
     </div>
   </div>
+  <div class="card" style="margin-top:12px">
+    <div class="card-h">🔎 નવા sources <small id="srcSub">NSE ban · NSE filings · bulk/block deals · brokerage reports</small></div>
+    <div class="card-b" id="srcBox"><div class="flat" style="font-size:.72rem">loading…</div></div>
+  </div>
 
+  </section>
+  <section data-tab="signals" class="pane full" data-all="1" id="amiBridgeSec">
+  <div class="sec-h">🔌 AmiBroker Bridge <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">બ્રિજની સ્થિતિ · signals ફાઇલ · symbol list · સેટિંગ</small></div>
+  <div class="card">
+    <div class="card-h">🔌 AmiBroker Bridge <small id="abSub">—</small></div>
+    <div class="card-b" id="abBox"><div class="flat" style="font-size:.72rem">loading…</div></div>
+  </div>
   </section>
   <section data-tab="signals" class="pane compact" data-all="1">
   <div class="sec-h">⚡ Gamma-Blast <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">expiry-day option BUYING · the only buy strategy with a rationale · paper</small></div>
@@ -1344,6 +1410,11 @@
       </div>
     </div>
   </div>
+
+  <a href="/gamma-blast.html" class="card" style="display:block;margin-top:12px;text-decoration:none;color:inherit">
+    <div class="card-h">⚡ Gamma Blast v2 · volume + OI score <button class="amichip" id="gb2AlertBtn" type="button" style="margin-left:8px">🔕 Alert</button><small id="gb2State">—</small></div>
+    <div class="card-b"><div class="abg" id="gb2Mini"><div class="flat" style="font-size:.72rem">loading…</div></div></div>
+  </a>
 
   <div class="grid2" style="margin-top:14px">
     <div class="card">
@@ -1369,13 +1440,15 @@
       <div style="margin-left:auto;display:flex;align-items:center;gap:7px">
         <label style="font-size:.58rem;text-transform:uppercase;letter-spacing:.5px;color:var(--dim2)">day</label>
         <select id="recModalDate" onchange="onRecDateChange()" title="Live = today (server). Past days are served from the warehouse archive."
-          style="background:#0e1622;color:#dfe8f5;border:1px solid var(--line2);border-radius:7px;padding:5px 9px;font-size:.66rem;font-family:ui-monospace,Menlo,monospace"></select>
+          style="background:#0d1420;color:#e6edf6;border:1px solid var(--line2);border-radius:7px;padding:5px 9px;font-size:.66rem;font-family:ui-monospace,Menlo,monospace"></select>
       </div>
       <button class="modal-x" onclick="closeRecModal()" title="close (Esc)">✕</button>
     </div>
     <div class="modal-b" id="recModalBody"></div>
   </div>
 </div>
+<script src="/js/links.js"></script>
+<script src="/js/market-day.js"></script>
 
 <script>
 const API = '';
@@ -1461,7 +1534,7 @@ async function load() {
   try { q = await (await fetch(`${API}/api/quant`, { cache: 'no-store' })).json(); } catch (_) { return; }
   try { reg = await (await fetch(`${API}/api/regime`, { cache: 'no-store' })).json(); } catch (_) { reg = { regimes: {} }; }
   if (!q.ok) return;
-  document.getElementById('mkt').textContent = q.market || '';
+  document.getElementById('mkt').textContent = q.market === 'MARKET_CLOSED_HOLIDAY' ? 'MARKET CLOSED — NSE holiday' + (window.AGMarket && window.AGMarket.name() ? ' (' + window.AGMarket.name() + ')' : '') : (q.market || '');
   const regs = (reg && reg.regimes) || {};
   const sigByInst = {}; (q.signals || []).forEach(s => sigByInst[s.inst] = s);
 
@@ -1472,8 +1545,8 @@ async function load() {
     const rg = regs[inst] || {}, sg = sigByInst[inst] || {};
     const rcls = rg.verdict === 'SELL-ON' ? 'sell' : rg.verdict === 'REDUCE' ? 'reduce' : 'stand';
     return `<div class="idx ${inst.toLowerCase()}">
-      <div class="top"><span class="nm">${inst}</span><span class="px mono">${t.px > 0 ? t.px.toLocaleString('en-IN') : '—'}</span></div>
-      <div class="chg ${up ? 'up' : 'dn'}">${sp.length > 1 ? (chg >= 0 ? '▲ +' : '▼ ') + Math.abs(chg).toFixed(1) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)' : '—'}</div>
+      <div class="top"><span class="nm">${window.agLinks ? agLinks.inst(inst, 'heatmap.html', { title: 'Open the ' + inst + ' option chain' }) : inst}</span><span class="px mono">${t.px > 0 ? t.px.toLocaleString('en-IN') : '—'}</span></div>
+      <div class="chg ${up ? 'up' : 'dn'}" title="Change between the first and last available chart samples">Chart window: ${sp.length > 1 ? (chg >= 0 ? '▲ +' : '▼ ') + Math.abs(chg).toFixed(1) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)' : '—'}</div>
       ${sparkSVG(sp, up)}
       <div class="foot">
         <span class="regchip ${rcls}">🌡️ ${rg.verdict || '—'}${rg.score != null ? ' ' + rg.score : ''}</span>
@@ -1485,10 +1558,10 @@ async function load() {
   // stat tiles
   const s = q.score;
   document.getElementById('stats').innerHTML = `
-    <div class="tile"><div class="l">Paper P&L · all-time</div><div class="v mono ${s.netPnl>=0?'up':'dn'}">${inr(s.netPnl)}</div><div class="s">${s.trades} trades · since ${s.since||'—'}</div></div>
-    <div class="tile"><div class="l">Today P&L</div><div class="v mono ${s.dayPnl>=0?'up':'dn'}">${inr(s.dayPnl)}</div><div class="s">${q.market||''}</div></div>
-    <div class="tile"><div class="l">Win rate</div><div class="v mono">${s.winRate!=null?s.winRate+'%':'—'}</div><div class="s">${s.wins}/${s.trades} wins</div></div>
-    <div class="tile"><div class="l">Open positions</div><div class="v mono">${s.openNow}</div><div class="s">best win ${inr(s.biggestWin)}</div></div>
+    <div class="tile"><div class="l">AI / VRP / Gamma P&L</div><div class="v mono ${s.netPnl>=0?'up':'dn'}">${inr(s.netPnl)}</div><div class="s">${s.trades} paper trades · since ${s.since||'—'}</div></div>
+    <div class="tile"><div class="l">AI / VRP / Gamma · today</div><div class="v mono ${s.dayPnl>=0?'up':'dn'}">${inr(s.dayPnl)}</div><div class="s">${q.market||''}</div></div>
+    <div class="tile"><div class="l">AI / VRP / Gamma win rate</div><div class="v mono">${s.winRate!=null?s.winRate+'%':'—'}</div><div class="s">${s.wins}/${s.trades} wins</div></div>
+    <div class="tile"><div class="l">AI / VRP / Gamma open</div><div class="v mono">${s.openNow}</div><div class="s">best win ${inr(s.biggestWin)}</div></div>
     <div class="tile"><div class="l">IV percentile</div><div class="v mono">${q.ivp!=null?q.ivp:'—'}</div><div class="s">${q.ivp>=50?'premium rich · sell':q.ivp!=null?'premium cheap':'—'}</div></div>`;
 
   // regime gauges
@@ -1496,7 +1569,7 @@ async function load() {
     const r = regs[inst] || {}; const c = r.components || {};
     const vcls = r.verdict === 'SELL-ON' ? 'up' : r.verdict === 'REDUCE' ? 'flat' : 'dn';
     return `<div class="reg">
-      <div class="r1"><span class="in">${inst}</span><span class="vd ${vcls}">${r.verdict || '—'}</span><span class="sc">score ${r.score ?? '—'}/100</span></div>
+      <div class="r1"><span class="in">${window.agLinks ? agLinks.inst(inst, 'oi.html', { title: 'Open ' + inst + ' OI analysis' }) : inst}</span><span class="vd ${vcls}">${r.verdict || '—'}</span><span class="sc">score ${r.score ?? '—'}/100</span></div>
       <div class="gauge"><i style="left:${Math.max(0,Math.min(100,r.score||0))}%"></i></div>
       <div class="cmp">IVP ${c.ivPercentile ?? '—'} · VRP ${c.vrp ?? '—'} (IV ${c.ivImplied ?? '—'} − RV ${c.realizedVol ?? '—'}) · PCR ${c.pcr ?? '—'}</div>
     </div>`;
@@ -1505,7 +1578,7 @@ async function load() {
   // signals
   document.getElementById('sigBox').innerHTML = (q.signals || []).map(x => {
     const dc = x.decision === 'BUY' ? 'up' : x.decision === 'SELL' ? 'dn' : 'flat';
-    return `<div class="sig"><span class="in">${x.inst}</span>
+    return `<div class="sig"><span class="in">${window.agLinks ? agLinks.inst(x.inst, 'signal-heatmap.html', { title: 'Open the ' + x.inst + ' signal heatmap' }) : x.inst}</span>
       <span class="dec ${dc}">${x.decision}${x.probability!=null?' · '+x.probability+'%':''}</span>
       <span class="g">🎯 BUY <b class="${x.buyGo?'go':'no'}">${x.buyGo?'GO':'wait'}</b> &nbsp; 🦅 CONDOR <b class="${x.condorGo?'go':'no'}">${x.condorGo?'GO':'wait'}</b></span></div>`;
   }).join('') || '<div class="flat" style="font-size:.72rem">no signals</div>';
@@ -1707,15 +1780,16 @@ async function loadPnL(){
   }
   CLOSED_TRADES = trades;
   renderClosedTrades();
-  // Reconcile the sum against the headline all-time P&L.
-  const headline = q && q.score ? q.score.netPnl : null;
+  // This closed list contains AI-agent trades; compare its own engine headline.
+  const agentEngine = q && Array.isArray(q.engines) ? q.engines.find(e => e.key === 'agents') : null;
+  const headline = agentEngine ? agentEngine.netPnl : null;
   const reconciles = headline!=null && Math.abs(sumNet - headline) < 2;
   const vEl = document.getElementById('pnlVerify');
   vEl.className = 'pverify '+((reconciles && allMathOk)?'ok':'bad');
   vEl.innerHTML = `<span>${(reconciles&&allMathOk)?'✓ VERIFIED':'⚠ CHECK'}</span>
     <span class="big">${money(sumNet)}</span>
-    <span>from ${trades.length} closed trade${trades.length!==1?'s':''}</span>
-    <span class="sub">headline ${headline!=null?money(headline):'—'} · ${reconciles?'reconciles':'MISMATCH'} · math ${allMathOk?'ok':'MISMATCH'}</span>`;
+    <span>from ${trades.length} fetched AI agent closed trade${trades.length!==1?'s':''}</span>
+    <span class="sub">AI agent headline ${headline!=null?money(headline):'—'} · ${reconciles?'reconciles':'MISMATCH'} · math ${allMathOk?'ok':'MISMATCH'}</span>`;
   // Open positions — live condors, marked to market BY THE ENGINE.
   // DASHBOARD RULE: this page renders; it does not compute. It used to carry its own
   // `LOT = { NIFTY:75 }` (the registry says 65) and recompute the short-spread P&L here,
@@ -1801,7 +1875,7 @@ function hlChartSVG(high, low){
   return `<div class="hlchart" style="margin:7px 0 3px">
     <div style="display:flex;justify-content:space-between;font-size:.58rem;letter-spacing:.3px;color:var(--mut);padding:0 2px 2px">
       <span style="color:var(--amber);font-weight:700">▲ high ${fmt(maxY)}</span><span>H/L chart</span><span style="color:var(--blue);font-weight:700">▼ low ${fmt(minY)}</span></div>
-    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" width="100%" height="${h}" style="display:block;background:#0b1119;border-radius:8px;border:1px solid #0e1622">
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" width="100%" height="${h}" style="display:block;background:#0d1420;border-radius:8px;border:1px solid #0d1420">
       ${poly(L,'var(--blue)')}${poly(H,'var(--amber)')}</svg></div>`;
 }
 // ── Strike price timeline (CE/PE live price + high/low record timeline) ──
@@ -2138,7 +2212,7 @@ async function loadPositioning(){
 }
 
 // ── Market quotes watchlist (full option quote panel from the old dashboard) ──
-let MQ_INST = 'SENSEX', MQ_FILT = 'ATM', MQ_LOT = 1;
+let MQ_INST = 'NIFTY', MQ_FILT = 'ATM', MQ_LOT = 1;
 function setMqInst(i){ linkInst(i); }
 function setMqFilt(f){ MQ_FILT = f; document.querySelectorAll('#mqFilt .isbtn').forEach(b=>b.classList.toggle('on',b.textContent.startsWith(f))); loadWatchlist(); }
 let MQ_ROWS = [];
@@ -2291,7 +2365,7 @@ function setChInst(i) { linkInst(i); }
 async function loadChain() {
   const fmt = (v, d=1) => { const n = parseFloat(v); return isFinite(n) ? n.toLocaleString('en-IN',{maximumFractionDigits:d}) : '--'; };
   const doi = v => { const n = parseFloat(v)||0; const cls = n>0?'up':n<0?'dn':''; const s = n>0?'+':''; return `<span class="doi ${cls}">${s}${Math.round(n).toLocaleString('en-IN')}</span>`; };
-  const hl = leg => (leg && leg.high>0) ? `${fmt(leg.high)}<small> / ${fmt(leg.low)}</small>` : '<span style="color:#4c586b">--</span>';
+  const hl = leg => (leg && leg.high>0) ? `${fmt(leg.high)}<small> / ${fmt(leg.low)}</small>` : '<span style="color:#64748b">--</span>';
   // Compare this poll's high/low against the last one. Returns '' on the FIRST
   // sighting of a strike — otherwise every strike would blink on the first paint,
   // which teaches the eye to ignore the blink.
@@ -2460,7 +2534,7 @@ async function loadGammaBlast() {
     const g = await (await fetch(`${API}/api/gamma-blast/status`, { cache: 'no-store' })).json();
     document.getElementById('gbState').innerHTML = g.enabled
       ? '<span style="color:var(--up);font-weight:900">● ON · paper</span>'
-      : '<span style="color:#4c586b;font-weight:900">○ OFF</span>';
+      : '<span style="color:#64748b;font-weight:900">○ OFF</span>';
     const det = g.detect || {};
     document.getElementById('gbDetect').innerHTML = Object.keys(det).length ? Object.keys(det).map(k => {
       const x = det[k]; const ws = (x.windowState || 'idle').toLowerCase();
@@ -2652,7 +2726,7 @@ setInterval(loadIndicators, 5000);
         /* The rate is null under the minimum. The count is printed in its place,
            not a percentage with an asterisk. */
         + '<div class="n">'+(wr===null?'<span style="opacity:.6">n&lt;'+v.minN+'</span>':wr+'%')+'</div>'
-        + '<div class="n" style="color:'+(num(x.total)<0?'#ff7b93':'#5ee9b5')+'">'+esc(money(x.total)||'—')+'</div>'
+        + '<div class="n" style="color:'+(num(x.total)<0?'#ff5470':'#26d0a0')+'">'+esc(money(x.total)||'—')+'</div>'
         + pfCell(x.pf)
         + '<div class="tv-sub">'+esc(x.note||'')+'</div>';
     });
@@ -2669,7 +2743,7 @@ setInterval(loadIndicators, 5000);
       return '<div class="nm">'+esc(x.inst)+'</div>'
         + '<div class="n">'+esc(x.n)+'</div>'
         + '<div class="n">'+esc(x.winRate)+'%</div>'
-        + '<div class="n" style="color:'+(num(x.netPoints)<0?'#ff7b93':'#5ee9b5')+'">'+esc(x.netPoints)+' pts</div>'
+        + '<div class="n" style="color:'+(num(x.netPoints)<0?'#ff5470':'#26d0a0')+'">'+esc(x.netPoints)+' pts</div>'
         + pfCell(x.pf);
     });
     document.getElementById('tvBack').innerHTML = tbl(['index','trades','win','net','PF'], rows)
@@ -2689,8 +2763,8 @@ setInterval(loadIndicators, 5000);
     el.innerHTML = '<div class="tv-tbl" style="grid-template-columns:1fr auto">'
       + '<div>stored</div><div class="n">'+esc(c.stored)+'</div>'
       + '<div>resolved</div><div class="n">'+esc(c.resolved)+'</div>'
-      + '<div style="color:#ffd08a">of those, <b>flat</b> — excluded from the usual hit rate</div>'
-        + '<div class="n" style="color:#ffd08a">'+esc(c.flat)+'</div>'
+      + '<div style="color:#ffc24b">of those, <b>flat</b> — excluded from the usual hit rate</div>'
+        + '<div class="n" style="color:#ffc24b">'+esc(c.flat)+'</div>'
       + '<div>left <b>decided</b></div><div class="n">'+esc(c.decided)+'</div>'
       + '<div>correct</div><div class="n">'+esc(c.correct)+'</div>'
       + '</div>'
@@ -2715,7 +2789,7 @@ setInterval(loadIndicators, 5000);
       var acc = num(x.trendAccuracy);
       return '<div class="nm">'+esc(x.inst)+'</div>'
         + '<div class="n">'+(x.trendSeen?esc(x.trendCorrect)+'/'+esc(x.trendSeen):'—')+'</div>'
-        + '<div class="n" style="color:'+(acc===null?'var(--dim2)':(acc<50?'#ff7b93':'#5ee9b5'))+'">'
+        + '<div class="n" style="color:'+(acc===null?'var(--dim2)':(acc<50?'#ff5470':'#26d0a0'))+'">'
           + (acc===null?'never scored':acc+'%')+'</div>'
         + '<div class="n">'+esc(x.trendWeight==null?'—':x.trendWeight)+'</div>'
         + '<div class="n" style="font-size:.62rem;color:var(--dim2)">'+esc(x.highestWeightedFactor||'')+'</div>';
@@ -2834,7 +2908,7 @@ setInterval(loadIndicators, 5000);
   mount();
 })();
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 <script>
 /* Hiding a pane is a display concern, not a lifecycle one: the pane keeps its
@@ -2903,14 +2977,14 @@ setInterval(loadIndicators, 5000);
      hl-alerts.js. Nothing here re-filters: two filters in two places disagree,
      and the disagreement always surfaces as "why did I not get an alert". -->
 <div id="hlAlertBox" style="position:fixed;right:14px;bottom:14px;z-index:9500;
-     background:#0d1420;border:1px solid #24304a;border-radius:10px;padding:9px 12px;
-     font:12px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#93a2b8;
+     background:#111a28;border:1px solid #1a2536;border-radius:10px;padding:9px 12px;
+     font:12px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#8291a8;
      display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 32px));
      box-shadow:0 4px 18px rgba(0,0,0,.45);">
   <span style="font-size:10px;letter-spacing:.7px;text-transform:uppercase;">H/L alerts</span>
-  <button id="hlAlertToggle" style="background:#16233a;border:1px solid #2a3547;color:#cfe0ff;
+  <button id="hlAlertToggle" style="background:#e9eff8;border:1px solid #1a2536;color:#e6edf6;
     border-radius:999px;padding:3px 12px;font:700 11px system-ui;cursor:pointer;">…</button>
-  <span id="hlAlertLast" style="font-size:10.5px;color:#5a6577;min-width:0;
+  <span id="hlAlertLast" style="font-size:10.5px;color:#64748b;min-width:0;
     white-space:normal;overflow-wrap:anywhere;line-height:1.25;"></span>
 </div>
 <script>
@@ -2923,11 +2997,11 @@ setInterval(loadIndicators, 5000);
 
   function paint() {
     var b = $('hlAlertToggle');
-    if (enabled === null) { b.textContent = '…'; b.style.color = '#5a6577'; return; }
+    if (enabled === null) { b.textContent = '…'; b.style.color = '#64748b'; return; }
     b.textContent = enabled ? 'ON' : 'OFF';
-    b.style.background = enabled ? '#1d3a6b' : '#16233a';
-    b.style.borderColor = enabled ? '#2f5fa8' : '#2a3547';
-    b.style.color = enabled ? '#cfe0ff' : '#7c8aa0';
+    b.style.background = enabled ? '#eef3ff' : '#e9eff8';
+    b.style.borderColor = enabled ? '#eef3ff' : '#1a2536';
+    b.style.color = enabled ? '#e6edf6' : '#8291a8';
   }
 
   function notify(ev) {
@@ -2940,7 +3014,7 @@ setInterval(loadIndicators, 5000);
       }
     } catch (e) { /* a blocked Notification API must not stop the strip updating */ }
     $('hlAlertLast').textContent = new Date(ev.at).toLocaleTimeString('en-IN', { hour12: false }) + '  ' + ev.message;
-    $('hlAlertLast').style.color = /HIGH/.test(ev.kind) ? '#4ade80' : '#f87171';
+    $('hlAlertLast').style.color = /HIGH/.test(ev.kind) ? '#26d0a0' : '#ff5470';
   }
 
   function poll() {
@@ -2978,6 +3052,192 @@ setInterval(loadIndicators, 5000);
 
   poll();
   setInterval(poll, 4000);
+})();
+</script>
+<script>
+/* AmiBroker bridge card — reads /api/amibroker/bridge-panel + /api/ami-signals/health.
+   Three values can be changed (POST /api/amibroker/params, this computer only).
+   autoTrade / allowLive are shown, never switched from here. */
+(function(){
+  var box = document.getElementById('abBox'); if(!box) return;
+  var sub = document.getElementById('abSub');
+  var chip = document.getElementById('amiChip');
+  var built = false, lastMsg = null;
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function ago(sec){ if(sec==null) return '—'; if(sec<60) return sec+'s'; if(sec<3600) return Math.round(sec/60)+'m'; if(sec<86400) return (sec/3600).toFixed(1)+'h'; return (sec/86400).toFixed(1)+'d'; }
+  function mktOpen(){ var d=new Date(Date.now()+ (330+new Date().getTimezoneOffset())*60000); var w=d.getDay(), m=d.getHours()*60+d.getMinutes(); return w>=1&&w<=5&&!(window.AGMarket && window.AGMarket.isHoliday())&&m>=555&&m<=930; }
+  function tile(k,v,cls,s){ return '<div class="m"><div class="k">'+esc(k)+'</div><div class="v '+(cls||'')+'">'+esc(v)+'</div>'+(s?'<div class="s">'+esc(s)+'</div>':'')+'</div>'; }
+
+  function render(p,h){
+    var b=p.bridge||{}, st=p.stats||{}, sl=p.symbolList||{}, html='';
+    /* signals file health */
+    var fileCls='ok', fileTxt='OK', fileWhy='';
+    var age = h && h.age_seconds;
+    var isV4 = h && h.build && String(h.build).indexOf('v4')===0;
+    if(!h || !h.ok){ fileCls='bad'; fileTxt='ફાઇલ નથી'; fileWhy='signals.json મળી નથી'; }
+    else if(h.error){ fileCls='bad'; fileTxt='ભૂલ'; fileWhy=h.error; }
+    else if(!isV4){ fileCls='bad'; fileTxt='જૂનું v3'; fileWhy='LIVE_DASHBOARD pane ચાર્ટ પર મૂકો — v3 ના ઘણા rows ખોટા છે'; }
+    else if(age!=null && mktOpen() && age>900){ fileCls='warn'; fileTxt='જૂની'; fileWhy='બજાર ચાલુ છે પણ '+ago(age)+' થી ફાઇલ બદલાઈ નથી'; }
+    var overall = !b.enabled ? 'bad' : fileCls;
+    if(chip){ chip.className='amichip '+overall; chip.querySelector('.t').textContent = 'AMI '+(overall==='ok'?'OK':overall==='warn'?'જૂનું':'ધ્યાન'); chip.title = fileWhy || 'AmiBroker bridge OK'; }
+    if(sub) sub.textContent = 'તાજું: '+new Date().toLocaleTimeString('en-IN',{hour12:false});
+
+    html += '<div class="abh">બ્રિજ</div><div class="abg">';
+    html += tile('બ્રિજ (enabled)', b.enabled?'ચાલુ':'બંધ', b.enabled?'ok':'bad', b.enabled?'':'.env માં AMIBROKER_BRIDGE=true');
+    html += tile('Auto-trade', b.autoTrade?'ચાલુ':'બંધ', b.autoTrade?'warn':'', 'ફક્ત જોવા માટે · .env માં બદલો');
+    html += tile('Live orders (allowLive)', b.allowLive?'ચાલુ — સાચા પૈસા':'બંધ', b.allowLive?'bad':'ok', 'ફક્ત જોવા માટે · .env માં બદલો');
+    html += tile('Mode', String(b.tradeMode||'paper').toUpperCase(), b.tradeMode==='live'?'bad':'ok');
+    html += tile('API key', b.apiKeySet?'સેટ છે':'default (કોઈ પણ મોકલી શકે)', b.apiKeySet?'ok':'warn');
+    html += '</div>';
+
+    html += '<div class="abh">Signals ફાઇલ (AmiBroker → બોટ)</div><div class="abg">';
+    html += tile('સ્થિતિ', fileTxt, fileCls, fileWhy);
+    html += tile('Build', h&&h.build ? String(h.build).split(' ')[0] : '—', isV4?'ok':'bad');
+    html += tile('છેલ્લો bar', h&&h.data_bar||'—', '', 'ફાઇલ બદલાયાને '+ago(age));
+    html += tile('Rows', h&&h.signals!=null?h.signals:'—', '', (h&&h.flagged?h.flagged+' flagged':'')+'');
+    html += tile('Skip થયેલા symbols', h&&h.skipped!=null?h.skipped:'—', h&&h.skipped>0?'warn':'', h&&h.skipped_by? Object.keys(h.skipped_by).map(function(k){return k+': '+h.skipped_by[k];}).join(' · '):'');
+    html += tile('Chart symbol', h&&h.chart||'—', '', h&&h.list?('list: '+h.list):'');
+    html += '</div>';
+
+    html += '<div class="abh">AFL થી આવતા signal (push)</div><div class="abg">';
+    html += tile('છેલ્લો signal', st.lastSignalAt? ago(st.lastSignalAgoSec)+' પહેલાં':'હજુ નથી', st.lastSignalAt?'':'warn', p.lastSignal? [p.lastSignal.action||p.lastSignal.signal, p.lastSignal.instrument, p.lastSignal.strike].filter(Boolean).join(' '):'');
+    html += tile('આજના signal', p.todaySignals!=null?p.todaySignals:'—');
+    html += tile('આવ્યા / execute', (st.signalsReceived||0)+' / '+(st.signalsExecuted||0));
+    html += tile('Duplicate / ignore', (st.duplicateSignals||0)+' / '+(st.ignoredSignals||0));
+    html += '</div>';
+
+    html += '<div class="abh">Symbol list (રોજ 09:05 પછી જાતે નવી બને)</div><div class="abg">';
+    html += tile('છેલ્લે', sl.at? new Date(sl.at).toLocaleString('en-IN',{hour12:false}) : '—', sl.result==='rebuilt'||sl.result==='unchanged'?'ok':(sl.at?'warn':''), sl.result||'');
+    html += tile('Symbols', sl.count!=null?sl.count:'—');
+    var o=sl.options||{};
+    Object.keys(o).forEach(function(k){ html += tile(k+' options', o[k].expiry||'—', '', 'ATM '+o[k].atm+' · '+o[k].strikes+' strikes'); });
+    html += '</div>';
+
+    /* editable params — the frame is built once; later refreshes replace only
+       the status part, so a value being typed is never overwritten */
+    if(!built){
+      box.innerHTML = '<div id="abTop"></div>'
+        + '<div class="abh">સેટિંગ (બદલી શકાય · તરત લાગુ · restart પછી પણ રહે)</div><div class="abprm" id="abPrm"></div>'
+        + '<div class="abbtns"><button class="pri" id="abSave" disabled>Save</button><button id="abReset">.env / default પર પાછું</button></div>'
+        + '<div id="abMsg"></div>';
+      buildParams(p.params||{});
+      built=true;
+    }
+    document.getElementById('abTop').innerHTML = html;
+    fillParams(p.params||{});
+  }
+
+  var spec={};
+  function buildParams(prm){
+    var wrap=document.getElementById('abPrm'), h='';
+    Object.keys(prm).forEach(function(k){ spec[k]=prm[k];
+      h+='<label><div class="k">'+esc(prm[k].label)+'</div><div class="s">'+esc(k)+' · '+prm[k].min+'–'+prm[k].max+' · <span data-src="'+k+'"></span></div>'
+       +'<input type="number" step="any" data-k="'+k+'" min="'+prm[k].min+'" max="'+prm[k].max+'"></label>'; });
+    wrap.innerHTML=h;
+    wrap.addEventListener('input',function(e){ var i=e.target; if(!i.dataset||!i.dataset.k) return; i.classList.add('dirty'); document.getElementById('abSave').disabled=false; });
+    document.getElementById('abSave').onclick=save;
+    document.getElementById('abReset').onclick=reset;
+  }
+  function fillParams(prm){
+    Object.keys(prm).forEach(function(k){
+      var i=document.querySelector('#abPrm input[data-k="'+k+'"]'), s=document.querySelector('#abPrm [data-src="'+k+'"]');
+      if(s) s.textContent = prm[k].source==='saved'?'dashboard થી સેવ':prm[k].source==='.env'?'.env માંથી':'default ('+prm[k].default+')';
+      if(i && !i.classList.contains('dirty') && document.activeElement!==i) i.value = +(+prm[k].value).toFixed(4);
+    });
+  }
+  function msg(t,cls){ var m=document.getElementById('abMsg'); if(m) m.innerHTML = t? '<div class="abmsg '+(cls||'')+'">'+t+'</div>' : ''; }
+  function save(){
+    var body={}, bad=[];
+    [].forEach.call(document.querySelectorAll('#abPrm input.dirty'),function(i){
+      var v=Number(i.value), sp=spec[i.dataset.k];
+      if(i.value===''||!isFinite(v)||v<sp.min||v>sp.max) bad.push(esc(sp.label)+': '+sp.min+' થી '+sp.max+' વચ્ચે લખો');
+      else body[i.dataset.k]=v;
+    });
+    if(bad.length){ msg(bad.join('<br>'),'bad'); return; }
+    if(!Object.keys(body).length) return;
+    document.getElementById('abSave').disabled=true;
+    fetch('/api/amibroker/params',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+      .then(function(x){
+        if(x.j.ok){ [].forEach.call(document.querySelectorAll('#abPrm input.dirty'),function(i){i.classList.remove('dirty');}); fillParams(x.j.params); msg('સેવ થયું — આગલા signal થી લાગુ.','');
+          setTimeout(function(){msg('');},4000); }
+        else { msg(esc((x.j.errors||[x.j.error||('HTTP '+x.s)]).join(' · ')) + (x.s===403?'<br>આ સેટિંગ ફક્ત આ જ computer ના browser (localhost) થી બદલાય.':''),'bad'); document.getElementById('abSave').disabled=false; }
+      }).catch(function(e){ msg('સેવ ન થયું: '+esc(e.message),'bad'); document.getElementById('abSave').disabled=false; });
+  }
+  function reset(){
+    fetch('/api/amibroker/params/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+      .then(function(r){return r.json().then(function(j){return {s:r.status,j:j};});})
+      .then(function(x){ if(x.j.ok){ [].forEach.call(document.querySelectorAll('#abPrm input'),function(i){i.classList.remove('dirty');}); fillParams(x.j.params); document.getElementById('abSave').disabled=true; msg('.env / default પર પાછું કર્યું.',''); setTimeout(function(){msg('');},4000);} else msg(esc(x.j.error||('HTTP '+x.s)),'bad'); })
+      .catch(function(e){ msg(esc(e.message),'bad'); });
+  }
+  function load(){
+    Promise.all([
+      fetch('/api/amibroker/bridge-panel').then(function(r){return r.json();}),
+      fetch('/api/ami-signals/health').then(function(r){return r.json();}).catch(function(){return null;})
+    ]).then(function(a){ try{ render(a[0],a[1]); }catch(e){ box.innerHTML='<div class="abmsg bad">card error: '+esc(e.message)+'</div>'; } })
+      .catch(function(e){ if(!built) box.innerHTML='<div class="abmsg bad">bot સાથે જોડાણ નથી: '+esc(e.message)+'</div>'; if(chip){chip.className='amichip bad'; chip.querySelector('.t').textContent='AMI ?';} });
+  }
+  if(chip) chip.addEventListener('click',function(){
+    var t=document.querySelector('.dtabs button[data-go="signals"]'); if(t) t.click();
+    setTimeout(function(){ var s=document.getElementById('amiBridgeSec'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+  });
+  load(); setInterval(load,15000);
+})();
+</script>
+<script src="/js/gb2-alert.js"></script>
+<script>
+/* Gamma Blast v2 mini card — best 1-10 pick per index; full page /gamma-blast.html */
+(function(){
+  var box=document.getElementById('gb2Mini'); if(!box) return;
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function load(){
+    fetch('/api/gamma-blast/v2').then(function(r){return r.json();}).then(function(st){
+      var I=st.instruments||{};
+      document.getElementById('gb2State').textContent='paper '+(st.enabled?'ON':'OFF')+' · '+(st.openPositions||[]).length+' open · today '+((st.today||{}).trades||0)+' trades';
+      box.innerHTML=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){
+        var v=I[n]; if(!v||!v.best) return '<div class="m"><div class="k">'+n+'</div><div class="v">—</div><div class="s">no chain yet</div></div>';
+        var b=v.best, cls=b.score>=8?'ok':b.score>=6?'warn':'';
+        return '<div class="m"><div class="k">'+n+' · '+esc(v.bias)+(v.isExpiryToday?' · EXPIRY':'')+'</div><div class="v '+cls+'">'+b.score+'/10 · '+b.strike+' '+b.side+'</div><div class="s">LTP '+esc(b.ltp)+' · '+esc((b.why||[]).slice(0,2).join(' · '))+'</div></div>';
+      }).join('');
+    }).catch(function(){ box.innerHTML='<div class="flat" style="font-size:.72rem">unavailable</div>'; });
+  }
+  load(); setInterval(load,10000);
+  if(window.GB2Alert) GB2Alert.bind(document.getElementById('gb2AlertBtn'));
+})();
+</script>
+<script>
+/* New outside sources (nse-sources.js): status of each, today's F&O ban with
+   entries/exits, and the latest NSE filings with their exact time. */
+(function(){
+  var box=document.getElementById('srcBox'); if(!box) return;
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  var NAME={ban:'F&O ban (NSE)',filings:'Filings (NSE, સમય સાથે)',deals:'Bulk/Block deals (NSE)',research:'Brokerage reports (BS)'};
+  var ST={ok:['ok','ચાલે છે'],blocked:['bad','બ્લૉક'],parse_failed:['warn','ખૂલ્યું, વંચાયું નહીં'],error:['bad','ભૂલ'],untested:['','ચકાસ્યું નથી']};
+  function load(test){
+    Promise.all([
+      fetch('/api/sources/status'+(test?'?test=1':'')).then(function(r){return r.json();}),
+      fetch('/api/sources/ban').then(function(r){return r.json();}).catch(function(){return null;}),
+      fetch('/api/sources/filings?limit=8').then(function(r){return r.json();}).catch(function(){return null;})
+    ]).then(function(a){
+      var st=a[0].sources||[], b=a[1], f=a[2], h='<div class="abg">';
+      st.forEach(function(x){ var t=ST[x.status]||['',x.status];
+        h+='<div class="m"><div class="k">'+esc(NAME[x.name]||x.name)+'</div><div class="v '+t[0]+'">'+esc(t[1])+'</div><div class="s">'+esc(x.lastError||(x.count!=null?x.count+' rows':''))+'</div></div>'; });
+      h+='</div>';
+      if(b&&b.ok){
+        h+='<div class="abh">F&O ban · '+esc(b.tradeDate)+'</div><div class="abg">'
+          +'<div class="m"><div class="k">Ban માં</div><div class="v warn">'+esc(b.symbols.join(', ')||'કોઈ નહીં')+'</div></div>'
+          +'<div class="m"><div class="k">નવા દાખલ</div><div class="v">'+esc(b.entered==null?'—':(b.entered.join(', ')||'કોઈ નહીં'))+'</div></div>'
+          +'<div class="m"><div class="k">બહાર નીકળ્યા</div><div class="v ok">'+esc(b.exited==null?'—':(b.exited.join(', ')||'કોઈ નહીં'))+'</div><div class="s">'+esc(b.previousTradeDate?'સરખામણી: '+b.previousTradeDate:'')+'</div></div></div>';
+      } else if(b){ h+='<div class="abmsg bad">Ban list: '+esc(b.error||'ન મળ્યું')+'</div>'; }
+      if(f&&f.ok&&f.rows.length){
+        h+='<div class="abh">છેલ્લી NSE filings</div>';
+        h+=f.rows.map(function(r){ return '<div class="abmsg" style="margin-top:5px"><b>'+esc(r.symbol)+'</b> · <span class="mono">'+esc(r.time)+'</span> · '+esc(r.subject)+(r.file?' · <a href="'+esc(r.file)+'" target="_blank" rel="noopener" style="color:var(--blue)">file</a>':'')+'</div>'; }).join('');
+      }
+      box.innerHTML=h;
+      var sub=document.getElementById('srcSub'); if(sub) sub.textContent='તાજું '+new Date().toLocaleTimeString('en-IN',{hour12:false});
+    }).catch(function(e){ box.innerHTML='<div class="abmsg bad">'+esc(e.message)+'</div>'; });
+  }
+  load(true); setInterval(function(){ load(false); }, 300000);
 })();
 </script>
 </body>

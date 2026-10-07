@@ -123,12 +123,12 @@ tbody tr:hover td{background:var(--panel2);}
 @media (min-width:2560px){ html{font-size:18px;} .wrap,.layout{max-width:2800px;} }
 </style>
 </head>
-<body>
+<body  data-workspace="options">
 
 <header class="topbar">
   <div class="brand">PoP Seller</div>
   <span class="tok-badge tok-paper">PAPER ONLY</span>
-  
+
 </header>
 
 <!-- The engine's own verdict on this strategy. It stays loud. -->
@@ -233,6 +233,7 @@ tbody tr:hover td{background:var(--panel2);}
     </section>
   </div>
 </main>
+<script src="/js/links.js"></script>
 
 <script>
   let activeInst = 'NIFTY';
@@ -687,8 +688,9 @@ tbody tr:hover td{background:var(--panel2);}
   loadBook();
   setInterval(loadScan, 5000);
   setInterval(loadBook, 4000);
+window.agLinks && agLinks.applyInstFromUrl({ click: i => `.inst-tab[data-inst="${i}"]` });   // /pop.html?inst=SENSEX
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

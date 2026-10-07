@@ -334,7 +334,7 @@ function drawChart(){
   const h = cv.height = box.clientHeight * devicePixelRatio;
   const ctx = cv.getContext('2d'); ctx.clearRect(0,0,w,h);
   const pad = 8*devicePixelRatio, padR = 56*devicePixelRatio;
-  if (_series.length < 2){ ctx.fillStyle='#586277'; ctx.font=`${12*devicePixelRatio}px Inter`; ctx.fillText('collecting live ticks…', pad+8, h/2); return; }
+  if (_series.length < 2){ ctx.fillStyle='#64748b'; ctx.font=`${12*devicePixelRatio}px Inter`; ctx.fillText('collecting live ticks…', pad+8, h/2); return; }
   // value range across price + levels
   const prices = _series.map(p=>p.price);
   const extra = [_levels.dayHigh,_levels.dayLow,_levels.orbHigh,_levels.orbLow,_levels.vwap].filter(v=>v>0);
@@ -347,22 +347,22 @@ function drawChart(){
     ctx.strokeStyle=color; ctx.globalAlpha=.55; ctx.lineWidth=devicePixelRatio; ctx.setLineDash([5*devicePixelRatio,4*devicePixelRatio]);
     ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-padR,y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
     ctx.fillStyle=color; ctx.font=`${10*devicePixelRatio}px Inter`; ctx.fillText(label+' '+fmt(v,0), w-padR+4*devicePixelRatio, y+3*devicePixelRatio); };
-  hline(_levels.dayHigh,'#f0625f','R'); hline(_levels.dayLow,'#22c98f','S');
-  hline(_levels.orbHigh,'#f0625f','OH'); hline(_levels.orbLow,'#22c98f','OL');
-  hline(_levels.vwap,'#f5b94a','VWAP');
+  hline(_levels.dayHigh,'#ff5470','R'); hline(_levels.dayLow,'#26d0a0','S');
+  hline(_levels.orbHigh,'#ff5470','OH'); hline(_levels.orbLow,'#26d0a0','OL');
+  hline(_levels.vwap,'#ffc24b','VWAP');
   // price line
-  ctx.strokeStyle='#36d6df'; ctx.lineWidth=2*devicePixelRatio; ctx.beginPath();
+  ctx.strokeStyle='#3ad0e0'; ctx.lineWidth=2*devicePixelRatio; ctx.beginPath();
   _series.forEach((p,i)=>{ const x=X(i),y=Y(p.price); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.stroke();
   // last price dot + label
   const last=_series[_series.length-1]; const lx=X(_series.length-1), ly=Y(last.price);
-  ctx.fillStyle='#36d6df'; ctx.beginPath(); ctx.arc(lx,ly,3.5*devicePixelRatio,0,7); ctx.fill();
-  ctx.fillStyle='#e8ebf2'; ctx.font=`bold ${11*devicePixelRatio}px Inter`; ctx.fillText(fmt(last.price,0), w-padR+4*devicePixelRatio, ly-6*devicePixelRatio);
+  ctx.fillStyle='#3ad0e0'; ctx.beginPath(); ctx.arc(lx,ly,3.5*devicePixelRatio,0,7); ctx.fill();
+  ctx.fillStyle='#e6edf6'; ctx.font=`bold ${11*devicePixelRatio}px Inter`; ctx.fillText(fmt(last.price,0), w-padR+4*devicePixelRatio, ly-6*devicePixelRatio);
   // AI markers — Buy at entry (▲) / Sell at entry (▼), drawn at the right edge band
   const marker=(v,dir,color)=>{ if(!(v>0))return; const y=Y(v); const x=lx-6*devicePixelRatio; ctx.fillStyle=color;
     ctx.beginPath(); if(dir>0){ctx.moveTo(x,y+7*devicePixelRatio);ctx.lineTo(x-6*devicePixelRatio,y+15*devicePixelRatio);ctx.lineTo(x+6*devicePixelRatio,y+15*devicePixelRatio);} else {ctx.moveTo(x,y-7*devicePixelRatio);ctx.lineTo(x-6*devicePixelRatio,y-15*devicePixelRatio);ctx.lineTo(x+6*devicePixelRatio,y-15*devicePixelRatio);} ctx.closePath(); ctx.fill(); };
   if (_aiMR && _aiMR!=='OFF'){
-    if (_aiMR.action==='BUY_LOW')  marker(_aiMR.entryPrice, 1, '#22c98f');
-    if (_aiMR.action==='SELL_HIGH') marker(_aiMR.entryPrice,-1, '#f0625f');
+    if (_aiMR.action==='BUY_LOW')  marker(_aiMR.entryPrice, 1, '#26d0a0');
+    if (_aiMR.action==='SELL_HIGH') marker(_aiMR.entryPrice,-1, '#ff5470');
   }
 }
 
@@ -487,6 +487,6 @@ setInterval(loadPnl, 6000);
 setInterval(loadAI, 15000);     // AI is the slow/expensive call
 window.addEventListener('resize', drawChart);
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

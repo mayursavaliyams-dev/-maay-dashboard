@@ -80,11 +80,10 @@
           "9cc81e07e175#0"
         ]
       },
-      "notificationDelivery": {
-        "why": "telegram and alert delivery. A missed notification must never take down a monitor, and the inner catch at 2487 already logs the reason.",
+      "monitorLoopGuard": {
+        "why": "the outer guard of the Dhan token-expiry check that runs on a 60-second interval. It only prints a console banner; one bad tick must never throw out of setInterval and stop the check for the rest of the process. The inner Telegram send it once also wrapped was removed on 2026-09-14, which is why this catch has a new fingerprint.",
         "keys": [
-          "7db33c4d0eb6#0",
-          "a70c77737305#0"
+          "da0048f573db#0"
         ]
       },
       "registryExpiryFailsClosed": {

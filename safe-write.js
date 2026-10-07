@@ -55,6 +55,31 @@ const os = require('os');
 
 let _tmpSeq = 0;
 
+/**
+ * The atomic step, retried while Windows says somebody else holds the destination.
+ *
+ * Measured 2026-09-25: 40 writes lost in one session to
+ * "EPERM: operation not permitted, rename". EPERM, EACCES and EBUSY are the three
+ * faces of one transient condition - another open handle on the destination.
+ * Anything else (a bad path, a full disk) is not transient and is thrown at once.
+ * After the last try the error is thrown too, so a caller still fails closed and
+ * never believes a write that did not happen.
+ *
+ * The back-off is a spin because this function has a synchronous contract and a
+ * caller that cannot await. The total is bounded at roughly 150 ms.
+ */
+function _renameWithRetry(tmp, file, tries = 12) {
+  for (let i = 0; ; i++) {
+    try { fs.renameSync(tmp, file); return; }
+    catch (e) {
+      const sharing = e && (e.code === 'EPERM' || e.code === 'EACCES' || e.code === 'EBUSY');
+      if (!sharing || i >= tries) throw e;
+      const until = Date.now() + Math.min(2 + i * 2, 25);
+      while (Date.now() < until) { /* brief spin */ }
+    }
+  }
+}
+
 /** Unique temp name in the SAME directory — rename is only atomic within one filesystem. */
 function _tmpName(file) {
   return path.join(path.dirname(file), `.${path.basename(file)}.tmp-${process.pid}-${Date.now().toString(36)}-${_tmpSeq++}`);
@@ -127,7 +152,7 @@ function writeFileAtomicSync(file, data, opts = {}) {
     // openSync's mode is subject to umask; set it explicitly.
     try { fs.chmodSync(tmp, mode); } catch (_) { /* e.g. Windows: no-op */ }
 
-    fs.renameSync(tmp, file);               // ← the atomic step
+    _renameWithRetry(tmp, file);            // ← the atomic step (see the function: Windows sharing)
   } catch (e) {
     if (fd !== undefined) { try { fs.closeSync(fd); } catch (_) {} }
     _unlinkQuiet(tmp);                      // never leave a partial file behind (requirement 4)

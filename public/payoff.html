@@ -6,50 +6,50 @@
 <title>Payoff Builder · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
 <style>
-  
+
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg-wash); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
   .wrap{ padding:0 14px 30px; max-width:1500px; margin:0 auto; }
   .topbar{ padding:10px 4px 6px; display:flex; align-items:center; gap:12px; }
   .brand{ font-size:1rem; font-weight:800; color:var(--blue); }
   nav{ display:flex; gap:4px; padding:4px 2px 10px; flex-wrap:wrap; border-bottom:1px solid var(--border); margin-bottom:14px; }
-  nav a{ color:#9fb0c8; text-decoration:none; font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:7px; }
-  nav a:hover{ background:rgba(122,162,255,.14); color:#cfe0ff; }
-  nav a.active{ background:rgba(122,162,255,.18); color:#cfe0ff; }
+  nav a{ color:var(--muted); text-decoration:none; font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:7px; }
+  nav a:hover{ background:rgba(122,162,255,.14); color:var(--blue); }
+  nav a.active{ background:rgba(122,162,255,.18); color:var(--blue); }
   .hd{ display:flex; align-items:baseline; gap:12px; margin:4px 2px 14px; flex-wrap:wrap; }
   .hd h1{ font-size:1.15rem; margin:0; }
   .hd .sub{ font-size:0.7rem; color:var(--muted); }
   .row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
   .seg{ display:flex; gap:4px; background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:3px; }
-  .seg button{ background:none; border:0; color:#9fb0c8; font-size:0.7rem; font-weight:800; padding:4px 12px; border-radius:7px; cursor:pointer; }
-  .seg button.on{ background:rgba(122,162,255,.2); color:#cfe0ff; }
-  .tmpl{ background:var(--panel2); border:1px solid var(--border); color:#cfe0ff; font-size:0.66rem; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; }
+  .seg button{ background:none; border:0; color:var(--muted); font-size:0.7rem; font-weight:800; padding:4px 12px; border-radius:7px; cursor:pointer; }
+  .seg button.on{ background:rgba(122,162,255,.2); color:var(--blue); }
+  .tmpl{ background:var(--panel2); border:1px solid var(--border); color:var(--blue); font-size:0.66rem; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; }
   .tmpl:hover{ border-color:var(--blue); }
   .ctx{ font-size:0.66rem; color:var(--muted); margin-left:auto; }
-  .ctx b{ color:#e6edf6; }
+  .ctx b{ color:var(--text); }
   .grid{ display:grid; grid-template-columns:minmax(380px,4fr) minmax(420px,5fr); gap:14px; }
   @media(max-width:1050px){ .grid{ grid-template-columns:1fr; } }
   .pane{ background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
   .pane-hd{ display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:0.85rem; font-weight:800; }
   .pane-hd small{ font-weight:400; color:var(--muted); font-size:0.6rem; }
   table{ width:100%; border-collapse:collapse; font-size:0.72rem; }
-  th{ text-align:left; color:#7c8aa0; font-weight:700; font-size:0.56rem; text-transform:uppercase; letter-spacing:.5px; padding:7px 10px; border-bottom:1px solid var(--border); }
-  td{ padding:6px 10px; border-bottom:1px solid #111a28; }
-  select,input{ background:#0a111d; border:1px solid var(--border); color:#e6edf6; border-radius:6px; padding:4px 6px; font-size:0.7rem; width:100%; font-variant-numeric:tabular-nums; }
+  th{ text-align:left; color:var(--muted); font-weight:700; font-size:0.56rem; text-transform:uppercase; letter-spacing:.5px; padding:7px 10px; border-bottom:1px solid var(--border); }
+  td{ padding:6px 10px; border-bottom:1px solid var(--line); }
+  select,input{ background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:4px 6px; font-size:0.7rem; width:100%; font-variant-numeric:tabular-nums; }
   input[type=number]{ -moz-appearance:textfield; }
   .side-buy{ color:var(--green); font-weight:800; } .side-sell{ color:var(--red); font-weight:800; }
-  .del{ background:none; border:0; color:#64748b; cursor:pointer; font-size:0.8rem; }
+  .del{ background:none; border:0; color:var(--muted); cursor:pointer; font-size:0.8rem; }
   .del:hover{ color:var(--red); }
-  .addleg{ margin:10px 12px 12px; background:rgba(122,162,255,.1); border:1px dashed #2a3f66; color:#cfe0ff; font-size:0.68rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; }
+  .addleg{ margin:10px 12px 12px; background:rgba(122,162,255,.1); border:1px dashed var(--line); color:var(--blue); font-size:0.68rem; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; }
   .metrics{ display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:6px; padding:12px; }
   .met{ background:var(--panel2); border-radius:9px; padding:7px 9px; }
   .met .l{ font-size:0.54rem; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; }
   .met .v{ font-size:0.86rem; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
   .v.pos{ color:var(--green); } .v.neg{ color:var(--red); } .v.warn{ color:var(--amber); font-size:0.66rem; }
-  .warn-banner{ margin:0 12px 10px; background:#2a0f17; border:1px solid #7f1d1d; color:#fca5a5; font-size:0.64rem; font-weight:700; padding:7px 10px; border-radius:8px; display:none; }
+  .warn-banner{ margin:0 12px 10px; background:var(--red-dim); border:1px solid var(--red-line); color:var(--loss); font-size:0.64rem; font-weight:700; padding:7px 10px; border-radius:8px; display:none; }
   canvas{ width:100%; height:340px; display:block; }
   .chart-wrap{ padding:8px 10px 4px; }
-  .note{ font-size:0.58rem; color:#6b7787; margin:6px 14px 12px; line-height:1.5; }
+  .note{ font-size:0.58rem; color:var(--muted); margin:6px 14px 12px; line-height:1.5; }
   .greeks{ display:flex; gap:6px; padding:0 12px 12px; flex-wrap:wrap; }
   .gk{ background:var(--panel2); border-radius:8px; padding:5px 10px; font-size:0.66rem; }
   .gk b{ color:var(--blue); margin-right:5px; }
@@ -58,6 +58,70 @@
      side while the tables stayed cramped. Same steps capture/greeks/pop use. */
   @media (min-width:1900px){ .wrap{ max-width:2400px; } }
   @media (min-width:2560px){ .wrap{ max-width:2800px; } }
+
+  /* ── underlying picker: 3 index buttons + 210 stocks ── */
+  .sym{ display:flex; align-items:center; gap:5px; background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:3px 6px; }
+  .sym input{ width:132px; font-size:0.7rem; font-weight:700; text-transform:uppercase; border:0; background:none; padding:3px 2px; }
+  .sym input:focus{ outline:none; }
+  .sym .tag{ font-size:0.52rem; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; font-weight:800; }
+  .sym.on{ border-color:var(--blue); box-shadow:0 0 0 1px rgba(122,162,255,.25) inset; }
+
+  /* ── the headline number: what this trade costs to put on ── */
+  .buybox{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin:12px 12px 4px; padding:12px 14px;
+           background:linear-gradient(180deg,rgba(122,162,255,.13),rgba(122,162,255,.05)); border:1px solid var(--line); border-radius:12px; }
+  .buybox .big{ font-size:1.9rem; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; color:var(--blue); }
+  .buybox .lbl{ font-size:0.56rem; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; font-weight:800; margin-bottom:2px; }
+  .buybox .sub{ font-size:0.62rem; color:var(--muted); margin-top:3px; line-height:1.5; }
+  .buybox .col{ min-width:0; }
+  .buybox .div{ width:1px; align-self:stretch; background:var(--panel); }
+  .buybox .mid{ font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  @media(max-width:560px){ .buybox .big{ font-size:1.45rem; } .buybox{ gap:10px; } .buybox .div{ display:none; } }
+
+  /* ── the measurement panel: every rupee of cost, named ── */
+  .meas{ margin:10px 12px 12px; border:1px solid var(--border); border-radius:11px; overflow:hidden; }
+  .meas h4{ margin:0; padding:7px 12px; font-size:0.6rem; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); background:var(--panel2); border-bottom:1px solid var(--border); }
+  .meas table{ font-size:0.68rem; }
+  .meas td{ padding:5px 12px; }
+  .meas td:last-child{ text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+  .meas .why{ color:var(--muted); font-size:0.58rem; font-weight:400; display:block; margin-top:1px; line-height:1.45; }
+  .meas tr.tot td{ border-top:1px solid var(--line); font-weight:800; color:var(--text); }
+
+  /* spread badge — colour tracks the measured distribution, not a guess:
+     under 3% is the ATM/liquid band, 3-10% the middle, over 10% is the tail
+     where the day's whole move can live inside the quote. */
+  .sp{ font-size:0.58rem; font-weight:800; padding:1px 5px; border-radius:5px; font-variant-numeric:tabular-nums; }
+  .sp.ok{ background:rgba(34,211,154,.16); color:var(--gain); }
+  .sp.mid{ background:rgba(252,211,77,.16); color:var(--warn); }
+  .sp.bad{ background:rgba(247,86,124,.18); color:var(--loss); }
+  .sp.none{ background:var(--panel); color:var(--muted); }
+  .fill{ font-variant-numeric:tabular-nums; font-weight:800; }
+  .fill small{ display:block; font-size:0.5rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+  .q{ font-variant-numeric:tabular-nums; color:var(--muted); font-size:0.66rem; }
+  .flag{ margin:0 12px 10px; background:var(--amber-dim); border:1px solid var(--amber-line); color:var(--warn); font-size:0.62rem; font-weight:700; padding:7px 10px; border-radius:8px; display:none; line-height:1.5; }
+
+  /* ── the verdict panel ── */
+  .vd{ margin:12px; border-radius:12px; border:1px solid; overflow:hidden; display:none; }
+  .vd .vhd{ display:flex; align-items:center; gap:10px; padding:10px 14px; }
+  .vd .badge{ font-size:0.72rem; font-weight:900; letter-spacing:.8px; padding:4px 11px; border-radius:7px; white-space:nowrap; }
+  .vd .say{ font-size:0.74rem; font-weight:700; line-height:1.55; }
+  .vd .body{ padding:2px 14px 12px; }
+  .vd .anchor{ font-size:0.62rem; color:var(--muted); line-height:1.55; padding:0 14px 10px; }
+  .vd ul{ margin:6px 0 0; padding-left:18px; }
+  .vd li{ font-size:0.65rem; line-height:1.6; margin-bottom:4px; }
+  .vd li.b{ color:var(--loss); } .vd li.w{ color:var(--warn); } .vd li.g{ color:var(--gain); }
+  .vd .disc{ font-size:0.58rem; color:var(--muted); line-height:1.55; border-top:1px solid; margin-top:10px; padding-top:8px; }
+  .vd .num{ display:flex; gap:14px; flex-wrap:wrap; padding:0 14px 8px; font-size:0.62rem; color:var(--muted); }
+  .vd .num b{ color:var(--text); font-variant-numeric:tabular-nums; }
+  .vd.nogo   { border-color:var(--red-line); background:var(--red-dim); } .vd.nogo   .badge{ background:var(--red-dim); color:var(--loss); } .vd.nogo   .disc{ border-color:var(--red-line); }
+  .vd.tight  { border-color:var(--amber-line); background:var(--amber-dim); } .vd.tight  .badge{ background:var(--amber-dim); color:var(--warn); } .vd.tight  .disc{ border-color:var(--amber-line); }
+  .vd.work   { border-color:var(--green-line); background:var(--green-dim); } .vd.work   .badge{ background:var(--green-dim); color:var(--gain); } .vd.work   .disc{ border-color:var(--green-line); }
+  .vd.unk    { border-color:var(--line); background:var(--panel); } .vd.unk    .badge{ background:var(--panel); color:var(--text); } .vd.unk    .disc{ border-color:var(--line); }
+  @media(max-width:560px){ .vd .vhd{ flex-direction:column; align-items:flex-start; gap:6px; } }
+  @media(max-width:560px){
+    .wrap{ padding:0 10px 24px; }
+    table{ font-size:0.66rem; } th,td{ padding:5px 6px; }
+    .hidem{ display:none; }
+  }
   /* AG-ROOT-SCALE — measured, not guessed. On the owner's 2560px panel the dominant text
      on this page rendered far below a comfortable reading size; rem here drives
      font-size only, so lifting the root enlarges the type without moving a box.
@@ -66,10 +130,10 @@
   @media (min-width:2400px){ html{ font-size:20px; } }
 </style>
 </head>
-<body>
+<body  data-workspace="options">
 <div class="wrap">
   <div class="topbar"><div class="brand">🚀 ANTIGRAVITY PRO</div></div>
-  
+
   <div class="hd">
     <h1>📐 Payoff Builder</h1>
     <span class="sub">multi-leg strategy → expiry payoff, breakevens, PoP, Greeks · premiums auto-fill from the live chain · <b>educational, not advice</b></span>
@@ -80,6 +144,15 @@
       <button data-inst="NIFTY" class="on">NIFTY</button>
       <button data-inst="SENSEX">SENSEX</button>
       <button data-inst="BANKNIFTY">BANKNIFTY</button>
+    </div>
+    <label class="sym" id="symBox" title="any of the 210 F&amp;O stocks this session has swept">
+      <span class="tag">stock</span>
+      <input id="symInput" list="symList" placeholder="ITC, RELIANCE…" autocomplete="off">
+      <datalist id="symList"></datalist>
+    </label>
+    <div class="seg" id="priceSeg" title="a buy lifts the ask and a sell hits the bid — LTP pricing ignores the book">
+      <button data-p="ask-bid" class="on">ask / bid</button>
+      <button data-p="ltp">LTP</button>
     </div>
     <button class="tmpl" onclick="applyTemplate('short_strangle')">Short Strangle</button>
     <button class="tmpl" onclick="applyTemplate('iron_condor')">Iron Condor</button>
@@ -92,13 +165,17 @@
 
   <div class="grid">
     <section class="pane">
-      <div class="pane-hd">🧩 Legs <small>— premium/IV pulled live; edit anything, curve recomputes</small></div>
-      <table>
-        <thead><tr><th>Side</th><th>Type</th><th>Strike</th><th>Premium</th><th>Lots</th><th>IV%</th><th></th></tr></thead>
+      <div class="pane-hd">🧩 Legs <small>— quotes pulled live; a buy fills at the ask, a sell at the bid</small></div>
+      <div class="legs-scroll"><table>
+        <thead><tr><th>Side</th><th>Type</th><th>Strike</th><th class="hidem">Bid</th><th class="hidem">Ask</th><th>Fill</th><th>Spread</th><th>Lots</th><th class="hidem">IV%</th><th></th></tr></thead>
         <tbody id="legsBody"></tbody>
-      </table>
+      </table></div>
       <button class="addleg" onclick="addLeg()">＋ Add leg</button>
       <div class="warn-banner" id="warnBanner">⚠️ UNBOUNDED RISK — naked short leg(s): loss is not capped. Hedge with a bought wing (condor) to define risk.</div>
+      <div class="flag" id="pricingFlag"></div>
+      <div class="vd" id="verdict"></div>
+      <div class="buybox" id="buyBox"></div>
+      <div class="meas" id="meas"></div>
       <div class="metrics" id="metrics"></div>
       <div class="greeks" id="greeks"></div>
       <div class="note" id="noteLine">PoP is a lognormal estimate at expiry, not a guarantee. Greeks are Black-Scholes. Margin is an estimate — broker SPAN differs.</div>
@@ -111,44 +188,112 @@
     </section>
   </div>
 </div>
+<script src="/js/links.js"></script>
 
 <script>
+const payoffColor = token => getComputedStyle(document.documentElement).getPropertyValue(token).trim();
 const API = '';
+let MODE = 'index';          // 'index' | 'stock'
 let INST = 'NIFTY';
+let SYMBOL = '';
+let PRICING = 'ask-bid';     // 'ask-bid' | 'ltp'
 let PREFILL = null;          // { spot, atm, step, lotSize, dteDays, strikes[] }
-let legs = [];               // { side, type, strike, premium, lots, iv }
+let legs = [];               // { side, type, strike, premium, bid, ask, lots, iv }
 let lastResult = null;
 let computeTimer = null;
 
-// ── prefill (spot/ATM/step/lot/DTE + strike ladder with live prem/iv) ──
-async function loadPrefill(keepLegs) {
+const inr = v => (v < 0 ? '-' : '') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+const inr2 = v => (v < 0 ? '-' : '') + '₹' + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// ── the 210-stock list, so the picker only ever offers a priceable symbol ──
+async function loadSymbols() {
   try {
-    const r = await (await fetch(`${API}/api/strategy/payoff/prefill?inst=${INST}&depth=10`, { cache: 'no-store' })).json();
+    const r = await (await fetch(`${API}/api/strategy/payoff/symbols`, { cache: 'no-store' })).json();
+    if (!r.ok) return;
+    document.getElementById('symList').innerHTML = (r.symbols || []).map(s => `<option value="${s}">`).join('');
+    document.getElementById('symBox').title = `${r.ready} of ${r.total} F&O stocks swept and priceable in this session`;
+  } catch (_) {}
+}
+
+// ── prefill (spot/ATM/step/lot/DTE + strike ladder with live quotes) ──
+async function loadPrefill(keepLegs) {
+  const url = MODE === 'stock'
+    ? `${API}/api/strategy/payoff/prefill?symbol=${encodeURIComponent(SYMBOL)}&depth=10`
+    : `${API}/api/strategy/payoff/prefill?inst=${INST}&depth=10`;
+  try {
+    const r = await (await fetch(url, { cache: 'no-store' })).json();
     if (!r.ok) throw new Error(r.error || 'prefill failed');
     PREFILL = r;
+    const lot = r.lotSizeKnown === false
+      ? `<b style="color:var(--amber)">lot unknown</b>`
+      : `lot <b>${r.lotSize}</b>`;
+    const age = (r.stale != null && r.stale > 0) ? ` · read <b>${r.stale}m</b> ago` : '';
     document.getElementById('ctx').innerHTML =
-      `<b>${r.inst}</b> spot <b>${r.spot.toLocaleString('en-IN')}</b> · ATM <b>${r.atm}</b> · lot <b>${r.lotSize}</b> · DTE <b>${r.dteDays}d</b>`;
-    if (!keepLegs || !legs.length) applyTemplate('short_strangle', true);
-    else { renderLegs(); scheduleCompute(); }
+      `<b>${r.inst}</b> spot <b>${Number(r.spot).toLocaleString('en-IN')}</b> · ATM <b>${r.atm}</b> · ${lot} · step <b>${r.step ?? '—'}</b> · DTE <b>${r.dteDays}d</b>${age}`
+      + (r.banToday ? ` · <b style="color:var(--red)">F&amp;O BAN TODAY</b>` : '');
+    if (!keepLegs || !legs.length) applyTemplate(MODE === 'stock' ? 'bull_call' : 'short_strangle', true);
+    else { refreshLegQuotes(); renderLegs(); scheduleCompute(); }
   } catch (e) {
-    document.getElementById('ctx').textContent = '⚠️ chain unavailable — enter legs manually (market hours?)';
+    document.getElementById('ctx').innerHTML =
+      `⚠️ ${MODE === 'stock' ? `<b>${SYMBOL}</b>: ` : ''}${e.message} — enter legs manually`;
     if (!PREFILL) { PREFILL = { spot: 0, atm: 0, step: 50, lotSize: 65, dteDays: 3, strikes: [] }; renderLegs(); }
   }
 }
 
-function chainPrem(strike, type) {
+/* Read one strike side out of the ladder. Returns the two-sided quote as well as
+   the LTP: the fill price comes from the book, and the LTP stays on screen so the
+   distance between "last traded" and "what you would pay" is visible. */
+function chainQuote(strike, type) {
   const row = (PREFILL.strikes || []).find(s => s.strike === strike);
   const leg = row && (type === 'CE' ? row.ce : row.pe);
-  return leg ? { premium: leg.ltp || 0, iv: leg.iv || 0 } : { premium: 0, iv: 0 };
+  return leg
+    ? { premium: leg.ltp || 0, iv: leg.iv || 0, bid: leg.bid, ask: leg.ask }
+    : { premium: 0, iv: 0, bid: null, ask: null };
+}
+
+/* What a leg would fill at, mirroring payoff-engine.priceLeg so the table and the
+   curve never disagree. Falls back to LTP when the book is one-sided, and says so
+   rather than pretending the spread is zero. */
+function fillOf(l) {
+  const b = l.bid, a = l.ask;
+  const twoSided = b != null && a != null && b > 0 && a > 0 && a >= b;
+  if (PRICING === 'ltp' || !twoSided) {
+    return { fill: l.premium || 0, pct: twoSided ? (a - b) / ((a + b) / 2) * 100 : null,
+             priced: 'ltp', twoSided };
+  }
+  return { fill: l.side === 'BUY' ? a : b, pct: (a - b) / ((a + b) / 2) * 100,
+           priced: l.side === 'BUY' ? 'ask' : 'bid', twoSided: true };
+}
+
+/* Index into the REAL ladder, never atm + n × step.
+   ITC's listed strikes run in steps of 5 around 264; a list generated as
+   "ATM ± n × 50" produced strikes from -338 to 862, and 150 signals pointed at
+   contracts that do not exist. The exchange's ladder is the only authority on
+   what is listed, so an offset is an offset IN THAT LIST. */
+function strikeAtOffset(offsetSteps) {
+  const ks = (PREFILL.strikes || []).map(s => s.strike);
+  if (!ks.length) return PREFILL.atm;
+  let i = ks.indexOf(PREFILL.atm);
+  if (i < 0) i = ks.reduce((b, k, j) => Math.abs(k - PREFILL.spot) < Math.abs(ks[b] - PREFILL.spot) ? j : b, 0);
+  return ks[Math.max(0, Math.min(ks.length - 1, i + offsetSteps))];
 }
 
 function mkLeg(side, type, offsetSteps, lots) {
-  const strike = PREFILL.atm + offsetSteps * PREFILL.step;
-  const c = chainPrem(strike, type);
-  return { side, type, strike, premium: c.premium, lots: lots || 1, iv: c.iv };
+  const strike = strikeAtOffset(offsetSteps || 0);
+  const c = chainQuote(strike, type);
+  return { side, type, strike, premium: c.premium, bid: c.bid, ask: c.ask, lots: lots || 1, iv: c.iv };
 }
 
-// ── strategy templates (offsets in strike-steps from ATM) ──
+/* Re-pull quotes for the legs already on screen, keeping the user's own
+   overrides to lots. Premium/bid/ask are market facts and are refreshed. */
+function refreshLegQuotes() {
+  legs.forEach(l => {
+    const c = chainQuote(l.strike, l.type);
+    if (c.bid != null || c.ask != null || c.premium) { l.premium = c.premium; l.bid = c.bid; l.ask = c.ask; if (c.iv) l.iv = c.iv; }
+  });
+}
+
+// ── strategy templates (offsets in LADDER POSITIONS from ATM) ──
 function applyTemplate(name, silent) {
   if (!PREFILL || !PREFILL.atm) return;
   const T = {
@@ -158,6 +303,8 @@ function applyTemplate(name, silent) {
     long_straddle:  () => [mkLeg('BUY','CE', 0), mkLeg('BUY','PE', 0)],
     bull_call:      () => [mkLeg('BUY','CE', 0), mkLeg('SELL','CE', 4)],
     bear_put:       () => [mkLeg('BUY','PE', 0), mkLeg('SELL','PE',-4)],
+    long_call:      () => [mkLeg('BUY','CE', 0)],
+    long_put:       () => [mkLeg('BUY','PE', 0)],
   };
   if (T[name]) { legs = T[name](); renderLegs(); scheduleCompute(); }
 }
@@ -172,16 +319,12 @@ function removeLeg(i) { legs.splice(i, 1); renderLegs(); scheduleCompute(); }
 
 function legChanged(i, field, val) {
   const l = legs[i]; if (!l) return;
-  if (field === 'strike') {
-    l.strike = +val;
-    const c = chainPrem(l.strike, l.type);
-    if (c.premium) { l.premium = c.premium; l.iv = c.iv; }
-  } else if (field === 'type') {
-    l.type = val;
-    const c = chainPrem(l.strike, l.type);
-    if (c.premium) { l.premium = c.premium; l.iv = c.iv; }
-  } else if (field === 'side') l.side = val;
-  else if (field === 'premium') l.premium = +val;
+  if (field === 'strike' || field === 'type' || field === 'side') {
+    l[field] = (field === 'strike') ? +val : val;
+    const c = chainQuote(l.strike, l.type);
+    if (c.premium || c.bid != null || c.ask != null) { l.premium = c.premium; l.bid = c.bid; l.ask = c.ask; if (c.iv) l.iv = c.iv; }
+  }
+  else if (field === 'premium') { l.premium = +val; l.bid = null; l.ask = null; }   // a hand-typed premium has no book behind it
   else if (field === 'lots') l.lots = Math.max(1, +val || 1);
   else if (field === 'iv') l.iv = +val;
   renderLegs(); scheduleCompute();
@@ -194,19 +337,37 @@ function strikeOptions(sel) {
   return ks.map(k => `<option value="${k}" ${k===sel?'selected':''}>${k}${k===PREFILL.atm?' ★':''}</option>`).join('');
 }
 
+/* Spread bands from our own measurement of this universe (chain archive,
+   2026-09-18, 316,475 two-sided quotes): median 7.3% overall, 1.9% at ATM,
+   28.6% under ₹1 of premium. Under 3% is the liquid band; over 10% the day's
+   whole range can sit inside the quote. */
+function spreadBadge(pct, twoSided) {
+  if (!twoSided || pct == null) return `<span class="sp none" title="no two-sided quote — priced off LTP, spread unknown">no book</span>`;
+  const cls = pct < 3 ? 'ok' : pct < 10 ? 'mid' : 'bad';
+  const tip = pct < 3 ? 'liquid — around the ATM band we measured'
+            : pct < 10 ? 'middling — the spread is a real part of the cost here'
+            : 'wide — a large part of any move lives inside this quote';
+  return `<span class="sp ${cls}" title="${tip}">${pct.toFixed(1)}%</span>`;
+}
+
 function renderLegs() {
-  document.getElementById('legsBody').innerHTML = legs.map((l, i) => `
+  document.getElementById('legsBody').innerHTML = legs.map((l, i) => {
+    const f = fillOf(l);
+    return `
     <tr>
       <td><select class="${l.side==='BUY'?'side-buy':'side-sell'}" onchange="legChanged(${i},'side',this.value)">
         <option ${l.side==='BUY'?'selected':''}>BUY</option><option ${l.side==='SELL'?'selected':''}>SELL</option></select></td>
       <td><select onchange="legChanged(${i},'type',this.value)">
         <option ${l.type==='CE'?'selected':''}>CE</option><option ${l.type==='PE'?'selected':''}>PE</option></select></td>
       <td><select onchange="legChanged(${i},'strike',this.value)">${strikeOptions(l.strike)}</select></td>
-      <td><input type="number" step="0.05" value="${l.premium}" onchange="legChanged(${i},'premium',this.value)"></td>
+      <td class="q hidem">${l.bid != null ? l.bid : '—'}</td>
+      <td class="q hidem">${l.ask != null ? l.ask : '—'}</td>
+      <td><span class="fill">${f.fill.toFixed(2)}<small>${f.priced}</small></span></td>
+      <td>${spreadBadge(f.pct, f.twoSided)}</td>
       <td><input type="number" min="1" step="1" value="${l.lots}" style="width:52px" onchange="legChanged(${i},'lots',this.value)"></td>
-      <td><input type="number" step="0.1" value="${l.iv||''}" placeholder="—" style="width:58px" onchange="legChanged(${i},'iv',this.value)"></td>
+      <td class="hidem"><input type="number" step="0.1" value="${l.iv||''}" placeholder="—" style="width:58px" onchange="legChanged(${i},'iv',this.value)"></td>
       <td><button class="del" onclick="removeLeg(${i})">✕</button></td>
-    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#7c8aa0;padding:18px;font-style:italic">pick a template or add a leg</td></tr>';
+    </tr>`; }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;font-style:italic">pick a template or add a leg</td></tr>';
 }
 
 // ── compute (debounced POST) ──
@@ -215,24 +376,109 @@ function scheduleCompute() { clearTimeout(computeTimer); computeTimer = setTimeo
 async function compute() {
   if (!legs.length || !PREFILL) { renderMetrics(null); drawChart(null); return; }
   try {
+    const body = {
+      legs, spot: PREFILL.spot || undefined, dteDays: PREFILL.dteDays,
+      lotSize: PREFILL.lotSize, pricing: PRICING,
+    };
+    if (MODE === 'stock') body.symbol = SYMBOL; else body.inst = INST;
     const r = await (await fetch(`${API}/api/strategy/payoff`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ inst: INST, legs, spot: PREFILL.spot || undefined, dteDays: PREFILL.dteDays, lotSize: PREFILL.lotSize }),
+      body: JSON.stringify(body),
     })).json();
     lastResult = r;
     renderMetrics(r); drawChart(r);
   } catch (e) { console.error('payoff compute failed', e); }
 }
 
-const inr = v => (v < 0 ? '-' : '') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+/* ── the verdict panel ──────────────────────────────────────────────────────
+   One question: can this position clear its own costs? Deliberately NOT styled
+   as a buy/sell call — the wording and the disclaimer both say it judges costs
+   against measured movement and knows nothing about direction. WORKABLE is green
+   because nothing blocks the trade, not because the trade is good. */
+const VD = {
+  'NO-GO':    { cls: 'nogo',  label: 'NO-GO' },
+  'TIGHT':    { cls: 'tight', label: 'TIGHT' },
+  'WORKABLE': { cls: 'work',  label: 'WORKABLE' },
+  'UNKNOWN':  { cls: 'unk',   label: 'UNKNOWN' },
+};
+
+function renderVerdict(v) {
+  const P = document.getElementById('verdict');
+  if (!v || !v.level) { P.style.display = 'none'; return; }
+  const k = VD[v.level] || VD.UNKNOWN;
+  P.className = 'vd ' + k.cls;
+  P.style.display = 'block';
+  const li = (arr, cls) => (arr || []).map(x => `<li class="${cls}">${x}</li>`).join('');
+  const nums = [];
+  if (v.hurdlePct != null) nums.push(`hurdle to exit in the market <b>+${v.hurdlePct}%</b>`);
+  if (v.hurdleHeldPct != null) nums.push(`held to expiry <b>+${v.hurdleHeldPct}%</b>`);
+  if (v.anchorPct != null) nums.push(`${v.anchorLeg} range today <b>${v.anchorPct}%</b>`);
+  if (v.headroom != null) nums.push(`headroom <b>${v.headroom}×</b>`);
+  P.innerHTML = `
+    <div class="vhd"><span class="badge">${k.label}</span><span class="say">${v.headline || ''}</span></div>
+    ${nums.length ? `<div class="num">${nums.join(' · ')}</div>` : ''}
+    ${v.anchorLine ? `<div class="anchor">${v.anchorLine}</div>` : ''}
+    <div class="body">
+      ${(v.blockers||[]).length || (v.warnings||[]).length || (v.ok||[]).length
+        ? `<ul>${li(v.blockers,'b')}${li(v.warnings,'w')}${li(v.ok,'g')}</ul>` : ''}
+      <div class="disc">${v.disclaimer || ''}</div>
+    </div>`;
+}
 
 function renderMetrics(r) {
-  const M = document.getElementById('metrics'), G = document.getElementById('greeks'), W = document.getElementById('warnBanner');
-  if (!r || !r.available) { M.innerHTML = ''; G.innerHTML = ''; W.style.display = 'none'; return; }
+  const M = document.getElementById('metrics'), G = document.getElementById('greeks');
+  const W = document.getElementById('warnBanner'), B = document.getElementById('buyBox');
+  const MS = document.getElementById('meas'), F = document.getElementById('pricingFlag');
+  if (!r || !r.available) { M.innerHTML = ''; G.innerHTML = ''; B.innerHTML = ''; MS.innerHTML = ''; W.style.display = 'none'; F.style.display = 'none'; renderVerdict(null); return; }
+  renderVerdict(r.verdict);
   const naked = r.unbounded && (r.unbounded.upside || r.unbounded.downside);
   W.style.display = naked ? 'block' : 'none';
+  const c = r.costs || {};
+
+  // ── warnings that change what the numbers mean ──
+  const flags = [];
+  if (c.pricing === 'ltp') flags.push('Priced at <b>LTP</b>, not at the book. Every figure below is the best case — on this universe the median quote is <b>7.3%</b> wide, so the book may never have offered it.');
+  if (c.unpricedLegs) flags.push(`<b>${c.unpricedLegs}</b> leg(s) had no two-sided quote and fell back to LTP. Their spread is <b>unknown</b>, not zero.`);
+  if (r.lotSizeKnown === false) flags.push('Lot size is <b>unknown</b> for this symbol, so quantities are per single share and every rupee figure is understated.');
+  F.innerHTML = flags.map(x => '⚠️ ' + x).join('<br>');
+  F.style.display = flags.length ? 'block' : 'none';
+
+  // ── the headline: what it costs to put on ──
+  const lots = (r.legs || []).reduce((s, l) => s + (l.side === 'BUY' ? l.lots : 0), 0);
+  B.innerHTML = `
+    <div class="col">
+      <div class="lbl">Buy amount</div>
+      <div class="big">${inr(c.buyAmount || 0)}</div>
+      <div class="sub">${lots} lot${lots===1?'':'s'} × ${r.lotSize} × ask · gross cash for the long legs</div>
+    </div>
+    <div class="div"></div>
+    <div class="col">
+      <div class="lbl">${(c.netDebit||0) >= 0 ? 'Net debit' : 'Net credit'}</div>
+      <div class="mid ${(c.netDebit||0) >= 0 ? '' : 'pos'}">${inr(Math.abs(c.netDebit || 0))}</div>
+      <div class="sub">${c.sellCredit ? `after ${inr(c.sellCredit)} credit from the short leg(s)` : 'nothing sold against it'}</div>
+    </div>
+    <div class="div"></div>
+    <div class="col">
+      <div class="lbl">Break-even</div>
+      <div class="mid">${r.breakEvenPctOfOutlay != null ? '+' + r.breakEvenPctOfOutlay + '%' : '—'}</div>
+      <div class="sub">on the outlay, held to expiry${r.breakEvenPctIfExited != null ? ` · <b>+${r.breakEvenPctIfExited}%</b> if you exit in the market` : ''}</div>
+    </div>`;
+
+  // ── the measurement: every rupee of cost, named and sourced ──
+  const spPct = c.buyAmount > 0 ? (c.entrySpread / c.buyAmount * 100) : null;
+  MS.innerHTML = `
+    <h4>📏 What this costs, measured</h4>
+    <table>
+      <tr><td>Lot size<span class="why">${r.lotSizeKnown === false ? 'unknown for this symbol — defaulted to 1' : 'from the exchange contract master'}</span></td><td>${r.lotSize}</td></tr>
+      <tr><td>Gross paid on the long leg(s)<span class="why">at the ask, the price a buy actually lifts</span></td><td>${inr2(c.buyAmount || 0)}</td></tr>
+      ${c.sellCredit ? `<tr><td>Received on the short leg(s)<span class="why">at the bid, the price a sell actually hits</span></td><td>−${inr2(c.sellCredit)}</td></tr>` : ''}
+      <tr><td>Spread already paid on entry<span class="why">distance from mid on every leg — it is inside the fill price above, not added again${spPct != null ? `. That is <b>${spPct.toFixed(1)}%</b> of the buy amount, gone before the trade moves` : ''}</span></td><td>${inr2(c.entrySpread || 0)}</td></tr>
+      <tr><td>Charges, round trip<span class="why">brokerage + STT + exchange + SEBI + stamp + GST, per leg, both sides (charges.js)</span></td><td>${inr2(c.charges || 0)}</td></tr>
+      <tr class="tot"><td>Held to expiry, total drag<span class="why">charges only — an expiring option settles at intrinsic, there is no book to cross</span></td><td>${inr2(c.heldToExpiry || 0)}</td></tr>
+      <tr class="tot"><td>Exited in the market, total drag<span class="why">charges + crossing the book a second time, if the spread is unchanged</span></td><td>${inr2(c.exitAtMarket || 0)}</td></tr>
+    </table>`;
+
   M.innerHTML = `
-    <div class="met"><div class="l">Net ${r.netType}</div><div class="v ${r.netCredit>=0?'pos':'neg'}">${inr(r.netCredit)}</div></div>
     <div class="met"><div class="l">Max Profit</div><div class="v pos">${typeof r.maxProfitLabel==='number'?inr(r.maxProfitLabel):inr(r.maxProfit)}</div></div>
     <div class="met"><div class="l">Max Loss</div><div class="v ${naked?'warn':'neg'}">${naked?'UNBOUNDED':inr(-Math.abs(r.maxLoss))}</div></div>
     <div class="met"><div class="l">Prob. of Profit</div><div class="v ${r.probabilityOfProfit>=60?'pos':r.probabilityOfProfit>=40?'':'neg'}">${r.probabilityOfProfit}%</div></div>
@@ -242,16 +488,20 @@ function renderMetrics(r) {
   const g = r.greeks || {};
   G.innerHTML = `<span class="gk"><b>Δ</b>${g.delta}</span><span class="gk"><b>Γ</b>${g.gamma}</span>
     <span class="gk"><b>Θ</b>${inr(g.theta)}/day</span><span class="gk"><b>V</b>${inr(g.vega)}/1% IV</span>`;
+  document.getElementById('noteLine').textContent = r.note || '';
 }
 
 // ── chart ──
 function drawChart(r) {
   const cv = document.getElementById('chart'), ctx = cv.getContext('2d');
-  const W = cv.width, H = cv.height, padL = 70, padR = 16, padT = 16, padB = 34;
+  const bounds = cv.getBoundingClientRect(), ratio = window.devicePixelRatio || 1;
+  const W = Math.max(1, bounds.width), H = Math.max(1, bounds.height), padL = 70, padR = 16, padT = 16, padB = 34;
+  cv.width = Math.round(W * ratio); cv.height = Math.round(H * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#0c131f'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = payoffColor('--panel'); ctx.fillRect(0, 0, W, H);
   if (!r || !r.available || !r.curve || !r.curve.length) {
-    ctx.fillStyle = '#7c8aa0'; ctx.font = '13px system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = payoffColor('--muted'); ctx.font = '13px system-ui'; ctx.textAlign = 'center';
     ctx.fillText('add legs to see the payoff curve', W/2, H/2); return;
   }
   const pts = r.curve;
@@ -263,7 +513,7 @@ function drawChart(r) {
   const Y = v => padT + (yMax - v) / (yMax - yMin) * (H - padT - padB);
 
   // grid + y labels
-  ctx.strokeStyle = '#14203a'; ctx.fillStyle = '#64748b'; ctx.font = '10px system-ui'; ctx.textAlign = 'right'; ctx.lineWidth = 1;
+  ctx.strokeStyle = payoffColor('--line'); ctx.fillStyle = payoffColor('--muted'); ctx.font = '10px system-ui'; ctx.textAlign = 'right'; ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const v = yMin + (yMax - yMin) * i / 4, y = Y(v);
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
@@ -281,29 +531,29 @@ function drawChart(r) {
   pts.forEach(p => ctx.lineTo(X(p.spot), Y(p.payoff)));
   ctx.lineTo(X(xs[xs.length-1]), y0); ctx.closePath();
   ctx.save(); ctx.clip();
-  ctx.fillStyle = 'rgba(34,211,154,.16)'; ctx.fillRect(padL, padT, W - padL - padR, y0 - padT);
-  ctx.fillStyle = 'rgba(247,86,124,.14)'; ctx.fillRect(padL, y0, W - padL - padR, H - padB - y0);
+  ctx.fillStyle = payoffColor('--green-dim'); ctx.fillRect(padL, padT, W - padL - padR, y0 - padT);
+  ctx.fillStyle = payoffColor('--red-dim'); ctx.fillRect(padL, y0, W - padL - padR, H - padB - y0);
   ctx.restore();
 
   // zero line
-  ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
+  ctx.strokeStyle = payoffColor('--muted'); ctx.beginPath(); ctx.moveTo(padL, y0); ctx.lineTo(W - padR, y0); ctx.stroke();
 
   // payoff line
-  ctx.strokeStyle = '#7aa2ff'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.strokeStyle = payoffColor('--blue'); ctx.lineWidth = 2; ctx.beginPath();
   pts.forEach((p, i) => i ? ctx.lineTo(X(p.spot), Y(p.payoff)) : ctx.moveTo(X(p.spot), Y(p.payoff)));
   ctx.stroke();
 
   // spot marker
   if (r.spot >= xMin && r.spot <= xMax) {
-    ctx.setLineDash([5, 4]); ctx.strokeStyle = '#fcd34d'; ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = payoffColor('--warn'); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(X(r.spot), padT); ctx.lineTo(X(r.spot), H - padB); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = payoffColor('--warn'); ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
     ctx.fillText('spot ' + Math.round(r.spot).toLocaleString('en-IN'), X(r.spot), padT + 10);
   }
 
   // breakevens
-  ctx.fillStyle = '#e6edf6';
+  ctx.fillStyle = payoffColor('--text');
   (r.breakevens || []).forEach(b => {
     if (b < xMin || b > xMax) return;
     const x = X(b);
@@ -313,32 +563,61 @@ function drawChart(r) {
   });
 }
 
-// ── instrument switch ──
+// ── underlying + pricing switches ──
 document.getElementById('instSeg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#instSeg button').forEach(x => x.classList.toggle('on', x === b));
-  INST = b.dataset.inst;
+  document.getElementById('symBox').classList.remove('on');
+  document.getElementById('symInput').value = '';
+  MODE = 'index'; INST = b.dataset.inst; SYMBOL = '';
+  legs = [];
   loadPrefill(false);
 });
 
+/* A stock is chosen by name, not by a button, because there are 210 of them.
+   Committing on change/Enter rather than on every keystroke keeps one chain read
+   per choice instead of one per letter. */
+const symInput = document.getElementById('symInput');
+function pickSymbol() {
+  const v = String(symInput.value || '').trim().toUpperCase();
+  if (!v || v === SYMBOL) return;
+  MODE = 'stock'; SYMBOL = v; symInput.value = v;
+  document.querySelectorAll('#instSeg button').forEach(x => x.classList.remove('on'));
+  document.getElementById('symBox').classList.add('on');
+  legs = [];
+  loadPrefill(false);
+}
+symInput.addEventListener('change', pickSymbol);
+symInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pickSymbol(); } });
+
+document.getElementById('priceSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#priceSeg button').forEach(x => x.classList.toggle('on', x === b));
+  PRICING = b.dataset.p;
+  renderLegs(); scheduleCompute();
+});
+
+loadSymbols();
 loadPrefill(false);
-setInterval(() => loadPrefill(true), 60000);   // refresh chain premiums each minute, keep user's legs
+new ResizeObserver(() => drawChart(lastResult)).observe(document.getElementById('chart').parentElement);
+window.agLinks && agLinks.applyInstFromUrl({ click: i => `#instSeg button[data-inst="${i}"]` });   // /payoff.html?inst=BANKNIFTY
+setInterval(() => loadPrefill(true), 60000);   // refresh chain quotes each minute, keep user's legs
 
 // build-freshness badge (auto-reload on server restart) — same guard as dashboard
 (function () {
   let bid = null;
   const b = document.createElement('div');
-  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(15,23,42,.78);border:1px solid #1f2937;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
+  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
   (document.body || document.documentElement).appendChild(b);
   async function chk() {
     try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
       if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { b.textContent = '⟳ new build…'; setTimeout(() => location.reload(), 900); return; }
-      b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = '#22c55e';
+      b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = payoffColor('--gain');
     } catch (_) {}
   }
   chk(); setInterval(chk, 12000);
 })();
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

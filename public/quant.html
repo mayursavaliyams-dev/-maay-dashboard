@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CLAUDE × QUANT — Command Center</title>
+<title>Quant Workspace · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
 <style>
   
@@ -369,7 +369,7 @@ setInterval(load, 3000);
 const cv = document.getElementById('swarm'), cx = cv.getContext('2d');
 function resize() { cv.width = cv.clientWidth * devicePixelRatio; cv.height = 300 * devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); }
 window.addEventListener('resize', resize); resize();
-const LAYERS = 5, PER = 9, COLORS = ['#00e08a','#4d8bff','#a06bff','#22d3ee','#ff3d6e'];
+const LAYERS = 5, PER = 9, COLORS = ['#26d0a0','#5b9cff','#a78bff','#3ad0e0','#ff5470'];
 const nodes = [];
 for (let l = 0; l < LAYERS; l++) for (let i = 0; i < PER; i++)
   nodes.push({ l, i, ph: (l * 7 + i) * 0.6 });
@@ -425,7 +425,7 @@ drawSwarm();
 // build-freshness badge
 (function () {
   let bid = null; const b = document.createElement('div');
-  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(10,15,24,.8);border:1px solid #16203a;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
+  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(10,15,24,.8);border:1px solid #e9eff8;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
   document.body.appendChild(b);
   async function chk() { try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
     if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { location.reload(); return; }
@@ -433,6 +433,6 @@ drawSwarm();
   chk(); setInterval(chk, 12000);
 })();
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

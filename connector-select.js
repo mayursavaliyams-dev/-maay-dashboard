@@ -42,6 +42,12 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 'use strict';
 
+/* 'dhan' was removed on 2026-09-18 when that account was closed, and came back on
+   2026-09-24 with a new one — connected, verified against the live API, and with the
+   order path bolted shut (docs/180, docs/181). The rule it left with is the rule it
+   returns under: a name is only listed while its credentials can actually be used,
+   because a name that is still accepted is a name this process can still boot
+   against. */
 const KNOWN = ['upstox', 'kotak', 'dhan'];
 
 /* What each connector cannot work without. `check` returns null when the
@@ -64,9 +70,28 @@ const REQUIREMENTS = {
       return null;
     } },
   ],
+  /* Dhan needs the client id, and then EITHER a way to mint a token (PIN + TOTP
+     secret) OR a token pasted by hand. Checking only for a token would refuse a
+     correctly configured machine that mints its own every morning, and checking
+     only for the PIN would accept one that cannot authenticate at all. */
   dhan: [
-    { key: 'DHAN_CLIENT_ID', check: (v) => (v ? null : 'not set') },
-    { key: 'DHAN_ACCESS_TOKEN', check: (v) => (v ? null : 'not set') },
+    { key: 'DHAN_CLIENT_CODE', check: (v, env) => {
+      const id = v || (env && env.DHAN_CLIENT_ID) || '';
+      if (!id) return 'not set (DHAN_CLIENT_ID is also accepted)';
+      if (!/^\d{6,}$/.test(String(id).trim())) return `"${String(id).trim().slice(0, 4)}…" is not the numeric Dhan client id — the alphanumeric login code is a different field, and it fails auth with "Unauthorized Request"`;
+      return null;
+    } },
+    { key: 'DHAN_PIN', check: (v, env) => {
+      const pin = String(v || '').trim();
+      const secret = String((env && env.DHAN_TOTP_SECRET) || '').trim();
+      const pasted = String((env && env.DHAN_ACCESS_TOKEN) || '').trim();
+      if (pasted) return null;                         // a hand-pasted token is enough
+      if (!pin && !secret) return 'no way to authenticate: set DHAN_PIN and DHAN_TOTP_SECRET to mint a token daily, or paste one into DHAN_ACCESS_TOKEN';
+      if (!pin) return 'DHAN_TOTP_SECRET is set but DHAN_PIN is not — minting needs both';
+      if (!secret) return 'DHAN_PIN is set but DHAN_TOTP_SECRET is not — minting needs both';
+      if (!/^\d{4,8}$/.test(pin)) return 'the PIN should be the 4-8 digit login PIN';
+      return null;
+    } },
   ],
 };
 
@@ -74,7 +99,7 @@ const REQUIREMENTS = {
  * Decide, or refuse.
  *
  * @param {object} env      process.env (injected so this is testable)
- * @param {object} classes  { upstox, kotak, dhan } constructors
+ * @param {object} classes  { upstox, kotak } constructors
  * @returns {{ name, connector, credentialsFrom }}
  * @throws  Error with `code` = CONNECTOR_NOT_DECLARED | CONNECTOR_UNKNOWN | CONNECTOR_CREDENTIALS
  */
@@ -101,7 +126,7 @@ function selectConnector(env, classes) {
 
   const missing = [];
   for (const req of REQUIREMENTS[name]) {
-    const why = req.check(env[req.key]);
+    const why = req.check(env[req.key], env);
     if (why) missing.push(`${req.key} — ${why}`);
   }
   if (missing.length) {
@@ -122,7 +147,28 @@ function selectConnector(env, classes) {
   switch (name) {
     case 'upstox': connector = new Klass({ accessToken: env.UPSTOX_ACCESS_TOKEN }); break;
     case 'kotak':  connector = new Klass(); break;
-    case 'dhan':   connector = new Klass({ dhanClientId: env.DHAN_CLIENT_ID, dhanAccessToken: env.DHAN_ACCESS_TOKEN }); break;
+    /* Dhan takes no credential here: dhan-auth.js mints and refreshes its own token
+       from the environment, and handing one in at construction would freeze a value
+       that is meant to change every day. */
+    case 'dhan':   connector = new Klass({}); break;
+    /* FAIL CLOSED ON A NAME NOBODY BUILT.
+       MEASURED 2026-09-24: "dhan" was added to KNOWN and to REQUIREMENTS but not to
+       this switch, so selectConnector returned { name: "dhan", connector: undefined }
+       and reported success. A file whose entire purpose is refusing to guess had a
+       path that returned nothing at all and called it a decision. */
+    default:
+      throw Object.assign(new Error(
+        `connector-select: "${name}" passed every check but nothing here knows how to CONSTRUCT it. `
+        + 'A connector that cannot be built is not a connector, and returning an undefined one '
+        + 'would hand this process a broker-shaped hole.'
+      ), { code: 'CONNECTOR_NOT_CONSTRUCTIBLE', connector: name });
+  }
+  /* And the belt to that brace: a Klass that returns nothing usable. */
+  if (!connector || typeof connector.placeOrder !== 'function') {
+    throw Object.assign(new Error(
+      `connector-select: the class supplied for "${name}" produced no usable connector `
+      + '(no placeOrder). Refusing rather than starting against an object that cannot trade or refuse.'
+    ), { code: 'CONNECTOR_NOT_CONSTRUCTIBLE', connector: name });
   }
 
   return { name, connector, credentialsFrom: REQUIREMENTS[name].map(r => r.key) };

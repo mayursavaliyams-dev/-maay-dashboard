@@ -22,6 +22,8 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 'use strict';
 
+const { maySendLive } = require('./live-permission');
+
 /**
  * @param {object} args
  *   broker    the RiskGuardedBroker. Required.
@@ -53,6 +55,56 @@ async function placeGuarded({ broker, intent, state, order, log = console } = {}
     );
   }
 
+  /* ── KEY 2, EVALUATED HERE RATHER THAN AT SIX CALL SITES ───────────────────
+     docs/132 §3. `live-permission.js` gives the estate a two-key model: KEY 1
+     says a component may act, KEY 2 says it may reach a broker. Four call sites
+     evaluate both. Three do not:
+
+       amibroker-bridge.js:634    server.js  strategy:'MANUAL'
+       server.js  strategy:'TV_WEBHOOK'
+
+     Those three are gated by `TRADE_MODE === 'live'` and nothing else, so a
+     single variable armed three paths — one of them an unauthenticated external
+     webhook whose callers cannot be enumerated from source. Measured: setting
+     TRADE_MODE=live alone moved the live-supervisor verdict to ARMED naming
+     exactly those three.
+
+     The fix is not to patch three call sites. That is what produced the gap:
+     each new order path has to REMEMBER the second key, and the one that
+     forgets is the one nobody is watching. This is the function all of them go
+     through, so the key is checked here and the guarantee becomes structural —
+     the same reasoning that wrapped the broker instead of asking eight callers
+     to consult the risk manager.
+
+     EXITS DO NOT COME THROUGH HERE, and that is why no exemption exists.
+     flatten.js and the engine exits call the guarded broker directly with a
+     REDUCING approval (risk-guard approveReducing). Review 2026-09-15 removed a
+     caller-declared `reducesExposure` exemption: this function cannot verify
+     that claim, so honouring it let any entry payload skip the second key by
+     asserting it. A protective stop from stop-loss.js takes the reducing path,
+     not this one. */
+  {
+    const perm = maySendLive({
+      capability: true,
+      capabilityFlag: intent.capabilityFlag || 'TRADE_MODE',
+      liveFlag: intent.liveFlag || 'ALLOW_LIVE',
+    });
+    if (!perm.allowed) {
+      const err = Object.assign(
+        new Error(`place-guarded: live permission withheld — ${perm.reason} (key ${perm.key})`),
+        { code: 'LIVE_NOT_PERMITTED', key: perm.key, reason: perm.reason }
+      );
+      log.warn?.(`[order] LIVE BLOCKED ${intent.instrument} ${intent.strike ?? ''}${intent.optionType || ''} — ${perm.reason}`);
+      throw err;
+    }
+  }
+
+  /* A REDUCING ORDER IS APPROVED AS ONE. Found in review 2026-09-15: the
+     reducesExposure flag skipped key 2 but the order then went through
+     requestApproval as an ENTRY — so a protective stop from stop-loss.js could be
+     refused by the daily-loss or position-count limits the losing trade had just
+     tripped, exactly when the position needed closing. risk-guard already has
+     the reducing path; it is used here. */
   const decision = broker.requestApproval(intent, state);
   if (!decision.approved) {
     const blocks = (decision.blocks || []).map(b => `${b.name}:${b.status}`).join(', ');

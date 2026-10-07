@@ -1,0 +1,121 @@
+{
+ "about": "Global companies whose news moves Indian F&O stocks (origin-feeds.js). name: words that must appear in the title (case-insensitive, | = or). moves: the Indian F&O symbols it moves. pibWords: PIB releases kept when the title has one of these words. Edit freely.",
+ "companies": [
+  {
+   "name": "Accenture",
+   "moves": [
+    "INFY",
+    "TCS",
+    "WIPRO",
+    "HCLTECH",
+    "TECHM",
+    "LTIM",
+    "COFORGE",
+    "MPHASIS",
+    "PERSISTENT"
+   ]
+  },
+  {
+   "name": "Cognizant",
+   "moves": [
+    "INFY",
+    "TCS",
+    "WIPRO",
+    "HCLTECH",
+    "TECHM"
+   ]
+  },
+  {
+   "name": "EPAM",
+   "moves": [
+    "PERSISTENT",
+    "COFORGE",
+    "LTIM"
+   ]
+  },
+  {
+   "name": "International Business Machines|IBM",
+   "moves": [
+    "INFY",
+    "TCS",
+    "HCLTECH"
+   ]
+  },
+  {
+   "name": "Capgemini|Genpact|ExlService|WNS|DXC Technology",
+   "moves": [
+    "INFY",
+    "TCS",
+    "WIPRO",
+    "HCLTECH",
+    "TECHM"
+   ]
+  },
+  {
+   "name": "Infosys",
+   "moves": [
+    "INFY"
+   ]
+  },
+  {
+   "name": "Wipro",
+   "moves": [
+    "WIPRO"
+   ]
+  },
+  {
+   "name": "HDFC Bank",
+   "moves": [
+    "HDFCBANK"
+   ]
+  },
+  {
+   "name": "ICICI Bank",
+   "moves": [
+    "ICICIBANK"
+   ]
+  },
+  {
+   "name": "Dr. Reddy|Dr Reddy",
+   "moves": [
+    "DRREDDY"
+   ]
+  },
+  {
+   "name": "MakeMyTrip",
+   "moves": []
+  },
+  {
+   "name": "Micron|Nvidia|Applied Materials",
+   "moves": [
+    "DIXON",
+    "KAYNES",
+    "CGPOWER"
+   ]
+  },
+  {
+   "name": "Oracle",
+   "moves": [
+    "OFSS"
+   ]
+  }
+ ],
+ "pibWords": [
+  "PLI",
+  "GST",
+  "tariff",
+  "export",
+  "defence",
+  "railway",
+  "crude",
+  "cabinet approves",
+  "RBI",
+  "SEBI",
+  "tax",
+  "telecom",
+  "pharma",
+  "steel",
+  "coal",
+  "power"
+ ]
+}

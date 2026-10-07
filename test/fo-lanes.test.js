@@ -72,12 +72,20 @@ ok(L.assertLaneTypes([{ type: 'SOMETHING ELSE' }]).ok === false,
 /* ── §3 — NO_SOURCE never produces a candidate, and says why ─────────────────*/
 console.log('\n  §3 — a blind lane is not a quiet lane');
 
+/* CHANGED 2026-09-17: brokerage was the fixture for "a NO_SOURCE lane", because it
+   was declared NO_SOURCE. It is now PARTIAL on measured evidence ("target price" in
+   70 archive headlines, "upgrade" in 53 — fo-lanes.js). Status is now COMPUTED from
+   source health, so the guarantee is tested where it now lives: whichever lane the
+   computation calls NO_SOURCE returns nothing and says it could not look. */
 const loud = [item({ id: 'x', title: 'Jefferies upgrades RELIANCE, target raised to 1800',
                      stocks: ['RELIANCE'], type: 'M&A / STAKE' })];
-const brokerage = M.runLane(L.lane('brokerage'), loud, detect, uni, { now });
-ok(brokerage.candidates.length === 0, 'the NO_SOURCE lane returns no candidate even for a matching headline');
+const brokerage = M.runLane(L.lane('brokerage'), loud, detect, uni, { now, status: 'NO_SOURCE' });
+ok(brokerage.candidates.length === 0, 'a lane computed NO_SOURCE returns no candidate even for a matching headline');
 ok(brokerage.cannotLook === true, 'and it says cannotLook — the flag a reader needs');
 ok(/NO SOURCE/.test(brokerage.note), 'and the note says so in words');
+const brkPartial = M.runLane(L.lane('brokerage'), loud, detect, uni, { now });
+ok(brkPartial.candidates.length === 0 && !brkPartial.cannotLook,
+  'and while PARTIAL it still takes NOTHING that was not built for it — an M&A-typed headline is not a broker event');
 
 const reg30 = M.runLane(L.lane('reg30'), [], detect, uni, { now });
 ok(reg30.candidates.length === 0 && !reg30.cannotLook,
@@ -113,8 +121,13 @@ ok(r1.candidates[0].id.startsWith('fo1:') && r3.candidates[0].id.startsWith('fo3
 /* ── §5 — a PARTIAL lane says its silence means nothing ─────────────────────*/
 console.log('\n  §5 — PARTIAL says so on every run');
 
-ok(/cannot look/.test(r3.note), 'a PARTIAL lane\'s note says a quiet run means "I cannot look"');
-ok(/LIVE over Tier B/.test(r1.note), 'and a LIVE lane still says it is Tier B only');
+/* CHANGED 2026-09-17: lane 3 was the PARTIAL fixture; SEBI orders now reach it, so
+   it is declared LIVE. The PARTIAL fixture is lane 2, which has no primary source. */
+const r2 = M.runLane(L.lane('earnings'), [], detect, uni, { now });
+ok(L.lane('earnings').status === 'PARTIAL' && /cannot look/.test(r2.note),
+  'a PARTIAL lane\'s note says a quiet run means "I cannot look"');
+ok(/LIVE \(0 primary, 1 media/.test(r1.note),
+  'and a LIVE lane says how many of this run\'s events were primary and how many media — a LIVE badge over media-only events is stated, not hidden');
 
 /* ── §6 — sector lanes do not pretend to be gated ───────────────────────────*/
 console.log('\n  §6 — the lanes that are not about symbols');
@@ -202,5 +215,86 @@ for (const inst of ['NIFTY', 'BANKNIFTY', 'SENSEX']) {
 
 ok(/foLanes\.assertLaneTypes/.test(code),
   'and the scan re-checks every run that its lanes reference event classes the detector still has');
+
+/* ── §10 — the status is computed from the sources, not typed ──────────────────
+ *
+ * Until 2026-09-17 the page said "PARTIAL — missing: SEBI orders / RBI press
+ * releases" about feeds that were answering every scan. */
+console.log('\n  §10 — status follows the sources');
+
+ok(L.assertLaneSources().ok, 'every source a lane declares exists — a typo would read as a permanently failing source');
+ok(L.LANES.filter((l) => !l.confirmLane && !l.commanderLane).every((l) => Array.isArray(l.sources) && l.sources.length),
+  'every detection lane declares the sources it reads');
+
+const allOk = Object.fromEntries(Object.keys(L.SOURCES).map((k) => [k, { ok: true, lastOkAt: now }]));
+const gov = L.laneStatusNow(L.lane('governance'), allOk);
+ok(gov.status === 'LIVE' && gov.evaluated && /SEBI/.test(gov.why), 'with SEBI answering, governance is LIVE and says which source made it so');
+
+const sebiDown = { ...allOk, sebi: { ok: false, reason: 'HTTP_503' } };
+const govDown = L.laneStatusNow(L.lane('governance'), sebiDown);
+ok(govDown.status === 'PARTIAL' && govDown.degraded === true,
+  'with SEBI failing and media answering it drops to PARTIAL, flagged degraded — a LIVE badge does not outlive its source');
+ok(/^NOT READING NOW — SEBI/.test(govDown.missingNow) && /HTTP_503/.test(govDown.missingNow),
+  'and the failing source leads the missing sentence, with its reason');
+
+const nothing = Object.fromEntries(Object.keys(L.SOURCES).map((k) => [k, { ok: false, reason: 'down' }]));
+ok(L.laneStatusNow(L.lane('flows'), nothing).status === 'NO_SOURCE', 'with nothing answering, a lane is NO_SOURCE');
+
+ok(L.laneStatusNow(L.lane('earnings'), allOk).status === 'PARTIAL',
+  'earnings can NOT be LIVE even with every source healthy — it has no primary source, and a working NSE feed does not change that');
+ok(L.laneStatusNow(L.lane('brokerage'), allOk).status === 'PARTIAL', 'nor can brokerage: media only');
+
+const unevaluated = L.laneStatusNow(L.lane('governance'), null);
+ok(unevaluated.evaluated === false && /NOT EVALUATED/.test(unevaluated.why),
+  'before any scan the declared status is shown AND marked not evaluated — a claim about the design, not about now');
+
+const sum = L.laneSummary({ governance: 'PARTIAL', flows: 'NO_SOURCE' });
+ok(sum.computed === true && sum.noSource >= 1 && /answering at the last scan/.test(sum.note),
+  'the summary counts computed statuses when given them, and says so');
+
+/* ── §11 — keywords are whole words (regressions from the 64-day archive) ─────
+ *
+ * Substring matching let in 274 of lane 3's 357 events and 111 of lane 7's 147. */
+console.log('\n  §11 — a keyword is a word, not a fragment');
+
+const ev = (title, type) => ({ id: title.slice(0, 20), title, type });
+ok(!M.laneMatches(L.lane('governance'), ev('Kratikal Tech IPO day 1: GMP signals over 20% listing pop, subscription status, price band', 'REGULATORY')),
+  '"price band" is not "ban" — lane 3 no longer takes IPO headlines');
+ok(!M.laneMatches(L.lane('governance'), ev('Fino Payments Bank gets RBI nod for extension of tenure', 'REGULATORY')),
+  '"Bank" is not "ban"');
+ok(M.laneMatches(L.lane('governance'), ev('Sebi bans 221 entities for up to 7 years', 'REGULATORY')),
+  'while "Sebi bans" still is');
+ok(!M.laneMatches(L.lane('global-macro'), ev('Tamil Nadu based Stalwart People Services files DRHP for Rs 150 crore IPO')),
+  '"Stalwart" is not "war"');
+ok(!M.laneMatches(L.lane('global-macro'), ev('Sebi imposes Rs 1 crore penalty on CDSL over 2022 malware attack')),
+  'nor is "malware"');
+ok(!M.laneMatches(L.lane('global-macro'), ev('Fedbank Financial board raises borrowing limit to Rs 23,000 crore')),
+  '"Fedbank" is not "fed"');
+ok(!M.laneMatches(L.lane('india-macro'), ev('Triveni Turbine drops after Q1 PAT declines 21% YoY to Rs 51 cr')),
+  '"Turbine" is not "rbi"');
+ok(!M.laneMatches(L.lane('india-macro'), ev('Smallcap company announces 1:10 stock split 7 days after listing on market')),
+  '"split" is not "pli"');
+ok(M.laneMatches(L.lane('flows'), ev('Y Combinator sells Meesho shares worth Rs 970 crore in block deals', 'CAPITAL')),
+  'but the plural "block deals" IS flows — the first whole-word list lost five of these until plurals were listed');
+ok(!M.laneMatches(L.lane('flows'), ev('Aditya Infotech up 3% as MOFSL turns bullish on growing surveillance mkt', 'CAPITAL')),
+  '"MOFSL" is not "OFS"');
+
+/* ── §12 — a source that states its lane is not re-guessed ──────────────────── */
+console.log('\n  §12 — laneHint');
+
+const deal = { id: 'nsedeal:x', title: 'BLOCK DEAL — RELIANCE BUY 100 @ 2500 (X)', type: 'CAPITAL', eventType: 'CAPITAL', laneHint: 'flows' };
+ok(M.laneMatches(L.lane('flows'), deal) && !M.laneMatches(L.lane('reg30'), deal),
+  'an NSE deal reaches flows and NOT lane 1 — a third party\'s trade is not the company\'s corporate action');
+const rbiEv = { id: 'rbi:x', title: 'RBI — Reserve Bank of India (Priority Sector Lending) Third Amendment Directions, 2026', laneHint: 'india-macro', tier: 'A1' };
+const r6b = M.runLane(L.lane('india-macro'), [rbiEv], detect, uni, { now });
+ok(r6b.candidates.length === 1 && r6b.candidates[0].tier === 'A1',
+  'an RBI direction reaches lane 6 carrying tier A1 — the sector lane no longer stamps every hit "media headline"');
+ok(r6b.candidates[0].rule && r6b.candidates[0].rule.answer === 'DECIDED',
+  'and carries its rule reading: an amendment direction is DECIDED');
+ok(r6b.ruleTally && r6b.ruleTally.read === 1 && r6b.ruleTally.byAnswer.DECIDED === 1,
+  'the lane tallies what it read, so a quiet lane still says what it saw');
+const brkEv = { id: 'brk:1', title: 'Apollo Tyres shares jump after UBS upgrades stock to Buy from Neutral', laneHint: 'brokerage' };
+ok(M.laneMatches(L.lane('brokerage'), brkEv) && !M.laneMatches(L.lane('reg30'), brkEv),
+  'a broker event reaches lane 4 only');
 
 console.log(`\n${pass} assertions passed`);

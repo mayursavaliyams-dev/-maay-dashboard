@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Blast Watch | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:1600px}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.5}
+    h2{font-size:1rem;margin:20px 0 4px} .note{font-size:.76rem;color:var(--muted);margin:0 0 6px;line-height:1.5}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+    .card b{display:block;font-size:1.25rem;margin-top:2px} .card span{font-size:.74rem;color:var(--muted)}
+    .card.hot{border-color:var(--line);background:color-mix(in srgb,var(--red) 8%,var(--panel))} .card.bad{border-color:var(--line)}
+    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-height:520px}
+    table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);text-align:right;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
+    th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+    td{padding:7px 9px;border-bottom:1px solid rgba(148,163,184,.08);text-align:right;white-space:nowrap}
+    td.why{text-align:left;white-space:normal;color:var(--blue);font-size:.74rem;min-width:240px}
+    .sc{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:800}
+    .s-hi{background:color-mix(in srgb,var(--green) 8%,var(--panel));color:var(--green)} .s-mid{background:var(--panel2);color:var(--text)} .s-lo{background:color-mix(in srgb,var(--red) 8%,var(--panel));color:var(--red)}
+    .CALL{color:var(--green);font-weight:800} .PUT{color:var(--red);font-weight:800} .WAIT{color:var(--muted);font-weight:800}
+    .up{color:var(--green)} .dn{color:var(--red)} .mut{color:var(--blue)}
+    .bar{display:inline-block;height:6px;background:#f59e0b;border-radius:3px;vertical-align:middle;margin-left:6px}
+    .rule{font-size:.74rem;color:var(--blue);line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:8px}
+  </style>
+</head>
+<body >
+<main>
+  <h1>Blast Watch</h1>
+  <div class="sub">The 2940 contracts, every minute: a premium that at least doubled in 15 minutes is listed with a 1–10 score, + / − and CALL / PUT / WAIT; Telegram at 7+, and at 3x / 5x of the day's first price. Every minute is also recorded, to learn at which hour the big moves come. Measured (Big Multiplier): 63% of all 5x came in the last 5 sessions before a stock expiry. Alert only — no orders.</div>
+  <div class="cards" id="cards"><div class="card"><span>loading…</span></div></div>
+
+  <h2>Blasting now (premium ×2 or more in 15 min)</h2>
+  <div class="tw"><table class="sortable" id="bt"><thead><tr><th>Contract</th><th>Side</th><th>+/−</th><th>Score</th><th>LTP</th><th>15-min jump %</th><th>× day's first price</th><th>Volume ×avg</th><th>Stock 15m %</th><th>OI up</th><th>Bid-ask %</th><th>Why</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Alerts sent today</h2>
+  <div class="tw" style="max-height:300px"><table class="sortable" id="al"><thead><tr><th>Time</th><th>Contract</th><th>Kind</th><th>Side</th><th>+/−</th><th>Score</th><th>Detail</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>At which hour (from the recorded days)</h2>
+  <div class="note" id="hn"></div>
+  <div class="tw" style="max-height:440px"><table class="sortable" id="hr"><thead><tr><th>Time slot</th><th>Reached 3x here</th><th>Reached 5x here</th><th>Peak of a 3x+ here</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Recorded days</h2>
+  <div class="tw" style="max-height:360px"><table class="sortable" id="dy"><thead><tr><th>Day</th><th>Contracts</th><th>Reached 2x</th><th>Reached 3x</th><th>Reached 5x</th><th>Biggest (first → peak, time)</th></tr></thead><tbody></tbody></table></div>
+  <div class="rule"><b>Score rule (not a backtest):</b> <span id="rule"></span></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const n2 = (v) => v == null ? '—' : Number(v).toFixed(2);
+  const n0 = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN');
+  const tm = (t) => t ? new Date(t + 5.5 * 3600e3).toISOString().slice(11, 16) : '—';
+  async function load() {
+    let j; try { j = await (await fetch('/api/blast-watch', { cache: 'no-store' })).json(); } catch (_) { $('cards').innerHTML = '<div class="card bad"><span>bot not reachable</span></div>'; return setTimeout(load, 30000); }
+    if (!j.ok) { $('cards').innerHTML = `<div class="card bad"><span>${esc(j.error)}</span></div>`; return setTimeout(load, 30000); }
+    const s = j.status, te = s.sessionsToExpiry;
+    $('cards').innerHTML = [
+      ['Market', s.market ? 'OPEN' : 'closed', esc(s.day), s.market ? '' : ''],
+      ['Stock expiry', esc(s.expiry || '—'), te == null ? '' : te === 0 ? 'EXPIRY DAY — most 5x come today' : `${te} session(s) left${s.nextSession && s.nextSession !== s.day ? ' from ' + esc(s.nextSession) : ''}${te <= 4 ? ' — expiry week' : ''}`, te != null && te <= 4 ? 'hot' : ''],
+      ['Contracts watched', n0(s.contractsWatched), 'from Watchlist 2940', ''],
+      ['Minutes recorded today', n0(s.minutesRecorded), `${(s.bytesToday / 1e6).toFixed(1)} MB · last ${tm(s.lastAt)}`, ''],
+      ['Blasting now', n0(j.blasts.length), `${j.blasts.filter((x) => x.score >= j.alertAt).length} at ${j.alertAt}+`, j.blasts.some((x) => x.score >= j.alertAt) ? 'hot' : ''],
+      ['Alerts today', n0(j.alerts.length), s.lastError ? esc(s.lastError) : 'Telegram', s.lastError ? 'bad' : ''],
+    ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
+    $('rule').textContent = j.rule;
+    $('bt').tBodies[0].innerHTML = j.blasts.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td class="${x.side}">${x.side}</td><td class="${x.sign === '+' ? 'up' : 'dn'}"><b>${esc(x.sign)}</b></td><td><span class="sc ${x.score >= 7 ? 's-hi' : x.score <= 4 ? 's-lo' : 's-mid'}">${x.score}</span></td><td>${n2(x.ltp)}</td><td>+${x.jumpPct}</td><td>${x.fromOpen == null ? '—' : x.fromOpen + 'x'}</td><td>${x.volX == null ? '—' : x.volX + '×'}</td><td class="${x.stockMovePct > 0 ? 'up' : x.stockMovePct < 0 ? 'dn' : ''}">${x.stockMovePct == null ? '—' : x.stockMovePct}</td><td>${x.oiUp == null ? '—' : x.oiUp ? 'yes' : 'no'}</td><td>${x.spreadPct == null ? '—' : x.spreadPct}</td><td class="why">${esc(x.why)}</td></tr>`).join('') || `<tr><td colspan="12" class="mut">${s.market ? 'no contract has doubled in the last 15 minutes' : 'market closed — the watch runs 09:15–15:30 on trading days'}</td></tr>`;
+    $('al').tBodies[0].innerHTML = j.alerts.map((a) => `<tr><td>${tm(a.at)}</td><td><b>${esc(a.name)}</b></td><td>${esc(a.kind)}</td><td class="${a.side}">${a.side}</td><td class="${a.sign === '+' ? 'up' : 'dn'}"><b>${esc(a.sign)}</b></td><td>${a.score == null ? '—' : a.score + '/10'}</td><td class="why">${esc(a.text)}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">none yet today</td></tr>';
+    const H = j.hours, slots = Object.entries(H.slots), mx = Math.max(1, ...slots.map(([, v]) => v.x3));
+    $('hn').textContent = H.days.length ? `${H.days.length} recorded day(s). Each contract once: the 30-minute slot in which it first reached 3x / 5x of its first price that day.` : 'No day recorded yet — the first day is saved after 15:35 on the next trading day. One or two expiry weeks will show the hour.';
+    $('hr').tBodies[0].innerHTML = slots.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.x3}<span class="bar" style="width:${Math.round(110 * v.x3 / mx)}px"></span></td><td>${v.x5}</td><td>${v.peaks}</td></tr>`).join('');
+    $('dy').tBodies[0].innerHTML = H.days.map((d) => `<tr><td>${esc(d.day)}</td><td>${n0(d.contracts)}</td><td>${n0(d.reached2x)}</td><td>${n0(d.reached3x)}</td><td>${n0(d.reached5x)}</td><td class="why">${d.top.map((e) => `${esc(e.key.split('|').slice(0, 3).join(' '))} ${n2(e.first)}→${n2(e.peak)} (${e.multiple}x, ${esc(e.peakAt)})`).join(' · ')}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">none yet</td></tr>';
+    setTimeout(load, s.market ? 30000 : 120000);
+  }
+  load();
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

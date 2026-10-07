@@ -12,6 +12,9 @@ REM ============================================================
 REM Run from THIS file's own folder (the current project), NOT the old D: backup.
 cd /d "%~dp0"
 
+REM Starting the bot un-pauses the watchdog (see tools\bot-watchdog.ps1 and STOP.bat).
+if exist "data\bot-stopped-by-owner.flag" del "data\bot-stopped-by-owner.flag"
+
 echo ============================================================
 echo   EXPIRY-FRIDAY-5X  TRADING BOT
 echo ============================================================

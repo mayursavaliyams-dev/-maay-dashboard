@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Any Chart · Antigravity Pro</title>
+<!-- TradingView Lightweight Charts, Apache-2.0, served from this machine.
+     No CDN: the rest of this app does not reach out to one and a chart page is not
+     the place to start. -->
+<script src="/vendor/lightweight-charts.js"></script>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+  :root{ --ema9:#ffd400; --ema21:#1565c0; --ema50:#f97316; --up:#26a69a; --dn:#ef5350; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg-wash); color:var(--text); font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; }
+  .wrap{ padding:0 12px 14px; max-width:1900px; margin:0 auto; }
+  .topbar{ padding:9px 4px 4px; display:flex; align-items:center; gap:12px; }
+  .brand{ font-size:0.95rem; font-weight:800; color:var(--blue); }
+  .bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0 8px; font-size:0.66rem; }
+  .seg{ display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .seg button{ background:var(--panel); border:0; color:#9fb0c8; font-weight:800; padding:5px 11px; cursor:pointer; font-size:0.64rem; }
+  .seg button.on{ background:rgba(91,156,255,.2); color:#cfe0ff; }
+  input,select{ background:#0a111d; border:1px solid var(--border); color:#e6edf6; border-radius:7px; padding:5px 8px; font-size:0.66rem; font-weight:700; }
+  input#sym{ width:150px; text-transform:uppercase; }
+  .chip{ font-size:0.58rem; font-weight:800; padding:3px 9px; border-radius:7px; border:1px solid var(--border); color:var(--muted); }
+  .chip b{ color:#cfe0ff; }
+  .inds{ display:flex; gap:9px; align-items:center; font-size:0.6rem; font-weight:700; color:#9fb0c8; }
+  .inds label{ display:flex; gap:4px; align-items:center; cursor:pointer; }
+  .sw{ width:12px; height:3px; border-radius:2px; display:inline-block; }
+  .panel{ background:var(--panel); border:1px solid var(--border); border-radius:10px; position:relative; overflow:hidden; }
+  #chart{ height:calc(100vh - 235px); min-height:380px; }
+  .ohlc{ position:absolute; left:10px; top:8px; z-index:5; font-size:0.6rem; font-weight:700; pointer-events:none; display:flex; gap:8px; flex-wrap:wrap; font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.75); }
+  .ohlc .lbl{ color:var(--muted); font-weight:600; margin-right:2px; }
+  .msg{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:0.7rem; font-weight:700; color:#9fb0c8; line-height:1.6; }
+  .note{ font-size:0.55rem; color:#5a6678; margin-top:7px; line-height:1.55; }
+  .warn{ color:var(--amber); }
+  @media (min-width:1900px){ .wrap{ max-width:2400px; } html{ font-size:20px; } }
+  @media (min-width:2400px){ html{ font-size:22px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><div class="brand">🚀 ANTIGRAVITY PRO</div></div>
+
+  <div class="bar">
+    <div class="seg" id="kindSeg">
+      <button data-v="spot" class="on">Spot</button><button data-v="CE">Call</button><button data-v="PE">Put</button>
+    </div>
+    <input id="sym" list="symList" value="NIFTY" autocomplete="off" spellcheck="false" placeholder="NIFTY / RELIANCE">
+    <datalist id="symList"></datalist>
+    <select id="expiry" style="display:none"></select>
+    <select id="strike" style="display:none"></select>
+    <div class="seg" id="tfSeg">
+      <button data-v="1">1m</button><button data-v="3">3m</button><button data-v="5" class="on">5m</button><button data-v="15">15m</button><button data-v="60">1h</button>
+    </div>
+    <div class="inds">
+      <label><input type="checkbox" id="i9" checked><span class="sw" style="background:var(--ema9)"></span>EMA 9</label>
+      <label><input type="checkbox" id="i21" checked><span class="sw" style="background:var(--ema21)"></span>EMA 21</label>
+      <label><input type="checkbox" id="i50"><span class="sw" style="background:var(--ema50)"></span>EMA 50</label>
+      <label><input type="checkbox" id="i200" checked><span class="sw" style="background:var(--up)"></span>EMA 200</label>
+    </div>
+    <span class="chip" id="meta">—</span>
+  </div>
+
+  <div class="panel">
+    <div class="ohlc" id="ohlc"></div>
+    <div id="chart"></div>
+    <div class="msg" id="msg" style="display:none"></div>
+  </div>
+
+  <div class="note" id="foot">
+    Index, index option, stock and stock option — one chart, from the broker's own one-minute candles.
+    EMA 9 / 21 / 50 / 200. Powered by TradingView Lightweight Charts™ (Apache-2.0). Paper/educational, not advice.
+  </div>
+</div>
+
+<script src="/js/links.js"></script>
+<script>
+/* ── ANY INSTRUMENT, ONE CHART ────────────────────────────────────────────────
+ * The older /chart.html draws an index and, on a click, an index option. A stock
+ * and a stock's call or put had no chart anywhere in this app. This page asks
+ * /api/chart/candles, which resolves all four through the broker's contract master.
+ *
+ * Nothing here invents a bar. When the feed has none, the panel says so in words
+ * rather than drawing an empty grid that reads like a flat market. */
+const $ = (id) => document.getElementById(id);
+let KIND = 'spot', SYM = 'NIFTY', TF = 5, UNI = null, chart = null, S = {}, timer = null;
+
+function segWire(id, fn) {
+  document.querySelectorAll('#' + id + ' button').forEach((b) => b.onclick = () => {
+    document.querySelectorAll('#' + id + ' button').forEach((x) => x.classList.toggle('on', x === b));
+    fn(b.dataset.v);
+  });
+}
+
+function makeChart() {
+  const el = $('chart');
+  chart = LightweightCharts.createChart(el, {
+    layout: { background: { color: 'transparent' }, textColor: '#8291a8', fontSize: 11 },
+    grid: { vertLines: { color: 'rgba(23,37,61,0.07500000000000001)' }, horzLines: { color: 'rgba(23,37,61,0.07500000000000001)' } },
+    rightPriceScale: { borderColor: 'rgba(23,37,61,0.135)', scaleMargins: { top: 0.08, bottom: 0.26 } },
+    timeScale: { borderColor: 'rgba(23,37,61,0.135)', timeVisible: true, secondsVisible: false },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+  });
+  S.candles = chart.addCandlestickSeries({ upColor: '#26d0a0', downColor: '#ff5470', borderVisible: false, wickUpColor: '#26d0a0', wickDownColor: '#ff5470' });
+  S.vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+  chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+  const line = (color, w) => chart.addLineSeries({ color, lineWidth: w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+  S.e9 = line('#ffc24b', 1); S.e21 = line('#1565c0', 1); S.e50 = line('#f97316', 1);
+  S.e200up = line('#26d0a0', 2); S.e200dn = line('#ff5470', 2);
+
+  chart.subscribeCrosshairMove((p) => {
+    const c = p.seriesData && p.seriesData.get(S.candles);
+    if (!c) { $('ohlc').innerHTML = ''; return; }
+    const g = (k) => (c[k] === undefined || c[k] === null ? '—' : c[k]);
+    const val = (s) => { const d = p.seriesData && p.seriesData.get(s); return d && d.value != null ? d.value : null; };
+    const ema = [['9', val(S.e9), 'var(--ema9)'], ['21', val(S.e21), 'var(--ema21)'], ['50', val(S.e50), 'var(--ema50)']]
+      .filter((x) => x[1] != null).map((x) => `<span style="color:${x[2]}">EMA${x[0]} ${x[1]}</span>`).join(' ');
+    $('ohlc').innerHTML = `<span><span class="lbl">O</span>${g('open')}</span><span><span class="lbl">H</span>${g('high')}</span>`
+      + `<span><span class="lbl">L</span>${g('low')}</span><span><span class="lbl">C</span>${g('close')}</span>${ema}`;
+  });
+  new ResizeObserver(() => chart.applyOptions({ width: el.clientWidth, height: el.clientHeight })).observe(el);
+  chart.applyOptions({ width: el.clientWidth, height: el.clientHeight });
+}
+
+/* Lightweight Charts wants seconds, and it wants them strictly ascending. */
+const toBars = (rows) => rows.map((r) => ({ time: Math.floor(r[0] / 1000), open: r[1], high: r[2], low: r[3], close: r[4] }));
+const toLine = (rows) => rows.filter((r) => r[1] !== null && r[1] !== undefined).map((r) => ({ time: Math.floor(r[0] / 1000), value: r[1] }));
+
+function say(text, warn) {
+  const m = $('msg');
+  if (!text) { m.style.display = 'none'; return; }
+  m.style.display = 'flex'; m.className = 'msg' + (warn ? ' warn' : ''); m.textContent = text;
+}
+
+async function loadUniverse() {
+  try {
+    const d = await (await fetch('/api/chart/universe', { cache: 'no-store' })).json();
+    if (!d.ok) return;
+    UNI = d;
+    $('symList').innerHTML = [...d.indices, ...d.stocks].map((s) => `<option value="${s}">`).join('');
+  } catch (_) { /* the page still works if you type a known symbol */ }
+}
+
+/* The listed expiries and strikes for this underlying — asked for, never assumed. */
+async function loadContracts() {
+  const show = KIND !== 'spot';
+  $('expiry').style.display = show ? '' : 'none';
+  $('strike').style.display = show ? '' : 'none';
+  if (!show) return;
+  const d = await (await fetch('/api/chart/universe?symbol=' + encodeURIComponent(SYM), { cache: 'no-store' })).json();
+  if (!d.ok || !d.expiries.length) { $('expiry').innerHTML = ''; $('strike').innerHTML = ''; return; }
+  const keepExp = [...$('expiry').options].some((o) => o.value === $('expiry').value) ? $('expiry').value : null;
+  $('expiry').innerHTML = d.expiries.map((e) => `<option value="${e}">${e}</option>`).join('');
+  if (keepExp && d.expiries.includes(keepExp)) $('expiry').value = keepExp;
+  await loadStrikes();
+}
+
+/* The underlying's last price, for choosing which strike to open on.
+ *
+ * It is read from the SPOT chart's own last candle rather than from a field on the
+ * contract list, because the contract master carries no price and inventing one there
+ * would put a number on the page that nothing measured. Cached per symbol so switching
+ * between Call and Put does not re-ask. */
+const _spot = new Map();
+async function spotOf(sym) {
+  if (_spot.has(sym)) return _spot.get(sym);
+  let v = null;
+  try {
+    const d = await (await fetch(`/api/chart/candles?symbol=${encodeURIComponent(sym)}&tf=15`, { cache: 'no-store' })).json();
+    if (d && d.ok && d.last != null) v = Number(d.last);
+  } catch (_) { /* no price is a real answer: the middle strike is then used */ }
+  _spot.set(sym, v);
+  return v;
+}
+
+async function loadStrikes() {
+  const exp = $('expiry').value;
+  const d = await (await fetch(`/api/chart/universe?symbol=${encodeURIComponent(SYM)}&expiry=${encodeURIComponent(exp)}`, { cache: 'no-store' })).json();
+  const ks = (d && d.strikes) || [];
+  if (!ks.length) { $('strike').innerHTML = ''; return; }
+  /* Open on the strike nearest the money. A chart that opens forty strikes away is a
+     chart nobody asked for — and on a stock the listed grid is not centred, so the
+     middle of the list is only the fallback when the price is genuinely unknown. */
+  const prev = Number($('strike').value);
+  const spot = await spotOf(SYM);
+  const pick = ks.includes(prev) ? prev
+    : (spot > 0 ? ks.reduce((b, s) => Math.abs(s - spot) < Math.abs(b - spot) ? s : b, ks[0]) : ks[Math.floor(ks.length / 2)]);
+  $('strike').innerHTML = ks.map((s) => `<option value="${s}">${s}${spot > 0 && s === pick ? ' · ATM' : ''}</option>`).join('');
+  $('strike').value = String(pick);
+}
+
+async function build() {
+  const q = new URLSearchParams({ symbol: SYM, tf: String(TF) });
+  if (KIND !== 'spot') {
+    if (!$('strike').value) { say('pick an expiry and a strike'); return; }
+    q.set('type', KIND); q.set('strike', $('strike').value);
+    if ($('expiry').value) q.set('expiry', $('expiry').value);
+  }
+  say('loading…');
+  let d;
+  try { d = await (await fetch('/api/chart/candles?' + q, { cache: 'no-store' })).json(); }
+  catch (e) { say('could not reach the server: ' + e.message, true); return; }
+
+  if (!d.ok) {
+    say((d.note || d.error || 'no chart') + (d.expiries ? '\nlisted expiries: ' + d.expiries.join(', ') : ''), true);
+    $('meta').textContent = d.error || '—';
+    return;
+  }
+  if (!d.candles.length) { say(d.note || 'no candles in this window', true); $('meta').textContent = '0 bars'; return; }
+  say('');
+
+  S.candles.setData(toBars(d.candles));
+  S.vol.setData(d.volume.map((v) => ({ time: Math.floor(v.x / 1000), value: v.y, color: v.color })));
+  S.e9.setData($('i9').checked ? toLine(d.ema9) : []);
+  S.e21.setData($('i21').checked ? toLine(d.ema21) : []);
+  S.e50.setData($('i50').checked ? toLine(d.ema50 || []) : []);
+  S.e200up.setData($('i200').checked ? toLine(d.ema200up || []) : []);
+  S.e200dn.setData($('i200').checked ? toLine(d.ema200dn || []) : []);
+
+  const r = d.resolved;
+  const what = d.kind === 'option' ? `${r.strike} ${r.type} · ${r.expiry} · lot ${r.lot}` : d.kind;
+  $('meta').innerHTML = `<b>${SYM}</b> ${what} · ${d.bars} bars · last <b>${d.last}</b> · ${d.marketStatus}`;
+  /* The equity gap is stated on the page, not only in the module that measured it. */
+  $('foot').lastChild.textContent = d.coverage && d.coverage.complete === false
+    ? ` ${SYM}: this feed's intraday for a stock stops at ${d.coverage.coversTo} — the last 15 minutes of the session are not in it. A whole-day high, low or close must not be read off this chart.`
+    : ' EMA 9 / 21 / 50 / 200. Powered by TradingView Lightweight Charts™ (Apache-2.0). Paper/educational, not advice.';
+  chart.timeScale().fitContent();
+}
+
+function rebuild() { clearTimeout(timer); timer = setTimeout(build, 60); }
+
+segWire('kindSeg', async (v) => { KIND = v; await loadContracts(); rebuild(); });
+segWire('tfSeg', (v) => { TF = Number(v); rebuild(); });
+$('sym').addEventListener('change', async () => {
+  const v = $('sym').value.trim().toUpperCase();
+  if (!v || v === SYM) return;
+  SYM = v; $('sym').value = v; $('strike').value = '';
+  await loadContracts(); rebuild();
+});
+$('expiry').addEventListener('change', async () => { await loadStrikes(); rebuild(); });
+$('strike').addEventListener('change', rebuild);
+['i9', 'i21', 'i50', 'i200'].forEach((id) => $(id).addEventListener('change', rebuild));
+
+(async () => {
+  makeChart();
+  await loadUniverse();
+  /* WHERE THE SYMBOL IN THE URL COMES FROM.
+     links.js owns `?inst=` — it is the one place that knows which names are real
+     instruments — so the index case is asked of it rather than parsed again here.
+     `?q=` is the stocks convention the other stock pages already use, and `?strike=`,
+     `?type=` and `?expiry=` belong to this page alone. A link from the option chain or
+     the watchlist therefore lands on exactly the contract it was pointing at. */
+  const p = new URLSearchParams(location.search);
+  const s = ((window.agLinks && agLinks.instFromUrl()) || p.get('q') || p.get('symbol') || '').trim().toUpperCase();
+  if (s) { SYM = s; $('sym').value = s; }
+  const t = (p.get('type') || '').toUpperCase();
+  if (t === 'CE' || t === 'PE') {
+    KIND = t;
+    document.querySelectorAll('#kindSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === t));
+    await loadContracts();
+    if (p.get('expiry')) { $('expiry').value = p.get('expiry'); await loadStrikes(); }
+    if (p.get('strike')) $('strike').value = p.get('strike');
+  }
+  build();
+  setInterval(() => { if (!document.hidden) build(); }, 30000);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

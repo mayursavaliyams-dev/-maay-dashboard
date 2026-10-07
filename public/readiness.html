@@ -65,7 +65,8 @@
       <div class="muted" style="margin-top:8px">If <code>/api/readiness</code> returns HTML or 404, restart the Node server from this repository so the new route is loaded.</div>
     </section>
   </main>
-  <script src="/js/rail.js"></script>
+  <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/links.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,9 +92,25 @@
       $('realTrade').innerHTML = `<span class="badge ${badgeClass(data.realTradeStatus)}">${esc(data.realTradeStatus)}</span>`;
       $('reco').innerHTML = `<span class="badge ${badgeClass(data.recommendationStatus)}">${esc(data.recommendationStatus)}</span>`;
       $('generated').textContent = `${data.connector || 'connector'} · ${data.brokerOrderCapability || 'unknown'} · ${data.generatedAt || ''}`;
+      /* Where each blocker is actually worked on. A readiness page that names a
+         problem and offers no way to the page that shows it is a list, not a tool. */
+      const GO = {
+        'broker-place-order': ['/health-dashboard.html', 'connections'],
+        'trade-mode': ['/help.html?doc=manual', 'user manual'],
+        'generic-live-key': ['/help.html?doc=manual', 'user manual'],
+        'options-live-key': ['/help.html?doc=manual', 'user manual'],
+        'amibroker-live-key': ['/ami-heatmap.html', 'AMI heatmap'],
+        'heartbeat': ['/health-dashboard.html', 'connections'],
+        'reconciliation': ['/health-dashboard.html', 'connections'],
+        'calibration': ['/fo-monitor.html', 'F&O monitor'],
+        'model-credential': ['/fo-monitor.html', 'F&O monitor'],
+        'forecast-calibration': ['/fo-monitor.html', 'F&O monitor'],
+        'fo-source-coverage': ['/fo-monitor.html', 'F&O monitor'],
+        'compliance': ['/help.html?doc=manual', 'user manual'],
+      };
       $('checks').innerHTML = (data.checks || []).map(c => `
         <article class="check">
-          <b>${esc(c.label)}</b>
+          <b>${esc(c.label)}</b>${GO[c.id] ? ` <a class="aglink" data-aglink href="${GO[c.id][0]}" style="font-weight:400;font-size:.8em">open ${esc(GO[c.id][1])} ↗</a>` : ''}
           <div class="meta"><span class="pill ${pillClass(c.status)}">${esc(c.status)}</span><span class="pill">${esc(c.area)}</span></div>
           <div class="muted">${esc(c.detail)}</div>
           <div class="muted" style="margin-top:6px"><code>${esc(c.evidence || '')}</code></div>

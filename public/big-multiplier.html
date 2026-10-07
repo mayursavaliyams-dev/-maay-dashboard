@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Big Multiplier | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:1600px}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.5}
+    h2{font-size:1rem;margin:22px 0 4px} .note{font-size:.76rem;color:var(--muted);margin:0 0 8px;line-height:1.5}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+    .card b{display:block;font-size:1.3rem;margin-top:2px} .card span{font-size:.74rem;color:var(--muted)}
+    .card.bad{border-color:var(--line)} .card.good{border-color:var(--line)}
+    .tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:4px}
+    .tab{padding:8px 12px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;user-select:none}
+    .tab.on{color:var(--blue);border-bottom-color:#5b8cff}
+    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-height:560px;margin-top:6px}
+    table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);text-align:right;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
+    th:first-child,td:first-child{text-align:left}
+    td{padding:7px 9px;border-bottom:1px solid rgba(148,163,184,.08);text-align:right;white-space:nowrap}
+    td.l{text-align:left}
+    .up{color:var(--green)} .dn{color:var(--red)} .mut{color:var(--blue)} .warn{color:var(--red)}
+    .CALL{color:var(--green);font-weight:800} .PUT{color:var(--red);font-weight:800}
+    .hi{background:rgba(34,197,94,.10)} .bar{display:inline-block;height:6px;background:#3b82f6;border-radius:3px;vertical-align:middle;margin-left:6px}
+    select{border:1px solid var(--line);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;padding:5px 8px;font:inherit;font-size:.8rem}
+    .rule{font-size:.74rem;color:var(--blue);line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:10px}
+  </style>
+</head>
+<body >
+<main>
+  <h1>Big Multiplier research</h1>
+  <div class="sub" id="sub">Every F&amp;O stock option, every session, from NSE's own daily F&amp;O bhavcopy. Bought at the day's first trade (decided the evening before), followed to expiry. A measurement, not a strategy — research only, no orders.</div>
+  <div class="cards" id="cards"><div class="card"><span>loading…</span></div></div>
+  <div class="rule" id="rules"></div>
+
+  <h2>When it happens</h2>
+  <div class="note" id="whenNote"></div>
+  <div class="tabs" id="whenTabs"></div>
+  <div class="tw" style="max-height:460px"><table class="sortable" id="whenT"><thead><tr><th id="whenH">Group</th><th>Sessions</th><th>Contracts 5x+</th><th>Per session</th><th>Contracts 26x+</th><th>26x per session</th><th>CALL 5x+</th><th>PUT 5x+</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Where the big multiples came from</h2>
+  <div class="note">Each row: every evening-and-contract that fits it. <b>5x</b> = +400 %, <b>26x</b> = +2500 %, counted on a believable high (≥ 10 trades that day, and a price the stock's own range could pay). <b>Sell@5x avg</b> = sell at 5x if reached, else hold to expiry — per ₹1, <b>before</b> brokerage, STT and the bid-ask spread.</div>
+  <div class="tabs" id="dimTabs"></div>
+  <div class="tw"><table class="sortable" id="dimT"><thead><tr><th>Bucket</th><th>Entries</th><th>Same day 5x %</th><th>5x by expiry %</th><th>1 in</th><th>5x at a close %</th><th>26x %</th><th>1 in</th><th>Lost all %</th><th>Sell@5x avg %</th><th>Sell@26x avg %</th><th>Hold avg %</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Two things at once <select id="crossSel"></select> <select id="minN"><option value="10000">≥ 10,000 entries</option><option value="50000">≥ 50,000</option><option value="1">all</option></select></h2>
+  <div class="tw"><table class="sortable" id="crossT"><thead><tr><th>Bucket</th><th>Entries</th><th>Same day 5x %</th><th>5x by expiry %</th><th>1 in</th><th>26x %</th><th>1 in</th><th>Lost all %</th><th>Sell@5x avg %</th><th>Sell@26x avg %</th><th>Hold avg %</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Days when it happened</h2>
+  <div class="note" id="daysNote"></div>
+  <div class="tw" style="max-height:360px"><table class="sortable" id="daysT"><thead><tr><th>Day</th><th>Contracts that peaked at 5x+ that day</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>What the stock had to do</h2>
+  <div class="note" id="moveNote"></div>
+
+  <h2>Stocks (contracts that reached 5x / 26x)</h2>
+  <div class="tw" style="max-height:420px"><table class="sortable" id="symT"><thead><tr><th>Stock</th><th>Entries</th><th>Contracts 5x+</th><th>Contracts 26x+</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>+2500% events (newest first)</h2>
+  <div class="note">Each contract once, at its best entry. "Stock" columns are closing prices: the evening before the entry, and the day of the peak (the peak itself was intraday).</div>
+  <div class="tw"><table class="sortable" id="e26"><thead><tr><th>Bought</th><th>Stock</th><th>Strike</th><th>Side</th><th>+/−</th><th>Paid</th><th>Peak</th><th>Multiple</th><th>Peak day</th><th>Sessions</th><th>Stock before</th><th>Stock peak day</th><th>Move %</th><th>Distance %</th><th>Days left</th><th>Worth at expiry</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Largest +400% … +2500% events</h2>
+  <div class="tw"><table class="sortable" id="e5"><thead><tr><th>Bought</th><th>Stock</th><th>Strike</th><th>Side</th><th>+/−</th><th>Paid</th><th>Peak</th><th>Multiple</th><th>Peak day</th><th>Sessions</th><th>Stock before</th><th>Stock peak day</th><th>Move %</th><th>Distance %</th><th>Days left</th><th>Worth at expiry</th></tr></thead><tbody></tbody></table></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const n0 = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN');
+  const p2 = (v) => v == null ? '—' : Number(v).toFixed(2);
+  const sg = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${Number(v).toFixed(1)}</span>`;
+  const WHEN = [['byExpiryCycle', 'Place in the expiry month'], ['byWeekday', 'Weekday'], ['byMonth', 'Month'], ['lastSessions', 'Last 40 sessions']];
+  let wk = 'byExpiryCycle';
+  function drawWhen() {
+    const W = R.when; if (!W) { $('whenNote').textContent = 'not in this result — run the study again'; return; }
+    $('whenTabs').innerHTML = WHEN.map(([k, t]) => `<div class="tab ${k === wk ? 'on' : ''}" data-k="${k}">${t}</div>`).join('');
+    $('whenH').textContent = WHEN.find((x) => x[0] === wk)[1];
+    if (wk === 'lastSessions') {
+      $('whenT').tBodies[0].innerHTML = W.lastSessions.map((d) => `<tr><td>${esc(d.day)} ${esc(d.weekday)}${d.toExpiry === 0 ? ' <b class="warn">EXPIRY</b>' : d.toExpiry != null ? ` <span class="mut">(${d.toExpiry} to expiry)</span>` : ''}</td><td>1</td><td>${n0(d.h5)}</td><td>${n0(d.h5)}</td><td>${n0(d.h26)}</td><td>${n0(d.h26)}</td><td class="up">${n0(d.ce)}</td><td class="dn">${n0(d.pe)}</td></tr>`).join('');
+    } else {
+      $('whenT').tBodies[0].innerHTML = Object.entries(W[wk]).map(([k, g]) => `<tr><td>${esc(k)}</td><td>${n0(g.sessions)}</td><td>${n0(g.h5)}</td><td><b>${g.per5}</b></td><td>${n0(g.h26)}</td><td><b>${g.per26}</b></td><td class="up">${n0(g.ce)}</td><td class="dn">${n0(g.pe)}</td></tr>`).join('');
+    }
+  }
+  const DIMS = [['side', 'Side'], ['premium', 'Price paid'], ['distance', 'Distance from stock'], ['daysLeft', 'Days left'], ['stockMove', 'Stock move yesterday'], ['oiChange', 'OI change yesterday'], ['period', 'Quarter']];
+  let R = null, dim = 'side';
+  try { dim = localStorage.getItem('bm:dim') || 'side'; } catch (_) { dim = 'side'; }
+  const rowOf = (k, v, cross) => `<tr><td>${esc(k)}</td><td>${n0(v.entries)}</td><td>${p2(v.next5x)}</td><td class="${v.hit5xSure >= 10 ? 'hi' : ''}">${p2(v.hit5xSure)}</td><td>${n0(v.oneIn5x)}</td>${cross ? '' : `<td>${p2(v.close5x)}</td>`}<td>${p2(v.hit26xSure)}</td><td>${n0(v.oneIn26x)}</td><td>${p2(v.zeroAtExpiry)}</td><td>${sg(v.ev5)}</td><td>${sg(v.ev26)}</td><td>${sg(v.evHold)}</td></tr>`;
+  function drawDim() {
+    $('dimTabs').innerHTML = DIMS.map(([k, t]) => `<div class="tab ${k === dim ? 'on' : ''}" data-k="${k}">${t}</div>`).join('');
+    const o = (R.by || {})[dim] || {};
+    $('dimT').tBodies[0].innerHTML = Object.entries(o).map(([k, v]) => rowOf(k, v)).join('') + rowOf('ALL', R.all).replace('<tr>', '<tr style="font-weight:800">');
+  }
+  function drawCross() {
+    const name = $('crossSel').value, min = Number($('minN').value) || 1;
+    $('crossT').tBodies[0].innerHTML = Object.entries(R.cross[name] || {}).filter(([, v]) => v.entries >= min).sort((a, b) => b[1].hit5xSure - a[1].hit5xSure).map(([k, v]) => rowOf(k, v, true)).join('') || '<tr><td colspan="11" class="mut">no bucket with that many entries</td></tr>';
+  }
+  const evRow = (e) => { const side = e.type === 'CE' ? 'CALL' : 'PUT'; return `<tr><td>${esc(e.day)}</td><td class="l"><b><a href="/chart-any.html?q=${encodeURIComponent(e.sym)}" target="_blank" style="color:inherit">${esc(e.sym)}</a></b></td><td>${n0(e.strike)}</td><td class="${side}">${side}</td><td class="${side === 'CALL' ? 'up' : 'dn'}"><b>${side === 'CALL' ? '+' : '−'}</b></td><td>${p2(e.entry)}</td><td>${p2(e.peak)}</td><td><b>${Number(e.multiple).toFixed(1)}x</b></td><td>${esc(e.peakDay)}</td><td>${e.sessions}</td><td>${p2(e.stockAtEntry)}</td><td>${p2(e.stockAtPeak)}</td><td>${sg(e.stockMovePct)}</td><td>${p2(e.distancePct)}</td><td>${e.daysLeft}</td><td>${p2(e.atExpiry)}</td></tr>`; };
+  async function load() {
+    let j; try { j = await (await fetch('/api/research/big-multiplier', { cache: 'no-store' })).json(); } catch (e) { $('cards').innerHTML = '<div class="card bad"><span>bot not reachable</span></div>'; return; }
+    if (!j.ok) { $('cards').innerHTML = `<div class="card bad"><span>${esc(j.error)}</span></div>`; return; }
+    R = j; const a = R.all;
+    $('sub').innerHTML = `Every F&amp;O stock option, every session ${esc(R.range[0])} → ${esc(R.range[1])} (${R.sessions} sessions), from NSE's own daily F&amp;O bhavcopy. Bought at the day's first trade (decided the evening before), followed to expiry. A measurement, not a strategy — research only, no orders. Built ${esc(String(R.builtAt).slice(0, 16).replace('T', ' '))} UTC.`;
+    $('cards').innerHTML = [
+      ['Entries measured', n0(R.entries), `${n0(R.contracts.traded)} contracts · ${R.sessions} sessions`, ''],
+      ['+400% (5x) reached', `${p2(a.hit5xSure)}%`, `1 in ${n0(a.oneIn5x)} · at a close ${p2(a.close5x)}%`, ''],
+      ['+2500% (26x) reached', `${p2(a.hit26xSure)}%`, `1 in ${n0(a.oneIn26x)} · at a close ${p2(a.close26x)}%`, ''],
+      ['Worth nothing at expiry', `${p2(a.zeroAtExpiry)}%`, 'of all entries', 'bad'],
+      ['Sell at 5x, else hold', `${a.ev5 > 0 ? '+' : ''}${a.ev5}%`, 'average per trade, BEFORE costs', a.ev5 > 0 ? 'good' : 'bad'],
+      ['Contracts that hit 5x / 26x', `${n0(R.contracts.reached5x)} / ${n0(R.contracts.reached26x)}`, `${n0(R.contracts.adjustedLeftOut)} re-struck (split/bonus) left out`, ''],
+    ].map(([t, b, s, k]) => `<div class="card ${k}"><span>${t}</span><b>${b}</b><span>${s}</span></div>`).join('');
+    const ru = R.rules || {};
+    $('rules').innerHTML = `<b>Rules:</b> entry — ${esc(ru.entry)}. +400% — ${esc(ru.plus400)}. +2500% — ${esc(ru.plus2500)}. Believable high — ${esc(ru.sure)}. Average — ${esc(ru.ev)}. ${esc(ru.unit)}. <b>${esc(ru.note)}.</b>`;
+    $('crossSel').innerHTML = Object.keys(R.cross).map((k) => `<option>${esc(k)}</option>`).join('');
+    drawDim(); drawCross(); drawWhen();
+    if (R.when) { const c = R.when.byExpiryCycle, last5 = ['expiry day', '1 session before', '2–4 before'].reduce((a, k) => a + ((c[k] || {}).h5 || 0), 0), all5 = Object.values(c).reduce((a, g) => a + g.h5, 0), last5s = ['expiry day', '1 session before', '2–4 before'].reduce((a, k) => a + ((c[k] || {}).sessions || 0), 0), alls = Object.values(c).reduce((a, g) => a + g.sessions, 0);
+      $('whenNote').innerHTML = `Each contract counted once, on the day of its peak (contracts of the running series included: what they already made). <b>${Math.round(100 * last5 / all5)}%</b> of all 5x came in the last 5 sessions before a stock expiry — ${Math.round(100 * last5s / alls)}% of the sessions. ${esc(R.when.note)}.`; }
+    const hd = R.hitDays;
+    $('daysNote').innerHTML = `${n0(hd.totalHits5x)} contracts reached 5x on ${hd.daysWithHits} days. <b>${p2(hd.top5pctDaysShare)}%</b> of them came on just 5% of the sessions — big multiples arrive together, on market-wide move days.`;
+    const mx = Math.max(...hd.top.map((x) => x.hits5x));
+    $('daysT').tBodies[0].innerHTML = hd.top.map((x) => `<tr><td>${esc(x.day)}</td><td>${n0(x.hits5x)}<span class="bar" style="width:${Math.round(120 * x.hits5x / mx)}px"></span></td></tr>`).join('');
+    const m = R.stockMoveForHit5x, t = R.sessionsToPeak5x;
+    $('moveNote').innerHTML = `For a 5x, the stock's close on the peak day was, against its close the evening before (in the option's direction): median <b>${p2(m.median)}%</b> · middle half ${p2(m.p25)}% … ${p2(m.p75)}% · 1 in 10 more than ${p2(m.p90)}%.<br>Sessions from buying to the peak: median <b>${t.median}</b> (middle half ${t.p25}–${t.p75}); the same day ${p2(t.sameDay)}%, the next day ${p2(t.nextDay)}%.`;
+    $('symT').tBodies[0].innerHTML = R.symbols.map((s) => `<tr><td><b>${esc(s.symbol)}</b></td><td>${n0(s.entries)}</td><td>${n0(s.contracts5x)}</td><td>${n0(s.contracts26x)}</td></tr>`).join('');
+    $('e26').tBodies[0].innerHTML = R.events26x.map(evRow).join('') || '<tr><td colspan="16" class="mut">none</td></tr>';
+    $('e5').tBodies[0].innerHTML = R.biggest5x.map(evRow).join('') || '<tr><td colspan="16" class="mut">none</td></tr>';
+  }
+  $('dimTabs').onclick = (e) => { const k = e.target && e.target.dataset && e.target.dataset.k; if (!k) return; dim = k; try { localStorage.setItem('bm:dim', k); } catch (_) { dim = k; } drawDim(); };
+  $('whenTabs').onclick = (e) => { const k = e.target && e.target.dataset && e.target.dataset.k; if (!k) return; wk = k; drawWhen(); };
+  $('crossSel').onchange = drawCross; $('minN').onchange = drawCross;
+  load();
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

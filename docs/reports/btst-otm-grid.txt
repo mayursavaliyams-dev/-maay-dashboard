@@ -1,0 +1,46 @@
+
+═══ BTST 3×3 OTM GRID — three OTM calls + three OTM puts, one lot each ═══
+
+data        : 2959 bhavcopy files, nifty-20140901.csv → nifty-20260901.csv
+OTM legs    : 0.5%, 1%, 1.5% either side of spot, snapped to 50
+entry       : close of day T   (simultaneous — not look-ahead)
+exit        : open of day T+1
+usable days : 2490
+skipped     : expiry rolled 449 · leg missing 0 · illiquid 0 · unreadable 0 · underlying missing 19
+
+  of which the bhavcopy carried a real contract size: 518 (21%) — column 28 is blank before 2025
+
+── WIN RATE, FULL SAMPLE ───────────────────────────────────────────────
+   Independent of contract size: the lot scales the money paid and the money
+   received identically, so it cancels out of "did this day profit".
+
+half-spread   n      win%     return on premium paid
+       0%   2490     23.3                    -2.3%
+       2%   2490     11.9                    -6.1%
+       5%   2490      6.2                   -11.6%
+
+── RUPEE FIGURES, ONLY THE DAYS WITH A REAL CONTRACT SIZE ──────────────
+   A separate, smaller population. Not merged with the rates above.
+
+half-spread   n      win%      mean ₹     median ₹        p10 ₹       p90 ₹
+       0%    518     16.8        -344         -819        -2632         882
+       2%    518     10.0        -995        -1311        -3399           0
+       5%    518      7.3       -1972        -2084        -5122        -472
+
+── BY DAYS TO EXPIRY, FULL SAMPLE (at 2% half-spread) ──────────────────
+  DTE      n      win%   return on premium paid
+  0-1    421     12.1                  -13.1%
+  2-3    732     14.9                   -7.5%
+  4-7    562     15.7                   -4.8%
+   8+    775      6.3                   -5.4%
+
+── HOW BIG A MOVE WAS NEEDED (at 2% half-spread) ───────────────────────
+  profitable days : n=393, median overnight move 0.77%, smallest 0.00%
+  losing days     : n=2097, median overnight move 0.47%, largest 7.61%
+
+── WHAT THIS RUN CANNOT TELL YOU ───────────────────────────────────────
+  A bhavcopy close is a settlement print, not a fill. The 0% half-spread
+  row is an upper bound nobody can trade. Deep OTM options routinely quote
+  wider than 5% of premium, and the buyer crosses it twice.
+  Overnight gap risk is IN this data. Liquidity is not.
+

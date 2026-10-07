@@ -1,0 +1,33 @@
+{
+  "about": "EMA 9x21 exact-cross alert (ema-x.js). Alert only. Owner 02-10: only EMA 9 crossing ABOVE EMA 21 (directions), and only the RIGHT crosses alert (EMAs stacked 9>21>50>100>200, candle closed by 14:45, a real traded candle, premium >= Rs 2); the others are kept as WEAK on the page. Every alert is followed: SUCCESS when the premium rises targetPct % before a close below EMA 21. No signals on NSE holidays. Dashboard settings override this file.",
+  "mode": "CONFIRMED",
+  "pair": "9x21",
+  "universe": "custom",
+  "watch": [
+    {
+      "symbol": "RELIANCE",
+      "strikes": "ATM",
+      "types": [
+        "CE",
+        "PE"
+      ]
+    }
+  ],
+  "pastSessions": 10,
+  "telegram": false,
+  "directions": [
+    "BUY"
+  ],
+  "rightOnly": true,
+  "lastEntry": "14:45",
+  "minPremium": 2,
+  "targetPct": 10,
+  "holidays": [
+    "2026-10-02",
+    "2026-10-20",
+    "2026-11-10",
+    "2026-11-24",
+    "2026-12-25",
+    "2027-01-26"
+  ]
+}

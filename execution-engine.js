@@ -9,6 +9,7 @@
 const { roundTripCharges } = require('./charges');
 const { placeGuarded } = require('./place-guarded');
 const { maySendLive } = require('./live-permission');
+const stopLoss = require('./stop-loss');
 const { assertLimits } = require('./limits');
 
 /* RISK LIMITS THROUGH limits.js — docs/089 §1B.
@@ -117,6 +118,10 @@ class ExecutionEngine {
     // edge must clear charges by 50% before the trade is worth taking.
     this.minEdgeMultiple = parseFloat(process.env.MIN_EDGE_OVER_CHARGES || 0);
     this.paperMode     = (process.env.TRADE_MODE || 'paper') !== 'live';
+    /* How old a quote may be before the stop is declared unmeasured, and how long
+       a PAPER position may stay unobservable before it is closed as FEED_STALE. */
+    this.maxPriceAgeMs    = Number(process.env.MAX_PRICE_AGE_MS) || 45000;
+    this.stalePaperExitMs = Number(process.env.STALE_PAPER_EXIT_MS) || 180000;
 
     // Per-instrument auto flag overrides the global AUTO_TRADE_ENABLED.
     // Order: SENSEX_AUTO_ENABLED / NIFTY_AUTO_ENABLED → AUTO_TRADE_ENABLED → false
@@ -164,7 +169,7 @@ class ExecutionEngine {
     if (partial.TRAIL_LOCK_PERCENT       != null && num(partial.TRAIL_LOCK_PERCENT)       != null) { this.trailLockPct   = num(partial.TRAIL_LOCK_PERCENT) / 100;       applied.TRAIL_LOCK_PERCENT       = num(partial.TRAIL_LOCK_PERCENT); }
     if (partial.CAPITAL_PER_TRADE_PERCENT!= null && num(partial.CAPITAL_PER_TRADE_PERCENT)!= null) { this.riskPct        = num(partial.CAPITAL_PER_TRADE_PERCENT)/100; applied.CAPITAL_PER_TRADE_PERCENT= num(partial.CAPITAL_PER_TRADE_PERCENT); }
     if (partial.MAX_DAILY_LOSS_PERCENT   != null && num(partial.MAX_DAILY_LOSS_PERCENT)   != null) { this.maxDailyLossPct= num(partial.MAX_DAILY_LOSS_PERCENT) / 100;   applied.MAX_DAILY_LOSS_PERCENT   = num(partial.MAX_DAILY_LOSS_PERCENT); }
-    if (partial.CAPITAL_TOTAL            != null && num(partial.CAPITAL_TOTAL)            != null) { this.capital        = num(partial.CAPITAL_TOTAL);                  applied.CAPITAL_TOTAL            = num(partial.CAPITAL_TOTAL); }
+    if (partial.CAPITAL_TOTAL            != null && num(partial.CAPITAL_TOTAL)            != null) { this._rebaseCapital(num(partial.CAPITAL_TOTAL));                    applied.CAPITAL_TOTAL            = num(partial.CAPITAL_TOTAL); }
     return applied;
   }
 
@@ -276,6 +281,27 @@ class ExecutionEngine {
   // peakEquity survive a restart), so a halt can never be lost across a restart nor
   // overridden by a re-armed flag. Session-scoped DAILY_LOSS is handled separately
   // (re-checked live, cleared each morning). Returns a reason string or null.
+  /**
+   * Move the capital base, and carry the peak with it.
+   *
+   * Peak equity measures PERFORMANCE. Adding or removing capital is a deposit or a
+   * withdrawal: it moves the peak by exactly the rupees it moves the equity. What
+   * survives is the DISTANCE between peak and equity - a drawdown somebody actually
+   * suffered. What cannot survive is a drawdown manufactured by editing a config
+   * file, which is what halted SENSEX at a reported 96% on 2026-09-25 with no trade
+   * between the two numbers. The peak is never left below current equity, because a
+   * peak under today's equity is not a peak.
+   */
+  _rebaseCapital(next) {
+    const before = this.capital;
+    if (!Number.isFinite(next)) return;
+    this.capital = next;
+    if (next === before) return;
+    const wasPeak = this._peakEquity;
+    this._peakEquity = Math.max(this._peakEquity + (next - before), this.capital + (this.reserve || 0));
+    console.log(`[${this.instrumentName}] capital base Rs${before.toFixed(0)} -> Rs${next.toFixed(0)}; peak equity carried Rs${wasPeak.toFixed(0)} -> Rs${this._peakEquity.toFixed(0)} - a deposit or withdrawal is not a drawdown`);
+  }
+
   _isDurablyHalted() {
     if (this._haltedReason === 'EQUITY_STATE_CORRUPT') return 'EQUITY_STATE_CORRUPT';
     if (this._consecLosses >= this.maxConsecLosses)    return 'CONSEC_LOSSES';
@@ -696,18 +722,56 @@ class ExecutionEngine {
     const pos = this.getOpenPosition();
     if (!pos) return;
 
-    let ltp = pos.currentPrice;
+    let ltp = pos.currentPrice, fresh = false;
     try {
       const spot  = this.getPrice();
       const chain = await this._getChain(spot);
       const row   = chain.strikes.find(s => Number(s.strike) === Number(pos.strike));
       if (row) {
         const side = pos.type === 'CE' ? row.ce : row.pe;
-        if (side.ltp > 0) ltp = side.ltp;
+        if (side.ltp > 0) { ltp = side.ltp; fresh = true; }
       }
-    } catch (_) { /* use last known */ }
+    } catch (e) { pos.lastPriceError = String(e && e.message || e); }
 
     pos.currentPrice = ltp;
+
+    /* ── A STOP MEASURED AGAINST A FROZEN PRICE IS NOT A STOP ─────────────────
+       Until 2026-09-15 this loop kept `ltp = pos.currentPrice` whenever the chain
+       call failed and carried on: the trail, the target and `ltp <= pos.sl` were
+       all evaluated against the last price that ever worked, for as long as the
+       outage lasted. The position reported OPEN with a steady P&L while nothing
+       was measuring it. test/engine-stale-price.test.js proved it on the live
+       code before this block existed.
+
+       Now every fresh quote stamps `pos.priceAt`; stop-loss.freshness() decides
+       whether the price can be trusted; and an unobservable position is
+       (a) marked PRICE_STALE with its age, (b) NOT evaluated for stop/target/trail
+       on the frozen number, and (c) in PAPER mode closed as FEED_STALE once it has
+       been unobservable for `stalePaperExitMs`, at the last known price and
+       labelled so. In LIVE mode there is no honest price to close at, so it stays
+       PRICE_STALE and loud — that is the supervisor's and the operator's problem
+       to act on, not a number to invent. */
+    const nowMs = Date.now();
+    if (fresh) { pos.priceAt = nowMs; pos.priceStale = false; pos.priceAgeMs = 0; pos.staleSince = null; }
+    const fr = stopLoss.freshness({ priceAt: pos.priceAt ?? null, now: nowMs, maxAgeMs: this.maxPriceAgeMs });
+    if (!fr.trusted) {
+      if (!pos.staleSince) pos.staleSince = nowMs;
+      pos.priceStale = true;
+      pos.priceAgeMs = fr.ageMs;
+      pos.status = 'PRICE_STALE';
+      pos.priceStaleReason = fr.reason;
+      if (!this._lastStaleLogMs || nowMs - this._lastStaleLogMs > 60000) {
+        this._lastStaleLogMs = nowMs;
+        console.error(`[${this.instrumentName}] PRICE STALE — ${fr.reason}. The stop at ${pos.movingStop ?? pos.sl} is NOT being measured.`);
+      }
+      const unobservedMs = nowMs - pos.staleSince;
+      if (this.paperMode && unobservedMs >= this.stalePaperExitMs) {
+        console.error(`[${this.instrumentName}] FEED_STALE for ${Math.round(unobservedMs / 1000)}s — paper position closed at the last known price ${ltp}. This exit is a labelled assumption, not a fill.`);
+        return this._exit(pos, ltp, 'FEED_STALE');
+      }
+      this.setOpenPosition(pos);
+      return;
+    }
     if (ltp > pos.peakPrice) pos.peakPrice = ltp;
 
     // Trail activation

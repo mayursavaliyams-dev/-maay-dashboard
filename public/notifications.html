@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notifications | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 70px;max-width:1500px}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.5}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+    .card b{display:block;font-size:1.25rem;margin-top:2px} .card span{font-size:.75rem;color:var(--muted)}
+    .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+    .bar button,.bar select,.bar input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;font-size:.82rem}
+    .bar button.on{border-color:var(--blue);color:var(--blue)}
+    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));text-align:left;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+    td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}
+    td.n{text-align:right;white-space:nowrap} td.t{white-space:nowrap}
+    tr.new td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+    a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+    .CALL{color:var(--green);font-weight:800} .PUT{color:var(--red);font-weight:800} .WAIT{color:var(--muted);font-weight:800}
+    .ok{color:var(--green)} .no{color:var(--red)} .mut{color:var(--muted)}
+    .rule{font-size:.78rem;color:var(--muted);margin:10px 0;line-height:1.5}
+  </style>
+</head>
+<body>
+<main>
+  <h1>🔔 Notifications — verified news</h1>
+  <div class="sub">Only news that can be checked: an NSE / regulator source, or a media story confirmed by an NSE filing on the same topic or by two or more different outlets in the last 24 h. Every row: score 1–10 · + / − · CALL / PUT / WAIT. Alert only — no orders.</div>
+  <div class="cards" id="cards"></div>
+  <div class="bar">
+    <button data-v="verified" class="on">Verified</button><button data-v="unverified">Unverified</button><button data-v="system">System</button>
+    <select id="side"><option value="">All sides</option><option>CALL</option><option>PUT</option><option>WAIT</option></select>
+    <input id="q" placeholder="Search stock or headline" />
+    <button id="read">Mark all read</button>
+    <span class="mut" id="upd"></span>
+  </div>
+  <div class="tw"><table class="sortable" data-export-name="Notifications">
+    <thead id="th"></thead>
+    <tbody id="tb"><tr><td class="mut">loading…</td></tr></tbody>
+  </table></div>
+  <div class="rule"><b>Rule (not a backtest):</b> Verified = exchange or regulator source; or media confirmed by an NSE filing on the same topic (24 h, e.g. a dividend story by a record-date filing) or by 2+ different outlets on the same stock (12 h). Law-firm ads and "top stocks to buy" lists never count. A notification needs verified + score ≥ 5 + an F&amp;O stock. Score, + / −, CALL / PUT / WAIT are the News Panel's rule. Research only, not advice.</div>
+</main>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261006"></script>
+<script src="/js/notify.js?v=20261006"></script>
+<script>
+(function () {
+  var view = 'verified', last = 0;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function hm(t) { return new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }); }
+  function seen() { try { return Number(localStorage.getItem('ag-notify-seen') || 0); } catch (_) { return 0; } }
+  function draw() {
+    var N = window.__agNotify; if (!N) return;
+    var S = N.state(); last = S.loadedAt;
+    var all = S.list, ver = all.filter(function (x) { return x.notable; }),
+        unv = all.filter(function (x) { return !x.verified && x.score >= 5 && (x.symbols || []).length; });
+    document.getElementById('cards').innerHTML = [
+      ['Verified (score 5+)', ver.length], ['CALL', ver.filter(function (x) { return x.side === 'CALL'; }).length],
+      ['PUT', ver.filter(function (x) { return x.side === 'PUT'; }).length], ['Unverified (score 5+)', unv.length],
+      ['System alerts', S.system.length], ['News read (24 h)', all.length]
+    ].map(function (c) { return '<div class="card"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>'; }).join('');
+    document.getElementById('upd').textContent = S.loadedAt ? 'updated ' + hm(S.loadedAt) + ' · refreshes every 45 s' : 'loading…';
+    var th = document.getElementById('th'), tb = document.getElementById('tb');
+    if (view === 'system') {
+      th.innerHTML = '<tr><th>Time</th><th>Kind</th><th>Alert</th><th>Detail</th></tr>';
+      tb.innerHTML = S.system.length ? S.system.map(function (r) { return '<tr><td class="t">' + hm(new Date(r.at).getTime()) + '</td><td>' + esc(r.kind) + '</td><td>' + esc(r.title) + '</td><td class="mut">' + esc(String(r.body || '').split('\n')[0]) + '</td></tr>'; }).join('') : '<tr><td colspan="4" class="mut">No open system alerts.</td></tr>';
+      return;
+    }
+    var rows = view === 'verified' ? ver : unv, side = document.getElementById('side').value, q = document.getElementById('q').value.trim().toUpperCase();
+    if (side) rows = rows.filter(function (x) { return x.side === side; });
+    if (q) rows = rows.filter(function (x) { return (x.title + ' ' + (x.symbols || []).join(' ')).toUpperCase().indexOf(q) >= 0; });
+    th.innerHTML = '<tr><th>Time</th><th>Stock</th><th>Score</th><th>+/−</th><th>Side</th><th>Headline</th><th>Verified how</th><th>Source</th><th>Stock 24 h</th></tr>';
+    var s0 = seen();
+    tb.innerHTML = rows.length ? rows.map(function (x) {
+      var st = (x.symbols || []).map(function (s) { return S.stocks[s]; }).filter(Boolean)[0];
+      return '<tr class="' + ((x.seen || x.at) > s0 && x.notable ? 'new' : '') + '"><td class="t">' + hm(x.at || x.seen) + '</td><td><b>' + esc((x.symbols || []).join(', ')) + '</b></td>'
+        + '<td class="n">' + esc(x.score) + '/10</td><td>' + esc(x.sign) + '</td><td class="' + esc(x.side) + '">' + esc(x.side) + '</td>'
+        + '<td>' + (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '</td>'
+        + '<td class="' + (x.verified ? 'ok' : 'no') + '">' + (x.verified ? '✔ ' : '✖ ') + esc(x.how) + '</td><td class="mut">' + esc(x.srcName) + '</td>'
+        + '<td class="mut">' + (st ? esc(st.score + '/10 ' + st.sign + ' ' + st.side) : '—') + '</td></tr>';
+    }).join('') : '<tr><td colspan="9" class="mut">' + (view === 'verified' ? 'No verified F&O news with score 5+ in the last 24 h.' : 'Nothing unverified with score 5+.') + '</td></tr>';
+  }
+  document.querySelectorAll('.bar button[data-v]').forEach(function (b) {
+    b.addEventListener('click', function () { view = b.getAttribute('data-v'); document.querySelectorAll('.bar button[data-v]').forEach(function (x) { x.classList.toggle('on', x === b); }); draw(); });
+  });
+  document.getElementById('side').addEventListener('change', draw);
+  document.getElementById('q').addEventListener('input', draw);
+  document.getElementById('read').addEventListener('click', function () { try { localStorage.setItem('ag-notify-seen', String(Date.now())); } catch (_) {} draw(); });
+  setInterval(function () { var N = window.__agNotify; if (N && N.state().loadedAt !== last) draw(); }, 1500);
+  setInterval(function () { var N = window.__agNotify; if (N && document.visibilityState !== 'hidden') N.refresh(); }, 45e3);
+})();
+</script>
+</body>
+</html>

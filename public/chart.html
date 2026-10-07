@@ -122,15 +122,15 @@
       <button class="tbtn" id="indBtn">ƒ Indicators ▾</button>
       <div class="indmenu" id="indMenu">
         <div class="hdr">Overlays (on price)</div>
-        <label><input type="checkbox" data-ind="sma20"><span class="sw" style="background:#e879f9"></span> SMA 20</label>
+        <label><input type="checkbox" data-ind="sma20"><span class="sw" style="background:#a78bff"></span> SMA 20</label>
         <label><input type="checkbox" data-ind="sma50"><span class="sw" style="background:#f97316"></span> SMA 50</label>
-        <label><input type="checkbox" data-ind="bb"><span class="sw" style="background:#38bdf8"></span> Bollinger Bands (20,2)</label>
-        <label><input type="checkbox" data-ind="supertrend"><span class="sw" style="background:#22d3ee"></span> SuperTrend (10,3)</label>
-        <label><input type="checkbox" data-ind="vwap"><span class="sw" style="background:#a78bfa"></span> VWAP</label>
+        <label><input type="checkbox" data-ind="bb"><span class="sw" style="background:#3ad0e0"></span> Bollinger Bands (20,2)</label>
+        <label><input type="checkbox" data-ind="supertrend"><span class="sw" style="background:#3ad0e0"></span> SuperTrend (10,3)</label>
+        <label><input type="checkbox" data-ind="vwap"><span class="sw" style="background:#a78bff"></span> VWAP</label>
         <div class="hdr">Oscillators (lower pane)</div>
-        <label><input type="checkbox" data-ind="rsi"><span class="sw" style="background:#fcd34d"></span> RSI (14)</label>
+        <label><input type="checkbox" data-ind="rsi"><span class="sw" style="background:#ffc24b"></span> RSI (14)</label>
         <label><input type="checkbox" data-ind="macd"><span class="sw" style="background:#5b9cff"></span> MACD (12,26,9)</label>
-        <label><input type="checkbox" data-ind="stoch"><span class="sw" style="background:#34d399"></span> Stochastic (14,3)</label>
+        <label><input type="checkbox" data-ind="stoch"><span class="sw" style="background:#26d0a0"></span> Stochastic (14,3)</label>
       </div>
     </div>
     <button class="tbtn" id="stratBtn">🧪 Strategy Tester</button>
@@ -147,7 +147,7 @@
       <div class="chain-hd"><span class="t">📊 Option Chain</span><span class="spot" id="ocSpot">—</span></div>
       <div class="chain-seg" id="ocSeg"><button data-v="NIFTY" class="on">NIFTY</button><button data-v="SENSEX">SENSEX</button><button data-v="BANKNIFTY">BANKNIFTY</button></div>
       <div class="chain-tbl"><table class="oc"><thead><tr><th>CE OI</th><th>CE LTP</th><th>Strike</th><th>PE LTP</th><th>PE OI</th></tr></thead>
-        <tbody id="ocBody"><tr><td colspan="5" style="text-align:center;color:#5a6678;padding:16px">loading…</td></tr></tbody></table></div>
+        <tbody id="ocBody"><tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px">loading…</td></tr></tbody></table></div>
     </div>
   </div>
 
@@ -201,11 +201,12 @@
   </div>
   <div class="note">Powered by TradingView Lightweight Charts™ (Apache-2.0). 3m·5m·15m·1h·2h · EMA9/21/200 (green/red trend) · volume · crosshair OHLC · click any CE/PE price → strike premium chart · right-click → add chart. Paper/educational, not advice.</div>
 </div>
+<script src="/js/links.js"></script>
 
 <script>
 const API = '', LWC = LightweightCharts;
 let INST = 'NIFTY', TF = 15, OCINST = 'NIFTY', main = null, mainData = null;
-const UP = '#26a69a', DN = '#ef5350', AMBER = '#fcd34d';
+const UP = '#26d0a0', DN = '#ff5470', AMBER = '#ffc24b';
 const tfLabel = { 3: '3m', 5: '5m', 15: '15m', 60: '1h', 120: '2h' };
 const T = ms => Math.floor(ms / 1000) + 19800;                 // shift UTC→IST so times display as IST
 const fmt = v => v == null ? '—' : (+v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -221,16 +222,16 @@ const emaLine = arr => (arr || []).map(p => p[1] == null ? { time: T(p[0]) } : {
 const emaPlain = arr => (arr || []).filter(p => p[1] != null).map(p => ({ time: T(p[0]), value: p[1] }));
 
 const DARK = {
-  layout: { background: { color: 'transparent' }, textColor: '#9fb0c8', fontSize: 11, fontFamily: 'inherit' },
-  grid: { vertLines: { color: 'rgba(255,255,255,.035)' }, horzLines: { color: 'rgba(255,255,255,.035)' } },
-  rightPriceScale: { borderColor: '#1c2735' },
-  timeScale: { borderColor: '#1c2735', timeVisible: true, secondsVisible: false, rightOffset: 3 },
-  crosshair: { mode: LWC.CrosshairMode.Normal, vertLine: { color: 'rgba(255,255,255,.28)', width: 1, style: 3, labelBackgroundColor: '#2a3346' }, horzLine: { color: 'rgba(255,255,255,.28)', width: 1, style: 3, labelBackgroundColor: '#2a3346' } },
+  layout: { background: { color: 'transparent' }, textColor: '#8291a8', fontSize: 11, fontFamily: 'inherit' },
+  grid: { vertLines: { color: 'rgba(23,37,61,0.07)' }, horzLines: { color: 'rgba(23,37,61,0.07)' } },
+  rightPriceScale: { borderColor: '#1a2536' },
+  timeScale: { borderColor: '#1a2536', timeVisible: true, secondsVisible: false, rightOffset: 3 },
+  crosshair: { mode: LWC.CrosshairMode.Normal, vertLine: { color: 'rgba(23,37,61,0.31500000000000006)', width: 1, style: 3, labelBackgroundColor: '#1a2536' }, horzLine: { color: 'rgba(23,37,61,0.31500000000000006)', width: 1, style: 3, labelBackgroundColor: '#1a2536' } },
 };
 function makeChart(el, h) {
   const chart = LWC.createChart(el, { ...DARK, autoSize: true });
   const candle = chart.addCandlestickSeries({ upColor: UP, downColor: DN, wickUpColor: UP, wickDownColor: DN, borderVisible: false, priceLineColor: '#5b9cff' });
-  const e9 = chart.addLineSeries({ color: '#ffd400', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+  const e9 = chart.addLineSeries({ color: '#ffc24b', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
   const e21 = chart.addLineSeries({ color: '#1565c0', lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
   const e2u = chart.addLineSeries({ color: UP, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
   const e2d = chart.addLineSeries({ color: DN, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
@@ -293,12 +294,12 @@ async function load() {
     mainData = d;
     const te = document.getElementById('trend'), tr = d.trend200 || 'n/a';
     te.textContent = 'TREND ' + (tr === 'UP' ? '▲ UP' : tr === 'DOWN' ? '▼ DOWN' : '—');
-    te.style.color = tr === 'UP' ? UP : tr === 'DOWN' ? DN : '#7c8aa0';
+    te.style.color = tr === 'UP' ? UP : tr === 'DOWN' ? DN : '#8291a8';
     te.style.borderColor = tr === 'UP' ? 'rgba(38,166,154,.4)' : tr === 'DOWN' ? 'rgba(239,83,80,.4)' : 'var(--border)';
     const lp = d.patterns[d.patterns.length - 1], sig = document.getElementById('liveSig');
-    if (!cs.length) { sig.textContent = 'market closed — no candles'; sig.style.color = '#7c8aa0'; }
+    if (!cs.length) { sig.textContent = 'market closed — no candles'; sig.style.color = '#8291a8'; }
     else if (lp) { sig.textContent = `latest: ${lp.name} (${lp.sentiment} ${lp.strength})`; sig.style.color = lp.sentiment === 'Bullish' ? UP : DN; }
-    else { sig.textContent = 'no strong pattern yet'; sig.style.color = '#7c8aa0'; }
+    else { sig.textContent = 'no strong pattern yet'; sig.style.color = '#8291a8'; }
     if (!cs.length) return;
     drawData(main, d);
     applyIndicators(d);
@@ -323,7 +324,7 @@ async function loadChain() {
         <td class="k">${r.strike}${r.isATM ? ' ★' : ''}</td>
         <td class="pe click" onclick="openStrike('${OCINST}',${r.strike},'PE')">${r.pe?.ltp ? r.pe.ltp.toFixed(1) : '—'}</td>
         <td class="pe">${bar(r.pe?.oi || 0, 'pe')}${k(r.pe?.oi || 0)}</td>
-      </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:#5a6678;padding:16px">no chain (market closed)</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:16px">no chain (market closed)</td></tr>';
   } catch (e) { document.getElementById('ocBody').innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--dn);padding:16px">⚠️ ${e.message}</td></tr>`; }
 }
 const mAtm = () => { const r = (window._chainRows || []); const a = r.find(x => x.isATM); return a ? a.strike : (r[Math.floor(r.length / 2)] || {}).strike || 0; };
@@ -346,7 +347,7 @@ async function loadStrike(rebuild) {
     if (rebuild || !mS) {
       const el = document.getElementById('mChart'); el.querySelectorAll('div:not(.ohlc)').forEach(x => x.remove());
       if (mS) { try { mS.chart.remove(); } catch (_) {} }
-      if (!d.candles.length) { document.getElementById('mOhlc').innerHTML = '<span style="color:#8fa0b8;max-width:640px;line-height:1.5">📼 ' + (d.note || 'no candles yet') + '</span>'; mS = null; return; }
+      if (!d.candles.length) { document.getElementById('mOhlc').innerHTML = '<span style="color:#8291a8;max-width:640px;line-height:1.5">📼 ' + (d.note || 'no candles yet') + '</span>'; mS = null; return; }
       const holder = document.createElement('div'); holder.style.height = '440px'; el.appendChild(holder);
       mS = makeChart(holder, 440);
       mS.chart.subscribeCrosshairMove(param => { const o = document.getElementById('mOhlc'); if (!param.time) { o.innerHTML = ohlcHTML(mData, lastBar(mData), `${strike}${type}`, mTf()); return; } const c = param.seriesData.get(mS.candle); if (c) o.innerHTML = ohlcHTML(mData, c, `${strike}${type}`, mTf()); });
@@ -386,7 +387,7 @@ async function pLoad(id, rebuild) {
     if (!d.ok) return; d.ema9 = d.ema9 || []; d.ema21 = d.ema21 || []; d.ema200up = d.ema200up || []; d.ema200dn = d.ema200dn || [];
     const px = document.getElementById(id + 'px'); if (px) px.textContent = d.spot ? d.spot.toLocaleString('en-IN') : '—';
     const tr = d.trend200 || 'n/a', te = document.getElementById(id + 'tr');
-    if (te) { te.textContent = tr === 'UP' ? '▲ UP' : tr === 'DOWN' ? '▼ DOWN' : '—'; te.style.color = tr === 'UP' ? UP : tr === 'DOWN' ? DN : '#7c8aa0'; te.style.borderColor = tr === 'UP' ? 'rgba(38,166,154,.4)' : tr === 'DOWN' ? 'rgba(239,83,80,.4)' : 'var(--border)'; }
+    if (te) { te.textContent = tr === 'UP' ? '▲ UP' : tr === 'DOWN' ? '▼ DOWN' : '—'; te.style.color = tr === 'UP' ? UP : tr === 'DOWN' ? DN : '#8291a8'; te.style.borderColor = tr === 'UP' ? 'rgba(38,166,154,.4)' : tr === 'DOWN' ? 'rgba(239,83,80,.4)' : 'var(--border)'; }
     if (rebuild || !p.s) { const el = document.getElementById(id + 'c'); if (!el) return; el.innerHTML = ''; if (p.s) { try { p.s.chart.remove(); } catch (_) {} } if (!d.candles.length) return; p.s = makeChart(el, 300); drawData(p.s, d); p.s.chart.timeScale().fitContent(); return; }
     if (d.candles.length) drawData(p.s, d);
   } catch (_) {}
@@ -403,7 +404,7 @@ function SuperTrend(h, l, c, p = 10, mult = 3) { const atr = ATR(h, l, c, p); co
 function Stoch(h, l, c, p = 14, ks = 3) { const k = new Array(c.length).fill(null); for (let i = p - 1; i < c.length; i++) { const hh = Math.max(...h.slice(i - p + 1, i + 1)), ll = Math.min(...l.slice(i - p + 1, i + 1)); k[i] = hh === ll ? 50 : +((c[i] - ll) / (hh - ll) * 100).toFixed(2); } const kv = k.map(x => x == null ? 0 : x); const d = SMA(kv, ks).map((x, i) => k[i] == null ? null : x); return { k, d }; }
 function VWAPv(h, l, c, vol) { const o = []; let cpv = 0, cv = 0; for (let i = 0; i < c.length; i++) { const tp = (h[i] + l[i] + c[i]) / 3, v = (vol && vol[i]) || 1; cpv += tp * v; cv += v; o.push(+(cpv / cv).toFixed(2)); } return o; }
 
-const OV = { sma20: '#e879f9', sma50: '#f97316', bb: '#38bdf8', supertrend: '#22d3ee', vwap: '#a78bfa' };
+const OV = { sma20: '#a78bff', sma50: '#f97316', bb: '#3ad0e0', supertrend: '#3ad0e0', vwap: '#a78bff' };
 let indOverlay = {}, subChart = null, subSeries = {};
 const activeInds = new Set();
 function arr(d) { const t = d.candles.map(c => c[0]); return { t, o: d.candles.map(c => c[1]), h: d.candles.map(c => c[2]), l: d.candles.map(c => c[3]), c: d.candles.map(c => c[4]), v: (d.volume || []).map(x => x.y) }; }
@@ -433,9 +434,9 @@ function applyIndicators(d) {
     main.chart.timeScale().subscribeVisibleLogicalRangeChange(r => { if (r && subChart) subChart.timeScale().setVisibleLogicalRange(r); });
   }
   const want = new Set();
-  if (activeInds.has('rsi')) { want.add('rsi'); const r = RSI(a.c); if (!subSeries.rsi) subSeries.rsi = subChart.addLineSeries({ color: '#fcd34d', lineWidth: 1, priceLineVisible: false }); subSeries.rsi.setData(toLine(a.t, r)); if (!subSeries.rsi70) { subSeries.rsi70 = subChart.addLineSeries({ color: 'rgba(247,86,124,.4)', lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false }); subSeries.rsi30 = subChart.addLineSeries({ color: 'rgba(38,166,154,.4)', lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false }); } subSeries.rsi70.setData(a.t.map(t => ({ time: T(t), value: 70 }))); subSeries.rsi30.setData(a.t.map(t => ({ time: T(t), value: 30 }))); }
+  if (activeInds.has('rsi')) { want.add('rsi'); const r = RSI(a.c); if (!subSeries.rsi) subSeries.rsi = subChart.addLineSeries({ color: '#ffc24b', lineWidth: 1, priceLineVisible: false }); subSeries.rsi.setData(toLine(a.t, r)); if (!subSeries.rsi70) { subSeries.rsi70 = subChart.addLineSeries({ color: 'rgba(247,86,124,.4)', lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false }); subSeries.rsi30 = subChart.addLineSeries({ color: 'rgba(38,166,154,.4)', lineWidth: 1, lineStyle: 2, lastValueVisible: false, priceLineVisible: false }); } subSeries.rsi70.setData(a.t.map(t => ({ time: T(t), value: 70 }))); subSeries.rsi30.setData(a.t.map(t => ({ time: T(t), value: 30 }))); }
   if (activeInds.has('macd')) { want.add('macd'); const m = MACD(a.c); if (!subSeries.macd) { subSeries.macd = subChart.addLineSeries({ color: '#5b9cff', lineWidth: 1, priceLineVisible: false }); subSeries.macds = subChart.addLineSeries({ color: '#f97316', lineWidth: 1, priceLineVisible: false }); subSeries.macdh = subChart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false }); } subSeries.macd.setData(toLine(a.t, m.macd)); subSeries.macds.setData(toLine(a.t, m.sig)); subSeries.macdh.setData(m.hist.map((v, i) => v == null ? null : { time: T(a.t[i]), value: v, color: v >= 0 ? 'rgba(38,166,154,.5)' : 'rgba(239,83,80,.5)' }).filter(Boolean)); }
-  if (activeInds.has('stoch')) { want.add('stoch'); const st = Stoch(a.h, a.l, a.c); if (!subSeries.sk) { subSeries.sk = subChart.addLineSeries({ color: '#34d399', lineWidth: 1, priceLineVisible: false }); subSeries.sd = subChart.addLineSeries({ color: '#ef5350', lineWidth: 1, priceLineVisible: false }); } subSeries.sk.setData(toLine(a.t, st.k)); subSeries.sd.setData(toLine(a.t, st.d)); }
+  if (activeInds.has('stoch')) { want.add('stoch'); const st = Stoch(a.h, a.l, a.c); if (!subSeries.sk) { subSeries.sk = subChart.addLineSeries({ color: '#26d0a0', lineWidth: 1, priceLineVisible: false }); subSeries.sd = subChart.addLineSeries({ color: '#ff5470', lineWidth: 1, priceLineVisible: false }); } subSeries.sk.setData(toLine(a.t, st.k)); subSeries.sd.setData(toLine(a.t, st.d)); }
   // remove deselected oscillators
   for (const grp of [['rsi', ['rsi', 'rsi70', 'rsi30']], ['macd', ['macd', 'macds', 'macdh']], ['stoch', ['sk', 'sd']]]) {
     if (!want.has(grp[0])) for (const k of grp[1]) if (subSeries[k]) { try { subChart.removeSeries(subSeries[k]); } catch (_) {} delete subSeries[k]; }
@@ -497,7 +498,7 @@ function runBacktest() {
   drawData(main, mainData);
   // equity curve mini-chart
   const eqEl = document.getElementById('stratEq'); eqEl.innerHTML = '';
-  const ec = LWC.createChart(eqEl, { ...DARK, height: 60, autoSize: true, timeScale: { visible: false, borderColor: '#1c2735' }, rightPriceScale: { visible: false }, leftPriceScale: { visible: false }, grid: { vertLines: { visible: false }, horzLines: { visible: false } } });
+  const ec = LWC.createChart(eqEl, { ...DARK, height: 60, autoSize: true, timeScale: { visible: false, borderColor: '#1a2536' }, rightPriceScale: { visible: false }, leftPriceScale: { visible: false }, grid: { vertLines: { visible: false }, horzLines: { visible: false } } });
   ec.addAreaSeries({ lineColor: eq >= 0 ? UP : DN, topColor: eq >= 0 ? 'rgba(38,166,154,.3)' : 'rgba(239,83,80,.3)', bottomColor: 'rgba(0,0,0,0)', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }).setData(equity);
   ec.timeScale().fitContent();
 }
@@ -509,12 +510,16 @@ setInterval(() => panels.forEach(p => pLoad(p.id, false)), 5000);
 
 (function () {
   let bid = null; const b = document.createElement('div');
-  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(10,14,20,.8);border:1px solid #1c2735;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
+  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(10,14,20,.8);border:1px solid #1a2536;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
   document.body.appendChild(b);
-  async function chk() { try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return; if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { location.reload(); return; } b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = '#26a69a'; } catch (_) {} }
+  async function chk() { try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return; if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { location.reload(); return; } b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = '#26d0a0'; } catch (_) {} }
   chk(); setInterval(chk, 12000);
 })();
+/* Runs LAST: the click it presses calls build(), which reads `let indOverlay` declared
+   near the bottom of this script. Placed any earlier it ran inside the temporal dead
+   zone (measured 2026-09-15: ReferenceError on /chart.html?inst=SENSEX). */
+window.agLinks && agLinks.applyInstFromUrl({ click: i => `#instSeg button[data-v="${i}"]` });   // /chart.html?inst=SENSEX
 </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

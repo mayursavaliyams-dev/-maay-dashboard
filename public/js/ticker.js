@@ -74,7 +74,7 @@
   var open = true;
   try { open = localStorage.getItem(KEY) !== '0'; } catch (e) { storageOk = false; }
 
-  var el, scroll, tg, timer = null, lastJSON = '';
+  var el, scroll, tg, timer = null, lastJSON = '', inFlight = null;
 
   function build() {
     var s = document.createElement('style');
@@ -102,7 +102,10 @@
   function applyOffset() {
     var left = parseFloat(getComputedStyle(document.body).paddingLeft) || 0;
     el.style.left = left + 'px';
-    document.body.style.paddingTop = H + 'px';
+    var headerHeight = window.__agWorkspaceHeaderHeight || 0;
+    el.style.top = headerHeight + 'px';
+    document.body.style.paddingTop = (headerHeight + H) + 'px';
+    document.documentElement.style.setProperty('--workspace-offset', (headerHeight + H) + 'px');
     /* Published as a variable so a page that sizes itself against the viewport —
        `height: calc(100vh - 90px)` and the like — can subtract the strip instead
        of overflowing by exactly its height. Pages that do not use it are
@@ -125,15 +128,20 @@
 
   /* ── formatting. Every one of these returns a dash for null, never a zero. ── */
   function num(v, d) {
-    if (v === null || v === undefined || !isFinite(v)) return null;
+    if (v === null || v === undefined || v === '' || typeof v === 'boolean' || !Number.isFinite(Number(v))) return null;
     return Number(v).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function esc(s) {
-    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function quoteTime(quote) {
+    if (!quote.updatedAt || !Number.isFinite(Date.parse(quote.updatedAt))) return 'Quote time unavailable';
+    var label = quote.timestampBasis === 'receipt' ? 'Received' : 'Source time';
+    return label + ' ' + new Date(quote.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) + ' IST';
   }
 
   function render(d) {
-    if (!d || !d.ok) {
+    if (!d || !d.ok || !Array.isArray(d.indices)) {
       scroll.innerHTML = '<span class="agtk-err">index feed unavailable' +
         (d && d.error ? ' — ' + esc(d.error) : '') + '</span>';
       return;
@@ -150,10 +158,15 @@
         : '<span class="agtk-c ' + (up ? 'up' : 'dn') + '">' + (up ? '▲ +' : '▼ ')
           + esc(chg.replace('-', '')) + (pct === null ? '' : ' (' + (up ? '+' : '') + esc(pct) + '%)') + '</span>';
 
-      return '<span class="agtk-i' + (i.traded ? '' : ' off') + '"'
+      var stale = i.freshness === 'stale';
+      var unverified = px !== null && (!i.updatedAt || !Number.isFinite(Date.parse(i.updatedAt)) || ['fresh', 'closed', 'stale'].indexOf(i.freshness) < 0);
+      var state = stale ? 'STALE' : unverified ? 'UNVERIFIED' : '';
+      return '<span class="agtk-i' + (i.traded ? '' : ' off') + (stale || unverified ? ' stale' : '') + '"'
         + ' title="' + esc(i.inst) + (i.traded ? ' — traded by this system' : ' — watched, not traded by any engine here')
-        + (i.expiryToday ? ' · expires today' : '') + '">'
+        + (i.expiryToday ? ' · expires today' : '') + ' · ' + esc(i.source || 'Source unavailable') + ' · ' + esc(quoteTime(i))
+        + ' · ' + esc(i.freshness === 'closed' ? 'Market closed — snapshot' : i.freshness || 'Freshness unknown') + '">'
         + '<span class="agtk-n">' + esc(i.inst) + '</span>'
+        + (state ? '<span class="agtk-stale">' + state + '</span>' : '')
         + (i.expiryToday ? '<span class="agtk-x">EXPIRY</span>' : '')
         + (i.traded ? '' : '<span class="agtk-w">WATCH</span>')
         + '<span class="agtk-p">' + (px === null ? '—' : esc(px)) + '</span>'
@@ -169,17 +182,22 @@
   }
 
   function load() {
-    return fetch('/api/indices', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
+    if (inFlight) return inFlight;
+    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 10000);
+    inFlight = fetch('/api/indices', { cache: 'no-store', signal: controller.signal })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.indices)) { lastJSON = ''; render(d); return; }
         // Re-render only when something changed, so a strip that is not moving
         // does not fight the user's horizontal scroll position every 5 seconds.
-        var sig = JSON.stringify(d.indices);
+        var sig = JSON.stringify([d.indices, d.quoted, d.total, d.error]);
         if (sig !== lastJSON) { lastJSON = sig; render(d); }
       })
       .catch(function (e) {
+        lastJSON = ''; // A recovered, unchanged quote must replace the outage message.
         scroll.innerHTML = '<span class="agtk-err">index feed unreachable — ' + esc(e.message) + '</span>';
-      });
+      }).finally(function () { clearTimeout(timeout); inFlight = null; });
+    return inFlight;
   }
 
   /* Poll only when it is worth polling. Outside 09:10–15:40 IST, on a weekend,
@@ -191,6 +209,7 @@
     var ist = new Date(Date.now() + (new Date().getTimezoneOffset() + 330) * 60000);
     var day = ist.getDay();
     if (day === 0 || day === 6) return false;
+    if (window.AGMarket && window.AGMarket.isHoliday()) return false;   // NSE holiday (02-10-2026)
     var m = ist.getHours() * 60 + ist.getMinutes();
     return m >= 550 && m <= 940;                    // 09:10 → 15:40
   }
@@ -201,6 +220,7 @@
   }
 
   function init() {
+    if (!window.AGMarket) { try { var sc = document.createElement('script'); sc.src = '/js/market-day.js'; document.head.appendChild(sc); } catch (_) {} }
     build();
     load();                                         // once, always — even after hours
     schedule();

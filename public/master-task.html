@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Master Task | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,#0d1420);color:var(--text,#e6edf6);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:1500px}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted,#8291a8);font-size:.82rem;margin-top:3px;line-height:1.5}
+    h2{font-size:1rem;margin:20px 0 6px;display:flex;gap:8px;align-items:center} h2 .cnt{font-size:.74rem;color:#8291a8;font-weight:600}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}
+    .card{background:var(--panel,#0d1420);border:1px solid var(--line,#1a2536);border-radius:10px;padding:9px 12px}
+    .card b{display:block;font-size:1.3rem;margin-top:2px} .card span{font-size:.74rem;color:#8291a8}
+    .card.hot{border-color:#b45309;background:#291f0c} .card.good{border-color:#0c241d}
+    .tw{overflow:auto;border:1px solid var(--line,#1a2536);border-radius:8px;background:var(--panel,#0d1420)}
+    table{border-collapse:collapse;width:100%;font-size:.82rem}
+    th{position:sticky;top:0;background:#111a28;color:#e6edf6;text-align:left;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line,#1a2536)}
+    td{padding:8px 9px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}
+    td.t{min-width:320px;font-weight:650} td.how{color:#8291a8;font-size:.76rem;min-width:220px} td.nw{white-space:nowrap}
+    tr.done td.t{color:#64748b;text-decoration:line-through}
+    .b{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:5px;white-space:nowrap}
+    .OK{background:#0c241d;color:#26d0a0} .NO{background:#2a0c14;color:#ff5470} .WAIT{background:#111a28;color:#e6edf6} .MAN{background:#111a28;color:#8291a8}
+    .by-bot{color:#5b9cff} .by-owner{color:#ffc24b} .by-me{color:#a78bff}
+    .late{color:#ff5470;font-weight:800} .soon{color:#ffc24b;font-weight:800}
+    input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:#26d0a0}
+    a.go{color:#5b9cff;text-decoration:none;font-weight:700} a.go:hover{text-decoration:underline}
+    .ck{font-size:.76rem;color:#e6edf6;max-width:360px;white-space:normal}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Master Task</h1>
+  <div class="sub">Every open job of the bot in one place: what is done, what is left, who does it (bot / you / Claude), when to check it and which page shows it. The <b>Live check</b> column reads the bot's own data each time the page loads — a tick is yours, the check is the data. Tick a row when it is done (this PC or a phone on the same Wi-Fi). Read only — no orders.</div>
+  <div class="cards" id="cards"><div class="card"><span>loading…</span></div></div>
+  <div id="groups"></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const ist = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const hm = (iso) => iso ? new Date(Date.parse(iso) + 5.5 * 3600e3).toISOString().slice(11, 16) : '—';
+  const get = async (u) => { const r = await fetch(u, { cache: 'no-store' }); return r.json(); };
+  /* each check → { s: 'OK' | 'NO' | 'WAIT', t: text } — WAIT = not due yet / market shut */
+  const CHECKS = {
+    async newsReport() {
+      const d = ist(), j = await get('/api/news-report?day=' + d); if (!j.ok) return { s: 'NO', t: `no report for ${d} yet (built 05:40)` };
+      const r = j.report, i = r.inputs; if (!i) return { s: 'NO', t: `${d} report built by the old code (no News Panel)` };
+      return { s: i.panel > 0 ? 'OK' : 'NO', t: `${d}: ${r.counts.stocks} stocks · News Panel ${i.panel} items · full text ${i.withText}` };
+    },
+    async blastRecording() {
+      const j = await get('/api/blast-watch'), s = j.status;
+      if (!s.market) return { s: 'WAIT', t: `market shut — starts 09:15 on ${esc(s.nextSession || 'the next trading day')} · ${s.contractsWatched} contracts now` };
+      return { s: s.minutesRecorded > 0 && !s.lastError ? 'OK' : 'NO', t: `${s.minutesRecorded} minutes today · ${(s.bytesToday / 1e6).toFixed(1)} MB${s.lastError ? ' · ' + s.lastError : ''}` };
+    },
+    async blastExpiry() {
+      const j = await get('/api/blast-watch'), s = j.status, te = s.sessionsToExpiry;
+      return { s: te != null && te <= 4 ? (j.alerts.length ? 'OK' : 'WAIT') : 'WAIT', t: `expiry ${esc(s.expiry || '—')} · ${te == null ? '?' : te} session(s) left · ${j.alerts.length} alert(s) today` };
+    },
+    async blastHours() {
+      const j = await get('/api/blast-watch'), n = j.hours.days.length;
+      return { s: n ? 'OK' : 'WAIT', t: n ? `${n} day(s) recorded · last ${esc(j.hours.days[0].day)}: ${j.hours.days[0].reached3x} contracts 3x` : 'no day recorded yet (first one after 15:35 on a trading day)' };
+    },
+    async feedsHealthy() {
+      const j = await get('/api/data-panel'), iss = (j.issues || []).filter((x) => x.sev !== 'info'), hi = iss.filter((x) => x.sev === 'high');
+      const t = (hi.length ? hi : iss).slice(0, 2).map((x) => `${x.source}: ${x.what}`).join(' · ');
+      return { s: hi.length ? 'NO' : 'OK', t: hi.length ? `${hi.length} high issue(s) — ${esc(t)}` : iss.length ? `no high issue · ${esc(t)}` : 'no issue' };
+    },
+    async oiLive() {
+      const j = await get('/api/oi-panel?view=live'), L = j.live || {};
+      const c = L.counts || {}, n = ['LONG BUILD-UP', 'SHORT BUILD-UP', 'SHORT COVERING', 'LONG UNWINDING', 'NO CLEAR BUILD-UP'].reduce((a, k) => a + (c[k] || 0), 0);
+      return { s: n ? 'OK' : 'WAIT', t: n ? `live at ${hm(L.at && new Date(L.at).toISOString())} · ${n} stocks` : (L.error || L.note || 'fills during market hours') };
+    },
+    async btstPicks() {
+      const j = await get('/api/btst/picks'), f = j.picks || {}, p = f.picks || [], out = f.outcome && Object.keys(f.outcome).length;
+      return { s: !p.length ? 'WAIT' : out ? 'OK' : 'WAIT', t: f.day ? `${esc(f.day)}: ${p.length} pick(s) · exit ${esc(f.exitDay || '?')} · ${out ? 'outcome saved' : 'outcome after the exit day'}` : 'no picks saved yet' };
+    },
+    async newsPanel() {
+      const j = await get('/api/news-panel/sources'), S = j.sources || [], bad = S.filter((x) => x.state === 'FAIL' || x.state === 'LATE');
+      return { s: bad.length ? 'NO' : 'OK', t: `${S.length - bad.length} of ${S.length} sources OK${bad.length ? ' · ' + bad.map((x) => esc(x.name) + ' ' + x.state).join(', ') : ''}` };
+    },
+    async expiryRoll() {
+      const j = await get('/api/expiry-roll');
+      return { s: j.expiry && j.expiry > '2026-10-27' ? 'OK' : 'WAIT', t: `list expiry ${esc(j.expiry || '—')} · ${j.sessionsLeft == null ? '?' : j.sessionsLeft} session(s) left${j.lastError ? ' · ' + esc(j.lastError) : ''}` };
+    },
+    async amiV4() {
+      const s = await get('/api/ami-feed/status');
+      if (!s.writtenAt) return { s: 'NO', t: 'signals.json not found' };
+      return { s: s.v4 && s.writing ? 'OK' : s.v4 ? 'WAIT' : 'NO', t: `last write ${s.ageMin} min ago · build ${esc(String(s.build || '?').slice(0, 24))}${s.v4 ? '' : ' (old v3)'}` };
+    },
+    async telegramOn() {
+      const h = await get('/api/orb-scanner/health'), t = h.telegram || {};
+      return { s: t.enabled ? 'OK' : 'NO', t: t.enabled ? `on · ${t.sent} sent${t.failed ? ' · ' + t.failed + ' failed: ' + esc(t.lastError || '') : ''}` : `OFF — token ${t.tokenSet ? 'set' : 'NOT set'} · chat ${t.chatSet ? 'set' : 'NOT set'} · ${t.sent || 0} sent` };
+    },
+    async telegramChannels() {
+      const j = await get('/api/news-speed'), ch = (j.fast && j.fast.channels) || [];
+      return { s: ch.length ? 'OK' : 'NO', t: ch.length ? `${ch.length} channel(s): ${ch.slice(0, 4).map((c) => esc(c.name)).join(', ')}` : 'no channel saved yet' };
+    },
+  };
+  let V = null;
+  const dueCls = (t) => { if (!t.due || t.done) return ''; const d = ist(); return t.due < d ? 'late' : t.due === d ? 'soon' : ''; };
+  function draw() {
+    const open = V.tasks.filter((t) => !t.done), d = ist();
+    const dueNow = open.filter((t) => t.due && t.due <= d).length, yours = open.filter((t) => t.by === 'owner').length;
+    $('cards').innerHTML = [
+      ['Open', open.length, 'jobs left', open.length ? 'hot' : 'good'],
+      ['Due today or late', dueNow, 'see the red / yellow dates', dueNow ? 'hot' : ''],
+      ['For you', yours, 'only you can do these', yours ? 'hot' : ''],
+      ['Done', V.counts.done, 'ticked or finished', 'good'],
+      ['Next expiry week', '21–27 Oct', 'most 5x / 26x come then', ''],
+    ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
+    $('groups').innerHTML = V.groups.map(([g, name]) => {
+      const rows = V.tasks.filter((t) => t.group === g); if (!rows.length) return '';
+      return `<h2>${esc(name)} <span class="cnt">${rows.filter((t) => !t.done).length} open · ${rows.length} total</span></h2>
+      <div class="tw"><table class="sortable" id="g-${g}"><thead><tr><th>Done</th><th>Task</th><th>Who</th><th>Due</th><th>Live check</th><th>Page</th><th>How to check</th></tr></thead><tbody>${rows.map((t) => `<tr class="${t.done ? 'done' : ''}" data-id="${esc(t.id)}">
+        <td><input type="checkbox" ${t.done ? 'checked' : ''} data-id="${esc(t.id)}" title="tick when done"></td>
+        <td class="t">${esc(t.title)}${t.note ? `<div class="ck">note: ${esc(t.note)}</div>` : ''}</td>
+        <td class="nw by-${esc(t.by)}">${t.by === 'bot' ? 'Bot' : t.by === 'owner' ? 'You' : 'Claude'}</td>
+        <td class="nw ${dueCls(t)}">${esc(t.done ? (t.doneAt || '✔') : (t.due || '—'))}</td>
+        <td class="nw" id="ck-${esc(t.id)}">${t.check && !t.done ? '<span class="b WAIT">…</span>' : t.check ? '<span class="b MAN">done</span>' : '<span class="b MAN">by hand</span>'}</td>
+        <td class="nw">${t.page ? `<a class="go" href="${esc(t.page)}">open ›</a>` : '—'}</td>
+        <td class="how">${esc(t.how || '')}</td></tr>`).join('')}</tbody></table></div>`;
+    }).join('');
+    for (const t of V.tasks) if (t.check && !t.done && CHECKS[t.check]) {
+      CHECKS[t.check]().then((r) => { const el = $('ck-' + t.id); if (el) el.innerHTML = `<span class="b ${r.s}">${r.s === 'OK' ? 'OK' : r.s === 'NO' ? 'NOT YET' : 'WAIT'}</span> <span class="ck">${r.t}</span>`; })
+        .catch(() => { const el = $('ck-' + t.id); if (el) el.innerHTML = '<span class="b WAIT">?</span> <span class="ck">could not read the page\'s data</span>'; });
+    }
+  }
+  async function load() {
+    try { V = await get('/api/master-task'); } catch (_) { $('cards').innerHTML = '<div class="card hot"><span>bot not reachable</span></div>'; return; }
+    if (!V.ok) { $('cards').innerHTML = `<div class="card hot"><span>${esc(V.error)}</span></div>`; return; }
+    draw();
+  }
+  document.addEventListener('change', async (e) => {
+    const cb = e.target; if (!cb.matches || !cb.matches('input[type=checkbox][data-id]')) return;
+    try {
+      const r = await (await fetch('/api/master-task/set', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cb.dataset.id, done: cb.checked }) })).json();
+      if (!r.ok) { cb.checked = !cb.checked; alert(r.error || 'not saved'); return; }
+    } catch (_) { cb.checked = !cb.checked; return; }
+    load();
+  });
+  load(); setInterval(load, 120000);
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>

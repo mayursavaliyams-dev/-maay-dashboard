@@ -12,31 +12,30 @@
       margin: 0;
       min-height: 100vh;
       font-family: "Segoe UI", Tahoma, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at top left, rgba(245, 158, 11, 0.16), transparent 28%),
+      color:var(--text);
+      background:radial-gradient(circle at top left, rgba(245, 158, 11, 0.16), transparent 28%),
         radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 24%),
-        linear-gradient(180deg, #09111d 0%, #111827 100%);
+        linear-gradient(180deg, var(--panel) 0%, var(--panel) 100%);
       padding: 24px;
     }
     .shell { max-width: 1180px; margin: 0 auto; }
     .hero {
       display: flex; justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap;
-      margin-bottom: 18px; padding: 18px 20px; border: 1px solid #243041; border-radius: 18px;
-      background: rgba(9, 17, 29, 0.78); backdrop-filter: blur(10px);
+      margin-bottom: 18px; padding: 18px 20px; border:1px solid var(--line); border-radius: 18px;
+      background:var(--panel); backdrop-filter: blur(10px);
     }
-    .eyebrow { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.16em; color: #94a3b8; }
-    .title { margin-top: 8px; font-size: 2rem; font-weight: 800; color: #f8fafc; }
+    .eyebrow { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.16em; color:var(--muted); }
+    .title { margin-top: 8px; font-size: 2rem; font-weight: 800; color:var(--text); }
     .meta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .pill {
-      padding: 7px 12px; border-radius: 999px; background: #0f172a; border: 1px solid #243041;
-      color: #cbd5e1; font-size: 0.84rem;
+      padding: 7px 12px; border-radius: 999px; background:var(--panel); border:1px solid var(--line);
+      color:var(--text); font-size: 0.84rem;
     }
-    .muted { color: #94a3b8; }
+    .muted { color:var(--muted); }
     .stack { display: grid; gap: 16px; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .card {
-      border: 1px solid #243041; border-radius: 18px; padding: 18px; background: rgba(15, 23, 42, 0.82);
+      border:1px solid var(--line); border-radius: 18px; padding: 18px; background:var(--panel);
       box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
     }
     .card.ce { border-color: rgba(16, 185, 129, 0.35); }
@@ -44,59 +43,59 @@
     .card.focus { box-shadow: 0 0 0 1px #f8fafc inset, 0 22px 40px rgba(0, 0, 0, 0.26); }
     .card-hdr { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
     .card-title { font-size: 1.05rem; font-weight: 800; }
-    .card-title.ce { color: #6ee7b7; }
-    .card-title.pe { color: #fca5a5; }
+    .card-title.ce { color:var(--gain); }
+    .card-title.pe { color:var(--loss); }
     .ltp { margin-top: 14px; font-size: 2rem; font-weight: 800; }
     .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
     .stat {
-      background: #0b1220; border: 1px solid #1f2937; border-radius: 14px; padding: 12px;
+      background:var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 12px;
     }
-    .stat label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: #94a3b8; }
+    .stat label { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color:var(--muted); }
     .stat strong { display: block; margin-top: 8px; font-size: 1.15rem; }
-    .stat span { display: block; margin-top: 4px; font-size: 0.84rem; color: #9ca3af; }
+    .stat span { display: block; margin-top: 4px; font-size: 0.84rem; color:var(--muted); }
     .chart-card {
-      border: 1px solid #243041; border-radius: 18px; padding: 18px; background: rgba(15, 23, 42, 0.82);
+      border:1px solid var(--line); border-radius: 18px; padding: 18px; background:var(--panel);
       box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
     }
     .chart-head {
       display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap;
       margin-bottom: 12px;
     }
-    .chart-title { font-size: 1.02rem; font-weight: 800; color: #f8fafc; }
-    .chart-subtitle { font-size: 0.84rem; color: #94a3b8; }
+    .chart-title { font-size: 1.02rem; font-weight: 800; color:var(--text); }
+    .chart-subtitle { font-size: 0.84rem; color:var(--muted); }
     .chart-wrap {
-      position: relative; overflow: hidden; border-radius: 16px; border: 1px solid #1f2937;
-      background: linear-gradient(180deg, rgba(7, 13, 24, 0.95) 0%, rgba(14, 22, 36, 0.95) 100%);
+      position: relative; overflow: hidden; border-radius: 16px; border:1px solid var(--line);
+      background:linear-gradient(180deg, var(--panel) 0%, var(--panel) 100%);
       padding: 14px;
     }
     .chart-svg { width: 100%; height: 360px; display: block; }
-    .scseg { display:inline-flex; gap:3px; background:#0b1220; border:1px solid #243041; border-radius:9px; padding:3px; }
-    .scseg button { background:none; border:0; color:#9fb0c8; font-size:0.72rem; font-weight:800; padding:4px 11px; border-radius:6px; cursor:pointer; }
-    .scseg button.on { background:rgba(122,162,255,.2); color:#cfe0ff; }
-    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; color: #cbd5e1; }
+    .scseg { display:inline-flex; gap:3px; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:3px; }
+    .scseg button { background:none; border:0; color:var(--muted); font-size:0.72rem; font-weight:800; padding:4px 11px; border-radius:6px; cursor:pointer; }
+    .scseg button.on { background:rgba(122,162,255,.2); color:var(--blue); }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; color:var(--text); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-swatch { width: 10px; height: 10px; border-radius: 999px; }
-    .legend-swatch.ce { background: #34d399; }
-    .legend-swatch.pe { background: #f87171; }
-    .legend-swatch.low { background: #60a5fa; }
-    .legend-swatch.high { background: #fbbf24; }
+    .legend-swatch.ce { background:var(--gain); }
+    .legend-swatch.pe { background:var(--loss); }
+    .legend-swatch.low { background:var(--blue); }
+    .legend-swatch.high { background:var(--warn); }
     .timeline { margin-top: 18px; display: grid; gap: 10px; }
     .timeline-block {
-      background: #0b1220; border: 1px solid #1f2937; border-radius: 14px; padding: 12px;
+      background:var(--panel); border:1px solid var(--line); border-radius: 14px; padding: 12px;
     }
     .timeline-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-    .timeline-title.low { color: #93c5fd; }
-    .timeline-title.high { color: #fcd34d; }
-    .timeline-title.live { color: #6ee7b7; }
+    .timeline-title.low { color:var(--blue); }
+    .timeline-title.high { color:var(--warn); }
+    .timeline-title.live { color:var(--gain); }
     .list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
     .list li {
-      display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; color: #dbe4ef;
-      padding: 8px 10px; border-radius: 10px; background: var(--panel2);
+      display: flex; justify-content: space-between; gap: 12px; font-size: 0.92rem; color:var(--text);
+      padding: 8px 10px; border-radius: 10px; background:var(--panel2);
     }
-    .empty { margin-top: 10px; color: #64748b; font-size: 0.9rem; }
+    .empty { margin-top: 10px; color:var(--muted); font-size: 0.9rem; }
     .error {
-      border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(127, 29, 29, 0.22);
-      color: #fecaca; border-radius: 14px; padding: 14px; margin-top: 18px;
+      border:1px solid rgba(239, 68, 68, 0.4); background:rgba(127, 29, 29, 0.22);
+      color:var(--loss); border-radius: 14px; padding: 14px; margin-top: 18px;
     }
     @media (max-width: 900px) {
       body { padding: 16px; }
@@ -112,9 +111,9 @@
   @media (min-width:2560px){ .shell{ max-width:2800px; } }
 </style>
 </head>
-<body>
+<body  data-workspace="options">
   <div class="shell">
-    
+
     <section class="hero">
       <div>
         <div class="eyebrow">Option Strike Details</div>
@@ -145,8 +144,8 @@
             </div>
           </div>
         </div>
-        <div id="strikeCandle" style="height:420px;margin-top:12px;border:1px solid #1f2937;border-radius:12px;background:#0b1220"></div>
-        <div id="scEmpty" style="display:none;padding:26px;text-align:center;color:#94a3b8;font-size:0.9rem"></div>
+        <div id="strikeCandle" style="height:420px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"></div>
+        <div id="scEmpty" style="display:none;padding:26px;text-align:center;color:var(--muted);font-size:0.9rem"></div>
       </article>
 
       <article class="chart-card">
@@ -179,6 +178,7 @@
   </div>
 
   <script>
+const historyColor = token => getComputedStyle(document.documentElement).getPropertyValue(token).trim();
     const params = new URLSearchParams(location.search);
     const INST = (params.get('inst') || 'NIFTY').toUpperCase();
     let STRIKE = parseInt(params.get('strike') || '0', 10);
@@ -224,20 +224,20 @@
       if (!entries || !entries.length) return '<div class="empty">No record yet</div>';
       const rows = [...entries].reverse();
       const arrow = kind === 'high' ? '▲' : '▼';
-      const col   = kind === 'high' ? '#fcd34d' : '#93c5fd';
+      const col   = kind === 'high' ? historyColor('--warn') : historyColor('--blue');
       return `<ul class="list" style="max-height:340px;overflow-y:auto;">${rows.map((e, i) => {
         const prev = rows[i + 1];
         let deltaHtml = '';
         if (prev && Number.isFinite(e.price) && Number.isFinite(prev.price)) {
           const d = +(e.price - prev.price).toFixed(2);
-          const dc = d >= 0 ? '#34d399' : '#f87171';
+          const dc = d >= 0 ? historyColor('--gain') : historyColor('--loss');
           deltaHtml = `<span style="color:${dc};font-size:0.78rem;min-width:54px;text-align:right">${d >= 0 ? '+' : ''}${d}</span>`;
         }
         return `<li>
           <span style="color:${col};font-weight:700;min-width:18px">${arrow}</span>
           <strong style="flex:1">₹${fmtPrice(e.price)}</strong>
           ${deltaHtml}
-          <span style="color:#94a3b8;min-width:88px;text-align:right">${fmtHms(e.time)}</span>
+          <span style="color:var(--muted);min-width:88px;text-align:right">${fmtHms(e.time)}</span>
         </li>`;
       }).join('')}</ul>`;
     }
@@ -245,20 +245,20 @@
       if (!entries || !entries.length) return '<div class="empty">Waiting for live price changes</div>';
       // Show all ticks from session start, newest first
       const rows = [...entries].reverse();
-      const col = type === 'CE' ? '#6ee7b7' : '#fca5a5';
+      const col = type === 'CE' ? historyColor('--gain') : historyColor('--loss');
       return `<ul class="list" id="tickList-${type}" style="max-height:340px;overflow-y:auto;">${rows.map((e, i) => {
         const prev = rows[i + 1];
         let deltaHtml = '';
         if (prev && Number.isFinite(e.price) && Number.isFinite(prev.price)) {
           const d = +(e.price - prev.price).toFixed(2);
-          const dc = d >= 0 ? '#34d399' : '#f87171';
+          const dc = d >= 0 ? historyColor('--gain') : historyColor('--loss');
           deltaHtml = `<span style="color:${dc};font-size:0.78rem;min-width:54px;text-align:right">${d >= 0 ? '+' : ''}${d}</span>`;
         }
         return `<li>
           <span style="color:${col};font-weight:700;min-width:18px">●</span>
           <strong style="flex:1">₹${fmtPrice(e.price)}</strong>
           ${deltaHtml}
-          <span style="color:#94a3b8;min-width:88px;text-align:right">${fmtHms(e.time)}</span>
+          <span style="color:var(--muted);min-width:88px;text-align:right">${fmtHms(e.time)}</span>
         </li>`;
       }).join('')}</ul>`;
     }
@@ -317,13 +317,13 @@
     }
     function renderChart(data) {
       const svg = document.getElementById('strikeChart');
-      const ce = normalizeSeries(data.ce, 'CE', '#34d399');
-      const pe = normalizeSeries(data.pe, 'PE', '#f87171');
+      const ce = normalizeSeries(data.ce, 'CE', historyColor('--gain'));
+      const pe = normalizeSeries(data.pe, 'PE', historyColor('--loss'));
       const allTimes = [...ce.lowSeries, ...ce.highSeries, ...pe.lowSeries, ...pe.highSeries].map(entry => entry.time);
       const allPrices = [...ce.lowSeries, ...ce.highSeries, ...pe.lowSeries, ...pe.highSeries].map(entry => entry.price);
 
       if (!allTimes.length || !allPrices.length) {
-        svg.innerHTML = `<text x="50%" y="50%" fill="#64748b" font-size="18" text-anchor="middle">No strike chart data yet</text>`;
+        svg.innerHTML = `<text x="50%" y="50%" fill="var(--muted)" font-size="18" text-anchor="middle">No strike chart data yet</text>`;
         return;
       }
 
@@ -352,15 +352,15 @@
       const xTicks = Array.from({ length: 5 }, (_, i) => tMin + ((tMax - tMin) / 4) * i);
 
       const series = [
-        { label: 'CE Low', points: ce.lowSeries, stroke: '#60a5fa', dash: '6 4' },
-        { label: 'CE High', points: ce.highSeries, stroke: '#34d399', dash: '' },
-        { label: 'PE Low', points: pe.lowSeries, stroke: '#93c5fd', dash: '6 4' },
-        { label: 'PE High', points: pe.highSeries, stroke: '#f87171', dash: '' }
+        { label: 'CE Low', points: ce.lowSeries, stroke: historyColor('--blue'), dash: '6 4' },
+        { label: 'CE High', points: ce.highSeries, stroke: historyColor('--gain'), dash: '' },
+        { label: 'PE Low', points: pe.lowSeries, stroke: historyColor('--blue'), dash: '6 4' },
+        { label: 'PE High', points: pe.highSeries, stroke: historyColor('--loss'), dash: '' }
       ].filter(entry => entry.points.length);
 
       const circles = series.flatMap(entry => entry.points.map(point => {
         const radius = point.kind === 'ltp' ? 5.5 : 4;
-        const fill = point.kind === 'ltp' ? entry.stroke : '#0b1220';
+        const fill = point.kind === 'ltp' ? entry.stroke : historyColor('--panel');
         return `<circle cx="${xScale(point.ts).toFixed(2)}" cy="${yScale(point.price).toFixed(2)}" r="${radius}" fill="${fill}" stroke="${entry.stroke}" stroke-width="2">
           <title>${entry.label} | ${fmtPrice(point.price)} | ${fmtHms(point.time)}</title>
         </circle>`;
@@ -390,11 +390,11 @@
         const bx = xScale(s.buy.ts), by = yScale(s.buy.price), sx = xScale(s.sell.ts), sy = yScale(s.sell.price);
         return `
           <g>
-            <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.7"></line>
-            <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="#0b1220" stroke="#22c55e" stroke-width="2.5"></circle>
-            <text x="${bx.toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="#22c55e" font-size="11" font-weight="700" text-anchor="middle">BUY ${s.tag}</text>
-            <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="#0b1220" stroke="#ef4444" stroke-width="2.5"></circle>
-            <text x="${sx.toFixed(1)}" y="${(sy - 12).toFixed(1)}" fill="#ef4444" font-size="11" font-weight="700" text-anchor="middle">SELL ${s.tag}</text>
+            <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.7"></line>
+            <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="var(--panel)" stroke="var(--gain)" stroke-width="2.5"></circle>
+            <text x="${bx.toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="var(--gain)" font-size="11" font-weight="700" text-anchor="middle">BUY ${s.tag}</text>
+            <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="var(--panel)" stroke="var(--loss)" stroke-width="2.5"></circle>
+            <text x="${sx.toFixed(1)}" y="${(sy - 12).toFixed(1)}" fill="var(--loss)" font-size="11" font-weight="700" text-anchor="middle">SELL ${s.tag}</text>
           </g>`;
       }).join('');
 
@@ -406,13 +406,13 @@
         ${yTicks.map(price => `
           <g>
             <line x1="${pad.left}" y1="${yScale(price).toFixed(2)}" x2="${width - pad.right}" y2="${yScale(price).toFixed(2)}" stroke="rgba(148, 163, 184, 0.14)" stroke-width="1"></line>
-            <text x="${pad.left - 12}" y="${(yScale(price) + 4).toFixed(2)}" fill="#94a3b8" font-size="12" text-anchor="end">${fmtPrice(price)}</text>
+            <text x="${pad.left - 12}" y="${(yScale(price) + 4).toFixed(2)}" fill="var(--muted)" font-size="12" text-anchor="end">${fmtPrice(price)}</text>
           </g>
         `).join('')}
         ${xTicks.map((ts, i) => `
           <g>
             <line x1="${xScale(ts).toFixed(2)}" y1="${pad.top}" x2="${xScale(ts).toFixed(2)}" y2="${height - pad.bottom}" stroke="rgba(148, 163, 184, 0.08)" stroke-width="1"></line>
-            <text x="${xScale(ts).toFixed(2)}" y="${height - 14}" fill="#94a3b8" font-size="12" text-anchor="${i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle'}">${_tsLabel(ts)}</text>
+            <text x="${xScale(ts).toFixed(2)}" y="${height - 14}" fill="var(--muted)" font-size="12" text-anchor="${i === 0 ? 'start' : i === xTicks.length - 1 ? 'end' : 'middle'}">${_tsLabel(ts)}</text>
           </g>
         `).join('')}
         ${series.map(entry => `
@@ -427,19 +427,19 @@
       const box = document.getElementById('bsBox');
       if (!box) return;
       const card = (s, label, color) => {
-        if (!s) return `<div style="background:rgba(15,26,44,.6);border:1px solid rgba(120,140,170,.18);border-radius:12px;padding:14px"><div style="font-size:11px;letter-spacing:1px;color:#64748b;text-transform:uppercase">${label} — Buy Low / Sell High</div><div style="color:#64748b;font-size:12px;margin-top:8px">No record data yet</div></div>`;
+        if (!s) return `<div style="background:var(--panel);border:1px solid rgba(120,140,170,.18);border-radius:12px;padding:14px"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase">${label} — Buy Low / Sell High</div><div style="color:var(--muted);font-size:12px;margin-top:8px">No record data yet</div></div>`;
         const profit = s.gainPct >= 0;
-        return `<div style="background:rgba(15,26,44,.6);border:1px solid ${profit ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'};border-radius:12px;padding:14px;font-family:'IBM Plex Mono',monospace">
+        return `<div style="background:var(--panel);border:1px solid ${profit ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'};border-radius:12px;padding:14px;font-family:'IBM Plex Mono',monospace">
           <div style="font-size:11px;letter-spacing:1px;color:${color};text-transform:uppercase;font-weight:700">${label} — Buy Low → Sell High</div>
           <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px">
-            <span><span style="color:#22c55e">BUY</span> ₹${fmtPrice(s.buy.price)} <span style="color:#64748b;font-size:10px">@${s.buy.time}</span></span>
-            <span><span style="color:#ef4444">SELL</span> ₹${fmtPrice(s.sell.price)} <span style="color:#64748b;font-size:10px">@${s.sell.time}</span></span>
+            <span><span style="color:var(--gain)">BUY</span> ₹${fmtPrice(s.buy.price)} <span style="color:var(--muted);font-size:10px">@${s.buy.time}</span></span>
+            <span><span style="color:var(--loss)">SELL</span> ₹${fmtPrice(s.sell.price)} <span style="color:var(--muted);font-size:10px">@${s.sell.time}</span></span>
           </div>
-          <div style="margin-top:10px;font-size:22px;font-weight:700;color:${profit ? '#22c55e' : '#ef4444'}">${profit ? '+' : ''}${s.gainPct.toFixed(1)}%</div>
-          <div style="font-size:10px;color:#64748b">max capture if bought the session low and sold the high after it</div>
+          <div style="margin-top:10px;font-size:22px;font-weight:700;color:${profit ? historyColor('--gain') : historyColor('--loss')}">${profit ? '+' : ''}${s.gainPct.toFixed(1)}%</div>
+          <div style="font-size:10px;color:var(--muted)">max capture if bought the session low and sold the high after it</div>
         </div>`;
       };
-      box.innerHTML = card(ceBS, 'CE', '#34d399') + card(peBS, 'PE', '#f87171');
+      box.innerHTML = card(ceBS, 'CE', historyColor('--gain')) + card(peBS, 'PE', historyColor('--loss'));
     }
     function renderCard(type, leg) {
       const card = document.getElementById(type.toLowerCase() + 'Card');
@@ -616,22 +616,22 @@
     scSeg('scTf', v => { SC_TF = +v; scLoad(true); });
 
     function scBuild(d) {
-      const col = SC_TYPE === 'CE' ? '#22d39a' : '#f7567c';
+      const col = SC_TYPE === 'CE' ? historyColor('--gain') : historyColor('--loss');
       scChart = Highcharts.stockChart('strikeCandle', {
         chart: { backgroundColor: 'transparent', style: { fontFamily: 'inherit' } },
         time: { timezone: 'Asia/Kolkata', timezoneOffset: -330 },
         rangeSelector: { enabled: false }, scrollbar: { enabled: false }, credits: { enabled: false },
         navigator: { enabled: true, height: 26, maskFill: 'rgba(122,162,255,.08)' },
-        xAxis: { lineColor: '#243041', tickColor: '#243041', labels: { style: { color: '#94a3b8', fontSize: '10px' } } },
-        yAxis: [{ labels: { style: { color: '#94a3b8', fontSize: '10px' }, align: 'left', x: 4 }, gridLineColor: '#141d2e', opposite: true }],
-        tooltip: { backgroundColor: '#0e1726', borderColor: '#243041', style: { color: '#e6edf6', fontSize: '11px' }, shared: true },
-        legend: { enabled: true, itemStyle: { color: '#9fb0c8', fontSize: '10px' }, itemHoverStyle: { color: '#fff' } },
+        xAxis: { lineColor: historyColor('--line'), tickColor: historyColor('--line'), labels: { style: { color: historyColor('--muted'), fontSize: '10px' } } },
+        yAxis: [{ labels: { style: { color: historyColor('--muted'), fontSize: '10px' }, align: 'left', x: 4 }, gridLineColor: historyColor('--line'), opposite: true }],
+        tooltip: { backgroundColor: historyColor('--panel'), borderColor: historyColor('--line'), style: { color: historyColor('--text'), fontSize: '11px' }, shared: true },
+        legend: { enabled: true, itemStyle: { color: historyColor('--muted'), fontSize: '10px' }, itemHoverStyle: { color: historyColor('--text') } },
         series: [
           { type: 'candlestick', id: 'prem', name: `${d.strike} ${SC_TYPE}`, data: d.candles,
-            color: '#f7567c', lineColor: '#f7567c', upColor: '#22d39a', upLineColor: '#22d39a',
+            color: historyColor('--loss'), lineColor: historyColor('--loss'), upColor: historyColor('--gain'), upLineColor: historyColor('--gain'),
             dataGrouping: { enabled: false }, showInLegend: false },
-          { type: 'line', name: 'EMA 9', data: d.ema9, color: '#fcd34d', lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
-          { type: 'line', name: 'EMA 21', data: d.ema21, color: '#7aa2ff', lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
+          { type: 'line', name: 'EMA 9', data: d.ema9, color: historyColor('--warn'), lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
+          { type: 'line', name: 'EMA 21', data: d.ema21, color: historyColor('--blue'), lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },
         ],
       });
     }
@@ -664,7 +664,7 @@
     scLoad(true);
     setInterval(() => scLoad(false), 5000);
   </script>
-<script src="/js/rail.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

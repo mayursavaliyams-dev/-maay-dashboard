@@ -1,0 +1,201 @@
+{
+  "_about": "EMA 9/21 CE/PE scanner — every threshold lives here. Code reads it through ema-scanner/config.js, which refuses to start on a missing or wrong-typed key rather than fall back to a number hidden in code. Steps 3-6 add their own sections; Step 2 owns session, timeframes, candles, warmup, indicators, orb, verify and stale; Step 3 owns signals, score and gates; Step 4 option and sizing; Step 5 live; Step 6 paper, measure and report.",
+  "version": 1,
+  "history": {
+    "priorDaysSource": "upstox",
+    "upstoxAuthRetryMin": 30,
+    "_about": "Where the warm-up reads the days BEFORE today: 'upstox' (the separate Upstox account, read-only UPSTOX_ACCESS_TOKEN) or 'dhan'. Today's bars always come from Dhan. Any Upstox failure (no token, unmapped instrument, refused call, empty reply) reads the whole range from Dhan as before. After a 401 (expired token) Upstox is not asked again for upstoxAuthRetryMin minutes. Upstox's equity bars from 15:15 are cut so the series matches Dhan's (ends 15:14). /api/ema-scanner/verify-sources compares the two vendors minute by minute."
+  },
+  "session": {
+    "tzOffsetMin": 330,
+    "openHHMM": "09:15",
+    "closeHHMM": "15:30",
+    "equityIntradayEndHHMM": "15:15",
+    "_equityIntradayEnd": "Measured in dhan-history.js header (2026-09-25): Dhan's equity intraday series ends at 15:14. Index series is complete to 15:29."
+  },
+  "timeframes": {
+    "signalMin": [
+      3,
+      5,
+      15
+    ],
+    "trendMin": 15,
+    "_note": "Every timeframe must divide the 375-minute session exactly so the last bar is not a stub: 3, 5 and 15 all do."
+  },
+  "candles": {
+    "finalizeLagSec": 5,
+    "maxBars1mPerSymbol": 2250,
+    "maxBarsPerTf": 400,
+    "_finalizeLagSec": "A bar ending at 09:18:00 is treated as closed from 09:18:05. The REST 1-min bar for 09:17 can still be revised in the first seconds after the minute ends.",
+    "_maxBars1mPerSymbol": "About 6 equity sessions of 1-min bars (6 x 360 + margin). Older WHOLE days are folded into their 3/5/15 bars and the 1-min bars dropped.",
+    "_maxBarsPerTf": "Closed 3/5/15-min bars kept per symbol after their 1-min bars are gone. Must be >= warmup.minBars; 400 leaves room for EMA50 and a day of margin."
+  },
+  "warmup": {
+    "minBars": 200,
+    "dailyBars": 200,
+    "calendarDaysPerTradingDay": 1.6,
+    "_minBars": "No indicator value is shown for a timeframe until it has this many CLOSED bars. After 200 bars the seed keeps a weight of about 5e-9 in EMA21 but 3e-4 in EMA50 — so EMA9/21 do not depend on the seed choice, while EMA50 can still differ by a few paise between seed=sma and seed=first."
+  },
+  "indicators": {
+    "emaFast": 9,
+    "emaSlow": 21,
+    "emaTrend": 50,
+    "emaSeed": "sma",
+    "rsiPeriod": 14,
+    "atrPeriod": 14,
+    "adxDiPeriod": 14,
+    "adxSmoothing": 14,
+    "supertrendAtrPeriod": 10,
+    "supertrendFactor": 3,
+    "chopPeriod": 14,
+    "volAvgPeriod": 20,
+    "vwapSource": "hlc3",
+    "_emaSeed": "'sma' = TradingView ta.ema (seeded with the SMA of the first N closes). 'first' = seeded with the first close, as server.js _emaSeries does. Only these two are accepted."
+  },
+  "orb": {
+    "startHHMM": "09:15",
+    "endHHMM": "09:18",
+    "_note": "Information flag only in Step 2. Same window as orb-scanner.js."
+  },
+  "verify": {
+    "compareTfMin": [
+      5,
+      15
+    ],
+    "ohlcMatchMinPct": 99,
+    "volumeTolPct": 2,
+    "priceTolAbs": 0.001,
+    "indicatorTolPct": 0.1,
+    "_compareTfMin": "Dhan's intraday endpoint serves 5 and 15 minute bars itself, so bars we build from 1-min can be compared with Dhan's own. 3-minute has no Dhan reference and is checked by the 5/15 result plus the replay test.",
+    "_priceTolAbs": "Prices are compared after rounding to paise; the tolerance only absorbs float noise, never a tick."
+  },
+  "stale": {
+    "quoteMaxAgeSec": 30,
+    "candleMaxAgeSec": 90
+  },
+  "signals": {
+    "crossMinGapAtr": 0.05,
+    "whipsawBars": 6,
+    "cooldownBars": 3,
+    "maxPerSymbolPerDay": 4,
+    "_crossMinGapAtr": "A cross counts only if, on the closing bar, |EMA9 - EMA21| >= this x ATR14 of the same timeframe. Filters crosses where the two lines only touch.",
+    "_whipsawBars": "Blocked if the OPPOSITE cross happened within this many closed bars before.",
+    "_cooldownBars": "After a signal on a symbol+timeframe, the same-direction cross is not repeated for this many bars."
+  },
+  "score": {
+    "weights": {
+      "trend15": 20,
+      "dailyTrend": 10,
+      "adx": 15,
+      "supertrend": 15,
+      "vwap": 15,
+      "rsi": 10,
+      "relVol": 10,
+      "chop": 5
+    },
+    "adxMin": 20,
+    "rsiCe": [
+      50,
+      70
+    ],
+    "rsiPe": [
+      30,
+      50
+    ],
+    "relVolMin": 1.5,
+    "chopTrendMax": 61.8,
+    "eligibleMin": 60,
+    "minCoveragePct": 70,
+    "_about": "0-100 score = points earned / weight of the components that HAVE data. A component with no data earns nothing and is removed from the denominator; coverage (share of weight with data) is shown and gated. News and futures OI are shown BESIDE the score, never inside it."
+  },
+  "gates": {
+    "firstSignalHHMM": "09:30",
+    "lastSignalHHMM": "14:45",
+    "squareOffHHMM": "15:15",
+    "adxHardMin": 15,
+    "chopHardMax": 61.8,
+    "banListUnknown": "block",
+    "eventDayUnknown": "block",
+    "blockEventDay": true,
+    "_firstSignalHHMM": "Gate applies to the bar's CLOSE time. Before 09:30 the opening range is still forming.",
+    "_unknown": "'block' = a gate whose input is missing reads as closed (ADR-003 doctrine: a brake whose state is unknown reads ON). 'warn' = let it through, marked UNKNOWN."
+  },
+  "context": {
+    "futOiUnitVerified": false,
+    "futOiLookbackMin": 15,
+    "_futOi": "Futures OI build-up is information only until its unit (shares vs contracts, THE-ONE-DOCUMENT F4) is measured. Flip to true only after that measurement."
+  },
+  "option": {
+    "strikeMode": "ATM",
+    "rollIfDaysLeft": 2,
+    "maxSpreadPct": 5,
+    "minVolContracts": 500,
+    "volumeUnit": "shares",
+    "volumeUnitVerified": false,
+    "minPremium": 1,
+    "ivMaxAgeMin": 20,
+    "volProRata": true,
+    "volProRataMinPct": 10,
+    "_volProRata": "Volume is the day's volume SO FAR, so a fixed 500-contract floor fails every contract in the first hours. With volProRata the floor is minVolContracts x the share of the session that has passed (never below volProRataMinPct %): at 12:15 (48% of the session) it is 240 contracts.",
+    "_strikeMode": "ATM | 1ITM | 1OTM, from the strikes Dhan's contract master lists for that expiry — never a computed strike.",
+    "_volumeUnit": "Dhan option volume is believed to be in SHARES (docs/181 §3), so contracts = volume / lot. Unmeasured (D9): every pick says so until volumeUnitVerified is true.",
+    "_ivMaxAgeMin": "IV comes from the bot's own chain sweep (StockOptionsStore). Older than this → shown as '—', never reused as current."
+  },
+  "sizing": {
+    "capitalPerTrade": 25000,
+    "maxLots": 2,
+    "slPct": 30,
+    "tgtPct": 60,
+    "_about": "Paper sizing only. lots = min(maxLots, floor(capitalPerTrade / (ask x lot))). SL / target are on the option PREMIUM. 0 lots is reported, never rounded up."
+  },
+  "paper": {
+    "maxOpen": 5,
+    "onePerSymbol": true,
+    "exitOnOppositeCross": true,
+    "_fills": "Entry at the ASK, exits at the BID — what a real buyer would pay and get. No bid/ask → no paper entry; an exit without a bid uses LTP and is marked estimated."
+  },
+  "live": {
+    "enabled": true,
+    "pollSec": 2,
+    "exactReadsPerBar": 20,
+    "nearCrossAtr": 0.5,
+    "indices": [
+      "NIFTY",
+      "BANKNIFTY",
+      "FINNIFTY",
+      "MIDCPNIFTY",
+      "SENSEX"
+    ],
+    "_indices": "Index names dhan-history resolves (IDX_I). SENSEX options are on BSE: the contract's segment comes from the scrip master, never assumed.",
+    "reportHHMM": "15:40",
+    "sseHeartbeatSec": 20,
+    "boardSec": 30,
+    "backoffSec": 30,
+    "_backoffSec": "After Dhan answers a quote call with 429 / 805 'Too many requests', the scanner makes NO quote call for this many seconds. Dhan warns that repeated 805s can block the user; the scanner backs off instead of adding to the pile.",
+    "_boardSec": "The all-stocks board (EMA side on every timeframe + ATM CE/PE for every symbol) is rebuilt this often: no candle calls, one NSE_FNO quote call for all ATM legs.",
+    "_hybrid": "D1 hybrid: all symbols are sampled from the 10-s quote; only symbols whose EMA9/21 are within nearCrossAtr x ATR on the sampled bars get their EXACT Dhan 1-min re-read, and only those are evaluated. A sampled-only bar never produces a signal.",
+    "_exactReadsPerBar": "At the chart lane's 1.1 s, 20 reads = 22 s — well inside one 3-minute bar, leaving the lane to the rest of the bot."
+  },
+  "optionChart": {
+    "enabled": true,
+    "exactReadsPerBar": 10,
+    "minBars": 60,
+    "thinTodayPct": 50,
+    "warmCalendarDays": 5,
+    "repickSteps": 2,
+    "repickMin": 60,
+    "quoteSec": 20,
+    "_quoteSec": "The option legs (440 CE/PE contracts) are quoted every this many seconds, not on every 10-s stock poll: half the quote calls. The bar that decides a cross is still the exact Dhan 1-min re-read. The board and the option pick reuse these quotes instead of asking again.",
+    "indexOtmSteps": 1,
+    "_indexOtmSteps": "Index options only: besides the ATM CE and PE, the CE and PE this many listed strikes out of the money get their own premium chart and EMA cross alerts (0 = ATM only). Stocks stay ATM only.",
+    "_about": "EMA 9/21/50/200 on the ATM CE and PE premium charts of every symbol (current expiry). minBars: fewer closed bars on a timeframe → '—' (a new contract has little history). A cross is flagged 'thin' when the contract traded in fewer than thinTodayPct % of today's bars so far. exactReadsPerBar: Dhan 1-min re-reads of near-cross option legs per bar close (1.1 s each, on top of the stock re-reads).",
+    "_repick": "The CE/PE legs are fixed for the day once picked; a new ATM pair is taken only when the stock is more than repickSteps strikes away AND the legs are older than repickMin minutes. warmCalendarDays: one 5-day history window per leg (one Dhan call)."
+  },
+  "measure": {
+    "horizonBars": [
+      3,
+      6
+    ],
+    "_about": "For every cross (any state) the underlying's move N closed bars later is recorded, so the report can show whether ELIGIBLE crosses did better than BLOCKED ones. This is the measurement; it is not a claim."
+  }
+}
