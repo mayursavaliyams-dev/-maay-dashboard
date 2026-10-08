@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Move Watch · Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<!--
+  MOVE WATCH — which F&O stock may MOVE next session (docs/197).
+  Data: GET /api/move-watch (board) and /api/move-watch/:sym (one stock), both from
+  move-watch.js. Only lifts MEASURED in docs/193 are used; direction is NOT predicted.
+  Refresh: every 30 s in market hours (09:15-15:30 IST), every 5 min otherwise. Cells are
+  updated IN PLACE (rows keyed by symbol) so nothing flickers; bars animate by transform.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); } .dim{ color:var(--dim); }
+  .up{ color:var(--green); } .dn{ color:var(--red); }
+  u, .imp{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+
+  /* header */
+  .hd{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; letter-spacing:.2px; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .hd .upd{ margin-left:auto; display:flex; align-items:center; gap:10px; font-size:var(--fs-sm); color:var(--muted); }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--dim); display:inline-block; }
+  .dot.live{ background:var(--green); box-shadow:0 0 8px var(--green); }
+  .cd{ display:inline-flex; align-items:center; gap:6px; }
+  .cd svg{ display:block; }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; font-size:var(--fs-sm); cursor:pointer; }
+  .btn:hover{ border-color:var(--blue); }
+  .btn:focus-visible{ outline:none; box-shadow:var(--focus); }
+
+  /* top band: flow diagram + KPI cards */
+  .band{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; min-width:0; }
+  .flow{ padding:8px 12px; }
+  .flow h2,.strip h2{ margin:0 0 4px; font-size:var(--fs-sm); color:var(--muted); font-weight:700; }
+  .flow svg{ width:100%; height:auto; display:block; }
+  .kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .kpi{ padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
+  .kpi .l{ font-size:var(--fs-xs); color:var(--muted); }
+  .kpi .v{ font-size:var(--fs-xl); font-weight:800; }
+  .kpi .s{ font-size:var(--fs-xs); color:var(--dim); }
+  .kpi.warn{ border-color:var(--red-line); background:var(--red-dim); }
+  .kpi.warn .v{ color:var(--red); }
+
+  /* upcoming results timeline */
+  .strip{ padding:8px 12px; }
+  .tl{ display:flex; gap:10px; overflow-x:auto; overflow-y:hidden; padding-bottom:4px; }
+  .tg{ flex:0 0 auto; border-left:2px solid var(--border2); padding:0 8px; display:flex; flex-direction:column; gap:5px; }
+  .tg.today{ border-left-color:var(--amber); }
+  .tg .when{ display:flex; align-items:center; gap:6px; font-size:var(--fs-xs); color:var(--muted); white-space:nowrap; }
+  .tg .when b{ color:var(--text); }
+  .tg .chips{ display:flex; gap:4px; flex-wrap:wrap; max-width:440px; }
+  .chip{ background:var(--panel2); border:1px solid var(--border2); color:var(--text); border-radius:999px; padding:2px 9px; font:inherit; font-size:var(--fs-xs); cursor:pointer; white-space:nowrap; }
+  .chip:hover{ border-color:var(--blue); }
+  .chip.hot{ border-color:var(--amber-line); }
+  .chip:focus-visible{ outline:none; box-shadow:var(--focus); }
+
+  /* main table — the one fitted region */
+  .main{ display:flex; flex-direction:column; min-height:0; }
+  .main-hd{ display:flex; align-items:baseline; gap:12px; padding:8px 12px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .main-hd h2{ margin:0; font-size:var(--fs-lg); }
+  .main-hd .note{ font-size:var(--fs-xs); color:var(--muted); }
+  table{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); table-layout:auto; }
+  thead th{ position:sticky; top:0; z-index:1; background:var(--panel); text-align:left; color:var(--muted); font-weight:700; font-size:var(--fs-xs); padding:7px 8px; border-bottom:1px solid var(--border2); white-space:nowrap; }
+  tbody td{ padding:6px 8px; border-bottom:1px solid var(--border); vertical-align:middle; white-space:nowrap; transition:background-color .9s ease; }
+  tbody tr{ cursor:pointer; }
+  tbody tr:hover td{ background:var(--panel2); }
+  tbody tr:focus-visible{ outline:2px solid var(--blue); outline-offset:-2px; }
+  tbody tr.sel td{ background:var(--blue-dim); }
+  td.flash{ background:var(--amber-dim) !important; transition:none; }
+  .sym{ font-weight:800; font-size:var(--fs-md); }
+  .why{ display:flex; gap:4px; flex-wrap:wrap; white-space:normal; max-width:300px; }
+  .two{ display:flex; flex-direction:column; line-height:1.25; }
+  .two > span + span{ font-size:var(--fs-xs); }
+  /* fit.js sets overflow-x:hidden inline; a column past the edge must SCROLL, never be clipped unseen */
+  [data-fit]{ overflow-x:auto !important; }
+  @media (max-width:1700px){ td[data-c="rank"], th.rk{ display:none; } .why{ max-width:230px; } .kpi .v{ font-size:var(--fs-lg); } }
+  .tag{ font-size:var(--fs-xs); border-radius:5px; padding:1px 6px; border:1px solid var(--border2); color:var(--text); background:var(--panel2); white-space:nowrap; }
+  .tag.res{ border-color:var(--amber-line); }
+  .tag.iv{ border-color:var(--blue); }
+  .tag.oi{ border-color:var(--violet); }
+  .barw{ display:flex; align-items:center; gap:6px; }
+  .barw svg{ display:block; flex:0 0 auto; }
+  .bar{ transform-box:fill-box; transform-origin:0 50%; transition:transform .7s cubic-bezier(.2,.7,.2,1); }
+  .bar.neg{ transform-origin:100% 50%; }
+  .spark polyline{ fill:none; stroke-width:1.5; stroke-linejoin:round; }
+  .side-b{ color:var(--green); font-weight:800; } .side-s{ color:var(--red); font-weight:800; }
+  .old{ color:var(--red); }
+  .empty{ padding:24px; text-align:center; color:var(--muted); }
+  .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
+
+  /* detail drawer */
+  .scrim{ position:fixed; inset:0; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .2s; z-index:9100; }
+  .scrim.on{ opacity:1; pointer-events:auto; }
+  .drawer{ position:fixed; top:0; right:0; bottom:0; width:min(760px, 100vw); background:var(--bg2); border-left:1px solid var(--border2); z-index:9101;
+           transform:translateX(100%); visibility:hidden; transition:transform .22s ease, visibility 0s linear .22s; display:flex; flex-direction:column; }
+  .drawer.on{ transform:none; visibility:visible; transition:transform .22s ease; }
+  .dr-hd{ display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .dr-hd h2{ margin:0; font-size:var(--fs-xl); }
+  .dr-hd .x{ margin-left:auto; }
+  .dr-body{ overflow-y:auto; padding:12px 16px 20px; display:flex; flex-direction:column; gap:12px; }
+  .honest{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:8px; padding:8px 12px; font-size:var(--fs-sm); }
+  .sec h3{ margin:0 0 6px; font-size:var(--fs-sm); color:var(--muted); }
+  .ch{ position:relative; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 8px; }
+  .ch svg{ display:block; width:100%; }
+  .ch .tip{ position:absolute; pointer-events:none; background:var(--panel-3); border:1px solid var(--border2); border-radius:6px; padding:4px 8px; font-size:var(--fs-xs); white-space:nowrap; display:none; z-index:2; }
+  .lg{ display:flex; gap:12px; font-size:var(--fs-xs); color:var(--muted); margin:2px 0 4px; }
+  .lg i{ display:inline-block; width:14px; height:2px; vertical-align:middle; margin-right:5px; }
+  .kv{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .kv div{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
+  .kv .l{ font-size:var(--fs-xs); color:var(--muted); display:block; }
+  .kv .v{ font-weight:800; }
+  ul.news{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  ul.news li{ font-size:var(--fs-sm); line-height:1.4; }
+  ul.news a{ color:var(--blue); }
+  ul.news .m{ color:var(--dim); font-size:var(--fs-xs); }
+  table.mini{ font-size:var(--fs-sm); }
+  table.mini td,table.mini th{ padding:4px 8px; position:static; }
+  ol.facts{ margin:0; padding-left:20px; font-size:var(--fs-sm); line-height:1.5; }
+  ol.facts .src{ color:var(--dim); font-size:var(--fs-xs); }
+
+  @media (max-width:1300px){ .band{ grid-template-columns:1fr; } }
+  @media (max-width:700px){ .kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); } .kv{ grid-template-columns:repeat(2,minmax(0,1fr)); } .hd .upd{ margin-left:0; } }
+  @media (prefers-reduced-motion:reduce){ .bar, .drawer, .scrim, tbody td{ transition:none !important; } }
+  /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there
+     (tokens.css), and rem here follows the root, so text grows and no box moves. */
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+</head>
+<body>
+<!-- The drawer sits BEFORE the page frame on purpose: fit.js counts every element after the
+     fitted region as space it must leave free, and a fixed full-height drawer there
+     collapsed the table to its 320px floor. -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drSym">
+  <div class="dr-hd">
+    <h2 id="drSym">—</h2>
+    <span id="drWhy" class="why"></span>
+    <a class="btn" id="drStock" href="#">સ્ટોક ખોલો</a>
+    <a class="btn" id="drChart" href="#">ચાર્ટ (CE/PE)</a>
+    <button class="btn x" id="drClose" type="button" aria-label="બંધ કરો">✕ બંધ (Esc)</button>
+  </div>
+  <div class="dr-body" id="drBody"><div class="empty">લોડ થાય છે…</div></div>
+</aside>
+<div class="wrap">
+  <div class="hd">
+    <h1>📡 મૂવ વોચ</h1>
+    <span class="sub">કયા F&amp;O સ્ટોકમાં આગલા સેશનમાં <u>મોટી ચાલ આવી શકે</u> — ફક્ત 12 વર્ષમાં માપેલા સંકેતો · <u>દિશા નહીં</u></span>
+    <div class="upd">
+      <span class="dot" id="liveDot"></span>
+      <span>છેલ્લું અપડેટ <b class="num" id="lastUpd">—</b></span>
+      <span class="cd" title="આગલું અપડેટ">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--border2)" stroke-width="2"/><circle id="cdArc" cx="9" cy="9" r="7" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="44" stroke-dashoffset="0" transform="rotate(-90 9 9)"/></svg>
+        <span class="num" id="cdTxt">—</span>
+      </span>
+      <button class="btn" id="refreshBtn" type="button">હમણાં તાજું કરો</button>
+    </div>
+  </div>
+
+  <div class="band">
+    <section class="card flow" aria-label="માપેલા સંકેતો">
+      <h2>શું માપ્યું છે (12 વર્ષ, docs/193) — સંકેત → ચાલની શક્યતા કેટલા ગણી</h2>
+      <svg id="flowSvg" viewBox="0 0 640 118" role="img" aria-label="રિઝલ્ટ પછી બીજા દિવસે ચાલ 11.5 ગણી, IV ઊંચો 4 થી 5 ગણી, OI ફેરફાર 2 ગણી, સમાચાર આગાહી નથી કરતા"></svg>
+    </section>
+    <div class="kpis">
+      <div class="card kpi"><span class="l">જોવાનો દિવસ (session)</span><span class="v num" id="kSession">—</span><span class="s" id="kSessionS">—</span></div>
+      <div class="card kpi"><span class="l">ઓપ્શન સ્નેપશોટ</span><span class="v num" id="kSnap">—</span><span class="s" id="kSnapS">—</span></div>
+      <div class="card kpi"><span class="l">ઉમેદવાર સ્ટોક</span><span class="v num" id="kCand">—</span><span class="s" id="kCandS">—</span></div>
+      <div class="card kpi" id="kAmiCard"><span class="l">AmiBroker એક્સપોર્ટ</span><span class="v num" id="kAmi">—</span><span class="s" id="kAmiS">—</span></div>
+    </div>
+  </div>
+
+  <section class="card strip" aria-label="આવનારા રિઝલ્ટ">
+    <h2>આવનારા રિઝલ્ટ — મીટિંગ તારીખ <span aria-hidden="true">→</span> ચાલનો દિવસ (મીટિંગ પછીનું પહેલું સેશન) · સ્ટોક પર ક્લિક કરો</h2>
+    <div class="tl" id="timeline"><span class="muted">લોડ થાય છે…</span></div>
+  </section>
+
+  <section class="card main">
+    <div class="main-hd">
+      <h2>ઉમેદવારો</h2>
+      <span class="note">સ્કોર = રિઝલ્ટ પછીનો દિવસ 5 · મીટિંગનો દિવસ 3 · IV ટોચના 10% 2 (25% 1) · OI +10% 1 · <u>stale ભાવ (ATM spread &gt; 5%) નો IV ગણ્યો નથી</u> · લાઇન પર ક્લિક = વિગત</span>
+    </div>
+    <div data-fit>
+      <table>
+        <thead><tr>
+          <th class="rk">#</th><th>સ્ટોક</th><th>સ્કોર</th><th>કારણ</th><th>ભાવ · ફેરફાર</th><th>આજનો ગ્રાફ</th>
+          <th>ATM · CE / PE</th><th>IV · ક્રમ</th><th>OI ફેરફાર</th><th>સમાચાર</th><th>AmiBroker</th>
+        </tr></thead>
+        <tbody id="tb"><tr><td colspan="11" class="empty">લોડ થાય છે…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <div class="foot"><u>ચાલ આવવાની શક્યતા — દિશા નહીં.</u> 12 વર્ષમાં આવા સ્ટોકમાં ATM CE+PE ખરીદવાથી સરેરાશ નુકસાન (−2.4%, ખર્ચ પછી −6.4%; docs/193). સમાચાર ચાલની આગાહી નથી કરતા (187 માંથી 3). AmiBroker નું ખરીદ/વેચાણ માપેલું નથી — જેમ છે તેમ, તેની ઉંમર સાથે. Paper / શિક્ષણ માટે.</div>
+</div>
+
+
+
+<script src="/js/links.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var GU_MON = ['જાન્યુ', 'ફેબ્રુ', 'માર્ચ', 'એપ્રિલ', 'મે', 'જૂન', 'જુલાઈ', 'ઑગસ્ટ', 'સપ્ટે', 'ઑક્ટો', 'નવે', 'ડિસે'];
+  var GU_DOW = ['રવિ', 'સોમ', 'મંગળ', 'બુધ', 'ગુરુ', 'શુક્ર', 'શનિ'];
+  function gDate(iso, withDow) {
+    if (!iso) return '—';
+    var d = new Date(iso + 'T00:00:00Z');
+    return d.getUTCDate() + ' ' + GU_MON[d.getUTCMonth()] + (withDow ? ' (' + GU_DOW[d.getUTCDay()] + ')' : '');
+  }
+  function hm(ms, sec) {
+    if (!ms) return '—';
+    return new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: sec ? '2-digit' : undefined, hour12: false });
+  }
+  function fmt(v, dp) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    return Number(v).toLocaleString('en-IN', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp == null ? 2 : dp });
+  }
+  function sgn(v, dp) { if (v === null || v === undefined) return '—'; var p = Math.pow(10, dp || 0), r = Math.round(v * p) / p; return (r > 0 ? '+' : '') + fmt(r === 0 ? 0 : r, dp) + '%'; }
+  function ageGu(days) {
+    if (days === null || days === undefined) return '—';
+    if (days < 1 / 24) return Math.max(1, Math.round(days * 1440)) + ' મિનિટ જૂનું';
+    if (days < 1) return fmt(days * 24, 1) + ' કલાક જૂનું';
+    return fmt(days, 1) + ' દિવસ જૂનું';
+  }
+  function istNow() { var d = new Date(Date.now() + 5.5 * 3600e3); return { dow: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes() }; }
+  function marketHours() { var n = istNow(); return n.dow > 0 && n.dow < 6 && n.min >= 555 && n.min <= 930; }
+  function pollMs() { return marketHours() ? 30000 : 300000; }
+  function tagGu(t) {
+    if (t.k === 'after-meeting') return '<span class="tag res" title="docs/193: 11.5 ગણી">રિઝલ્ટ ' + esc(gDate(t.date)) + ' → ચાલનો દિવસ</span>';
+    if (t.k === 'meeting-day') return '<span class="tag res" title="docs/193: 2.9 ગણી">રિઝલ્ટ મીટિંગ આ દિવસે</span>';
+    if (t.k === 'iv90') return '<span class="tag iv">IV ' + fmt(t.v, 1) + ' · ટોચના 10%</span>';
+    if (t.k === 'iv75') return '<span class="tag iv">IV ' + fmt(t.v, 1) + ' · ટોચના 25%</span>';
+    if (t.k === 'oi') return '<span class="tag oi">OI +' + fmt(t.v, 0) + '%</span>';
+    return '';
+  }
+  function sideGu(s) { return s === 'BUY' ? '<span class="side-b">ખરીદ</span>' : s === 'SELL' ? '<span class="side-s">વેચાણ</span>' : esc(s || '—'); }
+
+  /* ── flow diagram: signal → measured lift (bar length ∝ lift) ───────────── */
+  (function drawFlow() {
+    var rows = [
+      { a: 'રિઝલ્ટ મીટિંગ', b: 'બીજા દિવસે ચાલ', lift: 11.5, txt: '11.5x', col: 'var(--amber)' },
+      { a: 'ATM IV ઊંચો', b: 'ટોચના 5 માં ચાલ', lift: 4.9, txt: '4-5x', col: 'var(--blue)' },
+      { a: 'ઓપ્શન OI ફેરફાર', b: 'IV ઉપરાંત', lift: 2.05, txt: '~2x', col: 'var(--violet)' },
+      { a: 'સમાચાર', b: 'આગાહી નથી', lift: 0, txt: '✗', col: 'var(--red)' }
+    ];
+    var s = '<defs><marker id="arw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--dim)"/></marker></defs>';
+    rows.forEach(function (r, i) {
+      var y = 4 + i * 28;
+      s += '<rect x="0" y="' + y + '" width="128" height="22" rx="5" fill="var(--panel2)" stroke="var(--border2)"/>'
+        + '<text x="64" y="' + (y + 15) + '" text-anchor="middle" font-size="12" fill="var(--text)">' + r.a + '</text>'
+        + '<line x1="132" y1="' + (y + 11) + '" x2="166" y2="' + (y + 11) + '" stroke="var(--dim)" stroke-width="1.5" marker-end="url(#arw)"/>'
+        + '<text x="172" y="' + (y + 15) + '" font-size="12" fill="var(--muted)">' + r.b + '</text>';
+      var x0 = 290, w = Math.round(r.lift / 11.5 * 280);
+      s += '<rect x="' + x0 + '" y="' + (y + 5) + '" width="280" height="12" rx="3" fill="var(--panel2)"/>';
+      if (w > 0) s += '<rect x="' + x0 + '" y="' + (y + 5) + '" width="' + w + '" height="12" rx="3" fill="' + r.col + '" opacity=".85"/>';
+      s += '<text x="' + (x0 + Math.max(w, 0) + 8) + '" y="' + (y + 15) + '" font-size="12" font-weight="800" fill="' + (r.lift ? 'var(--text)' : 'var(--red)') + '">' + r.txt + '</text>';
+    });
+    $('flowSvg').innerHTML = s;
+  })();
+
+  /* ── small SVG pieces ───────────────────────────────────────────────────── */
+  function barSvg(cls, color, w) {
+    return '<svg width="' + w + '" height="10" aria-hidden="true"><rect width="' + w + '" height="10" rx="2" fill="var(--panel2)"/>'
+      + '<rect class="bar ' + cls + '" width="' + w + '" height="10" rx="2" fill="' + color + '" style="transform:scaleX(0)"/></svg>';
+  }
+  function setBar(cell, frac) {
+    var r = cell.querySelector('rect.bar');
+    if (r) r.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac || 0)).toFixed(3) + ')';
+  }
+  function sparkSvg(vals, prevClose) {
+    var W = 96, H = 24;
+    if (!vals || vals.length < 2) return '<svg class="spark" width="' + W + '" height="' + H + '" aria-hidden="true"><text x="0" y="15" font-size="10" fill="var(--dim)">—</text></svg>';
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    if (prevClose) { lo = Math.min(lo, prevClose); hi = Math.max(hi, prevClose); }
+    var sp = hi - lo || 1;
+    var X = function (i) { return (i / (vals.length - 1)) * (W - 4) + 2; };
+    var Y = function (v) { return H - 3 - ((v - lo) / sp) * (H - 6); };
+    var pts = vals.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ');
+    var last = vals[vals.length - 1], col = last >= vals[0] ? 'var(--green)' : 'var(--red)';
+    var ref = prevClose ? '<line x1="0" x2="' + W + '" y1="' + Y(prevClose).toFixed(1) + '" y2="' + Y(prevClose).toFixed(1) + '" stroke="var(--border2)" stroke-dasharray="2 2"/>' : '';
+    return '<svg class="spark" width="' + W + '" height="' + H + '" aria-hidden="true">' + ref + '<polyline points="' + pts + '" stroke="' + col + '"/>'
+      + '<circle cx="' + X(vals.length - 1).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="2.2" fill="' + col + '"/></svg>';
+  }
+
+  /* ── table: rows keyed by symbol, cells updated in place ───────────────── */
+  var COLS = ['rank', 'sym', 'score', 'why', 'spot', 'spark', 'opt', 'iv', 'oi', 'news', 'ami'];
+  var rowEls = {};
+  function newRow(sym) {
+    var tr = document.createElement('tr');
+    tr.dataset.sym = sym; tr.tabIndex = 0;
+    tr.innerHTML = COLS.map(function (c) { return '<td data-c="' + c + '"></td>'; }).join('');
+    var td = function (c) { return tr.querySelector('td[data-c="' + c + '"]'); };
+    td('rank').className = 'num dim';
+    td('sym').innerHTML = '<span class="sym">' + (window.agLinks ? agLinks.stock(sym) : esc(sym)) + '</span>';
+    td('score').innerHTML = '<div class="barw">' + barSvg('', 'var(--amber)', 64) + '<b class="num" data-v></b></div>';
+    td('iv').innerHTML = '<div class="barw">' + barSvg('', 'var(--blue)', 56) + '<span class="num" data-v></span></div>';
+    td('oi').innerHTML = '<div class="barw">' + barSvg('', 'var(--violet)', 56) + '<span class="num" data-v></span></div>';
+    td('spot').className = 'num'; td('opt').className = 'num'; td('news').className = 'num';
+    tr.addEventListener('click', function () { openDetail(sym); });
+    tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(sym); } });
+    return tr;
+  }
+  /* write only when the value changed, and flash the cell so the eye finds it */
+  function put(td, html, key, flash) {
+    var k = key == null ? html : key;
+    if (td.dataset.k === String(k)) return;
+    var first = td.dataset.k === undefined;
+    td.dataset.k = String(k);
+    var slot = td.querySelector('[data-v]');
+    if (slot) slot.innerHTML = html; else td.innerHTML = html;
+    if (!first && flash !== false) { td.classList.add('flash'); setTimeout(function () { td.classList.remove('flash'); }, 60); }
+  }
+  function renderRows(rows) {
+    var tb = $('tb');
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="11" class="empty">આ સેશન માટે કોઈ ઉમેદવાર નથી.</td></tr>'; rowEls = {}; return; }
+    var placeholder = tb.querySelector('td.empty'); if (placeholder) tb.innerHTML = '';
+    var keep = {};
+    rows.forEach(function (r, i) {
+      var tr = rowEls[r.sym] || (rowEls[r.sym] = newRow(r.sym));
+      keep[r.sym] = 1;
+      var td = function (c) { return tr.querySelector('td[data-c="' + c + '"]'); };
+      put(td('rank'), String(i + 1), null, false);
+      put(td('score'), String(r.score)); setBar(td('score'), r.score / 8);
+      put(td('why'), '<div class="why">' + r.tags.map(tagGu).join('') + '</div>', r.tags.map(function (t) { return t.k + t.v + t.date; }).join('|'));
+      put(td('spot'), '<div class="two"><span>' + fmt(r.spot, 2) + '</span><span class="' + (r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : 'muted') + '">' + sgn(r.chgPct, 2) + '</span></div>', r.spot + '|' + r.chgPct);
+      put(td('spark'), sparkSvg(r.spark, r.prevClose), (r.spark || []).length + ':' + (r.spark || []).slice(-1)[0], false);
+      put(td('opt'), '<div class="two"><span>ATM ' + fmt(r.atm, 0) + '</span><span><span title="CE spread ' + fmt(r.spreadCe, 1) + '%">' + fmt(r.ce, 2) + '</span> / <span title="PE spread ' + fmt(r.spreadPe, 1) + '%">' + fmt(r.pe, 2) + '</span></span></div>',
+        [r.atm, r.ce, r.pe].join('|'));
+      put(td('iv'), r.iv === null ? '<span class="dim" title="ATM spread &gt; 5% — stale ભાવ, IV ગણ્યો નથી">stale</span>' : fmt(r.iv, 1) + ' <span class="dim">· ' + r.ivPct + '%</span>', r.iv + '|' + r.ivPct);
+      setBar(td('iv'), r.ivPct == null ? 0 : r.ivPct / 100);
+      put(td('oi'), r.oiChgPct === null ? '—' : sgn(r.oiChgPct, 0), r.oiChgPct);
+      setBar(td('oi'), r.oiChgPct == null ? 0 : Math.abs(r.oiChgPct) / 60);
+      put(td('news'), r.news ? '<span title="' + esc(r.newsTop[0] ? r.newsTop[0].title : '') + '">' + r.news + '</span>' : '<span class="dim">0</span>', r.news);
+      var a = r.ami;
+      put(td('ami'), a ? '<div class="two"><span>' + sideGu(a.side) + ' <span class="dim">' + esc(a.tf || '') + '</span></span><span class="' + (a.ageDays > 1 ? 'old' : 'muted') + '">' + ageGu(a.ageDays) + '</span></div>' : '<span class="dim">—</span>',
+        a ? [a.side, a.tf, a.at, a.ageDays && a.ageDays.toFixed(1)].join('|') : '-');
+      if (tr.parentNode !== tb || tb.children[i] !== tr) tb.insertBefore(tr, tb.children[i] || null);   // move, never rebuild
+    });
+    Object.keys(rowEls).forEach(function (s) { if (!keep[s]) { rowEls[s].remove(); delete rowEls[s]; } });
+  }
+
+  /* ── KPIs + timeline ───────────────────────────────────────────────────── */
+  function setText(id, html) { var e = $(id); if (e.innerHTML !== html) e.innerHTML = html; }
+  function renderTop(b) {
+    var m = b.meta || {};
+    setText('kSession', gDate(b.session, true));
+    setText('kSessionS', m.marketOpen ? '<span class="up">બજાર ખુલ્લું</span>' : 'બજાર બંધ');
+    setText('kSnap', hm(m.snapshotAt));
+    setText('kSnapS', esc(gDate(m.optionSnapshotDay)) + (m.live ? ' · <span class="up">live</span>' : '') + ' · ' + (m.symbols || 0) + ' સ્ટોક · stale IV ' + (m.ivStaleExcluded || 0));
+    setText('kCand', String(b.candidates || 0));
+    setText('kCandS', 'રિઝલ્ટ-જોડાયેલા ' + (m.meetings || 0) + ' · ભાવ સરખામણી ' + esc(gDate(m.prevCloseDay)) + ' ના બંધ સાથે');
+    var ami = m.ami || {};
+    var stale = !ami.ok || ami.ageDays === null || ami.ageDays > 1;
+    $('kAmiCard').classList.toggle('warn', stale);
+    setText('kAmi', ami.ok ? esc(ageGu(ami.ageDays)) : 'મળ્યું નથી');
+    setText('kAmiS', ami.ok ? (stale ? '<u>⚠ 1 દિવસથી જૂનું — AmiBroker ચાલુ કરો</u> · ' : '') + esc(ami.updated || '') : esc(ami.error || ''));
+    $('liveDot').className = 'dot' + (m.live ? ' live' : '');
+    renderTimeline(b.upcoming || [], b.session);
+  }
+  var tlKey = '';
+  function renderTimeline(up, session) {
+    var key = JSON.stringify(up.map(function (u) { return [u.sym, u.meetingDate, u.score]; }));
+    if (key === tlKey) return; tlKey = key;
+    if (!up.length) { $('timeline').innerHTML = '<span class="muted">આગલા 7 સેશનમાં F&amp;O સ્ટોકની કોઈ રિઝલ્ટ મીટિંગ જાહેર નથી.</span>'; return; }
+    var groups = {};
+    up.forEach(function (u) { (groups[u.meetingDate] = groups[u.meetingDate] || []).push(u); });
+    var html = Object.keys(groups).sort().map(function (d) {
+      var g = groups[d], react = g[0].reaction;
+      return '<div class="tg' + (react === session ? ' today' : '') + '">'
+        + '<div class="when"><b>' + esc(gDate(d, true)) + '</b>'
+        + '<svg width="26" height="10" aria-hidden="true"><line x1="1" y1="5" x2="20" y2="5" stroke="var(--dim)" stroke-width="1.5"/><path d="M19,1 L25,5 L19,9 z" fill="var(--dim)"/></svg>'
+        + '<b class="' + (react === session ? 'up' : '') + '">' + esc(gDate(react, true)) + '</b>' + (react === session ? ' <u>આ સેશન</u>' : '') + '</div>'
+        + '<div class="chips">' + g.map(function (u) {
+          return '<button type="button" class="chip' + (u.ivPct >= 75 ? ' hot' : '') + '" data-sym="' + esc(u.sym) + '" title="IV ક્રમ ' + (u.ivPct == null ? '—' : u.ivPct + '%') + '">' + esc(u.sym) + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    $('timeline').innerHTML = html;
+  }
+  $('timeline').addEventListener('click', function (e) {
+    var c = e.target.closest('.chip'); if (c) openDetail(c.dataset.sym);
+  });
+
+  /* ── polling with a visible countdown ──────────────────────────────────── */
+  var nextAt = 0, period = pollMs(), inflight = false, board = null;
+  async function load() {
+    if (inflight) return; inflight = true;
+    try {
+      var r = await fetch('/api/move-watch', { cache: 'no-store' });
+      var b = await r.json();
+      if (!b || !b.ok) throw new Error((b && b.error) || ('HTTP ' + r.status));
+      board = b;
+      renderTop(b); renderRows(b.rows || []);
+      $('lastUpd').textContent = hm(Date.now(), true);
+    } catch (e) {
+      $('lastUpd').innerHTML = '<span class="dn">ભૂલ: ' + esc(e.message) + '</span>';
+    } finally {
+      inflight = false; period = pollMs(); nextAt = Date.now() + period;
+    }
+    if (openSym) loadDetail(openSym, true);
+  }
+  function tick() {
+    var left = Math.max(0, nextAt - Date.now());
+    var s = Math.ceil(left / 1000);
+    $('cdTxt').textContent = s >= 60 ? Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's' : s + 's';
+    $('cdArc').setAttribute('stroke-dashoffset', (44 * (1 - left / period)).toFixed(1));
+    if (left <= 0 && !document.hidden) load();
+  }
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() >= nextAt) load(); });
+  $('refreshBtn').addEventListener('click', load);
+
+  /* ── detail drawer ─────────────────────────────────────────────────────── */
+  var openSym = null, detKey = '', lastFocus = null;
+  function openDetail(sym) {
+    if (!sym) return;
+    lastFocus = document.activeElement;
+    openSym = sym; detKey = '';
+    Object.keys(rowEls).forEach(function (s) { rowEls[s].classList.toggle('sel', s === sym); });
+    $('drSym').textContent = sym;
+    $('drWhy').innerHTML = '';
+    $('drStock').href = window.agLinks ? agLinks.stockUrl(sym) : '/stock.html?q=' + encodeURIComponent(sym);
+    $('drChart').href = '/chart-any.html?q=' + encodeURIComponent(sym);
+    $('drBody').innerHTML = '<div class="empty">લોડ થાય છે…</div>';
+    $('drawer').classList.add('on'); $('scrim').classList.add('on');
+    $('drClose').focus();
+    loadDetail(sym, false);
+  }
+  function closeDetail() {
+    openSym = null;
+    $('drawer').classList.remove('on'); $('scrim').classList.remove('on');
+    Object.keys(rowEls).forEach(function (s) { rowEls[s].classList.remove('sel'); });
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $('drClose').addEventListener('click', closeDetail);
+  $('scrim').addEventListener('click', closeDetail);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openSym) closeDetail(); });
+
+  async function loadDetail(sym, quiet) {
+    try {
+      var r = await fetch('/api/move-watch/' + encodeURIComponent(sym), { cache: 'no-store' });
+      var d = await r.json();
+      if (sym !== openSym) return;
+      if (!d.ok) { $('drBody').innerHTML = '<div class="empty">' + esc(d.error || 'ભૂલ') + '</div>'; return; }
+      renderDetail(d);
+    } catch (e) {
+      if (!quiet && sym === openSym) $('drBody').innerHTML = '<div class="empty">ભૂલ: ' + esc(e.message) + '</div>';
+    }
+  }
+
+  /* a line chart with a crosshair tooltip; null values break the line */
+  function lineChart(series, opt) {
+    opt = opt || {};
+    var W = Math.max(320, ($('drBody').clientWidth || 700) - 50), H = opt.h || 150, L = 52, R = 70, T = 8, B = 20;
+    var all = []; series.forEach(function (s) { s.pts.forEach(function (p) { if (p.v != null) all.push(p.v); }); });
+    var ts = series[0].pts.map(function (p) { return p.t; });
+    if (all.length < 1 || ts.length < 1) return '<div class="ch"><div class="muted" style="padding:14px">આજે હજુ ડેટા નથી</div></div>';
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (opt.ref != null) { lo = Math.min(lo, opt.ref); hi = Math.max(hi, opt.ref); }
+    var pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.01 || 1; lo -= pad; hi += pad;
+    var t0 = ts[0], t1 = ts[ts.length - 1], tspan = (t1 - t0) || 1;
+    var X = function (t) { return L + (ts.length < 2 ? (W - L - R) / 2 : ((t - t0) / tspan) * (W - L - R)); };
+    var Y = function (v) { return T + (1 - (v - lo) / (hi - lo)) * (H - T - B); };
+    var f = opt.fmt || function (v) { return fmt(v, 2); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(opt.label || '') + '">';
+    for (var i = 0; i <= 3; i++) {
+      var v = lo + (hi - lo) * i / 3, y = Y(v);
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="var(--border)"/>'
+        + '<text x="' + (L - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--dim)" class="num">' + f(v) + '</text>';
+    }
+    [0, Math.floor((ts.length - 1) / 2), ts.length - 1].filter(function (x, k, a) { return a.indexOf(x) === k; }).forEach(function (k) {
+      s += '<text x="' + X(ts[k]).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="11" fill="var(--dim)">' + hm(ts[k]) + '</text>';
+    });
+    if (opt.ref != null) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(opt.ref).toFixed(1) + '" y2="' + Y(opt.ref).toFixed(1) + '" stroke="var(--muted)" stroke-dasharray="4 3"/>'
+      + '<text x="' + (L + 6) + '" y="' + (Y(opt.ref) - 4).toFixed(1) + '" font-size="11" fill="var(--muted)">' + esc(opt.refLabel || '') + '</text>';
+    series.forEach(function (se) {
+      var d = '', pen = false;
+      se.pts.forEach(function (p) {
+        if (p.v == null) { pen = false; return; }
+        d += (pen ? 'L' : 'M') + X(p.t).toFixed(1) + ',' + Y(p.v).toFixed(1); pen = true;
+      });
+      s += '<path d="' + d + '" fill="none" stroke="' + se.color + '" stroke-width="2" stroke-linejoin="round"/>';
+      se.pts.forEach(function (p) { if (p.v != null && se.pts.length <= 40) s += '<circle cx="' + X(p.t).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="2.5" fill="' + se.color + '"/>'; });
+      var lastP = se.pts.filter(function (p) { return p.v != null; }).slice(-1)[0];
+      if (lastP) s += '<text x="' + (X(lastP.t) + 6).toFixed(1) + '" y="' + (Y(lastP.v) + 4).toFixed(1) + '" font-size="11" font-weight="700" fill="var(--text)">' + (series.length > 1 ? esc(se.name) + ' ' : '') + f(lastP.v) + '</text>';
+    });
+    s += '<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>';
+    s += '<rect class="hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/></svg>';
+    var legend = series.length > 1 ? '<div class="lg">' + series.map(function (se) { return '<span><i style="background:' + se.color + '"></i>' + esc(se.name) + '</span>'; }).join('') + '</div>' : '';
+    return '<div class="ch" data-chart="' + esc(opt.id) + '">' + legend + s + '<div class="tip"></div></div>';
+  }
+  function wireChart(id, series, opt) {
+    var box = document.querySelector('.ch[data-chart="' + id + '"]'); if (!box) return;
+    var svg = box.querySelector('svg'), hit = svg && svg.querySelector('.hit'), xh = svg && svg.querySelector('.xh'), tip = box.querySelector('.tip');
+    if (!hit) return;
+    var ts = series[0].pts.map(function (p) { return p.t; });
+    var vb = svg.viewBox.baseVal, L = 52, R = 70;
+    var f = opt.fmt || function (v) { return fmt(v, 2); };
+    hit.addEventListener('mousemove', function (e) {
+      var rect = svg.getBoundingClientRect(), x = (e.clientX - rect.left) * vb.width / rect.width;
+      var t0 = ts[0], t1 = ts[ts.length - 1], tt = t0 + ((x - L) / (vb.width - L - R)) * ((t1 - t0) || 1);
+      var k = 0, best = Infinity; ts.forEach(function (t, j) { var dd = Math.abs(t - tt); if (dd < best) { best = dd; k = j; } });
+      var px = ts.length < 2 ? L + (vb.width - L - R) / 2 : L + ((ts[k] - t0) / ((t1 - t0) || 1)) * (vb.width - L - R);
+      xh.setAttribute('x1', px); xh.setAttribute('x2', px); xh.setAttribute('visibility', 'visible');
+      tip.innerHTML = '<b>' + hm(ts[k]) + '</b> ' + series.map(function (se) {
+        var p = se.pts[k]; return (series.length > 1 ? esc(se.name) + ' ' : '') + (p && p.v != null ? f(p.v) : (p && p.note) || '—');
+      }).join(' · ');
+      tip.style.display = 'block';
+      var left = px * rect.width / vb.width + 12; if (left > rect.width - 180) left = px * rect.width / vb.width - 190;
+      tip.style.left = Math.max(4, left) + 'px'; tip.style.top = '6px';
+    });
+    hit.addEventListener('mouseleave', function () { xh.setAttribute('visibility', 'hidden'); tip.style.display = 'none'; });
+  }
+
+  function renderDetail(d) {
+    var ser = d.series || [], r = d.row || {};
+    var key = JSON.stringify([ser.length, ser.length && ser[ser.length - 1].t, d.news.length, d.news[0] && d.news[0].at, d.ami && d.ami.at, d.amiExport && d.amiExport.updated, r.score]);
+    if (key === detKey) return;
+    var scrollTop = $('drBody').scrollTop;
+    detKey = key;
+    $('drWhy').innerHTML = '<span class="tag">સ્કોર ' + r.score + '</span>' + (r.tags || []).map(tagGu).join('');
+    var charts = [
+      { id: 'spot', label: 'સ્ટોક ભાવ', series: [{ name: 'ભાવ', color: 'var(--blue)', pts: ser.map(function (p) { return { t: p.t, v: p.spot }; }) }], ref: r.prevClose, refLabel: 'ગઈકાલ બંધ' },
+      { id: 'opt', label: 'ATM CE અને PE ભાવ', series: [
+        { name: 'CE', color: 'var(--green)', pts: ser.map(function (p) { return { t: p.t, v: p.ceLtp }; }) },
+        { name: 'PE', color: 'var(--red)', pts: ser.map(function (p) { return { t: p.t, v: p.peLtp }; }) }] },
+      { id: 'iv', label: 'ATM IV', series: [{ name: 'IV', color: 'var(--violet)', pts: ser.map(function (p) { return { t: p.t, v: p.atmIv, note: p.ivStale ? 'stale' : null }; }) }], fmt: function (v) { return fmt(v, 1); } }
+    ];
+    var atmChanges = ser.filter(function (p, i) { return i > 0 && p.atm !== ser[i - 1].atm; }).length;
+    var a = d.ami, ax = d.amiExport || {};
+    var html = ''
+      + '<div class="honest"><u>' + esc(d.note.gu) + '</u></div>'
+      + '<div class="kv">'
+      +   '<div><span class="l">ભાવ</span><span class="v num">' + fmt(r.spot, 2) + '</span> <span class="num ' + (r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : 'muted') + '">' + sgn(r.chgPct, 2) + '</span></div>'
+      +   '<div><span class="l">ATM · CE / PE</span><span class="v num">' + fmt(r.atm, 0) + '</span> <span class="num">' + fmt(r.ce, 2) + ' / ' + fmt(r.pe, 2) + '</span></div>'
+      +   '<div><span class="l">IV · ક્રમ</span><span class="v num">' + (r.iv == null ? 'stale' : fmt(r.iv, 1)) + '</span> <span class="num muted">' + (r.ivPct == null ? '' : r.ivPct + '%') + '</span></div>'
+      +   '<div><span class="l">OI ફેરફાર · spread</span><span class="v num">' + sgn(r.oiChgPct, 0) + '</span> <span class="num muted">' + fmt(r.spreadCe, 1) + '/' + fmt(r.spreadPe, 1) + '%</span></div>'
+      + '</div>'
+      + '<div class="sec"><h3>આજનો સ્ટોક ભાવ (દરેક sweep, ' + ser.length + ' વાર) · ' + esc(gDate(d.optionSnapshotDay)) + '</h3>' + lineChart(charts[0].series, charts[0]) + '</div>'
+      + '<div class="sec"><h3>ATM CE / PE ભાવ' + (atmChanges ? ' · <span class="muted">ATM strike ' + atmChanges + ' વાર બદલાયો — ભાવ તે મુજબ કૂદે</span>' : '') + '</h3>' + lineChart(charts[1].series, charts[1]) + '</div>'
+      + '<div class="sec"><h3>ATM IV <span class="muted">(stale ભાવ = ખાલી જગ્યા)</span></h3>' + lineChart(charts[2].series, charts[2]) + '</div>'
+      + '<div class="sec"><h3>AmiBroker</h3>' + (a
+          ? '<div>' + sideGu(a.side) + ' <span class="num">' + esc(a.tf || '') + '</span> · ' + esc(a.at || '') + ' · <span class="' + (a.ageDays > 1 ? 'old' : 'muted') + '">' + ageGu(a.ageDays) + '</span>'
+            + (a.entry != null ? ' · <span class="num muted">entry ' + fmt(a.entry, 2) + ' / SL ' + fmt(a.stop, 2) + ' / target ' + fmt(a.target, 2) + '</span>' : '') + '</div>'
+            + (a.others && a.others.length ? '<div class="muted" style="font-size:var(--fs-xs)">બીજા timeframe: ' + a.others.map(function (o) { return (o.side === 'BUY' ? 'ખરીદ' : o.side === 'SELL' ? 'વેચાણ' : esc(o.side)) + ' ' + esc(o.tf) + ' ' + esc(o.at); }).join(' · ') + '</div>' : '')
+          : '<div class="muted">આ સ્ટોક માટે AmiBroker સિગ્નલ નથી.</div>')
+        + '<div class="' + (ax.ageDays > 1 || !ax.ok ? 'old' : 'muted') + '" style="font-size:var(--fs-xs)">એક્સપોર્ટ: ' + (ax.ok ? esc(ax.updated) + ' · ' + ageGu(ax.ageDays) : 'મળ્યું નથી — ' + esc(ax.error || '')) + ' · <u>માપેલું નથી</u></div></div>'
+      + '<div class="sec"><h3>સમાચાર (છેલ્લા ' + d.news.length + ') — <u>ચાલની આગાહી નથી કરતા</u></h3>' + (d.news.length
+          ? '<ul class="news">' + d.news.map(function (n) {
+              var t = esc(n.title);
+              return '<li>' + (n.link ? '<a href="' + esc(n.link) + '" target="_blank" rel="noopener noreferrer">' + t + '</a>' : t)
+                + ' <span class="m">' + esc(n.src) + ' · ' + (n.at ? new Date(n.at).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '') + '</span></li>';
+            }).join('') + '</ul>'
+          : '<div class="muted">કોઈ સમાચાર નથી.</div>') + '</div>'
+      + '<div class="sec"><h3>બોર્ડ મીટિંગ (છેલ્લી 4 + આવનારી)</h3>' + (d.meetings.length
+          ? '<table class="mini"><thead><tr><th>મીટિંગ</th><th>ચાલનો દિવસ</th><th>હેતુ</th><th></th></tr></thead><tbody>' + d.meetings.map(function (m) {
+              return '<tr><td class="num">' + esc(gDate(m.meetingDate, true)) + ' ' + m.meetingDate.slice(0, 4) + '</td><td class="num">' + (m.isResults ? esc(gDate(m.reaction, true)) : '—') + '</td>'
+                + '<td style="white-space:normal">' + esc(m.purpose) + '</td><td>' + (m.when === 'upcoming' ? '<span class="tag res">આવનારી</span>' : '<span class="dim">ગઈ</span>') + '</td></tr>';
+            }).join('') + '</tbody></table>'
+          : '<div class="muted">કોઈ મીટિંગ નોંધાયેલી નથી.</div>') + '</div>'
+      + '<div class="sec"><h3>માપેલી હકીકતો</h3><ol class="facts">' + d.facts.map(function (f) { return '<li>' + esc(f.gu) + ' <span class="src">(' + esc(f.src) + ')</span></li>'; }).join('') + '</ol></div>';
+    $('drBody').innerHTML = html;
+    charts.forEach(function (c) { wireChart(c.id, c.series, c); });
+    $('drBody').scrollTop = scrollTop;
+  }
+
+  nextAt = Date.now();
+  load();
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

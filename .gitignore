@@ -219,3 +219,8 @@ bt-data/market-context.json
 bt-data/premove-*result.json
 bt-data/btst-12y-result.json
 bt-data/premove-days-verdicts.jsonl
+bt-data/stock-1min/
+bt-data/cheap-signal-result.json
+bt-data/opening-drive-result.json
+bt-data/results-gap-result.json
+bt-data/spread-map-result.json

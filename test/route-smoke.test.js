@@ -73,6 +73,8 @@ function registeredGetRoutes(src) {
  * be something odd to get a 200, that is the route telling you something. */
 const SAMPLES = {
   '/api/range/:symbol': 'RELIANCE',
+  /* any F&O stock in the stock-options archive; RELIANCE always is */
+  '/api/move-watch/:sym': 'RELIANCE',
 };
 
 function concreteUrl(route) {

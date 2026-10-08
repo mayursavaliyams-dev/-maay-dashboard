@@ -14588,6 +14588,48 @@ app.get('/api/option-atl', async (req, res) => {
     });
   } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
 });
+/* ── Move Watch (/move-watch.html) — which F&O stock may MOVE next session ────
+ * move-watch.js joins only what docs/193 measured: results meeting -> next session
+ * 11.5x, meeting day 2.9x, ATM IV top decile ~4-5x, option OI change ~2x beyond IV;
+ * news is context only, AmiBroker side as-is with its age. Read-only: the live
+ * stock-options archive (read incrementally), news-panel, board meetings, bhavcopy,
+ * and this server's own /api/ami-signals. Built at most once per 30 s. */
+let _moveWatch = null;
+try {
+  const _mwDp = require('./data-paths.js').dataPath;
+  const _mwOpts = {
+    root: __dirname,
+    soDir: _mwDp('stock-options', 'STOCK_OPTIONS_DIR'),
+    newsDir: _mwDp('news-panel', 'NEWS_PANEL_DIR'),
+    amiFetch: () => _stFetch('/api/ami-signals', 20000),
+  };
+  const _mwMod = require('./move-watch');
+  _moveWatch = {
+    build: (o) => _mwMod.build({ ..._mwOpts, ...o }),
+    detail: (sym, o) => _mwMod.detail(sym, { ..._mwOpts, ...o }),
+  };
+  console.log('[move-watch] mounted — /api/move-watch + /api/move-watch/:sym');
+} catch (e) { console.error('[move-watch] mount failed:', e.message); }
+
+app.get('/api/move-watch', async (req, res) => {
+  if (!_moveWatch) return res.status(503).json({ ok: false, error: 'move-watch not mounted' });
+  try {
+    const session = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.session || '')) ? String(req.query.session) : undefined;
+    const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 30));
+    res.json(await _moveWatch.build({ session, limit }));
+  } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+});
+app.get('/api/move-watch/:sym', async (req, res) => {
+  if (!_moveWatch) return res.status(503).json({ ok: false, error: 'move-watch not mounted' });
+  try {
+    const sym = String(req.params.sym || '').toUpperCase();
+    if (!/^[A-Z0-9&_-]{1,30}$/.test(sym)) return res.status(400).json({ ok: false, error: 'bad symbol' });
+    const session = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.session || '')) ? String(req.query.session) : undefined;
+    const limit = Math.max(1, Math.min(100, Number(req.query.limit) || 30));
+    const d = await _moveWatch.detail(sym, { session, limit });
+    res.status(d.ok ? 200 : 404).json(d);
+  } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+});
 /* <<< ema-scanner mount <<< */
 app.listen(PORT, '0.0.0.0', async () => {
   // Connect Redis + restore today's high/low data
