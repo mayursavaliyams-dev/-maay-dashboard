@@ -95,7 +95,16 @@ function main() {
       const T = T_OF(near, day); if (!(T > 0)) continue;
       const u0 = rs[0].under, src = rs[0].src;
       if (!(u0 > 0)) continue;
-      const S = src === 'future' ? u0 * Math.exp(-R * T) : u0;      // Black-76 via S = F·e^(−rT)
+      /* Black-76 via S = F·e^(−rT) — discounted by the FUTURE's own time to expiry.
+         MEASURED 2026-10-08: this used the next OPTION expiry's T on every day, so on an
+         expiry day — when the nearest future is the one expiring today and its close IS the
+         spot — the spot came out ~0.5% too low (RELIANCE 2018-09-27: 1,246.4 instead of
+         1,252.6; that day's 1240 CE closed at 11.30, which only 1,252 explains). Against an
+         ATM premium of ~3% of spot that is ~15% of the premium, in the PUT's favour: the first
+         run showed "buy every ATM put to expiry: +19% / +22%" and calls −20%. Stock futures
+         and options share monthly expiries, so on any other day the two T's are the same. */
+      const futureExpiresToday = rs.some((r) => r.exp === day);
+      const S = src === 'future' ? u0 * Math.exp(-R * (futureExpiresToday ? 0 : T)) : u0;
       if (!under.has(sym)) under.set(sym, new Map());
       under.get(sym).set(i, S);
       const nr = rs.filter((r) => r.exp === near);
@@ -194,6 +203,15 @@ function main() {
     const tr = stats(trB), te = stats(teB);
     const fx = (v) => (v === null ? '—' : v.toFixed(2));
     console.log(`    ${type} ${hz.padEnd(4)} │ ${fx(tr.mean).padStart(7)}% ${fx(tr.win).padStart(5)}% │ ${fx(te.mean).padStart(7)}% ${fx(te.win).padStart(5)}% │ ${te.mean === null ? '—' : [2, 4, 6].map((c) => fx(te.mean - c)).join(' / ') + '%'}  (${te.units} units)`);
+  }
+
+  /* GB_DUMP_BASELINE=1: write every baseline unit (per side, per holding period) so the one
+     number a reader will fix on — "buy every ATM put to expiry" — can be checked year by
+     year and for significance, instead of being admired as an average. */
+  if (process.env.GB_DUMP_BASELINE) {
+    const dump = {};
+    for (const [k, m] of Object.entries(base)) dump[k] = [...m].map(([u, v]) => [u, +(v * 100).toFixed(3)]);
+    fs.writeFileSync(path.join(__dirname, 'bt-data', 'greek-buy-12y-stocks-baseline.json'), JSON.stringify(dump));
   }
 
   const q = (vals, p) => { const s = vals.filter((v) => v !== null && Number.isFinite(v)).sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : null; };

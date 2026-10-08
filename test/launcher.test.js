@@ -95,6 +95,24 @@ console.log('launcher');
   ok(!/while\s*\(|Start-Sleep/.test(PS1), 'the launcher starts things and exits — it is not a supervisor');
 }
 
+// ── @test:regression — the bot must not die with the terminal that started it ─
+{
+  // Measured 2026-10-07: the launcher was run from an editor/agent terminal at 23:39;
+  // that session closed at 23:58 and took the server and all four helpers with it
+  // (SIGHUP). A shell that started one node each way was then tree-killed: the
+  // Start-Process child died, the Win32_Process.Create child lived (WmiPrvSE parent).
+  ok(/Invoke-CimMethod\s+-ClassName\s+Win32_Process\s+-MethodName\s+Create/.test(PS1),
+    'components start through Win32_Process.Create — owned by no terminal, editor or task');
+  ok(/CurrentDirectory\s*=\s*\$Root/.test(PS1),
+    'in the project root, so server.js finds .env and data/');
+  ok(/ReturnValue\s+-ne\s+0/.test(PS1),
+    'a non-zero Create result is a failure, not a start');
+  ok(/catch\s*\{[\s\S]*?ATTACHED[\s\S]*?Start-Process/.test(PS1),
+    'if the detached start fails it still starts the bot, attached, and says so');
+  ok(/\[start\] \{0\}\s+\(\{1\}\)/.test(PS1),
+    'and the launcher log records HOW each component was started');
+}
+
 // ── @test:rollback — a clean exit, so a green task means a green launch ──────
 {
   ok(/^exit 0$/m.test(PS1), 'the launcher exits 0 explicitly');

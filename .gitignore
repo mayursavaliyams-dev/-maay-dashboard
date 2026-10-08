@@ -206,3 +206,16 @@ bt-data/bhav-stocks-manifest.json
 # the 90 KB instrument-map.json beside them IS committed — a module reads it at boot)
 bt-data/greek-buy-12y-stocks-result.json
 data/dhan/*.csv
+bt-data/greek-buy-12y-stocks-baseline.json
+
+# Pre-move study (docs/191-193): 12-year NSE equity/MTO/futures pull and board-meeting history (re-downloadable),
+# and the study outputs. The symbol map and coverage list are derived too.
+bt-data/bhav-equity/
+bt-data/bhav-equity-manifest.json
+bt-data/board-meetings-raw/
+bt-data/board-meetings*.json
+bt-data/nse-symbolchange.csv
+bt-data/market-context.json
+bt-data/premove-*result.json
+bt-data/btst-12y-result.json
+bt-data/premove-days-verdicts.jsonl

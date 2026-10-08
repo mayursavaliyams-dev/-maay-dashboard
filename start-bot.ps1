@@ -60,11 +60,33 @@ function Start-IfMissing {
         Write-Host ("skip   {0}  (pid {1})" -f $Match, $ids)
         return
     }
-    Add-Content -Path $decisions -Value ("[start] {0}" -f $Command)
-    Start-Process -FilePath 'cmd.exe' `
-        -ArgumentList '/c', ('{0} >> "{1}" 2>&1' -f $Command, $logPath) `
-        -WorkingDirectory $Root -WindowStyle Minimized | Out-Null
-    Write-Host ("start  {0}" -f $Command)
+    # START DETACHED FROM WHOEVER RAN THIS LAUNCHER.
+    # Measured 2026-10-08: at 23:39 on 2026-10-07 this launcher was run from inside an
+    # editor/agent terminal session. Start-Process made the bot a descendant of that
+    # session, so when the session closed at 23:58 the server and all four warehouse
+    # helpers got SIGHUP and exited together ("[shutdown] SIGHUP received" in server.log,
+    # watchdog "no server.js process" at 23:59). Test: a shell started one node each way
+    # and was tree-killed - the Start-Process child died, the Win32_Process.Create child
+    # lived. Win32_Process.Create makes WmiPrvSE the parent, so the bot belongs to no
+    # terminal, editor or task: it stops only when someone stops it. Same user, same
+    # interactive session, same working directory, PATH and node verified the same way.
+    # ShowWindow 7 = minimized without focus, as before.
+    $line = 'cmd.exe /c {0} >> "{1}" 2>&1' -f $Command, $logPath
+    $how = 'detached'
+    try {
+        $si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]7 }
+        $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+            CommandLine = $line; CurrentDirectory = $Root; ProcessStartupInformation = $si }
+        if ($r.ReturnValue -ne 0) { throw ("Win32_Process.Create returned {0}" -f $r.ReturnValue) }
+    } catch {
+        # Never refuse to start the bot over HOW it is started: fall back to the old
+        # attached start, and say so, because an attached bot dies with its terminal.
+        $how = 'ATTACHED - dies if this terminal closes (' + $_.Exception.Message + ')'
+        Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', ('{0} >> "{1}" 2>&1' -f $Command, $logPath) `
+            -WorkingDirectory $Root -WindowStyle Minimized | Out-Null
+    }
+    Add-Content -Path $decisions -Value ("[start] {0}  ({1})" -f $Command, $how)
+    Write-Host ("start  {0}  ({1})" -f $Command, $how)
 }
 
 # The banner goes to the launcher's own log, not server.log. A running server holds
