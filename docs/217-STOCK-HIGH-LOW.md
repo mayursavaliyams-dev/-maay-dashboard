@@ -149,6 +149,43 @@ catch (e) { console.error('[stock-hl] mount failed:', e.message); }
 
 Rollback: delete that block, the rail line, and the four new files. Nothing else references them.
 
+## 9a. Time of day LOW strip (added 2026-10-09, owner: "TIME LOW WALI BAR ADD KARO")
+
+A bar strip above the table: for the selected day and the current filters (stock search, side,
+strikes, min ×, min low ₹, near low), **how many contracts made their day LOW in each 15-minute slot**
+(25 slots, 09:15 … 15:15; the 15:15 slot also takes the 15:30 closing snapshot).
+
+- **LOW** bar (solid) per slot; its green bottom segment = those lows whose day high came LATER and
+  reached ≥ 2× the low (low first and high ÷ low ≥ 2). The % above a slot is that share of the slot's
+  lows (shown only where it is above zero).
+- **HIGH** bar (lighter, beside it) = contracts whose day high printed in that slot.
+- One linear scale for both bars. Hover / keyboard focus shows the counts; clicking a slot lists only
+  the contracts whose low was in it (the per-stock view switches to "All contracts", since the slot is
+  a contract filter); clicking it again, or the chip, clears it.
+- A contract with no low (never traded: no snapshot with rising volume) has no low time — it is left
+  out and counted ("n without a low"), never put in 09:15. A time outside 09:15–15:30 would be counted
+  as "outside" (none on 2026-10-09).
+- **No API change, no restart.** It is counted in the page from the contract rows `/api/stock-hl`
+  already returns (`lowHm`/`lowAt`, `highHm`/`highAt`, `lowFirst`, `x`). The page now always asks
+  `view=both` (per-stock view used to ask `view=stocks`): ~1.3 MB at ATM ±3 instead of ~0.13 MB, served
+  from the API's 30 s cache in ~20 ms on localhost. SVG built once and updated in place (bars glide).
+
+2026-10-09, default filter (ATM ±3, 2,210 contracts; 2,103 lows placed, 107 without a low):
+
+| slot | lows | then ≥2× (low first) | highs |
+|---|---|---|---|
+| 09:15 | 685 (33%) | 57 (8%) | 855 |
+| 09:30 | 60 | 7 (12%) | 135 |
+| 09:45 | 53 | 6 (11%) | 75 |
+| 14:00 / 14:15 | 135 / 217 | 0 / 0 | 91 / 170 |
+| 15:00 | 87 | 3 (3%) | 34 |
+| every other slot | ≤ 119 | 3 in all (10:30, 10:45) | |
+
+Reading: 70 of the 76 low-first ≥2× contracts made their low in the first 45 minutes. The afternoon
+cluster of lows (14:00–14:30, 352 lows) produced none. The 09:15 slot is partly mechanical — the
+day's first traded snapshot is a candidate low for every contract — and 13:00 is empty (no snapshot
+rows in that slot on this day's recording). Hindsight, one day: a description, not a rule.
+
 ## 9. Not done / next
 
 - The routes exist only after the owner's session restarts the bot (this work did not restart it).
