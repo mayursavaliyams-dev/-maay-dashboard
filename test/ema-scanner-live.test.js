@@ -67,7 +67,9 @@ console.log('option selector');
   const fin = O.lotFor({ kind: 'index', dhanLot: 60 });
   ok(fin.lot === 60 && /Dhan contract master/.test(fin.source) && O.lotFor({ kind: 'index', registryLot: 65, dhanLot: 75 }).lot === 65,
     'an index missing from the registry (FINNIFTY, MIDCPNIFTY, SENSEX) takes the lot of the contract in Dhan\'s master; the registry still wins when it has one');
-  const itc = { bid: 5.65, ask: 5.8, volume: 325 * 1725, ltp: 5.8 };
+  /* bid was 5.65 (spread 2.62%) until 2026-10-09: that passed the old 5% spread limit but fails the owner's 2.5%
+     (docs/206) — this check is about the VOLUME floor, so the quote is given a 1.74% spread instead */
+  const itc = { bid: 5.7, ask: 5.8, volume: 325 * 1725, ltp: 5.8 };
   ok(!O.liquidity(itc, 1725, cfg).ok && O.liquidity(itc, 1725, cfg, 178 / 375).ok && O.liquidity(itc, 1725, cfg, 178 / 375).minVol === 238,
     'volume so far is judged pro-rata: 325 contracts at 12:13 (47% of the session) passes the 238 floor; without the session share it is held to the full-day 500');
   ok(/10% of the session/.test(O.liquidity({ bid: 5, ask: 5.1, volume: 10 * 100, ltp: 5 }, 100, cfg, 0.01).why.join()), 'the pro-rata floor never drops below 10% of the full-day floor');
@@ -76,7 +78,7 @@ console.log('option selector');
   ok(q.bid === 12.4 && q.ask === null, 'an ask of 0 is "not sent", not a price of 0');
   const liq = O.liquidity({ bid: 10, ask: 11, volume: 100000, ltp: 10.5 }, 500, cfg);
   ok(!liq.ok && liq.spreadPct === 9.52 && liq.volContracts === 200 && liq.why.length === 2,
-    'spread 9.52% > 5% and 100000 shares / lot 500 = 200 contracts < 500 → two reasons, not liquid');
+    `spread 9.52% > ${cfg.option.maxSpreadPct}% and 100000 shares / lot 500 = 200 contracts < 500 → two reasons, not liquid`);
   ok(liq.volumeUnitVerified === false, 'every liquidity answer says the volume unit is unverified (D9)');
   const z = O.size(20, 500, cfg, charges);
   ok(z.oneLot === 10000 && z.lots === 2 && z.qty === 1000 && z.slPremium === 14 && z.tgtPremium === 32 && z.maxLossRs === 6000,
@@ -130,8 +132,10 @@ const okPick = (o = {}) => ({ status: 'OK', expiry: '2026-09-29', strike: 1000, 
   ok(rev.length === 1 && rev[0].exitReason === 'REVERSE_CROSS', 'a DOWN cross on the same symbol+tf closes the CE — even a BLOCKED cross (exits need no score)');
 
   const b2 = new PaperBook({ cfg, now: () => at(DAY, '10:30'), charges, istDay });
-  for (let i = 0; i < 5; i++) b2.open(card({ symbol: 'S' + i }), okPick({ securityId: 'Y' + i }));
-  ok(!b2.open(card({ symbol: 'S9' }), okPick()).ok, 'a 6th position is refused (maxOpen 5)');
+  /* maxOpen was pinned as 5 here; since 2026-10-09 it is the owner's risk.max_open_trades (3, docs/206) — read from cfg */
+  const MAXO = cfg.paper.maxOpen;
+  for (let i = 0; i < MAXO; i++) ok(b2.open(card({ symbol: 'S' + i }), okPick({ securityId: 'Y' + i })).ok, `position ${i + 1} of ${MAXO} opens`);
+  ok(!b2.open(card({ symbol: 'S9' }), okPick()).ok, `position ${MAXO + 1} is refused (maxOpen ${MAXO})`);
   const un = new PaperBook({ cfg, now: () => at(DAY, '10:30'), charges, istDay });
   un.open(card(), okPick({ bid: null, ltp: null }));
   const u = un.mark(new Map(), at(DAY, '15:16'));
@@ -293,12 +297,19 @@ if (process.env.EMA_KEEP_SERVER) app.get('/api/stock-options/chain', (q, r) => {
   r.json({ ok: true, symbol: s, at: clock, spot, expiry: '2026-09-29', atmStrike: atm, maxPain: atm - stp, strikes, cost: { ce: strikes[30].ce.cost, pe: strikes[30].pe.cost } });
 });
 const dir = path.join(TMP, 'ema-scanner');
+/* fix round 2 (docs/199 X10): the host's IV record — a chain sweep read every 14 minutes from 09:15,
+   ATM IV 30-32, visible to the scanner 3 s after its stamp (the request takes that long) */
+const fakeSnap = (s) => {
+  const k = Math.floor((clock - 3000 - at(DAY, '09:15')) / (14 * 60e3));
+  if (k < 0 || !W.get(s)) return null;
+  return { at: at(DAY, '09:15') + k * 14 * 60e3, atmIv: 30 + (k % 3), src: 'test sweep' };
+};
 const api = mount(app, {
   cfg, hist, quoteBatch, universe: () => SYMS, dir, noTimer: true, now: () => clock, charges,
   nseLot: (s) => 500, registryLot: (s) => (s === 'NIFTY' ? 65 : null),
   banList: async () => ({ ok: true, symbols: ['CCC'] }), eventToday: () => false,
   newsFor: (s) => (s === 'AAA' ? { score: 7, dir: '+' } : null), optionIv: () => null,
-  chain: fakeChain,
+  chain: fakeChain, optionSnap: fakeSnap,
 });
 const server = await new Promise((res) => { const s = http.createServer(app).listen(0, '127.0.0.1', () => res(s)); });
 const port = server.address().port;
@@ -320,7 +331,8 @@ const simMs = Date.now() - tStart;
 const cards = api.state.cards;
 const st = api.statusView(clock);
 ok(cards.length > 0, `the day produced ${cards.length} cross cards (ELIGIBLE ${st.counts.ELIGIBLE}, WATCH ${st.counts.WATCH}, BLOCKED ${st.counts.BLOCKED})`);
-ok(cards.every((c) => c.source === 'dhan 1-min (exact)'), 'every card was decided on the exact re-read bars, never on sampled ones');
+/* fix round 1 (docs/199): the source label names the FINAL rule (was 'dhan 1-min (exact)') */
+ok(cards.every((c) => c.source.startsWith('dhan 1-min REST (final)')), 'every card was decided on FINAL (all-REST) bars, never on sampled ones');
 ok(cards.filter((c) => c.symbol === 'CCC').every((c) => c.state === 'BLOCKED' && c.blockedBy.includes('foBan')), 'CCC is in the ban list → every CCC card is BLOCKED by foBan');
 ok(cards.every((c) => c.verdict && c.verdict.reliability === null), 'each card carries the verdict with reliability null');
 const elig = cards.filter((c) => c.state === 'ELIGIBLE');
@@ -336,6 +348,20 @@ const tail = JSON.parse(fs.readFileSync(path.join(dir, 'tail', `${DAY}.json`), '
 ok(tail.symbols.AAA && tail.symbols.AAA.length === 15 && !tail.symbols.NIFTY, 'the equity 15:15-15:29 minutes (which Dhan does not serve) were built from quotes and saved — 15 for AAA; none for the index');
 ok(fs.existsSync(path.join(dir, 'paper-book.json')), 'the paper book is on disk under the scanner\'s own directory');
 ok(api.state.health.exactReads > 0 && api.state.health.errors === 0, `${api.state.health.exactReads} exact re-reads, 0 errors`);
+/* fix round 2 (docs/199 X10): IV + OI are inputs, read as of the bar close, stored on the card */
+{
+  const T15 = 15 * 60e3;
+  ok(cards.every((c) => c.ivoi && c.ivoi.asOf === c.barEnd), 'every card carries its IV/OI snapshot taken AS OF its bar close (asOf = barEnd), however late it was decided');
+  ok(cards.every((c) => (c.ivAt === null || (c.ivAt <= c.barEnd && c.ivKnownAt <= c.barEnd)) && (c.oiAt === null || c.oiAt <= c.barEnd) && (c.oiPrevAt === null || c.oiPrevAt <= c.barEnd - T15)),
+    'ivAt / ivKnownAt / oiAt ≤ the close and oiPrevAt ≤ the close − 15 min on every card (point-in-time)');
+  const withBoth = cards.filter((c) => c.ivAt !== null && c.oiAt !== null);
+  ok(withBoth.length > 0 && withBoth.every((c) => !c.waitReasons.includes('IV DATA MISSING') && !c.waitReasons.includes('OI DATA MISSING')), `${withBoth.length} cards had both inputs (CE/PE OI from the scanner's own option quotes, IV from the host sweep)`);
+  const miss = cards.filter((c) => c.ivAt === null || c.oiAt === null);
+  ok(miss.every((c) => c.state === 'BLOCKED' && (c.waitReasons.includes('IV DATA MISSING') || c.waitReasons.includes('OI DATA MISSING'))), `${miss.length} cards without an input are BLOCKED with the WAIT reason`);
+  const ivf = path.join(dir, 'iv-history', `iv-${DAY}.jsonl`), oif = path.join(dir, 'iv-history', `oi-${DAY}.jsonl`);
+  ok(fs.existsSync(ivf) && fs.existsSync(oif) && fs.readFileSync(oif, 'utf8').split('\n').filter(Boolean).every((l) => { const o = JSON.parse(l); return /\|(CE|PE)$/.test(o.k) && o.oi === 1e5; }),
+    'the observations are persisted point-in-time under data/ema-scanner/iv-history/ (iv-<day>.jsonl, oi-<day>.jsonl; one CE + one PE contract per symbol)');
+}
 ok(simMs < 120000, `a whole simulated day (${Math.round((at(DAY, '15:45') - at(DAY, '09:15')) / 10000)} ticks) ran in ${simMs} ms (bound 120 s) @test:performance`);
 
 /* @test:failure — a restart after the close keeps the day */
@@ -350,6 +376,105 @@ ok(simMs < 120000, `a whole simulated day (${Math.round((at(DAY, '15:45') - at(D
   again.stop();
 }
 
+/* ── FIX ROUND 1 (docs/199): every bar close, FINAL candles, one path, event store ── */
+console.log('\nfix round 1 — no-repaint (docs/199)');
+/* @test:regression — G1: every timeframe is decided at its OWN bar ends, every symbol, no cap */
+{
+  const eng = JSON.parse(fs.readFileSync(path.join(dir, `engine-${DAY}.json`), 'utf8'));
+  const lastBar = (tf) => at(DAY, '15:15') - tf * 60e3;            // the last bar that ends by 15:15
+  ok(SYMS.concat('NIFTY').every((s) => [3, 5, 15].every((tf) => eng.done[s] && eng.done[s][tf] >= lastBar(tf))),
+    'every symbol (no near-cross subset) decided every 3m, 5m and 15m bar up to the one ending 15:15 (engine-<day>.json)');
+  const off15 = cards.filter((c) => c.tf === 5 && (C.istParts(c.barEnd, cfg).minOfDay - 555) % 15 !== 0);
+  ok(off15.length > 0, `5m crosses are decided at 5-minute closes off the 15-minute grid too (${off15.length} cards, e.g. ${off15[0] && new Date(off15[0].barEnd + 19800e3).toISOString().slice(11, 16)})`);
+  ok(cards.every((c) => C.istParts(c.barEnd, cfg).minOfDay <= cfg._derived.equityEndMin), 'no card from a bar ending after 15:15 (WAIT "SESSION END")');
+  ok((api.state.health.waits['SESSION END'] || 0) > 0, `bars after 15:15 were answered WAIT "SESSION END" (${api.state.health.waits['SESSION END']})`);
+}
+/* @test:regression — D2/T1: stable id, barsSinceCross, real timestamps on every card */
+{
+  const idRe = /^[A-Z0-9&]+_(3|5|15)M_\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00\+05:30_(BULL|BEAR)$/;
+  ok(cards.every((c) => idRe.test(c.id) && c.id.includes(`_${c.tf}M_`) && c.id.endsWith(c.cross === 'UP' ? '_BULL' : '_BEAR')), `every card carries its id, e.g. ${cards[0].id}`);
+  ok(new Set(cards.map((c) => c.id)).size === cards.length, 'ids are unique');
+  ok(cards.every((c) => Number.isInteger(c.barsSinceCross) && c.barsSinceCross >= 0), 'barsSinceCross stored (0 = decided while the cross bar was the newest closed bar)');
+  ok(cards.every((c) => c.barEnd <= Date.parse(c.calcStartAt) && Date.parse(c.calcStartAt) <= Date.parse(c.calcEndAt) && Date.parse(c.calcEndAt) <= Date.parse(c.emittedAt)),
+    'close ≤ calcStartAt ≤ calcEndAt ≤ emittedAt on every card (§32)');
+  const lines = fs.readFileSync(path.join(dir, `cards-${DAY}.jsonl`), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const firsts = lines.filter((l) => !l._update).map((l) => l.id);
+  ok(new Set(firsts).size === firsts.length && lines.every((l) => l.id), `the ledger has one event line per id (${firsts.length}), every line carries the id`);
+}
+/* @test:failure — FINAL: Dhan serves each minute 20 s late → WAIT "CANDLE NOT FINAL", decided the next minute on the final candle */
+{
+  const saveClock = clock;
+  const late = { ...hist, intraday: async (id, o) => (await hist.intraday(id, o)).filter((r) => r.ts + 80e3 <= clock) };
+  const ddir = path.join(TMP, 'final20');
+  clock = at(DAY, '09:05');
+  const m = mount(null, { cfg, hist: late, quoteBatch, universe: () => SYMS, dir: ddir, noTimer: true, now: () => clock, charges, banList: async () => ({ ok: true, symbols: [] }), eventToday: () => false });
+  await m.warmup();
+  for (clock = at(DAY, '09:15', 5); clock <= at(DAY, '12:00'); clock += 5000) await m.tick();
+  const finals = new Map();
+  for (const s of SYMS.concat('NIFTY')) for (const tf of [3, 5, 15]) for (const b of C.aggregate(C.fromDhanRows(W.get(s).filter((r) => istDay(r.ts) === DAY)).bars, tf, cfg)) finals.set(`${s}:${tf}:${b.t}`, b.c);
+  const wrong = m.state.cards.filter((c) => finals.get(`${c.symbol}:${c.tf}:${c.barT}`) !== c.close);
+  ok(m.state.cards.length > 0 && wrong.length === 0, `with REST 20 s late: ${m.state.cards.length} cards, ${wrong.length} decided on a close that differs from the final candle`);
+  ok((m.state.health.waits['CANDLE NOT FINAL'] || 0) > 0 && m.state.cards.every((c) => Date.parse(c.calcStartAt) >= c.barEnd + 20e3),
+    `the scanner WAITED "CANDLE NOT FINAL" (${m.state.health.waits['CANDLE NOT FINAL']} times) and decided each bar only after its last minute was served`);
+  m.stop();
+  clock = saveClock;
+}
+/* @test:failure — LATE_TICK: a revision of a minute whose bar was decided is logged, never applied */
+{
+  const saveClock = clock;
+  const REV = at(DAY, '09:40');                      // a minute inside decided bars
+  let revised = false;
+  const rev = { ...hist, intraday: async (id, o) => (await hist.intraday(id, o)).map((r) => (revised && id.symbol === 'AAA' && r.ts === REV ? { ...r, close: r.close + 7, high: Math.max(r.high, r.close + 7) } : r)) };
+  const ldir = path.join(TMP, 'latetick');
+  clock = at(DAY, '09:05');
+  const m = mount(null, { cfg, hist: rev, quoteBatch, universe: () => SYMS, dir: ldir, noTimer: true, now: () => clock, charges, banList: async () => ({ ok: true, symbols: [] }), eventToday: () => false });
+  await m.warmup();
+  for (clock = at(DAY, '09:15', 5); clock <= at(DAY, '10:30'); clock += 5000) await m.tick();
+  const before = m.state.sym.get('AAA').builder.bars1m().find((b) => b.t === REV);
+  revised = true;
+  for (; clock <= at(DAY, '10:40'); clock += 5000) await m.tick();
+  const after = m.state.sym.get('AAA').builder.bars1m().find((b) => b.t === REV);
+  const lf = path.join(ldir, `late-ticks-${DAY}.jsonl`);
+  const recs = fs.existsSync(lf) ? fs.readFileSync(lf, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+  const r0 = recs.find((r) => r.symbol === 'AAA' && r.kind === 'REST_REVISION');
+  ok(after.c === before.c && m.state.health.lateTicks >= 1, `the frozen 09:40 minute kept its close ${before.c} (the vendor's revised ${before.c + 7} was not applied)`);
+  ok(r0 && r0.targets.length >= 3 && r0.targets.every((x) => x.old && x.new && Array.isArray(x.signalAffected)) && recs.filter((r) => r.symbol === 'AAA' && r.kind === 'REST_REVISION').length === 1,
+    `LATE_TICK logged once to late-ticks-${DAY}.jsonl with every target candle (old/new OHLCV, signals affected): ${r0 && r0.targets.map((x) => x.tf + 'm ' + x.candle.slice(11, 16)).join(', ')}`);
+  m.stop();
+  clock = saveClock;
+}
+/* @test:failure — single writer: a second mount (another process) on the same ledger refuses to write */
+{
+  const cp = require('child_process');
+  const out = cp.spawnSync(process.execPath, ['-e', `
+    const m = require(${JSON.stringify(path.join(ROOT, 'ema-scanner', 'index.js'))})(null, { dir: ${JSON.stringify(dir)}, noTimer: true, hist: { resolve: () => null }, universe: () => [], now: () => ${at(DAY, '10:00')} });
+    process.stdout.write(JSON.stringify({ writer: m.state.health.writer, lock: m.state.health.lock })); m.stop();`], { encoding: 'utf8', timeout: 30000 });
+  let j = null; try { j = JSON.parse(out.stdout); } catch (_) { /* reported below */ }
+  ok(j && j.writer === false && /REFUSED — process \d+ holds the ledger/.test(j.lock), `a second process on the same directory does not write: ${j ? j.lock : out.stderr.slice(0, 200)}`);
+  ok(api.state.health.writer === true && api.state.health.lock === 'held', 'the first mount holds the lock');
+}
+/* @test:regression — restart: state comes back with the ledger; nothing duplicated, nothing resurrected */
+{
+  const saveClock = clock;
+  const run = async (rdir, stopAt) => {
+    clock = at(DAY, '09:05');
+    const mk2 = () => mount(null, { cfg, hist, quoteBatch, universe: () => SYMS, dir: rdir, noTimer: true, now: () => clock, charges, banList: async () => ({ ok: true, symbols: [] }), eventToday: () => false });
+    let m = mk2(); await m.warmup();
+    let restored = null;
+    for (clock = at(DAY, '09:15', 5); clock <= at(DAY, '12:00'); clock += 5000) {
+      if (stopAt && clock === stopAt) { m.stop(); m = mk2(); await m.tick(); while (m.state.warmup.running) await new Promise((r) => setImmediate(r)); restored = m.state.stateRestored; }
+      await m.tick();
+    }
+    const lines = fs.readFileSync(path.join(rdir, `cards-${DAY}.jsonl`), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((l) => !l._update);
+    m.stop();
+    return { ids: lines.map((l) => l.id).sort(), sig: lines.map((l) => `${l.id}|${l.state}|${l.score}`).sort().join('\n'), restored };
+  };
+  const U = await run(path.join(TMP, 'rs-u'), null);
+  const R = await run(path.join(TMP, 'rs-r'), at(DAY, '10:46', 5));
+  ok(R.restored === true && U.ids.length > 0 && U.sig === R.sig, `restart at 10:46:05 (engine state restored: ${R.restored}): the ledger equals the uninterrupted one — ${U.ids.length} events, same ids, states and scores`);
+  clock = saveClock;
+}
+
 /* @test:performance — the warm cache: a restart does not download the past days again */
 {
   const wdir = path.join(TMP, 'warmcache');
@@ -361,13 +486,18 @@ ok(simMs < 120000, `a whole simulated day (${Math.round((at(DAY, '15:45') - at(D
   const first = { i: calls.intraday - c0.i, d: calls.daily - c0.d };
   const ema1 = I.computeAll(m1.state.sym.get('AAA').builder.build(15, clock), cfg).last;
   m1.stop();
-  const m2 = mount(null, { cfg, hist, quoteBatch, universe: () => SYMS, dir: wdir, noTimer: true, now: () => clock, charges });
+  /* fix round 1: the call COUNT is no longer a usable proxy (the fake answers any range in one
+     call, and the first warm-up no longer re-picks option legs); what matters is that after the
+     restart no past day is asked for again — every intraday call asks for today only */
+  const ranges = [];
+  const spy = { ...hist, intraday: (id, o) => { ranges.push([o.from, o.to]); return hist.intraday(id, o); } };
+  const m2 = mount(null, { cfg, hist: spy, quoteBatch, universe: () => SYMS, dir: wdir, noTimer: true, now: () => clock, charges });
   const c1 = { i: calls.intraday, d: calls.daily };
   await m2.warmup();
   const second = { i: calls.intraday - c1.i, d: calls.daily - c1.d };
   const ema2 = I.computeAll(m2.state.sym.get('AAA').builder.build(15, clock), cfg).last;
-  ok(second.d === 0 && second.i < first.i && m2.state.health.warmCacheHits > 0,
-    `a same-day restart reads the past days from the warm cache: ${first.i} intraday + ${first.d} daily calls first time, ${second.i} + ${second.d} after the restart`);
+  ok(second.d === 0 && ranges.length > 0 && ranges.every(([f, t]) => f === DAY && t === DAY) && m2.state.health.warmCacheHits > 0,
+    `a same-day restart reads the past days from the warm cache: ${first.i} intraday + ${first.d} daily calls first time, ${second.i} + ${second.d} after the restart, every one for today only`);
   ok(m2.state.sym.get('AAA').builder.bars1m().length === m1.state.sym.get('AAA').builder.bars1m().length && ema2.emaFast === ema1.emaFast && ema2.emaSlow === ema1.emaSlow,
     `and the candles and EMAs are identical to a full download (AAA 15m EMA9 ${ema2.emaFast.toFixed(2)}, EMA21 ${ema2.emaSlow.toFixed(2)})`);
   m2.stop();

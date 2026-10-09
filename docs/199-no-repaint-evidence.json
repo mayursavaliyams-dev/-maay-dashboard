@@ -1,0 +1,2450 @@
+{
+ "protocol": "docs/198-NO-REPAINT-PROTOCOL.md",
+ "runAt": "2026-10-08T20:46:49.653Z",
+ "config": {
+  "finalizeLagSec": 5,
+  "emaSeed": "sma",
+  "warmupMinBars": 200,
+  "signalMin": [
+   3,
+   5,
+   15
+  ],
+  "trendMin": 15,
+  "exactReadsPerBar": 20,
+  "nearCrossAtr": 0.5,
+  "priorDaysSource": "upstox"
+ },
+ "fixtures": [
+  {
+   "id": "F1",
+   "protocol": "§1-2",
+   "pass": true,
+   "detail": "2700 builds at 7-s steps 09:15-11:00 with a forming tick-built minute: 0 returned a bar that was not closed"
+  },
+  {
+   "id": "F2",
+   "protocol": "§22",
+   "pass": true,
+   "detail": "forming 10:40-10:45 candle at 10:42:40 crosses UP (fixture valid: UP); it reverted by the close — live card for that bar: none, batch replay: none"
+  },
+  {
+   "id": "F3",
+   "protocol": "§23 §7",
+   "pass": true,
+   "detail": "survive: live card UP bar 10:40-10:45 (cross_time = close 10:45), first emitted 10:45:05 (must be ≥ 10:45:05); batch replay UP 10:45"
+  },
+  {
+   "id": "F4",
+   "protocol": "§24 §8",
+   "pass": true,
+   "detail": "a later reversal is a NEW event (2 DOWN card(s) after 10:45: 3m 11:12, 15m 11:45); the 10:45 UP card is unchanged (first ledger line = last)"
+  },
+  {
+   "id": "F5",
+   "protocol": "§10",
+   "pass": true,
+   "detail": "15m confirmation on the 10:45 card = closed 15m candle 10:30-10:45 (close 1035.5; card 1035.5)"
+  },
+  {
+   "id": "F6",
+   "protocol": "§11",
+   "pass": true,
+   "detail": "2 ledger line(s) for the 10:45 card; none rewrites its state/score/15m component after the 11:00 15m close"
+  },
+  {
+   "id": "F7",
+   "protocol": "§25",
+   "pass": false,
+   "detail": "restart at 10:46:02: uninterrupted 7 cards vs restarted 8; missing 0, extra 1 (FIXA 5m bar 09:30-09:35 (2026-07-15)), changed 0, duplicate lines 0; board barsSince identical: true"
+  },
+  {
+   "id": "F8",
+   "protocol": "§21",
+   "pass": true,
+   "detail": "three replays of the fixture session through the live mount: ledger files byte-identical (26954 bytes)"
+  },
+  {
+   "id": "F12",
+   "protocol": "§23 §26 (5m grid)",
+   "pass": false,
+   "detail": "batch replay: 5m crosses at 09:35 DOWN, 10:35 UP, 11:10 DOWN; live loop: none — the 10:35 cross was NOT reported live. Live 5m bars evaluated only at 15-min boundaries: true; batch crosses off the 15-min grid: 3"
+  },
+  {
+   "id": "F9",
+   "protocol": "§27",
+   "pass": true,
+   "detail": "future-data poison at 360 (time, timeframe) points: 0 signal-level outputs changed "
+  },
+  {
+   "id": "F10",
+   "protocol": "§28",
+   "pass": true,
+   "detail": "truncation at 360 points: 0 signal-level outputs changed (48 points differ only in the closed-bar COUNT / float < 1e-6, from memory trimming)"
+  },
+  {
+   "id": "F11",
+   "protocol": "§26",
+   "pass": true,
+   "detail": "batch 11 events vs point-in-time 11 events: 0 differences"
+  },
+  {
+   "id": "X1",
+   "protocol": "§37 large gap",
+   "pass": true,
+   "detail": "8% gap open: batch 3 = event 3; first 5m cross 14:30 DOWN WATCH []"
+  },
+  {
+   "id": "X2",
+   "protocol": "§7 §37 EMA9 == EMA21",
+   "pass": false,
+   "detail": "flat 240 bars (EMA9 and EMA21 are both exactly 500 in real arithmetic), then a rise from bar 240: expected ONE UP cross at bar 240; scanner crosses [[21,\"UP\"]] — at bar 21 EMA9 = 500, EMA21 = 499.99999999999994 (float rounding of 500·α + 500·(1−α)), so \"EMA9 > EMA21\" is decided on a 5.7e-14 difference. crossAt() has no tolerance; crossGap passes it whenever ATR = 0 (flat bars, e.g. stale holiday quotes)"
+  },
+  {
+   "id": "X3",
+   "protocol": "§5 §37 first post-warm-up bar",
+   "pass": true,
+   "detail": "cross on closed bar #200 → warm gate {\"warmGate\":true,\"state\":\"BLOCKED\"}; cross on bar #199 → {\"warmGate\":false,\"state\":\"BLOCKED\"} (BLOCKED \"warm\", never a signal)"
+  },
+  {
+   "id": "X4",
+   "protocol": "§10 §37 15m boundary",
+   "pass": true,
+   "detail": "every 3/5/15 bar's 15m context is the latest CLOSED 15m candle (0 violations): 3m bar ending 10:30 → 15m 10:15-10:30; 5m bar ending 10:30 → 15m 10:15-10:30; 15m bar ending 10:30 → 15m 10:15-10:30; 5m bar ending 10:35 → 15m 10:15-10:30; 3m bar ending 10:36 → 15m 10:15-10:30"
+  },
+  {
+   "id": "X5",
+   "protocol": "§37 near open",
+   "pass": true,
+   "detail": "cross on the 09:20-09:25 bar → time gate bar closes 09:25; window 09:30-14:45; state BLOCKED"
+  },
+  {
+   "id": "X6",
+   "protocol": "§38 STALE DATA",
+   "pass": true,
+   "detail": "evaluated 120 s after the close → fresh gate: bar closed 120 s ago (max 90); state BLOCKED"
+  },
+  {
+   "id": "X7",
+   "protocol": "§37 no ticks in a candle / §38",
+   "pass": false,
+   "detail": "the 11:00-11:05 slot is absent (absent); the 11:05-11:10 bar is evaluated directly after 10:55-11:00 with no WAIT reason and no gap flag (EMA9 969.91). The protocol requires incomplete data → WAIT with the reason; the scanner has none."
+  },
+  {
+   "id": "X8",
+   "protocol": "§37 single-tick candle",
+   "pass": true,
+   "detail": "one quote → bar {\"o\":1000,\"h\":1000,\"l\":1000,\"c\":1000,\"v\":null}; not returned by build() until 10:05:05"
+  },
+  {
+   "id": "X9",
+   "protocol": "§3 §37 late / out-of-order tick",
+   "pass": false,
+   "detail": "a quote stamped 10:34:30 arriving after the 10:30-10:35 bar closed changed it [1000,1001] → [990,990] with no LATE_TICK log; live quotes are stamped with the PC clock at poll time (index.js pollQuotes → onTick({ ts: t })), not the exchange time"
+  },
+  {
+   "id": "X10",
+   "protocol": "§15 §16 §38 missing IV / OI",
+   "pass": false,
+   "detail": "signals.js gates: warm, fresh, time, crossGap, whipsaw, cooldown, dayCap, adxFloor, chopCeiling, foBan, eventDay, coverage — IV gate: false, OI gate: false. futOi is \"beside\" the score and the live loop never passes it; IV is read only for the option pick."
+  }
+ ],
+ "sessions": {
+  "sessions": [
+   {
+    "label": "gap / abnormal open",
+    "day": "2026-02-03",
+    "nSym": 100,
+    "gap": 0.04600194350131262,
+    "ret": -0.013977859841020086,
+    "range": 0.04435305676873795,
+    "absRet": 0.021123360043047407,
+    "medBars": 375
+   },
+   {
+    "label": "high volatility",
+    "day": "2026-02-01",
+    "nSym": 100,
+    "gap": -0.0014149309702899448,
+    "ret": -0.022973717572206648,
+    "range": 0.061814694508260264,
+    "absRet": 0.026282300641508893,
+    "medBars": 375
+   },
+   {
+    "label": "trend up",
+    "day": "2026-03-02",
+    "nSym": 100,
+    "gap": -0.029261821516469978,
+    "ret": 0.01797727411297236,
+    "range": 0.03903154114923501,
+    "absRet": 0.01928884352180587,
+    "medBars": 375
+   },
+   {
+    "label": "trend down",
+    "day": "2026-03-23",
+    "nSym": 100,
+    "gap": -0.012186089785191844,
+    "ret": -0.025062991893614127,
+    "range": 0.03898191172680007,
+    "absRet": 0.027085477757946907,
+    "medBars": 375
+   },
+   {
+    "label": "sideways",
+    "day": "2025-12-26",
+    "nSym": 100,
+    "gap": 0.0003238497027372522,
+    "ret": -0.0030948174003060302,
+    "range": 0.016464514428811992,
+    "absRet": 0.006895660156250735,
+    "medBars": 375
+   }
+  ],
+  "eligibleDays": 230,
+  "medianRange": 0.024828488489866584,
+  "from": "2025-11-03",
+  "to": "2026-10-07"
+ },
+ "candles": {
+  "liveSourceVsReference": {
+   "symbols": 100,
+   "commonMinutes": 336960,
+   "ohlcWithinTickPct": 71.98391500474834,
+   "volumeWithin2PctPct": 93.829534662868,
+   "minutesOnlyInLive": 0,
+   "minutesOnlyInReference": 0,
+   "symbolsBelow99": 100,
+   "worstSymbols": [
+    {
+     "sym": "ADANIPOWER",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 84.321,
+     "volPct": 90
+    },
+    {
+     "sym": "NTPC",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 84.691,
+     "volPct": 91.42
+    },
+    {
+     "sym": "HDFCBANK",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 70.926,
+     "volPct": 91.512
+    },
+    {
+     "sym": "LICI",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 86.759,
+     "volPct": 91.605
+    },
+    {
+     "sym": "BAJFINANCE",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 66.759,
+     "volPct": 91.667
+    },
+    {
+     "sym": "INFY",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 62.407,
+     "volPct": 91.852
+    },
+    {
+     "sym": "M&M",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 58.858,
+     "volPct": 91.944
+    },
+    {
+     "sym": "APOLLOHOSP",
+     "days": "2026-09-24..2026-10-07",
+     "common": 3240,
+     "ohlcPct": 59.568,
+     "volPct": 92.006
+    }
+   ],
+   "examples": [
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:16+05:30",
+     "live": [
+      1323.4,
+      1328.1,
+      1322,
+      1325
+     ],
+     "ref": [
+      1322.8,
+      1327.3,
+      1322,
+      1324.3
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:17+05:30",
+     "live": [
+      1325,
+      1326,
+      1318.6,
+      1321.2
+     ],
+     "ref": [
+      1325.3,
+      1326,
+      1318.6,
+      1321.2
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:18+05:30",
+     "live": [
+      1321.4,
+      1325.8,
+      1321.1,
+      1321.7
+     ],
+     "ref": [
+      1321.2,
+      1324.8,
+      1321.1,
+      1321.7
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:19+05:30",
+     "live": [
+      1322.4,
+      1323.4,
+      1320.6,
+      1321.4
+     ],
+     "ref": [
+      1321.7,
+      1323.4,
+      1320.6,
+      1321.2
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:20+05:30",
+     "live": [
+      1321.2,
+      1324,
+      1320,
+      1321
+     ],
+     "ref": [
+      1321.4,
+      1323.1,
+      1320,
+      1321
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:22+05:30",
+     "live": [
+      1319.6,
+      1320.1,
+      1317.8,
+      1318.1
+     ],
+     "ref": [
+      1319,
+      1320.1,
+      1317.8,
+      1318.1
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:23+05:30",
+     "live": [
+      1317.6,
+      1319.7,
+      1316.7,
+      1319.2
+     ],
+     "ref": [
+      1318.1,
+      1319.7,
+      1316.7,
+      1319.2
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:24+05:30",
+     "live": [
+      1318.8,
+      1320.3,
+      1317.7,
+      1320
+     ],
+     "ref": [
+      1319.2,
+      1320,
+      1317.7,
+      1320
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:26+05:30",
+     "live": [
+      1320.9,
+      1324.5,
+      1320.4,
+      1323.8
+     ],
+     "ref": [
+      1320.4,
+      1324.5,
+      1320.4,
+      1323.8
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:27+05:30",
+     "live": [
+      1323.9,
+      1324.4,
+      1322.1,
+      1322.1
+     ],
+     "ref": [
+      1323.8,
+      1324.4,
+      1322.1,
+      1322.1
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:28+05:30",
+     "live": [
+      1322.1,
+      1323.9,
+      1321.1,
+      1322.9
+     ],
+     "ref": [
+      1322.1,
+      1323.5,
+      1321.1,
+      1322.9
+     ]
+    },
+    {
+     "sym": "ADANIENSOL",
+     "t": "2026-09-28T09:30+05:30",
+     "live": [
+      1323.7,
+      1324,
+      1322,
+      1322
+     ],
+     "ref": [
+      1323.4,
+      1324,
+      1322,
+      1322.4
+     ]
+    }
+   ]
+  },
+  "tailMinutes": {
+   "days": 8,
+   "symbols": 213,
+   "minutes": 11680,
+   "note": "quote-SAMPLED minutes (15:15-15:29) that the live scanner appends to its warm-up history; Dhan (the reference and every replay/backtest) has none of them"
+  },
+  "aggregateVsIndependent": {
+   "slots": 27000,
+   "mismatches": 0,
+   "examples": []
+  },
+  "liveDecisionCandleVsFinal": {
+   "stats": {
+    "exact": {
+     "cards": 3086,
+     "noReferenceBar": 183,
+     "sameClose": 2875,
+     "differentClose": 28
+    },
+    "catchUp": {
+     "cards": 3708,
+     "noReferenceBar": 35,
+     "sameClose": 3504,
+     "differentClose": 169
+    }
+   },
+   "differentCloseBySlot": {
+    "first bar (09:15)": 29,
+    "later bars": 168
+   },
+   "examples": [
+    {
+     "sym": "ADANIPORTS",
+     "day": "2026-09-29",
+     "tf": 3,
+     "barT": "09:15",
+     "barEnd": "09:18",
+     "src": "exact",
+     "liveClose": 1742.5,
+     "finalClose": 1741.2,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "ADANIPORTS",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "10:55",
+     "barEnd": "11:00",
+     "src": "catchUp",
+     "liveClose": 1778.5,
+     "finalClose": 1778.6,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "BAJAJ-AUTO",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "10:05",
+     "barEnd": "10:10",
+     "src": "catchUp",
+     "liveClose": 10866,
+     "finalClose": 10868,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "ADANIGREEN",
+     "day": "2026-09-30",
+     "tf": 3,
+     "barT": "10:45",
+     "barEnd": "10:48",
+     "src": "catchUp",
+     "liveClose": 1271.6,
+     "finalClose": 1272.6,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "ADANIGREEN",
+     "day": "2026-09-30",
+     "tf": 3,
+     "barT": "15:03",
+     "barEnd": "15:06",
+     "src": "exact",
+     "liveClose": 1276.3,
+     "finalClose": 1276,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "BHARATFORG",
+     "day": "2026-09-30",
+     "tf": 3,
+     "barT": "09:51",
+     "barEnd": "09:54",
+     "src": "catchUp",
+     "liveClose": 1931.7,
+     "finalClose": 1931.8,
+     "cross": "DOWN",
+     "state": "ELIGIBLE"
+    },
+    {
+     "sym": "BHARATFORG",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "10:25",
+     "barEnd": "10:30",
+     "src": "catchUp",
+     "liveClose": 1937.6,
+     "finalClose": 1938,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "BHARATFORG",
+     "day": "2026-09-30",
+     "tf": 3,
+     "barT": "12:03",
+     "barEnd": "12:06",
+     "src": "exact",
+     "liveClose": 1920.3,
+     "finalClose": 1920.6,
+     "cross": "UP",
+     "state": "WATCH"
+    },
+    {
+     "sym": "DIVISLAB",
+     "day": "2026-09-29",
+     "tf": 3,
+     "barT": "09:15",
+     "barEnd": "09:18",
+     "src": "exact",
+     "liveClose": 9605.5,
+     "finalClose": 9593.5,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HDFCBANK",
+     "day": "2026-09-30",
+     "tf": 3,
+     "barT": "11:00",
+     "barEnd": "11:03",
+     "src": "catchUp",
+     "liveClose": 715.1,
+     "finalClose": 715.15,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HDFCBANK",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "09:35",
+     "barEnd": "09:40",
+     "src": "catchUp",
+     "liveClose": 712.05,
+     "finalClose": 712.1,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HDFCBANK",
+     "day": "2026-09-30",
+     "tf": 3,
+     "barT": "13:39",
+     "barEnd": "13:42",
+     "src": "catchUp",
+     "liveClose": 716.55,
+     "finalClose": 716.45,
+     "cross": "DOWN",
+     "state": "WATCH"
+    },
+    {
+     "sym": "HDFCBANK",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "13:50",
+     "barEnd": "13:55",
+     "src": "catchUp",
+     "liveClose": 716.8,
+     "finalClose": 716.85,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HDFCBANK",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "14:05",
+     "barEnd": "14:10",
+     "src": "catchUp",
+     "liveClose": 716.8,
+     "finalClose": 716.85,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HDFCBANK",
+     "day": "2026-09-30",
+     "tf": 15,
+     "barT": "14:30",
+     "barEnd": "14:45",
+     "src": "catchUp",
+     "liveClose": 712.25,
+     "finalClose": 712.35,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HDFCLIFE",
+     "day": "2026-09-29",
+     "tf": 3,
+     "barT": "09:15",
+     "barEnd": "09:18",
+     "src": "exact",
+     "liveClose": 522.85,
+     "finalClose": 522.75,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HDFCLIFE",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "12:40",
+     "barEnd": "12:45",
+     "src": "catchUp",
+     "liveClose": 517.75,
+     "finalClose": 517.65,
+     "cross": "UP",
+     "state": "WATCH"
+    },
+    {
+     "sym": "BHEL",
+     "day": "2026-09-29",
+     "tf": 3,
+     "barT": "09:15",
+     "barEnd": "09:18",
+     "src": "exact",
+     "liveClose": 410.5,
+     "finalClose": 409.6,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "BHEL",
+     "day": "2026-09-30",
+     "tf": 3,
+     "barT": "11:54",
+     "barEnd": "11:57",
+     "src": "catchUp",
+     "liveClose": 414,
+     "finalClose": 414.1,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "BHEL",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "13:45",
+     "barEnd": "13:50",
+     "src": "catchUp",
+     "liveClose": 413.3,
+     "finalClose": 413.35,
+     "cross": "DOWN",
+     "state": "WATCH"
+    },
+    {
+     "sym": "BHEL",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "14:55",
+     "barEnd": "15:00",
+     "src": "catchUp",
+     "liveClose": 415.05,
+     "finalClose": 415,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "BHEL",
+     "day": "2026-09-30",
+     "tf": 15,
+     "barT": "14:45",
+     "barEnd": "15:00",
+     "src": "catchUp",
+     "liveClose": 415.05,
+     "finalClose": 415,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HINDUNILVR",
+     "day": "2026-09-29",
+     "tf": 3,
+     "barT": "09:15",
+     "barEnd": "09:18",
+     "src": "exact",
+     "liveClose": 1890.8,
+     "finalClose": 1890.5,
+     "cross": "DOWN",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "HINDUNILVR",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "11:45",
+     "barEnd": "11:50",
+     "src": "catchUp",
+     "liveClose": 1879.4,
+     "finalClose": 1879.5,
+     "cross": "UP",
+     "state": "BLOCKED"
+    },
+    {
+     "sym": "JSWSTEEL",
+     "day": "2026-09-30",
+     "tf": 5,
+     "barT": "12:00",
+     "barEnd": "12:05",
+     "src": "catchUp",
+     "liveClose": 1265,
+     "finalClose": 1264.8,
+     "cross": "UP",
+     "state": "ELIGIBLE"
+    }
+   ],
+   "cardsAfterEquityDataEnd": 156,
+   "afterExamples": [
+    {
+     "sym": "ADANIPORTS",
+     "day": "2026-09-28",
+     "tf": 3,
+     "barEnd": "15:21",
+     "state": "BLOCKED",
+     "source": "dhan 1-min (exact)"
+    },
+    {
+     "sym": "AMBUJACEM",
+     "day": "2026-09-28",
+     "tf": 3,
+     "barEnd": "15:27",
+     "state": "BLOCKED",
+     "source": "dhan 1-min (exact)"
+    },
+    {
+     "sym": "BAJAJ-AUTO",
+     "day": "2026-10-01",
+     "tf": 3,
+     "barEnd": "15:24",
+     "state": "BLOCKED",
+     "source": "dhan 1-min (exact)"
+    },
+    {
+     "sym": "ADANIGREEN",
+     "day": "2026-10-08",
+     "tf": 3,
+     "barEnd": "15:18",
+     "state": "BLOCKED",
+     "source": "dhan 1-min (exact)"
+    },
+    {
+     "sym": "BOSCHLTD",
+     "day": "2026-10-06",
+     "tf": 3,
+     "barEnd": "15:21",
+     "state": "BLOCKED",
+     "source": "dhan 1-min (exact)"
+    }
+   ]
+  },
+  "holidayLedger": {
+   "day": "2026-10-02",
+   "holiday": true,
+   "cards": 176,
+   "states": {
+    "BLOCKED": 101,
+    "WATCH": 15,
+    "ELIGIBLE": 60
+   },
+   "sources": [
+    "dhan 1-min (exact)"
+   ]
+  }
+ },
+ "ema": {
+  "modules": {},
+  "indicators": {
+   "emaFast": {
+    "maxDiffPctOfPrice": 0,
+    "bars": 82150,
+    "pass": true
+   },
+   "emaSlow": {
+    "maxDiffPctOfPrice": 0,
+    "bars": 82150,
+    "pass": true
+   },
+   "atr": {
+    "maxDiffPctOfPrice": 8.783247143114437e-16,
+    "bars": 82150,
+    "pass": true
+   },
+   "vwap": {
+    "maxDiffPctOfPrice": 0,
+    "bars": 82150,
+    "pass": true
+   },
+   "stLine": {
+    "maxDiffPctOfPrice": 2.2379298764097645e-14,
+    "bars": 82150,
+    "pass": true
+   },
+   "crossCandleMismatchVsTextbook": 0
+  },
+  "crossModule": {
+   "ta.js ema (sma seed)": {
+    "maxDiffPctOfPrice": 0,
+    "bars": 82150,
+    "crossMismatchAfterWarmup": 0
+   },
+   "ema-x-engine emaSeries": {
+    "maxDiffPctOfPrice": 0,
+    "bars": 82150,
+    "crossMismatchAfterWarmup": 0
+   },
+   "indicators.ema seed=first": {
+    "maxDiffPctOfPrice": 8.160599597247319e-9,
+    "bars": 82150,
+    "crossMismatchAfterWarmup": 0
+   },
+   "server.js _emaSeries (chart API)": {
+    "maxDiffPctOfPrice": 0.0017145158442424227,
+    "bars": 82150,
+    "crossMismatchAfterWarmup": 366
+   }
+  },
+  "chartApi": {
+   "bars": 11250,
+   "over005": 0,
+   "maxPct": 0.0017145158442424227,
+   "crossMismatch": 39,
+   "crossesScanner": 409,
+   "crossesChart": 410,
+   "examples": [
+    {
+     "sym": "HDFCBANK",
+     "tf": 3,
+     "day": "2026-02-03",
+     "bar": "14:39",
+     "scanner": null,
+     "chart": "DOWN",
+     "scanEma": [
+      949.38,
+      949.4
+     ],
+     "chartEma": [
+      949.38,
+      949.4
+     ],
+     "chartWindowDays": 3,
+     "chartBarIndex": 358
+    },
+    {
+     "sym": "AXISBANK",
+     "tf": 3,
+     "day": "2026-02-03",
+     "bar": "14:57",
+     "scanner": null,
+     "chart": "UP",
+     "scanEma": [
+      1357.59,
+      1357.54
+     ],
+     "chartEma": [
+      1357.59,
+      1357.54
+     ],
+     "chartWindowDays": 3,
+     "chartBarIndex": 364
+    },
+    {
+     "sym": "AXISBANK",
+     "tf": 5,
+     "day": "2026-02-03",
+     "bar": "12:50",
+     "scanner": null,
+     "chart": "UP",
+     "scanEma": [
+      1356.41,
+      1356.3
+     ],
+     "chartEma": [
+      1356.41,
+      1356.3
+     ],
+     "chartWindowDays": 5,
+     "chartBarIndex": 343
+    },
+    {
+     "sym": "KOTAKBANK",
+     "tf": 3,
+     "day": "2026-02-03",
+     "bar": "11:39",
+     "scanner": "UP",
+     "chart": null,
+     "scanEma": [
+      419.67,
+      419.67
+     ],
+     "chartEma": [
+      419.67,
+      419.67
+     ],
+     "chartWindowDays": 3,
+     "chartBarIndex": 298
+    },
+    {
+     "sym": "KOTAKBANK",
+     "tf": 3,
+     "day": "2026-02-03",
+     "bar": "11:42",
+     "scanner": null,
+     "chart": "UP",
+     "scanEma": [
+      419.74,
+      419.7
+     ],
+     "chartEma": [
+      419.74,
+      419.7
+     ],
+     "chartWindowDays": 3,
+     "chartBarIndex": 299
+    },
+    {
+     "sym": "ITC",
+     "tf": 5,
+     "day": "2026-02-03",
+     "bar": "15:15",
+     "scanner": "DOWN",
+     "chart": null,
+     "scanEma": [
+      316.98,
+      316.98
+     ],
+     "chartEma": [
+      316.98,
+      316.98
+     ],
+     "chartWindowDays": 5,
+     "chartBarIndex": 372
+    },
+    {
+     "sym": "ITC",
+     "tf": 5,
+     "day": "2026-02-03",
+     "bar": "15:20",
+     "scanner": "UP",
+     "chart": null,
+     "scanEma": [
+      316.99,
+      316.99
+     ],
+     "chartEma": [
+      316.99,
+      316.99
+     ],
+     "chartWindowDays": 5,
+     "chartBarIndex": 373
+    },
+    {
+     "sym": "ICICIBANK",
+     "tf": 5,
+     "day": "2026-03-02",
+     "bar": "12:30",
+     "scanner": "UP",
+     "chart": null,
+     "scanEma": [
+      1366.46,
+      1366.46
+     ],
+     "chartEma": [
+      1366.46,
+      1366.46
+     ],
+     "chartWindowDays": 5,
+     "chartBarIndex": 264
+    },
+    {
+     "sym": "ICICIBANK",
+     "tf": 5,
+     "day": "2026-03-02",
+     "bar": "12:35",
+     "scanner": null,
+     "chart": "UP",
+     "scanEma": [
+      1366.71,
+      1366.57
+     ],
+     "chartEma": [
+      1366.71,
+      1366.57
+     ],
+     "chartWindowDays": 5,
+     "chartBarIndex": 265
+    },
+    {
+     "sym": "INFY",
+     "tf": 3,
+     "day": "2026-03-02",
+     "bar": "13:45",
+     "scanner": "DOWN",
+     "chart": null,
+     "scanEma": [
+      1277.93,
+      1277.93
+     ],
+     "chartEma": [
+      1277.93,
+      1277.93
+     ],
+     "chartWindowDays": 3,
+     "chartBarIndex": 215
+    },
+    {
+     "sym": "INFY",
+     "tf": 3,
+     "day": "2026-03-02",
+     "bar": "13:48",
+     "scanner": null,
+     "chart": "DOWN",
+     "scanEma": [
+      1277.84,
+      1277.89
+     ],
+     "chartEma": [
+      1277.84,
+      1277.89
+     ],
+     "chartWindowDays": 3,
+     "chartBarIndex": 216
+    },
+    {
+     "sym": "ITC",
+     "tf": 3,
+     "day": "2026-03-02",
+     "bar": "12:21",
+     "scanner": "DOWN",
+     "chart": null,
+     "scanEma": [
+      312.81,
+      312.81
+     ],
+     "chartEma": [
+      312.81,
+      312.81
+     ],
+     "chartWindowDays": 3,
+     "chartBarIndex": 187
+    }
+   ],
+   "note": "chart window = /api/chart/candles days param (5m → 5 calendar days, 15m → 12, 3m → 3); seed = first close; bars stamped by first minute; values rounded to 2 dp"
+  },
+  "seeds": {
+   "ema-scanner (live, replay, catch-up, backtest tools)": "SMA of first N (config indicators.emaSeed = \"sma\"), series starts at the oldest bar held (warm-up 15 calendar days; 3m capped at 400 archived bars)",
+   "server.js _emaSeries → /api/chart/candles → chart-any.html (click-to-chart target)": "FIRST CLOSE, window = days param (5m: 5 calendar days), output rounded to 2 dp",
+   "ema-x-engine (EMA cross alert system)": "SMA of first N; signals allowed after 5 × slow = 105 bars (not 200)",
+   "ta.js (ema-cross.js)": "SMA of first N (default)"
+  }
+ },
+ "lookAhead": {
+  "evaluations": 57000,
+  "poisonFail": 0,
+  "truncFail": 0,
+  "crossesSeen": 2038,
+  "cardsSeen": 2038,
+  "examples": [],
+  "bookkeepingOnly": 36240,
+  "maxFloatRel": 1.4136837135552822e-10,
+  "bookkeepingExamples": [
+   {
+    "kind": "truncation",
+    "sym": "RELIANCE",
+    "day": "2026-02-03",
+    "T": "09:18:06",
+    "tf": 3,
+    "diffs": [
+     {
+      "path": "nBars",
+      "a": 651,
+      "b": 1026
+     },
+     {
+      "path": "series.emaTrend",
+      "a": 1385.4762029150245,
+      "b": 1385.4762029151234
+     }
+    ]
+   },
+   {
+    "kind": "truncation",
+    "sym": "RELIANCE",
+    "day": "2026-02-03",
+    "T": "09:18:06",
+    "tf": 5,
+    "diffs": [
+     {
+      "path": "nBars",
+      "a": 550,
+      "b": 775
+     },
+     {
+      "path": "series.emaTrend",
+      "a": 1380.0379001177946,
+      "b": 1380.03790011801
+     }
+    ]
+   },
+   {
+    "kind": "truncation",
+    "sym": "RELIANCE",
+    "day": "2026-02-03",
+    "T": "09:20:06",
+    "tf": 5,
+    "diffs": [
+     {
+      "path": "nBars",
+      "a": 551,
+      "b": 776
+     },
+     {
+      "path": "series.emaTrend",
+      "a": 1382.667786387685,
+      "b": 1382.667786387892
+     }
+    ]
+   },
+   {
+    "kind": "truncation",
+    "sym": "RELIANCE",
+    "day": "2026-02-03",
+    "T": "09:21:06",
+    "tf": 3,
+    "diffs": [
+     {
+      "path": "nBars",
+      "a": 652,
+      "b": 1027
+     },
+     {
+      "path": "series.emaTrend",
+      "a": 1387.8889008399256,
+      "b": 1387.8889008400206
+     }
+    ]
+   },
+   {
+    "kind": "truncation",
+    "sym": "RELIANCE",
+    "day": "2026-02-03",
+    "T": "09:21:06",
+    "tf": 5,
+    "diffs": [
+     {
+      "path": "nBars",
+      "a": 551,
+      "b": 776
+     },
+     {
+      "path": "series.emaTrend",
+      "a": 1382.667786387685,
+      "b": 1382.667786387892
+     }
+    ]
+   },
+   {
+    "kind": "truncation",
+    "sym": "RELIANCE",
+    "day": "2026-02-03",
+    "T": "09:24:06",
+    "tf": 3,
+    "diffs": [
+     {
+      "path": "nBars",
+      "a": 653,
+      "b": 1028
+     },
+     {
+      "path": "series.emaTrend",
+      "a": 1390.1834537481639,
+      "b": 1390.1834537482553
+     }
+    ]
+   }
+  ]
+ },
+ "batchVsEvent": {
+  "pairs": 120,
+  "batchEvents": 1010,
+  "eventEvents": 1010,
+  "matched": 1010,
+  "onlyBatch": 0,
+  "onlyEvent": 0,
+  "changed": 0,
+  "floatOnly": 0,
+  "examples": [],
+  "determinism": {
+   "runs": 3,
+   "identical": true
+  }
+ },
+ "liveVsReplay": {
+  "days": {
+   "2026-09-28": {
+    "live": 837,
+    "replay": 837,
+    "matched": 837,
+    "liveOnly": 0,
+    "replayOnly": 0,
+    "exact": 437,
+    "catchUp": 418
+   },
+   "2026-09-29": {
+    "live": 899,
+    "replay": 888,
+    "matched": 880,
+    "liveOnly": 19,
+    "replayOnly": 8,
+    "exact": 578,
+    "catchUp": 332
+   },
+   "2026-09-30": {
+    "live": 920,
+    "replay": 912,
+    "matched": 673,
+    "liveOnly": 247,
+    "replayOnly": 239,
+    "exact": 90,
+    "catchUp": 865
+   },
+   "2026-10-01": {
+    "live": 731,
+    "replay": 716,
+    "matched": 676,
+    "liveOnly": 55,
+    "replayOnly": 40,
+    "exact": 445,
+    "catchUp": 288
+   },
+   "2026-10-05": {
+    "live": 1063,
+    "replay": 1059,
+    "matched": 976,
+    "liveOnly": 87,
+    "replayOnly": 83,
+    "exact": 657,
+    "catchUp": 419
+   },
+   "2026-10-06": {
+    "live": 863,
+    "replay": 867,
+    "matched": 712,
+    "liveOnly": 151,
+    "replayOnly": 155,
+    "catchUp": 329,
+    "exact": 550
+   },
+   "2026-10-07": {
+    "live": 1001,
+    "replay": 996,
+    "matched": 990,
+    "liveOnly": 11,
+    "replayOnly": 6,
+    "catchUp": 1001
+   },
+   "2026-10-08": {
+    "live": 210,
+    "replay": 210,
+    "matched": 210,
+    "liveOnly": 0,
+    "replayOnly": 0,
+    "exact": 165,
+    "catchUp": 56
+   }
+  },
+  "symbols": 100,
+  "liveCards": 6524,
+  "replayCards": 6485,
+  "matched": 5954,
+  "liveOnly": 570,
+  "replayOnly": 531,
+  "directionMismatch": 0,
+  "emaRelMax": 0.43813957590233393,
+  "emaOver005": 95,
+  "examples": [
+   {
+    "kind": "live only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "09:21-09:24",
+    "cross": "UP",
+    "src": "dhan 1-min (exact)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "09:20-09:25",
+    "cross": "UP",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "10:03-10:06",
+    "cross": "UP",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "09:15-09:20",
+    "cross": "UP",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "11:30-11:35",
+    "cross": "UP",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "09:18-09:21",
+    "cross": "UP",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "10:09-10:12",
+    "cross": "UP",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENSOL",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "11:35-11:40",
+    "cross": "UP",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENSOL",
+    "day": "2026-10-06",
+    "tf": 5,
+    "bar": "09:25-09:30",
+    "cross": "UP",
+    "src": "dhan 1-min (exact)"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENSOL",
+    "day": "2026-10-06",
+    "tf": 3,
+    "bar": "09:24-09:27",
+    "cross": "DOWN",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENSOL",
+    "day": "2026-10-06",
+    "tf": 3,
+    "bar": "09:27-09:30",
+    "cross": "UP",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENSOL",
+    "day": "2026-10-06",
+    "tf": 5,
+    "bar": "09:30-09:35",
+    "cross": "UP",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "10:36-10:39",
+    "cross": "DOWN",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "11:00-11:05",
+    "cross": "DOWN",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "12:05-12:10",
+    "cross": "UP",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 15,
+    "bar": "14:30-14:45",
+    "cross": "DOWN",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "10:39-10:42",
+    "cross": "DOWN",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "11:10-11:15",
+    "cross": "DOWN",
+    "state": "ELIGIBLE"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 5,
+    "bar": "11:55-12:00",
+    "cross": "UP",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENT",
+    "day": "2026-09-30",
+    "tf": 15,
+    "bar": "14:45-15:00",
+    "cross": "DOWN",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENT",
+    "day": "2026-10-05",
+    "tf": 15,
+    "bar": "12:00-12:15",
+    "cross": "DOWN",
+    "src": "dhan 1-min (exact)"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIENT",
+    "day": "2026-10-05",
+    "tf": 15,
+    "bar": "11:45-12:00",
+    "cross": "DOWN",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIENT",
+    "day": "2026-10-06",
+    "tf": 3,
+    "bar": "09:15-09:18",
+    "cross": "UP",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIGREEN",
+    "day": "2026-09-29",
+    "tf": 3,
+    "bar": "09:15-09:18",
+    "cross": "DOWN",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "replay only",
+    "sym": "ADANIGREEN",
+    "day": "2026-09-29",
+    "tf": 5,
+    "bar": "09:15-09:20",
+    "cross": "DOWN",
+    "state": "BLOCKED"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIGREEN",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "10:45-10:48",
+    "cross": "DOWN",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIGREEN",
+    "day": "2026-09-30",
+    "tf": 3,
+    "bar": "10:48-10:51",
+    "cross": "UP",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIGREEN",
+    "day": "2026-10-01",
+    "tf": 5,
+    "bar": "09:20-09:25",
+    "cross": "DOWN",
+    "src": "dhan 1-min history (catch-up after a restart)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIGREEN",
+    "day": "2026-10-05",
+    "tf": 3,
+    "bar": "09:30-09:33",
+    "cross": "DOWN",
+    "src": "dhan 1-min (exact)"
+   },
+   {
+    "kind": "live only",
+    "sym": "ADANIGREEN",
+    "day": "2026-10-05",
+    "tf": 3,
+    "bar": "09:33-09:36",
+    "cross": "UP",
+    "src": "dhan 1-min (exact)"
+   }
+  ]
+ },
+ "ledger": {
+  "grid5m": {
+   "liveExact": 740,
+   "liveExactOn15": 740,
+   "catchUp": 4234,
+   "catchUpOff15": 3372
+  },
+  "files": 9,
+  "lines": 17342,
+  "cards": 15509,
+  "updateLines": 1833,
+  "duplicateKeys": 110,
+  "conflictingDuplicates": 1,
+  "conflictExamples": [
+   {
+    "k": "HCLTECH 3m bar 09:15-09:18 (2026-09-30)",
+    "first": [
+     "UP",
+     "BLOCKED",
+     60,
+     "dhan 1-min (exact)"
+    ],
+    "later": [
+     "UP",
+     "BLOCKED",
+     50,
+     "dhan 1-min (exact)"
+    ]
+   }
+  ],
+  "sameBarBothDirections": 0,
+  "fresh": {
+   "n": 7227,
+   "belowLag": 0,
+   "negative": 0,
+   "min": 5,
+   "max": 130
+  },
+  "catchUpCards": 8282,
+  "catchUpFreshNoteSynthetic": 8282,
+  "storedFields": [
+   "symbol",
+   "kind",
+   "tf",
+   "day",
+   "barT",
+   "barEnd",
+   "close",
+   "cross",
+   "leg",
+   "state",
+   "blockedBy",
+   "score",
+   "coveragePct",
+   "components",
+   "gates",
+   "emaFast",
+   "emaSlow",
+   "beside",
+   "squareOffBy",
+   "verdict",
+   "source"
+  ]
+ },
+ "mount": [
+  {
+   "day": "2026-10-05",
+   "symbols": 100,
+   "msPerRun": 93075,
+   "live": {
+    "cards": 816,
+    "lines": 996,
+    "duplicates": 0,
+    "exactReads": 2480,
+    "exactSkipped": 4526,
+    "catchUp": 0,
+    "errors": 0,
+    "cardsOnNonFinalCandle": 0
+   },
+   "alertTiming": {
+    "cards": 816,
+    "emittedBeforeCloseOrLag": 0,
+    "minSecAfterClose": 5,
+    "maxSecAfterClose": 5
+   },
+   "determinism": {
+    "identicalLedgerFiles": true,
+    "bytes": 2715345
+   },
+   "liveVsBatch": {
+    "a": 816,
+    "b": 1059,
+    "matched": 799,
+    "onlyA": 16,
+    "onlyB": 259,
+    "changed": 1,
+    "examples": {
+     "onlyA": [
+      "FEDERALBNK 3m bar 15:15-15:18 (2026-10-05)",
+      "MARUTI 3m bar 15:15-15:18 (2026-10-05)",
+      "POWERINDIA 3m bar 15:15-15:18 (2026-10-05)",
+      "TITAN 3m bar 15:15-15:18 (2026-10-05)",
+      "HAL 3m bar 15:15-15:18 (2026-10-05)",
+      "ADANIENT 3m bar 15:18-15:21 (2026-10-05)"
+     ],
+     "onlyB": [
+      "APOLLOHOSP 5m bar 09:15-09:20 (2026-10-05)",
+      "BANDHANBNK 5m bar 09:15-09:20 (2026-10-05)",
+      "DRREDDY 5m bar 09:15-09:20 (2026-10-05)",
+      "HAL 5m bar 09:15-09:20 (2026-10-05)",
+      "HEROMOTOCO 5m bar 09:15-09:20 (2026-10-05)",
+      "HINDPETRO 5m bar 09:15-09:20 (2026-10-05)"
+     ],
+     "changed": [
+      {
+       "k": "IDEA 5m bar 10:10-10:15 (2026-10-05)",
+       "diffs": [
+        {
+         "path": "blockedBy",
+         "a": "crossGap,whipsaw,chopCeiling",
+         "b": "crossGap,whipsaw,cooldown,chopCeiling"
+        }
+       ]
+      }
+     ]
+    },
+    "gateDiffNote": "gates compared separately: the fresh gate note/age differs by construction (live t vs end+lag)"
+   },
+   "restartImmediate": {
+    "a": 816,
+    "b": 884,
+    "matched": 816,
+    "onlyA": 0,
+    "onlyB": 68,
+    "changed": 0,
+    "examples": {
+     "onlyA": [],
+     "onlyB": [
+      "ADANIGREEN 5m bar 10:45-10:50 (2026-10-05)",
+      "APOLLOHOSP 5m bar 09:15-09:20 (2026-10-05)",
+      "APOLLOHOSP 5m bar 10:45-10:50 (2026-10-05)",
+      "AXISBANK 5m bar 10:50-10:55 (2026-10-05)",
+      "BAJAJ-AUTO 5m bar 10:30-10:35 (2026-10-05)",
+      "BANDHANBNK 5m bar 09:15-09:20 (2026-10-05)"
+     ],
+     "changed": []
+    },
+    "duplicates": 0,
+    "catchUp": 68
+   },
+   "restartAfterGap": {
+    "a": 816,
+    "b": 943,
+    "matched": 816,
+    "onlyA": 0,
+    "onlyB": 127,
+    "changed": 0,
+    "examples": {
+     "onlyA": [],
+     "onlyB": [
+      "ADANIENSOL 5m bar 12:00-12:05 (2026-10-05)",
+      "ADANIENT 5m bar 11:45-11:50 (2026-10-05)",
+      "ADANIGREEN 5m bar 10:45-10:50 (2026-10-05)",
+      "ADANIPOWER 5m bar 12:00-12:05 (2026-10-05)",
+      "APOLLOHOSP 5m bar 09:15-09:20 (2026-10-05)",
+      "APOLLOHOSP 5m bar 10:45-10:50 (2026-10-05)"
+     ],
+     "changed": []
+    },
+    "duplicates": 0,
+    "catchUp": 318,
+    "lateEmitted": 299
+   },
+   "boardAfterRestart": {
+    "compared": 600,
+    "differ": 0,
+    "examples": []
+   },
+   "restLatency20s": {
+    "a": 816,
+    "b": 791,
+    "matched": 90,
+    "onlyA": 38,
+    "onlyB": 13,
+    "changed": 688,
+    "examples": {
+     "onlyA": [
+      "SONACOMS 3m bar 09:54-09:57 (2026-10-05)",
+      "SONACOMS 3m bar 09:57-10:00 (2026-10-05)",
+      "LICI 3m bar 10:03-10:06 (2026-10-05)",
+      "DIXON 3m bar 10:09-10:12 (2026-10-05)",
+      "ADANIGREEN 3m bar 10:27-10:30 (2026-10-05)",
+      "JIOFIN 3m bar 10:30-10:33 (2026-10-05)"
+     ],
+     "onlyB": [
+      "BANDHANBNK 3m bar 09:18-09:21 (2026-10-05)",
+      "HCLTECH 15m bar 09:15-09:30 (2026-10-05)",
+      "LICI 3m bar 10:06-10:09 (2026-10-05)",
+      "CUMMINSIND 3m bar 10:36-10:39 (2026-10-05)",
+      "COFORGE 3m bar 11:33-11:36 (2026-10-05)",
+      "NTPC 3m bar 11:51-11:54 (2026-10-05)"
+     ],
+     "changed": [
+      {
+       "k": "CHOLAFIN 3m bar 09:15-09:18 (2026-10-05)",
+       "diffs": [
+        {
+         "path": "close",
+         "a": 1593.8,
+         "b": 1593.73
+        },
+        {
+         "path": "emaFast",
+         "a": 1577.3065751269219,
+         "b": 1577.292575126922
+        },
+        {
+         "path": "emaSlow",
+         "a": 1575.3151815650888,
+         "b": 1575.3088179287251
+        }
+       ]
+      },
+      {
+       "k": "DRREDDY 3m bar 09:15-09:18 (2026-10-05)",
+       "diffs": [
+        {
+         "path": "close",
+         "a": 1192.3,
+         "b": 1192.4
+        },
+        {
+         "path": "emaFast",
+         "a": 1202.4603692350252,
+         "b": 1202.4803692350251
+        },
+        {
+         "path": "emaSlow",
+         "a": 1202.625575085141,
+         "b": 1202.634665994232
+        }
+       ]
+      },
+      {
+       "k": "HEROMOTOCO 3m bar 09:15-09:18 (2026-10-05)",
+       "diffs": [
+        {
+         "path": "close",
+         "a": 5159.5,
+         "b": 5159.83
+        },
+        {
+         "path": "emaFast",
+         "a": 5178.557576291105,
+         "b": 5178.623576291105
+        },
+        {
+         "path": "emaSlow",
+         "a": 5179.813020671099,
+         "b": 5179.843020671099
+        }
+       ]
+      },
+      {
+       "k": "HINDPETRO 3m bar 09:15-09:18 (2026-10-05)",
+       "diffs": [
+        {
+         "path": "close",
+         "a": 350.7,
+         "b": 350.58
+        },
+        {
+         "path": "emaFast",
+         "a": 346.5009160141711,
+         "b": 346.4769160141711
+        },
+        {
+         "path": "emaSlow",
+         "a": 345.99425549333995,
+         "b": 345.98334640243087
+        }
+       ]
+      },
+      {
+       "k": "ITC 3m bar 09:15-09:18 (2026-10-05)",
+       "diffs": [
+        {
+         "path": "close",
+         "a": 261.3,
+         "b": 261.23
+        },
+        {
+         "path": "emaFast",
+         "a": 256.8420458355095,
+         "b": 256.82804583550956
+        },
+        {
+         "path": "emaSlow",
+         "a": 256.243080239049,
+         "b": 256.2367166026853
+        }
+       ]
+      },
+      {
+       "k": "MCX 3m bar 09:15-09:18 (2026-10-05)",
+       "diffs": [
+        {
+         "path": "close",
+         "a": 3240.4,
+         "b": 3240.7
+        },
+        {
+         "path": "emaFast",
+         "a": 3210.4588971186477,
+         "b": 3210.5188971186476
+        },
+        {
+         "path": "emaSlow",
+         "a": 3208.636768161541,
+         "b": 3208.664040888814
+        }
+       ]
+      }
+     ]
+    },
+    "cardsOnNonFinalCandle": 700,
+    "nonFinalExamples": [
+     {
+      "k": "CHOLAFIN 3m bar 09:15-09:18 (2026-10-05)",
+      "decidedClose": 1593.73,
+      "finalClose": 1593.8,
+      "cross": "UP",
+      "state": "BLOCKED"
+     },
+     {
+      "k": "DRREDDY 3m bar 09:15-09:18 (2026-10-05)",
+      "decidedClose": 1192.4,
+      "finalClose": 1192.3,
+      "cross": "DOWN",
+      "state": "BLOCKED"
+     },
+     {
+      "k": "HEROMOTOCO 3m bar 09:15-09:18 (2026-10-05)",
+      "decidedClose": 5159.83,
+      "finalClose": 5159.5,
+      "cross": "DOWN",
+      "state": "BLOCKED"
+     },
+     {
+      "k": "HINDPETRO 3m bar 09:15-09:18 (2026-10-05)",
+      "decidedClose": 350.58,
+      "finalClose": 350.7,
+      "cross": "UP",
+      "state": "BLOCKED"
+     },
+     {
+      "k": "ITC 3m bar 09:15-09:18 (2026-10-05)",
+      "decidedClose": 261.23,
+      "finalClose": 261.3,
+      "cross": "UP",
+      "state": "BLOCKED"
+     },
+     {
+      "k": "MCX 3m bar 09:15-09:18 (2026-10-05)",
+      "decidedClose": 3240.7,
+      "finalClose": 3240.4,
+      "cross": "UP",
+      "state": "BLOCKED"
+     }
+    ]
+   },
+   "exactReadOutage": {
+    "failedReads": 200,
+    "a": 816,
+    "b": 755,
+    "matched": 755,
+    "onlyA": 61,
+    "onlyB": 0,
+    "changed": 0,
+    "examples": {
+     "onlyA": [
+      "ADANIENT 15m bar 10:45-11:00 (2026-10-05)",
+      "ADANIPORTS 15m bar 10:45-11:00 (2026-10-05)",
+      "COALINDIA 5m bar 10:55-11:00 (2026-10-05)",
+      "HDFCLIFE 15m bar 10:45-11:00 (2026-10-05)",
+      "HINDALCO 15m bar 10:45-11:00 (2026-10-05)",
+      "LAURUSLABS 3m bar 10:57-11:00 (2026-10-05)"
+     ],
+     "onlyB": [],
+     "changed": []
+    }
+   },
+   "exactReadOutageThenRestart": {
+    "a": 816,
+    "b": 957,
+    "matched": 816,
+    "onlyA": 0,
+    "onlyB": 141,
+    "changed": 0,
+    "examples": {
+     "onlyA": [],
+     "onlyB": [
+      "ADANIENSOL 5m bar 12:00-12:05 (2026-10-05)",
+      "ADANIENSOL 5m bar 12:50-12:55 (2026-10-05)",
+      "ADANIENT 5m bar 11:45-11:50 (2026-10-05)",
+      "ADANIGREEN 5m bar 10:45-10:50 (2026-10-05)",
+      "ADANIPOWER 5m bar 12:00-12:05 (2026-10-05)",
+      "APOLLOHOSP 5m bar 09:15-09:20 (2026-10-05)"
+     ],
+     "changed": []
+    },
+    "retroactive": [
+     {
+      "k": "APOLLOHOSP 5m bar 09:15-09:20 (2026-10-05)",
+      "emittedAt": "13:00:05",
+      "barEnd": "09:20",
+      "src": "dhan 1-min history (catch-up after a restart)"
+     },
+     {
+      "k": "BANDHANBNK 5m bar 09:15-09:20 (2026-10-05)",
+      "emittedAt": "13:00:05",
+      "barEnd": "09:20",
+      "src": "dhan 1-min history (catch-up after a restart)"
+     },
+     {
+      "k": "DRREDDY 5m bar 09:15-09:20 (2026-10-05)",
+      "emittedAt": "13:00:05",
+      "barEnd": "09:20",
+      "src": "dhan 1-min history (catch-up after a restart)"
+     },
+     {
+      "k": "HAL 5m bar 09:15-09:20 (2026-10-05)",
+      "emittedAt": "13:00:05",
+      "barEnd": "09:20",
+      "src": "dhan 1-min history (catch-up after a restart)"
+     },
+     {
+      "k": "HEROMOTOCO 5m bar 09:15-09:20 (2026-10-05)",
+      "emittedAt": "13:00:05",
+      "barEnd": "09:20",
+      "src": "dhan 1-min history (catch-up after a restart)"
+     },
+     {
+      "k": "HINDPETRO 5m bar 09:15-09:20 (2026-10-05)",
+      "emittedAt": "13:00:05",
+      "barEnd": "09:20",
+      "src": "dhan 1-min history (catch-up after a restart)"
+     }
+    ],
+    "retroactiveCount": 195
+   },
+   "noRestToday": {
+    "cards": 313,
+    "sources": [
+     "dhan 1-min (exact)"
+    ]
+   },
+   "boardRepaint": {
+    "tracked": 300,
+    "events": 1,
+    "kinds": {
+     "moved earlier / disappeared": 1
+    },
+    "examples": [
+     {
+      "k": "SUZLON:5",
+      "kind": "moved earlier / disappeared",
+      "was": "11:25 DOWN",
+      "now": "11:20 DOWN",
+      "at": "11:30:05"
+     }
+    ]
+   },
+   "why": "a live-ledger day (Dhan reference ends 15:14, as live)"
+  }
+ ],
+ "failures": [
+  {
+   "severity": "HIGH",
+   "id": "C1",
+   "protocol": "§34",
+   "module": "ema-scanner/index.js rangeRows() + upstox-history.js (warm-up source for past days)",
+   "symbol": "100 of 100 symbols",
+   "timestamp": "past days in data/ema-scanner/warm (2026-09-24..10-07)",
+   "expected": "OHLC within one tick on ≥ 99% of minutes AND volume within 2% (vs Dhan reference)",
+   "actual": "OHLC 71.98%, volume 93.83%",
+   "cause": "the past days the scanner warms on come from Upstox (history.priorDaysSource = \"upstox\"), a second vendor whose 1-min OHLC/volume are not Dhan's; the live day comes from Dhan — one EMA series is stitched from two vendors",
+   "fix": "warm on the SAME vendor the day is decided on (priorDaysSource \"dhan\"), or prove vendor parity per minute (verify-sources) and refuse a symbol whose parity fails"
+  },
+  {
+   "severity": "MEDIUM",
+   "id": "C2",
+   "protocol": "§6 §21 §34",
+   "module": "ema-scanner/index.js loadTails()/saveTail()",
+   "symbol": "213 symbols",
+   "timestamp": "8 days of tail files",
+   "expected": "live, replay and backtest compute EMAs on the same candles",
+   "actual": "11680 sampled 15:15-15:29 minutes are in the live EMA history and in no replay/backtest series",
+   "cause": "the tail is built from 10-s quotes (sampled, volume from cumulative deltas) and folded into the next days' EMA history",
+   "fix": "either drop the tail from the indicator history (keep it for display only) or make the replay/backtest load the same tail files; never mix sampled and exchange candles in one EMA"
+  },
+  {
+   "severity": "CRITICAL",
+   "id": "C4",
+   "protocol": "§1-4 §8 §39",
+   "module": "ema-scanner/index.js onBarClose() + candles.js CandleBuilder (REST re-read merged with quote-built minutes)",
+   "symbol": "26 symbols",
+   "timestamp": "ADANIPORTS 2026-09-29 3m 09:15; ADANIGREEN 2026-09-30 3m 15:03; BHARATFORG 2026-09-30 3m 12:03",
+   "expected": "a card is decided on the FINAL candle (its close equals the exchange candle of that slot)",
+   "actual": "28 live 'dhan 1-min (exact)' cards were decided on a close that differs from the final Dhan candle of the same slot",
+   "cause": "the bar-close job runs finalizeLagSec (5 s) after the bar end; any minute Dhan has not yet served (or later revises — 09:15 most often) stays the quote-sampled minute, so the card is computed from a candle that later changes; there is no FINAL flag and no LATE_TICK/revision log",
+   "fix": "decide only when the exact re-read CONTAINS every minute of the bar (n === tf, all src === \"rest\"); otherwise WAIT \"CANDLE NOT FINAL\" and retry; log every later revision of a decided bar (LATE_TICK) and re-evaluate as a NEW event, never silently"
+  },
+  {
+   "severity": "MEDIUM",
+   "id": "C5",
+   "protocol": "§1 §3 §38",
+   "module": "ema-scanner/index.js onBarClose() (equity after 15:15) + onResult() source label",
+   "symbol": "112 symbols",
+   "timestamp": "ADANIPORTS 2026-09-28 15:21; AMBUJACEM 2026-09-28 15:27; BAJAJ-AUTO 2026-10-01 15:24",
+   "expected": "no card from a candle the exchange source does not have; a card's source label tells the truth",
+   "actual": "156 equity cards with bar end after 15:15 (Dhan equity intraday stops at 15:14) labelled \"dhan 1-min (exact)\"",
+   "cause": "after 15:15 the equity bars exist only as quote samples; the exact re-read adds nothing, and the sampled bar is evaluated and labelled exact",
+   "fix": "refuse evaluation when the bar has no REST minute (WAIT \"CANDLE NOT FINAL\"); label source per bar from the minutes' src"
+  },
+  {
+   "severity": "HIGH",
+   "id": "C6",
+   "protocol": "§1 §38",
+   "module": "ema-scanner/index.js tick()/onBarClose() (no REST bar → sampled bar evaluated)",
+   "symbol": "80 symbols",
+   "timestamp": "2026-10-02 (NSE holiday) 11:57..15:00",
+   "expected": "no market → no candle → no signal (WAIT \"STALE DATA\")",
+   "actual": "176 cards ({\"BLOCKED\":101,\"WATCH\":15,\"ELIGIBLE\":60}) all labelled \"dhan 1-min (exact)\"",
+   "cause": "the exact re-read returned no minute for the day, so the bars were built only from repeated stale quotes and evaluated; the holiday guard was added the same day (isHol_), but the underlying rule — \"evaluate whatever bars exist\" — is unchanged",
+   "fix": "an exact re-read that returns no minute for the bar must block evaluation (WAIT \"STALE DATA\"/\"CANDLE NOT FINAL\"), independent of the calendar"
+  },
+  {
+   "severity": "MEDIUM",
+   "id": "E2",
+   "protocol": "§6 §30 §35",
+   "module": "server.js _emaSeries + /api/chart/candles (rendered by public/chart-any.html, the scanner's click-to-chart target via public/js/links.js LK.chart)",
+   "symbol": "6+ symbols",
+   "timestamp": "HDFCBANK 2026-02-03 3m 14:39; AXISBANK 2026-02-03 3m 14:57; AXISBANK 2026-02-03 5m 12:50",
+   "expected": "ONE seed method; chart EMA9/21 within 0.05% of the scanner's and every cross on the same candle",
+   "actual": "0 of 11250 chart bars differ by > 0.05% (max 0.002%); 39 crosses on a different candle (scanner 409, chart 410)",
+   "cause": "a second EMA implementation: seeded with the FIRST close of a short window (5 calendar days on 5m, 3 on 3m) and every value ROUNDED to 2 dp; the level stays within 0.05% but near-ties of the two lines land on a different candle, and the link from the scanner (LK.chart(sym)) carries no timeframe and no cross time",
+   "fix": "make /api/chart/candles use ema-scanner/indicators.ema with the config seed over the same warm-up window (or serve the scanner's own series), and deep-link to the stored cross candle (tf + barEnd)"
+  },
+  {
+   "severity": "CRITICAL",
+   "id": "R3",
+   "protocol": "§21 §26",
+   "module": "ema-scanner/index.js live loop (exactReadsPerBar cap, near-cross screen on sampled bars, restarts) + warm-up vendor mix",
+   "symbol": "100 symbols",
+   "timestamp": "2026-09-28, 2026-09-29, 2026-09-30, 2026-10-01, 2026-10-05, 2026-10-06, 2026-10-07, 2026-10-08",
+   "expected": "live = replay (no signal mismatch)",
+   "actual": "6524 live cards vs replay: matched 5954, live-only 570, replay-only 531, direction mismatch 0; EMA diff max 0.4381% of price (95 > 0.05%)",
+   "cause": "the live run evaluates only near-cross symbols and at most exactReadsPerBar (20) of them per bar close (reports: exactSkipped 13,122 on 2026-10-05, 9,283 on 10-08); missed crosses come back only through a restart's catch-up; the warm-up history mixes Upstox minutes and sampled tails, so EMAs differ from a Dhan replay",
+   "fix": "evaluate EVERY symbol at every bar close on final candles (one batched exact read, or the WebSocket bar stream), never a capped near-cross subset; one vendor for the whole EMA history"
+  },
+  {
+   "severity": "HIGH",
+   "id": "D1",
+   "protocol": "§33 §8",
+   "module": "ema-scanner/index.js saveCard()/loadCards()",
+   "symbol": "HCLTECH 3m bar 09:15-09:18 (2026-09-30)",
+   "timestamp": "",
+   "expected": "no duplicate ids; a stored event never changes",
+   "actual": "110 duplicate keys (1 with a different cross/state/score)",
+   "cause": "all on 2026-09-30, written interleaved (lines 1 and 4, 2 and 5, …): two scanner processes appended to the same cards file at once; for HCLTECH 3m 09:15-09:18 they scored the same bar 60 and 50, so the two processes did not even agree on the inputs",
+   "fix": "single-writer lock on data/ema-scanner (refuse to mount when another process holds it); write-once id; a second write of an id is rejected and logged"
+  },
+  {
+   "severity": "MEDIUM",
+   "id": "D2",
+   "protocol": "§33 §8 §29",
+   "module": "ema-scanner/index.js cardKey()/saveCard() + signals.js card",
+   "symbol": "all",
+   "timestamp": "all",
+   "expected": "stable id SYMBOL_5M_<cross close time>_<DIR>; stored: symbol, direction, timeframe, cross_time, candle id, price, EMA9, EMA21, bars_since_cross",
+   "actual": "key = \"symbol:tf:barT\" (bar START, no direction, not stored as a field); stored fields: symbol, kind, tf, day, barT, barEnd, close, cross, leg, state, blockedBy, score, coveragePct, components, gates, emaFast, emaSlow, beside, squareOffBy, verdict, source — no id, no bars_since_cross",
+   "cause": "the ledger was designed as a card log, not an immutable event store",
+   "fix": "add id = `${symbol}_${tf}M_${iso(barEnd)}_${cross === \"UP\" ? \"BULL\" : \"BEAR\"}` and bars_since_cross (= 0 at the cross bar, documented) to every card; make the file write-once per id"
+  },
+  {
+   "severity": "HIGH",
+   "id": "T1",
+   "protocol": "§32",
+   "module": "ema-scanner/index.js onResult()/saveCard()",
+   "symbol": "all",
+   "timestamp": "all",
+   "expected": "candle_close_time ≤ calculation start ≤ end ≤ alert_emit_time, all recorded",
+   "actual": "the ledger stores no calculation or emit timestamp; the only clue is the fresh-gate note (live cards: 5..130 s after the close, 0 below the 5-s lag); 8282 of 8282 catch-up cards claim \"closed 5 s ago\" although they were computed after a restart",
+   "cause": "computedAt lives only in the verdict and is not saved; replayStock passes nowMs = barEnd + lag, so a catch-up card records a synthetic age",
+   "fix": "store calcStartAt, calcEndAt, emittedAt (real clock) on every card; a catch-up card records its real compute time and is marked LATE (never shown as a fresh alert)"
+  },
+  {
+   "severity": "CRITICAL",
+   "id": "M1-2026-10-05",
+   "protocol": "§26 §21",
+   "module": "ema-scanner/index.js onBarClose() (near-cross screen + exactReadsPerBar cap) vs replayStock()",
+   "symbol": "100 symbols",
+   "timestamp": "2026-10-05",
+   "expected": "live closed-candle execution = batch replay",
+   "actual": "live 816 vs batch 1059: missing live 259, extra live 16, changed 1 (exactSkipped 4526)",
+   "cause": "at each bar close only the nearest exactReadsPerBar (20) candidates are re-read and evaluated; a later cross's cooldown/whipsaw/dayCap state then differs",
+   "fix": "see R3"
+  },
+  {
+   "severity": "HIGH",
+   "id": "S1-2026-10-05",
+   "protocol": "§25",
+   "module": "ema-scanner/index.js warmOne() → replayStock(today) catch-up + SignalEngine state rebuild",
+   "symbol": "100 symbols",
+   "timestamp": "2026-10-05 stop 11:02:20, resume 11:02:20 / 12:31:05",
+   "expected": "identical ledger, no duplicate, nothing missing",
+   "actual": "immediate: missing 0, extra 68, changed 0, dup 0; after gap: missing 0, extra 127, changed 0, dup 0, 299 cards emitted > 2 min after their bar closed",
+   "cause": "catch-up re-evaluates EVERY cross of the day (no exact-read cap, nowMs = end + lag), so a restart adds the crosses the live loop skipped and rebuilds cooldown/dayCap state differently",
+   "fix": "one evaluation path for live and catch-up; persist the engine state (lastSignal, todayCount, seen) with the ledger and reload it"
+  },
+  {
+   "severity": "CRITICAL",
+   "id": "N1-2026-10-05",
+   "protocol": "§1-4 §8",
+   "module": "ema-scanner/index.js tick()/onBarClose() + candles.finalizeLagSec",
+   "symbol": "CHOLAFIN 3m bar 09:15-09:18 (2026-10-05)",
+   "timestamp": "2026-10-05",
+   "expected": "with the source 20 s late the scanner waits for the final candle; same ledger as with a punctual source",
+   "actual": "700 cards decided on a candle whose last minute was a quote sample; vs punctual: missing 38, extra 13, changed 688",
+   "cause": "finalisation = wall clock (end + 5 s), not \"the source marks the minute final\"; the exact re-read is merged with tick-built minutes and evaluated once, never revisited",
+   "fix": "see C4"
+  },
+  {
+   "severity": "HIGH",
+   "id": "O1-2026-10-05",
+   "protocol": "§11 §38 §37 data pause",
+   "module": "ema-scanner/index.js onBarClose() (a failed exact read → `continue`) + warmOne() catch-up",
+   "symbol": "",
+   "timestamp": "2026-10-05 11:00-11:30 outage",
+   "expected": "an outage → WAIT \"STALE DATA\" for those bars, then the bars are evaluated when data returns, as NEW late events",
+   "actual": "61 crosses never evaluated (no WAIT, no reason); after a 13:00 restart 195 of them appear retroactively, indistinguishable from live cards except the source text",
+   "cause": "a failed re-read is counted in health.errors and the bar is abandoned (lastBarEnd already advanced)",
+   "fix": "keep a per-symbol queue of un-decided closed bars; retry; emit late decisions flagged LATE with the real time"
+  },
+  {
+   "severity": "HIGH",
+   "id": "O2-2026-10-05",
+   "protocol": "§1 §38",
+   "module": "ema-scanner/index.js onBarClose()",
+   "symbol": "",
+   "timestamp": "2026-10-05 09:15-12:00",
+   "expected": "no exchange candle → no signal",
+   "actual": "313 cards from quote-sampled bars, labelled [\"dhan 1-min (exact)\"]",
+   "cause": "see C6",
+   "fix": "see C6"
+  },
+  {
+   "severity": "HIGH",
+   "id": "B1-2026-10-05",
+   "protocol": "§8 §30",
+   "module": "ema-scanner/index.js sideOf()/refreshBoard() (board \"Last cross\", barsSince)",
+   "symbol": "SUZLON:5",
+   "timestamp": "11:30:05",
+   "expected": "a displayed cross never moves, flips or disappears",
+   "actual": "1 board repaints over the day {\"moved earlier / disappeared\":1}",
+   "cause": "the board computes \"last cross\" itself from the builder's bars, which are quote-sampled minutes until (unless) an exact re-read replaces them; the replacement moves or removes crosses already shown",
+   "fix": "the board must show the canonical stored events (and closed REST candles only); sampled bars may be drawn, never turned into a \"last cross\""
+  },
+  {
+   "severity": "CRITICAL",
+   "id": "G1",
+   "protocol": "§1 §21 §25 §26 (main timeframe)",
+   "module": "ema-scanner/index.js tick(): lastEnd on the `smallest` (3-min) grid + closedTfs()",
+   "symbol": "every symbol",
+   "timestamp": "every session; e.g. the 5m bars ending 09:35, 09:40, 09:50, 09:55 …",
+   "expected": "every closed 5-minute candle is evaluated at its close",
+   "actual": "the live loop advances on 3-minute bar ends only, and closedTfs() keeps a timeframe only when (end − 09:15) is a multiple of it, so the 5-minute timeframe is evaluated only at 15-minute boundaries (2 of every 3 five-minute candles are never evaluated live). Measured in the live ledger: 740 of 740 live 5m cards sit on a 15-min boundary; restarts' catch-up produced 3372 of 4234 5m cards off it",
+   "cause": "const lastEnd = open + floor((t − lag − open) / (smallest·MIN))·smallest·MIN with smallest = min(3,5,15) = 3",
+   "fix": "step the bar-close job on every minute end (gcd of the timeframes = 1 min) and evaluate each timeframe whose bar ends there; add a test that every 5m bar end of a session is evaluated"
+  },
+  {
+   "severity": "HIGH",
+   "id": "F7",
+   "protocol": "§25",
+   "symbol": "FIXA (fixture)",
+   "timestamp": "2026-07-15",
+   "expected": "protocol behaviour",
+   "actual": "restart at 10:46:02: uninterrupted 7 cards vs restarted 8; missing 0, extra 1 (FIXA 5m bar 09:30-09:35 (2026-07-15)), changed 0, duplicate lines 0; board barsSince identical: true",
+   "module": "ema-scanner/index.js warmOne() → replayStock(today) catch-up",
+   "cause": "a restart's catch-up evaluates every 5m cross, the live loop only those on the 15-min grid (G1): the restarted day has a card the uninterrupted day never had",
+   "fix": "fix G1; one evaluation path for live and catch-up; persist engine state"
+  },
+  {
+   "severity": "CRITICAL",
+   "id": "F12",
+   "protocol": "§23 §26 (5m grid)",
+   "symbol": "FIXA (fixture)",
+   "timestamp": "2026-07-15",
+   "expected": "protocol behaviour",
+   "actual": "batch replay: 5m crosses at 09:35 DOWN, 10:35 UP, 11:10 DOWN; live loop: none — the 10:35 cross was NOT reported live. Live 5m bars evaluated only at 15-min boundaries: true; batch crosses off the 15-min grid: 3",
+   "module": "ema-scanner/index.js tick()/closedTfs() (G1)",
+   "cause": "the 10:30-10:35 candle ends at 10:35, which is not a 15-min boundary, so the live loop never evaluates it",
+   "fix": "see G1"
+  },
+  {
+   "severity": "LOW",
+   "id": "X2",
+   "protocol": "§7 §37 EMA9 == EMA21",
+   "symbol": "FIXA (fixture)",
+   "timestamp": "2026-07-15",
+   "expected": "protocol behaviour",
+   "actual": "flat 240 bars (EMA9 and EMA21 are both exactly 500 in real arithmetic), then a rise from bar 240: expected ONE UP cross at bar 240; scanner crosses [[21,\"UP\"]] — at bar 21 EMA9 = 500, EMA21 = 499.99999999999994 (float rounding of 500·α + 500·(1−α)), so \"EMA9 > EMA21\" is decided on a 5.7e-14 difference. crossAt() has no tolerance; crossGap passes it whenever ATR = 0 (flat bars, e.g. stale holiday quotes)",
+   "module": "ema-scanner/signals.js crossAt()",
+   "cause": "EMA9 and EMA21 are compared with no tolerance; a 1-ulp rounding difference is a \"cross\"; crossGap does not stop it when ATR = 0",
+   "fix": "treat |EMA9 − EMA21| ≤ 1e-9 × price as equal in crossAt (prev ≤ / cur >), and block crosses when ATR is 0 or null"
+  },
+  {
+   "severity": "MEDIUM",
+   "id": "X7",
+   "protocol": "§37 no ticks in a candle / §38",
+   "symbol": "FIXA (fixture)",
+   "timestamp": "2026-07-15",
+   "expected": "protocol behaviour",
+   "actual": "the 11:00-11:05 slot is absent (absent); the 11:05-11:10 bar is evaluated directly after 10:55-11:00 with no WAIT reason and no gap flag (EMA9 969.91). The protocol requires incomplete data → WAIT with the reason; the scanner has none.",
+   "module": "ema-scanner/candles.js aggregate() + signals.js evaluate()",
+   "cause": "a missing slot is simply absent; the EMA steps across it and the next bar is evaluated with no gap flag",
+   "fix": "flag bars with n < tf or a missing previous slot; WAIT \"CANDLE NOT FINAL\"/\"DATA GAP\" instead of deciding"
+  },
+  {
+   "severity": "MEDIUM",
+   "id": "X9",
+   "protocol": "§3 §37 late / out-of-order tick",
+   "symbol": "FIXA (fixture)",
+   "timestamp": "2026-07-15",
+   "expected": "protocol behaviour",
+   "actual": "a quote stamped 10:34:30 arriving after the 10:30-10:35 bar closed changed it [1000,1001] → [990,990] with no LATE_TICK log; live quotes are stamped with the PC clock at poll time (index.js pollQuotes → onTick({ ts: t })), not the exchange time",
+   "module": "ema-scanner/candles.js CandleBuilder.onTick() + index.js pollQuotes()",
+   "cause": "ticks are bucketed by the poll time (PC clock), a late or out-of-order quote mutates a closed minute, nothing is logged",
+   "fix": "bucket by exchange timestamp (LTT); refuse/LOG (LATE_TICK) any update to a minute whose bar is FINAL"
+  },
+  {
+   "severity": "HIGH",
+   "id": "X10",
+   "protocol": "§15 §16 §38 missing IV / OI",
+   "symbol": "FIXA (fixture)",
+   "timestamp": "2026-07-15",
+   "expected": "protocol behaviour",
+   "actual": "signals.js gates: warm, fresh, time, crossGap, whipsaw, cooldown, dayCap, adxFloor, chopCeiling, foBan, eventDay, coverage — IV gate: false, OI gate: false. futOi is \"beside\" the score and the live loop never passes it; IV is read only for the option pick.",
+   "module": "ema-scanner/signals.js (gates) + index.js onBarClose() ctx",
+   "cause": "the \"IV + OI\" parts of the scanner are not inputs of the signal: no IV gate, futOi never passed, no OI/IV WAIT reasons",
+   "fix": "add point-in-time IV and OI(Δ15m) inputs with explicit WAIT \"IV DATA MISSING\"/\"OI DATA MISSING\"; until then the scanner is an EMA scanner, not \"IV + OI + EMA\""
+  },
+  {
+   "severity": "MEDIUM",
+   "id": "P1",
+   "protocol": "§9",
+   "module": "config/ema-scanner.json signals.crossMinGapAtr + ema-scanner/signals.js gates",
+   "symbol": "all",
+   "timestamp": "all",
+   "expected": "validity gates: cross within the last 3 closed candles; |EMA9 − EMA21| ≥ 0.10 × ATR(14); EMA21 slope agrees; 15m trend agrees — all on closed data",
+   "actual": "all gates ARE on closed data (poison/truncation clean), but: crossGap = 0.05 × ATR (not 0.10); no EMA21-slope gate; the 15m trend is a score component (weight 20), not a gate; a card is only produced on the cross bar itself (\"fresh\" ≤ 90 s), not within 3 candles",
+   "cause": "the scanner was specified before docs/198",
+   "fix": "set crossMinGapAtr 0.10, add an EMA21-slope gate and a 15m-trend gate (closed 15m candle), or have the owner amend §9"
+  },
+  {
+   "severity": "HIGH",
+   "id": "K1",
+   "protocol": "§2 §4 §38",
+   "module": "config/ema-scanner.json candles.finalizeLagSec + candles.js isClosed()",
+   "symbol": "all",
+   "timestamp": "all",
+   "expected": "a candle is FINAL when the first event of N+1 arrives or the source marks it final; then frozen; WAIT \"CANDLE NOT FINAL\" until then",
+   "actual": "closed = wall clock ≥ end + 5 s (local clock); there is no FINAL state, no freeze, no \"CANDLE NOT FINAL\"/\"15M NOT CLOSED\"/\"OI DATA MISSING\"/\"IV DATA MISSING\" reason (only warm and fresh exist)",
+   "cause": "design",
+   "fix": "introduce a FINAL flag per bar set by the source (all minutes REST-served), freeze it, and the six WAIT reasons of §38"
+  }
+ ],
+ "notTestable": [
+  {
+   "req": "§3 late / duplicate / out-of-order TICKS by exchange timestamp",
+   "why": "no raw tick stream is recorded anywhere (the scanner polls quotes every 2 s and stamps them with the PC clock; the Dhan WebSocket feed is not persisted). Only the builder-level behaviour could be shown (fixture X9 — it FAILS)."
+  },
+  {
+   "req": "§37 WebSocket reconnect",
+   "why": "the scanner opens no WebSocket; the host quoteBatch may read the shared dhan-tick-feed, whose reconnects are not recorded. Untestable offline."
+  },
+  {
+   "req": "§2/§4 exchange \"final\" marker and CANDLE_CLOSE_GRACE_MS behaviour against the real source",
+   "why": "Dhan's REST publication latency for the last minute is not recorded; the simulation assumes 0 s and 20 s. The live ledger shows the effect (C4) but not the latency itself."
+  },
+  {
+   "req": "§30 click-to-chart opens the exact stored cross candle (browser behaviour)",
+   "why": "verified by code reading only: public/js/links.js LK.chart(sym) → chart-any.html?q=SYM carries no timeframe and no cross time; the chart recomputes EMAs itself (E2). Counted as FAIL, not as untested."
+  },
+  {
+   "req": "§12-17 OI, IV, news point-in-time",
+   "why": "not inputs of the signal (X10). News is shown beside the card (current news, not point-in-time) and never scored; IV appears only in the option pick (ivMaxAgeMin 20). Nothing to replay."
+  },
+  {
+   "req": "§21 live = replay for the live days with the SAME inputs",
+   "why": "the live warm-up used Upstox minutes and sampled tails that are not in the Dhan reference; the live comparison (R3) therefore mixes a vendor difference with the loop's skipped evaluations. The mount simulation (M1) isolates the loop."
+  }
+ ],
+ "verdict": "PHASE 2 — FAIL"
+}

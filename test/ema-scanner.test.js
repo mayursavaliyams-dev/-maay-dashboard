@@ -359,7 +359,9 @@ console.log('\nrollback');
        test/testing-rule.test.js  the GOVERNED lines
      Anything else referencing ema-scanner is an unlisted dependency and fails here —
      so deleting the scanner's own files plus these lines is a complete rollback. */
-  const OWN = /^(ema-scanner[\\/]|config[\\/]ema-scanner\.json$|tools[\\/]ema-scanner-(verify|install|backtest|backtest-daily)\.js$|tools[\\/]ema-scan[\\/]|test[\\/]ema-scanner|docs[\\/]EMA-SCANNER|public[\\/]ema-scanner\.html$)/;
+  /* tools/no-repaint-verify.js + test/no-repaint.test.js (2026-10-09, docs/199): the scanner's
+     no-repaint protocol harness and its guard — the scanner's own files, removed with it */
+  const OWN = /^(ema-scanner[\\/]|config[\\/]ema-scanner\.json$|tools[\\/]ema-scanner-(verify|install|backtest|backtest-daily)\.js$|tools[\\/]no-repaint-verify\.js$|tools[\\/]ema-scan[\\/]|test[\\/]ema-scanner|test[\\/]no-repaint\.test\.js$|docs[\\/]EMA-SCANNER|public[\\/]ema-scanner\.html$)/;
   const SITES = { 'server.js': 0, [path.join('public', 'js', 'rail.js')]: 1, [path.join('test', 'testing-rule.test.js')]: 3 };
   const offenders = [];
   const walk = (dir, rel = '') => {

@@ -34,6 +34,24 @@
   .msg{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:0.7rem; font-weight:700; color:#9fb0c8; line-height:1.6; }
   .note{ font-size:0.55rem; color:#5a6678; margin-top:7px; line-height:1.55; }
   .warn{ color:var(--amber); }
+  /* CALL / PUT writing overlays (docs/207) — every number on them is estimated from OI + premium */
+  #wfBar{ display:flex; margin-top:0; }
+  #wfBar .sub{ display:none; gap:9px; align-items:center; }
+  #wfBar.on .sub{ display:flex; }
+  #wfBar .seg button{ padding:3px 8px; font-size:0.58rem; }
+  .wfLayer{ position:absolute; left:0; top:0; z-index:4; pointer-events:none; overflow:hidden; }
+  .wfBarEl{ position:absolute; border-radius:1px; }
+  .wfBarEl i{ position:absolute; right:3px; top:-1px; font-style:normal; font-size:8px; line-height:7px; color:#e6edf6; white-space:nowrap; text-shadow:0 1px 2px #000; }
+  .wfSR{ position:absolute; left:10px; top:30px; z-index:6; max-width:46%; background:rgba(10,17,29,.86); border:1px solid var(--border2); border-radius:8px; padding:6px 9px; font-size:0.58rem; font-weight:700; line-height:1.5; color:#cfe0ff; display:none; }
+  .wfSR b.BULLISH{ color:var(--green); } .wfSR b.BEARISH{ color:var(--red); } .wfSR b.NEUTRAL{ color:var(--muted); }
+  .wfSR .lbl{ color:var(--muted); font-weight:600; }
+  .wfTip{ position:absolute; z-index:7; pointer-events:none; background:rgba(10,17,29,.95); border:1px solid var(--border2); border-radius:7px; padding:6px 8px; font-size:0.56rem; font-weight:700; line-height:1.55; color:#e6edf6; display:none; max-width:420px; }
+  .wfPane{ display:none; margin-top:6px; }
+  body.wf-flow .wfPane{ display:block; }
+  body.wf-flow #chart{ height:calc(100vh - 395px); min-height:300px; }
+  #wf{ height:150px; }
+  .wfPaneHead{ position:absolute; left:10px; top:5px; z-index:5; font-size:0.58rem; font-weight:800; color:#9fb0c8; pointer-events:none; }
+  .wfPaneHead span{ font-weight:700; margin-left:8px; }
   @media (min-width:1900px){ .wrap{ max-width:2400px; } html{ font-size:20px; } }
   @media (min-width:2400px){ html{ font-size:22px; } }
 </style>
@@ -62,10 +80,31 @@
     <span class="chip" id="meta">—</span>
   </div>
 
+  <div class="bar inds" id="wfBar">
+    <label title="CALL / PUT writing from OI + premium (3m, 5m, 15m)"><input type="checkbox" id="wfOn"><b>OI writing</b></label>
+    <span class="sub">
+      <label><input type="checkbox" id="wfProf" checked>OI profile</label>
+      <span class="seg" id="wfMode"><button data-v="total" class="on">Total</button><button data-v="day">Change today</button><button data-v="15m">Change 15m</button></span>
+      <label><input type="checkbox" id="wfZones" checked>Writing zones</label>
+      <label><input type="checkbox" id="wfWalls" checked>CE / PE walls</label>
+      <label><input type="checkbox" id="wfMarks" checked>Markers</label>
+      <label><input type="checkbox" id="wfFlow" checked>Writing flow pane</label>
+      <label><input type="checkbox" id="wfSRon" checked>S/R box</label>
+      <span class="chip" id="wfMeta">estimated from OI + premium</span>
+    </span>
+  </div>
+
   <div class="panel">
     <div class="ohlc" id="ohlc"></div>
     <div id="chart"></div>
+    <div class="wfLayer" id="wfLayer"></div>
+    <div class="wfSR" id="wfSR"></div>
+    <div class="wfTip" id="wfTip"></div>
     <div class="msg" id="msg" style="display:none"></div>
+  </div>
+  <div class="panel wfPane" id="wfPane">
+    <div class="wfPaneHead">WRITING FLOW <span style="color:var(--green)">▮ net PE writing (up)</span><span style="color:var(--red)">▮ net CE writing (down)</span><span style="color:var(--amber)">— PCR</span><span id="wfPaneVal"></span></div>
+    <div id="wf"></div>
   </div>
 
   <div class="note" id="foot">
@@ -75,6 +114,7 @@
 </div>
 
 <script src="/js/links.js"></script>
+<script src="/js/writing-overlay.js"></script>
 <script>
 /* ── ANY INSTRUMENT, ONE CHART ────────────────────────────────────────────────
  * The older /chart.html draws an index and, on a click, an index option. A stock
@@ -110,6 +150,7 @@ function makeChart() {
   S.e200up = line('#26d0a0', 2); S.e200dn = line('#ff5470', 2);
 
   chart.subscribeCrosshairMove((p) => {
+    wfHover(p);
     const c = p.seriesData && p.seriesData.get(S.candles);
     if (!c) { $('ohlc').innerHTML = ''; return; }
     const g = (k) => (c[k] === undefined || c[k] === null ? '—' : c[k]);
@@ -119,8 +160,10 @@ function makeChart() {
     $('ohlc').innerHTML = `<span><span class="lbl">O</span>${g('open')}</span><span><span class="lbl">H</span>${g('high')}</span>`
       + `<span><span class="lbl">L</span>${g('low')}</span><span><span class="lbl">C</span>${g('close')}</span>${ema}`;
   });
-  new ResizeObserver(() => chart.applyOptions({ width: el.clientWidth, height: el.clientHeight })).observe(el);
+  new ResizeObserver(() => { chart.applyOptions({ width: el.clientWidth, height: el.clientHeight }); wfSync(); wfDrawProfile(true); }).observe(el);
   chart.applyOptions({ width: el.clientWidth, height: el.clientHeight });
+  chart.applyOptions({ rightPriceScale: { minimumWidth: 72 } });
+  chart.timeScale().subscribeVisibleLogicalRangeChange(() => { wfSync(); wfDrawProfile(true); });
 }
 
 /* Lightweight Charts wants seconds, and it wants them strictly ascending. */
@@ -210,7 +253,8 @@ async function build() {
   if (!d.candles.length) { say(d.note || 'no candles in this window', true); $('meta').textContent = '0 bars'; return; }
   say('');
 
-  S.candles.setData(toBars(d.candles));
+  S.bars = toBars(d.candles);
+  S.candles.setData(S.bars);
   S.vol.setData(d.volume.map((v) => ({ time: Math.floor(v.x / 1000), value: v.y, color: v.color })));
   S.e9.setData($('i9').checked ? toLine(d.ema9) : []);
   S.e21.setData($('i21').checked ? toLine(d.ema21) : []);
@@ -218,6 +262,8 @@ async function build() {
   S.e200up.setData($('i200').checked ? toLine(d.ema200up || []) : []);
   S.e200dn.setData($('i200').checked ? toLine(d.ema200dn || []) : []);
 
+  focusCandle();
+  wfLoad();
   const r = d.resolved;
   const what = d.kind === 'option' ? `${r.strike} ${r.type} · ${r.expiry} · lot ${r.lot}` : d.kind;
   $('meta').innerHTML = `<b>${SYM}</b> ${what} · ${d.bars} bars · last <b>${d.last}</b> · ${d.marketStatus}`;
@@ -225,8 +271,143 @@ async function build() {
   $('foot').lastChild.textContent = d.coverage && d.coverage.complete === false
     ? ` ${SYM}: this feed's intraday for a stock stops at ${d.coverage.coversTo} — the last 15 minutes of the session are not in it. A whole-day high, low or close must not be read off this chart.`
     : ' EMA 9 / 21 / 50 / 200. Powered by TradingView Lightweight Charts™ (Apache-2.0). Paper/educational, not advice.';
-  chart.timeScale().fitContent();
+  if (!FOCUS || FOCUS_DONE) { if (!FOCUS) chart.timeScale().fitContent(); }
+  else { FOCUS_DONE = true; const f = window.__agChartFocus; if (f && f.idx >= 0) chart.timeScale().setVisibleLogicalRange({ from: f.idx - 60, to: f.idx + 25 }); else chart.timeScale().fitContent(); }
 }
+
+/* ── OPEN AT THE EXACT CANDLE (?tf=5&at=<epoch seconds of the candle's open>) ────────────────
+ * An alert links here with the timeframe and the open time of the candle it fired on
+ * (alerts-engine.js chartLink — the same 09:15-anchored grid /api/chart/candles builds).
+ * The candle is the last bar whose open is at or before `at`; it gets a marker, and the first
+ * draw scrolls to it. Later 30-second refreshes keep the marker but leave the scroll alone. */
+let FOCUS = null, FOCUS_DONE = false;
+function focusCandle() {
+  if (!FOCUS) return;
+  const bars = S.bars || [];
+  let idx = -1;
+  for (let i = 0; i < bars.length; i++) { if (bars[i].time <= FOCUS) idx = i; else break; }
+  const bar = idx >= 0 ? bars[idx] : null;
+  const exact = !!(bar && FOCUS - bar.time < TF * 60);
+  window.__agChartFocus = { at: FOCUS, tf: TF, idx, barTime: bar ? bar.time : null, exact };
+  S.focusMarkers = bar ? [{ time: bar.time, position: 'aboveBar', color: '#ffd400', shape: 'arrowDown', text: exact ? 'alert' : 'alert (nearest earlier bar)' }] : [];
+  applyMarkers();
+}
+/* the alert marker and the writing markers share the one marker list a series has */
+function applyMarkers() {
+  const wf = WF.on && WF.data && WF.data.ok && KIND === 'spot' ? WF.markers : [];
+  S.candles.setMarkers(agWriting.mergeMarkers(S.focusMarkers || [], wf));
+}
+
+/* ── CALL / PUT WRITING OVERLAYS (docs/207, /api/writing-flow/chart) ──────────────────────────
+ * On the underlying's own chart (Spot) at 3m / 5m / 15m. Strike levels are placed with the candle
+ * series' priceToCoordinate, so a bar or a line sits on its strike at any zoom. Nothing is drawn
+ * from a missing value: the API sends null and the overlay leaves that strike out. */
+const WF = { on: false, data: null, lines: [], markers: [], mode: 'total', chart: null, s: {}, lastSig: '', timer: null };
+const wfChecked = (id) => $(id).checked;
+function wfEnsurePane() {
+  if (WF.chart) return;
+  const el = $('wf');
+  WF.chart = LightweightCharts.createChart(el, {
+    layout: { background: { color: 'transparent' }, textColor: '#8291a8', fontSize: 10 },
+    grid: { vertLines: { color: 'rgba(23,37,61,0.06)' }, horzLines: { color: 'rgba(23,37,61,0.06)' } },
+    rightPriceScale: { borderColor: 'rgba(23,37,61,0.135)', minimumWidth: 72 },
+    timeScale: { borderColor: 'rgba(23,37,61,0.135)', timeVisible: true, secondsVisible: false, visible: false },
+    handleScroll: false, handleScale: false, crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+  });
+  WF.s.pe = WF.chart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'volume' } });
+  WF.s.ce = WF.chart.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'volume' } });
+  WF.s.pcr = WF.chart.addLineSeries({ color: '#ffc24b', lineWidth: 2, priceScaleId: 'pcr', priceLineVisible: false, lastValueVisible: false });
+  WF.chart.priceScale('pcr').applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 }, visible: false });
+  new ResizeObserver(() => WF.chart.applyOptions({ width: el.clientWidth, height: el.clientHeight })).observe(el);
+  WF.chart.applyOptions({ width: el.clientWidth, height: el.clientHeight });
+}
+function wfClear(keepFlow) {
+  for (const l of WF.lines) { try { S.candles.removePriceLine(l); } catch (_) {} }
+  WF.lines = []; WF.markers = [];
+  $('wfLayer').innerHTML = ''; $('wfSR').style.display = 'none'; $('wfTip').style.display = 'none';
+  if (!keepFlow) document.body.classList.remove('wf-flow');   // kept across a 30-second refresh, so the chart does not jump
+  window.__agWriting = { on: WF.on, drawn: false, reason: WF.reason || null };
+}
+async function wfLoad() {
+  const usable = KIND === 'spot' && [3, 5, 15].includes(TF);
+  $('wfBar').classList.toggle('on', WF.on);
+  if (!WF.on || !usable || !S.bars || !S.bars.length) {
+    WF.data = null; WF.reason = !WF.on ? 'off' : KIND !== 'spot' ? 'the writing overlays draw on the underlying (Spot) chart' : 'the writing overlays are built on 3m, 5m and 15m candles';
+    $('wfMeta').textContent = WF.on && !usable ? WF.reason : 'estimated from OI + premium';
+    wfClear(); applyMarkers(); return;
+  }
+  const lastT = S.bars[S.bars.length - 1].time * 1000;
+  const day = new Date(lastT + 5.5 * 3600e3).toISOString().slice(0, 10);
+  let d;
+  try { d = await (await fetch(`/api/writing-flow/chart?sym=${encodeURIComponent(SYM)}&tf=${TF}&day=${day}`, { cache: 'no-store' })).json(); }
+  catch (e) { d = { ok: false, why: 'could not reach /api/writing-flow: ' + e.message }; }
+  WF.data = d;
+  wfApply();
+}
+function wfApply() {
+  const d = WF.data;
+  wfClear(!!(d && d.ok && wfChecked('wfFlow')));
+  if (!d || !d.ok) { WF.reason = d ? (d.why || d.error) : 'no data'; $('wfMeta').textContent = 'writing: ' + WF.reason; applyMarkers(); return; }
+  WF.reason = null;
+  $('wfMeta').textContent = `${d.src} · ${d.tf}m · ${d.label}${d.lot ? ' · lot ' + d.lot : ' · lot unknown: no contracts'} · profile at ${d.profileAt || '—'}`;
+  if (wfChecked('wfZones')) for (const z of agWriting.zoneLines(d.zones)) WF.lines.push(S.candles.createPriceLine(z));
+  if (wfChecked('wfWalls')) for (const w of agWriting.wallLines(d.walls)) WF.lines.push(S.candles.createPriceLine(w));
+  WF.markers = wfChecked('wfMarks') ? agWriting.mergeMarkers(agWriting.eventMarkers(d.candles, d.config && d.config.marker_min_strength), agWriting.wallShiftMarkers(d.walls && d.walls.shifts)) : [];
+  applyMarkers();
+  if (wfChecked('wfSRon') && d.sr) {
+    const sr = d.sr, sc = sr.score || {};
+    $('wfSR').innerHTML = `<div><span class="lbl">Support</span> ${sr.support ?? '—'} <span class="lbl">(PE WALL)</span> · <span class="lbl">Resistance</span> ${sr.resistance ?? '—'} <span class="lbl">(CE WALL)</span></div>`
+      + `<div><span class="lbl">Bias</span> <b class="${sr.bias || 'NEUTRAL'}">${sr.bias || 'not computed'}</b>${sr.window ? ` <span class="lbl">(${sr.window}, PE writing below ${agWriting.fmtC(sr.pwBelow)} vs CE writing above ${agWriting.fmtC(sr.cwAbove)})</span>` : ''}</div>`
+      + `<div><span class="lbl">Score:</span> CALL +${sc.CALL || 0} · PUT +${sc.PUT || 0} <span class="lbl">— ${sc.why || ''}</span></div>`
+      + `<div class="lbl">${d.label} · descriptive, not a forecast</div>`;
+    $('wfSR').style.display = 'block';
+  }
+  if (wfChecked('wfFlow')) {
+    document.body.classList.add('wf-flow'); wfEnsurePane();        // the pane is shown BEFORE it is sized, or it is built 0 px wide
+    const f = agWriting.flowSeries(d.candles, S.bars.map((b) => b.time));
+    WF.s.pe.setData(f.pe); WF.s.ce.setData(f.ce); WF.s.pcr.setData(f.pcr);
+    wfSync(); requestAnimationFrame(wfSync);
+    const lk = [...d.candles].reverse().find((k) => k.netCE !== null || k.netPE !== null);
+    $('wfPaneVal').textContent = lk ? ` ${lk.hm}: PE ${agWriting.fmtC(lk.netPE)} · CE ${agWriting.fmtC(lk.netCE)} contracts · PCR ${lk.pcr ?? '—'}` : ' no candle with OI on both ends yet';
+  }
+  wfDrawProfile(true);
+  window.__agWriting = { on: true, drawn: true, sym: d.sym, tf: d.tf, lines: WF.lines.length, markers: WF.markers.length, profileBars: $('wfLayer').children.length };
+}
+/* the flow pane follows the main chart: same width, same price-scale width, same logical range (both
+   hold one point per bar), so a histogram bar sits under its candle */
+function wfSync() {
+  if (!WF.chart || !document.body.classList.contains('wf-flow')) return;
+  const el = $('wf');
+  WF.chart.applyOptions({ width: el.clientWidth, height: el.clientHeight, rightPriceScale: { minimumWidth: Math.max(72, chart.priceScale('right').width()) } });
+  const r = chart.timeScale().getVisibleLogicalRange(); if (r) WF.chart.timeScale().setVisibleLogicalRange(r);
+}
+/* the OI profile: DOM bars over the chart, re-placed whenever the price scale moves */
+function wfDrawProfile(force) {
+  const d = WF.data, L = $('wfLayer');
+  if (!WF.on || !d || !d.ok || !wfChecked('wfProf') || KIND !== 'spot' || !chart) { if (L.innerHTML) L.innerHTML = ''; return; }
+  const w = chart.timeScale().width(), el = $('chart');
+  const y0 = S.candles.priceToCoordinate((d.profile[0] || {}).strike), sig = `${w}|${el.clientHeight}|${y0}|${WF.mode}|${d.asOf}`;
+  if (!force && sig === WF.lastSig) return;
+  WF.lastSig = sig;
+  L.style.width = w + 'px'; L.style.height = el.clientHeight + 'px';
+  const bars = agWriting.profileBars(d.profile, WF.mode, (p) => S.candles.priceToCoordinate(p), w - 2, Math.min(170, w * 0.16), 7);
+  L.innerHTML = bars.map((b) => `<div class="wfBarEl" data-strike="${b.strike}" data-side="${b.side}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${b.w.toFixed(1)}px;height:${b.h}px;background:${b.color};${b.neg ? 'outline:1px dashed ' + (b.side === 'CE' ? '#ff5470' : '#26d0a0') + ';' : ''}">`
+    + (b.light ? `<span style="position:absolute;left:0;top:0;height:100%;width:${b.light.w.toFixed(1)}px;background:${b.light.color}"></span>` : '')
+    + (b.w > 46 ? `<i>${b.label.replace(' contracts', '')}</i>` : '') + '</div>').join('');
+  if (window.__agWriting) window.__agWriting.profileBars = bars.length;
+}
+setInterval(() => { if (WF.on) wfDrawProfile(false); }, 400);
+function wfHover(p) {
+  const tip = $('wfTip');
+  if (!WF.on || !WF.data || !WF.data.ok || !p || p.time === undefined || !p.point) { tip.style.display = 'none'; return; }
+  const det = agWriting.detailsAt(WF.data, p.time);
+  if (!det) { tip.style.display = 'none'; return; }
+  tip.innerHTML = `<div>${det.hm} candle — ${WF.data.label}</div>` + det.lines.map((l) => `<div>${l}</div>`).join('') + `<div style="color:#8291a8">${det.net}</div>`;
+  tip.style.left = Math.min(p.point.x + 14, $('chart').clientWidth - 430) + 'px'; tip.style.top = (p.point.y + 14) + 'px'; tip.style.display = 'block';
+}
+$('wfOn').addEventListener('change', () => { WF.on = $('wfOn').checked; wfLoad(); });
+['wfProf', 'wfZones', 'wfWalls', 'wfMarks', 'wfFlow', 'wfSRon'].forEach((id) => $(id).addEventListener('change', () => wfApply()));
+segWire('wfMode', (v) => { WF.mode = v; wfDrawProfile(true); });
 
 function rebuild() { clearTimeout(timer); timer = setTimeout(build, 60); }
 
@@ -254,6 +435,15 @@ $('strike').addEventListener('change', rebuild);
   const p = new URLSearchParams(location.search);
   const s = ((window.agLinks && agLinks.instFromUrl()) || p.get('q') || p.get('symbol') || '').trim().toUpperCase();
   if (s) { SYM = s; $('sym').value = s; }
+  const tfq = Number(p.get('tf'));
+  if ([1, 3, 5, 15, 60].includes(tfq)) {
+    TF = tfq;
+    document.querySelectorAll('#tfSeg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === tfq));
+  }
+  /* ?overlays=writing — the Writing Board and the alerts open the chart with the writing overlays on */
+  if (String(p.get('overlays') || '').split(',').includes('writing')) { WF.on = true; $('wfOn').checked = true; }
+  const atq = Number(p.get('at'));
+  if (Number.isFinite(atq) && atq > 1e9) FOCUS = atq > 1e12 ? Math.floor(atq / 1000) : Math.floor(atq);
   const t = (p.get('type') || '').toUpperCase();
   if (t === 'CE' || t === 'PE') {
     KIND = t;

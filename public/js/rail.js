@@ -48,6 +48,8 @@
        "is this number stale?" is answered by the feed, not by the number. */
     { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs' },
     { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live' },
+    { h: '/alerts.html',           i: '🔔', t: 'Alerts',         k: 'live', s: '2X · 5X first' },
+    { h: '/notifications.html',    i: '✉', t: 'Notifications',  k: 'live', s: 'Inbox' },
     { h: '/news-panel.html',       i: '📰', t: 'News Panel',     k: 'live', s: 'All sources 24×7' },
     { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked' },
         { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed' },
@@ -77,6 +79,7 @@
     { h: '/option-watchlist.html', i: '👁', t: 'My Contracts',   k: 'options', s: 'Hand-picked' },
     { h: '/opt-watch.html',        i: '📋', t: 'Watchlist 2940', k: 'options', s: 'Kite-style table' },
     { h: '/oi-panel.html',         i: '🧮', t: 'OI Panel',       k: 'options', s: 'Build-up · PCR' },
+    { h: '/writing-board.html',    i: '✍', t: 'Writing Board',  k: 'options', s: 'CE / PE writing' },
     { h: '/blast-watch.html',      i: '🚀', t: 'Blast Watch',    k: 'options', s: 'Premium ×2 alert' },
     { h: '/fno-table.html',        i: '▤',  t: 'F&O Table 210', k: 'options', s: 'Live' },
     { h: '/orb-scanner.html',      i: '⏱', t: 'ORB · EMA-X · BTST', k: 'options', s: 'Live' },
@@ -95,6 +98,7 @@
     { h: '/strangle-monitor.html', i: '🎚️', t: 'Strangle',       k: 'engines' },
     { h: '/fo-monitor.html',       i: '📡', t: 'F&O Monitor',    k: 'engines', s: 'Tier B' },
     { h: '/news-speed.html',       i: '⏩', t: 'News Speed',     k: 'engines', s: '06:00 report' },
+    { h: '/option-system.html',    i: '⚙', t: 'Option Settings', k: 'engines', s: 'All numbers' },
 
     /* DATA — what was recorded, and how far it can be trusted.
        Separate from Research on purpose: Data is what we HAVE, Research is what

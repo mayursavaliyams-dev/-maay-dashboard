@@ -72,6 +72,8 @@ const SCHEMA = Object.freeze({
   'signals.whipsawBars': posInt,
   'signals.cooldownBars': posInt,
   'signals.maxPerSymbolPerDay': posInt,
+  'signals.maxBarsSinceCross': (v) => Number.isInteger(v) && v >= 0,
+  'signals.slowSlopeBars': posInt,
   'score.weights': (v) => v && typeof v === 'object' && !Array.isArray(v)
     && SCORE_KEYS.every((k) => nonNeg(v[k])) && Object.keys(v).every((k) => SCORE_KEYS.includes(k))
     && SCORE_KEYS.reduce((a, k) => a + v[k], 0) > 0,
@@ -92,6 +94,19 @@ const SCHEMA = Object.freeze({
   'gates.blockEventDay': (v) => typeof v === 'boolean',
   'context.futOiUnitVerified': (v) => typeof v === 'boolean',
   'context.futOiLookbackMin': posInt,
+  'ivoi.enabled': (v) => typeof v === 'boolean',
+  'ivoi.oi.windowMin': posInt,
+  'ivoi.oi.maxAgeSec': posNum,
+  'ivoi.oi.contradictPct': nonNeg,
+  'ivoi.iv.maxAgeMin': posNum,
+  'ivoi.iv.knownLagSec': nonNeg,
+  'ivoi.iv.sampleSec': nonNeg,
+  'ivoi.iv.agoMin': posInt,
+  'ivoi.iv.absMax': posNum,
+  'ivoi.iv.spikeMaxPts': posNum,
+  'ivoi.iv.percentileMax': (v) => posNum(v) && v <= 100,
+  'ivoi.iv.percentileMinDays': posInt,
+  'ivoi.iv.avgDays': posInt,
   'option.strikeMode': (v) => ['ATM', '1ITM', '1OTM'].includes(v),
   'option.rollIfDaysLeft': (v) => Number.isInteger(v) && v >= 0,
   'option.maxSpreadPct': posNum,
@@ -111,7 +126,6 @@ const SCHEMA = Object.freeze({
   'paper.exitOnOppositeCross': (v) => typeof v === 'boolean',
   'live.enabled': (v) => typeof v === 'boolean',
   'live.pollSec': posNum,
-  'live.exactReadsPerBar': (v) => Number.isInteger(v) && v >= 0,
   'live.nearCrossAtr': nonNeg,
   'live.indices': (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
   'live.reportHHMM': hhmm,
@@ -168,6 +182,9 @@ function validate(raw) {
     const g = raw.gates;
     if (!(SESSION_MIN(g.firstSignalHHMM) < SESSION_MIN(g.lastSignalHHMM) && SESSION_MIN(g.lastSignalHHMM) < SESSION_MIN(g.squareOffHHMM)
       && SESSION_MIN(g.squareOffHHMM) <= close)) bad.push('gates: need firstSignal < lastSignal < squareOff <= session close');
+    /* an OI observation is filed per minute and quoted every optionChart.quoteSec: a freshness
+       limit below either would make every OI "too old" by construction */
+    if (raw.ivoi.oi.maxAgeSec < Math.max(60, raw.optionChart.quoteSec)) bad.push('ivoi.oi.maxAgeSec must be >= 60 (one minute bucket) and >= optionChart.quoteSec');
   }
   if (raw.history !== undefined) {
     const h = raw.history || {};
@@ -192,22 +209,116 @@ function validate(raw) {
   return deepFreeze(cfg);
 }
 
+/* ── option-system precedence layer (docs/206-OPTION-SYSTEM-CONFIG.md) ─────────────────────────
+   config/option-system.json is the owner's single source of numbers (docs/205 spec B). Every key
+   below that has a home here is mapped onto this file's key; for a 'wired' key the option-system
+   value OVERRIDES config/ema-scanner.json. A 'held' key has a home here, but the scanner's current
+   value differs from the owner's default; switching it changes live behaviour (and the no-repaint
+   evidence of docs/199), so it waits for an owner decision and the scanner keeps its own value —
+   the note says what differs. Everything else in config/ema-scanner.json stays scanner-own.
+   load() applies the layer, then runs the same validate() as before: identical values give an
+   identical config (test/ema-scanner-option-system.test.js proves it, with no-repaint). validate()
+   itself is unchanged and pure — tools and tests that validate a raw object are not layered.
+   A broken option-system file stops load() with that file's error: never a silent fallback. */
+const OC = require('../option-config.js');
+const TZ_OFFSET_MIN = Object.freeze({ 'Asia/Kolkata': 330 });
+const OS_MAP = Object.freeze([
+  /* [option-system key(s), scanner key, status, value from the option-system config, note] */
+  ['session.tz', 'session.tzOffsetMin', 'wired', (s) => TZ_OFFSET_MIN[s.session.tz], 'time-zone name → minutes east of UTC'],
+  ['session.open', 'session.openHHMM', 'wired', (s) => s.session.open],
+  ['session.close', 'session.closeHHMM', 'wired', (s) => s.session.close],
+  ['session.entry_start', 'gates.firstSignalHHMM', 'wired', (s) => s.session.entry_start],
+  ['session.entry_end', 'gates.lastSignalHHMM', 'wired', (s) => s.session.entry_end, 'the outer bound; no_new_after (14:00 + score-10 exception) has no consumer here — this scanner has no 15-point raw score'],
+  ['session.square_off', 'gates.squareOffHHMM', 'wired', (s) => s.session.square_off],
+  [['candles.fast_tf', 'candles.main_tf', 'candles.confirm_tf'], 'timeframes.signalMin', 'wired', (s) => [...new Set([s.candles.fast_tf, s.candles.main_tf, s.candles.confirm_tf])].sort((a, b) => a - b), 'the scanner decides crosses on all three'],
+  ['candles.confirm_tf', 'timeframes.trendMin', 'wired', (s) => s.candles.confirm_tf],
+  ['candles.warmup_bars', 'warmup.minBars', 'wired', (s) => s.candles.warmup_bars],
+  ['candles.close_grace_ms', 'candles.finalizeLagSec', 'held', (s) => s.candles.close_grace_ms / 1000, 'KEPT HELD by owner decision 2026-10-09 — FINAL-candle safety: Dhan can still revise a 1-min REST bar in the first seconds after the minute (docs/199), and the no-repaint evidence was taken at 5 s; scanner stays 5 s, owner value 1.5 s is stored only'],
+  ['ema.fast', 'indicators.emaFast', 'wired', (s) => s.ema.fast],
+  ['ema.slow', 'indicators.emaSlow', 'wired', (s) => s.ema.slow],
+  ['ema.trend', 'indicators.emaTrend', 'wired', (s) => s.ema.trend],
+  ['ema.seed', 'indicators.emaSeed', 'wired', (s) => s.ema.seed],
+  ['ema.cross_lookback_bars', 'signals.maxBarsSinceCross', 'wired', (s) => s.ema.cross_lookback_bars - 1, '"within the last N closed bars" = at most N − 1 bars closed after the cross bar'],
+  ['ema.min_gap_atr', 'signals.crossMinGapAtr', 'wired', (s) => s.ema.min_gap_atr],
+  ['ema.slope_bars', 'signals.slowSlopeBars', 'wired', (s) => s.ema.slope_bars, 'slow EMA now vs N bars earlier must agree with the cross; owner 3 applied 2026-10-09 (was 1)'],
+  ['indicators.atr', 'indicators.atrPeriod', 'wired', (s) => s.indicators.atr],
+  ['indicators.rsi', 'indicators.rsiPeriod', 'wired', (s) => s.indicators.rsi],
+  ['indicators.adx', 'indicators.adxDiPeriod', 'wired', (s) => s.indicators.adx],
+  ['indicators.adx', 'indicators.adxSmoothing', 'wired', (s) => s.indicators.adx],
+  ['indicators.adx_min', 'score.adxMin', 'wired', (s) => s.indicators.adx_min, 'the score component; gates.adxHardMin (15) stays scanner-own'],
+  ['indicators.chop', 'indicators.chopPeriod', 'wired', (s) => s.indicators.chop],
+  ['indicators.chop_max', 'score.chopTrendMax', 'wired', (s) => s.indicators.chop_max, 'the score component; gates.chopHardMax stays scanner-own'],
+  ['indicators.supertrend_period', 'indicators.supertrendAtrPeriod', 'wired', (s) => s.indicators.supertrend_period],
+  ['indicators.supertrend_mult', 'indicators.supertrendFactor', 'wired', (s) => s.indicators.supertrend_mult],
+  ['indicators.vol_avg', 'indicators.volAvgPeriod', 'wired', (s) => s.indicators.vol_avg],
+  ['indicators.vol_spike_x', 'score.relVolMin', 'wired', (s) => s.indicators.vol_spike_x],
+  ['iv.pctile_min_days', 'ivoi.iv.percentileMinDays', 'wired', (s) => s.iv.pctile_min_days],
+  ['iv.pctile_too_high', 'ivoi.iv.percentileMax', 'wired', (s) => s.iv.pctile_too_high, 'IV percentile at or above this blocks; owner 80 applied 2026-10-09 (was 95)'],
+  ['oi.window_min', 'ivoi.oi.windowMin', 'wired', (s) => s.oi.window_min],
+  ['gates.min_option_vol_contracts', 'option.minVolContracts', 'wired', (s) => s.gates.min_option_vol_contracts, 'pro-rated through the session by option.volProRata (scanner-own)'],
+  ['gates.max_spread_pct', 'option.maxSpreadPct', 'wired', (s) => s.gates.max_spread_pct, 'a pick above this bid-ask spread is ILLIQUID (no paper entry); owner 2.5 % applied 2026-10-09 (was 5 %)'],
+  ['gates.block_event_day', 'gates.blockEventDay', 'wired', (s) => s.gates.block_event_day],
+  ['universe.indices', 'live.indices', 'wired', (s) => [...s.universe.indices]],
+  ['option_trade.capital_per_trade', 'sizing.capitalPerTrade', 'wired', (s) => s.option_trade.capital_per_trade, 'paper sizing'],
+  ['option_trade.sl_pct', 'sizing.slPct', 'wired', (s) => s.option_trade.sl_pct, 'on the option premium'],
+  ['option_trade.target_pct', 'sizing.tgtPct', 'wired', (s) => s.option_trade.target_pct, 'on the option premium'],
+  ['risk.one_position_per_underlying', 'paper.onePerSymbol', 'wired', (s) => s.risk.one_position_per_underlying],
+  ['risk.max_open_trades', 'paper.maxOpen', 'wired', (s) => s.risk.max_open_trades, 'paper book size; owner 3 applied 2026-10-09 (was 5)'],
+]);
+
+const setDotted = (obj, dotted, v) => { const ks = dotted.split('.'); let o = obj; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; };
+
+/**
+ * Lay the option-system values over a raw scanner object (a copy; the input is not touched).
+ * → { raw, applied: [{ from, to, value, was }], held: [{ from, to, wanted, kept, note }] }
+ */
+function applyOptionSystem(raw, sys) {
+  const out = JSON.parse(JSON.stringify(raw));
+  const applied = [], held = [];
+  for (const [from, to, status, fn, note] of OS_MAP) {
+    const value = fn(sys);
+    const was = get(raw, to);
+    if (status === 'wired') {
+      if (value === undefined) throw new Error(`option-system ${[].concat(from).join('+')}: no scanner value for ${JSON.stringify(sys.session.tz)}`);
+      setDotted(out, to, value);
+      applied.push({ from, to, value, was });
+    } else held.push({ from, to, wanted: value, kept: was, note: note || '' });
+  }
+  return { raw: out, applied, held };
+}
+
+OC.registerConsumer('ema-scanner', OS_MAP.flatMap(([from, to, status, , note]) => [].concat(from).map((key) => ({
+  key, target: `config/ema-scanner.json ${to}`, status, applies: 'restart', note: note || '' }))));
+
 let _cache = null;
 let _cacheFile = null;
+let _layer = null;
 
-/** Load (and cache) the config. `file` defaults to EMA_SCANNER_CONFIG or config/ema-scanner.json. */
+/** Load (and cache) the config. `file` defaults to EMA_SCANNER_CONFIG or config/ema-scanner.json.
+    The option-system layer is applied on top (wired keys override), then the whole is validated. */
 function load(file) {
   const f = file || process.env.EMA_SCANNER_CONFIG || DEFAULT_FILE;
   if (_cache && _cacheFile === f) return _cache;
   let raw;
   try { raw = JSON.parse(fs.readFileSync(f, 'utf8')); }
   catch (e) { throw new Error(`ema-scanner config unreadable (${f}): ${e.message}`); }
-  _cache = validate(raw);
+  let layer;
+  try { layer = applyOptionSystem(raw, OC.load()); }
+  catch (e) { throw new Error(`ema-scanner config: option-system layer refused — ${e.message}`); }
+  _cache = validate(layer.raw);
   _cacheFile = f;
+  _layer = { applied: layer.applied, held: layer.held, differs: layer.applied.filter((a) => JSON.stringify(a.value) !== JSON.stringify(a.was)) };
   return _cache;
 }
 
 /** Drop the cache — the next load() re-reads the file. */
-function reset() { _cache = null; _cacheFile = null; }
+function reset() { _cache = null; _cacheFile = null; _layer = null; }
 
-module.exports = { load, validate, reset, SCHEMA, SCORE_KEYS, DEFAULT_FILE };
+/** What the option-system layer did on the last load(): applied, held, and applied values that differ from config/ema-scanner.json. */
+function optionSystemLayer() { return _layer; }
+
+/* A change saved through /api/option-system drops the cache, so the NEXT load() sees it. The running
+   scanner keeps the config it mounted with: a wired change takes effect at the next restart. */
+OC.onChange(() => { reset(); });
+
+module.exports = { load, validate, reset, SCHEMA, SCORE_KEYS, DEFAULT_FILE, applyOptionSystem, optionSystemLayer, OS_MAP };

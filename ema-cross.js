@@ -138,24 +138,45 @@ module.exports = function mountEmaCross(app, deps) {
     catch (e) { S.cfg = null; S.notes.push(`watchlist file: ${e.message}`); }
     return S.cfg;
   }
+  /* 2026-10-09 (docs/203): the strike ladder is re-centred on the last price before every session and rolls to the
+     next expiry by itself (blast-ladder.js). ensure() runs before the file is read at the start of a session, and in
+     the evening (so the next session's new contracts are in the night's history read). Off in tests (they pass
+     cfgFile / noTimer) unless a test hands one in as deps.ladder. */
+  const ladder = deps.ladder !== undefined ? deps.ladder
+    : (!deps.cfgFile && !deps.noTimer ? (() => { try { return require('./blast-ladder').create({ cfgFile }); } catch (e) { console.error('[ema-cross] blast-ladder:', e.message); return null; } })() : null);
+  const livePrice = (sym) => { const it = S.items.get('S:' + sym); return it && isNum(it.ltp) && isNum(it.at) ? { p: it.ltp, at: it.at } : null; };
+  function ensureLadder() {
+    if (!ladder) return null;
+    let r = null;
+    try { r = ladder.ensure({ live: livePrice }); } catch (e) { r = { ok: false, error: e.message }; }
+    S.ladder = r;
+    if (r && r.error) S.notes.push(`strike ladder not rebuilt: ${r.error}`);
+    else if (r && r.built) S.notes.push(`strike ladder re-centred for ${r.target}: ${r.contracts} contracts, ${r.changed} stocks moved, ${r.expiry} expiry${r.rolledFrom ? ` (rolled from ${r.rolledFrom})` : ''}`);
+    return r;
+  }
   /* ── the instruments: every stock once, and its 14 contracts ── */
-  function build(day) {
-    S.items.clear(); S.unresolved = [];
-    const cfg = loadCfg(); if (!cfg) return;
-    if (cfg.expiry && cfg.expiry < day) S.notes.push(`the contracts expired on ${cfg.expiry} — rebuild config/ema-cross-watchlist.json for the next expiry (stocks still run)`);
+  function itemsOf(cfg, day, into, unresolved) {
     for (const L of cfg.lists || []) for (const st of L.stocks || []) {
       const sym = String(st.symbol).toUpperCase();
       const r = hist().resolve(sym);
-      if (!r) S.unresolved.push(`${sym} (stock)`);
-      else S.items.set('S:' + sym, mk({ key: 'S:' + sym, kind: 'STOCK', sym, list: L.list, securityId: String(r.securityId), segment: r.segment, instrument: r.segment === 'IDX_I' ? 'INDEX' : 'EQUITY' }));
+      if (!r) unresolved.push(`${sym} (stock)`);
+      else into.set('S:' + sym, mk({ key: 'S:' + sym, kind: 'STOCK', sym, list: L.list, securityId: String(r.securityId), segment: r.segment, instrument: r.segment === 'IDX_I' ? 'INDEX' : 'EQUITY' }));
       if (cfg.expiry && cfg.expiry < day) continue;
       for (const k of st.strikes || []) for (const type of ['CE', 'PE']) {
         const o = hist().resolveOption(sym, { expiry: cfg.expiry, strike: k, type });
-        if (!o) { S.unresolved.push(`${sym} ${k} ${type}`); continue; }
+        if (!o) { unresolved.push(`${sym} ${k} ${type}`); continue; }
         const key = `${sym}|${type}|${k}|${cfg.expiry}`;
-        S.items.set(key, mk({ key, kind: type, sym, list: L.list, type, strike: k, expiry: cfg.expiry, securityId: String(o.securityId), segment: o.segment, instrument: o.instrument || 'OPTSTK' }));
+        into.set(key, mk({ key, kind: type, sym, list: L.list, type, strike: k, expiry: cfg.expiry, securityId: String(o.securityId), segment: o.segment, instrument: o.instrument || 'OPTSTK' }));
       }
     }
+    return into;
+  }
+  function build(day) {
+    ensureLadder();                                   // before the items are cleared: it may use their last prices
+    S.items.clear(); S.unresolved = [];
+    const cfg = loadCfg(); if (!cfg) return;
+    if (cfg.expiry && cfg.expiry < day) S.notes.push(`the contracts expired on ${cfg.expiry} — rebuild config/ema-cross-watchlist.json for the next expiry (stocks still run)`);
+    itemsOf(cfg, day, S.items, S.unresolved);
   }
   function mk(x) {
     return { ...x, past: null, short: false, cand: new Map(), snap: null, cumEnd: null, ltp: null, prevClose: null, at: null, liveFrom: null,
@@ -600,10 +621,25 @@ module.exports = function mountEmaCross(app, deps) {
   }
   async function eveningWarm(day) {
     if (E.day !== day) {
-      E.day = day; E.done = 0; E.failed = 0; E.finishedAt = null; E.lastError = null; E.lanes = { dhan: L(), upstox: L() };
+      E.day = day; E.done = 0; E.failed = 0; E.finishedAt = null; E.lastError = null; E.lanes = { dhan: L(), upstox: L() }; E.ladderDone = false; E.ladderAt = 0; E.ladderAdded = 0;
       if (S.day !== day || !S.items.size) { S.day = null; resetDay(day); }
       E.queue = [...S.items.values()].sort((a, b) => (a.kind === 'STOCK' ? 0 : 1) - (b.kind === 'STOCK' ? 0 : 1));
       for (const it of E.queue) { it.eFails = 0; it.noUpstox = false; }
+    }
+    /* the next session's ladder (docs/203): built now, so its new contracts are read tonight with the rest.
+       Retried every 5 min until done (an expiry evening waits for expiry-roll's bhavcopy roll). */
+    if (ladder && !E.ladderDone && Date.now() - (E.ladderAt || 0) >= 5 * 60e3) {
+      E.ladderAt = Date.now();
+      const r = ensureLadder();
+      if (r && r.ok && !r.deferred) {
+        E.ladderDone = true;
+        let cfg = null; try { cfg = JSON.parse(fs.readFileSync(cfgFile, 'utf8')); } catch (_) {}
+        if (cfg && r.target) {
+          const queued = new Set(E.queue.map((x) => x.key)), extra = [];
+          for (const it of itemsOf(cfg, r.target, new Map(), []).values()) if (!S.items.has(it.key) && !queued.has(it.key)) { it.eFails = 0; it.noUpstox = false; extra.push(it); }
+          if (extra.length) { E.queue.push(...extra); E.finishedAt = null; E.ladderAdded = extra.length; }
+        }
+      }
     }
     if (!E.queue.length) return;
     await Promise.all([laneRun('dhan', day), laneRun('upstox', day)]);
@@ -729,6 +765,7 @@ module.exports = function mountEmaCross(app, deps) {
       evening: { day: E.day, queue: E.queue.length, done: E.done, failed: E.failed, finishedAt: E.finishedAt, lastError: E.lastError, upstox: !!upstox(),
                  lanes: Object.fromEntries(Object.entries(E.lanes).map(([k, v]) => [k, { done: v.done, rateHits: v.rateHits, pausedSec: Math.max(0, Math.round((v.pauseUntil - Date.now()) / 1000)), lastError: v.lastError }])) },
       expiry: S.cfg ? S.cfg.expiry : null, lists: S.cfg ? (S.cfg.lists || []).map((l) => l.list) : [],
+      ladder: ladder ? { lastEnsure: S.ladder || null, eveningAdded: E.ladderAdded || 0, file: S.cfg && S.cfg.ladder ? S.cfg.ladder : null } : null,
       alerts, unresolved: S.unresolved.slice(0, 50), notes: S.notes.slice(-10) };
   }
   if (app && typeof app.get === 'function') {

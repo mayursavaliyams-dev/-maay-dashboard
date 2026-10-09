@@ -98,21 +98,27 @@ function aggregate(bars1m, tf, cfg) {
   if (!Number.isInteger(tf) || tf <= 0) throw new Error(`aggregate: bad timeframe ${tf}`);
   const { openMin, closeMin } = cfg._derived;
   const out = [];
-  let cur = null;
+  let cur = null, prevSlot = null, prevDay = null;
   for (const b of sortDedupe(bars1m || [])) {
     const { minOfDay, day } = istParts(b.t, cfg);
     if (minOfDay < openMin || minOfDay >= closeMin) continue;
     const slot = Math.floor((minOfDay - openMin) / tf);
     const t = istMs(day, openMin + slot * tf, cfg);
     if (!cur || cur.t !== t) {
-      cur = { t, tf, day, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, n: 1, full: false };
+      /* gapBefore (docs/199 X7): the previous slot of the SAME day has no minute at all, or
+         the day's first bar is not the 09:15 slot. The EMA would step straight across the
+         hole; the live loop answers WAIT "DATA GAP" for such a bar instead of deciding. */
+      const gapBefore = prevDay === day ? slot !== prevSlot + 1 : slot !== 0;
+      cur = { t, tf, day, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, n: 1, full: false, sampled: b.src === 'tick' ? 1 : 0, gapBefore };
       out.push(cur);
+      prevSlot = slot; prevDay = day;
     } else {
       if (b.h > cur.h) cur.h = b.h;
       if (b.l < cur.l) cur.l = b.l;
       cur.c = b.c;
       cur.v = cur.v === null || b.v === null ? null : cur.v + b.v;
       cur.n++;
+      if (b.src === 'tick') cur.sampled++;
     }
   }
   for (const bar of out) bar.full = bar.n === tf;
@@ -195,15 +201,83 @@ class CandleBuilder {
     this._archive = new Map();
     for (const tf of archiveTfs(cfg)) this._archive.set(tf, []);
     this.stats = { rest: 0, ticks: 0, tickIgnored: 0, dropped: 0 };
+    this._frozenThrough = -Infinity;  // minutes before this are frozen (their bar was decided)
+    this._lastRest = new Map();       // IST day → start of the newest REST minute
+    this._lateSeen = new Set();       // LATE_TICK reported once per distinct revision
+    this._lastTickTs = null;          // out-of-order guard for quotes
+    this.onLate = null;               // (event) => void — set by the live loop (late-ticks log)
   }
 
-  /** Authoritative REST 1-min bar (or several). Replaces a tick-built bar for the same minute. */
-  upsert1m(rows) {
+  /**
+   * Authoritative REST 1-min bar (or several). Replaces a tick-built bar for the same minute.
+   *
+   * { settledBy }: the time the read was made. A minute is accepted as REST only when it had
+   *   ENDED at least candles.finalizeLagSec before that read — a minute the vendor serves while
+   *   it is still forming is skipped (it stays a quote sample until a later read).
+   * FROZEN minutes (docs/199 fix round 1, step 2): once a bar has been DECIDED, its minutes are
+   *   frozen (freezeThrough). A later read that brings a different value for a frozen minute is
+   *   NOT applied; it is reported once through `onLate` (LATE_TICK) — never silently rewritten.
+   */
+  upsert1m(rows, { settledBy = null } = {}) {
     const { bars, dropped } = fromDhanRows(Array.isArray(rows) ? rows : [rows]);
     this.stats.dropped += dropped;
-    for (const b of bars) { this._bars.set(b.t, { ...b, src: 'rest' }); this.stats.rest++; }
+    const lagMs = this.cfg.candles.finalizeLagSec * 1000;
+    for (const b of bars) {
+      if (settledBy !== null && b.t + MIN_MS + lagMs > settledBy) { this.stats.unsettled = (this.stats.unsettled || 0) + 1; continue; }
+      if (b.t < this._frozenThrough) {
+        const old = this._bars.get(b.t);
+        const same = old && old.src === 'rest' && old.o === b.o && old.h === b.h && old.l === b.l && old.c === b.c && old.v === b.v;
+        if (same) continue;
+        const key = `${b.t}|${b.o}|${b.h}|${b.l}|${b.c}|${b.v}`;
+        if (!this._lateSeen.has(key)) {
+          this._lateSeen.add(key);
+          this.stats.lateRefused = (this.stats.lateRefused || 0) + 1;
+          if (this.onLate) { try { this.onLate({ kind: 'REST_REVISION', minute: b.t, old: old ? { o: old.o, h: old.h, l: old.l, c: old.c, v: old.v, src: old.src } : null, new: { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v } }); } catch (_) { /* a logger never stops the builder */ } }
+        }
+        continue;
+      }
+      this._bars.set(b.t, { ...b, src: 'rest' }); this.stats.rest++;
+      const d = istParts(b.t, this.cfg).day;
+      if (!(this._lastRest.get(d) >= b.t)) this._lastRest.set(d, b.t);
+    }
     this._ver = (this._ver || 0) + 1;
     this._trim();
+  }
+
+  /** Freeze every minute before `ms` (a decided bar's end). Frozen minutes never change again. */
+  freezeThrough(ms) { if (ms > this._frozenThrough) this._frozenThrough = ms; }
+  frozenThrough() { return this._frozenThrough; }
+
+  /** Start (ms) of the newest REST minute of IST `day`, or null. */
+  lastRestMinute(day) { return this._lastRest.has(day) ? this._lastRest.get(day) : null; }
+
+  /**
+   * Is a built bar FINAL (docs/199 fix round 1, step 2)?
+   *   final  every one of its tf minutes is a REST minute (no quote sample)        → decide it
+   *   gap    the source has served a LATER minute of that day but this bar has
+   *          fewer than tf minutes, or the slot before it is empty                  → decided as WAIT "DATA GAP"
+   *   else   not final: a minute is still a quote sample, or not served yet         → WAIT "CANDLE NOT FINAL", retry
+   * Bars from the archive (whole past days) were folded from REST minutes only: final.
+   */
+  finality(bar) {
+    if (bar.sampled > 0) return { final: false, gap: false, reason: 'CANDLE NOT FINAL', detail: `${bar.sampled} of ${bar.n} minutes are quote samples (REST not served yet)` };
+    const end = bar.t + bar.tf * MIN_MS;
+    const lastRest = this.lastRestMinute(bar.day);
+    if (bar.n === bar.tf) {
+      if (bar.gapBefore && !(lastRest !== null && lastRest + MIN_MS >= end)) return { final: false, gap: false, reason: 'CANDLE NOT FINAL', detail: 'the previous slot has no minute yet' };
+      return bar.gapBefore ? { final: true, gap: true, reason: 'DATA GAP', detail: 'the previous slot of this day has no minute (no trade, or not served)' } : { final: true, gap: false, reason: null };
+    }
+    if (lastRest === null) return { final: false, gap: false, reason: 'STALE DATA', detail: 'no exchange (REST) minute for this day yet' };
+    if (lastRest + MIN_MS > end) return { final: true, gap: true, reason: 'DATA GAP', detail: `${bar.n} of ${bar.tf} minutes served and the source has moved past the bar` };
+    return { final: false, gap: false, reason: 'CANDLE NOT FINAL', detail: `${bar.n} of ${bar.tf} minutes served` };
+  }
+
+  /** Drop every quote-SAMPLED minute that starts before `ms` (they never enter EMA history). */
+  purgeSamples(ms) {
+    let k = 0;
+    for (const [t, b] of this._bars) if (t < ms && b.src === 'tick') { this._bars.delete(t); this._minuteStartCum.delete(t); k++; }
+    if (k) this._ver = (this._ver || 0) + 1;
+    return k;
   }
 
   /**
@@ -226,6 +300,20 @@ class CandleBuilder {
     }
     this._cum = cum === null ? this._cum : { day, value: cum, minute: t };
 
+    /* LATE / OUT-OF-ORDER (docs/199 X9): a quote older than the newest one already applied, or
+       one for a minute that is FROZEN (its bar was decided), never changes a bar; it is
+       reported through onLate as LATE_TICK. */
+    if (this._lastTickTs !== null && t0 < this._lastTickTs) {
+      this.stats.tickLate = (this.stats.tickLate || 0) + 1;
+      if (this.onLate) { try { this.onLate({ kind: 'OUT_OF_ORDER_TICK', minute: t, ts: t0, lastTs: this._lastTickTs, ltp: price }); } catch (_) { /* never stops the builder */ } }
+      return;
+    }
+    this._lastTickTs = t0;
+    if (t < this._frozenThrough) {
+      this.stats.tickLate = (this.stats.tickLate || 0) + 1;
+      if (this.onLate) { try { this.onLate({ kind: 'TICK_ON_FROZEN_MINUTE', minute: t, ts: t0, ltp: price }); } catch (_) { /* never stops the builder */ } }
+      return;
+    }
     const existing = this._bars.get(t);
     if (existing && existing.src === 'rest') { this.stats.tickIgnored++; return; }
     const start = this._minuteStartCum.get(t);
@@ -260,7 +348,8 @@ class CandleBuilder {
       for (const [tf, arch] of this._archive) {
         const cap = this.cfg.candles.maxBarsPerTf;
         const firstKept = arch.length ? arch[arch.length - 1].t : -Infinity;
-        for (const b of aggregate(dayBars, tf, this.cfg)) if (b.t > firstKept) arch.push(b);
+        /* only exchange (REST) minutes are folded into EMA history; quote samples never are */
+        for (const b of aggregate(dayBars.filter((x) => x.src !== 'tick'), tf, this.cfg)) if (b.t > firstKept) arch.push(b);
         if (arch.length > cap) arch.splice(0, arch.length - cap);
       }
       for (const b of dayBars) { this._bars.delete(b.t); this._minuteStartCum.delete(b.t); }

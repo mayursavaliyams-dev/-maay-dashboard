@@ -1,0 +1,79 @@
+'use strict';
+/**
+ * alerts-engine.mount — the HTTP surface of alerts-engine.js. server.js calls mount(app, deps)
+ * once (the lines to add are in docs/202-ALERTS-MOUNT.md); nothing else in server.js changes.
+ *
+ *   GET  /api/alerts-engine/feed?since=<ms>&day=YYYY-MM-DD&priority=P1&limit=500
+ *   GET  /api/alerts-engine/stream              Server-Sent Events, one `data:` per new alert
+ *   GET  /api/alerts-engine/settings            config + the 24 rules with wiring status + live inputs
+ *   POST /api/alerts-engine/settings            validated, written to config/alerts.json
+ *                                               (POST is behind the server's route guard / control token)
+ *   GET  /api/alerts-engine/summary?day=        P1/P2 alerts with their outcome (max multiple, time to 2X, SL)
+ *   GET  /api/alerts-engine/prob                the measured probability table, summarised
+ *   GET  /api/alerts-engine/status
+ *
+ * deps (all optional): fetch (server's _stFetch — in-process HTTP to the running bot), inbox (the
+ * server's Alerts instance), telegram, noTimer, noBuild, and anything AlertsEngine accepts.
+ */
+const { AlertsEngine } = require('./alerts-engine.js');
+const prob = require('./alerts-prob.js');
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function mount(app, deps = {}) {
+  const E = deps.engine || new AlertsEngine(deps);
+  let json = null; try { json = require('express').json({ limit: '200kb' }); } catch (_) { json = null; }
+
+  app.get('/api/alerts-engine/feed', (req, res) => {
+    try {
+      const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : null;
+      const pr = /^P[1-5]$/.test(String(req.query.priority || '')) ? String(req.query.priority) : null;
+      res.json(E.feed({ since: Number(req.query.since) || 0, day, priority: pr, limit: Math.max(1, Math.min(2000, Number(req.query.limit) || 500)) }));
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+
+  app.get('/api/alerts-engine/stream', (req, res) => {
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+    res.write(`retry: 5000\n\n`);
+    const off = E.subscribe((a) => { try { res.write(`data: ${JSON.stringify(a)}\n\n`); } catch (_) {} });
+    const hb = setInterval(() => { try { res.write(`: hb ${Date.now()}\n\n`); } catch (_) {} }, 25000);
+    if (hb.unref) hb.unref();
+    req.on('close', () => { off(); clearInterval(hb); });
+  });
+
+  app.get('/api/alerts-engine/settings', (_req, res) => { try { res.json(E.settings()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
+  const post = (req, res) => {
+    try {
+      const r = E.saveConfig(req.body);
+      res.status(r.ok ? 200 : 400).json(r.ok ? { ok: true, config: r.config } : { ok: false, errors: r.errors });
+    } catch (e) { res.status(500).json({ ok: false, errors: [String(e.message || e).slice(0, 200)] }); }
+  };
+  if (json) app.post('/api/alerts-engine/settings', json, post); else app.post('/api/alerts-engine/settings', post);
+
+  app.get('/api/alerts-engine/summary', (req, res) => {
+    try {
+      const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : E.day || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+      let saved = null; try { saved = JSON.parse(require('fs').readFileSync(require('path').join(E.dir, `summary-${day}.json`), 'utf8')); } catch (_) {}
+      res.json(saved ? { ...saved, saved: true } : { ...E.summary(day), saved: false });
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+
+  app.get('/api/alerts-engine/prob', (_req, res) => {
+    try {
+      const P = E.cfg.prob;
+      res.json({ ...prob.summary(E.table, { minN: P.minN, minClusters: P.minClusters }), table: E.tableInfo(), method: E.table ? E.table.method : null, gate: { minN: P.minN, minClusters: P.minClusters } });
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+  app.get('/api/alerts-engine/status', (_req, res) => res.json(E.status()));
+
+  if (!deps.noBuild) E.ensureTable();
+  if (!deps.noTimer) {
+    /* every minute, 20 s past it — after blast-watch has written its minute and the chain loop has polled */
+    const go = () => { E.tick().catch(() => {}); };
+    const first = setTimeout(() => { go(); const iv = setInterval(go, 60e3); if (iv.unref) iv.unref(); }, 60e3 - (Date.now() % 60e3) + 20e3);
+    if (first.unref) first.unref();
+  }
+  return E;
+}
+
+module.exports = { mount };

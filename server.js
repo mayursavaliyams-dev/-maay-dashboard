@@ -6195,15 +6195,19 @@ async function _psFetchAnalytics(inst) {
 // with EMA9/EMA21 overlays. Powers the Highcharts panel on strike-history.html
 // so selecting a strike in the bot opens its live premium candle chart.
 //   GET /api/strike-chart?inst=NIFTY&strike=24250&type=CE&tf=5
+/* ONE EMA DEFINITION (docs/199 E2, fix round 1, 2026-10-09): seeded with the SMA of the first
+   `period` closes, then k = 2/(period+1) — TradingView ta.ema, and exactly the scanner's
+   indicators.ema(seed 'sma'). Values are NOT rounded: rounding to 2 dp moved near-tie crosses
+   to another candle (39 on one session day). Display rounding belongs to the page. */
 function _emaSeries(closes, period) {
-  if (!closes.length) return [];
-  const k = 2 / (period + 1);
   const out = new Array(closes.length).fill(null);
-  let e = closes[0];
-  out[0] = e;
-  for (let i = 1; i < closes.length; i++) { e = closes[i] * k + e * (1 - k); out[i] = +e.toFixed(2); }
-  // don't plot EMA before it has `period` bars of context (avoids a misleading flat head)
-  for (let i = 0; i < Math.min(period - 1, out.length); i++) out[i] = null;
+  if (closes.length < period) return out;
+  const k = 2 / (period + 1);
+  let e = 0;
+  for (let i = 0; i < period; i++) e += closes[i];
+  e /= period;
+  out[period - 1] = e;
+  for (let i = period; i < closes.length; i++) { e = closes[i] * k + e * (1 - k); out[i] = e; }
   return out;
 }
 // EMA200 split into rising(green)/falling(red) segments for a trend-finder line.
@@ -6410,7 +6414,10 @@ app.get('/api/chart/candles', async (req, res) => {
        A consequence, stated rather than hidden: on a 1-hour chart 20 days is roughly
        130 bars, so EMA200 does not appear there — the same limit /chart.html already
        carries. A shorter line drawn as if it were EMA200 would be worse. */
-    const days = Math.max(2, Math.min(20, parseInt(req.query.days, 10) || Math.ceil(250 * tf / 375) + 1));
+    /* 2026-10-09 (docs/199 E2): for 3/5/15-minute charts the default window is the EMA scanner's
+       own warm-up window (15 calendar days), so an EMA 9/21 cross lands on the same candle as the
+       scanner's stored event — a short window seeded on a different bar moved near-ties. */
+    const days = Math.max(2, Math.min(20, parseInt(req.query.days, 10) || Math.max(Math.ceil(250 * tf / 375) + 1, tf >= 3 && tf <= 15 ? 15 : 0)));
     const today = _istDateStr();
     const from = new Date(Date.parse(today) - days * 86400e3).toISOString().slice(0, 10);
 
@@ -14525,6 +14532,28 @@ try {
       const side = row ? row[leg === 'CE' ? 'ce' : 'pe'] : null;
       return side && side.iv !== null && side.iv !== undefined ? { iv: side.iv, ageMin: (Date.now() - Number(rec.at)) / 60000 } : null;
     },
+    /* IV as a signal INPUT (docs/199 fix round 2, ema-scanner/ivoi.js) — read from memory, no call.
+       Stocks: the chain sweep's latest record (stamped when its chain request started).
+       Indices: the connector's own chain cache (stamped when the chain arrived → knownAt). */
+    optionSnap: (s) => {
+      const rec = _soStore.latest && _soStore.latest.get(s);
+      if (rec && rec.ok && rec.ind) {
+        const v = (k) => (rec.ind[k] ? rec.ind[k].v : null);
+        return { at: Number(rec.at), atmIv: v('atmIv'), atmIvCe: v('atmIvCe'), atmIvPe: v('atmIvPe'), atmStrike: v('atmStrike'), expiry: v('expiry'), src: 'stock-options chain sweep' };
+      }
+      const c = live && live._chainCache ? live._chainCache[String(s).toUpperCase()] : null;
+      const d = c && c.data;
+      if (!d || !c.at || !Array.isArray(d.strikes) || d.atmStrike === null || d.atmStrike === undefined) return null;
+      const a = d.strikes.find((x) => x.strike === d.atmStrike);
+      const ce = a && a.ce ? a.ce.iv : null, pe = a && a.pe ? a.pe.iv : null;
+      const iv = ce > 0 && pe > 0 ? (ce + pe) / 2 : (ce > 0 ? ce : (pe > 0 ? pe : null));
+      return iv === null ? null : { at: Number(c.at), knownAt: Number(c.at), atmIv: Math.round(iv * 100) / 100, atmIvCe: ce, atmIvPe: pe, atmStrike: d.atmStrike, expiry: d.expiry || null, src: 'dhan index chain (connector cache)' };
+    },
+    /* today's earlier sweep reads of one stock (a restart backfills the IV it missed) */
+    optionSeries: (s) => {
+      const ser = _soStore.seriesOf && _soStore.seriesOf(s);
+      return ser && Array.isArray(ser.reads) ? ser.reads.map((r) => ({ at: r.at, atmIv: r.atmIv, atmStrike: r.atm, src: 'stock-options chain sweep (day series)' })) : [];
+    },
   });
 } catch (e) { console.error('[ema-scanner] mount failed:', e.message); }
 
@@ -14631,6 +14660,18 @@ app.get('/api/move-watch/:sym', async (req, res) => {
   } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
 });
 /* <<< ema-scanner mount <<< */
+/* >>> alerts-engine mount (docs/200-ALERTS-ENGINE.md) — alert only, no order code >>> */
+try { require('./alerts-engine.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000), inbox: alerter }); console.log('[alerts-engine] mounted — /alerts.html, /api/alerts-engine/*'); }
+catch (e) { console.error('[alerts-engine] mount failed:', e.message); }
+/* <<< alerts-engine mount <<< */
+/* >>> writing-flow mount (docs/207-WRITING-FLOW.md) — read only, no order code >>> */
+try { require('./writing-flow.mount.js').mount(app); console.log('[writing-flow] mounted — /writing-board.html, /api/writing-flow/*'); }
+catch (e) { console.error('[writing-flow] mount failed:', e.message); }
+/* <<< writing-flow mount <<< */
+/* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
+try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
+catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (_) {} }
+/* <<< option-system mount <<< */
 app.listen(PORT, '0.0.0.0', async () => {
   // Connect Redis + restore today's high/low data
   await redisStore.connect();

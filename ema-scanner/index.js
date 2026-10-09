@@ -14,12 +14,24 @@
  *      chart lane: 1-min history for the warm-up window + daily bars. A symbol is not
  *      scanned until its warm-up is done.
  *   2. one quote call for every stock (NSE_EQ) and one for the indices (IDX_I) feeds
- *      each CandleBuilder's forming minute — sampled candles, for screening only.
- *   3. when a 3/5/15-minute bar closes, symbols whose EMA9/21 are within
- *      live.nearCrossAtr × ATR on the sampled bars (or already crossed) get their
- *      EXACT Dhan 1-min re-read (at most live.exactReadsPerBar per bar), and only
- *      those are evaluated by the signal engine. A sampled-only bar never produces a
- *      signal.
+ *      each CandleBuilder's forming minute — sampled candles, for DISPLAY only.
+ *   3. FIX ROUND 1 (docs/199, 2026-10-09) — the decision path:
+ *      · EVERY symbol is read exactly (Dhan REST 1-min, today) after EVERY bar close of
+ *        any signal timeframe — one read per symbol serves 3m, 5m and 15m; no near-cross
+ *        subset, no per-bar cap. The reads run as one continuous sweep, oldest-read first,
+ *        paced by dhan-rate's data lane (see config live._sweep for the rate math).
+ *      · each timeframe is decided at its OWN bar ends (3m at multiples of 3, 5m at every
+ *        5-minute close, 15m at every 15-minute close), in order, each bar once.
+ *      · a bar is decided only when it is FINAL: all its minutes are REST minutes read at
+ *        least finalizeLagSec after they ended. Otherwise WAIT "CANDLE NOT FINAL" and the
+ *        symbol is read again the next minute. A decided bar's minutes are FROZEN; a later
+ *        revision is logged as LATE_TICK (late-ticks-<day>.jsonl), never applied silently.
+ *      · ONE path decides live bars and bars that closed while the scanner was down
+ *        (decideSymbol). A decision made after the cross bar stopped being the newest
+ *        closed bar is a NEW event with its real timestamps and late: true.
+ *      · the engine's state (and which bar each symbol+tf decided last) is saved with the
+ *        ledger (engine-<day>.json) and loaded on restart.
+ *      · the ledger (cards-<day>.jsonl) has ONE writer (scanner.lock) and write-once ids.
  *   4. an ELIGIBLE card → options.pickOption → paper-book.open. Any cross →
  *      paper-book.onCross (reverse exit). Open positions are marked from one NSE_FNO
  *      quote call each poll; SL / target / 15:15 square-off apply.
@@ -41,11 +53,35 @@ const S = require('./signals');
 const O = require('./options');
 const { PaperBook } = require('./paper-book');
 const R = require('./report');
+const IVOI = require('./ivoi');
 const MC_ = (() => { try { return require('../market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 const MIN = 60e3;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const minusDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') - n * 86400e3).toISOString().slice(0, 10);
+/* the warm cache format: v2 = written by fix round 1, ONE vendor (Dhan) — a v1 file may hold
+   Upstox minutes (docs/199 C1) and is never read again */
+const WARM_V = 2;
+
+/* ── SINGLE WRITER (docs/199 D1: two scanner processes appended to one cards file) ──
+   data/ema-scanner/scanner.lock holds { pid, startedAt }. A mount that cannot take it does
+   not write the ledger, the engine state, the late-tick log, the report or the tail — it
+   says so in health. A lock is stale (taken over) when its process is gone or it has not
+   been refreshed for LOCK_STALE_MS; the holder refreshes it on every tick. */
+const LOCK_STALE_MS = 3 * 60e3;
+const HELD = global.__emaScannerLocks || (global.__emaScannerLocks = new Set());
+const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+function takeLock(dir) {
+  const f = path.join(dir, 'scanner.lock');
+  if (HELD.has(f)) return { ok: false, file: f, why: 'another scanner mount in this process holds the ledger' };
+  const body = JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() });
+  try { fs.writeFileSync(f, body, { flag: 'wx' }); HELD.add(f); return { ok: true, file: f }; }
+  catch (e) { if (e.code !== 'EEXIST') return { ok: false, file: f, why: e.message }; }
+  let j = null, age = Infinity;
+  try { j = JSON.parse(fs.readFileSync(f, 'utf8')); age = Date.now() - fs.statSync(f).mtimeMs; } catch (_) { /* unreadable = stale */ }
+  if (j && j.pid && j.pid !== process.pid && pidAlive(j.pid) && age < LOCK_STALE_MS) return { ok: false, file: f, why: `process ${j.pid} holds the ledger (since ${j.startedAt})` };
+  try { fs.writeFileSync(f, body); HELD.add(f); return { ok: true, file: f, tookOver: j ? j.pid : null }; } catch (e) { return { ok: false, file: f, why: e.message }; }
+}
 
 module.exports = function mountEmaScanner(app, deps = {}) {
   const cfg = deps.cfg || CFG.load();
@@ -60,6 +96,10 @@ module.exports = function mountEmaScanner(app, deps = {}) {
      for ~15 minutes and the ORB scanner's reads waited behind it. The bar-close exact
      re-reads (the ones that decide a signal) keep the high-priority instance. */
   const histWarm = deps.hist || new (require('../dhan-history'))({});
+  /* ONE VENDOR (fix round 1, docs/199 C1): dhan-history answers 1-min calls from Upstox / 5paisa
+     while Dhan refuses. The scanner's own instances never do: a refused read is a WAIT
+     ("STALE DATA") and is retried, never a different vendor's minute in the EMA history. */
+  if (!deps.hist) { hist.noUpstoxFallback = true; histWarm.noUpstoxFallback = true; }
   const quoteBatch = deps.quoteBatch || null;
   const universe = deps.universe || (() => []);
   const dir = deps.dir || null;                     // null = memory only (tests)
@@ -81,10 +121,21 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   const sw = deps.safeWrite || require('../safe-write');
   const charges = deps.charges || require('../charges').roundTripCharges;
   const tfs = [...new Set([...cfg.timeframes.signalMin, cfg.timeframes.trendMin])].sort((a, b) => a - b);
-  const smallest = Math.min(...cfg.timeframes.signalMin);
+
 
   if (dir) fs.mkdirSync(dir, { recursive: true });
+  const lock = dir ? takeLock(dir) : { ok: true, file: null };
+  const writer = lock.ok;                           // false → this mount never writes the ledger
   const RETRY_MS = 10 * MIN;
+  const lagMs = cfg.candles.finalizeLagSec * 1000;
+  const DEC_TFS = [...cfg.timeframes.signalMin].sort((a, b) => a - b);
+  /* no signal from a bar that ends after 15:15 (equity intraday end; Dhan serves no equity
+     minute after 15:14) — applied to every symbol so the rule is one rule */
+  const lastDecMin = cfg._derived.equityEndMin;
+  const tzSuffix = (() => { const m = cfg.session.tzOffsetMin, a = Math.abs(m); return `${m < 0 ? '-' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`; })();
+  const isoLocal = (ms) => new Date(ms + cfg._derived.tzOffsetMs).toISOString().slice(0, 19) + tzSuffix;
+  /* the stable, write-once event id (docs/199 D2): SYMBOL_<TF>M_<cross close ISO IST>_<BULL|BEAR> */
+  const idOf = (c) => c.id || `${c.symbol}_${c.tf}M_${isoLocal(c.barEnd)}_${c.cross === 'UP' ? 'BULL' : 'BEAR'}`;
   const book = new PaperBook({ cfg, file: dir ? path.join(dir, 'paper-book.json') : null, now, charges, safeWrite: sw, istDay: dayOf });
   const st = {
     day: null, engine: new S.SignalEngine(cfg),
@@ -101,8 +152,61 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     replayBan: undefined,
     reportDone: null, tailSaved: null, repick: [],
     warmup: { running: false, done: 0, total: 0, errors: 0, startedAt: null, finishedAt: null },
-    health: { polls: 0, quoteMisses: 0, exactReads: 0, exactSkipped: 0, errors: 0, lastError: null, lastPollAt: null, lastQuoteAt: null },
+    health: { polls: 0, quoteMisses: 0, exactReads: 0, exactFailed: 0, decided: 0, errors: 0, lastError: null, lastPollAt: null, lastQuoteAt: null,
+      waits: {}, lateTicks: 0, duplicateRefused: 0, writer, lock: lock.ok ? (lock.tookOver ? `taken over from stale pid ${lock.tookOver}` : 'held') : `REFUSED — ${lock.why}` },
+    startedAt: now(),        // bars that closed before this are decided as catch-up (late, real timestamps)
+    ids: new Set(),          // today's event ids in the ledger (write-once)
+    doneBy: {},              // symbol → { tf → last decided bar start } restored from engine-<day>.json
+    waitLog: [],             // the newest WAIT decisions/reasons (for the page)
+    spot: { sig: null, since: null, frozen: false },
   };
+  if (!writer) { st.health.errors++; st.health.lastError = `ledger lock not taken (${lock.why}) — this mount does not write cards`; }
+  /* IV + OI, point-in-time (fix round 2, docs/199 X10 — ema-scanner/ivoi.js). The store keeps every
+     observation with the time the bot knew it; a decision reads only what was known by its bar's
+     close. Only the ledger-lock holder writes data/ema-scanner/iv-history/. */
+  const IVON = !!(cfg.ivoi && cfg.ivoi.enabled);
+  const ivs = new IVOI.IvOiStore({ cfg, dir, writer, now, dayOf });
+  /* THE OI CONTRACTS of a symbol for the day: the CE and the PE at the listed strike nearest the
+     PREVIOUS session's close, current expiry — chosen from data known before the open, FIXED for the
+     whole day. So a restart picks exactly the same contracts, and a 15-minute OI change is always
+     one contract against itself. (The option-chart legs re-pick when the stock moves; an OI series
+     that followed them would depend on when that re-pick happened.) On a big-move day the contract
+     drifts away from the money; its OI change is still that contract's, and the card names the strike. */
+  function oiLegsOf(x) {
+    if (!IVON || !st.day || !x.id) return null;
+    if (x.oiLegs && x.oiLegs.day === st.day) return x.oiLegs.ok ? x.oiLegs : null;
+    const fail = (why) => { x.oiLegs = { day: st.day, ok: false, why: String(why || 'unknown').slice(0, 120) }; return null; };
+    let ref = null;
+    const prior = (x.dailyCloses || []).filter((r) => r.day < st.day);
+    if (prior.length) ref = prior[prior.length - 1].close;
+    if (!isNum(ref)) { const b = x.builder.bars1m().filter((m) => dayOf(m.t) < st.day); if (b.length) ref = b[b.length - 1].c; }
+    if (!isNum(ref)) return fail('no previous close');
+    try {
+      const ex = O.pickExpiry(hist.expiries(x.symbol), st.day, cfg);
+      if (!ex.expiry) return fail(ex.why);
+      const ks = hist.strikes(x.symbol, ex.expiry);
+      const k = O.chooseStrike(ks, ref, 'CE', { ...cfg, option: { ...cfg.option, strikeMode: 'ATM' } });
+      if (k === null) return fail('no listed strike');
+      const ce = hist.resolveOption(x.symbol, { expiry: ex.expiry, strike: k, type: 'CE' });
+      const pe = hist.resolveOption(x.symbol, { expiry: ex.expiry, strike: k, type: 'PE' });
+      if (!ce || !pe) return fail('ATM contract not in the scrip master');
+      x.oiLegs = { day: st.day, ok: true, ref, strike: k, expiry: ex.expiry,
+        ce: { securityId: String(ce.securityId), segment: ce.segment }, pe: { securityId: String(pe.securityId), segment: pe.segment } };
+      return x.oiLegs;
+    } catch (e) { return fail(e.message); }
+  }
+  /* the IV records the host holds now (no call): stocks from the chain sweep, indices from the
+     connector's chain cache. Only records of the scanner's own day are taken (a record of an
+     earlier day must never be appended to that day's history after the fact). */
+  function observeHostIv() {
+    if (!IVON || !deps.optionSnap || !st.day) return;
+    for (const x of st.sym.values()) {
+      if (!x.warm) continue;
+      let snap = null;
+      try { snap = deps.optionSnap(x.symbol); } catch (e) { err(e); continue; }
+      if (snap && isNum(Number(snap.at)) && dayOf(Number(snap.at)) === st.day) ivs.observeIv(x.symbol, snap);
+    }
+  }
   const clients = new Set();
 
   const symbols = () => {
@@ -113,7 +217,9 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     let x = st.sym.get(s);
     if (!x) {
       const id = hist.resolve(s);
-      x = { symbol: s, id, kind: id ? id.kind : null, builder: new C.CandleBuilder(cfg, s), warm: false, warmError: id ? null : 'no Dhan securityId', warmErrorAt: null, daily: null, lastExactAt: null };
+      x = { symbol: s, id, kind: id ? id.kind : null, builder: new C.CandleBuilder(cfg, s), warm: false, warmError: id ? null : 'no Dhan securityId', warmErrorAt: null, daily: null, lastExactAt: null,
+        done: { ...(st.doneBy[s] || {}) }, wait: {}, lastReadAt: null, lastTryAt: null, retryAt: null };
+      x.builder.onLate = (e) => lateTick(x, e);
       st.sym.set(s, x);
     }
     return x;
@@ -146,7 +252,8 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     const f = warmFile(key, '1m');
     const c = readJson(f);
     let rows, hit = false;
-    if (c && c.v === 1 && Array.isArray(c.rows) && c.lastDay && c.lastDay >= from && c.lastDay < today) {
+    const vendor = upSource ? 'upstox+dhan' : 'dhan';
+    if (c && c.v === WARM_V && c.vendor === vendor && Array.isArray(c.rows) && c.lastDay && c.lastDay >= from && c.lastDay < today) {
       const keep = c.rows.filter((r) => { const d = dayOf(r[0]); return d >= from && d <= c.lastDay; })
         .map((r) => ({ ts: r[0], open: r[1], high: r[2], low: r[3], close: r[4], volume: r[5], oi: null }));
       const fresh = await rangeRows(desc, id, minusDays(c.lastDay, -1), today);
@@ -156,7 +263,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     const lastDay = minusDays(today, 1);         // every day before today is now complete in `rows`
     if (f && (!c || c.lastDay !== lastDay)) {
       try {
-        sw.writeJsonSync(f, { v: 1, key: String(key), lastDay, savedAt: new Date(now()).toISOString(),
+        sw.writeJsonSync(f, { v: WARM_V, vendor, key: String(key), lastDay, savedAt: new Date(now()).toISOString(),
           rows: rows.filter((r) => dayOf(r.ts) < today).map((r) => [r.ts, r.open, r.high, r.low, r.close, r.volume ?? null]) });
       } catch (e) { err(e); }
     }
@@ -192,7 +299,8 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   async function dailyCached(key, id, from, today, desc = null) {
     const f = warmFile(key, 'daily');
     const c = readJson(f);
-    if (c && c.v === 1 && c.forDay === today && Array.isArray(c.rows)) return c.rows;
+    const vendor = upSource ? 'upstox+dhan' : 'dhan';
+    if (c && c.v === WARM_V && c.vendor === vendor && c.forDay === today && Array.isArray(c.rows)) return c.rows;
     let d = null;
     if (desc && upUsable()) {
       try {
@@ -202,7 +310,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       } catch (e) { upFail(e, desc); d = null; }
     }
     if (!d) d = await histWarm.daily(id, { from, to: today });
-    if (f) { try { sw.writeJsonSync(f, { v: 1, forDay: today, rows: d }); } catch (e) { err(e); } }
+    if (f) { try { sw.writeJsonSync(f, { v: WARM_V, vendor, forDay: today, rows: d }); } catch (e) { err(e); } }
     return d;
   }
 
@@ -240,19 +348,32 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   async function warmOne(x, today) {
     const plan = C.warmupPlan(cfg, x.kind === 'index' ? 'index' : 'equity');
     const desc = { kind: x.kind === 'index' ? 'index' : 'equity', symbol: x.symbol };
+    const readAt = now();
     const rows = await intradayCached(x.symbol, x.id, minusDays(today, plan.intradayCalendarDays), today, desc);
-    x.builder.upsert1m(rows);
-    loadTails(x, today, plan.intradayCalendarDays);
+    /* today's minutes count as REST only when they had ended finalizeLagSec before the read */
+    x.builder.upsert1m(rows, { settledBy: readAt });
+    if (st.day === today) { x.lastReadAt = readAt; x.lastTryAt = readAt; }
+    /* fix round 1 (docs/199 C2): the quote-sampled 15:15-15:29 tail files are NOT loaded into
+       the EMA history any more — the history is Dhan REST minutes only, as every replay has */
     const d = await dailyCached(x.symbol, x.id, minusDays(today, plan.dailyCalendarDays), today, desc);
     x.daily = S.dailyContext(d, today, cfg);
+    x.dailyRows = d;
     x.dailyCloses = d.filter((r) => isNum(r.close)).map((r) => ({ day: r.day, close: r.close }));
     const b1 = x.builder.bars1m();
     if (!isNum(x.ltp) && b1.length) x.ltp = b1[b1.length - 1].c;       // the last traded price until the first quote arrives
     x.sessionDay = lastSessionOf(x.builder, today);
     if (x.sessionDay) { try { replayStock(x, x.sessionDay, d); } catch (e) { err(e); } }
-    if (st.day === today && x.builder.bars1m().some((b) => dayOf(b.t) === today)) { try { replayStock(x, today, d, 'today'); } catch (e) { err(e); } }
     if (OC.enabled) ensureLegs(x);
+    /* IV records of today the host read while the scanner was down (restart): known
+       ivoi.iv.knownLagSec after their stamp, flagged backfilled */
+    if (IVON && deps.optionSeries && st.day === today) {
+      try { for (const r of deps.optionSeries(x.symbol) || []) if (r && dayOf(Number(r.at)) === today && Number(r.at) <= now()) ivs.observeIv(x.symbol, r, { backfill: true }); } catch (e) { err(e); }
+    }
     x.warm = true; x.warmError = null;
+    /* CATCH-UP is not a separate path any more: the bars of today that closed while the
+       scanner was down or warming are decided by the SAME decideSymbol as live bars, now,
+       with real timestamps (a decision after its bar is late: true). */
+    if (st.day === today) await decideSymbol(x, now());
   }
   /* the latest day before today that has 1-min bars = the last session */
   function lastSessionOf(builder, today) {
@@ -274,7 +395,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     if (st.last.day && st.last.day > day) return false;
     st.last = { day, cards: [], optCrosses: [], source: 'replay', keys: new Set() };
     /* crosses the live run saved that day win (they carry the option price at the time) */
-    for (const c of loadCards(day)) { st.last.cards.push(c); st.last.keys.add(cardKey(c)); }
+    for (const c of loadCards(day)) { st.last.cards.push(c); st.last.keys.add(idOf(c)); }
     if (st.last.cards.length) st.last.source = 'live + replay';
     return true;
   }
@@ -285,41 +406,50 @@ module.exports = function mountEmaScanner(app, deps = {}) {
      closed while the scanner was down or still warming — a restart at 13:16 used to lose
      every cross until the symbol was warm again. Replayed through the LIVE engine (so its
      cooldown / whipsaw / day cap continue from them), into today's cards, never twice. */
-  function replayStock(x, day, dRows, mode = 'last') {
-    const today = mode === 'today';
-    if (!today && !ensureLast(day)) return;
+  /* ONE evaluation of ONE bar — shared by the live decision path (decideSymbol) and the
+     last-session display replay. `full` = computeAll over the timeframe's closed bars (the
+     indicators are causal, so series[i] depends on bars 0..i only — verified by the poison /
+     truncation runs in docs/199). nowMs = when the decision is computed (live: the real
+     clock; the replay: the bar's close + lag, and the card says it is a replay). */
+  function evalBar(eng, x, tf, bars, i, full, nowMs, daily, ctx) {
+    const end = C.barEnd(bars[i]);
+    const t15 = S.trendContext(x.builder.build(cfg.timeframes.trendMin, Math.max(nowMs, end + lagMs)), end, cfg);
+    return eng.onBars({ symbol: x.symbol, kind: x.kind, tf, bars: bars.slice(0, i + 1),
+      ind: { series: full.series, warm: i + 1 >= cfg.warmup.minBars, bars: i + 1, last: {} },
+      t15, daily, nowMs, ctx });
+  }
+  /* LAST SESSION (display): the previous trading day replayed bar by bar through evalBar with
+     a fresh engine, AS OF each bar's close — the same finality and 15:15 rules as live. */
+  function replayStock(x, day, dRows) {
+    if (!ensureLast(day)) return;
     const t = now();
-    const closedBy = t - cfg.candles.finalizeLagSec * 1000;
-    const keys = today ? new Set(st.cards.map(cardKey)) : st.last.keys;
+    const keys = st.last.keys;
     const daily = S.dailyContext(dRows, day, cfg);
-    const t15 = x.builder.build(cfg.timeframes.trendMin, t);
-    const eng = today ? st.engine : new S.SignalEngine(cfg);
-    const orb = C.orb(x.builder.bars1m(), day, cfg);
-    const banned = x.kind === 'index' ? false : (st.replayBan ? st.replayBan.has(x.symbol) : null);
-    const eventToday = x.kind === 'index' ? false : eventTodayOf(x.symbol, day);
-    for (const tf of cfg.timeframes.signalMin) {
-      const bars = x.builder.build(tf, t).filter((b) => b.day <= day && C.barEnd(b) <= closedBy);
+    const eng = new S.SignalEngine(cfg);
+    const ctx = { banned: x.kind === 'index' ? false : (st.replayBan ? st.replayBan.has(x.symbol) : null),
+      eventToday: x.kind === 'index' ? false : eventTodayOf(x.symbol, day), news: null, orb: C.orb(x.builder.bars1m(), day, cfg) };
+    for (const tf of DEC_TFS) {
+      const bars = x.builder.build(tf, t).filter((b) => b.day <= day);
       if (bars.length < 2) continue;
       const full = I.computeAll(bars, cfg);
       for (let i = 1; i < bars.length; i++) {
+        const b = bars[i];
+        if (b.day !== day || minOf(C.barEnd(b)) > lastDecMin) continue;
+        const fin = x.builder.finality(b);
+        if (!fin.final || fin.gap) continue;                       // WAIT, as live
         if (!S.crossAt(full.series.emaFast, full.series.emaSlow, i)) continue;
-        if (today && bars[i].day !== day) continue;          // the live engine only sees today's bars
-        const end = C.barEnd(bars[i]);
-        const r = eng.onBars({ symbol: x.symbol, kind: x.kind, tf, bars: bars.slice(0, i + 1),
-          ind: { series: full.series, warm: i + 1 >= cfg.warmup.minBars, bars: i + 1, last: {} },
-          t15: S.trendContext(t15, end, cfg), daily, nowMs: end + cfg.candles.finalizeLagSec * 1000,
-          ctx: { banned, eventToday, news: null, orb } });
-        if (!r || bars[i].day !== day) continue;
+        const r = evalBar(eng, x, tf, bars, i, full, C.barEnd(b) + lagMs, daily, { ...ctx, ivoi: IVON ? ivs.snapshot(x.symbol, C.barEnd(b)) : null });
+        if (!r) continue;
         const card = { ...r.card, verdict: { status: r.verdict.status, score: r.verdict.score, abstainReason: r.verdict.abstainReason, reliability: r.verdict.reliability },
-          source: today ? 'dhan 1-min history (catch-up after a restart)' : 'dhan 1-min history (last-session replay)', replay: true, catchUp: today || undefined };
-        if (keys.has(cardKey(card))) continue;
-        if (card.state === 'ELIGIBLE' || card.state === 'WATCH') card.pick = replayPick(x, card, day, today);
-        keys.add(cardKey(card));
-        if (today) { st.cards.push(card); saveCard(card); st.health.catchUpCards = (st.health.catchUpCards || 0) + 1; }
-        else st.last.cards.push(card);
+          source: 'dhan 1-min REST (last-session replay, as of each bar close)', replay: true, replayedAt: new Date(t).toISOString() };
+        card.id = idOf(card);
+        if (keys.has(card.id)) continue;
+        if (card.state === 'ELIGIBLE' || card.state === 'WATCH') card.pick = replayPick(x, card, day, false);
+        keys.add(card.id);
+        st.last.cards.push(card);
       }
     }
-    (today ? st.cards : st.last.cards).sort((a, b) => a.barEnd - b.barEnd);
+    st.last.cards.sort((a, b) => a.barEnd - b.barEnd);
   }
   /* the ATM strike at the cross, from the contract master — no price (the live price then is not known) */
   function replayPick(x, card, day, today = false) {
@@ -503,22 +633,11 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     push('status', statusView());
   }
 
-  /* the equity tail (15:15-15:30) built from quotes on earlier days */
-  const tailFile = (d) => (dir ? path.join(dir, 'tail', `${d}.json`) : null);
-  function loadTails(x, today, days) {
-    if (!dir || x.kind !== 'equity') return;
-    for (let k = 1; k <= days; k++) {
-      const f = tailFile(minusDays(today, k));
-      if (!f || !fs.existsSync(f)) continue;
-      try {
-        const j = sw.readJsonSync(f, { fallback: null });
-        const rows = j && j.symbols && j.symbols[x.symbol];
-        if (rows) x.builder.upsert1m(rows.map(([ts, o, h, l, c, v]) => ({ ts, open: o, high: h, low: l, close: c, volume: v })));
-      } catch (e) { err(e); }
-    }
-  }
+  /* the equity tail (15:15-15:30) built from quotes — saved for DISPLAY only (fix round 1, docs/199 C2:
+     it is never loaded into the EMA history any more) */
+  const tailFile = (d) => (dir ? path.join(dir, 'tail', d + '.json') : null);
   function saveTail(day) {
-    if (!dir) return;
+    if (!dir || !writer) return;
     const out = { day, note: 'equity 15:15-15:29 one-minute bars built from 10-s quotes (sampled: an extreme between two quotes can be missed). Dhan intraday does not serve these minutes.', symbols: {} };
     for (const x of st.sym.values()) {
       if (x.kind !== 'equity') continue;
@@ -575,98 +694,276 @@ module.exports = function mountEmaScanner(app, deps = {}) {
         if (isNum(Number(q.last_price))) { x.ltp = Number(q.last_price); x.ltpLive = true; }
       }
     }
+    /* FROZEN SPOT (holiday / dead feed): every price unchanged for stale.quoteMaxAgeSec while the
+       calendar says open. Shown in status; it cannot produce a signal — decisions need REST minutes. */
+    const sig = warm.map((x) => x.ltp).join(',');
+    if (sig && sig === st.spot.sig) st.spot.frozen = t - st.spot.since > cfg.stale.quoteMaxAgeSec * 1000;
+    else st.spot = { sig, since: t, frozen: false };
     /* with the WebSocket feed live the legs cost no request, so they are read on every
        poll; without it, every OC.quoteSec as before */
     const legSec = feedLive() ? cfg.live.pollSec : OC.quoteSec;
-    if (OC.enabled && st.legs.size && !quotePaused() && (!st.legQuoteAt || t - st.legQuoteAt >= legSec * 1000 - 500)) {
+    /* the option legs (premium charts) and the OI contracts (fix round 2) are quoted in the same
+       call per segment: one id list, each id once */
+    const oiList = IVON ? warm.map((x) => ({ x, L: oiLegsOf(x) })).filter((o) => o.L) : [];
+    const legsOn = OC.enabled && st.legs.size > 0;
+    if ((legsOn || oiList.length) && !quotePaused() && (!st.legQuoteAt || t - st.legQuoteAt >= legSec * 1000 - 500)) {
       st.legQuoteAt = t;
-      const legs = [...st.legs.values()];
+      const legs = legsOn ? [...st.legs.values()] : [];
       const bySegL = new Map();
-      for (const l of legs) { if (!bySegL.has(l.id.segment)) bySegL.set(l.id.segment, []); bySegL.get(l.id.segment).push(l); }
-      for (const [seg, list] of bySegL) {
+      const addId = (seg, id) => { if (!bySegL.has(seg)) bySegL.set(seg, new Set()); bySegL.get(seg).add(String(id)); };
+      for (const l of legs) addId(l.id.segment, l.securityId);
+      for (const { L } of oiList) { addId(L.ce.segment, L.ce.securityId); addId(L.pe.segment, L.pe.securityId); }
+      const got = new Map();                          // id → { q, tq }
+      for (const [seg, ids] of bySegL) {
         try {
-          const raw = await Q(seg, list.map((l) => l.securityId));
-          for (const l of list) {
-            const q = raw && raw[String(l.securityId)];
-            if (!q) continue;
-            l.builder.onTick({ ts: t, ltp: q.last_price, dayVolume: q.volume });
-            l.ltp = isNum(Number(q.last_price)) && Number(q.last_price) > 0 ? Number(q.last_price) : l.ltp;
-          }
+          const raw = await Q(seg, [...ids]);
+          const tq = now();                            // the moment the answer (and its OI) was known
+          for (const id of ids) { const q = raw && raw[id]; if (q) got.set(id, { q, tq }); }
         } catch (e) { err(e); }
+      }
+      for (const l of legs) {
+        const g = got.get(String(l.securityId));
+        if (!g) continue;
+        l.builder.onTick({ ts: t, ltp: g.q.last_price, dayVolume: g.q.volume });
+        l.ltp = isNum(Number(g.q.last_price)) && Number(g.q.last_price) > 0 ? Number(g.q.last_price) : l.ltp;
+      }
+      for (const { x, L } of oiList) for (const side of ['ce', 'pe']) {
+        const g = got.get(L[side].securityId);
+        if (g && g.q.oi !== undefined && g.q.oi !== null) ivs.observeOi(`${x.symbol}|${side.toUpperCase()}`, L[side].securityId, L.strike, g.tq, g.q.oi);
       }
     }
     st.health.lastQuoteAt = new Date(t).toISOString();
   }
 
-  /* ── 3. closed bars → exact re-read → evaluate ── */
+  /* ── 3. FINAL bars → decide (fix round 1, docs/199 G1 C4 N1 R3 M1 O1 S1 T1 K1) ── */
+  /* timeframes whose bar ends at `barEnd` (used by the option-premium charts) */
   function closedTfs(barEnd) {
     const m = minOf(barEnd) - cfg._derived.openMin;
     return cfg.timeframes.signalMin.filter((tf) => m > 0 && m % tf === 0);
   }
-  function nearness(x, tf, t) {
-    const bars = x.builder.build(tf, t);
-    if (bars.length < 2) return null;
-    const ind = I.computeAll(bars, cfg);
-    const i = bars.length - 1, s = ind.series;
-    if (S.crossAt(s.emaFast, s.emaSlow, i)) return 0;
-    if (![s.emaFast[i], s.emaSlow[i], s.atr[i]].every(isNum) || s.atr[i] <= 0) return null;
-    const d = Math.abs(s.emaFast[i] - s.emaSlow[i]) / s.atr[i];
-    return d <= cfg.live.nearCrossAtr ? d : null;
+  /* The newest bar end of ANY signal timeframe that is closed by the wall clock (end + lag ≤ t),
+     on the ONE-MINUTE grid: 09:18 (3m), 09:20 (5m), 09:21 (3m), 09:24, 09:25, 09:27, 09:30 …
+     capMin caps it (decisions stop at 15:15; the option charts run to the close). null = none yet. */
+  function lastBoundary(t, capMin = lastDecMin) {
+    const day = dayOf(t), open = C.istMs(day, cfg._derived.openMin, cfg);
+    let m = Math.min(Math.floor((t - lagMs - open) / MIN), capMin - cfg._derived.openMin);
+    while (m > 0 && !DEC_TFS.some((tf) => m % tf === 0)) m--;
+    return m > 0 ? open + m * MIN : null;
   }
-  async function onBarClose(barEnd, t) {
-    const today = dayOf(barEnd);
-    const closing = closedTfs(barEnd);
-    if (!closing.length) return;
-    const cands = [];
-    for (const x of st.sym.values()) {
-      if (!x.warm) continue;
-      /* ~10 ms of indicator work per symbol; yield between symbols so 210 of them do
-         not hold the event loop (and every other route of the bot) for seconds. */
-      await new Promise((r) => setImmediate(r));
-      let best = null;
-      for (const tf of closing) { const n = nearness(x, tf, t); if (n !== null && (best === null || n < best)) best = n; }
-      if (best !== null) cands.push({ x, best });
-    }
-    cands.sort((a, b) => a.best - b.best);
-    const take = cands.slice(0, cfg.live.exactReadsPerBar);
-    st.health.exactSkipped += cands.length - take.length;
-    let banned = null;
-    try { banned = deps.banList ? await deps.banList() : null; } catch (e) { err(e); }
-    const banSet = banned && banned.ok && Array.isArray(banned.symbols) ? new Set(banned.symbols.map((s) => String(s).toUpperCase())) : null;
-    for (const { x } of take) {
-      try {
-        x.builder.upsert1m(await hist.intraday(x.id, { interval: '1', from: today, to: today }));
-        st.health.exactReads++; x.lastExactAt = t;
-      } catch (e) { err(e); continue; }
-      const t15 = x.builder.build(cfg.timeframes.trendMin, t);
-      for (const tf of closing) {
+  const nextMinute = (t) => Math.floor(t / MIN) * MIN + MIN + lagMs;
+  /* WAIT bookkeeping (§38): the newest reason per symbol+tf, counted once per bar+reason */
+  function noteWait(x, tf, b, reason, detail) {
+    const w = x.wait[tf];
+    if (w && w.barT === b.t && w.reason === reason) return;
+    x.wait[tf] = { barT: b.t, barEnd: C.barEnd(b), reason, detail, since: now() };
+    st.health.waits[reason] = (st.health.waits[reason] || 0) + 1;
+    st.waitLog.push({ symbol: x.symbol, tf, bar: isoLocal(C.barEnd(b)), reason, detail, at: new Date(now()).toISOString() });
+    if (st.waitLog.length > 300) st.waitLog.splice(0, st.waitLog.length - 300);
+  }
+  /* the ban list, read at most once a minute for the decisions */
+  let banCache = { at: 0, set: null };
+  async function banSetNow(t) {
+    if (t - banCache.at < MIN && banCache.at) return banCache.set;
+    let b = null;
+    try { b = deps.banList ? await deps.banList() : null; } catch (e) { err(e); }
+    banCache = { at: t, set: b && b.ok && Array.isArray(b.symbols) ? new Set(b.symbols.map((s) => String(s).toUpperCase())) : null };
+    return banCache.set;
+  }
+  /* is the 15-minute bar that the trend vote would use (the latest 15m bar ending at or before
+     `end`) FINAL? null = no such bar today (the vote then reads the previous session) */
+  function trendFinality(x, end, t) {
+    const b15 = x.builder.build(cfg.timeframes.trendMin, t).filter((b) => C.barEnd(b) <= end);
+    const last = b15[b15.length - 1];
+    if (!last || last.day !== st.day) return null;
+    return x.builder.finality(last);
+  }
+  /**
+   * THE ONE DECISION PATH. Every timeframe of one symbol, every bar of today that has closed
+   * and is not decided yet, in order:
+   *   bar ends after 15:15            → decided as WAIT "SESSION END" (no signal)
+   *   not FINAL                       → WAIT "CANDLE NOT FINAL" / "STALE DATA"; stop this tf; retry next minute
+   *   its 15m vote not FINAL          → WAIT "15M NOT CLOSED"; stop; retry
+   *   FINAL with a hole               → decided as WAIT "DATA GAP" (no signal)
+   *   FINAL                           → evaluated once; its minutes are frozen; a cross → event
+   * Live bars, bars that closed during a restart and bars retried after an outage all come
+   * through here, with the real clock as the decision time.
+   */
+  async function decideSymbol(x, t) {
+    if (!x.warm || !st.day || x.deciding) return;
+    const day = st.day;
+    if (isHol_(day) || [0, 6].includes(new Date(Date.parse(day + 'T00:00:00Z')).getUTCDay())) return;   // no market: nothing is decided
+    x.deciding = true;
+    let changed = false;
+    try {
+      for (const tf of DEC_TFS) {
         const bars = x.builder.build(tf, t);
-        if (!bars.length || C.barEnd(bars[bars.length - 1]) !== barEnd) continue;   // the exact bar must be the one that just closed
-        const r = st.engine.onBars({
-          symbol: x.symbol, kind: x.kind, tf, bars, ind: I.computeAll(bars, cfg),
-          t15: S.trendContext(t15, barEnd, cfg), daily: x.daily, nowMs: t,
-          ctx: {
-            banned: x.kind === 'index' ? false : (banSet ? banSet.has(x.symbol) : null),
-            eventToday: x.kind === 'index' ? false : eventTodayOf(x.symbol, today),
+        const doneT = isNum(x.done[tf]) ? x.done[tf] : -Infinity;
+        let i = bars.findIndex((b) => b.day === day && b.t > doneT);
+        if (i < 0) continue;
+        let full = null;
+        for (; i < bars.length; i++) {
+          const b = bars[i], end = C.barEnd(b);
+          if (minOf(end) > lastDecMin) { x.done[tf] = b.t; changed = true; noteWait(x, tf, b, 'SESSION END', 'no signal from a bar ending after 15:15 (no exchange equity minute after 15:14)'); continue; }
+          const fin = x.builder.finality(b);
+          if (!fin.final) { noteWait(x, tf, b, fin.reason, fin.detail); x.retryAt = nextMinute(t); break; }
+          const f15 = trendFinality(x, end, t);
+          if (f15 && !f15.final) { noteWait(x, tf, b, '15M NOT CLOSED', `the 15-minute candle before ${isoLocal(end)} is not final: ${f15.detail}`); x.retryAt = nextMinute(t); break; }
+          x.done[tf] = b.t; changed = true;
+          x.builder.freezeThrough(end);
+          st.health.decided++;
+          if (fin.gap) { noteWait(x, tf, b, 'DATA GAP', fin.detail); continue; }
+          if (x.wait[tf] && x.wait[tf].barT <= b.t) delete x.wait[tf];
+          if (!full) full = I.computeAll(bars, cfg);
+          if (!S.crossAt(full.series.emaFast, full.series.emaSlow, i)) { st.engine.markSeen(x.symbol, tf, b.t); continue; }
+          const calcStart = now();
+          const ban = x.kind === 'index' ? null : await banSetNow(calcStart);
+          const r = evalBar(st.engine, x, tf, bars, i, full, calcStart, x.daily, {
+            banned: x.kind === 'index' ? false : (ban ? ban.has(x.symbol) : null),
+            eventToday: x.kind === 'index' ? false : eventTodayOf(x.symbol, day),
             news: deps.newsFor ? deps.newsFor(x.symbol) : null,
-            orb: C.orb(x.builder.bars1m(), today, cfg),
-          },
-        });
-        if (r) await onResult(x, r, t);
+            orb: C.orb(x.builder.bars1m(), day, cfg),
+            /* as of the bar's CLOSE, however late this decision is computed */
+            ivoi: IVON ? ivs.snapshot(x.symbol, end) : null,
+          });
+          if (r) await onResult(x, r, calcStart, now());
+        }
       }
-    }
+    } finally { x.deciding = false; }
+    if (changed) saveState();
   }
-  const cardKey = (c) => `${c.symbol}:${c.tf}:${c.barT}`;
-  async function onResult(x, r, t) {
-    const card = { ...r.card, verdict: { status: r.verdict.status, score: r.verdict.score, abstainReason: r.verdict.abstainReason, reliability: r.verdict.reliability }, source: 'dhan 1-min (exact)' };
+  /* one exact read of today's 1-min bars for one symbol, then decide */
+  async function readAndDecide(x) {
+    const t0 = now();
+    x.lastTryAt = t0;
+    let rows;
+    try { rows = await hist.intraday(x.id, { interval: '1', from: st.day, to: st.day }); }
+    catch (e) {
+      err(e); st.health.exactFailed++; x.retryAt = nextMinute(now());
+      for (const tf of DEC_TFS) {
+        const pend = x.builder.build(tf, now()).find((b) => b.day === st.day && b.t > (isNum(x.done[tf]) ? x.done[tf] : -Infinity));
+        if (pend) noteWait(x, tf, pend, 'STALE DATA', `exact Dhan read failed: ${String(e.message || e).slice(0, 120)}`);
+      }
+      return;
+    }
+    x.builder.upsert1m(rows, { settledBy: t0 });
+    x.lastReadAt = t0; x.lastExactAt = t0; x.retryAt = null;
+    st.health.exactReads++;
+    await decideSymbol(x, now());
+  }
+  /* a symbol needs a read when a bar of any signal timeframe has closed since its last read,
+     or when it is WAITING on a not-final bar and the next minute has come */
+  function needsRead(x, t) {
+    if (!x.warm || !x.id || x.deciding) return false;
+    const lb = lastBoundary(t);
+    if (lb === null) return false;
+    if (!(x.lastTryAt >= lb + lagMs)) return true;
+    return !!(x.retryAt && t >= x.retryAt);
+  }
+  /* THE SWEEP (rate math in config live._sweep): every pending symbol, oldest read first, one
+     read each, until none is pending. hist is the scanner's high-priority instance on dhan-rate's
+     shared data lane; when ordinary callers are queued behind it, the sweep leaves one lane slot
+     to them after each of its reads, so it never takes more than half the lane from them. */
+  const LANE_GAP_MS = Number(process.env.DHAN_CHART_MIN_GAP_MS || 1100);       // dhan-history DATA_GAP_MS
+  async function yieldLane() {
+    if (deps.hist) return;                                   // a fake broker in tests: no shared lane
+    let q = 0;
+    try { const s = require('../dhan-rate').stats(); q = (s.data && s.data.queued) || 0; } catch (_) { q = 0; }
+    await new Promise((r) => setTimeout(r, q > 0 ? LANE_GAP_MS : 0));
+  }
+  async function sweep() {
+    const t0 = now();
+    let reads = 0;
+    for (;;) {
+      const t = now();
+      const list = [];
+      for (const x of st.sym.values()) if (needsRead(x, t)) list.push(x);
+      if (!list.length) break;
+      list.sort((a, b) => (a.lastTryAt || 0) - (b.lastTryAt || 0) || (a.symbol < b.symbol ? -1 : 1));
+      await readAndDecide(list[0]);
+      reads++;
+      await yieldLane();
+    }
+    if (reads) st.health.lastSweep = { at: new Date(t0).toISOString(), reads, sec: Math.round((now() - t0) / 100) / 10 };
+    /* after 15:15 no read is needed (no signal can come), but the bars that close are still
+       answered — WAIT "SESSION END" — once a minute, from the bars already held */
+    const t1 = now();
+    if (minOf(t1) > lastDecMin && Math.floor(t1 / MIN) !== st.sessionEndMin) {
+      st.sessionEndMin = Math.floor(t1 / MIN);
+      for (const x of st.sym.values()) await decideSymbol(x, t1);
+    }
+    saveState('dirty');
+  }
+
+  /* ── engine state with the ledger (restart: no duplicate, no resurrection) ── */
+  const stateFile = (d) => (dir ? path.join(dir, `engine-${d}.json`) : null);
+  let stateAt = 0;
+  /* mode 'now' (after an event: the engine's lastSignal / day count changed), 'dirty' (end of
+     a sweep: only if something changed), otherwise throttled to one write per 30 s */
+  function saveState(mode) {
+    const f = stateFile(st.day);
+    if (!f || !writer) return;
+    if (mode === 'dirty' && !st.stateDirty) return;
+    if (!mode && now() - stateAt < 30e3) { st.stateDirty = true; return; }
+    const done = {};
+    for (const x of st.sym.values()) if (Object.keys(x.done).length) done[x.symbol] = x.done;
+    try { sw.writeJsonSync(f, { v: 1, day: st.day, savedAt: new Date(now()).toISOString(), engine: st.engine.toJSON(), done }); stateAt = now(); st.stateDirty = false; }
+    catch (e) { err(e); }
+  }
+  function loadState(d) {
+    const j = readJson(stateFile(d));
+    if (!j || j.v !== 1 || j.day !== d) return false;
+    st.engine.load(j.engine);
+    st.doneBy = j.done || {};
+    return true;
+  }
+
+  /* ── LATE_TICK (§3): a revision of a minute whose bar was already decided ── */
+  const lateFile = (d) => (dir ? path.join(dir, `late-ticks-${d}.jsonl`) : null);
+  function lateTick(x, e) {
+    st.health.lateTicks++;
+    const d = dayOf(e.minute);
+    const targets = [];
+    const b1 = x.builder.bars1m();
+    for (const tf of [...new Set([...DEC_TFS, cfg.timeframes.trendMin])]) {
+      const slot = C.aggregate([{ t: e.minute, o: 1, h: 1, l: 1, c: 1, v: 0 }], tf, cfg)[0];
+      if (!slot) continue;
+      const inSlot = b1.filter((m) => m.t >= slot.t && m.t < slot.t + tf * MIN);
+      const oldBar = C.aggregate(inSlot, tf, cfg)[0] || null;
+      const newBar = e.new ? C.aggregate(inSlot.filter((m) => m.t !== e.minute).concat([{ t: e.minute, ...e.new }]), tf, cfg)[0] : null;
+      const ohlcv = (b) => (b ? { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v } : null);
+      targets.push({ tf, candle: `${isoLocal(slot.t)}..${isoLocal(slot.t + tf * MIN)}`, old: ohlcv(oldBar), new: ohlcv(newBar),
+        signalAffected: st.cards.filter((c) => c.symbol === x.symbol && c.tf === tf && c.barT === slot.t).map((c) => c.id) });
+    }
+    const rec = { at: new Date(now()).toISOString(), symbol: x.symbol, kind: e.kind, minute: isoLocal(e.minute), oldMinute: e.old || null, newMinute: e.new || (isNum(e.ltp) ? { ltp: e.ltp, ts: e.ts } : null),
+      reason: e.kind === 'REST_REVISION' ? 'the vendor revised a minute of a bar that was already decided (FINAL, frozen) — not applied' : e.kind === 'OUT_OF_ORDER_TICK' ? 'a quote older than the newest applied one — not applied' : 'a quote for a minute whose bar was already decided — not applied',
+      targets };
+    const f = lateFile(d);
+    if (f && writer) { try { fs.appendFileSync(f, JSON.stringify(rec) + '\n'); } catch (er) { err(er); } }
+  }
+
+  async function onResult(x, r, calcStart, calcEnd) {
+    const t = calcEnd;
+    const card = { ...r.card, verdict: { status: r.verdict.status, score: r.verdict.score, abstainReason: r.verdict.abstainReason, reliability: r.verdict.reliability },
+      source: 'dhan 1-min REST (final)' };
+    card.id = idOf(card);
+    /* §32 timing, the real clock: close ≤ calcStartAt ≤ calcEndAt ≤ emittedAt */
+    card.calcStartAt = new Date(calcStart).toISOString();
+    card.calcEndAt = new Date(calcEnd).toISOString();
+    card.decisionLagSec = Math.round((calcStart - card.barEnd) / 100) / 10;
+    card.catchUp = card.barEnd + lagMs < st.startedAt || undefined;          // closed before this process started
+    card.late = card.barsSinceCross > 0 || !!card.catchUp;
+    if (card.catchUp) card.source = 'dhan 1-min REST (final) — decided after a restart';
+    if (st.ids.has(card.id)) { st.health.duplicateRefused++; return; }       // write-once: already in the ledger
+    card.emittedAt = new Date(now()).toISOString();
     st.cards.push(card);
     if (!scannerOnly) for (const c of book.onCross(card, t)) push('exit', c);
+    saveState('now');
     saveCard(card);
     /* the option leg is shown for WATCH too (owner 2026-09-26: no blank option columns);
        only ELIGIBLE can ever reach the paper book */
     if (card.state === 'ELIGIBLE' || card.state === 'WATCH') {
       const pick = await pickFor(x, card, t);
-      st.picks.set(cardKey(card), pick);
+      st.picks.set(idOf(card), pick);
       card.pick = pick;
       /* the option quote could not be read because the scanner is backing off after a
          Dhan 429 (measured 2026-09-28 14:31: 3 of 5 picks said so) — asked again once the
@@ -704,7 +1001,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       const pick = await pickFor(r.x, r.card, t);
       pick.retried = true;
       if (quotePausedPick(pick) && ++r.tries < 3) { st.repick.push(r); continue; }
-      r.card.pick = pick; st.picks.set(cardKey(r.card), pick);
+      r.card.pick = pick; st.picks.set(idOf(r.card), pick);
       st.health.picksRetried = (st.health.picksRetried || 0) + 1;
       saveCard({ ...r.card, _update: true });
       push('card', r.card);
@@ -714,10 +1011,18 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   /* Today's cards survive a restart: one JSON line per card (the pick, when there is
      one, is a second line for the same key; the later line wins on load). */
   const cardsFile = (d) => (dir ? path.join(dir, `cards-${d}.jsonl`) : null);
+  /* WRITE-ONCE (docs/199 D1/D2): an id is appended once; a second event line for the same id is
+     refused and counted. The only later line allowed for an id is its _update (the option pick,
+     which never changes cross / state / score). Only the lock holder writes. */
   function saveCard(card) {
     const f = cardsFile(card.day);
-    if (!f) return;
-    try { fs.appendFileSync(f, JSON.stringify(card) + '\n'); } catch (e) { err(e); }
+    if (!f || !writer) return false;
+    const id = idOf(card);
+    if (!card._update) {
+      if (card.day === st.day && st.ids.has(id)) { st.health.duplicateRefused++; return false; }
+      if (card.day === st.day) st.ids.add(id);
+    }
+    try { fs.appendFileSync(f, JSON.stringify({ ...card, id }) + '\n'); return true; } catch (e) { err(e); return false; }
   }
   function loadCards(d) {
     const f = cardsFile(d);
@@ -725,7 +1030,11 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     const byKey = new Map();
     for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
       if (!line) continue;
-      try { const c = JSON.parse(line); delete c._update; byKey.set(cardKey(c), c); } catch (_) { /* a torn last line is skipped */ }
+      try {
+        const c = JSON.parse(line); const upd = !!c._update; delete c._update;
+        const id = idOf(c); c.id = id;
+        if (!byKey.has(id) || upd) byKey.set(id, c);              // the first event line wins; an _update adds the pick
+      } catch (_) { /* a torn last line is skipped */ }
     }
     return [...byKey.values()].sort((a, b) => a.barEnd - b.barEnd);
   }
@@ -740,8 +1049,14 @@ module.exports = function mountEmaScanner(app, deps = {}) {
      Every value is from CLOSED bars; an EMA without enough bars is null ("—"). */
   const BOARD_EMAS = [9, 21, 50, 200];
   const BOARD_PAIRS = [[9, 21], [21, 50], [50, 200]];
+  /* BOARD = DECIDED BARS ONLY (fix round 1, docs/199 B1): for a scanned symbol the board's EMA
+     sides and "last cross" are computed from the bars the decision path has already decided
+     (FINAL, frozen) — never from quote-sampled minutes — so a shown cross cannot move, flip or
+     vanish later. The 9×21 last cross of today is the stored event (its id is attached). The
+     option legs (no decision path) keep their sampled bars and say so. */
   function sideOf(x, tf, t) {
-    const bars = x.builder.build(tf, t);
+    let bars = x.builder.build(tf, t);
+    if (x.done) { const d = isNum(x.done[tf]) ? x.done[tf] : -Infinity, today = st.day || dayOf(t); bars = bars.filter((b) => (b.day < today) || (b.day === today && b.t <= d)); }
     const i = bars.length - 1;
     if (i < 1) return { side: null, bars: bars.length };
     const closes = bars.map((b) => b.c);
@@ -765,6 +1080,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
         lastCross: crossed, lastCrossEnd: crossed ? C.barEnd(bars[k]) : null, barsSince: crossed ? i - k : null };
     }
     const p = pairs['9x21'];
+    if (p && p.lastCross && x.done) { const ev = st.cards.find((c) => c.symbol === x.symbol && c.tf === tf && c.barEnd === p.lastCrossEnd); p.eventId = ev ? ev.id : null; }
     const warm = bars.length >= cfg.warmup.minBars;
     return { close, ema, vs, pairs, bars: bars.length, warm,
       /* the 9×21 fields stay at the top level: the crosses tab and older pages read them */
@@ -885,7 +1201,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   }
   function writeReport(day) {
     const r = report(day);
-    if (dir) {
+    if (dir && writer) {
       sw.writeJsonSync(path.join(dir, `report-${day}.json`), r.json, { pretty: 1 });
       sw.writeFileAtomicSync(path.join(dir, `report-${day}.md`), r.markdown);
     }
@@ -903,12 +1219,27 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       if (st.day !== day) {
         /* the day that just ended becomes the last session, as it was seen live */
         if (st.day && (st.cards.length || st.optCrosses.length)) {
-          st.last = { day: st.day, cards: st.cards, optCrosses: st.optCrosses, source: 'live', keys: new Set(st.cards.map(cardKey)) };
+          st.last = { day: st.day, cards: st.cards, optCrosses: st.optCrosses, source: 'live', keys: new Set(st.cards.map(idOf)) };
         }
         st.day = day; st.optCrosses = []; st.cards = loadCards(day); st.picks.clear(); st.engine = new S.SignalEngine(cfg); st.lastBarEnd = null;
+        st.ids = new Set(st.cards.map(idOf));
+        /* RESTART: the engine's memory and the last decided bar per symbol+tf come back with
+           the ledger; without a state file every bar of today is decided again through the
+           same path (existing ids are never written twice) */
+        st.doneBy = {};
+        st.stateRestored = loadState(day);
+        ivs.ensureDay(day);                                   // today's IV / OI observations back from disk (restart)
+        ivs.prune(minusDays(day, 7));
+        const dayStart = C.istMs(day, 0, cfg);
+        for (const x of st.sym.values()) {
+          x.done = { ...(st.doneBy[x.symbol] || {}) }; x.wait = {}; x.retryAt = null; x.lastReadAt = null; x.lastTryAt = null;
+          x.builder.purgeSamples(dayStart);                 // yesterday's quote samples never enter EMA history
+        }
         /* a report already written today is final — a restart after 15:40 must not overwrite it with an empty day */
         if (dir && fs.existsSync(path.join(dir, `report-${day}.json`))) st.reportDone = day;
       }
+      /* the ledger lock's heartbeat (a lock not refreshed for LOCK_STALE_MS is taken over) */
+      if (lock.file && writer && (!st.lockTouchAt || Date.now() - st.lockTouchAt > 30e3)) { st.lockTouchAt = Date.now(); try { const tt = new Date(); fs.utimesSync(lock.file, tt, tt); } catch (_) { /* heartbeat best effort */ } }
       if (!cfg.live.enabled) return;
       /* warm-up may run any time (a weekend start is warm by Monday 09:15) */
       if (!st.warmup.running && !(st.warmup.pausedUntil > t) && (symbols().some((s) => needsWarm(entry(s), t)) || [...st.legs.values()].some((l) => needsWarmLeg(l, t)))) warmup().catch(err);
@@ -919,26 +1250,33 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       if (!quoteBatch) { st.health.lastError = 'no quoteBatch from the host — live scanning is off'; return; }
       if (m >= cfg._derived.openMin && m < cfg._derived.closeMin) {
         await pollQuotes(t);
+        try { observeHostIv(); } catch (e) { err(e); }
         try { await retryPicks(t); } catch (e) { err(e); }
         st.health.polls++; st.health.lastPollAt = new Date(t).toISOString();
-        const lag = cfg.candles.finalizeLagSec * 1000;
-        const open = C.istMs(day, cfg._derived.openMin, cfg);
-        const lastEnd = open + Math.floor((t - lag - open) / (smallest * MIN)) * smallest * MIN;
-        /* the bar-close work (exact Dhan re-reads) runs BESIDE the 10-s quote poll, never in
-           front of it: measured 2026-09-28, polls fell to one a minute while re-reads waited
-           in the data lane, and the prices went stale. One bar job at a time; a bar close
-           that arrives while the previous job still runs is counted and skipped. */
-        if (lastEnd > open && lastEnd !== st.lastBarEnd) {
-          st.lastBarEnd = lastEnd;
-          if (!st.barJob) {
-            st.barJob = (async () => {
-              try { await onBarClose(lastEnd, t); await onLegBarClose(lastEnd, t, closedTfs(lastEnd)); measureCards(now()); }
-              catch (e) { err(e); }
-              finally { st.barJob = null; }
-            })();
-          } else st.health.barJobsSkipped = (st.health.barJobsSkipped || 0) + 1;
+        /* the decision sweep runs BESIDE the 2-s quote poll, never in front of it (measured
+           2026-09-28: polls fell to one a minute while re-reads waited in the data lane). One
+           sweep at a time; it ends when no symbol has an undecided closed bar, and the next
+           tick starts the next one. */
+        if (!st.barJob) {
+          st.barJob = (async () => {
+            try { await sweep(); measureCards(now()); }
+            catch (e) { err(e); }
+            finally { st.barJob = null; }
+          })();
         }
-        if (deps.noTimer && st.barJob) await st.barJob;      // tests: deterministic, one tick = one step
+        /* the option-premium charts: on the ONE-MINUTE grid, each timeframe at its own bar end */
+        const legEnd = lastBoundary(t, cfg._derived.closeMin);
+        if (legEnd && legEnd !== st.lastBarEnd) {
+          st.lastBarEnd = legEnd;
+          if (!st.legJob) {
+            st.legJob = (async () => {
+              try { await onLegBarClose(legEnd, t, closedTfs(legEnd)); }
+              catch (e) { err(e); }
+              finally { st.legJob = null; }
+            })();
+          } else st.health.legJobsSkipped = (st.health.legJobsSkipped || 0) + 1;
+        }
+        if (deps.noTimer) { if (st.barJob) await st.barJob; if (st.legJob) await st.legJob; }   // tests: one tick = one step
         await markBook(t);
         if (!st.boardAt || t - st.boardAt >= cfg.live.boardSec * 1000) { st.boardAt = t; await refreshBoard(t); }
         /* the poll is 2 s now; the page does not need the full status that often */
@@ -951,7 +1289,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
         try { saveTail(day); st.tailSaved = day; } catch (e) { err(e); }
       }
     } catch (e) { err(e); }
-    finally { busy = false; }
+    finally { try { ivs.flush(); } catch (e) { err(e); } busy = false; }
   }
   let timer = null;
   if (!deps.noTimer) timer = setInterval(() => { tick(); }, cfg.live.pollSec * 1000);
@@ -1021,7 +1359,11 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       warmup: { ...st.warmup, warm: syms.filter((x) => x.warm).length, failed: syms.filter((x) => x.warmError).map((x) => ({ symbol: x.symbol, error: x.warmError })).slice(0, 30) },
       optionLegs: { total: st.legs.size, warm: [...st.legs.values()].filter((l) => l.warm).length, crossesToday: st.optCrosses.length },
       health: { ...st.health, quoteSource: quoteBatch ? (feedLive() ? 'dhan WebSocket feed (REST for the rest)' : 'dhan quoteBatch (host)') : null, feed: feedStatus(), quotePausedUntil: quotePaused(t) ? new Date(st.quotePauseUntil).toISOString() : null },
-      stale: { maxAgeSec: ages.length ? Math.max(...ages) : null, limitSec: cfg.stale.candleMaxAgeSec, isStale: ages.length ? Math.max(...ages) > cfg.stale.candleMaxAgeSec : null },
+      stale: { maxAgeSec: ages.length ? Math.max(...ages) : null, limitSec: cfg.stale.candleMaxAgeSec, isStale: ages.length ? Math.max(...ages) > cfg.stale.candleMaxAgeSec : null, frozenSpot: st.spot.frozen },
+      ivoi: IVON ? { ...ivs.status(), rule: 'OI Δ and IV as known at the bar close; missing → WAIT OI/IV DATA MISSING (config ivoi)' } : { enabled: false },
+      decisions: { rule: 'every symbol, every bar close of 3/5/15m, on FINAL (all-REST) candles only; one Dhan read per symbol per pass',
+        stateRestored: !!st.stateRestored, waitingNow: (() => { const w = {}; for (const x of syms) for (const v of Object.values(x.wait || {})) w[v.reason] = (w[v.reason] || 0) + 1; return w; })(),
+        recentWaits: st.waitLog.slice(-20) },
       counts: { ELIGIBLE: st.cards.filter((c) => c.state === 'ELIGIBLE').length, WATCH: st.cards.filter((c) => c.state === 'WATCH').length, BLOCKED: st.cards.filter((c) => c.state === 'BLOCKED').length },
       book: book.status(t),
       history: { priorDaysSource: upSource ? 'upstox' : 'dhan', upstox: up ? up.status() : null,
@@ -1034,6 +1376,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     'The engine is unmeasured: reliability null, veto-only.',
     'Signals are decided on Dhan\'s own 1-min bars, re-read at the close; sampled bars only choose which stocks to re-read.',
     '"—" means the data was not available. It is never 0.',
+    'IV and OI are read as they were known at the bar close (ATM CE/PE open interest change over 15 min, ATM IV); a missing or too-old value means WAIT, never a guess. Thresholds are in config ivoi and are not measured as an edge.',
   ];
 
   if (app && typeof app.get === 'function') {
@@ -1128,5 +1471,6 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     app.get('/api/ema-scanner/config', (_req, res) => res.json({ ok: true, config: cfg }));
   }
 
-  return { tick, warmup, refreshBoard, report, writeReport, statusView, book, state: st, stop: () => { if (timer) clearInterval(timer); for (const r of clients) { try { r.end(); } catch (_) { /* gone */ } } clients.clear(); } };
+  return { tick, warmup, refreshBoard, report, writeReport, statusView, book, state: st, ivoi: ivs, stop: () => { if (timer) clearInterval(timer); try { ivs.flush(); } catch (_) { /* best effort */ }
+    if (lock.file && writer && HELD.has(lock.file)) { HELD.delete(lock.file); try { const j = JSON.parse(fs.readFileSync(lock.file, 'utf8')); if (j.pid === process.pid) fs.unlinkSync(lock.file); } catch (_) { /* already gone */ } } for (const r of clients) { try { r.end(); } catch (_) { /* gone */ } } clients.clear(); } };
 };

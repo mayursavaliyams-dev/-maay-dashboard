@@ -240,6 +240,8 @@
   const LK = {
     stock: (sym) => `${BOT}/stock.html?q=${enc(sym)}`,
     chart: (sym) => `${BOT}/chart-any.html?q=${enc(sym)}`,
+    /* the stored cross candle (docs/199 B1/E2): timeframe + the candle's open time; chart-any.html marks it */
+    cross: (c) => `${BOT}/chart-any.html?q=${enc(c.symbol)}&tf=${c.tf}&at=${Math.floor(c.barT / 1000)}`,
     chain: (sym) => `${BOT}/option-chains.html?q=${enc(sym)}`,
     opt: (sym, type, expiry, strike) => `${BOT}/chart-any.html?q=${enc(sym)}&type=${type}${expiry ? '&expiry=' + enc(expiry) : ''}${strike !== null && strike !== undefined && isFinite(strike) ? '&strike=' + strike : ''}`,
   };
@@ -296,7 +298,7 @@
     fresh.forEach((c) => seen.add(keyOf(c)));
     if (aStk !== 'off') ring(fresh.filter(want).map((c) => ({ up: c.cross === 'UP',
       text: `${c.symbol} ${c.tf}m EMA 9/21 ${c.cross === 'UP' ? '▲ Up' : '▼ Down'} · ${c.state}${c.pick && c.pick.strike ? ` · ${c.pick.strike} ${c.leg}` : ''}`,
-      href: LK.chart(c.symbol) })));
+      href: LK.cross(c) })));
     return new Set(fresh.map((c) => c.symbol + c.tf + c.barT));
   }
   const segSet = (id, v) => document.querySelectorAll('#' + id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
@@ -366,7 +368,7 @@
       const p = c.pick || {}, z = p.sizing || {};
       const gates = (c.gates || []).filter((g) => g.blocks || g.pass === null).map((g) => `<span class="${g.blocks ? 'bad' : 'warn'}" title="${esc(g.note)}">${esc(g.id)}${g.pass === null ? '?' : ''}</span>`).join(' ');
       const why = p.why && p.why.length ? ` <span class="muted">${esc(p.why.join('; '))}</span>` : '';
-      return `<tr class="${!L && fresh.has(c.symbol + c.tf + c.barT) ? 'new' : ''}"><td>${hm(c.barEnd)}</td><td>${symCell(c.symbol, c.kind)}</td><td>${c.tf}m</td><td><span class="side ${c.leg}" data-side="${c.cross}" title="Click: show only EMA ${c.cross === 'UP' ? 'Up' : 'Down'}">${c.cross === 'UP' ? '▲ Up' : '▼ Down'} · ${c.leg}</span></td>
+      return `<tr class="${!L && fresh.has(c.symbol + c.tf + c.barT) ? 'new' : ''}"><td>${ln(LK.cross(c), hm(c.barEnd), `Open the ${c.tf}m chart at this cross candle${c.id ? ' — ' + c.id : ''}`)}${c.late ? ` <small class="warn" title="decided ${c.barsSinceCross} closed bar(s) after the cross bar${c.catchUp ? ', after a restart' : ''}">late</small>` : ''}</td><td>${symCell(c.symbol, c.kind)}</td><td>${c.tf}m</td><td><span class="side ${c.leg}" data-side="${c.cross}" title="Click: show only EMA ${c.cross === 'UP' ? 'Up' : 'Down'}">${c.cross === 'UP' ? '▲ Up' : '▼ Down'} · ${c.leg}</span></td>
         <td><span class="st ${c.state}">${c.state}</span></td><td class="n">${f(c.score, 0)}</td><td class="n">${f(c.close)}</td>
         <td class="n ${c.leg}">${optLink(c.symbol, c.leg, p.expiry, p.strike, f(p.strike, 0) + (isFinite(p.strike) && p.strike !== null ? ' ' + c.leg : ''))}</td><td>${esc(p.expiry || '—')}</td><td class="n">${f(p.bid)} / ${f(p.ask)}</td><td class="n">${optLink(c.symbol, c.leg, p.expiry, p.strike, f(p.ltp))}</td>
         <td class="n">${f(p.lot, 0)}</td><td class="n">${rs(z.oneLot)}</td><td class="n">${f(p.liquidity && p.liquidity.spreadPct)}</td>

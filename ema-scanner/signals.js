@@ -35,7 +35,9 @@
  * GATES — every one is listed on the card with pass / fail / unknown.
  *
  *   warm · fresh · time window · cross quality · whipsaw · cooldown · per-day cap ·
- *   ADX floor · CHOP ceiling · F&O ban · results/event day · coverage · score.
+ *   ADX floor · CHOP ceiling · F&O ban · results/event day · OI · IV · coverage · score.
+ *   OI and IV (fix round 2, ema-scanner/ivoi.js): the ATM CE/PE open-interest change over the
+ *   last 15 minutes and the ATM IV, both as known at the bar's CLOSE; missing → WAIT.
  *   A gate whose input is unknown reads CLOSED when config says 'block' (ADR-003:
  *   a brake whose state is unknown reads ON).
  */
@@ -43,19 +45,36 @@
 const EV = require('../engine-verdict');
 const { istParts, barEnd } = require('./candles');
 const IND = require('./indicators');
+const IVOI = require('./ivoi');
 
 const ENGINE = 'ema-scanner';
-const ENGINE_VERSION = '0.3.0';
+const ENGINE_VERSION = '0.5.0';
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
-/** 'UP' | 'DOWN' | null at closed index i of two EMA series. */
+/* EMA9 == EMA21 (docs/199 X2): two EMAs that are equal in real arithmetic can differ by one
+   float ulp (5.7e-14 on a flat 500 series). A difference within CROSS_EQ_TOL × price is
+   EQUAL, never a side. Fixed here, not in config: it is float noise, not a trading threshold
+   (1e-9 of a ₹1,000 price is ₹0.000001 — a hundred-thousandth of a tick). */
+const CROSS_EQ_TOL = 1e-9;
+
+/** 'UP' | 'DOWN' | null at closed index i of two EMA series.
+    UP: EMA9 was NOT ABOVE EMA21 at i−1 (below or equal within tolerance) and is ABOVE at i. */
 function crossAt(fast, slow, i) {
   if (i < 1) return null;
   const f0 = fast[i - 1], s0 = slow[i - 1], f1 = fast[i], s1 = slow[i];
   if (![f0, s0, f1, s1].every(isNum)) return null;
-  if (f0 <= s0 && f1 > s1) return 'UP';
-  if (f0 >= s0 && f1 < s1) return 'DOWN';
+  const e0 = CROSS_EQ_TOL * Math.max(Math.abs(f0), Math.abs(s0)), e1 = CROSS_EQ_TOL * Math.max(Math.abs(f1), Math.abs(s1));
+  if (f0 <= s0 + e0 && f1 > s1 + e1) return 'UP';
+  if (f0 >= s0 - e0 && f1 < s1 - e1) return 'DOWN';
   return null;
+}
+
+/** Closed bars of the same timeframe that ended after the cross bar, at time nowMs.
+    CONVENTION (stored on every card as barsSinceCross): 0 = decided while the cross bar was
+    the latest closed bar; 1 = one more bar had closed; … */
+function barsAfter(endMs, tf, nowMs, cfg) {
+  const lag = cfg.candles.finalizeLagSec * 1000;
+  return Math.max(0, Math.floor((nowMs - lag - endMs) / (tf * 60e3)));
 }
 
 /** Bars since the most recent cross of direction `dir` strictly before i (null if none in lookback). */
@@ -142,7 +161,8 @@ const gate = (id, pass, note, unknownPolicy = 'block') => ({
  *   daily: { close, emaTrend } | null,
  *   nowMs, state: { lastSignal: {dir, t} | null, todayCount },
  *   ctx: { banned: bool|null, eventToday: bool|null, news: {score, dir}|null,
- *          futOi: {changePct} | null, orb: {...}|null }
+ *          futOi: {changePct} | null, orb: {...}|null,
+ *          ivoi: ivoi.snapshot(...) as of the bar's close | null }
  * }
  */
 function evaluate(input, cfg) {
@@ -168,18 +188,32 @@ function evaluate(input, cfg) {
   const gap = Math.abs(S.emaFast[i] - S.emaSlow[i]);
   const st = input.state || { lastSignal: null, todayCount: 0 };
   const ctx = input.ctx || {};
-  const ageSec = (nowMs - endMs) / 1000;
+  const since = barsAfter(endMs, tf, nowMs, cfg);
+  const slopeN = SG.slowSlopeBars;
+  const sNow = S.emaSlow[i], sPrev = i - slopeN >= 0 ? S.emaSlow[i - slopeN] : null;
+  const slopeOk = isNum(sNow) && isNum(sPrev) ? (dir === 'UP' ? sNow > sPrev : sNow < sPrev) : null;
+  const t15 = x.t15;
+  const has15 = !!t15 && [t15.close, t15.emaFast, t15.emaSlow, t15.emaTrend].every(isNum);
+  const trendOk = has15 ? (dir === 'UP' ? t15.emaFast > t15.emaSlow && t15.close > t15.emaTrend : t15.emaFast < t15.emaSlow && t15.close < t15.emaTrend) : null;
   const opp = dir === 'UP' ? 'DOWN' : 'UP';
   const oppAgo = barsSinceCross(S.emaFast, S.emaSlow, i, opp, SG.whipsawBars);
   const barsSinceLast = st.lastSignal && st.lastSignal.dir === dir ? Math.round((bar.t - st.lastSignal.t) / (tf * 60e3)) : null;
 
   const gates = [
     gate('warm', ind.warm, ind.warm ? `${ind.bars} closed bars` : `${ind.bars} of ${cfg.warmup.minBars} bars — indicators hidden`),
-    gate('fresh', ageSec <= cfg.stale.candleMaxAgeSec, `bar closed ${Math.round(ageSec)} s ago (max ${cfg.stale.candleMaxAgeSec})`),
+    /* §9 "cross within the last 3 closed candles" (docs/199 P1): the cross bar must be one of
+       the newest maxBarsSinceCross+1 closed bars when it is decided. Older → STALE DATA. */
+    gate('fresh', since <= SG.maxBarsSinceCross,
+      since <= SG.maxBarsSinceCross ? `decided ${since} closed bar(s) after the cross bar (max ${SG.maxBarsSinceCross}); ${Math.round((nowMs - endMs) / 1000)} s after its close`
+        : `STALE DATA: the cross bar is ${since} closed bars old (max ${SG.maxBarsSinceCross}); decided ${Math.round((nowMs - endMs) / 1000)} s after its close`),
     gate('time', endMin >= cfg._derived.firstSignalMin && endMin <= cfg._derived.lastSignalMin,
       `bar closes ${hhmm(endMin)}; window ${G.firstSignalHHMM}-${G.lastSignalHHMM}`),
-    gate('crossGap', isNum(x.atr) ? gap >= SG.crossMinGapAtr * x.atr : null,
-      isNum(x.atr) ? `|EMA9-EMA21| ${gap.toFixed(2)} vs ${(SG.crossMinGapAtr * x.atr).toFixed(2)} (${SG.crossMinGapAtr} ATR)` : 'ATR missing'),
+    /* ATR 0 (flat, e.g. stale holiday quotes) or missing: no gap can be judged → blocks */
+    gate('crossGap', isNum(x.atr) && x.atr > 0 ? gap >= SG.crossMinGapAtr * x.atr : (isNum(x.atr) ? false : null),
+      isNum(x.atr) && x.atr > 0 ? `|EMA9-EMA21| ${gap.toFixed(2)} vs ${(SG.crossMinGapAtr * x.atr).toFixed(2)} (${SG.crossMinGapAtr} ATR)` : (isNum(x.atr) ? 'ATR is 0 — no movement, no cross can be judged' : 'ATR missing')),
+    gate('slowSlope', slopeOk, slopeOk === null ? 'EMA21 slope unknown' : `EMA21 ${sNow > sPrev ? 'rising' : sNow < sPrev ? 'falling' : 'flat'} over ${slopeN} bar(s) (${dir === 'UP' ? 'must rise' : 'must fall'})`),
+    gate('trend15', trendOk, trendOk === null ? '15M NOT CLOSED: no closed 15-minute candle with EMA9/21/50 before this bar'
+      : `15m ${dir === 'UP' ? 'EMA9>EMA21 and close>EMA50' : 'EMA9<EMA21 and close<EMA50'}: ${trendOk ? 'agrees' : 'disagrees'}`),
     gate('whipsaw', oppAgo === null, oppAgo === null ? `no ${opp} cross in last ${SG.whipsawBars} bars` : `${opp} cross ${oppAgo} bars ago`),
     gate('cooldown', barsSinceLast === null || barsSinceLast > SG.cooldownBars,
       barsSinceLast === null ? 'no recent same-direction signal' : `same direction ${barsSinceLast} bars ago (cooldown ${SG.cooldownBars})`),
@@ -194,9 +228,21 @@ function evaluate(input, cfg) {
       ? gate('eventDay', true, kind === 'index' ? 'n/a — index' : 'event-day gate off in config')
       : gate('eventDay', ctx.eventToday === null || ctx.eventToday === undefined ? null : !ctx.eventToday,
         ctx.eventToday == null ? 'results/event calendar UNKNOWN' : ctx.eventToday ? 'results/board meeting today' : 'no event today', G.eventDayUnknown),
+    /* IV + OI (fix round 2, docs/199 X10; docs/198 §15-16 §38): the inputs as of the bar's
+       CLOSE (ctx.ivoi = ivoi.snapshot at T = barEnd — nothing known after the close is read).
+       A missing or too-old observation → WAIT "OI DATA MISSING" / "IV DATA MISSING" (no
+       interpolation, no later fill). Rules and thresholds: config ivoi (owner may tune). */
+    ...ivoiGates(ctx, dir, cfg),
     gate('coverage', sc.coveragePct >= cfg.score.minCoveragePct, `${sc.coveragePct.toFixed(0)}% of score weight had data (min ${cfg.score.minCoveragePct}%)`),
   ];
   const blockedBy = gates.filter((g) => g.blocks).map((g) => g.id);
+  /* the §38 fail-safe reasons a blocked card carries (the rest of blockedBy are rule gates) */
+  const waitReasons = [];
+  if (blockedBy.includes('warm')) waitReasons.push('WARMUP INCOMPLETE');
+  if (blockedBy.includes('fresh')) waitReasons.push('STALE DATA');
+  if (blockedBy.includes('trend15') && trendOk === null) waitReasons.push('15M NOT CLOSED');
+  if (blockedBy.includes('oi') && gates.find((g) => g.id === 'oi').pass === null) waitReasons.push('OI DATA MISSING');
+  if (blockedBy.includes('iv') && gates.find((g) => g.id === 'iv').pass === null) waitReasons.push('IV DATA MISSING');
   const scoreOk = sc.score !== null && sc.score >= cfg.score.eligibleMin;
   const state = blockedBy.length ? 'BLOCKED' : scoreOk ? 'ELIGIBLE' : 'WATCH';
   const leg = dir === 'UP' ? 'CE' : 'PE';
@@ -231,9 +277,11 @@ function evaluate(input, cfg) {
 
   const card = {
     symbol, kind, tf, day, barT: bar.t, barEnd: endMs, close: bar.c,
-    cross: dir, leg, state, blockedBy,
+    cross: dir, leg, state, blockedBy, waitReasons, barsSinceCross: since,
     score: sc.score, coveragePct: sc.coveragePct, components: sc.components, gates,
     emaFast: S.emaFast[i], emaSlow: S.emaSlow[i],
+    /* every IV / OI input with its own timestamp, so a replay can verify it was known by the close */
+    ...ivoiFields(ctx.ivoi, cfg),
     /* shown BESIDE the score, never inside it */
     beside: {
       news: ctx.news || null,
@@ -243,6 +291,20 @@ function evaluate(input, cfg) {
     squareOffBy: G.squareOffHHMM,
   };
   return { verdict, card };
+}
+
+/* the 'oi' and 'iv' gate rows (docs/199 fix round 2). ivoi.enabled false → both 'n/a'. */
+function ivoiGates(ctx, dir, cfg) {
+  if (!cfg.ivoi || !cfg.ivoi.enabled) return [gate('oi', true, 'n/a — ivoi.enabled is false in config'), gate('iv', true, 'n/a — ivoi.enabled is false in config')];
+  const j = IVOI.judge(ctx.ivoi || null, dir, cfg);
+  return [gate('oi', j.oi.pass, j.oi.note), gate('iv', j.iv.pass, j.iv.note)];
+}
+/* the stored inputs: ivAt / ivKnownAt / oiAt / oiPrevAt at the top level, the full snapshot in `ivoi` */
+function ivoiFields(snap, cfg) {
+  if (!cfg.ivoi || !cfg.ivoi.enabled) return {};
+  if (!snap) return { ivoi: { asOf: null, iv: null, oi: null, ivMissing: 'no IV source', oiMissing: 'no OI source' }, ivAt: null, ivKnownAt: null, oiAt: null, oiPrevAt: null };
+  return { ivoi: snap, ivAt: snap.iv ? snap.iv.at : null, ivKnownAt: snap.iv ? snap.iv.knownAt : null,
+    oiAt: snap.oi ? snap.oi.at : null, oiPrevAt: snap.oi ? snap.oi.prevAt : null };
 }
 
 /**
@@ -294,7 +356,21 @@ class SignalEngine {
     return r;
   }
 
+  /** A bar that is not a cross: remembered as seen (what onBars would do), without evaluating. */
+  markSeen(symbol, tf, barT) { this._seen.set(`${symbol}:${tf}`, barT); }
+
   size() { return this._seen.size; }
+
+  /* RESTART (docs/199 S1): the engine's memory — which bar each symbol+tf last evaluated, its
+     last signal and today's count — is saved with the ledger and loaded back, so a restart
+     neither duplicates nor resurrects a cross, and cooldown / day cap continue unchanged. */
+  toJSON() { return { v: 1, seen: [...this._seen], state: [...this._state] }; }
+  load(j) {
+    if (!j || j.v !== 1) return false;
+    this._seen = new Map(j.seen || []);
+    this._state = new Map(j.state || []);
+    return true;
+  }
 }
 
-module.exports = { crossAt, barsSinceCross, scoreSetup, evaluate, trendContext, dailyContext, SignalEngine, ENGINE, ENGINE_VERSION };
+module.exports = { crossAt, barsSinceCross, barsAfter, scoreSetup, evaluate, trendContext, dailyContext, SignalEngine, ENGINE, ENGINE_VERSION, CROSS_EQ_TOL };

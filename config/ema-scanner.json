@@ -2,9 +2,9 @@
   "_about": "EMA 9/21 CE/PE scanner — every threshold lives here. Code reads it through ema-scanner/config.js, which refuses to start on a missing or wrong-typed key rather than fall back to a number hidden in code. Steps 3-6 add their own sections; Step 2 owns session, timeframes, candles, warmup, indicators, orb, verify and stale; Step 3 owns signals, score and gates; Step 4 option and sizing; Step 5 live; Step 6 paper, measure and report.",
   "version": 1,
   "history": {
-    "priorDaysSource": "upstox",
+    "priorDaysSource": "dhan",
     "upstoxAuthRetryMin": 30,
-    "_about": "Where the warm-up reads the days BEFORE today: 'upstox' (the separate Upstox account, read-only UPSTOX_ACCESS_TOKEN) or 'dhan'. Today's bars always come from Dhan. Any Upstox failure (no token, unmapped instrument, refused call, empty reply) reads the whole range from Dhan as before. After a 401 (expired token) Upstox is not asked again for upstoxAuthRetryMin minutes. Upstox's equity bars from 15:15 are cut so the series matches Dhan's (ends 15:14). /api/ema-scanner/verify-sources compares the two vendors minute by minute."
+    "_about": "Where the warm-up reads the days BEFORE today. 'dhan' (fix round 1, docs/199 C1, 2026-10-09): ONE vendor for the whole EMA history — the days a cross is decided on and the days before them come from the same Dhan 1-min series, so live and replay compute on the same candles. 'upstox' is still accepted (the separate read-only Upstox account) but mixes two vendors (measured 71.98% of minutes within one tick of Dhan) and must not be used while the no-repaint protocol applies. /api/ema-scanner/verify-sources compares the two vendors minute by minute."
   },
   "session": {
     "tzOffsetMin": 330,
@@ -74,13 +74,17 @@
     "candleMaxAgeSec": 90
   },
   "signals": {
-    "crossMinGapAtr": 0.05,
+    "crossMinGapAtr": 0.1,
     "whipsawBars": 6,
     "cooldownBars": 3,
     "maxPerSymbolPerDay": 4,
-    "_crossMinGapAtr": "A cross counts only if, on the closing bar, |EMA9 - EMA21| >= this x ATR14 of the same timeframe. Filters crosses where the two lines only touch.",
+    "_crossMinGapAtr": "§9 (docs/198, owner): a cross counts only if, on the closing bar, |EMA9 - EMA21| >= 0.10 x ATR14 of the same timeframe (was 0.05 until fix round 1). ATR 0 or missing blocks.",
     "_whipsawBars": "Blocked if the OPPOSITE cross happened within this many closed bars before.",
-    "_cooldownBars": "After a signal on a symbol+timeframe, the same-direction cross is not repeated for this many bars."
+    "_cooldownBars": "After a signal on a symbol+timeframe, the same-direction cross is not repeated for this many bars.",
+    "maxBarsSinceCross": 2,
+    "slowSlopeBars": 3,
+    "_maxBarsSinceCross": "§9 'cross within the last 3 closed candles': when a cross is DECIDED, at most this many bars of its timeframe may have closed after the cross bar (0, 1 or 2 → the cross bar is one of the last 3 closed candles). Older → the 'fresh' gate blocks with STALE DATA. This replaces the old 90-second age limit: the full-universe exact sweep can decide a bar a few minutes after its close (docs/199 fix round 1, rate math).",
+    "_slowSlopeBars": "§9 'EMA21 slope must agree': UP needs EMA21 now > EMA21 this many bars earlier, DOWN the mirror (gate slowSlope). 3 since 2026-10-09 (owner, config/option-system.json ema.slope_bars; was 1). The same four owner values (slope 3, IV percentile 80, spread 2.5 %, max open 3) are written here too so tools that validate this file alone match the layered live config (docs/206)."
   },
   "score": {
     "weights": {
@@ -125,10 +129,32 @@
     "futOiLookbackMin": 15,
     "_futOi": "Futures OI build-up is information only until its unit (shares vs contracts, THE-ONE-DOCUMENT F4) is measured. Flip to true only after that measurement."
   },
+  "ivoi": {
+    "enabled": true,
+    "oi": {
+      "windowMin": 15,
+      "maxAgeSec": 120,
+      "contradictPct": 4
+    },
+    "iv": {
+      "maxAgeMin": 45,
+      "knownLagSec": 60,
+      "sampleSec": 60,
+      "agoMin": 30,
+      "absMax": 80,
+      "spikeMaxPts": 10,
+      "percentileMax": 80,
+      "percentileMinDays": 20,
+      "avgDays": 7
+    },
+    "_about": "Fix round 2 (docs/199 X10, docs/198 §15-16 §38): IV and OI are signal INPUTS (gates 'oi' and 'iv'), each read POINT-IN-TIME as known at the bar's CLOSE (ema-scanner/ivoi.js). A missing or too-old observation → WAIT 'OI DATA MISSING' / 'IV DATA MISSING'. These defaults are the scanner author's, chosen conservatively from measured data — the owner's spec gives no IV/OI thresholds; THE OWNER MAY TUNE every number here.",
+    "_oi": "Source: the Dhan quote (field oi) of one CE and one PE per symbol — current expiry, the strike nearest the PREVIOUS session's close, fixed for the day — added to the leg quote the scanner already makes every optionChart.quoteSec. An answer is filed under the end of its minute (the last answer of a minute wins), so it counts only once its whole minute has ended. OI Δ = OI(newest minute ≤ close, ≤ maxAgeSec old) − OI(same contract, newest minute ≤ close − windowMin, ≤ maxAgeSec before it). tilt = (ΔCE − ΔPE) / (CE + PE OI now) × 100. Rule: an UP cross (CE) is BLOCKED when tilt > +contradictPct (ATM call OI built faster than put OI = call writing against the move); a DOWN cross (PE) when tilt < −contradictPct. contradictPct 4: measured on the ATM strike over ~14-min sweep pairs, 2026-09-17..25 (26,168 pairs), tilt p05 −3.90%, p95 +4.04% — the rule blocks only the ~5% most contradicting windows per side.",
+    "_iv": "Source: ATM IV (mean of ATM call and put IV) from the vendor chain the bot already reads — stocks: the 210-stock chain sweep (stock-options.js), indices: the connector's NIFTY/BANKNIFTY/SENSEX chain cache (FINNIFTY/MIDCPNIFTY have none → IV DATA MISSING). maxAgeMin 45: the sweep reads each stock every ~42 min since the Dhan chain lane (measured 2026-10-05 p50 42.1, p90 44.6 min); a 20-min limit would WAIT about 2 of 3 stock crosses. knownLagSec: a sweep record is stamped when its chain request started; it counts as known 60 s later (or when the scanner first saw it, if later). Gate 'iv' BLOCKS (IV EXTREME) when ATM IV ≥ absMax (80; 0.62% of 44,852 sweep IVs 2026-09-17..10-08 exceed it), or IV rose ≥ spikeMaxPts points over agoMin minutes (10; 1.45% of 30-min pairs), or — once percentileMinDays sessions are in data/ema-scanner/iv-history — the IV percentile vs the previous sessions' closing IV is ≥ percentileMax. Until then the percentile is null and does not block (said on the card). avgDays: the mean closing IV of the previous N sessions, stored on the card."
+  },
   "option": {
     "strikeMode": "ATM",
     "rollIfDaysLeft": 2,
-    "maxSpreadPct": 5,
+    "maxSpreadPct": 2.5,
     "minVolContracts": 500,
     "volumeUnit": "shares",
     "volumeUnitVerified": false,
@@ -149,7 +175,7 @@
     "_about": "Paper sizing only. lots = min(maxLots, floor(capitalPerTrade / (ask x lot))). SL / target are on the option PREMIUM. 0 lots is reported, never rounded up."
   },
   "paper": {
-    "maxOpen": 5,
+    "maxOpen": 3,
     "onePerSymbol": true,
     "exitOnOppositeCross": true,
     "_fills": "Entry at the ASK, exits at the BID — what a real buyer would pay and get. No bid/ask → no paper entry; an exit without a bid uses LTP and is marked estimated."
@@ -157,7 +183,6 @@
   "live": {
     "enabled": true,
     "pollSec": 2,
-    "exactReadsPerBar": 20,
     "nearCrossAtr": 0.5,
     "indices": [
       "NIFTY",
@@ -173,8 +198,8 @@
     "backoffSec": 30,
     "_backoffSec": "After Dhan answers a quote call with 429 / 805 'Too many requests', the scanner makes NO quote call for this many seconds. Dhan warns that repeated 805s can block the user; the scanner backs off instead of adding to the pile.",
     "_boardSec": "The all-stocks board (EMA side on every timeframe + ATM CE/PE for every symbol) is rebuilt this often: no candle calls, one NSE_FNO quote call for all ATM legs.",
-    "_hybrid": "D1 hybrid: all symbols are sampled from the 10-s quote; only symbols whose EMA9/21 are within nearCrossAtr x ATR on the sampled bars get their EXACT Dhan 1-min re-read, and only those are evaluated. A sampled-only bar never produces a signal.",
-    "_exactReadsPerBar": "At the chart lane's 1.1 s, 20 reads = 22 s — well inside one 3-minute bar, leaving the lane to the rest of the bot."
+    "_hybrid": "Fix round 1 (docs/199): EVERY symbol is decided at EVERY bar close on FINAL candles — no near-cross subset, no per-bar cap. Quotes build the forming minute for display only; a bar is decided only when all its minutes are Dhan REST minutes. One exact read per symbol serves all three timeframes. nearCrossAtr is used only by the option-premium chart crosses (optionChart), which keep their own budget.",
+    "_sweep": "Rate math (fix round 1): Dhan's data lane allows one call per 1.1 s for the whole account (dhan-history DATA_GAP_MS, measured 2026-09-25) = 54.5 calls/min. 215 symbols x 1 read = 215 calls per pass = 237 s alone on the lane. Reading every symbol at every 3-minute close (71.7 calls/min) does not fit, so the scanner sweeps continuously, oldest-read first, ONE read per symbol per pass shared by the 3/5/15-minute bars; each bar is decided at that symbol's first read after it closed (typically 0-4 min after the close; later when other modules share the lane: when ordinary callers are queued the sweep leaves every other lane slot to them). A decision made after the cross bar is no longer the newest closed bar is stored with barsSinceCross > 0 and late: true."
   },
   "optionChart": {
     "enabled": true,

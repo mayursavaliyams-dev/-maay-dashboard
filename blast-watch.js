@@ -10,6 +10,11 @@
  *   last 5 sessions before a stock expiry (24 % of the sessions). The daily file has NO time of day —
  *   so this module records the hour from now on.
  *
+ * CONTRACTS (09-10-2026, docs/203): ema-cross's items, i.e. config/ema-cross-watchlist.json, which blast-ladder.js now
+ *   re-centres on the last price before every session (ATM ±3) and moves to the next expiry the session after an
+ *   expiry. The key set is fixed for a session; when it differs from the last one written (a new session, a restart)
+ *   a new {keys, o, at} header line is written first — every reader maps prices by the latest header.
+ *
  * WHAT IT DOES (read only, alert only — no order code):
  *   1. RECORD  every minute of market hours: last price, day volume and OI of every contract and stock
  *              ema-cross is already pricing → data/blast-watch/min/DAY.jsonl.gz (one gzip member per
@@ -105,18 +110,28 @@ function create(deps = {}) {
   const dir = deps.dir || path.join(__dirname, 'data', 'blast-watch');
   const cal = deps.calendar || (() => { try { return require('./market-calendar'); } catch (_) { return null; } })();
   const minDir = path.join(dir, 'min'), dayDir = path.join(dir, 'days');
-  const S = { day: null, keysSig: null, keys: [], ring: new Map(), first: new Map(), list: [], alerts: [], alerted: new Set(), minutes: 0, lastAt: null, lastError: null, bytes: 0, summarised: new Set() };
+  const S = { day: null, keysSig: null, keys: [], ring: new Map(), first: new Map(), list: [], alerts: [], alerted: new Set(), minutes: 0, lastAt: null, lastError: null, bytes: 0, summarised: new Set(), headers: 0 };
 
   const items = () => (EX && EX.S && EX.S.items ? [...EX.S.items.values()] : []);
   /* the contracts' expiry: from the live items, else (weekend / night — ema-cross holds none) from the watchlist file */
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'ema-cross-watchlist.json');
   const expiryOf = () => { const it = items().find((x) => x.kind !== 'STOCK' && x.expiry); if (it) return it.expiry; if (EX && EX.S && EX.S.cfg && EX.S.cfg.expiry) return EX.S.cfg.expiry; try { return JSON.parse(fs.readFileSync(cfgFile, 'utf8')).expiry || null; } catch (_) { return null; } };
   const tradingDay = (d) => (cal && cal.isTradingDay ? cal.isTradingDay(d) : true);
+  /* the ladder the contracts come from (blast-ladder.js, docs/203): which session it was centred for */
+  let ladderCache = { mtime: null, v: null };
+  const ladderInfo = () => {
+    try {
+      const st = fs.statSync(cfgFile); if (ladderCache.mtime === st.mtimeMs) return ladderCache.v;
+      const j = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
+      ladderCache = { mtime: st.mtimeMs, v: { for: j.ladder ? j.ladder.for : null, expiry: j.expiry || null, builtAt: j.builtAt || null, basis: j.basis || null, rolledFrom: j.rolledFrom || null } };
+      return ladderCache.v;
+    } catch (_) { return null; }
+  };
 
   function record(t, m, list) {
     const sig = list.map((x) => x.key).join(',');
     let out = '';
-    if (sig !== S.keysSig) { S.keysSig = sig; S.keys = list.map((x) => x.key); out += JSON.stringify({ keys: S.keys, o: list.map((x) => (x.q && isNum(x.q.o) ? x.q.o : null)), at: t }) + '\n'; }
+    if (sig !== S.keysSig) { S.keysSig = sig; S.headers++; S.keys = list.map((x) => x.key); out += JSON.stringify({ keys: S.keys, o: list.map((x) => (x.q && isNum(x.q.o) ? x.q.o : null)), at: t }) + '\n'; }
     out += JSON.stringify({ m, t, p: list.map((x) => (isNum(x.ltp) ? x.ltp : null)), v: list.map((x) => (x.q && isNum(x.q.v) ? x.q.v : null)), oi: list.map((x) => (x.q && isNum(x.q.oi) ? x.q.oi : null)) }) + '\n';
     try { fs.mkdirSync(minDir, { recursive: true }); const z = zlib.gzipSync(out); fs.appendFileSync(path.join(minDir, `${S.day}.jsonl.gz`), z); S.bytes += z.length; }
     catch (e) { S.lastError = `record: ${e.message}`; }
@@ -126,7 +141,7 @@ function create(deps = {}) {
 
   function tick() {
     const t = now(), day = ymd(t), m = minIST(t);
-    if (S.day !== day) { S.day = day; S.keysSig = null; S.ring.clear(); S.first.clear(); S.list = []; S.alerts = []; S.alerted = new Set(); S.minutes = 0; S.bytes = 0; }
+    if (S.day !== day) { S.day = day; S.keysSig = null; S.ring.clear(); S.first.clear(); S.list = []; S.alerts = []; S.alerted = new Set(); S.minutes = 0; S.bytes = 0; S.headers = 0; }
     if (m >= SUMMARY_AT && !S.summarised.has(day)) { try { summariseDay(day); } catch (e) { S.lastError = `summary: ${e.message}`; } }
     if (!tradingDay(day) || m < OPEN || m > CLOSE) return null;
     const list = items().filter((x) => isNum(x.ltp) && x.at && t - x.at < 5 * 60e3);
@@ -180,7 +195,7 @@ function create(deps = {}) {
     const t = now(), day = ymd(t);
     /* on a closed day, count from the next trading day (the session the alerts will run in) */
     const from = tradingDay(day) || !cal ? day : cal.nextTradingDay(day);
-    return { day, market: tradingDay(day) && minIST(t) >= OPEN && minIST(t) <= CLOSE, expiry: expiryOf(), sessionsToExpiry: sessionsTo(from, expiryOf(), cal), nextSession: from, minutesRecorded: S.minutes, bytesToday: S.bytes, lastAt: S.lastAt, lastError: S.lastError, contractsWatched: items().filter((x) => x.kind !== 'STOCK').length };
+    return { day, market: tradingDay(day) && minIST(t) >= OPEN && minIST(t) <= CLOSE, expiry: expiryOf(), sessionsToExpiry: sessionsTo(from, expiryOf(), cal), nextSession: from, minutesRecorded: S.minutes, bytesToday: S.bytes, lastAt: S.lastAt, lastError: S.lastError, contractsWatched: items().filter((x) => x.kind !== 'STOCK').length, ladder: ladderInfo(), keyHeadersToday: S.headers };
   }
   function view() { return { ok: true, status: status(), rule: SCORE_RULE, alertAt: ALERT_AT, blasts: S.list, alerts: S.alerts.slice().reverse(), hours: hours() }; }
   return { tick, view, status, summariseDay, hours, S };

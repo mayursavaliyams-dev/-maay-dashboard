@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Option System Settings · Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<!--
+  OPTION SYSTEM SETTINGS — config/option-system.json, the owner's single source of numbers
+  (option-config.js, docs/206-OPTION-SYSTEM-CONFIG.md).
+  Data: GET /api/option-system (values, kinds, ranges, consumers), POST /api/option-system
+  (validated patch; behind the server's route guard), GET /api/option-system/changes (the log).
+  Honesty: every key says who reads it. WIRED = applied by that module (at its next start);
+  HELD = the module has a home for it but keeps its own different value until the owner decides;
+  PENDING = a named module is expected to read it but does not yet; NO CONSUMER YET = stored and
+  validated only. Nothing on this page places an order.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); } .dim{ color:var(--dim); }
+  .hd{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; font-size:var(--fs-sm); }
+  .chip{ border:1px solid var(--border2); border-radius:999px; padding:2px 10px; background:var(--panel); white-space:nowrap; }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; font-size:var(--fs-sm); cursor:pointer; }
+  .btn:hover{ border-color:var(--blue); } .btn.on{ border-color:var(--blue); color:var(--blue); }
+  .btn.primary{ background:rgba(91,156,255,.16); border-color:var(--blue); }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+  .bar{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:var(--fs-sm); }
+  .bar input{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 8px; font:inherit; font-size:var(--fs-sm); }
+  .banner{ border:1px solid var(--red); background:rgba(255,84,112,.10); color:#ffb3c0; border-radius:9px; padding:8px 12px; font-size:var(--fs-sm); white-space:pre-wrap; display:none; }
+  .cols{ display:grid; grid-template-columns:minmax(0,2.3fr) minmax(0,1fr); gap:12px; min-height:0; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 10px; min-width:0; }
+  h3{ margin:4px 0 6px; font-size:var(--fs-md); }
+  table{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
+  th{ position:sticky; top:0; z-index:1; background:var(--panel2); text-align:left; padding:6px 8px; white-space:nowrap; border-bottom:1px solid var(--border2); color:var(--muted); font-weight:700; }
+  td{ padding:5px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tr.sec td{ background:var(--panel2); font-weight:800; text-transform:uppercase; letter-spacing:.04em; font-size:var(--fs-xs); color:var(--muted); }
+  td.key{ font-family:var(--font-num); color:var(--dim); font-size:var(--fs-xs); white-space:nowrap; }
+  td input, td select{ background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:3px 6px; font:inherit; font-size:var(--fs-sm); width:11em; }
+  td input.list{ width:16em; }
+  td input.bad, td select.bad{ border-color:var(--red); }
+  td input.dirty, td select.dirty{ border-color:var(--amber); }
+  .msg{ font-size:var(--fs-xs); color:var(--red); margin-top:2px; }
+  .st{ display:inline-block; font-weight:800; font-size:var(--fs-xs); border-radius:5px; padding:1px 6px; margin:0 4px 2px 0; white-space:nowrap; }
+  .st-wired{ background:rgba(46,204,113,.14); color:var(--green); }
+  .st-held{ background:rgba(255,194,75,.16); color:var(--amber); }
+  .st-pending{ background:rgba(167,139,255,.16); color:var(--violet); }
+  .st-none{ background:rgba(130,145,168,.15); color:var(--muted); }
+  .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
+  .res{ font-size:var(--fs-xs); color:var(--cyan); line-height:1.45; }
+  .nav{ display:flex; gap:4px; flex-wrap:wrap; }
+  .err{ color:var(--red); font-size:var(--fs-sm); } .ok{ color:var(--green); font-size:var(--fs-sm); }
+  .scroll{ overflow:auto; min-height:0; }
+  /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there
+     (tokens.css), and rem here follows the root, so text grows and no box moves. */
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+  @media (max-width:1100px){ .cols{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>⚙ Option System Settings</h1>
+    <div class="sub">config/option-system.json — one place for every number · every change logged (old → new, time, who) · settings only, no orders</div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="banner" id="banner"></div>
+  <div class="bar">
+    <span class="nav" id="nav"></span>
+    <span style="margin-left:auto"></span>
+    <label class="muted">Changed by <input id="who" value="owner" maxlength="80" spellcheck="false"></label>
+    <button class="btn primary" id="save" disabled>Save changes</button>
+    <button class="btn" id="undo" disabled>Discard</button>
+    <span id="saveMsg"></span>
+  </div>
+  <div class="note muted" style="font-size:var(--fs-xs)">A saved value is validated on the server (types, ranges and the relations between keys). Modules read the file when they start: a WIRED change takes effect at the next bot restart. Saving from another device needs the control token (server route guard).</div>
+  <div data-fit>
+    <div class="cols">
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>Setting</th><th>Value</th><th>Allowed</th><th>Read by</th></tr></thead>
+          <tbody id="tb"><tr><td colspan="4" class="muted">loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card scroll">
+        <h3>Change log</h3>
+        <table>
+          <thead><tr><th>Time</th><th>Who</th><th>Key</th><th>Old → New</th></tr></thead>
+          <tbody id="log"><tr><td colspan="4" class="muted">loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/js/links.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var D = null, SEC = 'all', dirty = {};
+  var HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  function fmt(v) { return Array.isArray(v) ? v.join(', ') : String(v); }
+  function allowed(k) {
+    if (k.type === 'int' || k.type === 'number') return (k.type === 'int' ? 'whole ' : '') + (k.exclusiveMin ? '> ' : '') + k.min + ' … ' + k.max;
+    if (k.type === 'bool') return 'true / false';
+    if (k.type === 'time') return 'HH:MM';
+    if (k.type === 'enum') return k.of.map(String).join(' | ');
+    if (k.type === 'list') return 'list of ' + (k.item.of ? k.item.of.join(' | ') : (k.item.type + ' ' + (k.item.min != null ? k.item.min + '…' + k.item.max : ''))) + ', comma-separated';
+    return '';
+  }
+  /* client-side check mirrors option-config.js checkValue(); the server re-checks everything */
+  function parse(k, text) {
+    var t = String(text).trim();
+    function n1(spec, s) {
+      if (spec.type === 'int' || spec.type === 'number') {
+        if (!/^-?\d+(\.\d+)?$/.test(s)) return { err: 'not a number' };
+        var v = Number(s);
+        if (spec.type === 'int' && !Number.isInteger(v)) return { err: 'must be a whole number' };
+        if (spec.exclusiveMin ? v <= spec.min : v < spec.min) return { err: 'below ' + spec.min };
+        if (v > spec.max) return { err: 'above ' + spec.max };
+        return { v: v };
+      }
+      if (spec.type === 'enum') {
+        for (var i = 0; i < spec.of.length; i++) if (String(spec.of[i]) === s) return { v: spec.of[i] };
+        return { err: 'not one of ' + spec.of.join(', ') };
+      }
+      if (spec.type === 'bool') return s === 'true' ? { v: true } : s === 'false' ? { v: false } : { err: 'true or false' };
+      if (spec.type === 'time') return HHMM.test(s) ? { v: s } : { err: 'time as HH:MM' };
+      return { err: 'unknown kind' };
+    }
+    if (k.type === 'list') {
+      var parts = t ? t.split(',').map(function (x) { return x.trim(); }) : [];
+      if (parts.length < (k.minItems || 1)) return { err: 'needs at least ' + (k.minItems || 1) + ' item' };
+      var out = [];
+      for (var i = 0; i < parts.length; i++) { var r = n1(k.item, parts[i]); if (r.err) return { err: 'item ' + (i + 1) + ': ' + r.err }; out.push(r.v); }
+      if (k.unique && new Set(out.map(String)).size !== out.length) return { err: 'repeats an item' };
+      if (k.increasing) for (var j = 1; j < out.length; j++) if (!(out[j] > out[j - 1])) return { err: 'must be strictly increasing' };
+      return { v: out };
+    }
+    return n1(k, t);
+  }
+  function statusOf(k) {
+    var c = k.consumers || [];
+    if (!c.length) return '<span class="st st-none">NO CONSUMER YET</span>';
+    return c.map(function (x) {
+      return '<div><span class="st st-' + esc(x.status) + '">' + esc(x.status.toUpperCase()) + '</span>' + esc(x.consumer) +
+        (x.target ? ' <span class="dim">→ ' + esc(x.target) + '</span>' : '') + (x.note ? '<div class="why">' + esc(x.note) + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  function inputFor(k) {
+    var id = 'v_' + k.key.replace(/\./g, '__');
+    var cur = dirty[k.key] !== undefined ? dirty[k.key] : fmt(k.value);
+    if (k.type === 'bool' || k.type === 'enum') {
+      var opts = k.type === 'bool' ? ['true', 'false'] : k.of.map(String);
+      return '<select id="' + id + '" data-key="' + esc(k.key) + '">' + opts.map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+    }
+    return '<input id="' + id + '" data-key="' + esc(k.key) + '" class="' + (k.type === 'list' ? 'list' : '') + '" value="' + esc(cur) + '" spellcheck="false">';
+  }
+  function render() {
+    if (!D) return;
+    var rows = [], last = null;
+    D.keys.forEach(function (k) {
+      if (SEC !== 'all' && k.section !== SEC) return;
+      if (k.section !== last) { rows.push('<tr class="sec"><td colspan="4">' + esc(k.section) + '</td></tr>'); last = k.section; }
+      rows.push('<tr><td><div>' + esc(k.label) + '</div><div class="key">' + esc(k.key) + '</div>' + (k.help ? '<div class="why">' + esc(k.help) + '</div>' : '') +
+        (k.resolution ? '<div class="res">Resolved: owner pasted ' + esc(JSON.stringify(k.resolution.owner)) + ', file holds ' + esc(JSON.stringify(k.resolution.value)) + ' — ' + esc(k.resolution.why) + '</div>' : '') +
+        '</td><td>' + inputFor(k) + '<div class="msg" id="m_' + esc(k.key.replace(/\./g, '__')) + '"></div></td><td class="why num">' + esc(allowed(k)) + '</td><td>' + statusOf(k) + '</td></tr>');
+    });
+    $('tb').innerHTML = rows.join('') || '<tr><td colspan="4" class="muted">no settings</td></tr>';
+    D.keys.forEach(function (k) { var el = $('v_' + k.key.replace(/\./g, '__')); if (el) { el.oninput = el.onchange = function () { onEdit(k, el); }; if (dirty[k.key] !== undefined) onEdit(k, el); } });
+  }
+  function onEdit(k, el) {
+    var r = parse(k, el.value), m = $('m_' + k.key.replace(/\./g, '__'));
+    var same = !r.err && JSON.stringify(r.v) === JSON.stringify(k.value);
+    if (same) delete dirty[k.key]; else dirty[k.key] = el.value;
+    el.classList.toggle('bad', !!r.err); el.classList.toggle('dirty', !r.err && !same);
+    m.textContent = r.err || '';
+    updateButtons();
+  }
+  function updateButtons() {
+    var keys = Object.keys(dirty), bad = keys.filter(function (key) { return parse(byKey(key), dirty[key]).err; });
+    $('save').disabled = !keys.length || bad.length > 0;
+    $('undo').disabled = !keys.length;
+    $('save').textContent = keys.length ? 'Save ' + keys.length + ' change' + (keys.length > 1 ? 's' : '') : 'Save changes';
+    if (bad.length) $('saveMsg').innerHTML = '<span class="err">Fix ' + bad.length + ' invalid value' + (bad.length > 1 ? 's' : '') + ' first</span>';
+    else if (!/ok|err/.test($('saveMsg').innerHTML) || keys.length) $('saveMsg').innerHTML = '';
+  }
+  function byKey(key) { for (var i = 0; i < D.keys.length; i++) if (D.keys[i].key === key) return D.keys[i]; return null; }
+  function renderNav() {
+    var secs = ['all'].concat(D.sections);
+    $('nav').innerHTML = secs.map(function (s) { return '<button class="btn' + (s === SEC ? ' on' : '') + '" data-sec="' + esc(s) + '">' + esc(s === 'all' ? 'All' : s) + '</button>'; }).join('');
+    Array.prototype.forEach.call($('nav').querySelectorAll('button'), function (b) { b.onclick = function () { SEC = b.getAttribute('data-sec'); renderNav(); render(); }; });
+  }
+  function renderChips() {
+    var c = D.counts || {};
+    $('chips').innerHTML = '<span class="chip">' + (c.keys || 0) + ' keys</span><span class="chip"><span class="st st-wired">WIRED</span>' + (c.wired || 0) + '</span>' +
+      '<span class="chip"><span class="st st-held">HELD</span>' + (c.held || 0) + '</span><span class="chip"><span class="st st-pending">PENDING</span>' + (c.pending || 0) + '</span>' +
+      '<span class="chip"><span class="st st-none">NO CONSUMER</span>' + (c.none || 0) + '</span>';
+  }
+  function load() {
+    return fetch('/api/option-system').then(function (r) { return r.json(); }).then(function (j) {
+      D = j;
+      $('banner').style.display = j.ok ? 'none' : 'block';
+      $('banner').textContent = j.ok ? '' : 'The file is INVALID — every module that reads it refuses to start until it is fixed:\n' + j.error;
+      renderChips(); renderNav(); render(); updateButtons();
+    }).catch(function (e) { $('tb').innerHTML = '<tr><td colspan="4" class="err">' + esc(e.message) + '</td></tr>'; });
+  }
+  function loadLog() {
+    return fetch('/api/option-system/changes?limit=300').then(function (r) { return r.json(); }).then(function (j) {
+      var rows = (j.changes || []).slice().reverse();
+      $('log').innerHTML = rows.length ? rows.map(function (c) {
+        return '<tr><td class="num">' + esc(String(c.at || '').replace('T', ' ').slice(0, 19)) + '</td><td>' + esc(c.who) + '</td><td class="key">' + esc(c.key) + '</td><td class="num">' + esc(JSON.stringify(c.old)) + ' → <b>' + esc(JSON.stringify(c.new)) + '</b></td></tr>';
+      }).join('') : '<tr><td colspan="4" class="muted">No change saved yet. The file holds the owner\'s defaults (docs/206).</td></tr>';
+    }).catch(function (e) { $('log').innerHTML = '<tr><td colspan="4" class="err">' + esc(e.message) + '</td></tr>'; });
+  }
+  $('save').onclick = function () {
+    var p = {}, keys = Object.keys(dirty);
+    for (var i = 0; i < keys.length; i++) { var r = parse(byKey(keys[i]), dirty[keys[i]]); if (r.err) return; p[keys[i]] = r.v; }
+    $('save').disabled = true;
+    fetch('/api/option-system', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: p, who: $('who').value || 'owner' }) })
+      .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }).catch(function () { return { s: x.status, j: { ok: false, errors: ['HTTP ' + x.status] } }; }); })
+      .then(function (x) {
+        if (x.j.ok) { dirty = {}; $('saveMsg').innerHTML = '<span class="ok">Saved ' + (x.j.changed || []).length + ' change(s). Takes effect at the next bot restart.</span>'; load(); loadLog(); }
+        else { $('saveMsg').innerHTML = '<span class="err">Not saved (' + x.s + '): ' + esc((x.j.errors || [x.j.error || x.j.reason || 'refused']).join('; ')) + '</span>'; updateButtons(); $('save').disabled = false; }
+      })
+      .catch(function (e) { $('saveMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; $('save').disabled = false; });
+  };
+  $('undo').onclick = function () { dirty = {}; $('saveMsg').innerHTML = ''; render(); updateButtons(); };
+  load(); loadLog();
+})();
+</script>
+<script src="/js/rail.js?v=20261009"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

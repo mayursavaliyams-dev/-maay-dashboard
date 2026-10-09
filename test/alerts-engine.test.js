@@ -1,0 +1,413 @@
+'use strict';
+/* @test:unit @test:integration — alerts-engine (docs/200): the 24 alert types, the measured
+   probability gate (n < 30 → "Prob n/a", no P1 candidate), 15-min dedupe with upgrade
+   re-alert, quiet mode, LOTTERY mute, NOT WIRED refusal, and the chart deep link that opens at
+   the exact candle. No network: every live input is a fixture. Everything written goes to a
+   temp directory. */
+const assert = require('assert'); const fs = require('fs'); const os = require('os'); const path = require('path'); const zlib = require('zlib');
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m); };
+const AE = require('../alerts-engine.js');
+const prob = require('../alerts-prob.js');
+const { AlertsEngine, chartLink, candleOpen, validateConfig, defaultConfig, RULES, RULE } = AE;
+
+console.log('alerts-engine\n');
+const D = '2026-10-13';                       // a Tuesday: NIFTY weekly expiry (dte 0)
+const EXP = '2026-10-27';                     // the stock monthly expiry
+const T = (hh, mm, ss = 20) => Date.parse(`${D}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}+05:30`);
+const MIN = (hh, mm) => hh * 60 + mm;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ae-test-'));
+
+/* ── fixtures on disk ───────────────────────────────────────────────────────────────────── */
+const dirs = { optCandles: path.join(tmp, 'opt-candles'), blastMin: path.join(tmp, 'blast-min'), emaCards: path.join(tmp, 'ema'), newsPanel: path.join(tmp, 'news'),
+  boardMeetings: path.join(tmp, 'board-meetings.json'), ledgers: [path.join(tmp, 'gb-trades.json')], stockOptions: path.join(tmp, 'stock-options') };
+for (const d of [dirs.optCandles, dirs.blastMin, dirs.emaCards, dirs.newsPanel]) fs.mkdirSync(d, { recursive: true });
+
+/* stock minutes: ABC 100 CE (milestone 2 → 6.1, volume burst in the 11:00–11:05 bar), S:ABC flat */
+function writeStockMinutes(uptoMin) {
+  const keys = ['S:ABC', `ABC|CE|100|${EXP}`, `ABC|PE|100|${EXP}`, `ABC|CE|110|${EXP}`];
+  let out = Buffer.alloc(0);
+  out = Buffer.concat([out, zlib.gzipSync(JSON.stringify({ keys, o: [100, 3, 3, 1], at: T(9, 15) }) + '\n')]);
+  let v = 0;
+  for (let m = MIN(9, 15); m <= uptoMin; m++) {
+    const i = m - MIN(9, 15);
+    const ce = m < MIN(9, 20) ? 3 : m < MIN(9, 25) ? 2 : Math.min(6.1, 2 + (m - MIN(9, 25)) * 0.12);
+    v += m >= MIN(11, 0) && m < MIN(11, 5) ? 1000 : 200;           // 1,000/bar normal; 5,000 in the burst bar
+    out = Buffer.concat([out, zlib.gzipSync(JSON.stringify({ m, t: T(9, 15) + i * 60e3, p: [100, +ce.toFixed(2), 3, 1], v: [null, v, 500, 100], oi: [null, 9000, 8000, 100] }) + '\n')]);
+  }
+  fs.writeFileSync(path.join(dirs.blastMin, `${D}.jsonl.gz`), out);
+}
+/* index minutes: NIFTY 25000 CE rises for two hours then breaks down (trail exit) */
+function writeIndexMinutes(uptoMin, dropAt = null) {
+  const series = { 'NIFTY|25000|CE': [], 'NIFTY|25000|PE': [] };
+  for (let m = MIN(9, 15); m <= uptoMin; m++) {
+    const ts = T(9, 15, 0) + (m - MIN(9, 15)) * 60e3;
+    let c = 10 + (m - MIN(9, 15)) * 0.05;
+    if (dropAt !== null && m >= dropAt) c = c * 0.55;
+    series['NIFTY|25000|CE'].push([ts, c, c, c, +c.toFixed(2)]);
+    series['NIFTY|25000|PE'].push([ts, 12, 12, 12, 12]);
+  }
+  fs.writeFileSync(path.join(dirs.optCandles, `${D}.json`), JSON.stringify({ date: D, savedAt: Date.now(), series }));
+}
+writeStockMinutes(MIN(11, 5)); writeIndexMinutes(MIN(10, 10));
+
+/* ── the engine ─────────────────────────────────────────────────────────────────────────── */
+const sentTg = [], sentInbox = [];
+let clock = T(10, 0);
+function engine(extra = {}) {
+  const dir = fs.mkdtempSync(path.join(tmp, 'eng-'));
+  return new AlertsEngine({ now: () => clock, dir, configFile: path.join(dir, 'alerts.json'), dirs, noBuild: true,
+    telegram: { send: (t, o) => { sentTg.push({ t, o }); return { queued: true }; }, status: () => ({ enabled: true }) },
+    inbox: { send: async (x) => { sentInbox.push(x); return { delivered: true }; } },
+    lotOf: () => 100, foSymbols: () => ['ABC'], ...extra });
+}
+function ctxAt(E, t, extra = {}) {
+  clock = t; const m = new Date(t + 5.5 * 3600e3); const mi = m.getUTCHours() * 60 + m.getUTCMinutes();
+  if (E.day !== D) E._resetDay(D);
+  return { t, day: D, m: mi, chains: {}, stock: null, index: null, cards: [], news: [], positions: null, trades: null, ban: null, candles: {}, oiU: null, health: {}, blast: null, ...extra };
+}
+const fire = (E, ctx) => E.runRules(ctx).map((c) => E.emit(c, ctx.t)).filter(Boolean);
+const chain = (t, { spot = 24995, ceOi = 1e6, peOi = 8e5, ceWall = 25000, atmIv = 12, legIv = 20, ltp = 10.5, vol = 1e5 } = {}) => ({
+  inst: 'NIFTY', at: t, spot, atm: 25000, rows: [24900, 24950, 25000, 25050, 25100].map((k) => ({
+    strike: k,
+    ce: { ltp: k === 25000 ? ltp : 1, oi: k === ceWall ? ceOi : 2e5, volume: vol, iv: k === 25000 ? legIv : atmIv },   // only 25000 CE sits in the 5-15 ATM bucket
+    pe: { ltp: k === 25000 ? 30 : 1, oi: k === 24900 ? peOi : 1e5, volume: vol, iv: atmIv } })) });
+const fired = (list, rule) => list.filter((a) => a.rule === rule);
+
+/* ════ 1. the chart deep link opens at the exact candle ════════════════════════════════════ */
+{
+  const t = T(10, 7, 31);
+  const u = chartLink({ sym: 'NIFTY', type: 'CE', strike: 25000, expiry: D, tf: 5, at: t });
+  const q = new URLSearchParams(u.split('?')[1]);
+  ok(u.startsWith('/chart-any.html?') && q.get('inst') === 'NIFTY' && q.get('type') === 'CE' && q.get('strike') === '25000' && q.get('expiry') === D, `index option link names the contract: ${u}`);
+  ok(q.get('tf') === '5' && Number(q.get('at')) === T(10, 5, 0) / 1000, 'tf=5 and at = the 10:05 candle open (epoch seconds), the candle 10:07:31 belongs to');
+  ok(Number(new URLSearchParams(chartLink({ sym: 'NIFTY', tf: 60, at: T(10, 20) }).split('?')[1]).get('at')) === T(10, 15, 0) / 1000, '1-hour candles are anchored at 09:15 like /api/chart/candles (10:20 → the 10:15 bar)');
+  ok(Number(new URLSearchParams(chartLink({ sym: 'NIFTY', tf: 15, at: T(9, 29, 59) }).split('?')[1]).get('at')) === T(9, 15, 0) / 1000, '15-min: 09:29:59 is still the 09:15 candle');
+  const s = chartLink({ sym: 'abc', type: 'PE', strike: 100, expiry: EXP, tf: 7, at: T(11, 0) });
+  ok(/\?q=ABC&/.test(s) && /tf=5/.test(s), 'a stock uses ?q= (links.js convention) and an unsupported tf falls back to 5');
+  ok(candleOpen(T(15, 45), 5) === T(15, 25, 0), 'a time after the close maps to the last candle of the session');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'chart-any.html'), 'utf8');
+  ok(/p\.get\('tf'\)/.test(page) && /p\.get\('at'\)/.test(page) && /setMarkers/.test(page) && /setVisibleLogicalRange/.test(page) && /__agChartFocus/.test(page),
+    'chart-any.html reads tf and at, marks the candle and scrolls to it');
+}
+
+/* ════ 2. settings validation ═════════════════════════════════════════════════════════════ */
+{
+  ok(validateConfig(defaultConfig()).ok, 'the defaults validate');
+  const d = defaultConfig();
+  ok(d.muteLottery === true && d.rules.lottery.on === true, 'LOTTERY is muted by default (logged, not delivered)');
+  ok(d.rules.oiPriceMismatch.on === true && d.rules.oiPriceMismatch.minStrength === 7, 'rule 7 (OI–price mismatch) is wired and ON by default at strength ≥ 7 (owner spec)');
+  ok(validateConfig({ rules: { oiPriceMismatch: { on: true, minStrength: 8 } } }).ok && !validateConfig({ rules: { oiPriceMismatch: { minStrength: 11 } } }).ok && !validateConfig({ rules: { oiPriceMismatch: { minHist: 5 } } }).ok, 'rule 7 can be switched on and edited; strength outside 1…10 and a baseline under 10 samples are refused');
+  ok(RULES.every((r) => r.wired !== 'NOT WIRED' || r.reason), 'a NOT WIRED rule (none left today) would still need its reason');
+  ok(!validateConfig({ prob: { minN: 10 } }).ok, 'the n ≥ 30 honesty floor cannot be lowered');
+  ok(!validateConfig({ rules: { cand2x: { prob: 0.2 } } }).ok, 'the 2X candidate threshold cannot be loosened below 0.30');
+  ok(!validateConfig({ quiet: 'yes' }).ok && !validateConfig({ rules: { ivSpike: { points: 'x' } } }).ok, 'wrong types are refused, not coerced');
+  const v = validateConfig({ quiet: true, channels: { telegramPriorities: ['P1', 'P3'] }, rules: { milestone: { levels: [3, 2, 5] } } });
+  ok(v.ok && v.config.quiet && v.config.channels.telegramPriorities.join() === 'P1,P3' && v.config.rules.milestone.levels.join() === '2,3,5', 'valid edits are kept (levels sorted)');
+  const E = engine(); const r = E.saveConfig({ ...E.cfg, budgetRs: 30000 });
+  ok(r.ok && JSON.parse(fs.readFileSync(E.configFile, 'utf8')).budgetRs === 30000, 'saveConfig writes the validated file (a key config/alerts.json owns)');
+  const r2 = E.saveConfig({ ...E.cfg, dedupeMin: 20 });
+  ok(!r2.ok && r2.errors.join().includes('dedupeMin is set by config/option-system.json alerts.dedupe_min'), 'a key option-system owns is refused here with where to change it (docs/206 §5)');
+  ok(E.cfg.dedupeMin === 15 && E.cfg.channels.telegram === false && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 31 && E.settings().ruleCount === RULES.length,
+    'option-system wins: dedupe 15, telegram off, daily loss ₹10,000 (owner); settings() lists the 31 applied values and the real rule count');
+  ok(RULES.length === 26 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207)');
+  ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
+  ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
+}
+
+/* ════ 3. the measured probability gate ═══════════════════════════════════════════════════ */
+function tableFor(E, ctx, cell) {
+  const c = E.contracts(ctx).find((x) => x.sym === 'NIFTY' && x.type === 'CE' && x.strike === 25000);
+  const key = prob.bucketOf(E._features(c, ctx));
+  return { key, table: { builtAt: new Date().toISOString(), window: { INDEX: { from: '2026-09-15', to: '2026-10-08', sessions: 18 }, STOCK: { from: '2026-10-05', to: '2026-10-08', sessions: 3 }, indexFrom: '2026-09-15' }, cases: {}, cells: { [key]: cell } } };
+}
+const cell = (n, h2, h5, h25 = 0, clusters = 12) => ({ n, days: 9, clusters, endAvg: 0.4, hits: { 1.5: h2, 2: h2, 3: h5, 5: h5, 10: h25, 25: h25 } });
+{
+  const E = engine();
+  const ctx = ctxAt(E, T(10, 0), { chains: { NIFTY: chain(T(10, 0)) } });
+  const { key, table } = tableFor(E, ctx, cell(29, 20, 1));
+  ok(/^INDEX\|5-15\|09:15-10:30\|0\|/.test(key), `the live contract lands in its bucket: ${key}`);
+  E.table = table;
+  let a = fired(fire(E, ctx), 'cand2x');
+  ok(a.length === 0, 'n = 29 (< 30): the 2X candidate does NOT fire even at P = 0.69');
+  ok(E.unmeasuredView().some((u) => u.bucket === key && /n=29/.test(u.reason)), 'and the contract is recorded as unmeasured, with its n');
+  const lk = prob.lookup(table, E._features(E.contracts(ctx).find((x) => x.strike === 25000 && x.type === 'CE'), ctx));
+  ok(!lk.measured && /Prob n\/a \(n=29/.test(AE.formatMessage({ priority: 'P1', tag: 'INDEX', title: 't', contract: { sym: 'NIFTY' }, fields: { prob: lk, probK: 2 } })), 'the message says "Prob n/a (n=29)"');
+  E.table.cells[key] = cell(40, 14, 1, 0, 3);
+  ok(fired(fire(E, ctxAt(E, T(10, 1), { chains: { NIFTY: chain(T(10, 1)) } })), 'cand2x').length === 0, 'n = 40 but only 3 underlying-days (< 5): still unmeasured');
+}
+
+/* ════ 4. 2X → 5X upgrade re-alerts inside 15 min; then nothing repeats ═══════════════════ */
+{
+  const E = engine();
+  const ctx = ctxAt(E, T(10, 0), { chains: { NIFTY: chain(T(10, 0)) } });
+  const { key, table } = tableFor(E, ctx, cell(40, 14, 2));        // P2 0.35, P5 0.05
+  E.table = table;
+  const a1 = fired(fire(E, ctx), 'cand2x');
+  ok(a1.length === 1 && a1[0].priority === 'P1' && a1[0].tag === 'INDEX', '2X candidate fires: P1, tagged [INDEX]');
+  const txt = a1[0].text;
+  ok(/^\[P1\]\[INDEX\] NIFTY 25000 CE \(exp 13-Oct\) — 2X candidate/.test(txt), 'message line 1 in the owner\'s format');
+  ok(/Premium ₹10\.50 \| Potential \d+X \| Prob 0\.35 \(n=40, 9 sessions\) \| Score n\/a \| Side CALL/.test(txt), 'line 2: premium, potential, measured prob with n and sessions, side');
+  ok(/Lots for ₹25,000: 36 \| Zero risk ₹24,570/.test(txt) && /Chart: http:\/\/localhost:3000\/chart-any\.html\?inst=NIFTY&type=CE&strike=25000/.test(txt), 'line 3: lots for the budget, the amount at risk, the chart link');
+  ok(/[઀-૿]/.test(txt.split('\n')[3]), 'the explanation line is Gujarati');
+  /* was "delivered to Telegram (stub)": since 2026-10-09 config/option-system.json alerts.telegram = false (owner) wins,
+     so the inbox is the delivery channel and the Telegram stub must stay silent */
+  ok(sentInbox.some((x) => x.body === txt) && !sentTg.some((x) => x.t === txt), 'delivered to the inbox; not to Telegram (option-system alerts.telegram = false)');
+  ok(fired(fire(E, ctxAt(E, T(10, 2), { chains: { NIFTY: chain(T(10, 2)) } })), 'cand2x').length === 0, 'the same 2X candidate does not repeat');
+  E.table.cells[key] = cell(40, 14, 5);                           // P5 0.125 → 5X
+  const a2 = fired(fire(E, ctxAt(E, T(10, 5), { chains: { NIFTY: chain(T(10, 5)) } })), 'cand5x');
+  ok(a2.length === 1 && a2[0].upgrade === true && /UPGRADE/.test(a2[0].text), '5 minutes later the 5X candidate RE-ALERTS as an upgrade');
+  ok(fired(fire(E, ctxAt(E, T(10, 7), { chains: { NIFTY: chain(T(10, 7)) } })), 'cand5x').length === 0, 'and does not repeat itself');
+}
+
+/* ════ 5. dedupe (same type + contract, 15 min) and quiet mode ════════════════════════════ */
+{
+  const E = engine();
+  ctxAt(E, T(11, 0));
+  const c = { rule: 'ivSpike', subject: 'NIFTY', tag: 'INDEX', title: 'IV spike', fields: { iv: '12 → 15' } };
+  ok(!!E.emit(c, T(11, 0)), 'first IV spike fires');
+  ok(E.emit(c, T(11, 10)) === null, 'the same type + subject 10 min later is suppressed');
+  ok(!!E.emit(c, T(11, 16)), '16 min later it may fire again');
+  E.cfg.quiet = true; const before = sentInbox.length;   // counted on the inbox: Telegram is off (option-system alerts.telegram)
+  const q2 = E.emit({ ...c, subject: 'BANKNIFTY' }, T(11, 20));
+  ok(q2 && /quiet/.test(q2.held) && q2.sound === 'none' && sentInbox.length === before, 'quiet mode: a P2 alert is logged, not delivered, no sound');
+  const q1 = E.emit({ rule: 'milestone', contract: { sym: 'ABC', type: 'CE', strike: 100, expiry: EXP }, level: 3, title: '3X from day low', fields: {} }, T(11, 21));
+  ok(q1 && !q1.held && q1.sound === 'loud' && sentInbox.length === before + 1, 'quiet mode: P1 is still delivered, loud');
+  E.cfg.quiet = false;
+  const lot = E.emit({ rule: 'lottery', contract: { sym: 'NIFTY', type: 'PE', strike: 24000, expiry: D }, level: 3, title: '25X LOTTERY', fields: { side: 'PUT' } }, T(11, 22));
+  ok(lot && /muted/.test(lot.held) && lot.fields.side === 'LOTTERY (no side)', 'LOTTERY: logged as muted, and never carries a CALL/PUT side');
+  const mm1 = E.emit({ rule: 'oiPriceMismatch', subject: 'ABC T1', level: 7, fields: {} }, T(11, 23));
+  ok(!!mm1 && mm1.priority === 'P2' && E.emit({ rule: 'oiPriceMismatch', subject: 'ABC T1', level: 7, fields: {} }, T(11, 30)) === null && !!E.emit({ rule: 'oiPriceMismatch', subject: 'ABC T2', level: 7, fields: {} }, T(11, 30)), 'rule 7 alerts are P2 and deduped per symbol + type for 15 min (another type of the same symbol still fires)');
+  const log = E.readLog(D);
+  ok(log.length === E.alerts.length && log.every((a) => a.id && a.priority && a.tag), `every alert is persisted to alerts-${D}.jsonl (${log.length})`);
+  const E2 = engine({ dir: E.dir, configFile: E.configFile }); E2._resetDay(D);
+  ok(E2.emit(c, T(11, 25)) === null, 'after a restart the 15-min dedupe is restored from the log');
+}
+
+/* ════ 6. every wired alert type fires once on a fixture ══════════════════════════════════ */
+const firedRules = new Set();
+const note = (list) => { for (const a of list) firedRules.add(a.rule); return list; };
+{
+  // 1, 2, 12 — candidates and lottery (one contract, three buckets of evidence)
+  const E = engine();
+  const ctx = ctxAt(E, T(10, 0), { chains: { NIFTY: chain(T(10, 0)) } });
+  const { table } = tableFor(E, ctx, cell(40, 14, 5, 1));
+  E.table = table;
+  const L = note(fire(E, ctx));
+  ok(fired(L, 'cand5x').length === 1 && fired(L, 'lottery').length === 1, 'rule 2 (5X candidate) and rule 12 (25X LOTTERY, muted) fire');
+  ok(fired(note(fire(engine({ probTable: tableFor(E, ctx, cell(40, 14, 2)).table }), ctx)), 'cand2x').length === 1, 'rule 1 (2X candidate) fires');
+}
+{
+  // 3 milestone + 9 volume burst — stock minute record
+  const E = engine();
+  const ctx = ctxAt(E, T(11, 5));
+  ctx.stock = E.readStockMinutes(D);
+  ok(ctx.stock.c.size === 4 && ctx.stock.lastM === MIN(11, 5), 'the gzip minute record is read incrementally (4 keys, last minute 11:05)');
+  const L = note(fire(E, ctx));
+  const ms = fired(L, 'milestone');
+  ok(ms.length === 1 && /3X from day low/.test(ms[0].title) && /Day low ₹2\.00 at 09:20/.test(ms[0].text) && /in \d+ min/.test(ms[0].text), `rule 3: milestone 3X from the day low with the minutes taken (${ms[0] && ms[0].title})`);
+  const vb = fired(L, 'volBurst');
+  ok(vb.length === 1 && /5-min volume 5000 = 5\.0×/.test(vb[0].text) && /at=/.test(vb[0].chart), 'rule 9: the 11:00–11:05 bar traded 5× its 20-bar average');
+  writeStockMinutes(MIN(11, 7));
+  const S2 = E.readStockMinutes(D);
+  ok(S2.lastM === MIN(11, 7), 'appended minutes are picked up from the byte offset');
+}
+{
+  // 4 OI wall squeeze, 8 IV spike, 10 wall shift — index chain history
+  const E = engine();
+  const c5 = { ok: true, candles: Array.from({ length: 40 }, (_, i) => { const t = T(9, 15, 0) + i * 5 * 60e3 - 86400e3; return [t, 25000, 25020, 24980, 25000]; }) };
+  fire(E, ctxAt(E, T(9, 45), { chains: { NIFTY: chain(T(9, 45), { ceOi: 1e6, atmIv: 12, legIv: 12 }) }, candles: { tf5: { NIFTY: c5 } } }));
+  fire(E, ctxAt(E, T(9, 59), { chains: { NIFTY: chain(T(9, 59), { ceOi: 1.4e6, ceWall: 25100, atmIv: 13, legIv: 13 }) }, candles: { tf5: { NIFTY: c5 } } }));
+  const L = note(fire(E, ctxAt(E, T(10, 0), { chains: { NIFTY: chain(T(10, 0), { spot: 25090, ceOi: 1.3e6, ceWall: 25100, atmIv: 15.5, legIv: 15.5 }) }, candles: { tf5: { NIFTY: c5 } } })));
+  ok(fired(L, 'ivSpike').length === 1 && /12\.0 → 15\.5/.test(fired(L, 'ivSpike')[0].text), 'rule 8: ATM IV +3.5 points in 15 min');
+  ok(fired(L, 'oiWallShift').length === 1 && /CE 25000 → 25100/.test(fired(L, 'oiWallShift')[0].text), 'rule 10: the CE wall moved two strikes (step 50) and held for two polls');
+  const E2 = engine();
+  fire(E2, ctxAt(E2, T(9, 45), { chains: { NIFTY: chain(T(9, 45), { ceOi: 1e6 }) }, candles: { tf5: { NIFTY: c5 } } }));
+  const L2 = note(fire(E2, ctxAt(E2, T(10, 0), { chains: { NIFTY: chain(T(10, 0), { spot: 24990, ceOi: 9e5 }) }, candles: { tf5: { NIFTY: c5 } } })));
+  ok(fired(L2, 'oiWallSqueeze').length === 1 && /unwinding −10\.0%/.test(fired(L2, 'oiWallSqueeze')[0].text), 'rule 4: spot 10 pts from the 25000 CE wall (ATR 40) while its OI fell 10%');
+}
+{
+  // 7 OI–price mismatch — two index chain polls 15 min apart against a fixture baseline
+  const E = engine();
+  const mmChain = (t, spot, ceMul) => ({ inst: 'NIFTY', at: t, spot, atm: 25000, rows: Array.from({ length: 13 }, (_, i) => 24800 + i * 50).map((k) => ({ strike: k, ce: { ltp: 5, oi: k >= 25000 ? 1e5 * ceMul : 1e5, volume: 10 }, pe: { ltp: 5, oi: 1e5, volume: 10 } })) });
+  const S0 = { dP: 0.05, dCEz: 1, dPEz: 1, dOI: 0.5, dPCR: 0.005, dMP: 0, dCEW: 0, dPEW: 0 };
+  for (let i = 0; i < 30; i++) for (const [m, s] of Object.entries(S0)) E.mm.addSample('chain', 'NIFTY', m, T(9, 0) - (30 - i) * 15 * 60e3, i % 2 ? s : -s);
+  fire(E, ctxAt(E, T(10, 0), { chains: { NIFTY: mmChain(T(10, 0), 24990, 1) } }));
+  const L = note(fire(E, ctxAt(E, T(10, 15), { chains: { NIFTY: mmChain(T(10, 15), 25115, 1.2) } })));
+  const mm = fired(L, 'oiPriceMismatch');
+  ok(mm.some((a) => a.title === 'T1 CALL writing into a rally — strength 10/10 [unmeasured]' && a.tag === 'INDEX' && a.text.includes('Window 15 min 10:00→10:15')), `rule 7: price +0.5% with CALL OI above spot +20% in 15 min → T1, strength 10, unmeasured (${mm.map((a) => a.title).join('; ')})`);
+  ok(mm.every((a) => a.fields.side === 'n/a (descriptive)' && /DESCRIPTIVE/.test(a.text) && /[઀-૿]/.test(a.gu)), 'rule 7 alerts carry no CALL/PUT side, say DESCRIPTIVE, and explain in Gujarati');
+  ok(fs.readFileSync(path.join(E.dir, `mismatch-outcomes-${D}.jsonl`), 'utf8').split(/\r?\n/).filter(Boolean).filter((l) => JSON.parse(l).kind === 'alert').length === mm.length, 'every rule-7 detection is logged to mismatch-outcomes-<day>.jsonl for the forward scorecard');
+}
+{
+  // 25 heavy writing, 26 writers covering — NIFTY chain polls 09:15 → 10:39 into the engine's writing-flow
+  const E = engine();
+  const ks = [24800, 24850, 24900, 24950, 25000, 25050, 25100, 25150, 25200];
+  const poll = (m) => {
+    const i = m - MIN(9, 15), jump = m >= MIN(10, 36) ? 1 : 0;            // the 10:35–10:40 candle carries the move
+    const spot = 25000 + (m % 2 ? 15 : -15);                               // ±15 every minute → ATR ≈ 30-40
+    return { inst: 'NIFTY', at: T(Math.floor(m / 60), m % 60), spot, atm: 25000, rows: ks.map((k) => {
+      let ceOi = 1e6 + 1300 * i, peOi = 1e6 + 1300 * i, ceLtp = 50, peLtp = 50;   // 100 contracts (lot 65) per 5 min: under the 2% floor
+      if (k === 25100 && jump) { ceOi += 52000; ceLtp = 46; }                      // +800 contracts, premium −8%: CALL writing, 8× its usual
+      if (k === 25000 && jump) { ceOi -= 52000; ceLtp = 56; }                      // −800 contracts, premium +12% at the money: CALL writers covering
+      return { strike: k, ce: { ltp: ceLtp, oi: ceOi, volume: 10 }, pe: { ltp: peLtp, oi: peOi, volume: 10 } };
+    }) };
+  };
+  for (let m = MIN(9, 15); m < MIN(10, 40); m++) E.wf.ingestChain('NIFTY', poll(m));
+  const L = note(fire(E, ctxAt(E, T(10, 40), { chains: { NIFTY: poll(MIN(10, 40)) } })));
+  const hw = fired(L, 'heavyWriting'), wc = fired(L, 'writersCovering');
+  ok(hw.length === 1 && hw[0].title === 'Heavy CALL writing at 25100 — strength 10/10 [unmeasured]' && hw[0].priority === 'P2' && hw[0].tag === 'INDEX', `rule 25: CE 25100 OI +800 contracts with the premium down on the 10:35–10:40 candle → P2 heavy CALL writing (${hw.map((a) => a.title).join('; ')})`);
+  ok(wc.length === 1 && /^CALL writers covering near spot 25000/.test(wc[0].title) && wc[0].priority === 'P1' && /ATR from spot/.test(wc[0].text), `rule 26: CE 25000 OI −800 with the premium up, 15 pts from spot → P1 writers covering (${wc.map((a) => a.title).join('; ')})`);
+  ok([...hw, ...wc].every((a) => a.fields.side === 'n/a (descriptive)' && /DESCRIPTIVE — estimated from OI \+ premium/.test(a.text) && /overlays=writing/.test(a.chart) && /[઀-૿]/.test(a.gu)), 'both are descriptive, carry no side, link to the chart with the writing overlays, explain in Gujarati');
+  const outs = fs.readFileSync(path.join(E.dir, 'writing-flow', `outcomes-${D}.jsonl`), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  ok(outs.filter((r) => r.kind === 'alert').length === 2 && outs.find((r) => r.cls === 'CW').expect === -1 && outs.find((r) => r.cls === 'CSC').expect === 1, 'each detection is logged for the forward outcome scorecard (CW expects down, CSC up)');
+  ok(E.status().writingFlow && E.status().writingFlow.indexSymbols.includes('NIFTY'), 'status() reports the writing-flow state');
+}
+{
+  // 5 silent build-up — NSE OI spurts
+  const E = engine();
+  const U = (oi, px, at) => ({ ok: true, at, map: new Map([['ABC', { symbol: 'ABC', latestOI: oi, underlyingValue: px }]]) });
+  fire(E, ctxAt(E, T(10, 0), { oiU: U(1000, 100, 'a') }));
+  const L = note(fire(E, ctxAt(E, T(10, 16), { oiU: U(1050, 100.1, 'b') })));
+  ok(fired(L, 'silentBuildup').length === 1 && /OI \+5\.0%/.test(fired(L, 'silentBuildup')[0].text) && fired(L, 'silentBuildup')[0].tag === 'STOCK', 'rule 5: OI +5% in 16 min with the price flat, tagged [STOCK]');
+}
+{
+  // 6 EMA cards — read from the scanner's jsonl, defensively
+  const E = engine();
+  const barT = T(10, 0, 0), card = (o) => JSON.stringify({ symbol: 'ABC', kind: 'equity', tf: 5, day: D, barT, barEnd: barT + 5 * 60e3, close: 101, cross: 'UP', leg: 'CE', state: 'ELIGIBLE', blockedBy: [], score: 85, pick: { strike: 100, expiry: EXP, lot: 100, ltp: 3.2 }, ...o });
+  fs.writeFileSync(path.join(dirs.emaCards, `cards-${D}.jsonl`), [card({}), card({ symbol: 'LOW', score: 70 }), card({ symbol: 'BLK', state: 'BLOCKED', blockedBy: ['foBan'] }), card({ symbol: 'OLD', replay: true }), '{broken json', ''].join('\n'));
+  const R = E.readJsonlTail(path.join(dirs.emaCards, `cards-${D}.jsonl`), '_cardsOff');
+  const L = note(fire(E, ctxAt(E, T(10, 6), { cards: R.rows })));
+  const em = fired(L, 'emaCross');
+  ok(em.length === 1 && em[0].contract.sym === 'ABC' && /8\.5\/10/.test(em[0].text) && em[0].priority === 'P2', 'rule 6: only the ELIGIBLE, unblocked, fresh, score-85 card fires (as 8.5/10); score 70, blocked, replayed and broken lines do not');
+  ok(new URLSearchParams(em[0].chart.split('?')[1]).get('at') === String(barT / 1000), 'and its chart link opens at the crossing bar');
+}
+{
+  // 11 squeeze breakout, 21 index trend — candles
+  const E = engine();
+  const bars = []; let t0 = T(9, 15, 0) - 2 * 86400e3;
+  for (let i = 0; i < 130; i++) { const c = i < 100 ? 25000 + (i % 2 ? 40 : -40) : 25000 + (i % 2 ? 1 : -1); bars.push([t0 + i * 5 * 60e3, c, c + 2, c - 2, c]); }
+  const lastT = T(9, 55, 0); bars.push([lastT, 25000, 25060, 25000, 25050]);
+  const tf15 = { ok: true, ema9: [[T(9, 30, 0), 24990], [T(9, 45, 0), 25010], [T(10, 0, 0), 25020]], ema21: [[T(9, 30, 0), 25000], [T(9, 45, 0), 25000], [T(10, 0, 0), 25000]] };
+  const L = note(fire(E, ctxAt(E, T(10, 1), { candles: { tf5: { NIFTY: { ok: true, candles: bars } }, tf15: { NIFTY: tf15 } } })));
+  const sq = fired(L, 'squeezeBreakout');
+  ok(sq.length === 1 && /UP/.test(sq[0].title) && new URLSearchParams(sq[0].chart.split('?')[1]).get('at') === String(lastT / 1000), 'rule 11: a tight band, then a 5-min close above it — linked to that candle');
+  const tr = fired(L, 'indexTrend');
+  ok(tr.length === 1 && /trend UP/.test(tr[0].title) && /tf=15/.test(tr[0].chart), 'rule 21: 15-min EMA9 crossed above EMA21 on the last CLOSED bar (the 10:00 bar is still open)');
+}
+{
+  // 13, 14, 15, 16 — an open paper position on NIFTY 25000 CE
+  const pos = (entry) => ({ ok: true, positions: [{ engine: 'test-engine', inst: 'NIFTY', structure: 'LONG_OPTION', legs: [{ side: 'BUY_CE', type: 'CE', strike: 25000, px: entry, ltp: null }], entryAt: `${D}T04:00:00Z` }] });
+  const E = engine();
+  writeIndexMinutes(MIN(11, 5));
+  let ctx = ctxAt(E, T(11, 5), { chains: { NIFTY: chain(T(11, 5), { ltp: 14.5, legIv: 20 }) }, positions: pos(10) });
+  ctx.index = E.readIndexMinutes(D);
+  let L = note(fire(E, ctx));
+  ok(fired(L, 'posPremium').length === 1 && /book 50%/.test(fired(L, 'posPremium')[0].title) && fired(L, 'posPremium')[0].priority === 'P3' && fired(L, 'posPremium')[0].sound === 'beep', 'rule 13: +45% → "book 50%", P3 with a short beep');
+  writeIndexMinutes(MIN(11, 10), MIN(11, 5));
+  ctx = ctxAt(E, T(11, 10), { chains: { NIFTY: chain(T(11, 10), { ltp: 6.9, legIv: 16 }) }, positions: pos(10) });
+  ctx.index = E.readIndexMinutes(D);
+  L = note(fire(E, ctx));
+  ok(fired(L, 'posPremium').some((a) => /SL -30%/.test(a.title)), 'rule 13: −31% → SL (an upgrade of the earlier +45% alert, so it is not held back by the 15-min dedupe)');
+  ok(fired(L, 'trailExit').length === 1 && /EMA21|Supertrend/.test(fired(L, 'trailExit')[0].title), 'rule 14: the 5-min close fell through EMA21 of the leg\'s premium');
+  ok(fired(L, 'ivCrush').length === 1 && /20\.0 → 16\.0/.test(fired(L, 'ivCrush')[0].text), 'rule 15: leg IV 20 → 16 while held');
+  L = note(fire(E, ctxAt(E, T(15, 0), { positions: pos(10) })));
+  ok(fired(L, 'eodReminder').length === 1 && /15:00 reminder/.test(fired(L, 'eodReminder')[0].title), 'rule 16: 15:00 reminder with a position open');
+  L = note(fire(E, ctxAt(E, T(15, 15), { positions: pos(10) })));
+  ok(fired(L, 'eodReminder').length === 1 && /15:15 square-off/.test(fired(L, 'eodReminder')[0].title), 'rule 16: 15:15 square-off');
+  ok(fired(fire(E, ctxAt(E, T(15, 16), { positions: pos(10) })), 'eodReminder').length === 0, 'each once a day');
+}
+{
+  // 17 day stop — the ledgers. The limit is the owner's risk.max_daily_loss_rs ₹10,000 (option-system, was ₹3,000):
+  // today's two losses were −1,800 / −1,500 (−₹3,300) and are now −6,000 / −5,000 (−₹11,000) so the limit is still crossed
+  fs.writeFileSync(dirs.ledgers[0], JSON.stringify([{ date: D, inst: 'NIFTY', pnl: -6000, closeMins: 600 }, { date: D, inst: 'NIFTY', pnl: -5000, closeMins: 640 }, { date: '2026-10-12', inst: 'NIFTY', pnl: -9000 }]));
+  const E = engine();
+  const L = note(fire(E, ctxAt(E, T(11, 0), { trades: E.readTrades(D) })));
+  ok(fired(L, 'dayStop').length === 2, 'rule 17: today −₹11,000 ≥ the ₹10,000 limit, and 2 consecutive losses (yesterday\'s loss not counted)');
+  fs.writeFileSync(dirs.ledgers[0], JSON.stringify([{ date: D, inst: 'NIFTY', pnl: -1800, closeMins: 600 }, { date: D, inst: 'NIFTY', pnl: 500, closeMins: 640 }]));
+  const E2 = engine();
+  ok(fired(note(fire(E2, ctxAt(E2, T(11, 0), { trades: E2.readTrades(D) }))), 'dayStop').length === 0, 'rule 17: −₹1,300 net is under the ₹10,000 limit and no 2 consecutive losses → no stop');
+}
+{
+  // 18 news, 19 events, 20 ban, 22 expiry — the morning
+  fs.writeFileSync(path.join(dirs.newsPanel, `${D}.jsonl`), [JSON.stringify({ id: 'n1', at: T(8, 50), title: 'ABC wins order', symbols: ['ABC'], score: 8, sign: '+', side: 'CALL', srcName: 'NSE' }), JSON.stringify({ id: 'n2', title: 'small', score: 4 })].join('\n') + '\n');
+  fs.writeFileSync(dirs.boardMeetings, JSON.stringify([{ sym: 'ABC', meetingDate: '2026-10-14', purpose: 'Financial Results', isResults: true }, { sym: 'NOTFO', meetingDate: '2026-10-14', isResults: true }, { sym: 'ABC', meetingDate: '2026-11-30', isResults: true }]));
+  const E = engine({ banList: async () => ({ ok: true, tradeDate: '13-OCT-2026', symbols: ['XYZ'], entered: ['XYZ'], exited: [] }), fetch: async () => { throw new Error('no live API in tests'); } });
+  clock = T(9, 0);
+  E.tick(T(9, 0)).then((L) => {
+    note(L);
+    ok(fired(L, 'news').length === 1 && fired(L, 'news')[0].priority === 'P4' && /silent/.test(fired(L, 'news')[0].held), 'rule 18: the score-8 news row is logged silently (P4); the score-4 row is not');
+    ok(fired(L, 'events').length === 1 && fired(L, 'events')[0].subject === 'ABC', 'rule 19: ABC results tomorrow (F&O only; the November meeting is outside 3 days)');
+    ok(fired(L, 'banList').length === 1 && /XYZ/.test(fired(L, 'banList')[0].text), 'rule 20: XYZ entered the ban list');
+    ok(fired(L, 'expiryDay').some((a) => a.subject === 'NIFTY'), 'rule 22: 13-Oct is NIFTY expiry day');
+    ok(L.some((a) => a.rule === 'digest') && E.alerts.find((a) => a.rule === 'digest').text.startsWith('[P4][DIGEST]'), 'the 09:00 pre-open digest is written');
+    ok(E.inputs['chain:NIFTY'] === undefined && E.inputs.dataHealth && E.inputs.dataHealth.ok === false, 'an input that could not be read is recorded as not OK, not as "no alert"');
+    return systemAndSummary();
+  }).catch((e) => { console.error(e); process.exit(1); });
+}
+
+async function systemAndSummary() {
+  // 23, 24 — system
+  const E = engine();
+  const health = (refusals, live = true, stale = false) => ({ dataHealth: stale ? { status: 'STALE', lastOkAt: T(10, 50), reasons: ['no tick'] } : { status: 'HEALTHY', lastOkAt: T(10, 59) }, dataPanel: { now: { feeds: [{ name: 'Dhan feed', enabled: true, live, lastMsgAgeSec: 400 }], lanes: { data: { refusals } } } }, token: { state: 'VALID', credentials: { stored: { hoursLeft: 10 } } } });
+  fire(E, ctxAt(E, T(10, 59), { health: health(0) }));
+  const L = note(fire(E, ctxAt(E, T(11, 0), { health: health(3, false, true) })));
+  const dh = fired(L, 'dataHealth');
+  ok(dh.some((a) => /STALE 10 min/.test(a.title) && a.critical && !a.held && a.sound === 'critical'), 'rule 23: data stale 10 min in market hours is critical — delivered with the critical sound');
+  ok(dh.some((a) => /WS disconnected/.test(a.title)), 'rule 23: the WebSocket feed is down');
+  ok(fired(L, 'rateLimit').some((a) => /Rate-limit hit/.test(a.title) && a.held), 'rule 24: broker refusals 0 → 3 (not critical: logged)');
+  const E2 = engine();
+  const ctx = ctxAt(E2, T(10, 10)); ctx.stock = E2.readStockMinutes(D); ctx.stock.coverage = 0.8;
+  ok(fired(note(fire(E2, ctx)), 'rateLimit').some((a) => /Missing data 20%/.test(a.title) && a.critical), 'rule 24: 20% of the universe without a price is critical');
+
+  const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);
+  const missing = wired.filter((id) => !firedRules.has(id));
+  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 26; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
+
+  // the 15:45 summary: outcomes from the minute record
+  const E3 = engine();
+  writeStockMinutes(MIN(15, 30));
+  const ctx3 = ctxAt(E3, T(9, 40)); ctx3.stock = E3.readStockMinutes(D);
+  const a = E3.emit({ rule: 'cand2x', contract: { sym: 'ABC', type: 'CE', strike: 100, expiry: EXP }, level: 1, price: 3.0, title: '2X candidate', fields: { probK: 2, prob: { measured: true, n: 40, days: 9, prob: { 2: 0.35 } } } }, T(9, 40));
+  ok(!!a, 'a P1 alert at 09:40 on ABC 100 CE at ₹3.00');
+  clock = T(15, 46);
+  const s = E3.summary(D, { write: true });
+  const row = s.rows.find((x) => x.id === a.id);
+  ok(row && row.outcome.known && row.outcome.maxMult === 2.03 && row.outcome.minutesTo2x === 19 && row.outcome.hitSL30 === false, `summary: max 2.03X after the alert, 2X in 19 min, no −30% (${JSON.stringify(row && row.outcome)})`);
+  ok(fs.existsSync(path.join(E3.dir, `summary-${D}.json`)) && fs.readFileSync(path.join(E3.dir, 'learning.jsonl'), 'utf8').includes('"rule":"cand2x"'), 'summary file and learning log written');
+
+  // HTTP surface: mount on a throwaway express app (no timer, no build)
+  const express = require('express'); const http = require('http');
+  const app = express(); const E4 = require('../alerts-engine.mount.js').mount(app, { engine: engine(), noTimer: true, noBuild: true });
+  const srv = http.createServer(app); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const j = (u, o) => fetch(base + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
+  const st = await j('/api/alerts-engine/settings');
+  ok(st.s === 200 && st.j.rules.length === 26 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 26 types with their wiring (rule 7 PARTIAL, on)');
+  const bad = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prob: { minN: 5 } }) });
+  ok(bad.s === 400 && /minN/.test(bad.j.errors.join()), 'POST /settings refuses an invalid edit with the reason');
+  /* quiet is owned by config/option-system.json (alerts.quiet_mode_p1_only) since 2026-10-09: an edit of it here is
+     refused with where to change it; budgetRs stays config/alerts.json's own */
+  const owned = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quiet: true }) });
+  ok(owned.s === 400 && /option-system/.test(owned.j.errors.join()) && E4.cfg.quiet === false, 'POST /settings refuses a key option-system owns (quiet) and names where to change it');
+  const good = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ budgetRs: 30000 }) });
+  ok(good.s === 200 && good.j.config.budgetRs === 30000 && E4.cfg.budgetRs === 30000, 'POST /settings applies a valid edit');
+  E4._resetDay(D); E4.emit({ rule: 'ivSpike', subject: 'NIFTY', fields: {} }, T(10, 0));
+  const fd = await j(`/api/alerts-engine/feed?day=${D}&since=0`);
+  ok(fd.s === 200 && fd.j.rows.length === 1, 'GET /feed returns the day\'s alerts');
+  const got = await new Promise((resolve) => {
+    http.get(base + '/api/alerts-engine/stream', (res) => { let buf = ''; res.on('data', (c) => { buf += c; if (/data: /.test(buf)) { res.destroy(); resolve(buf); } }); setTimeout(() => E4.emit({ rule: 'ivSpike', subject: 'SENSEX', fields: {} }, T(10, 1)), 50); });
+  });
+  ok(/"subject":"SENSEX"/.test(got), 'GET /stream pushes a new alert as a Server-Sent Event');
+  srv.close();
+
+  // the page follows the shell rules
+  const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'alerts.html'), 'utf8');
+  const rail = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'rail.js'), 'utf8');
+  ok(/h: '\/alerts\.html'/.test(rail), 'the rail lists /alerts.html');
+  ok((page.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1 && /js\/fit\.js/.test(page) && /js\/rail\.js/.test(page), 'alerts.html: one data-fit region, fit.js and rail.js');
+  ok(page.indexOf('/js/links.js') < page.indexOf('<script>\n'), 'links.js is loaded before the first inline script');
+  ok(/AudioContext/.test(page) && /EventSource/.test(page) && /toast/.test(page), 'toast + WebAudio sound + live stream on the page');
+
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(`\n${n} passed`);
+}

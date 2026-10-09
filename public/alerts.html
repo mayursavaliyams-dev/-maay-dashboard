@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alerts · Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<!--
+  ALERTS — every alert the bot raises, loudest first (alerts-engine.js, docs/200).
+  Data: GET /api/alerts-engine/feed (log), /stream (Server-Sent Events, live), /settings (GET/POST),
+  /summary (outcome of every P1/P2 alert), /prob (the measured probability table).
+  Honesty: Prob beside a multiple is a MEASURED frequency with its n; "n/a" when a bucket has
+  fewer than 30 cases. 25X is LOTTERY, never a side. NOT WIRED rules are listed as such.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); } .dim{ color:var(--dim); }
+  .hd{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .hd .right{ margin-left:auto; display:flex; gap:8px; align-items:center; font-size:var(--fs-sm); color:var(--muted); }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--dim); display:inline-block; }
+  .dot.live{ background:var(--green); box-shadow:0 0 8px var(--green); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; font-size:var(--fs-sm); cursor:pointer; }
+  .btn:hover{ border-color:var(--blue); } .btn.on{ border-color:var(--blue); color:var(--blue); }
+  .btn.primary{ background:rgba(91,156,255,.16); border-color:var(--blue); }
+  .kpis{ display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; }
+  .kpi{ background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:7px 10px; min-width:0; }
+  .kpi span{ display:block; font-size:var(--fs-xs); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kpi b{ font-size:var(--fs-lg); } .kpi b.small{ font-size:var(--fs-sm); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .bar{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:var(--fs-sm); }
+  .bar select,.bar input{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 8px; font:inherit; font-size:var(--fs-sm); }
+  .pane{ display:none; } .pane.on{ display:block; }
+  table{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
+  th{ position:sticky; top:0; z-index:1; background:var(--panel2); text-align:left; padding:6px 8px; white-space:nowrap; border-bottom:1px solid var(--border2); color:var(--muted); font-weight:700; }
+  td{ padding:5px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tr.row{ cursor:pointer; } tr.row:hover td{ background:rgba(91,156,255,.05); }
+  tr.held td{ opacity:.62; }
+  tr.detail td{ background:var(--panel2); }
+  pre.msg{ margin:0; white-space:pre-wrap; font-family:var(--font-ui); font-size:var(--fs-sm); line-height:1.5; }
+  .pri{ display:inline-block; min-width:28px; text-align:center; border-radius:6px; padding:1px 6px; font-weight:800; font-size:var(--fs-xs); }
+  .P1{ background:rgba(255,84,112,.18); color:#ff8aa0; } .P2{ background:rgba(255,194,75,.16); color:var(--amber); }
+  .P3{ background:rgba(167,139,255,.18); color:var(--violet); } .P4{ background:rgba(130,145,168,.15); color:var(--muted); }
+  .P5{ background:rgba(58,208,224,.14); color:var(--cyan); }
+  .tag{ font-size:var(--fs-xs); font-weight:800; color:var(--muted); }
+  .CALL{ color:var(--green); font-weight:800; } .PUT{ color:var(--red); font-weight:800; } .LOT{ color:var(--violet); font-weight:800; }
+  .st-LIVE{ color:var(--green); font-weight:800; } .st-PARTIAL{ color:var(--amber); font-weight:800; } .st-NOT{ color:var(--red); font-weight:800; }
+  .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
+  .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 16px; margin:4px 0 10px; font-size:var(--fs-sm); }
+  .grid2 label{ display:flex; gap:8px; align-items:center; justify-content:space-between; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
+  .grid2 input[type=number],.grid2 input[type=text],td input[type=text],td input[type=number]{ background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:3px 6px; font:inherit; font-size:var(--fs-sm); width:9em; }
+  td input.wide{ width:14em; }
+  .th-kv{ display:flex; flex-wrap:wrap; gap:6px 10px; }
+  .th-kv label{ display:flex; gap:4px; align-items:center; font-size:var(--fs-xs); color:var(--muted); }
+  .note{ font-size:var(--fs-xs); color:var(--dim); line-height:1.5; margin:6px 0; }
+  .err{ color:var(--red); font-size:var(--fs-sm); } .ok{ color:var(--green); font-size:var(--fs-sm); }
+  h3{ margin:10px 0 6px; font-size:var(--fs-md); }
+  /* toasts */
+  #toasts{ position:fixed; right:14px; top:auto; bottom:14px; z-index:50; display:flex; flex-direction:column; gap:8px; width:min(460px, 92vw); pointer-events:none; }
+  .toast{ pointer-events:auto; background:var(--panel2); border:1px solid var(--border2); border-left:5px solid var(--blue); border-radius:9px; padding:9px 12px; box-shadow:0 8px 24px rgba(0,0,0,.45); font-size:var(--fs-sm); animation:tin .18s ease-out; }
+  .toast.P1{ border-left-color:var(--red); } .toast.P2{ border-left-color:var(--amber); } .toast.P3{ border-left-color:var(--violet); } .toast.P5{ border-left-color:var(--cyan); }
+  .toast b{ display:block; margin-bottom:3px; } .toast .x{ float:right; cursor:pointer; color:var(--muted); margin-left:8px; }
+  @keyframes tin{ from{ transform:translateY(-6px); opacity:0; } to{ transform:none; opacity:1; } }
+  @media (max-width:1100px){ .kpis{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media (prefers-reduced-motion:reduce){ .toast{ animation:none; } }
+  /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there
+     (tokens.css), and rem here follows the root, so text grows and no box moves. */
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+</head>
+<body>
+<div id="toasts" aria-live="polite"></div>
+<div class="wrap">
+  <div class="hd">
+    <h1>🔔 Alerts</h1>
+    <div class="sub">P1 2X / 5X candidates first and loudest · Prob = measured frequency with n · 25X = LOTTERY · alert only, no orders</div>
+    <div class="right">
+      <span><span class="dot" id="live"></span> <span id="liveTxt">connecting…</span></span>
+      <button class="btn" id="snd" title="Browsers need one click before a page may play sound">🔇 Enable sound</button>
+      <span id="mode" class="muted"></span>
+    </div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs">
+    <button class="btn on" data-tab="log">Alert log</button>
+    <button class="btn" data-tab="settings">Settings</button>
+    <button class="btn" data-tab="summary">Day summary</button>
+    <button class="btn" data-tab="prob">Probability table</button>
+    <span class="bar" id="logBar" style="margin-left:12px">
+      <select id="fPri"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
+      <select id="fTag"><option value="">INDEX + STOCK</option><option>INDEX</option><option>STOCK</option></select>
+      <select id="fRule"><option value="">All alert types</option></select>
+      <input id="fQ" placeholder="Search symbol or text" spellcheck="false">
+      <label class="muted"><input type="checkbox" id="fHeld" checked> show logged-only</label>
+      <input type="date" id="fDay" title="Day">
+    </span>
+  </div>
+  <div data-fit>
+    <section class="pane on" id="pane-log">
+      <table>
+        <thead><tr><th>Time</th><th>Pri</th><th>Tag</th><th>Alert</th><th>Contract / subject</th><th>Premium</th><th>Potential</th><th>Prob (n)</th><th>Side</th><th>Delivered</th><th>Chart</th></tr></thead>
+        <tbody id="tb"><tr><td colspan="11" class="muted">loading…</td></tr></tbody>
+      </table>
+      <div class="note" id="unm"></div>
+    </section>
+    <section class="pane" id="pane-settings">
+      <div class="bar"><button class="btn primary" id="save">Save settings</button> <span id="saveMsg"></span>
+        <span class="muted">Writes config/alerts.json. Saving from another device needs the control token (server route guard).</span></div>
+      <h3>General</h3>
+      <div class="grid2" id="gen"></div>
+      <div class="note" id="osOwned"></div>
+      <h3>Alert types (<span id="ruleCount">…</span>)</h3>
+      <table>
+        <thead><tr><th>#</th><th>Pri</th><th>Alert</th><th>Status</th><th>On</th><th>Thresholds</th><th>Uses (live input)</th></tr></thead>
+        <tbody id="rules"></tbody>
+      </table>
+      <h3>Live inputs right now</h3>
+      <table><thead><tr><th>Input</th><th>OK</th><th>Checked</th><th>Detail</th></tr></thead><tbody id="inputs"></tbody></table>
+    </section>
+    <section class="pane" id="pane-summary">
+      <div class="note" id="sumHead"></div>
+      <table><thead><tr><th>Time</th><th>Pri</th><th>Alert</th><th>Contract</th><th>Price at alert</th><th>Prob</th><th>Max after</th><th>Max at</th><th>Time to 2X</th><th>−30% hit</th><th>At close</th></tr></thead><tbody id="sum"></tbody></table>
+    </section>
+    <section class="pane" id="pane-prob">
+      <div class="note" id="probHead"></div>
+      <h3>Highest measured P(2X by close)</h3>
+      <table><thead><tr><th>Bucket (src · premium · time · sessions to expiry · moneyness)</th><th>n</th><th>Sessions</th><th>Underlying-days</th><th>P(2X)</th><th>P(5X)</th><th>P(25X)</th><th>Avg value at close</th></tr></thead><tbody id="p2"></tbody></table>
+      <h3>Highest measured P(5X by close)</h3>
+      <table><thead><tr><th>Bucket</th><th>n</th><th>Sessions</th><th>Underlying-days</th><th>P(2X)</th><th>P(5X)</th><th>P(25X)</th><th>Avg value at close</th></tr></thead><tbody id="p5"></tbody></table>
+      <h3>Any measured 25X (LOTTERY)</h3>
+      <table><thead><tr><th>Bucket</th><th>n</th><th>Sessions</th><th>Underlying-days</th><th>P(2X)</th><th>P(5X)</th><th>P(25X)</th><th>Avg value at close</th></tr></thead><tbody id="p25"></tbody></table>
+    </section>
+  </div>
+</div>
+<script src="/js/links.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = window.agLinks ? agLinks.esc : function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ALERTS = [], SETTINGS = null, LAST = 0, OPEN = {}, TAB = 'log', today = istDay();
+  function istDay() { return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10); }
+  function getJ(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }); }
+  function fx(v, d) { return v == null || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 2 : d); }
+
+  /* ── sound (WebAudio; needs one click first) ─────────────────────────────── */
+  var AC = null;
+  function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+  function tone(f, t0, dur, vol) { var a = audio(); if (!a) return; var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, a.currentTime + t0); g.gain.exponentialRampToValueAtTime(vol, a.currentTime + t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur); o.connect(g); g.connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.05); }
+  var SOUNDS = {
+    loud: function () { tone(880, 0, 0.18, 0.35); tone(1108, 0.2, 0.18, 0.35); tone(1318, 0.4, 0.3, 0.4); tone(1318, 0.8, 0.3, 0.4); },
+    normal: function () { tone(880, 0, 0.22, 0.25); },
+    beep: function () { tone(1250, 0, 0.08, 0.22); },
+    critical: function () { tone(330, 0, 0.3, 0.35); tone(330, 0.4, 0.3, 0.35); },
+  };
+  var soundOn = false;
+  $('snd').onclick = function () { soundOn = !soundOn; if (soundOn) { audio(); SOUNDS.beep(); } $('snd').textContent = soundOn ? '🔊 Sound on' : '🔇 Enable sound'; $('snd').classList.toggle('on', soundOn); };
+
+  /* ── toast ───────────────────────────────────────────────────────────────── */
+  function toast(a) {
+    var el = document.createElement('div'); el.className = 'toast ' + a.priority;
+    var lines = String(a.text || '').split('\n');
+    el.innerHTML = '<span class="x" title="Dismiss">✕</span><b>' + esc(lines[0]) + '</b><div>' + esc(lines.slice(1, 3).join(' · ')) + '</div>' + (a.chart ? '<div><a href="' + esc(a.chart) + '" target="_blank" rel="noopener">Open chart at the candle ↗</a></div>' : '');
+    el.querySelector('.x').onclick = function () { el.remove(); };
+    $('toasts').prepend(el);
+    while ($('toasts').children.length > 6) $('toasts').lastChild.remove();
+    setTimeout(function () { el.remove(); }, a.priority === 'P1' ? 30000 : 12000);
+  }
+  function arrive(a, live) {
+    if (ALERTS.some(function (x) { return x.id === a.id; })) return;
+    ALERTS.push(a); LAST = Math.max(LAST, a.at || 0);
+    if (live && !a.held) {
+      toast(a);
+      if (soundOn && a.sound && SOUNDS[a.sound]) SOUNDS[a.sound]();
+    }
+  }
+
+  /* ── log tab ─────────────────────────────────────────────────────────────── */
+  function probCell(f) {
+    if (!f || f.probK == null) return '<span class="dim">—</span>';
+    var p = f.prob;
+    if (!p || !p.measured) return '<span class="muted">n/a (n=' + esc(p ? p.n : 0) + ')</span>';
+    var v = p.prob ? p.prob[f.probK] : null;
+    return '<span class="num">' + fx(v, v < 0.01 ? 3 : 2) + '</span> <span class="dim">(n=' + esc(p.n) + ', ' + esc(p.days) + ' sess)</span>';
+  }
+  function sideCell(s) { if (!s) return '—'; var c = /CALL/.test(s) ? 'CALL' : /PUT/.test(s) ? 'PUT' : /LOTTERY/.test(s) ? 'LOT' : ''; return '<span class="' + c + '">' + esc(s) + '</span>'; }
+  function cName(a) { var c = a.contract; if (!c) return esc(a.subject || ''); var s = c.sym + (c.strike != null ? ' ' + c.strike : '') + (c.type ? ' ' + c.type : '') + (c.expiry ? ' · ' + c.expiry : ''); return esc(s) + (a.subject ? '<div class="why">' + esc(a.subject) + '</div>' : ''); }
+  function drawLog() {
+    var pri = $('fPri').value, tag = $('fTag').value, rule = $('fRule').value, q = $('fQ').value.trim().toUpperCase(), held = $('fHeld').checked;
+    var rows = ALERTS.filter(function (a) {
+      if (pri && a.priority !== pri) return false; if (tag && a.tag !== tag) return false; if (rule && a.rule !== rule) return false;
+      if (!held && a.held) return false;
+      if (q && String(a.text || '').toUpperCase().indexOf(q) < 0) return false; return true;
+    }).sort(function (a, b) { var P = { P1: 0, P2: 1, P3: 2, P4: 3, P5: 4 }; return (b.at - a.at) || (P[a.priority] - P[b.priority]); }).slice(0, 600);
+    if (!rows.length) { $('tb').innerHTML = '<tr><td colspan="11" class="muted">No alerts ' + (ALERTS.length ? 'match the filter.' : 'yet for ' + esc($('fDay').value || today) + '. Live evaluation runs 09:15–15:30 IST; the digest at 09:00, the summary at 15:45.') + '</td></tr>'; return; }
+    var h = '';
+    rows.forEach(function (a) {
+      var f = a.fields || {};
+      var dl = (a.delivered || []).map(function (d) { return '<span class="' + (d.ok ? 'ok' : 'err') + '" title="' + esc(d.why || '') + '">' + esc(d.ch) + '</span>'; }).join(' ');
+      h += '<tr class="row' + (a.held ? ' held' : '') + '" data-id="' + esc(a.id) + '">'
+        + '<td class="num">' + esc(a.hm) + '</td><td><span class="pri ' + esc(a.priority) + '">' + esc(a.priority) + '</span></td><td class="tag">' + esc(a.tag) + '</td>'
+        + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + '</div></td>'
+        + '<td>' + cName(a) + '</td><td class="num">' + (f.premium != null ? '₹' + fx(f.premium) : '—') + '</td>'
+        + '<td class="num">' + (f.potential != null ? esc(f.potential) + 'X' : '—') + '</td><td>' + probCell(f) + '</td><td>' + sideCell(f.side) + '</td>'
+        + '<td>' + (a.held ? '<span class="muted">' + esc(a.held) + '</span>' : (dl || '—')) + '</td>'
+        + '<td>' + (a.chart ? '<a href="' + esc(a.chart) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">candle ↗</a>' : '—') + '</td></tr>';
+      if (OPEN[a.id]) h += '<tr class="detail"><td colspan="11"><pre class="msg">' + esc(a.text) + '</pre></td></tr>';
+    });
+    $('tb').innerHTML = h;
+  }
+  $('tb').addEventListener('click', function (e) { var tr = e.target.closest('tr.row'); if (!tr) return; var id = tr.getAttribute('data-id'); OPEN[id] = !OPEN[id]; drawLog(); });
+  ['fPri', 'fTag', 'fRule', 'fHeld'].forEach(function (id) { $(id).addEventListener('change', drawLog); });
+  $('fQ').addEventListener('input', drawLog);
+  $('fDay').addEventListener('change', function () { ALERTS = []; LAST = 0; loadFeed(); if (TAB === 'summary') loadSummary(); });
+
+  function kpis(d) {
+    var c = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0 }; ALERTS.forEach(function (a) { if (c[a.priority] != null) c[a.priority]++; });
+    var t = d && d.probTable, w = t && t.window;
+    var um = d && d.unmeasured ? d.unmeasured.reduce(function (s, x) { return s + x.contracts; }, 0) : 0;
+    var k = [['P1 target', c.P1], ['P2 trade', c.P2], ['P3 risk & exit', c.P3], ['P4 info', c.P4], ['P5 system', c.P5],
+      ['Unmeasured contracts', um], ['Prob window INDEX', w && w.INDEX ? (w.INDEX.from || '—') + ' → ' + (w.INDEX.to || '—') + ' (' + w.INDEX.sessions + ')' : (t && t.note) || '—'],
+      ['Prob window STOCK', w && w.STOCK ? (w.STOCK.from || '—') + ' → ' + (w.STOCK.to || '—') + ' (' + w.STOCK.sessions + ')' : '—']];
+    $('kpis').innerHTML = k.map(function (x) { return '<div class="kpi"><span>' + esc(x[0]) + '</span><b class="num' + (String(x[1]).length > 8 ? ' small' : '') + '" title="' + esc(x[1]) + '">' + esc(x[1]) + '</b></div>'; }).join('');
+    var u = d && d.unmeasured ? d.unmeasured.slice(0, 6) : [];
+    $('unm').innerHTML = u.length ? '<b>Unmeasured (no P1 candidate fired — fewer than the minimum measured cases):</b> ' + u.map(function (x) { return esc(x.bucket) + ' · ' + x.contracts + ' contracts · ' + esc(x.reason) + ' · e.g. ' + esc(x.example); }).join(' &nbsp;|&nbsp; ') : '';
+  }
+  var lastFeed = null;
+  function loadFeed() {
+    var day = $('fDay').value || today;
+    return getJ('/api/alerts-engine/feed?day=' + day + '&limit=2000&since=' + (day === today ? LAST : 0)).then(function (d) {
+      lastFeed = d; (d.rows || []).forEach(function (a) { arrive(a, false); }); kpis(d); drawLog();
+      var rs = {}; ALERTS.forEach(function (a) { rs[a.rule] = a.name; });
+      var cur = $('fRule').value; $('fRule').innerHTML = '<option value="">All alert types</option>' + Object.keys(rs).map(function (r) { return '<option value="' + esc(r) + '">' + esc(rs[r]) + '</option>'; }).join(''); $('fRule').value = cur;
+    }).catch(function (e) { $('tb').innerHTML = '<tr><td colspan="11" class="err">Could not read /api/alerts-engine/feed: ' + esc(e.message) + ' — is alerts-engine mounted (docs/202-ALERTS-MOUNT.md)?</td></tr>'; });
+  }
+
+  /* ── live stream (SSE) with a polling fallback ───────────────────────────── */
+  function stream() {
+    var es; try { es = new EventSource('/api/alerts-engine/stream'); } catch (_) { return; }
+    es.onopen = function () { $('live').classList.add('live'); $('liveTxt').textContent = 'live'; };
+    es.onerror = function () { $('live').classList.remove('live'); $('liveTxt').textContent = 'reconnecting…'; };
+    es.onmessage = function (m) { try { var a = JSON.parse(m.data); if (($('fDay').value || today) === a.day) { arrive(a, true); kpis(lastFeed); drawLog(); } } catch (_) {} };
+  }
+  setInterval(function () { if (!document.hidden && ($('fDay').value || today) === today) loadFeed(); }, 30000);
+
+  /* ── settings tab ────────────────────────────────────────────────────────── */
+  function loadSettings() {
+    return getJ('/api/alerts-engine/settings').then(function (s) {
+      SETTINGS = s; var c = s.config;
+      $('mode').textContent = (c.quiet ? 'QUIET (P1 only)' : 'all priorities') + ' · LOTTERY ' + (c.muteLottery ? 'muted' : 'on') + ' · Telegram ' + (s.telegram && s.telegram.enabled ? 'on' : 'off (not configured)');
+      var g = [['quiet', 'Quiet mode (P1 only)', 'bool', c.quiet], ['muteLottery', 'Mute 25X LOTTERY', 'bool', c.muteLottery],
+        ['dedupeMin', 'Same type + contract: silent for (min)', 'num', c.dedupeMin], ['budgetRs', 'Budget for "Lots for ₹" (₹)', 'num', c.budgetRs],
+        ['maxPerTickPerRule', 'Flood guard: max per type per minute', 'num', c.maxPerTickPerRule], ['publicBaseUrl', 'Chart link base (Telegram)', 'text', c.publicBaseUrl],
+        ['channels.telegram', 'Telegram', 'bool', c.channels.telegram], ['channels.inbox', 'Bot inbox', 'bool', c.channels.inbox],
+        ['channels.toast', 'On-page toast', 'bool', c.channels.toast], ['channels.sound', 'Sound', 'bool', c.channels.sound],
+        ['channels.telegramDigest', 'Telegram: 09:00 digest + 15:45 summary', 'bool', c.channels.telegramDigest],
+        ['channels.telegramPriorities', 'Telegram priorities (comma list)', 'list', c.channels.telegramPriorities.join(',')],
+        ['prob.minN', 'Prob: minimum cases n (≥ 30)', 'num', c.prob.minN], ['prob.minClusters', 'Prob: minimum underlying-days', 'num', c.prob.minClusters],
+        ['prob.potentialProb', 'Potential X = multiple reached by at least this share', 'num', c.prob.potentialProb], ['prob.indexFrom', 'Prob: index data trusted from', 'text', c.prob.indexFrom],
+        ['schedule.digestAt', 'Pre-open digest at', 'text', c.schedule.digestAt], ['schedule.summaryAt', 'Day summary at', 'text', c.schedule.summaryAt]];
+      $('gen').innerHTML = g.map(function (x) {
+        var inp = x[2] === 'bool' ? '<input type="checkbox" data-k="' + x[0] + '" data-t="bool"' + (x[3] ? ' checked' : '') + '>'
+          : '<input type="' + (x[2] === 'num' ? 'number' : 'text') + '" step="any" data-k="' + x[0] + '" data-t="' + x[2] + '" value="' + esc(x[3]) + '">';
+        return '<label><span>' + esc(x[1]) + '</span>' + inp + '</label>';
+      }).join('');
+      $('rules').innerHTML = s.rules.map(function (r) {
+        var cfg = c.rules[r.id] || {};
+        var th = Object.keys(r.defaults || {}).map(function (k) {
+          var v = cfg[k], t = Array.isArray(v) ? 'list' : typeof v === 'number' ? 'num' : 'text';
+          return '<label>' + esc(k) + ' <input type="' + (t === 'num' ? 'number' : 'text') + '" step="any" class="' + (t === 'list' ? 'wide' : '') + '" data-rule="' + r.id + '" data-k="' + k + '" data-t="' + t + '" value="' + esc(Array.isArray(v) ? v.join(',') : v) + '"></label>';
+        }).join('');
+        var stc = r.wired === 'NOT WIRED' ? 'st-NOT' : 'st-' + r.wired;
+        var why = r.wired === 'NOT WIRED' ? 'NOT WIRED: ' + r.reason : r.wired === 'PARTIAL' ? 'PARTIAL: ' + r.partial : r.note;
+        return '<tr><td class="num">' + r.n + '</td><td><span class="pri ' + r.p + '">' + r.p + '</span></td><td><b>' + esc(r.name) + '</b><div class="why">sound: ' + esc(r.sound) + '</div></td>'
+          + '<td><span class="' + stc + '">' + esc(r.wired) + '</span><div class="why">' + esc(why) + '</div></td>'
+          + '<td><input type="checkbox" data-rule="' + r.id + '" data-k="on" data-t="bool"' + (r.on ? ' checked' : '') + (r.wired === 'NOT WIRED' ? ' disabled title="NOT WIRED — cannot be switched on"' : '') + '></td>'
+          + '<td><div class="th-kv">' + (th || '<span class="dim">—</span>') + '</div></td><td class="why">' + esc(r.uses) + '</td></tr>';
+      }).join('');
+      /* the count comes from the engine's registry, never a number typed here (it said 24 while 26 were registered) */
+      $('ruleCount').textContent = String(s.ruleCount || s.rules.length);
+      /* keys config/option-system.json owns (docs/206 §5): shown, not editable here — they are changed on /option-system.html */
+      var owned = (s.optionSystem && s.optionSystem.applied) || [];
+      owned.forEach(function (a) {
+        var p = a.path.split('.'), el = p[0] === 'rules' ? document.querySelector('#rules [data-rule="' + p[1] + '"][data-k="' + p[2] + '"]') : document.querySelector('#gen [data-k="' + a.path + '"]');
+        if (el) { el.disabled = true; el.title = 'Set by config/option-system.json ' + a.key + ' — change it on /option-system.html'; }
+      });
+      $('osOwned').innerHTML = owned.length ? owned.length + ' values here come from <a href="/option-system.html">Option Settings</a> (config/option-system.json wins over config/alerts.json); their fields are greyed out: '
+        + esc(owned.map(function (a) { return a.path + ' ← ' + a.key; }).join(', ')) : '';
+      var ins = s.inputs || {};
+      $('inputs').innerHTML = Object.keys(ins).sort().map(function (k) { var v = ins[k]; var det = Object.keys(v).filter(function (x) { return x !== 'ok' && x !== 'at'; }).map(function (x) { return x + ': ' + (typeof v[x] === 'object' ? JSON.stringify(v[x]) : v[x]); }).join(' · '); return '<tr><td>' + esc(k) + '</td><td class="' + (v.ok ? 'ok' : 'err') + '">' + (v.ok ? 'yes' : 'no') + '</td><td class="num">' + esc(String(v.at || '').slice(11, 19)) + '</td><td class="why">' + esc(det) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="muted">No input read yet (the engine reads them from 09:00 IST; files at every tick).</td></tr>';
+    });
+  }
+  function collect() {
+    var c = JSON.parse(JSON.stringify(SETTINGS.config)), bad = [];
+    function put(obj, path, v) { var p = path.split('.'); var o = obj; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+    function val(el) {
+      var t = el.getAttribute('data-t');
+      if (t === 'bool') return el.checked;
+      if (t === 'num') { var n = Number(el.value); if (el.value === '' || isNaN(n)) bad.push(el.getAttribute('data-k')); return n; }
+      if (t === 'list') { var parts = el.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean); return parts.map(function (x) { return isNaN(Number(x)) ? x : Number(x); }); }
+      return el.value.trim();
+    }
+    document.querySelectorAll('#gen [data-k]').forEach(function (el) { put(c, el.getAttribute('data-k'), val(el)); });
+    document.querySelectorAll('#rules [data-rule]').forEach(function (el) { if (el.disabled) return; c.rules[el.getAttribute('data-rule')][el.getAttribute('data-k')] = val(el); });
+    return { c: c, bad: bad };
+  }
+  $('save').onclick = function () {
+    var r = collect(); if (r.bad.length) { $('saveMsg').innerHTML = '<span class="err">Not a number: ' + esc(r.bad.join(', ')) + '</span>'; return; }
+    fetch('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r.c) })
+      .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }); })
+      .then(function (x) { if (x.j.ok) { $('saveMsg').innerHTML = '<span class="ok">Saved to config/alerts.json.</span>'; loadSettings(); } else $('saveMsg').innerHTML = '<span class="err">Not saved (' + x.s + '): ' + esc((x.j.errors || [x.j.error || x.j.reason || 'refused']).join('; ')) + '</span>'; })
+      .catch(function (e) { $('saveMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; });
+  };
+
+  /* ── summary tab ─────────────────────────────────────────────────────────── */
+  function loadSummary() {
+    var day = $('fDay').value || today;
+    return getJ('/api/alerts-engine/summary?day=' + day).then(function (s) {
+      $('sumHead').innerHTML = '<b>' + esc(day) + '</b> · P1/P2 alerts ' + esc(s.alerts) + ' · with a recorded outcome ' + esc(s.withOutcome) + ' · reached 2X after the alert ' + esc(s.reached2x) + ' · touched −30% ' + esc(s.hitSL30) + (s.saved ? ' · saved at 15:45' : ' · computed now (not final until 15:45)') + '<br>' + esc(s.note || '');
+      $('sum').innerHTML = (s.rows || []).slice().reverse().map(function (x) {
+        var o = x.outcome || {};
+        return '<tr><td class="num">' + esc(x.hm) + '</td><td><span class="pri ' + esc(x.priority) + '">' + esc(x.priority) + '</span></td><td>' + esc(x.title) + '</td><td>' + esc(x.name) + '</td>'
+          + '<td class="num">' + (x.price != null ? '₹' + fx(x.price) : '—') + '</td><td class="num">' + (x.prob ? fx(x.prob.p) + ' (n=' + x.prob.n + ')' : '—') + '</td>'
+          + (o.known ? '<td class="num">' + fx(o.maxMult) + 'X</td><td class="num">' + esc(o.maxAt) + '</td><td class="num">' + (o.minutesTo2x != null ? o.minutesTo2x + ' min' : 'no') + '</td><td>' + (o.hitSL30 ? '<span class="err">yes' + (o.slBefore2x ? ' (before 2X)' : '') + '</span>' : 'no') + '</td><td class="num">' + fx(o.closeMult) + 'X</td>'
+            : '<td colspan="5" class="muted">' + esc(o.why || 'unknown') + '</td>') + '</tr>';
+      }).join('') || '<tr><td colspan="11" class="muted">No P1/P2 alert on this day.</td></tr>';
+    });
+  }
+
+  /* ── probability tab ─────────────────────────────────────────────────────── */
+  function probRows(list) {
+    return (list || []).map(function (r) { return '<tr><td>' + esc(r.key) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.days + '</td><td class="num">' + r.clusters + '</td><td class="num">' + fx(r.p2) + '</td><td class="num">' + fx(r.p5) + '</td><td class="num">' + fx(r.p25, 4) + '</td><td class="num">' + (r.endAvg != null ? fx(r.endAvg) + 'x' : '—') + '</td></tr>'; }).join('') || '<tr><td colspan="8" class="muted">none</td></tr>';
+  }
+  function loadProb() {
+    return getJ('/api/alerts-engine/prob').then(function (p) {
+      if (!p.ok) { $('probHead').innerHTML = '<span class="err">Probability table not built yet' + (p.table && p.table.note ? ': ' + esc(p.table.note) : '') + '.</span> Until it is, no P1 candidate can fire.'; return; }
+      var w = p.window || {};
+      $('probHead').innerHTML = 'Built ' + esc(p.builtAt) + ' · INDEX ' + esc(w.INDEX && w.INDEX.from) + ' → ' + esc(w.INDEX && w.INDEX.to) + ' (' + esc(w.INDEX && w.INDEX.sessions) + ' sessions) · STOCK ' + esc(w.STOCK && w.STOCK.from) + ' → ' + esc(w.STOCK && w.STOCK.to) + ' (' + esc(w.STOCK && w.STOCK.sessions) + ' sessions)'
+        + ' · cases INDEX ' + esc(p.cases && p.cases.INDEX) + ', STOCK ' + esc(p.cases && p.cases.STOCK) + ' · buckets ' + esc(p.cells) + ', measured (n ≥ ' + esc(p.gate.minN) + ', ≥ ' + esc(p.gate.minClusters) + ' underlying-days) ' + esc(p.measuredCells)
+        + ' · pass 2X (P ≥ 0.30): ' + esc(p.pass2x) + ' · pass 5X (P ≥ 0.10): ' + esc(p.pass5x) + '<br>' + esc(p.method || '')
+        + '<br><b>Read with care:</b> "reached" means a later 1-minute close at k× — selling there is assumed. "Avg value at close" is what holding to 15:30 returned on average.';
+      $('p2').innerHTML = probRows(p.top2x); $('p5').innerHTML = probRows(p.top5x); $('p25').innerHTML = probRows(p.any25x);
+    });
+  }
+
+  /* ── tabs ────────────────────────────────────────────────────────────────── */
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.onclick = function () {
+      TAB = b.getAttribute('data-tab');
+      document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + TAB); });
+      $('logBar').style.visibility = TAB === 'log' || TAB === 'summary' ? 'visible' : 'hidden';
+      if (TAB === 'settings') loadSettings(); if (TAB === 'summary') loadSummary(); if (TAB === 'prob') loadProb();
+    };
+  });
+  var qs = new URLSearchParams(location.search), dq = qs.get('day');
+  $('fDay').value = /^\d{4}-\d{2}-\d{2}$/.test(dq || '') ? dq : today;
+  var tq = qs.get('tab');
+  loadFeed().then(function () { stream(); loadSettings().catch(function () {}); if (tq) { var b = document.querySelector('[data-tab="' + tq + '"]'); if (b) b.click(); } });
+})();
+</script>
+<script src="/js/rail.js?v=20261009"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

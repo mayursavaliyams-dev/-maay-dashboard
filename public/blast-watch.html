@@ -8,6 +8,9 @@
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 30px;max-width:1600px}
+    /* wide display: lift the laptop cap so the owner's 2560px panel is not half empty */
+    @media (min-width:1900px){ main{ max-width:2400px; } }
+    @media (min-width:2560px){ main{ max-width:2800px; } }
     h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.5}
     h2{font-size:1rem;margin:20px 0 4px} .note{font-size:.76rem;color:var(--muted);margin:0 0 6px;line-height:1.5}
     .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}

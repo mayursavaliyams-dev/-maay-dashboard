@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Writing Board | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,var(--panel));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 16px;max-width:1700px}
+    /* wide display: lift the laptop cap so the owner's 2560px panel is not half empty */
+    @media (min-width:1900px){ main{ max-width:2400px; } html{ font-size:18px; } }
+    @media (min-width:2560px){ main{ max-width:2800px; } }
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted);font-size:.8rem;margin-top:3px;line-height:1.45}
+    .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 8px;font-size:.8rem}
+    input,select,button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:6px 9px;font:inherit;font-size:.8rem}
+    button{cursor:pointer;font-weight:700}
+    .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .seg button{border:0;border-radius:0;background:var(--panel);color:var(--muted)} .seg button.on{background:var(--blue-dim);color:var(--blue)}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer;user-select:none}
+    .card.on{border-color:var(--blue)} .card b{display:block;font-size:1.15rem;margin-top:1px} .card span{font-size:.72rem;color:var(--muted)}
+    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:var(--panel2);color:var(--text);text-align:right;padding:8px 10px;white-space:nowrap;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+    th.s-asc::after{content:' ▲';color:var(--blue)} th.s-desc::after{content:' ▼';color:var(--blue)}
+    th:nth-child(-n+5),td:nth-child(-n+5){text-align:left}
+    td{padding:6px 10px;border-bottom:1px solid rgba(148,163,184,.08);text-align:right;white-space:nowrap}
+    tr:hover td{background:rgba(91,156,255,.05)}
+    .t{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:5px}
+    .CW{background:var(--red-dim);color:var(--red)} .PW{background:var(--green-dim);color:var(--green)}
+    .CSC{background:rgba(255,140,66,.13);color:var(--orange)} .PSC{background:var(--blue-dim);color:var(--blue)}
+    .CB,.PB,.UNW{background:var(--panel2);color:var(--muted)}
+    .src{font-size:.66rem;font-weight:800;color:var(--muted);margin-left:5px}
+    .st{display:inline-block;min-width:28px;text-align:center;border-radius:6px;padding:1px 5px;font-weight:800}
+    .st-hi{background:var(--amber-dim);color:var(--amber)} .st-mid{background:var(--panel2);color:var(--text)} .st-lo{color:var(--muted)}
+    .up{color:var(--gain)} .dn{color:var(--loss)} .mut{color:var(--muted)}
+    .BULLISH{color:var(--gain);font-weight:800} .BEARISH{color:var(--loss);font-weight:800} .NEUTRAL{color:var(--muted);font-weight:800}
+    a.ch{color:var(--blue);font-weight:800;text-decoration:none} a.ch:hover{text-decoration:underline}
+    .rule{font-size:.72rem;color:var(--muted);margin-top:8px;line-height:1.5}
+  </style>
+</head>
+<body data-workspace="options">
+<main>
+  <h1>Writing Board</h1>
+  <div class="sub">CALL writing / PUT writing per strike on 5- and 15-minute candles (today's strong events + the last closed candle) — <b>estimated from OI + premium</b>.
+    Index: NIFTY, BANKNIFTY, SENSEX chain polls (ATM ±10). Stock: the blast-watch ladder strikes (ATM ±3 today). Descriptive, not a forecast: OI build-up readings measured no edge (docs/204, 207).</div>
+  <div class="cards" id="cards"></div>
+  <div class="bar">
+    <div class="seg" id="scopeSeg"><button data-v="today" class="on" title="Every strong CW / PW / CSC / PSC event today + every class on the last closed candle">Today</button><button data-v="last" title="Only the last closed candle, every class">Last candle</button></div>
+    <div class="seg" id="tfSeg"><button data-v="both" class="on">5m + 15m</button><button data-v="5">5m</button><button data-v="15">15m</button></div>
+    <div class="seg" id="srcSeg"><button data-v="" class="on">All</button><button data-v="INDEX">Index</button><button data-v="STOCK">Stock</button></div>
+    <select id="type"><option value="">All types</option><option value="CW">CW — CALL writing</option><option value="PW">PW — PUT writing</option><option value="CSC">CSC — CALL short covering</option><option value="PSC">PSC — PUT short covering</option><option value="CB">CB — CALL buying</option><option value="PB">PB — PUT buying</option><option value="UNW">UNW — unwinding</option></select>
+    <label class="mut">Strength ≥ <select id="minS"><option value="0">any</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></label>
+    <input id="q" placeholder="Search underlying" style="width:170px">
+    <button id="ref">⟳ Refresh</button>
+    <span class="mut" id="st"></span>
+  </div>
+  <div class="tw" data-fit><table>
+    <thead><tr><th data-k="close">Time</th><th data-k="underlying">Underlying</th><th data-k="strike">Strike</th><th data-k="side">CE/PE</th><th data-k="type">Type</th><th data-k="dOIc">OI Δ (contracts)</th><th data-k="dOIpct">OI Δ %</th><th data-k="dPpct">Premium Δ %</th><th data-k="strength">Strength</th><th data-k="distPct">Distance from spot %</th><th data-k="bias">Bias</th><th>Chart</th></tr></thead>
+    <tbody id="tb"><tr><td colspan="12" class="mut">loading…</td></tr></tbody>
+  </table></div>
+  <div class="rule" id="rule">Type: CW = CE OI ↑ with premium ↓/flat · PW = PE OI ↑ with premium ↓/flat · CB / PB = OI ↑ with premium ↑ · CSC / PSC = OI ↓ with premium ↑ · UNW = OI ↓ with premium ↓/flat.
+    Strength 1–10 = |OI Δ contracts| ÷ that strike's 20-window average × 2.5. Bias = the classic reading of the type, not a measured forecast. "—" = not computable (the reason is on hover).</div>
+</main>
+<script src="/js/links.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const num = (v, d = 1) => (v === null || v === undefined ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(d));
+  let TF = 'both', SRC = '', SCOPE = 'today', ROWS = [], SORT = { k: 'close', dir: -1 }, CARD = '';
+  function segWire(id, fn) { document.querySelectorAll('#' + id + ' button').forEach((b) => b.onclick = () => { document.querySelectorAll('#' + id + ' button').forEach((x) => x.classList.toggle('on', x === b)); fn(b.dataset.v); }); }
+  async function load() {
+    const q = new URLSearchParams({ tf: TF, scope: SCOPE, limit: '3000' }); if (SRC) q.set('src', SRC);
+    $('st').textContent = 'loading…';
+    try {
+      const d = await (await fetch('/api/writing-flow/board?' + q, { cache: 'no-store' })).json();
+      if (!d.ok) { $('st').textContent = d.error || 'no board'; ROWS = []; render(); return; }
+      ROWS = d.rows; $('st').textContent = `${d.count} classified rows · ${d.day || '—'} · as of ${new Date(d.asOf).toLocaleTimeString('en-IN', { hour12: false })}`;
+      render();
+    } catch (e) { $('st').textContent = 'could not reach the server: ' + e.message; }
+  }
+  function filtered() {
+    const ty = $('type').value || CARD, ms = Number($('minS').value) || 0, s = $('q').value.trim().toUpperCase();
+    return ROWS.filter((r) => (!ty || r.type === ty) && (!ms || (r.strength !== null && r.strength >= ms)) && (!s || r.underlying.includes(s)));
+  }
+  function render() {
+    const counts = {}; for (const r of ROWS) if (r.strength !== null && r.strength >= (Number($('minS').value) || 0)) counts[r.type] = (counts[r.type] || 0) + 1;
+    $('cards').innerHTML = ['CW', 'PW', 'CSC', 'PSC', 'CB', 'PB', 'UNW'].map((t) => `<div class="card ${CARD === t ? 'on' : ''}" data-t="${t}"><span class="t ${t}">${t}</span><b>${counts[t] || 0}</b><span>strength ≥ ${Number($('minS').value) ? $('minS').value : 'any'}</span></div>`).join('');
+    document.querySelectorAll('#cards .card').forEach((c) => c.onclick = () => { CARD = CARD === c.dataset.t ? '' : c.dataset.t; render(); });
+    const k = SORT.k, dir = SORT.dir;
+    const rows = filtered().sort((a, b) => { const x = a[k], y = b[k]; if (x === y) return k === 'close' ? ((b.strength ?? -1) - (a.strength ?? -1)) : 0; if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir; });
+    document.querySelectorAll('thead th').forEach((th) => { th.classList.toggle('s-asc', th.dataset.k === k && dir > 0); th.classList.toggle('s-desc', th.dataset.k === k && dir < 0); });
+    if (!rows.length) { $('tb').innerHTML = `<tr><td colspan="12" class="mut">no rows for these filters${ROWS.length ? '' : ' — nothing recorded yet today (the board fills from the second 5-minute candle; strength needs 5 earlier windows)'}</td></tr>`; return; }
+    const sc = (v) => (v === null ? 'st-lo' : v >= 8 ? 'st-hi' : v >= 6 ? 'st-mid' : 'st-lo');
+    $('tb').innerHTML = rows.slice(0, 1500).map((r) => `<tr>
+      <td>${esc(r.time)} <span class="mut">${r.tf}m</span></td>
+      <td><b>${r.src === 'STOCK' && window.agLinks ? agLinks.stock(r.underlying) : esc(r.underlying)}</b><span class="src">${r.src}</span></td>
+      <td>${esc(r.strike)}</td><td class="${r.side === 'CE' ? 'dn' : 'up'}">${r.side}</td>
+      <td><span class="t ${r.type}" title="${esc(r.typeName)}">${r.type}</span></td>
+      <td class="${r.dOIc > 0 ? 'up' : r.dOIc < 0 ? 'dn' : 'mut'}">${r.dOIc === null ? '<span title="lot unknown">—</span>' : num(r.dOIc, Math.abs(r.dOIc) >= 100 ? 0 : 1)}</td>
+      <td>${num(r.dOIpct, 2)}</td><td class="${r.dPpct > 0 ? 'up' : r.dPpct < 0 ? 'dn' : 'mut'}">${num(r.dPpct, 2)}</td>
+      <td><span class="st ${sc(r.strength)}" title="${esc(r.strengthWhy || '')}">${r.strength === null ? '—' : r.strength}</span></td>
+      <td>${num(r.distPct, 2)}</td><td class="${r.bias}">${r.bias}</td>
+      <td><a class="ch" href="${esc(r.chart)}" target="_blank" rel="noopener" title="Open the ${r.tf}-minute chart at this candle with the writing overlays">Chart ↗</a></td></tr>`).join('');
+  }
+  document.querySelectorAll('thead th[data-k]').forEach((th) => th.onclick = () => { SORT = { k: th.dataset.k, dir: SORT.k === th.dataset.k ? -SORT.dir : (['time', 'underlying', 'side', 'type', 'bias'].includes(th.dataset.k) ? 1 : -1) }; render(); });
+  segWire('tfSeg', (v) => { TF = v; load(); });
+  segWire('srcSeg', (v) => { SRC = v; load(); });
+  segWire('scopeSeg', (v) => { SCOPE = v; load(); });
+  ['type', 'minS'].forEach((id) => $(id).addEventListener('change', render));
+  $('q').addEventListener('input', render);
+  $('ref').onclick = load;
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 30000);
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

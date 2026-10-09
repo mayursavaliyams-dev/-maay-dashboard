@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "quiet": false,
+  "muteLottery": true,
+  "dedupeMin": 15,
+  "budgetRs": 25000,
+  "maxPerTickPerRule": 5,
+  "publicBaseUrl": "http://localhost:3000",
+  "channels": {
+    "telegram": false,
+    "inbox": true,
+    "toast": true,
+    "sound": true,
+    "telegramDigest": false,
+    "telegramPriorities": [
+      "P1",
+      "P2",
+      "P3",
+      "P5"
+    ]
+  },
+  "prob": {
+    "minN": 30,
+    "minClusters": 5,
+    "potentialProb": 0.1,
+    "indexFrom": "2026-09-15"
+  },
+  "inputs": {
+    "emaCardsDir": "data/ema-scanner"
+  },
+  "schedule": {
+    "digestAt": "09:00",
+    "summaryAt": "15:45"
+  },
+  "rules": {
+    "cand2x": {
+      "on": true,
+      "prob": 0.3,
+      "potential": 2,
+      "minPremium": 1
+    },
+    "cand5x": {
+      "on": true,
+      "prob": 0.1,
+      "potential": 5,
+      "minPremium": 1
+    },
+    "milestone": {
+      "on": true,
+      "levels": [
+        1.5,
+        2,
+        3,
+        5,
+        10,
+        25
+      ],
+      "minLow": 1,
+      "loudFrom": 2
+    },
+    "oiWallSqueeze": {
+      "on": true,
+      "atrMult": 0.5,
+      "unwindPct": 2,
+      "lookbackMin": 15
+    },
+    "silentBuildup": {
+      "on": true,
+      "oiUpPct": 3,
+      "flatPct": 0.3,
+      "lookbackMin": 15
+    },
+    "emaCross": {
+      "on": true,
+      "minScore": 8,
+      "maxAgeMin": 10
+    },
+    "oiPriceMismatch": {
+      "on": true,
+      "minStrength": 7,
+      "lookbackMin": 15,
+      "zMin": 1,
+      "minHist": 20
+    },
+    "ivSpike": {
+      "on": true,
+      "points": 3,
+      "lookbackMin": 15
+    },
+    "volBurst": {
+      "on": true,
+      "mult": 3,
+      "bars": 20,
+      "minVolumeLots": 20,
+      "minAvgLots": 1
+    },
+    "oiWallShift": {
+      "on": true,
+      "minStrikes": 1,
+      "lookbackMin": 15
+    },
+    "squeezeBreakout": {
+      "on": true,
+      "bbLen": 20,
+      "bbStd": 2,
+      "pctile": 20,
+      "history": 120
+    },
+    "lottery": {
+      "on": true,
+      "minProb": 0.005
+    },
+    "posPremium": {
+      "on": true,
+      "bookPct": 40,
+      "targetPct": 60,
+      "slPct": -30
+    },
+    "trailExit": {
+      "on": true,
+      "ema": 21,
+      "stLen": 10,
+      "stMult": 3
+    },
+    "ivCrush": {
+      "on": true,
+      "points": 3
+    },
+    "eodReminder": {
+      "on": true,
+      "reminderAt": "15:00",
+      "squareOffAt": "15:15"
+    },
+    "dayStop": {
+      "on": true,
+      "dailyLossRs": 10000,
+      "consecutiveLosses": 2
+    },
+    "news": {
+      "on": true,
+      "minScore": 7
+    },
+    "events": {
+      "on": true,
+      "days": 3
+    },
+    "banList": {
+      "on": true
+    },
+    "indexTrend": {
+      "on": true,
+      "insts": [
+        "NIFTY",
+        "BANKNIFTY"
+      ]
+    },
+    "expiryDay": {
+      "on": true
+    },
+    "dataHealth": {
+      "on": true,
+      "staleMin": 5,
+      "tokenHoursLeft": 1
+    },
+    "rateLimit": {
+      "on": true,
+      "missingPct": 10
+    }
+  }
+}
