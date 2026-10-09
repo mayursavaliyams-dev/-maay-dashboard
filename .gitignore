@@ -226,3 +226,7 @@ bt-data/results-gap-result.json
 bt-data/spread-map-result.json
 bt-data/od-forward-1min/
 bt-data/opening-drive-forward-days.json
+bt-data/ema-scanner-12m-result.json
+bt-data/mismatch-daily-result.json
+bt-data/writing-daily-result.json
+bt-data/writing-intraday-explore.json
