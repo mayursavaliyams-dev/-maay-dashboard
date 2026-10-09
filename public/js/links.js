@@ -63,6 +63,12 @@
       return u;
     },
     helpUrl: function (doc) { return '/help.html?doc=' + enc(doc); },
+    /* The option-system page opened on one candle: `at` = epoch SECONDS of the
+       candle's open (the same contract as chart-any.html). docs/212. */
+    ivOiEmaUrl: function (sym, tf, at) {
+      var u = '/iv-oi-ema.html?symbol=' + enc(upper(sym)) + '&tf=' + enc(tf || 5);
+      return at ? u + '&at=' + enc(Math.floor(Number(at))) : u;
+    },
 
     /* ── Anchor builders. Text is escaped here so a caller cannot forget. ──── */
     stock: function (sym, opts) {

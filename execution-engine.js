@@ -150,6 +150,7 @@ class ExecutionEngine {
     this._todayDate       = '';
     this._consecLosses    = 0;     // resets only on a winning trade
     this._haltedReason    = null;  // 'DAILY_LOSS' | 'CONSEC_LOSSES' | 'DRAWDOWN' | null
+    this._dailyLossHalt   = null;  // Phase 0: persisted { day, at, loss, limit } of today's DAILY_LOSS trip
 
     // Peak equity tracker for drawdown circuit. Initialized to starting capital;
     // updated on each profitable close. Drawdown = (peak - current) / peak.
@@ -207,42 +208,42 @@ class ExecutionEngine {
     const PROFIT_REINVEST_PCT = Number(process.env.PROFIT_REINVEST_PCT || 0.5);
     if (this.reserve == null) this.reserve = 0;
     const beforeActive = this.capital, beforeReserve = this.reserve;
+
+    /* PHASE 0 (2026-10-09) — WRITE-AHEAD. docs/APPROVAL-consec-losses-persisted-stale.md.
+       The persist used to run BEFORE the loss counter was updated, so disk always held
+       the streak one trade stale: a streak landing exactly on the limit restarted
+       un-halted and took one more losing trade, and a win never persisted its reset.
+       Now the NEXT state (capital, reserve, peak, streak) is computed first, written
+       through safe-write (atomic + .bak), and only then applied to memory — so disk is
+       never behind memory, and a crash between the two leaves disk AHEAD (fail-closed). */
+    let nextCapital = this.capital, nextReserve = this.reserve;
     if (pnl > 0) {
       const toReserve = pnl * (1 - PROFIT_REINVEST_PCT);
-      this.capital += pnl - toReserve;
-      this.reserve += toReserve;
+      nextCapital += pnl - toReserve;
+      nextReserve += toReserve;
     } else {
-      this.capital += pnl;
+      nextCapital += pnl;
     }
+    const nextTotal = nextCapital + (nextReserve || 0);
+    const nextPeak = nextTotal > this._peakEquity ? nextTotal : this._peakEquity;
+    const nextConsec = pnl > 0 ? 0 : this._consecLosses + 1;
+    this._persistRiskState({ capital: nextCapital, reserve: nextReserve, consecLosses: nextConsec, peakEquity: nextPeak });
+
+    this.capital = nextCapital;
+    this.reserve = nextReserve;
     console.log(`[${this.instrumentName}] Equity: active ₹${beforeActive.toFixed(0)}→₹${this.capital.toFixed(0)}  reserve ₹${beforeReserve.toFixed(0)}→₹${this.reserve.toFixed(0)}  total ₹${(this.capital+this.reserve).toFixed(0)}`);
 
     // Drawdown circuit. Track peak equity (active + reserve); halt if current
     // drops more than MAX_DRAWDOWN_PERCENT below peak. Distinct from the daily
     // loss limit — catches slow multi-day bleeds the daily check misses.
     const totalEquity = this.capital + (this.reserve || 0);
-    if (totalEquity > this._peakEquity) this._peakEquity = totalEquity;
+    this._peakEquity = nextPeak;
     const drawdown = (this._peakEquity - totalEquity) / this._peakEquity;
     if (drawdown > this.maxDrawdownPct && this.autoEnabled) {
       this.autoEnabled = false;
       this._haltedReason = 'DRAWDOWN';
       console.warn(`[${this.instrumentName}] ⛔ Max drawdown ${(drawdown*100).toFixed(1)}% (peak ₹${this._peakEquity.toFixed(0)} → now ₹${totalEquity.toFixed(0)}) — auto trading DISABLED. Reset via /api/engine/reset?inst=${this.instrumentName}`);
     }
-
-    // Persist active/reserve across restarts. Half-compound only works if the
-    // reserve pile carries forward — losing it every restart resets sizing back
-    // to baseline and breaks the multi-month compounding curve.
-    // C3-07: this is RISK STATE (capital + reserve + consecLosses), not a cache.
-    // Atomic write + .bak, so a crash mid-write can never truncate the one file the
-    // halt-after-N-losses brake depends on.
-    try {
-      const _path = require('path');
-      const file = _path.resolve(`./data/equity-${this.instrumentName.toLowerCase()}.json`);
-      require('./safe-write.js').writeJsonSync(file, {
-        capital: this.capital, reserve: this.reserve,
-        consecLosses: this._consecLosses, peakEquity: this._peakEquity,  // ADR-003: peak persisted so drawdown-halt survives restart
-        updatedAt: new Date().toISOString()
-      }, { pretty: true, backup: true });
-    } catch (e) { console.warn(`[${this.instrumentName}] equity persist failed: ${e.message}`); }
 
     if (pnl > 0) {
       if (this._consecLosses > 0) {
@@ -260,12 +261,47 @@ class ExecutionEngine {
     }
   }
 
+  /* PHASE 0 (2026-10-09) — the ONE writer of data/equity-<inst>.json. Persisted risk
+     state = capital + reserve + consecLosses + peakEquity (ADR-003) + dailyLossHalt.
+     `next` overrides fields for a write-ahead; anything not given is the current value.
+     Atomic write + .bak through safe-write (C3-07). Returns true when written. */
+  _persistRiskState(next = {}) {
+    try {
+      const _path = require('path');
+      const file = _path.resolve(`./data/equity-${this.instrumentName.toLowerCase()}.json`);
+      const pick = (k, cur) => (Object.prototype.hasOwnProperty.call(next, k) ? next[k] : cur);
+      require('./safe-write.js').writeJsonSync(file, {
+        capital: pick('capital', this.capital), reserve: pick('reserve', this.reserve),
+        consecLosses: pick('consecLosses', this._consecLosses), peakEquity: pick('peakEquity', this._peakEquity),
+        dailyLossHalt: pick('dailyLossHalt', this._dailyLossHalt || null),   // { day, at, loss, limit } — same IST day only
+        updatedAt: new Date().toISOString()
+      }, { pretty: true, backup: true });
+      return true;
+    } catch (e) { console.warn(`[${this.instrumentName}] equity persist failed: ${e.message}`); return false; }
+  }
+
+  /* PHASE 0 — the DAILY_LOSS brake used to be session-only: the day's P&L is summed
+     from in-memory closed positions, so a mid-day restart reset it to ~0 and the
+     brake evaporated until it re-breached. A trip is now persisted (write-ahead)
+     with its IST day; on restore the same day it re-applies, the next day it lapses
+     exactly as _resetIfNewDay() always cleared it. */
+  _dailyLossHaltActive() {
+    const h = this._dailyLossHalt;
+    return !!(h && h.day === istNow().toISOString().slice(0, 10));
+  }
+  _tripDailyLoss(loss) {
+    const rec = { day: istNow().toISOString().slice(0, 10), at: new Date().toISOString(), loss: +(-loss).toFixed(0), limit: +(this.capital * this.maxDailyLossPct).toFixed(0) };
+    this._persistRiskState({ dailyLossHalt: rec });
+    this._dailyLossHalt = rec;
+  }
+
   // Manual reset of the consecutive-loss halt. Called by server endpoint
   // when the operator has reviewed the situation and wants to resume.
   resetHalt() {
     const was = { consecLosses: this._consecLosses, haltedReason: this._haltedReason };
     this._consecLosses = 0;
     this._haltedReason = null;
+    this._dailyLossHalt = null;   // Phase 0: in memory only, like the streak — the next trade's write-ahead persists it
     // Respect per-instrument flag (SENSEX_AUTO_ENABLED / NIFTY_AUTO_ENABLED),
     // falling back to global AUTO_TRADE_ENABLED. Was using only the global flag
     // — that re-enabled SENSEX (SENSEX_AUTO_ENABLED=false) on any reset, which
@@ -315,6 +351,7 @@ class ExecutionEngine {
     // was reset by a restart (ADR-003). A session DAILY_LOSS flag is preserved.
     const durable = this._isDurablyHalted();
     if (durable) this._haltedReason = durable;
+    else if (!this._haltedReason && this._dailyLossHaltActive()) this._haltedReason = 'DAILY_LOSS';   // Phase 0
     const totalEquity = this.capital + (this.reserve || 0);
     const dd = this._peakEquity > 0
       ? +((this._peakEquity - totalEquity) / this._peakEquity * 100).toFixed(2)
@@ -393,12 +430,15 @@ class ExecutionEngine {
     // derived from state so it survives a restart — not a flag that can reset to null.
     // Stays halted across days until the operator clears via POST /api/engine/reset.
     { const durable = this._isDurablyHalted(); if (durable) { this._haltedReason = durable; return; } }
+    // Phase 0: a DAILY_LOSS trip persisted earlier TODAY still holds after a restart.
+    if (this._dailyLossHaltActive()) { this._haltedReason = 'DAILY_LOSS'; return; }
 
     // Daily loss limit check
     if (this._getDailyPnl) {
       const todayLoss = this._getDailyPnl();
       if (todayLoss < -(this.capital * this.maxDailyLossPct)) {
         if (this.autoEnabled) {
+          this._tripDailyLoss(todayLoss);   // Phase 0: persisted BEFORE the in-memory halt
           this.autoEnabled = false;
           this._haltedReason = 'DAILY_LOSS';
           console.warn(`[${this.instrumentName}] ⛔ Daily loss limit hit (₹${(-todayLoss).toFixed(0)}) — auto trading DISABLED until tomorrow`);
@@ -480,6 +520,14 @@ class ExecutionEngine {
       if (Number.isFinite(s.reserve))      this.reserve      = s.reserve;
       if (Number.isFinite(s.consecLosses)) this._consecLosses = s.consecLosses;
       if (Number.isFinite(s.peakEquity))   this._peakEquity  = s.peakEquity;   // ADR-003: restore peak so drawdown-halt survives restart
+      // Phase 0: today's DAILY_LOSS trip survives a mid-day restart; another day's lapses.
+      if (s.dailyLossHalt && typeof s.dailyLossHalt.day === 'string') {
+        this._dailyLossHalt = s.dailyLossHalt;
+        if (this._dailyLossHaltActive()) {
+          this._haltedReason = 'DAILY_LOSS'; this.autoEnabled = false;
+          console.warn(`[${this.instrumentName}] ⛔ DAILY_LOSS halt restored from disk (tripped ${s.dailyLossHalt.at}, loss ₹${s.dailyLossHalt.loss}) — auto stays OFF until tomorrow or POST /api/engine/reset`);
+        }
+      }
       console.log(`[${this.instrumentName}] 📥 Restored equity: active ₹${this.capital.toFixed(0)} + reserve ₹${(this.reserve||0).toFixed(0)} = ₹${((this.capital + (this.reserve||0))).toFixed(0)} (consec losses: ${this._consecLosses})`);
     } catch (e) {
       this._haltedReason = 'EQUITY_STATE_CORRUPT';
@@ -942,7 +990,7 @@ class ExecutionEngine {
 
   setAutoEnabled(v) {
     // ADR-003 invariant: auto may never be effectively true while durably halted.
-    const durable = v && this._isDurablyHalted();
+    const durable = v && (this._isDurablyHalted() || (this._dailyLossHaltActive() ? 'DAILY_LOSS' : null));   // Phase 0: + persisted daily-loss trip
     this.autoEnabled = !!v && !durable;
     if (durable) console.warn(`[${this.instrumentName}] ⛔ refused to arm auto — halted (${durable}). Clear via POST /api/engine/reset.`);
     else console.log(`[${this.instrumentName}] autoEnabled=${this.autoEnabled} | paper=${this.paperMode}`);

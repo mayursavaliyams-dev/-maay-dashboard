@@ -230,3 +230,11 @@ bt-data/ema-scanner-12m-result.json
 bt-data/mismatch-daily-result.json
 bt-data/writing-daily-result.json
 bt-data/writing-intraday-explore.json
+
+# autopilot 2026-10-09: regenerable research outputs and index minute data; the opt-candles archive is DATA (kept on disk + L0 mirror), never git
+bt-data/candidate-hitrate-*
+bt-data/finnifty-1min.json
+bt-data/midcpnifty-1min.json
+bt-data/index-1min-volume/
+bt-data/reversal-wf-*
+market-data/

@@ -1,0 +1,218 @@
+# 213 — Phase 3 IV history backfill + Phase 6 account-risk module (read-only)
+
+Date: 2026-10-09 (IST), work started 15:56 IST, all Dhan calls after 15:35 IST. Paper only. No order path
+touched. Nothing committed, nothing pushed. `server.js` not edited (routes belong to another agent; this
+work exports functions). The live bot on :3000 was not stopped or restarted.
+
+Evidence grades: **Verified** = run/measured here; **Estimated** = inferred, not run; **Unknown** = not knowable
+without an action that was not taken.
+
+Backups before edits: `backups/phase-3_2026-10-09/` (`tools/iv-backfill-dhan.js`, `iv_history.jsonl`,
+`runs.jsonl` as they were at 16:00). Phase 6 created only new files (the empty `backups/phase-6_2026-10-09/`
+records that nothing existing was edited).
+
+---
+
+## Part A — Phase 3: IV history
+
+### A1. Feasibility — Dhan `POST /v2/charts/rollingoption` (Verified, 11 probe requests)
+
+Called through the repo's own `dhan-history.js` `_post` (shared rate lane, stored token,
+`DHAN_TOKEN_REFRESH_BEFORE_H=0.4` so no token was minted, `DHAN_CHART_MIN_GAP_MS=1500`).
+
+| probe | result |
+|---|---|
+| NIFTY ATM, CALL + PUT, 5 trading days, expiryCode 1, WEEK | 200, 156 bars each (26 per day) |
+| NIFTY 30 / 45 calendar days | 200 (21 / 32 trading days) |
+| NIFTY 92 calendar days | 400 "Data for Option Charts can be fetched for 90 days at a time" |
+| NIFTY 88 calendar days | 400 "Missing required fields, bad values…" (cause unknown) |
+| RELIANCE (OPTSTK, underlying **equity** id 2885, MONTH) | 200 |
+| SENSEX (BSE_FNO, id 51, WEEK) · FINNIFTY (27) · MIDCPNIFTY (442) (MONTH) | 200 |
+
+**Response.** `{ data: { ce: {…}, pe: {…} } }`, the requested side filled, parallel arrays `timestamp`
+(epoch seconds, **bar start**), `open/high/low/close` (₹ premium), `iv` (**percent**: 12.03 = 12.03 %), `oi`,
+`volume`, `spot`, `strike` (the ATM strike of that bar; it rolls with spot). 15-min bars 09:15 … 15:15 plus
+a 15:30 bar. **`toDate` is inclusive** (a request ending 2026-10-09 returned 2026-10-09 bars; the Phase 0
+tool had assumed exclusive and added a day).
+
+**expiryCode 1 = nearest expiry, including one that expires that day.** NIFTY on the Tuesday 2026-10-06
+expiry: 15:00 IV 44.7 % (CE 37.75) vs 9.5-18.7 % on the days around it; 2026-10-07 shows next week's
+contract. This is the **same contract the live chain capture uses** on an expiry day (warehouse chain file
+2026-10-06 has `expiry: 2026-10-06`). Expiry-day IV is therefore not comparable with other days and is
+excluded from the percentile (A4).
+
+**Same measurement as the live job.** NIFTY 2026-10-09: live row (chain feed, 15:11) CE 10.55 / PE 10.80 /
+straddle 207.1; rollingoption 15:00-15:15 bar CE 10.86 / PE 10.72 / straddle 203.7, same ATM 22550.
+Broad cross-check: see A3.
+
+**Verdict: the backfill works.** The `bhav-implied` fallback was not needed and was not built; the
+percentile code refuses to mix any `bhav-implied` row in, should one ever be added.
+
+### A2. What was changed in `tools/iv-backfill-dhan.js`
+
+- Request windows ≤ 31 trading days **and** ≤ 45 calendar days (measured), `toDate` inclusive.
+- Today included after 15:35 IST (today's bars are final); refuses to run 08:55-15:35 IST on weekdays.
+- Rows: `source: "backfill-rollingoption"`, `expiry` = nearest listed expiry ≥ the day from exchange files
+  already on disk (`bt-data/bhav-stocks`, `bt-data/bhav-multi`, warehouse chain captures; unknown → null),
+  `expiryDay`, `expiryFrom`. Null, never 0.
+- `storeBackfill()`: goes through `iv-snapshot.store()` (a row with values — a live snapshot — is never
+  overwritten; an all-null row is upgraded) plus one rule for resumability: a row **this tool** wrote may be
+  replaced by one with **more** observed fields (a side that timed out on the first run).
+- Resumable: `data/iv-history/backfill-progress.json` (finished underlyings per window set); every request
+  is counted on disk the moment it is sent (`data/iv-history/backfill-calls-2026-10-09.json`); each run
+  appends a line to `data/iv-history/backfill-runs.jsonl`. Hard stop at `--max-calls` (30,000).
+- Timeout 20 s → 60 s with one retry: run 1 measured ~15 % of 31-day stock requests over 20 s (an aborted
+  request is a wasted call). Universe = 5 indices ∪ `data/stock-universe.json` ∪ **Dhan master OPTSTK**
+  (spec §2): the master has 3 stocks the file lacks (ANANDRATHI, ENRIN, UJJIVANSFB).
+
+### A3. The run (Verified)
+
+Window **2026-07-14 → 2026-10-09 = 62 trading days** (61 before today + today, bars final after 15:30),
+2 windows (07-14..08-25, 08-26..10-09), CALL + PUT → 4 requests per underlying, expiryCode 1.
+
+| run | when (IST) | Dhan requests | errors | note |
+|---|---|---|---|---|
+| probes | 15:57-16:00 | 11 | 2 (the two range probes, 400) | A1 |
+| run 1 | 16:01-16:07 | 64 (+ ≤ 2 in flight, uncounted) | 10 timeouts (20 s) | stopped by me to raise the timeout; 10 underlyings finished, rows kept |
+| run 2 | 16:07-18:05 | 820 | **0** | 205 underlyings, 7,049 s (~8.6 s per request incl. the 1.5 s gap) |
+| run 3 | 18:05 | 12 | 0 | ANANDRATHI, ENRIN, UJJIVANSFB (Dhan master only) |
+| **total** | | **907** (≤ 909) | | budget 40,000/day; stop line 30,000 never near; max rate ≈ 0.6 req/s |
+
+No token was minted, no rate refusal (429/805) was seen, no request was sent inside 08:55-15:35.
+
+**Store after the run (Verified):** `data/iv-history/iv_history.jsonl` = **13,516 rows = 218 underlyings × 62
+days**, unique `date|underlying`; 213 live rows (2026-10-09 15:15 job) untouched; FINNIFTY and MIDCPNIFTY
+2026-10-09 (all-null in the live job — not captured) upgraded from the backfill; 13,303 backfill rows;
+**0 zeros**; 321 all-null rows (no 15:00 bar: options not yet listed — ANANDRATHI / ENRIN / UJJIVANSFB have 7
+days, ATHERENERG / MAHABANK / SAGILITY 31 — or an illiquid day: SAIL 50, BANKBARODA 52, TIINDIA 57, …);
+651 rows flagged `expiryDay`.
+
+**Cross-check vs the bot's own files (Verified, in memory, nothing written).** For 2026-09-29 … 10-08 the rows
+`iv-snapshot` would have built from `data/stock-options` and the warehouse chain captures were compared with
+the backfill rows: 1,055 non-expiry pairs, expiry identical in 1,055/1,055; on the same ATM strike (752 pairs)
+backfill − live IV: **CE median +0.05, |diff| median 0.78, P90 2.12 IV points; PE median +0.01, |diff| median
+0.66, P90 1.87**. The rest is timing (stock sweep ~14:30-15:05 vs the 15:15 bar) and a different ATM strike
+(303 pairs, spot moved). On **expiry days** the two disagree wildly (P90 37-58 points: an expiring option's IV
+explodes in the last hour) → expiry days are excluded from the percentile, in both live and backfill rows.
+
+### A4. IV percentile — new `iv-percentile.js` (read-only)
+
+- IV of a day = mean(atmCeIv, atmPeIv); one side missing → the other, labelled `ivBasis`.
+- percentile = 100 × (prior days with IV ≤ IV now) / (prior days) — the definition `ema-scanner/ivoi.js` uses.
+- Prior days exclude expiry days (`expiry === date` or `expiryDay === true`).
+- Minimum = `config/option-system.json iv.pctile_min_days` (20 in the file; the spec text says 60 — the
+  file wins, owner's value); fewer → `pct: null`, `status: 'insufficient'`.
+- `coverage(day)` = acceptance check; `node iv-percentile.js --day YYYY-MM-DD` prints it.
+
+**Acceptance (Verified, 2026-10-09): IV percentile filled for 215 / 218 = 98.62 % of the universe — PASS
+(≥ 90 %).** Prior non-expiry days per filled underlying: min 29, median 58, max 58 (NIFTY 48 — weekly expiries
+removed). Gaps (3): ANANDRATHI, ENRIN, UJJIVANSFB — `insufficient`, 6 prior days (options listed ~2026-10-01);
+they fill on their own after 20 sessions **if** the live job records them (Owner decision 2).
+
+Examples (2026-10-09): NIFTY IV 10.68 → percentile 45.8 · BANKNIFTY 14.31 → 65.5 · FINNIFTY 15.70 → 72.4 ·
+MIDCPNIFTY 17.17 → 93.1 · SENSEX 12.67 → 39.3 · RELIANCE 23.68 → 87.9 · HDFCBANK 21.31 → 51.7.
+
+Not wired into the scanner or any page yet (that is the page/API agent's job): `require('./iv-percentile.js')
+.percentile(underlying, day)` / `.coverage(day)`.
+
+---
+
+## Part B — Phase 6: account risk, read-only
+
+### B1. `risk-module.js`
+
+`status({scope})` → per rule `{limit, current, unit, wouldBlock, sources[]}`; `canEnter(candidate, {scope})`
+→ `{allow, reasons[]}`; `recordEntry/recordExit` for the option system's own paper trades (Phase 5).
+Rules and numbers from `config/option-system.json risk.*` through `option-config.js` (validated; nothing in
+code). Exports `create, status, canEnter, recordEntry, recordExit, SOURCES, ENGINE_STATES, RULE_KEYS` for the
+page/API agent. `node risk-module.js [--own]` prints the status JSON.
+
+| rule | current value = |
+|---|---|
+| `max_daily_loss_rs` | realised ₹ P&L of trades closed today (IST) across the ledgers; `partial` names trades with no ₹ P&L; unrealised is not on disk |
+| `max_open_trades` | open positions in ledgers that persist them; `openUnknown` lists engines that do not (strangle, trend-ride) |
+| `max_trades_per_day` | closed today + open now |
+| `stop_after_consecutive_losses` | trailing run of losing trades today, close-time order; plus each engine's persisted `consecLosses` / today's `dailyLossHalt` from `data/equity-*.json` (their limits are in engine memory → `limit: null`) |
+| `one_position_per_underlying` | open count per underlying; `wouldBlockFor`, `violations` |
+
+Ledgers read (only): strangle-trades, gamma-blast(-open), gamma-blast-v2(-open), gb2-stocks(-open, absent today),
+buylow(-open), trend-ride-trades, ai-agents(-open), signal-paper-positions, pop-book, bounce-book,
+low-signal-book (index %, no ₹ → P&L null), ema-scanner/paper-book (absent today), equity-nifty,
+equity-nifty-afternoon, equity-sensex.
+
+**Fail-closed:** a ledger that exists but does not parse, an incomplete risk config, or a candidate with no
+underlying → `canEnter` denies and names it. A missing ledger = that engine has no record.
+
+**Own counters:** `data/risk-module/<IST day>.json` (`entries, exits, checks{total,allowed,denied,byReason},
+lastDecision`), atomic write + `.bak` through `safe-write` before the call returns → survives a restart.
+Counters are day-scoped (a new IST day starts at 0). `status()` writes nothing at all.
+
+**Scopes:** `account` (default: every ledger + own) and `own` (only the option system's own records).
+
+### B2. What it says about today (Verified, 2026-10-09 ~16:06 IST, scope `account`)
+
+| rule | limit | current | would block | main sources |
+|---|---|---|---|---|
+| max_daily_loss_rs | 10,000 | −13,765.04 (partial: 1 trade without ₹ P&L) | yes | bounce-book −15,028 (138 trades), ai-agents −1,246, buylow −1,132, trend-ride −7.92, strangle +1,699, pop-book +1,950 |
+| max_open_trades | 3 | 33 (+ unknown: strangle, trend-ride) | yes | bounce-book 31, pop-book 2 |
+| max_trades_per_day | 6 | 184 (151 closed + 33 open) | yes | all |
+| stop_after_consecutive_losses | 2 | 22 | yes | all; engine streaks NIFTY 0, NIFTY-AFT 0, SENSEX 2 (file last written 2026-07-09) |
+| one_position_per_underlying | true | NIFTY 32, SENSEX 1 | yes for NIFTY, SENSEX | bounce-book, pop-book |
+
+Scope `own`: every rule 0 / not blocking (no option-system paper trade exists yet). **Finding:** the spec
+limits cannot be applied to the estate as it runs today; see Owner decision 1.
+
+### B3. Read-only proof (Verified in `test/risk-module.test.js` §4)
+
+- Requires only `fs`, `path`, `data-paths`, `safe-write`, `option-config` — no engine module.
+- No raw write/delete call in the source; the only writer is `safe-write` into its own directory.
+- After `status()` + `canEnter()` on a fixture, every ledger is byte-identical (SHA-1); the only new files are
+  `risk-module/<day>.json` and its `.bak`.
+- `status()` over the **real** `data/`: all 17 real ledger files byte-identical afterwards, and nothing written.
+- No engine calls it: enforcement is not wired anywhere (`enforced: false` in every answer).
+
+---
+
+## Tests
+
+New: `test/risk-module.test.js` (53 assertions: each rule, canEnter, restart survival, read-only proof,
+scope, iv-percentile), `test/iv-backfill.test.js` (18: measured windows, inclusive toDate, segment/instrument,
+market-window refusal, expiry-day flag, nulls, never-overwrite-live, partial completion). `test/phase0.test.js`
+still 79/79.
+
+`npm test` (Verified, run while the backfill was running): **232/253 suites passed, 21 failed** = the 20
+known failures named by the run (catch-triage, connector-select, data-path-overrides, data-truth,
+estate-boundary, execution-layer, fo-analyst, fo-monitor, fo-resolver, hl-map-pane, index-ticker,
+order-path-characterization, payoff-engine, perf-budget, repo-integrity, route-smoke, server-config-overrides,
+stock-analyst, testing-rule, trend-verify) **+ ema-scanner**, which was already failing in Phase 0 (docs/210 §7:
+its boundary rule rejects files that name `ema-scanner`; today it also lists other agents' new files).
+`risk-module.js` adds 2 lines to that list because it reads `ema-scanner/paper-book.json` (the scanner's
+paper ledger) — a read-only consumer; the owner/that suite should allow it or the source can be dropped.
+`data-path-overrides` unchanged at 58 (no new hard-coded data path). The two new suites pass (53 + 18).
+
+## Files
+
+New: `risk-module.js`, `iv-percentile.js`, `test/risk-module.test.js`, `test/iv-backfill.test.js`, this doc,
+`reports/phase-3-2026-10-09.md`, `reports/phase-6-2026-10-09.md`.
+Modified: `tools/iv-backfill-dhan.js` (backup in `backups/phase-3_2026-10-09/`).
+Data: `data/iv-history/iv_history.jsonl` (backfill rows appended; FINNIFTY/MIDCPNIFTY 2026-10-09 all-null rows
+upgraded), `backfill-progress.json`, `backfill-runs.jsonl`, `backfill-calls-2026-10-09.json`.
+
+## How to undo
+
+- Backfill rows: `copy backups\phase-3_2026-10-09\iv_history.jsonl data\iv-history\` restores the store as it
+  was at 16:00 (215 live rows of 2026-10-09). Or filter out `source == "backfill-rollingoption"`.
+- Tool: `copy backups\phase-3_2026-10-09\iv-backfill-dhan.js tools\`.
+- Phase 6: the new files can be removed; nothing else references them.
+
+## Owner decisions
+
+1. **Risk scope before enforcing.** On `account` scope today every rule already blocks (B2) — the config
+   limits (₹10,000, 3 open, 6 trades, 2 losses) were written for the option system's own trades, while the
+   estate runs ~12 paper books. Recommended: enforce on scope `own` (the Phase 5 executor calls `canEnter`
+   then `recordEntry/recordExit`), keep `account` as a dashboard view. Owner chooses.
+2. **IV live job universe.** The live job (`iv-snapshot.js`) reads `data/stock-universe.json` (210); the spec
+   universe (Dhan OPTSTK master) is 213. Add ANANDRATHI, ENRIN, UJJIVANSFB to the stock-options sweep, or
+   they lose a live row each day (their backfill exists).
+3. `iv.pctile_min_days` = 20 in the file vs 60 in the spec text — the file wins; with 61 days of history either
+   works from today.

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>IV · OI · EMA | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    /* page-only: column groups of the 38-column main table */
+    .ag-tw td.sym{text-align:left;font-weight:800}
+    .ag-tw td.side{text-align:center}
+    .score{display:inline-block;min-width:44px;text-align:center;border-radius:6px;padding:1px 5px;font-weight:900}
+    .score.hi{background:var(--green-dim);color:var(--green)} .score.mid{background:var(--panel2);color:var(--text)} .score.lo{color:var(--muted)}
+    .score.neg{background:var(--red-dim);color:var(--red)}
+    .why{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+    /* wide display: lift the cap so the owner's 2560px panel shows the whole reason */
+    @media (min-width:1900px){ .why{ max-width:720px; } }
+    .gl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:start}
+    .sec{font-weight:900;margin:10px 0 4px;font-size:.78rem}
+    .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px}
+    .kv b{font-weight:700;color:var(--muted)}
+    .settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 16px;padding:8px}
+    .settings label{display:flex;justify-content:space-between;gap:8px;font-size:.74rem;align-items:center;border-bottom:1px solid rgba(148,163,184,.08);padding:3px 0}
+    .settings input{width:110px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:6px;padding:3px 6px;font:inherit;font-size:.74rem}
+    #chMain,#chPrem{position:relative;min-height:0}
+    .tfseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+    .tfseg button{border:0;border-radius:0;background:var(--panel);color:var(--muted);padding:4px 9px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer}
+    .tfseg button.on{background:var(--blue-dim);color:var(--blue)}
+  </style>
+</head>
+<body class="ag-app" data-workspace="options">
+<main>
+  <h1>IV · OI · EMA <span class="mut" style="font-size:.8rem;font-weight:700">Phase 1 · 1A · 1B — paper, read only</span></h1>
+  <div class="sub ag-sub" id="honesty">Built on the EMA 9/21 scanner (decided, no-repaint crosses). Score 1–10 = raw 0–15 × 10 / 15. Side CALL / PUT only when the score ≥ 8 AND every gate passes AND no news against — otherwise WAIT with the reason. Every number from config/option-system.json. "—" = no data, never 0.</div>
+  <div class="ag-tabs" id="tabs">
+    <button data-t="stocks" class="on">STOCKS<span class="n" id="nStocks">—</span></button>
+    <button data-t="index">INDEX<span class="n" id="nIndex">—</span></button>
+    <button data-t="multiplier">MULTIPLIER BOARD<span class="n" id="nMult">—</span></button>
+    <button data-t="mismatch">MISMATCH BOARD</button>
+    <button data-t="writing">WRITING BOARD</button>
+    <button data-t="reversal">REVERSAL</button>
+    <button data-t="lottery">LOTTERY</button>
+    <button data-t="alerts">ALERTS</button>
+    <button data-t="settings">SETTINGS</button>
+  </div>
+  <div class="ag-bar" id="bar">
+    <select id="fSide" title="Side"><option value="">All sides</option><option>CALL</option><option>PUT</option><option>WAIT</option></select>
+    <label class="mut">Score ≥ <select id="fMin"><option value="">any</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+    <select id="fFlag" title="Flag"><option value="">Any flag</option><option>2X candidate</option><option>5X candidate</option><option>LOTTERY</option><option>IV TOO HIGH</option><option>NEWS AGAINST</option><option>STALE</option><option>IV history short</option></select>
+    <input id="fQ" placeholder="Search symbol" style="width:150px">
+    <button id="bRef" title="Rebuild now (reads the scanner and the recorded files — no broker call)">⟳ Refresh</button>
+    <span class="mut" id="age"></span>
+  </div>
+  <div class="ag-tw" id="region" data-fit><table><thead id="th"></thead><tbody id="tb"><tr><td class="mut l">loading…</td></tr></tbody></table></div>
+  <div class="ag-note" id="note"></div>
+</main>
+
+<div class="ag-modal" id="modal" role="dialog" aria-modal="true" aria-label="Chart">
+  <div class="sheet">
+    <div class="hd">
+      <b id="mTitle">—</b>
+      <div class="tfseg" id="mTf"><button data-v="3">3m</button><button data-v="5" class="on">5m</button><button data-v="15">15m</button></div>
+      <label><input type="checkbox" id="mVwap"> VWAP ±2SD</label>
+      <label><input type="checkbox" id="mWalls" checked> OI walls</label>
+      <label><input type="checkbox" id="mWrite" checked> Writing lines</label>
+      <select id="mLeg" title="Premium pane"><option value="CE">ATM CE premium</option><option value="PE">ATM PE premium</option></select>
+      <a class="mut" id="mAny" href="#" target="_blank" rel="noopener" title="Open the same candle on the general chart page">chart-any ↗</a>
+      <span class="mut" id="mMeta"></span>
+      <button class="ag-btn x" id="mClose" title="Close (Esc)">✕ Close</button>
+    </div>
+    <div class="charts">
+      <div class="info" id="mInfo">—</div>
+      <div id="chMain"></div>
+      <div id="chPrem"></div>
+    </div>
+    <div class="side" id="mSide">—</div>
+  </div>
+</div>
+
+<script src="/js/links.js"></script>
+<script src="/js/lightweight-charts.js"></script>
+<script src="/js/iv-oi-ema-view.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

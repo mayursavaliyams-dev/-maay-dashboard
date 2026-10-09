@@ -1,0 +1,587 @@
+{
+ "day": "2026-10-09",
+ "a": [],
+ "b": [
+  {
+   "sym": "360ONE",
+   "samples": 326,
+   "inside": 325,
+   "insidePct": 99.69325153374233,
+   "volWindows": 19,
+   "volOk": 12,
+   "volPct": 63.1578947368421,
+   "preOpenOffset": null,
+   "examples": [
+    {
+     "at": "11:54:27",
+     "p": 1036.9,
+     "lo": 1037.1,
+     "hi": 1038.8
+    }
+   ],
+   "volExamples": [
+    {
+     "from": "10:00",
+     "recorded": 3111,
+     "official": 3337.8749333333362
+    },
+    {
+     "from": "10:15",
+     "recorded": 7671,
+     "official": 7431.166400000002
+    },
+    {
+     "from": "11:15",
+     "recorded": 3880,
+     "official": 3741.7837666666674
+    }
+   ]
+  },
+  {
+   "sym": "ABB",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 15,
+   "volPct": 78.94736842105263,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:45",
+     "recorded": 12649,
+     "official": 13058.728616666674
+    },
+    {
+     "from": "11:00",
+     "recorded": 20597,
+     "official": 20186.350133333326
+    },
+    {
+     "from": "11:15",
+     "recorded": 6781,
+     "official": 6923.991583333351
+    }
+   ]
+  },
+  {
+   "sym": "ABCAPITAL",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 18,
+   "volPct": 94.73684210526315,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:15",
+     "recorded": 476093,
+     "official": 452169.65321666654
+    }
+   ]
+  },
+  {
+   "sym": "ADANIENSOL",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 9,
+   "volPct": 47.368421052631575,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "09:30",
+     "recorded": 77916,
+     "official": 75888.55300000001
+    },
+    {
+     "from": "10:15",
+     "recorded": 27698,
+     "official": 26611.27626666671
+    },
+    {
+     "from": "10:45",
+     "recorded": 21459,
+     "official": 20777.403300000005
+    }
+   ]
+  },
+  {
+   "sym": "ADANIENT",
+   "samples": 326,
+   "inside": 324,
+   "insidePct": 99.38650306748467,
+   "volWindows": 19,
+   "volOk": 16,
+   "volPct": 84.21052631578947,
+   "preOpenOffset": null,
+   "examples": [
+    {
+     "at": "09:45:06",
+     "p": 2608.6,
+     "lo": 2602,
+     "hi": 2607.8
+    },
+    {
+     "at": "15:15:06",
+     "p": 2631,
+     "lo": 2632,
+     "hi": 2637
+    }
+   ],
+   "volExamples": [
+    {
+     "from": "11:30",
+     "recorded": 21057,
+     "official": 22317.190316666616
+    },
+    {
+     "from": "11:45",
+     "recorded": 25966,
+     "official": 24114.881066666683
+    },
+    {
+     "from": "12:15",
+     "recorded": 21839,
+     "official": 22656.90921666671
+    }
+   ]
+  },
+  {
+   "sym": "ADANIGREEN",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 17,
+   "volPct": 89.47368421052632,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "12:00",
+     "recorded": 76508,
+     "official": 71545.99091666657
+    },
+    {
+     "from": "12:15",
+     "recorded": 36646,
+     "official": 41815.43320000009
+    }
+   ]
+  },
+  {
+   "sym": "ADANIPORTS",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 19,
+   "volPct": 100,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": []
+  },
+  {
+   "sym": "ADANIPOWER",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 15,
+   "volPct": 78.94736842105263,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "11:00",
+     "recorded": 336490,
+     "official": 344313.2437333334
+    },
+    {
+     "from": "11:15",
+     "recorded": 302667,
+     "official": 295377.05773333274
+    },
+    {
+     "from": "11:45",
+     "recorded": 391387,
+     "official": 383157.2991833333
+    }
+   ]
+  },
+  {
+   "sym": "ALKEM",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 14,
+   "volPct": 73.68421052631578,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:45",
+     "recorded": 213,
+     "official": 291.3143333333337
+    },
+    {
+     "from": "11:00",
+     "recorded": 417,
+     "official": 353.28626666666605
+    },
+    {
+     "from": "11:30",
+     "recorded": 653,
+     "official": 677.131933333334
+    }
+   ]
+  },
+  {
+   "sym": "AMBER",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 15,
+   "volPct": 78.94736842105263,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "11:45",
+     "recorded": 4867,
+     "official": 4659.41353333334
+    },
+    {
+     "from": "12:00",
+     "recorded": 5260,
+     "official": 5473.009716666667
+    },
+    {
+     "from": "14:15",
+     "recorded": 2380,
+     "official": 2327.8651833333133
+    }
+   ]
+  },
+  {
+   "sym": "AMBUJACEM",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 13,
+   "volPct": 68.42105263157895,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:15",
+     "recorded": 71111,
+     "official": 73506.70951666671
+    },
+    {
+     "from": "10:30",
+     "recorded": 43661,
+     "official": 42561.17368333333
+    },
+    {
+     "from": "11:00",
+     "recorded": 80339,
+     "official": 82715.95106666675
+    }
+   ]
+  },
+  {
+   "sym": "ANANDRATHI",
+   "samples": 326,
+   "inside": 325,
+   "insidePct": 99.69325153374233,
+   "volWindows": 19,
+   "volOk": 15,
+   "volPct": 78.94736842105263,
+   "preOpenOffset": null,
+   "examples": [
+    {
+     "at": "15:09:06",
+     "p": 2049.3,
+     "lo": 2050.3,
+     "hi": 2056
+    }
+   ],
+   "volExamples": [
+    {
+     "from": "10:30",
+     "recorded": 27269,
+     "official": 28208.303016666672
+    },
+    {
+     "from": "11:30",
+     "recorded": 13441,
+     "official": 12805.28283333336
+    },
+    {
+     "from": "11:45",
+     "recorded": 12781,
+     "official": 13419.694833333371
+    }
+   ]
+  },
+  {
+   "sym": "ANGELONE",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 17,
+   "volPct": 89.47368421052632,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:00",
+     "recorded": 130905,
+     "official": 134370.62026666664
+    },
+    {
+     "from": "11:30",
+     "recorded": 93474,
+     "official": 91002.31705000019
+    }
+   ]
+  },
+  {
+   "sym": "APLAPOLLO",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 14,
+   "volPct": 73.68421052631578,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:15",
+     "recorded": 3829,
+     "official": 3638.869166666671
+    },
+    {
+     "from": "10:45",
+     "recorded": 7314,
+     "official": 7615.200133333332
+    },
+    {
+     "from": "11:00",
+     "recorded": 6911,
+     "official": 6605.720666666675
+    }
+   ]
+  },
+  {
+   "sym": "APOLLOHOSP",
+   "samples": 326,
+   "inside": 325,
+   "insidePct": 99.69325153374233,
+   "volWindows": 19,
+   "volOk": 16,
+   "volPct": 84.21052631578947,
+   "preOpenOffset": null,
+   "examples": [
+    {
+     "at": "15:12:06",
+     "p": 8021.5,
+     "lo": 8004,
+     "hi": 8020
+    }
+   ],
+   "volExamples": [
+    {
+     "from": "11:15",
+     "recorded": 19801,
+     "official": 19295.154633333324
+    },
+    {
+     "from": "11:30",
+     "recorded": 22757,
+     "official": 25646.18836666667
+    },
+    {
+     "from": "11:45",
+     "recorded": 99967,
+     "official": 97428.7145
+    }
+   ]
+  },
+  {
+   "sym": "ASHOKLEY",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 17,
+   "volPct": 89.47368421052632,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:45",
+     "recorded": 322284,
+     "official": 313831.1096000001
+    },
+    {
+     "from": "11:00",
+     "recorded": 200976,
+     "official": 209345.9068
+    }
+   ]
+  },
+  {
+   "sym": "ASIANPAINT",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 15,
+   "volPct": 78.94736842105263,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "10:15",
+     "recorded": 8210,
+     "official": 8036.148233333333
+    },
+    {
+     "from": "10:30",
+     "recorded": 8468,
+     "official": 8648.069866666665
+    },
+    {
+     "from": "11:45",
+     "recorded": 7376,
+     "official": 7172.4135499999975
+    }
+   ]
+  },
+  {
+   "sym": "ASTRAL",
+   "samples": 326,
+   "inside": 325,
+   "insidePct": 99.69325153374233,
+   "volWindows": 19,
+   "volOk": 12,
+   "volPct": 63.1578947368421,
+   "preOpenOffset": null,
+   "examples": [
+    {
+     "at": "11:36:26",
+     "p": 1421.4,
+     "lo": 1419,
+     "hi": 1421.3
+    }
+   ],
+   "volExamples": [
+    {
+     "from": "09:30",
+     "recorded": 9086,
+     "official": 8830.283800000005
+    },
+    {
+     "from": "10:00",
+     "recorded": 4236,
+     "official": 4480.5075
+    },
+    {
+     "from": "10:15",
+     "recorded": 3068,
+     "official": 2971.13955
+    }
+   ]
+  },
+  {
+   "sym": "ATHERENERG",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 15,
+   "volPct": 78.94736842105263,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "11:00",
+     "recorded": 76449,
+     "official": 80277.12693333323
+    },
+    {
+     "from": "11:15",
+     "recorded": 105853,
+     "official": 98333.36828333349
+    },
+    {
+     "from": "11:45",
+     "recorded": 82417,
+     "official": 132821.58931666682
+    }
+   ]
+  },
+  {
+   "sym": "AUBANK",
+   "samples": 326,
+   "inside": 326,
+   "insidePct": 100,
+   "volWindows": 19,
+   "volOk": 14,
+   "volPct": 73.68421052631578,
+   "preOpenOffset": null,
+   "examples": [],
+   "volExamples": [
+    {
+     "from": "09:45",
+     "recorded": 75107,
+     "official": 73255.11560000002
+    },
+    {
+     "from": "10:00",
+     "recorded": 34782,
+     "official": 36320.459900000016
+    },
+    {
+     "from": "11:00",
+     "recorded": 13373,
+     "official": 13850.926533333375
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "15:15-15:29 equity minutes: the bot builds them from 10-s quotes (data/ema-scanner/tail) but Dhan serves no official 1-min bar for them — NOT VERIFIABLE against Dhan."
+ ],
+ "summary": {
+  "a": {
+   "symbols": 0,
+   "ohlcPct": null,
+   "volPct": null,
+   "minutes": 0,
+   "onlyBot": 0,
+   "onlyOfficial": 0,
+   "pass": null
+  },
+  "b": {
+   "symbols": 20,
+   "insidePct": 99.9079754601227,
+   "volPct": 78.42105263157895,
+   "samples": 6520,
+   "volWindows": 380
+  }
+ }
+}

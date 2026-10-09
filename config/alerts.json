@@ -71,7 +71,7 @@
       "lookbackMin": 15
     },
     "emaCross": {
-      "on": true,
+      "on": false,
       "minScore": 8,
       "maxAgeMin": 10
     },

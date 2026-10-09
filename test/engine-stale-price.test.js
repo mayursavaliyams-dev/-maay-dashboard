@@ -30,6 +30,20 @@ const ROOT = path.join(__dirname, '..');
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
 
+/* PHASE 0 (2026-10-09): the engines persist equity to `./data/equity-<inst>.json`
+   relative to the CWD. Run from the repo root, this suite closed a NIFTY trade in
+   both engines and overwrote the operator's REAL data/equity-nifty.json and
+   data/equity-nifty-afternoon.json (and their .bak) on every `npm test` — found
+   by mtime bisection, docs/210 §6. The suite now runs inside a temp directory. */
+{
+  const fs = require('fs'), os = require('os');
+  const cwd0 = process.cwd();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'stale-price-'));
+  fs.mkdirSync(path.join(tmp, 'data'), { recursive: true });
+  process.chdir(tmp);
+  process.on('exit', () => { try { process.chdir(cwd0); fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {} });
+}
+
 /* A clock the test controls. Both engines read Date.now() directly. */
 const realNow = Date.now;
 let clock = 1_800_000_000_000;

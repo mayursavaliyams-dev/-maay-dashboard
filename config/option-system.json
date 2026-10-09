@@ -1,7 +1,13 @@
 {
   "universe": {
     "stocks_from": "dhan_master_OPTSTK",
-    "indices": ["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "SENSEX"],
+    "indices": [
+      "NIFTY",
+      "BANKNIFTY",
+      "FINNIFTY",
+      "MIDCPNIFTY",
+      "SENSEX"
+    ],
     "stock_strikes_each_side": 5,
     "index_strikes_each_side": 10,
     "include_next_expiry_if_days_left_le": 2,
@@ -84,7 +90,14 @@
     "absorption_max_move_atr": 0.2
   },
   "multiplier": {
-    "milestones": [1.5, 2, 3, 5, 10, 25],
+    "milestones": [
+      1.5,
+      2,
+      3,
+      5,
+      10,
+      25
+    ],
     "base": "day_low",
     "candidate_2x_min_prob": 0.3,
     "candidate_5x_min_prob": 0.1,
@@ -136,7 +149,10 @@
   },
   "option_trade": {
     "capital_per_trade": 25000,
-    "strikes": ["ATM", "OTM1"],
+    "strikes": [
+      "ATM",
+      "OTM1"
+    ],
     "sl_pct": 30,
     "target_pct": 60,
     "partial_book_pct": 40,

@@ -88,12 +88,17 @@ t('no self-deleting retention loop remains in server.js', () => {
     'any price.');
 });
 
-t('both archives go through enforceRetention instead', () => {
+t('opthl goes through enforceRetention; opt-candles goes through the verified gzip MOVE (Phase 0)', () => {
+  /* 2026-10-09 Phase 0: opt-candles left retention.js entirely, so the one env
+     variable that grants deletion there (ARCHIVE_ALLOW_DELETE) cannot reach it.
+     Its cap is now a move into market-data/opt-candles-archive (test/phase0.test.js). */
   const src = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   const calls = [...src.matchAll(/enforceRetention\(\{\s*dir:\s*(\w+),\s*cap:\s*(\d+)/g)]
     .map((m) => `${m[1]}:${m[2]}`);
-  assert.deepStrictEqual(calls.sort(), ['_optCandDir:40', '_optHLDir:120'],
-    `expected both archives routed through enforceRetention, got ${JSON.stringify(calls)}`);
+  assert.deepStrictEqual(calls.sort(), ['_optHLDir:120'],
+    `expected only opthl routed through enforceRetention, got ${JSON.stringify(calls)}`);
+  assert.ok(/require\('\.\/opt-candles-archive\.js'\)\.archive\(\{ dir: _optCandDir/.test(src),
+    'opt-candles must be capped by opt-candles-archive.archive (a verified move), not by a delete');
 });
 
 t('and the outer silence went with them', () => {

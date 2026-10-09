@@ -362,7 +362,20 @@ console.log('\nrollback');
   /* tools/no-repaint-verify.js + test/no-repaint.test.js (2026-10-09, docs/199): the scanner's
      no-repaint protocol harness and its guard — the scanner's own files, removed with it */
   const OWN = /^(ema-scanner[\\/]|config[\\/]ema-scanner\.json$|tools[\\/]ema-scanner-(verify|install|backtest|backtest-daily)\.js$|tools[\\/]no-repaint-verify\.js$|tools[\\/]ema-scan[\\/]|test[\\/]ema-scanner|test[\\/]no-repaint\.test\.js$|docs[\\/]EMA-SCANNER|public[\\/]ema-scanner\.html$)/;
-  const SITES = { 'server.js': 0, [path.join('public', 'js', 'rail.js')]: 1, [path.join('test', 'testing-rule.test.js')]: 3 };
+  /* iv-oi-ema.js + its test (docs/212): the Phase 1 page READS the scanner (board / symbol routes, cards and IV
+     files) and is removed with its own files — deleting them leaves the scanner untouched */
+  const SITES = { 'server.js': 0, [path.join('public', 'js', 'rail.js')]: 1, [path.join('test', 'testing-rule.test.js')]: 3,
+    'iv-oi-ema.js': 12, [path.join('test', 'iv-oi-ema.test.js')]: 3,
+    /* research that drives the scanner's own code (docs/208-209, docs/211) and the read-only risk view (docs/213):
+       they READ the scanner, never register it — counted here so a new reference still has to be named */
+    'bt-ema-scanner-12m.js': 18, 'bt-reversal-wf.js': 1, 'reversal-engine.js': 5,
+    [path.join('test', 'reversal-engine.test.js')]: 3, 'risk-module.js': 2,
+    /* Phase 2 / Phase 4 tools (2026-10-09): they READ the scanner's candles, indicators, config and warm cache
+       (tv.dhan.co export, 15-min ATR for the 2X/5X candidate replay, the T1 result file name) — never register it */
+    [path.join('tools', 'phase2-compare.js')]: 10, [path.join('test', 'phase2-compare.test.js')]: 3,
+    'bt-candidate-hitrate.js': 3, [path.join('tools', 'phase4-family-table.js')]: 2,
+    /* Monday readiness check (2026-10-09 evening): loads the scanner's config to validate it, read-only, never registers */
+    [path.join('tools', 'monday-preflight.js')]: 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -178,6 +178,35 @@ function vwap(bars, source = 'hlc3') {
   return out;
 }
 
+/* Session VWAP ± k standard deviations (Phase 1E, docs/211). Added 2026-10-09; nothing above
+   changed and computeAll does not call it, so every existing number is untouched.
+   The centre line IS vwap() (called, not re-derived). The deviation is the volume-weighted
+   standard deviation of the source price around the VWAP since the session start, as
+   TradingView's "VWAP" study with stdev bands draws it:
+       sd = sqrt( Σ(v·p²)/Σv − vwap² )
+   Same session reset and the same null rule as vwap(): a bar with null volume makes the rest
+   of THAT day null. Prefix-only: index i uses bars of its own day up to i. */
+function vwapBands(bars, k, source = 'hlc3') {
+  const mid = vwap(bars, source);
+  const sd = new Array(bars.length).fill(null);
+  const upper = new Array(bars.length).fill(null);
+  const lower = new Array(bars.length).fill(null);
+  let day = null, p2v = 0, vol = 0, broken = false;
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    if (b.day !== day) { day = b.day; p2v = 0; vol = 0; broken = false; }
+    if (broken || !isNum(b.v)) { broken = true; continue; }
+    const p = source === 'hlc3' ? (b.h + b.l + b.c) / 3 : b.c;
+    p2v += p * p * b.v; vol += b.v;
+    if (mid[i] === null || !(vol > 0)) continue;
+    const variance = p2v / vol - mid[i] * mid[i];
+    sd[i] = Math.sqrt(variance > 0 ? variance : 0);       // float noise can make a flat day −1e-12
+    upper[i] = mid[i] + k * sd[i];
+    lower[i] = mid[i] - k * sd[i];
+  }
+  return { vwap: mid, sd, upper, lower };
+}
+
 /* Volume average of the PREVIOUS n bars, and current volume relative to it. */
 function volume(bars, n) {
   const vols = bars.map((b) => (isNum(b.v) ? b.v : null));
@@ -223,4 +252,4 @@ function computeAll(bars, cfg) {
   return { series, last, warm, bars: bars.length };
 }
 
-module.exports = { sma, ema, rma, trueRange, atr, rsi, dmi, supertrend, chop, vwap, volume, computeAll };
+module.exports = { sma, ema, rma, trueRange, atr, rsi, dmi, supertrend, chop, vwap, vwapBands, volume, computeAll };

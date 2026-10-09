@@ -197,6 +197,7 @@ class AfternoonEngine {
     this._todayDate       = '';
     this._consecLosses    = 0;
     this._haltedReason    = null;
+    this._dailyLossHalt   = null;    // Phase 0: persisted { day, at, loss, limit } of today's DAILY_LOSS trip
     this._peakEquity      = this.capital;
     this._lastScore       = null;
     this._lastDirection   = null;
@@ -431,6 +432,7 @@ class AfternoonEngine {
     if (this._tradesToday >= this.maxTrades) return;
     // ADR-003: refresh the durable halt from state (survives restart) before blocking.
     { const durable = this._isDurablyHalted(); if (durable) this._haltedReason = durable; }
+    if (!this._haltedReason && this._dailyLossHaltActive()) this._haltedReason = 'DAILY_LOSS';   // Phase 0
     if (this._haltedReason)         return;
     // Re-entry cooldown: wait N minutes after the last exit before taking another trade.
     if (this.reentryCooldownMins > 0 && this._lastExitAt) {
@@ -455,6 +457,7 @@ class AfternoonEngine {
       const totalCapital = this.capital + (this.reserve || 0);
       if (totalDayPnl < -(totalCapital * this.maxDailyLossPct)) {
         if (this.autoEnabled) {
+          this._tripDailyLoss(totalDayPnl, totalCapital * this.maxDailyLossPct);   // Phase 0: persisted BEFORE the in-memory halt
           this.autoEnabled = false;
           this._haltedReason = 'DAILY_LOSS';
           console.warn(`[${this.instrumentName}-AFT] ⛔ Global daily loss limit hit (₹${(-totalDayPnl).toFixed(0)}) — afternoon DISABLED`);
@@ -920,36 +923,36 @@ class AfternoonEngine {
     const PROFIT_REINVEST_PCT = Number(process.env.PROFIT_REINVEST_PCT || 0.5);
     if (this.reserve == null) this.reserve = 0;
 
+    /* PHASE 0 (2026-10-09) — WRITE-AHEAD (docs/APPROVAL-consec-losses-persisted-stale.md).
+       The persist used to run before the loss counter moved, so disk was one trade
+       stale. The next state is computed, persisted (safe-write, atomic + .bak), and
+       only then applied to memory. */
+    let nextCapital = this.capital, nextReserve = this.reserve;
     if (pnl > 0) {
       const toReserve = pnl * (1 - PROFIT_REINVEST_PCT);
-      this.capital += pnl - toReserve;
-      this.reserve += toReserve;
+      nextCapital += pnl - toReserve;
+      nextReserve += toReserve;
     } else {
-      this.capital += pnl;
+      nextCapital += pnl;
     }
+    const nextTotal = nextCapital + (nextReserve || 0);
+    const nextPeak = nextTotal > this._peakEquity ? nextTotal : this._peakEquity;
+    const nextConsec = pnl > 0 ? 0 : this._consecLosses + 1;
+    this._persistRiskState({ capital: nextCapital, reserve: nextReserve, consecLosses: nextConsec, peakEquity: nextPeak });
+
+    this.capital = nextCapital;
+    this.reserve = nextReserve;
     console.log(`[${this.instrumentName}-AFT] Equity: active ₹${this.capital.toFixed(0)} reserve ₹${this.reserve.toFixed(0)} total ₹${(this.capital + this.reserve).toFixed(0)}`);
 
     // Drawdown circuit
     const totalEquity = this.capital + (this.reserve || 0);
-    if (totalEquity > this._peakEquity) this._peakEquity = totalEquity;
+    this._peakEquity = nextPeak;
     const drawdown = (this._peakEquity - totalEquity) / this._peakEquity;
     if (drawdown > this.maxDrawdownPct && this.autoEnabled) {
       this.autoEnabled = false;
       this._haltedReason = 'DRAWDOWN';
       console.warn(`[${this.instrumentName}-AFT] ⛔ Max drawdown ${(drawdown*100).toFixed(1)}% — afternoon DISABLED`);
     }
-
-    // Persist
-    try {
-      const _path = require('path');
-      const file = _path.resolve(`./data/equity-${this.instrumentName.toLowerCase()}-afternoon.json`);
-      // C3: this is RISK-BRAKE state (capital + consecLosses). Atomic + .bak.
-      require('./safe-write.js').writeJsonSync(file, {
-        capital: this.capital, reserve: this.reserve,
-        consecLosses: this._consecLosses, peakEquity: this._peakEquity,  // ADR-003: peak persisted so drawdown-halt survives restart
-        updatedAt: new Date().toISOString()
-      }, { pretty: true, backup: true });
-    } catch (e) { console.warn(`[${this.instrumentName}-AFT] equity persist failed: ${e.message}`); }
 
     // Consecutive loss tracking
     if (pnl > 0) {
@@ -963,6 +966,35 @@ class AfternoonEngine {
         console.warn(`[${this.instrumentName}-AFT] ⛔ HALT: ${this._consecLosses} losses in a row — afternoon DISABLED`);
       }
     }
+  }
+
+  /* PHASE 0 (2026-10-09) — the ONE writer of data/equity-<inst>-afternoon.json:
+     capital + reserve + consecLosses + peakEquity (ADR-003) + dailyLossHalt.
+     `next` overrides fields for a write-ahead. Atomic + .bak (C3). */
+  _persistRiskState(next = {}) {
+    try {
+      const _path = require('path');
+      const file = _path.resolve(`./data/equity-${this.instrumentName.toLowerCase()}-afternoon.json`);
+      const pick = (k, cur) => (Object.prototype.hasOwnProperty.call(next, k) ? next[k] : cur);
+      require('./safe-write.js').writeJsonSync(file, {
+        capital: pick('capital', this.capital), reserve: pick('reserve', this.reserve),
+        consecLosses: pick('consecLosses', this._consecLosses), peakEquity: pick('peakEquity', this._peakEquity),
+        dailyLossHalt: pick('dailyLossHalt', this._dailyLossHalt || null),
+        updatedAt: new Date().toISOString()
+      }, { pretty: true, backup: true });
+      return true;
+    } catch (e) { console.warn(`[${this.instrumentName}-AFT] equity persist failed: ${e.message}`); return false; }
+  }
+
+  /* PHASE 0 — the DAILY_LOSS brake survives a mid-day restart (same IST day only). */
+  _dailyLossHaltActive() {
+    const h = this._dailyLossHalt;
+    return !!(h && h.day === istNow().toISOString().slice(0, 10));
+  }
+  _tripDailyLoss(loss, limit) {
+    const rec = { day: istNow().toISOString().slice(0, 10), at: new Date().toISOString(), loss: +(-loss).toFixed(0), limit: +Number(limit).toFixed(0) };
+    this._persistRiskState({ dailyLossHalt: rec });
+    this._dailyLossHalt = rec;
   }
 
   // ── Restore equity from disk ────────────────────────────────
@@ -984,6 +1016,14 @@ class AfternoonEngine {
       if (Number.isFinite(s.reserve))      this.reserve      = s.reserve;
       if (Number.isFinite(s.consecLosses)) this._consecLosses = s.consecLosses;
       if (Number.isFinite(s.peakEquity))   this._peakEquity  = s.peakEquity;   // ADR-003: restore peak so drawdown-halt survives restart
+      // Phase 0: today's DAILY_LOSS trip survives a mid-day restart; another day's lapses.
+      if (s.dailyLossHalt && typeof s.dailyLossHalt.day === 'string') {
+        this._dailyLossHalt = s.dailyLossHalt;
+        if (this._dailyLossHaltActive()) {
+          this._haltedReason = 'DAILY_LOSS'; this.autoEnabled = false;
+          console.warn(`[${this.instrumentName}-AFT] ⛔ DAILY_LOSS halt restored from disk (tripped ${s.dailyLossHalt.at}) — afternoon stays OFF until tomorrow or resetHalt()`);
+        }
+      }
       console.log(`[${this.instrumentName}-AFT] 📥 Restored afternoon equity: active ₹${this.capital.toFixed(0)} + reserve ₹${(this.reserve||0).toFixed(0)}`);
     } catch (e) {
       this._haltedReason = 'EQUITY_STATE_CORRUPT';
@@ -998,6 +1038,7 @@ class AfternoonEngine {
     const was = { consecLosses: this._consecLosses, haltedReason: this._haltedReason };
     this._consecLosses = 0;
     this._haltedReason = null;
+    this._dailyLossHalt = null;   // Phase 0: in memory only, like the streak
     const perKey = `${(this.instrumentName || '').toUpperCase()}_AFTERNOON_ENABLED`;
     const perVal = process.env[perKey];
     this.autoEnabled = perVal != null ? perVal === 'true' : (process.env.AFTERNOON_ENABLED || 'false') === 'true';
@@ -1037,7 +1078,7 @@ class AfternoonEngine {
 
   setAutoEnabled(v) {
     // ADR-003 invariant: never arm auto while durably halted.
-    const durable = v && this._isDurablyHalted();
+    const durable = v && (this._isDurablyHalted() || (this._dailyLossHaltActive() ? 'DAILY_LOSS' : null));   // Phase 0: + persisted daily-loss trip
     this.autoEnabled = !!v && !durable;
     if (durable) console.warn(`[${this.instrumentName}-AFT] ⛔ refused to arm auto — halted (${durable}). resetHalt() after review.`);
     else console.log(`[${this.instrumentName}-AFT] autoEnabled=${this.autoEnabled} | paper=${this.paperMode}`);
@@ -1072,6 +1113,7 @@ class AfternoonEngine {
   }
 
   getHaltStatus() {
+    if (!this._haltedReason && this._dailyLossHaltActive()) this._haltedReason = 'DAILY_LOSS';   // Phase 0
     const totalEquity = this.capital + (this.reserve || 0);
     const dd = this._peakEquity > 0
       ? +((this._peakEquity - totalEquity) / this._peakEquity * 100).toFixed(2)

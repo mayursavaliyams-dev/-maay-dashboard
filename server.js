@@ -1360,10 +1360,14 @@ function _persistOptCandles() {
        The archive held 19 files on the day this changed. Headroom was 21 trading
        days; the earliest deletion would have been 2026-09-07.
 
-       enforceRetention reports the pressure and refuses. Deleting needs
-       permission, a destination, and a re-read digest match — see retention.js. */
-    const r = enforceRetention({ dir: _optCandDir, cap: 40, log: console });
-    if (r.refused) console.warn(`[opt-candles] ${r.reason}`);
+       enforceRetention reported the pressure and refused (2026-08-08 → 2026-10-09).
+
+       PHASE 0 (2026-10-09): opt-candles no longer goes through retention.js at
+       all, so ARCHIVE_ALLOW_DELETE can never reach it. Days beyond the newest 40
+       are MOVED to market-data/opt-candles-archive/<YYYY-MM>/<date>.json.gz by
+       opt-candles-archive.js (gzip, re-read, SHA-1 round-trip verified before the
+       original is released) — see _archiveOptCandlesTick below. Nothing here
+       writes or removes anything but today's file. */
   } catch (e) {
     /* The outer catch was `catch (_) {}`. Removing the deletion without removing
        the silence would leave the archive safe and every failure invisible. */
@@ -1460,6 +1464,43 @@ function _restoreOptCandles() {
 _restoreOptCandles();
 
 setInterval(_persistOptCandles, 60 * 1000);
+/* PHASE 0 (2026-10-09) — the 40-file cap is a MOVE into a gzip archive, never a
+   delete (opt-candles-archive.js). Runs OUTSIDE 09:00-15:45 IST only, so a
+   multi-megabyte gzip never blocks the event loop during the session, and at
+   most once per IST day. Today's file is never a candidate. */
+let _optArchiveDay = null;
+function _archiveOptCandlesTick() {
+  try {
+    const ist = new Date(Date.now() + 330 * 60000);
+    const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+    if (mins >= 9 * 60 && mins <= 15 * 60 + 45) return;
+    const day = ist.toISOString().slice(0, 10);
+    if (_optArchiveDay === day) return;
+    _optArchiveDay = day;
+    const r = require('./opt-candles-archive.js').archive({ dir: _optCandDir, log: console });
+    if (r.errors.length) console.error(`[opt-candles-archive] ${r.errors.length} file(s) NOT moved — originals kept: ${r.errors.map((e) => `${e.file}: ${e.reason}`).join('; ')}`);
+    else console.log(`[opt-candles-archive] checked: ${r.before} → ${r.after} day files in data/opt-candles (keep ${r.keep}); moved ${r.moved.length}`);
+  } catch (e) { console.error('[opt-candles-archive] tick failed:', e.message); }
+}
+setTimeout(_archiveOptCandlesTick, 90 * 1000);
+setInterval(_archiveOptCandlesTick, 10 * 60 * 1000);
+/* PHASE 0 (2026-10-09) — DAILY IV SNAPSHOT at 15:15 IST on trading days
+   (iv-snapshot.js → data/iv-history/iv_history.jsonl, one row per date+underlying,
+   null never 0). In-server because the server is the process the launcher and the
+   watchdog keep alive through the session; the job itself reads only FILES, so a
+   server that comes up after 15:15 still records the day, and `node iv-snapshot.js
+   --day YYYY-MM-DD` rebuilds any day the files still hold. Once per IST day. */
+let _ivSnapDay = null;
+function _ivSnapshotTick() {
+  try {
+    const ivs = require('./iv-snapshot.js');
+    const d = ivs.due();
+    if (!d.due || _ivSnapDay === d.day) return;
+    _ivSnapDay = d.day;
+    ivs.runForDay(d.day, { trigger: 'server-15:15', log: console });
+  } catch (e) { console.error('[iv-snapshot] tick failed:', e.message); }
+}
+setInterval(_ivSnapshotTick, 60 * 1000);
 // Load a strike's saved 1-min bars across the last N days (persisted files) +
 // today's in-memory bars → merged {timestamp,open,high,low,close} for aggregate().
 function _loadOptCandles(inst, strike, type, days = 7) {
@@ -11837,10 +11878,22 @@ app.get('/api/logs', (req, res) => {
 
 // ==================== RISK DASHBOARD ====================
 app.get('/api/risk', (req, res) => {
-  const capital = parseFloat(process.env.CAPITAL_TOTAL || 500000);
-  const maxLossPct = parseFloat(process.env.MAX_DAILY_LOSS_PERCENT || 2) / 100;
+  /* PHASE 0 (2026-10-09): read the LIVE ENGINES, not process.env defaults.
+     This used to report `process.env.CAPITAL_TOTAL || 500000` and a consec-loss
+     count rebuilt from today's in-memory trades — so it said niftyConsecLosses 0
+     while the engine held 15 and was halted. Capital, the daily-loss %, the streak,
+     its limit and the halt reason now come from the engines themselves
+     (getHaltStatus, capital, maxDailyLossPct). maxTrades has no engine field and
+     stays env — named in `sources`. */
+  const _hs = (e) => { try { return e && typeof e.getHaltStatus === 'function' ? e.getHaltStatus() : null; } catch (_) { return null; } };
+  const sensexHalt = _hs(engine), niftyHalt = _hs(niftyEngine);
+  const _cap = (e) => (e && Number.isFinite(e.capital) ? e.capital : null);
+  const sensexCapital = _cap(engine), niftyCapital = _cap(niftyEngine);
+  const capital = (sensexCapital ?? 0) + (niftyCapital ?? 0);
+  const _pct = (e) => (e && Number.isFinite(e.maxDailyLossPct) ? e.maxDailyLossPct : null);
+  const maxLossPct = _pct(engine) ?? _pct(niftyEngine);
   const maxTrades  = parseInt(process.env.MAX_TRADES_PER_DAY || 2);
-  const maxConsecutiveLosses = parseInt(process.env.MAX_CONSECUTIVE_LOSSES || 3);
+  const maxConsecutiveLosses = (sensexHalt && sensexHalt.maxConsecLosses) ?? (niftyHalt && niftyHalt.maxConsecLosses) ?? null;
   const todayStr = new Date().toDateString();
 
   const sensexToday = closedPositions.filter(p => new Date(p.exitAt).toDateString() === todayStr);
@@ -11850,21 +11903,16 @@ app.get('/api/risk', (req, res) => {
   const niftyTodayPnl  = niftyToday.reduce((s, p) => s + parseFloat(p.finalPnlAbs || 0), 0);
 
   const totalTodayPnl = sensexTodayPnl + niftyTodayPnl;
-  const dailyLossLimit = -(capital * maxLossPct);
-  const limitBreached  = totalTodayPnl <= dailyLossLimit;
-  const usedPct = Math.abs(Math.min(0, totalTodayPnl)) / (capital * maxLossPct) * 100;
+  // Each engine brakes on its OWN capital × its own %; the combined limit is their sum.
+  const dailyLossLimit = -((sensexCapital ?? 0) * (_pct(engine) ?? 0) + (niftyCapital ?? 0) * (_pct(niftyEngine) ?? 0));
+  const engineDailyLoss = [sensexHalt, niftyHalt].some((h) => h && h.reason === 'DAILY_LOSS');
+  const limitBreached  = engineDailyLoss || (dailyLossLimit < 0 && totalTodayPnl <= dailyLossLimit);
+  const usedPct = dailyLossLimit < 0 ? Math.abs(Math.min(0, totalTodayPnl)) / -dailyLossLimit * 100 : 0;
 
-  // Consecutive losses (tail of today's trades per instrument)
-  const tailLosses = (arr) => {
-    let n = 0;
-    for (let i = arr.length - 1; i >= 0; i--) {
-      if (parseFloat(arr[i].finalPnlAbs || 0) < 0) n++;
-      else break;
-    }
-    return n;
-  };
-  const sensexConsecLosses = tailLosses(sensexToday);
-  const niftyConsecLosses  = tailLosses(niftyToday);
+  // Consecutive losses — the ENGINE's streak (persisted, survives restarts), not a
+  // tail of today's in-memory trades, which a restart empties.
+  const sensexConsecLosses = sensexHalt ? sensexHalt.consecLosses : null;
+  const niftyConsecLosses  = niftyHalt ? niftyHalt.consecLosses : null;
 
   // Trading window (IST 09:15 – 15:30)
   const session = getMarketSession();
@@ -11872,15 +11920,16 @@ app.get('/api/risk', (req, res) => {
   const minsToClose = inMarketHours ? (MARKET_CLOSE_MIN - session.istMins) : 0;
 
   // Per-instrument status
-  const statusFor = (pnl, trades, consec) => {
+  const statusFor = (pnl, trades, consec, halt) => {
+    if (halt && halt.halted) return 'HALTED';             // the engine's own verdict first
     if (limitBreached) return 'HALTED';
     if (trades >= maxTrades) return 'HALTED';
-    if (consec >= maxConsecutiveLosses) return 'HALTED';
+    if (consec != null && maxConsecutiveLosses != null && consec >= maxConsecutiveLosses) return 'HALTED';
     if (usedPct >= 75 || trades >= maxTrades - 1) return 'WARN';
     return 'OK';
   };
-  const sensexStatus = statusFor(sensexTodayPnl, sensexToday.length, sensexConsecLosses);
-  const niftyStatus  = statusFor(niftyTodayPnl,  niftyToday.length,  niftyConsecLosses);
+  const sensexStatus = statusFor(sensexTodayPnl, sensexToday.length, sensexConsecLosses, sensexHalt);
+  const niftyStatus  = statusFor(niftyTodayPnl,  niftyToday.length,  niftyConsecLosses, niftyHalt);
 
   const overallStatus = limitBreached ? 'HALTED'
     : (sensexStatus === 'HALTED' && niftyStatus === 'HALTED') ? 'HALTED'
@@ -11903,8 +11952,12 @@ app.get('/api/risk', (req, res) => {
   } catch (_) {}
 
   res.json({
+    source: 'engine',
+    sources: { capital: 'engine.capital (SENSEX + NIFTY active)', maxDailyLossPct: 'engine.maxDailyLossPct', consecLosses: 'engine.getHaltStatus()', maxConsecutiveLosses: 'engine.maxConsecLosses', maxTrades: 'env MAX_TRADES_PER_DAY (no engine field)' },
+    engines: { SENSEX: sensexHalt ? { ...sensexHalt, capital: sensexCapital, reserve: engine.reserve ?? null } : null,
+               NIFTY:  niftyHalt  ? { ...niftyHalt,  capital: niftyCapital,  reserve: niftyEngine.reserve ?? null } : null },
     capital,
-    maxDailyLossPct: maxLossPct * 100,
+    maxDailyLossPct: maxLossPct == null ? null : +(maxLossPct * 100).toFixed(2),
     dailyLossLimit:  +dailyLossLimit.toFixed(0),
     sensexTodayPnl:  +sensexTodayPnl.toFixed(0),
     niftyTodayPnl:   +niftyTodayPnl.toFixed(0),
@@ -14668,6 +14721,10 @@ catch (e) { console.error('[alerts-engine] mount failed:', e.message); }
 try { require('./writing-flow.mount.js').mount(app); console.log('[writing-flow] mounted — /writing-board.html, /api/writing-flow/*'); }
 catch (e) { console.error('[writing-flow] mount failed:', e.message); }
 /* <<< writing-flow mount <<< */
+/* >>> iv-oi-ema mount (docs/212-IV-OI-EMA-PAGE.md) — Phase 1 / 1A / 1B page; read only, no order code >>> */
+try { require('./iv-oi-ema.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000) }); console.log('[iv-oi-ema] mounted — /iv-oi-ema.html, /api/iv-oi-ema/*'); }
+catch (e) { console.error('[iv-oi-ema] mount failed:', e.message); }
+/* <<< iv-oi-ema mount <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (_) {} }

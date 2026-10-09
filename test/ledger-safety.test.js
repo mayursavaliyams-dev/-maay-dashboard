@@ -24,6 +24,13 @@
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
+/* A standalone `node test/ledger-safety.test.js` used to run the pop-seller block against the
+   operator's REAL data/pop-book.json (npm test redirects it, a direct run did not): measured
+   2026-10-09, the "+Rs 1,950" closed NIFTY 24500 CE 40->10 rows in the live book were this test.
+   Redirect BEFORE anything requires pop-seller.js, so no way of running this file touches it. */
+if (!process.env.POP_BOOK_FILE) {
+  process.env.POP_BOOK_FILE = require('path').join(fs.mkdtempSync(require('path').join(os.tmpdir(), 'ledger-safety-')), 'pop-book.json');
+}
 const path = require('path');
 
 let pass = 0;
