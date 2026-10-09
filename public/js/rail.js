@@ -66,6 +66,7 @@
        groups for pages that all describe the same option chain. */
     { h: '/capture.html',          i: '🎯', t: 'Buy Low → Sell High', k: 'options' },
     { h: '/buylow-research.html',  i: '🧪', t: 'Buy Low — measured', k: 'options', s: 'Not wired' },
+    { h: '/stock-hl.html',         i: '📈', t: 'Stock High Low', k: 'options', s: 'Stock options · day low→high' },
     { h: '/greeks.html',           i: 'Δ',  t: 'Greeks → P&L',   k: 'options' },
     { h: '/oi.html',               i: '🧱', t: 'OI Analysis',    k: 'options' },
     { h: '/option-chains.html',    i: '⛓️', t: 'Option Chains 210', k: 'options', s: 'Live' },

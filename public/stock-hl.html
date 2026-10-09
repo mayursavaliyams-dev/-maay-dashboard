@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stock High Low — stock options day low→high</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+/* Page layer only — colours, type, spacing and states come from /css/tokens.css.
+   The stock twin of capture.html (index strikes); same look, same table rules. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;}
+body{background:var(--bg-wash);color:var(--text);font-family:var(--font-ui);font-size:var(--fs-md);
+  line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:var(--sp-6);}
+button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.topbar{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;background:var(--panel);
+  border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:sticky;top:0;z-index:60;}
+.brand{font-weight:800;font-size:var(--fs-lg);letter-spacing:-.01em;}
+.ctl{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;background:var(--panel2);
+  border-bottom:1px solid var(--border);padding:var(--sp-3) var(--sp-4);}
+.fld{display:flex;align-items:center;gap:var(--sp-2);}
+.fld label{font-size:var(--fs-xs);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
+select,input[type=number],input[type=search]{background:var(--panel);border:1px solid var(--border);color:var(--text);
+  border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);min-height:36px;font-size:var(--fs-sm);}
+input[type=number]{width:74px;text-align:center;font-family:var(--font-num);}
+input[type=search]{width:130px;text-transform:uppercase;}
+.btn{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);
+  padding:var(--sp-2) var(--sp-3);min-height:36px;cursor:pointer;font-weight:600;font-size:var(--fs-sm);}
+.btn:hover{border-color:var(--info);}
+.btn.on{background:color-mix(in srgb,var(--info) 16%,transparent);border-color:var(--info);color:var(--info);}
+.wrap{max-width:1500px;margin:0 auto;padding:var(--sp-4);}
+.note{font-size:var(--fs-sm);line-height:1.6;color:var(--muted);background:var(--panel);
+  border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:var(--radius);
+  padding:var(--sp-2) var(--sp-3);margin-bottom:var(--sp-3);}
+.note b{color:var(--text);}
+.counts{display:flex;gap:var(--sp-4);flex-wrap:wrap;font-size:var(--fs-sm);color:var(--muted);margin-bottom:var(--sp-3);}
+.counts b{color:var(--text);font-family:var(--font-num);}
+/* The horizontal scroll must be VISIBLE (capture.html, measured 2026-09-10: a silent cut read as missing data). */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);
+  scrollbar-width:thin;scrollbar-color:var(--info) transparent;}
+.tbl-wrap::-webkit-scrollbar{height:10px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--info);border-radius:5px}
+.tbl-wrap::-webkit-scrollbar-track{background:var(--panel2)}
+.tbl-wrap.more{position:relative}
+.tbl-wrap.more::after{content:'';position:sticky;float:right;top:0;right:0;width:46px;height:100%;
+  pointer-events:none;background:linear-gradient(90deg,transparent,var(--panel));}
+table{width:100%;border-collapse:collapse;}
+th{position:sticky;top:0;background:var(--panel2);font-size:var(--fs-xs);font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--muted);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--border);
+  text-align:right;white-space:nowrap;}
+th:first-child,th:nth-child(2){text-align:left;}
+th[data-k]{cursor:pointer;user-select:none;}
+th[data-k]:hover{color:var(--info);}
+th.sorted{color:var(--info);}
+th[data-k]::after{content:attr(data-dir);font-size:.85em;margin-left:3px;opacity:.9;}
+td{padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--border);text-align:right;font-size:var(--fs-sm);
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap;}
+td:first-child,td:nth-child(2){text-align:left;font-family:var(--font-ui);font-weight:700;}
+tbody tr:hover td{background:var(--panel2);}
+tbody tr{cursor:pointer;}
+td[data-at]:hover{text-decoration:underline dotted;}
+.ce{color:var(--gain);} .pe{color:var(--loss);}
+.buy{color:var(--gain);} .sell{color:var(--loss);}
+.t{color:var(--faint);font-size:var(--fs-xs);margin-left:4px;}
+.gain{font-weight:800;color:var(--gain);}
+.rank{color:var(--faint);width:34px;}
+.yes{color:var(--gain);font-weight:700;} .no{color:var(--warn);}
+.off{color:var(--faint);font-size:var(--fs-xs);font-weight:600;margin-left:4px;}
+.mut{color:var(--faint);}
+@media(max-width:700px){ .wrap{padding:var(--sp-2);} td,th{padding:var(--sp-1) var(--sp-2);} input[type=search]{width:96px;} }
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+/* Freshness chip: the age of the RECORDING (Blast Watch writes one snapshot a minute), not of the market. */
+.fresh{font-family:var(--font-num);font-size:.78rem;font-weight:700;white-space:nowrap;color:var(--muted);}
+.fresh.ok{color:var(--green);} .fresh.lag{color:var(--amber);} .fresh.off{color:var(--dim);} .fresh.err{color:var(--red);}
+/* 32-inch panel: the cap below was written for a laptop. */
+@media (min-width:1900px){ html{font-size:17px;} .wrap{max-width:2400px;} }
+@media (min-width:2560px){ html{font-size:18px;} .wrap{max-width:2800px;} }
+</style>
+</head>
+<body data-workspace="options">
+
+<!-- The same honesty line capture.html carries, with the stock evidence: docs/189 searched 12 years of
+     stock options (996,944 ATM buys, 4,608 trials) and no buy rule survived the years it never saw. -->
+<div style="margin:8px 12px 0;padding:8px 12px;border-radius:8px;font-size:.84rem;line-height:1.5;
+            border:1px solid rgba(255,84,112,.32);background:rgba(255,84,112,.09);color:var(--loss)">
+  <b>This is what the day offered, not what to do.</b> Buying stock-option lows was measured on 12 years of
+  stock options (996,944 ATM buys, docs/189): <b>no buy rule survived</b> the years it never saw.
+</div>
+
+<header class="topbar">
+  <div class="brand">Stock High Low</div>
+  <span class="tok-badge tok-est" title="A low and a high are only known after the day has made them.">HINDSIGHT · UPPER BOUND</span>
+  <span class="tok-badge tok-unknown" title="Blast Watch records one snapshot a minute. A low or a high made and reversed between two snapshots is missed.">MINUTE SNAPSHOTS · NOT TICKS</span>
+  <span class="tok-badge tok-paper">PAPER / RESEARCH</span>
+</header>
+
+<div class="ctl">
+  <div class="fld"><label for="dSel">Day</label><select id="dSel"></select></div>
+  <div class="fld"><label>View</label>
+    <button class="btn on" id="vStocks" title="One row per stock: its best low-then-high contract today.">Per stock</button>
+    <button class="btn" id="vContracts" title="Every recorded contract, ATM ±3, calls and puts.">All contracts</button></div>
+  <div class="fld"><label for="qIn">Stock</label><input type="search" id="qIn" placeholder="search" autocomplete="off" spellcheck="false"></div>
+  <div class="fld"><label for="sSel">Side</label>
+    <select id="sSel"><option value="">CE + PE</option><option value="CE">CE</option><option value="PE">PE</option></select></div>
+  <div class="fld"><label for="aSel">Strikes</label>
+    <select id="aSel" title="Distance from the strike nearest the stock's last price.">
+      <option value="0">ATM</option><option value="1">ATM ±1</option><option value="2">ATM ±2</option>
+      <option value="3" selected>ATM ±3</option><option value="all">All recorded</option></select></div>
+  <div class="fld"><label for="xIn">Min ×</label>
+    <input type="number" id="xIn" min="0" step="0.5" placeholder="any" title="Only contracts whose day high ÷ day low is at least this."></div>
+  <div class="fld"><label for="lIn">Min low ₹</label>
+    <input type="number" id="lIn" min="0" step="0.5" placeholder="any" title="A 5× on a ₹0.10 option is 40 paise. Below a floor the multiple means nothing."></div>
+  <div class="fld"><label for="nOn">Near low now</label>
+    <input type="checkbox" id="nOn" title="Only contracts whose LTP is within this % of the day low — the same idea as the index page's 'At the low now'.">
+    <input type="number" id="nIn" value="5" min="0" step="1" title="Within this % above the day low."></div>
+  <div class="fld" style="margin-left:auto">
+    <label for="autoBtn">Live</label>
+    <button class="btn on" id="autoBtn" title="Refresh on its own: every 30 s in market hours, every 5 min otherwise. A past day is not polled — its file never changes.">⏵ Auto</button>
+  </div>
+  <div class="fld"><label>Updated</label><span id="freshness" class="fresh">—</span></div>
+  <button class="btn" id="reloadBtn">⟳ Reload</button>
+</div>
+
+<main class="wrap">
+  <div class="note" id="note">
+    <b>Day low → day high on every stock option Blast Watch records</b> (ATM ±3, CE + PE, one snapshot a minute).
+    A price counts only when the day volume rose — a carried price cannot set a low or a high.
+    <b>High ÷ low</b> ignores order; <b>Low first</b> and <b>Best capture</b> require the low before the high.
+    <b>LTP</b> is the last trade, not a bid/ask. <b>EXPIRY / EXPIRY-1</b>: spreads 8-22% (docs/196).
+    Click a row for the chart at the low; click a high or sell cell for the chart there.
+  </div>
+  <div class="counts" id="counts"></div>
+  <div class="tbl-wrap" data-fit>
+    <table>
+      <caption class="sr-only">Stock options: each contract's day low, day high, their times and order.</caption>
+      <thead id="head"></thead>
+      <tbody id="tb"><tr><td colspan="14"><div class="tok-loading"><b>Loading…</b></div></td></tr></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="/js/links.js"></script>
+<script src="/js/market-day.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const DASH = '<span class="tok-dash"></span>';
+const esc = (s) => (window.agLinks ? agLinks.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])));
+const has = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+const fmtN = (v) => Number(v).toLocaleString('en-IN');
+const px = (v) => has(v) ? '₹' + Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : DASH;
+const xx = (v) => has(v) ? Number(v).toFixed(2) + '×' : DASH;
+const tm = (s) => s ? `<span class="t">${esc(s)}</span>` : '';
+
+/* ── the two tables ─────────────────────────────────────────────────────────── */
+const COLS = {
+  stocks: [
+    { k: null, t: '#' },
+    { k: 'sym', t: 'Stock', dir: 1 },
+    { k: 'spotLtp', t: 'Spot', tip: 'The stock\'s last traded price and its change from the day\'s open.' },
+    { k: 'spotLowAt', t: 'Stock low', tip: 'The stock\'s own day low and when (snapshots where its volume rose).' },
+    { k: 'spotHighAt', t: 'Stock high', tip: 'The stock\'s own day high and when.' },
+    { k: null, t: 'Best contract', tip: 'The contract with the best low-then-high capture today, among the strikes and side selected.' },
+    { k: 'buyAt', t: 'Buy low', tip: 'The lowest print BEFORE the sell — click for the chart at that minute.' },
+    { k: 'sellAt', t: 'Sell high', tip: 'The highest print after that low — click for the chart there.' },
+    { k: 'capX', t: 'Capture ×', tip: 'Sell ÷ buy, in time order. Hindsight: nobody times both ends.' },
+    { k: 'capMin', t: 'Low→High', tip: 'Minutes from the buy print to the sell print.' },
+    { k: 'x2', t: '≥2× contracts', tip: 'Contracts whose high ÷ low reached 2× — of them, how many made the low FIRST.' },
+    { k: 'maxXv', t: 'Max high÷low', tip: 'The biggest high ÷ low on this stock, in either order.' },
+    { k: 'nearLow', t: 'Near low', tip: 'Contracts whose LTP is within the near-low % of their day low.' },
+    { k: null, t: 'Expiry' },
+  ],
+  contracts: [
+    { k: null, t: '#' },
+    { k: 'sym', t: 'Contract', dir: 1 },
+    { k: 'off', t: 'ATM', dir: 1, tip: 'Strikes from the one nearest the stock\'s last price (0 = ATM, + = higher strike).' },
+    { k: 'low', t: 'Day low', tip: 'Lowest print of the day and when — click for the chart at that minute.' },
+    { k: 'high', t: 'Day high', tip: 'Highest print of the day and when — click for the chart there.' },
+    { k: 'x', t: 'High ÷ low', tip: 'Day high ÷ day low, in EITHER order.' },
+    { k: 'lowFirstN', t: 'Low first?', tip: 'YES = the high came after the low: a Buy-Low→Sell-High pair that existed. NO = the high came first.' },
+    { k: 'lowToHighMin', t: 'Low→High', tip: 'Minutes from the low to the high, when the low came first.' },
+    { k: 'capX', t: 'Best capture', tip: 'Best buy-low-then-sell-high in time order (can differ from high ÷ low when the high came first).' },
+    { k: 'ltp', t: 'LTP', tip: 'Last trade seen (a snapshot where the day volume rose) and how many minutes before the latest snapshot.' },
+    { k: 'fromLowPct', t: 'From low', dir: 1, tip: 'How far the LTP sits above the day low. 0% = at the low.' },
+    { k: 'prints', t: 'Prints', tip: 'Snapshots at which this contract traded. A 3× off five prints is thin.' },
+    { k: 'spotLtp', t: 'Stock', tip: 'The stock\'s last price, with its day low – high.' },
+    { k: null, t: 'Expiry' },
+  ],
+};
+let VIEW = 'stocks', DATA = null, SIG = '', PINNED_DAY = false;
+const SORT = { stocks: { k: 'capX', d: -1 }, contracts: { k: 'x', d: -1 } };
+
+function head() {
+  const s = SORT[VIEW];
+  $('head').innerHTML = '<tr>' + COLS[VIEW].map((c) => c.k
+    ? `<th data-k="${c.k}" class="${s.k === c.k ? 'sorted' : ''}" data-dir="${s.k === c.k ? (s.d > 0 ? '▲' : '▼') : ''}" title="${esc((c.tip ? c.tip + ' ' : '') + 'Click to sort; again to reverse.')}">${c.t}</th>`
+    : `<th${c.tip ? ` title="${esc(c.tip)}"` : ''}${c.t === '#' ? ' class="rank"' : ''}>${c.t}</th>`).join('') + '</tr>';
+}
+$('head').addEventListener('click', (e) => {
+  const th = e.target.closest('th[data-k]'); if (!th) return;
+  const k = th.dataset.k, s = SORT[VIEW], col = COLS[VIEW].find((c) => c.k === k);
+  if (s.k === k) s.d = -s.d; else { s.k = k; s.d = (col && col.dir) || -1; }
+  head(); render(true);
+});
+
+/* flatten what the sort needs, so a nested field sorts like any other */
+function flat(r) {
+  if (VIEW === 'stocks') {
+    const c = r.best && r.best.cap;
+    return { ...r, spotLtp: r.spot.ltp, spotLowAt: r.spot.lowAt, spotHighAt: r.spot.highAt,
+      buyAt: c ? c.buyAt : null, sellAt: c ? c.sellAt : null, capMin: c ? c.min : null };
+  }
+  return { ...r, capX: r.cap ? r.cap.x : null, lowFirstN: r.lowFirst === true ? 1 : r.lowFirst === false ? 0 : null,
+    spotLtp: (SPOT[r.sym] || {}).ltp };
+}
+let SPOT = {};
+function sorted(rows) {
+  const s = SORT[VIEW];
+  return rows.map(flat).sort((a, b) => {
+    const av = a[s.k], bv = b[s.k];
+    if (s.k === 'sym') return (String(av).localeCompare(String(bv)) || ((a.strike || 0) - (b.strike || 0))) * s.d;
+    /* "unknown" is neither small nor large: it sinks in BOTH directions (capture.html, 2026-09-02) */
+    const an = has(av), bn = has(bv);
+    if (!an && !bn) return 0; if (!an) return 1; if (!bn) return -1;
+    return (Number(av) - Number(bv)) * s.d;
+  });
+}
+
+const chartUrl = (sym, type, expiry, strike, atMs) => '/chart-any.html?q=' + encodeURIComponent(sym)
+  + '&type=' + type + (expiry ? '&expiry=' + encodeURIComponent(expiry) : '') + '&strike=' + strike + '&tf=1'
+  + (has(atMs) ? '&at=' + Math.floor(Number(atMs) / 60000) * 60 : '');
+const flag = (f) => f ? `<span class="tok-badge tok-unknown" title="${f === 'EXPIRY' ? 'Expiry day' : 'The session before expiry'}: stock-option spreads are 8-22% (docs/196), so these prices are not fillable.">${f}</span>` : DASH;
+const offTxt = (o) => !has(o) ? DASH : o === 0 ? '<b>ATM</b>' : (o > 0 ? '+' : '−') + Math.abs(o);
+const ctr = (r) => `<span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.sym)} ${fmtN(r.strike)} ${r.type}</span>`;
+
+function render(force) {
+  if (!DATA) return;
+  const rows = VIEW === 'stocks' ? (DATA.stocks || []) : (DATA.contracts || []);
+  const ncol = COLS[VIEW].length;
+  if (!rows.length) {
+    $('tb').innerHTML = `<tr><td colspan="${ncol}"><div class="tok-empty"><b>Nothing clears the filters</b>Widen “Strikes”, clear “Min ×”, “Min low ₹” or “Near low now”, or the search.</div></td></tr>`;
+    return;
+  }
+  let html = '';
+  if (VIEW === 'stocks') {
+    html = sorted(rows).map((r, i) => {
+      const b = r.best, c = b && b.cap, sp = r.spot;
+      const at = c ? `data-sym="${esc(r.sym)}" data-type="${b.type}" data-exp="${esc(b.expiry || '')}" data-strike="${b.strike}"` : '';
+      return `<tr ${at} data-at="${c ? c.buyAt : ''}" title="${c ? 'Open the chart of ' + esc(r.sym + ' ' + b.strike + ' ' + b.type) + ' at the buy-low minute' : ''}">
+        <td class="rank">${i + 1}</td>
+        <td>${window.agLinks ? agLinks.stock(r.sym) : esc(r.sym)}</td>
+        <td>${px(sp.ltp)}${has(sp.chgPct) ? `<span class="t ${sp.chgPct >= 0 ? 'buy' : 'sell'}">${sp.chgPct >= 0 ? '+' : ''}${sp.chgPct}%</span>` : ''}</td>
+        <td>${px(sp.low)}${tm(sp.lowHm)}</td>
+        <td>${px(sp.high)}${tm(sp.highHm)}</td>
+        <td>${b ? `${ctr({ sym: r.sym, strike: b.strike, type: b.type })}<span class="off">${has(b.off) ? (b.off === 0 ? 'ATM' : (b.off > 0 ? '+' : '−') + Math.abs(b.off)) : ''}</span>` : DASH}</td>
+        <td data-at="${c ? c.buyAt : ''}">${c ? `<span class="buy">${px(c.buy)}</span>${tm(c.buyHm)}` : DASH}</td>
+        <td data-at="${c ? c.sellAt : ''}">${c ? `<span class="sell">${px(c.sell)}</span>${tm(c.sellHm)}` : DASH}</td>
+        <td class="${c && c.x >= 2 ? 'gain' : ''}">${c ? xx(c.x) : DASH}</td>
+        <td>${c && has(c.min) ? c.min + ' min' : DASH}</td>
+        <td title="${r.x2LowFirst} of ${r.x2} made the low first">${r.x2 ? `<b>${r.x2LowFirst}</b><span class="t">of ${r.x2}</span>` : (r.traded ? '0' : DASH)}</td>
+        <td>${r.maxX ? xx(r.maxX.x) + `<span class="t">${r.maxX.type}${r.maxX.lowFirst === false ? ' · high first' : ''}</span>` : DASH}</td>
+        <td>${r.traded ? r.nearLow : DASH}</td>
+        <td>${flag(r.expFlag)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    html = sorted(rows).map((r, i) => {
+      const sp = SPOT[r.sym] || {};
+      return `<tr data-sym="${esc(r.sym)}" data-type="${r.type}" data-exp="${esc(r.expiry || '')}" data-strike="${r.strike}" data-at="${r.lowAt || ''}"
+          title="Open the chart of ${esc(r.sym + ' ' + r.strike + ' ' + r.type)} at the day-low minute">
+        <td class="rank">${i + 1}</td>
+        <td>${ctr(r)}</td>
+        <td>${offTxt(r.off)}</td>
+        <td data-at="${r.lowAt || ''}">${r.low !== null ? `<span class="buy">${px(r.low)}</span>${tm(r.lowHm)}` : '<span class="mut" title="No snapshot with rising volume today.">no trade</span>'}</td>
+        <td data-at="${r.highAt || ''}">${r.high !== null ? `<span class="sell">${px(r.high)}</span>${tm(r.highHm)}` : DASH}</td>
+        <td class="${has(r.x) && r.x >= 2 ? 'gain' : ''}">${xx(r.x)}</td>
+        <td>${r.lowFirst === true ? '<span class="yes">YES</span>' : r.lowFirst === false ? '<span class="no">NO · high first</span>' : DASH}</td>
+        <td>${has(r.lowToHighMin) ? r.lowToHighMin + ' min' : DASH}</td>
+        <td data-at="${r.cap ? r.cap.buyAt : ''}" title="${r.cap ? `buy ₹${r.cap.buy} ${r.cap.buyHm} → sell ₹${r.cap.sell} ${r.cap.sellHm} (${r.cap.min} min)` : 'never rose after a low'}">${r.cap ? xx(r.cap.x) + tm(r.cap.buyHm + '→' + r.cap.sellHm) : DASH}</td>
+        <td>${px(r.ltp)}${has(r.ageMin) ? tm(r.ageMin < 1 ? 'now' : r.ageMin + 'm old') : ''}</td>
+        <td class="${r.nearLow ? 'buy' : ''}">${has(r.fromLowPct) ? (r.fromLowPct === 0 ? 'at the low' : '+' + r.fromLowPct + '%') : DASH}</td>
+        <td>${r.prints}</td>
+        <td>${px(sp.ltp)}${has(sp.low) ? tm(sp.low + '–' + sp.high) : ''}</td>
+        <td>${flag(r.expFlag)}</td>
+      </tr>`;
+    }).join('');
+  }
+  $('tb').innerHTML = html;
+  markOverflow();
+}
+
+/* row → chart-any.html for that option, at the low (or the high / sell cell that was clicked) */
+$('tb').addEventListener('click', (e) => {
+  if (e.target.closest('a')) return;                        // the stock name opens Stock View
+  const tr = e.target.closest('tr[data-sym]'); if (!tr) return;
+  const td = e.target.closest('td[data-at]');
+  const at = (td && td.dataset.at) || tr.dataset.at;
+  window.open(chartUrl(tr.dataset.sym, tr.dataset.type, tr.dataset.exp, tr.dataset.strike, at ? Number(at) : null), '_blank', 'noopener');
+});
+
+function counts() {
+  const a = DATA.counts.all, s = DATA.counts.shown;
+  const near = DATA.nearPct;
+  $('counts').innerHTML =
+    `<span><b>${fmtN(a.stocks)}</b> stocks · <b>${fmtN(a.contracts)}</b> contracts recorded</span>` +
+    `<span><b>${fmtN(a.traded)}</b> traded · <b>${fmtN(a.neverTraded)}</b> never traded</span>` +
+    `<span><b>${fmtN(a.x2)}</b> reached 2× high÷low — <b>${fmtN(a.x2LowFirst)}</b> low first, <b>${fmtN(a.x2HighFirst)}</b> high first</span>` +
+    `<span><b>${fmtN(a.cap2)}</b> best capture ≥ 2×</span>` +
+    `<span><b>${fmtN(a.nearLow)}</b> within ${near}% of their low now</span>` +
+    `<span>showing <b>${fmtN(VIEW === 'stocks' ? s.stocks : s.contracts)}</b> ${VIEW === 'stocks' ? 'stocks' : 'contracts'}` +
+    `${a.expiryFlagged ? ` · <b class="sell">${fmtN(a.expiryFlagged)}</b> on expiry / expiry-1` : ''}</span>`;
+}
+
+/* ── load ─────────────────────────────────────────────────────────────────── */
+let LAST_OK = 0, LAST_ERR = null, LOADING = false;
+function query() {
+  const q = new URLSearchParams();
+  if ($('dSel').value) q.set('day', $('dSel').value);
+  /* the contracts view also takes the (small) per-stock rows: they carry each stock's spot low / high */
+  q.set('view', VIEW === 'stocks' ? 'stocks' : 'both');
+  const sym = $('qIn').value.trim().toUpperCase(); if (sym) q.set('sym', sym);
+  if ($('sSel').value) q.set('side', $('sSel').value);
+  q.set('atm', $('aSel').value);
+  if (has($('xIn').value)) q.set('minX', $('xIn').value);
+  if (has($('lIn').value)) q.set('minLow', $('lIn').value);
+  if ($('nOn').checked && has($('nIn').value)) q.set('near', $('nIn').value);
+  return q.toString();
+}
+async function load(opts) {
+  const silent = !!(opts && opts.silent);
+  if (LOADING) return; LOADING = true;
+  if (!silent) $('tb').innerHTML = `<tr><td colspan="${COLS[VIEW].length}"><div class="tok-loading"><b>Reading the recording…</b></div></td></tr>`;
+  try {
+    const r = await fetch('/api/stock-hl?' + query(), { cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'no answer');
+    LAST_ERR = null; LAST_OK = Date.now();
+    DATA = j;
+    SPOT = {};
+    for (const s of j.stocks || []) SPOT[s.sym] = s.spot;
+    if (j.days && j.days.length) syncDays(j.days, j.day);
+    counts();
+    /* repaint only when something moved — a poll that rebuilds an identical table costs a scroll jump */
+    const sig = VIEW + '|' + JSON.stringify(j.counts) + '|' + (VIEW === 'stocks'
+      ? (j.stocks || []).map((s) => s.sym + (s.capX || '') + (s.spot.ltp || '') + s.nearLow).join(',')
+      : (j.contracts || []).map((c) => c.key + c.ltp + c.low + c.high).join(','));
+    if (sig !== SIG || !silent) { SIG = sig; render(); }
+  } catch (e) {
+    LAST_ERR = e.message;
+    if (!silent) $('tb').innerHTML = `<tr><td colspan="${COLS[VIEW].length}"><div class="tok-error"><b>Recording unavailable</b>${esc(e.message)}</div></td></tr>`;
+  } finally { LOADING = false; paintFreshness(); }
+}
+function syncDays(days, current) {
+  const sel = $('dSel'), have = [...sel.options].map((o) => o.value).join(',');
+  if (have !== days.join(',')) {
+    sel.innerHTML = days.map((d) => `<option value="${d}">${d}${d === istToday() ? ' (today)' : ''}</option>`).join('');
+  }
+  /* a new day appearing (the recorder started) is followed unless a day was picked by hand */
+  if (!PINNED_DAY) sel.value = days[0]; else if (current) sel.value = current;
+}
+
+/* ── refresh: 30 s in market hours, 5 min otherwise; a hidden tab and a past day are not polled ── */
+const istToday = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+function marketOpen() {
+  const ist = new Date(Date.now() + 5.5 * 3600e3), d = ist.getUTCDay();
+  if (d === 0 || d === 6) return false;
+  if (window.AGMarket && window.AGMarket.isHoliday()) return false;
+  const m = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  return m >= 555 && m <= 935;                               // 09:15 to 15:35
+}
+let AUTO = true;
+const period = () => marketOpen() ? 30e3 : 300e3;
+const isPast = () => PINNED_DAY && $('dSel').value && $('dSel').value !== istToday();
+const shouldPoll = () => AUTO && document.visibilityState === 'visible' && !isPast();
+function paintFreshness() {
+  const el = $('freshness');
+  if (LAST_ERR) { el.className = 'fresh err'; el.textContent = 'unreachable'; el.title = LAST_ERR; return; }
+  if (!LAST_OK) { el.className = 'fresh off'; el.textContent = '—'; return; }
+  const t = new Date(LAST_OK + 5.5 * 3600e3).toISOString().slice(11, 19);
+  const rec = DATA && DATA.recordedToHm ? ` · recorded to ${DATA.recordedToHm}` : '';
+  const lag = DATA && DATA.today && marketOpen() && has(DATA.recorderAgeMin) && DATA.recorderAgeMin > 3;
+  el.className = 'fresh ' + (!shouldPoll() ? 'off' : lag ? 'lag' : 'ok');
+  el.textContent = t + rec + (shouldPoll() ? '' : ' · paused');
+  el.title = (DATA && DATA.today ? `The recording's last snapshot is ${DATA.recorderAgeMin} min old. ` : '')
+    + (!AUTO ? 'Auto refresh is off.' : isPast() ? 'A past day never changes, so it is not polled.'
+      : document.visibilityState !== 'visible' ? 'This tab is in the background.'
+      : `Refreshing every ${period() / 1000} s (${marketOpen() ? 'market hours' : 'market closed'}).`);
+}
+setInterval(() => { if (shouldPoll() && Date.now() - LAST_OK >= period() - 1000) load({ silent: true }); paintFreshness(); }, 10000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && shouldPoll() && Date.now() - LAST_OK > period()) load({ silent: true }); paintFreshness(); });
+
+/* ── edge fade only while something is actually past the right edge ── */
+function markOverflow() {
+  for (const w of document.querySelectorAll('.tbl-wrap')) {
+    const more = w.scrollWidth > w.clientWidth + 2 && w.scrollLeft + w.clientWidth < w.scrollWidth - 2;
+    w.classList.toggle('more', more);
+  }
+}
+addEventListener('resize', markOverflow);
+addEventListener('scroll', markOverflow, true);
+
+/* ── controls ── */
+function setView(v) {
+  VIEW = v; SIG = '';
+  $('vStocks').classList.toggle('on', v === 'stocks');
+  $('vContracts').classList.toggle('on', v === 'contracts');
+  head(); load();
+}
+$('vStocks').onclick = () => setView('stocks');
+$('vContracts').onclick = () => setView('contracts');
+$('dSel').onchange = () => { PINNED_DAY = $('dSel').value !== ($('dSel').options[0] || {}).value; load(); };
+for (const id of ['sSel', 'aSel', 'xIn', 'lIn', 'nOn', 'nIn']) $(id).onchange = () => load();
+let QT = null;
+$('qIn').oninput = () => { clearTimeout(QT); QT = setTimeout(() => load(), 300); };
+$('reloadBtn').onclick = () => load();
+$('autoBtn').onclick = () => {
+  AUTO = !AUTO; $('autoBtn').classList.toggle('on', AUTO); $('autoBtn').textContent = AUTO ? '⏵ Auto' : '⏸ Paused';
+  paintFreshness(); if (AUTO) load({ silent: true });
+};
+
+(function () { let t = null;
+  try { t = new URLSearchParams(location.search).get('theme'); } catch (_) {}
+  if (t !== 'light' && t !== 'dark') { try { t = localStorage.getItem('ag-theme'); } catch (_) { t = null; } }
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+})();
+
+/* ?q=SYM opens on one stock (the stocks convention, links.js stockUrl) */
+try { const q = new URLSearchParams(location.search).get('q'); if (q) $('qIn').value = q.toUpperCase(); } catch (_) {}
+head();
+load();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>
