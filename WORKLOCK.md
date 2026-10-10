@@ -28,4 +28,4 @@ this before editing; a session that needs a file the other owns asks first (cros
 
 | File / area | Held by | Since | Why |
 |---|---|---|---|
-| server.js | S1 | 2026-10-10 21:20 | work order step 1 (catch/timer cleanup) + mounts for steps 6/8/9 |
+| (none) | — | 2026-10-10 22:25 | S1 released server.js after the night work; bot restarted 22:17 IST (next restart allowed after 23:17) |
