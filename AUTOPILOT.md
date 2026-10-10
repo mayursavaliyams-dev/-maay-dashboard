@@ -37,5 +37,20 @@ Read `PROMPT-OPTION-SYSTEM.md` fully. It is the spec. This file changes ONLY the
 ## RULES (repeated from the spec)
 Reuse existing token / WS / lot registry / charges.js / news lane. null ≠ 0. No magic numbers (config only). Closed candles, no repaint, no look-ahead. Existing tests must pass. No commit, no push. English on-screen labels; Gujarati reports.
 
+## STATUS v1.1 (owner-approved)
+- Phase 1E reversal = FAIL (PF 0.57, n=201) → INFO ONLY. Do not re-tune it on the same data.
+- Phase 4 decision rule: if the main EMA+IV+OI signal OR the 2X/5X candidate family has PF after costs < 1.3 out-of-sample → mark that family INFO ONLY (no alerts, no paper entries) and report the breakdown. If ALL families fail → STOP before Phase 5 and ask the owner.
+
+## DAILY SCHEDULE (create as scheduled tasks; trading days only, NSE holiday list from config)
+| Time (IST) | Task |
+|---|---|
+| 08:45 | Pre-market check: data/token/Data API plan status, ban list, events, expiries → Gujarati digest |
+| 09:20 | If bot running: do WAITING-MARKET steps (live checks, Phase 2 CSV for owner) |
+| 12:30 | Health check: stale data, WS reconnects, errors → alert only if problem |
+| 15:50 | Day report (8 sections, Gujarati) + alerts outcome summary + update PROGRESS.md |
+| 20:00 | Build session: continue the next pending phase (no live data needed) until done or blocked |
+Each task first reads PROGRESS.md, does only its job, writes back to PROGRESS.md.
+If the PC/app was off, the next task catches up on missed work first.
+
 ## END OF EACH WORKING SESSION
 Print in Gujarati: phases DONE, phases WAITING-MARKET, anything BLOCKED with the exact question for the owner, and the recommended next step.

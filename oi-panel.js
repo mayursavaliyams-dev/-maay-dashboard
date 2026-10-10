@@ -125,8 +125,8 @@ function scorecard(outcomes) {
 
 function create(deps = {}) {
   const now = deps.now || Date.now;
-  const dir = deps.dir || path.join(__dirname, 'data', 'oi-panel');
-  const btstDir = deps.btstDir || path.join(__dirname, 'data', 'btst');
+  const dir = deps.dir || process.env.OI_PANEL_DIR || path.join(__dirname, 'data', 'oi-panel');
+  const btstDir = deps.btstDir || process.env.BTST_DIR || path.join(__dirname, 'data', 'btst');
   const fetchFn = deps.fetch || ((u, o) => fetch(u, o));
   const EX = deps.EX || null;
   const cal = (() => { try { return deps.calendar || require('./market-calendar'); } catch (_) { return null; } })();

@@ -33,7 +33,17 @@ console.log('Payoff engine');
     { spot: 24000, dteDays: 3, lotSize: 65 });
   ok(r.available, 'long call available');
   ok(r.netType === 'DEBIT' && r.netCredit === -13000, 'net debit = −200×65');
-  near(r.maxLoss, -13000, 1, 'max loss = premium paid');
+  /* UPDATED 2026-10-10 (PROGRESS-S1). The engine now subtracts round-trip charges by
+     default (payoff-engine.js header, "WHICH COSTS LAND WHERE"; ctx.applyCosts defaults
+     to true since fa2b1d0d). This line used to assert the GROSS -13000 and failed on
+     -13071.37 = -13000 - 71.37 of charges. It now asserts the net figure AND, below,
+     that switching costs off restores the exact gross — so the arithmetic is still pinned
+     to the rupee and the cost drag is pinned too, rather than loosening the tolerance. */
+  ok(r.costsApplied === true && r.costs.heldToExpiry > 0, 'costs are applied by default, and they are not zero');
+  near(r.maxLoss, -13000 - r.costs.heldToExpiry, 1, 'max loss = premium paid + round-trip charges');
+  near(pe.buildPayoff([{ type: 'CE', side: 'BUY', strike: 24000, premium: 200, lots: 1, iv: 14 }],
+    { spot: 24000, dteDays: 3, lotSize: 65, applyCosts: false }).maxLoss, -13000, 0.01,
+    'with applyCosts:false, max loss = premium paid exactly (gross)');
   ok(r.unbounded.upside === false && r.unbounded.downside === false, 'long call has no unbounded risk');
   ok(r.breakevens.length === 1, 'one breakeven');
   near(r.breakevens[0], 24200, 5, 'breakeven ≈ strike + premium (24200)');
@@ -50,7 +60,7 @@ console.log('Payoff engine');
     { type: 'PE', side: 'SELL', strike: 23600, premium: 110, lots: 1, iv: 13 },
   ], { spot: 24000, dteDays: 3, lotSize: 65 });
   ok(r.netType === 'CREDIT' && r.netCredit === 14950, 'strangle credit = 230×65');
-  near(r.maxProfit, 14950, 1, 'max profit = credit kept between strikes');
+  near(r.maxProfit, 14950 - r.costs.heldToExpiry, 1, 'max profit = credit kept between strikes, less charges');
   ok(r.unbounded.upside === true && r.unbounded.downside === true, 'naked strangle flagged unbounded both sides');
   ok(String(r.maxLossLabel).includes('UNBOUNDED'), 'max-loss label warns UNBOUNDED');
   ok(r.breakevens.length === 2, 'two breakevens');
@@ -71,8 +81,9 @@ console.log('Payoff engine');
   ], { spot: 24000, dteDays: 3, lotSize: 65 });
   ok(r.netCredit === 7475, 'condor credit = 115×65');
   ok(r.unbounded.upside === false && r.unbounded.downside === false, 'hedged wings → risk defined');
-  near(r.maxLoss, -5525, 60, 'max loss = (200 wing − 115 credit)×65');
-  near(r.riskReward, 1.35, 0.05, 'risk:reward computed for defined-risk');
+  const c = r.costs.heldToExpiry;
+  near(r.maxLoss, -5525 - c, 60, 'max loss = (200 wing − 115 credit)×65, plus charges');
+  near(r.riskReward, (7475 - c) / (5525 + c), 0.05, 'risk:reward computed for defined-risk, net of charges');
   near(r.marginEst, Math.abs(r.maxLoss), 1, 'defined-risk margin = max loss');
   ok(r.probabilityOfProfit > 80, 'condor PoP high');
 }

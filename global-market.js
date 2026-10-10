@@ -194,7 +194,7 @@ function phase(t) {
 }
 
 module.exports = function mountGlobalMarket(app, deps = {}) {
-  const dir = deps.dir || path.join(__dirname, 'data', 'global-market');
+  const dir = deps.dir || process.env.GLOBAL_MARKET_DIR || path.join(__dirname, 'data', 'global-market');
   const fetchImpl = deps.fetch || ((...a) => globalThis.fetch(...a));
   const now = deps.now || (() => Date.now());
   const S = { quotes: {}, news: [], feedStatus: {}, lastPrices: null, lastNews: null, errors: [], verdict: null, history: [] };

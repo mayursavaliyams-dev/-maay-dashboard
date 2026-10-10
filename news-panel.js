@@ -61,7 +61,7 @@ const SCORE_RULE = 'item: US law-firm ads 1 · list stories ("top 3 stocks to bu
 
 function create(deps = {}) {
   const now = deps.now || Date.now;
-  const dir = deps.dir || path.join(__dirname, 'data', 'news-panel');
+  const dir = deps.dir || process.env.NEWS_PANEL_DIR || path.join(__dirname, 'data', 'news-panel');
   const fetchFn = deps.fetch || ((u, o) => fetch(u, o));
   const NE = (() => { try { return require('./news-engine'); } catch (_) { return null; } })();
   const sentiment = deps.sentiment || ((t) => (NE ? NE.sentiment(t) : { score: 0, label: 'NEUTRAL' }));

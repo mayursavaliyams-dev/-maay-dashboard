@@ -43,6 +43,8 @@
      { day, entries[], exits[], checks{total,allowed,denied,byReason}, lastDecision }
      written atomically (safe-write) BEFORE the call returns, so they survive a
      restart. canEnter() records the decision counts only; it never opens anything.
+     Day roll-over: loss, streak, trades and decision counts restart at 0 each IST day;
+     an own position still open at midnight stays OPEN (carried) until its exit.
    ═══════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const path = require('path');
@@ -133,11 +135,27 @@ function create(opts = {}) {
     return j && j.day === day ? j : { day, entries: [], exits: [], checks: { total: 0, allowed: 0, denied: 0, byReason: {} }, lastDecision: null };
   }
   function ownSave(rec) { fs.mkdirSync(ownDir, { recursive: true }); sw.writeJsonSync(ownFile(rec.day), rec, { pretty: true, backup: true }); }
-  function ownView(rec) {
-    const closedIds = new Set(rec.exits.map((x) => x.id));
+  /* Every own day record up to and including `day`, oldest first (today's last, fresh if absent).
+     DAY ROLL-OVER (verified 2026-10-10): the day-scoped values (realised loss, closed trades, loss
+     streak, decision counts) start from 0 on a new IST day, but a position still OPEN at midnight is
+     NOT forgotten — it is carried into the open count and the one-per-underlying rule until its exit
+     is recorded (on any later day). A corrupt day file with no usable .bak throws → canEnter denies. */
+  const DAY_FILE = /^(\d{4}-\d{2}-\d{2})\.json$/;
+  function ownLedger(day) {
+    let names = [];
+    try { names = fs.readdirSync(ownDir); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    const prior = names.map((f) => DAY_FILE.exec(f)).filter(Boolean).map((m) => m[1]).filter((d) => d < day).sort();
+    return [...prior.map(ownLoad), ownLoad(day)];
+  }
+  function ownView(day) {
+    const recs = ownLedger(day);
+    const rec = recs[recs.length - 1];
+    const exitIds = new Set(recs.flatMap((r) => r.exits.map((x) => x.id)));
+    const open = recs.flatMap((r) => r.entries.filter((e) => !exitIds.has(e.id)).map((e) => ({ underlying: e.underlying, id: e.id, since: r.day })));
     return {
       closed: rec.exits.map((x) => ({ underlying: x.underlying, pnl: num(x.pnl), at: num(x.at) })),
-      open: rec.entries.filter((e) => !closedIds.has(e.id)).map((e) => ({ underlying: e.underlying })),
+      open,
+      carriedOpen: open.filter((o) => o.since !== day).map((o) => `${o.id} ${o.underlying} (since ${o.since})`),
       entriesToday: rec.entries.length,
     };
   }
@@ -158,8 +176,8 @@ function create(opts = {}) {
       try { v = s.get(read, day); } catch (e) { unreadable.push(`${s.id}: ${e.message}`); v = { closed: [], open: null }; }
       sources.push({ id: s.id, files: s.files.map((f) => rel(dataDir, path.join(dataDir, f))), present, note: s.note || null, ...v });
     }
-    const own = ownView(ownLoad(day));
-    sources.push({ id: 'risk-module (own)', files: [rel(dataDir, ownFile(day))], present: fs.existsSync(ownFile(day)) ? [rel(dataDir, ownFile(day))] : [], note: 'option-system entries recorded via recordEntry/recordExit', closed: own.closed, open: own.open, entriesToday: own.entriesToday });
+    const own = ownView(day);
+    sources.push({ id: 'risk-module (own)', files: [rel(dataDir, ownFile(day))], present: fs.existsSync(ownFile(day)) ? [rel(dataDir, ownFile(day))] : [], note: 'option-system entries recorded via recordEntry/recordExit', closed: own.closed, open: own.open.map((o) => ({ underlying: o.underlying })), carriedOpen: own.carriedOpen, entriesToday: own.entriesToday });
     const engines = ENGINE_STATES.map((e) => {
       const full = path.join(dataDir, e.file);
       let j;
@@ -213,6 +231,7 @@ function create(opts = {}) {
         limit: L.max_open_trades, current: openNow, unit: 'open positions now',
         wouldBlock: openNow >= L.max_open_trades,
         openUnknown: openUnknown.length ? openUnknown : null,
+        carriedOpen: (() => { const c = sources.flatMap((s) => s.carriedOpen || []); return c.length ? c : null; })(),
         sources: filesOf((s) => Array.isArray(s.open) && s.open.length > 0),
       },
       max_trades_per_day: {
@@ -292,17 +311,19 @@ function create(opts = {}) {
   function recordEntry({ id, underlying, at = now(), source = 'option-system' } = {}) {
     const u = und({ underlying });
     if (!id || !u) throw new Error('recordEntry needs id and underlying');
-    const day = istDay(at); const rec = ownLoad(day);
-    if (rec.entries.some((x) => x.id === id)) return { duplicate: true };
+    const day = istDay(at); const recs = ownLedger(day); const rec = recs[recs.length - 1];
+    if (recs.some((r) => r.entries.some((x) => x.id === String(id)))) return { duplicate: true };   // any day, not only today
     rec.entries.push({ id: String(id), underlying: u, at, source });
     ownSave(rec); return { ok: true, day };
   }
   /** Its exit. pnl in ₹ (net); unknown → null, never 0. */
   function recordExit({ id, underlying, pnl = null, at = now() } = {}) {
     if (!id) throw new Error('recordExit needs id');
-    const day = istDay(at); const rec = ownLoad(day);
-    const ent = rec.entries.find((x) => x.id === String(id));
-    if (rec.exits.some((x) => x.id === String(id))) return { duplicate: true };
+    /* the exit is booked on ITS day (realised P&L counts on the day it is realised); the entry may be
+       from an earlier day (an overnight position) and is looked up across the own records */
+    const day = istDay(at); const recs = ownLedger(day); const rec = recs[recs.length - 1];
+    const ent = recs.flatMap((r) => r.entries).find((x) => x.id === String(id));
+    if (recs.some((r) => r.exits.some((x) => x.id === String(id)))) return { duplicate: true };
     rec.exits.push({ id: String(id), underlying: und({ underlying }) || (ent && ent.underlying) || null, pnl: num(pnl), at });
     ownSave(rec); return { ok: true, day };
   }

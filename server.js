@@ -106,6 +106,54 @@ const alerter = new Alerts();
   process.on('unhandledRejection', err => onCrash('unhandledRejection', err));
 })();
 
+/* LOGGED CATCH (S1 step 1, 2026-10-10 — the docs/094 "LOGGED" group made real).
+   A catch that used to swallow silently calls this instead: it COUNTS every
+   failure per tag and LOGS the first one, then at most one line per tag per
+   10 minutes carrying the running count — so a hot path (getMarketSession, the
+   H/L recorder) cannot flood the log, and an operator can still tell it happened.
+   It changes nothing the caller decides: every call site keeps its old fallback
+   (return null / [] / continue / carry on). Counts live in _noteCatch.counts.
+   A function declaration on purpose: hoisted, so it is callable from any line. */
+function _noteCatch(tag, err) {
+  const m = _noteCatch.counts || (_noteCatch.counts = Object.create(null));
+  const r = m[tag] || (m[tag] = { count: 0, lastLogAt: 0, lastAt: null, lastError: null });
+  r.count++;
+  r.lastAt = new Date().toISOString();
+  r.lastError = String((err && err.message) || err).slice(0, 200);
+  const now = Date.now();
+  if (r.count === 1 || now - r.lastLogAt >= 10 * 60 * 1000) {
+    r.lastLogAt = now;
+    console.warn(`[caught] ${tag}: ${r.lastError} (x${r.count})`);
+  }
+}
+
+/* SHARED MINUTE TICK (S1 step 1, 2026-10-10). Five background jobs used to own a
+   setInterval each (_archiveOptCandlesTick 10 min, _ivSnapshotTick 60 s,
+   _gb2FeedStocks 60 s, _dhanTokenCheck DHAN_TOKEN_CHECK_MIN, _autoRebuildDashboardSymbols
+   10 min). They register here and ride the existing 60 s _persistOptHLDay clock
+   (its callback also calls _runSharedTicks), so the timer count stays on its
+   ratchet (test/fo-monitor, test/fo-resolver: 16).
+   Each job KEEPS ITS OWN PERIOD: it runs when at least `everyMs` less half a host
+   tick (30 s) has passed since its last run — first run one period after
+   registration, exactly as its setInterval did. Each job is isolated: a throw or a
+   rejection is counted and logged via _noteCatch and never stops another job.
+   Hoisted declarations: jobs registered above or below this line both work. */
+function _onSharedTick(name, everyMs, fn) {
+  const jobs = _onSharedTick.jobs || (_onSharedTick.jobs = []);
+  jobs.push({ name, everyMs: Math.max(60 * 1000, Number(everyMs) || 0), fn, last: Date.now(), runs: 0 });
+}
+function _runSharedTicks() {
+  const now = Date.now();
+  for (const j of _onSharedTick.jobs || []) {
+    if (now - j.last < j.everyMs - 30 * 1000) continue;
+    j.last = now; j.runs++;
+    try {
+      const p = j.fn();
+      if (p && typeof p.catch === 'function') p.catch((e) => _noteCatch('shared-tick:' + j.name, e));
+    } catch (e) { _noteCatch('shared-tick:' + j.name, e); }
+  }
+}
+
 const app = express();
 // CORS allow-list from env (comma-separated origins). Empty = allow any.
 const _corsAllow = (process.env.CORS_ORIGINS || '')
@@ -713,7 +761,7 @@ function getMarketSession(now = new Date()) {
   const mins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
   /* 2026-10-02 (owner: "the market is closed today, why does it show market open?"): a weekday that is an
      NSE trading holiday is NOT a trading day — the list is config/market-holidays.json (market-calendar.js) */
-  let holiday = null; try { holiday = require('./market-calendar').holidayName(ist.toISOString().slice(0, 10)); } catch (_) {}
+  let holiday = null; try { holiday = require('./market-calendar').holidayName(ist.toISOString().slice(0, 10)); } catch (e) { _noteCatch('holiday-calendar-fails-open', e); }
   const tradingDay = day >= 1 && day <= 5 && !holiday;
   return {
     tradingDay,
@@ -1304,7 +1352,7 @@ function _persistOptHLDay() {
 }
 // Regular save — every 60s writes today's records if any exist (captures the
 // post-close final state too, since _updateOptHL only mutates during hours).
-setInterval(_persistOptHLDay, 60 * 1000);
+setInterval(() => { _persistOptHLDay(); _runSharedTicks(); }, 60 * 1000);   // + the shared minute tick (top of file)
 
 // ── PERSISTENT OPTION-PREMIUM 1-MIN CANDLE RECORDER ──────────────────────────
 // The Upstox feed serves NO option intraday history, so we build & SAVE 1-min
@@ -1483,7 +1531,7 @@ function _archiveOptCandlesTick() {
   } catch (e) { console.error('[opt-candles-archive] tick failed:', e.message); }
 }
 setTimeout(_archiveOptCandlesTick, 90 * 1000);
-setInterval(_archiveOptCandlesTick, 10 * 60 * 1000);
+_onSharedTick('opt-candles-archive', 10 * 60 * 1000, _archiveOptCandlesTick);
 /* PHASE 0 (2026-10-09) — DAILY IV SNAPSHOT at 15:15 IST on trading days
    (iv-snapshot.js → data/iv-history/iv_history.jsonl, one row per date+underlying,
    null never 0). In-server because the server is the process the launcher and the
@@ -1500,7 +1548,7 @@ function _ivSnapshotTick() {
     ivs.runForDay(d.day, { trigger: 'server-15:15', log: console });
   } catch (e) { console.error('[iv-snapshot] tick failed:', e.message); }
 }
-setInterval(_ivSnapshotTick, 60 * 1000);
+_onSharedTick('iv-snapshot', 60 * 1000, _ivSnapshotTick);
 // Load a strike's saved 1-min bars across the last N days (persisted files) +
 // today's in-memory bars → merged {timestamp,open,high,low,close} for aggregate().
 function _loadOptCandles(inst, strike, type, days = 7) {
@@ -1516,7 +1564,7 @@ function _loadOptCandles(inst, strike, type, days = 7) {
         try { const j = JSON.parse(fs2.readFileSync(path2.join(_optCandDir, f), 'utf8')); if (j.series && j.series[key]) push(j.series[key]); } catch (_) {}
       }
     }
-  } catch (_) {}
+  } catch (e) { _noteCatch('opt-candles-dir-unreadable', e); }   // absent dir never throws (existsSync); this is UNREADABLE
   const d = _optMin.get(key);                                          // today's live bars
   if (d && d.day === _istDateStr() && d.bars.size) push([...d.bars.entries()].sort((a, b) => a[0] - b[0]).map(([m, o]) => [m, o[0], o[1], o[2], o[3]]));
   return oneMin;
@@ -1524,8 +1572,8 @@ function _loadOptCandles(inst, strike, type, days = 7) {
 
 // Auto-consolidate AmiBroker signals into the single data/ami-signals-all.json
 // every 10 min (covers EOD) + once on boot. No-op/empty file when no signals.
-try { _consolidateAmiSignals(); } catch (_) {}
-setInterval(() => { try { _consolidateAmiSignals(); } catch (_) {} }, 10 * 60 * 1000);
+try { _consolidateAmiSignals(); } catch (e) { _noteCatch('ami-consolidate', e); }
+setInterval(() => { try { _consolidateAmiSignals(); } catch (e) { _noteCatch('ami-consolidate', e); } }, 10 * 60 * 1000);
 
 // ── OI SNAPSHOT RECORDER — per-minute per-strike CE/PE OI, for the OI-change
 //    time-slider (Sensibull-style "Last 5/10/15 min · 1/2/3 Hr · Full Day"). ──
@@ -1905,7 +1953,8 @@ async function _snapshotChainAtHL(inst, price, dir) {
     console.log(`[${inst}] H/L-LOG ${dir} @ ${entry.p}  ATM ${atm}  CE ${entry.ce}  PE ${entry.pe}`);
     _detectPattern(inst);
   } catch (err) {
-    // Silent — H/L tracking must not break price-update flow
+    // H/L tracking must not break price-update flow — counted + logged (throttled), never rethrown
+    _noteCatch('hl-pattern-detection', err);
   }
 }
 
@@ -2382,7 +2431,10 @@ function _marketIndicatorSnapshot(inst = null) {
   };
 }
 
-setInterval(() => { _pollMarketDataIndicators().catch(() => {}); }, MARKET_DATA_POLL_MS).unref?.();
+setInterval(() => {
+  _pollMarketDataIndicators().catch(() => {});
+  _pollDashboardIndices().catch(() => {});   // same period; was its own setInterval (moved 2026-10-10, timer ratchet)
+}, MARKET_DATA_POLL_MS).unref?.();
 setTimeout(() => { _pollMarketDataIndicators().catch(() => {}); }, 2500);
 
 function getSuggestedStrike(price, signalType) {
@@ -3271,7 +3323,7 @@ setInterval(async () => {
     ]);
     if (sx > 0) aiLogger.evaluate('SENSEX', sx);
     if (nf > 0) aiLogger.evaluate('NIFTY', nf);
-  } catch (_) {}
+  } catch (e) { _noteCatch('ai-advisor-hit-rate', e); }
 }, 120 * 1000);
 
 app.get('/api/ai-log/stats', (req, res) => res.json(aiLogger.stats()));
@@ -5036,7 +5088,7 @@ function _gb2FeedStocks() {
       reason: pick.length ? null : 'no stock had ATM call and put spread both under 1.5%' };
   } catch (e) { _gb2StockPick = Object.assign({}, _gb2StockPick, { reason: 'error: ' + e.message }); }
 }
-setInterval(() => { try { if (getMarketSession().inMarketHours) _gb2FeedStocks(); } catch (_) {} }, 60000);
+_onSharedTick('gb2-feed-stocks', 60000, () => { try { if (getMarketSession().inMarketHours) _gb2FeedStocks(); } catch (e) { _noteCatch('gb2-feed-stocks', e); } });
 app.get('/api/gamma-blast/v2/stocks', (req, res) => {
   if (!_gb2StockPick.at || Date.now() - Date.parse(_gb2StockPick.at) > 60000) _gb2FeedStocks();
   const st = gb2Stocks.status();
@@ -6347,7 +6399,7 @@ app.get('/api/strike-chart', async (req, res) => {
       for (const r of parts) { if (!r || !r.timestamp || !r.timestamp.length) continue; for (const f of ['timestamp', 'open', 'high', 'low', 'close', 'volume']) if (Array.isArray(r[f])) oneMin[f].push(...r[f]); }
       bars = candlestickPatterns.aggregate(oneMin, tf);
       if (bars.length) source = 'broker-history';
-    } catch (_) {}
+    } catch (e) { _noteCatch('pattern-signals-broker-history', e); }
     // Source 1b — our own SAVED premium candles (recorded live + persisted). Still
     // the fallback when the feed returns nothing for a day, and the only source for
     // a contract that has already expired.
@@ -7733,7 +7785,7 @@ async function scoreImpactOutcomes() {
       const period1 = new Date(new Date(dates[0]).getTime() - 5 * 86400000);
       const period2 = new Date(Date.now() + 86400000);
       let candles;
-      try { candles = await yf.historical(ysym, { period1, period2, interval: '1d' }); } catch { continue; }
+      try { candles = await yf.historical(ysym, { period1, period2, interval: '1d' }); } catch (e) { _noteCatch('yahoo-historical', e); continue; }
       const closes = (candles || [])
         .filter(c => Number.isFinite(c?.close))
         .map(c => ({ d: new Date(c.date).toISOString().slice(0, 10), close: +c.close }))
@@ -9545,7 +9597,7 @@ async function _dhanTokenCheck(why) {
 /* At boot, and then on a slow clock: a 24-hour token has to be replaced during a
    session that runs all day, and a revoked one should be noticed in minutes. */
 setTimeout(() => _dhanTokenCheck('boot'), 2500);
-setInterval(() => _dhanTokenCheck('periodic'), Math.max(5, Number(process.env.DHAN_TOKEN_CHECK_MIN || 30)) * 60000);
+_onSharedTick('dhan-token', Math.max(5, Number(process.env.DHAN_TOKEN_CHECK_MIN || 30)) * 60000, () => _dhanTokenCheck('periodic'));
 
 const _stockNews = require('./stock-news');
 /* EVERY ITEM THAT NAMES AN F&O STOCK IS NOW SAVED (docs/175). Before this, NSE
@@ -10710,7 +10762,8 @@ async function _pollDashboardIndices() {
   await _refreshIndexSnapshot();
 }
 setTimeout(() => { liveConnectPromise.then(() => _pollDashboardIndices()).catch(() => {}); }, 5000).unref?.();
-setInterval(() => { _pollDashboardIndices().catch(() => {}); }, MARKET_DATA_POLL_MS).unref?.();
+// cadence MARKET_DATA_POLL_MS — rides the market-data poller's own clock (search
+// `_pollDashboardIndices().catch` above) instead of a second timer at the same period.
 
 app.get('/api/indices', async (_req, res) => {
   try { res.json(await _refreshIndexSnapshot()); }
@@ -11315,8 +11368,26 @@ app.post('/api/signal-health/outcome', (req, res) => {
 app.get('/api/event-filter', async (req, res) => {
   try {
     const insts = agentsEngine.instruments || ['NIFTY', 'SENSEX', 'BANKNIFTY'];
+    /* 2026-10-10 (S1 step 1): the instruments used to be assembled ONE AFTER ANOTHER
+       (9.8-12+ s measured, route-smoke budget 12 s). They now run in parallel, each
+       with its own timeout (EVENT_FILTER_INST_TIMEOUT_MS, default 8000). A failure OR a
+       timeout gives that instrument the same `{ verdict: 'n/a' }` it always got on a
+       failure; the others are unaffected. Key order is the instrument order, as before. */
+    const perInstMs = Math.max(1000, Number(process.env.EVENT_FILTER_INST_TIMEOUT_MS) || 8000);
+    const one = async (i) => {
+      let timer;
+      try {
+        const ctx = await Promise.race([
+          _assembleSignalContext(i),
+          new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`timeout ${perInstMs}ms`)), perInstMs); }),
+        ]);
+        return _eventFilterFor(ctx);
+      } catch (_) { return { verdict: 'n/a' }; }
+      finally { clearTimeout(timer); }
+    };
+    const results = await Promise.all(insts.map(one));
     const out = {};
-    for (const i of insts) { try { out[i] = _eventFilterFor(await _assembleSignalContext(i)); } catch (_) { out[i] = { verdict: 'n/a' }; } }
+    insts.forEach((i, k) => { out[i] = results[k]; });
     res.json({ ok: true, verdicts: out, calendar: _eventCalendar, calendarCount: _eventCalendar.length, generatedAt: new Date().toISOString() });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
@@ -11625,14 +11696,14 @@ app.post('/api/agents/enable', (req, res) => {
 
 // closed agent trades teach the confluence learner (credit assignment on the
 // entry-time factor snapshot) — the self-improving loop toward profitability.
-agentsEngine.onLearn = t => { try { confluenceLearner.learn(t); } catch (_) {} };
+agentsEngine.onLearn = t => { try { confluenceLearner.learn(t); } catch (e) { _noteCatch('confluence-learner', e); } };
 
 async function agentsTick() {
   if (!agentsEngine.enabled) return;
   try {
     const session = getMarketSession();
     const deps = { newsItems: newsEngine.items, masters: {}, chains: {}, expiries: {}, inMarketHours: session.inMarketHours };
-    try { deps.vix = await eventEngine.getVix(); } catch (_) {}
+    try { deps.vix = await eventEngine.getVix(); } catch (e) { _noteCatch('agents-vix', e); }
     try { deps.eventRisk = (await eventEngine.eventRiskScore(5)).score; } catch (_) {}
     // IVP of India VIX vs its 1y range — gates the selling play (sell only rich premium)
     try {
@@ -11694,7 +11765,7 @@ setInterval(() => scoreImpactOutcomes().catch(() => {}), 3600000);   // hourly
 async function _cfGather() {
   const insts = ['NIFTY', 'SENSEX', 'BANKNIFTY'];
   const base = `http://127.0.0.1:${PORT}`;
-  const j = async u => { try { return await (await fetch(base + u, { headers: { 'cache-control': 'no-store' } })).json(); } catch (_) { return null; } };
+  const j = async u => { try { return await (await fetch(base + u, { headers: { 'cache-control': 'no-store' } })).json(); } catch (e) { _noteCatch('confirmed-signals-gather', e); return null; } };
   const [pat, early, orb, ...ois] = await Promise.all([
     j('/api/pattern-signals?inst=ALL&tf=15,60'),
     j('/api/early-signals'),
@@ -11803,7 +11874,7 @@ setInterval(async () => {
     const spotByInst = {};
     for (const c of cur) { if (c.spot) spotByInst[c.inst] = c.spot; if (c.confirmed) confirmedTracker.record({ ...c, at: Date.now() }); }
     confirmedTracker.resolve(spotByInst);
-  } catch (_) {}
+  } catch (e) { _noteCatch('confirmed-signals-loop', e); }
 }, 60000);
 
 // ==================== BROKER CLIENT STATS ====================
@@ -13494,7 +13565,8 @@ app.get('/api/watchlist', async (req, res) => {
         ]);
         fq = r?.data?.[seg] || {};
       } catch (err) {
-        // Silent fallback — chain has everything except circuit limits & 52W
+        // Fallback — chain has everything except circuit limits & 52W; counted + logged (throttled)
+        _noteCatch('stock-quote-circuit-52w', err);
       }
     }
 
@@ -14442,7 +14514,7 @@ async function _autoRebuildDashboardSymbols(force) {
     _dashSymAuto = { at: new Date().toISOString(), day: null, result: 'failed: ' + e.message, count: null };
   }
 }
-setInterval(() => { _autoRebuildDashboardSymbols(false).catch(() => {}); }, 10 * 60 * 1000);
+_onSharedTick('dashboard-symbols-rebuild', 10 * 60 * 1000, () => { _autoRebuildDashboardSymbols(false).catch(() => {}); });
 setTimeout(() => { _autoRebuildDashboardSymbols(false).catch(() => {}); }, 90 * 1000);
 
 /* Daily bars for a stock AmiBroker never exported.
@@ -14554,7 +14626,7 @@ try {
     quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
     nameOf: (s) => _foNames.get(s) || (_soMaster.get(s) || {}).company_name || null,
     sectorOf: (s) => (_soMaster.get(s) || {}).sector || null,
-    newsItems: () => { try { return _stockNewsItems().items || []; } catch (_) { return []; } },
+    newsItems: () => { try { return _stockNewsItems().items || []; } catch (e) { _noteCatch('orb-news-items', e); return []; } },
   });
 } catch (e) { console.error('[orb-scanner] mount failed:', e.message); }
 
@@ -14737,11 +14809,23 @@ catch (e) { console.error('[news-diagram] mount failed:', e.message); }
 try { require('./buzz-lane.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000) }); console.log('[buzz-lane] mounted — /api/buzz/* (Rumour Radar on /news-diagram.html)'); }
 catch (e) { console.error('[buzz-lane] mount failed:', e.message); }
 /* <<< buzz-lane mount <<< */
+/* >>> results-watch mount (docs/224-RESULTS-WATCH.md) — results calendar + exchange verification, context not a signal, no order code >>> */
+try { require('./results-watch.mount.js').mount(app); console.log('[results-watch] mounted — /api/results-watch, /api/results-watch/day, /api/results-watch/reactions, /api/results-watch/days'); }
+catch (e) { console.error('[results-watch] mount failed:', e.message); }
+/* <<< results-watch mount <<< */
+/* >>> reels mount (docs/225-REEL-SCRIPTS.md) — text scripts from stored data only, no rendering, no order code >>> */
+try { require('./reels.mount.js').mount(app); console.log('[reels] mounted — /api/reels/types, /api/reels/script'); }
+catch (e) { console.error('[reels] mount failed:', e.message); }
+/* <<< reels mount <<< */
+/* >>> autochart mount (docs/223-AUTO-CHART-PACK.md) — INFO_ONLY chart drawings, read only, no order code >>> */
+try { require('./autochart.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000) }); console.log('[autochart] mounted — /api/autochart, /api/autochart/config'); }
+catch (e) { console.error('[autochart] mount failed:', e.message); }
+/* <<< autochart mount <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
-catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (_) {} }
+catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
 /* <<< option-system mount <<< */
-app.listen(PORT, '0.0.0.0', async () => {
+const _ndHttpServer = app.listen(PORT, '0.0.0.0', async () => {
   // Connect Redis + restore today's high/low data
   await redisStore.connect();
   await _restoreFromRedis();
@@ -14787,6 +14871,8 @@ app.listen(PORT, '0.0.0.0', async () => {
     console.log(`[config] engine-state applied → strangle=${strangleEngine.enabled} gammaBlast=${gammaBlastEngine.enabled} niftyAuto=${niftyEngine?.autoEnabled} sensexAuto=${engine?.autoEnabled} hlAlerts=${_hlAlerts.enabled} lowSignal=${_lowSignal.enabled}`);
   } catch (e) { console.warn('[config] engine-state apply failed:', e.message); }
 });
+/* news-diagram WebSocket channel (docs/220 §3.3) — optional; SSE + polling keep working if it fails */
+try { require('./news-diagram.mount.js').attachWs(_ndHttpServer); } catch (e) { console.error('[news-diagram] ws attach failed:', e.message); }
 
 // ==================== GRACEFUL SHUTDOWN ====================
 // Bug fix: previously NO exit handler existed, so on Ctrl+C / PM2 restart / SIGTERM

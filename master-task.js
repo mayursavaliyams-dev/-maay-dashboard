@@ -60,7 +60,7 @@ const TASKS = [
 const GROUPS = [['today', 'Next trading session (05-10)'], ['expiry', 'Expiry week 21–27 Oct'], ['owner', 'You do it'], ['build', 'Build next'], ['done', 'Done']];
 
 function create(deps = {}) {
-  const dir = deps.dir || path.join(__dirname, 'data', 'master-task');
+  const dir = deps.dir || process.env.MASTER_TASK_DIR || path.join(__dirname, 'data', 'master-task');
   const file = path.join(dir, 'state.json'), now = deps.now || Date.now;
   const read = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return {}; } };
   function view() {

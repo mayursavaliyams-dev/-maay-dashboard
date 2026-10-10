@@ -107,7 +107,7 @@ const slotOf = (hm) => { const [h, mm] = hm.split(':').map(Number); const m = h 
 
 function create(deps = {}) {
   const EX = deps.EX, now = deps.now || Date.now, notify = deps.notify || null;
-  const dir = deps.dir || path.join(__dirname, 'data', 'blast-watch');
+  const dir = deps.dir || process.env.BLAST_WATCH_DIR || path.join(__dirname, 'data', 'blast-watch');
   const cal = deps.calendar || (() => { try { return require('./market-calendar'); } catch (_) { return null; } })();
   const minDir = path.join(dir, 'min'), dayDir = path.join(dir, 'days');
   const S = { day: null, keysSig: null, keys: [], ring: new Map(), first: new Map(), list: [], alerts: [], alerted: new Set(), minutes: 0, lastAt: null, lastError: null, bytes: 0, summarised: new Set(), headers: 0 };

@@ -244,7 +244,10 @@ console.log('\n§5 — IV snapshot: null, never 0');
   const parsed = bf.barsAt1500({ data: { ce: { timestamp: [Date.parse('2026-10-08T14:45:00+05:30') / 1000, Date.parse('2026-10-08T15:00:00+05:30') / 1000], close: [1, 50], iv: [1, 0], spot: [1, 22000], strike: [1, 22000] } } }, 'CALL');
   ok(parsed.get('2026-10-08').close === 50 && parsed.get('2026-10-08').iv === null, 'backfill parser: takes the 15:00 bar, and a 0 IV is null');
   ok(!/--yes-call-dhan/.test('') && /if \(!live\)/.test(fs.readFileSync(path.join(ROOT, 'tools', 'iv-backfill-dhan.js'), 'utf8')), 'backfill makes no request without --yes-call-dhan');
-  ok(/_ivSnapshotTick/.test(SERVER) && /setInterval\(_ivSnapshotTick/.test(SERVER), 'server.js schedules the 15:15 job');
+  // 2026-10-10 (S1 step 1): every 60 s on the shared minute tick instead of its own setInterval
+  // (timer ratchet). The registration AND the live setInterval that drives _runSharedTicks are both asserted.
+  ok(/_ivSnapshotTick/.test(SERVER) && /_onSharedTick\('iv-snapshot', 60 \* 1000, _ivSnapshotTick\)/.test(SERVER)
+    && /setInterval\(\(\) => \{ _persistOptHLDay\(\); _runSharedTicks\(\); \}, 60 \* 1000\)/.test(SERVER), 'server.js schedules the 15:15 job');
 }
 
 /* ── §6 ─────────────────────────────────────────────────────────────────── */

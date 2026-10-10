@@ -160,7 +160,14 @@ console.log('\n  §6 — wired');
 {
   const server = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   ok(/_dhanTokenCheck\('boot'\)/.test(server), 'the server checks the token at start-up');
-  ok(/setInterval\(\(\) => _dhanTokenCheck\('periodic'\)/.test(server), 'and keeps checking, because a 24-hour token expires inside a running session');
+  /* 2026-10-10 (S1 step 1): the periodic check moved from its own setInterval onto the
+     shared minute tick (timer ratchet, test/fo-resolver). Same period
+     (DHAN_TOKEN_CHECK_MIN, min 5, default 30). Asserted: it is registered, AND the shared
+     runner is actually driven by a live setInterval — a registry nobody ticks would pass
+     the first half alone. */
+  ok(/_onSharedTick\('dhan-token',\s*Math\.max\(5, Number\(process\.env\.DHAN_TOKEN_CHECK_MIN \|\| 30\)\) \* 60000,\s*\(\) => _dhanTokenCheck\('periodic'\)\)/.test(server)
+    && /setInterval\(\(\) => \{ _persistOptHLDay\(\); _runSharedTicks\(\); \}, 60 \* 1000\)/.test(server),
+    'and keeps checking, because a 24-hour token expires inside a running session');
   ok(/app\.get\('\/api\/dhan\/token'/.test(server) && /app\.post\('\/api\/dhan\/token\/refresh'/.test(server), 'its state can be read, and a refresh can be asked for');
   ok(/dhan:\s*'DHAN_ACCESS_TOKEN'/.test(fs.readFileSync(path.join(ROOT, 'broker-token.js'), 'utf8')), 'broker-token knows the Dhan variable again');
 }

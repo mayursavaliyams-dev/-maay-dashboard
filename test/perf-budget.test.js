@@ -30,7 +30,11 @@ const eq = (a, b, m) => { n++; assert.strictEqual(a, b, m); };
 
 const prodFiles = () => require('child_process')
   .execSync('git ls-files "*.js"', { cwd: ROOT }).toString().trim().split('\n')
-  .filter((f) => !/^(test|scripts|stock|backtest-real|backtest-tv|deprecated)\//.test(f))
+  /* vendor/ added to the exclusions 2026-10-10 (PROGRESS-S1). vendor/pdfjs (Mozilla
+     pdf.js, with its own LICENSE) arrived in fa2b1d0d and put 37 third-party silent
+     catches into a ratchet about OUR code — 21 in pdf.js, 16 in pdf.worker.js. Nobody
+     here can fix them, so counting them only hides how far our own number moved. */
+  .filter((f) => !/^(test|scripts|stock|backtest-real|backtest-tv|deprecated|vendor)\//.test(f))
   .filter((f) => !/^(bt-|export-)/.test(f));
 
 // strip comments before counting anything: a comment quoting a defect is a warning, not the defect
@@ -230,7 +234,18 @@ const strip = (src) => src.replace(/\r/g, '')
       // The rebuilt home overview has its own single-flight polling regression
       // tests in dashboard-overview.test.js; it must not inherit a minimum
       // number of independent timers from the problem it replaces.
-      const dash = fs.readFileSync(path.join(ROOT, 'public', 'dashboard-advanced.html'), 'utf8');
+      /* PATH updated 2026-10-10 (PROGRESS-S1): dashboard-advanced.html was restored
+         as public/dashboard.html on 2026-10-05 (backups/ui-before-restore-20261005-2230/
+         restore-plan.json). Located by content — the detailed view's H/L pane. */
+      const dash = (() => {
+        for (const f of ['dashboard-advanced.html', 'dashboard.html']) {
+          const p = path.join(ROOT, 'public', f);
+          if (!fs.existsSync(p)) continue;
+          const s = fs.readFileSync(p, 'utf8');
+          if (s.includes('async function loadHLMap()')) return s;
+        }
+        throw new Error('no dashboard page under public/ is the detailed (H/L map) view');
+      })();
       const intervals = [...dash.matchAll(/setInterval\([^,]+,\s*(\d+)\)/g)].map((m2) => Number(m2[1]));
       ok(intervals.length >= 15, `advanced dashboard runs ${intervals.length} independent polling timers`);
       const fastest = Math.min(...intervals);

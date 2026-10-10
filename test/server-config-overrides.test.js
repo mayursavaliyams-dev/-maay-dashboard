@@ -446,8 +446,39 @@ function makeGammaPersist(f) {
        reaches it (`halt('buylow')`); and its expectation is MEASURED at -36.4 a
        trade (docs/123), which the status and the enable response both carry, so
        it cannot be left running under the impression that it is an edge. */
-    eq(Object.keys(live).length, 15,
-      'and it still carries its fifteen keys (14 + BUYLOW_ENGINE_ENABLED)');
+    /* RAISED 15 -> 16 on 2026-10-10 (S1 step 1, coordinator's instruction: register
+       the key, do not delete it), adding GAMMA_BLAST_V2_ENABLED, argued here as this
+       comment requires.
+
+       WHAT IT IS: the on/off switch for gamma-blast-v2.js (gb2Engine), the expiry-day
+       option-buying FORWARD TEST. PAPER: the module requires only fs, path, charges,
+       instrument-registry, safe-write, data-paths, market-calendar and spread-verdict —
+       no broker client, no placeOrder — and its enable route answers `note: 'paper only'`.
+
+       WHO WRITES IT: POST /api/gamma-blast/v2/enable (localhost only, 403 otherwise) and
+       the kill switch, which persists GAMMA_BLAST_V2_ENABLED:false alongside the other
+       nine engine switches so a halt survives a restart. That second writer is the
+       strongest reason the key must persist: without it, a halted engine would come
+       back ON after a reboot.
+
+       WHAT MAKES IT SAFE TO SURVIVE A REBOOT: it is false on disk today (the 2026-10-09
+       owner decisions turned it off), reaching `true` needs a local POST, and it is read
+       only as `=== true` (server.js: `enabled: _strangleCfg.GAMMA_BLAST_V2_ENABLED === true`),
+       so a missing or corrupt value is OFF.
+
+       The SET is asserted, not only the size: a count lets one key be swapped for
+       another unnoticed. */
+    const PERSISTED = ['MAX_DAILY_LOSS_PERCENT', 'CAPITAL_TOTAL', 'STRANGLE_ENGINE_ENABLED',
+      'NIFTY_DIRECTIONAL_AUTO', 'SENSEX_DIRECTIONAL_AUTO', 'STRANGLE_CAPITAL', 'STRANGLE_FORCE_CONDOR',
+      'GAMMA_BLAST_ENGINE_ENABLED', 'AI_AGENTS_ENABLED', 'SENSEX_AFTERNOON_AUTO', 'NIFTY_AFTERNOON_AUTO',
+      'BOUNCE_ENGINE_ENABLED', 'TREND_RIDE_ENABLED', 'HL_ALERTS_ENABLED', 'BUYLOW_ENGINE_ENABLED',
+      'GAMMA_BLAST_V2_ENABLED'];
+    eq(Object.keys(live).length, 16,
+      'and it carries its sixteen keys (15 + GAMMA_BLAST_V2_ENABLED)');
+    eq(JSON.stringify(Object.keys(live).slice().sort()), JSON.stringify(PERSISTED.slice().sort()),
+      'and they are exactly the registered keys — none swapped, none unregistered');
+    ok(live.GAMMA_BLAST_V2_ENABLED === true || live.GAMMA_BLAST_V2_ENABLED === false,
+      'GAMMA_BLAST_V2_ENABLED is a boolean (the reader treats anything but true as OFF)');
     ok(Object.prototype.hasOwnProperty.call(live, 'HL_ALERTS_ENABLED'),
       'the H/L alert toggle persists — an alert the operator asked for must not need '
       + 're-enabling after every restart');

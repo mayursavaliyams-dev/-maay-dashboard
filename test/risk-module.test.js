@@ -144,9 +144,13 @@ console.log('\n§3 — own counters survive a restart');
   ok(s.checksToday.total === 1 && s.checksToday.denied === 1 && s.lastDecision.underlying === 'TCS', 'decision counts survive (TCS was denied: already open)');
   eq(b.recordEntry({ id: 'T2', underlying: 'TCS', at: at('10:05') }), { duplicate: true }, 'same entry id is not counted twice');
   const st = b.status({ scope: 'own', at: at('10:00') + 86400e3 });
-  eq(st.rules.max_trades_per_day.current, 0, 'next IST day starts from 0 (day-scoped counters)');
+  eq(st.rules.max_daily_loss_rs.current, 0, 'next IST day: realised loss starts from 0');
+  eq(st.rules.max_open_trades.current, 1, 'next IST day: T2 (still open at midnight) is CARRIED as open, not forgotten');
+  eq(st.rules.max_open_trades.carriedOpen, [`T2 TCS (since ${DAY})`], 'the carried position is named with its entry day');
+  eq(st.rules.max_trades_per_day.current, 1, 'next IST day: 0 closed + 1 carried open');
   eq(b.recordExit({ id: 'T2', pnl: null, at: at('12:00') }).ok, true, 'an exit with unknown P&L is accepted');
   eq(JSON.parse(fs.readFileSync(path.join(own, `${DAY}.json`), 'utf8')).exits[1].pnl, null, 'unknown P&L stored as null, never 0');
+  eq(b.status({ scope: 'own', at: at('10:00') + 86400e3 }).rules.max_trades_per_day.current, 0, 'after T2\'s exit the next IST day starts from 0 (day-scoped counters)');
 }
 
 /* ── §4 ── */
@@ -209,6 +213,86 @@ console.log('\n§6 — iv-percentile');
   ok(q.pct === null && q.status === 'insufficient', 'fewer prior days than iv.pctile_min_days → null, not 0');
   eq(P.percentile('ABC', '2026-07-20', { cfg }).status, 'no-iv-today', 'bhav-implied rows are never mixed in');
   delete process.env.IV_HISTORY_FILE;
+}
+
+/* ── §7 ── (S1 step 7, 2026-10-10): the limits the Phase 5 executor will rely on, on the DEFAULT scope,
+   each checked again on a NEW instance over the same dataDir (= a bot restart). */
+console.log('\n§7 — own-scope limits survive a restart; day roll-over');
+{
+  const fresh = (name) => { const d = fixture(path.join(TMP, name)); return { d, own: path.join(TMP, `${name}-own`) }; };
+  const mk = (x, now = AT) => RM.create({ dataDir: x.d, ownDir: x.own, config: CFG, now: () => now });
+  const D2 = '2026-10-10';
+  const at2 = (hhmm) => Date.parse(`${D2}T${hhmm}:00+05:30`);
+
+  // default scope
+  const x0 = fresh('q0');
+  eq(mk(x0).canEnter({ underlying: 'SBIN' }, { record: false }).scope, 'own', 'canEnter default scope is own');
+
+  // daily loss stop
+  const x1 = fresh('q1');
+  const a = mk(x1);
+  a.recordEntry({ id: 'L1', underlying: 'SBIN', at: at('09:30') }); a.recordExit({ id: 'L1', pnl: -6000, at: at('09:45') });
+  a.recordEntry({ id: 'W1', underlying: 'INFY', at: at('10:00') }); a.recordExit({ id: 'W1', pnl: 500, at: at('10:30') });
+  ok(mk(x1).canEnter({ underlying: 'TCS' }, { record: false }).allow, 'realised −5,500 > −10,000 → allowed');
+  a.recordEntry({ id: 'L2', underlying: 'ITC', at: at('11:00') }); a.recordExit({ id: 'L2', pnl: -4500, at: at('11:30') });
+  const b1 = mk(x1).canEnter({ underlying: 'TCS' });                               // new instance = restart
+  ok(!b1.allow && b1.reasons.some((r) => /daily loss ₹-10000 ≤ −₹10000/.test(r)), 'realised exactly −10,000 → DAILY LOSS STOP (≤ limit), after a restart');
+  ok(!mk(x1).canEnter({ underlying: 'HDFCBANK' }, { record: false }).allow, 'still stopped on a second restart (state is on disk, not in memory)');
+  const n1 = mk(x1, at2('09:20')).canEnter({ underlying: 'TCS' }, { record: false });
+  ok(n1.allow, 'day roll-over: the next IST day the loss stop is lifted');
+  eq(mk(x1, at2('09:20')).status({ scope: 'own' }).checksToday.total, 0, 'day roll-over: decision counts start from 0');
+  eq(mk(x1).status({ scope: 'own' }).checksToday.denied, 1, 'the stop day keeps its recorded denial');
+
+  // 2-consecutive-loss stop
+  const x2 = fresh('q2');
+  const c = mk(x2);
+  c.recordEntry({ id: 'A', underlying: 'SBIN', at: at('09:30') }); c.recordExit({ id: 'A', pnl: -100, at: at('09:40') });
+  ok(mk(x2).canEnter({ underlying: 'TCS' }, { record: false }).allow, '1 loss → allowed');
+  c.recordEntry({ id: 'B', underlying: 'INFY', at: at('09:50') }); c.recordExit({ id: 'B', pnl: -50, at: at('10:00') });
+  const s2 = mk(x2).canEnter({ underlying: 'TCS' }, { record: false });
+  ok(!s2.allow && s2.reasons.some((r) => /2 losses in a row ≥ 2/.test(r)), '2 losses in a row → STOP, after a restart');
+  eq(s2.reasons.length, 1, 'only the streak reason (loss −150, 0 open, 2 trades)');
+  ok(mk(x2, at2('09:20')).canEnter({ underlying: 'TCS' }, { record: false }).allow, 'day roll-over: the streak restarts at 0 next IST day');
+  const x3 = fresh('q3');
+  const e3 = mk(x3);
+  e3.recordEntry({ id: 'A', underlying: 'SBIN', at: at('09:30') }); e3.recordExit({ id: 'A', pnl: -100, at: at('09:40') });
+  e3.recordEntry({ id: 'B', underlying: 'INFY', at: at('09:50') }); e3.recordExit({ id: 'B', pnl: 10, at: at('10:00') });
+  e3.recordEntry({ id: 'C', underlying: 'ITC', at: at('10:10') }); e3.recordExit({ id: 'C', pnl: -100, at: at('10:20') });
+  eq(mk(x3).status({ scope: 'own' }).rules.stop_after_consecutive_losses.current, 1, 'loss, win, loss → streak 1 (a win resets it)');
+  ok(mk(x3).canEnter({ underlying: 'TCS' }, { record: false }).allow, 'loss, win, loss → allowed');
+
+  // open / one-per-underlying / max trades across a restart and a day roll-over
+  const x4 = fresh('q4');
+  const f = mk(x4);
+  f.recordEntry({ id: 'O1', underlying: 'SBIN', at: at('15:00') });
+  const g = mk(x4, at2('09:20'));
+  const g1 = g.canEnter({ underlying: 'sbin' }, { record: false });
+  ok(!g1.allow && /SBIN already has 1 open/.test(g1.reasons.join()), 'day roll-over + restart: yesterday\'s still-open SBIN blocks a second SBIN today');
+  eq(g.recordEntry({ id: 'O1', underlying: 'SBIN', at: at2('09:21') }), { duplicate: true }, 'the same id on the next day is a duplicate, not a second entry');
+  g.recordExit({ id: 'O1', pnl: -300, at: at2('09:30') });
+  const g2 = mk(x4, at2('09:31')).status({ scope: 'own' });
+  eq([g2.rules.max_open_trades.current, g2.rules.max_daily_loss_rs.current], [0, -300], 'overnight exit: closed, P&L booked on the exit day');
+  eq(JSON.parse(fs.readFileSync(path.join(x4.own, `${D2}.json`), 'utf8')).exits[0].underlying, 'SBIN', 'the exit finds the entry\'s underlying on the earlier day');
+  eq(mk(x4, at2('09:31')).recordExit({ id: 'O1', pnl: -300, at: at2('09:40') }), { duplicate: true }, 'a second exit of the same id is refused');
+  eq(mk(x4).status({ scope: 'own' }).rules.max_daily_loss_rs.current, 0, 'the entry day shows no realised loss (exit belongs to the next day)');
+
+  // corrupt own file: no .bak → fail-closed; with .bak → recovered
+  const x5 = fresh('q5');
+  mk(x5).recordEntry({ id: 'Z', underlying: 'SBIN', at: at('09:30') });
+  mk(x5).recordEntry({ id: 'Z2', underlying: 'INFY', at: at('09:35') });          // second write → .bak holds the Z-only state
+  ok(fs.existsSync(path.join(x5.own, `${DAY}.json.bak`)), 'safe-write kept a .bak of the previous state');
+  fs.writeFileSync(path.join(x5.own, `${DAY}.json`), '{"day": torn');
+  const hs = RM.create({ dataDir: x5.d, ownDir: x5.own, config: CFG, now: () => AT });
+  const hst = hs.status({ scope: 'own' });
+  eq(hst.rules.max_open_trades.current, 1, 'a torn own file with a .bak is recovered from the .bak (one write behind: Z open, Z2 lost — stated limit)');
+  fs.rmSync(path.join(x5.own, `${DAY}.json.bak`), { force: true });
+  const h2 = mk(x5).canEnter({ underlying: 'TCS' }, { record: false });
+  ok(!h2.allow && /risk config\/ledgers unreadable/.test(h2.reasons.join()), 'a torn own file with no .bak → DENY (fail-closed), never a silent reset to 0');
+  const x6 = fresh('q6');
+  mk(x6).recordEntry({ id: 'Y', underlying: 'SBIN', at: at('09:30') });
+  fs.writeFileSync(path.join(x6.own, `${DAY}.json`), '{"day": torn');
+  fs.rmSync(path.join(x6.own, `${DAY}.json.bak`), { force: true });
+  ok(!mk(x6, at2('09:20')).canEnter({ underlying: 'TCS' }, { record: false }).allow, 'a torn PREVIOUS-day own file → deny next day too (an open position may hide in it)');
 }
 
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_) {}

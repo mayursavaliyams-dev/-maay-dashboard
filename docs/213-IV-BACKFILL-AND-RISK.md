@@ -216,3 +216,20 @@ upgraded), `backfill-progress.json`, `backfill-runs.jsonl`, `backfill-calls-2026
    they lose a live row each day (their backfill exists).
 3. `iv.pctile_min_days` = 20 in the file vs 60 in the spec text — the file wins; with 61 days of history either
    works from today.
+
+---
+
+## Addendum 2026-10-10 (S1 night order, steps 3 + 7)
+
+**IV history coverage (Verified, day 2026-10-09, universe 218 = iv-percentile specUniverse).**
+Before: 62 trading days on disk → after removing expiry days at most 59 per underlying → **≥ 60 days: 0 / 218 = 0 %**; ≥ 20 (config `iv.pctile_min_days`): 215 / 218 = 98.62 %.
+After: window 2026-05-29 … 2026-07-13 (31 trading days) added → 93 trading days on disk →
+**≥ 60 non-expiry days: 212 / 218 = 97.25 %**; config minimum 20: **215 / 218 = 98.62 %** (unchanged). The percentile code with a 60-prior-day minimum also fills 212 / 218.
+- Live run (rollingoption, CE + PUT, 1 window): 17 Dhan calls; the 5 indices filled, then 6 consecutive HTTP 504 gateway timeouts on stocks → the tool's 6-errors stop fired. No 429 / 805, no token minted.
+- The rest came from **0 calls**: the Phase 4 rollingoption cache (`bt-data/phase4/cache/ro`, same endpoint, ATM, expiryCode 1, same WEEK/MONTH flags, 5-min). The 5-min bar closing 15:15 was compared with the existing 15-min-bar rows on 2026-07-14 … 10-09: **IV identical in 25,581 / 25,581 CE+PE pairs**, ATM strike identical 99.85 %. New mode `tools/iv-backfill-dhan.js --from-cache bt-data/phase4/cache/ro --days 31 --end 2026-07-13`; rows keep `source: backfill-rollingoption` and carry `via` naming the cache.
+- **SENSEX expiry repair:** SENSEX rows before the first chain capture had `expiry: null`, which the percentile KEEPS → 14 Thursday expiry sessions (IV 1.8 … 115.8) were inside SENSEX's base (this also affected 2026-07-14 … 09-03 in the first run). `--repair-expiry SENSEX` fills them from the instrument-registry weekday rule (holiday → previous trading day), labelled Estimated in `expiryFrom`; the rule agreed with 24 / 24 capture-dated SENSEX rows. 69 rows fixed, 14 flagged. SENSEX percentile 2026-10-09: 34.25 (73 prior non-expiry days).
+- Still short of 60 (6): ANANDRATHI, ENRIN, UJJIVANSFB — options listed ~2026-09-30, 7 days (not in `data/stock-universe.json`, so the live job does not record them: Owner decision 2 still open); ATHERENERG, MAHABANK, SAGILITY — in F&O from the 2026-08-26 series, 30 non-expiry days; Dhan and the cache return nothing before. They reach 60 by themselves (≈ late Nov) if the live job records them.
+- The cache holds ATM IV back to 2025-10-10 for most underlyings (one year at 0 calls). NOT loaded: iv-percentile uses ALL prior days (no look-back cap), so adding a year would change every percentile from a ~4-month to a 1-year base — an owner decision.
+- Backups: `backups/s1-steps347_2026-10-10/` (iv_history before, after the 504 run, after the cache fill; progress; runs; the tool).
+
+**Risk module (step 7).** Restart survival, daily-loss stop (≤ −limit, exactly −10,000 blocks), 2-consecutive-loss stop (a win resets), day roll-over and default scope `own` verified in `test/risk-module.test.js` §7 (81 assertions). **Bug fixed:** an own position still OPEN at IST midnight vanished on the next day (counters were read from today's file only) → `max_open_trades` and one-per-underlying would have allowed a second position on the same stock. Now open entries carry across days until their exit (`carriedOpen` names them); the exit books its P&L on its own day; duplicate ids are refused across days; a torn own day-file with no `.bak` (today or earlier) → `canEnter` denies. `status()` default scope stays `account` (a display); `canEnter()` default is `own`.

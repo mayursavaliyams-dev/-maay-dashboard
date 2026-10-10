@@ -278,4 +278,54 @@ function status({ now = Date.now() } = {}) {
   };
 }
 
-module.exports = { totp, base32Decode, secondsLeftInWindow, expiryOf, mint, current, verify, ensureValid, status, readStored, writeStored };
+/* ── LEGACY HELPERS, restored 2026-10-10 (S1 step 1) ─────────────────────────
+   The rewrite (fa2b1d0d) dropped six pure helpers that dhan-client.js,
+   dhan-ws-feed.js and live-connector.js still destructure at require time —
+   and stock/equity-connector.js requires dhan-ws-feed.js, so moving that trio to
+   deprecated/ would break a module that still loads it. With them missing every
+   one of those constructors threw "normalizeDhanClientId is not a function".
+   These are THIN and PURE: string trimming and a JWT payload decode (the same
+   decode expiryOf above uses). No I/O, no network, nothing printed, and no order
+   path — whether any order can be sent stays decided by TRADE_MODE/ALLOW_LIVE in
+   the transports, not here. Bodies match the pre-rewrite file (06a2220c). */
+function normalizeDhanClientId(value) { return String(value || '').trim(); }
+function normalizeDhanAccessToken(value) { return String(value || '').replace(/\s+/g, '').trim(); }
+function isLikelyJwt(token) {
+  const parts = normalizeDhanAccessToken(token).split('.');
+  return parts.length === 3 && parts.every(Boolean);
+}
+function decodeDhanAccessToken(token) {
+  const clean = normalizeDhanAccessToken(token);
+  if (!isLikelyJwt(clean)) return null;
+  const part = clean.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  try { return JSON.parse(Buffer.from(part + '='.repeat((4 - (part.length % 4)) % 4), 'base64').toString('utf8')); }
+  catch (_) { return null; }   // malformed payload → "no token" below, which names the reason
+}
+function getDhanTokenStatus(token) {
+  const payload = decodeDhanAccessToken(token);
+  const exp = Number((payload && payload.exp) || 0);
+  if (!exp) return { valid: false, reason: 'no token or malformed JWT', expiresAt: null, hoursLeft: null };
+  const secsLeft = exp - Math.floor(Date.now() / 1000);
+  return {
+    valid: secsLeft > 0,
+    expiresAt: new Date(exp * 1000).toISOString(),
+    expiresAtIST: new Date((exp + 5.5 * 3600) * 1000).toISOString().replace('T', ' ').slice(0, 19) + ' IST',
+    hoursLeft: +(secsLeft / 3600).toFixed(2),
+    reason: secsLeft > 0 ? null : 'expired',
+    payload,
+  };
+}
+function validateDhanCredentials(clientIdValue, token) {
+  const normalizedClientId = normalizeDhanClientId(clientIdValue);
+  const tokenStatus = getDhanTokenStatus(token);
+  const tokenClientId = normalizeDhanClientId(tokenStatus.payload && tokenStatus.payload.dhanClientId);
+  if (!normalizedClientId) return { ok: false, reason: 'missing client id', tokenStatus, tokenClientId };
+  if (!tokenStatus.valid) return { ok: false, reason: tokenStatus.reason || 'invalid token', tokenStatus, tokenClientId };
+  if (tokenClientId && tokenClientId !== normalizedClientId) {
+    return { ok: false, reason: `token client id ${tokenClientId} does not match DHAN_CLIENT_ID ${normalizedClientId}`, tokenStatus, tokenClientId };
+  }
+  return { ok: true, reason: null, tokenStatus, tokenClientId };
+}
+
+module.exports = { totp, base32Decode, secondsLeftInWindow, expiryOf, mint, current, verify, ensureValid, status, readStored, writeStored,
+  normalizeDhanClientId, normalizeDhanAccessToken, isLikelyJwt, decodeDhanAccessToken, getDhanTokenStatus, validateDhanCredentials };

@@ -59,8 +59,18 @@ console.log('\nindex ticker\n');
 
 /* ── 1. the instrument list comes from the registry ──────────────────────── */
 console.log('registry is the source');
+/* SLICE moved 2026-10-10 (PROGRESS-S1). In fa2b1d0d the route body became
+   `res.json(await _refreshIndexSnapshot())`, with the work moved UP into that
+   function (just above the route) and the per-row shaping moved into
+   dashboard-data.js normalizeIndexQuotes(). The old slice started AT the route and
+   so saw none of it — the cache, the registry read and the null handling were all
+   still there, one screen higher. The slice now starts at the cache declaration;
+   the row shape is exercised as behaviour below (DD), not matched as text. */
 const iEnd = SERVER.indexOf("app.get('/api/quant'");
-const idx = SERVER.slice(SERVER.indexOf("app.get('/api/indices'"), iEnd > 0 ? iEnd : undefined);
+const idx = SERVER.slice(SERVER.indexOf('const _idxCache'), iEnd > 0 ? iEnd : undefined);
+const DD = require(path.join(ROOT, 'dashboard-data.js'));
+ok(/res\.json\(await _refreshIndexSnapshot\(\)\)/.test(idx) && /dashboardData\.normalizeIndexQuotes\(/.test(idx),
+  'the /api/indices route answers from _refreshIndexSnapshot, which shapes rows through dashboard-data.normalizeIndexQuotes');
 ok(idx.length > 200, 'the /api/indices endpoint exists');
 ok(/require\('\.\/instrument-registry'\)/.test(idx), 'it reads the instrument registry');
 ok(/allInstruments\(\)/.test(idx), 'and enumerates every instrument the registry knows');
@@ -94,8 +104,22 @@ ok((idx.match(/await live\./g) || []).length === 1, 'and hits the connector once
 console.log('\nnull is not zero');
 ok(/if \(!rec \|\| !\(Number\(rec\.last_price\) > 0\)\) continue;/.test(gq),
   'a key the broker did not return is left ABSENT from the result, not zeroed');
-ok(/price: q \? q\.price : null/.test(idx), 'the endpoint reports a missing price as null');
-ok(/change: q \? q\.change : null/.test(idx), 'and a missing change as null');
+/* BEHAVIOUR, not text, since 2026-10-10 (PROGRESS-S1): the row is shaped in
+   dashboard-data.normalizeIndexQuotes() now, so it is driven directly. The fixture
+   is the real shapes — Dhan answers with UPPER-case keys, the registry holds mixed
+   case, FINNIFTY is not returned at all, and NIFTY's change is a genuine 0. */
+const _metas = [
+  { inst: 'NIFTY', underlyingKey: 'NSE_INDEX|Nifty 50', expiryDow: 2, tradingEnabled: true },
+  { inst: 'FINNIFTY', underlyingKey: 'NSE_INDEX|Nifty Fin Service', tradingEnabled: false },
+];
+const _quotes = { 'NSE_INDEX|NIFTY 50': { price: 24000, change: 0, changePct: 0 } };
+const _MON_2000_UTC = Date.UTC(2026, 9, 12, 20, 0);   // Tue 01:30 IST
+const _MON_0300_UTC = Date.UTC(2026, 9, 12, 3, 0);    // Mon 08:30 IST
+const rows = DD.normalizeIndexQuotes(_metas, _quotes, { now: _MON_2000_UTC, receivedAt: _MON_2000_UTC });
+ok(rows[1].price === null, 'the endpoint reports a missing price as null');
+ok(rows[1].change === null && rows[1].changePct === null, 'and a missing change as null');
+ok(rows[0].price === 24000 && rows[0].change === 0,
+  'while a quoted index keeps a REAL zero change — null means missing, 0 means flat (and the upper-case Dhan key still matched)');
 ok(!/last_price \|\| 0/.test(gq) && !/net_change \|\| 0/.test(gq),
   'no `|| 0` turns an unreported quote into a flat market');
 ok(/px === null \? '—'/.test(TICK), 'the strip renders a missing price as a dash');
@@ -115,10 +139,11 @@ ok(/chg \/ prev \* 100/.test(gq),
 
 /* ── 5. expiry badge ─────────────────────────────────────────────────────── */
 console.log('\nexpiry badge');
-ok(/330 \* 60 \* 1000/.test(idx),
-  'the weekday is taken in IST — computed in UTC the badge is wrong by a day for half the session');
-ok(/getUTCDay\(\)/.test(idx), 'and read off the shifted date, not the local one');
-ok(/expiryToday: Number\.isInteger\(m\.expiryDow\) \? m\.expiryDow === dow : null/.test(idx),
+ok(rows[0].expiryToday === true,
+  'the weekday is taken in IST — Monday 20:00 UTC is Tuesday 01:30 IST, NIFTY\'s expiry day; computed in UTC it would say Monday');
+ok(DD.normalizeIndexQuotes(_metas, _quotes, { now: _MON_0300_UTC })[0].expiryToday === false,
+  'and read off the shifted date, not the local one — Monday 08:30 IST is not an expiry day for a Tuesday expiry');
+ok(rows[1].expiryToday === null,
   'an instrument with no recorded expiry weekday is null, not false — unknown is not "no"');
 ok(/agtk-x/.test(TICK) && /EXPIRY/.test(TICK), 'the strip renders the badge');
 
@@ -131,7 +156,7 @@ ok(dowOf('NIFTY') !== dowOf('SENSEX'), 'and the two are not swapped');
 
 /* ── 6. traded vs watched ────────────────────────────────────────────────── */
 console.log('\ntraded vs watched');
-ok(/traded: m\.tradingEnabled === true/.test(idx), 'the endpoint passes through whether the system trades it');
+ok(rows[0].traded === true && rows[1].traded === false, 'the endpoint passes through whether the system trades it');
 ok(/WATCH/.test(TICK), 'the strip marks the ones it only watches');
 ok(/not traded by any engine here/.test(TICK), 'and says so in the tooltip');
 const traded = names.filter(x => registry.catalog(x).tradingEnabled === true);
@@ -183,7 +208,12 @@ ok(/sig !== lastJSON/.test(TICK),
 /* ── 9. layout safety ────────────────────────────────────────────────────── */
 console.log('\nlayout');
 ok(/position:fixed/.test(TICK), 'the strip is fixed, so it is out of document flow');
-ok(/paddingTop = H/.test(TICK), 'and shifts the page down by exactly its own height');
+/* UPDATED 2026-10-10 (PROGRESS-S1): ticker.js now sits below an optional workspace
+   header (window.__agWorkspaceHeaderHeight, 0 when absent), so the page is pushed
+   down by header + strip. With no header that is still exactly H. */
+ok(/paddingTop = H\b|paddingTop = \(headerHeight \+ H\)/.test(TICK)
+   && /headerHeight = window\.__agWorkspaceHeaderHeight \|\| 0/.test(TICK),
+  'and shifts the page down by exactly its own height (plus the workspace header, which is 0 when absent)');
 ok(/setProperty\('--agtk-h'/.test(TICK),
   'publishing that height as a CSS variable, so a page sized against 100vh can subtract it');
 ok(/var\(--agtk-h, 0px\)/.test(fs.readFileSync(path.join(ROOT, 'public/heatmap.html'), 'utf8')),

@@ -51,6 +51,7 @@
      node tools/iv-backfill-dhan.js                    # plan only, no calls
      node tools/iv-backfill-dhan.js --yes-call-dhan --only NIFTY --days 5
      node tools/iv-backfill-dhan.js --yes-call-dhan --days 61 --end 2026-10-09
+     node tools/iv-backfill-dhan.js --from-cache bt-data/phase4/cache/ro --days 31 --end 2026-07-13   # 0 calls
    ═══════════════════════════════════════════════════════════════════════════ */
 const fs = require('fs');
 const path = require('path');
@@ -220,6 +221,64 @@ function toRows(sym, kind, days, ce, pe, expiryFlag, expiryCode, calRow = null) 
   });
 }
 
+/* ── ZERO-CALL source: the Phase 4 rollingoption cache (S1, 2026-10-10) ─────────────────────────────
+   bt-data/phase4/cache/ro/<SYM>/<CE|PE>_ATM_<from>_<to>.json.gz holds the SAME endpoint's answers
+   (/v2/charts/rollingoption, strike ATM, expiryCode 1, WEEK for NIFTY/SENSEX else MONTH — tools/phase4-fetch.js
+   roBody) at 5-min interval, arrays t/o/h/l/c/iv/oi/v/s/k. The bar that CLOSES at 15:15 (start 15:10) is the
+   15-min 15:00 bar's close. MEASURED 2026-10-10 on the overlap 2026-07-14..10-09: IV identical (|diff| < 0.005)
+   in 25,581 / 25,581 CE+PE pairs, ATM strike identical in 99.85 %. Files named *.failed.json.gz are skipped. */
+const CACHE_VIA = 'bt-data/phase4/cache/ro (rollingoption 5-min, bar closing 15:15; IV identical to the 15-min 15:00 bar in 25,581/25,581 overlap pairs, measured 2026-10-10)';
+function cacheBarsAt1515(cacheDir, sym, side, days) {
+  const out = new Map();
+  const dir = path.join(cacheDir, sym);
+  const want = new Set(days);
+  const pre = `${side === 'CALL' ? 'CE' : 'PE'}_ATM_`;
+  let files = [];
+  try { files = fs.readdirSync(dir).filter((f) => f.startsWith(pre) && /^[A-Z]{2}_ATM_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}\.json\.gz$/.test(f)); } catch (_) { return out; }
+  for (const f of files) {
+    const m = /_(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})\.json\.gz$/.exec(f);
+    if (m[2] < days[0] || m[1] > days[days.length - 1]) continue;
+    let j; try { j = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, f)))); } catch (_) { continue; }
+    if (!j || !Array.isArray(j.t) || !(Number(j.interval) > 0)) continue;
+    const startHm = (() => { const mm = 15 * 60 + 15 - Number(j.interval); return `${String(Math.floor(mm / 60)).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`; })();
+    for (let i = 0; i < j.t.length; i++) {
+      const ist = new Date(Number(j.t[i]) * 1000 + IST_MS).toISOString();
+      if (ist.slice(11, 16) !== startHm || !want.has(ist.slice(0, 10))) continue;
+      out.set(ist.slice(0, 10), { close: ivs.pos(j.c && j.c[i]), iv: ivs.pos(j.iv && j.iv[i]), spot: ivs.pos(j.s && j.s[i]), strike: ivs.pos(j.k && j.k[i]) });
+    }
+  }
+  return out;
+}
+
+/* ── SENSEX expiry repair (S1, 2026-10-10) ──────────────────────────────────────────────────────────
+   No BSE exchange file is held, so SENSEX rows dated before the first warehouse chain capture got expiry null —
+   and iv-percentile KEEPS a row whose expiry is unknown, so 14 Thursday expiry sessions (IV 1.8 … 115.8 vs
+   ~10-20 around them) sat inside SENSEX's percentile base. The instrument registry's weekday rule, moved to the
+   previous trading day on a holiday (the rule bt-phase4-data.js expiryOn uses), agrees with 24 / 24 SENSEX rows
+   whose expiry came from a capture (MEASURED 2026-10-10). Only rows THIS tool wrote with expiry null are touched;
+   expiryFrom names the rule (Estimated, not exchange data). */
+const REG_RULE = 'instrument-registry weekday rule, holiday → previous trading day (Estimated; agreed with 24/24 capture-dated SENSEX rows, 2026-10-10)';
+function registryExpiry(sym, day) {
+  const reg = require(path.join(ROOT, 'instrument-registry.js'));
+  let e = reg.nextExpiry(sym, new Date(Date.parse(day + 'T00:00:00Z') - IST_MS + 9 * 3600e3));
+  for (let i = 0; i < 6 && e && !cal.isTradingDay(e); i++) e = cal.prevTradingDay(e);
+  return e || null;
+}
+function repairExpiry(syms = ['SENSEX'], file = ivs.P.history()) {
+  const have = ivs.loadHistory(file);
+  let fixed = 0, flagged = 0;
+  for (const [k, r] of have) {
+    if (!syms.includes(r.underlying) || r.source !== SOURCE || r.expiry != null) continue;
+    const e = registryExpiry(r.underlying, r.date); if (!e) continue;
+    have.set(k, { ...r, expiry: e, expiryDay: e === r.date, expiryFrom: REG_RULE }); fixed++; if (e === r.date) flagged++;
+  }
+  if (fixed) {
+    const all = [...have.values()].sort((a, b) => (a.date === b.date ? (a.underlying < b.underlying ? -1 : 1) : (a.date < b.date ? -1 : 1)));
+    require(path.join(ROOT, 'safe-write.js')).writeFileAtomicSync(file, all.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  }
+  return { fixed, expiryDaysFlagged: flagged };
+}
+
 function readJson(file, dflt) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return dflt; } }
 
 const FIELDS = ['atmStrike', 'atmCeIv', 'atmPeIv', 'atmStraddle', 'spot'];
@@ -262,6 +321,37 @@ async function main() {
   const done = new Set(Object.keys((prog[winKey] && prog[winKey].done) || {}));
   const todo = syms.filter(([s]) => !done.has(s));
   const calls = todo.length * 2 * wins.length;
+  if (a.includes('--repair-expiry')) {   // 0 calls: fill unknown SENSEX expiries from the registry rule (see repairExpiry)
+    const r = repairExpiry((arg('--repair-expiry', 'SENSEX') || 'SENSEX').split(','));
+    fs.appendFileSync(P.runs(), JSON.stringify({ at: new Date().toISOString(), repairExpiry: true, dhanCalls: 0, rule: REG_RULE, ...r }) + '\n');
+    console.log(`[iv-backfill] repair-expiry: ${r.fixed} rows got an expiry, ${r.expiryDaysFlagged} flagged as expiry days — 0 Dhan calls`);
+    return;
+  }
+  const fromCache = arg('--from-cache', null);
+  if (fromCache) {
+    // ZERO Dhan calls: read the Phase 4 rollingoption cache (see cacheBarsAt1515). No token, no network.
+    const cacheDir = path.resolve(ROOT, fromCache);
+    console.log(`[iv-backfill] FROM CACHE ${cacheDir}: ${days.length} trading days ${days[0]} → ${days[days.length - 1]}, ${todo.length} underlyings (${done.size} already done) — 0 Dhan requests`);
+    const calMap = expiryCalendar(days);
+    let saved = 0, nulls = 0; const perSym = {};
+    for (const [sym, kind] of todo) {
+      const ce = cacheBarsAt1515(cacheDir, sym, 'CALL', days), pe = cacheBarsAt1515(cacheDir, sym, 'PUT', days);
+      const flag = requestBody(sym, kind, 0, 'CALL', wins[0], expiryCode).expiryFlag;
+      const rows = toRows(sym, kind, days, ce, pe, flag, expiryCode, calMap.get(sym)).map((r) => ({ ...r, via: CACHE_VIA, snapIst: '15:15 (5-min bar closing 15:15)', reason: ivs.hasValues(r) ? r.reason : 'no cached 15:15 bar for this day (not listed / no trade / not cached)' }));
+      const ok = rows.filter(ivs.hasValues).length;
+      if (!ok) { perSym[sym] = { days: rows.length, withValues: 0, note: 'nothing in the cache for these days — nothing stored' }; nulls += rows.length; continue; }
+      const st = storeBackfill(rows);
+      saved += ok; nulls += rows.length - ok;
+      perSym[sym] = { days: rows.length, withValues: ok, added: st.added, upgraded: st.upgraded, replacedPartial: st.replacedPartial || 0, kept: st.kept };
+      if (ok === rows.length) { prog[winKey] = prog[winKey] || { done: {} }; prog[winKey].done[sym] = `${new Date().toISOString()} (phase4 cache)`; }
+    }
+    require(path.join(ROOT, 'safe-write.js')).writeFileAtomicSync(P.progress(), JSON.stringify(prog, null, 1));
+    const run = { at: new Date().toISOString(), window: winKey, days: days.length, underlyingsAsked: todo.length, dhanCalls: 0, source: CACHE_VIA, saved, failedNullDays: nulls,
+      perSymbolProblems: Object.fromEntries(Object.entries(perSym).filter(([, v]) => v.withValues < v.days)) };
+    fs.appendFileSync(P.runs(), JSON.stringify(run) + '\n');
+    console.log(`[iv-backfill] FROM CACHE done — 0 Dhan calls, saved ${saved}, null days ${nulls}, underlyings with gaps ${Object.keys(run.perSymbolProblems).length}`);
+    return;
+  }
   console.log(`[iv-backfill] ${days.length} trading days ${days[0]} → ${days[days.length - 1]}, ${syms.length} underlyings (${done.size} already done), ${wins.length} window(s) ${wins.map((w) => `${w.from}..${w.to}`).join(', ')} → ${calls} Dhan requests`);
   if (!live) {
     const DhanHistory = require(path.join(ROOT, 'dhan-history.js'));
@@ -344,5 +434,5 @@ async function main() {
   console.log(`[iv-backfill] done — Dhan calls ${sent}, saved ${saved}, null days ${failed}, request errors ${errors}${stopped ? `, STOPPED: ${stopped}` : ''}`);
 }
 
-module.exports = { lastTradingDays, windows, requestBody, barsAt1500, toRows, storeBackfill, expiryCalendar, nearExpiry, marketWindow, SOURCE, P };
+module.exports = { lastTradingDays, windows, requestBody, barsAt1500, cacheBarsAt1515, CACHE_VIA, repairExpiry, registryExpiry, toRows, storeBackfill, expiryCalendar, nearExpiry, marketWindow, SOURCE, P };
 if (require.main === module) main().catch((e) => { console.error(`[iv-backfill] ${e.message}`); process.exitCode = 1; });

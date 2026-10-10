@@ -198,8 +198,21 @@ console.log('\n5 · accidental protection is named as accidental');
   ok(impl.includes('stock/equity-connector.js:placeOrder'),
     'stock/equity-connector.js placeOrder IS implemented — the second bot can really send');
 
-  ok(/throw new Error\('Upstox placeOrder not implemented/.test(read('upstox-connector.js')),
-    'upstox-connector.js placeOrder throws — and this is ACCIDENTAL protection: it disappears the day someone implements it, and that will look like a feature');
+  /* UPDATED 2026-10-10 (PROGRESS-S1). This used to assert that Upstox placeOrder
+     THROWS, and warned that the protection "disappears the day someone implements
+     it". That day was 2026-09-18 (upstox-connector.js, "ORDER PLACEMENT … Written
+     2026-09-18"; docs/181 §8). The accident is gone, so what is asserted now is the
+     protection BY DESIGN that replaced it: the transport itself refuses unless
+     TRADE_MODE is "live" AND the ALLOW_LIVE permission is granted — the one gate a
+     script or REPL calling the method directly cannot route around. */
+  {
+    const up = code('upstox-connector.js');
+    const body = up.slice(up.indexOf('async placeOrder('), up.indexOf('this._assertConnected()', up.indexOf('async placeOrder(')));
+    ok(!/throw new Error\('Upstox placeOrder not implemented/.test(up),
+      'upstox-connector.js placeOrder is no longer a stub — the accidental protection is gone, as this file predicted');
+    ok(/mode !== 'live'/.test(body) && /LIVE_BLOCKED/.test(body) && /livePermission\('ALLOW_LIVE'\)/.test(body),
+      'and it is replaced BY DESIGN: before connecting, the transport refuses unless TRADE_MODE=live AND ALLOW_LIVE is granted');
+  }
   void refuses;
 }
 
@@ -243,9 +256,16 @@ console.log('\n7 · the scanner is not fooled by the real file it must read');
    ═══════════════════════════════════════════════════════════════════════════ */
 console.log('\n8 · python deployables');
 {
+  /* app.py REGISTERED 2026-10-10 (PROGRESS-S1), the way this list asks a new one to
+     be: by name, with what it can do. It arrived in fa2b1d0d — a FastAPI "Signal
+     Dashboard" (uvicorn app:app, 127.0.0.1:8787) that reads AmiBroker's export
+     folder and serves it. The census finds no order call and no arming variable in
+     it, and that is asserted below, so the day it grows either one this fails again.
+     Owner to confirm it is meant to exist (PROGRESS-S1.md). */
   const EXPECTED_PY = [
     'antigravity-py/app/config.py',
     'antigravity-py/app/main.py',
+    'app.py',
     'deploy/fastapi_logging_snippet.py',
     'options_algo_api.py',
     'options_algo_dashboard.py',
@@ -254,6 +274,9 @@ console.log('\n8 · python deployables');
   ok(py.length === EXPECTED_PY.length,
     `exactly ${EXPECTED_PY.length} python deployables/support modules (found ${py.length}: ${py.join(', ')})`);
   for (const e of EXPECTED_PY) ok(py.includes(e), `${e} is registered`);
+  const sig = C.python.find(p => p.file === 'app.py');
+  ok(sig && sig.orderCapability === 'none' && sig.arming.length === 0,
+    'app.py (AmiBroker signal dashboard) has NO order path and reads NO arming flag — registered as read-only');
 
   const api = C.python.find(p => p.file === 'options_algo_api.py');
   ok(api && api.orderCapability === 'IMPLEMENTED',

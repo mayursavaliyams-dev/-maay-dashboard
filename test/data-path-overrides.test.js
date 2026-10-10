@@ -57,7 +57,16 @@ const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
  * ceiling in the same commit" — is why it is 48 and not still 49. server.js
  * alone holds 17 of the remainder. Lowering this means routing a module through data-paths.js and adding
  * its variable to LEDGER_ENV in test/run.js. */
-const CEILING = 48;
+/* 48 -> 45 on 2026-10-10 (PROGRESS-S1). The count had risen to 58 with fa2b1d0d
+   (24 new bare paths from the Dhan/news/panel modules, 7 removed from server.js). It
+   came down by fixing the modules, not by moving this number: 12 injected directory
+   defaults (news-panel, oi-panel ×2, data-panel, fast-news, global-market, world-data,
+   origin-feeds, master-task, blast-watch, expiry-roll, opt-watch) now read an env
+   override first — the same names alerts-engine/blast-ladder/news-diagram already use
+   for NEWS_PANEL_DIR, BTST_DIR and BLAST_WATCH_DIR — and margin-calculator's
+   reconciliation ledger got MARGIN_RECONCILIATION_FILE, which test/run.js redirects.
+   Unset, every path is byte-for-byte what it was. */
+const CEILING = 45;
 
 /* data-paths.js is the mechanism, not a consumer of it. */
 const EXEMPT = new Set(['data-paths.js']);

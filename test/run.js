@@ -63,6 +63,11 @@ const LEDGER_ENV = {
   IV_CONTEXT_FILE:        path.join(LEDGER_TMP, 'iv-context.jsonl'),
   FO_ELIGIBILITY_DIR:     path.join(LEDGER_TMP, 'fo-eligibility'),
   CATALYST_CALENDAR_FILE: path.join(LEDGER_TMP, 'catalyst-calendar.json'),
+  /* 2026-10-10 (PROGRESS-S1): test/margin-layer.test.js scores one fixture basket
+     through MarginCalculator.record(), which rewrote the REAL
+     data/margin-reconciliation.json on every run — the file on disk held exactly
+     that fixture row (tag "t", at 1970-01-01). */
+  MARGIN_RECONCILIATION_FILE: path.join(LEDGER_TMP, 'margin-reconciliation.json'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 

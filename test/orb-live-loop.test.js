@@ -1,3 +1,5 @@
+/* TEST CATEGORIES — @test:integration @test:performance
+   Declared 2026-10-10 (PROGRESS-S1) from what this file ACTUALLY contains; nothing else is claimed. */
 'use strict';
 /* ORB live loop, simulated clock: the quote poll keeps running while the slow broker
    work (09:18 exact ORB reads, candle evaluation) runs as a background job. */

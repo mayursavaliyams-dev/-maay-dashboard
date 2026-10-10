@@ -40,7 +40,13 @@ const fs = require('fs');
 const path = require('path');
 const { writeJsonSync, readJsonSync } = require('./safe-write');
 
-const LEDGER = path.join(__dirname, 'data', 'margin-reconciliation.json');
+/* MARGIN_RECONCILIATION_FILE override added 2026-10-10 (PROGRESS-S1), path only —
+   unset, this is the same data/ file as before. Measured that day: every `npm test`
+   rewrote data/margin-reconciliation.json with the single fixture row
+   test/margin-layer.test.js records (tag "t", 1970-01-01), REPLACING whatever was
+   there, because record() writes through this constant and nothing could point it
+   elsewhere. test/run.js now redirects it like the other ledgers. */
+const LEDGER = process.env.MARGIN_RECONCILIATION_FILE || path.join(__dirname, 'data', 'margin-reconciliation.json');
 
 const num = (v) => (v === null || v === undefined || !isFinite(Number(v))) ? null : Number(v);
 const r2 = (v, d = 2) => v === null || v === undefined ? null : +Number(v).toFixed(d);

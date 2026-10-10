@@ -445,10 +445,25 @@ const B = (bid, ask) => ({ bid, ask, bidQty: 5000, askQty: 5000, ltp: (bid + ask
   {
     const { orderCapability } = require(path.join(ROOT, 'connector-select.js'));
     const UpstoxConnector = require(path.join(ROOT, 'upstox-connector.js'));
-    const cap = orderCapability(new UpstoxConnector({ accessToken: 'x'.repeat(120) }));
-    const possible = cap === 'live-capable' && 'paper' === 'live';
-    ok(cap === 'refuses' && possible === false,
-      'and under the DEPLOYED configuration (upstox + paper) the derivation still yields false — the default is unchanged');
+    /* UPDATED 2026-10-10 (PROGRESS-S1). This asserted cap === 'refuses' for Upstox.
+       Upstox gained a real, TRADE_MODE-gated placeOrder on 2026-09-18 (docs/181 §8
+       recorded this line as stale), and the deployed connector is now Dhan
+       (LIVE_CONNECTOR=dhan, docs/181). The claim worth keeping is the one the message
+       makes — under TRADE_MODE=paper the derivation is false — so it is now asserted
+       for EVERY connector, including one that is live-capable, which is the case
+       where it actually matters. */
+    const DhanConnector = require(path.join(ROOT, 'dhan-connector.js'));
+    const derive = (cap, mode) => cap === 'live-capable' && mode === 'live';
+    const caps = {
+      upstox: orderCapability(new UpstoxConnector({ accessToken: 'x'.repeat(120) })),
+      dhan: orderCapability(new DhanConnector({})),
+    };
+    ok(caps.upstox === 'live-capable',
+      `the Upstox connector reports "${caps.upstox}" — it has had a real order path since 2026-09-18`);
+    ok(Object.values(caps).every((c) => derive(c, 'paper') === false),
+      `and under the DEPLOYED trade mode (paper) the derivation yields false for every connector (${JSON.stringify(caps)}) — the default is unchanged`);
+    ok(derive('live-capable', 'live') === true,
+      'while the same derivation DOES say true for a live-capable connector in live mode — it is not hardwired false');
   }
   ok(/orderType:\s*'MARKET'/.test(code('afternoon-engine.js')),
     'the existing market-order path is still in place, unchanged, so the two can run side by side');

@@ -273,6 +273,108 @@ const lines = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filte
     srv.close();
   }
 
+  /* ── OPTIONAL WebSocket form of the channel (news-diagram.mount.js WebSocket section, S1 2026-10-10, docs/220 §3.3) ── */
+  {
+    const express = require('express'); const http = require('http'); const WS = require('ws');
+    const NDM = require('../news-diagram.mount.js'); const NDWS = NDM.ws;
+    const D = '2026-10-12';
+    const SSE_KEYS = ['type', 'channel', 'day', 'changedSymbols', 'newItems', 'counts', 'updatedAt', 'lastRunAt', 'nextRunAt'];
+    const listen = async (app) => { const srv = http.createServer(app); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); return srv; };
+    const wsOpen = (port, p, got) => new Promise((res, rej) => { const c = new WS(`ws://127.0.0.1:${port}${p}`); c.on('message', (b) => got.push(JSON.parse(String(b)))); c.on('open', () => res(c)); c.on('error', rej); c.on('unexpected-response', (_q, r) => rej(new Error(`HTTP ${r.statusCode}`))); });
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    ok(cfg.ws && cfg.ws.path === '/ws/news-diagram' && cfg.ws.heartbeatSec > 0 && cfg.ws.maxClients > 0, 'config/news-diagram.json carries the WebSocket path, heartbeat and client cap');
+
+    // 1. no server passed (today's server.js) → not attached, says why; SSE + polling untouched
+    {
+      const w = world('ws-none'); const E = w.mk();
+      const app = express(); NDM.mount(app, { engine: E, noTimer: true }); const srv = await listen(app);
+      const st = await fetch(`http://127.0.0.1:${srv.address().port}/api/news-diagram/status`).then((r) => r.json());
+      ok(st.push && st.push.ws.attached === false && /deps\.server/.test(st.push.ws.reason) && st.push.sse === '/api/news-diagram/stream' && /since=/.test(st.push.poll),
+        'no http server passed → WebSocket NOT attached, status.push.ws says why; SSE + poll paths listed (the page keeps using them)');
+      const r = await new Promise((res) => { const c = new WS(`ws://127.0.0.1:${srv.address().port}${cfg.ws.path}`); c.on('error', (e) => res(e)); c.on('open', () => { c.close(); res(null); }); });
+      ok(r instanceof Error, 'without the attach a WebSocket upgrade is not served (fallback is SSE/poll, not a half channel)');
+      // 1b. attachWs after listen() — the server.js line in docs/220 §3.3
+      const a1 = NDM.attachWs(srv); const a2 = NDM.attachWs(srv);
+      ok(a1.attached === true && a1.path === cfg.ws.path && a2.reason === 'already attached', 'attachWs(httpServer) after mount attaches once; a second call is a no-op');
+      const got = []; const c = await wsOpen(srv.address().port, cfg.ws.path, got);
+      await wait(50);
+      ok(got[0] && got[0].type === 'hello' && got[0].channel === 'news-diagram' && got[0].transport === 'ws', 'a client gets a hello on the "news-diagram" channel');
+      c.close(); await wait(50); srv.close();
+    }
+
+    // 2. server passed into the mount → update + final arrive with the SSE message shape
+    {
+      const w = world('ws-on'); const E = w.mk();
+      clock = at(D, 12, 0); w.put({ id: 'ws1', at: at(D, 11, 58), seen: at(D, 11, 59), title: 'Infosys Limited — Bagging/Receiving of orders', category: 'Bagging/Receiving of orders', text: 'Infosys wins', symbols: ['INFY'] });
+      const app = express(); const srv = http.createServer(app);
+      NDM.mount(app, { engine: E, noTimer: true, server: srv });
+      await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+      const port = srv.address().port;
+      const got = []; const c = await wsOpen(port, cfg.ws.path, got);
+      const sseGot = []; const ac = new AbortController();
+      const sse = fetch(`http://127.0.0.1:${port}/api/news-diagram/stream`, { signal: ac.signal }).then(async (res) => { const rd = res.body.getReader(); for (;;) { const { value, done } = await rd.read(); if (done) break; for (const m of Buffer.from(value).toString('utf8').matchAll(/^data: (.+)$/gm)) { try { const j = JSON.parse(m[1]); if (j.type === 'update') sseGot.push(j); } catch (_) {} } } }).catch(() => {});
+      await wait(100);
+      const st = await fetch(`http://127.0.0.1:${port}/api/news-diagram/status`).then((r) => r.json());
+      ok(st.push.ws.attached === true && st.push.ws.path === cfg.ws.path && st.push.ws.clients === 1, 'deps.server passed → attached; status counts 1 WebSocket client');
+      await E.run(ND.GROUPS, 'scheduled', clock); await wait(150);
+      const up = got.find((m) => m.type === 'update');
+      ok(up && SSE_KEYS.every((k) => k in up) && up.channel === 'news-diagram' && up.day === D && up.changedSymbols.join() === 'INFY' && up.newItems.length === 1 && up.newItems[0].symbol === 'INFY',
+        'WebSocket update message = { type, channel, day, changedSymbols[], newItems[], counts, updatedAt, lastRunAt, nextRunAt }');
+      const s0 = sseGot[0]; const strip = (m) => { const o = { ...m }; return JSON.stringify(Object.keys(o).sort().map((k) => [k, o[k]])); };
+      ok(s0 && strip(s0) === strip(up), 'the SSE stream received the IDENTICAL message at the same time (one channel, two transports)');
+      ok(E.freeze(D) === true, 'freeze the window'); await wait(100);
+      const fin = got.find((m) => m.type === 'final');
+      ok(fin && fin.day === D && SSE_KEYS.every((k) => k in fin), 'freeze → a "final" message with the same shape');
+      const v = await fetch(`http://127.0.0.1:${port}/api/news-report/${D}/diagram?since=1`).then((r) => r.json());
+      ok(v.status === 'FINAL' && Array.isArray(v.rows), 'polling fallback still answers next to the WebSocket');
+      c.send('ignored'); await wait(30);
+      ok(c.readyState === WS.OPEN, 'a message from the client is ignored (server → client only), connection stays open');
+      // a different upgrade path on the same server is refused, not left hanging
+      const r404 = await new Promise((res) => { const x = new WS(`ws://127.0.0.1:${port}/ws/other`); x.on('unexpected-response', (_q, r) => res(r.statusCode)); x.on('error', () => res('error')); x.on('open', () => { x.close(); res('open'); }); });
+      ok(r404 === 404, 'an upgrade on another path → 404 (only ws.path is served)');
+      c.close(); await wait(80);
+      ok((await fetch(`http://127.0.0.1:${port}/api/news-diagram/status`).then((r) => r.json())).push.ws.clients === 0 && E.status().listeners === 1, 'on close the WebSocket unsubscribes (only the SSE listener is left)');
+      ac.abort(); await sse; srv.close();
+    }
+
+    // 3. fail-soft: no ws package / no config / client cap
+    {
+      const E = world('ws-fail').mk(); const srv = http.createServer();
+      const noPkg = NDWS.attach(srv, E, { WebSocketServer: undefined, cfg: { ws: undefined } });
+      ok(noPkg.attached === false && /no "ws" block/.test(noPkg.reason), 'config without a ws block → not attached, reason named (no silent default path)');
+      const Boom = function () { throw new Error('ws missing'); };
+      const broken = NDWS.attach(srv, E, { WebSocketServer: Boom });
+      ok(broken.attached === false && /could not start: ws missing/.test(broken.reason) && srv.listenerCount('upgrade') === 0, 'a broken WebSocketServer → not attached, reason named, server untouched (the mount and SSE keep working)');
+      ok(NDWS.attach(null, E).attached === false && NDWS.attach(srv, null).attached === false, 'no server / no engine → not attached');
+      const capped = NDWS.attach(srv, E, { cfg: { ws: { path: '/ws/news-diagram', heartbeatSec: 25, maxClients: 1 } } });
+      await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+      const g1 = []; const c1 = await wsOpen(srv.address().port, '/ws/news-diagram', g1);
+      const second = await wsOpen(srv.address().port, '/ws/news-diagram', []).then(() => 'open', (e) => e.message);
+      ok(second === 'HTTP 503', 'client cap (config ws.maxClients) → 503 for the next client');
+      c1.close(); capped.close(); await wait(30); srv.close();
+      ok(NDWS.frame({ type: 'update', channel: 'x', day: D }).includes('"channel":"news-diagram"'), 'every frame carries channel "news-diagram"');
+    }
+  }
+
+  /* ── score history: capped by config, items never trimmed, survives a restart (S1 2026-10-10 gap check) ── */
+  {
+    const w = world('hist'); const D = '2026-10-12';
+    const mkC = () => w.mk({ config: { ...cfg, maxHistoryPerRow: 3 } });
+    const E = mkC();
+    const words = ['alpha', 'bravo', 'charlie', 'delta', 'echo'];
+    for (let i = 0; i < words.length; i++) {
+      clock = at(D, 12, 0) + i * 5 * 60e3;
+      w.put({ id: `h${i}`, at: clock - 60e3, seen: clock - 30e3, title: `Infosys Limited — Bagging/Receiving of orders ${words[i]} contract`, category: 'Bagging/Receiving of orders', text: `Infosys wins ${words[i]} contract`, link: `https://x/${words[i]}.pdf`, symbols: ['INFY'] });
+      await E.run(ND.GROUPS, 'scheduled', clock);
+    }
+    const row = live(w.dir, D).rows.find((r) => r.symbol === 'INFY');
+    ok(row.items.length === 5 && row.history.length === 3 && row.history[2].at === at(D, 12, 20) && /echo/.test(row.history[2].reason),
+      'score history is capped at config maxHistoryPerRow (oldest dropped, newest kept with its reason); the 5 items are never trimmed');
+    const again = mkC().view(D).rows.find((r) => r.symbol === 'INFY');
+    ok(again.history.length === 3 && JSON.stringify(again.history) === JSON.stringify(row.history), 'after a restart (new instance, same dir) the score history reads back identical');
+  }
+
   /* ── read only ── */
   for (const f of ['news-diagram.js', 'news-diagram.mount.js', 'public/js/news-diagram-logic.js']) {
     const src = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');

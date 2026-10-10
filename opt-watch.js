@@ -34,7 +34,7 @@ function rowOf(it) {
 
 module.exports = function mountOptWatch(app, deps = {}) {
   const EX = deps.EX;
-  const dir = deps.dir || path.join(__dirname, 'data', 'opt-watch');
+  const dir = deps.dir || process.env.OPT_WATCH_DIR || path.join(__dirname, 'data', 'opt-watch');
   const now = deps.now || Date.now;
   const snapFile = path.join(dir, 'last.json');
   const S = { savedAt: null, lastError: null, w52: null, w52Day: null, w52Error: null, w52TriedAt: 0 };

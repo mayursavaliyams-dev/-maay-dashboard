@@ -30,7 +30,22 @@ let n = 0;
 const ok = (c, m) => { n++; assert.ok(c, m); console.log('  ✓ ' + m); };
 
 // The archive grid remains available in the preserved advanced dashboard.
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'public', 'dashboard-advanced.html'), 'utf8');
+/* PATH updated 2026-10-10 (PROGRESS-S1) — the assertions are unchanged.
+   public/dashboard-advanced.html no longer exists. The 2026-10-05 UI restore
+   (backups/ui-before-restore-20261005-2230/restore-plan.json:
+   "legacyDashboardFrom": "public/dashboard-advanced.html") put that page back as
+   public/dashboard.html, and this suite then crashed with ENOENT before checking
+   anything. The page is now located by its CONTENT — the function under test —
+   so a later rename in either direction cannot turn this into a silent skip. */
+const SRC = (() => {
+  for (const f of ['dashboard-advanced.html', 'dashboard.html']) {
+    const p = path.join(__dirname, '..', 'public', f);
+    if (!fs.existsSync(p)) continue;
+    const s = fs.readFileSync(p, 'utf8');
+    if (s.includes('async function loadHLMap()')) return s;
+  }
+  throw new Error('no dashboard page under public/ contains loadHLMap() — the H/L map pane is gone');
+})();
 const FN = SRC.slice(SRC.indexOf('async function loadHLMap()'),
                      SRC.indexOf('function renderWatchlist()'));
 

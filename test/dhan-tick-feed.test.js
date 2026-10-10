@@ -1,3 +1,5 @@
+/* TEST CATEGORIES — @test:integration @test:failure
+   Declared 2026-10-10 (PROGRESS-S1) from what this file ACTUALLY contains; nothing else is claimed. */
 'use strict';
 /* dhan-tick-feed + dhan-connector.quoteBatch against a LOCAL fake Dhan feed (no network). */
 const assert = require('assert');

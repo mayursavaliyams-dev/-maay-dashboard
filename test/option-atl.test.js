@@ -1,3 +1,5 @@
+/* TEST CATEGORIES — @test:unit @test:failure @test:regression
+   Declared 2026-10-10 (PROGRESS-S1) from what this file ACTUALLY contains; nothing else is claimed. */
 'use strict';
 /**
  * option-atl — the all-time low of an option contract, from TRADED days only.

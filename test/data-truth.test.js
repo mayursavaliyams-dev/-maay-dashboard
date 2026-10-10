@@ -64,7 +64,11 @@ console.log('  1 — the intraday shim accepts an option instrument key');
 /* ── 2 — no reconcile on a day with no market ──────────────────────────────*/
 console.log('\n  2 — weekends are not retried');
 {
-  const fn = slice('async function _backfillOptHLFromDhan(', '\n}');
+  /* NAME updated 2026-10-10 (PROGRESS-S1): the function was renamed
+     _backfillOptHLFromDhan → _backfillOptHLFromBroker in fa2b1d0d ("Dhan everywhere"),
+     when the reconcile stopped being tied to one vendor. Same body, same weekend guard;
+     the assertion below is unchanged. */
+  const fn = slice('async function _backfillOptHLFromBroker(', '\n}');
   ok(/if \(!getMarketSession\(\)\.tradingDay\) return false;/.test(fn),
     'the reconcile returns immediately on a non-trading day — 1,894 attempts were made for a Sunday');
 }

@@ -250,7 +250,7 @@ class WorldData {
     this.fred = opts.fred || new FredFeed(f);
     this.rss = opts.rss || new MacroRssFeed(f);
     this.fomc = opts.fomc || new FomcCalendarFeed(f);
-    this.dir = opts.dir || path.join(__dirname, 'data', 'world');
+    this.dir = opts.dir || process.env.WORLD_DATA_DIR || path.join(__dirname, 'data', 'world');
     this.persist = opts.persist !== false;
     this.maxAgeH = opts.maxAgeH || 72;
     this._snap = null;

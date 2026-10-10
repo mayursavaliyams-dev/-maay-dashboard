@@ -42,6 +42,18 @@ const code = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, ' ')
   .replace(/(^|[^:])\/\/.*$/gm, '$1');
 
+/* 2026-10-10 (PROGRESS-S1): this suite's record() check used to rewrite the REAL
+   data/margin-reconciliation.json with its fixture row on every run. The ledger is
+   redirected to a temp file BEFORE the module is loaded (it reads the path at
+   require time) — test/run.js does the same, this covers a standalone run — and the
+   redirect is asserted, so a future edit cannot quietly point it back at data/. */
+if (!process.env.MARGIN_RECONCILIATION_FILE) {
+  process.env.MARGIN_RECONCILIATION_FILE = path.join(
+    fs.mkdtempSync(path.join(require('os').tmpdir(), 'margin-recon-')), 'margin-reconciliation.json');
+}
+assert.notStrictEqual(path.resolve(process.env.MARGIN_RECONCILIATION_FILE),
+  path.resolve(ROOT, 'data', 'margin-reconciliation.json'),
+  'refusing to run: the margin reconciliation ledger is not redirected away from data/');
 const { MarginCalculator, basketKey } = require(path.join(ROOT, 'margin-calculator.js'));
 const { MarginOptimiser } = require(path.join(ROOT, 'margin-optimiser.js'));
 const { MarginMonitor, MARGIN_DEFAULTS } = require(path.join(ROOT, 'margin-monitor.js'));

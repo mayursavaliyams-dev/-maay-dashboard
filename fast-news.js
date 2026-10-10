@@ -76,7 +76,7 @@ function isLocalNet(req) {
 }
 
 function create(deps = {}) {
-  const dir = deps.dir || path.join(__dirname, 'data', 'fast-news');
+  const dir = deps.dir || process.env.FAST_NEWS_DIR || path.join(__dirname, 'data', 'fast-news');
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'fast-news.json');
   const now = deps.now || Date.now;
   const fetchFn = deps.fetch || ((u, o) => fetch(u, o));

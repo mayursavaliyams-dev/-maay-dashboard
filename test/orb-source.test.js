@@ -1,3 +1,5 @@
+/* TEST CATEGORIES — @test:regression @test:integration @test:failure
+   Declared 2026-10-10 (PROGRESS-S1) from what this file ACTUALLY contains; nothing else is claimed. */
 'use strict';
 /**
  * orb-source — the ORB scanner MOUNTS, under every source it claims to support.

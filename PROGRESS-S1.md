@@ -1,0 +1,106 @@
+# PROGRESS-S1 — the 20 failing test suites (2026-10-10)
+
+## ગુજરાતી સારાંશ (સાદી ભાષામાં)
+
+- `npm test` માં **20 suite ફેલ** હતા. બધા **જૂના** છે — 7 ઓક્ટોબરના commit (fa2b1d0d) માં જ આ 20 નામ "પહેલેથી ફેલ" તરીકે લખેલા છે. નવા કામથી કોઈ નવું ફેલ નથી થયું, ફક્ત `ui-shell` આજે નવા કારણથી ફેલ છે (UI session એ આજે `home.html` બનાવ્યું, તે menu માં નથી).
+- **11 suite સુધાર્યા** — હવે પાસ. મોટા ભાગના test જૂની હકીકત પકડી બેઠા હતા (નામ બદલાયું, page નું નામ બદલાયું, Tata Motors → TMPV, Zomato → ETERNAL, Upstox માં હવે સાચો order path છે). કોઈ assertion ઢીલું નથી કર્યું — જ્યાં બદલ્યું ત્યાં સાબિતી comment માં લખી, અને ઘણી જગ્યાએ check વધુ કડક બન્યો (text ને બદલે સાચું behaviour ચલાવીને).
+- **8-9 suite હજુ ફેલ** (route-smoke ક્યારેક પાસ, ક્યારેક ફેલ — એક route 10-12 સેકન્ડ લે છે) — આ તમારો (owner નો) નિર્ણય માંગે છે: ratchet ની મર્યાદા વધારવી કે code સુધારવો (server.js protected છે), `.env` ની હકીકત (હું `.env` વાંચી ન શકું), જૂના Dhan modules પાછા ચાલુ કરવા કે હટાવવા, એક route ધીમો છે (server.js), અને UI session નું `home.html`.
+- **એક ખતરનાક વાત પકડી અને સુધારી:** `margin-layer` test દર વખતે સાચી ફાઇલ `data/margin-reconciliation.json` ને test ની નકલી row થી **ઓવરરાઇટ** કરતો હતો. હવે test temp ફાઇલમાં લખે છે.
+- કોઈ trading logic બદલ્યું નથી, server.js ને હાથ નથી લગાડ્યો, UI ફાઇલો (public/) ને હાથ નથી લગાડ્યો, bot ચાલુ જ છે, commit નથી કર્યું. દરેક બદલાયેલી ફાઇલની backup: `backups/tests-fix_2026-10-10/`.
+
+---
+
+## Counts
+
+| run | result |
+|---|---|
+| before (2026-10-10 ~20:20 IST) | **242 / 262 passed · 20 FAILED** |
+| mid-way run (files still being edited; not counted) | 251 / 262 · 11 failed |
+| after, clean run 1 (~20:47) | **254 / 262 passed · 8 FAILED** |
+| after, clean run 2 (~20:58) | **254 / 262 passed · 8 FAILED** (same 8) |
+
+Still failing in both clean runs: catch-triage, estate-boundary, fo-monitor, fo-resolver,
+order-path-characterization, perf-budget, server-config-overrides, ui-shell. route-smoke passed both clean runs
+(event-filter 9.8 s and 10.9 s against a 12 s limit) but failed the first two — treat it as the 9th, flaky.
+No run after the fix touched data/margin-reconciliation.json (size+mtime snapshot of all 16,593 data/ files
+before and after each run; the remaining changes are the live bot's own logs, news and heartbeats).
+
+Note: the UI-upgrade session was editing public/ during these runs (fo-monitor.html's colours changed between
+two runs). A UI suite can go red from that work, not from this one.
+
+The failing list before matched the 20 named in commit fa2b1d0d (2026-10-07) exactly — except that
+`repo-integrity` now passes and `ui-shell` fails for a new reason. **Every one of the 20 suites was already
+failing before 2026-10-07**, so all are classed OLD; the "cause" column says when a cause is newer than that.
+
+## The table
+
+| # | test | file | why failing | old / new | action taken / fix plan | status |
+|---|---|---|---|---|---|---|
+| 1 | catch-triage | test/catch-triage.test.js | server.js has **87** silent catches vs ceiling **77**; 16 were uncategorised (2 added after 10-07: `/api/risk` `_hs` 10-09, option-system mount 10-09; 3 were old catches whose fingerprint drifted). Also found: the DRIFT check could never fail — `scripts/catch-triage.js` computed `drift` and never printed it. | OLD (in fa2b1d0d list) | All 16 placed in `catch-triage.json` (data only; 4 new groups with written reasons, 4 of the 16 put in LOGGED = "should change": holiday lookup fails OPEN, gb2 feed timer, broker-history candle read, news list hides an unreadable source, option-system fallback mount). Script now prints DRIFT (9 stale keys). | **NEEDS OWNER** — (a) raise ceiling to 87, or approve a server.js package that logs/removes 10 catches; (b) re-derive the 9 stale keys (rule says never delete them). |
+| 2 | connector-select | test/connector-select.test.js | Pinned "real Upstox connector reports `refuses`". Upstox got a real, TRADE_MODE-gated `placeOrder` on 2026-09-18; docs/181 §8 already called this assertion stale. | OLD | Assertion now `live-capable` (the honest answer), plus a NEW behavioural check: under TRADE_MODE=paper the transport's own `placeOrder` rejects with `LIVE_BLOCKED` (flag TRADE_MODE) before any network. | **FIXED** |
+| 3 | data-path-overrides | test/data-path-overrides.test.js | Ratchet: **58** unprotected `data/` paths vs ceiling 48 (24 new bare paths came with fa2b1d0d). | OLD | Fixed the modules, not the number: 12 injected dir defaults now read an env override first (news-panel, oi-panel ×2, data-panel, fast-news, global-market, world-data, origin-feeds, master-task, blast-watch, expiry-roll, opt-watch — same names other modules already use for NEWS_PANEL_DIR / BTST_DIR / BLAST_WATCH_DIR) + `MARGIN_RECONCILIATION_FILE`. Unset = identical path. Count 45; ceiling lowered 48 → 45. | **FIXED** |
+| 4 | data-truth | test/data-truth.test.js | Looked for `_backfillOptHLFromDhan`; renamed `_backfillOptHLFromBroker` in fa2b1d0d. Same body, same weekend guard. | OLD | Needle updated, assertion unchanged. All 10 sections pass. | **FIXED** |
+| 5 | estate-boundary | test/estate-boundary.test.js | (a) census counted `tools/ema-scanner-install.js` as a 5th standalone server — it only contains the TEXT `app.listen(` as a search anchor; (b) asserted Upstox `placeOrder` throws (stale, see #2); (c) new FastAPI `app.py` (AmiBroker signal dashboard, :8787) not registered; (d) asserts "root `.env` DOES hold DHAN_ACCESS_TOKEN". | OLD | (a) `scripts/estate-census.js` blanks string literals before the listen/loop test (real bug, fixed); (b) now asserts the by-design gate inside the transport (TRADE_MODE=live AND ALLOW_LIVE); (c) `app.py` registered WITH an assertion that it has no order path and no arming flag; (d) not touched — I am not allowed to read `.env`. Since the Dhan move the token is minted by TOTP into `data/dhan-token.json`, so the line may simply be outdated. | **NEEDS OWNER** — confirm (d): if `.env` no longer holds DHAN_ACCESS_TOKEN, change §4's first line to record presence instead of requiring it. Also confirm `app.py` is meant to exist. |
+| 6 | execution-layer | test/execution-layer.test.js | Same stale Upstox `refuses` fact (docs/181 §8). | OLD | Now asserts the claim the message makes: under TRADE_MODE=paper `liveOrdersPossible` is false for EVERY connector (Upstox live-capable, Dhan refuses), and the same derivation is true for live-capable + live (not hard-wired). | **FIXED** |
+| 7 | fo-analyst | test/fo-analyst.test.js | Page now colours NO_SOURCE with the shared token `var(--red)` instead of literal `#ffc8d1`. Invariant held, spelling changed. | OLD | Accepts literal OR red token, and newly refuses any green on the NO_SOURCE rules. | **FIXED** |
+| 8 | fo-monitor | test/fo-monitor.test.js | Timer ratchet: server.js has **22** `setInterval` vs ≤16. New since 06a2220c: `_archiveOptCandlesTick`, `_ivSnapshotTick`, `_gb2FeedStocks`, `_dhanTokenCheck`, `_pollDashboardIndices`, `_autoRebuildDashboardSymbols`. | OLD | Not changed — needs server.js edits (protected) or a ratchet raise. | **NEEDS OWNER** — approve 22, or a server.js package moving these onto the existing 60 s tick. Note fo-monitor says `<= 16` and fo-resolver says `=== 16`: one shared number would be better. |
+| 9 | fo-resolver | test/fo-resolver.test.js | Same timer ratchet, `=== 16`. | OLD | as #8 | **NEEDS OWNER** |
+| 10 | hl-map-pane | test/hl-map-pane.test.js | Read `public/dashboard-advanced.html`, which no longer exists: the 2026-10-05 UI restore put it back as `public/dashboard.html` (backups/ui-before-restore-20261005-2230/restore-plan.json). Crashed with ENOENT before checking anything. | OLD | Page located by its content (`loadHLMap()`), so a rename either way cannot become a silent skip. Assertions unchanged; 17 pass. | **FIXED** |
+| 11 | index-ticker | test/index-ticker.test.js | fa2b1d0d moved `/api/indices` into `_refreshIndexSnapshot()` + `dashboard-data.normalizeIndexQuotes()`; the text slice started at the route and saw none of it. ticker.js now offsets by an optional workspace header. | OLD | Slice starts at the cache; null-price, null-change, IST-weekday expiry badge, unknown-expiry=null and traded/watched are now checked by RUNNING `normalizeIndexQuotes` (stronger than regex). 56 pass. | **FIXED** |
+| 12 | order-path-characterization | test/order-path-characterization.test.js | `dhan-auth.js` was rewritten in fa2b1d0d and dropped `normalizeDhanClientId`, `normalizeDhanAccessToken`, `validateDhanCredentials` (+3). `dhan-client.js`, `dhan-ws-feed.js`, `live-connector.js` (and `stock/equity-connector.js` via dhan-ws-feed) still import them → "normalizeDhanClientId is not a function". With the six helpers added IN MEMORY (diagnostic only) all 74 assertions pass. | OLD | Not changed — these are order-path modules (owner rule). | **NEEDS OWNER** — choose: (A) re-add the six pure helpers to `dhan-auth.js` (additive; makes the legacy Dhan path constructible again; connector-select still has no class for it), or (B) move the legacy trio to `deprecated/` and re-point this suite at `dhan-connector.js`. |
+| 13 | payoff-engine | test/payoff-engine.test.js | Engine now subtracts round-trip charges by default (deliberate; header "WHICH COSTS LAND WHERE"). Max loss -13071.37 = -13000 − 71.37 charges. | OLD | Asserts the NET figures (gross − `costs.heldToExpiry`) and that `applyCosts:false` gives the exact gross −13000. 37 pass. | **FIXED** |
+| 14 | perf-budget | test/perf-budget.test.js | Three ratchets: raw `writeFileSync` **85** vs 10; unvalidated `JSON.parse(readFileSync)` **133** vs 13; silent catches **398** vs 112. Also crashed on the missing dashboard-advanced.html. | OLD | Page located by content; `vendor/` excluded (Mozilla pdf.js arrived in fa2b1d0d with 37 third-party silent catches nobody here can fix). Counts not raised. | **NEEDS OWNER** — ~75 writes / ~120 reads / ~286 catches across ~45 modules from many sessions. That is a project (move to safe-write / readJsonSync), not a test fix. Decide: fund it module by module, or re-baseline the three numbers. |
+| 15 | route-smoke | test/route-smoke.test.js | Live server: `/api/event-filter` answers in **9.8 s to over 12 s** — failed runs 1 and 2 ("no answer in 12000ms"), passed run 3 at 9,773 ms. The route builds `_assembleSignalContext` for each instrument one after another. It is a FLAKY timing failure, not a crash. | OLD suite | Not changed — fix is in server.js and needs a restart. Timeout NOT raised. | **NEEDS OWNER** — approve: run the instruments in parallel with a per-instrument timeout (verdict `n/a` on timeout). Until then this suite passes or fails by a second or two. |
+| 16 | server-config-overrides | test/server-config-overrides.test.js | Ratchet on the REAL `data/config-overrides.json`: 16 persisted keys vs 15. The 16th is `GAMMA_BLAST_V2_ENABLED` (currently false). docs/182 §5 noted it. | OLD | Not changed — the ratchet says the person adding a persisted key must argue for it. | **NEEDS OWNER** — approve GAMMA_BLAST_V2_ENABLED as a persisted key (paper engine, currently off) → move 15 → 16 with that argument. |
+| 17 | stock-analyst | test/stock-analyst.test.js | Expected `TATAMOTORS`, `ZOMATO`; the dictionary follows today's symbols `TMPV` (demerger) and `ETERNAL`. | OLD | Expectations updated with the evidence in a comment; the alias names still resolve. | **FIXED** |
+| 18 | testing-rule | test/testing-rule.test.js | (a) `ema-scanner-live.test.js` used a section label spelled as a 9th test category; (b) 42 unmarked suites vs 36 — 7 added 10-07..10-09 declared nothing. | OLD | (a) label respelled; (b) the 7 suites now declare what they ACTUALLY contain (dashboard-data, dhan-index-quotes, dhan-tick-feed, option-atl, orb-live-loop, orb-source, no-repaint); ceiling lowered 36 → 35. | **FIXED** |
+| 19 | trend-verify | test/trend-verify.test.js | Same missing `dashboard-advanced.html` as #10. | OLD | Located by content (`══ TREND VERIFY`). 29 pass. | **FIXED** |
+| 20 | ui-shell | test/ui-shell.test.js | "no page is unreachable: home.html". `public/home.html` was created **today 20:23** by the UI-upgrade session and is not in rail.js. (Its older cause — orb-scanner width cap — is gone.) | OLD suite, **NEW cause** | Not touched — `public/` belongs to the UI session right now. | **UI SESSION** — add `/home.html` to the rail catalog, or add it to `SUPERSEDED` in this test if it is not a destination. Also: `public/js/dashboard.js` and `workspace.js` still link to `/dashboard-advanced.html`, which does not exist. |
+
+## Data contamination (checked for every failing suite)
+
+None of the 20 failing suites writes into `data/` (temp dirs or fixtures only; server-config-overrides asserts the
+live file is byte-identical). One **passing** suite did:
+
+- `test/margin-layer.test.js` → `MarginCalculator.record()` rewrote the REAL `data/margin-reconciliation.json` on
+  every run, replacing its contents with one fixture row (tag "t", at 1970-01-01). Fixed:
+  `margin-calculator.js` reads `MARGIN_RECONCILIATION_FILE` first (unset = same path), `test/run.js` redirects it,
+  and the suite redirects itself and refuses to run if the path is still `data/`. Verified: file mtime unchanged
+  after a run. **Owner:** the file on disk still holds only that fixture row (it is also committed that way); it
+  is not a real reconciliation — quarantine it like the pop-book rows when convenient.
+
+## Files changed (all backed up first in `backups/tests-fix_2026-10-10/`)
+
+Tests: connector-select, data-path-overrides, data-truth, estate-boundary, execution-layer,
+fo-analyst, hl-map-pane, index-ticker, payoff-engine, perf-budget, stock-analyst, testing-rule, trend-verify,
+ema-scanner-live (one comment), margin-layer, run.js, + a category line at the top of dashboard-data,
+dhan-index-quotes, dhan-tick-feed, option-atl, orb-live-loop, orb-source, no-repaint.
+
+Code (non-trading, path/harness only): `scripts/estate-census.js`, `scripts/catch-triage.js`, `catch-triage.json`,
+`margin-calculator.js` (ledger path override), and one `process.env.X ||` in front of the default directory in
+news-panel, oi-panel, data-panel, fast-news, global-market, world-data, origin-feeds, master-task, blast-watch,
+expiry-roll, opt-watch. The running bot has not loaded any of it; with the env vars unset nothing changes after a
+restart either.
+
+Not touched: server.js, any trading engine, any order path, public/, .env, token files. Nothing committed.
+
+---
+
+# 10-HOUR WORK ORDER (S1 backend) — started 2026-10-10 21:20 IST
+
+Owner away. WORKLOCK.md created (S1 = backend + server.js + restarts; S2 = public/*). Doc numbers: S1 uses 222-229 (and 240+); S2 reserved 230-239.
+
+| Step | What | Status | Evidence |
+|---|---|---|---|
+| 1 | remaining 8 test suites, no limit raising | **7/8 FIXED, perf-budget PARTIAL** | catch-triage 87→71 (limit 77; 16 catches → _noteCatch, 25 keys to "retired" with reasons) · fo-monitor/fo-resolver timers 22→16 (5 jobs on one shared minute tick, _pollDashboardIndices on the market-data poller) · server-config-overrides: GAMMA_BLAST_V2_ENABLED registered, exact 16-key set asserted · order-path 74/74 (6 helpers back in dhan-auth.js — stock/equity-connector still needs dhan-ws-feed) · route-smoke: event-filter parallel + 8 s per-inst timeout, live proof after restart · margin-layer: fake row quarantined → data/margin-reconciliation.quarantine-2026-10-10.json, ledger [] · perf-budget PARTIAL: catches 398→385 (limit 112), raw writes 85 (limit 10), reads 134 (limit 13) — limits NOT raised; ~45 files of work left, needs its own package · two-key-rule prints ✗ live-supervisor.js but exits 0 (hidden finding) |
+| 2 | Phase 4 OOS table + PLAN-B | **DONE** | reports/phase-4-2026-10-10.md (no family passes, best F4.9 PF 0.81 n 43) → Phase 5 NOT started; PLAN-B.md written (A index-only / B liquid 25 by train liquidity / C 15m-1h hold 1-3 d; no code) |
+| 3 | IV coverage ≥ 60 days | **DONE** | ≥60 d: 0/218 (0%) → **212/218 (97.25%)**; config ≥20 d 98.62%; Dhan 17 calls (stopped itself on 6×504), rest from the Phase 4 rollingoption cache at 0 calls (IV identical 25,581/25,581); SENSEX had 14 expiry days inside its percentile → fixed (--repair-expiry, Estimated, 24/24 agree); missing: ANANDRATHI/ENRIN/UJJIVANSFB (listed ~09-30, 7 d), ATHERENERG/MAHABANK/SAGILITY (F&O from 08-26, 30 d); iv-backfill 27/27 |
+| 4 | News Diagram 7A backend | **DONE** | WS channel /ws/news-diagram (hello/update/final, 25 s heartbeat, 50-client cap) inside news-diagram.mount.js; server.js: app.listen return kept as _ndHttpServer + attachWs after listen; SSE + polling unchanged; 89/89; gaps: no test for maxChanges cap / live _stFetch health call |
+| 5 | High-Low zones + backtest | **DONE → INFO ONLY** | OOS 2026-04-10..10-09, real premiums: confirmed + all gates n **0** (1,180 confirmed signals; 1,114 failed room-to-next-zone, 1,077 expected-move≥breakeven); without gates HLC ATM n 720 PF **0.58** vs random B0 0.57 (OTM1 0.48); folds 0.43/0.75/0.61; old buylow paper 0.21 (n 44), old backtest 0.92 (n 5,681); 0 Dhan calls; highlow-zones.js + config/highlow.json + bt-highlow.js + docs/222 + reports/high-low-2026-10-10.md; 51/51 |
+| 6 | Auto Chart Pack P0-P3 | **DONE** (mounted) | autochart.js reuses scanner EMA/ATR/crossAt (no 2nd EMA); pivots/zigzag with confirmedAt, trendlines, fib, CPR; all INFO_ONLY; replay 525 bars 0 repaints, poison 15 cuts, truncation 24, real RELIANCE 435 objects 0 repaints; 79/79; finding: smart-money.js marketStructure() uses unconfirmed swings (look-ahead) — noted, not fixed |
+| 7 | Phase 6 risk persistence | **DONE** | restart (new instance same dataDir): daily loss stop at −10,000, 2-loss stop, win resets, day roll-over, scope own default — all verified; BUG FIXED: an own position open at IST midnight vanished next day (could allow a 2nd position on the same stock) → open entries carry over, exit P&L on exit day, dup ids refused, torn day file without .bak → canEnter denies; 81/81 |
+| 8 | Results watch jobs | **DONE** (mount pending) | results-watch.js/.mount.js + docs/224; 115/115 tests; Task Scheduler RESULTS-WATCH 08:40, EVENTS-PREOPEN 08:45, EVENTS-EOD 15:50/18:30/21:30 all **Disabled**, one-shot enable Mon 2026-10-12 07:55; NSE/BSE smoke 4 requests ≥3.5 s apart (NSE 279 rows/232 results); investing.com: no saved pages in repo → extractor on a HANDMADE fixture, all values UNVERIFIED until an exchange filing; offline: 21 F&O results meetings in next 5 sessions |
+| 9 | Reels backend P0-P1 | **DONE** (mount pending step-1 server.js lock) | reels.js + reels.mount.js + docs/225; 94/94 test/reels.test.js; 4 types (day-recap, honest-fact, stock-spotlight, results-tomorrow), every number traced to a dataRef, banned-words + disclaimer; found stock-hl open outside day range 46/213 (10-09) → used bhavcopy instead; no stored daily index close → no NIFTY-move scene |
+| 10 | wrap-up | pending | — |
+
+- 22:xx mounts added to server.js (backup backups/s1-mounts_2026-10-10/): results-watch + reels after buzz-lane; throwaway-app smoke: 4 routes 200. Live after the next restart.

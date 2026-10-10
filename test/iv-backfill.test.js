@@ -66,6 +66,37 @@ console.log('\nstore: never overwrite a live row; complete a partial backfill ro
   eq(st2.kept, 1, 'a row with FEWER fields never replaces a fuller one');
 }
 
+console.log('\nzero-call cache source + SENSEX expiry repair (S1 2026-10-10)');
+{
+  const zlib = require('zlib');
+  const cdir = path.join(TMP, 'cache');
+  fs.mkdirSync(path.join(cdir, 'ABB'), { recursive: true });
+  const ts = (d, hm) => Date.parse(`${d}T${hm}:00+05:30`) / 1000;
+  const put = (f, o) => fs.writeFileSync(path.join(cdir, 'ABB', f), zlib.gzipSync(JSON.stringify(o)));
+  put('CE_ATM_2026-06-01_2026-06-03.json.gz', { interval: 5, t: [ts('2026-06-01', '15:05'), ts('2026-06-01', '15:10'), ts('2026-06-02', '15:10'), ts('2026-06-03', '15:15')], c: [10, 11, 12, 13], iv: [20, 21, 22, 23], s: [5000, 5001, 5002, 5003], k: [5000, 5000, 5000, 5000] });
+  put('CE_ATM_2026-06-04_2026-06-05.failed.json.gz', { at: 'x' });
+  const m = bf.cacheBarsAt1515(cdir, 'ABB', 'CALL', ['2026-06-01', '2026-06-02', '2026-06-03']);
+  eq([...m.keys()], ['2026-06-01', '2026-06-02'], 'only the 5-min bar that CLOSES at 15:15 (start 15:10) is taken; a day without it stays absent (→ null)');
+  eq([m.get('2026-06-01').iv, m.get('2026-06-01').close, m.get('2026-06-01').strike], [21, 11, 5000], 'iv / close / strike from that bar');
+  eq(bf.cacheBarsAt1515(cdir, 'ABB', 'PUT', ['2026-06-01']).size, 0, 'no PE file → empty, never invented');
+  eq(bf.cacheBarsAt1515(cdir, 'NOPE', 'CALL', ['2026-06-01']).size, 0, 'unknown symbol → empty');
+
+  const e = bf.registryExpiry('SENSEX', '2026-08-04');
+  ok(/^\d{4}-\d{2}-\d{2}$/.test(e) && e >= '2026-08-04', `registry rule gives the next SENSEX expiry on/after the day (${e})`);
+  fs.writeFileSync(process.env.IV_HISTORY_FILE, [
+    { date: e, underlying: 'SENSEX', atmCeIv: 90, atmPeIv: 90, expiry: null, expiryDay: null, source: 'backfill-rollingoption' },
+    { date: '2026-08-04', underlying: 'SENSEX', atmCeIv: 14, atmPeIv: 14, expiry: null, expiryDay: null, source: 'backfill-rollingoption' },
+    { date: '2026-08-05', underlying: 'SENSEX', atmCeIv: 14, atmPeIv: 14, expiry: null, source: 'live' },
+    { date: '2026-08-04', underlying: 'NIFTY', atmCeIv: 14, atmPeIv: 14, expiry: null, expiryDay: null, source: 'backfill-rollingoption' },
+  ].map((r) => JSON.stringify(r)).join('\n') + '\n');
+  const r = bf.repairExpiry(['SENSEX']);
+  const h = ivs.loadHistory();
+  eq([r.fixed, r.expiryDaysFlagged], [2, 1], 'repair touches only SENSEX rows this tool wrote with expiry null');
+  ok(h.get(`${e}|SENSEX`).expiryDay === true && /Estimated/.test(h.get(`${e}|SENSEX`).expiryFrom), 'the rule\'s expiry day is flagged and labelled Estimated');
+  ok(h.get('2026-08-05|SENSEX').expiry === null && h.get('2026-08-04|NIFTY').expiry === null, 'a live row and another underlying are left alone');
+  eq(bf.repairExpiry(['SENSEX']).fixed, 0, 'idempotent: a second run changes nothing');
+}
+
 delete process.env.IV_HISTORY_FILE;
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_) {}
 console.log(`\n${n} assertions passed`);

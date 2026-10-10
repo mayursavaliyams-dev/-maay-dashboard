@@ -59,7 +59,7 @@ const RULES = {
 };
 
 module.exports = function mountDataPanel(app, deps = {}) {
-  const dir = deps.dir || path.join(__dirname, 'data', 'data-panel');
+  const dir = deps.dir || process.env.DATA_PANEL_DIR || path.join(__dirname, 'data', 'data-panel');
   const now = deps.now || Date.now;
   const EX = deps.EX || null;
   const origin = deps.originStatus || (() => []);

@@ -129,7 +129,28 @@ console.log('\n4 · order capability is stated at startup');
   const quiet = { warn() {}, error() {}, log() {} };
 
   const real = new UpstoxConnector({ accessToken: 'x'.repeat(120) });
-  ok(orderCapability(real) === 'refuses', 'the real Upstox connector, unwrapped, reports "refuses"');
+  /* UPDATED 2026-10-10 (PROGRESS-S1) — a fact changed, deliberately, and this line
+     pinned the old one. upstox-connector.js gained a real placeOrder on 2026-09-18
+     (its "ORDER PLACEMENT" comment: "Until then this method threw … Writing it does
+     not switch anything on"), and docs/181 §8 recorded this assertion as stale.
+     "live-capable" is the HONEST answer now; claiming "refuses" would be the lie
+     this function exists to stop. What still keeps it from sending is pinned
+     instead: the transport refuses without TRADE_MODE=live, before any network. */
+  ok(orderCapability(real) === 'live-capable',
+    'the real Upstox connector, unwrapped, reports "live-capable" — it has had a real order path since 2026-09-18');
+  {
+    /* placeOrder is async, but its TRADE_MODE check is its first statement, so the
+       env is read synchronously inside this call and can be restored right after.
+       An assertion failing inside .then is an unhandled rejection → exit code 1. */
+    const saved = process.env.TRADE_MODE;
+    process.env.TRADE_MODE = 'paper';
+    const attempt = real.placeOrder({ instrumentKey: 'NSE_FO|1', side: 'BUY', quantity: 1 });
+    if (saved === undefined) delete process.env.TRADE_MODE; else process.env.TRADE_MODE = saved;
+    attempt.then(
+      () => ok(false, 'under TRADE_MODE=paper the Upstox placeOrder must refuse, and it resolved'),
+      (e) => ok(e && e.code === 'LIVE_BLOCKED' && e.flag === 'TRADE_MODE',
+        'and under TRADE_MODE=paper its own placeOrder refuses with LIVE_BLOCKED (flag TRADE_MODE) — the gate inside the transport'));
+  }
 
   new RiskGuardedBroker(real, { riskManager: new RiskManager({ cfg: riskConfig.get, log: quiet }), log: quiet });
   ok(typeof real.placeOrder === 'function',

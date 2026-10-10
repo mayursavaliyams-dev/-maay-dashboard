@@ -158,7 +158,12 @@ for (const [mod, { suite, kind }] of Object.entries(GOVERNED)) {
   // Ratchet: 36 of 45 suites predate the rule. MAY ONLY GO DOWN. It has not moved even though
   // nine suites now declare categories, because every suite added since was a NEW suite — the
   // 36 legacy ones are untouched. That is the honest reading, and it is why the number is here.
-  const UNMARKED_SUITES = 36;
+  /* 36 -> 35 on 2026-10-10 (PROGRESS-S1). It had risen to 42: seven suites added
+     2026-10-07..09 (dashboard-data, dhan-index-quotes, dhan-tick-feed, option-atl,
+     orb-live-loop, orb-source, no-repaint) declared nothing. Each now declares what it
+     actually contains, which leaves the 35 genuine pre-rule suites — so the ceiling
+     follows the count down rather than sitting one above it. */
+  const UNMARKED_SUITES = 35;
   const unmarked = suites.length - withMarkers.length;
   ok(unmarked <= UNMARKED_SUITES,
     `${unmarked} suites predate the Testing Rule and declare no categories. ` +

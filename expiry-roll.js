@@ -82,7 +82,7 @@ function pickStrikes(listed, price, n = 3) {
 function create(deps = {}) {
   const now = deps.now || Date.now;
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'ema-cross-watchlist.json');
-  const dir = deps.dir || path.join(__dirname, 'data', 'expiry-roll');
+  const dir = deps.dir || process.env.EXPIRY_ROLL_DIR || path.join(__dirname, 'data', 'expiry-roll');
   const fetchFn = deps.fetch || ((u, o) => fetch(u, o));
   const cal = (() => { try { return deps.calendar || require('./market-calendar'); } catch (_) { return null; } })();
   const isTrading = (d) => { try { if (cal) return cal.isTradingDay(d); } catch (_) {} const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w > 0 && w < 6; };

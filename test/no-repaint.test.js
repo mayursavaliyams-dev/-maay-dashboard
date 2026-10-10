@@ -1,3 +1,5 @@
+/* TEST CATEGORIES — @test:integration @test:regression @test:failure
+   Declared 2026-10-10 (PROGRESS-S1) from what this file ACTUALLY contains; nothing else is claimed. */
 'use strict';
 /**
  * no-repaint — the fixture half of the owner's NO-REPAINT VERIFICATION PROTOCOL

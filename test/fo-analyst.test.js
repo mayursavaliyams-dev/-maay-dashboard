@@ -365,8 +365,22 @@ ok(laneClass.test(page) && pillClass.test(page),
 ok(!laneClass.test('class="lane L-${found > 0 ? A : B}"'),
   'and the check is proved to reject a colour derived from what the lane FOUND — which is exactly '
   + 'the substitution that would make six blind lanes look calm');
-ok(/\.s-NO_SOURCE\{[^}]*#ffc8d1/.test(page) && /\.L-NO_SOURCE\{border-left-color:rgba\(255,84,112/.test(page),
-  'NO_SOURCE has its own alarm colour and is never green');
+/* UPDATED 2026-10-10 (PROGRESS-S1): the page moved its colours onto the shared
+   tokens (public/css/tokens.css, --red: #ff5470 on the dark theme), so the pill reads
+   `color:var(--red)` where it used to read the literal #ffc8d1 — and this assertion
+   failed on the spelling while the invariant held. It now accepts the literal OR the
+   red token, and additionally refuses any green on the NO_SOURCE rules, which is the
+   property the message actually claims. */
+{
+  const pillRule = (page.match(/\.s-NO_SOURCE\{[^}]*\}/) || [''])[0];
+  const laneRule = (page.match(/\.L-NO_SOURCE\{[^}]*\}/) || [''])[0];
+  /* and the lane's left border may be the literal rgba(255,84,112,…) or any
+     expression built on the red token — the UI session moved it to
+     color-mix(in srgb, var(--red) 60%, transparent) on 2026-10-10. */
+  ok(/#ffc8d1|var\(--red\)/.test(pillRule) && /border-left-color:(rgba\(255,84,112|[^;}]*var\(--red\))/.test(laneRule)
+     && !/green|#0a9d6e|#00ff9c|var\(--(green|ok|good)\)/i.test(pillRule + laneRule),
+    'NO_SOURCE has its own alarm colour and is never green');
+}
 ok(/quiet — but blind/.test(page) && /cannot look/.test(page),
   'a quiet PARTIAL lane says "quiet — but blind" and a NO_SOURCE lane says "cannot look" — '
   + 'neither is allowed to render as an ordinary empty count');

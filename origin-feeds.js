@@ -91,7 +91,7 @@ function matchWatch(title, watch) {
 function pibRelevant(title, watch) { const t = String(title || '').toLowerCase(); return (watch.pibWords || []).some((w) => t.includes(String(w).toLowerCase())); }
 
 function create(deps = {}) {
-  const dir = deps.dir || path.join(__dirname, 'data', 'origin-news');
+  const dir = deps.dir || process.env.ORIGIN_NEWS_DIR || path.join(__dirname, 'data', 'origin-news');
   const now = deps.now || Date.now;
   const fetchFn = deps.fetch || ((u, o) => fetch(u, o));
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'origin-feeds.json');

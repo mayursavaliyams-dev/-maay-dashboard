@@ -13,9 +13,16 @@ console.log('Stock Analyst agent');
 // ── symbol resolution from the local dictionary ──
 {
   ok(sa.resolveLocal('RELIANCE').symbol === 'RELIANCE', 'exact symbol resolves');
-  ok(sa.resolveLocal('tata motors').symbol === 'TATAMOTORS', 'alias resolves (tata motors)');
+  /* UPDATED 2026-10-10 (PROGRESS-S1): two exchange symbols changed, the dictionary
+     followed them, this test did not. Tata Motors' passenger business trades as TMPV
+     after the demerger (stock-analyst.js analyze(): "a dictionary symbol is dead
+     (rename/demerger, e.g. TATAMOTORS → TMPV on 2026-07-02)"), and Zomato's listed
+     company is ETERNAL (the dictionary row carries alias "zomato"). The checks
+     are unchanged in kind: the everyday NAME a person types must still reach the
+     symbol the exchange quotes today. */
+  ok(sa.resolveLocal('tata motors').symbol === 'TMPV', 'alias resolves (tata motors → TMPV, post-demerger symbol)');
   ok(sa.resolveLocal('hdfc bank news today').symbol === 'HDFCBANK', 'query containing alias resolves');
-  ok(sa.resolveLocal('zomato').symbol === 'ZOMATO', 'new-age stock resolves');
+  ok(sa.resolveLocal('zomato').symbol === 'ETERNAL', 'new-age stock resolves by its old name (zomato → ETERNAL)');
   ok(sa.resolveLocal('xyzunknown123') === null, 'unknown query → null (falls back to yahoo search)');
 }
 

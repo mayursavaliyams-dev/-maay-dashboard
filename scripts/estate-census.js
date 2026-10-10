@@ -98,8 +98,16 @@ function findStandaloneProcesses() {
     if (/(^|\/)(test|scripts)\//.test(r)) continue;
     const src = strip(fs.readFileSync(f, 'utf8'));
     if (!/require\.main\s*===\s*module/.test(src)) continue;
-    const listens = /\.listen\s*\(/.test(src);
-    const loops = /runLoop\s*\(|setInterval\s*\(/.test(src);
+    /* String literals are blanked before asking "does it listen / loop?" — FIXED
+       2026-10-10 (PROGRESS-S1). A tools/*-install.js script is a CLI that exits, but
+       it holds the TEXT "app.listen(PORT, '0.0.0.0'" as the anchor it searches
+       server.js for, and the census counted it as a fifth standalone server. A
+       string that mentions .listen( is not a process that listens. Single-line
+       literals only, so a stray quote can never swallow the rest of a file; the
+       port lookup below still reads `src`, because its default is a string. */
+    const codeOnly = src.replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\\n])*`/g, '""');
+    const listens = /\.listen\s*\(/.test(codeOnly);
+    const loops = /runLoop\s*\(|setInterval\s*\(/.test(codeOnly);
     if (!listens && !loops) continue;                 // a CLI that exits is not a deployable
     const portM = src.match(/PORT\s*=\s*parseInt\(\s*process\.env\.([A-Z0-9_]+)\s*\|\|\s*'?(\d+)/);
     out.push({ file: r, listens, loops, portVar: portM ? portM[1] : null, defaultPort: portM ? Number(portM[2]) : null });

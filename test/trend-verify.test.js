@@ -121,7 +121,19 @@ console.log('\n  §7 — a selling win rate does not belong on a direction page'
 
 // Trend verification is retained on the advanced dashboard; the home page now
 // presents the consolidated overview rather than this detailed research pane.
-const page = fs.readFileSync(path.join(ROOT, 'public', 'dashboard-advanced.html'), 'utf8');
+/* PATH updated 2026-10-10 (PROGRESS-S1) — the assertions are unchanged.
+   public/dashboard-advanced.html no longer exists: the 2026-10-05 UI restore
+   (backups/ui-before-restore-20261005-2230/restore-plan.json) put it back as
+   public/dashboard.html. Located by content so a rename cannot become a skip. */
+const page = (() => {
+  for (const f of ['dashboard-advanced.html', 'dashboard.html']) {
+    const p = path.join(ROOT, 'public', f);
+    if (!fs.existsSync(p)) continue;
+    const s = fs.readFileSync(p, 'utf8');
+    if (s.includes('══ TREND VERIFY')) return s;
+  }
+  throw new Error('no dashboard page under public/ carries the TREND VERIFY tab');
+})();
 const tabStart = page.indexOf('══ TREND VERIFY');
 const tab = page.slice(tabStart, page.indexOf('data-tab="health"', tabStart));
 ok(tabStart > 0, 'the Trend Verify tab is in the page');

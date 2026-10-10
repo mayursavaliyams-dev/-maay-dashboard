@@ -27,5 +27,6 @@
   "pollSec": 60,
   "maxItemsPerRow": 60,
   "maxChanges": 300,
-  "maxHistoryPerRow": 200
+  "maxHistoryPerRow": 200,
+  "ws": { "path": "/ws/news-diagram", "heartbeatSec": 25, "maxClients": 50, "about": "OPTIONAL WebSocket form of the news-diagram channel (news-diagram.mount.js WebSocket section); attached only when server.js passes its http server (docs/220 section 3.3). SSE + polling stay the working path." }
 }

@@ -504,7 +504,9 @@ console.log('\nfix round 1 — no-repaint (docs/199)');
   clock = saveClock;
 }
 
-/* @test:upstox — the days before today come from Upstox; today stays on Dhan; any failure → Dhan */
+/* UPSTOX HISTORY — the days before today come from Upstox; today stays on Dhan; any failure → Dhan.
+   (Was written as a "test:upstox" marker, which the Testing Rule reads as a ninth, invented test
+   category and failed on; it is a section label, so it is spelled as one. 2026-10-10, PROGRESS-S1) */
 {
   const { UpstoxHistory } = require(path.join(ROOT, 'ema-scanner', 'upstox-history.js'));
   const saveClock = clock; clock = at(DAY, '13:16');
