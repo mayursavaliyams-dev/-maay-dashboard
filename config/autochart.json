@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "_about": "Auto Chart Pack (docs/223-AUTO-CHART-PACK.md). Every object it returns is INFO_ONLY: a drawing aid, never a CALL/PUT, never an order. EMA periods, EMA seed, ATR period, warm-up bars and the candle finalize lag are NOT here on purpose: they are read from config/ema-scanner.json so the chart pack and the scanner can never disagree about an EMA or a cross.",
+
+  "timeframes": ["3", "5", "15", "60", "D"],
+  "_timeframes": "D = one bar per session, built by the scanner's own aggregate() with a slot as long as the session (09:15-15:30), so a daily bar closes at 15:30 IST.",
+
+  "ema": {
+    "crossPairs": [["fast", "slow"], ["slow", "trend"]],
+    "_crossPairs": "fast/slow/trend = ema-scanner indicators.emaFast/emaSlow/emaTrend (9/21/50 today). The first pair is the scanner's own cross and its id has the scanner's §33 format; other pairs carry a suffix."
+  },
+
+  "pivots": {
+    "left": 5,
+    "right": 5,
+    "_left": "A swing high is STRICTLY higher than each of the `left` bars before it and higher-or-equal to each of the `right` bars after it (the first of two equal highs wins). Lows mirrored.",
+    "_right": "Confirmation lag in bars: a pivot on bar i is only knowable when bar i+right has CLOSED. That close time is the pivot's confirmedAt."
+  },
+
+  "zigzag": {
+    "minSwingAtr": 1.5,
+    "_minSwingAtr": "A zigzag vertex becomes FINAL only when an opposite confirmed pivot at least minSwingAtr x ATR (ATR at the confirming bar) away arrives. The still-moving last vertex is never returned."
+  },
+
+  "trendlines": {
+    "lookbackPivots": 3,
+    "minSpanBars": 5,
+    "maxSpanBars": 150,
+    "touchTolAtr": 0.15,
+    "breakTolAtr": 0,
+    "maxAgeBars": 300,
+    "_rules": "Support = two confirmed swing LOWS with a RISING slope; resistance = two confirmed swing HIGHS with a FALLING slope (2 touches = the two anchors). Created when the second pivot is confirmed, only if no CLOSE from the first anchor up to that bar is beyond the line. Stays ACTIVE until a CLOSED candle closes beyond it by more than breakTolAtr x ATR (BROKEN) or it is maxAgeBars past its second anchor (EXPIRED). A later same-type pivot within touchTolAtr x ATR of the line is a TOUCH event. Broken and expired lines stay in the answer as history."
+  },
+
+  "fib": {
+    "retracements": [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1],
+    "extensions": [1.272, 1.618, 2.618],
+    "_maths": "From the last FINAL zigzag leg A -> B: retracement r is at B - r x (B - A); extension e is at A + e x (B - A) (beyond B in the leg's direction). A new final leg makes the previous fib SUPERSEDED."
+  },
+
+  "cpr": {
+    "_maths": "Classic floor pivots + CPR from the PREVIOUS session's high/low/close: P = (H+L+C)/3, BC = (H+L)/2, TC = 2P - BC (TC/BC reported as top/bottom), R1 = 2P - L, S1 = 2P - H, R2 = P + (H - L), S2 = P - (H - L), R3 = H + 2(P - L), S3 = L - 2(H - P). Created at the basis session's 15:30 close."
+  },
+
+  "output": {
+    "sessions": 5,
+    "_sessions": "Default display window: objects created in the last N sessions of the data, plus every object still ACTIVE. A display filter only; since=<epoch> pins it."
+  },
+
+  "live": {
+    "days": { "3": 15, "5": 15, "15": 15, "60": 20, "D": 20 },
+    "_days": "Calendar days of 1-minute bars asked from /api/chart/candles (tf=1). 15 = the scanner's warm-up window and the chart page's default for 3/5/15, so the EMA seeds on the same bar as the chart page. 20 is that route's cap."
+  },
+
+  "recorded": {
+    "stockDir": "bt-data/stock-1min",
+    "indexFiles": {
+      "NIFTY": "bt-data/nifty-1min.json",
+      "BANKNIFTY": "bt-data/banknifty-1min.json",
+      "FINNIFTY": "bt-data/finnifty-1min.json",
+      "MIDCPNIFTY": "bt-data/midcpnifty-1min.json",
+      "SENSEX": "bt-data/sensex-1min.json"
+    },
+    "optDir": "data/opt-candles",
+    "optDays": 1,
+    "_optDays": "data/opt-candles keys carry no expiry (NIFTY|22000|CE), so two days can be two different contracts. Only the day of `at` is used unless this is raised knowingly.",
+    "maxCachedFiles": 6
+  },
+
+  "cacheMs": 30000
+}

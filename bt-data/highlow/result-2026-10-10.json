@@ -1,0 +1,2691 @@
+{
+ "generatedAt": "2026-10-10T16:07:57.420Z",
+ "study": {
+  "from": "2026-04-10",
+  "to": "2026-10-09",
+  "covFrom": "2026-03-10",
+  "stockIvFrom": "2026-03-10",
+  "folds": [
+   {
+    "id": 1,
+    "train": [
+     "2025-10-10",
+     "2026-04-09"
+    ],
+    "test": [
+     "2026-04-10",
+     "2026-06-09"
+    ]
+   },
+   {
+    "id": 2,
+    "train": [
+     "2025-12-10",
+     "2026-06-09"
+    ],
+    "test": [
+     "2026-06-10",
+     "2026-08-09"
+    ]
+   },
+   {
+    "id": 3,
+    "train": [
+     "2026-02-10",
+     "2026-08-09"
+    ],
+    "test": [
+     "2026-08-10",
+     "2026-10-09"
+    ]
+   }
+  ],
+  "minCoverage": 0.8,
+  "b0Draws": 20,
+  "b0Seed": 222,
+  "minN": 30,
+  "minPf": 1.3,
+  "minClusters": 30
+ },
+ "configHighlow": {
+  "_comment": "High-Low zones (highlow-zones.js, docs/222). Owner's defaults of 2026-10-10. These keys belong in config/option-system.json as a 'highlow' section, but that file's validator refuses unknown keys, so they live here until the owner approves adding them there. Every other number (session, gates, option_trade, writing thresholds, ema.min_gap_atr) is read from config/option-system.json. Do not tune any value on the backtest test period.",
+  "zone_merge_atr": 0.25,
+  "atr_period": 14,
+  "strength_cap": 10,
+  "min_zone_strength": 3,
+  "orb_start": "09:15",
+  "orb_end": "09:18",
+  "vwap_band_sd": 2,
+  "wick_min_pct": 50,
+  "vol_x": 1.2,
+  "vol_avg": 20,
+  "writers_window_min": 15,
+  "require_writers": true,
+  "require_volume": true,
+  "require_market": true,
+  "missing_data_blocks": false,
+  "one_trade_per_zone_per_day": true,
+  "score_weights": {
+   "strength": 2,
+   "rejection": 1,
+   "close_away": 2,
+   "volume": 1,
+   "writers": 2,
+   "market": 1,
+   "room": 1
+  },
+  "strength_bonus_at": 5
+ },
+ "optionSystemSha1": "e39744bc04567c011a59dd847c6c42250cbd7898",
+ "families": {
+  "HL": {
+   "id": "HL",
+   "oos": {
+    "n": 0,
+    "wins": 0,
+    "winPct": null,
+    "winLo": null,
+    "winHi": null,
+    "avgR": null,
+    "exp": null,
+    "pf": null,
+    "maxDD": 0,
+    "total": 0,
+    "longestLosing": 0,
+    "reached2x": null,
+    "reached2xLo": null,
+    "reached2xHi": null,
+    "reached5x": null,
+    "medMin2x": null,
+    "medMaxMult": null,
+    "days": 0,
+    "reached2xHigh": null,
+    "reached5xHigh": null,
+    "medMaxMultHigh": null,
+    "closeOnlyPf": null,
+    "closeOnlyExp": null,
+    "modelledShare": null
+   },
+   "b0": {
+    "n": 0,
+    "winPct": null,
+    "exp": null,
+    "pf": null,
+    "closeOnlyPf": null
+   },
+   "decision": "INFO ONLY",
+   "why": [
+    "n 0 < 30",
+    "PF — < 1.3",
+    "does not beat B0 (PF — vs —, ₹/trade — vs —)",
+    "0 underlying-days < 30"
+   ],
+   "folds": {
+    "1": {
+     "n": 0,
+     "pf": null,
+     "exp": null,
+     "winPct": null
+    },
+    "2": {
+     "n": 0,
+     "pf": null,
+     "exp": null,
+     "winPct": null
+    },
+    "3": {
+     "n": 0,
+     "pf": null,
+     "exp": null,
+     "winPct": null
+    }
+   },
+   "withoutModelled": {
+    "n": 0,
+    "pf": null,
+    "exp": null
+   },
+   "skipped": 0,
+   "by": {
+    "strength": {},
+    "timeOfDay": {},
+    "kind": {},
+    "side": {},
+    "writers": {},
+    "volume": {},
+    "dte": {},
+    "index": {},
+    "levelType": {
+     "PDH": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PDL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PWH": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PWL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "ORBH": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "ORBL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "VWAP_UP": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "VWAP_DN": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "CPR_TC": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "CPR_BC": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "CE_WALL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PE_WALL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "MAX_CW": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "MAX_PW": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     }
+    }
+   }
+  },
+  "HL-OTM1": {
+   "id": "HL-OTM1",
+   "oos": {
+    "n": 0,
+    "wins": 0,
+    "winPct": null,
+    "winLo": null,
+    "winHi": null,
+    "avgR": null,
+    "exp": null,
+    "pf": null,
+    "maxDD": 0,
+    "total": 0,
+    "longestLosing": 0,
+    "reached2x": null,
+    "reached2xLo": null,
+    "reached2xHi": null,
+    "reached5x": null,
+    "medMin2x": null,
+    "medMaxMult": null,
+    "days": 0,
+    "reached2xHigh": null,
+    "reached5xHigh": null,
+    "medMaxMultHigh": null,
+    "closeOnlyPf": null,
+    "closeOnlyExp": null,
+    "modelledShare": null
+   },
+   "b0": {
+    "n": 0,
+    "winPct": null,
+    "exp": null,
+    "pf": null,
+    "closeOnlyPf": null
+   },
+   "decision": "BREAKDOWN",
+   "why": [],
+   "folds": {
+    "1": {
+     "n": 0,
+     "pf": null,
+     "exp": null,
+     "winPct": null
+    },
+    "2": {
+     "n": 0,
+     "pf": null,
+     "exp": null,
+     "winPct": null
+    },
+    "3": {
+     "n": 0,
+     "pf": null,
+     "exp": null,
+     "winPct": null
+    }
+   },
+   "withoutModelled": {
+    "n": 0,
+    "pf": null,
+    "exp": null
+   },
+   "skipped": 0,
+   "by": {
+    "strength": {},
+    "timeOfDay": {},
+    "kind": {},
+    "side": {},
+    "writers": {},
+    "volume": {},
+    "dte": {},
+    "index": {},
+    "levelType": {
+     "PDH": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PDL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PWH": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PWL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "ORBH": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "ORBL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "VWAP_UP": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "VWAP_DN": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "CPR_TC": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "CPR_BC": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "CE_WALL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "PE_WALL": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "MAX_CW": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     },
+     "MAX_PW": {
+      "n": 0,
+      "winPct": null,
+      "pf": null,
+      "exp": null,
+      "avgR": null
+     }
+    }
+   }
+  },
+  "HLC": {
+   "id": "HLC",
+   "oos": {
+    "n": 720,
+    "wins": 257,
+    "winPct": 35.7,
+    "winLo": 32.3,
+    "winHi": 39.3,
+    "avgR": -0.213,
+    "exp": -1323.21,
+    "pf": 0.579,
+    "maxDD": 1042841.12,
+    "total": -952712.55,
+    "longestLosing": 11,
+    "reached2x": 4.4,
+    "reached2xLo": 3.2,
+    "reached2xHi": 6.2,
+    "reached5x": 0.4,
+    "medMin2x": 92.5,
+    "medMaxMult": 1.106,
+    "days": 713,
+    "reached2xHigh": 7.4,
+    "reached5xHigh": 0.4,
+    "medMaxMultHigh": 1.191,
+    "closeOnlyPf": 0.554,
+    "closeOnlyExp": -1344.76,
+    "modelledShare": 16.3
+   },
+   "b0": {
+    "n": 14049,
+    "winPct": 34.7,
+    "exp": -1352.95,
+    "pf": 0.57,
+    "closeOnlyPf": 0.529
+   },
+   "decision": "CONTEXT (no decision)",
+   "why": [],
+   "folds": {
+    "1": {
+     "n": 258,
+     "pf": 0.428,
+     "exp": -1982.69,
+     "winPct": 33.3
+    },
+    "2": {
+     "n": 243,
+     "pf": 0.751,
+     "exp": -695.95,
+     "winPct": 38.3
+    },
+    "3": {
+     "n": 219,
+     "pf": 0.606,
+     "exp": -1242.29,
+     "winPct": 35.6
+    }
+   },
+   "withoutModelled": {
+    "n": 603,
+    "pf": 0.684,
+    "exp": -874.43
+   },
+   "skipped": 151,
+   "by": {
+    "strength": {
+     "3": {
+      "n": 361,
+      "winPct": 35.5,
+      "winLo": 30.7,
+      "winHi": 40.5,
+      "avgR": -0.246,
+      "pf": 0.526,
+      "exp": -1577.62
+     },
+     "4": {
+      "n": 235,
+      "winPct": 36.2,
+      "winLo": 30.3,
+      "winHi": 42.5,
+      "avgR": -0.191,
+      "pf": 0.601,
+      "exp": -1217.45
+     },
+     "5": {
+      "n": 85,
+      "winPct": 38.8,
+      "winLo": 29.2,
+      "winHi": 49.5,
+      "avgR": -0.143,
+      "pf": 0.731,
+      "exp": -707.47
+     },
+     "6+": {
+      "n": 39,
+      "winPct": 28.2,
+      "winLo": 16.5,
+      "winHi": 43.8,
+      "avgR": -0.192,
+      "pf": 0.697,
+      "exp": -947.63
+     }
+    },
+    "timeOfDay": {
+     "09:30-11:00": {
+      "n": 445,
+      "winPct": 36,
+      "winLo": 31.6,
+      "winHi": 40.5,
+      "avgR": -0.24,
+      "pf": 0.573,
+      "exp": -1460.66
+     },
+     "11:00-13:00": {
+      "n": 140,
+      "winPct": 32.1,
+      "winLo": 25,
+      "winHi": 40.3,
+      "avgR": -0.212,
+      "pf": 0.565,
+      "exp": -1286.83
+     },
+     "13:00-14:45": {
+      "n": 135,
+      "winPct": 38.5,
+      "winLo": 30.7,
+      "winHi": 46.9,
+      "avgR": -0.126,
+      "pf": 0.626,
+      "exp": -907.87
+     }
+    },
+    "kind": {
+     "index": {
+      "n": 99,
+      "winPct": 41.4,
+      "winLo": 32.2,
+      "winHi": 51.3,
+      "avgR": -0.162,
+      "pf": 0.655,
+      "exp": -1132.97
+     },
+     "stock": {
+      "n": 621,
+      "winPct": 34.8,
+      "winLo": 31.1,
+      "winHi": 38.6,
+      "avgR": -0.221,
+      "pf": 0.566,
+      "exp": -1353.54
+     }
+    },
+    "side": {
+     "CALL @ LOW zone": {
+      "n": 346,
+      "winPct": 32.9,
+      "winLo": 28.2,
+      "winHi": 38.1,
+      "avgR": -0.226,
+      "pf": 0.553,
+      "exp": -1415.17
+     },
+     "PUT @ HIGH zone": {
+      "n": 374,
+      "winPct": 38.2,
+      "winLo": 33.5,
+      "winHi": 43.3,
+      "avgR": -0.201,
+      "pf": 0.604,
+      "exp": -1238.14
+     }
+    },
+    "writers": {
+     "writers adding (confirmed)": {
+      "n": 435,
+      "winPct": 37.2,
+      "winLo": 32.8,
+      "winHi": 41.9,
+      "avgR": -0.154,
+      "pf": 0.654,
+      "exp": -975.91
+     },
+     "writers null (no OI at strike)": {
+      "n": 285,
+      "winPct": 33.3,
+      "winLo": 28.1,
+      "winHi": 39,
+      "avgR": -0.304,
+      "pf": 0.49,
+      "exp": -1853.3
+     }
+    },
+    "volume": {
+     "volume confirmed": {
+      "n": 621,
+      "winPct": 34.8,
+      "winLo": 31.1,
+      "winHi": 38.6,
+      "avgR": -0.221,
+      "pf": 0.566,
+      "exp": -1353.54
+     },
+     "volume null (index)": {
+      "n": 99,
+      "winPct": 41.4,
+      "winLo": 32.2,
+      "winHi": 51.3,
+      "avgR": -0.162,
+      "pf": 0.655,
+      "exp": -1132.97
+     }
+    },
+    "dte": {
+     "0-1": {
+      "n": 98,
+      "winPct": 28.6,
+      "winLo": 20.6,
+      "winHi": 38.2,
+      "avgR": -0.613,
+      "pf": 0.335,
+      "exp": -4098.7
+     },
+     "2-3": {
+      "n": 115,
+      "winPct": 41.7,
+      "winLo": 33.1,
+      "winHi": 50.9,
+      "avgR": -0.117,
+      "pf": 0.804,
+      "exp": -660.75
+     },
+     "4-7": {
+      "n": 181,
+      "winPct": 33.7,
+      "winLo": 27.2,
+      "winHi": 40.9,
+      "avgR": -0.184,
+      "pf": 0.618,
+      "exp": -1144.02
+     },
+     "8+": {
+      "n": 326,
+      "winPct": 36.8,
+      "winLo": 31.8,
+      "winHi": 42.2,
+      "avgR": -0.144,
+      "pf": 0.633,
+      "exp": -822.05
+     }
+    },
+    "index": {
+     "BANKNIFTY": {
+      "n": 9,
+      "winPct": 44.4,
+      "winLo": 18.9,
+      "winHi": 73.3,
+      "avgR": -0.499,
+      "pf": 0.114,
+      "exp": -3211.41
+     },
+     "FINNIFTY": {
+      "n": 15,
+      "winPct": 40,
+      "winLo": 19.8,
+      "winHi": 64.3,
+      "avgR": 0.026,
+      "pf": 0.976,
+      "exp": -54.15
+     },
+     "MIDCPNIFTY": {
+      "n": 16,
+      "winPct": 37.5,
+      "winLo": 18.5,
+      "winHi": 61.4,
+      "avgR": -0.315,
+      "pf": 0.316,
+      "exp": -2013.87
+     },
+     "NIFTY": {
+      "n": 32,
+      "winPct": 31.3,
+      "winLo": 18,
+      "winHi": 48.6,
+      "avgR": -0.331,
+      "pf": 0.459,
+      "exp": -2425.01
+     },
+     "SENSEX": {
+      "n": 27,
+      "winPct": 55.6,
+      "winLo": 37.3,
+      "winHi": 72.4,
+      "avgR": 0.135,
+      "pf": 1.402,
+      "exp": 1013.82
+     }
+    },
+    "levelType": {
+     "PDH": {
+      "n": 174,
+      "winPct": 36.2,
+      "pf": 0.613,
+      "exp": -1200.13,
+      "avgR": -0.215
+     },
+     "PDL": {
+      "n": 178,
+      "winPct": 32.6,
+      "pf": 0.532,
+      "exp": -1414.04,
+      "avgR": -0.223
+     },
+     "PWH": {
+      "n": 79,
+      "winPct": 36.7,
+      "pf": 0.832,
+      "exp": -486.74,
+      "avgR": -0.114
+     },
+     "PWL": {
+      "n": 93,
+      "winPct": 35.5,
+      "pf": 0.677,
+      "exp": -1018.1,
+      "avgR": -0.167
+     },
+     "ORBH": {
+      "n": 353,
+      "winPct": 36.3,
+      "pf": 0.608,
+      "exp": -1265.29,
+      "avgR": -0.208
+     },
+     "ORBL": {
+      "n": 295,
+      "winPct": 31.9,
+      "pf": 0.495,
+      "exp": -1621.76,
+      "avgR": -0.268
+     },
+     "VWAP_UP": {
+      "n": 290,
+      "winPct": 36.6,
+      "pf": 0.611,
+      "exp": -1214.92,
+      "avgR": -0.194
+     },
+     "VWAP_DN": {
+      "n": 252,
+      "winPct": 35.3,
+      "pf": 0.617,
+      "exp": -1132.91,
+      "avgR": -0.188
+     },
+     "CPR_TC": {
+      "n": 265,
+      "winPct": 34.3,
+      "pf": 0.524,
+      "exp": -1570.9,
+      "avgR": -0.25
+     },
+     "CPR_BC": {
+      "n": 266,
+      "winPct": 33.8,
+      "pf": 0.519,
+      "exp": -1519.71,
+      "avgR": -0.244
+     },
+     "CE_WALL": {
+      "n": 61,
+      "winPct": 47.5,
+      "pf": 1.13,
+      "exp": 356.17,
+      "avgR": 0.046
+     },
+     "PE_WALL": {
+      "n": 76,
+      "winPct": 31.6,
+      "pf": 0.456,
+      "exp": -1834.38,
+      "avgR": -0.297
+     },
+     "MAX_CW": {
+      "n": 153,
+      "winPct": 40.5,
+      "pf": 0.746,
+      "exp": -683.54,
+      "avgR": -0.105
+     },
+     "MAX_PW": {
+      "n": 152,
+      "winPct": 39.5,
+      "pf": 0.593,
+      "exp": -1185.49,
+      "avgR": -0.191
+     }
+    }
+   }
+  },
+  "HLC-OTM1": {
+   "id": "HLC-OTM1",
+   "oos": {
+    "n": 724,
+    "wins": 249,
+    "winPct": 34.4,
+    "winLo": 31,
+    "winHi": 37.9,
+    "avgR": -0.293,
+    "exp": -1895.82,
+    "pf": 0.484,
+    "maxDD": 1448917.21,
+    "total": -1372571.19,
+    "longestLosing": 13,
+    "reached2x": 4.8,
+    "reached2xLo": 3.5,
+    "reached2xHi": 6.6,
+    "reached5x": 0.8,
+    "medMin2x": 110,
+    "medMaxMult": 1.112,
+    "days": 717,
+    "reached2xHigh": 8.3,
+    "reached5xHigh": 1.2,
+    "medMaxMultHigh": 1.195,
+    "closeOnlyPf": 0.427,
+    "closeOnlyExp": -2180.74,
+    "modelledShare": 42.5
+   },
+   "b0": {
+    "n": 13952,
+    "winPct": 32.5,
+    "exp": -2111.93,
+    "pf": 0.441,
+    "closeOnlyPf": 0.389
+   },
+   "decision": "BREAKDOWN",
+   "why": [],
+   "folds": {
+    "1": {
+     "n": 271,
+     "pf": 0.334,
+     "exp": -2627.03,
+     "winPct": 31
+    },
+    "2": {
+     "n": 234,
+     "pf": 0.568,
+     "exp": -1452.66,
+     "winPct": 35.5
+    },
+    "3": {
+     "n": 219,
+     "pf": 0.602,
+     "exp": -1464.49,
+     "winPct": 37.4
+    }
+   },
+   "withoutModelled": {
+    "n": 416,
+    "pf": 0.88,
+    "exp": -324.77
+   },
+   "skipped": 82,
+   "by": {
+    "strength": {
+     "3": {
+      "n": 363,
+      "winPct": 33.1,
+      "winLo": 28.4,
+      "winHi": 38.1,
+      "avgR": -0.337,
+      "pf": 0.433,
+      "exp": -2123.76
+     },
+     "4": {
+      "n": 233,
+      "winPct": 36.5,
+      "winLo": 30.6,
+      "winHi": 42.8,
+      "avgR": -0.242,
+      "pf": 0.544,
+      "exp": -1627.52
+     },
+     "5": {
+      "n": 92,
+      "winPct": 34.8,
+      "winLo": 25.8,
+      "winHi": 44.9,
+      "avgR": -0.259,
+      "pf": 0.512,
+      "exp": -1760.76
+     },
+     "6+": {
+      "n": 36,
+      "winPct": 33.3,
+      "winLo": 20.2,
+      "winHi": 49.7,
+      "avgR": -0.263,
+      "pf": 0.559,
+      "exp": -1679.01
+     }
+    },
+    "timeOfDay": {
+     "09:30-11:00": {
+      "n": 454,
+      "winPct": 32.8,
+      "winLo": 28.7,
+      "winHi": 37.3,
+      "avgR": -0.342,
+      "pf": 0.459,
+      "exp": -2178.07
+     },
+     "11:00-13:00": {
+      "n": 135,
+      "winPct": 34.1,
+      "winLo": 26.6,
+      "winHi": 42.4,
+      "avgR": -0.212,
+      "pf": 0.568,
+      "exp": -1369.26
+     },
+     "13:00-14:45": {
+      "n": 135,
+      "winPct": 40,
+      "winLo": 32.1,
+      "winHi": 48.4,
+      "avgR": -0.211,
+      "pf": 0.507,
+      "exp": -1473.17
+     }
+    },
+    "kind": {
+     "index": {
+      "n": 101,
+      "winPct": 40.6,
+      "winLo": 31.5,
+      "winHi": 50.3,
+      "avgR": -0.199,
+      "pf": 0.623,
+      "exp": -1305
+     },
+     "stock": {
+      "n": 623,
+      "winPct": 33.4,
+      "winLo": 29.8,
+      "winHi": 37.2,
+      "avgR": -0.308,
+      "pf": 0.463,
+      "exp": -1991.6
+     }
+    },
+    "side": {
+     "CALL @ LOW zone": {
+      "n": 362,
+      "winPct": 32.3,
+      "winLo": 27.7,
+      "winHi": 37.3,
+      "avgR": -0.347,
+      "pf": 0.431,
+      "exp": -2147.17
+     },
+     "PUT @ HIGH zone": {
+      "n": 362,
+      "winPct": 36.5,
+      "winLo": 31.7,
+      "winHi": 41.5,
+      "avgR": -0.239,
+      "pf": 0.54,
+      "exp": -1644.46
+     }
+    },
+    "writers": {
+     "writers adding (confirmed)": {
+      "n": 449,
+      "winPct": 37.4,
+      "winLo": 33.1,
+      "winHi": 42,
+      "avgR": -0.23,
+      "pf": 0.553,
+      "exp": -1473.29
+     },
+     "writers null (no OI at strike)": {
+      "n": 275,
+      "winPct": 29.5,
+      "winLo": 24.4,
+      "winHi": 35.1,
+      "avgR": -0.396,
+      "pf": 0.397,
+      "exp": -2585.68
+     }
+    },
+    "volume": {
+     "volume confirmed": {
+      "n": 623,
+      "winPct": 33.4,
+      "winLo": 29.8,
+      "winHi": 37.2,
+      "avgR": -0.308,
+      "pf": 0.463,
+      "exp": -1991.6
+     },
+     "volume null (index)": {
+      "n": 101,
+      "winPct": 40.6,
+      "winLo": 31.5,
+      "winHi": 50.3,
+      "avgR": -0.199,
+      "pf": 0.623,
+      "exp": -1305
+     }
+    },
+    "dte": {
+     "0-1": {
+      "n": 92,
+      "winPct": 26.1,
+      "winLo": 18.2,
+      "winHi": 35.9,
+      "avgR": -0.817,
+      "pf": 0.253,
+      "exp": -5670.93
+     },
+     "2-3": {
+      "n": 111,
+      "winPct": 41.4,
+      "winLo": 32.7,
+      "winHi": 50.7,
+      "avgR": -0.184,
+      "pf": 0.652,
+      "exp": -1378.96
+     },
+     "4-7": {
+      "n": 179,
+      "winPct": 33,
+      "winLo": 26.5,
+      "winHi": 40.1,
+      "avgR": -0.295,
+      "pf": 0.508,
+      "exp": -1772.45
+     },
+     "8+": {
+      "n": 342,
+      "winPct": 35.1,
+      "winLo": 30.2,
+      "winHi": 40.3,
+      "avgR": -0.186,
+      "pf": 0.567,
+      "exp": -1112.61
+     }
+    },
+    "index": {
+     "BANKNIFTY": {
+      "n": 9,
+      "winPct": 44.4,
+      "winLo": 18.9,
+      "winHi": 73.3,
+      "avgR": -0.349,
+      "pf": 0.395,
+      "exp": -2434.45
+     },
+     "FINNIFTY": {
+      "n": 15,
+      "winPct": 26.7,
+      "winLo": 10.9,
+      "winHi": 52,
+      "avgR": -0.275,
+      "pf": 0.446,
+      "exp": -1779.15
+     },
+     "MIDCPNIFTY": {
+      "n": 18,
+      "winPct": 38.9,
+      "winLo": 20.3,
+      "winHi": 61.4,
+      "avgR": -0.329,
+      "pf": 0.296,
+      "exp": -2136.19
+     },
+     "NIFTY": {
+      "n": 32,
+      "winPct": 31.3,
+      "winLo": 18,
+      "winHi": 48.6,
+      "avgR": -0.351,
+      "pf": 0.435,
+      "exp": -2542.19
+     },
+     "SENSEX": {
+      "n": 27,
+      "winPct": 59.3,
+      "winLo": 40.7,
+      "winHi": 75.5,
+      "avgR": 0.161,
+      "pf": 1.546,
+      "exp": 1355.34
+     }
+    },
+    "levelType": {
+     "PDH": {
+      "n": 177,
+      "winPct": 33.3,
+      "pf": 0.563,
+      "exp": -1544.58,
+      "avgR": -0.264
+     },
+     "PDL": {
+      "n": 172,
+      "winPct": 34.9,
+      "pf": 0.514,
+      "exp": -1641.64,
+      "avgR": -0.26
+     },
+     "PWH": {
+      "n": 82,
+      "winPct": 34.1,
+      "pf": 0.541,
+      "exp": -1648.37,
+      "avgR": -0.267
+     },
+     "PWL": {
+      "n": 93,
+      "winPct": 37.6,
+      "pf": 0.632,
+      "exp": -1274.87,
+      "avgR": -0.201
+     },
+     "ORBH": {
+      "n": 350,
+      "winPct": 33.1,
+      "pf": 0.503,
+      "exp": -1913.86,
+      "avgR": -0.296
+     },
+     "ORBL": {
+      "n": 299,
+      "winPct": 33.1,
+      "pf": 0.407,
+      "exp": -2331.28,
+      "avgR": -0.363
+     },
+     "VWAP_UP": {
+      "n": 284,
+      "winPct": 33.8,
+      "pf": 0.494,
+      "exp": -1937.14,
+      "avgR": -0.284
+     },
+     "VWAP_DN": {
+      "n": 263,
+      "winPct": 35,
+      "pf": 0.475,
+      "exp": -1908.86,
+      "avgR": -0.307
+     },
+     "CPR_TC": {
+      "n": 273,
+      "winPct": 32.6,
+      "pf": 0.459,
+      "exp": -2058.67,
+      "avgR": -0.311
+     },
+     "CPR_BC": {
+      "n": 273,
+      "winPct": 32.2,
+      "pf": 0.437,
+      "exp": -2085.69,
+      "avgR": -0.303
+     },
+     "CE_WALL": {
+      "n": 61,
+      "winPct": 45.9,
+      "pf": 0.818,
+      "exp": -624.1,
+      "avgR": -0.06
+     },
+     "PE_WALL": {
+      "n": 80,
+      "winPct": 26.3,
+      "pf": 0.348,
+      "exp": -2571.66,
+      "avgR": -0.388
+     },
+     "MAX_CW": {
+      "n": 146,
+      "winPct": 47.3,
+      "pf": 0.799,
+      "exp": -537.88,
+      "avgR": -0.075
+     },
+     "MAX_PW": {
+      "n": 149,
+      "winPct": 35.6,
+      "pf": 0.405,
+      "exp": -2179.32,
+      "avgR": -0.345
+     }
+    }
+   }
+  }
+ },
+ "events": {
+  "signal": 1180,
+  "broken": 6538,
+  "brokenCovering": 1062,
+  "hlSide": 0,
+  "failed": {
+   "next candle did not close back away": 25334,
+   "volume < #× avg#": 13897,
+   "writers not adding at the zone strike": 5104,
+   "NIFTY trending hard against": 449
+  },
+  "wait": {
+   "Room to next zone": 1114,
+   "Expected move ≥ breakeven": 1077,
+   "Option volume ≥ 500 contracts": 679,
+   "Spread ≤ 2.5%": 214,
+   "Entry window 09": 253,
+   "No new buys after 14": 217,
+   "IV TOO HIGH": 232,
+   "Expiry > 2 trading days": 205,
+   "No result / event today": 50
+  }
+ },
+ "availability": {
+  "stock": {
+   "signals": 1052,
+   "writersNull": 508,
+   "volumeNull": 0,
+   "marketNull": 116
+  },
+  "index": {
+   "signals": 128,
+   "writersNull": 10,
+   "volumeNull": 128,
+   "marketNull": 0
+  },
+  "byFold": {
+   "1": {
+    "signals": 472,
+    "writersNull": 194
+   },
+   "2": {
+    "signals": 391,
+    "writersNull": 197
+   },
+   "3": {
+    "signals": 317,
+    "writersNull": 127
+   }
+  },
+  "perSym": [
+   {
+    "sym": "360ONE",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "ABB",
+    "kind": "stock",
+    "signals": 11,
+    "writersPct": 54.5
+   },
+   {
+    "sym": "ABCAPITAL",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "ADANIENSOL",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 0
+   },
+   {
+    "sym": "ADANIENT",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "ADANIGREEN",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "ADANIPORTS",
+    "kind": "stock",
+    "signals": 10,
+    "writersPct": 50
+   },
+   {
+    "sym": "ADANIPOWER",
+    "kind": "stock",
+    "signals": 10,
+    "writersPct": 60
+   },
+   {
+    "sym": "ALKEM",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 0
+   },
+   {
+    "sym": "AMBER",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "AMBUJACEM",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 50
+   },
+   {
+    "sym": "ANGELONE",
+    "kind": "stock",
+    "signals": 1,
+    "writersPct": 100
+   },
+   {
+    "sym": "APLAPOLLO",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "APOLLOHOSP",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "ASHOKLEY",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "ASIANPAINT",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 25
+   },
+   {
+    "sym": "ASTRAL",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 83.3
+   },
+   {
+    "sym": "AUBANK",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "AUROPHARMA",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 37.5
+   },
+   {
+    "sym": "AXISBANK",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "BAJAJ-AUTO",
+    "kind": "stock",
+    "signals": 9,
+    "writersPct": 55.6
+   },
+   {
+    "sym": "BAJAJFINSV",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "BAJFINANCE",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 80
+   },
+   {
+    "sym": "BANDHANBNK",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "BANKBARODA",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "BANKINDIA",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 16.7
+   },
+   {
+    "sym": "BANKNIFTY",
+    "kind": "index",
+    "signals": 20,
+    "writersPct": 95
+   },
+   {
+    "sym": "BDL",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "BEL",
+    "kind": "stock",
+    "signals": 1,
+    "writersPct": 100
+   },
+   {
+    "sym": "BHARATFORG",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 100
+   },
+   {
+    "sym": "BHARTIARTL",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "BHEL",
+    "kind": "stock",
+    "signals": 14,
+    "writersPct": 21.4
+   },
+   {
+    "sym": "BIOCON",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 100
+   },
+   {
+    "sym": "BLUESTARCO",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 100
+   },
+   {
+    "sym": "BOSCHLTD",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "BPCL",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "BRITANNIA",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "BSE",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 57.1
+   },
+   {
+    "sym": "CAMS",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 20
+   },
+   {
+    "sym": "CANBK",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "CDSL",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 0
+   },
+   {
+    "sym": "CGPOWER",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "CHOLAFIN",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 50
+   },
+   {
+    "sym": "CIPLA",
+    "kind": "stock",
+    "signals": 9,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "COCHINSHIP",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 80
+   },
+   {
+    "sym": "COFORGE",
+    "kind": "stock",
+    "signals": 10,
+    "writersPct": 50
+   },
+   {
+    "sym": "COLPAL",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "CONCOR",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 83.3
+   },
+   {
+    "sym": "CROMPTON",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "CUMMINSIND",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "DABUR",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "DELHIVERY",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 100
+   },
+   {
+    "sym": "DIVISLAB",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 62.5
+   },
+   {
+    "sym": "DIXON",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "DLF",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 57.1
+   },
+   {
+    "sym": "DMART",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "DRREDDY",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 87.5
+   },
+   {
+    "sym": "EICHERMOT",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 71.4
+   },
+   {
+    "sym": "ETERNAL",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "FEDERALBNK",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "FINNIFTY",
+    "kind": "index",
+    "signals": 21,
+    "writersPct": 76.2
+   },
+   {
+    "sym": "FORCEMOT",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 25
+   },
+   {
+    "sym": "FORTIS",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "GAIL",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 75
+   },
+   {
+    "sym": "GLENMARK",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 50
+   },
+   {
+    "sym": "GMRAIRPORT",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "GODREJCP",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 75
+   },
+   {
+    "sym": "GODREJPROP",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "GRASIM",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 80
+   },
+   {
+    "sym": "HAL",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "HAVELLS",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 83.3
+   },
+   {
+    "sym": "HCLTECH",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 100
+   },
+   {
+    "sym": "HDFCAMC",
+    "kind": "stock",
+    "signals": 12,
+    "writersPct": 50
+   },
+   {
+    "sym": "HDFCBANK",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "HDFCLIFE",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 50
+   },
+   {
+    "sym": "HEROMOTOCO",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 50
+   },
+   {
+    "sym": "HINDALCO",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "HINDPETRO",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "HINDZINC",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 50
+   },
+   {
+    "sym": "HYUNDAI",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 20
+   },
+   {
+    "sym": "ICICIBANK",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 83.3
+   },
+   {
+    "sym": "ICICIGI",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "ICICIPRULI",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 50
+   },
+   {
+    "sym": "IDEA",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "IDFCFIRSTB",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "IEX",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "INDHOTEL",
+    "kind": "stock",
+    "signals": 9,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "INDIANB",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "INDIGO",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 75
+   },
+   {
+    "sym": "INDUSINDBK",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 75
+   },
+   {
+    "sym": "INDUSTOWER",
+    "kind": "stock",
+    "signals": 1,
+    "writersPct": 100
+   },
+   {
+    "sym": "INFY",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "INOXWIND",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 16.7
+   },
+   {
+    "sym": "IOC",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 83.3
+   },
+   {
+    "sym": "IREDA",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 16.7
+   },
+   {
+    "sym": "IRFC",
+    "kind": "stock",
+    "signals": 10,
+    "writersPct": 60
+   },
+   {
+    "sym": "ITC",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "JINDALSTEL",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 28.6
+   },
+   {
+    "sym": "JIOFIN",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 75
+   },
+   {
+    "sym": "JSWENERGY",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "JSWSTEEL",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "JUBLFOOD",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "KALYANKJIL",
+    "kind": "stock",
+    "signals": 9,
+    "writersPct": 77.8
+   },
+   {
+    "sym": "KAYNES",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 85.7
+   },
+   {
+    "sym": "KEI",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "KFINTECH",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 83.3
+   },
+   {
+    "sym": "KOTAKBANK",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 80
+   },
+   {
+    "sym": "KPITTECH",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "LAURUSLABS",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 62.5
+   },
+   {
+    "sym": "LICHSGFIN",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "LICI",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "LODHA",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 20
+   },
+   {
+    "sym": "LT",
+    "kind": "stock",
+    "signals": 12,
+    "writersPct": 50
+   },
+   {
+    "sym": "LTF",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "LTM",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 87.5
+   },
+   {
+    "sym": "LUPIN",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 80
+   },
+   {
+    "sym": "M&M",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 100
+   },
+   {
+    "sym": "MANAPPURAM",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 25
+   },
+   {
+    "sym": "MANKIND",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "MARICO",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "MARUTI",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "MAXHEALTH",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 57.1
+   },
+   {
+    "sym": "MAZDOCK",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "MCX",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 25
+   },
+   {
+    "sym": "MFSL",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 83.3
+   },
+   {
+    "sym": "MIDCPNIFTY",
+    "kind": "index",
+    "signals": 27,
+    "writersPct": 96.3
+   },
+   {
+    "sym": "MOTHERSON",
+    "kind": "stock",
+    "signals": 9,
+    "writersPct": 22.2
+   },
+   {
+    "sym": "MOTILALOFS",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 28.6
+   },
+   {
+    "sym": "MPHASIS",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "MUTHOOTFIN",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "NAM-INDIA",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "NATIONALUM",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 71.4
+   },
+   {
+    "sym": "NAUKRI",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "NBCC",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "NESTLEIND",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "NHPC",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "NIFTY",
+    "kind": "index",
+    "signals": 33,
+    "writersPct": 93.9
+   },
+   {
+    "sym": "NMDC",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 0
+   },
+   {
+    "sym": "NTPC",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "NYKAA",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "OBEROIRLTY",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 37.5
+   },
+   {
+    "sym": "OFSS",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "OIL",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 0
+   },
+   {
+    "sym": "ONGC",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "PAGEIND",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 0
+   },
+   {
+    "sym": "PATANJALI",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "PAYTM",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 100
+   },
+   {
+    "sym": "PERSISTENT",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 62.5
+   },
+   {
+    "sym": "PETRONET",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 0
+   },
+   {
+    "sym": "PFC",
+    "kind": "stock",
+    "signals": 1,
+    "writersPct": 0
+   },
+   {
+    "sym": "PGEL",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 75
+   },
+   {
+    "sym": "PHOENIXLTD",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "PIDILITIND",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "PIIND",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 80
+   },
+   {
+    "sym": "PNB",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 0
+   },
+   {
+    "sym": "PNBHOUSING",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 0
+   },
+   {
+    "sym": "POLICYBZR",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "POLYCAB",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "POWERGRID",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 75
+   },
+   {
+    "sym": "POWERINDIA",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 25
+   },
+   {
+    "sym": "PREMIERENE",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 71.4
+   },
+   {
+    "sym": "PRESTIGE",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 100
+   },
+   {
+    "sym": "RBLBANK",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "RECLTD",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 50
+   },
+   {
+    "sym": "RELIANCE",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 80
+   },
+   {
+    "sym": "RVNL",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "SBICARD",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "SBILIFE",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "SBIN",
+    "kind": "stock",
+    "signals": 11,
+    "writersPct": 63.6
+   },
+   {
+    "sym": "SENSEX",
+    "kind": "index",
+    "signals": 27,
+    "writersPct": 96.3
+   },
+   {
+    "sym": "SHRIRAMFIN",
+    "kind": "stock",
+    "signals": 9,
+    "writersPct": 55.6
+   },
+   {
+    "sym": "SIEMENS",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 50
+   },
+   {
+    "sym": "SOLARINDS",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 71.4
+   },
+   {
+    "sym": "SONACOMS",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 50
+   },
+   {
+    "sym": "SRF",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "SUNPHARMA",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 57.1
+   },
+   {
+    "sym": "SUPREMEIND",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 50
+   },
+   {
+    "sym": "SUZLON",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "SWIGGY",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "TATACONSUM",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "TATAELXSI",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "TATAPOWER",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "TATASTEEL",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "TCS",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 66.7
+   },
+   {
+    "sym": "TECHM",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "TIINDIA",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 20
+   },
+   {
+    "sym": "TITAN",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 60
+   },
+   {
+    "sym": "TMPV",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "TORNTPHARM",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "TRENT",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 20
+   },
+   {
+    "sym": "TVSMOTOR",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 40
+   },
+   {
+    "sym": "ULTRACEMCO",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 100
+   },
+   {
+    "sym": "UNIONBANK",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 50
+   },
+   {
+    "sym": "UNITDSPR",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "UNOMINDA",
+    "kind": "stock",
+    "signals": 2,
+    "writersPct": 0
+   },
+   {
+    "sym": "UPL",
+    "kind": "stock",
+    "signals": 5,
+    "writersPct": 20
+   },
+   {
+    "sym": "VBL",
+    "kind": "stock",
+    "signals": 6,
+    "writersPct": 50
+   },
+   {
+    "sym": "VEDL",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 33.3
+   },
+   {
+    "sym": "VOLTAS",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 100
+   },
+   {
+    "sym": "WAAREEENER",
+    "kind": "stock",
+    "signals": 8,
+    "writersPct": 50
+   },
+   {
+    "sym": "WIPRO",
+    "kind": "stock",
+    "signals": 4,
+    "writersPct": 50
+   },
+   {
+    "sym": "YESBANK",
+    "kind": "stock",
+    "signals": 7,
+    "writersPct": 42.9
+   },
+   {
+    "sym": "ZYDUSLIFE",
+    "kind": "stock",
+    "signals": 3,
+    "writersPct": 66.7
+   }
+  ]
+ },
+ "skips": {
+  "B0:HLC: signal candle not traded (stale price)": 43,
+  "session not covered": 379,
+  "HLC-OTM1: no candle of CE 7850 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 7650 ending at the signal": 1,
+  "HLC-OTM1: signal candle not traded (stale price)": 48,
+  "B0:HLC-OTM1: no candle of PE 3130 ending at the signal": 1,
+  "B0:HLC-OTM1: signal candle not traded (stale price)": 26,
+  "daily ATR unknown": 52,
+  "B0:HLC: no candle of PE 5450 ending at the signal": 1,
+  "HLC: signal candle not traded (stale price)": 43,
+  "HLC-OTM1: no candle of CE 9050 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 278 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 281 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 149.5 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 151.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 36500 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 37250 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 780 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 1820 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 1180 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2020 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 12650 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 13550 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 665 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 302.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 357.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 25300 ending at the signal": 1,
+  "B0:HLC: no candle of CE 20000 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 920 ending at the signal": 1,
+  "HLC: no candle of CE 164 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 171.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 172.5 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 2420 ending at the signal": 1,
+  "HLC: no candle of CE 1090 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 2654 ending at the signal": 1,
+  "HLC: no candle of PE 2686 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2682 ending at the signal": 2,
+  "HLC-OTM1: no candle of PE 2716 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 359.25 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 349.25 ending at the signal": 1,
+  "B0:HLC: no candle of PE 1880 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 1860 ending at the signal": 1,
+  "B0:HLC: no candle of CE 2040 ending at the signal": 1,
+  "HLC: no candle of PE 465 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 124.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 106.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 853.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 843.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 103.5 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 81.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 141.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 139 ending at the signal": 1,
+  "B0:HLC: no candle of CE 124 ending at the signal": 1,
+  "B0:HLC: no candle of PE 123 ending at the signal": 2,
+  "HLC-OTM1: no candle of PE 107.5 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 89 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 306.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 306 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 555 ending at the signal": 2,
+  "B0:HLC-OTM1: no candle of PE 455 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 445 ending at the signal": 1,
+  "HLC: no candle of PE 4950 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 840 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 555 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of CE 442.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 452.5 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 870 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 4060 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 3910 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 2440 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 3170 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 3130 ending at the signal": 1,
+  "B0:HLC: no candle of PE 295 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 300 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2240 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2790 ending at the signal": 1,
+  "HLC: no candle of PE 790 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 990 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2396 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2388 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 1020 ending at the signal": 1,
+  "B0:HLC: no candle of CE 1080 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 1180 ending at the signal": 1,
+  "B0:HLC: no candle of PE 445 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 450 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 94.5 ending at the signal": 1,
+  "HLC: no candle of PE 78 ending at the signal": 1,
+  "HLC: no candle of CE 1680 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 10070 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 9570 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 283.5 ending at the signal": 1,
+  "HLC: no candle of PE 40500 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 40250 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 41250 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 2040 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 1880 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2730 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 1110 ending at the signal": 1,
+  "B0:HLC: no candle of PE 32500 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 1040 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 1520 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 395 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 17750 ending at the signal": 1,
+  "HLC: no candle of PE 585 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 685 ending at the signal": 2,
+  "HLC-OTM1: no candle of CE 1700 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of CE 1680 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 3550 ending at the signal": 1,
+  "HLC: no candle of PE 445 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of CE 450 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 1496 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 1556 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 2760 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 3080 ending at the signal": 1,
+  "HLC: no candle of PE 3060 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 3040 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2773.35 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2913.35 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 2853.35 ending at the signal": 1,
+  "HLC-OTM1: no candle of CE 3710 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 11620 ending at the signal": 1,
+  "HLC: no candle of PE 635 ending at the signal": 1,
+  "B0:HLC-OTM1: no candle of PE 505 ending at the signal": 1,
+  "HLC-OTM1: no candle of PE 765 ending at the signal": 1
+ },
+ "coverage": {
+  "underlyings": 218,
+  "included": 205,
+  "excluded": [
+   {
+    "sym": "ANANDRATHI",
+    "pct": 2.8
+   },
+   {
+    "sym": "ATHERENERG",
+    "pct": 20.7
+   },
+   {
+    "sym": "BAJAJHLDNG",
+    "pct": 55.9
+   },
+   {
+    "sym": "ENRIN",
+    "pct": 3.4
+   },
+   {
+    "sym": "GODFRYPHLP",
+    "pct": 67.6
+   },
+   {
+    "sym": "GVT&D",
+    "pct": 62.8
+   },
+   {
+    "sym": "MAHABANK",
+    "pct": 20.7
+   },
+   {
+    "sym": "RADICO",
+    "pct": 57.2
+   },
+   {
+    "sym": "SAGILITY",
+    "pct": 20.7
+   },
+   {
+    "sym": "SAIL",
+    "pct": 51
+   },
+   {
+    "sym": "SHREECEM",
+    "pct": 77.2
+   },
+   {
+    "sym": "UJJIVANSFB",
+    "pct": 4.8
+   },
+   {
+    "sym": "VMM",
+    "pct": 63.4
+   }
+  ],
+  "errors": []
+ },
+ "trades": {
+  "total": 1677,
+  "b0Rows": 33540
+ }
+}

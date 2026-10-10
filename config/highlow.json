@@ -1,0 +1,29 @@
+{
+  "_comment": "High-Low zones (highlow-zones.js, docs/222). Owner's defaults of 2026-10-10. These keys belong in config/option-system.json as a 'highlow' section, but that file's validator refuses unknown keys, so they live here until the owner approves adding them there. Every other number (session, gates, option_trade, writing thresholds, ema.min_gap_atr) is read from config/option-system.json. Do not tune any value on the backtest test period.",
+  "zone_merge_atr": 0.25,
+  "atr_period": 14,
+  "strength_cap": 10,
+  "min_zone_strength": 3,
+  "orb_start": "09:15",
+  "orb_end": "09:18",
+  "vwap_band_sd": 2,
+  "wick_min_pct": 50,
+  "vol_x": 1.2,
+  "vol_avg": 20,
+  "writers_window_min": 15,
+  "require_writers": true,
+  "require_volume": true,
+  "require_market": true,
+  "missing_data_blocks": false,
+  "one_trade_per_zone_per_day": true,
+  "score_weights": {
+    "strength": 2,
+    "rejection": 1,
+    "close_away": 2,
+    "volume": 1,
+    "writers": 2,
+    "market": 1,
+    "room": 1
+  },
+  "strength_bonus_at": 5
+}

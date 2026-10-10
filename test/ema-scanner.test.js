@@ -378,7 +378,15 @@ console.log('\nrollback');
     [path.join('tools', 'monday-preflight.js')]: 1,
     /* Phase 4 real-premium backtest (docs/218, 2026-10-09 night): drives the scanner's own config / candles /
        indicators / signals over historical 1-min bars (the bt-ema-scanner-12m.js replay) — read only, never registers */
-    'bt-phase4.js': 6 };
+    'bt-phase4.js': 6,
+    /* System Map page (docs/219, 2026-10-10): draws the scanner box and reads /api/ema-scanner/board?limit=1 for its status light — read only */
+    [path.join('public', 'js', 'system-map.js')]: 5,
+    /* Auto Chart Pack (docs/223, 2026-10-10 night): reuses the scanner's indicators / candles / signals.crossAt /
+       config so the chart's EMA and crosses are the scanner's own — read only, never registers */
+    'autochart.js': 4, [path.join('test', 'autochart.test.js')]: 3,
+    /* High-Low zones backtest (docs/222, 2026-10-10 night): reads the scanner's indicators (EMA21 + Supertrend for the
+       docs/218 trail exit, as bt-phase4.js) — read only, never registers */
+    'bt-highlow.js': 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -1,0 +1,34 @@
+{
+  "about": "Results watch (docs/224). RESULTS-WATCH / EVENTS-PREOPEN / EVENTS-EOD jobs. Paper/research only: no order code, no broker writes. Every number below has a source; change it here, never in code.",
+  "sessionsAhead": 5,
+  "refreshAheadDays": 21,
+  "verifyLookbackDays": 7,
+  "missingGraceHours": 9,
+  "marketCloseHHMM": "15:30",
+  "nseGapMs": 3500,
+  "bseGapMs": 3500,
+  "bseMaxPerRun": 10,
+  "bseFromHHMM": "18:00",
+  "liveCalendarMaxAgeDays": 3,
+  "measured": {
+    "source": "docs/193 section 6 (S4, bt-board-meetings-history.js + bt-premove*), 2014-09..2026-10, NSE board meetings x F&O bhavcopy",
+    "event": "E1 = |r(t+1) - mkt(t+1)| >= 5%, close to close; mkt = median next-day return across all F&O stocks (docs/191)",
+    "meetingDayLift": 2.91,
+    "meetingDayLiftIvAdjusted": 1.66,
+    "meetingDayLiftByYear": [2.15, 4.17],
+    "nextSessionLift": 11.49,
+    "nextSessionLiftByYear": [8.1, 14.1],
+    "straddleEveningBeforeGrossPct": -2.75,
+    "straddleMeetingDayAfterCostPct": [-2.6, -2.1],
+    "pooledShortWindowLift": 2.5,
+    "pooledShortWindowSource": "catalyst-calendar.js MEASURED (docs/161, docs/165, docs/167)",
+    "verdict": "CONTEXT, NOT A SIGNAL. The calendar finds the DAY, not the SIZE or the SIDE; buying the ATM straddle into it loses (IV already prices the event). Use it for risk: what not to sell into, which names to watch."
+  },
+  "jobs": {
+    "RESULTS-WATCH": { "times": ["08:40"], "days": "Mon-Fri", "skipsNseHolidays": true },
+    "EVENTS-PREOPEN": { "times": ["08:45"], "days": "Mon-Fri", "skipsNseHolidays": true },
+    "EVENTS-EOD": { "times": ["15:50", "18:30", "21:30"], "days": "Mon-Fri", "skipsNseHolidays": true },
+    "enableAt": "2026-10-12T07:55:00+05:30",
+    "firstRunNotBefore": "2026-10-12T08:00:00+05:30"
+  }
+}

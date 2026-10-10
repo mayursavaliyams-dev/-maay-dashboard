@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  HAND-MADE FIXTURE. NOT A CAPTURED INVESTING.COM PAGE. NO VALUE BELOW IS REAL.
+
+  Written 2026-10-10 for results-watch.js (docs/224) because the repository held NO saved
+  investing.com earnings-calendar page, and the work order forbids fetching investing.com.
+  It imitates the LEGACY earnings-calendar table layout (table#earningsCalendarData, a
+  td.theDay row per date, td.earnCalCompany with the ticker in an <a>, then EPS actual,
+  "/ EPS forecast", revenue actual, "/ revenue forecast", market cap, and a time cell whose
+  span carries data-tooltip "Before market open" / "After market close").
+
+  The EPS / revenue numbers are invented round figures chosen to exercise the parser
+  (B / T / M suffixes, "--" blanks, an entity, a non-F&O ticker). Do not quote them.
+  The first REAL saved page (File > Save As into data/investing-saved/) must be dry-run with
+  `node results-watch.js --extract-investing` before anything trusts the parser on it.
+-->
+<html><head><meta charset="utf-8"><title>HAND-MADE fixture - Earnings Calendar layout</title></head>
+<body>
+<table id="earningsCalendarData" class="genTbl openTbl ecoCalTbl earnings earningsPageTbl">
+<thead><tr><th></th><th>Company</th><th>EPS</th><th>/&nbsp;&nbsp;Forecast</th><th>Revenue</th><th>/&nbsp;&nbsp;Forecast</th><th>Market Cap</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td colspan="9" class="theDay">Thursday, October 8, 2026</td></tr>
+<tr>
+ <td class="flag"><span title="India" class="ceFlags India middle">&nbsp;</span></td>
+ <td class="left noWrap earnCalCompany" title="Tata Consultancy Services Ltd"><span class="earnCalCompanyName middle">Tata Consultancy Services</span>&nbsp;(<a href="/equities/tata-consultancy-services" class="bold middle">TCS</a>)</td>
+ <td class="bold pid-1-eps_actual">36.10</td>
+ <td class="leftStrong">/&nbsp;&nbsp;35.00</td>
+ <td class="bold pid-1-rev_actual">660.00B</td>
+ <td class="leftStrong">/&nbsp;&nbsp;650.00B</td>
+ <td class="right">12.00T</td>
+ <td class="right time" data-value="2"><span class="genToolTip oneliner reverseToolTip" data-tooltip="After market close"></span></td>
+</tr>
+<tr><td colspan="9" class="theDay">Monday, October 12, 2026</td></tr>
+<tr>
+ <td class="flag"><span title="India" class="ceFlags India middle">&nbsp;</span></td>
+ <td class="left noWrap earnCalCompany" title="HCL Technologies Ltd"><span class="earnCalCompanyName middle">HCL Technologies</span>&nbsp;(<a href="/equities/hcl-technologies" class="bold middle">HCLTECH</a>)</td>
+ <td class="bold pid-2-eps_actual">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;16.50</td>
+ <td class="bold pid-2-rev_actual">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;320.00B</td>
+ <td class="right">4.20T</td>
+ <td class="right time" data-value="1"><span class="genToolTip oneliner reverseToolTip" data-tooltip="Before market open"></span></td>
+</tr>
+<tr>
+ <td class="flag"><span title="India" class="ceFlags India middle">&nbsp;</span></td>
+ <td class="left noWrap earnCalCompany" title="Small Example &amp; Co Ltd"><span class="earnCalCompanyName middle">Small Example &amp; Co</span>&nbsp;(<a href="/equities/small-example" class="bold middle">XYZSMALL</a>)</td>
+ <td class="bold">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;--</td>
+ <td class="bold">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;850.00M</td>
+ <td class="right">12.50B</td>
+ <td class="right time"></td>
+</tr>
+<tr><td colspan="9" class="theDay">Thursday, October 15, 2026</td></tr>
+<tr>
+ <td class="flag"><span title="India" class="ceFlags India middle">&nbsp;</span></td>
+ <td class="left noWrap earnCalCompany" title="Wipro Ltd"><span class="earnCalCompanyName middle">Wipro</span>&nbsp;(<a href="/equities/wipro-ltd" class="bold middle">WIPRO</a>)</td>
+ <td class="bold">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;3.10</td>
+ <td class="bold">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;225.00B</td>
+ <td class="right">2.70T</td>
+ <td class="right time" data-value="2"><span class="genToolTip oneliner reverseToolTip" data-tooltip="After market close"></span></td>
+</tr>
+<tr>
+ <td class="flag"><span title="India" class="ceFlags India middle">&nbsp;</span></td>
+ <td class="left noWrap earnCalCompany" title="Infosys Ltd"><span class="earnCalCompanyName middle">Infosys</span>&nbsp;(<a href="/equities/infosys" class="bold middle">INFY</a>)</td>
+ <td class="bold">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;17.20</td>
+ <td class="bold">--</td>
+ <td class="leftStrong">/&nbsp;&nbsp;430.00B</td>
+ <td class="right">6.10T</td>
+ <td class="right time" data-value="2"><span class="genToolTip oneliner reverseToolTip" data-tooltip="After market close"></span></td>
+</tr>
+</tbody>
+</table>
+</body></html>

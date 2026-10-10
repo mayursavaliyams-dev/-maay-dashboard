@@ -1,0 +1,89 @@
+{
+ "families": {
+  "HL": {
+   "n": 0,
+   "winPct": null,
+   "pf": null,
+   "exp": null,
+   "avgR": null,
+   "maxDD": 0,
+   "b0pf": null,
+   "b0exp": null,
+   "days": 0,
+   "decision": "INFO ONLY",
+   "why": [
+    "n 0 < 30",
+    "PF — < 1.3",
+    "does not beat B0 (PF — vs —, ₹/trade — vs —)",
+    "0 underlying-days < 30"
+   ]
+  },
+  "HL-OTM1": {
+   "n": 0,
+   "winPct": null,
+   "pf": null,
+   "exp": null,
+   "avgR": null,
+   "maxDD": 0,
+   "b0pf": null,
+   "b0exp": null,
+   "days": 0,
+   "decision": "BREAKDOWN",
+   "why": []
+  },
+  "HLC": {
+   "n": 720,
+   "winPct": 35.7,
+   "pf": 0.579,
+   "exp": -1323.21,
+   "avgR": -0.213,
+   "maxDD": 1042841.12,
+   "b0pf": 0.57,
+   "b0exp": -1352.95,
+   "days": 713,
+   "decision": "CONTEXT (no decision)",
+   "why": []
+  },
+  "HLC-OTM1": {
+   "n": 724,
+   "winPct": 34.4,
+   "pf": 0.484,
+   "exp": -1895.82,
+   "avgR": -0.293,
+   "maxDD": 1448917.21,
+   "b0pf": 0.441,
+   "b0exp": -2111.93,
+   "days": 717,
+   "decision": "BREAKDOWN",
+   "why": []
+  }
+ },
+ "events": {
+  "signal": 1180,
+  "broken": 6538,
+  "brokenCovering": 1062,
+  "hlSide": 0,
+  "failed": {
+   "next candle did not close back away": 25334,
+   "volume < #× avg#": 13897,
+   "writers not adding at the zone strike": 5104,
+   "NIFTY trending hard against": 449
+  },
+  "wait": {
+   "Room to next zone": 1114,
+   "Expected move ≥ breakeven": 1077,
+   "Option volume ≥ 500 contracts": 679,
+   "Spread ≤ 2.5%": 214,
+   "Entry window 09": 253,
+   "No new buys after 14": 217,
+   "IV TOO HIGH": 232,
+   "Expiry > 2 trading days": 205,
+   "No result / event today": 50
+  }
+ },
+ "coverage": {
+  "included": 205,
+  "excluded": 13,
+  "errors": 0
+ }
+}
