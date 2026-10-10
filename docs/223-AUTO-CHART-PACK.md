@@ -197,3 +197,74 @@ WORKLOCK line: `| Auto Chart Pack layers | autochart.js + autochart.mount.js (do
 
 UI notes: draw only what the API returns (never compute a pivot or line in the page); ACTIVE line position at the
 last bar is `asOf.trendlineAt`; show `warm:false` as "EMA crosses warming (n/200 bars)"; no CALL/PUT words.
+
+## 11. Daily (D) history — `GET /api/chart/daily` and a long `tf=D` (S1, 2026-10-10 night)
+
+**Problem.** `/api/chart/candles` has no D; `/api/autochart?tf=D` aggregated `live.days.D` = 20 calendar days of
+1-minute bars → ~14 daily bars, so the scanner's 200-bar warm-up (`config/ema-scanner.json warmup.minBars`) was
+never met and no D EMA cross could ever appear.
+
+**Module `daily-candles.js`** (new, S1). One daily bar per session, per day the FIRST source that has it:
+
+| | source (on disk unless marked) | span (Verified 2026-10-10) |
+|---|---|---|
+| index 1 | `bt-data/index/YYYYMMDD.csv` NSE index archive (NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY; names from bt-bhav-history.js) | 2014-09-01 → 2023-12-29 |
+| index 2 | `bt-data/nifty-daily.json` (NIFTY only) | 2023-03-08 → 2026-06-18 |
+| index 3 | `bt-data/daily-cache/dhan/<SYM>.json` — **broker**, only for a gap disk cannot fill | as fetched |
+| index 4 | `bt-data/<name>-1min.json`, COMPLETE sessions only (≥ 360 of 375 minutes) | 2025-09-01 → 2026-10-09 |
+| stock 1 | `bt-data/bhav-equity/eq-*.csv.gz` NSE bhavcopy (F&O stocks), per-symbol scan cached in `bt-data/daily-cache/eq/<SYM>.json` | 2014-09-01 → 2026-10-07 |
+| stock 2 | `bt-data/daily-cache/dhan/<SYM>.json` — **broker** | as fetched |
+
+The 1-minute EQUITY file is never used for a daily bar: Dhan's equity intraday stops at 15:15 (dhan-history.js).
+
+**Broker (governed).** `dhan-history.js daily()` → `/v2/charts/historical` through the shared dhan-rate data lane.
+Asked only for a run of ≥ `gapSessions` (5) missing sessions or the newest sessions after the last stored day;
+never further back than `broker.maxYears` (5) from the last closed session; chunked by 365 days; each range asked
+once (an empty answer is remembered; the newest-sessions range at most once per day); `maxCallsPerDay` 40 per
+process; one in flight per symbol; cached under `bt-data/daily-cache/` (gitignored). No broker call was made
+while building or testing this (fake history in the tests).
+
+**API.** `GET /api/chart/daily?symbol=NIFTY|RELIANCE&years=1..12 (default 2)&to=YYYY-MM-DD&fill=0`
+→ `{ ok, info:'INFO_ONLY', symbol, kind:'index'|'equity', tf:'D', years, from, to, lastClosedSession, count,
+firstDay, lastDay, candles:[[t, o, h, l, c, v, source]], sources:{name:n}, gaps:[{from,to,sessions,holidayListed}],
+suspects:[{day, prevClose, open, jumpPct}], adjusted:false|null, broker:{fetched, notes, callsToday,
+maxCallsPerDay, enabled}, columns, note }`. `t` = 09:15 IST of the session (epoch ms) — the same slot-start
+stamp `/api/chart/candles` and tf=D use. `to=` cuts the series (point in time). Stock prices are RAW (bhavcopy
+is not split / bonus adjusted): a one-day jump ≥ 35 % is listed in `suspects`, never corrected. A missing
+session is listed in `gaps`, never interpolated; `holidayListed:false` = that year has no holiday list in
+`config/market-holidays.json`, so a short gap may just be holidays (e.g. 2022-04-14/15).
+
+**tf=D in `/api/autochart`.** Daily bars from a FIXED start (`daily.tfDFrom` = 2019-01-01) to the `at` day go in
+front of the 1-minute source; every day the daily store has comes from it, the 1-minute bars only add days after
+its last day (today, or a session the store has not caught up with). Each daily bar enters the scanner's own
+`aggregate()` as one pseudo-minute at 09:15 → exactly that D bar, closing at 15:30 → `closedBars()` keeps the
+point-in-time rule (a replay at 2025-04-08 12:00 ends at the 2025-04-07 bar). The fixed start keeps the EMA seed
+still, so a replay never repaints. Options get no daily history (a contract lives weeks). `source.daily` reports
+count / from / to / sources / gaps / suspects / broker / `oneMinuteDaysAfter`.
+
+**Bar counts (Measured, disk only, `fill=0`, 2026-10-10):**
+
+| symbol | 1 y | 2 y | 5 y | tf=D (from 2019-01-01) | broker would ask (5 y) |
+|---|---|---|---|---|---|
+| NIFTY | 247 | 497 | 1,240 | 1,924 | none |
+| BANKNIFTY | 246 | 274 | 824 | 1,508 | 2 calls (2024-01 → 2025-08 gap) |
+| SENSEX | 246 | 274 | 274 | 274 | 4 calls (2021-10 → 2025-08) |
+| RELIANCE | 244 | 493 | 1,232 | 1,916 | 1 call (2026-10-08..09, after the bhavcopy archive) |
+| HDFCBANK | 244 | 493 | 1,232 | 1,916 | 1 call (same) |
+
+Every symbol is past the 200-bar warm-up from disk alone (was ~14).
+
+**Known limits.** (1) When the broker later fills an older stretch (SENSEX before 2025-09), the tf=D series
+start moves earlier once — the EMA seed changes then (documented, not a look-ahead). (2) The newest one or two
+sessions of a stock can come from 1-minute bars (close at 15:15) until a daily bar exists for them. (3) Raw
+stock prices: an EMA across a split is wrong until the owner decides on adjustment.
+
+Tests: `node test/daily-candles.test.js` (32: precedence, complete sessions only, raw + suspects, per-symbol
+cache, broker once / cached / capped / unresolvable never asked, the route's shape and 400s, tf=D warm-up met,
+replay ends at the last closed D bar, future-poison identical, 66 daily decision times with zero repaints, real
+disk regression). `node test/autochart.test.js` still 79.
+
+**Restart:** needed (autochart.mount.js is loaded once by server.js; no server.js change).
+**S2 hand-over:** the chart drawer's D button can call `GET /api/chart/daily?symbol=&years=` (candles rows as in
+`/api/chart/candles` plus volume and source) or keep `/api/autochart?tf=D&candles=1` — now ~1,900 bars.
+Show `suspects` as "possible split/bonus — prices not adjusted" and `gaps`; label INFO ONLY.

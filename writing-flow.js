@@ -70,6 +70,20 @@ const r1 = (v) => (isNum(v) ? Math.round(v * 10) / 10 : null);
 const r2 = (v) => (isNum(v) ? Math.round(v * 100) / 100 : null);
 const INDICES = new Set(['NIFTY', 'BANKNIFTY', 'SENSEX', 'FINNIFTY', 'MIDCPNIFTY', 'BANKEX']);
 const LABEL = 'estimated from OI + premium';
+/**
+ * Is `day` an exchange session? The repo's one calendar (market-calendar.js: weekends + config/market-holidays.json);
+ * a listed 'special' session (Muhurat) counts as one. Sat 2026-10-10 (docs/207 §12): the broker chain served
+ * moving OI / LTP with the spot frozen at Friday's close (a test-session feed, not a market) and the board
+ * showed 11 strength-10 "covering" events dated a Saturday. No session → no snapshot, no candle, no event.
+ */
+function defaultIsTradingDay(day) {
+  try {
+    const cal = require('./market-calendar.js');
+    if (cal.isTradingDay(day)) return true;
+    return (cal.list().special || []).some((s) => s && s.date === day);
+  } catch (_) { const w = new Date(day + 'T00:00:00Z').getUTCDay(); return w !== 0 && w !== 6; }
+}
+const NOT_TRADING = 'not a trading day (market-calendar: weekend or listed holiday) — no session, so no snapshots, candles or events';
 
 /* ── the numbers: config/option-system.json (option-config.js) is the single source; the spec's
       own defaults stand in only while that module is not there ─────────────────────────────── */
@@ -190,6 +204,13 @@ class WritingFlow {
     this.ver = 0;
   }
   cfg() { return loadConfig(this.deps.config); }
+  /** deps.isTradingDay(day) (tests) or the repo calendar; cached per day */
+  tradingDay(day = this.day) {
+    if (!day) return true;
+    if (this._td && this._td.day === day) return this._td.v;
+    let v = true; try { v = !!(this.deps.isTradingDay || defaultIsTradingDay)(day); } catch (_) { v = true; }
+    this._td = { day, v }; return v;
+  }
 
   /* ── day state ─────────────────────────────────────────────────────────────────────────────── */
   file(day) { return path.join(this.dir, `${day}.jsonl`); }
@@ -198,9 +219,11 @@ class WritingFlow {
     if (this.day === day) return;
     this.day = day; this.idx = new Map(); this.stock = null; this._stockGroups = null; this._own = null;
     this.persisted = new Map(); this.pending = new Map(); this._st = new Map(); this.ver++;
-    /* a restart: index polls and what was already written come back from today's file */
+    /* a restart: index polls and what was already written come back from today's file (never on a
+       non-trading day: a file written before the calendar guard existed is not replayed) */
+    const td = this.tradingDay(day);
     for (const r of readJsonl(this.file(day))) {
-      if (r.k === 'snap') { this._applySnap(r); this.stats.snapsRestored++; }
+      if (r.k === 'snap') { if (!td) { this.stats.snapsIgnoredNonTradingDay = (this.stats.snapsIgnoredNonTradingDay || 0) + 1; continue; } this._applySnap(r); this.stats.snapsRestored++; }
       else if (r.k === 'candle') { const key = `${r.sym}|${r.tf}`; if (!(this.persisted.get(key) >= r.close)) this.persisted.set(key, r.close); }
     }
     for (const r of readJsonl(this.outFile(day))) {
@@ -218,7 +241,9 @@ class WritingFlow {
   /* ── INDEX: one chain poll ({ at, spot, rows:[{ strike, ce:{ltp, oi}, pe:{ltp, oi} }] }) ──── */
   ingestChain(inst, ch, { persist = true } = {}) {
     if (!ch || !isNum(Number(ch.at)) || !(Number(ch.spot) > 0) || !Array.isArray(ch.rows)) return false;
-    const at = Number(ch.at), day = ymd(at); if (day !== this.day) this.setDay(day);
+    const at = Number(ch.at), day = ymd(at);
+    if (!this.tradingDay(day)) { this.stats.refusedNonTradingDay = (this.stats.refusedNonTradingDay || 0) + 1; return false; }
+    if (day !== this.day) this.setDay(day);
     const rows = [];
     for (const r of ch.rows) {
       const k = Number(r && r.strike); if (!isNum(k)) continue;
@@ -304,8 +329,8 @@ class WritingFlow {
     }
     this._stockGroups = G; return G;
   }
-  series(sym) { const S = String(sym || '').toUpperCase(); return this.idx.get(S) || this._groups().get(S) || null; }
-  symbols() { return [...this.idx.keys(), ...this._groups().keys()]; }
+  series(sym) { const S = String(sym || '').toUpperCase(); return (this.idx && this.idx.get(S)) || this._groups().get(S) || null; }
+  symbols() { return [...(this.idx ? this.idx.keys() : []), ...this._groups().keys()]; }   // no day set yet (every poll refused): nothing
 
   lotOf(X) {
     const k = `${X.sym}|${X.expiry || ''}`;
@@ -331,6 +356,7 @@ class WritingFlow {
    * @returns {object} { ok, sym, src, tf, lot, step, candles:[…], lastRows, why }
    */
   compute(sym, tf, upto = this.now()) {
+    if (!this.tradingDay(this.day || ymd(upto))) return { ok: false, sym: String(sym || '').toUpperCase(), tf, why: NOT_TRADING };
     const X = this.series(sym); const c = this.cfg();
     if (!X) return { ok: false, sym: String(sym || '').toUpperCase(), tf, why: 'no recorded series for this symbol today (index: chain polls via alerts-engine; stock: the blast-watch ladder)' };
     if (!TFS.includes(tf)) return { ok: false, sym: X.sym, tf, why: `tf must be one of ${TFS.join(', ')}` };
@@ -531,7 +557,8 @@ class WritingFlow {
       }
     }
     rows.sort((a, b) => b.close - a.close || (b.strength ?? -1) - (a.strength ?? -1) || Math.abs(b.dOIc || 0) - Math.abs(a.dOIc || 0));
-    return { ok: true, label: LABEL, day: this.day, scope, asOf: new Date(upto).toISOString(), count: rows.length, rows: rows.slice(0, limit), skipped,
+    const td = this.tradingDay(this.day);
+    return { ok: true, label: LABEL, day: this.day, tradingDay: td, ...(td ? {} : { why: NOT_TRADING }), scope, asOf: new Date(upto).toISOString(), count: rows.length, rows: rows.slice(0, limit), skipped,
       columns: ['Time', 'Underlying', 'Strike', 'CE/PE', 'Type', 'OI Δ (contracts)', 'OI Δ %', 'Premium Δ %', 'Strength', 'Distance from spot %', 'Bias', 'Chart'],
       note: 'Time = the candle\'s close. scope today = the day\'s strong CW / PW / CSC / PSC events (strength ≥ marker_min_strength) + every class on the last closed candle. Bias = the classic reading of the type (CALL writing = resistance = bearish), not a measured forecast: OI build-up readings measured no edge (docs/204 §0).' };
   }
@@ -539,6 +566,7 @@ class WritingFlow {
   /* ── per minute: write the newly closed 5- and 15-minute candles; resolve outcomes ─────────── */
   tick(t = this.now()) {
     const day = ymd(t); if (this.day !== day) this.setDay(day);
+    if (!this.tradingDay(day)) return 0;                       // no session: nothing to close, nothing to write
     const lines = [];
     for (const sym of this.symbols()) for (const tf of PERSIST_TFS) {
       const R = this.compute(sym, tf, t); if (!R.ok) continue;
@@ -674,4 +702,4 @@ try {
 let _shared = null;
 function shared(deps) { if (!_shared) _shared = new WritingFlow(deps || {}); return _shared; }
 
-module.exports = { WritingFlow, shared, classify, strengthOf, valAt, atrFromMinutes, fmtC, chartUrl, loadConfig, TYPES, TFS, SPEC, LOCAL, LABEL, OPEN, CLOSE, NMIN, INDICES };
+module.exports = { WritingFlow, shared, isTradingDay: defaultIsTradingDay, NOT_TRADING, classify, strengthOf, valAt, atrFromMinutes, fmtC, chartUrl, loadConfig, TYPES, TFS, SPEC, LOCAL, LABEL, OPEN, CLOSE, NMIN, INDICES };

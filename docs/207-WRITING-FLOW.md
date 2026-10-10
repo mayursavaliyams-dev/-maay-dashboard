@@ -180,3 +180,67 @@ APIs: `GET /api/writing-flow/board?tf=5|15|both&scope=today|last&type=&minStreng
 - First computation after a mid-session restart over 213 stocks takes ~0.5 s once (measured 466 ms on the
   full 2026-10-08 day), then incremental.
 - Outcomes are of the underlying's spot, not of the option.
+
+## 12. Non-trading days — the Saturday 2026-10-10 incident (S1, 2026-10-10 night)
+
+**Symptom (reported by S2).** `GET /api/writing-flow/board` on Saturday 2026-10-10 (market closed) returned 11
+rows dated that Saturday — e.g. NIFTY 15m "11:30", `t` 1791611100000 — while real candles end Fri 2026-10-09 15:30.
+
+**Was there a session?** No. `config/market-holidays.json` (read by `market-calendar.js`, the repo's one calendar)
+treats Saturdays as non-trading and lists no `special` session for 2026-10-10 (the only special entry is the
+Diwali Muhurat of 2026-11-08). Verified by reading.
+
+**Root cause (Verified from `data/writing-flow/2026-10-10.jsonl`, 1,353 lines: 1,053 snaps + 300 candles).**
+1. `alerts-engine.collect()` decided "live" from the clock alone (`09:15 ≤ m ≤ 15:35`), never the calendar, so
+   on Saturday it polled `/api/{nifty,banknifty}/options/analytics` and `/api/options/analytics` every minute
+   and stamped each poll with the poll time (`at: t`), and `runRules()` ran every market rule.
+2. The broker chain on that Saturday was not a market: the spot stayed frozen at Friday's close (NIFTY
+   22520.45, BANKNIFTY 55256.65, SENSEX 72472.33) for all 351 polls; SENSEX rows never changed (1 distinct
+   chain all day — Friday's last state re-labelled with Saturday's date); NIFTY / BANKNIFTY OI and LTP moved
+   only 11:15–15:04 with jumps no market makes (22000 CE 572 → 942 in a minute, a PE 0.05 → 1.05 → 4). This is
+   consistent with an exchange test / mock-session feed (Estimated — not confirmed from an NSE circular).
+3. `writing-flow.ingestChain()` accepted any poll; `tick()` wrote 300 candle lines; a strike that had never
+   changed has its baseline floored at 1 contract, so the first moves at 11:15 scored strength 10 → the 11
+   "covering" rows (CSC / PSC) the board showed.
+4. The same feed reached `oi-mismatch` (624 baseline samples, 24 keys, persisted every 15 min) and fired 227
+   alerts-engine alerts on a Saturday (lottery 76, posPremium 57, volBurst 51, ivCrush 32, ivSpike 7,
+   oiWallShift 2, squeezeBreakout 1, eodReminder 1), 151 of them in `data/alerts-inbox.json`.
+
+**Fix.**
+- `writing-flow.js`: `tradingDay(day)` (market-calendar + listed special sessions; `deps.isTradingDay` in
+  tests). `ingestChain` refuses a poll on a non-trading day (`stats.refusedNonTradingDay`), `setDay` does not
+  replay snaps of a non-trading day file, `compute` / `tick` / `detections` return nothing with the reason,
+  `board` carries `tradingDay` (+ `why`).
+- `writing-flow.mount.js`: the minute timer skips non-trading days; with no `?day=` on a weekend / holiday the
+  board and chart show the LAST SESSION (read-only) and add `nonTradingDay: { requested, shown, why }`;
+  `?day=<a Saturday>` answers an empty board with `tradingDay: false`.
+- `alerts-engine.js`: `collect()` reads chains / minutes / positions / candles only on a trading day
+  (`ctx.tradingDay`, input `session` on the settings page); `runRules()` runs the market block only on one.
+- `oi-mismatch.js`: on load, live baseline samples stamped on a non-trading day are moved to
+  `mismatch-baseline.quarantine-<day>.json` (kept, never deleted; kept in the baseline if that write fails).
+- `iv-oi-ema.mount.js`: its SSE tick skipped weekends only; it now asks market-calendar (holidays too).
+- Unchanged source data: a frozen chain re-labelled every minute classifies nothing (OI and premium Δ are 0 →
+  no class), so it makes no event — now covered by a test.
+
+**Quarantine (backups in `backups/s1-wf-daily_2026-10-10/data/`; `tools/quarantine-nontrading-2026-10-10.js
+--apply`, idempotent).** `data/writing-flow/2026-10-10.jsonl` → `2026-10-10.quarantine-2026-10-10.jsonl` (all
+1,353 lines + a reason header); 227 of 239 lines of `data/alerts-engine/alerts-2026-10-10.jsonl` →
+`alerts-2026-10-10.quarantine-2026-10-10.jsonl` (news, buzz, ban list, digest, data-health stay);
+`summary-` and `unmeasured-2026-10-10.json` → `*.quarantine-2026-10-10.json`; 151 of 500 inbox rows →
+`data/alerts-inbox.quarantine-2026-10-10.json`. The mismatch baseline is cleaned by the loader at the next start
+(the running bot rewrites that file from memory every 15 min, so a file edit now would be undone).
+The raw warehouse (`data/warehouse/L0_raw/chain/*/2026-10-10.jsonl`) is WORM evidence and is left as is — an L1
+builder must filter by market-calendar.
+
+**After the next restart:** re-run the tool once (`node tools/quarantine-nontrading-2026-10-10.js --apply`) —
+the running process rewrites `unmeasured-2026-10-10.json` from memory until it restarts; a second copy is kept
+as `.quarantine-2026-10-10.2.json`.
+
+**Not fixed (reported):** `move-watch.js` `marketOpen` / `defaultSession` / `prevWeekday` use weekdays only (a
+holiday counts as a session; read-only board, no recorder). `warehouse-capture.js` is content-addressed, not
+session-gated, by design.
+
+Tests: `test/writing-flow.test.js` §11b + mount (Saturday refused, holiday refused, an old Saturday file not
+replayed, frozen chain → 0 events, stale snapshot → 0 events, Saturday board → last session),
+`test/alerts-engine.test.js` (no live read and no market rule on a non-trading day), `test/oi-mismatch.test.js`
+(baseline quarantine on load).

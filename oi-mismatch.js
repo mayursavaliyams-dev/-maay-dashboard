@@ -300,6 +300,7 @@ class MismatchDetector {
   baseFile() { return path.join(this.dir, 'mismatch-baseline.json'); }
   seedFile() { return path.join(this.dir, 'mismatch-baseline-seed.json'); }
   _loadBaseline() {
+    const bad = {}; let nBad = 0;
     for (const [f, tag] of [[this.seedFile(), 'seedSamples'], [this.baseFile(), 'liveSamples']]) {
       let j; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { continue; }
       if (!j || !j.keys) continue;
@@ -307,10 +308,36 @@ class MismatchDetector {
       for (const [k, arr] of Object.entries(j.keys)) {
         if (!Array.isArray(arr)) continue;
         const cur = this.base.get(k) || [];
-        for (const x of arr) if (Array.isArray(x) && isNum(x[0]) && isNum(x[1])) { cur.push(x); this.stats[tag]++; }
+        for (const x of arr) {
+          if (!(Array.isArray(x) && isNum(x[0]) && isNum(x[1]))) continue;
+          /* a live sample stamped on a weekend / holiday came from a non-session feed (Sat 2026-10-10: spot
+             frozen, OI moving — docs/207 §12); it is moved to a quarantine file, never into the baseline */
+          if (tag === 'liveSamples' && !this._sessionDay(ymd(x[0]))) { (bad[k] = bad[k] || []).push(x); nBad++; continue; }
+          cur.push(x); this.stats[tag]++;
+        }
         cur.sort((a, b) => a[0] - b[0]); this.base.set(k, cur.slice(-DEFAULTS.baselineCap));
       }
     }
+    if (nBad && !this._quarantine(bad, nBad)) for (const [k, arr] of Object.entries(bad)) { const cur = (this.base.get(k) || []).concat(arr).sort((x, y) => x[0] - y[0]); this.base.set(k, cur.slice(-DEFAULTS.baselineCap)); }   // quarantine not written: keep them rather than lose them
+  }
+  /** an exchange session on `day`? deps.isTradingDay (tests) or market-calendar (+ listed special sessions) */
+  _sessionDay(day) {
+    if (this._sd && this._sd.has(day)) return this._sd.get(day);
+    let v = true;
+    try {
+      if (this.deps.isTradingDay) v = !!this.deps.isTradingDay(day);
+      else { const cal = require('./market-calendar.js'); v = cal.isTradingDay(day) || (cal.list().special || []).some((s) => s && s.date === day); }
+    } catch (_) { v = true; }
+    (this._sd = this._sd || new Map()).set(day, v); return v;
+  }
+  _quarantine(bad, n) {
+    const f = path.join(this.dir, `mismatch-baseline.quarantine-${ymd(this.now())}.json`);
+    let q = { reason: 'live baseline samples stamped on a non-trading day (market-calendar) — a non-session feed, kept out of the baseline (docs/207 §12)', keys: {} };
+    try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); if (j && j.keys) q = j; } catch (_) {}
+    for (const [k, arr] of Object.entries(bad)) { const have = new Set((q.keys[k] || []).map((x) => x[0])); q.keys[k] = (q.keys[k] || []).concat(arr.filter((x) => !have.has(x[0]))); }
+    q.updatedAt = new Date(this.now()).toISOString();
+    try { require('./safe-write').writeJsonSync(f, q); this.stats.nonTradingQuarantined = (this.stats.nonTradingQuarantined || 0) + n; return true; }
+    catch (e) { this.stats.lastError = 'baseline quarantine write: ' + e.message; return false; }
   }
   addSample(src, sym, metric, at, v) {
     const k = `${src}|${sym}|${metric}`; const a = this.base.get(k) || [];

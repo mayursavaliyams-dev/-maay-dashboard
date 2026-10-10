@@ -253,6 +253,49 @@ function writeBlast(day, ladder, uptoMin, opts = {}) {
   ok(Wd.detections(T(10, 43, 0)).detections.length === 0, 'only the candle that has just closed alerts (2 minutes later: nothing)');
 }
 
+/* ════ 11b. no session → no events (Sat 2026-10-10, docs/207 §12) ═══════════════════════════ */
+const DAYMS = 86400e3;
+const shift = (ch, days) => ({ ...ch, at: ch.at + days * DAYMS });          // the same poll, on another IST day
+{
+  /* the fixture session moved to Saturday 2026-10-10 (D − 3 days): the real market-calendar says weekend */
+  const dir = fs.mkdtempSync(path.join(tmp, 'sat-'));
+  const S = mk({ dir });
+  let taken = 0; for (let m = MIN(9, 15); m <= MIN(10, 39); m++) if (S.ingestChain('NIFTY', shift(poll(m, SPECS), -3))) taken++;
+  const satT = T(10, 40, 30) - 3 * DAYMS;
+  const Rs = S.compute('NIFTY', 5, satT);
+  ok(WFM.isTradingDay('2026-10-10') === false && taken === 0 && S.stats.refusedNonTradingDay === 85, `a Saturday chain poll is refused (85 of 85), not stored as a snapshot (${taken} taken)`);
+  ok(S.tick(satT) === 0 && !fs.existsSync(path.join(dir, '2026-10-10.jsonl')), 'tick writes nothing on a Saturday — no snap or candle lines, no day file');
+  S.setDay('2026-10-10');
+  const Bs = S.board({ tfs: [5, 15], upto: satT });
+  ok(Rs.ok === false && Bs.count === 0 && Bs.tradingDay === false && /not a trading day/.test(Bs.why) && S.detections(satT).detections.length === 0, 'compute / board / detections on a Saturday: no candle, no event, and the board says why');
+
+  /* a day file written before the guard existed (the real 2026-10-10 file) is not replayed on restart */
+  const dir2 = fs.mkdtempSync(path.join(tmp, 'satfile-'));
+  const lines = []; for (let m = MIN(9, 15); m <= MIN(10, 39); m++) { const p = shift(poll(m, SPECS), -3); lines.push(JSON.stringify({ k: 'snap', sym: 'NIFTY', at: p.at, spot: p.spot, expiry: null, rows: p.rows.map((r) => [r.strike, r.ce.oi, r.ce.ltp, r.pe.oi, r.pe.ltp]) })); }
+  fs.writeFileSync(path.join(dir2, '2026-10-10.jsonl'), lines.join('\n') + '\n');
+  const S2 = mk({ dir: dir2 }); S2.setDay('2026-10-10');
+  ok(S2.stats.snapsRestored === 0 && S2.stats.snapsIgnoredNonTradingDay === 85 && S2.board({ upto: satT }).count === 0, 'an old Saturday day file: 85 snap lines ignored on restart, the board stays empty');
+
+  /* a listed holiday (Gandhi Jayanti, Fri 2026-10-02 in config/market-holidays.json) and an injected calendar */
+  const H = mk(); let hTaken = 0; for (let m = MIN(9, 15); m <= MIN(9, 40); m++) if (H.ingestChain('NIFTY', shift(poll(m, SPECS), -11))) hTaken++;
+  ok(WFM.isTradingDay('2026-10-02') === false && hTaken === 0, 'a listed holiday (2026-10-02) is refused the same way');
+  const I = mk({ isTradingDay: (d) => d !== D }); let iTaken = 0; for (let m = MIN(9, 15); m <= MIN(9, 40); m++) if (I.ingestChain('NIFTY', poll(m, SPECS))) iTaken++;
+  ok(iTaken === 0 && I.tick(T(9, 41, 0)) === 0 && WFM.isTradingDay(D) === true && WFM.isTradingDay('2026-10-09') === true, 'deps.isTradingDay overrides the calendar; a normal Tuesday / Friday is a trading day');
+}
+{
+  /* unchanged source data: the same chain re-labelled every minute (a frozen feed / a stale snapshot) */
+  const U = mk(); const frozen = poll(MIN(10, 39), SPECS);
+  for (let m = MIN(9, 15); m <= MIN(10, 39); m++) U.ingestChain('NIFTY', { ...frozen, at: T(Math.floor(m / 60), m % 60) });
+  const Ru = U.compute('NIFTY', 5, T(10, 40, 30)), Bu = U.board({ tfs: [5, 15], upto: T(10, 40, 30) });
+  ok(Ru.ok && Ru.candles.length === 17 && Ru.candles.every((k) => k.events.length === 0) && Ru.lastRows.every((r) => !r.cls) && Bu.count === 0 && U.detections(T(10, 40, 20)).detections.length === 0,
+    `a frozen chain (identical OI, premium and spot for 85 minutes): 17 candles, 0 events, 0 classified rows, 0 board rows, 0 alerts (board ${Bu.count})`);
+  /* yesterday's last snapshot replayed into today's first minutes, then the real feed: only the real moves classify */
+  const Y = mk(); const stale = poll(MIN(10, 39), SPECS);
+  for (let m = MIN(9, 15); m <= MIN(9, 29); m++) Y.ingestChain('NIFTY', { ...stale, at: T(9, m - MIN(9, 0)) });
+  const Ry = Y.compute('NIFTY', 5, T(9, 30, 30));
+  ok(Ry.ok && Ry.candles.length === 3 && Ry.candles.every((k) => k.events.length === 0), 'a stale snapshot re-labelled with today\'s date makes no event (3 candles, 0 events)');
+}
+
 /* ════ 12. the HTTP mount (fixture express app) ══════════════════════════════════════════ */
 (async () => {
   const express = require('express'); const http = require('http');
@@ -273,7 +316,31 @@ function writeBlast(day, ladder, uptoMin, opts = {}) {
   const bd = await j('/api/writing-flow/board?tf=5&minStrength=8');
   ok(bd.s === 200 && bd.j.rows.length >= 4 && bd.j.rows.every((r) => r.strength >= 8 && r.tf === 5) && bd.j.rows[0].chart.includes('inst=NIFTY'), 'GET /api/writing-flow/board filters by tf and strength; index rows link with ?inst=');
   ok((await j('/api/writing-flow/status')).j.indexSymbols.includes('NIFTY') && (await j('/api/writing-flow/scorecard')).j.ok, 'status and scorecard answer');
+  ok(bd.j.tradingDay === true && !('nonTradingDay' in bd.j), 'on a session day the board says tradingDay: true and shifts nothing');
   srv.close();
+
+  /* on a Saturday with no ?day=: the board / chart show Friday's session (read-only), and say so */
+  {
+    const dirF = fs.mkdtempSync(path.join(tmp, 'fri-'));
+    const satNoon = Date.parse('2026-10-10T12:00:00+05:30');
+    const Wf = mk({ dir: dirF, now: () => satNoon });
+    for (let m = MIN(9, 15); m <= MIN(10, 39); m++) Wf.ingestChain('NIFTY', shift(poll(m, SPECS), -4));   // Fri 2026-10-09
+    Wf.tick(T(15, 31, 0) - 4 * DAYMS);
+    const app2 = express();
+    require('../writing-flow.mount.js').mount(app2, { flow: Wf, noTimer: true, now: () => satNoon });
+    const srv2 = http.createServer(app2); await new Promise((r) => srv2.listen(0, '127.0.0.1', r));
+    const b2 = `http://127.0.0.1:${srv2.address().port}`;
+    const g = (u) => fetch(b2 + u).then((r) => r.json());
+    const sb = await g('/api/writing-flow/board?tf=5');
+    const satStart = Date.parse('2026-10-10T00:00:00+05:30');
+    ok(sb.day === '2026-10-09' && sb.nonTradingDay && sb.nonTradingDay.requested === '2026-10-10' && sb.nonTradingDay.shown === '2026-10-09' && sb.rows.length > 0 && sb.rows.every((r) => r.t < satStart),
+      `Saturday board → the last session (2026-10-09), every row dated before Saturday, nonTradingDay says so (${sb.rows.length} rows)`);
+    const sc2 = await g('/api/writing-flow/chart?sym=NIFTY&tf=5');
+    ok(sc2.ok && sc2.nonTradingDay && sc2.nonTradingDay.shown === '2026-10-09' && sc2.candles.length > 0 && sc2.candles.every((k) => k.t < satStart), 'Saturday chart → Friday\'s candles, flagged');
+    const sd = await g('/api/writing-flow/board?tf=5&day=2026-10-10');
+    ok(sd.count === 0 && sd.tradingDay === false && !sd.nonTradingDay, 'asking for ?day=2026-10-10 explicitly: an empty board that says it is not a trading day');
+    srv2.close();
+  }
 
   /* ════ 13. the pages ═════════════════════════════════════════════════════════════════ */
   const PUB = path.join(__dirname, '..', 'public');

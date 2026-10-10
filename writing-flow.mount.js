@@ -44,11 +44,21 @@ function mount(app, deps = {}) {
     if (!W.stock || (W.stock !== W._own && session && (!att || t - att > 150e3)) || W.stock === W._own) W.readStockMinutes(day);
     return { W, t };
   }
+  /** the last trading day on or before `day` (W.tradingDay = market-calendar; deps.isTradingDay in tests) */
+  function lastSession(day) { let d = day; for (let i = 0; i < 15 && !W.tradingDay(d); i++) d = new Date(Date.parse(d + 'T00:00:00Z') - 86400e3).toISOString().slice(0, 10); return d; }
+  /* no day asked on a weekend / holiday: the last session is shown (read-only), and the reply says so —
+     never "today's" board built from a non-session feed (docs/207 §12) */
+  function resolve(day) {
+    const today = ymd(now());
+    if (day || W.tradingDay(today)) return { V: view(day), shift: null };
+    const shown = lastSession(today);
+    return { V: view(shown), shift: { requested: today, shown, why: 'today is not a trading day (market-calendar) — showing the last session' } };
+  }
   function view(day) {
     const today = ymd(now());
     if (!day || day === today) return live();
     if (!past || past.day !== day) {
-      const P = new wfMod.WritingFlow({ dir: W.dir, blastMinDir: W.blastMinDir, sweepDir: W.sweepDir, readOnly: true, config: W.deps.config, lotOf: W.deps.lotOf,
+      const P = new wfMod.WritingFlow({ dir: W.dir, blastMinDir: W.blastMinDir, sweepDir: W.sweepDir, readOnly: true, config: W.deps.config, lotOf: W.deps.lotOf, isTradingDay: W.deps.isTradingDay,
         now: () => dayStart(day) + (15 * 60 + 31) * 60e3 });
       P.setDay(day); P.readStockMinutes(day);
       past = { day, P };
@@ -60,13 +70,14 @@ function mount(app, deps = {}) {
   app.get('/api/writing-flow/board', (req, res) => {
     try {
       const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : null;
-      const { W: V, t } = view(day);
+      const { V: { W: V, t }, shift } = resolve(day);
       const tfq = String(req.query.tf || 'both');
       const tfs = tfq === '5' ? [5] : tfq === '15' ? [15] : [5, 15];
       const type = /^(CW|PW|CB|PB|CSC|PSC|UNW)$/.test(String(req.query.type || '')) ? String(req.query.type) : null;
       const ms = Number(req.query.minStrength); const src = /^(INDEX|STOCK)$/.test(String(req.query.src || '')) ? String(req.query.src) : null;
       const scope = String(req.query.scope || 'today') === 'last' ? 'last' : 'today';
-      res.json(V.board({ tfs, upto: t, type, minStrength: Number.isFinite(ms) && ms > 0 ? ms : null, src, scope, limit: Math.max(1, Math.min(5000, Number(req.query.limit) || 1000)) }));
+      const B = V.board({ tfs, upto: t, type, minStrength: Number.isFinite(ms) && ms > 0 ? ms : null, src, scope, limit: Math.max(1, Math.min(5000, Number(req.query.limit) || 1000)) });
+      res.json(shift ? { ...B, nonTradingDay: shift } : B);
     } catch (e) { fail(res, e); }
   });
 
@@ -77,8 +88,9 @@ function mount(app, deps = {}) {
       const tf = Number(req.query.tf) || 5;
       if (!wfMod.TFS.includes(tf)) return res.status(400).json({ ok: false, error: `tf must be ${wfMod.TFS.join(' | ')} — the writing overlays are built on 3, 5 and 15-minute candles` });
       const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : null;
-      const { W: V, t } = view(day);
-      res.json(V.chart(sym, tf, t));
+      const { V: { W: V, t }, shift } = resolve(day);
+      const C = V.chart(sym, tf, t);
+      res.json(shift && C && typeof C === 'object' ? { ...C, nonTradingDay: shift } : C);
     } catch (e) { fail(res, e); }
   });
 
@@ -92,6 +104,7 @@ function mount(app, deps = {}) {
       try {
         const t = now(), m = minIST(t);
         if (m < 9 * 60 + 15 || m > 15 * 60 + 40) return;
+        if (!W.tradingDay(ymd(t))) return;                 // weekend / holiday: no session to record
         live(); W.tick(t);
       } catch (e) { W.stats.lastError = 'mount tick: ' + String(e && e.message || e).slice(0, 160); }
     };

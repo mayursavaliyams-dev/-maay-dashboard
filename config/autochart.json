@@ -67,5 +67,16 @@
     "maxCachedFiles": 6
   },
 
+  "daily": {
+    "yearsDefault": 2,
+    "yearsMax": 12,
+    "tfDFrom": "2019-01-01",
+    "cacheDir": "bt-data/daily-cache",
+    "gapSessions": 5,
+    "suspectJumpPct": 35,
+    "broker": { "enabled": true, "maxCallsPerDay": 40, "maxYears": 5, "chunkDays": 365 },
+    "_about": "Daily bars for GET /api/chart/daily and for tf=D here (daily-candles.js, docs/223 §11): NSE index archive / nifty-daily / bhavcopy on disk first; Dhan /v2/charts/historical (dhan-history.js, the governed data lane) only for a run of >= gapSessions missing sessions or the newest sessions, cached under cacheDir (gitignored), at most maxCallsPerDay per process per day and never further back than maxYears. tfDFrom = the FIXED first day of the daily history put in front of the 1-minute bars for tf=D (a fixed start, so the EMA seed never slides with at= or the date — no repaint; indices and F&O stocks have ~1,900 bars from disk, far past the scanner's 200-bar warm-up; the broker never fills further back than maxYears from today). Stock prices are RAW (bhavcopy is not split-adjusted): jumps >= suspectJumpPct are listed, never corrected."
+  },
+
   "cacheMs": 30000
 }

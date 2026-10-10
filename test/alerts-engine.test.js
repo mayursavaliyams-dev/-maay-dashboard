@@ -346,6 +346,20 @@ const note = (list) => { for (const a of list) firedRules.add(a.rule); return li
 }
 
 async function systemAndSummary() {
+  {
+    /* Sat 2026-10-10 (docs/207 §12): the broker chain moved with the spot frozen and 226 market alerts fired on
+       a Saturday. No session → the live block (chains, minutes, positions, candles) is not read and no market rule runs. */
+    const Es = engine();
+    ok(Es.tradingDay('2026-10-10') === false && Es.tradingDay('2026-10-02') === false && Es.tradingDay(D) === true, 'session check (market-calendar): Saturday 2026-10-10 and holiday 2026-10-02 are not trading days; the fixture Tuesday is');
+    const asked = [];
+    const Ew = engine({ isTradingDay: () => false, fetch: async (u) => { asked.push(u); throw new Error('no live API in tests'); }, banList: async () => ({ ok: false }) });
+    const c0 = await Ew.collect(T(10, 20));
+    ok(c0.tradingDay === false && Object.keys(c0.chains).length === 0 && c0.stock === null && c0.index === null && !asked.some((u) => /options\/analytics|\/api\/positions|\/api\/chart\/candles/.test(u)) && Ew.inputs.session && Ew.inputs.session.tradingDay === false,
+      `a non-trading day at 10:20: no chain, minute, position or candle read (${asked.length} other calls), and the input panel says why`);
+    const Lw = fire(Ew, ctxAt(Ew, T(10, 20), { chains: { NIFTY: chain(T(10, 20)) }, tradingDay: false, positions: { ok: true, positions: [{ inst: 'NIFTY', strike: 25000, type: 'CE', entry: 5, qty: 65 }] } }));
+    const market = ['lottery', 'posPremium', 'ivCrush', 'volBurst', 'ivSpike', 'oiWallShift', 'squeezeBreakout', 'eodReminder', 'heavyWriting', 'writersCovering', 'candidates', 'milestones'];
+    ok(Lw.filter((a) => market.includes(a.rule)).length === 0, 'runRules with tradingDay false: no market-block rule fires even when a chain is handed in');
+  }
   // 23, 24 — system
   const E = engine();
   const health = (refusals, live = true, stale = false) => ({ dataHealth: stale ? { status: 'STALE', lastOkAt: T(10, 50), reasons: ['no tick'] } : { status: 'HEALTHY', lastOkAt: T(10, 59) }, dataPanel: { now: { feeds: [{ name: 'Dhan feed', enabled: true, live, lastMsgAgeSec: 400 }], lanes: { data: { refusals } } } }, token: { state: 'VALID', credentials: { stored: { hoursLeft: 10 } } } });

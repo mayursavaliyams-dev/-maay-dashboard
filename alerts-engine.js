@@ -629,6 +629,10 @@ class AlertsEngine {
      6. COLLECTORS — each records whether its input is there, so "no alert" is never confused
         with "no input". All are read-only.
      ════════════════════════════════════════════════════════════════════════════════════════ */
+  /** an exchange session on `day`? (market-calendar + listed special sessions; deps.isTradingDay overrides) */
+  tradingDay(day) {
+    try { return !!(this.deps.isTradingDay || writingFlow.isTradingDay)(day); } catch (_) { return true; }
+  }
   _in(name, ok, extra = {}) { this.inputs[name] = { ok: !!ok, at: new Date(this.now()).toISOString(), ...extra }; }
   async _get(p) {
     const f = this.deps.fetch || (async (u) => { const r = await fetch(`http://127.0.0.1:${process.env.PORT || 3000}${u}`, { headers: { 'cache-control': 'no-store' } }); return r.json(); });
@@ -713,7 +717,13 @@ class AlertsEngine {
     const day = ymd(t), m = minIST(t);
     if (this.day !== day) this._resetDay(day);
     const ctx = { t, day, m, chains: {}, stock: null, index: null, cards: [], news: [], positions: null, trades: null, ban: null, meetings: null, candles: {}, oiU: null, health: {}, blast: null };
-    const live = m >= OPEN && m <= CLOSE + 5;
+    /* the live block needs a SESSION, not only the clock: on Sat 2026-10-10 the broker chain served moving
+       OI / LTP with the spot frozen at Friday's close, and 226 market alerts, a writing board and OI-mismatch
+       samples were built from it (docs/207 §12). market-calendar decides; deps.isTradingDay in tests. */
+    const session = this.tradingDay(day);
+    ctx.tradingDay = session;
+    this._in('session', true, session ? { tradingDay: true } : { tradingDay: false, note: 'not a trading day (market-calendar) — chains, minutes, positions and candles are not read' });
+    const live = session && m >= OPEN && m <= CLOSE + 5;
     if (live) {
       ctx.stock = this.readStockMinutes(day);
       ctx.index = this.readIndexMinutes(day);
@@ -827,7 +837,7 @@ class AlertsEngine {
      ════════════════════════════════════════════════════════════════════════════════════════ */
   runRules(ctx) {
     const R = this.cfg.rules, out = [];
-    const live = ctx.m >= OPEN && ctx.m <= CLOSE;
+    const live = ctx.tradingDay !== false && ctx.m >= OPEN && ctx.m <= CLOSE;   // a session, not only the clock (docs/207 §12)
     const add = (list) => { for (const x of list || []) out.push(x); };
     const C = live ? this.contracts(ctx) : [];
     this._chainHistory(ctx);

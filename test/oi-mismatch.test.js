@@ -236,5 +236,23 @@ const sweepLine = (sym, at, spot, ceMul = 1) => JSON.stringify({ v: 1, symbol: s
   ok(E.inputs.oiMismatch && E.inputs.oiMismatch.ok && Array.isArray(E.inputs.oiMismatch.topSkipReasons), 'the settings page sees the input with its counted skip reasons');
 }
 
+{
+  /* Sat 2026-10-10 (docs/207 §12): live baseline samples stamped on a non-trading day are moved to a quarantine
+     file on load — never into the baseline, never deleted */
+  const dq = fs.mkdtempSync(path.join(tmp, 'q-'));
+  const fri = Date.parse('2026-10-09T10:00:00+05:30'), sat = Date.parse('2026-10-10T11:20:00+05:30');
+  fs.writeFileSync(path.join(dq, 'mismatch-baseline.json'), JSON.stringify({ version: 1, keys: { 'chain|NIFTY|dP': [[fri, 0.1], [fri + 60e3, -0.2], [sat, 0], [sat + 60e3, 0]], 'chain|NIFTY|dOI': [[sat, 5.5]] } }));
+  const Q = new MismatchDetector({ dir: dq, sweepDir: path.join(tmp, 'sweeps'), noSpawn: true, now: () => Date.parse('2026-10-10T23:30:00+05:30') });
+  const qf = path.join(dq, 'mismatch-baseline.quarantine-2026-10-10.json');
+  const qj = JSON.parse(fs.readFileSync(qf, 'utf8'));
+  ok(Q.stats.liveSamples === 2 && Q.stats.nonTradingQuarantined === 3 && Q.base.get('chain|NIFTY|dP').length === 2 && Q.base.get('chain|NIFTY|dOI').length === 0
+    && qj.keys['chain|NIFTY|dP'].length === 2 && qj.keys['chain|NIFTY|dOI'].length === 1 && /non-trading day/.test(qj.reason), 'Saturday samples (3) leave the live baseline for a quarantine file with the reason; Friday samples (2) stay');
+  const Q2 = new MismatchDetector({ dir: dq, sweepDir: path.join(tmp, 'sweeps'), noSpawn: true, now: () => Date.parse('2026-10-10T23:40:00+05:30') });
+  ok(JSON.parse(fs.readFileSync(qf, 'utf8')).keys['chain|NIFTY|dP'].length === 2 && Q2.stats.liveSamples === 2, 'a second load (baseline not yet rewritten) adds no duplicate to the quarantine');
+  Q.persistBaseline();
+  const after = JSON.parse(fs.readFileSync(path.join(dq, 'mismatch-baseline.json'), 'utf8'));
+  ok(after.keys['chain|NIFTY|dP'].length === 2 && after.keys['chain|NIFTY|dP'].every((x) => x[0] < sat), 'the next persist writes the baseline without the Saturday samples');
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`\n${n} passed`);

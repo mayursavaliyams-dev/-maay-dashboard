@@ -113,7 +113,9 @@ function mount(app, deps = {}) {
         const cfg = E.cfg(), now = (deps.now || Date.now)(), tf = cfg.candles.main_tf * 60e3;
         const ist = new Date(now + 5.5 * 3600e3), m = ist.getUTCHours() * 60 + ist.getUTCMinutes(), wd = ist.getUTCDay();
         const open = Number(cfg.session.open.slice(0, 2)) * 60 + Number(cfg.session.open.slice(3)), close = Number(cfg.session.close.slice(0, 2)) * 60 + Number(cfg.session.close.slice(3));
-        if (wd === 0 || wd === 6 || m < open + cfg.candles.main_tf || m > close + cfg.candles.main_tf) return;
+        /* weekends AND listed holidays (market-calendar via the engine) — the weekday test alone pushed on holidays */
+        const session = E.cal && typeof E.cal.isTradingDay === 'function' ? E.cal.isTradingDay(now) : !(wd === 0 || wd === 6);
+        if (!session || m < open + cfg.candles.main_tf || m > close + cfg.candles.main_tf) return;
         const end = Math.floor((now - cfg.candles.close_grace_ms) / tf) * tf;
         if (end !== lastEnd) { lastEnd = end; second = end; if (clients.size) await rebuildAndPush(end); return; }
         if (second && now - second >= 60e3 + cfg.candles.close_grace_ms) { const e = second; second = null; if (clients.size) await rebuildAndPush(e); }
