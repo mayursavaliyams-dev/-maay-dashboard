@@ -1,0 +1,124 @@
+{
+  "about": "Early Buzz Lane (buzz-lane.js, docs/221-EARLY-BUZZ-LANE.md, owner's spec 7B). Every number and every source the lane uses lives here. ONLY official APIs, public RSS and public pages allowed by their terms: no login scraping, no private groups, no paid-tip channels. Buzz is UNVERIFIED until CONFIRMED and never changes a score, sign or side. Research only - no orders.",
+  "enabled": true,
+  "userAgent": "AntigravityBuzzLane/1.0 (personal read-only research bot; polls public feeds at most every 5 min)",
+  "timeoutMs": 15000,
+  "polling": {
+    "market": { "from": "09:15", "to": "15:30", "tradingDaysOnly": true },
+    "marketMin": { "S1": 5, "S2": 5, "S3": 10, "S4": 10, "S5": 10, "S6": 10 },
+    "afterHoursMin": 15,
+    "tickSec": 30
+  },
+  "x": {
+    "label": "S1 X (official API v2 recent search)",
+    "enabled": true,
+    "keyEnv": "X_BEARER_TOKEN",
+    "handles": ["ETNOWlive", "CNBCTV18Live", "NDTVProfitIndia", "moneycontrolcom", "ETMarkets", "BloombergQuint"],
+    "maxResults": 50,
+    "na": "X n/a - no official API key configured (X_BEARER_TOKEN); the X API is paid and x.com pages need a login, which this lane never uses"
+  },
+  "reddit": {
+    "label": "S2 Reddit (public JSON, one request per subreddit per poll)",
+    "enabled": true,
+    "subreddits": ["IndianStockMarket", "IndiaInvestments", "DalalStreetTalks"],
+    "limit": 50,
+    "oauthClientIdEnv": "REDDIT_CLIENT_ID",
+    "oauthClientSecretEnv": "REDDIT_CLIENT_SECRET",
+    "backoffMin": 60,
+    "retryAfterMaxMin": 240,
+    "blockedRunsToP5": 3
+  },
+  "youtube": {
+    "label": "S3 YouTube (Data API v3, uploads playlists: 1 quota unit per channel per poll)",
+    "enabled": true,
+    "keyEnv": "YOUTUBE_API_KEY",
+    "channelIds": [],
+    "maxResults": 10,
+    "na": "YouTube n/a - no YouTube Data API key configured (YOUTUBE_API_KEY); the lane never scrapes youtube.com"
+  },
+  "googleNews": {
+    "label": "S4 Google News RSS (public search feed, rotated per poll)",
+    "enabled": true,
+    "url": "https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en",
+    "queryTemplate": "\"{name}\" (stake OR deal OR order OR acquisition OR merger OR \"in talks\" OR sources OR reportedly OR exclusive OR likely OR probe OR fundraise) when:1d",
+    "queriesPerPoll": 6,
+    "priorityFirst": true,
+    "gapMs": 1500,
+    "terms": "Google states the feed is for rendering results in a personal feed reader for personal, non-commercial use; the lane is the owner's personal research tool and never republishes the items"
+  },
+  "googleTrends": {
+    "label": "Google Trends",
+    "enabled": false,
+    "na": "Trends n/a - Google Trends has no official public API; the lane does not scrape it"
+  },
+  "portals": {
+    "label": "S5 smaller business portals (public RSS)",
+    "enabled": true,
+    "reusePanelSources": ["bl-markets", "bl-companies"],
+    "reuseNote": "Hindu BusinessLine (markets, companies) is already read every 2 min by the News Panel (news-panel.js) - its rows are reused from data/news-panel/, never fetched twice",
+    "feeds": [
+      { "key": "bt-markets", "name": "Business Today Markets", "url": "https://www.businesstoday.in/rssfeeds/?id=225346", "domain": "businesstoday.in", "enabled": true },
+      { "key": "ndtv-profit", "name": "NDTV Profit", "url": "https://feeds.feedburner.com/ndtvprofit-latest", "domain": "ndtvprofit.com", "enabled": true },
+      { "key": "inc42", "name": "Inc42 (startups / new-age tech)", "url": "https://inc42.com/feed/", "domain": "inc42.com", "enabled": true },
+      { "key": "medianama", "name": "MediaNama (tech policy trade journal)", "url": "https://www.medianama.com/feed/", "domain": "medianama.com", "enabled": true },
+      { "key": "mercom", "name": "Mercom India (renewables trade journal)", "url": "https://www.mercomindia.com/feed", "domain": "mercomindia.com", "enabled": true },
+      { "key": "amarujala-biz", "name": "Amar Ujala Business (Hindi daily)", "url": "https://www.amarujala.com/rss/business.xml", "domain": "amarujala.com", "enabled": false, "why": "the feed exists (40 items, 10-10-2026) but its headlines are in Devanagari and the alias table has no Hindi names, so it would map nothing" }
+    ],
+    "notFound": [
+      { "name": "Financial Express", "tried": ["https://www.financialexpress.com/feed/ (HTTP 410)", "https://www.financialexpress.com/market/feed/ (redirects to an HTML page)"] },
+      { "name": "Zee Business", "tried": ["https://www.zeebiz.com/latest.xml/feed (HTTP 404)", "https://www.zeebiz.com/rss (an HTML page)"] },
+      { "name": "Deccan Herald Business", "tried": ["https://www.deccanherald.com/business/rss (HTTP 404)"] },
+      { "name": "Entrackr", "tried": ["https://entrackr.com/feed/ (HTTP 404)"] },
+      { "name": "Autocar Professional", "tried": ["https://www.autocarpro.in/rss (an HTML page, no items)"] }
+    ]
+  },
+  "telegram": {
+    "label": "S6 Telegram (public channels of recognised media, owner's own credentials)",
+    "enabled": false,
+    "keyEnv": ["TELEGRAM_API_ID", "TELEGRAM_API_HASH"],
+    "channels": [],
+    "na": "Telegram n/a - reading channels with the owner's own credentials needs an MTProto client library that is not installed; no credentials are read. (fast-news.js separately reads the owner's own public channel list via t.me/s pages - unchanged)"
+  },
+  "tiers": {
+    "tier1Domains": ["moneycontrol.com", "economictimes.indiatimes.com", "economictimes.com", "business-standard.com", "livemint.com", "reuters.com", "cnbctv18.com"],
+    "tier1PanelSources": ["et-markets", "et-stocks", "et-industry", "et-economy", "mint-markets", "mint-companies", "cnbc-market", "cnbc-business", "bs-markets", "bs-companies"],
+    "exchangePanelKinds": ["FILING", "RESULT", "INSIDER", "CORP ACTION", "DEAL"],
+    "companyReleasePanelKinds": ["GLOBAL"],
+    "companyReleaseRegex": "pr newswire|prnewswire|globenewswire|business wire|press release",
+    "socialDomains": ["facebook.com", "linkedin.com", "x.com", "twitter.com", "youtube.com", "instagram.com", "reddit.com", "t.me", "tradingview.com", "threads.net"],
+    "aggregatorDomains": ["msn.com", "yahoo.com", "news.google.com", "dailyhunt.in", "newsbreak.com"]
+  },
+  "detection": {
+    "windowMin": 60,
+    "minIndependent": 3,
+    "velocityX": 3,
+    "velocityMinMentions": 3,
+    "velocityMinIndependent": 2,
+    "baselineDays": 7,
+    "minBaselineDays": 3,
+    "baselineFloorPerHour": 0.25,
+    "publicLookbackH": 24,
+    "corroborateTiers": 2,
+    "expireH": 48,
+    "maxSymbolsPerPost": 2,
+    "buzzWords": "sources say|sources said|according to sources|people familiar|likely to|likely|in talks|set to|reportedly|exclusive|mulls|considering|plans to|in advanced talks|could announce|rumou?r",
+    "ambiguousWords": ["tata", "adani", "bajaj", "birla", "jindal", "jsw", "mahindra group", "reliance group", "hinduja", "murugappa", "godrej group", "hdfc group", "icici group"],
+    "aliasesExtra": {},
+    "aliasesExtraNote": "Hindi / Gujarati names: none present in the alias table (news-engine.js STOCKS is English only); add { \"SYMBOL\": [\"name\", ...] } here to extend",
+    "resultsRegex": "result|outcome of board meeting|board meeting outcome|financial results",
+    "clarificationRegex": "news verification|rumou?r verification|clarification.{0,20}news|clarification sought|clarification.{0,10}rumou?r|market rumou?r",
+    "denyWords": "denies|deny|denied|no such|not aware|speculative|baseless|unfounded|factually incorrect|no proposal|not under consideration|no decision has been taken|no discussions?|categorically",
+    "confirmWords": "confirms? that|we confirm|hereby confirm|in advanced talks|board (has )?approved|has approved|signed (a|an|the) (definitive|binding)"
+  },
+  "promo": {
+    "regex": "\\btips?\\b|\\btarget\\b|multibagger|multi-bagger|buy now|sell now|join (our|my|the)? ?(channel|group|telegram|whatsapp)|whatsapp|telegram\\.me|t\\.me/|paid group|premium group|vip group|\\bdm (me|for)\\b|call(s)? (now|today)|jackpot|sure ?shot|\\+91[\\s-]?\\d|\\b\\d{10}\\b|guaranteed (return|profit)",
+    "action": "flag"
+  },
+  "reliability": { "badgeMinN": 20, "muteMinN": 20, "muteBelowPct": 30, "z": 1.96 },
+  "strength": { "perIndependent": 1, "maxIndependentPts": 4, "maxVelocityPts": 3, "tiersBonus": 1, "maxReliabilityPts": 2 },
+  "preMove": { "pricePct": 2, "oiPct": 3 },
+  "retentionDays": 90,
+  "snippetMax": 200,
+  "keepUnmapped": 60,
+  "maxPostsPerItem": 60
+}

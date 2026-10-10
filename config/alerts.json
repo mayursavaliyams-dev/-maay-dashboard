@@ -177,6 +177,22 @@
     },
     "newsDiagramHealth": {
       "on": true
+    },
+    "buzzCorroborating": {
+      "on": true,
+      "minStrength": 7
+    },
+    "buzzConfirmed": {
+      "on": true
+    },
+    "buzzDenied": {
+      "on": true
+    },
+    "buzzPreMove": {
+      "on": true
+    },
+    "buzzHealth": {
+      "on": true
     }
   }
 }

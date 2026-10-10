@@ -169,6 +169,22 @@ const RULES = [
     uses: 'data/news-report/diagram-events-<day>.jsonl (types "feed", "builder")',
     note: 'critical (delivered): a source BLOCKED blockedRunsToBackoff runs in a row (the builder then reads it every backoffMin, config/news-diagram.json), or the builder threw',
     defaults: {} },
+  // 10-10-2026 — the Early Buzz Lane (buzz-lane.js, docs/221). UNVERIFIED until CONFIRMED; never a side. Input:
+  // data/buzz/events-<day>.jsonl, read incrementally; each event names its buzz item.
+  { id: 'buzzCorroborating', n: 30, p: 'P4', name: '[BUZZ][UNVERIFIED] buzz CORROBORATING with strength ≥ 7', family: 'buzz', wired: 'LIVE',
+    uses: 'data/buzz/events-<day>.jsonl (type "corroborating", written by the buzz lane)',
+    note: 'info only: "STOCK — type — n sources in m min — CORROBORATING — not confirmed"; once per item. UNVERIFIED — no score, no side',
+    defaults: { minStrength: 7 } },
+  { id: 'buzzConfirmed', n: 31, p: 'P2', name: 'Buzz CONFIRMED (filing / company release / tier-1 newspaper) — first buzz NN min earlier', family: 'buzzconf', wired: 'LIVE',
+    uses: 'data/buzz/events-<day>.jsonl (type "confirmed")',
+    note: 'the normal news alert shape with "first buzz NN min earlier"; the score stays news-speed\'s fixed rule. DESCRIPTIVE — news does not predict the move (measured 3 of 187)',
+    defaults: {} },
+  { id: 'buzzDenied', n: 32, p: 'P4', name: 'Buzz DENIED (NSE News / Rumour Verification clarification)', family: 'buzzden', wired: 'LIVE',
+    uses: 'data/buzz/events-<day>.jsonl (type "denied")', note: 'info only, with the clarification link', defaults: {} },
+  { id: 'buzzPreMove', n: 33, p: 'P4', name: 'Market moved before public news (price ≥ 2% / OI ≥ 3% since the first buzz)', family: 'buzzmove', wired: 'LIVE',
+    uses: 'data/buzz/events-<day>.jsonl (type "premove"; thresholds config/buzz-sources.json preMove)', note: 'info only, once per item; the buzz is still UNVERIFIED', defaults: {} },
+  { id: 'buzzHealth', n: 34, p: 'P5', name: 'Buzz source BLOCKED (e.g. Reddit 403 / 429) — backed off', family: 'buzzhealth', wired: 'LIVE',
+    uses: 'data/buzz/events-<day>.jsonl (type "health")', note: 'logged: a public source refused blockedRunsToP5 polls in a row; the lane backs off (Retry-After honoured)', defaults: {} },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };
@@ -435,6 +451,7 @@ class AlertsEngine {
       emaCards: D.emaCards || null,
       newsPanel: D.newsPanel || dataPath('news-panel', 'NEWS_PANEL_DIR'),
       newsReport: D.newsReport || dataPath('news-report', 'NEWS_REPORT_DIR'),
+      buzz: D.buzz || dataPath('buzz', 'BUZZ_DIR'),
       boardMeetings: D.boardMeetings || path.join(__dirname, 'bt-data', 'board-meetings.json'),
       ledgers: D.ledgers || ['gamma-blast-trades.json', 'gamma-blast-v2-trades.json', 'buylow-trades.json', 'trend-ride-trades.json', 'ai-agents-trades.json']
         .map((f) => dataPath(f, 'ALERTS_LEDGER_' + f.replace(/\W+/g, '_').toUpperCase())),
@@ -508,7 +525,7 @@ class AlertsEngine {
     this.hist = { chain: {}, oiU: new Map(), ivLeg: new Map(), trend: {}, squeezeBar: {}, lastHealth: {}, refusals: null, disconnect: null };
     this.mkt = { stock: null, index: null };
     this.done = { digest: false, summary: false, table: false };
-    this._cardsOff = 0; this._newsOff = 0; this._cards = []; this._news = []; this._ndOff = 0; this.hist.ndCool = new Map();
+    this._cardsOff = 0; this._newsOff = 0; this._cards = []; this._news = []; this._ndOff = 0; this.hist.ndCool = new Map(); this._bzOff = 0;
     if (!day) return;
     for (const a of this.readLog(day)) {
       this.alerts.push(a);
@@ -728,6 +745,8 @@ class AlertsEngine {
     ctx.news = N.rows; this._in('newsPanel', N.ok, { newRows: N.rows.length });
     const ND = this.readJsonlTail(path.join(this.dirs.newsReport, `diagram-events-${day}.jsonl`), '_ndOff');
     ctx.newsDiagram = ND.rows; this._in('newsDiagram', true, ND.ok ? { newEvents: ND.rows.length } : { note: 'no news diagram events today yet' });
+    const BZ = this.readJsonlTail(path.join(this.dirs.buzz, `events-${day}.jsonl`), '_bzOff');
+    ctx.buzz = BZ.rows; this._in('buzz', true, BZ.ok ? { newEvents: BZ.rows.length } : { note: 'no buzz lane events today yet' });
     if (!this._banAt || t - this._banAt > 30 * 60e3) { this._banAt = t; try { const fn = this.deps.banList || (() => require('./nse-sources').banList()); this._ban = await fn(); this._in('banList', !!(this._ban && this._ban.ok), this._ban && this._ban.ok ? { tradeDate: this._ban.tradeDate } : { error: this._ban && this._ban.error }); } catch (e) { this._in('banList', false, { error: e.message }); } }
     ctx.ban = this._ban || null;
     if (m >= 8 * 60 + 55 && m <= CLOSE + 20) {
@@ -831,6 +850,7 @@ class AlertsEngine {
     }
     add(this.evNews(ctx));
     add(this.evNewsDiagram(ctx));
+    add(this.evBuzz(ctx));
     add(this.evBan(ctx));
     add(this.evSystem(ctx));
     /* rule 7's forward scorecard: prices 15/30/60 min after each detection and at the close */
@@ -1324,6 +1344,37 @@ class AlertsEngine {
         out.push({ rule: 'newsDiagramHealth', title: what, subject: e.type === 'feed' ? `news feed ${e.source}` : 'news diagram builder', critical: true, onceKey: `ndh|${e.type}|${e.source || ''}|${e.at}`,
           fields: { extra2: [String(e.error || '').slice(0, 160), e.type === 'feed' ? `read every ${e.backoffMin} min until it recovers` : ''].filter(Boolean) },
           gu: e.type === 'feed' ? `ન્યૂઝ સ્ત્રોત ${e.name || e.source} સતત બ્લૉક છે — ${e.backoffMin} મિનિટે એક વાર વાંચીશું.` : 'ન્યૂઝ ડાયાગ્રામ બિલ્ડરમાં ભૂલ.' });
+      }
+    }
+    return out;
+  }
+
+  /* 30-34 — the Early Buzz Lane's events (buzz-lane.js, docs/221). UNVERIFIED until CONFIRMED; never a side. */
+  evBuzz(ctx) {
+    const R = this.cfg.rules, out = [];
+    const UNV = 'UNVERIFIED — public niche / social talk, not in any filing or tier-1 newspaper; no score, no side';
+    for (const e of ctx.buzz || []) {
+      if (!e || !e.type) continue;
+      const sym = e.symbol ? String(e.symbol).toUpperCase() : null;
+      const tag = sym && INDICES.has(sym) ? 'INDEX' : 'STOCK';
+      if (e.type === 'corroborating' && R.buzzCorroborating && R.buzzCorroborating.on && sym && isNum(Number(e.strength)) && Number(e.strength) >= R.buzzCorroborating.minStrength) {
+        out.push({ rule: 'buzzCorroborating', title: `[BUZZ][UNVERIFIED] ${sym} — ${e.eventType || 'OTHER'} — ${e.independent} sources in ${e.spanMin ?? '?'} min — CORROBORATING — not confirmed`, subject: sym, tag, onceKey: `bzc|${e.itemId}`,
+          fields: { score: `strength ${e.strength}/10 (buzz)`, side: 'WAIT', extra2: [`tiers: ${(e.tiers || []).join(', ')}`, `expected ${e.expected || '±'} (direction only)`], extra3: [UNV] },
+          gu: `${sym}: ચર્ચા (અપ્રમાણિત) — ${e.independent} સ્ત્રોત. ફાઇલિંગ કે મોટા અખબારમાં હજુ નથી — માત્ર માહિતી.` });
+      } else if (e.type === 'confirmed' && R.buzzConfirmed && R.buzzConfirmed.on && sym) {
+        const lead = isNum(Number(e.leadMin)) ? `first buzz ${e.leadMin} min earlier` : 'first buzz time unknown';
+        out.push({ rule: 'buzzConfirmed', title: `News confirmed: ${e.eventType || ''} — ${lead}${e.early ? ' · raw NSE filing before newspapers' : ''}`.trim(), subject: sym, tag, onceKey: `bzk|${e.itemId}`, chart: chartLink({ sym, tf: 5, at: Number(e.at) || ctx.t }),
+          fields: { side: 'WAIT', extra2: [String(e.title || '').slice(0, 160), `${e.kind || ''}${isNum(Number(e.pricePct)) ? ` · price ${e.pricePct}% since buzz` : ''}${isNum(Number(e.oiPct)) ? ` · OI ${e.oiPct}%` : ''}`], extra3: [e.source || '', e.link || '', 'DESCRIPTIVE — news does not predict the move (measured 3 of 187); the score stays the fixed news rule'].filter(Boolean) },
+          gu: `${sym}: ચર્ચા હવે સાબિત (${e.kind || ''}) — પહેલી ચર્ચા ${isNum(Number(e.leadMin)) ? e.leadMin + ' મિનિટ' : '?'} પહેલાં. માત્ર માહિતી.` });
+      } else if (e.type === 'denied' && R.buzzDenied && R.buzzDenied.on && sym) {
+        out.push({ rule: 'buzzDenied', title: `Buzz DENIED: ${e.eventType || ''} — clarification filed`.trim(), subject: sym, tag, onceKey: `bzd|${e.itemId}`,
+          fields: { extra2: [String(e.basis || '').slice(0, 160)], extra3: [e.source || '', e.link || ''].filter(Boolean) }, gu: `${sym}: ચર્ચાને કંપનીએ નકારી / સ્પષ્ટતા આપી.` });
+      } else if (e.type === 'premove' && R.buzzPreMove && R.buzzPreMove.on && sym) {
+        out.push({ rule: 'buzzPreMove', title: `Market moved before public news (price ${isNum(Number(e.pricePct)) ? e.pricePct + '%' : 'n/a'} · OI ${isNum(Number(e.oiPct)) ? e.oiPct + '%' : 'n/a'} since first buzz)`, subject: sym, tag, onceKey: `bzm|${e.itemId}`, chart: chartLink({ sym, tf: 5, at: Number(e.at) || ctx.t }),
+          fields: { side: 'WAIT', extra2: [`${e.eventType || ''} buzz — ${e.state || ''}`], extra3: [UNV] }, gu: `${sym}: જાહેર સમાચાર પહેલાં ભાવ / OI હલ્યા — ચર્ચા હજુ અપ્રમાણિત.` });
+      } else if (e.type === 'health' && R.buzzHealth && R.buzzHealth.on) {
+        out.push({ rule: 'buzzHealth', title: `${e.name || e.source} BLOCKED ${e.runs} polls in a row — backed off`, subject: `buzz source ${e.source}`, onceKey: `bzh|${e.source}|${e.at}`,
+          fields: { extra2: [String(e.error || '').slice(0, 160)] }, gu: `બઝ સ્ત્રોત ${e.source} બ્લૉક છે — થોડો સમય રોકાઈને ફરી વાંચીશું.` });
       }
     }
     return out;

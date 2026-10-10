@@ -109,7 +109,7 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(!r2.ok && r2.errors.join().includes('dedupeMin is set by config/option-system.json alerts.dedupe_min'), 'a key option-system owns is refused here with where to change it (docs/206 §5)');
   ok(E.cfg.dedupeMin === 15 && E.cfg.channels.telegram === false && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 31 && E.settings().ruleCount === RULES.length,
     'option-system wins: dedupe 15, telegram off, daily loss ₹10,000 (owner); settings() lists the 31 applied values and the real rule count');
-  ok(RULES.length === 29 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220)');
+  ok(RULES.length === 34 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221)');
   ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
 }
@@ -379,9 +379,30 @@ async function systemAndSummary() {
     ok(fired(again, 'newsDiagramScore').length === 0, 'rule 27: the same item id never alerts twice (after the cooldown too)');
   }
 
+  // 30-34 — the early buzz lane's events (buzz-lane.js, docs/221): UNVERIFIED until CONFIRMED, never a side
+  {
+    const E6 = engine();
+    const bz = [
+      { type: 'corroborating', at: T(11, 5), itemId: 'bz-ABC-1', symbol: 'ABC', eventType: 'M&A / STAKE', strength: 8, independent: 4, spanMin: 35, tiers: ['social', 'web'], expected: '+' },
+      { type: 'corroborating', at: T(11, 5), itemId: 'bz-DEF-1', symbol: 'DEF', eventType: 'ORDER / DEAL', strength: 6, independent: 3, spanMin: 20, tiers: ['social', 'web'] },
+      { type: 'confirmed', at: T(11, 6), itemId: 'bz-GHI-1', symbol: 'GHI', eventType: 'ORDER / DEAL', leadMin: 47, kind: 'EXCHANGE FILING', link: 'https://x/g.pdf', source: 'NSE announcements (RSS)', title: 'Bagging of orders', early: true },
+      { type: 'denied', at: T(11, 6), itemId: 'bz-JKL-1', symbol: 'JKL', eventType: 'M&A / STAKE', link: 'https://x/j.pdf', basis: 'the clarification text denies it' },
+      { type: 'premove', at: T(11, 7), itemId: 'bz-ABC-1', symbol: 'ABC', eventType: 'M&A / STAKE', pricePct: 2.4, oiPct: null, state: 'CORROBORATING' },
+      { type: 'health', at: T(11, 7), source: 'reddit', name: 'S2 Reddit', status: 'BLOCKED', runs: 3, error: 'HTTP 403 (r/IndianStockMarket)' },
+    ];
+    const L6 = note(fire(E6, ctxAt(E6, T(11, 7), { buzz: bz })));
+    const c6 = fired(L6, 'buzzCorroborating');
+    ok(c6.length === 1 && c6[0].priority === 'P4' && c6[0].title.includes('[BUZZ][UNVERIFIED] ABC — M&A / STAKE — 4 sources in 35 min — CORROBORATING — not confirmed') && c6[0].fields.side === 'WAIT',
+      'rule 30: CORROBORATING at strength 8 is a P4 "[BUZZ][UNVERIFIED] … not confirmed", side WAIT; DEF at strength 6 does not fire');
+    ok(fired(L6, 'buzzConfirmed').length === 1 && /first buzz 47 min earlier/.test(fired(L6, 'buzzConfirmed')[0].title) && fired(L6, 'buzzConfirmed')[0].priority === 'P2', 'rule 31: CONFIRMED is the normal news alert with "first buzz 47 min earlier"');
+    ok(fired(L6, 'buzzDenied').length === 1 && fired(L6, 'buzzDenied')[0].priority === 'P4', 'rule 32: DENIED is P4');
+    ok(fired(L6, 'buzzPreMove').length === 1 && /moved before public news/.test(fired(L6, 'buzzPreMove')[0].title), 'rule 33: price 2.4% before confirmation is a P4 "market moved before public news"');
+    ok(fired(L6, 'buzzHealth').length === 1 && fired(L6, 'buzzHealth')[0].priority === 'P5', 'rule 34: a buzz source BLOCKED 3 polls in a row is P5');
+  }
+
   const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);
   const missing = wired.filter((id) => !firedRules.has(id));
-  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 29; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
+  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 34; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
 
   // the 15:45 summary: outcomes from the minute record
   const E3 = engine();
@@ -402,7 +423,7 @@ async function systemAndSummary() {
   const base = `http://127.0.0.1:${srv.address().port}`;
   const j = (u, o) => fetch(base + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
   const st = await j('/api/alerts-engine/settings');
-  ok(st.s === 200 && st.j.rules.length === 29 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 29 types with their wiring (rule 7 PARTIAL, on)');
+  ok(st.s === 200 && st.j.rules.length === 34 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 34 types with their wiring (rule 7 PARTIAL, on)');
   const bad = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prob: { minN: 5 } }) });
   ok(bad.s === 400 && /minN/.test(bad.j.errors.join()), 'POST /settings refuses an invalid edit with the reason');
   /* quiet is owned by config/option-system.json (alerts.quiet_mode_p1_only) since 2026-10-09: an edit of it here is
