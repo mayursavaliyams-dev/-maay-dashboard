@@ -109,7 +109,7 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(!r2.ok && r2.errors.join().includes('dedupeMin is set by config/option-system.json alerts.dedupe_min'), 'a key option-system owns is refused here with where to change it (docs/206 §5)');
   ok(E.cfg.dedupeMin === 15 && E.cfg.channels.telegram === false && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 31 && E.settings().ruleCount === RULES.length,
     'option-system wins: dedupe 15, telegram off, daily loss ₹10,000 (owner); settings() lists the 31 applied values and the real rule count');
-  ok(RULES.length === 26 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207)');
+  ok(RULES.length === 29 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220)');
   ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
 }
@@ -359,9 +359,29 @@ async function systemAndSummary() {
   const ctx = ctxAt(E2, T(10, 10)); ctx.stock = E2.readStockMinutes(D); ctx.stock.coverage = 0.8;
   ok(fired(note(fire(E2, ctx)), 'rateLimit').some((a) => /Missing data 20%/.test(a.title) && a.critical), 'rule 24: 20% of the universe without a price is critical');
 
+  // 27, 28, 29 — the live news diagram's events (news-diagram.js, docs/220)
+  {
+    const E5 = engine();
+    const ev = [
+      { type: 'score', at: T(11, 0), symbol: 'ABC', score: 8, prevScore: 6, side: 'CALL', sign: '+', itemId: 'nse-ann|abc1', title: 'Order win', source: 'NSE announcements (RSS)', link: 'https://x/a.pdf', rawFiling: true },
+      { type: 'score', at: T(11, 0), symbol: 'ABC', score: 9, prevScore: 8, side: 'CALL', sign: '+', itemId: 'et|abc2', title: 'ABC order covered', source: 'ET Markets', link: 'https://x/b', rawFiling: false },
+      { type: 'score', at: T(11, 0), symbol: 'DEF', score: 6, side: 'WAIT', itemId: 'm|def', title: 'small', source: 'Mint' },
+      { type: 'flip', at: T(11, 0), symbol: 'GHI', from: 'WAIT', to: 'PUT', score: 7, prevScore: 5, reason: '+1 new: GHI downgrade', itemId: 'x|ghi', link: 'https://x/g' },
+      { type: 'feed', at: T(11, 0), source: 'nse-ann', name: 'NSE announcements (RSS)', status: 'BLOCKED', runs: 3, error: 'HTTP 403', backoffMin: 15 },
+    ];
+    const L5 = note(fire(E5, ctxAt(E5, T(11, 0), { newsDiagram: ev })));
+    const sc = fired(L5, 'newsDiagramScore');
+    ok(sc.length === 1 && sc[0].priority === 'P1' && sc[0].subject === 'ABC' && /6→8/.test(sc[0].title) && /DESCRIPTIVE/.test(sc[0].text),
+      'rule 27: a raw NSE filing taking ABC to 8 is P1 (not yet in newspapers), "6→8", marked DESCRIPTIVE; the second ABC item inside the 15-min cooldown and DEF at 6 do not fire');
+    ok(fired(L5, 'newsDiagramFlip').length === 1 && /WAIT → PUT/.test(fired(L5, 'newsDiagramFlip')[0].title), 'rule 28: a side flip WAIT → PUT is alerted with its reason');
+    ok(fired(L5, 'newsDiagramHealth').length === 1 && fired(L5, 'newsDiagramHealth')[0].critical && fired(L5, 'newsDiagramHealth')[0].priority === 'P5', 'rule 29: a feed BLOCKED 3 runs in a row is a critical P5');
+    const again = note(fire(E5, ctxAt(E5, T(11, 20), { newsDiagram: [ev[0]] })));
+    ok(fired(again, 'newsDiagramScore').length === 0, 'rule 27: the same item id never alerts twice (after the cooldown too)');
+  }
+
   const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);
   const missing = wired.filter((id) => !firedRules.has(id));
-  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 26; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
+  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 29; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
 
   // the 15:45 summary: outcomes from the minute record
   const E3 = engine();
@@ -382,7 +402,7 @@ async function systemAndSummary() {
   const base = `http://127.0.0.1:${srv.address().port}`;
   const j = (u, o) => fetch(base + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
   const st = await j('/api/alerts-engine/settings');
-  ok(st.s === 200 && st.j.rules.length === 26 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 26 types with their wiring (rule 7 PARTIAL, on)');
+  ok(st.s === 200 && st.j.rules.length === 29 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 29 types with their wiring (rule 7 PARTIAL, on)');
   const bad = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prob: { minN: 5 } }) });
   ok(bad.s === 400 && /minN/.test(bad.j.errors.join()), 'POST /settings refuses an invalid edit with the reason');
   /* quiet is owned by config/option-system.json (alerts.quiet_mode_p1_only) since 2026-10-09: an edit of it here is

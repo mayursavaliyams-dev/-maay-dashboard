@@ -1,0 +1,25 @@
+{
+ "enabled_families": [],
+ "decidedAt": "2026-10-10T13:34:02.207Z",
+ "source": "bt-data/phase4/result-2026-10-10.json (docs/218)",
+ "rule": "PAPER ON = out-of-sample PF after costs ≥ 1.3 AND n ≥ 30 AND beats B0 (PF and ₹/trade) AND ≥ 30 underlying-days; else INFO ONLY",
+ "note": "config/option-system.json has no alerts.enabled_families key and its validator refuses unknown keys — adding it there needs the owner.",
+ "families": {
+  "F1": "INFO ONLY",
+  "F1-OTM1": "BREAKDOWN (decision on F1 ATM)",
+  "F2": "INFO ONLY",
+  "F3": "INFO ONLY",
+  "F4.1": "INFO ONLY",
+  "F4.2": "INFO ONLY",
+  "F4.3": "INFO ONLY",
+  "F4.4": "INFO ONLY",
+  "F4.5": "INFO ONLY",
+  "F4.6": "INFO ONLY",
+  "F4.7": "INFO ONLY",
+  "F4.8": "INFO ONLY",
+  "F4.9": "INFO ONLY",
+  "F5": "INFO ONLY",
+  "F7": "MEASURE ONLY",
+  "F6": "PENDING (not built)"
+ }
+}

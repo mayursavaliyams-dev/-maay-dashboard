@@ -162,6 +162,41 @@ function create(deps = {}) {
       telegramPosts: fastOf(day).filter((r) => r.kind === 'telegram').length, pasted: fastOf(day).filter((r) => r.kind === 'tip').length };
   }
 
+  /* ── one News Panel row → one report item (the ONE copy of the rule; the 05:40 report and the live news
+     diagram, news-diagram.js, both call it — 10-10-2026). Returns { syms (≤ 6), it } or null when the row is
+     not report material: a copy, a flagged / law-firm / list story, a filing that is not a catalyst, a running
+     price page. The time is the publish time when it is believable (≤ seen + 60 s), else our seen time.
+     Telegram / global rows are skipped (the report reads them from their own modules) unless opts.all, which
+     the diagram uses because it reads ONLY the panel's file: global origin naming a stock 6, your source 4. ── */
+  const P_BASE = { RESULT: 6, DEAL: 5, INSIDER: 4, 'CORP ACTION': 4 };
+  function panelItem(x, DT, opts = {}) {
+    if (!x || x.duplicateOf || (x.flags || []).length) return null;
+    if ((x.kind === 'YOUR SOURCE' || x.kind === 'GLOBAL') && !opts.all) return null;
+    /* rows written before the panel's 03-10 noise rules carry no flags: the same rules are applied here */
+    if (LAW_FIRM.test(`${x.title} ${x.text || ''}`) || (x.kind === 'MEDIA' && LIST_STORY.test(x.title))) return null;
+    const t = isNum(x.at) && isNum(x.seen) && x.at <= x.seen + 60e3 ? x.at : x.seen;
+    if (!isNum(t)) return null;
+    let base, title = x.title, stage = 'ORIGIN', kind = x.kind, syms = x.symbols || [];
+    if (x.kind === 'FILING') {
+      const c = classify(x.category); if (c.verdict === 'NOT_A_CATALYST' || c.verdict === 'UNREADABLE') return null;
+      base = c.verdict === 'MAPPED' ? 6 : 4; kind = c.type || c.verdict;
+      title = `${x.category || 'Filing'}: ${String(x.text || x.title).replace(/\s+/g, ' ').slice(0, 220)}`;
+    } else if (x.kind === 'MEDIA') {
+      const inTitle = new Set(titleStocks(x.title)); syms = syms.filter((y) => inTitle.has(y));
+      if (inTitle.size >= MANY) return null;                                                             // a headline naming 3+ stocks is a list story
+      if (/share price live updates|live updates:/i.test(String(x.title))) return null;
+      base = 4; stage = 'MEDIA'; kind = null;
+    } else if (x.kind === 'REGULATOR') base = x.base || 5;
+    else if (x.kind === 'GLOBAL') { base = 6; kind = 'GLOBAL'; }
+    else if (x.kind === 'YOUR SOURCE') { base = 4; stage = 'YOUR SOURCE'; title = String(x.title || '').replace(/\s+/g, ' ').slice(0, 220); }
+    else base = P_BASE[x.kind] || x.base || 4;
+    const dt = DT ? DT.get(x.id) : null;
+    const detail = dt ? { status: dt.status, chars: dt.chars || 0, how: dt.how || null, note: dt.note || dt.error || null, text: String(dt.text || '').slice(0, DETAIL_CHARS) } : null;
+    return { syms: syms.slice(0, 6), it: { stage, source: x.srcName, at: t, seen: x.seen, title, link: x.link || null, base, kind, sign: x.kind === 'DEAL' ? x.sign : undefined, detail, id: x.id, src: x.src } };
+  }
+  /** the report's "same story" keys for one item: its headline (80 chars, letters and digits) and its PDF / page */
+  const itemKeys = (it) => [String(it.title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80), it.link ? 'L|' + it.link : null].filter(Boolean);
+
   /* ── 3. the morning report: every F&O stock with news since the previous 06:00 ── */
   function scoreOf(items) {
     const text = items.map((x) => x.title).join(' . '), s = sentiment(text);
@@ -189,35 +224,16 @@ function create(deps = {}) {
     const add = (sym, it, from) => {
       if (fo.size && !fo.has(sym)) return false; if (!by.has(sym)) by.set(sym, { list: [], keys: new Set() });
       /* the same story twice (two feeds, two files, the panel and the 60 s logger) counts once: same headline, or same PDF / page */
-      const b = by.get(sym), keys = [String(it.title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80), it.link ? 'L|' + it.link : null].filter(Boolean);
+      const b = by.get(sym), keys = itemKeys(it);
       if (keys.some((k) => b.keys.has(k))) return false; keys.forEach((k) => b.keys.add(k)); b.list.push(it); if (from) used[from]++; if (it.detail && it.detail.text) used.withText++; return true;
     };
     const days = []; for (let d = ymd(from); d <= day; d = plusDays(d, 1)) days.push(d);
     /* 0. the News Panel first — it has the complete NSE list and the full text. Its Telegram / global rows
        are skipped here (read below from their own modules), and so are law-firm ads, list stories and copies. */
     const DT = detailsOf(days);
-    const P_BASE = { RESULT: 6, DEAL: 5, INSIDER: 4, 'CORP ACTION': 4 };
     for (const d of days) for (const x of panelOf(d)) {
-      if (x.duplicateOf || (x.flags || []).length || x.kind === 'YOUR SOURCE' || x.kind === 'GLOBAL') continue;
-      /* rows written before the panel's 03-10 noise rules carry no flags: the same rules are applied here */
-      if (LAW_FIRM.test(`${x.title} ${x.text || ''}`) || (x.kind === 'MEDIA' && LIST_STORY.test(x.title))) continue;
-      const t = isNum(x.at) && isNum(x.seen) && x.at <= x.seen + 60e3 ? x.at : x.seen;
-      if (!isNum(t) || t < from || t > to) continue;
-      let base, title = x.title, stage = 'ORIGIN', kind = x.kind, syms = x.symbols || [];
-      if (x.kind === 'FILING') {
-        const c = classify(x.category); if (c.verdict === 'NOT_A_CATALYST' || c.verdict === 'UNREADABLE') continue;
-        base = c.verdict === 'MAPPED' ? 6 : 4; kind = c.type || c.verdict;
-        title = `${x.category || 'Filing'}: ${String(x.text || x.title).replace(/\s+/g, ' ').slice(0, 220)}`;
-      } else if (x.kind === 'MEDIA') {
-        const inTitle = new Set(titleStocks(x.title)); syms = syms.filter((y) => inTitle.has(y));
-        if (inTitle.size >= MANY) continue;                                                              // a headline naming 3+ stocks is a list story
-        if (/share price live updates|live updates:/i.test(String(x.title))) continue;
-        base = 4; stage = 'MEDIA'; kind = null;
-      } else if (x.kind === 'REGULATOR') base = x.base || 5;
-      else base = P_BASE[x.kind] || x.base || 4;
-      const dt = DT.get(x.id);
-      const detail = dt ? { status: dt.status, chars: dt.chars || 0, how: dt.how || null, note: dt.note || dt.error || null, text: String(dt.text || '').slice(0, DETAIL_CHARS) } : null;
-      for (const s of syms.slice(0, 6)) add(s, { stage, source: x.srcName, at: t, seen: x.seen, title, link: x.link || null, base, kind, sign: x.kind === 'DEAL' ? x.sign : undefined, detail }, 'panel');
+      const p = panelItem(x, DT); if (!p || p.it.at < from || p.it.at > to) continue;
+      for (const s of p.syms) add(s, p.it, 'panel');
     }
     for (const d of days) for (const f of filingsOf(d)) {
       if (!isNum(f.at) || f.at < from || f.at > to) continue;
@@ -292,7 +308,7 @@ function create(deps = {}) {
       reportDays: reportDays(), lastError: S.lastError,
       note: 'Times are measured: the source\'s own publish time against the moment this bot first saw the item. Paid terminals and social media are not read.' };
   }
-  return { tick, measure, trails, leads, buildReport, detailsOf, reportOf, reportDays, view, S, CHAIN, reportDir };
+  return { tick, measure, trails, leads, buildReport, detailsOf, reportOf, reportDays, view, S, CHAIN, reportDir, panelItem, itemKeys, scoreOf, reportHtml };
 }
 
 function mount(app, deps = {}) {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" role="img" aria-label="F1 same signals — OTM1 leg — out-of-sample equity, net ₹ (₹25,000 per trade)">
+<style>
+.bg{fill:#fcfcfb}.t{font:600 13px sans-serif;fill:#0b0b0b}.ax{font:11px sans-serif;fill:#52514e}.lab{font:11px sans-serif;fill:#0b0b0b}
+.grid{stroke:#e6e5e0;stroke-width:1}.zero{stroke:#8a8984;stroke-width:1}
+.fam{fill:none;stroke:#2a78d6;stroke-width:2;stroke-linejoin:round}.b0{fill:none;stroke:#eb6834;stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round}
+.hit{fill:transparent;stroke:none}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19}.t,.lab{fill:#ffffff}.ax{fill:#c3c2b7}.grid{stroke:#383835}.zero{stroke:#8a8984}.fam{stroke:#3987e5}.b0{stroke:#d95926}}
+</style>
+<rect width="100%" height="100%" class="bg"/>
+<text x="78" y="22" class="t">F1 same signals — OTM1 leg — out-of-sample equity, net ₹ (₹25,000 per trade)</text>
+<line x1="78" x2="640" y1="272.0" y2="272.0" class="grid"/><text x="70" y="276.0" text-anchor="end" class="ax">−₹1</text><line x1="78" x2="640" y1="156.0" y2="156.0" class="grid"/><text x="70" y="160.0" text-anchor="end" class="ax">₹0</text><line x1="78" x2="640" y1="40.0" y2="40.0" class="grid"/><text x="70" y="44.0" text-anchor="end" class="ax">₹1</text><line x1="78" x2="640" y1="156.0" y2="156.0" class="zero"/>
+
+<text x="380" y="160" text-anchor="middle" class="ax">fewer than 2 out-of-sample trades — no curve</text>
+
+
+<text x="78" y="306" class="ax">0 out-of-sample trades in time order →</text>
+<line x1="430" x2="454" y1="302" y2="302" class="fam"/><text x="460" y="306" class="lab">family, cumulative net ₹</text>
+<line x1="600" x2="624" y1="302" y2="302" class="b0"/><text x="630" y="306" class="lab">B0 luck (mean of 20)</text>
+</svg>

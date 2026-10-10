@@ -375,7 +375,10 @@ console.log('\nrollback');
     [path.join('tools', 'phase2-compare.js')]: 10, [path.join('test', 'phase2-compare.test.js')]: 3,
     'bt-candidate-hitrate.js': 3, [path.join('tools', 'phase4-family-table.js')]: 2,
     /* Monday readiness check (2026-10-09 evening): loads the scanner's config to validate it, read-only, never registers */
-    [path.join('tools', 'monday-preflight.js')]: 1 };
+    [path.join('tools', 'monday-preflight.js')]: 1,
+    /* Phase 4 real-premium backtest (docs/218, 2026-10-09 night): drives the scanner's own config / candles /
+       indicators / signals over historical 1-min bars (the bt-ema-scanner-12m.js replay) — read only, never registers */
+    'bt-phase4.js': 6 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

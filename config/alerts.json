@@ -165,6 +165,18 @@
     "rateLimit": {
       "on": true,
       "missingPct": 10
+    },
+    "newsDiagramScore": {
+      "on": true,
+      "minScore": 8,
+      "cooldownMin": 15
+    },
+    "newsDiagramFlip": {
+      "on": true,
+      "cooldownMin": 15
+    },
+    "newsDiagramHealth": {
+      "on": true
     }
   }
 }

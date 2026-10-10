@@ -154,6 +154,21 @@ const RULES = [
     uses: 'writing-flow.js (CSC / PSC rows) + ATR14 of the underlying\'s 5-min bars',
     note: 'CE (PE) OI down ≥ writing.oi_change_min_pct with the premium up ≥ writing.premium_change_min_pct, strike within oi.wall_near_atr × ATR of spot. DESCRIPTIVE — a short-covering reading is not a measured squeeze; forward outcome log, "unmeasured" until n ≥ 30',
     defaults: { minContracts: 20 } },
+  // 10-10-2026 — the live news diagram (news-diagram.js, docs/220). DESCRIPTIVE: news does not predict the move
+  // (measured: 3 of 187 big moves had an unscheduled leading cause in the news). Input: the builder's
+  // data/news-report/diagram-events-<day>.jsonl, read incrementally; each event names the item that caused it.
+  { id: 'newsDiagramScore', n: 27, p: 'P2', name: 'News update: a new item takes a stock to score ≥ 8', family: 'newsdiag', wired: 'LIVE',
+    uses: 'data/news-report/diagram-events-<day>.jsonl (type "score", written by the news diagram builder)',
+    note: 'P1 when the item is a raw NSE filing no newspaper has carried yet; cooldown cooldownMin per stock; deduped by item id. DESCRIPTIVE — context, not a signal (news led 3 of 187 big moves)',
+    defaults: { minScore: 8, cooldownMin: 15 } },
+  { id: 'newsDiagramFlip', n: 28, p: 'P2', name: 'News side flip (CALL / PUT / WAIT)', family: 'newsflip', wired: 'LIVE',
+    uses: 'data/news-report/diagram-events-<day>.jsonl (type "flip")',
+    note: 'the stock\'s news side changed after a new item (old → new, reason, source link); cooldown cooldownMin per stock. DESCRIPTIVE — the side is news-speed\'s fixed rule, not a forecast',
+    defaults: { cooldownMin: 15 } },
+  { id: 'newsDiagramHealth', n: 29, p: 'P5', name: 'News feed BLOCKED 3 runs in a row / news builder error', family: 'newshealth', wired: 'LIVE',
+    uses: 'data/news-report/diagram-events-<day>.jsonl (types "feed", "builder")',
+    note: 'critical (delivered): a source BLOCKED blockedRunsToBackoff runs in a row (the builder then reads it every backoffMin, config/news-diagram.json), or the builder threw',
+    defaults: {} },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };
@@ -419,6 +434,7 @@ class AlertsEngine {
          input simply reads as missing on the settings page */
       emaCards: D.emaCards || null,
       newsPanel: D.newsPanel || dataPath('news-panel', 'NEWS_PANEL_DIR'),
+      newsReport: D.newsReport || dataPath('news-report', 'NEWS_REPORT_DIR'),
       boardMeetings: D.boardMeetings || path.join(__dirname, 'bt-data', 'board-meetings.json'),
       ledgers: D.ledgers || ['gamma-blast-trades.json', 'gamma-blast-v2-trades.json', 'buylow-trades.json', 'trend-ride-trades.json', 'ai-agents-trades.json']
         .map((f) => dataPath(f, 'ALERTS_LEDGER_' + f.replace(/\W+/g, '_').toUpperCase())),
@@ -492,7 +508,7 @@ class AlertsEngine {
     this.hist = { chain: {}, oiU: new Map(), ivLeg: new Map(), trend: {}, squeezeBar: {}, lastHealth: {}, refusals: null, disconnect: null };
     this.mkt = { stock: null, index: null };
     this.done = { digest: false, summary: false, table: false };
-    this._cardsOff = 0; this._newsOff = 0; this._cards = []; this._news = [];
+    this._cardsOff = 0; this._newsOff = 0; this._cards = []; this._news = []; this._ndOff = 0; this.hist.ndCool = new Map();
     if (!day) return;
     for (const a of this.readLog(day)) {
       this.alerts.push(a);
@@ -710,6 +726,8 @@ class AlertsEngine {
     }
     const N = this.readJsonlTail(path.join(this.dirs.newsPanel, `${day}.jsonl`), '_newsOff');
     ctx.news = N.rows; this._in('newsPanel', N.ok, { newRows: N.rows.length });
+    const ND = this.readJsonlTail(path.join(this.dirs.newsReport, `diagram-events-${day}.jsonl`), '_ndOff');
+    ctx.newsDiagram = ND.rows; this._in('newsDiagram', true, ND.ok ? { newEvents: ND.rows.length } : { note: 'no news diagram events today yet' });
     if (!this._banAt || t - this._banAt > 30 * 60e3) { this._banAt = t; try { const fn = this.deps.banList || (() => require('./nse-sources').banList()); this._ban = await fn(); this._in('banList', !!(this._ban && this._ban.ok), this._ban && this._ban.ok ? { tradeDate: this._ban.tradeDate } : { error: this._ban && this._ban.error }); } catch (e) { this._in('banList', false, { error: e.message }); } }
     ctx.ban = this._ban || null;
     if (m >= 8 * 60 + 55 && m <= CLOSE + 20) {
@@ -812,6 +830,7 @@ class AlertsEngine {
       add(this.evWriting(ctx));
     }
     add(this.evNews(ctx));
+    add(this.evNewsDiagram(ctx));
     add(this.evBan(ctx));
     add(this.evSystem(ctx));
     /* rule 7's forward scorecard: prices 15/30/60 min after each detection and at the close */
@@ -1274,6 +1293,38 @@ class AlertsEngine {
         onceKey: `news|${x.id || x.link || x.title}`, chart: sym ? chartLink({ sym, tf: 5, at: Number(x.at) || ctx.t }) : null,
         fields: { score: `${x.score}/10 ${x.sign || ''}`, side: x.side || 'WAIT', extra3: [x.srcName || x.src || '', 'news does not predict the move (measured 3 of 187)'] },
         gu: `ન્યૂઝ સ્કોર ${x.score}/10 (${x.side || 'WAIT'}). ન્યૂઝથી દિશા સાબિત નથી — માત્ર માહિતી.` });
+    }
+    return out;
+  }
+
+  /* 27, 28, 29 — the live news diagram's events (news-diagram.js). DESCRIPTIVE: context, not a signal. */
+  evNewsDiagram(ctx) {
+    const R = this.cfg.rules, out = [];
+    const cool = this.hist.ndCool || (this.hist.ndCool = new Map());
+    const cooled = (key, min) => { const p = cool.get(key); return p !== undefined && ctx.t - p < min * 60e3; };
+    const DESC = 'DESCRIPTIVE — news does not predict the move (measured 3 of 187); context, not a signal';
+    for (const e of ctx.newsDiagram || []) {
+      if (!e || !e.type) continue;
+      const sym = e.symbol ? String(e.symbol).toUpperCase() : null;
+      if (e.type === 'score' && R.newsDiagramScore && R.newsDiagramScore.on && sym && isNum(Number(e.score)) && Number(e.score) >= R.newsDiagramScore.minScore) {
+        if (cooled('s|' + sym, R.newsDiagramScore.cooldownMin)) continue;
+        cool.set('s|' + sym, ctx.t);
+        out.push({ rule: 'newsDiagramScore', priority: e.rawFiling ? 'P1' : 'P2', title: `News update ${e.prevScore != null && e.prevScore !== e.score ? `${e.prevScore}→` : ''}${e.score}/10 ${e.side || ''}${e.rawFiling ? ' · raw NSE filing, not yet in newspapers' : ''}`.trim(),
+          subject: sym, tag: INDICES.has(sym) ? 'INDEX' : 'STOCK', onceKey: `nd|${e.itemId || e.link || e.title}`, chart: chartLink({ sym, tf: 5, at: Number(e.at) || ctx.t }),
+          fields: { score: `${e.score}/10 ${e.sign || ''}`, side: e.side || 'WAIT', extra2: [String(e.title || '').slice(0, 160)], extra3: [e.source || '', e.link || '', DESC].filter(Boolean) },
+          gu: `${sym}: નવા સમાચારથી સ્કોર ${e.score}/10 (${e.side || 'WAIT'}). ન્યૂઝ દિશા નથી બતાવતા (માપેલું 3/187) — માત્ર માહિતી.` });
+      } else if (e.type === 'flip' && R.newsDiagramFlip && R.newsDiagramFlip.on && sym) {
+        if (cooled('f|' + sym, R.newsDiagramFlip.cooldownMin)) continue;
+        cool.set('f|' + sym, ctx.t);
+        out.push({ rule: 'newsDiagramFlip', title: `News side ${e.from} → ${e.to}`, subject: sym, tag: INDICES.has(sym) ? 'INDEX' : 'STOCK', onceKey: `ndf|${sym}|${e.itemId || e.at}`, chart: chartLink({ sym, tf: 5, at: Number(e.at) || ctx.t }),
+          fields: { score: `${e.prevScore ?? '—'}→${e.score}/10`, side: e.to, extra2: [String(e.reason || '').slice(0, 160)], extra3: [e.source || '', e.link || '', DESC].filter(Boolean) },
+          gu: `${sym}: ન્યૂઝ બાજુ ${e.from} થી ${e.to} થઈ. માત્ર માહિતી, આગાહી નથી.` });
+      } else if ((e.type === 'feed' || e.type === 'builder') && R.newsDiagramHealth && R.newsDiagramHealth.on) {
+        const what = e.type === 'feed' ? `${e.name || e.source} BLOCKED ${e.runs} runs in a row` : 'news diagram builder error';
+        out.push({ rule: 'newsDiagramHealth', title: what, subject: e.type === 'feed' ? `news feed ${e.source}` : 'news diagram builder', critical: true, onceKey: `ndh|${e.type}|${e.source || ''}|${e.at}`,
+          fields: { extra2: [String(e.error || '').slice(0, 160), e.type === 'feed' ? `read every ${e.backoffMin} min until it recovers` : ''].filter(Boolean) },
+          gu: e.type === 'feed' ? `ન્યૂઝ સ્ત્રોત ${e.name || e.source} સતત બ્લૉક છે — ${e.backoffMin} મિનિટે એક વાર વાંચીશું.` : 'ન્યૂઝ ડાયાગ્રામ બિલ્ડરમાં ભૂલ.' });
+      }
     }
     return out;
   }

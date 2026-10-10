@@ -238,3 +238,6 @@ bt-data/midcpnifty-1min.json
 bt-data/index-1min-volume/
 bt-data/reversal-wf-*
 market-data/
+
+# phase 4 real-premium cache (~650 MB, re-fetchable via tools/phase4-fetch.js) and charts are outputs
+bt-data/phase4/

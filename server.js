@@ -14729,6 +14729,10 @@ catch (e) { console.error('[iv-oi-ema] mount failed:', e.message); }
 try { require('./stock-hl.mount.js').mount(app); console.log('[stock-hl] mounted — /stock-hl.html, /api/stock-hl, /api/stock-hl/days'); }
 catch (e) { console.error('[stock-hl] mount failed:', e.message); }
 /* <<< stock-hl mount <<< */
+/* >>> news-diagram mount (docs/220-NEWS-DIAGRAM-LIVE.md) — read only, no order code >>> */
+try { require('./news-diagram.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000) }); console.log('[news-diagram] mounted — /news-diagram.html, /api/news-diagram/*, /api/news-report/:day/diagram'); }
+catch (e) { console.error('[news-diagram] mount failed:', e.message); }
+/* <<< news-diagram mount <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (_) {} }

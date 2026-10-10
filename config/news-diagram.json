@@ -1,0 +1,31 @@
+{
+  "about": "Live news diagram builder (news-diagram.js, docs/220-NEWS-DIAGRAM-LIVE.md). Every number the builder and the page use lives here. Times are IST. The builder makes NO network request to NSE or a newspaper: it reads what the News Panel collectors (news-panel.js) already wrote to data/news-panel/<day>.jsonl, so the request rate to NSE is the collectors' own (one request per feed per cadence).",
+  "builderDays": "trading days + Saturdays (config/market-holidays.json; Sundays and exchange holidays are skipped)",
+  "rollAt": "15:30",
+  "finalAt": "21:00",
+  "fullBuildAt": "05:40",
+  "slots": [
+    { "from": "08:00", "to": "09:15", "everyMin": 5,  "groups": ["results", "nse", "media", "other"], "label": "pre-open: everything every 5 min" },
+    { "from": "09:15", "to": "15:30", "everyMin": 2,  "groups": ["results", "nse", "other"],          "label": "market: NSE feeds every 2 min" },
+    { "from": "09:15", "to": "15:30", "everyMin": 10, "groups": ["media"],                            "label": "market: newspapers every 10 min" },
+    { "from": "15:30", "to": "21:00", "everyMin": 10, "groups": ["results", "media"],                 "label": "evening: results + newspapers every 10 min" }
+  ],
+  "groups": {
+    "results": "NSE financial results (RSS) and NSE announcements whose category names a result or a board-meeting outcome",
+    "nse": "every other NSE feed: announcements, insider trading, corporate actions, bulk / block deals",
+    "media": "the 12 newspaper RSS feeds",
+    "other": "SEBI, RBI, global origins (SEC, PIB, wires), your Telegram / pasted items"
+  },
+  "resultsCategory": "result|outcome of board meeting|board meeting outcome",
+  "blockedRegex": "\\b(401|403|429)\\b|blocked|forbidden|captcha|access denied|too many requests",
+  "blockedRunsToBackoff": 3,
+  "backoffMin": 15,
+  "htmlEveryMin": 10,
+  "newBadgeMin": 30,
+  "staleOrangeMin": 15,
+  "staleRedMin": 30,
+  "pollSec": 60,
+  "maxItemsPerRow": 60,
+  "maxChanges": 300,
+  "maxHistoryPerRow": 200
+}
