@@ -469,6 +469,7 @@ function patch(patchObj, who, meta = {}) {
   const at = new Date().toISOString();
   const changed = pairs.filter(([k]) => JSON.stringify(getPath(cur, k)) !== JSON.stringify(getPath(next, k)))
     .map(([k]) => ({ key: k, old: getPath(cur, k), new: getPath(next, k) }));
+  if (meta && meta.dryRun === true) return { ok: true, dryRun: true, changed, at, wsEstimate: ws, ...(ws.over ? { wsWarning: wsMessage(ws) } : {}) };   // preview: nothing written, nothing logged
   if (!changed.length) { _cache = cur; _cacheFile = f; return { ok: true, changed: [], at, wsEstimate: ws }; }
   const before = fs.readFileSync(f, 'utf8');
   writeFileAtomicSync(f, JSON.stringify(next, null, 2) + '\n');
@@ -561,6 +562,11 @@ const BAD_WHO = /^settings page$/i;
 /** the request checks of the safe-Save API, in order. → null when fine, else { status, code, error } */
 function checkChangeRequest(body) {
   const b = isPlain(body) ? body : {};
+  if (b.dryRun === true) {   // preview for the confirm dialog: the server's own old → new + WS estimate, nothing written
+    if (!CHANGE_FILES.includes(b.file)) return { status: 400, code: 'VALIDATION', error: `file must be one of ${CHANGE_FILES.map((x) => `'${x}'`).join(', ')}`, errors: [`file: ${JSON.stringify(b.file)} is not a changeable config file`] };
+    if (!isPlain(b.patch) || !Object.keys(b.patch).length) return { status: 400, code: 'VALIDATION', error: 'patch must be a non-empty object { "section.key": value, ... }', errors: ['patch: missing or empty'] };
+    return null;
+  }
   const who = typeof b.who === 'string' ? b.who.trim() : '';
   if (who.length < 2 || who.length > 80 || BAD_WHO.test(who)) return { status: 400, code: 'WHO_REQUIRED', error: 'who is required: the name of the person making the change, typed (2-80 characters; "settings page" is refused)' };
   const reason = typeof b.reason === 'string' ? b.reason.trim() : '';
@@ -618,6 +624,11 @@ function mount(app, deps = {}) {
     const bad = checkChangeRequest(body);
     if (bad) { req.auditResult = bad.code; return res.status(bad.status).json({ ok: false, code: bad.code, error: bad.error, errors: bad.errors || [bad.error], auditId: req.auditId || null }); }
     try {
+      if (body.dryRun === true) {
+        const d = patch(body.patch, 'dry-run preview', { dryRun: true });
+        req.auditResult = 'DRY_RUN';
+        return res.json({ ok: true, dryRun: true, file: body.file, changed: d.changed, wsEstimate: d.wsEstimate, ...(d.wsWarning ? { wsWarning: d.wsWarning } : {}), auditId: req.auditId || null });
+      }
       const r = patch(body.patch, body.who.trim(), { reason: body.reason.trim(), auditId: req.auditId || null });
       req.auditChanges = r.changed; req.auditResult = r.changed.length ? 'OK' : 'NO_CHANGE';
       res.json({ ok: true, file: body.file, changed: r.changed, wsEstimate: r.wsEstimate, at: r.at, auditId: req.auditId || null, restart: RESTART });

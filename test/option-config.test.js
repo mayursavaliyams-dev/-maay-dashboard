@@ -270,6 +270,16 @@ console.log('\nthe disk audit + POST /api/config/change + GET /api/config/change
     ok(e5.status === 409 && e5.body.code === 'WS_BUDGET' && e5.body.wsEstimate.count === 5544 && /110\.9%/.test(e5.body.error), `±5 → 409 WS_BUDGET with the estimate: ${e5.body.error.slice(0, 120)}…`);
     ok(OC.changes().every((c) => c.key !== 'universe.stock_strikes_each_side' || c.who !== 'Mayur (test)'), 'no refused request reached the change log');
 
+    /* dryRun preview (S2 request 2026-10-11): the server's own old → new + WS estimate, nothing written or logged */
+    const logLen = OC.changes().length, fileBefore = fs.readFileSync(OC.fileOf ? OC.fileOf() : OC.describe().file, 'utf8');
+    const d1 = await post('/api/config/change', { file: 'option-system', patch: { 'ema.fast': 8 }, dryRun: true });
+    ok(d1.status === 200 && d1.body.dryRun === true && d1.body.changed.length === 1 && d1.body.changed[0].old === 9 && d1.body.changed[0].new === 8 && d1.body.wsEstimate.count === 3840,
+      'dryRun:true needs no who/reason/confirm and returns {dryRun, changed[old→new], wsEstimate}');
+    const d2 = await post('/api/config/change', { file: 'option-system', patch: { 'universe.stock_strikes_each_side': 5 }, dryRun: true });
+    ok(d2.status === 409 && d2.body.code === 'WS_BUDGET' && d2.body.wsEstimate.count === 5544, 'dryRun of ±5 → 409 WS_BUDGET with the server estimate');
+    ok((await post('/api/config/change', { file: 'option-system', patch: {}, dryRun: true })).body.code === 'VALIDATION', 'dryRun with an empty patch → 400 VALIDATION');
+    ok(OC.changes().length === logLen && fs.readFileSync(OC.fileOf ? OC.fileOf() : OC.describe().file, 'utf8') === fileBefore, 'a dry run writes nothing: file and change log unchanged');
+
     /* success: who + reason + auditId logged; cookie set when absent */
     const s = await post('/api/config/change', good);
     ok(s.status === 200 && s.body.ok && s.body.changed.length === 1 && s.body.changed[0].key === 'ema.fast' && s.body.changed[0].old === 9 && s.body.changed[0].new === 8

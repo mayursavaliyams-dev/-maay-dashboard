@@ -280,3 +280,7 @@ audited, logs `auditId`, and a WS refusal adds `code:'WS_BUDGET'` + `wsEstimate`
 ephemeral port: every error code, success logs who + reason + auditId, audit file with ip/userAgent/session, cookie set
 when absent and reused when sent, old route audited); `test/control-auth.test.js` 42 ✓ (§7 disk audit, no credential
 on disk); `test/config-guard.test.js` 41 ✓ (its logged change is now 3 → 2: ±6 is refused by the 90% rule).
+
+### 9.x dryRun preview (added 2026-10-11, UI session request)
+
+`POST /api/config/change {file, patch, dryRun:true}` returns `{ok, dryRun:true, file, changed:[{key,old,new}], wsEstimate, wsWarning?, auditId}` and writes nothing: no file write, no change-log row. It needs no `who`, `reason` or `confirm`, so the confirm dialog can show the server's own old to new values and WebSocket estimate before the person confirms. The same validation applies: 400 VALIDATION for a bad key or an empty patch, 409 WS_BUDGET (with `wsEstimate`) when the change would break the 90%-of-5,000 rule. The request is still audited by control-auth, with result `DRY_RUN`.
