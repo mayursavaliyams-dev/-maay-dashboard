@@ -204,6 +204,162 @@ console.log('\n§7 investing.com saved-page extractor');
   eq([dry2.ok, dry2.files[0].handMadeFixture, dry2.wrote], [true, true, null], 'dry run on the fixture: parsed, flagged hand-made, nothing written');
 }
 
+/* ── §10 board (docs/224 §9): score, time slot, quality, side gate, point in time ── */
+console.log('\n§10 board: fixed score, time slots, quality rule, side gate, point-in-time expected move');
+const BOARD_ROW_KEYS = ['sym', 'resultDate', 'weekday', 'reactionSession', 'timeSlot', 'timeSlotSource', 'status', 'verifyState', 'movedTo',
+  'expectedMoveX', 'expectedMoveN', 'expectedMoveBasis', 'expectedMoveStock', 'expectedMoveUniverse', 'expectedMoveWhy', 'score', 'sign', 'side', 'sideWhy',
+  'quality', 'qualityWhy', 'qualityRule', 'qualityBasis', 'patYoYPct', 'revYoYPct', 'info', 'source'];
+let boardSample = null;
+{
+  /* score: FIXED floor(2x) clamped 1..10 */
+  const table = [[null, null], [undefined, null], ['x', null], [0, 1], [0.49, 1], [0.5, 1], [0.99, 1], [1, 2], [1.49, 2], [2.08, 4], [2.5, 5], [4.99, 9], [5, 10], [12, 10]];
+  eq(table.map(([x]) => RW.scoreOf(x)), table.map(([, s]) => s), 'score = floor(2 x expectedMoveX) clamped 1..10; null stays null (no guessed score)');
+  ok(Object.isFrozen(RW.BOARD_RULES) && Object.isFrozen(RW.BOARD_RULES.quality) && /not tuned/.test(RW.BOARD_RULES.score), 'score / quality / side rules are frozen constants in code (cannot be tuned from config)');
+
+  /* time slot boundaries (IST) */
+  const T = (s) => RW.timeSlotOf(s, cal).slot;
+  eq([T('2026-10-12 09:14:59'), T('2026-10-12 09:15:00'), T('2026-10-12 15:29:59'), T('2026-10-12 15:30:00'), T('2026-10-12 21:07:00')],
+     ['PRE', 'MKT', 'MKT', 'AFTER', 'AFTER'], 'time slot: < 09:15 PRE, 09:15..15:29:59 MKT, 15:30 and later AFTER');
+  eq([T('2026-10-10 11:00:00'), T('2026-10-20 10:00:00'), T(null)], ['AFTER', 'AFTER', null], 'a filing on a weekend or NSE holiday is AFTER (reacts next session); no timestamp -> null');
+  eq(T('2026-10-12T03:44:00Z'), 'PRE', 'an ISO UTC timestamp is converted to IST first (03:44Z = 09:14 IST)');
+  eq([RW.noticeTimeOf('Board meeting at 2.30 p.m. to consider results'), RW.noticeTimeOf('commencing at 11:00 hrs')].map((x) => x && x.hhmm), ['14:30', '11:00'], 'a meeting time stated in the notice is read (p.m. and hrs)');
+  eq([RW.noticeTimeOf('Financial Results/Dividend'), RW.noticeTimeOf('at 12.30 a.m.').hhmm], [null, '00:30'], 'no stated time -> null ("time not announced"); 12.30 a.m. is 00:30');
+
+  /* quality rule */
+  const X = (pat, rev, end = '2026-09-30', patTag = 'ProfitOrLossAttributableToOwnersOfParent') => ({ ok: true, end, tags: { [patTag]: pat, RevenueFromOperations: rev } });
+  const Q = (a, b) => RW.qualityOf(a, b, { basis: 'consolidated' });
+  eq(Q(X(1150, 105), X(1000, 100)).quality, 'POSITIVE', 'PAT +15% and revenue +5% -> POSITIVE');
+  eq(Q(X(1100, 100), X(1000, 100)).quality, 'POSITIVE', 'PAT exactly +10% and revenue exactly 0% -> POSITIVE (boundaries inclusive)');
+  eq(Q(X(1150, 99), X(1000, 100)).quality, 'NEUTRAL', 'PAT +15% but revenue -1% -> NEUTRAL');
+  eq(Q(X(1099, 120), X(1000, 100)).quality, 'NEUTRAL', 'PAT +9.9% -> NEUTRAL');
+  eq(Q(X(900, 120), X(1000, 100)).quality, 'NEGATIVE', 'PAT exactly -10% -> NEGATIVE (floating point rounded, 900/1000 is -10)');
+  eq(Q(X(-5, 120), X(1000, 100)).quality, 'NEGATIVE', 'a loss -> NEGATIVE whatever revenue did');
+  const turn = Q(X(50, 120), X(-20, 100));
+  eq([turn.quality, /YoY undefined/.test(turn.qualityWhy)], ['NEUTRAL', true], 'previous-year loss, profit now -> NEUTRAL, PAT YoY undefined');
+  const noPat = RW.qualityOf({ ok: true, tags: { RevenueFromOperations: 1 } }, { ok: true, tags: { RevenueFromOperations: 1 } });
+  eq([noPat.quality, /PAT not found/.test(noPat.qualityWhy)], [null, true], 'no PAT in the filings -> quality null with the reason');
+  const noRev = RW.qualityOf({ ok: true, tags: { ProfitLossForPeriod: 130 } }, { ok: true, tags: { ProfitLossForPeriod: 100 } });
+  eq([noRev.quality, /revenue not found/.test(noRev.qualityWhy)], ['NEUTRAL', true], 'PAT +30% but no revenue in the filing -> NEUTRAL (POSITIVE needs revenue)');
+  const mixed = RW.qualityOf({ ok: true, tags: { ProfitOrLossAttributableToOwnersOfParent: 200, ProfitLossForPeriod: 210, RevenueFromOperations: 1 } }, { ok: true, tags: { ProfitLossForPeriod: 100, RevenueFromOperations: 1 } });
+  eq([mixed.patTag, mixed.patYoYPct], ['ProfitLossForPeriod', 110], 'the PAT tag must exist in BOTH filings (never owners-PAT vs total-PAT)');
+  const w = Q(X(138840000000, 731880000000), X(120750000000, 657990000000));
+  ok(w.quality === 'POSITIVE' && /PAT YoY \+14\.98%/.test(w.qualityWhy) && /revenue YoY \+11\.23%/.test(w.qualityWhy) && /\[consolidated\]/.test(w.qualityWhy), 'qualityWhy carries the exact numbers and the statement basis (TCS Sep-2026 vs Sep-2025, real XBRL figures)');
+
+  /* XBRL parser — HAND-MADE snippets in the two namespaces NSE uses (in-bse-fin legacy, in-capmkt integrated) */
+  const xml = (ns) => `<?xml version="1.0"?><xbrli:xbrl><${ns}:DateOfEndOfReportingPeriod contextRef="OneD">2026-09-30</${ns}:DateOfEndOfReportingPeriod>`
+    + `<${ns}:NatureOfReportStandaloneConsolidated contextRef="OneD">Consolidated</${ns}:NatureOfReportStandaloneConsolidated>`
+    + `<${ns}:RevenueFromOperations contextRef="FourD" decimals="-7" unitRef="INR">999</${ns}:RevenueFromOperations>`
+    + `<${ns}:RevenueFromOperations contextRef="OneD" decimals="-7" unitRef="INR">731880000000</${ns}:RevenueFromOperations>`
+    + `<${ns}:ProfitOrLossAttributableToOwnersOfParent contextRef="OneD" unitRef="INR" decimals="-7">138840000000</${ns}:ProfitOrLossAttributableToOwnersOfParent></xbrli:xbrl>`;
+  for (const ns of ['in-capmkt', 'in-bse-fin']) {
+    const p = RW.parseResultsXbrl(xml(ns));
+    eq([p.end, p.nature, p.tags.RevenueFromOperations, p.tags.ProfitOrLossAttributableToOwnersOfParent, p.tags.ProfitLossForPeriod], ['2026-09-30', 'Consolidated', 731880000000, 138840000000, null], `XBRL ${ns}: the quarter (OneD) figure, not the half-year (FourD); absent tag null`);
+  }
+  eq(RW.parseResultsXbrl('<html>Access denied</html>').ok, false, 'an interstitial is NOT_XBRL, never zeros');
+
+  /* listing -> the pair (consolidated preferred, standalone labelled) */
+  eq([RW.nseDt('30-SEP-2026'), RW.nseDt('08-Oct-2026 22:07:33'), RW.nseDt('09-Jan-2025 21:39'), RW.nseDt('-')], ['2026-09-30', '2026-10-08 22:07:33', '2025-01-09 21:39:00', null], 'NSE dates parsed; junk -> null');
+  const L = RW.normaliseResultsListing({ data: [
+    { qe_Date: '30-SEP-2026', consolidated: 'Consolidated', broadcast_Date: '08-Oct-2026 22:07:33', xbrl: 'https://x/c26.xml', type_Sub: 'Original' },
+    { qe_Date: '30-SEP-2026', consolidated: 'Standalone', broadcast_Date: '08-Oct-2026 22:07:30', xbrl: 'https://x/s26.xml', type_Sub: 'Original' },
+    { qe_Date: '30-SEP-2025', consolidated: 'Standalone', broadcast_Date: '09-Oct-2025 23:52:58', xbrl: 'https://x/s25.xml', type_Sub: 'Original' },
+  ] }, [{ toDate: '30-Sep-2025', consolidated: 'Consolidated', period: 'Quarterly', cumulative: 'Non-cumulative', exchdisstime: '09-Oct-2025 23:56:24', xbrl: 'https://x/c25.xml' },
+        { toDate: '30-Sep-2024', consolidated: 'Consolidated', period: 'Quarterly', cumulative: 'Non-cumulative', exchdisstime: '10-Oct-2024 19:00:10', xbrl: 'https://nsearchives.nseindia.com/corporate/xbrl/-' }]);
+  eq(L.length, 4, 'listing rows without an XBRL file are dropped');
+  const pr = RW.pickQualityPair(L, '2026-10-08');
+  eq([pr.basis, pr.now.xbrl, pr.prev.xbrl], ['consolidated', 'https://x/c26.xml', 'https://x/c25.xml'], 'consolidated pair preferred (prev from the legacy listing when needed)');
+  const pr2 = RW.pickQualityPair(L.filter((r) => r.xbrl !== 'https://x/c25.xml'), '2026-10-08');
+  eq([pr2.basis, pr2.now.xbrl], ['standalone', 'https://x/s26.xml'], 'no consolidated year-ago filing -> standalone pair, labelled');
+  ok(/no results XBRL broadcast/.test(RW.pickQualityPair(L, '2026-07-01').why), 'no filing in the meeting window -> a reason, no pair');
+
+  /* side gate (pre-registered) */
+  eq(RW.wilson(0, 0), [null, null], 'Wilson of n=0 is undefined, not 0');
+  const wl = RW.wilson(20, 30).map((v) => Math.round(v * 1000) / 1000);
+  eq(wl, [0.488, 0.808], 'Wilson 95% for 20/30 = 48.8%..80.8%');
+  const pts = (k, n, extra = []) => [...Array(n)].map((_, i) => ({ quality: i % 2 ? 'POSITIVE' : 'NEGATIVE', r: i < k ? (i % 2 ? 0.01 : -0.01) : (i % 2 ? -0.01 : 0.01) })).concat(extra);
+  eq(RW.measureSide(pts(20, 30)).verdict, 'NO_EDGE', '20/30 hits: lower bound 48.8% <= 50% -> NO_EDGE');
+  eq(RW.measureSide(pts(25, 30)).verdict, 'EDGE', '25/30 hits: lower bound > 50% -> EDGE');
+  eq(RW.measureSide(pts(29, 29)).verdict, 'NOT_ENOUGH', '29 of 29 right is still NOT_ENOUGH (n < 30)');
+  const ms = RW.measureSide(pts(0, 0, [{ quality: 'NEUTRAL', r: 0.05 }, { quality: 'POSITIVE', r: 0 }]));
+  eq([ms.n, ms.k, ms.neutralExcluded], [1, 0, 1], 'NEUTRAL points are excluded; r = 0 is a miss');
+
+  /* corporate-action guard */
+  eq([RW.looksLikeCorporateAction(500, 1000, 2000, 1000), RW.looksLikeCorporateAction(667, 1000, 1010, 1000), RW.looksLikeCorporateAction(500, 1000), RW.looksLikeCorporateAction(1250, 1000)],
+     [true, false, true, false], 'a 1:1 bonus (price halves, OI doubles) is a corporate action; a -33% results crash with flat OI is a real move; +25% is never one');
+
+  /* point in time: future meetings never change a past row (poison test) */
+  const ev = [];
+  for (let i = 0; i < 10; i++) ev.push({ s: 'AAA', m: `2025-0${(i % 9) + 1}-10`, r: `2025-0${(i % 9) + 1}-1${i % 2 ? 1 : 2}`, x: 2 + i * 0.1 });
+  for (let i = 0; i < 5; i++) ev.push({ s: 'BBB', m: `2025-0${i + 1}-15`, r: `2025-0${i + 1}-16`, x: 1 });
+  const idx = RW.indexMoveHistory({ events: ev });
+  const before = RW.expectedMoveAt('AAA', '2026-01-01', idx);
+  const poisoned = RW.indexMoveHistory({ events: [...ev, { s: 'AAA', m: '2026-01-01', r: '2026-01-02', x: 99 }, { s: 'AAA', m: '2025-12-31', r: '2026-01-01', x: 99 }, { s: 'ZZZ', m: '2026-02-01', r: '2026-02-02', x: 99 }] });
+  const after = RW.expectedMoveAt('AAA', '2026-01-01', poisoned);
+  eq([after.expectedMoveX, after.expectedMoveN, after.universe], [before.expectedMoveX, before.expectedMoveN, before.universe], 'poison test: meetings reacting ON or AFTER the row date change neither the stock nor the universe value');
+  eq([before.expectedMoveBasis, before.expectedMoveN, before.expectedMoveX], ['stock', 10, 2.45], 'stock basis when the stock has >= 8 past reactions (median of its own ratios)');
+  const bb = RW.expectedMoveAt('BBB', '2026-01-01', idx);
+  eq([bb.expectedMoveBasis, bb.expectedMoveN, bb.stock.n, bb.universe.n], ['universe', 15, 5, 15], 'fewer than 8 -> universe median with its n (and the stock n shown)');
+  eq(RW.expectedMoveAt('AAA', '2025-01-01', idx).expectedMoveX, null, 'no reaction before the row date -> null, never a guessed move');
+  eq(RW.expectedMoveAt('AAA', '2026-01-01', null).expectedMoveX, null, 'no history file -> null with the reason');
+
+  /* buildMoveHistory on a tiny synthetic bhav-equity directory */
+  const eqd = path.join(TMP, 'eq-board'); fs.mkdirSync(eqd, { recursive: true });
+  const bdays = []; for (let d = '2025-01-01'; bdays.length < 72; d = new Date(Date.parse(d + 'T00:00:00Z') + 86400e3).toISOString().slice(0, 10)) { const wd = new Date(d + 'T00:00:00Z').getUTCDay(); if (wd && wd !== 6) bdays.push(d); }
+  let px = 100, oi = 1000;
+  bdays.forEach((d, i) => {
+    let c = i % 2 ? px * 1.01 : px * 0.99; let o2 = oi;
+    if (i === 65) c = px * 1.05;                                     // the reaction: +5% = 5x a normal 1% day
+    if (i === 68) { c = px / 2; o2 = oi * 2; }                       // a 1:1 bonus ex-date
+    fs.writeFileSync(path.join(eqd, `eq-${d.replace(/-/g, '')}.csv.gz`), zlib.gzipSync(`date,sym,open,high,low,close,prevClose,futOi\n${d},AAA,1,1,1,${c},${px},${o2}\n`));
+    px = c; oi = o2;
+  });
+  const mh = RW.buildMoveHistory({ eqDir: eqd, calRows: [
+    { sym: 'AAA', meetingDate: bdays[64], isResults: true }, { sym: 'AAA', meetingDate: bdays[67], isResults: true },
+    { sym: 'AAA', meetingDate: bdays[60], isResults: true, cancelledAt: 'x' }, { sym: 'AAA', meetingDate: bdays[62], isResults: false }] });
+  eq([mh.events.length, mh.events[0].r, mh.events[0].x], [1, bdays[65], 5], 'synthetic: reaction = first session after the meeting, x = |5%| / median |1%| = 5');
+  eq([mh.counts.reactionCorporateAction, mh.counts.cancelledSkipped, mh.counts.corporateActionDays], [1, 1, 1], 'a bonus ex-date reaction is dropped (counted), a cancelled meeting skipped, a non-results meeting ignored');
+
+  /* assembleBoard: one REPORTED, upcoming, postponed, not-yet */
+  const nseByDay = new Map([['2026-10-12', [{ symbol: 'HCLTECH', subject: 'Outcome of Board Meeting', detail: 'HCL Technologies Limited has submitted to the Exchange, the financial results for the period ended September 30, 2026.', sortTime: '2026-10-12 17:05:00', file: 'https://nsearchives.nseindia.com/corporate/HCL.pdf' }]], ['2026-10-13', []], ['2026-10-10', null], ['2026-10-11', null]]);
+  const bIdx = RW.indexMoveHistory({ events: [...[...Array(9)].map((_, i) => ({ s: 'HCLTECH', m: `2024-0${i + 1}-10`, r: `2024-0${i + 1}-11`, x: 3 })), { s: 'RBLBANK', m: '2024-01-10', r: '2024-01-11', x: 1 }] });
+  const qrec = { records: { 'HCLTECH|2026-10-12': { quality: 'POSITIVE', qualityWhy: 'PAT YoY +12% ...', basis: 'consolidated', patYoYPct: 12, revYoYPct: 3, links: { xbrlNow: 'u1', xbrlPrev: 'u0' }, quarterEnded: '2026-09-30' } } };
+  const A = (side, nowS = '2026-10-13 08:00', qual = qrec) => RW.assembleBoard({ from: '2026-10-12', days: 5, nowMs: ist(nowS), cal, cfg, fo: { syms: FO }, rows: HIST, nseByDay, moveIdx: bIdx, quality: qual, sideMeasurement: side });
+  const b0 = A(null);
+  boardSample = b0;
+  const by = (s) => b0.rows.find((r) => r.sym === s);
+  eq([b0.ok, b0.info, typeof b0.asOf, Array.isArray(b0.rows), typeof b0.definitions], [true, 'INFO_ONLY', 'string', true, 'object'], 'board shape: ok, asOf, info INFO_ONLY, rows[], definitions{}');
+  ok(b0.rows.every((r) => BOARD_ROW_KEYS.every((k) => k in r)), `every row carries all ${BOARD_ROW_KEYS.length} fields`);
+  eq(b0.rows.map((r) => `${r.sym}:${r.status}`), ['DMART:NOT_YET', 'HCLTECH:REPORTED', 'RBLBANK:NOT_YET', 'WIPRO:UPCOMING', 'CROMPTON:POSTPONED'], 'status: REPORTED from the filing, POSTPONED from the calendar, NOT_YET when the date passed with nothing, UPCOMING ahead');
+  eq([by('HCLTECH').timeSlot, by('HCLTECH').quality, by('HCLTECH').side, by('HCLTECH').sign], ['AFTER', 'POSITIVE', 'WAIT', '±'], 'reported POSITIVE row with NO measured side -> WAIT / ±; slot from the 17:05 filing');
+  ok(/not measured \(n=0\)/.test(by('HCLTECH').sideWhy), 'and sideWhy says "quality→direction not measured (n=0)"');
+  eq([by('HCLTECH').expectedMoveX, by('HCLTECH').expectedMoveBasis, by('HCLTECH').score, by('RBLBANK').expectedMoveBasis, by('RBLBANK').expectedMoveN], [3, 'stock', 6, 'universe', 10], 'expected move: stock basis n=9 -> 3x -> score 6; RBLBANK n=1 -> universe (n=10)');
+  ok(by('HCLTECH').source.filing.url === 'https://nsearchives.nseindia.com/corporate/HCL.pdf' && by('HCLTECH').source.numbers.xbrlNow === 'u1' && by('HCLTECH').source.calendar.announcedAt, 'source: calendar intimation, filing PDF link, XBRL links of the numbers');
+  ok(b0.rows.filter((r) => r.status !== 'REPORTED').every((r) => r.sign === '±' && r.side === 'WAIT' && r.quality === null && r.sideWhy === 'Direction not measured — size only'), 'every non-reported row: ± / WAIT / quality null / tooltip "Direction not measured — size only"');
+  eq([by('WIPRO').timeSlot, by('WIPRO').timeSlotSource], [null, 'time not announced'], 'upcoming with no time in the notice -> null, "time not announced"');
+  const edge = { verdict: 'EDGE', n: 40, k: 30, hitPct: 75, ci95Pct: [59.8, 85.8] };
+  const b1 = A(edge);
+  eq([b1.rows.find((r) => r.sym === 'HCLTECH').side, b1.rows.find((r) => r.sym === 'HCLTECH').sign], ['CALL', '+'], 'only a MEASURED edge turns a POSITIVE reported row into CALL / + (INFO_ONLY)');
+  ok(b1.rows.filter((r) => r.status !== 'REPORTED').every((r) => r.sign === '±' && r.side === 'WAIT'), 'even with a measured edge, upcoming rows stay ± / WAIT');
+  const neutralQ = { records: { 'HCLTECH|2026-10-12': { ...qrec.records['HCLTECH|2026-10-12'], quality: 'NEUTRAL' } } };
+  eq(A(edge, '2026-10-13 08:00', neutralQ).rows.find((r) => r.sym === 'HCLTECH').side, 'WAIT', 'NEUTRAL quality never gets a side');
+  const noQ = A(edge, '2026-10-13 08:00', { records: {} }).rows.find((r) => r.sym === 'HCLTECH');
+  eq([noQ.side, noQ.quality, /not fetched yet/.test(noQ.qualityWhy)], ['WAIT', null, true], 'reported but numbers not fetched -> quality null with why, side WAIT');
+  eq(A({ verdict: 'NOT_ENOUGH', n: 2 }).rows.find((r) => r.sym === 'HCLTECH').sideWhy, 'quality→direction not measured (n=2, needs 30)', 'an underpowered measurement says its n');
+  eq(A({ verdict: 'NO_EDGE', n: 50, hitPct: 52, ci95Pct: [38.5, 65.2] }).rows.find((r) => r.sym === 'HCLTECH').sideWhy, 'measured, no edge (hit 52%, CI 38.5–65.2%, n=50)', 'a measured null says hit and CI');
+  eq(A(null, '2026-10-11 10:00').rows.find((r) => r.sym === 'HCLTECH').status, 'UPCOMING', 'as of Sunday the Monday meeting is UPCOMING (no look-ahead into the later filing)');
+  const D = b0.definitions;
+  ok(['sym', 'resultDate', 'timeSlot', 'status', 'expectedMoveX', 'expectedMoveN', 'expectedMoveBasis', 'score', 'sign', 'side', 'quality', 'qualityWhy', 'source'].every((k) => typeof D[k] === 'string' && D[k].length > 10), 'definitions explain every column');
+  eq(D.tooltips.upcomingSide, 'Direction not measured — size only', 'definitions carry the tooltip text for the page');
+
+  /* the fixture for S2 has exactly this shape */
+  const fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'results-watch-board.sample.json'), 'utf8'));
+  ok(/^FIXTURE/.test(fx._fixture) && /not live/.test(fx._fixture), 'the fixture says it is a FIXTURE, not live data');
+  ok(Object.keys(b0).every((k) => k in fx), 'fixture has every top-level key of the response');
+  ok(fx.rows.length > 0 && fx.rows.every((r) => BOARD_ROW_KEYS.every((k) => k in r) && Object.keys(r).length === BOARD_ROW_KEYS.length), 'fixture rows have exactly the row fields');
+  ok(fx.rows.some((r) => r.status === 'REPORTED') && fx.rows.some((r) => r.status === 'UPCOMING'), 'fixture has both a REPORTED and an UPCOMING row');
+  ok(fx.rows.every((r) => r.status === 'REPORTED' || (r.side === 'WAIT' && r.sign === '±')), 'fixture: no direction on a non-reported row');
+}
+
 /* ── §8 jobs end-to-end (noNet, temp dirs) ──────────────────────────────── */
 console.log('\n§8 jobs end-to-end (no network)');
 (async () => {
@@ -282,6 +438,55 @@ console.log('\n§8 jobs end-to-end (no network)');
   eq(code, 400, 'a bad day parameter is refused (no path traversal)');
   routes.get('/api/results-watch/day')({ query: { day: '2026-10-21', kind: 'eod' } }, res);
   eq([body.ok, body.error], [false, 'NO_FILE'], 'a day with no file is NO_FILE, not an empty day');
+
+  /* §10b board route + EOD quality hook (no network: injected fetch) */
+  console.log('\n§10b board route, quality fetch (injected fetch), EOD hook');
+  eq(e1.quality.skipped, 'NO_NET (flag)', 'EVENTS-EOD without the network fetches no quality');
+  const broutes = new Map();
+  let lastOpts = null;
+  require(path.join(ROOT, 'results-watch.mount.js'))({ get: (p0, h) => broutes.set(p0, h) }, { dir: out, board: (o) => { lastOpts = o; return { ok: true, rows: [] }; } });
+  ok(broutes.has('/api/results-watch/board'), 'mount registers GET /api/results-watch/board');
+  code = 200; broutes.get('/api/results-watch/board')({ query: { from: '2026-10-12', days: '5' } }, res);
+  eq([code, body.ok, lastOpts], [200, true, { from: '2026-10-12', days: 5 }], '/board passes from and days to the builder');
+  broutes.get('/api/results-watch/board')({ query: { from: '../x' } }, res); eq(code, 400, '/board refuses a bad from');
+  code = 200; broutes.get('/api/results-watch/board')({ query: { days: '0' } }, res); eq(code, 400, '/board refuses days outside 1..15');
+  code = 200; broutes.get('/api/results-watch/board')({ query: {} }, res); eq([code, lastOpts], [200, { from: null, days: 5 }], '/board defaults: today IST, 5 sessions');
+  if (fs.existsSync(path.join(ROOT, 'bt-data', 'board-meetings.json'))) {
+    const real = new Map();
+    require(path.join(ROOT, 'results-watch.mount.js'))({ get: (p0, h) => real.set(p0, h) }, { dir: out });
+    code = 200; real.get('/api/results-watch/board')({ query: { from: '2026-10-08', days: '5' } }, res);
+    ok(code === 200 && body.ok && body.rows.some((r) => r.sym === 'TCS') && body.rows.every((r) => r.status === 'REPORTED' || r.side === 'WAIT'), '/board on the real files: TCS 08-Oct is a row, nothing but REPORTED rows could ever carry a side');
+  } else console.log('  - bt-data/board-meetings.json absent (fresh clone): real-file board check skipped');
+
+  const xmlQ = (pat, rev, end) => `<xbrli:xbrl><in-capmkt:DateOfEndOfReportingPeriod contextRef="OneD">${end}</in-capmkt:DateOfEndOfReportingPeriod><in-capmkt:RevenueFromOperations contextRef="OneD" unitRef="INR">${rev}</in-capmkt:RevenueFromOperations><in-capmkt:ProfitOrLossAttributableToOwnersOfParent contextRef="OneD" unitRef="INR">${pat}</in-capmkt:ProfitOrLossAttributableToOwnersOfParent></xbrli:xbrl>`;
+  const calls = [];
+  const fakeFetch = async (url) => {
+    calls.push(url);
+    const R = (status, txt, cookies = []) => ({ status, ok: status === 200, text: async () => txt, headers: { getSetCookie: () => cookies } });
+    if (/corporate-integrated-filing$/.test(url)) return R(200, '<html>', ['nsit=abc; Path=/', 'nseappid=def; Path=/']);
+    if (/integrated-filing-results/.test(url)) return R(200, JSON.stringify({ data: [
+      { qe_Date: '30-SEP-2026', consolidated: 'Consolidated', broadcast_Date: '12-Oct-2026 17:40:00', xbrl: 'https://x/now.xml', type_Sub: 'Original' },
+      { qe_Date: '30-SEP-2025', consolidated: 'Consolidated', broadcast_Date: '13-Oct-2025 17:40:00', xbrl: 'https://x/prev.xml', type_Sub: 'Original' }] }));
+    if (/now\.xml$/.test(url)) return R(200, xmlQ(1200, 110, '2026-09-30'));
+    if (/prev\.xml$/.test(url)) return R(200, xmlQ(1000, 100, '2025-09-30'));
+    return R(404, 'no');
+  };
+  const qf = path.join(TMP, 'quality.json');
+  const filed = [{ symbol: 'HCLTECH', meetingDate: '2026-10-12', state: 'FILED' }, { symbol: 'RBLBANK', meetingDate: '2026-10-12', state: 'NOT_YET' }];
+  const lg = await RW.fillQuality({ verified: filed, file: qf, fetchImpl: fakeFetch, maxRequests: 10, nowMs: ist('2026-10-12 18:30') });
+  const qst = JSON.parse(fs.readFileSync(qf, 'utf8'));
+  const rec = qst.records['HCLTECH|2026-10-12'];
+  eq([lg.asked, lg.settled, lg.requests, rec.quality, rec.basis, rec.patYoYPct, rec.revYoYPct], [1, 1, 4, 'POSITIVE', 'consolidated', 20, 10], 'quality fetch: cookie page + listing + 2 XBRL = 4 requests -> POSITIVE (PAT +20%, revenue +10%), only FILED rows asked');
+  ok(rec.links.xbrlNow === 'https://x/now.xml' && rec.links.xbrlPrev === 'https://x/prev.xml' && calls.some((u) => /symbol=HCLTECH/.test(u)), 'the record links both XBRL files it used');
+  const lg2 = await RW.fillQuality({ verified: filed, file: qf, fetchImpl: fakeFetch, maxRequests: 10, nowMs: ist('2026-10-12 21:30') });
+  eq([lg2.asked, lg2.requests], [0, 0], 'a settled quality is never fetched again');
+  const qf2 = path.join(TMP, 'quality2.json');
+  const lg3 = await RW.fillQuality({ verified: filed, file: qf2, fetchImpl: fakeFetch, maxRequests: 2, nowMs: ist('2026-10-12 18:30') });
+  eq([lg3.budgetStop, lg3.requests, Object.keys(JSON.parse(fs.readFileSync(qf2, 'utf8')).records).length], [true, 2, 0], 'the request budget is a hard stop: 2 requests, nothing half-recorded');
+  const badFetch = async () => ({ status: 403, ok: false, text: async () => 'denied', headers: { getSetCookie: () => [] } });
+  const lg4 = await RW.fillQuality({ verified: filed, file: path.join(TMP, 'q3.json'), fetchImpl: badFetch, maxRequests: 10 });
+  const r4 = JSON.parse(fs.readFileSync(path.join(TMP, 'q3.json'), 'utf8')).records['HCLTECH|2026-10-12'];
+  eq([lg4.failed, r4.quality, /not obtainable: NSE HTTP 403/.test(r4.qualityWhy), r4.retryable], [1, null, true, true], 'NSE refusing -> quality null with the reason, retryable (never a guessed quality)');
 
   const ps1 = fs.readFileSync(path.join(ROOT, 'tools', 'results-watch-install.ps1'), 'utf8');
   ok(/New-ScheduledTaskSettingsSet -Disable /.test(ps1), 'installer registers the job tasks with Enabled = false (-Disable)');

@@ -4,8 +4,8 @@
  * (docs/224). No route fetches anything, runs a job, or writes a file; the jobs run from
  * Windows Task Scheduler (tools/results-watch-install.ps1), not inside the bot.
  *
- * NOT MOUNTED YET. server.js is not edited by this step. To mount, S1 adds ONE line to
- * server.js next to the other mounts (after `app` exists, e.g. beside `_src.mount(app)`):
+ * Mounted by server.js (the results-watch mount block calls .mount(app)); new routes added here go live
+ * at the next bot restart. The original mount line, for reference:
  *
  *     try { require('./results-watch.mount')(app); } catch (e) { console.log('[results-watch] mount failed: ' + e.message); }
  *
@@ -14,6 +14,8 @@
  *   GET /api/results-watch/day?day=YYYY-MM-DD&kind=watch|preopen|eod
  *   GET /api/results-watch/reactions           next-session reaction book
  *   GET /api/results-watch/days                which days have files
+ *   GET /api/results-watch/board?days=5&from=YYYY-MM-DD   the page board (docs/224 §9): one row per F&O
+ *                                              results meeting, every column decided here (INFO_ONLY)
  */
 const fs = require('fs');
 const path = require('path');
@@ -37,7 +39,7 @@ function days(dir = dirOf()) {
   return [...set].sort();
 }
 
-function mount(app, { dir = null } = {}) {
+function mount(app, { dir = null, board = null } = {}) {
   if (!app || typeof app.get !== 'function') return;
   const D = () => dir || dirOf();
   app.get('/api/results-watch/days', (_req, res) => res.json({ ok: true, days: days(D()) }));
@@ -62,7 +64,16 @@ function mount(app, { dir = null } = {}) {
     for (const k of KINDS) out[k] = read(path.join(D(), `${day}-${k}.json`));
     res.json(out);
   });
-  console.log('[results-watch] mounted: /api/results-watch (+/day, /reactions, /days) — read-only');
+  app.get('/api/results-watch/board', (req, res) => {
+    const from = req.query.from === undefined ? null : String(req.query.from);
+    const days = req.query.days === undefined ? 5 : Number(req.query.days);
+    if ((from !== null && !DAY_RE.test(from)) || !Number.isInteger(days) || days < 1 || days > 15) return res.status(400).json({ ok: false, error: 'from=YYYY-MM-DD (default today IST) and days=1..15 (default 5)' });
+    try {
+      const build = board || ((o) => require('./results-watch').boardFromDisk({ ...o, dir: D() }));
+      res.json(build({ from, days }));
+    } catch (e) { res.status(500).json({ ok: false, error: 'BOARD_FAILED', detail: e.message }); }
+  });
+  console.log('[results-watch] mounted: /api/results-watch (+/day, /reactions, /days, /board) — read-only');
 }
 
 module.exports = mount;

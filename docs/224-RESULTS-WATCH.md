@@ -3,7 +3,7 @@
 Date: 2026-10-10 (S1 night work order, step 8) · Mode: **paper / research only**. No order code, no broker
 write, no token read. · Code: `results-watch.js`, `results-watch.mount.js`, `config/results-watch.json`,
 `tools/results-watch.bat`, `tools/results-watch-enable.bat`, `tools/results-watch-install.ps1` ·
-Tests: `test/results-watch.test.js` (115 assertions) · Fixture: `test/fixtures/investing-earnings-calendar.HANDMADE.html`
+Tests: `test/results-watch.test.js` (190 assertions since §9) · Fixture: `test/fixtures/investing-earnings-calendar.HANDMADE.html`
 
 ## 1. What the owner asked, and what was built
 
@@ -138,6 +138,7 @@ The bat files are CRLF and their backslashes were verified. Logs go to `bt-data\
 - `/api/results-watch/day?day=&kind=watch|preopen|eod`
 - `/api/results-watch/reactions`
 - `/api/results-watch/days`
+- `/api/results-watch/board?days=5&from=` (added 2026-10-11, §9; the mount line is already in server.js, so it is live after the next restart)
 
 To mount, S1 adds one line to `server.js` beside the other mounts (for example, next to `_src.mount(app)`):
 
@@ -156,3 +157,106 @@ try { require('./results-watch.mount')(app); } catch (e) { console.log('[results
   NSE circular.
 - Ban list: `nse-sources.banList()` (nsearchives, a few requests). Ex-dates: catalyst-calendar
   `CorporateActions` (2 requests). A failure is reported as unavailable, never as an empty list.
+
+## 9. Board (`/api/results-watch/board`) — side measurement PRE-REGISTERED (written 2026-10-11 before any run)
+
+Rule fixed before any historical quality number was fetched:
+- Point = a past results filing of an F&O stock whose filed numbers give a quality (rule in 9.x below,
+  consolidated preferred, standalone labelled) and whose reaction session is in bt-data/bhav-equity.
+- Reaction session = the first session strictly after the board-meeting date (the docs/193 S4 11.49x day).
+- Direction = sign of the raw close-to-close return r of that session (what a CALL/PUT holder experiences);
+  the idiosyncratic sign (r minus the median of all F&O stocks) is reported beside it, not used.
+- NEUTRAL points are excluded. Hit = POSITIVE and r > 0, or NEGATIVE and r < 0. r = 0 counts as a miss.
+- Pass = n >= 30 non-neutral points AND Wilson 95% lower bound of the hit rate > 50%.
+  Pass -> side CALL for POSITIVE / PUT for NEGATIVE, INFO_ONLY, with n and CI. Anything else -> WAIT.
+- No threshold of the quality rule is changed after seeing the result.
+
+### 9.1 What was built (2026-10-11, S1)
+
+`GET /api/results-watch/board?days=5&from=YYYY-MM-DD` (in `results-watch.mount.js`; from defaults to today IST,
+days 1..15, default 5). Read-only: it fetches nothing and writes nothing. Code: the BOARD section of
+`results-watch.js` (`assembleBoard`, `boardFromDisk`). The board code sits in results-watch.js and not in a new file
+on purpose: a new required file fails `test/repo-integrity.test.js` until it is committed.
+
+Response: `{ ok, asOf, info:'INFO_ONLY', from, days, window, sessions, count, rows[], sideMeasurement, moveHistory,
+rules, definitions, calendar, universe, paperOnly }`. Each row: `sym, resultDate, weekday, reactionSession,
+timeSlot, timeSlotSource, status, verifyState, movedTo, expectedMoveX, expectedMoveN, expectedMoveBasis,
+expectedMoveStock{x,n}, expectedMoveUniverse{x,n}, expectedMoveWhy, score, sign, side, sideWhy, quality,
+qualityWhy, qualityRule, qualityBasis, patYoYPct, revYoYPct, info, source{calendar, filing, numbers}`.
+`definitions` explains every column and carries the tooltip texts (`tooltips.upcomingSide` = "Direction not
+measured — size only"). Fixture for the page: `test/fixtures/results-watch-board.sample.json` (labelled FIXTURE).
+
+| Column | Rule (fixed in `BOARD_RULES`, frozen, not in config) |
+|---|---|
+| status | UPCOMING = meeting today or later, nothing filed; REPORTED = an NSE/BSE RESULTS filing was seen (verifyEntry, plus a BSE-found FILED from the EOD files); POSTPONED = moved/cancelled; NOT_YET = the date passed and no results filing was seen (`verifyState` says NOT_YET / MISSING / UNVERIFIABLE / OUTCOME_FILED). A filing logged after `asOf` is ignored. |
+| timeSlot | REPORTED: IST time of the first RESULTS filing: before 09:15 PRE; 09:15 to 15:29:59 MKT; 15:30 or later AFTER; a weekend/holiday filing is AFTER. Others: only if the notice states a meeting time (meeting start, not the filing time), else null with "time not announced". The 12-year history file keeps no notice text, so in practice only live-refresh rows can carry one. |
+| expectedMoveX | Per past results meeting: \|return of the first session strictly after the meeting\| / median \|daily return\| of the 60 sessions before the meeting (at least 40 valid). The median of those ratios over the stock's meetings whose reaction session is before the row's date. Stock basis when n >= 8; otherwise the universe median of every F&O results reaction before that date, with its n. Raw NSE prevClose; a split/bonus ex-date (price ratio within 3% of a share ratio AND futures OI jumped by the same factor ±15%, or within 1% with no OI) is dropped. Weekday Muhurat sessions are skipped. |
+| score | floor(2 × expectedMoveX), clamped to 1..10. Each 0.5× of a normal day is one point; 5× or more is 10. Chosen before looking at the distribution. |
+| quality | REPORTED only. From the filed numbers, not the price: NSE XBRL of this quarter vs the same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Loss → NEGATIVE; PAT YoY ≤ −10% → NEGATIVE; PAT YoY ≥ +10% and revenue YoY ≥ 0% → POSITIVE; else NEUTRAL; previous-year PAT ≤ 0 with a profit now → NEUTRAL. PAT = owners' share (consolidated) or profit for the period, and the same tag must exist in both filings. Revenue = RevenueFromOperations (else Income). YoY rounded to 1e-6 before the thresholds, so 900/1000 is exactly −10%. |
+| sign / side | '±' / 'WAIT' unless `sideMeasurement.verdict === 'EDGE'` (n ≥ 30 and Wilson lower bound > 50%). Only then does a POSITIVE row get CALL / '+' and a NEGATIVE row PUT / '−' (INFO_ONLY). Upcoming, NOT_YET, POSTPONED and NEUTRAL rows never get a side. |
+
+### 9.2 Data and coverage
+
+- `bt-data/results-move-history.json` (`node results-watch.js --build-move-history`, 2 s):
+  - range 2014-09-01 .. 2026-10-07
+  - 8,444 reaction events over 343 symbols, 252 of them with ≥ 8
+  - universe median 2.08×
+  - dropped: 8 corporate-action reactions, 226 thin baselines, 2,588 cancelled meetings; 133 corporate-action days are listed in the file
+- Current F&O universe (213 names, as of 12-Oct): 150 have their own basis (n 9..; median n 46); 63 use the
+  universe 2.08× (n 8,444). Most of the 63 are recent F&O entrants or feed holes (docs/193: MCX and ABBOTINDIA have
+  no rows; NESTLEIND none before 2023-10).
+- Score distribution on 12-Oct: 2:20, 3:47, 4:101, 5:31, 6:4, 7:9, 10:1.
+
+### 9.3 Filed numbers: what the exchange serves (probed 2026-10-11, 24 requests of a 30 budget, 3.5 s apart)
+
+| Source | Result |
+|---|---|
+| `api/corporates-financial-results` with a date window | 0 rows (the windowed form returns nothing), 5 requests |
+| `api/corporates-financial-results?period=Quarterly&symbol=` | works, but **ends at the Dec-2024 quarter** (NSE moved to Integrated Filing in 2025). XBRL links back to ~2019. |
+| `api/integrated-filing-results?index=equities&type=Integrated%20Filing-%20Financials&symbol=` | works: every quarter from Mar-2025 with XBRL + iXBRL links and broadcast time. TCS Sep-2026 XBRL broadcast at 22:07, while the results PDF was filed at 15:40, so the time slot uses the filings log and not the XBRL time. |
+| results XBRL (nsearchives) | Quarter = context `OneD`, half-year = `FourD`. **No prior-year comparative inside**, so YoY needs two files per quarter. Namespaces: `in-bse-fin` (legacy) and `in-capmkt` (integrated). |
+
+Live check (into the S1 scratchpad, not `data/`):
+- TCS 08-Oct: **POSITIVE**. PAT YoY +14.98% (₹13,884 cr vs ₹12,075 cr); revenue YoY +11.23%; consolidated.
+- ANANDRATHI 09-Oct: **NEGATIVE**. PAT YoY −10.46% (₹89 cr vs ₹99.4 cr); revenue YoY +15.68%; consolidated.
+
+The scheduled EVENTS-EOD job now runs `fillQuality` at 18:30 and 21:30. It is off before 18:00, capped at 20
+requests per run (`config/results-watch.json` → `board.qualityFetch`), and writes
+`data/results-watch/quality.json`. A settled quality is never fetched again. Before Monday's 18:30 run, the live
+route shows these REPORTED rows with quality null and "filed numbers not fetched yet".
+
+Manual run: `node results-watch.js --fetch-quality [--day=] [--max-requests=N] [--out=DIR]`
+
+### 9.4 Side measurement: result
+
+`node results-watch.js --backfill-side --syms=TCS --max-requests=8` cost 8 requests, plus 3 cached from the probes.
+
+- **6 points**: 4 NEUTRAL, 1 POSITIVE (next-session r −2.5%), 1 NEGATIVE (r +0.9%).
+- **n = 2 non-neutral, hits 0**, Wilson CI 0–65.8%. Verdict **NOT_ENOUGH**.
+- Every row's side is **WAIT**, with `sideWhy` "quality→direction not measured (n=2, needs 30)".
+
+The cost is two XBRL files per point plus listings, so n ≥ 30 needs about 65+ requests. The test cannot be
+completed inside a 30-request day. `backfillSide` is resumable: its cache is in
+`bt-data/results-side-history.json`, and the board reads `measurement` from that file. Finishing it takes about
+three capped runs (`--syms=` a list of F&O names). The rule above stays as written whatever the result.
+
+### 9.5 Tests
+
+`test/results-watch.test.js`, 190 assertions (115 before):
+- §10 covers:
+  - the fixed score table
+  - time-slot boundaries: 09:14:59 PRE, 09:15 MKT, 15:29:59 MKT, 15:30 AFTER, weekend and holiday AFTER, UTC to IST
+  - notice time
+  - quality rule cases: inclusive boundaries, loss, turnaround, missing PAT or revenue, same-tag rule
+  - the XBRL parser in both namespaces (OneD, not FourD)
+  - listing pairing (consolidated, then standalone)
+  - Wilson and the side gate (20/30 NO_EDGE, 25/30 EDGE, 29/29 NOT_ENOUGH)
+  - the corporate-action guard
+  - the point-in-time poison test
+  - buildMoveHistory on synthetic files
+  - assembleBoard statuses and the side gate
+  - fixture shape
+- §10b covers:
+  - the route (400s, defaults, a real-file run)
+  - fillQuality with an injected fetch (4 requests, settled once, budget hard stop, 403 → null)
+  - the EOD hook: no quality without the network

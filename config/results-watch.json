@@ -24,6 +24,11 @@
     "pooledShortWindowSource": "catalyst-calendar.js MEASURED (docs/161, docs/165, docs/167)",
     "verdict": "CONTEXT, NOT A SIGNAL. The calendar finds the DAY, not the SIZE or the SIDE; buying the ATM straddle into it loses (IV already prices the event). Use it for risk: what not to sell into, which names to watch."
   },
+  "board": {
+    "about": "GET /api/results-watch/board (docs/224 §9). The score mapping, quality rule and side gate are FIXED in results-watch.js BOARD_RULES, not here, so they cannot be tuned from config.",
+    "qualityFetch": { "enabled": true, "fromHHMM": "18:00", "maxRequestsPerRun": 20, "gapMs": 3500,
+      "source": "NSE integrated-filing listing (api/integrated-filing-results) + nsearchives results XBRL; legacy api/corporates-financial-results for quarters before 2025" }
+  },
   "jobs": {
     "RESULTS-WATCH": { "times": ["08:40"], "days": "Mon-Fri", "skipsNseHolidays": true },
     "EVENTS-PREOPEN": { "times": ["08:45"], "days": "Mon-Fri", "skipsNseHolidays": true },

@@ -1,0 +1,546 @@
+{
+ "_fixture": "FIXTURE for S2 (not live data, do not display as live): the exact GET /api/results-watch/board?days=5&from=2026-10-08 response shape, generated 2026-10-11 by S1 from the real calendar, filings log, move history and an NSE XBRL quality store in the S1 scratchpad. The live route fills quality only after the EVENTS-EOD 18:30/21:30 run fetches the filed numbers.",
+ "ok": true,
+ "asOf": "2026-10-11T06:00:00.000Z",
+ "info": "INFO_ONLY",
+ "from": "2026-10-08",
+ "days": 5,
+ "window": {
+  "from": "2026-10-08",
+  "to": "2026-10-14"
+ },
+ "sessions": [
+  "2026-10-08",
+  "2026-10-09",
+  "2026-10-12",
+  "2026-10-13",
+  "2026-10-14"
+ ],
+ "count": 9,
+ "rows": [
+  {
+   "sym": "TCS",
+   "resultDate": "2026-10-08",
+   "weekday": "Thu",
+   "reactionSession": "2026-10-09",
+   "timeSlot": "AFTER",
+   "timeSlotSource": "NSE results filing 2026-10-08 15:40:12 IST — 15:40 IST is 15:30 or later",
+   "status": "REPORTED",
+   "verifyState": "FILED",
+   "movedTo": null,
+   "expectedMoveX": 2.65,
+   "expectedMoveN": 47,
+   "expectedMoveBasis": "stock",
+   "expectedMoveStock": {
+    "x": 2.65,
+    "n": 47
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "median of TCS's 47 past results reactions (|first session after the meeting| / median |daily move| of the 60 sessions before)",
+   "score": 5,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "quality→direction not measured (n=2, needs 30)",
+   "quality": "POSITIVE",
+   "qualityWhy": "PAT YoY +14.98% (₹13,884 cr vs ₹12,075 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +11.23% (RevenueFromOperations) [consolidated]",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": "consolidated",
+   "patYoYPct": 14.98,
+   "revYoYPct": 11.23,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-09-22T18:24:21+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results/Dividend",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": {
+     "source": "NSE",
+     "at": "2026-10-08 15:40:12",
+     "subject": "Outcome of Board Meeting",
+     "class": "RESULTS",
+     "url": "https://nsearchives.nseindia.com/corporate/TCS_CORPCS_08102026153124_Post_BM_SE_Letter_fin.pdf"
+    },
+    "numbers": {
+     "quarterEnded": "2026-09-30",
+     "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1734607_08102026100810_WEB.xml",
+     "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1543879_09102025115624_WEB.xml",
+     "ixbrlNow": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_200121_08102026220810_iXBRL_WEB.html",
+     "fetchedAt": "2026-10-11T05:53:21.157Z"
+    }
+   }
+  },
+  {
+   "sym": "ANANDRATHI",
+   "resultDate": "2026-10-09",
+   "weekday": "Fri",
+   "reactionSession": "2026-10-12",
+   "timeSlot": "AFTER",
+   "timeSlotSource": "NSE results filing 2026-10-09 17:49:57 IST — 17:49 IST is 15:30 or later",
+   "status": "REPORTED",
+   "verifyState": "FILED",
+   "movedTo": null,
+   "expectedMoveX": 2.08,
+   "expectedMoveN": 8444,
+   "expectedMoveBasis": "universe",
+   "expectedMoveStock": {
+    "x": null,
+    "n": 0
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "ANANDRATHI has 0 past results reactions (< 8); the universe median of 8444 F&O results reactions is used",
+   "score": 4,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "quality→direction not measured (n=2, needs 30)",
+   "quality": "NEGATIVE",
+   "qualityWhy": "PAT YoY -10.46% (₹89 cr vs ₹99.4 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +15.68% (RevenueFromOperations) [consolidated]",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": "consolidated",
+   "patYoYPct": -10.46,
+   "revYoYPct": 15.68,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-09-30T17:03:47+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results/Dividend",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": {
+     "source": "NSE",
+     "at": "2026-10-09 17:49:57",
+     "subject": "Outcome of Board Meeting",
+     "class": "RESULTS",
+     "url": "https://nsearchives.nseindia.com/corporate/ANANDRATHI_09102026174840_OutcomeofBMSD.pdf"
+    },
+    "numbers": {
+     "quarterEnded": "2026-09-30",
+     "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1735140_09102026062425_WEB.xml",
+     "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1546655_13102025065640_WEB.xml",
+     "ixbrlNow": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_200298_09102026182425_iXBRL_WEB.html",
+     "fetchedAt": "2026-10-11T05:53:21.157Z"
+    }
+   }
+  },
+  {
+   "sym": "DMART",
+   "resultDate": "2026-10-10",
+   "weekday": "Sat",
+   "reactionSession": "2026-10-12",
+   "timeSlot": null,
+   "timeSlotSource": "time not announced",
+   "status": "NOT_YET",
+   "verifyState": "MISSING",
+   "movedTo": null,
+   "expectedMoveX": 2.08,
+   "expectedMoveN": 8444,
+   "expectedMoveBasis": "universe",
+   "expectedMoveStock": {
+    "x": 1.86,
+    "n": 6
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "DMART has 6 past results reactions (< 8); the universe median of 8444 F&O results reactions is used",
+   "score": 4,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "Direction not measured — size only",
+   "quality": null,
+   "qualityWhy": "results not filed yet",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": null,
+   "patYoYPct": null,
+   "revYoYPct": null,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-10-01T18:25:14+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": null,
+    "numbers": null
+   }
+  },
+  {
+   "sym": "HCLTECH",
+   "resultDate": "2026-10-12",
+   "weekday": "Mon",
+   "reactionSession": "2026-10-13",
+   "timeSlot": null,
+   "timeSlotSource": "time not announced",
+   "status": "UPCOMING",
+   "verifyState": "NOT_YET",
+   "movedTo": null,
+   "expectedMoveX": 2.18,
+   "expectedMoveN": 47,
+   "expectedMoveBasis": "stock",
+   "expectedMoveStock": {
+    "x": 2.18,
+    "n": 47
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "median of HCLTECH's 47 past results reactions (|first session after the meeting| / median |daily move| of the 60 sessions before)",
+   "score": 4,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "Direction not measured — size only",
+   "quality": null,
+   "qualityWhy": "results not filed yet",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": null,
+   "patYoYPct": null,
+   "revYoYPct": null,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-09-17T17:22:56+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results/Dividend",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": null,
+    "numbers": null
+   }
+  },
+  {
+   "sym": "RBLBANK",
+   "resultDate": "2026-10-12",
+   "weekday": "Mon",
+   "reactionSession": "2026-10-13",
+   "timeSlot": null,
+   "timeSlotSource": "time not announced",
+   "status": "UPCOMING",
+   "verifyState": "NOT_YET",
+   "movedTo": null,
+   "expectedMoveX": 1.95,
+   "expectedMoveN": 36,
+   "expectedMoveBasis": "stock",
+   "expectedMoveStock": {
+    "x": 1.95,
+    "n": 36
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "median of RBLBANK's 36 past results reactions (|first session after the meeting| / median |daily move| of the 60 sessions before)",
+   "score": 3,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "Direction not measured — size only",
+   "quality": null,
+   "qualityWhy": "results not filed yet",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": null,
+   "patYoYPct": null,
+   "revYoYPct": null,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-10-05T17:16:46+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": null,
+    "numbers": null
+   }
+  },
+  {
+   "sym": "ICICIPRULI",
+   "resultDate": "2026-10-13",
+   "weekday": "Tue",
+   "reactionSession": "2026-10-14",
+   "timeSlot": null,
+   "timeSlotSource": "time not announced",
+   "status": "UPCOMING",
+   "verifyState": "NOT_YET",
+   "movedTo": null,
+   "expectedMoveX": 2.47,
+   "expectedMoveN": 36,
+   "expectedMoveBasis": "stock",
+   "expectedMoveStock": {
+    "x": 2.47,
+    "n": 36
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "median of ICICIPRULI's 36 past results reactions (|first session after the meeting| / median |daily move| of the 60 sessions before)",
+   "score": 4,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "Direction not measured — size only",
+   "quality": null,
+   "qualityWhy": "results not filed yet",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": null,
+   "patYoYPct": null,
+   "revYoYPct": null,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-09-24T16:29:34+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": null,
+    "numbers": null
+   }
+  },
+  {
+   "sym": "TATAELXSI",
+   "resultDate": "2026-10-13",
+   "weekday": "Tue",
+   "reactionSession": "2026-10-14",
+   "timeSlot": null,
+   "timeSlotSource": "time not announced",
+   "status": "UPCOMING",
+   "verifyState": "NOT_YET",
+   "movedTo": null,
+   "expectedMoveX": 1.56,
+   "expectedMoveN": 20,
+   "expectedMoveBasis": "stock",
+   "expectedMoveStock": {
+    "x": 1.56,
+    "n": 20
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "median of TATAELXSI's 20 past results reactions (|first session after the meeting| / median |daily move| of the 60 sessions before)",
+   "score": 3,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "Direction not measured — size only",
+   "quality": null,
+   "qualityWhy": "results not filed yet",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": null,
+   "patYoYPct": null,
+   "revYoYPct": null,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-10-06T16:55:46+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": null,
+    "numbers": null
+   }
+  },
+  {
+   "sym": "BHEL",
+   "resultDate": "2026-10-14",
+   "weekday": "Wed",
+   "reactionSession": "2026-10-15",
+   "timeSlot": null,
+   "timeSlotSource": "time not announced",
+   "status": "UPCOMING",
+   "verifyState": "NOT_YET",
+   "movedTo": null,
+   "expectedMoveX": 2.38,
+   "expectedMoveN": 50,
+   "expectedMoveBasis": "stock",
+   "expectedMoveStock": {
+    "x": 2.38,
+    "n": 50
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "median of BHEL's 50 past results reactions (|first session after the meeting| / median |daily move| of the 60 sessions before)",
+   "score": 4,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "Direction not measured — size only",
+   "quality": null,
+   "qualityWhy": "results not filed yet",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": null,
+   "patYoYPct": null,
+   "revYoYPct": null,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-09-29T14:43:43+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": null,
+    "numbers": null
+   }
+  },
+  {
+   "sym": "ICICIGI",
+   "resultDate": "2026-10-14",
+   "weekday": "Wed",
+   "reactionSession": "2026-10-15",
+   "timeSlot": null,
+   "timeSlotSource": "time not announced",
+   "status": "UPCOMING",
+   "verifyState": "NOT_YET",
+   "movedTo": null,
+   "expectedMoveX": 2.22,
+   "expectedMoveN": 24,
+   "expectedMoveBasis": "stock",
+   "expectedMoveStock": {
+    "x": 2.22,
+    "n": 24
+   },
+   "expectedMoveUniverse": {
+    "x": 2.08,
+    "n": 8444
+   },
+   "expectedMoveWhy": "median of ICICIGI's 24 past results reactions (|first session after the meeting| / median |daily move| of the 60 sessions before)",
+   "score": 4,
+   "sign": "±",
+   "side": "WAIT",
+   "sideWhy": "Direction not measured — size only",
+   "quality": null,
+   "qualityWhy": "results not filed yet",
+   "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+   "qualityBasis": null,
+   "patYoYPct": null,
+   "revYoYPct": null,
+   "info": "INFO_ONLY",
+   "source": {
+    "calendar": {
+     "name": "NSE board-meeting intimation",
+     "announcedAt": "2026-09-28T19:52:31+05:30",
+     "from": [
+      "history"
+     ],
+     "purpose": "Board Meeting Intimation | Financial Results/Dividend",
+     "url": "https://www.nseindia.com/companies-listing/corporate-filings-board-meetings"
+    },
+    "filing": null,
+    "numbers": null
+   }
+  }
+ ],
+ "sideMeasurement": {
+  "n": 2,
+  "k": 0,
+  "hitPct": 0,
+  "ci95Pct": [
+   0,
+   65.76
+  ],
+  "neutralExcluded": 4,
+  "verdict": "NOT_ENOUGH",
+  "rule": "n >= 30 and Wilson 95% lower bound > 50%",
+  "preRegistered": "docs/224 §9",
+  "measuredAt": "2026-10-11T05:53:46.456Z"
+ },
+ "moveHistory": {
+  "builtAt": "2026-10-11T05:52:46.976Z",
+  "range": [
+   "2014-09-01",
+   "2026-10-07"
+  ],
+  "events": 8444,
+  "file": "bt-data/results-move-history.json"
+ },
+ "rules": {
+  "reactionSession": "first session strictly after the board-meeting date (docs/193 §6: the 11.49x day; most results land after hours)",
+  "baselineSessions": 60,
+  "baselineMinValid": 40,
+  "stockMinN": 8,
+  "score": "score = floor(2 x expectedMoveX), clamped to 1..10: each 0.5x of a normal day is one point, 5x or more is 10. Fixed before any data was looked at; not tuned.",
+  "quality": {
+   "patUpPct": 10,
+   "patDownPct": -10,
+   "revMinPct": 0
+  },
+  "qualityRule": "loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+  "side": {
+   "minN": 30,
+   "ciLowAbove": 0.5
+  },
+  "timeSlot": "IST time of the first exchange RESULTS filing: before 09:15 PRE, 09:15 to before 15:30 MKT, 15:30 or later AFTER; a filing on a non-trading day is AFTER (it reacts at the next session)."
+ },
+ "definitions": {
+  "sym": "NSE symbol (F&O stocks only; universe = the latest bt-data/bhav-stocks file)",
+  "resultDate": "the board-meeting date from NSE board-meeting intimations (bt-data/board-meetings.json + the live refresh)",
+  "reactionSession": "first session strictly after the board-meeting date (docs/193 §6: the 11.49x day; most results land after hours)",
+  "timeSlot": "IST time of the first exchange RESULTS filing: before 09:15 PRE, 09:15 to before 15:30 MKT, 15:30 or later AFTER; a filing on a non-trading day is AFTER (it reacts at the next session). Upcoming rows: only when the board-meeting notice states a meeting time (the meeting start, not the filing time); else null = \"time not announced\".",
+  "status": "UPCOMING = meeting later today or in the future, nothing filed yet; REPORTED = an NSE/BSE RESULTS filing was seen; POSTPONED = moved or cancelled; NOT_YET = the meeting date has passed and no results filing was seen (verifyState says why: NOT_YET / MISSING / UNVERIFIABLE / OUTCOME_FILED)",
+  "expectedMoveX": "how many times a normal day the stock moved on the first session after its past results meetings: median of |that session's return| / median |daily return| of the 60 sessions before each meeting. Point in time. SIZE only, never direction.",
+  "expectedMoveN": "how many past results reactions the median uses",
+  "expectedMoveBasis": "'stock' = the stock's own history (n >= 8); 'universe' = the median over every F&O results reaction before this date (the stock has fewer than 8)",
+  "score": "score = floor(2 x expectedMoveX), clamped to 1..10: each 0.5x of a normal day is one point, 5x or more is 10. Fixed before any data was looked at; not tuned.",
+  "sign": "'±' = size only, no direction. '+' / '−' appear only when the side measurement passed (never computed in the page)",
+  "side": "'WAIT' unless a MEASURED side exists (docs/224 §9: n >= 30 and Wilson 95% lower bound > 50%). CALL/PUT would be INFO_ONLY",
+  "quality": "POSITIVE / NEGATIVE / NEUTRAL from the filed numbers only (NSE results XBRL), REPORTED rows only. loss (PAT < 0) -> NEGATIVE; PAT YoY <= -10% -> NEGATIVE; PAT YoY >= +10% AND revenue YoY >= 0% -> POSITIVE; else NEUTRAL. Previous-year PAT <= 0 with a profit now -> NEUTRAL (YoY undefined). Same quarter one year earlier, same statement (consolidated preferred, standalone labelled). Never the price reaction.",
+  "qualityWhy": "the exact numbers used (PAT YoY %, revenue YoY %, the XBRL tags) or why there is no quality",
+  "source": "calendar = NSE board-meeting intimation; filing = the exchange results filing (time + PDF); numbers = the XBRL files the quality used",
+  "info": "INFO_ONLY — research context, not a trade signal",
+  "tooltips": {
+   "upcomingSide": "Direction not measured — size only",
+   "reportedNoSide": "Backend has no measured side — WAIT",
+   "score": "Size of the expected move only (1-10), not a direction",
+   "expectedMove": "x of a normal day for this stock, from its past results"
+  }
+ },
+ "paperOnly": true,
+ "calendar": {
+  "history": "bt-data/board-meetings.json (frozen at its last build)",
+  "live": {
+   "ok": false,
+   "warning": "no live calendar refresh within the last days; meetings intimated after the frozen history file are missing"
+  }
+ },
+ "universe": {
+  "source": "bt-data/bhav-stocks/stk-20261007.csv.gz (NSE F&O bhavcopy)",
+  "asOf": "2026-10-07",
+  "size": 213
+ }
+}

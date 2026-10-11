@@ -1,0 +1,869 @@
+{
+ "about": "historical quality x next-session direction for the pre-registered side test (docs/224 §9)",
+ "points": {
+  "TCS|2026-07-09": {
+   "sym": "TCS",
+   "meetingDate": "2026-07-09",
+   "quarterEnded": "2026-06-30",
+   "basis": "consolidated",
+   "quality": "NEUTRAL",
+   "qualityWhy": "PAT YoY +4.62% (₹13,349 cr vs ₹12,760 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +13.93% (RevenueFromOperations) [consolidated]",
+   "reactionSession": "2026-07-10",
+   "r": 0.009515,
+   "idioPct": -0.4099,
+   "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1690004_09072026063620_WEB.xml",
+   "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1480382_10072025064011_WEB.xml"
+  },
+  "TCS|2026-04-09": {
+   "sym": "TCS",
+   "meetingDate": "2026-04-09",
+   "quarterEnded": "2026-03-31",
+   "basis": "consolidated",
+   "quality": "POSITIVE",
+   "qualityWhy": "PAT YoY +12.22% (₹13,718 cr vs ₹12,224 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +9.65% (RevenueFromOperations) [consolidated]",
+   "reactionSession": "2026-04-10",
+   "r": -0.02499,
+   "idioPct": -3.9662,
+   "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1648408_09042026114218_WEB.xml",
+   "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1412101_11042025074137_WEB.xml"
+  },
+  "TCS|2026-01-12": {
+   "sym": "TCS",
+   "meetingDate": "2026-01-12",
+   "quarterEnded": "2025-12-31",
+   "basis": "consolidated",
+   "quality": "NEGATIVE",
+   "qualityWhy": "PAT YoY -13.92% (₹10,657 cr vs ₹12,380 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +4.87% (RevenueFromOperations) [consolidated]",
+   "reactionSession": "2026-01-13",
+   "r": 0.008767,
+   "idioPct": 1.111,
+   "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1599094_12012026064316_WEB.xml",
+   "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_117182_1341298_09012025093940.xml"
+  },
+  "TCS|2025-10-09": {
+   "sym": "TCS",
+   "meetingDate": "2025-10-09",
+   "quarterEnded": "2025-09-30",
+   "basis": "consolidated",
+   "quality": "NEUTRAL",
+   "qualityWhy": "PAT YoY +1.39% (₹12,075 cr vs ₹11,909 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +2.4% (RevenueFromOperations) [consolidated]",
+   "reactionSession": "2025-10-10",
+   "r": -0.010909,
+   "idioPct": -1.4463,
+   "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1543879_09102025115624_WEB.xml",
+   "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_112733_1265368_10102024065944.xml"
+  },
+  "TCS|2025-07-10": {
+   "sym": "TCS",
+   "meetingDate": "2025-07-10",
+   "quarterEnded": "2025-06-30",
+   "basis": "consolidated",
+   "quality": "NEUTRAL",
+   "qualityWhy": "PAT YoY +5.98% (₹12,760 cr vs ₹12,040 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +1.32% (RevenueFromOperations) [consolidated]",
+   "reactionSession": "2025-07-11",
+   "r": -0.034299,
+   "idioPct": -2.4597,
+   "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1480382_10072025064011_WEB.xml",
+   "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_108962_1181103_11072024081006.xml"
+  },
+  "TCS|2025-04-10": {
+   "sym": "TCS",
+   "meetingDate": "2025-04-10",
+   "quarterEnded": "2025-03-31",
+   "basis": "consolidated",
+   "quality": "NEUTRAL",
+   "qualityWhy": "PAT YoY -1.69% (₹12,224 cr vs ₹12,434 cr, ProfitOrLossAttributableToOwnersOfParent); revenue YoY +5.29% (RevenueFromOperations) [consolidated]",
+   "reactionSession": "2025-04-11",
+   "r": -0.004651,
+   "idioPct": -2.2028,
+   "xbrlNow": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1412101_11042025074137_WEB.xml",
+   "xbrlPrev": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_104549_1090527_12042024090154.xml"
+  }
+ },
+ "cache": {
+  "listing": {
+   "TCS": {
+    "integrated": [
+     {
+      "qe": "2026-09-30",
+      "consolidated": true,
+      "broadcastAt": "2026-10-08 22:07:33",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1734607_08102026100810_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_200121_08102026220810_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2026-09-30",
+      "consolidated": false,
+      "broadcastAt": "2026-10-08 22:07:30",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1734606_08102026100748_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_200120_08102026220751_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2026-06-30",
+      "consolidated": true,
+      "broadcastAt": "2026-07-09 18:36:12",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1690004_09072026063620_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_173420_09072026183620_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2026-06-30",
+      "consolidated": false,
+      "broadcastAt": "2026-07-09 18:36:09",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1690003_09072026063612_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_173419_09072026183612_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2026-03-31",
+      "consolidated": true,
+      "broadcastAt": "2026-04-09 23:42:16",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1648408_09042026114218_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_150312_09042026234218_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2026-03-31",
+      "consolidated": false,
+      "broadcastAt": "2026-04-09 23:41:29",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1648407_09042026114131_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_150311_09042026234134_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-12-31",
+      "consolidated": true,
+      "broadcastAt": "2026-01-12 18:43:11",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1599094_12012026064316_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_134548_12012026184316_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-12-31",
+      "consolidated": false,
+      "broadcastAt": "2026-01-12 18:43:07",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1599093_12012026064308_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_134547_12012026184308_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-09-30",
+      "consolidated": true,
+      "broadcastAt": "2025-10-09 23:56:24",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1543879_09102025115624_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_119003_09102025235624_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-09-30",
+      "consolidated": false,
+      "broadcastAt": "2025-10-09 23:52:58",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1543878_09102025115254_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_119002_09102025235258_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-06-30",
+      "consolidated": true,
+      "broadcastAt": "2025-07-10 18:40:11",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1480382_10072025064011_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_102387_10072025184012_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-06-30",
+      "consolidated": false,
+      "broadcastAt": "2025-07-10 18:37:33",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1480379_10072025063733_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_102385_10072025183734_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-03-31",
+      "consolidated": true,
+      "broadcastAt": "2025-04-11 07:41:38",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1412101_11042025074137_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_84691_11042025074137_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     },
+     {
+      "qe": "2025-03-31",
+      "consolidated": false,
+      "broadcastAt": "2025-04-11 00:10:07",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1412100_11042025121002_WEB.xml",
+      "ixbrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_84690_11042025001008_iXBRL_WEB.html",
+      "src": "integrated",
+      "revised": false
+     }
+    ],
+    "legacy": [
+     {
+      "qe": "2024-12-31",
+      "consolidated": true,
+      "broadcastAt": "2025-01-09 21:40:06",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_117182_1341298_09012025093940.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2024-12-31",
+      "consolidated": false,
+      "broadcastAt": "2025-01-09 21:38:55",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_117180_1341293_09012025093547.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2024-09-30",
+      "consolidated": true,
+      "broadcastAt": "2024-10-10 19:00:10",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_112733_1265368_10102024065944.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2024-09-30",
+      "consolidated": false,
+      "broadcastAt": "2024-10-10 18:58:29",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_112732_1265355_10102024065803.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2024-06-30",
+      "consolidated": true,
+      "broadcastAt": "2024-07-11 20:10:25",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_108962_1181103_11072024081006.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2024-06-30",
+      "consolidated": false,
+      "broadcastAt": "2024-07-11 20:07:13",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_108960_1181097_11072024080655.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2024-03-31",
+      "consolidated": false,
+      "broadcastAt": "2024-04-12 21:08:06",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_104550_1090534_12042024090438.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2024-03-31",
+      "consolidated": true,
+      "broadcastAt": "2024-04-12 21:04:06",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_104549_1090527_12042024090154.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-12-31",
+      "consolidated": false,
+      "broadcastAt": "2024-01-11 20:44:06",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_101017_1017396_11012024084148.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-12-31",
+      "consolidated": true,
+      "broadcastAt": "2024-01-11 20:42:05",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_101016_1017393_11012024083939.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-09-30",
+      "consolidated": true,
+      "broadcastAt": "2023-10-11 22:32:05",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_97534_948104_11102023102856.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-09-30",
+      "consolidated": false,
+      "broadcastAt": "2023-10-11 22:30:06",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_97533_948101_11102023102636.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-06-30",
+      "consolidated": false,
+      "broadcastAt": "2023-07-12 20:50:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_94157_882124_12072023084721.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-06-30",
+      "consolidated": true,
+      "broadcastAt": "2023-07-12 20:48:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_94156_882120_12072023084527.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-03-31",
+      "consolidated": true,
+      "broadcastAt": "2023-04-13 12:50:02",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_90701_817055_13042023124544.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2023-03-31",
+      "consolidated": false,
+      "broadcastAt": "2023-04-13 12:46:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_90700_817045_13042023124327.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-12-31",
+      "consolidated": true,
+      "broadcastAt": "2023-01-10 16:02:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_87395_760595_10012023035955_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-12-31",
+      "consolidated": false,
+      "broadcastAt": "2023-01-10 16:00:32",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_87394_760578_10012023035740_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-09-30",
+      "consolidated": true,
+      "broadcastAt": "2022-10-11 14:30:42",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_755388_5244_11102022142903_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-09-30",
+      "consolidated": false,
+      "broadcastAt": "2022-10-11 14:30:40",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_755446_5244_11102022142606_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-06-30",
+      "consolidated": true,
+      "broadcastAt": "2022-07-08 20:30:33",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_87322_682638_08072022082614_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-06-30",
+      "consolidated": false,
+      "broadcastAt": "2022-07-08 20:28:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_87321_682635_08072022082455_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-03-31",
+      "consolidated": true,
+      "broadcastAt": "2022-04-12 13:00:37",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_83500_631239_12042022125732_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2022-03-31",
+      "consolidated": false,
+      "broadcastAt": "2022-04-12 12:58:13",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_83499_631227_12042022125417_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-12-31",
+      "consolidated": true,
+      "broadcastAt": "2022-01-12 23:50:10",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_80070_585510_12012022114636_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-12-31",
+      "consolidated": false,
+      "broadcastAt": "2022-01-12 23:42:05",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_80069_585503_12012022113911_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-09-30",
+      "consolidated": false,
+      "broadcastAt": "2021-10-08 22:14:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_76337_526101_08102021101145_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-09-30",
+      "consolidated": true,
+      "broadcastAt": "2021-10-08 22:12:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_76336_526098_08102021100830_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-06-30",
+      "consolidated": true,
+      "broadcastAt": "2021-07-08 19:54:06",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_72985_476613_08072021075049_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-06-30",
+      "consolidated": false,
+      "broadcastAt": "2021-07-08 19:52:08",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_72983_476607_08072021074812_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-03-31",
+      "consolidated": true,
+      "broadcastAt": "2021-04-12 23:08:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_69326_430707_12042021110550_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2021-03-31",
+      "consolidated": false,
+      "broadcastAt": "2021-04-12 23:06:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_69325_430703_12042021110202_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-12-31",
+      "consolidated": true,
+      "broadcastAt": "2021-01-08 20:52:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_65942_381480_08012021084947_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-12-31",
+      "consolidated": false,
+      "broadcastAt": "2021-01-08 20:46:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_65941_381477_08012021084249_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-09-30",
+      "consolidated": true,
+      "broadcastAt": "2020-10-07 21:12:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_62037_328950_07102020090804_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-09-30",
+      "consolidated": false,
+      "broadcastAt": "2020-10-07 21:06:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_62036_328945_07102020090335_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-06-30",
+      "consolidated": true,
+      "broadcastAt": "2020-07-09 19:58:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_57694_277616_09072020075501_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-06-30",
+      "consolidated": false,
+      "broadcastAt": "2020-07-09 19:56:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_57693_277611_09072020075259_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-03-31",
+      "consolidated": true,
+      "broadcastAt": "2020-04-30 17:50:32",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_54905_240070_16042020082728_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2020-03-31",
+      "consolidated": false,
+      "broadcastAt": "2020-04-16 20:28:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_54904_240066_16042020082412_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-12-31",
+      "consolidated": true,
+      "broadcastAt": "2020-01-17 17:28:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_51504_204999_17012020052428_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-12-31",
+      "consolidated": false,
+      "broadcastAt": "2020-01-17 17:26:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_51502_204988_17012020052221_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-09-30",
+      "consolidated": false,
+      "broadcastAt": "2019-10-10 20:00:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_48557_143600_10102019075717_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-09-30",
+      "consolidated": true,
+      "broadcastAt": "2019-10-10 19:52:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_48556_143595_10102019074935_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-06-30",
+      "consolidated": true,
+      "broadcastAt": "2019-07-09 18:35:27",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_45965_112683_09072019063209_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-06-30",
+      "consolidated": false,
+      "broadcastAt": "2019-07-09 18:15:26",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_45964_112667_09072019061339_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-03-31",
+      "consolidated": false,
+      "broadcastAt": "2019-04-23 18:30:19",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_43559_92843_12042019085018_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2019-03-31",
+      "consolidated": true,
+      "broadcastAt": "2019-04-23 18:30:14",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_43557_92829_12042019082945_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2018-12-31",
+      "consolidated": true,
+      "broadcastAt": "2019-01-16 11:38:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_41497_72104_15012019030731_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2018-12-31",
+      "consolidated": false,
+      "broadcastAt": "2019-01-11 16:28:03",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_41480_68669_10012019075939_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2018-09-30",
+      "consolidated": false,
+      "broadcastAt": "2018-10-15 19:10:04",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_39298_47355_11102018061218_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     },
+     {
+      "qe": "2018-09-30",
+      "consolidated": true,
+      "broadcastAt": "2018-10-15 19:08:02",
+      "xbrl": "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_39299_47383_11102018062001_WEB.xml",
+      "ixbrl": null,
+      "src": "legacy",
+      "revised": false
+     }
+    ]
+   }
+  },
+  "xbrl": {
+   "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_112733_1265368_10102024065944.xml": {
+    "ok": true,
+    "start": "2024-07-01",
+    "end": "2024-09-30",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 119090000000,
+     "ProfitLossForPeriod": 119550000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 642590000000,
+     "Income": 649880000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1734607_08102026100810_WEB.xml": {
+    "ok": true,
+    "start": "2026-07-01",
+    "end": "2026-09-30",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 138840000000,
+     "ProfitLossForPeriod": 139340000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 731880000000,
+     "Income": 745250000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1543879_09102025115624_WEB.xml": {
+    "ok": true,
+    "start": "2025-07-01",
+    "end": "2025-09-30",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 120750000000,
+     "ProfitLossForPeriod": 121310000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 657990000000,
+     "Income": 666660000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1690004_09072026063620_WEB.xml": {
+    "ok": true,
+    "start": "2026-04-01",
+    "end": "2026-06-30",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 133490000000,
+     "ProfitLossForPeriod": 134200000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 722750000000,
+     "Income": 738430000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1480382_10072025064011_WEB.xml": {
+    "ok": true,
+    "start": "2025-04-01",
+    "end": "2025-06-30",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 127600000000,
+     "ProfitLossForPeriod": 128190000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 634370000000,
+     "Income": 650970000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1648408_09042026114218_WEB.xml": {
+    "ok": true,
+    "start": "2026-01-01",
+    "end": "2026-03-31",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 137180000000,
+     "ProfitLossForPeriod": 137840000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 706980000000,
+     "Income": 714550000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1412101_11042025074137_WEB.xml": {
+    "ok": true,
+    "start": "2025-01-01",
+    "end": "2025-03-31",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 122240000000,
+     "ProfitLossForPeriod": 122930000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 644790000000,
+     "Income": 655070000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1599094_12012026064316_WEB.xml": {
+    "ok": true,
+    "start": "2025-10-01",
+    "end": "2025-12-31",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 106570000000,
+     "ProfitLossForPeriod": 107200000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 670870000000,
+     "Income": 682050000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_117182_1341298_09012025093940.xml": {
+    "ok": true,
+    "start": "2024-10-01",
+    "end": "2024-12-31",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 123800000000,
+     "ProfitLossForPeriod": 124440000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 639730000000,
+     "Income": 652160000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_108962_1181103_11072024081006.xml": {
+    "ok": true,
+    "start": "2024-04-01",
+    "end": "2024-06-30",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 120400000000,
+     "ProfitLossForPeriod": 121050000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 626130000000,
+     "Income": 635750000000,
+     "TotalIncome": null
+    }
+   },
+   "https://nsearchives.nseindia.com/corporate/xbrl/INDAS_104549_1090527_12042024090154.xml": {
+    "ok": true,
+    "start": "2024-01-01",
+    "end": "2024-03-31",
+    "nature": "Consolidated",
+    "audited": "Audited",
+    "tags": {
+     "ProfitOrLossAttributableToOwnersOfParent": 124340000000,
+     "ProfitLossForPeriod": 125020000000,
+     "ProfitLossForThePeriod": null,
+     "RevenueFromOperations": 612370000000,
+     "Income": 623940000000,
+     "TotalIncome": null
+    }
+   }
+  }
+ },
+ "measurement": {
+  "n": 2,
+  "k": 0,
+  "hitPct": 0,
+  "ci95Pct": [
+   0,
+   65.76
+  ],
+  "neutralExcluded": 4,
+  "verdict": "NOT_ENOUGH",
+  "rule": "n >= 30 and Wilson 95% lower bound > 50%",
+  "preRegistered": "docs/224 §9",
+  "measuredAt": "2026-10-11T05:53:46.456Z"
+ },
+ "updatedAt": "2026-10-11T05:53:46.456Z"
+}
