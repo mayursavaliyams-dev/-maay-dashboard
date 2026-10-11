@@ -166,6 +166,14 @@
       "on": true,
       "missingPct": 10
     },
+    "heavyWriting": {
+      "on": true,
+      "minContracts": 20
+    },
+    "writersCovering": {
+      "on": true,
+      "minContracts": 20
+    },
     "newsDiagramScore": {
       "on": true,
       "minScore": 8,
@@ -193,8 +201,11 @@
     },
     "buzzHealth": {
       "on": true
+    },
+    "configUnlogged": {
+      "on": true
     }
   },
   "mute": {},
-  "muteUpdatedAt": null
+  "muteUpdatedAt": "2026-10-11T07:07:55.398Z"
 }

@@ -109,7 +109,7 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(!r2.ok && r2.errors.join().includes('dedupeMin is set by config/option-system.json alerts.dedupe_min'), 'a key option-system owns is refused here with where to change it (docs/206 §5)');
   ok(E.cfg.dedupeMin === 15 && E.cfg.channels.telegram === false && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 31 && E.settings().ruleCount === RULES.length,
     'option-system wins: dedupe 15, telegram off, daily loss ₹10,000 (owner); settings() lists the 31 applied values and the real rule count');
-  ok(RULES.length === 34 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221)');
+  ok(RULES.length === 35 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js)');
   ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
 }
@@ -414,9 +414,18 @@ async function systemAndSummary() {
     ok(fired(L6, 'buzzHealth').length === 1 && fired(L6, 'buzzHealth')[0].priority === 'P5', 'rule 34: a buzz source BLOCKED 3 polls in a row is P5');
   }
 
+  // 35 — config-guard.js raises it at startup (its own suite: test/config-guard.test.js); here: the engine routes it
+  {
+    const E7 = engine();
+    const a7 = E7.emit({ rule: 'configUnlogged', critical: true, title: 'Config changed with no log entry: 1 key(s)', subject: 'config/option-system.json',
+      onceKey: 'cfgguard|t', fields: { extra2: ['universe.stock_strikes_each_side: 5 → 7'] } }, clock);
+    note(a7 ? [a7] : []);
+    ok(a7 && a7.priority === 'P5' && a7.critical && !a7.held && a7.sound === 'critical' && /5 → 7/.test(a7.text), 'rule 35: a config change with no log entry is a critical P5 — delivered, with key old → new');
+  }
+
   const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);
   const missing = wired.filter((id) => !firedRules.has(id));
-  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 34; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
+  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 35; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
 
   // the 15:45 summary: outcomes from the minute record
   const E3 = engine();
@@ -437,7 +446,7 @@ async function systemAndSummary() {
   const base = `http://127.0.0.1:${srv.address().port}`;
   const j = (u, o) => fetch(base + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
   const st = await j('/api/alerts-engine/settings');
-  ok(st.s === 200 && st.j.rules.length === 34 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 34 types with their wiring (rule 7 PARTIAL, on)');
+  ok(st.s === 200 && st.j.rules.length === 35 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 35 types with their wiring (rule 7 PARTIAL, on)');
   const bad = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prob: { minN: 5 } }) });
   ok(bad.s === 400 && /minN/.test(bad.j.errors.join()), 'POST /settings refuses an invalid edit with the reason');
   /* quiet is owned by config/option-system.json (alerts.quiet_mode_p1_only) since 2026-10-09: an edit of it here is
@@ -470,9 +479,9 @@ async function systemAndSummary() {
       && g.j.types.every((x, i) => x.type === RULES[i].id && x.name === RULES[i].name && x.priority === RULES[i].p && x.sound === true && x.enabled === true && typeof x.lockedEnabled === 'boolean' && 'lockReason' in x),
     `GET /mute lists all ${RULES.length} rules (type = the feed row's rule id) with sound:true, enabled:true by default`);
     const P3 = g.j.types.filter((x) => x.priority === 'P3'), P5 = g.j.types.filter((x) => x.priority === 'P5');
-    ok(P3.length === 5 && P3.every((x) => x.lockedEnabled && x.lockReason === 'P3 always on (owner rule)') && P5.length === 4 && P5.every((x) => !x.lockedEnabled && x.lockReason === 'critical P5 alerts are always delivered')
+    ok(P3.length === 5 && P3.every((x) => x.lockedEnabled && x.lockReason === 'P3 always on (owner rule)') && P5.length === 5 && P5.every((x) => !x.lockedEnabled && x.lockReason === 'critical P5 alerts are always delivered')
       && g.j.types.filter((x) => x.priority !== 'P3' && x.priority !== 'P5').every((x) => !x.lockedEnabled && x.lockReason === null),
-    'locks: the 5 P3 types are lockedEnabled ("P3 always on (owner rule)"); the 4 P5 types are not, with "critical P5 alerts are always delivered"');
+    'locks: the 5 P3 types are lockedEnabled ("P3 always on (owner rule)"); the 5 P5 types (configUnlogged since 2026-10-11) are not, with "critical P5 alerts are always delivered"');
 
     /* confirm step (owner 2026-10-11): disabling needs confirm:true; enabling and sound changes need none */
     const nc = await post({ type: 'ivSpike', enabled: false });

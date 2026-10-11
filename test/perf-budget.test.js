@@ -50,84 +50,76 @@ const eq = (a, b, m) => { n++; assert.strictEqual(a, b, m); };
  *   vendor/ stays excluded for the reason given 2026-10-10 (PROGRESS-S1): vendor/pdfjs (Mozilla
  *   pdf.js) put 37 third-party silent catches into a ratchet about OUR code.
  *
- *   The limits below were NOT raised when the scope changed. */
-const runtimeFiles = (() => {
-  let cache = null;
-  return () => {
-    if (cache) return cache;
-    const tracked = new Set(require('child_process')
-      .execSync('git ls-files "*.js"', { cwd: ROOT }).toString().trim().split('\n'));
-    const isFile = (p) => { try { return fs.statSync(path.join(ROOT, p)).isFile(); } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
-    const seen = new Set(); const stack = ['server.js'];
-    while (stack.length) {
-      const f = stack.pop(); if (seen.has(f)) continue; seen.add(f);
-      const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
-      for (const m of src.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) {
-        const p = path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1]));
-        const hit = [p, p + '.js', p + '/index.js'].find((c) => c.endsWith('.js') && isFile(c));
-        if (hit && !/^(tools|scripts|test|deprecated|vendor)\//.test(hit)) stack.push(hit);
-      }
-    }
-    cache = [...tracked].filter((f) => seen.has(f) || /^public\/js\//.test(f)).sort();
-    return cache;
-  };
-})();
-const prodFiles = runtimeFiles;
+ * The scope and the three patterns live in test/perf-scan.js, shared with tools/perf-debt-report.js
+ * (PERF-DEBT.md lists every site with file:line), so the report and this test count the same things.
+ *
+ * KNOWN DEBT + RATCHET (owner order 2026-10-11: "mark the test as known debt with a counter that must go
+ * DOWN each batch (fails if it goes up)").
+ *   HARD LIMITS (the targets — NOT raised when the scope changed, never raised): writes 10, reads 13,
+ *   catches 112. They are printed on every run. Above them the target is MISSED, and the run says so as
+ *   "KNOWN DEBT", but that alone does not fail the suite.
+ *   PASS / FAIL is the ratchet against test/perf-debt-baseline.json (63 / 112 / 371 on 2026-10-11):
+ *     FAIL  a count above its baseline                        (new debt)
+ *     FAIL  a count below its baseline                        (a batch paid debt: lower the baseline to the
+ *                                                              new count IN THE SAME COMMIT — the ratchet clicks)
+ *     FAIL  a baseline above the committed one (git HEAD)     (lower only)
+ *     FAIL  a baseline below its hard limit                   (the limit is the target; once a count reaches it,
+ *                                                              the old hard-limit ratchet takes over)
+ */
+const SCAN = require('./perf-scan.js');
+const SITES = SCAN.scan();
+const COUNTS = SCAN.counts(SITES);
+const HARD = Object.freeze({ writes: 10, reads: 13, catches: 112 });
+const BASELINE_FILE = path.join(__dirname, 'perf-debt-baseline.json');
+const BASE = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8'));
+const LABEL = { writes: 'raw writeFileSync (All writes atomic)', reads: 'unvalidated JSON.parse(readFileSync) (All reads validated)', catches: 'silent catch (No silent catch)' };
+const offendersOf = (k) => Object.entries(COUNTS[k].byFile).map(([f, c]) => `${f}:${c}`);
 
-// strip comments before counting anything: a comment quoting a defect is a warning, not the defect
-const strip = (src) => src.replace(/\r/g, '')
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .split('\n').map((l) => l.replace(/(^|[^:])\/\/.*$/, '$1')).join('\n');
+// ═════════════════════════════════════════════════════════════════════════════
+// KNOWN DEBT — the ratchet (writes · reads · catches)        — @test:regression
+// ═════════════════════════════════════════════════════════════════════════════
+{
+  let committed = null;
+  try {
+    committed = JSON.parse(require('child_process').execSync('git show HEAD:test/perf-debt-baseline.json',
+      { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString());
+  } catch (e) { committed = null; console.log(`  (no committed baseline in HEAD yet — the lower-only check vs git starts at the first commit: ${String(e.message).split('\n')[0]})`); }
+  for (const k of ['writes', 'reads', 'catches']) {
+    const count = COUNTS[k].total, base = BASE[k], hard = HARD[k];
+    ok(Number.isInteger(base), `baseline ${k} is a whole number (test/perf-debt-baseline.json)`);
+    ok(base >= hard, `baseline ${k} ${base} is not below its hard limit ${hard} — at the limit, the limit is the ratchet`);
+    if (committed && Number.isInteger(committed[k])) ok(base <= committed[k], `LOWER ONLY: baseline ${k} ${base} is above the committed ${committed[k]} — the baseline is never raised`);
+    ok(count <= base, `NEW DEBT: ${count} ${LABEL[k]} > baseline ${base}. The counter may only go DOWN. ` +
+      `Worst files: ${offendersOf(k).sort((a, b) => Number(b.split(':')[1]) - Number(a.split(':')[1])).slice(0, 5).join(', ')}`);
+    ok(count >= base, `PAID DEBT: ${k} is ${count}, below the baseline ${base} — lower test/perf-debt-baseline.json ${k} to ${count} in the same commit (lower only)`);
+    console.log(count > hard
+      ? `  KNOWN DEBT: ${k} ${count}/${hard} (hard limit ${hard} MISSED; baseline ${base}; must not rise)`
+      : `  ${k}: ${count}/${hard} — target met`);
+  }
+}
 
 // ═════════════════════════════════════════════════════════════════════════════
 // TARGET: All writes atomic          — @test:regression
 // ═════════════════════════════════════════════════════════════════════════════
 {
-  const offenders = [];
-  for (const f of prodFiles()) {
-    if (f === 'safe-write.js') continue;                       // it IS the atomic writer
-    const src = strip(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-    // MATCH ANY RECEIVER. The first version of this scan matched only `fs.` and `_fs.`, and so
-    // never saw `fs2.`, `_fs2.`, `_persistFs.` or `_sigFs.` — server.js uses all four. It
-    // reported 4 raw writes where there were 10, and the ratchet passed on an undercount.
-    // A ratchet that cannot see the thing it guards is decoration.
-    const hits = (src.match(/\.writeFileSync\(/g) || []).length;
-    if (hits) offenders.push(`${f}:${hits}`);
-  }
-  // signal-health's injected-fake branch is a legitimate exception: a fake fs has no atomicity
-  // to give, and the test seam must not be routed through the real writer.
-  //
-  // Ratchet, measured with an alias-proof scan: server.js 8 (PROTECTED — two of the original
-  // ten were migrated under P1-T1 and P1-T2) + consolidate-ami-signals 1 + signal-health 1.
-  const RAW_WRITE_SITES = 10;
-  const total = offenders.reduce((s, o) => s + Number(o.split(':')[1]), 0);
-  ok(total <= RAW_WRITE_SITES,
-    `MISSED (known): ${total} raw writeFileSync remain in production code → ${offenders.join(', ')}. ` +
-    'Ratchet may only go DOWN. server.js is protected and needs an approval package.');
-  ok(total >= 8, 'and the ratchet sits on the measured number, not comfortably above it');
+  // MATCH ANY RECEIVER (test/perf-scan.js): the first version of this scan matched only `fs.` and `_fs.`,
+  // and so never saw `fs2.`, `_fs2.`, `_persistFs.` or `_sigFs.` — server.js uses all four. A ratchet that
+  // cannot see the thing it guards is decoration. safe-write.js is excluded: it IS the atomic writer.
+  const offenders = offendersOf('writes');
+  ok(!offenders.some((o) => o.startsWith('safe-write.js')), 'safe-write.js is not counted — it is the atomic writer');
   ok(offenders.some((o) => o.startsWith('server.js')),
-    'and the biggest remaining group is server.js — named, not hidden');
+    'and server.js (protected, needs an approval package) is named among the offenders, not hidden');
+  console.log(`  all-writes-atomic: ${COUNTS.writes.total} raw writeFileSync in ${offenders.length} runtime files (hard limit ${HARD.writes})`);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
 // TARGET: All reads validated        — @test:failure
 // ═════════════════════════════════════════════════════════════════════════════
 {
-  const offenders = [];
-  for (const f of prodFiles()) {
-    const src = strip(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-    const hits = (src.match(/JSON\.parse\([^)]*readFileSync/g) || []).length;
-    if (hits) offenders.push(`${f}:${hits}`);
-  }
-  // Ratchet: server.js 11 (PROTECTED, needs an approval package) + two legitimate injected-fake
-  // branches (signal-health, event-risk-filter). A fake fs has no `.bak` to recover from, so the
-  // test seam parses directly — and BOTH still distinguish corrupt from missing.
-  const RAW_READ_SITES = 13;
-  const total = offenders.reduce((s, o) => s + Number(o.split(':')[1]), 0);
-  ok(total <= RAW_READ_SITES,
-    `MISSED (known): ${total} unvalidated JSON reads → ${offenders.join(', ')}. Ratchet may only go DOWN.`);
+  const offenders = offendersOf('reads');
   ok(offenders.filter((o) => o.startsWith('server.js')).length === 1,
-    'and 11 of the 13 are in the protected monolith — the ratchet cannot move until that is approved');
+    'server.js is one named entry among the unvalidated readers (protected monolith, needs an approval package)');
+  console.log(`  all-reads-validated: ${COUNTS.reads.total} unvalidated JSON reads in ${offenders.length} runtime files (hard limit ${HARD.reads})`);
 
   // event-risk-filter was one of them. This is the fix, asserted behaviourally.
   const erf = require('../event-risk-filter.js');
@@ -159,7 +151,7 @@ const strip = (src) => src.replace(/\r/g, '')
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
-// TARGET: No silent catch            — @test:characterization + ratchet
+// TARGET: No silent catch            — @test:characterization
 // ═════════════════════════════════════════════════════════════════════════════
 {
   // CHARACTERIZATION of the shape being counted: `catch (_) {}` swallows everything.
@@ -167,29 +159,15 @@ const strip = (src) => src.replace(/\r/g, '')
   try { (() => { throw new Error('gone'); })(); } catch (_) { /* exactly the pattern */ }
   ok(!swallowed, 'CHARACTERIZATION: a silent catch leaves no trace at all — that is the entire problem');
 
-  let count = 0; const byFile = [];
-  for (const f of prodFiles()) {
-    const src = strip(fs.readFileSync(path.join(ROOT, f), 'utf8'));
-    const c = (src.match(/catch\s*(\([_a-zA-Z]*\)\s*)?\{\s*\}/g) || []).length;
-    if (c) { count += c; byFile.push(`${f}:${c}`); }
-  }
-  // Ratchet: 114, measured with comments stripped on 2026-07-09. MAY ONLY GO DOWN.
-  // I previously reported "105" from a looser regex over a different file set. The honest number
-  // is 114, and 73 of them are in `server.js` — the one file that cannot be touched without
-  // approval. The remaining 41 sit across 18 files.
-  //
-  // Not every silent catch is a bug, but every one must be JUSTIFIED IN PLACE, and today none is:
-  //   safe-write.js:77,132  `closeSync(fd)` inside `finally` while already unwinding an error
-  //   safe-write.js:229     best-effort `unlinkSync` of an orphan temp file
-  // Those three are defensible. They are still counted here, because a rule with an unwritten
-  // exception list is a rule that erodes. Annotate them, then the ratchet moves.
-  // 114 -> 112: P1-T1 and P1-T2 each removed one `catch (_) {}` from server.js (73 -> 71).
-  const SILENT_CATCHES = 112;
-  ok(count <= SILENT_CATCHES,
-    `MISSED (known): ${count} silent catches remain. Ratchet may only go DOWN. Worst offenders: ` +
-    byFile.sort((a, b) => Number(b.split(':')[1]) - Number(a.split(':')[1])).slice(0, 3).join(', '));
-  ok(count >= 100, 'and the ratchet is not silently loose — it sits on the measured number');
-  console.log(`  no-silent-catch: ${count} remain (ratchet ${SILENT_CATCHES}); 71 are in the protected monolith`);
+  // Not every silent catch is a bug, but every one must be JUSTIFIED IN PLACE:
+  //   safe-write.js `closeSync(fd)` inside `finally` while already unwinding an error, and the
+  //   best-effort `unlinkSync` of an orphan temp file, are defensible. They are still counted,
+  //   because a rule with an unwritten exception list is a rule that erodes. Annotate, then the
+  //   counter moves. History: 114 (2026-07-09, wider scope) → 112 (P1-T1, P1-T2) = the hard limit;
+  //   371 on 2026-10-11 when the scope became server.js's require graph + public/js.
+  const byFile = offendersOf('catches').sort((a, b) => Number(b.split(':')[1]) - Number(a.split(':')[1]));
+  const srv = COUNTS.catches.byFile['server.js'] || 0;
+  console.log(`  no-silent-catch: ${COUNTS.catches.total} remain (hard limit ${HARD.catches}); ${srv} are in the protected monolith; worst: ${byFile.slice(0, 3).join(', ')}`);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════

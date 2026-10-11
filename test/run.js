@@ -68,6 +68,10 @@ const LEDGER_ENV = {
      data/margin-reconciliation.json on every run — the file on disk held exactly
      that fixture row (tag "t", at 1970-01-01). */
   MARGIN_RECONCILIATION_FILE: path.join(LEDGER_TMP, 'margin-reconciliation.json'),
+  /* 2026-10-11: config-guard.js (startup check of config files vs their change logs). Its suite passes
+     its own temp paths; these catch any suite that mounts the alerts engine in production mode. */
+  CONFIG_GUARD_FILE:           path.join(LEDGER_TMP, 'config-guard', 'fingerprints.json'),
+  CONFIG_GUARD_INCIDENTS_FILE: path.join(LEDGER_TMP, 'config-guard', 'incidents.jsonl'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 

@@ -89,6 +89,13 @@ function mount(app, deps = {}) {
   app.get('/api/alerts-engine/status', (_req, res) => res.json(E.status()));
 
   if (!deps.noBuild) E.ensureTable();
+  /* config-guard (2026-10-11): a config file changed with no change-log entry → startup warning + P5 alert
+     configUnlogged through THIS engine. Runs once, where the bot's engine starts (the timers below are the same
+     production-only switch); tests that mount with noTimer never touch the real config files. GET /api/config-guard. */
+  if (!deps.noTimer && deps.configGuard !== false) {
+    try { const CG = require('./config-guard.js'); CG.mount(app); CG.startupCheck({ engine: E }); }
+    catch (e) { console.error('[config-guard] startup check failed:', e.message); }
+  }
   if (!deps.noTimer) {
     /* every minute, 20 s past it — after blast-watch has written its minute and the chain loop has polled */
     const go = () => { E.tick().catch(() => {}); };

@@ -185,6 +185,12 @@ const RULES = [
     uses: 'data/buzz/events-<day>.jsonl (type "premove"; thresholds config/buzz-sources.json preMove)', note: 'info only, once per item; the buzz is still UNVERIFIED', defaults: {} },
   { id: 'buzzHealth', n: 34, p: 'P5', name: 'Buzz source BLOCKED (e.g. Reddit 403 / 429) — backed off', family: 'buzzhealth', wired: 'LIVE',
     uses: 'data/buzz/events-<day>.jsonl (type "health")', note: 'logged: a public source refused blockedRunsToP5 polls in a row; the lane backs off (Retry-After honoured)', defaults: {} },
+  // 11-10-2026 — config-guard.js (owner order: "any config change without a config_changes entry → startup warning +
+  // P5 alert"). Raised once per incident at the bot's start, always critical, so it is delivered even when muted.
+  { id: 'configUnlogged', n: 35, p: 'P5', name: 'Config file changed with no change-log entry (checked at startup)', family: 'configguard', wired: 'LIVE',
+    uses: 'config-guard.js: config/option-system.json vs data/option-system/changes.jsonl, config/alerts.json vs data/alerts-engine/mute-changes.jsonl + config-changes.jsonl (fingerprints in data/config-guard/)',
+    note: 'critical (delivered): keys whose value on disk is not the last logged value — old → new listed; who/when is unknown by definition (no log row). Also: file unreadable, deleted, change log shortened',
+    defaults: {} },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };
@@ -544,10 +550,25 @@ class AlertsEngine {
     const newlyOff = Object.entries(v.config.mute || {}).filter(([id, m]) => m.enabled === false && this.muteOf(id).enabled).map(([id]) => id);
     if (newlyOff.length && input.confirm !== true) return { ok: false, errors: [`CONFIRM_REQUIRED: this save disables ${newlyOff.join(', ')} (hidden from lists, toasts and inbox; still logged and measured) — send confirm:true`] };
     const cfg = this._withOptionSystem(v.config);
-    const before = this.cfg && this.cfg.mute;
+    const prevCfg = this.cfg;
+    const before = prevCfg && prevCfg.mute;
     this._writeConfig(cfg);
     if (JSON.stringify(before || {}) !== JSON.stringify(cfg.mute)) this._logMute({ via: 'settings', before: before || {}, after: cfg.mute, confirm: input.confirm === true });
+    this._logSettings(prevCfg, cfg);
     return { ok: true, config: cfg };
+  }
+  /** one line per changed key of a settings save (mute excluded: it has its own log), data/alerts-engine/config-changes.jsonl.
+      Added 2026-10-11 so that every write of config/alerts.json has a log row (config-guard.js checks it at startup). */
+  _logSettings(prev, next) {
+    const flat = (o, p = '', out = {}) => { for (const k of Object.keys(o || {})) { const q = p ? `${p}.${k}` : k; const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v)) flat(v, q, out); else out[q] = v; } return out; };
+    const a = flat(prev || {}), b = flat(next || {}), at = new Date(this.now()).toISOString(), rows = [];
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (k === 'muteUpdatedAt' || k.startsWith('mute.') || JSON.stringify(a[k]) === JSON.stringify(b[k])) continue;
+      rows.push(k in b ? { at, via: 'settings', key: k, old: a[k], new: b[k] } : { at, via: 'settings', key: k, old: a[k], new: null, op: 'del' });
+    }
+    if (!rows.length) return;
+    try { fs.mkdirSync(this.dir, { recursive: true }); fs.appendFileSync(path.join(this.dir, 'config-changes.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); }
+    catch (e) { this.stats.errors++; this.stats.lastError = `settings log write: ${e.message}`; console.error('[alerts-engine] settings change log NOT written:', e.message); }
   }
   _writeConfig(cfg) {
     fs.mkdirSync(path.dirname(this.configFile), { recursive: true });
