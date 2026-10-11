@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Writing Board | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
-    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,var(--panel));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 16px;max-width:1700px}
     /* wide display: lift the laptop cap so the owner's 2560px panel is not half empty */
     @media (min-width:1900px){ main{ max-width:2400px; } html{ font-size:18px; } }
@@ -26,10 +27,10 @@
     th.s-asc::after{content:' ▲';color:var(--blue)} th.s-desc::after{content:' ▼';color:var(--blue)}
     th:nth-child(-n+5),td:nth-child(-n+5){text-align:left}
     td{padding:6px 10px;border-bottom:1px solid rgba(148,163,184,.08);text-align:right;white-space:nowrap}
-    tr:hover td{background:rgba(91,156,255,.05)}
+    tr:hover td{background:color-mix(in srgb, var(--blue) 5%, transparent)}
     .t{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:5px}
-    .CW{background:var(--red-dim);color:var(--red)} .PW{background:var(--green-dim);color:var(--green)}
-    .CSC{background:rgba(255,140,66,.13);color:var(--orange)} .PSC{background:var(--blue-dim);color:var(--blue)}
+    .CW{background:var(--red-dim);color:var(--down-text)} .PW{background:var(--green-dim);color:var(--up-text)}
+    .CSC{background:color-mix(in srgb, var(--orange) 13%, transparent);color:var(--orange)} .PSC{background:var(--blue-dim);color:var(--info-text)}
     .CB,.PB,.UNW{background:var(--panel2);color:var(--muted)}
     .src{font-size:.66rem;font-weight:800;color:var(--muted);margin-left:5px}
     .st{display:inline-block;min-width:28px;text-align:center;border-radius:6px;padding:1px 5px;font-weight:800}
@@ -38,6 +39,9 @@
     .BULLISH{color:var(--gain);font-weight:800} .BEARISH{color:var(--loss);font-weight:800} .NEUTRAL{color:var(--muted);font-weight:800}
     a.ch{color:var(--blue);font-weight:800;text-decoration:none} a.ch:hover{text-decoration:underline}
     .rule{font-size:.72rem;color:var(--muted);margin-top:8px;line-height:1.5}
+    .closed{margin:6px 0 0;padding:6px 10px;border:1px solid var(--warn-solid);border-radius:8px;background:var(--amber-dim);color:var(--warn-text);font-size:.78rem;font-weight:700}
+    .closed[hidden]{display:none}
+    .closed span{font-weight:400}
   </style>
 </head>
 <body data-workspace="options">
@@ -45,14 +49,15 @@
   <h1>Writing Board</h1>
   <div class="sub">CALL writing / PUT writing per strike on 5- and 15-minute candles (today's strong events + the last closed candle) — <b>estimated from OI + premium</b>.
     Index: NIFTY, BANKNIFTY, SENSEX chain polls (ATM ±10). Stock: the blast-watch ladder strikes (ATM ±3 today). Descriptive, not a forecast: OI build-up readings measured no edge (docs/204, 207).</div>
+  <div class="closed" id="wbClosed" role="status" hidden></div>
   <div class="cards" id="cards"></div>
   <div class="bar">
     <div class="seg" id="scopeSeg"><button data-v="today" class="on" title="Every strong CW / PW / CSC / PSC event today + every class on the last closed candle">Today</button><button data-v="last" title="Only the last closed candle, every class">Last candle</button></div>
     <div class="seg" id="tfSeg"><button data-v="both" class="on">5m + 15m</button><button data-v="5">5m</button><button data-v="15">15m</button></div>
     <div class="seg" id="srcSeg"><button data-v="" class="on">All</button><button data-v="INDEX">Index</button><button data-v="STOCK">Stock</button></div>
-    <select id="type"><option value="">All types</option><option value="CW">CW — CALL writing</option><option value="PW">PW — PUT writing</option><option value="CSC">CSC — CALL short covering</option><option value="PSC">PSC — PUT short covering</option><option value="CB">CB — CALL buying</option><option value="PB">PB — PUT buying</option><option value="UNW">UNW — unwinding</option></select>
+    <select id="type" aria-label="Writing type"><option value="">All types</option><option value="CW">CW — CALL writing</option><option value="PW">PW — PUT writing</option><option value="CSC">CSC — CALL short covering</option><option value="PSC">PSC — PUT short covering</option><option value="CB">CB — CALL buying</option><option value="PB">PB — PUT buying</option><option value="UNW">UNW — unwinding</option></select>
     <label class="mut">Strength ≥ <select id="minS"><option value="0">any</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></label>
-    <input id="q" placeholder="Search underlying" style="width:170px">
+    <input id="q" placeholder="Search underlying" aria-label="Search underlying" style="width:170px">
     <button id="ref">⟳ Refresh</button>
     <span class="mut" id="st"></span>
   </div>
@@ -76,6 +81,10 @@
     try {
       const d = await (await fetch('/api/writing-flow/board?' + q, { cache: 'no-store' })).json();
       if (!d.ok) { $('st').textContent = d.error || 'no board'; ROWS = []; render(); return; }
+      /* 2026-10-10 night (S1): on a non-trading day the board shows the last session and says so */
+      const nt = d.nonTradingDay;
+      $('wbClosed').hidden = !nt;
+      if (nt) $('wbClosed').innerHTML = 'Market closed — showing ' + esc(nt.shown || d.day || '—') + ' <span>(' + esc(nt.why || '') + (nt.requested ? '; asked for ' + esc(nt.requested) : '') + ')</span>';
       ROWS = d.rows; $('st').textContent = `${d.count} classified rows · ${d.day || '—'} · as of ${new Date(d.asOf).toLocaleTimeString('en-IN', { hour12: false })}`;
       render();
     } catch (e) { $('st').textContent = 'could not reach the server: ' + e.message; }
@@ -111,10 +120,39 @@
   ['type', 'minS'].forEach((id) => $(id).addEventListener('change', render));
   $('q').addEventListener('input', render);
   $('ref').onclick = load;
-  load();
-  setInterval(() => { if (!document.hidden) load(); }, 30000);
+  /* Step 4 (docs/231): "Chart ↗" and a row click open the shared chart drawer at that candle with the
+     writing overlays; Ctrl/middle-click on the link still opens the full chart page in a new tab. */
+  const markOf = (tr) => {
+    const t = tr.cells[4] ? tr.cells[4].textContent.trim() : '', k = tr.cells[2] ? tr.cells[2].textContent.trim() : '', s = tr.cells[3] ? tr.cells[3].textContent.trim() : '';
+    return { kind: 'writing', text: [t, k, s].filter(Boolean).join(' '), dir: t === 'PW' || t === 'CSC' ? 'up' : t === 'CW' || t === 'PSC' ? 'down' : null };
+  };
+  const openRow = (tr) => {
+    const a = tr && tr.querySelector('a.ch'); if (!a || !(window.UIKit && UIKit.chartLink)) return false;
+    const spec = UIKit.chartLink(a.getAttribute('href')); if (!spec) return false;
+    const m = markOf(tr);
+    return UIKit.openChartLink(a.getAttribute('href'), { markers: spec.at ? [Object.assign({ t: spec.at }, m)] : [] });
+  };
+  $('tb').addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+    const a = e.target.closest('a'), tr = e.target.closest('tr');
+    if (a && !a.classList.contains('ch')) return;           // the stock name opens Stock View
+    if (tr && openRow(tr)) e.preventDefault();
+  });
+  /* shared table helper (Step 7): sticky Time + Underlying, columns, filter, density, CSV, phone cards */
+  /* ui-kit.js loads after this script, so the helper is attached once the document is parsed */
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.UIKit && UIKit.table) UIKit.table(document.querySelector('.tw table'), {
+      key: 'writing-board', sort: false, stick: 2, toolbar: document.querySelector('.bar'),
+      card: { title: ['Underlying'], score: ['Strength'], side: ['Type'], keys: ['Strike', 'OI Δ (contracts)', 'Premium Δ %'] }
+    }).catch(() => {});
+    /* Step 9: "?" with the definition + formula on every column */
+    if (window.UIKit && UIKit.help) UIKit.help.headers(document.querySelector('.tw table'), 'writing-board');
+    /* Step 8: 30 s in market hours, 2 min otherwise, nothing while the tab is hidden */
+    if (window.UIKit && UIKit.poll) UIKit.poll(load); else { load(); setInterval(() => { if (!document.hidden) load(); }, 30000); }
+  });
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

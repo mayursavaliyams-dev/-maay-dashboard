@@ -1,32 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Data Panel | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
-    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,#0d1420);color:var(--text,#e6edf6);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1400px;margin:0 auto;padding:20px 16px 40px}
     /* wide display: lift the laptop cap so the owner's 2560px panel is not half empty */
     @media (min-width:1900px){ main{ max-width:2400px; } }
     @media (min-width:2560px){ main{ max-width:2800px; } }
     h1{margin:0;font-size:1.45rem;font-weight:950} h2{margin:22px 0 8px;font-size:1rem;font-weight:900}
-    .sub{color:var(--muted,#8291a8);font-size:.86rem;margin-top:4px;line-height:1.45}
+    .sub{color:var(--muted);font-size:.86rem;margin-top:4px;line-height:1.45}
     .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
     .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
-    .card{background:var(--panel,#0d1420);border:1px solid var(--line,#1a2536);border-radius:8px;padding:12px;min-width:0}
-    .k{color:var(--muted,#8291a8);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em}.v{font-size:1.25rem;font-weight:950;margin-top:4px}
-    .tw{overflow-x:auto;border:1px solid var(--line,#1a2536);border-radius:8px;background:var(--panel,#0d1420)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+    .k{color:var(--muted);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.03em}.v{font-size:1.25rem;font-weight:950;margin-top:4px}
+    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
     table{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
-    th,td{padding:8px 10px;border-bottom:1px solid var(--line,#1a2536);text-align:left;vertical-align:top;white-space:nowrap} th{color:var(--muted,#8291a8);font-weight:800;background:#111a28}
+    th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap} th{color:var(--muted);font-weight:800;background:var(--panel2)}
     td.n{text-align:right} td.w{white-space:normal}
     .pill{font-size:.72rem;font-weight:900;border-radius:999px;padding:2px 9px;display:inline-block}
-    .high{background:rgba(239,68,68,.15);color:#ff5470}.mid{background:rgba(234,179,8,.15);color:#ffc24b}.low{background:rgba(59,130,246,.15);color:#5b9cff}.info{background:rgba(148,163,184,.12);color:#e6edf6}
-    .ok{background:rgba(34,197,94,.15);color:#26d0a0}
-    .up{color:#26d0a0}.dn{color:#ff5470}.warn{color:#ffc24b}.mut{color:#64748b}
-    select,button{border:1px solid var(--line,#1a2536);background:#111a28;color:#e6edf6;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}
-    svg text{fill:#8291a8;font-size:10px}
+    .high{background:rgba(239,68,68,.15);color:var(--red)}.mid{background:rgba(234,179,8,.15);color:var(--amber)}.low{background:rgba(59,130,246,.15);color:var(--blue)}.info{background:rgba(148,163,184,.12);color:var(--text)}
+    .ok{background:rgba(34,197,94,.15);color:var(--green)}
+    .up{color:var(--green)}.dn{color:var(--red)}.warn{color:var(--amber)}.mut{color:#64748b}
+    select,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}
+    svg text{fill:var(--muted);font-size:10px}
     ol li{margin:6px 0;line-height:1.45}
     @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
@@ -67,9 +68,9 @@
 
   <h2>7 · What to build next (proposals, not measurements)</h2>
   <div class="card"><ol id="next">
-    <li><b>Upstox feed for all 2940 contracts, Dhan feed as backup</b> <span style="color:#8291a8">(done 03-10 — check on Monday)</span> — Dhan REST answered 429 on busy mornings; feeds do not count against the REST limit. Watch section 2 coverage reach 100%.</li>
+    <li><b>Upstox feed for all 2940 contracts, Dhan feed as backup</b> <span style="color:var(--muted)">(done 03-10 — check on Monday)</span> — Dhan REST answered 429 on busy mornings; feeds do not count against the REST limit. Watch section 2 coverage reach 100%.</li>
     <li><b>UCL / LCL once a day</b> — one REST quote round at 09:16 for the 2940 contracts, to fill the circuit columns of Watchlist 2940.</li>
-    <li><b>Automatic expiry roll</b> <span style="color:#8291a8">(done 03-10)</span> — on the day after 27-10, rebuild the 2940 list for November from the NSE bhavcopy (same ATM ±3 rule) for the bot, and a ready list to paste into Kite.</li>
+    <li><b>Automatic expiry roll</b> <span style="color:var(--muted)">(done 03-10)</span> — on the day after 27-10, rebuild the 2940 list for November from the NSE bhavcopy (same ATM ±3 rule) for the bot, and a ready list to paste into Kite.</li>
     <li><b>Weekly scorecard of RIGHT signals</b> — every Friday: how many reached +10%, by sector list and by time of day, so the rule is tuned on numbers.</li>
   </ol></div>
 </main>
@@ -121,5 +122,6 @@
 </script>
 <script src="/js/table-sort.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

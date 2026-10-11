@@ -1,58 +1,73 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Screener — ANTIGRAVITY PRO</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <style>
-  body{margin:0;background:#080d15;color:#dbe4f0;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  /* Page palette (UI Step 1, data-ui="v2"). Each --sc-* holds the page's EXACT former dark
+     literal, so dark renders pixel-identical; the light block remaps onto tokens.css. */
+  :root{ --sc-bg:#080d15; --sc-btn:#16233a; --sc-edge:#2a3547; --sc-pri:#1d3a6b; --sc-pri-edge:#2f5fa8;
+         --sc-raised:#101a2b; --sc-chip-fg:#93a2b8; --sc-th:#8ea0b8; --sc-row:#131c29; --sc-nul:#5a6577;
+         --sc-matched:#4ade80; --sc-rejected:#8b97ab; --sc-uneval:#fbbf24; --sc-never:#f87171;
+         --sc-err-bg:#2a1420; --sc-err-edge:#5a2436; --sc-err-fg:#fca5a5;
+         --sc-region:#0b1119; --sc-region-edge:#1c2735; --sc-limits:#8a7a4a; --sc-unit:#6b7a90; --sc-absent:#8a5a5a; }
+  :root[data-ui="v2"][data-theme="light"]{ --sc-bg:var(--bg); --sc-btn:var(--panel2); --sc-edge:var(--border2);
+         --sc-pri:var(--info-surface); --sc-pri-edge:var(--blue);
+         --sc-raised:var(--panel2); --sc-chip-fg:var(--muted); --sc-th:var(--muted); --sc-row:var(--border); --sc-nul:var(--dim);
+         --sc-matched:var(--up-text); --sc-rejected:var(--muted); --sc-uneval:var(--warn-text); --sc-never:var(--down-text);
+         --sc-err-bg:var(--down-surface); --sc-err-edge:var(--red-line); --sc-err-fg:var(--down-text);
+         --sc-region:var(--panel); --sc-region-edge:var(--border); --sc-limits:var(--warn-text); --sc-unit:var(--dim); --sc-absent:var(--down-text); }
+  body{margin:0;background:var(--sc-bg);color:var(--text-2);font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
   /* The index ticker is a fixed 30px strip that shifts the page down with body
      padding-top and publishes its own height as --agtk-h. A bare 100vh here
      measured 30px of scroll on every viewport — the page was exactly one ticker
      too tall. Read the variable rather than hard-coding 30: the strip's height
      is ticker.js's to change. */
   .wrap{padding:14px 18px 0;display:flex;flex-direction:column;
-        height:calc(100vh - var(--agtk-h, 0px));box-sizing:border-box;}
+        height:calc(100vh - var(--agtk-h, 0px) - var(--uik-top-h, 0px));box-sizing:border-box;}
   h1{font-size:15px;font-weight:800;letter-spacing:.4px;margin:0 0 2px;}
-  .sub{font-size:11px;color:#7c8aa0;margin-bottom:10px;}
+  .sub{font-size:11px;color:var(--muted-2);margin-bottom:10px;}
   .bar{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
-  textarea{flex:1;min-height:52px;max-height:52px;background:#0d1420;border:1px solid #24304a;border-radius:8px;
-    color:#dbe4f0;font:12px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;padding:8px 10px;resize:none;}
-  textarea:focus{outline:none;border-color:#5b9cff;}
-  button{background:#16233a;border:1px solid #2a3547;color:#cfe0ff;border-radius:8px;padding:8px 14px;
+  textarea{flex:1;min-height:52px;max-height:52px;background:var(--panel);border:1px solid var(--line-3);border-radius:8px;
+    color:var(--text-2);font:12px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;padding:8px 10px;resize:none;}
+  textarea:focus{outline:none;border-color:var(--blue);}
+  button{background:var(--sc-btn);border:1px solid var(--sc-edge);color:var(--text-soft);border-radius:8px;padding:8px 14px;
     font:700 12px system-ui;cursor:pointer;white-space:nowrap;}
-  button:hover{border-color:#5b9cff;}
-  button.primary{background:#1d3a6b;border-color:#2f5fa8;}
-  select{background:#0d1420;border:1px solid #24304a;color:#dbe4f0;border-radius:8px;padding:8px;font:12px system-ui;}
+  button:hover{border-color:var(--blue);}
+  button.primary{background:var(--sc-pri);border-color:var(--sc-pri-edge);}
+  select{background:var(--panel);border:1px solid var(--line-3);color:var(--text-2);border-radius:8px;padding:8px;font:12px system-ui;}
   .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
-  .chip{background:#101a2b;border:1px solid #24304a;border-radius:999px;padding:3px 9px;font-size:10.5px;
-    color:#93a2b8;cursor:pointer;}
-  .chip:hover{border-color:#5b9cff;color:#cfe0ff;}
+  .chip{background:var(--sc-raised);border:1px solid var(--line-3);border-radius:999px;padding:3px 9px;font-size:10.5px;
+    color:var(--sc-chip-fg);cursor:pointer;}
+  .chip:hover{border-color:var(--blue);color:var(--text-soft);}
   .verdicts{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
-  .v{border:1px solid #24304a;border-radius:8px;padding:6px 12px;background:#0d1420;min-width:104px;}
+  .v{border:1px solid var(--line-3);border-radius:8px;padding:6px 12px;background:var(--panel);min-width:104px;}
   .v b{display:block;font-size:17px;font-weight:800;line-height:1.2;}
-  .v span{font-size:9.5px;letter-spacing:.7px;text-transform:uppercase;color:#7c8aa0;}
-  .v.m b{color:#4ade80;} .v.r b{color:#8b97ab;} .v.u b{color:#fbbf24;} .v.n b{color:#f87171;}
-  .note{font-size:11px;color:#7c8aa0;margin-bottom:8px;}
-  .note b{color:#cfe0ff;}
-  .err{background:#2a1420;border:1px solid #5a2436;color:#fca5a5;border-radius:8px;padding:8px 10px;
+  .v span{font-size:9.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted-2);}
+  .v.m b{color:var(--sc-matched);} .v.r b{color:var(--sc-rejected);} .v.u b{color:var(--sc-uneval);} .v.n b{color:var(--sc-never);}
+  .note{font-size:11px;color:var(--muted-2);margin-bottom:8px;}
+  .note b{color:var(--text-soft);}
+  .err{background:var(--sc-err-bg);border:1px solid var(--sc-err-edge);color:var(--sc-err-fg);border-radius:8px;padding:8px 10px;
     font-size:12px;margin-bottom:8px;white-space:pre-wrap;}
-  .region{flex:1;min-height:0;overflow:auto;border:1px solid #1c2735;border-radius:8px;background:#0b1119;}
+  .region{flex:1;min-height:0;overflow:auto;border:1px solid var(--sc-region-edge);border-radius:8px;background:var(--sc-region);}
   table{width:100%;border-collapse:collapse;font-size:12px;}
-  th{position:sticky;top:0;background:#101a2b;text-align:right;padding:7px 10px;font-size:10px;
-    letter-spacing:.5px;text-transform:uppercase;color:#8ea0b8;border-bottom:1px solid #24304a;white-space:nowrap;}
+  th{position:sticky;top:0;background:var(--sc-raised);text-align:right;padding:7px 10px;font-size:10px;
+    letter-spacing:.5px;text-transform:uppercase;color:var(--sc-th);border-bottom:1px solid var(--line-3);white-space:nowrap;}
   th:first-child,td:first-child{text-align:left;}
   th:nth-child(2),td:nth-child(2){text-align:left;}
-  td{padding:6px 10px;text-align:right;border-bottom:1px solid #131c29;white-space:nowrap;}
-  tr:hover td{background:rgba(91,156,255,.06);}
-  td.sym{font-weight:700;color:#cfe0ff;}
-  td.nul{color:#5a6577;}
+  td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--sc-row);white-space:nowrap;}
+  tr:hover td{background:color-mix(in srgb, var(--blue) 6%, transparent);}
+  td.sym{font-weight:700;color:var(--text-soft);}
+  td.nul{color:var(--sc-nul);}
   .tabs{display:flex;gap:4px;margin-bottom:6px;}
-  .tab{background:none;border:1px solid transparent;color:#7c8aa0;border-radius:6px;padding:4px 10px;
+  .tab{background:none;border:1px solid transparent;color:var(--muted-2);border-radius:6px;padding:4px 10px;
     font:700 10.5px system-ui;letter-spacing:.4px;text-transform:uppercase;cursor:pointer;}
-  .tab.on{background:rgba(91,156,255,.16);color:#cfe0ff;border-color:#2a3547;}
+  .tab.on{background:color-mix(in srgb, var(--blue) 16%, transparent);color:var(--text-soft);border-color:var(--sc-edge);}
 </style>
 </head>
 <body>
@@ -79,8 +94,8 @@
 
   <div class="chips" id="chips"></div>
   <div style="margin-bottom:8px;"><button id="fieldsToggle" class="chip" style="cursor:pointer;">📋 All fields / parameters ▾</button>
-    <span style="font-size:10.5px;color:#8291a8;margin-left:8px;">click any field to insert it into the query</span></div>
-  <div id="fieldsPanel" style="display:none;border:1px solid #1a2536;border-radius:8px;background:#0d1420;padding:10px 12px;margin-bottom:10px;"></div>
+    <span style="font-size:10.5px;color:var(--muted);margin-left:8px;">click any field to insert it into the query</span></div>
+  <div id="fieldsPanel" style="display:none;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:10px 12px;margin-bottom:10px;"></div>
   <div id="err" class="err" style="display:none"></div>
 
   <div class="verdicts">
@@ -92,14 +107,14 @@
 
   <div class="note" id="prov">Run a query to see where its numbers came from.</div>
 
-  <div id="btbox" style="display:none;border:1px solid #1a2536;border-radius:8px;background:#0d1420;padding:9px 12px;margin-bottom:8px;">
+  <div id="btbox" style="display:none;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:9px 12px;margin-bottom:8px;">
     <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;">
-      <span style="font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#8291a8;">Backtest</span>
+      <span style="font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);">Backtest</span>
       <span id="btEdge" style="font-size:17px;font-weight:800;"></span>
-      <span id="btDetail" style="font-size:11.5px;color:#8291a8;"></span>
+      <span id="btDetail" style="font-size:11.5px;color:var(--muted);"></span>
     </div>
-    <div id="btDates" style="font-size:10.5px;color:#8291a8;margin-top:5px;font-family:ui-monospace,Consolas,monospace;"></div>
-    <div id="btLimits" style="font-size:10.5px;color:#8a7a4a;margin-top:6px;line-height:1.5;"></div>
+    <div id="btDates" style="font-size:10.5px;color:var(--muted);margin-top:5px;font-family:ui-monospace,Consolas,monospace;"></div>
+    <div id="btLimits" style="font-size:10.5px;color:var(--sc-limits);margin-top:6px;line-height:1.5;"></div>
   </div>
 
   <div class="tabs">
@@ -152,7 +167,7 @@
     c.className = 'chip'; c.style.cursor = 'pointer';
     c.textContent = f.name;
     var u = document.createElement('span');
-    u.style.cssText = 'color:#6b7a90;margin-left:5px;font-size:9.5px;';
+    u.style.cssText = 'color:var(--sc-unit);margin-left:5px;font-size:9.5px;';
     u.textContent = f.unit + (f.computed ? ' ·calc' : '');
     c.appendChild(u);
     if (f.note) c.title = f.note; else if (f.alias && f.alias.length) c.title = 'aka: ' + f.alias.join(', ');
@@ -174,7 +189,7 @@
     groups.forEach(function (g) {
       if (!g[1].length) return;
       var h = document.createElement('div');
-      h.style.cssText = 'font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#8291a8;margin:6px 0 5px;';
+      h.style.cssText = 'font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:6px 0 5px;';
       h.textContent = g[0] + '  (' + g[1].length + ')';
       panel.appendChild(h);
       var row = document.createElement('div'); row.className = 'chips';
@@ -183,7 +198,7 @@
     });
     if (j.unavailable.length) {
       var uh = document.createElement('div');
-      uh.style.cssText = 'font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#8a5a5a;margin:8px 0 5px;';
+      uh.style.cssText = 'font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--sc-absent);margin:8px 0 5px;';
       uh.textContent = 'Deliberately absent — refused by name, never silently zero  (' + j.unavailable.length + ')';
       panel.appendChild(uh);
       var urow = document.createElement('div'); urow.className = 'chips';
@@ -242,7 +257,7 @@
       return '<tr>' + cols.map(function (c) {
         if (c === 'symbol') return '<td class="sym">' + (window.agLinks ? agLinks.stock(r.symbol) : (r.symbol || '')) + '</td>';
         if (c === 'name') return '<td>' + (r.name || '') + '</td>';
-        if (c === 'missing') return '<td style="text-align:left;color:#ffc24b">' + (r.missing || []).join(', ') + '</td>';
+        if (c === 'missing') return '<td style="text-align:left;color:var(--amber)">' + (r.missing || []).join(', ') + '</td>';
         if (c === 'asOf') return '<td class="nul">' + (r.asOf ? r.asOf.slice(5, 16).replace('T', ' ') : '—') + '</td>';
         var v = fmt(r[c]);
         return v === null ? '<td class="nul">—</td>' : '<td>' + v + '</td>';
@@ -320,13 +335,13 @@
         /* null, not 0. A backtest reporting 0% on no observations is
            indistinguishable from one that measured no edge. */
         $('btEdge').textContent = 'no observations';
-        $('btEdge').style.color = '#8291a8';
+        $('btEdge').style.color = 'var(--muted)';
         $('btDetail').textContent = 'the data does not reach far enough back for this horizon';
         $('btDates').textContent = '';
       } else {
         var e = a.edgePct;
         $('btEdge').textContent = (e > 0 ? '+' : '') + e + '% edge';
-        $('btEdge').style.color = e > 0 ? '#26d0a0' : '#ff5470';
+        $('btEdge').style.color = e > 0 ? 'var(--up-text)' : 'var(--down-text)';
         $('btDetail').textContent = 'screen ' + a.meanPct + '% vs market ' + a.benchMeanPct + '%'
           + ' · win ' + a.winRatePct + '%'
           + ' · n=' + a.observations + ' over ' + a.datesWithForward + ' dates'

@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Watchlists | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1180px;margin:0 auto;padding:24px 18px 40px}
@@ -15,14 +16,14 @@
     .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
     .card h2{margin:0 0 10px;font-size:.92rem;letter-spacing:0;font-weight:900}
     .muted{color:var(--muted);font-size:.84rem;line-height:1.45}
-    button{border:1px solid rgba(91,156,255,.35);background:#0f2135;color:#eaf2ff;border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer;font-size:.82rem}
+    button{border:1px solid color-mix(in srgb, var(--blue) 35%, transparent);background:var(--info-surface);color:var(--text-bright);border-radius:8px;padding:8px 11px;font-weight:900;cursor:pointer;font-size:.82rem}
     button.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
-    button.danger{border-color:rgba(255,84,112,.35);background:rgba(255,84,112,.10);color:#ffc8d1}
+    button.danger{border-color:color-mix(in srgb, var(--red) 35%, transparent);background:color-mix(in srgb, var(--red) 10%, transparent);color:var(--down-soft)}
     input{background:#0c1420;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text);font-size:.84rem;font-family:inherit;min-width:0;width:100%}
     .row{display:flex;gap:7px;align-items:center}
     .lists{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-height:46vh;overflow-y:auto}
     .li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:8px;padding:9px 10px;cursor:pointer}
-    .li.on{border-color:rgba(91,156,255,.45);background:rgba(91,156,255,.10)}
+    .li.on{border-color:color-mix(in srgb, var(--blue) 45%, transparent);background:color-mix(in srgb, var(--blue) 10%, transparent)}
     .li b{font-size:.88rem;font-weight:900;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .count{font-size:.72rem;font-weight:900;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
     table{width:100%;border-collapse:collapse;font-size:.84rem}
@@ -31,12 +32,12 @@
     td.sym{font-weight:900}
     .wrap{max-height:52vh;overflow-y:auto}
     .tag{font-size:.7rem;font-weight:900;border-radius:999px;padding:2px 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-    .tag.yes{color:#a6f1dd;border-color:rgba(38,208,160,.28);background:rgba(38,208,160,.10)}
-    .tag.no{color:#ffe2a0;border-color:rgba(255,194,75,.28);background:rgba(255,194,75,.10)}
+    .tag.yes{color:var(--up-soft);border-color:color-mix(in srgb, var(--green) 28%, transparent);background:color-mix(in srgb, var(--green) 10%, transparent)}
+    .tag.no{color:var(--warn-soft);border-color:color-mix(in srgb, var(--amber) 28%, transparent);background:color-mix(in srgb, var(--amber) 10%, transparent)}
     .note{margin-top:10px;font-size:.82rem;border-radius:8px;padding:9px 11px;display:none}
-    .note.bad{display:block;color:#ffc8d1;border:1px solid rgba(255,84,112,.28);background:rgba(255,84,112,.10)}
-    .note.ok{display:block;color:#a6f1dd;border:1px solid rgba(38,208,160,.26);background:rgba(38,208,160,.10)}
-    a{color:#b9d7ff}
+    .note.bad{display:block;color:var(--down-soft);border:1px solid color-mix(in srgb, var(--red) 28%, transparent);background:color-mix(in srgb, var(--red) 10%, transparent)}
+    .note.ok{display:block;color:var(--up-soft);border:1px solid color-mix(in srgb, var(--green) 26%, transparent);background:color-mix(in srgb, var(--green) 10%, transparent)}
+    a{color:var(--info-soft)}
     @media(max-width:900px){.cols{grid-template-columns:1fr}}
     @media(min-width:1920px){main{max-width:1680px}body{font-size:17px}.cols{grid-template-columns:340px minmax(0,1fr)}}
   </style>
@@ -83,6 +84,7 @@
   </main>
 
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/links.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);

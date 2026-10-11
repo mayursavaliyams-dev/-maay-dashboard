@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  GLOSSARY (UI Step 9, docs/232) — every column and metric of the main tables, with its formula.
+  The list lives in ONE place, /js/ui-help.js (window.UIHelp.GLOSSARY); the "?" buttons on the tables read
+  the same list, so a definition can never differ between the table and this page. No API call.
+-->
+<style>
+body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--text);font-family:var(--font-ui)}
+.gl{padding:var(--sp-3) var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.gl-hd{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.gl-hd h1{margin:0;font-size:var(--fs-20);font-weight:900}
+.gl-hd .sub{color:var(--muted);font-size:var(--fs-12)}
+.gl-hd input{margin-left:auto;min-height:32px;width:240px;max-width:100%;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit}
+.gl-hd input:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+.gl-nav{display:flex;gap:6px;flex-wrap:wrap}
+.gl-nav a{font-size:var(--fs-12);font-weight:700;color:var(--info-text);text-decoration:none;padding:3px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface)}
+.gl-nav a:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:var(--sp-3);align-content:start}
+.gl-sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:8px 12px;box-shadow:var(--shadow-1);min-width:0}
+.gl-sec h2{margin:0 0 4px;font-size:var(--fs-14);font-weight:800}
+.gl-sec dl{margin:0}
+.gl-item{padding:5px 0;border-top:1px solid var(--border)}
+.gl-item:first-child{border-top:0}
+.gl-item dt{font-weight:800;font-size:var(--fs-14)}
+.gl-item dd{margin:2px 0 0;font-size:var(--fs-12);line-height:1.5;color:var(--text)}
+.gl-item code{display:block;margin-top:3px;padding:3px 6px;border-radius:var(--radius-sm);background:var(--surface-2);font-family:var(--font-num);font-size:var(--fs-12);color:var(--text);white-space:normal;overflow-wrap:anywhere}
+.gl-item:target{outline:2px solid var(--info);outline-offset:2px;border-radius:var(--radius-sm)}
+@media (max-width:600px){ .gl{padding:var(--sp-2) var(--sp-3)} #list{grid-template-columns:1fr} .gl-hd input{width:100%;min-height:44px;font-size:16px;margin-left:0} .gl-nav a{min-height:44px;display:inline-flex;align-items:center} }
+</style>
+</head>
+<body>
+<main class="gl" id="main" aria-labelledby="glTitle">
+  <div class="gl-hd">
+    <h1 id="glTitle">Glossary</h1>
+    <span class="sub">What each column and metric is, and how it is computed. "—" always means "not available", never zero. Paper / research only.</span>
+    <input type="search" id="q" placeholder="Find a term (IV, lot, PoP…)" aria-label="Find a term" spellcheck="false">
+  </div>
+  <nav class="gl-nav" id="nav" aria-label="Glossary sections"></nav>
+  <div id="list" data-fit aria-live="polite"><div class="uik-empty loading" role="status"><b>Loading…</b></div></div>
+</main>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/fit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  UIKit.help.load().then(function () {
+    var G = window.UIHelp.GLOSSARY, groups = [];
+    G.forEach(function (e) { if (groups.indexOf(e.g) < 0) groups.push(e.g); });
+    $('nav').innerHTML = groups.map(function (g) { return '<a href="#gl-' + g.replace(/\W+/g, '') + '">' + g + '</a>'; }).join('');
+    var q0 = new URLSearchParams(location.search).get('q') || '';
+    $('q').value = q0;
+    var draw = function () {
+      var n = window.UIHelp.render($('list'), $('q').value);
+      document.title = 'Glossary' + ($('q').value ? ' — ' + n + ' match' + (n === 1 ? '' : 'es') : '') + ' | Antigravity Pro';
+    };
+    draw();
+    var t = null;
+    $('q').addEventListener('input', function () { clearTimeout(t); t = setTimeout(draw, 120); });
+    if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ block: 'center' }); }
+  }).catch(function () { $('list').innerHTML = UIKit.empty('unreachable', '/js/ui-help.js did not load.'); });
+})();
+</script>
+</body>
+</html>

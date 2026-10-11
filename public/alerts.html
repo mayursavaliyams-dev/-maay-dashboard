@@ -1,24 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alerts · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <!--
   ALERTS — every alert the bot raises, loudest first (alerts-engine.js, docs/200).
   Data: GET /api/alerts-engine/feed (log), /stream (Server-Sent Events, live), /settings (GET/POST),
   /summary (outcome of every P1/P2 alert), /prob (the measured probability table).
   Honesty: Prob beside a multiple is a MEASURED frequency with its n; "n/a" when a bucket has
   fewer than 30 cases. 25X is LOTTERY, never a side. NOT WIRED rules are listed as such.
+  Step 5 (docs/232): P1–P5 chips (the shared .uik-pri look), [STOCK]/[INDEX], symbol + time-range + unread
+  filters, unread state per alert (localStorage, this browser only), mute per type through the existing
+  POST /api/alerts-engine/settings (the engine owns the config: "mute" = muteLottery for 25X LOTTERY, else the
+  rule switched off — there is no other per-type mute in alerts-engine), sound test, the shared toast
+  (UIKit.toast), and an Outcome column from /api/alerts-engine/summary (max X reached, −30% SL hit; "—" when
+  no outcome was recorded).
 -->
 <style>
   *{ box-sizing:border-box; }
+  [hidden]{display:none!important}
   html,body{ margin:0; }
   body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
   .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
   .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
   .muted{ color:var(--muted); } .dim{ color:var(--dim); }
+  .wrap a{ color:var(--info-text); }
   .hd{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
   .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
@@ -27,7 +36,7 @@
   .dot.live{ background:var(--green); box-shadow:0 0 8px var(--green); }
   .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; font-size:var(--fs-sm); cursor:pointer; }
   .btn:hover{ border-color:var(--blue); } .btn.on{ border-color:var(--blue); color:var(--blue); }
-  .btn.primary{ background:rgba(91,156,255,.16); border-color:var(--blue); }
+  .btn.primary{ background:color-mix(in srgb, var(--blue) 16%, transparent); border-color:var(--blue); }
   .kpis{ display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; }
   .kpi{ background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:7px 10px; min-width:0; }
   .kpi span{ display:block; font-size:var(--fs-xs); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -39,17 +48,23 @@
   table{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
   th{ position:sticky; top:0; z-index:1; background:var(--panel2); text-align:left; padding:6px 8px; white-space:nowrap; border-bottom:1px solid var(--border2); color:var(--muted); font-weight:700; }
   td{ padding:5px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
-  tr.row{ cursor:pointer; } tr.row:hover td{ background:rgba(91,156,255,.05); }
+  tr.row{ cursor:pointer; } tr.row:hover td{ background:color-mix(in srgb, var(--blue) 5%, transparent); }
   tr.held td{ opacity:.62; }
   tr.detail td{ background:var(--panel2); }
   pre.msg{ margin:0; white-space:pre-wrap; font-family:var(--font-ui); font-size:var(--fs-sm); line-height:1.5; }
   .pri{ display:inline-block; min-width:28px; text-align:center; border-radius:6px; padding:1px 6px; font-weight:800; font-size:var(--fs-xs); }
-  .P1{ background:rgba(255,84,112,.18); color:#ff8aa0; } .P2{ background:rgba(255,194,75,.16); color:var(--amber); }
-  .P3{ background:rgba(167,139,255,.18); color:var(--violet); } .P4{ background:rgba(130,145,168,.15); color:var(--muted); }
-  .P5{ background:rgba(58,208,224,.14); color:var(--cyan); }
+  .pri.P1{ background:color-mix(in srgb, var(--p1) 18%, transparent); color:var(--down-text); } .pri.P2{ background:color-mix(in srgb, var(--p2) 18%, transparent); color:var(--warn-text); }
+  .pri.P3{ background:color-mix(in srgb, var(--p3) 18%, transparent); color:var(--text); } .pri.P4{ background:color-mix(in srgb, var(--p4) 16%, transparent); color:var(--text); }
+  .pri.P5{ background:color-mix(in srgb, var(--p5) 16%, transparent); color:var(--text); }
+  tr.unread td{ font-weight:600; } tr.unread td:first-child{ box-shadow:inset 3px 0 0 var(--info); }
+  .ur{ color:var(--info-text); font-size:.8em; margin-right:4px; }
+  .oc{ white-space:nowrap; } .oc .hit{ color:var(--up-text); font-weight:800; } .oc .sl{ color:var(--down-text); font-weight:800; }
+  .bar .sep{ width:1px; align-self:stretch; background:var(--border2); margin:0 2px; }
+  .bar input[type=time]{ width:7.2em; }
+  .btn:focus-visible,.bar select:focus-visible,.bar input:focus-visible,tr.row:focus-visible{ outline:2px solid var(--info); outline-offset:1px; }
   .tag{ font-size:var(--fs-xs); font-weight:800; color:var(--muted); }
-  .CALL{ color:var(--green); font-weight:800; } .PUT{ color:var(--red); font-weight:800; } .LOT{ color:var(--violet); font-weight:800; }
-  .st-LIVE{ color:var(--green); font-weight:800; } .st-PARTIAL{ color:var(--amber); font-weight:800; } .st-NOT{ color:var(--red); font-weight:800; }
+  .CALL{ color:var(--up-text); font-weight:800; } .PUT{ color:var(--down-text); font-weight:800; } .LOT{ color:var(--violet); font-weight:800; }
+  .st-LIVE{ color:var(--up-text); font-weight:800; } .st-PARTIAL{ color:var(--warn-text); font-weight:800; } .st-NOT{ color:var(--down-text); font-weight:800; }
   .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
   .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 16px; margin:4px 0 10px; font-size:var(--fs-sm); }
   .grid2 label{ display:flex; gap:8px; align-items:center; justify-content:space-between; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
@@ -58,7 +73,7 @@
   .th-kv{ display:flex; flex-wrap:wrap; gap:6px 10px; }
   .th-kv label{ display:flex; gap:4px; align-items:center; font-size:var(--fs-xs); color:var(--muted); }
   .note{ font-size:var(--fs-xs); color:var(--dim); line-height:1.5; margin:6px 0; }
-  .err{ color:var(--red); font-size:var(--fs-sm); } .ok{ color:var(--green); font-size:var(--fs-sm); }
+  .err{ color:var(--down-text); font-size:var(--fs-sm); } .ok{ color:var(--up-text); font-size:var(--fs-sm); }
   h3{ margin:10px 0 6px; font-size:var(--fs-md); }
   /* toasts */
   #toasts{ position:fixed; right:14px; top:auto; bottom:14px; z-index:50; display:flex; flex-direction:column; gap:8px; width:min(460px, 92vw); pointer-events:none; }
@@ -75,14 +90,15 @@
 </style>
 </head>
 <body>
-<div id="toasts" aria-live="polite"></div>
-<div class="wrap">
+<div id="toasts" aria-live="polite" hidden></div>
+<main class="wrap" id="main">
   <div class="hd">
     <h1>🔔 Alerts</h1>
     <div class="sub">P1 2X / 5X candidates first and loudest · Prob = measured frequency with n · 25X = LOTTERY · alert only, no orders</div>
     <div class="right">
       <span><span class="dot" id="live"></span> <span id="liveTxt">connecting…</span></span>
       <button class="btn" id="snd" title="Browsers need one click before a page may play sound">🔇 Enable sound</button>
+      <button class="btn" id="sndTest" type="button" title="Play the four alert sounds once: loud (P1), normal, beep, critical">Sound test</button>
       <span id="mode" class="muted"></span>
     </div>
   </div>
@@ -93,19 +109,25 @@
     <button class="btn" data-tab="summary">Day summary</button>
     <button class="btn" data-tab="prob">Probability table</button>
     <span class="bar" id="logBar" style="margin-left:12px">
-      <select id="fPri"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
-      <select id="fTag"><option value="">INDEX + STOCK</option><option>INDEX</option><option>STOCK</option></select>
-      <select id="fRule"><option value="">All alert types</option></select>
-      <input id="fQ" placeholder="Search symbol or text" spellcheck="false">
+      <select id="fPri" aria-label="Priority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
+      <select id="fTag" aria-label="Index or stock"><option value="">INDEX + STOCK</option><option>INDEX</option><option>STOCK</option></select>
+      <select id="fRule" aria-label="Alert type"><option value="">All alert types</option></select>
+      <button class="btn" id="muteBtn" type="button" hidden></button>
+      <input id="fSym" list="symList" placeholder="Symbol" aria-label="Symbol filter" spellcheck="false" style="width:8em"><datalist id="symList"></datalist>
+      <input id="fQ" placeholder="Search text" aria-label="Search the alert text" spellcheck="false">
+      <label class="muted" title="Time range (IST)">from <input type="time" id="fFrom" aria-label="From time (IST)"></label>
+      <label class="muted">to <input type="time" id="fTo" aria-label="To time (IST)"></label>
+      <label class="muted"><input type="checkbox" id="fUnread"> unread only (<span id="unreadN">0</span>)</label>
+      <button class="btn" id="markRead" type="button" title="Mark every alert of this day as read (this browser only)">Mark all read</button>
       <label class="muted"><input type="checkbox" id="fHeld" checked> show logged-only</label>
-      <input type="date" id="fDay" title="Day">
+      <input type="date" id="fDay" title="Day" aria-label="Day">
     </span>
   </div>
   <div data-fit>
     <section class="pane on" id="pane-log">
       <table>
-        <thead><tr><th>Time</th><th>Pri</th><th>Tag</th><th>Alert</th><th>Contract / subject</th><th>Premium</th><th>Potential</th><th>Prob (n)</th><th>Side</th><th>Delivered</th><th>Chart</th></tr></thead>
-        <tbody id="tb"><tr><td colspan="11" class="muted">loading…</td></tr></tbody>
+        <thead><tr><th>Time</th><th>Pri</th><th>Tag</th><th>Alert</th><th>Contract / subject</th><th>Premium</th><th>Potential</th><th>Prob (n)</th><th>Side</th><th>Outcome</th><th>Delivered</th><th>Chart</th></tr></thead>
+        <tbody id="tb"><tr><td colspan="12" class="muted">loading…</td></tr></tbody>
       </table>
       <div class="note" id="unm"></div>
     </section>
@@ -137,7 +159,7 @@
       <table><thead><tr><th>Bucket</th><th>n</th><th>Sessions</th><th>Underlying-days</th><th>P(2X)</th><th>P(5X)</th><th>P(25X)</th><th>Avg value at close</th></tr></thead><tbody id="p25"></tbody></table>
     </section>
   </div>
-</div>
+</main>
 <script src="/js/links.js"></script>
 <script>
 (function () {
@@ -160,10 +182,22 @@
     critical: function () { tone(330, 0, 0.3, 0.35); tone(330, 0.4, 0.3, 0.35); },
   };
   var soundOn = false;
+  $('sndTest').onclick = function () {
+    audio();
+    if (!AC) { $('sndTest').textContent = 'No audio in this browser'; return; }
+    var seq = ['loud', 'normal', 'beep', 'critical'], i = 0;
+    (function next() { if (i >= seq.length) { $('sndTest').textContent = 'Sound test'; return; } $('sndTest').textContent = '♪ ' + seq[i]; SOUNDS[seq[i++]](); setTimeout(next, 1300); })();
+  };
   $('snd').onclick = function () { soundOn = !soundOn; if (soundOn) { audio(); SOUNDS.beep(); } $('snd').textContent = soundOn ? '🔊 Sound on' : '🔇 Enable sound'; $('snd').classList.toggle('on', soundOn); };
 
   /* ── toast ───────────────────────────────────────────────────────────────── */
   function toast(a) {
+    if (window.UIKit && UIKit.toast) {                     // the ONE toast (ui-kit.js): top-right, a top sheet on a phone
+      var ln = String(a.text || '').split('\n');
+      UIKit.toast({ title: '[' + (a.tag || '—') + '] ' + (a.title || ln[0]), body: a.subject || ln.slice(1, 3).join(' · '), priority: a.priority,
+        href: a.chart || null, onOpen: a.chart ? function () { UIKit.openChartLink(a.chart, { markers: [] }); } : null });
+      return;
+    }
     var el = document.createElement('div'); el.className = 'toast ' + a.priority;
     var lines = String(a.text || '').split('\n');
     el.innerHTML = '<span class="x" title="Dismiss">✕</span><b>' + esc(lines[0]) + '</b><div>' + esc(lines.slice(1, 3).join(' · ')) + '</div>' + (a.chart ? '<div><a href="' + esc(a.chart) + '" target="_blank" rel="noopener">Open chart at the candle ↗</a></div>' : '');
@@ -181,6 +215,31 @@
     }
   }
 
+  /* ── unread (this browser only; a missing / blocked storage just means "all unread") ── */
+  var READ = {};
+  function readKey() { return 'ag-alerts-read-' + ($('fDay').value || today); }
+  function loadRead() { READ = {}; try { var v = JSON.parse(localStorage.getItem(readKey()) || '[]'); v.forEach(function (id) { READ[id] = 1; }); } catch (e) { READ = {}; } }
+  function saveRead() { try { localStorage.setItem(readKey(), JSON.stringify(Object.keys(READ).slice(-3000))); } catch (e) { /* private window: unread is per visit */ } }
+  function symOf(a) { var c = a.contract; if (c && c.sym) return String(c.sym).toUpperCase(); var m = /^([A-Z][A-Z0-9&-]{1,20})\b/.exec(String(a.subject || a.name || '')); return m ? m[1] : ''; }
+  /* ── outcome (alerts-engine day summary: max X after the alert, −30% touched) ── */
+  var OUT = {}, outAt = 0;
+  function loadOutcomes(force) {
+    if (!force && Date.now() - outAt < 120000) return Promise.resolve();
+    outAt = Date.now();
+    return getJ('/api/alerts-engine/summary?day=' + ($('fDay').value || today)).then(function (s) { OUT = {}; (s.rows || []).forEach(function (x) { OUT[x.id] = x.outcome || null; }); OUT.__saved = !!s.saved; drawLog(); }).catch(function () { OUT = {}; });
+  }
+  function outCell(a) {
+    var o = OUT[a.id];
+    if (!o) return '<span class="dim" title="No outcome recorded for this alert (the day summary covers P1 / P2 and is final at 15:45)">—</span>';
+    if (!o.known) return '<span class="muted" title="' + esc(o.why || 'unknown') + '">—</span>';
+    return '<span class="oc" title="max ' + fx(o.maxMult) + 'X at ' + esc(o.maxAt || '—') + (o.minutesTo2x != null ? ' · 2X after ' + o.minutesTo2x + ' min' : '') + ' · close ' + fx(o.closeMult) + 'X' + (OUT.__saved ? '' : ' · not final until 15:45') + '">'
+      + '<span class="' + (o.maxMult >= 2 ? 'hit' : '') + '">' + fx(o.maxMult) + 'X</span> · ' + (o.hitSL30 ? '<span class="sl">SL hit' + (o.slBefore2x ? ' first' : '') + '</span>' : 'SL no') + '</span>';
+  }
+  function hmIn(a) {
+    var f = $('fFrom').value, t = $('fTo').value, h = String(a.hm || '');
+    if (f && h < f) return false; if (t && h > t) return false; return true;
+  }
+
   /* ── log tab ─────────────────────────────────────────────────────────────── */
   function probCell(f) {
     if (!f || f.probK == null) return '<span class="dim">—</span>';
@@ -193,31 +252,95 @@
   function cName(a) { var c = a.contract; if (!c) return esc(a.subject || ''); var s = c.sym + (c.strike != null ? ' ' + c.strike : '') + (c.type ? ' ' + c.type : '') + (c.expiry ? ' · ' + c.expiry : ''); return esc(s) + (a.subject ? '<div class="why">' + esc(a.subject) + '</div>' : ''); }
   function drawLog() {
     var pri = $('fPri').value, tag = $('fTag').value, rule = $('fRule').value, q = $('fQ').value.trim().toUpperCase(), held = $('fHeld').checked;
+    var sym = $('fSym').value.trim().toUpperCase(), unreadOnly = $('fUnread').checked;
+    $('unreadN').textContent = String(ALERTS.filter(function (a) { return !READ[a.id]; }).length);
     var rows = ALERTS.filter(function (a) {
       if (pri && a.priority !== pri) return false; if (tag && a.tag !== tag) return false; if (rule && a.rule !== rule) return false;
       if (!held && a.held) return false;
+      if (sym && symOf(a).indexOf(sym) !== 0) return false;
+      if (unreadOnly && READ[a.id]) return false;
+      if (!hmIn(a)) return false;
       if (q && String(a.text || '').toUpperCase().indexOf(q) < 0) return false; return true;
     }).sort(function (a, b) { var P = { P1: 0, P2: 1, P3: 2, P4: 3, P5: 4 }; return (b.at - a.at) || (P[a.priority] - P[b.priority]); }).slice(0, 600);
-    if (!rows.length) { $('tb').innerHTML = '<tr><td colspan="11" class="muted">No alerts ' + (ALERTS.length ? 'match the filter.' : 'yet for ' + esc($('fDay').value || today) + '. Live evaluation runs 09:15–15:30 IST; the digest at 09:00, the summary at 15:45.') + '</td></tr>'; return; }
+    if (!rows.length) { $('tb').innerHTML = '<tr><td colspan="12" class="muted">No alerts ' + (ALERTS.length ? 'match the filter.' : 'yet for ' + esc($('fDay').value || today) + '. Live evaluation runs 09:15–15:30 IST; the digest at 09:00, the summary at 15:45.') + '</td></tr>'; return; }
     var h = '';
     rows.forEach(function (a) {
       var f = a.fields || {};
       var dl = (a.delivered || []).map(function (d) { return '<span class="' + (d.ok ? 'ok' : 'err') + '" title="' + esc(d.why || '') + '">' + esc(d.ch) + '</span>'; }).join(' ');
-      h += '<tr class="row' + (a.held ? ' held' : '') + '" data-id="' + esc(a.id) + '">'
-        + '<td class="num">' + esc(a.hm) + '</td><td><span class="pri ' + esc(a.priority) + '">' + esc(a.priority) + '</span></td><td class="tag">' + esc(a.tag) + '</td>'
+      var unread = !READ[a.id];
+      h += '<tr class="row' + (a.held ? ' held' : '') + (unread ? ' unread' : '') + '" data-id="' + esc(a.id) + '" tabindex="0" aria-expanded="' + (OPEN[a.id] ? 'true' : 'false') + '">'
+        + '<td class="num">' + (unread ? '<span class="ur" title="unread" aria-label="unread">●</span>' : '') + esc(a.hm) + '</td><td><span class="pri ' + esc(a.priority) + '">' + esc(a.priority) + '</span></td><td class="tag">[' + esc(a.tag) + ']</td>'
         + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + '</div></td>'
         + '<td>' + cName(a) + '</td><td class="num">' + (f.premium != null ? '₹' + fx(f.premium) : '—') + '</td>'
-        + '<td class="num">' + (f.potential != null ? esc(f.potential) + 'X' : '—') + '</td><td>' + probCell(f) + '</td><td>' + sideCell(f.side) + '</td>'
+        + '<td class="num">' + (f.potential != null ? esc(f.potential) + 'X' : '—') + '</td><td>' + probCell(f) + '</td><td>' + sideCell(f.side) + '</td><td>' + outCell(a) + '</td>'
         + '<td>' + (a.held ? '<span class="muted">' + esc(a.held) + '</span>' : (dl || '—')) + '</td>'
         + '<td>' + (a.chart ? '<a href="' + esc(a.chart) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">candle ↗</a>' : '—') + '</td></tr>';
-      if (OPEN[a.id]) h += '<tr class="detail"><td colspan="11"><pre class="msg">' + esc(a.text) + '</pre></td></tr>';
+      if (OPEN[a.id]) h += '<tr class="detail"><td colspan="12"><pre class="msg">' + esc(a.text) + '</pre></td></tr>';
     });
     $('tb').innerHTML = h;
   }
-  $('tb').addEventListener('click', function (e) { var tr = e.target.closest('tr.row'); if (!tr) return; var id = tr.getAttribute('data-id'); OPEN[id] = !OPEN[id]; drawLog(); });
-  ['fPri', 'fTag', 'fRule', 'fHeld'].forEach(function (id) { $(id).addEventListener('change', drawLog); });
+  /* Step 4 (docs/231): 'candle ↗' opens the shared chart drawer at that candle (Ctrl/middle-click: the full page) */
+  $('tb').addEventListener('click', function (e) {
+    var a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0 || !(window.UIKit && UIKit.chartLink)) return;
+    var tr = a.closest('tr.row'), al = tr && ALERTS.find(function (x) { return String(x.id) === tr.getAttribute('data-id'); });
+    var spec = UIKit.chartLink(a.getAttribute('href')); if (!spec) return;
+    e.preventDefault(); e.stopPropagation();
+    UIKit.openChartLink(a.getAttribute('href'), { markers: spec.at ? [{ t: spec.at, kind: 'alert', text: al ? al.priority + ' ' + al.title : 'alert' }] : [] });
+  }, true);
+  /* shared table helper (Step 7) on the alert log; Step 9: "?" on every column of the log and the summary */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.UIKit && UIKit.table) UIKit.table($('tb').closest('table'), {
+      key: 'alerts-log', sort: 'dom', stick: 1, toolbar: $('logBar'),
+      card: { title: ['Alert'], score: ['Pri'], side: ['Side'], keys: ['Contract', 'Outcome', 'Premium'] }
+    }).catch(function () {});
+    if (window.UIKit && UIKit.help) { UIKit.help.headers($('tb').closest('table'), 'alerts'); UIKit.help.headers($('sum').closest('table'), 'alerts'); }
+  });
+  function toggleRow(tr) { var id = tr.getAttribute('data-id'); OPEN[id] = !OPEN[id]; if (!READ[id]) { READ[id] = 1; saveRead(); } drawLog(); var again = document.querySelector('#tb tr.row[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); if (again) again.focus(); }
+  $('tb').addEventListener('click', function (e) { if (e.target.closest('a,button,.uit-chev')) return; var tr = e.target.closest('tr.row'); if (!tr) return; toggleRow(tr); });
+  $('tb').addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; var tr = e.target.closest && e.target.closest('tr.row'); if (!tr || e.target !== tr) return; e.preventDefault(); toggleRow(tr); });
+  ['fPri', 'fTag', 'fHeld', 'fUnread', 'fFrom', 'fTo'].forEach(function (id) { $(id).addEventListener('change', drawLog); });
+  $('fRule').addEventListener('change', function () { drawLog(); paintMute(); });
   $('fQ').addEventListener('input', drawLog);
-  $('fDay').addEventListener('change', function () { ALERTS = []; LAST = 0; loadFeed(); if (TAB === 'summary') loadSummary(); });
+  $('fSym').addEventListener('input', drawLog);
+  $('markRead').addEventListener('click', function () { ALERTS.forEach(function (a) { READ[a.id] = 1; }); saveRead(); drawLog(); });
+  $('fDay').addEventListener('change', function () { ALERTS = []; LAST = 0; loadRead(); loadFeed(); loadOutcomes(true); if (TAB === 'summary') loadSummary(); });
+
+  /* ── mute per type: the engine's own config through POST /api/alerts-engine/settings ──
+     alerts-engine has two levers and no other: muteLottery (25X LOTTERY is logged, never delivered) and a rule's
+     "on" (an off rule is not evaluated, so nothing is logged either). The button says which one it pulls. */
+  function addRuleOptions() {
+    var cur = $('fRule').value;
+    ((SETTINGS && SETTINGS.rules) || []).forEach(function (r) { if (!document.querySelector('#fRule option[value="' + r.id + '"]')) { var o = document.createElement('option'); o.value = r.id; o.textContent = r.name + ' (none this day)'; $('fRule').appendChild(o); } });
+    $('fRule').value = cur;
+  }
+  function ruleOwned(id) { var o = (SETTINGS && SETTINGS.optionSystem && SETTINGS.optionSystem.applied) || []; return o.filter(function (a) { return a.path === 'rules.' + id + '.on' || (id === 'lottery' && a.path === 'muteLottery'); })[0] || null; }
+  function paintMute() {
+    var id = $('fRule').value, b = $('muteBtn');
+    if (!id || !SETTINGS || !SETTINGS.config || !SETTINGS.config.rules || !SETTINGS.config.rules[id]) { b.hidden = true; return; }
+    var c = SETTINGS.config, lot = id === 'lottery', muted = lot ? !!c.muteLottery : c.rules[id].on === false, own = ruleOwned(id);
+    b.hidden = false; b.disabled = !!own;
+    b.textContent = muted ? (lot ? 'Unmute 25X LOTTERY' : 'Turn this type on') : (lot ? 'Mute 25X LOTTERY' : 'Mute this type');
+    b.title = own ? 'Set by config/option-system.json ' + own.key + ' — change it on /option-system.html'
+      : lot ? 'muteLottery: 25X LOTTERY alerts stay in the log but are never delivered (toast, sound, inbox)'
+      : 'There is no separate mute in alerts-engine: muting switches this rule OFF in config/alerts.json — it stops being evaluated, so nothing is logged for it until it is turned on again.';
+  }
+  $('muteBtn').addEventListener('click', function () {
+    var id = $('fRule').value; if (!id || !SETTINGS) return;
+    var c = JSON.parse(JSON.stringify(SETTINGS.config)), lot = id === 'lottery';
+    var muting = lot ? !c.muteLottery : c.rules[id].on !== false;
+    var name = ($('fRule').selectedOptions[0] || {}).textContent || id;
+    if (muting && !lot && !window.confirm('Mute "' + name + '"?\n\nalerts-engine has no per-type mute: this switches the rule OFF in config/alerts.json, so it is not evaluated and nothing is logged for it until you turn it on again.')) return;
+    if (lot) c.muteLottery = muting; else c.rules[id].on = !muting;
+    $('muteBtn').disabled = true;
+    fetch('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(c) })
+      .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }); })
+      .then(function (x) {
+        if (x.j.ok) { if (window.UIKit && UIKit.toast) UIKit.toast({ title: (muting ? 'Muted: ' : 'Unmuted: ') + name, body: 'Saved to config/alerts.json', priority: 'ok', timeout: 5000 }); return loadSettings().then(paintMute); }
+        if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Not saved (' + x.s + ')', body: (x.j.errors || [x.j.error || 'refused']).join('; '), priority: 'err' });
+        paintMute();
+      })
+      .catch(function (e) { if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Not saved', body: e.message, priority: 'err' }); paintMute(); });
+  });
 
   function kpis(d) {
     var c = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0 }; ALERTS.forEach(function (a) { if (c[a.priority] != null) c[a.priority]++; });
@@ -237,7 +360,10 @@
       lastFeed = d; (d.rows || []).forEach(function (a) { arrive(a, false); }); kpis(d); drawLog();
       var rs = {}; ALERTS.forEach(function (a) { rs[a.rule] = a.name; });
       var cur = $('fRule').value; $('fRule').innerHTML = '<option value="">All alert types</option>' + Object.keys(rs).map(function (r) { return '<option value="' + esc(r) + '">' + esc(rs[r]) + '</option>'; }).join(''); $('fRule').value = cur;
-    }).catch(function (e) { $('tb').innerHTML = '<tr><td colspan="11" class="err">Could not read /api/alerts-engine/feed: ' + esc(e.message) + ' — is alerts-engine mounted (docs/202-ALERTS-MOUNT.md)?</td></tr>'; });
+      var syms = {}; ALERTS.forEach(function (a) { var s = symOf(a); if (s) syms[s] = 1; });
+      $('symList').innerHTML = Object.keys(syms).sort().map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
+      addRuleOptions(); paintMute(); loadOutcomes(false);
+    }).catch(function (e) { $('tb').innerHTML = '<tr><td colspan="12" class="err">Could not read /api/alerts-engine/feed: ' + esc(e.message) + ' — is alerts-engine mounted (docs/202-ALERTS-MOUNT.md)?</td></tr>'; });
   }
 
   /* ── live stream (SSE) with a polling fallback ───────────────────────────── */
@@ -245,7 +371,8 @@
     var es; try { es = new EventSource('/api/alerts-engine/stream'); } catch (_) { return; }
     es.onopen = function () { $('live').classList.add('live'); $('liveTxt').textContent = 'live'; };
     es.onerror = function () { $('live').classList.remove('live'); $('liveTxt').textContent = 'reconnecting…'; };
-    es.onmessage = function (m) { try { var a = JSON.parse(m.data); if (($('fDay').value || today) === a.day) { arrive(a, true); kpis(lastFeed); drawLog(); } } catch (_) {} };
+    var redraw = window.UIKit && UIKit.batch ? UIKit.batch(function () { kpis(lastFeed); drawLog(); }, 250) : function () { kpis(lastFeed); drawLog(); };
+    es.onmessage = function (m) { try { var a = JSON.parse(m.data); if (($('fDay').value || today) === a.day) { arrive(a, true); redraw(); } } catch (_) {} };
   }
   setInterval(function () { if (!document.hidden && ($('fDay').value || today) === today) loadFeed(); }, 30000);
 
@@ -253,6 +380,8 @@
   function loadSettings() {
     return getJ('/api/alerts-engine/settings').then(function (s) {
       SETTINGS = s; var c = s.config;
+      /* every registered type can be filtered (and muted), not only the ones that fired today */
+      addRuleOptions(); paintMute();
       $('mode').textContent = (c.quiet ? 'QUIET (P1 only)' : 'all priorities') + ' · LOTTERY ' + (c.muteLottery ? 'muted' : 'on') + ' · Telegram ' + (s.telegram && s.telegram.enabled ? 'on' : 'off (not configured)');
       var g = [['quiet', 'Quiet mode (P1 only)', 'bool', c.quiet], ['muteLottery', 'Mute 25X LOTTERY', 'bool', c.muteLottery],
         ['dedupeMin', 'Same type + contract: silent for (min)', 'num', c.dedupeMin], ['budgetRs', 'Budget for "Lots for ₹" (₹)', 'num', c.budgetRs],
@@ -361,11 +490,14 @@
   });
   var qs = new URLSearchParams(location.search), dq = qs.get('day');
   $('fDay').value = /^\d{4}-\d{2}-\d{2}$/.test(dq || '') ? dq : today;
+  loadRead();
+  if (qs.get('symbol')) $('fSym').value = String(qs.get('symbol')).toUpperCase();
   var tq = qs.get('tab');
   loadFeed().then(function () { stream(); loadSettings().catch(function () {}); if (tq) { var b = document.querySelector('[data-tab="' + tq + '"]'); if (b) b.click(); } });
 })();
 </script>
 <script src="/js/rail.js?v=20261009"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

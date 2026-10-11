@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>AmiBroker Signals | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -17,11 +18,11 @@
     .top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
     h1{margin:0;font-size:1.52rem;font-weight:950}
     .sub{margin-top:5px;color:var(--muted);font-size:.9rem;max-width:74ch;line-height:1.5}
-    button,select,input{border:1px solid rgba(91,156,255,.34);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;
+    button,select,input{border:1px solid color-mix(in srgb, var(--blue) 34%, transparent);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;
       padding:7px 11px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.86rem}
     input{cursor:text;font-weight:700}
     input::placeholder{color:var(--blue)}
-    select:focus,input:focus{outline:none;border-color:#5b9cff}
+    select:focus,input:focus{outline:none;border-color:var(--blue)}
     .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
     .card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:13px;min-width:0}
     .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:.09em}
@@ -41,19 +42,19 @@
        letter-spacing:.08em;background:color-mix(in srgb,var(--blue) 8%,var(--panel));cursor:pointer;user-select:none}
     th:hover{color:var(--text)}
     td{font-weight:820}
-    tbody tr:hover{background:rgba(91,156,255,.06)}
+    tbody tr:hover{background:color-mix(in srgb, var(--blue) 6%, transparent)}
     tr.dead{opacity:.42}
     .tag{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);
          padding:2px 8px;font-size:.74rem;font-weight:900}
-    .bull{color:var(--green);border-color:rgba(38,208,160,.28);background:rgba(38,208,160,.08)}
-    .bear{color:var(--red);border-color:rgba(255,84,112,.28);background:rgba(255,84,112,.08)}
-    .neutral{color:var(--text);border-color:rgba(255,194,75,.28);background:rgba(255,194,75,.08)}
+    .bull{color:var(--green);border-color:color-mix(in srgb, var(--green) 28%, transparent);background:color-mix(in srgb, var(--green) 8%, transparent)}
+    .bear{color:var(--red);border-color:color-mix(in srgb, var(--red) 28%, transparent);background:color-mix(in srgb, var(--red) 8%, transparent)}
+    .neutral{color:var(--text);border-color:color-mix(in srgb, var(--amber) 28%, transparent);background:color-mix(in srgb, var(--amber) 8%, transparent)}
     .plain{color:var(--blue)}
     a.link{color:var(--blue);text-decoration:none;font-weight:900}
     a.link:hover{text-decoration:underline}
-    .chain{border:1px solid rgba(91,156,255,.3);border-radius:6px;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--blue);
+    .chain{border:1px solid color-mix(in srgb, var(--blue) 30%, transparent);border-radius:6px;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--blue);
            padding:1px 7px;font-size:.74rem;font-weight:900;cursor:pointer;margin-left:6px}
-    .note{margin-top:10px;border:1px solid rgba(255,194,75,.24);background:rgba(255,194,75,.08);
+    .note{margin-top:10px;border:1px solid color-mix(in srgb, var(--amber) 24%, transparent);background:color-mix(in srgb, var(--amber) 8%, transparent);
           color:var(--text);border-radius:8px;padding:10px 12px;font-size:.86rem;line-height:1.45}
     .empty{padding:28px 12px;text-align:center;color:var(--muted)}
     .hlnote{margin:0 0 7px;color:var(--muted);font-size:.79rem;line-height:1.45}
@@ -167,6 +168,7 @@
   </main>
 
   <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
   <script>
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

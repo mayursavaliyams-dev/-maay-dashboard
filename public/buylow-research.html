@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Buy Low + Trail — measured | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <!--
     THE ONE THING THIS PAGE MUST NOT DO
 
@@ -26,19 +27,19 @@
     .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}
     .card h2{margin:0 0 9px;font-size:.9rem;font-weight:900}
     .muted{color:var(--muted);font-size:.83rem;line-height:1.5}
-    code{color:#b9d7ff;font-size:.82rem}
+    code{color:var(--info-soft);font-size:.82rem}
     a{color:#7fb0ff}
 
     .verdict{border-radius:10px;padding:15px 18px;margin-bottom:12px;
-      border:1px solid rgba(255,84,112,.34);background:rgba(255,84,112,.09)}
-    .verdict .big{font-size:1.35rem;font-weight:950;color:#ffc8d1;line-height:1.25}
+      border:1px solid color-mix(in srgb, var(--red) 34%, transparent);background:color-mix(in srgb, var(--red) 9%, transparent)}
+    .verdict .big{font-size:1.35rem;font-weight:950;color:var(--down-soft);line-height:1.25}
     .verdict .why{color:#f2d6dc;font-size:.9rem;margin-top:7px;line-height:1.55;max-width:88ch}
 
     .band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
     .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
     .stat .n{font-size:1.4rem;font-weight:950;line-height:1.15}
     .stat .l{color:var(--muted);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
-    .neg{color:#ffc8d1}.pos{color:#a6f1dd}.warn{color:#ffe2a0}
+    .neg{color:var(--down-soft)}.pos{color:var(--up-soft)}.warn{color:var(--warn-soft)}
 
     table{width:100%;border-collapse:collapse;font-size:.85rem}
     th{text-align:left;color:var(--muted);font-weight:900;font-size:.78rem;text-transform:uppercase;
@@ -136,6 +137,7 @@
   </main>
 
   <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
   <script src="/js/fit.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);

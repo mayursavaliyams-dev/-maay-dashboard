@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Agents · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
   
   *{ box-sizing:border-box; }
@@ -102,13 +103,13 @@
   .gate-body{ padding:0 14px 10px; }
   /* A ticker you can click. It has to LOOK clickable — a bold word that happens to be
      a button teaches nobody it is one. */
-  .tkr{ font:inherit; font-weight:800; color:var(--blue); background:rgba(91,156,255,.10);
-        border:1px solid rgba(91,156,255,.28); border-radius:6px; padding:1px 7px;
+  .tkr{ font:inherit; font-weight:800; color:var(--blue); background:color-mix(in srgb, var(--blue) 10%, transparent);
+        border:1px solid color-mix(in srgb, var(--blue) 28%, transparent); border-radius:6px; padding:1px 7px;
         cursor:pointer; letter-spacing:.2px;
         /* it is an <a> now, so it must not pick up link underlining, and it needs
            inline-block so the padding does not collapse inside a table cell */
         text-decoration:none; display:inline-block; }
-  .tkr:hover{ background:rgba(91,156,255,.22); color:var(--blue); border-color:var(--blue); }
+  .tkr:hover{ background:color-mix(in srgb, var(--blue) 22%, transparent); color:var(--blue); border-color:var(--blue); }
   .tkr:active{ transform:translateY(1px); }
   .tkr:focus-visible{ outline:2px solid var(--blue); outline-offset:2px; }
 
@@ -798,6 +799,7 @@ setInterval(loadHist, 30000);
 })();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

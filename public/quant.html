@@ -1,12 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quant Workspace · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
-  
+  /* Page palette (UI Step 1, data-ui="v2"). Each --qt-* holds the page's EXACT former
+     dark literal, so dark renders pixel-identical; light remaps onto tokens.css. */
+  :root{ --qt-hdr:linear-gradient(135deg,#0a0f18,#0c1526); --qt-paper-bg:#2a2410; --qt-faint:#4a5670;
+         --qt-rule:#131c30; --qt-row:#101827; --qt-dot:#25324a;
+         --qt-badge-fg:#475569; --qt-badge-bg:rgba(10,15,24,.8); --qt-badge-edge:#e9eff8; --qt-verified-fg:#04121e; }
+  :root[data-ui="v2"][data-theme="light"]{ --qt-hdr:linear-gradient(135deg,var(--panel),var(--panel2)); --qt-paper-bg:var(--amber-dim);
+         --qt-faint:var(--dim); --qt-rule:var(--border); --qt-row:var(--border); --qt-dot:var(--border2);
+         --qt-badge-fg:var(--muted); --qt-badge-bg:var(--panel); --qt-badge-edge:var(--border); --qt-verified-fg:var(--on-accent); }
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg-wash); color:var(--text); font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,monospace; overflow-x:hidden; }
   .wrap{ max-width:1400px; margin:0 auto; padding:10px 12px 40px; }
@@ -14,23 +22,23 @@
 
   /* header */
   .hdr{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:10px 14px; border:1px solid var(--border);
-        border-radius:12px; background:linear-gradient(135deg,#0a0f18,#0c1526); }
+        border-radius:12px; background:var(--qt-hdr); }
   .logo{ font-size:1.05rem; font-weight:900; letter-spacing:1px; }
   .logo b{ color:var(--green); } .logo span{ color:var(--violet); }
   .tags{ font-size:0.62rem; color:var(--muted); letter-spacing:1px; }
-  .paper{ font-size:0.6rem; font-weight:900; padding:3px 10px; border-radius:6px; background:#2a2410; color:var(--amber); letter-spacing:1px; }
-  .clock{ margin-left:auto; font-size:1.1rem; font-weight:800; color:#cfe0ff; letter-spacing:1px; }
+  .paper{ font-size:0.6rem; font-weight:900; padding:3px 10px; border-radius:6px; background:var(--qt-paper-bg); color:var(--amber); letter-spacing:1px; }
+  .clock{ margin-left:auto; font-size:1.1rem; font-weight:800; color:var(--text-soft); letter-spacing:1px; }
   .clock small{ font-size:0.55rem; color:var(--muted); }
 
   .rankbar{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0; font-size:0.62rem; letter-spacing:.5px; }
-  .rankbar .chip{ padding:3px 9px; border-radius:6px; background:var(--panel2); border:1px solid var(--border); color:#9fb0c8; }
+  .rankbar .chip{ padding:3px 9px; border-radius:6px; background:var(--panel2); border:1px solid var(--border); color:var(--muted-soft); }
   .rankbar .chip b{ color:var(--green); }
   .live-dot{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); display:inline-block; animation:pulse 1.4s infinite; }
   @keyframes pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
 
   /* ticker */
   .ticker{ display:flex; gap:22px; overflow:hidden; padding:6px 12px; border:1px solid var(--border); border-radius:9px; background:var(--panel); font-size:0.66rem; margin-bottom:10px; }
-  .ticker .t b{ color:#cfe0ff; } .ticker .up{ color:var(--green); } .ticker .dn{ color:var(--red); }
+  .ticker .t b{ color:var(--text-soft); } .ticker .up{ color:var(--green); } .ticker .dn{ color:var(--red); }
 
   /* per-instrument signal strip */
   .sigstrip{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; margin-bottom:10px; }
@@ -38,7 +46,7 @@
   .sig .in{ font-size:0.66rem; font-weight:900; letter-spacing:1px; }
   .sig .dec{ font-size:0.86rem; font-weight:900; margin:2px 0; }
   .sig .gates{ font-size:0.54rem; color:var(--muted); letter-spacing:.5px; }
-  .sig .gates b.go{ color:var(--green); } .sig .gates b.no{ color:#4a5670; }
+  .sig .gates b.go{ color:var(--green); } .sig .gates b.no{ color:var(--qt-faint); }
   .sig.buy{ border-color:rgba(0,224,138,.4); } .sig.sell{ border-color:rgba(255,61,110,.4); }
 
   .grid{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:10px; }
@@ -48,7 +56,7 @@
   .card .k{ font-size:0.58rem; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; }
 
   .pnl-card{ grid-column:span 1; }
-  .verified{ font-size:0.55rem; font-weight:900; color:#04121e; background:var(--green); padding:2px 7px; border-radius:5px; letter-spacing:1px; }
+  .verified{ font-size:0.55rem; font-weight:900; color:var(--qt-verified-fg); background:var(--green); padding:2px 7px; border-radius:5px; letter-spacing:1px; }
   .bigpnl{ font-size:2.7rem; font-weight:900; margin:6px 0 2px; letter-spacing:-1px; }
   .sub{ font-size:0.62rem; color:var(--muted); }
   .statrow{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; }
@@ -56,11 +64,11 @@
   .safe{ position:absolute; bottom:10px; right:12px; font-size:0.55rem; font-weight:900; color:var(--green); border:1px solid rgba(0,224,138,.4); border-radius:5px; padding:2px 8px; letter-spacing:1px; }
 
   .win-card .x{ font-size:2.4rem; font-weight:900; color:var(--amber); line-height:1; }
-  .kv{ display:flex; justify-content:space-between; font-size:0.64rem; padding:2px 0; border-bottom:1px dashed #131c30; }
-  .kv b{ color:#cfe0ff; }
+  .kv{ display:flex; justify-content:space-between; font-size:0.64rem; padding:2px 0; border-bottom:1px dashed var(--qt-rule); }
+  .kv b{ color:var(--text-soft); }
 
   .eng-card table{ width:100%; border-collapse:collapse; font-size:0.62rem; }
-  .eng-card td{ padding:5px 4px; border-bottom:1px solid #101827; }
+  .eng-card td{ padding:5px 4px; border-bottom:1px solid var(--qt-row); }
   .eng-card .nm{ font-weight:800; } .eng-card .off{ opacity:.4; }
 
   /* live positions */
@@ -71,17 +79,17 @@
   table.pos{ width:100%; border-collapse:collapse; font-size:0.62rem; white-space:nowrap; }
   table.pos th{ font-size:0.5rem; letter-spacing:1px; text-transform:uppercase; color:var(--muted);
                 text-align:left; font-weight:700; padding:0 8px 5px 0; border-bottom:1px solid var(--border); }
-  table.pos td{ padding:6px 8px 6px 0; border-bottom:1px solid #101827; }
+  table.pos td{ padding:6px 8px 6px 0; border-bottom:1px solid var(--qt-row); }
   table.pos .r{ text-align:right; }
   table.pos .eng{ color:var(--muted); font-size:0.54rem; letter-spacing:.5px; }
-  table.pos .nm{ font-weight:800; color:#cfe0ff; }
+  table.pos .nm{ font-weight:800; color:var(--text-soft); }
   table.pos .kind{ color:var(--muted); font-size:0.52rem; letter-spacing:.5px; }
   .side{ font-size:0.5rem; font-weight:900; letter-spacing:1px; padding:2px 6px; border-radius:4px; }
   .side.long{ color:var(--green); border:1px solid rgba(0,224,138,.35); }
   .side.short{ color:var(--violet); border:1px solid rgba(160,107,255,.35); }
   .up{ color:var(--green); } .dn{ color:var(--red); }
   /* a price that has not arrived is not a price of zero - it is said, not shown */
-  .wait{ color:#4a5670; font-style:italic; font-size:0.56rem; }
+  .wait{ color:var(--qt-faint); font-style:italic; font-size:0.56rem; }
   .pos-none{ font-size:0.62rem; color:var(--muted); padding:10px 2px 2px; }
 
   /* execution cycle */
@@ -91,7 +99,7 @@
   .stage .i{ font-size:0.5rem; color:var(--muted); }
   .stage.on{ border-color:var(--green); box-shadow:0 0 14px rgba(0,224,138,.25) inset; }
   .stage.on .n{ color:var(--green); } .stage.on .dot{ background:var(--green); box-shadow:0 0 8px var(--green); }
-  .stage .dot{ width:6px; height:6px; border-radius:50%; background:#25324a; margin:5px auto 0; }
+  .stage .dot{ width:6px; height:6px; border-radius:50%; background:var(--qt-dot); margin:5px auto 0; }
 
   /* swarm */
   .swarm-card{ padding:0; }
@@ -104,9 +112,9 @@
   .sw-on{ color:var(--green); } .sw-idle{ color:var(--muted); }
 
   nav{ display:flex; gap:4px; padding:6px 2px 10px; flex-wrap:wrap; font-family:system-ui,sans-serif; }
-  nav a{ color:#7c8aa0; text-decoration:none; font-size:0.68rem; font-weight:700; padding:3px 9px; border-radius:7px; }
-  nav a:hover{ background:rgba(122,162,255,.14); color:#cfe0ff; } nav a.active{ background:rgba(160,107,255,.18); color:#cfe0ff; }
-  .note{ font-size:0.56rem; color:#4a5670; margin-top:14px; line-height:1.5; }
+  nav a{ color:var(--muted-2); text-decoration:none; font-size:0.68rem; font-weight:700; padding:3px 9px; border-radius:7px; }
+  nav a:hover{ background:rgba(122,162,255,.14); color:var(--text-soft); } nav a.active{ background:rgba(160,107,255,.18); color:var(--text-soft); }
+  .note{ font-size:0.56rem; color:var(--qt-faint); margin-top:14px; line-height:1.5; }
   /* AG-WIDE-DISPLAY — the owner runs a 32-inch panel. The cap above was written for a
      laptop; on 2560px it left roughly a thousand pixels of empty margin on each
      side while the tables stayed cramped. Same steps capture/greeks/pop use. */
@@ -374,6 +382,8 @@ const nodes = [];
 for (let l = 0; l < LAYERS; l++) for (let i = 0; i < PER; i++)
   nodes.push({ l, i, ph: (l * 7 + i) * 0.6 });
 let tphase = 0;
+/* packet colour: white on the dark card; on a light card white is invisible, so it follows the theme (read per frame — the toggle needs no repaint hook) */
+const packetColour = () => document.documentElement.getAttribute('data-theme') === 'light' ? '#111827' : '#fff';
 function drawSwarm() {
   const W = cv.clientWidth, H = 300;
   cx.clearRect(0, 0, W, H);
@@ -413,7 +423,7 @@ function drawSwarm() {
       const b = nodes.find(n => n.l === l + 1 && n.i === (k + l + 1) % PER);
       if (!a || !b) continue;
       const pa = pos(a), pb = pos(b);
-      cx.fillStyle = '#fff'; cx.shadowColor = '#fff'; cx.shadowBlur = 8;
+      const pc = packetColour(); cx.fillStyle = pc; cx.shadowColor = pc; cx.shadowBlur = 8;
       cx.beginPath(); cx.arc(pa.x + (pb.x - pa.x) * seg, pa.y + (pb.y - pa.y) * seg, 1.8, 0, 7); cx.fill();
     }
     cx.shadowBlur = 0;
@@ -425,7 +435,7 @@ drawSwarm();
 // build-freshness badge
 (function () {
   let bid = null; const b = document.createElement('div');
-  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:#475569;background:rgba(10,15,24,.8);border:1px solid #e9eff8;border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
+  b.style.cssText = 'position:fixed;bottom:6px;right:8px;z-index:9999;font-size:9px;color:var(--qt-badge-fg);background:var(--qt-badge-bg);border:1px solid var(--qt-badge-edge);border-radius:4px;padding:1px 6px;pointer-events:none;font-family:monospace';
   document.body.appendChild(b);
   async function chk() { try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
     if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { location.reload(); return; }
@@ -434,5 +444,6 @@ drawSwarm();
 })();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

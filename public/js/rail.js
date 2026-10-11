@@ -46,8 +46,10 @@
        Health sits here rather than in its own group because the connection state
        is the first thing you need when the dashboard looks wrong: the question
        "is this number stale?" is answered by the feed, not by the number. */
+    { h: '/home.html',             i: '🏠', t: 'Home',           k: 'live', s: 'Overview' },      // UI Step 3 (docs/232): market, signals, hits, news, buzz, health, paper P&L, risk, events
     { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs' },
     { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live' },
+    { h: '/system-map.html',       i: '🗺', t: 'System Map',     k: 'live', s: 'Pages · engines · data' },
     { h: '/alerts.html',           i: '🔔', t: 'Alerts',         k: 'live', s: '2X · 5X first' },
     { h: '/notifications.html',    i: '✉', t: 'Notifications',  k: 'live', s: 'Inbox' },
     { h: '/news-panel.html',       i: '📰', t: 'News Panel',     k: 'live', s: 'All sources 24×7' },
@@ -60,6 +62,7 @@
        instruments, the lot sizes and the strategies have nothing in common. */
     { h: '/stock.html',            i: '📊', t: 'Stock View',     k: 'stock' },
     { h: '/universe.html',         i: '🗂️', t: 'Stock Universe', k: 'stock', s: 'Research' },
+    { h: '/results-watch.html',    i: '📅', t: 'Results Watch',  k: 'stock', s: 'Research' },
 
     /* OPTIONS — every page whose subject is a strike, a chain or a Greek.
        These were previously scattered across Live, Research and Charts, so
@@ -120,9 +123,11 @@
     { h: '/watchlists.html',       i: '⭐', t: 'Watchlists',     k: 'research' },
     { h: '/help.html?doc=strategies', i: '🎯', t: 'Strategy Guide', k: 'research' },
     { h: '/big-multiplier.html',   i: '💥', t: 'Big Multiplier', k: 'research', s: '+400% / +2500%' },
+    { h: '/reels.html',            i: '🎬', t: 'Reel Scripts',   k: 'research', s: 'Research' },
 
     /* LEARN */
     { h: '/help.html',             i: '📖', t: 'User Manual',    k: 'learn' },
+    { h: '/glossary.html',         i: '❓', t: 'Glossary',       k: 'learn', s: 'Every column, defined' },   // UI Step 9 (docs/232)
     { h: '/help.html?doc=whatsinside', i: '🧭', t: 'What Is In The Bot', k: 'learn' },
 
     /* OLD (03-10-2026) — pages whose work a newer page now does. Kept open, not

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,7 @@
      the place to start. -->
 <script src="/vendor/lightweight-charts.js"></script>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
   :root{ --ema9:#ffd400; --ema21:#1565c0; --ema50:#f97316; --up:#26a69a; --dn:#ef5350; }
   *{ box-sizing:border-box; }
@@ -18,39 +19,40 @@
   .brand{ font-size:0.95rem; font-weight:800; color:var(--blue); }
   .bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0 8px; font-size:0.66rem; }
   .seg{ display:flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
-  .seg button{ background:var(--panel); border:0; color:#9fb0c8; font-weight:800; padding:5px 11px; cursor:pointer; font-size:0.64rem; }
-  .seg button.on{ background:rgba(91,156,255,.2); color:#cfe0ff; }
-  input,select{ background:#0a111d; border:1px solid var(--border); color:#e6edf6; border-radius:7px; padding:5px 8px; font-size:0.66rem; font-weight:700; }
+  .seg button{ background:var(--panel); border:0; color:var(--muted-soft); font-weight:800; padding:5px 11px; cursor:pointer; font-size:0.64rem; }
+  .seg button.on{ background:color-mix(in srgb, var(--blue) 20%, transparent); color:var(--text-soft); }
+  input,select{ background:#0a111d; border:1px solid var(--border); color:var(--text); border-radius:7px; padding:5px 8px; font-size:0.66rem; font-weight:700; }
   input#sym{ width:150px; text-transform:uppercase; }
   .chip{ font-size:0.58rem; font-weight:800; padding:3px 9px; border-radius:7px; border:1px solid var(--border); color:var(--muted); }
-  .chip b{ color:#cfe0ff; }
-  .inds{ display:flex; gap:9px; align-items:center; font-size:0.6rem; font-weight:700; color:#9fb0c8; }
+  .chip b{ color:var(--text-soft); }
+  .inds{ display:flex; gap:9px; align-items:center; font-size:0.6rem; font-weight:700; color:var(--muted-soft); }
   .inds label{ display:flex; gap:4px; align-items:center; cursor:pointer; }
   .sw{ width:12px; height:3px; border-radius:2px; display:inline-block; }
   .panel{ background:var(--panel); border:1px solid var(--border); border-radius:10px; position:relative; overflow:hidden; }
-  #chart{ height:calc(100vh - 235px); min-height:380px; }
+  #chart{ height:calc(100vh - 235px - var(--uik-top-h, 0px)); min-height:380px; }
   .ohlc{ position:absolute; left:10px; top:8px; z-index:5; font-size:0.6rem; font-weight:700; pointer-events:none; display:flex; gap:8px; flex-wrap:wrap; font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.75); }
   .ohlc .lbl{ color:var(--muted); font-weight:600; margin-right:2px; }
-  .msg{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:0.7rem; font-weight:700; color:#9fb0c8; line-height:1.6; }
+  .msg{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:0.7rem; font-weight:700; color:var(--muted-soft); line-height:1.6; }
   .note{ font-size:0.55rem; color:#5a6678; margin-top:7px; line-height:1.55; }
   .warn{ color:var(--amber); }
   /* CALL / PUT writing overlays (docs/207) — every number on them is estimated from OI + premium */
   #wfBar{ display:flex; margin-top:0; }
   #wfBar .sub{ display:none; gap:9px; align-items:center; }
   #wfBar.on .sub{ display:flex; }
+  #wfBar .acL{ display:flex; gap:9px; align-items:center; margin-left:auto; flex-wrap:wrap; }
   #wfBar .seg button{ padding:3px 8px; font-size:0.58rem; }
   .wfLayer{ position:absolute; left:0; top:0; z-index:4; pointer-events:none; overflow:hidden; }
   .wfBarEl{ position:absolute; border-radius:1px; }
-  .wfBarEl i{ position:absolute; right:3px; top:-1px; font-style:normal; font-size:8px; line-height:7px; color:#e6edf6; white-space:nowrap; text-shadow:0 1px 2px #000; }
-  .wfSR{ position:absolute; left:10px; top:30px; z-index:6; max-width:46%; background:rgba(10,17,29,.86); border:1px solid var(--border2); border-radius:8px; padding:6px 9px; font-size:0.58rem; font-weight:700; line-height:1.5; color:#cfe0ff; display:none; }
+  .wfBarEl i{ position:absolute; right:3px; top:-1px; font-style:normal; font-size:8px; line-height:7px; color:var(--text); white-space:nowrap; text-shadow:0 1px 2px #000; }
+  .wfSR{ position:absolute; left:10px; top:30px; z-index:6; max-width:46%; background:rgba(10,17,29,.86); border:1px solid var(--border2); border-radius:8px; padding:6px 9px; font-size:0.58rem; font-weight:700; line-height:1.5; color:var(--text-soft); display:none; }
   .wfSR b.BULLISH{ color:var(--green); } .wfSR b.BEARISH{ color:var(--red); } .wfSR b.NEUTRAL{ color:var(--muted); }
   .wfSR .lbl{ color:var(--muted); font-weight:600; }
-  .wfTip{ position:absolute; z-index:7; pointer-events:none; background:rgba(10,17,29,.95); border:1px solid var(--border2); border-radius:7px; padding:6px 8px; font-size:0.56rem; font-weight:700; line-height:1.55; color:#e6edf6; display:none; max-width:420px; }
+  .wfTip{ position:absolute; z-index:7; pointer-events:none; background:rgba(10,17,29,.95); border:1px solid var(--border2); border-radius:7px; padding:6px 8px; font-size:0.56rem; font-weight:700; line-height:1.55; color:var(--text); display:none; max-width:420px; }
   .wfPane{ display:none; margin-top:6px; }
   body.wf-flow .wfPane{ display:block; }
-  body.wf-flow #chart{ height:calc(100vh - 395px); min-height:300px; }
+  body.wf-flow #chart{ height:calc(100vh - 395px - var(--uik-top-h, 0px)); min-height:300px; }
   #wf{ height:150px; }
-  .wfPaneHead{ position:absolute; left:10px; top:5px; z-index:5; font-size:0.58rem; font-weight:800; color:#9fb0c8; pointer-events:none; }
+  .wfPaneHead{ position:absolute; left:10px; top:5px; z-index:5; font-size:0.58rem; font-weight:800; color:var(--muted-soft); pointer-events:none; }
   .wfPaneHead span{ font-weight:700; margin-left:8px; }
   @media (min-width:1900px){ .wrap{ max-width:2400px; } html{ font-size:20px; } }
   @media (min-width:2400px){ html{ font-size:22px; } }
@@ -69,8 +71,9 @@
     <select id="expiry" style="display:none"></select>
     <select id="strike" style="display:none"></select>
     <div class="seg" id="tfSeg">
-      <button data-v="1">1m</button><button data-v="3">3m</button><button data-v="5" class="on">5m</button><button data-v="15">15m</button><button data-v="60">1h</button>
+      <button data-v="1">1m</button><button data-v="3">3m</button><button data-v="5" class="on">5m</button><button data-v="15">15m</button><button data-v="60">1h</button><button data-v="D" title="One bar per session from end-of-day files (/api/chart/daily); an option contract: /api/autochart">D</button>
     </div>
+    <select id="dYears" aria-label="Daily range (years)" title="Daily range — /api/chart/daily years" style="display:none"><option value="1">1y</option><option value="2" selected>2y</option><option value="5">5y</option><option value="12">12y</option></select>
     <div class="inds">
       <label><input type="checkbox" id="i9" checked><span class="sw" style="background:var(--ema9)"></span>EMA 9</label>
       <label><input type="checkbox" id="i21" checked><span class="sw" style="background:var(--ema21)"></span>EMA 21</label>
@@ -91,6 +94,17 @@
       <label><input type="checkbox" id="wfFlow" checked>Writing flow pane</label>
       <label><input type="checkbox" id="wfSRon" checked>S/R box</label>
       <span class="chip" id="wfMeta">estimated from OI + premium</span>
+    </span>
+    <!-- Auto Chart Pack (docs/223, /api/autochart): drawings computed on the server from CLOSED candles. INFO ONLY. -->
+    <span class="acL" title="Auto Chart Pack — drawn only from what /api/autochart returns. INFO ONLY: a drawing aid, never a CALL / PUT.">
+      <b>Auto</b>
+      <label><input type="checkbox" data-ac="crosses">EMA crosses</label>
+      <label><input type="checkbox" data-ac="pivots">Pivots</label>
+      <label><input type="checkbox" data-ac="zigzag">Zigzag</label>
+      <label><input type="checkbox" data-ac="trendlines">Trendlines</label>
+      <label><input type="checkbox" data-ac="fib">Fib</label>
+      <label><input type="checkbox" data-ac="cpr">CPR</label>
+      <span class="chip" id="acMeta">INFO ONLY</span>
     </span>
   </div>
 
@@ -115,6 +129,7 @@
 
 <script src="/js/links.js"></script>
 <script src="/js/writing-overlay.js"></script>
+<script src="/js/autochart-layers.js"></script>
 <script>
 /* ── ANY INSTRUMENT, ONE CHART ────────────────────────────────────────────────
  * The older /chart.html draws an index and, on a click, an index option. A stock
@@ -242,7 +257,7 @@ async function build() {
   }
   say('loading…');
   let d;
-  try { d = await (await fetch('/api/chart/candles?' + q, { cache: 'no-store' })).json(); }
+  try { d = TF === 'D' ? await dailyOf(q) : await (await fetch('/api/chart/candles?' + q, { cache: 'no-store' })).json(); }
   catch (e) { say('could not reach the server: ' + e.message, true); return; }
 
   if (!d.ok) {
@@ -256,6 +271,7 @@ async function build() {
   S.bars = toBars(d.candles);
   S.candles.setData(S.bars);
   S.vol.setData(d.volume.map((v) => ({ time: Math.floor(v.x / 1000), value: v.y, color: v.color })));
+  S.splitMarkers = d.splitMarkers || [];
   S.e9.setData($('i9').checked ? toLine(d.ema9) : []);
   S.e21.setData($('i21').checked ? toLine(d.ema21) : []);
   S.e50.setData($('i50').checked ? toLine(d.ema50 || []) : []);
@@ -264,15 +280,79 @@ async function build() {
 
   focusCandle();
   wfLoad();
+  acLoad();
   const r = d.resolved;
   const what = d.kind === 'option' ? `${r.strike} ${r.type} · ${r.expiry} · lot ${r.lot}` : d.kind;
   $('meta').innerHTML = `<b>${SYM}</b> ${what} · ${d.bars} bars · last <b>${d.last}</b> · ${d.marketStatus}`;
   /* The equity gap is stated on the page, not only in the module that measured it. */
   $('foot').lastChild.textContent = d.coverage && d.coverage.complete === false
     ? ` ${SYM}: this feed's intraday for a stock stops at ${d.coverage.coversTo} — the last 15 minutes of the session are not in it. A whole-day high, low or close must not be read off this chart.`
+    : d.dailyNote ? ' ' + d.dailyNote
     : ' EMA 9 / 21 / 50 / 200. Powered by TradingView Lightweight Charts™ (Apache-2.0). Paper/educational, not advice.';
+  $('dYears').style.display = TF === 'D' && KIND === 'spot' ? '' : 'none';
   if (!FOCUS || FOCUS_DONE) { if (!FOCUS) chart.timeScale().fitContent(); }
   else { FOCUS_DONE = true; const f = window.__agChartFocus; if (f && f.idx >= 0) chart.timeScale().setVisibleLogicalRange({ from: f.idx - 60, to: f.idx + 25 }); else chart.timeScale().fitContent(); }
+}
+
+/* DAILY (tf=D, docs/231): /api/chart/candles has no daily timeframe, so the daily bars come from
+ * /api/autochart?tf=D — one bar per 09:15–15:30 session built by the scanner's own aggregate(), with the
+ * scanner's EMA 9/21/50 (null until warm, and a null is not drawn). 20 calendar days of 1-minute data, so
+ * ~14 bars; no volume; for a stock the last 15 minutes are missing (coverage says so in the footnote). */
+/* 2026-10-10 night (S1): GET /api/chart/daily?symbol=&years=1..12 serves one bar per session from end-of-day files
+ * on disk — years of history. Stock prices are RAW (not split-adjusted): "suspects" are one-day jumps that are
+ * probably corporate actions → an amber "split/bonus? not adjusted" marker + the footnote; "gaps" = missing
+ * sessions, never interpolated. EMA 9/21/50/200 are computed here from those closes the way the chart route does
+ * (SMA seed, then c·k + prev·(1−k); EMA 200 split into rising / falling). An option contract has no end-of-day
+ * file, so it keeps /api/autochart (below). */
+function emaSeriesD(closes, n) {
+  const out = new Array(closes.length).fill(null);
+  if (closes.length < n) return out;
+  const k = 2 / (n + 1); let e = 0;
+  for (let i = 0; i < n; i++) e += closes[i];
+  e /= n; out[n - 1] = e;
+  for (let i = n; i < closes.length; i++) { e = closes[i] * k + e * (1 - k); out[i] = e; }
+  return out;
+}
+async function dailyFiles() {
+  const years = Number($('dYears').value) || 2;
+  const r = await fetch('/api/chart/daily?' + new URLSearchParams({ symbol: SYM, years: String(years) }), { cache: 'no-store' });
+  const j = await r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status + ' (not JSON)' }));
+  if (!j.ok) return { ok: false, error: j.error || (r.status === 404 ? '/api/chart/daily not mounted (404)' : 'no daily bars'), note: j.error };
+  const c = (j.candles || []).filter((x) => x[1] != null && x[4] != null);
+  const t = c.map((x) => x[0]), cl = c.map((x) => x[4]);
+  const line = (arr) => arr.map((v, i) => [t[i], v]);
+  const e200 = emaSeriesD(cl, 200), up = [], dn = [];
+  for (let i = 0; i < c.length; i++) {
+    const v = e200[i]; if (v == null) { up.push([t[i], null]); dn.push([t[i], null]); continue; }
+    const rising = i > 0 && e200[i - 1] != null ? v >= e200[i - 1] : true;
+    up.push([t[i], rising ? v : null]); dn.push([t[i], rising ? null : v]);
+  }
+  for (let i = 1; i < c.length; i++) if (e200[i] != null && e200[i - 1] != null && (up[i][1] != null) !== (up[i - 1][1] != null)) { up[i - 1][1] = e200[i - 1]; dn[i - 1][1] = e200[i - 1]; }
+  const sus = j.suspects || [], gaps = j.gaps || [];
+  const splitMarkers = sus.map((x) => ({ time: Math.floor(Date.parse(x.day + 'T09:15:00+05:30') / 1000), position: 'aboveBar', color: '#f59e0b', shape: 'circle', text: 'split/bonus? not adjusted' }))
+    .filter((m) => c.some((x) => Math.floor(x[0] / 1000) === m.time));
+  const src = j.sources ? Object.entries(j.sources).map(([k, v]) => k + ' ' + v).join(', ') : '—';
+  const dailyNote = `Daily ${j.firstDay || '—'} → ${j.lastDay || '—'} (${years}y, ${src}). `
+    + (j.adjusted === false ? 'Stock prices are RAW — not adjusted for splits / bonuses. ' : '')
+    + (sus.length ? `${sus.length} possible split/bonus day(s), NOT adjusted: ${sus.slice(0, 4).map((x) => x.day + ' ' + (x.jumpPct > 0 ? '+' : '') + x.jumpPct + '%').join(', ')}. ` : '')
+    + (gaps.length ? `${gaps.length} missing session(s), not interpolated. ` : '')
+    + 'EMA computed in the browser from these closes. INFO_ONLY.';
+  return { ok: true, kind: j.kind || 'spot', candles: c.map((x) => x.slice(0, 5)),
+    volume: c.filter((x) => x[5] != null && x[5] > 0).map((x) => ({ x: x[0], y: x[5], color: x[4] >= x[1] ? 'rgba(38,208,160,.35)' : 'rgba(255,84,112,.35)' })),
+    ema9: line(emaSeriesD(cl, 9)), ema21: line(emaSeriesD(cl, 21)), ema50: line(emaSeriesD(cl, 50)), ema200up: up, ema200dn: dn, bars: c.length,
+    last: c.length ? c[c.length - 1][4] : null, marketStatus: 'daily · /api/chart/daily ' + years + 'y', resolved: {}, coverage: null, splitMarkers, dailyNote };
+}
+async function dailyOf(q) {
+  if (KIND === 'spot') return dailyFiles();
+  const a = new URLSearchParams({ symbol: SYM, tf: 'D', candles: '1', sessions: '60' });
+  for (const k of ['type', 'strike', 'expiry']) if (q.get(k)) a.set(k, q.get(k));
+  const j = await (await fetch('/api/autochart?' + a, { cache: 'no-store' })).json();
+  if (!j.ok) return { ok: false, error: j.error || 'no daily bars', note: j.error };
+  const S = (j.layers && j.layers.ema && j.layers.ema.series) || {}, c = j.candles || [];
+  return { ok: true, kind: KIND === 'spot' ? ((j.source && j.source.instrument) || 'spot') : 'option', candles: c, volume: [],
+    ema9: S['9'] || [], ema21: S['21'] || [], ema50: S['50'] || [], ema200up: [], ema200dn: [], bars: c.length,
+    last: c.length ? c[c.length - 1][4] : null, marketStatus: 'daily · ' + ((j.source && j.source.detail) || 'autochart'),
+    resolved: { strike: q.get('strike'), type: q.get('type'), expiry: q.get('expiry'), lot: '—' }, coverage: (j.source && j.source.coverage) || null };
 }
 
 /* ── OPEN AT THE EXACT CANDLE (?tf=5&at=<epoch seconds of the candle's open>) ────────────────
@@ -287,7 +367,7 @@ function focusCandle() {
   let idx = -1;
   for (let i = 0; i < bars.length; i++) { if (bars[i].time <= FOCUS) idx = i; else break; }
   const bar = idx >= 0 ? bars[idx] : null;
-  const exact = !!(bar && FOCUS - bar.time < TF * 60);
+  const exact = !!(bar && FOCUS - bar.time < (TF === 'D' ? 86400 : TF * 60));
   window.__agChartFocus = { at: FOCUS, tf: TF, idx, barTime: bar ? bar.time : null, exact };
   S.focusMarkers = bar ? [{ time: bar.time, position: 'aboveBar', color: '#ffd400', shape: 'arrowDown', text: exact ? 'alert' : 'alert (nearest earlier bar)' }] : [];
   applyMarkers();
@@ -295,8 +375,52 @@ function focusCandle() {
 /* the alert marker and the writing markers share the one marker list a series has */
 function applyMarkers() {
   const wf = WF.on && WF.data && WF.data.ok && KIND === 'spot' ? WF.markers : [];
-  S.candles.setMarkers(agWriting.mergeMarkers(S.focusMarkers || [], wf));
+  S.candles.setMarkers(agWriting.mergeMarkers(S.focusMarkers || [], wf, AC.markers, TF === 'D' ? (S.splitMarkers || []) : []));
 }
+
+/* ── AUTO CHART PACK LAYERS (docs/223, /api/autochart; drawn by /js/autochart-layers.js) ─────────────────────
+ * Only what the API returns is drawn — no pivot, line or level is computed here. Crosses + pivots are markers;
+ * trendlines are 2-anchor lines extended by slopePerBar in BAR INDEX (BROKEN = dashed, ending at the break);
+ * the active fib and the latest CPR are price lines. ?at= is passed straight through, so a link from an alert
+ * replays the drawings that existed at that moment. Every label says INFO ONLY. */
+const AC = { on: [], data: null, lines: [], series: [], markers: [] };
+const AT_RAW = (() => { try { return new URLSearchParams(location.search).get('at'); } catch (_) { return null; } })();
+function acClear() {
+  for (const l of AC.lines) { try { S.candles.removePriceLine(l); } catch (_) {} }
+  for (const x of AC.series) { try { chart.removeSeries(x); } catch (_) {} }
+  AC.lines = []; AC.series = []; AC.markers = [];
+}
+async function acLoad() {
+  AC.on = [...document.querySelectorAll('#wfBar input[data-ac]')].filter((i) => i.checked).map((i) => i.dataset.ac);
+  if (!AC.on.length || !window.agAutoChart) { AC.data = null; acClear(); $('acMeta').textContent = 'INFO ONLY'; applyMarkers(); return; }
+  const tf = TF === 'D' ? 'D' : String(TF);
+  if (!['3', '5', '15', '60', 'D'].includes(tf)) { AC.data = null; acClear(); $('acMeta').textContent = 'auto layers: 3m, 5m, 15m, 1h and D only'; applyMarkers(); return; }
+  const q = new URLSearchParams({ symbol: SYM, tf, layers: agAutoChart.apiLayers(AC.on) });
+  if (KIND !== 'spot' && $('strike').value) { q.set('type', KIND); q.set('strike', $('strike').value); if ($('expiry').value) q.set('expiry', $('expiry').value); }
+  if (AT_RAW) q.set('at', AT_RAW);
+  try { AC.data = await (await fetch('/api/autochart?' + q, { cache: 'no-store' })).json(); }
+  catch (e) { AC.data = { ok: false, error: 'could not reach /api/autochart: ' + e.message }; }
+  acApply();
+}
+function acApply() {
+  acClear();
+  if (!AC.data || !S.bars || !S.bars.length) { applyMarkers(); return; }
+  const g = agAutoChart.build(AC.data, S.bars.map((b) => b.time), AC.on,
+    { up: '#26d0a0', down: '#ff5470', info: '#5b9cff', amber: '#ffc24b', violet: '#a78bff', cyan: '#3ad0e0' });
+  for (const pl of g.priceLines) AC.lines.push(S.candles.createPriceLine(pl));
+  for (const ln of g.lines) {
+    const x = chart.addLineSeries({ color: ln.color, lineWidth: ln.width, lineStyle: ln.style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    x.setData(ln.data); AC.series.push(x);
+  }
+  const have = new Set(S.bars.map((b) => b.time));
+  AC.markers = g.markers.filter((m) => have.has(m.time));
+  $('acMeta').textContent = AC.data.ok
+    ? 'INFO ONLY · ' + ((AC.data.source && AC.data.source.kind) || 'auto') + ' · ' + AC.data.bars + ' closed bars' + (AT_RAW ? ' · as of the link time' : '') + (g.notes.length ? ' · ' + g.notes.join(' · ') : '')
+    : 'auto layers: ' + (AC.data.error || 'no answer');
+  window.__agAutoChart = { on: AC.on.slice(), ok: !!AC.data.ok, lines: g.lines.length, priceLines: g.priceLines.length, markers: AC.markers.length };
+  applyMarkers();
+}
+document.querySelectorAll('#wfBar input[data-ac]').forEach((i) => i.addEventListener('change', acLoad));
 
 /* ── CALL / PUT WRITING OVERLAYS (docs/207, /api/writing-flow/chart) ──────────────────────────
  * On the underlying's own chart (Spot) at 3m / 5m / 15m. Strike levels are placed with the candle
@@ -349,7 +473,10 @@ function wfApply() {
   wfClear(!!(d && d.ok && wfChecked('wfFlow')));
   if (!d || !d.ok) { WF.reason = d ? (d.why || d.error) : 'no data'; $('wfMeta').textContent = 'writing: ' + WF.reason; applyMarkers(); return; }
   WF.reason = null;
-  $('wfMeta').textContent = `${d.src} · ${d.tf}m · ${d.label}${d.lot ? ' · lot ' + d.lot : ' · lot unknown: no contracts'} · profile at ${d.profileAt || '—'}`;
+  /* 2026-10-10 night: the board says when it shows the last session on a non-trading day */
+  const istToday = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  const shownDay = d.nonTradingDay ? d.nonTradingDay.shown : (d.day && d.day !== istToday && window.UIKit && /closed/.test(UIKit.market().c) ? d.day : null);
+  $('wfMeta').textContent = (shownDay ? 'Market closed — showing ' + shownDay + ' · ' : '') + `${d.src} · ${d.tf}m · ${d.label}${d.lot ? ' · lot ' + d.lot : ' · lot unknown: no contracts'} · profile at ${d.profileAt || '—'}`;
   if (wfChecked('wfZones')) for (const z of agWriting.zoneLines(d.zones)) WF.lines.push(S.candles.createPriceLine(z));
   if (wfChecked('wfWalls')) for (const w of agWriting.wallLines(d.walls)) WF.lines.push(S.candles.createPriceLine(w));
   WF.markers = wfChecked('wfMarks') ? agWriting.mergeMarkers(agWriting.eventMarkers(d.candles, d.config && d.config.marker_min_strength), agWriting.wallShiftMarkers(d.walls && d.walls.shifts)) : [];
@@ -412,7 +539,8 @@ segWire('wfMode', (v) => { WF.mode = v; wfDrawProfile(true); });
 function rebuild() { clearTimeout(timer); timer = setTimeout(build, 60); }
 
 segWire('kindSeg', async (v) => { KIND = v; await loadContracts(); rebuild(); });
-segWire('tfSeg', (v) => { TF = Number(v); rebuild(); });
+segWire('tfSeg', (v) => { TF = v === 'D' ? 'D' : Number(v); rebuild(); });
+$('dYears').addEventListener('change', rebuild);
 $('sym').addEventListener('change', async () => {
   const v = $('sym').value.trim().toUpperCase();
   if (!v || v === SYM) return;
@@ -436,12 +564,20 @@ $('strike').addEventListener('change', rebuild);
   const s = ((window.agLinks && agLinks.instFromUrl()) || p.get('q') || p.get('symbol') || '').trim().toUpperCase();
   if (s) { SYM = s; $('sym').value = s; }
   const tfq = Number(p.get('tf'));
-  if ([1, 3, 5, 15, 60].includes(tfq)) {
-    TF = tfq;
-    document.querySelectorAll('#tfSeg button').forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === tfq));
+  if ([1, 3, 5, 15, 60].includes(tfq) || String(p.get('tf')).toUpperCase() === 'D') {
+    TF = String(p.get('tf')).toUpperCase() === 'D' ? 'D' : tfq;
+    document.querySelectorAll('#tfSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === String(TF)));
+  }
+  /* ?layers=ema9,ema21,ema50,ema200,writing — the shared chart drawer's deep-link vocabulary (docs/231) */
+  if (p.get('layers') !== null) {
+    const L = String(p.get('layers')).toLowerCase().split(',').map((x) => x.trim());
+    [['i9', 'ema9'], ['i21', 'ema21'], ['i50', 'ema50'], ['i200', 'ema200']].forEach(([id, k]) => { $(id).checked = L.includes(k); });
+    if (L.includes('writing')) { WF.on = true; $('wfOn').checked = true; }
+    document.querySelectorAll('#wfBar input[data-ac]').forEach((i) => { i.checked = L.includes(i.dataset.ac); });
   }
   /* ?overlays=writing — the Writing Board and the alerts open the chart with the writing overlays on */
   if (String(p.get('overlays') || '').split(',').includes('writing')) { WF.on = true; $('wfOn').checked = true; }
+  if (['1', '2', '5', '12'].includes(String(p.get('years')))) $('dYears').value = String(p.get('years'));
   const atq = Number(p.get('at'));
   if (Number.isFinite(atq) && atq > 1e9) FOCUS = atq > 1e12 ? Math.floor(atq / 1000) : Math.floor(atq);
   const t = (p.get('type') || '').toUpperCase();
@@ -457,6 +593,7 @@ $('strike').addEventListener('change', rebuild);
 })();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

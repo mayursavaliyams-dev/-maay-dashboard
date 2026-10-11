@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Watchlist 2940 | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,var(--panel));color:var(--text,var(--text));font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 30px;max-width:100%}
@@ -17,7 +18,7 @@
     input,select,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
     button{cursor:pointer;font-weight:700}
     .note{font-size:.8rem;color:var(--warn)}
-    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;max-height:calc(100vh - 210px);background:var(--panel,var(--panel))}
+    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;max-height:calc(100vh - 210px - var(--uik-top-h, 0px));background:var(--panel,var(--panel))}
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
     th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--text);font-weight:700;text-align:right;padding:10px 10px;white-space:nowrap;cursor:pointer;user-select:none;border-bottom:1px solid var(--line,var(--line))}
     th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit}
@@ -33,6 +34,11 @@
     th .ar b{font-size:.62rem;padding:1px 4px;border-radius:3px;color:var(--muted);cursor:pointer} th .ar b:hover{color:var(--text);background:var(--panel)}
     th .ar b.on{color:var(--blue);background:rgba(91,140,255,.15)}
     .kpi{font-size:.8rem;color:var(--muted,var(--muted))} .kpi b{color:var(--text)}
+    /* 09-10: price time per row; a cell flashes when its price changes; a price older than 2 min in a live market is grey */
+    td.tm{font-size:.76rem;color:var(--muted)} td.tm.fresh{color:var(--text)}
+    td.flu{animation:flu 1.4s ease-out} td.fld{animation:fld 1.4s ease-out}
+    @keyframes flu{from{background:rgba(34,197,94,.30)}to{background:transparent}}
+    @keyframes fld{from{background:rgba(239,68,68,.30)}to{background:transparent}}
     @media(min-width:1920px){body{font-size:17px}}
   </style>
 </head>
@@ -53,20 +59,24 @@
     <button id="ref">Refresh</button>
     <span class="note" id="note"></span>
   </div>
-  <div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="tb"><tr><td colspan="17" class="mut">loading…</td></tr></tbody></table></div>
+  <div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="tb"><tr><td colspan="18" class="mut">loading…</td></tr></tbody></table></div>
   <div class="sub" id="foot" style="margin-top:6px"></div>
 </main>
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const COLS = [
-    ['name', 'Scrip Name'], ['ltp', 'LTP'], ['chg', 'Change'], ['chgPct', 'Change %'], ['bid', 'Bid'], ['ask', 'Ask'], ['vol', 'Volume'], ['oi', 'OI'],
+    ['name', 'Scrip Name'], ['ltp', 'LTP'], ['chg', 'Change'], ['chgPct', 'Change %'], ['at', 'Time'], ['bid', 'Bid'], ['ask', 'Ask'], ['vol', 'Volume'], ['oi', 'OI'],
     ['open', 'Open'], ['prevClose', 'Previous Close'], ['high', 'High'], ['low', 'Low'], ['ucl', 'UCL'], ['lcl', 'LCL'], ['w52h', '52 Wk High'], ['w52l', '52 Wk Low'], ['avg', 'Average Price'],
   ];
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  let PREV = new Map(), LIVE = false;
   let TAB = ls.get('ow_tab') || 'ALL', SORT = ls.get('ow_sort') || '', DIR = ls.get('ow_dir') === 'asc' ? 1 : -1, DATA = null, timer = null;
   const inr = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const big = (v) => { if (v == null) return '—'; const a = Math.abs(v); return a >= 1e7 ? (v / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (v / 1e5).toFixed(2) + ' L' : Number(v).toLocaleString('en-IN'); };
+  /* 09-10: time of the row's last price, IST — hh:mm:ss today, dd-mm hh:mm on an older day */
+  const istOf = (ms) => new Date(ms + 5.5 * 3600e3).toISOString();
+  const tm = (ms) => { if (!ms) return '—'; const t = istOf(ms), today = istOf(Date.now()).slice(0, 10); return t.slice(0, 10) === today ? t.slice(11, 19) : t.slice(8, 10) + '-' + t.slice(5, 7) + ' ' + t.slice(11, 16); };
   const sgn = (v, f) => v == null ? '—' : (v > 0 ? '+' : '') + f(v);
   function head() {
     $('hd').innerHTML = COLS.map(([k, t]) => `<th data-k="${k}" class="${SORT === k ? 's' : ''}">${esc(t)}<span class="ar"><b data-d="1" title="Low → high" class="${SORT === k && DIR > 0 ? 'on' : ''}">▲</b><b data-d="-1" title="High → low" class="${SORT === k && DIR < 0 ? 'on' : ''}">▼</b></span></th>`).join('');
@@ -93,19 +103,23 @@
       /* 02-10: the name / strike opens that exact contract on the Any Chart page (new tab) */
       const href = r.kind === 'STOCK' ? `/chart-any.html?q=${encodeURIComponent(r.sym)}` : `/chart-any.html?q=${encodeURIComponent(r.sym)}&type=${r.type}${r.expiry ? '&expiry=' + encodeURIComponent(r.expiry) : ''}&strike=${encodeURIComponent(r.strike)}`;
       const nm = r.kind === 'STOCK' ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.name)}</a><small>NSE</small>` : `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.sym)} <span class="mut">${esc(r.name.split(' ')[1])}</span> <u>${esc(r.strike)}</u> <span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.type)}</span></a><small>NFO</small>`;
-      return `<tr><td>${nm}</td><td class="${c}">${inr(r.ltp)}${r.chg > 0 ? ' ▲' : r.chg < 0 ? ' ▼' : ''}</td><td class="${c}">${sgn(r.chg, inr)}</td><td class="${c}">${r.chgPct == null ? '—' : sgn(r.chgPct, (v) => v.toFixed(2)) + '%'}</td>
+      const was = PREV.get(r.key), fl = was != null && r.ltp != null && r.ltp !== was ? (r.ltp > was ? ' flu' : ' fld') : '';
+      const age = r.at ? Math.round((Date.now() - r.at) / 1000) : null, fresh = LIVE && age != null && age <= 120;
+      const tt = r.at ? (LIVE && age != null && age > 120 ? `no new price for ${Math.round(age / 60)} min` : 'time of this price (IST)') : 'no price time';
+      return `<tr><td>${nm}</td><td class="${c}${fl}">${inr(r.ltp)}${r.chg > 0 ? ' ▲' : r.chg < 0 ? ' ▼' : ''}</td><td class="${c}">${sgn(r.chg, inr)}</td><td class="${c}">${r.chgPct == null ? '—' : sgn(r.chgPct, (v) => v.toFixed(2)) + '%'}</td><td class="tm${fresh ? ' fresh' : ''}" title="${tt}">${tm(r.at)}</td>
         <td>${inr(r.bid)}</td><td>${inr(r.ask)}</td><td>${big(r.vol)}</td><td>${big(r.oi)}</td><td>${inr(r.open)}</td><td>${inr(r.prevClose)}</td><td>${inr(r.high)}</td><td>${inr(r.low)}</td>
         <td>${inr(r.ucl)}</td><td>${inr(r.lcl)}</td><td>${inr(r.w52h)}</td><td>${inr(r.w52l)}</td><td>${inr(r.avg)}</td></tr>`;
-    }).join('') || `<tr><td colspan="17" class="mut">${DATA.rows.length ? 'no row matches the search' : 'no prices yet — the lists load when the market day starts'}</td></tr>`;
-    $('foot').textContent = `${rows.length} rows shown · ${DATA.missing}`;
+    }).join('') || `<tr><td colspan="18" class="mut">${DATA.rows.length ? 'no row matches the search' : 'no prices yet — the lists load when the market day starts'}</td></tr>`;
+    $('foot').textContent = `${rows.length} rows shown · Time = when that row's price last came in (IST) · ${DATA.missing}`;
+    PREV = new Map(DATA.rows.map((r) => [r.key, r.ltp]));
   }
   async function load() {
     clearTimeout(timer);
     let j; try { j = await (await fetch('/api/opt-watch?list=' + encodeURIComponent(TAB), { cache: 'no-store' })).json(); } catch (e) { $('note').textContent = 'bot not reachable'; timer = setTimeout(load, 15000); return; }
     if (!j.ok) { $('note').textContent = j.error || 'error'; timer = setTimeout(load, 15000); return; }
-    DATA = j; tabs(j.lists || []);
+    DATA = j; LIVE = j.source === 'live'; tabs(j.lists || []);
     $('note').textContent = j.note || '';
-    $('kpi').innerHTML = `<b>${j.counts.stocks}</b> stocks · <b>${j.counts.contracts}</b> contracts · <b>${j.counts.priced}</b> priced · ${j.source === 'live' ? '<span class="up">● live</span>' : '<span class="mut">● ' + esc(j.source) + '</span>'}`;
+    $('kpi').innerHTML = `<b>${j.counts.stocks}</b> stocks · <b>${j.counts.contracts}</b> contracts · <b>${j.counts.priced}</b> priced · ${j.source === 'live' ? '<span class="up">● live</span>' : '<span class="mut">● ' + esc(j.source) + '</span>'} · updated <b>${esc(tm(j.at))}</b>`;
     draw();
     timer = setTimeout(load, j.source === 'live' ? 3000 : 60000);
   }
@@ -119,5 +133,6 @@
   }).catch(() => {});
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

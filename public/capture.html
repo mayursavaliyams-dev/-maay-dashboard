@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Buy Low → Sell High — all strikes</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
 /* Page layer only — colours, type, spacing and states come from /css/tokens.css. */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -98,7 +99,7 @@ tbody tr{cursor:pointer;}
      than in a document, because this is the page someone would act from. One line,
      because the page is already tight against its no-scroll budget. -->
 <div style="margin:8px 12px 0;padding:8px 12px;border-radius:8px;font-size:.84rem;line-height:1.5;
-            border:1px solid rgba(255,84,112,.32);background:rgba(255,84,112,.09);color:var(--loss)">
+            border:1px solid color-mix(in srgb, var(--red) 32%, transparent);background:color-mix(in srgb, var(--red) 9%, transparent);color:var(--loss)">
   <b>Buying these lows was measured and it loses.</b> 38 days, 4.29M option candles, real costs:
   net <b>−₹33.5 per trade</b> at ₹20/order. Gross is positive (+₹24.9) and charges take all of it.
   <a href="/buylow-research.html" style="color:var(--loss);font-weight:900">See the measurement →</a>
@@ -813,6 +814,7 @@ loadDays().then(load).then(() => {
 window.agLinks && agLinks.applyInstFromUrl({ select: 'iSel' });   // /capture.html?inst=SENSEX
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

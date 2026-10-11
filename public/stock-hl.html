@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stock High Low — stock options day low→high</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <link rel="icon" href="data:,">
 <style>
 /* Page layer only — colours, type, spacing and states come from /css/tokens.css.
@@ -18,6 +19,8 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 .topbar{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;background:var(--panel);
   border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:sticky;top:0;z-index:60;}
 .brand{font-weight:800;font-size:var(--fs-lg);letter-spacing:-.01em;}
+/* the shared table tools (docs/231) sit at the right of the title bar; kept no taller than the title (desktop only — phones keep 44px targets) */
+@media (min-width:601px){ .topbar .uit-bar{margin-left:auto} .topbar .uit-b,.topbar .uit-q{min-height:22px;height:22px;padding-top:0;padding-bottom:0;line-height:20px} }
 .ctl{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;background:var(--panel2);
   border-bottom:1px solid var(--border);padding:var(--sp-3) var(--sp-4);}
 .fld{display:flex;align-items:center;gap:var(--sp-2);}
@@ -63,11 +66,11 @@ tbody tr{cursor:pointer;}
 td[data-at]:hover{text-decoration:underline dotted;}
 .ce{color:var(--gain);} .pe{color:var(--loss);}
 .buy{color:var(--gain);} .sell{color:var(--loss);}
-.t{color:var(--faint);font-size:var(--fs-xs);margin-left:4px;}
+.t{color:var(--muted);font-size:var(--fs-xs);margin-left:4px;}
 .gain{font-weight:800;color:var(--gain);}
-.rank{color:var(--faint);width:34px;}
+.rank{color:var(--muted);width:34px;}
 .yes{color:var(--gain);font-weight:700;} .no{color:var(--warn);}
-.off{color:var(--faint);font-size:var(--fs-xs);font-weight:600;margin-left:4px;}
+.off{color:var(--muted);font-size:var(--fs-xs);font-weight:600;margin-left:4px;}
 .mut{color:var(--faint);}
 /* ── time-of-LOW strip (docs/217 §10): counted in the page from the rows it already has ── */
 .tb{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
@@ -80,6 +83,8 @@ td[data-at]:hover{text-decoration:underline dotted;}
 .tb-hd .ex{margin-left:auto;font-family:var(--font-num);}
 .tb-hd .sel{color:var(--info);font-weight:700;cursor:pointer;border:1px solid var(--info);border-radius:99px;padding:0 8px;}
 .tb svg{display:block;width:100%;height:100px;overflow:visible;}
+/* 2026-10-10: the shared top bar (/js/ui-kit.js) took 44px; on a ≤960px-tall screen the strip gives 26px back so the table keeps its 320px and the page does not scroll (docs/230) */
+@media (max-height:960px){ .tb svg{height:74px;} }
 .tb svg text{font-family:var(--font-num);font-size:10px;fill:var(--muted);}
 .tb svg text.pc{fill:var(--text);font-weight:700;}
 .tb svg rect.b{transition:y .35s ease,height .35s ease,opacity .2s;}
@@ -110,16 +115,16 @@ td[data-at]:hover{text-decoration:underline dotted;}
 <!-- The same honesty line capture.html carries, with the stock evidence: docs/189 searched 12 years of
      stock options (996,944 ATM buys, 4,608 trials) and no buy rule survived the years it never saw. -->
 <div style="margin:8px 12px 0;padding:8px 12px;border-radius:8px;font-size:.84rem;line-height:1.5;
-            border:1px solid rgba(255,84,112,.32);background:rgba(255,84,112,.09);color:var(--loss)">
+            border:1px solid color-mix(in srgb, var(--red) 32%, transparent);background:color-mix(in srgb, var(--red) 9%, transparent);color:var(--loss)">
   <b>This is what the day offered, not what to do.</b> Buying stock-option lows was measured on 12 years of
   stock options (996,944 ATM buys, docs/189): <b>no buy rule survived</b> the years it never saw.
 </div>
 
 <header class="topbar">
   <div class="brand">Stock High Low</div>
-  <span class="tok-badge tok-est" title="A low and a high are only known after the day has made them.">HINDSIGHT · UPPER BOUND</span>
-  <span class="tok-badge tok-unknown" title="Blast Watch records one snapshot a minute. A low or a high made and reversed between two snapshots is missed.">MINUTE SNAPSHOTS · NOT TICKS</span>
-  <span class="tok-badge tok-paper">PAPER / RESEARCH</span>
+  <span class="uik-badge uik-b-warn" data-badge="estimated" title="A low and a high are only known after the day has made them.">HINDSIGHT · UPPER BOUND</span>
+  <span class="uik-badge uik-b-warn" data-badge="unverified" title="Blast Watch records one snapshot a minute. A low or a high made and reversed between two snapshots is missed.">MINUTE SNAPSHOTS · NOT TICKS</span>
+  <span class="uik-badge uik-b-paper" data-badge="paper" title="Paper trading only — no real order is placed.">PAPER / RESEARCH</span>
 </header>
 
 <div class="ctl">
@@ -183,6 +188,8 @@ td[data-at]:hover{text-decoration:underline dotted;}
 
 <script src="/js/links.js"></script>
 <script src="/js/market-day.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const DASH = '<span class="tok-dash"></span>';
@@ -270,7 +277,8 @@ function sorted(rows) {
 const chartUrl = (sym, type, expiry, strike, atMs) => '/chart-any.html?q=' + encodeURIComponent(sym)
   + '&type=' + type + (expiry ? '&expiry=' + encodeURIComponent(expiry) : '') + '&strike=' + strike + '&tf=1'
   + (has(atMs) ? '&at=' + Math.floor(Number(atMs) / 60000) * 60 : '');
-const flag = (f) => f ? `<span class="tok-badge tok-unknown" title="${f === 'EXPIRY' ? 'Expiry day' : 'The session before expiry'}: stock-option spreads are 8-22% (docs/196), so these prices are not fillable.">${f}</span>` : DASH;
+/* the shared EVENT badge (/js/ui-kit.js) — same word, same tooltip */
+const flag = (f) => f ? UIKit.badge('event', f, (f === 'EXPIRY' ? 'Expiry day' : 'The session before expiry') + ': stock-option spreads are 8-22% (docs/196), so these prices are not fillable.') : DASH;
 const offTxt = (o) => !has(o) ? DASH : o === 0 ? '<b>ATM</b>' : (o > 0 ? '+' : '−') + Math.abs(o);
 const ctr = (r) => `<span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.sym)} ${fmtN(r.strike)} ${r.type}</span>`;
 
@@ -332,14 +340,34 @@ function render(force) {
   markOverflow();
 }
 
-/* row → chart-any.html for that option, at the low (or the high / sell cell that was clicked) */
+/* row → the shared chart drawer (Step 4, docs/231) for that option, at the low (or the high / sell cell
+   that was clicked), 1-minute candles. Ctrl/middle-click, or no kit, still opens chart-any.html. */
 $('tb').addEventListener('click', (e) => {
   if (e.target.closest('a')) return;                        // the stock name opens Stock View
   const tr = e.target.closest('tr[data-sym]'); if (!tr) return;
   const td = e.target.closest('td[data-at]');
   const at = (td && td.dataset.at) || tr.dataset.at;
-  window.open(chartUrl(tr.dataset.sym, tr.dataset.type, tr.dataset.exp, tr.dataset.strike, at ? Number(at) : null), '_blank', 'noopener');
+  const atMs = at ? Number(at) : null;
+  if (window.UIKit && UIKit.openChart && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+    const atSec = has(atMs) ? Math.floor(atMs / 60000) * 60 : null;
+    const which = td && td.cellIndex >= 0 ? (COLS[VIEW][td.cellIndex] || {}).t : null;
+    UIKit.openChart(tr.dataset.sym, '1', atSec, 'ema9,ema21,vol,markers', {
+      type: tr.dataset.type, strike: tr.dataset.strike, expiry: tr.dataset.exp || null,
+      markers: atSec ? [{ t: atSec, kind: 'milestone', text: which && /high|sell/i.test(which) ? 'day high / sell' : 'day low / buy' }] : []
+    }).catch(() => {});
+    return;
+  }
+  window.open(chartUrl(tr.dataset.sym, tr.dataset.type, tr.dataset.exp, tr.dataset.strike, atMs), '_blank', 'noopener');
 });
+/* shared table helper (Step 7, docs/231): the page keeps its sort and filters; the helper adds sticky
+   #/Stock columns, column chooser, row filter, density, CSV of what is shown, and cards on a phone */
+if (window.UIKit && UIKit.table) UIKit.table($('tb').closest('table'), {
+  /* the tools sit in the title bar: in the filter row they wrapped it to a second line and the page scrolled 48 px at 1440 */
+  key: 'stock-hl', sort: false, stick: 2, toolbar: document.querySelector('header.topbar'),
+  card: { title: ['Contract', 'Stock'], score: ['Capture ×', 'High ÷ low'], keys: ['Buy low', 'Sell high', 'Day low', 'Day high', 'Best capture', 'Low→High'] }
+}).catch(() => {});
+/* Step 9: "?" with the definition + formula on every column of both views */
+if (window.UIKit && UIKit.help) UIKit.help.headers($('tb').closest('table'), 'stock-hl');
 
 function counts() {
   const a = DATA.counts.all, s = DATA.counts.shown;
@@ -600,7 +628,6 @@ try { const q = new URLSearchParams(location.search).get('q'); if (q) $('qIn').v
 head();
 load();
 </script>
-<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

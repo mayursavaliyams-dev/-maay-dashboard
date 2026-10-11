@@ -54,7 +54,7 @@
   /* ── text ────────────────────────────────────────────────────────────── */
   --text:      #e6edf6;   /* primary                 */
   --muted:     #8291a8;   /* secondary / labels      */
-  --dim:       #5a6a80;   /* tertiary                */
+  --dim:       #7a8aa1;   /* tertiary — was #5a6a80 (3.2–3.6:1); AA 4.5:1 needs ≥ #7a8aa1 on panel2 (docs/232) */
   --dim2:      #556274;   /* quaternary / disabled   */
   --faint:     #4a5568;   /* weakest legible         */
 
@@ -108,19 +108,58 @@
   --live:      var(--cyan);    /* streaming / connected indicators */
   --paper:     var(--violet);  /* paper-mode badges — never confuse with live */
 
+  /* ── design system v2 vocabulary (UI Step 1, 2026-10-10, docs/230) ─────
+     New names for the owner's spec. Every one is an ALIAS in the dark theme,
+     so adding them changes no pixel on any page; the light theme below gives
+     them the owner's values (up #16a34a, down #dc2626, flat #6b7280,
+     warn #f59e0b, info #2563eb).
+     -text variants exist because a WORD needs more contrast than a dot: the
+     owner's warn #f59e0b is 2.1:1 on white, so warning words use --warn-text
+     (#b45309, 5.0:1) and dots/fills use --warn-solid (#f59e0b). */
+  --surface:    var(--panel);
+  --surface-2:  var(--panel2);
+  --down:       var(--red);
+  --flat:       var(--muted);
+  --warn-solid: var(--amber);
+  --warn-text:  var(--amber);
+  --up-text:    var(--green);
+  --down-text:  var(--red);
+  --info-text:  var(--blue);
+  --on-accent:  #ffffff;
+  /* soft text + deep surfaces: literals four or more pages had already converged on
+     (buylow-research, market-data, readiness, watchlists, chart-any, quant, screener,
+     universe). Named here with their EXACT dark value, so swapping the literal for the
+     token changes no dark pixel — and gives the light theme a readable value. */
+  --text-soft:  #cfe0ff;  --text-2: #dbe4f0;  --text-bright: #eaf2ff;
+  --muted-soft: #9fb0c8;  --muted-2: #7c8aa0;
+  --up-soft:    #a6f1dd;  --down-soft: #ffc8d1;  --warn-soft: #ffe2a0;  --info-soft: #b9d7ff;
+  --info-surface: #0f2135;  --line-3: #24304a;
+  --up-surface: #0c241d;  --down-surface: #2a0c14;  --warn-surface: #291f0c;
+  /* alert priorities — the colours alerts.html already used for P1…P5 */
+  --p1: var(--red);  --p2: var(--amber);  --p3: var(--violet);  --p4: var(--muted);  --p5: var(--cyan);
+
   /* ── typography ──────────────────────────────────────────────────────── */
-  --font-ui:   system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Inter first when the machine has it; no web font is downloaded (the bot
+     serves its pages offline), so without Inter this is the system stack. */
+  --font-ui:   Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-num:  ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
   /* numbers ALWAYS in --font-num with font-variant-numeric: tabular-nums —
      a P&L column that wobbles as digits change is unreadable at a glance   */
   --fs-xs: 10.5px;  --fs-sm: 12px;  --fs-md: 13.5px;  --fs-lg: 16px;  --fs-xl: 20px;
+  /* v2 type scale 12/14/16/20/24/32 — named by their laptop size. The names
+     above stay (pages use them); new components use these. Both scales grow on
+     a wide display (steps below). */
+  --fs-12: 12px;  --fs-14: 14px;  --fs-16: 16px;  --fs-20: 20px;  --fs-24: 24px;  --fs-32: 32px;
 
   /* ── spacing (4px base — the densest scale that stays scannable) ─────── */
-  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;  --sp-6: 24px;
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;  --sp-4: 16px;  --sp-6: 24px;  --sp-8: 32px;
 
   /* ── chrome ──────────────────────────────────────────────────────────── */
   --radius: 6px;
+  --radius-sm: 6px;  --radius-md: 10px;  --radius-lg: 16px;
   --shadow: 0 2px 8px rgba(0,0,0,.35);
+  --shadow-1: var(--shadow);                  /* resting: bars, cards        */
+  --shadow-2: 0 10px 28px rgba(0,0,0,.5);     /* raised: menus, sheets       */
   --focus:  0 0 0 2px var(--bg), 0 0 0 4px var(--blue);   /* keyboard focus ring */
 }
 
@@ -133,31 +172,76 @@
    tokens gets the benefit from this one place, which is the reason the file
    exists. */
 @media (min-width:1900px){
-  :root{ --fs-xs: 13px;   --fs-sm: 15px; --fs-md: 17px;   --fs-lg: 20px; --fs-xl: 25px; }
+  :root{ --fs-xs: 13px;   --fs-sm: 15px; --fs-md: 17px;   --fs-lg: 20px; --fs-xl: 25px;
+         --fs-12: 13px; --fs-14: 15px; --fs-16: 17px; --fs-20: 21px; --fs-24: 26px; --fs-32: 34px; }
 }
 @media (min-width:2400px){
-  :root{ --fs-xs: 14.5px; --fs-sm: 16px; --fs-md: 18.5px; --fs-lg: 22px; --fs-xl: 28px; }
+  :root{ --fs-xs: 14.5px; --fs-sm: 16px; --fs-md: 18.5px; --fs-lg: 22px; --fs-xl: 28px;
+         --fs-12: 14.5px; --fs-14: 16px; --fs-16: 18.5px; --fs-20: 22px; --fs-24: 28px; --fs-32: 36px; }
 }
 
-/* ── light theme (3/21 pages support any theme today; this makes it a token
-      swap instead of a per-page rewrite) ─────────────────────────────────── */
-:root[data-theme="light"] {
-  --bg: #f4f6fa;  --panel: #ffffff;  --panel2: #eef2f8;  --border: #d4dbe6;
-  --text: #16202e;  --muted: #5a6a80;  --faint: #98a4b5;
-  --green: #0a9d6e;  --red: #d81b4a;  --blue: #1a6fe0;  --amber: #b07800;
-  --shadow: 0 2px 8px rgba(20,30,50,.12);
-  /* The surfaces added for the dashboard palette need light values too, or a
-     theme switch leaves half the page painted for the dark one. */
-  --bg2: #eaeef6;  --border2: #c2cbdb;  --panel-3: #e2e8f2;
-  --dim: #6b7889;  --dim2: #8493a6;
-  --bg-wash: radial-gradient(1200px 600px at 70% -10%, #ffffff 0%, #f4f6fa 55%);
-  --green-dim: rgba(10,157,110,.10);  --green-line: rgba(10,157,110,.42);
-  --greenbg:   rgba(10,157,110,.10);
-  --red-dim:   rgba(216,27,74,.09);   --red-line:   rgba(216,27,74,.42);
-  --redbg:     rgba(216,27,74,.09);
-  --amber-dim: rgba(176,120,0,.11);   --amber-line: rgba(176,120,0,.45);
-  --blue-dim:  rgba(26,111,224,.09);
-  --cyan: #0e8fa3;  --violet: #6d4bd8;  --orange: #c2560c;
+/* ── light theme — MIGRATED PAGES ONLY (UI Step 1, 2026-10-10, docs/230) ────
+   A page joins the light theme once it is migrated: it carries data-ui="v2" on
+   <html>. An unmigrated page stays dark even if data-theme="light" is set,
+   because its own CSS was never checked against a light background — a light
+   token under a hard-coded light text colour is unreadable, which is worse
+   than staying dark.
+
+   Default for a migrated page FOLLOWS THE OS (prefers-color-scheme); the toggle
+   in the shared top bar (/js/ui-kit.js) overrides it and is saved under the
+   'ag-theme' key the app already used. The rule is written twice — once for the
+   explicit attribute, once for the OS default before any script has run — and
+   the two lists must stay identical.
+
+   Owner values: up #16a34a, down #dc2626, flat #6b7280, warn #f59e0b, info
+   #2563eb. Measured contrast on #ffffff: text #111827 17.7:1 · muted #4b5563
+   7.6:1 · down #dc2626 4.8:1 · info #2563eb 5.2:1 · flat #6b7280 4.8:1 ·
+   up #16a34a 3.3:1 (bold/large only — small green words use --up-text #15803d,
+   5.0:1). The raw hue --green that pages colour words with is #15803d in light
+   (docs/230 §8: #16a34a on a green tint read 2.7–2.95:1; #15803d reads ≈4.4–5.0:1;
+   --green-dim/--green-line tints keep the owner hue #16a34a) · warn #f59e0b 2.1:1 (dots and fills only — words use --warn-text
+   #b45309, 5.0:1; --amber, the raw hue pages colour words with, is #b45309). */
+:root[data-ui="v2"][data-theme="light"] {
+  --bg: #f6f7f9;  --bg2: #eef0f4;  --panel: #ffffff;  --panel2: #f3f4f6;  --panel-3: #e9ecf1;
+  --border: #e2e5ea;  --border2: #cfd4dc;
+  --text: #111827;  --muted: #4b5563;  --dim: #6b7280;  --dim2: #6b7280;  --faint: #7b8494;
+  --green: #15803d;  --red: #dc2626;  --blue: #2563eb;  --amber: #b45309;
+  --cyan: #0e7490;  --violet: #6d28d9;  --orange: #c2410c;
+  --warn: #f59e0b;  --warn-solid: #f59e0b;  --warn-text: #b45309;
+  --flat: #6b7280;  --up-text: #166534;  --down-text: #b91c1c;  --info-text: #1d4ed8;
+  --shadow: 0 1px 3px rgba(17,24,39,.10);
+  --shadow-2: 0 10px 28px rgba(17,24,39,.16);
+  --bg-wash: radial-gradient(1200px 600px at 70% -10%, #ffffff 0%, #f6f7f9 55%);
+  --green-dim: rgba(22,163,74,.10);   --green-line: rgba(22,163,74,.42);  --greenbg: rgba(22,163,74,.10);
+  --red-dim:   rgba(220,38,38,.08);   --red-line:   rgba(220,38,38,.42);  --redbg:   rgba(220,38,38,.08);
+  --amber-dim: rgba(245,158,11,.14);  --amber-line: rgba(245,158,11,.55);
+  --blue-dim:  rgba(37,99,235,.08);
+  --text-soft: #1e3a8a;  --text-2: #1f2937;  --text-bright: #0f172a;  --muted-soft: #475569;  --muted-2: #64748b;
+  --up-soft: #15803d;  --down-soft: #b91c1c;  --warn-soft: #92400e;  --info-soft: #1d4ed8;  --info-surface: #eff6ff;  --line-3: #d1d5db;
+  --up-surface: #f0fdf4;  --down-surface: #fef2f2;  --warn-surface: #fffbeb;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) {
+    --bg: #f6f7f9;  --bg2: #eef0f4;  --panel: #ffffff;  --panel2: #f3f4f6;  --panel-3: #e9ecf1;
+    --border: #e2e5ea;  --border2: #cfd4dc;
+    --text: #111827;  --muted: #4b5563;  --dim: #6b7280;  --dim2: #6b7280;  --faint: #7b8494;
+    --green: #15803d;  --red: #dc2626;  --blue: #2563eb;  --amber: #b45309;
+    --cyan: #0e7490;  --violet: #6d28d9;  --orange: #c2410c;
+    --warn: #f59e0b;  --warn-solid: #f59e0b;  --warn-text: #b45309;
+    --flat: #6b7280;  --up-text: #166534;  --down-text: #b91c1c;  --info-text: #1d4ed8;
+    --shadow: 0 1px 3px rgba(17,24,39,.10);
+    --shadow-2: 0 10px 28px rgba(17,24,39,.16);
+    --bg-wash: radial-gradient(1200px 600px at 70% -10%, #ffffff 0%, #f6f7f9 55%);
+    --green-dim: rgba(22,163,74,.10);   --green-line: rgba(22,163,74,.42);  --greenbg: rgba(22,163,74,.10);
+    --red-dim:   rgba(220,38,38,.08);   --red-line:   rgba(220,38,38,.42);  --redbg:   rgba(220,38,38,.08);
+    --amber-dim: rgba(245,158,11,.14);  --amber-line: rgba(245,158,11,.55);
+    --blue-dim:  rgba(37,99,235,.08);
+    --text-soft: #1e3a8a;  --text-2: #1f2937;  --text-bright: #0f172a;  --muted-soft: #475569;  --muted-2: #64748b;
+    --up-soft: #15803d;  --down-soft: #b91c1c;  --warn-soft: #92400e;  --info-soft: #1d4ed8;  --info-surface: #eff6ff;  --line-3: #d1d5db;
+    --up-surface: #f0fdf4;  --down-surface: #fef2f2;  --warn-surface: #fffbeb;
+    color-scheme: light;
+  }
 }
 
 /* ── high contrast ─────────────────────────────────────────────────────── */
@@ -208,6 +292,9 @@
    DEFAULT. Light is opt-in via :root[data-theme="light"] above. There is
    deliberately NO `@media (prefers-color-scheme: light)` default-flip — that would
    silently reverse "background black joie che" (2026-07-09) on a light OS.
+   SUPERSEDED 2026-10-10 for MIGRATED pages only (owner's UI master prompt, Step 1:
+   "default follows prefers-color-scheme"): a data-ui="v2" page follows the OS
+   unless the toggle says otherwise. Every unmigrated page is still dark.
 
    THE HONESTY CLASSES BELOW ARE NOT DECORATION. Each one exists because a page was
    found rendering an unknown as a confident number:
@@ -245,10 +332,10 @@
   letter-spacing: .04em; padding: 1px 5px; border-radius: 4px;
   border: 1px solid currentColor; white-space: nowrap;
 }
-.tok-est     { color: var(--warn); }   /* assumed vol → not a measured Greek     */
-.tok-unknown { color: var(--warn); }   /* no feed → not a score of zero          */
+.tok-est     { color: var(--warn-text); }   /* assumed vol → not a measured Greek     */
+.tok-unknown { color: var(--warn-text); }   /* no feed → not a score of zero          */
 .tok-feed    { color: var(--gain); }   /* broker-reported                        */
-.tok-stale   { color: var(--warn); }   /* push feed gone quiet                   */
+.tok-stale   { color: var(--warn-text); }   /* push feed gone quiet                   */
 .tok-paper   { color: var(--paper); }  /* never confuse with live                */
 .tok-derived { color: var(--faint); }  /* synthetic bid/ask, ltp*0.98 etc.       */
 .tok-est::before,     .tok-unknown::before { content: "▲"; font-size: .8em; }
@@ -290,7 +377,7 @@
 .tok-pill.wait     { color: var(--muted); }
 .tok-pill.buycall  { color: var(--gain); }
 .tok-pill.buyput   { color: var(--loss); }
-.tok-pill.unknown  { color: var(--warn); }
+.tok-pill.unknown  { color: var(--warn-text); }
 
 /* ── option ladder cell + OI magnitude bar ───────────────────────────────── */
 .tok-cell { font-size: var(--fs-sm); font-weight: 700; padding: var(--sp-1) var(--sp-2);

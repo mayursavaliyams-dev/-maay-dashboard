@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EMA 9/21 Scanner | Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,"Segoe UI",sans-serif}
+  body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,"Segoe UI",sans-serif}
   main{padding:16px}
   h1{margin:0;font-size:1.3rem}
   .sub{color:var(--muted);font-size:.85rem;margin-top:4px;line-height:1.5}
@@ -33,7 +34,7 @@
   .pick{cursor:pointer;font-size:.9rem;margin-left:6px;border-bottom:1px dashed currentColor}
   .muted{color:var(--muted)}.warn{color:var(--amber)}.bad{color:var(--red);font-weight:900}
   tr.new{animation:flash 2s ease-out}
-  @keyframes flash{from{background:rgba(38,208,160,.25)}to{background:transparent}}
+  @keyframes flash{from{background:color-mix(in srgb, var(--green) 25%, transparent)}to{background:transparent}}
   .note{color:var(--muted);font-size:.78rem;line-height:1.6;margin-top:10px}
   .sess{border:1px solid var(--amber);border-radius:8px;padding:8px 12px;color:var(--text);margin:0 0 10px}
   .sess b{color:var(--amber)}
@@ -55,8 +56,8 @@
   .chlist button:hover{background:var(--panel2)} .chlist button.on{background:var(--panel2);outline:1px solid var(--blue)}
   .chmain{flex-grow:1;min-width:0}
   table.chain td,table.chain th{text-align:right;padding:5px 8px} table.chain td.k,table.chain th.k{text-align:center;font-weight:700;background:var(--panel2)}
-  table.chain tr.atm td{background:rgba(255,194,75,.10)} table.chain tr.atm td.k{color:var(--amber)}
-  table.chain td.itm{background:rgba(91,156,255,.06)}
+  table.chain tr.atm td{background:color-mix(in srgb, var(--amber) 10%, transparent)} table.chain tr.atm td.k{color:var(--amber)}
+  table.chain td.itm{background:color-mix(in srgb, var(--blue) 6%, transparent)}
   .wl td.star{cursor:pointer;font-size:1rem;color:var(--muted)} .wl td.star.on{color:var(--amber)}
   .wl .gap{font-size:.72rem;color:var(--muted);margin-left:4px}
   .wl .near{color:var(--amber);font-weight:900}
@@ -223,6 +224,7 @@
   <div class="note">Score = 0–100 checklist (15-min trend, daily EMA50, ADX, Supertrend, VWAP, RSI, volume, CHOP) — not a probability. "?" = the F&amp;O ban list could not be read. Click ▲ / ▼ in the EMA side column to show only that side. Click a stock name for Stock View, 📈 for its chart, ⛓ for its option chain, and a CE / PE strike or premium for that contract's own chart (opens in a new tab). In the 12-year backtest, buying options on EMA 9/21 crosses did not make money — see docs/EMA-SCANNER-08.</div>
 </main>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);

@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>User Manual · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg-wash); color:var(--text);
@@ -36,7 +37,7 @@
   td{ padding:6px 10px; border-bottom:1px solid var(--panel2); color:var(--muted); }
   td strong{ color:var(--text); }
   blockquote{ margin:.8em 0; padding:10px 14px; border-left:3px solid var(--amber);
-              background:rgba(255,194,75,.07); border-radius:0 8px 8px 0; }
+              background:color-mix(in srgb, var(--amber) 7%, transparent); border-radius:0 8px 8px 0; }
   blockquote p{ margin:0; color:#f0e0b0; }
   hr{ border:0; border-top:1px solid var(--border); margin:1.6em 0; }
   a{ color:var(--blue); }
@@ -45,7 +46,7 @@
   .tab{ font-size:.85rem; font-weight:700; color:var(--muted); text-decoration:none;
         padding:4px 12px; border-radius:7px; border:1px solid transparent; }
   .tab:hover{ color:var(--text); border-color:var(--border); }
-  .tab.on{ color:var(--blue); background:rgba(91,156,255,.12); border-color:rgba(91,156,255,.3); }
+  .tab.on{ color:var(--blue); background:color-mix(in srgb, var(--blue) 12%, transparent); border-color:color-mix(in srgb, var(--blue) 30%, transparent); }
 
   /* ── PRINT / PDF ───────────────────────────────────────────────────────────
      On screen this page is bounded to the viewport by fit.js and scrolls inside
@@ -99,6 +100,7 @@
 </div>
 
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 <script>
 /* The manual is fetched from docs/ and rendered here rather than being re-typed into

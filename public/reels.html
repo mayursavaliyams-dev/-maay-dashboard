@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reels · Antigravity Pro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  REELS — script viewer (docs/225-REEL-SCRIPTS.md). TEXT ONLY: nothing is rendered, spoken or filmed.
+  Data: GET /api/reels/types (type / fact / language lists, disclaimer) and
+        GET /api/reels/script?type=&day=&sym=&fact=&lang=gu|en|both (one script: scenes[], omitted[], disclaimer).
+  Every number in a scene is traced to a dataRef field (a stored file value or a verbatim doc quote);
+  tapping a scene shows that evidence. Missing data is listed in omitted[] — never filled in here.
+  The controls are mirrored in the URL (?type=&day=&sym=&fact=&lang=) so a script can be deep-linked.
+  Until S1 mounts reels.mount.js the API answers 404 and this page says so; it never shows sample data.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  [hidden]{ display:none !important; }
+
+  .hd{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+
+  .disc{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1px solid var(--amber-line); background:var(--amber-dim);
+         color:var(--text); border-radius:8px; padding:6px 12px; font-size:var(--fs-sm); font-weight:700; }
+  .disc .ic{ color:var(--warn-text); }
+
+  .ctl{ display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  .fld{ display:flex; flex-direction:column; gap:2px; font-size:var(--fs-xs); color:var(--muted); min-width:0; }
+  .fld select,.fld input{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px;
+         font:inherit; font-size:var(--fs-sm); padding:6px 8px; min-height:36px; max-width:100%; }
+  .fld select:focus-visible,.fld input:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:6px 12px; font:inherit;
+        font-size:var(--fs-sm); cursor:pointer; min-height:36px; }
+  .btn:hover{ border-color:var(--blue); }
+  .btn:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .btn.pri{ background:var(--blue-dim); border-color:var(--blue); color:var(--text); font-weight:700; }
+  .btn:disabled{ opacity:.55; cursor:not-allowed; }
+  .copymsg{ font-size:var(--fs-sm); font-weight:700; min-width:6em; align-self:center; }
+  .copymsg.ok{ color:var(--up-text); } .copymsg.bad{ color:var(--down-text); }
+
+  .status{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; font-size:var(--fs-sm); min-height:24px; }
+  .status .ttl{ font-weight:800; font-size:var(--fs-md); }
+  .seg{ display:inline-flex; border:1px solid var(--border2); border-radius:7px; overflow:hidden; }
+  .seg button{ background:var(--panel2); color:var(--text); border:0; font:inherit; font-size:var(--fs-sm); padding:4px 12px; cursor:pointer; min-height:32px; }
+  .seg button[aria-pressed="true"]{ background:var(--blue-dim); color:var(--text); font-weight:800; box-shadow:inset 0 -2px 0 var(--blue); }
+  .seg button:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .warnbox{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:8px; padding:6px 12px; font-size:var(--fs-sm); color:var(--text); }
+  .warnbox b{ color:var(--warn-text); }
+  .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 12px; font-size:var(--fs-sm); }
+
+  /* the one fitted region: timeline | evidence */
+  .main{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:10px; align-items:start; min-width:0; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; min-width:0; }
+  .col{ padding:10px 12px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .col h2{ margin:0; font-size:var(--fs-sm); color:var(--muted); font-weight:700; }
+  .ev{ position:sticky; top:0; }
+
+  .omit{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:8px; padding:6px 12px; font-size:var(--fs-sm); }
+  .omit h3{ margin:0 0 4px; font-size:var(--fs-sm); color:var(--warn-text); }
+  .omit ul{ margin:0; padding-left:18px; line-height:1.45; }
+  .omit code{ font-family:var(--font-num); font-weight:700; }
+
+  ol.tl{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .sc{ display:grid; grid-template-columns:76px minmax(0,1fr); gap:10px; width:100%; text-align:left; background:var(--panel2);
+       color:var(--text); border:1px solid var(--border2); border-radius:9px; padding:8px 10px; font:inherit; cursor:pointer; min-height:44px; }
+  .sc:hover{ border-color:var(--blue); }
+  .sc:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .sc[aria-expanded="true"]{ border-color:var(--blue); background:var(--blue-dim); }
+  .sc .tm{ display:flex; flex-direction:column; gap:4px; font-size:var(--fs-xs); color:var(--muted); }
+  .sc .tm b{ color:var(--text); font-size:var(--fs-sm); }
+  .sc .durbar{ height:5px; border-radius:3px; background:var(--border2); overflow:hidden; }
+  .sc .durbar i{ display:block; height:100%; background:var(--blue); }
+  .sc .bd{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .sc .id{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); }
+  .sc .on{ font-weight:800; font-size:var(--fs-md); line-height:1.35; overflow-wrap:anywhere; }
+  .sc .vo{ font-size:var(--fs-sm); line-height:1.45; color:var(--text-2); overflow-wrap:anywhere; }
+  .sc .lbl{ font-size:var(--fs-xs); color:var(--muted); font-weight:700; letter-spacing:.04em; }
+  .kind{ font-size:var(--fs-xs); border-radius:5px; padding:0 6px; border:1px solid var(--border2); }
+  .kind.probability{ border-color:var(--amber-line); color:var(--warn-text); }
+  .kind.measurement{ border-color:var(--blue); color:var(--info-text); }
+  .kind.disclaimer{ border-color:var(--red-line); color:var(--down-text); }
+
+  .inl{ display:none; }                 /* inline evidence: phones only */
+  .evx{ font-size:var(--fs-sm); display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .evx .row{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .evx ul{ margin:0; padding-left:18px; }
+  .evx li{ overflow-wrap:anywhere; }
+  .evx a{ color:var(--info-text); }
+  table.f{ width:100%; border-collapse:collapse; font-size:var(--fs-xs); table-layout:fixed; }
+  table.f th{ text-align:left; color:var(--muted); font-weight:700; padding:4px 6px; border-bottom:1px solid var(--border2); }
+  table.f td{ padding:4px 6px; border-bottom:1px solid var(--border); vertical-align:top; overflow-wrap:anywhere; }
+  table.f q{ font-style:italic; }
+  .empty{ padding:24px 12px; text-align:center; color:var(--muted); font-size:var(--fs-sm); line-height:1.6; }
+  .empty b{ color:var(--text); }
+  .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
+
+  @media (max-width:900px){
+    .main{ grid-template-columns:minmax(0,1fr); }
+    .ev{ display:none; }
+    .inl{ display:flex; margin-top:4px; border-color:var(--blue); }
+  }
+  @media (max-width:600px){
+    .wrap{ padding:8px 12px; }
+    .fld{ flex:1 1 140px; }
+    .fld select,.fld input,.btn{ min-height:44px; }
+    .seg button{ min-height:44px; }
+    .sc{ grid-template-columns:58px minmax(0,1fr); }
+    .hd h1{ font-size:var(--fs-lg); }
+  }
+  /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there (tokens.css). */
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>▶ Reels · script viewer</h1>
+    <span class="sub">30–60 s short-video scripts built only from stored data — text only, nothing is rendered</span>
+    <span id="hdBadges"></span>
+  </div>
+
+  <div class="disc" role="note" aria-live="polite"><span class="ic" aria-hidden="true">⚠</span><span id="discTxt">For information only, not investment advice.</span></div>
+
+  <form class="ctl" id="ctl" autocomplete="off">
+    <label class="fld">Type<select id="fType" name="type" aria-label="Script type"><option value="">—</option></select></label>
+    <label class="fld" id="wFact">Fact<select id="fFact" name="fact" aria-label="Honest fact"><option value="">—</option></select></label>
+    <label class="fld" id="wSym">Symbol<input id="fSym" name="sym" type="text" inputmode="text" spellcheck="false" maxlength="30" placeholder="e.g. RELIANCE" aria-label="Stock symbol"></label>
+    <label class="fld" id="wDay">Day<input id="fDay" name="day" type="date" aria-label="Day (empty = newest stored)"></label>
+    <label class="fld">Language<select id="fLang" name="lang" aria-label="Language">
+      <option value="gu">Gujarati</option><option value="en">English</option><option value="both">Both</option>
+    </select></label>
+    <button class="btn pri" id="bLoad" type="submit">Load script</button>
+    <button class="btn" id="bCopy" type="button" disabled>Copy script</button>
+    <span class="copymsg" id="copyMsg" role="status" aria-live="polite"></span>
+  </form>
+
+  <div class="status" id="status"></div>
+
+  <div class="main" data-fit id="main">
+    <section class="card col" aria-label="Scenes">
+      <h2 id="tlHd">Scenes — tap one to see its evidence</h2>
+      <div id="tlBody"><div class="empty">Loading…</div></div>
+    </section>
+    <aside class="card col ev" aria-label="Evidence for the selected scene">
+      <h2>Evidence (dataRef)</h2>
+      <div id="evBody"><div class="empty">Tap a scene to see where each of its numbers comes from.</div></div>
+    </aside>
+  </div>
+  <div class="foot">Every number a scene says is a field value read from a stored file, or sits inside a verbatim quote from a doc (docs/225 §5). Scenes with missing data, a banned phrase or a probability without its sample size are dropped and listed — never reworded or filled in. Research / education only; no order is placed from this page.</div>
+</div>
+
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var dash = function (v) { return v === null || v === undefined || v === '' ? '—' : String(v); };
+  var B = function (k, t, title) { return window.UIKit ? UIKit.badge(k, t, title) : '<span class="kind">' + esc(t || k) + '</span>'; };
+  var FIXED_DISC = 'For information only, not investment advice.';
+  var TYPES_URL = '/api/reels/types', SCRIPT_URL = '/api/reels/script';
+
+  var types = null;          // /api/reels/types body
+  var script = null;         // last ok script body
+  var variant = 'gu';        // which variant is on screen when lang=both
+  var selected = null;       // selected scene index
+
+  $('hdBadges').innerHTML = B('info_only') + B('paper', 'RESEARCH', 'Research / education only — no order is placed.') + B('info_only', 'TEXT ONLY', 'Nothing is rendered: no video, audio or image.');
+
+  /* ── fetch: 404 / HTML / non-JSON = backend not mounted yet; never invent data ── */
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      var ct = res.headers.get('content-type') || '';
+      return res.text().then(function (txt) {
+        var body = null;
+        if (/json/i.test(ct)) { try { body = JSON.parse(txt); } catch (e) { body = null; } }
+        if (res.status === 404 || body === null) {
+          if (res.status === 404 || /<html|<!doctype/i.test(txt)) return { state: 'notmounted', status: res.status, url: url };
+          return { state: 'error', status: res.status, url: url, msg: 'the answer was not JSON' };
+        }
+        if (!res.ok) return { state: 'error', status: res.status, url: url, msg: (body && body.error) || res.statusText, body: body };
+        return { state: 'ok', status: res.status, url: url, body: body };
+      });
+    }).catch(function (e) { return { state: 'error', status: null, url: url, msg: 'network error — ' + (e && e.message || e) }; });
+  }
+  function notMountedHtml(r) {
+    var path = String(r.url).split('?')[0];
+    return '<div class="empty"><b>Backend not mounted yet (restart pending)</b> — <code>' + esc(path) + '</code> returned ' + esc(r.status || 404) + '.<br>'
+      + 'The reels API (reels.mount.js, docs/225) is added at the next bot restart. Nothing is shown until it answers — no sample data.<br><br>'
+      + '<button class="btn" type="button" data-retry>Retry</button></div>';
+  }
+  function errorHtml(r, what) {
+    return '<div class="errbox"><b>' + esc(what) + ' failed</b> — ' + (r.status ? 'HTTP ' + esc(r.status) + ': ' : '') + esc(r.msg || 'unknown error')
+      + ' <button class="btn" type="button" data-retry>Retry</button></div>';
+  }
+
+  /* ── URL ⇄ controls ── */
+  function q() { return new URLSearchParams(location.search); }
+  function paramsOf(typeId) {
+    var t = types && types.types ? types.types.filter(function (x) { return x.id === typeId; })[0] : null;
+    return t && Array.isArray(t.params) ? t.params : [];
+  }
+  function syncVisibility() {
+    var p = paramsOf($('fType').value);
+    $('wFact').hidden = p.indexOf('fact') < 0;
+    $('wSym').hidden = p.indexOf('sym') < 0;
+    $('wDay').hidden = p.indexOf('day') < 0;
+  }
+  function currentQuery() {
+    var type = $('fType').value, p = paramsOf(type), o = { type: type };
+    if (p.indexOf('fact') >= 0 && $('fFact').value) o.fact = $('fFact').value;
+    if (p.indexOf('sym') >= 0 && $('fSym').value.trim()) o.sym = $('fSym').value.trim().toUpperCase();
+    if (p.indexOf('day') >= 0 && $('fDay').value) o.day = $('fDay').value;
+    o.lang = $('fLang').value || 'gu';
+    return o;
+  }
+  function writeUrl(o) {
+    var u = new URLSearchParams();
+    Object.keys(o).forEach(function (k) { if (o[k]) u.set(k, o[k]); });
+    try { history.replaceState(null, '', location.pathname + '?' + u.toString()); } catch (e) { /* file:// or sandbox */ }
+  }
+  function opt(v, t) { return '<option value="' + esc(v) + '">' + esc(t) + '</option>'; }
+
+  /* ── types ── */
+  function loadTypes() {
+    $('tlBody').innerHTML = '<div class="empty">Loading…</div>';
+    $('status').innerHTML = '';
+    return getJson(TYPES_URL).then(function (r) {
+      if (r.state === 'notmounted') { types = null; $('tlBody').innerHTML = notMountedHtml(r); setControls(false); return; }
+      if (r.state !== 'ok' || !r.body || !r.body.ok) { types = null; $('tlBody').innerHTML = errorHtml(r.state === 'ok' ? { status: r.status, msg: r.body && r.body.error } : r, 'Loading the script types'); setControls(false); return; }
+      types = r.body;
+      if (types.disclaimer) $('discTxt').textContent = types.disclaimer;
+      $('fType').innerHTML = (types.types || []).map(function (t) { return opt(t.id, t.en + (t.phase ? ' (' + t.phase + ')' : '')); }).join('');
+      $('fFact').innerHTML = (types.facts || []).map(function (f) { return opt(f.id, f.en); }).join('');
+      var langs = Array.isArray(types.langs) && types.langs.length ? types.langs : null;
+      if (langs) {
+        var names = { gu: 'Gujarati', en: 'English', both: 'Both' };
+        $('fLang').innerHTML = langs.map(function (l) { return opt(l, names[l] || l); }).join('');
+      }
+      var u = q();
+      if (u.get('type')) $('fType').value = u.get('type');
+      if (!$('fType').value && types.types && types.types[0]) $('fType').value = types.types[0].id;
+      if (u.get('fact')) $('fFact').value = u.get('fact');
+      if (u.get('sym')) $('fSym').value = u.get('sym').toUpperCase();
+      if (u.get('day')) $('fDay').value = u.get('day');
+      if (u.get('lang')) $('fLang').value = u.get('lang');
+      setControls(true);
+      syncVisibility();
+      loadScript();
+    });
+  }
+  function setControls(on) {
+    ['fType', 'fFact', 'fSym', 'fDay', 'fLang', 'bLoad'].forEach(function (id) { $(id).disabled = !on; });
+    if (!on) { $('bCopy').disabled = true; }
+  }
+
+  /* ── script ── */
+  function loadScript() {
+    var o = currentQuery();
+    if (paramsOf(o.type).indexOf('sym') >= 0 && !o.sym) {
+      script = null; $('bCopy').disabled = true; $('status').innerHTML = '';
+      $('tlBody').innerHTML = '<div class="empty">This type needs a <b>symbol</b> — type one (e.g. RELIANCE) and press Load script.</div>';
+      $('evBody').innerHTML = '<div class="empty">—</div>';
+      writeUrl(o);
+      return;
+    }
+    writeUrl(o);
+    $('tlBody').innerHTML = '<div class="empty">Loading…</div>';
+    $('evBody').innerHTML = '<div class="empty">Tap a scene to see where each of its numbers comes from.</div>';
+    $('bLoad').disabled = true;
+    var u = new URLSearchParams(); Object.keys(o).forEach(function (k) { u.set(k, o[k]); });
+    getJson(SCRIPT_URL + '?' + u.toString()).then(function (r) {
+      $('bLoad').disabled = false;
+      script = null; selected = null; $('bCopy').disabled = true;
+      if (r.state === 'notmounted') { $('status').innerHTML = ''; $('tlBody').innerHTML = notMountedHtml(r); return; }
+      if (r.state === 'error') {
+        $('status').innerHTML = '';
+        $('tlBody').innerHTML = errorHtml({ status: r.status, msg: r.msg }, r.status === 400 ? 'Bad request' : 'Loading the script')
+          + (r.body && r.body.omitted && r.body.omitted.length ? omitHtml(r.body.omitted) : '');
+        return;
+      }
+      var b = r.body || {};
+      if (b.disclaimer) $('discTxt').textContent = b.disclaimer;
+      if (!b.ok) {
+        $('status').innerHTML = '';
+        $('tlBody').innerHTML = '<div class="warnbox"><b>No script</b> — ' + esc(b.error || 'the API returned ok:false') + '</div>' + omitHtml(b.omitted || []);
+        return;
+      }
+      script = b;
+      variant = b.variants ? (b.variants[variant] ? variant : Object.keys(b.variants)[0]) : b.lang;
+      $('bCopy').disabled = false;
+      render();
+    });
+  }
+  function cur() {
+    if (!script) return null;
+    return script.variants ? script.variants[variant] : script;
+  }
+  function omitHtml(list) {
+    if (!list || !list.length) return '';
+    return '<div class="omit" role="note"><h3>Omitted scenes (' + list.length + ') — not said, not filled in</h3><ul>'
+      + list.map(function (o) { return '<li><code>' + esc(o.id) + '</code> — ' + esc(o.reason) + '</li>'; }).join('') + '</ul></div>';
+  }
+  function render() {
+    var v = cur(); if (!v) return;
+    var s = [];
+    /* lang=both: one language can fail while the other builds — say so, never show the other's scenes as this one */
+    if (v.ok === false) {
+      if (script.variants) {
+        s.push('<span class="seg" role="group" aria-label="Variant">' + Object.keys(script.variants).map(function (k) {
+          return '<button type="button" data-var="' + esc(k) + '" aria-pressed="' + (k === variant) + '">' + (k === 'gu' ? 'Gujarati' : k === 'en' ? 'English' : esc(k)) + '</button>';
+        }).join('') + '</span>');
+      }
+      $('status').innerHTML = s.join(' ');
+      $('tlBody').innerHTML = '<div class="warnbox"><b>No script in this language</b> — ' + esc(v.error || 'the API returned ok:false') + '</div>' + omitHtml(v.omitted || []);
+      $('evBody').innerHTML = '<div class="empty">—</div>';
+      return;
+    }
+    s.push('<span class="ttl"' + (v.lang === 'gu' ? ' lang="gu"' : '') + '>' + esc(dash(v.title)) + '</span>');
+    if (script.variants) {
+      s.push('<span class="seg" role="group" aria-label="Variant">' + Object.keys(script.variants).map(function (k) {
+        return '<button type="button" data-var="' + esc(k) + '" aria-pressed="' + (k === variant) + '">' + (k === 'gu' ? 'Gujarati' : k === 'en' ? 'English' : esc(k)) + '</button>';
+      }).join('') + '</span>');
+    }
+    s.push('<span class="num">' + esc(dash(v.durationSec)) + ' s</span>');
+    s.push('<span class="muted">' + (v.scenes ? v.scenes.length : 0) + ' scenes</span>');
+    if (script.day) s.push('<span class="muted">day <span class="num">' + esc(script.day) + '</span></span>');
+    if (script.next) s.push('<span class="muted">next session <span class="num">' + esc(script.next) + '</span></span>');
+    if (v.padded) s.push(B('estimated', 'PADDED', 'Scenes were held longer to reach 30 s — nothing was added.'));
+    s.push(v.disclaimerOk ? B('final', 'DISCLAIMER OK', 'The script ends with the disclaimer, on screen and spoken.') : B('news_against', 'DISCLAIMER MISSING', 'The script does not end with the disclaimer — do not use it.'));
+    if (v.short) s.push('<div class="warnbox" role="alert" style="flex-basis:100%"><b>SHORT</b> — ' + esc(v.warning || ('only ' + v.durationSec + ' s of traced content')) + '. It is not stretched and nothing is added to fill it.</div>');
+    $('status').innerHTML = s.join(' ');
+
+    var total = v.durationSec || 1;
+    var h = omitHtml(v.omitted);
+    if (!v.scenes || !v.scenes.length) h += '<div class="empty">The script has no scenes.</div>';
+    else h += '<ol class="tl">' + v.scenes.map(function (sc, i) {
+      var gu = v.lang === 'gu' ? ' lang="gu"' : '';
+      var kind = sc.dataRef && sc.dataRef.kind;
+      return '<li><button class="sc" type="button" data-i="' + i + '" aria-expanded="' + (selected === i) + '">'
+        + '<span class="tm"><b class="num">' + esc(dash(sc.t)) + '–' + esc(sc.t + sc.dur) + ' s</b><span class="num">' + esc(dash(sc.dur)) + ' s</span>'
+        + '<span class="durbar" aria-hidden="true" title="position in the reel"><i style="margin-left:' + Math.max(0, Math.min(100, sc.t / total * 100)).toFixed(1) + '%;width:' + Math.max(2, Math.min(100, sc.dur / total * 100)).toFixed(1) + '%"></i></span></span>'
+        + '<span class="bd"><span class="id">' + esc(sc.id) + (kind ? ' <span class="kind ' + esc(kind) + '">' + esc(kind) + '</span>' : '') + '</span>'
+        + '<span class="lbl">ON SCREEN</span><span class="on"' + gu + '>' + esc(dash(sc.onScreenText)) + '</span>'
+        + '<span class="lbl">VOICEOVER</span><span class="vo"' + gu + '>' + esc(dash(sc.voiceover)) + '</span></span>'
+        + '</button>'
+        + (selected === i ? '<div class="inl card col">' + evidenceHtml(sc) + '</div>' : '')
+        + '</li>';
+    }).join('') + '</ol>';
+    $('tlBody').innerHTML = h;
+    $('evBody').innerHTML = selected === null || !v.scenes[selected] ? '<div class="empty">Tap a scene to see where each of its numbers comes from.</div>' : evidenceHtml(v.scenes[selected]);
+  }
+  function srcHtml(src) {
+    var s = String(src || '');
+    var m = /^api:(\/api\/\S+)$/.exec(s);
+    if (m) return '<a href="' + esc(m[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(m[1]) + '</a>';
+    return '<code>' + esc(s) + '</code>';
+  }
+  function valHtml(v) {
+    if (v === null || v === undefined) return '—';
+    if (typeof v === 'object') { var j = JSON.stringify(v); return '<code>' + esc(j.length > 220 ? j.slice(0, 220) + '…' : j) + '</code>'; }
+    return '<b class="num">' + esc(v) + '</b>';
+  }
+  function evidenceHtml(sc) {
+    var d = sc.dataRef || {};
+    var fields = Array.isArray(d.fields) ? d.fields : [];
+    var h = '<div class="evx">';
+    h += '<div class="row"><b>' + esc(sc.id) + '</b>' + (d.kind ? '<span class="kind ' + esc(d.kind) + '">' + esc(d.kind) + '</span>' : '')
+      + '<span class="muted num">t ' + esc(dash(sc.t)) + ' s · ' + esc(dash(sc.dur)) + ' s</span></div>';
+    if (d.kind === 'probability') h += '<div class="muted">A probability is said only with its sample size n in the same scene (field marked n).</div>';
+    h += '<div><div class="muted">Sources (' + (d.sources ? d.sources.length : 0) + ')</div>'
+      + (d.sources && d.sources.length ? '<ul>' + d.sources.map(function (s) { return '<li>' + srcHtml(s) + '</li>'; }).join('') + '</ul>' : '<div>—</div>') + '</div>';
+    if (!fields.length) h += '<div class="muted">No fields — this scene says no number' + (d.kind === 'disclaimer' ? ' (the disclaimer)' : '') + '.</div>';
+    else {
+      h += '<table class="f"><thead><tr><th style="width:34%">source</th><th style="width:40%">path / quote</th><th>value</th></tr></thead><tbody>';
+      h += fields.map(function (f) {
+        var what;
+        if (f.quote !== undefined) what = 'quote' + (f.role ? ' (' + esc(f.role) + ')' : '') + ': <q>' + esc(f.quote) + '</q>';
+        else if (f.calc) what = 'calc ' + esc(f.calc) + (f.from ? ' from ' + esc(f.from) : '');
+        else what = '<code>' + esc(dash(f.path)) + '</code>' + (f.agg ? ' · ' + esc(f.agg) : '') + (f.role ? ' (' + esc(f.role) + ')' : '');
+        return '<tr><td>' + srcHtml(f.src) + '</td><td>' + what + '</td><td>' + (f.quote !== undefined && f.value === undefined ? '<span class="muted">in the quote</span>' : valHtml(f.value)) + '</td></tr>';
+      }).join('');
+      h += '</tbody></table>';
+    }
+    return h + '</div>';
+  }
+
+  /* ── copy ── */
+  function scriptText() {
+    if (!script) return '';
+    var out = [];
+    var vs = script.variants ? Object.keys(script.variants).map(function (k) { return script.variants[k]; }) : [script];
+    vs.forEach(function (v, n) {
+      if (!v) return;
+      if (n) out.push('', '────────', '');
+      if (v.ok === false) { out.push('(' + dash(v.lang) + ') no script: ' + dash(v.error)); return; }
+      out.push(dash(v.title) + ' — ' + dash(v.durationSec) + ' s (' + dash(v.lang) + ')');
+      if (v.short) out.push('WARNING (SHORT): ' + dash(v.warning));
+      out.push('');
+      (v.scenes || []).forEach(function (sc) {
+        out.push('[' + dash(sc.t) + '–' + (typeof sc.t === 'number' && typeof sc.dur === 'number' ? sc.t + sc.dur : '—') + ' s] ' + dash(sc.id));
+        out.push('ON SCREEN: ' + dash(sc.onScreenText));
+        out.push('VOICEOVER: ' + dash(sc.voiceover));
+        out.push('');
+      });
+      if (v.omitted && v.omitted.length) out.push('Omitted: ' + v.omitted.map(function (o) { return o.id + ' (' + o.reason + ')'; }).join('; '));
+    });
+    out.push('', script.disclaimer || FIXED_DISC);
+    return out.join('\n');
+  }
+  function copyFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function showCopy(ok) {
+    var m = $('copyMsg'); m.textContent = ok ? 'copied' : 'copy failed'; m.className = 'copymsg ' + (ok ? 'ok' : 'bad');
+    clearTimeout(showCopy.t); showCopy.t = setTimeout(function () { m.textContent = ''; m.className = 'copymsg'; }, 3000);
+  }
+  $('bCopy').addEventListener('click', function () {
+    var text = scriptText();
+    if (!text) { showCopy(false); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { showCopy(true); }, function () { showCopy(copyFallback(text)); });
+      else showCopy(copyFallback(text));
+    } catch (e) { showCopy(copyFallback(text)); }
+  });
+
+  /* ── events ── */
+  $('ctl').addEventListener('submit', function (e) { e.preventDefault(); if (types) loadScript(); else loadTypes(); });
+  $('fType').addEventListener('change', function () { syncVisibility(); loadScript(); });
+  $('fFact').addEventListener('change', loadScript);
+  $('fLang').addEventListener('change', loadScript);
+  $('fDay').addEventListener('change', loadScript);
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('[data-retry]')) { if (types) loadScript(); else loadTypes(); return; }
+    var vb = t.closest('[data-var]');
+    if (vb) { variant = vb.getAttribute('data-var'); selected = null; render(); return; }
+    var sc = t.closest('.sc');
+    if (sc) {
+      var i = Number(sc.getAttribute('data-i'));
+      selected = selected === i ? null : i;
+      render();
+      var again = document.querySelector('.sc[data-i="' + i + '"]');
+      if (again) again.focus({ preventScroll: true });
+    }
+  });
+
+  loadTypes();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

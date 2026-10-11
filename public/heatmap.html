@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Option Chain — Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -160,11 +161,11 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
    by a measured 25px. The wide-screen values below are the same measurement redone
    at each step, with room to spare — the header is the only thing above this. */
 .main-layout {
-  height: calc(100vh - 90px - var(--agtk-h, 0px));
+  height: calc(100vh - 90px - var(--agtk-h, 0px) - var(--uik-top-h, 0px));
   overflow: hidden;
 }
-@media (min-width:1900px){ .main-layout{ height: calc(100vh - 125px - var(--agtk-h, 0px)); } }
-@media (min-width:2400px){ .main-layout{ height: calc(100vh - 135px - var(--agtk-h, 0px)); } }
+@media (min-width:1900px){ .main-layout{ height: calc(100vh - 125px - var(--agtk-h, 0px) - var(--uik-top-h, 0px)); } }
+@media (min-width:2400px){ .main-layout{ height: calc(100vh - 135px - var(--agtk-h, 0px) - var(--uik-top-h, 0px)); } }
 .chain-side { height: 100%; overflow-y: auto; overflow-x: auto; }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -520,5 +521,6 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
 window.agLinks && agLinks.applyInstFromUrl({ click: i => `.inst-tab[data-inst="${i}"]` });   // /heatmap.html?inst=BANKNIFTY
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

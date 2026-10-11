@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  HOME (UI Step 3, docs/232-UI-UPGRADE-REPORT.md) — one calm overview; every card links to its full page.
+  Data — existing endpoints only, nothing invented:
+    Market      /api/indices · /api/vix · breadth from /api/stock-hl?view=stocks (F&O stocks vs their open, Blast Watch)
+    Signals     /api/iv-oi-ema/table?side=CALL|PUT, then ?minScore= for the strongest WAIT rows (INFO_ONLY: docs/218)
+    2X / 5X     /api/iv-oi-ema/boards/multiplier (a FACT: premium k× its lowest close today) + stock-hl day counts
+    News        /api/news-diagram/days → /api/news-report/:day/diagram, live through /ws/news-diagram
+    Buzz        /api/buzz/view (UNVERIFIED until CONFIRMED)
+    Health      /api/ops/health
+    Paper P&L   /api/signal-paper/status (trades closed today) + /api/risk totalTodayPnl
+    Risk        /api/risk
+    Events      /api/results-watch · /api/catalyst-calendar · /api/move-watch (upcoming results)
+    Alerts      /api/alerts-engine/stream (SSE) → the shared toast for P1 / P2
+  Refresh: WebSocket / SSE where the bot has one; otherwise UIKit.poll (30 s in market hours, 2 min
+  otherwise, paused while the tab is hidden). null → "—", a 404 → "Backend not mounted", never 0.
+-->
+<style>
+body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--text);font-family:var(--font-ui)}
+.home{padding:var(--sp-3) var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.hh{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.hh h1{margin:0;font-size:var(--fs-20);font-weight:900}
+.hh .sub{color:var(--muted);font-size:var(--fs-12)}
+.hh .right{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-12);color:var(--muted)}
+.hbtn{min-height:30px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.hbtn:hover{border-color:var(--info)} .hbtn:focus-visible,.hc a:focus-visible,.hc button:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2) var(--sp-3);align-content:start;padding:1px}
+.hc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-1);padding:8px 12px;min-width:0;display:flex;flex-direction:column;gap:4px;min-height:0}
+.hc.w2{grid-column:span 2}
+.hc-hd{display:flex;align-items:center;gap:6px;min-width:0}
+.hc-hd h2{margin:0;font-size:var(--fs-14);font-weight:800;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.hc-hd .bd{display:flex;gap:4px;flex-wrap:wrap}
+.hc-hd a.go{margin-left:auto;font-size:var(--fs-12);font-weight:700;color:var(--info-text);white-space:nowrap;text-decoration:none;padding:2px 0}
+.hc-hd a.go:hover{text-decoration:underline}
+.hc-b{flex:1 1 auto;min-height:0;font-size:var(--fs-12)}
+.hc-f{font-size:11px;color:var(--muted);line-height:1.4;border-top:1px solid var(--border);padding-top:4px}
+.big{font-size:var(--fs-20);font-weight:900;font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.up{color:var(--up-text)} .dn{color:var(--down-text)} .mu{color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr auto;gap:3px 10px;align-items:baseline}
+.kv .l{color:var(--muted);font-weight:700;white-space:nowrap}
+.kv .v{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+.list li{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px}
+.list .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.list .nm button{all:unset;cursor:pointer;color:var(--text);font-weight:800}
+.list .nm button:hover{color:var(--info-text);text-decoration:underline}
+.list .nm button:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+.list .t{color:var(--muted);font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.meter .a{background:var(--up)} .meter .b{background:var(--down)}
+.pill{display:inline-block;padding:1px 6px;border-radius:5px;font-weight:800;font-size:11px;background:var(--surface-2);color:var(--text)}
+.pill.ok{background:var(--green-dim);color:var(--up-text)} .pill.bad{background:var(--red-dim);color:var(--down-text)} .pill.warn{background:var(--amber-dim);color:var(--warn-text)}
+.legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:1280px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .hc.w2{grid-column:span 2} }
+@media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:600px){
+  .home{padding:var(--sp-2) var(--sp-3) var(--sp-3)}
+  .grid{grid-template-columns:1fr} .hc.w2{grid-column:auto}
+  .hbtn{min-height:44px} .list li{min-height:44px} .hc-hd a.go{min-height:44px;display:flex;align-items:center}
+  .list .nm button{min-height:44px;display:inline-flex;align-items:center}
+}
+@media (min-width:1900px){ .home{padding:var(--sp-4) var(--sp-6)} }
+</style>
+</head>
+<body>
+<main class="home" id="main" aria-labelledby="hTitle">
+  <div class="hh">
+    <h1 id="hTitle">Home</h1>
+    <span class="sub">One overview of the bot — every card opens its full page. Paper only; nothing here places an order.</span>
+    <span id="hBadges"></span>
+    <div class="right">
+      <span id="hUpd" aria-live="polite">loading…</span>
+      <button type="button" class="hbtn" id="tourBtn" title="Five short steps: what each card is">Take the tour</button>
+    </div>
+  </div>
+
+  <div class="grid" data-fit>
+    <section class="hc" id="cMarket" aria-labelledby="hMarket">
+      <div class="hc-hd"><h2 id="hMarket" data-help="m-indexpct">Market</h2><span class="bd" id="bMarket"></span><a class="go" href="/dashboard.html">Command →</a></div>
+      <div class="hc-b" id="market"></div>
+      <div class="hc-f" id="fMarket">/api/indices · /api/vix · breadth: /api/stock-hl</div>
+    </section>
+
+    <section class="hc w2" id="cSignals" aria-labelledby="hSignals">
+      <div class="hc-hd"><h2 id="hSignals" data-help="m-signals">Today's top 5 signals</h2><span class="bd" id="bSignals"></span><a class="go" href="/iv-oi-ema.html">Scanner →</a></div>
+      <div class="hc-b" id="signals"></div>
+      <div class="hc-f" id="fSignals">/api/iv-oi-ema/table</div>
+    </section>
+
+    <section class="hc" id="cHits" aria-labelledby="hHits">
+      <div class="hc-hd"><h2 id="hHits" data-help="m-hits">2X / 5X live hits</h2><span class="bd" id="bHits"></span><a class="go" href="/iv-oi-ema.html?tab=multiplier">Multiplier →</a></div>
+      <div class="hc-b" id="hits"></div>
+      <div class="hc-f" id="fHits">/api/iv-oi-ema/boards/multiplier · /api/stock-hl</div>
+    </section>
+
+    <section class="hc w2" id="cNews" aria-labelledby="hNews">
+      <div class="hc-hd"><h2 id="hNews" data-help="m-news">Top news</h2><span class="bd" id="bNews"></span><a class="go" href="/news-diagram.html">News diagram →</a></div>
+      <div class="hc-b" id="news"></div>
+      <div class="hc-f" id="fNews">/api/news-report/:day/diagram · live: /ws/news-diagram</div>
+    </section>
+
+    <section class="hc" id="cBuzz" aria-labelledby="hBuzz">
+      <div class="hc-hd"><h2 id="hBuzz" data-help="m-buzz">Open buzz</h2><span class="bd" id="bBuzz"></span><a class="go" href="/news-diagram.html?tab=radar">Rumour radar →</a></div>
+      <div class="hc-b" id="buzz"></div>
+      <div class="hc-f" id="fBuzz">/api/buzz/view</div>
+    </section>
+
+    <section class="hc" id="cHealth" aria-labelledby="hHealth">
+      <div class="hc-hd"><h2 id="hHealth" data-help="m-health">Feed health</h2><span class="bd" id="bHealth"></span><a class="go" href="/dashboard.html">Command →</a></div>
+      <div class="hc-b" id="health"></div>
+      <div class="hc-f" id="fHealth">/api/ops/health</div>
+    </section>
+
+    <section class="hc" id="cPaper" aria-labelledby="hPaper">
+      <div class="hc-hd"><h2 id="hPaper" data-help="m-paper">Paper P&amp;L today</h2><span class="bd" id="bPaper"></span><a class="go" href="/dashboard.html">Forward test →</a></div>
+      <div class="hc-b" id="paper"></div>
+      <div class="hc-f" id="fPaper">/api/signal-paper/status · /api/risk</div>
+    </section>
+
+    <section class="hc" id="cRisk" aria-labelledby="hRisk">
+      <div class="hc-hd"><h2 id="hRisk" data-help="m-risk">Risk limits used</h2><span class="bd" id="bRisk"></span><a class="go" href="/system-map.html">System map →</a></div>
+      <div class="hc-b" id="risk"></div>
+      <div class="hc-f" id="fRisk">/api/risk</div>
+    </section>
+
+    <section class="hc w2" id="cEvents" aria-labelledby="hEvents">
+      <div class="hc-hd"><h2 id="hEvents" data-help="m-events">Next events (3 days)</h2><span class="bd" id="bEvents"></span><a class="go" href="/results-watch.html">Results watch →</a></div>
+      <div class="hc-b" id="events"></div>
+      <div class="hc-f" id="fEvents">/api/results-watch · /api/catalyst-calendar · /api/move-watch</div>
+    </section>
+
+    <section class="hc w2" id="cBadges" aria-labelledby="hBadgesT">
+      <div class="hc-hd"><h2 id="hBadgesT">Trust badges</h2><a class="go" href="/glossary.html">Glossary →</a></div>
+      <div class="hc-b legend" id="badges">—</div>
+      <div class="hc-f">The same badge means the same thing on every page. "—" always means "not available", never 0.</div>
+    </section>
+  </div>
+</main>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/fit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.UIKit, F = K.fmt;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function getJ(u) {
+    return fetch(u, { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { var e = new Error(u + ' returned 404'); e.code = 404; e.url = u; throw e; }
+      return r.json();
+    });
+  }
+  function fail(e, ep) { return e && e.code === 404 ? K.empty('not_mounted', ep + ' returned 404 — its module is not mounted in this server.') : K.empty('unreachable', ep + ': ' + (e && e.message || e)); }
+  function hm(ms) { if (ms == null || !isFinite(ms)) return '—'; var d = new Date(Number(ms) + 5.5 * 3600e3); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
+  function istDay(ms) { return new Date((ms == null ? Date.now() : ms) + 5.5 * 3600e3).toISOString().slice(0, 10); }
+  function cls(v) { return v == null || !isFinite(v) ? 'mu' : v > 0 ? 'up' : v < 0 ? 'dn' : 'mu'; }
+  function closed() { return /closed/.test(K.market().c); }
+
+  $('hBadges').innerHTML = K.badge('paper');
+
+  /* ── Market ── */
+  function loadMarket() {
+    return Promise.all([getJ('/api/indices').catch(function (e) { return { err: e }; }), getJ('/api/vix').catch(function (e) { return { err: e }; }),
+      getJ('/api/stock-hl?view=stocks').catch(function (e) { return { err: e }; })]).then(function (a) {
+      var ix = a[0], vx = a[1], hl = a[2], h = '<div class="kv">';
+      if (ix.err) h += '</div>' + fail(ix.err, '/api/indices') + '<div class="kv">';
+      else ['NIFTY', 'BANKNIFTY', 'SENSEX'].forEach(function (n) {
+        var r = (ix.indices || []).filter(function (x) { return x.inst === n; })[0];
+        if (!r) { h += '<span class="l">' + n + '</span><span class="v mu">—</span><span></span>'; return; }
+        var tag = r.error ? K.badge('stale', 'ERROR', r.error) : r.freshness === 'closed' ? K.badge('final', 'CLOSED', 'The feed marks the session closed: the last price is shown.') : r.freshness === 'stale' ? K.badge('stale', K.staleText(r.ageMs)) : '';
+        h += '<span class="l">' + n + '</span><span class="v"><b>' + F.num(r.price, 2) + '</b> <span class="' + cls(r.changePct) + '">' + F.pct(r.changePct, 2, true) + '</span></span><span>' + tag + '</span>';
+      });
+      if (vx.err) h += '<span class="l">India VIX</span><span class="v mu" title="' + esc(vx.err.message) + '">—</span><span></span>';
+      else h += '<span class="l">India VIX <span data-help="m-vix"></span></span><span class="v"><b>' + F.num(vx.value, 2) + '</b> <span class="' + cls(vx.changePct) + '">' + F.pct(vx.changePct, 2, true) + '</span></span><span class="pill">' + esc(vx.regime || '—') + '</span>';
+      h += '</div>';
+      /* breadth: F&O stocks above / below their own open (the Blast Watch recording) — not NSE advance/decline */
+      if (hl.err || !hl.ok) h += '<div class="mu" style="margin-top:6px">Breadth: — <span title="' + esc(hl.err ? hl.err.message : hl.error || '') + '">(' + esc(hl.err && hl.err.code === 404 ? 'stock-hl not mounted' : 'not available') + ')</span></div>';
+      else {
+        var up = 0, dn = 0, fl = 0;
+        (hl.stocks || []).forEach(function (s) { var c = s.spot && s.spot.chgPct; if (c == null || !isFinite(c)) return; if (c > 0) up++; else if (c < 0) dn++; else fl++; });
+        var tot = up + dn + fl;
+        h += '<div style="margin-top:8px"><div class="kv"><span class="l">Breadth <span data-help="m-breadth"></span></span><span class="v"><span class="up">' + up + ' up</span> · <span class="dn">' + dn + ' down</span>' + (fl ? ' · ' + fl + ' flat' : '') + '</span><span>' + (hl.today ? '' : K.badge('final', 'DAY ' + esc(hl.day), 'The last recorded session, not today.')) + '</span></div>'
+          + (tot ? '<div class="meter" role="img" aria-label="' + up + ' of ' + tot + ' F&amp;O stocks above their open"><i class="a" style="width:' + (100 * up / tot).toFixed(1) + '%"></i><i class="b" style="width:' + (100 * dn / tot).toFixed(1) + '%"></i></div>' : '')
+          + '<div class="mu" style="margin-top:2px">F&amp;O stocks vs their own open · ' + tot + ' of ' + (hl.counts && hl.counts.all ? hl.counts.all.stocks : '—') + ' with a price</div></div>';
+      }
+      $('market').innerHTML = h;
+      $('fMarket').textContent = '/api/indices · /api/vix · breadth /api/stock-hl (' + (hl.day || '—') + ') · ' + hm(Date.now());
+      K.help.mark($('cMarket'));
+      return hl;
+    });
+  }
+
+  /* ── Signals: CALL / PUT first; else the strongest WAIT rows (INFO_ONLY) ── */
+  function loadSignals() {
+    var rows = [], meta = null;
+    function add(j) { if (!meta && j && j.ok) meta = j; (j && j.rows || []).forEach(function (r) { if (!rows.some(function (x) { return x.symbol === r.symbol; })) rows.push(r); }); }
+    return Promise.all([getJ('/api/iv-oi-ema/table?side=CALL'), getJ('/api/iv-oi-ema/table?side=PUT')]).then(function (a) {
+      add(a[0]); add(a[1]);
+      var sided = rows.length, steps = [7, 5, 3, 2], i = 0;
+      function more() {
+        if (rows.length >= 5 || i >= steps.length) return Promise.resolve(sided);
+        return getJ('/api/iv-oi-ema/table?minScore=' + steps[i++]).then(function (j) { add(j); return more(); });
+      }
+      return more();
+    }).then(function (sided) {
+      rows.sort(function (a, b) { var s = function (r) { return (r.side !== 'WAIT' ? 100 : 0) + (r.score ? r.score.shown : 0) + (r.score ? r.score.raw / 100 : 0); }; return s(b) - s(a); });
+      var top = rows.slice(0, 5);
+      $('bSignals').innerHTML = K.badge('info_only', 'INFO_ONLY', 'Every signal family failed its Phase 4 backtest on real option premiums (docs/218): a side here is information, not a trade.');
+      if (!top.length) {
+        $('signals').innerHTML = closed() ? K.empty('closed', 'No scanner row scored 2 or more on the last session. ' + (meta && meta.market && meta.market.note || '')) : K.empty('no_rows', 'No scanner row scored 2 or more yet. Rows appear after the first 5-minute candle closes.');
+      } else {
+        var h = (sided ? '' : '<div class="mu" style="margin-bottom:4px">No CALL / PUT passed every gate — the strongest WAIT rows are shown.</div>') + '<ul class="list">';
+        top.forEach(function (r) {
+          var sc = r.score || {};
+          h += '<li><span class="t">' + esc(r.time || '—') + '</span><span class="nm"><button type="button" data-sym="' + esc(r.symbol) + '" title="Open the chart drawer on ' + esc(r.symbol) + '">' + esc(r.symbol) + '</button>'
+            + (r.kind === 'index' ? ' <span class="pill">INDEX</span>' : '') + '</span>'
+            + K.scoreChip(sc.shown, 10, sc.sign, 'raw ' + sc.raw + '/' + sc.rawMax + ' · ' + sc.has + ' of ' + sc.of + ' checks had data') + ' ' + K.sideChip(r.side, r.side === 'WAIT' && r.waitReasons ? r.waitReasons.length + ' gate(s) not passed' : '')
+            + (r.stale ? ' ' + K.badge('stale', K.staleText(r.ageSec != null ? r.ageSec * 1000 : null)) : '') + '</li>';
+        });
+        $('signals').innerHTML = h + '</ul>';
+      }
+      $('fSignals').textContent = '/api/iv-oi-ema/table · ' + (meta ? meta.count + ' row(s) asked · as of ' + hm(Date.parse(meta.at)) : '—') + (meta && meta.market && !meta.market.open ? ' · market closed — last session ' + (meta.market.lastSessionDay || '—') : '');
+    }).catch(function (e) { $('signals').innerHTML = fail(e, '/api/iv-oi-ema/table'); });
+  }
+  $('signals').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-sym]'); if (!b) return;
+    K.openChart(b.getAttribute('data-sym'), '5', null, null, { source: 'home' }).catch(function () {});
+  });
+
+  /* ── 2X / 5X hits ── */
+  function loadHits(hl) {
+    return getJ('/api/iv-oi-ema/boards/multiplier?limit=500').then(function (m) {
+      if (!m.ok) throw new Error(m.error || 'not available');
+      var rows = m.rows || [], x2 = rows.filter(function (r) { return r.milestoneK >= 2; }), x5 = rows.filter(function (r) { return r.milestoneK >= 5; });
+      var h = '<div class="kv"><span class="l">2X today</span><span class="v big">' + x2.length + '</span><span></span><span class="l">5X today</span><span class="v big">' + x5.length + '</span><span></span></div>';
+      if (rows.length) {
+        h += '<ul class="list" style="margin-top:4px">' + rows.slice().sort(function (a, b) { return (b.multLow || 0) - (a.multLow || 0); }).slice(0, 4).map(function (r) {
+          return '<li><span class="nm" title="' + esc(r.contract + ' · low ' + r.low + ' at ' + r.lowAt) + '">' + esc(r.tag + ' ' + r.contract) + '</span><b class="num">' + F.num(r.multLow, 2) + '×</b><span class="t">' + esc(r.milestone || '') + '</span></li>';
+        }).join('') + '</ul>';
+      } else h += K.empty(closed() ? 'closed' : 'no_rows', closed() ? 'The board counts the current session only; it fills from the first closes after 09:15.' : 'No premium is 1.5× its day low yet.');
+      if (hl && hl.ok && hl.counts && hl.counts.all) {
+        var c = hl.counts.all;
+        h += '<div class="mu" style="margin-top:4px">' + (hl.today ? 'Today' : 'Last recorded day ' + esc(hl.day)) + ': ≥2× low-first ' + F.num(c.x2LowFirst) + ' of ' + F.num(c.contracts) + ' contracts · ≥5× ' + F.num(c.x5) + ' ' + K.badge('estimated', 'HINDSIGHT', 'High ÷ low in time order from minute snapshots — an upper bound, nobody times both ends.') + '</div>';
+      }
+      $('hits').innerHTML = h;
+      $('fHits').textContent = '/api/iv-oi-ema/boards/multiplier (' + (m.day || '—') + ') · stock-hl · ' + hm(Date.now());
+    }).catch(function (e) { $('hits').innerHTML = fail(e, '/api/iv-oi-ema/boards/multiplier'); });
+  }
+
+  /* ── News (WS live, polling fallback) ── */
+  var NEWS_DAY = null;
+  function loadNews() {
+    var p = NEWS_DAY ? Promise.resolve(NEWS_DAY) : getJ('/api/news-diagram/days').then(function (d) { NEWS_DAY = d.current || (d.days && d.days[0] && d.days[0].day); return NEWS_DAY; });
+    return p.then(function (day) {
+      if (!day) throw new Error('no news window yet');
+      return getJ('/api/news-report/' + day + '/diagram');
+    }).then(function (v) {
+      var rows = (v.rows || []).slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0) || (a.rank || 99) - (b.rank || 99); }).slice(0, 5);
+      var st = v.status === 'LIVE' ? K.badge('live') : v.status === 'FINAL' ? K.badge('final') : K.badge('stale', esc(v.status || 'UNKNOWN'));
+      $('bNews').innerHTML = st + K.badge('info_only', 'CONTEXT', v.note || 'Context, not a signal.');
+      if (!rows.length) $('news').innerHTML = K.empty('no_rows', 'No news item scored in this window yet.');
+      else $('news').innerHTML = '<ul class="list">' + rows.map(function (r) {
+        var it = (r.items || [])[0] || {};
+        return '<li><span class="nm"><button type="button" data-sym="' + esc(r.symbol) + '" title="Open the chart drawer on ' + esc(r.symbol) + '">' + esc(r.symbol) + '</button> <span class="mu" title="' + esc(r.why || '') + '">' + esc(it.title || r.why || '') + '</span></span>'
+          + K.scoreChip(r.score, 10, r.sign === '+' || r.sign === '−' ? r.sign : '±', r.why) + ' ' + K.sideChip(r.side) + '</li>';
+      }).join('') + '</ul>';
+      var c = v.counts || {};
+      $('fNews').textContent = 'window ' + esc(v.day) + ' · ' + F.num(c.stocks) + ' stocks, ' + F.num(c.items) + ' items · CALL ' + F.num(c.call) + ' / PUT ' + F.num(c.put) + ' · updated ' + hm(v.updatedAt) + ' · ' + (WS_LIVE ? 'live (WebSocket)' : 'polling');
+    }).catch(function (e) { $('news').innerHTML = fail(e, '/api/news-report/:day/diagram'); });
+  }
+  $('news').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-sym]'); if (!b) return;
+    K.openChart(b.getAttribute('data-sym'), '5', null, null, { source: 'home-news' }).catch(function () {});
+  });
+  var WS_LIVE = false, newsSoon = K.batch(loadNews, 1000);
+  function newsSocket() {
+    if (!window.WebSocket) return;
+    var ws; try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/news-diagram'); } catch (e) { return; }
+    ws.onopen = function () { WS_LIVE = true; };
+    ws.onmessage = function (m) { try { var j = JSON.parse(m.data); if (j.type === 'update' || j.type === 'final') { if (j.day) NEWS_DAY = j.day; newsSoon(); } } catch (e) { /* ignore a bad frame */ } };
+    ws.onclose = function () { WS_LIVE = false; setTimeout(newsSocket, 15000); };   // the poll keeps the card fresh meanwhile
+    ws.onerror = function () { try { ws.close(); } catch (e) { /* closed */ } };
+  }
+
+  /* ── Buzz ── */
+  function loadBuzz() {
+    return getJ('/api/buzz/view').then(function (b) {
+      var c = b.counts || {}, open = (c.buzz || 0) + (c.corroborating || 0);
+      $('bBuzz').innerHTML = K.badge('unverified', 'UNVERIFIED', b.note || 'UNVERIFIED until CONFIRMED.');
+      var on = (b.sources || []).filter(function (s) { return s.on; }).length, all = (b.sources || []).length;
+      var h = '<div class="kv"><span class="l">Open</span><span class="v big">' + F.num(open) + '</span><span></span>'
+        + '<span class="l">Corroborating</span><span class="v">' + F.num(c.corroborating) + '</span><span></span>'
+        + '<span class="l">Confirmed / denied today</span><span class="v">' + F.num(c.confirmedToday) + ' / ' + F.num(c.deniedToday) + '</span><span></span>'
+        + '<span class="l">Sources on</span><span class="v">' + on + ' of ' + all + '</span><span></span></div>';
+      var items = (b.items || []).slice(0, 3);
+      if (items.length) h += '<ul class="list" style="margin-top:4px">' + items.map(function (i) { return '<li><span class="nm">' + esc(i.symbol || i.sym || '—') + ' <span class="mu">' + esc(i.title || i.text || '') + '</span></span><span class="pill warn">' + esc(i.state || 'BUZZ') + '</span></li>'; }).join('') + '</ul>';
+      else if (!open) h += '<div class="mu" style="margin-top:4px">No open rumour. ' + (on ? '' : 'No source is switched on (keys not configured).') + '</div>';
+      $('buzz').innerHTML = h;
+      $('fBuzz').textContent = '/api/buzz/view · last tick ' + hm(b.lastTickAt) + (b.lastError ? ' · error: ' + b.lastError : '');
+    }).catch(function (e) { $('buzz').innerHTML = fail(e, '/api/buzz/view'); });
+  }
+
+  /* ── Feed health ── */
+  function loadHealth() {
+    return getJ('/api/ops/health').then(function (j) {
+      var ok = j.overall === 'OK';
+      $('bHealth').innerHTML = '<span class="pill ' + (ok ? 'ok' : 'warn') + '">' + esc(j.overall || '—') + '</span>';
+      var df = j.dataFeed || {}, hb = j.heartbeat || {}, ft = j.forwardTest || {};
+      var h = '<div class="kv"><span class="l">Data feed</span><span class="v">' + esc(df.level || '—') + '</span><span class="mu">' + (df.msSinceLastSuccess != null ? F.age(df.msSinceLastSuccess) : '—') + '</span>'
+        + '<span class="l">Heartbeats</span><span class="v">' + F.num(hb.alive) + ' / ' + F.num(hb.total) + '</span><span class="mu">' + (hb.stale ? hb.stale + ' stale' : '') + '</span>'
+        + '<span class="l">Signal health</span><span class="v">' + esc(j.signalHealth || '—') + '</span><span></span>'
+        + '<span class="l">Forward test</span><span class="v">' + esc(ft.verdict || '—') + '</span><span class="mu">' + (ft.trades != null ? 'n=' + ft.trades : '') + '</span></div>';
+      var bad = (j.checks || []).filter(function (c) { return !c.ok; });
+      h += '<div class="mu" style="margin-top:4px">' + (bad.length ? 'Failing: ' + bad.map(function (c) { return esc(c.name + ' (' + c.detail + ')'); }).join('; ') : esc(j.reason || '')) + '</div>';
+      if (/closed/i.test(j.market || '') && df.level === 'CRITICAL') h += '<div class="mu">Market closed — a CRITICAL feed level is not actionable now (the bot\'s own check).</div>';
+      $('health').innerHTML = h;
+      $('fHealth').textContent = '/api/ops/health · ' + esc(j.market || '') + ' · ' + hm(Date.parse(j.generatedAt));
+    }).catch(function (e) { $('bHealth').innerHTML = '<span class="pill bad">UNREACHABLE</span>'; $('health').innerHTML = fail(e, '/api/ops/health'); });
+  }
+
+  /* ── Paper P&L today + Risk (one /api/risk read) ── */
+  function loadPaperRisk() {
+    return Promise.all([getJ('/api/signal-paper/status').catch(function (e) { return { err: e }; }), getJ('/api/risk').catch(function (e) { return { err: e }; })]).then(function (a) {
+      var sp = a[0], rk = a[1], today = istDay();
+      $('bPaper').innerHTML = K.badge('paper');
+      var h = '<div class="kv">';
+      var spToday = null, spN = null, spW = 0;
+      if (!sp.err && sp.ok) {
+        var closedToday = (sp.recent || []).filter(function (t) { return t.closedAt && istDay(t.closedAt) === today; });
+        spN = closedToday.length; spToday = closedToday.reduce(function (s, t) { return s + (Number(t.pnl) || 0); }, 0); spW = closedToday.filter(function (t) { return t.won; }).length;
+        if ((sp.recent || []).length >= 20 && spN === (sp.recent || []).length) spToday = null;   // the list is capped: today's total may be cut off
+      }
+      var riskToday = !rk.err && rk.totalTodayPnl != null ? Number(rk.totalTodayPnl) : null;
+      var total = spToday == null && riskToday == null ? null : (spToday || 0) + (riskToday || 0);
+      h += '<span class="l">Today</span><span class="v big ' + cls(total) + '">' + F.rs(total) + '</span><span class="mu">' + (spN != null ? 'n=' + (spN + (rk.sensexTradesToday || 0) + (rk.niftyTradesToday || 0)) : '') + '</span>';
+      h += '<span class="l">Signal paper (closed today)</span><span class="v ' + cls(spToday) + '">' + (sp.err ? '<span title="' + esc(sp.err.message) + '">—</span>' : F.rs(spToday)) + '</span><span class="mu">' + (spN != null ? spN + ' trade(s), ' + spW + ' won' : '') + '</span>';
+      h += '<span class="l">Directional engines</span><span class="v ' + cls(riskToday) + '">' + (rk.err ? '—' : F.rs(riskToday)) + '</span><span class="mu">' + (rk.err ? '' : F.num((rk.sensexTradesToday || 0) + (rk.niftyTradesToday || 0)) + ' trade(s)') + '</span>';
+      if (!sp.err && sp.allTime) h += '<span class="l">Signal paper, all time</span><span class="v">' + F.rs(sp.allTime.netPnl) + '</span><span class="mu">' + K.statsChip({ n: sp.allTime.trades, win: sp.allTime.winRate }) + '</span>';
+      h += '</div><div class="mu" style="margin-top:4px">Not summed here: strangle, gamma-blast and AI-agents paper books (their own pages). A unified risk module is not mounted.</div>';
+      $('paper').innerHTML = h;
+      $('fPaper').textContent = '/api/signal-paper/status · /api/risk · ' + hm(Date.now());
+
+      if (rk.err) { $('risk').innerHTML = fail(rk.err, '/api/risk'); $('bRisk').innerHTML = ''; return; }
+      var st = rk.overallStatus || '—', brk = rk.limitBreached;
+      $('bRisk').innerHTML = '<span class="pill ' + (brk ? 'bad' : st === 'OK' ? 'ok' : 'warn') + '">' + esc(brk ? 'LIMIT BREACHED' : st) + '</span>';
+      var used = rk.usedPct != null ? Math.max(0, Math.min(100, Number(rk.usedPct))) : null;
+      var trades = (rk.sensexTradesToday || 0) + (rk.niftyTradesToday || 0);
+      var cl = Math.max(rk.sensexConsecLosses || 0, rk.niftyConsecLosses || 0);
+      var r = '<div class="kv"><span class="l">Daily loss used</span><span class="v big">' + F.pct(rk.usedPct, 1) + '</span><span class="mu">of ' + F.rs(Math.abs(rk.dailyLossLimit)) + '</span></div>'
+        + (used != null ? '<div class="meter" role="img" aria-label="' + used.toFixed(1) + '% of the daily loss limit used"><i class="b" style="width:' + used + '%"></i></div>' : '')
+        + '<div class="kv" style="margin-top:6px"><span class="l">Trades today</span><span class="v">' + trades + ' / ' + F.num(rk.maxTrades) + '</span><span></span>'
+        + '<span class="l">Consecutive losses</span><span class="v">' + cl + ' / ' + F.num(rk.maxConsecutiveLosses) + '</span><span></span>'
+        + '<span class="l">Capital (paper)</span><span class="v">' + F.rs(rk.capital) + '</span><span class="mu">max loss ' + F.num(rk.maxDailyLossPct) + '%/day</span></div>'
+        + (rk.tokenExpired ? '<div class="dn" style="margin-top:4px">Broker token expired.</div>' : '');
+      $('risk').innerHTML = r;
+      $('fRisk').textContent = '/api/risk · source ' + esc(rk.source || '—') + ' · ' + esc(rk.marketStatus || '') + ' · ' + hm(Date.now());
+    });
+  }
+
+  /* ── Next events (3 calendar days, today included) ── */
+  function loadEvents() {
+    var today = istDay(), last = istDay(Date.now() + 3 * 864e5);
+    return Promise.all([getJ('/api/results-watch').catch(function (e) { return { err: e }; }), getJ('/api/catalyst-calendar').catch(function (e) { return { err: e }; }), getJ('/api/move-watch').catch(function (e) { return { err: e }; })]).then(function (a) {
+      var rw = a[0], cc = a[1], mw = a[2], ev = [], notes = [];
+      if (rw.err) notes.push('Results watch: ' + (rw.err.code === 404 ? 'not mounted' : 'unreachable'));
+      else if (!rw.ok) notes.push('Results watch: ' + (rw.note || rw.error || 'no file'));
+      else (rw.rows || rw.watch || []).forEach(function (r) { var d = r.date || r.meetingDate || r.day; if (d && d >= today && d <= last) ev.push({ d: d, sym: r.symbol || r.sym, what: r.purpose || r.kind || 'results', src: 'results-watch' }); });
+      if (cc.err) notes.push('Catalyst calendar: ' + (cc.err.code === 404 ? 'not mounted' : 'unreachable'));
+      else {
+        (cc.upcoming || []).forEach(function (r) { var d = r.date || r.meetingDate || r.exDate; if (d && d >= today && d <= last) ev.push({ d: d, sym: r.symbol || r.sym, what: r.purpose || r.kind || r.type || 'event', src: 'catalyst' }); });
+        if (cc.lastRefresh && !cc.lastRefresh.ok) notes.push('Catalyst calendar not refreshed (' + (cc.lastRefresh.reason || 'unknown') + ')');
+      }
+      if (mw.err) notes.push('Move watch: ' + (mw.err.code === 404 ? 'not mounted' : 'unreachable'));
+      else (mw.upcoming || []).forEach(function (u) { if (u.meetingDate >= today && u.meetingDate <= last && !ev.some(function (x) { return x.sym === u.sym && x.d === u.meetingDate; })) ev.push({ d: u.meetingDate, sym: u.sym, what: 'results meeting → reaction ' + u.reaction, src: 'move-watch', iv: u.ivPct }); });
+      ev.sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : String(x.sym).localeCompare(String(y.sym)); });
+      $('bEvents').innerHTML = K.badge('event', ev.length + ' EVENT' + (ev.length === 1 ? '' : 'S'));
+      var h = ev.length ? '<ul class="list">' + ev.slice(0, 5).map(function (e) {
+        return '<li><span class="t">' + esc(e.d.slice(5)) + '</span><span class="nm"><button type="button" data-sym="' + esc(e.sym) + '">' + esc(e.sym) + '</button> <span class="mu">' + esc(e.what) + '</span></span>'
+          + (e.iv != null ? '<span class="t" title="IV percentile">IV ' + F.num(e.iv) + '%ile</span>' : '') + '<span class="pill">' + esc(e.src) + '</span></li>';
+      }).join('') + (ev.length > 5 ? '<li class="mu">+ ' + (ev.length - 5) + ' more on the full page</li>' : '') + '</ul>'
+        : K.empty('no_rows', 'No board meeting or ex-date found for ' + today + ' – ' + last + ' in the sources that answered.');
+      h += notes.length ? '<div class="mu" style="margin-top:4px">' + notes.map(esc).join(' · ') + '</div>' : '';
+      h += '<div class="mu">A meeting says WHEN, not how far and not which way.</div>';
+      $('events').innerHTML = h;
+      $('fEvents').textContent = '/api/results-watch · /api/catalyst-calendar · /api/move-watch · ' + today + ' – ' + last;
+    });
+  }
+  $('events').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-sym]'); if (!b) return;
+    K.openChart(b.getAttribute('data-sym'), '5', null, null, { source: 'home-events' }).catch(function () {});
+  });
+
+  /* ── badges legend (kept from the placeholder) ── */
+  $('badges').innerHTML = K.BADGES.map(function (k) { return K.badge(k); }).join(' ') + ' ' + K.statsChip({ n: 42, pf: 1.31, win: 58, lo: 49, hi: 66 }) + ' ' + K.statsChip({ n: 12, pf: null, win: null }) + ' ' + K.scoreChip(8, 10, '+') + ' ' + K.sideChip('CALL') + ' ' + K.sideChip('PUT') + ' ' + K.sideChip('WAIT');
+
+  /* ── refresh ── */
+  var busy = false;
+  function loadAll() {
+    if (busy) return; busy = true;
+    var hlP = loadMarket().catch(function () { return null; });
+    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {})])
+      .then(function () { $('hUpd').textContent = 'updated ' + hm(Date.now()) + ' IST · every ' + (closed() ? '2 min (market closed)' : '30 s'); })
+      .catch(function () {}).then(function () { busy = false; });
+  }
+  K.poll(loadAll, { open: 30000, closed: 120000 });
+  newsSocket();
+  K.help.mark(document.querySelector('.grid'));
+
+  /* ── alerts: the shared toast for P1 / P2 as they fire (alerts-engine SSE) ── */
+  if (window.EventSource) {
+    try {
+      var es = new EventSource('/api/alerts-engine/stream');
+      es.onmessage = function (m) {
+        try {
+          var a = JSON.parse(m.data); if (!a || a.held || !/^P[12]$/.test(a.priority)) return;
+          var lines = String(a.text || '').split('\n');
+          K.toast({ title: '[' + (a.tag || '—') + '] ' + (a.title || lines[0]), body: a.subject || lines.slice(1, 2).join(' '), priority: a.priority,
+            href: a.chart || '/alerts.html', openText: a.chart ? 'Open chart at the candle' : 'Open alerts',
+            onOpen: a.chart ? function () { K.openChartLink(a.chart, { markers: [] }); } : null });
+        } catch (e) { /* a bad frame is skipped */ }
+      };
+    } catch (e) { /* no live alerts on this page; alerts.html still has them */ }
+  }
+
+  /* ── first-run tour: 5 steps, skippable, remembered in this browser ── */
+  var STEPS = [
+    { sel: '#cMarket', title: 'Market', text: 'Index change, India VIX and breadth. Breadth here is F&O stocks against their own open — not the NSE advance/decline count.' },
+    { sel: '#cSignals', title: 'Top signals', text: 'The five strongest scanner rows. Every signal family failed its backtest, so they carry INFO_ONLY. WAIT means not every gate passed.' },
+    { sel: '#cHits', title: '2X / 5X hits', text: 'Premiums that ARE 2× or 5× their lowest close today — a fact about today, not a forecast.' },
+    { sel: '#cHealth', title: 'Health, paper P&L and risk', text: 'The bot\'s own health verdict, today\'s PAPER profit and loss, and how much of each risk limit is used. No real order exists here.' },
+    { sel: '.uik-help', title: 'The "?" buttons', text: 'Every "?" opens a short definition and the formula. The Glossary page lists them all. "—" always means "not available", never zero.' }
+  ];
+  var qt = new URLSearchParams(location.search).get('tour');
+  $('tourBtn').addEventListener('click', function () { K.help.tour(STEPS, 'home', true); });
+  if (qt !== '0') setTimeout(function () { K.help.tour(STEPS, 'home', qt === '1'); }, 1500);
+})();
+</script>
+</body>
+</html>

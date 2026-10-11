@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>System Map | Antigravity Pro</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+  <style>
+    /* System Map — the whole bot on one screen: sources → collectors → signals →
+       paper engines → pages. Drawn by /js/system-map.js from one data table, with a
+       live status light on every box that has a read-only status endpoint.
+       docs/219-SYSTEM-MAP.md explains every light and how to add a box. */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;height:100dvh;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;
+      background:var(--bg-wash);color:var(--text);font-family:var(--font-ui,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+    /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there
+       (tokens.css), and rem here follows the root, so text grows and no box moves. */
+    @media (min-width:1900px){ html{ font-size:18px; } }
+    @media (min-width:2400px){ html{ font-size:19px; } }
+
+    .smhead{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 14px 6px}
+    .smhead h1{margin:0;font-size:1.15rem;font-weight:900;letter-spacing:.2px}
+    .smhead .gu{color:var(--muted);font-size:.78rem}
+    .smmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.74rem;color:var(--muted);align-items:center}
+    .smmeta b{color:var(--text);font-weight:800}
+    .smmeta .pill{border:1px solid var(--line);border-radius:999px;padding:1px 8px;background:var(--panel)}
+    .smlegend{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.72rem;color:var(--muted);align-items:center}
+    .smlegend i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:4px;vertical-align:-1px}
+    .lg-ok{background:var(--green)} .lg-stale{background:var(--amber)} .lg-off{background:var(--dim,#6b7a90)}
+    .lg-err{background:var(--red)} .lg-na{border:1.5px solid var(--muted);background:transparent}
+
+    /* the one fit region: diagram on top, measured verdicts underneath */
+    .smregion{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0 10px 8px;overflow:hidden !important}
+    .smwrap{position:relative;flex:1 1 0;min-height:0;border:1px solid var(--line);border-radius:10px;
+      background:color-mix(in srgb,var(--panel) 70%,transparent);overflow:hidden}
+    .smwrap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+    /* SVG styling — fills change by class, so a status update is a transition, not a redraw */
+    .sm-colhead{fill:var(--muted);font-weight:900;letter-spacing:.12em}
+    .sm-colsub{fill:var(--dim,#7f8ea3)}
+    .sm-sub{fill:var(--muted);font-weight:800;letter-spacing:.08em}
+    .sm-edge{fill:none;stroke:var(--muted);stroke-opacity:.18;stroke-width:1.2;transition:stroke-opacity .25s,stroke .25s}
+    .sm-edge.hot{stroke:var(--cyan);stroke-opacity:.95;stroke-width:2}
+    .sm-node{cursor:pointer;transition:opacity .25s}
+    .sm-node .bx{fill:var(--panel);stroke:var(--line);stroke-width:1;transition:stroke .3s,fill .3s}
+    .sm-node .acc{transition:fill .6s}
+    .sm-node .dot{transition:fill .6s,stroke .6s}
+    .sm-node .tt{fill:var(--text);font-weight:800}
+    .sm-node .st{fill:var(--muted)}
+    .sm-node:hover .bx,.sm-node:focus .bx{stroke:var(--cyan);stroke-width:1.6}
+    .sm-node:focus{outline:none}
+    svg.tracing .sm-node{opacity:.32}
+    svg.tracing .sm-node.rel,svg.tracing .sm-node.me{opacity:1}
+    svg.tracing .sm-edge{stroke-opacity:.05}
+    svg.tracing .sm-edge.hot{stroke-opacity:.95}
+    .s-ok .acc,.s-ok .dot{fill:var(--green)}
+    .s-stale .acc,.s-stale .dot{fill:var(--amber)}
+    .s-off .acc,.s-off .dot{fill:var(--dim,#6b7a90)}
+    .s-err .acc,.s-err .dot{fill:var(--red)}
+    .s-na .acc{fill:var(--line)} .s-na .dot{fill:transparent;stroke:var(--muted);stroke-width:1.4}
+    .s-load .acc,.s-load .dot{fill:var(--line)}
+    .s-off .tt{fill:var(--muted)}
+    .s-err .bx{stroke:var(--red)}
+    .sm-chip .bx{fill:color-mix(in srgb,var(--panel) 85%,var(--blue) 6%)}
+    .sm-chip .ic{fill:var(--text)}
+    .sm-group .gbx{fill:none;stroke:var(--line);stroke-dasharray:3 3}
+    .sm-group .gt{fill:var(--muted);font-weight:900;letter-spacing:.1em}
+
+    .smtip{position:absolute;z-index:5;pointer-events:none;max-width:min(440px,60%);background:var(--panel-2);
+      border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:.76rem;line-height:1.45;
+      box-shadow:0 10px 28px rgba(0,0,0,.35);opacity:0;transition:opacity .12s}
+    .smtip.on{opacity:1}
+    .smtip h4{margin:0 0 3px;font-size:.86rem}
+    .smtip .f{font-family:var(--font-num,ui-monospace,Consolas,monospace);color:var(--cyan);font-size:.7rem;word-break:break-word}
+    .smtip .k{color:var(--muted)}
+    .smtip .stl{margin-top:5px;padding-top:5px;border-top:1px solid var(--line)}
+    .smtip .stl b.s-ok{color:var(--green)} .smtip .stl b.s-stale{color:var(--amber)} .smtip .stl b.s-err{color:var(--red)}
+    .smtip .stl b.s-off,.smtip .stl b.s-na{color:var(--muted)}
+
+    /* measured verdicts — static text, each with its doc */
+    /* two lines per cell (name + tag / measured value + doc), so a narrow cell
+       never pushes its doc reference out of the box */
+    .smverd{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:5px}
+    .vd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 6px;min-width:0;overflow:hidden;
+      border:1px solid var(--line);border-left-width:3px;border-radius:7px;
+      padding:3px 8px;background:var(--panel);font-size:.72rem;text-decoration:none;color:var(--text)}
+    .vd:hover{border-color:var(--cyan)}
+    .vd .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .vd .vv{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .vd .tg{flex:none;font-size:.64rem;font-weight:900;letter-spacing:.05em;border-radius:4px;padding:1px 5px;text-transform:uppercase}
+    .vd.pass{border-left-color:var(--green)} .vd.pass .tg{background:var(--green-dim);color:var(--green)}
+    .vd.fail{border-left-color:var(--red)} .vd.fail .tg{background:var(--red-dim);color:var(--red)}
+    .vd.wait{border-left-color:var(--amber)} .vd.wait .tg{background:var(--amber-dim);color:var(--amber)}
+    .vd.head{border-left-color:var(--blue);background:color-mix(in srgb,var(--panel) 88%,var(--blue) 8%)}
+    .vd.head .tg{background:var(--blue-dim);color:var(--blue)}
+    .vd .doc{flex:none;color:var(--muted);font-size:.64rem}
+    .smerr{padding:16px;color:var(--amber);font-size:.85rem}
+    @media (prefers-reduced-motion:reduce){ .sm-edge,.sm-node,.sm-node .acc,.sm-node .dot,.smtip{transition:none} }
+  </style>
+</head>
+<body>
+<header class="smhead">
+  <h1>System Map</h1>
+  <span class="gu">આખો બોટ એક નજરે — ડેટા ક્યાંથી આવે, કોણ ગણે, કયું પેજ બતાવે (બોક્સ પર ક્લિક = ખોલો)</span>
+  <div class="smmeta" id="smMeta"><span class="pill">loading…</span></div>
+  <div class="smlegend" aria-label="Legend">
+    <span><i class="lg-ok"></i>running / fresh</span>
+    <span><i class="lg-stale"></i>stale / partial</span>
+    <span><i class="lg-off"></i>OFF by owner</span>
+    <span><i class="lg-err"></i>error</span>
+    <span><i class="lg-na"></i>no status endpoint (n/a)</span>
+    <span>lines = data flows left → right · hover a box to trace it</span>
+  </div>
+</header>
+<main class="smregion" data-fit>
+  <div class="smwrap" id="smWrap">
+    <svg id="smSvg" role="img" aria-label="Diagram of the bot: data sources, collectors, signals, paper engines and pages, with live status"></svg>
+    <div class="smtip" id="smTip" role="tooltip"></div>
+  </div>
+  <section class="smverd" id="smVerd" aria-label="Measured verdict per signal family"></section>
+</main>
+<script src="/js/rail.js?v=20261010-map"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/links.js"></script>
+<script src="/js/system-map.js?v=20261010-3"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

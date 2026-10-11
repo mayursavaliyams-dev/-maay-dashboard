@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>F&amp;O 2X Scanner | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1680px;margin:0 auto;padding:22px 18px 42px}
     @media (min-width:1900px){ main{ max-width:2100px; } html{ font-size:19px; } }
     @media (min-width:2400px){ main{ max-width:2400px; } html{ font-size:21px; } }
@@ -15,7 +16,7 @@
     h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 0 9px;font-weight:900}
     .sub{margin-top:5px;color:var(--muted);font-size:.86rem;max-width:90ch;line-height:1.55}
     .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
-    button{border:1px solid rgba(91,156,255,.34);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.84rem}
+    button{border:1px solid color-mix(in srgb, var(--blue) 34%, transparent);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.84rem}
     .sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
     @media (max-width:1000px){ .sum{grid-template-columns:repeat(2,1fr)} }
     .card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;min-width:0}
@@ -30,7 +31,7 @@
     td.n{text-align:right;font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
     .chip{display:inline-block;font-size:.66rem;font-weight:900;padding:2px 7px;border-radius:5px;background:var(--bg2);border:1px solid var(--line);margin:1px 2px 1px 0}
     .chip.ban{background:rgba(255,77,109,.14);color:var(--red);border-color:rgba(255,77,109,.4)}
-    .chip.b5{background:rgba(255,77,109,.16);color:var(--loss)}.chip.b3{background:rgba(255,194,75,.16);color:var(--amber)}.chip.b2{background:rgba(91,156,255,.14);color:var(--blue)}
+    .chip.b5{background:rgba(255,77,109,.16);color:var(--loss)}.chip.b3{background:color-mix(in srgb, var(--amber) 16%, transparent);color:var(--amber)}.chip.b2{background:color-mix(in srgb, var(--blue) 14%, transparent);color:var(--blue)}
     .chip.before{color:var(--green)}.chip.after{color:var(--amber)}
     details summary{cursor:pointer;color:var(--muted);font-size:.74rem}
     .note{font-size:.74rem;color:var(--muted);line-height:1.55;margin-top:6px}
@@ -65,6 +66,7 @@
   <h2>Sources ની સ્થિતિ</h2><div id="src" class="note"></div>
 </main>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script>
 (function(){
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }

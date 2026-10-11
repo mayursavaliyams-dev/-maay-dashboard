@@ -57,6 +57,8 @@ logs
 *.log
 *.err
 *.pdf
+# UI before/after screenshots (tools/ui-shots.js, docs/230) — evidence for review, not runtime
+reports/ui
 
 # ── tests and backtest CLIs are not part of the runtime image ───────────────
 test

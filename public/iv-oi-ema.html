@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -48,7 +48,7 @@
     <select id="fSide" title="Side"><option value="">All sides</option><option>CALL</option><option>PUT</option><option>WAIT</option></select>
     <label class="mut">Score ≥ <select id="fMin"><option value="">any</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
     <select id="fFlag" title="Flag"><option value="">Any flag</option><option>2X candidate</option><option>5X candidate</option><option>LOTTERY</option><option>IV TOO HIGH</option><option>NEWS AGAINST</option><option>STALE</option><option>IV history short</option></select>
-    <input id="fQ" placeholder="Search symbol" style="width:150px">
+    <input id="fQ" placeholder="Search symbol" aria-label="Search symbol" style="width:150px">
     <button id="bRef" title="Rebuild now (reads the scanner and the recorded files — no broker call)">⟳ Refresh</button>
     <span class="mut" id="age"></span>
   </div>
@@ -80,8 +80,9 @@
 
 <script src="/js/links.js"></script>
 <script src="/js/lightweight-charts.js"></script>
-<script src="/js/iv-oi-ema-view.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/iv-oi-ema-view.js"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

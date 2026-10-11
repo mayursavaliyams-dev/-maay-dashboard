@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Option Watchlist | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1680px;margin:0 auto;padding:22px 18px 42px}
     @media (min-width:1900px){ main{ max-width:2100px; } html{ font-size:19px; } }
     @media (min-width:2400px){ main{ max-width:2400px; } html{ font-size:21px; } }
@@ -22,7 +23,7 @@
     .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
     .chip{display:inline-block;font-size:.66rem;font-weight:900;padding:1px 7px;border-radius:5px;background:var(--bg2);border:1px solid var(--line)}
     .ce{color:var(--green)}.pe{color:var(--red)}
-    button{border:1px solid rgba(91,156,255,.34);background:var(--panel);color:var(--text);border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer}
+    button{border:1px solid color-mix(in srgb, var(--blue) 34%, transparent);background:var(--panel);color:var(--text);border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer}
     .note{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.5}
     a{color:var(--blue)}
   </style>
@@ -35,6 +36,7 @@
   <div class="note" id="note"></div>
 </main>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script>
 (function(){
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }

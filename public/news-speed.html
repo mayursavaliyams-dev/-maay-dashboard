@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>News Speed | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1280px;margin:0 auto;padding:22px 16px 40px}
@@ -15,22 +16,22 @@
     .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
     table{border-collapse:collapse;width:100%;font-size:.84rem} th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{color:var(--muted);font-weight:800;white-space:nowrap;position:sticky;top:0;background:var(--panel)}
     td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-    .muted{color:var(--muted)} .up{color:#26d0a0} .dn{color:#ff5470} .warn{color:#ffc24b}
+    .muted{color:var(--muted)} .up{color:var(--green)} .dn{color:var(--red)} .warn{color:var(--amber)}
     .stage{font-weight:900;font-size:.72rem;border-radius:999px;padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
-    .s-ORIGIN{color:#26d0a0;border-color:rgba(38,208,160,.3);background:rgba(38,208,160,.1)} .s-PRESS{color:#5b9cff;border-color:rgba(91,156,255,.3);background:rgba(91,156,255,.1)}
-    .s-YOUR{color:#a78bff;border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.12)} .s-MEDIA{color:#ffc24b;border-color:rgba(255,194,75,.3);background:rgba(255,194,75,.1)} .s-PAID{color:#ff5470;border-color:rgba(255,84,112,.3);background:rgba(255,84,112,.1)}
+    .s-ORIGIN{color:var(--green);border-color:color-mix(in srgb, var(--green) 30%, transparent);background:color-mix(in srgb, var(--green) 10%, transparent)} .s-PRESS{color:var(--blue);border-color:color-mix(in srgb, var(--blue) 30%, transparent);background:color-mix(in srgb, var(--blue) 10%, transparent)}
+    .s-YOUR{color:var(--violet);border-color:rgba(168,85,247,.35);background:rgba(168,85,247,.12)} .s-MEDIA{color:var(--amber);border-color:color-mix(in srgb, var(--amber) 30%, transparent);background:color-mix(in srgb, var(--amber) 10%, transparent)} .s-PAID{color:var(--red);border-color:color-mix(in srgb, var(--red) 30%, transparent);background:color-mix(in srgb, var(--red) 10%, transparent)}
     .flow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin-top:6px}.flow .card{flex:1 1 200px}.flow .arr{align-self:center;color:var(--muted);font-weight:900}
     .flow b{display:block;margin-bottom:4px}.flow small{color:var(--muted);line-height:1.4;display:block}
-    select,button{border:1px solid rgba(91,156,255,.35);background:#e9eff8;color:#e6edf6;border-radius:8px;padding:7px 10px;font-weight:800;cursor:pointer}
-    a{color:#5b9cff}
+    select,button{border:1px solid color-mix(in srgb, var(--blue) 35%, transparent);background:#e9eff8;color:var(--text);border-radius:8px;padding:7px 10px;font-weight:800;cursor:pointer}
+    a{color:var(--blue)}
     .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpis .v{font-size:1.3rem;font-weight:950}.kpis .k{color:var(--muted);font-size:.75rem;font-weight:800;text-transform:uppercase}
-    textarea,input[type=text],input[type=time]{border:1px solid var(--line);background:#111a28;color:var(--text);border-radius:8px;padding:8px;font:inherit;width:100%}
+    textarea,input[type=text],input[type=time]{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:8px;font:inherit;width:100%}
     .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.row>*{width:auto}
-    .v-YOU{color:#26d0a0;font-weight:900}.v-BOT{color:#5b9cff;font-weight:900}.v-NEVER{color:#ff5470;font-weight:900}
+    .v-YOU{color:var(--green);font-weight:900}.v-BOT{color:var(--blue);font-weight:900}.v-NEVER{color:var(--red);font-weight:900}
     @media(max-width:800px){.grid2{grid-template-columns:1fr}}
     @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(min-width:1920px){main{max-width:1680px}body{font-size:17px}}
-    details.ft{margin:2px 0 6px 10px} details.ft summary{cursor:pointer;color:#5b9cff;font-size:.74rem} details.ft pre{white-space:pre-wrap;font:12px/1.45 system-ui,sans-serif;color:#e6edf6;background:#0d1420;border:1px solid #1a2536;padding:8px;border-radius:6px;max-height:320px;overflow:auto;margin:4px 0} .ftn{margin-left:10px;font-size:.74rem;color:#8291a8}
+    details.ft{margin:2px 0 6px 10px} details.ft summary{cursor:pointer;color:var(--blue);font-size:.74rem} details.ft pre{white-space:pre-wrap;font:12px/1.45 system-ui,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--border);padding:8px;border-radius:6px;max-height:320px;overflow:auto;margin:4px 0} .ftn{margin-left:10px;font-size:.74rem;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -162,5 +163,6 @@
 </script>
 <script src="/js/table-sort.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

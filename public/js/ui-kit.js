@@ -1,0 +1,694 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ANTIGRAVITY — shared top bar, mobile tab bar, theme, and trust badges.
+   Drop-in, AFTER the rail:   <script src="/js/rail.js"></script>
+                              <script src="/js/ui-kit.js"></script>
+   Styles live in /css/app.css (uik-* classes); colours come from tokens.css.
+
+   WHAT IT ADDS (docs/230-DESIGN-SYSTEM.md)
+     1. A fixed top bar beside the rail: page tabs, IST clock, market status,
+        data-health dot, symbol search ("/"), theme toggle.
+     2. At ≤ 600 px: a bottom tab bar (HOME · SCANNER · NEWS · ALERTS · MORE)
+        and a "More" sheet with the rest.
+     3. Keyboard: g h / g s / g m / g n / g a, and "/" for the symbol search.
+     4. Light / dark theme for MIGRATED pages only — a page is migrated when it
+        carries data-ui="v2" on <html> (or <body>). An unmigrated page stays dark,
+        because its own CSS was never checked against a light background.
+     5. window.UIKit — badge(kind, text?), statsChip, scoreChip, sideChip.
+
+   HONESTY RULES IT KEEPS
+     · Market status comes from the holiday list the bot serves
+       (/api/market-calendar ← config/market-holidays.json). If that list did not
+       load, or does not cover this year, the status carries a "?" and says why —
+       it never guesses that a day is or is not a holiday.
+     · The data dot is /api/ops/health's own verdict. Unreachable is red, not
+       "probably fine"; not-yet-loaded is grey, not green.
+     · Data API plan status is NOT shown: no endpoint in the bot reports the Dhan
+       Data API subscription state (alerts-engine.js #23 records the same gap).
+       Showing a plan light here would be inventing it.
+     · REELS opens /reels.html (built 2026-10-10, docs/231); until then it was rendered disabled.
+
+   STEP 4 / STEP 7 (docs/231-SHARED-CHART-AND-TABLES.md)
+     UIKit.openChart(symbol, tf, at, layers, opts)  → the ONE chart drawer (/js/ui-chart.js, loaded on
+       first use). The "/" search opens it instead of navigating; a hash #chart=SYM&tf=&at=&layers=
+       on any shell page re-opens it. UIKit.closeChart().
+     UIKit.table(tableEl, opts)  → the shared table helper (/js/ui-table.js, loaded on first use).
+
+   LAYOUT CONTRACT WITH rail.js / ticker.js / fit.js
+     The bar is fixed at the top, left edge = the rail's body padding. It tells
+     the ticker its height through window.__agWorkspaceHeaderHeight (the hook the
+     ticker already reads), so the ticker sits under it and the body is padded by
+     both. fit.js measures the region's real top, so it needs no change. On a
+     phone the bottom bar pads the body's bottom, which fit.js already counts.
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.UIKit) return;                       // never inject twice
+
+  var TOP_H = 44, BOTTOM_H = 58, MOBILE_Q = '(max-width:600px)';
+  /* The key the app already uses: pop.html's own toggle writes it, and capture,
+     greeks and stock-hl read it (plus ?theme=). One key, so two toggles agree. */
+  var THEME_KEY = 'ag-theme';
+  var root = document.documentElement;
+  var storageOk = true;
+
+  /* ── page tabs. One list; the bottom bar and the More sheet read it too. ──
+     MULTIPLIER, REVERSAL and RUMOUR RADAR use each page's OWN ?tab= parameter:
+     neither page has hash routing — iv-oi-ema-view.js and news-diagram-logic.js
+     both read ?tab= and press that tab's button. */
+  var TABS = [
+    { id: 'home',   t: 'HOME',         h: '/home.html',                     key: 'h', i: '⌂' },
+    { id: 'scan',   t: 'SCANNER',      h: '/iv-oi-ema.html',                key: 's', i: '⚡' },
+    { id: 'mult',   t: 'MULTIPLIER',   h: '/iv-oi-ema.html?tab=multiplier', key: 'm', i: '✕' },
+    { id: 'news',   t: 'NEWS DIAGRAM', h: '/news-diagram.html',             key: 'n', i: '🕸', short: 'NEWS' },
+    { id: 'radar',  t: 'RUMOUR RADAR', h: '/news-diagram.html?tab=radar',             i: '📡' },
+    { id: 'rev',    t: 'REVERSAL',     h: '/iv-oi-ema.html?tab=reversal',              i: '↺' },
+    { id: 'hl',     t: 'HIGH-LOW',     h: '/stock-hl.html',                            i: '↕' },
+    { id: 'reels',  t: 'REELS',        h: '/reels.html',                               i: '▶' },
+    { id: 'alerts', t: 'ALERTS',       h: '/alerts.html',                   key: 'a', i: '🔔' },
+    { id: 'rep',    t: 'REPORTS',      h: '/help.html',                                i: '📖' },
+    { id: 'set',    t: 'SETTINGS',     h: '/option-system.html',                       i: '⚙' }
+  ];
+  var BOTTOM = ['home', 'scan', 'news', 'alerts'];       // + MORE
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function tabById(id) { for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i]; return null; }
+
+  /* Which tab is this page? The ?tab= parameter counts, because the scanner page
+     is three tabs and the news page two. An exact ?tab= match wins; a page opened
+     on some other inner tab (e.g. ?tab=lottery) still lights its page's main tab. */
+  function activeTab() {
+    var p = location.pathname, tabParam = new URLSearchParams(location.search).get('tab');
+    var best = null, score = -1;
+    for (var i = 0; i < TABS.length; i++) {
+      var t = TABS[i]; if (!t.h) continue;
+      var u = new URL(t.h, location.origin);
+      if (u.pathname !== p) continue;
+      var want = u.searchParams.get('tab'), s;
+      if (want) { if (want !== tabParam) continue; s = 2; } else s = 1;
+      if (s > score) { best = t; score = s; }
+    }
+    return best;
+  }
+
+  /* ── theme ─────────────────────────────────────────────────────────────── */
+  function isV2() {
+    return root.getAttribute('data-ui') === 'v2' || !!(document.body && document.body.getAttribute('data-ui') === 'v2');
+  }
+  function savedTheme() {
+    try { var v = localStorage.getItem(THEME_KEY); return v === 'light' || v === 'dark' ? v : null; }
+    catch (e) { storageOk = false; return null; }
+  }
+  function osTheme() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function applyTheme() {
+    if (!isV2()) return;                          // unmigrated pages keep their dark look
+    root.setAttribute('data-ui', 'v2');           // CSS reads it on <html>
+    root.setAttribute('data-theme', savedTheme() || osTheme());
+    paintThemeButtons();
+  }
+  function setTheme(t) {
+    if (!isV2()) return;
+    if (storageOk) { try { localStorage.setItem(THEME_KEY, t); } catch (e) { storageOk = false; } }
+    root.setAttribute('data-theme', t);
+    paintThemeButtons();
+    /* pages that draw on canvas (charts) can listen and repaint their colours */
+    window.dispatchEvent(new CustomEvent('uikit:theme', { detail: { theme: t } }));
+  }
+  function toggleTheme() { setTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); }
+  function paintThemeButtons() {
+    var btns = document.querySelectorAll('.uik-theme');
+    var light = root.getAttribute('data-theme') === 'light';
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (!isV2()) {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+        b.title = 'This page has not moved to the new design yet — it stays dark';
+        b.textContent = '◐';
+        continue;
+      }
+      b.textContent = light ? '☾' : '☀';
+      b.setAttribute('aria-pressed', light ? 'true' : 'false');
+      b.title = light ? 'Switch to the dark theme' : 'Switch to the light theme';
+      b.setAttribute('aria-label', b.title);
+    }
+  }
+
+  /* ── trust badges (Step 6). Markup only — callers put it in their HTML. ─── */
+  var BADGES = {
+    live:         ['LIVE',            'live',  'From the live feed, updating now.'],
+    stale:        ['STALE',           'warn',  'Data is older than it should be. Shown as recorded — never refreshed by guessing.'],
+    final:        ['FINAL',           'info',  'The session has closed; this value will not change.'],
+    unverified:   ['UNVERIFIED',      'warn',  'Not confirmed by a second source.'],
+    info_only:    ['INFO_ONLY',       'muted', 'Information only — not a trade signal.'],
+    paper:        ['PAPER',           'paper', 'Paper trading only — no real order is placed.'],
+    estimated:    ['ESTIMATED',       'warn',  'Computed from an assumed volatility (bsm), not read from the feed.'],
+    lottery:      ['LOTTERY',         'warn',  'Very low probability of paying off.'],
+    news_against: ['NEWS AGAINST',    'down',  'A news item points the other way.'],
+    capital_low:  ['CAPITAL TOO LOW', 'warn',  'One lot costs more than the capital rule allows.'],
+    ban:          ['BAN',             'down',  'In the F&O ban period — no new positions.'],
+    event:        ['EVENT',           'info',  'A scheduled event (results, expiry, meeting) falls on this day.']
+  };
+  /** UIKit.badge(kind, text?, title?) → HTML string. Unknown kinds render as a
+   *  neutral badge carrying the text, so a typo never hides the warning. */
+  function badge(kind, text, title) {
+    var k = String(kind || '').toLowerCase().replace(/[\s-]+/g, '_');
+    var d = BADGES[k] || [String(kind || '?').toUpperCase(), 'muted', ''];
+    return '<span class="uik-badge uik-b-' + d[1] + '" data-badge="' + esc(k) + '" title="' + esc(title || d[2]) + '">'
+      + esc(text == null || text === '' ? d[0] : text) + '</span>';
+  }
+  /** "STALE 4m" from an age in ms; null age → plain STALE. */
+  function staleText(ms) {
+    if (ms == null || !isFinite(ms)) return 'STALE';
+    var m = Math.round(ms / 60000);
+    return 'STALE ' + (m < 60 ? m + 'm' : m < 2880 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd');
+  }
+  function num(v, d) { return v == null || !isFinite(v) ? '—' : Number(v).toFixed(d); }
+  /** statsChip({n, pf, win, lo, hi}) → "n=42, PF 1.31, win 58% (49–66%)".
+   *  win/lo/hi are percentages. Grey, and said so, when n < 30. */
+  function statsChip(o) {
+    o = o || {};
+    var n = o.n == null || !isFinite(o.n) ? null : Number(o.n);
+    var range = o.lo != null && o.hi != null && isFinite(o.lo) && isFinite(o.hi) ? ' (' + num(o.lo, 0) + '–' + num(o.hi, 0) + '%)' : '';
+    var txt = 'n=' + (n == null ? '—' : n) + ', PF ' + num(o.pf, 2) + ', win ' + (o.win == null ? '—' : num(o.win, 0) + '%') + range;
+    var few = n == null || n < 30;
+    return '<span class="uik-stats' + (few ? ' few' : '') + '" title="' + (few ? 'n &lt; 30 — too few results to trust' : 'measured on ' + n + ' results') + '">' + esc(txt) + '</span>';
+  }
+  /** scoreChip(8, 10, '+') → "8/10 +", coloured by share of max. */
+  function scoreChip(score, max, sign, title) {
+    max = max || 10;
+    if (score == null || !isFinite(score)) return '<span class="uik-score none" title="no score">—</span>';
+    var r = score / max, c = r >= 0.8 ? 'hi' : r >= 0.5 ? 'mid' : 'lo';
+    return '<span class="uik-score ' + c + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(score + '/' + max + (sign ? ' ' + sign : '')) + '</span>';
+  }
+  /** sideChip('CALL' | 'PUT' | 'WAIT' | other) — the WORD carries the meaning. */
+  function sideChip(side, title) {
+    var s = String(side == null ? 'WAIT' : side).toUpperCase();
+    var c = s === 'CALL' ? 'call' : s === 'PUT' ? 'put' : 'wait';
+    return '<span class="uik-side ' + c + '"' + (title ? ' title="' + esc(title) + '"' : '') + '>' + esc(s) + '</span>';
+  }
+
+  /* ── Step 4 + Step 7: the chart drawer and the table helper, loaded on first use ── */
+  var V = '20261011', lazy = {};
+  function lazyScript(src, test) {
+    if (test()) return Promise.resolve();
+    if (lazy[src]) return lazy[src];
+    lazy[src] = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src + '?v=' + V; s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { delete lazy[src]; rej(new Error('could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+    return lazy[src];
+  }
+  /** UIKit.openChart(symbol, tf, at, layers, opts) — see /js/ui-chart.js for the arguments. */
+  function openChartDrawer(symbol, tf, at, layers, opts) {
+    return lazyScript('/js/ui-chart.js', function () { return !!window.UIChart; })
+      .then(function () { return window.UIChart.open(symbol, tf, at, layers, opts); })
+      .catch(function (e) {                         // the drawer could not load: the full page still works
+        if (symbol) location.href = '/chart-any.html?symbol=' + encodeURIComponent(String(symbol).toUpperCase()) + (tf ? '&tf=' + tf : '') + (at ? '&at=' + at : '');
+        throw e;
+      });
+  }
+  /** a chart link the boards already carry (/chart-any.html?q=|inst=|symbol=&tf=&at=&type=&strike=&expiry=
+   *  &overlays=writing&layers=) → openChart() arguments, or null. Synchronous, so a click handler can use it. */
+  function chartLink(u) {
+    try {
+      var url = new URL(u, location.origin), p = url.searchParams;
+      var sym = p.get('symbol') || p.get('inst') || p.get('q') || p.get('sym');
+      if (!sym) return null;
+      var o = {};
+      if (p.get('type') && p.get('strike')) { o.type = p.get('type').toUpperCase(); o.strike = p.get('strike'); o.expiry = p.get('expiry') || null; }
+      var layers = p.get('layers') || (/(^|,)writing(,|$)/.test(p.get('overlays') || '') ? 'ema9,ema21,vol,markers,walls,writing' : null);
+      var at = p.get('at') ? Number(p.get('at')) : null;
+      return { symbol: sym.toUpperCase(), tf: p.get('tf') || '5', at: at && isFinite(at) ? at : null, layers: layers, opts: o };
+    } catch (e) { return null; }
+  }
+  /** open the drawer from such a link; extra = { markers, sideHtml, … } merged into opts */
+  function openChartLink(u, extra) {
+    var a = chartLink(u); if (!a) return false;
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) a.opts[k] = extra[k];
+    openChartDrawer(a.symbol, a.tf, a.at, a.layers, a.opts).catch(function () { /* fell back to the full page */ });
+    return true;
+  }
+  /** UIKit.table(tableEl, opts) — see /js/ui-table.js. Resolves to the helper instance. */
+  function tableHelper(el, opts) {
+    return lazyScript('/js/ui-table.js', function () { return !!window.UITable; }).then(function () { return window.UITable.enhance(el, opts); });
+  }
+
+  /* ── Steps 3 / 5 / 8 / 9 (docs/232) ───────────────────────────────────────
+     fmt      null-safe formatting: null / NaN → "—" (never 0); PoP capped at "≥99%"
+     empty    an empty state that says WHY (market closed, short history, backend not mounted…)
+     toast    the ONE toast: top-right on a desktop, a top sheet on a phone; P1 = role=alert
+     poll     30 s in market hours, 2 min otherwise, paused while the tab is hidden
+     batch    coalesce bursts (WS / SSE) into ≤ 4 renders a second
+     help     glossary "?" on headers + metrics, first-run tour (/js/ui-help.js, loaded on first use) */
+  var fmt = {
+    num: function (v, d) { return v == null || v === '' || !isFinite(v) ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 2 : d }); },
+    pct: function (v, d, signed) { if (v == null || v === '' || !isFinite(v)) return '—'; var n = Number(v); return (signed && n > 0 ? '+' : '') + n.toFixed(d == null ? 2 : d).replace('-', '−') + '%'; },
+    rs: function (v, d) { if (v == null || v === '' || !isFinite(v)) return '—'; var n = Number(v); return (n < 0 ? '−₹' : '₹') + Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: d == null ? 0 : d }); },
+    /** PoP (risk-neutral, 1−|Δ|): a fraction 0–1 or a percent 0–100 → "≥99%" at the top, never a bare "100%" */
+    pop: function (p) { if (p == null || p === '' || !isFinite(p)) return '—'; var x = Number(p); if (x <= 1) x *= 100; return x >= 99 ? '≥99%' : Math.round(x) + '%'; },
+    age: function (ms) { if (ms == null || !isFinite(ms) || ms < 0) return '—'; var s = Math.round(ms / 1000); return s < 90 ? s + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? Math.round(s / 3600) + ' h' : Math.round(s / 86400) + ' d'; }
+  };
+  var EMPTY = {
+    closed:      ['Market closed', 'NSE trades 09:15–15:30 IST on weekdays. The last session is shown where the page has one.'],
+    preopen:     ['Pre-open', 'Rows appear after the first candle closes (09:20 IST on 5-minute candles).'],
+    short:       ['IV history short', 'This needs more recorded sessions before a percentile means anything.'],
+    not_mounted: ['Backend not mounted', 'The endpoint answered 404 — its module is not mounted in this server (a restart may be pending).'],
+    unreachable: ['Server unreachable', 'The bot did not answer. Nothing is shown rather than an old number.'],
+    no_rows:     ['Nothing to show', 'No row matches yet.'],
+    no_file:     ['No file recorded', 'No job has written this day yet — that is not the same as an empty day.'],
+    loading:     ['Loading…', '']
+  };
+  /** UIKit.empty(kind, detail?) → HTML. A kind that is not listed still renders its own words. */
+  function empty(kind, detail) {
+    var e = EMPTY[kind] || [String(kind || 'Nothing to show'), ''];
+    var t = kind === 'short' && detail != null && isFinite(detail) ? 'IV history short (needs ' + detail + ' days)' : e[0];
+    var d = kind === 'short' && detail != null && isFinite(detail) ? e[1] : (detail != null && detail !== '' ? String(detail) : e[1]);
+    return '<div class="uik-empty' + (kind === 'loading' ? ' loading' : '') + '" role="status" data-empty="' + esc(kind) + '"><b>' + esc(t) + '</b>' + (d ? '<span>' + esc(d) + '</span>' : '') + '</div>';
+  }
+
+  /* toast: o = { title, body, priority 'P1'…'P5' | 'ok' | 'warn' | 'err', href, onOpen(), openText, timeout ms } */
+  function toastBox() {
+    var b = document.getElementById('uikToasts');
+    if (b) return b;
+    b = document.createElement('div'); b.id = 'uikToasts'; b.className = 'uik-toasts';
+    b.setAttribute('aria-live', 'polite'); b.setAttribute('aria-label', 'Notifications');
+    document.body.appendChild(b);
+    return b;
+  }
+  function toast(o) {
+    o = o || {};
+    if (!document.body) return null;
+    var box = toastBox(), pr = String(o.priority || 'P4');
+    var el = document.createElement('div');
+    el.className = 'uik-toast uik-t-' + esc(pr);
+    if (pr === 'P1' || pr === 'err') el.setAttribute('role', 'alert'); else el.setAttribute('role', 'status');
+    el.innerHTML = '<div class="uik-toast-hd">' + (/^P[1-5]$/.test(pr) ? '<span class="uik-pri ' + pr + '">' + pr + '</span>' : '') + '<b>' + esc(o.title || '') + '</b>'
+      + '<button type="button" class="uik-toast-x" aria-label="Dismiss">✕</button></div>'
+      + (o.body ? '<div class="uik-toast-b">' + esc(o.body) + '</div>' : '')
+      + (o.href || o.onOpen ? '<a class="uik-toast-a" href="' + esc(o.href || '#') + '">' + esc(o.openText || 'Open chart at the candle') + '</a>' : '');
+    var timer = null, ms = o.timeout != null ? o.timeout : (pr === 'P1' ? 30000 : 12000);
+    function close() { clearTimeout(timer); el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 160); }
+    function arm() { if (ms > 0) timer = setTimeout(close, ms); }
+    el.querySelector('.uik-toast-x').addEventListener('click', close);
+    el.addEventListener('mouseenter', function () { clearTimeout(timer); });
+    el.addEventListener('mouseleave', arm);
+    el.addEventListener('focusin', function () { clearTimeout(timer); });
+    var a = el.querySelector('.uik-toast-a');
+    if (a && o.onOpen) a.addEventListener('click', function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return; e.preventDefault(); o.onOpen(); close(); });
+    box.insertBefore(el, box.firstChild);
+    while (box.children.length > 5) box.removeChild(box.lastChild);
+    arm();
+    return { el: el, close: close };
+  }
+
+  /** UIKit.poll(fn, {open: 30000, closed: 120000}) — fn() at once, then on the market-hours cadence;
+   *  skipped while hidden, run again the moment the tab is visible. Returns { stop, now }. */
+  function poll(fn, o) {
+    o = o || {};
+    var t = null, stopped = false;
+    function every() { var m = marketStatus().c; return /open|pre/.test(m) ? (o.open || 30000) : (o.closed || 120000); }
+    function run() { if (stopped) return; clearTimeout(t); if (!document.hidden) { try { fn(); } catch (e) { /* the next tick tries again */ } } t = setTimeout(run, every()); }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !stopped) run(); });
+    run();
+    return { stop: function () { stopped = true; clearTimeout(t); }, now: run, every: every };
+  }
+  /** UIKit.batch(fn, ms=250) → a function; calls inside one window collapse into one fn() (≤ 4/s at 250 ms) */
+  function batch(fn, ms) {
+    var t = null, last = 0, gap = ms || 250;
+    return function () {
+      if (t) return;
+      var wait = Math.max(0, gap - (Date.now() - last));
+      t = setTimeout(function () { t = null; last = Date.now(); if (document.hidden) { document.addEventListener('visibilitychange', function once() { document.removeEventListener('visibilitychange', once); fn(); }); return; } fn(); }, wait);
+    };
+  }
+  function helpLoad() { return lazyScript('/js/ui-help.js', function () { return !!window.UIHelp; }); }
+  var help = {
+    headers: function (table, page) { return helpLoad().then(function () { return window.UIHelp.headers(table, page); }).catch(function () { return null; }); },
+    mark: function (el) { return helpLoad().then(function () { window.UIHelp.mark(el); }).catch(function () {}); },
+    tour: function (steps, key, force) { return helpLoad().then(function () { window.UIHelp.tour(steps, key, force); }).catch(function () {}); },
+    load: helpLoad
+  };
+
+  window.UIKit = {
+    openChart: openChartDrawer, closeChart: function () { if (window.UIChart) window.UIChart.close(); }, table: tableHelper,
+    chartLink: chartLink, openChartLink: openChartLink,
+    badge: badge, staleText: staleText, statsChip: statsChip, scoreChip: scoreChip, sideChip: sideChip,
+    fmt: fmt, empty: empty, toast: toast, poll: poll, batch: batch, help: help,
+    market: function () { return marketStatus(); },
+    BADGES: Object.keys(BADGES), TABS: TABS,
+    theme: { get: function () { return root.getAttribute('data-theme') || 'dark'; }, set: setTheme, toggle: toggleTheme }
+  };
+
+  /* The ticker reads this when it positions itself. Set NOW (synchronously), so
+     it is in place before ticker.js — loaded asynchronously by rail.js — runs. */
+  window.__agWorkspaceHeaderHeight = TOP_H;
+  applyTheme();                                 // before first paint where possible
+
+  /* ── market clock + status ─────────────────────────────────────────────── */
+  var CAL = { loaded: false, failed: false, holidays: {}, covered: true };
+  function loadCalendar() {
+    fetch('/api/market-calendar', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      (j.holidays || []).forEach(function (h) { CAL.holidays[h.date] = h.name; });
+      CAL.covered = j.yearCovered !== false;
+      CAL.loaded = true; tickClock();
+    }).catch(function () { CAL.failed = true; tickClock(); });
+  }
+  function istNow() { return new Date(Date.now() + 5.5 * 3600e3); }
+  function marketStatus() {
+    var d = istNow(), day = d.getUTCDay(), mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+    var iso = d.toISOString().slice(0, 10);
+    if (day === 0 || day === 6) return { s: 'CLOSED', c: 'closed', why: 'Weekend' };
+    var sure = CAL.loaded && CAL.covered;
+    if (CAL.loaded && CAL.holidays[iso]) return { s: 'HOLIDAY', c: 'closed', why: 'NSE holiday: ' + CAL.holidays[iso] };
+    var r = mins < 540 ? { s: 'CLOSED', c: 'closed', why: 'Before pre-open (09:00 IST)' }
+      : mins < 555 ? { s: 'PRE-OPEN', c: 'pre', why: 'Pre-open session 09:00–09:15 IST' }
+      : mins < 930 ? { s: 'OPEN', c: 'open', why: 'Normal market 09:15–15:30 IST' }
+      : { s: 'CLOSED', c: 'closed', why: 'After 15:30 IST' };
+    if (!sure) {
+      r.s += '?'; r.c += ' unsure';
+      r.why += CAL.failed || !CAL.loaded ? ' — the holiday list did not load, so a holiday would not show here'
+        : ' — the holiday list does not cover this year';
+    }
+    return r;
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function tickClock() {
+    var d = istNow();
+    var el = document.getElementById('uikClock');
+    if (el) el.textContent = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()) + ':' + pad(d.getUTCSeconds()) + ' IST';
+    var st = document.getElementById('uikMkt');
+    if (st) {
+      var m = marketStatus();
+      st.textContent = m.s; st.className = 'uik-mkt ' + m.c; st.title = m.why;
+      st.setAttribute('aria-label', 'Market status: ' + m.s + '. ' + m.why);
+    }
+  }
+
+  /* ── data-health dot (/api/ops/health) ─────────────────────────────────── */
+  var HEALTH = { at: 0 };
+  function pollHealth() {
+    if (document.hidden) return;
+    fetch('/api/ops/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      HEALTH = { at: Date.now(), j: j }; paintDot();
+    }).catch(function (e) { HEALTH = { at: Date.now(), err: String(e && e.message || e) }; paintDot(); });
+  }
+  function paintDot() {
+    var el = document.getElementById('uikDot');
+    if (!el) return;
+    var c = 'off', t = 'Data health: not loaded yet';
+    if (HEALTH.err) { c = 'bad'; t = 'Data health: /api/ops/health unreachable (' + HEALTH.err + ')'; }
+    else if (HEALTH.j) {
+      var j = HEALTH.j, bad = (j.checks || []).filter(function (x) { return !x.ok; }).map(function (x) { return x.name; });
+      c = j.overall === 'OK' ? 'ok' : 'warn';
+      t = 'Data health: ' + (j.overall || '—') + ' — ' + (j.reason || '') + (j.dataFeed ? ' · feed ' + j.dataFeed.level : '')
+        + (bad.length ? ' · failing: ' + bad.join(', ') : '');
+    }
+    if (HEALTH.at && Date.now() - HEALTH.at > 120000) { c = 'off'; t += ' · last checked over 2 min ago'; }
+    el.className = 'uik-dot ' + c; el.title = t; el.setAttribute('aria-label', t);
+  }
+
+  /* ── symbol search ("/") — F&O stocks + indices from /api/chart/universe ─ */
+  var UNIVERSE = null, uniLoading = false, sel = -1;
+  function loadUniverse() {
+    if (UNIVERSE || uniLoading) return;
+    uniLoading = true;
+    fetch('/api/chart/universe', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      UNIVERSE = (j.indices || []).map(function (s) { return { s: s, k: 'INDEX' }; })
+        .concat((j.stocks || []).map(function (s) { return { s: s, k: 'F&O' }; }));
+      renderResults();
+    }).catch(function () { UNIVERSE = []; uniLoading = false; renderResults('Symbol list unavailable — type a symbol and press Enter'); });
+  }
+  /* Step 4: the search opens the shared chart drawer on this page instead of navigating away.
+     The option links keep their href, so Ctrl/middle-click still opens the full chart page. */
+  function openChart(sym) {
+    sym = String(sym || '').trim().toUpperCase();
+    if (!sym) return;
+    var inp = document.getElementById('uikQ');
+    if (inp) { inp.value = ''; inp.blur(); }
+    root.classList.remove('uik-search-open');
+    openChartDrawer(sym, '5', null, null, { source: 'search' }).catch(function () { /* fell back to the full page */ });
+  }
+  function matches(q) {
+    if (!UNIVERSE) return [];
+    q = q.trim().toUpperCase();
+    if (!q) return UNIVERSE.slice(0, 8);
+    var a = [], b = [];
+    for (var i = 0; i < UNIVERSE.length; i++) {
+      var u = UNIVERSE[i], at = u.s.indexOf(q);
+      if (at === 0) a.push(u); else if (at > 0) b.push(u);
+    }
+    return a.concat(b).slice(0, 12);
+  }
+  function renderResults(msg) {
+    var box = document.getElementById('uikRes'), inp = document.getElementById('uikQ');
+    if (!box || !inp) return;
+    if (document.activeElement !== inp) { box.hidden = true; inp.setAttribute('aria-expanded', 'false'); return; }
+    var list = matches(inp.value);
+    var h = '';
+    if (msg) h = '<div class="uik-res-msg">' + esc(msg) + '</div>';
+    else if (!UNIVERSE) h = '<div class="uik-res-msg">loading symbols…</div>';
+    else if (!list.length) h = '<div class="uik-res-msg">No match — Enter opens “' + esc(inp.value.toUpperCase()) + '” anyway</div>';
+    for (var i = 0; i < list.length; i++) {
+      h += '<a role="option" id="uikOpt' + i + '" class="uik-opt' + (i === sel ? ' on' : '') + '" aria-selected="' + (i === sel) + '" href="/chart-any.html?q='
+        + encodeURIComponent(list[i].s) + '"><b>' + esc(list[i].s) + '</b><small>' + list[i].k + '</small></a>';
+    }
+    box.innerHTML = h; box.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    if (sel >= 0) inp.setAttribute('aria-activedescendant', 'uikOpt' + sel); else inp.removeAttribute('aria-activedescendant');
+  }
+  function wireSearch() {
+    var inp = document.getElementById('uikQ');
+    if (!inp) return;
+    inp.addEventListener('focus', function () { loadUniverse(); sel = -1; renderResults(); });
+    inp.addEventListener('input', function () { sel = -1; renderResults(); });
+    inp.addEventListener('blur', function () { setTimeout(function () { renderResults(); }, 150); });
+    var box = document.getElementById('uikRes');
+    if (box) box.addEventListener('click', function (e) {
+      var a = e.target.closest('a.uik-opt');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+      e.preventDefault();
+      var b = a.querySelector('b'); openChart(b ? b.textContent : '');
+    });
+    inp.addEventListener('keydown', function (e) {
+      var list = matches(inp.value);
+      if (e.key === 'ArrowDown') { sel = Math.min(list.length - 1, sel + 1); renderResults(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { sel = Math.max(-1, sel - 1); renderResults(); e.preventDefault(); }
+      else if (e.key === 'Enter') { openChart(sel >= 0 && list[sel] ? list[sel].s : (list.length === 1 ? list[0].s : inp.value)); e.preventDefault(); }
+      else if (e.key === 'Escape') { inp.value = ''; inp.blur(); document.documentElement.classList.remove('uik-search-open'); }
+    });
+  }
+
+  /* ── markup ────────────────────────────────────────────────────────────── */
+  function tabLink(t, on, cls) {
+    if (!t.h) return '<span class="' + cls + ' off" aria-disabled="true" title="' + esc(t.t + ' — ' + t.off) + '">' + esc(t.t) + '</span>';
+    return '<a class="' + cls + (on ? ' on' : '') + '" href="' + t.h + '"' + (on ? ' aria-current="page"' : '')
+      + (t.key ? ' title="' + esc(t.t) + ' (g ' + t.key + ')" aria-keyshortcuts="g ' + t.key + '"' : '') + '>' + esc(t.t) + '</a>';
+  }
+  function build() {
+    var act = activeTab();
+    var bar = document.createElement('div');           // a div, not <header>: pages style the header element
+    bar.className = 'uik-top';
+    bar.id = 'uikTop';
+    bar.setAttribute('role', 'banner');
+    var tabs = '';
+    for (var i = 0; i < TABS.length; i++) tabs += tabLink(TABS[i], act === TABS[i], 'uik-tab');
+    bar.innerHTML = ''
+      + '<a class="uik-brand" href="/home.html" title="Antigravity Pro — home"><span class="uik-logo" aria-hidden="true">◆</span><span class="uik-name">ANTIGRAVITY</span></a>'
+      + '<div class="uik-tabs" role="navigation" aria-label="Main sections">' + tabs + '</div>'
+      + '<div class="uik-right">'
+      +   '<div class="uik-search" role="search">'
+      +     '<label for="uikQ" class="uik-sr">Search a symbol (F&amp;O stocks and indices)</label>'
+      +     '<input id="uikQ" type="search" placeholder="Symbol  /" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="uikRes" aria-keyshortcuts="/">'
+      +     '<div class="uik-res" id="uikRes" role="listbox" aria-label="Symbols" hidden></div>'
+      +   '</div>'
+      +   '<button type="button" class="uik-iconbtn uik-search-btn" id="uikSearchBtn" aria-label="Search a symbol" title="Search a symbol (/)">⌕</button>'
+      +   '<span class="uik-clock" id="uikClock" aria-label="Time in India">--:--:-- IST</span>'
+      +   '<span class="uik-mkt" id="uikMkt" role="status">—</span>'
+      +   '<span class="uik-dot off" id="uikDot" role="img" aria-label="Data health: not loaded yet" title="Data health: not loaded yet"></span>'
+      +   '<button type="button" class="uik-iconbtn uik-theme" id="uikTheme">◐</button>'
+      + '</div>';
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    /* bottom bar + More sheet — present in the DOM always, shown by CSS at ≤ 600 px */
+    var bb = document.createElement('div');
+    bb.className = 'uik-bottom'; bb.id = 'uikBottom'; bb.setAttribute('role', 'navigation'); bb.setAttribute('aria-label', 'Main sections (phone)');
+    var bh = '';
+    for (var b = 0; b < BOTTOM.length; b++) {
+      var t = tabById(BOTTOM[b]), on = act === t || (t.id === 'news' && act && act.id === 'radar') || (t.id === 'scan' && act && (act.id === 'mult' || act.id === 'rev'));
+      bh += '<a class="uik-bt' + (on ? ' on' : '') + '" href="' + t.h + '"' + (on ? ' aria-current="page"' : '') + '><i aria-hidden="true">' + t.i + '</i><span>' + esc(t.short || t.t) + '</span></a>';
+    }
+    bh += '<button type="button" class="uik-bt" id="uikMoreBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="uikMore"><i aria-hidden="true">☰</i><span>MORE</span></button>';
+    bb.innerHTML = bh;
+    document.body.insertBefore(bb, document.body.firstChild);
+
+    var sheet = document.createElement('div');
+    sheet.className = 'uik-sheet'; sheet.id = 'uikMore'; sheet.hidden = true;
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'More sections');
+    var sh = '<div class="uik-sheet-in"><div class="uik-sheet-hd"><b>More</b><button type="button" class="uik-iconbtn" id="uikMoreX" aria-label="Close">✕</button></div><div class="uik-sheet-list">';
+    for (var m = 0; m < TABS.length; m++) {
+      if (BOTTOM.indexOf(TABS[m].id) >= 0) continue;
+      sh += tabLink(TABS[m], act === TABS[m], 'uik-sl');
+    }
+    sh += '</div><div class="uik-sheet-ft"><button type="button" class="uik-iconbtn uik-theme" id="uikTheme2">◐</button><span class="uik-sheet-note">Rail ☰ (top-left) lists every page.</span></div></div>';
+    sheet.innerHTML = sh;
+    document.body.insertBefore(sheet, document.body.firstChild);
+
+    document.getElementById('uikMoreBtn').addEventListener('click', function () { openMore(true); });
+    document.getElementById('uikMoreX').addEventListener('click', function () { openMore(false); });
+    sheet.addEventListener('click', function (e) { if (e.target === sheet) openMore(false); });
+    var tb = document.querySelectorAll('.uik-theme');
+    for (var k = 0; k < tb.length; k++) tb[k].addEventListener('click', toggleTheme);
+    document.getElementById('uikSearchBtn').addEventListener('click', focusSearch);
+    wireSearch();
+    paintThemeButtons();
+  }
+
+  function openMore(on) {
+    var s = document.getElementById('uikMore'), b = document.getElementById('uikMoreBtn');
+    if (!s) return;
+    s.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if (on) { var f = s.querySelector('a,button'); if (f) f.focus(); } else b.focus();
+  }
+  function focusSearch() {
+    root.classList.add('uik-search-open');
+    var inp = document.getElementById('uikQ');
+    if (inp) inp.focus();
+  }
+
+  /* ── placement: beside the rail, above the ticker ─────────────────────── */
+  function place() {
+    var bar = document.getElementById('uikTop');
+    if (!bar) return;
+    var left = parseFloat(document.body.style.paddingLeft) || parseFloat(getComputedStyle(document.body).paddingLeft) || 0;
+    bar.style.left = left + 'px';
+    var mobile = window.matchMedia(MOBILE_Q).matches;
+    document.body.style.paddingBottom = mobile ? BOTTOM_H + 'px' : '';
+    root.style.setProperty('--uik-top-h', TOP_H + 'px');
+    root.style.setProperty('--uik-bottom-h', mobile ? BOTTOM_H + 'px' : '0px');
+    /* No ticker on this page (or not yet loaded): pad for the bar alone. When
+       the ticker runs it overwrites this with bar + strip. */
+    if (!window.__agTicker) document.body.style.paddingTop = TOP_H + 'px';
+  }
+  var placing = false;
+  function schedulePlace() {               // after rail.js's own resize handler has run
+    if (placing) return; placing = true;
+    requestAnimationFrame(function () { placing = false; place(); });
+  }
+
+  /* ── keyboard ──────────────────────────────────────────────────────────── */
+  var gAt = 0;
+  function typing(t) {
+    return t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+  }
+  function onKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { openMore(false); root.classList.remove('uik-search-open'); return; }
+    if (typing(e.target)) return;
+    if (e.key === '/') { e.preventDefault(); focusSearch(); return; }
+    if (e.key === 'g') { gAt = Date.now(); return; }
+    if (gAt && Date.now() - gAt < 1500) {
+      gAt = 0;
+      for (var i = 0; i < TABS.length; i++) if (TABS[i].key === e.key && TABS[i].h) { e.preventDefault(); location.href = TABS[i].h; return; }
+    }
+  }
+
+  /* fit.js re-measures on window resize and on body SIZE changes. A padding
+     change is neither: when the ticker (loaded later, asynchronously) pads the
+     body for bar + strip, the body's content box keeps its size, so fit.js kept
+     the cap it measured before — and the page scrolled by exactly the bar's
+     44 px (measured: iv-oi-ema.html 0 → 111 px, move-watch.html 0 → 85 px).
+     Announcing the offset change as a resize lets every listener re-measure. */
+  var lastPad = '';
+  function watchOffsets() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(function () {
+      var s = document.body.style, now = s.paddingTop + '|' + s.paddingLeft + '|' + s.paddingBottom;
+      if (now === lastPad) return;
+      lastPad = now;
+      requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); });
+    }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  /* Step 10 (docs/232): accessibility floor every shell page gets.
+     · a form field with no accessible name gets one from its own title / placeholder (or, for a select, the
+       words of its first option) — the text a sighted user already reads, nothing invented;
+     · a page with no <main> gets role="main" on its largest content block, so a screen reader can jump to it.
+     Runs at start, at load and once more after the page's own first render. Never overrides a page's own name. */
+  function a11yFloor() {
+    var f = document.querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])');
+    for (var i = 0; i < f.length; i++) {
+      var el = f[i];
+      if (el.closest('label') || (el.id && document.querySelector('label[for="' + el.id + '"]'))) continue;
+      var name = el.getAttribute('title') || el.getAttribute('placeholder') || (el.tagName === 'SELECT' && el.options.length ? 'Choose: ' + String(el.options[0].textContent || '').trim() : '') || (el.type === 'checkbox' && el.nextSibling && el.nextSibling.textContent ? el.nextSibling.textContent.trim() : '');
+      if (!name && el.type === 'date') name = 'Day';
+      if (!name) {                                  // the words printed next to the field (its row / cell label)
+        var host = el.parentElement;
+        for (var up = 0; host && up < 3 && !name; up++, host = host.parentElement) {
+          var t = '';
+          for (var n = host.firstChild; n; n = n.nextSibling) { if (n === el || (n.contains && n.contains(el))) break; t += ' ' + (n.textContent || ''); }
+          t = t.replace(/\s+/g, ' ').trim(); if (t) name = t;
+        }
+      }
+      if (name) el.setAttribute('aria-label', name.slice(0, 80));
+    }
+    if (!document.querySelector('main,[role=main]')) {
+      var best = null, area = 0, kids = document.body.children;
+      for (var k = 0; k < kids.length; k++) {
+        var c = kids[k];
+        if (/^(SCRIPT|STYLE|LINK|NOSCRIPT|TEMPLATE)$/.test(c.tagName) || /(^|\s)(uik-|agrail|agtk|uic-)/.test(c.className || '') || c.id === 'uikToasts') continue;
+        var r = c.getBoundingClientRect(), a = r.width * r.height;
+        if (a > area) { area = a; best = c; }
+      }
+      if (best && !best.getAttribute('role')) best.setAttribute('role', 'main');
+    }
+  }
+
+  function init() {
+    applyTheme();
+    a11yFloor();
+    window.addEventListener('load', function () { a11yFloor(); setTimeout(a11yFloor, 2500); });
+    build();
+    place();
+    watchOffsets();
+    /* The ticker may already be running (cached script): make it re-read the
+       header height. Otherwise it reads it on its own first layout. */
+    if (window.__agTicker) window.dispatchEvent(new Event('resize'));
+    setTimeout(place, 0);                  // rail.js sets its padding in the same tick
+    window.addEventListener('resize', schedulePlace);
+    document.addEventListener('keydown', onKey);
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: light)');
+      var follow = function () { if (!savedTheme()) applyTheme(); };
+      if (mq.addEventListener) mq.addEventListener('change', follow); else if (mq.addListener) mq.addListener(follow);
+    }
+    /* a page's own toggle (pop.html, greeks.html) flips data-theme itself — keep the button truthful */
+    if (window.MutationObserver) new MutationObserver(paintThemeButtons).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    tickClock(); setInterval(tickClock, 1000);
+    loadCalendar();
+    pollHealth(); setInterval(pollHealth, 30000);
+    /* Step 8: a hidden tab pauses every CSS animation (blinking dots, spinners) and polls nothing */
+    var hid = function () { root.classList.toggle('uik-hidden', !!document.hidden); };
+    hid();
+    document.addEventListener('visibilitychange', function () { hid(); if (!document.hidden) pollHealth(); });
+    /* Step 4 deep link: #chart=SYM&tf=5&at=…&layers=… re-opens the chart drawer on this page */
+    var fromHash = function () {
+      if (!/^#chart=/.test(location.hash)) return;
+      lazyScript('/js/ui-chart.js', function () { return !!window.UIChart; }).then(function () {
+        var a = window.UIChart.fromHash(location.hash);
+        var st = window.UIChart.state();
+        if (a && !(st.open && st.symbol === String(a.symbol).toUpperCase() && st.tf === a.tf && st.at === a.at)) window.UIChart.open(a.symbol, a.tf, a.at, a.layers, a.opts);
+      }).catch(function () { /* the page itself still works */ });
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

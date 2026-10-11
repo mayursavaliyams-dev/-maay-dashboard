@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="gu">
+<html lang="gu" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Move Watch · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <!--
   MOVE WATCH — which F&O stock may MOVE next session (docs/197).
   Data: GET /api/move-watch (board) and /api/move-watch/:sym (one stock), both from
@@ -45,9 +46,9 @@
   .kpi{ padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
   .kpi .l{ font-size:var(--fs-xs); color:var(--muted); }
   .kpi .v{ font-size:var(--fs-xl); font-weight:800; }
-  .kpi .s{ font-size:var(--fs-xs); color:var(--dim); }
+  .kpi .s{ font-size:var(--fs-xs); color:var(--muted); }
   .kpi.warn{ border-color:var(--red-line); background:var(--red-dim); }
-  .kpi.warn .v{ color:var(--red); }
+  .kpi.warn .v{ color:var(--down-text); } .kpi.warn .s{ color:var(--down-text); }
 
   /* upcoming results timeline */
   .strip{ padding:8px 12px; }
@@ -150,7 +151,7 @@
   </div>
   <div class="dr-body" id="drBody"><div class="empty">લોડ થાય છે…</div></div>
 </aside>
-<div class="wrap">
+<main class="wrap" id="main">
   <div class="hd">
     <h1>📡 મૂવ વોચ</h1>
     <span class="sub">કયા F&amp;O સ્ટોકમાં આગલા સેશનમાં <u>મોટી ચાલ આવી શકે</u> — ફક્ત 12 વર્ષમાં માપેલા સંકેતો · <u>દિશા નહીં</u></span>
@@ -199,11 +200,13 @@
     </div>
   </section>
   <div class="foot"><u>ચાલ આવવાની શક્યતા — દિશા નહીં.</u> 12 વર્ષમાં આવા સ્ટોકમાં ATM CE+PE ખરીદવાથી સરેરાશ નુકસાન (−2.4%, ખર્ચ પછી −6.4%; docs/193). સમાચાર ચાલની આગાહી નથી કરતા (187 માંથી 3). AmiBroker નું ખરીદ/વેચાણ માપેલું નથી — જેમ છે તેમ, તેની ઉંમર સાથે. Paper / શિક્ષણ માટે.</div>
-</div>
+</main>
 
 
 
 <script src="/js/links.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script>
 (function () {
   'use strict';
@@ -235,8 +238,9 @@
   function marketHours() { var n = istNow(); return n.dow > 0 && n.dow < 6 && n.min >= 555 && n.min <= 930; }
   function pollMs() { return marketHours() ? 30000 : 300000; }
   function tagGu(t) {
-    if (t.k === 'after-meeting') return '<span class="tag res" title="docs/193: 11.5 ગણી">રિઝલ્ટ ' + esc(gDate(t.date)) + ' → ચાલનો દિવસ</span>';
-    if (t.k === 'meeting-day') return '<span class="tag res" title="docs/193: 2.9 ગણી">રિઝલ્ટ મીટિંગ આ દિવસે</span>';
+    /* result days carry the shared EVENT badge (/js/ui-kit.js) — same words, same tooltip */
+    if (t.k === 'after-meeting') return UIKit.badge('event', 'રિઝલ્ટ ' + gDate(t.date) + ' → ચાલનો દિવસ', 'docs/193: 11.5 ગણી');
+    if (t.k === 'meeting-day') return UIKit.badge('event', 'રિઝલ્ટ મીટિંગ આ દિવસે', 'docs/193: 2.9 ગણી');
     if (t.k === 'iv90') return '<span class="tag iv">IV ' + fmt(t.v, 1) + ' · ટોચના 10%</span>';
     if (t.k === 'iv75') return '<span class="tag iv">IV ' + fmt(t.v, 1) + ' · ટોચના 25%</span>';
     if (t.k === 'oi') return '<span class="tag oi">OI +' + fmt(t.v, 0) + '%</span>';
@@ -305,6 +309,9 @@
     td('iv').innerHTML = '<div class="barw">' + barSvg('', 'var(--blue)', 56) + '<span class="num" data-v></span></div>';
     td('oi').innerHTML = '<div class="barw">' + barSvg('', 'var(--violet)', 56) + '<span class="num" data-v></span></div>';
     td('spot').className = 'num'; td('opt').className = 'num'; td('news').className = 'num';
+    /* Step 4 (docs/231): today's graph cell opens the shared chart drawer; the rest of the row opens the detail */
+    td('spark').title = 'Open the chart (5m candles, EMA, VWAP, OI walls)';
+    td('spark').addEventListener('click', function (e) { if (window.UIKit && UIKit.openChart) { e.stopPropagation(); UIKit.openChart(sym, '5', null, 'ema9,ema21,vwap,vol,markers,walls').catch(function () {}); } });
     tr.addEventListener('click', function () { openDetail(sym); });
     tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(sym); } });
     return tr;
@@ -335,7 +342,7 @@
       put(td('spark'), sparkSvg(r.spark, r.prevClose), (r.spark || []).length + ':' + (r.spark || []).slice(-1)[0], false);
       put(td('opt'), '<div class="two"><span>ATM ' + fmt(r.atm, 0) + '</span><span><span title="CE spread ' + fmt(r.spreadCe, 1) + '%">' + fmt(r.ce, 2) + '</span> / <span title="PE spread ' + fmt(r.spreadPe, 1) + '%">' + fmt(r.pe, 2) + '</span></span></div>',
         [r.atm, r.ce, r.pe].join('|'));
-      put(td('iv'), r.iv === null ? '<span class="dim" title="ATM spread &gt; 5% — stale ભાવ, IV ગણ્યો નથી">stale</span>' : fmt(r.iv, 1) + ' <span class="dim">· ' + r.ivPct + '%</span>', r.iv + '|' + r.ivPct);
+      put(td('iv'), r.iv === null ? UIKit.badge('stale', 'stale', 'ATM spread > 5% — stale ભાવ, IV ગણ્યો નથી') : fmt(r.iv, 1) + ' <span class="dim">· ' + r.ivPct + '%</span>', r.iv + '|' + r.ivPct);
       setBar(td('iv'), r.ivPct == null ? 0 : r.ivPct / 100);
       put(td('oi'), r.oiChgPct === null ? '—' : sgn(r.oiChgPct, 0), r.oiChgPct);
       setBar(td('oi'), r.oiChgPct == null ? 0 : Math.abs(r.oiChgPct) / 60);
@@ -355,7 +362,7 @@
     setText('kSession', gDate(b.session, true));
     setText('kSessionS', m.marketOpen ? '<span class="up">બજાર ખુલ્લું</span>' : 'બજાર બંધ');
     setText('kSnap', hm(m.snapshotAt));
-    setText('kSnapS', esc(gDate(m.optionSnapshotDay)) + (m.live ? ' · <span class="up">live</span>' : '') + ' · ' + (m.symbols || 0) + ' સ્ટોક · stale IV ' + (m.ivStaleExcluded || 0));
+    setText('kSnapS', esc(gDate(m.optionSnapshotDay)) + (m.live ? ' · ' + UIKit.badge('live', 'live') : '') + ' · ' + (m.symbols || 0) + ' સ્ટોક · stale IV ' + (m.ivStaleExcluded || 0));
     setText('kCand', String(b.candidates || 0));
     setText('kCandS', 'રિઝલ્ટ-જોડાયેલા ' + (m.meetings || 0) + ' · ભાવ સરખામણી ' + esc(gDate(m.prevCloseDay)) + ' ના બંધ સાથે');
     var ami = m.ami || {};
@@ -441,6 +448,19 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   $('drClose').addEventListener('click', closeDetail);
+  /* the detail's chart button opens the shared chart drawer (Ctrl/middle-click still opens the full page) */
+  $('drChart').addEventListener('click', function (e) {
+    if (!openSym || !(window.UIKit && UIKit.openChart) || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
+    e.preventDefault(); var s = openSym; closeDetail();
+    UIKit.openChart(s, '5', null, 'ema9,ema21,vwap,vol,markers,walls,premium').catch(function () {});
+  });
+  /* shared table helper (Step 7): sort by any header, sticky rank + stock, columns, filter, density, CSV, phone cards */
+  if (window.UIKit && UIKit.table) UIKit.table($('tb').closest('table'), {
+    key: 'move-watch', sort: 'dom', stick: 2, toolbar: document.querySelector('.main-hd'),
+    card: { title: ['સ્ટોક'], score: ['સ્કોર'], keys: ['ભાવ', 'IV', 'OI'] }
+  }).catch(function () {});
+  /* Step 9: "?" (definition + formula, English) on every column */
+  if (window.UIKit && UIKit.help) UIKit.help.headers($('tb').closest('table'), 'move-watch');
   $('scrim').addEventListener('click', closeDetail);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openSym) closeDetail(); });
 
@@ -541,7 +561,7 @@
       + '<div class="kv">'
       +   '<div><span class="l">ભાવ</span><span class="v num">' + fmt(r.spot, 2) + '</span> <span class="num ' + (r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : 'muted') + '">' + sgn(r.chgPct, 2) + '</span></div>'
       +   '<div><span class="l">ATM · CE / PE</span><span class="v num">' + fmt(r.atm, 0) + '</span> <span class="num">' + fmt(r.ce, 2) + ' / ' + fmt(r.pe, 2) + '</span></div>'
-      +   '<div><span class="l">IV · ક્રમ</span><span class="v num">' + (r.iv == null ? 'stale' : fmt(r.iv, 1)) + '</span> <span class="num muted">' + (r.ivPct == null ? '' : r.ivPct + '%') + '</span></div>'
+      +   '<div><span class="l">IV · ક્રમ</span><span class="v num">' + (r.iv == null ? UIKit.badge('stale', 'stale') : fmt(r.iv, 1)) + '</span> <span class="num muted">' + (r.ivPct == null ? '' : r.ivPct + '%') + '</span></div>'
       +   '<div><span class="l">OI ફેરફાર · spread</span><span class="v num">' + sgn(r.oiChgPct, 0) + '</span> <span class="num muted">' + fmt(r.spreadCe, 1) + '/' + fmt(r.spreadPe, 1) + '%</span></div>'
       + '</div>'
       + '<div class="sec"><h3>આજનો સ્ટોક ભાવ (દરેક sweep, ' + ser.length + ' વાર) · ' + esc(gDate(d.optionSnapshotDay)) + '</h3>' + lineChart(charts[0].series, charts[0]) + '</div>'
@@ -576,7 +596,6 @@
   load();
 })();
 </script>
-<script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

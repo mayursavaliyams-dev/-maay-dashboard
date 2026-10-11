@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Option Chains — all F&amp;O stocks | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <!--
     ALL 210 F&O STOCKS, ONE ROW EACH (docs/169, docs/170).
 
@@ -38,7 +39,7 @@
     .sub{color:var(--muted);font-size:.86rem;margin-top:4px;max-width:92ch;line-height:1.5}
     .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
     input,select,button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:inherit;font-size:.84rem}
-    button{font-weight:900;cursor:pointer;border-color:rgba(91,156,255,.35)}
+    button{font-weight:900;cursor:pointer;border-color:color-mix(in srgb, var(--blue) 35%, transparent)}
     button.on{background:var(--panel)}
     .chips{display:flex;gap:6px;flex-wrap:wrap}
     .chip{font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted)}
@@ -51,17 +52,17 @@
     th .h{border-bottom:1px dotted rgba(170,181,196,.5)}
     th.l,td.l{text-align:left}
     tbody tr{cursor:pointer}
-    tbody tr:hover{background:rgba(91,156,255,.07)}
+    tbody tr:hover{background:color-mix(in srgb, var(--blue) 7%, transparent)}
     tr.NOT_SWEPT td,tr.FAILED td{color:var(--muted)}
     tr.STALE td.age{color:var(--warn);font-weight:900}
     td.sym{font-weight:900;color:var(--text)}
-    td.big{background:rgba(255,194,75,.12);font-weight:900}
+    td.big{background:var(--amber-dim);font-weight:900}
     .fb{color:var(--gain);font-weight:900}
     .fs{color:var(--loss);font-weight:900}
-    .chip.fb{border-color:rgba(38,208,160,.35)}
+    .chip.fb{border-color:color-mix(in srgb, var(--green) 35%, transparent)}
     .tag{font-size:.68rem;font-weight:900;margin-left:5px;border-radius:4px;padding:0 4px}
-    .ban{color:var(--loss);background:rgba(255,84,112,.12)}
-    .mt{color:var(--warn);background:rgba(255,194,75,.12)}
+    .ban{color:var(--loss);background:color-mix(in srgb, var(--red) 12%, transparent)}
+    .mt{color:var(--warn);background:var(--amber-dim)}
     .up{color:var(--gain)}.dn{color:var(--loss)}.mu{color:var(--muted)}
     .legend{color:var(--muted);font-size:.8rem;line-height:1.6;padding:9px 11px}
     .legend b{color:var(--text)}
@@ -81,7 +82,7 @@
     .dhd h2{margin:0;font-size:1.05rem}
     .dbody{padding:8px 12px 14px;overflow:auto;min-height:0;flex:1 1 auto}
     .chain td.k{text-align:center;font-weight:900;background:var(--panel2)}
-    .chain tr.atm td{background:rgba(91,156,255,.12)}
+    .chain tr.atm td{background:color-mix(in srgb, var(--blue) 12%, transparent)}
     .chain th{cursor:default}
     /* table + news side by side inside the ONE fit region; each pane scrolls itself */
     .split[data-fit]{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:10px;overflow:hidden !important}
@@ -100,16 +101,16 @@
     .nhd .mu{font-size:.74rem;line-height:1.45;margin-top:3px}
     .nsrc{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
     .nsrc span{font-size:.68rem;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
-    .nsrc span.bad{color:var(--warn);border-color:rgba(255,194,75,.35)}
+    .nsrc span.bad{color:var(--warn);border-color:color-mix(in srgb, var(--amber) 35%, transparent)}
     .ni{padding:8px 11px;border-bottom:1px solid var(--line);font-size:.8rem;line-height:1.4}
     .ni .t{font-weight:800;color:var(--text)}
     .ni a{color:var(--blue);text-decoration:none}
     .ni .m{color:var(--muted);font-size:.72rem;margin-top:2px}
     .badge{font-size:.64rem;font-weight:900;border-radius:4px;padding:0 5px;margin-right:4px;white-space:nowrap}
-    .b-off{color:var(--gain);background:rgba(38,208,160,.13)}
+    .b-off{color:var(--gain);background:color-mix(in srgb, var(--green) 13%, transparent)}
     .b-med{color:var(--text);background:var(--panel2)}
-    .b-bad{color:var(--loss);background:rgba(255,84,112,.14)}
-    .b-bef{color:var(--warn);background:rgba(255,194,75,.13)}
+    .b-bad{color:var(--loss);background:color-mix(in srgb, var(--red) 14%, transparent)}
+    .b-bef{color:var(--warn);background:color-mix(in srgb, var(--amber) 13%, transparent)}
     .b-aft{color:var(--muted);background:rgba(170,181,196,.12)}
     .vote{float:right;display:inline-flex;gap:3px;margin-left:6px}
     .vote button{padding:0 5px;font-size:.72rem;line-height:1.5;border-radius:5px}
@@ -941,6 +942,7 @@
   schedule();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

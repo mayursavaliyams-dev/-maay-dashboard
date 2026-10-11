@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Strategy Builder — Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <style>
 /* ═══════════════════════════════════════════════════════════════════════════
    DESIGN SYSTEM — defined once, used everywhere.
@@ -24,7 +25,7 @@
  
   
   /* OI weight fill — deliberately weaker than the text it sits behind */
-  --oi-ce:rgba(0,230,118,.20); --oi-pe:rgba(255,84,112,.20);
+  --oi-ce:rgba(0,230,118,.20); --oi-pe:color-mix(in srgb, var(--red) 20%, transparent);
   --grid:rgba(255,255,255,.07);
   /* type scale */
  --fs-sm:.875rem; --fs-base:1rem; --fs-lg:1.25rem; --fs-xl:1.75rem;
@@ -1110,5 +1111,6 @@ tr.leg-new{animation:legIn .45s ease-out;}
   setInterval(loadChain, 15000);
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

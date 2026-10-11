@@ -26,10 +26,11 @@
   var TAB = 'stocks', TABLE = null, BOARD = {}, SORT = { k: null, dir: -1 }, LOADED_AT = 0;
 
   /* ── the main table: spec §5 columns, in order ─────────────────────────── */
-  function chip(side) { var c = side === 'CALL' ? 'call' : side === 'PUT' ? 'put' : 'wait'; return '<span class="chip ' + c + '">' + esc(side) + '</span>'; }
+  /* trust chips come from the shared kit (/js/ui-kit.js, docs/230) — same words, same meaning */
+  function chip(side) { return UIKit.sideChip(side); }
   function scoreCell(r) {
-    var s = r.score, c = s.shown >= 8 ? 'hi' : s.shown >= 5 ? 'mid' : 'lo';
-    return '<span class="score ' + c + '" title="' + esc(s.parts.map(function (p) { return p.key + ' ' + (p.has ? (p.points > 0 ? '+' : '') + p.points : '—'); }).join(' · ')) + '">' + s.shown + '/10 ' + esc(s.sign) + '</span>';
+    var s = r.score;
+    return UIKit.scoreChip(s.shown, 10, s.sign, s.parts.map(function (p) { return p.key + ' ' + (p.has ? (p.points > 0 ? '+' : '') + p.points : '—'); }).join(' · '));
   }
   function potCell(r) { var p = r.potential && r.potential.atm; if (!p) return '—'; return (ok(p.px1) ? f(p.px1, 2) + 'X' : '—') + ' <span class="mut">/ ' + (ok(p.px2) ? f(p.px2, 2) + 'X' : '—') + '</span>'; }
   function probCell(r) {
@@ -41,7 +42,10 @@
   function plan(r) { return r.legs.atm.plan || {}; }
   function flags(r) {
     return (r.flags || []).map(function (x) {
-      var c = /CANDIDATE|candidate/.test(x) ? 'info' : /LOTTERY|IV TOO HIGH|NEWS AGAINST|CAPITAL/.test(x) ? 'warn' : /STALE/.test(x) ? 'fail' : '';
+      /* the trust states get the shared badge (text unchanged); other flags stay page chips */
+      var k = /^LOTTERY/.test(x) ? 'lottery' : /^NEWS AGAINST/.test(x) ? 'news_against' : /^CAPITAL TOO LOW/.test(x) ? 'capital_low' : /^STALE/.test(x) ? 'stale' : null;
+      if (k) return UIKit.badge(k, x);
+      var c = /CANDIDATE|candidate/.test(x) ? 'info' : /IV TOO HIGH|CAPITAL/.test(x) ? 'warn' : '';
       return '<span class="chip ' + c + '">' + esc(x) + '</span>';
     }).join('');
   }
@@ -59,7 +63,7 @@
     ['IV Now', function (r) { return r.iv.now; }, function (r) { return '<span title="' + esc(r.iv.src || '') + '">' + f(r.iv.now) + '</span>'; }, ''],
     ['IV Δ Open', function (r) { return r.iv.dOpen; }, function (r) { return '<span class="' + cls(r.iv.dOpen) + '">' + sg(r.iv.dOpen) + '</span>'; }, ''],
     ['IV vs 7D', function (r) { return r.iv.vs7; }, function (r) { return '<span class="' + cls(r.iv.vs7) + '" title="7-day avg ' + f(r.iv.avg7) + '">' + sg(r.iv.vs7) + '</span>'; }, ''],
-    ['IV %ile', function (r) { return r.iv.pct; }, function (r) { return ok(r.iv.pct) ? f(r.iv.pct, 0) : '<span class="mut" title="' + esc(r.iv.history || '') + '">short</span>'; }, ''],
+    ['IV %ile', function (r) { return r.iv.pct; }, function (r) { return ok(r.iv.pct) ? f(r.iv.pct, 0) : '<span class="mut" title="IV history short' + (ok(r.iv.pctMinDays) ? ' (needs ' + r.iv.pctMinDays + ' days, has ' + (ok(r.iv.pctDays) ? r.iv.pctDays : 0) + ')' : '') + '. ' + esc(r.iv.history || '') + '">short' + (ok(r.iv.pctMinDays) ? ' ' + (ok(r.iv.pctDays) ? r.iv.pctDays : 0) + '/' + r.iv.pctMinDays + 'd' : '') + '</span>'; }, ''],
     ['OI Buildup', function (r) { return r.oi.buildup; }, function (r) { return '<span title="' + esc(r.oi.window || '') + '">' + esc(r.oi.buildup ? r.oi.buildup.split(' (')[0] : '—') + '</span>'; }, 'l'],
     ['OI Δ 15m', function (r) { return r.oi.d15Pct; }, function (r) { return '<span class="' + cls(r.oi.d15Pct) + '">' + sg(r.oi.d15Pct) + (ok(r.oi.d15Pct) ? '%' : '') + '</span>'; }, ''],
     ['PCR', function (r) { return r.oi.pcr; }, function (r) { return f(r.oi.pcr); }, ''],
@@ -79,7 +83,7 @@
     ['ATM/OTM1 Premium', function (r) { return r.legs.atm.premium; }, legPrem, ''],
     ['Lot', function (r) { return r.lot; }, function (r) { return '<span title="' + esc(r.lotSrc || '') + '">' + (ok(r.lot) ? r.lot : '—') + '</span>'; }, ''],
     ['1-Lot ₹', function (r) { return plan(r).oneLot; }, function (r) { return inr(plan(r).oneLot); }, ''],
-    ['Lots', function (r) { return plan(r).lots; }, function (r) { var p = plan(r); return p.capitalTooLow ? '<span class="chip warn">CAPITAL TOO LOW</span>' : (ok(p.lots) ? p.lots : '—'); }, ''],
+    ['Lots', function (r) { return plan(r).lots; }, function (r) { var p = plan(r); return p.capitalTooLow ? UIKit.badge('capital_low') : (ok(p.lots) ? p.lots : '—'); }, ''],
     ['SL/Target', function (r) { return plan(r).sl; }, function (r) { var p = plan(r); return f(p.sl) + ' / ' + f(p.target); }, ''],
     ['Loss/Profit ₹', function (r) { return plan(r).profitRs; }, function (r) { var p = plan(r); return '<span class="dn">' + inr(p.lossRs) + '</span> / <span class="up">' + inr(p.profitRs) + '</span>'; }, ''],
     ['News ±', function (r) { return r.news ? r.news.score : null; }, function (r) { return r.news ? '<span class="' + (r.news.sign > 0 ? 'up' : r.news.sign < 0 ? 'dn' : 'mut') + '" title="' + esc(r.news.title || '') + '">' + f(r.news.score, 1) + ' ' + (r.news.sign > 0 ? '+' : r.news.sign < 0 ? '−' : '') + '</span>' : '—'; }, ''],
@@ -136,7 +140,8 @@
     head(COLS.map(function (c) { return c[0]; }));
     var rows = filterRows(TABLE.rows.filter(function (r) { return r.kind === kind; }));
     rows = sortRows(rows, SORT.k !== null && COLS[SORT.k] ? COLS[SORT.k][1] : function () { return 0; });
-    if (!rows.length) { $('tb').innerHTML = '<tr><td class="l mut" colspan="' + COLS.length + '">no rows for these filters</td></tr>'; return; }
+    /* Step 9: an empty table says why (market closed / filters), not just "no rows" */
+    if (!rows.length) { $('tb').innerHTML = '<tr><td class="l mut" colspan="' + COLS.length + '">' + (window.UIKit && UIKit.empty ? (TABLE.rows && TABLE.rows.length ? UIKit.empty('no_rows', 'No row passes these filters — ' + TABLE.rows.length + ' rows before filtering. Clear a filter.') : TABLE.market && !TABLE.market.open ? UIKit.empty('closed', TABLE.market.note || '') : UIKit.empty('no_rows', 'The scanner has not built a row yet today (first rows after the first 5-minute candle).')) : 'no rows for these filters') + '</td></tr>'; return; }
     $('tb').innerHTML = rows.map(function (r) {
       return '<tr class="' + (r.stale ? 'stale' : '') + '" data-s="' + esc(r.symbol) + '" title="' + esc(r.side === 'WAIT' ? 'WAIT — ' + (r.waitReasons || []).slice(0, 4).join(' · ') : r.exitPlan || '') + '">' +
         COLS.map(function (c) { return '<td class="' + (c[3] || '') + '"' + (c[4] ? ' data-a="' + c[4] + '"' : '') + '>' + c[2](r) + '</td>'; }).join('') + '</tr>';
@@ -175,9 +180,9 @@
         return [esc(r.time), esc(r.sym) + ' <span class="chip ' + (r.kind === 'INDEX' ? 'info' : '') + '">' + esc(r.kind || '') + '</span>', '<span class="' + (r.type === 'TOP' ? 'dn' : 'up') + '">' + esc(r.type) + '</span>', esc(r.score),
           esc((r.signalsHit || []).join(' ')), f(r.price), f(r.vwapDistAtr), r.rsiDiv === null || r.rsiDiv === undefined ? '—' : (r.rsiDiv ? '✓' : '✗'), r.oiWall === null || r.oiWall === undefined ? '—' : (r.oiWall ? '✓' : '✗'),
           r.mismatch === null || r.mismatch === undefined ? '—' : esc(String(r.mismatch)), '<span class="why" title="' + esc(r.success && r.success.src || '') + '">' + sx(r.success) + '</span>',
-          '<span class="chip ' + (r.side === 'NO SIDE' || r.side === 'WAIT' ? 'wait' : r.side === 'PUT' ? 'put' : 'call') + '" title="engine: ' + esc(r.engineSide || '') + '">' + esc(r.side) + '</span>',
+          UIKit.sideChip(r.side, 'engine: ' + (r.engineSide || '')),
           f(p.ATM) + ' / ' + f(p.OTM1) + (p.src ? ' <span class="mut">' + esc(p.src) + '</span>' : ''), esc(r.lots == null ? '—' : r.lots), r.slTarget ? f(r.slTarget.sl) + ' / ' + f(r.slTarget.target) : '—', esc((r.flags || []).join(' '))];
-      }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(l.symbol, l.tf, l.at); });
+      }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(l.symbol, l.tf, l.at, { kind: 'reversal', text: 'REVERSAL ' + (r.type || '') + ' ' + (r.score || ''), dir: r.type === 'TOP' ? 'down' : 'up' }); });
       $('tb').insertAdjacentHTML('afterbegin', '<tr><td colspan="16" class="l"><div class="ag-box lottery"><h3>Reversal engine (Phase 1E) — ' + esc(d.day || '') + (d.fellBackFrom ? ' (no rows yet for ' + esc(d.fellBackFrom) + ')' : '') + '</h3>' + esc(d.verdictText || '') + (d.rule ? '<br><b>' + esc(d.rule) + '</b>' : '') + '</div></td></tr>');
       $('note').textContent = d.definitions ? [d.definitions.stock, d.definitions.option, d.definitions.nRule].join(' ') : 'Rows from reversal-engine.js (Phase 1E).'; return;
     }
@@ -189,20 +194,20 @@
           r.milestone ? '<span class="chip warn">' + esc(r.milestone) + '</span>' : '—', ok(r.minutesTaken) ? r.minutesTaken + ' min' : '—', '<span title="' + esc(r.deltaSrc || '') + '">' + f(r.delta) + '</span>', f(r.iv, 1),
           ok(r.oiChg) ? '<span class="' + cls(r.oiChg) + '" title="' + esc(r.oiChgSrc) + '">' + sg(r.oiChg, 0) + '</span>' : '—', f(r.volX, 1),
           r.potential && ok(r.potential.px1) ? f(r.potential.px1) + 'X <span class="mut">p≈' + f(r.potential.prob) + '</span>' : '—', '<span class="why" title="' + esc(r.reason || '') + '">' + esc(r.reason || '—') + '</span>'];
-      }, function (r) { var l = linkTo(r.chart); if (l) openChart(l.symbol, l.tf, l.at); });
+      }, function (r) { var l = linkTo(r.chart); if (l) openChart(l.symbol, l.tf, l.at, { kind: 'milestone', text: (r.milestone || 'multiple') + ' ' + (r.contract || '') }); });
       $('note').textContent = d.note || ''; return;
     }
     if (name === 'mismatch') {
       genericTable(['Time', 'Underlying', 'Type', 'Title', 'Favours', 'Detail', 'Tag'], d.rows, function (r) {
         return [esc(r.time), esc(r.underlying || '—'), esc(r.type), esc(r.title), r.favours ? chip(r.favours) : '<span class="mut">NONE</span>', '<span class="why" title="' + esc(r.detail || '') + '">' + esc(r.detail || '—') + '</span>', esc(r.tag || '')];
-      }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(String(l.symbol).toUpperCase(), [3, 5, 15].indexOf(l.tf) >= 0 ? l.tf : 5, l.at); });
+      }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(String(l.symbol).toUpperCase(), [3, 5, 15].indexOf(l.tf) >= 0 ? l.tf : 5, l.at, { kind: 'mismatch', text: 'MISMATCH ' + (r.title || '') }); });
       $('note').textContent = d.source || ''; return;
     }
     if (name === 'writing') {
       genericTable(['Time', 'Underlying', 'Strike', 'CE/PE', 'Class', 'OI Now', 'OI Δ 15m', 'OI Δ Day', 'Premium Δ %', 'Strength', 'Distance from spot %', 'Meaning'], d.rows, function (r) {
         return [esc(r.time) + ' <span class="mut">' + r.tf + 'm</span>', esc(r.underlying) + ' <span class="chip">' + esc(r.src) + '</span>', esc(r.strike), esc(r.side), '<span class="chip">' + esc(r.type) + '</span>',
           ok(r.oiNow) ? Math.round(r.oiNow).toLocaleString('en-IN') : '—', sg(r.oiChg15, 0), sg(r.oiChgDay, 0), sg(r.dPpct), ok(r.strength) ? r.strength : '—', sg(r.distPct), esc(r.meaning || '')];
-      }, function (r) { openChart(r.underlying, [3, 5, 15].indexOf(r.tf) >= 0 ? r.tf : 5, Math.floor((r.t) / 1000)); });
+      }, function (r) { openChart(r.underlying, [3, 5, 15].indexOf(r.tf) >= 0 ? r.tf : 5, Math.floor((r.t) / 1000), { kind: 'writing', text: (r.type || '') + ' ' + (r.strike || '') + ' ' + (r.side || '') }); });
       $('note').textContent = (d.note || '') + ' OI in contracts (OI ÷ lot).'; return;
     }
     if (name === 'lottery') {
@@ -211,7 +216,7 @@
       var row = function (r) {
         var m = r.measured || {}, c = r.capital || {};
         return '<tr data-c="' + esc(r.chart) + '" style="cursor:pointer"><td class="l">' + esc(r.contract) + '</td><td class="l">' + esc(r.underlying) + '</td><td>' + esc(r.expiry) + '</td><td>' + (ok(r.daysLeft) ? r.daysLeft : '—') + '</td><td>' + f(r.premium) + '</td><td>' + f(r.iv, 1) + '</td><td><b>' + f(r.px1, 1) + 'X</b> / ' + f(r.px2, 1) + 'X</td><td>' + f(r.prob) + ' <span class="mut">approx</span></td><td>' +
-          (m.measured ? f(100 * (r.bucket === 'LOTTERY' ? m.p25 : r.bucket === '5X' ? m.p5 : m.p2), 1) + '% <span class="mut">n=' + m.n + '</span>' : '<span class="mut" title="' + esc(m.reason || '') + '">not enough data</span>') + '</td><td>' + (c.capitalTooLow ? '<span class="chip warn">CAPITAL TOO LOW</span>' : ok(c.lots) ? c.lots : '—') + '</td><td>' + inr(c.zeroRiskRs) + '</td><td>' +
+          (m.measured ? f(100 * (r.bucket === 'LOTTERY' ? m.p25 : r.bucket === '5X' ? m.p5 : m.p2), 1) + '% <span class="mut">n=' + m.n + '</span>' : '<span class="mut" title="' + esc(m.reason || '') + '">not enough data</span>') + '</td><td>' + (c.capitalTooLow ? UIKit.badge('capital_low') : ok(c.lots) ? c.lots : '—') + '</td><td>' + inr(c.zeroRiskRs) + '</td><td>' +
           (c.profitAt ? Object.keys(c.profitAt).map(function (k) { return inr(c.profitAt[k]); }).join(' / ') : '—') + '</td><td>' + (r.bucket === 'LOTTERY' ? '<span class="chip warn">NO SIDE</span>' : '<span class="chip info">' + esc(r.bucketLabel) + '</span>') + '</td></tr>';
       };
       $('tb').innerHTML = '<tr><td colspan="13" class="l"><div class="ag-box lottery"><h3>LOTTERY — very low probability</h3>' + esc(d.rule || '') + ' ' + rowsL.length + ' contract(s).</div></td></tr>' +
@@ -226,7 +231,7 @@
       genericTable(['Time', 'Priority', 'Tag', 'Title', 'Subject', 'Message'], rows, function (r) {
         var subj = r.contract ? r.contract.sym + ' ' + (r.contract.strike || '') + ' ' + (r.contract.type || '') : (r.subject || '');
         return [esc(r.hm), '<span class="chip ' + (r.priority === 'P1' ? 'warn' : 'info') + '">' + esc(r.priority) + '</span>', esc(r.tag || ''), esc(r.title), esc(subj), '<span class="why" title="' + esc(r.text || '') + '">' + esc((r.text || '').split('\n')[1] || '') + '</span>'];
-      }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(String(l.symbol).toUpperCase(), [3, 5, 15].indexOf(l.tf) >= 0 ? l.tf : 5, l.at); });
+      }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(String(l.symbol).toUpperCase(), [3, 5, 15].indexOf(l.tf) >= 0 ? l.tf : 5, l.at, { kind: 'alert', text: (r.priority || '') + ' ' + (r.title || '') }); });
       $('note').innerHTML = 'Alerts from alerts-engine (the same feed as <a href="/alerts.html">alerts.html</a> — settings, mute and the day summary are there).'; return;
     }
     if (name === 'settings') {
@@ -273,7 +278,26 @@
       timeScale: { borderColor: 'rgba(148,163,184,.2)', timeVisible: true, secondsVisible: false, visible: !hideTime, tickMarkFormatter: function (t, type) { return type < 3 ? new Date((t + IST) * 1000).toISOString().slice(5, 10) : istHM(t); } } };
   }
   function destroy() { try { if (CH.main) CH.main.remove(); if (CH.prem) CH.prem.remove(); } catch (e) { /* gone */ } CH.main = CH.prem = null; CH.s = {}; }
-  function openChart(sym, tf, at) {
+  /* Step 4 (docs/231): every click path opens the ONE shared chart drawer (UIKit.openChart), with this
+     page's row detail as its side panel and the row's own event as a marker. The page's deep link
+     ?symbol=&tf=&at= keeps working. The old modal (#modal, ids kept) is the fallback when the kit is absent. */
+  var LAYERS = ['ema9', 'ema21', 'vwap', 'vol', 'markers', 'walls', 'writing', 'premium'];
+  function openChart(sym, tf, at, mark) {
+    if (!sym) return;
+    if (!(window.UIKit && UIKit.openChart)) return legacyOpen(sym, tf, at);
+    var S = String(sym).toUpperCase(), T = [3, 5, 15].indexOf(Number(tf)) >= 0 ? Number(tf) : 5, A = ok(at) ? Number(at) : null;
+    var q = new URLSearchParams(location.search); q.set('symbol', S); q.set('tf', T); if (A) q.set('at', A); else q.delete('at');
+    history.replaceState(null, '', location.pathname + '?' + q.toString());
+    UIKit.openChart(S, String(T), A, LAYERS, {
+      sideHtml: sideHtml(S), source: 'iv-oi-ema',
+      markers: mark && A ? [{ t: A, kind: mark.kind, text: mark.text, dir: mark.dir || null }] : [],
+      onClose: function () {
+        var p = new URLSearchParams(location.search); p.delete('symbol'); p.delete('tf'); p.delete('at');
+        history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
+      }
+    }).catch(function () { /* the kit fell back to the full chart page */ });
+  }
+  function legacyOpen(sym, tf, at) {
     if (!sym) return;
     CH.sym = String(sym).toUpperCase(); CH.tf = [3, 5, 15].indexOf(Number(tf)) >= 0 ? Number(tf) : 5; CH.at = ok(at) ? Number(at) : null;
     $('modal').classList.add('on');
@@ -340,9 +364,10 @@
     if (!S || !S.bars || !S.bars.length) $('mInfo').innerHTML += '<br><span class="mut">premium pane: no recorded minutes for the ATM ' + leg + '</span>';
   }
   function kv(a) { return '<div class="kv">' + a.map(function (x) { return '<b>' + esc(x[0]) + '</b><span>' + x[1] + '</span>'; }).join('') + '</div>'; }
-  function sideFor(sym) {
+  function sideFor(sym) { $('mSide').innerHTML = sideHtml(sym); }
+  function sideHtml(sym) {
     var r = TABLE && TABLE.rows.find(function (x) { return x.symbol === sym; });
-    if (!r) { $('mSide').innerHTML = '<span class="mut">This symbol is not in the table (board row or index without a scanner row).</span>'; return; }
+    if (!r) return '<span class="mut">This symbol is not in the table (board row or index without a scanner row).</span>';
     var h = '<div class="sec">' + chip(r.side) + ' score ' + r.score.shown + '/10 ' + esc(r.score.sign) + ' · raw ' + r.score.raw + '/' + r.score.rawMax + '</div>';
     if (r.side === 'WAIT') h += '<div class="mut">' + (r.waitReasons || []).map(esc).join('<br>') + '</div>'; else h += '<div>' + esc(r.exitPlan || '') + '</div>';
     h += '<div class="sec">Gates</div><div class="gl">' + r.gates.map(function (g) { return '<span class="chip ' + (g.status === 'PASS' ? 'pass' : 'fail') + '">' + g.status + '</span><span><b>' + esc(g.label) + '</b> — ' + esc(g.reason) + '</span>'; }).join('') + '</div>';
@@ -351,7 +376,7 @@
       var g = r.legs[k], p = r.potential[k] || {}, m = p.measured || {}, pl = g.plan || {};
       h += '<div class="sec">' + k.toUpperCase() + ' ' + esc(g.strike) + ' ' + esc(g.type) + ' <span class="mut">' + esc((g.src || []).join(' + ')) + '</span></div>' + kv([
         ['Premium', f(g.premium) + ' (bid ' + f(g.bid) + ' / ask ' + f(g.ask) + ', spread ' + f(g.spreadPct, 1) + '%)'], ['IV / delta', f(g.iv, 1) + ' / ' + f(g.delta, 3) + ' <span class="mut">' + esc(g.deltaSrc || '') + '</span>'],
-        ['Lot · 1 lot', (ok(g.lot) ? g.lot : '—') + ' · ' + inr(pl.oneLot)], ['Lots for capital', pl.capitalTooLow ? '<span class="chip warn">CAPITAL TOO LOW</span>' : (ok(pl.lots) ? pl.lots : '—')],
+        ['Lot · 1 lot', (ok(g.lot) ? g.lot : '—') + ' · ' + inr(pl.oneLot)], ['Lots for capital', pl.capitalTooLow ? UIKit.badge('capital_low') : (ok(pl.lots) ? pl.lots : '—')],
         ['SL / book / target', f(pl.sl) + ' / ' + f(pl.book) + ' / ' + f(pl.target)], ['Loss / profit ₹', inr(pl.lossRs) + ' / ' + inr(pl.profitRs) + ' <span class="mut">net, estimate</span>'],
         ['Potential X', (ok(p.px1) ? f(p.px1) + 'X' : '—') + ' at 1× · ' + (ok(p.px2) ? f(p.px2) + 'X' : '—') + ' at 2× exp move'], ['Prob', f(p.prob) + ' <span class="mut">approx |delta|</span>'],
         ['Measured', m.measured ? 'P(2X) ' + f(100 * m.p2, 1) + '% · P(5X) ' + f(100 * m.p5, 1) + '% · P(25X) ' + f(100 * m.p25, 1) + '% (n=' + m.n + ')' : '<span class="mut">' + esc(m.reason || 'not enough data') + '</span>'],
@@ -362,9 +387,9 @@
     h += '<div class="sec">7-point IV check</div><div class="gl">' + (r.ivCheck || []).map(function (p) { return '<span>' + p.n + '</span><span><b>' + esc(p.item) + '</b>: ' + esc(p.value) + (p.why ? ' <span class="mut">' + esc(p.why) + '</span>' : '') + '</span>'; }).join('') + '</div>';
     h += '<div class="sec">Writing link (1D)</div><div class="mut">' + esc(r.writingLink.why || '—') + ' · ' + esc(r.writingLink.coveringWhy || '—') + '</div>';
     h += '<div class="sec">Exit plan</div><div>' + esc(r.exitPlan || 'shown on CALL / PUT rows only') + '</div>';
-    $('mSide').innerHTML = h;
+    return h;
   }
-  [].forEach.call(document.querySelectorAll('#mTf button'), function (b) { b.onclick = function () { openChart(CH.sym, Number(b.dataset.v), CH.at); }; });
+  [].forEach.call(document.querySelectorAll('#mTf button'), function (b) { b.onclick = function () { legacyOpen(CH.sym, Number(b.dataset.v), CH.at); }; });
   ['mVwap', 'mWalls', 'mWrite', 'mLeg'].forEach(function (id) { $(id).addEventListener('change', draw); });
   $('mClose').onclick = closeChart;
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeChart(); });
@@ -372,22 +397,33 @@
   window.addEventListener('resize', function () { if (CH.main) { try { CH.main.applyOptions({ width: $('chMain').clientWidth, height: $('chMain').clientHeight }); CH.prem.applyOptions({ width: $('chPrem').clientWidth, height: $('chPrem').clientHeight }); } catch (e) { /* closed */ } } });
 
   /* ── live push: changed rows after each closed 5-minute candle ─────────── */
+  /* Step 8: a burst of pushed rows renders at most 4 times a second (and not at all while the tab is hidden) */
+  var renderSoon = window.UIKit && UIKit.batch ? UIKit.batch(function () { if (TAB === 'stocks' || TAB === 'index') render(); }, 250) : function () { if (TAB === 'stocks' || TAB === 'index') render(); };
   try {
     var es = new EventSource('/api/iv-oi-ema/stream');
     es.addEventListener('rows', function (ev) {
       try {
         var d = JSON.parse(ev.data); if (!TABLE) return;
         d.rows.forEach(function (r) { var i = TABLE.rows.findIndex(function (x) { return x.symbol === r.symbol; }); if (i >= 0) TABLE.rows[i] = r; else TABLE.rows.push(r); });
-        TABLE.at = d.at; setAge(); if (TAB === 'stocks' || TAB === 'index') render();
+        TABLE.at = d.at; setAge(); renderSoon();
       } catch (e) { /* a bad frame is skipped */ }
     });
   } catch (e) { /* no SSE: the 60-s refresh below still runs */ }
   setInterval(setAge, 5000);
   setInterval(function () { if (!document.hidden && Date.now() - LOADED_AT > 60000) loadTable(false); }, 15000);
 
+  /* ── shared table helper (Step 7, docs/231): sticky Time + Symbol, column chooser, filter, density, CSV,
+     cards on a phone. The page keeps its own sort (header click) and its own filters; the helper only decorates. */
+  if (window.UIKit && UIKit.table) UIKit.table(document.querySelector('#region table'), {
+    key: 'iv-oi-ema', sort: false, stick: 2, toolbar: $('bar'),
+    card: { title: ['Symbol', 'Contract', 'Underlying'], score: ['Score', 'Strength'], side: ['Side', 'Favours'], keys: ['EMA Cross', 'IV Now', 'Potential X', 'Multiple', 'Strike', 'Title'] }
+  }).catch(function () { /* the plain table still works */ });
+  /* Step 9: "?" with the definition + formula on every column (re-applied when a tab re-renders the header) */
+  if (window.UIKit && UIKit.help) UIKit.help.headers(document.querySelector('#region table'), 'iv-oi-ema');
+
   /* ── deep link ─────────────────────────────────────────────────────────── */
   var P = new URLSearchParams(location.search);
   var tab = P.get('tab'); if (tab) { var tb = document.querySelector('#tabs button[data-t="' + tab + '"]'); if (tb) tb.click(); }
   loadTable(false).then(function () { if (P.get('symbol')) openChart(P.get('symbol'), Number(P.get('tf')) || 5, P.get('at') ? Number(P.get('at')) : null); });
-  window.ivOiEma = { openChart: openChart, closeChart: closeChart };
+  window.ivOiEma = { openChart: openChart, closeChart: closeChart, legacyOpen: legacyOpen };
 })();

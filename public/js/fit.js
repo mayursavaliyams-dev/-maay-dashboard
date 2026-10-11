@@ -107,6 +107,14 @@
     if (window.ResizeObserver) {
       var ro = new ResizeObserver(schedule);
       ro.observe(document.body);
+      /* 2026-10-10: on a 100vh app shell (stock.html) the body never changes size, yet
+         the header above the region shrinks once data arrives — the region's top moved
+         up but the cap stayed at the value measured while the "choose an instrument"
+         header was tall (320 px with 185 px of empty screen below it). Watching every
+         element ABOVE the region, at each level, catches that move. */
+      for (var n = region(); n && n !== document.body; n = n.parentElement) {
+        for (var p = n.previousElementSibling; p; p = p.previousElementSibling) ro.observe(p);
+      }
     }
   }
 

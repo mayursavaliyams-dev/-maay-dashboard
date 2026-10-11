@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OI Panel | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,var(--panel));color:var(--text,var(--text));font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 30px;max-width:1600px}
@@ -21,7 +22,7 @@
     .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:.82rem}
     input,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
     button{cursor:pointer;font-weight:700} button:disabled{opacity:.6}
-    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel));max-height:calc(100vh - 300px)}
+    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel));max-height:calc(100vh - 300px - var(--uik-top-h, 0px))}
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
     th{position:sticky;top:0;background:var(--panel);color:var(--text);text-align:right;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line,var(--line))}
     th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
@@ -109,5 +110,6 @@
 </script>
 <script src="/js/table-sort.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

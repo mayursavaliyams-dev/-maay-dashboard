@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Gamma Blast v2 | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg-wash,var(--bg));color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1680px;margin:0 auto;padding:22px 18px 42px}
     @media (min-width:1900px){ main{ max-width:2100px; } html{ font-size:19px; } }
     @media (min-width:2400px){ main{ max-width:2400px; } html{ font-size:21px; } }
@@ -15,8 +16,10 @@
     h1{margin:0;font-size:1.5rem;font-weight:950}
     h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:22px 0 9px;font-weight:900}
     .sub{margin-top:5px;color:var(--muted);font-size:.88rem;max-width:80ch;line-height:1.55}
-    button{border:1px solid rgba(91,156,255,.34);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.84rem}
+    button{border:1px solid color-mix(in srgb, var(--blue) 34%, transparent);background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.84rem}
     button.on{background:var(--green);border-color:var(--green);color:#04130d}
+    /* light theme: --green is #15803d there (docs/231), dark text on it was 3.8:1 — white is 5.0:1 */
+    :root[data-ui="v2"][data-theme="light"] button.on,:root[data-ui="v2"][data-theme="light"] .sc.h{color:#fff}
     .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
     .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
     .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -25,9 +28,9 @@
     .ih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .ih .nm{font-weight:950;font-size:1.05rem}
     .chip{font-size:.7rem;font-weight:900;padding:3px 8px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
-    .chip.CALL{background:rgba(38,208,160,.15);color:var(--green);border-color:rgba(38,208,160,.4)}
+    .chip.CALL{background:color-mix(in srgb, var(--green) 15%, transparent);color:var(--green);border-color:color-mix(in srgb, var(--green) 40%, transparent)}
     .chip.PUT{background:rgba(255,77,109,.14);color:var(--red);border-color:rgba(255,77,109,.4)}
-    .chip.exp{background:rgba(255,194,75,.14);color:var(--amber);border-color:rgba(255,194,75,.4)}
+    .chip.exp{background:color-mix(in srgb, var(--amber) 14%, transparent);color:var(--amber);border-color:color-mix(in srgb, var(--amber) 40%, transparent)}
     .pick{display:flex;align-items:center;gap:14px;margin:12px 0 8px}
     .big{font-size:2.6rem;font-weight:950;line-height:1;font-family:ui-monospace,Menlo,monospace}
     .big small{font-size:.9rem;color:var(--muted)}
@@ -44,18 +47,18 @@
     .note{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.5}
     .note.warn{color:var(--amber)}
     .tabs{display:flex;gap:6px;margin-bottom:8px}
-    .tabs button.sel{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-color:#5b9cff}
+    .tabs button.sel{background:color-mix(in srgb,var(--blue) 8%,var(--panel));border-color:var(--blue)}
     .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
     table{width:100%;border-collapse:collapse;font-size:.8rem}
     th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
     th{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900;background:var(--panel);position:sticky;top:0}
     td:first-child,th:first-child{text-align:left}
-    tr.best td{background:rgba(91,156,255,.08)}
+    tr.best td{background:color-mix(in srgb, var(--blue) 8%, transparent)}
     .sc{display:inline-block;min-width:28px;text-align:center;border-radius:5px;padding:2px 5px;font-weight:950;font-family:ui-monospace,Menlo,monospace}
     .sc.h{background:var(--green);color:#04130d}.sc.m{background:var(--amber);color:#1a1400}.sc.l{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
     .parts{display:inline-flex;gap:2px;vertical-align:middle}
     .parts i{width:6px;height:16px;background:var(--bg2);border-radius:2px;position:relative;overflow:hidden}
-    .parts i u{position:absolute;left:0;right:0;bottom:0;background:#5b9cff}
+    .parts i u{position:absolute;left:0;right:0;bottom:0;background:var(--blue)}
     .rules{line-height:1.7;font-size:.86rem;margin:0;padding-left:20px}
     .sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
     @media (max-width:900px){ .sum{grid-template-columns:repeat(2,1fr)} .kv{grid-template-columns:repeat(2,1fr)} }
@@ -111,6 +114,7 @@
   </div>
 </main>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/gb2-alert.js"></script>
 <script>
 (function(){

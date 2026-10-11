@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Results Watch · Antigravity Pro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  RESULTS WATCH — October results season, watched and verified (docs/224-RESULTS-WATCH.md). READ ONLY.
+  Data (results-watch.mount.js, all GET, nothing fetched or run from here):
+    GET /api/results-watch?day=            which day is served (default today IST, else the newest day with files)
+    GET /api/results-watch/days            the days that have files (day picker)
+    GET /api/results-watch/day?day=&kind=watch|preopen|eod   one job's file for one day
+    GET /api/results-watch/reactions       the next-session reaction book
+  The lift numbers (meeting day / first session after) are read from the file's `measured` block, never typed
+  here: they are CONTEXT, NOT A SIGNAL — they say WHEN a big move is more likely, not how big or which way.
+  NO_FILE (the job did not write that day) is shown differently from a file with zero rows.
+  If the API is not mounted (404 / HTML) the page says so with Retry; it never shows sample data.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  [hidden]{ display:none !important; }
+  code{ font-family:var(--font-num); font-size:.95em; overflow-wrap:anywhere; }
+
+  .hd{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+
+  .ctx{ display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; border:1px solid var(--amber-line); background:var(--amber-dim);
+        border-radius:8px; padding:6px 12px; font-size:var(--fs-sm); }
+  .ctx .tag{ font-weight:800; color:var(--warn-text); letter-spacing:.03em; }
+  .ctx .lift b{ font-size:var(--fs-md); }
+  .ctx .verdict{ flex-basis:100%; color:var(--text-2); line-height:1.4; }
+
+  .ctl{ display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  .fld{ display:flex; flex-direction:column; gap:2px; font-size:var(--fs-xs); color:var(--muted); min-width:0; }
+  .fld select{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px;
+        font:inherit; font-size:var(--fs-sm); padding:6px 8px; min-height:36px; max-width:100%; min-width:180px; }
+  .fld select:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:6px 12px; font:inherit;
+        font-size:var(--fs-sm); cursor:pointer; min-height:36px; }
+  .btn:hover{ border-color:var(--blue); }
+  .btn:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .btn:disabled{ opacity:.55; cursor:not-allowed; }
+  .status{ display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; font-size:var(--fs-sm); color:var(--muted); min-height:20px; }
+  .status b{ color:var(--text); }
+
+  /* the one fitted region */
+  .main{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:10px; align-items:start; min-width:0; }
+  .stack{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; min-width:0; padding:10px 12px;
+         display:flex; flex-direction:column; gap:8px; }
+  .card h2{ margin:0; font-size:var(--fs-md); font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h2 .muted{ font-size:var(--fs-xs); font-weight:600; }
+  .facts{ display:flex; gap:4px 14px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); }
+  .facts b{ color:var(--text); font-weight:700; }
+
+  .tw{ overflow-x:auto; min-width:0; }
+  table.t{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); }
+  table.t th{ text-align:left; color:var(--muted); font-weight:700; font-size:var(--fs-xs); padding:4px 6px; border-bottom:1px solid var(--border2); white-space:nowrap; }
+  table.t td{ padding:5px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.t td.wrapc{ overflow-wrap:anywhere; min-width:160px; }
+  table.t tr:last-child td{ border-bottom:0; }
+  table.t td.nw{ white-space:nowrap; }
+  table.t a{ color:var(--info-text); }
+  .r{ text-align:right; }
+
+  .gu{ white-space:pre-wrap; line-height:1.65; font-size:var(--fs-md); background:var(--panel2); border:1px solid var(--border2);
+       border-radius:8px; padding:8px 10px; margin:0; overflow-wrap:anywhere; font-family:var(--font-ui); }
+  details > summary{ cursor:pointer; color:var(--muted); font-size:var(--fs-sm); min-height:28px; display:flex; align-items:center; }
+
+  /* state chips — the WORD carries the meaning; colour only helps tell them apart */
+  .st{ display:inline-block; font-size:var(--fs-xs); font-weight:800; letter-spacing:.03em; border-radius:5px; padding:1px 7px;
+       border:1px solid var(--border2); white-space:nowrap; font-family:var(--font-num); }
+  .st-FILED{ border-color:var(--green-line); background:var(--green-dim); color:var(--up-text); }
+  .st-OUTCOME_FILED{ border-color:var(--blue); background:var(--blue-dim); color:var(--info-text); }
+  .st-POSTPONED{ border-color:var(--amber-line); background:var(--amber-dim); color:var(--warn-text); }
+  .st-NOT_YET{ border-style:dashed; color:var(--muted); }
+  .st-MISSING{ border-color:var(--red-line); background:var(--red-dim); color:var(--down-text); }
+  .st-UNVERIFIABLE{ border-style:dotted; border-color:var(--muted); color:var(--text-2); background:var(--panel2); }
+  .st-SCHEDULED{ color:var(--text-2); }
+  .st-MOVED,.st-CANCELLED{ border-color:var(--amber-line); color:var(--warn-text); }
+  .st-PENDING{ border-style:dashed; color:var(--muted); }
+  .st-FILLED{ border-color:var(--blue); color:var(--info-text); }
+  .st-NO_PRICE{ border-color:var(--amber-line); color:var(--warn-text); }
+  .counts{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:var(--fs-xs); }
+  .counts span.c{ display:inline-flex; gap:4px; align-items:center; }
+
+  .ev{ display:flex; flex-direction:column; gap:3px; font-size:var(--fs-xs); }
+  .ev .e{ overflow-wrap:anywhere; }
+  .ev a{ white-space:nowrap; }
+
+  .note{ font-size:var(--fs-xs); color:var(--muted); overflow-wrap:anywhere; }
+  .warnbox{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); color:var(--text); }
+  .warnbox b{ color:var(--warn-text); }
+  .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); }
+  .empty{ padding:16px 10px; text-align:center; color:var(--muted); font-size:var(--fs-sm); line-height:1.6; }
+  .empty b{ color:var(--text); }
+  .nofile{ border:1px dashed var(--border2); border-radius:8px; }
+  .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
+  .up{ color:var(--up-text); } .dn{ color:var(--down-text); }
+
+  @media (max-width:1000px){ .main{ grid-template-columns:minmax(0,1fr); } }
+  @media (max-width:600px){
+    .wrap{ padding:8px 12px; }
+    .hd h1{ font-size:var(--fs-lg); padding-left:44px; }
+    .fld{ flex:1 1 160px; }
+    .fld select,.btn{ min-height:44px; }
+    .card a, details > summary{ display:inline-flex; align-items:center; min-height:44px; }
+    .ctx .verdict{ font-size:var(--fs-xs); }
+    #lSrc{ display:none; }
+  }
+  /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there (tokens.css). */
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>📅 Results Watch</h1>
+    <span class="sub">F&amp;O results board meetings — next 5 sessions, pre-open digest, filing check, reaction book</span>
+    <span id="hdBadges"></span>
+  </div>
+
+  <div class="ctx" role="note" id="ctx">
+    <span class="tag">CONTEXT, NOT A SIGNAL</span>
+    <span class="lift">Meeting day <b class="num" id="lMeet">—</b></span>
+    <span class="lift">First session after <b class="num" id="lNext">—</b></span>
+    <span class="muted note" id="lSrc">lift vs an ordinary day — read from the day's file</span>
+    <span class="verdict" id="lVerdict">These numbers say WHEN a big move is more likely — not how big, not which way.</span>
+  </div>
+
+  <form class="ctl" id="ctl" autocomplete="off">
+    <label class="fld">Day<select id="fDay" name="day" aria-label="Day"><option value="">Today / newest</option></select></label>
+    <button class="btn" id="bLoad" type="submit">Reload</button>
+  </form>
+
+  <div class="status" id="status"></div>
+
+  <div class="main" data-fit id="main">
+    <div class="stack">
+      <section class="card" aria-label="Watch list">
+        <h2>Watch list · next 5 sessions <span class="muted" id="wHd"></span></h2>
+        <div id="wBody"><div class="empty">Loading…</div></div>
+      </section>
+      <section class="card" aria-label="Reaction book">
+        <h2>Reaction book <span class="muted" id="rHd">next-session move after each filing</span></h2>
+        <div id="rBody"><div class="empty">Loading…</div></div>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="card" aria-label="Pre-open digest">
+        <h2>Pre-open digest <span class="muted" id="pHd"></span></h2>
+        <div id="pBody"><div class="empty">Loading…</div></div>
+      </section>
+      <section class="card" aria-label="End-of-day filing check">
+        <h2>End-of-day filing check <span class="muted" id="eHd"></span></h2>
+        <div id="eBody"><div class="empty">Loading…</div></div>
+      </section>
+    </div>
+  </div>
+  <div class="foot">Read only: this page fetches nothing from NSE/BSE and runs no job — it shows the files the scheduled jobs wrote (docs/224). MISSING means "not seen in the bot's filings log", not "not filed"; UNVERIFIABLE means the log for those days does not exist. Research only; no order is placed from this page.</div>
+</div>
+
+<script src="/js/links.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var dash = function (v) { return v === null || v === undefined || v === '' ? '—' : String(v); };
+  var B = function (k, t, title) { return window.UIKit ? UIKit.badge(k, t, title) : '<span class="st">' + esc(t || k) + '</span>'; };
+  var BASE = '/api/results-watch';
+  var STATES = ['FILED', 'OUTCOME_FILED', 'POSTPONED', 'NOT_YET', 'MISSING', 'UNVERIFIABLE'];
+  var STATE_TITLE = {
+    FILED: 'An NSE or BSE results filing was found for the meeting day or the day after.',
+    OUTCOME_FILED: 'An outcome was filed but its summary does not name results — open the PDF. Not counted as FILED.',
+    POSTPONED: 'The calendar or a change notice says this meeting was cancelled or moved.',
+    NOT_YET: 'Nothing yet, and the window (meeting day + grace) is still open.',
+    MISSING: 'Window closed, the filings log exists, and no results filing was seen in it. "Not seen", not "not filed".',
+    UNVERIFIABLE: 'Window closed but there is no filings log for those days (bot off). Unknown is not missing.'
+  };
+
+  $('hdBadges').innerHTML = B('paper', 'PAPER', 'Research only — no order is placed from this page.') + ' ' + B('info_only');
+
+  function chip(state, title) { return '<span class="st st-' + esc(String(state || '').replace(/[^A-Z_]/g, '')) + '" title="' + esc(title || STATE_TITLE[state] || '') + '">' + esc(dash(state)) + '</span>'; }
+  function symLink(s) { return s ? (window.agLinks ? agLinks.stock(s) : esc(s)) : '—'; }
+  function x(v) { return v === null || v === undefined || !isFinite(v) ? '—' : esc(v) + '×'; }
+  function pct(v) { if (v === null || v === undefined || !isFinite(v)) return '—'; var n = Number(v); return '<span class="num ' + (n > 0 ? 'up' : n < 0 ? 'dn' : '') + '">' + (n > 0 ? '+' : '') + esc(n.toFixed(2)) + '%</span>'; }
+  /* ISO instant → "YYYY-MM-DD HH:MM IST"; an unparseable value is shown as given, never guessed */
+  function istText(iso) {
+    if (!iso) return '—';
+    var ms = Date.parse(iso);
+    if (!isFinite(ms)) return String(iso);
+    return new Date(ms + 330 * 60e3).toISOString().slice(0, 16).replace('T', ' ') + ' IST';
+  }
+  function hm(iso) { return esc(istText(iso)); }
+  function safeUrl(u) { return /^https:\/\//i.test(String(u || '')) ? String(u) : null; }
+
+  /* ── fetch: 404 / HTML / non-JSON = backend not mounted yet; never invent data ── */
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      var ct = res.headers.get('content-type') || '';
+      return res.text().then(function (txt) {
+        var body = null;
+        if (/json/i.test(ct)) { try { body = JSON.parse(txt); } catch (e) { body = null; } }
+        if (res.status === 404 || body === null) {
+          if (res.status === 404 || /<html|<!doctype/i.test(txt)) return { state: 'notmounted', status: res.status, url: url };
+          return { state: 'error', status: res.status, url: url, msg: 'the answer was not JSON' };
+        }
+        if (!res.ok) return { state: 'error', status: res.status, url: url, msg: (body && body.error) || res.statusText, body: body };
+        return { state: 'ok', status: res.status, url: url, body: body };
+      });
+    }).catch(function (e) { return { state: 'error', status: null, url: url, msg: 'network error — ' + (e && e.message || e) }; });
+  }
+  function notMountedHtml(r) {
+    return '<div class="empty"><b>Backend not mounted yet (restart pending)</b> — <code>' + esc(String(r.url).split('?')[0]) + '</code> returned ' + esc(r.status || 404) + '.<br>'
+      + 'Nothing is shown until it answers — no sample data.<br><button class="btn" type="button" data-retry>Retry</button></div>';
+  }
+  function errorHtml(r) {
+    return '<div class="errbox"><b>' + esc(String(r.url).split('?')[0]) + ' failed</b> — ' + (r.status ? 'HTTP ' + esc(r.status) + ': ' : '') + esc(r.msg || 'unknown error')
+      + ' <button class="btn" type="button" data-retry>Retry</button></div>';
+  }
+  /* A response that is not a usable file → the HTML to show instead, or null when the body is usable. */
+  function problem(r, what, day) {
+    if (r.state === 'notmounted') return notMountedHtml(r);
+    if (r.state === 'error') return errorHtml(r);
+    var b = r.body || {};
+    if (b.ok) {
+      if (b.data && b.data.ok === false && b.data.error === 'CORRUPT') return '<div class="errbox"><b>The ' + esc(what) + ' file for ' + esc(day) + ' is corrupt</b> — ' + esc(b.data.detail || '') + '</div>';
+      return null;
+    }
+    if (b.error === 'NO_FILE' || b.error === 'NO_FILES') {
+      return '<div class="empty nofile"><b>No file recorded for ' + (day ? 'this day (' + esc(day) + ')' : 'any day') + '</b><br>'
+        + esc(b.note || 'the job has not written it') + '</div>';
+    }
+    return '<div class="errbox"><b>' + esc(what) + '</b> — ' + esc(b.error || 'the API returned ok:false') + (b.note ? ' · ' + esc(b.note) : '') + '</div>';
+  }
+
+  /* ── context strip: the lifts come from whichever loaded file carries `measured` ── */
+  function setContext(m) {
+    if (!m) return false;
+    $('lMeet').innerHTML = x(m.meetingDayLift);
+    $('lNext').innerHTML = x(m.nextSessionLift);
+    $('lSrc').textContent = 'lift vs an ordinary day' + (m.event ? ' · ' + m.event : '') + (m.source ? ' · source: ' + m.source : '');
+    if (m.verdict) $('lVerdict').textContent = m.verdict;
+    return true;
+  }
+  function clearContext() {
+    $('lMeet').textContent = '—'; $('lNext').textContent = '—';
+    $('lSrc').textContent = 'lift vs an ordinary day — no file loaded, so no number is shown';
+  }
+
+  /* ── renderers ── */
+  function renderWatch(r, day) {
+    $('wHd').textContent = '';
+    var p = problem(r, 'watch list', day);
+    if (p) { $('wBody').innerHTML = p; return null; }
+    var w = r.body.data || {};
+    var items = Array.isArray(w.items) ? w.items : [];
+    $('wHd').textContent = w.window ? dash(w.window.from) + ' → ' + dash(w.window.to) : '';
+    var h = '<div class="facts"><span>Sessions <b class="num">' + esc((w.sessions || []).join(' · ') || '—') + '</b></span>'
+      + '<span>Meetings <b class="num">' + esc(dash(w.count)) + '</b> (scheduled <b class="num">' + esc(dash(w.active)) + '</b>)</span>'
+      + '<span>Universe <b>' + esc(w.universe ? dash(w.universe.size) + ' F&O names, as of ' + dash(w.universe.asOf) : '—') + '</b></span>'
+      + '<span>Generated <b class="num">' + hm(w.generatedAt) + '</b></span></div>';
+    var live = w.calendar && w.calendar.live;
+    if (live && live.ok === false) h += '<div class="warnbox"><b>Calendar not refreshed live</b> — ' + esc(dash(live.reason)) + (live.warning ? '. ' + esc(live.warning) : '') + '</div>';
+    else if (live && live.ok) h += '<div class="note">Live NSE calendar: ' + esc(dash(live.rows)) + ' rows, fetched ' + hm(live.fetchedAt) + (live.fromCache ? ' (cached)' : '') + '</div>';
+    if (!items.length) {
+      $('wBody').innerHTML = h + '<div class="empty"><b>File exists, 0 rows</b> — no F&amp;O results meeting in this window.</div>';
+      return w.measured;
+    }
+    h += '<div class="tw"><table class="t"><thead><tr><th>Symbol</th><th>Meeting</th><th title="Is the meeting day a trading session?">Session</th><th>Reacts</th><th>State</th>'
+      + '<th class="r" title="Lift on the meeting day — context, not a signal">Lift mtg day</th><th class="r" title="Lift on the first session after — context, not a signal">Lift next</th><th class="r" title="Days between the NSE intimation and the meeting">Notice</th></tr></thead><tbody>';
+    h += items.map(function (it) {
+      var lift = it.lift || {};
+      return '<tr title="' + esc(it.purpose ? 'Purpose: ' + it.purpose : '') + '"><td>' + symLink(it.symbol) + (it.reactsToday ? ' ' + B('event', 'REACTS TODAY', 'The first session after this meeting is today.') : '') + '</td>'
+        + '<td class="num nw">' + esc(dash(it.meetingDate)) + ' <span class="muted">' + esc(dash(it.weekday)) + '</span></td>'
+        + '<td>' + (it.meetingIsSession === true ? 'yes' : it.meetingIsSession === false ? 'no' : '—') + '</td>'
+        + '<td class="num nw">' + esc(dash(it.reactionSession)) + '</td>'
+        + '<td>' + chip(it.state, it.state === 'MOVED' ? 'Moved to ' + dash(it.movedTo) : it.state === 'CANCELLED' ? 'Cancelled per NSE change notice' : 'Scheduled per NSE intimation') + (it.movedTo ? ' <span class="note">→ ' + esc(it.movedTo) + '</span>' : '') + '</td>'
+        + '<td class="r num" title="' + esc(lift.why || '') + '">' + x(lift.meetingDay) + '</td>'
+        + '<td class="r num" title="' + esc(lift.why || '') + '">' + x(lift.nextSession) + '</td>'
+        + '<td class="r num nw">' + (it.noticeDays == null ? '—' : esc(it.noticeDays) + ' d') + '</td></tr>';
+    }).join('');
+    $('wBody').innerHTML = h + '</tbody></table></div><div class="note">Lift columns are context, not a signal: they mark the day, not the size or the side.</div>';
+    return w.measured;
+  }
+
+  function renderPreopen(r, day) {
+    $('pHd').textContent = '';
+    var p = problem(r, 'pre-open digest', day);
+    if (p) { $('pBody').innerHTML = p; return null; }
+    var d = r.body.data || {};
+    $('pHd').textContent = 'generated ' + istText(d.generatedAt);
+    var h = '';
+    var res = Array.isArray(d.resultsToday) ? d.resultsToday : [], rea = Array.isArray(d.reactionToday) ? d.reactionToday : [];
+    h += '<div class="facts"><span>Results meetings today <b>' + (res.length ? res.map(function (z) { return symLink(z.symbol); }).join(', ') : '0') + '</b></span>'
+      + '<span>Reaction day today <b>' + (rea.length ? rea.map(function (z) { return symLink(z.symbol); }).join(', ') : '0') + '</b></span></div>';
+    var un = [];
+    [['otherMeetings', 'other board meetings'], ['exDates', 'ex-dates'], ['ban', 'F&O ban list']].forEach(function (k) {
+      var o = d[k[0]]; if (o && o.ok === false) un.push(k[1] + ': ' + dash(o.reason));
+    });
+    if (un.length) h += '<div class="note">Unavailable (reported, not shown as empty) — ' + esc(un.join(' · ')) + '</div>';
+    if (d.textGu) h += '<pre class="gu" lang="gu">' + esc(d.textGu) + '</pre>';
+    else h += '<div class="empty"><b>File exists, no digest text</b> — the file has no textGu field.</div>';
+    $('pBody').innerHTML = h;
+    return d.measured;
+  }
+
+  function renderEod(r, day) {
+    $('eHd').textContent = '';
+    var p = problem(r, 'end-of-day check', day);
+    if (p) { $('eBody').innerHTML = p; return null; }
+    var d = r.body.data || {};
+    var v = Array.isArray(d.verified) ? d.verified : [];
+    $('eHd').textContent = 'run ' + dash(d.hhmm) + ' IST · window ' + (d.window ? dash(d.window.from) + ' → ' + dash(d.window.to) : '—');
+    var n = {}; v.forEach(function (z) { n[z.state] = (n[z.state] || 0) + 1; });
+    var h = '<div class="counts">' + STATES.map(function (s) { return '<span class="c">' + chip(s) + '<b class="num">' + (n[s] || 0) + '</b></span>'; }).join('') + '</div>';
+    var fl = d.filingsLog;
+    if (fl && Array.isArray(fl.daysAbsent) && fl.daysAbsent.length) h += '<div class="warnbox"><b>Filings log missing</b> for ' + esc(fl.daysAbsent.join(', ')) + ' — those days cannot be checked.</div>';
+    if (d.bse) h += '<div class="note">BSE pass: asked ' + esc(dash(d.bse.asked)) + ', ok ' + esc(dash(d.bse.ok)) + ', failed ' + esc(dash(d.bse.failed)) + (d.bse.skipped ? ' · skipped: ' + esc(d.bse.skipped) : '') + '</div>';
+    if (!v.length) { $('eBody').innerHTML = h + '<div class="empty"><b>File exists, 0 rows</b> — no F&amp;O results meeting in the 7-day window.</div>'; return d.measured; }
+    h += '<div class="tw"><table class="t"><thead><tr><th>Symbol</th><th>Meeting</th><th>State</th><th>Filed</th><th>Evidence</th></tr></thead><tbody>';
+    h += v.map(function (z) {
+      var ev = Array.isArray(z.evidence) ? z.evidence : [];
+      var evh = ev.length ? '<div class="ev">' + ev.map(function (e) {
+        var u = safeUrl(e.file);
+        return '<span class="e"><b>' + esc(dash(e.source)) + '</b> ' + esc(dash(e.class)) + ' · <span class="num">' + esc(dash(e.at)) + '</span> · ' + esc(dash(e.subject))
+          + (u ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" title="' + esc(e.detail || 'Open the filing') + '">filing ↗</a>' : ' <span class="muted">(no link)</span>') + '</span>';
+      }).join('') + '</div>' : '<span class="muted">—</span>';
+      var note = [];
+      if (z.movedTo) note.push('moved to ' + z.movedTo);
+      if (z.windowClosesAt) note.push('window closes ' + istText(z.windowClosesAt));
+      if (z.note) note.push(z.note);
+      if (z.bseReason) note.push('BSE: ' + z.bseReason);
+      return '<tr><td>' + symLink(z.symbol) + '</td><td class="num">' + esc(dash(z.meetingDate)) + '</td><td>' + chip(z.state) + '</td>'
+        + '<td class="num">' + esc(dash(z.filedAt)) + (z.filedSource ? ' <span class="muted">' + esc(z.filedSource) + '</span>' : '') + '</td>'
+        + '<td class="wrapc">' + evh + (note.length ? '<div class="note">' + esc(note.join(' · ')) + '</div>' : '') + '</td></tr>';
+    }).join('');
+    h += '</tbody></table></div>';
+    if (d.textGu) h += '<details><summary>Gujarati evening text</summary><pre class="gu" lang="gu">' + esc(d.textGu) + '</pre></details>';
+    $('eBody').innerHTML = h;
+    return d.measured;
+  }
+
+  function renderReactions(r) {
+    $('rHd').textContent = 'next-session move after each filing';
+    if (r.state === 'notmounted') { $('rBody').innerHTML = notMountedHtml(r); return; }
+    if (r.state === 'error') { $('rBody').innerHTML = errorHtml(r); return; }
+    var b = r.body || {};
+    if (!b.ok) {
+      $('rBody').innerHTML = b.error === 'NO_FILE'
+        ? '<div class="empty nofile"><b>No reaction book recorded yet</b><br>' + esc(b.note || '') + '</div>'
+        : '<div class="errbox"><b>Reaction book</b> — ' + esc(b.error || 'ok:false') + (b.detail ? ' · ' + esc(b.detail) : '') + '</div>';
+      return;
+    }
+    var recs = b.records && typeof b.records === 'object' ? Object.keys(b.records).map(function (k) { return b.records[k]; }) : [];
+    recs.sort(function (a, c) { return String(c.meetingDate).localeCompare(String(a.meetingDate)) || String(a.symbol).localeCompare(String(c.symbol)); });
+    if (b.updatedAt) $('rHd').textContent = 'updated ' + istText(b.updatedAt);
+    if (!recs.length) { $('rBody').innerHTML = '<div class="empty"><b>File exists, 0 records</b> — no results filing has been verified yet.</div>'; return; }
+    var h = '<div class="tw"><table class="t"><thead><tr><th>Symbol</th><th>Meeting</th><th>Filed</th><th>Reaction session</th><th>Status</th>'
+      + '<th class="r" title="Stock return minus the median F&O return, close to close">Idio move</th><th>|move| ≥ 5%</th><th>Note</th></tr></thead><tbody>';
+    h += recs.map(function (z) {
+      var f = z.fill || {};
+      var filled = z.status === 'FILLED';
+      return '<tr><td>' + symLink(z.symbol) + '</td><td class="num">' + esc(dash(z.meetingDate)) + '</td>'
+        + '<td class="num">' + esc(dash(z.filedAt)) + (z.filedSource ? ' <span class="muted">' + esc(z.filedSource) + '</span>' : '') + '</td>'
+        + '<td class="num">' + esc(dash(z.reactionSession)) + '</td><td>' + chip(z.status, z.status === 'PENDING' ? 'Waiting for the reaction session prices' : '') + '</td>'
+        + '<td class="r">' + (filled ? pct(f.idioPct) : '—') + '</td>'
+        + '<td>' + (filled ? (f.e1 ? '<b>yes</b>' : 'no') : '—') + '</td>'
+        + '<td class="wrapc note">' + esc(z.waiting || f.reason || (filled ? 'stock ' + dash(f.retPct) + '% vs market ' + dash(f.mktPct) + '% (n ' + dash(f.nStocks) + ')' : '')) + '</td></tr>';
+    }).join('');
+    $('rBody').innerHTML = h + '</tbody></table></div>';
+  }
+
+  /* ── load ── */
+  function q() { return new URLSearchParams(location.search); }
+  function writeUrl(day) {
+    try { history.replaceState(null, '', location.pathname + (day ? '?day=' + encodeURIComponent(day) : '')); } catch (e) { /* sandboxed */ }
+  }
+  var busy = false;
+  function load() {
+    if (busy) return; busy = true;
+    $('bLoad').disabled = true;
+    var want = $('fDay').value || q().get('day') || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(want)) want = '';
+    ['wBody', 'pBody', 'eBody', 'rBody'].forEach(function (id) { $(id).innerHTML = '<div class="empty">Loading…</div>'; });
+    $('status').innerHTML = '';
+    clearContext();
+    Promise.all([
+      getJson(BASE + '/days'),
+      getJson(BASE + (want ? '?day=' + encodeURIComponent(want) : '')),
+      getJson(BASE + '/reactions')
+    ]).then(function (rs) {
+      var days = rs[0], ov = rs[1], rea = rs[2];
+      /* day picker */
+      if (days.state === 'ok' && days.body && Array.isArray(days.body.days)) {
+        var list = days.body.days.slice().reverse();
+        $('fDay').innerHTML = '<option value="">' + (list.length ? 'Today / newest' : 'No day recorded yet') + '</option>'
+          + list.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+        if (want && list.indexOf(want) < 0) $('fDay').insertAdjacentHTML('beforeend', '<option value="' + esc(want) + '">' + esc(want) + ' (no files)</option>');
+        $('fDay').value = want;
+      }
+      renderReactions(rea);
+      if (ov.state === 'notmounted' || ov.state === 'error') {
+        var bad = ov.state === 'notmounted' ? notMountedHtml(ov) : errorHtml(ov);
+        ['wBody', 'pBody', 'eBody'].forEach(function (id) { $(id).innerHTML = bad; });
+        return null;
+      }
+      var b = ov.body || {};
+      /* the day to show: what the API resolved, else what was asked (the /day route defaults to today IST) */
+      var day = b.ok ? b.day : want;
+      var st = [];
+      if (b.ok) {
+        st.push('Showing <b class="num">' + esc(b.day) + '</b>');
+        if (b.requested && b.requested !== b.day) st.push('requested ' + esc(b.requested) + ' has no files — the newest day with files is shown');
+      } else st.push('<b>' + esc(b.error || 'no files') + '</b> — ' + esc(b.note || ''));
+      if (days.state === 'ok' && days.body && days.body.days) st.push(esc(days.body.days.length) + ' day(s) recorded');
+      $('status').innerHTML = st.join(' · ');
+      var dq = day ? 'day=' + encodeURIComponent(day) + '&' : '';
+      return Promise.all(['watch', 'preopen', 'eod'].map(function (k) { return getJson(BASE + '/day?' + dq + 'kind=' + k); })).then(function (ks) {
+        var dayShown = day || (ks[0].body && ks[0].body.day) || '';
+        var m1 = renderWatch(ks[0], dayShown), m2 = renderPreopen(ks[1], dayShown), m3 = renderEod(ks[2], dayShown);
+        setContext(m1 || m2 || m3);
+      });
+    }).then(function () { busy = false; $('bLoad').disabled = false; }, function (e) {
+      busy = false; $('bLoad').disabled = false;
+      $('status').innerHTML = '<span class="dn">Render failed — ' + esc(e && e.message || e) + '</span>';
+    });
+  }
+
+  $('ctl').addEventListener('submit', function (e) { e.preventDefault(); load(); });
+  $('fDay').addEventListener('change', function () { writeUrl($('fDay').value); load(); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[data-retry]')) load();
+  });
+  (function initDay() {
+    var d = q().get('day');
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      $('fDay').insertAdjacentHTML('beforeend', '<option value="' + esc(d) + '">' + esc(d) + '</option>');
+      $('fDay').value = d;
+    }
+  })();
+  load();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

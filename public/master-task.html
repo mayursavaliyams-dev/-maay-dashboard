@@ -1,35 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Master Task | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
   <style>
-    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,#0d1420);color:var(--text,#e6edf6);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 30px;max-width:1500px}
     /* wide display: lift the laptop cap so the owner's 2560px panel is not half empty */
     @media (min-width:1900px){ main{ max-width:2400px; } }
     @media (min-width:2560px){ main{ max-width:2800px; } }
-    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted,#8291a8);font-size:.82rem;margin-top:3px;line-height:1.5}
-    h2{font-size:1rem;margin:20px 0 6px;display:flex;gap:8px;align-items:center} h2 .cnt{font-size:.74rem;color:#8291a8;font-weight:600}
+    h1{margin:0;font-size:1.3rem;font-weight:900} .sub{color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.5}
+    h2{font-size:1rem;margin:20px 0 6px;display:flex;gap:8px;align-items:center} h2 .cnt{font-size:.74rem;color:var(--muted);font-weight:600}
     .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}
-    .card{background:var(--panel,#0d1420);border:1px solid var(--line,#1a2536);border-radius:10px;padding:9px 12px}
-    .card b{display:block;font-size:1.3rem;margin-top:2px} .card span{font-size:.74rem;color:#8291a8}
-    .card.hot{border-color:#b45309;background:#291f0c} .card.good{border-color:#0c241d}
-    .tw{overflow:auto;border:1px solid var(--line,#1a2536);border-radius:8px;background:var(--panel,#0d1420)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+    .card b{display:block;font-size:1.3rem;margin-top:2px} .card span{font-size:.74rem;color:var(--muted)}
+    .card.hot{border-color:#b45309;background:var(--warn-surface)} .card.good{border-color:var(--up-surface)}
+    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
     table{border-collapse:collapse;width:100%;font-size:.82rem}
-    th{position:sticky;top:0;background:#111a28;color:#e6edf6;text-align:left;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line,#1a2536)}
+    th{position:sticky;top:0;background:var(--panel2);color:var(--text);text-align:left;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
     td{padding:8px 9px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}
-    td.t{min-width:320px;font-weight:650} td.how{color:#8291a8;font-size:.76rem;min-width:220px} td.nw{white-space:nowrap}
+    td.t{min-width:320px;font-weight:650} td.how{color:var(--muted);font-size:.76rem;min-width:220px} td.nw{white-space:nowrap}
     tr.done td.t{color:#64748b;text-decoration:line-through}
     .b{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:5px;white-space:nowrap}
-    .OK{background:#0c241d;color:#26d0a0} .NO{background:#2a0c14;color:#ff5470} .WAIT{background:#111a28;color:#e6edf6} .MAN{background:#111a28;color:#8291a8}
-    .by-bot{color:#5b9cff} .by-owner{color:#ffc24b} .by-me{color:#a78bff}
-    .late{color:#ff5470;font-weight:800} .soon{color:#ffc24b;font-weight:800}
-    input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:#26d0a0}
-    a.go{color:#5b9cff;text-decoration:none;font-weight:700} a.go:hover{text-decoration:underline}
-    .ck{font-size:.76rem;color:#e6edf6;max-width:360px;white-space:normal}
+    .OK{background:var(--up-surface);color:var(--green)} .NO{background:var(--down-surface);color:var(--red)} .WAIT{background:var(--panel2);color:var(--text)} .MAN{background:var(--panel2);color:var(--muted)}
+    .by-bot{color:var(--blue)} .by-owner{color:var(--amber)} .by-me{color:var(--violet)}
+    .late{color:var(--red);font-weight:800} .soon{color:var(--amber);font-weight:800}
+    input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--green)}
+    a.go{color:var(--blue);text-decoration:none;font-weight:700} a.go:hover{text-decoration:underline}
+    .ck{font-size:.76rem;color:var(--text);max-width:360px;white-space:normal}
   </style>
 </head>
 <body>
@@ -147,5 +148,6 @@
 </script>
 <script src="/js/table-sort.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 </body>
 </html>

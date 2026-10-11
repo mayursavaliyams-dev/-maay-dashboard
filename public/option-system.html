@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-ui="v2">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Option System Settings · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
 <!--
   OPTION SYSTEM SETTINGS — config/option-system.json, the owner's single source of numbers
   (option-config.js, docs/206-OPTION-SYSTEM-CONFIG.md).
@@ -29,11 +30,11 @@
   .chip{ border:1px solid var(--border2); border-radius:999px; padding:2px 10px; background:var(--panel); white-space:nowrap; }
   .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; font-size:var(--fs-sm); cursor:pointer; }
   .btn:hover{ border-color:var(--blue); } .btn.on{ border-color:var(--blue); color:var(--blue); }
-  .btn.primary{ background:rgba(91,156,255,.16); border-color:var(--blue); }
+  .btn.primary{ background:color-mix(in srgb, var(--blue) 16%, transparent); border-color:var(--blue); }
   .btn:disabled{ opacity:.5; cursor:not-allowed; }
   .bar{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:var(--fs-sm); }
   .bar input{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 8px; font:inherit; font-size:var(--fs-sm); }
-  .banner{ border:1px solid var(--red); background:rgba(255,84,112,.10); color:#ffb3c0; border-radius:9px; padding:8px 12px; font-size:var(--fs-sm); white-space:pre-wrap; display:none; }
+  .banner{ border:1px solid var(--red); background:color-mix(in srgb, var(--red) 10%, transparent); color:#ffb3c0; border-radius:9px; padding:8px 12px; font-size:var(--fs-sm); white-space:pre-wrap; display:none; }
   .cols{ display:grid; grid-template-columns:minmax(0,2.3fr) minmax(0,1fr); gap:12px; min-height:0; }
   .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 10px; min-width:0; }
   h3{ margin:4px 0 6px; font-size:var(--fs-md); }
@@ -49,9 +50,9 @@
   .msg{ font-size:var(--fs-xs); color:var(--red); margin-top:2px; }
   .st{ display:inline-block; font-weight:800; font-size:var(--fs-xs); border-radius:5px; padding:1px 6px; margin:0 4px 2px 0; white-space:nowrap; }
   .st-wired{ background:rgba(46,204,113,.14); color:var(--green); }
-  .st-held{ background:rgba(255,194,75,.16); color:var(--amber); }
-  .st-pending{ background:rgba(167,139,255,.16); color:var(--violet); }
-  .st-none{ background:rgba(130,145,168,.15); color:var(--muted); }
+  .st-held{ background:color-mix(in srgb, var(--amber) 16%, transparent); color:var(--amber); }
+  .st-pending{ background:color-mix(in srgb, var(--violet) 16%, transparent); color:var(--violet); }
+  .st-none{ background:color-mix(in srgb, var(--muted) 15%, transparent); color:var(--muted); }
   .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
   .res{ font-size:var(--fs-xs); color:var(--cyan); line-height:1.45; }
   .nav{ display:flex; gap:4px; flex-wrap:wrap; }
@@ -239,6 +240,7 @@
 })();
 </script>
 <script src="/js/rail.js?v=20261009"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 </body>
 </html>

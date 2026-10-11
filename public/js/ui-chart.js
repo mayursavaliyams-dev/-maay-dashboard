@@ -1,0 +1,614 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ui-chart.js — THE one chart component (UI Step 4, docs/231-SHARED-CHART-AND-TABLES.md)
+
+   OPEN IT
+     UIKit.openChart(symbol, tf, at, layers, opts)      (ui-kit.js loads this file on first use)
+       symbol  'RELIANCE' | 'NIFTY' …
+       tf      '1' | '3' | '5' | '15' | 'D'             (default '5')
+       at      epoch seconds (or ms) of a candle → the drawer opens ON that candle (asOf mode)
+       layers  'ema9,ema21,vwap,…' or an array; null = defaults
+       opts    { type:'CE'|'PE', strike, expiry }        an option contract instead of the underlying
+               { markers:[{t, kind, text, dir:'up'|'down'}] }   page markers (cross, mismatch, writing,
+                                                         news, buzz, milestone, reversal — any kind)
+               { sideHtml:'…' }                          the page's own detail, shown under the chart
+               { title:'…', source:'…' }
+     A side drawer on a desktop, a full sheet on a phone (≤ 600 px).
+     Deep link: the host page's hash  #chart=SYM&tf=5&at=…&layers=…  re-opens it;
+     the "Full page" link is /chart-any.html?symbol=&tf=&at=&layers= (same params).
+
+   DATA — existing endpoints only, nothing new on the server:
+     /api/chart/candles             candles, volume, EMA 9/21/50 (1/3/5/15 m; an option via type/strike/expiry)
+     /api/chart/daily               daily bars (1/2/5/12 years) from end-of-day files on disk (S1, 2026-10-10 night).
+                                    Stock prices are RAW (not split-adjusted): "suspects" = possible split/bonus days,
+                                    drawn as markers and said in the info line; "gaps" = missing sessions, never filled.
+                                    EMA 9/21/50 on D are computed here from those closes (standard EMA, causal).
+     /api/autochart?tf=D&candles=1  daily bars for an OPTION contract (no end-of-day files exist for contracts)
+     /api/iv-oi-ema/chart/:sym      VWAP ± bands, the scanner's stored EMA 9×21 crosses, OI walls (3/5/15 m)
+     /api/writing-flow/chart        writing zones + events (3/5/15 m, the underlying)  via /js/writing-overlay.js
+     /api/iv-oi-ema/option/:sym     ATM CE / PE premium pane (falls back to /api/chart/universe + candles)
+
+   HONESTY
+     · Nothing is drawn from a missing value: a layer with no data says why in the info line, it is never
+       a flat line or a zero. An index has no volume, so it has no VWAP — said, not drawn.
+     · "As of" hides every candle after the focus candle. The indicators are causal (EMA, session VWAP),
+       so the bars before it are exactly what was known then.
+     · Daily bars come from 20 calendar days of 1-minute data; for a STOCK the feed stops at 15:15, so a
+       daily close/high/low is short of the last 15 minutes — a badge says so.
+     · Writing overlays are "estimated from OI + premium". INFO_ONLY. Paper / research. No order path.
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.UIChart) return;
+
+  var IST = 19800;
+  var LAYERS = [
+    { id: 'ema9', t: 'EMA 9' }, { id: 'ema21', t: 'EMA 21' }, { id: 'ema50', t: 'EMA 50' },
+    { id: 'vwap', t: 'VWAP ±bands' }, { id: 'vol', t: 'Volume' }, { id: 'markers', t: 'Markers' },
+    { id: 'walls', t: 'OI walls' }, { id: 'writing', t: 'Writing' }, { id: 'premium', t: 'Premium pane' },
+    /* Auto Chart Pack (docs/223, /api/autochart) — INFO ONLY drawings, computed on the server from closed candles */
+    { id: 'crosses', t: 'Auto: EMA crosses' }, { id: 'pivots', t: 'Auto: pivots' }, { id: 'zigzag', t: 'Auto: zigzag' },
+    { id: 'trendlines', t: 'Auto: trendlines' }, { id: 'fib', t: 'Auto: fib' }, { id: 'cpr', t: 'Auto: CPR' }
+  ];
+  var AUTO = ['crosses', 'pivots', 'zigzag', 'trendlines', 'fib', 'cpr'];
+  var DEFAULT_LAYERS = ['ema9', 'ema21', 'vol', 'markers', 'walls'];
+  var TFS = [['1', '1m'], ['3', '3m'], ['5', '5m'], ['15', '15m'], ['D', 'D']];
+  var YEARS = [1, 2, 5, 12];          // the daily range chooser (/api/chart/daily years=1..12; default 2)
+  var MK = {                     // marker kind → colour token, shape
+    cross: 'info', mismatch: 'orange', writing: 'orange', news: 'blue', buzz: 'violet',
+    milestone: 'amber', reversal: 'cyan', alert: 'amber', focus: 'amber'
+  };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ok(v) { return v !== null && v !== undefined && v !== '' && isFinite(v); }
+  function f2(v, d) { return ok(v) ? Number(v).toLocaleString('en-IN', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) : '—'; }
+  function sec(t) { t = Number(t); return t > 1e12 ? Math.floor(t / 1000) : Math.floor(t); }
+  function istDate(s) { return new Date((s + IST) * 1000).toISOString().slice(0, 10); }
+  function istHM(s) { return new Date((s + IST) * 1000).toISOString().slice(11, 16); }
+  function istDT(s) { return new Date((s + IST) * 1000).toISOString().slice(5, 16).replace('T', ' '); }
+  function normTf(tf) { tf = String(tf == null ? '5' : tf).toUpperCase(); return tf === 'D' || tf === '1D' || tf === 'DAY' ? 'D' : (['1', '3', '5', '15'].indexOf(tf) >= 0 ? tf : '5'); }
+  function tfSec(tf) { return tf === 'D' ? 86400 : Number(tf) * 60; }
+  function parseLayers(l) {
+    if (l == null || l === '') return DEFAULT_LAYERS.slice();
+    var a = Array.isArray(l) ? l : String(l).split(',');
+    var ids = LAYERS.map(function (x) { return x.id; });
+    return a.map(function (x) { return String(x).trim().toLowerCase(); }).filter(function (x) { return ids.indexOf(x) >= 0; });
+  }
+
+  /* ── scripts this component needs, loaded once ─────────────────────────── */
+  var loading = {};
+  function need(src, test) {
+    if (test()) return Promise.resolve();
+    if (loading[src]) return loading[src];
+    loading[src] = new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = function () { res(); }; s.onerror = function () { delete loading[src]; rej(new Error('could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+    return loading[src];
+  }
+  /* Lightweight Charts v4.2.3 ships at /vendor and /js (byte-identical). Kept at v4: every chart page
+     here is written against the v4 API (addCandlestickSeries, setMarkers); no CDN v5 is added. */
+  function needLW() { return need('/vendor/lightweight-charts.js', function () { return !!window.LightweightCharts; }); }
+  function needAuto() { return need('/js/autochart-layers.js', function () { return !!window.agAutoChart; }); }
+  function needWriting() { return need('/js/writing-overlay.js', function () { return !!window.agWriting; }); }
+
+  function getJ(u) {
+    return fetch(u, { cache: 'no-store' }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) { /* not JSON */ }
+        if (!j) return { ok: false, status: r.status, error: r.status === 404 ? 'endpoint not found (404)' : 'HTTP ' + r.status + ' (not JSON)' };
+        if (!r.ok && j.ok !== false) j.ok = false;
+        if (!r.ok && !j.error) j.error = 'HTTP ' + r.status;
+        return j;
+      });
+    }).catch(function (e) { return { ok: false, error: 'could not reach the server: ' + e.message }; });
+  }
+
+  /* ── colours: the token value actually painted (a probe resolves var(), color-mix, light/dark) ── */
+  var probe = null;
+  function col(token, fallback) {
+    if (!probe) { probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe); }
+    probe.style.color = ''; probe.style.color = 'var(--' + token + ', ' + (fallback || '#888') + ')';
+    return getComputedStyle(probe).color || fallback;
+  }
+  function alpha(rgb, a) {
+    var m = /rgba?\(([^)]+)\)/.exec(rgb || ''); if (!m) return rgb;
+    var p = m[1].split(/[ ,/]+/).filter(Boolean);
+    return 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + a + ')';
+  }
+  function palette() {
+    return { text: col('muted', '#8291a8'), grid: alpha(col('border', '#1a2536'), 0.55), border: col('border', '#1a2536'),
+      up: col('green', '#26d0a0'), down: col('red', '#ff5470'), e9: col('amber', '#ffc24b'), e21: col('blue', '#5b9cff'),
+      e50: col('orange', '#ff8c42'), vwap: col('violet', '#a78bff'), info: col('info', '#5b9cff'), cyan: col('cyan', '#3ad0e0'),
+      amber: col('amber', '#ffc24b'), orange: col('orange', '#ff8c42'), blue: col('blue', '#5b9cff'), violet: col('violet', '#a78bff'),
+      focus: col('warn-solid', '#ffc24b') };
+  }
+
+  /* ── state ─────────────────────────────────────────────────────────────── */
+  var ST = { sym: null, tf: '5', at: null, layers: [], opts: {}, asOf: false, seq: 0, data: null, open: false, lastFocus: null, years: 2 };
+  var CH = { main: null, prem: null, s: {} };
+
+  /* ── DOM (built once, on first open) ───────────────────────────────────── */
+  var $ = function (id) { return document.getElementById(id); };
+  function build() {
+    if ($('uicDrawer')) return;
+    var scrim = document.createElement('div'); scrim.className = 'uic-scrim'; scrim.id = 'uicScrim'; scrim.hidden = true;
+    var d = document.createElement('aside'); d.className = 'uic-drawer'; d.id = 'uicDrawer'; d.hidden = true;
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'uicTitle');
+    d.innerHTML = ''
+      + '<div class="uic-hd">'
+      +   '<b class="uic-title" id="uicTitle">—</b><span id="uicKind"></span>'
+      +   '<div class="uic-seg" id="uicTf" role="group" aria-label="Timeframe">' + TFS.map(function (t) { return '<button type="button" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>'
+      +   '<div class="uic-seg" id="uicYears" role="group" aria-label="Daily range" hidden>' + YEARS.map(function (y) { return '<button type="button" data-y="' + y + '" title="' + y + ' year' + (y > 1 ? 's' : '') + ' of daily bars">' + y + 'y</button>'; }).join('') + '</div>'
+      +   '<label class="uic-asof" title="Hide every candle after the focus candle — what was known at that moment"><input type="checkbox" id="uicAsOf"> As of</label>'
+      +   '<a class="uic-btn" id="uicFull" href="/chart-any.html" target="_blank" rel="noopener" title="Open this chart as a full page (same symbol, timeframe, candle and layers)">Full page ↗</a>'
+      +   '<button type="button" class="uic-btn uic-x" id="uicClose" aria-label="Close chart (Esc)" title="Close (Esc)">✕</button>'
+      + '</div>'
+      + '<div class="uic-layers" id="uicLayers" role="group" aria-label="Chart layers">' + LAYERS.map(function (l) { return '<label class="uic-chip" data-l="' + l.id + '"><input type="checkbox" value="' + l.id + '"> ' + esc(l.t) + '</label>'; }).join('') + '</div>'
+      + '<div class="uic-info" id="uicInfo" aria-live="polite">—</div>'
+      + '<div class="uic-charts" id="uicCharts">'
+      +   '<div class="uic-main" id="uicMain"><div class="uic-legend" id="uicLegend"></div><div class="uic-msg" id="uicMsg" hidden></div></div>'
+      +   '<div class="uic-prem" id="uicPrem" hidden><div class="uic-legend" id="uicPremLegend"></div></div>'
+      + '</div>'
+      + '<details class="uic-side" id="uicSideBox" open hidden><summary>Details</summary><div id="uicSide"></div></details>'
+      + '<div class="uic-foot" id="uicFoot"></div>';
+    document.body.appendChild(scrim); document.body.appendChild(d);
+    scrim.addEventListener('click', close);
+    $('uicClose').addEventListener('click', close);
+    [].forEach.call(d.querySelectorAll('#uicTf button'), function (b) {
+      b.addEventListener('click', function () { if (ST.tf !== b.dataset.v) { ST.tf = b.dataset.v; sync(); load(); } });
+    });
+    [].forEach.call(d.querySelectorAll('#uicYears button'), function (b) {
+      b.addEventListener('click', function () { var y = Number(b.dataset.y); if (ST.years !== y) { ST.years = y; sync(); load(); } });
+    });
+    [].forEach.call(d.querySelectorAll('#uicLayers input'), function (i) {
+      i.addEventListener('change', function () {
+        var had = ST.layers.slice();
+        ST.layers = [].filter.call(d.querySelectorAll('#uicLayers input'), function (x) { return x.checked; }).map(function (x) { return x.value; });
+        sync();
+        /* writing and premium fetch their own data the first time they are switched on */
+        var added = ST.layers.filter(function (x) { return had.indexOf(x) < 0; });
+        var autoNew = added.some(function (x) { return AUTO.indexOf(x) >= 0; }) && !(ST.data && ST.data.auto && ST.data.autoKey === autoKey());
+        if ((added.indexOf('writing') >= 0 && !(ST.data && ST.data.writing)) || (added.indexOf('premium') >= 0 && !(ST.data && ST.data.prem)) || autoNew) load();
+        else draw();
+      });
+    });
+    $('uicAsOf').addEventListener('change', function () { ST.asOf = $('uicAsOf').checked; sync(); if (autoOn()) load(); else draw(); });
+    document.addEventListener('keydown', function (e) {
+      if (!ST.open) return;
+      if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+      if (e.key === 'Tab') {                                     // keep focus inside the dialog
+        var f = [].filter.call(d.querySelectorAll('a[href],button,input,summary'), function (x) { return x.offsetParent !== null && !x.disabled; });
+        if (!f.length) return;
+        if (e.shiftKey && document.activeElement === f[0]) { f[f.length - 1].focus(); e.preventDefault(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { f[0].focus(); e.preventDefault(); }
+      }
+    }, true);
+    window.addEventListener('uikit:theme', function () { if (ST.open) draw(); });
+  }
+
+  /* the toolbar + URL follow the state */
+  function sync() {
+    [].forEach.call(document.querySelectorAll('#uicTf button'), function (b) { var on = b.dataset.v === ST.tf; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    [].forEach.call(document.querySelectorAll('#uicLayers input'), function (i) { i.checked = ST.layers.indexOf(i.value) >= 0; });
+    var yrs = $('uicYears'); yrs.hidden = ST.tf !== 'D' || !!(ST.opts && ST.opts.type);
+    [].forEach.call(document.querySelectorAll('#uicYears button'), function (b) { var on = Number(b.dataset.y) === ST.years; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var asof = $('uicAsOf'); asof.checked = ST.asOf; asof.disabled = !ST.at; asof.parentNode.classList.toggle('off', !ST.at);
+    var o = ST.opts || {};
+    var q = 'symbol=' + encodeURIComponent(ST.sym) + '&tf=' + ST.tf + (ST.tf === 'D' && ST.years !== 2 ? '&years=' + ST.years : '') + (ST.at ? '&at=' + ST.at : '') + '&layers=' + ST.layers.join(',')
+      + (o.type ? '&type=' + o.type + '&strike=' + encodeURIComponent(o.strike) + (o.expiry ? '&expiry=' + encodeURIComponent(o.expiry) : '') : '');
+    $('uicFull').href = '/chart-any.html?' + q + (ST.layers.indexOf('writing') >= 0 ? '&overlays=writing' : '');
+    /* deep link on the host page: a hash, so it never collides with the page's own ?symbol= / ?tf= / ?at= */
+    try { history.replaceState(history.state, '', location.pathname + location.search + '#chart=' + q.replace(/^symbol=/, '') + (ST.asOf ? '&asof=1' : '')); } catch (e) { /* sandboxed */ }
+  }
+
+  /* ── open / close ──────────────────────────────────────────────────────── */
+  function open(symbol, tf, at, layers, opts) {
+    symbol = String(symbol || '').trim().toUpperCase();
+    if (!symbol) return Promise.resolve(false);
+    build();
+    opts = opts || {};
+    ST.sym = symbol; ST.tf = normTf(tf); ST.at = ok(at) && Number(at) > 1e9 ? sec(at) : null;
+    ST.layers = parseLayers(layers); ST.opts = opts; ST.asOf = !!opts.asOf && !!ST.at; ST.data = null;
+    if (opts.years != null && YEARS.indexOf(Number(opts.years)) >= 0) ST.years = Number(opts.years);
+    if (opts.type && !/^(CE|PE)$/i.test(opts.type)) opts.type = null;
+    if (opts.type) opts.type = String(opts.type).toUpperCase();
+    if (!ST.open) ST.lastFocus = document.activeElement;
+    ST.open = true;
+    $('uicScrim').hidden = false; $('uicDrawer').hidden = false;
+    document.documentElement.classList.add('uic-open');
+    $('uicTitle').textContent = opts.type ? symbol + ' ' + opts.strike + ' ' + opts.type : symbol;
+    var side = $('uicSideBox');
+    if (opts.sideHtml) { $('uicSide').innerHTML = opts.sideHtml; side.hidden = false; } else { side.hidden = true; $('uicSide').innerHTML = ''; }
+    sync();
+    $('uicClose').focus();
+    return load();
+  }
+  function close() {
+    if (!ST.open) return;
+    ST.open = false; ST.seq++;
+    destroy();
+    $('uicScrim').hidden = true; $('uicDrawer').hidden = true;
+    document.documentElement.classList.remove('uic-open');
+    try { if (/^#chart=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* sandboxed */ }
+    if (ST.lastFocus && ST.lastFocus.focus && document.contains(ST.lastFocus)) ST.lastFocus.focus();
+    if (typeof ST.opts.onClose === 'function') try { ST.opts.onClose(); } catch (e) { /* page hook */ }
+  }
+
+  /* ── data ──────────────────────────────────────────────────────────────── */
+  function optQuery() {
+    var o = ST.opts;
+    return o.type ? '&type=' + o.type + '&strike=' + encodeURIComponent(o.strike) + (o.expiry ? '&expiry=' + encodeURIComponent(o.expiry) : '') : '';
+  }
+  function fromCandles(j) {          // /api/chart/candles → model
+    var vol = {}; (j.volume || []).forEach(function (v) { vol[sec(v.x)] = v.y; });
+    var line = function (rows) { return (rows || []).filter(function (r) { return ok(r[1]); }).map(function (r) { return { time: sec(r[0]), value: r[1] }; }); };
+    var bars = (j.candles || []).map(function (r) { return { time: sec(r[0]), open: r[1], high: r[2], low: r[3], close: r[4] }; });
+    return { ok: true, bars: bars, vol: bars.map(function (b) { return ok(vol[b.time]) ? { time: b.time, value: vol[b.time] } : null; }).filter(Boolean),
+      ema: { 9: line(j.ema9), 21: line(j.ema21), 50: line(j.ema50) }, kind: j.kind, lot: j.resolved ? j.resolved.lot : null,
+      coverage: j.coverage || null, last: j.last, src: '/api/chart/candles tf=' + j.tf + ' (' + (j.source || 'chart route') + ')', note: j.note || null };
+  }
+  function fromAutochart(j) {        // /api/autochart?tf=D&candles=1 → model
+    var S = (j.layers && j.layers.ema && j.layers.ema.series) || {};
+    var line = function (rows) { return (rows || []).filter(function (r) { return ok(r[1]); }).map(function (r) { return { time: sec(r[0]), value: r[1] }; }); };
+    return { ok: true, bars: (j.candles || []).map(function (r) { return { time: sec(r[0]), open: r[1], high: r[2], low: r[3], close: r[4] }; }), vol: [],
+      ema: { 9: line(S['9']), 21: line(S['21']), 50: line(S['50']) }, kind: j.source && j.source.instrument, lot: null,
+      coverage: j.source && j.source.coverage || null, src: '/api/autochart tf=D (' + ((j.source && j.source.detail) || 'scanner aggregate') + ')',
+      note: 'Daily = one bar per 09:15–15:30 session, from 20 calendar days of 1-minute data' + (j.warm === false ? ' · EMA warm-up short (' + j.bars + ' of ' + j.warmBars + ' bars): a missing EMA is not drawn' : '') };
+  }
+  /* /api/chart/daily → model. EMA 9/21/50 from the closes (EMA(n) = c·k + prev·(1−k), k = 2/(n+1), seeded with the
+     SMA of the first n closes; nothing is drawn before that — warm-up). Volume only where the file carries it (an index: none). */
+  function emaOf(bars, n) {                 // SMA seed over the first n closes, then recursive — as the chart route does
+    var k = 2 / (n + 1), e = 0, out = [];
+    if (bars.length < n) return out;
+    for (var i = 0; i < n; i++) e += bars[i].close;
+    e /= n; out.push({ time: bars[n - 1].time, value: e });
+    for (var j = n; j < bars.length; j++) { e = bars[j].close * k + e * (1 - k); out.push({ time: bars[j].time, value: e }); }
+    return out;
+  }
+  function fromDaily(j) {
+    var bars = [], vol = [];
+    (j.candles || []).forEach(function (r) {
+      if (!ok(r[1]) || !ok(r[4])) return;
+      var t = sec(r[0]); bars.push({ time: t, open: r[1], high: r[2], low: r[3], close: r[4] });
+      if (ok(r[5]) && r[5] > 0) vol.push({ time: t, value: r[5] });
+    });
+    var src = j.sources ? Object.keys(j.sources).map(function (k) { return k + ' ' + j.sources[k]; }).join(', ') : '';
+    var notes = [];
+    if ((j.suspects || []).length) notes.push(j.suspects.length + ' possible split/bonus day(s) — NOT adjusted (stock prices are raw): ' + j.suspects.slice(0, 3).map(function (x) { return x.day + ' ' + (x.jumpPct > 0 ? '+' : '') + x.jumpPct + '%'; }).join(', '));
+    if ((j.gaps || []).length) notes.push(j.gaps.length + ' missing session(s) — not interpolated');
+    return { ok: true, bars: bars, vol: vol, ema: { 9: emaOf(bars, 9), 21: emaOf(bars, 21), 50: emaOf(bars, 50) }, kind: j.kind, lot: null, coverage: null,
+      suspects: j.suspects || [], gaps: j.gaps || [], adjusted: j.adjusted, notes: notes, years: j.years,
+      src: '/api/chart/daily years=' + esc(j.years) + ' (' + esc(j.firstDay || '—') + ' → ' + esc(j.lastDay || '—') + (src ? '; ' + esc(src) : '') + ')',
+      note: 'Daily: one bar per session from end-of-day files; EMA computed in the browser from these closes' + (j.adjusted === false ? '; prices RAW — not adjusted for splits / bonuses' : '') };
+  }
+  function load() {
+    var my = ++ST.seq, sym = ST.sym, tf = ST.tf, o = ST.opts, isOpt = !!o.type;
+    say('loading ' + sym + ' ' + (tf === 'D' ? 'daily' : tf + 'm') + '…');
+    $('uicInfo').textContent = 'loading…';
+    var main = tf === 'D' && !isOpt
+      ? getJ('/api/chart/daily?symbol=' + encodeURIComponent(sym) + '&years=' + ST.years).then(function (j) { return j.ok ? fromDaily(j) : j; })
+      : tf === 'D'
+      ? getJ('/api/autochart?symbol=' + encodeURIComponent(sym) + '&tf=D&candles=1&sessions=60' + optQuery()).then(function (j) { return j.ok ? fromAutochart(j) : j; })
+      : getJ('/api/chart/candles?symbol=' + encodeURIComponent(sym) + '&tf=' + tf + optQuery()).then(function (j) { return j.ok ? fromCandles(j) : j; });
+    var intra = ['3', '5', '15'].indexOf(tf) >= 0 && !isOpt;
+    var ivo = intra ? getJ('/api/iv-oi-ema/chart/' + encodeURIComponent(sym) + '?tf=' + tf + (ST.at ? '&at=' + ST.at : '')) : Promise.resolve(null);
+    return Promise.all([needLW(), main, ivo]).then(function (a) {
+      if (my !== ST.seq) return false;
+      var m = a[1], v = a[2];
+      ST.data = { main: m, ivo: v, writing: null, prem: null };
+      var extra = [], queued = false;
+      /* each optional layer redraws as soon as it lands — a slow premium lookup does not hold back the writing lines */
+      var redraw = function () { if (my !== ST.seq || queued) return; queued = true; requestAnimationFrame(function () { queued = false; if (my === ST.seq) draw(); }); };
+      if (m.ok && ST.layers.indexOf('writing') >= 0) extra.push(loadWriting(my).then(redraw));
+      if (m.ok && ST.layers.indexOf('premium') >= 0) extra.push(loadPremium(my).then(redraw));
+      if (m.ok && autoOn()) extra.push(loadAuto(my).then(redraw));
+      draw();
+      return Promise.all(extra).then(function () { return true; });
+    }).catch(function (e) { if (my === ST.seq) { say('chart failed: ' + e.message, true); $('uicInfo').textContent = e.message; } return false; });
+  }
+  function loadWriting(my) {
+    var tf = ST.tf, D = ST.data;
+    if (ST.opts.type) { D.writing = { ok: false, why: 'the writing overlays draw on the underlying, not on an option contract' }; return Promise.resolve(); }
+    if (['3', '5', '15'].indexOf(tf) < 0) { D.writing = { ok: false, why: 'the writing overlays are built on 3m, 5m and 15m candles' }; return Promise.resolve(); }
+    var bars = D.main.bars, day = bars.length ? istDate(bars[bars.length - 1].time) : null;
+    if (ST.at) day = istDate(ST.at);
+    return Promise.all([needWriting(), getJ('/api/writing-flow/chart?sym=' + encodeURIComponent(ST.sym) + '&tf=' + tf + (day ? '&day=' + day : ''))])
+      .then(function (a) { if (my === ST.seq) D.writing = a[1]; })
+      .catch(function (e) { if (my === ST.seq) D.writing = { ok: false, why: e.message }; });
+  }
+  /* Auto Chart Pack: one /api/autochart call for every auto layer that is on. In As-of mode the decision time
+     is the focus candle's close, so only drawings that existed then come back (the API's replay rule). */
+  function autoOn() { return ST.layers.some(function (x) { return AUTO.indexOf(x) >= 0; }); }
+  function autoKey() { return ST.layers.filter(function (x) { return AUTO.indexOf(x) >= 0; }).sort().join(',') + '|' + (ST.asOf ? ST.at : ''); }
+  function loadAuto(my) {
+    var D = ST.data, tf = ST.tf;
+    if (['3', '5', '15', 'D'].indexOf(tf) < 0) { D.auto = { ok: false, error: 'the auto chart layers are built on 3m, 5m, 15m and daily candles' }; return Promise.resolve(); }
+    return needAuto().then(function () {
+      var at = ST.asOf && ST.at ? (ST.at + tfSec(tf)) : null;
+      return getJ('/api/autochart?symbol=' + encodeURIComponent(ST.sym) + '&tf=' + tf + '&layers=' + agAutoChart.apiLayers(ST.layers.filter(function (x) { return AUTO.indexOf(x) >= 0; })) + optQuery() + (at ? '&at=' + at : ''));
+    }).then(function (j) { if (my === ST.seq) { D.auto = j; D.autoKey = autoKey(); } })
+      .catch(function (e) { if (my === ST.seq) D.auto = { ok: false, error: e.message }; });
+  }
+  /* premium pane: the scanner's ATM CE / PE series when the symbol is on its board, else the ATM contract
+     looked up from the broker's contract master (strike nearest the last close) */
+  function loadPremium(my) {
+    var D = ST.data, sym = ST.sym, tf = ST.tf;
+    if (ST.opts.type) { D.prem = { ok: false, why: 'this chart IS the premium (an option contract)' }; return Promise.resolve(); }
+    if (tf === 'D') { D.prem = { ok: false, why: 'no daily premium series — pick an intraday timeframe' }; return Promise.resolve(); }
+    return getJ('/api/iv-oi-ema/option/' + encodeURIComponent(sym) + '?tf=' + tf).then(function (o) {
+      if (my !== ST.seq) return;
+      if (o && o.ok && o.series && ((o.series.CE && o.series.CE.bars && o.series.CE.bars.length) || (o.series.PE && o.series.PE.bars && o.series.PE.bars.length))) {
+        var mk = function (S) { return S && S.bars ? { strike: S.strike, rows: S.bars.map(function (k) { return { time: sec(k.t), value: k.c }; }), lines: S.lines || null } : null; };
+        D.prem = { ok: true, ce: mk(o.series.CE), pe: mk(o.series.PE), iv: (o.ivSeries || []).map(function (p) { return { time: sec(p.t), value: p.iv }; }), src: '/api/iv-oi-ema/option (scanner ATM legs)' };
+        return;
+      }
+      var last = D.main.bars.length ? D.main.bars[D.main.bars.length - 1].close : null;
+      return getJ('/api/chart/universe?symbol=' + encodeURIComponent(sym)).then(function (u) {
+        if (!u.ok || !u.expiries || !u.expiries.length) throw new Error('no listed expiries for ' + sym);
+        var exp = u.expiries[0];
+        return getJ('/api/chart/universe?symbol=' + encodeURIComponent(sym) + '&expiry=' + encodeURIComponent(exp)).then(function (x) {
+          var ks = (x && x.strikes) || [];
+          if (!ks.length || !ok(last)) throw new Error('no strike list or no last price to pick the ATM from');
+          var k = ks.reduce(function (b, s) { return Math.abs(s - last) < Math.abs(b - last) ? s : b; }, ks[0]);
+          var q = function (t) { return getJ('/api/chart/candles?symbol=' + encodeURIComponent(sym) + '&tf=' + tf + '&type=' + t + '&strike=' + k + '&expiry=' + encodeURIComponent(exp)); };
+          return Promise.all([q('CE'), q('PE')]).then(function (r) {
+            var mk = function (j) { return j && j.ok && j.candles && j.candles.length ? { strike: k, rows: j.candles.map(function (c) { return { time: sec(c[0]), value: c[4] }; }) } : null; };
+            if (my !== ST.seq) return;
+            var ce = mk(r[0]), pe = mk(r[1]);
+            D.prem = ce || pe ? { ok: true, ce: ce, pe: pe, iv: [], src: '/api/chart/candles ATM ' + k + ' · ' + exp } : { ok: false, why: 'no candles for the ATM ' + k + ' contracts' };
+          });
+        });
+      });
+    }).catch(function (e) { if (my === ST.seq) D.prem = { ok: false, why: e.message }; });
+  }
+
+  /* ── draw ──────────────────────────────────────────────────────────────── */
+  function destroy() {
+    try { if (CH.main) CH.main.remove(); } catch (e) { /* gone */ }
+    try { if (CH.prem) CH.prem.remove(); } catch (e) { /* gone */ }
+    CH.main = CH.prem = null; CH.s = {};
+  }
+  function say(t, warn) {
+    var m = $('uicMsg'); if (!m) return;
+    if (!t) { m.hidden = true; return; }
+    m.hidden = false; m.textContent = t; m.classList.toggle('warn', !!warn);
+  }
+  function has(id) { return ST.layers.indexOf(id) >= 0; }
+  function chartOpts(P, daily) {
+    return { autoSize: true, layout: { background: { color: 'transparent' }, textColor: P.text, fontSize: 11 },
+      grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } },
+      rightPriceScale: { borderColor: P.border, minimumWidth: 64 }, crosshair: { mode: 0 },
+      localization: { timeFormatter: function (t) { return daily ? istDate(t) : istDT(t); } },
+      timeScale: { borderColor: P.border, timeVisible: !daily, secondsVisible: false,
+        tickMarkFormatter: function (t, type) { return daily || type < 3 ? istDate(t).slice(5) : istHM(t); } } };
+  }
+  /** the last bar whose open is at or before `t` (seconds) — the candle that contains it */
+  function barAt(bars, t) {
+    var idx = -1;
+    for (var i = 0; i < bars.length; i++) { if (bars[i].time <= t) idx = i; else break; }
+    return idx;
+  }
+  function draw() {
+    destroy();
+    var D = ST.data; if (!D) return;
+    var m = D.main, P = palette(), daily = ST.tf === 'D', LW = window.LightweightCharts, info = [], foot = [];
+    $('uicKind').innerHTML = '';
+    if (!m || !m.ok) {
+      say((m && (m.note || m.error)) || 'no chart', true);
+      $('uicInfo').textContent = (m && m.error) || 'no data';
+      $('uicFoot').innerHTML = footer([]);
+      window.__uicFocus = { symbol: ST.sym, tf: ST.tf, at: ST.at, idx: -1, barTime: null, exact: false, error: (m && m.error) || 'no data' };
+      return;
+    }
+    var all = m.bars;
+    if (!all.length) { say(m.note || 'no candles in this window (holiday, or the contract had not started trading)', true); $('uicInfo').textContent = '0 bars'; $('uicFoot').innerHTML = footer([m.src]); return; }
+    say('');
+    /* focus candle (asOf) */
+    var fIdx = ST.at ? barAt(all, ST.at) : -1, fBar = fIdx >= 0 ? all[fIdx] : null;
+    var exact = !!(fBar && ST.at - fBar.time < tfSec(ST.tf));
+    window.__uicFocus = { symbol: ST.sym, tf: ST.tf, at: ST.at, idx: fIdx, barTime: fBar ? fBar.time : null, exact: exact, bars: all.length };
+    var cut = ST.asOf && fBar ? fBar.time : Infinity;
+    var upto = function (arr) { return cut === Infinity ? arr : arr.filter(function (p) { return p.time <= cut; }); };
+    var bars = upto(all);
+
+    var el = $('uicMain');
+    CH.main = LW.createChart(el, chartOpts(P, daily));
+    var c = CH.s.c = CH.main.addCandlestickSeries({ upColor: P.up, downColor: P.down, borderVisible: false, wickUpColor: P.up, wickDownColor: P.down });
+    c.setData(bars);
+    var line = function (data, color, w, style) {
+      var s = CH.main.addLineSeries({ color: color, lineWidth: w || 1, lineStyle: style || 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+      s.setData(upto(data)); return s;
+    };
+    var emaMiss = [];
+    [['ema9', 9, P.e9], ['ema21', 21, P.e21], ['ema50', 50, P.e50]].forEach(function (e) {
+      if (!has(e[0])) return;
+      if (m.ema[e[1]] && m.ema[e[1]].length) CH.s[e[0]] = line(m.ema[e[1]], e[2], e[1] === 50 ? 1 : 2); else emaMiss.push('EMA ' + e[1]);
+    });
+    if (emaMiss.length) info.push(emaMiss.join(', ') + ': not enough bars yet — not drawn');
+    /* VWAP ± bands: the scanner's own session VWAP (hlc3, volume weighted) */
+    if (has('vwap')) {
+      var v = D.ivo;
+      if (daily || ST.tf === '1') info.push('VWAP: drawn on 3m / 5m / 15m only');
+      else if (ST.opts.type) info.push('VWAP: drawn on the underlying, not on an option contract');
+      else if (!v || !v.ok) info.push('VWAP: unavailable — ' + esc((v && (v.error || v.note)) || 'no answer'));
+      else if (v.kind === 'index') info.push('VWAP: ' + esc(v.vwapNote || 'an index has no volume, so it has no VWAP'));
+      else {
+        var pick = function (k) { return v.candles.filter(function (x) { return ok(x[k]); }).map(function (x) { return { time: sec(x.t), value: x[k] }; }); };
+        CH.s.vwap = line(pick('vwap'), P.vwap, 1); line(pick('vwapUp'), P.vwap, 1, 2); line(pick('vwapDn'), P.vwap, 1, 2);
+        foot.push(v.vwapNote);
+      }
+    }
+    if (has('vol')) {
+      if (m.vol.length && m.vol.some(function (x) { return x.value > 0; })) {
+        var byT = {}; all.forEach(function (b) { byT[b.time] = b; });
+        var hv = CH.main.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', priceLineVisible: false, lastValueVisible: false });
+        CH.main.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+        hv.setData(upto(m.vol).map(function (x) { var b = byT[x.time]; return { time: x.time, value: x.value, color: alpha(b && b.close >= b.open ? P.up : P.down, 0.35) }; }));
+      } else info.push(daily ? 'Volume: the daily series carries none' : 'Volume: none on this instrument (an index has no volume)');
+    }
+    /* markers: page markers + the scanner's stored crosses + writing events + the focus candle */
+    var marks = [], dropped = 0;
+    var snap = function (t) { var s = sec(t), i = barAt(bars, s); if (i < 0 || s - bars[i].time >= tfSec(ST.tf) * (daily ? 1 : 1)) return null; return bars[i].time; };
+    var addMark = function (t, kind, text, dir, color) {
+      var at = snap(t); if (at === null) { dropped++; return; }
+      var up = dir === 'up' || dir === 'BULL' || dir === 'bull', dn = dir === 'down' || dir === 'BEAR' || dir === 'bear';
+      marks.push({ time: at, position: up ? 'belowBar' : 'aboveBar', color: color || (up ? P.up : dn ? P.down : (P[MK[kind]] || P.info)),
+        shape: up ? 'arrowUp' : dn ? 'arrowDown' : 'circle', text: text || kind, kind: kind });
+    };
+    if (has('markers')) {
+      (ST.opts.markers || []).forEach(function (x) { if (x && ok(x.t)) addMark(x.t, x.kind || 'mark', x.text, x.dir, x.color); });
+      if (D.ivo && D.ivo.ok) (D.ivo.crosses || []).forEach(function (x) { addMark(x.t, 'cross', x.label, x.dir); });
+    }
+    var W = D.writing;
+    if (has('writing')) {
+      if (W && W.ok && window.agWriting) {
+        agWriting.mergeMarkers(agWriting.eventMarkers(W.candles, W.config && W.config.marker_min_strength), agWriting.wallShiftMarkers(W.walls && W.walls.shifts))
+          .forEach(function (x) { addMark(x.time, 'writing', x.text, null, x.color); });
+        agWriting.zoneLines(W.zones).forEach(function (z) { c.createPriceLine(z); });
+        foot.push('Writing: ' + esc(W.label || agWriting.LABEL) + (W.src ? ' · ' + esc(W.src) : ''));
+        var wDay = W.nonTradingDay ? (W.nonTradingDay.shown || W.day) : (W.day && W.day !== istDate(Math.floor(Date.now() / 1000)) && window.UIKit && /closed/.test(UIKit.market().c) ? W.day : null);
+        if (wDay) info.unshift('<span class="uic-warn">Writing: Market closed — showing ' + esc(wDay) + '</span>');
+      } else info.push('Writing: ' + esc((W && (W.why || W.error)) || 'loading…'));
+    }
+    /* Auto Chart Pack drawings (INFO ONLY) */
+    if (autoOn()) {
+      var A = D.auto;
+      if (A && window.agAutoChart) {
+        var g = agAutoChart.build(A, bars.map(function (b) { return b.time; }), ST.layers, { up: P.up, down: P.down, info: P.info, amber: P.amber, violet: P.violet, cyan: P.cyan });
+        g.markers.forEach(function (x) {
+          var n0 = marks.length; addMark(x.time, x.kind, x.text, null, x.color);
+          if (marks.length > n0) { marks[marks.length - 1].position = x.position; marks[marks.length - 1].shape = x.shape; }
+        });
+        g.priceLines.forEach(function (pl) { c.createPriceLine(pl); });
+        g.lines.forEach(function (ln) { var s = CH.main.addLineSeries({ color: ln.color, lineWidth: ln.width, lineStyle: ln.style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); s.setData(ln.data); });
+        g.notes.forEach(function (n) { info.push(esc(n)); });
+        if (A.ok) foot.push('Auto chart: /api/autochart tf=' + esc(A.tf) + ' · ' + esc((A.source && A.source.kind) || '') + (A.at && ST.asOf ? ' · as of ' + esc(istDT(sec(A.at))) : '') + ' · INFO ONLY');
+      } else info.push('Auto chart: loading…');
+    }
+    if (daily && m.suspects && m.suspects.length) m.suspects.forEach(function (x) {
+      addMark(Date.parse(x.day + 'T09:15:00+05:30') / 1000, 'split', 'split/bonus? not adjusted', null, P.amber);
+    });
+    if (daily && m.notes) m.notes.forEach(function (n) { info.push('<span class="uic-warn">' + esc(n) + '</span>'); });
+    if (fBar) marks.push({ time: fBar.time, position: 'aboveBar', color: P.focus, shape: 'arrowDown', text: exact ? 'here' : 'here (nearest earlier bar)', kind: 'focus' });
+    marks.sort(function (a, b) { return a.time - b.time; });
+    c.setMarkers(marks);
+    if (dropped) info.push(dropped + ' marker(s) outside these candles — not drawn');
+    if (fBar) c.createPriceLine({ price: fBar.close, color: P.focus, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'focus' });
+    /* OI walls: the scanner's top-3 per side from the chain; else the writing board's CE / PE wall */
+    if (has('walls')) {
+      var ow = D.ivo && D.ivo.ok ? D.ivo.oiWalls : null, drawn = 0;
+      if (ow && ((ow.ce || []).length || (ow.pe || []).length)) {
+        (ow.ce || []).forEach(function (w, i) { if (ok(w.k)) { drawn++; c.createPriceLine({ price: w.k, color: P.down, lineWidth: i ? 1 : 2, lineStyle: i ? 1 : 0, axisLabelVisible: i === 0, title: 'CE wall ' + w.k }); } });
+        (ow.pe || []).forEach(function (w, i) { if (ok(w.k)) { drawn++; c.createPriceLine({ price: w.k, color: P.up, lineWidth: i ? 1 : 2, lineStyle: i ? 1 : 0, axisLabelVisible: i === 0, title: 'PE wall ' + w.k }); } });
+        foot.push('OI walls: chain ' + esc(ow.src || '') + (ow.at ? ' at ' + esc(istHM(sec(Date.parse(ow.at)))) + ' IST' : ''));
+      } else if (W && W.ok && window.agWriting && W.walls) {
+        agWriting.wallLines(W.walls).forEach(function (x) { drawn++; c.createPriceLine(x); });
+        if (drawn) foot.push('OI walls: from the writing board (estimated from OI + premium)');
+      }
+      if (!drawn) info.push(ST.opts.type ? 'OI walls: drawn on the underlying' : daily || ST.tf === '1' ? 'OI walls: on 3m / 5m / 15m' : 'OI walls: no chain recorded for ' + ST.sym + ' today');
+    }
+    /* view: the focus candle in the middle-right, else everything */
+    var bi = fBar ? bars.indexOf(fBar) : -1;
+    if (bi >= 0) CH.main.timeScale().setVisibleLogicalRange({ from: bi - (daily ? 20 : 60), to: bi + (daily ? 4 : 20) });
+    else CH.main.timeScale().fitContent();
+    /* legend on hover */
+    CH.main.subscribeCrosshairMove(function (p) {
+      var L = $('uicLegend'); if (!L) return;
+      var k = p && p.seriesData && p.seriesData.get(c);
+      if (!k) { L.innerHTML = legendFor(bars[bars.length - 1], null); return; }
+      L.innerHTML = legendFor(k, p);
+    });
+    $('uicLegend').innerHTML = legendFor(bars[bars.length - 1], null);
+    drawPremium(P, info, foot);
+
+    /* kind + trust badges */
+    var B = window.UIKit && UIKit.badge ? UIKit.badge : function (k, t) { return '<span class="uik-badge">' + esc(t || k) + '</span>'; };
+    var kb = [];
+    kb.push('<span class="uic-k">' + esc(ST.opts.type ? 'OPTION' : (m.kind || (D.ivo && D.ivo.kind) || '').toUpperCase() || '—') + '</span>');
+    if (m.coverage && m.coverage.complete === false) kb.push(B('estimated', 'LAST 15 MIN MISSING', 'This feed\'s intraday for a stock stops at ' + (m.coverage.coversTo || '15:15') + ' — a whole-day high, low or close must not be read off this chart.'));
+    kb.push(B('info_only')); kb.push(B('paper'));
+    $('uicKind').innerHTML = kb.join('');
+    /* info line */
+    var head = fBar
+      ? '<b>' + (exact ? 'Candle ' : 'Nearest earlier candle ') + esc(daily ? istDate(fBar.time) : istHM(fBar.time) + '–' + istHM(fBar.time + tfSec(ST.tf))) + ' IST</b> · close ₹' + f2(fBar.close) + (ST.asOf ? ' · <b>as of</b> (later candles hidden)' : '')
+      : (ST.at ? '<span class="uic-warn">No candle at or before ' + esc(istDT(ST.at)) + ' in this window</span>' : '<b>' + bars.length + ' bars</b> · last ₹' + f2(bars[bars.length - 1].close));
+    $('uicInfo').innerHTML = head + (info.length ? ' · <span class="uic-dim">' + info.join(' · ') + '</span>' : '');
+    foot.unshift(m.src); if (m.note) foot.push(esc(m.note));
+    if (D.ivo && D.ivo.ok && D.ivo.source) foot.push(esc(D.ivo.source));
+    $('uicFoot').innerHTML = footer(foot);
+  }
+  function legendFor(k, p) {
+    if (!k) return '';
+    var s = '<span><i>O</i>' + f2(k.open) + '</span><span><i>H</i>' + f2(k.high) + '</span><span><i>L</i>' + f2(k.low) + '</span><span><i>C</i>' + f2(k.close) + '</span>';
+    if (p && p.seriesData) {
+      [['ema9', 'EMA9'], ['ema21', 'EMA21'], ['ema50', 'EMA50'], ['vwap', 'VWAP']].forEach(function (x) {
+        var sr = CH.s[x[0]], d = sr && p.seriesData.get(sr);
+        if (d && ok(d.value)) s += '<span><i>' + x[1] + '</i>' + f2(d.value) + '</span>';
+      });
+      if (p.time) s = '<span class="uic-dim">' + esc(ST.tf === 'D' ? istDate(p.time) : istDT(p.time)) + '</span>' + s;
+    }
+    return s;
+  }
+  function drawPremium(P, info, foot) {
+    var box = $('uicPrem'), D = ST.data, R = D.prem;
+    var on = has('premium') && R && R.ok;
+    box.hidden = !on;
+    $('uicCharts').classList.toggle('with-prem', !!on);
+    if (has('premium') && !on) info.push('Premium: ' + esc((R && R.why) || 'loading…'));
+    if (!on) return;
+    var LW = window.LightweightCharts;
+    CH.prem = LW.createChart(box, Object.assign(chartOpts(P, false), { leftPriceScale: { visible: !!(R.iv && R.iv.length), borderColor: P.border } }));
+    var leg = [];
+    var add = function (S, color, name) {
+      if (!S || !S.rows.length) return;
+      var s = CH.prem.addLineSeries({ color: color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: name + ' ' + S.strike });
+      s.setData(S.rows);
+      if (S.lines) [['sl', 'SL', P.down], ['book', '+book', P.amber], ['target', 'target', P.up]].forEach(function (l) { if (ok(S.lines[l[0]])) s.createPriceLine({ price: S.lines[l[0]], color: l[2], lineStyle: 2, lineWidth: 1, axisLabelVisible: false, title: name + ' ' + l[1] }); });
+      leg.push('<span style="color:' + color + '">▬ ' + name + ' ' + esc(S.strike) + '</span>');
+    };
+    add(R.ce, P.blue, 'ATM CE'); add(R.pe, P.orange, 'ATM PE');
+    if (R.iv && R.iv.length) {
+      var seen = {}, iv = CH.prem.addLineSeries({ color: P.violet, lineWidth: 1, priceScaleId: 'left', priceLineVisible: false, title: 'ATM IV' });
+      iv.setData(R.iv.filter(function (p) { if (seen[p.time] || !ok(p.value)) return false; seen[p.time] = 1; return true; }));
+      leg.push('<span style="color:' + P.violet + '">▬ ATM IV (left)</span>');
+    }
+    $('uicPremLegend').innerHTML = leg.join(' ') + ' <span class="uic-dim">premium · ' + esc(R.src) + '</span>';
+    try {
+      CH.main.timeScale().subscribeVisibleTimeRangeChange(function (r) { if (r && CH.prem) try { CH.prem.timeScale().setVisibleRange(r); } catch (e) { /* no bars in range */ } });
+      var r0 = CH.main.timeScale().getVisibleRange(); if (r0) CH.prem.timeScale().setVisibleRange(r0);
+    } catch (e) { /* older lib */ }
+    foot.push('Premium: ' + esc(R.src));
+  }
+  function footer(parts) {
+    return parts.filter(Boolean).map(function (p) { return '<span>' + p + '</span>'; }).join(' · ')
+      + ' · <span>"—" = no data, never 0 · Paper / research, not advice · Lightweight Charts™ v4.2.3 (Apache-2.0)</span>';
+  }
+
+  /* ── links the boards carry → open() arguments ─────────────────────────── */
+  function fromLink(u) {
+    try {
+      var url = new URL(u, location.origin), p = url.searchParams;
+      var sym = p.get('symbol') || p.get('inst') || p.get('q') || p.get('sym');
+      if (!sym && /^\/iv-oi-ema\.html/.test(url.pathname)) return null;
+      var o = {};
+      if (p.get('type') && p.get('strike')) { o.type = p.get('type'); o.strike = p.get('strike'); o.expiry = p.get('expiry') || null; }
+      var layers = p.get('layers') || (/(^|,)writing(,|$)/.test(p.get('overlays') || '') ? DEFAULT_LAYERS.concat('writing').join(',') : null);
+      return sym ? { symbol: sym.toUpperCase(), tf: p.get('tf') || '5', at: p.get('at') ? Number(p.get('at')) : null, layers: layers, opts: o } : null;
+    } catch (e) { return null; }
+  }
+  /* #chart=SYM&tf=5&at=…&layers=…  → open() arguments */
+  function fromHash(h) {
+    h = String(h || '');
+    if (!/^#chart=/.test(h)) return null;
+    var p = new URLSearchParams(h.slice(1).replace(/^chart=/, 'symbol='));
+    var o = { asOf: p.get('asof') === '1' };
+    if (p.get('type') && p.get('strike')) { o.type = p.get('type'); o.strike = p.get('strike'); o.expiry = p.get('expiry') || null; }
+    if (p.get('years')) o.years = Number(p.get('years'));
+    return p.get('symbol') ? { symbol: p.get('symbol'), tf: p.get('tf') || '5', at: p.get('at') ? Number(p.get('at')) : null, layers: p.get('layers'), opts: o } : null;
+  }
+
+  window.UIChart = { open: open, close: close, fromLink: fromLink, fromHash: fromHash, LAYERS: LAYERS, DEFAULT_LAYERS: DEFAULT_LAYERS,
+    state: function () { return { symbol: ST.sym, tf: ST.tf, at: ST.at, layers: ST.layers.slice(), asOf: ST.asOf, open: ST.open }; },
+    _barAt: barAt, _fromCandles: fromCandles, _fromAutochart: fromAutochart, _fromDaily: fromDaily, _emaOf: emaOf };
+})();
