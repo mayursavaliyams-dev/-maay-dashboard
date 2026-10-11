@@ -43,6 +43,8 @@ const t = (name, fn) => {
 };
 
 const { installRouteGuard, auditRoutes } = require('../route-guard');
+/* 2026-10-11: the real gate now also writes a disk audit (docs/206 §9) — keep it out of the real data/audit */
+if (!process.env.CONFIG_AUDIT_DIR) process.env.CONFIG_AUDIT_DIR = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'rg-audit-'));
 const { ControlAuth } = require('../control-auth');
 const { isControlGate } = require('../attestation');
 

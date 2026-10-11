@@ -12,7 +12,11 @@
  *     edited wrong. A broken file therefore stops every module that reads it, loudly, at start.
  *   - set()/patch() validate the WHOLE candidate file before writing (all-or-nothing), write it
  *     atomically, append one line per changed key to data/option-system/changes.jsonl
- *     ({at, who, key, old, new}) and then tell every onChange() listener.
+ *     ({at, who, key, old, new[, reason, auditId]}) and then tell every onChange() listener.
+ *   - The 90% WebSocket rule (owner order 2026-10-11): a change whose estimated feed instrument count
+ *     (wsEstimate) is above 90% of Dhan's 5,000 per connection is refused (code WS_BUDGET); a file
+ *     already over it loads with a loud warning. POST /api/config/change is the safe Save (who + reason +
+ *     confirm required, audited by control-auth's disk audit) — docs/206 §9, docs/226 §5.
  *
  * WHO READS IT
  *   A module that takes a value from here registers itself with registerConsumer(name, entries):
@@ -217,8 +221,60 @@ const RESOLUTIONS = Object.freeze({
   'iv.pctile_min_days': { owner: 60, value: 20, why: 'The IV percentile gate already runs on 20 recorded sessions; 60 would keep it off for about 3 months of recording.' },
   'session.no_new_after': { owner: '14:00', value: '14:00', why: 'Kept, with the score-10 exception; session.entry_end 14:45 stays the outer bound (nothing opens after 14:45 whatever the score).' },
   'option_trade.entry_price': { owner: 'next_candle_ask', value: 'next_candle_ask', why: 'Live only. Historical bid/ask is not recorded, so backtests use the candle close + slippage_ticks.' },
-  'universe.stock_strikes_each_side': { owner: 5, value: 5, why: 'Owner-approved 5 (was ±3 in the strike ladder). See the held note on the ladder consumer: measured 4,686 contracts at ±5 against the ladder brake of 3,600 and the 5,000-id feed.' },
+  'universe.stock_strikes_each_side': { owner: 3, value: 3, why: 'Owner work order 2026-10-11 STEP 1: 3 = the strike ladder\'s held ATM ±3 (owner decision A, 2026-10-09). ±3 ≈ 3,840 WebSocket ids = 77% of Dhan\'s 5,000 per connection; ±5 ≈ 5,544 (111%) and the 11:47 value ±7 ≈ 7,248 (145%) are refused by the 90% rule (wsEstimate, docs/226 §5). History: 5 was approved 2026-10-09 while the ladder held 3; 5 → 7 at 11:47 IST 2026-10-11 by an unknown sender, reverted at 12:27.' },
 });
+
+/* ── the WebSocket budget estimate (docs/226 §2 + §5) ─────────────────────────────────────
+   The Dhan feed (dhan-tick-feed.js) opens ONE connection for the whole process and Dhan allows
+   5,000 instruments on it (MAX_PER_CONN). What would be subscribed if universe.stock_strikes_each_side
+   were applied (Estimated, from the measurement of 2026-10-09/11):
+     stock ladder = stocks × 2 (CE + PE) × (2·N + 1) strikes      — 213 × 2 × 7 = 2,982 at ±3 (plan() dry run: 2,982),
+                                                                     ± 5 → 4,686 (dry run: 4,686), ±7 → 6,390 (6,390)
+     + stocks (each underlying's own price)                        — 213
+     + ids other modules hold (indices, watchlists, positions)     — 645 (upper end of the measured ~610-645)
+   Index strikes are not on the WebSocket (index chains are REST polls), so index_strikes_each_side adds 0.
+   The 90% rule (owner order 2026-10-11): a change whose estimate is above 90% of the per-connection limit
+   (and of data.ws_instrument_budget when that is lower) is REFUSED (patch() throws code WS_BUDGET);
+   a file already over it on disk loads with a loud warning (it does not stop the bot). */
+const WS = Object.freeze({
+  perConnection: 5000,         // dhan-tick-feed.js MAX_PER_CONN
+  connections: 1,              // dhan-tick-feed.js: ONE connection for the whole process
+  refusePct: 90,
+  stocks: 213,                 // F&O stocks on the ladder list, measured 2026-10-09 (docs/226 §2)
+  otherIds: 645,               // ids held by other modules, measured ~610-645 (docs/226 §2), upper end
+  grade: 'Estimated',
+  source: 'docs/226 §2 (measured 2026-10-09/11) and §5 (formula)',
+});
+/* the keys the estimate reads — a change to any of them must land under the line */
+const WS_KEYS = Object.freeze(['universe.stock_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot']);
+const fmtN = (x) => Number(x).toLocaleString('en-IN');
+/** the estimated WebSocket instrument count of a config (validated or raw-but-typed) */
+function wsEstimate(c, o = {}) {
+  const W = { ...WS, ...o };
+  const n = c.universe.stock_strikes_each_side;
+  const strikes = 2 * n + 1;
+  const ladder = W.stocks * 2 * strikes;
+  const total = ladder + W.stocks + W.otherIds;
+  const budget = c.data && Number.isFinite(c.data.ws_instrument_budget) ? c.data.ws_instrument_budget : W.perConnection;
+  const capacity = Math.min(W.perConnection * W.connections, budget);
+  const limit = Math.floor(capacity * W.refusePct / 100);
+  const pct = Math.round(total / capacity * 1000) / 10;
+  let maxN = 0;
+  for (let k = 1; k <= 15; k++) if (W.stocks * 2 * (2 * k + 1) + W.stocks + W.otherIds <= limit) maxN = k;
+  return {
+    stockStrikesEachSide: n, count: total, capacity, limit, refusePct: W.refusePct, pct, over: total > limit,
+    connections: W.connections, perConnectionLimit: W.perConnection, maxStockStrikesEachSide: maxN,
+    breakdown: { stockLadder: { stocks: W.stocks, sides: 2, strikes, contracts: ladder }, stockPrices: W.stocks, otherIds: W.otherIds, indexStrikesOnWs: 0 },
+    grade: W.grade, source: W.source,
+  };
+}
+/** one line for an error or a warning */
+function wsMessage(e) {
+  const b = e.breakdown;
+  return `WS_BUDGET: universe.stock_strikes_each_side ${e.stockStrikesEachSide} → estimated ${fmtN(e.count)} WebSocket instruments on ${e.connections} connection = ${e.pct}% of ${fmtN(e.capacity)}`
+    + ` (limit ${e.refusePct}% = ${fmtN(e.limit)}). Breakdown: stock ladder ${b.stockLadder.stocks} stocks × 2 (CE+PE) × ${b.stockLadder.strikes} strikes = ${fmtN(b.stockLadder.contracts)}`
+    + ` + ${b.stockPrices} stock prices + ~${b.otherIds} other ids (index strikes are REST, 0). Largest allowed: ±${e.maxStockStrikesEachSide}. ${e.grade}, ${e.source}.`;
+}
 
 /* Keys another module is EXPECTED to read but does not yet (written to docs/206 for that module). */
 /* 2026-10-09: the alerts engine now registers itself (alerts-engine.js OS_ALERTS) — nothing is pending.
@@ -299,8 +355,11 @@ function crossCheck(c) {
 /**
  * Validate a parsed object. Returns a frozen deep copy. Throws an Error listing EVERY problem
  * (unknown keys, missing keys, wrong types/ranges, broken relations), each naming its key.
+ * opts.ws (default true): also apply the 90% WebSocket rule (wsEstimate). load() passes false and
+ * warns instead — a file over the line on disk must not stop the bot; patch() checks it separately
+ * so the refusal carries code WS_BUDGET.
  */
-function validate(raw, where = 'option-system config') {
+function validate(raw, where = 'option-system config', opts = {}) {
   if (!isPlain(raw)) throw new Error(`${where}: not a JSON object`);
   const bad = [];
   const walk = (o, prefix) => {
@@ -319,6 +378,7 @@ function validate(raw, where = 'option-system config') {
     if (e) bad.push(`${k}: ${e}`);
   }
   if (!bad.length) bad.push(...crossCheck(raw));
+  if (!bad.length && opts.ws !== false) { const e = wsEstimate(raw); if (e.over) bad.push(wsMessage(e)); }
   if (bad.length) throw new Error(`${where} invalid:\n  - ${bad.join('\n  - ')}`);
   return deepFreeze(clone(raw));
 }
@@ -327,16 +387,26 @@ function validate(raw, where = 'option-system config') {
 let _cache = null, _cacheFile = null;
 const listeners = new Set();
 const consumers = new Map();          // name → [{ key, target, status, applies, note }]
-const S = { listenerErrors: 0, lastListenerError: null };
+const S = { listenerErrors: 0, lastListenerError: null, wsWarning: null };
+
+/** read + validate the file from disk (no cache). The 90% WS rule only WARNS here (see validate opts.ws). */
+function readValidated(f) {
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(f, 'utf8')); }
+  catch (e) { throw new Error(`option-system config unreadable (${f}): ${e.message}`); }
+  const v = validate(raw, `option-system config (${f})`, { ws: false });
+  const e = wsEstimate(v);
+  const again = !!(e.over && S.wsWarning && S.wsWarning.file === f && S.wsWarning.message === wsMessage(e));
+  S.wsWarning = e.over ? { at: again ? S.wsWarning.at : new Date().toISOString(), file: f, message: wsMessage(e), estimate: e } : null;
+  if (e.over && !again) console.warn(`[option-config] WARNING — ${f} is OVER the 90% WebSocket rule: ${wsMessage(e)} The file is loaded (the bot keeps running); a change through the API is refused until universe.stock_strikes_each_side is ≤ ${e.maxStockStrikesEachSide}.`);
+  return v;
+}
 
 /** Load (and cache) the file. Throws, naming the file and every bad key, when it is unreadable or invalid. */
 function load(file) {
   const f = file || fileOf();
   if (_cache && _cacheFile === f) return _cache;
-  let raw;
-  try { raw = JSON.parse(fs.readFileSync(f, 'utf8')); }
-  catch (e) { throw new Error(`option-system config unreadable (${f}): ${e.message}`); }
-  _cache = validate(raw, `option-system config (${f})`);
+  _cache = readValidated(f);
   _cacheFile = f;
   return _cache;
 }
@@ -370,44 +440,58 @@ function flatten(patchObj) {
 }
 
 /**
- * Apply several keys at once, all-or-nothing. → { ok, changed: [{key, old, new}], at }
- * Throws (nothing written, nothing logged) when any key is unknown or the resulting file is invalid.
+ * Apply several keys at once, all-or-nothing. → { ok, changed: [{key, old, new}], at, wsEstimate }
+ * Throws (nothing written, nothing logged) when any key is unknown or the resulting file is invalid;
+ * the 90% WebSocket rule throws an Error with code 'WS_BUDGET' and .wsEstimate.
+ * meta: { reason, auditId } — written into each change-log row when given (POST /api/config/change).
+ *
+ * 2026-10-11: the CURRENT values are re-read from disk, not taken from the cache. With the cache, a process
+ * whose cache was older than the file (another process — a script, a test, a second bot — changed it) wrote
+ * its stale copy back: every key it did not touch silently returned to its old value with no log row.
  */
-function patch(patchObj, who) {
+function patch(patchObj, who, meta = {}) {
   if (typeof who !== 'string' || !who.trim() || who.length > 80) throw new Error('option-system: who (1-80 characters) is required for every change');
+  const reason = meta && typeof meta.reason === 'string' && meta.reason.trim() ? meta.reason.trim().slice(0, 300) : null;
+  const auditId = meta && typeof meta.auditId === 'string' && meta.auditId ? meta.auditId.slice(0, 40) : null;
   const pairs = flatten(patchObj);
   if (!pairs.length) throw new Error('option-system: empty patch');
   const f = fileOf();
-  const cur = load(f);
+  const cur = readValidated(f);
   const next = clone(cur);
   for (const [k, v] of pairs) setPath(next, k, v);
-  validate(next, 'option-system change');
+  validate(next, 'option-system change', { ws: false });
+  /* the 90% rule: a change to a key the estimate reads must land at or under the line. A change to any OTHER key
+     while the file is already over (a hand edit) is not held hostage — lowering a risk limit must stay possible —
+     and its result carries wsWarning so the page can say the file is still over. */
+  const ws = wsEstimate(next);
+  const touchesWs = pairs.some(([k]) => WS_KEYS.includes(k));
+  if (ws.over && touchesWs) { const err = new Error(`option-system change refused:\n  - ${wsMessage(ws)}`); err.code = 'WS_BUDGET'; err.wsEstimate = ws; throw err; }
   const at = new Date().toISOString();
   const changed = pairs.filter(([k]) => JSON.stringify(getPath(cur, k)) !== JSON.stringify(getPath(next, k)))
     .map(([k]) => ({ key: k, old: getPath(cur, k), new: getPath(next, k) }));
-  if (!changed.length) return { ok: true, changed: [], at };
+  if (!changed.length) { _cache = cur; _cacheFile = f; return { ok: true, changed: [], at, wsEstimate: ws }; }
   const before = fs.readFileSync(f, 'utf8');
   writeFileAtomicSync(f, JSON.stringify(next, null, 2) + '\n');
   try {
     const lf = changesFileOf();
     fs.mkdirSync(path.dirname(lf), { recursive: true });
-    fs.appendFileSync(lf, changed.map((c) => JSON.stringify({ at, who: who.trim(), key: c.key, old: c.old, new: c.new })).join('\n') + '\n');
+    fs.appendFileSync(lf, changed.map((c) => JSON.stringify({ at, who: who.trim(), key: c.key, old: c.old, new: c.new, ...(reason ? { reason } : {}), ...(auditId ? { auditId } : {}) })).join('\n') + '\n');
   } catch (e) {
     writeFileAtomicSync(f, before);                     // an unlogged change is not allowed: undo it
     throw new Error(`option-system: change log not writable (${e.message}) — change undone`);
   }
   _cache = deepFreeze(next); _cacheFile = f;
   for (const c of changed) for (const fn of [...listeners]) {
-    try { fn({ ...c, who: who.trim(), at }); }
+    try { fn({ ...c, who: who.trim(), at, reason, auditId }); }
     catch (e) { S.listenerErrors++; S.lastListenerError = `${c.key}: ${e.message}`; console.error('[option-config] onChange listener failed:', e.message); }
   }
-  return { ok: true, changed, at };
+  return { ok: true, changed, at, wsEstimate: ws, ...(ws.over ? { wsWarning: wsMessage(ws) } : {}) };
 }
 
 /** Set one dotted key. Same validation, log and notification as patch(). */
-function set(dotted, value, who) {
+function set(dotted, value, who, meta) {
   if (!SCHEMA[dotted]) throw new Error(`option-system: ${dotted}: unknown key`);
-  return patch({ [dotted]: value }, who);
+  return patch({ [dotted]: value }, who, meta);
 }
 
 /** fn({ key, old, new, who, at }) after every applied change. Returns an unsubscribe function. */
@@ -467,7 +551,34 @@ function describe() {
     else counts.none++;
   }
   return { ok: !error, error, file: fileOf(), changesFile: changesFileOf(), sections: SECTIONS, counts, keys, values,
+    wsEstimate: values ? wsEstimate(values) : null, wsWarning: S.wsWarning,
     listenerErrors: S.listenerErrors, lastListenerError: S.lastListenerError };
+}
+
+/* ── POST /api/config/change (owner work order 2026-10-11 STEP 5, docs/206 §9) ──────────── */
+const CHANGE_FILES = Object.freeze(['option-system']);
+const BAD_WHO = /^settings page$/i;
+/** the request checks of the safe-Save API, in order. → null when fine, else { status, code, error } */
+function checkChangeRequest(body) {
+  const b = isPlain(body) ? body : {};
+  const who = typeof b.who === 'string' ? b.who.trim() : '';
+  if (who.length < 2 || who.length > 80 || BAD_WHO.test(who)) return { status: 400, code: 'WHO_REQUIRED', error: 'who is required: the name of the person making the change, typed (2-80 characters; "settings page" is refused)' };
+  const reason = typeof b.reason === 'string' ? b.reason.trim() : '';
+  if (reason.length < 5 || reason.length > 300) return { status: 400, code: 'REASON_REQUIRED', error: 'reason is required: why this change (5-300 characters)' };
+  if (b.confirm !== true) return { status: 400, code: 'CONFIRM_REQUIRED', error: 'confirm:true is required (the page shows every old → new value and the person confirms it)' };
+  if (!CHANGE_FILES.includes(b.file)) return { status: 400, code: 'VALIDATION', error: `file must be one of ${CHANGE_FILES.map((x) => `'${x}'`).join(', ')}`, errors: [`file: ${JSON.stringify(b.file)} is not a changeable config file`] };
+  if (!isPlain(b.patch) || !Object.keys(b.patch).length) return { status: 400, code: 'VALIDATION', error: 'patch must be a non-empty object { "section.key": value, ... }', errors: ['patch: missing or empty'] };
+  return null;
+}
+const errorLines = (msg) => String(msg).split('\n').map((x) => x.replace(/^\s*-\s*/, '')).filter((x) => x && !/(refused|invalid):$/.test(x));
+
+/** the change log newest first, each row with reason/auditId (null for rows written before 2026-10-11) */
+function changesNewestFirst(limit = 100) {
+  const lim = Math.max(1, Math.min(5000, Number(limit) || 100));
+  return changes({ limit: lim }).reverse().map((r) => (r.unreadable ? r : {
+    at: r.at, who: r.who, reason: r.reason || null, key: r.key, old: r.old, new: r.new, auditId: r.auditId || null,
+    audit: r.auditId ? `/api/config/audit?id=${encodeURIComponent(r.auditId)}` : null,
+  }));
 }
 
 /**
@@ -481,18 +592,66 @@ function mount(app, deps = {}) {
     try { res.json({ ok: true, file: changesFileOf(), changes: changes({ limit: req.query && req.query.limit }) }); }
     catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });
+  const RESTART = 'Modules read these values when they start; a wired key takes effect at the next bot restart (docs/206).';
+  /* the OLD route — still called by /option-system.html. Kept as it was (400 + errors[]), plus: the change is audited
+     (control-auth disk audit; req.auditChanges gives it old → new) and a WS_BUDGET refusal carries code + wsEstimate. */
   const post = (req, res) => {
     const body = req.body || {};
     const who = typeof body.who === 'string' && body.who.trim() ? body.who.trim().slice(0, 80) : 'settings page';
     const p = isPlain(body.patch) ? body.patch : null;
-    if (!p) return res.status(400).json({ ok: false, errors: ['body must be { patch: { "section.key": value, ... }, who }'] });
-    try { const r = patch(p, who); res.json({ ...r, restart: 'Modules read these values when they start; a wired key takes effect at the next bot restart (docs/206).' }); }
-    catch (e) { res.status(400).json({ ok: false, errors: String(e.message).split('\n').map((x) => x.replace(/^\s*-\s*/, '')).filter((x) => x && !/(refused|invalid):$/.test(x)) }); }
+    if (!p) { req.auditResult = 'VALIDATION'; return res.status(400).json({ ok: false, errors: ['body must be { patch: { "section.key": value, ... }, who }'] }); }
+    try {
+      const r = patch(p, who, { auditId: req.auditId || null });
+      req.auditChanges = r.changed; req.auditResult = 'OK';
+      res.json({ ...r, auditId: req.auditId || null, restart: RESTART });
+    } catch (e) {
+      req.auditResult = e.code || 'VALIDATION';
+      res.status(400).json({ ok: false, ...(e.code ? { code: e.code, wsEstimate: e.wsEstimate } : {}), errors: errorLines(e.message) });
+    }
   };
   if (json) app.post('/api/option-system', json, post); else app.post('/api/option-system', post);
+
+  /* STEP 5 — the safe Save. Gated exactly like POST /api/option-system: registered after server.js's route guard,
+     not on its allowlist, so the same control-auth gate (and its disk audit, which sets req.auditId) runs first. */
+  const postChange = (req, res) => {
+    const body = req.body || {};
+    const bad = checkChangeRequest(body);
+    if (bad) { req.auditResult = bad.code; return res.status(bad.status).json({ ok: false, code: bad.code, error: bad.error, errors: bad.errors || [bad.error], auditId: req.auditId || null }); }
+    try {
+      const r = patch(body.patch, body.who.trim(), { reason: body.reason.trim(), auditId: req.auditId || null });
+      req.auditChanges = r.changed; req.auditResult = r.changed.length ? 'OK' : 'NO_CHANGE';
+      res.json({ ok: true, file: body.file, changed: r.changed, wsEstimate: r.wsEstimate, at: r.at, auditId: req.auditId || null, restart: RESTART });
+    } catch (e) {
+      const ws = e.code === 'WS_BUDGET';
+      req.auditResult = ws ? 'WS_BUDGET' : 'VALIDATION';
+      const lines = errorLines(e.message);
+      res.status(ws ? 409 : 400).json({ ok: false, code: ws ? 'WS_BUDGET' : 'VALIDATION', error: lines.join(' | '), errors: lines, ...(ws ? { wsEstimate: e.wsEstimate } : {}), auditId: req.auditId || null });
+    }
+  };
+  if (json) app.post('/api/config/change', json, postChange); else app.post('/api/config/change', postChange);
+
+  app.get('/api/config/changes', (req, res) => {
+    const q = req.query || {};
+    const file = q.file === undefined ? 'option-system' : String(q.file);
+    if (!CHANGE_FILES.includes(file)) return res.status(400).json({ ok: false, code: 'VALIDATION', error: `file must be one of ${CHANGE_FILES.join(', ')}` });
+    try {
+      let current = null; try { current = wsEstimate(load()); } catch (e) { current = { error: e.message }; }
+      res.json({ ok: true, file, changesFile: changesFileOf(), order: 'newest first', wsEstimate: current, changes: changesNewestFirst(q.limit) });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+  /* the disk audit record(s) of one auditId (control-auth.js) — the link target of each change row */
+  app.get('/api/config/audit', (req, res) => {
+    const id = String((req.query && req.query.id) || '');
+    try {
+      const rows = require('./control-auth.js').readAudit(id);
+      if (!rows.length) return res.status(404).json({ ok: false, code: 'NOT_FOUND', error: `no audit record for ${JSON.stringify(id.slice(0, 60))}` });
+      res.json({ ok: true, auditId: id, records: rows });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
 }
 
 module.exports = {
   load, reset, validate, get, set, patch, onChange, changes, registerConsumer, keyMap, describe, mount,
+  wsEstimate, wsMessage, checkChangeRequest, changesNewestFirst, WS, WS_KEYS, CHANGE_FILES,
   SCHEMA, RESOLUTIONS, PENDING, SECTIONS, DEFAULT_FILE, checkValue, _consumers: consumers,
 };

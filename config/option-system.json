@@ -8,7 +8,7 @@
       "MIDCPNIFTY",
       "SENSEX"
     ],
-    "stock_strikes_each_side": 5,
+    "stock_strikes_each_side": 3,
     "index_strikes_each_side": 10,
     "include_next_expiry_if_days_left_le": 2,
     "min_stock_price": 50

@@ -72,6 +72,10 @@ const LEDGER_ENV = {
      its own temp paths; these catch any suite that mounts the alerts engine in production mode. */
   CONFIG_GUARD_FILE:           path.join(LEDGER_TMP, 'config-guard', 'fingerprints.json'),
   CONFIG_GUARD_INCIDENTS_FILE: path.join(LEDGER_TMP, 'config-guard', 'incidents.jsonl'),
+  /* 2026-10-11: control-auth.js writes every gated request to data/audit/config-audit-<day>.jsonl
+     (docs/206 §9). Every suite that builds a real ControlAuth gate would otherwise append fake rows
+     to the owner's evidence file. */
+  CONFIG_AUDIT_DIR:            path.join(LEDGER_TMP, 'audit'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 

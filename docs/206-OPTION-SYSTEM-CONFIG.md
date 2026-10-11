@@ -53,7 +53,7 @@ edited: `ema-scanner/config.js` (precedence layer), `blast-ladder.js` (held keys
 | iv.pctile_min_days | 60 | **20** | the gate runs on 20 sessions; 60 = off for ~3 months |
 | session.no_new_after | 14:00 | 14:00 | with the score-10 exception; entry_end 14:45 is the outer bound (validated) |
 | option_trade.entry_price | next_candle_ask | same | live only; **backtests use close + slippage_ticks** (no recorded bid/ask) |
-| universe.stock_strikes_each_side | 5 | 5 | stored; **held at the ladder** (§6) |
+| universe.stock_strikes_each_side | ~~5~~ **3** (work order 2026-10-11 STEP 1) | **3** | = the ladder's held ±3 (§6, §9); ±5 ≈ 111% of the WebSocket limit, refused by the 90% rule |
 
 ## 4. Every key → consumer (Verified: `describe()` after loading the scanner config and the ladder)
 
@@ -195,3 +195,88 @@ a refusal check and the applied edit uses budgetRs.
 Delete `option-config.js`, the two config files, the page, the two tests; remove the server.js block between
 `>>> option-system mount` and `<<< option-system mount`, the rail line, the layer block in ema-scanner/config.js
 (restore `load()` to `validate(raw)`), and the OC lines in blast-ladder.js (keep the `BTST_DIR` fix).
+
+## 9. Owner work order 2026-10-11 — stock strikes 3, the 90% WebSocket rule, the disk audit, the safe-Save API
+
+S1, 2026-10-11. Paper only, no broker call, no restart, nothing committed. Backups: `backups/s1-4h-step1_2026-10-11/`.
+
+### 9.1 `universe.stock_strikes_each_side` = 3 (STEP 1)
+
+Set through the module's own logged path (`OC.set(…, 3, who, { reason })`), so config-guard sees it as LOGGED:
+
+```
+{"at":"2026-10-11T07:37:47.296Z","who":"owner work order 2026-10-11 STEP 1","key":"universe.stock_strikes_each_side","old":5,"new":3,"reason":"matches the held ladder ±3; ±5 = ~110% of the Dhan 5,000/connection WebSocket limit"}
+```
+
+`RESOLUTIONS` now says owner 3 / file 3. The ladder (`blast-ladder.js`) keeps its entry **held** with n = 3, so stored 3 =
+held 3 and the ladder does not change. **One reader does change**: `iv-oi-ema.js` `boardLottery()` reads the key
+directly for stock chains (ATM ± n strikes on the lottery board) — it goes from ±5 to ±3 at the next restart.
+
+### 9.2 The 90% rule (`wsEstimate`, docs/226 §5)
+
+`patch()` / `set()` / both POST routes refuse a change to a key the estimate reads (`universe.stock_strikes_each_side`,
+`data.ws_instrument_budget`, `data.ws_max_connections_this_bot`) when the resulting estimate is above 90% of
+min(5,000 × 1 connection, `data.ws_instrument_budget`) = **4,500**. The error (code `WS_BUDGET`) shows count, % and the
+breakdown. `validate()` applies the same rule to the whole file unless called with `{ ws: false }`. A file already
+over the line on disk **loads** (the bot does not stop) with a console WARNING and `describe().wsWarning`; while it is
+over, a change to any other key is still accepted (lowering a risk limit must stay possible) and its result carries
+`wsWarning`. Largest value allowed today: **±3** (3,840 = 76.8%); ±4 = 4,692 (93.8%) is refused.
+
+Also fixed: `patch()` re-reads the file from disk instead of trusting the cache — a process whose cache was older than
+the file wrote its stale copy back, silently returning every untouched key to its old value with no log row.
+
+### 9.3 Disk audit of every gated request (`control-auth.js`)
+
+Every request the control gate decides (every mutating route behind the route guard — option-system, alerts-engine
+settings/mute, config-overrides, kill switch …) is appended to `data/audit/config-audit-<IST day>.jsonl`
+(`CONFIG_AUDIT_DIR` overrides; `test/run.js` redirects it). ALLOWED rows are written when the response finishes,
+DENIED rows at once. Files are never deleted. Sample (from the suite):
+
+```
+{"auditId":"a-20261011-88989a5c25","at":"…","action":"POST /api/config/change","outcome":"ALLOWED","via":"loopback",
+ "route":"POST /api/config/change","ip":"127.0.0.1","forwardedFor":null,"userAgent":"oc-test-agent/1.0",
+ "origin":"http://127.0.0.1:…","referer":"…/option-system.html","session":"tqjnPLb4IqtfhzqMq9ZqZ_Iz","sessionNew":true,
+ "sessionCookieSet":true,"user":null,"who":"Mayur (test)","whyGiven":"test: safe save of the fast EMA",
+ "body":{"keys":["file","patch.ema.fast","who","reason","confirm"],"values":{…}},"status":200,"finished":true,
+ "result":"OK","changes":[{"key":"ema.fast","old":9,"new":8}]}
+```
+
+- `session` = cookie `ag_sid`; when absent a new id is generated and returned on that response as
+  `Set-Cookie: ag_sid=…; Path=/; Max-Age=34560000; HttpOnly; SameSite=Strict`. `user` = the auth layer's `{sub, role}`
+  when session auth is on.
+- `changes` (old → new) is filled when the route's module sets `req.auditChanges` — option-system routes do; the
+  alerts-engine routes record body key names and values only (their own logs hold old → new).
+- Never on disk: the control token (header, query or a wrong guess), and any body field whose name looks like a
+  credential (`password`, `apiKey`, `token`, … → `***`).
+- `GET /api/control/audit` (memory ring) now also shows `auditId` and `session`.
+
+### 9.4 STEP 5 — the API for S2's safe Save
+
+`POST /api/config/change` — gated exactly like `POST /api/option-system` (registered after the route guard, not
+allowlisted). Body `{ file:'option-system', patch:{ "section.key": value, … }, who, reason, confirm:true }`.
+
+| Check (in order) | Status | code |
+|---|---|---|
+| `who` trimmed 2-80 chars, not "settings page" | 400 | `WHO_REQUIRED` |
+| `reason` trimmed 5-300 chars | 400 | `REASON_REQUIRED` |
+| `confirm === true` | 400 | `CONFIRM_REQUIRED` |
+| `file` ∈ ['option-system'], `patch` non-empty object, every key known / typed / in range / relations | 400 | `VALIDATION` (`error` + `errors[]`) |
+| the 90% rule | 409 | `WS_BUDGET` (+ `wsEstimate`) |
+
+Success → `{ ok:true, file, changed:[{key, old, new}], wsEstimate, at, auditId, restart }` (`changed: []` = same
+values, nothing logged). Every error body: `{ ok:false, code, error, errors[], auditId }`. The change-log rows carry
+`who`, `reason`, `auditId`.
+
+`GET /api/config/changes?file=option-system&limit=100` → `{ ok, file, changesFile, order:'newest first', wsEstimate,
+changes:[{ at, who, reason, key, old, new, auditId, audit:'/api/config/audit?id=…' }] }` (rows before 2026-10-11 have
+`reason`/`auditId` null). `GET /api/config/audit?id=<auditId>` → `{ ok, auditId, records:[…] }` or 404 `NOT_FOUND`.
+
+The old `POST /api/option-system` keeps its contract (400 + `errors[]`; who defaults to "settings page"); it is now
+audited, logs `auditId`, and a WS refusal adds `code:'WS_BUDGET'` + `wsEstimate`.
+
+### 9.5 Tests
+
+`test/option-config.test.js` 112 ✓ (value 3 + resolution; 90% rule incl. the docs/226 numbers; real express app on an
+ephemeral port: every error code, success logs who + reason + auditId, audit file with ip/userAgent/session, cookie set
+when absent and reused when sent, old route audited); `test/control-auth.test.js` 42 ✓ (§7 disk audit, no credential
+on disk); `test/config-guard.test.js` 41 ✓ (its logged change is now 3 → 2: ±6 is refused by the 90% rule).

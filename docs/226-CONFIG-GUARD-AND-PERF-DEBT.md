@@ -57,3 +57,29 @@ not on the WebSocket (index chains are REST polls).
 - `test/perf-budget.test.js`: hard limits 10 / 13 / 112 printed ("KNOWN DEBT: writes 63/10 …"); PASS/FAIL = ratchet vs
   `test/perf-debt-baseline.json` (63 / 112 / 371): fails if a count rises, if a count falls without the baseline being
   lowered, if the baseline is above git HEAD's, or below its hard limit.
+
+## 5. The WebSocket estimate formula and the 90% rule (owner work order 2026-10-11 STEP 1)
+
+`option-config.js` `wsEstimate(config)` — one function, used by the validator, the API and the load-time warning:
+
+    stock ladder  = stocks × 2 (CE + PE) × (2·N + 1)      N = universe.stock_strikes_each_side, stocks = 213
+    total         = stock ladder + stocks (each underlying's price) + 645 (ids other modules hold)
+    capacity      = min(5,000 × 1 connection, data.ws_instrument_budget)
+    limit         = 90% × capacity = 4,500
+    refused when  total > limit   (code WS_BUDGET; index strikes are REST polls, so they add 0)
+
+| N | ladder | total | % of 5,000 | 90% rule | docs/226 §2 (measured/estimated) |
+|---|---|---|---|---|---|
+| 3 (stored since 2026-10-11 07:37:47Z) | 2,982 | 3,840 | 76.8% | allowed | ladder 2,982 by plan; ~3,830-3,865 |
+| 4 | 3,834 | 4,692 | 93.8% | refused | — |
+| 5 | 4,686 | 5,544 | 110.9% | refused | 4,686 dry run; ~5,510-5,545 |
+| 7 | 6,390 | 7,248 | 145.0% | refused | 6,390; ~7,215-7,250 |
+
+Constants (Estimated, in `option-config.js` `WS`): 213 stocks and 645 other ids are the 2026-10-09/11 measurements
+(645 = the upper end of the measured ~610-645, so the estimate errs high); 1 connection because `dhan-tick-feed.js`
+opens ONE connection for the whole process (`MAX_PER_CONN = 5000`). Refresh them when the stock list or the other
+modules' subscriptions change. Behaviour on refusal / on a file already over the line: docs/206 §9.2.
+
+The 11:47 question (§1) now has a disk record for next time: every gated POST is written to
+`data/audit/config-audit-<IST day>.jsonl` with ip, userAgent, origin, referer and an `ag_sid` browser session
+(docs/206 §9.3) — the fix proposed in §1, done.

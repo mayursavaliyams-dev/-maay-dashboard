@@ -29,15 +29,15 @@ const incidentRows = () => (fs.existsSync(incidents) ? fs.readFileSync(incidents
   ok(r.firstRun && r.ok && r.findings.length === 0 && r.alerts.length === 0, 'first run (no fingerprint store): no finding, no alert');
   ok(r.files[0].baseline && fs.existsSync(store), 'the baseline is written to the store');
   const st = JSON.parse(fs.readFileSync(store, 'utf8'));
-  ok(st.files['option-system'].flat['universe.stock_strikes_each_side'] === 5 && /^[0-9a-f]{64}$/.test(st.files['option-system'].sha), 'the store keeps every leaf value and the sha256 of the text');
+  ok(st.files['option-system'].flat['universe.stock_strikes_each_side'] === 3 && /^[0-9a-f]{64}$/.test(st.files['option-system'].sha), 'the store keeps every leaf value and the sha256 of the text');
   ok(!log.lines.some((l) => /UNLOGGED/.test(l)), 'and no warning line');
 }
 
 /* ── 2. a LOGGED change (through option-config, the API's own function) → silent ── */
 {
   OC.reset();
-  const p = OC.set('universe.stock_strikes_each_side', 6, 'test: logged change');
-  ok(p.ok && p.changed.length === 1, 'option-config applies 5 → 6 and logs it');
+  const p = OC.set('universe.stock_strikes_each_side', 2, 'test: logged change');
+  ok(p.ok && p.changed.length === 1, 'option-config applies 3 → 2 and logs it (above 3 the 90% WebSocket rule refuses)');
   const { r, log } = run([osSpec()]);
   ok(r.ok && r.findings.length === 0 && r.alerts.length === 0 && r.files[0].rowsReplayed === 1, 'a logged change is explained by its log row: silent (1 row replayed)');
   ok(!log.lines.some((l) => /^W /.test(l)), 'no warning at all');
@@ -50,11 +50,11 @@ const incidentRows = () => (fs.existsSync(incidents) ? fs.readFileSync(incidents
   editJson(process.env.OPTION_SYSTEM_CONFIG, (j) => { j.universe.stock_strikes_each_side = 7; });
   const { r, log } = run([osSpec()]);
   const f = r.findings.find((x) => x.type === 'UNLOGGED');
-  ok(f && f.changes.length === 1 && f.changes[0].key === 'universe.stock_strikes_each_side' && f.changes[0].old === 6 && f.changes[0].new === 7, 'the finding names the key, the last logged value (6) and the value on disk (7)');
-  ok(log.lines.some((l) => /^W \[config-guard\] UNLOGGED CHANGE .*option-system\.json: universe\.stock_strikes_each_side 6 → 7/.test(l)), 'console.warn at startup: "UNLOGGED CHANGE …: universe.stock_strikes_each_side 6 → 7"');
+  ok(f && f.changes.length === 1 && f.changes[0].key === 'universe.stock_strikes_each_side' && f.changes[0].old === 2 && f.changes[0].new === 7, 'the finding names the key, the last logged value (2) and the value on disk (7)');
+  ok(log.lines.some((l) => /^W \[config-guard\] UNLOGGED CHANGE .*option-system\.json: universe\.stock_strikes_each_side 2 → 7/.test(l)), 'console.warn at startup: "UNLOGGED CHANGE …: universe.stock_strikes_each_side 2 → 7"');
   const a = r.alerts[0];
   ok(a && a.rule === 'configUnlogged' && a.priority === 'P5' && a.critical === true, 'the alert is rule configUnlogged, P5, critical');
-  ok(a.fields.extra2.some((x) => x === 'universe.stock_strikes_each_side: 6 → 7') && /no log entry/.test(a.title), 'and carries key: old → new in its text');
+  ok(a.fields.extra2.some((x) => x === 'universe.stock_strikes_each_side: 2 → 7') && /no log entry/.test(a.title), 'and carries key: old → new in its text');
   ok(a.notEmitted === 'no alerts engine', 'with no engine given, the candidate is returned (and says it was not emitted)');
   ok(incidentRows().length === 1 && incidentRows()[0].type === 'UNLOGGED', 'one incident row in incidents.jsonl');
   const next = run([osSpec()]);

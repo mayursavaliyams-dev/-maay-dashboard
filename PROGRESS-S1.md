@@ -110,3 +110,21 @@ Owner away. WORKLOCK.md created (S1 = backend + server.js + restarts; S2 = publi
 - 2026-10-11 12:50 S1: 11:47:06 IST stock_strikes_each_side 5→7 came via POST /api/option-system (loopback, who "owner" = /option-system.html default); git never had 7; no Claude session call; WHO Unknown — control-auth audit ring (userAgent) lost at 11:53 restart; OpenAI Codex app with computer-use running on the PC since 10:27 (candidate, unproven). Reverted 12:27 (logged). S2 added a Save guard (typed name + confirm, 22fab4ea). docs/226.
 - WS budget (Dhan 5,000/conn, 1 conn): live 436 (8.7%); market day at held ±3 ≈3,850 (77%); stored 5 ≈5,510 (110%, NOT applied — ladder held at ±3); 7 ≈7,230 (145%).
 - config-guard.js + rule #35 configUnlogged (P5 critical) + alerts settings log; 41/41. PERF-DEBT.md 546 sites (tier1 9, tier2 9, tier3 27, tier4 92, tier5 409), 22 evening batches; perf-budget = ratchet on test/perf-debt-baseline.json 63/112/371 (limits 10/13/112 unchanged).
+
+---
+
+# 4-HOUR WORK ORDER (S1 backend) — started 2026-10-11 13:00 IST (Sunday, market closed)
+
+Spec notes: PROMPT-OPTION-SYSTEM.md v1.2 is NOT in the repo or Downloads (only v1.0 exists) → v1.0 rules used. "MASTER PROMPT — NEXT SESSION OUTLOOK" file not found → conservative reading, assumptions in docs/227.
+
+| Step | What | Status | Evidence |
+|---|---|---|---|
+| 1 | strikes 3 + 90% WS rule + disk audit log | RUNNING (agent) | — |
+| 5 | POST /api/config/change + GET /api/config/changes | RUNNING (same agent) | — |
+| 2 | Phase 4 backtest 12 m at ±3 | WAITING (fetch 11,037/11,359 at 13:00) | — |
+| 3 | Next Session Outlook backend | RUNNING (agent) | — |
+| 4 | PERF-DEBT batch 1 (order 9 + risk 9) | RUNNING (agent) | — |
+
+- 13:30 STEP 1 DONE: stock_strikes_each_side 5→3 (logged, reason: matches held ladder ±3; ±5 ≈110% of Dhan 5,000/conn); 90% WS rule in option-config (now 3,840 = 76.8%; max allowed ±3); disk audit of every gated POST in control-auth → data/audit/config-audit-<day>.jsonl (ip, userAgent, origin, ag_sid session, who, changes); note: iv-oi-ema boardLottery reads this key → stock lottery board ATM ±5 → ±3 after restart.
+- 13:30 STEP 5 DONE: POST /api/config/change (who ≥2 chars, reason ≥5, confirm:true; 409 WS_BUDGET), GET /api/config/changes, GET /api/config/audit. docs/206 §9, docs/226 §5. 619 fake 2023 audit rows from a direct test run quarantined (backup folder); control-auth test now self-redirects CONFIG_AUDIT_DIR.
+- 13:30 STEP 4 DONE (batch 1): counter 63/112/371 → 63/110/355; tier 1 + tier 2 = 0 sites left; fallbacks unchanged. Findings (behaviour NOT changed, owner to decide): non-JSON 2xx positions/orders read as [] (= flat); regime: event-risk/VIX failure scores sell-friendly; trend gate fails open; /api/nifty/position stop uses stored price without stale flag; /api/signal treats a failed expiry check as a normal day.

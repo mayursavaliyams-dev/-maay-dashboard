@@ -68,7 +68,7 @@ const DEFAULTS = { n: 3, minSessionsLeft: 0, maxSkipped: 21, maxContracts: 3600 
 const OC = require('./option-config.js');
 const OS_LADDER = Object.freeze([
   { key: 'universe.stock_strikes_each_side', opt: 'n', status: 'held',
-    note: 'owner 5 vs ladder 3: ±5 = 4,686 contracts (measured 2026-10-09) > the 3,600 brake, and ~5,500 feed ids > 5,000 — needs an owner decision on the feed budget first' },
+    note: 'stored 3 = ladder 3 since the owner work order of 2026-10-11 (STEP 1), so nothing differs; kept HELD so a later raise is not applied by itself: ±5 = 4,686 contracts (measured 2026-10-09) > the 3,600 brake, and option-config refuses any value over the 90% WebSocket rule (±4 and up)' },
   { key: 'universe.include_next_expiry_if_days_left_le', opt: null, status: 'held',
     note: 'owner rule adds the next month; the ladder records one month through its expiry day (docs/203 §3) — a different rule, not mapped' },
 ]);

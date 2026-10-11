@@ -22,6 +22,8 @@ const path = require('path');
 let n = 0;
 const ok = (c, m) => { n++; assert.ok(c, m); console.log('  ✓ ' + m); };
 const ROOT = path.join(__dirname, '..');
+/* 2026-10-11: the gate also writes a disk audit (docs/206 §9) — keep this suite's requests out of the real data/audit */
+if (!process.env.CONFIG_AUDIT_DIR) process.env.CONFIG_AUDIT_DIR = require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'ca-audit-'));
 const { ControlAuth, timingSafeEqual, isLoopback } = require(path.join(ROOT, 'control-auth.js'));
 
 const quiet = { warn() {}, error() {}, log() {} };
@@ -190,6 +192,34 @@ console.log('\n6 · bounded memory');
   for (let i = 0; i < 600; i++) run(ca.gate('kill'), mkReq());
   ok(ca.recent(1000).length === 500, 'the in-memory log caps at 500 entries');
   ok(ca.stats.denied === 600, 'but the counters still reflect every attempt');
+}
+
+/* ── 7 · the disk audit (owner work order 2026-10-11, docs/206 §9) ─────── */
+console.log('\n7 · every gated request is also on disk — never the credential');
+{
+  const fs = require('fs'), os = require('os');
+  const CA = require(path.join(ROOT, 'control-auth.js'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ca-audit7-'));
+  const SECRET = 'audit-secret-token-value';
+  const ca = new ControlAuth({ token: () => SECRET, auth: null, now: () => NOW, log: quiet, auditDir: dir });
+  const rows = () => fs.readFileSync(CA.auditFileFor(CA.istDay(NOW), dir), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const r1 = run(ca.gate('kill'), Object.assign(mkReq({ url: `/api/risk/kill?ct=WRONG-GUESS`, query: { ct: 'WRONG-GUESS' }, headers: { 'user-agent': 'phone/1', cookie: 'a=1; ag_sid=abcdefghijklmnop1234' } }),
+    { body: { who: 'someone', reason: 'test', password: 'hunter2', patch: { 'ema.fast': 8 } } }));
+  const r2 = run(ca.gate('kill'), Object.assign(mkReq({ headers: { 'x-control-token': SECRET } }), { body: { apiKey: 'K-123', n: 3 } }));
+  const all = rows();
+  ok(r1.status === 401 && all.length === 2 && all[0].outcome === 'DENIED' && all[1].outcome === 'ALLOWED', 'a denied and an allowed request are both written to data/audit/config-audit-<IST day>.jsonl');
+  ok(all[0].auditId === r1.body.auditId && /^a-\d{8}-[0-9a-f]{10}$/.test(all[0].auditId) && all[1].auditId === r2.req.auditId, 'each has an auditId (in the 401 body; on req for the handler)');
+  ok(all[0].userAgent === 'phone/1' && all[0].ip === '203.0.113.9' && all[0].session === 'abcdefghijklmnop1234' && all[0].sessionNew === false, 'ip, userAgent and the ag_sid session from the cookie');
+  ok(all[1].sessionNew === true && /^[A-Za-z0-9_-]{24}$/.test(all[1].session) && all[1].sessionCookieSet === false, 'no cookie → a new session id (a response that cannot take a header records that it was not set)');
+  ok(all[0].who === 'someone' && all[0].body.keys.includes('patch.ema.fast') && all[0].body.values['patch.ema.fast'] === 8, 'who as sent + the body\'s key names and scalar values');
+  const dump = JSON.stringify(all);
+  ok(!dump.includes(SECRET) && !dump.includes('WRONG-GUESS') && !dump.includes('hunter2') && !dump.includes('K-123') && all[0].body.values.password === '***' && all[1].body.values.apiKey === '***',
+    'NO credential on disk: not the token, not a wrong guess, not a password/apiKey body field (recorded as ***)');
+  ok(CA.readAudit(all[0].auditId, dir).length === 1 && CA.readAudit('nonsense', dir).length === 0, 'readAudit(auditId) finds the record; a malformed id finds nothing');
+  ok(CA.sessionCookieOf({ headers: { cookie: 'ag_sid=bad id!' } }) === null, 'a malformed ag_sid is ignored (a new one is issued)');
+  const off = new ControlAuth({ token: () => SECRET, auth: null, now: () => NOW, log: quiet, auditDir: dir, audit: false });
+  run(off.gate('kill'), mkReq());
+  ok(rows().length === 2, 'audit:false keeps a ControlAuth memory-only');
 }
 
 console.log(`\n${n} assertions passed`);
