@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>News Panel | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/css/app.css">
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -35,21 +36,28 @@
     td.n{text-align:right;white-space:nowrap} td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
     tr.new{animation:flash 3s ease-out} @keyframes flash{from{background:#12243b}to{background:transparent}}
     .k{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 6px;border-radius:5px;background:var(--border);color:var(--text);white-space:nowrap}
-    .k-FILING,.k-RESULT{background:#12243b;color:var(--blue)} .k-DEAL{background:#201731;color:var(--violet)} .k-REGULATOR{background:var(--warn-surface);color:var(--amber)}
+    .k-FILING,.k-RESULT{background:var(--info-surface);color:var(--info-text)} .k-DEAL{background:#201731;color:var(--violet)} .k-REGULATOR{background:var(--warn-surface);color:var(--amber)}
     .k-GLOBAL{background:var(--up-surface);color:var(--green)} .k-YOURSOURCE{background:var(--down-surface);color:var(--red)} .k-MEDIA{background:var(--panel2);color:var(--text)}
     .chip{display:inline-block;margin:0 4px 2px 0;padding:1px 6px;border-radius:5px;background:var(--up-surface);color:var(--green);font-weight:800;font-size:.74rem;text-decoration:none}
     .s{display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 5px;font-weight:800}
-    .s-hi{background:var(--up-surface);color:var(--green)} .s-mid{background:var(--panel2);color:var(--text)} .s-lo{background:var(--panel2);color:#71717a}
-    .up{color:var(--green);font-weight:800} .dn{color:var(--red);font-weight:800} .mut{color:#64748b} .small{font-size:.72rem;color:var(--muted)}
+    .s-hi{background:var(--up-surface);color:var(--green)} .s-mid{background:var(--panel2);color:var(--text)} .s-lo{background:var(--panel2);color:var(--muted)}
+    .up{color:var(--green);font-weight:800} .dn{color:var(--red);font-weight:800} .mut{color:var(--muted)} .small{font-size:.72rem;color:var(--muted)}
     .CALL{color:var(--green);font-weight:800} .PUT{color:var(--red);font-weight:800} .WAIT{color:var(--muted);font-weight:800}
     a.h{color:var(--text);text-decoration:none} a.h:hover{color:var(--blue);text-decoration:underline}
     .rule{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.5}
     a.dt{font-size:.72rem;font-weight:800;text-decoration:none;margin-left:6px;white-space:nowrap} a.dt-ok{color:var(--blue)} a.dt-no{color:#71717a}
+    /* T52: one screen on desktop — the source cards (now with BLOCKED chips) scroll inside their own strip and the
+       feed table takes the rest, instead of the page scrolling ~500 px at 1366 (measured before and after) */
+    @media (min-width:700px){
+      main{height:calc(100vh - var(--uik-top-h, 0px) - var(--agtk-h, 0px));display:flex;flex-direction:column;padding-bottom:10px}
+      main > *{flex:none} .src{max-height:24vh;overflow:auto;align-content:start}
+      main > .tw{flex:1 1 auto;min-height:0;max-height:none}
+    }
     tr.full td{background:var(--panel)} .ft{white-space:pre-wrap;font-size:.82rem;line-height:1.55;color:var(--text);max-height:420px;overflow:auto;padding:4px 2px}
   </style>
 </head>
 <body>
-<main>
+<main data-fit-phone>
   <div class="top">
     <div>
       <h1>News Panel</h1>
@@ -71,6 +79,7 @@
   <div class="tw" id="stBox" style="display:none"><table class="sortable"><thead><tr><th>#</th><th>Stock</th><th>Score</th><th>+/−</th><th>Side</th><th>Items</th><th>Kinds</th><th>Latest news</th><th>Why</th></tr></thead><tbody id="st"></tbody></table></div>
   <div class="rule"><b>Score rule:</b> <span id="rule"></span></div>
 </main>
+<script src="/js/feed-state.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -91,7 +100,8 @@
     if (!j.ok) { $('upd').textContent = j.error || 'error'; timer = setTimeout(load, 15000); return; }
     const now = j.now;
     $('kpi').innerHTML = `<b>${j.counts.lastHour}</b> new in the last hour · <b>${j.counts.last24h}</b> in 24 h · <b>${j.counts.fo24h}</b> name an F&amp;O stock${j.details ? ` · full text read: <b>${j.details.today}</b> today, ${j.details.waiting} waiting` : ''}${j.counts.duplicates24h ? ` · ${j.counts.duplicates24h} repeat copies hidden` : ''}`;
-    $('src').innerHTML = j.sources.map((s) => `<div class="sc ${s.state}c"><span class="dot ${s.state}"></span><b>${esc(s.name)}</b> <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>read ${ago(s.lastOkAt || s.lastReadAt, now)} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`).join('');
+    $('src').innerHTML = j.sources.map((s) => { const f = FeedState.classify(s, now), st = f.blocked ? 'FAIL' : esc(s.state);   // T52: never-succeeded / blocked source → red BLOCKED chip, never OK
+      return `<div class="sc ${st}c"><span class="dot ${st}"></span><b>${esc(s.name)}</b> ${FeedState.chipHtml(s, now, { short: true })} <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>${f.blocked ? `<span class="err">${esc(f.note)}</span>` : `read ${ago(s.lastOkAt || s.lastReadAt, now)}`} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`; }).join('');
     const fresh = new Set();
     if (known) for (const x of j.items) if (!known.has(x.id)) fresh.add(x.id);
     known = new Set([...(known || []), ...j.items.map((x) => x.id)]);
@@ -146,5 +156,6 @@
 <script src="/js/table-sort.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

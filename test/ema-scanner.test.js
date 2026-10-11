@@ -384,6 +384,8 @@ console.log('\nrollback');
     /* Auto Chart Pack (docs/223, 2026-10-10 night): reuses the scanner's indicators / candles / signals.crossAt /
        config so the chart's EMA and crosses are the scanner's own — read only, never registers */
     'autochart.js': 4, [path.join('test', 'autochart.test.js')]: 3,
+    /* T49 (S2, 2026-10-11): the drawer's EMA ribbon test compares against ema-scanner/indicators.js as the reference — read only */
+    [path.join('test', 'ui-autochart.test.js')]: 1,
     /* High-Low zones backtest (docs/222, 2026-10-10 night): reads the scanner's indicators (EMA21 + Supertrend for the
        docs/218 trail exit, as bt-phase4.js) — read only, never registers */
     'bt-highlow.js': 1 };

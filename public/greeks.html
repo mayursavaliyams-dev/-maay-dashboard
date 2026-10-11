@@ -154,10 +154,11 @@ tbody tr:last-child td{border-bottom:none;}
   border-radius:var(--radius-sm);background:var(--panel-2);}
 .chain-table th{position:sticky;top:0;z-index:2;background:var(--panel-3);}
 .chain-table tr.atm td{background:var(--amber-dim);}
+/* T53: on the dark ATM tint (#2e2e2c) --dim read 3.9:1 and --red 4.4:1; the same hue one step lighter */
+.chain-table tr.atm .unknown{color:var(--muted-soft);} .chain-table tr.atm .add-btn.pe{color:var(--down-soft);}
 .atm-chip{font-size:.6rem;font-weight:800;padding:1px 5px;border-radius:99px;background:var(--amber);
-  color:var(--text);margin-left:var(--s1);font-family:var(--ui);}
-:root[data-theme="dark"] .atm-chip,
-:root:not([data-theme="light"]) .atm-chip{color:var(--text);}
+  color:var(--on-fill);margin-left:var(--s1);font-family:var(--ui);}
+/* T53: was color:var(--text) — #e6edf6 on amber #ffc24b = 1.36:1; words on a fill use --on-fill */
 .add-btn{background:none;border:1px solid transparent;border-radius:5px;cursor:pointer;min-height:32px;
   padding:2px 6px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;}
 .add-btn.ce{color:var(--green);} .add-btn.pe{color:var(--red);}

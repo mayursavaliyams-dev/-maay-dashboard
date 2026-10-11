@@ -46,7 +46,8 @@
   #alertFeed .al.fresh{border-color:var(--amber)}
   a.lk{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}
   a.lk:hover{color:var(--blue);border-bottom-color:var(--blue)}
-  a.ic{text-decoration:none;opacity:.7;margin-left:4px;font-size:.85em}
+  a.ic{text-decoration:none;opacity:.7;margin-left:4px;font-size:.85em;color:var(--info-text)}
+  #toToday{color:var(--info-text)}
   a.ic:hover{opacity:1}
   .chwrap{display:flex;gap:12px;align-items:flex-start}
   .chlist{width:230px;flex-shrink:0;background:var(--panel);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;max-height:78vh}
@@ -66,7 +67,7 @@
 </style>
 </head>
 <body >
-<main>
+<main data-fit-phone>
   <h1>EMA crossover scanner</h1>
   <div class="sub">EMA9 crosses EMA21 on a <b>closed</b> 3 / 5 / 15-min candle: cross <b>up</b> = <b class="CE">CE</b>, cross <b>down</b> = <b class="PE">PE</b>, with the ATM stock option (strike, expiry, bid/ask). <b>Scanner only — no orders, the decision is yours.</b> "—" = data not available.</div>
 
@@ -911,5 +912,6 @@
   } else startPoll();
 })();
 </script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

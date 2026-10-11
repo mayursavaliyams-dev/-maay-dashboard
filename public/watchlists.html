@@ -43,7 +43,7 @@
   </style>
 </head>
 <body>
-  <main>
+  <main data-fit-phone>
     <div class="top">
       <div>
         <h1>Watchlists</h1>
@@ -211,7 +211,7 @@ async function renderRows() {
     else {
       price = esc(q.price.toFixed(2));
       const up = q.changePct >= 0;
-      change = `<span style="color:${up ? '#26d0a0' : '#ff5470'};font-weight:900">${up ? '+' : ''}${q.changePct.toFixed(2)}%</span>`;
+      change = `<span style="color:${up ? 'var(--up-text)' : 'var(--down-text)'};font-weight:900">${up ? '+' : ''}${q.changePct.toFixed(2)}%</span>`;
     }
 
     return `<tr>
@@ -280,5 +280,6 @@ $('reload').onclick = load;
 
 load();
 </script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

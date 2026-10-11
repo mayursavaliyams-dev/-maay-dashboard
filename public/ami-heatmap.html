@@ -269,6 +269,9 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .hl-mv{ font-size:0.58rem; font-weight:700; } .hl-mv.up{ color:var(--green); } .hl-mv.dn{ color:var(--red); }
 .hl-tm{ color:var(--muted); font-size:0.54rem; }
 </style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ button,a.btn{min-height:32px;min-width:32px} .hm-scroll{overflow-x:auto} }
+</style>
 </head>
 <body >
 <style id="dense">/* ultra-dense terminal */

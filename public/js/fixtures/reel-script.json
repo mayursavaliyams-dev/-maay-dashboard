@@ -1,0 +1,588 @@
+{
+ "fixture": true,
+ "note": "FIXTURE for /reels.html (T28, docs/238). Built 2026-10-11 from the live /api/reels/script answer for day-recap 2026-10-09 (en) plus a bar-race series for scene 3 read from the stored oi-panel end-of-day files; a stock absent from a day file is null. The live API has no scenes[].visual yet — requested from S1 in MAILBOX.md. Used by the page only when the API answers 404, or with ?fixture=1; a FIXTURE badge is always shown.",
+ "types": {
+  "ok": true,
+  "types": [
+   {
+    "id": "day-recap",
+    "phase": "P0",
+    "en": "Day recap",
+    "gu": "દિવસનો સારાંશ",
+    "params": [
+     "day",
+     "lang"
+    ]
+   },
+   {
+    "id": "honest-fact",
+    "phase": "P0",
+    "en": "Honest fact",
+    "gu": "સાચી હકીકત",
+    "params": [
+     "fact",
+     "lang"
+    ]
+   },
+   {
+    "id": "stock-spotlight",
+    "phase": "P1",
+    "en": "Stock spotlight",
+    "gu": "સ્ટોક સ્પોટલાઇટ",
+    "params": [
+     "sym",
+     "day",
+     "lang"
+    ]
+   },
+   {
+    "id": "results-tomorrow",
+    "phase": "P1",
+    "en": "Results tomorrow",
+    "gu": "આવતીકાલના રિઝલ્ટ",
+    "params": [
+     "day",
+     "lang"
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "id": "buy-at-low",
+    "en": "Buying an option at its day low — what NIFTY history says",
+    "gu": "દિવસના લો પર ઓપ્શન ખરીદવું — NIFTY નો ઇતિહાસ શું કહે છે",
+    "src": "docs/105-BUY-LOW-BASE-RATE.md"
+   },
+   {
+    "id": "phase4",
+    "en": "Our own signals on real option premiums (Phase 4)",
+    "gu": "અમારા સિગ્નલ સાચા ઓપ્શન ભાવ પર (Phase 4)",
+    "src": "docs/218-PHASE4-REAL-PREMIUM-BACKTEST.md"
+   },
+   {
+    "id": "big-multiplier",
+    "en": "Stock options that went 5x",
+    "gu": "5 ગણા થયેલા સ્ટોક ઓપ્શન",
+    "src": "data/research/big-multiplier.json"
+   },
+   {
+    "id": "results-move",
+    "en": "Does a results meeting move a stock?",
+    "gu": "રિઝલ્ટ મીટિંગથી સ્ટોક ચાલે છે?",
+    "src": "docs/193-PRE-MOVE-DETECTION-RESULTS.md"
+   }
+  ],
+  "langs": [
+   "gu",
+   "en",
+   "both"
+  ],
+  "seconds": [
+   30,
+   60
+  ],
+  "disclaimer": "માહિતી માટે છે, રોકાણ સલાહ નથી. / For information only, not investment advice.",
+  "sources": {
+   "stock-hl": "/api/stock-hl?day=&view=stocks (data/blast-watch/min/<day>.jsonl.gz)",
+   "news-report": "data/news-report/<day>.json (/api/news-report?day=) — the report whose window covers the session",
+   "board-meetings": "bt-data/board-meetings.json (NSE Reg-29 board meeting filings)",
+   "stock-universe": "data/stock-universe.json (F&O flag f=1)",
+   "big-multiplier": "data/research/big-multiplier.json",
+   "docs": [
+    "docs/105-BUY-LOW-BASE-RATE.md",
+    "docs/218-PHASE4-REAL-PREMIUM-BACKTEST.md",
+    "docs/193-PRE-MOVE-DETECTION-RESULTS.md",
+    "docs/217-STOCK-HIGH-LOW.md"
+   ]
+  },
+  "banned": [
+   "buy now",
+   "sell now",
+   "must buy",
+   "should buy",
+   "buy today",
+   "sell today",
+   "target",
+   "targets",
+   "target price",
+   "guaranteed",
+   "guarantee",
+   "multibagger",
+   "multi-bagger",
+   "sure-shot",
+   "sure shot",
+   "sureshot",
+   "jackpot",
+   "risk-free",
+   "risk free",
+   "double your money",
+   "easy money",
+   "can't lose",
+   "cannot lose",
+   "will go up",
+   "will rise",
+   "will fall",
+   "will crash",
+   "best stock to buy",
+   "tip",
+   "tips",
+   "stock tip",
+   "rocket",
+   "to the moon",
+   "assured return",
+   "assured returns",
+   "fixed return",
+   "profit guaranteed",
+   "zero risk",
+   "no risk",
+   "100% profit",
+   "ખરીદો",
+   "ખરીદી લો",
+   "વેચો",
+   "વેચી દો",
+   "ટાર્ગેટ",
+   "ગેરંટી",
+   "ગેરન્ટી",
+   "પાક્કો",
+   "પાકો નફો",
+   "ચોક્કસ નફો",
+   "મલ્ટીબેગર",
+   "શ્યોર શોટ",
+   "જેકપોટ",
+   "ટિપ",
+   "kharido",
+   "kharid lo",
+   "becho",
+   "pakka",
+   "pakki kamai",
+   "jaldi kharido"
+  ]
+ },
+ "script": {
+  "ok": true,
+  "type": "day-recap",
+  "phase": "P0",
+  "day": "2026-10-09",
+  "sym": null,
+  "fact": null,
+  "next": null,
+  "disclaimer": "માહિતી માટે છે, રોકાણ સલાહ નથી. / For information only, not investment advice.",
+  "builtAt": "2026-10-11T14:18:49.678Z",
+  "rules": {
+   "text": "text only — nothing rendered",
+   "numbers": "every number in a scene is a dataRef field value or sits in a dataRef doc quote",
+   "advice": "no buy/sell call, no target, no promise; banned phrases drop the scene",
+   "probability": "said only with its n",
+   "missing": "missing data → scene omitted, listed in omitted[]",
+   "paper": "research / education only"
+  },
+  "lang": "en",
+  "title": "Day recap · 2026-10-09",
+  "durationSec": 57,
+  "padded": false,
+  "short": false,
+  "warning": null,
+  "disclaimerOk": true,
+  "scenes": [
+   {
+    "id": "hook",
+    "t": 0,
+    "dur": 7,
+    "onScreenText": "Market day 2026-10-09",
+    "voiceover": "Market day 2026-10-09. What the bot's own records show — no opinion, only stored numbers.",
+    "dataRef": {
+     "kind": "context",
+     "sources": [
+      "data/oi-panel/eod-2026-10-09.json"
+     ],
+     "fields": [
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "day",
+       "value": "2026-10-09"
+      }
+     ]
+    }
+   },
+   {
+    "id": "breadth",
+    "t": 7,
+    "dur": 10,
+    "onScreenText": "186 up · 27 down — of 213 F&O stocks",
+    "voiceover": "Of 213 F&O stocks, 186 closed higher than the day before and 27 lower — measured on each stock's near-month future, from the NSE bhavcopy.",
+    "dataRef": {
+     "kind": "measurement",
+     "sources": [
+      "data/oi-panel/eod-2026-10-09.json"
+     ],
+     "fields": [
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[*].symbol",
+       "agg": "countUnique",
+       "value": 213
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[*].priceChg",
+       "agg": "countPos",
+       "value": 186
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[*].priceChg",
+       "agg": "countNeg",
+       "value": 27
+      }
+     ]
+    }
+   },
+   {
+    "id": "movers-up",
+    "t": 17,
+    "dur": 9,
+    "onScreenText": "Biggest rises: INOXWIND +6.73%, PERSISTENT +5.45%, APOLLOHOSP +4.73%",
+    "voiceover": "Biggest rises: INOXWIND +6.73%, PERSISTENT +5.45%, APOLLOHOSP +4.73%. This already happened — it says nothing about what comes next.",
+    "dataRef": {
+     "kind": "measurement",
+     "sources": [
+      "data/oi-panel/eod-2026-10-09.json"
+     ],
+     "fields": [
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=INOXWIND].priceChg",
+       "value": 6.73
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=PERSISTENT].priceChg",
+       "value": 5.45
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=APOLLOHOSP].priceChg",
+       "value": 4.73
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=INOXWIND].symbol",
+       "value": "INOXWIND"
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=PERSISTENT].symbol",
+       "value": "PERSISTENT"
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=APOLLOHOSP].symbol",
+       "value": "APOLLOHOSP"
+      }
+     ]
+    },
+    "visual": {
+     "kind": "barRace",
+     "title": "Day change of the six biggest risers on 2026-10-09, session by session",
+     "unit": "%",
+     "source": "data/oi-panel/eod-<day>.json · rows[symbol=…].priceChg (NSE F&O bhavcopy, near-month future vs previous close)",
+     "asOf": "2026-10-09T13:53:52.132Z",
+     "frames": [
+      {
+       "label": "2026-10-05",
+       "items": [
+        {
+         "label": "INOXWIND",
+         "value": -1.53
+        },
+        {
+         "label": "PERSISTENT",
+         "value": 2.35
+        },
+        {
+         "label": "APOLLOHOSP",
+         "value": -1.07
+        },
+        {
+         "label": "GMRAIRPORT",
+         "value": -0.36
+        },
+        {
+         "label": "COLPAL",
+         "value": 1.7
+        },
+        {
+         "label": "ITC",
+         "value": 4.62
+        }
+       ]
+      },
+      {
+       "label": "2026-10-06",
+       "items": [
+        {
+         "label": "INOXWIND",
+         "value": 1.4
+        },
+        {
+         "label": "PERSISTENT",
+         "value": -0.19
+        },
+        {
+         "label": "APOLLOHOSP",
+         "value": -1.23
+        },
+        {
+         "label": "GMRAIRPORT",
+         "value": 0.72
+        },
+        {
+         "label": "COLPAL",
+         "value": 1.99
+        },
+        {
+         "label": "ITC",
+         "value": -0.95
+        }
+       ]
+      },
+      {
+       "label": "2026-10-07",
+       "items": [
+        {
+         "label": "INOXWIND",
+         "value": -2.56
+        },
+        {
+         "label": "PERSISTENT",
+         "value": -0.41
+        },
+        {
+         "label": "APOLLOHOSP",
+         "value": -0.25
+        },
+        {
+         "label": "GMRAIRPORT",
+         "value": -2.35
+        },
+        {
+         "label": "COLPAL",
+         "value": -2.24
+        },
+        {
+         "label": "ITC",
+         "value": -0.52
+        }
+       ]
+      },
+      {
+       "label": "2026-10-08",
+       "items": [
+        {
+         "label": "INOXWIND",
+         "value": -6.72
+        },
+        {
+         "label": "PERSISTENT",
+         "value": -0.45
+        },
+        {
+         "label": "APOLLOHOSP",
+         "value": -3.08
+        },
+        {
+         "label": "GMRAIRPORT",
+         "value": -3.14
+        },
+        {
+         "label": "COLPAL",
+         "value": -1.2
+        },
+        {
+         "label": "ITC",
+         "value": -3.88
+        }
+       ]
+      },
+      {
+       "label": "2026-10-09",
+       "items": [
+        {
+         "label": "INOXWIND",
+         "value": 6.73
+        },
+        {
+         "label": "PERSISTENT",
+         "value": 5.45
+        },
+        {
+         "label": "APOLLOHOSP",
+         "value": 4.73
+        },
+        {
+         "label": "GMRAIRPORT",
+         "value": 4.66
+        },
+        {
+         "label": "COLPAL",
+         "value": 4.65
+        },
+        {
+         "label": "ITC",
+         "value": 4.64
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "movers-down",
+    "t": 26,
+    "dur": 9,
+    "onScreenText": "Biggest falls: ANANDRATHI -3.2%, ENRIN -1.78%, TIINDIA -1.59%",
+    "voiceover": "Biggest falls: ANANDRATHI -3.2%, ENRIN -1.78%, TIINDIA -1.59%. This already happened — it says nothing about what comes next.",
+    "dataRef": {
+     "kind": "measurement",
+     "sources": [
+      "data/oi-panel/eod-2026-10-09.json"
+     ],
+     "fields": [
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=ANANDRATHI].priceChg",
+       "value": -3.2
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=ENRIN].priceChg",
+       "value": -1.78
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=TIINDIA].priceChg",
+       "value": -1.59
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=ANANDRATHI].symbol",
+       "value": "ANANDRATHI"
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=ENRIN].symbol",
+       "value": "ENRIN"
+      },
+      {
+       "src": "data/oi-panel/eod-2026-10-09.json",
+       "path": "rows[symbol=TIINDIA].symbol",
+       "value": "TIINDIA"
+      }
+     ]
+    }
+   },
+   {
+    "id": "ladder",
+    "t": 35,
+    "dur": 10,
+    "onScreenText": "235 of 2,982 option contracts: day high ≥ 2× day low",
+    "voiceover": "On the option ladder, 235 of 2,982 contracts had a day high at least 2× their day low; in 92 of them the low came first. That is hindsight — the low is only known after the day ends.",
+    "dataRef": {
+     "kind": "measurement",
+     "sources": [
+      "api:/api/stock-hl?day=2026-10-09&view=stocks",
+      "docs/217-STOCK-HIGH-LOW.md"
+     ],
+     "fields": [
+      {
+       "src": "api:/api/stock-hl?day=2026-10-09&view=stocks",
+       "path": "counts.all.contracts",
+       "value": 2982
+      },
+      {
+       "src": "api:/api/stock-hl?day=2026-10-09&view=stocks",
+       "path": "counts.all.x2",
+       "value": 235
+      },
+      {
+       "src": "api:/api/stock-hl?day=2026-10-09&view=stocks",
+       "path": "counts.all.x2LowFirst",
+       "value": 92
+      },
+      {
+       "src": "docs/217-STOCK-HIGH-LOW.md",
+       "quote": "contracts whose high ÷ low reached 2×"
+      }
+     ]
+    }
+   },
+   {
+    "id": "results",
+    "t": 45,
+    "dur": 8,
+    "onScreenText": "Results board meetings on 2026-10-12: 12 companies",
+    "voiceover": "For the next session, 2026-10-12, 12 companies have results board meetings filed with NSE. F&O names: HCLTECH, RBLBANK.",
+    "dataRef": {
+     "kind": "context",
+     "sources": [
+      "config/market-holidays.json",
+      "bt-data/board-meetings.json",
+      "data/stock-universe.json"
+     ],
+     "fields": [
+      {
+       "src": "config/market-holidays.json",
+       "calc": "nextSession",
+       "from": "2026-10-09",
+       "value": "2026-10-12"
+      },
+      {
+       "src": "bt-data/board-meetings.json",
+       "path": "[?isResults=true,meetingDate=2026-10-12].sym",
+       "agg": "countUnique",
+       "value": 12
+      },
+      {
+       "src": "bt-data/board-meetings.json",
+       "path": "[sym=HCLTECH,isResults=true,meetingDate=2026-10-12].sym",
+       "value": "HCLTECH"
+      },
+      {
+       "src": "data/stock-universe.json",
+       "path": "stocks[s=HCLTECH,e=NSE].f",
+       "value": 1
+      },
+      {
+       "src": "bt-data/board-meetings.json",
+       "path": "[sym=RBLBANK,isResults=true,meetingDate=2026-10-12].sym",
+       "value": "RBLBANK"
+      },
+      {
+       "src": "data/stock-universe.json",
+       "path": "stocks[s=RBLBANK,e=NSE].f",
+       "value": 1
+      }
+     ]
+    }
+   },
+   {
+    "id": "disclaimer",
+    "t": 53,
+    "dur": 4,
+    "onScreenText": "માહિતી માટે છે, રોકાણ સલાહ નથી. / For information only, not investment advice.",
+    "voiceover": "માહિતી માટે છે, રોકાણ સલાહ નથી. / For information only, not investment advice.",
+    "dataRef": {
+     "kind": "disclaimer",
+     "sources": [],
+     "fields": []
+    }
+   }
+  ],
+  "omitted": [
+   {
+    "id": "news",
+    "reason": "time: the reel would run over 60 s"
+   }
+  ]
+ }
+}

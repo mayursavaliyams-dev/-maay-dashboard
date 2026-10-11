@@ -1,0 +1,579 @@
+{
+ "fixture": true,
+ "note": "FIXTURE for /outlook.html?fixture=1 (T29, docs/239). history = the /api/outlook/history shape (live has every field); accuracy.series = the field REQUESTED from S1 (MAILBOX 2026-10-11) — cumulative, one outlook per target session, with the forward baselines on the same sessions. The Saturday row exists only here: the live Sat 10:00 job publishes nothing.",
+ "history": {
+  "info": "INFO_ONLY",
+  "ok": true,
+  "days": 60,
+  "from": "2026-08-12",
+  "count": 10,
+  "rows": [
+   {
+    "id": "2026-10-12_evening_20261011T1430",
+    "publishedAt": "2026-10-11T14:30:00.856Z",
+    "target": "2026-10-12",
+    "prevSession": "2026-10-09",
+    "edition": "evening",
+    "lean": "UP",
+    "score": 0.233,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "evening",
+    "plain": "FIXTURE sample row for 2026-10-12 (evening) — not a published outlook.",
+    "actual": null
+   },
+   {
+    "id": "2026-10-12_evening_20261011T0743",
+    "publishedAt": "2026-10-11T07:43:10.743Z",
+    "target": "2026-10-12",
+    "prevSession": "2026-10-09",
+    "edition": "evening",
+    "lean": "UP",
+    "score": 0.233,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "evening",
+    "plain": "FIXTURE sample row for 2026-10-12 (evening) — not a published outlook.",
+    "actual": null
+   },
+   {
+    "id": "2026-10-05_morning_20261005T0315",
+    "publishedAt": "2026-10-05T03:15:00.000Z",
+    "target": "2026-10-05",
+    "prevSession": "2026-10-01",
+    "edition": "morning",
+    "lean": "UP",
+    "score": 0.097,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "morning",
+    "plain": "FIXTURE sample row for 2026-10-05 (morning) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-10-01",
+     "prevClose": 25480,
+     "open": 25480,
+     "gapPct": 0,
+     "gapDir": "FLAT",
+     "close": 25558.99,
+     "closeChgPct": 0.31,
+     "hit": null,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   },
+   {
+    "id": "2026-10-05_evening_20261004T1430",
+    "publishedAt": "2026-10-04T14:30:00.000Z",
+    "target": "2026-10-05",
+    "prevSession": "2026-10-01",
+    "edition": "evening",
+    "lean": "UP",
+    "score": 0.052,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "evening",
+    "plain": "FIXTURE sample row for 2026-10-05 (evening) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-10-01",
+     "prevClose": 25480,
+     "open": 25480,
+     "gapPct": 0,
+     "gapDir": "FLAT",
+     "close": 25558.99,
+     "closeChgPct": 0.31,
+     "hit": null,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   },
+   {
+    "id": "2026-09-28_morning_20260928T0315",
+    "publishedAt": "2026-09-28T03:15:00.000Z",
+    "target": "2026-09-28",
+    "prevSession": "2026-09-25",
+    "edition": "morning",
+    "lean": "DOWN",
+    "score": -0.262,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "morning",
+    "plain": "FIXTURE sample row for 2026-09-28 (morning) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-09-25",
+     "prevClose": 25310,
+     "open": 25355.56,
+     "gapPct": 0.18,
+     "gapDir": "UP",
+     "close": 25449.21,
+     "closeChgPct": 0.55,
+     "hit": false,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   },
+   {
+    "id": "2026-09-28_evening_20260927T1430",
+    "publishedAt": "2026-09-27T14:30:00.000Z",
+    "target": "2026-09-28",
+    "prevSession": "2026-09-25",
+    "edition": "evening",
+    "lean": "DOWN",
+    "score": -0.311,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "evening",
+    "plain": "FIXTURE sample row for 2026-09-28 (evening) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-09-25",
+     "prevClose": 25310,
+     "open": 25355.56,
+     "gapPct": 0.18,
+     "gapDir": "UP",
+     "close": 25449.21,
+     "closeChgPct": 0.55,
+     "hit": false,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   },
+   {
+    "id": "2026-09-21_morning_20260921T0315",
+    "publishedAt": "2026-09-21T03:15:00.000Z",
+    "target": "2026-09-21",
+    "prevSession": "2026-09-18",
+    "edition": "morning",
+    "lean": "DOWN",
+    "score": -0.204,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "morning",
+    "plain": "FIXTURE sample row for 2026-09-21 (morning) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-09-18",
+     "prevClose": 25120,
+     "open": 25014.5,
+     "gapPct": -0.42,
+     "gapDir": "DOWN",
+     "close": 24893.92,
+     "closeChgPct": -0.9,
+     "hit": true,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   },
+   {
+    "id": "2026-09-21_early_20260921T0100",
+    "publishedAt": "2026-09-21T01:00:00.000Z",
+    "target": "2026-09-21",
+    "prevSession": "2026-09-18",
+    "edition": "early",
+    "lean": "DOWN",
+    "score": -0.087,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "early",
+    "plain": "FIXTURE sample row for 2026-09-21 (early) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-09-18",
+     "prevClose": 25120,
+     "open": 25014.5,
+     "gapPct": -0.42,
+     "gapDir": "DOWN",
+     "close": 24893.92,
+     "closeChgPct": -0.9,
+     "hit": true,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   },
+   {
+    "id": "2026-09-21_evening_20260920T1430",
+    "publishedAt": "2026-09-20T14:30:00.000Z",
+    "target": "2026-09-21",
+    "prevSession": "2026-09-18",
+    "edition": "evening",
+    "lean": "UP",
+    "score": 0.118,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "evening",
+    "plain": "FIXTURE sample row for 2026-09-21 (evening) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-09-18",
+     "prevClose": 25120,
+     "open": 25014.5,
+     "gapPct": -0.42,
+     "gapDir": "DOWN",
+     "close": 24893.92,
+     "closeChgPct": -0.9,
+     "hit": false,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   },
+   {
+    "id": "2026-09-21_manual_20260919T0430",
+    "publishedAt": "2026-09-19T04:30:00.000Z",
+    "target": "2026-09-21",
+    "prevSession": "2026-09-18",
+    "edition": "evening",
+    "lean": "UP",
+    "score": 0.141,
+    "confidence": {
+     "label": "MEASURED_OUT_OF_SAMPLE",
+     "p": 0.5419,
+     "n": 513
+    },
+    "edge": false,
+    "info": "INFO_ONLY",
+    "job": "manual",
+    "plain": "FIXTURE sample row for 2026-09-21 (evening) — not a published outlook.",
+    "actual": {
+     "prevSession": "2026-09-18",
+     "prevClose": 25120,
+     "open": 25014.5,
+     "gapPct": -0.42,
+     "gapDir": "DOWN",
+     "close": 24893.92,
+     "closeChgPct": -0.9,
+     "hit": false,
+     "candidateHit": null,
+     "prevSessionMatches": true,
+     "source": "fixture",
+     "filledAt": null
+    }
+   }
+  ]
+ },
+ "accuracy": {
+  "info": "INFO_ONLY",
+  "ok": true,
+  "records": 44,
+  "filled": 43,
+  "pending": 2,
+  "editions": {},
+  "overallOnePerSession": {
+   "n": 43,
+   "hits": 29,
+   "hitRate": 0.6744,
+   "ci95": [
+    0.5252,
+    0.7951
+   ]
+  },
+  "candidateOverallOnePerSession": {
+   "n": 0,
+   "hits": 0,
+   "hitRate": null,
+   "ci95": [
+    null,
+    null
+   ]
+  },
+  "note": "FIXTURE — Forward record of published outlooks, ONE outlook per target session.",
+  "series": [
+   {
+    "week": "2026-W33",
+    "from": "2026-08-10",
+    "to": "2026-08-14",
+    "weekN": 4,
+    "weekHits": 3,
+    "n": 4,
+    "hits": 3,
+    "hitRate": 0.75,
+    "ci95": [
+     0.3006,
+     0.9544
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 4,
+      "hits": 3,
+      "hitRate": 0.75
+     },
+     "alwaysUp": {
+      "n": 4,
+      "hits": 3,
+      "hitRate": 0.75
+     }
+    }
+   },
+   {
+    "week": "2026-W34",
+    "from": "2026-08-17",
+    "to": "2026-08-21",
+    "weekN": 5,
+    "weekHits": 3,
+    "n": 9,
+    "hits": 6,
+    "hitRate": 0.6667,
+    "ci95": [
+     0.3542,
+     0.8794
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 9,
+      "hits": 7,
+      "hitRate": 0.7778
+     },
+     "alwaysUp": {
+      "n": 9,
+      "hits": 6,
+      "hitRate": 0.6667
+     }
+    }
+   },
+   {
+    "week": "2026-W35",
+    "from": "2026-08-24",
+    "to": "2026-08-28",
+    "weekN": 5,
+    "weekHits": 4,
+    "n": 14,
+    "hits": 10,
+    "hitRate": 0.7143,
+    "ci95": [
+     0.4535,
+     0.8828
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 14,
+      "hits": 10,
+      "hitRate": 0.7143
+     },
+     "alwaysUp": {
+      "n": 14,
+      "hits": 9,
+      "hitRate": 0.6429
+     }
+    }
+   },
+   {
+    "week": "2026-W36",
+    "from": "2026-08-31",
+    "to": "2026-09-04",
+    "weekN": 5,
+    "weekHits": 2,
+    "n": 19,
+    "hits": 12,
+    "hitRate": 0.6316,
+    "ci95": [
+     0.4104,
+     0.8085
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 19,
+      "hits": 13,
+      "hitRate": 0.6842
+     },
+     "alwaysUp": {
+      "n": 19,
+      "hits": 11,
+      "hitRate": 0.5789
+     }
+    }
+   },
+   {
+    "week": "2026-W37",
+    "from": "2026-09-07",
+    "to": "2026-09-11",
+    "weekN": 5,
+    "weekHits": 4,
+    "n": 24,
+    "hits": 16,
+    "hitRate": 0.6667,
+    "ci95": [
+     0.4671,
+     0.8203
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 24,
+      "hits": 17,
+      "hitRate": 0.7083
+     },
+     "alwaysUp": {
+      "n": 24,
+      "hits": 15,
+      "hitRate": 0.625
+     }
+    }
+   },
+   {
+    "week": "2026-W38",
+    "from": "2026-09-14",
+    "to": "2026-09-18",
+    "weekN": 5,
+    "weekHits": 3,
+    "n": 29,
+    "hits": 19,
+    "hitRate": 0.6552,
+    "ci95": [
+     0.4734,
+     0.8006
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 29,
+      "hits": 20,
+      "hitRate": 0.6897
+     },
+     "alwaysUp": {
+      "n": 29,
+      "hits": 18,
+      "hitRate": 0.6207
+     }
+    }
+   },
+   {
+    "week": "2026-W39",
+    "from": "2026-09-21",
+    "to": "2026-09-25",
+    "weekN": 5,
+    "weekHits": 4,
+    "n": 34,
+    "hits": 23,
+    "hitRate": 0.6765,
+    "ci95": [
+     0.5084,
+     0.8087
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 34,
+      "hits": 24,
+      "hitRate": 0.7059
+     },
+     "alwaysUp": {
+      "n": 34,
+      "hits": 21,
+      "hitRate": 0.6176
+     }
+    }
+   },
+   {
+    "week": "2026-W40",
+    "from": "2026-09-28",
+    "to": "2026-10-02",
+    "weekN": 4,
+    "weekHits": 2,
+    "n": 38,
+    "hits": 25,
+    "hitRate": 0.6579,
+    "ci95": [
+     0.4989,
+     0.7879
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 38,
+      "hits": 27,
+      "hitRate": 0.7105
+     },
+     "alwaysUp": {
+      "n": 38,
+      "hits": 23,
+      "hitRate": 0.6053
+     }
+    }
+   },
+   {
+    "week": "2026-W41",
+    "from": "2026-10-05",
+    "to": "2026-10-09",
+    "weekN": 5,
+    "weekHits": 4,
+    "n": 43,
+    "hits": 29,
+    "hitRate": 0.6744,
+    "ci95": [
+     0.5252,
+     0.7951
+    ],
+    "cumulative": true,
+    "baseline": {
+     "spxSign": {
+      "n": 43,
+      "hits": 30,
+      "hitRate": 0.6977
+     },
+     "alwaysUp": {
+      "n": 43,
+      "hits": 26,
+      "hitRate": 0.6047
+     }
+    }
+   }
+  ]
+ }
+}

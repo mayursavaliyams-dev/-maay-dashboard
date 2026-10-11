@@ -27,6 +27,13 @@
      /api/writing-flow/chart        writing zones + events (3/5/15 m, the underlying)  via /js/writing-overlay.js
      /api/iv-oi-ema/option/:sym     ATM CE / PE premium pane (falls back to /api/chart/universe + candles)
 
+   AUTO CHART PACK BAR (T30, docs/233 §T30, /js/autochart-pack.js)
+     Four labelled switches under the layer chips, remembered in localStorage: EMA ribbon 9/21/50/200 (computed
+     here from the bars on screen), trendlines + fib (/api/autochart, the same layers as the Auto chips),
+     supply/demand zones (no S1 API yet: visible, DISABLED, 'waiting for S1 API'). Host page ?fixture=1 →
+     bars + drawings from /js/fixtures/autochart-pack.json with a FIXTURE badge. No look-ahead: a drawing
+     confirmed after the last bar on screen is not drawn. Drawings are not signals.
+
    HONESTY
      · Nothing is drawn from a missing value: a layer with no data says why in the info line, it is never
        a flat line or a zero. An index has no volume, so it has no VWAP — said, not drawn.
@@ -38,6 +45,20 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  /* agCatch (PERF-DEBT T23): no catch in this file is silent. agCatch(tag, e) counts the failure in
+     window.agCatch.counts and console.warns it (first time, then at most once per 10 min per tag: the
+     server.js _noteCatch pattern). agCatch(tag, e, why) counts it WITHOUT a console line, only for a
+     failure that is expected and harmless; `why` says so in code and is kept with the count. */
+  var agCatch = window.agCatch || (function () {
+    var f = function (tag, e, why) {
+      var r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000) && typeof console !== 'undefined') {
+        r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')');
+      }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
   if (window.UIChart) return;
 
   var IST = 19800;
@@ -90,12 +111,13 @@
      here is written against the v4 API (addCandlestickSeries, setMarkers); no CDN v5 is added. */
   function needLW() { return need('/vendor/lightweight-charts.js', function () { return !!window.LightweightCharts; }); }
   function needAuto() { return need('/js/autochart-layers.js', function () { return !!window.agAutoChart; }); }
+  function needPack() { return need('/js/autochart-pack.js', function () { return !!window.agAutoPack; }); }
   function needWriting() { return need('/js/writing-overlay.js', function () { return !!window.agWriting; }); }
 
   function getJ(u) {
     return fetch(u, { cache: 'no-store' }).then(function (r) {
       return r.text().then(function (t) {
-        var j = null; try { j = JSON.parse(t); } catch (e) { /* not JSON */ }
+        var j = null; try { j = JSON.parse(t); } catch (e) { agCatch('ui-chart.json', e, 'not JSON: the next line reports it as HTTP status (not JSON)'); }
         if (!j) return { ok: false, status: r.status, error: r.status === 404 ? 'endpoint not found (404)' : 'HTTP ' + r.status + ' (not JSON)' };
         if (!r.ok && j.ok !== false) j.ok = false;
         if (!r.ok && !j.error) j.error = 'HTTP ' + r.status;
@@ -119,13 +141,15 @@
   function palette() {
     return { text: col('muted', '#8291a8'), grid: alpha(col('border', '#1a2536'), 0.55), border: col('border', '#1a2536'),
       up: col('green', '#26d0a0'), down: col('red', '#ff5470'), e9: col('amber', '#ffc24b'), e21: col('blue', '#5b9cff'),
-      e50: col('orange', '#ff8c42'), vwap: col('violet', '#a78bff'), info: col('info', '#5b9cff'), cyan: col('cyan', '#3ad0e0'),
+      e50: col('orange', '#ff8c42'), e200: col('cyan', '#3ad0e0'), vwap: col('violet', '#a78bff'), info: col('info', '#5b9cff'), cyan: col('cyan', '#3ad0e0'),
       amber: col('amber', '#ffc24b'), orange: col('orange', '#ff8c42'), blue: col('blue', '#5b9cff'), violet: col('violet', '#a78bff'),
       focus: col('warn-solid', '#ffc24b') };
   }
 
   /* ── state ─────────────────────────────────────────────────────────────── */
-  var ST = { sym: null, tf: '5', at: null, layers: [], opts: {}, asOf: false, seq: 0, data: null, open: false, lastFocus: null, years: 2 };
+  var ST = { pack: { ribbon: false, trendlines: false, fib: false, zones: false }, packInit: false, explicitLayers: false,
+    fixture: /[?&]fixture=1(&|$)/.test(location.search),
+    sym: null, tf: '5', at: null, layers: [], opts: {}, asOf: false, seq: 0, data: null, open: false, lastFocus: null, years: 2 };
   var CH = { main: null, prem: null, s: {} };
 
   /* ── DOM (built once, on first open) ───────────────────────────────────── */
@@ -145,6 +169,7 @@
       +   '<button type="button" class="uic-btn uic-x" id="uicClose" aria-label="Close chart (Esc)" title="Close (Esc)">✕</button>'
       + '</div>'
       + '<div class="uic-layers" id="uicLayers" role="group" aria-label="Chart layers">' + LAYERS.map(function (l) { return '<label class="uic-chip" data-l="' + l.id + '"><input type="checkbox" value="' + l.id + '"> ' + esc(l.t) + '</label>'; }).join('') + '</div>'
+      + '<div class="uic-pack" id="uicPack" role="group" aria-label="Auto Chart Pack"></div>'
       + '<div class="uic-info" id="uicInfo" aria-live="polite">—</div>'
       + '<div class="uic-charts" id="uicCharts">'
       +   '<div class="uic-main" id="uicMain"><div class="uic-legend" id="uicLegend"></div><div class="uic-msg" id="uicMsg" hidden></div></div>'
@@ -165,12 +190,7 @@
       i.addEventListener('change', function () {
         var had = ST.layers.slice();
         ST.layers = [].filter.call(d.querySelectorAll('#uicLayers input'), function (x) { return x.checked; }).map(function (x) { return x.value; });
-        sync();
-        /* writing and premium fetch their own data the first time they are switched on */
-        var added = ST.layers.filter(function (x) { return had.indexOf(x) < 0; });
-        var autoNew = added.some(function (x) { return AUTO.indexOf(x) >= 0; }) && !(ST.data && ST.data.auto && ST.data.autoKey === autoKey());
-        if ((added.indexOf('writing') >= 0 && !(ST.data && ST.data.writing)) || (added.indexOf('premium') >= 0 && !(ST.data && ST.data.prem)) || autoNew) load();
-        else draw();
+        layersChanged(had);
       });
     });
     $('uicAsOf').addEventListener('change', function () { ST.asOf = $('uicAsOf').checked; sync(); if (autoOn()) load(); else draw(); });
@@ -187,6 +207,60 @@
     window.addEventListener('uikit:theme', function () { if (ST.open) draw(); });
   }
 
+  /* a layer chip or a pack switch changed ST.layers: writing, premium and auto fetch their data the first time */
+  function layersChanged(had) {
+    ST.pack.trendlines = ST.layers.indexOf('trendlines') >= 0; ST.pack.fib = ST.layers.indexOf('fib') >= 0;
+    if (window.agAutoPack) agAutoPack.save(ST.pack);
+    sync();
+    var added = ST.layers.filter(function (x) { return had.indexOf(x) < 0; });
+    var autoNew = !ST.fixture && added.some(function (x) { return AUTO.indexOf(x) >= 0; }) && !(ST.data && ST.data.auto && ST.data.autoKey === autoKey());
+    if ((added.indexOf('writing') >= 0 && !(ST.data && ST.data.writing)) || (added.indexOf('premium') >= 0 && !(ST.data && ST.data.prem)) || autoNew) load();
+    else draw();
+  }
+  /* the Auto Chart Pack bar: built once agAutoPack is loaded; its switches follow ST.pack */
+  function buildPack() {
+    var box = $('uicPack'); if (!box || box.childElementCount || !window.agAutoPack) return;
+    box.innerHTML = agAutoPack.barHtml(esc);
+    [].forEach.call(box.querySelectorAll('input'), function (i) {
+      i.addEventListener('change', function () {
+        var id = i.value, had = ST.layers.slice();
+        ST.pack[id] = i.checked;
+        if (id === 'trendlines' || id === 'fib') {
+          if (i.checked && ST.layers.indexOf(id) < 0) ST.layers.push(id);
+          if (!i.checked) ST.layers = ST.layers.filter(function (x) { return x !== id; });
+          layersChanged(had);
+        } else { agAutoPack.save(ST.pack); draw(); }
+      });
+    });
+  }
+  /* first load after open(): the remembered switches; an explicit layers= list (deep link) wins for trendlines / fib */
+  function initPack() {
+    if (ST.packInit || !window.agAutoPack) return;
+    ST.packInit = true;
+    var saved = agAutoPack.load();
+    if (saved) {
+      ST.pack.ribbon = saved.ribbon; ST.pack.zones = saved.zones;
+      if (!ST.explicitLayers) ['trendlines', 'fib'].forEach(function (id) {
+        var on = ST.layers.indexOf(id) >= 0;
+        if (saved[id] && !on) ST.layers.push(id);
+        if (!saved[id] && on) ST.layers = ST.layers.filter(function (x) { return x !== id; });
+      });
+    }
+    ST.pack.trendlines = ST.layers.indexOf('trendlines') >= 0; ST.pack.fib = ST.layers.indexOf('fib') >= 0;
+    sync();
+  }
+  function syncPack(avail) {
+    var box = $('uicPack'); if (!box) return;
+    [].forEach.call(box.querySelectorAll('.uic-sw'), function (l) {
+      var id = l.dataset.p, i = l.querySelector('input'), a = avail[id] || { enabled: false, why: agAutoPack.WAIT };
+      i.disabled = !a.enabled; i.checked = a.enabled && !!ST.pack[id];
+      i.setAttribute('aria-checked', i.checked ? 'true' : 'false');
+      l.classList.toggle('off', !a.enabled);
+      l.querySelector('.uic-sw-why').textContent = a.enabled ? '' : ' — ' + a.why;
+      l.title = (agAutoPack.PACK.filter(function (p) { return p.id === id; })[0] || {}).tip + ' · ' + a.why;
+    });
+  }
+
   /* the toolbar + URL follow the state */
   function sync() {
     [].forEach.call(document.querySelectorAll('#uicTf button'), function (b) { var on = b.dataset.v === ST.tf; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -199,7 +273,7 @@
       + (o.type ? '&type=' + o.type + '&strike=' + encodeURIComponent(o.strike) + (o.expiry ? '&expiry=' + encodeURIComponent(o.expiry) : '') : '');
     $('uicFull').href = '/chart-any.html?' + q + (ST.layers.indexOf('writing') >= 0 ? '&overlays=writing' : '');
     /* deep link on the host page: a hash, so it never collides with the page's own ?symbol= / ?tf= / ?at= */
-    try { history.replaceState(history.state, '', location.pathname + location.search + '#chart=' + q.replace(/^symbol=/, '') + (ST.asOf ? '&asof=1' : '')); } catch (e) { /* sandboxed */ }
+    try { history.replaceState(history.state, '', location.pathname + location.search + '#chart=' + q.replace(/^symbol=/, '') + (ST.asOf ? '&asof=1' : '')); } catch (e) { agCatch('ui-chart.history', e, 'history.replaceState refused (sandboxed frame): no #chart= deep link, the drawer still works'); }
   }
 
   /* ── open / close ──────────────────────────────────────────────────────── */
@@ -210,6 +284,7 @@
     opts = opts || {};
     ST.sym = symbol; ST.tf = normTf(tf); ST.at = ok(at) && Number(at) > 1e9 ? sec(at) : null;
     ST.layers = parseLayers(layers); ST.opts = opts; ST.asOf = !!opts.asOf && !!ST.at; ST.data = null;
+    ST.explicitLayers = !(layers == null || layers === ''); ST.packInit = false;
     if (opts.years != null && YEARS.indexOf(Number(opts.years)) >= 0) ST.years = Number(opts.years);
     if (opts.type && !/^(CE|PE)$/i.test(opts.type)) opts.type = null;
     if (opts.type) opts.type = String(opts.type).toUpperCase();
@@ -230,9 +305,9 @@
     destroy();
     $('uicScrim').hidden = true; $('uicDrawer').hidden = true;
     document.documentElement.classList.remove('uic-open');
-    try { if (/^#chart=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* sandboxed */ }
+    try { if (/^#chart=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { agCatch('ui-chart.history', e, 'history.replaceState refused (sandboxed frame): no #chart= deep link, the drawer still works'); }
     if (ST.lastFocus && ST.lastFocus.focus && document.contains(ST.lastFocus)) ST.lastFocus.focus();
-    if (typeof ST.opts.onClose === 'function') try { ST.opts.onClose(); } catch (e) { /* page hook */ }
+    if (typeof ST.opts.onClose === 'function') try { ST.opts.onClose(); } catch (e) { agCatch('ui-chart.onClose', e); /* page hook */ }
   }
 
   /* ── data ──────────────────────────────────────────────────────────────── */
@@ -282,27 +357,47 @@
       src: '/api/chart/daily years=' + esc(j.years) + ' (' + esc(j.firstDay || '—') + ' → ' + esc(j.lastDay || '—') + (src ? '; ' + esc(src) : '') + ')',
       note: 'Daily: one bar per session from end-of-day files; EMA computed in the browser from these closes' + (j.adjusted === false ? '; prices RAW — not adjusted for splits / bonuses' : '') };
   }
+  /* ?fixture=1: bars + trendlines + fib + zones from /js/fixtures/autochart-pack.json (FIXTURE badge); anchors
+     that are not confirmed swings of the fixture bars are dropped (agAutoPack.checkFixture) */
+  function loadFixture() {
+    return Promise.all([needPack(), getJ('/js/fixtures/autochart-pack.json')]).then(function (a) {
+      var j = a[1];
+      if (!j || !j.bars) return { ok: false, error: 'fixture /js/fixtures/autochart-pack.json: ' + ((j && j.error) || 'no bars') };
+      var bars = j.bars.map(function (r) { return { time: sec(r[0]), open: r[1], high: r[2], low: r[3], close: r[4] }; });
+      var chk = agAutoPack.checkFixture({ bars: bars, layers: j.layers }, tfSec(j.tf || '5'));
+      return { ok: true, fixture: true, bars: bars, vol: [], ema: { 9: emaOf(bars, 9), 21: emaOf(bars, 21), 50: emaOf(bars, 50) }, kind: 'fixture', lot: null, coverage: null,
+        auto: { ok: true, tf: j.tf || '5', source: { kind: 'FIXTURE' }, layers: { trendlines: chk.trendlines, fib: chk.fib } }, zones: chk.zones, dropped: chk.dropped,
+        src: 'FIXTURE /js/fixtures/autochart-pack.json (synthetic bars — not ' + esc(ST.sym) + ')', note: j.note || '' };          // draw() escapes it
+    });
+  }
   function load() {
     var my = ++ST.seq, sym = ST.sym, tf = ST.tf, o = ST.opts, isOpt = !!o.type;
     say('loading ' + sym + ' ' + (tf === 'D' ? 'daily' : tf + 'm') + '…');
     $('uicInfo').textContent = 'loading…';
-    var main = tf === 'D' && !isOpt
+    var main = ST.fixture ? loadFixture() : tf === 'D' && !isOpt
       ? getJ('/api/chart/daily?symbol=' + encodeURIComponent(sym) + '&years=' + ST.years).then(function (j) { return j.ok ? fromDaily(j) : j; })
       : tf === 'D'
       ? getJ('/api/autochart?symbol=' + encodeURIComponent(sym) + '&tf=D&candles=1&sessions=60' + optQuery()).then(function (j) { return j.ok ? fromAutochart(j) : j; })
       : getJ('/api/chart/candles?symbol=' + encodeURIComponent(sym) + '&tf=' + tf + optQuery()).then(function (j) { return j.ok ? fromCandles(j) : j; });
-    var intra = ['3', '5', '15'].indexOf(tf) >= 0 && !isOpt;
+    var intra = ['3', '5', '15'].indexOf(tf) >= 0 && !isOpt && !ST.fixture;
     var ivo = intra ? getJ('/api/iv-oi-ema/chart/' + encodeURIComponent(sym) + '?tf=' + tf + (ST.at ? '&at=' + ST.at : '')) : Promise.resolve(null);
-    return Promise.all([needLW(), main, ivo]).then(function (a) {
+    /* the pack bar must not stop the chart: if its script fails the chart still draws, and the failure is counted */
+    var pack = needPack().then(function () { buildPack(); initPack(); }, function (e) { agCatch('ui-chart.pack', e); });
+    return Promise.all([needLW(), main, ivo, pack]).then(function (a) {
       if (my !== ST.seq) return false;
       var m = a[1], v = a[2];
       ST.data = { main: m, ivo: v, writing: null, prem: null };
+      if (m.fixture) {
+        ST.data.auto = m.auto; ST.data.autoKey = 'fixture';
+        ST.data.writing = ST.data.prem = ST.data.ivo = { ok: false, why: 'fixture mode: live overlays are off', error: 'fixture mode: live overlays are off' };
+      }
       var extra = [], queued = false;
       /* each optional layer redraws as soon as it lands — a slow premium lookup does not hold back the writing lines */
       var redraw = function () { if (my !== ST.seq || queued) return; queued = true; requestAnimationFrame(function () { queued = false; if (my === ST.seq) draw(); }); };
-      if (m.ok && ST.layers.indexOf('writing') >= 0) extra.push(loadWriting(my).then(redraw));
-      if (m.ok && ST.layers.indexOf('premium') >= 0) extra.push(loadPremium(my).then(redraw));
-      if (m.ok && autoOn()) extra.push(loadAuto(my).then(redraw));
+      if (m.ok && !m.fixture && ST.layers.indexOf('writing') >= 0) extra.push(loadWriting(my).then(redraw));
+      if (m.ok && !m.fixture && ST.layers.indexOf('premium') >= 0) extra.push(loadPremium(my).then(redraw));
+      if (m.ok && !m.fixture && autoOn()) extra.push(loadAuto(my).then(redraw));
+      if (m.fixture) extra.push(needAuto().then(redraw));
       draw();
       return Promise.all(extra).then(function () { return true; });
     }).catch(function (e) { if (my === ST.seq) { say('chart failed: ' + e.message, true); $('uicInfo').textContent = e.message; } return false; });
@@ -365,8 +460,8 @@
 
   /* ── draw ──────────────────────────────────────────────────────────────── */
   function destroy() {
-    try { if (CH.main) CH.main.remove(); } catch (e) { /* gone */ }
-    try { if (CH.prem) CH.prem.remove(); } catch (e) { /* gone */ }
+    try { if (CH.main) CH.main.remove(); } catch (e) { agCatch('ui-chart.remove', e, 'chart already removed (the library throws on a second remove); the reference is dropped next'); }
+    try { if (CH.prem) CH.prem.remove(); } catch (e) { agCatch('ui-chart.remove', e, 'chart already removed (the library throws on a second remove); the reference is dropped next'); }
     CH.main = CH.prem = null; CH.s = {};
   }
   function say(t, warn) {
@@ -399,6 +494,7 @@
       $('uicInfo').textContent = (m && m.error) || 'no data';
       $('uicFoot').innerHTML = footer([]);
       window.__uicFocus = { symbol: ST.sym, tf: ST.tf, at: ST.at, idx: -1, barTime: null, exact: false, error: (m && m.error) || 'no data' };
+      if (window.agAutoPack) syncPack(agAutoPack.availability({ fixture: false, api: true }));
       return;
     }
     var all = m.bars;
@@ -420,9 +516,19 @@
       var s = CH.main.addLineSeries({ color: color, lineWidth: w || 1, lineStyle: style || 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
       s.setData(upto(data)); return s;
     };
-    var emaMiss = [];
+    var emaMiss = [], PK = window.agAutoPack, ribbonOn = !!(PK && ST.pack.ribbon);
+    var packDrawn = { ribbon: 0, trendlines: 0, fib: 0, zones: 0 };
+    /* EMA ribbon 9/21/50/200: computed from ALL bars (causal), then cut at the As-of candle like every line */
+    if (ribbonOn) {
+      var rb = PK.ribbon(all);
+      [[9, P.e9, 2], [21, P.e21, 2], [50, P.e50, 1], [200, P.e200, 1]].forEach(function (e) {
+        if (rb.series[e[0]].length) { CH.s['ema' + e[0]] = line(rb.series[e[0]], e[1], e[2]); packDrawn.ribbon++; }
+      });
+      if (rb.missing.length) info.push('EMA ribbon: ' + rb.missing.join(', ') + ' need more bars than the ' + all.length + ' on this chart — not drawn');
+      foot.push('EMA ribbon: computed in the browser from these ' + all.length + ' bars (SMA seed)');
+    }
     [['ema9', 9, P.e9], ['ema21', 21, P.e21], ['ema50', 50, P.e50]].forEach(function (e) {
-      if (!has(e[0])) return;
+      if (!has(e[0]) || ribbonOn) return;                       // the ribbon already draws 9/21/50
       if (m.ema[e[1]] && m.ema[e[1]].length) CH.s[e[0]] = line(m.ema[e[1]], e[2], e[1] === 50 ? 1 : 2); else emaMiss.push('EMA ' + e[1]);
     });
     if (emaMiss.length) info.push(emaMiss.join(', ') + ': not enough bars yet — not drawn');
@@ -475,6 +581,19 @@
     if (autoOn()) {
       var A = D.auto;
       if (A && window.agAutoChart) {
+        /* no look-ahead: a trendline / fib confirmed after the last bar on screen is not drawn */
+        if (A.ok && A.layers && PK) {
+          var cutMs = (bars[bars.length - 1].time + tfSec(ST.tf)) * 1000, A2 = {}, L2 = {}, late = 0;
+          Object.keys(A).forEach(function (k) { A2[k] = A[k]; });
+          Object.keys(A.layers).forEach(function (k) {
+            if (k !== 'trendlines' && k !== 'fib') { L2[k] = A.layers[k]; return; }
+            var na = PK.notAfter(A.layers[k], cutMs); L2[k] = na.keep; late += na.dropped;
+          });
+          A2.layers = L2; A = A2;
+          if (late) info.push(late + ' trendline/fib drawing(s) confirmed after the last bar shown — not drawn (no look-ahead)');
+          packDrawn.trendlines = has('trendlines') ? (L2.trendlines || []).length : 0;
+          packDrawn.fib = has('fib') ? (L2.fib || []).filter(function (f) { return f.status === 'ACTIVE'; }).length : 0;
+        }
         var g = agAutoChart.build(A, bars.map(function (b) { return b.time; }), ST.layers, { up: P.up, down: P.down, info: P.info, amber: P.amber, violet: P.violet, cyan: P.cyan });
         g.markers.forEach(function (x) {
           var n0 = marks.length; addMark(x.time, x.kind, x.text, null, x.color);
@@ -486,6 +605,23 @@
         if (A.ok) foot.push('Auto chart: /api/autochart tf=' + esc(A.tf) + ' · ' + esc((A.source && A.source.kind) || '') + (A.at && ST.asOf ? ' · as of ' + esc(istDT(sec(A.at))) : '') + ' · INFO ONLY');
       } else info.push('Auto chart: loading…');
     }
+    /* Auto Chart Pack: zones (fixture only until S1 has an API), switch states, legend */
+    var avail = null;
+    if (PK) {
+      var apiDown = !!(D.auto && D.auto.ok === false && /404|not found|could not reach/i.test(D.auto.error || ''));
+      avail = PK.availability({ fixture: !!m.fixture, api: apiDown ? false : true });
+      if (ST.pack.zones && avail.zones.enabled && m.zones) {
+        var zk = PK.notAfter(m.zones, (bars[bars.length - 1].time + tfSec(ST.tf)) * 1000);
+        PK.zoneLines(zk.keep, P, 'FIXTURE · INFO ONLY').forEach(function (pl) { c.createPriceLine(pl); });
+        packDrawn.zones = zk.keep.length;
+        if (zk.dropped) info.push(zk.dropped + ' zone(s) confirmed after the last bar shown — not drawn');
+      }
+      if (m.fixture && m.dropped && m.dropped.length) info.push('fixture: ' + m.dropped.length + ' drawing(s) not on a confirmed swing — dropped');
+      syncPack(avail);
+      var on = {}; PK.IDS.forEach(function (id) { on[id] = !!(avail[id].enabled && ST.pack[id]); });
+      $('uicPackLegend').innerHTML = PK.legendHtml(on, { e9: P.e9, e21: P.e21, e50: P.e50, e200: P.e200, up: P.up, down: P.down, amber: P.amber, muted: P.text });
+    }
+    window.__uicPack = { fixture: !!m.fixture, pack: JSON.parse(JSON.stringify(ST.pack)), avail: avail, drawn: packDrawn };
     if (daily && m.suspects && m.suspects.length) m.suspects.forEach(function (x) {
       addMark(Date.parse(x.day + 'T09:15:00+05:30') / 1000, 'split', 'split/bonus? not adjusted', null, P.amber);
     });
@@ -527,6 +663,7 @@
     var kb = [];
     kb.push('<span class="uic-k">' + esc(ST.opts.type ? 'OPTION' : (m.kind || (D.ivo && D.ivo.kind) || '').toUpperCase() || '—') + '</span>');
     if (m.coverage && m.coverage.complete === false) kb.push(B('estimated', 'LAST 15 MIN MISSING', 'This feed\'s intraday for a stock stops at ' + (m.coverage.coversTo || '15:15') + ' — a whole-day high, low or close must not be read off this chart.'));
+    if (m.fixture) kb.push('<span class="tag warn fixbadge uic-fix" title="Sample data from /js/fixtures/autochart-pack.json (?fixture=1) — synthetic bars, not live data">FIXTURE</span>');
     kb.push(B('info_only')); kb.push(B('paper'));
     $('uicKind').innerHTML = kb.join('');
     /* info line */
@@ -542,7 +679,7 @@
     if (!k) return '';
     var s = '<span><i>O</i>' + f2(k.open) + '</span><span><i>H</i>' + f2(k.high) + '</span><span><i>L</i>' + f2(k.low) + '</span><span><i>C</i>' + f2(k.close) + '</span>';
     if (p && p.seriesData) {
-      [['ema9', 'EMA9'], ['ema21', 'EMA21'], ['ema50', 'EMA50'], ['vwap', 'VWAP']].forEach(function (x) {
+      [['ema9', 'EMA9'], ['ema21', 'EMA21'], ['ema50', 'EMA50'], ['ema200', 'EMA200'], ['vwap', 'VWAP']].forEach(function (x) {
         var sr = CH.s[x[0]], d = sr && p.seriesData.get(sr);
         if (d && ok(d.value)) s += '<span><i>' + x[1] + '</i>' + f2(d.value) + '</span>';
       });
@@ -575,9 +712,9 @@
     }
     $('uicPremLegend').innerHTML = leg.join(' ') + ' <span class="uic-dim">premium · ' + esc(R.src) + '</span>';
     try {
-      CH.main.timeScale().subscribeVisibleTimeRangeChange(function (r) { if (r && CH.prem) try { CH.prem.timeScale().setVisibleRange(r); } catch (e) { /* no bars in range */ } });
+      CH.main.timeScale().subscribeVisibleTimeRangeChange(function (r) { if (r && CH.prem) try { CH.prem.timeScale().setVisibleRange(r); } catch (e2) { agCatch('ui-chart.range', e2, 'visible range has no premium bars: this one scroll leaves the panes unsynced'); } });
       var r0 = CH.main.timeScale().getVisibleRange(); if (r0) CH.prem.timeScale().setVisibleRange(r0);
-    } catch (e) { /* older lib */ }
+    } catch (e) { agCatch('ui-chart.sync', e); }
     foot.push('Premium: ' + esc(R.src));
   }
   function footer(parts) {

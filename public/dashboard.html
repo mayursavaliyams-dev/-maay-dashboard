@@ -21,7 +21,7 @@
     --dh-tab:#0f1724; --dh-tab-edge:#223047; --dh-tab-hover:#37507a; --dh-tab-on:#3d5b8c; --dh-thumb:#243247;
     --dh-chip-bg:rgba(255,255,255,.05); --dh-hatch:rgba(255,255,255,.07);
     --dh-good:#5ee9b5; --dh-bad:#ff7b93; --dh-warn:#ffd08a;
-    --dh-tog-off-bg:#e9eff8; --dh-tog-on-bg:#eef3ff; --dh-tog-on-edge:#eef3ff; --dh-tog-on-fg:#e6edf6;
+    --dh-tog-off-bg:var(--panel2); --dh-tog-on-bg:var(--info-surface); --dh-tog-on-edge:var(--blue); --dh-tog-on-fg:var(--info-soft);
   }
   :root[data-ui="v2"][data-theme="light"]{
     --dh-wash-hi:#ffffff; --dh-link:var(--muted); --dh-neutral:var(--muted); --dh-off:var(--dim); --dh-soft:var(--text-2);
@@ -1024,6 +1024,9 @@
   .wrap-cols section.pane .stkscroll{ max-height:none !important; overflow:visible !important; }
   html[data-dash-tab] .wrap-cols[data-fit] .pane.tall{ align-self:start; }
   .cmdbar{ position:sticky; top:0; z-index:30; }
+</style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .wrap-cols section.pane > .pane-x{min-height:32px !important} .stkside .hd .nm[onclick]{display:inline-flex;align-items:center;min-height:32px} .indhead{flex-wrap:wrap}.stkside{overflow-x:auto}#hlAlertBox{left:8px;right:8px;bottom:66px;max-width:none !important;flex-wrap:wrap} }
 </style>
 </head>
 <body>

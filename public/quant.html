@@ -9,9 +9,9 @@
 <style>
   /* Page palette (UI Step 1, data-ui="v2"). Each --qt-* holds the page's EXACT former
      dark literal, so dark renders pixel-identical; light remaps onto tokens.css. */
-  :root{ --qt-hdr:linear-gradient(135deg,#0a0f18,#0c1526); --qt-paper-bg:#2a2410; --qt-faint:#4a5670;
+  :root{ --qt-hdr:linear-gradient(135deg,#0a0f18,#0c1526); --qt-paper-bg:#2a2410; --qt-faint:var(--dim);
          --qt-rule:#131c30; --qt-row:#101827; --qt-dot:#25324a;
-         --qt-badge-fg:#475569; --qt-badge-bg:rgba(10,15,24,.8); --qt-badge-edge:#e9eff8; --qt-verified-fg:#04121e; }
+         --qt-badge-fg:var(--dim); --qt-badge-bg:rgba(10,15,24,.8); --qt-badge-edge:var(--border); --qt-verified-fg:#04121e; }
   :root[data-ui="v2"][data-theme="light"]{ --qt-hdr:linear-gradient(135deg,var(--panel),var(--panel2)); --qt-paper-bg:var(--amber-dim);
          --qt-faint:var(--dim); --qt-rule:var(--border); --qt-row:var(--border); --qt-dot:var(--border2);
          --qt-badge-fg:var(--muted); --qt-badge-bg:var(--panel); --qt-badge-edge:var(--border); --qt-verified-fg:var(--on-accent); }
@@ -129,7 +129,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" data-fit-phone>
   
 
   <header class="hdr">
@@ -445,5 +445,6 @@ drawSwarm();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

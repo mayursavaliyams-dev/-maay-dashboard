@@ -23,7 +23,7 @@
     th{position:sticky;top:0;background:var(--panel2);color:var(--text);text-align:left;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
     td{padding:8px 9px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}
     td.t{min-width:320px;font-weight:650} td.how{color:var(--muted);font-size:.76rem;min-width:220px} td.nw{white-space:nowrap}
-    tr.done td.t{color:#64748b;text-decoration:line-through}
+    tr.done td.t{color:var(--muted);text-decoration:line-through}
     .b{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:5px;white-space:nowrap}
     .OK{background:var(--up-surface);color:var(--green)} .NO{background:var(--down-surface);color:var(--red)} .WAIT{background:var(--panel2);color:var(--text)} .MAN{background:var(--panel2);color:var(--muted)}
     .by-bot{color:var(--blue)} .by-owner{color:var(--amber)} .by-me{color:var(--violet)}
@@ -34,7 +34,7 @@
   </style>
 </head>
 <body>
-<main>
+<main data-fit-phone>
   <h1>Master Task</h1>
   <div class="sub">Every open job of the bot in one place: what is done, what is left, who does it (bot / you / Claude), when to check it and which page shows it. The <b>Live check</b> column reads the bot's own data each time the page loads — a tick is yours, the check is the data. Tick a row when it is done (this PC or a phone on the same Wi-Fi). Read only — no orders.</div>
   <div class="cards" id="cards"><div class="card"><span>loading…</span></div></div>
@@ -149,5 +149,6 @@
 <script src="/js/table-sort.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

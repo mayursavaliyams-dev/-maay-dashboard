@@ -10,6 +10,8 @@
 <style>
 /* Page layer only — colours and type come from /css/tokens.css. Five live diagrams of the F&O news
    window (docs/220-NEWS-DIAGRAM-LIVE.md). Every pane scrolls inside itself; the page never scrolls. */
+/* T49: the hidden attribute must win over any author display rule (fo-analyst.test.js guard) */
+[hidden]{display:none!important}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there, and this page's rem sizes follow */
 html{font-size:15px}
@@ -103,18 +105,18 @@ a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
 .tabs{display:inline-flex;gap:2px}
 .bzchip{font-size:.72rem;font-weight:700;color:var(--muted);border:1px dashed var(--border2);border-radius:5px;padding:.1rem .45rem;white-space:nowrap;cursor:pointer}
 .bzchip b{color:var(--text)}
-.bz-link{fill:none;stroke:var(--dim);stroke-width:1.4px;stroke-dasharray:2 3;stroke-opacity:.9}
+.bz-link{fill:none;stroke:var(--dim);stroke-width:1.4px;stroke-opacity:.9} .bz-link[data-line=solid]{stroke:var(--green)}
 .bz-node{fill:none;stroke:var(--dim);stroke-width:1.2px;stroke-dasharray:2 2}
 .bz-dot{fill:none;stroke:var(--muted);stroke-width:1.4px;stroke-dasharray:2 2;cursor:pointer}
 .bz-dot.CONFIRMED{stroke:var(--green)} .bz-dot.DENIED{stroke:var(--red)} .bz-dot.EXPIRED{stroke:var(--faint)}
-.bz-lead{fill:none;stroke:var(--green);stroke-width:1.2px;stroke-dasharray:4 2}
+.bz-lead{fill:none;stroke:var(--green);stroke-width:1.2px} .bz-lead[data-line=dotted],.bz-lead[data-line=dashed]{stroke:var(--muted)}
 .bz-leadt{fill:var(--green);font-size:9.5px;font-family:var(--font-num)}
 .bz-ring{fill:none;stroke:var(--dim);stroke-width:1.5px;stroke-dasharray:2 3}
 .bzside{position:absolute;right:4px;bottom:4px;max-width:46%;max-height:42%;overflow:auto;background:var(--panel2);border:1px dashed var(--border2);border-radius:6px;padding:.25rem .4rem;font-size:.68rem;color:var(--muted);z-index:2}
 .bzside b{color:var(--text)} .bzside .h{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:.6rem}
 .unv{display:inline-block;font-size:.6rem;font-weight:900;letter-spacing:.04em;border:1px dashed var(--dim);color:var(--muted);border-radius:4px;padding:0 .25rem}
 .st-BUZZ,.st-CORROBORATING{background:var(--panel2);color:var(--muted);border:1px dashed var(--dim)} .st-CONFIRMED{background:var(--green-dim);color:var(--green)} .st-DENIED{background:var(--red-dim);color:var(--red)} .st-EXPIRED{background:var(--panel2);color:var(--faint)}
-tr.bz-den td.strk{text-decoration:line-through;color:var(--muted)}
+tr.bz-den .strk{text-decoration:line-through;color:var(--muted)}
 #radarb td{white-space:nowrap} #radarb td.bzt{white-space:normal;min-width:15rem;max-width:26rem}
 tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
 .rpane{display:none}
@@ -123,6 +125,52 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
 .fbar{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
 .fbar select,.fbar input{min-height:26px;font-size:.76rem;padding:.1rem .35rem}
 .mutebtn{font-size:.66rem;padding:0 .35rem;min-height:20px}
+/* ── T26 Rumour Radar polish (docs/236): state chips (glyph + word + colour), line legend, evidence drawer ── */
+.rr-chip{display:inline-flex;align-items:center;gap:.2rem;font-size:.64rem;font-weight:900;letter-spacing:.03em;border-radius:4px;padding:.02rem .35rem;white-space:nowrap;border:1px solid transparent}
+.rr-BUZZ{background:var(--panel2);color:var(--muted);border:1px dashed var(--dim)}
+.rr-CORROBORATING{background:var(--amber-dim);color:var(--amber);border:1px dotted var(--amber-line)}
+.rr-CONFIRMED{background:var(--green-dim);color:var(--green);border-color:var(--green-line)}
+.rr-DENIED{background:var(--red-dim);color:var(--red);border-color:var(--red-line)}
+.rr-EXPIRED{background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
+.rr-UNKNOWN{background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
+.rr-legend{align-items:center} .rr-legend > span{display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap}
+.rr-sw{color:var(--muted);vertical-align:middle} .rr-lg-solid .rr-sw{color:var(--green)}
+.rr-nm{color:var(--muted);font-style:italic;font-family:var(--font-ui)}
+.rr-fix{margin-left:0}
+.rr-stamp{display:flex;align-items:center;gap:.6rem;border-radius:6px;padding:.4rem .6rem;margin:.2rem 0 .6rem;font-size:.78rem}
+.rr-stamp.rr-unv{border:2px dashed var(--amber-line);background:var(--amber-dim);color:var(--text)}
+.rr-stamp.rr-unv b{font-size:1rem;letter-spacing:.12em;color:var(--amber)}
+.rr-stamp.rr-ok{border:2px solid var(--green-line);background:var(--green-dim);color:var(--green);font-weight:800}
+.rr-what{margin:.15rem 0 .55rem}
+.rr-ev{padding:.35rem 0;border-bottom:1px solid var(--border)} .rr-ev .m{font-size:.7rem;color:var(--muted)}
+.rr-ev.rr-promo{opacity:.7}
+.rr-q{margin:.2rem 0 0;padding:.15rem .5rem;border-left:3px solid var(--border2);color:var(--text);white-space:pre-wrap;word-break:break-word}
+.rr-hist td{white-space:normal}
+#drawer .lbl{margin-top:.35rem}
+/* ── T25 live UI (docs/235): freshness banner, FIXTURE badge, keyed-join fades, changes feed ── */
+.note{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.note .ctxt{flex:1 1 14rem;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bnr{flex:0 1 auto;font-weight:800;font-size:.74rem;border-radius:5px;padding:.08rem .5rem;border:1px solid var(--border);background:var(--panel2);color:var(--muted)}
+.bnr.ok{color:var(--green);background:var(--green-dim);border-color:transparent}
+.bnr.amber{color:var(--amber);background:var(--amber-dim);border-color:var(--amber-line)}
+.bnr.red{color:var(--red);background:var(--red-dim);border-color:var(--red)}
+.b-fix{background:var(--amber-dim);color:var(--amber);border:1px dashed var(--amber-line);letter-spacing:.05em}
+.nd-fade{transition:opacity .45s ease} .nd-enter{opacity:0} .nd-exit{opacity:0;transition:opacity .4s ease;pointer-events:none}
+.dot.dot-new{stroke:var(--blue);stroke-width:2.5px}
+.d3new{fill:var(--blue);font-size:8.5px;font-weight:900;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:2.5px}
+.ck{display:inline-block;font-size:.6rem;font-weight:900;letter-spacing:.04em;border-radius:4px;padding:0 .3rem}
+.ck-added{background:var(--blue-dim);color:var(--blue)} .ck-score{background:var(--amber-dim);color:var(--amber)} .ck-items{background:var(--panel2);color:var(--muted)} .ck-removed{background:var(--red-dim);color:var(--red)}
+tr.fresh-row td{background:color-mix(in srgb, var(--blue) 7%, transparent)}
+/* phone width: one column; the fit region scrolls inside itself, the page never does */
+@media (max-width:760px){
+  .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:300px;height:auto}
+  .grid.radar{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:420px}
+  .top{gap:.35rem;padding:.35rem .6rem} .clock{white-space:normal}
+  .note .ctxt{display:none}
+}
+</style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .dh a{display:inline-flex;align-items:center;min-height:32px} }
 </style>
 </head>
 <body>
@@ -142,10 +190,11 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
   <span class="sp"></span>
   <span class="clock" id="clock">Last update <b id="lu">—</b> IST · next in <b id="nx">—</b> · data age <span class="age" id="age">—</span></span>
   <span id="stalebadge"></span>
-  <button class="btn on" id="live" title="Pause keeps collecting; Live applies everything queued">● Live</button>
-  <span id="newbadge"></span>
+  <button class="btn on" id="live" title="Pause freezes the picture (updates keep arriving and are queued); Live applies everything queued">● Live</button>
+  <span id="newbadge" aria-live="polite"></span>
+  <span id="fixbadge"></span>
 </header>
-<div class="note" id="note"><b>Context, not a signal.</b> Measured on this bot's own records: news led the move in only 3 of 187 big moves (docs/160, 161, 179); the board-meeting calendar does lead (2.5×, for that day only). Score = news-speed's fixed rule, not a backtest. Research only — no orders.</div>
+<div class="note" id="note"><span class="bnr" id="banner" role="status" aria-live="polite">Loading…</span><span class="ctxt" title="Measured on this bot's own records: news led the move in only 3 of 187 big moves (docs/160, 161, 179); the board-meeting calendar does lead (2.5×, for that day only). Score = news-speed's fixed rule, not a backtest. Research only — no orders."><b>Context, not a signal.</b> Measured on this bot's own records: news led the move in only 3 of 187 big moves (docs/160, 161, 179); the board-meeting calendar does lead (2.5×, for that day only). Score = news-speed's fixed rule, not a backtest. Research only — no orders.</span></div>
 
 <!-- fixed overlays sit BEFORE the fit region: fit.js counts every following sibling's height, and a fixed full-height drawer after it left the grid at its 320px floor (measured 2026-10-10) -->
 <div id="tip" role="tooltip"></div>
@@ -153,7 +202,7 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
 
 <main class="grid" data-fit>
   <section class="pane" id="d1">
-    <div class="ph"><h2>D1 · Sources → stocks → side</h2><span class="sub" id="d1sub"></span></div>
+    <div class="ph"><h2>D1 · Sources → stocks → side</h2><span class="sub" id="d1sub"></span><span id="d1bzlg" hidden></span></div>
     <div class="pb" id="d1b"></div>
   </section>
   <section class="pane" id="d3">
@@ -177,11 +226,11 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
     <div class="foot" id="d5f"></div>
   </section>
   <section class="pane" id="chg">
-    <div class="ph"><h2>Changes · side flips</h2></div>
+    <div class="ph"><h2>Changes</h2><span class="seg" role="group" aria-label="Changes view"><button class="btn on" data-chg="feed" title="What each update changed since this page opened: added, score old → new, side, more items, removed (newest first, last 50)">Updates</button><button class="btn" data-chg="flips" title="Side flips recorded by the builder for this window">Side flips</button></span><span class="sub" id="chgsub"></span></div>
     <div class="pb" id="chgb"></div>
   </section>
   <section class="pane rpane" id="radar">
-    <div class="ph"><h2>RUMOUR RADAR</h2><span class="unv">UNVERIFIED until CONFIRMED</span><span class="sub">public niche / social talk not yet in a filing or a tier-1 newspaper · side is always WAIT · no buy/sell meaning</span>
+    <div class="ph"><h2>RUMOUR RADAR</h2><span class="unv">UNVERIFIED until CONFIRMED</span><span id="rrfix"></span><span class="sub">public niche / social talk not yet in a filing or a tier-1 newspaper · side is always WAIT · no buy/sell meaning</span><span id="rrlegend"></span>
       <span class="fbar">
         <select id="bzstate" aria-label="State"><option value="ALL">All states</option><option>BUZZ</option><option>CORROBORATING</option><option>CONFIRMED</option><option>DENIED</option><option>EXPIRED</option></select>
         <label class="lbl" for="bzmin">Strength ≥</label><input id="bzmin" type="number" min="1" max="10" value="1">
@@ -203,11 +252,17 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
 <script src="/js/links.js"></script>
 <script src="/js/news-diagram-logic.js"></script>
 <script src="/js/buzz-logic.js"></script>
+<script src="/js/rumour-radar.js"></script>
+<script src="/js/feed-state.js"></script>
 <script>
 (function () {
   'use strict';
   var L = window.NDLogic, store = L.createStore(), S = store.s, V = S.view;
   var BZL = window.BuzzLogic, BZ = { items: [], counts: null, reliability: [], sources: [], unmapped: [], rules: null, note: '' };   // Early Buzz Lane (docs/221) — read only
+  /* T26 (docs/236): chips, UNVERIFIED, line styles, reliability cells and the evidence drawer come from rumour-radar.js */
+  var RR = window.RumourRadar;
+  var bzById = function (id) { for (var i = 0; i < BZ.items.length; i++) if (BZ.items[i].id === id) return BZ.items[i]; return null; };
+  var bzItemFor = function (sym, state) { for (var i = 0; i < BZ.items.length; i++) if (BZ.items[i].symbol === sym && BZ.items[i].state === state) return BZ.items[i]; return null; };
   var IST = 5.5 * 3600e3;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -224,13 +279,54 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
   };
   var newMin = function () { return (S.ui && S.ui.newBadgeMin) || 30; };
   var pulsed = {};                       // symbols changed by the last update → pulse once
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  /* ── tooltip ── */
+  /* ── T25: NEW since the viewer's last look (localStorage, every access in try/catch) ── */
+  var LS = (function () { try { return window.localStorage; } catch (_) { return null; } })();
+  var NEWT = L.createNewTracker(L.readLastSeen(LS), Date.now(), 30);
+  var isNewR = function (r, nowT) { return !!r && NEWT.isNew('r:' + r.symbol, r.createdAt, nowT || Date.now(), newMin()); };
+  var itemKey = function (sym, it) { return sym + '|' + (it.id || (it.at + '|' + String(it.title || '').slice(0, 40))); };
+  var isNewI = function (sym, it, nowT) { return NEWT.isNew('i:' + itemKey(sym, it), it.seen, nowT || Date.now(), newMin()); };
+  function saveSeen() { L.writeLastSeen(LS, L.lastSeenToSave(Date.now(), S.paused, S.pending, S.updatedAt)); }
+  window.addEventListener('pagehide', saveSeen);
+
+  /* ── T25: keyed join (enter / update / exit) — D3-style, without the D3 library (docs/220 §2: no external
+     library). An element is created ONCE per key (stock symbol, item id, link pair) and only its attributes change
+     on an update: no full re-render, no flicker, the orbit keeps turning. window.__ndStats counts each join. */
+  var STATS = window.__ndStats = { draws: 0 };
+  function join(parent, name, list, keyFn, tag, update, fade) {
+    var km = parent.__km || (parent.__km = new Map());
+    var live = []; km.forEach(function (el, k) { if (!el.__exiting) live.push(k); });
+    var j = L.keyedJoin(live, list, keyFn), ns = parent.namespaceURI === SVGNS ? SVGNS : null;
+    j.exit.forEach(function (k) {
+      var el = km.get(k); if (!el) return;
+      if (fade && !REDUCED && !document.hidden) { el.__exiting = true; el.classList.add('nd-exit'); setTimeout(function () { if (el.__exiting) { el.remove(); if (km.get(k) === el) km.delete(k); } }, 420); }
+      else { el.remove(); km.delete(k); }
+    });
+    j.enter.forEach(function (e) {
+      var el = km.get(e.key);
+      if (el && el.__exiting) { el.__exiting = false; el.classList.remove('nd-exit'); update(el, e.d, false); return; }
+      el = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+      el.setAttribute('data-key', e.key);
+      update(el, e.d, true);
+      if (fade && !REDUCED) { el.classList.add('nd-fade', 'nd-enter'); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('nd-enter'); }); }); }
+      parent.appendChild(el); km.set(e.key, el);
+    });
+    j.update.forEach(function (e) { update(km.get(e.key), e.d, false); });
+    var st = STATS[name] || (STATS[name] = { enter: 0, update: 0, exit: 0, joins: 0 });
+    st.enter += j.enter.length; st.update += j.update.length; st.exit += j.exit.length; st.joins++; st.last = { enter: j.enter.length, update: j.update.length, exit: j.exit.length, total: km.size };
+    return j;
+  }
+  var attrs = function (el, o) { for (var k in o) { if (o[k] === null || o[k] === undefined) el.removeAttribute(k); else el.setAttribute(k, o[k]); } return el; };
+  var retrigger = function (el, cls) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
+
+  /* ── tooltip: news text is escaped; only <b> <i> <br> survive (NDLogic.safeTipHtml) ── */
   var tip = $('tip');
   document.addEventListener('mousemove', function (e) {
     var t = e.target.closest && e.target.closest('[data-tip]');
     if (!t) { tip.style.display = 'none'; return; }
-    tip.innerHTML = t.getAttribute('data-tip'); tip.style.display = 'block';
+    tip.innerHTML = L.safeTipHtml(t.getAttribute('data-tip')); tip.style.display = 'block';
     var x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
     tip.style.left = x + 'px'; tip.style.top = y + 'px';
   });
@@ -240,46 +336,82 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
     var t = e.target.closest('[data-sym]'); if (t) openDrawer(t.getAttribute('data-sym'));
   });
 
-  /* ── D1 Sankey ── */
+  /* ── D1 Sankey (keyed: bands by source→stock pair, nodes and labels by column:key) ── */
+  var D1 = null;
+  function ensureD1() {
+    if (D1 && document.getElementById('d1svg')) return D1;
+    $('d1b').innerHTML = '<svg id="d1svg" role="img" aria-label="Sankey: news sources to stocks to side"><g id="d1g"><g id="d1l"></g><g id="d1n"></g><g id="d1t"></g><g id="d1z"></g></g></svg><div class="empty" id="d1empty" hidden></div>'
+      + '<div class="bzside" id="d1side" hidden title="Buzz not yet corroborated, or corroborated buzz on a stock outside the drawn top N. UNVERIFIED — no score, side WAIT."></div>';
+    D1 = { svg: $('d1svg'), g: $('d1g'), l: $('d1l'), n: $('d1n'), t: $('d1t'), z: $('d1z'), empty: $('d1empty'), side: $('d1side') };
+    return D1;
+  }
+  function d1Empty(msg) { var d = ensureD1(); d.svg.style.display = msg ? 'none' : ''; d.empty.hidden = !msg; d.empty.textContent = msg || ''; }
   function drawD1(rows) {
-    var box = $('d1b'), W = Math.max(300, box.clientWidth - 2), H = Math.max(160, box.clientHeight - 4);
-    var labW = 150, inner = W - labW * 2;
+    var d = ensureD1(), box = $('d1b'), W = Math.max(300, box.clientWidth - 2), H = Math.max(160, box.clientHeight - 4);
+    var labW = Math.min(150, Math.round(W * 0.3)), inner = W - labW * 2;
     var bzFlow = BZL.d1Buzz(BZ.items, rows.map(function (r) { return r.symbol; })), bzH = bzFlow.links.length ? 22 : 0;
-    var lay = L.sankeyLayout(rows, inner, H - bzH, { maxStocks: Math.max(6, Math.min(24, Math.floor(H / 19))), maxSources: 10 });
-    $('d1sub').textContent = rows.length ? 'top ' + Math.min(rows.length, Math.max(6, Math.min(24, Math.floor(H / 19)))) + ' of ' + rows.length + ' stocks by score · band = items' : '';
-    if (!lay.nodes.length) { box.innerHTML = '<div class="empty">No F&amp;O news in this window for the current filter.</div>'; return; }
+    var nStocks = Math.max(6, Math.min(24, Math.floor(H / 19)));
+    var lay = L.sankeyLayout(rows, inner, H - bzH, { maxStocks: nStocks, maxSources: 10 });
+    $('d1sub').textContent = rows.length ? 'top ' + Math.min(rows.length, nStocks) + ' of ' + rows.length + ' stocks by score · band = items' : '';
+    if (S.error) { d1Empty(S.error); return; }
+    if (!lay.nodes.length) { d1Empty('No F&O news in this window for the current filter.'); }
+    else d1Empty(null);
+    attrs(d.svg, { width: W, height: H }); d.g.setAttribute('transform', 'translate(' + labW + ',0)');
     var since = S.prevUpdatedAt || 0, nowT = Date.now();
-    var out = ['<svg width="' + W + '" height="' + H + '" role="img" aria-label="Sankey: news sources to stocks to side"><g transform="translate(' + labW + ',0)">'];
-    lay.links.forEach(function (l) {
-      var mx = (l.x0 + l.x1) / 2, col = l.side ? SIDE[l.to] : 'var(--blue)';
-      var fresh = !l.side && l.freshAt && since && l.freshAt > since && nowT - l.freshAt < newMin() * 60e3;
-      out.push('<path class="lnk' + (fresh ? ' fresh' : '') + '" d="M' + l.x0 + ',' + l.y0 + 'C' + mx + ',' + l.y0 + ' ' + mx + ',' + l.y1 + ' ' + l.x1 + ',' + l.y1 + '" stroke="' + col + '" stroke-width="' + Math.max(1, l.w).toFixed(1) + '" data-tip="' + esc(l.from + ' → ' + l.to + ': ' + l.v + ' item' + (l.v > 1 ? 's' : '')) + '"></path>');
-    });
-    lay.nodes.forEach(function (n) {
+    join(d.l, 'd1links', lay.links, function (l) { return l.from + '→' + l.to; }, 'path', function (el, l) {
+      var mx = (l.x0 + l.x1) / 2, fresh = !l.side && l.freshAt && since && l.freshAt > since && nowT - l.freshAt < newMin() * 60e3;
+      attrs(el, { d: 'M' + l.x0 + ',' + l.y0 + 'C' + mx + ',' + l.y0 + ' ' + mx + ',' + l.y1 + ' ' + l.x1 + ',' + l.y1, stroke: l.side ? SIDE[l.to] : 'var(--blue)', 'stroke-width': Math.max(1, l.w).toFixed(1),
+        'data-tip': l.from + ' → ' + l.to + ': ' + l.v + ' item' + (l.v > 1 ? 's' : '') });
+      el.classList.add('lnk'); if (fresh) { if (!el.classList.contains('fresh')) el.classList.add('fresh'); } else el.classList.remove('fresh');
+    }, true);
+    var nk = function (n) { return n.col + ':' + n.key; };
+    join(d.n, 'd1nodes', lay.nodes, nk, 'rect', function (el, n) {
       var row = S.rows.get(n.key), fill = n.col === 2 ? SIDE[n.key] : n.col === 1 ? (SIDE[row && row.side] || 'var(--dim)') : 'var(--blue)';
-      out.push('<rect x="' + n.x + '" y="' + n.y + '" width="' + n.w + '" height="' + n.h.toFixed(1) + '" rx="2" fill="' + fill + '"' + (n.col === 1 ? ' data-sym="' + esc(n.key) + '" style="cursor:pointer"' : '') + ' data-tip="' + esc(n.key + (row ? ' · score ' + row.score + '/10 ' + row.sign + ' ' + row.side + ' · ' + row.count + ' items' : '')) + '"></rect>');
-      var ly = n.y + n.h / 2 + 4;
-      if (n.col === 0) out.push('<text class="nd-lbl mut" x="-6" y="' + ly + '" text-anchor="end">' + esc(n.key.length > 24 ? n.key.slice(0, 23) + '…' : n.key) + '</text>');
-      else if (n.col === 1) out.push('<text class="nd-lbl" x="' + (n.x + n.w + 4) + '" y="' + ly + '" data-sym="' + esc(n.key) + '" style="cursor:pointer;paint-order:stroke;stroke:var(--panel);stroke-width:3px">' + esc(n.key) + (row ? ' ' + row.score : '') + '</text>' + (row && L.isNewRow(row, nowT, newMin()) ? '<text class="nd-new" x="' + (n.x - 4) + '" y="' + ly + '" text-anchor="end">NEW</text>' : ''));
-      else out.push('<text class="nd-lbl" x="' + (n.x + n.w + 6) + '" y="' + ly + '" style="fill:' + SIDE[n.key] + ';font-weight:800">' + n.key + ' ' + rows.filter(function (r) { return r.side === n.key; }).length + '</text>');
+      attrs(el, { x: n.x, y: n.y.toFixed(1), width: n.w, height: n.h.toFixed(1), rx: 2, fill: fill, 'data-sym': n.col === 1 ? n.key : null, style: n.col === 1 ? 'cursor:pointer' : null,
+        'data-tip': n.key + (row && n.col === 1 ? ' · score ' + row.score + '/10 ' + row.sign + ' ' + row.side + ' · ' + row.count + ' items' : '') });
+    }, true);
+    var lbls = [], srcChars = Math.max(6, Math.min(24, Math.floor((labW - 8) / 6.3)));
+    lay.nodes.forEach(function (n) {
+      var ly = n.y + n.h / 2 + 4, row = S.rows.get(n.key);
+      if (n.col === 0) lbls.push({ k: nk(n), x: -6, y: ly, a: 'end', cls: 'nd-lbl mut', t: n.key.length > srcChars ? n.key.slice(0, srcChars - 1) + '…' : n.key });
+      else if (n.col === 1) {
+        lbls.push({ k: nk(n), x: n.x + n.w + 4, y: ly, a: 'start', cls: 'nd-lbl', sym: n.key, style: 'cursor:pointer;paint-order:stroke;stroke:var(--panel);stroke-width:3px', t: n.key + (row ? ' ' + row.score : '') });
+        if (row && isNewR(row, nowT)) lbls.push({ k: 'new:' + n.key, x: n.x - 4, y: ly, a: 'end', cls: 'nd-new', t: 'NEW' });
+      } else lbls.push({ k: nk(n), x: n.x + n.w + 6, y: ly, a: 'start', cls: 'nd-lbl', style: 'fill:' + SIDE[n.key] + ';font-weight:800', t: n.key + ' ' + rows.filter(function (r) { return r.side === n.key; }).length });
     });
+    join(d.t, 'd1labels', lbls, function (o) { return o.k; }, 'text', function (el, o) {
+      attrs(el, { class: o.cls, x: o.x, y: o.y, 'text-anchor': o.a, style: o.style || null, 'data-sym': o.sym || null });
+      if (el.textContent !== o.t) el.textContent = o.t;
+    }, true);
     /* D1 buzz: a "Buzz (unverified)" source with DOTTED links — only CORROBORATING (and CONFIRMED) flow to a stock */
     var nodeOf = {}; lay.nodes.forEach(function (n) { if (n.col === 1) nodeOf[n.key] = n; });
-    var bzLinks = bzFlow.links.filter(function (l) { return nodeOf[l.to]; });
+    var bzLinks = bzFlow.links.filter(function (l) { return nodeOf[l.to]; }), zb = [];
     if (bzLinks.length) {
       var by = H - 12;
-      out.push('<rect class="bz-node" x="0" y="' + (by - 6) + '" width="10" height="12" rx="2"></rect><text class="nd-lbl mut" x="-6" y="' + (by + 4) + '" text-anchor="end" style="font-style:italic">Buzz (unverified)</text>');
-      bzLinks.forEach(function (l) { var n = nodeOf[l.to], y1 = n.y + n.h / 2, mx = n.x / 2; out.push('<path class="bz-link" d="M10,' + by + 'C' + mx + ',' + by + ' ' + mx + ',' + y1 + ' ' + n.x + ',' + y1 + '" data-tip="' + esc('Buzz → ' + l.to + ' · ' + l.state + ' · strength ' + l.strength + '/10 · UNVERIFIED until CONFIRMED — no score, side WAIT') + '"></path>'); });
+      zb.push('<rect class="bz-node" x="0" y="' + (by - 6) + '" width="10" height="12" rx="2"></rect><text class="nd-lbl mut" x="-6" y="' + (by + 4) + '" text-anchor="end" style="font-style:italic">Buzz (unverified)</text>');
+      /* T26: line style per rumour — official filing solid · single source dashed · otherwise dotted (rumour-radar.js) */
+      bzLinks.forEach(function (l) { var n = nodeOf[l.to], y1 = n.y + n.h / 2, mx = n.x / 2, bi = bzItemFor(l.to, l.state); zb.push('<path class="bz-link" ' + RR.lineAttrs(bi) + ' d="M10,' + by + 'C' + mx + ',' + by + ' ' + mx + ',' + y1 + ' ' + n.x + ',' + y1 + '" data-tip="' + esc('Buzz → ' + l.to + ' · ' + l.state + ' · strength ' + l.strength + '/10 · ' + RR.lineStyle(bi).label + ' · ' + RR.tipTag(bi) + ' — no score, side WAIT') + '"></path>'); });
     }
-    out.push('</g></svg>');
+    var lg = $('d1bzlg'); lg.hidden = !bzLinks.length; if (bzLinks.length && !lg.__done) { lg.innerHTML = RR.legendHtml(); lg.__done = 1; }   // T26: line legend when buzz links are drawn
+    var zh = zb.join(''); if (d.z.__h !== zh) { d.z.innerHTML = zh; d.z.__h = zh; }
     var side = bzFlow.sideBox.concat(bzFlow.notDrawn);
-    box.innerHTML = out.join('') + (side.length ? '<div class="bzside" title="Buzz not yet corroborated, or corroborated buzz on a stock outside the drawn top N. UNVERIFIED — no score, side WAIT."><div class="h">Buzz · unverified (' + side.length + ')</div>' + side.slice(0, 12).map(function (it) { return '<div data-bz="' + esc(it.id) + '" style="cursor:pointer"><b>' + esc(it.symbol) + '</b> ' + esc(it.type) + ' · ' + esc(it.state) + ' · ' + it.strength + '/10</div>'; }).join('') + '</div>' : '');
+    d.side.hidden = !side.length;
+    var sh = side.length ? '<div class="h">Buzz · unverified (' + side.length + ')</div>' + side.slice(0, 12).map(function (it) { return '<div data-bz="' + esc(it.id) + '" style="cursor:pointer"><b>' + esc(it.symbol) + '</b> ' + esc(it.type) + ' · ' + esc(it.state) + ' · ' + esc(it.strength) + '/10 ' + RR.unverifiedHtml(it) + '</div>'; }).join('') : '';
+    if (d.side.__h !== sh) { d.side.innerHTML = sh; d.side.__h = sh; }
   }
 
-  /* ── D2 timeline ── */
+  /* ── D2 timeline (keyed: lanes by symbol, dots by symbol|item id, lead lines by filing→story) ── */
+  var D2 = null;
+  function ensureD2() {
+    if (D2 && document.getElementById('d2svg')) return D2;
+    $('d2b').innerHTML = '<svg id="d2svg" role="img" aria-label="Timeline of news items per stock"><g id="d2grid"></g><g id="d2bz"></g><g id="d2lanes"></g><g id="d2leads"></g><g id="d2dots"></g><text class="axis" id="d2none" style="display:none">No items in this range.</text></svg>';
+    D2 = { svg: $('d2svg'), grid: $('d2grid'), bz: $('d2bz'), lanes: $('d2lanes'), leads: $('d2leads'), dots: $('d2dots'), none: $('d2none') };
+    return D2;
+  }
   function drawD2(rows) {
-    var box = $('d2b'), W = Math.max(320, box.clientWidth - 14);
-    if (!S.window) { box.innerHTML = ''; return; }
+    var d = ensureD2(), box = $('d2b'), W = Math.max(320, box.clientWidth - 14);
+    if (!S.window) { d.svg.style.display = 'none'; return; }
+    d.svg.style.display = '';
     var to = Math.min(Date.now(), Date.parse(S.window.to)), from = Date.parse(S.window.from);
     if (V.zoom === '6h') from = Math.max(from, to - 6 * 3600e3); else if (V.zoom === '2h') from = Math.max(from, to - 2 * 3600e3);
     if (to <= from) to = from + 3600e3;
@@ -287,42 +419,81 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
     var bzl = BZL.d2Lane(BZ.items, from, to), bzLane = bzl.dots.length ? 1 : 0;
     var lab = 92, LH = 18, top = 20 + bzLane * LH, H = top + Math.max(1, lanes.length) * LH + 6;
     var x = function (t) { return lab + (t - from) / (to - from) * (W - lab - 10); };
-    var o = ['<svg width="' + W + '" height="' + H + '" role="img" aria-label="Timeline of news items per stock">'];
+    attrs(d.svg, { width: W, height: H });
     /* the top "Buzz" lane (docs/221): dashed dots at the first buzz; a confirmation draws a line with "+NN min lead" */
+    var zb = [];
     if (bzLane) {
       var yb = 20 + LH / 2;
-      o.push('<line class="lane" x1="' + lab + '" x2="' + (W - 6) + '" y1="' + yb + '" y2="' + yb + '" style="stroke-dasharray:2 3"></line><text class="nd-lbl mut" x="' + (lab - 6) + '" y="' + (yb + 4) + '" text-anchor="end" style="font-style:italic">Buzz</text>');
-      bzl.leads.forEach(function (ln) { var a = x(ln.from), b = x(ln.to); o.push('<path class="bz-lead" d="M' + a + ',' + yb + 'L' + b + ',' + yb + '"></path><text class="bz-leadt" x="' + ((a + b) / 2) + '" y="' + (yb - 5) + '" text-anchor="middle">' + esc(ln.symbol + ' ' + ln.text) + '</text>'); });
-      bzl.dots.forEach(function (d) { o.push('<circle class="bz-dot ' + d.state + '" cx="' + x(d.at).toFixed(1) + '" cy="' + yb + '" r="4.5" data-bz="' + esc(d.id) + '" data-tip="' + esc('<b>' + d.symbol + '</b> buzz ' + hm(d.at) + ' · ' + d.state + (BZL.OPEN[d.state] ? ' · UNVERIFIED' : '')) + '"></circle>'); });
+      zb.push('<line class="lane" x1="' + lab + '" x2="' + (W - 6) + '" y1="' + yb + '" y2="' + yb + '" style="stroke-dasharray:2 3"></line><text class="nd-lbl mut" x="' + (lab - 6) + '" y="' + (yb + 4) + '" text-anchor="end" style="font-style:italic">Buzz</text>');
+      bzl.leads.forEach(function (ln) { var a = x(ln.from), b = x(ln.to), bi = bzItemFor(ln.symbol, 'CONFIRMED'); zb.push('<path class="bz-lead" ' + RR.lineAttrs(bi) + ' d="M' + a + ',' + yb + 'L' + b + ',' + yb + '" data-tip="' + esc(ln.symbol + ' ' + ln.text + ' · ' + RR.lineStyle(bi).label + ' · ' + RR.tipTag(bi)) + '"></path><text class="bz-leadt" x="' + ((a + b) / 2) + '" y="' + (yb - 5) + '" text-anchor="middle">' + esc(ln.symbol + ' ' + ln.text) + '</text>'); });
+      bzl.dots.forEach(function (dd) { zb.push('<circle class="bz-dot ' + esc(dd.state) + '" cx="' + x(dd.at).toFixed(1) + '" cy="' + yb + '" r="4.5" data-bz="' + esc(dd.id) + '" data-tip="' + esc('<b>' + dd.symbol + '</b> buzz ' + hm(dd.at) + ' · ' + dd.state + ' · ' + RR.tipTag(bzById(dd.id))) + '"></circle>'); });
     }
-    var span = to - from, step = span > 36 * 3600e3 ? 6 * 3600e3 : span > 12 * 3600e3 ? 3 * 3600e3 : span > 4 * 3600e3 ? 3600e3 : 30 * 60e3;
-    for (var t = Math.ceil((from + IST) / step) * step - IST; t <= to; t += step) {
-      o.push('<line class="lane" x1="' + x(t) + '" x2="' + x(t) + '" y1="' + (top - 4) + '" y2="' + H + '"></line><text class="axis" x="' + x(t) + '" y="11" text-anchor="middle">' + (span > 20 * 3600e3 && new Date(t + IST).getUTCHours() < step / 3600e3 ? dshort(t) : hm(t)) + '</text>');
-    }
-    if (!lanes.length) o.push('<text class="axis" x="' + lab + '" y="' + (top + 12) + '">No items in this range.</text>');
-    lanes.forEach(function (r, i) {
-      var y = top + i * LH + LH / 2, isNew = L.isNewRow(r, Date.now(), newMin());
-      o.push('<line class="lane" x1="' + lab + '" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '" style="stroke-opacity:.5"></line>');
-      o.push('<text class="nd-lbl" x="' + (lab - 6) + '" y="' + (y + 4) + '" text-anchor="end" data-sym="' + esc(r.symbol) + '" style="cursor:pointer;fill:' + SIDE[r.side] + ';font-weight:700">' + esc(r.symbol) + (isNew ? ' •' : '') + '</text>');
+    var zh = zb.join(''); if (d.bz.__h !== zh) { d.bz.innerHTML = zh; d.bz.__h = zh; }
+    var span = to - from, step = span > 36 * 3600e3 ? 6 * 3600e3 : span > 12 * 3600e3 ? 3 * 3600e3 : span > 4 * 3600e3 ? 3600e3 : 30 * 60e3, ticks = [];
+    for (var t = Math.ceil((from + IST) / step) * step - IST; t <= to; t += step) ticks.push(t);
+    join(d.grid, 'd2ticks', ticks, function (t) { return t; }, 'g', function (g, t, isNew) {
+      if (isNew) g.innerHTML = '<line class="lane"></line><text class="axis" text-anchor="middle" y="11"></text>';
+      attrs(g.firstChild, { x1: x(t), x2: x(t), y1: top - 4, y2: H }); attrs(g.lastChild, { x: x(t) });
+      g.lastChild.textContent = span > 20 * 3600e3 && new Date(t + IST).getUTCHours() < step / 3600e3 ? dshort(t) : hm(t);
+    }, false);
+    d.none.style.display = lanes.length ? 'none' : ''; attrs(d.none, { x: lab, y: top + 12 });
+    var nowT = Date.now(), laneY = {};
+    lanes.forEach(function (r, i) { laneY[r.symbol] = top + i * LH + LH / 2; });
+    join(d.lanes, 'd2lanes', lanes, function (r) { return r.symbol; }, 'g', function (g, r, isNew) {
+      if (isNew) g.innerHTML = '<line class="lane" style="stroke-opacity:.5"></line><text class="nd-lbl" text-anchor="end" style="cursor:pointer;font-weight:700"></text>';
+      var y = laneY[r.symbol];
+      attrs(g.firstChild, { x1: lab, x2: W - 6, y1: y, y2: y });
+      attrs(g.lastChild, { x: lab - 6, y: y + 4, 'data-sym': r.symbol, style: 'cursor:pointer;font-weight:700;fill:' + SIDE[r.side] });
+      g.lastChild.textContent = r.symbol + (isNewR(r, nowT) ? ' •' : '');
+    }, true);
+    var leads = [], dots = [];
+    lanes.forEach(function (r) {
+      var y = laneY[r.symbol];
       L.leadLines(r).forEach(function (ln) {
         if (ln.from.at < from || ln.to.at > to) return;
-        var a = x(ln.from.at), b = x(ln.to.at);
-        o.push('<path class="lead" d="M' + a + ',' + y + 'Q' + ((a + b) / 2) + ',' + (y - LH * 0.8) + ' ' + b + ',' + y + '" data-tip="' + esc(r.symbol + ': NSE filing ' + hm(ln.from.at) + ' → first newspaper ' + hm(ln.to.at) + ' (' + ln.leadMin + ' min later, ' + (ln.to.source || '') + ')') + '"></path>');
+        leads.push({ k: r.symbol + '|' + (ln.from.id || ln.from.at) + '|' + (ln.to.id || ln.to.at), a: x(ln.from.at), b: x(ln.to.at), y: y, tip: r.symbol + ': NSE filing ' + hm(ln.from.at) + ' → first newspaper ' + hm(ln.to.at) + ' (' + ln.leadMin + ' min later, ' + (ln.to.source || '') + ')' });
       });
-      r.items.forEach(function (it) {
-        if (it.at < from || it.at > to) return;
-        var fresh = S.prevUpdatedAt && it.seen > S.prevUpdatedAt;
-        o.push('<circle class="dot' + (fresh ? ' pulse' : '') + '" cx="' + x(it.at).toFixed(1) + '" cy="' + y + '" r="' + (it.base >= 6 ? 5.5 : 4) + '" fill="' + stageColor(it) + '" data-sym="' + esc(r.symbol) + '" data-tip="' + esc('<b>' + r.symbol + '</b> ' + hm(it.at) + ' · ' + (it.source || '') + '<br>' + String(it.title).slice(0, 220)) + '"></circle>');
-      });
+      r.items.forEach(function (it) { if (it.at >= from && it.at <= to) dots.push({ k: itemKey(r.symbol, it), r: r, it: it, y: y }); });
     });
-    o.push('</svg>');
-    box.innerHTML = o.join('');
+    join(d.leads, 'd2leads', leads, function (o) { return o.k; }, 'path', function (el, o) {
+      attrs(el, { class: 'lead', d: 'M' + o.a + ',' + o.y + 'Q' + ((o.a + o.b) / 2) + ',' + (o.y - LH * 0.8) + ' ' + o.b + ',' + o.y, 'data-tip': o.tip });
+    }, true);
+    var replay = !!S.prevUpdatedAt;
+    join(d.dots, 'd2dots', dots, function (o) { return o.k; }, 'circle', function (el, o, isNew) {
+      var it = o.it;
+      attrs(el, { cx: x(it.at).toFixed(1), cy: o.y, r: it.base >= 6 ? 5.5 : 4, fill: stageColor(it), 'data-sym': o.r.symbol,
+        'data-tip': '<b>' + o.r.symbol + '</b> ' + hm(it.at) + ' · ' + (it.source || '') + (isNewI(o.r.symbol, it, nowT) ? ' · <b>NEW</b>' : '') + '<br>' + String(it.title).slice(0, 220) });
+      el.classList.add('dot'); el.classList.toggle('dot-new', isNewI(o.r.symbol, it, nowT));
+      if (isNew && replay) retrigger(el, 'pulse');
+    }, true);
   }
 
-  /* ── D3 graph: nodes keep their place across updates (positions by symbol) ── */
-  var pos = {};
+  /* ── D3 graph: one persistent <g> per stock (keyed by symbol); nodes glide to their new place ── */
+  var pos = {}, cur = {}, D3 = null, tw = 0;
+  function ensureD3() {
+    if (D3 && document.getElementById('d3svg')) return D3;
+    $('d3b').innerHTML = '<svg id="d3svg" role="img" aria-label="Graph of stocks with news"><g id="d3orbit"><g id="d3e"></g><g id="d3n"></g></g></svg><div class="empty" id="d3empty" hidden>No stocks for the current filter.</div>';
+    D3 = { svg: $('d3svg'), e: $('d3e'), n: $('d3n'), empty: $('d3empty') };
+    return D3;
+  }
+  function placeD3() {
+    if (!D3) return;
+    if (D3.n.__km) D3.n.__km.forEach(function (g, k) { var c = cur[k]; if (c) g.setAttribute('transform', 'translate(' + c.x.toFixed(1) + ',' + c.y.toFixed(1) + ')'); });
+    if (D3.e.__km) D3.e.__km.forEach(function (ln, k) { var p = k.split('|'), a = cur[p[0]], b = cur[p[1]]; if (a && b) attrs(ln, { x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1) }); });
+  }
+  function tweenD3() {
+    tw = 0; var moving = false;
+    Object.keys(cur).forEach(function (k) {
+      var c = cur[k], p = pos[k]; if (!p) return;
+      var dx = p.x - c.x, dy = p.y - c.y;
+      if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3) { c.x += dx * 0.16; c.y += dy * 0.16; moving = true; } else { c.x = p.x; c.y = p.y; }
+    });
+    placeD3();
+    if (moving && !REDUCED && !document.hidden) tw = requestAnimationFrame(tweenD3);
+    else if (moving) { Object.keys(cur).forEach(function (k) { if (pos[k]) { cur[k].x = pos[k].x; cur[k].y = pos[k].y; } }); placeD3(); }
+  }
   function drawD3(rows) {
-    var box = $('d3b'), W = Math.max(220, box.clientWidth - 2), H = Math.max(160, box.clientHeight - 4);
+    var d = ensureD3(), box = $('d3b'), W = Math.max(220, box.clientWidth - 2), H = Math.max(160, box.clientHeight - 4);
     var list = rows.slice(0, 60), maxC = Math.max.apply(null, list.map(function (r) { return r.count; }).concat([1]));
     var rad = function (r) { return 5 + 15 * Math.sqrt(r.count / maxC); };
     /* spread the nodes over the pane: the free space per node, not a fixed 6 px */
@@ -332,52 +503,60 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
     list.forEach(function (r) { r.items.forEach(function (it) { if (it.id) (byId[it.id] = byId[it.id] || []).push(r.symbol); }); });
     var E = {}; Object.keys(byId).forEach(function (k) { var s = byId[k]; for (var i = 0; i < s.length; i++) for (var j = i + 1; j < s.length; j++) { var key = s[i] < s[j] ? s[i] + '|' + s[j] : s[j] + '|' + s[i]; if (!E[key]) { E[key] = 1; edges.push(key.split('|')); } } });
     /* new nodes start near the centre (a seeded spiral), old ones where they were */
-    list.forEach(function (r, i) { if (!pos[r.symbol]) { var a = i * 2.4, d = 12 + 9 * Math.sqrt(i); pos[r.symbol] = { x: W / 2 + d * Math.cos(a), y: H / 2 + d * Math.sin(a) }; } });
+    list.forEach(function (r, i) { if (!pos[r.symbol]) { var a = i * 2.4, dd = 12 + 9 * Math.sqrt(i); pos[r.symbol] = { x: W / 2 + dd * Math.cos(a), y: H / 2 + dd * Math.sin(a) }; } });
     for (var it = 0; it < 120; it++) {
       for (var i = 0; i < list.length; i++) {
         var a = pos[list[i].symbol], ra = rad(list[i]);
         for (var j = i + 1; j < list.length; j++) {
-          var b = pos[list[j].symbol], rb = rad(list[j]), dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 0.01, min = ra + rb + spread;
-          if (d < min) { var p = (min - d) / 2 / d; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; }
+          var b = pos[list[j].symbol], rb = rad(list[j]), dx = b.x - a.x, dy = b.y - a.y, dist = Math.sqrt(dx * dx + dy * dy) || 0.01, min = ra + rb + spread;
+          if (dist < min) { var p = (min - dist) / 2 / dist; a.x -= dx * p; a.y -= dy * p; b.x += dx * p; b.y += dy * p; }
         }
         a.x += (W / 2 - a.x) * 0.012; a.y += (H / 2 - a.y) * 0.012;
         a.x = Math.max(ra + 2, Math.min(W - ra - 2, a.x)); a.y = Math.max(ra + 2, Math.min(H - ra - 2, a.y));
       }
       edges.forEach(function (e) { var a = pos[e[0]], b = pos[e[1]]; var dx = b.x - a.x, dy = b.y - a.y; a.x += dx * 0.004; a.y += dy * 0.004; b.x -= dx * 0.004; b.y -= dy * 0.004; });
     }
-    var o = ['<svg width="' + W + '" height="' + H + '" role="img" aria-label="Graph of stocks with news"><g id="d3orbit">'];
+    attrs(d.svg, { width: W, height: H });
     orbit.cx = W / 2; orbit.cy = H / 2;
-    edges.forEach(function (e) { o.push('<line class="edge" x1="' + pos[e[0]].x.toFixed(1) + '" y1="' + pos[e[0]].y.toFixed(1) + '" x2="' + pos[e[1]].x.toFixed(1) + '" y2="' + pos[e[1]].y.toFixed(1) + '"></line>'); });
+    d.empty.hidden = !!list.length; d.svg.style.display = list.length ? '' : 'none';
     var nowT = Date.now(), bzRing = BZL.ringSet(BZ.items);
-    list.forEach(function (r) {
-      var p = pos[r.symbol], R = rad(r), op = 0.25 + 0.75 * (r.score || 1) / 10;
-      o.push('<g data-sym="' + esc(r.symbol) + '" data-tip="' + esc('<b>' + r.symbol + '</b> · ' + r.score + '/10 ' + r.sign + ' ' + r.side + ' · ' + r.count + ' items<br>' + (r.why || '') + (bzRing[r.symbol] ? '<br><i>open buzz — UNVERIFIED (grey dashed ring)</i>' : '')) + '">');
-      if (bzRing[r.symbol]) o.push('<circle class="bz-ring" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (R + 7).toFixed(1) + '"></circle>');
-      if (L.isNewRow(r, nowT, newMin())) o.push('<circle class="node-ring" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (R + 3.5).toFixed(1) + '"></circle>');
-      o.push('<circle class="node' + (pulsed[r.symbol] ? ' pulse' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + R.toFixed(1) + '" fill="' + SIDE[r.side] + '" fill-opacity="' + op.toFixed(2) + '" stroke="' + SIDE[r.side] + '" stroke-width="1.5"></circle>');
-      if (R >= 11) o.push('<text class="nd-lbl" data-cx="' + p.x.toFixed(1) + '" data-cy="' + p.y.toFixed(1) + '" x="' + p.x.toFixed(1) + '" y="' + (p.y + 3.5).toFixed(1) + '" text-anchor="middle" style="font-size:' + (R > 14 ? 10 : 8.5) + 'px;font-weight:700;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:2.5px">' + esc(r.symbol.length > 9 ? r.symbol.slice(0, 8) + '…' : r.symbol) + '</text>');
-      o.push('</g>');
-    });
-    o.push('</g></svg>');
-    box.innerHTML = list.length ? o.join('') : '<div class="empty">No stocks for the current filter.</div>';
+    join(d.e, 'd3edges', edges, function (e) { return e[0] + '|' + e[1]; }, 'line', function (el) { el.setAttribute('class', 'edge'); }, true);
+    join(d.n, 'd3nodes', list, function (r) { return r.symbol; }, 'g', function (g, r, isNew) {
+      if (isNew) {
+        g.innerHTML = '<circle class="bz-ring"></circle><circle class="node-ring"></circle><circle class="node"></circle><text class="nd-lbl d3rot" text-anchor="middle" y="3.5" style="font-weight:700;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:2.5px"></text><text class="d3new d3rot" text-anchor="middle">NEW</text>';
+        if (!cur[r.symbol]) cur[r.symbol] = { x: pos[r.symbol].x, y: pos[r.symbol].y };
+      }
+      var R = rad(r), op = 0.25 + 0.75 * (r.score || 1) / 10, c = g.children, nw = isNewR(r, nowT);
+      attrs(g, { 'data-sym': r.symbol, 'data-tip': '<b>' + r.symbol + '</b> · ' + r.score + '/10 ' + r.sign + ' ' + r.side + ' · ' + r.count + ' items' + (nw ? ' · <b>NEW</b> since your last look' : '') + '<br>' + (r.why || '') + (bzRing[r.symbol] ? '<br><i>open buzz — UNVERIFIED (grey dashed ring)</i>' : '') });
+      attrs(c[0], { r: (R + 7).toFixed(1), style: bzRing[r.symbol] ? null : 'display:none' });
+      attrs(c[1], { r: (R + 3.5).toFixed(1), style: nw ? null : 'display:none' });
+      attrs(c[2], { r: R.toFixed(1), fill: SIDE[r.side], 'fill-opacity': op.toFixed(2), stroke: SIDE[r.side], 'stroke-width': 1.5 });
+      if (pulsed[r.symbol] && !isNew) retrigger(c[2], 'pulse');
+      var lt = r.symbol.length > 9 ? r.symbol.slice(0, 8) + '…' : r.symbol;
+      if (c[3].textContent !== lt) c[3].textContent = lt;
+      attrs(c[3], { style: 'font-size:' + (R > 14 ? 10 : 8.5) + 'px;font-weight:700;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:2.5px' + (R >= 11 ? '' : ';display:none') });
+      attrs(c[4], { y: (-R - 5).toFixed(1), style: nw ? null : 'display:none' });
+    }, true);
+    if (REDUCED) { list.forEach(function (r) { cur[r.symbol] = { x: pos[r.symbol].x, y: pos[r.symbol].y }; }); placeD3(); }
+    else { placeD3(); if (!tw) tw = requestAnimationFrame(tweenD3); }
     orbitApply();
   }
 
   /* ── D3 slow rotation (owner 2026-10-10: "round farvu joie") ──
      The whole bubble group turns around the pane centre (one turn ≈ 3 min); every name is
      counter-rotated about its own bubble so it stays upright and readable. The angle lives
-     here, not in CSS, so a data refresh (which rebuilds the SVG) continues from the same angle
-     instead of jumping back to 0. Paused while the pointer is over the pane (so a bubble can be
-     clicked), while the tab is hidden, and never runs for prefers-reduced-motion. */
-  var orbit = { a: 0, cx: 0, cy: 0, last: 0, paused: false, degPerSec: 2 };
+     here, not in CSS, and the bubbles are persistent elements (T25 keyed join), so a data
+     update never interrupts the turn. Paused while the pointer is over the pane (so a bubble
+     can be clicked), while the tab is hidden, and never runs for prefers-reduced-motion. */
+  var orbit = window.__ndOrbit = { a: 0, cx: 0, cy: 0, last: 0, paused: false, degPerSec: 2 };
   function orbitApply() {
     var g = document.getElementById('d3orbit'); if (!g) return;
     g.setAttribute('transform', 'rotate(' + orbit.a.toFixed(2) + ' ' + orbit.cx.toFixed(1) + ' ' + orbit.cy.toFixed(1) + ')');
-    var t = g.querySelectorAll('text.nd-lbl');
-    for (var i = 0; i < t.length; i++) t[i].setAttribute('transform', 'rotate(' + (-orbit.a).toFixed(2) + ' ' + t[i].getAttribute('data-cx') + ' ' + t[i].getAttribute('data-cy') + ')');
+    var t = g.querySelectorAll('text.d3rot'), rot = 'rotate(' + (-orbit.a).toFixed(2) + ')';
+    for (var i = 0; i < t.length; i++) t[i].setAttribute('transform', rot);    // each label sits in its bubble's own frame: rotate about (0,0) = the bubble centre
   }
   (function orbitStart() {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (REDUCED) return;
     var pane = $('d3b');
     if (pane) { pane.addEventListener('mouseenter', function () { orbit.paused = true; }); pane.addEventListener('mouseleave', function () { orbit.paused = false; }); }
     function step(ts) {
@@ -390,7 +569,7 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
   /* ── D4 bars: one element per stock, moved with a transform so the re-sort is visible ── */
   var barEl = {};
   function drawD4(rows) {
-    var box = $('d4b'), seen = {}, h = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.65;
+    var box = $('d4b'), seen = {}, h = parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.65, nowT = Date.now();
     var em = box.querySelector('.empty'); if (em) em.remove();
     rows.forEach(function (r, i) {
       var el = barEl[r.symbol];
@@ -398,11 +577,11 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
       seen[r.symbol] = 1;
       var up = r.prevRank && r.rank < r.prevRank, dn = r.prevRank && r.rank > r.prevRank;
       el.children[0].textContent = r.rank || '';
-      el.children[1].innerHTML = !r.prevRank ? '<span class="up" title="new in the ranking">•</span>' : up ? '<span class="up" title="was ' + r.prevRank + '">↑</span>' : dn ? '<span class="dn" title="was ' + r.prevRank + '">↓</span>' : '';
-      el.children[2].innerHTML = '<span class="' + r.side + '">' + esc(r.symbol) + '</span>' + (L.isNewRow(r, Date.now(), newMin()) ? '<span class="badge b-new">NEW</span>' : '');
+      el.children[1].innerHTML = !r.prevRank ? '<span class="up" title="new in the ranking">•</span>' : up ? '<span class="up" title="was ' + esc(r.prevRank) + '">↑</span>' : dn ? '<span class="dn" title="was ' + esc(r.prevRank) + '">↓</span>' : '';
+      el.children[2].innerHTML = '<span class="' + esc(r.side) + '">' + esc(r.symbol) + '</span>' + (isNewR(r, nowT) ? '<span class="badge b-new" title="appeared since your last look">NEW</span>' : '');
       var f = el.children[3].firstChild; f.style.width = ((r.score || 0) * 10) + '%'; f.style.background = SIDE[r.side];
-      el.children[4].innerHTML = (r.prevScore != null && r.prevScore !== r.score ? '<span class="chg">' + r.prevScore + '→</span>' : '') + '<b>' + r.score + '</b>';
-      el.setAttribute('data-tip', esc('<b>' + r.symbol + '</b> ' + r.score + '/10 ' + r.sign + ' ' + r.side + ' · ' + r.count + ' items · ' + (r.why || '')));
+      el.children[4].innerHTML = (r.prevScore != null && r.prevScore !== r.score ? '<span class="chg">' + esc(r.prevScore) + '→</span>' : '') + '<b>' + (r.score == null ? '—' : esc(r.score)) + '</b>';
+      el.setAttribute('data-tip', '<b>' + r.symbol + '</b> ' + r.score + '/10 ' + r.sign + ' ' + r.side + ' · ' + r.count + ' items · ' + (r.why || ''));
       el.style.transform = 'translateY(' + (i * h) + 'px)';
       if (pulsed[r.symbol]) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
     });
@@ -418,21 +597,44 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
     $('d5b').innerHTML = !src.length ? '<div class="empty">No source state yet (the builder has not run).</div>' :
       '<table><tr><th>Source</th><th>Collector · last fetch</th><th>Builder · new</th><th>Next</th></tr>' + src.map(function (s) {
         var c = s.collector, lr = s.lastRun;
-        return '<tr data-tip="' + esc((s.name || s.key) + ' · group ' + s.group + (c && c.error ? '<br>error: ' + c.error : '') + (s.backoff ? '<br>' + s.backoff : '') + (lr && lr.accepted != null ? '<br>last run: ' + lr.newItems + ' new rows, ' + lr.accepted + ' entered the diagram (F&amp;O, not noise)' : '')) + '"><td>' + esc(s.name || s.key) + ' <span class="lbl" style="font-size:.58rem">' + esc(s.group) + '</span></td>'
-          + '<td class="fn"><span class="dotc c-' + (c ? c.state : 'null') + '"></span>' + (c ? esc(c.state) + ' ' + c.everySec + 's · ' + (c.lastOkAt ? hm(c.lastOkAt) + ' (' + L.mmss(nowT - c.lastOkAt) + ' ago)' : '—') : 'unknown') + '</td>'
-          + '<td class="n">' + (lr ? '<span class="st st-' + lr.status + '">' + lr.status + '</span> ' + lr.newItems + (lr.accepted != null ? '/' + lr.accepted : '') + ' · ' + hm(lr.end) : '—') + (s.backoff ? ' <span class="dn">backed off</span>' : '') + '</td>'
-          + '<td class="n" data-next="' + (s.nextRunAt || '') + '">' + (s.nextRunAt ? L.mmss(s.nextRunAt - nowT) : '—') + '</td></tr>';
+        return '<tr data-tip="' + esc((s.name || s.key) + ' · group ' + s.group + (c && c.error ? '<br>error: ' + c.error : '') + (s.backoff ? '<br>' + s.backoff : '') + (lr && lr.accepted != null ? '<br>last run: ' + lr.newItems + ' new rows, ' + lr.accepted + ' entered the diagram (F&O, not noise)' : '')) + '"><td>' + esc(s.name || s.key) + ' <span class="lbl" style="font-size:.58rem">' + esc(s.group) + '</span></td>'
+          + '<td class="fn"><span class="dotc c-' + esc(c ? (FeedState.classify(c, nowT).blocked ? 'FAIL' : c.state) : 'null') + '"></span>' + (c ? FeedState.chipHtml(c, nowT) + ' ' + esc(c.everySec) + 's · ' + (c.lastOkAt ? hm(c.lastOkAt) + ' (' + L.mmss(nowT - c.lastOkAt) + ' ago)' : '—') : 'unknown') + '</td>'
+          + '<td class="n">' + (lr ? '<span class="st st-' + esc(lr.status) + '">' + esc(lr.status) + '</span> ' + esc(lr.newItems == null ? '—' : lr.newItems) + (lr.accepted != null ? '/' + esc(lr.accepted) : '') + ' · ' + hm(lr.end) : '—') + (s.backoff ? ' <span class="dn">backed off</span>' : '') + '</td>'
+          + '<td class="n" data-next="' + esc(s.nextRunAt || '') + '">' + (s.nextRunAt ? L.mmss(s.nextRunAt - nowT) : '—') + '</td></tr>';
       }).join('') + '</table>';
     var nc = S.notCollected || [];
     $('d5f').innerHTML = '05:40 full build for this day: <b>' + (S.fullBuild && S.fullBuild.saved ? 'saved' : 'not saved yet') + '</b>' + (nc.length ? ' · Not collected: ' + nc.map(function (x) { return '<span data-tip="' + esc(x.why) + '" style="border-bottom:1px dotted var(--muted)">' + esc(x.name) + '</span>'; }).join(', ') : '');
   }
 
-  /* ── changes feed ── */
+  /* ── changes: "Updates" = what each applied update changed (T25, this page only, newest first, ≤ 50);
+     "Side flips" = the builder's own flip log for the window ── */
+  var fmtSc = function (v) { return v === null || v === undefined || !isFinite(v) ? '—' : String(v); };
+  var KLBL = { added: 'ADDED', score: 'SCORE', items: 'ITEMS', removed: 'REMOVED' };
+  function feedDetail(x) {
+    var side = function (s) { return s ? '<span class="' + esc(s) + '">' + esc(s) + '</span>' : '—'; };
+    var more = x.addedItems > 0 ? ' · +' + esc(x.addedItems) + ' item' + (x.addedItems > 1 ? 's' : '') : '';
+    if (x.kind === 'added') return 'score <b>' + esc(fmtSc(x.to)) + '</b> ' + side(x.side) + ' · ' + esc(fmtSc(x.items)) + ' items';
+    if (x.kind === 'score') return 'score ' + esc(fmtSc(x.from)) + ' → <b>' + esc(fmtSc(x.to)) + '</b>' + (x.prevSide !== x.side ? ' · ' + side(x.prevSide) + ' → ' + side(x.side) : ' · ' + side(x.side)) + more;
+    if (x.kind === 'items') return more.replace(/^ · /, '') + ' · score ' + esc(fmtSc(x.to)) + ' unchanged';
+    return 'was ' + esc(fmtSc(x.from)) + ' ' + side(x.prevSide) + ' <span class="lbl" title="absent from a full answer — the builder never deletes a stock; a reload, a new day or a fixture frame does">not in the full answer</span>';
+  }
   function drawChanges() {
-    var c = (S.changes || []).slice().reverse();
-    $('chgb').innerHTML = !c.length ? '<div class="empty">No side flips in this window yet.</div>' :
-      '<table><tr><th>Time</th><th>Stock</th><th>Side</th><th>Score</th><th>Reason</th></tr>' + c.map(function (x) {
-        return '<tr><td class="n">' + hm(x.at) + '</td><td><a href="#" data-sym="' + esc(x.symbol) + '" onclick="return false"><b>' + esc(x.symbol) + '</b></a></td><td class="n"><span class="' + x.from + '">' + x.from + '</span>→<span class="' + x.to + '">' + x.to + '</span></td><td class="n">' + esc(x.score) + '</td><td>' + (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(String(x.reason).slice(0, 140)) + '</a>' : esc(String(x.reason).slice(0, 140))) + '</td></tr>';
+    var flips = V.chg === 'flips';
+    if (flips) {
+      var c = (S.changes || []).slice().reverse();
+      $('chgsub').textContent = c.length ? c.length + ' flips' : '';
+      $('chgb').innerHTML = !c.length ? '<div class="empty">No side flips in this window yet.</div>' :
+        '<table><tr><th>Time</th><th>Stock</th><th>Side</th><th>Score</th><th>Reason</th></tr>' + c.map(function (x) {
+          return '<tr><td class="n">' + hm(x.at) + '</td><td><a href="#" data-sym="' + esc(x.symbol) + '" onclick="return false"><b>' + esc(x.symbol) + '</b></a></td><td class="n"><span class="' + esc(x.from) + '">' + esc(x.from) + '</span>→<span class="' + esc(x.to) + '">' + esc(x.to) + '</span></td><td class="n">' + esc(x.score) + '</td><td>' + (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(String(x.reason).slice(0, 140)) + '</a>' : esc(String(x.reason).slice(0, 140))) + '</td></tr>';
+        }).join('') + '</table>';
+      return;
+    }
+    var f = S.feed || [], nowT = Date.now();
+    $('chgsub').textContent = f.length ? f.length + ' of last ' + L.FEED_MAX + ' · newest first' : '';
+    $('chgb').innerHTML = !f.length ? '<div class="empty">No change since this page opened' + (S.paused && S.pending ? ' — ' + esc(S.pending) + ' update(s) pending (Paused)' : '') + '. Each applied update adds rows here: a stock added, a score moved old → new, a side change, more items, a stock removed.</div>' :
+      '<table><tr><th>Time</th><th>Change</th><th>Stock</th><th>Detail</th></tr>' + f.map(function (x) {
+        return '<tr' + (nowT - x.at < newMin() * 60e3 && x.at > NEWT.lastSeen ? ' class="fresh-row"' : '') + '><td class="n">' + hms(x.at) + '</td><td><span class="ck ck-' + esc(x.kind) + '">' + esc(KLBL[x.kind] || x.kind) + '</span></td>'
+          + '<td>' + (x.kind === 'removed' ? '<b>' + esc(x.symbol) + '</b>' : '<a href="#" data-sym="' + esc(x.symbol) + '" onclick="return false"><b>' + esc(x.symbol) + '</b></a>') + '</td><td>' + feedDetail(x) + '</td></tr>';
       }).join('') + '</table>';
   }
 
@@ -443,28 +645,43 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
   function drawDrawer() {
     if (V.bzDrawer) return;                          // a buzz item is open in the drawer (docs/221)
     var r = V.drawer && S.rows.get(V.drawer); if (!r) return;
-    $('dtitle').innerHTML = esc(r.symbol) + ' <span class="' + r.side + '">' + r.score + '/10 ' + esc(r.sign) + ' ' + r.side + '</span>';
+    var nowT = Date.now();
+    $('dtitle').innerHTML = esc(r.symbol) + ' <span class="' + esc(r.side) + '">' + esc(fmtSc(r.score)) + '/10 ' + esc(r.sign) + ' ' + esc(r.side) + '</span>' + (isNewR(r, nowT) ? ' <span class="badge b-new">NEW</span>' : '');
     $('dstock').href = window.agLinks ? window.agLinks.stockUrl(r.symbol) : '/stock.html?q=' + encodeURIComponent(r.symbol);
-    $('dbody').innerHTML = '<div class="lbl">Why</div><div style="margin-bottom:.5rem">' + esc(r.why || '') + ' · ' + r.count + ' items · context, not a signal</div>'
+    $('dbody').innerHTML = '<div class="lbl">Why</div><div style="margin-bottom:.5rem">' + esc(r.why || '') + ' · ' + esc(r.count) + ' items · context, not a signal</div>'
       + '<div class="lbl">Items (newest first)</div>' + r.items.slice().reverse().map(function (it) {
-        return '<div class="it"><div class="m"><span class="dotc" style="background:' + stageColor(it) + '"></span>' + dshort(it.at) + ' ' + hm(it.at) + ' · ' + esc(it.source || '') + (it.kind ? ' · ' + esc(it.kind) : '') + ' · base ' + it.base + '</div>' + (it.link ? '<a href="' + esc(it.link) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' : esc(it.title)) + '</div>';
+        return '<div class="it"><div class="m"><span class="dotc" style="background:' + stageColor(it) + '"></span>' + dshort(it.at) + ' ' + hm(it.at) + ' · ' + esc(it.source || '') + (it.kind ? ' · ' + esc(it.kind) : '') + ' · base ' + esc(it.base) + (isNewI(r.symbol, it, nowT) ? ' <span class="badge b-new" title="arrived since your last look">NEW</span>' : '') + '</div>' + (it.link ? '<a href="' + esc(it.link) + '" target="_blank" rel="noopener">' + esc(it.title) + '</a>' : esc(it.title)) + '</div>';
       }).join('')
       + '<div class="lbl" style="margin-top:.6rem">Score history</div><table><tr><th>Time</th><th>Score</th><th>Side</th><th>Reason</th></tr>' + (r.history || []).slice().reverse().map(function (h) {
-        return '<tr><td class="n">' + hm(h.at) + '</td><td class="n">' + h.score + ' ' + esc(h.sign) + '</td><td class="' + h.side + '">' + h.side + '</td><td>' + esc(h.reason) + '</td></tr>';
+        return '<tr><td class="n">' + hm(h.at) + '</td><td class="n">' + esc(fmtSc(h.score)) + ' ' + esc(h.sign) + '</td><td class="' + esc(h.side) + '">' + esc(h.side) + '</td><td>' + esc(h.reason) + '</td></tr>';
       }).join('') + '</table>';
   }
 
-  /* ── header: last update, countdown, data age, STALE ── */
+  /* ── header + freshness banner (T25): last update, countdown, data age, LIVE / STALE / PAUSED / FROZEN /
+     PRE-OPEN / CLOSED / EVENING / FINAL / FIXTURE — from the backend's own thresholds and fields ── */
+  var BANNER = window.__ndBanner = { kind: null };
+  function marketNow(nowT) {
+    /* the backend's market flags are as of the last fetch; re-derive "open" for the current minute so an open
+       page never keeps saying "before the open" after 09:15 (tradingDay only holds for the day it was read) */
+    var mk = S.market || {}, sameDay = S.marketAt && L.istDay(S.marketAt) === L.istDay(nowT), m = L.istMin(nowT);
+    var trading = !!mk.tradingDay && !!sameDay, rm = /^(\d{1,2}):(\d{2})$/.exec(S.rollAt || '15:30'), roll = rm ? Number(rm[1]) * 60 + Number(rm[2]) : 15 * 60 + 30;
+    return { tradingDay: trading, open: trading && m >= 9 * 60 + 15 && m < roll };
+  }
   function drawClock() {
     var nowT = Date.now();
     $('lu').textContent = hms(S.lastRunAt);
     $('nx').textContent = S.nextRunAt ? L.mmss(S.nextRunAt - nowT) : '—';
     var age = S.lastRunAt ? nowT - S.lastRunAt : null;
     $('age').textContent = age === null ? '—' : L.mmss(age);
-    var lvl = S.status === 'FINAL' ? 'ok' : L.staleLevel(age, !!(S.market && S.market.open), S.ui || { staleOrangeMin: 15, staleRedMin: 30 });
-    $('clock').className = 'clock' + (lvl === 'stale' ? ' stale' : lvl === 'red' ? ' red' : '');
-    $('stalebadge').innerHTML = lvl === 'stale' ? '<span class="badge b-stale">STALE</span>' : lvl === 'red' ? '<span class="badge b-red">STALE &gt; ' + ((S.ui && S.ui.staleRedMin) || 30) + ' min</span>' : '';
-    $('newbadge').innerHTML = S.paused && S.pendingNew ? '<span class="badge b-new">' + S.pendingNew + ' new</span>' : S.paused && S.queued ? '<span class="badge b-new">updates waiting</span>' : '';
+    var st = L.liveState({ now: nowT, status: S.status, lastRunAt: S.lastRunAt, frozenAt: S.frozenAt, market: marketNow(nowT), ui: S.ui || { staleOrangeMin: 15, staleRedMin: 30 },
+      finalAt: S.finalAt || '21:00', openAt: '09:15', builderFrom: S.builderFrom || '08:00', paused: S.paused, pending: S.pending, fixture: !!S.fixture, unreachable: !!S.fetchFailAt });
+    BANNER.kind = st.kind; BANNER.level = st.level; BANNER.text = st.text;
+    var b = $('banner'); if (b.textContent !== st.text) { b.textContent = st.text; b.title = st.text; } b.className = 'bnr ' + st.level;
+    $('clock').className = 'clock' + (st.level === 'amber' && /^STALE/.test(st.kind) ? ' stale' : st.level === 'red' ? ' red' : '');
+    $('stalebadge').innerHTML = st.kind === 'STALE' ? '<span class="badge b-stale">STALE</span>' : st.kind === 'STALE_RED' ? '<span class="badge b-red">STALE &gt; ' + esc((S.ui && S.ui.staleRedMin) || 30) + ' min</span>' : '';
+    $('newbadge').innerHTML = S.paused && S.pending ? '<span class="badge b-new" title="updates that arrived while Paused; Live applies them">' + esc(S.pending) + ' pending' + (S.pendingNew ? ' · ' + esc(S.pendingNew) + ' new items' : '') + '</span>' : '';
+    /* the window badge: LIVE only when the banner says the data is live; an open window shown at night is "OPEN" */
+    $('dayst').innerHTML = S.fixture ? '' : S.status === 'LIVE' ? (st.kind === 'LIVE' ? '<span class="badge b-live">LIVE</span>' : '<span class="badge b-final" title="the window is still open (the builder adds late items) but the data is not live right now — see the banner">OPEN</span>') : S.status ? '<span class="badge b-final">' + esc(S.status) + '</span>' : '';
     document.querySelectorAll('[data-next]').forEach(function (td) { var t = Number(td.getAttribute('data-next')); if (t) td.textContent = L.mmss(t - nowT); });
   }
 
@@ -477,52 +694,77 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
   }
   function drawRadar() {
     var list = BZL.filter(BZ.items, BF), nowT = Date.now();
+    if (!$('rrlegend').__done) { $('rrlegend').innerHTML = RR.legendHtml(); $('rrlegend').__done = 1; }
+    $('rrfix').innerHTML = BZ.fixture ? '<span class="badge b-fix rr-fix" title="Sample rumours from /js/fixtures/rumour-radar.json — not live, not a signal">FIXTURE</span>' : '';
     $('radarb').innerHTML = !list.length ? '<div class="empty">' + (BZ.items.length ? 'No buzz item matches the filters.' : 'No buzz items yet. The lane opens one only when ≥ 3 independent public sources (or 3× the 7-day mention velocity) talk about an F&amp;O stock event that no NSE filing or tier-1 newspaper has carried in the last 24 h.') + '</div>' :
-      '<table><tr><th>Time</th><th>Stock</th><th>Buzz</th><th>Type</th><th title="expected direction only — never a side">Exp ±</th><th>Strength</th><th title="unique handles / domains; reposts count once">Indep.</th><th>State</th><th>Age</th><th>Lead (min)</th><th>Price % since buzz</th><th title="NSE all-derivative OI of the underlying (futures + options): a futures-only OI series is not stored">FUT OI % since buzz</th><th>Evidence</th></tr>' + list.map(function (it) {
-        var rv = BZL.rowView(it, S.rows.get(it.symbol)), st = BZL.stateStyle(it.state);
-        var ev = it.confirm && it.confirm.link ? '<a href="' + esc(it.confirm.link) + '" target="_blank" rel="noopener">' + esc(it.confirm.kind) + '</a>' : it.deny && it.deny.link ? '<a href="' + esc(it.deny.link) + '" target="_blank" rel="noopener">clarification</a>' : (it.links || []).slice(0, 2).map(function (l, i) { return l.link ? '<a href="' + esc(l.link) + '" target="_blank" rel="noopener">' + esc(String(l.by || 'post ' + (i + 1)).slice(0, 18)) + '</a>' : ''; }).join(' ');
-        return '<tr class="bzrow ' + st.cls + '" data-bz="' + esc(it.id) + '"><td class="n">' + hm(it.firstBuzzAt) + '</td><td class="strk"><b>' + esc(it.symbol) + '</b></td><td class="strk bzt">' + esc(String(it.buzz || '').slice(0, 90)) + '</td><td>' + esc(it.type) + '</td>'
-          + '<td class="n">' + esc(rv.expected) + '</td><td class="n">' + it.strength + '/10</td><td class="n">' + it.independent + '</td>'
-          + '<td><span class="st st-' + it.state + '">' + esc(it.state) + '</span>' + (BZL.OPEN[it.state] ? ' <span class="unv">UNVERIFIED</span>' : '') + (rv.adjText ? ' <span class="' + (rv.adj > 0 ? 'up' : 'dn') + '" title="' + (rv.adj > 0 ? 'confirmed by a raw NSE filing before any newspaper' : 'denied while a scored news row exists') + '">' + esc(rv.adjText) + '</span>' : '') + (it.premove ? ' <span class="dn" title="price ≥ 2% or OI ≥ 3% before any public news">moved</span>' : '') + (it.promoFlag ? ' <span class="dn">PROMO</span>' : '') + '</td>'
-          + '<td class="n">' + L.mmss((nowT - it.firstBuzzAt)).replace(/:\d\d$/, '') + '</td><td class="n">' + (it.leadMin === null || it.leadMin === undefined ? '—' : it.leadMin) + '</td>'
-          + '<td class="n ' + pctCls(it.pricePct) + '">' + BZL.fmtPct(it.pricePct) + '</td><td class="n ' + pctCls(it.oiPct) + '">' + BZL.fmtPct(it.oiPct) + '</td><td>' + ev + '</td></tr>';
+      '<table><tr><th>Time</th><th>Stock</th><th>State</th><th title="how this rumour is drawn: solid = exchange filing · dashed = single source · dotted = unconfirmed">Line</th><th>Buzz</th><th>Type</th><th title="expected direction from the tone of the posts only — never a side, never CALL / PUT">Exp ±</th><th>Strength</th><th title="unique handles / domains; reposts count once">Indep.</th><th>Age</th><th>Lead (min)</th><th>Price % since buzz</th><th title="NSE all-derivative OI of the underlying (futures + options): a futures-only OI series is not stored">FUT OI % since buzz</th><th>Evidence</th></tr>' + list.map(function (it) {
+        var rv = BZL.rowView(it, S.rows.get(it.symbol)), st = BZL.stateStyle(it.state), ls = RR.lineStyle(it);
+        var ev = it.confirm && RR.safeUrl(it.confirm.link) ? '<a href="' + esc(it.confirm.link) + '" target="_blank" rel="noopener">' + esc(it.confirm.kind) + '</a>' : it.deny && RR.safeUrl(it.deny.link) ? '<a href="' + esc(it.deny.link) + '" target="_blank" rel="noopener">clarification</a>' : (it.links || []).slice(0, 2).map(function (l, i) { return RR.safeUrl(l.link) ? '<a href="' + esc(l.link) + '" target="_blank" rel="noopener">' + esc(String(l.by || 'post ' + (i + 1)).slice(0, 18)) + '</a>' : ''; }).join(' ');
+        return '<tr class="bzrow ' + st.cls + '" data-bz="' + esc(it.id) + '" tabindex="0"><td class="n">' + hm(it.firstBuzzAt) + '</td><td><b class="strk">' + esc(it.symbol) + '</b> ' + RR.unverifiedHtml(it) + '</td>'
+          + '<td data-tip="' + esc(it.state + ' · ' + RR.tipTag(it)) + '">' + RR.chipHtml(it.state) + (rv.adjText ? ' <span class="' + (rv.adj > 0 ? 'up' : 'dn') + '" title="' + (rv.adj > 0 ? 'confirmed by a raw NSE filing before any newspaper' : 'denied while a scored news row exists') + '">' + esc(rv.adjText) + '</span>' : '') + (it.premove ? ' <span class="dn" title="price ≥ 2% or OI ≥ 3% before any public news">moved</span>' : '') + (it.promoFlag ? ' <span class="dn">PROMO</span>' : '') + '</td>'
+          + '<td data-tip="' + esc(ls.label + ' · ' + RR.tipTag(it)) + '">' + RR.swatch(ls.kind) + '</td>'
+          + '<td class="strk bzt">' + esc(String(it.buzz || '—').slice(0, 90)) + '</td><td>' + esc(RR.dash(it.type)) + '</td>'
+          + '<td class="n">' + esc(rv.expected) + '</td><td class="n">' + esc(RR.dash(it.strength)) + '/10</td><td class="n">' + esc(RR.dash(it.independent)) + '</td>'
+          + '<td class="n">' + (isFinite(it.firstBuzzAt) && it.firstBuzzAt ? L.mmss((nowT - it.firstBuzzAt)).replace(/:\d\d$/, '') : '—') + '</td><td class="n">' + (it.leadMin === null || it.leadMin === undefined ? '—' : esc(it.leadMin)) + '</td>'
+          + '<td class="n ' + pctCls(it.pricePct) + '">' + BZL.fmtPct(it.pricePct) + '</td><td class="n ' + pctCls(it.oiPct) + '">' + BZL.fmtPct(it.oiPct) + '</td><td>' + (ev || '—') + '</td></tr>';
       }).join('') + '</table>';
     var c = BZ.counts || {};
-    $('radarf').innerHTML = '<b>' + (c.open || 0) + '</b> open (BUZZ ' + (c.buzz || 0) + ', CORROBORATING ' + (c.corroborating || 0) + ') · expired today ' + (c.expiredToday || 0) + ' · ' + esc(BZ.note || '') + (BZ.unmapped.length ? ' · <span data-tip="' + esc(BZ.unmapped.slice(0, 8).map(function (u) { return esc(u.by) + ': ' + esc(String(u.snippet).slice(0, 90)) + ' — ' + esc(u.why || ''); }).join('<br>')) + '" style="border-bottom:1px dotted var(--muted)">Unmapped (ambiguous): ' + BZ.unmapped.length + '</span>' : '');
-    var R = BZ.reliability || [];
-    $('relsub').textContent = R.length + ' sources · badge after n ≥ 20 (Wilson 95%) · auto-mute < 30% confirmed with n ≥ 20 · never by followers';
-    $('relb').innerHTML = !R.length ? '<div class="empty">No resolved buzz items yet — reliability starts counting when an item is CONFIRMED, DENIED or EXPIRED.</div>' :
-      '<table><tr><th>Source</th><th>n</th><th>Conf %</th><th>Den %</th><th>Wilson 95%</th><th>Median lead</th><th></th></tr>' + R.map(function (r) {
-        return '<tr><td>' + esc(r.name || r.key) + ' <span class="lbl" style="font-size:.56rem">' + esc(r.platform || '') + '</span>' + (r.badge ? ' <span class="badge b-live" title="n ≥ 20">rated</span>' : '') + '</td><td class="n">' + r.n + '</td><td class="n">' + (r.confirmedPct === null ? '—' : r.confirmedPct) + '</td><td class="n">' + (r.deniedPct === null ? '—' : r.deniedPct) + '</td><td class="n">' + (r.wilsonLo === null ? '—' : r.wilsonLo + '–' + r.wilsonHi) + '</td><td class="n">' + (r.medianLeadMin === null ? '—' : r.medianLeadMin + ' min') + '</td>'
-          + '<td>' + (r.muted ? '<span class="dn">muted</span> <button class="btn mutebtn" data-unmute="' + esc(r.key) + '">re-enable</button>' : r.manual ? esc(r.manual) : '') + '</td></tr>';
-      }).join('') + '</table>';
+    $('radarf').innerHTML = '<b>' + (c.open || 0) + '</b> open (BUZZ ' + (c.buzz || 0) + ', CORROBORATING ' + (c.corroborating || 0) + ') · expired today ' + (c.expiredToday || 0) + ' · ' + esc(BZ.note || '') + (BZ.unmapped.length ? ' · <span data-tip="' + esc(BZ.unmapped.slice(0, 8).map(function (u) { return (u.by || '') + ': ' + String(u.snippet).slice(0, 90) + ' — ' + (u.why || ''); }).join('<br>')) + '" style="border-bottom:1px dotted var(--muted)">Unmapped (ambiguous): ' + BZ.unmapped.length + '</span>' : '');
+    drawReliability();
+    /* T52: the chip comes from the shared FeedState rule — lastOkAt null + blockedRuns > 0 is a red BLOCKED "never succeeded" + the error */
+    var nowB = Date.now();
     $('srcf').innerHTML = (BZ.sources || []).map(function (s) {
-      return '<span data-tip="' + esc((s.label || s.key) + (s.na ? '<br>' + s.na : '') + (s.error ? '<br>last error: ' + s.error : '') + (s.everyMin ? '<br>every ' + s.everyMin + ' min' : '') + (s.backoffUntil ? '<br>backed off until ' + hm(s.backoffUntil) : '')) + '" style="margin-right:.5rem;border-bottom:1px dotted var(--muted)">' + esc(s.s) + ' ' + esc(s.key) + ': <b class="' + (s.status === 'OK' || s.status === 'EMPTY' ? 'up' : s.status === 'N/A' ? '' : 'dn') + '">' + esc(s.status === 'N/A' ? 'n/a' : s.status) + '</b></span>';
+      var f = FeedState.classify(s, nowB);
+      return '<span data-tip="' + esc((s.label || s.key) + (f.blocked ? '<br><b>BLOCKED</b> — ' + esc(FeedState.detail(f)) : '') + (s.na ? '<br>' + esc(s.na) : '') + (s.error ? '<br>last error: ' + esc(s.error) : '') + (s.everyMin ? '<br>every ' + s.everyMin + ' min' : '') + (s.backoffUntil ? '<br>backed off until ' + hm(s.backoffUntil) : '')) + '" style="margin-right:.5rem;border-bottom:1px dotted var(--muted)">' + esc(s.s) + ' ' + esc(s.key) + ': ' + FeedState.chipHtml(s, nowB, { label: s.status === 'N/A' ? 'n/a' : null }) + '</span>';
     }).join('');
+  }
+  /* Source Reliability (T26): the table is built ONCE and only its tbody is replaced, so the shared table helper
+     (ui-table.js, sort:'dom') keeps the viewer's sort across the 60 s refresh. Hit rate = confirmed ÷ resolved,
+     shown only from n ≥ 30 ("n<30 — not measured" below that); a missing number is "—". */
+  var REL = null;
+  function drawReliability() {
+    var R = BZ.reliability || [];
+    $('relsub').textContent = R.length + ' sources · hit rate = confirmed ÷ resolved, shown from n ≥ 30 · auto-mute < 30% confirmed with n ≥ 20 · never by followers';
+    if (!REL || !document.getElementById('relt')) {
+      $('relb').innerHTML = '<table id="relt"><thead><tr><th>Source</th><th>n</th><th title="confirmed ÷ resolved items; needs n ≥ 30">Hit rate</th><th>Denied %</th><th>Wilson 95%</th><th>Median lead</th><th>Mute</th></tr></thead><tbody id="reltb"></tbody></table><div class="empty" id="relempty" hidden>No resolved buzz items yet — reliability starts counting when an item is CONFIRMED, DENIED or EXPIRED.</div>';
+      REL = { t: $('relt'), tb: $('reltb'), empty: $('relempty'), h: null, enh: false };
+    }
+    /* ui-kit.js loads after this script: the first draw (?tab=radar) can come before UIKit exists, so retry each draw */
+    if (!REL.enh && window.UIKit && UIKit.table) { REL.enh = true; UIKit.table(REL.t, { key: 'rumour-reliability', sort: 'dom', stick: 1, card: { title: ['Source'], keys: ['Hit rate', 'n', 'Median lead'] } }); }
+    var h = R.map(RR.relRowHtml).join('');
+    if (REL.h !== h) { REL.tb.innerHTML = h; REL.h = h; }
+    REL.t.style.display = R.length ? '' : 'none'; REL.empty.hidden = !!R.length;
+  }
+  function showBuzzItem(it) {
+    $('dtitle').innerHTML = RR.drawerTitleHtml(it);
+    var atSec = Math.floor((it.firstBuzzAt || 0) / 300000) * 300;
+    $('dstock').href = '/chart-any.html?q=' + encodeURIComponent(it.symbol || '') + '&tf=5&at=' + atSec; $('dstock').textContent = 'Chart at first buzz';
+    $('dbody').innerHTML = RR.drawerHtml(it);
+    $('drawer').classList.add('open');
   }
   function openBuzz(id) {
     V.bzDrawer = id; V.drawer = null;
+    if (BZ.fixture) { var fx = bzById(id); if (fx) showBuzzItem(fx); return; }
     fetch('/api/buzz/item/' + encodeURIComponent(id), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      if (!j.ok || V.bzDrawer !== id) return;
-      var it = j.item, open = BZL.OPEN[it.state], atSec = Math.floor(it.firstBuzzAt / 300000) * 300;
-      $('dtitle').innerHTML = esc(it.symbol) + ' <span class="st st-' + it.state + '">' + esc(it.state) + '</span>' + (open ? ' <span class="unv">UNVERIFIED</span>' : '');
-      $('dstock').href = '/chart-any.html?q=' + encodeURIComponent(it.symbol) + '&tf=5&at=' + atSec; $('dstock').textContent = 'Chart at first buzz';
-      $('dbody').innerHTML = '<div class="lbl">What</div><div style="margin-bottom:.5rem">' + esc(it.type) + ' · expected ' + esc(it.expected) + ' (direction only) · strength ' + it.strength + '/10 · ' + it.independent + ' independent sources · side WAIT' + (open ? ' · UNVERIFIED — no score until CONFIRMED' : '') + '<br><small>' + esc(it.qualifiedBy || '') + '</small></div>'
-        + '<div class="lbl">Verification timeline</div><table><tr><th>Time</th><th>Change</th><th>Why / evidence</th></tr>' + (it.history || []).map(function (h) {
-          return '<tr><td class="n">' + dshort(h.at) + ' ' + hm(h.at) + '</td><td>' + esc((h.from || 'new') + ' → ' + h.to) + '</td><td>' + esc(String(h.why || '').slice(0, 200)) + (h.evidence && h.evidence.link ? ' <a href="' + esc(h.evidence.link) + '" target="_blank" rel="noopener">link</a>' : '') + '</td></tr>';
-        }).join('') + '</table>'
-        + (it.leadMin !== null && it.leadMin !== undefined ? '<div style="margin:.4rem 0">Lead <b>' + it.leadMin + ' min</b> · price ' + BZL.fmtPct(it.pricePct) + ' · F&amp;O OI ' + BZL.fmtPct(it.oiPct) + ' between the first buzz and the confirmation' + (it.early ? ' · <span class="up">+1 early</span> (raw NSE filing before any newspaper)' : '') + '</div>' : '')
-        + '<div class="lbl" style="margin-top:.5rem">Posts (' + (it.posts || []).length + ', oldest first)</div>' + (it.posts || []).map(function (p) {
-          return '<div class="it"><div class="m">' + dshort(p.at) + ' ' + hm(p.at) + ' · ' + esc(p.platform) + ' · ' + esc(p.handle || p.domain || '') + ' · tier ' + esc(p.tier) + (p.promo ? ' · <span class="dn">PROMO (not counted)</span>' : '') + '</div>' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.snippet) + '</a>' : esc(p.snippet)) + '</div>';
-        }).join('');
-      $('drawer').classList.add('open');
+      if (!j || !j.ok || V.bzDrawer !== id) return;
+      showBuzzItem(j.item);
     }).catch(function () {});
   }
+  function applyBuzz(j) {
+    BZ.items = j.items || []; BZ.counts = j.counts; BZ.reliability = j.reliability || []; BZ.sources = j.sources || []; BZ.unmapped = j.unmapped || []; BZ.note = j.note || ''; BZ.rules = j.rules;
+    drawAll();
+  }
+  /* ?fixture=1: sample rumours from /js/fixtures/rumour-radar.json (every field exists on the live /api/buzz/view;
+     the fixture exists because no live rumour has formed yet). Times are shifted so the newest is "now". */
   function loadBuzz() {
+    if (FIXTURE) {
+      return fetch('/js/fixtures/rumour-radar.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        BZ.fixture = true; applyBuzz(RR.rebaseFixture(j, Date.now()));
+      }).catch(function () { $('bzchip').title = 'rumour-radar fixture not readable'; });
+    }
     return fetch('/api/buzz/view', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) return;
-      BZ.items = j.items || []; BZ.counts = j.counts; BZ.reliability = j.reliability || []; BZ.sources = j.sources || []; BZ.unmapped = j.unmapped || []; BZ.note = j.note || ''; BZ.rules = j.rules;
-      drawAll();
+      BZ.fixture = false; applyBuzz(j);
     }).catch(function () { $('bzchip').title = 'Early Buzz Lane not reachable (mounted after the next restart)'; });
   }
   function setTab(t) {
@@ -539,54 +781,112 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
   function drawAll() {
     if (document.hidden) { drawPending = true; return; }
     var rows = store.visible();
+    STATS.draws++;
     drawChip(); drawRadar();
     if (!document.querySelector('main.grid').classList.contains('radar')) { drawD1(rows); drawD2(rows); drawD3(rows); drawD4(rows); }
     drawD5(); drawChanges(); drawDrawer(); drawClock();
-    $('dayst').innerHTML = S.status ? '<span class="badge ' + (S.status === 'LIVE' ? 'b-live' : 'b-final') + '">' + S.status + '</span>' : '';
     pulsed = {};
   }
 
   /* ── data ── */
   var busy = false;
+  /** one diagram answer (live fetch or a fixture frame) → the store → the joins. Never while Paused. */
+  function applyAnswer(p) {
+    S.lastFetchAt = Date.now(); S.fetchFailAt = null;
+    if (p.market) S.marketAt = Date.now();
+    if (!p.ok) { S.error = p.error || 'no data'; S.status = null; S.rows = new Map(); S.order = []; S.lastRunAt = p.lastRunAt; S.nextRunAt = p.nextRunAt; S.sources = []; if (p.market) S.market = p.market; if (p.ui) S.ui = p.ui; drawAll(); return; }
+    S.error = null;
+    var prev = S.updatedAt; var r = store.apply(p); S.fullBuild = p.fullBuild;
+    if (r.dayChanged) { pos = {}; cur = {}; }
+    if (!r.unchanged) { S.prevUpdatedAt = prev || 0; r.changed.concat(r.added).forEach(function (s) { pulsed[s] = 1; }); drawAll(); } else { drawD5(); drawClock(); }
+  }
   function load(full) {
+    if (S.fixture) return;
     if (busy || !S.day) return; busy = true;
     var u = '/api/news-report/' + S.day + '/diagram' + (!full && S.updatedAt ? '?since=' + S.updatedAt : '');
-    fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (p) {
-      if (!p.ok) { S.status = null; S.rows = new Map(); S.order = []; S.lastRunAt = p.lastRunAt; S.nextRunAt = p.nextRunAt; S.sources = []; drawAll(); $('d1b').innerHTML = '<div class="empty">' + esc(p.error || 'no data') + '</div>'; return; }
-      var prev = S.updatedAt; var r = store.apply(p); S.fullBuild = p.fullBuild;
-      if (!r.unchanged) { S.prevUpdatedAt = prev || 0; r.changed.concat(r.added).forEach(function (s) { pulsed[s] = 1; }); drawAll(); } else { drawD5(); drawClock(); }
-    }).catch(function () {}).then(function () { busy = false; });
+    fetch(u, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(applyAnswer)
+      .catch(function () { S.fetchFailAt = Date.now(); drawClock(); }).then(function () { busy = false; });
+  }
+  /** Paused: keep polling, count what is waiting (NDLogic queuePoll — one per distinct updatedAt), apply nothing */
+  function pollQueued() {
+    if (S.fixture || !S.day) return;
+    fetch('/api/news-report/' + S.day + '/diagram?since=' + (S.updatedAt || 0), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (p) { S.lastFetchAt = Date.now(); S.fetchFailAt = null; store.queuePoll(p); drawClock(); })
+      .catch(function () { S.fetchFailAt = Date.now(); drawClock(); });
   }
   function loadDays() {
     return fetch('/api/news-diagram/days', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      var sel = $('day'), cur = S.day || new URLSearchParams(location.search).get('day') || j.current;
+      var sel = $('day'), cur0 = S.day || new URLSearchParams(location.search).get('day') || j.current;
       var days = j.days || []; if (!days.some(function (d) { return d.day === j.current; })) days.unshift({ day: j.current, status: 'LIVE' });
-      sel.innerHTML = days.map(function (d) { return '<option value="' + d.day + '"' + (d.day === cur ? ' selected' : '') + '>' + d.day + ' · ' + (d.status || 'LIVE') + '</option>'; }).join('');
+      sel.innerHTML = days.map(function (d) { return '<option value="' + esc(d.day) + '"' + (d.day === cur0 ? ' selected' : '') + '>' + esc(d.day) + ' · ' + esc(d.status || 'LIVE') + '</option>'; }).join('');
       S.day = sel.value || j.current;
     });
   }
-  function loadStatus() { fetch('/api/news-diagram/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { S.notCollected = j.notCollected || []; drawD5(); }).catch(function () {}); }
+  function loadStatus() {
+    fetch('/api/news-diagram/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      S.notCollected = j.notCollected || []; S.finalAt = j.finalAt || S.finalAt; S.rollAt = j.rollAt || S.rollAt;
+      S.builderFrom = j.schedule && j.schedule[0] && j.schedule[0].from || S.builderFrom; drawD5(); drawClock();
+    }).catch(function () {});
+  }
 
-  /* push first, poll when the stream is down */
-  var T = L.createTransport(60);
+  /* push first (SSE "news-diagram", docs/220 §3.3), poll every pollSec when the stream is down.
+     Hidden tab: the stream is closed after 60 s and polling backs off to 5 × pollSec; visible again → reconnect + catch up */
+  var T = L.createTransport(60), es = null, hideTimer = null;
   function connect() {
+    if (S.fixture || es) return;
     if (!window.EventSource) { T.onError(); return; }
-    var es = new EventSource('/api/news-diagram/stream');
-    es.onopen = function () { T.onOpen(); };
+    es = new EventSource('/api/news-diagram/stream');
+    es.onopen = function () { T.onOpen(); S.fetchFailAt = null; };
     es.onerror = function () { T.onError(); };
     es.onmessage = function (e) { var m; try { m = JSON.parse(e.data); } catch (_) { return; } var what = store.onPush(m); if (what === 'fetch') load(false); else drawClock(); if (m.type === 'final') loadDays(); };
+  }
+  function disconnect() { if (es) { try { es.close(); } catch (_) {} es = null; } T.onHidden(); }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { saveSeen(); clearTimeout(hideTimer); hideTimer = setTimeout(function () { if (document.hidden) disconnect(); }, 60000); return; }
+    clearTimeout(hideTimer);
+    if (!S.fixture && !es) { connect(); if (S.paused) pollQueued(); else load(false); }
+  });
+
+  /* ── FIXTURE (?fixture=1 only): public/js/fixtures/news-diagram-live.json, three frames 15 s apart.
+     Every API field this page needs exists on the live backend (docs/220 §8), so the fixture is for demos and the
+     headless test only; a FIXTURE badge and banner are shown whenever it is in use. ── */
+  var FX = { frames: [], i: -1, base: 0, queue: [], timer: null };
+  function fixtureStep() {
+    if (FX.i + 1 >= FX.frames.length) { clearInterval(FX.timer); return FX.i; }
+    FX.i++;
+    var p = L.rebaseFixture(FX.frames[FX.i], FX.base);
+    if (S.paused && FX.i > 0) { FX.queue.push(p); store.queuePoll(p); drawClock(); }
+    else applyAnswer(p);
+    return FX.i;
+  }
+  window.__ndFixtureNext = fixtureStep;
+  function loadFixture() {
+    S.fixture = true;
+    $('fixbadge').innerHTML = '<span class="badge b-fix" title="Sample data from /js/fixtures/news-diagram-live.json — not live, not a signal">FIXTURE</span>';
+    return fetch('/js/fixtures/news-diagram-live.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      FX.frames = j.frames || []; FX.base = Date.now(); S.day = j.day;
+      $('day').innerHTML = '<option value="' + esc(j.day) + '">' + esc(j.day) + ' · FIXTURE</option>';
+      fixtureStep();
+      FX.timer = setInterval(function () { if (!document.hidden) fixtureStep(); }, (j.stepSec || 15) * 1000);
+    }).catch(function () { S.error = 'fixture file not readable'; drawAll(); });
   }
 
   /* ── controls (their state lives in store.s.view and is never reset by an update) ── */
   document.querySelectorAll('[data-side]').forEach(function (b) { b.onclick = function () { V.side = b.getAttribute('data-side'); document.querySelectorAll('[data-side]').forEach(function (x) { x.classList.toggle('on', x === b); }); drawAll(); }; });
   document.querySelectorAll('[data-zoom]').forEach(function (b) { b.onclick = function () { V.zoom = b.getAttribute('data-zoom'); document.querySelectorAll('[data-zoom]').forEach(function (x) { x.classList.toggle('on', x === b); }); drawD2(store.visible()); }; });
+  document.querySelectorAll('[data-chg]').forEach(function (b) { b.onclick = function () { V.chg = b.getAttribute('data-chg'); document.querySelectorAll('[data-chg]').forEach(function (x) { x.classList.toggle('on', x === b); }); drawChanges(); }; });
   $('minsc').oninput = function () { V.minScore = Math.max(1, Math.min(10, Number(this.value) || 1)); drawAll(); };
   $('q').oninput = function () { V.q = this.value; drawAll(); };
-  $('day').onchange = function () { S.day = this.value; S.updatedAt = null; pos = {}; load(true); };
+  $('day').onchange = function () { S.day = this.value; S.updatedAt = null; pos = {}; cur = {}; load(true); };
   $('live').onclick = function () {
     var what = store.setPaused(!S.paused);
     this.textContent = S.paused ? '❚❚ Paused' : '● Live'; this.classList.toggle('on', !S.paused);
-    if (what === 'fetch') load(false); drawClock();
+    this.setAttribute('aria-pressed', S.paused ? 'true' : 'false');
+    if (what === 'fetch') {
+      if (S.fixture) { var q = FX.queue; FX.queue = []; q.forEach(applyAnswer); }
+      else load(false);
+    }
+    drawClock(); drawChanges();
   };
   /* Early Buzz Lane controls (docs/221) */
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { setTab(b.getAttribute('data-tab')); }; });
@@ -595,24 +895,36 @@ tr.bzrow{cursor:pointer} tr.bzrow:hover{background:var(--panel2)}
   $('bzmin').oninput = function () { BF.minStrength = Math.max(1, Math.min(10, Number(this.value) || 1)); drawRadar(); };
   $('bzq').oninput = function () { BF.q = this.value; drawRadar(); };
   $('bzsrc').onchange = function () { BF.source = this.value; drawRadar(); };
+  $('radarb').addEventListener('keydown', function (e) { if (e.key !== 'Enter') return; var b = e.target.closest && e.target.closest('[data-bz]'); if (b) openBuzz(b.getAttribute('data-bz')); });
   $('relb').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-unmute]'); if (!b) return; fetch('/api/buzz/reliability', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: b.getAttribute('data-unmute'), muted: false }) }).then(function () { loadBuzz(); }).catch(function () {}); });
-  setInterval(loadBuzz, 60000);
+  var FIXTURE = new URLSearchParams(location.search).get('fixture') === '1';
+  setInterval(function () { if (!FIXTURE && !document.hidden) loadBuzz(); }, 60000);
   if (new URLSearchParams(location.search).get('tab') === 'radar') setTab('radar');
   var rt = null; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
 
+  var lastBadgeDraw = Date.now(), lastSeenSave = Date.now();
   setInterval(function () {
-    if (document.hidden) return;                       // Step 8: nothing ticks for a hidden tab
-    drawClock();
-    /* the rail can add a status banner (body padding-top) after fit.js measured; a padding change does not resize the
-       body's content box, so fit.js is not told. Measured 2026-10-10: the page then scrolled 30 px. Re-ask once. */
-    if (document.documentElement.scrollHeight > window.innerHeight + 1) window.dispatchEvent(new Event('resize'));
-    if (!S.paused && T.shouldPoll(Date.now())) load(false);
-    if (S.paused && T.t.mode !== 'sse' && T.shouldPoll(Date.now())) { /* paused + polling: count what is waiting without applying it */
-      fetch('/api/news-report/' + S.day + '/diagram?since=' + (S.updatedAt || 0), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (p) { if (p.ok && !p.unchanged) { S.queued = true; S.pendingNew = (p.rows || []).length; } S.lastRunAt = p.lastRunAt; S.nextRunAt = p.nextRunAt; drawClock(); }).catch(function () {});
+    var nowT = Date.now(), every = L.pollEveryMs((S.ui && S.ui.pollSec) || 60, document.hidden);
+    if (!document.hidden) {
+      drawClock();
+      /* the rail can add a status banner (body padding-top) after fit.js measured; a padding change does not resize the
+         body's content box, so fit.js is not told. Measured 2026-10-10: the page then scrolled 30 px. Re-ask once. */
+      if (document.documentElement.scrollHeight > window.innerHeight + 1) window.dispatchEvent(new Event('resize'));
+      if (nowT - lastBadgeDraw > 30000) { lastBadgeDraw = nowT; drawAll(); }            // NEW badges fade on time, not only on data
+      if (nowT - lastSeenSave > 60000) { lastSeenSave = nowT; saveSeen(); }              // the viewer is looking: that is the "last look"
     }
+    if (S.fixture) return;
+    /* polling: only while the stream is down (or closed for a hidden tab), at pollSec or 5 × pollSec hidden;
+       plus a 5-min safety read even with the stream up, so the market flags and data age can never go stale silently */
+    var due = T.shouldPoll(nowT, every) || (S.lastFetchAt && nowT - S.lastFetchAt > 5 * every);
+    if (due) { if (S.paused) pollQueued(); else load(false); }
   }, 1000);
 
-  loadDays().then(function () { load(true); loadStatus(); connect(); loadBuzz(); }).catch(function () { T.onError(); loadBuzz(); });
+  if (FIXTURE) loadBuzz();                 // T26: the radar reads /js/fixtures/rumour-radar.json in fixture mode
+  if (FIXTURE) loadFixture();
+  else loadDays().then(function () { load(true); loadStatus(); connect(); loadBuzz(); }).catch(function () { T.onError(); S.fetchFailAt = Date.now(); drawClock(); loadBuzz(); });
+  drawClock();
+  window.__nd = { store: store, L: L, tracker: NEWT, orbit: orbit, stats: STATS, banner: BANNER };
 })();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>

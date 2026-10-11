@@ -20,6 +20,20 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  /* agCatch (PERF-DEBT T23): no catch in this file is silent. agCatch(tag, e) counts the failure in
+     window.agCatch.counts and console.warns it (first time, then at most once per 10 min per tag: the
+     server.js _noteCatch pattern). agCatch(tag, e, why) counts it WITHOUT a console line, only for a
+     failure that is expected and harmless; `why` says so in code and is kept with the count. */
+  var agCatch = window.agCatch || (function () {
+    var f = function (tag, e, why) {
+      var r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000) && typeof console !== 'undefined') {
+        r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')');
+      }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
   if (window.agLinks) return;
 
   var INSTRUMENTS = ['NIFTY', 'BANKNIFTY', 'SENSEX'];
@@ -63,6 +77,20 @@
       return u;
     },
     helpUrl: function (doc) { return '/help.html?doc=' + enc(doc); },
+    /* The shared chart (chart-any.html / UIKit.chartLink → the drawer) on one
+       candle, optionally an option contract: opts = { tf, at (epoch s or ms),
+       type:'CE'|'PE', strike, expiry }. T55 capture panel, docs/233 §T55. */
+    chartUrl: function (sym, opts) {
+      opts = opts || {};
+      var u = '/chart-any.html?symbol=' + enc(upper(sym)) + '&tf=' + enc(opts.tf || 5);
+      var at = Number(opts.at);
+      if (at > 0) u += '&at=' + enc(Math.floor(at > 1e12 ? at / 1000 : at));
+      if (opts.type && Number(opts.strike) > 0) {
+        u += '&type=' + enc(upper(opts.type)) + '&strike=' + enc(opts.strike);
+        if (opts.expiry) u += '&expiry=' + enc(opts.expiry);
+      }
+      return u;
+    },
     /* The option-system page opened on one candle: `at` = epoch SECONDS of the
        candle's open (the same contract as chart-any.html). docs/212. */
     ivOiEmaUrl: function (sym, tf, at) {
@@ -129,7 +157,7 @@
           if (el && !el.classList.contains('active') && !el.classList.contains('on')) el.click();
           return inst;
         }
-      } catch (e) { /* a broken deep link must never break the page it opens */ }
+      } catch (e) { agCatch('links.deep-link', e); /* a broken deep link must never break the page it opens */ }
       return inst;
     },
   };

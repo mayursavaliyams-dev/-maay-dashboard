@@ -17,7 +17,12 @@
   The lift numbers (meeting day / first session after) are read from the file's `measured` block, never typed
   here: they are CONTEXT, NOT A SIGNAL — they say WHEN a big move is more likely, not how big or which way.
   NO_FILE (the job did not write that day) is shown differently from a file with zero rows.
-  If the API is not mounted (404 / HTML) the page says so with Retry; it never shows sample data.
+  If the API is not mounted (404 / HTML) the page says so with Retry; it never shows sample data — except when the
+  URL asks for it with ?fixture=1 (public/js/fixtures/results-watch.json, a copy of S1's board sample), which is
+  badged FIXTURE in the header and on the board.
+  T27 (docs/237): the Board splits rows on the backend's `status` — "Upcoming · size only" (expected move size,
+  direction always "± WAIT — direction not measured") and "Reported" (the backend's `quality` label, INFO_ONLY on
+  every row, not a trade signal). Row HTML lives in /js/results-watch-view.js so node tests the exact strings.
 -->
 <style>
   *{ box-sizing:border-box; }
@@ -130,11 +135,25 @@
   .binfo .bside b{ color:var(--warn-text); }
   .warnchip{ border:1px solid var(--amber-line); background:var(--amber-dim); color:var(--warn-text); border-radius:5px; padding:0 6px; font-weight:700; cursor:help; }
   .btw{ min-width:0; }                    /* NOT a scroll box: the sticky header sticks to the fitted region */
-  #bTable thead th{ background:var(--panel); cursor:pointer; }
-  #bTable td{ vertical-align:middle; }
-  #bTable td .note{ margin-top:1px; }
-  #bTable .src{ display:flex; gap:2px 8px; flex-wrap:wrap; font-size:var(--fs-xs); }
-  #bTable .src a{ white-space:nowrap; }
+  #sTable thead th, #rTable thead th{ background:var(--panel); cursor:pointer; }
+  #sTable td, #rTable td{ vertical-align:middle; }
+  #sTable td .note, #rTable td .note{ margin-top:1px; }
+  #board .src{ display:flex; gap:2px 8px; flex-wrap:wrap; font-size:var(--fs-xs); }
+  #board .src a{ white-space:nowrap; }
+  /* T27 row-type tabs: size-only rows vs reported rows (docs/237) */
+  .rtabs{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; }
+  .rtab{ background:var(--panel2); color:var(--text-2); border:1px solid var(--border2); border-radius:7px; font:inherit; font-size:var(--fs-sm);
+         font-weight:700; padding:4px 12px; min-height:32px; cursor:pointer; }
+  .rtab[aria-selected="true"]{ background:var(--blue-dim); color:var(--info-text); border-color:var(--blue); }
+  .rtab:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .rtnote{ flex:1 1 320px; min-width:0; font-size:var(--fs-xs); color:var(--text-2); line-height:1.4; }
+  .rtnote b{ color:var(--warn-text); }
+  .rw-badge{ display:inline-block; font-size:var(--fs-xs); font-weight:800; letter-spacing:.03em; border-radius:5px; padding:0 6px;
+             border:1px solid var(--border2); white-space:nowrap; font-family:var(--font-num); vertical-align:middle; cursor:help; }
+  .rw-info{ color:var(--muted); background:var(--panel2); }
+  .rw-fix{ border-color:var(--amber-line); background:var(--amber-dim); color:var(--warn-text); }
+  .rw-wait{ display:inline-block; font-size:var(--fs-xs); font-weight:700; color:var(--text-2); border:1px dashed var(--border2);
+            border-radius:5px; padding:1px 6px; white-space:nowrap; cursor:help; }
   .st-UPCOMING{ color:var(--text-2); }
   .st-REPORTED{ border-color:var(--green-line); background:var(--green-dim); color:var(--up-text); }
   .st-POSITIVE{ border-color:var(--green-line); background:var(--green-dim); color:var(--up-text); }
@@ -160,6 +179,9 @@
     .bbar .btn{ flex:1 1 20%; }
     .binfo{ flex-basis:100%; font-size:var(--fs-xs); padding:4px 8px; }
     .xs-hide{ display:none; }
+    .rtab{ flex:1 1 40%; min-height:44px; }
+    .rtnote{ flex-basis:100%; }
+    #bFix{ display:none; }                /* the header already carries the FIXTURE badge on a phone */
   }
   /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there (tokens.css). */
   @media (min-width:1900px){ html{ font-size:18px; } }
@@ -208,23 +230,41 @@
 
   <div class="main" data-fit id="main" data-view="board">
     <section class="card" id="board" aria-label="Results board">
-      <h2><span class="bt-l">Results board <span class="muted" id="bHd"></span></span><span id="bTools"></span></h2>
+      <h2><span class="bt-l">Results board <span id="bFix"></span><span class="muted" id="bHd"></span></span><span id="bTools"><span id="bToolsS"></span><span id="bToolsR" hidden></span></span></h2>
+      <div class="rtabs" role="tablist" aria-label="Row type">
+        <button type="button" role="tab" class="rtab" id="tSize" data-rt="size" aria-controls="bWrapS" aria-selected="true">Upcoming · size only <b class="num" id="nSize">—</b></button>
+        <button type="button" role="tab" class="rtab" id="tRep" data-rt="rep" aria-controls="bWrapR" aria-selected="false">Reported <b class="num" id="nRep">—</b></button>
+        <span class="rtnote" id="rtNote" role="note"></span>
+      </div>
       <div id="bEmpty"></div>
-      <div class="btw" id="bWrap" hidden>
-        <table class="t" id="bTable">
+      <div class="btw" id="bWrapS" hidden>
+        <table class="t" id="sTable">
           <thead><tr>
             <th data-def="sym">Stock</th>
             <th data-def="resultDate">Result date</th>
             <th data-def="timeSlot">Time</th>
             <th data-def="status">Status</th>
             <th data-def="expectedMoveX">Expected move</th>
-            <th data-def="quality">Quality</th>
             <th data-def="score">Score</th>
-            <th data-def="sign">+/−</th>
-            <th data-def="side">Side</th>
+            <th data-def="side">Direction</th>
             <th data-def="source">Source</th>
           </tr></thead>
-          <tbody id="bBody"></tbody>
+          <tbody id="sBody"></tbody>
+        </table>
+      </div>
+      <div class="btw" id="bWrapR" hidden>
+        <table class="t" id="rTable">
+          <thead><tr>
+            <th data-def="sym">Stock</th>
+            <th data-def="resultDate">Result date</th>
+            <th data-def="timeSlot">Time</th>
+            <th data-def="quality">Classification</th>
+            <th data-def="patYoYPct">PAT YoY</th>
+            <th data-def="revYoYPct">Revenue YoY</th>
+            <th data-def="expectedMoveX">Expected move</th>
+            <th data-def="source">Source</th>
+          </tr></thead>
+          <tbody id="rpBody"></tbody>
         </table>
       </div>
     </section>
@@ -249,13 +289,14 @@
       </section>
     </div>
   </div>
-  <div class="foot" id="bFoot" hidden>Read only · the board shows the API's values exactly as sent — the page computes nothing (docs/224 §9). Expected move is SIZE only, never direction. No order is placed from this page.</div>
+  <div class="foot" id="bFoot" hidden>Read only · the board shows the API's values exactly as sent<span class="xs-hide"> — the page computes nothing (docs/224 §9)</span>. Expected move is SIZE only, never direction. No order is placed from this page.</div>
   <div class="foot" id="wFoot">Read only: this page fetches nothing from NSE/BSE and runs no job — it shows the files the scheduled jobs wrote (docs/224). MISSING means "not seen in the bot's filings log", not "not filed"; UNVERIFIABLE means the log for those days does not exist. Research only; no order is placed from this page.</div>
 </div>
 
 <script src="/js/links.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/results-watch-view.js?v=20261011-t27"></script>
 <script>
 (function () {
   'use strict';
@@ -536,69 +577,63 @@
   var defs = {}, boardLoaded = false, bBusy = false, bTableReady = false;
   function def(k) { return defs && typeof defs[k] === 'string' ? defs[k] : ''; }
   function tip(k) { return defs && defs.tooltips && typeof defs.tooltips[k] === 'string' ? defs.tooltips[k] : ''; }
-  function link(u, text, title) {
-    var s = safeUrl(u);
-    return s ? '<a href="' + esc(s) + '" target="_blank" rel="noopener noreferrer" title="' + esc(title || '') + '">' + esc(text) + ' ↗</a>' : '';
-  }
-  function sideHtml(side, why) {
-    if (side === null || side === undefined || side === '') return '<span class="muted" title="' + esc(why || '') + '">—</span>';
-    var s = String(side), c = s === 'CALL' ? 'call' : s === 'PUT' ? 'put' : 'wait';
-    return '<span class="uik-side ' + c + '" title="' + esc(why || '') + '">' + esc(s) + '</span>';
-  }
-  function sourceHtml(src) {
-    src = src || {};
-    var out = [], c = src.calendar, f = src.filing, n = src.numbers;
-    if (c) out.push(link(c.url, 'calendar', [c.name, c.announcedAt ? 'announced ' + istText(c.announcedAt) : '', c.purpose].filter(Boolean).join(' · ')));
-    if (f) out.push(link(f.url, 'filing', [f.source, f.at, f.subject, f.class].filter(Boolean).join(' · ')));
-    if (n) {
-      var qe = n.quarterEnded ? 'quarter ended ' + n.quarterEnded : '';
-      out.push(link(n.xbrlNow, 'XBRL', ['numbers used (this year)', qe].filter(Boolean).join(' · ')));
-      out.push(link(n.xbrlPrev, 'prev XBRL', 'same quarter one year earlier'));
-      out.push(link(n.ixbrlNow, 'iXBRL', ['readable filing', qe].filter(Boolean).join(' · ')));
-    }
-    out = out.filter(Boolean);
-    return out.length ? '<span class="src">' + out.join('') + '</span>' : '<span class="muted">—</span>';
-  }
-  function boardRow(r) {
-    var info = r.info ? ' ' + B('info_only', r.info, def('info')) : '';
-    var time = r.timeSlot === null || r.timeSlot === undefined || r.timeSlot === ''
-      ? '<span class="muted" title="' + esc(r.timeSlotSource || '') + '">time not announced</span>'
-      : '<span class="num" title="' + esc(r.timeSlotSource || '') + '">' + esc(r.timeSlot) + '</span>';
-    var vs = r.verifyState && r.verifyState !== r.status
-      ? '<div class="vs" title="' + esc(STATE_TITLE[r.verifyState] || '') + '">verify ' + esc(r.verifyState) + '</div>' : '';
-    var em = r.expectedMoveX === null || r.expectedMoveX === undefined
-      ? '<span class="muted" title="' + esc(r.expectedMoveWhy || '') + '">—</span>'
-      : '<span title="' + esc(r.expectedMoveWhy || tip('expectedMove')) + '"><b class="num">' + esc(r.expectedMoveX) + '×</b>'
-        + '<div class="note">n ' + esc(dash(r.expectedMoveN)) + ' · ' + esc(dash(r.expectedMoveBasis)) + '</div></span>';
-    var ql = r.quality === null || r.quality === undefined || r.quality === ''
-      ? '<span class="muted" title="' + esc(r.qualityWhy || '') + '">' + esc(r.qualityWhy || '—') + '</span>'
-      : chip(r.quality, r.qualityWhy || '') + (r.qualityBasis ? '<div class="note">' + esc(r.qualityBasis) + '</div>' : '');
-    return '<tr data-sym="' + esc(r.sym || '') + '">'
-      + '<td><b>' + esc(dash(r.sym)) + '</b>' + info + '</td>'
-      + '<td class="num nw">' + esc(dash(r.resultDate)) + ' <span class="muted">' + esc(r.weekday || '') + '</span>'
-        + (r.reactionSession ? '<div class="note" title="' + esc(def('reactionSession')) + '">reacts ' + esc(r.reactionSession) + '</div>' : '') + '</td>'
-      + '<td>' + time + '</td>'
-      + '<td>' + chip(r.status, def('status')) + (r.movedTo ? ' <span class="note">→ ' + esc(r.movedTo) + '</span>' : '') + vs + '</td>'
-      + '<td>' + em + '</td>'
-      + '<td>' + ql + '</td>'
-      + '<td class="num" title="' + esc(tip('score') || def('score')) + '">' + esc(dash(r.score)) + '</td>'
-      + '<td class="num" title="' + esc(def('sign')) + '">' + esc(dash(r.sign)) + '</td>'
-      + '<td>' + sideHtml(r.side, r.sideWhy) + '</td>'
-      + '<td>' + sourceHtml(r.source) + '</td></tr>';
-  }
+  /* T27 (docs/237): rows are split on the backend's `status` into SIZE ONLY (not reported: expected move size,
+     direction fixed to "± WAIT — direction not measured") and REPORTED (the backend's `quality` label, INFO_ONLY
+     on every row). Row HTML comes from /js/results-watch-view.js (RWView) so node tests the exact strings. */
+  var RV = window.RWView;
+  var rt = 'size', lastBoard = null, isFixture = q().get('fixture') === '1';
   function boardEmpty(html) {
-    $('bWrap').hidden = true;
+    $('bWrapS').hidden = true; $('bWrapR').hidden = true;
     $('bEmpty').innerHTML = html;
     $('bEmpty').hidden = false;
   }
   function headerTips() {
-    [].forEach.call(document.querySelectorAll('#bTable thead th[data-def]'), function (th) {
+    [].forEach.call(document.querySelectorAll('#sTable thead th[data-def], #rTable thead th[data-def]'), function (th) {
       var k = th.getAttribute('data-def'), t = def(k);
+      if (k === 'side') t = 'Direction is not measured yet (quality→direction n < 30, TASKS T21). Size only.';
+      if (k === 'patYoYPct') t = 'PAT growth vs the same quarter one year earlier, as the backend read it from the filed XBRL.';
+      if (k === 'revYoYPct') t = 'Revenue growth vs the same quarter one year earlier, as the backend read it from the filed XBRL.';
       if (k === 'expectedMoveX') t = [t, def('expectedMoveN') ? 'n — ' + def('expectedMoveN') : '', def('expectedMoveBasis') ? 'basis — ' + def('expectedMoveBasis') : ''].filter(Boolean).join('\n\n');
       if (k === 'resultDate' && def('reactionSession')) t = [t, 'reacts — ' + def('reactionSession')].filter(Boolean).join('\n\n');
-      if (k === 'quality' && def('qualityWhy')) t = [t, 'tooltip — ' + def('qualityWhy')].filter(Boolean).join('\n\n');
+      if (k === 'quality') t = [t, 'INFO_ONLY — not a trade signal; the page derives no direction from it.'].filter(Boolean).join('\n\n');
       if (t) th.title = t; else th.removeAttribute('title');
     });
+  }
+  function rtNote(b) {
+    var win = RV.windowText(b), mh = b && b.moveHistory;
+    if (rt === 'rep') {
+      $('rtNote').innerHTML = '<b>Not a trade signal.</b> Classification is the backend’s label from the filed numbers<span class="xs-hide"> (this quarter vs the same quarter a year earlier)</span> — '
+        + 'INFO_ONLY on every row; this page derives no direction from it.';
+    } else {
+      $('rtNote').innerHTML = 'Expected move = <b>size only</b> (× a normal day)<span class="xs-hide">, median of past results reactions</span>'
+        + (win ? ' · window <span class="num">' + esc(win) + '</span>' : '') + (mh && mh.events != null ? '<span class="xs-hide"> · <span class="num">' + esc(mh.events) + '</span> reactions</span>' : '')
+        + ' · direction <b>± WAIT</b> — not measured.';
+    }
+  }
+  function showRt() {
+    var size = rt !== 'rep';
+    $('tSize').setAttribute('aria-selected', size ? 'true' : 'false');
+    $('tRep').setAttribute('aria-selected', size ? 'false' : 'true');
+    $('bToolsS').hidden = !size; $('bToolsR').hidden = size;
+    if (!lastBoard) return;
+    var parts = RV.split(lastBoard.rows), list = size ? parts.sizeOnly : parts.reported;
+    rtNote(lastBoard);
+    $('bWrapS').hidden = true; $('bWrapR').hidden = true;
+    if (!list.length) {
+      $('bEmpty').innerHTML = window.UIKit ? UIKit.empty('no_rows', size ? 'No upcoming or unreported F&O results meeting in this window.' : 'No result has been reported in this window yet.') : '<div class="empty">No rows</div>';
+      $('bEmpty').hidden = false;
+      return;
+    }
+    $('bEmpty').hidden = true; $('bEmpty').innerHTML = '';
+    $(size ? 'bWrapS' : 'bWrapR').hidden = false;
+  }
+  function renderBoardRows(b) {
+    var parts = RV.split(b.rows);
+    $('nSize').textContent = parts.sizeOnly.length;
+    $('nRep').textContent = parts.reported.length;
+    $('sBody').innerHTML = parts.sizeOnly.map(function (r) { return RV.sizeRowHtml(r, b); }).join('');
+    $('rpBody').innerHTML = parts.reported.map(function (r) { return RV.reportedRowHtml(r, b); }).join('');
+    showRt();
   }
   function boardInfo(b) {
     var sm = b.sideMeasurement || null;
@@ -635,11 +670,13 @@
   function enhanceBoard() {
     if (bTableReady || !window.UIKit || !UIKit.table) return;
     bTableReady = true;
-    UIKit.table($('bTable'), {
-      key: 'results-board', sort: 'dom', stick: 1, toolbar: $('bTools'),
-      rowChart: function (tr) { var s = tr.getAttribute('data-sym'); return s ? { symbol: s, tf: 'D' } : null; },
-      card: { title: ['Stock'], score: ['Score'], side: ['Side'], keys: ['Result date', 'Expected move', 'Time'] }
-    }).catch(function () { bTableReady = false; });
+    var rowChart = function (tr) { var s = tr.getAttribute('data-sym'); return s ? { symbol: s, tf: 'D' } : null; };
+    Promise.all([
+      UIKit.table($('sTable'), { key: 'results-size', sort: 'dom', stick: 1, toolbar: $('bToolsS'), rowChart: rowChart,
+        card: { title: ['Stock'], score: ['Score'], side: ['Direction'], keys: ['Result date', 'Expected move', 'Status'] } }),
+      UIKit.table($('rTable'), { key: 'results-reported', sort: 'dom', stick: 1, toolbar: $('bToolsR'), rowChart: rowChart,
+        card: { title: ['Stock'], keys: ['Classification', 'PAT YoY', 'Expected move'] } })
+    ]).catch(function () { bTableReady = false; });
   }
   function boardFrom() { var v = $('bFrom').value; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
   function boardDays() { var n = Number($('bDays').value); return n >= 1 && n <= 10 ? n : 5; }
@@ -648,7 +685,8 @@
     $('bReload').disabled = true;
     boardEmpty(window.UIKit ? UIKit.empty('loading') : '<div class="empty">Loading…</div>');
     var from = boardFrom(), days = boardDays();
-    var url = BASE + '/board?days=' + days + (from ? '&from=' + encodeURIComponent(from) : '');
+    /* ?fixture=1 → the sample board (public/js/fixtures/results-watch.json, the live route's exact shape) with a FIXTURE badge */
+    var url = isFixture ? '/js/fixtures/results-watch.json' : BASE + '/board?days=' + days + (from ? '&from=' + encodeURIComponent(from) : '');
     getJson(url).then(function (r) {
       boardLoaded = true;
       $('bHd').textContent = '';
@@ -668,18 +706,24 @@
       if (!from && b.from) $('bFrom').value = b.from;
       var rows = Array.isArray(b.rows) ? b.rows : [];
       $('bHd').textContent = rows.length + ' row(s) · click a row for the daily chart';
-      if (!rows.length) {
-        boardEmpty(window.UIKit ? UIKit.empty('no_rows', 'No F&O results meeting in this window' + (b.window ? ' (' + dash(b.window.from) + ' → ' + dash(b.window.to) + ')' : '') + '.') : '<div class="empty">No rows</div>');
-        return;
-      }
-      $('bBody').innerHTML = rows.map(boardRow).join('');
-      $('bEmpty').hidden = true; $('bEmpty').innerHTML = '';
-      $('bWrap').hidden = false;
+      lastBoard = b;
+      renderBoardRows(b);
       enhanceBoard();
     }).then(function () { bBusy = false; $('bReload').disabled = false; }, function (e) {
       bBusy = false; $('bReload').disabled = false;
       boardEmpty('<div class="errbox"><b>Render failed</b> — ' + esc(e && e.message || e) + '</div>');
     });
+  }
+  document.querySelector('.rtabs').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-rt]'); if (!t) return;
+    rt = t.getAttribute('data-rt') === 'rep' ? 'rep' : 'size';
+    setParams({ rt: rt === 'rep' ? 'rep' : '' });
+    showRt();
+  });
+  if (q().get('rt') === 'rep') rt = 'rep';
+  if (isFixture) {
+    $('bFix').innerHTML = RV.fixtureBadge() + ' ';
+    $('hdBadges').insertAdjacentHTML('beforeend', ' ' + RV.fixtureBadge());
   }
   (function initBoardControls() {
     var p = q(), d = Number(p.get('days')), f = p.get('from') || '';

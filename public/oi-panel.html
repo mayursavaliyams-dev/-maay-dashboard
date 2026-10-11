@@ -29,7 +29,7 @@
     td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.08);text-align:right;white-space:nowrap}
     td.why{text-align:left;white-space:normal;color:var(--muted);font-size:.74rem;min-width:220px}
     .b{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:5px}
-    .LB{background:var(--green-dim);color:var(--gain)} .SB{background:var(--red-dim);color:var(--loss)} .SC{background:var(--blue-dim);color:var(--blue)} .LU{background:var(--amber-dim);color:var(--warn)} .NC{background:var(--panel);color:var(--muted)}
+    .LB{background:var(--green-dim);color:var(--gain)} .SB{background:var(--red-dim);color:var(--loss)} .SC{background:var(--blue-dim);color:var(--blue)} .LU{background:var(--amber-dim);color:var(--warn-text)} .NC{background:var(--panel);color:var(--muted)}
     .s{display:inline-block;min-width:30px;text-align:center;border-radius:6px;padding:2px 5px;font-weight:800}
     .s-hi{background:var(--green-dim);color:var(--gain)} .s-mid{background:var(--panel);color:var(--text)} .s-lo{background:var(--panel);color:var(--muted)}
     .up{color:var(--gain)} .dn{color:var(--loss)} .mut{color:var(--muted)}
@@ -39,7 +39,7 @@
   </style>
 </head>
 <body  data-workspace="options">
-<main>
+<main data-fit-phone>
   <h1>OI Panel</h1>
   <div class="sub">Open interest of every F&amp;O stock: who is adding and who is leaving. End of day from NSE's own F&amp;O bhavcopy (complete); live during market hours from NSE OI + the bot's 2940 contracts. Research only — no orders.</div>
   <div class="tabs"><div class="tab on" data-v="eod">End of day</div><div class="tab" data-v="live">Live (today)</div><div class="tab" data-v="score">Scorecard</div></div>
@@ -111,5 +111,6 @@
 <script src="/js/table-sort.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

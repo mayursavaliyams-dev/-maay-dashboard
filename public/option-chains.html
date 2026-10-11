@@ -54,7 +54,7 @@
     tbody tr{cursor:pointer}
     tbody tr:hover{background:color-mix(in srgb, var(--blue) 7%, transparent)}
     tr.NOT_SWEPT td,tr.FAILED td{color:var(--muted)}
-    tr.STALE td.age{color:var(--warn);font-weight:900}
+    tr.STALE td.age{color:var(--warn-text);font-weight:900}
     td.sym{font-weight:900;color:var(--text)}
     td.big{background:var(--amber-dim);font-weight:900}
     .fb{color:var(--gain);font-weight:900}
@@ -62,7 +62,7 @@
     .chip.fb{border-color:color-mix(in srgb, var(--green) 35%, transparent)}
     .tag{font-size:.68rem;font-weight:900;margin-left:5px;border-radius:4px;padding:0 4px}
     .ban{color:var(--loss);background:color-mix(in srgb, var(--red) 12%, transparent)}
-    .mt{color:var(--warn);background:var(--amber-dim)}
+    .mt{color:var(--warn-text);background:var(--amber-dim)}
     .up{color:var(--gain)}.dn{color:var(--loss)}.mu{color:var(--muted)}
     .legend{color:var(--muted);font-size:.8rem;line-height:1.6;padding:9px 11px}
     .legend b{color:var(--text)}
@@ -101,7 +101,7 @@
     .nhd .mu{font-size:.74rem;line-height:1.45;margin-top:3px}
     .nsrc{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
     .nsrc span{font-size:.68rem;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
-    .nsrc span.bad{color:var(--warn);border-color:color-mix(in srgb, var(--amber) 35%, transparent)}
+    .nsrc span.bad{color:var(--warn-text);border-color:color-mix(in srgb, var(--amber) 35%, transparent)}
     .ni{padding:8px 11px;border-bottom:1px solid var(--line);font-size:.8rem;line-height:1.4}
     .ni .t{font-weight:800;color:var(--text)}
     .ni a{color:var(--blue);text-decoration:none}
@@ -110,7 +110,7 @@
     .b-off{color:var(--gain);background:color-mix(in srgb, var(--green) 13%, transparent)}
     .b-med{color:var(--text);background:var(--panel2)}
     .b-bad{color:var(--loss);background:color-mix(in srgb, var(--red) 14%, transparent)}
-    .b-bef{color:var(--warn);background:color-mix(in srgb, var(--amber) 13%, transparent)}
+    .b-bef{color:var(--warn-text);background:color-mix(in srgb, var(--amber) 13%, transparent)}
     .b-aft{color:var(--muted);background:rgba(170,181,196,.12)}
     .vote{float:right;display:inline-flex;gap:3px;margin-left:6px}
     .vote button{padding:0 5px;font-size:.72rem;line-height:1.5;border-radius:5px}
@@ -655,7 +655,7 @@
       `<span class="chip"><b>${esc(DATA.marketOpen ? w.chips.marketOpen : w.chips.marketClosed)}</b></span>`,
       `<span class="chip fb">${esc(w.flowChip(((DATA.flowCounts || {}).ce || {}).ONLY_BUYERS || 0, ((DATA.flowCounts || {}).pe || {}).ONLY_BUYERS || 0))}</span>`,
       DATA.meetingsKnown === false || DATA.meetingsError
-        ? `<span class="chip" style="color:var(--warn)" title="${esc(DATA.meetingsError || DATA.meetingsNote || '')}">${esc(w.chips.meetingsNo)}</span>`
+        ? `<span class="chip" style="color:var(--warn-text)" title="${esc(DATA.meetingsError || DATA.meetingsNote || '')}">${esc(w.chips.meetingsNo)}</span>`
         : `<span class="chip">${esc(w.chips.meetingsOk)}</span>`,
     ].join('');
     $('sub').textContent = w.sub({ total: DATA.total, roundMin: roundMin ?? '—', median: DATA.medianAgeMin });

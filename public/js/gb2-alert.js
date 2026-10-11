@@ -6,10 +6,24 @@
    phone alert: Telegram was removed from the bot on 2026-09-14 at the owner's
    request. */
 (function () {
+  /* agCatch (PERF-DEBT T23): no catch in this file is silent. agCatch(tag, e) counts the failure in
+     window.agCatch.counts and console.warns it (first time, then at most once per 10 min per tag: the
+     server.js _noteCatch pattern). agCatch(tag, e, why) counts it WITHOUT a console line, only for a
+     failure that is expected and harmless; `why` says so in code and is kept with the count. */
+  var agCatch = window.agCatch || (function () {
+    var f = function (tag, e, why) {
+      var r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000) && typeof console !== 'undefined') {
+        r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')');
+      }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
   if (window.GB2Alert) return;
   var KEY = 'gb2.alert', MIN = 8, REPEAT_MS = 5 * 60 * 1000, ctx = null, timer = null, buttons = [];
   function get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
-  function set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { agCatch('gb2-alert.store', e); } }
   function on() { return get(KEY) === '1'; }
   function beep() {
     try {
@@ -22,7 +36,7 @@
         g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d + 0.2);
         o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.21);
       });
-    } catch (_) {}
+    } catch (e) { agCatch('gb2-alert.beep', e); }
   }
   function paint() {
     buttons.forEach(function (b) { b.textContent = on() ? '🔔 Alert ચાલુ' : '🔕 Alert બંધ'; b.classList.toggle('on', on()); });
@@ -41,7 +55,7 @@
         set('gb2.last.' + n, k + '@' + Date.now());
         beep();
         var body = 'BUY ' + b.strike + ' ' + b.side + ' @ ' + b.ask + ' · score ' + b.score + '/10 · ' + (b.why || []).slice(0, 3).join(' · ');
-        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('⚡ ' + n + ' ' + v.bias, { body: body, tag: 'gb2-' + n }); } catch (_) {}
+        try { if ('Notification' in window && Notification.permission === 'granted') new Notification('⚡ ' + n + ' ' + v.bias, { body: body, tag: 'gb2-' + n }); } catch (e) { agCatch('gb2-alert.desktop', e); }
         var t0 = document.title; document.title = '⚡ ' + n + ' ' + b.score + '/10'; setTimeout(function () { document.title = t0; }, 15000);
         window.dispatchEvent(new CustomEvent('gb2-alert', { detail: { inst: n, pick: b, bias: v.bias } }));
       });
@@ -51,7 +65,7 @@
     set(KEY, on() ? '0' : '1');
     if (on()) {
       beep();                                             // unlocks audio on this click
-      try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (_) {}
+      try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { agCatch('gb2-alert.permission', e); }
       check();
     }
     paint();

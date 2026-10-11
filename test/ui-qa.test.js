@@ -44,7 +44,7 @@ ok(cards.every((c) => new RegExp('id="' + c + '"').test(home)), 'home has the ni
 const goLinks = [...home.matchAll(/<a class="go" href="([^"]+)"/g)].map((m) => m[1].split('?')[0].replace(/^\//, ''));
 ok(goLinks.length >= 10 && goLinks.every((f) => fs.existsSync(path.join(PUB, f))), `every home card links to a page that exists (${goLinks.length} links)`);
 const homeApis = [...new Set([...strip(inline(home).join('\n')).matchAll(/'\/api\/([a-z0-9\-/]+)/g)].map((m) => m[1].replace(/\/$/, '')))];
-const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream', 'outlook/latest'];
+const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream', 'outlook/latest', 'boot-reasons'];  // boot-reasons: T59 (S1 T36, boot-reasons.js)
 const unknown = homeApis.filter((u) => !allowed.some((a) => u === a || u.indexOf(a + '/') === 0 || u.indexOf(a + '?') === 0 || u === a.split('/')[0]));
 ok(unknown.length === 0, `home reads only existing endpoints (${homeApis.join(', ')})${unknown.length ? ' — unexpected: ' + unknown.join(', ') : ''}`);
 ok(/badge\('info_only'/.test(home) && /docs\/218/.test(home), 'top signals carry INFO_ONLY with the Phase-4 reason (docs/218)');
@@ -155,7 +155,7 @@ ok(/a\.soundMuted \? '🔕 '/.test(alerts) && /!a\.soundMuted && a\.sound/.test(
   ok(/disabled data-locked="1" title="Risk alerts cannot be disabled"/.test(T.enabledCell(rule('r'))) && !/disabled/.test(T.enabledCell(rule('a'))) && /disabled/.test(T.soundCell(rule('a'))), 'alerts (no API): Enabled of a P3 type is a locked checkbox; Sound is disabled for every type');
   T.setMute({ ok: true, types: [{ type: 'a', sound: false, enabled: true, lockedEnabled: false }, { type: 'r', sound: true, enabled: true, lockedEnabled: true, lockReason: 'P3 always on' }, { type: 'h', sound: true, enabled: true, lockedEnabled: false }] });
   ok(!/disabled/.test(T.soundCell(rule('a'))) && !/ checked/.test(T.soundCell(rule('a'))) && /data-mute="enabled"[^>]*disabled data-locked="1" title="P3 always on"/.test(T.enabledCell(rule('r'))), 'alerts (API live): Sound is live and mirrors the API; a lockedEnabled type uses its lockReason as the tooltip');
-  ok(/critical alerts always on/.test(T.enabledCell(rule('h'))), 'alerts (API live): a P5 type says "critical alerts always on" (the lock is per alert)');
+  ok(/critical P5 alerts are always delivered/.test(T.enabledCell(rule('h'))), 'alerts (API live): a P5 type says "critical P5 alerts are always delivered" (the lock is per alert; T58 wording)');
 }
 
 // ── Step 10: accessibility floor ────────────────────────────────────────────

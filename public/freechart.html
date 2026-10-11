@@ -22,9 +22,12 @@
   .note b{ color:#9fb0c8; }
   @media (min-width:1900px){ html{ font-size:20px; } }
 </style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only (this page does not load app.css). */
+  @media (max-width:600px){ button,a.btn{min-height:32px;min-width:32px} }
+</style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" data-fit-phone>
   <div class="topbar"><div class="brand">🚀 ANTIGRAVITY PRO</div></div>
 
   <div class="bar">
@@ -64,5 +67,6 @@
   </div>
 </div>
 <script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@
   td strong{ color:var(--text); }
   blockquote{ margin:.8em 0; padding:10px 14px; border-left:3px solid var(--amber);
               background:color-mix(in srgb, var(--amber) 7%, transparent); border-radius:0 8px 8px 0; }
-  blockquote p{ margin:0; color:#f0e0b0; }
+  blockquote p{ margin:0; color:var(--warn-soft); }
   hr{ border:0; border-top:1px solid var(--border); margin:1.6em 0; }
   a{ color:var(--blue); }
   .load{ color:var(--muted); padding:40px 0; text-align:center; }
@@ -81,6 +81,9 @@
     hr { border-top:1px solid #ddd; }
     a { color:#0645ad !important; text-decoration:none; }
   }
+</style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .topbar{flex-wrap:wrap} }
 </style>
 </head>
 <body>

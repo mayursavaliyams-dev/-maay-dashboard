@@ -36,7 +36,7 @@
     details summary{cursor:pointer;color:var(--blue);font-size:.74rem}
     a{color:var(--blue)}
     .tabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
-    .tabs button.on{background:#1d4ed8;border-color:#60a5fa}
+    .tabs button.on{background:#1d4ed8;border-color:#60a5fa;color:var(--on-accent)}
     .hide{display:none}
     tr.above td{background:rgba(34,197,94,.07)} tr.below td{background:rgba(255,77,109,.06)}
     .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
@@ -47,7 +47,7 @@
   </style>
 </head>
 <body >
-<main>
+<main data-fit-phone>
   <div class="tabs"><button data-tab="stock" class="on">Stock ORB</button><button data-tab="oo">Option ORB (1260)</button><button data-tab="st">ORB + EMA + ST (2X)</button><button data-tab="ex">EMA Cross 5m</button><button data-tab="x9">EMA 9×21 Cross</button><button data-tab="bt">BTST 15:05</button><button data-tab="gm">Global Market</button><span class="note" id="hl_bar" style="margin-left:auto"></span></div>
   <section id="tab-stock">
   <div class="top">
@@ -680,5 +680,6 @@
   setInterval(() => { if (tab !== 'x9' || document.hidden) loadX9(); }, 5000); loadX9(); if (tab !== 'ex') loadEX(); loadHL(); show(tab);
 })();
 </script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

@@ -14,7 +14,13 @@
   Every number in a scene is traced to a dataRef field (a stored file value or a verbatim doc quote);
   tapping a scene shows that evidence. Missing data is listed in omitted[] — never filled in here.
   The controls are mirrored in the URL (?type=&day=&sym=&fact=&lang=) so a script can be deep-linked.
-  Until S1 mounts reels.mount.js the API answers 404 and this page says so; it never shows sample data.
+  PLAYER (T28, docs/238-REELS-PLAYER.md): a 9:16 stage plays the script scene by scene (play/pause, prev/next,
+  progress bar, keys Space / ← / → / Home / End); the scene list beside it jumps and highlights the current scene.
+  A scene with a data series (scenes[].visual.kind = 'barRace' — scene 3 of the day recap) is an animated bar race
+  with labels, values ("—" for null) and a source / as-of line. T50: the live API sends visual.barRace on the
+  day-recap movers scenes (T34, docs/225 §12) — every frame is played, sorted by date. Only a scene whose visual
+  is MISSING falls back to ONE frame built from its own dataRef values (said on the stage). Logic: /js/reels-player.js.
+  FIXTURE: /js/fixtures/reel-script.json is used ONLY when the API answers 404 (or with ?fixture=1), always badged.
 -->
 <style>
   *{ box-sizing:border-box; }
@@ -33,6 +39,7 @@
          color:var(--text); border-radius:8px; padding:6px 12px; font-size:var(--fs-sm); font-weight:700; }
   .disc .ic{ color:var(--warn-text); }
 
+  .ctlbox > summary{ display:none; }
   .ctl{ display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
   .fld{ display:flex; flex-direction:column; gap:2px; font-size:var(--fs-xs); color:var(--muted); min-width:0; }
   .fld select,.fld input{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px;
@@ -103,12 +110,68 @@
   .empty b{ color:var(--text); }
   .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
 
+  /* ── T28 player: 9:16 stage | scene list | evidence; each column scrolls inside the fitted region ── */
+  .main{ grid-template-columns:auto minmax(0,1.25fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); align-items:stretch; }
+  .main > .card{ overflow:auto; min-height:0; }
+  .main > .ev{ position:static; }
+  .pl{ padding:8px; display:flex; flex-direction:column; gap:6px; align-items:center; overflow:hidden !important; }
+  .stage{ position:relative; width:270px; height:480px; border-radius:14px; overflow:hidden; background:var(--panel2);
+          border:1px solid var(--border2); display:flex; flex-direction:column; padding:.7em .8em .5em; gap:.45em; font-size:15px; flex:none; }
+  .stage:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .prog{ display:flex; gap:3px; flex:none; cursor:pointer; padding:3px 0; }
+  .prog .seg-p{ flex:1 1 0; height:4px; border-radius:2px; background:var(--border2); overflow:hidden; min-width:3px; }
+  .prog .seg-p i{ display:block; height:100%; width:0; background:var(--blue); }
+  .st-top{ display:flex; align-items:center; gap:.4em; font-size:.72em; color:var(--muted); flex:none; flex-wrap:wrap; }
+  .st-top b{ color:var(--text); }
+  .st-body.race{ justify-content:flex-start; }
+  .st-body.race + .st-vo{ max-height:4.3em; }
+  /* a small stage (phone): the race keeps its rows; the repeated caption and the long title step aside */
+  .stage.tiny .st-body.race + .st-vo,.stage.tiny .rr-ttl{ display:none; }
+  .stage.tiny .st-body.race .st-on.sm{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .st-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:.5em; overflow:hidden; }
+  .st-on{ font-weight:800; font-size:1.32em; line-height:1.3; overflow-wrap:anywhere; text-align:center; }
+  .st-on.sm{ font-size:.9em; text-align:left; }
+  .st-vo{ flex:none; font-size:.74em; line-height:1.4; color:var(--text-2); background:var(--panel); border-radius:8px; padding:.4em .6em;
+          max-height:6.2em; overflow:hidden; overflow-wrap:anywhere; }
+  .st-disc{ flex:none; font-size:.64em; font-weight:700; color:var(--warn-text); text-align:center; border-top:1px solid var(--border2); padding-top:.35em; }
+  .st-fix{ position:absolute; top:2.1em; right:.8em; }
+  .pctl{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; flex:none; }
+  .pctl .btn{ min-width:44px; min-height:40px; padding:4px 10px; }
+  .pctl .tm{ font-size:var(--fs-xs); color:var(--muted); min-width:7.5em; text-align:center; }
+  .keys{ font-size:var(--fs-xs); color:var(--muted); text-align:center; flex:none; }
+  .sc.cur{ border-color:var(--blue); box-shadow:inset 3px 0 0 var(--blue); }
+  .sc .nowtag{ font-size:var(--fs-xs); font-weight:800; color:var(--info-text); }
+  /* bar race */
+  .rr-hd{ display:flex; flex-direction:column; gap:.15em; }
+  .rr-ttl{ font-size:.7em; color:var(--muted); line-height:1.3; }
+  .rr-frame{ font-size:.78em; font-weight:800; }
+  .rr-track{ position:relative; font-size:.8em; }
+  .rr-row{ position:absolute; left:0; right:0; top:0; height:1.8em; display:grid; grid-template-columns:5.6em minmax(0,1fr) 3.9em; align-items:center;
+           gap:.3em; transition:transform .45s ease, opacity .3s; }
+  .rr-lb{ font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rr-bar{ position:relative; height:1.1em; }
+  .rr-bar::before{ content:""; position:absolute; top:-.25em; bottom:-.25em; left:var(--z,0%); width:1px; background:var(--border2); }
+  .rr-bar i{ position:absolute; top:0; bottom:0; border-radius:3px; transition:left .45s ease, width .45s ease; }
+  .rr-bar i.pos{ background:var(--up-text); } .rr-bar i.neg{ background:var(--down-text); } .rr-bar i.nul{ background:transparent; }
+  .rr-v{ text-align:right; font-weight:700; }
+  .rr-src{ font-size:.6em; color:var(--muted); line-height:1.35; overflow-wrap:anywhere; }
+  .rr-note{ font-size:.62em; color:var(--warn-text); font-weight:700; }
+  @media (prefers-reduced-motion: reduce){
+    .rr-row,.rr-bar i,.prog .seg-p i{ transition:none !important; animation:none !important; }
+  }
+
   @media (max-width:900px){
-    .main{ grid-template-columns:minmax(0,1fr); }
+    .main{ grid-template-columns:minmax(0,1fr); grid-template-rows:none; align-items:start; }
+    .main > .card{ overflow:visible; }
+    .pl{ overflow:visible !important; }
     .ev{ display:none; }
     .inl{ display:flex; margin-top:4px; border-color:var(--blue); }
   }
   @media (max-width:600px){
+    .ctlbox > summary{ display:inline-flex; align-items:center; min-height:40px; list-style:none; }
+    .ctlbox[open] > summary{ margin-bottom:6px; }
+    .hd .sub,.keys,.fixwhy{ display:none; }
+    .disc{ padding:4px 10px; font-size:var(--fs-xs); }
     .wrap{ padding:8px 12px; }
     .fld{ flex:1 1 140px; }
     .fld select,.fld input,.btn{ min-height:44px; }
@@ -119,6 +182,17 @@
   /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there (tokens.css). */
   @media (min-width:1900px){ html{ font-size:18px; } }
   @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+<style>/* T31 (2026-10-11, docs/233): on a short desktop window (1366x768) the 9:16 stage was 207x368 — the rows
+   above the player ate the height. There, the options and the status line share one row and the keyboard hint
+   (also in the stage aria-label) steps aside, so the stage gets that height. Wide + short windows only. */
+  @media (min-width:901px) and (max-height:860px){
+    .wrap{ flex-direction:row; flex-wrap:wrap; align-items:center; }
+    .wrap > *{ flex:0 0 100%; min-width:0; }
+    .wrap > .ctlbox{ flex:0 0 auto; }
+    .wrap > .status{ flex:1 1 240px; }
+    #pl .keys{ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -131,6 +205,7 @@
 
   <div class="disc" role="note" aria-live="polite"><span class="ic" aria-hidden="true">⚠</span><span id="discTxt">For information only, not investment advice.</span></div>
 
+  <details class="ctlbox" id="ctlBox" open><summary class="btn">Script options</summary>
   <form class="ctl" id="ctl" autocomplete="off">
     <label class="fld">Type<select id="fType" name="type" aria-label="Script type"><option value="">—</option></select></label>
     <label class="fld" id="wFact">Fact<select id="fFact" name="fact" aria-label="Honest fact"><option value="">—</option></select></label>
@@ -143,12 +218,30 @@
     <button class="btn" id="bCopy" type="button" disabled>Copy script</button>
     <span class="copymsg" id="copyMsg" role="status" aria-live="polite"></span>
   </form>
+  </details>
 
   <div class="status" id="status"></div>
 
   <div class="main" data-fit id="main">
+    <section class="card pl" id="pl" aria-label="Reel player">
+      <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="reel player" aria-label="Reel player — Space plays or pauses, arrows change scene">
+        <div class="prog" id="prog" title="Click to jump" aria-hidden="true"></div>
+        <div class="st-top" id="stTop"><span>no script yet</span></div>
+        <span class="st-fix" id="stFix"></span>
+        <div class="st-body" id="stBody" aria-live="polite"><div class="st-on muted">Loading…</div></div>
+        <div class="st-vo" id="stVo" hidden></div>
+        <div class="st-disc" id="stDisc">For information only, not investment advice.</div>
+      </div>
+      <div class="pctl">
+        <button class="btn" type="button" id="pPrev" data-rp="prev" aria-label="Previous scene (←)" disabled>⏮</button>
+        <button class="btn pri" type="button" id="pPlay" data-rp="toggle" aria-label="Play (Space)" disabled>▶</button>
+        <button class="btn" type="button" id="pNext" data-rp="next" aria-label="Next scene (→)" disabled>⏭</button>
+        <span class="tm num" id="pTime">— / — s</span>
+      </div>
+      <div class="keys">Space play/pause · ← → scene · Home / End</div>
+    </section>
     <section class="card col" aria-label="Scenes">
-      <h2 id="tlHd">Scenes — tap one to see its evidence</h2>
+      <h2 id="tlHd">Scenes — tap one to play it and see its evidence</h2>
       <div id="tlBody"><div class="empty">Loading…</div></div>
     </section>
     <aside class="card col ev" aria-label="Evidence for the selected scene">
@@ -161,6 +254,7 @@
 
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/reels-player.js?v=20261011b"></script>
 <script>
 (function () {
   'use strict';
@@ -171,6 +265,11 @@
   var FIXED_DISC = 'For information only, not investment advice.';
   var TYPES_URL = '/api/reels/types', SCRIPT_URL = '/api/reels/script';
 
+  var RP = window.ReelsPlayer;
+  var FIX_URL = '/js/fixtures/reel-script.json';
+  var FORCE_FIX = new URLSearchParams(location.search).get('fixture') === '1';
+  var FIX = null;            // the fixture body when in use (only on API 404 or ?fixture=1) — always badged
+  var FIX_BADGE = '<span class="uik-badge uik-b-warn" data-badge="fixture" title="Sample script from /js/fixtures/reel-script.json — not live">FIXTURE</span>';
   var types = null;          // /api/reels/types body
   var script = null;         // last ok script body
   var variant = 'gu';        // which variant is on screen when lang=both
@@ -236,10 +335,39 @@
   function loadTypes() {
     $('tlBody').innerHTML = '<div class="empty">Loading…</div>';
     $('status').innerHTML = '';
+    if (FORCE_FIX) return loadFixture('?fixture=1 in the URL');
     return getJson(TYPES_URL).then(function (r) {
+      if (r.state === 'notmounted' && RP.useFixture(r.status)) return loadFixture(TYPES_URL + ' answered 404');
       if (r.state === 'notmounted') { types = null; $('tlBody').innerHTML = notMountedHtml(r); setControls(false); return; }
       if (r.state !== 'ok' || !r.body || !r.body.ok) { types = null; $('tlBody').innerHTML = errorHtml(r.state === 'ok' ? { status: r.status, msg: r.body && r.body.error } : r, 'Loading the script types'); setControls(false); return; }
-      types = r.body;
+      applyTypes(r.body);
+      setControls(true);
+      syncVisibility();
+      loadScript();
+    });
+  }
+  /* FIXTURE: only when the API answers 404 (or ?fixture=1). One stored script; the controls are locked and the
+     page says FIXTURE in the header, the status line and on the stage. */
+  function loadFixture(why) {
+    return fetch(FIX_URL, { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; }).then(function (j) {
+      if (!j || !j.script) { $('tlBody').innerHTML = notMountedHtml({ url: SCRIPT_URL, status: 404 }); setControls(false); return; }
+      FIX = j; FIX.why = why;
+      if (j.types && j.types.ok) applyTypes(j.types);
+      if (j.script.type) $('fType').value = j.script.type;
+      if (j.script.lang) $('fLang').value = j.script.lang;
+      if (j.script.day) $('fDay').value = j.script.day;
+      syncVisibility();
+      setControls(false);
+      $('hdBadges').innerHTML += ' ' + FIX_BADGE;
+      script = j.script; selected = null;
+      variant = script.variants ? Object.keys(script.variants)[0] : script.lang;
+      if (script.disclaimer) $('discTxt').textContent = script.disclaimer;
+      $('bCopy').disabled = false;
+      render();
+    });
+  }
+  function applyTypes(body) {
+      types = body;
       if (types.disclaimer) $('discTxt').textContent = types.disclaimer;
       $('fType').innerHTML = (types.types || []).map(function (t) { return opt(t.id, t.en + (t.phase ? ' (' + t.phase + ')' : '')); }).join('');
       $('fFact').innerHTML = (types.facts || []).map(function (f) { return opt(f.id, f.en); }).join('');
@@ -255,10 +383,6 @@
       if (u.get('sym')) $('fSym').value = u.get('sym').toUpperCase();
       if (u.get('day')) $('fDay').value = u.get('day');
       if (u.get('lang')) $('fLang').value = u.get('lang');
-      setControls(true);
-      syncVisibility();
-      loadScript();
-    });
   }
   function setControls(on) {
     ['fType', 'fFact', 'fSym', 'fDay', 'fLang', 'bLoad'].forEach(function (id) { $(id).disabled = !on; });
@@ -283,6 +407,8 @@
     getJson(SCRIPT_URL + '?' + u.toString()).then(function (r) {
       $('bLoad').disabled = false;
       script = null; selected = null; $('bCopy').disabled = true;
+      if (r.state === 'notmounted' && RP.useFixture(r.status)) { loadFixture(SCRIPT_URL + ' answered 404'); return; }
+      if (r.state !== 'ok') clearPlayer();
       if (r.state === 'notmounted') { $('status').innerHTML = ''; $('tlBody').innerHTML = notMountedHtml(r); return; }
       if (r.state === 'error') {
         $('status').innerHTML = '';
@@ -293,6 +419,7 @@
       var b = r.body || {};
       if (b.disclaimer) $('discTxt').textContent = b.disclaimer;
       if (!b.ok) {
+        clearPlayer();
         $('status').innerHTML = '';
         $('tlBody').innerHTML = '<div class="warnbox"><b>No script</b> — ' + esc(b.error || 'the API returned ok:false') + '</div>' + omitHtml(b.omitted || []);
         return;
@@ -325,8 +452,10 @@
       $('status').innerHTML = s.join(' ');
       $('tlBody').innerHTML = '<div class="warnbox"><b>No script in this language</b> — ' + esc(v.error || 'the API returned ok:false') + '</div>' + omitHtml(v.omitted || []);
       $('evBody').innerHTML = '<div class="empty">—</div>';
+      clearPlayer();
       return;
     }
+    if (FIX) s.push(FIX_BADGE + ' <span class="muted fixwhy">' + esc(FIX.why) + ' — showing the stored sample script, not live</span>');
     s.push('<span class="ttl"' + (v.lang === 'gu' ? ' lang="gu"' : '') + '>' + esc(dash(v.title)) + '</span>');
     if (script.variants) {
       s.push('<span class="seg" role="group" aria-label="Variant">' + Object.keys(script.variants).map(function (k) {
@@ -348,7 +477,8 @@
     else h += '<ol class="tl">' + v.scenes.map(function (sc, i) {
       var gu = v.lang === 'gu' ? ' lang="gu"' : '';
       var kind = sc.dataRef && sc.dataRef.kind;
-      return '<li><button class="sc" type="button" data-i="' + i + '" aria-expanded="' + (selected === i) + '">'
+      var isCur = P && P.idx === i;
+      return '<li><button class="sc' + (isCur ? ' cur' : '') + '" type="button" data-i="' + i + '" aria-expanded="' + (selected === i) + '"' + (isCur ? ' aria-current="true"' : '') + '>'
         + '<span class="tm"><b class="num">' + esc(dash(sc.t)) + '–' + esc(sc.t + sc.dur) + ' s</b><span class="num">' + esc(dash(sc.dur)) + ' s</span>'
         + '<span class="durbar" aria-hidden="true" title="position in the reel"><i style="margin-left:' + Math.max(0, Math.min(100, sc.t / total * 100)).toFixed(1) + '%;width:' + Math.max(2, Math.min(100, sc.dur / total * 100)).toFixed(1) + '%"></i></span></span>'
         + '<span class="bd"><span class="id">' + esc(sc.id) + (kind ? ' <span class="kind ' + esc(kind) + '">' + esc(kind) + '</span>' : '') + '</span>'
@@ -360,7 +490,128 @@
     }).join('') + '</ol>';
     $('tlBody').innerHTML = h;
     $('evBody').innerHTML = selected === null || !v.scenes[selected] ? '<div class="empty">Tap a scene to see where each of its numbers comes from.</div>' : evidenceHtml(v.scenes[selected]);
+    if (PV !== v) buildPlayer(v);
   }
+
+  /* ── T28 player (logic in /js/reels-player.js) ── */
+  var P = null, PV = null, raf = 0, race = null, raceIdx = -1, shownIdx = -1;
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function clearPlayer() {
+    if (P) P.pause();
+    P = null; PV = null; race = null; raceIdx = -1; shownIdx = -1;
+    $('prog').innerHTML = ''; $('stTop').innerHTML = '<span>no script</span>'; $('stFix').innerHTML = FIX ? FIX_BADGE : '';
+    $('stBody').innerHTML = '<div class="st-on muted">—</div>'; $('stVo').hidden = true; $('pTime').textContent = '— / — s';
+    ['pPrev', 'pPlay', 'pNext'].forEach(function (id) { $(id).disabled = true; });
+  }
+  function buildPlayer(v) {
+    clearPlayer();
+    PV = v;
+    if (!v || !v.scenes || !v.scenes.length) return;
+    var tl = RP.timeline(v.scenes);
+    P = new RP.Player(tl, { onChange: onPlayer });
+    $('prog').innerHTML = tl.scenes.map(function (s) { return '<span class="seg-p" style="flex-grow:' + s.dur + '"><i></i></span>'; }).join('');
+    ['pPrev', 'pPlay', 'pNext'].forEach(function (id) { $(id).disabled = false; });
+    if (v.disclaimer || script.disclaimer) $('stDisc').textContent = v.disclaimer || script.disclaimer;
+    drawScene(0); drawProgress();
+    if (!REDUCED && !document.hidden) P.play();    /* reduced motion: wait for the viewer to press play */
+  }
+  function loop() {
+    raf = 0;
+    if (!P || !P.playing) return;
+    P.tick();                      /* onPlayer schedules the next frame (once) while playing */
+  }
+  function onPlayer(p, why) {
+    if (p !== P) return;
+    if (p.idx !== shownIdx) { drawScene(p.idx); highlight(); }
+    drawProgress();
+    var pl = $('pPlay');
+    pl.textContent = p.playing ? '⏸' : (p.ended ? '↻' : '▶');
+    pl.setAttribute('aria-label', p.playing ? 'Pause (Space)' : p.ended ? 'Replay (Space)' : 'Play (Space)');
+    if (p.playing && !raf) raf = requestAnimationFrame(loop);
+  }
+  function drawProgress() {
+    if (!P) return;
+    var segs = $('prog').children;
+    for (var i = 0; i < segs.length; i++) segs[i].firstChild.style.width = (RP.sceneProgress(P.tl, i, P.sec) * 100).toFixed(1) + '%';
+    $('pTime').textContent = P.sec.toFixed(1) + ' / ' + P.tl.total + ' s';
+    if (race && race.v.frames.length > 1) race.show(RP.frameAt(race.v.frames.length, RP.sceneProgress(P.tl, P.idx, P.sec)));
+  }
+  function drawScene(i) {
+    var v = PV, sc = v && v.scenes[i]; shownIdx = i;
+    if (!sc) return;
+    var ts = P.tl.scenes[i], gu = v.lang === 'gu' ? ' lang="gu"' : '';
+    $('stTop').innerHTML = '<b class="num">' + (i + 1) + ' / ' + v.scenes.length + '</b><span>' + esc(sc.id) + '</span>'
+      + '<span class="num">' + esc(ts.dur) + ' s' + (ts.durGuessed ? ' (dur missing — ' + RP.DEFAULT_DUR + ' s shown)' : '') + '</span>' + (FIX ? FIX_BADGE : '');
+    $('stFix').innerHTML = '';
+    var rc = RP.raceOf(sc);
+    race = null;
+    $('stBody').classList.toggle('race', !!(rc && rc.visual));
+    if (rc && !rc.visual) {          /* visual sent but not drawable: text only + the reason; never the dataRef fallback */
+      $('stBody').innerHTML = '<div class="st-on"' + gu + '>' + esc(dash(sc.onScreenText)) + '</div><div class="rr-note">' + esc(rc.bad) + '</div>';
+    } else if (rc) {
+      $('stBody').innerHTML = '<div class="st-on sm"' + gu + '>' + esc(dash(sc.onScreenText)) + '</div><div id="stRace"></div>'
+        + (rc.derived ? '<div class="rr-note">1 frame — this scene\'s own dataRef values; this scene has no visual series</div>' : '');
+      race = new RP.Race($('stRace'), rc.visual);
+      race.show(rc.visual.frames.length > 1 ? RP.frameAt(rc.visual.frames.length, RP.sceneProgress(P.tl, i, P.sec)) : 0);
+    } else {
+      $('stBody').innerHTML = '<div class="st-on"' + gu + '>' + esc(dash(sc.onScreenText)) + '</div>';
+    }
+    var vo = $('stVo'); vo.hidden = !sc.voiceover; vo.innerHTML = '<span' + gu + '>' + esc(dash(sc.voiceover)) + '</span>';
+  }
+  function highlight() {
+    var list = document.querySelectorAll('#tlBody .sc');
+    for (var k = 0; k < list.length; k++) {
+      var on = P && Number(list[k].getAttribute('data-i')) === P.idx;
+      list[k].classList.toggle('cur', on);
+      if (on) list[k].setAttribute('aria-current', 'true'); else list[k].removeAttribute('aria-current');
+      if (on) keepInView(list[k]);
+    }
+  }
+  function keepInView(el) {           /* scroll only the scene column (or the fitted region on a phone), never the page */
+    var box = el.closest('.card.col'); if (!box || box.scrollHeight <= box.clientHeight + 1) return;
+    var r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.top < b.top + 30) box.scrollTop -= (b.top + 30 - r.top);
+    else if (r.bottom > b.bottom) box.scrollTop += (r.bottom - b.bottom + 6);
+  }
+  /* stage size: 9:16 in the space the fitted region has (fit.js sets its max-height) */
+  function sizeStage() {
+    var main = $('main'), st = $('stage'), pl = $('pl');
+    var cap = parseFloat(main.style.maxHeight) || Math.max(320, window.innerHeight - main.getBoundingClientRect().top - 40);
+    var wide = window.innerWidth > 900;
+    main.style.height = wide ? cap + 'px' : '';
+    var chrome = pl.querySelector('.pctl').offsetHeight + pl.querySelector('.keys').offsetHeight + 30;
+    var h = wide ? cap - chrome : Math.min(cap - chrome, 640);
+    var w = h * 9 / 16;
+    var maxW = wide ? Math.max(200, window.innerWidth * 0.3) : pl.clientWidth - 22;
+    if (w > maxW) { w = maxW; h = w * 16 / 9; }
+    h = Math.max(260, Math.floor(h)); w = Math.floor(h * 9 / 16);
+    st.style.height = h + 'px'; st.style.width = w + 'px';
+    st.classList.toggle('tiny', w < 230);
+    st.style.fontSize = Math.max(11, Math.min(18, w / 17)).toFixed(1) + 'px';
+  }
+  var sizeT = 0;
+  function sizeSoon() { cancelAnimationFrame(sizeT); sizeT = requestAnimationFrame(sizeStage); }
+  if (window.innerWidth <= 600) $('ctlBox').removeAttribute('open');
+  $('ctlBox').addEventListener('toggle', sizeSoon);
+  window.addEventListener('resize', sizeSoon);
+  if (window.MutationObserver) new MutationObserver(sizeSoon).observe($('main'), { attributes: true, attributeFilter: ['style'] });
+  sizeSoon();
+
+  $('pl').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-rp]') : null;
+    if (b && P) { RP.runAction(P, b.getAttribute('data-rp')); return; }
+    var seg = e.target.closest ? e.target.closest('.seg-p') : null;
+    if (seg && P) {
+      var segs = Array.prototype.slice.call($('prog').children), k = segs.indexOf(seg), r = seg.getBoundingClientRect();
+      var s = P.tl.scenes[k]; if (s) P.seek(s.start + Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width)) * s.dur);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!P) return;
+    var a = RP.keyAction(e);
+    if (a && RP.runAction(P, a)) e.preventDefault();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && P && P.playing) P.pause(); });
   function srcHtml(src) {
     var s = String(src || '');
     var m = /^api:(\/api\/\S+)$/.exec(s);
@@ -456,6 +707,7 @@
     if (sc) {
       var i = Number(sc.getAttribute('data-i'));
       selected = selected === i ? null : i;
+      if (P) P.goto(i);                                  /* T28: a tap also jumps the player to that scene */
       render();
       var again = document.querySelector('.sc[data-i="' + i + '"]');
       if (again) again.focus({ preventScroll: true });

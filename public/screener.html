@@ -122,7 +122,7 @@
     <button class="tab" data-t="unevaluable">Unevaluable</button>
   </div>
 
-  <div class="region" data-fit-region>
+  <div class="region" data-fit-region data-fit-phone>
     <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
   </div>
 </div>
@@ -246,7 +246,7 @@
     }).join('') + '</tr>';
 
     if (!rows.length) {
-      $('tbody').innerHTML = '<tr><td colspan="' + cols.length + '" style="text-align:center;color:#64748b;padding:26px">'
+      $('tbody').innerHTML = '<tr><td colspan="' + cols.length + '" style="text-align:center;color:var(--muted);padding:26px">'
         + (tab === 'matched' ? 'No stock matched. That is an answer, not an error — check the Unevaluable count before trusting it.'
                              : 'Nothing was unevaluable: every stock had every field this query needed.')
         + '</td></tr>';

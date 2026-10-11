@@ -15,6 +15,7 @@
     News        /api/news-diagram/days → /api/news-report/:day/diagram, live through /ws/news-diagram
     Buzz        /api/buzz/view (UNVERIFIED until CONFIRMED)
     Health      /api/ops/health
+    Restart     /api/boot-reasons?limit=5 (T36, docs/233 "T59") — last restart time, age, trigger (startedBy); 404 → "restart info unavailable"
     Paper P&L   /api/signal-paper/status (trades closed today) + /api/risk totalTodayPnl
     Risk        /api/risk
     Events      /api/results-watch · /api/catalyst-calendar · /api/move-watch (upcoming results)
@@ -55,6 +56,13 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .list .nm button:hover{color:var(--info-text);text-decoration:underline}
 .list .nm button:focus-visible{outline:2px solid var(--info);outline-offset:1px}
 .list .t{color:var(--muted);font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rsw{font-size:11px;min-width:0}
+.rsw .rs{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;color:var(--text);line-height:1.35}
+.rsw .rs.mu{color:var(--muted)}
+.rs-d summary{cursor:pointer;color:var(--muted);font-size:11px}
+.rs-d summary:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+.rs-l{list-style:none;margin:2px 0 0;padding:0;max-height:76px;overflow:auto;color:var(--muted);font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.rs-l li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meter{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;display:flex}
 .meter i{display:block;height:100%}
 .meter .a{background:var(--up)} .meter .b{background:var(--down)}
@@ -118,7 +126,8 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     <section class="hc" id="cHealth" aria-labelledby="hHealth">
       <div class="hc-hd"><h2 id="hHealth" data-help="m-health">Feed health</h2><span class="bd" id="bHealth"></span><a class="go" href="/dashboard.html">Command →</a></div>
       <div class="hc-b" id="health"></div>
-      <div class="hc-f" id="fHealth">/api/ops/health</div>
+      <div class="rsw" id="restart" aria-live="polite"></div>
+      <div class="hc-f" id="fHealth">/api/ops/health · /api/boot-reasons</div>
     </section>
 
     <section class="hc" id="cPaper" aria-labelledby="hPaper">
@@ -155,6 +164,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
+<script src="/js/home-restart.js?v=20261011"></script>
 <script>
 (function () {
   'use strict';
@@ -335,6 +345,14 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     }).catch(function (e) { $('bHealth').innerHTML = '<span class="pill bad">UNREACHABLE</span>'; $('health').innerHTML = fail(e, '/api/ops/health'); });
   }
 
+  /* ── Last restart (T59): GET /api/boot-reasons, read only; 404 / error → "restart info unavailable", never a fake time ── */
+  function loadRestart() {
+    var R = window.HomeRestart;
+    if (!R) { $('restart').textContent = 'restart info unavailable'; return Promise.resolve(); }
+    return getJ('/api/boot-reasons?limit=5').then(function (j) { $('restart').innerHTML = R.html(j, Date.now(), 5); })
+      .catch(function (e) { if (window.agCatch) window.agCatch('home.restart', e, e && e.code === 404 ? 'boot-reasons not mounted until S1 restarts; the card says so' : undefined); $('restart').innerHTML = R.html({ ok: false, error: (e && e.message) || String(e) }, Date.now(), 5); });
+  }
+
   /* ── Paper P&L today + Risk (one /api/risk read) ── */
   function loadPaperRisk() {
     return Promise.all([getJ('/api/signal-paper/status').catch(function (e) { return { err: e }; }), getJ('/api/risk').catch(function (e) { return { err: e }; })]).then(function (a) {
@@ -433,7 +451,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
   function loadAll() {
     if (busy) return; busy = true;
     var hlP = loadMarket().catch(function () { return null; });
-    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook()])
+    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadRestart(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook()])
       .then(function () { $('hUpd').textContent = 'updated ' + hm(Date.now()) + ' IST · every ' + (closed() ? '2 min (market closed)' : '30 s'); })
       .catch(function () {}).then(function () { busy = false; });
   }

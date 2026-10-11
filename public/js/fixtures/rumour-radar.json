@@ -1,0 +1,936 @@
+{
+ "ok": true,
+ "fixture": true,
+ "_note": "FIXTURE for /news-diagram.html?fixture=1&tab=radar (T26, docs/236). Synthetic demo rumours (demo| ids, example.com links) in the exact shape of GET /api/buzz/view rows + the posts/history of GET /api/buzz/item/:id. Not live, not a signal. Times are shifted so \"base\" = now.",
+ "base": 1791538200000,
+ "now": 1791538200000,
+ "note": "FIXTURE — sample rumours, not live. UNVERIFIED until an exchange filing confirms. Buzz never changes a score, sign or side (side is always WAIT). Research only.",
+ "counts": {
+  "open": 2,
+  "buzz": 1,
+  "corroborating": 1,
+  "confirmedToday": 2,
+  "deniedToday": 1,
+  "expiredToday": 1,
+  "total": 6
+ },
+ "items": [
+  {
+   "id": "demo|tcs",
+   "label": "UNVERIFIED",
+   "createdAt": 1791532500000,
+   "changedAt": 1791534600000,
+   "ageMin": 95,
+   "tiers": [
+    "social",
+    "portal",
+    "web"
+   ],
+   "sources": [
+    "reddit:u/demo_alpha",
+    "reddit:u/demo_bravo",
+    "portal:demo-portal.example",
+    "gnews:demo-news.example"
+   ],
+   "side": "WAIT",
+   "score": null,
+   "leadMin": null,
+   "pricePct": 2.41,
+   "oiPct": 1.2,
+   "early": false,
+   "confirm": null,
+   "deny": null,
+   "promoFlag": false,
+   "promoPosts": 1,
+   "spanMin": 40,
+   "buzz": "Hearing TCS is close to a large European bank deal, sources say",
+   "links": [
+    {
+     "link": "https://example.com/demo/tcs1",
+     "by": "u/demo_alpha"
+    },
+    {
+     "link": "https://example.com/demo/tcs2",
+     "by": "u/demo_bravo"
+    },
+    {
+     "link": "https://example.com/demo/tcs3",
+     "by": "demo-portal.example"
+    },
+    {
+     "link": "https://example.com/demo/tcs4",
+     "by": "demo-news.example"
+    }
+   ],
+   "premove": true,
+   "postCount": 5,
+   "symbol": "TCS",
+   "type": "ORDER / DEAL",
+   "state": "CORROBORATING",
+   "firstBuzzAt": 1791532500000,
+   "strength": 7,
+   "independent": 4,
+   "expected": "+",
+   "qualifiedBy": "4 independent sources in 60 min",
+   "posts": [
+    {
+     "id": "demo|tcs1",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_alpha",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791532500000,
+     "snippet": "Hearing TCS is close to a large European bank deal, sources say",
+     "link": "https://example.com/demo/tcs1",
+     "promo": false,
+     "key": "reddit:u/demo_alpha"
+    },
+    {
+     "id": "demo|tcs2",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_bravo",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791532800000,
+     "snippet": "TCS mega deal reportedly in final stage",
+     "link": "https://example.com/demo/tcs2",
+     "promo": false,
+     "key": "reddit:u/demo_bravo"
+    },
+    {
+     "id": "demo|tcs3",
+     "src": "S5",
+     "platform": "portal",
+     "handle": null,
+     "domain": "demo-portal.example",
+     "tier": "portal",
+     "at": 1791534000000,
+     "snippet": "TCS likely to win multi-year contract — people familiar",
+     "link": "https://example.com/demo/tcs3",
+     "promo": false,
+     "key": "portal:demo-portal.example"
+    },
+    {
+     "id": "demo|tcs4",
+     "src": "S4",
+     "platform": "gnews",
+     "handle": null,
+     "domain": "demo-news.example",
+     "tier": "web",
+     "at": 1791534600000,
+     "snippet": "TCS in talks for $1 bn deal: report",
+     "link": "https://example.com/demo/tcs4",
+     "promo": false,
+     "key": "gnews:demo-news.example"
+    },
+    {
+     "id": "demo|tcs5",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_promo",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791534720000,
+     "snippet": "TCS target 5000 join my channel for tips",
+     "link": "https://example.com/demo/tcs5",
+     "promo": true,
+     "key": "reddit:u/demo_promo"
+    }
+   ],
+   "history": [
+    {
+     "at": 1791533400000,
+     "from": null,
+     "to": "BUZZ",
+     "why": "3 independent sources in 60 min",
+     "evidence": {
+      "link": "https://example.com/demo/tcs1",
+      "at": 1791533400000,
+      "source": "demo",
+      "kind": "post"
+     }
+    },
+    {
+     "at": 1791534600000,
+     "from": "BUZZ",
+     "to": "CORROBORATING",
+     "why": "posts from 3 independent tiers: social, portal, web",
+     "evidence": {
+      "link": "https://example.com/demo/tcs4",
+      "at": 1791534600000,
+      "source": "demo",
+      "kind": "post"
+     }
+    }
+   ]
+  },
+  {
+   "id": "demo|infy",
+   "label": "UNVERIFIED",
+   "createdAt": 1791535800000,
+   "changedAt": 1791536400000,
+   "ageMin": 40,
+   "tiers": [
+    "social"
+   ],
+   "sources": [
+    "reddit:u/demo_charlie",
+    "reddit:u/demo_delta",
+    "reddit:u/demo_echo"
+   ],
+   "side": "WAIT",
+   "score": null,
+   "leadMin": null,
+   "pricePct": null,
+   "oiPct": null,
+   "early": false,
+   "confirm": null,
+   "deny": null,
+   "promoFlag": false,
+   "promoPosts": 0,
+   "spanMin": 40,
+   "buzz": "Infosys in talks to acquire a US firm <script>alert(\"x\")</script> & more, sources say",
+   "links": [
+    {
+     "link": "https://example.com/demo/inf1",
+     "by": "u/demo_charlie"
+    },
+    {
+     "link": "https://example.com/demo/inf2",
+     "by": "u/demo_delta"
+    },
+    {
+     "link": "https://example.com/demo/inf3",
+     "by": "u/demo_echo"
+    }
+   ],
+   "premove": false,
+   "postCount": 3,
+   "symbol": "INFY",
+   "type": "M&A / STAKE",
+   "state": "BUZZ",
+   "firstBuzzAt": 1791535800000,
+   "strength": 4,
+   "independent": 3,
+   "expected": "±",
+   "qualifiedBy": "3 independent sources in 60 min",
+   "posts": [
+    {
+     "id": "demo|inf1",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_charlie",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791535800000,
+     "snippet": "Infosys in talks to acquire a US firm <script>alert(\"x\")</script> & more, sources say",
+     "link": "https://example.com/demo/inf1",
+     "promo": false,
+     "key": "reddit:u/demo_charlie"
+    },
+    {
+     "id": "demo|inf2",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_delta",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791536100000,
+     "snippet": "Infosys acquisition rumour doing the rounds",
+     "link": "https://example.com/demo/inf2",
+     "promo": false,
+     "key": "reddit:u/demo_delta"
+    },
+    {
+     "id": "demo|inf3",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_echo",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791536400000,
+     "snippet": "Infy could announce an acquisition soon — \"reportedly\"",
+     "link": "https://example.com/demo/inf3",
+     "promo": false,
+     "key": "reddit:u/demo_echo"
+    }
+   ],
+   "history": [
+    {
+     "at": 1791536400000,
+     "from": null,
+     "to": "BUZZ",
+     "why": "3 independent sources in 60 min",
+     "evidence": {
+      "link": "https://example.com/demo/inf1",
+      "at": 1791536400000,
+      "source": "demo",
+      "kind": "post"
+     }
+    }
+   ]
+  },
+  {
+   "id": "demo|reliance",
+   "label": "CONFIRMED",
+   "createdAt": 1791520200000,
+   "changedAt": 1791524220000,
+   "ageMin": 300,
+   "tiers": [
+    "web",
+    "portal",
+    "social"
+   ],
+   "sources": [
+    "gnews:demo-news.example",
+    "portal:demo-portal.example",
+    "reddit:u/demo_fox",
+    "reddit:u/demo_golf",
+    "gnews:demo-wire.example"
+   ],
+   "side": "WAIT",
+   "score": null,
+   "leadMin": 67,
+   "pricePct": 1.08,
+   "oiPct": 3.2,
+   "early": true,
+   "confirm": {
+    "kind": "EXCHANGE FILING",
+    "link": "https://example.com/demo/ril-filing.pdf",
+    "at": 1791524220000,
+    "source": "NSE announcements (demo)",
+    "title": "Reliance — Outcome of board meeting: fund raising (demo)",
+    "why": "same stock + type"
+   },
+   "deny": null,
+   "promoFlag": false,
+   "promoPosts": 0,
+   "spanMin": 40,
+   "buzz": "Reliance may raise funds via QIP, sources say",
+   "links": [
+    {
+     "link": "https://example.com/demo/ril1",
+     "by": "demo-news.example"
+    },
+    {
+     "link": "https://example.com/demo/ril2",
+     "by": "demo-portal.example"
+    },
+    {
+     "link": "https://example.com/demo/ril3",
+     "by": "u/demo_fox"
+    },
+    {
+     "link": "https://example.com/demo/ril4",
+     "by": "u/demo_golf"
+    }
+   ],
+   "premove": false,
+   "postCount": 5,
+   "symbol": "RELIANCE",
+   "type": "CAPITAL",
+   "state": "CONFIRMED",
+   "firstBuzzAt": 1791520200000,
+   "strength": 8,
+   "independent": 5,
+   "expected": "+",
+   "qualifiedBy": "5 independent sources in 60 min",
+   "posts": [
+    {
+     "id": "demo|ril1",
+     "src": "S4",
+     "platform": "gnews",
+     "handle": null,
+     "domain": "demo-news.example",
+     "tier": "web",
+     "at": 1791520200000,
+     "snippet": "Reliance may raise funds via QIP, sources say",
+     "link": "https://example.com/demo/ril1",
+     "promo": false,
+     "key": "gnews:demo-news.example"
+    },
+    {
+     "id": "demo|ril2",
+     "src": "S5",
+     "platform": "portal",
+     "handle": null,
+     "domain": "demo-portal.example",
+     "tier": "portal",
+     "at": 1791520800000,
+     "snippet": "RIL fund raise likely this week",
+     "link": "https://example.com/demo/ril2",
+     "promo": false,
+     "key": "portal:demo-portal.example"
+    },
+    {
+     "id": "demo|ril3",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_fox",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791521100000,
+     "snippet": "RIL QIP buzz again",
+     "link": "https://example.com/demo/ril3",
+     "promo": false,
+     "key": "reddit:u/demo_fox"
+    },
+    {
+     "id": "demo|ril4",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_golf",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791521400000,
+     "snippet": "Reliance capital raise reportedly on the table",
+     "link": "https://example.com/demo/ril4",
+     "promo": false,
+     "key": "reddit:u/demo_golf"
+    },
+    {
+     "id": "demo|ril5",
+     "src": "S4",
+     "platform": "gnews",
+     "handle": null,
+     "domain": "demo-wire.example",
+     "tier": "web",
+     "at": 1791522000000,
+     "snippet": "Reliance set to raise capital: report",
+     "link": "https://example.com/demo/ril5",
+     "promo": false,
+     "key": "gnews:demo-wire.example"
+    }
+   ],
+   "history": [
+    {
+     "at": 1791521100000,
+     "from": null,
+     "to": "BUZZ",
+     "why": "5 independent sources in 60 min",
+     "evidence": {
+      "link": "https://example.com/demo/ril1",
+      "at": 1791521100000,
+      "source": "demo",
+      "kind": "post"
+     }
+    },
+    {
+     "at": 1791522000000,
+     "from": "BUZZ",
+     "to": "CORROBORATING",
+     "why": "posts from 3 independent tiers",
+     "evidence": null
+    },
+    {
+     "at": 1791524220000,
+     "from": "CORROBORATING",
+     "to": "CONFIRMED",
+     "why": "EXCHANGE FILING: Reliance — Outcome of board meeting (demo)",
+     "evidence": {
+      "link": "https://example.com/demo/ril-filing.pdf",
+      "at": 1791524220000,
+      "source": "demo",
+      "kind": "post"
+     }
+    }
+   ]
+  },
+  {
+   "id": "demo|hdfcbank",
+   "label": "CONFIRMED",
+   "createdAt": 1791513000000,
+   "changedAt": 1791520200000,
+   "ageMin": 420,
+   "tiers": [
+    "web",
+    "portal",
+    "social"
+   ],
+   "sources": [
+    "gnews:demo-news.example",
+    "portal:demo-portal.example",
+    "reddit:u/demo_hotel"
+   ],
+   "side": "WAIT",
+   "score": null,
+   "leadMin": 120,
+   "pricePct": -0.6,
+   "oiPct": null,
+   "early": false,
+   "confirm": {
+    "kind": "TIER-1 NEWSPAPER",
+    "link": "https://example.com/demo/hdfc-paper",
+    "at": 1791520200000,
+    "source": "tier-1 newspaper (demo)",
+    "title": "HDFC Bank gets regulator letter (demo)",
+    "why": "same stock + type"
+   },
+   "deny": null,
+   "promoFlag": false,
+   "promoPosts": 0,
+   "spanMin": 40,
+   "buzz": "HDFC Bank may face regulator action, sources say",
+   "links": [
+    {
+     "link": "https://example.com/demo/hb1",
+     "by": "demo-news.example"
+    },
+    {
+     "link": "https://example.com/demo/hb2",
+     "by": "demo-portal.example"
+    },
+    {
+     "link": "https://example.com/demo/hb3",
+     "by": "u/demo_hotel"
+    }
+   ],
+   "premove": false,
+   "postCount": 3,
+   "symbol": "HDFCBANK",
+   "type": "REGULATORY",
+   "state": "CONFIRMED",
+   "firstBuzzAt": 1791513000000,
+   "strength": 6,
+   "independent": 3,
+   "expected": "−",
+   "qualifiedBy": "3 independent sources in 60 min",
+   "posts": [
+    {
+     "id": "demo|hb1",
+     "src": "S4",
+     "platform": "gnews",
+     "handle": null,
+     "domain": "demo-news.example",
+     "tier": "web",
+     "at": 1791513000000,
+     "snippet": "HDFC Bank may face regulator action, sources say",
+     "link": "https://example.com/demo/hb1",
+     "promo": false,
+     "key": "gnews:demo-news.example"
+    },
+    {
+     "id": "demo|hb2",
+     "src": "S5",
+     "platform": "portal",
+     "handle": null,
+     "domain": "demo-portal.example",
+     "tier": "portal",
+     "at": 1791513600000,
+     "snippet": "HDFC Bank regulator letter likely",
+     "link": "https://example.com/demo/hb2",
+     "promo": false,
+     "key": "portal:demo-portal.example"
+    },
+    {
+     "id": "demo|hb3",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_hotel",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791514200000,
+     "snippet": "HDFC Bank RBI letter buzz",
+     "link": "https://example.com/demo/hb3",
+     "promo": false,
+     "key": "reddit:u/demo_hotel"
+    }
+   ],
+   "history": [
+    {
+     "at": 1791514200000,
+     "from": null,
+     "to": "BUZZ",
+     "why": "3 independent sources in 60 min",
+     "evidence": null
+    },
+    {
+     "at": 1791515400000,
+     "from": "BUZZ",
+     "to": "CORROBORATING",
+     "why": "posts from 3 independent tiers",
+     "evidence": null
+    },
+    {
+     "at": 1791520200000,
+     "from": "CORROBORATING",
+     "to": "CONFIRMED",
+     "why": "TIER-1 NEWSPAPER: HDFC Bank gets regulator letter (demo)",
+     "evidence": {
+      "link": "https://example.com/demo/hdfc-paper",
+      "at": 1791520200000,
+      "source": "demo",
+      "kind": "post"
+     }
+    }
+   ]
+  },
+  {
+   "id": "demo|sbin",
+   "label": "DENIED",
+   "createdAt": 1791502200000,
+   "changedAt": 1791508200000,
+   "ageMin": 600,
+   "tiers": [
+    "social",
+    "web"
+   ],
+   "sources": [
+    "reddit:u/demo_india",
+    "reddit:u/demo_juliet",
+    "gnews:demo-news.example"
+   ],
+   "side": "WAIT",
+   "score": null,
+   "leadMin": null,
+   "pricePct": null,
+   "oiPct": null,
+   "early": false,
+   "confirm": null,
+   "deny": {
+    "link": "https://example.com/demo/sbin-rv.pdf",
+    "at": 1791508200000,
+    "source": "NSE announcements (demo)",
+    "title": "State Bank of India — Rumour Verification - Regulation 30(11) (demo)",
+    "basis": "the clarification text denies it"
+   },
+   "promoFlag": false,
+   "promoPosts": 0,
+   "spanMin": 40,
+   "buzz": "SBI to buy stake in a fintech, sources say",
+   "links": [
+    {
+     "link": "https://example.com/demo/sb1",
+     "by": "u/demo_india"
+    },
+    {
+     "link": "https://example.com/demo/sb2",
+     "by": "u/demo_juliet"
+    },
+    {
+     "link": "https://example.com/demo/sb3",
+     "by": "demo-news.example"
+    }
+   ],
+   "premove": false,
+   "postCount": 3,
+   "symbol": "SBIN",
+   "type": "M&A / STAKE",
+   "state": "DENIED",
+   "firstBuzzAt": 1791502200000,
+   "strength": 5,
+   "independent": 3,
+   "expected": "+",
+   "qualifiedBy": "3 independent sources in 60 min",
+   "posts": [
+    {
+     "id": "demo|sb1",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_india",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791502200000,
+     "snippet": "SBI to buy stake in a fintech, sources say",
+     "link": "https://example.com/demo/sb1",
+     "promo": false,
+     "key": "reddit:u/demo_india"
+    },
+    {
+     "id": "demo|sb2",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_juliet",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791502500000,
+     "snippet": "SBI fintech stake rumour",
+     "link": "https://example.com/demo/sb2",
+     "promo": false,
+     "key": "reddit:u/demo_juliet"
+    },
+    {
+     "id": "demo|sb3",
+     "src": "S4",
+     "platform": "gnews",
+     "handle": null,
+     "domain": "demo-news.example",
+     "tier": "web",
+     "at": 1791502800000,
+     "snippet": "SBI eyes fintech stake: report",
+     "link": "https://example.com/demo/sb3",
+     "promo": false,
+     "key": "gnews:demo-news.example"
+    }
+   ],
+   "history": [
+    {
+     "at": 1791502800000,
+     "from": null,
+     "to": "BUZZ",
+     "why": "3 independent sources in 60 min",
+     "evidence": null
+    },
+    {
+     "at": 1791508200000,
+     "from": "BUZZ",
+     "to": "DENIED",
+     "why": "Rumour Verification - Regulation 30(11) — the clarification text denies it",
+     "evidence": {
+      "link": "https://example.com/demo/sbin-rv.pdf",
+      "at": 1791508200000,
+      "source": "demo",
+      "kind": "post"
+     }
+    }
+   ]
+  },
+  {
+   "id": "demo|lt",
+   "label": "EXPIRED",
+   "createdAt": 1791364200000,
+   "changedAt": 1791537600000,
+   "ageMin": 2900,
+   "tiers": [
+    "portal"
+   ],
+   "sources": [
+    "portal:demo-portal.example"
+   ],
+   "side": "WAIT",
+   "score": null,
+   "leadMin": null,
+   "pricePct": null,
+   "oiPct": null,
+   "early": false,
+   "confirm": null,
+   "deny": null,
+   "promoFlag": false,
+   "promoPosts": 2,
+   "spanMin": 40,
+   "buzz": "L&T could bag a large order, people say",
+   "links": [
+    {
+     "link": "https://example.com/demo/lt1",
+     "by": "demo-portal.example"
+    }
+   ],
+   "premove": false,
+   "postCount": 3,
+   "symbol": "LT",
+   "type": "ORDER / DEAL",
+   "state": "EXPIRED",
+   "firstBuzzAt": 1791364200000,
+   "strength": 3,
+   "independent": 1,
+   "expected": "+",
+   "qualifiedBy": "mention velocity 3.4× the 7-day baseline (FIXTURE: two posts were later flagged PROMO, leaving 1 independent source)",
+   "posts": [
+    {
+     "id": "demo|lt1",
+     "src": "S5",
+     "platform": "portal",
+     "handle": null,
+     "domain": "demo-portal.example",
+     "tier": "portal",
+     "at": 1791364200000,
+     "snippet": "L&T could bag a large order, people say",
+     "link": "https://example.com/demo/lt1",
+     "promo": false,
+     "key": "portal:demo-portal.example"
+    },
+    {
+     "id": "demo|lt2",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_kilo",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791364500000,
+     "snippet": "LT target 4500 buy now join channel",
+     "link": "https://example.com/demo/lt2",
+     "promo": true,
+     "key": "reddit:u/demo_kilo"
+    },
+    {
+     "id": "demo|lt3",
+     "src": "S2",
+     "platform": "reddit",
+     "handle": "u/demo_lima",
+     "domain": "reddit.com",
+     "tier": "social",
+     "at": 1791364800000,
+     "snippet": "LT multibagger WhatsApp group",
+     "link": "https://example.com/demo/lt3",
+     "promo": true,
+     "key": "reddit:u/demo_lima"
+    }
+   ],
+   "history": [
+    {
+     "at": 1791364800000,
+     "from": null,
+     "to": "BUZZ",
+     "why": "mention velocity 3.4×",
+     "evidence": null
+    },
+    {
+     "at": 1791537600000,
+     "from": "BUZZ",
+     "to": "EXPIRED",
+     "why": "48 h without a confirmation or a denial",
+     "evidence": null
+    }
+   ]
+  }
+ ],
+ "reliability": [
+  {
+   "key": "gnews:demo-news.example",
+   "platform": "gnews",
+   "name": "demo-news.example",
+   "n": 42,
+   "confirmed": 14,
+   "denied": 4,
+   "expired": 24,
+   "promo": 0,
+   "confirmedPct": 33.3,
+   "deniedPct": 9.5,
+   "medianLeadMin": 88,
+   "wilsonLo": 21,
+   "wilsonHi": 48.4,
+   "badge": true,
+   "autoMute": false,
+   "manual": null,
+   "muted": false
+  },
+  {
+   "key": "portal:demo-portal.example",
+   "platform": "portal",
+   "name": "demo-portal.example",
+   "n": 31,
+   "confirmed": null,
+   "denied": 2,
+   "expired": 20,
+   "promo": 0,
+   "confirmedPct": null,
+   "deniedPct": 6.5,
+   "medianLeadMin": null,
+   "wilsonLo": null,
+   "wilsonHi": null,
+   "badge": true,
+   "autoMute": false,
+   "manual": null,
+   "muted": false
+  },
+  {
+   "key": "reddit:u/demo_alpha",
+   "platform": "reddit",
+   "name": "u/demo_alpha",
+   "n": 12,
+   "confirmed": 5,
+   "denied": 1,
+   "expired": 6,
+   "promo": 0,
+   "confirmedPct": 41.7,
+   "deniedPct": 8.3,
+   "medianLeadMin": 54,
+   "wilsonLo": 19.3,
+   "wilsonHi": 68,
+   "badge": false,
+   "autoMute": false,
+   "manual": null,
+   "muted": false
+  },
+  {
+   "key": "reddit:u/demo_promo",
+   "platform": "reddit",
+   "name": "u/demo_promo",
+   "n": 36,
+   "confirmed": 3,
+   "denied": 9,
+   "expired": 24,
+   "promo": 18,
+   "confirmedPct": 8.3,
+   "deniedPct": 25,
+   "medianLeadMin": 30,
+   "wilsonLo": 2.9,
+   "wilsonHi": 21.8,
+   "badge": true,
+   "autoMute": true,
+   "manual": null,
+   "muted": true
+  },
+  {
+   "key": "portal:demo-new.example",
+   "platform": "portal",
+   "name": "demo-new.example",
+   "n": null,
+   "confirmed": 0,
+   "denied": 0,
+   "expired": 0,
+   "promo": 0,
+   "confirmedPct": null,
+   "deniedPct": null,
+   "medianLeadMin": null,
+   "wilsonLo": null,
+   "wilsonHi": null,
+   "badge": false,
+   "autoMute": false,
+   "manual": null,
+   "muted": false
+  }
+ ],
+ "sources": [
+  {
+   "key": "reddit",
+   "s": "S2",
+   "label": "S2 Reddit (FIXTURE)",
+   "on": true,
+   "na": null,
+   "everyMin": 15,
+   "status": "BACKOFF",
+   "lastRunAt": 1791538140000,
+   "lastOkAt": null,
+   "requests": 16,
+   "blockedRuns": 16,
+   "backoffUntil": 1791541740000,
+   "error": "HTTP 403 (r/IndianStockMarket)"
+  },
+  {
+   "key": "gnews",
+   "s": "S4",
+   "label": "S4 Google News RSS (FIXTURE)",
+   "on": true,
+   "na": null,
+   "everyMin": 10,
+   "status": "OK",
+   "lastRunAt": 1791538080000,
+   "lastOkAt": 1791538090000,
+   "blockedRuns": 0,
+   "error": null
+  },
+  {
+   "key": "portals",
+   "s": "S5",
+   "label": "S5 portals (FIXTURE)",
+   "on": true,
+   "na": null,
+   "everyMin": 10,
+   "status": "EMPTY"
+  },
+  {
+   "key": "x",
+   "s": "S1",
+   "label": "S1 X",
+   "on": false,
+   "na": "X n/a - no key (FIXTURE)",
+   "everyMin": null,
+   "status": "N/A"
+  }
+ ],
+ "unmapped": [],
+ "rules": null
+}

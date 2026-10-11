@@ -135,7 +135,7 @@
   td .ltp{font-weight:600} td .ltp.ce{color:var(--green)} td .ltp.pe{color:var(--red)}
   .buy{border:none; border-radius:6px; padding:5px 11px; font-size:10px; font-weight:700; letter-spacing:.4px;
     cursor:pointer; color:#06160e; transition:.12s}
-  .buy.ce{background:var(--green)} .buy.pe{background:var(--red); color:#1d0606}
+  .buy.ce{background:var(--green); color:var(--on-fill)} .buy.pe{background:var(--red); color:var(--on-fill)}
   .buy:hover{filter:brightness(1.12)} .buy:active{transform:scale(.95)}
   .buy:disabled{background:var(--line2); color:var(--dimmer); cursor:not-allowed; filter:none}
   .loading{text-align:center; padding:24px; color:var(--dimmer); font-size:12px}
@@ -150,6 +150,7 @@
 
   .foot{text-align:center; color:var(--dimmer); font-size:10.5px; margin-top:24px; line-height:1.6}
   .foot a{color:var(--blue); text-decoration:none}
+  .empty a{color:var(--info-text)}
   /* AG-WIDE-DISPLAY — the owner runs a 32-inch panel. The cap above was written for a
      laptop; on 2560px it left roughly a thousand pixels of empty margin on each
      side while the tables stayed cramped. Same steps capture/greeks/pop use. */
@@ -202,6 +203,9 @@
     #toast{ font-size:15px; }
     .foot{ font-size:12.1px; }
   }
+</style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .spots{flex-wrap:wrap;margin-left:0}.wlwrap{overflow-x:auto} }
 </style>
 </head>
 <body>

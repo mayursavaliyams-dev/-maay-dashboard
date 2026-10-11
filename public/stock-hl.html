@@ -109,6 +109,10 @@ td[data-at]:hover{text-decoration:underline dotted;}
 @media (min-width:1900px){ html{font-size:17px;} .wrap{max-width:2400px;} }
 @media (min-width:2560px){ html{font-size:18px;} .wrap{max-width:2800px;} }
 </style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. The banner, badges and
+   controls were 584 px tall at 390 px, leaving the table no room; badges and controls become one sideways-scrolling row each. */
+  @media (max-width:600px){ .topbar,.ctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .topbar > *,.ctl > *{flex:none} .fld{white-space:nowrap} }
+</style>
 </head>
 <body data-workspace="options">
 

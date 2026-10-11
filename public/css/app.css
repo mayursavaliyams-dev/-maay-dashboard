@@ -203,6 +203,26 @@ a.uic-btn{color:var(--info-text)}
 .uic-layers{display:flex;flex-wrap:wrap;gap:4px 6px;padding:6px 12px;border-bottom:1px solid var(--border)}
 .uic-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border:1px solid var(--border);border-radius:999px;font-size:var(--fs-12);font-weight:700;color:var(--text);cursor:pointer;white-space:nowrap}
 .uic-chip:has(input:checked){border-color:var(--info);background:var(--blue-dim)}
+/* Auto Chart Pack bar (T30, /js/autochart-pack.js): labelled switches + legend + "not signals" note */
+.uic-pack{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:5px 12px;border-bottom:1px solid var(--border);font-size:var(--fs-12)}
+.uic-pack:empty{display:none}
+.uic-sws{display:contents}
+.uic-pack-t{white-space:nowrap;flex:none;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.uic-sw{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--text);cursor:pointer;white-space:nowrap;min-height:26px}
+.uic-sw input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.uic-sw i{position:relative;display:inline-block;width:28px;height:16px;border-radius:999px;background:var(--panel2);border:1px solid var(--border);flex:none}
+.uic-sw i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--muted);transition:left .12s}
+.uic-sw input:checked+i{background:var(--blue-dim);border-color:var(--info)}
+.uic-sw input:checked+i::after{left:14px;background:var(--info)}
+.uic-sw input:focus-visible+i{outline:2px solid var(--info);outline-offset:2px}
+.uic-sw.off{cursor:not-allowed;color:var(--muted)}
+.uic-sw.off i{opacity:.5}
+.uic-sw-why{font-weight:600;color:var(--warn-text)}
+.uic-pack-lg{display:inline-flex;flex-wrap:wrap;gap:4px 10px;color:var(--muted);font-weight:700}
+.uic-pack-lg span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.uic-pack-lg i{display:inline-block;width:16px;height:0}
+.uic-pack-note{margin-left:auto;color:var(--warn-text);font-weight:800;white-space:nowrap}
+.uic-fix{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;border:1px solid var(--warn-text);color:var(--warn-text);font-size:11px;font-weight:900;letter-spacing:.04em;margin-right:4px}
 .uic-info{padding:6px 12px;font-size:var(--fs-12);line-height:1.5;color:var(--text)}
 .uic-dim{color:var(--muted)}
 .uic-warn{color:var(--warn-text);font-weight:800}
@@ -231,6 +251,11 @@ a.uic-btn{color:var(--info-text)}
   .uic-asof{min-height:44px}
   .uic-layers{flex-wrap:nowrap;overflow-x:auto;padding:4px 8px;scrollbar-width:thin}
   .uic-chip{min-height:44px}
+  .uic-pack{padding:0 8px 4px;gap:0 10px}
+  .uic-sws{display:flex;align-items:center;gap:4px 12px;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:thin}
+  .uic-sw{min-height:44px}
+  .uic-pack-lg{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;font-size:11px}
+  .uic-pack-note{margin-left:0;flex:1 1 100%;white-space:normal;font-size:11px;line-height:1.35}
   .uic-charts{min-height:300px}
   .uic-side{max-height:30vh}
 }
@@ -362,3 +387,23 @@ table.uit button.uit-chev{display:none}
 /* virtual rows (ui-table.js): spacer rows keep the scroll height of the rows not drawn */
 table.uit tr.uit-spacer,table.uit tr.uit-spacer td{padding:0 !important;border:0 !important;background:none !important}
 @media (max-width:600px){ table.uit > tbody > tr.uit-spacer{display:block} table.uit > tbody > tr.uit-spacer > td{display:block} }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHONE PASS (T31, 2026-10-11, docs/233 "T31 Phone pass"). Phone width only —
+   nothing here reaches a desktop. Controls get a 32 px tap target (measured
+   before: buttons 18-28 px tall on most pages at 390 px); clickable table rows
+   get 32 px cells. Wide tables are reached by the sideways scroll that fit.js
+   gives its bounded box on a phone, so nothing here shrinks or hides data.
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width:600px){
+  button,select,summary,[role=button],[role=tab],
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]):not([type=color]),
+  a.btn,a.chip,a.pill,a.tab,a.tkr,a.aglink{min-height:32px !important}
+  button,[role=button],[role=tab],a.btn,a.chip,a.pill,a.tkr,a.aglink{min-width:32px !important}
+  a.btn,a.chip,a.pill,a.tab,a.tkr,a.aglink{display:inline-flex;align-items:center}
+  summary{display:flex;align-items:center}
+  label:has(> input[type=checkbox]),label:has(> input[type=radio]){min-height:32px;display:inline-flex;align-items:center}
+  :is(input[type=checkbox],input[type=radio]):not(label *){min-width:32px;min-height:32px}
+  tr[onclick] > td,tr[onclick] > th,th[onclick]{height:32px}
+  input[type=range]{min-height:32px}
+}

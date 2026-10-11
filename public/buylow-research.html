@@ -28,12 +28,12 @@
     .card h2{margin:0 0 9px;font-size:.9rem;font-weight:900}
     .muted{color:var(--muted);font-size:.83rem;line-height:1.5}
     code{color:var(--info-soft);font-size:.82rem}
-    a{color:#7fb0ff}
+    a{color:var(--info-text)}
 
     .verdict{border-radius:10px;padding:15px 18px;margin-bottom:12px;
       border:1px solid color-mix(in srgb, var(--red) 34%, transparent);background:color-mix(in srgb, var(--red) 9%, transparent)}
     .verdict .big{font-size:1.35rem;font-weight:950;color:var(--down-soft);line-height:1.25}
-    .verdict .why{color:#f2d6dc;font-size:.9rem;margin-top:7px;line-height:1.55;max-width:88ch}
+    .verdict .why{color:var(--down-soft);font-size:.9rem;margin-top:7px;line-height:1.55;max-width:88ch}
 
     .band{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
     .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
@@ -53,6 +53,9 @@
     @media(max-width:1100px){.split{grid-template-columns:1fr}.band{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(min-width:1920px){main{max-width:1700px}body{font-size:16px}}
   </style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .top > a{display:inline-flex;align-items:center;min-height:32px} }
+</style>
 </head>
 <body>
   <main>

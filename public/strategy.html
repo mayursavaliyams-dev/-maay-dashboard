@@ -233,10 +233,12 @@ tr.leg-new{animation:legIn .45s ease-out;}
 .chain-table th{padding:var(--s2) var(--s2);white-space:nowrap;}
 .chain-table tr:hover td{background:var(--panel-3);}
 .chain-table tr.atm-row td{background:var(--amber-dim);}
+/* T53: --red on the dark ATM tint read 4.37:1 — the same hue one step lighter */
+.chain-table tr.atm-row .ltp-btn.pe{color:var(--down-soft);}
 .chain-table tr.atm-row:hover td{background:rgba(255,215,64,.2);}
 .strike-td{text-align:center;font-weight:800;color:var(--text);}
 .atm-chip{font-size:.62rem;font-weight:800;letter-spacing:.05em;padding:1px 5px;border-radius:99px;
-  background:var(--amber);color:#000;margin-left:var(--s1);vertical-align:middle;font-family:var(--ui);}
+  background:var(--amber);color:var(--on-fill);margin-left:var(--s1);vertical-align:middle;font-family:var(--ui);}
 /* clickable premium cells — large tap targets */
 .ltp-btn{width:100%;min-height:38px;background:none;border:1px solid transparent;border-radius:5px;
   cursor:pointer;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;
@@ -251,7 +253,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
 /* moneyness cue — low contrast, never fights the numbers */
 .itm-ce{background:linear-gradient(90deg,var(--green-dim),transparent);}
 .itm-pe{background:linear-gradient(270deg,var(--red-dim),transparent);}
-.oi-cell{font-size:var(--fs-xs);color:var(--muted);font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.oi-cell{font-size:var(--fs-xs);color:var(--muted-soft);font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;}
 .oi-bar{display:inline-block;height:5px;border-radius:2px;vertical-align:middle;margin:0 var(--s1);}
 .oi-none{color:var(--dim);}
 ::-webkit-scrollbar{width:9px;height:9px;}
@@ -296,7 +298,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
   <div class="sum-card" id="card-sumLot"><div class="sum-lbl">Lots × Size</div><div class="sum-val unknown" id="sumLot" style="font-size:var(--fs-sm)">—</div></div>
 </section>
 
-<main class="layout">
+<main class="layout" data-fit-phone>
 
   <!-- ══ ZONE A — BUILD ══ -->
   <section class="zone-build" aria-label="Build strategy">
@@ -1112,5 +1114,6 @@ tr.leg-new{animation:legIn .45s ease-out;}
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
   </style>
 </head>
 <body>
-<main>
+<main data-fit-phone>
   <h1>🔔 Notifications — verified news</h1>
   <div class="sub">Only news that can be checked: an NSE / regulator source, or a media story confirmed by an NSE filing on the same topic or by two or more different outlets in the last 24 h. Every row: score 1–10 · + / − · CALL / PUT / WAIT. Alert only — no orders.</div>
   <div class="cards" id="cards"></div>
@@ -100,5 +100,6 @@
   setInterval(function () { var N = window.__agNotify; if (N && document.visibilityState !== 'hidden') N.refresh(); }, 45e3);
 })();
 </script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

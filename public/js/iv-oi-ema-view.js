@@ -12,6 +12,20 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  /* agCatch (PERF-DEBT T23): no catch in this file is silent. agCatch(tag, e) counts the failure in
+     window.agCatch.counts and console.warns it (first time, then at most once per 10 min per tag: the
+     server.js _noteCatch pattern). agCatch(tag, e, why) counts it WITHOUT a console line, only for a
+     failure that is expected and harmless; `why` says so in code and is kept with the count. */
+  var agCatch = window.agCatch || (function () {
+    var f = function (tag, e, why) {
+      var r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000) && typeof console !== 'undefined') {
+        r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')');
+      }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ok = function (v) { return v !== null && v !== undefined && isFinite(v); };
@@ -277,7 +291,7 @@
       localization: { timeFormatter: function (t) { return istDT(t); } },
       timeScale: { borderColor: 'rgba(148,163,184,.2)', timeVisible: true, secondsVisible: false, visible: !hideTime, tickMarkFormatter: function (t, type) { return type < 3 ? new Date((t + IST) * 1000).toISOString().slice(5, 10) : istHM(t); } } };
   }
-  function destroy() { try { if (CH.main) CH.main.remove(); if (CH.prem) CH.prem.remove(); } catch (e) { /* gone */ } CH.main = CH.prem = null; CH.s = {}; }
+  function destroy() { try { if (CH.main) CH.main.remove(); if (CH.prem) CH.prem.remove(); } catch (e) { agCatch('iv-oi-ema.remove', e, 'chart already removed (the library throws on a second remove); the reference is dropped next'); } CH.main = CH.prem = null; CH.s = {}; }
   /* Step 4 (docs/231): every click path opens the ONE shared chart drawer (UIKit.openChart), with this
      page's row detail as its side panel and the row's own event as a marker. The page's deep link
      ?symbol=&tf=&at= keeps working. The old modal (#modal, ids kept) is the fallback when the kit is absent. */
@@ -360,7 +374,7 @@
       var iv = CH.prem.addLineSeries({ color: '#c39bff', lineWidth: 2, priceScaleId: 'left', priceLineVisible: false, title: 'ATM IV' });
       var seen = {}; iv.setData(o.ivSeries.map(function (p) { return { time: T(p.t), value: p.iv }; }).filter(function (p) { if (seen[p.time]) return false; seen[p.time] = 1; return true; }));
     }
-    try { CH.main.timeScale().subscribeVisibleTimeRangeChange(function (r) { if (r && CH.prem) try { CH.prem.timeScale().setVisibleRange(r); } catch (e) { /* no bars in range */ } }); } catch (e) { /* older lib */ }
+    try { CH.main.timeScale().subscribeVisibleTimeRangeChange(function (r) { if (r && CH.prem) try { CH.prem.timeScale().setVisibleRange(r); } catch (e2) { agCatch('iv-oi-ema.range', e2, 'visible range has no premium bars: this one scroll leaves the panes unsynced'); } }); } catch (e) { agCatch('iv-oi-ema.sync', e); }
     if (!S || !S.bars || !S.bars.length) $('mInfo').innerHTML += '<br><span class="mut">premium pane: no recorded minutes for the ATM ' + leg + '</span>';
   }
   function kv(a) { return '<div class="kv">' + a.map(function (x) { return '<b>' + esc(x[0]) + '</b><span>' + x[1] + '</span>'; }).join('') + '</div>'; }
@@ -394,7 +408,7 @@
   $('mClose').onclick = closeChart;
   $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) closeChart(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('modal').classList.contains('on')) closeChart(); });
-  window.addEventListener('resize', function () { if (CH.main) { try { CH.main.applyOptions({ width: $('chMain').clientWidth, height: $('chMain').clientHeight }); CH.prem.applyOptions({ width: $('chPrem').clientWidth, height: $('chPrem').clientHeight }); } catch (e) { /* closed */ } } });
+  window.addEventListener('resize', function () { if (CH.main) { try { CH.main.applyOptions({ width: $('chMain').clientWidth, height: $('chMain').clientHeight }); CH.prem.applyOptions({ width: $('chPrem').clientWidth, height: $('chPrem').clientHeight }); } catch (e) { agCatch('iv-oi-ema.resize', e, 'chart closed or premium pane not drawn: nothing to resize'); } } });
 
   /* ── live push: changed rows after each closed 5-minute candle ─────────── */
   /* Step 8: a burst of pushed rows renders at most 4 times a second (and not at all while the tab is hidden) */
@@ -406,9 +420,9 @@
         var d = JSON.parse(ev.data); if (!TABLE) return;
         d.rows.forEach(function (r) { var i = TABLE.rows.findIndex(function (x) { return x.symbol === r.symbol; }); if (i >= 0) TABLE.rows[i] = r; else TABLE.rows.push(r); });
         TABLE.at = d.at; setAge(); renderSoon();
-      } catch (e) { /* a bad frame is skipped */ }
+      } catch (e) { agCatch('iv-oi-ema.sse-frame', e); /* a bad frame is skipped */ }
     });
-  } catch (e) { /* no SSE: the 60-s refresh below still runs */ }
+  } catch (e) { agCatch('iv-oi-ema.sse', e); /* no SSE: the 60-s refresh below still runs */ }
   setInterval(setAge, 5000);
   setInterval(function () { if (!document.hidden && Date.now() - LOADED_AT > 60000) loadTable(false); }, 15000);
 

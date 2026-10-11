@@ -3,7 +3,7 @@
   "scope": "server.js require graph + public/js (test/perf-scan.js)",
   "writes": 63,
   "reads": 110,
-  "catches": 355,
+  "catches": 321,
   "updatedAt": "2026-10-11",
-  "updatedBy": "S1 — PERF-DEBT batch 1 (tier 1 order path 9 + tier 2 risk engine 9): reads 112->110, catches 371->355; writes unchanged 63"
+  "updatedBy": "S1 — T32 (SENSEX /api/position catch now logged): catches 322->321; earlier same day S2 T23 (public/js silent catches 33→0, 14 files) 355->322; writes 63, reads 110 unchanged"
 }

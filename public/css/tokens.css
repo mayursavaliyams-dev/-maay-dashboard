@@ -55,8 +55,8 @@
   --text:      #e6edf6;   /* primary                 */
   --muted:     #8291a8;   /* secondary / labels      */
   --dim:       #7a8aa1;   /* tertiary — was #5a6a80 (3.2–3.6:1); AA 4.5:1 needs ≥ #7a8aa1 on panel2 (docs/232) */
-  --dim2:      #556274;   /* quaternary / disabled   */
-  --faint:     #4a5568;   /* weakest legible         */
+  --dim2:      #7a8aa1;   /* quaternary — was #556274 (2.6–3.1:1, T53 contrast audit); now = --dim, the AA floor on panel2 */
+  --faint:     #7a8aa1;   /* weakest legible — was #4a5568 (2.3–2.5:1, not legible; T53); AA floor = --dim */
 
   /* ── raw hues (do NOT use directly in components — use semantic below) ─ */
   --green:     #26d0a0;
@@ -126,6 +126,9 @@
   --down-text:  var(--red);
   --info-text:  var(--blue);
   --on-accent:  #ffffff;
+  /* T53: words ON a solid hue fill (chip, active button, ATM badge). Dark fills are bright → near-black
+     words; light fills are deep (#166534/#b91c1c/#92400e/#1d4ed8) → white words. ≥ 4.5:1 both themes. */
+  --on-fill:    #070a10;
   /* soft text + deep surfaces: literals four or more pages had already converged on
      (buylow-research, market-data, readiness, watchlists, chart-any, quant, screener,
      universe). Named here with their EXACT dark value, so swapping the literal for the
@@ -200,14 +203,20 @@
    5.0:1). The raw hue --green that pages colour words with is #15803d in light
    (docs/230 §8: #16a34a on a green tint read 2.7–2.95:1; #15803d reads ≈4.4–5.0:1;
    --green-dim/--green-line tints keep the owner hue #16a34a) · warn #f59e0b 2.1:1 (dots and fills only — words use --warn-text
-   #b45309, 5.0:1; --amber, the raw hue pages colour words with, is #b45309). */
+   #b45309, 5.0:1; --amber, the raw hue pages colour words with, is #b45309).
+   T53 (2026-10-12, docs/233 "T53 Contrast"): words sit on TINTS (chip, ATM row, ITM cell), not on
+   white, and the audit measured them there: red #dc2626 3.5–4.4:1, green #15803d 3.7–4.5:1, amber
+   #b45309 3.9–4.4:1, blue #2563eb 4.1–4.4:1, dim #6b7280 4.0–4.4:1, faint #7b8494 3.4–3.8:1. Each
+   moved DARKER IN THE SAME HUE: red #b91c1c, green #166534, amber/warn-text #92400e, blue #1d4ed8,
+   dim/dim2 #596170, faint #5f6673 — all ≥ 4.7:1 on the strongest tint measured (#f3e8d5 ATM row).
+   --warn-solid/--warn (#f59e0b) stay the owner's fill colour; never use them for words. */
 :root[data-ui="v2"][data-theme="light"] {
   --bg: #f6f7f9;  --bg2: #eef0f4;  --panel: #ffffff;  --panel2: #f3f4f6;  --panel-3: #e9ecf1;
   --border: #e2e5ea;  --border2: #cfd4dc;
-  --text: #111827;  --muted: #4b5563;  --dim: #6b7280;  --dim2: #6b7280;  --faint: #7b8494;
-  --green: #15803d;  --red: #dc2626;  --blue: #2563eb;  --amber: #b45309;
+  --text: #111827;  --muted: #4b5563;  --dim: #596170;  --dim2: #596170;  --faint: #5f6673;
+  --green: #166534;  --red: #b91c1c;  --blue: #1d4ed8;  --amber: #92400e;
   --cyan: #0e7490;  --violet: #6d28d9;  --orange: #c2410c;
-  --warn: #f59e0b;  --warn-solid: #f59e0b;  --warn-text: #b45309;
+  --warn: #f59e0b;  --warn-solid: #f59e0b;  --warn-text: #92400e;
   --flat: #6b7280;  --up-text: #166534;  --down-text: #b91c1c;  --info-text: #1d4ed8;
   --shadow: 0 1px 3px rgba(17,24,39,.10);
   --shadow-2: 0 10px 28px rgba(17,24,39,.16);
@@ -216,19 +225,19 @@
   --red-dim:   rgba(220,38,38,.08);   --red-line:   rgba(220,38,38,.42);  --redbg:   rgba(220,38,38,.08);
   --amber-dim: rgba(245,158,11,.14);  --amber-line: rgba(245,158,11,.55);
   --blue-dim:  rgba(37,99,235,.08);
-  --text-soft: #1e3a8a;  --text-2: #1f2937;  --text-bright: #0f172a;  --muted-soft: #475569;  --muted-2: #64748b;
+  --text-soft: #1e3a8a;  --text-2: #1f2937;  --text-bright: #0f172a;  --muted-soft: #475569;  --muted-2: #556377;
   --up-soft: #15803d;  --down-soft: #b91c1c;  --warn-soft: #92400e;  --info-soft: #1d4ed8;  --info-surface: #eff6ff;  --line-3: #d1d5db;
-  --up-surface: #f0fdf4;  --down-surface: #fef2f2;  --warn-surface: #fffbeb;
+  --up-surface: #f0fdf4;  --down-surface: #fef2f2;  --warn-surface: #fffbeb;  --on-fill: #ffffff;
   color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) {
     --bg: #f6f7f9;  --bg2: #eef0f4;  --panel: #ffffff;  --panel2: #f3f4f6;  --panel-3: #e9ecf1;
     --border: #e2e5ea;  --border2: #cfd4dc;
-    --text: #111827;  --muted: #4b5563;  --dim: #6b7280;  --dim2: #6b7280;  --faint: #7b8494;
-    --green: #15803d;  --red: #dc2626;  --blue: #2563eb;  --amber: #b45309;
+    --text: #111827;  --muted: #4b5563;  --dim: #596170;  --dim2: #596170;  --faint: #5f6673;
+    --green: #166534;  --red: #b91c1c;  --blue: #1d4ed8;  --amber: #92400e;
     --cyan: #0e7490;  --violet: #6d28d9;  --orange: #c2410c;
-    --warn: #f59e0b;  --warn-solid: #f59e0b;  --warn-text: #b45309;
+    --warn: #f59e0b;  --warn-solid: #f59e0b;  --warn-text: #92400e;
     --flat: #6b7280;  --up-text: #166534;  --down-text: #b91c1c;  --info-text: #1d4ed8;
     --shadow: 0 1px 3px rgba(17,24,39,.10);
     --shadow-2: 0 10px 28px rgba(17,24,39,.16);
@@ -237,9 +246,9 @@
     --red-dim:   rgba(220,38,38,.08);   --red-line:   rgba(220,38,38,.42);  --redbg:   rgba(220,38,38,.08);
     --amber-dim: rgba(245,158,11,.14);  --amber-line: rgba(245,158,11,.55);
     --blue-dim:  rgba(37,99,235,.08);
-    --text-soft: #1e3a8a;  --text-2: #1f2937;  --text-bright: #0f172a;  --muted-soft: #475569;  --muted-2: #64748b;
+    --text-soft: #1e3a8a;  --text-2: #1f2937;  --text-bright: #0f172a;  --muted-soft: #475569;  --muted-2: #556377;
     --up-soft: #15803d;  --down-soft: #b91c1c;  --warn-soft: #92400e;  --info-soft: #1d4ed8;  --info-surface: #eff6ff;  --line-3: #d1d5db;
-    --up-surface: #f0fdf4;  --down-surface: #fef2f2;  --warn-surface: #fffbeb;
+    --up-surface: #f0fdf4;  --down-surface: #fef2f2;  --warn-surface: #fffbeb;  --on-fill: #ffffff;
     color-scheme: light;
   }
 }

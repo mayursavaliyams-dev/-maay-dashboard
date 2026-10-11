@@ -5,14 +5,28 @@
    its rows (the pages redraw every few seconds). A row with class "full" (an opened detail) stays under its row. */
 (function () {
   'use strict';
+  /* agCatch (PERF-DEBT T23): no catch in this file is silent. agCatch(tag, e) counts the failure in
+     window.agCatch.counts and console.warns it (first time, then at most once per 10 min per tag: the
+     server.js _noteCatch pattern). agCatch(tag, e, why) counts it WITHOUT a console line, only for a
+     failure that is expected and harmless; `why` says so in code and is kept with the count. */
+  var agCatch = window.agCatch || (function () {
+    var f = function (tag, e, why) {
+      var r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000) && typeof console !== 'undefined') {
+        r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')');
+      }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
   if (window.__tableSort) return; window.__tableSort = true;
   const css = document.createElement('style');
   css.textContent = 'table.sortable th .tsar{display:inline-flex;flex-direction:column;vertical-align:middle;margin-left:5px;line-height:.75}'
-    + 'table.sortable th .tsar b{font-size:.6rem;padding:1px 4px;border-radius:3px;color:#64748b;cursor:pointer;font-weight:900}'
-    + 'table.sortable th .tsar b:hover{color:#e5e7eb;background:#1f2937} table.sortable th .tsar b.on{color:#5b8cff;background:rgba(91,140,255,.15)}'
+    + 'table.sortable th .tsar b{font-size:.6rem;padding:1px 4px;border-radius:3px;color:var(--muted,#8291a8);cursor:pointer;font-weight:900}'   /* T53: was #64748b (3.7–3.9:1 dark, 4.3 light) */
+    + 'table.sortable th .tsar b:hover{color:var(--text,#e5e7eb);background:var(--panel2,#1f2937)} table.sortable th .tsar b.on{color:var(--info-text,#5b8cff);background:var(--blue-dim,rgba(91,140,255,.15))}'
     + 'table.sortable th{cursor:pointer;user-select:none}';
   document.head.appendChild(css);
-  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
+  const store = { get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { agCatch('table-sort.store', e, 'browser storage blocked or full: the sort choice is not remembered, sorting still works'); } } };
   /* a cell's sort value: a number when the cell is a number as the pages print it, else its text */
   function parseCell(raw) {
     const t = String(raw).replace(/[▲▼⇅]/g, '').replace(/\u2212/g, '-').replace(/,/g, '').trim();

@@ -33,7 +33,7 @@
   .ohlc{ position:absolute; left:10px; top:8px; z-index:5; font-size:0.6rem; font-weight:700; pointer-events:none; display:flex; gap:8px; flex-wrap:wrap; font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.75); }
   .ohlc .lbl{ color:var(--muted); font-weight:600; margin-right:2px; }
   .msg{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:0.7rem; font-weight:700; color:var(--muted-soft); line-height:1.6; }
-  .note{ font-size:0.55rem; color:#5a6678; margin-top:7px; line-height:1.55; }
+  .note{ font-size:0.55rem; color:var(--dim); margin-top:7px; line-height:1.55; }
   .warn{ color:var(--amber); }
   /* CALL / PUT writing overlays (docs/207) — every number on them is estimated from OI + premium */
   #wfBar{ display:flex; margin-top:0; }
@@ -59,7 +59,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" data-fit-phone>
   <div class="topbar"><div class="brand">🚀 ANTIGRAVITY PRO</div></div>
 
   <div class="bar">

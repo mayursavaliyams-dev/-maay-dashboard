@@ -139,6 +139,38 @@
   .hbar select{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; font:inherit; font-size:var(--fs-sm); padding:3px 6px; min-height:30px; }
   .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
 
+  /* T29 — accuracy vs baseline (outlook-view.js accuracySvg) */
+  svg.acc-ch{ max-width:520px; }
+  svg.acc-ch .band{ fill:var(--violet); opacity:.16; }
+  svg.acc-ch .trend{ fill:none; stroke:var(--violet); stroke-width:2; }
+  svg.acc-ch .pt.solid{ fill:var(--violet); stroke:var(--violet); stroke-width:1.5; }
+  svg.acc-ch .pt.hollow{ fill:var(--panel); stroke:var(--violet); stroke-width:1.5; }
+  svg.acc-ch .ci-small{ stroke-dasharray:2 2; opacity:.7; }
+  svg.acc-ch text.nlab.small{ fill:var(--warn-text); font-weight:700; }
+  svg.acc-ch text.empty{ fill:var(--muted); }
+  svg.acc-ch polyline.bline{ fill:none; }
+  svg.acc-ch line.btick{ stroke-dasharray:none; stroke-width:2; }
+  .legend i.lh{ background:transparent; border:1.5px solid var(--violet); border-radius:50%; }
+  .legend i.ls{ background:var(--violet); border-radius:50%; }
+  .legend i.lb{ background:var(--violet); opacity:.25; }
+  /* T29 — weekend cycles Sat → Sun → Mon */
+  ol.tl{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .tl-row{ display:grid; grid-template-columns:70px minmax(0,1fr); gap:8px; align-items:center; }
+  .tl-t{ font-size:var(--fs-xs); font-weight:800; color:var(--text-2); }
+  .tl-steps{ display:flex; align-items:stretch; gap:3px; min-width:0; }
+  .tl-arrow{ align-self:center; color:var(--muted); font-size:var(--fs-xs); }
+  .tl-step{ flex:1 1 0; min-width:0; border:1px solid var(--border2); border-radius:7px; padding:3px 7px; background:var(--panel2);
+            display:flex; flex-direction:column; gap:1px; font-size:var(--fs-xs); line-height:1.35; }
+  .tl-step .tl-day{ color:var(--muted); font-weight:700; white-space:nowrap; }
+  .tl-step .tl-v{ overflow-wrap:anywhere; }
+  .tl-step.empty{ border-style:dashed; background:transparent; color:var(--muted); }
+  .tl-step.changed{ border-color:var(--amber-line); background:var(--amber-dim); box-shadow:inset 3px 0 0 var(--amber); }
+  .tl-step .tl-chg{ color:var(--warn-text); font-weight:800; letter-spacing:.02em; }
+  .tl-step.tl-out{ flex:1.5 1 0; }
+  .tl-step.tl-out[data-state="pending"]{ border-style:dashed; }
+  .tl-step .pending{ color:var(--muted); }
+  @media (max-width:600px){ .tl-row{ grid-template-columns:minmax(0,1fr); gap:2px; } .tl-steps{ flex-wrap:wrap; } .tl-arrow{ display:none; } .tl-step, .tl-step.tl-out{ flex:1 1 calc(50% - 3px); } }
+
   @media (min-width:1700px){ .main{ grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); } .main > .col.c3{ grid-column:auto; display:flex; } }
   @media (max-width:860px){ .main{ grid-template-columns:minmax(0,1fr); } .main > .col.c3{ display:flex; } }
   @media (max-width:600px){
@@ -209,6 +241,14 @@
         <h2 id="hAcc">Forward accuracy <span class="muted">one outlook per target session</span></h2>
         <div id="acc"><div class="note">Loading…</div></div>
       </section>
+      <section class="card" id="cTrend" aria-labelledby="hTrend">
+        <h2 id="hTrend">Accuracy vs baseline <span class="muted" id="trendSub">forward, one outlook per session</span> <span class="fixslot"></span></h2>
+        <div id="trend"><div class="note">Loading…</div></div>
+      </section>
+      <section class="card" id="cCycle" aria-labelledby="hCycle">
+        <h2 id="hCycle">Weekend cycles <span class="muted">Sat → Sun → Mon outcome</span> <span class="fixslot"></span></h2>
+        <div id="cycle"><div class="note">Loading…</div></div>
+      </section>
       <section class="card" id="cHist" aria-labelledby="hHistT">
         <h2 id="hHistT">History
           <span class="hbar"><label class="muted" for="hDays">days</label>
@@ -225,6 +265,7 @@
 <script src="/js/links.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/outlook-view.js?v=2026101151"></script>
 <script>
 (function () {
   'use strict';
@@ -553,12 +594,53 @@
     if (K && K.table) K.table($('histTable'), { key: 'outlook-history', sort: 'dom', stick: 1, toolbar: $('hTools'), card: { title: ['Target'], keys: ['Lean', 'Score', 'Actual'] } }).then(function (t) { HT = t; }).catch(function () {});
   }
 
+  /* ── T29: accuracy vs baseline + weekend cycles (public/js/outlook-view.js, docs/239) ── */
+  var V = window.OLView || null;
+  var IS_FIX = new URLSearchParams(location.search).get('fixture') === '1';
+  var FIX = null;
+  /* ?fixture=1 → /js/fixtures/outlook-history.json replaces /accuracy and /history (FIXTURE badge); the rest stays live */
+  function fixtureJson() {
+    if (FIX) return Promise.resolve(FIX);
+    return getJson('/js/fixtures/outlook-history.json').then(function (r) { FIX = r.state === 'ok' ? r.body : { error: r.msg || 'fixture did not load' }; return FIX; });
+  }
+  function accR(live) { return IS_FIX ? fixtureJson().then(function (f) { return f.accuracy ? { state: 'ok', status: 200, url: '/js/fixtures/outlook-history.json', body: f.accuracy } : { state: 'error', url: '/js/fixtures/outlook-history.json', msg: f.error }; }) : live; }
+  function histR(live) { return IS_FIX ? fixtureJson().then(function (f) { return f.history ? { state: 'ok', status: 200, url: '/js/fixtures/outlook-history.json', body: f.history } : { state: 'error', url: '/js/fixtures/outlook-history.json', msg: f.error }; }) : live; }
+  function renderTrend(r) {
+    if (!V) { $('trend').innerHTML = '<div class="errbox">/js/outlook-view.js did not load</div>'; return; }
+    var p = problem(r); if (p) { $('trend').innerHTML = p; return; }
+    var ed = S.latest ? editionKey(S.latest.edition) : 'evening';
+    /* T51: one point per ISO week from series[]; both baselines from the same series (same sessions, same n);
+       series [] → "nothing graded yet" with the /model test-year baselines as the only reference */
+    var P = V.pointsOf(r.body), sb = V.seriesBaselines(P.points), bl = sb.length ? [] : V.baselinesOf(S.model, ed);
+    $('trendSub').textContent = P.source === 'series'
+      ? (P.points.length ? 'cumulative per ISO week · ' + P.points.length + ' week' + (P.points.length === 1 ? '' : 's') + ' · baselines on the same sessions' : 'nothing graded yet · baselines: ' + ed + ' edition, test years')
+      : 'to date · one outlook per session · baselines: ' + ed + ' edition, test years';
+    var h = V.accuracySvg(P.points, bl, { aria: 'Forward hit rate of the outlook per ISO week against the S&P-sign and always-up baselines', empty: 'nothing graded yet — n 0 (first grade after the target session opens)' });
+    h += '<div class="legend"><span><i class="ls"></i>n ≥ 30</span><span><i class="lh"></i>n&lt;30 — too few, no line</span><span><i class="lb"></i>95% CI (backend)</span>'
+      + '<span><i class="ld"></i>S&amp;P-sign' + (sb.length ? ' (same sessions)' : ' (test years)') + '</span><span><i class="lm"></i>always up' + (sb.length ? ' (same sessions)' : ' (test years)') + '</span></div>';
+    if (P.source === 'series' && !P.points.length) h += '<div class="note">Nothing graded yet: series[] is empty (' + V.esc(r.body.records) + ' record(s), ' + V.esc(r.body.pending) + ' pending). The lines are the backtest baselines for reference; the forward baselines appear with the first graded week.</div>';
+    if (P.source !== 'series') h += '<div class="note">This backend sends no series[] — shown as a single "to date" point. <a href="?fixture=1" style="color:var(--info-text)">?fixture=1</a> shows the weekly shape.</div>';
+    if (!P.points.length && !bl.length) h += '<div class="note">Baselines did not load (/api/outlook/model) — nothing to compare against.</div>';
+    $('trend').innerHTML = h;
+  }
+  function renderCycles(r) {
+    if (!V) { $('cycle').innerHTML = '<div class="errbox">/js/outlook-view.js did not load</div>'; return; }
+    var p = problem(r); if (p) { $('cycle').innerHTML = p; return; }
+    $('cycle').innerHTML = V.timelineHtml(V.cycles(r.body.rows, { limit: 6 }))
+      + '<div class="note">Amber = the lean changed from the previous step. Outcome = the backend\'s graded gap and close; "pending" until Monday\'s close is filled; "—" = no value. Saturday publishes nothing (10:00 re-measure only).</div>';
+  }
+  function fixBadges() {
+    if (!IS_FIX || !V) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.fixslot'), function (el) { el.innerHTML = V.fixtureBadge(); });
+    if (!/fixbadge/.test($('hdBadges').innerHTML)) $('hdBadges').insertAdjacentHTML('beforeend', ' ' + V.fixtureBadge());
+  }
+
   /* ── load everything ── */
   var busy = false, lastId = null;
   function loadAll() {
     if (busy) return Promise.resolve(); busy = true;
     var days = $('hDays').value || '10';
-    return Promise.all([getJson(BASE + '/latest'), getJson(BASE + '/model'), getJson(BASE + '/indicators'), getJson(BASE + '/sectors'), getJson(BASE + '/accuracy'), getJson(BASE + '/history?days=' + encodeURIComponent(days))])
+    return Promise.all([getJson(BASE + '/latest'), getJson(BASE + '/model'), getJson(BASE + '/indicators'), getJson(BASE + '/sectors'), accR(IS_FIX ? null : getJson(BASE + '/accuracy')), histR(IS_FIX ? null : getJson(BASE + '/history?days=' + encodeURIComponent(days)))])
       .then(function (a) {
         var pl = problem(a[0]);
         S.latest = pl ? null : a[0].body;
@@ -568,6 +650,7 @@
         else { renderHead(); renderContrib(); }
         renderSched(S.latest);
         renderModel(a[1]); renderIndicators(a[2]); renderSectors(a[3]); renderAcc(a[4]); renderHist(a[5]);
+        renderTrend(a[4]); renderCycles(a[5]); fixBadges();
         setConn();
       }).catch(function (e) { $('head').innerHTML = '<div class="errbox">' + esc(e && e.message || e) + '</div>'; })
       .then(function () { busy = false; });
@@ -600,7 +683,7 @@
   }
   $('reload').addEventListener('click', function () { lastLoad = Date.now(); loadAll(); });
   $('hDays').addEventListener('change', function () {
-    getJson(BASE + '/history?days=' + encodeURIComponent($('hDays').value)).then(renderHist);
+    histR(IS_FIX ? null : getJson(BASE + '/history?days=' + encodeURIComponent($('hDays').value))).then(function (r) { renderHist(r); renderCycles(r); });
   });
   loadHolidays().then(function () { renderSched(S.latest); });
   if (K && K.poll) K.poll(tick, { open: 120000, closed: 120000 }); else { tick(); setInterval(tick, 120000); }

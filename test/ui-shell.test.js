@@ -451,5 +451,59 @@ const APP = pages.filter(f => f !== 'login.html');
     'which is why a tab change re-runs it');
 }
 
+// ── T31 phone pass (2026-10-11, docs/233 "T31 Phone pass") ───────────────────
+// Measured in headless Edge at 390x844: 41 of 61 live pages scrolled (72,498 px in
+// all), 5 ran sideways, 13 clipped text, 60 had tap targets under 32 px. The fix is
+// phone-only (desktop 1366 re-measured unchanged). RATCHET: lists may only shrink.
+{
+  const live = pages.filter(f => !/<html[^>]*data-retired/.test(read(f).slice(0, 2000)));
+  const noVp = live.filter(f => !/<meta[^>]+name="viewport"[^>]+width=device-width/.test(read(f)));
+  ok(noVp.length === 0, `every live page (${live.length}) has a device-width viewport meta${noVp.length ? ': ' + noVp.join(', ') : ''}`);
+
+  // A page with no fit region scrolls on a phone. These may only leave the list:
+  //   login.html     — one small form, pre-auth, no rail
+  //   ami-heatmap, market-data, option-watchlist, signal-heatmap — their own 100dvh
+  //                    app shells with inner scroll, measured 0 px at 390 and at 1366
+  //   dashboard.html — the owner chose page scroll (2026-09-21 "NO SCROLL INSIDE A PANEL")
+  const NO_REGION_OK = ['login.html', 'ami-heatmap.html', 'market-data.html', 'option-watchlist.html', 'signal-heatmap.html', 'dashboard.html'];
+  const region = s => /<[a-z][^>]*\sdata-fit(?=[\s>=])/i.test(s) || /<[a-z][^>]*\sdata-fit-phone(?=[\s>=])/i.test(s);
+  const bare = live.filter(f => !region(read(f)) && !NO_REGION_OK.includes(f));
+  ok(bare.length === 0, `every live page marks a fit region (data-fit, or data-fit-phone for phone only)${bare.length ? ': ' + bare.join(', ') : ''}`);
+  const unwired = live.filter(f => region(read(f)) && !/js\/fit\.js/.test(read(f)));
+  ok(unwired.length === 0, `and loads fit.js${unwired.length ? ' — missing: ' + unwired.join(', ') : ''}`);
+  const phoneMarks = live.filter(f => (read(f).match(/<[a-z][^>]*\sdata-fit-phone(?=[\s>=])/gi) || []).length > 1);
+  ok(phoneMarks.length === 0, 'no page marks more than one phone region');
+
+  const fit = fs.readFileSync(path.join(PUB, 'js', 'fit.js'), 'utf8');
+  ok(/matchMedia\(PHONE\)/.test(fit) && /var PHONE = '\(max-width:600px\)'/.test(fit),
+    'fit.js has a phone path gated on (max-width:600px) — a desktop takes the old path');
+  ok(/narrow\(\) \? document\.querySelector\('\[data-fit-phone\]'\)/.test(fit),
+    'data-fit-phone is honoured on a phone only');
+  ok(/documentElement\.clientHeight/.test(fit),
+    'the phone height is the root client box — innerHeight grows with wide content in a phone viewport (buylow 844 → 1085)');
+  ok(/overflowX = phone \? 'auto' : 'hidden'/.test(fit),
+    'on a phone the bounded box scrolls sideways instead of clipping a wide table');
+  ok(/trim \+ excess <= 160/.test(fit), 'the phone self-correction is bounded (160 px), so it cannot squeeze a region to nothing');
+  ok(/ro\.observe\(document\.documentElement\)/.test(fit),
+    'a body padding added later (ticker) re-runs the fit — freechart scrolled 32 px without it');
+
+  const css = fs.readFileSync(path.join(PUB, 'css', 'app.css'), 'utf8');
+  const phone = (css.split('PHONE PASS (T31')[1] || '');
+  ok(/@media \(max-width:600px\)\{[\s\S]*min-height:32px !important/.test(phone),
+    'app.css gives controls a 32 px tap target at phone width only');
+  ok(!/@media \(min-width/.test(phone), 'and nothing in that block reaches a desktop');
+  const tk = fs.readFileSync(path.join(PUB, 'js', 'ticker.js'), 'utf8');
+  ok(/matchMedia\('\(max-width:600px\)'\)\.matches\) \? 32 : 30/.test(tk), 'the ticker toggle is 32x32 on a phone, the strip stays 30 px on a desktop');
+  ok(/@media \(min-width:901px\) and \(max-height:860px\)/.test(read('reels.html')),
+    'reels: on a short desktop window the stage gets the status row (207x368 → 232x413 at 1366x768)');
+
+  // The measured result, if the run was recorded, may only improve.
+  const rep = path.join(__dirname, '..', 'reports', 'ui', '2026-10-11', 't31-phone.json');
+  if (fs.existsSync(rep)) {
+    const t = JSON.parse(fs.readFileSync(rep, 'utf8')).totals.after.w390;
+    ok(t.scrolling <= 2 && t.overflowPages === 0 && t.cutPages === 0 && t.smallPages <= 6,
+      `recorded at 390 px: ${t.scrolling} scrolling, ${t.overflowPages} overflowing, ${t.cutPages} cutting text, ${t.smallPages} with small taps`);
+  }
+}
 
 console.log(`\n${pass} assertions passed`);

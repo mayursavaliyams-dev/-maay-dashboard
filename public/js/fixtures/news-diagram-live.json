@@ -1,0 +1,1342 @@
+{
+ "about": "FIXTURE for public/news-diagram.html?fixture=1 (T25, docs/235). Sample data, NOT live and NOT a signal. Every time field is SECONDS relative to page load (NDLogic.rebaseFixture). frame 0 = full answer, frame 1 = delta (score move, side change, a new stock), frame 2 = full answer without IDEA (a removal). The page shows a FIXTURE badge whenever this file is used.",
+ "day": "2026-10-12",
+ "stepSec": 15,
+ "frames": [
+  {
+   "ok": true,
+   "fixture": true,
+   "day": "2026-10-12",
+   "channel": "news-diagram",
+   "now": -60,
+   "lastRunAt": -60,
+   "nextRunAt": 60,
+   "note": "FIXTURE",
+   "status": "LIVE",
+   "market": {
+    "tradingDay": true,
+    "open": true
+   },
+   "ui": {
+    "newBadgeMin": 30,
+    "staleOrangeMin": 15,
+    "staleRedMin": 30,
+    "pollSec": 60
+   },
+   "fullBuild": {
+    "at": "05:40",
+    "saved": false
+   },
+   "window": {
+    "from": -64800,
+    "to": 21600
+   },
+   "updatedAt": -60,
+   "frozenAt": null,
+   "sources": [
+    {
+     "key": "nse-ann",
+     "name": "NSE announcements (RSS)",
+     "group": "nse",
+     "collector": {
+      "state": "OK",
+      "everySec": 60,
+      "lastOkAt": -50
+     },
+     "lastRun": {
+      "start": -62,
+      "end": -60,
+      "newItems": 1,
+      "accepted": 1,
+      "status": "OK"
+     },
+     "nextRunAt": 60,
+     "blockedRuns": 0,
+     "backoff": null
+    },
+    {
+     "key": "et-markets",
+     "name": "ET Markets",
+     "group": "media",
+     "collector": {
+      "state": "OK",
+      "everySec": 120,
+      "lastOkAt": -90
+     },
+     "lastRun": {
+      "start": -62,
+      "end": -60,
+      "newItems": 0,
+      "accepted": 0,
+      "status": "EMPTY"
+     },
+     "nextRunAt": 480,
+     "blockedRuns": 0,
+     "backoff": null
+    },
+    {
+     "key": "sebi",
+     "name": "SEBI",
+     "group": "other",
+     "collector": null,
+     "lastRun": null,
+     "nextRunAt": 60,
+     "blockedRuns": 0,
+     "backoff": null
+    }
+   ],
+   "delta": false,
+   "rows": [
+    {
+     "symbol": "RELIANCE",
+     "score": 8,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 3,
+     "items": [
+      {
+       "id": "fx|r1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -50400,
+       "seen": -50360,
+       "title": "FIXTURE: board meeting outcome filed",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|shared-1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -18000,
+       "seen": -17960,
+       "title": "FIXTURE: one story naming two companies (RELIANCE and TCS) — draws a D3 edge",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|r2",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -14400,
+       "seen": -14360,
+       "title": "FIXTURE: newspaper follows the filing",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -14360,
+       "score": 8,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -50360,
+     "changedAt": -14360,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "TCS",
+     "score": 6,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 2,
+     "items": [
+      {
+       "id": "fx|shared-1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -18000,
+       "seen": -17960,
+       "title": "FIXTURE: one story naming two companies (RELIANCE and TCS) — draws a D3 edge",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|t1",
+       "src": "mint-markets",
+       "source": "Mint Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -10800,
+       "seen": -10760,
+       "title": "FIXTURE: order win reported",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -10760,
+       "score": 6,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -17960,
+     "changedAt": -10760,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "SBIN",
+     "score": 7,
+     "sign": "-",
+     "side": "PUT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 2,
+     "items": [
+      {
+       "id": "fx|s1",
+       "src": "sebi",
+       "source": "SEBI",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -21600,
+       "seen": -21560,
+       "title": "FIXTURE: regulator order",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|s2",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -7200,
+       "seen": -7160,
+       "title": "FIXTURE: follow-up story",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -7160,
+       "score": 7,
+       "sign": "-",
+       "side": "PUT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -21560,
+     "changedAt": -7160,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "INFY",
+     "score": 5,
+     "sign": "±",
+     "side": "WAIT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|i1",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -28800,
+       "seen": -28760,
+       "title": "FIXTURE: mixed guidance story",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -28760,
+       "score": 5,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -28760,
+     "changedAt": -28760,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "TATAMOTORS",
+     "score": 6,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|tm1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -32400,
+       "seen": -32360,
+       "title": "FIXTURE: monthly sales filing",
+       "link": null,
+       "base": 6
+      }
+     ],
+     "history": [
+      {
+       "at": -32360,
+       "score": 6,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -32360,
+     "changedAt": -32360,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "HDFCBANK",
+     "score": 4,
+     "sign": "±",
+     "side": "WAIT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|h1",
+       "src": "mint-markets",
+       "source": "Mint Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -25200,
+       "seen": -25160,
+       "title": "FIXTURE: sector piece",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -25160,
+       "score": 4,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -25160,
+     "changedAt": -25160,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "LT",
+     "score": 3,
+     "sign": "±",
+     "side": "WAIT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|l1",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -36000,
+       "seen": -35960,
+       "title": "FIXTURE: <b>markup</b> & <img src=x onerror=\"window.__ndXss=1\"> must show as plain text",
+       "link": null,
+       "base": 3
+      }
+     ],
+     "history": [
+      {
+       "at": -35960,
+       "score": 3,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -35960,
+     "changedAt": -35960,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "IDEA",
+     "score": 2,
+     "sign": "±",
+     "side": "WAIT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|id1",
+       "src": "mint-markets",
+       "source": "Mint Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -39600,
+       "seen": -39560,
+       "title": "FIXTURE: minor mention",
+       "link": null,
+       "base": 2
+      }
+     ],
+     "history": [
+      {
+       "at": -39560,
+       "score": 2,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -39560,
+     "changedAt": -39560,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    }
+   ],
+   "ranks": [
+    [
+     "RELIANCE",
+     1,
+     1
+    ],
+    [
+     "SBIN",
+     2,
+     2
+    ],
+    [
+     "TATAMOTORS",
+     3,
+     3
+    ],
+    [
+     "TCS",
+     4,
+     4
+    ],
+    [
+     "INFY",
+     5,
+     5
+    ],
+    [
+     "HDFCBANK",
+     6,
+     6
+    ],
+    [
+     "LT",
+     7,
+     7
+    ],
+    [
+     "IDEA",
+     8,
+     8
+    ]
+   ],
+   "changes": []
+  },
+  {
+   "ok": true,
+   "fixture": true,
+   "day": "2026-10-12",
+   "channel": "news-diagram",
+   "now": 15,
+   "lastRunAt": 15,
+   "nextRunAt": 135,
+   "note": "FIXTURE",
+   "status": "LIVE",
+   "market": {
+    "tradingDay": true,
+    "open": true
+   },
+   "ui": {
+    "newBadgeMin": 30,
+    "staleOrangeMin": 15,
+    "staleRedMin": 30,
+    "pollSec": 60
+   },
+   "fullBuild": {
+    "at": "05:40",
+    "saved": false
+   },
+   "window": {
+    "from": -64800,
+    "to": 21600
+   },
+   "updatedAt": 15,
+   "frozenAt": null,
+   "sources": [
+    {
+     "key": "nse-ann",
+     "name": "NSE announcements (RSS)",
+     "group": "nse",
+     "collector": {
+      "state": "OK",
+      "everySec": 60,
+      "lastOkAt": -50
+     },
+     "lastRun": {
+      "start": -62,
+      "end": -60,
+      "newItems": 1,
+      "accepted": 1,
+      "status": "OK"
+     },
+     "nextRunAt": 60,
+     "blockedRuns": 0,
+     "backoff": null
+    },
+    {
+     "key": "et-markets",
+     "name": "ET Markets",
+     "group": "media",
+     "collector": {
+      "state": "OK",
+      "everySec": 120,
+      "lastOkAt": -90
+     },
+     "lastRun": {
+      "start": -62,
+      "end": -60,
+      "newItems": 0,
+      "accepted": 0,
+      "status": "EMPTY"
+     },
+     "nextRunAt": 480,
+     "blockedRuns": 0,
+     "backoff": null
+    },
+    {
+     "key": "sebi",
+     "name": "SEBI",
+     "group": "other",
+     "collector": null,
+     "lastRun": null,
+     "nextRunAt": 60,
+     "blockedRuns": 0,
+     "backoff": null
+    }
+   ],
+   "delta": true,
+   "rows": [
+    {
+     "symbol": "INFY",
+     "score": 7,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 2,
+     "items": [
+      {
+       "id": "fx|i1",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -28800,
+       "seen": -28760,
+       "title": "FIXTURE: mixed guidance story",
+       "link": null,
+       "base": 4
+      },
+      {
+       "id": "fx|i2",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -20,
+       "seen": 20,
+       "title": "FIXTURE: NSE filing raises the score",
+       "link": null,
+       "base": 6
+      }
+     ],
+     "history": [
+      {
+       "at": -28760,
+       "score": 5,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": 5,
+     "prevSide": "WAIT",
+     "createdAt": -28760,
+     "changedAt": 12,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "RELIANCE",
+     "score": 8,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 4,
+     "items": [
+      {
+       "id": "fx|r1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -50400,
+       "seen": -50360,
+       "title": "FIXTURE: board meeting outcome filed",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|shared-1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -18000,
+       "seen": -17960,
+       "title": "FIXTURE: one story naming two companies (RELIANCE and TCS) — draws a D3 edge",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|r2",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -14400,
+       "seen": -14360,
+       "title": "FIXTURE: newspaper follows the filing",
+       "link": null,
+       "base": 4
+      },
+      {
+       "id": "fx|r3",
+       "src": "mint-markets",
+       "source": "Mint Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -25,
+       "seen": 15,
+       "title": "FIXTURE: second newspaper story",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -14360,
+       "score": 8,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -50360,
+     "changedAt": 12,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "BHARTIARTL",
+     "score": 6,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|b1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -30,
+       "seen": 10,
+       "title": "FIXTURE: new stock in the window",
+       "link": null,
+       "base": 6
+      }
+     ],
+     "history": [
+      {
+       "at": 10,
+       "score": 6,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": 10,
+     "changedAt": 10,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    }
+   ],
+   "ranks": [
+    [
+     "RELIANCE",
+     1,
+     1
+    ],
+    [
+     "INFY",
+     2,
+     2
+    ],
+    [
+     "SBIN",
+     3,
+     3
+    ],
+    [
+     "BHARTIARTL",
+     4,
+     4
+    ],
+    [
+     "TATAMOTORS",
+     5,
+     5
+    ],
+    [
+     "TCS",
+     6,
+     6
+    ],
+    [
+     "HDFCBANK",
+     7,
+     7
+    ],
+    [
+     "LT",
+     8,
+     8
+    ],
+    [
+     "IDEA",
+     9,
+     9
+    ]
+   ],
+   "changes": [
+    {
+     "at": 12,
+     "symbol": "INFY",
+     "from": "WAIT",
+     "to": "CALL",
+     "score": "5→7",
+     "reason": "FIXTURE: NSE filing raises the score",
+     "source": "NSE announcements (RSS)",
+     "link": null
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "fixture": true,
+   "day": "2026-10-12",
+   "channel": "news-diagram",
+   "now": 30,
+   "lastRunAt": 30,
+   "nextRunAt": 150,
+   "note": "FIXTURE",
+   "status": "LIVE",
+   "market": {
+    "tradingDay": true,
+    "open": true
+   },
+   "ui": {
+    "newBadgeMin": 30,
+    "staleOrangeMin": 15,
+    "staleRedMin": 30,
+    "pollSec": 60
+   },
+   "fullBuild": {
+    "at": "05:40",
+    "saved": false
+   },
+   "window": {
+    "from": -64800,
+    "to": 21600
+   },
+   "updatedAt": 30,
+   "frozenAt": null,
+   "sources": [
+    {
+     "key": "nse-ann",
+     "name": "NSE announcements (RSS)",
+     "group": "nse",
+     "collector": {
+      "state": "OK",
+      "everySec": 60,
+      "lastOkAt": -50
+     },
+     "lastRun": {
+      "start": -62,
+      "end": -60,
+      "newItems": 1,
+      "accepted": 1,
+      "status": "OK"
+     },
+     "nextRunAt": 60,
+     "blockedRuns": 0,
+     "backoff": null
+    },
+    {
+     "key": "et-markets",
+     "name": "ET Markets",
+     "group": "media",
+     "collector": {
+      "state": "OK",
+      "everySec": 120,
+      "lastOkAt": -90
+     },
+     "lastRun": {
+      "start": -62,
+      "end": -60,
+      "newItems": 0,
+      "accepted": 0,
+      "status": "EMPTY"
+     },
+     "nextRunAt": 480,
+     "blockedRuns": 0,
+     "backoff": null
+    },
+    {
+     "key": "sebi",
+     "name": "SEBI",
+     "group": "other",
+     "collector": null,
+     "lastRun": null,
+     "nextRunAt": 60,
+     "blockedRuns": 0,
+     "backoff": null
+    }
+   ],
+   "delta": false,
+   "rows": [
+    {
+     "symbol": "RELIANCE",
+     "score": 8,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 4,
+     "items": [
+      {
+       "id": "fx|r1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -50400,
+       "seen": -50360,
+       "title": "FIXTURE: board meeting outcome filed",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|shared-1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -18000,
+       "seen": -17960,
+       "title": "FIXTURE: one story naming two companies (RELIANCE and TCS) — draws a D3 edge",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|r2",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -14400,
+       "seen": -14360,
+       "title": "FIXTURE: newspaper follows the filing",
+       "link": null,
+       "base": 4
+      },
+      {
+       "id": "fx|r3",
+       "src": "mint-markets",
+       "source": "Mint Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -25,
+       "seen": 15,
+       "title": "FIXTURE: second newspaper story",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -14360,
+       "score": 8,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -50360,
+     "changedAt": 12,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "TCS",
+     "score": 6,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 2,
+     "items": [
+      {
+       "id": "fx|shared-1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -18000,
+       "seen": -17960,
+       "title": "FIXTURE: one story naming two companies (RELIANCE and TCS) — draws a D3 edge",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|t1",
+       "src": "mint-markets",
+       "source": "Mint Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -10800,
+       "seen": -10760,
+       "title": "FIXTURE: order win reported",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -10760,
+       "score": 6,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -17960,
+     "changedAt": -10760,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "SBIN",
+     "score": 8,
+     "sign": "-",
+     "side": "PUT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 3,
+     "items": [
+      {
+       "id": "fx|s1",
+       "src": "sebi",
+       "source": "SEBI",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -21600,
+       "seen": -21560,
+       "title": "FIXTURE: regulator order",
+       "link": null,
+       "base": 6
+      },
+      {
+       "id": "fx|s2",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -7200,
+       "seen": -7160,
+       "title": "FIXTURE: follow-up story",
+       "link": null,
+       "base": 4
+      },
+      {
+       "id": "fx|s3",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -15,
+       "seen": 25,
+       "title": "FIXTURE: second regulator filing",
+       "link": null,
+       "base": 6
+      }
+     ],
+     "history": [
+      {
+       "at": -7160,
+       "score": 7,
+       "sign": "-",
+       "side": "PUT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": 7,
+     "prevSide": null,
+     "createdAt": -21560,
+     "changedAt": 27,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "INFY",
+     "score": 7,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 2,
+     "items": [
+      {
+       "id": "fx|i1",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -28800,
+       "seen": -28760,
+       "title": "FIXTURE: mixed guidance story",
+       "link": null,
+       "base": 4
+      },
+      {
+       "id": "fx|i2",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -20,
+       "seen": 20,
+       "title": "FIXTURE: NSE filing raises the score",
+       "link": null,
+       "base": 6
+      }
+     ],
+     "history": [
+      {
+       "at": -28760,
+       "score": 5,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": 5,
+     "prevSide": "WAIT",
+     "createdAt": -28760,
+     "changedAt": 12,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "TATAMOTORS",
+     "score": 6,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|tm1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -32400,
+       "seen": -32360,
+       "title": "FIXTURE: monthly sales filing",
+       "link": null,
+       "base": 6
+      }
+     ],
+     "history": [
+      {
+       "at": -32360,
+       "score": 6,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -32360,
+     "changedAt": -32360,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "HDFCBANK",
+     "score": 4,
+     "sign": "±",
+     "side": "WAIT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|h1",
+       "src": "mint-markets",
+       "source": "Mint Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -25200,
+       "seen": -25160,
+       "title": "FIXTURE: sector piece",
+       "link": null,
+       "base": 4
+      }
+     ],
+     "history": [
+      {
+       "at": -25160,
+       "score": 4,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -25160,
+     "changedAt": -25160,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "LT",
+     "score": 3,
+     "sign": "±",
+     "side": "WAIT",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|l1",
+       "src": "et-markets",
+       "source": "ET Markets",
+       "stage": "MEDIA",
+       "kind": null,
+       "at": -36000,
+       "seen": -35960,
+       "title": "FIXTURE: <b>markup</b> & <img src=x onerror=\"window.__ndXss=1\"> must show as plain text",
+       "link": null,
+       "base": 3
+      }
+     ],
+     "history": [
+      {
+       "at": -35960,
+       "score": 3,
+       "sign": "±",
+       "side": "WAIT",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": -35960,
+     "changedAt": -35960,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    },
+    {
+     "symbol": "BHARTIARTL",
+     "score": 6,
+     "sign": "+",
+     "side": "CALL",
+     "tone": 0,
+     "why": "FIXTURE row — sample data, not live",
+     "count": 1,
+     "items": [
+      {
+       "id": "fx|b1",
+       "src": "nse-ann",
+       "source": "NSE announcements (RSS)",
+       "stage": "ORIGIN",
+       "kind": null,
+       "at": -30,
+       "seen": 10,
+       "title": "FIXTURE: new stock in the window",
+       "link": null,
+       "base": 6
+      }
+     ],
+     "history": [
+      {
+       "at": 10,
+       "score": 6,
+       "sign": "+",
+       "side": "CALL",
+       "reason": "FIXTURE"
+      }
+     ],
+     "prevScore": null,
+     "prevSide": null,
+     "createdAt": 10,
+     "changedAt": 10,
+     "scoreChangedAt": null,
+     "rank": null,
+     "prevRank": null
+    }
+   ],
+   "ranks": [
+    [
+     "RELIANCE",
+     1,
+     1
+    ],
+    [
+     "SBIN",
+     2,
+     2
+    ],
+    [
+     "INFY",
+     3,
+     3
+    ],
+    [
+     "BHARTIARTL",
+     4,
+     4
+    ],
+    [
+     "TATAMOTORS",
+     5,
+     5
+    ],
+    [
+     "TCS",
+     6,
+     6
+    ],
+    [
+     "HDFCBANK",
+     7,
+     7
+    ],
+    [
+     "LT",
+     8,
+     8
+    ]
+   ],
+   "changes": [
+    {
+     "at": 12,
+     "symbol": "INFY",
+     "from": "WAIT",
+     "to": "CALL",
+     "score": "5→7",
+     "reason": "FIXTURE: NSE filing raises the score",
+     "source": "NSE announcements (RSS)",
+     "link": null
+    }
+   ]
+  }
+ ]
+}

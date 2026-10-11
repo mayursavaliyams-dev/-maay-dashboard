@@ -21,6 +21,18 @@
   Follow-up (docs/233 §2): Settings → Alert types has 🔔 Sound + Enabled per type. They use GET/POST
   /api/alerts-engine/mute (S1; Sound off = shown silently, Enabled off = hidden, confirm first) when that route answers; on a 404 Sound is disabled ("backend mute
   API not available yet") and Enabled stays the rule switch above. P3 (and P5 flagged critical) are locked on.
+  T58 (docs/233 §T58): the wording says exactly what the engine does — Sound off = "Delivered silently — still in
+  the inbox" (list, stream, toast, inbox; marked 🔕), Enabled off = hidden after a confirm (still logged + measured),
+  P3 = "locked" (the server answers 409 LOCKED), critical P5 = "always delivered". Mute log (who / when / what /
+  old → new, newest first) from GET /api/alerts-engine/mute/changes, read only and loaded with the Settings tab;
+  that read route is requested from S1 (the engine writes data/alerts-engine/mute-changes.jsonl but has no GET
+  for it yet) — on a 404 the page says so instead of showing an empty log.
+  T54 (docs/233 §T54): Scorecard tab — GET /api/alerts-engine/scorecard (S1 T37): per alert type n, 2X %, SL %, PF after
+  costs, paired PF vs random B0 / p95, and the backend gate (verdict.beatsRandom). n < method.minN (30) → "—" + "n<30";
+  green only when the gate passes AND PF > 1, otherwise "not proven"; 404 → "Scorecard unavailable".
+  T55 (docs/233 §T55): Capture tab — GET /api/alerts-engine/capture?day= (S1 T39 census): 2X / 5X recall (early / all,
+  n, window), median lead minutes, random baseline, and the missed (or late) moves, each opening the chart drawer on
+  its start candle. n < 30 → "—" + "n<30"; 404 → "capture stats unavailable". Detection measure, not trades.
 -->
 <style>
   *{ box-sizing:border-box; }
@@ -79,6 +91,8 @@
   .note{ font-size:var(--fs-xs); color:var(--dim); line-height:1.5; margin:6px 0; }
   .err{ color:var(--down-text); font-size:var(--fs-sm); } .ok{ color:var(--up-text); font-size:var(--fs-sm); }
   h3{ margin:10px 0 6px; font-size:var(--fs-md); }
+  small.few{ font-size:var(--fs-xs); color:var(--dim); } #sc td.num{ white-space:nowrap; } .sc-gate{ font-size:var(--fs-xs); line-height:1.4; min-width:16em; } .sc-pass{ font-weight:800; }
+  details.sc-m summary{ cursor:pointer; color:var(--info-text); } details.sc-m{ margin-top:2px; }
   /* toasts */
   #toasts{ position:fixed; right:14px; top:auto; bottom:14px; z-index:50; display:flex; flex-direction:column; gap:8px; width:min(460px, 92vw); pointer-events:none; }
   .toast{ pointer-events:auto; background:var(--panel2); border:1px solid var(--border2); border-left:5px solid var(--blue); border-radius:9px; padding:9px 12px; box-shadow:0 8px 24px rgba(0,0,0,.45); font-size:var(--fs-sm); animation:tin .18s ease-out; }
@@ -86,6 +100,12 @@
   .toast b{ display:block; margin-bottom:3px; } .toast .x{ float:right; cursor:pointer; color:var(--muted); margin-left:8px; }
   @keyframes tin{ from{ transform:translateY(-6px); opacity:0; } to{ transform:none; opacity:1; } }
   @media (max-width:1100px){ .kpis{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  /* T55 capture panel tiles */
+  .capk{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:4px 0; }
+  .capk .kpi{ padding:5px 8px; } .cap-chart{ white-space:nowrap; }
+  .capk .kpi small{ display:block; font-size:var(--fs-xs); color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:700px){ .capk{ grid-template-columns:repeat(3,minmax(0,1fr)); } .capk .kpi b{ font-size:var(--fs-md); }
+    .capk .kpi small{ white-space:normal; line-height:1.25; } .cap-more{ display:none; } }
   @media (prefers-reduced-motion:reduce){ .toast{ animation:none; } }
   /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there
      (tokens.css), and rem here follows the root, so text grows and no box moves. */
@@ -112,6 +132,8 @@
     <button class="btn" data-tab="settings">Settings</button>
     <button class="btn" data-tab="summary">Day summary</button>
     <button class="btn" data-tab="prob">Probability table</button>
+    <button class="btn" data-tab="scorecard" title="Per alert type: n, 2X %, SL %, PF after costs and the same against random entries (T37 backtest scorecard)">Scorecard</button>
+    <button class="btn" data-tab="capture" title="2X / 5X capture census (T39): of all options that went 2X from their day low, how many had a matching alert BEFORE the move started; lead minutes; the missed moves">Capture</button>
     <span class="bar" id="logBar" style="margin-left:12px">
       <select id="fPri" aria-label="Priority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
       <select id="fTag" aria-label="Index or stock"><option value="">INDEX + STOCK</option><option>INDEX</option><option>STOCK</option></select>
@@ -145,9 +167,12 @@
       <h3>Alert types (<span id="ruleCount">…</span>)</h3>
       <div class="note" id="muteNote"></div>
       <table>
-        <thead><tr><th>#</th><th>Pri</th><th>Alert</th><th>Status</th><th title="Deliver this type with sound (toast + inbox are separate channels)">🔔 Sound</th><th title="Deliver this type at all; risk alerts (P3) are locked on">Enabled</th><th>Thresholds</th><th>Uses (live input)</th></tr></thead>
+        <thead><tr><th>#</th><th>Pri</th><th>Alert</th><th>Status</th><th title="Off = delivered silently — still in the inbox, the list and toasts, marked 🔕; only the sound stops">🔔 Sound</th><th title="Off = hidden from the list, stream, inbox and toasts (asks first; still logged and measured). P3 risk alerts are locked on; critical P5 alerts are always delivered">Enabled</th><th>Thresholds</th><th>Uses (live input)</th></tr></thead>
         <tbody id="rules"></tbody>
       </table>
+      <h3>Mute log <span class="muted" style="font-weight:400">(newest first)</span></h3>
+      <div class="note" id="muteLogNote">loading…</div>
+      <table><thead><tr><th>When</th><th>Who</th><th>Type</th><th>What</th><th>Old → new</th><th>Via</th></tr></thead><tbody id="muteLog"></tbody></table>
       <h3>Live inputs right now</h3>
       <table><thead><tr><th>Input</th><th>OK</th><th>Checked</th><th>Detail</th></tr></thead><tbody id="inputs"></tbody></table>
     </section>
@@ -163,6 +188,20 @@
       <table><thead><tr><th>Bucket</th><th>n</th><th>Sessions</th><th>Underlying-days</th><th>P(2X)</th><th>P(5X)</th><th>P(25X)</th><th>Avg value at close</th></tr></thead><tbody id="p5"></tbody></table>
       <h3>Any measured 25X (LOTTERY)</h3>
       <table><thead><tr><th>Bucket</th><th>n</th><th>Sessions</th><th>Underlying-days</th><th>P(2X)</th><th>P(5X)</th><th>P(25X)</th><th>Avg value at close</th></tr></thead><tbody id="p25"></tbody></table>
+    </section>
+    <section class="pane" id="pane-scorecard">
+      <div class="note" id="scHead">Loading the alert scorecard…</div>
+      <table><thead><tr><th title="byRule[].key">Alert type</th><th title="byRule[].priority">Pri</th><th title="byRule[].measuredPremium — alerts with a measured option premium path (the n behind 2X % and SL %)">n</th><th title="byRule[].pct2x — % of n whose option reached 2X on a 1-min high before square-off">2X %</th><th title="byRule[].pctSL — % of n that hit the −30% stop">SL %</th><th title="byRule[].trades / byRule[].pf — trades with lots after costs, and their profit factor">PF after costs (trades)</th><th title="random.pairedPF on byRule[].paired alerts that also have a random entry at the same minute">PF paired (n)</th><th title="random.b0 — median PF of 2000 random-side draws at the same minutes">Random B0</th><th title="random.p95 — the 95th percentile of the random draws; the gate is PF &gt; p95">Random p95</th><th title="verdict — the backend gate: beatsRandom (PF &gt; random p95, n ≥ 30)">Gate (backend)</th></tr></thead><tbody id="sc"></tbody></table>
+      <div class="note" id="scFoot"></div>
+    </section>
+    <section class="pane" id="pane-capture">
+      <div class="bar"><label class="muted">Day <input type="date" id="capDay" aria-label="Census day (empty = latest)"></label>
+        <select id="capList" aria-label="Which moves to list"><option value="MISSED">Missed moves</option><option value="LATE">Late moves (alert after the start)</option></select>
+        <span class="muted">measures detection, not trades</span></div>
+      <div class="note" id="capHead">Loading the 2X / 5X capture census…</div>
+      <div class="capk" id="capK"></div>
+      <table><thead><tr><th title="moves[].start.hm — the day-low candle the move started from">Start</th><th title="moves[].src">Kind</th><th>Symbol</th><th title="moves[].strike + side (data only)">Strike / side</th><th title="moves[].multiple — peak ÷ start, with both premiums">Move</th><th title="moves[].t2hm">2X at</th><th title="why the backend counts it missed / late, and the first stored sign before the start">Why</th><th>Chart</th></tr></thead><tbody id="capT"></tbody></table>
+      <div class="note" id="capFoot"></div>
     </section>
   </div>
 </main>
@@ -372,6 +411,9 @@
      shown disabled — there is no local "mute" pretending to silence the server — and Enabled stays the rule switch
      in config/alerts.json (saved with Save settings, as before). */
   var MUTE = null, MUTE_WHY = 'not checked yet', LOCK_TEXT = 'Risk alerts cannot be disabled';
+  /* T58: the exact words for what each switch does (alerts-engine docs/202 §Per-type mute) */
+  var SOUND_OFF_TEXT = 'Delivered silently — still in the inbox', P5_TEXT = 'critical P5 alerts are always delivered',
+    LOCKED_WHY = 'locked — risk alerts cannot be disabled · 409';
   var probedAt = 0;
   function probeMute() {
     if (!MUTE && MUTE_WHY === '404' && Date.now() - probedAt < 60000) return Promise.resolve();   // one 404 a minute, not one per tab click
@@ -400,19 +442,59 @@
     if (!m) return '<input type="checkbox" class="mTog" data-mute="sound" data-type="' + esc(r.id) + '" aria-label="Sound for ' + esc(r.name) + '" disabled' + (r.sound && r.sound !== 'none' ? ' checked' : '')
       + ' title="backend mute API not available yet — this type plays &quot;' + esc(r.sound || 'none') + '&quot; today (set by alerts-engine)">';
     return '<input type="checkbox" class="mTog" data-mute="sound" data-type="' + esc(r.id) + '" aria-label="Sound for ' + esc(r.name) + '"' + (m.sound ? ' checked' : '')
-      + ' title="' + (m.sound ? 'Sound on — click to silence it (its alerts are still shown, with 🔕)' : 'Sound off (owner) — alerts shown with 🔕, no sound; click to turn sound back on') + '">';
+      + ' title="' + (m.sound ? 'Sound on — click to deliver silently (still in the inbox, the list and toasts, marked 🔕; only the sound stops)' : SOUND_OFF_TEXT + ', the list and toasts, marked 🔕 — only the sound is off. Click to turn sound back on') + '">'
+      + (m.sound ? '' : '<div class="why">🔕 ' + SOUND_OFF_TEXT + '</div>');
   }
   function enabledCell(r) {
     var lock = lockOf(r.id), m = MUTE && MUTE.by[r.id];
     var ruleOn = '<input type="checkbox" data-rule="' + r.id + '" data-k="on" data-t="bool"' + (r.on ? ' checked' : '') + ' aria-label="' + (m ? 'Evaluated: ' : 'Enabled: ') + esc(r.name) + '"'
       + (r.wired === 'NOT WIRED' ? ' disabled title="NOT WIRED — cannot be switched on"'
         : lock ? ' disabled data-locked="1" title="' + esc(lock) + (r.on ? '' : ' — it is OFF in config/alerts.json right now; the lock only stops this page switching it off') + '"' : '') + '>';
-    if (!m) return ruleOn + (lock ? ' <span class="lock" title="' + esc(lock) + '">🔒</span>' : '');
+    if (!m) return ruleOn + (lock ? ' <span class="lock" title="' + esc(lock) + '">🔒 locked</span><div class="why">' + (r.p === 'P3' ? LOCKED_WHY : P5_TEXT) + '</div>'
+      : r.p === 'P5' ? '<div class="why">' + P5_TEXT + '</div>' : '');
     var tog = '<input type="checkbox" class="mTog" data-mute="enabled" data-type="' + esc(r.id) + '" aria-label="Enabled: ' + esc(r.name) + '"' + (m.enabled ? ' checked' : '')
-      + (m.lockedEnabled ? ' disabled data-locked="1" title="' + esc(m.lockReason || LOCK_TEXT) + '"' : ' title="' + (m.enabled ? 'Enabled — click to disable (asks first; hidden from list, stream, inbox and toasts, still logged and measured)' : 'Disabled (owner) — hidden from the list; click to enable again') + '"') + '>';
-    return tog + (m.lockedEnabled ? ' <span class="lock" title="' + esc(m.lockReason || LOCK_TEXT) + '">🔒</span>' : '')
-      + (!m.lockedEnabled && (m.lockReason || r.p === 'P5') ? '<div class="why">' + esc(m.lockReason || 'critical alerts always on') + '</div>' : '')
+      + (m.lockedEnabled ? ' disabled data-locked="1" title="' + esc(m.lockReason || LOCK_TEXT) + '"' : ' title="' + (m.enabled ? 'Enabled — click to disable (asks first; hidden from list, stream, inbox and toasts, still logged and measured)' : 'Disabled (owner) — hidden from the list, stream, inbox and toasts; still logged and measured. Click to enable again') + '"') + '>';
+    return tog + (m.lockedEnabled ? ' <span class="lock" title="' + esc(m.lockReason || LOCK_TEXT) + ' — the server refuses a disable: 409 LOCKED">🔒 locked</span><div class="why">' + esc(m.lockReason || LOCK_TEXT) + ' · 409</div>' : '')
+      + (!m.lockedEnabled && !m.enabled ? '<div class="why">hidden — still logged and measured</div>' : '')
+      + (!m.lockedEnabled && (m.lockReason || r.p === 'P5') ? '<div class="why">' + esc(m.lockReason || P5_TEXT) + '</div>' : '')
       + '<div class="why"><label title="The rule switch in config/alerts.json: off = not evaluated, nothing logged (saved with Save settings)">' + ruleOn + ' evaluated</label></div>';
+  }
+  /* ── mute log (T58): rows as alerts-engine writes them to data/alerts-engine/mute-changes.jsonl —
+     {at, via:'mute', type, from:{sound,enabled}, to:{…}, confirm, ip, origin}; older lines use was/now; a change
+     made through POST /settings has via:'settings', before, after. Every value is escaped, every null is "—". */
+  var MUTE_LOG_URL = '/api/alerts-engine/mute/changes';
+  function mlV(v) { return v === true ? 'on' : v === false ? 'off' : v == null ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v); }
+  function mlObj(o) {
+    if (o == null) return '—';
+    if (typeof o !== 'object') return String(o);
+    var k = Object.keys(o); return k.length ? k.map(function (x) { return x + ' ' + mlV(o[x]); }).join(', ') : '—';
+  }
+  function mlWhat(from, to) {
+    if (!from || !to || typeof from !== 'object' || typeof to !== 'object') return '—';
+    var seen = {}, out = [];
+    Object.keys(from).concat(Object.keys(to)).forEach(function (k) { if (seen[k]) return; seen[k] = 1; if (JSON.stringify(from[k]) !== JSON.stringify(to[k])) out.push(k); });
+    return out.length ? out.join(', ') : '—';
+  }
+  function muteLogRows(list) {
+    return (Array.isArray(list) ? list : []).filter(function (r) { return r && typeof r === 'object'; }).map(function (r) {
+      var from = r.from !== undefined ? r.from : r.was !== undefined ? r.was : r.before, to = r.to !== undefined ? r.to : r.now !== undefined ? r.now : r.after;
+      var w = r.who && typeof r.who === 'object' ? r.who : { who: r.who };
+      var who = [w.who, w.ip !== undefined ? w.ip : r.ip, w.origin !== undefined ? w.origin : r.origin].filter(function (x) { return x != null && x !== ''; }).map(String).join(' · ');
+      return { at: r.at == null ? null : String(r.at), who: who || null, type: r.type == null ? null : String(r.type), what: mlWhat(from, to), from: mlObj(from), to: mlObj(to), via: r.via == null ? null : String(r.via), confirm: r.confirm };
+    }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });   // newest first, whatever order arrives
+  }
+  function muteLogHtml(list) {
+    var rows = muteLogRows(list), d = function (v) { return v == null || v === '' ? '—' : esc(v); };
+    if (!rows.length) return '<tr><td colspan="6" class="muted">No mute change logged yet.</td></tr>';
+    return rows.map(function (r) {
+      return '<tr><td class="num">' + d(r.at && r.at.replace('T', ' ').slice(0, 19)) + '</td><td>' + d(r.who) + '</td><td>' + d(r.type) + '</td><td>' + d(r.what) + '</td>'
+        + '<td>' + d(r.from) + ' → ' + d(r.to) + '</td><td>' + d(r.via) + (r.confirm === true ? ' <span class="dim">(confirmed)</span>' : '') + '</td></tr>';
+    }).join('');
+  }
+  function muteLogNote(st) {
+    if (st.rows) return st.rows.length + ' change' + (st.rows.length === 1 ? '' : 's') + ' from <code>GET ' + MUTE_LOG_URL + '</code> (data/alerts-engine/mute-changes.jsonl).';
+    if (st.why === '404') return 'Mute log not available yet: the backend has no read route (<code>GET ' + MUTE_LOG_URL + '</code> answered 404). Every change IS written to data/alerts-engine/mute-changes.jsonl; the read route is requested from S1 (docs/233 §T58).';
+    return 'Mute log could not be read (' + esc(st.why) + ').';
   }
   function postMute(type, patch) {
     var body = { type: type }; Object.keys(patch).forEach(function (k) { body[k] = patch[k]; });
@@ -421,7 +503,7 @@
       .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }, function () { return { s: x.status, j: {} }; }); })
       .then(function (x) {
         if (x.s === 404) { MUTE = null; MUTE_WHY = '404'; }
-        else if (x.j && x.j.ok) { setMute(x.j); if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Saved: ' + name, body: Object.keys(patch).filter(function (k) { return k !== 'confirm'; }).map(function (k) { return k + ' ' + (patch[k] ? 'on' : 'off'); }).join(' · '), priority: 'ok', timeout: 4000 }); }
+        else if (x.j && x.j.ok) { setMute(x.j); loadMuteLog(true); if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Saved: ' + name, body: Object.keys(patch).filter(function (k) { return k !== 'confirm'; }).map(function (k) { return k + ' ' + (patch[k] ? 'on' : 'off'); }).join(' · '), priority: 'ok', timeout: 4000 }); }
         else if (window.UIKit && UIKit.toast) UIKit.toast({
           title: x.s === 409 ? 'Locked: ' + name : x.j && x.j.error === 'CONFIRM_REQUIRED' ? 'Not disabled: ' + name + ' (confirmation required)' : 'Not saved (' + x.s + ')',
           body: x.s === 409 ? (x.j.lockReason || LOCK_TEXT) : [x.j.error || 'refused'].concat(x.j.errors || []).join('; '), priority: 'err' });
@@ -444,6 +526,20 @@
     if (!window.confirm('Disable "' + name + '"?\n\nIts alerts will be HIDDEN from the alert list, the live stream, the inbox and toasts. They are still logged and measured (tick "show disabled (audit)" to see them). You can enable it again here.')) return false;
     postMute(type, { enabled: false, confirm: true });
     return true;
+  }
+  /* read only, loaded when the Settings tab opens (not on page load) and after a mute change */
+  var MLOG = { rows: null, why: 'not loaded yet', at: 0 };
+  function drawMuteLog() { $('muteLogNote').innerHTML = muteLogNote(MLOG); $('muteLog').innerHTML = MLOG.rows ? muteLogHtml(MLOG.rows) : ''; }
+  function loadMuteLog(force) {
+    if (!force && MLOG.at && Date.now() - MLOG.at < 60000) { drawMuteLog(); return Promise.resolve(); }   // one read a minute per tab click
+    MLOG.at = Date.now();
+    return fetch(MUTE_LOG_URL + '?limit=50', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { MLOG.rows = null; MLOG.why = '404'; return; }
+      return r.json().then(function (j) {
+        var l = j && (j.changes || j.rows);
+        if (j && j.ok && Array.isArray(l)) { MLOG.rows = l; MLOG.why = ''; } else { MLOG.rows = null; MLOG.why = 'HTTP ' + r.status + (j && j.error ? ' ' + j.error : ''); }
+      });
+    }).catch(function (e) { MLOG.rows = null; MLOG.why = 'not reachable: ' + ((e && e.message) || e); if (window.agCatch) agCatch('alerts.muteLog', e, 'shown in the Mute log note'); }).then(drawMuteLog);
   }
 
   function kpis(d) {
@@ -527,7 +623,7 @@
         var p = a.path.split('.'), el = p[0] === 'rules' ? document.querySelector('#rules [data-rule="' + p[1] + '"][data-k="' + p[2] + '"]') : document.querySelector('#gen [data-k="' + a.path + '"]');
         if (el) { el.disabled = true; el.title = 'Set by config/option-system.json ' + a.key + ' — change it on /option-system.html'; }
       });
-      $('muteNote').innerHTML = MUTE ? 'Sound and Enabled save at once through <code>/api/alerts-engine/mute</code> (Sound off: alerts still shown, marked 🔕, no sound · Enabled off: hidden from the list, stream, inbox and toasts after a confirm, still logged and measured — tick "show disabled (audit)" to see them). "evaluated" is the rule switch in config/alerts.json — saved with <b>Save settings</b>.'
+      $('muteNote').innerHTML = MUTE ? 'Sound and Enabled save at once through <code>/api/alerts-engine/mute</code>. <b>Sound off</b> = ' + SOUND_OFF_TEXT + ', the list and toasts, marked 🔕 — only the sound stops. <b>Enabled off</b> = hidden from the list, stream, inbox and toasts (asks first); still logged and measured — tick "show disabled (audit)" to see them. <b>P3</b> risk alerts are <b>locked</b> on (the server refuses: 409 LOCKED). <b>Critical P5</b> alerts are <b>always delivered</b>. "evaluated" is the rule switch in config/alerts.json — saved with <b>Save settings</b>.'
         : '🔔 Sound is greyed out: the backend mute API (<code>GET /api/alerts-engine/mute</code>) is not available yet (' + esc(MUTE_WHY) + '). Enabled is the rule switch in config/alerts.json (saved with <b>Save settings</b>); P3 risk alerts are locked on.';
       $('osOwned').innerHTML = owned.length ? owned.length + ' values here come from <a href="/option-system.html">Option Settings</a> (config/option-system.json wins over config/alerts.json); their fields are greyed out: '
         + esc(owned.map(function (a) { return a.path + ' ← ' + a.key; }).join(', ')) : '';
@@ -588,6 +684,174 @@
     });
   }
 
+  /* ── scorecard tab (T54) ─────────────────────────────────────────────────── */
+  /* GET /api/alerts-engine/scorecard (S1 T37, alert-scorecard.js). The page computes no statistic: every number is
+     the backend's field, shown as sent. Rules: a rate / PF whose own n < minN (backend method.minN, default 30) is
+     "—" + "n<30", never a %; null → "—" (null ≠ 0); "good" (green) ONLY when the backend gate verdict.beatsRandom
+     is true AND its PF is above 1 — beating random while still losing after costs is said in words, not coloured;
+     everything else is a neutral "not proven". 404 → "scorecard unavailable". */
+  var SC_URL = '/api/alerts-engine/scorecard', SC = { at: 0 };
+  function scMin(j) { var m = j && j.method && j.method.minN; return typeof m === 'number' && m > 0 ? m : 30; }
+  function scNum(v, d) { return v === 'inf' ? '∞' : (v == null || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 2 : d)); }
+  function scFew(n, minN) { return '<span class="dim" title="only ' + esc(n == null ? 0 : n) + ' measured — fewer than ' + esc(minN) + ', too few to show a rate">— <small class="few">n&lt;' + esc(minN) + '</small></span>'; }
+  function scRate(v, n, minN) { if (!(n >= minN)) return scFew(n, minN); return v == null ? '<span class="dim">—</span>' : esc(scNum(v, 1)) + '%'; }
+  function scPf(v, n, minN) { if (!(n >= minN)) return scFew(n, minN); return v == null ? '<span class="dim">—</span>' : esc(scNum(v)); }
+  function scGate(r, info, minN) {
+    var v = r.verdict || {}, b = esc(v.basis || '—');
+    var io = info[r.key] ? ' <span class="tag" title="infoOnlyCandidates: a non-P3 rule with n ≥ ' + esc(minN) + ' that does not beat random">INFO_ONLY candidate</span>' : '';
+    if (v.beatsRandom === true && typeof v.pf === 'number' && v.pf > 1)
+      return '<span class="ok sc-pass" data-gate="pass" title="' + b + ' · n ' + esc(v.n) + '">passes the backend gate: PF ' + esc(scNum(v.pf)) + ' &gt; random p95 ' + esc(scNum(v.p95)) + '</span>' + io;
+    if (v.beatsRandom === true)
+      return '<span class="muted" data-gate="lose" title="' + b + ' · n ' + esc(v.n) + '">beats random (PF ' + esc(scNum(v.pf)) + ' &gt; p95 ' + esc(scNum(v.p95)) + ') but PF &lt; 1 — still loses after costs · not proven</span>' + io;
+    if (v.beatsRandom === false)
+      return '<span class="muted" data-gate="no" title="' + b + ' · n ' + esc(v.n) + '">not proven — PF ' + esc(scNum(v.pf)) + ' vs random B0 ' + esc(scNum(v.b0)) + ' / p95 ' + esc(scNum(v.p95)) + ' (' + esc(scNum(v.pct, 1)) + ' pct)' + (/underlying/.test(v.basis || '') ? ' · underlying move, gross' : '') + '</span>' + io;
+    return '<span class="dim" data-gate="few" title="' + b + '">— <small class="few">n&lt;' + esc(minN) + '</small> not proven (n ' + esc(v.n == null ? 0 : v.n) + ')</span>' + io;
+  }
+  function scRows(j) {
+    var minN = scMin(j), info = {};
+    (j.infoOnlyCandidates || []).forEach(function (c) { info[c.rule] = 1; });
+    var list = (j.byRule || []).filter(function (r) { return (r.alerts || 0) > 0; });
+    return list.map(function (r) {
+      var R = r.random || {};
+      return '<tr data-rule="' + esc(r.key) + '"><td>' + esc(r.key) + '</td><td>' + (r.priority ? '<span class="pri ' + esc(r.priority) + '">' + esc(r.priority) + '</span>' : '—') + '</td>'
+        + '<td class="num" title="alerts ' + esc(r.alerts) + ' · entry alerts ' + esc(r.entryAlerts) + ' · unmeasured ' + esc(r.unmeasured) + '">' + esc(r.measuredPremium == null ? '—' : r.measuredPremium) + '</td>'
+        + '<td class="num">' + scRate(r.pct2x, r.measuredPremium, minN) + '</td><td class="num">' + scRate(r.pctSL, r.measuredPremium, minN) + '</td>'
+        + '<td class="num">' + scPf(r.pf, r.trades, minN) + ' <small class="dim">(' + esc(r.trades == null ? '—' : r.trades) + ')</small></td>'
+        + '<td class="num">' + scPf(R.pairedPF, r.paired, minN) + ' <small class="dim">(' + esc(r.paired == null ? '—' : r.paired) + ')</small></td>'
+        + '<td class="num">' + scPf(R.b0, r.paired, minN) + '</td><td class="num">' + scPf(R.p95, r.paired, minN) + '</td>'
+        + '<td class="sc-gate">' + scGate(r, info, minN) + '</td></tr>';
+    }).join('') || '<tr><td colspan="10" class="muted">The scorecard has no alert type with alerts yet.</td></tr>';
+  }
+  function scHead(j) {
+    var m = j.method || {}, x = m.exits || {}, h = j.headline || {}, R = h.random || {};
+    var days = (j.days || []).map(function (d) { return esc(d.day) + (d.tradingDay ? ' (' + esc(d.alerts) + ' alerts)' : ' (no session)'); }).join(', ');
+    var zero = (j.byRule || []).filter(function (r) { return !(r.alerts > 0); }).map(function (r) { return r.key; });
+    return '<b>Alert scorecard</b> · built ' + esc(j.builtAt || '—') + ' · window: ' + (days || '—')
+      + ' · <b>not proven</b> unless the backend gate says so · backtest, alert only, no orders'
+      + '<br>All types: n ' + esc(h.measuredPremium == null ? '—' : h.measuredPremium) + ' · 2X ' + esc(scNum(h.pct2x, 1)) + '% · SL ' + esc(scNum(h.pctSL, 1)) + '% · PF after costs ' + esc(scNum(h.pf)) + ' (' + esc(h.trades == null ? '—' : h.trades) + ' trades) · random B0 ' + esc(scNum(R.b0)) + ' / p95 ' + esc(scNum(R.p95))
+      + ' · rules judged ' + esc(h.rulesJudged == null ? '—' : h.rulesJudged) + ', beat random ' + esc(h.rulesBeatRandom == null ? '—' : h.rulesBeatRandom)
+      + '<details class="sc-m"><summary>Cost model, exits, random baseline, caveats</summary>'
+      + '<b>Costs:</b> ' + esc(m.costs || '—') + ' · ₹' + esc(m.capitalPerAlertRs == null ? '—' : m.capitalPerAlertRs) + ' per alert · <b>Exits:</b> SL ' + esc(x.slPct == null ? '—' : x.slPct) + '% · target ' + esc(x.targetPct == null ? '—' : x.targetPct) + '%'
+      + '<br><b>Random:</b> ' + esc(m.random || '—') + '<br><b>Small samples:</b> ' + esc(m.notEnough || ('n < ' + scMin(j)))
+      + '<br><b>Entry:</b> ' + esc(m.entry || '—') + '<br><b>Underlying:</b> ' + esc(m.underlying || '—')
+      + (m.caveats && m.caveats.length ? '<br><b>Caveats:</b> ' + m.caveats.map(esc).join(' · ') : '')
+      + (zero.length ? '<br><b>No alerts in the window (not listed):</b> ' + zero.map(esc).join(', ') : '') + '</details>';
+  }
+  function scUnavailable(why) { return '<span class="err">Scorecard unavailable</span> — ' + esc(why) + '. Nothing is shown rather than an empty or zero table.'; }
+  function loadScorecard(force) {
+    if (!force && SC.at && Date.now() - SC.at < 120000) return Promise.resolve();
+    SC.at = Date.now();
+    return fetch(SC_URL, { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function (e) { if (window.agCatch) agCatch('alerts.scorecard.json', e, 'shown as unavailable'); return null; }).then(function (j) {
+        if (r.status === 404) { $('scHead').innerHTML = scUnavailable('the server answered 404' + (j && j.error ? ' ' + j.error : '') + (j && j.note ? ' (' + j.note + ')' : '')); $('sc').innerHTML = ''; $('scFoot').textContent = ''; return; }
+        if (!r.ok || !j || !j.ok) { $('scHead').innerHTML = scUnavailable('HTTP ' + r.status + (j && j.error ? ' ' + j.error : '')); $('sc').innerHTML = ''; $('scFoot').textContent = ''; return; }
+        $('scHead').innerHTML = scHead(j);
+        $('sc').innerHTML = scRows(j);
+        $('scFoot').innerHTML = 'n = alerts with a measured option premium; PF paired / random use only alerts that also have a random entry at the same minute. A rate or PF with fewer than ' + esc(scMin(j)) + ' behind it is "—". Random baselines exist for PF only (the backend gives no random 2X % / SL %).';
+      });
+    }).catch(function (e) { SC.at = 0; $('scHead').innerHTML = scUnavailable('not reachable: ' + ((e && e.message) || e)); if (window.agCatch) agCatch('alerts.scorecard', e, 'shown in the scorecard note'); });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.UIKit && UIKit.table) UIKit.table($('sc').closest('table'), { key: 'alerts-scorecard', sort: 'dom', stick: 1,
+      card: { title: ['Alert type'], score: ['Pri'], keys: ['n', 'PF after costs', 'Gate'] } }).catch(function (e) { if (window.agCatch) agCatch('alerts.scorecardTable', e, 'plain table instead'); });
+  });
+
+  /* ── capture tab (T55) ───────────────────────────────────────────────────── */
+  /* GET /api/alerts-engine/capture?day= (S1 T39, tools/capture-census.js; the census JSON). It measures DETECTION:
+     of every option that went 2X / 5X from its day low, how many had a matching predictive alert before the move
+     started. The page computes no statistic — counts, recall, medians and the random baseline are backend fields.
+     Rules: a rate or median whose own n < 30 → "—" + "n<30" (the counts stay visible); null → "—" (never 0);
+     every backend string escaped; 404 → "capture stats unavailable"; each listed move opens the chart drawer on its
+     start candle (agLinks.chartUrl → UIKit.openChartLink; Ctrl/middle-click = the full chart page). */
+  var CAP_URL = '/api/alerts-engine/capture', CAP = { at: 0, j: null }, CAP_MIN = 30;
+  function capNum(v, d) { return v == null || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 1 : d); }
+  function capFew(n) { return '<span class="dim" title="only ' + esc(n == null ? 0 : n) + ' — fewer than ' + CAP_MIN + ', too few for a rate">— <small class="few">n&lt;' + CAP_MIN + '</small></span>'; }
+  function capPct(v, n) { if (!(n >= CAP_MIN)) return capFew(n); return v == null ? '<span class="dim">—</span>' : esc(capNum(v * 100)) + '%'; }
+  function capMed(v, n) { if (!(n >= CAP_MIN)) return capFew(n); return v == null ? '<span class="dim">—</span>' : esc(capNum(v)) + ' min'; }
+  function capHm(m) { return typeof m === 'number' ? String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') : '—'; }
+  function capCnt(v) { return v == null ? '—' : esc(v); }
+  function capTile(label, s, R) {
+    s = s || {};
+    var frac = s.n ? capCnt(s.EARLY) + ' / ' + capCnt(s.n) : '0 / 0';
+    var rnd = R ? 'random alerts ' + capPct(R.mean, s.n) + ' (p95 ' + capPct(R.p95, s.n) + ')' : 'random baseline —';
+    return '<div class="kpi cap-tile" title="captured early / all moves = recallEarly (backend)"><span>' + esc(label) + ' · ' + frac + ' early</span><b>' + capPct(s.recallEarly, s.n) + '</b><small>' + rnd + '</small></div>';
+  }
+  function capTiles(j) {
+    var S = j.summary || {}, x2 = S.x2 || {}, x5 = S.x5 || {}, R = S.random2x || {}, a = x2.all || {};
+    var spread = (a.leadMinP25 != null && a.leadMinP75 != null) ? 'p25–p75 ' + esc(capNum(a.leadMinP25)) + '–' + esc(capNum(a.leadMinP75)) + ' min' : 'spread — (not sent by the backend)';
+    if (!(a.EARLY >= CAP_MIN)) spread = 'spread ' + capFew(a.EARLY);
+    var x5a = x5.all || {};
+    return capTile('2X all', a, R) + capTile('2X INDEX', x2.INDEX, R.INDEX) + capTile('2X STOCK', x2.STOCK, R.STOCK)
+      + '<div class="kpi cap-tile" title="captured early / all 5X moves"><span>5X all · ' + (x5a.n ? capCnt(x5a.EARLY) + ' / ' + capCnt(x5a.n) : '0 / 0') + ' early</span><b>' + capPct(x5a.recallEarly, x5a.n) + '</b><small>' + (x5a.n ? '' : 'no 5X move in the window — Unknown, not 0') + '</small></div>'
+      + '<div class="kpi cap-tile cap-lead" title="medianLeadMin over the early-caught moves (n = early)"><span>Lead before start · median (n ' + capCnt(a.EARLY) + ')</span><b>' + capMed(a.medianLeadMin, a.EARLY) + '</b><small>' + spread + '</small></div>';
+  }
+  function capHeadHtml(j) {
+    var S = j.summary || {}, a = (S.x2 || {}).all || {}, c = a.clusters || {}, d = j.definition || {}, cov = j.coverage || {};
+    var win = esc(j.day || '—') + ' ' + capHm(d.WINDOW_FROM_MIN) + '–' + capHm(d.WINDOW_TO_MIN) + ' IST';
+    return '<b>2X / 5X capture</b> · window ' + win + ' · n ' + capCnt(a.n) + ' 2X moves · early ' + capCnt(a.EARLY) + ' · late ' + capCnt(a.LATE) + ' · missed ' + capCnt(a.MISSED)
+      + '<span class="cap-more"> · ' + capCnt(c.n) + ' independent groups (early ' + capCnt(c.EARLY) + ', late ' + capCnt(c.LATE) + ', missed ' + capCnt(c.MISSED) + ')'
+      + ' · late alerts came at median ' + esc(capNum(a.medianLateXAtAlert, 2)) + 'X'
+      + ' · built ' + esc(j.generatedAt || '—') + (j.brokerCalls === 0 ? ' · 0 broker calls' : '')
+      + '<br>Detection measure only — an alert counts as early when a matching alert (same underlying, side, strike ±2 steps) came before the start minute.</span>'
+      + (cov.missing && cov.missing.length ? '<br><span class="err">Missing candles:</span> ' + cov.missing.map(function (m) { return esc(typeof m === 'string' ? m : JSON.stringify(m)); }).join(' · ') : '');
+  }
+  function capWhy(m) {
+    var c = m.capture || {}, f = m.firstSign;
+    var sign = f && f.signal ? 'first stored sign: ' + esc(f.signal) + ' ' + esc(f.hm || '') + (f.minBefore != null ? ' (' + esc(capNum(f.minBefore)) + ' min before, not an alert)' : '') : 'nothing stored before the start';
+    var lead = m.why ? esc(m.why) + ' · ' : '';
+    if (c.status === 'LATE' && c.late) return lead + 'alert ' + esc(c.late.rule || '—') + ' ' + esc(c.late.hm || '') + ' at ' + esc(capNum(c.late.xAtAlert, 2)) + 'X, ' + esc(capNum(c.late.leadTo2xMin)) + ' min before 2X · ' + sign;
+    return lead + 'no matching alert before the start · ' + sign;
+  }
+  function capChartUrl(m) {
+    var o = { tf: 1, at: m.start && m.start.t, type: m.side, strike: m.strike, expiry: m.expiry };
+    return window.agLinks && agLinks.chartUrl ? agLinks.chartUrl(m.sym, o) : '/chart-any.html?symbol=' + encodeURIComponent(String(m.sym || '').toUpperCase());
+  }
+  function capRows(j, which) {
+    var list = (j.moves || []).filter(function (m) { return m && m.capture && m.capture.status === which; });
+    list.sort(function (x, y) { return ((x.start && x.start.t) || 0) - ((y.start && y.start.t) || 0); });
+    return list.map(function (m, i) {
+      var s = m.start || {}, p = m.peak || {};
+      return '<tr class="cap-row" data-i="' + i + '" data-id="' + esc(m.id || m.key) + '"><td class="num">' + esc(s.hm || '—') + '</td><td>' + esc(m.src || '—') + '</td><td><b>' + esc(m.sym || '—') + '</b></td>'
+        + '<td class="num">' + esc(m.strike == null ? '—' : m.strike) + ' ' + esc(m.side || '') + (m.expiry ? ' <small class="dim">' + esc(m.expiry) + '</small>' : '') + '</td>'
+        + '<td class="num"><b>' + esc(capNum(m.multiple, 2)) + 'X</b> <small class="dim">₹' + esc(capNum(s.price, 2)) + ' → ₹' + esc(capNum(p.price, 2)) + ' ' + esc(p.hm || '') + '</small></td>'
+        + '<td class="num">' + esc(m.t2hm || '—') + '</td><td class="why">' + capWhy(m) + '</td>'
+        + '<td><a class="cap-chart" href="' + esc(capChartUrl(m)) + '" target="_blank" rel="noopener" data-at="' + esc(s.t || '') + '" data-t2="' + esc(m.t2 || '') + '">chart ↗</a></td></tr>';
+    }).join('') || '<tr><td colspan="8" class="muted">No ' + (which === 'LATE' ? 'late' : 'missed') + ' 2X move in this census.</td></tr>';
+  }
+  function capDraw() {
+    var j = CAP.j; if (!j) return;
+    var which = $('capList').value === 'LATE' ? 'LATE' : 'MISSED';
+    $('capHead').innerHTML = capHeadHtml(j);
+    $('capK').innerHTML = capTiles(j);
+    $('capT').innerHTML = capRows(j, which);
+    $('capFoot').innerHTML = 'A rate or median with fewer than ' + CAP_MIN + ' behind it is "—". Recall = early / all (backend recallEarly); random = the same alerts at random times (backend random2x). Near strikes move together, so the independent-group count is the honest n.'
+      + ((j.signSourcesMissing || []).length ? ' Not checkable as a first sign: ' + j.signSourcesMissing.map(esc).join(' · ') + '.' : '');
+  }
+  function capUnavailable(why) { CAP.j = null; $('capHead').innerHTML = '<span class="err">capture stats unavailable</span> — ' + esc(why) + '. Nothing is shown rather than an empty or zero table.'; $('capK').innerHTML = ''; $('capT').innerHTML = ''; $('capFoot').textContent = ''; }
+  function loadCapture(force) {
+    if (!force && CAP.at && Date.now() - CAP.at < 120000) return Promise.resolve();
+    CAP.at = Date.now();
+    var day = $('capDay').value;
+    return fetch(CAP_URL + (/^\d{4}-\d{2}-\d{2}$/.test(day) ? '?day=' + day : ''), { cache: 'no-store' }).then(function (r) {
+      return r.json().catch(function (e) { if (window.agCatch) agCatch('alerts.capture.json', e, 'shown as unavailable'); return null; }).then(function (j) {
+        if (r.status === 404) return capUnavailable('the server answered 404' + (j && j.error ? ' ' + j.error : '') + (j && j.note ? ' (' + j.note + ')' : ''));
+        if (!r.ok || !j || j.ok === false || !j.summary) return capUnavailable('HTTP ' + r.status + (j && j.error ? ' ' + j.error : ''));
+        CAP.j = j; capDraw();
+      });
+    }).catch(function (e) { CAP.at = 0; capUnavailable('not reachable: ' + ((e && e.message) || e)); if (window.agCatch) agCatch('alerts.capture', e, 'shown in the capture note'); });
+  }
+  $('capDay').addEventListener('change', function () { loadCapture(true); });
+  $('capList').addEventListener('change', capDraw);
+  /* a missed move → the shared chart drawer on its start candle, markers at the start and at 2X */
+  $('capT').addEventListener('click', function (e) {
+    var a = e.target.closest('a.cap-chart'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0 || !(window.UIKit && UIKit.openChartLink)) return;
+    e.preventDefault();
+    var mk = [], t0 = Number(a.getAttribute('data-at')), t2 = Number(a.getAttribute('data-t2'));
+    if (t0 > 0) mk.push({ t: Math.floor(t0 / 1000), kind: 'alert', text: 'move start (day low)' });
+    if (t2 > 0) mk.push({ t: Math.floor(t2 / 1000), kind: 'alert', text: '2X reached' });
+    UIKit.openChartLink(a.getAttribute('href'), { markers: mk });
+  }, true);
+
   /* ── tabs ────────────────────────────────────────────────────────────────── */
   document.querySelectorAll('[data-tab]').forEach(function (b) {
     b.onclick = function () {
@@ -595,7 +859,8 @@
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + TAB); });
       $('logBar').style.visibility = TAB === 'log' || TAB === 'summary' ? 'visible' : 'hidden';
-      if (TAB === 'settings') loadSettings(); if (TAB === 'summary') loadSummary(); if (TAB === 'prob') loadProb();
+      $('logBar').style.display = TAB === 'scorecard' || TAB === 'capture' ? 'none' : '';   // T54/T55: the hidden filter bar wraps to 3 rows on a phone and would push the pane off screen
+      if (TAB === 'settings') { loadSettings(); loadMuteLog(false); } if (TAB === 'summary') loadSummary(); if (TAB === 'prob') loadProb(); if (TAB === 'scorecard') loadScorecard(false); if (TAB === 'capture') loadCapture(false);
     };
   });
   var qs = new URLSearchParams(location.search), dq = qs.get('day');

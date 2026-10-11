@@ -1,0 +1,92 @@
+/**
+ * ui-feed-state — T52 feed honesty chips (docs/233 "T52 Feed honesty chips").
+ * Run: node test/ui-feed-state.test.js
+ *
+ * @test:regression @test:unit
+ *
+ * Logic half: public/js/feed-state.js in node — a source with lastOkAt null and blockedRuns > 0 is BLOCKED
+ * "never succeeded" with its (escaped) error, never OK and never just BACKOFF; an older lastOkAt with current
+ * blocked runs is BLOCKED "last OK <age> ago"; healthy sources keep their state.
+ * Source half: every page that renders per-source feed status chips loads feed-state.js and calls FeedState.
+ */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+let pass = 0;
+const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
+const ROOT = path.join(__dirname, '..');
+const PUB = path.join(ROOT, 'public');
+const FS = require(path.join(PUB, 'js', 'feed-state.js'));
+const NOW = 1791739864865;
+
+console.log('ui-feed-state (T52: BLOCKED / never succeeded, last-OK age, healthy unchanged, escaping, render sites)');
+
+/* 1. the fixture of the task: reddit 403, never succeeded; gnews OK */
+const reddit = { key: 'reddit', status: 'BACKOFF', lastOkAt: null, blockedRuns: 17, requests: 17, error: 'HTTP 403 (r/IndianStockMarket)' };
+const gnews = { key: 'gnews', status: 'OK', lastOkAt: NOW - 600000, blockedRuns: 0, error: null };
+const fr = FS.classify(reddit, NOW);
+ok(fr.state === 'BLOCKED' && fr.blocked && fr.never && fr.tone === 'bad', 'reddit lastOkAt null + 17 blocked runs → BLOCKED (not BACKOFF), tone bad');
+ok(fr.note === 'never succeeded', 'reddit note is "never succeeded"');
+const hr = FS.chipHtml(reddit, NOW);
+ok(/fs-blocked/.test(hr) && />BLOCKED</.test(hr) && /never succeeded/.test(hr) && /HTTP 403 \(r\/IndianStockMarket\)/.test(hr), 'reddit chip: red fs-blocked BLOCKED + never succeeded + the last error');
+ok(!/>BACKOFF</.test(hr) && !/>OK</.test(hr), 'reddit chip never says OK or just BACKOFF');
+ok(/never succeeded · 17 blocked runs · feed says BACKOFF · HTTP 403/.test(FS.detail(fr)), 'detail text names runs, the feed state and the error');
+const fg = FS.classify(gnews, NOW);
+ok(fg.state === 'OK' && !fg.blocked && fg.tone === 'good', 'gnews stays OK');
+ok(/>OK</.test(FS.chipHtml(gnews, NOW)) && !/fs-blocked/.test(FS.chipHtml(gnews, NOW)), 'gnews chip is OK, not blocked');
+
+/* even an "OK" status with lastOkAt null + blocked runs is BLOCKED (never OK) */
+ok(FS.classify({ status: 'OK', lastOkAt: null, blockedRuns: 2 }, NOW).state === 'BLOCKED', 'status OK but never succeeded + blocked runs → BLOCKED, never OK');
+
+/* 2. last-OK-age variant */
+const old = FS.classify({ status: 'BACKOFF', lastOkAt: NOW - 3 * 3600e3 - 5 * 60e3, blockedRuns: 4, error: 'HTTP 429' }, NOW);
+ok(old.state === 'BLOCKED' && !old.never && old.note === 'last OK 3h 5m ago', 'older lastOkAt + blocked runs → BLOCKED "last OK 3h 5m ago"');
+ok(/last OK 3h 5m ago · HTTP 429/.test(FS.chipHtml({ status: 'BACKOFF', lastOkAt: NOW - 3 * 3600e3 - 5 * 60e3, blockedRuns: 4, error: 'HTTP 429' }, NOW)), 'last-OK chip carries age and error');
+ok(FS.classify({ status: 'FAIL', lastOkAt: NOW - 20 * 60e3, failed: 3 }, NOW).note === 'last OK 20 min ago', 'news-panel shape (failed instead of blockedRuns) uses the same rule');
+
+/* 3. healthy sources unchanged */
+ok(FS.classify({ status: 'EMPTY', lastOkAt: NOW - 1000, blockedRuns: 0 }, NOW).state === 'EMPTY', 'EMPTY stays EMPTY');
+ok(FS.classify({ status: 'OK', lastOkAt: NOW - 1000, blockedRuns: 5 }, NOW).state === 'OK', 'OK with an older cumulative failure count and a real lastOkAt stays OK');
+ok(FS.classify({ status: 'N/A', lastOkAt: null, blockedRuns: 0 }, NOW).state === 'N/A', 'N/A (no key) with 0 blocked runs stays N/A, not BLOCKED');
+ok(FS.classify({ state: 'STALE', lastOkAt: NOW - 1000, failed: 0 }, NOW).state === 'STALE', 'news-panel STALE stays STALE');
+ok(FS.classify({ state: 'WAITING', lastOkAt: null }, NOW).state === 'WAITING', 'WAITING with no failures stays WAITING');
+ok(/>n\/a</.test(FS.chipHtml({ status: 'N/A', blockedRuns: 0 }, NOW, { label: 'n/a' })), 'label override for healthy states (n/a)');
+
+/* 4. escaping */
+const evil = FS.chipHtml({ status: 'BACKOFF', lastOkAt: null, blockedRuns: 1, error: '<img src=x onerror=alert(1)>"\'&' }, NOW);
+ok(!/<img/.test(evil) && /&lt;img src=x onerror=alert\(1\)&gt;&quot;&#39;&amp;/.test(evil), 'error text is HTML-escaped');
+const evil2 = FS.chipHtml({ status: '<script>', lastOkAt: NOW, blockedRuns: 0 }, NOW);
+ok(!/<script>/.test(evil2), 'an unknown status string is escaped too');
+
+/* 5. every render site uses the helper */
+const SITES = {
+  'news-diagram.html': ["$('srcf').innerHTML", 'function drawD5'],
+  'news-panel.html': ["$('src')"],
+};
+for (const [file, marks] of Object.entries(SITES)) {
+  const src = fs.readFileSync(path.join(PUB, file), 'utf8');
+  ok(/<script src="\/js\/feed-state\.js"><\/script>/.test(src), file + ' loads /js/feed-state.js');
+  const firstInline = src.search(/<script>(?!<)/);
+  ok(src.indexOf('/js/feed-state.js') < firstInline, file + ' loads feed-state.js before its first inline script');
+  for (const m of marks) {
+    const i = src.indexOf(m);
+    ok(i >= 0 && /FeedState\.(chipHtml|classify)/.test(src.slice(i, i + 1600)), file + ': the ' + m + ' render calls FeedState');
+  }
+}
+/* no other page renders blockedRuns / buzz source status without the helper */
+const pages = fs.readdirSync(PUB).filter((f) => f.endsWith('.html'));
+for (const f of pages) {
+  const src = fs.readFileSync(path.join(PUB, f), 'utf8');
+  if (/blockedRuns|\/api\/buzz\/status/.test(src)) ok(/FeedState\./.test(src), f + ' mentions blockedRuns / buzz status and uses FeedState');
+}
+const nd = fs.readFileSync(path.join(PUB, 'news-diagram.html'), 'utf8');
+ok(!/s\.status === 'OK' \|\| s\.status === 'EMPTY' \? 'up'/.test(nd), 'the old inline OK/EMPTY→up colouring of buzz sources is gone');
+
+/* fixture carries the task's case */
+const FX = JSON.parse(fs.readFileSync(path.join(PUB, 'js', 'fixtures', 'rumour-radar.json'), 'utf8'));
+const fxR = FX.sources.find((s) => s.key === 'reddit'), fxG = FX.sources.find((s) => s.key === 'gnews');
+ok(FS.classify(fxR, FX.base).never && FS.classify(fxG, FX.base).state === 'OK', 'rumour-radar fixture: reddit 403 never succeeded → BLOCKED; gnews OK');
+
+console.log(`\nui-feed-state: ${pass} passed`);

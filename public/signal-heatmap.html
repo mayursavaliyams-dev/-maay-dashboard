@@ -256,7 +256,7 @@ body{background:var(--bg-wash);color:var(--text);
 .strike-signal-chip{width:100%;border-radius:999px;padding:3px 6px;font-size:.56rem;font-weight:900;line-height:1.15;border:1px solid transparent;overflow-wrap:break-word;}
 .strike-signal-chip.call{background:rgba(0,230,118,.22);color:var(--green);border-color:rgba(0,230,118,.55);box-shadow:0 0 10px rgba(0,230,118,.22);}
 .strike-signal-chip.put{background:rgba(255,68,68,.22);color:var(--red);border-color:rgba(255,68,68,.55);box-shadow:0 0 10px rgba(255,68,68,.22);}
-.strike-signal-chip.best{background:rgba(0,188,212,.2);color:var(--teal);border-color:rgba(0,188,212,.55);box-shadow:0 0 10px rgba(0,188,212,.2);}
+.strike-signal-chip.best{background:rgba(0,188,212,.12);color:var(--teal);border-color:rgba(0,188,212,.55);box-shadow:0 0 10px rgba(0,188,212,.2);}
 .strike-signal-chip.algo{background:rgba(0,245,212,.2);color:var(--text);border-color:rgba(0,245,212,.7);box-shadow:0 0 12px rgba(0,245,212,.32);}
 .strike-signal-conf{color:var(--muted);font-weight:800;}
 
@@ -350,9 +350,12 @@ body{background:var(--bg-wash);color:var(--text);
 .cell-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px;}
 .cell-ltp{font-size:.78rem;font-weight:800;}
 .cell-pop{font-size:.62rem;font-weight:800;padding:1px 5px;border-radius:3px;}
-.pop-hi{background:rgba(0,230,118,.3);color:var(--green);}
-.pop-mid{background:rgba(255,215,64,.2);color:var(--yellow);}
-.pop-lo{background:rgba(255,68,68,.2);color:var(--red);}
+/* T53: the PoP chip used to be a translucent tint, so on a strong heat cell its word sat on
+   cell + chip (measured 2.3–3.6:1). The chip now sits on the OPAQUE surface token of its hue (--up/--warn/--down-surface), so
+   the word reads the same on any cell (≥ 4.6:1 both themes). Same hue, same meaning. */
+.pop-hi{background:var(--up-surface);color:var(--green);}
+.pop-mid{background:var(--warn-surface);color:var(--yellow);}
+.pop-lo{background:var(--down-surface);color:var(--red);}
 .hl-row{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:2px 0;}
 .hl-box{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:1px 4px;border-radius:3px;background:var(--panel2);min-width:0;}
 .hl-tag{font-size:.58rem;font-weight:900;letter-spacing:.04em;color:var(--muted);}
@@ -369,13 +372,39 @@ body{background:var(--bg-wash);color:var(--text);
 .hl-range{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:1px 0 2px;
   font-size:.62rem;font-weight:800;letter-spacing:.01em;}
 .hl-range i{font-style:normal;font-weight:600;font-size:.52rem;opacity:.55;margin-left:2px;}
-.hl-pts{color:var(--yellow);}
-.hl-amt{color:var(--blue);}
-.hl-from{margin-left:auto;color:var(--muted);font-weight:700;font-size:.56rem;white-space:nowrap;}
+.hl-pts{color:var(--sh-heat-pts);}
+.hl-amt{color:var(--sh-heat-amt);}
+.hl-from{margin-left:auto;color:var(--sh-heat-sub);font-weight:700;font-size:.56rem;white-space:nowrap;}
 .hl-dash{color:var(--muted);}
 .near-high{box-shadow:inset 0 0 0 1px rgba(0,230,118,.5),0 0 10px rgba(0,230,118,.18);}
 .near-low{box-shadow:inset 0 0 0 1px rgba(255,68,68,.5),0 0 10px rgba(255,68,68,.18);}
-.cell-bot{display:flex;justify-content:space-between;font-size:.58rem;color:var(--muted);}
+.cell-bot{display:flex;justify-content:space-between;font-size:.58rem;color:var(--sh-heat-sub);}
+/* T53 heat-cell text. Dark: the strongest cells (rgba .55) composite to #922f37 / #66664a, where
+   --muted read 2.4:1 — words on a heat cell use the soft (light) variant of their own hue.
+   Light: the same .55 tint over white (#ff9898) leaves no dark hue at 4.5:1, so the light theme
+   caps the heat ladder at .28 (order and hue kept, 6 steps still distinct) and the words use the
+   deep text tokens. */
+:root{ --sh-heat-sub:var(--text-2); --sh-heat-amt:var(--info-soft); --sh-heat-pts:var(--warn-soft); }
+:root[data-ui="v2"][data-theme="light"]{ --sh-heat-sub:var(--muted); --sh-heat-amt:var(--text-soft); --sh-heat-pts:var(--warn-text); }
+:root[data-ui="v2"][data-theme="light"] .ce-100{background:rgba(0,230,118,.28);}
+:root[data-ui="v2"][data-theme="light"] .ce-95{background:rgba(0,230,118,.22);}
+:root[data-ui="v2"][data-theme="light"] .ce-90{background:rgba(0,230,118,.17);}
+:root[data-ui="v2"][data-theme="light"] .ce-85{background:rgba(0,230,118,.12);}
+:root[data-ui="v2"][data-theme="light"] .pe-100{background:rgba(255,68,68,.28);}
+:root[data-ui="v2"][data-theme="light"] .pe-95{background:rgba(255,68,68,.22);}
+:root[data-ui="v2"][data-theme="light"] .pe-90{background:rgba(255,68,68,.17);}
+:root[data-ui="v2"][data-theme="light"] .pe-85{background:rgba(255,68,68,.12);}
+@media (prefers-color-scheme: light){
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]){ --sh-heat-sub:var(--muted); --sh-heat-amt:var(--text-soft); --sh-heat-pts:var(--warn-text); }
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-100{background:rgba(0,230,118,.28);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-95{background:rgba(0,230,118,.22);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-90{background:rgba(0,230,118,.17);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-85{background:rgba(0,230,118,.12);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-100{background:rgba(255,68,68,.28);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-95{background:rgba(255,68,68,.22);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-90{background:rgba(255,68,68,.17);}
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .pe-85{background:rgba(255,68,68,.12);}
+}
 .oi-bar{height:2px;border-radius:99px;background:var(--panel2);margin-top:3px;overflow:hidden;}
 .oi-bar-fill{height:100%;border-radius:99px;}
 
@@ -417,6 +446,9 @@ body{background:var(--bg-wash);color:var(--text);
 
 /* Layout */
 .page{display:flex;flex-direction:column;height:calc(100vh - var(--agtk-h, 0px) - var(--uik-top-h, 0px) - var(--uik-bottom-h, 0px));overflow:hidden;}
+</style>
+<style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
+  @media (max-width:600px){ .ind-toggle{display:flex;align-items:center;min-height:32px} }
 </style>
 </head>
 <body >

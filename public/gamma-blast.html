@@ -55,7 +55,7 @@
     td:first-child,th:first-child{text-align:left}
     tr.best td{background:color-mix(in srgb, var(--blue) 8%, transparent)}
     .sc{display:inline-block;min-width:28px;text-align:center;border-radius:5px;padding:2px 5px;font-weight:950;font-family:ui-monospace,Menlo,monospace}
-    .sc.h{background:var(--green);color:#04130d}.sc.m{background:var(--amber);color:#1a1400}.sc.l{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+    .sc.h{background:var(--green);color:#04130d}.sc.m{background:var(--amber);color:var(--on-fill)}.sc.l{background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
     .parts{display:inline-flex;gap:2px;vertical-align:middle}
     .parts i{width:6px;height:16px;background:var(--bg2);border-radius:2px;position:relative;overflow:hidden}
     .parts i u{position:absolute;left:0;right:0;bottom:0;background:var(--blue)}
@@ -65,7 +65,7 @@
   </style>
 </head>
 <body >
-<main>
+<main data-fit-phone>
   <div class="top">
     <div>
       <h1>Gamma Blast</h1>
@@ -260,5 +260,6 @@
   load(); setInterval(load,5000);
 })();
 </script>
+<script src="/js/fit.js"></script>
 </body>
 </html>

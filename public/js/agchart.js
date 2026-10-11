@@ -31,6 +31,20 @@
  */
 (function () {
   'use strict';
+  /* agCatch (PERF-DEBT T23): no catch in this file is silent. agCatch(tag, e) counts the failure in
+     window.agCatch.counts and console.warns it (first time, then at most once per 10 min per tag: the
+     server.js _noteCatch pattern). agCatch(tag, e, why) counts it WITHOUT a console line, only for a
+     failure that is expected and harmless; `why` says so in code and is kept with the count. */
+  var agCatch = window.agCatch || (function () {
+    var f = function (tag, e, why) {
+      var r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000) && typeof console !== 'undefined') {
+        r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')');
+      }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
 
   const TFS = [
     { m: 1, label: '1m' }, { m: 5, label: '5m' }, { m: 15, label: '15m' },
@@ -149,7 +163,7 @@
     }
 
     function paint() {
-      if (chart) { try { chart.remove(); } catch (_) {} chart = null; }
+      if (chart) { try { chart.remove(); } catch (e) { agCatch('agchart.remove', e, 'chart already removed (the library throws on a second remove); the reference is dropped next'); } chart = null; }
       while ($box.firstChild && !$box.firstChild.classList?.contains('agc-lg')) $box.removeChild($box.firstChild);
 
       const data = aggregate(raw, tf, srcMin);
@@ -231,7 +245,7 @@
         raw = null;
         $meta.innerHTML = `<b>No candles for ${esc(sym)}.</b> ${esc(r.detail || r.error || '')}`;
         $tb.innerHTML = ''; $note.textContent = '';
-        if (chart) { try { chart.remove(); } catch (_) {} chart = null; }
+        if (chart) { try { chart.remove(); } catch (e) { agCatch('agchart.remove', e, 'chart already removed (the library throws on a second remove); the reference is dropped next'); } chart = null; }
         return;
       }
 
@@ -254,7 +268,7 @@
     return {
       setSymbol(s) { if (!s || s === sym) return; sym = s; load(); },
       symbol() { return sym; },
-      destroy() { if (chart) { try { chart.remove(); } catch (_) {} chart = null; } root.innerHTML = ''; },
+      destroy() { if (chart) { try { chart.remove(); } catch (e) { agCatch('agchart.remove', e, 'chart already removed (the library throws on a second remove); the reference is dropped next'); } chart = null; } root.innerHTML = ''; },
     };
   }
 

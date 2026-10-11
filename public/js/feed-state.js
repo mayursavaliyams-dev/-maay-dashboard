@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   feed-state — ONE rule for every per-source feed status chip (T52, docs/233 "T52 Feed honesty chips").
+   <script src="/js/feed-state.js"></script> → window.FeedState ; node: require('public/js/feed-state.js')
+
+   The honesty rule: a source that is being blocked must never look healthy or merely "backing off".
+     • lastOkAt null  AND blockedRuns > 0                     → BLOCKED, "never succeeded", + the last error
+     • lastOkAt older AND blockedRuns > 0 AND not OK/EMPTY now → BLOCKED, "last OK <age> ago", + the last error
+     • anything else                                          → the backend's own state, unchanged
+   blockedRuns is read from s.blockedRuns (buzz lane) or, when absent, s.failed (news-panel sources).
+   A source whose backend state is OK or EMPTY keeps it even with a historic failure count: the count is
+   cumulative, the state is current. Every string that reaches HTML goes through esc().
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.FeedState = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var HEALTHY = { OK: 1, EMPTY: 1 };
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function age(ms) {
+    if (!isNum(ms) || ms < 0) return '—';
+    var m = Math.floor(ms / 60000);
+    if (m < 1) return Math.max(0, Math.round(ms / 1000)) + 's';
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60);
+    if (h < 48) return h + 'h ' + (m % 60) + 'm';
+    return Math.floor(h / 24) + 'd';
+  }
+
+  /* s: a source object ({status|state, lastOkAt, blockedRuns|failed, error}); now: epoch ms.
+     → { state, raw, blocked, never, note, error, cls, tone } — tone is 'bad' | 'warn' | 'good' | 'na' */
+  function classify(s, now) {
+    s = s || {};
+    var raw = String(s.status != null ? s.status : (s.state != null ? s.state : 'UNKNOWN'));
+    var runs = Number(s.blockedRuns != null ? s.blockedRuns : (s.failed != null ? s.failed : 0)) || 0;
+    var lastOk = isNum(s.lastOkAt) ? s.lastOkAt : null;
+    var err = s.error != null && s.error !== '' ? String(s.error) : (s.lastError != null && s.lastError !== '' ? String(s.lastError) : null);
+    var t = isNum(now) ? now : Date.now();
+    if (runs > 0 && lastOk === null) {
+      return { state: 'BLOCKED', raw: raw, blocked: true, never: true, runs: runs, note: 'never succeeded', error: err, cls: 'fs-blocked', tone: 'bad' };
+    }
+    if (runs > 0 && !HEALTHY[raw]) {
+      return { state: 'BLOCKED', raw: raw, blocked: true, never: false, runs: runs, note: 'last OK ' + age(t - lastOk) + ' ago', error: err, cls: 'fs-blocked', tone: 'bad' };
+    }
+    var tone = HEALTHY[raw] ? 'good' : raw === 'N/A' ? 'na' : (raw === 'FAIL' || raw === 'ERROR' || raw === 'BACKOFF') ? 'bad' : 'warn';
+    return { state: raw, raw: raw, blocked: false, never: false, runs: runs, note: null, error: err, cls: 'fs-' + raw.toLowerCase().replace(/[^a-z0-9]+/g, '-'), tone: tone };
+  }
+
+  /* the BLOCKED detail text (plain, NOT escaped): "never succeeded · 17 blocked runs · HTTP 403 (...)" */
+  function detail(f) {
+    if (!f || !f.blocked) return '';
+    return f.note + ' · ' + f.runs + ' blocked run' + (f.runs === 1 ? '' : 's') + (f.raw && f.raw !== 'BLOCKED' ? ' · feed says ' + f.raw : '') + (f.error ? ' · ' + f.error : '');
+  }
+
+  /* an inline chip: <b class="fs-chip fs-blocked">BLOCKED</b> <span class="fs-why">never succeeded · HTTP 403</span>.
+     opts.label overrides the shown word for a healthy state (e.g. 'n/a' for N/A); opts.short drops the why span. */
+  function chipHtml(s, now, opts) {
+    opts = opts || {};
+    var f = classify(s, now);
+    var word = f.blocked ? 'BLOCKED' : (opts.label != null ? opts.label : f.state);
+    var h = '<b class="fs-chip ' + esc(f.cls) + ' fs-' + f.tone + '">' + esc(word) + '</b>';
+    if (f.blocked && !opts.short) h += ' <span class="fs-why">' + esc(f.note) + (f.error ? ' · ' + esc(f.error) : '') + '</span>';
+    return h;
+  }
+
+  /* CSS once per page (tokens only: --red / --green / --amber / --muted exist on every page via app.css) */
+  var CSS = '.fs-chip{font-weight:700}.fs-chip.fs-blocked{color:var(--on-fill,#fff);background:var(--red);border-radius:4px;padding:0 4px}'
+    + '.fs-good{color:var(--green)}.fs-bad{color:var(--red)}.fs-warn{color:var(--amber)}.fs-na{color:var(--muted)}'
+    + '.fs-why{color:var(--red);font-size:.92em}';
+  function injectCss(doc) {
+    doc = doc || (typeof document !== 'undefined' ? document : null);
+    if (!doc || doc.getElementById('fs-css')) return;
+    var st = doc.createElement('style'); st.id = 'fs-css'; st.textContent = CSS; doc.head.appendChild(st);
+  }
+  if (typeof document !== 'undefined' && document.head) injectCss(document);
+
+  return { classify: classify, detail: detail, chipHtml: chipHtml, esc: esc, age: age, injectCss: injectCss, CSS: CSS };
+});
