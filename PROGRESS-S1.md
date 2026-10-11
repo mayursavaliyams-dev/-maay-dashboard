@@ -137,3 +137,11 @@ Spec notes: PROMPT-OPTION-SYSTEM.md v1.2 is NOT in the repo or Downloads (only v
 - 14:40 restart #2 of the order (after 14:36): dryRun live and verified without writing (ema.fast stays 9). Final report reports/s1-4h-report-2026-10-11.md. npm 270/271 (estate-boundary only). Pending: Phase 4 confirmation re-run after the fetch (~16:30).
 
 - 16:10 Phase 4 confirmation re-run on the complete train cache (213/213; sha256 335c500f… match): 0 families pass; all 59,157 trades identical; F1 still 0 (blocked mainly by expected move < breakeven, 52,939 rows); report addendum + PLAN-B line. 4-hour order COMPLETE.
+
+---
+
+# AUTOPILOT (TEAM-PROTOCOL.md) — started 2026-10-11 18:50 IST
+
+- TEAM-PROTOCOL.md created (owner text, exact). Shared files created: TASKS.md (seeded from §8; T1–T5 + A1 DONE with commit ids; S2 rows T6–T10 REVIEW for S2 to confirm; new S1 rows T11–T22 from today's findings), MAILBOX.md, APPROVALS.md (A1 closed, A2 Codex question), IDEAS.md, DAILY-REPORT.md.
+- Session schedules (CronCreate, session-only, auto-expire after 7 days; maintenance reminder 2026-10-17 20:57 re-creates them): hourly loop 07:03–23:03 daily (96029e63) · 08:30 Mon–Fri pre-market (e6bbd613) · 16:00 Mon–Fri PERF-DEBT + backtests (66daeaa5) · 16:30 daily DAILY-REPORT (7c7f3111) · 21:00 daily DAILY-REPORT + push gate (7c97ed08).
+- 18:50 S2 told START AUTOPILOT (session message + MAILBOX). Waiting max 15 min for 'S2 started'.
