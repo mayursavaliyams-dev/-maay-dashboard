@@ -95,7 +95,12 @@ function loadSpot1m(sym) {
  */
 function loadOptions(sym) {
   const dir = path.join(P4, 'cache', 'ro', sym);
-  let files = []; try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json.gz') && !f.includes('.failed')); } catch (_) { return { days: new Map(), files: 0, bars: 0, dupConflicts: 0 }; }
+  /* PHASE4_CACHE_ASOF (ISO time, optional, 2026-10-11): read the cache as it stood at that moment — files written later
+     (a fetch still filling train months) are left out and counted, so a run is reproducible while the fetch runs */
+  const asOf = process.env.PHASE4_CACHE_ASOF ? Date.parse(process.env.PHASE4_CACHE_ASOF) : null;
+  let newer = 0;
+  let files = []; try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.json.gz') && !f.includes('.failed')); } catch (_) { return { days: new Map(), files: 0, bars: 0, dupConflicts: 0, newerThanAsOf: 0 }; }
+  if (isNum(asOf)) files = files.filter((f) => { let m = null; try { m = fs.statSync(path.join(dir, f)).mtimeMs; } catch (_) { m = null; } if (m !== null && m <= asOf) return true; newer++; return false; });
   const days = new Map(); let bars = 0, dup = 0, switchBars = 0, repaired = 0;
   for (const f of files) {
     const z = readGz(path.join(dir, f)); if (!z || !Array.isArray(z.t)) continue;
@@ -135,7 +140,7 @@ function loadOptions(sym) {
     }
     D.strikes = [...new Set([...D.legs.keys()].map((x) => Number(x.split('|')[1])))].sort((a, b) => a - b);
   }
-  return { days, files: files.length, bars, dupConflicts: dup, switchBars, repairedBars: repaired };
+  return { days, files: files.length, bars, dupConflicts: dup, switchBars, repairedBars: repaired, newerThanAsOf: newer };
 }
 
 /* ── bhav-stocks per day (expiry, lot, prev-day OI per strike) ── */

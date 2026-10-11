@@ -85,6 +85,22 @@ function b0Stats(rows) {
   const co = rows.filter((b) => isNum(b.closeNetRs)).map((b) => b.closeNetRs);
   return { n: R.length, winPct: r1(R.length ? 100 * net.filter((x) => x > 0).length / R.length : null), exp: r2(R.length ? net.reduce((s, x) => s + x, 0) / R.length : null), pf: r3(SIM.profitFactor(net)), closeOnlyPf: r3(SIM.profitFactor(co)) };
 }
+/**
+ * vs random (2026-10-11): where the family's PF falls in the distribution of RANDOM-SIDE portfolios on the same entries.
+ * Each family trade carries its 20 seeded B0 draws (same candle, same moneyness, side by coin); one bootstrap
+ * iteration picks one draw per trade at random (seeded) and computes the portfolio PF. pct = % of iterations whose PF
+ * is below the family's (ties count half). 95th = the B0 PF the family would have to beat at a one-sided 5 % level.
+ */
+function b0Percentile(T, famPf, iters = 2000, seed = 218) {
+  const opts = T.map((t) => (t.b0Net || []).filter(isNum)).filter((a) => a.length);
+  if (!opts.length || !isNum(famPf)) return { pct: null, iters: 0, trades: opts.length };
+  const rnd = SIM.mulberry32(seed); const pfs = [];
+  for (let it = 0; it < iters; it++) { let w = 0, l = 0; for (const a of opts) { const x = a[Math.floor(rnd() * a.length)]; if (x > 0) w += x; else l -= x; } pfs.push(l > 0 ? w / l : (w > 0 ? Infinity : 0)); }
+  pfs.sort((a, b) => a - b);
+  let below = 0, eq = 0; for (const p of pfs) { if (p < famPf) below++; else if (p === famPf) eq++; }
+  const q = (p) => pfs[Math.min(pfs.length - 1, Math.floor(p * pfs.length))];
+  return { pct: r1(100 * (below + 0.5 * eq) / iters), iters, trades: opts.length, b0PfP05: r3(q(0.05)), b0PfMedian: r3(q(0.5)), b0PfP95: r3(q(0.95)), b0PfP99: r3(q(0.99)) };
+}
 const BUCKETS = {
   kind: (t) => t.kind,
   side: (t) => t.type,
@@ -156,10 +172,18 @@ function report() {
   const cov = [], excluded = [], errors = [];
   const trades = [], b0 = [];
   const events = {}; const skips = {}; const f1diag = { validCrossRows: 0, shown: {}, wait: {} }; const mmSkips = {};
+  const band = { stock: { n: null, events: {}, contracts: {} }, index: { n: null, events: {}, contracts: {} } }; const asOf = { newerFiles: 0, symsWithNewer: 0 }; const b0Align = { ok: 0, bad: [] };
   for (const r of res) {
     if (r.error) { errors.push({ sym: r.sym, error: r.error.split('\n')[0] }); continue; }
     cov.push(r.coverage);
     if (r.excluded) { excluded.push({ sym: r.sym, pct: r1(r.coverage.pct * 100) }); continue; }
+    if (r.coverage && r.coverage.newerThanAsOf) { asOf.newerFiles += r.coverage.newerThanAsOf; asOf.symsWithNewer++; }
+    /* each trade pushed exactly H.STUDY.b0Draws B0 rows right after itself (bt-phase4.js addTrade) → align by position */
+    const nb = H.STUDY.b0Draws;
+    if (r.b0.length === r.trades.length * nb) { b0Align.ok++; r.trades.forEach((t, i) => { t.b0Net = r.b0.slice(i * nb, i * nb + nb).map((b) => (isNum(b.netRs) ? b.netRs : null)); }); }
+    else b0Align.bad.push({ sym: r.sym, trades: r.trades.length, b0: r.b0.length });
+    if (r.band) { const g = band[r.coverage.kind]; g.n = r.band.n; for (const [k, v] of Object.entries(r.band.events)) g.events[k] = (g.events[k] || 0) + v;
+      for (const [k, v] of Object.entries(r.band.contracts)) { const c = g.contracts[k] || (g.contracts[k] = { total: 0, oos: 0, tradedLaterInBand: 0, neverTraded: 0, neverTradedOos: 0, bySteps: {} }); for (const x of ['total', 'oos', 'tradedLaterInBand', 'neverTraded', 'neverTradedOos']) c[x] += v[x]; for (const [st, m] of Object.entries(v.bySteps)) c.bySteps[st] = (c.bySteps[st] || 0) + m; } }
     for (const t of r.trades) { t.fold = H.foldOf(t.day); trades.push(t); }
     for (const b of r.b0) { b.fold = H.foldOf(b.day); b0.push(b); }
     for (const [k, v] of Object.entries(r.events)) { if (typeof v === 'number') events[k] = (events[k] || 0) + v; else { events[k] = events[k] || {}; for (const [a, c] of Object.entries(v)) events[k][a] = (events[k][a] || 0) + c; } }
@@ -183,15 +207,20 @@ function report() {
     const noModel = famStats(oos.filter((t) => !(t.modelledBars > 0)));
     const measureOnly = id === 'F7' || id === 'F1-OTM1';
     const d = measureOnly ? { decision: id === 'F7' ? 'MEASURE ONLY' : 'BREAKDOWN (decision on F1 ATM)', why: [] } : H.decide({ n: s.n, pf: s.pf, exp: s.exp, days: s.days }, B);
-    fam[id] = { id, name: NAMES[id], oos: s, b0: B, folds, withoutModelled: { n: noModel.n, pf: noModel.pf, exp: noModel.exp }, skipped: skippedOos.length,
+    const okT = oos.filter((t) => t.sim && !t.sim.skipped && isNum(t.sim.netRs));
+    const vsRandom = b0Percentile(okT, s.pf);
+    fam[id] = { id, name: NAMES[id], oos: s, b0: B, vsRandom, folds, withoutModelled: { n: noModel.n, pf: noModel.pf, exp: noModel.exp }, skipped: skippedOos.length,
       skippedWhy: skippedOos.reduce((o, t) => { o[t.sim.skipped] = (o[t.sim.skipped] || 0) + 1; return o; }, {}), decision: d.decision, why: d.why, breakdowns: breakdowns(oos.filter((t) => t.sim && !t.sim.skipped)),
       trainReferenceOnly: (() => { const x = famStats(all.filter((t) => t.fold === 0)); return { n: x.n, pf: x.pf, note: 'not used for any decision (no threshold is fitted)' }; })() };
   }
   fam.F6 = { id: 'F6', name: NAMES.F6, decision: 'PENDING (not built)', oos: null };
   const paperOn = Object.values(fam).filter((f) => f.decision === 'PAPER ON').map((f) => f.id);
-  const date = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const date = process.env.PHASE4_TAG || new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const sha256 = (p) => { try { return require('crypto').createHash('sha256').update(fs.readFileSync(path.join(ROOT, p))).digest('hex'); } catch (_) { return null; } };
   const calls = require(path.join(ROOT, 'tools', 'phase4-fetch.js')).callSummary();
-  const result = { generatedAt: new Date().toISOString(), study: H.STUDY, runWindow: { from: process.env.PHASE4_FROM || H.STUDY.from, to: process.env.PHASE4_TO || H.STUDY.to, note: process.env.PHASE4_FROM ? "simulated from this day: option data for the stock train months (2025-10-10 → 2026-03-09) was still being fetched (day budget); indices hold all 12 months" : null }, optionSystemSha1: H.cfgHash(), families: fam, paperOn, events, skips, f1diag, mmSkips,
+  const result = { generatedAt: new Date().toISOString(), study: H.STUDY, runWindow: { from: process.env.PHASE4_FROM || H.STUDY.from, to: process.env.PHASE4_TO || H.STUDY.to, note: process.env.PHASE4_FROM ? "simulated from this day: option data for the stock train months (2025-10-10 → 2026-03-09) was still being fetched (day budget); indices hold all 12 months" : null }, optionSystemSha1: H.cfgHash(), configSha256: { 'config/option-system.json': sha256('config/option-system.json'), 'config/highlow.json': sha256('config/highlow.json') },
+    strikeBand: { stock_strikes_each_side: DATA.INDICES && require(path.join(ROOT, 'iv-oi-ema.js')).loadConfig().universe.stock_strikes_each_side, index_strikes_each_side: require(path.join(ROOT, 'iv-oi-ema.js')).loadConfig().universe.index_strikes_each_side, excluded: band },
+    cacheAsOf: process.env.PHASE4_CACHE_ASOF || null, cacheNewerFilesLeftOut: asOf, b0Align, families: fam, paperOn, events, skips, f1diag, mmSkips,
     coverage: { underlyings: cov.length, included: cov.length - excluded.length, excluded, errors, perUnderlying: cov.map((c) => ({ sym: c.sym, kind: c.kind, pct: r1(c.pct * 100), covered: c.covered, sessions: c.sessions })) },
     trades: { total: trades.length, oos: trades.filter((t) => t.fold > 0).length, b0Rows: b0.length }, dhanCalls: calls };
   fs.writeFileSync(path.join(RD, `result-${date}.json`), JSON.stringify(result, null, 1));
@@ -237,5 +266,5 @@ async function main() {
   if (cmd === 'run') return run({ jobs: Number(arg('--jobs', 6)), only: arg('--only', null) ? arg('--only').split(',') : null, force: a.includes('--force') });
   if (cmd === 'report') { const r = report(); console.log(JSON.stringify({ paperOn: r.paperOn, families: Object.fromEntries(Object.values(r.families).map((f) => [f.id, f.oos ? { n: f.oos.n, winPct: f.oos.winPct, pf: f.oos.pf, exp: f.oos.exp, b0pf: f.b0.pf, b0exp: f.b0.exp, decision: f.decision } : f.decision])), coverage: { included: r.coverage.included, excluded: r.coverage.excluded.length } }, null, 1)); }
 }
-module.exports = { main, famStats, b0Stats, breakdowns, svgCurve, report, universe };
+module.exports = { main, famStats, b0Stats, b0Percentile, breakdowns, svgCurve, report, universe };
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; });

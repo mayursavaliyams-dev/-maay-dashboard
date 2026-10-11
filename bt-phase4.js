@@ -177,8 +177,10 @@ function processUnderlying(sym, IDX, log = () => {}) {
     let ce = 0, pe = 0; for (const [t, k] of D.atm) { const c = D.legs.get(`CE|${k}`), p = D.legs.get(`PE|${k}`); if (c && c.some((b) => b.t === t)) ce++; if (p && p.some((b) => b.t === t)) pe++; }
     return ce >= 40 && pe >= 40;
   });
-  const coverage = { sym, kind: isIndex ? 'index' : 'stock', sessions: winDays.length, covered: covered.length, pct: winDays.length ? covered.length / winDays.length : 0, optionFiles: opt.files, optionBars: opt.bars, dupConflicts: opt.dupConflicts };
+  const coverage = { sym, kind: isIndex ? 'index' : 'stock', sessions: winDays.length, covered: covered.length, pct: winDays.length ? covered.length / winDays.length : 0, optionFiles: opt.files, optionBars: opt.bars, dupConflicts: opt.dupConflicts, newerThanAsOf: opt.newerThanAsOf || 0 };
   const out = { sym, coverage, trades: [], b0: [], events: { F1: 0, F2: 0, F3: 0, F7: 0, F4: {}, F5: 0, F4noSide: 0 }, skips: {}, ms: 0, f1diag: { validCrossRows: 0, shown: {}, wait: {} }, mmSkips: null };
+  /* strike-band exclusions of F2 / F3 / F7 (live boardLottery band, 2026-10-11): candidate events, and contract-days first seen outside the band */
+  const band = out.band = { n: isIndex ? live().ocfg.universe.index_strikes_each_side : live().ocfg.universe.stock_strikes_each_side, events: {}, contracts: {} };
   const skip = (k) => { out.skips[k] = (out.skips[k] || 0) + 1; };
   if (coverage.pct < STUDY.minCoverage) { out.excluded = true; out.ms = Date.now() - t0; return out; }
   const covSet = new Set(covered);
@@ -280,7 +282,7 @@ function processUnderlying(sym, IDX, log = () => {}) {
     for (const r of rowsD) wf._applySnap({ sym, at: r.ts, spot: r.close, rows: [] });
     const ivObs = [];
     const u5day = new Map(agg(rowsD, 5).map((b) => [b.t, b]));
-    const decided = new Set(), f2seen = new Set(), f5last = new Map();
+    const decided = new Set(), f2seen = new Set(), f5last = new Map(), bandOut = new Map();
     const chainCache = new Map();
     const chainFor = (t) => { if (chainCache.has(t)) return chainCache.get(t); const ch = chainAt(sym, Dopt, t, { spot: spotAt(rowsD, t), expiry, otmSteps, calDte, sessionsLeft }); chainCache.set(t, ch); return ch; };
     let i5 = -1;
@@ -376,14 +378,27 @@ function processUnderlying(sym, IDX, log = () => {}) {
       const em = R && R.expMove ? R.expMove.pts : null;
       if (isNum(em)) {
         const tEnd = IOE.yearsToExpiry(Math.max(t, dayStart(D) + hhmm(ocfg.session.square_off) * 60e3), expiry, ocfg), T = IOE.yearsToExpiry(t, expiry, ocfg);
+        /* the live boardLottery strike band (2026-10-11): only listed strikes within ATM ± universe.{stock|index}_strikes_each_side,
+           ATM = the strike nearest the spot, distance counted in ladder positions (the day's strike ladder = Dopt.strikes).
+           A candidate outside the band is not traded and NOT marked seen (live would take it once it enters the band). */
+        const nBand = isIndex ? ocfg.universe.index_strikes_each_side : ocfg.universe.stock_strikes_each_side;
+        const ladder = Dopt.strikes; let nearI = 0; for (let i = 1; i < ladder.length; i++) if (Math.abs(ladder[i] - S) < Math.abs(ladder[nearI] - S)) nearI = i;
+        const ladderI = new Map(ladder.map((k, i) => [k, i]));
         for (const s of ch.strikes) for (const type of ['CE', 'PE']) {
           const Lg = s[type === 'CE' ? 'ce' : 'pe']; if (!Lg || !(Lg.ltp > 0) || !(Lg.iv > 0) || !Lg.traded) continue;
           const g = isNum(T) ? IOE.bs({ S, K: s.k, T, iv: Lg.iv, type }) : null; const delta = g ? g.delta : null;
           const px1 = IOE.potentialX({ spot: S, strike: s.k, type, iv: Lg.iv, tEnd, move: em, premium: Lg.ltp });
           const prob = isNum(delta) ? Math.abs(delta) : null, bucket = IOE.potentialBucket(px1, prob, ocfg); if (!bucket) continue;
           const fam = bucket === '2X' ? 'F2' : bucket === '5X' ? 'F3' : 'F7';
-          const k2 = `${fam}|${type}|${s.k}`; if (f2seen.has(k2)) continue; f2seen.add(k2); out.events[fam]++;
-          addTrade(fam, type, s.k, { px1: r2(px1), prob: r4(prob), leg: 'board' });
+          const k2 = `${fam}|${type}|${s.k}`; if (f2seen.has(k2)) continue;
+          const bandSteps = ladderI.has(s.k) ? Math.abs(ladderI.get(s.k) - nearI) : null;
+          if (isNum(bandSteps) && bandSteps > nBand) {
+            band.events[fam] = (band.events[fam] || 0) + 1;
+            if (!bandOut.has(k2)) bandOut.set(k2, { fam, steps: bandSteps, fold: foldOf(D) });
+            continue;
+          }
+          f2seen.add(k2); out.events[fam]++;
+          addTrade(fam, type, s.k, { px1: r2(px1), prob: r4(prob), leg: 'board', bandSteps });
         }
       }
       /* ── F4: mismatch detections of this candle ── */
@@ -404,6 +419,11 @@ function processUnderlying(sym, IDX, log = () => {}) {
         const type = x.row.cls === 'CSC' ? 'CE' : 'PE';
         if (isNum(ak)) addTrade('F5', type, ak, { strength: x.row.strength, cls: x.row.cls, wallStrike: x.row.strike, leg: 'ATM' });
       }
+    }
+    for (const [k2, o] of bandOut) {   /* a contract-day first seen outside the band: did it trade later inside it? */
+      const c = band.contracts[o.fam] || (band.contracts[o.fam] = { total: 0, oos: 0, tradedLaterInBand: 0, neverTraded: 0, neverTradedOos: 0, bySteps: {} });
+      c.total++; if (o.fold > 0) c.oos++; c.bySteps[o.steps] = (c.bySteps[o.steps] || 0) + 1;
+      if (f2seen.has(k2)) c.tradedLaterInBand++; else { c.neverTraded++; if (o.fold > 0) c.neverTradedOos++; }
     }
   }
   out.mmSkips = det.skips;

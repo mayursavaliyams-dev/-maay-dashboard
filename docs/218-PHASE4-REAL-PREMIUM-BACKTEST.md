@@ -213,3 +213,50 @@ Cache: `bt-data/phase4/cache/` (29,8xx files, ~620 MB) — a re-run costs 0 call
 
 npm test: 241 / 260 suites pass; the 19 failures are all on the known list (repo-integrity passed);
 `data-path-overrides` unchanged at 58; `test/phase4-sim.test.js` 49 / 49; `test/ema-scanner.test.js` 79 / 79.
+
+## 8. Re-run 2026-10-11 — config ±3 (owner's 4-hour work order, STEP 2)
+
+Report: `reports/phase-4-2026-10-11.md` (Gujarati, owner's table). Result: `bt-data/phase4/result-2026-10-11.json`.
+
+**Config at run start and end (identical):** `config/option-system.json` sha256 `335c500f…6e57053` (sha1 `f82271c6…`;
+the 2026-10-10 run had sha1 `e39744bc…` — the only difference is `universe.stock_strikes_each_side` 5 → 3, logged
+13:07 IST); `config/highlow.json` sha256 `b275df64…ae9a2` (unchanged).
+
+**Harness changes (all stated; nothing fitted):**
+1. `bt-phase4.js` — F2 / F3 / F7 follow the live `boardLottery` strike band: only listed strikes within ATM ±
+   `universe.stock_strikes_each_side` (stocks) / `index_strikes_each_side` (indices), ATM = the strike nearest the spot,
+   distance in positions of the day's strike ladder. A candidate outside the band is not traded and not marked seen.
+   Exclusions are counted per family (events, contract-days, distance) in `out.band` → `result.strikeBand`. F1 (ATM /
+   OTM1 legs), F4 / F5 (ATM) and High-Low (ATM / OTM1) are inside ±3 by construction — verified trade by trade: 0 changed.
+2. `bt-phase4-data.js loadOptions` — optional `PHASE4_CACHE_ASOF` (ISO): only cache files with mtime ≤ that moment are
+   read; later files are counted (`coverage.newerThanAsOf`). This run used `2026-10-10T13:25:00Z` = exactly the cache of
+   the 2026-10-10 run (last file before it 13:24:22Z, first after 2026-10-11 05:00Z), so it is reproducible while the
+   train-month fetch runs and the diff against 2026-10-10 isolates the band. 8,597 newer files (168 underlyings) left out.
+3. `bt-phase4-run.js report` — "vs random" percentile: each family trade carries its 20 B0 draws (aligned by position:
+   addTrade pushes the trade, then exactly 20 B0 rows — checked for all 205 files); 2,000 seeded bootstrap portfolios
+   (one draw per trade); pct = share with PF below the family's. Bonferroni over 14 decision families → 99.64th
+   percentile. Also `configSha256`, `strikeBand`, `cacheAsOf`, `b0Align`, and `PHASE4_TAG` (output date tag).
+4. New read-only tools: `tools/phase4-owner-table.js` (owner's table, High-Low percentile from its out dir),
+   `tools/phase4-train-coverage.js`, `tools/phase4-spot-strike-check.js`, `tools/phase4-sensitivity.js`.
+
+**Result:** no family passes (same as 2026-10-10). 59,148 trades identical to the rupee; the band removed 673 (F2 23,
+F3 521, F7 129) and added 8 (F2). OOS: F3 6,605 → 6,369 (PF 0.367 → 0.350), F7 1,645 → 1,554 (0.081 → 0.070), F2 n
+unchanged (6 simulated trades out, 6 in). F2 and F3 sit at the 100th B0 percentile (the side beats a coin) with PF
+0.55 / 0.35. High-Low re-run (`bt-highlow.js`, same as-of) identical to 2026-10-10: HL n 0, HLC PF 0.579 vs B0 0.570.
+
+**Data defect found (Measured):** for LICI (52 sessions to 2026-05-27), TRENT (56, to 06-03) and VEDL (33, to 04-20)
+the 1-minute spot is on a different price scale than the strikes (TRENT 2026-03-16 spot 2,288 vs Dhan ATM 3,450) — a
+corporate-action-adjusted spot against as-traded strikes. Rule, fixed before its effect was seen: median over the day
+of |spot ÷ ATM − 1| > 10 % (30,557 sessions checked; normal ≈ 1-3 %). Every removed F3 / F7 trade, and 1 of 23 F2,
+sits on such a session: on clean data the ±3 band changed only F2. Sensitivity without the 141 sessions (204 OOS
+trades): F3 0.34, F7 0.05, F4 T1 0.44; nothing else moves; no decision changes. The spot loader is NOT fixed yet.
+
+**Train months:** at the as-of moment 19 of 213 stocks had complete train-month option data, 194 partial, 0 none;
+at 14:07 IST 2026-10-11, 152 complete, 61 partial. They feed only the stock IV history (F1's IV factor and gate, the
+IV-percentile breakdown); F2/F3/F7 selection uses an ATR expected move, F4/F5 read no IV, High-Low fixes stock IV
+from 2026-03-10. This run's per-underlying output is kept in `bt-data/phase4/out-2026-10-11-asof/` (and 2026-10-10's in `out-2026-10-10/`), so the re-run may overwrite `out/`. **Confirmation re-run** once the fetch completes (0 calls):
+`PHASE4_FROM=2026-03-10 PHASE4_TAG=2026-10-11-confirm node bt-phase4-run.js run --jobs 4 --force` then `report` with the
+same env (no `PHASE4_CACHE_ASOF`).
+
+Tests: `test/phase4-sim.test.js` 49 / 49, `test/ema-scanner.test.js` 79 / 79, `test/perf-budget.test.js` ratchet
+unchanged (63 / 110 / 355), `test/data-path-overrides.test.js` 28 / 28, `test/repo-integrity.test.js` 7 / 7.
