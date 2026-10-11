@@ -36,3 +36,5 @@ Reddit lane 16/16 blocked (T41); outlook edge:false (T48).
 
 
 > Owner change 2026-10-11 21:45: T37/T39/T38 moved to Monday after 15:30 (top priority after T36); P2 trade-alert cap 30/day (score ≥ 9 above) built tonight; Phase 4 table goes into the 07:30 note; 08:15 token check added. A8/A12 = TODO (backtest first, INFO_ONLY); A10 conditional; A9/A11 = ના.
+
+> Nightly plan 22:55 (delta run, first full run 21:35): T32, T36, T45 DONE tonight; T59 unblocked (/api/boot-reasons); T58 likely closable. No new PROPOSED (today already 6 approval rows A8–A13). Queue: S1 23 TODO, S2 10 TODO (≥ 5 each). Monday S1 order unchanged: 08:15 token check → 08:30 pre-market → market monitoring → after 15:30 T37 → T39 → T38 → 16:00 slot T14.
