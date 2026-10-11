@@ -455,6 +455,76 @@ async function systemAndSummary() {
   ok(/"subject":"SENSEX"/.test(got), 'GET /stream pushes a new alert as a Server-Sent Event');
   srv.close();
 
+  // the owner's per-type DELIVERY mute (docs/202 §Per-type mute): detection, log, summary and outcome unchanged
+  {
+    const Em = engine();
+    const appM = express(); require('../alerts-engine.mount.js').mount(appM, { engine: Em, noTimer: true, noBuild: true });
+    const srvM = http.createServer(appM); await new Promise((r) => srvM.listen(0, '127.0.0.1', r));
+    const bm = `http://127.0.0.1:${srvM.address().port}`;
+    const jm = (u, o) => fetch(bm + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
+    const post = (body, u = '/api/alerts-engine/mute') => jm(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const T_ = (j, id) => j.types.find((x) => x.type === id);
+
+    const g = await jm('/api/alerts-engine/mute');
+    ok(g.s === 200 && g.j.ok === true && Object.keys(g.j).sort().join() === 'ok,types,updatedAt' && g.j.updatedAt === null && g.j.types.length === RULES.length
+      && g.j.types.every((x, i) => x.type === RULES[i].id && x.name === RULES[i].name && x.priority === RULES[i].p && x.sound === true && x.enabled === true && typeof x.lockedEnabled === 'boolean' && 'lockReason' in x),
+    `GET /mute lists all ${RULES.length} rules (type = the feed row's rule id) with sound:true, enabled:true by default`);
+    const P3 = g.j.types.filter((x) => x.priority === 'P3'), P5 = g.j.types.filter((x) => x.priority === 'P5');
+    ok(P3.length === 5 && P3.every((x) => x.lockedEnabled && x.lockReason === 'P3 always on (owner rule)') && P5.length === 4 && P5.every((x) => !x.lockedEnabled && x.lockReason === 'critical P5 alerts are always delivered')
+      && g.j.types.filter((x) => x.priority !== 'P3' && x.priority !== 'P5').every((x) => !x.lockedEnabled && x.lockReason === null),
+    'locks: the 5 P3 types are lockedEnabled ("P3 always on (owner rule)"); the 4 P5 types are not, with "critical P5 alerts are always delivered"');
+
+    const t1 = await post({ type: 'ivSpike', enabled: false });
+    const t2 = await post({ type: 'oiWallShift', sound: false });
+    ok(t1.s === 200 && t1.j.ok && T_(t1.j, 'ivSpike').enabled === false && T_(t1.j, 'ivSpike').sound === true && typeof t1.j.updatedAt === 'string'
+      && t2.s === 200 && T_(t2.j, 'oiWallShift').sound === false && T_(t2.j, 'oiWallShift').enabled === true && T_(t2.j, 'ivSpike').enabled === false && Object.keys(t2.j).sort().join() === 'ok,types,updatedAt',
+    'POST /mute toggles one field of one type and answers with the same object as GET');
+    const lk = await post({ type: 'posPremium', enabled: false });
+    ok(lk.s === 409 && lk.j.ok === false && lk.j.error === 'LOCKED' && lk.j.lockReason === 'P3 always on (owner rule)' && Em.muteOf('posPremium').enabled === true, 'disabling a locked P3 type → 409 LOCKED with its lockReason; nothing changes');
+    const bads = await Promise.all([post({ type: 'nope', enabled: false }), post({ type: 'ivSpike', enabled: 'no' }), post({ type: 'ivSpike', sound: 1 }), post({ type: 'ivSpike' }), post({ enabled: false }), post([1])]);
+    ok(bads.every((r) => r.s === 400 && r.j.ok === false && typeof r.j.error === 'string') && bads[0].j.error === 'UNKNOWN_TYPE' && Em.muteOf('ivSpike').enabled === false,
+      'bad input → 400: unknown type, non-boolean sound/enabled, neither field, no type, not an object');
+    ok(!validateConfig({ mute: { nope: { enabled: false } } }).ok && !validateConfig({ mute: { ivSpike: { enabled: 'x' } } }).ok && !validateConfig({ mute: { dayStop: { enabled: false } } }).ok
+      && !validateConfig({ mute: [] }).ok && validateConfig({ mute: { ivSpike: { enabled: false }, dataHealth: { sound: false } } }).ok && validateConfig({ mute: { dayStop: { sound: false } } }).ok,
+    'the config validator refuses an unknown rule id, a non-boolean and a locked enabled:false (a P3 sound:false is allowed)');
+
+    Em._resetDay(D);
+    const inb = sentInbox.length, mutedBefore = Em.stats.muted, streamed = []; const off = Em.subscribe((a) => streamed.push(a));
+    const m1 = Em.emit({ rule: 'ivSpike', subject: 'NIFTY', fields: { iv: '12 → 15' } }, T(12, 0));
+    ok(m1 && m1.held === 'muted (owner)' && m1.sound === 'none' && m1.delivered.length === 0 && sentInbox.length === inb && Em.stats.muted === mutedBefore + 1,
+      'a disabled type is still detected but held "muted (owner)": sound none, not delivered to inbox/toast, stats.muted +1');
+    ok(Em.readLog(D).some((a) => a.id === m1.id && a.held === 'muted (owner)') && Em.feed({ day: D }).rows.some((a) => a.id === m1.id) && streamed.some((a) => a.id === m1.id && a.held),
+      'and still logged to alerts-<day>.jsonl and in the feed (marked held, like a muted LOTTERY)');
+    await post({ type: 'cand2x', enabled: false });
+    const m2 = Em.emit({ rule: 'cand2x', contract: { sym: 'ABC', type: 'CE', strike: 100, expiry: EXP }, level: 1, price: 3.0, title: '2X candidate', fields: { probK: 2, prob: { measured: true, n: 40, days: 9, prob: { 2: 0.35 } } } }, T(9, 40));
+    const sm = Em.summary(D).rows.find((x) => x.id === m2.id);
+    ok(m2.held === 'muted (owner)' && sm && sm.outcome.known && sm.outcome.maxMult === 2.03 && sm.outcome.minutesTo2x === 19, 'a muted P1 candidate is still counted in the summary and outcome-measured (max 2.03X, 2X in 19 min)');
+    const s1 = Em.emit({ rule: 'oiWallShift', subject: 'NIFTY', fields: {} }, T(12, 1));
+    ok(s1 && !s1.held && s1.sound === 'none' && s1.soundMuted === 'owner' && s1.delivered.some((d) => d.ch === 'inbox') && sentInbox.length === inb + 1, 'sound:false → delivered to the inbox, sound "none"');
+    await post({ type: 'dataHealth', enabled: false, sound: false });
+    const c1 = Em.emit({ rule: 'dataHealth', subject: 'NIFTY feed', critical: true, title: 'Data STALE 10 min', fields: {} }, T(12, 2));
+    const c2 = Em.emit({ rule: 'dataHealth', subject: 'token', title: 'token ok', fields: {} }, T(12, 3));
+    ok(c1 && !c1.held && c1.sound === 'critical' && c1.delivered.some((d) => d.ch === 'inbox') && c2 && c2.held === 'muted (owner)',
+      'a critical P5 alert is delivered with its critical sound while its type is muted (enabled and sound off); a non-critical one of that type is held');
+    await post({ type: 'posPremium', sound: false });
+    const p1 = Em.emit({ rule: 'posPremium', subject: 'NIFTY 25000 CE', title: 'SL -30%', fields: {} }, T(12, 4));
+    ok(p1 && !p1.held && p1.delivered.length > 0 && p1.sound === 'none', 'a P3 type cannot be disabled, only made silent: still delivered');
+    off();
+
+    const keep = await post({ budgetRs: 31000 }, '/api/alerts-engine/settings');
+    ok(keep.s === 200 && Em.cfg.budgetRs === 31000 && Em.muteOf('ivSpike').enabled === false && Em.muteOf('oiWallShift').sound === false, 'a POST /settings that does not name mute keeps the mute (no reset to all-on)');
+    const onDisk = JSON.parse(fs.readFileSync(Em.configFile, 'utf8')).mute;
+    const Ep = engine({ dir: Em.dir, configFile: Em.configFile });
+    ok(onDisk.ivSpike.enabled === false && onDisk.oiWallShift.sound === false && !('volBurst' in onDisk) && Ep.muteOf('ivSpike').enabled === false && Ep.muteOf('oiWallShift').sound === false
+      && Ep.muteOf('dataHealth').enabled === false && Ep.muteView().updatedAt === Em.cfg.muteUpdatedAt,
+    'persisted in config/alerts.json `mute` (only changed types stored): a new engine instance reads the same mute');
+    const un = await post({ type: 'ivSpike', enabled: true });
+    ok(un.s === 200 && T_(un.j, 'ivSpike').enabled === true && !('ivSpike' in JSON.parse(fs.readFileSync(Em.configFile, 'utf8')).mute), 'unmuting removes the type from the stored map');
+    const lines = fs.readFileSync(path.join(Em.dir, 'mute-changes.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+    ok(lines.length === 6 && lines.every((x) => x.at && x.via === 'mute' && x.type && x.was && x.now), `every change is logged to mute-changes.jsonl (${lines.length}); refused requests are not`);
+    srvM.close();
+  }
+
   // the page follows the shell rules
   const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'alerts.html'), 'utf8');
   const rail = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'rail.js'), 'utf8');

@@ -189,6 +189,13 @@ const RULES = [
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };
 
+/* ── the owner's per-type mute (docs/202 §Per-type mute) — DELIVERY ONLY. A muted type is still detected,
+   logged, counted in the summary and outcome-measured exactly as before; only the inbox/toast/sound step
+   is skipped. Locks: a P3 type (risk & exit of an open paper position) can never be disabled; a P5 type
+   can, but a single P5 alert with critical:true is always delivered with its critical sound. */
+const MUTE_LOCK = Object.freeze({ P3: 'P3 always on (owner rule)', P5: 'critical P5 alerts are always delivered' });
+const muteLock = (id) => { const r = RULE[id]; return { lockedEnabled: !!r && r.p === 'P3', lockReason: r ? MUTE_LOCK[r.p] || null : null }; };
+
 function defaultConfig() {
   return {
     version: 1,
@@ -204,6 +211,9 @@ function defaultConfig() {
     inputs: { emaCardsDir: null },   // rule 6's source folder, relative to the repo — set in config/alerts.json
     schedule: { digestAt: '09:00', summaryAt: '15:45' },        // live evaluation is 09:15–15:30 (fixed: the session)
     rules: Object.fromEntries(RULES.map((r) => [r.id, { on: r.wired !== 'NOT WIRED', ...JSON.parse(JSON.stringify(r.defaults)) }])),
+    /* owner's per-type delivery mute: only the types that differ from { sound: true, enabled: true } are stored */
+    mute: {},
+    muteUpdatedAt: null,
   };
 }
 
@@ -260,6 +270,22 @@ function validateConfig(input) {
         else if (typeof dv === 'string') { if (typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) tgt[k] = v; else errors.push(`rules.${id}.${k} must be HH:MM`); }
       }
     }
+  }
+  if (input.mute !== undefined) {
+    if (!input.mute || typeof input.mute !== 'object' || Array.isArray(input.mute)) errors.push('mute must be an object {<ruleId>: {sound, enabled}}');
+    else for (const [id, m] of Object.entries(input.mute)) {
+      if (!RULE[id]) { errors.push(`mute: unknown rule ${id}`); continue; }
+      if (!m || typeof m !== 'object' || Array.isArray(m)) { errors.push(`mute.${id} must be an object {sound, enabled}`); continue; }
+      const s = m.sound === undefined ? true : m.sound, e = m.enabled === undefined ? true : m.enabled;
+      if (typeof s !== 'boolean') { errors.push(`mute.${id}.sound must be true/false`); continue; }
+      if (typeof e !== 'boolean') { errors.push(`mute.${id}.enabled must be true/false`); continue; }
+      if (!e && muteLock(id).lockedEnabled) { errors.push(`mute.${id}.enabled is LOCKED: ${muteLock(id).lockReason}`); continue; }
+      if (!s || !e) out.mute[id] = { sound: s, enabled: e };
+    }
+  }
+  if (input.muteUpdatedAt !== undefined) {
+    const v = input.muteUpdatedAt;
+    if (v === null || (typeof v === 'string' && !Number.isNaN(Date.parse(v)))) out.muteUpdatedAt = v; else errors.push('muteUpdatedAt must be an ISO time or null');
   }
   /* the measured thresholds of the primary target may not be loosened below the owner's spec */
   if (out.rules.cand2x.prob < 0.30) errors.push('rules.cand2x.prob may not be set below 0.30 (owner spec)');
@@ -502,11 +528,60 @@ class AlertsEngine {
     const owned = OS_ALERTS.filter(([key, p, fn]) => getDotted(input, p) !== undefined && JSON.stringify(getDotted(v.config, p)) !== JSON.stringify(fn(sys)))
       .map(([key, p]) => `${p} is set by config/option-system.json ${key} — change it on /option-system.html`);
     if (owned.length) return { ok: false, errors: owned };
+    /* the per-type mute has its own route (POST /api/alerts-engine/mute): a settings save that does not name
+       it keeps the current mute instead of resetting it to "all on" */
+    if (input.mute === undefined) v.config.mute = JSON.parse(JSON.stringify((this.cfg && this.cfg.mute) || {}));
+    if (input.muteUpdatedAt === undefined) v.config.muteUpdatedAt = (this.cfg && this.cfg.muteUpdatedAt) || null;
     const cfg = this._withOptionSystem(v.config);
+    const before = this.cfg && this.cfg.mute;
+    this._writeConfig(cfg);
+    if (JSON.stringify(before || {}) !== JSON.stringify(cfg.mute)) this._logMute({ via: 'settings', before: before || {}, after: cfg.mute });
+    return { ok: true, config: cfg };
+  }
+  _writeConfig(cfg) {
     fs.mkdirSync(path.dirname(this.configFile), { recursive: true });
     writeFileAtomicSync(this.configFile, JSON.stringify(cfg, null, 2) + '\n');
     this.cfg = cfg; this._configError = null;
-    return { ok: true, config: cfg };
+  }
+  /** one line per mute change, data/alerts-engine/mute-changes.jsonl (there is no other settings change log) */
+  _logMute(row) {
+    try { fs.mkdirSync(this.dir, { recursive: true }); fs.appendFileSync(path.join(this.dir, 'mute-changes.jsonl'), JSON.stringify({ at: new Date(this.now()).toISOString(), ...row }) + '\n'); }
+    catch (e) { this.stats.errors++; this.stats.lastError = `mute log write: ${e.message}`; }
+  }
+
+  /* ── the owner's per-type delivery mute (GET / POST /api/alerts-engine/mute) ─────────── */
+  muteOf(id) { const m = (this.cfg.mute || {})[id]; return { sound: !(m && m.sound === false), enabled: !(m && m.enabled === false) }; }
+  muteView() {
+    return { ok: true, types: RULES.map((r) => ({ type: r.id, name: r.name, priority: r.p, ...this.muteOf(r.id), ...muteLock(r.id) })), updatedAt: this.cfg.muteUpdatedAt || null };
+  }
+  /**
+   * body { type, sound?, enabled? } → { ok:true, status:200, ...muteView() } | { ok:false, status:400|409, error, … }.
+   * Changes delivery only; persisted in config/alerts.json `mute` (atomic write), each change logged.
+   */
+  setMute(body) {
+    const b = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    const bad = (error, extra = {}) => ({ ok: false, status: 400, error, ...extra });
+    if (typeof b.type !== 'string' || !RULE[b.type]) return bad('UNKNOWN_TYPE', { errors: [`type must be one of the ${RULES.length} rule ids (GET /api/alerts-engine/mute)`] });
+    if (b.sound === undefined && b.enabled === undefined) return bad('BAD_REQUEST', { errors: ['give sound and/or enabled (true/false)'] });
+    const errs = [];
+    if (b.sound !== undefined && typeof b.sound !== 'boolean') errs.push('sound must be true/false');
+    if (b.enabled !== undefined && typeof b.enabled !== 'boolean') errs.push('enabled must be true/false');
+    if (errs.length) return bad('BAD_REQUEST', { errors: errs });
+    const lock = muteLock(b.type);
+    if (b.enabled === false && lock.lockedEnabled) return { ok: false, status: 409, error: 'LOCKED', type: b.type, lockReason: lock.lockReason };
+    const was = this.muteOf(b.type);
+    const now = { sound: b.sound === undefined ? was.sound : b.sound, enabled: b.enabled === undefined ? was.enabled : b.enabled };
+    if (now.sound !== was.sound || now.enabled !== was.enabled) {
+      const next = JSON.parse(JSON.stringify(this.cfg));
+      next.mute = { ...(next.mute || {}) };
+      if (now.sound && now.enabled) delete next.mute[b.type]; else next.mute[b.type] = now;
+      next.muteUpdatedAt = new Date(this.now()).toISOString();
+      const v = validateConfig(next);
+      if (!v.ok) return bad('INVALID', { errors: v.errors });
+      this._writeConfig(v.config);
+      this._logMute({ via: 'mute', type: b.type, was, now });
+    }
+    return { status: 200, ...this.muteView() };
   }
   settings() {
     return { ok: true, config: this.cfg, configFile: path.relative(__dirname, this.configFile), configError: this._configError || null,
@@ -576,8 +651,11 @@ class AlertsEngine {
     a.text = formatMessage(a, this.cfg);
     /* routing: what is delivered, and why not when it is not */
     const ch = this.cfg.channels, deliver = [];
+    /* the owner's per-type mute: never a P3 alert, never a critical P5 alert (they are always delivered) */
+    const om = this.muteOf(c.rule), alwaysOn = rule.p === 'P3' || priority === 'P3' || (priority === 'P5' && a.critical);
     let held = null;
     if (a.lottery && this.cfg.muteLottery) held = 'muted (LOTTERY)';
+    else if (!om.enabled && !alwaysOn) held = 'muted (owner)';
     else if (this.cfg.quiet && priority !== 'P1') held = 'quiet mode (P1 only)';
     else if (priority === 'P4' || (priority === 'P5' && !a.critical)) held = 'silent (log + summary)';
     else if (c.logOnly) held = c.logOnly;
@@ -587,6 +665,7 @@ class AlertsEngine {
       if (ch.inbox) { const ib = this._inbox(); if (ib && typeof ib.send === 'function') { Promise.resolve(ib.send({ id: 'ae:' + a.id, title: a.text.split('\n')[0], body: a.text, kind: 'alerts-engine' })).catch(() => {}); deliver.push({ ch: 'inbox', ok: true }); } }
       if (ch.toast) deliver.push({ ch: 'toast', ok: true });
       if (!ch.sound) a.sound = 'none';
+      else if (!om.sound && !(priority === 'P5' && a.critical)) { a.sound = 'none'; a.soundMuted = 'owner'; }
     }
     a.delivered = deliver;
     this.recent.set(dedupeKey, { at: t, level });
@@ -1585,4 +1664,4 @@ function newSeries(key, extra = {}) {
 }
 function safe(fn, dflt) { try { return fn(); } catch (_) { return dflt; } }
 
-module.exports = { AlertsEngine, RULES, RULE, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };
+module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };

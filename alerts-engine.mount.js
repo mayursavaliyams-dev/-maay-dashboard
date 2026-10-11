@@ -8,6 +8,9 @@
  *   GET  /api/alerts-engine/settings            config + the 24 rules with wiring status + live inputs
  *   POST /api/alerts-engine/settings            validated, written to config/alerts.json
  *                                               (POST is behind the server's route guard / control token)
+ *   GET  /api/alerts-engine/mute                the owner's per-type delivery mute {ok, types[], updatedAt}
+ *   POST /api/alerts-engine/mute                {type, sound?, enabled?} → same shape; 400 bad input, 409 LOCKED
+ *                                               (same route guard as POST /settings)
  *   GET  /api/alerts-engine/summary?day=        P1/P2 alerts with their outcome (max multiple, time to 2X, SL)
  *   GET  /api/alerts-engine/prob                the measured probability table, summarised
  *   GET  /api/alerts-engine/status
@@ -49,6 +52,17 @@ function mount(app, deps = {}) {
     } catch (e) { res.status(500).json({ ok: false, errors: [String(e.message || e).slice(0, 200)] }); }
   };
   if (json) app.post('/api/alerts-engine/settings', json, post); else app.post('/api/alerts-engine/settings', post);
+
+  /* the owner's per-type DELIVERY mute (docs/202 §Per-type mute). The POST is registered exactly like POST /settings:
+     after server.js's route guard, so the same guard applies (loopback, or the control token from another device). */
+  app.get('/api/alerts-engine/mute', (_req, res) => { try { res.json(E.muteView()); } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); } });
+  const postMute = (req, res) => {
+    try {
+      const { status, ...r } = E.setMute(req.body);
+      res.status(status || (r.ok ? 200 : 400)).json(r);
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  };
+  if (json) app.post('/api/alerts-engine/mute', json, postMute); else app.post('/api/alerts-engine/mute', postMute);
 
   app.get('/api/alerts-engine/summary', (req, res) => {
     try {

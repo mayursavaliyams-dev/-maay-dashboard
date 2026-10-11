@@ -194,5 +194,7 @@
     "buzzHealth": {
       "on": true
     }
-  }
+  },
+  "mute": {},
+  "muteUpdatedAt": null
 }
