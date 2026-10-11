@@ -1,0 +1,172 @@
+'use strict';
+/**
+ * T39 — tools/capture-census.js: 2X / 5X capture census (every move, alerted early / late / missed, vs random).
+ *
+ * @test:unit @test:regression @test:failure
+ *
+ * Offline fixtures only (temp dirs); 0 broker calls; nothing under data/ is read or written.
+ */
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const zlib = require('zlib');
+
+let n = 0;
+const ok = (c, m) => { n++; assert.ok(c, m); console.log(`  ✓ ${m}`); };
+const eq = (a, b, m) => { n++; assert.deepStrictEqual(a, b, `${m} (got ${JSON.stringify(a)}, want ${JSON.stringify(b)})`); console.log(`  ✓ ${m}`); };
+const C = require('../tools/capture-census.js');
+
+const IST = 5.5 * 3600e3;
+const DAY = '2026-10-09';
+const at = (h, m) => Date.parse(DAY + 'T00:00:00Z') - IST + (h * 60 + m) * 60e3;
+const bar = (t, o, h, l, c, vol = null, valid = true) => ({ t, o, h, l, c, vol, valid });
+
+console.log('\nbestMove: low-to-LATER-high, best multiple, start floor');
+{
+  const bars = [bar(at(9, 21), 10, 10, 10, 10), bar(at(9, 22), 8, 8, 4, 5), bar(at(9, 23), 5, 9, 5, 9), bar(at(9, 24), 9, 21, 9, 20), bar(at(9, 25), 20, 20, 3, 3)];
+  const mv = C.bestMove(bars);
+  eq([mv.start.t, mv.start.price, mv.peak.t, mv.peak.price], [at(9, 22), 4, at(9, 24), 21], 'start = the 09:22 low 4, peak = the later 09:24 high 21');
+  eq(Math.round(mv.multiple * 100) / 100, 5.25, 'multiple 21 / 4 = 5.25 (the 09:25 low of 3 comes after every high: not a start)');
+  eq([mv.t15, mv.t2, mv.t5], [at(9, 23), at(9, 23), at(9, 24)], 't1.5 / t2 / t5 = first bar after the start whose high reached 6 / 8 / 20 (09:23 high 9, 09:24 high 21)');
+  const same = [bar(at(9, 21), 5, 5, 5, 5), bar(at(9, 22), 5, 5, 5, 5)];
+  eq(C.bestMove(same), null, 'no rise → null (never a 1X "move")');
+  const cheap = [bar(at(9, 21), 0.5, 0.5, 0.5, 0.5), bar(at(9, 22), 3, 3, 3, 3)];
+  eq(C.bestMove(cheap), null, 'a start below MIN_LOW (₹1) is not a start: 0.50 → 3 is not counted');
+  const inval = [bar(at(9, 21), 2, 2, 2, 2, null, false), bar(at(9, 22), 4, 4, 4, 4), bar(at(9, 23), 9, 9, 9, 9, null, false)];
+  eq(C.bestMove(inval), null, 'invalid (untraded) bars are neither a start nor a peak');
+}
+
+console.log('\nindexBars: closed candles, window 09:21-15:29, untraded flat print skipped');
+{
+  const c = [[at(9, 20), 10, 10, 9, 9], [at(9, 21), 9, 9, 9, 9], [at(9, 22), 9, 11, 9, 11], [at(15, 29), 11, 12, 11, 12], [at(15, 30), 12, 12, 12, 12]];
+  const b = C.indexBars(DAY, c, at(23, 0));
+  eq(b.map((x) => x.t), [at(9, 21), at(9, 22), at(15, 29)], '09:20 (before window) and 15:30 (not a closed session candle) are out');
+  eq(b.map((x) => x.valid), [false, true, true], 'O=H=L=C equal to the previous close = untraded print → invalid');
+  const b2 = C.indexBars(DAY, c, at(9, 22) + 30e3);
+  eq(b2.map((x) => x.t), [at(9, 21)], 'a candle still open at savedAt is not closed → dropped');
+}
+
+console.log('\nstockBars: N lots traded in the minute at both ends');
+{
+  const snaps = [{ t: at(9, 20), m: 560, p: 2, v: 1000 }, { t: at(9, 21), m: 561, p: 2, v: 1000 }, { t: at(9, 22), m: 562, p: 2, v: 1600 }, { t: at(9, 23), m: 563, p: 5, v: 1700 }];
+  const b = C.stockBars(snaps, 500);
+  eq(b.map((x) => [x.vol, x.valid]), [[0, false], [600, true], [100, false]], 'minute volume = day volume delta; < 1 lot (500) → invalid');
+  eq(C.bestMove(b), null, '2 → 5 with only 100 units at the peak minute is NOT a move');
+  eq(C.bestMove(C.stockBars(snaps, 100)).multiple, 2.5, 'same path with lot 100 → 2.5X');
+}
+
+console.log('\nalerts: side / strike / kind normalisation and matching');
+{
+  const A = (o) => C.normAlert({ id: 'x', at: at(9, 30), priority: 'P2', ...o });
+  eq(A({ rule: 'volBurst', contract: { sym: 'ITC', type: 'CE', strike: 265, expiry: '2026-10-27' } }).side, 'CE', 'contract type → side');
+  eq(A({ rule: 'emaCross', subject: 'LICI', title: 'EMA 9/21 cross PUT' }).side, 'PE', 'emaCross title PUT → PE, symbol from subject');
+  eq(A({ rule: 'squeezeBreakout', subject: 'NIFTY', title: 'Squeeze breakout UP', fields: { side: 'CALL' } }).side, 'CE', 'fields.side CALL → CE');
+  const hw = A({ rule: 'heavyWriting', subject: 'AUBANK 1000 CE', fields: { writing: { type: 'CE', strike: 1000 } } });
+  eq([hw.sym, hw.side, hw.strike], ['AUBANK', 'CE', 1000], 'heavyWriting: the named strike + type (literal)');
+  eq(A({ rule: 'silentBuildup', subject: 'NIFTY', fields: { side: 'n/a (direction unknown)' } }).side, null, 'side-less rule stays side-less (cannot catch a side)');
+  eq(['milestone', 'posPremium', 'rateLimit', 'cand2x'].map(C.ruleKind), ['fact', 'position', 'ops', 'predictive'], 'milestone is a FACT, exits are position, never counted as a catch');
+  const mv = { sym: 'ITC', side: 'CE', strike: 265, step: 2.5, expiry: '2026-10-27' };
+  ok(C.matches({ sym: 'ITC', side: 'CE', strike: 260 }, mv), '±2 strikes (260 vs 265, step 2.5) matches');
+  ok(!C.matches({ sym: 'ITC', side: 'CE', strike: 257.5 }, mv), '3 strikes away does not match');
+  ok(!C.matches({ sym: 'ITC', side: 'PE', strike: 265 }, mv), 'other side does not match');
+  ok(C.matches({ sym: 'ITC', side: 'CE', strike: null }, mv), 'a side-only alert (no strike) matches any strike');
+  ok(!C.matches({ sym: 'ITC', side: 'CE', strike: 265, expiry: '2026-11-24' }, mv), 'a different expiry does not match');
+}
+
+console.log('\ncaptureOf: EARLY / LATE / MISSED, lead minutes, fact rule excluded');
+{
+  const mv = { sym: 'ITC', side: 'CE', strike: 265, step: 2.5, expiry: null, start: { t: at(10, 0), price: 2 }, t15: at(10, 20), t2: at(10, 40) };
+  const al = (rule, t, extra = {}) => ({ id: rule + t, at: t, rule, priority: 'P2', kind: C.ruleKind(rule), sym: 'ITC', side: 'CE', strike: 265, expiry: null, ...extra });
+  const e = C.captureOf(mv, [al('emaCross', at(9, 50)), al('volBurst', at(9, 58))]);
+  eq([e.status, e.early.rule, e.early.leadMin, e.earlyNearest.leadMin, e.nEarly], ['EARLY', 'emaCross', 10, 2, 2], 'earliest early alert 10 min before; nearest 2 min');
+  const l = C.captureOf(mv, [al('volBurst', at(10, 25))]);
+  eq([l.status, l.late.minAfterStart, l.late.leadTo2xMin, l.beforeHalf], ['LATE', 25, 15, false], 'after start, before 2X → LATE; 15 min before 2X; after t1.5 → not before half');
+  const inMinute = C.captureOf(mv, [al('volBurst', at(10, 0) + 20e3)]);
+  eq(inMinute.status, 'LATE', 'an alert inside the start minute is NOT early (conservative)');
+  const f = C.captureOf(mv, [al('milestone', at(9, 0)), al('posPremium', at(9, 0)), al('volBurst', at(10, 41))]);
+  eq([f.status, !!f.factMilestone], ['MISSED', true], 'milestone / position alerts never catch; an alert after 2X is MISSED; milestone kept as fact');
+}
+
+console.log('\nfirstSign + burst: earliest stored signal in the 60 min before the start');
+{
+  const mv = { key: 'K', sym: 'ITC', side: 'CE', strike: 265, step: 2.5, start: { t: at(11, 0), price: 2 } };
+  const s = [
+    { t: at(9, 30), sym: 'ITC', side: 'CE', strike: null, signal: 'too old' },
+    { t: at(10, 10), sym: 'ITC', side: 'PE', strike: null, signal: 'wrong side' },
+    { t: at(10, 20), sym: 'ITC', side: 'CE', strike: 250, signal: 'far strike' },
+    { t: at(10, 30), sym: 'ITC', side: null, strike: null, signal: 'events' },
+    { t: at(10, 40), sym: 'ITC', side: 'CE', strike: 262.5, signal: 'writing-flow:CB' },
+    { t: at(11, 0), sym: 'ITC', side: 'CE', strike: null, signal: 'at start (not before)' },
+  ];
+  eq(C.firstSign(mv, s), { t: at(10, 30), hm: '10:30', signal: 'events', minBefore: 30 }, 'earliest in window, side-less allowed, wrong side / far strike / too old / at-start skipped');
+  eq(C.firstSign(mv, []), null, 'nothing stored → null ("none stored")');
+  const bars = []; for (let i = 0; i < 25; i++) bars.push(bar(at(10, i), 2, 2, 2, 2, i === 22 ? 5000 : 100));
+  const b = C.burstSignals('K', 'ITC', 'CE', bars, 100);
+  eq(b.map((x) => x.t), [at(10, 22)], 'own-minute volume burst: 50× the previous 20-minute mean and ≥ 5 lots');
+}
+
+console.log('\nrandomRecall: seeded, bounded, 0 when nothing could match');
+{
+  const mv = [{ sym: 'ITC', side: 'CE', strike: 265, step: 2.5, expiry: null, start: { t: at(12, 22) + 30e3 } }];
+  const al = [{ kind: 'predictive', sym: 'ITC', side: 'CE', strike: null, at: 0, rule: 'emaCross' }];
+  const r1 = C.randomRecall(DAY, mv, al, 4000, 7), r2 = C.randomRecall(DAY, mv, al, 4000, 7);
+  eq(r1, r2, 'same seed → same answer (reproducible)');
+  ok(Math.abs(r1.mean - 0.5) < 0.03, `one alert, start at mid-session → expected early recall ≈ 0.5 (got ${r1.mean})`);
+  eq(C.randomRecall(DAY, mv, [{ ...al[0], side: 'PE' }], 200, 7).mean, 0, 'an alert that can never match → random recall 0');
+  eq(C.randomRecall(DAY, [], al).mean, null, 'no moves → null, never 0');
+}
+
+console.log('\nSIGN_CLASSES agree with writing-flow.js TYPES bias (the live module)');
+{
+  const WF = require('../writing-flow.js');
+  const want = { CE: Object.keys(WF.TYPES).filter((k) => WF.TYPES[k].expect === 1).sort(), PE: Object.keys(WF.TYPES).filter((k) => WF.TYPES[k].expect === -1).sort() };
+  eq({ CE: [...C.SIGN_CLASSES.CE].sort(), PE: [...C.SIGN_CLASSES.PE].sort() }, want, 'CE move ← bullish classes, PE move ← bearish classes');
+}
+
+console.log('\ncensus(): end-to-end on a fixture day (index + stock + alerts + signals)');
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'capture-census-'));
+  const dirs = { optCandles: path.join(tmp, 'oc'), optArchive: path.join(tmp, 'oca'), blastMin: path.join(tmp, 'bm'), alerts: path.join(tmp, 'al'), writing: path.join(tmp, 'wf'), cards: path.join(tmp, 'cd'), out: path.join(tmp, 'out') };
+  for (const d of Object.values(dirs)) fs.mkdirSync(d, { recursive: true });
+  const series = {};
+  const mk = (fn) => { const a = []; for (let m = 9 * 60 + 15; m < 15 * 60 + 30; m++) { const p = fn(m); a.push([at(0, m), p, p, p, p]); } return a; };
+  series['NIFTY|22600|CE'] = mk((m) => (m < 10 * 60 ? 40 : m < 11 * 60 ? 40 + (m - 600) * 0.01 + (m % 2 ? 0.05 : 0) : 130 + (m % 2 ? 0.05 : 0)));
+  series['NIFTY|22650|CE'] = mk((m) => 30 + (m % 2 ? 0.05 : 0));
+  series['NIFTY|22700|CE'] = mk((m) => 0.5 + (m % 2 ? 0.05 : 0));
+  fs.writeFileSync(path.join(dirs.optCandles, `${DAY}.json`), JSON.stringify({ date: DAY, savedAt: at(23, 0), series }));
+  const keys = ['S:ITC', 'ITC|CE|265|2026-10-27', 'ITC|PE|265|2026-10-27', 'ITC|CE|262.5|2026-10-27'];
+  let gz = Buffer.alloc(0), v = [0, 0, 0, 0];
+  gz = Buffer.concat([gz, zlib.gzipSync(JSON.stringify({ keys, o: [null, null, null, null], at: at(9, 15) }) + '\n')]);
+  for (let m = 9 * 60 + 15; m <= 15 * 60 + 30; m++) {
+    v = v.map((x, i) => x + (i === 0 ? 0 : 3200));
+    const ce = m < 12 * 60 ? (m === 11 * 60 + 40 ? 2 : 2.5 + (m % 2) * 0.05) : 6; // low 2.00 at 11:40, 6 from 12:00
+    gz = Buffer.concat([gz, zlib.gzipSync(JSON.stringify({ m, t: at(0, m) + 6e3, p: [400, ce, 5, 3], v, oi: [0, 0, 0, 0] }) + '\n')]);
+  }
+  fs.writeFileSync(path.join(dirs.blastMin, `${DAY}.jsonl.gz`), gz);
+  const alerts = [
+    { id: 'a1', day: DAY, at: at(9, 45), rule: 'squeezeBreakout', priority: 'P2', subject: 'NIFTY', title: 'Squeeze breakout UP', fields: { side: 'CALL' } },
+    { id: 'a2', day: DAY, at: at(12, 5), rule: 'volBurst', priority: 'P2', contract: { sym: 'ITC', type: 'CE', strike: 265, expiry: '2026-10-27' }, fields: { side: 'CALL' } },
+    { id: 'a3', day: DAY, at: at(9, 0), rule: 'milestone', priority: 'P1', contract: { sym: 'ITC', type: 'CE', strike: 265, expiry: '2026-10-27' } },
+  ];
+  fs.writeFileSync(path.join(dirs.alerts, `alerts-${DAY}.jsonl`), alerts.map((a) => JSON.stringify(a)).join('\n') + '\nnot json\n');
+  fs.writeFileSync(path.join(dirs.writing, `${DAY}.jsonl`), JSON.stringify({ k: 'candle', sym: 'ITC', tf: 5, t: at(11, 20), close: at(11, 25), lot: 1600, rows: [[262.5, 'CE', 'CB', 10, 3, 2, null]] }) + '\n');
+  const out = C.census(DAY, dirs, { iter: 200 });
+  const keysOut = out.moves.map((m) => m.key).sort();
+  eq(keysOut, ['ITC|CE|265|2026-10-27', 'NIFTY|22600|CE'], 'only real ≥ 2X moves: NIFTY 22600 CE (40 → 130) and ITC 265 CE (2 → 6); flat / sub-₹1 / unchanged contracts are not moves');
+  const nifty = out.moves.find((m) => m.key === 'NIFTY|22600|CE'), itc = out.moves.find((m) => m.key === 'ITC|CE|265|2026-10-27');
+  eq(nifty.start.hm, '10:02', 'the flat untraded 40.00 prints before 10:00 are skipped: the start is the first traded low (10:02)');
+  eq([nifty.capture.status, nifty.capture.early.rule, nifty.volumeChecked], ['EARLY', 'squeezeBreakout', false], 'index move caught EARLY by the side-only squeeze alert; volume NOT checked (index file has none)');
+  eq([itc.capture.status, itc.capture.late && itc.capture.late.rule, itc.lotKnown, !!itc.capture.factMilestone], ['MISSED', null, true, true], 'ITC (2.00 at 11:40 → 6 at 12:00) alert at 12:05 came after 2X → MISSED; milestone not a catch; lot 1600 from writing-flow');
+  eq(itc.firstSign && itc.firstSign.signal, 'writing-flow:CB 262.5 (5m)', 'first visible sign = the writing-flow CALL buying row at 11:25 within ±2 strikes');
+  eq([out.summary.acceptance.moves2x, out.summary.acceptance.moves5x, out.summary.x2.all.EARLY, out.summary.x2.all.MISSED], [2, 0, 1, 1], 'acceptance shape {moves2x, moves5x, recall…} filled');
+  eq(out.summary.x2.all.clusters, { n: 2, EARLY: 1, LATE: 0, MISSED: 1 }, 'clusters (underlying + side) reported — the honest n');
+  ok(out.coverage.notes.some((x) => /unparsable/.test(x)), 'a broken alert line is counted in notes, not swallowed');
+  eq(out.brokerCalls, 0, '0 broker calls');
+  const none = C.census('2026-10-08', dirs, { iter: 10 });
+  ok(none.captureReason && /no alert log/.test(none.captureReason) && none.coverage.missing.length === 2, 'a day with no files → capture null + reason + both sources listed missing');
+  eq(none.summary.acceptance, null, 'no alert log → acceptance null, never zeros');
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+console.log(`\n${n} checks passed`);
