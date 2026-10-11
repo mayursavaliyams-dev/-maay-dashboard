@@ -1,5 +1,40 @@
 # DAILY-REPORT — S1 writes at 16:30 and 21:00 (Gujarati, 8 sections); S2 sends its part via MAILBOX by 16:20 / 20:50
 
+## સવારની નોંધ — સોમ 2026-10-12 (રાત્રે 00:05 તૈયાર; 07:30 એ અપડેટ થશે)
+
+**1. Phase 4 BUY families (out-of-sample, ખર્ચ પછી, config ±3, ખાતરી run 11-10 16:10)**
+
+| Family | n | Win % | PF ખર્ચ પછી | નસીબ (B0) PF | નિર્ણય |
+|---|---|---|---|---|---|
+| F1 EMA + IV + OI | 0 | — | — | — | INFO ONLY |
+| F2 2X candidate | 34,585 | 35.6 | 0.55 | 0.52 | INFO ONLY |
+| F3 5X candidate | 6,369 | 32.9 | 0.35 | 0.30 | INFO ONLY |
+| F4 mismatch (9 પ્રકાર) | 43–626 | 30–40 | 0.35–0.81 | — | INFO ONLY |
+| F5 writers covering | 3,982 | 31.6 | 0.44 | 0.44 | INFO ONLY |
+| High-Low (gate સાથે / વગર) | 0 / 720 | — / 35.7 | — / 0.58 | — / 0.57 | INFO ONLY |
+| F7 25X lottery | 1,554 | 16.7 | 0.07 | 0.10 | ફક્ત માપ |
+| A8: 25 liquid stocks, F2 | 3,641 | 38.5 | 0.67 | 97.8 pct | INFO ONLY |
+| A12: 15 મિ / 60 મિ, F2 | 24,456 / 19,457 | 34.3 / 33.5 | 0.53 / 0.52 | — | INFO ONLY |
+
+પાસ થવા PF ≥ 1.3 જોઈએ. **એક પણ રીત પાસ નથી.** Phase 5 WAIT.
+
+**2. Alert scorecard (09-10, એક દિવસ)**
+- 1,290 trade alerts. 933 alerts સાચા premium પર માપ્યા.
+- +40% સુધી: 7.3%. −30% stop: 17.4%. 2X: 0.1% (ફક્ત 1). 5X: 0.
+- ₹25,000 દીઠ, ખર્ચ પછી: PF 0.23.
+- 2X ચાલ 102 હતી. તેમાંથી 31 વહેલા પકડાયા (30 index માં એક જ alert થી), 29 મોડા, 42 ચૂકાયા.
+- Stock માં વહેલા પકડવાનો દર 1.4% છે, જે નસીબ કરતાં ઓછો છે.
+- INFO_ONLY કર્યા: volBurst, lottery, heavyWriting.
+
+**3. આજનાં ટોચનાં 3 કામ**
+- S1: 08:15 token ચકાસણી + 08:30 pre-market → બજાર ચાલે ત્યારે monitoring → 15:30 પછી scorecard ને આજના દિવસથી ફરી ચલાવવો (T37), પછી T14 PERF batch 2, પછી T40 ધીમા routes.
+- S2: T49 commit (તમારી OK જોઈએ), T55 2X/5X panel, T54 scorecard tab.
+
+**4. તમારા જવાબની રાહ:** A2, A4–A7 (repo public, .env.example, AmiBroker key), A13 (heavyWriting).
+
+**5. જોખમ:** token 10:27 એ પૂરો થાય છે (bot 07:27 પછી નવો બનાવશે). Alerts મોટે ભાગે ઘોંઘાટ છે. Repo public છે.
+
+
 ## 2026-10-11 (રવિવાર) — 21:10 રિપોર્ટ
 
 ### 1. ટૂંકો સાર
