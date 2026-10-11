@@ -135,3 +135,5 @@ Spec notes: PROMPT-OPTION-SYSTEM.md v1.2 is NOT in the repo or Downloads (only v
 - 14:25 extra: dryRun preview on POST /api/config/change (S2 request), commit dfe76a98; S2 wired it (mock-tested).
 
 - 14:40 restart #2 of the order (after 14:36): dryRun live and verified without writing (ema.fast stays 9). Final report reports/s1-4h-report-2026-10-11.md. npm 270/271 (estate-boundary only). Pending: Phase 4 confirmation re-run after the fetch (~16:30).
+
+- 16:10 Phase 4 confirmation re-run on the complete train cache (213/213; sha256 335c500f… match): 0 families pass; all 59,157 trades identical; F1 still 0 (blocked mainly by expected move < breakeven, 52,939 rows); report addendum + PLAN-B line. 4-hour order COMPLETE.

@@ -3,6 +3,7 @@
 Written 2026-10-10 by S1 (backend session) under the owner's 10-hour work order, step 2.
 **Refreshed 2026-10-11** with the numbers of the ±3 re-run (owner's 4-hour work order, STEP 2; reports/phase-4-2026-10-11.md).
 The 2026-10-10 version is kept at `backups/phase-4_2026-10-11/PLAN-B.md`.
+**Confirmed 2026-10-11 16:10 IST on the complete train cache (213 / 213 stocks, config sha256 `335c500f…6e57053` unchanged): 0 families pass** — every trade identical to the 14:25 run; only F1's IV gate counts moved and F1 still has 0 signals (`bt-data/phase4/result-2026-10-11-confirm.json`, reports/phase-4-2026-10-11.md "ખાતરી run").
 **No code is written for any option in this file.** The owner picks one (or none) first.
 
 ## ગુજરાતી સાર (ટૂંકમાં)
