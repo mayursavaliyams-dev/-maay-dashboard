@@ -143,6 +143,19 @@ const incidentRows = () => (fs.existsSync(incidents) ? fs.readFileSync(incidents
   editJson(cfgFile, (j) => { j.rules.ivSpike.points = 99; });
   const u = run([spec()]);
   ok(u.r.findings[0].type === 'UNLOGGED' && u.r.findings[0].changes[0].key === 'rules.ivSpike.points', 'a hand edit of alerts.json (rules.ivSpike.points) is UNLOGGED');
+  /* the daily P2 trade cap (2026-10-11): a file written before the cap existed has no `cap` keys; setting it through the
+     settings path logs them as op 'add' (no `old`), so the guard sees a logged change — no UNLOGGED, no LOG_OLD_MISMATCH */
+  editJson(cfgFile, (j) => { j.rules.ivSpike.points = 3; delete j.cap; });
+  run([spec()]);                                                                 // re-baseline on a file without cap
+  const E3 = new AE.AlertsEngine({ dir, configFile: cfgFile, noBuild: true, telegram: null, inbox: { send: async () => ({}) } });
+  const sc = E3.saveConfig({ ...E3.cfg, cap: { p2TradePerDay: 30, p2OverflowMinScore: 9 } }, { who: 'owner order 2026-10-11', reason: 'alert noise cap' });
+  const capRows = fs.readFileSync(path.join(dir, 'config-changes.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((r) => /^cap\./.test(r.key));
+  const cr = run([spec()]);
+  ok(sc.ok && capRows.length === 2 && capRows.every((r) => r.op === 'add' && !('old' in r) && r.who === 'owner order 2026-10-11') && cr.r.ok && cr.r.findings.length === 0,
+    'cap.p2TradePerDay / cap.p2OverflowMinScore set via the settings path: 2 logged add rows (who + reason), the guard is silent');
+  editJson(cfgFile, (j) => { j.cap.p2TradePerDay = 50; });
+  const cu = run([spec()]);
+  ok(cu.r.findings[0] && cu.r.findings[0].type === 'UNLOGGED' && cu.r.findings[0].changes[0].key === 'cap.p2TradePerDay', 'a hand edit of the cap is UNLOGGED (configUnlogged)');
 }
 
 /* ── 8. a file with no change log: warned, never alerted ── */

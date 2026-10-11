@@ -5,6 +5,10 @@
   "dedupeMin": 15,
   "budgetRs": 25000,
   "maxPerTickPerRule": 5,
+  "cap": {
+    "p2TradePerDay": 30,
+    "p2OverflowMinScore": 9
+  },
   "publicBaseUrl": "http://localhost:3000",
   "channels": {
     "telegram": false,

@@ -215,6 +215,52 @@ const OWNER_MUTED = 'muted (owner)';
 /** an alert hidden by the owner's Enabled-OFF switch (logged + measured, not listed) */
 const isOwnerMuted = (a) => !!a && a.held === OWNER_MUTED;
 
+/* ── the owner's daily P2 trade-alert cap (owner order 2026-10-11, docs/202 §Daily P2 trade-alert cap) — DELIVERY ONLY.
+   A "P2 trade alert" = a P2 alert of one of these rules that names a CALL / PUT side or a strike:
+     emaCross (side) · volBurst (contract) · squeezeBreakout (side) · heavyWriting (strike) · lottery (contract;
+     muted by default, so it never uses the budget unless unmuted) · newsDiagramScore / newsDiagramFlip (only
+     when the side is CALL or PUT — WAIT does not count; a raw-filing newsDiagramScore is P1 and never counts).
+   Never counted: oiPriceMismatch (symbol + type, no side, no strike), ivSpike (index, no side), oiWallShift (a
+   wall location, no tradable leg or side), buzzConfirmed (side always WAIT).
+   Once cap.p2TradePerDay of them were DELIVERED on an IST day, a further one is delivered only when its score /
+   strength (1-10) ≥ cap.p2OverflowMinScore; otherwise held 'capped (daily P2 limit N; score < S)' — still in
+   alerts-<day>.jsonl, the summary and the outcome measurement (the scorecard needs every alert). An alert with
+   no 1-10 score (volBurst, squeezeBreakout, lottery without a blast score) cannot pass the overflow gate.
+   cap.p2TradePerDay = 0 means no cap (the default; config/alerts.json holds the owner's 30). */
+const P2_TRADE_RULES = Object.freeze(['emaCross', 'volBurst', 'squeezeBreakout', 'heavyWriting', 'lottery', 'newsDiagramScore', 'newsDiagramFlip']);
+const P2_TRADE_NEVER = Object.freeze({ oiPriceMismatch: 'symbol + mismatch type: no side, no strike', ivSpike: 'index ATM IV: no side, no strike',
+  oiWallShift: 'an OI wall location (old → new strike), not a tradable leg; no side', buzzConfirmed: 'side is always WAIT' });
+/** does this (built) alert count against the daily P2 trade cap? */
+function isP2Trade(a) {
+  if (!a || a.priority !== 'P2' || !P2_TRADE_RULES.includes(a.rule)) return false;
+  const f = a.fields || {};
+  const side = /^(CALL|PUT)$/.test(String(f.side || ''));
+  const strike = (a.contract && isNum(Number(a.contract.strike)) && a.contract.strike !== null) || (f.writing && isNum(f.writing.strike));
+  return !!(side || strike);
+}
+/** the alert's 1-10 score / strength, or null: fields.writing.strength, else the last "x/10" in fields.score */
+function alertScore(a) {
+  const f = (a && a.fields) || {};
+  if (f.writing && isNum(f.writing.strength)) return f.writing.strength;
+  if (isNum(f.score)) return f.score;
+  const m = String(f.score == null ? '' : f.score).match(/(\d+(?:\.\d+)?)\s*\/\s*10(?!\d)/g);
+  if (!m) return null;
+  const v = Number(m[m.length - 1].replace(/\s*\/\s*10$/, ''));
+  return isNum(v) ? v : null;
+}
+const CAPPED = 'capped';
+const isCapped = (a) => !!a && typeof a.held === 'string' && a.held.startsWith(CAPPED + ' (');
+/** the day's cap counters, counted from that day's alert rows (the log is the truth after a restart) */
+function p2CapCount(day, rows) {
+  const c = { day, deliveredP2Trade: 0, cappedP2Trade: 0, overflowDelivered: 0 };
+  for (const a of rows || []) {
+    if (!a || !a.p2Trade) continue;
+    if (isCapped(a)) c.cappedP2Trade++;
+    else if (!a.held) { c.deliveredP2Trade++; if (a.p2Overflow) c.overflowDelivered++; }
+  }
+  return c;
+}
+
 function defaultConfig() {
   return {
     version: 1,
@@ -223,6 +269,8 @@ function defaultConfig() {
     dedupeMin: 15,
     budgetRs: 25000,
     maxPerTickPerRule: 5,            // a flood guard: the rest of a tick's matches are counted, not sent
+    /* daily P2 trade-alert cap (see P2_TRADE_RULES): 0 = no cap; after p2TradePerDay delivered, only score ≥ p2OverflowMinScore */
+    cap: { p2TradePerDay: 0, p2OverflowMinScore: 9 },
     publicBaseUrl: 'http://localhost:3000',
     channels: { telegram: false, inbox: true, toast: true, sound: true, telegramDigest: false,   // telegram: owner value false (option-system alerts.telegram)
     telegramPriorities: ['P1', 'P2', 'P3', 'P5'] },
@@ -249,6 +297,14 @@ function validateConfig(input) {
   set(out, 'dedupeMin', num(input.dedupeMin, 'dedupeMin', 1, 240));
   set(out, 'budgetRs', num(input.budgetRs, 'budgetRs', 100, 1e8));
   set(out, 'maxPerTickPerRule', num(input.maxPerTickPerRule, 'maxPerTickPerRule', 1, 100));
+  if (input.cap !== undefined) {
+    if (!input.cap || typeof input.cap !== 'object' || Array.isArray(input.cap)) errors.push('cap must be an object {p2TradePerDay, p2OverflowMinScore}');
+    else {
+      const pd = input.cap.p2TradePerDay, ms = input.cap.p2OverflowMinScore;
+      if (pd !== undefined) { if (Number.isInteger(pd) && pd >= 0 && pd <= 1000) out.cap.p2TradePerDay = pd; else errors.push('cap.p2TradePerDay must be a whole number 0…1000 (0 = no cap)'); }
+      if (ms !== undefined) { if (isNum(ms) && ms >= 1 && ms <= 10) out.cap.p2OverflowMinScore = ms; else errors.push('cap.p2OverflowMinScore must be a number 1…10 (the alert score scale)'); }
+    }
+  }
   if (input.publicBaseUrl !== undefined) { if (typeof input.publicBaseUrl === 'string' && /^https?:\/\/[^\s]+$/.test(input.publicBaseUrl)) out.publicBaseUrl = input.publicBaseUrl.replace(/\/+$/, ''); else errors.push('publicBaseUrl must be an http(s) URL'); }
   if (input.channels && typeof input.channels === 'object') {
     for (const k of Object.keys(d.channels)) if (k !== 'telegramPriorities') set(out.channels, k, bool(input.channels[k], `channels.${k}`));
@@ -538,7 +594,12 @@ class AlertsEngine {
     this._osApplied = lay.applied;
     return v.config;
   }
-  saveConfig(input) {
+  /**
+   * @param {object} input  the settings (validated; unknown keys dropped)
+   * @param {object} [meta] { who, reason, ip } — written on every config-changes.jsonl row of this save
+   *                        (falls back to input.who / input.reason, which the validator otherwise drops)
+   */
+  saveConfig(input, meta = {}) {
     const v = validateConfig(input);
     if (!v.ok) return { ok: false, errors: v.errors };
     /* a key option-system owns is changed on /option-system.html, not here: refusing says so instead of saving a
@@ -557,19 +618,33 @@ class AlertsEngine {
     const cfg = this._withOptionSystem(v.config);
     const prevCfg = this.cfg;
     const before = prevCfg && prevCfg.mute;
+    /* the log's `old` is what the FILE held before this write (config-guard compares the file, not memory): a key the
+       file did not have yet (e.g. a newly added default) is logged as op 'add' with no `old`. Unreadable → memory. */
+    const prevDisk = this._readConfigFile();
     this._writeConfig(cfg);
     if (JSON.stringify(before || {}) !== JSON.stringify(cfg.mute)) this._logMute({ via: 'settings', before: before || {}, after: cfg.mute, confirm: input.confirm === true });
-    this._logSettings(prevCfg, cfg);
+    const m = meta && typeof meta === 'object' ? meta : {};
+    const str = (x) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, 200) : null);
+    this._logSettings(prevDisk || prevCfg, cfg, { who: str(m.who) || str(input.who), reason: str(m.reason) || str(input.reason), ip: str(m.ip) });
     return { ok: true, config: cfg };
   }
+  /** config/alerts.json as it is on disk now (parsed), or null when absent / unreadable */
+  _readConfigFile() {
+    let text;
+    try { text = fs.readFileSync(this.configFile, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') this.stats.lastError = `config read: ${e.message}`; return null; }
+    try { const j = JSON.parse(text); return j && typeof j === 'object' && !Array.isArray(j) ? j : null; } catch (e) { this.stats.lastError = `config parse: ${e.message}`; return null; }
+  }
   /** one line per changed key of a settings save (mute excluded: it has its own log), data/alerts-engine/config-changes.jsonl.
-      Added 2026-10-11 so that every write of config/alerts.json has a log row (config-guard.js checks it at startup). */
-  _logSettings(prev, next) {
+      Added 2026-10-11 so that every write of config/alerts.json has a log row (config-guard.js checks it at startup).
+      `who` / `reason` / `ip` (when given) ride on every row of the save. */
+  _logSettings(prev, next, meta = {}) {
     const flat = (o, p = '', out = {}) => { for (const k of Object.keys(o || {})) { const q = p ? `${p}.${k}` : k; const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v)) flat(v, q, out); else out[q] = v; } return out; };
     const a = flat(prev || {}), b = flat(next || {}), at = new Date(this.now()).toISOString(), rows = [];
+    const by = {}; for (const k of ['who', 'reason', 'ip']) if (meta && meta[k]) by[k] = meta[k];
     for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
       if (k === 'muteUpdatedAt' || k.startsWith('mute.') || JSON.stringify(a[k]) === JSON.stringify(b[k])) continue;
-      rows.push(k in b ? { at, via: 'settings', key: k, old: a[k], new: b[k] } : { at, via: 'settings', key: k, old: a[k], new: null, op: 'del' });
+      if (!(k in a)) rows.push({ at, via: 'settings', key: k, new: b[k], op: 'add', ...by });
+      else rows.push(k in b ? { at, via: 'settings', key: k, old: a[k], new: b[k], ...by } : { at, via: 'settings', key: k, old: a[k], new: null, op: 'del', ...by });
     }
     if (!rows.length) return;
     try { fs.mkdirSync(this.dir, { recursive: true }); fs.appendFileSync(path.join(this.dir, 'config-changes.jsonl'), rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); }
@@ -644,8 +719,11 @@ class AlertsEngine {
     this.mkt = { stock: null, index: null };
     this.done = { digest: false, summary: false, table: false };
     this._cardsOff = 0; this._newsOff = 0; this._cards = []; this._news = []; this._ndOff = 0; this.hist.ndCool = new Map(); this._bzOff = 0;
+    this.p2Cap = p2CapCount(day, []);
     if (!day) return;
-    for (const a of this.readLog(day)) {
+    const logRows = this.readLog(day);
+    this.p2Cap = p2CapCount(day, logRows);     // the daily P2 trade cap survives a restart: counted from the log
+    for (const a of logRows) {
       this.alerts.push(a);
       if (a.dedupeKey) { const r = this.recent.get(a.dedupeKey); if (!r || a.at >= r.at) this.recent.set(a.dedupeKey, { at: a.at, level: a.level || 0 }); }
       if (a.onceKey) this.once.add(a.onceKey);
@@ -702,6 +780,18 @@ class AlertsEngine {
     else if (this.cfg.quiet && priority !== 'P1') held = 'quiet mode (P1 only)';
     else if (priority === 'P4' || (priority === 'P5' && !a.critical)) held = 'silent (log + summary)';
     else if (c.logOnly) held = c.logOnly;
+    /* the daily P2 trade-alert cap (owner order 2026-10-11): checked last, so an alert held for any other reason
+       never uses the day's budget. Counted per IST day (a.day); the counter is rebuilt from that day's log. */
+    const p2t = isP2Trade(a);
+    if (p2t) {
+      if (!this.p2Cap || this.p2Cap.day !== a.day) this.p2Cap = p2CapCount(a.day, a.day === this.day ? this.alerts : this.readLog(a.day));
+      const cap = this.cfg.cap || {}, lim = cap.p2TradePerDay || 0, minS = cap.p2OverflowMinScore;
+      a.p2Trade = true; a.capScore = alertScore(a);
+      if (!held && lim > 0 && this.p2Cap.deliveredP2Trade >= lim) {
+        if (isNum(a.capScore) && a.capScore >= minS) a.p2Overflow = true;
+        else held = `${CAPPED} (daily P2 limit ${lim}; score < ${minS})`;
+      }
+    }
     /* soundMuted is a boolean on every new row: true only when the owner's Sound OFF silenced a delivered alert
        (soundMutedBy says who). Since 2026-10-11 this includes a critical P5 alert — it stays delivered. */
     a.soundMuted = false;
@@ -714,6 +804,7 @@ class AlertsEngine {
       if (ch.toast) deliver.push({ ch: 'toast', ok: true });
     }
     a.delivered = deliver;
+    if (p2t) { if (isCapped(a)) this.p2Cap.cappedP2Trade++; else if (!held) { this.p2Cap.deliveredP2Trade++; if (a.p2Overflow) this.p2Cap.overflowDelivered++; } }
     this.recent.set(dedupeKey, { at: t, level });
     if (a.onceKey) this.once.add(a.onceKey);
     this.alerts.push(a); this.stats.fired++;
@@ -1651,6 +1742,7 @@ class AlertsEngine {
     for (const a of rows) {
       if (a.priority !== 'P1' && a.priority !== 'P2') continue;
       const o = { id: a.id, hm: a.hm, priority: a.priority, rule: a.rule, title: a.title, tag: a.tag, name: a.contract ? contractName(a.contract) : a.subject, price: a.price, bucket: a.fields && a.fields.bucket || null,
+        held: a.held || null, p2Trade: !!a.p2Trade, capped: isCapped(a),
         prob: a.fields && a.fields.prob && a.fields.prob.measured ? { k: a.fields.probK, p: a.fields.prob.prob[a.fields.probK], n: a.fields.prob.n } : null, outcome: null };
       const ser = a.contract ? S.get(`${a.contract.sym}|${a.contract.type}|${a.contract.strike}`) : null;
       if (!ser || !(a.price > 0)) { o.outcome = { known: false, why: !a.contract ? 'not a contract alert' : !(a.price > 0) ? 'no premium at the alert' : 'contract not in the recorded minute prices' }; out.push(o); continue; }
@@ -1669,6 +1761,7 @@ class AlertsEngine {
     const res = { ok: true, day, builtAt: new Date(this.now()).toISOString(), alerts: out.length, withOutcome: known.length,
       reached2x: known.filter((x) => x.outcome.minutesTo2x !== null).length, hitSL30: known.filter((x) => x.outcome.hitSL30).length,
       byRule: Object.fromEntries([...new Set(out.map((x) => x.rule))].map((r) => { const k = known.filter((x) => x.rule === r); return [r, { alerts: out.filter((x) => x.rule === r).length, withOutcome: k.length, reached2x: k.filter((x) => x.outcome.minutesTo2x !== null).length, hitSL30: k.filter((x) => x.outcome.hitSL30).length }]; })),
+      p2TradeCap: (() => { const c = p2CapCount(day, rows); const cap = this.cfg.cap || {}; return { limit: cap.p2TradePerDay || 0, overflowMinScore: cap.p2OverflowMinScore, ...c, cappedWithOutcome: known.filter((x) => x.capped).length }; })(),
       unmeasured: this.unmeasuredView(), rows: out,
       note: 'outcome = the recorded minute closes after the alert (index: data/opt-candles, stock: data/blast-watch/min). maxMult is of closes; SL = −30% of the alert premium.' };
     if (write) {
@@ -1705,8 +1798,15 @@ class AlertsEngine {
     try { fs.mkdirSync(this.dir, { recursive: true }); writeJsonSync(path.join(this.dir, `unmeasured-${day}.json`), { day, at: new Date(t).toISOString(), buckets: this.unmeasuredView() }, { pretty: 1 }); } catch (e) { this.stats.lastError = 'unmeasured write: ' + e.message; }
   }
 
+  /** the daily P2 trade-alert cap: config + today's counters (deliveredP2Trade includes overflowDelivered) */
+  p2CapView(day = null) {
+    const cap = this.cfg.cap || {};
+    const c = day && day !== (this.p2Cap && this.p2Cap.day) ? p2CapCount(day, day === this.day ? this.alerts : this.readLog(day)) : (this.p2Cap || p2CapCount(this.day, []));
+    return { limit: cap.p2TradePerDay || 0, overflowMinScore: cap.p2OverflowMinScore, on: (cap.p2TradePerDay || 0) > 0, ...c, rules: P2_TRADE_RULES, neverCounted: P2_TRADE_NEVER };
+  }
   status() {
     return { ok: true, day: this.day, stats: this.stats, inputs: this.inputs, probTable: this.tableInfo(), quiet: this.cfg.quiet, muteLottery: this.cfg.muteLottery, done: this.done, listeners: this.listeners.size,
+      p2TradeCap: this.p2CapView(),
       mismatch: safe(() => ({ ...this.mm.status(), scorecard: this.mm.scorecard() }), null),
       writingFlow: safe(() => ({ ...this.wf.status(), scorecard: this.wf.scorecard() }), null) };
   }
@@ -1718,4 +1818,4 @@ function newSeries(key, extra = {}) {
 }
 function safe(fn, dflt) { try { return fn(); } catch (_) { return dflt; } }
 
-module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };
+module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };

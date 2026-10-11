@@ -114,6 +114,83 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
 }
 
+/* ════ 2b. the daily P2 trade-alert cap (owner order 2026-10-11, docs/202 §Daily P2 trade-alert cap) ════════ */
+{
+  const { isP2Trade, alertScore, P2_TRADE_RULES, P2_TRADE_NEVER } = AE;
+  const d = defaultConfig();
+  ok(d.cap.p2TradePerDay === 0 && d.cap.p2OverflowMinScore === 9, 'cap defaults: p2TradePerDay 0 (= no cap), p2OverflowMinScore 9 — the owner\'s 30 lives in config/alerts.json');
+  const vc = validateConfig({ cap: { p2TradePerDay: 30, p2OverflowMinScore: 9 } });
+  ok(vc.ok && vc.config.cap.p2TradePerDay === 30 && vc.config.cap.p2OverflowMinScore === 9, 'cap {30, 9} validates');
+  ok([-1, 1.5, '30', 1001, null].every((x) => !validateConfig({ cap: { p2TradePerDay: x } }).ok) && [0, 11, '9', NaN].every((x) => !validateConfig({ cap: { p2OverflowMinScore: x } }).ok)
+    && !validateConfig({ cap: [] }).ok && !validateConfig({ cap: 30 }).ok, 'cap validation refuses negative / fractional / text / > 1000 limits, a score outside 1…10, and a non-object cap');
+  ok(alertScore({ fields: { score: '8.5/10' } }) === 8.5 && alertScore({ fields: { score: '7→9/10' } }) === 9 && alertScore({ fields: { score: '7/10 +' } }) === 7
+    && alertScore({ fields: { score: '8/10', writing: { strength: 9 } } }) === 9 && alertScore({ fields: {} }) === null && alertScore({ fields: { score: '3/100' } }) === null, 'alertScore: x/10 (last one), writing strength first, none → null');
+  ok(P2_TRADE_RULES.every((id) => RULE[id] && RULE[id].p === 'P2') && Object.keys(P2_TRADE_NEVER).every((id) => RULE[id].p === 'P2' && !P2_TRADE_RULES.includes(id))
+    && RULES.filter((r) => r.p === 'P2').every((r) => P2_TRADE_RULES.includes(r.id) || P2_TRADE_NEVER[r.id]), 'every P2 rule is listed exactly once: counted (7) or never counted, with a reason (4)');
+  ok(isP2Trade({ priority: 'P2', rule: 'newsDiagramScore', fields: { side: 'CALL' } }) && !isP2Trade({ priority: 'P2', rule: 'newsDiagramScore', fields: { side: 'WAIT' } })
+    && !isP2Trade({ priority: 'P1', rule: 'newsDiagramScore', fields: { side: 'CALL' } }) && isP2Trade({ priority: 'P2', rule: 'heavyWriting', fields: { side: 'n/a (descriptive)', writing: { strike: 100 } } })
+    && !isP2Trade({ priority: 'P2', rule: 'oiPriceMismatch', fields: { side: 'CALL' } }), 'isP2Trade: news counts only with a CALL/PUT side, a P1 news alert never, writing by its strike, mismatch never');
+
+  const E = engine();
+  const s = E.saveConfig({ ...E.cfg, cap: { p2TradePerDay: 30, p2OverflowMinScore: 9 } }, { who: 'owner order 2026-10-11', reason: 'alert noise cap' });
+  const log = fs.readFileSync(path.join(E.dir, 'config-changes.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const row = log.find((r) => r.key === 'cap.p2TradePerDay');
+  ok(s.ok && E.cfg.cap.p2TradePerDay === 30 && row && row.new === 30 && row.who === 'owner order 2026-10-11' && row.reason === 'alert noise cap' && JSON.parse(fs.readFileSync(E.configFile, 'utf8')).cap.p2TradePerDay === 30,
+    'the cap is set through the logged settings path: config/alerts.json written, a config-changes.jsonl row with who and reason');
+  const s2 = E.saveConfig({ ...E.cfg, cap: { p2TradePerDay: 31, p2OverflowMinScore: 9 } });
+  const row2 = fs.readFileSync(path.join(E.dir, 'config-changes.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).pop();
+  ok(s2.ok && row2.key === 'cap.p2TradePerDay' && row2.old === 30 && row2.new === 31 && !('who' in row2), 'the row\'s old is what the file held; no who → no who field');
+  E.saveConfig({ ...E.cfg, cap: { p2TradePerDay: 30, p2OverflowMinScore: 9 } }, { who: 'test', reason: 'back to 30' });
+
+  sentInbox.length = 0;
+  const t0 = T(10, 0);
+  const ema = (i, score, extra = {}) => ({ rule: 'emaCross', title: 'EMA 9/21 cross CALL', subject: `S${i}`, tag: 'STOCK', fields: { score: `${score}/10`, side: 'CALL' }, ...extra });
+  const out = [];
+  for (let i = 0; i < 30; i++) out.push(E.emit(ema(i, 8.5), t0 + i * 1000));
+  ok(out.every((a) => a && !a.held && a.p2Trade && a.delivered.length > 0) && E.status().p2TradeCap.deliveredP2Trade === 30 && E.status().p2TradeCap.cappedP2Trade === 0 && sentInbox.length === 30,
+    '30 P2 trade alerts (score 8.5) are delivered; status().p2TradeCap.deliveredP2Trade = 30');
+  const c31 = E.emit(ema(31, 8, { contract: { sym: 'ABC', type: 'CE', strike: 100, expiry: EXP }, subject: null, price: 3 }), t0 + 40e3);
+  ok(c31 && c31.held === 'capped (daily P2 limit 30; score < 9)' && c31.delivered.length === 0 && c31.sound === 'none' && c31.capScore === 8 && sentInbox.length === 30,
+    'the 31st with score 8 is held \'capped (daily P2 limit 30; score < 9)\': no inbox, no toast, no sound');
+  ok(E.readLog(D).some((a) => a.id === c31.id && a.held === c31.held) && E.feed({ day: D }).rows.some((a) => a.id === c31.id) && E.status().p2TradeCap.cappedP2Trade === 1,
+    'the capped alert is in alerts-<day>.jsonl, listed in /feed (held), and counted (cappedP2Trade 1)');
+  const sm = E.summary(D);
+  const so = sm.rows.find((x) => x.id === c31.id);
+  ok(so && so.capped && so.outcome && so.outcome.known && sm.p2TradeCap.cappedP2Trade === 1 && sm.p2TradeCap.deliveredP2Trade === 30 && sm.p2TradeCap.cappedWithOutcome === 1,
+    'the capped alert is outcome-measured exactly like a delivered one (summary row capped:true, outcome known); summary.p2TradeCap counts it');
+  const c32 = E.emit(ema(32, 9), t0 + 41e3);
+  ok(c32 && !c32.held && c32.p2Overflow === true && c32.delivered.length > 0 && E.status().p2TradeCap.deliveredP2Trade === 31 && E.status().p2TradeCap.overflowDelivered === 1,
+    'score 9 after the cap is delivered (p2Overflow, overflowDelivered 1)');
+  const hw9 = E.emit({ rule: 'heavyWriting', subject: 'XYZ 200 CE', tag: 'STOCK', level: 9, fields: { score: '9/10', side: 'n/a (descriptive)', writing: { strike: 200, type: 'CE', strength: 9 } } }, t0 + 42e3);
+  const hw7 = E.emit({ rule: 'heavyWriting', subject: 'XYZ 210 CE', tag: 'STOCK', level: 7, fields: { score: '7/10', side: 'n/a (descriptive)', writing: { strike: 210, type: 'CE', strength: 7 } } }, t0 + 43e3);
+  const vb = E.emit({ rule: 'volBurst', title: 'Volume burst', contract: { sym: 'ABC', type: 'PE', strike: 100, expiry: EXP }, price: 3, fields: { premium: 3, side: 'PUT' } }, t0 + 44e3);
+  ok(!hw9.held && /^capped/.test(hw7.held) && /^capped/.test(vb.held) && vb.capScore === null, 'heavy writing: strength 9 delivered, 7 capped; a volume burst (no 1-10 score) cannot pass the overflow gate');
+  const mm = E.emit({ rule: 'oiPriceMismatch', subject: 'ABC T3', tag: 'STOCK', level: 7, fields: { score: '7/10', side: 'n/a (descriptive)' } }, t0 + 45e3);
+  const iv = E.emit({ rule: 'ivSpike', title: 'IV spike', subject: 'NIFTY', tag: 'INDEX', fields: {} }, t0 + 46e3);
+  const nw = E.emit({ rule: 'newsDiagramScore', subject: 'QQQ', tag: 'STOCK', fields: { score: '8/10', side: 'WAIT' } }, t0 + 47e3);
+  ok([mm, iv, nw].every((a) => a && !a.held && !a.p2Trade && a.delivered.length > 0), 'P2 alerts that are not trade alerts (mismatch, IV spike, news with side WAIT) are delivered and not counted');
+  const p1 = E.emit({ rule: 'milestone', level: 2, title: '2X from day low', contract: { sym: 'ABC', type: 'CE', strike: 110, expiry: EXP }, price: 1, fields: { side: 'CALL' } }, t0 + 48e3);
+  const nP1 = E.emit({ rule: 'newsDiagramScore', priority: 'P1', subject: 'RRR', tag: 'STOCK', fields: { score: '8/10', side: 'CALL' } }, t0 + 49e3);
+  const p3 = E.emit({ rule: 'posPremium', title: '+40% book half', contract: { sym: 'ABC', type: 'CE', strike: 120, expiry: EXP }, price: 2, fields: { side: 'LONG (paper)' } }, t0 + 50e3);
+  const p5c = E.emit({ rule: 'dataHealth', title: 'stale', subject: 'feed X', critical: true }, t0 + 51e3);
+  const p5 = E.emit({ rule: 'rateLimit', title: 'refusals', subject: 'lane Y' }, t0 + 52e3);
+  ok([p1, nP1, p3, p5c].every((a) => a && !a.held && !a.p2Trade && a.delivered.length > 0) && p5.held === 'silent (log + summary)' && !p5.p2Trade,
+    'P1 (milestone, raw-filing news), P3 and critical P5 are delivered after the cap; a non-critical P5 stays silent as before — none is counted');
+  const before = E.status().p2TradeCap;
+  const E2 = new AlertsEngine({ now: () => clock, dir: E.dir, configFile: E.configFile, dirs, noBuild: true, telegram: { send: () => ({ queued: true }), status: () => ({}) }, inbox: { send: async () => ({}) }, lotOf: () => 100 });
+  E2._resetDay(D);
+  const after = E2.status().p2TradeCap;
+  ok(after.limit === 30 && after.deliveredP2Trade === before.deliveredP2Trade && after.cappedP2Trade === before.cappedP2Trade && after.overflowDelivered === 2 && /^capped/.test(E2.emit(ema(99, 8), t0 + 60e3).held),
+    `a restart keeps the day's count (rebuilt from the log: ${after.deliveredP2Trade} delivered, ${after.cappedP2Trade} capped) and the cap still holds`);
+  const next = Date.parse('2026-10-14T10:00:20+05:30');
+  const n1 = E2.emit(ema(100, 8), next);
+  ok(n1 && !n1.held && n1.day === '2026-10-14' && E2.status().p2TradeCap.day === '2026-10-14' && E2.status().p2TradeCap.deliveredP2Trade === 1 && E2.status().p2TradeCap.cappedP2Trade === 0,
+    'day roll-over (IST): the next day starts at 0 — its first score-8 trade alert is delivered');
+  const Eq = engine(); Eq.cfg.cap = { p2TradePerDay: 1, p2OverflowMinScore: 9 }; Eq.cfg.quiet = true;   // quiet is option-system owned: set in memory
+  const q1 = Eq.emit(ema(1, 8), t0); Eq.cfg.quiet = false; const q2 = Eq.emit(ema(2, 8), t0 + 1000); const q3 = Eq.emit(ema(3, 8), t0 + 2000);
+  ok(/^quiet/.test(q1.held) && !q2.held && /^capped \(daily P2 limit 1;/.test(q3.held), 'an alert held for another reason (quiet mode) does not use the day\'s budget');
+}
+
 /* ════ 3. the measured probability gate ═══════════════════════════════════════════════════ */
 function tableFor(E, ctx, cell) {
   const c = E.contracts(ctx).find((x) => x.sym === 'NIFTY' && x.type === 'CE' && x.strike === 25000);

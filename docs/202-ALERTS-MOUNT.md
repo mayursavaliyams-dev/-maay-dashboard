@@ -160,3 +160,74 @@ instance, change log with from/to/confirm/ip.
 Restart: the engine, the mount and `alerts.js` are loaded once at boot, so all of this goes live at the next bot
 restart. `public/alerts.html` (S2) already reads `soundMuted` as a boolean, sends `confirm:true` and has the
 "show disabled (audit)" box for `?includeMuted=1`.
+
+## Daily P2 trade-alert cap (owner order 2026-10-11 21:4x) — DELIVERY ONLY
+
+Owner: "Alert noise cap now (config, logged): max 30 P2 trade alerts/day; above that only score ≥ 9; keep all in
+log for the scorecard."
+
+### What counts as a "P2 trade alert"
+
+A P2 alert of one of these rules that names a CALL / PUT side or a strike (`isP2Trade` in alerts-engine.js):
+
+| Rule id | Why it counts |
+|---|---|
+| `emaCross` | side CALL / PUT (strike when the card has a pick) |
+| `volBurst` | a contract (strike), side CALL / PUT |
+| `squeezeBreakout` | side CALL / PUT |
+| `heavyWriting` | a strike (`fields.writing.strike`) |
+| `lottery` | a contract (strike); muted by default, so it uses the budget only if unmuted |
+| `newsDiagramScore` | only when its side is CALL / PUT (WAIT does not count); the raw-filing variant is P1 and never counts |
+| `newsDiagramFlip` | only when the new side is CALL / PUT |
+
+Never counted (no side, no strike): `oiPriceMismatch`, `ivSpike`, `oiWallShift` (a wall location, not a leg),
+`buzzConfirmed` (side always WAIT). P1, P3, P4, P5 are untouched; a critical P5 is always delivered.
+
+### Rule
+
+Per IST day (`a.day`): once `cap.p2TradePerDay` P2 trade alerts were **delivered**, a further one is delivered only
+if its score ≥ `cap.p2OverflowMinScore` (score = `fields.writing.strength`, else the last `x/10` in `fields.score`).
+Otherwise: `held: "capped (daily P2 limit 30; score < 9)"`, `sound: "none"`, `delivered: []` — no inbox, toast or
+telegram; still written to `alerts-<day>.jsonl`, listed in `/feed` and `/stream` as a held row (alerts.html does
+not toast held rows), in the summary and outcome-measured exactly like a delivered alert. An alert with no 1-10
+score (`volBurst`, `squeezeBreakout`) cannot pass the overflow gate. The check runs last: an alert held for any
+other reason (LOTTERY mute, owner mute, quiet mode, log-only) never uses the budget. Every P2 trade row carries
+`p2Trade: true` and `capScore`; a delivered overflow row carries `p2Overflow: true`. The counter is rebuilt from
+the day's log at start and at the day change, so a restart neither resets nor double-counts it.
+
+### Config (config/alerts.json, validated)
+
+```json
+"cap": { "p2TradePerDay": 30, "p2OverflowMinScore": 9 }
+```
+
+`p2TradePerDay` whole number 0…1000 (0 = no cap, the code default); `p2OverflowMinScore` 1…10. Set 2026-10-11 through
+the engine's settings path (`saveConfig`), logged in `data/alerts-engine/config-changes.jsonl` as two `op:"add"` rows
+with `who: "owner order 2026-10-11"` and the reason. Since this change a settings row's `old` is what the FILE held
+(a key the file did not have is `op:"add"` with no `old`), and `POST /settings` writes `body.who` / `body.reason`
+and the caller's `ip` on every row. config-guard dry-run on the real file: 0 findings, 2 rows replayed. A hand
+edit of `cap.*` is UNLOGGED → P5 `configUnlogged`.
+
+### Exposed
+
+`GET /api/alerts-engine/status` → `p2TradeCap: {limit, overflowMinScore, on, day, deliveredP2Trade (includes
+overflow), cappedP2Trade, overflowDelivered, rules, neverCounted}`. `GET /api/alerts-engine/summary` →
+`p2TradeCap: {limit, overflowMinScore, day, deliveredP2Trade, cappedP2Trade, overflowDelivered, cappedWithOutcome}`,
+and each row has `held`, `p2Trade`, `capped`.
+
+### Replay of 2026-10-09 (data/alerts-engine/alerts-2026-10-09.jsonl, Measured)
+
+470 P2 trade alerts were delivered that day (heavyWriting 294, volBurst 135, emaCross 35, squeezeBreakout 6;
+69 LOTTERY rows were already muted). With the cap: the 30th was delivered at 10:39; after it, **287 more pass the
+score ≥ 9 gate** (heavyWriting 285 — 273 of them strength 10 — emaCross 2) and **153 are capped** (volBurst 135,
+heavyWriting 9, emaCross 6, squeezeBreakout 3). Delivered 470 → 317 (−33 %). The cap barely touches heavy
+writing because its strength saturates at 10; quieting it further would need a per-rule overflow rule or a higher
+writing threshold — an owner decision, not made here.
+
+Tests: `test/alerts-engine.test.js` §2b (30 delivered → 31st score 8 held + logged + listed + outcome-measured;
+score 9 delivered; heavy writing 9 vs 7; no-score burst capped; non-trade P2, P1, P3, critical P5 unaffected;
+restart keeps the count; IST day roll-over resets; quiet-held alerts do not use the budget; validation; logged
+save with who/reason). `test/config-guard.test.js` §7 (logged add rows → guard silent; hand edit → UNLOGGED).
+
+Restart: needed — the running bot's engine was built from the old code (its validator drops `cap`). Until the
+restart, a mute or settings save from /alerts.html would rewrite config/alerts.json without `cap`.

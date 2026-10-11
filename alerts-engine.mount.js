@@ -7,7 +7,8 @@
  *                                               (types the owner switched OFF are hidden unless includeMuted=1)
  *   GET  /api/alerts-engine/stream              Server-Sent Events, one `data:` per new alert (?includeMuted=1 as /feed)
  *   GET  /api/alerts-engine/settings            config + the 24 rules with wiring status + live inputs
- *   POST /api/alerts-engine/settings            validated, written to config/alerts.json
+ *   POST /api/alerts-engine/settings            validated, written to config/alerts.json; body.who / body.reason
+ *                                               are logged on each data/alerts-engine/config-changes.jsonl row
  *                                               (POST is behind the server's route guard / control token)
  *   GET  /api/alerts-engine/mute                the owner's per-type delivery mute {ok, types[], updatedAt}
  *   POST /api/alerts-engine/mute                {type, sound?, enabled?, confirm?} → same shape; 400 bad input,
@@ -54,7 +55,8 @@ function mount(app, deps = {}) {
   app.get('/api/alerts-engine/settings', (_req, res) => { try { res.json(E.settings()); } catch (e) { res.status(500).json({ ok: false, error: e.message }); } });
   const post = (req, res) => {
     try {
-      const r = E.saveConfig(req.body);
+      /* who / reason in the body ride on every config-changes.jsonl row of this save (config-guard reads that log) */
+      const r = E.saveConfig(req.body, { ip: req.ip || (req.socket && req.socket.remoteAddress) || null });
       res.status(r.ok ? 200 : 400).json(r.ok ? { ok: true, config: r.config } : { ok: false, errors: r.errors });
     } catch (e) { res.status(500).json({ ok: false, errors: [String(e.message || e).slice(0, 200)] }); }
   };
