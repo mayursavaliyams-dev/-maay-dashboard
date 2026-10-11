@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-retired="chart-any.html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>4 Charts · Antigravity Pro</title>
-<script src="/vendor/highstock.js"></script>
+<script type="text/plain" data-retired src="/vendor/highstock.js"></script>
 <!-- UI-02: core tokens (--bg/--panel/--border/--muted/--amber/--blue) come from the
      shared design-token sheet. Only page-specific tokens remain below. -->
 <link rel="stylesheet" href="/css/tokens.css">
@@ -50,8 +50,35 @@
   @media (min-width:1900px){ .grid{ height:calc(100vh - 165px); } }
   @media (min-width:2400px){ .grid{ height:calc(100vh - 180px); } }
 </style>
+<link rel="icon" href="data:,"><!-- retired: no favicon request either -->
+<style id="retired-style">
+/* RETIRED 2026-10-11 (owner's decision, OLD-PAGES.md). The old layout is hidden and its
+   scripts are type="text/plain" — the browser neither fetches nor runs them. */
+html[data-retired]{height:auto !important;overflow:auto !important;}
+html[data-retired] body{display:block !important;height:auto !important;min-height:100vh;overflow:auto !important;
+  background:var(--bg) !important;color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:16px;margin:0;}
+[hidden]{display:none!important}   /* the repo guard (test/fo-analyst.test.js) */
+html[data-retired] .retired-old{display:none !important;}
+.retired-banner{box-sizing:border-box;width:100%;background:#991b1b;color:#fff;border-bottom:3px solid #fecaca;
+  padding:18px 20px;line-height:1.5;}
+.retired-banner .rb-title{font-size:22px;font-weight:800;letter-spacing:.01em;}
+.retired-banner .rb-title b{background:#fff;color:#991b1b;padding:1px 8px;border-radius:4px;margin-right:6px;}
+.retired-banner a{color:#fff;text-decoration:underline;font-weight:700;}
+.retired-banner a:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.retired-banner .rb-why,.retired-banner .rb-note{font-size:15px;margin-top:8px;max-width:1100px;}
+.retired-banner code{background:rgba(0,0,0,.25);padding:0 4px;border-radius:3px;font-size:14px;}
+.retired-banner .rb-note{opacity:.92;}
+</style>
 </head>
 <body>
+<!-- RETIRED 2026-10-11 — owner's decision (OLD-PAGES.md). Nothing below this banner runs. -->
+<div class="retired-banner" role="alert" id="retiredBanner">
+  <div class="rb-title"><b>RETIRED</b> replaced. Use <a href="/chart-any.html">Any Chart (chart-any.html)</a></div>
+  <div class="rb-why">Why: No honesty problem was found here; Any Chart and the shared chart drawer do this job, so two pages no longer answer the same question.</div>
+  <div class="rb-note">Nothing on this page runs any more: no data is fetched, no timer or socket is started, and no number is shown. The old code stays in the file for reference only — it was not deleted.</div>
+</div>
+<div class="retired-old" hidden aria-hidden="true" inert>
+
 <div class="wrap">
   <div class="topbar"><div class="brand">🚀 ANTIGRAVITY PRO</div></div>
   
@@ -69,7 +96,7 @@
   <div class="note">4-chart grid for multi-timeframe / multi-instrument trend reading. EMA9 yellow · EMA21 blue · EMA200 green(up)/red(down). EMA200 needs ≥200 bars (full on 3m/5m/15m; 1h/2h intraday history is limited). Paper/educational — not advice. Highcharts © Highsoft — licence for commercial SaaS.</div>
 </div>
 
-<script>
+<script type="text/plain" data-retired>
 const API = '';
 const UP = '#26d0a0', DN = '#ff5470', AMBER = '#ffc24b';
 const tfLabel = { 3: '3m', 5: '5m', 15: '15m', 60: '1h', 120: '2h' };
@@ -203,6 +230,7 @@ setInterval(() => cells.forEach((_, i) => load(i, false)), 5000);
   chk(); setInterval(chk, 12000);
 })();
 </script>
+</div><!-- /retired-old -->
 <script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

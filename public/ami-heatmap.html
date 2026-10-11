@@ -36,7 +36,14 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .ami-panel{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:rgba(206,147,216,.06);border:1px solid rgba(206,147,216,.2);border-radius:6px;padding:4px 9px;flex-shrink:0;}
 .ami-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;}
 .ami-dot.live{background:var(--green);box-shadow:0 0 5px rgba(0,230,118,.7);animation:pulse 1.5s infinite;}
-.ami-dot.stale{background:var(--red);}
+.ami-dot.stale{background:var(--yellow);}
+.ami-dot.down{background:var(--red);}
+/* AMI feed state, in words (2026-10-11): the dot alone did not say STALE. */
+.ami-feed-st{font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:3px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;}
+.ami-feed-st.live{color:var(--green);border-color:rgba(0,230,118,.35);}
+.ami-feed-st.stale{color:var(--yellow);border-color:rgba(255,215,64,.55);background:rgba(255,215,64,.10);}
+.ami-feed-st.down{color:var(--red);border-color:rgba(255,68,68,.45);}
+.na-dash{color:var(--muted);}
 @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
 
 .pos-badge{padding:1px 6px;border-radius:3px;font-size:.66rem;font-weight:800;}
@@ -283,7 +290,7 @@ th,td{ padding:1px 2px !important; font-size:9.5px !important; line-height:1 !im
   <div class="tt-row"><span class="tt-lbl">Strike</span><span class="tt-val" id="tt-strike"></span></div>
   <div class="tt-row"><span class="tt-lbl">Type</span><span class="tt-val" id="tt-type"></span></div>
   <div class="tt-row"><span class="tt-lbl">LTP</span><span class="tt-val" id="tt-ltp"></span></div>
-  <div class="tt-row"><span class="tt-lbl">PoP</span><span class="tt-val" id="tt-pop"></span></div>
+  <div class="tt-row"><span class="tt-lbl" title="PoP (risk-neutral, 1−|Δ|): probability of finishing OTM — not probability of profit, not a safety guarantee.">PoP (1−|Δ|)</span><span class="tt-val" id="tt-pop"></span></div>
   <div class="tt-row"><span class="tt-lbl">Delta</span><span class="tt-val" id="tt-delta"></span></div>
   <div class="tt-row"><span class="tt-lbl">IV</span><span class="tt-val" id="tt-iv"></span></div>
   <div class="tt-row"><span class="tt-lbl">OI</span><span class="tt-val" id="tt-oi"></span></div>
@@ -298,7 +305,7 @@ th,td{ padding:1px 2px !important; font-size:9.5px !important; line-height:1 !im
 
   <!-- AMI SIGNAL PANEL -->
   <div class="ami-panel">
-    <div class="ami-dot" id="amiDot"></div>
+    <div class="ami-dot" id="amiDot"></div><span class="ami-feed-st" id="amiFeedSt" title="State of the AmiBroker push feed">AMI feed …</span>
     <div class="tb-chip"><div class="tb-lbl">AMI</div><div id="amiSigPill"><span class="signal-pill sig-wait">WAIT</span></div></div>
     <div class="tb-sep" style="background:var(--panel2)"></div>
     <div class="tb-chip"><div class="tb-lbl">Conf</div><div class="tb-val" id="amiConf" style="color:var(--yellow)">--</div></div>
@@ -312,7 +319,7 @@ th,td{ padding:1px 2px !important; font-size:9.5px !important; line-height:1 !im
   </div>
 
   <div class="view-tabs">
-    <button class="view-tab active" onclick="switchView('pop',this)">PoP</button>
+    <button class="view-tab active" onclick="switchView('pop',this)" title="PoP (risk-neutral, 1−|Δ|): probability of finishing OTM — not probability of profit, not a safety guarantee.">PoP <small>(risk-neutral, 1−|Δ|)</small></button>
     <button class="view-tab" onclick="switchView('oi',this)">OI</button>
     <button class="view-tab" onclick="switchView('ltp',this)">LTP</button>
   </div>
@@ -431,6 +438,15 @@ let loadAllQueued = false;
 const fmtN  = v => Number(v).toLocaleString('en-IN');
 const fmtOI = v => { const a=Math.abs(Number(v)); return a>=1e7?(a/1e7).toFixed(1)+'Cr':a>=1e5?(a/1e5).toFixed(1)+'L':a>=1e3?(a/1e3).toFixed(0)+'K':String(v); };
 const fmtP  = (v,d=2) => Number(v).toFixed(d);
+/* Missing is not zero (PROMPT Part B #1, 2026-10-11). numOrNull keeps an absent value
+   absent; the *Txt helpers print "—" for it. A real 0 still prints 0. */
+const numOrNull = v => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; };
+const DASH = '<span class="na-dash" title="Not reported by the feed — unknown, not zero">—</span>';
+const ltpTxt = (v,d=1) => { const n = numOrNull(v); return n === null || n <= 0 ? DASH : '₹' + fmtP(n,d); };
+const oiTxt  = v => { const n = numOrNull(v); return n === null ? DASH : fmtOI(n); };
+const chgTxt = v => { const n = numOrNull(v); return n === null ? DASH : (n > 0 ? '+' : '') + fmtOI(n); };
+const dTxt   = v => { const n = numOrNull(v); return n === null ? '<span class="na-dash" title="Delta not reported for this strike">Δ—</span>' : 'Δ' + fmtP(Math.abs(n),2); };
+const popTxt = p => p === null ? '—' : (p >= 99 ? '≥99%' : p.toFixed(0) + '%');
 
 // per-instrument data store
 const store = {};
@@ -439,7 +455,10 @@ INSTS.forEach(i => { store[i] = { chain:null, sig:null, pcr:null, mp:null }; });
 // ── AMI signal ──────────────────────────────────────────────────────────────
 let amiData = { signal:'WAIT', conf:0, strike:0, target:0, price:0, time:'--' };
 let amiPos  = { type:'NONE', strike:0, entry:0, current:0, mult:0, status:'CLOSED' };
-let amiLastMs = 0;
+let amiLastMs = 0;       // when our last fetch of /api/amibroker/last-signal succeeded
+let amiSigMs  = null;    // the pushed signal's own timestamp (null = no push today)
+let amiFetchFail = 0;    // consecutive failed fetches
+const AMI_STALE_MS = 5 * 60 * 1000;   // no push for 5 min → STALE (amber)
 
 async function loadAmi() {
   try {
@@ -454,7 +473,10 @@ async function loadAmi() {
       amiData = { signal:j.signal||'WAIT', conf:parseFloat(j.conf)||0, strike:parseInt(j.strike)||0,
                   target:parseFloat(j.target)||0, price:parseFloat(j.price)||0, time:t };
       amiLastMs = Date.now();
-    }
+      const ts = j.time ? Date.parse(j.time) : NaN;
+      amiSigMs = Number.isFinite(ts) ? ts : null;
+      amiFetchFail = 0;
+    } else { amiFetchFail++; }
     if (rP&&rP.ok) {
       const t = (await rP.text()).split('|');
       amiPos = { type:t[0]||'NONE', strike:parseInt(t[1])||0, entry:parseFloat(t[2])||0,
@@ -466,9 +488,26 @@ async function loadAmi() {
 }
 
 function paintAmi() {
-  const stale = amiLastMs > 0 && (Date.now()-amiLastMs) > 15000;
+  // Feed state in words. "down" = we cannot reach the bot's AMI endpoint; "no push" =
+  // reachable but AmiBroker sent nothing today; STALE = last push older than 5 min.
+  const now = Date.now();
+  const down = amiFetchFail >= 3 || (amiLastMs > 0 && now - amiLastMs > 15000);
+  const age = amiSigMs === null ? null : now - amiSigMs;
+  const st = down ? 'down' : amiLastMs === 0 ? 'wait' : age === null ? 'nopush' : age > AMI_STALE_MS ? 'stale' : 'live';
   const dot = document.getElementById('amiDot');
-  dot.className = 'ami-dot' + (amiLastMs===0?'': stale?' stale':' live');
+  dot.className = 'ami-dot' + (st === 'live' ? ' live' : st === 'down' ? ' down' : (st === 'stale' || st === 'nopush') ? ' stale' : '');
+  const feedEl = document.getElementById("amiFeedSt");
+  if (feedEl) {
+    const mins = age === null ? null : Math.round(age / 60000);
+    const ageTxt = mins === null ? '' : mins < 60 ? mins + 'm' : Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+    feedEl.className = 'ami-feed-st ' + (st === 'live' ? 'live' : st === 'down' ? 'down' : st === 'wait' ? '' : 'stale');
+    feedEl.textContent = st === 'live' ? 'AMI LIVE' : st === 'down' ? 'AMI feed unreachable' : st === 'wait' ? 'AMI feed …'
+                   : st === 'nopush' ? 'AMI STALE · no push today' : 'AMI STALE ' + ageTxt;
+    feedEl.title = st === 'down' ? 'The bot did not answer /api/amibroker/last-signal — the values beside this are the last ones received, not live.'
+             : st === 'nopush' ? 'AmiBroker has pushed no signal today. WAIT below is the absence of a signal, not a signal.'
+             : st === 'stale' ? 'Last AmiBroker push was ' + ageTxt + ' ago (stale after 5 min). The signal beside this is old.'
+             : 'Last AmiBroker push ' + (ageTxt || 'just now') + ' ago.';
+  }
 
   const sig = amiData.signal;
   document.getElementById('amiSigPill').innerHTML =
@@ -488,7 +527,7 @@ function paintAmi() {
   const posType = amiPos.type||'NONE';
   const posCls  = posType==='CALL'?'pos-badge pos-call':posType==='PUT'?'pos-badge pos-put':'pos-badge pos-none';
   document.getElementById('amiPosBadge').innerHTML =
-    `<span class="${posCls}">${posType==='NONE'?'NONE':posType+' '+fmtN(amiPos.strike)}</span>`;
+    `<span class="${posCls}">${posType==='NONE'?'NONE':posType+' '+(amiPos.strike>0?fmtN(amiPos.strike):'—')}</span>`;
 
   const pnlEl = document.getElementById('amiPnl');
   if (amiPos.type!=='NONE' && amiPos.entry>0) {
@@ -524,9 +563,10 @@ function popCls(p,side){
   if(p>=85)return s+'-85';  if(p>=80)return s+'-80'; return s+'-70';
 }
 function popBadge(p){
-  if(p===null)return `<span class="cell-pop pop-unknown" title="no delta from the feed and none from the model — probability of profit is unknown, not 100%">—</span>`;
+  if(p===null)return `<span class="cell-pop pop-unknown" title="No delta from the feed and none from the model — PoP is unknown, not 100%">—</span>`;
   const c=p>=90?'pop-hi':p>=75?'pop-mid':'pop-lo';
-  return `<span class="cell-pop ${c}">${p.toFixed(0)}%</span>`;
+  // Never a bare "100%": a model number at or above 99 reads "≥99%" (Part B #2).
+  return `<span class="cell-pop ${c}" title="PoP (risk-neutral, 1−|Δ|): probability of finishing OTM — not probability of profit, not a safety guarantee.">${p >= 99 ? '≥99%' : p.toFixed(0) + '%'}</span>`;   // inline (not popTxt): test/leg-absence.test.js evaluates this function on its own
 }
 const popAttr=(p)=>p===null?'':p.toFixed(1);
 
@@ -572,10 +612,13 @@ function paintPanel(inst) {
     new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});
 
   // strip
-  let totCe=0,totPe=0;
-  (chain?.strikes||[]).forEach(s=>{totCe+=s.ce?.oi||0;totPe+=s.pe?.oi||0;});
-  document.getElementById(`sCeOI-${inst}`).textContent = fmtOI(totCe);
-  document.getElementById(`sPeOI-${inst}`).textContent = fmtOI(totPe);
+  let totCe=null,totPe=null;
+  (chain?.strikes||[]).forEach(s=>{
+    const c=numOrNull(s.ce?.oi), p=numOrNull(s.pe?.oi);
+    if(c!==null) totCe=(totCe||0)+c; if(p!==null) totPe=(totPe||0)+p;
+  });
+  document.getElementById(`sCeOI-${inst}`).textContent = totCe===null?'—':fmtOI(totCe);
+  document.getElementById(`sPeOI-${inst}`).textContent = totPe===null?'—':fmtOI(totPe);
   document.getElementById(`sMP-${inst}`).textContent   = mp?.maxPain?fmtN(mp.maxPain):'--';
   document.getElementById(`sOH-${inst}`).textContent   = sig?.orbHigh||'--';
   document.getElementById(`sOL-${inst}`).textContent   = sig?.orbLow||'--';
@@ -665,9 +708,14 @@ function renderHeatmap(inst) {
     const isAmi = amiData.strike>0 && s.strike===amiData.strike;
     const ce=s.ce||{}, pe=s.pe||{};
     const cePop=pop(ce.delta), pePop=pop(pe.delta);
-    const ceOI=ce.oi||0, peOI=pe.oi||0;
-    const ceChg=ce.changeOI||0, peChg=pe.changeOI||0;
-    const ceLtp=parseFloat(ce.ltp||0), peLtp=parseFloat(pe.ltp||0);
+    // Bars and shading may treat a missing value as empty (width 0); the printed
+    // number may not — it reads "—" (Part B #1).
+    const ceOIn=numOrNull(ce.oi), peOIn=numOrNull(pe.oi);
+    const ceChgN=numOrNull(ce.changeOI), peChgN=numOrNull(pe.changeOI);
+    const ceVolN=numOrNull(ce.volume), peVolN=numOrNull(pe.volume);
+    const ceOI=ceOIn||0, peOI=peOIn||0;
+    const ceChg=ceChgN||0, peChg=peChgN||0;
+    const ceLtp=parseFloat(ce.ltp||0), peLtp=parseFloat(pe.ltp||0);   // 0 here only feeds hlBlock's price>0 test
     const ceBarW=Math.min(100,(ceOI/maxCe)*100).toFixed(0);
     const peBarW=Math.min(100,(peOI/maxPe)*100).toFixed(0);
 
@@ -678,13 +726,13 @@ function renderHeatmap(inst) {
     if (activeView==='pop') {
       ceCls = isATM?'hm-cell ce-atm':`hm-cell ${popCls(cePop,'CE')}`;
       peCls = isATM?'hm-cell pe-atm':`hm-cell ${popCls(pePop,'PE')}`;
-      ceCnt = `<div class="cell-top"><span class="cell-ltp">₹${fmtP(ceLtp,1)}</span>${popBadge(cePop)}</div>
+      ceCnt = `<div class="cell-top"><span class="cell-ltp">${ltpTxt(ce.ltp,1)}</span>${popBadge(cePop)}</div>
                ${hlOf(ce, ceLtp)}
-               <div class="cell-bot"><span>${fmtOI(ceOI)}</span><span>Δ${fmtP(Math.abs(ce.delta||0),2)}</span></div>
+               <div class="cell-bot"><span>${oiTxt(ceOIn)}</span><span>${dTxt(ce.delta)}</span></div>
                <div class="oi-bar-bg"><div class="oi-bar-fill" style="width:${ceBarW}%;background:rgba(0,230,118,.5)"></div></div>`;
-      peCnt = `<div class="cell-top"><span class="cell-ltp">₹${fmtP(peLtp,1)}</span>${popBadge(pePop)}</div>
+      peCnt = `<div class="cell-top"><span class="cell-ltp">${ltpTxt(pe.ltp,1)}</span>${popBadge(pePop)}</div>
                ${hlOf(pe, peLtp)}
-               <div class="cell-bot"><span>${fmtOI(peOI)}</span><span>Δ${fmtP(Math.abs(pe.delta||0),2)}</span></div>
+               <div class="cell-bot"><span>${oiTxt(peOIn)}</span><span>${dTxt(pe.delta)}</span></div>
                <div class="oi-bar-bg"><div class="oi-bar-fill" style="width:${peBarW}%;background:rgba(255,68,68,.5)"></div></div>`;
     } else if (activeView==='oi') {
       const cOIc=ceOI/maxCe>.6?'ce-95':ceOI/maxCe>.3?'ce-85':'ce-70';
@@ -693,30 +741,30 @@ function renderHeatmap(inst) {
       peCls = isATM?'hm-cell pe-atm':`hm-cell ${pOIc}`;
       const cCol=ceChg>0?'var(--green)':ceChg<0?'var(--red)':'var(--muted)';
       const pCol=peChg>0?'var(--green)':peChg<0?'var(--red)':'var(--muted)';
-      ceCnt = `<div class="cell-top"><span class="cell-ltp">${fmtOI(ceOI)}</span><span style="font-size:.58rem;color:${cCol}">${ceChg>0?'+':''}${fmtOI(ceChg)}</span></div>
+      ceCnt = `<div class="cell-top"><span class="cell-ltp">${oiTxt(ceOIn)}</span><span style="font-size:.58rem;color:${cCol}">${chgTxt(ceChgN)}</span></div>
                ${hlOf(ce, ceLtp)}
-               <div class="cell-bot"><span>Vol ${fmtOI(ce.volume||0)}</span><span>₹${fmtP(ceLtp,1)}</span></div>
+               <div class="cell-bot"><span>Vol ${oiTxt(ceVolN)}</span><span>${ltpTxt(ce.ltp,1)}</span></div>
                <div class="oi-bar-bg"><div class="oi-bar-fill" style="width:${ceBarW}%;background:rgba(0,230,118,.5)"></div></div>`;
-      peCnt = `<div class="cell-top"><span style="font-size:.58rem;color:${pCol}">${peChg>0?'+':''}${fmtOI(peChg)}</span><span class="cell-ltp">${fmtOI(peOI)}</span></div>
+      peCnt = `<div class="cell-top"><span style="font-size:.58rem;color:${pCol}">${chgTxt(peChgN)}</span><span class="cell-ltp">${oiTxt(peOIn)}</span></div>
                ${hlOf(pe, peLtp)}
-               <div class="cell-bot"><span>₹${fmtP(peLtp,1)}</span><span>Vol ${fmtOI(pe.volume||0)}</span></div>
+               <div class="cell-bot"><span>${ltpTxt(pe.ltp,1)}</span><span>Vol ${oiTxt(peVolN)}</span></div>
                <div class="oi-bar-bg"><div class="oi-bar-fill" style="width:${peBarW}%;background:rgba(255,68,68,.5)"></div></div>`;
     } else { // ltp
       ceCls = isATM?'hm-cell ce-atm':`hm-cell ${s.itmCE?'ce-itm':'ce-70'}`;
       peCls = isATM?'hm-cell pe-atm':`hm-cell ${s.itmPE?'pe-itm':'pe-70'}`;
-      ceCnt = `<div class="cell-top"><span class="cell-ltp">₹${fmtP(ceLtp,2)}</span><span style="font-size:.58rem;color:var(--muted)">${ce.iv?fmtP(ce.iv,1)+'%':'--'}</span></div>
+      ceCnt = `<div class="cell-top"><span class="cell-ltp">${ltpTxt(ce.ltp,2)}</span><span style="font-size:.58rem;color:var(--muted)">${ce.iv?fmtP(ce.iv,1)+'%':'--'}</span></div>
                ${hlOf(ce, ceLtp)}
-               <div class="cell-bot"><span>${fmtOI(ceOI)}</span></div>`;
-      peCnt = `<div class="cell-top"><span style="font-size:.58rem;color:var(--muted)">${pe.iv?fmtP(pe.iv,1)+'%':'--'}</span><span class="cell-ltp">₹${fmtP(peLtp,2)}</span></div>
+               <div class="cell-bot"><span>${oiTxt(ceOIn)}</span></div>`;
+      peCnt = `<div class="cell-top"><span style="font-size:.58rem;color:var(--muted)">${pe.iv?fmtP(pe.iv,1)+'%':'--'}</span><span class="cell-ltp">${ltpTxt(pe.ltp,2)}</span></div>
                ${hlOf(pe, peLtp)}
-               <div class="cell-bot"><span>${fmtOI(peOI)}</span></div>`;
+               <div class="cell-bot"><span>${oiTxt(peOIn)}</span></div>`;
     }
 
     if (isAmi && amiData.signal==='CALL') ceCls += ' ami-hl-ce';
     if (isAmi && amiData.signal==='PUT')  peCls += ' ami-hl-pe';
 
-    const ceD=`data-strike="${s.strike}" data-inst="${inst}" data-type="CE" data-ltp="${ceLtp}" data-pop="${popAttr(cePop)}" data-delta="${ce.delta==null?'':fmtP(Math.abs(ce.delta),4)}" data-iv="${ce.iv==null?'':ce.iv}" data-oi="${ceOI}" data-chgoi="${ceChg}" data-vol="${ce.volume||0}"`;
-    const peD=`data-strike="${s.strike}" data-inst="${inst}" data-type="PE" data-ltp="${peLtp}" data-pop="${popAttr(pePop)}" data-delta="${pe.delta==null?'':fmtP(Math.abs(pe.delta),4)}" data-iv="${pe.iv==null?'':pe.iv}" data-oi="${peOI}" data-chgoi="${peChg}" data-vol="${pe.volume||0}"`;
+    const ceD=`data-strike="${s.strike}" data-inst="${inst}" data-type="CE" data-ltp="${ceLtp>0?ceLtp:''}" data-pop="${popAttr(cePop)}" data-delta="${ce.delta==null?'':fmtP(Math.abs(ce.delta),4)}" data-iv="${ce.iv==null?'':ce.iv}" data-oi="${ceOIn??''}" data-chgoi="${ceChgN??''}" data-vol="${ceVolN??''}"`;
+    const peD=`data-strike="${s.strike}" data-inst="${inst}" data-type="PE" data-ltp="${peLtp>0?peLtp:''}" data-pop="${popAttr(pePop)}" data-delta="${pe.delta==null?'':fmtP(Math.abs(pe.delta),4)}" data-iv="${pe.iv==null?'':pe.iv}" data-oi="${peOIn??''}" data-chgoi="${peChgN??''}" data-vol="${peVolN??''}"`;
 
     html += `<div class="hm-row" style="grid-template-columns:${cols}">
       <div class="${ceCls}" ${ceD} onmouseenter="showTip(event,this)" onmouseleave="hideTip()" onclick="addToStrategy(this)">${ceCnt}</div>
@@ -733,13 +781,14 @@ function showTip(e,el) {
   const d=el.dataset;
   document.getElementById('tt-strike').textContent = fmtN(d.strike);
   document.getElementById('tt-type').textContent   = d.type;
-  document.getElementById('tt-ltp').textContent    = '₹'+fmtP(d.ltp,2);
-  document.getElementById('tt-pop').textContent    = d.pop+'%';
-  document.getElementById('tt-delta').textContent  = d.delta;
+  const has = v => v !== undefined && v !== '';
+  document.getElementById('tt-ltp').textContent    = has(d.ltp) ? '₹'+fmtP(d.ltp,2) : '—';
+  document.getElementById('tt-pop').textContent    = has(d.pop) ? popTxt(Number(d.pop)) : '—';
+  document.getElementById('tt-delta').textContent  = has(d.delta) ? d.delta : '—';
   document.getElementById('tt-iv').textContent     = d.iv?fmtP(d.iv,1)+'%':'--';
-  document.getElementById('tt-oi').textContent     = fmtOI(d.oi);
-  document.getElementById('tt-chgoi').textContent  = (d.chgoi>0?'+':'')+fmtOI(d.chgoi);
-  document.getElementById('tt-vol').textContent    = fmtOI(d.vol);
+  document.getElementById('tt-oi').textContent     = has(d.oi) ? fmtOI(d.oi) : '—';
+  document.getElementById('tt-chgoi').textContent  = has(d.chgoi) ? (d.chgoi>0?'+':'')+fmtOI(d.chgoi) : '—';
+  document.getElementById('tt-vol').textContent    = has(d.vol) ? fmtOI(d.vol) : '—';
   tip.style.display='block'; moveTip(e);
 }
 function moveTip(e) {
@@ -806,7 +855,7 @@ async function loadAmiFeed() {
     const all = d.signals||[];
     const sigs = all;   // API already returns newest-first
     _amiSigShown = sigs;
-    document.getElementById('afCount').textContent = d.total||0;
+    document.getElementById('afCount').textContent = d.total ?? all.length;
     document.getElementById('afCalls').textContent = '▲ ' + all.filter(s=>s.signal==='CALL').length;
     document.getElementById('afPuts').textContent  = '▼ ' + all.filter(s=>s.signal==='PUT').length;
     const list = document.getElementById('afList');
@@ -854,7 +903,7 @@ async function loadHlAlerts() {
         <span class="hl-k ${k}">${arrow}</span>
         <span class="hl-ins">${a.inst}</span>
         <span class="hl-st">${a.strike}${a.type||''}</span>
-        <span class="hl-px">₹${a.price}</span>
+        <span class="hl-px">${a.price!=null&&a.price!==''?'₹'+a.price:'—'}</span>
         ${mv?`<span class="hl-mv ${mvc}">${mv>0?'+':''}${mv}%</span>`:''}
         <span class="hl-tm">${a.time||''}</span>
       </div>`;

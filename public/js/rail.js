@@ -137,16 +137,18 @@
          Signal / AMI Heatmap → AMI Signals + AMI × Bot
          Chart / 4 Charts / Free Chart → Any Chart
          4 Engines       → ORB · EMA-X · BTST and the scanners
-         Command / Command Pro → Command (dashboard.html) */
-    { h: '/health-dashboard.html', i: '🩺', t: 'Connections (old)',   k: 'old' },
+         Command / Command Pro → Command (dashboard.html)
+       RETIRED 2026-10-11 (owner's decision, OLD-PAGES.md): the six entries labelled
+       "(retired)" now open a red banner and run no script — no fetch, no timer. */
+    { h: '/health-dashboard.html', i: '🩺', t: 'Connections (retired)',   k: 'old' },
     { h: '/signal-heatmap.html',   i: '🔥', t: 'Signal Heatmap (old)', k: 'old' },
     { h: '/ami-heatmap.html',      i: '🧭', t: 'AMI Heatmap (old)',   k: 'old' },
-    { h: '/chart.html',            i: '📈', t: 'Chart (old)',         k: 'old' },
-    { h: '/charts4.html',          i: '▦',  t: '4 Charts (old)',      k: 'old' },
+    { h: '/chart.html',            i: '📈', t: 'Chart (retired)',         k: 'old' },
+    { h: '/charts4.html',          i: '▦',  t: '4 Charts (retired)',      k: 'old' },
     { h: '/freechart.html',        i: '🌐', t: 'Free Chart (old)',    k: 'old', s: 'FX' },
-    { h: '/signals4.html',         i: '✅', t: '4 Engines (old)',     k: 'old' },
-    { h: '/command.html',          i: '⌂',  t: 'Command (old)',       k: 'old' },
-    { h: '/command-pro.html',      i: '⌂',  t: 'Command Pro (old)',   k: 'old' }
+    { h: '/signals4.html',         i: '✅', t: '4 Engines (retired)',     k: 'old' },
+    { h: '/command.html',          i: '⌂',  t: 'Command (retired)',       k: 'old' },
+    { h: '/command-pro.html',      i: '⌂',  t: 'Command Pro (retired)',   k: 'old' }
   ];
 
   /* Pages deliberately absent from the rail, recorded so their absence is a
@@ -442,6 +444,9 @@
      load after the rail has set that. */
   function loadTicker() {
     if (document.getElementById('agtk-js')) return;
+    /* A retired page (data-retired on <html>, OLD-PAGES.md) promises it fetches no
+       data at all — the ticker polls /api/indices, so it is not loaded there. */
+    if (document.documentElement.hasAttribute('data-retired')) return;
     var s = document.createElement('script');
     s.id = 'agtk-js';
     s.src = '/js/ticker.js?v=20261005-restored';

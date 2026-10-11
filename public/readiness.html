@@ -95,15 +95,16 @@
       $('reco').innerHTML = `<span class="badge ${badgeClass(data.recommendationStatus)}">${esc(data.recommendationStatus)}</span>`;
       $('generated').textContent = `${data.connector || 'connector'} · ${data.brokerOrderCapability || 'unknown'} · ${data.generatedAt || ''}`;
       /* Where each blocker is actually worked on. A readiness page that names a
-         problem and offers no way to the page that shows it is a list, not a tool. */
+         problem and offers no way to the page that shows it is a list, not a tool.
+         2026-10-11: links repointed off the retired health-dashboard / old ami-heatmap (OLD-PAGES.md). */
       const GO = {
-        'broker-place-order': ['/health-dashboard.html', 'connections'],
+        'broker-place-order': ['/data-panel.html', 'data panel'],
         'trade-mode': ['/help.html?doc=manual', 'user manual'],
         'generic-live-key': ['/help.html?doc=manual', 'user manual'],
         'options-live-key': ['/help.html?doc=manual', 'user manual'],
-        'amibroker-live-key': ['/ami-heatmap.html', 'AMI heatmap'],
-        'heartbeat': ['/health-dashboard.html', 'connections'],
-        'reconciliation': ['/health-dashboard.html', 'connections'],
+        'amibroker-live-key': ['/ami-signals.html', 'AMI signals'],
+        'heartbeat': ['/data-panel.html', 'data panel'],
+        'reconciliation': ['/data-panel.html', 'data panel'],
         'calibration': ['/fo-monitor.html', 'F&O monitor'],
         'model-credential': ['/fo-monitor.html', 'F&O monitor'],
         'forecast-calibration': ['/fo-monitor.html', 'F&O monitor'],

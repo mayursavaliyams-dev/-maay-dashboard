@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-retired="dashboard.html">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -150,8 +150,35 @@
     #toast{ font-size:17.5px; }
   }
 </style>
+<link rel="icon" href="data:,"><!-- retired: no favicon request either -->
+<style id="retired-style">
+/* RETIRED 2026-10-11 (owner's decision, OLD-PAGES.md). The old layout is hidden and its
+   scripts are type="text/plain" — the browser neither fetches nor runs them. */
+html[data-retired]{height:auto !important;overflow:auto !important;}
+html[data-retired] body{display:block !important;height:auto !important;min-height:100vh;overflow:auto !important;
+  background:var(--bg) !important;color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:16px;margin:0;}
+[hidden]{display:none!important}   /* the repo guard (test/fo-analyst.test.js) */
+html[data-retired] .retired-old{display:none !important;}
+.retired-banner{box-sizing:border-box;width:100%;background:#991b1b;color:#fff;border-bottom:3px solid #fecaca;
+  padding:18px 20px;line-height:1.5;}
+.retired-banner .rb-title{font-size:22px;font-weight:800;letter-spacing:.01em;}
+.retired-banner .rb-title b{background:#fff;color:#991b1b;padding:1px 8px;border-radius:4px;margin-right:6px;}
+.retired-banner a{color:#fff;text-decoration:underline;font-weight:700;}
+.retired-banner a:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.retired-banner .rb-why,.retired-banner .rb-note{font-size:15px;margin-top:8px;max-width:1100px;}
+.retired-banner code{background:rgba(0,0,0,.25);padding:0 4px;border-radius:3px;font-size:14px;}
+.retired-banner .rb-note{opacity:.92;}
+</style>
 </head>
 <body>
+<!-- RETIRED 2026-10-11 — owner's decision (OLD-PAGES.md). Nothing below this banner runs. -->
+<div class="retired-banner" role="alert" id="retiredBanner">
+  <div class="rb-title"><b>RETIRED</b> shows unreliable data. Use <a href="/dashboard.html">Command (dashboard.html)</a> · <a href="/home.html">Home (home.html)</a></div>
+  <div class="rb-why">Why: A missing P&amp;L was printed as “+₹0” (<code>Number(n)||0</code>), so “no data” looked like a flat, real day.</div>
+  <div class="rb-note">Nothing on this page runs any more: no data is fetched, no timer or socket is started, and no number is shown. The old code stays in the file for reference only — it was not deleted.</div>
+</div>
+<div class="retired-old" hidden aria-hidden="true" inert>
+
 
 <header>
   <div class="brand">🚀 Antigravity <span class="d">·</span> Command Pro</div>
@@ -255,7 +282,7 @@
 </div>
 <div id="toast"></div>
 
-<script>
+<script type="text/plain" data-retired>
 const API = window.location.origin;
 const CFG = {
   NIFTY:  { autoApi:'/api/nifty/engine/auto', dataApi:'/api/nifty' },
@@ -487,6 +514,7 @@ setInterval(loadPnl, 6000);
 setInterval(loadAI, 15000);     // AI is the slow/expensive call
 window.addEventListener('resize', drawChart);
 </script>
+</div><!-- /retired-old -->
 <script src="/js/rail.js?v=20261005-restored"></script>
 </body>
 </html>

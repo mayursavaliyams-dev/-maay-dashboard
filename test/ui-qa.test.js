@@ -164,4 +164,52 @@ ok(/--dim:\s+#7a8aa1/.test(tokens) && /--up-text: #166534/.test(tokens), 'tokens
 ok(/<main/.test(home) && /<main/.test(alerts) && /<main/.test(glossary) && /<main/.test(read('move-watch.html')), 'home, alerts, glossary, move-watch have a <main> landmark');
 ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.uik-toast :focus-visible/.test(css), 'new controls have a visible focus ring');
 
+// ── Old pages (OLD-PAGES.md, owner's decision 2026-10-11) ───────────────────
+{
+  const RETIRED = { 'command.html': 'dashboard.html', 'command-pro.html': 'dashboard.html', 'health-dashboard.html': 'data-panel.html',
+    'chart.html': 'chart-any.html', 'charts4.html': 'chart-any.html', 'signals4.html': 'orb-scanner.html' };
+  // what a browser would execute: every <script> that is not type="text/plain"
+  const live = (html) => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter((m) => !/type="text\/plain"/.test(m[1]));
+  for (const [f, to] of Object.entries(RETIRED)) {
+    const s = read(f);
+    ok(new RegExp('<html[^>]*data-retired="' + to.replace('.', '\\.') + '"').test(s) && /id="retiredBanner"[^>]*>[\s\S]{0,200}<b>RETIRED<\/b>/.test(s)
+      && new RegExp('retiredBanner[\\s\\S]{0,600}href="/' + to.replace('.', '\\.') + '"').test(s) && fs.existsSync(path.join(PUB, to)),
+    `${f}: RETIRED banner links to ${to} (which exists)`);
+    const runs = live(s);
+    ok(runs.every((m) => /src="\/js\/(rail|fit)\.js/.test(m[1]) && !m[2].trim()), `${f}: only rail.js / fit.js can run — every page script is type="text/plain" (no fetch, timer or socket)`);
+    ok(/<div class="retired-old" hidden aria-hidden="true" inert>/.test(s), `${f}: the old markup (static placeholder numbers) is hidden, not shown`);
+  }
+  const cmd = read('command.html');
+  ok(/RETIRED<\/b> shows unreliable\/fake data\. Use <a href="\/dashboard\.html">/.test(cmd), 'command.html says "RETIRED — shows unreliable/fake data. Use …" in its banner');
+  ok(/Math\.random/.test(cmd) && !live(cmd).some((m) => /Math\.random/.test(m[2])), 'command.html: Math.random exists only inside a non-executing text/plain block — no random number can reach the DOM');
+  ok(/hasAttribute\('data-retired'\)\) return;/.test(rail.slice(rail.indexOf('function loadTicker'), rail.indexOf('function loadTicker') + 600)), 'rail.js does not load the polling ticker on a retired page');
+  ok(Object.keys(RETIRED).every((f) => new RegExp("h: '/" + f.replace('.', '\\.') + "',[^}]*\\(retired\\)'[^}]*k: 'old'").test(rail)), 'rail keeps the six retired pages in the old group, labelled "(retired)"');
+  // no new page links into a retired page (the old pages themselves and the rail are allowed)
+  const OLD = new Set([...Object.keys(RETIRED), 'signal-heatmap.html', 'ami-heatmap.html', 'freechart.html']);
+  const into = [];
+  for (const f of fs.readdirSync(PUB).filter((x) => x.endsWith('.html') && !OLD.has(x)))
+    for (const r of Object.keys(RETIRED))   // links (href or an agLinks call), not prose in comments
+      if (new RegExp('(href=["\']/?|agLinks\\.\\w+\\([^)]*["\'])' + r.replace('.', '\\.')).test(read(f))) into.push(f + '→' + r);
+  ok(into.length === 0, `no current page links into a retired page${into.length ? ': ' + into.join(', ') : ''}`);
+
+  // signal-heatmap: migrated to v2 + partial-confluence honesty (Part B #7, #8)
+  const sh = read('signal-heatmap.html');
+  ok(/<html[^>]*data-ui="v2"/.test(sh) && /css\/app\.css/.test(sh) && /\/js\/ui-kit\.js\?v=20261011/.test(sh), 'signal-heatmap is a v2 page (app.css + ui-kit shell)');
+  ok(/id="tbLive"/.test(sh) && /\$\{av\}\/\$\{tf\} live/.test(sh), 'signal-heatmap states "N/11 live" in the top bar');
+  ok(/const liveMin\s+= covKnown \? Math\.ceil\(tf \* 8 \/ 11\) : null;/.test(sh) && /const thin\s+= !covKnown \|\| av < liveMin;/.test(sh), 'below 8 of 11 live (or coverage unknown) is PARTIAL DATA');
+  ok(/PARTIAL DATA — \$\{covKnown \? av \+ '\/' \+ tf : '\?'\} live · WAIT/.test(sh) && /engine raw \(partial\)/.test(sh), 'on partial data the verdict reads "PARTIAL DATA — N/11 live · WAIT" and the engine numbers stay visible as raw');
+  ok(/f\.available === false \|\| typeof f\.score !== 'number'/.test(sh) && />UNKNOWN</.test(sh) && /\.ind-sc\.unk\{color:var\(--yellow\)/.test(sh), 'every no-feed factor renders UNKNOWN in amber, not a score');
+  ok(/'algo feed offline'/.test(sh) && /algoOffline = !r;/.test(sh), 'the 127.0.0.1:8091 algo target reads "algo feed offline" when absent, not zeros');
+  ok(/AMI_STALE_MS/.test(sh) && /Date\.parse\(j\.time\)/.test(sh), 'signal-heatmap: AMI staleness is the age of the push, not of the poll');
+
+  // ami-heatmap: kept and fixed (no bare 100%, missing → —, stale surfaced)
+  const ah = read('ami-heatmap.html');
+  const popLine = /const popTxt = [^\n]+/.exec(ah);
+  const popTxt = popLine ? vm.runInNewContext('(' + popLine[0].replace(/^const popTxt = /, '').replace(/;\s*$/, '') + ')') : null;
+  ok(popTxt && popTxt(100) === '≥99%' && popTxt(99.4) === '≥99%' && popTxt(42.3) === '42%' && popTxt(null) === '—', 'ami-heatmap: PoP prints "≥99%" at or above 99, "—" when unknown — never a bare 100%');
+  ok(!/\$\{p\.toFixed\(0\)\}%/.test(ah) && /PoP <small>\(risk-neutral, 1−\|Δ\|\)<\/small>/.test(ah) && /not probability of profit, not a safety guarantee/.test(ah), 'ami-heatmap: PoP is labelled risk-neutral (1−|Δ|) with the Part B tooltip');
+  ok(!/₹\$\{fmtP\((ce|pe)Ltp/.test(ah) && !/fmtOI\((ce|pe)\.volume\|\|0\)/.test(ah) && !/Math\.abs\((ce|pe)\.delta\|\|0\)/.test(ah), 'ami-heatmap: missing LTP / volume / delta render "—", not 0');
+  ok(/id="amiFeedSt"/.test(ah) && /AMI STALE/.test(ah) && /AMI_STALE_MS/.test(ah), 'ami-heatmap: a stale AmiBroker feed is shown STALE in words');
+}
+
 console.log(`\nui-qa: ${pass} passed`);
