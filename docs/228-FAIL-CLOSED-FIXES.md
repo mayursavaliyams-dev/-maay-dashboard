@@ -226,3 +226,61 @@ not touched (T11 never reads `.env`).
 **A restart is needed.** Every change is in modules that `server.js` loads at boot. Under
 TEAM-PROTOCOL §4/§5, S1 restarts only outside 09:15–15:30 Mon–Fri, at most once an hour, and after
 the tests pass. Until the restart, the running bot keeps the old fail-open behaviour.
+
+## T33 (first filed as T26) — AI agents condor (owner A3)
+
+Owner approval A3 (2026-10-11): "implement fail-closed for the condor path (missing data / error /
+flag absent → disabled, no orders, logged), with a test." This closes the follow-up listed above
+("`agents-engine.rangeGate` still allows the condor when `regime == null` …"). Paper only: the
+condor is a paper position in `data/ai-agents-open.json`; no broker call exists on this path.
+
+**Characterization first (Verified).** `test/agents-condor-failclosed.test.js` stage 1 ran on the
+unfixed code, 12 assertions passed. It is kept in
+`backups/T26-condor-failclosed_2026-10-11/test/agents-condor-failclosed.characterization.test.js`
+with its output in `characterization-run.txt`. What it pinned:
+
+| Input to the condor decision | Before T26 | After T26 |
+|---|---|---|
+| flag true, regime SELL-ON, event risk, VIX all present | OPEN | OPEN (unchanged) |
+| regime null / undefined (no `regimes` from the server) | **OPEN** | blocked `regime-missing` |
+| event risk missing or NaN (was read as 0 = calm) | **OPEN** | blocked `event-risk-missing` |
+| flag set to a truthy non-boolean (`'yes'`) at runtime | **OPEN** | blocked `flag-off` (needs exactly `true`) |
+| error thrown while building / running the gate | **threw out of `tick()`** | blocked `gate-error`, `tick()` completes |
+| regime UNKNOWN / `'n/a'` | blocked, no reason | blocked `regime-missing`, counted |
+| VIX missing | blocked, no reason | blocked `vix-missing`, counted |
+| flag absent (default `false` since Task 2b) | off, no reason | off `flag-off`, counted |
+| regime REDUCE / STAND-DOWN (known, not SELL-ON) | blocked | blocked, not counted (a normal "no") |
+
+**How.** `agents-engine.js`:
+- `rangeGate` requires `regime === 'SELL-ON'` and a finite numeric event risk. It also returns
+  `missing[]` from the new pure `condorMissingInputs(ctx)`, which is exported.
+- `tick()` calls the new `_condorGate(inst, buildCtx, inMarketHours)` instead of calling
+  `rangeGate` directly. It refuses when `sellEnabled !== true`. It catches any throw from the
+  context or the gate. When any input is missing, it forces `go: false` and returns `blocked: <reason>`.
+- `_noteCondorBlocked` counts each refused decision in `status().condorFailClosed.blockedReasons`,
+  keeps the last detail per reason in `.last`, and writes a `console.warn` at most once per 15 min
+  per reason (once per 24 h for `flag-off`). Counts last for the life of the process and are not
+  persisted.
+- Missing inputs are counted only in market hours. Outside hours the market-hours check already
+  refuses, and the server does not compute regimes then, so counting would only add noise.
+
+**Old test updated (owner approved).** `test/agents-engine.test.js` §6 pinned the fail-open design:
+`regime null → GO ("falls back to IVP check")`, and `rangeGate(base)` with no regime → GO. Only
+those assertions changed. Each change has a comment citing T26/A3. The GO case now passes
+`regime: 'SELL-ON'`, and two assertions were added (regime undefined, event risk missing → no condor).
+
+**Tests:** agents-condor-failclosed 74, agents-engine 104, fail-closed-t11 106,
+order-path-characterization 74, catch-triage PASS, perf-budget 47 (63/110/322, unchanged),
+repo-integrity 7, plus agents-plausible, agents-fossil-guard, ledger-safety,
+no-test-writes-production, estate-boundary and module-contract, all green. `npm test`: 276/278 after
+T26. `testing-rule` had gone red because the new unmarked `secret-scan.test.js` (75777442) raised the
+legacy count to 36. `agents-engine.test.js` now declares `@test:unit @test:regression`, which puts the
+count back to 35. Two failures are still open, and neither comes from T26:
+- `fo-analyst` fails on S2's uncommitted `public/news-diagram.html`, which lacks the hidden-attribute guard.
+- `secret-scan` flags the fixture strings inside its own test file.
+
+**Not changed (scope):** the directional `riskGate` still reads a missing event risk as 0
+(`(ctx.eventRisk || 0) < 70`). That needs its own task if the owner wants it closed.
+
+**Restart:** needed. `agents-engine.js` is loaded at boot, so the running bot keeps the old
+behaviour until S1's next allowed restart.

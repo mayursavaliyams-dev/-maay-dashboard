@@ -20,8 +20,11 @@ ok(/^[0-9a-f]{8}$/.test(f1[0].fingerprint), 'fingerprint = first 8 hex of sha256
 ok(S.scanText("  token: req.body.token,\n  tokenStatus: '/api/health (field: token)',\n  auth: 'login / token refused by the feed',\n  secretEnv: 'REDDIT_CLIENT_SECRET',\n  token: `RA-${x}`,", 'server.js').length === 0,
   'code is not a secret: identifiers, routes, prose, env-var NAMES and templates are ignored');
 ok(S.scanText(`  apiKey: '${FAKE}',`, 'lib.js').length === 1, 'a quoted literal secret in code IS found');
-ok(S.scanText('const t = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.c2lnbmF0dXJlLXZhbHVl";', 'x.js').some((f) => f.kind === 'jwt'), 'a JWT shape anywhere is found');
-ok(S.scanText('-----BEGIN RSA PRIVATE KEY-----', 'k.pem').some((f) => f.kind === 'private-key'), 'a PEM private-key header is found');
+/* fixtures are assembled at run time so this file never holds a whole token shape (the tree scan reads this file too) */
+const JWT = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'c2lnbmF0dXJlLXZhbHVl'].join('.');
+const PEM = '-----BEGIN RSA ' + 'PRIVATE KEY-----';
+ok(S.scanText(`const t = "${JWT}";`, 'x.js').some((f) => f.kind === 'jwt'), 'a JWT shape anywhere is found');
+ok(S.scanText(PEM, 'k.pem').some((f) => f.kind === 'private-key'), 'a PEM private-key header is found');
 ok(S.scanText('https://example.com/sk-international-export-limited-company', 'a.csv').length === 0, 'an "sk-" slug without digits/capitals is not a key');
 
 const patch = ['commit 1234567890abcdef', '+++ b/.env.example', `+DHAN_ACCESS_TOKEN=${FAKE}`, '-OLD_TOKEN=whatever', ' CONTEXT_TOKEN=ctx'].join('\n');

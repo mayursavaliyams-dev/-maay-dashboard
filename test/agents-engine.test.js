@@ -1,5 +1,9 @@
 /**
  * AI Agents engine — unit tests. Run: node test/agents-engine.test.js
+ *
+ * Categories (Testing Rule; declared 2026-10-11 with T26): pure gate/fusion/impact unit tests,
+ * and regression guards (C1b lot sizes, the fossil, T26/A3 condor fail-closed).
+ * @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');
@@ -134,7 +138,8 @@ const item = (over = {}) => ({
   const base = { inMarketHours: true, directionalGo: false, decision: 'HOLD', probability: 52, dirMinProb: 65,
     ivp: 62, ivpMin: 50, eventRisk: 10, vix: 13, maxSell: 1, sellsToday: 0, hasOpenCondor: false,
     dailyLossHit: false, pastLastEntry: false, lots: 1 };
-  ok(ag.rangeGate(base).go === true, 'quiet market + rich IVP → condor GO');
+  // T26/A3: `base` has no regime, which now blocks; the GO case needs an explicit SELL-ON (was `rangeGate(base)`).
+  ok(ag.rangeGate({ ...base, regime: 'SELL-ON' }).go === true, 'quiet market + rich IVP + regime SELL-ON → condor GO');
   ok(ag.rangeGate({ ...base, ivp: 40 }).go === false, 'IVP below 50 → no selling (cheap premium)');
   ok(ag.rangeGate({ ...base, ivp: null }).go === false, 'IVP unavailable → no selling (honest)');
   ok(ag.rangeGate({ ...base, directionalGo: true }).go === false, 'directional play has priority');
@@ -145,7 +150,13 @@ const item = (over = {}) => ({
   ok(ag.rangeGate({ ...base, regime: 'SELL-ON' }).go === true, 'regime SELL-ON → condor allowed');
   ok(ag.rangeGate({ ...base, regime: 'STAND-DOWN' }).go === false, 'regime STAND-DOWN → no condor');
   ok(ag.rangeGate({ ...base, regime: 'REDUCE' }).go === false, 'regime REDUCE → no condor (only SELL-ON sells)');
-  ok(ag.rangeGate({ ...base, regime: null }).go === true, 'regime unavailable → falls back to IVP check (honest)');
+  /* T26 — owner approval A3 (2026-10-11): the condor now FAILS CLOSED. These assertions used
+     to pin the opposite design: `regime null → GO ("falls back to IVP check")`, and `base`
+     (no regime) → GO. Only these lines changed; the rest of the gate is untouched.
+     docs/228 §T26, test/agents-condor-failclosed.test.js. */
+  ok(ag.rangeGate({ ...base, regime: null }).go === false, 'T26/A3: regime unavailable → NO condor (fail-closed; was GO)');
+  ok(ag.rangeGate({ ...base, regime: undefined }).go === false, 'T26/A3: regime absent → NO condor (fail-closed)');
+  ok(ag.rangeGate({ ...base, regime: 'SELL-ON', eventRisk: undefined }).go === false, 'T26/A3: event risk missing → NO condor (was read as 0)');
 }
 
 // ── 6b. buy gate refuses rich premium ──

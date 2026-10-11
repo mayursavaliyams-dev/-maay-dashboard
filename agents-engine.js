@@ -243,17 +243,34 @@ function rangeGate(ctx) {
   add(`IVP ≥ ${ctx.ivpMin}% (sell only rich premium)`, ctx.ivp != null && ctx.ivp >= ctx.ivpMin,
       ctx.ivp != null ? `IVP ${ctx.ivp}` : 'IVP unavailable — no sell');
   // Phase-1 VRP regime gate: sell only when the regime engine says SELL-ON.
-  // null = regime unavailable → allow (fall back to the IVP check above), honest.
-  add('Regime SELL-ON', ctx.regime == null || ctx.regime === 'SELL-ON',
-      ctx.regime ? `regime ${ctx.regime}` : 'regime n/a — allowed');
-  add('Event risk < 50', (ctx.eventRisk || 0) < 50, `score ${ctx.eventRisk ?? 'n/a'}`);
-  add('VIX < 20 (no panic)', (ctx.vix || 0) > 0 && ctx.vix < 20, ctx.vix ? `VIX ${ctx.vix}` : 'VIX n/a');
+  // T26 (owner A3, 2026-10-11): FAIL CLOSED. A missing regime (null / undefined / '' /
+  // 'UNKNOWN' / 'n/a') used to be "allowed — falls back to IVP". It now blocks: no regime,
+  // no condor. Same for a missing/non-numeric event-risk score (was read as 0 = calm).
+  const miss = condorMissingInputs(ctx);
+  add('Regime SELL-ON', ctx.regime === 'SELL-ON',
+      ctx.regime && !miss.includes('regime-missing') ? `regime ${ctx.regime}` : 'regime n/a — no sell (fail-closed)');
+  add('Event risk < 50', !miss.includes('event-risk-missing') && ctx.eventRisk < 50,
+      miss.includes('event-risk-missing') ? 'event risk n/a — no sell (fail-closed)' : `score ${ctx.eventRisk}`);
+  add('VIX < 20 (no panic)', !miss.includes('vix-missing') && ctx.vix > 0 && ctx.vix < 20,
+      miss.includes('vix-missing') ? 'VIX n/a — no sell (fail-closed)' : `VIX ${ctx.vix}`);
   add(`Condors today < ${ctx.maxSell}`, (ctx.sellsToday || 0) < ctx.maxSell, `${ctx.sellsToday || 0} done`);
   add('No open condor', !ctx.hasOpenCondor, ctx.hasOpenCondor ? 'condor open' : 'clear');
   add('Daily loss cap', !ctx.dailyLossHit, ctx.dailyLossHit ? 'loss cap hit — stand down' : 'ok');
   add('Entry window', !ctx.pastLastEntry, ctx.pastLastEntry ? 'too late to enter' : 'ok');
   const go = checks.every(c => c.pass);
-  return { go, checks, lots: go ? (ctx.lots || 1) : 0 };
+  return { go, checks, lots: go ? (ctx.lots || 1) : 0, missing: miss };
+}
+
+/* T26 — which condor inputs are ABSENT (not merely unfavourable). A known regime that is
+   not SELL-ON (REDUCE, STAND-DOWN) is a normal "no", not missing data. */
+const REGIME_MISSING = new Set(['', 'UNKNOWN', 'N/A', 'NA', 'NULL', 'UNDEFINED']);
+function condorMissingInputs(ctx) {
+  const out = [];
+  const r = ctx.regime;
+  if (r == null || typeof r !== 'string' || REGIME_MISSING.has(r.trim().toUpperCase())) out.push('regime-missing');
+  if (typeof ctx.eventRisk !== 'number' || !Number.isFinite(ctx.eventRisk)) out.push('event-risk-missing');
+  if (typeof ctx.vix !== 'number' || !Number.isFinite(ctx.vix) || ctx.vix <= 0) out.push('vix-missing');
+  return out;
 }
 
 // keep only numeric factor scores for the learner (credit assignment on close)
@@ -293,6 +310,12 @@ class AgentsEngine {
     this.ivpMaxBuy = parseFloat(cfg.ivpMaxBuy ?? process.env.AGENTS_IVP_MAX_BUY ?? 70);      // don't buy rich premium
     this.maxSellPerDay = parseInt(cfg.maxSellPerDay ?? process.env.AGENTS_MAX_SELL_TRADES ?? 1);
 
+    /* T26 (owner A3): every condor decision the fail-closed rule refused, by reason
+       (flag-off, regime-missing, event-risk-missing, vix-missing, gate-error). Counted per
+       decision, logged at most once per reason per 15 min. Process-lifetime, not persisted. */
+    this._condorBlocked = {};
+    this._condorBlockedLast = {};    // reason -> { at, inst, detail }
+    this._condorLogAt = {};          // reason -> ms of the last console line
     this._open = new Map();          // inst -> directional paper position
     this._openCondor = new Map();    // inst -> condor paper position (multi-day hold)
     this._day = null;
@@ -527,6 +550,46 @@ class AgentsEngine {
     } catch (e) { this._lastSaveError = `open: ${e.message}`; console.error(`[agents] open-positions save failed: ${e.message}`); }
   }
   _ist() { const d = new Date(Date.now() + 5.5 * 3600 * 1000); return { date: d.toISOString().slice(0, 10), mins: d.getUTCHours() * 60 + d.getUTCMinutes() }; }
+  /* T26 — FAIL-CLOSED CONDOR DECISION (owner approval A3, 2026-10-11; docs/228 §T26).
+     The condor opens only when ALL of these hold: the enable flag is exactly `true`, the
+     context builds without throwing, rangeGate runs without throwing, and regime / event
+     risk / VIX are all present. Anything else → { go:false, blocked:<reason> }: no paper
+     entry, the reason counted in _condorBlocked and logged (rate-limited).
+     Missing inputs are counted only in market hours — outside hours the market-hours check
+     already refuses, and the server does not compute regimes then (counting would be noise).
+     The flag-off and error reasons are counted always. */
+  _condorGate(inst, buildCtx, inMarketHours) {
+    if (this.sellEnabled !== true) {
+      this._noteCondorBlocked('flag-off', inst, `sellEnabled=${JSON.stringify(this.sellEnabled)} (needs exactly true)`);
+      return { go: false, checks: [], note: 'sell play disabled', blocked: 'flag-off' };
+    }
+    let g;
+    try {
+      g = rangeGate(buildCtx());
+    } catch (e) {
+      this._noteCondorBlocked('gate-error', inst, (e && e.message) || String(e));
+      return { go: false, checks: [], note: 'condor gate error — fail-closed, no entry', blocked: 'gate-error',
+        error: (e && e.message) || String(e) };
+    }
+    const missing = (g && g.missing) || [];
+    if (missing.length && inMarketHours) for (const r of missing) this._noteCondorBlocked(r, inst, 'input absent');
+    if (missing.length) return { ...g, go: false, lots: 0, blocked: missing[0] };
+    return g;
+  }
+
+  _noteCondorBlocked(reason, inst, detail) {
+    this._condorBlocked[reason] = (this._condorBlocked[reason] || 0) + 1;
+    this._condorBlockedLast[reason] = { at: new Date().toISOString(), inst, detail };
+    const now = Date.now();
+    // flag-off is the normal default state (sell play off): one line a day, not one per tick
+    const windowMs = reason === 'flag-off' ? 24 * 3600000 : 15 * 60000;
+    if (!(now - (this._condorLogAt[reason] || 0) < windowMs)) {
+      this._condorLogAt[reason] = now;
+      console.warn(`[agents] condor FAIL-CLOSED (${reason}) ${inst}: ${detail} — no entry `
+        + `[count ${this._condorBlocked[reason]}; next line for this reason in ≥${reason === 'flag-off' ? '24 h' : '15 min'}]`);
+    }
+  }
+
   _resetIfNewDay(date) { if (this._day !== date) { this._day = date; this._tradesToday = {}; this._sellsToday = {}; this._closedToday = []; } }
   _dailyPnl() { return this._closedToday.reduce((s, t) => s + (t.pnl || 0), 0); }
   _stamp(agent, state, output) { const a = this.agents[agent]; a.state = state; a.lastRun = new Date().toISOString(); a.output = output; }
@@ -582,14 +645,14 @@ class AgentsEngine {
       });
       gates[inst] = gate;
 
-      const sellGate = this.sellEnabled ? rangeGate({
+      const sellGate = this._condorGate(inst, () => ({
         inMarketHours: !!deps.inMarketHours, directionalGo: gate.go, decision: sig.decision,
         probability: sig.probability, dirMinProb: this.minProb, ivp, ivpMin: this.ivpMinSell,
         regime: deps.regimes ? deps.regimes[inst] : null,
         eventRisk: deps.eventRisk, vix: deps.vix?.value, maxSell: this.maxSellPerDay,
         sellsToday: this._sellsToday[inst] || 0, hasOpenCondor: this._openCondor.has(inst),
         dailyLossHit: this._dailyPnl() <= -this.maxDailyLoss, pastLastEntry: mins >= this.lastEntryMins, lots: this.qty,
-      }) : { go: false, checks: [], note: 'sell play disabled' };
+      }), !!deps.inMarketHours);
       sellGates[inst] = sellGate;
 
       const chain = deps.chains?.[inst];
@@ -900,6 +963,14 @@ class AgentsEngine {
         shortSteps: this.shortSteps, wingSteps: this.wingSteps, ivpMinSell: this.ivpMinSell, ivpMaxBuy: this.ivpMaxBuy,
         maxSellPerDay: this.maxSellPerDay },
       agents: this.agents,
+      /* T26 (owner A3): condor decisions refused by the fail-closed rule since process start. */
+      condorFailClosed: {
+        enabled: this.sellEnabled === true,
+        blockedReasons: { ...this._condorBlocked },
+        last: { ...this._condorBlockedLast },
+        rule: 'Condor opens only with sellEnabled === true AND regime, event risk and VIX all present; '
+          + 'missing input / gate error / flag not true → no entry, counted here (process lifetime).',
+      },
       open: [...this._open.values()], condors: [...this._openCondor.values()],
       closedToday: this._closedToday, dayPnl: round(this._dailyPnl()),
       allTime: { trades: all.length, wins, winRate: all.length ? round(wins / all.length * 100, 1) : null,
@@ -932,4 +1003,4 @@ class AgentsEngine {
    an invented weight. That default is left alone here because this engine's behaviour
    is not in scope, but fo-stockdata deliberately does NOT reuse it — an unknown symbol
    there yields UNKNOWN rather than a fabricated 0.5. */
-module.exports = { AgentsEngine, detectDealEvents, computeImpact, combineSignal, riskGate, rangeGate, snapshotFactors, EVENT_TYPES, INDEX_WEIGHT, matchesKeyword};
+module.exports = { AgentsEngine, detectDealEvents, computeImpact, combineSignal, riskGate, rangeGate, condorMissingInputs, snapshotFactors, EVENT_TYPES, INDEX_WEIGHT, matchesKeyword};
