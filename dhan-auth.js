@@ -113,6 +113,74 @@ function writeStored(token, source) {
   } catch (e) { return { ok: false, error: e.message }; }
 }
 
+/* ── the TokenManager's read side (docs/240) ──────────────────────────────────
+   Every reader in the bot asks THIS file: current()/ensureValid() for a token to send,
+   peek() for a synchronous expiry check, view() for anything shown to a human. A token
+   is identified in logs, routes and alerts ONLY by its fingerprint — the first 8 hex of
+   sha256 — never by the token or any part of it. */
+const STORE_SOURCE = 'data/dhan-token.json';
+const LEGACY_ENV = 'DHAN_ACCESS_TOKEN';
+
+/** First 8 hex of sha256 of the (whitespace-stripped) token; null when there is none. */
+function fingerprint(token) {
+  const t = String(token || '').replace(/\s+/g, '');
+  return t ? crypto.createHash('sha256').update(t).digest('hex').slice(0, 8) : null;
+}
+
+/* The last token this process handed to a caller (the connector, the chain, the feed).
+   Only its fingerprint is kept: it is the proof that the token the health panel reads is
+   the token the broker calls are using. */
+let SERVED = null;
+function noteServed(token, source, now = Date.now()) {
+  const fp = fingerprint(token);
+  if (fp) SERVED = { fingerprint: fp, source, at: new Date(now).toISOString() };
+}
+function served() { return SERVED ? { ...SERVED } : null; }
+
+/** The stored token, synchronously, for callers that cannot await (an expiry check). */
+function peek() {
+  const s = readStored();
+  return s && s.token ? { token: s.token, source: STORE_SOURCE } : null;
+}
+
+/** The stored token or '' — the fallback for legacy constructors that once read DHAN_ACCESS_TOKEN. */
+function storedToken() { const p = peek(); return p ? p.token : ''; }
+
+/** Fail-closed expiry check for the order engines: no stored token, no exp claim, or past it → true. */
+function expiredSync(now = Date.now()) {
+  const p = peek();
+  const e = p ? expiryOf(p.token) : null;
+  return !e || e <= now;
+}
+
+const istOf = (ms) => new Date(ms + 5.5 * 3600e3).toISOString().replace('T', ' ').slice(0, 19) + ' IST';
+
+/**
+ * What the TokenManager holds — for /api/health, /api/broker/token-status, risk panels.
+ * Never the token. `exp` (seconds) is the JWT's own exp claim, kept for callers that
+ * computed an expiry from the payload.
+ */
+function view({ now = Date.now() } = {}) {
+  const s = readStored();
+  const token = s && s.token ? s.token : '';
+  const expMs = token ? expiryOf(token) : null;
+  const sv = served();
+  const fp = fingerprint(token);
+  return {
+    source: STORE_SOURCE, present: !!token, fingerprint: fp,
+    valid: !!(expMs && expMs > now),
+    reason: !token ? `no token in ${STORE_SOURCE}` : !expMs ? 'token has no readable exp claim' : expMs > now ? null : 'expired',
+    expiresAt: expMs ? new Date(expMs).toISOString() : null,
+    expiresAtIST: expMs ? istOf(expMs) : null,
+    hoursLeft: expMs ? +((expMs - now) / 3600e3).toFixed(2) : null,
+    exp: expMs ? Math.floor(expMs / 1000) : null,
+    savedAt: s ? s.savedAt || null : null, mintedBy: s ? s.source || null : null,
+    served: sv,
+    sameAsServed: sv && fp ? sv.fingerprint === fp : null,
+    legacyEnvSet: !!String(process.env[LEGACY_ENV] || '').trim(),
+  };
+}
+
 /* ── minting ───────────────────────────────────────────────────────────────── */
 
 /**
@@ -154,6 +222,7 @@ async function mint({ now = Date.now(), fetchImpl = fetch } = {}) {
     return { ok: false, step: 'broker-refused', status: res.status, message: msg || 'no token in the reply' };
   }
   const saved = writeStored(token, 'generateAccessToken');
+  noteServed(token, 'freshly minted', now);
   return { ok: true, step: 'done', status: res.status, token,
             expiresAt: saved.expiresAt || null, expiryKnown: !!saved.expiryKnown, stored: saved.ok,
             storeError: saved.ok ? null : saved.error };
@@ -161,22 +230,24 @@ async function mint({ now = Date.now(), fetchImpl = fetch } = {}) {
 
 /**
  * The token to use right now: the stored one while it has life left, else a new one.
- * A pasted DHAN_ACCESS_TOKEN always wins, so a human can override the machine.
+ *
+ * SINGLE SOURCE (docs/240, owner order 2026-10-11): this file is the bot's ONE Dhan
+ * TokenManager and data/dhan-token.json is its ONE store. DHAN_ACCESS_TOKEN is NOT read
+ * here any more. Until 2026-10-11 a pasted variable "always won", while /api/health read
+ * the same variable directly — so the health panel and the connector could be looking at
+ * two different tokens and nothing would say so (19:01 IST: valid:false next to
+ * serverValid:true). If the variable is still set, token-sources.js flags it at startup
+ * (P5 tokenSourceMismatch); it is never used to talk to the broker.
  */
 async function current({ now = Date.now(), force = false, fetchImpl = fetch } = {}) {
-  const pasted = String(process.env.DHAN_ACCESS_TOKEN || '').trim();
-  if (pasted && !force) {
-    const exp = expiryOf(pasted);
-    return { ok: true, token: pasted, source: 'DHAN_ACCESS_TOKEN in .env',
-             expiresAt: exp ? new Date(exp).toISOString() : null, expiryKnown: exp !== null };
-  }
   if (!force) {
     const s = readStored();
     if (s && s.token) {
       const exp = expiryOf(s.token);
       const hoursLeft = exp ? (exp - now) / 3600000 : null;
       if (hoursLeft === null || hoursLeft > REFRESH_BEFORE_H()) {
-        return { ok: true, token: s.token, source: 'data/dhan-token.json', expiresAt: s.expiresAt,
+        noteServed(s.token, STORE_SOURCE, now);
+        return { ok: true, token: s.token, source: STORE_SOURCE, expiresAt: s.expiresAt,
                  expiryKnown: exp !== null, hoursLeft: hoursLeft === null ? null : Math.round(hoursLeft * 10) / 10 };
       }
     }
@@ -269,12 +340,14 @@ function status({ now = Date.now() } = {}) {
   return {
     clientIdSet: !!clientId(), pinSet: !!String(process.env.DHAN_PIN || '').trim(),
     totpSecretSet: !!String(process.env.DHAN_TOTP_SECRET || '').trim(),
-    pastedTokenSet: !!String(process.env.DHAN_ACCESS_TOKEN || '').trim(),
+    /* true = the legacy variable is still in the environment. It is IGNORED (docs/240) and
+       flagged by token-sources.js; the key keeps its old name for tools/monday-preflight. */
+    pastedTokenSet: !!String(process.env[LEGACY_ENV] || '').trim(),
     canMintWithoutBrowser: !!(clientId() && process.env.DHAN_PIN && process.env.DHAN_TOTP_SECRET),
     stored: s ? { savedAt: s.savedAt, source: s.source, expiresAt: s.expiresAt, expiryKnown: !!s.expiryKnown,
                   hoursLeft: exp ? Math.round(((exp - now) / 3600000) * 10) / 10 : null } : null,
     refreshBeforeHours: REFRESH_BEFORE_H(), file: FILE(),
-    note: 'a token is minted only when the stored one is inside the refresh window; a pasted token always wins',
+    note: 'a token is minted only when the stored one is inside the refresh window; DHAN_ACCESS_TOKEN is ignored (docs/240)',
   };
 }
 
@@ -328,4 +401,5 @@ function validateDhanCredentials(clientIdValue, token) {
 }
 
 module.exports = { totp, base32Decode, secondsLeftInWindow, expiryOf, mint, current, verify, ensureValid, status, readStored, writeStored,
+  fingerprint, peek, view, served, noteServed, expiredSync, storedToken, STORE_SOURCE, LEGACY_ENV, getToken: current,
   normalizeDhanClientId, normalizeDhanAccessToken, isLikelyJwt, decodeDhanAccessToken, getDhanTokenStatus, validateDhanCredentials };

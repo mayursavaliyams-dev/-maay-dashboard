@@ -735,8 +735,9 @@ class DhanConnector {
 
   /* The old connector took a pasted token here. Dhan mints its own, so this simply
      re-checks and reconnects — callers that still ask get the honest answer. */
-  async refreshAuth({ accessToken } = {}) {
-    if (accessToken) process.env.DHAN_ACCESS_TOKEN = accessToken;
+  /* docs/240: a handed-in token is IGNORED — writing it into process.env created a second
+     source the TokenManager (dhan-auth.js) never reads. */
+  async refreshAuth() {
     return this.connect();
   }
 

@@ -1,6 +1,6 @@
 /**
  * DHAN TOKEN MONITOR
- * Decodes the DHAN_ACCESS_TOKEN JWT and reports expiry. Dhan tokens expire daily,
+ * Decodes the shared TokenManager's JWT (dhan-auth.js, docs/240) and reports expiry. Dhan tokens expire daily,
  * so live auto-trading must refuse entries on an expired token (the engine already
  * does this) — this module surfaces the status to the dashboard and alerts the
  * operator before market open so the token can be refreshed in time.
@@ -16,9 +16,13 @@ function decodeExp(token) {
   } catch (_) { return null; }
 }
 
+/* docs/240 (2026-10-11): the token is the shared TokenManager's (dhan-auth.js →
+   data/dhan-token.json). DHAN_ACCESS_TOKEN is no longer read. The token is named by
+   fingerprint only — never returned. */
 function tokenStatus() {
-  const token = process.env.DHAN_ACCESS_TOKEN || '';
-  if (!token) return { valid: false, reason: 'no DHAN_ACCESS_TOKEN set' };
+  const auth = require('../dhan-auth');
+  const token = auth.storedToken();
+  if (!token) return { valid: false, reason: `no token in ${auth.STORE_SOURCE}`, source: auth.STORE_SOURCE };
   const exp = decodeExp(token);
   if (!exp) return { valid: false, reason: 'token present but not a decodable JWT' };
   const now = Math.floor(Date.now() / 1000);
@@ -28,7 +32,8 @@ function tokenStatus() {
     expiresAt: new Date(exp * 1000).toISOString(),
     expiresAtIST: new Date((exp * 1000) + 5.5 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' IST',
     hoursLeft: +(secsLeft / 3600).toFixed(2),
-    secsLeft
+    secsLeft,
+    source: auth.STORE_SOURCE, fingerprint: auth.fingerprint(token),
   };
 }
 

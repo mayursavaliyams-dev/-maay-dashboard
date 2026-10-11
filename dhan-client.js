@@ -1,5 +1,5 @@
 const fetch = require('node-fetch');
-const { normalizeDhanAccessToken, normalizeDhanClientId, validateDhanCredentials } = require('./dhan-auth');
+const { normalizeDhanAccessToken, normalizeDhanClientId, validateDhanCredentials, storedToken } = require('./dhan-auth');
 
 const DEFAULT_BASE = 'https://api.dhan.co';
 const MIN_INTERVAL_MS = 220;
@@ -47,7 +47,7 @@ function isAuthFailure(status, code, message) {
 class DhanClient {
   constructor({ clientId, accessToken, baseUrl, onAuthFailure } = {}) {
     this.clientId = normalizeDhanClientId(clientId || process.env.DHAN_CLIENT_ID);
-    this.accessToken = normalizeDhanAccessToken(accessToken || process.env.DHAN_ACCESS_TOKEN);
+    this.accessToken = normalizeDhanAccessToken(accessToken || storedToken())   // docs/240: TokenManager store, not the env var;
     this.baseUrl = (baseUrl || process.env.DHAN_BASE_URL || DEFAULT_BASE).replace(/\/$/, '');
     this._onAuthFailure = typeof onAuthFailure === 'function' ? onAuthFailure : null;
 

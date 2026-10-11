@@ -9612,7 +9612,9 @@ const _momentsLedger = new (require('./moments-ledger').MomentsLedger)();
 const _dhanAuth = require('./dhan-auth');
 let _dhanToken = { checkedAt: null, ok: null, state: 'NOT_CHECKED', minted: false, expiresAt: null, message: null };
 async function _dhanTokenCheck(why) {
-  if (!_dhanAuth.status().canMintWithoutBrowser && !process.env.DHAN_ACCESS_TOKEN) {
+  /* docs/240: "no credentials" = cannot mint AND the TokenManager store holds nothing. The legacy
+     DHAN_ACCESS_TOKEN is not a credential any more (token-sources.js flags it if still set). */
+  if (!_dhanAuth.status().canMintWithoutBrowser && !_dhanAuth.peek()) {
     _dhanToken = { checkedAt: new Date().toISOString(), ok: false, state: 'NO_CREDENTIALS', minted: false, expiresAt: null,
                    message: 'no Dhan credentials in .env — nothing to check' };
     return _dhanToken;
@@ -12089,10 +12091,11 @@ app.get('/api/risk', (req, res) => {
   let tokenExpiryHours = null;
   let tokenExpired = false;
   try {
-    const token = process.env[statusForConnector(CONNECTOR_NAME).tokenEnv] || '';
-    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(Buffer.from(b64, 'base64').toString());
-    const expiresAt = payload.exp * 1000;
+    /* docs/240: the exp claim as the connector's token reader sees it (Dhan → TokenManager store),
+       not a fixed environment variable. No exp → the catch leaves the fields null, as before. */
+    const exp = Number(statusForConnector(CONNECTOR_NAME)?.payload?.exp || 0);
+    if (!exp) throw new Error('no exp');
+    const expiresAt = exp * 1000;
     const remainingMs = expiresAt - Date.now();
     tokenExpiryDays = Math.floor(remainingMs / (1000 * 86400));
     tokenExpiryHours = +(remainingMs / (1000 * 3600)).toFixed(1);

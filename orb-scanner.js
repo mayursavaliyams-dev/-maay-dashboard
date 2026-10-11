@@ -1203,9 +1203,8 @@ module.exports = function mountOrbScanner(app, deps) {
       } catch (e) { console.error('[orb-scanner] news-speed mount failed:', e.message); }
       const tokenHoursLeft = () => {
         try {
-          const a = require('./dhan-auth'); const p = String(process.env.DHAN_ACCESS_TOKEN || '').trim();
-          if (p) { const e = a.expiryOf(p); return e ? (e - Date.now()) / 3600e3 : null; }
-          const st = a.status(); return st.stored ? st.stored.hoursLeft : null;
+          /* docs/240: the TokenManager's view only (DHAN_ACCESS_TOKEN is no longer read) */
+          return require('./dhan-auth').view().hoursLeft;
         } catch (_) { return null; }
       };
       HL = require('./scanner-health')({ notify, optionOrb: OO, tokenHoursLeft, rateStats: () => { try { return require('./dhan-rate').stats(); } catch (_) { return null; } } });

@@ -14,11 +14,11 @@ const PATH_CACHE_TTL_MS = {
 class DhanClient {
   constructor({ clientId, accessToken, baseUrl } = {}) {
     this.clientId = clientId || process.env.DHAN_CLIENT_ID;
-    this.accessToken = accessToken || process.env.DHAN_ACCESS_TOKEN;
+    this.accessToken = accessToken || require('../dhan-auth').storedToken();   // docs/240: TokenManager store, not the env var
     this.baseUrl = (baseUrl || process.env.DHAN_BASE_URL || DEFAULT_BASE).replace(/\/$/, '');
 
     if (!this.accessToken) {
-      throw new Error('DHAN_ACCESS_TOKEN is missing. Set it in .env before running the real backtest.');
+      throw new Error('no Dhan token in data/dhan-token.json (dhan-auth.js mints it; docs/240) — start the bot once, or pass accessToken');
     }
     if (!this.clientId) {
       throw new Error('DHAN_CLIENT_ID is missing. Set it in .env before running the real backtest.');

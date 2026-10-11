@@ -204,6 +204,9 @@
     },
     "configUnlogged": {
       "on": true
+    },
+    "tokenSourceMismatch": {
+      "on": true
     }
   },
   "mute": {},

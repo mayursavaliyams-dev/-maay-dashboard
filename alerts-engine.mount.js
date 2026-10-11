@@ -96,6 +96,13 @@ function mount(app, deps = {}) {
     try { const CG = require('./config-guard.js'); CG.mount(app); CG.startupCheck({ engine: E }); }
     catch (e) { console.error('[config-guard] startup check failed:', e.message); }
   }
+  /* token-sources (2026-10-11, docs/240): every Dhan token source fingerprinted at the bot's start; two that
+     disagree, or the legacy DHAN_ACCESS_TOKEN still set → console.warn (names + fingerprints only) + P5 alert
+     tokenSourceMismatch (critical, always delivered). GET /api/token/sources is mounted whenever the engine is. */
+  try {
+    const TS = require('./token-sources.js'); TS.mount(app);
+    if (!deps.noTimer && deps.tokenSources !== false) TS.startupCheck({ engine: E });
+  } catch (e) { console.error('[token-sources] startup check failed:', e.message); }
   if (!deps.noTimer) {
     /* every minute, 20 s past it — after blast-watch has written its minute and the chain loop has polled */
     const go = () => { E.tick().catch(() => {}); };

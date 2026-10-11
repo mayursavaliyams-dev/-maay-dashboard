@@ -62,7 +62,7 @@ class EquityConnector {
       ? (this.config.dhanClientId   || process.env.DHAN_CLIENT_ID)
       : (this.config.dhanClientId   || own.clientId);
     const accessToken = this.paperMode
-      ? (this.config.dhanAccessToken || process.env.DHAN_ACCESS_TOKEN)
+      ? (this.config.dhanAccessToken || require('../dhan-auth').storedToken())   // docs/240: TokenManager store
       : (this.config.dhanAccessToken || own.accessToken);
 
     // Paper mode with no creds → run the simulator. This is the default dev path.

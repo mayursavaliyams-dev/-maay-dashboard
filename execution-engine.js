@@ -369,19 +369,12 @@ class ExecutionEngine {
     };
   }
 
-  // Decode JWT payload and check exp claim. Returns true if token is
+  // True if the TokenManager's token (dhan-auth.js → data/dhan-token.json) is
   // missing, malformed, or past its expiry. Paper mode never calls this.
+  // docs/240: was process.env.DHAN_ACCESS_TOKEN — a source the connector did not use.
   _isTokenExpired() {
-    try {
-      const token = process.env.DHAN_ACCESS_TOKEN || '';
-      const parts = token.split('.');
-      if (parts.length !== 3) return true;
-      const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-      const payload = JSON.parse(Buffer.from(b64, 'base64').toString());
-      return !payload.exp || payload.exp * 1000 <= Date.now();
-    } catch (_) {
-      return true;
-    }
+    try { return require('./dhan-auth').expiredSync(); }
+    catch (_) { return true; }   // fail closed: an unreadable store blocks live entries
   }
 
   // ── Called every 5s by server bot loop ─────────────────────────

@@ -6,7 +6,7 @@
 
 const DhanClient = require('./dhan-client');
 const DhanWsFeed = require('./dhan-ws-feed');
-const { normalizeDhanAccessToken, normalizeDhanClientId, validateDhanCredentials } = require('./dhan-auth');
+const { normalizeDhanAccessToken, normalizeDhanClientId, validateDhanCredentials, storedToken } = require('./dhan-auth');
 const MC_ = (() => { try { return require('./market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 const SENSEX_SECURITY_ID = process.env.DHAN_SENSEX_SECURITY_ID || '51';
@@ -55,7 +55,7 @@ class LiveConnector {
 
   async connect() {
     const clientId = normalizeDhanClientId(this.config.dhanClientId || process.env.DHAN_CLIENT_ID);
-    const accessToken = normalizeDhanAccessToken(this.config.dhanAccessToken || process.env.DHAN_ACCESS_TOKEN);
+    const accessToken = normalizeDhanAccessToken(this.config.dhanAccessToken || storedToken())   // docs/240;
 
     if (!clientId || !accessToken || clientId === 'your_dhan_client_id') {
       throw new Error('DHAN_CLIENT_ID / DHAN_ACCESS_TOKEN not set — live connector cannot start');
@@ -100,7 +100,7 @@ class LiveConnector {
 
   async refreshAuth({ clientId, accessToken } = {}) {
     const nextClientId = normalizeDhanClientId(clientId || this.config.dhanClientId || process.env.DHAN_CLIENT_ID);
-    const nextAccessToken = normalizeDhanAccessToken(accessToken || this.config.dhanAccessToken || process.env.DHAN_ACCESS_TOKEN);
+    const nextAccessToken = normalizeDhanAccessToken(accessToken || this.config.dhanAccessToken || storedToken())   // docs/240;
 
     if (!nextClientId || !nextAccessToken) {
       throw new Error('Cannot refresh Dhan auth without DHAN_CLIENT_ID and DHAN_ACCESS_TOKEN');
@@ -115,7 +115,7 @@ class LiveConnector {
     this.config.dhanClientId = nextClientId;
     this.config.dhanAccessToken = nextAccessToken;
     process.env.DHAN_CLIENT_ID = nextClientId;
-    process.env.DHAN_ACCESS_TOKEN = nextAccessToken;
+    /* docs/240: the token is no longer copied into process.env — that made a second source. */
 
     if (this.client) this.client.updateCredentials({ clientId: nextClientId, accessToken: nextAccessToken });
     else this.client = this._createClient(nextClientId, nextAccessToken);

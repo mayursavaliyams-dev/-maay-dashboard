@@ -187,7 +187,7 @@ function classifyUpstoxAccount(status, body, error) {
  */
 async function dhan() {
   const name = 'Dhan — market feed and account';
-  const vars = ['DHAN_CLIENT_CODE', 'DHAN_ACCESS_TOKEN or DHAN_PIN + DHAN_TOTP_SECRET'];
+  const vars = ['DHAN_CLIENT_CODE', 'DHAN_PIN + DHAN_TOTP_SECRET (token: data/dhan-token.json via dhan-auth, docs/240)'];
   let auth;
   try { auth = require('./dhan-auth.js'); }
   catch (e) { return { name, vars, status: 'ABSENT', detail: `dhan-auth is not loadable: ${scrub(e.message)}` }; }
@@ -197,10 +197,11 @@ async function dhan() {
 
   let stored = null;
   try { stored = auth.readStored(); } catch (_) { stored = null; }
-  const token = (stored && stored.token) || env('DHAN_ACCESS_TOKEN');
+  /* docs/240: the TokenManager's store is the only source; DHAN_ACCESS_TOKEN is not read. */
+  const token = stored && stored.token;
   if (!token) {
     return { name, vars, status: 'ABSENT',
-             detail: 'no access token on disk or in the environment — the bot mints one at boot from the PIN and TOTP secret; run the server, or set DHAN_ACCESS_TOKEN' };
+             detail: 'no access token in data/dhan-token.json — the bot mints one at boot from the PIN and TOTP secret; run the server' };
   }
 
   const head = { Accept: 'application/json', 'access-token': token, 'client-id': client };

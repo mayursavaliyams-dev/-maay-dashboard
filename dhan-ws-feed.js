@@ -3,7 +3,7 @@
  */
 const WebSocket = require('ws');
 const EventEmitter = require('events');
-const { normalizeDhanAccessToken, normalizeDhanClientId, validateDhanCredentials } = require('./dhan-auth');
+const { normalizeDhanAccessToken, normalizeDhanClientId, validateDhanCredentials, storedToken } = require('./dhan-auth');
 
 const URL_BASE = 'wss://api-feed.dhan.co';
 const DISCONNECT_REASONS = {
@@ -30,7 +30,7 @@ class DhanWsFeed extends EventEmitter {
   constructor({ clientId, accessToken } = {}) {
     super();
     this.clientId = normalizeDhanClientId(clientId || process.env.DHAN_CLIENT_ID);
-    this.accessToken = normalizeDhanAccessToken(accessToken || process.env.DHAN_ACCESS_TOKEN);
+    this.accessToken = normalizeDhanAccessToken(accessToken || storedToken())   // docs/240: TokenManager store, not the env var;
     this.ws = null;
     this.connected = false;
     this._reconnectAttempt = 0;

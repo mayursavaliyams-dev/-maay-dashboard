@@ -44,7 +44,9 @@ const fullEnv = (over = {}) => ({
   UPSTOX_ACCESS_TOKEN: GOOD_UPSTOX,
   KOTAK_CONSUMER_KEY: 'a-real-kotak-key',
   DHAN_CLIENT_ID: '1100000000',
-  DHAN_ACCESS_TOKEN: 'dhan-token',
+  /* docs/240 (2026-10-11): a pasted DHAN_ACCESS_TOKEN is no longer a credential — PIN + TOTP is */
+  DHAN_PIN: '123456',
+  DHAN_TOTP_SECRET: 'GEZDGNBVGY3TQOJQ',
   ...over,
 });
 const attempt = (env) => { try { return { ok: true, r: selectConnector(env, CLASSES) }; } catch (e) { return { ok: false, code: e.code, msg: e.message }; } };
@@ -81,13 +83,13 @@ console.log('\n2 · a broken credential is a REFUSAL, never a substitution');
   ok(attempt(absent).code === 'CONNECTOR_CREDENTIALS', 'an absent token throws');
 
   // Every direction, not just the measured one.
-  ok(attempt(fullEnv({ LIVE_CONNECTOR: 'dhan', DHAN_ACCESS_TOKEN: '' })).code === 'CONNECTOR_CREDENTIALS',
+  ok(attempt(fullEnv({ LIVE_CONNECTOR: 'dhan', DHAN_PIN: '', DHAN_TOTP_SECRET: '' })).code === 'CONNECTOR_CREDENTIALS',
     'a broken Dhan credential does not fall back to Upstox either — the rule is symmetric');
   ok(attempt(fullEnv({ LIVE_CONNECTOR: 'kotak', KOTAK_CONSUMER_KEY: 'your_consumer_key_here' })).code === 'CONNECTOR_CREDENTIALS',
     'the .env.example placeholder is recognised as unusable rather than accepted as a value');
 
-  const dhanBoth = attempt(fullEnv({ LIVE_CONNECTOR: 'dhan', DHAN_CLIENT_ID: '', DHAN_ACCESS_TOKEN: '' }));
-  ok(dhanBoth.missing === undefined && /DHAN_CLIENT_ID/.test(dhanBoth.msg) && /DHAN_ACCESS_TOKEN/.test(dhanBoth.msg),
+  const dhanBoth = attempt(fullEnv({ LIVE_CONNECTOR: 'dhan', DHAN_CLIENT_ID: '', DHAN_PIN: '', DHAN_TOTP_SECRET: '' }));
+  ok(dhanBoth.missing === undefined && /DHAN_CLIENT_ID/.test(dhanBoth.msg) && /DHAN_PIN/.test(dhanBoth.msg),
     'when several credentials are missing, ALL of them are named — not just the first');
 }
 

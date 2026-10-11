@@ -26,11 +26,9 @@
 const TOKEN_ENV = {
   upstox: 'UPSTOX_ACCESS_TOKEN',
   kotak:  'KOTAK_ACCESS_TOKEN',
-  /* Back on 2026-09-24 with a new account. Dhan issues a JWT too, so the expiry
-     logic below reads it unchanged. The token itself usually comes from
-     data/dhan-token.json (dhan-auth.js mints it daily); the variable is the
-     manual override an operator can always fall back to. */
-  dhan:   'DHAN_ACCESS_TOKEN',
+  /* Dhan is NOT here since 2026-10-11 (docs/240): its token is read from the
+     TokenManager (dhan-auth.js → data/dhan-token.json) in statusForConnector below,
+     and DHAN_ACCESS_TOKEN is no longer read anywhere at runtime. */
 };
 
 function normalizeToken(value) {
@@ -82,6 +80,18 @@ function getBrokerTokenStatus(token) {
  */
 function statusForConnector(connectorName, env = process.env) {
   const name = String(connectorName || '').toLowerCase();
+  /* DHAN READS THE TOKENMANAGER, NOT A VARIABLE (docs/240, 2026-10-11).
+     The bot's Dhan token lives in data/dhan-token.json, owned by dhan-auth.js. Reading
+     DHAN_ACCESS_TOKEN here gave /api/health "valid:false, no token" while the connector —
+     on the stored token — reported serverValid:true. Both now come from the same store,
+     and the token is named by fingerprint only. `payload` carries the exp claim alone. */
+  if (name === 'dhan') {
+    const v = require('./dhan-auth').view();
+    return { connector: name, tokenEnv: null, source: v.source, fingerprint: v.fingerprint,
+      valid: v.valid, reason: v.reason, expiresAt: v.expiresAt, expiresAtIST: v.expiresAtIST, hoursLeft: v.hoursLeft,
+      servedFingerprint: v.served ? v.served.fingerprint : null, sameAsServed: v.sameAsServed,
+      legacyEnvSet: v.legacyEnvSet, payload: v.exp ? { exp: v.exp } : null };
+  }
   const key = TOKEN_ENV[name];
   if (!key) {
     return { connector: name || null, tokenEnv: null, valid: null, reason:

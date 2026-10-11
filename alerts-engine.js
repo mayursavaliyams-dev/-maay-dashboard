@@ -191,6 +191,11 @@ const RULES = [
     uses: 'config-guard.js: config/option-system.json vs data/option-system/changes.jsonl, config/alerts.json vs data/alerts-engine/mute-changes.jsonl + config-changes.jsonl (fingerprints in data/config-guard/)',
     note: 'critical (delivered): keys whose value on disk is not the last logged value — old → new listed; who/when is unknown by definition (no log row). Also: file unreadable, deleted, change log shortened',
     defaults: {} },
+  // 11-10-2026 — token-sources.js (owner order: "if two token sources disagree → P5 critical alert", docs/240).
+  { id: 'tokenSourceMismatch', n: 36, p: 'P5', name: 'Dhan token sources disagree (checked at startup)', family: 'tokensources', wired: 'LIVE',
+    uses: 'token-sources.js: data/dhan-token.json (TokenManager, dhan-auth.js) vs the in-process served token vs DHAN_ACCESS_TOKEN (legacy, must be unset); fingerprints only (GET /api/token/sources)',
+    note: 'critical (delivered): two present sources with different fingerprints, or the legacy DHAN_ACCESS_TOKEN still set. Never carries a token — sha256 first 8 hex only',
+    defaults: {} },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };

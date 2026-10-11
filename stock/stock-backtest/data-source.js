@@ -54,7 +54,7 @@ class BacktestDataSource {
     this.idMap = {};
     try { this.idMap = JSON.parse(fs.readFileSync(path.resolve(idMapFile), 'utf8')); } catch (_) {}
 
-    const clientId = process.env.DHAN_CLIENT_ID, token = process.env.DHAN_ACCESS_TOKEN;
+    const clientId = process.env.DHAN_CLIENT_ID, token = require('../../dhan-auth').storedToken();   // docs/240: TokenManager store, not the env var
     this.client = (DhanClient && clientId && token) ? new DhanClient({ clientId, accessToken: token }) : null;
     this.live = !!this.client;
   }

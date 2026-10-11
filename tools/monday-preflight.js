@@ -48,7 +48,7 @@ const row = (id, label, status, detail) => ({ id, label, status, detail });
 function checkToken(f) {
   const s = f.authStatus;
   if (!s || !s.clientIdSet) return row('token', 'Dhan token', 'FAIL', 'no client id configured');
-  if (s.pastedTokenSet) return row('token', 'Dhan token', 'WARN', 'a pasted DHAN_ACCESS_TOKEN overrides the stored one; its expiry is not read here');
+  if (s.pastedTokenSet) return row('token', 'Dhan token', 'WARN', 'DHAN_ACCESS_TOKEN is still set — it is IGNORED since 2026-10-11 (docs/240) and raises P5 tokenSourceMismatch at the bot start; remove it from .env');
   const st = s.stored;
   if (!st || st.hoursLeft == null) return row('token', 'Dhan token', s.canMintWithoutBrowser ? 'WARN' : 'FAIL', 'no stored token with a known expiry' + (s.canMintWithoutBrowser ? '; the bot can mint one (PIN+TOTP set)' : ' and the bot cannot mint one'));
   const hoursToClose = (at(f.day, T.session_close_ist) - f.nowMs) / 3600e3;

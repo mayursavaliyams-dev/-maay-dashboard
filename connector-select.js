@@ -84,9 +84,9 @@ const REQUIREMENTS = {
     { key: 'DHAN_PIN', check: (v, env) => {
       const pin = String(v || '').trim();
       const secret = String((env && env.DHAN_TOTP_SECRET) || '').trim();
-      const pasted = String((env && env.DHAN_ACCESS_TOKEN) || '').trim();
-      if (pasted) return null;                         // a hand-pasted token is enough
-      if (!pin && !secret) return 'no way to authenticate: set DHAN_PIN and DHAN_TOTP_SECRET to mint a token daily, or paste one into DHAN_ACCESS_TOKEN';
+      /* docs/240 (2026-10-11): a pasted DHAN_ACCESS_TOKEN is no longer a credential — the
+         TokenManager (dhan-auth.js) mints and stores the one token every reader uses. */
+      if (!pin && !secret) return 'no way to authenticate: set DHAN_PIN and DHAN_TOTP_SECRET so dhan-auth.js can mint the token daily (DHAN_ACCESS_TOKEN is no longer read — docs/240)';
       if (!pin) return 'DHAN_TOTP_SECRET is set but DHAN_PIN is not — minting needs both';
       if (!secret) return 'DHAN_PIN is set but DHAN_TOTP_SECRET is not — minting needs both';
       if (!/^\d{4,8}$/.test(pin)) return 'the PIN should be the 4-8 digit login PIN';

@@ -139,8 +139,13 @@ console.log('\n4 · the stock bot cannot go live on credentials it merely found'
      that exists on this machine right now. */
   const sharedEnvHasDhan = C.credentials.some(f =>
     f.file === '.env' && f.orderCapableCredentials.some(k => k.key === 'DHAN_ACCESS_TOKEN'));
-  ok(sharedEnvHasDhan,
-    'the shared root .env DOES hold DHAN_ACCESS_TOKEN — measured, not assumed; this is why §4 exists');
+  /* CHANGED 2026-10-11 (docs/240, owner order): DHAN_ACCESS_TOKEN is no longer read at runtime — the
+     TokenManager (dhan-auth.js → data/dhan-token.json) is the one source — and the owner removed it from
+     the shared .env. Measured (presence only, by the census): it is gone. §4 below still drives the
+     shared-credential SHAPE, because a shared order-capable credential could come back. If this fails,
+     the variable is back in .env: token-sources.js raises P5 tokenSourceMismatch at the bot start too. */
+  ok(!sharedEnvHasDhan,
+    'the shared root .env NO LONGER holds a DHAN_ACCESS_TOKEN value — measured, not assumed (owner removed it, docs/240)');
 
   const asItIsToday = { DHAN_CLIENT_ID: 'x', DHAN_ACCESS_TOKEN: 'y' };
   ok(armingState(asItIsToday).paperMode === true,

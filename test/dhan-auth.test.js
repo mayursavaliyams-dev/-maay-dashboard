@@ -121,10 +121,13 @@ console.log('\n  §4 — a new token is minted only when the old one was refused
   ok(stillBad.ok === false && stillBad.minted === true && mints === 1 && /still refuses/.test(stillBad.message),
     'a brand-new token the broker still refuses is reported as such, and minting does not repeat');
 
-  /* a pasted token always wins over the machine's own */
+  /* CHANGED 2026-10-11 (docs/240, owner: "all must use the shared TokenManager only"): a pasted
+     DHAN_ACCESS_TOKEN no longer wins — it is ignored, and token-sources.js flags it at startup. */
   process.env.DHAN_ACCESS_TOKEN = jwt(Date.now() + 10 * 3600e3);
   const pasted = await A.current();
-  ok(pasted.token === process.env.DHAN_ACCESS_TOKEN && /\.env/.test(pasted.source), 'a token pasted in .env overrides the stored one — a human can always take over');
+  ok(pasted.token === A.readStored().token && pasted.token !== process.env.DHAN_ACCESS_TOKEN && pasted.source === 'data/dhan-token.json',
+    'a token pasted in .env is IGNORED — the TokenManager store is the one source (docs/240)');
+  ok(A.status().pastedTokenSet === true && A.view().legacyEnvSet === true, 'but its presence is reported (status/view), so the startup check can flag it');
   delete process.env.DHAN_ACCESS_TOKEN;
 
   /* the refusal when nothing is configured */
@@ -169,7 +172,10 @@ console.log('\n  §6 — wired');
     && /setInterval\(\(\) => \{ _persistOptHLDay\(\); _runSharedTicks\(\); \}, 60 \* 1000\)/.test(server),
     'and keeps checking, because a 24-hour token expires inside a running session');
   ok(/app\.get\('\/api\/dhan\/token'/.test(server) && /app\.post\('\/api\/dhan\/token\/refresh'/.test(server), 'its state can be read, and a refresh can be asked for');
-  ok(/dhan:\s*'DHAN_ACCESS_TOKEN'/.test(fs.readFileSync(path.join(ROOT, 'broker-token.js'), 'utf8')), 'broker-token knows the Dhan variable again');
+  /* CHANGED 2026-10-11 (docs/240): broker-token reads Dhan from the TokenManager, not a variable */
+  const bt = fs.readFileSync(path.join(ROOT, 'broker-token.js'), 'utf8');
+  ok(!/dhan:\s*'DHAN_ACCESS_TOKEN'/.test(bt) && /name === 'dhan'[\s\S]{0,400}require\('\.\/dhan-auth'\)\.view\(\)/.test(bt),
+    'broker-token reads the Dhan token through dhan-auth.view() (the TokenManager), not DHAN_ACCESS_TOKEN');
 }
 
 console.log(`\n${pass} assertions passed`);
