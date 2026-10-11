@@ -44,7 +44,7 @@ ok(cards.every((c) => new RegExp('id="' + c + '"').test(home)), 'home has the ni
 const goLinks = [...home.matchAll(/<a class="go" href="([^"]+)"/g)].map((m) => m[1].split('?')[0].replace(/^\//, ''));
 ok(goLinks.length >= 10 && goLinks.every((f) => fs.existsSync(path.join(PUB, f))), `every home card links to a page that exists (${goLinks.length} links)`);
 const homeApis = [...new Set([...strip(inline(home).join('\n')).matchAll(/'\/api\/([a-z0-9\-/]+)/g)].map((m) => m[1].replace(/\/$/, '')))];
-const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream'];
+const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream', 'outlook/latest'];
 const unknown = homeApis.filter((u) => !allowed.some((a) => u === a || u.indexOf(a + '/') === 0 || u.indexOf(a + '?') === 0 || u === a.split('/')[0]));
 ok(unknown.length === 0, `home reads only existing endpoints (${homeApis.join(', ')})${unknown.length ? ' — unexpected: ' + unknown.join(', ') : ''}`);
 ok(/badge\('info_only'/.test(home) && /docs\/218/.test(home), 'top signals carry INFO_ONLY with the Phase-4 reason (docs/218)');
@@ -212,12 +212,61 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
   ok(/id="amiFeedSt"/.test(ah) && /AMI STALE/.test(ah) && /AMI_STALE_MS/.test(ah), 'ami-heatmap: a stale AmiBroker feed is shown STALE in words');
 }
 
-/* option-system Save guard (owner 2026-10-11, after the unexplained 11:47 5 → 7 change) */
+/* option-system Save guard (owner 2026-10-11, after the unexplained 11:47 5 → 7 change) + the safe-save
+   contract (docs/206 §9.4, docs/234): POST /api/config/change {file, patch, who, reason, confirm:true},
+   feature-detected, falling back to the old (audited) POST /api/option-system with the same guard. */
 {
-  const os = read('option-system.html');
+  const os = read('option-system.html'), osJs = strip(inline(os).join('\n'));
   ok(/id="who" value=""/.test(os) && !/id="who" value="owner"/.test(os), 'option-system: "Changed by" has no default — a name must be typed');
-  ok(/who\.length < 2/.test(os) && /window\.confirm\(/.test(os) && /→/.test(os), 'option-system: Save refuses without a name and asks to confirm every old → new value');
+  ok(/who\.length < 2/.test(osJs) && /who\.length > 80/.test(osJs) && /\/\^settings page\$\/i\.test\(who\)/.test(osJs), 'option-system: Save refuses a name under 2 or over 80 characters, and "settings page" (the backend refuses it too)');
+  ok(/<input id="reason"[^>]*maxlength="300"[^>]*aria-required="true"/.test(os) && /reason\.length < 5/.test(osJs), 'option-system: a required Reason field (5–300 chars) sits next to "Changed by"');
   ok(!/who: \$\('who'\)\.value \|\| 'owner'/.test(os), 'option-system: no silent fallback to who "owner"');
+  const conf = osJs.indexOf('window.confirm('), postNew = osJs.indexOf("postJson('/api/config/change'"), postOld = osJs.indexOf("postJson('/api/option-system'");
+  ok(conf > 0 && postNew > conf && postOld > conf && /\\n\\nReason: ' \+ reason/.test(osJs) && /→/.test(osJs), 'option-system: the confirm (every old → new + the reason) comes before BOTH POSTs');
+  ok(/postJson\('\/api\/config\/change', \{ file: 'option-system', patch: p, who: who, reason: reason, confirm: true \}\)/.test(osJs), 'option-system: Save → POST /api/config/change {file, patch, who, reason, confirm:true}');
+  ok(/if \(x\.s === 404 && !x\.j\.code\) return viaOld\(\);/.test(osJs) && /MODE === 'old' \? viaOld\(\)/.test(osJs), 'option-system: a 404 from /api/config/change falls back to the old route (no second confirm); once known, the old route is used directly');
+  ok(/fetch\('\/api\/config\/changes\?file=option-system&limit=100'/.test(osJs) && /r\.status === 404/.test(osJs) && /'\/api\/option-system\/changes\?limit=300'/.test(osJs), 'option-system: the change log reads /api/config/changes (newest first); a 404 there switches log + Save to the old API');
+  ok(/'\/api\/config\/audit\?id=' \+ encodeURIComponent\(c\.auditId\)/.test(osJs) && /c\.audit \|\|/.test(osJs), 'option-system: each log row links to its disk audit record (GET /api/config/audit?id=)');
+  ok(['WHO_REQUIRED', 'REASON_REQUIRED', 'CONFIRM_REQUIRED', 'VALIDATION', 'WS_BUDGET'].every((c) => osJs.includes("code === '" + c + "'")) && /errs\.join\('; '\)/.test(osJs), 'option-system: every error code (400 WHO/REASON/CONFIRM_REQUIRED, VALIDATION with all errors, 409 WS_BUDGET) has its own message');
+  ok(/updateButtons\(\);\s+\/\/ first:[^\n]*\n\s+\$\('saveMsg'\)\.innerHTML = '<span class="err">Not saved/.test(inline(os).join('\n')), 'option-system: the refusal text is written AFTER updateButtons() (which used to wipe it while edits were pending)');
+  // the page-side WebSocket preview uses the server's formula (option-config.js wsEstimate): ±3 = 3,840 fits, ±4 = 4,692 is over 90% of 5,000
+  const src = osJs.slice(osJs.indexOf('function wsCount'), osJs.indexOf('function showWs'));
+  const CUR = { stockStrikesEachSide: 3, count: 3840, capacity: 5000, limit: 4500, refusePct: 90, pct: 76.8, over: false, connections: 1, perConnectionLimit: 5000, maxStockStrikesEachSide: 3, breakdown: { stockLadder: { stocks: 213, sides: 2, strikes: 7, contracts: 2982 }, stockPrices: 213, otherIds: 645 } };
+  const sbo = { CURWS: CUR, WS_KEYS: ['universe.stock_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot'], byKey: (k) => (k === 'data.ws_instrument_budget' ? { value: 5000 } : null) };
+  vm.createContext(sbo); vm.runInContext(src + '; this.__ = { wsPreview, wsLine, wsRule };', sbo);
+  const P3 = sbo.__.wsPreview({ 'universe.stock_strikes_each_side': 3 }), P4 = sbo.__.wsPreview({ 'universe.stock_strikes_each_side': 4 });
+  ok(P3.count === 3840 && !P3.over && P4.count === 4692 && P4.over && P4.maxStockStrikesEachSide === 3 && sbo.__.wsPreview({ 'ema.fast': 8 }) === null, 'option-system: WS preview = the server formula (±3 → 3,840 under the line; ±4 → 4,692 over; only WS keys trigger it)');
+  ok(/90% of 5,000 = 4,500/.test(sbo.__.wsRule(P4)) && /±3 = 3,840/.test(sbo.__.wsRule(P4)) && /OVER the 90% line/.test(sbo.__.wsLine(P4)), 'option-system: the WS rule is spelled out — "90% of 5,000 = 4,500 … largest allowed ±3 = 3,840"');
+}
+
+/* Next Session Outlook page (docs/227 hand-over, docs/234) */
+{
+  const ol = read('outlook.html'), olJs = strip(inline(ol).join('\n'));
+  ok(/<html[^>]*data-ui="v2"/.test(ol) && /\/js\/rail\.js/.test(ol) && /\/js\/ui-kit\.js\?v=20261011/.test(ol) && /\/js\/fit\.js/.test(ol) && (ol.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1, 'outlook: v2 page with rail, ui-kit shell, fit.js and exactly one fit region');
+  ok(/\{ h: '\/outlook\.html',[^}]*k: 'live'/.test(rail), 'outlook: rail entry in the Live group');
+  ok(['/latest', "/model'", "/indicators'", "/sectors'", "/accuracy'", "/history?days="].every((u) => olJs.includes(u)) && /BASE = '\/api\/outlook'/.test(olJs), 'outlook: reads all six endpoints (latest, history, accuracy, indicators, sectors, model)');
+  ok(/'\/ws\/outlook'/.test(olJs) && /j\.type === 'hello'/.test(olJs) && /j\.type === 'update'/.test(olJs) && /K\.poll\(tick/.test(olJs), 'outlook: live through WS /ws/outlook (hello + update) with a polling fallback');
+  ok(!/\b(CALL|PUT|BUY|SELL)\b/.test(ol) && !/sideChip/.test(ol), 'outlook: no CALL / PUT / BUY / SELL word and no side chip anywhere on the page');
+  ok(/class="disc" role="note"/.test(ol) && />INFO ONLY</.test(ol) && /L\.disclaimer/.test(olJs), 'outlook: INFO ONLY disclaimer always visible (the API text replaces the default)');
+  ok(/NO EDGE vs the S&amp;P close/.test(olJs) && /h\.edgeWhy/.test(olJs) && /S&amp;P-sign baseline/.test(olJs) && /\(n <span class="num">' \+ nfmt\(mt\.n\)/.test(olJs), 'outlook: edge:false is shown with "model x% vs S&P-sign baseline y% (n N)" and the edgeWhy text');
+  ok(/'<b class="num">' \+ p1\(c\.p\) \+ '<\/b> of <b class="num">' \+ nfmt\(c\.n\)/.test(olJs) && /UNMEASURED/.test(olJs), 'outlook: confidence reads "p% of n [CI]" or UNMEASURED');
+  ok(/class="cand" role="note"/.test(olJs) && /<span>CANDIDATE<\/span>/.test(olJs) && /\.cand\{[^}]*dashed/.test(ol), 'outlook: the ridge candidate sits in a muted, dashed CANDIDATE box');
+  ok(/UNMEASURED<\/span> <span class="muted">exposure, not a trade side/.test(ol) && /b\.basis/.test(olJs), 'outlook: sectors are exposure only, labelled UNMEASURED with the API basis');
+  ok(/var why = it\.reason \|\| it\.fetchError/.test(olJs) && /no value and no reason given by the API/.test(olJs) && /b\.missing/.test(olJs), 'outlook: every null indicator shows its reason (GIFT Nifty, FII/DII, unopened Asian markets) + the missing list');
+  ok(/K\.table\(\$\('histTable'\)/.test(olJs) && /function barSvg/.test(olJs) && /<svg class="ch"/.test(olJs), 'outlook: history through UIKit.table; accuracy as a small inline SVG');
+  {
+    const src = olJs.slice(olJs.indexOf('var HOL = null'), olJs.indexOf('function renderSched'));
+    const sb2 = {}; vm.createContext(sb2); vm.runInContext(src + '; this.__ = { slotList, set: function (h) { HOL = h; } };', sb2);
+    const T = sb2.__, IST = (s) => Date.parse(s + '+05:30');
+    const nx = T.slotList(IST('2026-10-11T14:00:00'), IST('2026-10-13T00:00:00')).filter((s) => s.publishes);
+    ok(nx.length === 4 && nx[0].at === IST('2026-10-11T20:00:00') && nx[1].at === IST('2026-10-12T06:30:00') && nx[2].at === IST('2026-10-12T08:45:00') && nx[3].at === IST('2026-10-12T20:00:00'), 'outlook schedule: Sun 14:00 → next runs Sun 20:00, Mon 06:30, 08:45, 20:00 (IST)');
+    T.set({ '2026-10-20': 'Dussehra' });
+    const d = T.slotList(IST('2026-10-20T00:00:00'), IST('2026-10-20T23:59:00'));
+    ok(d.filter((s) => s.skip === 'Dussehra').map((s) => s.job).join() === 'early,morning' && d.some((s) => s.job === 'evening' && !s.skip), 'outlook schedule: 06:30 / 08:45 skip an NSE holiday, 20:00 still runs');
+    const sat = T.slotList(IST('2026-10-17T00:00:00'), IST('2026-10-17T23:59:00'));
+    ok(sat.length === 1 && sat[0].job === 'measure' && !sat[0].publishes, 'outlook schedule: Saturday only re-measures (publishes nothing)');
+  }
+  ok(/id="cOutlook"/.test(home) && /<a class="go" href="\/outlook\.html">/.test(home) && /'\/api\/outlook\/latest'/.test(home) && /NO EDGE vs the S&amp;P close/.test(home), 'home: one Outlook card (lean, confidence, the no-edge line) linking to /outlook.html');
 }
 
 console.log(`\nui-qa: ${pass} passed`);

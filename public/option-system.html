@@ -35,7 +35,7 @@
   .bar{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:var(--fs-sm); }
   .bar input{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 8px; font:inherit; font-size:var(--fs-sm); }
   .banner{ border:1px solid var(--red); background:color-mix(in srgb, var(--red) 10%, transparent); color:#ffb3c0; border-radius:9px; padding:8px 12px; font-size:var(--fs-sm); white-space:pre-wrap; display:none; }
-  .cols{ display:grid; grid-template-columns:minmax(0,2.3fr) minmax(0,1fr); gap:12px; min-height:0; }
+  .cols{ display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1.25fr); gap:12px; min-height:0; }
   .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:8px 10px; min-width:0; }
   h3{ margin:4px 0 6px; font-size:var(--fs-md); }
   table{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
@@ -58,11 +58,28 @@
   .nav{ display:flex; gap:4px; flex-wrap:wrap; }
   .err{ color:var(--red); font-size:var(--fs-sm); } .ok{ color:var(--green); font-size:var(--fs-sm); }
   .scroll{ overflow:auto; min-height:0; }
+  [hidden]{ display:none !important; }   /* #wsBox toggles `hidden`; a display rule must not override it */
+  .bar input.reason{ width:20em; max-width:100%; }
+  .bar input.bad{ border-color:var(--red); }
+  .wsbox{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:9px; padding:6px 12px; font-size:var(--fs-sm); line-height:1.5; }
+  .wsbox.over{ border-color:var(--red); background:color-mix(in srgb, var(--red) 10%, transparent); }
+  .wsbox b{ font-family:var(--font-num); }
+  .wsbox .why{ display:block; }
+  td.rsn{ font-size:var(--fs-xs); color:var(--muted); overflow-wrap:anywhere; }
+  td.lkey{ font-family:var(--font-num); color:var(--dim); font-size:var(--fs-xs); overflow-wrap:anywhere; min-width:9em; }
+  td a.aud{ color:var(--info-text); font-size:var(--fs-xs); white-space:nowrap; }
   /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there
      (tokens.css), and rem here follows the root, so text grows and no box moves. */
   @media (min-width:1900px){ html{ font-size:18px; } }
   @media (min-width:2400px){ html{ font-size:19px; } }
   @media (max-width:1100px){ .cols{ grid-template-columns:1fr; } }
+  /* phone: the Reason field added a row (docs/234) — the description line gives that room back */
+  @media (max-width:600px){
+    .hd .sub{ display:none; }
+    .bar label{ flex:1 1 100%; display:flex; align-items:center; gap:6px; }
+    .note.restart{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .bar label input, .bar input.reason{ flex:1 1 auto; width:auto; min-width:0; min-height:40px; }
+  }
 </style>
 </head>
 <body>
@@ -77,11 +94,13 @@
     <span class="nav" id="nav"></span>
     <span style="margin-left:auto"></span>
     <label class="muted">Changed by <input id="who" value="" placeholder="your name (required)" maxlength="80" spellcheck="false" autocomplete="off" aria-required="true"></label>
+    <label class="muted">Reason <input id="reason" class="reason" value="" placeholder="why — required, 5+ characters" maxlength="300" spellcheck="true" autocomplete="off" aria-required="true"></label>
     <button class="btn primary" id="save" disabled>Save changes</button>
     <button class="btn" id="undo" disabled>Discard</button>
     <span id="saveMsg"></span>
   </div>
-  <div class="note muted" style="font-size:var(--fs-xs)">A saved value is validated on the server (types, ranges and the relations between keys). Modules read the file when they start: a WIRED change takes effect at the next bot restart. Saving from another device needs the control token (server route guard).</div>
+  <div class="wsbox" id="wsBox" hidden role="status" aria-live="polite"></div>
+  <div class="note muted restart" style="font-size:var(--fs-xs)" title="A saved value is validated on the server (types, ranges and the relations between keys). Modules read the file when they start: a WIRED change takes effect at the next bot restart. Saving from another device needs the control token (server route guard).">A saved value is validated on the server (types, ranges and the relations between keys). Modules read the file when they start: a WIRED change takes effect at the next bot restart. Saving from another device needs the control token (server route guard).</div>
   <div data-fit>
     <div class="cols">
       <div class="card scroll">
@@ -91,10 +110,10 @@
         </table>
       </div>
       <div class="card scroll">
-        <h3>Change log</h3>
+        <h3>Change log <span class="muted" id="logSrc" style="font-size:var(--fs-xs);font-weight:600"></span></h3>
         <table>
-          <thead><tr><th>Time</th><th>Who</th><th>Key</th><th>Old → New</th></tr></thead>
-          <tbody id="log"><tr><td colspan="4" class="muted">loading…</td></tr></tbody>
+          <thead><tr><th>Time</th><th>Who · reason</th><th>Key</th><th>Old → New</th><th>Audit</th></tr></thead>
+          <tbody id="log"><tr><td colspan="5" class="muted">loading…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -215,13 +234,75 @@
       renderChips(); renderNav(); render(); updateButtons();
     }).catch(function (e) { $('tb').innerHTML = '<tr><td colspan="4" class="err">' + esc(e.message) + '</td></tr>'; });
   }
+  /* SAFE SAVE (docs/206 §9.4, docs/234): Save goes to POST /api/config/change {file, patch, who, reason, confirm:true}.
+     MODE 'new' = that API answers; 'old' = it 404s on this server, so the page falls back to the old (still audited)
+     POST /api/option-system with the same guard. The change log follows the same mode. */
+  var MODE = 'unknown', CURWS = null;
+  var WS_KEYS = ['universe.stock_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot'];
+  function istTime(at) { var ms = Date.parse(at); return isFinite(ms) ? new Date(ms + 330 * 60e3).toISOString().slice(0, 19).replace('T', ' ') : esc(at || '—'); }
+  function logRows(rows, withAudit) {
+    return rows.length ? rows.map(function (c) {
+      var aud = withAudit && c.auditId ? '<a class="aud" href="' + esc(c.audit || ('/api/config/audit?id=' + encodeURIComponent(c.auditId))) + '" target="_blank" rel="noopener" title="Disk audit record ' + esc(c.auditId) + ' (who, ip, session, body)">audit ↗</a>' : '<span class="dim" title="' + (withAudit ? 'rows before 2026-10-11 have no audit id' : 'the old log has no audit link') + '">—</span>';
+      return '<tr><td class="num" style="white-space:nowrap" title="' + istTime(c.at) + ' IST">' + istTime(c.at).slice(5, 16) + '</td><td>' + esc(c.who) + (c.reason ? '<div class="rsn" style="font-size:var(--fs-xs);color:var(--muted)">' + esc(c.reason) + '</div>' : '') + '</td><td class="lkey">' + esc(c.key) + '</td><td class="num" style="white-space:nowrap">' + esc(JSON.stringify(c.old)) + ' → <b>' + esc(JSON.stringify(c.new)) + '</b></td><td>' + aud + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted">No change saved yet. The file holds the owner\'s defaults (docs/206).</td></tr>';
+  }
   function loadLog() {
-    return fetch('/api/option-system/changes?limit=300').then(function (r) { return r.json(); }).then(function (j) {
-      var rows = (j.changes || []).slice().reverse();
-      $('log').innerHTML = rows.length ? rows.map(function (c) {
-        return '<tr><td class="num">' + esc(String(c.at || '').replace('T', ' ').slice(0, 19)) + '</td><td>' + esc(c.who) + '</td><td class="key">' + esc(c.key) + '</td><td class="num">' + esc(JSON.stringify(c.old)) + ' → <b>' + esc(JSON.stringify(c.new)) + '</b></td></tr>';
-      }).join('') : '<tr><td colspan="4" class="muted">No change saved yet. The file holds the owner\'s defaults (docs/206).</td></tr>';
-    }).catch(function (e) { $('log').innerHTML = '<tr><td colspan="4" class="err">' + esc(e.message) + '</td></tr>'; });
+    return fetch('/api/config/changes?file=option-system&limit=100', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) {   // the safe-save API is not on this server: old log, old save route
+        MODE = 'old';
+        return fetch('/api/option-system/changes?limit=300', { cache: 'no-store' }).then(function (r2) { return r2.json(); }).then(function (j) {
+          $('logSrc').textContent = 'IST · old log (/api/option-system/changes) — the safe-save API is not mounted here';
+          $('log').innerHTML = logRows((j.changes || []).slice().reverse(), false);
+        });
+      }
+      return r.json().then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'HTTP ' + r.status);
+        MODE = 'new'; CURWS = j.wsEstimate && !j.wsEstimate.error ? j.wsEstimate : null;
+        $('logSrc').textContent = 'IST · newest first · last ' + (j.changes || []).length;
+        $('log').innerHTML = logRows(j.changes || [], true);    // the API already sends newest first
+        if (CURWS && CURWS.over) showWs(CURWS, 'The file on disk is ALREADY over the 90% line', true);
+      });
+    }).catch(function (e) { $('log').innerHTML = '<tr><td colspan="5" class="err">' + esc(e.message) + '</td></tr>'; });
+  }
+  /* WebSocket estimate — same formula as option-config.js wsEstimate(); the server re-checks and decides */
+  function wsCount(e, n) { var b = e.breakdown || {}, st = (b.stockLadder && b.stockLadder.stocks) || 0; return st * 2 * (2 * n + 1) + st + (b.otherIds || 0); }
+  function wsPreview(p) {
+    var touches = Object.keys(p).some(function (k) { return WS_KEYS.indexOf(k) >= 0; });
+    if (!touches || !CURWS || !CURWS.breakdown) return touches ? { unknown: true } : null;
+    var n = p['universe.stock_strikes_each_side'] != null ? p['universe.stock_strikes_each_side'] : CURWS.stockStrikesEachSide;
+    var bk = byKey('data.ws_instrument_budget'), budget = p['data.ws_instrument_budget'] != null ? p['data.ws_instrument_budget'] : (bk ? bk.value : CURWS.capacity);
+    var capacity = Math.min((CURWS.perConnectionLimit || 5000) * (CURWS.connections || 1), budget);
+    var limit = Math.floor(capacity * (CURWS.refusePct || 90) / 100), count = wsCount(CURWS, n), maxN = 0;
+    for (var k = 1; k <= 15; k++) if (wsCount(CURWS, k) <= limit) maxN = k;
+    return { stockStrikesEachSide: n, count: count, capacity: capacity, limit: limit, refusePct: CURWS.refusePct || 90, pct: Math.round(count / capacity * 1000) / 10, over: count > limit, maxStockStrikesEachSide: maxN, breakdown: CURWS.breakdown, preview: true };
+  }
+  function wsLine(e) {
+    return '±' + e.stockStrikesEachSide + ' → ' + Number(e.count).toLocaleString('en-IN') + ' WebSocket ids = ' + e.pct + '% of ' + Number(e.capacity).toLocaleString('en-IN')
+      + (e.over ? ' — OVER the ' + e.refusePct + '% line (' + Number(e.limit).toLocaleString('en-IN') + ')' : ' — under the ' + e.refusePct + '% line (' + Number(e.limit).toLocaleString('en-IN') + ')');
+  }
+  function wsRule(e) {
+    var mx = e.maxStockStrikesEachSide, mc = e.breakdown ? wsCount(e, mx) : null;
+    return 'Rule: at most ' + (e.refusePct || 90) + '% of ' + Number(e.capacity || 5000).toLocaleString('en-IN') + ' = ' + Number(e.limit || 4500).toLocaleString('en-IN') + ' ids on one connection; the largest allowed is ±' + mx + (mc ? ' = ' + mc.toLocaleString('en-IN') : '') + '.';
+  }
+  function showWs(e, title, bad) {
+    if (!e) { $('wsBox').hidden = true; return; }
+    $('wsBox').hidden = false; $('wsBox').classList.toggle('over', !!bad);
+    $('wsBox').innerHTML = '<b>' + esc(title) + '</b>: ' + esc(wsLine(e)) + '<span class="why">' + esc(wsRule(e)) + (e.preview ? ' (page preview with the server\'s formula — the server decides)' : e.grade ? ' (' + esc(e.grade) + ', ' + esc(e.source || '') + ')' : '') + '</span>';
+  }
+  /* error codes of POST /api/config/change → words */
+  function refusal(x) {
+    var j = x.j || {}, code = j.code || '', errs = (j.errors && j.errors.length ? j.errors : [j.error || j.reason || 'refused']);
+    if (code === 'WHO_REQUIRED') { $('who').classList.add('bad'); $('who').focus(); return 'the server needs a name in "Changed by" (2–80 characters, and not "settings page").'; }
+    if (code === 'REASON_REQUIRED') { $('reason').classList.add('bad'); $('reason').focus(); return 'the server needs a reason (5–300 characters).'; }
+    if (code === 'CONFIRM_REQUIRED') return 'the server did not receive the confirmation (confirm:true) — nothing was changed.';
+    if (code === 'WS_BUDGET') { showWs(j.wsEstimate, 'Refused by the WebSocket rule', true); return 'WS_BUDGET — the change would put the WebSocket estimate above 90% of Dhan\'s 5,000 per connection' + (j.wsEstimate ? ': ' + wsLine(j.wsEstimate) + '. ' + wsRule(j.wsEstimate) : '.'); }
+    if (code === 'VALIDATION') return 'validation failed: ' + errs.join('; ');
+    if (x.s === 401 || x.s === 403) return 'refused by the control gate (HTTP ' + x.s + ') — saving from another device needs the control token. ' + errs.join('; ');
+    return errs.join('; ');
+  }
+  function postJson(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }).catch(function () { return { s: x.status, j: { ok: false, errors: ['HTTP ' + x.status + ' (not JSON)'] } }; }); });
   }
   $('save').onclick = function () {
     var p = {}, keys = Object.keys(dirty);
@@ -230,25 +311,48 @@
        universe.stock_strikes_each_side 5 → 7 and nobody could say who did it. A save now needs a
        typed name (no default) AND a confirmation listing every old → new value, so an accidental Enter,
        a stray click or an automated tool can no longer change the config silently. */
-    var who = String($('who').value || '').trim();
-    if (who.length < 2) {
-      $('saveMsg').innerHTML = '<span class="err">Not saved: type your name in "Changed by" first — every change is logged with it.</span>';
-      $('who').focus(); return;
+    var who = String($('who').value || '').trim(), reason = String($('reason').value || '').trim();
+    $('who').classList.remove('bad'); $('reason').classList.remove('bad');
+    if (who.length < 2 || who.length > 80 || /^settings page$/i.test(who)) {
+      $('saveMsg').innerHTML = '<span class="err">Not saved: type your name in "Changed by" first (2–80 characters, not "settings page") — every change is logged with it.</span>';
+      $('who').classList.add('bad'); $('who').focus(); return;
+    }
+    if (reason.length < 5) {
+      $('saveMsg').innerHTML = '<span class="err">Not saved: write a reason (at least 5 characters) — it is logged next to your name.</span>';
+      $('reason').classList.add('bad'); $('reason').focus(); return;
     }
     var lines = keys.map(function (k) { var it = byKey(k); return k + ':  ' + JSON.stringify(it ? it.value : null) + '  →  ' + JSON.stringify(p[k]); });
-    if (!window.confirm('Save ' + keys.length + ' change(s) to config/option-system.json as "' + who + '"?\n\n' + lines.join('\n') + '\n\nThey take effect at the next bot restart.')) {
+    var ws = MODE === 'new' ? wsPreview(p) : null, wsText = '';
+    if (ws && ws.unknown) wsText = '\n\nThis touches the WebSocket budget; the page could not preview the estimate — the server checks it (90% rule).';
+    else if (ws) { wsText = '\n\nWebSocket estimate (page preview, the server decides): ' + wsLine(ws) + '.\n' + wsRule(ws) + (ws.over ? '\nThe server will most likely REFUSE this (409 WS_BUDGET).' : ''); showWs(ws, 'WebSocket estimate before saving', ws.over); }
+    if (!window.confirm('Save ' + keys.length + ' change(s) to config/option-system.json as "' + who + '"?\n\n' + lines.join('\n') + '\n\nReason: ' + reason + wsText + '\n\nThey take effect at the next bot restart.')) {
       $('saveMsg').innerHTML = '<span class="muted">Not saved — cancelled.</span>'; return;
     }
     $('save').disabled = true;
-    fetch('/api/option-system', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: p, who: who }) })
-      .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }).catch(function () { return { s: x.status, j: { ok: false, errors: ['HTTP ' + x.status] } }; }); })
-      .then(function (x) {
-        if (x.j.ok) { dirty = {}; $('saveMsg').innerHTML = '<span class="ok">Saved ' + (x.j.changed || []).length + ' change(s). Takes effect at the next bot restart.</span>'; load(); loadLog(); }
-        else { $('saveMsg').innerHTML = '<span class="err">Not saved (' + x.s + '): ' + esc((x.j.errors || [x.j.error || x.j.reason || 'refused']).join('; ')) + '</span>'; updateButtons(); $('save').disabled = false; }
-      })
-      .catch(function (e) { $('saveMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; $('save').disabled = false; });
+    function done(x, via) {
+      if (x.j.ok) {
+        var ch = x.j.changed || [];
+        dirty = {};
+        $('saveMsg').innerHTML = '<span class="ok">' + (ch.length ? 'Saved ' + ch.length + ' change(s)' : 'No change: the values were already the same (nothing logged)') + (x.j.auditId ? ' · audit ' + esc(x.j.auditId) : '') + ' · ' + esc(x.j.restart || 'Takes effect at the next bot restart.') + (via === 'old' ? ' · saved through the old route (reason not stored there)' : '') + '</span>';
+        if (x.j.wsEstimate) showWs(x.j.wsEstimate, 'WebSocket estimate after saving', !!x.j.wsEstimate.over);
+        load(); loadLog();
+      } else {
+        updateButtons();   // first: it clears #saveMsg while edits are pending, which used to wipe the refusal text
+        $('saveMsg').innerHTML = '<span class="err">Not saved (' + x.s + (x.j.code ? ' ' + esc(x.j.code) : '') + '): ' + esc(refusal(x)) + '</span>';
+        $('save').disabled = false;
+      }
+    }
+    function viaOld() {   // fallback: the old route, same guard already passed; it ignores reason/confirm
+      MODE = 'old';
+      return postJson('/api/option-system', { patch: p, who: who, reason: reason }).then(function (x) { done(x, 'old'); });
+    }
+    (MODE === 'old' ? viaOld() : postJson('/api/config/change', { file: 'option-system', patch: p, who: who, reason: reason, confirm: true }).then(function (x) {
+      if (x.s === 404 && !x.j.code) return viaOld();   // route absent on this server → old route
+      done(x, 'new');
+    })).catch(function (e) { $('saveMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; $('save').disabled = false; });
   };
-  $('undo').onclick = function () { dirty = {}; $('saveMsg').innerHTML = ''; render(); updateButtons(); };
+  $('undo').onclick = function () { dirty = {}; $('saveMsg').innerHTML = ''; showWs(null); render(); updateButtons(); };
+  ['who', 'reason'].forEach(function (id) { $(id).addEventListener('input', function () { $(id).classList.remove('bad'); }); });
   load(); loadLog();
 })();
 </script>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next Session Outlook · Antigravity Pro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  NEXT SESSION OUTLOOK (docs/227 backend, docs/234 this page). READ ONLY, INFO ONLY.
+  Data (outlook.mount.js, all GET; nothing is computed into a trade here):
+    GET /api/outlook/latest          the published outlook (+ ageMin, stale, staleWhy, push)
+    GET /api/outlook/history?days=   one row per published outlook (1..60 days)
+    GET /api/outlook/accuracy        the forward record, counted ONE outlook per target session
+    GET /api/outlook/indicators      every input with its value, z, bar date — and a reason for every null
+    GET /api/outlook/sectors         exposure of F&O sectors to tonight's unusual moves (UNMEASURED)
+    GET /api/outlook/model           the frozen out-of-sample measurement per edition
+    WS  /ws/outlook                  hello {latest} · update → re-read; polling fallback when the socket is down
+  HONESTY (binding, S1 hand-over): the headline score has NO EDGE over the sign of the S&P 500 close
+  (edge:false) and the page says so with the measured numbers and edgeWhy. Confidence is a counted hit
+  rate "p% of n [CI]" or UNMEASURED. The ridge `candidate` sits in a muted CANDIDATE box and is never
+  the headline. Sectors are exposure only. There is no trade-side word or button on this page.
+  Schedule (Windows Task Scheduler): Sun–Fri 20:00, Mon–Fri 06:30 and 08:45 IST (the two morning runs
+  skip NSE holidays); Sat 10:00 re-measures and publishes nothing.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  [hidden]{ display:none !important; }
+  code{ font-family:var(--font-num); font-size:.95em; overflow-wrap:anywhere; }
+
+  .hd{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .hd .right{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit;
+        font-size:var(--fs-sm); cursor:pointer; min-height:32px; }
+  .btn:hover{ border-color:var(--blue); }
+  .btn:focus-visible, select:focus-visible, a:focus-visible{ outline:none; box-shadow:var(--focus); }
+
+  .disc{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; border:1px solid var(--amber-line); background:var(--amber-dim);
+         border-radius:8px; padding:5px 12px; font-size:var(--fs-sm); line-height:1.4; }
+  .disc .tag{ font-weight:800; color:var(--warn-text); letter-spacing:.03em; white-space:nowrap; }
+
+  /* the one fitted region */
+  .main{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:10px; align-items:start; min-width:0; }
+  .main > .col.c3{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  .main > .col.c3 > #cHist{ grid-column:1 / -1; }
+  .col{ display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; min-width:0; padding:10px 12px;
+         display:flex; flex-direction:column; gap:7px; }
+  .card h2{ margin:0; font-size:var(--fs-md); font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h2 .muted{ font-size:var(--fs-xs); font-weight:600; }
+  .note{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; overflow-wrap:anywhere; }
+  .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); }
+  .warnbox{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); line-height:1.45; }
+  .warnbox b{ color:var(--warn-text); }
+  .up{ color:var(--up-text); } .dn{ color:var(--down-text); } .flat{ color:var(--muted); }
+
+  /* headline */
+  .lean{ display:flex; align-items:baseline; gap:6px 14px; flex-wrap:wrap; }
+  .lean .word{ font-size:var(--fs-32); font-weight:900; letter-spacing:.02em; line-height:1; }
+  .lean .score{ font-size:var(--fs-20); font-weight:800; }
+  .lean .lbl{ font-size:var(--fs-xs); color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .kv{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 12px; font-size:var(--fs-sm); align-items:baseline; }
+  .kv .l{ color:var(--muted); font-weight:700; white-space:nowrap; font-size:var(--fs-xs); }
+  .kv .v{ min-width:0; overflow-wrap:anywhere; }
+  .edge{ border:1px solid var(--border2); border-radius:8px; padding:6px 10px; background:var(--panel2); display:flex; flex-direction:column; gap:3px; }
+  .edge .row{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; font-size:var(--fs-sm); }
+  .edgechip{ display:inline-block; font-weight:800; font-size:var(--fs-xs); letter-spacing:.03em; border-radius:5px; padding:2px 8px; border:1px solid var(--border2); white-space:nowrap; }
+  .edgechip.no{ border-color:var(--amber-line); background:var(--amber-dim); color:var(--warn-text); }
+  .edgechip.yes{ border-color:var(--green-line); background:var(--green-dim); color:var(--up-text); }
+  .edgechip.unm{ border-style:dashed; color:var(--muted); }
+  .plain{ font-size:var(--fs-sm); line-height:1.5; color:var(--text-2); }
+
+  /* candidate — muted on purpose: it is not the headline */
+  .cand{ border:1px dashed var(--border2); border-radius:8px; padding:6px 10px; background:transparent; color:var(--muted); font-size:var(--fs-xs); line-height:1.5;
+         display:flex; flex-direction:column; gap:3px; }
+  .cand .ct{ font-weight:800; letter-spacing:.06em; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .cand .ct span{ border:1px solid var(--border2); border-radius:4px; padding:0 6px; }
+  .cand b{ color:var(--text-2); font-weight:700; }
+
+  /* contributions — signed bars around a zero line */
+  .contrib{ display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 54px; gap:3px 8px; align-items:center; font-size:var(--fs-xs); }
+  .contrib .nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .contrib .bar{ position:relative; height:12px; }
+  .contrib .bar::before{ content:""; position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:var(--border2); }
+  .contrib .bar i{ position:absolute; top:1px; height:10px; border-radius:2px; }
+  .contrib .bar i.p{ left:50%; background:var(--up); }
+  .contrib .bar i.n{ right:50%; background:var(--down); }
+  .contrib .v{ text-align:right; }
+
+  /* tables */
+  .tw{ overflow-x:auto; min-width:0; }
+  table.t{ width:100%; border-collapse:collapse; font-size:var(--fs-sm); }
+  table.t th{ text-align:left; color:var(--muted); font-weight:700; font-size:var(--fs-xs); padding:4px 6px; border-bottom:1px solid var(--border2); white-space:nowrap; background:var(--panel); }
+  table.t td{ padding:4px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.t tr:last-child td{ border-bottom:0; }
+  table.t td.nw{ white-space:nowrap; }
+  table.t .r{ text-align:right; }
+  table.t tr.grp td{ background:var(--panel2); font-size:var(--fs-xs); font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; padding:3px 6px; }
+  table.t tr.nul td{ color:var(--muted); }
+  table.t td.why{ font-size:var(--fs-xs); color:var(--muted); overflow-wrap:anywhere; min-width:140px; }
+  .tag{ display:inline-block; font-size:var(--fs-xs); font-weight:700; border-radius:4px; padding:0 5px; border:1px solid var(--border2); white-space:nowrap; color:var(--text-2); }
+  .tag.warn{ border-color:var(--amber-line); color:var(--warn-text); background:var(--amber-dim); }
+  .tag.dim{ color:var(--muted); border-style:dashed; }
+  .stocks{ font-size:var(--fs-xs); overflow-wrap:anywhere; line-height:1.6; }
+  .stocks a{ color:var(--info-text); }
+
+  /* schedule */
+  .sched{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 12px; font-size:var(--fs-sm); }
+  .sched .l{ color:var(--muted); font-size:var(--fs-xs); font-weight:700; white-space:nowrap; }
+
+  /* chart */
+  svg.ch{ width:100%; max-width:560px; height:auto; display:block; overflow:visible; }
+  svg.ch text{ font-family:var(--font-ui); font-size:12px; fill:var(--muted); }
+  svg.ch text.lbl{ fill:var(--text-2); font-weight:600; }
+  svg.ch text.val{ fill:var(--text); font-weight:700; font-family:var(--font-num); }
+  svg.ch .track{ fill:var(--surface-2); }
+  svg.ch .bar{ fill:var(--info); }
+  svg.ch .bar.cur{ fill:var(--amber); }
+  svg.ch .bar.fwd{ fill:var(--violet); }
+  svg.ch .ci{ stroke:var(--text-2); stroke-width:1.5; }
+  svg.ch .ref{ stroke:var(--muted); stroke-width:1; stroke-dasharray:3 3; }
+  svg.ch .ref2{ stroke:var(--down); stroke-width:1.5; stroke-dasharray:4 2; }
+  svg.ch .grid{ stroke:var(--border); stroke-width:1; }
+  .legend{ display:flex; gap:4px 12px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); align-items:center; }
+  .legend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  .legend i.l1{ background:var(--info); } .legend i.l2{ background:var(--amber); } .legend i.l3{ background:var(--violet); }
+  .legend i.ld{ height:0; border-top:2px dashed var(--down); border-radius:0; width:14px; vertical-align:3px; }
+  .legend i.lm{ height:0; border-top:1px dashed var(--muted); border-radius:0; width:14px; vertical-align:3px; }
+
+  .hbar{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .hbar select{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; font:inherit; font-size:var(--fs-sm); padding:3px 6px; min-height:30px; }
+  .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
+
+  @media (min-width:1700px){ .main{ grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); } .main > .col.c3{ grid-column:auto; display:flex; } }
+  @media (max-width:860px){ .main{ grid-template-columns:minmax(0,1fr); } .main > .col.c3{ display:flex; } }
+  @media (max-width:600px){
+    .wrap{ padding:8px 12px; }
+    .hd h1{ font-size:var(--fs-lg); padding-left:44px; }
+    .hd .sub{ display:none; }
+    .hd .right{ margin-left:0; width:100%; }
+    .btn, .hbar select{ min-height:44px; }
+    .lean .word{ font-size:var(--fs-24); }
+    .disc{ font-size:var(--fs-xs); padding:4px 8px; }
+    .stocks a{ display:inline-flex; align-items:center; min-height:32px; }
+  }
+  /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there (tokens.css). */
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+</head>
+<body>
+<main class="wrap" id="page" aria-labelledby="hTitle">
+  <div class="hd">
+    <h1 id="hTitle">🌏 Next Session Outlook</h1>
+    <span class="sub">NIFTY opening-gap lean from overnight world markets · with its measured record</span>
+    <span id="hdBadges"></span>
+    <div class="right">
+      <span id="conn" aria-live="polite">loading…</span>
+      <button type="button" class="btn" id="reload">Reload</button>
+    </div>
+  </div>
+
+  <div class="disc" role="note" id="disc">
+    <span class="tag">INFO ONLY</span>
+    <span id="discTxt">A summary of overnight markets and its measured record. Not advice and not a trade instruction; most directional signals measured in this repository had no edge.</span>
+  </div>
+
+  <div class="main" data-fit id="main">
+    <div class="col">
+      <section class="card" id="cHead" aria-labelledby="hHead">
+        <h2 id="hHead">Outlook <span class="muted" id="headSub"></span></h2>
+        <div id="head"><div class="note">Loading…</div></div>
+      </section>
+      <section class="card" id="cContrib" aria-labelledby="hContrib">
+        <h2 id="hContrib">What moved the score <span class="muted">signed z × equal weight</span></h2>
+        <div id="contrib"></div>
+      </section>
+      <section class="card" id="cSched" aria-labelledby="hSched">
+        <h2 id="hSched">Runs <span class="muted">Windows Task Scheduler</span></h2>
+        <div id="sched"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card" id="cInd" aria-labelledby="hInd">
+        <h2 id="hInd">Indicators <span class="muted" id="indSub"></span></h2>
+        <div id="ind"><div class="note">Loading…</div></div>
+      </section>
+      <section class="card" id="cSec" aria-labelledby="hSec">
+        <h2 id="hSec">Sector exposure <span class="tag dim">UNMEASURED</span> <span class="muted">exposure, not a trade side</span></h2>
+        <div id="sec"><div class="note">Loading…</div></div>
+      </section>
+    </div>
+
+    <div class="col c3">
+      <section class="card" id="cModel" aria-labelledby="hModel">
+        <h2 id="hModel">Measured record <span class="muted" id="modelSub"></span></h2>
+        <div id="model"><div class="note">Loading…</div></div>
+      </section>
+      <section class="card" id="cAcc" aria-labelledby="hAcc">
+        <h2 id="hAcc">Forward accuracy <span class="muted">one outlook per target session</span></h2>
+        <div id="acc"><div class="note">Loading…</div></div>
+      </section>
+      <section class="card" id="cHist" aria-labelledby="hHistT">
+        <h2 id="hHistT">History
+          <span class="hbar"><label class="muted" for="hDays">days</label>
+            <select id="hDays" aria-label="History window in days"><option>10</option><option>30</option><option>60</option></select></span>
+          <span id="hTools"></span>
+        </h2>
+        <div id="hist"><div class="note">Loading…</div></div>
+      </section>
+    </div>
+  </div>
+  <div class="foot">Read only · INFO ONLY · the page shows the API's numbers as sent (docs/227) and computes only the next scheduled run time. No order can be placed from this page.</div>
+</main>
+
+<script src="/js/links.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261011"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.UIKit || null;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var dash = function (v) { return v === null || v === undefined || v === '' ? '—' : String(v); };
+  var isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+  var B = function (k, t, title) { return K ? K.badge(k, t, title) : '<span class="tag">' + esc(t || k) + '</span>'; };
+  var BASE = '/api/outlook';
+
+  /* ── formatting: null → "—", never 0 ── */
+  /* +1e-9: the API rounds rates to 4 dp (0.7035 = 999/1420); without it 70.35 prints 70.3 instead of 70.4 */
+  function r1(p) { return (p * 100 + 1e-9).toFixed(1); }
+  function p1(p) { return isNum(p) ? r1(p) + '%' : '—'; }
+  function ci(c) { return Array.isArray(c) && isNum(c[0]) && isNum(c[1]) ? '[' + r1(c[0]) + '–' + r1(c[1]) + '%]' : ''; }
+  function nfmt(n) { return isNum(n) ? Number(n).toLocaleString('en-IN') : '—'; }
+  function signed(v, d) { if (!isNum(v)) return '—'; var s = Number(v).toFixed(d == null ? 2 : d); return (v > 0 ? '+' : '') + s.replace('-', '−'); }
+  function cls(v) { return !isNum(v) ? 'flat' : v > 0 ? 'up' : v < 0 ? 'dn' : 'flat'; }
+  function leanCls(l) { return l === 'UP' ? 'up' : l === 'DOWN' ? 'dn' : 'flat'; }
+  function istText(iso) {
+    if (iso == null) return '—';
+    var ms = typeof iso === 'number' ? iso : Date.parse(iso);
+    if (!isFinite(ms)) return String(iso);
+    return new Date(ms + 330 * 60e3).toISOString().slice(0, 16).replace('T', ' ') + ' IST';
+  }
+  /** confidence → "p% of n [CI]" or UNMEASURED (with its reason) */
+  function confText(c) {
+    if (!c) return '<span class="tag dim">UNMEASURED</span>';
+    if (c.label === 'MEASURED_OUT_OF_SAMPLE' && isNum(c.p) && isNum(c.n))
+      return '<b class="num">' + p1(c.p) + '</b> of <b class="num">' + nfmt(c.n) + '</b> <span class="num muted">' + esc(ci(c.ci95)) + '</span>';
+    return '<span class="tag dim" title="' + esc(c.why || c.reason || '') + '">UNMEASURED</span>' + (c.why ? ' <span class="note">' + esc(c.why) + '</span>' : '');
+  }
+
+  /* ── fetch: 404 / HTML = not mounted; never sample data ── */
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      var ct = res.headers.get('content-type') || '';
+      return res.text().then(function (txt) {
+        var body = null;
+        if (/json/i.test(ct)) { try { body = JSON.parse(txt); } catch (e) { body = null; } }
+        if (res.status === 404 && (!body || body.error !== 'NO_FILE')) return { state: 'notmounted', status: 404, url: url };
+        if (body === null) return { state: 'error', status: res.status, url: url, msg: 'the answer was not JSON' };
+        if (!res.ok && body.error !== 'NO_FILE') return { state: 'error', status: res.status, url: url, msg: body.error || res.statusText, body: body };
+        return { state: 'ok', status: res.status, url: url, body: body };
+      });
+    }).catch(function (e) { return { state: 'error', status: null, url: url, msg: 'network error — ' + (e && e.message || e) }; });
+  }
+  function problem(r) {
+    if (r.state === 'notmounted') return K ? K.empty('not_mounted', r.url.split('?')[0] + ' returned 404 — the outlook module is not mounted in this server.') : '<div class="errbox">' + esc(r.url) + ' returned 404</div>';
+    if (r.state === 'error') return '<div class="errbox"><b>' + esc(r.url.split('?')[0]) + ' failed</b> — ' + (r.status ? 'HTTP ' + esc(r.status) + ': ' : '') + esc(r.msg || 'unknown error') + '</div>';
+    var b = r.body || {};
+    if (b.ok === false) {
+      if (b.error === 'NO_FILE') return K ? K.empty('no_file', 'No outlook has been published yet' + (b.note ? ' — ' + b.note : '') + '.') : '<div class="note">No outlook published yet.</div>';
+      return '<div class="errbox">' + esc(b.error || 'the API returned ok:false') + (b.note ? ' · ' + esc(b.note) : '') + '</div>';
+    }
+    return null;
+  }
+
+  /* ── schedule (the only thing this page computes) ──
+     evening Sun–Fri 20:00 · early Mon–Fri 06:30 · morning Mon–Fri 08:45 (both skip NSE holidays) · measure Sat 10:00 */
+  var HOL = null, HOL_STATE = 'loading';
+  var SLOTS = [
+    { job: 'early',   hm: 390,  days: [1, 2, 3, 4, 5], hol: true,  what: 'early edition (US closes + Nikkei/KOSPI opens)' },
+    { job: 'morning', hm: 525,  days: [1, 2, 3, 4, 5], hol: true,  what: 'morning edition (US closes + all three Asian opens)' },
+    { job: 'evening', hm: 1200, days: [0, 1, 2, 3, 4, 5], hol: false, what: 'evening run (Sunday: evening edition; weekday: preview while the US trades, UNMEASURED)' },
+    { job: 'measure', hm: 600,  days: [6], hol: false, what: 'weekly re-measure — publishes no outlook' }
+  ];
+  function slotList(fromMs, toMs) {
+    var out = [];
+    var d0 = new Date(fromMs + 330 * 60e3); d0.setUTCHours(0, 0, 0, 0);
+    for (var t = d0.getTime(); t <= toMs + 330 * 60e3; t += 864e5) {
+      var day = new Date(t), wd = day.getUTCDay(), iso = day.toISOString().slice(0, 10);
+      SLOTS.forEach(function (s) {
+        if (s.days.indexOf(wd) < 0) return;
+        var at = t + s.hm * 60e3 - 330 * 60e3;          // IST wall time → epoch
+        if (at < fromMs || at > toMs) return;
+        var skip = s.hol && HOL && HOL[iso] ? HOL[iso] : null;
+        out.push({ at: at, job: s.job, what: s.what, skip: skip, publishes: s.job !== 'measure' });
+      });
+    }
+    return out.sort(function (a, b) { return a.at - b.at; });
+  }
+  function renderSched(latest) {
+    var now = Date.now();
+    var next = slotList(now, now + 8 * 864e5).filter(function (s) { return s.publishes && !s.skip; });
+    var skipped = slotList(now, now + 8 * 864e5).filter(function (s) { return s.skip; });
+    var prev = slotList(now - 4 * 864e5, now).filter(function (s) { return s.publishes && !s.skip; }).pop();
+    var h = '<div class="sched">';
+    if (latest) {
+      h += '<span class="l">Last run</span><span><b class="num">' + esc(istText(latest.publishedAt)) + '</b> · job <b>' + esc(dash(latest.job)) + '</b>'
+        + (isNum(latest.ageMin) ? ' · <span class="muted">' + esc(K ? K.fmt.age(latest.ageMin * 60e3) : latest.ageMin + ' min') + ' ago</span>' : '')
+        + (latest.stale ? ' ' + B('stale', 'STALE', latest.staleWhy || 'older than it should be') : '') + '</span>';
+    } else h += '<span class="l">Last run</span><span class="muted">— (nothing published)</span>';
+    if (next[0]) h += '<span class="l">Next run</span><span><b class="num">' + esc(istText(next[0].at)) + '</b> · ' + esc(next[0].job) + ' <span class="note">' + esc(next[0].what) + '</span></span>';
+    if (next[1]) h += '<span class="l">Then</span><span class="num">' + esc(istText(next[1].at)) + ' · ' + esc(next[1].job) + '</span>';
+    h += '<span class="l">Schedule</span><span class="note">Sun–Fri 20:00 · Mon–Fri 06:30 and 08:45 (both skip NSE holidays) · Sat 10:00 re-measure (no outlook)</span>';
+    h += '</div>';
+    if (skipped.length) h += '<div class="note">Skipped in the next 8 days: ' + skipped.map(function (s) { return esc(istText(s.at).slice(0, 16) + ' ' + s.job + ' (' + s.skip + ')'); }).join(' · ') + '</div>';
+    if (HOL_STATE !== 'ok') h += '<div class="note">Holiday list ' + (HOL_STATE === 'loading' ? 'still loading' : 'did not load') + ' — a 06:30 / 08:45 run on an NSE holiday would be skipped by the job, and this list cannot show it.</div>';
+    /* a scheduled run that should have published but did not (15 min grace) */
+    if (latest && prev && Date.parse(latest.publishedAt) < prev.at - 60e3 && now > prev.at + 15 * 60e3)
+      h += '<div class="warnbox"><b>No publish since the ' + esc(istText(prev.at)) + ' ' + esc(prev.job) + ' run</b> — the outlook shown is older. The job log is bt-data/logs/outlook.log and data/outlook/runs.jsonl (a holiday or a failed fetch is written there).</div>';
+    $('sched').innerHTML = h;
+  }
+  function loadHolidays() {
+    return getJson('/api/market-calendar').then(function (r) {
+      if (r.state !== 'ok' || !r.body || !Array.isArray(r.body.holidays)) { HOL_STATE = 'failed'; return; }
+      HOL = {}; r.body.holidays.forEach(function (x) { HOL[x.date] = x.name; }); HOL_STATE = 'ok';
+    });
+  }
+
+  /* ── state ── */
+  var S = { latest: null, model: null, acc: null };
+  function editionKey(ed) { return ed === 'preview' ? 'evening' : ed; }
+
+  /* ── headline ── */
+  function renderHead() {
+    var L = S.latest;
+    if (!L) return;
+    var h = L.headline || {}, M = S.model && S.model.editions ? S.model.editions[editionKey(L.edition)] : null;
+    var t = L.target || {};
+    $('headSub').textContent = 'for NIFTY ' + dash(t.session) + ' · after ' + dash(t.prevSession);
+    var x = '<div class="lean"><span class="lbl">gap lean</span><span class="word ' + leanCls(h.lean) + '">' + esc(dash(h.lean)) + '</span>'
+      + '<span class="lbl">score</span><span class="score num ' + cls(h.score) + '">' + esc(signed(h.score, 3)) + '</span>'
+      + '<span class="muted" style="font-size:var(--fs-xs)">from ' + esc(dash(h.nInputs)) + ' inputs</span></div>';
+    if (h.reason) x += '<div class="warnbox"><b>No score</b> — ' + esc(h.reason) + '</div>';
+    x += '<div class="kv"><span class="l">Edition</span><span class="v"><b>' + esc(dash(L.edition)) + '</b> <span class="note">' + esc(dash(L.editionLabel)) + '</span></span>'
+      + '<span class="l">Confidence</span><span class="v">' + confText(h.confidence) + '</span>';
+    if (h.confidence && h.confidence.means) x += '<span class="l"></span><span class="v note">' + esc(h.confidence.means) + (h.confidence.bucket ? ' (' + esc(h.confidence.bucket) + ', test ' + esc((h.confidence.window || []).join(' → ')) + ')' : '') + '</span>';
+    x += '</div>';
+    /* edge — the binding honesty line */
+    var edgeChip = h.edge === false ? '<span class="edgechip no">NO EDGE vs the S&amp;P close</span>' : h.edge === true ? '<span class="edgechip yes">EDGE (measured)</span>' : '<span class="edgechip unm">EDGE UNMEASURED</span>';
+    var line = '';
+    if (M && M.test && M.test.model && M.test.baselineSpxSign) {
+      var mt = M.test.model, bs = M.test.baselineSpxSign, au = M.test.baselineAlwaysUp;
+      line = 'model <b class="num">' + p1(mt.hitRate) + '</b> vs S&amp;P-sign baseline <b class="num">' + p1(bs.hitRate) + '</b> (n <span class="num">' + nfmt(mt.n) + '</span>)'
+        + (au ? ' · always-up <span class="num">' + p1(au.hitRate) + '</span>' : '') + (M.test.vsSpxSign ? ' · paired z <span class="num">' + esc(signed(M.test.vsSpxSign.z, 2)) + '</span> (needs &gt; 1.96)' : '');
+    } else line = '<span class="muted">the measured numbers for this edition did not load (/api/outlook/model)</span>';
+    x += '<div class="edge"><div class="row">' + edgeChip + '<span>' + line + '</span></div>'
+      + (L.edition === 'preview' ? '<div class="note">Preview edition: built while the US session is still trading — numbers shown are the evening edition\'s; this run itself is UNMEASURED.</div>' : '')
+      + (h.edgeWhy ? '<div class="note">' + esc(h.edgeWhy) + '</div>' : '') + '</div>';
+    if (h.plain) x += '<div class="plain">' + esc(h.plain) + '</div>';
+    /* candidate — muted, never a headline */
+    var c = L.candidate;
+    if (c) {
+      var ct = c.test && c.test.model;
+      x += '<div class="cand" role="note" aria-label="Candidate model, not the headline"><div class="ct"><span>CANDIDATE</span>' + esc(dash(c.name)) + '</div>'
+        + '<div>' + esc(dash(c.status)) + '</div>'
+        + '<div>Its own reading tonight: lean <b>' + esc(dash(c.lean)) + '</b>, predicted gap <b class="num">' + esc(signed(c.predictedGapPct, 2)) + '%</b>'
+        + (ct ? ' · test ' + esc((c.test.span || []).join(' → ')) + ': <b class="num">' + p1(ct.hitRate) + '</b> of ' + nfmt(ct.n) + ' ' + esc(ci(ct.ci95)) : '')
+        + (c.test && c.test.vsSpxSign ? ' · z ' + esc(signed(c.test.vsSpxSign.z, 2)) : '') + '</div>'
+        + '<div>Chosen after the test years were seen, so its test number is optimistic; only the forward record (below) can promote it.</div></div>';
+    }
+    $('head').innerHTML = x;
+    var hb = B('info_only', 'INFO_ONLY', 'Information only — not a trade instruction.');
+    if (h.edge === false) hb += ' <span class="edgechip no" title="' + esc(h.edgeWhy || '') + '">edge: false</span>';
+    if (L.stale) hb += ' ' + B('stale', 'STALE', L.staleWhy || '');
+    $('hdBadges').innerHTML = hb;
+    if (L.disclaimer) $('discTxt').textContent = L.disclaimer;
+  }
+
+  function renderContrib() {
+    var rows = (S.latest && S.latest.contributions) || [];
+    if (!rows.length) { $('contrib').innerHTML = '<div class="note">No contributions in this outlook' + (S.latest && S.latest.headline && S.latest.headline.reason ? ' — ' + esc(S.latest.headline.reason) : '') + '.</div>'; return; }
+    var max = rows.reduce(function (m, r) { return Math.max(m, Math.abs(r.contribution || 0)); }, 0) || 1;
+    var h = '<div class="contrib" role="list">';
+    rows.forEach(function (r) {
+      var w = Math.min(50, Math.abs(r.contribution || 0) / max * 50);
+      h += '<span class="nm" role="listitem" title="' + esc(r.name) + ' · signed z ' + esc(signed(r.signedZ, 2)) + '">' + esc(r.name) + '</span>'
+        + '<span class="bar" title="contribution ' + esc(signed(r.contribution, 3)) + ' (signed z ' + esc(signed(r.signedZ, 2)) + ')"><i class="' + (r.contribution >= 0 ? 'p' : 'n') + '" style="width:' + w.toFixed(1) + '%"></i></span>'
+        + '<span class="v num ' + cls(r.contribution) + '">' + esc(signed(r.contribution, 3)) + '</span>';
+    });
+    $('contrib').innerHTML = h + '</div><div class="note">Positive = toward a gap up for NIFTY under the textbook sign (world equities +; crude, dollar, USD/INR, US 10y, VIX −). Equal weights set before measuring — no fitting.</div>';
+  }
+
+  /* ── indicators: every null row carries its reason ── */
+  function renderIndicators(r) {
+    var p = problem(r); if (p) { $('ind').innerHTML = p; return; }
+    var b = r.body, rows = b.indicators || [], pit = b.pointInTime || {};
+    $('indSub').textContent = rows.length + ' series · as of ' + istText(pit.asOf);
+    var g = null, h = '<div class="tw"><table class="t" id="indTable"><thead><tr><th>Indicator</th><th class="r">Value</th><th class="r">Change</th><th class="r" title="z-score of the move vs its own last 60 moves">z</th><th title="In the equal-weight score?">Model</th><th>Bar</th><th>Note</th></tr></thead><tbody>';
+    rows.forEach(function (it) {
+      if (it.group !== g) { g = it.group; h += '<tr class="grp"><td colspan="7">' + esc(dash(g)) + '</td></tr>'; }
+      var nul = !isNum(it.value) && !isNum(it.change);
+      var flags = [];
+      if (it.inProgress) flags.push('<span class="tag warn" title="This bar is still trading">IN PROGRESS</span>');
+      if (it.stale) flags.push(B('stale', 'STALE', 'fetched ' + istText(it.fetchedAt)));
+      if (it.fetchError) flags.push('<span class="tag warn" title="' + esc(it.fetchError) + '">FETCH ERROR</span>');
+      var why = it.reason || it.fetchError || '';
+      h += '<tr class="' + (nul ? 'nul' : '') + '" title="' + esc((it.sym ? it.sym + ' · ' : '') + (it.upIs || '') + (it.source ? ' · ' + it.source : '')) + '">'
+        + '<td>' + esc(it.name) + '</td>'
+        + '<td class="r num nw">' + (isNum(it.value) ? esc(Number(it.value).toLocaleString('en-IN', { maximumFractionDigits: it.value < 20 ? 3 : 2 })) : '—') + '</td>'
+        + '<td class="r num nw ' + cls(it.change) + '">' + (isNum(it.change) ? esc(signed(it.change, 2)) + (it.unit === 'bp' ? ' bp' : '%') : '—') + '</td>'
+        + '<td class="r num nw">' + (isNum(it.z) ? esc(signed(it.z, 2)) : '—') + '</td>'
+        + '<td>' + (it.inModel ? 'yes' : '<span class="muted">' + (it.sign === 0 ? 'shown' : 'no') + '</span>') + '</td>'
+        + '<td class="num nw" title="' + esc('bar ' + dash(it.barDate) + ' vs ' + dash(it.refDate)) + '">' + esc(it.barDate ? String(it.barDate).slice(5) : '—') + '</td>'
+        + '<td class="why">' + flags.join(' ') + (why ? (flags.length ? ' ' : '') + esc(why) : (nul ? 'no value and no reason given by the API' : '')) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    var miss = b.missing || [];
+    if (miss.length) h += '<div class="note"><b>Not available (' + miss.length + '):</b> ' + miss.map(function (m) { return '<b>' + esc(m.name) + '</b> — ' + esc(m.reason); }).join(' · ') + '</div>';
+    h += '<div class="note">Point in time: ' + esc(dash(pit.rule)) + (pit.maxCloseBarDateUsed ? ' · newest close bar used ' + esc(pit.maxCloseBarDateUsed) : '') + '</div>';
+    $('ind').innerHTML = h;
+  }
+
+  /* ── sectors: exposure only ── */
+  function renderSectors(r) {
+    var p = problem(r); if (p) { $('sec').innerHTML = p; return; }
+    var b = r.body, dr = b.drivers || [], sc = b.sectors || [];
+    var h = '<div class="note">' + esc(dash(b.basis)) + '</div>';
+    h += '<div class="note"><b>Drivers tonight:</b> ' + dr.map(function (d) {
+      return '<span title="' + esc(d.reason || '') + '">' + esc(d.label) + ' ' + (isNum(d.z) ? '<span class="num">z ' + esc(signed(d.z, 2)) + '</span>' : '<span class="muted">— (' + esc(d.reason || 'no value') + ')</span>') + (d.unusual ? ' <span class="tag warn">UNUSUAL</span>' : '') + '</span>';
+    }).join(' · ') + '</div>';
+    if (!sc.length) { $('sec').innerHTML = h + '<div class="note">No sector is reached by tonight\'s moves.</div>'; return; }
+    h += '<div class="tw"><table class="t"><thead><tr><th>Sector</th><th class="r" title="|net effect| of the drivers, UNMEASURED sensitivities">Exposure</th><th>Channel</th><th>Via</th><th>F&amp;O names</th></tr></thead><tbody>';
+    sc.forEach(function (s) {
+      var via = (s.via || []).map(function (v) { return esc(v.driver) + ' ' + (isNum(v.effect) ? '<span class="num">' + esc(signed(v.effect, 2)) + '</span>' : '<span class="muted">—</span>'); }).join(', ');
+      var st = (s.stocks || []);
+      h += '<tr><td title="' + esc(s.why || '') + '"><b>' + esc(s.label) + '</b><div class="note">' + esc(dash(s.why)) + '</div></td>'
+        + '<td class="r num">' + (isNum(s.exposure) ? esc(Number(s.exposure).toFixed(2)) : '—') + '</td>'
+        + '<td><span class="tag">' + esc(dash(s.channel)) + '</span></td>'
+        + '<td class="why">' + via + '</td>'
+        + '<td class="stocks">' + (st.length ? (window.agLinks ? agLinks.stocks(st.slice(0, 12)) : esc(st.slice(0, 12).join(', '))) + (st.length > 12 ? ' <span class="muted">+' + (st.length - 12) + '</span>' : '') : '—') + '</td></tr>';
+    });
+    h += '</tbody></table></div><div class="note">"Channel" = the direction of the hand-set textbook link (supportive / adverse / mixed). It says which names tonight\'s unusual moves reach — not how they will trade.</div>';
+    $('sec').innerHTML = h;
+  }
+
+  /* ── a small inline SVG: horizontal bars 0–100% with CI whiskers and dashed reference lines ── */
+  function barSvg(rows, refs, opt) {
+    opt = opt || {};
+    var W = 430, LW = opt.labelW || 108, VW = 112, rowH = 22, top = 16, PW = W - LW - VW, H = top + rows.length * rowH + 16;
+    var x = function (p) { return LW + Math.max(0, Math.min(1, p)) * PW; };
+    var s = '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(opt.aria || 'chart') + '">';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) { s += '<line class="grid" x1="' + x(g) + '" x2="' + x(g) + '" y1="' + (top - 4) + '" y2="' + (H - 14) + '"/><text x="' + x(g) + '" y="' + (H - 2) + '" text-anchor="middle">' + (g * 100) + '%</text>'; });
+    rows.forEach(function (r, i) {
+      var y = top + i * rowH, cy = y + rowH / 2;
+      s += '<g><title>' + esc(r.title || r.label) + '</title>';
+      s += '<text class="lbl" x="' + (LW - 6) + '" y="' + (cy + 4) + '" text-anchor="end">' + esc(r.label) + '</text>';
+      s += '<rect class="track" x="' + LW + '" y="' + (cy - 5) + '" width="' + PW + '" height="10" rx="2"/>';
+      if (isNum(r.p)) {
+        s += '<rect class="bar ' + (r.cls || '') + '" x="' + LW + '" y="' + (cy - 5) + '" width="' + Math.max(1, x(r.p) - LW).toFixed(1) + '" height="10" rx="2"/>';
+        if (Array.isArray(r.ci) && isNum(r.ci[0]) && isNum(r.ci[1])) s += '<line class="ci" x1="' + x(r.ci[0]).toFixed(1) + '" x2="' + x(r.ci[1]).toFixed(1) + '" y1="' + cy + '" y2="' + cy + '"/><line class="ci" x1="' + x(r.ci[0]).toFixed(1) + '" x2="' + x(r.ci[0]).toFixed(1) + '" y1="' + (cy - 4) + '" y2="' + (cy + 4) + '"/><line class="ci" x1="' + x(r.ci[1]).toFixed(1) + '" x2="' + x(r.ci[1]).toFixed(1) + '" y1="' + (cy - 4) + '" y2="' + (cy + 4) + '"/>';
+        s += '<text class="val" x="' + (W - VW + 6) + '" y="' + (cy + 4) + '">' + esc(p1(r.p)) + ' <tspan style="fill:var(--muted);font-weight:400">n ' + esc(nfmt(r.n)) + '</tspan></text>';
+      } else s += '<text x="' + (LW + 6) + '" y="' + (cy + 4) + '">' + esc(r.empty || 'n 0 — not measured yet') + '</text>';
+      (r.refs || []).forEach(function (f) { if (isNum(f.p)) s += '<line class="' + (f.cls || 'ref') + '" x1="' + x(f.p).toFixed(1) + '" x2="' + x(f.p).toFixed(1) + '" y1="' + (cy - 8) + '" y2="' + (cy + 8) + '"><title>' + esc(f.title) + '</title></line>'; });
+      s += '</g>';
+    });
+    (refs || []).forEach(function (f) { if (isNum(f.p)) s += '<line class="' + (f.cls || 'ref') + '" x1="' + x(f.p).toFixed(1) + '" x2="' + x(f.p).toFixed(1) + '" y1="' + (top - 6) + '" y2="' + (H - 14) + '"><title>' + esc(f.title) + '</title></line>'; });
+    return s + '</svg>';
+  }
+
+  /* ── measured record (frozen out-of-sample, per edition) ── */
+  function renderModel(r) {
+    var p = problem(r); if (p) { $('model').innerHTML = p; return; }
+    var m = r.body, eds = m.editions || {}, cur = S.latest ? editionKey(S.latest.edition) : null;
+    $('modelSub').textContent = 'test ' + dash(m.testStart) + ' → ' + dash(m.span && m.span[1]) + ' · ' + dash(m.model);
+    var order = ['morning', 'early', 'evening'].filter(function (e) { return eds[e]; });
+    var rows = order.map(function (e) {
+      var t = eds[e].test || {};
+      return { label: e + (e === cur ? ' ◂' : ''), p: t.model && t.model.hitRate, ci: t.model && t.model.ci95, n: t.model && t.model.n, cls: e === cur ? 'cur' : '',
+        title: eds[e].label + ' — model ' + p1(t.model && t.model.hitRate) + ' ' + ci(t.model && t.model.ci95) + ' · S&P-sign ' + p1(t.baselineSpxSign && t.baselineSpxSign.hitRate) + ' · always-up ' + p1(t.baselineAlwaysUp && t.baselineAlwaysUp.hitRate),
+        refs: [{ p: t.baselineSpxSign && t.baselineSpxSign.hitRate, cls: 'ref2', title: 'S&P-sign baseline ' + p1(t.baselineSpxSign && t.baselineSpxSign.hitRate) }, { p: t.baselineAlwaysUp && t.baselineAlwaysUp.hitRate, cls: 'ref', title: 'always-up ' + p1(t.baselineAlwaysUp && t.baselineAlwaysUp.hitRate) }] };
+    });
+    var h = barSvg(rows, null, { aria: 'Gap-direction hit rate per edition, out of sample, against the S&P-sign and always-up baselines' })
+      + '<div class="legend"><span><i class="l1"></i>model (test)</span><span><i class="l2"></i>this outlook\'s edition</span><span><i class="ld"></i>S&amp;P-sign baseline</span><span><i class="lm"></i>always up</span><span>whisker = 95% CI</span></div>';
+    h += '<div class="tw"><table class="t"><thead><tr><th>Edition</th><th class="r">Model</th><th class="r">S&amp;P-sign</th><th class="r" title="paired McNemar z vs S&amp;P-sign; an edge needs &gt; 1.96">z</th><th>Edge</th></tr></thead><tbody>'
+      + order.map(function (e) {
+        var E = eds[e], t = E.test || {};
+        return '<tr title="' + esc(dash(E.label) + ' — ' + (E.edgeWhy || '')) + '"><td><b>' + esc(e) + '</b></td>'
+          + '<td class="r num nw">' + p1(t.model && t.model.hitRate) + '<div class="note">' + esc(ci(t.model && t.model.ci95)) + ' n ' + nfmt(t.model && t.model.n) + '</div></td>'
+          + '<td class="r num nw">' + p1(t.baselineSpxSign && t.baselineSpxSign.hitRate) + '</td>'
+          + '<td class="r num nw">' + (t.vsSpxSign ? esc(signed(t.vsSpxSign.z, 2)) : '—') + '</td>'
+          + '<td>' + (E.edge === false ? '<span class="edgechip no">false</span>' : E.edge === true ? '<span class="edgechip yes">true</span>' : '<span class="edgechip unm">—</span>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    /* reliability of the current edition: the size of the score is what IS calibrated */
+    var E2 = cur && eds[cur], rel = E2 && E2.test && E2.test.reliability;
+    if (rel && rel.length) {
+      var bucket = S.latest && S.latest.headline && S.latest.headline.confidence ? S.latest.headline.confidence.bucket : null;
+      h += '<div class="note"><b>Calibration of |score|</b> (' + esc(cur) + ', test): a bigger score went the lean\'s way more often — this is where the confidence number comes from.</div>'
+        + barSvg(rel.map(function (b) { return { label: b.label, p: b.hitRate, ci: b.ci95, n: b.n, cls: b.label === bucket ? 'cur' : '', title: b.label + ': ' + p1(b.hitRate) + ' ' + ci(b.ci95) + ' of ' + nfmt(b.n) + ' · mean |gap| ' + dash(b.meanAbsGapPct) + '%' }; }), null, { labelW: 108, aria: 'Hit rate by size of the score' });
+    }
+    $('model').innerHTML = h;
+  }
+
+  /* ── forward accuracy (graded after each target session) ── */
+  function renderAcc(r) {
+    var p = problem(r); if (p) { $('acc').innerHTML = p; return; }
+    var a = r.body, eds = a.editions || {}, M = S.model && S.model.editions || {};
+    var o = a.overallOnePerSession || {}, c = a.candidateOverallOnePerSession || {};
+    var h = '<div class="kv"><span class="l">Published</span><span class="v num">' + nfmt(a.records) + ' outlook(s) · graded ' + nfmt(a.filled) + ' · waiting ' + nfmt(a.pending) + '</span>'
+      + '<span class="l">Headline</span><span class="v">' + (o.n ? '<b class="num">' + p1(o.hitRate) + '</b> of ' + nfmt(o.n) + ' <span class="num muted">' + esc(ci(o.ci95)) + '</span>' : '<span class="muted">n 0 — nothing graded yet</span>') + '</span>'
+      + '<span class="l">Candidate</span><span class="v muted">' + (c.n ? p1(c.hitRate) + ' of ' + nfmt(c.n) + ' ' + esc(ci(c.ci95)) : 'n 0') + '</span></div>';
+    var rows = [];
+    ['morning', 'early', 'evening', 'preview'].forEach(function (e) {
+      var f = eds[e] && eds[e].onePerSession, t = M[e] && M[e].test && M[e].test.model;
+      if (!f && !t) return;
+      if (t) rows.push({ label: e + ' test', p: t.hitRate, ci: t.ci95, n: t.n, title: e + ' — backtest (test years) ' + p1(t.hitRate) + ' ' + ci(t.ci95) });
+      rows.push({ label: e + ' live', p: f && f.n ? f.hitRate : null, ci: f && f.ci95, n: f && f.n, cls: 'fwd', empty: 'n 0 — not graded yet', title: e + ' — forward, one per session' + (f && f.n ? ': ' + p1(f.hitRate) + ' of ' + f.n : ': none graded') });
+    });
+    if (rows.length) h += barSvg(rows, null, { aria: 'Backtest versus forward hit rate per edition' }) + '<div class="legend"><span><i class="l1"></i>backtest (test years)</span><span><i class="l3"></i>forward (graded live)</span><span>whisker = 95% CI</span></div>';
+    if (!a.filled) h += '<div class="note">The first grade arrives after the target session opens (the next run fills the actual gap from disk). A forward n under 30 says almost nothing.</div>';
+    if (a.note) h += '<div class="note">' + esc(a.note) + '</div>';
+    $('acc').innerHTML = h;
+  }
+
+  /* ── history (UIKit.table) ── */
+  var HT = null;
+  function renderHist(r) {
+    var p = problem(r); if (p) { $('hist').innerHTML = p; return; }
+    var rows = (r.body.rows || []).slice().sort(function (a, b) { return String(b.publishedAt).localeCompare(String(a.publishedAt)); });
+    if (!rows.length) { $('hist').innerHTML = K ? K.empty('no_rows', 'No outlook published in the last ' + r.body.days + ' days.') : '—'; return; }
+    var h = '<table class="t" id="histTable"><thead><tr><th>Published</th><th>Target</th><th>Edition</th><th>Lean</th><th class="r">Score</th><th>Confidence</th><th>Edge</th><th class="r">Actual gap</th><th>Hit</th></tr></thead><tbody>';
+    rows.forEach(function (x) {
+      var ac = x.actual, gap = ac && isNum(ac.gapPct) ? ac.gapPct : null;
+      h += '<tr title="' + esc(x.plain || '') + '"><td class="num nw">' + esc(istText(x.publishedAt).slice(5, 16)) + '</td><td class="num nw">' + esc(dash(x.target)) + '</td><td>' + esc(dash(x.edition)) + '</td>'
+        + '<td class="' + leanCls(x.lean) + '"><b>' + esc(dash(x.lean)) + '</b></td><td class="r num">' + esc(signed(x.score, 3)) + '</td>'
+        + '<td class="nw">' + (x.confidence && x.confidence.label === 'MEASURED_OUT_OF_SAMPLE' ? p1(x.confidence.p) + ' of ' + nfmt(x.confidence.n) : 'UNMEASURED') + '</td>'
+        + '<td>' + (x.edge === false ? 'false' : x.edge === true ? 'true' : '—') + '</td>'
+        + '<td class="r num ' + cls(gap) + '">' + (ac && ac.noSession ? 'no session' : gap == null ? 'pending' : esc(signed(gap, 2)) + '%') + '</td>'
+        + '<td>' + (ac && ac.hit === true ? 'yes' : ac && ac.hit === false ? 'no' : '—') + '</td></tr>';
+    });
+    $('hist').innerHTML = '<div class="tw">' + h + '</tbody></table></div>';
+    $('hTools').innerHTML = '';
+    if (K && K.table) K.table($('histTable'), { key: 'outlook-history', sort: 'dom', stick: 1, toolbar: $('hTools'), card: { title: ['Target'], keys: ['Lean', 'Score', 'Actual'] } }).then(function (t) { HT = t; }).catch(function () {});
+  }
+
+  /* ── load everything ── */
+  var busy = false, lastId = null;
+  function loadAll() {
+    if (busy) return Promise.resolve(); busy = true;
+    var days = $('hDays').value || '10';
+    return Promise.all([getJson(BASE + '/latest'), getJson(BASE + '/model'), getJson(BASE + '/indicators'), getJson(BASE + '/sectors'), getJson(BASE + '/accuracy'), getJson(BASE + '/history?days=' + encodeURIComponent(days))])
+      .then(function (a) {
+        var pl = problem(a[0]);
+        S.latest = pl ? null : a[0].body;
+        S.model = a[1].state === 'ok' && a[1].body && a[1].body.ok ? a[1].body : null;
+        lastId = S.latest ? S.latest.id : null;
+        if (pl) { $('head').innerHTML = pl; $('contrib').innerHTML = ''; $('headSub').textContent = ''; }
+        else { renderHead(); renderContrib(); }
+        renderSched(S.latest);
+        renderModel(a[1]); renderIndicators(a[2]); renderSectors(a[3]); renderAcc(a[4]); renderHist(a[5]);
+        setConn();
+      }).catch(function (e) { $('head').innerHTML = '<div class="errbox">' + esc(e && e.message || e) + '</div>'; })
+      .then(function () { busy = false; });
+  }
+
+  /* ── live: WS /ws/outlook (hello, update) with a polling fallback ── */
+  var WS_LIVE = false, lastLoad = 0, wsTries = 0;
+  function setConn() {
+    $('conn').textContent = (WS_LIVE ? 'live (WebSocket)' : 'polling every 2 min') + ' · read ' + istText(Date.now()).slice(11, 16) + ' IST';
+  }
+  function socket() {
+    if (!window.WebSocket) return;
+    var ws;
+    try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/outlook'); } catch (e) { return; }
+    ws.onopen = function () { WS_LIVE = true; wsTries = 0; setConn(); };
+    ws.onmessage = function (m) {
+      var j = null; try { j = JSON.parse(m.data); } catch (e) { return; }
+      if (!j || j.channel !== 'outlook') return;
+      if (j.type === 'hello') { if (j.latest && j.latest.id && j.latest.id !== lastId) refresh(); }
+      else if (j.type === 'update') refresh();
+    };
+    ws.onclose = function () { WS_LIVE = false; setConn(); wsTries++; setTimeout(socket, Math.min(120000, 15000 * wsTries)); };
+    ws.onerror = function () { try { ws.close(); } catch (e) { /* closed */ } };
+  }
+  var refresh = K ? K.batch(function () { lastLoad = Date.now(); loadAll(); }, 1000) : function () { lastLoad = Date.now(); loadAll(); };
+  function tick() {
+    /* while the socket is live the poll only re-reads every 10 min (schedule line, ages); otherwise every 2 min */
+    if (WS_LIVE && Date.now() - lastLoad < 10 * 60e3) { renderSched(S.latest); setConn(); return; }
+    lastLoad = Date.now(); loadAll();
+  }
+  $('reload').addEventListener('click', function () { lastLoad = Date.now(); loadAll(); });
+  $('hDays').addEventListener('change', function () {
+    getJson(BASE + '/history?days=' + encodeURIComponent($('hDays').value)).then(renderHist);
+  });
+  loadHolidays().then(function () { renderSched(S.latest); });
+  if (K && K.poll) K.poll(tick, { open: 120000, closed: 120000 }); else { tick(); setInterval(tick, 120000); }
+  socket();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

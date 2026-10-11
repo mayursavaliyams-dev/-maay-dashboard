@@ -47,6 +47,7 @@
        is the first thing you need when the dashboard looks wrong: the question
        "is this number stale?" is answered by the feed, not by the number. */
     { h: '/home.html',             i: '🏠', t: 'Home',           k: 'live', s: 'Overview' },      // UI Step 3 (docs/232): market, signals, hits, news, buzz, health, paper P&L, risk, events
+    { h: '/outlook.html',          i: '🌏', t: 'Outlook',        k: 'live', s: 'Next session · info only' }, // docs/227 + docs/234: overnight world → NIFTY gap lean, measured record
     { h: '/master-task.html',      i: '✅', t: 'Master Task',    k: 'live', s: 'All open jobs' },
     { h: '/dashboard.html',        i: '⌂',  t: 'Command',        k: 'live' },
     { h: '/system-map.html',       i: '🗺', t: 'System Map',     k: 'live', s: 'Pages · engines · data' },

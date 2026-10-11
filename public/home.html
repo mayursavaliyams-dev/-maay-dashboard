@@ -19,6 +19,7 @@
     Risk        /api/risk
     Events      /api/results-watch · /api/catalyst-calendar · /api/move-watch (upcoming results)
     Alerts      /api/alerts-engine/stream (SSE) → the shared toast for P1 / P2
+    Outlook     /api/outlook/latest (docs/227, docs/234) — next-session gap lean, edge:false shown, INFO ONLY
   Refresh: WebSocket / SSE where the bot has one; otherwise UIKit.poll (30 s in market hours, 2 min
   otherwise, paused while the tab is hidden). null → "—", a 404 → "Backend not mounted", never 0.
 -->
@@ -136,6 +137,12 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       <div class="hc-hd"><h2 id="hEvents" data-help="m-events">Next events (3 days)</h2><span class="bd" id="bEvents"></span><a class="go" href="/results-watch.html">Results watch →</a></div>
       <div class="hc-b" id="events"></div>
       <div class="hc-f" id="fEvents">/api/results-watch · /api/catalyst-calendar · /api/move-watch</div>
+    </section>
+
+    <section class="hc w2" id="cOutlook" aria-labelledby="hOutlook">
+      <div class="hc-hd"><h2 id="hOutlook">Next session outlook</h2><span class="bd" id="bOutlook"></span><a class="go" href="/outlook.html">Outlook →</a></div>
+      <div class="hc-b" id="outlook"></div>
+      <div class="hc-f" id="fOutlook">/api/outlook/latest</div>
     </section>
 
     <section class="hc w2" id="cBadges" aria-labelledby="hBadgesT">
@@ -400,6 +407,24 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     K.openChart(b.getAttribute('data-sym'), '5', null, null, { source: 'home-events' }).catch(function () {});
   });
 
+  /* ── Next session outlook (docs/227): lean + confidence + the measured "no edge" line; INFO ONLY ── */
+  function loadOutlook() {
+    return fetch('/api/outlook/latest', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) return r.json().catch(function () { return null; }).then(function (j) { if (j && j.error === 'NO_FILE') return j; var e = new Error('/api/outlook/latest returned 404'); e.code = 404; throw e; });
+      return r.json();
+    }).then(function (o) {
+      $('bOutlook').innerHTML = K.badge('info_only', 'INFO_ONLY', 'Information only — not a trade instruction.') + (o && o.stale ? ' ' + K.badge('stale', 'STALE', o.staleWhy || '') : '');
+      if (!o || o.ok === false) { $('outlook').innerHTML = K.empty('no_file', 'No outlook has been published yet' + (o && o.note ? ' — ' + o.note : '') + '.'); return; }
+      var h = o.headline || {}, c = h.confidence || {}, t = o.target || {};
+      var conf = c.label === 'MEASURED_OUT_OF_SAMPLE' && c.p != null ? F.num(c.p * 100, 1) + '% of ' + F.num(c.n) + (c.ci95 ? ' [' + F.num(c.ci95[0] * 100, 1) + '–' + F.num(c.ci95[1] * 100, 1) + '%]' : '') : 'UNMEASURED';
+      $('outlook').innerHTML = '<div class="kv"><span class="l">NIFTY ' + esc(t.session || '—') + '</span><span class="v"><b class="big ' + (h.lean === 'UP' ? 'up' : h.lean === 'DOWN' ? 'dn' : 'mu') + '">' + esc(h.lean || '—') + '</b> <span class="num">score ' + (h.score == null ? '—' : (h.score > 0 ? '+' : '') + F.num(h.score, 3)) + '</span></span><span class="mu">' + esc(o.edition || '') + '</span>'
+        + '<span class="l">Confidence</span><span class="v">' + esc(conf) + '</span><span></span>'
+        + '<span class="l">Edge</span><span class="v"><span class="pill warn">' + (h.edge === false ? 'NO EDGE vs the S&amp;P close' : h.edge === true ? 'EDGE' : 'UNMEASURED') + '</span></span><span></span></div>'
+        + (h.edgeWhy ? '<div class="mu" style="margin-top:4px">' + esc(h.edgeWhy) + '</div>' : '');
+      $('fOutlook').textContent = '/api/outlook/latest · published ' + hm(Date.parse(o.publishedAt)) + ' IST' + (o.ageMin != null ? ' (' + F.age(o.ageMin * 60e3) + ' ago)' : '') + ' · runs Sun–Fri 20:00, Mon–Fri 06:30 + 08:45';
+    }).catch(function (e) { $('bOutlook').innerHTML = ''; $('outlook').innerHTML = fail(e, '/api/outlook/latest'); });
+  }
+
   /* ── badges legend (kept from the placeholder) ── */
   $('badges').innerHTML = K.BADGES.map(function (k) { return K.badge(k); }).join(' ') + ' ' + K.statsChip({ n: 42, pf: 1.31, win: 58, lo: 49, hi: 66 }) + ' ' + K.statsChip({ n: 12, pf: null, win: null }) + ' ' + K.scoreChip(8, 10, '+') + ' ' + K.sideChip('CALL') + ' ' + K.sideChip('PUT') + ' ' + K.sideChip('WAIT');
 
@@ -408,7 +433,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
   function loadAll() {
     if (busy) return; busy = true;
     var hlP = loadMarket().catch(function () { return null; });
-    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {})])
+    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook()])
       .then(function () { $('hUpd').textContent = 'updated ' + hm(Date.now()) + ' IST · every ' + (closed() ? '2 min (market closed)' : '30 s'); })
       .catch(function () {}).then(function () { busy = false; });
   }
