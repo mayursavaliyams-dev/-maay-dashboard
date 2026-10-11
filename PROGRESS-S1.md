@@ -133,3 +133,5 @@ Spec notes: PROMPT-OPTION-SYSTEM.md v1.2 is NOT in the repo or Downloads (only v
 
 - 14:25 STEP 2 DONE: Phase 4 re-run at ±3 (option-system sha256 335c500f…, highlow b275df64…): 0 families pass (F2 PF 0.55 n 34,585; F3 0.35 n 6,369; F4 0.35-0.81; F5 0.44; HL gated n 0, HLC 0.58; F7 0.07) → Phase 5 NOT started; PLAN-B.md refreshed; reports/phase-4-2026-10-11.md. ±3 band: 673 trades out / 8 in; every F3/F7 removal was on a TRENT/VEDL/LICI session where spot is on a different scale than strikes (141 sessions, corporate-action spot defect, NOT fixed); clean-data effect F2 only; no decision changes. TODO ~16:30 confirmation re-run after the train-month fetch (docs/218 §8).
 - 14:25 extra: dryRun preview on POST /api/config/change (S2 request), commit dfe76a98; S2 wired it (mock-tested).
+
+- 14:40 restart #2 of the order (after 14:36): dryRun live and verified without writing (ema.fast stays 9). Final report reports/s1-4h-report-2026-10-11.md. npm 270/271 (estate-boundary only). Pending: Phase 4 confirmation re-run after the fetch (~16:30).
