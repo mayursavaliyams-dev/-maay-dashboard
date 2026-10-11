@@ -76,7 +76,7 @@
   <div class="bar">
     <span class="nav" id="nav"></span>
     <span style="margin-left:auto"></span>
-    <label class="muted">Changed by <input id="who" value="owner" maxlength="80" spellcheck="false"></label>
+    <label class="muted">Changed by <input id="who" value="" placeholder="your name (required)" maxlength="80" spellcheck="false" autocomplete="off" aria-required="true"></label>
     <button class="btn primary" id="save" disabled>Save changes</button>
     <button class="btn" id="undo" disabled>Discard</button>
     <span id="saveMsg"></span>
@@ -226,8 +226,21 @@
   $('save').onclick = function () {
     var p = {}, keys = Object.keys(dirty);
     for (var i = 0; i < keys.length; i++) { var r = parse(byKey(keys[i]), dirty[keys[i]]); if (r.err) return; p[keys[i]] = r.v; }
+    /* SAVE GUARD (owner, 2026-10-11): at 11:47:06 a save with the box's old default "owner" changed
+       universe.stock_strikes_each_side 5 → 7 and nobody could say who did it. A save now needs a
+       typed name (no default) AND a confirmation listing every old → new value, so an accidental Enter,
+       a stray click or an automated tool can no longer change the config silently. */
+    var who = String($('who').value || '').trim();
+    if (who.length < 2) {
+      $('saveMsg').innerHTML = '<span class="err">Not saved: type your name in "Changed by" first — every change is logged with it.</span>';
+      $('who').focus(); return;
+    }
+    var lines = keys.map(function (k) { var it = byKey(k); return k + ':  ' + JSON.stringify(it ? it.value : null) + '  →  ' + JSON.stringify(p[k]); });
+    if (!window.confirm('Save ' + keys.length + ' change(s) to config/option-system.json as "' + who + '"?\n\n' + lines.join('\n') + '\n\nThey take effect at the next bot restart.')) {
+      $('saveMsg').innerHTML = '<span class="muted">Not saved — cancelled.</span>'; return;
+    }
     $('save').disabled = true;
-    fetch('/api/option-system', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: p, who: $('who').value || 'owner' }) })
+    fetch('/api/option-system', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: p, who: who }) })
       .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }).catch(function () { return { s: x.status, j: { ok: false, errors: ['HTTP ' + x.status] } }; }); })
       .then(function (x) {
         if (x.j.ok) { dirty = {}; $('saveMsg').innerHTML = '<span class="ok">Saved ' + (x.j.changed || []).length + ' change(s). Takes effect at the next bot restart.</span>'; load(); loadLog(); }

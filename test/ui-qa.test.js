@@ -212,4 +212,12 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
   ok(/id="amiFeedSt"/.test(ah) && /AMI STALE/.test(ah) && /AMI_STALE_MS/.test(ah), 'ami-heatmap: a stale AmiBroker feed is shown STALE in words');
 }
 
+/* option-system Save guard (owner 2026-10-11, after the unexplained 11:47 5 → 7 change) */
+{
+  const os = read('option-system.html');
+  ok(/id="who" value=""/.test(os) && !/id="who" value="owner"/.test(os), 'option-system: "Changed by" has no default — a name must be typed');
+  ok(/who\.length < 2/.test(os) && /window\.confirm\(/.test(os) && /→/.test(os), 'option-system: Save refuses without a name and asks to confirm every old → new value');
+  ok(!/who: \$\('who'\)\.value \|\| 'owner'/.test(os), 'option-system: no silent fallback to who "owner"');
+}
+
 console.log(`\nui-qa: ${pass} passed`);
