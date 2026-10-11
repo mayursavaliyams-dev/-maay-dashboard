@@ -149,3 +149,30 @@ the block; nothing else references the files. First request after a restart pars
 - The news report's per-row `side` (CALL/PUT at score ≥ 6) is deliberately unused; if the owner ever wants it in a
   reel it needs its own measured accuracy first (docs/160-161: news did not lead moves, 3 of 187).
 - Real-data run of all 4 honest facts + day-recap + results-tomorrow is in the test (read-only, skipped when absent).
+
+
+## 12. T34 (2026-10-11) — bar-race visual on the day-recap movers scenes (S2 request, MAILBOX 20:03)
+
+`movers-up` and `movers-down` scenes now carry `scenes[].visual`:
+
+```
+{ kind:'barRace', title (in the script's language), unit:'%', source, asOf (the recap file's `at`), sessions:5, missing,
+  frames:[{ label:'YYYY-MM-DD', src:'data/oi-panel/eod-<day>.json'|null, stored:true|false,
+            items:[{ label:SYMBOL, value:number|null }] }] }
+```
+
+- Symbols: the recap day's top 6 risers (movers-up) / top 6 fallers (movers-down), same ordering rule as the scene
+  (the spoken text still names the top 3).
+- Frames: the last 5 NSE sessions ending at the recap day (weekends + config/market-holidays.json), oldest first.
+- Source: the SAME files as the scene's own numbers — `data/oi-panel/eod-<day>.json` `rows[symbol=X].priceChg`
+  (NSE F&O bhavcopy, near-month future vs previous close). The equity bhavcopy is not mixed in.
+- Missing: a session with no stored file → every item null, `stored:false`, `src:null`; a symbol absent from that
+  file, or a non-numeric priceChg → null. Never carried forward, never 0.
+- Traced: every non-null value is also a `dataRef.fields` entry `{ src, path:'rows[symbol=X].priceChg', value,
+  role:'visual', frame }`.
+- Tests (test/reels.test.js, 94 → 104): the verifier re-reads each frame's file independently and checks every value
+  equals the file's priceChg and is traced in dataRef.fields, every null is a real gap, 5 frames in date order on
+  weekdays, same symbols per frame; fixture with a missing session file, an absent symbol, a null priceChg, a stored 0
+  and a Saturday file that must never be a frame. The real 2026-10-09 recap (read-only) equals S2's fixture
+  public/js/fixtures/reel-script.json value for value.
+- Live after S1's next bot restart (reels.js is loaded once at mount).

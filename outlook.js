@@ -630,6 +630,44 @@ function fillActuals(dir, bars, now, cal = calendar()) {
   if (filled) writeAccuracy(dir, recs);
   return { filled, total: recs.length };
 }
+/** ISO-8601 week of a YYYY-MM-DD day: { week:'YYYY-Www', monday, friday } (the week-year can differ from the calendar year) */
+function isoWeek(day) {
+  const d = new Date(day + 'T00:00:00Z');
+  const wd = d.getUTCDay() || 7;                                   // Mon 1 … Sun 7
+  const mon = new Date(d); mon.setUTCDate(d.getUTCDate() - (wd - 1));
+  const thu = new Date(d); thu.setUTCDate(d.getUTCDate() + (4 - wd));   // the Thursday decides the week-year
+  const y = thu.getUTCFullYear();
+  const wk = Math.floor((thu - Date.UTC(y, 0, 1)) / 86400e3 / 7) + 1;
+  const fri = new Date(mon); fri.setUTCDate(mon.getUTCDate() + 4);
+  return { week: `${y}-W${String(wk).padStart(2, '0')}`, monday: mon.toISOString().slice(0, 10), friday: fri.toISOString().slice(0, 10) };
+}
+/**
+ * T35 weekly series of the forward record. `once` = ONE graded outlook per target session (onePer). For each ISO week
+ * that holds at least one graded session: that week's n / hits, and the CUMULATIVE n / hits / hit rate / Wilson CI to
+ * the end of it, with the S&P-sign and always-up baselines graded on exactly the same sessions. A session counts only
+ * when the model was graded (actual.hit true / false: lean not NONE, gap not 0), so all three share one n.
+ */
+function accuracySeries(once) {
+  const graded = once.filter((r) => r.actual && (r.actual.hit === true || r.actual.hit === false) && isNum(r.actual.gapPct) && r.actual.gapPct !== 0)
+    .sort((a, b) => a.target.localeCompare(b.target));
+  const spxPred = (r) => { const c = r.inputs && r.inputs.spx ? r.inputs.spx.change : null; return isNum(c) && c !== 0 ? Math.sign(c) : 1; };
+  const weeks = new Map();
+  for (const r of graded) { const w = isoWeek(r.target); if (!weeks.has(w.week)) weeks.set(w.week, { ...w, rows: [] }); weeks.get(w.week).rows.push(r); }
+  const out = []; let n = 0, k = 0, sk = 0, uk = 0;
+  for (const w of [...weeks.values()].sort((a, b) => a.week.localeCompare(b.week))) {
+    let wk = 0;
+    for (const r of w.rows) {
+      const dir = Math.sign(r.actual.gapPct);
+      n++; if (r.actual.hit) { k++; wk++; }
+      if (spxPred(r) === dir) sk++;
+      if (dir === 1) uk++;
+    }
+    const c = wilson(k, n), s = wilson(sk, n), u = wilson(uk, n);
+    out.push({ week: w.week, from: w.monday, to: w.friday, weekN: w.rows.length, weekHits: wk, n, hits: k, hitRate: c.p, ci95: [c.lo, c.hi], cumulative: true,
+               baseline: { spxSign: { n, hits: sk, hitRate: s.p }, alwaysUp: { n, hits: uk, hitRate: u.p } } });
+  }
+  return out;
+}
 /** summary: all records, and one per target session per edition (the last one published before 09:15 IST of it) */
 function accuracySummary(recs) {
   const filled = recs.filter((r) => r.actual && r.actual.hit !== undefined && !r.actual.noSession);
@@ -644,6 +682,8 @@ function accuracySummary(recs) {
   const once = onePer(filled);
   return { ok: true, info: INFO, records: recs.length, filled: filled.length, pending: recs.filter((r) => !r.actual).length, editions,
            overallOnePerSession: sum(once), candidateOverallOnePerSession: sum(once, 'candidateHit'),
+           series: accuracySeries(once),
+           seriesNote: 'series[]: cumulative to the end of each ISO week (weeks with no graded session are left out), ONE outlook per target session; ci95 = Wilson 95%; baselines graded on the SAME sessions — spxSign = sign of the S&P 500 change stored in that outlook\'s inputs (missing or 0 → up, as in the backtest), alwaysUp = up every session.',
            note: 'Forward record of published outlooks. Count ONE outlook per target session (onePerSession) — several editions for one session are not independent evidence.',
            latest: recs.slice(-10).reverse().map((r) => ({ id: r.id, target: r.target, edition: r.edition, lean: r.lean, score: r.score, actual: r.actual ? { gapPct: r.actual.gapPct, hit: r.actual.hit, noSession: !!r.actual.noSession } : null })) };
 }
@@ -715,7 +755,7 @@ module.exports = {
   INDICATORS, NOT_FETCHED, EDITIONS, DRIVERS, SECTOR_RULES, INFO, SOURCE,
   loadConfig, dirOf, parseChart, mergeBars, idxLt, featureAt, zScore, meanSd, scoreOf, wilson, hitStats, mcnemar, reliability, ridgeFit,
   measure, confidenceOf, sectorsOf, loadUniverse, stocksFor, refreshAll, loadAllCached, readCache, targetOf, buildOutlook, niftyContext, readFiiDii,
-  readAccuracy, writeAccuracy, accuracyRecord, fillActuals, accuracySummary, runJob, mergeNifty, localDate, istDay,
+  readAccuracy, writeAccuracy, accuracyRecord, fillActuals, accuracySummary, accuracySeries, isoWeek, runJob, mergeNifty, localDate, istDay,
 };
 
 if (require.main === module) {

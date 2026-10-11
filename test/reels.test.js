@@ -66,6 +66,15 @@ const EOD = { day: DAY, at: '2026-10-09T13:53:52.132Z', rows: [
   { symbol: 'DDD', price: 77, priceChg: -2.05, side: 'PUT' },
 ] };
 fs.writeFileSync(P('oi', `eod-${DAY}.json`), JSON.stringify(EOD));
+/* T34 bar-race history: 2026-10-05 / 07 / 08 stored; 2026-10-06 has NO file (→ a null frame); AAA absent on 10-07,
+   CCC has a null priceChg on 10-08 (→ null, never 0); a non-session Saturday file 10-03 must never be a frame */
+fs.writeFileSync(P('oi', 'eod-2026-10-05.json'), JSON.stringify({ day: '2026-10-05', at: 'x', rows: [
+  { symbol: 'AAA', priceChg: 1.25 }, { symbol: 'CCC', priceChg: -0.5 }, { symbol: 'DDD', priceChg: 3.1 }, { symbol: '360ONE', priceChg: 0 }] }));
+fs.writeFileSync(P('oi', 'eod-2026-10-07.json'), JSON.stringify({ day: '2026-10-07', at: 'x', rows: [
+  { symbol: 'CCC', priceChg: 2.75 }, { symbol: 'DDD', priceChg: -4.4 }, { symbol: '360ONE', priceChg: 0.9 }] }));
+fs.writeFileSync(P('oi', 'eod-2026-10-08.json'), JSON.stringify({ day: '2026-10-08', at: 'x', rows: [
+  { symbol: 'AAA', priceChg: -1.5 }, { symbol: 'CCC', priceChg: null }, { symbol: 'DDD', priceChg: 0.33 }, { symbol: '360ONE', priceChg: -2.2 }] }));
+fs.writeFileSync(P('oi', 'eod-2026-10-03.json'), JSON.stringify({ day: '2026-10-03', at: 'x', rows: [{ symbol: 'AAA', priceChg: 99 }] }));
 
 /* NSE board meetings: AAA + 360ONE results on NEXT (360ONE twice — a change notice), ZZZ not F&O, a non-results meeting */
 const BOARD = [
@@ -109,6 +118,35 @@ function nextSessionIndep(day, hol) {
 }
 const allTokens = (f) => (f.quote !== undefined ? M.numTokens(f.quote) : M.numTokens(typeof f.value === 'object' ? JSON.stringify(f.value) : f.value));
 const BANNED_PROBE = /\b(buy now|sell now|target|guaranteed?|multibagger|sure[- ]?shot|jackpot|tips?)\b/i;
+/** T34: every bar-race value is a dataRef field that re-resolves from its frame's file; every null is a real gap. */
+let visualValues = 0;
+function verifyVisual(s, label, fields, cache, minDir) {
+  const v = s.visual, L = `${label}/${s.id}/visual`;
+  assert.ok(v.kind === 'barRace' && v.unit === '%' && typeof v.title === 'string' && v.title.length > 0 && typeof v.source === 'string', L + ': kind barRace, unit %, title, source');
+  assert.ok(M.screen(v.title).length === 0 && !/\b(CALL|PUT|BUY|SELL)\b/.test(v.title), L + ': title has no banned phrase or CALL/PUT');
+  assert.ok(Array.isArray(v.frames) && v.frames.length === M.RACE_SESSIONS, L + `: ${M.RACE_SESSIONS} frames`);
+  const labels = v.frames.map((f) => f.label);
+  assert.deepStrictEqual(labels, [...labels].sort(), L + ': frames in date order');
+  assert.ok(labels.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && ![0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay())), L + ': every frame is a weekday session');
+  const syms = v.frames[0].items.map((i) => i.label);
+  assert.ok(syms.length > 0 && syms.length <= M.RACE_N, L + ': 1..RACE_N symbols');
+  for (const fr of v.frames) {
+    assert.deepStrictEqual(fr.items.map((i) => i.label), syms, `${L}/${fr.label}: same symbols in the same order in every frame`);
+    let obj = null;
+    if (fr.src) { obj = cache.get(fr.src) || loadSrc(fr.src, minDir); cache.set(fr.src, obj); assert.strictEqual(obj.day, fr.label, `${L}/${fr.label}: the frame's file is that session's file`); }
+    else assert.ok(fr.stored === false && fr.items.every((i) => i.value === null), `${L}/${fr.label}: no stored file → every value null`);
+    for (const it of fr.items) {
+      const truth = obj ? M.resolveField(obj, { path: `rows[symbol=${it.label}].priceChg` }) : undefined;
+      if (it.value === null) { assert.ok(!(typeof truth === 'number' && Number.isFinite(truth)), `${L}/${fr.label}/${it.label}: null only when the file has no number`); continue; }
+      assert.strictEqual(it.value, truth, `${L}/${fr.label}/${it.label}: value = the file's priceChg`);
+      const f = fields.find((x) => x.role === 'visual' && x.frame === fr.label && x.src === fr.src && x.path === `rows[symbol=${it.label}].priceChg`);
+      assert.ok(f && f.value === it.value, `${L}/${fr.label}/${it.label}: traced in dataRef.fields`);
+      visualValues++;
+    }
+  }
+  /* the last frame is the recap day, and its values are the scene's own numbers */
+  assert.strictEqual(labels[labels.length - 1], s.dataRef.fields.find((f) => f.role !== 'visual').src.match(/eod-(\d{4}-\d{2}-\d{2})/)[1], L + ': last frame = the recap day');
+}
 /** Every check a script must pass. Returns the number of numeric tokens verified. */
 function verify(r, label, minDir = P('min')) {
   assert.ok(r.ok, label + ': ok — ' + r.error);
@@ -146,6 +184,7 @@ function verify(r, label, minDir = P('min')) {
       assert.ok(allowed.has(n), `${label}/${s.id}: the number ${n} is in a dataRef field — "${text}"`);
       nums++;
     }
+    if (s.visual) verifyVisual(s, label, fields, cache, minDir);
     if (s.dataRef.kind === 'probability') {
       const nf = fields.filter((f) => f.role === 'n');
       const textNums = new Set(M.numTokens(text));
@@ -226,6 +265,22 @@ console.log('\ncontent of the day recap');
     'results: next session skips the holiday, 3 unique companies (360ONE counted once, non-results BBB not counted), ZZZ is not F&O so not named');
   const all = r.scenes.map((s) => s.voiceover).join(' ');
   ok(!/Sure Shot/i.test(all), 'a banned-looking news source name never reaches the recap');
+
+  /* T34 bar race */
+  const up = by['movers-up'].visual, dn = by['movers-down'].visual;
+  eq(up.frames.map((f) => f.label), ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', DAY], 'bar race: the last 5 NSE sessions ending at the recap day (Saturday file 10-03 never a frame)');
+  eq(up.frames[0].items.map((i) => i.label), ['AAA', 'CCC'], 'movers-up race: the day\'s risers in order (only 2 rose)');
+  eq(dn.frames[0].items.map((i) => i.label), ['DDD', '360ONE'], 'movers-down race: the day\'s fallers in order');
+  eq(up.frames.map((f) => f.items.map((i) => i.value)), [[1.25, -0.5], [null, null], [null, 2.75], [-1.5, null], [2.5, 1.1]],
+    'values: missing file 10-06 → null, AAA absent on 10-07 → null, CCC null priceChg on 10-08 → null (never 0), recap day = scene numbers');
+  eq(dn.frames.map((f) => f.items.map((i) => i.value)), [[3.1, 0], [null, null], [-4.4, 0.9], [0.33, -2.2], [-2.05, -0.34]], 'movers-down values, a stored 0 stays 0');
+  ok(up.frames[1].stored === false && up.frames[1].src === null && up.frames[0].stored === true && /eod-2026-10-05\.json$/.test(up.frames[0].src), 'each frame names its file; a session with no file says stored:false');
+  ok(up.asOf === EOD.at && up.unit === '%' && /oi-panel/.test(up.source) && /risers on 2026-10-09/.test(up.title), 'asOf = the recap file\'s time, source names oi-panel priceChg, title in English');
+  const gu = R.script({ type: 'day-recap', day: DAY, lang: 'gu' }).scenes.find((s) => s.id === 'movers-up').visual;
+  ok(/[઀-૿]/.test(gu.title) && JSON.stringify(gu.frames) === JSON.stringify(up.frames), 'gu: Gujarati title, the same frames');
+  const big = new M.Reels(depsOf());
+  ok(big.barRace(DAY, [{ symbol: 'NOPE' }], 'x', 'x').visual.frames.every((f) => f.items[0].value === null), 'a symbol in no file → null in every frame');
+  ok(visualValues > 0, `${visualValues} bar-race values re-resolved from their files so far`);
 }
 
 /* ── @test:failure — missing data → omitted, never invented ─────────────────────────────────────── */

@@ -27,6 +27,10 @@
  *   - unverified buzz is never a source: any src naming 'buzz' throws
  *   - every script ends with DISCLAIMER
  *
+ * VISUAL (T34)  day-recap movers-up / movers-down scenes carry visual = { kind:'barRace', title, unit:'%', source, asOf,
+ *   frames:[{ label:day, src, stored, items:[{ label:SYMBOL, value:number|null }] }] } — the day's top 6 over the last
+ *   5 NSE sessions from the same oi-panel end-of-day files; every non-null value is a dataRef field (role 'visual').
+ *
  * READ ONLY. No broker call, no order code, writes nothing. Paper / research context only.
  */
 const fs = require('fs');
@@ -41,6 +45,8 @@ const LANGS = ['gu', 'en'];
 const MIN_SEC = 30;
 const MAX_SEC = 60;
 const WORDS_PER_SEC = { en: 2.6, gu: 2.2 };
+const RACE_N = 6;                 // T34: symbols in a movers bar race
+const RACE_SESSIONS = 5;          // T34: sessions (frames) in a movers bar race, ending at the recap day
 
 /* ── banned phrases (case-insensitive). English uses word boundaries; Gujarati / Hinglish are plain substrings ── */
 const BANNED_EN = ['buy now', 'sell now', 'must buy', 'should buy', 'buy today', 'sell today', 'target', 'targets',
@@ -329,17 +335,25 @@ class Reels {
       const moved = E.obj.rows.filter((r) => r && typeof r.symbol === 'string' && isNum(r.priceChg));
       const ups = moved.filter((r) => r.priceChg > 0).sort((a, b) => b.priceChg - a.priceChg || a.symbol.localeCompare(b.symbol)).slice(0, 3);
       const dns = moved.filter((r) => r.priceChg < 0).sort((a, b) => a.priceChg - b.priceChg || a.symbol.localeCompare(b.symbol)).slice(0, 3);
-      const moverScene = (id, list, enHead, guHead) => {
+      const moverScene = (id, list, enHead, guHead, race) => {
         if (!list.length) { omitted.push({ id, reason: 'no stock closed that way' }); return; }
         const chFs = list.map((r) => this.F(E, `rows[symbol=${r.symbol}].priceChg`));
         const symFs = list.map((r) => this.F(E, `rows[symbol=${r.symbol}].symbol`));
         const items = list.map((r, i) => `${r.symbol} ${signed(chFs[i].value)}`).join(', ');
-        scenes.push(Reels.scene(id, 'measurement', [...chFs, ...symFs],
+        const V = this.barRace(day, race.list, race.en, race.gu);
+        const sc = Reels.scene(id, 'measurement', [...chFs, ...symFs, ...V.fields],
           { on: `${enHead}: ${items}`, vo: `${enHead}: ${items}. This already happened — it says nothing about what comes next.` },
-          { on: `${guHead}: ${items}`, vo: `${guHead}: ${items}. આ થઈ ગયેલી વાત છે — આગળ શું થશે તે નથી કહેતી.` }, { optional: true, drop: 3 }));
+          { on: `${guHead}: ${items}`, vo: `${guHead}: ${items}. આ થઈ ગયેલી વાત છે — આગળ શું થશે તે નથી કહેતી.` }, { optional: true, drop: 3 });
+        sc.visual = V.visual;
+        scenes.push(sc);
       };
-      moverScene('movers-up', ups, 'Biggest rises', 'સૌથી વધુ વધારો');
-      moverScene('movers-down', dns, 'Biggest falls', 'સૌથી વધુ ઘટાડો');
+      /* the bar race (T34) follows the day's top RACE_N risers / fallers back over the last RACE_SESSIONS sessions */
+      const up6 = moved.filter((r) => r.priceChg > 0).sort((a, b) => b.priceChg - a.priceChg || a.symbol.localeCompare(b.symbol)).slice(0, RACE_N);
+      const dn6 = moved.filter((r) => r.priceChg < 0).sort((a, b) => a.priceChg - b.priceChg || a.symbol.localeCompare(b.symbol)).slice(0, RACE_N);
+      moverScene('movers-up', ups, 'Biggest rises', 'સૌથી વધુ વધારો',
+        { list: up6, en: `Day change of the ${up6.length} biggest risers on ${day}, session by session`, gu: `${day} ના સૌથી વધુ વધેલા ${up6.length} સ્ટોકનો દૈનિક ફેરફાર, સત્ર પ્રમાણે` });
+      moverScene('movers-down', dns, 'Biggest falls', 'સૌથી વધુ ઘટાડો',
+        { list: dn6, en: `Day change of the ${dn6.length} biggest fallers on ${day}, session by session`, gu: `${day} ના સૌથી વધુ ઘટેલા ${dn6.length} સ્ટોકનો દૈનિક ફેરફાર, સત્ર પ્રમાણે` });
     }
 
     if (H) {
@@ -378,6 +392,37 @@ class Reels {
 
     scenes.push(this.disclaimerScene());
     return { ok: true, scenes, omitted, day };
+  }
+
+  /**
+   * T34 bar race for a movers scene: the day's change (oi-panel end-of-day priceChg — the SAME source as the scene's
+   * own numbers) of each listed symbol over the last RACE_SESSIONS NSE sessions ending at `day` (weekends +
+   * config/market-holidays.json). A session with no stored file, or a symbol absent from that file / without a
+   * numeric priceChg, is null — never carried forward, never interpolated. Every non-null value is a dataRef field
+   * { src, path, value, role:'visual', frame }; each frame names its file in `src` (null when not stored).
+   */
+  barRace(day, list, titleEn, titleGu) {
+    const hol = this.holidays();
+    const sessions = [day];
+    for (let d = day, g = 0; sessions.length < RACE_SESSIONS && g < 60; g++) { d = addDays(d, -1); if (isSession(d, hol)) sessions.unshift(d); }
+    const fields = [];
+    const frames = sessions.map((d) => {
+      const S = this.eodSource(d);
+      const items = list.map((r) => {
+        if (!S) return { label: r.symbol, value: null };
+        const f = this.F(S, `rows[symbol=${r.symbol}].priceChg`, { role: 'visual', frame: d });
+        if (!isNum(f.value)) return { label: r.symbol, value: null };
+        fields.push(f);
+        return { label: r.symbol, value: f.value };
+      });
+      return { label: d, src: S ? S.src : null, stored: !!S, items };
+    });
+    const E = this.eodSource(day);
+    const visual = { kind: 'barRace', title: { en: titleEn, gu: titleGu }, unit: '%',
+      source: 'data/oi-panel/eod-<day>.json · rows[symbol=…].priceChg (NSE F&O bhavcopy, near-month future vs previous close)',
+      asOf: E && typeof E.obj.at === 'string' ? E.obj.at : null, sessions: RACE_SESSIONS,
+      missing: 'a session with no stored file, or a symbol not in that file, is null — never invented', frames };
+    return { visual, fields };
   }
 
   resultsListScene(day, next, R, opt = {}) {
@@ -646,6 +691,7 @@ class Reels {
     const scenes = list.map(({ s, L, dur }) => {
       const sc = { id: s.id, t, dur, onScreenText: L.on, voiceover: L.vo,
         dataRef: { kind: s.kind, sources: [...new Set(s.fields.filter(Boolean).map((f) => f.src))], fields: s.fields.filter(Boolean) } };
+      if (s.visual) sc.visual = { ...s.visual, title: s.visual.title[lang] };
       t += dur;
       return sc;
     });
@@ -717,4 +763,4 @@ class Reels {
   }
 }
 
-module.exports = { Reels, screen, resolveField, parsePath, numTokens, nextSession, loadHolidays, fmt, DISCLAIMER, TYPES, FACTS, DOC, Q, BANNED_EN, BANNED_OTHER, BANNED_HINGLISH };
+module.exports = { RACE_N, RACE_SESSIONS, Reels, screen, resolveField, parsePath, numTokens, nextSession, loadHolidays, fmt, DISCLAIMER, TYPES, FACTS, DOC, Q, BANNED_EN, BANNED_OTHER, BANNED_HINGLISH };

@@ -157,3 +157,28 @@ longer refused with 404 (it waits for the client's timeout). Harmless; a shared 
 - Yahoo's chart API is unofficial; a failed series keeps its cache and the row says `fetchError`; a run with fewer than
   4 model inputs publishes `score:null` with the reason.
 - The weekday 20:00 `preview` will never have a measured confidence (daily bars cannot replay 20:00 IST).
+
+
+## 12. T35 (2026-10-11) — weekly accuracy series (S2 request, MAILBOX 20:13)
+
+`GET /api/outlook/accuracy` adds `series[]` (and `seriesNote`):
+
+```
+[{ week:'YYYY-Www', from:<Monday>, to:<Friday>, weekN, weekHits, n, hits, hitRate, ci95:[lo,hi], cumulative:true,
+   baseline:{ spxSign:{n,hits,hitRate}, alwaysUp:{n,hits,hitRate} } }]
+```
+
+- ONE outlook per target session — the existing onePer rule (the last one published before 09:15 IST of the target).
+- A session counts only when the model was graded (actual.hit true/false: lean not NONE, gap not 0); noSession
+  holidays and pending records are excluded. The baselines are graded on exactly those sessions, so all three share n.
+- spxSign = sign of the S&P 500 change stored in that outlook's own `inputs.spx.change` (missing or 0 → up, the same
+  rule as the backtest in measure()); alwaysUp = up every session.
+- n / hits / hitRate / ci95 are cumulative to the end of each ISO-8601 week; weekN / weekHits are that week alone.
+  Weeks with no graded session are left out (no flat filler points). ci95 = Wilson 95% (the same wilson()).
+- from / to = Monday and Friday of the ISO week (calendar bounds, matching S2's fixture), not the first/last session.
+- Empty or ungraded history → `series: []`. Today's live log has 2 records, both pending → [].
+- Tests (test/outlook.test.js §4b): ISO edges (2026-01-01 → W01, 2027-01-01 → 2026-W53, 2024-12-30 → 2025-W01,
+  Sunday/Monday boundary), cumulative maths, Wilson CI against an independent formula, one-per-session (an earlier
+  edition superseded, a post-09:15 outlook ignored), NONE lean / flat gap / holiday / pending excluded, baselines with
+  a missing and a zero S&P change, last point = overallOnePerSession; the API answer carries series[].
+- Live after S1's next bot restart.

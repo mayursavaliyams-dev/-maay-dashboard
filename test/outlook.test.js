@@ -155,6 +155,47 @@ console.log('§4 accuracy log: published → actual filled after the session');
   ok(Array.isArray(s.overallOnePerSession.ci95), 'summary carries a Wilson CI');
 }
 
+/* ── §4b T35 weekly series ── */
+console.log('§4b accuracy series[] — ISO weeks, cumulative, Wilson CI, one per session, baselines on the same sessions');
+{
+  eq(O.isoWeek('2026-01-01'), { week: '2026-W01', monday: '2025-12-29', friday: '2026-01-02' }, 'ISO edge: Thu 2026-01-01 is 2026-W01 (Monday in 2025)');
+  eq(O.isoWeek('2027-01-01').week, '2026-W53', 'ISO edge: Fri 2027-01-01 belongs to 2026-W53 (2026 has 53 weeks)');
+  eq(O.isoWeek('2024-12-30').week, '2025-W01', 'ISO edge: Mon 2024-12-30 belongs to 2025-W01');
+  eq([O.isoWeek('2026-10-11').week, O.isoWeek('2026-10-12').week], ['2026-W41', '2026-W42'], 'ISO edge: Sunday closes W41, Monday opens W42');
+  eq(O.accuracySummary([]).series, [], 'empty history → series: [] (nothing invented)');
+  const mk = (target, pub, lean, gapPct, spx) => ({ id: target + pub, target, publishedAt: pub, edition: 'evening', lean, inputs: { spx: { change: spx } },
+    actual: { gapPct, hit: lean === 'NONE' || gapPct === 0 ? null : (lean === 'UP') === (gapPct > 0) } });
+  const recs = [
+    mk('2026-10-05', '2026-10-04T14:30:00.000Z', 'UP', 0.5, 1),       // hit · spx right · up right
+    mk('2026-10-06', '2026-10-05T14:30:00.000Z', 'DOWN', -0.3, -0.2), // superseded by the later pre-open outlook below
+    mk('2026-10-06', '2026-10-06T03:00:00.000Z', 'UP', -0.3, -0.2),   // the one that counts (08:30 IST): miss · spx right · up wrong
+    mk('2026-10-06', '2026-10-06T04:30:00.000Z', 'DOWN', -0.3, -0.2), // 10:00 IST — after the open, never counted
+    mk('2026-10-12', '2026-10-11T14:30:00.000Z', 'DOWN', -1, null),   // hit · no S&P change → base says up → wrong · up wrong
+    mk('2026-10-13', '2026-10-12T14:30:00.000Z', 'NONE', 0.4, 1),     // lean NONE → not graded
+    mk('2026-10-14', '2026-10-13T14:30:00.000Z', 'UP', 0, 1),         // flat gap → not graded
+    mk('2026-12-31', '2026-12-30T14:30:00.000Z', 'UP', 0.2, 0),       // hit · S&P 0 → up → right · up right
+    mk('2027-01-01', '2026-12-31T14:30:00.000Z', 'UP', -0.1, -1),     // miss · spx right · up wrong (same ISO week 2026-W53)
+    { id: 'hol', target: '2026-10-20', publishedAt: '2026-10-19T14:30:00.000Z', edition: 'evening', lean: 'UP', actual: { noSession: true } },
+    { id: 'pend', target: '2027-01-04', publishedAt: '2027-01-03T14:30:00.000Z', edition: 'evening', lean: 'UP', actual: null },
+  ];
+  const s = O.accuracySummary(recs);
+  eq(s.series.map((x) => [x.week, x.from, x.to, x.weekN, x.weekHits, x.n, x.hits]),
+    [['2026-W41', '2026-10-05', '2026-10-09', 2, 1, 2, 1], ['2026-W42', '2026-10-12', '2026-10-16', 1, 1, 3, 2], ['2026-W53', '2026-12-28', '2027-01-01', 2, 1, 5, 3]],
+    'weeks with graded sessions only; weekN/weekHits per week; n/hits cumulative; one outlook per session (the last before 09:15 IST)');
+  const wil = (k, n) => { const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [c - h, c + h].map((v) => Math.round(v * 1e4) / 1e4); };
+  eq(s.series.map((x) => x.ci95), [wil(1, 2), wil(2, 3), wil(3, 5)], 'ci95 = Wilson 95% of the cumulative hits / n (independent formula)');
+  eq(s.series[2].ci95, [0.2307, 0.8824], 'Wilson 3/5 = [0.2307, 0.8824]');
+  eq(s.series.map((x) => x.hitRate), [0.5, 0.6667, 0.6], 'cumulative hit rate');
+  eq(s.series.map((x) => x.baseline), [
+    { spxSign: { n: 2, hits: 2, hitRate: 1 }, alwaysUp: { n: 2, hits: 1, hitRate: 0.5 } },
+    { spxSign: { n: 3, hits: 2, hitRate: 0.6667 }, alwaysUp: { n: 3, hits: 1, hitRate: 0.3333 } },
+    { spxSign: { n: 5, hits: 4, hitRate: 0.8 }, alwaysUp: { n: 5, hits: 2, hitRate: 0.4 } },
+  ], 'baselines graded on the same sessions (S&P missing/0 → up), same n as the model');
+  ok(s.series.every((x) => x.cumulative === true), 'every point says cumulative: true');
+  const last = s.series[s.series.length - 1];
+  eq([last.n, last.hits], [s.overallOnePerSession.n, s.overallOnePerSession.hits], 'the last point equals overallOnePerSession');
+}
+
 /* ── §5 holiday skip + target session ── */
 console.log('§5 holiday skip and the target session (config/market-holidays.json)');
 (async () => {
@@ -199,7 +240,7 @@ console.log('§5 holiday skip and the target session (config/market-holidays.jso
   ok(H.j.ok && H.j.rows.length === 1 && H.j.rows[0].id === out.id && 'actual' in H.j.rows[0], '/api/outlook/history?days=30 → rows with actual');
   eq((await get('/api/outlook/history?days=0')).status, 400, 'history days=0 → 400');
   const A = await get('/api/outlook/accuracy');
-  ok(A.j.ok && A.j.records === 1 && A.j.overallOnePerSession && A.j.info === 'INFO_ONLY', '/api/outlook/accuracy → summary with records and one-per-session');
+  ok(A.j.ok && A.j.records === 1 && A.j.overallOnePerSession && A.j.info === 'INFO_ONLY' && Array.isArray(A.j.series), '/api/outlook/accuracy → summary with records, one-per-session and series[]');
   const I = await get('/api/outlook/indicators');
   ok(I.j.ok && Array.isArray(I.j.indicators) && Array.isArray(I.j.missing) && I.j.cache.length === O.INDICATORS.length, '/api/outlook/indicators → indicators, missing, cache status per series');
   const S = await get('/api/outlook/sectors');

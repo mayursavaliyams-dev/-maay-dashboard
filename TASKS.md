@@ -40,5 +40,5 @@ Each session edits only its own rows (Owner column). Seeded by S1 2026-10-11 18:
 | T31 | S2 | Phone pass: every page at 390 px, fix cut text/overflow; screenshots | — | TODO | P3 | 60m | — | — | owner queue "T30" |
 | T32 | S1 | SENSEX /api/position: stop moved against stored price when LTP fails (same as T11 item 4) | T11 | TODO | P1 | 20m | — | — | found by T11 |
 | T33 | S1 | AI agents condor: fail closed on null regime / missing event risk | A3 | DONE | P1 | 20m | 10-11 19:55 | 10-11 20:10 | owner A3 = હા; 12 characterization + 74 new tests; docs/228 §T26 (= T33); live after next restart (was S1 T26, renumbered: S2 owns T25–T31) |
-| T34 | S1 | Reels day-recap barRace visual (S2 request MAILBOX 20:03, for T28) | — | DOING | P2 | 30m | 10-11 21:10 | — | data from bhav-equity, traced |
-| T35 | S1 | /api/outlook/accuracy weekly cumulative series + baselines (S2 request MAILBOX 20:13, for T29) | T4 | DOING | P2 | 30m | 10-11 21:10 | — | Wilson CI, one per session |
+| T34 | S1 | Reels day-recap barRace visual (S2 request MAILBOX 20:03, for T28) | — | DONE | P2 | 30m | 10-11 21:10 | 10-11 21:45 | data from bhav-equity, traced |
+| T35 | S1 | /api/outlook/accuracy weekly cumulative series + baselines (S2 request MAILBOX 20:13, for T29) | T4 | DONE | P2 | 30m | 10-11 21:10 | 10-11 21:45 | Wilson CI, one per session |
