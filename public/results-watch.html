@@ -107,6 +107,41 @@
   .foot{ font-size:var(--fs-xs); color:var(--muted); line-height:1.5; }
   .up{ color:var(--up-text); } .dn{ color:var(--down-text); }
 
+  /* ── views: Board (GET /api/results-watch/board) · Watch & filings (the original four cards) ── */
+  .views{ display:inline-flex; border:1px solid var(--border2); border-radius:8px; overflow:hidden; margin-left:auto; }
+  .vbtn{ background:var(--panel2); color:var(--text-2); border:0; font:inherit; font-size:var(--fs-sm); font-weight:700; padding:6px 12px; min-height:34px; cursor:pointer; }
+  .vbtn + .vbtn{ border-left:1px solid var(--border2); }
+  .vbtn[aria-selected="true"]{ background:var(--blue-dim); color:var(--info-text); }
+  .vbtn:focus-visible{ outline:none; box-shadow:var(--focus); }
+  .main[data-view="board"]{ grid-template-columns:minmax(0,1fr); }
+  .main[data-view="board"] > .stack{ display:none; }
+  .main[data-view="watch"] > #board{ display:none; }
+  #board{ grid-column:1 / -1; }
+  #board h2{ justify-content:space-between; }
+  #board h2 .bt-l{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .bbar{ display:flex; align-items:flex-end; gap:8px 12px; flex-wrap:wrap; }
+  .fld input[type="date"]{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; font:inherit;
+        font-size:var(--fs-sm); padding:5px 8px; min-height:36px; color-scheme:light dark; }
+  .fld input:focus-visible{ outline:none; box-shadow:var(--focus); }
+  #bDays{ min-width:84px; }
+  .binfo{ display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; flex:1 1 380px; min-width:0; border:1px solid var(--amber-line);
+        background:var(--amber-dim); border-radius:8px; padding:5px 10px; font-size:var(--fs-sm); line-height:1.4; }
+  .binfo .uik-badge{ font-size:var(--fs-sm); padding:3px 10px; }
+  .binfo .bside b{ color:var(--warn-text); }
+  .warnchip{ border:1px solid var(--amber-line); background:var(--amber-dim); color:var(--warn-text); border-radius:5px; padding:0 6px; font-weight:700; cursor:help; }
+  .btw{ min-width:0; }                    /* NOT a scroll box: the sticky header sticks to the fitted region */
+  #bTable thead th{ background:var(--panel); cursor:pointer; }
+  #bTable td{ vertical-align:middle; }
+  #bTable td .note{ margin-top:1px; }
+  #bTable .src{ display:flex; gap:2px 8px; flex-wrap:wrap; font-size:var(--fs-xs); }
+  #bTable .src a{ white-space:nowrap; }
+  .st-UPCOMING{ color:var(--text-2); }
+  .st-REPORTED{ border-color:var(--green-line); background:var(--green-dim); color:var(--up-text); }
+  .st-POSITIVE{ border-color:var(--green-line); background:var(--green-dim); color:var(--up-text); }
+  .st-NEGATIVE{ border-color:var(--red-line); background:var(--red-dim); color:var(--down-text); }
+  .st-NEUTRAL{ color:var(--text-2); background:var(--panel2); }
+  .vs{ font-size:var(--fs-xs); color:var(--muted); cursor:help; }
+
   @media (max-width:1000px){ .main{ grid-template-columns:minmax(0,1fr); } }
   @media (max-width:600px){
     .wrap{ padding:8px 12px; }
@@ -116,6 +151,15 @@
     .card a, details > summary{ display:inline-flex; align-items:center; min-height:44px; }
     .ctx .verdict{ font-size:var(--fs-xs); }
     #lSrc{ display:none; }
+    .hd .sub{ display:none; }
+    .views{ margin-left:0; width:100%; }
+    .vbtn{ flex:1 1 50%; min-height:44px; }
+    .bbar .fld{ flex:1 1 30%; min-width:0; }
+    .fld input[type="date"]{ min-height:44px; width:100%; }
+    #bDays{ min-width:0; }
+    .bbar .btn{ flex:1 1 20%; }
+    .binfo{ flex-basis:100%; font-size:var(--fs-xs); padding:4px 8px; }
+    .xs-hide{ display:none; }
   }
   /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there (tokens.css). */
   @media (min-width:1900px){ html{ font-size:18px; } }
@@ -128,7 +172,24 @@
     <h1>📅 Results Watch</h1>
     <span class="sub">F&amp;O results board meetings — next 5 sessions, pre-open digest, filing check, reaction book</span>
     <span id="hdBadges"></span>
+    <div class="views" role="tablist" aria-label="View">
+      <button type="button" role="tab" class="vbtn" id="vBoard" data-view="board" aria-controls="board" aria-selected="true">Board</button>
+      <button type="button" role="tab" class="vbtn" id="vWatch" data-view="watch" aria-controls="main" aria-selected="false">Watch &amp; filings</button>
+    </div>
   </div>
+
+  <!-- BOARD view controls + the INFO_ONLY strip (GET /api/results-watch/board?days=&from=) -->
+  <form class="bbar" id="bCtl" autocomplete="off" hidden>
+    <label class="fld">From<input type="date" id="bFrom" name="from" aria-label="From date"></label>
+    <label class="fld">Days<select id="bDays" name="days" aria-label="Number of sessions"></select></label>
+    <button class="btn" id="bReload" type="submit">Reload</button>
+    <div class="binfo" role="note" id="bInfo">
+      <span id="bInfoBadge"></span>
+      <span id="bInfoTxt" class="muted"></span>
+      <span class="bside" id="bSide">Side stays <b>WAIT</b> until the quality→direction test reaches n ≥ 30.</span>
+    </div>
+  </form>
+  <div class="status" id="bStatus" hidden></div>
 
   <div class="ctx" role="note" id="ctx">
     <span class="tag">CONTEXT, NOT A SIGNAL</span>
@@ -145,7 +206,28 @@
 
   <div class="status" id="status"></div>
 
-  <div class="main" data-fit id="main">
+  <div class="main" data-fit id="main" data-view="board">
+    <section class="card" id="board" aria-label="Results board">
+      <h2><span class="bt-l">Results board <span class="muted" id="bHd"></span></span><span id="bTools"></span></h2>
+      <div id="bEmpty"></div>
+      <div class="btw" id="bWrap" hidden>
+        <table class="t" id="bTable">
+          <thead><tr>
+            <th data-def="sym">Stock</th>
+            <th data-def="resultDate">Result date</th>
+            <th data-def="timeSlot">Time</th>
+            <th data-def="status">Status</th>
+            <th data-def="expectedMoveX">Expected move</th>
+            <th data-def="quality">Quality</th>
+            <th data-def="score">Score</th>
+            <th data-def="sign">+/−</th>
+            <th data-def="side">Side</th>
+            <th data-def="source">Source</th>
+          </tr></thead>
+          <tbody id="bBody"></tbody>
+        </table>
+      </div>
+    </section>
     <div class="stack">
       <section class="card" aria-label="Watch list">
         <h2>Watch list · next 5 sessions <span class="muted" id="wHd"></span></h2>
@@ -167,7 +249,8 @@
       </section>
     </div>
   </div>
-  <div class="foot">Read only: this page fetches nothing from NSE/BSE and runs no job — it shows the files the scheduled jobs wrote (docs/224). MISSING means "not seen in the bot's filings log", not "not filed"; UNVERIFIABLE means the log for those days does not exist. Research only; no order is placed from this page.</div>
+  <div class="foot" id="bFoot" hidden>Read only · the board shows the API's values exactly as sent — the page computes nothing (docs/224 §9). Expected move is SIZE only, never direction. No order is placed from this page.</div>
+  <div class="foot" id="wFoot">Read only: this page fetches nothing from NSE/BSE and runs no job — it shows the files the scheduled jobs wrote (docs/224). MISSING means "not seen in the bot's filings log", not "not filed"; UNVERIFIABLE means the log for those days does not exist. Research only; no order is placed from this page.</div>
 </div>
 
 <script src="/js/links.js"></script>
@@ -386,9 +469,16 @@
 
   /* ── load ── */
   function q() { return new URLSearchParams(location.search); }
-  function writeUrl(day) {
-    try { history.replaceState(null, '', location.pathname + (day ? '?day=' + encodeURIComponent(day) : '')); } catch (e) { /* sandboxed */ }
+  /* one query string for both views: ?view=board|watch&from=&days=&day= (a key set to '' is removed) */
+  function setParams(o) {
+    try {
+      var p = q();
+      Object.keys(o).forEach(function (k) { if (o[k] === '' || o[k] == null) p.delete(k); else p.set(k, o[k]); });
+      var s = p.toString();
+      history.replaceState(null, '', location.pathname + (s ? '?' + s : ''));
+    } catch (e) { /* sandboxed */ }
   }
+  function writeUrl(day) { setParams({ day: day || '' }); }
   var busy = false;
   function load() {
     if (busy) return; busy = true;
@@ -440,10 +530,192 @@
     });
   }
 
+  /* ══ BOARD view — GET /api/results-watch/board?days=&from= (docs/224 §9) ══════════════════════
+     Every cell is a field of the response, shown as sent: sign, side and quality are NEVER derived
+     here, and header / cell tooltips are the response's own `definitions` text. */
+  var defs = {}, boardLoaded = false, bBusy = false, bTableReady = false;
+  function def(k) { return defs && typeof defs[k] === 'string' ? defs[k] : ''; }
+  function tip(k) { return defs && defs.tooltips && typeof defs.tooltips[k] === 'string' ? defs.tooltips[k] : ''; }
+  function link(u, text, title) {
+    var s = safeUrl(u);
+    return s ? '<a href="' + esc(s) + '" target="_blank" rel="noopener noreferrer" title="' + esc(title || '') + '">' + esc(text) + ' ↗</a>' : '';
+  }
+  function sideHtml(side, why) {
+    if (side === null || side === undefined || side === '') return '<span class="muted" title="' + esc(why || '') + '">—</span>';
+    var s = String(side), c = s === 'CALL' ? 'call' : s === 'PUT' ? 'put' : 'wait';
+    return '<span class="uik-side ' + c + '" title="' + esc(why || '') + '">' + esc(s) + '</span>';
+  }
+  function sourceHtml(src) {
+    src = src || {};
+    var out = [], c = src.calendar, f = src.filing, n = src.numbers;
+    if (c) out.push(link(c.url, 'calendar', [c.name, c.announcedAt ? 'announced ' + istText(c.announcedAt) : '', c.purpose].filter(Boolean).join(' · ')));
+    if (f) out.push(link(f.url, 'filing', [f.source, f.at, f.subject, f.class].filter(Boolean).join(' · ')));
+    if (n) {
+      var qe = n.quarterEnded ? 'quarter ended ' + n.quarterEnded : '';
+      out.push(link(n.xbrlNow, 'XBRL', ['numbers used (this year)', qe].filter(Boolean).join(' · ')));
+      out.push(link(n.xbrlPrev, 'prev XBRL', 'same quarter one year earlier'));
+      out.push(link(n.ixbrlNow, 'iXBRL', ['readable filing', qe].filter(Boolean).join(' · ')));
+    }
+    out = out.filter(Boolean);
+    return out.length ? '<span class="src">' + out.join('') + '</span>' : '<span class="muted">—</span>';
+  }
+  function boardRow(r) {
+    var info = r.info ? ' ' + B('info_only', r.info, def('info')) : '';
+    var time = r.timeSlot === null || r.timeSlot === undefined || r.timeSlot === ''
+      ? '<span class="muted" title="' + esc(r.timeSlotSource || '') + '">time not announced</span>'
+      : '<span class="num" title="' + esc(r.timeSlotSource || '') + '">' + esc(r.timeSlot) + '</span>';
+    var vs = r.verifyState && r.verifyState !== r.status
+      ? '<div class="vs" title="' + esc(STATE_TITLE[r.verifyState] || '') + '">verify ' + esc(r.verifyState) + '</div>' : '';
+    var em = r.expectedMoveX === null || r.expectedMoveX === undefined
+      ? '<span class="muted" title="' + esc(r.expectedMoveWhy || '') + '">—</span>'
+      : '<span title="' + esc(r.expectedMoveWhy || tip('expectedMove')) + '"><b class="num">' + esc(r.expectedMoveX) + '×</b>'
+        + '<div class="note">n ' + esc(dash(r.expectedMoveN)) + ' · ' + esc(dash(r.expectedMoveBasis)) + '</div></span>';
+    var ql = r.quality === null || r.quality === undefined || r.quality === ''
+      ? '<span class="muted" title="' + esc(r.qualityWhy || '') + '">' + esc(r.qualityWhy || '—') + '</span>'
+      : chip(r.quality, r.qualityWhy || '') + (r.qualityBasis ? '<div class="note">' + esc(r.qualityBasis) + '</div>' : '');
+    return '<tr data-sym="' + esc(r.sym || '') + '">'
+      + '<td><b>' + esc(dash(r.sym)) + '</b>' + info + '</td>'
+      + '<td class="num nw">' + esc(dash(r.resultDate)) + ' <span class="muted">' + esc(r.weekday || '') + '</span>'
+        + (r.reactionSession ? '<div class="note" title="' + esc(def('reactionSession')) + '">reacts ' + esc(r.reactionSession) + '</div>' : '') + '</td>'
+      + '<td>' + time + '</td>'
+      + '<td>' + chip(r.status, def('status')) + (r.movedTo ? ' <span class="note">→ ' + esc(r.movedTo) + '</span>' : '') + vs + '</td>'
+      + '<td>' + em + '</td>'
+      + '<td>' + ql + '</td>'
+      + '<td class="num" title="' + esc(tip('score') || def('score')) + '">' + esc(dash(r.score)) + '</td>'
+      + '<td class="num" title="' + esc(def('sign')) + '">' + esc(dash(r.sign)) + '</td>'
+      + '<td>' + sideHtml(r.side, r.sideWhy) + '</td>'
+      + '<td>' + sourceHtml(r.source) + '</td></tr>';
+  }
+  function boardEmpty(html) {
+    $('bWrap').hidden = true;
+    $('bEmpty').innerHTML = html;
+    $('bEmpty').hidden = false;
+  }
+  function headerTips() {
+    [].forEach.call(document.querySelectorAll('#bTable thead th[data-def]'), function (th) {
+      var k = th.getAttribute('data-def'), t = def(k);
+      if (k === 'expectedMoveX') t = [t, def('expectedMoveN') ? 'n — ' + def('expectedMoveN') : '', def('expectedMoveBasis') ? 'basis — ' + def('expectedMoveBasis') : ''].filter(Boolean).join('\n\n');
+      if (k === 'resultDate' && def('reactionSession')) t = [t, 'reacts — ' + def('reactionSession')].filter(Boolean).join('\n\n');
+      if (k === 'quality' && def('qualityWhy')) t = [t, 'tooltip — ' + def('qualityWhy')].filter(Boolean).join('\n\n');
+      if (t) th.title = t; else th.removeAttribute('title');
+    });
+  }
+  function boardInfo(b) {
+    var sm = b.sideMeasurement || null;
+    var minN = b.rules && b.rules.side && b.rules.side.minN != null ? b.rules.side.minN : 30;
+    $('bInfoBadge').innerHTML = B('info_only', b.info || 'INFO_ONLY', def('info'));
+    $('bInfoTxt').textContent = def('info').replace(/^INFO_ONLY\s*[—-]\s*/, '');
+    var h = 'Side stays <b>WAIT</b> until the quality→direction test reaches n ≥ ' + esc(minN);
+    if (sm) h += ' — now <b class="num">n ' + esc(dash(sm.n)) + '</b>, ' + esc(dash(sm.verdict));
+    $('bSide').innerHTML = h + '.';
+    $('bSide').title = sm ? [sm.rule ? 'rule: ' + sm.rule : '', sm.ci95Pct ? '95% CI ' + sm.ci95Pct.join('–') + '%' : '', sm.k != null ? 'hits ' + sm.k : '',
+      sm.neutralExcluded != null ? 'neutral excluded ' + sm.neutralExcluded : '', sm.preRegistered ? 'pre-registered ' + sm.preRegistered : '',
+      sm.measuredAt ? 'measured ' + istText(sm.measuredAt) : ''].filter(Boolean).join(' · ') : '';
+  }
+  function boardStatus(b) {
+    /* each item carries its own separator, so an item hidden on a phone leaves no stray "·" */
+    var st = [], add = function (h, xs) { st.push('<span' + (xs ? ' class="xs-hide"' : '') + '>' + (st.length ? '· ' : '') + h + '</span>'); };
+    add('As of <b class="num">' + hm(b.asOf) + '</b>');
+    if (b.window) {
+      /* S1: window.from can precede the requested `from` on purpose — it starts the day after the last
+         session, so a weekend/holiday meeting (it reacts on the requested day) is not lost. Say so. */
+      var early = b.from && b.window.from && b.window.from < b.from;
+      add('window <b class="num">' + esc(dash(b.window.from)) + ' → ' + esc(dash(b.window.to)) + '</b>'
+        + (early ? ' <span class="mut" title="The scan starts the day after the last trading session, so a results meeting on a weekend or holiday is kept — it reacts on ' + esc(b.from) + '.">(results from ' + esc(b.window.from) + ' — weekend/holiday meetings react on ' + esc(b.from) + ')</span>' : ''));
+    }
+    add('<b class="num">' + esc(dash(b.count)) + '</b> meeting(s)', true);
+    if (Array.isArray(b.sessions)) add('sessions <b class="num">' + esc(b.sessions.join(' · ')) + '</b>', true);
+    if (b.moveHistory) add('move history <b class="num">' + esc(dash(b.moveHistory.events)) + '</b> reactions'
+      + (Array.isArray(b.moveHistory.range) ? ' ' + esc(b.moveHistory.range.join(' → ')) : ''), true);
+    if (b.universe) add('universe <b class="num">' + esc(dash(b.universe.size)) + '</b> F&amp;O names (' + esc(dash(b.universe.asOf)) + ')', true);
+    var live = b.calendar && b.calendar.live;
+    if (live && live.ok === false) st.push('<span class="warnchip" tabindex="0" title="' + esc(live.warning || live.reason || '') + '">Calendar not refreshed live</span>');
+    $('bStatus').innerHTML = st.join('');
+  }
+  function enhanceBoard() {
+    if (bTableReady || !window.UIKit || !UIKit.table) return;
+    bTableReady = true;
+    UIKit.table($('bTable'), {
+      key: 'results-board', sort: 'dom', stick: 1, toolbar: $('bTools'),
+      rowChart: function (tr) { var s = tr.getAttribute('data-sym'); return s ? { symbol: s, tf: 'D' } : null; },
+      card: { title: ['Stock'], score: ['Score'], side: ['Side'], keys: ['Result date', 'Expected move', 'Time'] }
+    }).catch(function () { bTableReady = false; });
+  }
+  function boardFrom() { var v = $('bFrom').value; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+  function boardDays() { var n = Number($('bDays').value); return n >= 1 && n <= 10 ? n : 5; }
+  function loadBoard() {
+    if (bBusy) return; bBusy = true;
+    $('bReload').disabled = true;
+    boardEmpty(window.UIKit ? UIKit.empty('loading') : '<div class="empty">Loading…</div>');
+    var from = boardFrom(), days = boardDays();
+    var url = BASE + '/board?days=' + days + (from ? '&from=' + encodeURIComponent(from) : '');
+    getJson(url).then(function (r) {
+      boardLoaded = true;
+      $('bHd').textContent = '';
+      if (r.state === 'notmounted') {
+        $('bStatus').innerHTML = '';
+        boardEmpty((window.UIKit ? UIKit.empty('not_mounted', 'GET ' + BASE + '/board answered ' + (r.status || 404) + ' — nothing is shown until it answers; no sample data.') : notMountedHtml(r))
+          + '<div class="empty"><button class="btn" type="button" data-retry>Retry</button></div>');
+        return;
+      }
+      if (r.state === 'error') { $('bStatus').innerHTML = ''; boardEmpty(errorHtml(r)); return; }
+      var b = r.body || {};
+      if (!b.ok) { $('bStatus').innerHTML = ''; boardEmpty('<div class="errbox"><b>Results board</b> — ' + esc(b.error || 'the API returned ok:false') + (b.note ? ' · ' + esc(b.note) : '') + ' <button class="btn" type="button" data-retry>Retry</button></div>'); return; }
+      defs = b.definitions && typeof b.definitions === 'object' ? b.definitions : {};
+      headerTips();
+      boardInfo(b);
+      boardStatus(b);
+      if (!from && b.from) $('bFrom').value = b.from;
+      var rows = Array.isArray(b.rows) ? b.rows : [];
+      $('bHd').textContent = rows.length + ' row(s) · click a row for the daily chart';
+      if (!rows.length) {
+        boardEmpty(window.UIKit ? UIKit.empty('no_rows', 'No F&O results meeting in this window' + (b.window ? ' (' + dash(b.window.from) + ' → ' + dash(b.window.to) + ')' : '') + '.') : '<div class="empty">No rows</div>');
+        return;
+      }
+      $('bBody').innerHTML = rows.map(boardRow).join('');
+      $('bEmpty').hidden = true; $('bEmpty').innerHTML = '';
+      $('bWrap').hidden = false;
+      enhanceBoard();
+    }).then(function () { bBusy = false; $('bReload').disabled = false; }, function (e) {
+      bBusy = false; $('bReload').disabled = false;
+      boardEmpty('<div class="errbox"><b>Render failed</b> — ' + esc(e && e.message || e) + '</div>');
+    });
+  }
+  (function initBoardControls() {
+    var p = q(), d = Number(p.get('days')), f = p.get('from') || '';
+    $('bDays').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option value="' + n + '">' + n + (n === 1 ? ' session' : ' sessions') + '</option>'; }).join('');
+    $('bDays').value = String(d >= 1 && d <= 10 ? Math.floor(d) : 5);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f)) $('bFrom').value = f;
+    $('bInfoBadge').innerHTML = B('info_only');
+  })();
+  $('bCtl').addEventListener('submit', function (e) { e.preventDefault(); loadBoard(); });
+  $('bDays').addEventListener('change', function () { setParams({ days: $('bDays').value }); loadBoard(); });
+  $('bFrom').addEventListener('change', function () { setParams({ from: boardFrom() }); loadBoard(); });
+
+  /* ── view switch: Board ⇄ Watch & filings. Each view loads on first show; all original IDs stay. ── */
+  var watchLoaded = false;
+  function setView(v, push) {
+    v = v === 'watch' ? 'watch' : 'board';
+    var board = v === 'board';
+    $('main').setAttribute('data-view', v);
+    ['bCtl', 'bStatus', 'bFoot'].forEach(function (id) { $(id).hidden = !board; });
+    ['ctx', 'ctl', 'status', 'wFoot'].forEach(function (id) { $(id).hidden = board; });
+    $('vBoard').setAttribute('aria-selected', board ? 'true' : 'false');
+    $('vWatch').setAttribute('aria-selected', board ? 'false' : 'true');
+    if (push) { setParams({ view: v === 'board' ? '' : v }); try { localStorage.setItem('rw-view', v); } catch (e) { /* private window */ } }
+    if (board && !boardLoaded) loadBoard();
+    if (!board && !watchLoaded) { watchLoaded = true; load(); }
+    $('main').scrollTop = 0;
+  }
+  document.querySelector('.views').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view]'); if (b) setView(b.getAttribute('data-view'), true);
+  });
   $('ctl').addEventListener('submit', function (e) { e.preventDefault(); load(); });
   $('fDay').addEventListener('change', function () { writeUrl($('fDay').value); load(); });
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('[data-retry]')) load();
+    var r = e.target && e.target.closest && e.target.closest('[data-retry]');
+    if (!r) return;
+    if (r.closest('#board')) loadBoard(); else load();
   });
   (function initDay() {
     var d = q().get('day');
@@ -452,7 +724,12 @@
       $('fDay').value = d;
     }
   })();
-  load();
+  (function initView() {
+    var p = q(), v = p.get('view'), saved = null;
+    try { saved = localStorage.getItem('rw-view'); } catch (e) { /* private window */ }
+    /* an old ?day= link meant the watch view; otherwise the last view used, else the board */
+    setView(v === 'watch' || v === 'board' ? v : p.get('day') ? 'watch' : saved === 'watch' ? 'watch' : 'board', false);
+  })();
 })();
 </script>
 <script src="/js/fit.js"></script>

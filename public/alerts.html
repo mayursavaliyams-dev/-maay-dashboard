@@ -18,6 +18,9 @@
   rule switched off — there is no other per-type mute in alerts-engine), sound test, the shared toast
   (UIKit.toast), and an Outcome column from /api/alerts-engine/summary (max X reached, −30% SL hit; "—" when
   no outcome was recorded).
+  Follow-up (docs/233 §2): Settings → Alert types has 🔔 Sound + Enabled per type. They use GET/POST
+  /api/alerts-engine/mute (S1; Sound off = shown silently, Enabled off = hidden, confirm first) when that route answers; on a 404 Sound is disabled ("backend mute
+  API not available yet") and Enabled stays the rule switch above. P3 (and P5 flagged critical) are locked on.
 -->
 <style>
   *{ box-sizing:border-box; }
@@ -66,6 +69,7 @@
   .CALL{ color:var(--up-text); font-weight:800; } .PUT{ color:var(--down-text); font-weight:800; } .LOT{ color:var(--violet); font-weight:800; }
   .st-LIVE{ color:var(--up-text); font-weight:800; } .st-PARTIAL{ color:var(--warn-text); font-weight:800; } .st-NOT{ color:var(--down-text); font-weight:800; }
   .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
+  .lock{ font-size:.85em; cursor:help; } input.mTog:disabled{ cursor:not-allowed; }
   .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 16px; margin:4px 0 10px; font-size:var(--fs-sm); }
   .grid2 label{ display:flex; gap:8px; align-items:center; justify-content:space-between; background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 10px; }
   .grid2 input[type=number],.grid2 input[type=text],td input[type=text],td input[type=number]{ background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:3px 6px; font:inherit; font-size:var(--fs-sm); width:9em; }
@@ -120,6 +124,7 @@
       <label class="muted"><input type="checkbox" id="fUnread"> unread only (<span id="unreadN">0</span>)</label>
       <button class="btn" id="markRead" type="button" title="Mark every alert of this day as read (this browser only)">Mark all read</button>
       <label class="muted"><input type="checkbox" id="fHeld" checked> show logged-only</label>
+      <label class="muted" title="Disabled types are hidden from the list, stream, inbox and toasts but still logged and measured. Tick to load them (feed ?includeMuted=1), greyed as 'muted (owner)'."><input type="checkbox" id="fMuted"> show disabled (audit)<span id="mutedN"></span></label>
       <input type="date" id="fDay" title="Day" aria-label="Day">
     </span>
   </div>
@@ -138,8 +143,9 @@
       <div class="grid2" id="gen"></div>
       <div class="note" id="osOwned"></div>
       <h3>Alert types (<span id="ruleCount">…</span>)</h3>
+      <div class="note" id="muteNote"></div>
       <table>
-        <thead><tr><th>#</th><th>Pri</th><th>Alert</th><th>Status</th><th>On</th><th>Thresholds</th><th>Uses (live input)</th></tr></thead>
+        <thead><tr><th>#</th><th>Pri</th><th>Alert</th><th>Status</th><th title="Deliver this type with sound (toast + inbox are separate channels)">🔔 Sound</th><th title="Deliver this type at all; risk alerts (P3) are locked on">Enabled</th><th>Thresholds</th><th>Uses (live input)</th></tr></thead>
         <tbody id="rules"></tbody>
       </table>
       <h3>Live inputs right now</h3>
@@ -194,7 +200,7 @@
   function toast(a) {
     if (window.UIKit && UIKit.toast) {                     // the ONE toast (ui-kit.js): top-right, a top sheet on a phone
       var ln = String(a.text || '').split('\n');
-      UIKit.toast({ title: '[' + (a.tag || '—') + '] ' + (a.title || ln[0]), body: a.subject || ln.slice(1, 3).join(' · '), priority: a.priority,
+      UIKit.toast({ title: (a.soundMuted ? '🔕 ' : '') + '[' + (a.tag || '—') + '] ' + (a.title || ln[0]), body: a.subject || ln.slice(1, 3).join(' · '), priority: a.priority,
         href: a.chart || null, onOpen: a.chart ? function () { UIKit.openChartLink(a.chart, { markers: [] }); } : null });
       return;
     }
@@ -211,7 +217,7 @@
     ALERTS.push(a); LAST = Math.max(LAST, a.at || 0);
     if (live && !a.held) {
       toast(a);
-      if (soundOn && a.sound && SOUNDS[a.sound]) SOUNDS[a.sound]();
+      if (soundOn && !a.soundMuted && a.sound && SOUNDS[a.sound]) SOUNDS[a.sound]();   // owner's per-type Sound OFF: shown, never played
     }
   }
 
@@ -252,11 +258,12 @@
   function cName(a) { var c = a.contract; if (!c) return esc(a.subject || ''); var s = c.sym + (c.strike != null ? ' ' + c.strike : '') + (c.type ? ' ' + c.type : '') + (c.expiry ? ' · ' + c.expiry : ''); return esc(s) + (a.subject ? '<div class="why">' + esc(a.subject) + '</div>' : ''); }
   function drawLog() {
     var pri = $('fPri').value, tag = $('fTag').value, rule = $('fRule').value, q = $('fQ').value.trim().toUpperCase(), held = $('fHeld').checked;
-    var sym = $('fSym').value.trim().toUpperCase(), unreadOnly = $('fUnread').checked;
+    var sym = $('fSym').value.trim().toUpperCase(), unreadOnly = $('fUnread').checked, audit = $('fMuted').checked;
     $('unreadN').textContent = String(ALERTS.filter(function (a) { return !READ[a.id]; }).length);
     var rows = ALERTS.filter(function (a) {
       if (pri && a.priority !== pri) return false; if (tag && a.tag !== tag) return false; if (rule && a.rule !== rule) return false;
-      if (!held && a.held) return false;
+      if (!audit && isOwnerMuted(a)) return false;   // a DISABLED type is hidden unless the audit view is on
+      if (!held && a.held && !isOwnerMuted(a)) return false;
       if (sym && symOf(a).indexOf(sym) !== 0) return false;
       if (unreadOnly && READ[a.id]) return false;
       if (!hmIn(a)) return false;
@@ -273,7 +280,7 @@
         + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + '</div></td>'
         + '<td>' + cName(a) + '</td><td class="num">' + (f.premium != null ? '₹' + fx(f.premium) : '—') + '</td>'
         + '<td class="num">' + (f.potential != null ? esc(f.potential) + 'X' : '—') + '</td><td>' + probCell(f) + '</td><td>' + sideCell(f.side) + '</td><td>' + outCell(a) + '</td>'
-        + '<td>' + (a.held ? '<span class="muted">' + esc(a.held) + '</span>' : (dl || '—')) + '</td>'
+        + '<td>' + (a.held ? '<span class="muted">' + esc(a.held) + '</span>' : (dl || '—')) + (a.soundMuted ? ' <span class="muted" title="shown without sound — Sound is OFF for this type (owner)" aria-label="sound muted">🔕</span>' : '') + '</td>'
         + '<td>' + (a.chart ? '<a href="' + esc(a.chart) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">candle ↗</a>' : '—') + '</td></tr>';
       if (OPEN[a.id]) h += '<tr class="detail"><td colspan="12"><pre class="msg">' + esc(a.text) + '</pre></td></tr>';
     });
@@ -303,6 +310,8 @@
   $('fQ').addEventListener('input', drawLog);
   $('fSym').addEventListener('input', drawLog);
   $('markRead').addEventListener('click', function () { ALERTS.forEach(function (a) { READ[a.id] = 1; }); saveRead(); drawLog(); });
+  function isOwnerMuted(a) { return String(a.held || '').indexOf('muted (owner)') === 0; }
+  $('fMuted').addEventListener('change', function () { ALERTS = []; LAST = 0; loadFeed(); });
   $('fDay').addEventListener('change', function () { ALERTS = []; LAST = 0; loadRead(); loadFeed(); loadOutcomes(true); if (TAB === 'summary') loadSummary(); });
 
   /* ── mute per type: the engine's own config through POST /api/alerts-engine/settings ──
@@ -317,8 +326,16 @@
   function paintMute() {
     var id = $('fRule').value, b = $('muteBtn');
     if (!id || !SETTINGS || !SETTINGS.config || !SETTINGS.config.rules || !SETTINGS.config.rules[id]) { b.hidden = true; return; }
+    var mm = MUTE && MUTE.by[id], lock = lockOf(id);
+    if (mm) {                                            /* the per-type mute API exists (docs/233 §2) */
+      b.hidden = false; b.disabled = !!mm.lockedEnabled && mm.enabled;
+      b.textContent = mm.enabled ? 'Disable this type' : 'Enable this type';
+      b.title = b.disabled ? (mm.lockReason || LOCK_TEXT) : 'Disable (/api/alerts-engine/mute, asks first): its alerts are hidden from this list, the stream, the inbox and toasts; still logged and measured (see them with "show disabled (audit)")';
+      return;
+    }
     var c = SETTINGS.config, lot = id === 'lottery', muted = lot ? !!c.muteLottery : c.rules[id].on === false, own = ruleOwned(id);
     b.hidden = false; b.disabled = !!own;
+    if (lock && !lot && !muted) { b.disabled = true; b.textContent = 'Mute this type'; b.title = lock; return; }
     b.textContent = muted ? (lot ? 'Unmute 25X LOTTERY' : 'Turn this type on') : (lot ? 'Mute 25X LOTTERY' : 'Mute this type');
     b.title = own ? 'Set by config/option-system.json ' + own.key + ' — change it on /option-system.html'
       : lot ? 'muteLottery: 25X LOTTERY alerts stay in the log but are never delivered (toast, sound, inbox)'
@@ -326,6 +343,9 @@
   }
   $('muteBtn').addEventListener('click', function () {
     var id = $('fRule').value; if (!id || !SETTINGS) return;
+    var mm = MUTE && MUTE.by[id];
+    if (mm) { if (setEnabled(id, !mm.enabled)) $('muteBtn').disabled = true; return; }
+    if (lockOf(id) && id !== 'lottery' && SETTINGS.config.rules[id].on !== false) { if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Locked', body: lockOf(id), priority: 'err' }); return; }
     var c = JSON.parse(JSON.stringify(SETTINGS.config)), lot = id === 'lottery';
     var muting = lot ? !c.muteLottery : c.rules[id].on !== false;
     var name = ($('fRule').selectedOptions[0] || {}).textContent || id;
@@ -342,6 +362,90 @@
       .catch(function (e) { if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Not saved', body: e.message, priority: 'err' }); paintMute(); });
   });
 
+  /* ── per-type Sound + Enabled (docs/233 §2) ────────────────────────────────────
+     Contract (S1, alerts-engine): GET /api/alerts-engine/mute → { ok, types:[{ type, name, priority, sound, enabled,
+     lockedEnabled, lockReason }], updatedAt }; POST { type, sound?, enabled? } → the same object; disabling a locked
+     type → 409 { ok:false, error:'LOCKED', lockReason }; enabled:false needs confirm:true (else 400 CONFIRM_REQUIRED).
+     Sound OFF: still shown everywhere, rows carry soundMuted:true (🔕), never played. Enabled OFF: hidden from feed,
+     stream, inbox, toasts — still logged and measured; feed ?includeMuted=1 returns them with held:'muted (owner)'
+     (the "show disabled (audit)" box). FEATURE-DETECTED: until the route exists (404) the Sound toggle is
+     shown disabled — there is no local "mute" pretending to silence the server — and Enabled stays the rule switch
+     in config/alerts.json (saved with Save settings, as before). */
+  var MUTE = null, MUTE_WHY = 'not checked yet', LOCK_TEXT = 'Risk alerts cannot be disabled';
+  var probedAt = 0;
+  function probeMute() {
+    if (!MUTE && MUTE_WHY === '404' && Date.now() - probedAt < 60000) return Promise.resolve();   // one 404 a minute, not one per tab click
+    probedAt = Date.now();
+    return fetch('/api/alerts-engine/mute', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { MUTE = null; MUTE_WHY = '404'; return; }
+      return r.json().then(function (j) { setMute(j); if (!MUTE) MUTE_WHY = 'HTTP ' + r.status + (j && j.error ? ' ' + j.error : ''); });
+    }).catch(function (e) { MUTE = null; MUTE_WHY = 'not reachable'; });
+  }
+  function setMute(j) {
+    if (!j || !j.ok || !Array.isArray(j.types)) { MUTE = null; return; }
+    var by = {}; j.types.forEach(function (t) { if (t && t.type) by[t.type] = t; });
+    MUTE = { by: by, updatedAt: j.updatedAt || null };
+  }
+  function ruleMeta(id) { return ((SETTINGS && SETTINGS.rules) || []).filter(function (r) { return r.id === id; })[0] || null; }
+  /* the lock comes from the API when it exists; without it, from the priority the settings payload gives (P3 = risk & exit),
+     plus any rule the payload flags critical at P5 — no rule id or number is typed here */
+  function lockOf(id) {
+    var m = MUTE && MUTE.by[id];
+    if (m) return m.lockedEnabled ? (m.lockReason || LOCK_TEXT) : '';
+    var r = ruleMeta(id); if (!r) return '';
+    return r.p === 'P3' || (r.p === 'P5' && r.critical === true) ? LOCK_TEXT : '';
+  }
+  function soundCell(r) {
+    var m = MUTE && MUTE.by[r.id];
+    if (!m) return '<input type="checkbox" class="mTog" data-mute="sound" data-type="' + esc(r.id) + '" aria-label="Sound for ' + esc(r.name) + '" disabled' + (r.sound && r.sound !== 'none' ? ' checked' : '')
+      + ' title="backend mute API not available yet — this type plays &quot;' + esc(r.sound || 'none') + '&quot; today (set by alerts-engine)">';
+    return '<input type="checkbox" class="mTog" data-mute="sound" data-type="' + esc(r.id) + '" aria-label="Sound for ' + esc(r.name) + '"' + (m.sound ? ' checked' : '')
+      + ' title="' + (m.sound ? 'Sound on — click to silence it (its alerts are still shown, with 🔕)' : 'Sound off (owner) — alerts shown with 🔕, no sound; click to turn sound back on') + '">';
+  }
+  function enabledCell(r) {
+    var lock = lockOf(r.id), m = MUTE && MUTE.by[r.id];
+    var ruleOn = '<input type="checkbox" data-rule="' + r.id + '" data-k="on" data-t="bool"' + (r.on ? ' checked' : '') + ' aria-label="' + (m ? 'Evaluated: ' : 'Enabled: ') + esc(r.name) + '"'
+      + (r.wired === 'NOT WIRED' ? ' disabled title="NOT WIRED — cannot be switched on"'
+        : lock ? ' disabled data-locked="1" title="' + esc(lock) + (r.on ? '' : ' — it is OFF in config/alerts.json right now; the lock only stops this page switching it off') + '"' : '') + '>';
+    if (!m) return ruleOn + (lock ? ' <span class="lock" title="' + esc(lock) + '">🔒</span>' : '');
+    var tog = '<input type="checkbox" class="mTog" data-mute="enabled" data-type="' + esc(r.id) + '" aria-label="Enabled: ' + esc(r.name) + '"' + (m.enabled ? ' checked' : '')
+      + (m.lockedEnabled ? ' disabled data-locked="1" title="' + esc(m.lockReason || LOCK_TEXT) + '"' : ' title="' + (m.enabled ? 'Enabled — click to disable (asks first; hidden from list, stream, inbox and toasts, still logged and measured)' : 'Disabled (owner) — hidden from the list; click to enable again') + '"') + '>';
+    return tog + (m.lockedEnabled ? ' <span class="lock" title="' + esc(m.lockReason || LOCK_TEXT) + '">🔒</span>' : '')
+      + (!m.lockedEnabled && (m.lockReason || r.p === 'P5') ? '<div class="why">' + esc(m.lockReason || 'critical alerts always on') + '</div>' : '')
+      + '<div class="why"><label title="The rule switch in config/alerts.json: off = not evaluated, nothing logged (saved with Save settings)">' + ruleOn + ' evaluated</label></div>';
+  }
+  function postMute(type, patch) {
+    var body = { type: type }; Object.keys(patch).forEach(function (k) { body[k] = patch[k]; });
+    var name = (ruleMeta(type) || {}).name || type;
+    return fetch('/api/alerts-engine/mute', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }, function () { return { s: x.status, j: {} }; }); })
+      .then(function (x) {
+        if (x.s === 404) { MUTE = null; MUTE_WHY = '404'; }
+        else if (x.j && x.j.ok) { setMute(x.j); if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Saved: ' + name, body: Object.keys(patch).filter(function (k) { return k !== 'confirm'; }).map(function (k) { return k + ' ' + (patch[k] ? 'on' : 'off'); }).join(' · '), priority: 'ok', timeout: 4000 }); }
+        else if (window.UIKit && UIKit.toast) UIKit.toast({
+          title: x.s === 409 ? 'Locked: ' + name : x.j && x.j.error === 'CONFIRM_REQUIRED' ? 'Not disabled: ' + name + ' (confirmation required)' : 'Not saved (' + x.s + ')',
+          body: x.s === 409 ? (x.j.lockReason || LOCK_TEXT) : [x.j.error || 'refused'].concat(x.j.errors || []).join('; '), priority: 'err' });
+        return loadSettings().then(paintMute);
+      })
+      .catch(function (e) { if (window.UIKit && UIKit.toast) UIKit.toast({ title: 'Not saved', body: e.message, priority: 'err' }); return loadSettings().then(paintMute); });
+  }
+  $('rules').addEventListener('change', function (e) {
+    var el = e.target; if (!el.classList || !el.classList.contains('mTog') || !MUTE) return;
+    var kind = el.getAttribute('data-mute'), type = el.getAttribute('data-type');
+    if (kind === 'enabled') { if (!setEnabled(type, el.checked)) el.checked = !el.checked; else el.disabled = true; return; }
+    var patch = {}; patch[kind] = el.checked;                         // Sound: no confirm (P3 / P5 may be silenced too)
+    el.disabled = true; postMute(type, patch);
+  });
+  /* Enabled OFF hides the type's alerts from the list, stream, inbox and toasts (still logged + measured), so it
+     asks first and sends confirm:true — without it the backend answers 400 CONFIRM_REQUIRED. Enabling needs no confirm. */
+  function setEnabled(type, on) {
+    if (on) { postMute(type, { enabled: true }); return true; }
+    var name = (ruleMeta(type) || {}).name || type;
+    if (!window.confirm('Disable "' + name + '"?\n\nIts alerts will be HIDDEN from the alert list, the live stream, the inbox and toasts. They are still logged and measured (tick "show disabled (audit)" to see them). You can enable it again here.')) return false;
+    postMute(type, { enabled: false, confirm: true });
+    return true;
+  }
+
   function kpis(d) {
     var c = { P1: 0, P2: 0, P3: 0, P4: 0, P5: 0 }; ALERTS.forEach(function (a) { if (c[a.priority] != null) c[a.priority]++; });
     var t = d && d.probTable, w = t && t.window;
@@ -353,11 +457,14 @@
     var u = d && d.unmeasured ? d.unmeasured.slice(0, 6) : [];
     $('unm').innerHTML = u.length ? '<b>Unmeasured (no P1 candidate fired — fewer than the minimum measured cases):</b> ' + u.map(function (x) { return esc(x.bucket) + ' · ' + x.contracts + ' contracts · ' + esc(x.reason) + ' · e.g. ' + esc(x.example); }).join(' &nbsp;|&nbsp; ') : '';
   }
-  var lastFeed = null;
+  var lastFeed = null, HIDDEN = 0;
   function loadFeed() {
-    var day = $('fDay').value || today;
-    return getJ('/api/alerts-engine/feed?day=' + day + '&limit=2000&since=' + (day === today ? LAST : 0)).then(function (d) {
+    var day = $('fDay').value || today, since = day === today ? LAST : 0, since0 = !since;
+    return getJ('/api/alerts-engine/feed?day=' + day + '&limit=2000&since=' + since + ($('fMuted').checked ? '&includeMuted=1' : '')).then(function (d) {
       lastFeed = d; (d.rows || []).forEach(function (a) { arrive(a, false); }); kpis(d); drawLog();
+      /* the feed says how many rows of DISABLED types it left out (hiddenMuted), so the absence is visible here */
+      if (typeof d.hiddenMuted === 'number') HIDDEN = (since0 ? 0 : HIDDEN) + d.hiddenMuted;
+      $('mutedN').textContent = !$('fMuted').checked && HIDDEN > 0 ? ' — ' + HIDDEN + ' hidden' : '';
       var rs = {}; ALERTS.forEach(function (a) { rs[a.rule] = a.name; });
       var cur = $('fRule').value; $('fRule').innerHTML = '<option value="">All alert types</option>' + Object.keys(rs).map(function (r) { return '<option value="' + esc(r) + '">' + esc(rs[r]) + '</option>'; }).join(''); $('fRule').value = cur;
       var syms = {}; ALERTS.forEach(function (a) { var s = symOf(a); if (s) syms[s] = 1; });
@@ -378,7 +485,8 @@
 
   /* ── settings tab ────────────────────────────────────────────────────────── */
   function loadSettings() {
-    return getJ('/api/alerts-engine/settings').then(function (s) {
+    return Promise.all([getJ('/api/alerts-engine/settings'), probeMute()]).then(function (all) {
+      var s = all[0];
       SETTINGS = s; var c = s.config;
       /* every registered type can be filtered (and muted), not only the ones that fired today */
       addRuleOptions(); paintMute();
@@ -408,7 +516,7 @@
         var why = r.wired === 'NOT WIRED' ? 'NOT WIRED: ' + r.reason : r.wired === 'PARTIAL' ? 'PARTIAL: ' + r.partial : r.note;
         return '<tr><td class="num">' + r.n + '</td><td><span class="pri ' + r.p + '">' + r.p + '</span></td><td><b>' + esc(r.name) + '</b><div class="why">sound: ' + esc(r.sound) + '</div></td>'
           + '<td><span class="' + stc + '">' + esc(r.wired) + '</span><div class="why">' + esc(why) + '</div></td>'
-          + '<td><input type="checkbox" data-rule="' + r.id + '" data-k="on" data-t="bool"' + (r.on ? ' checked' : '') + (r.wired === 'NOT WIRED' ? ' disabled title="NOT WIRED — cannot be switched on"' : '') + '></td>'
+          + '<td>' + soundCell(r) + '</td><td>' + enabledCell(r) + '</td>'
           + '<td><div class="th-kv">' + (th || '<span class="dim">—</span>') + '</div></td><td class="why">' + esc(r.uses) + '</td></tr>';
       }).join('');
       /* the count comes from the engine's registry, never a number typed here (it said 24 while 26 were registered) */
@@ -419,6 +527,8 @@
         var p = a.path.split('.'), el = p[0] === 'rules' ? document.querySelector('#rules [data-rule="' + p[1] + '"][data-k="' + p[2] + '"]') : document.querySelector('#gen [data-k="' + a.path + '"]');
         if (el) { el.disabled = true; el.title = 'Set by config/option-system.json ' + a.key + ' — change it on /option-system.html'; }
       });
+      $('muteNote').innerHTML = MUTE ? 'Sound and Enabled save at once through <code>/api/alerts-engine/mute</code> (Sound off: alerts still shown, marked 🔕, no sound · Enabled off: hidden from the list, stream, inbox and toasts after a confirm, still logged and measured — tick "show disabled (audit)" to see them). "evaluated" is the rule switch in config/alerts.json — saved with <b>Save settings</b>.'
+        : '🔔 Sound is greyed out: the backend mute API (<code>GET /api/alerts-engine/mute</code>) is not available yet (' + esc(MUTE_WHY) + '). Enabled is the rule switch in config/alerts.json (saved with <b>Save settings</b>); P3 risk alerts are locked on.';
       $('osOwned').innerHTML = owned.length ? owned.length + ' values here come from <a href="/option-system.html">Option Settings</a> (config/option-system.json wins over config/alerts.json); their fields are greyed out: '
         + esc(owned.map(function (a) { return a.path + ' ← ' + a.key; }).join(', ')) : '';
       var ins = s.inputs || {};

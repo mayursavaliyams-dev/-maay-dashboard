@@ -121,6 +121,43 @@ ok(/split\/bonus\? not adjusted/.test(chart) && /NOT adjusted/.test(chart) && /n
 ok(/\/api\/chart\/daily\?/.test(read('chart-any.html')) && /id="dYears"/.test(read('chart-any.html')), 'chart-any ?tf=D uses /api/chart/daily with the years chooser');
 ok(/nonTradingDay/.test(read('writing-board.html')) && /Market closed — showing/.test(read('writing-board.html')) && /Market closed — showing/.test(chart), 'writing-board + drawer writing layer: "Market closed — showing <day>"');
 
+// ── Follow-ups (docs/233): Watchlist virtual list + worker; alert Sound/Enabled toggles ──
+const ow = read('opt-watch.html'), owJs = strip(inline(ow).join('\n')), worker = read('js/opt-watch-worker.js');
+{ let err = null; try { new vm.Script(worker, { filename: 'opt-watch-worker.js' }); } catch (e) { err = e.message; } ok(!err, `js/opt-watch-worker.js parses${err ? ': ' + err : ''}`); }
+ok(/new Worker\('\/js\/opt-watch-worker\.js'\)/.test(owJs) && /cmd: 'view'/.test(owJs) && /cmd: 'load'/.test(owJs) && /root\.postMessage\(\{ id: m\.id, kind: 'order', order: o, total: ROWS\.length \}, \[o\.buffer\]\)/.test(worker),
+  'opt-watch: search + sort run in a Web Worker (the order comes back as a transferred Int32Array)');
+ok(/window\.OptWatchCore|root\.OptWatchCore/.test(worker) && /useInline\(\)/.test(owJs) && /CORE\.filterSort\(/.test(owJs), 'opt-watch: without Worker support the SAME rules run inline (OptWatchCore)');
+{
+  const sbw = { self: {} }; sbw.self = sbw; vm.createContext(sbw); vm.runInContext(worker, sbw);
+  const fs2 = sbw.OptWatchCore.filterSort;
+  const R = [{ name: 'HDFCBANK OCT 690 CE', type: 'CE', kind: 'CE', ltp: 5 }, { name: 'HDFCBANK', kind: 'STOCK', ltp: null }, { name: 'RELIANCE OCT 1400 PE', type: 'PE', kind: 'PE', ltp: 9 }, { name: 'HDFCBANK OCT 700 PE', type: 'PE', kind: 'PE', ltp: 2 }];
+  ok([...fs2(R, { q: 'hdfc 700', side: '', sort: '', dir: -1 })].join() === '3' && [...fs2(R, { q: '', side: 'PE', sort: '', dir: -1 })].join() === '1,2,3', 'worker search: every word must match the name; side keeps that type + STOCK rows');
+  ok([...fs2(R, { q: '', side: '', sort: 'ltp', dir: -1 })].join() === '2,0,3,1' && [...fs2(R, { q: '', side: '', sort: 'ltp', dir: 1 })].join() === '3,0,2,1', 'worker sort: by value either way, a null price is last in BOTH directions');
+}
+ok(/<div class="tw" data-fit>/.test(ow) && /\/js\/fit\.js/.test(ow) && /\.tw\[data-fit\]\{overflow:auto !important\}/.test(ow), 'opt-watch: the table is the fit region (no page scroll) and still scrolls sideways');
+ok(/const OVER = \d+;/.test(owJs) && /spacer\(start \* rh\)/.test(owJs) && !/\$\('tb'\)\.innerHTML = rows\.map/.test(owJs), 'opt-watch: only the rows on screen are drawn (spacer rows above/below), not all ~2,980');
+ok(/void td\.offsetWidth/.test(owJs) && /FLASH\.set\(r\.key/.test(owJs) && /PREV = new Map\(j\.rows\.map/.test(owJs), 'opt-watch: a live tick patches visible cells in place (flash restarts); off-screen rows only update their data');
+ok(["'/api/opt-watch?list='", "'/api/expiry-roll'"].every((u) => ow.includes(u)) && ['q', 'side', 'ref', 'note', 'tabs', 'hd', 'tb', 'foot', 'kpi', 'roll'].every((id) => new RegExp('id="' + id + '"').test(ow)), 'opt-watch: same API calls and element IDs as before');
+ok(/'\/api\/alerts-engine\/mute'/.test(alerts) && /r\.status === 404/.test(alerts) && /backend mute API not available yet/.test(alerts), 'alerts: the mute API is feature-detected; on 404 Sound shows disabled ("backend mute API not available yet")');
+ok(!/localStorage[^\n]*mute/i.test(strip(inline(alerts).join('\n'))), 'alerts: no local fake mute (nothing in localStorage pretends to silence the server)');
+ok(/x\.s === 409/.test(alerts) && /x\.j\.lockReason \|\| LOCK_TEXT/.test(alerts), 'alerts: a 409 LOCKED reply is toasted with its lockReason');
+ok(/window\.confirm\('Disable "/.test(alerts) && /postMute\(type, \{ enabled: false, confirm: true \}\)/.test(alerts) && /postMute\(type, \{ enabled: true \}\)/.test(alerts) && /CONFIRM_REQUIRED/.test(alerts),
+  'alerts: Enabled OFF asks first and sends confirm:true; enabling needs no confirm; a 400 CONFIRM_REQUIRED is toasted');
+ok(/patch\[kind\] = el\.checked;\s+\/\/ Sound: no confirm/.test(alerts) && !/data-mute="sound"[^;]*lockedEnabled/.test(alerts), 'alerts: Sound never asks and is never locked (P3 / critical P5 may be silenced; only Enabled is locked)');
+ok(/id="fMuted"/.test(alerts) && /'&includeMuted=1'/.test(alerts) && /if \(!audit && isOwnerMuted\(a\)\) return false;/.test(alerts), 'alerts: disabled types are hidden from the log; "show disabled (audit)" loads feed ?includeMuted=1');
+ok(/a\.soundMuted \? '🔕 '/.test(alerts) && /!a\.soundMuted && a\.sound/.test(alerts) && /aria-label="sound muted">🔕/.test(alerts), 'alerts: a Sound-OFF alert is still shown (row + toast carry 🔕) and never played');
+{
+  const src = alerts.slice(alerts.indexOf('var MUTE = null'), alerts.indexOf('function postMute'));
+  const sba = { esc: (s) => String(s == null ? '' : s), SETTINGS: { rules: [{ id: 'a', p: 'P1', name: 'A', on: true, sound: 'loud' }, { id: 'r', p: 'P3', name: 'R', on: true, sound: 'beep' }, { id: 'h', p: 'P5', name: 'H', on: true, sound: 'none' }, { id: 'c', p: 'P5', name: 'C', on: true, sound: 'none', critical: true }] }, fetch: () => Promise.reject(new Error('no')), Promise };
+  vm.createContext(sba); vm.runInContext(src + '; this.__ = { soundCell, enabledCell, lockOf, setMute, get M() { return MUTE; } };', sba);
+  const T = sba.__, rule = (id) => sba.SETTINGS.rules.find((r) => r.id === id);
+  ok(T.lockOf('r') === 'Risk alerts cannot be disabled' && T.lockOf('c') && !T.lockOf('h') && !T.lockOf('a'), 'alerts (no API): P3 locked, a P5 flagged critical locked, other P5 / P1 not — read from the payload priority, no ids typed');
+  ok(/disabled data-locked="1" title="Risk alerts cannot be disabled"/.test(T.enabledCell(rule('r'))) && !/disabled/.test(T.enabledCell(rule('a'))) && /disabled/.test(T.soundCell(rule('a'))), 'alerts (no API): Enabled of a P3 type is a locked checkbox; Sound is disabled for every type');
+  T.setMute({ ok: true, types: [{ type: 'a', sound: false, enabled: true, lockedEnabled: false }, { type: 'r', sound: true, enabled: true, lockedEnabled: true, lockReason: 'P3 always on' }, { type: 'h', sound: true, enabled: true, lockedEnabled: false }] });
+  ok(!/disabled/.test(T.soundCell(rule('a'))) && !/ checked/.test(T.soundCell(rule('a'))) && /data-mute="enabled"[^>]*disabled data-locked="1" title="P3 always on"/.test(T.enabledCell(rule('r'))), 'alerts (API live): Sound is live and mirrors the API; a lockedEnabled type uses its lockReason as the tooltip');
+  ok(/critical alerts always on/.test(T.enabledCell(rule('h'))), 'alerts (API live): a P5 type says "critical alerts always on" (the lock is per alert)');
+}
+
 // ── Step 10: accessibility floor ────────────────────────────────────────────
 ok(/function a11yFloor\(\)/.test(kit) && /setAttribute\('role', 'main'\)/.test(kit), 'shell gives unnamed fields a name from their own title/placeholder and a page without <main> a role=main');
 ok(/--dim:\s+#7a8aa1/.test(tokens) && /--up-text: #166534/.test(tokens), 'tokens: dark --dim and light --up-text reach AA 4.5:1');
