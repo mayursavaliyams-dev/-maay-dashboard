@@ -82,6 +82,13 @@ function decide(f, b0) {
   return { decision: why.length ? 'INFO ONLY' : 'PAPER ON', why };
 }
 const foldOf = (day) => { for (const f of STUDY.folds) if (day >= f.test[0] && day <= f.test[1]) return f.id; return 0; };
+/* A12 (2026-10-11, PLAN-B option C, tools/a12-timeframes.js): PHASE4_TF = 15 | 60 decides on CLOSED 15-/60-min candles.
+   Unset (or 5) → every code path below is the original one (default behaviour unchanged, proven by a re-run hash).
+   Pre-registered (reports/a8-a12-2026-10-11.md): main_tf = TF, confirm_tf = 60; stores fed every 5 min as live;
+   decisions only at TF closes; F4/F5 act at the TF close on detections inside (t − TF, t]; SL / targets on the
+   contract's 5-min path (price levels); trail = a CLOSED TF candle of the underlying against EMA21 / Supertrend; square-off 15:15. */
+const TF = Number(process.env.PHASE4_TF) > 5 ? Number(process.env.PHASE4_TF) : 5;
+const CONF_TF = TF === 5 ? 15 : 60;
 
 /* ═════════════════════════ live modules (loaded lazily so the tests stay light) ═════════════════════════ */
 let L = null;
@@ -153,12 +160,12 @@ function indexContext(sym) {
   const spot = DATA.loadSpot1m(sym);
   const days = [...spot.keys()].sort();
   const all = []; for (const d of days) for (const r of spot.get(d)) all.push(r);
-  const b15 = agg(all, 15); const full = I.computeAll(b15.map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: 0 })), scfg);
+  const b15 = agg(all, CONF_TF); const full = I.computeAll(b15.map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: 0 })), scfg);
   const prevClose = new Map(); let last = null;
   for (const d of days) { const a = spot.get(d); if (last !== null) prevClose.set(d, last); if (a.length) last = a[a.length - 1].close; }
   return {
     spot,
-    side15At(t) { let j = -1; for (let i = 0; i < b15.length; i++) { if (b15[i].t + 15 * 60e3 <= t) j = i; else break; } if (j < 0) return null; const f = full.series.emaFast[j], s = full.series.emaSlow[j]; return isNum(f) && isNum(s) ? (f > s ? 'UP' : f < s ? 'DOWN' : null) : null; },
+    side15At(t) { let j = -1; for (let i = 0; i < b15.length; i++) { if (b15[i].t + CONF_TF * 60e3 <= t) j = i; else break; } if (j < 0) return null; const f = full.series.emaFast[j], s = full.series.emaSlow[j]; return isNum(f) && isNum(s) ? (f > s ? 'UP' : f < s ? 'DOWN' : null) : null; },
     chgPctAt(t) { const d = ymd(t); const pc = prevClose.get(d); const s = spotAt(spot.get(d) || [], t); return pc > 0 && s > 0 ? (s - pc) / pc * 100 : null; },
   };
 }
@@ -200,13 +207,25 @@ function processUnderlying(sym, IDX, log = () => {}) {
   const u5i = new Map(u5.map((b, i) => [b.t, i]));
   const ema21 = I.ema(u5.map((b) => b.c), ocfg.ema.slow, scfg.indicators.emaSeed);
   const st = I.supertrend(u5.map((b) => ({ h: b.h, l: b.l, c: b.c })), ocfg.indicators.supertrend_period, ocfg.indicators.supertrend_mult);
-  const trailFor = (type) => (bar) => {
+  let trailFor = (type) => (bar) => {
     const i = u5i.get(bar.t); if (i === undefined) return false;
     const c = u5[i].c, e = ema21[i], d = st.dir[i];
     const emaX = isNum(e) ? (type === 'CE' ? c < e : c > e) : false;
     const stX = d ? (type === 'CE' ? d === 'DOWN' : d === 'UP') : false;
     return emaX || stX;
   };
+  if (TF !== 5) {   /* A12: the trail is judged only at the END of a closed TF candle of the underlying */
+    const uT = agg(allRows, TF), uTi = new Map(uT.map((b, i) => [b.t, i]));
+    const eT = I.ema(uT.map((b) => b.c), ocfg.ema.slow, scfg.indicators.emaSeed);
+    const sT = I.supertrend(uT.map((b) => ({ h: b.h, l: b.l, c: b.c })), ocfg.indicators.supertrend_period, ocfg.indicators.supertrend_mult);
+    trailFor = (type) => (bar) => {
+      const i = uTi.get(bar.t + 5 * 60e3 - TF * 60e3); if (i === undefined) return false;
+      const c = uT[i].c, e = eT[i], d = sT.dir[i];
+      const emaX = isNum(e) ? (type === 'CE' ? c < e : c > e) : false;
+      const stX = d ? (type === 'CE' ? d === 'DOWN' : d === 'UP') : false;
+      return emaX || stX;
+    };
+  }
 
   /* ── the live row builder with point-in-time readers ── */
   const inst = new IOE.IvOiEma({ fetch: async () => { throw new Error('no HTTP in the backtest'); }, charges: require(path.join(ROOT, 'charges.js')).roundTripCharges, writingFlow: null, reversal: null, calendar: null, registry: null, config: ocfg });
@@ -225,7 +244,12 @@ function processUnderlying(sym, IDX, log = () => {}) {
   /* ── state kept across days, as live persists it ── */
   const engine = new SG.SignalEngine(scfg);
   const kind = isIndex ? 'index' : 'equity';
-  const WARM = C.warmupPlan(scfg, kind).intradayCalendarDays;
+  let WARM = C.warmupPlan(scfg, kind).intradayCalendarDays;
+  if (TF !== 5) {   /* A12: the same warm-up rule (warmup.minBars bars) for the TF and confirm timeframes */
+    const dl = (kind === 'equity' ? scfg._derived.equityEndMin : scfg._derived.closeMin) - scfg._derived.openMin;
+    WARM = Math.max(WARM, ...[TF, CONF_TF].map((tf) => Math.ceil(Math.ceil(scfg.warmup.minBars / Math.floor(dl / tf)) * scfg.warmup.calendarDaysPerTradingDay)));
+  }
+  const ocfgTF = TF === 5 ? ocfg : { ...ocfg, candles: { ...ocfg.candles, main_tf: TF, confirm_tf: CONF_TF } };   // rowFor reads X.cfg
   const lagMs = scfg.candles.finalizeLagSec * 1000;
   const lastDecMin = isIndex ? scfg._derived.closeMin : scfg._derived.equityEndMin;
   const mmDir = path.join(os.tmpdir(), `phase4-mm-${process.pid}`);
@@ -244,8 +268,8 @@ function processUnderlying(sym, IDX, log = () => {}) {
     if (!rowsD.length) { skip('no spot that day'); continue; }
     const B = new C.CandleBuilder(scfg, sym); B.upsert1m(warmRows);
     const tEnd = Date.parse(`${D}T16:00:00+05:30`);
-    const bars5 = B.build(5, tEnd).filter((x) => x.day <= D);
-    const b15 = B.build(15, tEnd).filter((x) => x.day <= D);
+    const bars5 = B.build(TF, tEnd).filter((x) => x.day <= D);
+    const b15 = B.build(CONF_TF, tEnd).filter((x) => x.day <= D);
     if (bars5.length < 2) { skip('too few 5-min bars'); continue; }
     const full5 = I.computeAll(bars5, scfg), full15 = I.computeAll(b15, scfg);
     const daily = SG.dailyContext(dailyRows.filter((r) => r.day < D).map((r) => ({ day: r.day, close: r.close })), D, scfg);
@@ -257,10 +281,10 @@ function processUnderlying(sym, IDX, log = () => {}) {
       const end = C.barEnd(bar); if (minOf(end) > lastDecMin) continue;
       const f = B.finality(bar); if (!f.final || f.gap) continue;
       if (!SG.crossAt(full5.series.emaFast, full5.series.emaSlow, i)) continue;
-      const r = engine.onBars({ symbol: sym, kind, tf: 5, bars: bars5.slice(0, i + 1), ind: { series: full5.series, warm: i + 1 >= scfg.warmup.minBars, bars: i + 1, last: {} },
+      const r = engine.onBars({ symbol: sym, kind, tf: TF, bars: bars5.slice(0, i + 1), ind: { series: full5.series, warm: i + 1 >= scfg.warmup.minBars, bars: i + 1, last: {} },
         t15: SG.trendContext(b15, end, scfg), daily, nowMs: end + lagMs, ctx: { banned: isIndex ? null : false, eventToday: evToday, news: null, orb, ivoi: null } });
       if (!r) continue;
-      cards.push({ ...r.card, tf: 5, news: null });
+      cards.push({ ...r.card, tf: TF, news: null });
     }
     const Dopt = opt.days.get(D);
     if (!covSet.has(D) || !Dopt) { skip('session not covered (spot or ATM option data missing)'); continue; }
@@ -286,6 +310,7 @@ function processUnderlying(sym, IDX, log = () => {}) {
     const chainCache = new Map();
     const chainFor = (t) => { if (chainCache.has(t)) return chainCache.get(t); const ch = chainAt(sym, Dopt, t, { spot: spotAt(rowsD, t), expiry, otmSteps, calDte, sessionsLeft }); chainCache.set(t, ch); return ch; };
     let i5 = -1;
+    let pendMM = [], pendF5 = [], actMM = [], actF5 = [];
     for (let tm = 560; tm <= 915; tm += 5) {
       const t = dayStart(D) + tm * 60e3;
       const ch = chainFor(t);
@@ -300,6 +325,13 @@ function processUnderlying(sym, IDX, log = () => {}) {
       const ak = atmAt(t); const ar = isNum(ak) ? ch.strikes.find((s) => s.k === ak) : null;
       if (ar) { const ce = ar.ce && ar.ce.iv, pe = ar.pe && ar.pe.iv; const iv = ce && pe ? (ce + pe) / 2 : (ce || pe || null); if (iv) ivObs.push({ at: t, iv, ce: ce || null, pe: pe || null, src: 'rollingoption' }); }
       while (i5 + 1 < bars5.length && C.barEnd(bars5[i5 + 1]) <= t) i5++;
+      if (TF !== 5) {   /* A12: collect the 5-min detections; decide only at a TF close on those inside (t − TF, t] */
+        for (const h of mm) if (h.at === t && h.strength >= mmMin) pendMM.push(h);
+        let dd = []; try { dd = wf.detections(t + 30e3).detections || []; } catch (_) { dd = []; }
+        for (const x of dd) if (x.kind === 'covering' && x.candle.close === t) pendF5.push(x);
+        if ((tm - 555) % TF !== 0) continue;
+        actMM = pendMM; actF5 = pendF5; pendMM = []; pendF5 = [];
+      }
       if (tm < hhmm(ocfg.session.entry_start) || tm > hhmm(ocfg.session.entry_end) || !isNum(S) || !ch.strikes.length) continue;
       if (i5 < 0 || bars5[i5].day !== D) continue;
 
@@ -313,7 +345,7 @@ function processUnderlying(sym, IDX, log = () => {}) {
         tf: { 5: { side: isNum(s5f) && isNum(s5s) ? (s5f > s5s ? 'UP' : s5f < s5s ? 'DOWN' : null) : null, lastCross, lastCrossEnd: lastCrossI === null ? null : C.barEnd(bars5[lastCrossI]),
           barsSince: lastCrossI === null ? null : i5 - lastCrossI, emaFast: s5f, emaSlow: s5s }, 15: { side: side15 } } };
       const rows = new Map([[sym, row]]);
-      for (const ix of ['NIFTY', 'BANKNIFTY', 'FINNIFTY']) if (ix !== sym && IDX[ix]) rows.set(ix, { symbol: ix, kind: 'index', chgPct: IDX[ix].chgPctAt(t), tf: { 15: { side: IDX[ix].side15At(t) } } });
+      for (const ix of ['NIFTY', 'BANKNIFTY', 'FINNIFTY']) if (ix !== sym && IDX[ix]) rows.set(ix, { symbol: ix, kind: 'index', chgPct: IDX[ix].chgPctAt(t), tf: { [CONF_TF]: { side: IDX[ix].side15At(t) } } });
       const lastV = { tf: { 5: { last: { relVol: full5.series.relVol[i5], vwap: full5.series.vwap[i5], close: bars5[i5].c, atr: full5.series.atr[i5] } }, 15: { last: { atr: j15 >= 0 ? full15.series.atr[j15] : null } } } };
       const chainOi = { ...ch, strikes: ch.strikes.filter((s) => s.ce && s.pe && isNum(s.ce.oi) && isNum(s.pe.oi)) };
       let chainW = ch;
@@ -324,7 +356,8 @@ function processUnderlying(sym, IDX, log = () => {}) {
       }
       CUR = { chain: chainW, chainOi, chainAgo: (mins) => { const c0 = chainFor(t - mins * 60e3); return { ...c0, strikes: c0.strikes.filter((s) => s.ce && s.pe && isNum(s.ce.oi) && isNum(s.pe.oi)) }; }, atrD, lot, lotSrc: lt.src };
       let wrows = []; try { wrows = wf.board({ tfs: [ocfg.candles.main_tf], scope: 'last', upto: t }).rows; } catch (_) { wrows = []; }
-      const X = { t, m: tm, day: D, cfg: ocfg, board: { at: new Date(t).toISOString() }, rows, last: new Map([[sym, lastV]]),
+      if (TF !== 5) { row.tf = { [CONF_TF]: row.tf[15], [TF]: row.tf[5] }; lastV.tf = { [CONF_TF]: lastV.tf[15], [TF]: lastV.tf[5] }; }
+      const X = { t, m: tm, day: D, cfg: ocfgTF, board: { at: new Date(t).toISOString() }, rows, last: new Map([[sym, lastV]]),
         cards: new Map([[sym, cards.filter((c) => c.barEnd <= t)]]), iv: new Map([[sym, ivObs.slice()]]), ivHist: new Map([[sym, ivHist.filter((r) => r.date < D)]]),
         alerts: [], writing: wrows, stock: null, index: null };
       let R = null;
@@ -402,17 +435,20 @@ function processUnderlying(sym, IDX, log = () => {}) {
         }
       }
       /* ── F4: mismatch detections of this candle ── */
-      for (const h of mm) {
-        if (h.at !== t || h.strength < mmMin) continue;
+      const mmSeen = new Set();
+      for (const h of (TF === 5 ? mm : actMM)) {
+        if ((TF === 5 && h.at !== t) || h.strength < mmMin) continue;
+        if (TF !== 5) { const kk = `${h.type}|${h.expect}`; if (mmSeen.has(kk)) continue; mmSeen.add(kk); }
         out.events.F4[h.type] = (out.events.F4[h.type] || 0) + 1;
         if (!h.expect) { out.events.F4noSide++; continue; }
         const type = h.expect > 0 ? 'CE' : 'PE';
         if (isNum(ak)) addTrade(`F4.${h.type}`, type, ak, { strength: h.strength, mmType: h.type, leg: 'ATM' });
       }
       /* ── F5: writers covering near spot ── */
-      let dets = []; try { dets = wf.detections(t + 30e3).detections || []; } catch (_) { dets = []; }
+      let dets = [];
+      if (TF === 5) { try { dets = wf.detections(t + 30e3).detections || []; } catch (_) { dets = []; } } else dets = actF5;
       for (const x of dets) {
-        if (x.kind !== 'covering' || x.candle.close !== t) continue;
+        if (x.kind !== 'covering' || (TF === 5 && x.candle.close !== t)) continue;
         const dk = `${x.row.cls}|${x.row.strike}`; const last = f5last.get(dk);
         if (isNum(last) && t - last < STUDY.dedupeMin * 60e3) continue;
         f5last.set(dk, t); out.events.F5++;

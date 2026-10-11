@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:integration
 // secret-scan: finds secret VALUES in tracked content and never prints them (tools/secret-scan.js).
 // Category: unit + integration (the real tracked tree must be clean of real secrets).
 const assert = require('assert');
