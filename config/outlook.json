@@ -1,0 +1,22 @@
+{
+  "about": "Next Session Outlook (docs/227). INFO ONLY: a z-score summary of the overnight world for the next NIFTY session, its measured out-of-sample record, and which F&O sectors are most exposed. Not a trade instruction. Written by outlook.js (Task Scheduler jobs, tools/outlook-install.ps1); read by outlook.mount.js.",
+  "model": {
+    "name": "equal-weight signed z (v1)",
+    "zWindow": 60,
+    "zMinHistory": 30,
+    "zClip": 3,
+    "minInputs": 4,
+    "staleDays": 6,
+    "trainEnd": "2020-12-31",
+    "testStart": "2021-01-01",
+    "buckets": [0, 0.25, 0.5, 1.0],
+    "minBucketN": 30,
+    "ridgeLambda": 1
+  },
+  "fetch": {
+    "historyFrom": "2014-01-01",
+    "gapMs": 700,
+    "overlapDays": 20
+  },
+  "ws": { "path": "/ws/outlook", "heartbeatSec": 25, "maxClients": 20, "pollSec": 15 }
+}

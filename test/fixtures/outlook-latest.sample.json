@@ -1,0 +1,1197 @@
+{
+  "_fixture": "FIXTURE for S2 (docs/227): a copy of the first real outlook, published 2026-10-11 13:13 IST (job evening, target 2026-10-12). GET /api/outlook/latest returns this shape plus ageMin, stale, staleWhy and push.",
+  "ok": true,
+  "info": "INFO_ONLY",
+  "kind": "next-session-outlook",
+  "id": "2026-10-12_evening_20261011T0743",
+  "job": "evening",
+  "publishedAt": "2026-10-11T07:43:10.743Z",
+  "target": {
+    "session": "2026-10-12",
+    "prevSession": "2026-10-09",
+    "holidayListListed": true,
+    "note": null
+  },
+  "edition": "evening",
+  "editionLabel": "evening / weekend — US closes, no Asian open yet",
+  "headline": {
+    "lean": "UP",
+    "score": 0.233,
+    "nInputs": 7,
+    "confidence": {
+      "label": "MEASURED_OUT_OF_SAMPLE",
+      "p": 0.5419,
+      "ci95": [
+        0.4986,
+        0.5846
+      ],
+      "n": 513,
+      "bucket": "|score| 0–0.25",
+      "window": [
+        "2021-01-01",
+        "2026-10-09"
+      ],
+      "meanAbsGapPct": 0.3108,
+      "means": "in 513 test sessions with this |score|, the gap went the lean's way 54.2% of the time"
+    },
+    "edge": false,
+    "edgeWhy": "NO EDGE out of sample: test hit 66.2% (n 1379) vs S&P-sign alone 69.9% and always-up 63.1%; paired z vs S&P-sign -3.087 (needs > 1.96) — the score adds nothing a trader does not get from the S&P close",
+    "plain": "NIFTY 2026-10-12: the overnight world leans to a gap UP (score +0.233 from 7 inputs). Measured out of sample (2021-01-01→2026-10-09): this edition called the gap direction 66.2% [63.7%–68.7%] of 1379 sessions; the S&P close alone 69.9%; always-up 63.1%. Edge: NO. Information only — not a trade instruction.",
+    "reason": null
+  },
+  "contributions": [
+    {
+      "key": "spx",
+      "name": "S&P 500 (cash close)",
+      "contribution": 0.112,
+      "signedZ": 0.784
+    },
+    {
+      "key": "vix",
+      "name": "CBOE VIX",
+      "contribution": 0.088,
+      "signedZ": 0.617
+    },
+    {
+      "key": "ndx",
+      "name": "Nasdaq Composite (cash close)",
+      "contribution": 0.077,
+      "signedZ": 0.542
+    },
+    {
+      "key": "dxy",
+      "name": "US dollar index",
+      "contribution": -0.019,
+      "signedZ": -0.136
+    },
+    {
+      "key": "usdinr",
+      "name": "USD/INR",
+      "contribution": -0.018,
+      "signedZ": -0.129
+    },
+    {
+      "key": "us10y",
+      "name": "US 10-year yield",
+      "contribution": -0.005,
+      "signedZ": -0.036
+    },
+    {
+      "key": "brent",
+      "name": "Brent crude",
+      "contribution": -0.001,
+      "signedZ": -0.009
+    }
+  ],
+  "candidate": {
+    "name": "ridge fitted on 2014–2020, frozen (v2 CANDIDATE)",
+    "status": "CANDIDATE — chosen after the test window was seen; the forward accuracy log decides. Not the headline.",
+    "predictedGapPct": 0.309,
+    "lean": "UP",
+    "inputsUsed": [
+      "spx",
+      "ndx",
+      "dxy",
+      "usdinr",
+      "us10y",
+      "brent",
+      "vix"
+    ],
+    "edition": "evening",
+    "test": {
+      "span": [
+        "2021-01-01",
+        "2026-10-09"
+      ],
+      "model": {
+        "n": 1379,
+        "hits": 1007,
+        "hitRate": 0.7302,
+        "ci95": [
+          0.7062,
+          0.753
+        ],
+        "meanGapCapturedPct": 0.2341,
+        "meanAbsGapPct": 0.39
+      },
+      "vsSpxSign": {
+        "modelOnlyRight": 147,
+        "baseOnlyRight": 104,
+        "z": 2.714
+      },
+      "beatsBaselinesOutOfSample": true
+    },
+    "measuredFor": "evening"
+  },
+  "indicators": [
+    {
+      "key": "spx",
+      "name": "S&P 500 (cash close)",
+      "group": "US",
+      "sym": "^GSPC",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 7811.54,
+      "change": 0.5947,
+      "unit": "%",
+      "z": 0.78,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": true,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "ndx",
+      "name": "Nasdaq Composite (cash close)",
+      "group": "US",
+      "sym": "^IXIC",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 27366.1699,
+      "change": 0.6356,
+      "unit": "%",
+      "z": 0.54,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": true,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "dow",
+      "name": "Dow Jones (cash close)",
+      "group": "US",
+      "sym": "^DJI",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 51654.9492,
+      "change": 0.8263,
+      "unit": "%",
+      "z": 1.17,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "esf",
+      "name": "S&P 500 futures (daily bar)",
+      "group": "US futures",
+      "sym": "ES=F",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 7859.75,
+      "change": 0.5565,
+      "unit": "%",
+      "z": 0.7,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "nqf",
+      "name": "Nasdaq 100 futures (daily bar)",
+      "group": "US futures",
+      "sym": "NQ=F",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 31108.75,
+      "change": 0.4496,
+      "unit": "%",
+      "z": 0.31,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "nikkei",
+      "name": "Nikkei 225 (opening gap)",
+      "group": "Asia",
+      "sym": "^N225",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "open",
+      "value": null,
+      "change": null,
+      "unit": "%",
+      "z": null,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": true,
+      "barDate": null,
+      "refDate": null,
+      "sessions": 0,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": "no 2026-10-12 bar — Nikkei 225 has not opened for the target session yet (opens 05:30 IST) or is closed that day"
+    },
+    {
+      "key": "kospi",
+      "name": "KOSPI (opening gap)",
+      "group": "Asia",
+      "sym": "^KS11",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "open",
+      "value": null,
+      "change": null,
+      "unit": "%",
+      "z": null,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": true,
+      "barDate": null,
+      "refDate": null,
+      "sessions": 0,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": "no 2026-10-12 bar — KOSPI has not opened for the target session yet (opens 05:30 IST) or is closed that day"
+    },
+    {
+      "key": "hsi",
+      "name": "Hang Seng (opening gap)",
+      "group": "Asia",
+      "sym": "^HSI",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "open",
+      "value": null,
+      "change": null,
+      "unit": "%",
+      "z": null,
+      "sign": 1,
+      "upIs": "good for NIFTY",
+      "inModel": true,
+      "barDate": null,
+      "refDate": null,
+      "sessions": 0,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": "no 2026-10-12 bar — Hang Seng has not opened for the target session yet (opens 07:00 IST) or is closed that day"
+    },
+    {
+      "key": "dxy",
+      "name": "US dollar index",
+      "group": "Currency & rates",
+      "sym": "DX-Y.NYB",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 102.21,
+      "change": 0.0685,
+      "unit": "%",
+      "z": 0.14,
+      "sign": -1,
+      "upIs": "bad for NIFTY",
+      "inModel": true,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "usdinr",
+      "name": "USD/INR",
+      "group": "Currency & rates",
+      "sym": "INR=X",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 96.8233,
+      "change": 0.0687,
+      "unit": "%",
+      "z": 0.13,
+      "sign": -1,
+      "upIs": "bad for NIFTY",
+      "inModel": true,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "us10y",
+      "name": "US 10-year yield",
+      "group": "Currency & rates",
+      "sym": "^TNX",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 5.244,
+      "change": 1.3,
+      "unit": "bp",
+      "z": 0.04,
+      "sign": -1,
+      "upIs": "bad for NIFTY",
+      "inModel": true,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "brent",
+      "name": "Brent crude",
+      "group": "Commodities",
+      "sym": "BZ=F",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 104.72,
+      "change": 0.4219,
+      "unit": "%",
+      "z": 0.01,
+      "sign": -1,
+      "upIs": "bad for NIFTY",
+      "inModel": true,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "gold",
+      "name": "Gold",
+      "group": "Commodities",
+      "sym": "GC=F",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 4216.2998,
+      "change": 1.4265,
+      "unit": "%",
+      "z": 1.02,
+      "sign": 0,
+      "upIs": "shown only",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "copper",
+      "name": "Copper (metals proxy)",
+      "group": "Commodities",
+      "sym": "HG=F",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 6.6425,
+      "change": 1.8945,
+      "unit": "%",
+      "z": 1.34,
+      "sign": 0,
+      "upIs": "shown only",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "vix",
+      "name": "CBOE VIX",
+      "group": "Risk",
+      "sym": "^VIX",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 14.84,
+      "change": -3.6989,
+      "unit": "%",
+      "z": -0.62,
+      "sign": -1,
+      "upIs": "bad for NIFTY",
+      "inModel": true,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "indiavix",
+      "name": "India VIX (last session)",
+      "group": "India",
+      "sym": "^INDIAVIX",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 14.38,
+      "change": -5.89,
+      "unit": "%",
+      "z": -1.18,
+      "sign": 0,
+      "upIs": "shown only",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "nifty",
+      "name": "NIFTY 50 (last session)",
+      "group": "India",
+      "sym": "^NSEI",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 22520.4492,
+      "change": 1.2984,
+      "unit": "%",
+      "z": 2.24,
+      "sign": 0,
+      "upIs": "shown only",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "banknifty",
+      "name": "BANK NIFTY (last session)",
+      "group": "India",
+      "sym": "^NSEBANK",
+      "source": "Yahoo Finance chart API (query1.finance.yahoo.com/v8/finance/chart) via node_modules/yahoo-finance2, interval 1d",
+      "mode": "close",
+      "value": 55256.6484,
+      "change": 1.3604,
+      "unit": "%",
+      "z": 1.97,
+      "sign": 0,
+      "upIs": "shown only",
+      "inModel": false,
+      "barDate": "2026-10-09",
+      "refDate": "2026-10-08",
+      "sessions": 1,
+      "inProgress": false,
+      "stale": false,
+      "fetchedAt": "2026-10-11T07:43:10.743Z",
+      "fetchAgeMin": 0,
+      "fetchError": null,
+      "reason": null
+    },
+    {
+      "key": "giftnifty",
+      "name": "GIFT Nifty",
+      "group": "India",
+      "value": null,
+      "change": null,
+      "z": null,
+      "inModel": false,
+      "reason": "no free public feed was found (global-market.js header, 2026-09-30) — not shown rather than approximated"
+    },
+    {
+      "key": "fiidii",
+      "name": "FII / DII cash flows",
+      "group": "India",
+      "value": null,
+      "asOf": null,
+      "z": null,
+      "inModel": false,
+      "reason": "data/fii-dii.json is empty — the bot has no FII/DII feed; rows arrive only by a manual POST /api/fii-dii",
+      "source": "data/fii-dii.json (event-engine; filled only by POST /api/fii-dii)"
+    }
+  ],
+  "missing": [
+    {
+      "key": "nikkei",
+      "name": "Nikkei 225 (opening gap)",
+      "reason": "no 2026-10-12 bar — Nikkei 225 has not opened for the target session yet (opens 05:30 IST) or is closed that day"
+    },
+    {
+      "key": "kospi",
+      "name": "KOSPI (opening gap)",
+      "reason": "no 2026-10-12 bar — KOSPI has not opened for the target session yet (opens 05:30 IST) or is closed that day"
+    },
+    {
+      "key": "hsi",
+      "name": "Hang Seng (opening gap)",
+      "reason": "no 2026-10-12 bar — Hang Seng has not opened for the target session yet (opens 07:00 IST) or is closed that day"
+    },
+    {
+      "key": "giftnifty",
+      "name": "GIFT Nifty",
+      "reason": "no free public feed was found (global-market.js header, 2026-09-30) — not shown rather than approximated"
+    },
+    {
+      "key": "fiidii",
+      "name": "FII / DII cash flows",
+      "reason": "data/fii-dii.json is empty — the bot has no FII/DII feed; rows arrive only by a manual POST /api/fii-dii"
+    }
+  ],
+  "nifty": {
+    "nifty": {
+      "symbol": "NIFTY",
+      "prevSession": "2026-10-09",
+      "open": 22314.95,
+      "high": 22580.75,
+      "low": 22294.75,
+      "close": 22520.45,
+      "rangePts": 286,
+      "rangePct": 1.27,
+      "returnPct": 1.3,
+      "source": "recorded-1min"
+    },
+    "banknifty": {
+      "symbol": "BANKNIFTY",
+      "prevSession": "2026-10-09",
+      "open": 54746.25,
+      "high": 55419.3,
+      "low": 54617.2,
+      "close": 55256.65,
+      "rangePts": 802.1,
+      "rangePct": 1.45,
+      "returnPct": 1.36,
+      "source": "recorded-1min"
+    }
+  },
+  "sectors": {
+    "info": "INFO_ONLY",
+    "basis": "UNMEASURED — textbook transmission channels (sensitivity −1…+1 set by hand), multiplied by tonight's z of each driver. Exposure, not a buy/sell: which F&O names tonight's unusual moves reach.",
+    "universe": {
+      "fnoStocks": 213,
+      "listFor": "2026-10-27",
+      "sectorSource": "market-data/india_stock_master.json",
+      "notes": []
+    },
+    "drivers": [
+      {
+        "driver": "CRUDE",
+        "label": "Brent crude",
+        "indicator": "brent",
+        "change": 0.4219,
+        "unit": "%",
+        "z": 0.01,
+        "unusual": false,
+        "reason": null
+      },
+      {
+        "driver": "USDINR",
+        "label": "USD/INR (up = rupee weaker)",
+        "indicator": "usdinr",
+        "change": 0.0687,
+        "unit": "%",
+        "z": 0.13,
+        "unusual": false,
+        "reason": null
+      },
+      {
+        "driver": "US_TECH",
+        "label": "US tech (Nasdaq)",
+        "indicator": "ndx",
+        "change": 0.6356,
+        "unit": "%",
+        "z": 0.54,
+        "unusual": false,
+        "reason": null
+      },
+      {
+        "driver": "METALS",
+        "label": "Copper (metals proxy)",
+        "indicator": "copper",
+        "change": 1.8945,
+        "unit": "%",
+        "z": 1.34,
+        "unusual": true,
+        "reason": null
+      },
+      {
+        "driver": "USD",
+        "label": "US dollar index",
+        "indicator": "dxy",
+        "change": 0.0685,
+        "unit": "%",
+        "z": 0.14,
+        "unusual": false,
+        "reason": null
+      },
+      {
+        "driver": "YIELDS",
+        "label": "US 10-year yield",
+        "indicator": "us10y",
+        "change": 1.3,
+        "unit": "bp",
+        "z": 0.04,
+        "unusual": false,
+        "reason": null
+      },
+      {
+        "driver": "GOLD",
+        "label": "Gold",
+        "indicator": "gold",
+        "change": 1.4265,
+        "unit": "%",
+        "z": 1.02,
+        "unusual": true,
+        "reason": null
+      },
+      {
+        "driver": "RISK",
+        "label": "CBOE VIX (fear)",
+        "indicator": "vix",
+        "change": -3.6989,
+        "unit": "%",
+        "z": -0.62,
+        "unusual": false,
+        "reason": null
+      },
+      {
+        "driver": "CHINA",
+        "label": "Hang Seng (China demand proxy)",
+        "indicator": "hsi",
+        "change": null,
+        "unit": "%",
+        "z": null,
+        "unusual": false,
+        "reason": "no 2026-10-12 bar — Hang Seng has not opened for the target session yet (opens 07:00 IST) or is closed that day"
+      }
+    ],
+    "sectors": [
+      {
+        "id": "METALS",
+        "label": "Metals & mining",
+        "exposure": 1.48,
+        "channel": "supportive",
+        "net": 1.21,
+        "via": [
+          {
+            "driver": "METALS",
+            "sensitivity": 1,
+            "z": 1.34,
+            "effect": 1.34
+          },
+          {
+            "driver": "USD",
+            "sensitivity": -1,
+            "z": 0.14,
+            "effect": -0.14
+          },
+          {
+            "driver": "CHINA",
+            "sensitivity": 0.5,
+            "z": null,
+            "effect": null
+          }
+        ],
+        "why": "world metal prices, priced in dollars, China demand",
+        "stocks": [
+          "ADANIENT",
+          "JSWSTEEL",
+          "TATASTEEL",
+          "HINDALCO",
+          "JINDALSTEL",
+          "HINDZINC",
+          "NATIONALUM",
+          "VEDL",
+          "SAIL",
+          "NMDC"
+        ],
+        "nStocks": 10
+      },
+      {
+        "id": "GOLD_LOANS",
+        "label": "Gold-loan financiers",
+        "exposure": 1.02,
+        "channel": "supportive",
+        "net": 1.02,
+        "via": [
+          {
+            "driver": "GOLD",
+            "sensitivity": 1,
+            "z": 1.02,
+            "effect": 1.02
+          }
+        ],
+        "why": "collateral value",
+        "stocks": [
+          "MUTHOOTFIN",
+          "MANAPPURAM"
+        ],
+        "nStocks": 2
+      },
+      {
+        "id": "IT",
+        "label": "IT services exporters",
+        "exposure": 0.67,
+        "channel": "supportive",
+        "net": 0.67,
+        "via": [
+          {
+            "driver": "US_TECH",
+            "sensitivity": 1,
+            "z": 0.54,
+            "effect": 0.54
+          },
+          {
+            "driver": "USDINR",
+            "sensitivity": 1,
+            "z": 0.13,
+            "effect": 0.13
+          }
+        ],
+        "why": "US clients, dollar revenue",
+        "stocks": [
+          "TCS",
+          "INFY",
+          "HCLTECH",
+          "WIPRO",
+          "TECHM",
+          "PERSISTENT",
+          "OFSS",
+          "LTM",
+          "TATAELXSI",
+          "MPHASIS",
+          "COFORGE",
+          "KPITTECH",
+          "SAGILITY"
+        ],
+        "nStocks": 13
+      },
+      {
+        "id": "CAPMKT",
+        "label": "Capital-market intermediaries",
+        "exposure": 0.62,
+        "channel": "supportive",
+        "net": 0.62,
+        "via": [
+          {
+            "driver": "RISK",
+            "sensitivity": -1,
+            "z": -0.62,
+            "effect": 0.62
+          }
+        ],
+        "why": "volumes follow risk appetite",
+        "stocks": [
+          "BSE",
+          "MCX",
+          "HDFCAMC",
+          "CDSL",
+          "NAM-INDIA",
+          "360ONE",
+          "MOTILALOFS",
+          "KFINTECH",
+          "CAMS",
+          "ANGELONE",
+          "IEX",
+          "ANANDRATHI"
+        ],
+        "nStocks": 12
+      },
+      {
+        "id": "AVIATION",
+        "label": "Aviation",
+        "exposure": 0.14,
+        "channel": "mixed / small",
+        "net": -0.14,
+        "via": [
+          {
+            "driver": "CRUDE",
+            "sensitivity": -1,
+            "z": 0.01,
+            "effect": -0.01
+          },
+          {
+            "driver": "USDINR",
+            "sensitivity": -1,
+            "z": 0.13,
+            "effect": -0.13
+          }
+        ],
+        "why": "jet fuel and dollar-priced leases",
+        "stocks": [
+          "INDIGO"
+        ],
+        "nStocks": 1
+      },
+      {
+        "id": "PHARMA",
+        "label": "Pharma exporters",
+        "exposure": 0.13,
+        "channel": "mixed / small",
+        "net": 0.13,
+        "via": [
+          {
+            "driver": "USDINR",
+            "sensitivity": 1,
+            "z": 0.13,
+            "effect": 0.13
+          }
+        ],
+        "why": "dollar revenue from US generics",
+        "stocks": [
+          "SUNPHARMA",
+          "CIPLA",
+          "DRREDDY",
+          "DIVISLAB",
+          "ALKEM",
+          "TORNTPHARM",
+          "MANKIND",
+          "GLENMARK",
+          "LUPIN",
+          "LAURUSLABS",
+          "AUROPHARMA",
+          "ZYDUSLIFE",
+          "BIOCON"
+        ],
+        "nStocks": 13
+      },
+      {
+        "id": "OMC",
+        "label": "Oil marketing companies",
+        "exposure": 0.07,
+        "channel": "mixed / small",
+        "net": -0.07,
+        "via": [
+          {
+            "driver": "CRUDE",
+            "sensitivity": -1,
+            "z": 0.01,
+            "effect": -0.01
+          },
+          {
+            "driver": "USDINR",
+            "sensitivity": -0.5,
+            "z": 0.13,
+            "effect": -0.06
+          }
+        ],
+        "why": "crude is their input; pump prices lag; crude is paid in dollars",
+        "stocks": [
+          "HINDPETRO",
+          "BPCL",
+          "IOC"
+        ],
+        "nStocks": 3
+      },
+      {
+        "id": "BANKS",
+        "label": "Banks",
+        "exposure": 0.04,
+        "channel": "mixed / small",
+        "net": -0.04,
+        "via": [
+          {
+            "driver": "YIELDS",
+            "sensitivity": -1,
+            "z": 0.04,
+            "effect": -0.04
+          }
+        ],
+        "why": "rates and foreign flows",
+        "stocks": [
+          "HDFCBANK",
+          "ICICIBANK",
+          "SBIN",
+          "KOTAKBANK",
+          "AXISBANK",
+          "UNIONBANK",
+          "PNB",
+          "BANKBARODA",
+          "CANBK",
+          "FEDERALBNK",
+          "AUBANK",
+          "INDUSINDBK",
+          "IDFCFIRSTB",
+          "YESBANK",
+          "INDIANB",
+          "RBLBANK",
+          "BANDHANBNK",
+          "BANKINDIA",
+          "MAHABANK",
+          "UJJIVANSFB"
+        ],
+        "nStocks": 20
+      },
+      {
+        "id": "NBFC",
+        "label": "NBFCs / housing finance",
+        "exposure": 0.04,
+        "channel": "mixed / small",
+        "net": -0.04,
+        "via": [
+          {
+            "driver": "YIELDS",
+            "sensitivity": -1,
+            "z": 0.04,
+            "effect": -0.04
+          }
+        ],
+        "why": "borrowing cost",
+        "stocks": [
+          "BAJFINANCE",
+          "BAJAJFINSV",
+          "SHRIRAMFIN",
+          "JIOFIN",
+          "CHOLAFIN",
+          "MUTHOOTFIN",
+          "PFC",
+          "RECLTD",
+          "SBICARD",
+          "LICHSGFIN",
+          "BAJAJHLDNG",
+          "PNBHOUSING",
+          "ABCAPITAL",
+          "MANAPPURAM",
+          "LTF",
+          "IREDA",
+          "IRFC"
+        ],
+        "nStocks": 17
+      },
+      {
+        "id": "REALTY",
+        "label": "Realty",
+        "exposure": 0.04,
+        "channel": "mixed / small",
+        "net": -0.04,
+        "via": [
+          {
+            "driver": "YIELDS",
+            "sensitivity": -1,
+            "z": 0.04,
+            "effect": -0.04
+          }
+        ],
+        "why": "rate-sensitive demand",
+        "stocks": [
+          "PHOENIXLTD",
+          "OBEROIRLTY",
+          "GODREJPROP",
+          "PRESTIGE",
+          "LODHA",
+          "DLF"
+        ],
+        "nStocks": 6
+      },
+      {
+        "id": "UPSTREAM",
+        "label": "Oil & gas producers",
+        "exposure": 0.01,
+        "channel": "mixed / small",
+        "net": 0.01,
+        "via": [
+          {
+            "driver": "CRUDE",
+            "sensitivity": 1,
+            "z": 0.01,
+            "effect": 0.01
+          }
+        ],
+        "why": "they sell crude",
+        "stocks": [
+          "ONGC",
+          "OIL"
+        ],
+        "nStocks": 2
+      },
+      {
+        "id": "PAINTS",
+        "label": "Paints & adhesives",
+        "exposure": 0.01,
+        "channel": "mixed / small",
+        "net": -0.01,
+        "via": [
+          {
+            "driver": "CRUDE",
+            "sensitivity": -1,
+            "z": 0.01,
+            "effect": -0.01
+          }
+        ],
+        "why": "crude-derived raw materials",
+        "stocks": [
+          "ASIANPAINT",
+          "PIDILITIND"
+        ],
+        "nStocks": 2
+      }
+    ]
+  },
+  "model": {
+    "name": "equal-weight signed z (v1)",
+    "weights": "equal: score = mean of sign × clip(z, ±3) over the model inputs present",
+    "zWindow": 60,
+    "minInputs": 4,
+    "inputs": [
+      {
+        "key": "spx",
+        "sign": 1
+      },
+      {
+        "key": "ndx",
+        "sign": 1
+      },
+      {
+        "key": "nikkei",
+        "sign": 1
+      },
+      {
+        "key": "kospi",
+        "sign": 1
+      },
+      {
+        "key": "hsi",
+        "sign": 1
+      },
+      {
+        "key": "dxy",
+        "sign": -1
+      },
+      {
+        "key": "usdinr",
+        "sign": -1
+      },
+      {
+        "key": "us10y",
+        "sign": -1
+      },
+      {
+        "key": "brent",
+        "sign": -1
+      },
+      {
+        "key": "vix",
+        "sign": -1
+      }
+    ],
+    "measuredAt": "2026-10-11T07:43:01.312Z",
+    "test": {
+      "span": [
+        "2021-01-01",
+        "2026-10-09"
+      ],
+      "model": {
+        "n": 1379,
+        "hits": 913,
+        "hitRate": 0.6621,
+        "ci95": [
+          0.6367,
+          0.6866
+        ],
+        "meanGapCapturedPct": 0.1947,
+        "meanAbsGapPct": 0.39
+      },
+      "baselineSpxSign": {
+        "n": 1379,
+        "hits": 964,
+        "hitRate": 0.6991,
+        "ci95": [
+          0.6743,
+          0.7227
+        ],
+        "meanGapCapturedPct": 0.2297,
+        "meanAbsGapPct": 0.39
+      },
+      "baselineAlwaysUp": {
+        "n": 1379,
+        "hits": 870,
+        "hitRate": 0.6309,
+        "ci95": [
+          0.6051,
+          0.656
+        ],
+        "meanGapCapturedPct": 0.0857,
+        "meanAbsGapPct": 0.39
+      },
+      "vsSpxSign": {
+        "modelOnlyRight": 111,
+        "baseOnlyRight": 162,
+        "z": -3.087
+      }
+    }
+  },
+  "pointInTime": {
+    "asOf": "2026-10-11T07:43:10.743Z",
+    "maxCloseBarDateUsed": "2026-10-09",
+    "openBarDateUsed": null,
+    "rule": "close-type series: bars dated < target only (C(last < T) / C(last < P)); Asian indices: only the OPEN of the bar dated T; nothing else dated ≥ T is read"
+  },
+  "disclaimer": "INFO ONLY. A summary of overnight markets and its measured record. Not advice and not a trade instruction; most directional signals measured in this repository had no edge."
+}

@@ -14826,6 +14826,10 @@ catch (e) { console.error('[reels] mount failed:', e.message); }
 try { require('./autochart.mount.js').mount(app, { fetch: (p) => _stFetch(p, 20000) }); console.log('[autochart] mounted — /api/autochart, /api/autochart/config'); }
 catch (e) { console.error('[autochart] mount failed:', e.message); }
 /* <<< autochart mount <<< */
+/* >>> outlook mount (docs/227-NEXT-SESSION-OUTLOOK.md) — next-session outlook, INFO_ONLY, edge measured, no order code >>> */
+try { require('./outlook.mount.js').mount(app); console.log('[outlook] mounted — /api/outlook/*'); }
+catch (e) { console.error('[outlook] mount failed:', e.message); }
+/* <<< outlook mount <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
@@ -14878,6 +14882,7 @@ const _ndHttpServer = app.listen(PORT, '0.0.0.0', async () => {
 });
 /* news-diagram WebSocket channel (docs/220 §3.3) — optional; SSE + polling keep working if it fails */
 try { require('./news-diagram.mount.js').attachWs(_ndHttpServer); } catch (e) { console.error('[news-diagram] ws attach failed:', e.message); }
+try { require('./outlook.mount.js').attachWs(_ndHttpServer); } catch (e) { console.error('[outlook] ws attach failed:', e.message); }
 
 // ==================== GRACEFUL SHUTDOWN ====================
 // Bug fix: previously NO exit handler existed, so on Ctrl+C / PM2 restart / SIGTERM
