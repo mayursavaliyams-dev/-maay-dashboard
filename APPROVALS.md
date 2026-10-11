@@ -16,3 +16,4 @@ Default if no answer in 24 h is always the SAFE option.
 | A10 | S1 | Outlook માં GIFT Nifty ઉમેરું? (login વગરનું મફત page મળે તો જ; હાલ Outlook ની ધાર નથી) — T63 | હા / ના | ના | હા, ફક્ત મફત જાહેર GIFT Nifty સ્રોત (login/paid વગર) મળે તો; નહીંતર ના |
 | A11 | S1 | Reddit મફત રસ્તો બંધ (403) રહે તો તમારા નામે મફત Reddit app/key બનાવશો? (નવું credential = તમારો નિર્ણય) — T64 | હા, key હું મૂકીશ / ના | ના | ના (હમણાં નહીં) |
 | A12 | S1 | PLAN-B રસ્તો C: 15 મિનિટ/1 કલાક signal, 1-3 દિવસ hold — નવો simulator + 5,000-15,000 Dhan call (શક્યતા 5% થી ઓછી) — T65 | હા / ના | ના | હા — backtest પહેલાં, gate પાસ ન થાય ત્યાં સુધી INFO_ONLY |
+| A13 | S1 | Alert cap પછી પણ heavyWriting લગભગ બધા score 10 આપે છે (09-10: 317 માંથી 285), એટલે cap લગભગ કામ નથી કરતું. heavyWriting ની strength ની ગણતરી કડક કરું (પહેલાં backtest)? | હા / ના | ના: હાલનું રહેશે | |
