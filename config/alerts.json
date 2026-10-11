@@ -96,7 +96,8 @@
       "mult": 3,
       "bars": 20,
       "minVolumeLots": 20,
-      "minAvgLots": 1
+      "minAvgLots": 1,
+      "infoOnly": true
     },
     "oiWallShift": {
       "on": true,
@@ -112,7 +113,8 @@
     },
     "lottery": {
       "on": true,
-      "minProb": 0.005
+      "minProb": 0.005,
+      "infoOnly": true
     },
     "posPremium": {
       "on": true,
@@ -172,7 +174,8 @@
     },
     "heavyWriting": {
       "on": true,
-      "minContracts": 20
+      "minContracts": 20,
+      "infoOnly": true
     },
     "writersCovering": {
       "on": true,
@@ -210,6 +213,9 @@
       "on": true
     },
     "tokenSourceMismatch": {
+      "on": true
+    },
+    "pcRestart": {
       "on": true
     }
   },

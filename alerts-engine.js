@@ -196,6 +196,11 @@ const RULES = [
     uses: 'token-sources.js: data/dhan-token.json (TokenManager, dhan-auth.js) vs the in-process served token vs DHAN_ACCESS_TOKEN (legacy, must be unset); fingerprints only (GET /api/token/sources)',
     note: 'critical (delivered): two present sources with different fingerprints, or the legacy DHAN_ACCESS_TOKEN still set. Never carries a token — sha256 first 8 hex only',
     defaults: {} },
+  // 11-10-2026 — restart-note.js (owner order: "after a PC restart, tell me to resume the autopilot sessions").
+  { id: 'pcRestart', n: 37, p: 'P4', name: 'PC / bot restarted — resume the S1 / S2 autopilot sessions (checked at startup)', family: 'pcrestart', wired: 'LIVE',
+    uses: 'restart-note.js: data/logs/last-shutdown.json (boot-reasons.js clean-shutdown marker, read before boot-reasons consumes it) + os.uptime(); one line per raise in data/logs/restart-notes.jsonl (read by the DAILY-REPORT writer)',
+    note: 'ONE alert per start when the previous run did not shut down cleanly OR the machine has been up < 15 min (a PC restart). P4: logged + feed, not pushed',
+    defaults: {} },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };
@@ -248,6 +253,14 @@ function alertScore(a) {
   const v = Number(m[m.length - 1].replace(/\s*\/\s*10$/, ''));
   return isNum(v) ? v : null;
 }
+/* ── INFO_ONLY by evidence (T38, owner order 2026-10-11; TEAM-PROTOCOL §5 "disable a broken non-P3 alert type with
+   confirm log + reason"). config rules.<id>.infoOnly = true: the rule is still evaluated, logged in alerts-<day>.jsonl,
+   outcome-measured (summary + alert-scorecard.js) and LISTED in the feed / stream with infoOnly:true and an
+   [INFO_ONLY] tag — but never toast / sound / inbox-delivered and never counted against the daily P2 trade cap.
+   Set only through the logged settings path (who + reason with n / PF / B0 percentile → config-changes.jsonl).
+   Locks: a P3 rule can never be INFO_ONLY (validator refuses); a critical P5 alert is always delivered. */
+const INFO_ONLY = 'INFO_ONLY (scorecard: did not beat random — logged and measured, not delivered)';
+const isInfoOnly = (a) => !!a && a.infoOnly === true;
 const CAPPED = 'capped';
 const isCapped = (a) => !!a && typeof a.held === 'string' && a.held.startsWith(CAPPED + ' (');
 /** the day's cap counters, counted from that day's alert rows (the log is the truth after a restart) */
@@ -331,6 +344,11 @@ function validateConfig(input) {
       if (!RULE[id]) { errors.push(`unknown rule ${id}`); continue; }
       if (!r || typeof r !== 'object') { errors.push(`rules.${id} must be an object`); continue; }
       const tgt = out.rules[id];
+      if (r.infoOnly !== undefined) {
+        if (typeof r.infoOnly !== 'boolean') errors.push(`rules.${id}.infoOnly must be true/false`);
+        else if (r.infoOnly && RULE[id].p === 'P3') errors.push(`rules.${id}.infoOnly is LOCKED: P3 risk & exit alerts are never INFO_ONLY (owner rule)`);
+        else if (r.infoOnly) tgt.infoOnly = true;          // absent = false (a file without the key is unchanged)
+      }
       if (r.on !== undefined) {
         if (typeof r.on !== 'boolean') errors.push(`rules.${id}.on must be true/false`);
         else if (r.on && RULE[id].wired === 'NOT WIRED') errors.push(`rules.${id} is NOT WIRED and cannot be switched on: ${RULE[id].reason}`);
@@ -775,14 +793,17 @@ class AlertsEngine {
     /* the owner's per-type mute: never a P3 alert, never a critical P5 alert (they are always delivered) */
     const om = this.muteOf(c.rule), alwaysOn = rule.p === 'P3' || priority === 'P3' || (priority === 'P5' && a.critical);
     let held = null;
+    /* T38 INFO_ONLY: listed with the tag, never delivered, never in the P2 cap (P3 / critical P5 exempt) */
+    if (rc.infoOnly === true && !alwaysOn) { a.infoOnly = true; a.text = '[INFO_ONLY] ' + a.text; }
     if (a.lottery && this.cfg.muteLottery) held = 'muted (LOTTERY)';
     else if (!om.enabled && !alwaysOn) held = OWNER_MUTED;
+    else if (a.infoOnly) held = INFO_ONLY;
     else if (this.cfg.quiet && priority !== 'P1') held = 'quiet mode (P1 only)';
     else if (priority === 'P4' || (priority === 'P5' && !a.critical)) held = 'silent (log + summary)';
     else if (c.logOnly) held = c.logOnly;
     /* the daily P2 trade-alert cap (owner order 2026-10-11): checked last, so an alert held for any other reason
        never uses the day's budget. Counted per IST day (a.day); the counter is rebuilt from that day's log. */
-    const p2t = isP2Trade(a);
+    const p2t = !a.infoOnly && isP2Trade(a);
     if (p2t) {
       if (!this.p2Cap || this.p2Cap.day !== a.day) this.p2Cap = p2CapCount(a.day, a.day === this.day ? this.alerts : this.readLog(a.day));
       const cap = this.cfg.cap || {}, lim = cap.p2TradePerDay || 0, minS = cap.p2OverflowMinScore;
@@ -795,7 +816,7 @@ class AlertsEngine {
     /* soundMuted is a boolean on every new row: true only when the owner's Sound OFF silenced a delivered alert
        (soundMutedBy says who). Since 2026-10-11 this includes a critical P5 alert — it stays delivered. */
     a.soundMuted = false;
-    if (held) { a.sound = 'none'; a.held = held; if (/muted/.test(held)) this.stats.muted++; else if (/quiet/.test(held)) this.stats.quiet++; }
+    if (held) { a.sound = 'none'; a.held = held; if (/muted/.test(held)) this.stats.muted++; else if (/quiet/.test(held)) this.stats.quiet++; else if (held === INFO_ONLY) this.stats.infoOnly = (this.stats.infoOnly || 0) + 1; }
     else {
       if (ch.sound && !om.sound) { a.sound = 'none'; a.soundMuted = true; a.soundMutedBy = 'owner'; }
       else if (!ch.sound) a.sound = 'none';
@@ -1742,7 +1763,7 @@ class AlertsEngine {
     for (const a of rows) {
       if (a.priority !== 'P1' && a.priority !== 'P2') continue;
       const o = { id: a.id, hm: a.hm, priority: a.priority, rule: a.rule, title: a.title, tag: a.tag, name: a.contract ? contractName(a.contract) : a.subject, price: a.price, bucket: a.fields && a.fields.bucket || null,
-        held: a.held || null, p2Trade: !!a.p2Trade, capped: isCapped(a),
+        held: a.held || null, p2Trade: !!a.p2Trade, capped: isCapped(a), infoOnly: isInfoOnly(a),
         prob: a.fields && a.fields.prob && a.fields.prob.measured ? { k: a.fields.probK, p: a.fields.prob.prob[a.fields.probK], n: a.fields.prob.n } : null, outcome: null };
       const ser = a.contract ? S.get(`${a.contract.sym}|${a.contract.type}|${a.contract.strike}`) : null;
       if (!ser || !(a.price > 0)) { o.outcome = { known: false, why: !a.contract ? 'not a contract alert' : !(a.price > 0) ? 'no premium at the alert' : 'contract not in the recorded minute prices' }; out.push(o); continue; }
@@ -1818,4 +1839,4 @@ function newSeries(key, extra = {}) {
 }
 function safe(fn, dflt) { try { return fn(); } catch (_) { return dflt; } }
 
-module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };
+module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, INFO_ONLY, isInfoOnly, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };

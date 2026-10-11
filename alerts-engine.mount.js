@@ -16,6 +16,9 @@
  *                                               (same route guard as POST /settings)
  *   GET  /api/alerts-engine/summary?day=        P1/P2 alerts with their outcome (max multiple, time to 2X, SL)
  *   GET  /api/alerts-engine/prob                the measured probability table, summarised
+ *   GET  /api/alerts-engine/scorecard?rows=1    T37: the saved alert scorecard (data/alerts-engine/scorecard.json, built by
+ *                                               node alert-scorecard.js) — per rule / family / priority / score bucket: n,
+ *                                               +40 % / SL / 2X / 5X, PF after costs, random-side B0 + percentile. Read only.
  *   GET  /api/alerts-engine/status
  *
  * deps (all optional): fetch (server's _stFetch — in-process HTTP to the running bot), inbox (the
@@ -88,6 +91,17 @@ function mount(app, deps = {}) {
       res.json({ ...prob.summary(E.table, { minN: P.minN, minClusters: P.minClusters }), table: E.tableInfo(), method: E.table ? E.table.method : null, gate: { minN: P.minN, minClusters: P.minClusters } });
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });
+  app.get('/api/alerts-engine/scorecard', (req, res) => {
+    try {
+      /* read only; the builder (alert-scorecard.js, a backtest tool) is NOT loaded into the bot */
+      const file = deps.scorecardFile || require('path').join(E.dir, 'scorecard.json');
+      const j = require('./safe-write.js').readJsonSync(file, { fallback: null });
+      if (!j) return res.status(404).json({ ok: false, error: 'NOT_BUILT', note: 'run: node alert-scorecard.js (writes data/alerts-engine/scorecard.json)' });
+      if (/^(1|true|yes)$/i.test(String(req.query.rows || ''))) return res.json(j);
+      const { rows, ...rest } = j;
+      res.json({ ...rest, rowsOmitted: Array.isArray(rows) ? rows.length : 0 });
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
   app.get('/api/alerts-engine/status', (_req, res) => res.json(E.status()));
 
   if (!deps.noBuild) E.ensureTable();
@@ -105,6 +119,12 @@ function mount(app, deps = {}) {
     const TS = require('./token-sources.js'); TS.mount(app);
     if (!deps.noTimer && deps.tokenSources !== false) TS.startupCheck({ engine: E });
   } catch (e) { console.error('[token-sources] startup check failed:', e.message); }
+  /* restart-note (2026-10-11, owner STEP 1): previous run not shut down cleanly OR machine up < 15 min → ONE P4 alert
+     pcRestart "Resume autopilot …" + a line in data/logs/restart-notes.jsonl (DAILY-REPORT). GET /api/restart-notes. */
+  try {
+    const RN = require('./restart-note.js'); RN.mount(app);
+    if (!deps.noTimer && deps.restartNote !== false) RN.startupCheck({ engine: E });
+  } catch (e) { console.error('[restart-note] startup check failed:', e.message); }
   if (!deps.noTimer) {
     /* every minute, 20 s past it — after blast-watch has written its minute and the chain loop has polled */
     const go = () => { E.tick().catch(() => {}); };

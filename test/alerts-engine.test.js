@@ -109,7 +109,7 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(!r2.ok && r2.errors.join().includes('dedupeMin is set by config/option-system.json alerts.dedupe_min'), 'a key option-system owns is refused here with where to change it (docs/206 §5)');
   ok(E.cfg.dedupeMin === 15 && E.cfg.channels.telegram === false && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 31 && E.settings().ruleCount === RULES.length,
     'option-system wins: dedupe 15, telegram off, daily loss ₹10,000 (owner); settings() lists the 31 applied values and the real rule count');
-  ok(RULES.length === 36 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js), 36 (Dhan token sources disagree, token-sources.js, docs/240)');
+  ok(RULES.length === 37 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js), 36 (Dhan token sources disagree, token-sources.js, docs/240), 37 (PC restarted — resume autopilot, restart-note.js)');
   ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
 }
@@ -509,9 +509,18 @@ async function systemAndSummary() {
     ok(a8 && a8.priority === 'P5' && a8.critical && !a8.held && a8.sound === 'critical' && /tokenManager 1a2b3c4d/.test(a8.text), 'rule 36: Dhan token sources disagree is a critical P5 — delivered, sources named by fingerprint');
   }
 
+  // 37 — restart-note.js raises it at startup (its own suite: test/alert-scorecard.test.js §5); here: the engine routes it
+  {
+    const E9 = engine();
+    const a9 = E9.emit({ rule: 'pcRestart', tag: 'INDEX', subject: 'autopilot', title: 'Resume autopilot: PC restarted at 2026-10-11 21:02 IST — open the S1/S2 Claude Code sessions',
+      onceKey: 'pcRestart|t', fields: { extra2: ['machine up 4 min (< 15): the PC restarted'] } }, clock);
+    note(a9 ? [a9] : []);
+    ok(a9 && a9.priority === 'P4' && a9.held === 'silent (log + summary)' && /Resume autopilot/.test(a9.text), 'rule 37: PC restarted is a P4 note — logged and listed, not pushed');
+  }
+
   const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);
   const missing = wired.filter((id) => !firedRules.has(id));
-  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 36; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
+  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 37; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
 
   // the 15:45 summary: outcomes from the minute record
   const E3 = engine();
@@ -532,7 +541,7 @@ async function systemAndSummary() {
   const base = `http://127.0.0.1:${srv.address().port}`;
   const j = (u, o) => fetch(base + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
   const st = await j('/api/alerts-engine/settings');
-  ok(st.s === 200 && st.j.rules.length === 36 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 36 types with their wiring (rule 7 PARTIAL, on)');
+  ok(st.s === 200 && st.j.rules.length === 37 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 37 types with their wiring (rule 7 PARTIAL, on)');
   const bad = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prob: { minN: 5 } }) });
   ok(bad.s === 400 && /minN/.test(bad.j.errors.join()), 'POST /settings refuses an invalid edit with the reason');
   /* quiet is owned by config/option-system.json (alerts.quiet_mode_p1_only) since 2026-10-09: an edit of it here is
