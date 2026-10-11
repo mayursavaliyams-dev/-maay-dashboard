@@ -115,10 +115,16 @@ async function readBrokerPositions(connector) {
   try {
     rows = await connector.getPositions();
   } catch (e) {
+    /* T11 (docs/228 §1): a connector that could not tell what the book is may hand back the
+       last book that DID parse (e.lastKnown {at, rows}). It is shown for the operator, marked
+       stale, and NEVER used as the current book — positions stays null, so reconciliation
+       stays UNAVAILABLE / blocking. */
+    const lastKnown = e && e.lastKnown ? e.lastKnown : null;
     return {
       at, status: 'UNAVAILABLE', positions: null, legCount: null, openLegs: null,
       reason: `getPositions() threw: ${e.message}`,
       operatorAction: operatorActionForFailure(e),
+      ...(e && e.unknown ? { unknown: true, stale: true, lastKnown } : {}),
     };
   }
 

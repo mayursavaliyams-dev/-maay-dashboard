@@ -482,10 +482,17 @@ class ExecutionEngine {
             }
           }
         } catch (e) {
-          /* trend gate must never crash entries (unchanged: the entry still proceeds, i.e. the gate
-             fails OPEN) — but a gate that could not run is now counted and said, not silent */
+          /* T11 FAIL-CLOSED (2026-10-11, docs/228 §3). The gate is ON (the operator asked for it)
+             and it could not run. Until this date the entry went through un-gated (fails OPEN).
+             A gate that cannot answer now BLOCKS this signal edge, exactly like a gate that said
+             "oppose": counted, logged, and `_lastSignal` set so the same edge is not retried every
+             tick. It never crashes tick(). With the gate OFF (the default) this code is not reached. */
           this._trendGateErrors = (this._trendGateErrors || 0) + 1;
-          console.warn(`[${this.instrumentName}] trend gate failed — ${signal} entry NOT gated (x${this._trendGateErrors}): ${(e && e.message) || e}`);
+          this._blockedByTrendGateErrorCount = (this._blockedByTrendGateErrorCount || 0) + 1;
+          this._lastTrendGateError = { at: new Date().toISOString(), signal, error: String((e && e.message) || e).slice(0, 200) };
+          console.warn(`[${this.instrumentName}] ⛔ ${signal} blocked: trend gate is ON and failed (x${this._trendGateErrors}): ${(e && e.message) || e}`);
+          this._lastSignal = signal;
+          return;
         }
       }
       await this._enter(signal);

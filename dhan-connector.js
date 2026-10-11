@@ -674,13 +674,36 @@ class DhanConnector {
 
   /* ── account, read-only ───────────────────────────────────────────────── */
 
+  /* T11 FAIL-CLOSED (2026-10-11, docs/228 §1). Until this date a 2xx answer whose body was
+     not JSON (a maintenance page, a proxy error, a truncated body) came back from _get as
+     null, and `(j && j.data) || []` turned it into an EMPTY book — the same value as a flat
+     account. Any shape that is not a list (or {data: list}) is now UNKNOWN, not empty: it
+     THROWS a typed error (code BROKER_POSITIONS_UNAVAILABLE / BROKER_ORDERS_UNAVAILABLE,
+     unknown: true, stale: true) carrying the last book that DID parse (lastKnown {at, rows}
+     or null). broker-positions.js already maps a throw to UNAVAILABLE (positions null), and
+     reconciliation maps UNAVAILABLE to blocking:true. Nothing here places or cancels
+     anything as a reaction. A real network / HTTP failure throws from _get as before. */
+  _bookOrUnknown(kind, j) {
+    const rows = Array.isArray(j) ? j : (j && Array.isArray(j.data) ? j.data : null);
+    const book = this._lastBook || (this._lastBook = {});
+    if (rows) { book[kind] = { at: new Date(this.now()).toISOString(), rows }; return rows; }
+    this._stats.bookUnknown = (this._stats.bookUnknown || 0) + 1;
+    const last = book[kind] || null;
+    const shape = j === null ? 'a body that is not JSON' : Array.isArray(j) ? 'a list' : `an object without a ${kind} list`;
+    const e = new Error(`Dhan ${kind}: the broker answered 2xx with ${shape} — the ${kind} book is UNKNOWN, not empty`
+      + (last ? ` (last good book ${last.at}, ${last.rows.length} rows)` : ' (no earlier good book)'));
+    e.code = kind === 'positions' ? 'BROKER_POSITIONS_UNAVAILABLE' : 'BROKER_ORDERS_UNAVAILABLE';
+    e.unknown = true;
+    e.stale = true;
+    e.lastKnown = last ? { at: last.at, rows: last.rows.slice() } : null;
+    this._stats.lastError = e.message;
+    throw e;
+  }
   async getPositions() {
-    const j = await this._get('/v2/positions');
-    return Array.isArray(j) ? j : (j && j.data) || [];
+    return this._bookOrUnknown('positions', await this._get('/v2/positions'));
   }
   async getOrders() {
-    const j = await this._get('/v2/orders');
-    return Array.isArray(j) ? j : (j && j.data) || [];
+    return this._bookOrUnknown('orders', await this._get('/v2/orders'));
   }
   async getFunds() { return this._get('/v2/fundlimit'); }
 

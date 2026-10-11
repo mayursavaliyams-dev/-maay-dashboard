@@ -68,6 +68,13 @@ function planTrade(i = {}) {
   const mk = (type, side, strike) => ({ type, side, strike });
   let structure = 'NO_TRADE', legs = [], rationale = '', dir = null;
 
+  /* T11 (docs/228 §2): 'UNKNOWN' = the regime's VIX or event-risk input could not be read.
+     It already fell through to NO_TRADE ("no actionable setup"); now it says why. No entry
+     of any kind — not a credit spread, and not the stand-down debit spread either. */
+  if (regime === 'UNKNOWN') {
+    return { ok: true, structure: 'NO_TRADE', spot: round(spot), atm: roundToStep(spot, step), em: round(em),
+      reason: 'regime UNKNOWN — VIX or event risk could not be read; no new entry until it can', regime, skew, decision, probability: prob };
+  }
   const sellOn = regime === 'SELL-ON', reduce = regime === 'REDUCE', standDown = regime === 'STAND-DOWN' || regime == null;
 
   if (sellOn || reduce) {

@@ -4316,16 +4316,40 @@ app.post('/api/nifty/position/enter', (req, res) => {
 
 app.get('/api/nifty/position', async (req, res) => {
   if (!niftyOpenPosition) return res.json({ open: false, closed: niftyClosedPositions.slice(-5) });
-  let currentPrice = niftyOpenPosition.currentPrice;
+  /* T11 FAIL-CLOSED (2026-10-11, docs/228 §4). Until this date a failed LTP read (chain
+     error, strike missing, LTP 0) left `currentPrice` at the STORED price and the moving
+     stop was still updated against it — peak, trail lock and floor ratcheted on a number
+     nobody observed now — and the response said nothing. Now the stop is only moved on a
+     FRESH LTP (stamped priceAt); on a failed read nothing on the position moves and the
+     response carries stale:true, the age of the last good price and why. */
+  let currentPrice = niftyOpenPosition.currentPrice, fresh = false, ltpError = null;
   try {
     const spot = await getLiveNiftyPrice();
     const chain = await live.getNiftyOptionChain(spot);
     const row = chain.strikes.find(s => Number(s.strike) === Number(niftyOpenPosition.strike));
     if (row) {
       const ltp = niftyOpenPosition.type === 'CE' ? row.ce.ltp : row.pe.ltp;
-      if (ltp > 0) currentPrice = ltp;
-    }
-  } catch (e) { _noteCatch('nifty-position-ltp (stored price used)', e); }
+      if (ltp > 0) { currentPrice = ltp; fresh = true; } else ltpError = `no positive LTP for ${niftyOpenPosition.strike}${niftyOpenPosition.type}`;
+    } else ltpError = `strike ${niftyOpenPosition.strike} not in the chain`;
+  } catch (e) { _noteCatch('nifty-position-ltp (stop NOT moved, stale:true)', e); ltpError = String((e && e.message) || e).slice(0, 200); }
+  const nowMs = Date.now();
+  if (!fresh) {
+    const at = niftyOpenPosition.priceAt;
+    const atMs = at == null ? null : (typeof at === 'number' ? at : Date.parse(at));
+    const priceAgeMs = Number.isFinite(atMs) ? Math.max(0, nowMs - atMs) : null;
+    niftyOpenPosition.lastPriceError = ltpError;
+    const entryP = Number(niftyOpenPosition.entryPrice) || 0;
+    const m = entryP > 0 && Number(currentPrice) > 0 ? Number(currentPrice) / entryP : 0;
+    const session = getMarketSession();
+    return res.json({ open: true, position: niftyOpenPosition, currentPrice,
+      stale: true, priceAgeMs, lastGoodPriceAt: Number.isFinite(atMs) ? new Date(atMs).toISOString() : null,
+      staleReason: `live LTP read failed (${ltpError}) — the moving stop was NOT moved; price shown is the last stored one`,
+      mult: m.toFixed(3), pnlPct: ((m - 1) * 100).toFixed(1), status: 'PRICE_STALE',
+      target: +(entryP * (parseFloat(process.env.TARGET_PERCENT || 150) / 100 + 1)).toFixed(2),
+      trailStop: +(niftyOpenPosition.movingStop || 0).toFixed(2), trailLocked: !!niftyOpenPosition.trailLocked,
+      marketOpen: session.inMarketHours, marketStatus: session.status });
+  }
+  niftyOpenPosition.priceAt = nowMs; niftyOpenPosition.lastPriceError = null;
   const TRAIL_MULT = parseFloat(process.env.TRAIL_AFTER_MULTIPLE || 2);
   const TRAIL_LOCK = parseFloat(process.env.TRAIL_LOCK_PERCENT || 50) / 100;
   const TARGET_MULT = parseFloat(process.env.TARGET_PERCENT || 150) / 100 + 1;
@@ -4339,7 +4363,8 @@ app.get('/api/nifty/position', async (req, res) => {
     session
   });
   const target = niftyOpenPosition.entryPrice * TARGET_MULT;
-  res.json({ open: true, position: niftyOpenPosition, currentPrice, mult: mult.toFixed(3), pnlPct, status,
+  res.json({ open: true, position: niftyOpenPosition, currentPrice, stale: false, priceAgeMs: 0, lastGoodPriceAt: new Date(nowMs).toISOString(),
+    mult: mult.toFixed(3), pnlPct, status,
     target: +target.toFixed(2), trailStop: +(niftyOpenPosition.movingStop || 0).toFixed(2), trailLocked: !!niftyOpenPosition.trailLocked,
     marketOpen: session.inMarketHours, marketStatus: session.status });
 });
@@ -7462,8 +7487,20 @@ app.get('/api/signal/:inst(nifty|sensex)', async (req, res) => {
     const inst = req.params.inst.toUpperCase();
     const ms = await gatherMasterSignal(inst, { track: req.query.track !== '0' });
     const ch = ms._chain || {};
-    let isExpiry = false;
-    try { isExpiry = !!(gammaBlastEngine.status().detect || {})[inst]?.isExpiryToday; } catch (e) { _noteCatch('signal-plan-isExpiry (false used)', e); }
+    /* T11 FAIL-CLOSED (2026-10-11, docs/228 §5). Until this date a failed expiry check (the
+       detector threw, or had no row / no boolean for this instrument) became isExpiry=false:
+       a NORMAL-day plan. Now it is null = UNKNOWN, and buildPlan returns NO TRADE with
+       expiryStatus 'UNKNOWN'. Not "assume expiry": the only expiry rule in the plan is a
+       shorter hold, which is not protection against expiry-day gamma — refusing is. No
+       calendar fallback: the registry's weekday rule does not know holiday-shifted expiries. */
+    let isExpiry = null;
+    try {
+      const det = (gammaBlastEngine.status().detect || {})[inst];
+      /* the detector computes isExpiryToday as `expiry === today`, so with no expiry it says
+         false without knowing — an answer only counts when the row names its expiry */
+      if (det && det.expiry && typeof det.isExpiryToday === 'boolean') isExpiry = det.isExpiryToday;
+      else _noteCatch('signal-plan-isExpiry (no detector answer: plan UNKNOWN)', new Error(`detector has no expiry/isExpiryToday for ${inst}`));
+    } catch (e) { _noteCatch('signal-plan-isExpiry (failed: plan UNKNOWN)', e); }
     const plan = signalEngine.buildPlan(ms, {
       inst, spot: ch.spot, atm: ch.atm, strikes: ch.strikes, step: ch.step,
       lotSize: (PS_INSTS[inst] && PS_INSTS[inst].lot) || null, isExpiry,
@@ -11074,37 +11111,72 @@ async function _dailyCloses(inst, days = 22) {
     return [...byDay.entries()].sort((a, b) => a[0] - b[0]).map(e => e[1]);
   } catch (_) { return []; }
 }
+/* T11 FAIL-CLOSED (2026-10-11, docs/228 §2). Until this date a FAILED input scored on the
+   sell-friendly side: event-risk failure → eventRisk 0 → event score 100, VIX failure →
+   panic score 100, and IVP/VRP/PCR failures → mid scores (50/50/55). With every input
+   failing the raw score was 63 = SELL-ON. Now:
+     - VIX and event risk are the two RISK VETOES. If either could not be read, the
+       verdict is 'UNKNOWN' — not SELL-ON / REDUCE / STAND-DOWN — and every consumer
+       treats UNKNOWN as "no new selling entry" (trade-planner NO_TRADE, pop-seller
+       STAND_DOWN, agents condor gate fires only on SELL-ON). The vetoes score 0.
+     - IVP, VRP and PCR are favourability inputs. A failed one scores at its CAUTIOUS
+       end (0 / 0 / 30) and the verdict is the more cautious of the smoothed and the
+       raw verdict, so a smoothing window full of earlier good readings cannot carry
+       a SELL-ON across a data failure.
+     - The output carries failedInputs [{input, why}] and inputsOk.
+   An UNKNOWN reading is not pushed into the smoothing window. */
+const _REGIME_RANK = { 'STAND-DOWN': 0, REDUCE: 1, 'SELL-ON': 2 };
+const _regimeVerdictOf = (s) => (s >= 62 ? 'SELL-ON' : s >= 45 ? 'REDUCE' : 'STAND-DOWN');
 async function _computeRegime(inst) {
   const meta = getInstrumentMeta(inst);
+  const failedInputs = [];
+  const fail = (input, why) => failedInputs.push({ input, why: String(why).slice(0, 160) });
   let spot = 0, pcr = null;
   try { spot = await meta.priceGetter(); const chain = await meta.chainGetter(spot);
     let ceOI = 0, peOI = 0; for (const s of (chain.strikes || [])) { ceOI += Number(s.ce?.oi || 0); peOI += Number(s.pe?.oi || 0); }
-    if (ceOI > 0) pcr = +(peOI / ceOI).toFixed(2);
-  } catch (e) { _noteCatch('regime-spot-pcr (pcr null)', e); }
+    if (ceOI > 0) pcr = +(peOI / ceOI).toFixed(2); else fail('pcr', 'option chain has no CE open interest');
+  } catch (e) { _noteCatch('regime-spot-pcr (pcr failed: cautious score)', e); fail('pcr', (e && e.message) || e); }
   let vix = null, ivp = null;
-  try { const v = await eventEngine.getVix(); vix = Number(v.value) || null;
-    const hist = await eventEngine.getVixHistory(365); const r = volContext.ivRankPercentile(vix, hist); if (r.available) ivp = r.ivPercentile;
-  } catch (e) { _noteCatch('regime-vix-ivp (vix/ivp null)', e); }
+  try { const v = await eventEngine.getVix(); vix = Number(v && v.value) > 0 ? Number(v.value) : null;
+    if (vix == null) fail('vix', 'India VIX value missing or not positive');
+  } catch (e) { _noteCatch('regime-vix (vix failed: regime UNKNOWN)', e); fail('vix', (e && e.message) || e); }
+  if (vix != null) {
+    try { const hist = await eventEngine.getVixHistory(365); const r = volContext.ivRankPercentile(vix, hist);
+      if (r.available) ivp = r.ivPercentile; else fail('ivp', r.reason || 'IV percentile unavailable');
+    } catch (e) { _noteCatch('regime-ivp (ivp failed: cautious score)', e); fail('ivp', (e && e.message) || e); }
+  } else fail('ivp', 'no VIX to rank');
   const realized = _realizedVolFromCloses(await _dailyCloses(inst));
   const vrp = (vix != null && realized != null) ? +(vix - realized).toFixed(2) : null;   // implied − realized
-  let eventRisk = 0; try { eventRisk = Number((await eventEngine.eventRiskScore(5)).score) || 0; } catch (e) { _noteCatch('regime-event-risk (0 used)', e); }
+  if (vrp == null) fail('vrp', realized == null ? 'realized vol unavailable (fewer than 6 daily closes)' : 'no VIX');
+  let eventRisk = null;
+  try { const er = Number((await eventEngine.eventRiskScore(5)).score); if (Number.isFinite(er)) eventRisk = er; else fail('eventRisk', 'event-risk score not a number'); }
+  catch (e) { _noteCatch('regime-event-risk (failed: regime UNKNOWN)', e); fail('eventRisk', (e && e.message) || e); }
 
-  // component scores (0..100 sell-favourability)
-  const cIVP = ivp != null ? ivp : 50;                                   // high IVP = rich premium
-  const cVRP = vrp != null ? clamp01(50 + vrp * 8) : 50;                 // positive spread = sell-friendly
-  const cPCR = pcr != null ? (pcr < 0.7 ? 30 : pcr > 1.4 ? 55 : 70) : 55; // research: sell when PCR low-normal, stand down at extremes
-  const cEvent = eventRisk >= 70 ? 0 : eventRisk >= 50 ? 35 : 100;
-  const cPanic = vix != null && vix >= 22 ? 0 : vix != null && vix >= 18 ? 40 : 100;
+  // component scores (0..100 sell-favourability); a failed input scores on the CAUTIOUS side
+  const cIVP = ivp != null ? ivp : 0;                                    // high IVP = rich premium
+  const cVRP = vrp != null ? clamp01(50 + vrp * 8) : 0;                  // positive spread = sell-friendly
+  const cPCR = pcr != null ? (pcr < 0.7 ? 30 : pcr > 1.4 ? 55 : 70) : 30; // research: sell when PCR low-normal, stand down at extremes
+  const cEvent = eventRisk == null ? 0 : eventRisk >= 70 ? 0 : eventRisk >= 50 ? 35 : 100;
+  const cPanic = vix == null ? 0 : vix >= 22 ? 0 : vix >= 18 ? 40 : 100;
   const raw = Math.round(0.30 * cIVP + 0.28 * cVRP + 0.17 * cPCR + 0.15 * cEvent + 0.10 * cPanic);
-  // smooth (MA of last 5) to avoid whipsaw
-  const buf = (_regimeSmooth[inst] = (_regimeSmooth[inst] || [])); buf.push(raw); if (buf.length > 5) buf.shift();
-  const score = Math.round(buf.reduce((s, x) => s + x, 0) / buf.length);
-  const verdict = score >= 62 ? 'SELL-ON' : score >= 45 ? 'REDUCE' : 'STAND-DOWN';
+  const vetoFailed = failedInputs.some((f) => f.input === 'vix' || f.input === 'eventRisk');
+  // smooth (MA of last 5) to avoid whipsaw — an UNKNOWN reading is not averaged in
+  const buf = (_regimeSmooth[inst] = (_regimeSmooth[inst] || []));
+  if (!vetoFailed) { buf.push(raw); if (buf.length > 5) buf.shift(); }
+  const score = vetoFailed ? raw : Math.round(buf.reduce((s, x) => s + x, 0) / buf.length);
+  let verdict = _regimeVerdictOf(score);
+  if (failedInputs.length) {
+    const rawVerdict = _regimeVerdictOf(raw);
+    if (_REGIME_RANK[rawVerdict] < _REGIME_RANK[verdict]) verdict = rawVerdict;
+  }
+  if (vetoFailed) verdict = 'UNKNOWN';
   return {
     inst, verdict, score,
+    inputsOk: failedInputs.length === 0, failedInputs,
     components: { ivPercentile: ivp, vrp, ivImplied: vix, realizedVol: realized != null ? +realized.toFixed(1) : null, pcr, eventRisk },
     scores: { ivp: cIVP, vrp: Math.round(cVRP), pcr: cPCR, event: cEvent, panic: cPanic },
-    note: 'VRP regime: sell premium only when rich + implied>realized + calm. India VIX = market implied proxy. Educational.',
+    note: 'VRP regime: sell premium only when rich + implied>realized + calm. India VIX = market implied proxy. '
+      + 'UNKNOWN = VIX or event risk could not be read: no new selling entry. Educational.',
   };
 }
 const clamp01 = v => Math.max(0, Math.min(100, v));

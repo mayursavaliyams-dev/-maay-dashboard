@@ -207,6 +207,15 @@ function buildMarketProfile({ inst='NIFTY', spot, chainStrikes=[], atmIV=null, r
     minPoP = 100;
     sizeScale = 0;
     reasons.push('regime says stand down');
+  } else if (!['REDUCE', 'SELL-ON', 'SELL_ON'].includes(regimeVerdict)) {
+    /* T11 (docs/228 §2): an UNKNOWN regime (VIX or event risk unreadable, or no regime at
+       all) used to fall through to BALANCED_PREMIUM with allowSelling true. Not knowing the
+       regime is not permission to sell premium. */
+    profile = 'STAND_DOWN';
+    allowSelling = false;
+    minPoP = 100;
+    sizeScale = 0;
+    reasons.push('regime UNKNOWN — VIX or event risk could not be read; no new selling');
   } else if (regimeVerdict === 'REDUCE') {
     profile = 'REDUCED_PREMIUM';
     minPoP = Math.max(minPoP, 88);

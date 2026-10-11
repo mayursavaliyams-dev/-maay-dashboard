@@ -34,9 +34,19 @@ function buildPlan(verdict, ctx = {}) {
     net: verdict ? verdict.net : 0,
   };
 
+  /* T11 (2026-10-11, docs/228 §5): ctx.isExpiry is tri-state. true / false = the expiry check
+     answered; null = it was ASKED and could not answer (the server passes null on failure).
+     Unknown expiry status → NO TRADE, expiryStatus 'UNKNOWN'. undefined (a caller that never
+     asked, e.g. older tests) keeps the old normal-day behaviour. */
+  base.expiryStatus = ctx.isExpiry === null ? 'UNKNOWN' : ctx.isExpiry === true ? 'EXPIRY' : ctx.isExpiry === false ? 'NORMAL' : 'NOT_CHECKED';
+
   if (!verdict || verdict.decision === 'HOLD') {
     return { ...base, signal: 'NO TRADE', tradeable: false,
       reason: verdict && verdict.reason ? verdict.reason : `no edge (net ${base.net})` };
+  }
+  if (ctx.isExpiry === null) {
+    return { ...base, signal: 'NO TRADE', tradeable: false,
+      reason: 'expiry status UNKNOWN — the expiry check failed, so the day cannot be planned as a normal or an expiry day; no entry' };
   }
 
   const bullish = verdict.decision === 'BUY';
