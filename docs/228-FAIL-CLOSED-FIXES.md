@@ -284,3 +284,69 @@ count back to 35. Two failures are still open, and neither comes from T26:
 
 **Restart:** needed. `agents-engine.js` is loaded at boot, so the running bot keeps the old
 behaviour until S1's next allowed restart.
+
+## T32 — SENSEX `GET /api/position`: same stale-stop defect as §4 (2026-10-11 22:20, S1)
+
+**Evidence (Verified, stage-1 test).** `backups/loop-2215_2026-10-11/fail-closed-t32.characterization.test.js`
+ran on the unfixed code at 22:18 IST: 11 assertions passed (output in `t32-characterization-run.txt`).
+When the LTP read failed (`catch (_) { /* use last known */ }`), the route kept the stored price (400) and
+still called `updateAutomaticMovingStop`: the peak ratcheted 260 to 400, the locked floor rose above 180,
+and the response had no stale flag. A missing strike or an LTP of 0 behaved the same way.
+
+**Fix** (`server.js`, the route only): identical to §4. The stop moves only on a fresh LTP, which stamps
+`priceAt`. On a failed read nothing on the position moves except `lastPriceError`; the response carries
+`stale: true`, `priceAgeMs` (null when never priced), `lastGoodPriceAt`, `staleReason`,
+`status: 'PRICE_STALE'`. A fresh response carries `stale: false`. The catch is now counted
+(`_noteCatch('sensex-position-ltp ...')`), so `catch-triage.json` retires key `c3a7efc83def#0` (with a
+reason, not deleted) and `test/perf-debt-baseline.json` catches goes 322 to 321 (lower only).
+
+**Tests:** `test/fail-closed-t32.test.js` (new) 31 assertions; the stage-1 file now fails on the fixed
+code, as it should. fail-closed-t11 106, order-path-characterization 74, catch-triage PASS,
+perf-budget 47 (63/110/321).
+
+## T36 — who restarted the bot at 21:05 on 2026-10-11, and a boot-reason row on every start
+
+**Cause (Verified).** The owner's PC was shut down or restarted from the Windows Start menu six times
+between 20:16 and 20:57 IST. Windows System log, event 1074, every time: "StartMenuExperienceHost.exe has
+initiated the power off/restart of computer DP545 on behalf of user DP545\Admin", at 20:16:02, 20:21:06,
+20:28:54 (restart), 20:32:35 (restart), 20:35:48, 20:52:49 and 20:57:19. The last boot was 21:04:15
+(`LastBootUpTime`, Kernel-General 12), and the user logged on at 21:05:00 (Winlogon 7001).
+`start-bot.ps1` wrote `LAUNCH 2026-10-11 21:05:20` 20 s later and started all five components (none were
+running, consistent with a fresh boot). Each shutdown appears in `server.log` as
+`[shutdown] SIGHUP received`: Windows closes the console at logoff. The launches at 20:27, 20:30, 20:34,
+20:52 and 20:56 each follow a logon in the same way.
+
+**Which task (Estimated, high).** The only logon-triggered entry is `AntigravityBot-Server`
+(MSFT_TaskLogonTrigger, user DP545\Admin, runs `start-bot.bat`). The other candidates are ruled out:
+- `Antigravity-Bot-Auto-Start` is weekdays 08:50 (last run 2026-10-09).
+- The watchdog log has no entry after 20:19:20.
+- `data/bot-stopped-by-owner.flag` is absent.
+
+It is not Verified because the Task Scheduler Operational log is **disabled** on this PC
+(`IsEnabled: False`), and `LastRunTime` now shows 22:15:30, the S1 restart.
+
+Side note (Unknown): the 20:18:57 logon produced no LAUNCH. The watchdog saw no server at 20:19:20, and
+the PC was powered off again at 20:21.
+
+**Boot-reason record (new `boot-reasons.js`, mounted from one guarded block in `server.js`).**
+- **On every start**, `recordBoot()` appends one JSON line to `data/logs/boot-reasons.jsonl` with these fields:
+  - `at`, `bootId`, `pid`, `ppid`
+  - `parentName`, `grandparentName`: one async PowerShell CIM query, 5 s timeout, so boot is not slowed. On failure the names are null and `parentLookupError` is set.
+  - `startedBy`, `startedByBasis`: the env var `ANTIGRAVITY_STARTED_BY` if set. Otherwise an inference that names its basis, for example "grandparent WmiPrvSE.exe = start-bot.ps1 detached start" or "machine uptime 65 s → at-logon task (Estimated)". Unknown stays null.
+  - `machineUptimeSec`, `machineBootAt`
+  - `launcherBanner`: the last `LAUNCH` line of `launcher.log` and whether it is within 3 min.
+  - `lastExitHint`
+- **The append** is a single `appendFileSync` line, since `safe-write.js` has no append helper. A torn line is counted by the reader, never thrown.
+- **On a graceful shutdown**, `_gracefulShutdown` now writes `data/logs/last-shutdown.json` through
+  `safe-write.writeJsonSync`: `{at, signal, pid, bootId, uptimeSec}`. The next boot consumes it once:
+  - `lastExitHint.clean: true` plus the signal when the marker is there.
+  - `clean: false` when it is missing or already used. That means the previous run was killed (taskkill /F, crash, power loss).
+- **`GET /api/boot-reasons?limit=N`** (default 20, max 500) is read only and returns rows newest first, plus `total`, `invalidLines`, `current` and recent `errors`.
+- **Not done (T36 acceptance mentions it):** `/api/health` `lastBoot`. S2's T59 can read `/api/boot-reasons?limit=1` instead.
+
+**Tests:** `test/boot-reasons.test.js` (new) has 46 assertions: one row per boot, marker clean/consumed,
+lookup failure, inference rules, the launcher banner in IST, a torn line, the read-only API, and the
+server.js wiring. `repo-integrity` fails only because `boot-reasons.js` is untracked. It passes once the
+file is committed.
+
+**Restart:** needed for both T32 and T36. The first row is written at the next start.

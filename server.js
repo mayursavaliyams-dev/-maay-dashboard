@@ -4139,17 +4139,40 @@ app.post("/api/position/enter", (req, res) => {
 app.get("/api/position", async (req, res) => {
   if (!openPosition) return res.json({ open: false, closed: closedPositions.slice(-5) });
 
-  // Try to get current option price from Sensibull chain
-  let currentPrice = openPosition.currentPrice;
+  /* T32 FAIL-CLOSED (2026-10-11, docs/228 T32) — SENSEX twin of T11 item 4. A failed LTP read
+     (chain error, strike missing, LTP <= 0) used to keep the STORED price and still move the
+     stop against it, with no stale flag. Now the stop only moves on a FRESH LTP (stamped
+     priceAt); on a failed read nothing moves except lastPriceError, and the response is
+     stale:true / PRICE_STALE with the age of the last good price. */
+  let currentPrice = openPosition.currentPrice, fresh = false, ltpError = null;
   try {
     const spot = await getLivePrice();
     const chain = await getChainAroundATM(spot, null, 15);
     const row = chain.strikes.find(s => Number(s.strike) === Number(openPosition.strike));
     if (row) {
       const ltp = openPosition.type === 'CE' ? row.ce.ltp : row.pe.ltp;
-      if (ltp > 0) currentPrice = ltp;
-    }
-  } catch (_) { /* use last known */ }
+      if (ltp > 0) { currentPrice = ltp; fresh = true; } else ltpError = `no positive LTP for ${openPosition.strike}${openPosition.type}`;
+    } else ltpError = `strike ${openPosition.strike} not in the chain`;
+  } catch (e) { _noteCatch('sensex-position-ltp (stop NOT moved, stale:true)', e); ltpError = String((e && e.message) || e).slice(0, 200); }
+
+  const nowMs = Date.now();
+  if (!fresh) {
+    const at = openPosition.priceAt;
+    const atMs = at == null ? null : (typeof at === 'number' ? at : Date.parse(at));
+    const priceAgeMs = Number.isFinite(atMs) ? Math.max(0, nowMs - atMs) : null;
+    openPosition.lastPriceError = ltpError;
+    const entryP = Number(openPosition.entryPrice) || 0;
+    const m = entryP > 0 && Number(currentPrice) > 0 ? Number(currentPrice) / entryP : 0;
+    const ss = getMarketSession();
+    return res.json({ open: true, position: openPosition, currentPrice,
+      stale: true, priceAgeMs, lastGoodPriceAt: Number.isFinite(atMs) ? new Date(atMs).toISOString() : null,
+      staleReason: `live LTP read failed (${ltpError}) — the moving stop was NOT moved; price shown is the last stored one`,
+      mult: m.toFixed(3), pnlPct: ((m - 1) * 100).toFixed(1), status: 'PRICE_STALE',
+      target: +(entryP * TARGET_MULT).toFixed(2),
+      trailStop: +(openPosition.movingStop || 0).toFixed(2), trailLocked: !!openPosition.trailLocked,
+      marketOpen: ss.inMarketHours, marketStatus: ss.status });
+  }
+  openPosition.priceAt = nowMs; openPosition.lastPriceError = null;
 
   const session = getMarketSession();
   const { mult, pnlPct, status } = updateAutomaticMovingStop(openPosition, currentPrice, {
@@ -4164,6 +4187,7 @@ app.get("/api/position", async (req, res) => {
     open: true,
     position: openPosition,
     currentPrice,
+    stale: false, priceAgeMs: 0, lastGoodPriceAt: new Date(nowMs).toISOString(),
     mult: mult.toFixed(3),
     pnlPct,
     status,
@@ -14905,6 +14929,10 @@ catch (e) { console.error('[autochart] mount failed:', e.message); }
 try { require('./outlook.mount.js').mount(app); console.log('[outlook] mounted — /api/outlook/*'); }
 catch (e) { console.error('[outlook] mount failed:', e.message); }
 /* <<< outlook mount <<< */
+/* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
+try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
+catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:', e.message); }
+/* <<< boot-reasons <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
@@ -14986,6 +15014,8 @@ function _gracefulShutdown(sig) {
   } catch (e) {
     console.warn('[shutdown] flush error:', e.message);
   }
+  // T36: clean-shutdown marker, read by the NEXT boot's boot-reasons row (lastExitHint). Never throws.
+  try { require('./boot-reasons.js').markCleanShutdown(sig); } catch (e) { console.warn('[shutdown] boot-reasons marker failed:', e.message); }
   // Give Redis a brief moment to flush, then exit.
   setTimeout(() => process.exit(0), 400);
 }

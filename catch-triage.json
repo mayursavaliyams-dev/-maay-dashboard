@@ -30,7 +30,6 @@
           "ca32f1766efb#0",
           "015e7f7e598b#0",
           "002d39d6bf76#0",
-          "c3a7efc83def#0",
           "0734416e0eec#0",
           "0ad129c6b125#0",
           "039dbb3a948a#0"
@@ -190,6 +189,12 @@
     }
   },
   "retired": [
+    {
+      "key": "c3a7efc83def#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-11",
+      "reason": "T32 (docs/228 T32): SENSEX GET /api/position `} catch (_) { /* use last known */ }` was NOT a safe cached fallback — the stop was moved against the stored price. It is now a logged catch (_noteCatch 'sensex-position-ltp') and the route returns stale:true / PRICE_STALE without moving the stop. Kept here, not deleted."
+    },
     {
       "key": "1c910c7e084e#0",
       "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
