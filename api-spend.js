@@ -33,8 +33,8 @@ const daysInMonth = (ym) => { const [y, m] = ym.split('-').map(Number); return n
 const r2 = (x) => Math.round(x * 100) / 100;
 
 function loadPrices(file) {
-  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (!(Number(j.usdInr) > 0) || !j.models || typeof j.models !== 'object') throw new Error('api-prices.json: usdInr and models are required');
+  const j = require('./safe-write').readJsonSync(file);
+  if (!j || !(Number(j.usdInr) > 0) || !j.models || typeof j.models !== 'object') throw new Error('api-prices.json: usdInr and models are required');
   return j;
 }
 
