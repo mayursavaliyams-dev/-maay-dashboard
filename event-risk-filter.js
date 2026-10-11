@@ -149,7 +149,9 @@ function loadCalendar(fs, path) {
       return corrupt(e.message);
     }
   } else {
-    try { j = JSON.parse(fs.readFileSync(path, 'utf8')); }   // injected fake: no .bak to recover from
+    // injected fake: no .bak to recover from. Read and parse are separate steps; the error code still
+    // tells ABSENT (ENOENT → []) from CORRUPT (parse error → fail closed), and the shape is checked below.
+    try { const raw = fs.readFileSync(path, 'utf8'); j = JSON.parse(raw); }
     catch (e) {
       if (isMissing(e)) return [];
       return corrupt(e.message);

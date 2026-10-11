@@ -680,7 +680,7 @@ class AfternoonEngine {
 
     // Notify an optional listener (none is attached today)
     if (this.onTradeEvent) {
-      try { this.onTradeEvent('ENTRY', pos); } catch (_) {}
+      try { this.onTradeEvent('ENTRY', pos); } catch (e) { console.warn(`[${this.instrumentName}-AFT] onTradeEvent(ENTRY) listener failed (entry already recorded): ${(e && e.message) || e}`); }
     }
   }
 
@@ -914,7 +914,7 @@ class AfternoonEngine {
 
     // Notify an optional listener (none is attached today)
     if (this.onTradeEvent) {
-      try { this.onTradeEvent('EXIT', closed); } catch (_) {}
+      try { this.onTradeEvent('EXIT', closed); } catch (e) { console.warn(`[${this.instrumentName}-AFT] onTradeEvent(EXIT) listener failed (exit already recorded): ${(e && e.message) || e}`); }
     }
   }
 

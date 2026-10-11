@@ -31,7 +31,6 @@
           "015e7f7e598b#0",
           "002d39d6bf76#0",
           "c3a7efc83def#0",
-          "c146211b3718#0",
           "0734416e0eec#0",
           "0ad129c6b125#0",
           "039dbb3a948a#0"
@@ -45,11 +44,8 @@
           "30d33c3e49f4#0",
           "1b431205cc69#0",
           "192390dce322#0",
-          "80ac60410a6c#0",
-          "a0c0480ac12d#0",
           "ebee0c92d876#0",
           "ca77d9bbed70#0",
-          "761b7ded43f0#0",
           "36bcdc5e6516#0",
           "64627f70ff15#0",
           "8f5d7fdfbbc8#0",
@@ -69,11 +65,11 @@
           "c146211b3718#1",
           "ee1876a3cf5b#0",
           "bfae92a36049#0",
-          "c146211b3718#2",
           "8b2c18c01559#0",
           "8b2c18c01559#1",
           "769f79f2487a#0",
-          "d7d8973996cd#0"
+          "d7d8973996cd#0",
+          "c146211b3718#0"
         ]
       },
       "crashGuardOwnLog": {
@@ -121,9 +117,6 @@
           "afb787ee76d8#0",
           "4d321b57389d#0",
           "bd674fce85be#0",
-          "fa9af32b03f0#0",
-          "423478b4b3db#0",
-          "69c90b313a28#0",
           "0c3ae623948d#0",
           "825502b87a4d#0",
           "825502b87a4d#1"
@@ -154,7 +147,6 @@
           "faa6b966e009#0",
           "f5b4c22c3794#0",
           "b67395f3afe9#0",
-          "4fa2e0c7d8c9#0",
           "2059cea37161#0",
           "fcaeea565733#0",
           "675e0b0c9b4b#0",
@@ -347,6 +339,60 @@
       "was": "LOGGED/fallbackMountSilentlyAbsent",
       "retiredOn": "2026-10-10",
       "reason": "FIXED — no longer silent: option-system fallback mount -> console.error naming the absent route"
+    },
+    {
+      "key": "80ac60410a6c#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): /api/signal/:inst isExpiry read (still false on failure) -> _noteCatch(signal-plan-isExpiry (false used))"
+    },
+    {
+      "key": "a0c0480ac12d#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): payoffDteDays expiry read (still 3 days on failure) -> _noteCatch(payoff-dte (3d used))"
+    },
+    {
+      "key": "761b7ded43f0#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): signal-paper tick per-inst catch (inst still skipped this tick) -> _noteCatch(signal-paper-tick:<inst>)"
+    },
+    {
+      "key": "fa9af32b03f0#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): _computeRegime spot/PCR (pcr still null on failure) -> _noteCatch(regime-spot-pcr (pcr null))"
+    },
+    {
+      "key": "423478b4b3db#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): _computeRegime VIX/IVP (still null on failure) -> _noteCatch(regime-vix-ivp (vix/ivp null))"
+    },
+    {
+      "key": "69c90b313a28#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): _computeRegime eventRiskScore (still 0 on failure) -> _noteCatch(regime-event-risk (0 used))"
+    },
+    {
+      "key": "4fa2e0c7d8c9#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): VRP monitor history load is now safe-write readJsonSync (missing file -> empty monitor, as before; corrupt file -> .bak recovery if one exists, else _noteCatch(vrp-monitor-load (history starts empty)) and an empty monitor, as before)"
+    },
+    {
+      "key": "c146211b3718#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-11",
+      "reason": "FIXED — no longer silent (PERF-DEBT batch 1): /api/nifty/position live LTP refresh (still uses the stored price on failure) -> _noteCatch(nifty-position-ltp (stored price used)). ORDINAL SHIFT: the key c146211b3718#0 now names the identical catch that was #1 (the derivedDataWithDocumentedFallback site), so #0 moved into that group; see the #2 entry below."
+    },
+    {
+      "key": "c146211b3718#2",
+      "was": "EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback",
+      "retiredOn": "2026-10-11",
+      "reason": "ORDINAL SHIFT, not a code change: the catch this key named is unchanged and is now c146211b3718#1 (same group), because the #0 sibling (/api/nifty/position) stopped being silent on 2026-10-11."
     }
   ],
   "_retiredReadme": "Keys that no longer match a silent catch. Never deleted: each says what happened to the catch it described (FIXED = now logs; DRIFT = code changed). scripts/catch-triage.js reads only `categories`."

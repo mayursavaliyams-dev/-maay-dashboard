@@ -4325,7 +4325,7 @@ app.get('/api/nifty/position', async (req, res) => {
       const ltp = niftyOpenPosition.type === 'CE' ? row.ce.ltp : row.pe.ltp;
       if (ltp > 0) currentPrice = ltp;
     }
-  } catch (_) {}
+  } catch (e) { _noteCatch('nifty-position-ltp (stored price used)', e); }
   const TRAIL_MULT = parseFloat(process.env.TRAIL_AFTER_MULTIPLE || 2);
   const TRAIL_LOCK = parseFloat(process.env.TRAIL_LOCK_PERCENT || 50) / 100;
   const TARGET_MULT = parseFloat(process.env.TARGET_PERCENT || 150) / 100 + 1;
@@ -7463,7 +7463,7 @@ app.get('/api/signal/:inst(nifty|sensex)', async (req, res) => {
     const ms = await gatherMasterSignal(inst, { track: req.query.track !== '0' });
     const ch = ms._chain || {};
     let isExpiry = false;
-    try { isExpiry = !!(gammaBlastEngine.status().detect || {})[inst]?.isExpiryToday; } catch (_) {}
+    try { isExpiry = !!(gammaBlastEngine.status().detect || {})[inst]?.isExpiryToday; } catch (e) { _noteCatch('signal-plan-isExpiry (false used)', e); }
     const plan = signalEngine.buildPlan(ms, {
       inst, spot: ch.spot, atm: ch.atm, strikes: ch.strikes, step: ch.step,
       lotSize: (PS_INSTS[inst] && PS_INSTS[inst].lot) || null, isExpiry,
@@ -7483,7 +7483,7 @@ function payoffDteDays(inst) {
   try {
     const exp = (gammaBlastEngine.status().detect || {})[inst]?.expiry;
     if (exp) return Math.max(0.5, (Date.parse(exp + 'T15:30:00+05:30') - Date.now()) / 86400000);
-  } catch (_) {}
+  } catch (e) { _noteCatch('payoff-dte (3d used)', e); }
   return 3;
 }
 
@@ -11080,14 +11080,14 @@ async function _computeRegime(inst) {
   try { spot = await meta.priceGetter(); const chain = await meta.chainGetter(spot);
     let ceOI = 0, peOI = 0; for (const s of (chain.strikes || [])) { ceOI += Number(s.ce?.oi || 0); peOI += Number(s.pe?.oi || 0); }
     if (ceOI > 0) pcr = +(peOI / ceOI).toFixed(2);
-  } catch (_) {}
+  } catch (e) { _noteCatch('regime-spot-pcr (pcr null)', e); }
   let vix = null, ivp = null;
   try { const v = await eventEngine.getVix(); vix = Number(v.value) || null;
     const hist = await eventEngine.getVixHistory(365); const r = volContext.ivRankPercentile(vix, hist); if (r.available) ivp = r.ivPercentile;
-  } catch (_) {}
+  } catch (e) { _noteCatch('regime-vix-ivp (vix/ivp null)', e); }
   const realized = _realizedVolFromCloses(await _dailyCloses(inst));
   const vrp = (vix != null && realized != null) ? +(vix - realized).toFixed(2) : null;   // implied − realized
-  let eventRisk = 0; try { eventRisk = Number((await eventEngine.eventRiskScore(5)).score) || 0; } catch (_) {}
+  let eventRisk = 0; try { eventRisk = Number((await eventEngine.eventRiskScore(5)).score) || 0; } catch (e) { _noteCatch('regime-event-risk (0 used)', e); }
 
   // component scores (0..100 sell-favourability)
   const cIVP = ivp != null ? ivp : 50;                                   // high IVP = rich premium
@@ -11154,7 +11154,12 @@ function _eventFilterFor(ctx) {
 const { VRPMonitor } = require('./vrp-monitor');
 const _VRP_PATH = _sigPath.join(__dirname, 'data', 'vrp-monitor.json');
 const vrpMonitor = new VRPMonitor({ window: 40, costDrag: Number(process.env.VRP_COST_DRAG) || 1.5 });
-try { vrpMonitor.load(JSON.parse(_sigFs.readFileSync(_VRP_PATH, 'utf8'))); } catch (_) {}
+try {
+  vrpMonitor.load(require('./safe-write.js').readJsonSync(_VRP_PATH, {
+    fallback: null,
+    onRecover: (why, bak) => console.warn(`[vrp-monitor] ${_VRP_PATH} was corrupt (${why}); recovered from ${bak}`),
+  }));
+} catch (e) { _noteCatch('vrp-monitor-load (history starts empty)', e); }
 const _vrpLastRecord = {};
 function _recordVRP(ctx) {
   const c = ctx.regime && ctx.regime.components;
@@ -11228,7 +11233,7 @@ async function signalPaperTick() {
             if (pos) console.log(`[signal-paper] OPEN ${inst} ${pos.structure} [${pos.legs.map(l => l.strike + l.type).join('/')}] net ${pos.entryNet} × ${pos.lots} lot${ef.verdict === 'REDUCE' ? ' (event REDUCE ½)' : ''}`);
           }
         }
-      } catch (e) { /* skip this inst this tick */ }
+      } catch (e) { _noteCatch('signal-paper-tick:' + inst, e); /* skip this inst this tick */ }
     }
     const closed = signalPaperEngine.step(i => quoteByInst[i], i => dteByInst[i], i => regimeByInst[i], now);
     for (const o of closed) {

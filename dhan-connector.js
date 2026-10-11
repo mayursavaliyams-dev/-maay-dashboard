@@ -40,6 +40,24 @@ const DATA_GAP_MS = () => Number(process.env.DHAN_DATA_MIN_GAP_MS || 220);
 const num = (x) => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
 const istDay = (ms = Date.now()) => new Date(ms + 330 * 60000).toISOString().slice(0, 10);
 
+/* LOGGED CATCH (PERF-DEBT batch 1, 2026-10-11). A catch that used to swallow silently
+   calls this instead: it COUNTS per tag and logs the first failure, then at most one
+   line per tag per 10 minutes with the running count — quote polling is a hot path and
+   must not flood the log. It changes nothing the caller decides: every site keeps its
+   old fallback. Counts are readable as noteCatch.counts (and per-connector in _stats). */
+function noteCatch(tag, err) {
+  const m = noteCatch.counts || (noteCatch.counts = Object.create(null));
+  const r = m[tag] || (m[tag] = { count: 0, lastLogAt: 0, lastAt: null, lastError: null });
+  r.count++;
+  r.lastAt = new Date().toISOString();
+  r.lastError = String((err && err.message) || err).slice(0, 200);
+  const now = Date.now();
+  if (r.count === 1 || now - r.lastLogAt >= 10 * 60 * 1000) {
+    r.lastLogAt = now;
+    console.warn(`[dhan] caught ${tag}: ${r.lastError} (x${r.count})`);
+  }
+}
+
 /** Verified against Dhan's scrip master on 2026-09-24. */
 const INDEX = {
   NIFTY:      { id: 13,  exch: 'NSE', quoteSeg: 'IDX_I', chainSeg: 'IDX_I' },
@@ -125,7 +143,7 @@ class DhanConnector {
       body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS()),
     });
     const text = await r.text();
-    let json = null; try { json = JSON.parse(text); } catch (_) { /* surfaced by the caller */ }
+    let json = null, parseErr = null; try { json = JSON.parse(text); } catch (e) { parseErr = e; }
     if (r.status < 200 || r.status >= 300) {
       const why = (json && (json.errorMessage || json.message)) || String(text).slice(0, 160);
       const e = new Error(`Dhan ${pathname} ${r.status}: ${why}`);
@@ -135,7 +153,15 @@ class DhanConnector {
       this._stats.failed++; this._stats.lastError = e.message;
       throw e;
     }
+    if (parseErr) this._noteNonJson('POST', pathname, r.status, text, parseErr);
     return json;
+  }
+
+  /** a 2xx answer whose body is not JSON: the caller still gets null (unchanged), but it is counted and logged */
+  _noteNonJson(method, pathname, status, text, err) {
+    this._stats.nonJsonBody = (this._stats.nonJsonBody || 0) + 1;
+    this._stats.lastNonJson = `${method} ${pathname} ${status}: ${String(text).slice(0, 80)}`;
+    noteCatch(`non-json-2xx ${method} ${pathname}`, err);
   }
 
   async _get(pathname) {
@@ -145,13 +171,14 @@ class DhanConnector {
       signal: AbortSignal.timeout(TIMEOUT_MS()),
     });
     const text = await r.text();
-    let json = null; try { json = JSON.parse(text); } catch (_) { /* surfaced below */ }
+    let json = null, parseErr = null; try { json = JSON.parse(text); } catch (e) { parseErr = e; }
     if (r.status < 200 || r.status >= 300) {
       const e = new Error(`Dhan ${pathname} ${r.status}: ${(json && (json.errorMessage || json.message)) || String(text).slice(0, 140)}`);
       e.code = 'DHAN_HTTP';
       this._stats.failed++; this._stats.lastError = e.message;
       throw e;
     }
+    if (parseErr) this._noteNonJson('GET', pathname, r.status, text, parseErr);
     return json;
   }
 
@@ -215,7 +242,7 @@ class DhanConnector {
     if (oneMin && this._dataLaneRefusing()) {
       const up = (await this._upstoxCandles(body)) || (await this._fivepaisaCandles(body)); if (up) return up;
       /* Upstox could not answer either: no point joining a long queue Dhan keeps refusing */
-      let q = 0; try { q = rate.stats().data.queued || 0; } catch (_) {}
+      let q = 0; try { q = rate.stats().data.queued || 0; } catch (e) { noteCatch('rate-stats-queued (q stays 0)', e); }
       if (q >= 5) { this._stats.candleFailed = (this._stats.candleFailed || 0) + 1; this._stats.lastCandleNote = `${body.securityId || '?'}: Dhan refusing and Upstox could not answer`; return empty; }
     }
     try {
@@ -593,7 +620,7 @@ class DhanConnector {
     if (upFeed && rest.length) {
       try { upFeed.want(seg, ids); const r2 = upFeed.take(seg, rest); if (Object.keys(r2.out).length) { Object.assign(fromFeed, r2.out); rest = r2.need; this._stats.quoteFromUpstox = (this._stats.quoteFromUpstox || 0) + 1; } }
       catch (e) { this._stats.upstoxFeedError = e.message; }
-    } else if (upFeed) { try { upFeed.want(seg, ids); } catch (_) {} }
+    } else if (upFeed) { try { upFeed.want(seg, ids); } catch (e) { this._stats.upstoxFeedError = e.message; noteCatch('upstox-feed-want', e); } }
     /* 30-09: the THIRD live feed — 5paisa (only when the owner set it up in .env), capped at 200
        scrips, so it streams only what Dhan and Upstox had no price for */
     if (rest.length) {

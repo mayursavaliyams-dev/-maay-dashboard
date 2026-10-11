@@ -123,7 +123,13 @@ t('the persisted-state group exists and is LOGGED, not EXPECTED-OPTIONAL', () =>
      trade counter resetting on restart. */
   const g = sidecar.categories.LOGGED && sidecar.categories.LOGGED.persistedStateSilentlyReverts;
   assert.ok(g, 'the persisted-state group is gone — it is the reason the triage was worth doing');
-  assert.ok(g.keys.length >= 8, `only ${g.keys.length} entries in it`);
+  /* 2026-10-11 (PERF-DEBT batch 1): fixing one of these is the POINT of the group, so a fixed
+     member leaves `keys` — but only into `retired` as FIXED, never silently. The floor of 8 counts
+     both: still-silent members plus the ones retired as FIXED from this group. */
+  const fixedHere = (sidecar.retired || []).filter((r) =>
+    r.was === 'LOGGED/persistedStateSilentlyReverts' && /^FIXED/.test(r.reason || '')).length;
+  assert.ok(g.keys.length + fixedHere >= 8,
+    `only ${g.keys.length} entries in it (+${fixedHere} retired as FIXED) — a member may leave only as FIXED in retired[]`);
   assert.match(g.why, /reverts|silently/i);
 });
 

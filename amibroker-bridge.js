@@ -154,14 +154,18 @@ class AmiBrokerBridge {
       if (!fs.existsSync(file)) return [];
       const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean);
       const signals = [];
+      let badLines = 0, firstBad = null;
       for (const line of lines) {
         try {
           const item = JSON.parse(line);
           if (item && typeof item === 'object') signals.push(item);
-        } catch (_) {
-          // Ignore partial/corrupt lines so one bad write never breaks the panel.
+        } catch (e) {
+          // Skip partial/corrupt lines so one bad write never breaks the panel — but count and name them.
+          badLines++;
+          if (!firstBad) firstBad = e.message;
         }
       }
+      if (badLines) console.warn(`[amibroker] signal store ${date}: skipped ${badLines} unparseable line(s) of ${lines.length} (first: ${firstBad})`);
       return signals;
     } catch (err) {
       console.warn(`[amibroker] signal store read failed: ${err.message}`);

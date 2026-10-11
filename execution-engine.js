@@ -481,7 +481,12 @@ class ExecutionEngine {
               return;
             }
           }
-        } catch (_) { /* trend gate must never crash entries */ }
+        } catch (e) {
+          /* trend gate must never crash entries (unchanged: the entry still proceeds, i.e. the gate
+             fails OPEN) — but a gate that could not run is now counted and said, not silent */
+          this._trendGateErrors = (this._trendGateErrors || 0) + 1;
+          console.warn(`[${this.instrumentName}] trend gate failed — ${signal} entry NOT gated (x${this._trendGateErrors}): ${(e && e.message) || e}`);
+        }
       }
       await this._enter(signal);
     }
