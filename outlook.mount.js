@@ -32,6 +32,9 @@ const O = require('./outlook.js');
 const CHANNEL = 'outlook';
 const INFO = O.INFO;
 const read = (f) => { try { return require('./safe-write').readJsonSync(f, { fallback: null }); } catch (e) { return { ok: false, error: 'CORRUPT', detail: e.message }; } };
+/* logged catch: counted, first + at most one line per tag per 10 min (perf-debt ratchet: no silent catch) */
+const _caught = new Map();
+function noteCatch(tag, e) { const c = _caught.get(tag) || { n: 0, last: 0 }; c.n++; const now = Date.now(); if (now - c.last > 600000) { c.last = now; console.warn('[outlook] caught ' + tag + ': ' + (e && e.message ? e.message : e) + ' (x' + c.n + ')'); } _caught.set(tag, c); }
 const istDay = (t = Date.now()) => new Date(t + 330 * 60e3).toISOString().slice(0, 10);
 
 function summaryOf(o) {
@@ -57,7 +60,7 @@ function makeFeed(dir, opts = {}) {
     const first = lastId === null; lastId = s.id;
     if (first && !opts.pushFirst) return false;                 // the state at start is sent in hello, not as an update
     const msg = { type: 'update', at: Date.now(), ...s };
-    for (const fn of subs) { try { fn(msg); } catch (_) {} }
+    for (const fn of subs) { try { fn(msg); } catch (e) { noteCatch('ws-1', e); } }
     return true;
   };
   check();
@@ -87,28 +90,28 @@ function attach(server, feed, opts = {}) {
   const onUpgrade = (req, socket, head) => {
     let p; try { p = new URL(req.url, 'http://x').pathname; } catch (_) { p = null; }
     if (p !== c.path) {
-      if (server.listenerCount('upgrade') === 1) { try { socket.write('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); } catch (_) {} socket.destroy(); }
+      if (server.listenerCount('upgrade') === 1) { try { socket.write('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n'); } catch (e) { noteCatch('ws-2', e); } socket.destroy(); }
       return;
     }
-    if (wss.clients.size >= c.maxClients) { try { socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); } catch (_) {} socket.destroy(); return; }
+    if (wss.clients.size >= c.maxClients) { try { socket.write('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'); } catch (e) { noteCatch('ws-3', e); } socket.destroy(); return; }
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   };
   server.on('upgrade', onUpgrade);
   if (feed.start) feed.start(c.pollSec);
   wss.on('connection', (ws) => {
-    const send = (m) => { if (ws.readyState === 1) { try { ws.send(frame(m)); } catch (_) {} } };
+    const send = (m) => { if (ws.readyState === 1) { try { ws.send(frame(m)); } catch (e) { noteCatch('ws-4', e); } } };
     send({ type: 'hello', at: Date.now(), transport: 'ws', heartbeatSec: c.heartbeatSec, latest: feed.latest ? feed.latest() : null });
     const unsub = feed.subscribe(send);
     let alive = true;
     ws.on('pong', () => { alive = true; });
-    const hb = setInterval(() => { if (!alive) { try { ws.terminate(); } catch (_) {} return; } alive = false; try { ws.ping(); } catch (_) {} }, c.heartbeatSec * 1000);
+    const hb = setInterval(() => { if (!alive) { try { ws.terminate(); } catch (e) { noteCatch('ws-5', e); } return; } alive = false; try { ws.ping(); } catch (e) { noteCatch('ws-6', e); } }, c.heartbeatSec * 1000);
     if (hb.unref) hb.unref();
     const done = () => { unsub(); clearInterval(hb); };
     ws.on('close', done); ws.on('error', done);
     ws.on('message', () => { /* server → client only */ });
   });
   return { attached: true, path: c.path, reason: null, clients: () => wss.clients.size,
-           close: () => { server.removeListener('upgrade', onUpgrade); if (feed.stop) feed.stop(); for (const ws of wss.clients) { try { ws.terminate(); } catch (_) {} } try { wss.close(); } catch (_) {} } };
+           close: () => { server.removeListener('upgrade', onUpgrade); if (feed.stop) feed.stop(); for (const ws of wss.clients) { try { ws.terminate(); } catch (e) { noteCatch('ws-7', e); } } try { wss.close(); } catch (e) { noteCatch('ws-8', e); } } };
 }
 
 let _last = null;
@@ -137,7 +140,7 @@ function mount(app, deps = {}) {
     const days = req.query.days === undefined ? 10 : Number(req.query.days);
     if (!Number.isInteger(days) || days < 1 || days > 60) return j(res, { ok: false, error: 'days=1..60 (default 10)' }, 400);
     const from = new Date(clock() + 330 * 60e3 - days * 86400e3).toISOString().slice(0, 10);
-    let files = []; try { files = fs.readdirSync(path.join(dir, 'published')).filter((f) => /^\d{4}-\d{2}-\d{2}_.+\.json$/.test(f) && f.slice(0, 10) >= from); } catch (_) {}
+    let files = []; try { files = fs.readdirSync(path.join(dir, 'published')).filter((f) => /^\d{4}-\d{2}-\d{2}_.+\.json$/.test(f) && f.slice(0, 10) >= from); } catch (e) { noteCatch('ws-9', e); }
     const rows = files.sort().reverse().map((f) => { const o = read(path.join(dir, 'published', f)); const s = summaryOf(o); return s ? { ...s, job: o.job, plain: o.headline.plain } : { id: f, error: 'UNREADABLE' }; });
     const acc = new Map(O.readAccuracy(dir).map((r) => [r.id, r.actual]));
     j(res, { ok: true, days, from, count: rows.length, rows: rows.map((r) => ({ ...r, actual: acc.get(r.id) || null })) });

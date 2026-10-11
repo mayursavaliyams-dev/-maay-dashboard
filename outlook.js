@@ -47,6 +47,9 @@ const fs = require('fs');
 const path = require('path');
 const { dataDir } = require('./data-paths');
 const safe = require('./safe-write');
+/* logged catch: counted, first + at most one line per tag per 10 min (perf-debt ratchet: no silent catch) */
+const _caught = new Map();
+function noteCatch(tag, e) { const c = _caught.get(tag) || { n: 0, last: 0 }; c.n++; const now = Date.now(); if (now - c.last > 600000) { c.last = now; console.warn('[outlook] caught ' + tag + ': ' + (e && e.message ? e.message : e) + ' (x' + c.n + ')'); } _caught.set(tag, c); }
 
 const ROOT = __dirname;
 const CFG_FILE = path.join(ROOT, 'config', 'outlook.json');
@@ -106,7 +109,7 @@ const EDITIONS = Object.freeze({
 });
 
 function loadConfig(file = CFG_FILE) {
-  const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const j = safe.readJsonSync(file);
   for (const k of ['model', 'fetch', 'ws']) if (!j[k]) throw new Error(`config/outlook.json has no "${k}" block`);
   return j;
 }
@@ -392,10 +395,10 @@ const SECTOR_RULES = Object.freeze([
 /** F&O symbols (config/ema-cross-watchlist.json) + sector/industry (market-data/india_stock_master.json) */
 function loadUniverse(root = ROOT) {
   const out = { symbols: [], master: new Map(), notes: [] };
-  try { const w = JSON.parse(fs.readFileSync(path.join(root, 'config', 'ema-cross-watchlist.json'), 'utf8')); out.symbols = [...new Set(w.lists.flatMap((l) => l.stocks.map((s) => s.symbol)))]; out.listFor = w.expiry || null; }
+  try { const w = safe.readJsonSync(path.join(root, 'config', 'ema-cross-watchlist.json')); out.symbols = [...new Set(w.lists.flatMap((l) => l.stocks.map((s) => s.symbol)))]; out.listFor = w.expiry || null; }
   catch (e) { out.notes.push('F&O list unreadable: ' + e.message); }
   try {
-    const rows = JSON.parse(fs.readFileSync(path.join(root, 'market-data', 'india_stock_master.json'), 'utf8'));
+    const rows = safe.readJsonSync(path.join(root, 'market-data', 'india_stock_master.json'));
     for (const r of Array.isArray(rows) ? rows : []) if (r && r.nse_symbol) out.master.set(String(r.nse_symbol).toUpperCase(), { sector: r.sector || null, industry: r.industry || null });
   } catch (e) { out.notes.push('stock master unreadable: ' + e.message); }
   return out;
@@ -578,7 +581,7 @@ function niftyContext(bars, P, sym) {
 }
 function readFiiDii(file) {
   try {
-    const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const j = safe.readJsonSync(file);
     const rows = Array.isArray(j) ? j : [];
     if (!rows.length) return { value: null, reason: 'data/fii-dii.json is empty — the bot has no FII/DII feed; rows arrive only by a manual POST /api/fii-dii' };
     const last = rows[0];
@@ -591,7 +594,7 @@ function readFiiDii(file) {
 const accFile = (dir) => path.join(dir, 'accuracy.jsonl');
 function readAccuracy(dir) {
   let txt = ''; try { txt = fs.readFileSync(accFile(dir), 'utf8'); } catch (_) { return []; }
-  const out = []; for (const line of txt.split(/\r?\n/)) { if (!line.trim()) continue; try { out.push(JSON.parse(line)); } catch (_) { /* a torn line is skipped, not invented */ } }
+  const out = []; for (const line of txt.split(/\r?\n/)) { if (!line.trim()) continue; try { out.push(JSON.parse(line)); } catch (e) { noteCatch('jsonl-torn-line', e); /* a torn line is skipped, not invented */ } }
   return out;
 }
 function writeAccuracy(dir, recs) { safe.writeFileAtomicSync(accFile(dir), recs.map((r) => JSON.stringify(r)).join('\n') + (recs.length ? '\n' : '')); }
@@ -654,7 +657,7 @@ async function runJob(job, o = {}) {
   const cal = o.cal || calendar();
   const log = o.log || ((m) => console.log(`[outlook] ${m}`));
   fs.mkdirSync(dir, { recursive: true });
-  const runLog = (row) => { try { fs.appendFileSync(path.join(dir, 'runs.jsonl'), JSON.stringify({ at: new Date(now).toISOString(), job, ...row }) + '\n'); } catch (_) {} };
+  const runLog = (row) => { try { fs.appendFileSync(path.join(dir, 'runs.jsonl'), JSON.stringify({ at: new Date(now).toISOString(), job, ...row }) + '\n'); } catch (e) { noteCatch('core-1', e); } };
   const today = istDay(now);
 
   if (job === 'measure') {
@@ -691,7 +694,7 @@ async function runJob(job, o = {}) {
   const { T, P, holidayListed } = targetOf(now, cal);
   const fetched = o.noNet ? loadAllCached(dir) : await refreshAll({ dir, cfg, chart: o.chart, now, log });
   const nb = await getNifty(fetched);
-  let measurement = null; try { measurement = safe.readJsonSync(path.join(dir, 'measurement.json'), { fallback: null }); } catch (_) {}
+  let measurement = null; try { measurement = safe.readJsonSync(path.join(dir, 'measurement.json'), { fallback: null }); } catch (e) { noteCatch('core-2', e); }
   const bnDisk = o.bankBars ? { bars: o.bankBars } : await niftyBarsFromDisk('BANKNIFTY').catch(() => ({ bars: [] }));
   const bnBars = mergeNifty(bnDisk.bars, (fetched.banknifty && fetched.banknifty.bars) || []);
   const outlook = buildOutlook({ series: fetched, cfg, now, T, P, job, measurement, holidayListed,
