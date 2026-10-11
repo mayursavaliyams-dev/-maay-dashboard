@@ -11,3 +11,8 @@ Default if no answer in 24 h is always the SAFE option.
 | A5 | S1 | `.env.example` માં 3 ઉદાહરણ-મૂલ્યો છે (AMIBROKER_API_KEY, AUTH_ADMIN_USER, AUTH_USERS). મારા settings `.env.*` ખોલવાની મનાઈ કરે છે, એટલે તમે ખાલી કરશો? (પછી જ પહેલો push) | હું ખાલી કરીશ / S1 ને ફક્ત `.env.example` edit કરવાની છૂટ આપું | push બંધ રહેશે | |
 | A6 | S1 | Repo public che: github.com/mayursavaliyams-dev/-maay-dashboard ને GitHub API (login વગર) `private:false, visibility:public` બતાવે છે (11-10 19:50). Push બંધ. Repo ને GitHub Settings માંથી Private કરશો? | Private કરીશ / બીજો private repo આપીશ | push બંધ જ રહેશે (સલામત) | |
 | A7 | S1 | `.env.example` નો AMIBROKER_API_KEY repo નો જાહેર default key હતો (fingerprint મેળ ખાય છે), અને repo public છે. જો live `.env` માં પણ આ જ key હોય તો AmiBroker bridge ખુલ્લો ગણાય. `.env` માં નવો key મૂકશો? (હું `.env` ખોલતો નથી) | હા, નવો key મૂકીશ / ના | bridge નો key બદલાય ત્યાં સુધી તેને open ગણીશ | |
+| A8 | S1 | PLAN-B રસ્તો B: ફક્ત 25 સૌથી પ્રવાહી stock પર Phase 4 ફરી ગણું? (યાદી train ના ડેટાથી પહેલાં નક્કી, 0 Dhan call, પાસ થવાની શક્યતા ~10%) — T61 | હા / ના | ના | |
+| A9 | S1 | Chart માં supply/demand zone માટે નવો નિયમ બનાવું અને પહેલાં backtest કરું? (કોઈ spec માં નિયમ નથી; S2 એ માંગ્યું) — T62 | હા / ના | ના | |
+| A10 | S1 | Outlook માં GIFT Nifty ઉમેરું? (login વગરનું મફત page મળે તો જ; હાલ Outlook ની ધાર નથી) — T63 | હા / ના | ના | |
+| A11 | S1 | Reddit મફત રસ્તો બંધ (403) રહે તો તમારા નામે મફત Reddit app/key બનાવશો? (નવું credential = તમારો નિર્ણય) — T64 | હા, key હું મૂકીશ / ના | ના | |
+| A12 | S1 | PLAN-B રસ્તો C: 15 મિનિટ/1 કલાક signal, 1-3 દિવસ hold — નવો simulator + 5,000-15,000 Dhan call (શક્યતા 5% થી ઓછી) — T65 | હા / ના | ના | |
