@@ -221,8 +221,11 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
   ok(/who\.length < 2/.test(osJs) && /who\.length > 80/.test(osJs) && /\/\^settings page\$\/i\.test\(who\)/.test(osJs), 'option-system: Save refuses a name under 2 or over 80 characters, and "settings page" (the backend refuses it too)');
   ok(/<input id="reason"[^>]*maxlength="300"[^>]*aria-required="true"/.test(os) && /reason\.length < 5/.test(osJs), 'option-system: a required Reason field (5–300 chars) sits next to "Changed by"');
   ok(!/who: \$\('who'\)\.value \|\| 'owner'/.test(os), 'option-system: no silent fallback to who "owner"');
-  const conf = osJs.indexOf('window.confirm('), postNew = osJs.indexOf("postJson('/api/config/change'"), postOld = osJs.indexOf("postJson('/api/option-system'");
-  ok(conf > 0 && postNew > conf && postOld > conf && /\\n\\nReason: ' \+ reason/.test(osJs) && /→/.test(osJs), 'option-system: the confirm (every old → new + the reason) comes before BOTH POSTs');
+  const conf = osJs.indexOf('window.confirm('), postNew = osJs.indexOf("postJson('/api/config/change', { file: 'option-system', patch: p, who: who"), postOld = osJs.indexOf("postJson('/api/option-system'");
+  ok(conf > 0 && postNew > conf && postOld > conf && /\\n\\nReason: ' \+ reason/.test(osJs) && /→/.test(osJs), 'option-system: the confirm (every old → new + the reason) comes before BOTH saving POSTs');
+  /* dry run (docs/206 §9.x): the only POST before the confirm is {dryRun:true} — no who/reason/confirm, nothing written */
+  const dryAt = osJs.indexOf("postJson('/api/config/change', { file: 'option-system', patch: p, dryRun: true })");
+  ok(dryAt > 0 && dryAt < conf && /d\.j\.dryRun === true/.test(osJs) && /wsPreview\(p\)/.test(osJs), 'option-system: a server dry run precedes the confirm; without dryRun:true in the reply the page preview is used');
   ok(/postJson\('\/api\/config\/change', \{ file: 'option-system', patch: p, who: who, reason: reason, confirm: true \}\)/.test(osJs), 'option-system: Save → POST /api/config/change {file, patch, who, reason, confirm:true}');
   ok(/if \(x\.s === 404 && !x\.j\.code\) return viaOld\(\);/.test(osJs) && /MODE === 'old' \? viaOld\(\)/.test(osJs), 'option-system: a 404 from /api/config/change falls back to the old route (no second confirm); once known, the old route is used directly');
   ok(/fetch\('\/api\/config\/changes\?file=option-system&limit=100'/.test(osJs) && /r\.status === 404/.test(osJs) && /'\/api\/option-system\/changes\?limit=300'/.test(osJs), 'option-system: the change log reads /api/config/changes (newest first); a 404 there switches log + Save to the old API');

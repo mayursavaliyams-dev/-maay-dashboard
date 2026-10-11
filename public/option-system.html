@@ -322,13 +322,34 @@
       $('reason').classList.add('bad'); $('reason').focus(); return;
     }
     var lines = keys.map(function (k) { var it = byKey(k); return k + ':  ' + JSON.stringify(it ? it.value : null) + '  →  ' + JSON.stringify(p[k]); });
-    var ws = MODE === 'new' ? wsPreview(p) : null, wsText = '';
-    if (ws && ws.unknown) wsText = '\n\nThis touches the WebSocket budget; the page could not preview the estimate — the server checks it (90% rule).';
-    else if (ws) { wsText = '\n\nWebSocket estimate (page preview, the server decides): ' + wsLine(ws) + '.\n' + wsRule(ws) + (ws.over ? '\nThe server will most likely REFUSE this (409 WS_BUDGET).' : ''); showWs(ws, 'WebSocket estimate before saving', ws.over); }
-    if (!window.confirm('Save ' + keys.length + ' change(s) to config/option-system.json as "' + who + '"?\n\n' + lines.join('\n') + '\n\nReason: ' + reason + wsText + '\n\nThey take effect at the next bot restart.')) {
-      $('saveMsg').innerHTML = '<span class="muted">Not saved — cancelled.</span>'; return;
-    }
     $('save').disabled = true;
+    /* DRY RUN FIRST (docs/206 §9.x): ask the server for its own estimate without writing anything
+       ({dryRun:true} needs no who/reason/confirm and logs nothing). A server without dry-run answers
+       without `dryRun:true` (e.g. 400 WHO_REQUIRED, or 404) and writes nothing — then the page preview
+       below is used. A dry run that the server REFUSES (VALIDATION / WS_BUDGET) stops here: no dialog. */
+    var dry = MODE === 'new' ? postJson('/api/config/change', { file: 'option-system', patch: p, dryRun: true }).catch(function () { return null; }) : Promise.resolve(null);
+    dry.then(function (d) {
+      var wsText = '';
+      if (d && d.j && d.j.dryRun === true) {
+        if (!d.j.ok) {
+          updateButtons();
+          $('saveMsg').innerHTML = '<span class="err">Not saved — the server\'s dry run refused it (' + d.s + (d.j.code ? ' ' + esc(d.j.code) : '') + '): ' + esc(refusal(d)) + '</span>';
+          $('save').disabled = false; return;
+        }
+        var sw = d.j.wsEstimate && !d.j.wsEstimate.error ? d.j.wsEstimate : null;
+        if (sw) { wsText = '\n\nWebSocket estimate (server dry run): ' + wsLine(sw) + '.\n' + wsRule(sw); showWs(sw, 'WebSocket estimate before saving (server dry run)', !!sw.over); }
+        if (d.j.wsWarning) wsText += '\n' + d.j.wsWarning;
+      } else {
+        var ws = MODE === 'new' ? wsPreview(p) : null;
+        if (ws && ws.unknown) wsText = '\n\nThis touches the WebSocket budget; the page could not preview the estimate — the server checks it (90% rule).';
+        else if (ws) { wsText = '\n\nWebSocket estimate (page preview, the server decides): ' + wsLine(ws) + '.\n' + wsRule(ws) + (ws.over ? '\nThe server will most likely REFUSE this (409 WS_BUDGET).' : ''); showWs(ws, 'WebSocket estimate before saving', ws.over); }
+      }
+      if (!window.confirm('Save ' + keys.length + ' change(s) to config/option-system.json as "' + who + '"?\n\n' + lines.join('\n') + '\n\nReason: ' + reason + wsText + '\n\nThey take effect at the next bot restart.')) {
+        $('saveMsg').innerHTML = '<span class="muted">Not saved — cancelled.</span>'; $('save').disabled = false; return;
+      }
+      send();
+    });
+    function send() {
     function done(x, via) {
       if (x.j.ok) {
         var ch = x.j.changed || [];
@@ -350,6 +371,7 @@
       if (x.s === 404 && !x.j.code) return viaOld();   // route absent on this server → old route
       done(x, 'new');
     })).catch(function (e) { $('saveMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; $('save').disabled = false; });
+    }
   };
   $('undo').onclick = function () { dirty = {}; $('saveMsg').innerHTML = ''; showWs(null); render(); updateButtons(); };
   ['who', 'reason'].forEach(function (id) { $(id).addEventListener('input', function () { $(id).classList.remove('bad'); }); });
