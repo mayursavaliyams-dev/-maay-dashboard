@@ -38,3 +38,5 @@ Each session edits only its own rows (Owner column). Seeded by S1 2026-10-11 18:
 | T29 | S2 | Outlook page polish: accuracy chart vs baseline, history timeline Sat→Sun→Mon | — | TODO | P2 | 40m | — | — | owner queue "T28" |
 | T30 | S2 | Auto Chart Pack UI toggles (EMA ribbon, trendlines, fib, zones) — fixture until S1 API | — | TODO | P3 | 40m | — | — | owner queue "T29" |
 | T31 | S2 | Phone pass: every page at 390 px, fix cut text/overflow; screenshots | — | TODO | P3 | 60m | — | — | owner queue "T30" |
+| T25 | S1 | SENSEX /api/position: stop moved against stored price when LTP fails (same as T11 item 4) | T11 | TODO | P1 | 20m | — | — | found by T11 |
+| T26 | S1 | AI agents condor: fail closed on null regime / missing event risk | A3 | WAITING-OWNER | P1 | 20m | — | — | its own test pins current behaviour |
