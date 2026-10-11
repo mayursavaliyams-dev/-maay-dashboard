@@ -21,7 +21,7 @@ Each session edits only its own rows (Owner column). Seeded by S1 2026-10-11 18:
 | T12 | S1 | two-key-rule test prints ✗ for live-supervisor.js but exits 0 — make the finding visible/fixed (no order ever enabled) | — | DONE | P0 | 30m | 10-11 18:55 | 10-11 19:05 | false positive (2 comment lines); proven allow-list + suite exits 1 on any unexplained ✗; docs/229 |
 | T13 | S1 | Phase 4 data: TRENT/VEDL/LICI spot on a different scale than strikes (141 sessions) — corporate-action-aware spot loader | T3 | TODO | P1 | 45m | — | — | re-run Phase 4 after; decisions unchanged so far |
 | T14 | S1 | PERF-DEBT batch 2 (alerts tier, 25 sites) | T5 | TODO | P1 | 40m | — | — | 16:00 Mon–Fri slot; counter must go down |
-| T15 | S1 | API spend ledger + budget guard (₹4,500/month; data/api-spend/<YYYY-MM>.jsonl; 70/90/100% rules) | — | TODO | P1 | 45m | — | — | §5 owner decision; never read keys |
+| T15 | S1 | API spend ledger + budget guard (₹4,500/month; data/api-spend/<YYYY-MM>.jsonl; 70/90/100% rules) | — | DOING | P1 | 45m | — | — | §5 owner decision; never read keys |
 | T16 | S1 | Push gate tool: private-repo check + secret scan + tests, once/day after 21:00 | — | BLOCKED | P1 | 30m | 10-11 19:20 | — | §5; never force · DONE: secret scan + pre-push hook (75777442) · BLOCKED: remote mismatch A4 + .env.example values A5 |
 | T17 | S1 | smart-money.js marketStructure() uses unconfirmed swings (look-ahead) | — | TODO | P2 | 30m | — | — | from docs/223 |
 | T18 | S1 | stock-hl "open" outside the day's low–high range (46/213 on 10-09) | — | TODO | P2 | 30m | — | — | found by reels agent |
