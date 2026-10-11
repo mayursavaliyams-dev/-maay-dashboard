@@ -15,6 +15,7 @@
  */
 
 const https = require('https');
+const spend = require('./api-spend.js');
 
 const ENABLED        = process.env.CLAUDE_AI_ENABLED === 'true';
 const API_KEY        = process.env.ANTHROPIC_API_KEY || '';
@@ -50,6 +51,18 @@ async function _claude(systemPrompt, userPrompt, maxTokens = 300, opts = {}) {
   const timeoutMs = Number(opts.timeoutMs) > 0 ? Number(opts.timeoutMs) : TIMEOUT_MS;
   const model = opts.model || MODEL;
 
+  /* T15 budget guard (TEAM-PROTOCOL §5, docs/241): asked BEFORE every paid call. Fail-closed: a guard
+     error, a refusal or an unreadable ledger all mean no call (null, which every caller already handles). */
+  const priority = opts.priority || 'P3';
+  const purpose = opts.purpose || 'claude-ai';
+  let g = null;
+  try { g = spend.guard(priority); } catch (_) { g = null; }
+  if (!g || g.allowed !== true) return null;
+  const rec = (inT, outT, extra = {}) => {
+    try { spend.record('anthropic', model, inT, outT, { priority, purpose, ...extra }); }
+    catch (e) { console.error('[claude-ai] api-spend record failed:', e.message); }
+  };
+
   return new Promise((resolve) => {
     const body = JSON.stringify({
       model,
@@ -74,13 +87,16 @@ async function _claude(systemPrompt, userPrompt, maxTokens = 300, opts = {}) {
       res.on('end', () => {
         try {
           const parsed = JSON.parse(raw);
+          const u = parsed && parsed.usage;
+          if (u) rec(u.input_tokens, u.output_tokens, { cacheWriteTokens: u.cache_creation_input_tokens, cacheReadTokens: u.cache_read_input_tokens });
           resolve(parsed?.content?.[0]?.text?.trim() || null);
         } catch { resolve(null); }
       });
     });
 
     req.on('error', () => resolve(null));
-    req.setTimeout(timeoutMs, () => { req.destroy(); resolve(null); });
+    /* a timed-out request may still be billed: count it conservatively (input ~ chars/4, output = max_tokens) */
+    req.setTimeout(timeoutMs, () => { req.destroy(); rec(Math.ceil(body.length / 4), maxTokens, { estimated: true }); resolve(null); });
     req.write(body);
     req.end();
   });
@@ -121,7 +137,7 @@ Warnings: ${warnings.join(', ') || 'none'}
 Approve this trade? JSON only.`;
 
   try {
-    const text = await _claude(system, user, 120);
+    const text = await _claude(system, user, 120, { priority: 'P2', purpose: 'signal-filter' });
     if (!text) return fallback;
     // extract JSON even if Claude wraps it in backticks
     const match = text.match(/\{[\s\S]*\}/);
@@ -176,7 +192,7 @@ Mode: ${tradeMode.toUpperCase()}
 Write the note now.`;
 
   try {
-    const text = await _claude(system, user, 200);
+    const text = await _claude(system, user, 200, { priority: 'P4', purpose: 'trade-narration' });
     return text || null;
   } catch {
     return null;
@@ -232,7 +248,7 @@ PROBABILITY: [0-100%]
 LOGIC: [Explain the OI trap and Gamma levels in 2 concise sentences]`;
 
   try {
-    const text = await _claude(system, user, 400);
+    const text = await _claude(system, user, 400, { priority: 'P3', purpose: 'gamma-blast' });
     if (!text) return null;
     // Parse the fixed-field structured response.
     const grab = (label) => {
@@ -321,7 +337,7 @@ async function claudeMeanReversion(ctx) {
 }`;
 
   try {
-    const text = await _claude(system, user, 350);
+    const text = await _claude(system, user, 350, { priority: 'P3', purpose: 'mean-reversion' });
     if (!text) return null;
     const match = text.match(/\{[\s\S]*\}/);
     if (!match) return null;
@@ -375,9 +391,9 @@ function claudeAiStatus() {
  * treat that as "nothing to report", which is why `stock-agents.js` renders it
  * as UNAVAILABLE rather than as a clean bill of health.
  */
-async function ask({ system, user, maxTokens = 700, timeoutMs = 25000, model } = {}) {
+async function ask({ system, user, maxTokens = 700, timeoutMs = 25000, model, priority = 'P3', purpose = 'ask' } = {}) {
   if (!system || !user) return null;
-  return _claude(system, user, maxTokens, { timeoutMs, model });
+  return _claude(system, user, maxTokens, { timeoutMs, model, priority, purpose });
 }
 
 /** Whether a call could even be attempted. Lets a caller say WHY it has no answer. */

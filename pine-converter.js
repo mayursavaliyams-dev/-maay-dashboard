@@ -106,6 +106,12 @@ async function convert(pineSource, suggestedName) {
     ]
   };
 
+  /* T15 budget guard (TEAM-PROTOCOL §5, docs/241): fail-closed — a refusal or a guard error means no call */
+  const spend = require('./api-spend.js');
+  let g = null;
+  try { g = spend.guard('P3'); } catch (e) { g = { allowed: false, reason: `guard error: ${e.message}` }; }
+  if (!g || g.allowed !== true) return { ok: false, error: `paid AI call refused by the API budget guard: ${(g && g.reason) || 'no answer'}` };
+
   let res;
   try {
     res = await fetch(API_URL, {
@@ -129,6 +135,11 @@ async function convert(pineSource, suggestedName) {
   }
 
   const data = await res.json();
+  const u = data && data.usage;
+  if (u) {
+    try { spend.record('anthropic', MODEL, u.input_tokens, u.output_tokens, { priority: 'P3', purpose: 'pine-convert', cacheWriteTokens: u.cache_creation_input_tokens, cacheReadTokens: u.cache_read_input_tokens }); }
+    catch (e) { console.error('[pine-converter] api-spend record failed:', e.message); }
+  }
   if (data.stop_reason === 'refusal') {
     return { ok: false, error: 'Claude refused to convert this script.' };
   }

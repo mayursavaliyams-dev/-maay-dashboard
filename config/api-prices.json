@@ -1,0 +1,38 @@
+{
+  "_doc": "Paid AI API prices for api-spend.js (T15, docs/241-API-SPEND.md). USD per 1M tokens. ALL VALUES ARE ESTIMATED - verify against the providers' price pages before trusting a rupee figure. Owner rule (TEAM-PROTOCOL 5): Claude + OpenAI only.",
+  "evidence": "Estimated",
+  "pricesAsOf": "2026-10-12",
+  "sources": {
+    "anthropic": "Claude API reference model table (claude-api skill, cached 2026-10-06): first-party list prices, no batch/priority discounts. Estimated until checked on https://www.anthropic.com/pricing",
+    "openai": "Recalled list prices (model knowledge, not fetched tonight). Estimated - check https://openai.com/api/pricing before use; no OpenAI call site exists in the bot today",
+    "usdInr": "Estimated USD->INR 88.0 on 2026-10-12 (not fetched; round figure chosen slightly high so the guard errs toward stopping early)"
+  },
+  "usdInr": 88.0,
+  "usdInrAsOf": "2026-10-12",
+  "cacheWriteMultiplier": 1.25,
+  "cacheReadMultiplier": 0.1,
+  "models": {
+    "anthropic": {
+      "claude-haiku-4-5": { "inputUsdPerM": 1.0, "outputUsdPerM": 5.0 },
+      "claude-haiku-5-5": { "inputUsdPerM": 0.1, "outputUsdPerM": 0.5 },
+      "claude-sonnet-4-6": { "inputUsdPerM": 3.0, "outputUsdPerM": 15.0 },
+      "claude-sonnet-5": { "inputUsdPerM": 2.0, "outputUsdPerM": 10.0 },
+      "claude-sonnet-5-5": { "inputUsdPerM": 2.0, "outputUsdPerM": 10.0 },
+      "claude-opus-4-6": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
+      "claude-opus-4-7": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
+      "claude-opus-4-8": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
+      "claude-opus-5": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
+      "claude-opus-5-5": { "inputUsdPerM": 4.0, "outputUsdPerM": 20.0 }
+    },
+    "openai": {
+      "gpt-4o-mini": { "inputUsdPerM": 0.15, "outputUsdPerM": 0.6 },
+      "gpt-4o": { "inputUsdPerM": 2.5, "outputUsdPerM": 10.0 },
+      "gpt-4.1-nano": { "inputUsdPerM": 0.1, "outputUsdPerM": 0.4 },
+      "gpt-4.1-mini": { "inputUsdPerM": 0.4, "outputUsdPerM": 1.6 },
+      "gpt-4.1": { "inputUsdPerM": 2.0, "outputUsdPerM": 8.0 },
+      "gpt-5-mini": { "inputUsdPerM": 0.25, "outputUsdPerM": 2.0 },
+      "gpt-5": { "inputUsdPerM": 1.25, "outputUsdPerM": 10.0 }
+    }
+  },
+  "unknownModel": "a model not in this table is priced at the MOST EXPENSIVE model of its provider and the row says priceKnown:false"
+}

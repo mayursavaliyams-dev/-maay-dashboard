@@ -94,13 +94,28 @@ async function anthropic() {
              shape: shapeOf(key) };
   }
 
-  const body = JSON.stringify({ model: process.env.CLAUDE_MODEL || 'claude-haiku-4-5-20251001',
+  const probeModel = process.env.CLAUDE_MODEL || 'claude-haiku-4-5-20251001';
+  const body = JSON.stringify({ model: probeModel,
                                 max_tokens: 4, messages: [{ role: 'user', content: 'ping' }] });
+  /* T15 budget guard (docs/241): the probe is a paid call too. Fail-closed: refused → not probed. */
+  const spend = require('./api-spend.js');
+  let g = null;
+  try { g = spend.guard('P2'); } catch (e) { g = { allowed: false, reason: `guard error: ${e.message}` }; }
+  if (!g || g.allowed !== true) {
+    return { name, vars, status: 'UNREACHABLE', shape: shapeOf(key),
+             detail: `not probed: the API budget guard refused the paid call (${(g && g.reason) || 'no answer'})` };
+  }
   const r = await post({ hostname: 'api.anthropic.com', path: '/v1/messages', method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key,
                'anthropic-version': '2023-06-01', 'content-length': Buffer.byteLength(body) } }, body);
 
   if (r.status === null) return { name, vars, status: 'UNREACHABLE', detail: scrub(r.error), shape: shapeOf(key) };
+  if (r.status === 200) {
+    try {
+      const u = (typeof r.body === 'string' ? JSON.parse(r.body) : r.body || {}).usage;
+      if (u) spend.record('anthropic', probeModel, u.input_tokens, u.output_tokens, { priority: 'P2', purpose: 'preflight-probe' });
+    } catch (e) { console.error('[preflight] api-spend record failed:', e.message); }
+  }
   if (r.status === 200) return { name, vars, status: 'READY', detail: 'a real request succeeded', shape: shapeOf(key) };
   /* A Claude subscription is not an API key. An operator who has only the former
      should turn the integration off, not go looking for a replacement key. */

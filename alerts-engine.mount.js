@@ -14,7 +14,9 @@
  *   POST /api/alerts-engine/mute                {type, sound?, enabled?, confirm?} → same shape; 400 bad input,
  *                                               400 CONFIRM_REQUIRED (enabled:false without confirm:true), 409 LOCKED
  *                                               (same route guard as POST /settings)
- *   GET  /api/alerts-engine/summary?day=        P1/P2 alerts with their outcome (max multiple, time to 2X, SL)
+ *   GET  /api/alerts-engine/mute/changes?limit=50  the mute log, read only, newest first (max 500), one row per
+ *                                               changed field {at, who, rule, field:'sound'|'enabled', old, new, reason}
+ *   GET  /api/alerts-engine/summary?day=       P1/P2 alerts with their outcome (max multiple, time to 2X, SL)
  *   GET  /api/alerts-engine/prob                the measured probability table, summarised
  *   GET  /api/alerts-engine/scorecard?rows=1    T37: the saved alert scorecard (data/alerts-engine/scorecard.json, built by
  *                                               node alert-scorecard.js) — per rule / family / priority / score bucket: n,
@@ -68,6 +70,10 @@ function mount(app, deps = {}) {
   /* the owner's per-type DELIVERY mute (docs/202 §Per-type mute). The POST is registered exactly like POST /settings:
      after server.js's route guard, so the same guard applies (loopback, or the control token from another device). */
   app.get('/api/alerts-engine/mute', (_req, res) => { try { res.json(E.muteView()); } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); } });
+  /* T58 (S2 request 2026-10-11 23:21): the mute log, read only, newest first, one row per changed field */
+  app.get('/api/alerts-engine/mute/changes', (req, res) => {
+    try { res.json(E.muteChanges({ limit: req.query.limit })); } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
   const postMute = (req, res) => {
     try {
       const who = { ip: req.ip || (req.socket && req.socket.remoteAddress) || null, origin: req.get('origin') || req.get('referer') || null };
@@ -119,6 +125,9 @@ function mount(app, deps = {}) {
     const TS = require('./token-sources.js'); TS.mount(app);
     if (!deps.noTimer && deps.tokenSources !== false) TS.startupCheck({ engine: E });
   } catch (e) { console.error('[token-sources] startup check failed:', e.message); }
+  /* api-spend (T15, 2026-10-12, docs/241): GET /api/api-spend — today / month / % of ₹4,500 / forecast + 70/90/100 notes.
+     Read only; the guard itself lives in the paid-call sites (claude-ai.js, pine-converter.js, preflight-credentials.js). */
+  try { require('./api-spend.js').mount(app, deps.apiSpend); } catch (e) { console.error('[api-spend] mount failed:', e.message); }
   /* restart-note (2026-10-11, owner STEP 1): previous run not shut down cleanly OR machine up < 15 min → ONE P4 alert
      pcRestart "Resume autopilot …" + a line in data/logs/restart-notes.jsonl (DAILY-REPORT). GET /api/restart-notes. */
   try {

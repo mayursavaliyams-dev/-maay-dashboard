@@ -76,6 +76,9 @@ const LEDGER_ENV = {
      (docs/206 §9). Every suite that builds a real ControlAuth gate would otherwise append fake rows
      to the owner's evidence file. */
   CONFIG_AUDIT_DIR:            path.join(LEDGER_TMP, 'audit'),
+  /* 2026-10-12 (T15): the paid-AI spend ledger. A suite that drives claude-ai.js / pine-converter.js with a
+     stubbed response would otherwise append fake ₹ rows to the owner's data/api-spend/<YYYY-MM>.jsonl. */
+  API_SPEND_DIR:               path.join(LEDGER_TMP, 'api-spend'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 

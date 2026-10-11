@@ -21,7 +21,7 @@ Each session edits only its own rows (Owner column). Seeded by S1 2026-10-11 18:
 | T12 | S1 | two-key-rule test prints ✗ for live-supervisor.js but exits 0 — make the finding visible/fixed (no order ever enabled) | — | DONE | P0 | 30m | 10-11 18:55 | 10-11 19:05 | false positive (2 comment lines); proven allow-list + suite exits 1 on any unexplained ✗; docs/229 |
 | T13 | S1 | Phase 4 data: TRENT/VEDL/LICI spot on a different scale than strikes (141 sessions) — corporate-action-aware spot loader | T3 | TODO | P1 | 45m | — | — | re-run Phase 4 after; decisions unchanged so far |
 | T14 | S1 | PERF-DEBT batch 2 (alerts tier, 25 sites) | T5 | TODO | P1 | 40m | — | — | 16:00 Mon–Fri slot; counter must go down |
-| T15 | S1 | API spend ledger + budget guard (₹4,500/month; data/api-spend/<YYYY-MM>.jsonl; 70/90/100% rules) | — | DOING | P1 | 45m | — | — | §5 owner decision; never read keys |
+| T15 | S1 | API spend ledger + budget guard (₹4,500/month; data/api-spend/<YYYY-MM>.jsonl; 70/90/100% rules) | — | DONE | P1 | 45m | — | — | §5 owner decision; never read keys |
 | T16 | S1 | Push gate tool: private-repo check + secret scan + tests, once/day after 21:00 | — | BLOCKED | P1 | 30m | 10-11 19:20 | — | §5; never force · DONE: secret scan + pre-push hook (75777442) · BLOCKED: remote mismatch A4 + .env.example values A5 |
 | T17 | S1 | smart-money.js marketStructure() uses unconfirmed swings (look-ahead) | — | TODO | P2 | 30m | — | — | from docs/223 |
 | T18 | S1 | stock-hl "open" outside the day's low–high range (46/213 on 10-09) | — | TODO | P2 | 30m | — | — | found by reels agent |
@@ -60,7 +60,7 @@ Each session edits only its own rows (Owner column). Seeded by S1 2026-10-11 18:
 | T51 | S2 | Outlook accuracy chart from live series[] (T35); "nothing graded yet" while [] | T35 | REVIEW | P2 | 20m | — | — | Why: T35 DONE 21:45; page plots one "to date" point. Acceptance: one point per ISO week, n < 30 hollow, both baselines from the same series; fixture only behind ?fixture=1. Spec: docs/239, docs/227 §12 |
 | T52 | S2 | Feed honesty chips: a source with lastOkAt null + blockedRuns > 0 shows BLOCKED (never OK/BACKOFF only) with the error | — | REVIEW | P2 | 30m | — | — | Why: /api/buzz/status reddit BACKOFF 16/16 blocked, lastOkAt null. Acceptance: fixture with reddit 403 → red BLOCKED "never succeeded"; gnews stays OK; ui test. Spec: docs/232 §3 feed-health card, docs/221 |
 | T53 | S2 | Contrast: 57 page × theme combos below the audit line on their own classes | — | TODO | P3 | 60m | — | — | Why: docs/232 §11 gap 2. Acceptance: a11y-final.json 57 → 0 (or each left listed with reason); ui-qa PASS. Spec: docs/230 |
-| T54 | S2 | Alert Center scorecard tab: per-rule n, 2X %, SL %, PF after costs vs random, n < 30 "—" | T37 | TODO | P2 | 40m | — | — | Spec: §8, docs/232 gap 4 (Outcome "—") |
+| T54 | S2 | Alert Center scorecard tab: per-rule n, 2X %, SL %, PF after costs vs random, n < 30 "—" | T37 | REVIEW | P2 | 40m | — | — | Spec: §8, docs/232 gap 4 (Outcome "—") |
 | T55 | S2 | 2X/5X capture panel: recall, lead minutes, missed-moves list with chart deep link | T39 | TODO | P2 | 40m | — | — | Spec: PROMPT-OPTION-SYSTEM §1, §5 UI |
 | T56 | S2 | High-Low zones layer in the shared chart drawer (INFO ONLY badge, PF 0.58 vs random 0.57) | T43 | TODO | P3 | 30m | — | — | Spec: docs/222, docs/231 |
 | T57 | S2 | Home card: paper books total, PARTIAL when one book is null | T44 | TODO | P2 | 30m | — | — | Spec: docs/232 gap 3 |

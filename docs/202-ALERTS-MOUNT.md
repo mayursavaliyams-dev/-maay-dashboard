@@ -103,6 +103,8 @@ change need no confirm. The same confirm step guards `POST /api/alerts-engine/se
 newly disables a type is refused (400, `errors:["CONFIRM_REQUIRED: …"]`) unless the body has `confirm: true`;
 re-saving an existing mute needs none.
 
+`GET /api/alerts-engine/mute/changes?limit=50` (T58, 2026-10-12, read only, max 500) → `{ok, order:"newest first", file, total, badLines, changes:[{at, who, rule, field:"sound"|"enabled", old, new, reason, via, confirm}]}` — one row per changed field from `data/alerts-engine/mute-changes.jsonl` (old `was/now`, current `from/to` and settings `before/after` rows all mapped; who = `who` or "ip · origin"; reason null until a mute carries one); missing file → `changes: []`.
+
 The POST is registered exactly like `POST /api/alerts-engine/settings` — after `installRouteGuard`, so the
 same route guard applies (loopback, or the control token from another device). Nothing is allowlisted.
 

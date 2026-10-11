@@ -220,6 +220,35 @@ const OWNER_MUTED = 'muted (owner)';
 /** an alert hidden by the owner's Enabled-OFF switch (logged + measured, not listed) */
 const isOwnerMuted = (a) => !!a && a.held === OWNER_MUTED;
 
+/** mute-changes.jsonl rows → one row per changed field, newest first (T58). Three on-disk shapes:
+      POST /mute (current)  {at, via, type, from, to, confirm, ip, origin}
+      POST /mute (older)    {at, via, type, was, now}
+      POST /settings        {at, via:'settings', before:{<type>:{sound,enabled}}, after:{…}, confirm} — only
+                            non-default types are stored, so a missing type/field means the default (true).
+    who = row.who, else "ip · origin", else null. reason = row.reason or null (the mute log has no reason yet). */
+function muteChangeRows(lines) {
+  const out = [];
+  const FIELDS = ['sound', 'enabled'];
+  const val = (m, f) => !(m && typeof m === 'object' && m[f] === false);
+  const whoOf = (r) => (typeof r.who === 'string' && r.who) || ([r.ip, r.origin].filter(Boolean).join(' · ') || null);
+  (Array.isArray(lines) ? lines : []).forEach((r, i) => {
+    if (!r || typeof r !== 'object') return;
+    const base = { at: r.at || null, who: whoOf(r), reason: (typeof r.reason === 'string' && r.reason) || null, via: r.via || null, confirm: r.confirm === true, _i: i };
+    const pair = r.from || r.to ? [r.from, r.to] : r.was || r.now ? [r.was, r.now] : null;
+    if (r.type && pair) {
+      for (const f of FIELDS) { const o = val(pair[0], f), n = val(pair[1], f); if (o !== n) out.push({ ...base, rule: r.type, field: f, old: o, new: n }); }
+    } else if (r.before || r.after) {
+      const b = r.before || {}, a = r.after || {};
+      for (const t of [...new Set([...Object.keys(b), ...Object.keys(a)])].sort()) {
+        for (const f of FIELDS) { const o = val(b[t], f), n = val(a[t], f); if (o !== n) out.push({ ...base, rule: t, field: f, old: o, new: n }); }
+      }
+    }
+  });
+  /* newest first; same time → later line first */
+  out.sort((x, y) => (String(y.at || '') < String(x.at || '') ? -1 : String(y.at || '') > String(x.at || '') ? 1 : y._i - x._i));
+  return out.map(({ _i, ...r }) => r);
+}
+
 /* ── the owner's daily P2 trade-alert cap (owner order 2026-10-11, docs/202 §Daily P2 trade-alert cap) — DELIVERY ONLY.
    A "P2 trade alert" = a P2 alert of one of these rules that names a CALL / PUT side or a strike:
      emaCross (side) · volBurst (contract) · squeezeBreakout (side) · heavyWriting (strike) · lottery (contract;
@@ -677,6 +706,20 @@ class AlertsEngine {
   _logMute(row) {
     try { fs.mkdirSync(this.dir, { recursive: true }); fs.appendFileSync(path.join(this.dir, 'mute-changes.jsonl'), JSON.stringify({ at: new Date(this.now()).toISOString(), ...row }) + '\n'); }
     catch (e) { this.stats.errors++; this.stats.lastError = `mute log write: ${e.message}`; }
+  }
+
+  /** GET /api/alerts-engine/mute/changes (T58, S2 request 2026-10-11 23:21): read only, newest first,
+      one row per changed FIELD — {at, who, rule, field:'sound'|'enabled', old, new, reason, via, confirm}. */
+  muteChanges({ limit = 50 } = {}) {
+    const file = path.join(this.dir, 'mute-changes.jsonl');
+    let text = '';
+    try { text = fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    const lines = [];
+    let bad = 0;
+    for (const l of text.split('\n')) { if (!l.trim()) continue; try { lines.push(JSON.parse(l)); } catch (_) { bad++; } }
+    const all = muteChangeRows(lines);
+    const n = Math.max(1, Math.min(500, Math.floor(Number(limit)) || 50));
+    return { ok: true, order: 'newest first', file: 'data/alerts-engine/mute-changes.jsonl', total: all.length, badLines: bad, changes: all.slice(0, n) };
   }
 
   /* ── the owner's per-type delivery mute (GET / POST /api/alerts-engine/mute) ─────────── */
@@ -1839,4 +1882,4 @@ function newSeries(key, extra = {}) {
 }
 function safe(fn, dflt) { try { return fn(); } catch (_) { return dflt; } }
 
-module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, INFO_ONLY, isInfoOnly, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };
+module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, muteChangeRows, INFO_ONLY, isInfoOnly, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };

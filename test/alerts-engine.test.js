@@ -696,7 +696,38 @@ async function systemAndSummary() {
     const sKeep = await post({ budgetRs: 32000, mute: Em.cfg.mute }, '/api/alerts-engine/settings');
     ok(sNo.s === 400 && /CONFIRM_REQUIRED/.test(sNo.j.errors.join()) && sYes.s === 200 && Em.muteOf('volBurst').enabled === false && sKeep.s === 200,
       'POST /settings that newly disables a type → 400 CONFIRM_REQUIRED; with confirm:true → 200; re-saving an existing mute needs no confirm');
+    /* T58: GET /mute/changes — read only, newest first, one row per changed field */
+    const mc = await jm('/api/alerts-engine/mute/changes?limit=500');
+    const ch = mc.j.changes || [];
+    const keys = ['at', 'who', 'rule', 'field', 'old', 'new', 'reason'];
+    ok(mc.s === 200 && mc.j.ok === true && mc.j.order === 'newest first' && ch.length === mc.j.total && ch.length >= 8
+      && ch.every((r) => keys.every((k) => k in r) && (r.field === 'sound' || r.field === 'enabled') && typeof r.old === 'boolean' && r.new === !r.old),
+      `GET /mute/changes → ${ch.length} per-field rows {at, who, rule, field, old, new, reason}`);
+    ok(ch.every((r, i) => i === 0 || String(ch[i - 1].at) >= String(r.at)), 'GET /mute/changes is newest first');
+    ok(ch[0].rule === 'volBurst' && ch[0].field === 'enabled' && ch[0].old === true && ch[0].new === false && ch[0].via === 'settings' && ch[0].confirm === true,
+      'the settings save (before/after maps) is split per type and field: volBurst enabled true → false, via settings, confirmed');
+    ok(ch.some((r) => r.rule === 'ivSpike' && r.field === 'enabled' && /127\.0\.0\.1/.test(String(r.who))), 'who = ip · origin of the POST /mute caller');
+    const lim = await jm('/api/alerts-engine/mute/changes?limit=2');
+    ok(lim.j.changes.length === 2 && lim.j.changes[0].at === ch[0].at, '?limit= caps the rows (newest kept)');
+    const pc = await jm('/api/alerts-engine/mute/changes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => ({ s: 404 }));
+    ok(pc.s === 404, 'the mute log route is read only (no POST handler)');
     srvM.close();
+  }
+  {
+    /* T58: the three on-disk row shapes map to the same per-field rows */
+    const rows = AE.muteChangeRows([
+      { at: '2026-10-11T06:25:20.789Z', via: 'mute', type: 'cand2x', was: { sound: true, enabled: true }, now: { sound: false, enabled: true } },
+      { at: '2026-10-11T07:07:53.885Z', via: 'mute', type: 'volBurst', from: { sound: true, enabled: true }, to: { sound: false, enabled: false }, confirm: true, ip: '127.0.0.1', origin: 'http://x' },
+      { at: '2026-10-11T08:00:00.000Z', via: 'settings', before: { ivSpike: { sound: false, enabled: true } }, after: { oiWallShift: { sound: false, enabled: true } }, who: 'owner', reason: 'noisy' },
+      'garbage', null,
+    ]);
+    ok(rows.length === 5 && rows.map((r) => `${r.rule}.${r.field}:${r.old}>${r.new}`).join() === 'ivSpike.sound:false>true,oiWallShift.sound:true>false,volBurst.sound:true>false,volBurst.enabled:true>false,cand2x.sound:true>false',
+      'was/now, from/to and before/after rows → per-field rows, newest first; a row that changes two fields becomes two rows');
+    ok(rows[0].who === 'owner' && rows[0].reason === 'noisy' && rows[2].who === '127.0.0.1 · http://x' && rows[4].who === null && rows[4].reason === null,
+      'who = row.who, else ip · origin, else null; reason = row.reason or null');
+    const Ez = engine();
+    const z = Ez.muteChanges({ limit: 50 });
+    ok(z.ok === true && Array.isArray(z.changes) && z.changes.length === 0 && z.total === 0, 'no mute-changes.jsonl yet → changes: [] (not an error)');
   }
 
   // the page follows the shell rules
