@@ -141,6 +141,95 @@ function orderCapableFiles() {
 
 const CAPABLE = orderCapableFiles();
 
+/* ── MATCHED BY SHAPE, PROVEN NOT TO BE A CALL SITE ────────────────────────────
+   ADDED 2026-10-11 (T12, docs/229). From 2026-09-11 this suite printed two ✗ for
+   live-supervisor.js — "can reach a broker and has no declared key 2" — and still
+   exited 0, so `npm test` was green over a safety finding for a month.
+
+   The finding was false, and here is why. The search above is line-based; its
+   comment filter drops a line only when the line STARTS with `*` or `/`. Both hits
+   in live-supervisor.js are prose inside its header block comment (lines 54-55,
+   describing the very grep that found the seven real paths), and those lines start
+   with spaces and a word. The module calls no broker: it loads only data-paths.js
+   and safe-write.js, and the only thing it ever does to anything is
+   killSwitch.trip() — which can only reduce exposure.
+
+   This is an allow-list, so it is built to be the hardest kind to abuse:
+     · the entry is per FILE and pins the hit COUNT — a third hit is a finding;
+     · every hit must be PROVEN to sit inside a block comment, by the real JS
+       parser, not by a regex (see blockCommentProof below);
+     · loading the file in a fresh process must pull in exactly `loads` — a new
+       require (a connector, place-guarded, risk-guard) is a finding;
+     · an entry whose file no longer matches the search is STALE and is red too,
+       so the list can only be emptied, never left holding a dead excuse.
+   Any failed proof puts the file straight back into §1 and §2 as unexplained.
+   The scanner itself is NOT changed: widening its comment filter would hide a
+   real call written after a block comment on the same line. */
+const NOT_A_CALL_SITE = {
+  'live-supervisor.js': {
+    reason: 'both hits are prose in the header block comment (the grep that found the seven real paths); '
+      + 'the module loads only data-paths + safe-write and its one action is killSwitch.trip() (reduces exposure)',
+    hits: 2,
+    loads: ['data-paths.js', 'live-supervisor.js', 'safe-write.js'],
+    evidence: 'docs/229-TWO-KEY-LIVE-SUPERVISOR.md',
+  },
+};
+
+/* PROOF THAT A LINE IS INSIDE A BLOCK COMMENT, by the engine's own parser.
+   Replace the line with text that is legal ONLY inside a block comment and ask V8
+   whether the file still compiles. In code it is a syntax error; inside a template
+   literal the backtick ends the literal and the rest is a syntax error; a regex or
+   quoted string cannot span the line. So "still compiles" ⇔ "the whole line is
+   inside a block comment". An unparseable original is a failed proof, never a pass. */
+const vm = require('vm');
+const GARBAGE = "@@ ` ' \" ) ( }{ #! not-code";
+const compiles = (src) => {
+  try { new vm.Script(`(function (exports, require, module, __filename, __dirname) {${src}\n})`); return true; }
+  catch (_) { return false; }
+};
+function blockCommentProof(src, lineNumbers) {
+  const problems = [];
+  if (!compiles(src)) return ['the file does not compile as-is, so no line of it can be proven to be a comment'];
+  const lines = src.split(/\r?\n/);
+  for (const ln of lineNumbers) {
+    const copy = lines.slice();
+    copy[ln - 1] = GARBAGE;
+    if (!compiles(copy.join('\n'))) problems.push(`line ${ln} is not inside a block comment: ${String(lines[ln - 1]).trim().slice(0, 80)}`);
+  }
+  return problems;
+}
+
+function modulesLoadedBy(file) {
+  // A fresh process, argument array, no shell. A failure THROWS: an unprovable
+  // graph is not an empty one.
+  const script = `require(${JSON.stringify(path.join(ROOT, file))});`
+    + `const p=require('path');process.stdout.write(JSON.stringify(Object.keys(require.cache)`
+    + `.map((f)=>p.relative(${JSON.stringify(ROOT)},f).split(p.sep).join('/')).sort()));`;
+  const out = execFileSync(process.execPath, ['-e', script],
+    { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30000 });
+  return JSON.parse(out);
+}
+
+function proveNotACallSite(file) {
+  const entry = NOT_A_CALL_SITE[file];
+  const hits = CAPABLE.get(file) || [];
+  const problems = [];
+  if (!hits.length) return ['STALE — the search no longer matches this file; delete the entry'];
+  if (hits.length !== entry.hits) problems.push(`hit count is ${hits.length}, pinned at ${entry.hits} — a new hit is a finding`);
+  let src = '';
+  try { src = fs.readFileSync(path.join(ROOT, file), 'utf8'); } catch (e) { return [`unreadable: ${e.message}`]; }
+  problems.push(...blockCommentProof(src, hits.map((h) => h.line)));
+  let loaded = null;
+  try { loaded = modulesLoadedBy(file); } catch (e) { problems.push(`module graph unprovable: ${e.message.split('\n')[0]}`); }
+  if (loaded && JSON.stringify(loaded) !== JSON.stringify([...entry.loads].sort())) {
+    problems.push(`loads ${JSON.stringify(loaded)}, pinned ${JSON.stringify(entry.loads)} — a new dependency is a finding`);
+  }
+  return problems;
+}
+
+const PROOF = new Map(Object.keys(NOT_A_CALL_SITE).map((f) => [f, proveNotACallSite(f)]));
+const provenNotACallSite = (f) => PROOF.has(f) && PROOF.get(f).length === 0;
+
 /* ── the declared key map ──────────────────────────────────────────────────── */
 
 /** Which key-2 variable owns each deployable, and where it is read.
@@ -175,12 +264,41 @@ t('the enumeration found order-capable files', () => {
   assert.ok(CAPABLE.size > 0, 'no order-capable files found — the search shape is wrong');
   console.log(`      ${CAPABLE.size} files can reach a broker:`);
   for (const [f, hits] of [...CAPABLE].sort()) {
-    console.log(`        ${f}  (${hits.length} call site${hits.length > 1 ? 's' : ''})`);
+    const note = provenNotACallSite(f) ? '  — matched by shape, PROVEN not a call site (see below)' : '';
+    console.log(`        ${f}  (${hits.length} call site${hits.length > 1 ? 's' : ''})${note}`);
   }
 });
 
+t('every NOT_A_CALL_SITE entry is PROVEN, not asserted', () => {
+  const bad = [];
+  for (const [f, problems] of PROOF) {
+    if (problems.length) bad.push(`${f}: ${problems.join('; ')}`);
+    else console.log(`      explained: ${f} — ${NOT_A_CALL_SITE[f].reason} (${NOT_A_CALL_SITE[f].evidence})`);
+  }
+  assert.deepStrictEqual(bad, [], `an allow-list entry failed its proof and is UNEXPLAINED again:\n        ${bad.join('\n        ')}`);
+});
+
+t('the comment proof can say NO — a real call is never proven to be a comment', () => {
+  // A proof that cannot fail is decoration. Each case below is a shape a real
+  // order call could take; every one must be refused.
+  const real = [
+    "const g = 1;\nasync function f(b) {\n  await b.placeOrder({ qty: g });\n}\n",
+    "/* header */ broker.placeOrder({ qty: 1 });\n",
+    "const s = `\n${broker.placeOrder({ qty: 1 })}\n`;\n",
+    "function f(b) { return b\n  .placeOrder({ qty: 1 }); }\n",
+  ];
+  const lineOf = (src) => src.split('\n').findIndex((l) => /placeOrder\(/.test(l)) + 1;
+  for (const src of real) {
+    assert.ok(blockCommentProof(src, [lineOf(src)]).length > 0, `proved a real call to be a comment:\n${src}`);
+  }
+  // …and it says YES for the shape live-supervisor.js actually has.
+  const prose = "/* header\n   Re-derived by grepping every `placeGuarded({` and every `.broker|.live\n   .placeOrder(` in production code.\n*/\n'use strict';\n";
+  assert.deepStrictEqual(blockCommentProof(prose, [2, 3]), []);
+  assert.ok(blockCommentProof('function (', [1]).length > 0, 'an unparseable file must fail the proof');
+});
+
 t('no order-capable file is missing from the key map', () => {
-  const unmapped = [...CAPABLE.keys()].filter((f) => !(f in KEY2) && !(f in CHOKEPOINT));
+  const unmapped = [...CAPABLE.keys()].filter((f) => !(f in KEY2) && !(f in CHOKEPOINT) && !provenNotACallSite(f));
   assert.deepStrictEqual(unmapped, [],
     `these files can reach a broker and have no declared key 2: ${unmapped.join(', ')}. ` +
     'An unmapped path is not a safe path — it is an unexamined one.');
@@ -193,6 +311,7 @@ t('every order-capable path consults a key 2', () => {
   for (const file of [...CAPABLE.keys()].sort()) {
     if (KEY2[file] === null) continue;             // deliberate, argued in §3
     if (CHOKEPOINT[file]) continue;                // the guard itself — see the note above
+    if (provenNotACallSite(file)) continue;        // proven above; an unproven entry stays HERE
     if (!readsKey2(file)) missing.push(`${file} (expects ${KEY2[file]})`);
   }
   if (missing.length) {
@@ -258,7 +377,7 @@ t('THE LIMIT OF THIS METHOD, stated rather than glossed', () => {
      Settling the rest needs a runtime probe — set key 1 only, drive each path,
      and assert the broker was never reached. The parity harness can do it; it
      has not been run for this purpose. Recorded, not claimed. */
-  const evaluable = [...CAPABLE.keys()].filter((f) => !CHOKEPOINT[f] && KEY2[f] !== null);
+  const evaluable = [...CAPABLE.keys()].filter((f) => !CHOKEPOINT[f] && KEY2[f] !== null && !provenNotACallSite(f));
   const confirmed = evaluable.filter((f) => !readsKey2(f)).length;
   console.log(`      confirmed one-key : ${confirmed} of ${evaluable.length}`);
   console.log(`      UNEVALUABLE       : ${evaluable.length - confirmed} — file-level presence is not path-level proof`);
@@ -331,4 +450,9 @@ t('live-permission grants on "true" only, and defaults to refusing', () => {
 });
 
 console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${failures} failing (findings above are the deliverable)`);
-process.exit(0);   // Tier 0: this file reports, it does not gate the suite
+/* 2026-10-11 (T12, docs/229): this line was `process.exit(0)` — "Tier 0: this file
+   reports, it does not gate the suite". For a month it printed two ✗ and the runner
+   counted it as a pass. A finding nobody is made to read is not reported; it is
+   archived. The §2 ratchet already exists so that a KNOWN defect can be pinned and
+   kept green — so any ✗ left here is, by construction, unexplained, and it fails. */
+process.exit(failures === 0 ? 0 : 1);
