@@ -43,14 +43,24 @@ catch (e) { console.error('[alerts-engine] mount failed:', e.message); }
 
 Delete the four lines. Nothing else in `server.js` references the engine.
 
-## Per-type mute (owner request, 2026-10-11) — DELIVERY ONLY
+## Per-type mute (owner request, 2026-10-11; semantics fixed the same day) — DELIVERY ONLY
 
-The owner can switch off the delivery (or only the sound) of one alert type at a time. Nothing about
-**what is detected** changes: a muted type's rule still runs with the same thresholds, every alert it makes
-is still written to `data/alerts-engine/alerts-<day>.jsonl`, still appears in `/feed` and `/stream` (marked
-`held`), is still counted in the 15:45 summary and still gets its outcome measured (max multiple, time to 2X,
-SL). Probabilities are untouched. The mute only skips the inbox / toast / sound step — the same way the
-LOTTERY mute (`muteLottery`) has always worked.
+The owner can switch off the sound, or the listing, of one alert type at a time. Nothing about **what is
+detected** changes: a muted type's rule still runs with the same thresholds, every alert it makes is still
+written to `data/alerts-engine/alerts-<day>.jsonl`, is still counted in the 15:45 summary and still gets its
+outcome measured (max multiple, time to 2X, SL). Probabilities are untouched.
+
+| Switch | What the owner sees | Logged / summary / outcome |
+|---|---|---|
+| **Sound OFF** | alert still **shown** everywhere an un-muted alert is: Alert Center list (`/feed`), live `/stream`, toast, bot inbox (`/api/alerts/inbox`). No sound; the row carries `soundMuted: true` (the page draws a small 🔕). | unchanged |
+| **Enabled OFF** | alert **hidden** from `/feed`, `/stream`, inbox and toasts. `/feed?includeMuted=1` (audit / stats) lists it with `held: "muted (owner)"`; the default `/feed` says how many it left out (`hiddenMuted`). Disabling needs `confirm: true` and writes a log entry. | unchanged |
+| P3 types (5) | Enabled **locked ON** (409 LOCKED); Sound can be OFF. | unchanged |
+| critical P5 alert | always delivered, even when its type is Enabled OFF; Sound CAN be OFF (`sound: "none"`, `soundMuted: true`, still delivered). | unchanged |
+
+"/api/alerts" in this repo: there is no literal `/api/alerts` route. The Alert Center list is
+`GET /api/alerts-engine/feed` (+ the `/stream` SSE); the older bot inbox list is `GET /api/alerts/inbox`
+(server.js, `alerter.inbox()`), which receives every *delivered* engine alert. The rule above applies to both:
+a sound-off alert is in both with `soundMuted: true`; an Enabled-OFF alert is in neither.
 
 No `server.js` change: both routes come from `alerts-engine.mount.js`, which is already mounted. They go live
 at the next bot restart.
@@ -73,33 +83,51 @@ at the next bot restart.
   - every **P3** type (`posPremium`, `trailExit`, `ivCrush`, `eodReminder`, `dayStop`):
     `lockedEnabled: true`, `lockReason: "P3 always on (owner rule)"` — it can be made silent, never disabled.
   - every **P5** type (`dataHealth`, `rateLimit`, `newsDiagramHealth`, `buzzHealth`): `lockedEnabled: false`,
-    `lockReason: "critical P5 alerts are always delivered"` — the type can be muted, but a single alert with
-    `critical: true` is always delivered with its `critical` sound, whatever the type's mute says.
+    `lockReason: "critical P5 alerts are always delivered"` — the type can be disabled, but a single alert with
+    `critical: true` is always delivered; its sound follows the type's Sound switch (`critical`, or `none` +
+    `soundMuted: true` when Sound is OFF).
   - all other types: `lockedEnabled: false`, `lockReason: null`.
 
-`POST /api/alerts-engine/mute` body `{ "type": "<ruleId>", "sound"?: true|false, "enabled"?: true|false }`
+`POST /api/alerts-engine/mute` body `{ "type": "<ruleId>", "sound"?: true|false, "enabled"?: true|false, "confirm"?: true }`
 
 | Case | Status | Body |
 |---|---|---|
 | valid (one or both fields) | 200 | exactly the GET object above (after the change) |
 | `type` missing or not a rule id | 400 | `{ ok:false, error:"UNKNOWN_TYPE", errors:[…] }` |
 | neither `sound` nor `enabled`, a non-boolean value, body not an object | 400 | `{ ok:false, error:"BAD_REQUEST", errors:[…] }` |
-| `enabled:false` on a P3 type | 409 | `{ ok:false, error:"LOCKED", type, lockReason:"P3 always on (owner rule)" }` |
+| `enabled:false` on a P3 type (with or without `confirm`) | 409 | `{ ok:false, error:"LOCKED", type, lockReason:"P3 always on (owner rule)" }` |
+| `enabled:false` without `confirm: true` (missing, or any non-`true` value) | 400 | `{ ok:false, error:"CONFIRM_REQUIRED", type, message:"Disabling … Send the same request with confirm:true to proceed." }` — nothing changes, nothing logged |
+
+Check order: UNKNOWN_TYPE → BAD_REQUEST → LOCKED → CONFIRM_REQUIRED. Enabling (`enabled:true`) and any `sound`
+change need no confirm. The same confirm step guards `POST /api/alerts-engine/settings`: a save whose `mute` map
+newly disables a type is refused (400, `errors:["CONFIRM_REQUIRED: …"]`) unless the body has `confirm: true`;
+re-saving an existing mute needs none.
 
 The POST is registered exactly like `POST /api/alerts-engine/settings` — after `installRouteGuard`, so the
 same route guard applies (loopback, or the control token from another device). Nothing is allowlisted.
+
+### Feed / stream contract
+
+`GET /api/alerts-engine/feed?…&includeMuted=1` — `includeMuted` accepts `1|true|yes`; anything else = off.
+Response adds `includeMuted: boolean` and `hiddenMuted: <number of Enabled-OFF rows left out in this window>`
+(always 0 with `includeMuted=1`). `GET /api/alerts-engine/stream?includeMuted=1` — same rule for the SSE stream.
+
+Every alert row written since this change has `soundMuted: boolean` (true only when the owner's Sound OFF
+silenced a delivered alert) and, when true, `soundMutedBy: "owner"`. Rows written before 2026-10-11's restart
+may lack the field, or carry the old string `"owner"`. The inbox row (`/api/alerts/inbox`) of an engine alert
+carries the same `soundMuted` boolean (`alerts.js send()` stores it only when the caller passes a boolean).
 
 ### Delivery semantics (alerts-engine.js `emit`)
 
 | Type state | Alert | Result |
 |---|---|---|
-| `enabled:false` | any, except a P3 alert and a critical P5 alert | `held: "muted (owner)"`, `sound: "none"`, `delivered: []`, `stats.muted += 1` — logged, in feed/stream (held), summary and outcome as before |
-| `enabled:false` | P5 with `critical: true` | delivered, `sound: "critical"` |
-| `sound:false` | delivered alert (not critical P5) | delivered to inbox/toast, `sound: "none"`, `soundMuted: "owner"` |
-| `sound:false` | P5 critical | `sound: "critical"` |
+| `enabled:false` | any, except a P3 alert and a critical P5 alert | `held: "muted (owner)"`, `sound: "none"`, `soundMuted: false`, `delivered: []`, `stats.muted += 1` — logged to the jsonl, in the summary and outcome as before; **hidden** from `/feed` and `/stream` unless `includeMuted=1`; not sent to inbox/toast |
+| `enabled:false` | P5 with `critical: true` | delivered (inbox, toast, feed, stream), `sound: "critical"` (or `"none"` + `soundMuted: true` if Sound is also OFF) |
+| `sound:false` | any delivered alert, **including** a critical P5 and a P3 | delivered to inbox/toast and listed in feed/stream exactly like an un-muted alert, `sound: "none"`, `soundMuted: true`, `soundMutedBy: "owner"` |
 
 Order of the hold checks: LOTTERY mute → owner mute → quiet mode → silent P4/P5 → log-only. The global
-`channels.sound` switch still applies on top.
+`channels.sound` switch still applies on top (it silences without setting `soundMuted`). Rows held for any other
+reason (LOTTERY, quiet mode, silent P4/P5) stay in `/feed` as before — only `"muted (owner)"` is hidden.
 
 ### Persistence
 
@@ -115,9 +143,20 @@ Only types that differ from all-on are stored; unmuting removes the entry. The v
 rule id, a non-boolean `sound` / `enabled`, and `enabled:false` on a P3 type (a hand-edited file with any of
 these is refused as a whole, like every other invalid setting). A `POST /settings` that does not name `mute`
 keeps the current mute (it is not reset to all-on). Every change is appended to
-`data/alerts-engine/mute-changes.jsonl` (`{at, via, type, was, now}`; a mute change made through
-`POST /settings` is logged with `via:"settings", before, after`). There was no settings change log before this.
+`data/alerts-engine/mute-changes.jsonl` as `{at, via:"mute", type, from:{sound,enabled}, to:{sound,enabled},
+confirm, ip, origin}` (`ip` = the caller's address, `origin` = its Origin or Referer header, `null` when absent);
+a disable always has `confirm: true`. A mute change made through `POST /settings` is logged with
+`via:"settings", before, after, confirm`. Lines written before the 2026-10-11 semantics fix use `was` / `now`
+instead of `from` / `to` and have no `confirm` / `ip` / `origin`. There was no settings change log before this.
 
-Tests: `test/alerts-engine.test.js` — GET shape, POST toggles, 409 lock, 400 bad input, validator, muted type
-held but logged + summarised + outcome-measured, `sound:false` delivered silent, critical P5 delivered while
-muted, P3 silent-but-delivered, settings POST keeps the mute, persistence across a new engine instance, change log.
+Tests: `test/alerts-engine.test.js` — GET shape, POST toggles, 400 CONFIRM_REQUIRED without `confirm:true` (and
+200 with it), 409 lock for all 5 P3 types, 400 bad input, validator, Enabled-OFF hidden from `/feed` and `/stream`
+but returned by `?includeMuted=1`, in the jsonl, summarised and outcome-measured, the owner's test (a sound-off
+alert appears in `GET /api/alerts-engine/feed` and in `GET /api/alerts/inbox` with `soundMuted: true`), critical P5
+delivered while its type is disabled, critical P5 with Sound OFF → `soundMuted: true` and still delivered, P3
+silent-but-delivered, settings POST keeps the mute and needs confirm to disable, persistence across a new engine
+instance, change log with from/to/confirm/ip.
+
+Restart: the engine, the mount and `alerts.js` are loaded once at boot, so all of this goes live at the next bot
+restart. `public/alerts.html` (S2) already reads `soundMuted` as a boolean, sends `confirm:true` and has the
+"show disabled (audit)" box for `?includeMuted=1`.

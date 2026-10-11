@@ -64,8 +64,11 @@ class Alerts {
    * @param {string} a.title
    * @param {string} a.body
    * @param {string} [a.kind] free label: 'catalyst', 'ops', 'trade'
+   * @param {boolean} [a.soundMuted] alerts-engine: the owner switched this alert type's Sound OFF — the row is
+   *                          shown like any other, carrying soundMuted:true (docs/202 §Per-type mute). Stored
+   *                          only when it is a boolean, so every other caller's rows are unchanged.
    */
-  async send({ id, title, body, kind = 'general' } = {}) {
+  async send({ id, title, body, kind = 'general', soundMuted } = {}) {
     const at = new Date(this.now()).toISOString();
     const key = String(id || '').trim();
     if (!key) {
@@ -76,7 +79,7 @@ class Alerts {
     }
     this.stats.attempted++;
 
-    const stored = this._toInbox({ id: key, at, title: title || '', body: body || '', kind });
+    const stored = this._toInbox({ id: key, at, title: title || '', body: body || '', kind, ...(typeof soundMuted === 'boolean' ? { soundMuted } : {}) });
     if (stored.stored) {
       return { delivered: true, channel: 'inbox', inbox: stored, reason: null, id: key, at,
                detail: 'shown in the bot inbox' };

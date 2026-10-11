@@ -28,14 +28,51 @@ let n = 0;
 const ok = (c, m) => { n++; assert.ok(c, m); };
 const eq = (a, b, m) => { n++; assert.strictEqual(a, b, m); };
 
-const prodFiles = () => require('child_process')
-  .execSync('git ls-files "*.js"', { cwd: ROOT }).toString().trim().split('\n')
-  /* vendor/ added to the exclusions 2026-10-10 (PROGRESS-S1). vendor/pdfjs (Mozilla
-     pdf.js, with its own LICENSE) arrived in fa2b1d0d and put 37 third-party silent
-     catches into a ratchet about OUR code — 21 in pdf.js, 16 in pdf.worker.js. Nobody
-     here can fix them, so counting them only hides how far our own number moved. */
-  .filter((f) => !/^(test|scripts|stock|backtest-real|backtest-tv|deprecated|vendor)\//.test(f))
-  .filter((f) => !/^(bt-|export-)/.test(f));
+/* SCAN SCOPE = RUNTIME CODE ONLY (owner order, 2026-10-11).
+ *
+ *   runtime = server.js
+ *           + every file server.js's static require graph reaches — `require('./x')` string
+ *             literals, followed transitively, lazy requires inside functions included. That is
+ *             the repo-root modules the bot loads (the owner's "engines/": there is no engines/
+ *             directory), the EMA scanner's own folder, and the few bt-*.js modules the bot really loads
+ *             (bt-validate, bt-lib, bt-gex-vs-vix, …) — those run in production, so they count.
+ *             The two child-process scripts the bot spawns (alerts-prob.js, reversal-engine.js
+ *             in a worker) are already in the graph. The dynamic `require(name)` calls name
+ *             dhan-tick-feed / upstox-tick-feed, which the graph also reaches.
+ *           + public/js/** (the browser code every page loads).
+ *
+ *   EXCLUDED: tools/, scripts/, test/, deprecated/, vendor/, stock/, backtest-*, docs/, and every
+ *   root file the bot never requires (bt-* research runners, preflight-*, warehouse-*, mcp-server,
+ *   …). These are dev-only / offline scripts: they are not loaded by the running bot, so they
+ *   cannot cause runtime write tearing or an unchecked read in production. They stay outside the
+ *   ratchet. (Before 2026-10-11 the scan was "every tracked .js except test/ scripts/ stock/
+ *   backtest-* deprecated/ vendor/ bt-* export-*", which counted tools/ — 37 offline scripts.)
+ *   vendor/ stays excluded for the reason given 2026-10-10 (PROGRESS-S1): vendor/pdfjs (Mozilla
+ *   pdf.js) put 37 third-party silent catches into a ratchet about OUR code.
+ *
+ *   The limits below were NOT raised when the scope changed. */
+const runtimeFiles = (() => {
+  let cache = null;
+  return () => {
+    if (cache) return cache;
+    const tracked = new Set(require('child_process')
+      .execSync('git ls-files "*.js"', { cwd: ROOT }).toString().trim().split('\n'));
+    const isFile = (p) => { try { return fs.statSync(path.join(ROOT, p)).isFile(); } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
+    const seen = new Set(); const stack = ['server.js'];
+    while (stack.length) {
+      const f = stack.pop(); if (seen.has(f)) continue; seen.add(f);
+      const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+      for (const m of src.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g)) {
+        const p = path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1]));
+        const hit = [p, p + '.js', p + '/index.js'].find((c) => c.endsWith('.js') && isFile(c));
+        if (hit && !/^(tools|scripts|test|deprecated|vendor)\//.test(hit)) stack.push(hit);
+      }
+    }
+    cache = [...tracked].filter((f) => seen.has(f) || /^public\/js\//.test(f)).sort();
+    return cache;
+  };
+})();
+const prodFiles = runtimeFiles;
 
 // strip comments before counting anything: a comment quoting a defect is a warning, not the defect
 const strip = (src) => src.replace(/\r/g, '')

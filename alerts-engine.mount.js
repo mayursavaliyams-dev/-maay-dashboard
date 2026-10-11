@@ -3,13 +3,15 @@
  * alerts-engine.mount — the HTTP surface of alerts-engine.js. server.js calls mount(app, deps)
  * once (the lines to add are in docs/202-ALERTS-MOUNT.md); nothing else in server.js changes.
  *
- *   GET  /api/alerts-engine/feed?since=<ms>&day=YYYY-MM-DD&priority=P1&limit=500
- *   GET  /api/alerts-engine/stream              Server-Sent Events, one `data:` per new alert
+ *   GET  /api/alerts-engine/feed?since=<ms>&day=YYYY-MM-DD&priority=P1&limit=500&includeMuted=1
+ *                                               (types the owner switched OFF are hidden unless includeMuted=1)
+ *   GET  /api/alerts-engine/stream              Server-Sent Events, one `data:` per new alert (?includeMuted=1 as /feed)
  *   GET  /api/alerts-engine/settings            config + the 24 rules with wiring status + live inputs
  *   POST /api/alerts-engine/settings            validated, written to config/alerts.json
  *                                               (POST is behind the server's route guard / control token)
  *   GET  /api/alerts-engine/mute                the owner's per-type delivery mute {ok, types[], updatedAt}
- *   POST /api/alerts-engine/mute                {type, sound?, enabled?} → same shape; 400 bad input, 409 LOCKED
+ *   POST /api/alerts-engine/mute                {type, sound?, enabled?, confirm?} → same shape; 400 bad input,
+ *                                               400 CONFIRM_REQUIRED (enabled:false without confirm:true), 409 LOCKED
  *                                               (same route guard as POST /settings)
  *   GET  /api/alerts-engine/summary?day=        P1/P2 alerts with their outcome (max multiple, time to 2X, SL)
  *   GET  /api/alerts-engine/prob                the measured probability table, summarised
@@ -18,7 +20,7 @@
  * deps (all optional): fetch (server's _stFetch — in-process HTTP to the running bot), inbox (the
  * server's Alerts instance), telegram, noTimer, noBuild, and anything AlertsEngine accepts.
  */
-const { AlertsEngine } = require('./alerts-engine.js');
+const { AlertsEngine, isOwnerMuted } = require('./alerts-engine.js');
 const prob = require('./alerts-prob.js');
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,18 +29,23 @@ function mount(app, deps = {}) {
   const E = deps.engine || new AlertsEngine(deps);
   let json = null; try { json = require('express').json({ limit: '200kb' }); } catch (_) { json = null; }
 
+  /* ?includeMuted=1 (audits / stats only): also list the alerts of types the owner switched OFF (held 'muted (owner)').
+     Without it they are hidden from the feed and the stream — still in alerts-<day>.jsonl, the summary and the outcome. */
+  const wantMuted = (req) => /^(1|true|yes)$/i.test(String(req.query.includeMuted || ''));
+
   app.get('/api/alerts-engine/feed', (req, res) => {
     try {
       const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : null;
       const pr = /^P[1-5]$/.test(String(req.query.priority || '')) ? String(req.query.priority) : null;
-      res.json(E.feed({ since: Number(req.query.since) || 0, day, priority: pr, limit: Math.max(1, Math.min(2000, Number(req.query.limit) || 500)) }));
+      res.json(E.feed({ since: Number(req.query.since) || 0, day, priority: pr, limit: Math.max(1, Math.min(2000, Number(req.query.limit) || 500)), includeMuted: wantMuted(req) }));
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });
 
   app.get('/api/alerts-engine/stream', (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     res.write(`retry: 5000\n\n`);
-    const off = E.subscribe((a) => { try { res.write(`data: ${JSON.stringify(a)}\n\n`); } catch (_) {} });
+    const withMuted = wantMuted(req);
+    const off = E.subscribe((a) => { if (!withMuted && isOwnerMuted(a)) return; try { res.write(`data: ${JSON.stringify(a)}\n\n`); } catch (_) {} });
     const hb = setInterval(() => { try { res.write(`: hb ${Date.now()}\n\n`); } catch (_) {} }, 25000);
     if (hb.unref) hb.unref();
     req.on('close', () => { off(); clearInterval(hb); });
@@ -58,7 +65,8 @@ function mount(app, deps = {}) {
   app.get('/api/alerts-engine/mute', (_req, res) => { try { res.json(E.muteView()); } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); } });
   const postMute = (req, res) => {
     try {
-      const { status, ...r } = E.setMute(req.body);
+      const who = { ip: req.ip || (req.socket && req.socket.remoteAddress) || null, origin: req.get('origin') || req.get('referer') || null };
+      const { status, ...r } = E.setMute(req.body, who);
       res.status(status || (r.ok ? 200 : 400)).json(r);
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   };

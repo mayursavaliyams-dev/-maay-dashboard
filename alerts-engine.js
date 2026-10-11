@@ -190,11 +190,19 @@ const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };
 
 /* ── the owner's per-type mute (docs/202 §Per-type mute) — DELIVERY ONLY. A muted type is still detected,
-   logged, counted in the summary and outcome-measured exactly as before; only the inbox/toast/sound step
-   is skipped. Locks: a P3 type (risk & exit of an open paper position) can never be disabled; a P5 type
-   can, but a single P5 alert with critical:true is always delivered with its critical sound. */
+   logged, counted in the summary and outcome-measured exactly as before.
+     Sound OFF   → the alert is SHOWN everywhere an un-muted alert is (feed, stream, inbox, toast), with
+                   sound 'none' and soundMuted:true (the page draws a small 🔕).
+     Enabled OFF → held 'muted (owner)': hidden from the feed / stream the UI reads (opt-in ?includeMuted=1
+                   for audits), never sent to the inbox / toast; still in alerts-<day>.jsonl, the summary
+                   and the outcome measurement. Disabling needs confirm:true and is logged.
+   Locks: a P3 type (risk & exit of an open paper position) can never be disabled, only silenced; a P5 type
+   can be disabled, but a single P5 alert with critical:true is always delivered (its sound CAN be off). */
 const MUTE_LOCK = Object.freeze({ P3: 'P3 always on (owner rule)', P5: 'critical P5 alerts are always delivered' });
 const muteLock = (id) => { const r = RULE[id]; return { lockedEnabled: !!r && r.p === 'P3', lockReason: r ? MUTE_LOCK[r.p] || null : null }; };
+const OWNER_MUTED = 'muted (owner)';
+/** an alert hidden by the owner's Enabled-OFF switch (logged + measured, not listed) */
+const isOwnerMuted = (a) => !!a && a.held === OWNER_MUTED;
 
 function defaultConfig() {
   return {
@@ -532,10 +540,13 @@ class AlertsEngine {
        it keeps the current mute instead of resetting it to "all on" */
     if (input.mute === undefined) v.config.mute = JSON.parse(JSON.stringify((this.cfg && this.cfg.mute) || {}));
     if (input.muteUpdatedAt === undefined) v.config.muteUpdatedAt = (this.cfg && this.cfg.muteUpdatedAt) || null;
+    /* the same confirm step as POST /mute: a settings save that newly DISABLES a type must say confirm:true */
+    const newlyOff = Object.entries(v.config.mute || {}).filter(([id, m]) => m.enabled === false && this.muteOf(id).enabled).map(([id]) => id);
+    if (newlyOff.length && input.confirm !== true) return { ok: false, errors: [`CONFIRM_REQUIRED: this save disables ${newlyOff.join(', ')} (hidden from lists, toasts and inbox; still logged and measured) — send confirm:true`] };
     const cfg = this._withOptionSystem(v.config);
     const before = this.cfg && this.cfg.mute;
     this._writeConfig(cfg);
-    if (JSON.stringify(before || {}) !== JSON.stringify(cfg.mute)) this._logMute({ via: 'settings', before: before || {}, after: cfg.mute });
+    if (JSON.stringify(before || {}) !== JSON.stringify(cfg.mute)) this._logMute({ via: 'settings', before: before || {}, after: cfg.mute, confirm: input.confirm === true });
     return { ok: true, config: cfg };
   }
   _writeConfig(cfg) {
@@ -555,10 +566,12 @@ class AlertsEngine {
     return { ok: true, types: RULES.map((r) => ({ type: r.id, name: r.name, priority: r.p, ...this.muteOf(r.id), ...muteLock(r.id) })), updatedAt: this.cfg.muteUpdatedAt || null };
   }
   /**
-   * body { type, sound?, enabled? } → { ok:true, status:200, ...muteView() } | { ok:false, status:400|409, error, … }.
-   * Changes delivery only; persisted in config/alerts.json `mute` (atomic write), each change logged.
+   * body { type, sound?, enabled?, confirm? } → { ok:true, status:200, ...muteView() } | { ok:false, status:400|409, error, … }.
+   * enabled:false needs confirm:true (else 400 CONFIRM_REQUIRED); enabling and sound changes need none.
+   * Changes delivery only; persisted in config/alerts.json `mute` (atomic write), each change logged with
+   * {at, via, type, from, to, confirm, ip, origin} — `who` = { ip, origin } from the route.
    */
-  setMute(body) {
+  setMute(body, who = {}) {
     const b = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
     const bad = (error, extra = {}) => ({ ok: false, status: 400, error, ...extra });
     if (typeof b.type !== 'string' || !RULE[b.type]) return bad('UNKNOWN_TYPE', { errors: [`type must be one of the ${RULES.length} rule ids (GET /api/alerts-engine/mute)`] });
@@ -569,6 +582,9 @@ class AlertsEngine {
     if (errs.length) return bad('BAD_REQUEST', { errors: errs });
     const lock = muteLock(b.type);
     if (b.enabled === false && lock.lockedEnabled) return { ok: false, status: 409, error: 'LOCKED', type: b.type, lockReason: lock.lockReason };
+    if (b.enabled === false && b.confirm !== true) {
+      return bad('CONFIRM_REQUIRED', { type: b.type, message: `Disabling "${RULE[b.type].name}" hides its alerts from the Alert Center, toasts and inbox (they are still logged and outcome-measured). Send the same request with confirm:true to proceed.` });
+    }
     const was = this.muteOf(b.type);
     const now = { sound: b.sound === undefined ? was.sound : b.sound, enabled: b.enabled === undefined ? was.enabled : b.enabled };
     if (now.sound !== was.sound || now.enabled !== was.enabled) {
@@ -579,7 +595,8 @@ class AlertsEngine {
       const v = validateConfig(next);
       if (!v.ok) return bad('INVALID', { errors: v.errors });
       this._writeConfig(v.config);
-      this._logMute({ via: 'mute', type: b.type, was, now });
+      this._logMute({ via: 'mute', type: b.type, from: was, to: now, confirm: b.confirm === true,
+        ip: who && who.ip ? String(who.ip).slice(0, 64) : null, origin: who && who.origin ? String(who.origin).slice(0, 200) : null });
     }
     return { status: 200, ...this.muteView() };
   }
@@ -655,17 +672,20 @@ class AlertsEngine {
     const om = this.muteOf(c.rule), alwaysOn = rule.p === 'P3' || priority === 'P3' || (priority === 'P5' && a.critical);
     let held = null;
     if (a.lottery && this.cfg.muteLottery) held = 'muted (LOTTERY)';
-    else if (!om.enabled && !alwaysOn) held = 'muted (owner)';
+    else if (!om.enabled && !alwaysOn) held = OWNER_MUTED;
     else if (this.cfg.quiet && priority !== 'P1') held = 'quiet mode (P1 only)';
     else if (priority === 'P4' || (priority === 'P5' && !a.critical)) held = 'silent (log + summary)';
     else if (c.logOnly) held = c.logOnly;
+    /* soundMuted is a boolean on every new row: true only when the owner's Sound OFF silenced a delivered alert
+       (soundMutedBy says who). Since 2026-10-11 this includes a critical P5 alert — it stays delivered. */
+    a.soundMuted = false;
     if (held) { a.sound = 'none'; a.held = held; if (/muted/.test(held)) this.stats.muted++; else if (/quiet/.test(held)) this.stats.quiet++; }
     else {
+      if (ch.sound && !om.sound) { a.sound = 'none'; a.soundMuted = true; a.soundMutedBy = 'owner'; }
+      else if (!ch.sound) a.sound = 'none';
       if (ch.telegram && (ch.telegramPriorities || []).includes(priority)) { const tg = this._tg(); if (tg && typeof tg.send === 'function') { const r = safe(() => tg.send(a.text, { key: 'ae:' + dedupeKey + ':' + level }), { queued: false, reason: 'telegram error' }); deliver.push({ ch: 'telegram', ok: !!(r && r.queued), why: r && r.reason ? r.reason : null }); } }
-      if (ch.inbox) { const ib = this._inbox(); if (ib && typeof ib.send === 'function') { Promise.resolve(ib.send({ id: 'ae:' + a.id, title: a.text.split('\n')[0], body: a.text, kind: 'alerts-engine' })).catch(() => {}); deliver.push({ ch: 'inbox', ok: true }); } }
+      if (ch.inbox) { const ib = this._inbox(); if (ib && typeof ib.send === 'function') { Promise.resolve(ib.send({ id: 'ae:' + a.id, title: a.text.split('\n')[0], body: a.text, kind: 'alerts-engine', soundMuted: a.soundMuted })).catch(() => {}); deliver.push({ ch: 'inbox', ok: true }); } }
       if (ch.toast) deliver.push({ ch: 'toast', ok: true });
-      if (!ch.sound) a.sound = 'none';
-      else if (!om.sound && !(priority === 'P5' && a.critical)) { a.sound = 'none'; a.soundMuted = 'owner'; }
     }
     a.delivered = deliver;
     this.recent.set(dedupeKey, { at: t, level });
@@ -680,11 +700,19 @@ class AlertsEngine {
     catch (e) { this.stats.errors++; this.stats.lastError = `log write: ${e.message}`; }
   }
 
-  feed({ since = 0, day = null, limit = 500, priority = null } = {}) {
+  /**
+   * The list the UI reads. An alert of a type the owner switched OFF (held 'muted (owner)') is left out unless
+   * includeMuted is true (audits / stats); `hiddenMuted` says how many were left out, so the absence is visible.
+   * The jsonl, the summary and the outcome measurement are not filtered.
+   */
+  feed({ since = 0, day = null, limit = 500, priority = null, includeMuted = false } = {}) {
     const d = day || ymd(this.now());
     const rows = d === this.day ? this.alerts : this.readLog(d);
-    const out = rows.filter((a) => a.at > Number(since || 0) && (!priority || a.priority === priority)).slice(-limit);
-    return { ok: true, day: d, count: out.length, rows: out, stats: this.stats, unmeasured: this.unmeasuredView(), probTable: this.tableInfo() };
+    const inWindow = rows.filter((a) => a.at > Number(since || 0) && (!priority || a.priority === priority));
+    const listed = includeMuted ? inWindow : inWindow.filter((a) => !isOwnerMuted(a));
+    const out = listed.slice(-limit);
+    return { ok: true, day: d, count: out.length, rows: out, includeMuted: !!includeMuted, hiddenMuted: inWindow.length - listed.length,
+      stats: this.stats, unmeasured: this.unmeasuredView(), probTable: this.tableInfo() };
   }
   unmeasuredView() { return [...this.unmeasured.entries()].map(([k, v]) => ({ bucket: k, contracts: v.contracts.size, n: v.n, reason: v.reason, example: v.example })).sort((a, b) => b.contracts - a.contracts).slice(0, 40); }
   tableInfo() { const t = this.table; return t ? { builtAt: t.builtAt, window: t.window, cases: t.cases, cells: Object.keys(t.cells || {}).length } : { builtAt: null, note: this._tableNote || 'not built yet' }; }
@@ -1664,4 +1692,4 @@ function newSeries(key, extra = {}) {
 }
 function safe(fn, dflt) { try { return fn(); } catch (_) { return dflt; } }
 
-module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };
+module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };

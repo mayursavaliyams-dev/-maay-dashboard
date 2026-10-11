@@ -474,13 +474,22 @@ async function systemAndSummary() {
       && g.j.types.filter((x) => x.priority !== 'P3' && x.priority !== 'P5').every((x) => !x.lockedEnabled && x.lockReason === null),
     'locks: the 5 P3 types are lockedEnabled ("P3 always on (owner rule)"); the 4 P5 types are not, with "critical P5 alerts are always delivered"');
 
-    const t1 = await post({ type: 'ivSpike', enabled: false });
+    /* confirm step (owner 2026-10-11): disabling needs confirm:true; enabling and sound changes need none */
+    const nc = await post({ type: 'ivSpike', enabled: false });
+    const ncF = await post({ type: 'ivSpike', enabled: false, confirm: 'yes' });
+    ok(nc.s === 400 && nc.j.ok === false && nc.j.error === 'CONFIRM_REQUIRED' && typeof nc.j.message === 'string' && nc.j.message.length > 20 && ncF.s === 400 && ncF.j.error === 'CONFIRM_REQUIRED'
+      && Em.muteOf('ivSpike').enabled === true && !fs.existsSync(path.join(Em.dir, 'mute-changes.jsonl')),
+    'enabled:false without confirm:true (or with a non-boolean confirm) → 400 CONFIRM_REQUIRED with a message; nothing changes, nothing logged');
+    const t1 = await post({ type: 'ivSpike', enabled: false, confirm: true });
     const t2 = await post({ type: 'oiWallShift', sound: false });
     ok(t1.s === 200 && t1.j.ok && T_(t1.j, 'ivSpike').enabled === false && T_(t1.j, 'ivSpike').sound === true && typeof t1.j.updatedAt === 'string'
       && t2.s === 200 && T_(t2.j, 'oiWallShift').sound === false && T_(t2.j, 'oiWallShift').enabled === true && T_(t2.j, 'ivSpike').enabled === false && Object.keys(t2.j).sort().join() === 'ok,types,updatedAt',
-    'POST /mute toggles one field of one type and answers with the same object as GET');
-    const lk = await post({ type: 'posPremium', enabled: false });
-    ok(lk.s === 409 && lk.j.ok === false && lk.j.error === 'LOCKED' && lk.j.lockReason === 'P3 always on (owner rule)' && Em.muteOf('posPremium').enabled === true, 'disabling a locked P3 type → 409 LOCKED with its lockReason; nothing changes');
+    'POST /mute toggles one field of one type (disable with confirm:true; sound with no confirm) and answers with the same object as GET');
+    const lks = await Promise.all(['posPremium', 'trailExit', 'ivCrush', 'eodReminder', 'dayStop'].map((type) => post({ type, enabled: false, confirm: true })));
+    const lk = lks[0];
+    ok(lks.every((r) => r.s === 409 && r.j.ok === false && r.j.error === 'LOCKED' && r.j.lockReason === 'P3 always on (owner rule)') && ['posPremium', 'trailExit', 'ivCrush', 'eodReminder', 'dayStop'].every((x) => Em.muteOf(x).enabled === true),
+      'disabling any of the 5 P3 types → 409 LOCKED with its lockReason, even with confirm:true; nothing changes');
+    ok(lk.j.type === 'posPremium', 'the 409 names the type');
     const bads = await Promise.all([post({ type: 'nope', enabled: false }), post({ type: 'ivSpike', enabled: 'no' }), post({ type: 'ivSpike', sound: 1 }), post({ type: 'ivSpike' }), post({ enabled: false }), post([1])]);
     ok(bads.every((r) => r.s === 400 && r.j.ok === false && typeof r.j.error === 'string') && bads[0].j.error === 'UNKNOWN_TYPE' && Em.muteOf('ivSpike').enabled === false,
       'bad input → 400: unknown type, non-boolean sound/enabled, neither field, no type, not an object');
@@ -493,23 +502,75 @@ async function systemAndSummary() {
     const m1 = Em.emit({ rule: 'ivSpike', subject: 'NIFTY', fields: { iv: '12 → 15' } }, T(12, 0));
     ok(m1 && m1.held === 'muted (owner)' && m1.sound === 'none' && m1.delivered.length === 0 && sentInbox.length === inb && Em.stats.muted === mutedBefore + 1,
       'a disabled type is still detected but held "muted (owner)": sound none, not delivered to inbox/toast, stats.muted +1');
-    ok(Em.readLog(D).some((a) => a.id === m1.id && a.held === 'muted (owner)') && Em.feed({ day: D }).rows.some((a) => a.id === m1.id) && streamed.some((a) => a.id === m1.id && a.held),
-      'and still logged to alerts-<day>.jsonl and in the feed (marked held, like a muted LOTTERY)');
-    await post({ type: 'cand2x', enabled: false });
+    ok(Em.readLog(D).some((a) => a.id === m1.id && a.held === 'muted (owner)') && streamed.some((a) => a.id === m1.id && a.held),
+      'Enabled OFF: still written to alerts-<day>.jsonl (held "muted (owner)") and still handed to the engine\'s listeners');
+    const fdHidden = await jm(`/api/alerts-engine/feed?day=${D}&since=0`), fdAudit = await jm(`/api/alerts-engine/feed?day=${D}&since=0&includeMuted=1`);
+    ok(fdHidden.s === 200 && !fdHidden.j.rows.some((a) => a.id === m1.id) && fdHidden.j.hiddenMuted === 1 && fdHidden.j.includeMuted === false
+      && fdAudit.s === 200 && fdAudit.j.rows.some((a) => a.id === m1.id && a.held === 'muted (owner)') && fdAudit.j.hiddenMuted === 0 && fdAudit.j.includeMuted === true,
+    'Enabled OFF: GET /feed hides the row (hiddenMuted 1 says so); GET /feed?includeMuted=1 returns it with held "muted (owner)"');
+    /* the SSE stream the page listens on: a muted row is skipped unless ?includeMuted=1 */
+    const firstEvent = (q, fireFn) => new Promise((resolve) => {
+      http.get(bm + '/api/alerts-engine/stream' + q, (res) => { let buf = ''; res.on('data', (c) => { buf += c; const m = /data: (.+)\n\n/.exec(buf); if (m) { res.destroy(); resolve(JSON.parse(m[1])); } }); setTimeout(fireFn, 50); });
+    });
+    const evHidden = await firstEvent('', () => { Em.emit({ rule: 'ivSpike', subject: 'BANKNIFTY', fields: {} }, T(12, 0, 30)); Em.emit({ rule: 'volBurst', subject: 'ABC', fields: {} }, T(12, 0, 31)); });
+    const evAudit = await firstEvent('?includeMuted=1', () => { Em.emit({ rule: 'ivSpike', subject: 'FINNIFTY', fields: {} }, T(12, 0, 32)); });
+    ok(evHidden.rule === 'volBurst' && evAudit.rule === 'ivSpike' && evAudit.held === 'muted (owner)',
+      'Enabled OFF: GET /stream skips the muted row (the first event is the next un-muted alert); /stream?includeMuted=1 sends it');
+    await post({ type: 'cand2x', enabled: false, confirm: true });
     const m2 = Em.emit({ rule: 'cand2x', contract: { sym: 'ABC', type: 'CE', strike: 100, expiry: EXP }, level: 1, price: 3.0, title: '2X candidate', fields: { probK: 2, prob: { measured: true, n: 40, days: 9, prob: { 2: 0.35 } } } }, T(9, 40));
     const sm = Em.summary(D).rows.find((x) => x.id === m2.id);
-    ok(m2.held === 'muted (owner)' && sm && sm.outcome.known && sm.outcome.maxMult === 2.03 && sm.outcome.minutesTo2x === 19, 'a muted P1 candidate is still counted in the summary and outcome-measured (max 2.03X, 2X in 19 min)');
+    ok(m2.held === 'muted (owner)' && sm && sm.outcome.known && sm.outcome.maxMult === 2.03 && sm.outcome.minutesTo2x === 19, 'Enabled OFF: a muted P1 candidate is still counted in the summary and outcome-measured (max 2.03X, 2X in 19 min)');
+    const inbSound = sentInbox.length;
     const s1 = Em.emit({ rule: 'oiWallShift', subject: 'NIFTY', fields: {} }, T(12, 1));
-    ok(s1 && !s1.held && s1.sound === 'none' && s1.soundMuted === 'owner' && s1.delivered.some((d) => d.ch === 'inbox') && sentInbox.length === inb + 1, 'sound:false → delivered to the inbox, sound "none"');
-    await post({ type: 'dataHealth', enabled: false, sound: false });
+    ok(s1 && !s1.held && s1.sound === 'none' && s1.soundMuted === true && s1.soundMutedBy === 'owner' && s1.delivered.some((d) => d.ch === 'inbox') && s1.delivered.some((d) => d.ch === 'toast')
+      && sentInbox.length === inbSound + 1 && sentInbox[sentInbox.length - 1].soundMuted === true,
+    'Sound OFF: delivered to inbox + toast exactly like an un-muted alert, sound "none", soundMuted true (boolean), soundMutedBy "owner"; the inbox row carries soundMuted true');
+    const fdS = await jm(`/api/alerts-engine/feed?day=${D}&since=0`);
+    const rowS = fdS.j.rows.find((a) => a.id === s1.id);
+    ok(fdS.s === 200 && rowS && rowS.soundMuted === true && !rowS.held && fdS.j.rows.filter((a) => a.rule !== 'oiWallShift').every((a) => a.soundMuted === false || a.held),
+      'OWNER TEST: a sound-off alert appears in the Alert Center list (GET /api/alerts-engine/feed) with soundMuted=true; other rows carry soundMuted=false');
+    const evS = await firstEvent('', () => { Em.emit({ rule: 'oiWallShift', subject: 'BANKNIFTY', fields: {} }, T(12, 1, 30)); });
+    ok(evS.rule === 'oiWallShift' && evS.soundMuted === true && !evS.held, 'Sound OFF: the alert is pushed on /stream (toast feed) with soundMuted=true');
+    await post({ type: 'dataHealth', enabled: false, confirm: true });
     const c1 = Em.emit({ rule: 'dataHealth', subject: 'NIFTY feed', critical: true, title: 'Data STALE 10 min', fields: {} }, T(12, 2));
     const c2 = Em.emit({ rule: 'dataHealth', subject: 'token', title: 'token ok', fields: {} }, T(12, 3));
-    ok(c1 && !c1.held && c1.sound === 'critical' && c1.delivered.some((d) => d.ch === 'inbox') && c2 && c2.held === 'muted (owner)',
-      'a critical P5 alert is delivered with its critical sound while its type is muted (enabled and sound off); a non-critical one of that type is held');
+    ok(c1 && !c1.held && c1.sound === 'critical' && c1.soundMuted === false && c1.delivered.some((d) => d.ch === 'inbox') && c2 && c2.held === 'muted (owner)'
+      && (await jm(`/api/alerts-engine/feed?day=${D}&since=0`)).j.rows.some((a) => a.id === c1.id),
+    'critical P5 with its type Enabled OFF: still delivered (inbox, feed) with the critical sound; a non-critical one of that type is held');
+    await post({ type: 'dataHealth', sound: false });
+    const c3 = Em.emit({ rule: 'dataHealth', subject: 'WS feed', critical: true, title: 'WS disconnected', fields: {} }, T(12, 4));
+    ok(c3 && !c3.held && c3.sound === 'none' && c3.soundMuted === true && c3.delivered.some((d) => d.ch === 'inbox') && (await jm(`/api/alerts-engine/feed?day=${D}&since=0`)).j.rows.some((a) => a.id === c3.id && a.soundMuted === true),
+      'critical P5 with its type Sound OFF (owner): still delivered and listed, sound "none", soundMuted true');
     await post({ type: 'posPremium', sound: false });
     const p1 = Em.emit({ rule: 'posPremium', subject: 'NIFTY 25000 CE', title: 'SL -30%', fields: {} }, T(12, 4));
-    ok(p1 && !p1.held && p1.delivered.length > 0 && p1.sound === 'none', 'a P3 type cannot be disabled, only made silent: still delivered');
+    ok(p1 && !p1.held && p1.delivered.length > 0 && p1.sound === 'none' && p1.soundMuted === true, 'a P3 type cannot be disabled, only made silent: still delivered, soundMuted true');
     off();
+
+    /* the older inbox list, GET /api/alerts/inbox (server.js: `res.json({ ok: true, ...alerter.inbox({ limit, unreadOnly }) })`).
+       server.js cannot be booted in a test (it starts the engines), so the route is mirrored here 1:1 over a REAL Alerts inbox
+       in a temp file, and the server.js line is checked to still be that one call. */
+    {
+      const { Alerts } = require('../alerts.js');
+      const alerter = new Alerts({ inboxFile: path.join(tmp, 'inbox-mute.json'), log: { warn() {}, error() {} } });
+      const Ei = engine({ inbox: alerter });
+      Ei._resetDay(D);
+      Ei.setMute({ type: 'oiWallShift', sound: false }); Ei.setMute({ type: 'ivSpike', enabled: false, confirm: true });
+      const appI = express(); require('../alerts-engine.mount.js').mount(appI, { engine: Ei, noTimer: true, noBuild: true });
+      appI.get('/api/alerts/inbox', (req, res) => { const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50)); res.json({ ok: true, ...alerter.inbox({ limit, unreadOnly: req.query.unread === '1' }) }); });
+      const srvI = http.createServer(appI); await new Promise((r) => srvI.listen(0, '127.0.0.1', r));
+      const bi = `http://127.0.0.1:${srvI.address().port}`;
+      const sOff = Ei.emit({ rule: 'oiWallShift', subject: 'NIFTY', fields: {} }, T(12, 10));
+      const eOff = Ei.emit({ rule: 'ivSpike', subject: 'NIFTY', fields: {} }, T(12, 11));
+      const plain = Ei.emit({ rule: 'volBurst', subject: 'ABC', fields: {} }, T(12, 12));
+      await new Promise((r) => setTimeout(r, 30));
+      const ib = await fetch(bi + '/api/alerts/inbox?limit=50').then((r) => r.json());
+      const srvSrc = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+      ok(/app\.get\('\/api\/alerts\/inbox'[\s\S]{0,200}alerter\.inbox\(\{ limit, unreadOnly: req\.query\.unread === '1' \}\)/.test(srvSrc), 'server.js GET /api/alerts/inbox is still the single alerter.inbox() call mirrored here');
+      ok(ib.ok && ib.rows.some((r) => r.id === 'ae:' + sOff.id && r.soundMuted === true) && ib.rows.some((r) => r.id === 'ae:' + plain.id && r.soundMuted === false) && !ib.rows.some((r) => r.id === 'ae:' + eOff.id),
+        'OWNER TEST (inbox): GET /api/alerts/inbox lists the sound-off alert with soundMuted=true and the plain one with soundMuted=false; the Enabled-OFF alert is not in the inbox');
+      ok(Ei.readLog(D).some((a) => a.id === eOff.id && a.held === 'muted (owner)'), 'and the Enabled-OFF alert is in alerts-<day>.jsonl');
+      srvI.close();
+    }
 
     const keep = await post({ budgetRs: 31000 }, '/api/alerts-engine/settings');
     ok(keep.s === 200 && Em.cfg.budgetRs === 31000 && Em.muteOf('ivSpike').enabled === false && Em.muteOf('oiWallShift').sound === false, 'a POST /settings that does not name mute keeps the mute (no reset to all-on)');
@@ -521,7 +582,16 @@ async function systemAndSummary() {
     const un = await post({ type: 'ivSpike', enabled: true });
     ok(un.s === 200 && T_(un.j, 'ivSpike').enabled === true && !('ivSpike' in JSON.parse(fs.readFileSync(Em.configFile, 'utf8')).mute), 'unmuting removes the type from the stored map');
     const lines = fs.readFileSync(path.join(Em.dir, 'mute-changes.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-    ok(lines.length === 6 && lines.every((x) => x.at && x.via === 'mute' && x.type && x.was && x.now), `every change is logged to mute-changes.jsonl (${lines.length}); refused requests are not`);
+    ok(lines.length === 7 && lines.every((x) => x.at && x.via === 'mute' && x.type && x.from && x.to && typeof x.confirm === 'boolean' && 'ip' in x && 'origin' in x), `every change is logged to mute-changes.jsonl {at, via, type, from, to, confirm, ip, origin} (${lines.length}); refused requests are not`);
+    const offs = lines.filter((x) => x.from.enabled === true && x.to.enabled === false);
+    ok(offs.length === 3 && offs.every((x) => x.confirm === true && /127\.0\.0\.1/.test(String(x.ip))) && offs.map((x) => x.type).join() === 'ivSpike,cand2x,dataHealth',
+      'each disable is logged with confirm:true and the caller ip (ivSpike, cand2x, dataHealth)');
+    /* POST /settings cannot bypass the confirm step: a save that newly disables a type needs confirm:true too */
+    const sNo = await post({ mute: { ...Em.cfg.mute, volBurst: { sound: true, enabled: false } } }, '/api/alerts-engine/settings');
+    const sYes = await post({ mute: { ...Em.cfg.mute, volBurst: { sound: true, enabled: false } }, confirm: true }, '/api/alerts-engine/settings');
+    const sKeep = await post({ budgetRs: 32000, mute: Em.cfg.mute }, '/api/alerts-engine/settings');
+    ok(sNo.s === 400 && /CONFIRM_REQUIRED/.test(sNo.j.errors.join()) && sYes.s === 200 && Em.muteOf('volBurst').enabled === false && sKeep.s === 200,
+      'POST /settings that newly disables a type → 400 CONFIRM_REQUIRED; with confirm:true → 200; re-saving an existing mute needs no confirm');
     srvM.close();
   }
 
