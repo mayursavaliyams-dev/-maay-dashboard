@@ -13,7 +13,7 @@ PROPOSED rows (T61–T65) start only after an owner "હા" in APPROVALS (A8–
 
 | Day | S1 (backend) | S2 (UI) |
 |---|---|---|
-| Mon 12-10 (market) | 08:30 pre-market (token exp 10:27 refresh, contract list, results jobs 07:55) · market: monitoring + T36 read-only log check · 15:35 T47 Phase 2 candles · 16:00 T14 PERF batch 2 · evening T32, T40 (+ one restart after 16:00, makes T33/T34/T35 live) · 20:00 T48 | market: T49 (fo-analyst fix + commit T23, T25–T30), T52 · evening T50, T51 (after S1 restart), T31 |
+| Mon 12-10 (market) | 08:15 token check (new) · 08:30 pre-market · market: monitoring + T36 read-only log check · **after 15:30 top priority: T37 alert scorecard → T39 2X/5X caught vs missed → T38 silence alerts not better than random** · then T47, 16:00 slot moves after these · alert noise cap live after evening restart | market: T49 (fo-analyst fix + commit T23, T25–T30), T52 · evening T50, T51 (after S1 restart), T31 |
 | Tue 13-10 (market) | market: T48 check graded gap, monitoring · after close T37 scorecard · 16:00 T46 PERF batch 3 · evening T39 capture census | market: T53 contrast · evening T54 (after T37), T31 |
 | Wed 14-10 (market) | market: monitoring, collect T37/T39 day 2 · after close T45 mute deliver-only (characterization first) · 16:00 next PERF batch (row added by nightly) · evening T41 Reddit | T55 (after T39), T58 (after T45), T31 |
 | Thu 15-10 (market) | market: monitoring · after close T38 quiet alerts (needs T37 n ≥ 30 per rule) · 16:00 PERF batch · evening T13 spot scale, then T20 PLAN-B A | T54 finish, T53 finish, T31 finish |
@@ -33,3 +33,6 @@ PROPOSED rows (T61–T65) start only after an owner "હા" in APPROVALS (A8–
 
 Also watched: TRENT/VEDL/LICI spot on a different scale (141 sessions, T13); SENSEX stop moved on stale LTP (T32);
 Reddit lane 16/16 blocked (T41); outlook edge:false (T48).
+
+
+> Owner change 2026-10-11 21:45: T37/T39/T38 moved to Monday after 15:30 (top priority after T36); P2 trade-alert cap 30/day (score ≥ 9 above) built tonight; Phase 4 table goes into the 07:30 note; 08:15 token check added. A8/A12 = TODO (backtest first, INFO_ONLY); A10 conditional; A9/A11 = ના.
