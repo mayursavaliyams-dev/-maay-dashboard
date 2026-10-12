@@ -225,3 +225,4 @@ Spec notes: PROMPT-OPTION-SYSTEM.md v1.2 is NOT in the repo or Downloads (only v
 - 22:xx T78+T79 checks: npm test 328/328, perf-budget 61/94/304 unchanged, repo-integrity 7/7 (new files git add -N). No restart done (coordinator decides; both fixes go live at the next restart, before 09:15 for the 10-13 session). 0 Dhan calls used.
 - 21:30 21:00 slot (late): DAILY-REPORT 21:00 written (S2 part included). PUSH SKIPPED: GitHub API says the repo is still public (private:false) and the tree scan still finds the 3 .env.example values (A5/A6 open). npm 328/328.
 - 21:3x restart (T78 labels + T79 chain recorder live).
+- 21:35 loop: no owner answers / IDEAS / new S2 requests (S2 board empty). Started T86 (alerts-engine SENSEX chain from Dhan instead of Sensibull last-close; fail closed).
