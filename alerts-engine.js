@@ -28,8 +28,14 @@ const path = require('path');
 const zlib = require('zlib');
 const { spawn } = require('child_process');
 const { dataPath } = require('./data-paths.js');
-const { writeFileAtomicSync, writeJsonSync } = require('./safe-write');
+const { writeFileAtomicSync, writeJsonSync, readJsonSync } = require('./safe-write');
 const prob = require('./alerts-prob.js');
+/* A catch that keeps its fallback still says what happened (PERF-DEBT T14): one line per site per minute. */
+const _warnAt = new Map();
+function warnOnce(where, e) {
+  const now = Date.now(); if (now - (_warnAt.get(where) || 0) < 60e3) return; _warnAt.set(where, now);
+  console.warn(`[alerts-engine] ${where}: ${e && e.message ? e.message : e}`);
+}
 const mismatch = require('./oi-mismatch.js');
 const writingFlow = require('./writing-flow.js');
 
@@ -657,7 +663,7 @@ class AlertsEngine {
   loadConfig() {
     let base = null;
     try {
-      const raw = JSON.parse(fs.readFileSync(this.configFile, 'utf8'));
+      const raw = readJsonSync(this.configFile);
       const v = validateConfig(raw);
       if (v.ok) base = v.config; else this._configError = v.errors.join('; ');
     } catch (e) { this._configError = fs.existsSync(this.configFile) ? `config/alerts.json unreadable: ${e.message}` : null; }
@@ -821,7 +827,7 @@ class AlertsEngine {
       if (a.onceKey) this.once.add(a.onceKey);
       if (a.rule === 'digest') this.done.digest = true;
     }
-    try { if (fs.existsSync(path.join(this.dir, `summary-${day}.json`))) this.done.summary = true; } catch (_) {}
+    try { if (fs.existsSync(path.join(this.dir, `summary-${day}.json`))) this.done.summary = true; } catch (e) { warnOnce('summary marker check', e); }
   }
   logFile(day) { return path.join(this.dir, `alerts-${day}.jsonl`); }
   readLog(day) {
@@ -932,14 +938,14 @@ class AlertsEngine {
   /* ── the measured table: read it, or build it in a CHILD process (never on the bot's thread) ── */
   ensureTable() {
     const f = path.join(this.dir, 'prob-table.json');
-    if (!this.deps.probTable) { try { const t = JSON.parse(fs.readFileSync(f, 'utf8')); if (t && t.cells) this.table = t; } catch (_) {} }
+    if (!this.deps.probTable) { try { const t = readJsonSync(f, { fallback: null }); if (t && t.cells) this.table = t; } catch (e) { warnOnce('prob-table read', e); } }
     if (this.deps.noBuild || this._building) return;
     const age = this.table ? this.now() - Date.parse(this.table.builtAt) : Infinity;
     if (age < 20 * 3600e3 && this.table && (this.table.window.indexFrom === this.cfg.prob.indexFrom)) return;
     this._building = true; this._tableNote = 'building in a child process…';
     try {
       const ch = spawn(process.execPath, [path.join(__dirname, 'alerts-prob.js'), '--build', '--out', f, '--index-from', this.cfg.prob.indexFrom], { stdio: 'ignore', windowsHide: true });
-      ch.on('exit', (code) => { this._building = false; this._tableNote = code === 0 ? null : `table build exited ${code}`; if (code === 0) { try { this.table = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { this._tableNote = e.message; } } });
+      ch.on('exit', (code) => { this._building = false; this._tableNote = code === 0 ? null : `table build exited ${code}`; if (code === 0) { try { this.table = readJsonSync(f); } catch (e) { this._tableNote = e.message; } } });
       ch.on('error', (e) => { this._building = false; this._tableNote = 'table build failed: ' + e.message; });
     } catch (e) { this._building = false; this._tableNote = 'table build failed: ' + e.message; }
   }
@@ -994,7 +1000,7 @@ class AlertsEngine {
     const X = this.mkt.index;
     let st; try { st = fs.statSync(f); } catch (_) { this._in('indexMinutes', false, { error: `no data/opt-candles/${day}.json yet` }); return X; }
     if (`${st.mtimeMs}:${st.size}` !== X.mtime) {      // size too: two writes inside one clock tick share an mtime
-      let j; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { this._in('indexMinutes', false, { error: e.message }); return X; }
+      let j; try { j = readJsonSync(f); } catch (e) { this._in('indexMinutes', false, { error: e.message }); return X; }
       X.mtime = `${st.mtimeMs}:${st.size}`; const base = dayStart(day);
       for (const [k, bars] of Object.entries((j && j.series) || {})) {
         const [inst, ks, type] = k.split('|'); const strike = Number(ks);
@@ -1088,7 +1094,7 @@ class AlertsEngine {
   readTrades(day) {
     const rows = [];
     for (const f of this.dirs.ledgers) {
-      let a; try { a = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { continue; }
+      let a; try { a = readJsonSync(f); } catch (_) { continue; }
       if (!Array.isArray(a)) a = Array.isArray(a && a.trades) ? a.trades : [];
       for (const x of a) {
         if (!x || !isNum(Number(x.pnl))) continue;
@@ -1109,12 +1115,12 @@ class AlertsEngine {
   contracts(ctx) {
     const out = [], mi = ctx.m - OPEN;
     const lastIdx = (arr, upto) => { for (let i = Math.min(upto, NMIN - 1); i >= 0 && i > upto - 4; i--) if (!Number.isNaN(arr[i])) return i; return -1; };
-    let reg = null; try { reg = require('./instrument-registry'); } catch (_) {}
+    let reg = null; try { reg = require('./instrument-registry'); } catch (e) { warnOnce('instrument-registry (contracts)', e); }
     const cal = safe(() => require('./market-calendar'), null);
     /* index: the chain is the live price; the minute record gives today's path */
     for (const inst of ['NIFTY', 'BANKNIFTY', 'SENSEX']) {
       const ch = ctx.chains[inst];
-      let exp = null; try { exp = prob.indexExpiry(inst, ctx.day, cal); } catch (_) {}
+      let exp = null; try { exp = prob.indexExpiry(inst, ctx.day, cal); } catch (e) { warnOnce(`indexExpiry ${inst}`, e); }
       const dte = prob.sessionsBetween(ctx.day, exp, cal);
       const lot = reg ? safe(() => reg.lotSize(inst), null) : null;
       if (!ch) {
@@ -1515,7 +1521,7 @@ class AlertsEngine {
   /* 10 — OI wall shift (index) */
   evWallShift(ctx) {
     const R = this.cfg.rules.oiWallShift, out = [];
-    let reg = null; try { reg = require('./instrument-registry'); } catch (_) {}
+    let reg = null; try { reg = require('./instrument-registry'); } catch (e) { warnOnce('instrument-registry (wall shift)', e); }
     for (const [inst, h] of Object.entries(this.hist.chain)) {
       if (h.length < 3) continue; const now = h[h.length - 1], prev = h[h.length - 2], then = this._then(h, now.at, R.lookbackMin); if (!then) continue;
       const step = (reg && safe(() => reg.step(inst), null)) || 50;
@@ -1878,10 +1884,10 @@ class AlertsEngine {
     const out = [], R = this.cfg.rules;
     const cal = safe(() => require('./market-calendar'), null);
     if (R.events.on) {
-      let fo = null; try { fo = new Set((this.deps.foSymbols || (() => require('./nse-sources').foSymbols()))()); } catch (_) {}
+      let fo = null; try { fo = new Set((this.deps.foSymbols || (() => require('./nse-sources').foSymbols()))()); } catch (e) { warnOnce('F&O symbol list', e); }
       const horizon = []; let d = ctx.day; for (let i = 0; i <= R.events.days; i++) { horizon.push(d); d = cal ? cal.nextTradingDay(d) : new Date(Date.parse(d) + 86400e3).toISOString().slice(0, 10); }
       const last = horizon[horizon.length - 1];
-      let rows = []; try { rows = JSON.parse(fs.readFileSync(this.dirs.boardMeetings, 'utf8')); this._in('boardMeetings', true, { rows: rows.length }); } catch (e) { this._in('boardMeetings', false, { error: e.message }); }
+      let rows = []; try { rows = readJsonSync(this.dirs.boardMeetings); this._in('boardMeetings', true, { rows: rows.length }); } catch (e) { this._in('boardMeetings', false, { error: e.message }); }
       const seen = new Set();
       for (const r of rows) {
         if (!r || !r.sym || !r.meetingDate || r.meetingDate < ctx.day || r.meetingDate > last) continue;
@@ -1899,7 +1905,7 @@ class AlertsEngine {
       }
       const S = this.mkt.stock; const exps = new Set();
       if (S) for (const k of S.keys) { const p = k.split('|'); if (p[3]) exps.add(p[3]); }
-      try { const wl = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'ema-cross-watchlist.json'), 'utf8')); if (wl && wl.expiry) exps.add(wl.expiry); } catch (_) {}
+      try { const wl = readJsonSync(path.join(__dirname, 'config', 'ema-cross-watchlist.json'), { fallback: null }); if (wl && wl.expiry) exps.add(wl.expiry); } catch (e) { warnOnce('ema-cross watchlist read', e); }
       if (exps.has(ctx.day)) out.push({ rule: 'expiryDay', title: 'Stock options expiry day', subject: 'F&O stocks', tag: 'STOCK', onceKey: `expiry|STOCK|${ctx.day}`, gu: 'આજે સ્ટોક ઓપ્શનની માસિક એક્સપાયરી છે.' });
     }
     return out;

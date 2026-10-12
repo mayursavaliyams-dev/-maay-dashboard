@@ -33,6 +33,13 @@
  */
 const { AlertsEngine, isOwnerMuted } = require('./alerts-engine.js');
 const prob = require('./alerts-prob.js');
+const { readJsonSync } = require('./safe-write.js');
+/* A catch that keeps its fallback still says what happened (PERF-DEBT T14): one line per site per minute. */
+const _warnAt = new Map();
+function warnOnce(where, e) {
+  const now = Date.now(); if (now - (_warnAt.get(where) || 0) < 60e3) return; _warnAt.set(where, now);
+  console.warn(`[alerts-engine.mount] ${where}: ${e && e.message ? e.message : e}`);
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -56,8 +63,8 @@ function mount(app, deps = {}) {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' });
     res.write(`retry: 5000\n\n`);
     const withMuted = wantMuted(req);
-    const off = E.subscribe((a) => { if (!withMuted && isOwnerMuted(a)) return; try { res.write(`data: ${JSON.stringify(a)}\n\n`); } catch (_) {} });
-    const hb = setInterval(() => { try { res.write(`: hb ${Date.now()}\n\n`); } catch (_) {} }, 25000);
+    const off = E.subscribe((a) => { if (!withMuted && isOwnerMuted(a)) return; try { res.write(`data: ${JSON.stringify(a)}\n\n`); } catch (e) { warnOnce('stream write', e); } });
+    const hb = setInterval(() => { try { res.write(`: hb ${Date.now()}\n\n`); } catch (e) { warnOnce('stream heartbeat', e); } }, 25000);
     if (hb.unref) hb.unref();
     req.on('close', () => { off(); clearInterval(hb); });
   });
@@ -91,7 +98,7 @@ function mount(app, deps = {}) {
   app.get('/api/alerts-engine/summary', (req, res) => {
     try {
       const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : E.day || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-      let saved = null; try { saved = JSON.parse(require('fs').readFileSync(require('path').join(E.dir, `summary-${day}.json`), 'utf8')); } catch (_) {}
+      let saved = null; try { saved = readJsonSync(require('path').join(E.dir, `summary-${day}.json`), { fallback: null }); } catch (e) { warnOnce('summary read', e); }
       /* T71: every row carries chart (the alert's own exact-candle ?at= URL, as in the feed) + at (ms). A summary saved
          before T71 has neither: joined from that day's alerts-<day>.jsonl by id (null when the alert has no chart) */
       if (saved && Array.isArray(saved.rows) && saved.rows.some((r) => r && (r.chart === undefined || r.at === undefined))) {

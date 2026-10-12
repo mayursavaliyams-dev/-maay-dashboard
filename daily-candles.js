@@ -36,7 +36,13 @@ const path = require('path');
 const zlib = require('zlib');
 const { promisify } = require('util');
 const gunzip = promisify(zlib.gunzip);
-const { writeJsonSync } = require('./safe-write');
+const { writeJsonSync, readJsonSync } = require('./safe-write');
+/* A catch that keeps its fallback still says what happened (PERF-DEBT T14): one line per site per minute. */
+const _warnAt = new Map();
+function warnOnce(where, e) {
+  const now = Date.now(); if (now - (_warnAt.get(where) || 0) < 60e3) return; _warnAt.set(where, now);
+  console.warn(`[daily-candles] ${where}: ${e && e.message ? e.message : e}`);
+}
 
 const IST = 5.5 * 3600e3;
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -137,7 +143,7 @@ class DailyCandles {
   _niftyDaily() { return this._memo(this.p('bt-data', 'nifty-daily.json'), (f) => this._parseNiftyDaily(f)); }
   _parseNiftyDaily(file) {
     const out = new Map(); if (!file) return out;
-    let a = []; try { a = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return out; }
+    let a = []; try { a = readJsonSync(file); } catch (_) { return out; }
     for (const r of a) { const day = String(r[0]).slice(0, 10); if (DAY_RE.test(day) && r[1] > 0 && r[2] > 0 && r[3] > 0 && r[4] > 0) out.set(day, [day, r[1], r[2], r[3], r[4], r[5] || null, 'nifty-daily']); }
     return out;
   }
@@ -145,7 +151,7 @@ class DailyCandles {
   _oneMinDaily(sym) { return ONE_MIN[sym] ? this._memo(this.p('bt-data', ONE_MIN[sym]), (f) => this._parseOneMin(f)) : new Map(); }
   _parseOneMin(file) {
     const out = new Map(); if (!file) return out;
-    let a = []; try { a = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return out; }
+    let a = []; try { a = readJsonSync(file); } catch (_) { return out; }
     const acc = new Map();
     for (const r of a) {
       const iso = String(r[0]); const day = iso.slice(0, 10), hm = iso.slice(11, 16);
@@ -164,7 +170,7 @@ class DailyCandles {
     let files = []; try { files = (await fsp.readdir(dir)).filter((f) => /^eq-\d{8}\.csv\.gz$/.test(f)).sort(); } catch (_) { return { map: new Map(), files: 0 }; }
     if (!files.length) return { map: new Map(), files: 0 };
     const cf = path.join(this.cacheDir, 'eq', `${sym}.json`);
-    let C = null; try { C = JSON.parse(fs.readFileSync(cf, 'utf8')); } catch (_) {}
+    let C = null; try { C = readJsonSync(cf, { fallback: null }); } catch (e) { warnOnce('equity cache read', e); }
     if (!C || C.sym !== sym || !Array.isArray(C.bars)) C = { sym, firstFile: null, lastFile: null, bars: [] };
     const want = files.filter((f) => fileDay(f) >= fromDay);
     const todo = want.filter((f) => !(C.firstFile && C.lastFile && f >= C.firstFile && f <= C.lastFile));
@@ -196,7 +202,7 @@ class DailyCandles {
   /* ── broker cache ──────────────────────────────────────────────────────────────────────────── */
   _dhanFile(sym) { return path.join(this.cacheDir, 'dhan', `${sym}.json`); }
   _dhanLoad(sym) {
-    let C = null; try { C = JSON.parse(fs.readFileSync(this._dhanFile(sym), 'utf8')); } catch (_) {}
+    let C = null; try { C = readJsonSync(this._dhanFile(sym), { fallback: null }); } catch (e) { warnOnce('dhan cache read', e); }
     return C && Array.isArray(C.bars) ? C : { sym, asked: [], bars: [] };
   }
   _budget() {

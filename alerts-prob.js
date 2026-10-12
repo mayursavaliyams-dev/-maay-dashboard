@@ -125,7 +125,7 @@ function contractCases(acc, { src, day, cluster, type, strike, pts, spotAt, dte 
 
 /* ── INDEX: data/opt-candles/<day>.json ────────────────────────────────────────────── */
 function indexDay(acc, file, day, cal) {
-  let j; try { j = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return skip(acc, 'unreadable index file'); }
+  let j; try { j = require('./safe-write').readJsonSync(file); } catch (e) { return skip(acc, 'unreadable index file'); }
   const series = j && j.series; if (!series) return skip(acc, 'index file without series');
   const byInst = new Map();
   for (const k of Object.keys(series)) {

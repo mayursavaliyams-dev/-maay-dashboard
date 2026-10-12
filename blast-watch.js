@@ -29,6 +29,13 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { readJsonSync, writeFileAtomicSync } = require('./safe-write');
+/* A catch that keeps its fallback still says what happened (PERF-DEBT T14): one line per site per minute. */
+const _warnAt = new Map();
+function warnOnce(where, e) {
+  const now = Date.now(); if (now - (_warnAt.get(where) || 0) < 60e3) return; _warnAt.set(where, now);
+  console.warn(`[blast-watch] ${where}: ${e && e.message ? e.message : e}`);
+}
 
 const IST = 5.5 * 3600e3;
 const ymd = (t) => new Date(t + IST).toISOString().slice(0, 10);
@@ -115,14 +122,14 @@ function create(deps = {}) {
   const items = () => (EX && EX.S && EX.S.items ? [...EX.S.items.values()] : []);
   /* the contracts' expiry: from the live items, else (weekend / night — ema-cross holds none) from the watchlist file */
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'ema-cross-watchlist.json');
-  const expiryOf = () => { const it = items().find((x) => x.kind !== 'STOCK' && x.expiry); if (it) return it.expiry; if (EX && EX.S && EX.S.cfg && EX.S.cfg.expiry) return EX.S.cfg.expiry; try { return JSON.parse(fs.readFileSync(cfgFile, 'utf8')).expiry || null; } catch (_) { return null; } };
+  const expiryOf = () => { const it = items().find((x) => x.kind !== 'STOCK' && x.expiry); if (it) return it.expiry; if (EX && EX.S && EX.S.cfg && EX.S.cfg.expiry) return EX.S.cfg.expiry; try { return readJsonSync(cfgFile).expiry || null; } catch (_) { return null; } };
   const tradingDay = (d) => (cal && cal.isTradingDay ? cal.isTradingDay(d) : true);
   /* the ladder the contracts come from (blast-ladder.js, docs/203): which session it was centred for */
   let ladderCache = { mtime: null, v: null };
   const ladderInfo = () => {
     try {
       const st = fs.statSync(cfgFile); if (ladderCache.mtime === st.mtimeMs) return ladderCache.v;
-      const j = JSON.parse(fs.readFileSync(cfgFile, 'utf8'));
+      const j = readJsonSync(cfgFile);
       ladderCache = { mtime: st.mtimeMs, v: { for: j.ladder ? j.ladder.for : null, expiry: j.expiry || null, builtAt: j.builtAt || null, basis: j.basis || null, rolledFrom: j.rolledFrom || null } };
       return ladderCache.v;
     } catch (_) { return null; }
@@ -137,7 +144,7 @@ function create(deps = {}) {
     catch (e) { S.lastError = `record: ${e.message}`; }
   }
 
-  function send(text, key) { if (!notify || S.alerted.has(key)) return false; S.alerted.add(key); try { notify(text, { key: 'blast:' + key }); } catch (_) {} return true; }
+  function send(text, key) { if (!notify || S.alerted.has(key)) return false; S.alerted.add(key); try { notify(text, { key: 'blast:' + key }); } catch (e) { warnOnce('notify', e); } return true; }
 
   function tick() {
     const t = now(), day = ymd(t), m = minIST(t);
@@ -178,14 +185,14 @@ function create(deps = {}) {
     const f = path.join(minDir, `${day}.jsonl.gz`); S.summarised.add(day);
     if (!fs.existsSync(f)) return null;
     const out = { day, builtAt: now(), ...summarise(fs.readFileSync(f)) };
-    fs.mkdirSync(dayDir, { recursive: true }); fs.writeFileSync(path.join(dayDir, `${day}.json`), JSON.stringify(out));
+    fs.mkdirSync(dayDir, { recursive: true }); writeFileAtomicSync(path.join(dayDir, `${day}.json`), JSON.stringify(out));
     return out;
   }
   function recordedDays() { try { return fs.readdirSync(dayDir).filter((x) => /^\d{4}-\d{2}-\d{2}\.json$/.test(x)).map((x) => x.slice(0, 10)).sort().reverse(); } catch (_) { return []; } }
   function hours() {
     const h = Object.fromEntries(SLOTS.map((s) => [`${hmOf(s)}–${hmOf(Math.min(CLOSE, s + 30))}`, { x3: 0, x5: 0, peaks: 0 }])); const days = [];
     for (const d of recordedDays()) {
-      let j; try { j = JSON.parse(fs.readFileSync(path.join(dayDir, `${d}.json`), 'utf8')); } catch (_) { continue; }
+      let j; try { j = readJsonSync(path.join(dayDir, `${d}.json`)); } catch (_) { continue; }
       days.push({ day: d, contracts: j.contracts, reached2x: j.reached2x, reached3x: j.reached3x, reached5x: j.reached5x, top: (j.events || []).slice(0, 5) });
       for (const e of j.events || []) { if (e.at3) h[slotOf(e.at3)].x3++; if (e.at5) h[slotOf(e.at5)].x5++; if (e.multiple >= 3) h[slotOf(e.peakAt)].peaks++; }
     }
@@ -206,7 +213,7 @@ function mount(app, deps = {}) {
   if (app && typeof app.get === 'function') {
     app.get('/api/blast-watch', (_req, res) => { try { res.json(B.view()); } catch (e) { res.json({ ok: false, error: e.message }); } });
   }
-  if (!deps.noTimer) { const go = () => { try { B.tick(); } catch (_) {} }; setTimeout(() => { go(); setInterval(go, 60e3).unref?.(); }, 60e3 - (Date.now() % 60e3) + 2000).unref?.(); }
+  if (!deps.noTimer) { const go = () => { try { B.tick(); } catch (e) { warnOnce('tick', e); } }; setTimeout(() => { go(); setInterval(go, 60e3).unref?.(); }, 60e3 - (Date.now() % 60e3) + 2000).unref?.(); }
   return B;
 }
 
