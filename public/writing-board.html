@@ -44,6 +44,7 @@
     .closed[hidden]{display:none}
     .closed span{font-weight:400}
   </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body data-workspace="options">
 <main>
@@ -86,6 +87,7 @@
       const nt = d.nonTradingDay;
       $('wbClosed').hidden = !nt;
       if (nt) $('wbClosed').innerHTML = 'Market closed — showing ' + esc(nt.shown || d.day || '—') + ' <span>(' + esc(nt.why || '') + (nt.requested ? '; asked for ' + esc(nt.requested) : '') + ')</span>';
+      BarsChip.after('st', d);   // T141: payload bars label (sampled chain polls)
       ROWS = d.rows; $('st').textContent = `${d.count} classified rows · ${d.day || '—'} · as of ${new Date(d.asOf).toLocaleTimeString('en-IN', { hour12: false })}`;
       render();
     } catch (e) { $('st').textContent = 'could not reach the server: ' + e.message; }

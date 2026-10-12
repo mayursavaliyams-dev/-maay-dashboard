@@ -36,7 +36,7 @@ const A = page.indexOf("var SC_URL = '/api/alerts-engine/scorecard'"), B = page.
 ok(A > 0 && B > A, 'scorecard block found');
 const els = {};
 const $ = (id) => (els[id] = els[id] || { innerHTML: '', textContent: '' });
-const SB = { esc: ESC, $, Promise, Date, isNaN, Number, String, window: {}, fetch: null };
+const SB = { BarsChip: require('../public/js/bars-chip.js'),  esc: ESC, $, Promise, Date, isNaN, Number, String, window: {}, fetch: null };
 vm.createContext(SB);
 vm.runInContext(page.slice(A, B) + '; this.__ = { scRows, scHead, scGate, scRate, scPf, loadScorecard, SC };', SB);
 const T = SB.__;

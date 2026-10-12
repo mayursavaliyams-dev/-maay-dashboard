@@ -523,6 +523,7 @@ th,td{ padding:1px 2px !important; font-size:9.5px !important; line-height:1 !im
      Loaded before the render script so the rupee column is right on the first paint;
      without it the column reads '—' rather than a plausible guess. -->
 <script src="/js/instrument-meta.js"></script>
+<script src="/js/bars-chip.js"></script>
 
 <script>
 const INSTS = ['NIFTY','SENSEX','BANKNIFTY'];
@@ -1183,6 +1184,7 @@ async function loadHlAlerts() {
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .catch(e => { agCatch('amiheat.hlAlerts.' + i, e); return null; })));
     if (arrs.every(a => a === null)) { hlState('down'); return; }
+    BarsChip.after('hlState', BarsChip.pick(arrs));   // T141: chip from the payload's bars label
     if (arrs.every(a => a === null || !Array.isArray(a.alerts))) { hlState('shape'); return; }
     let all = [];
     arrs.forEach(a => { if (a && Array.isArray(a.alerts)) all = all.concat(a.alerts); });

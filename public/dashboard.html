@@ -1504,6 +1504,7 @@
   </div>
 </div>
 <script src="/js/links.js"></script>
+<script src="/js/bars-chip.js"></script>
 <script src="/js/market-day.js"></script>
 
 <script>
@@ -2655,7 +2656,7 @@ async function loadIndicators() {
     _IND_U = indUnknown(j);
     const live = IND_TOTAL - _IND_U.size;
     /* T114 (Part B #7): say how many inputs are live; a signal on partial inputs is qualified. */
-    document.getElementById('indSig').innerHTML = `<span class="${sc}">${escH(sig)}</span> · ${score}/8 aligned · <b id="indLive" class="${live < IND_TOTAL ? 'indpartial' : ''}" title="${_IND_U.size ? 'no input: ' + escH([..._IND_U].join(', ')) : 'every factor has an input'}">${live} of ${IND_TOTAL} live</b>${live < IND_TOTAL && sig !== 'WAIT' ? ' <span class="indpartial">· partial inputs</span>' : ''}`;
+    document.getElementById('indSig').innerHTML = `<span class="${sc}">${escH(sig)}</span> · ${score}/8 aligned · <b id="indLive" class="${live < IND_TOTAL ? 'indpartial' : ''}" title="${_IND_U.size ? 'no input: ' + escH([..._IND_U].join(', ')) : 'every factor has an input'}">${live} of ${IND_TOTAL} live</b>${live < IND_TOTAL && sig !== 'WAIT' ? ' <span class="indpartial">· partial inputs</span>' : ''}` + BarsChip.of(j);   // T141: payload bars label
     const L = j.layers || {}, S = j.shields || {};
     if (!L.emaStack) { document.getElementById('indWrap').innerHTML = `<div class="flat" style="font-size:.72rem">${j.reason || 'warming up…'}</div>`; return; }
     const cards = [
@@ -3216,6 +3217,7 @@ setInterval(loadIndicators, 5000);
       .then(function (j) {
         if (!j || !j.ok) return;
         enabled = j.enabled; paint();
+        BarsChip.after('hlAlertToggle', j);   // T141: payload bars label (sampled H/L)
         var evs = j.events || [];
         if (evs.length) since = evs[evs.length - 1].at;
         /* The FIRST poll only seeds `since`. Announcing the backlog on page load
@@ -3387,6 +3389,7 @@ setInterval(loadIndicators, 5000);
     fetch('/api/gamma-blast/v2').then(function(r){return r.json();}).then(function(st){
       var I=st.instruments||{};
       document.getElementById('gb2State').textContent='paper '+(st.enabled?'ON':'OFF')+' · '+(st.openPositions||[]).length+' open · today '+((st.today||{}).trades||0)+' trades';
+      BarsChip.after('gb2State', st);   // T141: payload bars label
       box.innerHTML=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){
         var v=I[n]; if(!v||!v.best) return '<div class="m"><div class="k">'+n+'</div><div class="v">—</div><div class="s">no chain yet</div></div>';
         var b=v.best, cls=b.score>=8?'ok':b.score>=6?'warn':'';

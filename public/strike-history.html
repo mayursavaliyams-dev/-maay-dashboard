@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Strike History</title>
   <script src="/vendor/highstock.js"></script>
+  <script src="/js/bars-chip.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
 <style>
@@ -729,6 +730,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         document.getElementById('scSub').textContent = d.source === 'live-ticks'
           ? 'Live premium candles (builds through the session) + EMA 9 / EMA 21'
           : 'Intraday premium candles + EMA 9 / EMA 21';
+        BarsChip.mount('scSub', d);   // T141: official / sampled from the payload's bars label
         if (!d.ok || !d.candles || !d.candles.length) {
           if (scChart) { scChart.destroy(); scChart = null; }
           box.style.display = 'none'; empty.style.display = 'block';

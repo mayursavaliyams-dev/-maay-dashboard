@@ -63,6 +63,7 @@
     .sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
     @media (max-width:900px){ .sum{grid-template-columns:repeat(2,1fr)} .kv{grid-template-columns:repeat(2,1fr)} }
   </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body >
 <main data-fit-phone>
@@ -164,6 +165,7 @@
     last = st;
     var tog=document.getElementById('tog'); tog.textContent='Paper trading '+(st.enabled?'ચાલુ':'બંધ'); tog.className=st.enabled?'on':'';
     document.getElementById('upd').textContent=(st.marketClosed?'બજાર બંધ · છેલ્લા session નો data · ':'')+'તાજું '+new Date().toLocaleTimeString('en-IN',{hour12:false});
+    BarsChip.after('upd', st);   // T141: payload bars label (REST chain polls)
     var I=st.instruments||{};
     document.getElementById('insts').innerHTML=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){return instCard(n,I[n],st);}).join('');
     document.getElementById('tabs').innerHTML=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){return '<button data-i="'+n+'" class="'+(n===sel?'sel':'')+'">'+n+'</button>';}).join('');

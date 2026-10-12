@@ -94,6 +94,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 }
 @media (min-width:1900px){ .home{padding:var(--sp-4) var(--sp-6)} }
 </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body>
 <main class="home" id="main" aria-labelledby="hTitle">
@@ -242,6 +243,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       }
       $('market').innerHTML = h;
       $('fMarket').textContent = '/api/indices · /api/vix · breadth /api/stock-hl (' + (hl.day || '—') + ') · ' + hm(Date.now());
+      BarsChip.mount('fMarket', hl);   // T141: breadth payload bars label (stock-hl minute snapshots)
       K.help.mark($('cMarket'));
       return hl;
     });
@@ -277,6 +279,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
         $('signals').innerHTML = h + '</ul>';
       }
       $('fSignals').textContent = '/api/iv-oi-ema/table · ' + (meta ? meta.count + ' row(s) asked · as of ' + hm(Date.parse(meta.at)) : '—') + (meta && meta.market && !meta.market.open ? ' · market closed — last session ' + (meta.market.lastSessionDay || '—') : '');
+      BarsChip.mount('fSignals', meta);   // T141: payload bars label
     }).catch(function (e) { $('signals').innerHTML = fail(e, '/api/iv-oi-ema/table'); });
   }
   $('signals').addEventListener('click', function (e) {
@@ -301,6 +304,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       }
       $('hits').innerHTML = h;
       $('fHits').textContent = '/api/iv-oi-ema/boards/multiplier (' + (m.day || '—') + ') · stock-hl · ' + hm(Date.now());
+      BarsChip.mount('fHits', m);   // T141: payload bars label
     }).catch(function (e) { $('hits').innerHTML = fail(e, '/api/iv-oi-ema/boards/multiplier'); });
   }
 

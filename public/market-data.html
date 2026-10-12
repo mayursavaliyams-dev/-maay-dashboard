@@ -19,6 +19,7 @@
     @media(max-width:900px){.top{flex-direction:column}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 12px 32px}}
     @media(min-width:1920px){main{max-width:1680px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}body{font-size:17px}}
   </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body>
   <main>
@@ -68,6 +69,7 @@
       $('interval').textContent = data.poller.pollMs ? `${data.poller.pollMs} ms` : '—';
       $('last').textContent = data.poller.lastRunAt || 'waiting';
       $('source').textContent = data.source || '—';
+      BarsChip.mount('source', data);   // T141: payload bars label (poller samples)
       $('rows').innerHTML = (data.rows || []).map(r => {
         const ind = r.indicators || {}, tr = r.trend || {};
         return `<tr>

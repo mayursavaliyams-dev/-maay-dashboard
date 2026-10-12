@@ -92,6 +92,7 @@ const win = {
 };
 win.window = win;
 const ctx = vm.createContext({
+  BarsChip: require('../public/js/bars-chip.js'),  // T141 helper
   window: win, document, location: { search: '', origin: 'http://x', pathname: '/iv-oi-ema.html' }, history: { replaceState() {} }, fetch: fetchFake,
   EventSource: function () { return { addEventListener() {} }; }, console, URL, URLSearchParams, Date, Math, Number, String, JSON, isFinite, Object, Array, Promise,
   setTimeout, setInterval: () => 0, getComputedStyle: () => ({}), UIKit: win.UIKit,

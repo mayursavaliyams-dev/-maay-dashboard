@@ -48,6 +48,12 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
+  /* T141: the SAMPLED / WS / OFFICIAL chip (/js/bars-chip.js) — this drawer opens on pages that may not load it,
+     so it is loaded here once; until it arrives the chip is simply absent (no label is guessed). */
+  if (!window.BarsChip && document.head && !document.querySelector('script[src^="/js/bars-chip.js"]')) {
+    var bcs = document.createElement('script'); bcs.src = '/js/bars-chip.js'; document.head.appendChild(bcs);
+  }
+  function barsChip(p, o) { return window.BarsChip ? window.BarsChip.of(p, o) : ''; }
   /* agCatch (PERF-DEBT T23): no catch in this file is silent. agCatch(tag, e) counts the failure in
      window.agCatch.counts and console.warns it (first time, then at most once per 10 min per tag: the
      server.js _noteCatch pattern). agCatch(tag, e, why) counts it WITHOUT a console line, only for a
@@ -465,7 +471,7 @@
       if (my !== ST.seq) return;
       if (o && o.ok && o.series && ((o.series.CE && o.series.CE.bars && o.series.CE.bars.length) || (o.series.PE && o.series.PE.bars && o.series.PE.bars.length))) {
         var mk = function (S) { return S && S.bars ? { strike: S.strike, rows: S.bars.map(function (k) { return { time: sec(k.t), value: k.c }; }), lines: S.lines || null } : null; };
-        D.prem = { ok: true, ce: mk(o.series.CE), pe: mk(o.series.PE), iv: (o.ivSeries || []).map(function (p) { return { time: sec(p.t), value: p.iv }; }), src: '/api/iv-oi-ema/option (scanner ATM legs)' };
+        D.prem = { ok: true, ce: mk(o.series.CE), pe: mk(o.series.PE), iv: (o.ivSeries || []).map(function (p) { return { time: sec(p.t), value: p.iv }; }), src: '/api/iv-oi-ema/option (scanner ATM legs)', bars: o.bars, barsWhy: o.barsWhy };   // T141: keep the payload's label
         return;
       }
       var last = D.main.bars.length ? D.main.bars[D.main.bars.length - 1].close : null;
@@ -659,7 +665,7 @@
         agWriting.mergeMarkers(agWriting.eventMarkers(W.candles, W.config && W.config.marker_min_strength), agWriting.wallShiftMarkers(W.walls && W.walls.shifts))
           .forEach(function (x) { addMark(x.time, 'writing', x.text, null, x.color); });
         agWriting.zoneLines(W.zones).forEach(function (z) { c.createPriceLine(z); });
-        foot.push('Writing: ' + esc(W.label || agWriting.LABEL) + (W.src ? ' · ' + esc(W.src) : ''));
+        foot.push('Writing: ' + esc(W.label || agWriting.LABEL) + (W.src ? ' · ' + esc(W.src) : '') + barsChip(W));   // T141
         var wDay = W.nonTradingDay ? (W.nonTradingDay.shown || W.day) : (W.day && W.day !== istDate(Math.floor(Date.now() / 1000)) && window.UIKit && /closed/.test(UIKit.market().c) ? W.day : null);
         if (wDay) info.unshift('<span class="uic-warn">Writing: Market closed — showing ' + esc(wDay) + '</span>');
       } else info.push('Writing: ' + esc((W && (W.why || W.error)) || 'loading…'));
@@ -846,7 +852,7 @@
       CH.main.timeScale().subscribeVisibleTimeRangeChange(function (r) { if (r && CH.prem) try { CH.prem.timeScale().setVisibleRange(r); } catch (e2) { agCatch('ui-chart.range', e2, 'visible range has no premium bars: this one scroll leaves the panes unsynced'); } });
       var r0 = CH.main.timeScale().getVisibleRange(); if (r0) CH.prem.timeScale().setVisibleRange(r0);
     } catch (e) { agCatch('ui-chart.sync', e); }
-    foot.push('Premium: ' + esc(R.src));
+    foot.push('Premium: ' + esc(R.src) + barsChip(R));   // T141: only the iv-oi-ema/option payload carries a label
   }
   function footer(parts) {
     return parts.filter(Boolean).map(function (p) { return '<span>' + p + '</span>'; }).join(' · ')

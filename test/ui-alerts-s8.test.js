@@ -149,7 +149,7 @@ ok(/line &lt;1&gt;/.test(T.digestHeadHtml(DM, '2026-10-12', '2026-10-12', '11:00
   };
   const doc = { getElementById: byId, querySelector: () => null, querySelectorAll: (q) => (q === '[data-tab]' ? tabs : []), addEventListener() {}, createElement: (t) => mk(t), hidden: false };
   const win = { agLinks: null, UIKit: null, agCatch: null };
-  const ctx = { window: win, document: doc, fetch: fetchMock, location: { search: '' }, URLSearchParams, localStorage: { getItem: () => null, setItem() {} },
+  const ctx = { BarsChip: require('../public/js/bars-chip.js'),  window: win, document: doc, fetch: fetchMock, location: { search: '' }, URLSearchParams, localStorage: { getItem: () => null, setItem() {} },
     EventSource: function () { this.close = () => {}; }, setInterval: () => 0, setTimeout: () => 0, console, Promise, JSON, Date, Math, Object, Array, String, Number, isNaN, RegExp, CSS: undefined };
   win.document = doc;
   vm.createContext(ctx);

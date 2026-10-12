@@ -2626,3 +2626,69 @@ perf-budget pass.
 
 **Rollback.** Copy `backups/t126-payoff_2026-10-12/payoff.html` → public/, `ui-visual.test.js` → test/,
 `233-UI-FOLLOWUPS.md` → docs/. Static files, no restart.
+
+## T141 SAMPLED / WS / OFFICIAL chips
+
+**Why.** S1's T78 (docs/198 §60) labelled 25+ API outputs with a `bars` field saying how the candles / highs / lows
+behind the answer were built, but no page showed it. A sampled high or low can be missed (index-option OHLC matched
+official 1-min within 0–0.6 % on 2026-10-12, Phase 2).
+
+**Helper.** `public/js/bars-chip.js` → `window.BarsChip`. It reads the payload only:
+| payload value | chip | look |
+|---|---|---|
+| `'sampled'` | **SAMPLED — highs/lows can be missed** (compact: SAMPLED) | amber |
+| `'ws-trades'` / `'ws'` | **WS candles** (compact: WS) | neutral |
+| `'official'` | **OFFICIAL** | quiet green outline |
+| missing, null, a number (official routes send a bar COUNT in `bars`), any other string | no chip | — |
+Tooltip = the payload's own `<field>Why` ("Server says: …") + what the label means; the SAMPLED tooltip adds the one
+dated measurement: "Measured 2026-10-12 (Phase 2, docs/198 §60): sampled INDEX-OPTION OHLC matched official 1-min
+within 0–0.6 %. Stock samples were not measured." API: `of(payload, field|{field,prefix,compact})`, `html(value, why, opts)`,
+`pick(list)`, `mount(host, payload)`, `after(el, payload)` — a later payload without a label empties the slot.
+No try/catch in the file. The chip wraps (no sideways scroll at 390). The shared chart drawer (`ui-chart.js`) loads
+the helper itself and shows no chip until it has it.
+
+**Where (live :3000, 2026-10-13 00:1x IST, market closed; headless Edge 1366 and 390, GETs only).**
+| route (docs/198 §60) | page | panel | chip live today |
+|---|---|---|---|
+| /api/opt-at-low | capture.html | Live table counts strip | SAMPLED |
+| /api/opt-at-low/accuracy (+ /verify) | capture.html | header, after the ACCURACY badge | SAMPLED |
+| /api/hl-alerts | ami-heatmap.html | Low/High alerts feed (after state) | SAMPLED |
+| /api/hl-alerts | dashboard.html | H/L alerts strip (bottom right) | SAMPLED |
+| /api/multiconfirm/:inst | dashboard.html | Indicators card (signal line) | none — the market-closed reply sends no `bars` (not guessed) |
+| /api/gamma-blast/v2 | dashboard.html | Gamma Blast v2 mini card (after state) | SAMPLED (card not on the first tab) |
+| /api/gamma-blast/v2 | gamma-blast.html | header, after the refresh time | SAMPLED |
+| /api/strike-chart | strike-history.html | Strike candle subtitle | OFFICIAL (broker-history); SAMPLED when saved / live-ticks |
+| /api/market-data/indicators | market-data.html | Source card | SAMPLED |
+| /api/alerts-engine/feed | alerts.html | every alert row (compact, under the name) | none today — today's 1 row has `bars: null` |
+| /api/alerts-engine/prob | alerts.html | Probability tab head | SAMPLED when the tab opens |
+| /api/alerts-engine/scorecard | alerts.html | Scorecard tab head | SAMPLED when the tab opens |
+| /api/alerts-engine/feed | iv-oi-ema.html | Alerts board rows (compact) | none today (null) |
+| /api/iv-oi-ema/table, /boards/multiplier | iv-oi-ema.html | after the age line, per tab on screen | SAMPLED |
+| /api/iv-oi-ema/option/:sym | iv-oi-ema.html | chart modal meta ("CE/PE pane · SAMPLED") | SAMPLED |
+| /api/iv-oi-ema/table, /boards/multiplier, /api/stock-hl | home.html | Signals / 2X-5X / Market card footers | SAMPLED ×3 |
+| /api/iv-oi-ema/option, /api/writing-flow/chart | shared chart drawer (ui-chart.js) | footer "Premium:" / "Writing:" | SAMPLED (iv-oi-ema/option only; the /api/chart/candles fallback has no label → none) |
+| /api/writing-flow/chart | chart-any.html | writing meta chip | SAMPLED |
+| /api/writing-flow/board | writing-board.html | status line | SAMPLED |
+| /api/blast-watch | blast-watch.html | after the status cards | SAMPLED |
+| /api/blast-watch | master-task.html | "blast recording" check line | none today — that check is not on today's task list |
+| /api/stock-hl | stock-hl.html | counts strip | SAMPLED |
+| /api/orb-scanner/ema-cross (`candleBars`; per alert `.bars`) | orb-scanner.html | EMA Cross status ("live 5-min candles · SAMPLED") + stock-alert rows (compact) | SAMPLED (tab not open by default) |
+
+**Not wired (reason in `test/ui-bars-chip.test.js` EXCLUDED).** chart.html, signals4.html, command.html are RETIRED
+(ui-qa: every page script is `type="text/plain"`, nothing runs) — so /api/early-signals has no live page today;
+`js/system-map.js` only probes up/down; `js/gb2-alert.js` is a beep toast; /api/buylow/status, /api/trend-ride/status,
+/api/signal/:inst, /api/index-chain/latest, /api/feed/index-chains have no page reader.
+
+**Checks.** 1366 and 390: chip visible wherever the payload says sampled / official, 0 new console errors (the only
+errors are the existing 404s: favicon, /api/opthl-archive on dashboard; one unnamed 404 on alerts.html in the first run, not repeated in the second — not a bars-chip request), 0 sideways page scroll (the first
+run found market-data at 390 pushed to 425 px by a nowrap chip → the chip now wraps), no inner scrollbars added.
+
+**Tests.** New `test/ui-bars-chip.test.js` (93 ✓): value → chip map, missing / null / count / unknown → none, why
+quoted + escaped, dated gap note, fixture payloads, mount empties a stale slot, every page reading a labelled route
+calls BarsChip and loads the script, a sweep that fails on any new public file naming a labelled route without a
+chip or an exclusion, no hardcoded chip text. Six existing sandboxed tests (`ui-alert-scorecard`, `ui-alerts-s8`,
+`ui-ami-heatmap`, `ui-ema-latency`, `ui-ivoiema-cols`, `ui-ivoiema-tabs`) get `BarsChip` in their sandbox. All 40
+`test/ui-*.test.js` + perf-budget pass.
+
+**Rollback.** Copy `backups/t141-bars_2026-10-13/*.html` → public/, `js/*` → public/js/, `test/*` → test/,
+`233-UI-FOLLOWUPS.md` → docs/; delete `public/js/bars-chip.js` and `test/ui-bars-chip.test.js`. Static files, no restart.

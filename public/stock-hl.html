@@ -113,6 +113,7 @@ td[data-at]:hover{text-decoration:underline dotted;}
    controls were 584 px tall at 390 px, leaving the table no room; badges and controls become one sideways-scrolling row each. */
   @media (max-width:600px){ .topbar,.ctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .topbar > *,.ctl > *{flex:none} .fld{white-space:nowrap} }
 </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body data-workspace="options">
 
@@ -384,7 +385,8 @@ function counts() {
     `<span><b>${fmtN(a.nearLow)}</b> within ${near}% of their low now</span>` +
     `<span>showing <b>${fmtN(VIEW === 'stocks' ? s.stocks : (SLOT !== null ? slotRows().length : s.contracts))}</b> ${VIEW === 'stocks' ? 'stocks' : 'contracts'}` +
     `${VIEW === 'contracts' && SLOT !== null ? ` of ${fmtN(s.contracts)} · low in ${slotHm(SLOT)}–${slotEnd(SLOT)}` : ''}` +
-    `${a.expiryFlagged ? ` · <b class="sell">${fmtN(a.expiryFlagged)}</b> on expiry / expiry-1` : ''}</span>`;
+    `${a.expiryFlagged ? ` · <b class="sell">${fmtN(a.expiryFlagged)}</b> on expiry / expiry-1` : ''}</span>` +
+    BarsChip.of(DATA);   // T141: payload bars label (minute snapshots)
 }
 
 /* ── time-of-LOW strip ───────────────────────────────────────────────────────

@@ -33,6 +33,7 @@
     a.go{color:var(--blue);text-decoration:none;font-weight:700} a.go:hover{text-decoration:underline}
     .ck{font-size:.76rem;color:var(--text);max-width:360px;white-space:normal}
   </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body>
 <main data-fit-phone>
@@ -57,7 +58,7 @@
     async blastRecording() {
       const j = await get('/api/blast-watch'), s = j.status;
       if (!s.market) return { s: 'WAIT', t: `market shut — starts 09:15 on ${esc(s.nextSession || 'the next trading day')} · ${s.contractsWatched} contracts now` };
-      return { s: s.minutesRecorded > 0 && !s.lastError ? 'OK' : 'NO', t: `${s.minutesRecorded} minutes today · ${(s.bytesToday / 1e6).toFixed(1)} MB${s.lastError ? ' · ' + s.lastError : ''}` };
+      return { s: s.minutesRecorded > 0 && !s.lastError ? 'OK' : 'NO', t: `${s.minutesRecorded} minutes today · ${(s.bytesToday / 1e6).toFixed(1)} MB${s.lastError ? ' · ' + s.lastError : ''}` + ' ' + BarsChip.of(j) };   // T141: payload bars label
     },
     async blastExpiry() {
       const j = await get('/api/blast-watch'), s = j.status, te = s.sessionsToExpiry;

@@ -45,6 +45,7 @@
     .pill{display:inline-block;border-radius:5px;padding:1px 6px;font-size:.7rem;font-weight:900}
     .pill.ok{background:rgba(34,197,94,.2);color:var(--green)}.pill.bad{background:rgba(255,77,109,.2);color:var(--red)}.pill.pend{background:rgba(234,179,8,.18);color:var(--amber)}
   </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body >
 <main data-fit-phone>
@@ -432,7 +433,7 @@
         .map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v == null ? '—' : v}</div></div>`).join('');
       $('ex_st').innerHTML = [j.live && j.live.lastError ? '<span class="warn">' + esc(j.live.lastError) + '</span>' : '', w.lastError ? '<span class="warn">warm-up: ' + esc(w.lastError) + '</span>' : '', w.failed ? w.failed + ' failed to warm' : '',
         j.feed && j.feed.overLimit ? '<span class="warn">feed over its 5000 limit: ' + j.feed.overLimit + ' (REST fallback)</span>' : '', (j.unresolved || []).length ? 'not resolved: ' + esc(j.unresolved.slice(0, 10).join(' · ')) + (c.unresolved > 10 ? ' …(' + c.unresolved + ')' : '') : '',
-        j.expiry ? 'contracts expiry ' + esc(j.expiry) : '', j.evening && j.evening.day ? `evening cache: ${j.evening.done} done, ${j.evening.queue} left` : '', (j.notes || []).map(esc).join(' · ')].filter(Boolean).join(' · ');
+        j.expiry ? 'contracts expiry ' + esc(j.expiry) : '', j.evening && j.evening.day ? `evening cache: ${j.evening.done} done, ${j.evening.queue} left` : '', (j.notes || []).map(esc).join(' · ')].filter(Boolean).join(' · ') + BarsChip.of(j, { field: 'candleBars', prefix: 'live 5-min candles' });   // T141: page candles label (display only; alerts carry their own .bars)
       const sel = $('ex_list'); if (sel.options.length <= 1) for (const l of j.lists || []) { const o = document.createElement('option'); o.textContent = l; sel.appendChild(o); }
       /* 05-10: beep / popup only for STOCK alerts (the raw contract list no longer alerts) */
       const sa = j.stockAlerts || [];
@@ -449,7 +450,7 @@
       const sc = j.scorecard || {}; const scc = (k) => { const x = sc[k] || {}; return `${x.alerts ?? 0} alerts · +30m hit ${x.hit30 ?? '—'}% · avg ${x.avg30 ?? '—'}%`; };
       $('ex_sa_card').innerHTML = [['CALL side', scc('CALL')], ['PUT side', scc('PUT')], ['Raw alignments', (j.counts || {}).alerts ?? 0]].map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v" style="font-size:13px">${v}</div></div>`).join('');
       const pc = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
-      $('ex_sa_rows').innerHTML = sa.map((a) => `<tr class="${EmaLatency.isFlagged(a) ? 'eml-flag' : ''}"><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.score}</td><td class="${a.sign === '+' ? 'up' : 'dn'}">${esc(a.sign)}</td><td class="${a.side === 'CALL' ? 'up' : a.side === 'PUT' ? 'dn' : 'muted'}"><b>${esc(a.side)}</b></td><td>${a.close ?? '—'}</td><td>${a.volX ?? '—'}</td><td>${a.contracts ? a.contracts.same + '/' + a.contracts.of : '—'}</td><td>${pc(a.dayChgPct)}</td><td>${a.ltp ?? '—'}</td><td>${pc(a.sinceAlertPct)}</td><td>${pc(a.m15)}</td><td>${pc(a.m30)}</td><td>${pc(a.m60)}</td><td>${a.lagSec ?? '—'}</td><td style="white-space:nowrap">${EmaLatency.alertTags(a)}</td><td class="muted">${esc(a.why || '')}</td></tr>`).join('') || '<tr><td colspan="17" class="muted">no stock alert yet today</td></tr>';
+      $('ex_sa_rows').innerHTML = sa.map((a) => `<tr class="${EmaLatency.isFlagged(a) ? 'eml-flag' : ''}"><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.score}</td><td class="${a.sign === '+' ? 'up' : 'dn'}">${esc(a.sign)}</td><td class="${a.side === 'CALL' ? 'up' : a.side === 'PUT' ? 'dn' : 'muted'}"><b>${esc(a.side)}</b></td><td>${a.close ?? '—'}</td><td>${a.volX ?? '—'}</td><td>${a.contracts ? a.contracts.same + '/' + a.contracts.of : '—'}</td><td>${pc(a.dayChgPct)}</td><td>${a.ltp ?? '—'}</td><td>${pc(a.sinceAlertPct)}</td><td>${pc(a.m15)}</td><td>${pc(a.m30)}</td><td>${pc(a.m60)}</td><td>${a.lagSec ?? '—'}</td><td style="white-space:nowrap">${EmaLatency.alertTags(a)}${BarsChip.html(a.bars, null, { compact: true })}</td><td class="muted">${esc(a.why || '')}</td></tr>`).join('') || '<tr><td colspan="17" class="muted">no stock alert yet today</td></tr>';
       if (exSeen && sa.some((a) => !exSeen.has(a.id))) {
         const fresh = sa.filter((a) => !exSeen.has(a.id));
         if ($('ex_snd').checked) beep();

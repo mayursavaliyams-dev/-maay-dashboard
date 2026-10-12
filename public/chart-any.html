@@ -57,6 +57,7 @@
   @media (min-width:1900px){ .wrap{ max-width:2400px; } html{ font-size:20px; } }
   @media (min-width:2400px){ html{ font-size:22px; } }
 </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body>
 <div class="wrap" data-fit-phone>
@@ -477,6 +478,7 @@ function wfApply() {
   const istToday = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const shownDay = d.nonTradingDay ? d.nonTradingDay.shown : (d.day && d.day !== istToday && window.UIKit && /closed/.test(UIKit.market().c) ? d.day : null);
   $('wfMeta').textContent = (shownDay ? 'Market closed — showing ' + shownDay + ' · ' : '') + `${d.src} · ${d.tf}m · ${d.label}${d.lot ? ' · lot ' + d.lot : ' · lot unknown: no contracts'} · profile at ${d.profileAt || '—'}`;
+  BarsChip.after('wfMeta', d);   // T141: payload bars label (sampled OI / premium candles)
   if (wfChecked('wfZones')) for (const z of agWriting.zoneLines(d.zones)) WF.lines.push(S.candles.createPriceLine(z));
   if (wfChecked('wfWalls')) for (const w of agWriting.wallLines(d.walls)) WF.lines.push(S.candles.createPriceLine(w));
   WF.markers = wfChecked('wfMarks') ? agWriting.mergeMarkers(agWriting.eventMarkers(d.candles, d.config && d.config.marker_min_strength), agWriting.wallShiftMarkers(d.walls && d.walls.shifts)) : [];

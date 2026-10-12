@@ -109,7 +109,7 @@ const location = { search: '', origin: 'http://x', pathname: '/iv-oi-ema.html' }
 const ctx = vm.createContext({
   window: win, document, location, history: { replaceState() {} }, fetch: fetchFake, EventSource: function () { return { addEventListener() {} }; },
   console, URL, URLSearchParams, Date, Math, Number, String, JSON, isFinite, Object, Array, Promise, setTimeout, setInterval: () => 0, getComputedStyle: () => ({}),
-  UIKit: win.UIKit, agCatch: undefined,
+  UIKit: win.UIKit, agCatch: undefined, BarsChip: require('../public/js/bars-chip.js'),  // T141 helper
 });
 ctx.window.UIKit = win.UIKit;
 vm.runInContext(view, ctx, { filename: 'iv-oi-ema-view.js' });

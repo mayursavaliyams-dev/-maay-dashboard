@@ -90,7 +90,7 @@ const A_OLD = ORB.stockAlerts[0];   // REAL: before S1's restart, no new fields
   const orb = read('orb-scanner.html');
   const line = orb.split('\n').find((l) => l.includes("$('ex_sa_rows').innerHTML = sa.map"));
   const box = { el: {} };
-  const ctx = { sa: [A_MM, A_UV, A_OK, A_OLD], EmaLatency: EL, esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+  const ctx = { BarsChip: require('../public/js/bars-chip.js'),  sa: [A_MM, A_UV, A_OK, A_OLD], EmaLatency: EL, esc: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     pc: (v) => (v == null ? '—' : String(v)), $: (id) => (box.el[id] = box.el[id] || {}) };
   vm.createContext(ctx); vm.runInContext(line, ctx);
   const html = box.el.ex_sa_rows.innerHTML, rows = html.match(/<tr[\s>]/g) || [];

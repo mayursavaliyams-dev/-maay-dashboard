@@ -34,6 +34,7 @@
     .bar{display:inline-block;height:6px;background:#f59e0b;border-radius:3px;vertical-align:middle;margin-left:6px}
     .rule{font-size:.74rem;color:var(--blue);line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:8px}
   </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body >
 <main data-fit-phone>
@@ -65,6 +66,7 @@
     let j; try { j = await (await fetch('/api/blast-watch', { cache: 'no-store' })).json(); } catch (_) { $('cards').innerHTML = '<div class="card bad"><span>bot not reachable</span></div>'; return setTimeout(load, 30000); }
     if (!j.ok) { $('cards').innerHTML = `<div class="card bad"><span>${esc(j.error)}</span></div>`; return setTimeout(load, 30000); }
     const s = j.status, te = s.sessionsToExpiry;
+    BarsChip.after('cards', j);   // T141: payload bars label (one last price a minute)
     $('cards').innerHTML = [
       ['Market', s.market ? 'OPEN' : 'closed', esc(s.day), s.market ? '' : ''],
       ['Stock expiry', esc(s.expiry || '—'), te == null ? '' : te === 0 ? 'EXPIRY DAY — most 5x come today' : `${te} session(s) left${s.nextSession && s.nextSession !== s.day ? ' from ' + esc(s.nextSession) : ''}${te <= 4 ? ' — expiry week' : ''}`, te != null && te <= 4 ? 'hot' : ''],

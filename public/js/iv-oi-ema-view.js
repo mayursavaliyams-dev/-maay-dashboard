@@ -363,7 +363,7 @@
       var rows = (d.rows || []).slice().reverse();
       genericTable(['Time', 'Priority', 'Tag', 'Title', 'Subject', 'Message'], rows, function (r) {
         var subj = r.contract ? r.contract.sym + ' ' + (r.contract.strike || '') + ' ' + (r.contract.type || '') : (r.subject || '');
-        return [esc(r.hm), '<span class="chip ' + (r.priority === 'P1' ? 'warn' : 'info') + '">' + esc(r.priority) + '</span>', esc(r.tag || ''), esc(r.title), esc(subj), '<span class="why" title="' + esc(r.text || '') + '">' + esc((r.text || '').split('\n')[1] || '') + '</span>'];
+        return [esc(r.hm), '<span class="chip ' + (r.priority === 'P1' ? 'warn' : 'info') + '">' + esc(r.priority) + '</span>', esc(r.tag || ''), esc(r.title) + BarsChip.html(r.bars, null, { compact: true }), esc(subj), '<span class="why" title="' + esc(r.text || '') + '">' + esc((r.text || '').split('\n')[1] || '') + '</span>'];
       }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(String(l.symbol).toUpperCase(), [3, 5, 15].indexOf(l.tf) >= 0 ? l.tf : 5, l.at, { kind: 'alert', text: (r.priority || '') + ' ' + (r.title || '') }); });
       $('tb').insertAdjacentHTML('afterbegin', '<tr class="t103-verdict"><td colspan="6" class="l"><div class="ag-box t103-v"><h3>ALERTS (§8) <span class="chip warn">INFO ONLY · paper</span></h3>Each alert is a rule firing, not advice. A "Side" inside a message is the rule\'s label — no order is placed and the EMA, reversal, mismatch and writing families have FAIL / no-edge verdicts (see their tabs).</div></td></tr>');
       $('note').innerHTML = 'Click a row → the chart at the alert\'s candle. Alerts from alerts-engine (the same feed as <a href="/alerts.html">alerts.html</a> — on/off, mute LOTTERY, quiet mode and the day summary are there).'; return;
@@ -405,6 +405,8 @@
     $('note').textContent = 'LEARNING — Phase 5 paper vs backtest gap and Phase 8 learning progress, from the backend only. The page computes no rate and no gap; nothing here changes a weight or a gate.';
   }
   function render() {
+    /* T141: the SAMPLED / WS / OFFICIAL chip from the payload of the tab on screen (table or board); none when it sends no label */
+    BarsChip.after('age', (TAB === 'stocks' || TAB === 'index') ? TABLE : BOARD[TAB]);
     if (TAB !== 'learning') lnPane(false);
     if (TAB === 'learning') { statsPane(false); return renderLearning(); }
     if (!(TAB === 'reversal' && RV.view === 'stats')) statsPane(false);
@@ -507,6 +509,7 @@
     if (F) CH.main.timeScale().setVisibleLogicalRange({ from: F.index - 50, to: F.index + 20 }); else CH.main.timeScale().fitContent();
     $('mInfo').innerHTML = F ? '<b>' + esc(F.label) + '</b><br>candle ' + esc(F.candleOpen) + '–' + esc(F.time) + ' IST · price ₹' + f(F.price) + '<br>EMA ' + d.ema.fast + ' ' + f(F.emaFast) + ' · EMA ' + d.ema.slow + ' ' + f(F.emaSlow) + '<br>bars since ' + F.barsSince + ' · since ' + sg(F.sincePct) + '%' : 'no candle at that time';
     $('mMeta').textContent = d.tag + ' ' + d.tf + 'm · ' + d.candles.length + ' closed bars' + (d.formingDropped ? ' (forming bar not drawn)' : '') + ' · ' + (d.crosses || []).length + ' crosses today';
+    BarsChip.after('mMeta', CH.opt, { prefix: 'CE/PE pane' });   // T141: /api/iv-oi-ema/option bars label (the underlying chart is official)
     /* premium pane: ATM CE / PE minute closes on this timeframe, SL / book / target lines, IV on the left */
     CH.prem = LW.createChart(ep, Object.assign(chartOpts(ep, false), { leftPriceScale: { visible: true, borderColor: 'rgba(148,163,184,.2)' } }));
     var o = CH.opt, leg = $('mLeg').value, S = o && o.ok && o.series ? o.series[leg] : null;

@@ -48,6 +48,7 @@ function mkEl(id) {
 const $ = id => els[id] || (els[id] = mkEl(id));
 let fetchImpl = () => new Promise(() => {});
 const ctx = {
+  BarsChip: require('../public/js/bars-chip.js'),  // T141 helper
   console: { log() {}, warn() {}, error() {} },
   document: { getElementById: $, querySelector: () => $('__q'), querySelectorAll: () => [], addEventListener() {}, activeElement: null, documentElement: mkEl('html') },
   localStorage: { getItem: () => null, setItem() {} },

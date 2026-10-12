@@ -125,6 +125,7 @@
   @media (min-width:1900px){ html{ font-size:18px; } }
   @media (min-width:2400px){ html{ font-size:19px; } }
 </style>
+<script src="/js/bars-chip.js"></script>
 </head>
 <body>
 <div id="toasts" aria-live="polite" hidden></div>
@@ -339,7 +340,7 @@
       var unread = !READ[a.id];
       h += '<tr class="row' + (a.held ? ' held' : '') + (unread ? ' unread' : '') + '" data-id="' + esc(a.id) + '" tabindex="0" aria-expanded="' + (OPEN[a.id] ? 'true' : 'false') + '">'
         + '<td class="num">' + (unread ? '<span class="ur" title="unread" aria-label="unread">●</span>' : '') + esc(a.hm) + '</td><td><span class="pri ' + esc(a.priority) + '">' + esc(a.priority) + '</span></td><td class="tag">' + tagCell(a) + '</td>'
-        + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + '</div></td>'
+        + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + BarsChip.html(a.bars, null, { compact: true }) + '</div></td>'
         + '<td>' + cName(a) + '</td><td class="num">' + (f.premium != null ? '₹' + fx(f.premium) : '—') + '</td>'
         + '<td class="num">' + (f.potential != null ? esc(f.potential) + 'X' : '—') + '</td><td>' + probCell(f) + '</td><td>' + sideCell(f.side) + '</td><td>' + outCell(a) + '</td>'
         + '<td>' + (a.held ? '<span class="muted">' + esc(a.held) + '</span>' : (dl || '—')) + (a.soundMuted ? ' <span class="muted" title="shown without sound — Sound is OFF for this type (owner)" aria-label="sound muted">🔕</span>' : '') + '</td>'
@@ -831,6 +832,7 @@
       $('probHead').innerHTML = 'Built ' + esc(p.builtAt) + ' · INDEX ' + esc(w.INDEX && w.INDEX.from) + ' → ' + esc(w.INDEX && w.INDEX.to) + ' (' + esc(w.INDEX && w.INDEX.sessions) + ' sessions) · STOCK ' + esc(w.STOCK && w.STOCK.from) + ' → ' + esc(w.STOCK && w.STOCK.to) + ' (' + esc(w.STOCK && w.STOCK.sessions) + ' sessions)'
         + ' · cases INDEX ' + esc(p.cases && p.cases.INDEX) + ', STOCK ' + esc(p.cases && p.cases.STOCK) + ' · buckets ' + esc(p.cells) + ', measured (n ≥ ' + esc(p.gate.minN) + ', ≥ ' + esc(p.gate.minClusters) + ' underlying-days) ' + esc(p.measuredCells)
         + ' · pass 2X (P ≥ 0.30): ' + esc(p.pass2x) + ' · pass 5X (P ≥ 0.10): ' + esc(p.pass5x) + '<br>' + esc(p.method || '')
+        + ' ' + BarsChip.of(p)   // T141: payload bars label
         + '<br><b>Read with care:</b> "reached" means a later 1-minute close at k× — selling there is assumed. "Avg value at close" is what holding to 15:30 returned on average.';
       $('p2').innerHTML = probRows(p.top2x); $('p5').innerHTML = probRows(p.top5x); $('p25').innerHTML = probRows(p.any25x);
     });
@@ -897,7 +899,7 @@
       return r.json().catch(function (e) { if (window.agCatch) agCatch('alerts.scorecard.json', e, 'shown as unavailable'); return null; }).then(function (j) {
         if (r.status === 404) { $('scHead').innerHTML = scUnavailable('the server answered 404' + (j && j.error ? ' ' + j.error : '') + (j && j.note ? ' (' + j.note + ')' : '')); $('sc').innerHTML = ''; $('scFoot').textContent = ''; return; }
         if (!r.ok || !j || !j.ok) { $('scHead').innerHTML = scUnavailable('HTTP ' + r.status + (j && j.error ? ' ' + j.error : '')); $('sc').innerHTML = ''; $('scFoot').textContent = ''; return; }
-        $('scHead').innerHTML = scHead(j);
+        $('scHead').innerHTML = scHead(j) + BarsChip.of(j);   // T141: payload bars label
         $('sc').innerHTML = scRows(j);
         $('scFoot').innerHTML = 'n = alerts with a measured option premium; PF paired / random use only alerts that also have a random entry at the same minute. A rate or PF with fewer than ' + esc(scMin(j)) + ' behind it is "—". Random baselines exist for PF only (the backend gives no random 2X % / SL %).';
       });

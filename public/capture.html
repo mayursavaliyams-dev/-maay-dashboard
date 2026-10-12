@@ -242,6 +242,7 @@ tbody tr{cursor:pointer;}
 
 <script src="/js/instrument-meta.js"></script>
 <script src="/js/links.js"></script>
+<script src="/js/bars-chip.js"></script>
 <script src="/js/market-day.js"></script>
 <script>
 const WH = `${location.protocol}//${location.hostname}:3100`;
@@ -492,7 +493,8 @@ async function loadNow(opts){
       `<span><b>${fmtN(c.belowFloor)}</b> below the ₹${min} floor</span>` +
       `<span><b>${fmtN(c.thinRange)}</b> moved less than ${rng}% all day</span>` +
       `<span><b>${fmtN(c.noRange)}</b> with no range yet</span>` +
-      `<span>of <b>${fmtN(c.tracked)}</b> tracked · live from the server's H/L tracker</span>`;
+      `<span>of <b>${fmtN(c.tracked)}</b> tracked · live from the server's H/L tracker</span>` +
+      BarsChip.of(BarsChip.pick(parts));   // T141: the payload's own bars label (sampled)
     paintFreshness();
   } catch(e) {
     LAST_ERR = e.message; paintFreshness();
@@ -789,6 +791,7 @@ loadDays().then(load).then(() => {
       el.title = j.reason || 'could not resolve';
       return;
     }
+    BarsChip.after(el, j);   // T141: verify + accuracy are re-resolved on the same sampled tracker; chip from the payload
     const start = (j.classes && (j.classes.START || j.classes.STRONG_START)) || null;
     const lines = Object.entries(j.classes || {}).map(([k, c]) =>
       `${k}: n=${c.n}  1R ${c.r1Pct}%  2R ${c.r2Pct}%  3R ${c.r3Pct}%  stopped ${c.stoppedPct}%`);
