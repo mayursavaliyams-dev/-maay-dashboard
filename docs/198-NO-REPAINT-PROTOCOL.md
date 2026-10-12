@@ -272,3 +272,57 @@ the 60 s limit → SENSEX may flap unavailable. That is the fail-closed side by 
 Tests: test/alerts-sensex-chain.test.js (22: measured facts, route, fresh / stale / undated / 503 / 404, NIFTY labels,
 no SENSEX minute fallback, route + peek never fetch, labels present); alerts-engine 173 (non-trading-day guard now also
 covers `index-chain/latest`). Backups: backups/T86_2026-10-12/.
+
+## §62 — T88: the last SENSEX readers of Sensibull last-close now read the Dhan chain (S1, 2026-10-12 22:5x)
+
+**Before (Verified — stage-1 characterization on the unfixed code, 6 assertions passed; kept in
+backups/T88_2026-10-12/t88.characterization.test.js + characterization-before.txt):**
+- `GET /api/options/gamma-blast` read `getChainAroundATM` (Sensibull) after a `getLivePrice()` quote; a 6 h-old vendor
+  chain answered 200 with a blast, `source:'sensibull-last-close'`, no `stale`, no age. `?ai=1` sent that chain to the
+  Claude advisory (with `changeOI` always 0 — the Sensibull path never had it).
+- `/api/selftest` `chainSx` PASSed on `/api/options/analytics` (Sensibull) with no age.
+- pattern-signals SENSEX (`PS_INSTS.SENSEX.analytics = '/api/options/analytics'`): OI / PCR / max pain inside the verdict
+  came from Sensibull, no source, no stale flag.
+
+**After (live at the next restart):** new `sensex-dhan-chain.js` — `readSensexChain(live)` = `live.peekChain('SENSEX')`
+(cache read, no fetch, no await → **0 extra Dhan calls**), the T86/T87 rule: `chainAt` set and ≤ 60 s old, else
+unavailable with a reason. Never a Sensibull fallback.
+
+| Consumer | Now | Fail closed |
+|---|---|---|
+| `/api/options/gamma-blast` | Dhan chain ATM ±10 (same window as Sensibull) into a FRESH `OptionAnalyzer` (the shared one is no longer re-initialised); spot = the chain's own underlying (the `getLivePrice()` quote read is gone); response `source:'dhan-chain', fetched:false, chainAt, chainAgeSec, maxAgeSec:60, stale:false`. AI advisory gets real `changeOI`. | stale / undated / none / no peek / throw / no underlying → **503 `SENSEX_INPUT_UNAVAILABLE`, stale:true**, "SENSEX input unavailable — …", no blast, **no AI call** |
+| `/api/selftest` chainSx | PASS "N strikes (Dhan chain, X s old)", stale:false | held but stale/undated → WARN stale:true (normal after the close); nothing held → FAIL |
+| pattern-signals SENSEX | `PS_INSTS.SENSEX = { analytics:null, dhanChainPeek:true }`; `_psFetchAnalytics` computes PCR / bias / max pain / avg IV from the chain with the NIFTY route's arithmetic; read fresh every call (no 30 s cache); labelled `source:'dhan-chain', chainAt, ageSec`. `/api/pattern-signals` rows add `oiSource`, `oiChainAgeSec`, `oiUnavailable`. | throws `SENSEX_INPUT_UNAVAILABLE` → every caller already maps a throw to "no analytics" (`oiAvailable:false`); the reason is in `oiUnavailable` |
+| `/api/options/analytics` (command.html, command-pro.html) | NOT moved (the pages read the whole Sensibull analytics object) | always `stale:true` + `staleReason` (Sensibull = last market close; live chain = `/api/index-chain/latest?inst=SENSEX`) |
+
+**Expected effect on 10-13 (Estimated):** in market hours the bot loop refreshes the SENSEX chain about every 4.5 s, so
+all three should be fresh; after the close they say "SENSEX input unavailable". **Risk:** the bot loop stopped → only the
+60 s oi-snap refresh → may flap (fail-closed by design). **Unknown:** intraday SENSEX gamma-blast output on Dhan data vs
+the old Sensibull output — not measurable with the market closed.
+
+Tests: test/sensex-dhan-chain-t88.test.js (39: reader fresh / 59 / 61 / stale / none / no peek / throw / undated ×4;
+analyzer window + numeric LTPs; pattern arithmetic; route fresh + `?ai=1` + 7 fail-closed cases; selftest PASS / WARN /
+FAIL; pattern SENSEX fresh / stale / no cache / NIFTY unchanged; analytics stale:true); alerts-sensex-chain now 24. The
+stage-1 file FAILS on the fixed code as it should (characterization-after-fix.txt). Backups: backups/T88_2026-10-12/.
+
+## §63 — T80: the "54 duplicate card ids" were the scanner's own pick lines, counted as cards by the verifier (S1, 2026-10-12 22:5x)
+
+**Measured (Verified, data/ema-scanner/cards-2026-10-12.jsonl):** 2216 lines = 2162 EVENT lines + 54 `_update` lines.
+All 54 "duplicate" ids are an event line followed by its `_update` (the option pick, written as a second line for the
+same id — ema-scanner/index.js `saveCard` / `loadCards`, docs/199 D1/D2). 0 ids with two event lines; 0 ids sharing
+(symbol, tf, bar close, side); every id = `SYMBOL_<tf>M_<bar close IST>_<side>` from the card's own fields. So it was
+**not** a restart re-emit, **not** two timeframes sharing an id (tf is in the id), **not** a late tick.
+`tools/phase2-verify-day.js` counted every LINE as a card — the 54 picked cards were also counted twice in repaint
+`fired` (108 → really 54).
+
+**Fix (the reader, not the scanner):** `tools/phase2-compare.js cardLedger(lines)` reads the ledger like `loadCards`: one
+card per event; reports a second EVENT for an id (`dupEventIds`), two ids for one (symbol, tf, close, side) (`keyClash`),
+an `_update` that changes cross/state/close/tf/barEnd/score (`updateMismatch`), an `_update` without an event
+(`orphanUpdates`). The verifier uses it. The scanner's write-once guard (`st.ids`, restart reloads the ledger → a
+re-emit is refused and counted in `health.duplicateRefused`) was already right and is covered by
+test/ema-scanner-live.test.js ("restart … nothing duplicated", 178).
+
+**Re-run 10-12 (0 Dhan calls, cached bars):** cards 2162, grid / barEnd / id-time / calc / emit 2162/2162, **dupIds 0**,
+keyClash 0, updateMismatch 0, orphans 0, repaint 0 of 2162 (fired 54). C4 for scanner cards: FAIL → **PASS**. The other
+Phase 2 FAILs (C1/C2/C3, ema-cross repaint) are unchanged. Tests: test/card-ledger-t80.test.js (11, 3 measured on the
+real ledger, skipped when absent). Backups: backups/T80_2026-10-12/.

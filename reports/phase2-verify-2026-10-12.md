@@ -87,3 +87,7 @@ Live બનેલા બધા candle (C1 ના તમામ સ્ત્રો
 4. આગળનું સૂચન (બીજા owner ની ફાઇલો; આ task માં કોઈ ફેરફાર કર્યો નથી): ema-cross અને opt-candles ના નિર્ણય માટે candle બંધ થયા પછી સત્તાવાર Dhan 1-મિનિટ bar થી ફરી ખાતરી કરવી (scanner જેવું), અથવા ત્યાં સુધી તેમને INFO_ONLY રાખવા. Duplicate card ids માટે S1 card-writer માં dedupe કરવું.
 
 Evidence ગ્રેડ: Measured (એક જ દિવસ, 20 stocks + 42 option legs). એક દિવસ પરથી કાયમી દર નક્કી ન કરવો.
+
+## સુધારો (T80, 2026-10-12 22:5x, S1)
+
+**54 "duplicate card ids" ખરેખર duplicate નહોતા.** Scanner દરેક ELIGIBLE/WATCH card પછી એ જ id ની બીજી લીટી (`_update`) લખે છે, જેમાં માત્ર option pick ઉમેરાય છે. Verify સાધન દરેક લીટીને card ગણતું હતું. સાચી ગણતરી: 2216 લીટી = 2162 card + 54 pick લીટી. એક જ id ની બે event લીટી: 0. Restart પછી ફરી લખાયેલું: 0. બે timeframe નો એક id: 0. સાધન સુધાર્યું (`cardLedger`), ફરી ચલાવ્યું (0 Dhan calls): C4 scanner cards હવે **PASS** (2162/2162, duplicate 0). Repaint `fired` 108 નહીં પણ 54 (બેવડી ગણતરી હતી). બાકીના FAIL (C1, C2, C3, ema-cross repaint) બદલાયા નથી. વિગત: docs/198 §63.

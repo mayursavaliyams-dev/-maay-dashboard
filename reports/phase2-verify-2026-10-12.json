@@ -3121,37 +3121,43 @@
  ],
  "cards": {
   "stamps": {
-   "n": 2216,
-   "grid": 2216,
-   "endOk": 2216,
-   "idOk": 2216,
-   "calcOk": 2216,
-   "emitOk": 2216,
-   "dupIds": 54,
-   "dupExtraRows": 54,
-   "dupIdentical": 54,
-   "late": 1175
+   "n": 2162,
+   "lines": 2216,
+   "pickUpdates": 54,
+   "grid": 2162,
+   "endOk": 2162,
+   "idOk": 2162,
+   "calcOk": 2162,
+   "emitOk": 2162,
+   "dupIds": 0,
+   "dupExtraRows": 0,
+   "dupIdentical": null,
+   "keyClash": 0,
+   "updateMismatch": 0,
+   "orphanUpdates": 0,
+   "unique": true,
+   "late": 1155
   },
   "repaint": {
-   "checked": 2216,
+   "checked": 2162,
    "noOfficial": 0,
    "closeChanged": 0,
    "crossMissing": 0,
    "crossFlipped": 0,
    "emaMaxPct": 4.349741098313622e-10,
    "emaOverTol": 0,
-   "fired": 108,
+   "fired": 54,
    "firedRepaint": 0,
    "examples": [],
    "repaints": 0
   },
   "byKind": {
    "equity 3m": {
-    "n": 1186,
+    "n": 1162,
     "repaint": 0
    },
    "equity 5m": {
-    "n": 733,
+    "n": 723,
     "repaint": 0
    },
    "index 3m": {
@@ -3163,19 +3169,15 @@
     "repaint": 0
    },
    "equity 15m": {
-    "n": 247,
+    "n": 228,
     "repaint": 0
    },
    "index 15m": {
-    "n": 6,
+    "n": 5,
     "repaint": 0
    }
   },
-  "dupExamples": [
-   "IDFCFIRSTB_3M_2026-10-12T09:45:00+05:30_BULL ×2",
-   "INDUSTOWER_15M_2026-10-12T09:45:00+05:30_BEAR ×2",
-   "ASHOKLEY_15M_2026-10-12T09:45:00+05:30_BULL ×2"
-  ]
+  "dupExamples": []
  },
  "tickPath": {
   "symbols": 20,
@@ -3380,7 +3382,7 @@
    "checked": 124,
    "closeOff": 25,
    "ema9Over": 1,
-   "sideFlip": 18,
+   "sideFlip": 16,
    "ex": [
     "NATIONALUM 09:30 CALL: close 317.2 vs 317.35",
     "PETRONET 09:35 PUT: close 291.05 vs 290.95",
@@ -3388,7 +3390,8 @@
     "NESTLEIND 09:45 CALL: ema9 1329.29 vs 1336.18; EMA9/21 order differs on official",
     "PIIND 10:20 CALL: close 2148 vs 2147.9",
     "GODREJPROP 11:35 CALL: close 1555.9 vs 1555.7; EMA9/21 order differs on official"
-   ]
+   ],
+   "roundedTie": 5
   },
   "option": {
    "n": 1807,

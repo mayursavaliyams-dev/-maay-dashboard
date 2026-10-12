@@ -3838,6 +3838,9 @@ app.get("/api/options/analytics", async (req, res) => {
                  dataSource: 'Sensibull/BFO', expiry: realChain.expiry,
                  /* T86 (docs/198 §61): label only — alerts-engine no longer reads this route */
                  source: 'sensibull-last-close',
+                 /* T88 (docs/198 §62): not moved (command.html / command-pro.html read the full Sensibull analytics
+                    object) — so it says it is NOT live: stale:true on every answer, with the vendor's own stamp. */
+                 stale: true, staleReason: 'Sensibull serves the LAST MARKET CLOSE, not a live chain — the live SENSEX chain is /api/index-chain/latest?inst=SENSEX (Dhan)',
                  /* A second vendor. Its fetcher describes the data as "last market close";
                     SENSEX H/L and the chain page use the broker (live.getOptionChain). */
                  priceSource: { vendor: 'sensibull', note: 'last market close per sensibull-fetcher.js, not the broker chain', writesTracker: false },
@@ -4015,20 +4018,34 @@ app.get("/api/options/top-activity", async (req, res) => {
 });
 
 // Get Gamma Blast Alert with Greek Point Ranking
+const _sx = require('./sensex-dhan-chain');   // T88: the Dhan SENSEX chain the bot holds (peekChain, never fetches)
 app.get("/api/options/gamma-blast", async (req, res) => {
   try {
-    const price = await getLivePrice();
+    /* T88 (docs/198 §62): the chain is the Dhan SENSEX chain the bot loop ALREADY fetched (live.peekChain via
+       sensex-dhan-chain.js — no fetch, 0 extra broker calls; the getLivePrice() quote read is gone too: spot is the
+       chain's own underlying). Until T88 it was the Sensibull fetcher ("last market close") and a 6 h-old chain
+       answered 200 with no age. Older than 60 s / undated / missing → 503 SENSEX_INPUT_UNAVAILABLE, stale:true, no
+       blast and no AI advisory. Never a Sensibull fallback. A fresh analyzer per request (the shared optionAnalyzer
+       is not re-initialised from here). */
+    const sx = _sx.readSensexChain(live);
+    const price = sx.ok ? _numOrNull(sx.data.spotPrice) : null;
+    const sxMeta = { source: sx.source, fetched: false, chainAt: sx.chainAt === null ? null : new Date(sx.chainAt).toISOString(), chainAgeSec: sx.ageSec, maxAgeSec: sx.maxAgeSec };
+    if (!sx.ok || !(price > 0)) {
+      return res.status(503).json({ ok: false, code: 'SENSEX_INPUT_UNAVAILABLE', stale: true, ...sxMeta,
+        reason: _sx.unavailable(sx.ok ? { reason: 'the held SENSEX chain carries no underlying price' } : sx) + ' — no gamma alert and no AI advisory' });
+    }
     let realChain = null;
+    const ga = new OptionAnalyzer();
     try {
-      realChain = await getChainAroundATM(price, null, 10);
-      optionAnalyzer.initializeFromRealData(realChain, price);
+      realChain = _sx.toAnalyzerChain(sx.data, price, 10);
+      ga.initializeFromRealData(realChain, price);
     } catch (sbErr) {
       /* No simulated fallback (docs/143): a gamma alert built from random prices
          was indistinguishable from a real one on command.html. */
-      return res.status(503).json({ ok: false, code: 'SIMULATED_DATA_REMOVED',
-        reason: `Sensibull chain unavailable (${sbErr.message}) — no gamma alert is computed from invented prices` });
+      return res.status(503).json({ ok: false, code: 'SENSEX_INPUT_UNAVAILABLE', stale: true, ...sxMeta,
+        reason: `SENSEX input unavailable — the Dhan chain could not be read (${sbErr.message}); no gamma alert is computed from invented prices` });
     }
-    const blast = optionAnalyzer.getGammaBlastAlert({ spotPrice: price });
+    const blast = ga.getGammaBlastAlert({ spotPrice: price });
 
     // Optional AI layer (Claude) — only runs when CLAUDE_AI_ENABLED=true and the
     // caller asks for it (?ai=1). The rule-based `blast` stays the source of
@@ -4063,7 +4080,7 @@ app.get("/api/options/gamma-blast", async (req, res) => {
         }
       } catch (_) { blast.ai = null; }
     }
-    blast.source = 'sensibull-last-close';   // T86 (docs/198 §61): label only — the chain is the Sensibull fetcher's
+    Object.assign(blast, sxMeta, { stale: false });   // T88: Dhan chain the bot holds, <= 60 s old (was sensibull-last-close)
     res.json(blast);
   } catch (error) {
     res.status(500).json({ error: "Failed to compute gamma blast", detail: error.message });
@@ -6337,7 +6354,9 @@ const PS_INSTS = {
      returns null for an unknown contract) — no private 65/30/20 fallback here. */
   NIFTY:     { sid: INDEX_ID.NIFTY, step: 50,  lot: _psRegistryLot('NIFTY'), label: 'Nifty 50',   analytics: '/api/nifty/options/analytics' },
   BANKNIFTY: { sid: INDEX_ID.BANKNIFTY, step: 100, lot: _psRegistryLot('BANKNIFTY'), label: 'Nifty Bank',  analytics: '/api/banknifty/options/analytics' },
-  SENSEX:    { sid: INDEX_ID.SENSEX, step: 100, lot: _psRegistryLot('SENSEX'), label: 'BSE Sensex', analytics: '/api/options/analytics' },
+  /* T88 (docs/198 §62): SENSEX OI / PCR / max pain from the Dhan chain the bot holds (_psFetchAnalytics → sensex-dhan-chain,
+     peekChain, never fetches); was '/api/options/analytics' (Sensibull, last close). Stale > 60 s → no OI input. */
+  SENSEX:    { sid: INDEX_ID.SENSEX, step: 100, lot: _psRegistryLot('SENSEX'), label: 'BSE Sensex', analytics: null, dhanChainPeek: true },
 };
 function _psRegistryLot(inst) {
   try { const v = Number(require('./instrument-registry').lotSize(inst)); return Number.isFinite(v) && v > 0 ? v : null; }
@@ -6411,12 +6430,21 @@ async function _chartFetchCandles(inst, days = 5) {
   return merged;
 }
 
-const _psAnalyticsCache = {}, _psAnalyticsAt = {};
+const _psAnalyticsCache = {}, _psAnalyticsAt = {}, _psAnalyticsWhy = {};
 async function _psFetchAnalytics(inst) {
   const now = Date.now();
+  const cfg = PS_INSTS[inst];
+  /* T88: SENSEX = the Dhan chain the bot holds, read fresh every call (a memory read; no 30 s cache, so a cached
+     answer can never outlive the 60 s rule). Unavailable / stale → THROW: every caller already maps a throw to
+     "no analytics" (oiAvailable:false) — fail closed, never Sensibull. The reason is kept for the response. */
+  if (cfg && cfg.dhanChainPeek) {
+    const r = _sx.readSensexChain(live, { now });
+    if (!r.ok) { _psAnalyticsWhy[inst] = _sx.unavailable(r); const e = new Error(_psAnalyticsWhy[inst]); e.code = 'SENSEX_INPUT_UNAVAILABLE'; throw e; }
+    _psAnalyticsWhy[inst] = null;
+    return _sx.patternAnalytics(r, cfg.step);
+  }
   const cachedAt = _psAnalyticsAt[inst];
   if (_psAnalyticsCache[inst] && cachedAt && now - cachedAt < PS_CACHE_MS) return _psAnalyticsCache[inst];
-  const cfg = PS_INSTS[inst];
   // Reuse the existing analytics routes in-process (keeps PCR/max-pain logic single-sourced).
   const resp = await fetch(`http://127.0.0.1:${PORT}${cfg.analytics}`, { headers: { 'cache-control': 'no-store' } });
   const a = await resp.json();
@@ -6819,7 +6847,10 @@ app.get('/api/pattern-signals', async (req, res) => {
       if (!oneMin || !(oneMin.close || []).length) return;
       for (const tf of tfs) {
         const sig = candlestickPatterns.analyzeTimeframe({ oneMin, minutesPerBar: tf.m, analytics, lot: cfg.lot });
-        if (sig) out.push({ inst, instLabel: cfg.label, tf: tf.m, tfLabel: tf.label, iv: analytics?.iv ?? null, oiAvailable: !!analytics, ...sig,
+        if (sig) out.push({ inst, instLabel: cfg.label, tf: tf.m, tfLabel: tf.label, iv: analytics?.iv ?? null, oiAvailable: !!analytics,
+          /* T88: where the OI inputs came from, and why they are absent (SENSEX: "SENSEX input unavailable — …") */
+          oiSource: analytics ? (analytics.source || null) : null, oiChainAgeSec: analytics ? (analytics.ageSec ?? null) : null,
+          oiUnavailable: analytics ? null : (_psAnalyticsWhy[inst] || null), ...sig,
           lot: cfg.lot, evidence: _psEvidence(inst, tf.m, sig.pattern && sig.pattern.name) });
       }
     }));
@@ -7242,9 +7273,14 @@ app.get('/api/selftest', async (req, res) => {
     { key: 'chainNf', label: 'NIFTY option chain', fn: async () => {
         const d = await _stFetch('/api/nifty/options/analytics'); const n = (d.optionChain || []).length;
         return n > 0 ? { status: 'PASS', detail: `${n} strikes`, count: n } : { status: 'FAIL', detail: 'empty chain' }; } },
+    /* T88 (docs/198 §62): the Dhan SENSEX chain the bot holds (peekChain, never fetches — 0 broker calls), judged by
+       the same 60 s rule as T86/T87. Was: PASS on the Sensibull route (last close, no age). Fresh → PASS; held but
+       stale / undated → WARN stale:true ("SENSEX input unavailable", expected after the close); none → FAIL. */
     { key: 'chainSx', label: 'SENSEX option chain', fn: async () => {
-        const d = await _stFetch('/api/options/analytics'); const n = (d.optionChain || []).length;
-        return n > 0 ? { status: 'PASS', detail: `${n} strikes (Sensibull, last close — T86)`, count: n, source: 'sensibull-last-close' } : { status: 'FAIL', detail: 'empty chain' }; } },
+        const r = _sx.readSensexChain(live); const n = r.ok ? r.data.strikes.length : 0;
+        const meta = { source: r.source, chainAt: r.chainAt === null ? null : new Date(r.chainAt).toISOString(), chainAgeSec: r.ageSec, maxAgeSec: r.maxAgeSec };
+        if (r.ok && n > 0) return { status: 'PASS', detail: `${n} strikes (Dhan chain, ${r.ageSec} s old)`, count: n, stale: false, ...meta };
+        return { status: r.chainAt !== null ? 'WARN' : 'FAIL', detail: _sx.unavailable(r), count: 0, stale: true, ...meta }; } },
     { key: 'pattern', label: 'Pattern Signals', fn: async () => {
         const d = await _stFetch('/api/pattern-signals?inst=ALL&tf=15,60'); const n = d.count || 0;
         return n > 0 ? { status: 'PASS', detail: `${n} signals`, count: n } : { status: 'WARN', detail: '0 (no candles / closed)' }; } },

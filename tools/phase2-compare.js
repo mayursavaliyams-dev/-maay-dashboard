@@ -66,6 +66,7 @@ const INDICES = new Set(['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'SENSEX
 const P = {
   warm: (s) => path.join(ROOT, 'data', 'ema-scanner', 'warm', `${s}.1m.json`),
   tail: (d) => path.join(ROOT, 'data', 'ema-scanner', 'tail', `${d}.json`),
+  cards: (d) => path.join(path.dirname(P.tail(d)), '..', `cards-${d}.jsonl`),   // T80: the scanner's card ledger (same folder as tail/)
   odf: (s) => path.join(ROOT, 'bt-data', 'od-forward-1min', `${s}.json.gz`),
   s1m: (s) => path.join(ROOT, 'bt-data', 'stock-1min', `${s}.json.gz`),
   blast: (d) => path.join(ROOT, 'data', 'blast-watch', 'min', `${d}.jsonl.gz`),
@@ -499,5 +500,41 @@ function main() {
 }
 if (require.main === module) main();
 
-module.exports = { SPEC, CSV_COLS, loadBot1m, loadOfficial1m, seriesFor, symbolRows, tailEffect, latestCommonDay, exportTv, checklistMd,
+/* T80 (docs/198 §63): read the scanner's card ledger (P.cards(day)) the way the scanner itself
+   reads it (its index.js loadCards): ONE EVENT line per id (write-once, docs/199 D1/D2) plus at most one later
+   `_update` line that only adds the option pick. Phase 2 (10-12) counted every LINE as a card → the 54 `_update` lines
+   were reported as "54 duplicate card ids". A real duplicate is a SECOND EVENT line for an id, or two events with the
+   same (symbol, tf, bar close, side) under different ids. An `_update` that changes the event (cross / state / close /
+   tf / barEnd / score) or has no event before it is reported too — a pick line may add the pick, nothing else. */
+function cardLedger(lines) {
+  const SIDE = (c) => (c.cross === 'UP' ? 'BULL' : 'BEAR');
+  const keyOf = (c) => `${c.symbol}|${c.tf}|${c.barEnd}|${SIDE(c)}`;
+  const byId = new Map(), byKey = new Map();
+  const dupEvents = [], updateMismatch = [], orphanUpdates = [], keyClash = [];
+  let events = 0, updates = 0;
+  for (const c of lines) {
+    if (!c || !c.id) continue;
+    if (c._update) {
+      updates++;
+      const e = byId.get(c.id);
+      if (!e) { orphanUpdates.push(c.id); continue; }
+      const diff = ['cross', 'state', 'close', 'tf', 'barEnd', 'symbol'].filter((k) => c[k] !== e.card[k])
+        .concat(((c.verdict || {}).score) !== ((e.card.verdict || {}).score) ? ['verdict.score'] : []);
+      if (diff.length) updateMismatch.push(`${c.id}: ${diff.join(',')}`);
+      e.pick = c.pick !== undefined ? c.pick : e.pick;
+      continue;
+    }
+    events++;
+    if (byId.has(c.id)) { dupEvents.push(c.id); byId.get(c.id).n++; continue; }
+    const k = keyOf(c);
+    if (byKey.has(k) && byKey.get(k) !== c.id) keyClash.push(`${byKey.get(k)} vs ${c.id}`); else byKey.set(k, c.id);
+    byId.set(c.id, { card: c, n: 1, pick: c.pick });
+  }
+  const cards = [...byId.values()].map((e) => (e.pick !== undefined ? { ...e.card, pick: e.pick } : e.card));
+  return { lines: lines.length, events, updates, ids: byId.size, cards,
+    dupEventIds: [...new Set(dupEvents)], dupEventCount: Object.fromEntries([...new Set(dupEvents)].map((id) => [id, byId.get(id).n])), dupEventRows: dupEvents.length, keyClash, updateMismatch, orphanUpdates,
+    unique: dupEvents.length === 0 && keyClash.length === 0 && updateMismatch.length === 0 && orphanUpdates.length === 0 };
+}
+
+module.exports = { cardLedger, cardsFile: P.cards, SPEC, CSV_COLS, loadBot1m, loadOfficial1m, seriesFor, symbolRows, tailEffect, latestCommonDay, exportTv, checklistMd,
   compareBars, tickPathCheck, readBlastDay, checkCandles, readBhav, unitsVsBhav, writingRowsCheck, checkUnits, fromWarmRows };

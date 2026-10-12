@@ -474,10 +474,13 @@ async function main() {
   out.tickPath = { ...tps, insidePct: pct(tps.inside, tps.samples), volPct: pct(tps.volOk, tps.volWindows) };
 
   /* L4 cards: stamps + repaint, recomputed on the official candles with the scanner's own EMA/cross code */
-  const cards = fs.readFileSync(path.join(ROOT, 'data', 'ema-scanner', `cards-${day}.jsonl`), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
-  const ids = new Map(); for (const c of cards) ids.set(c.id, (ids.get(c.id) || 0) + 1);
-  const dupIds = [...ids.entries()].filter(([, n]) => n > 1);
-  const dupIdentical = dupIds.filter(([id]) => { const xs = cards.filter((c) => c.id === id); return xs.every((x) => x.close === xs[0].close && x.emaFast === xs[0].emaFast && x.state === xs[0].state); }).length;
+  /* T80 (docs/198 §63): one card per EVENT line — an `_update` line (the option pick added after the event, same id)
+     is not a second card. Before T80 every line counted: the 54 pick lines of 10-12 were "54 duplicate ids" and the 54
+     picked cards were counted twice in repaint `fired`. */
+  const ledger = P2.cardLedger(fs.readFileSync(path.join(ROOT, 'data', 'ema-scanner', `cards-${day}.jsonl`), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)));
+  const cards = ledger.cards;
+  const dupIds = ledger.dupEventIds.map((id) => [id, ledger.dupEventCount[id]]);
+  const dupIdentical = null;
   const series = new Map();
   const seriesFor = (sym, kind, tf) => {
     const k = `${sym}:${tf}`; if (series.has(k)) return series.get(k);
@@ -488,7 +491,9 @@ async function main() {
     const v = { agg, idx: new Map(agg.map((b, i) => [b.t, i])), e9: IND.ema(closes, CFG.indicators.emaFast, CFG.indicators.emaSeed), e21: IND.ema(closes, CFG.indicators.emaSlow, CFG.indicators.emaSeed) };
     series.set(k, v); return v;
   };
-  const st = { n: cards.length, grid: 0, endOk: 0, idOk: 0, calcOk: 0, emitOk: 0, dupIds: dupIds.length, dupExtraRows: dupIds.reduce((a, [, n]) => a + n - 1, 0), dupIdentical, late: cards.filter((c) => c.late).length };
+  const st = { n: cards.length, lines: ledger.lines, pickUpdates: ledger.updates, grid: 0, endOk: 0, idOk: 0, calcOk: 0, emitOk: 0,
+    dupIds: dupIds.length, dupExtraRows: ledger.dupEventRows, dupIdentical, keyClash: ledger.keyClash.length, updateMismatch: ledger.updateMismatch.length,
+    orphanUpdates: ledger.orphanUpdates.length, unique: ledger.unique, late: cards.filter((c) => c.late).length };
   const rp = { checked: 0, noOfficial: 0, closeChanged: 0, crossMissing: 0, crossFlipped: 0, emaMaxPct: 0, emaOverTol: 0, fired: 0, firedRepaint: 0, examples: [] };
   const byKind = {};
   for (const c of cards) {

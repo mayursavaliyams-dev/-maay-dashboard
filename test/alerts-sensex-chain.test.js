@@ -116,10 +116,13 @@ function engine(routes) {
       const j = src.indexOf('  peekChain(inst) {'); const b = src.slice(j, src.indexOf('\n  }', j));
       ok(j > 0 && /_chainCache/.test(b) && !/_fetchChain|_chain\(|await/.test(b), 'connector.peekChain reads _chainCache only and never fetches');
     }
-    const labelled = ['app.get("/api/options/analytics"', 'app.get("/api/options/gamma-blast"'].every((r) => {
-      const k = s.indexOf(r); const b = s.slice(k, s.indexOf('\n});', k)); return k > 0 && /sensibull-last-close/.test(b);
+    /* T88 (docs/198 §62): gamma-blast moved to the Dhan chain; /api/options/analytics is the one Sensibull route left */
+    const labelled = ['app.get("/api/options/analytics"'].every((r) => {
+      const k = s.indexOf(r); const b = s.slice(k, s.indexOf('\n});', k)); return k > 0 && /sensibull-last-close/.test(b) && /stale: true/.test(b);
     });
-    ok(labelled, 'the Sensibull consumers that remain say so in their output: source:\'sensibull-last-close\' (analytics, gamma-blast)');
+    ok(labelled, 'the Sensibull route that remains says so in its output: source:\'sensibull-last-close\' + stale:true (analytics; gamma-blast moved by T88)');
+    { const k = s.indexOf('app.get("/api/options/gamma-blast"'); const b = s.slice(k, s.indexOf('\n});', k));
+      ok(k > 0 && /_sx\.readSensexChain\(live\)/.test(b) && !/getChainAroundATM\(/.test(b), '/api/options/gamma-blast reads the Dhan chain the bot holds (T88), never Sensibull'); }
     /* T87 (docs/228 T87): SENSEX /api/position is no longer a Sensibull consumer — it reads the Dhan chain via peekChain */
     { const k = s.indexOf('app.get("/api/position"'); const b = s.slice(k, s.indexOf('\n});', k));
       ok(k > 0 && /peekChain\('SENSEX'\)/.test(b) && /'dhan-chain'/.test(b) && !/getChainAroundATM|sensibull-last-close/.test(b),
