@@ -109,7 +109,7 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(!r2.ok && r2.errors.join().includes('dedupeMin is set by config/option-system.json alerts.dedupe_min'), 'a key option-system owns is refused here with where to change it (docs/206 §5)');
   ok(E.cfg.dedupeMin === 15 && E.cfg.channels.telegram === false && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 31 && E.settings().ruleCount === RULES.length,
     'option-system wins: dedupe 15, telegram off, daily loss ₹10,000 (owner); settings() lists the 31 applied values and the real rule count');
-  ok(RULES.length === 37 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js), 36 (Dhan token sources disagree, token-sources.js, docs/240), 37 (PC restarted — resume autopilot, restart-note.js)');
+  ok(RULES.length === 40 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js), 36 (Dhan token sources disagree, token-sources.js, docs/240), 37 (PC restarted — resume autopilot, restart-note.js), 38-40 (§8 #6 / #8 / #19, T72 — test/alerts-t72.test.js)');
   ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
 }
@@ -126,7 +126,7 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(alertScore({ fields: { score: '8.5/10' } }) === 8.5 && alertScore({ fields: { score: '7→9/10' } }) === 9 && alertScore({ fields: { score: '7/10 +' } }) === 7
     && alertScore({ fields: { score: '8/10', writing: { strength: 9 } } }) === 9 && alertScore({ fields: {} }) === null && alertScore({ fields: { score: '3/100' } }) === null, 'alertScore: x/10 (last one), writing strength first, none → null');
   ok(P2_TRADE_RULES.every((id) => RULE[id] && RULE[id].p === 'P2') && Object.keys(P2_TRADE_NEVER).every((id) => RULE[id].p === 'P2' && !P2_TRADE_RULES.includes(id))
-    && RULES.filter((r) => r.p === 'P2').every((r) => P2_TRADE_RULES.includes(r.id) || P2_TRADE_NEVER[r.id]), 'every P2 rule is listed exactly once: counted (7) or never counted, with a reason (4)');
+    && RULES.filter((r) => r.p === 'P2').every((r) => P2_TRADE_RULES.includes(r.id) || P2_TRADE_NEVER[r.id]), 'every P2 rule is listed exactly once: counted (8, incl. T72 reversalTopBottom) or never counted, with a reason (4)');
   ok(isP2Trade({ priority: 'P2', rule: 'newsDiagramScore', fields: { side: 'CALL' } }) && !isP2Trade({ priority: 'P2', rule: 'newsDiagramScore', fields: { side: 'WAIT' } })
     && !isP2Trade({ priority: 'P1', rule: 'newsDiagramScore', fields: { side: 'CALL' } }) && isP2Trade({ priority: 'P2', rule: 'heavyWriting', fields: { side: 'n/a (descriptive)', writing: { strike: 100 } } })
     && !isP2Trade({ priority: 'P2', rule: 'oiPriceMismatch', fields: { side: 'CALL' } }), 'isP2Trade: news counts only with a CALL/PUT side, a P1 news alert never, writing by its strike, mismatch never');
@@ -518,9 +518,22 @@ async function systemAndSummary() {
     ok(a9 && a9.priority === 'P4' && a9.held === 'silent (log + summary)' && /Resume autopilot/.test(a9.text), 'rule 37: PC restarted is a P4 note — logged and listed, not pushed');
   }
 
+  // 38-40 — T72 (§8 #6 / #8 / #19); full tests incl. no-look-ahead poison in test/alerts-t72.test.js
+  {
+    const F = require('./fixtures/t72-fixture.js');
+    const Et = engine({ reversalEngine: F.revStub([F.revRow()]) }); Et._resetDay(F.D);
+    const t = F.T(10, 35, 20); Et.hist.chain.NIFTY = F.niftyPolls();
+    const cx = { t, day: F.D, m: 10 * 60 + 35, tradingDay: true, chains: {}, candles: { tf5: { NIFTY: F.niftyBars() } }, positions: F.longCe() };
+    const rv = Et._revRows(cx);
+    const got = [...Et.evSqueezeReversal(cx), ...Et.evReversalTopBottom(cx, rv), ...Et.evRevAgainstOpen(cx, rv)].map((c) => Et.emit(c, t)).filter(Boolean);
+    note(got);
+    ok(['squeezeReversal', 'reversalTopBottom', 'revAgainstOpen'].every((id) => got.some((a) => a.rule === id)) && got.find((a) => a.rule === 'squeezeReversal').infoOnly && !got.find((a) => a.rule === 'revAgainstOpen').infoOnly,
+      'rules 38-40: squeeze reversal (P1) and reversal TOP/BOTTOM (P2) fire INFO_ONLY; the exit warning (P3) is delivered');
+  }
+
   const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);
   const missing = wired.filter((id) => !firedRules.has(id));
-  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of 37; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
+  ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of ${RULES.length}; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
 
   // the 15:45 summary: outcomes from the minute record
   const E3 = engine();
@@ -541,7 +554,7 @@ async function systemAndSummary() {
   const base = `http://127.0.0.1:${srv.address().port}`;
   const j = (u, o) => fetch(base + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
   const st = await j('/api/alerts-engine/settings');
-  ok(st.s === 200 && st.j.rules.length === 37 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 37 types with their wiring (rule 7 PARTIAL, on)');
+  ok(st.s === 200 && st.j.rules.length === 40 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 40 types with their wiring (rule 7 PARTIAL, on)');
   const bad = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prob: { minN: 5 } }) });
   ok(bad.s === 400 && /minN/.test(bad.j.errors.join()), 'POST /settings refuses an invalid edit with the reason');
   /* quiet is owned by config/option-system.json (alerts.quiet_mode_p1_only) since 2026-10-09: an edit of it here is
@@ -574,9 +587,9 @@ async function systemAndSummary() {
       && g.j.types.every((x, i) => x.type === RULES[i].id && x.name === RULES[i].name && x.priority === RULES[i].p && x.sound === true && x.enabled === true && typeof x.lockedEnabled === 'boolean' && 'lockReason' in x),
     `GET /mute lists all ${RULES.length} rules (type = the feed row's rule id) with sound:true, enabled:true by default`);
     const P3 = g.j.types.filter((x) => x.priority === 'P3'), P5 = g.j.types.filter((x) => x.priority === 'P5');
-    ok(P3.length === 5 && P3.every((x) => x.lockedEnabled && x.lockReason === 'P3 always on (owner rule)') && P5.length === 6 && P5.every((x) => !x.lockedEnabled && x.lockReason === 'critical P5 alerts are always delivered')
+    ok(P3.length === 6 && P3.every((x) => x.lockedEnabled && x.lockReason === 'P3 always on (owner rule)') && P5.length === 6 && P5.every((x) => !x.lockedEnabled && x.lockReason === 'critical P5 alerts are always delivered')
       && g.j.types.filter((x) => x.priority !== 'P3' && x.priority !== 'P5').every((x) => !x.lockedEnabled && x.lockReason === null),
-    'locks: the 5 P3 types are lockedEnabled ("P3 always on (owner rule)"); the 6 P5 types (configUnlogged and tokenSourceMismatch since 2026-10-11) are not, with "critical P5 alerts are always delivered"');
+    'locks: the 6 P3 types (revAgainstOpen since T72) are lockedEnabled ("P3 always on (owner rule)"); the 6 P5 types (configUnlogged and tokenSourceMismatch since 2026-10-11) are not, with "critical P5 alerts are always delivered"');
 
     /* confirm step (owner 2026-10-11): disabling needs confirm:true; enabling and sound changes need none */
     const nc = await post({ type: 'ivSpike', enabled: false });
@@ -592,7 +605,7 @@ async function systemAndSummary() {
     const lks = await Promise.all(['posPremium', 'trailExit', 'ivCrush', 'eodReminder', 'dayStop'].map((type) => post({ type, enabled: false, confirm: true })));
     const lk = lks[0];
     ok(lks.every((r) => r.s === 409 && r.j.ok === false && r.j.error === 'LOCKED' && r.j.lockReason === 'P3 always on (owner rule)') && ['posPremium', 'trailExit', 'ivCrush', 'eodReminder', 'dayStop'].every((x) => Em.muteOf(x).enabled === true),
-      'disabling any of the 5 P3 types → 409 LOCKED with its lockReason, even with confirm:true; nothing changes');
+      'disabling any of the 6 P3 types → 409 LOCKED with its lockReason, even with confirm:true; nothing changes');
     ok(lk.j.type === 'posPremium', 'the 409 names the type');
     const bads = await Promise.all([post({ type: 'nope', enabled: false }), post({ type: 'ivSpike', enabled: 'no' }), post({ type: 'ivSpike', sound: 1 }), post({ type: 'ivSpike' }), post({ enabled: false }), post([1])]);
     ok(bads.every((r) => r.s === 400 && r.j.ok === false && typeof r.j.error === 'string') && bads[0].j.error === 'UNKNOWN_TYPE' && Em.muteOf('ivSpike').enabled === false,

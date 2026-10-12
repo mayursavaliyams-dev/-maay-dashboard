@@ -201,8 +201,37 @@ const RULES = [
     uses: 'restart-note.js: data/logs/last-shutdown.json (boot-reasons.js clean-shutdown marker, read before boot-reasons consumes it) + os.uptime(); one line per raise in data/logs/restart-notes.jsonl (read by the DAILY-REPORT writer)',
     note: 'ONE alert per start when the previous run did not shut down cleanly OR the machine has been up < 15 min (a PC restart). P4: logged + feed, not pushed',
     defaults: {} },
+  // 12-10-2026 — T72: the three PROMPT-OPTION-SYSTEM §8 types that had no engine rule (#6, #8, #19). Point-in-time inputs
+  // only: CLOSED 5-min candles (a forming bar is never read) and chain polls taken at or before the evaluation time.
+  // #6 and #8 start INFO_ONLY (startInfoOnly: a config without the key is INFO_ONLY too) — logged + measured by
+  // alert-scorecard.js, not delivered, until the rule beats random with n ≥ 30. #19 is P3 (never INFO_ONLY).
+  { id: 'squeezeReversal', n: 38, p: 'P1', name: 'Squeeze reversal at an OI wall (§8 #6)', family: 'sqrev', wired: 'PARTIAL', startInfoOnly: true,
+    partial: 'index only (NIFTY, BANKNIFTY, SENSEX chain polls): a stock\'s 7 recorded strikes are not its whole chain, so its biggest wall is unknown.',
+    uses: 'index chain polls (biggest CE / PE OI wall, OI per strike) + /api/chart/candles 5m (closed bars, ATR14)',
+    note: 'TOP: the 5-min bar before the last closed one made the session high within atrMult × ATR of the biggest CE wall while that wall\'s OI fell ≥ unwindPct% in lookbackMin (writers covering = the squeeze), the last closed bar closed below that bar\'s low, and the CE wall is still the same strike (the wall held) → PUT. BOTTOM = mirror with the PE wall → CALL. A rule, not a backtest — INFO_ONLY until it beats random with n ≥ 30',
+    defaults: { atrMult: 0.5, unwindPct: 2, lookbackMin: 15 } },
+  { id: 'reversalTopBottom', n: 39, p: 'P2', name: 'Reversal TOP / BOTTOM with stock + option success % and n (§8 #8)', family: 'reversal', wired: 'PARTIAL', startInfoOnly: true,
+    partial: 'index only (NIFTY, BANKNIFTY, SENSEX 5-min candles from /api/chart/candles): stocks need the EMA scanner\'s multi-day 1-min bars, which the alerts engine is not given. Index volume is absent (signal 5 null); the ORB level needs 1-min bars (signal 8 uses the session extreme only); signals 6 / 7 are null when writing-flow / the mismatch log have nothing for the bar.',
+    uses: 'reversal-engine.js scanSymbol (the same code as the REVERSAL tab and the walk-forward) on closed 5-min bars + its success lines (bt-data/reversal-wf-result.json OOS lookup, data/reversal/outcomes-*.jsonl paper)',
+    note: 'a confirmed candidate (signal 9) whose engine side is PUT / CALL (shown ≥ reversal.trade_min_score, no gate), decided in the last maxAgeMin minutes. The message carries the same-combination Stock / Option success % with n (n < 30 → "Not enough data") and the family\'s walk-forward verdict (FAILED: PF 0.576 < 1.3) — INFO_ONLY until it beats random with n ≥ 30',
+    defaults: { maxAgeMin: 10 } },
+  { id: 'revAgainstOpen', n: 40, p: 'P3', name: 'Reversal against an open paper trade — exit warning (§8 #19)', family: 'revexit', wired: 'PARTIAL',
+    partial: 'index positions only (the reversal scan runs on index 5-min candles). A neutral position (straddle / strangle: as many bullish as bearish legs) has no direction to be against.',
+    uses: '/api/positions (every paper engine) + the reversal scan above',
+    note: 'a confirmed reversal (signal 9, shown ≥ minScore) decided AFTER the position\'s entry and in the last maxAgeMin minutes, against the position\'s direction (long CE / short PE = up; long PE / short CE = down). A WARNING for an open PAPER position — never an order, never INFO_ONLY (P3)',
+    defaults: { minScore: 5, maxAgeMin: 10 } },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
+/* T71 (S2 request 2026-10-12 11:15): the PROMPT-OPTION-SYSTEM §8 alert-type number each engine rule raises (a list when a
+   rule covers several). Rules the spec does not list (news diagram, buzz lane, config guard, token sources, restart
+   note) → null. GET /api/alerts-engine/settings rules[].spec8. */
+const SPEC8 = Object.freeze({
+  cand2x: 1, cand5x: 2, milestone: 3, oiWallSqueeze: 4, writersCovering: 4, silentBuildup: 5, squeezeReversal: 6,
+  emaCross: 7, reversalTopBottom: 8, oiPriceMismatch: 9, heavyWriting: 10, oiWallShift: 11, ivSpike: 12, volBurst: 13, squeezeBreakout: 14, lottery: 15,
+  posPremium: 16, trailExit: 17, ivCrush: 18, revAgainstOpen: 19, eodReminder: 20, dayStop: 21,
+  news: 22, events: 23, banList: 24, indexTrend: 25, expiryDay: 26, dataHealth: 27, rateLimit: 28,
+});
+const spec8Of = (id) => (Object.prototype.hasOwnProperty.call(SPEC8, id) ? SPEC8[id] : null);
 const SOUND = { P1: 'loud', P2: 'normal', P3: 'beep', P4: 'none', P5: 'none' };
 
 /* ── the owner's per-type mute (docs/202 §Per-type mute) — DELIVERY ONLY. A muted type is still detected,
@@ -261,7 +290,7 @@ function muteChangeRows(lines) {
    alerts-<day>.jsonl, the summary and the outcome measurement (the scorecard needs every alert). An alert with
    no 1-10 score (volBurst, squeezeBreakout, lottery without a blast score) cannot pass the overflow gate.
    cap.p2TradePerDay = 0 means no cap (the default; config/alerts.json holds the owner's 30). */
-const P2_TRADE_RULES = Object.freeze(['emaCross', 'volBurst', 'squeezeBreakout', 'heavyWriting', 'lottery', 'newsDiagramScore', 'newsDiagramFlip']);
+const P2_TRADE_RULES = Object.freeze(['emaCross', 'volBurst', 'squeezeBreakout', 'heavyWriting', 'lottery', 'newsDiagramScore', 'newsDiagramFlip', 'reversalTopBottom']);
 const P2_TRADE_NEVER = Object.freeze({ oiPriceMismatch: 'symbol + mismatch type: no side, no strike', ivSpike: 'index ATM IV: no side, no strike',
   oiWallShift: 'an OI wall location (old → new strike), not a tradable leg; no side', buzzConfirmed: 'side is always WAIT' });
 /** does this (built) alert count against the daily P2 trade cap? */
@@ -319,7 +348,8 @@ function defaultConfig() {
     prob: { minN: 30, minClusters: 5, potentialProb: 0.10, indexFrom: '2026-09-15' },
     inputs: { emaCardsDir: null },   // rule 6's source folder, relative to the repo — set in config/alerts.json
     schedule: { digestAt: '09:00', summaryAt: '15:45' },        // live evaluation is 09:15–15:30 (fixed: the session)
-    rules: Object.fromEntries(RULES.map((r) => [r.id, { on: r.wired !== 'NOT WIRED', ...JSON.parse(JSON.stringify(r.defaults)) }])),
+    /* startInfoOnly (T72): a new, unmeasured rule is INFO_ONLY by default — a config file without the key stays safe */
+    rules: Object.fromEntries(RULES.map((r) => [r.id, { on: r.wired !== 'NOT WIRED', ...(r.startInfoOnly ? { infoOnly: true } : {}), ...JSON.parse(JSON.stringify(r.defaults)) }])),
     /* owner's per-type delivery mute: only the types that differ from { sound: true, enabled: true } are stored */
     mute: {},
     muteUpdatedAt: null,
@@ -377,6 +407,7 @@ function validateConfig(input) {
         if (typeof r.infoOnly !== 'boolean') errors.push(`rules.${id}.infoOnly must be true/false`);
         else if (r.infoOnly && RULE[id].p === 'P3') errors.push(`rules.${id}.infoOnly is LOCKED: P3 risk & exit alerts are never INFO_ONLY (owner rule)`);
         else if (r.infoOnly) tgt.infoOnly = true;          // absent = false (a file without the key is unchanged)
+        else if (RULE[id].startInfoOnly) tgt.infoOnly = false;   // T72: an explicit OFF is kept (absent = INFO_ONLY for these)
       }
       if (r.on !== undefined) {
         if (typeof r.on !== 'boolean') errors.push(`rules.${id}.on must be true/false`);
@@ -765,7 +796,7 @@ class AlertsEngine {
   settings() {
     return { ok: true, config: this.cfg, configFile: path.relative(__dirname, this.configFile), configError: this._configError || null,
       ruleCount: RULES.length, optionSystem: { applied: this._osApplied || [], held: OS_ALERTS_HELD.map(([key, target, note]) => ({ key, target, note })) },
-      defaults: defaultConfig(), rules: RULES.map((r) => ({ ...r, on: !!(this.cfg.rules[r.id] && this.cfg.rules[r.id].on), sound: SOUND[r.p] })),
+      defaults: defaultConfig(), rules: RULES.map((r) => ({ ...r, spec8: spec8Of(r.id), on: !!(this.cfg.rules[r.id] && this.cfg.rules[r.id].on), infoOnly: !!(this.cfg.rules[r.id] && this.cfg.rules[r.id].infoOnly), sound: SOUND[r.p] })),
       inputs: this.inputs, telegram: this._tg() ? safe(() => this._tg().status(), { enabled: false }) : { enabled: false, note: 'telegram-notify not loaded' } };
   }
 
@@ -1145,6 +1176,13 @@ class AlertsEngine {
       add(this.evDayStop(ctx));
       add(this.evIndexTrend(ctx));
       add(this.evWriting(ctx));
+      /* T72 — §8 #6 / #8 / #19 */
+      if (R.squeezeReversal && R.squeezeReversal.on) add(this.evSqueezeReversal(ctx));
+      if ((R.reversalTopBottom && R.reversalTopBottom.on) || (R.revAgainstOpen && R.revAgainstOpen.on)) {
+        const rv = this._revRows(ctx);
+        if (R.reversalTopBottom.on) add(this.evReversalTopBottom(ctx, rv));
+        if (R.revAgainstOpen.on) add(this.evRevAgainstOpen(ctx, rv));
+      }
     }
     add(this.evNews(ctx));
     add(this.evNewsDiagram(ctx));
@@ -1583,6 +1621,155 @@ class AlertsEngine {
     return out;
   }
 
+  /* ── T72: the three §8 types without a rule. Point-in-time: only 5-min bars CLOSED by ctx.t, only chain polls
+     taken at or before ctx.t — anything later in the inputs (a forming bar, a future poll) is never read. ── */
+  /** closed 5-min bars (oldest first) of an index from the /api/chart/candles answer, as of t */
+  _closed5(inst, ctx) {
+    const j = ctx.candles && ctx.candles.tf5 && ctx.candles.tf5[inst];
+    if (!j || !Array.isArray(j.candles)) return [];
+    return j.candles.filter((b) => Array.isArray(b) && isNum(b[0]) && b[0] + 5 * 60e3 <= ctx.t && b[2] > 0 && b[3] > 0 && b[4] > 0)
+      .map((b) => ({ t: b[0], o: b[1], h: b[2], l: b[3], c: b[4] })).sort((a, b) => a.t - b.t);
+  }
+  /** the last chain poll of inst taken at or before time `upto` (never after ctx.t) */
+  _pollAt(inst, upto, ctx) {
+    const h = this.hist.chain[inst] || []; let best = null;
+    for (const x of h) if (x.at <= upto && x.at <= ctx.t && (!best || x.at > best.at)) best = x;
+    return best;
+  }
+
+  /* 38 (§8 #6) — squeeze reversal at an OI wall (index) */
+  evSqueezeReversal(ctx) {
+    const R = this.cfg.rules.squeezeReversal, out = [];
+    this.hist.sqRevBar = this.hist.sqRevBar || {};
+    for (const inst of ['NIFTY', 'BANKNIFTY', 'SENSEX']) {
+      const closed = this._closed5(inst, ctx);
+      const today = closed.filter((b) => ymd(b.t) === ctx.day);
+      if (today.length < 3) continue;
+      const c = today[today.length - 1], e = today[today.length - 2], before = today.slice(0, -2);
+      if (this.hist.sqRevBar[inst] === c.t) continue;              // one decision per closed bar
+      const a = atr(closed.slice(-60), 14); if (!isNum(a)) continue;
+      const eEnd = e.t + 5 * 60e3, cEnd = c.t + 5 * 60e3;
+      const atE = this._pollAt(inst, eEnd, ctx), then = this._pollAt(inst, eEnd - R.lookbackMin * 60e3 + 30e3, ctx), atC = this._pollAt(inst, Math.max(cEnd, ctx.t), ctx);
+      if (!atE || !then || !atC || then === atE) continue;            // not enough chain history for this bar: decide on the next one
+      this.hist.sqRevBar[inst] = c.t;
+      for (const type of ['TOP', 'BOTTOM']) {
+        const top = type === 'TOP', S = top ? 'CE' : 'PE';
+        const ext = top ? e.h : e.l;
+        const extreme = top ? before.every((b) => e.h >= b.h) && c.h <= e.h : before.every((b) => e.l <= b.l) && c.l >= e.l;
+        const confirmed = top ? c.c < e.l : c.c > e.h;
+        if (!extreme || !confirmed) continue;
+        const w = top ? atE.ceWall : atE.peWall; if (!w) continue;
+        const dist = Math.abs(ext - w.strike); if (dist > R.atrMult * a) continue;
+        const o0 = then.legs[`${S}|${w.strike}`] && then.legs[`${S}|${w.strike}`].oi, o1 = atE.legs[`${S}|${w.strike}`] && atE.legs[`${S}|${w.strike}`].oi;
+        if (!isNum(o0) || !(o0 > 0) || !isNum(o1)) continue;
+        const dropPct = (o0 - o1) / o0 * 100; if (dropPct < R.unwindPct) continue;
+        const wNow = top ? atC.ceWall : atC.peWall; if (!wNow || wNow.strike !== w.strike) continue;   // the wall broke / moved: not a reversal at it
+        const side = top ? 'PUT' : 'CALL';
+        out.push({ rule: 'squeezeReversal', title: `Squeeze reversal ${type} at the ${w.strike} ${S} wall → ${side}`, subject: `${inst} ${w.strike} ${S} wall`, tag: 'INDEX', level: 1, rank: dropPct,
+          price: atC.spot, onceKey: `sqrev|${inst}|${type}|${c.t}`, chart: chartLink({ sym: inst, tf: 5, at: e.t }),
+          fields: { side, oiWall: `${w.strike} ${S} OI −${dropPct.toFixed(1)}% in ${R.lookbackMin} min into the ${top ? 'high' : 'low'}, wall still at ${w.strike}`,
+            extra2: [`5m ${hmOf(e.t)} ${top ? 'high' : 'low'} ${r2(ext)} is ${dist.toFixed(0)} pts from the wall (ATR ${a.toFixed(0)})`, `5m ${hmOf(c.t)} close ${r2(c.c)} ${top ? '<' : '>'} ${r2(top ? e.l : e.h)} (reversal confirmed on a closed bar)`],
+            extra3: ['A rule, not a backtest — unmeasured until n ≥ 30'],
+            reversal: { type, inst, wall: w.strike, wallType: S, dropPct: r2(dropPct), extremeBar: e.t, confirmBar: c.t, atr: r2(a) } },
+          gu: `${inst}: ભાવ ${w.strike} ${S} OI દીવાલ સુધી ગયો, દીવાલનું OI ${dropPct.toFixed(1)}% ઘટ્યું (squeeze), પણ દીવાલ ટકી અને 5-મિનિટ બંધ ભાવ પાછો ${top ? 'નીચે' : 'ઉપર'} આવ્યો — ${side} બાજુનો reversal. નિયમ છે, માપેલી સંભાવના નથી.` });
+      }
+    }
+    return out;
+  }
+
+  /** the reversal-engine scan of each index on its closed 5-min bars, once per new closed bar (cached) */
+  _revRows(ctx) {
+    const REV = this.deps.reversalEngine !== undefined ? this.deps.reversalEngine : safe(() => require('./reversal-engine.js'), null);
+    if (!REV) { this._in('reversalScan', false, { error: 'reversal-engine.js not loadable' }); return { ok: false, rows: {}, REV: null }; }
+    const C = REV.conf(), esc = REV.escConf();
+    const bars = (inst) => this._closed5(inst, ctx).map((b) => ({ ...b, v: null }));      // index: no volume → null, never 0
+    const nifty = bars('NIFTY');
+    const market = nifty.length ? safe(() => REV.prepareMarket(nifty, C, esc, 'NIFTY'), null) : null;
+    this._revCache = this._revCache || {};
+    const rows = {};
+    for (const inst of ['NIFTY', 'BANKNIFTY', 'SENSEX']) {
+      const b = bars(inst); if (b.length < 3) continue;
+      const lastT = b[b.length - 1].t, k = this._revCache[inst];
+      if (k && k.day === ctx.day && k.lastT === lastT) { rows[inst] = k.rows; continue; }
+      const wall = safe(() => REV.writingWallProvider(ctx.day, { writingFlow: this.wf }), null);
+      const mm = safe(() => REV.mismatchLogProvider(ctx.day, this.dir), null);
+      const r = safe(() => REV.scanSymbol({ sym: inst, kind: 'INDEX', bars1m: b, tf: C.candles.main_tf, market, events: null, wall, mismatch: mm, days: new Set([ctx.day]), nowMs: ctx.t }, C, esc), null);
+      if (!r) { this._in('reversalScan', false, { error: `scan of ${inst} threw` }); continue; }
+      /* no look-ahead: a row is kept only when its decision time is not after the evaluation time */
+      rows[inst] = r.filter((x) => isNum(x.decisionMs) && x.decisionMs <= ctx.t);
+      this._revCache[inst] = { day: ctx.day, lastT, rows: rows[inst] };
+    }
+    this._in('reversalScan', true, { insts: Object.keys(rows), rows: Object.values(rows).reduce((s, x) => s + x.length, 0) });
+    return { ok: true, rows, REV };
+  }
+  /** the reversal-engine success lines (backtest OOS lookup + rolling paper), cached 30 min */
+  _revStats(REV) {
+    const t = this.now();
+    if (this._revSt && t - this._revSt.at < 30 * 60e3) return this._revSt.v;
+    const v = safe(() => REV.getReversalStats(), null);
+    this._revSt = { at: t, v };
+    return v;
+  }
+
+  /* 39 (§8 #8) — reversal TOP / BOTTOM with stock + option success % and n (index) */
+  evReversalTopBottom(ctx, rv) {
+    const R = this.cfg.rules.reversalTopBottom, out = [];
+    if (!rv || !rv.ok) return out;
+    const st = this._revStats(rv.REV);
+    const verdict = st && st.backtest && st.backtest.verdict;
+    for (const [inst, rows] of Object.entries(rv.rows)) {
+      for (const r of rows) {
+        if (!r.signals || !r.signals.confirmation || r.signals.confirmation.v !== true) continue;
+        if (r.side !== 'PUT' && r.side !== 'CALL') continue;
+        if (ctx.t - r.decisionMs > R.maxAgeMin * 60e3) continue;
+        const line = st && typeof st.lineFor === 'function' ? st.lineFor(r) : { text: 'Not enough data (n=0)', src: 'no backtest' };
+        const paper = st && st.paper ? st.paper.line : 'Stock Not enough data (n=0) | Option Not enough data (n=0)';
+        out.push({ rule: 'reversalTopBottom', title: `Reversal ${r.type} → ${r.side} (score ${r.shown}/10)`, subject: `${inst} reversal ${r.type}`, tag: 'INDEX', level: r.shown, rank: r.shown,
+          price: r.price, onceKey: `revtb|${r.id}`, chart: chartLink({ sym: inst, tf: r.tf, at: r.eT }),
+          fields: { side: r.side, score: `${r.shown}/10 ${r.sign}`,
+            extra2: [`${r.type} extreme ${r2(r.extreme)} on the ${hmOf(r.eT)} ${r.tf}-min bar, decided ${r.time}`, `Signals ${r.combo}`],
+            extra3: [`Success (same combination, ${line.src}): ${line.text}`, `Paper (rolling): ${paper}`, `Family walk-forward: ${verdict ? verdict.text : 'no result yet'}`],
+            success: { text: line.text, src: line.src, n: isNum(line.n) ? line.n : 0, avgR: isNum(line.avgR) ? line.avgR : null, paper },
+            reversal: { id: r.id, inst, type: r.type, shown: r.shown, combo: r.combo, decisionMs: r.decisionMs, eT: r.eT, verdictPass: verdict ? verdict.pass === true : null } },
+          gu: `${inst}: ${r.type === 'TOP' ? 'ટોચ' : 'તળિયું'} reversal (${r.side}), સ્કોર ${r.shown}/10. આવા જ સંયોજનનો ઇતિહાસ: ${line.text}. આ પરિવાર walk-forward ટેસ્ટમાં નિષ્ફળ — માત્ર માહિતી.` });
+      }
+    }
+    return out;
+  }
+
+  /* 40 (§8 #19) — reversal against an open paper trade → exit warning (P3; index positions) */
+  evRevAgainstOpen(ctx, rv) {
+    const R = this.cfg.rules.revAgainstOpen, out = [];
+    if (!rv || !rv.ok) return out;
+    const pos = ctx.positions && Array.isArray(ctx.positions.positions) ? ctx.positions.positions : [];
+    for (const p of pos) {
+      const rows = rv.rows[p.inst]; if (!rows || !rows.length) continue;
+      let dir = 0; const legs = [];
+      for (const leg of p.legs || []) {
+        const type = leg.type || (/CE/.test(leg.side || '') ? 'CE' : /PE/.test(leg.side || '') ? 'PE' : null);
+        if (!type) continue;
+        const short = /SELL/i.test(leg.side || '') || /SHORT/i.test(p.structure || '');
+        dir += (type === 'CE' ? 1 : -1) * (short ? -1 : 1);
+        legs.push({ type, strike: Number(leg.strike), short });
+      }
+      if (!dir || !legs.length) continue;                              // neutral or unreadable: no direction to be against
+      const entryMs = isNum(p.entryAt) ? p.entryAt : p.entryAt ? Date.parse(p.entryAt) : NaN;
+      const against = rows.filter((r) => r.signals && r.signals.confirmation && r.signals.confirmation.v === true && r.shown >= R.minScore
+        && (dir > 0 ? r.type === 'TOP' : r.type === 'BOTTOM') && ctx.t - r.decisionMs <= R.maxAgeMin * 60e3 && (!isNum(entryMs) || r.decisionMs > entryMs));
+      if (!against.length) continue;
+      const r = against[against.length - 1], L = legs[0];
+      const subj = `${p.engine}|${p.inst}|${L.type}|${L.strike}|${p.entryAt || ''}`;
+      out.push({ rule: 'revAgainstOpen', title: `Exit warning: ${r.type} reversal against the open ${dir > 0 ? 'bullish' : 'bearish'} paper position`, contract: { sym: p.inst, type: L.type, strike: L.strike, expiry: null },
+        level: 1, rank: r.shown, price: null, onceKey: `revexit|${subj}|${r.id}`, chart: chartLink({ sym: p.inst, tf: r.tf, at: r.eT }),
+        fields: { side: L.short ? 'SHORT (paper)' : 'LONG (paper)', posDir: dir > 0 ? 'UP' : 'DOWN', score: `${r.shown}/10 ${r.sign}`,
+          extra2: [`Engine ${p.engine}`, `Reversal ${r.type} decided ${r.time} (signals ${r.combo})`, isNum(entryMs) ? `Entry ${hmOf(entryMs)}` : 'Entry time unknown — only a fresh reversal is used'],
+          extra3: ['A WARNING for a paper position — no order is placed'],
+          reversal: { id: r.id, type: r.type, shown: r.shown, decisionMs: r.decisionMs, eT: r.eT }, legs },
+        gu: `ખુલ્લી paper પોઝિશન (${p.inst}) ની સામે ${r.type === 'TOP' ? 'ટોચ' : 'તળિયા'} નો reversal (સ્કોર ${r.shown}/10) — બહાર નીકળવાની ચેતવણી. કોઈ ઓર્ડર નથી.` });
+    }
+    return out;
+  }
+
   /* 21 — 15-min EMA 9/21 trend change */
   evIndexTrend(ctx) {
     const out = [];
@@ -1805,7 +1992,7 @@ class AlertsEngine {
     const out = [];
     for (const a of rows) {
       if (a.priority !== 'P1' && a.priority !== 'P2') continue;
-      const o = { id: a.id, hm: a.hm, priority: a.priority, rule: a.rule, title: a.title, tag: a.tag, name: a.contract ? contractName(a.contract) : a.subject, price: a.price, bucket: a.fields && a.fields.bucket || null,
+      const o = { id: a.id, at: isNum(a.at) ? a.at : null, chart: a.chart || null, hm: a.hm, priority: a.priority, rule: a.rule, title: a.title, tag: a.tag, name: a.contract ? contractName(a.contract) : a.subject, price: a.price, bucket: a.fields && a.fields.bucket || null,
         held: a.held || null, p2Trade: !!a.p2Trade, capped: isCapped(a), infoOnly: isInfoOnly(a),
         prob: a.fields && a.fields.prob && a.fields.prob.measured ? { k: a.fields.probK, p: a.fields.prob.prob[a.fields.probK], n: a.fields.prob.n } : null, outcome: null };
       const ser = a.contract ? S.get(`${a.contract.sym}|${a.contract.type}|${a.contract.strike}`) : null;

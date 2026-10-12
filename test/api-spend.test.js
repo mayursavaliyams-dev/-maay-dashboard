@@ -1,4 +1,5 @@
 'use strict';
+// @test:unit @test:regression
 /* api-spend (T15, docs/241): cost maths, guard levels, month roll-over, fail-closed, route, wiring. No network. */
 const fs = require('fs');
 const os = require('os');

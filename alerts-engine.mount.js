@@ -16,7 +16,9 @@
  *                                               (same route guard as POST /settings)
  *   GET  /api/alerts-engine/mute/changes?limit=50  the mute log, read only, newest first (max 500), one row per
  *                                               changed field {at, who, rule, field:'sound'|'enabled', old, new, reason}
- *   GET  /api/alerts-engine/summary?day=       P1/P2 alerts with their outcome (max multiple, time to 2X, SL)
+ *   GET  /api/alerts-engine/summary?day=       P1/P2 alerts with their outcome (max multiple, time to 2X, SL); T71: rows[].chart
+ *                                               (the alert's exact-candle ?at= URL) + rows[].at (ms) — a summary saved before T71
+ *                                               gets both from alerts-<day>.jsonl by id. GET /settings rules[].spec8 = the §8 number
  *   GET  /api/alerts-engine/prob                the measured probability table, summarised
  *   GET  /api/alerts-engine/scorecard?rows=1    T37: the saved alert scorecard (data/alerts-engine/scorecard.json, built by
  *                                               node alert-scorecard.js) — per rule / family / priority / score bucket: n,
@@ -90,6 +92,12 @@ function mount(app, deps = {}) {
     try {
       const day = DAY.test(String(req.query.day || '')) ? String(req.query.day) : E.day || new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
       let saved = null; try { saved = JSON.parse(require('fs').readFileSync(require('path').join(E.dir, `summary-${day}.json`), 'utf8')); } catch (_) {}
+      /* T71: every row carries chart (the alert's own exact-candle ?at= URL, as in the feed) + at (ms). A summary saved
+         before T71 has neither: joined from that day's alerts-<day>.jsonl by id (null when the alert has no chart) */
+      if (saved && Array.isArray(saved.rows) && saved.rows.some((r) => r && (r.chart === undefined || r.at === undefined))) {
+        const byId = new Map(E.readLog(day).map((a) => [a.id, a]));
+        saved.rows = saved.rows.map((r) => { const a = byId.get(r && r.id); return { ...r, at: r.at !== undefined ? r.at : (a && Number.isFinite(a.at) ? a.at : null), chart: r.chart !== undefined ? r.chart : (a && a.chart) || null }; });
+      }
       res.json(saved ? { ...saved, saved: true } : { ...E.summary(day), saved: false });
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });

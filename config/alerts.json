@@ -217,6 +217,23 @@
     },
     "pcRestart": {
       "on": true
+    },
+    "squeezeReversal": {
+      "on": true,
+      "infoOnly": true,
+      "atrMult": 0.5,
+      "unwindPct": 2,
+      "lookbackMin": 15
+    },
+    "reversalTopBottom": {
+      "on": true,
+      "infoOnly": true,
+      "maxAgeMin": 10
+    },
+    "revAgainstOpen": {
+      "on": true,
+      "minScore": 5,
+      "maxAgeMin": 10
     }
   },
   "mute": {},

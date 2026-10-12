@@ -759,7 +759,7 @@ function resolveDay(day, deps = {}) {
   const dir = paperDir(); const f = path.join(dir, `outcomes-${day}.jsonl`);
   const seen = new Set();
   try { for (const l of fs.readFileSync(f, 'utf8').split('\n')) if (l) { try { seen.add(JSON.parse(l).id); } catch (_) { /* skip */ } } } catch (_) { /* new file */ }
-  const add = R.rows.filter((r) => r.side !== 'WAIT' && r.outcome && !seen.has(r.id)).map((r) => JSON.stringify({ id: r.id, day, sym: r.sym, kind: r.kind, tf: r.tf, type: r.type, shown: r.shown, combo: r.combo, time: r.time, stock: r.outcome.stock, opt: { ATM: r.outcome.ATM, OTM1: r.outcome.OTM1 } }));
+  const add = R.rows.filter((r) => r.side !== 'WAIT' && r.outcome && !seen.has(r.id)).map((r) => JSON.stringify({ id: r.id, day, sym: r.sym, kind: r.kind, tf: r.tf, type: r.type, shown: r.shown, combo: r.combo, time: r.time, decisionMs: r.decisionMs, stock: r.outcome.stock, opt: { ATM: r.outcome.ATM, OTM1: r.outcome.OTM1 } }));
   if (add.length && !deps.dryRun) { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(f, add.join('\n') + '\n'); }
   return { ok: true, day, appended: add.length, file: f };
 }
@@ -785,11 +785,29 @@ function getReversalStats(opts = {}) {
     const pick = a && a.n >= C.stats.min_samples_for_pct ? [a, 'this stock, same combination'] : b ? [b, 'all stocks, same combination'] : [null, 'no history'];
     return pick[0] ? { text: pick[0].line, src: pick[1], n: pick[0].n, avgR: pick[0].avgR } : { text: 'Not enough data (n=0)', src: pick[1] };
   };
+  /* T70 (S2 request 2026-10-12 09:29): realPrices.rows (most of the answer's size) only on request */
+  const rp = bt && bt.realPrices ? (opts.rows ? bt.realPrices : (() => { const { rows, ...rest } = bt.realPrices; return { ...rest, rowsOmitted: Array.isArray(rows) ? rows.length : 0 }; })()) : null;
   return {
-    ok: true, generatedAt: bt ? bt.generatedAt : null, backtest: bt ? { verdict: bt.verdict, families: bt.families, folds: bt.folds, data: bt.data, conflicts: bt.conflicts, realPrices: bt.realPrices || null, breakdowns: bt.breakdowns } : null, backtestWhy: btWhy,
-    paper: { days: files.length, rollingDays: C.stats.paper_rolling_days, summary: paperSum, line: successLine(paperSum) },
+    ok: true, generatedAt: bt ? bt.generatedAt : null, backtest: bt ? { verdict: bt.verdict, families: bt.families, folds: bt.folds, data: bt.data, conflicts: bt.conflicts, realPrices: rp, breakdowns: bt.breakdowns } : null, backtestWhy: btWhy,
+    paper: { days: files.length, rollingDays: C.stats.paper_rolling_days, summary: paperSum, line: successLine(paperSum), trades: paperTrades(paper) },
     definitions: definitions(C), lineFor,
   };
+}
+/**
+ * T70: the rolling paper outcomes, one row per trade in DECISION order (the page draws the paper equity curve).
+ * Rows written before 2026-10-12 carry no decisionMs: it is rebuilt from day + time (IST, minute precision) and
+ * the row says decisionMsSrc 'day+time'. A row with neither stays at the end of its day (decisionMs null).
+ */
+function paperTrades(rows, esc = escConf()) {
+  const leg = (o) => (o ? { outcome: o.outcome == null ? null : o.outcome, R: isNum(o.R) ? o.R : null } : null);
+  const out = rows.map((t, i) => {
+    let ms = isNum(t.decisionMs) ? t.decisionMs : null, src = ms !== null ? 'stored' : null;
+    if (ms === null && /^\d{4}-\d{2}-\d{2}$/.test(String(t.day || '')) && /^\d{2}:\d{2}$/.test(String(t.time || ''))) { ms = CND.istMs(t.day, minOf(t.time), esc); src = 'day+time'; }
+    return { id: t.id || null, day: t.day || null, time: t.time || null, sym: t.sym || null, kind: t.kind || null, tf: isNum(t.tf) ? t.tf : null, type: t.type || null, shown: isNum(t.shown) ? t.shown : null, combo: t.combo || null,
+      decisionMs: ms, decisionMsSrc: src, opt: { ATM: leg(t.opt && t.opt.ATM), OTM1: leg(t.opt && t.opt.OTM1) }, _i: i };
+  });
+  out.sort((a, b) => String(a.day || '').localeCompare(String(b.day || '')) || (a.decisionMs === null) - (b.decisionMs === null) || (a.decisionMs || 0) - (b.decisionMs || 0) || a._i - b._i);
+  return out.map(({ _i, ...r }) => r);
 }
 function definitions(C = conf()) {
   return {
@@ -806,5 +824,5 @@ module.exports = {
   prepareMarket, marketState, eventDays, scanSymbol, evaluate,
   labelStock, labelOption, labelRow, pathFrom, bs, iv, yearsTo, optionContext, strikesFor, loadStockBhav, loadIndexBhav,
   loadStock1m, loadIndex1m, writingWallProvider, mismatchLogProvider, tradingDaysLeftFn,
-  getReversalRows, getReversalStats, resolveDay, definitions, RESULT_FILE, INDEX_1MIN, STOCK_DIRS,
+  getReversalRows, getReversalStats, resolveDay, definitions, paperTrades, RESULT_FILE, INDEX_1MIN, STOCK_DIRS,
 };

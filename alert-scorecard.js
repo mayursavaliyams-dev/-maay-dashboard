@@ -297,6 +297,18 @@ function underlyingOn(spotBars, a, dir, ctx) {
   return { measured: true, sigHm: hm(sig.m), ref: sig.c, movePct: r2(move), absMovePct: r2(Math.abs(move)), upPct: r2((100 * (hi - sig.c)) / sig.c), downPct: r2((100 * (lo - sig.c)) / sig.c), dir, signedPct: dir ? r2(dir * move) : null };
 }
 
+/** T72: an exit warning on an open paper leg → { measured, ref, atSquareOff, holdPct (signed by long/short), warningRight } */
+function exitWarnOn(series, a, short, ctx) {
+  const M = minOf(a.at);
+  const sig = barAtOrBefore(series.bars, M, ctx.staleMin);
+  if (!sig) return { measured: false, why: `no premium in the ${ctx.staleMin + 1} minutes up to the warning` };
+  const after = series.bars.filter((b) => b.m > M && b.m + 1 <= ctx.cfg.squareOffMin);
+  if (!after.length) return { measured: false, why: 'no premium after the warning before square-off' };
+  const last = after[after.length - 1].c;
+  const hold = (100 * (short ? sig.c - last : last - sig.c)) / sig.c;
+  return { measured: true, warnHm: hm(M), ref: sig.c, atSquareOff: last, holdPct: r2(hold), warningRight: hold < 0 };
+}
+
 /* ════════════════════════════════════════════ build ════════════════════════════════════════════ */
 
 function build(opts = {}) {
@@ -335,7 +347,17 @@ function build(opts = {}) {
       const score = AE.alertScore(a);
       const row = { id: a.id, day, hm: a.hm, rule: a.rule, family: rule ? rule.family : null, priority: a.priority, tag: a.tag || null, score, bucket: scoreBucket(score),
         held: a.held || null, infoOnly: !!a.infoOnly, sym: symOf(a), leg: null, own: null, rnd: null, und: null, why: null };
-      if (a.priority !== 'P1' && a.priority !== 'P2') { row.why = `${a.priority}: not an entry alert (${a.priority === 'P3' ? 'risk / exit of an open paper position' : a.priority === 'P4' ? 'information' : 'system'})`; rows.push(row); continue; }
+      if (a.priority !== 'P1' && a.priority !== 'P2') {
+        row.why = `${a.priority}: not an entry alert (${a.priority === 'P3' ? 'risk / exit of an open paper position' : a.priority === 'P4' ? 'information' : 'system'})`;
+        /* T72 rule 40 (§8 #19): an exit warning is measured by what HOLDING ON did — the warned contract's premium
+           from the warning to square-off, signed by the position (long / short). warningRight = holding on lost. */
+        if (a.rule === 'revAgainstOpen' && a.contract && (a.contract.type === 'CE' || a.contract.type === 'PE') && isNum(Number(a.contract.strike))) {
+          const ser = store.get(a.contract.sym, a.contract.type, Number(a.contract.strike), a.contract.expiry || null);
+          row.exit = ser ? exitWarnOn(ser, a, /SHORT/i.test(String((a.fields || {}).side || '')), { staleMin: o.staleMin, cfg: X.cfg })
+            : { measured: false, why: `${a.contract.sym} ${a.contract.strike} ${a.contract.type} not in the stored minute premiums` };
+        }
+        rows.push(row); continue;
+      }
       const leg = legOf(a); row.leg = { kind: leg.kind, basis: leg.basis };
       const sym = row.sym;
       if (!sym) { row.why = 'no symbol on the alert'; rows.push(row); continue; }
@@ -395,6 +417,13 @@ function groupStats(list, o, seedSalt) {
     if (signed.length) { const R = randomSide(signed.map((r) => [r.und.signedPct, -r.und.signedPct]), { iter: o.iter, seed: o.seed + seedSalt + 7 }); u.pf = pfOut(R.ownPF); u.random = { b0: pfOut(R.b0), p95: pfOut(R.p95), pct: R.pct, beats: R.beats, iter: R.iter }; }
     s.underlying = u;
   }
+  /* T72: exit warnings (rule revAgainstOpen, P3) — right = holding on to square-off lost money */
+  const ex = list.filter((r) => r.exit && r.exit.measured);
+  if (ex.length) {
+    const right = ex.filter((r) => r.exit.warningRight).length;
+    s.exitWarnings = { n: ex.length, right, pctRight: pct(right, ex.length), medianHoldPct: r2(median(ex.map((r) => r.exit.holdPct))),
+      verdict: ex.length >= o.minN ? null : `Not enough data (n=${ex.length})`, basis: 'warned leg premium, warning → square-off, signed by long / short; right = holding on lost' };
+  }
   /* the verdict: premium pairs first (after costs), else the signed underlying move (gross, labelled) */
   if (s.paired >= o.minN) s.verdict = { basis: 'premium PF after costs vs random side', n: s.paired, beatsRandom: s.random.beats, pf: s.random.pairedPF, b0: s.random.b0, p95: s.random.p95, pct: s.random.pct };
   else if (s.underlying && s.underlying.signed >= o.minN) s.verdict = { basis: 'underlying signed move PF (gross, no instrument) vs random sign', n: s.underlying.signed, beatsRandom: s.underlying.random.beats, pf: s.underlying.pf, b0: s.underlying.random.b0, p95: s.underlying.random.p95, pct: s.underlying.random.pct };
@@ -445,7 +474,7 @@ function readSaved(file = OUT_FILE, { rows = false } = {}) {
   return j;
 }
 
-module.exports = { build, write, readSaved, summarise, groupStats, randomSide, pf, legOf, symOf, scoreBucket, stepOf, nearestStrike, mirrorTarget, barAtOrBefore, tradeOn, underlyingOn, trailMaker, alertDays, loadIndexOptions, loadStockMinutes, newStore, DEFAULTS, OUT_FILE };
+module.exports = { build, write, readSaved, summarise, groupStats, randomSide, pf, legOf, symOf, scoreBucket, stepOf, nearestStrike, mirrorTarget, barAtOrBefore, tradeOn, underlyingOn, exitWarnOn, trailMaker, alertDays, loadIndexOptions, loadStockMinutes, newStore, DEFAULTS, OUT_FILE };
 
 if (require.main === module) {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };

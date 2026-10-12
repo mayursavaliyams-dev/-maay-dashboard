@@ -1222,10 +1222,20 @@ class IvOiEma {
     this._rev.set(day, { at: this.now(), v });
     return v;
   }
-  reversalStats() {
+  /** rows: true → backtest.realPrices.rows included (T70: omitted by default, ?rows=1 on the route) */
+  reversalStats({ rows = false } = {}) {
     const R = this.reversal;
     if (!R || typeof R.getReversalStats !== 'function') return { ok: false, pending: true, note: 'coming in Phase 1E — reversal-engine.js is not installed yet' };
-    try { const s = R.getReversalStats(); const { lineFor, ...rest } = s || {}; void lineFor; return { ok: true, stats: rest }; } catch (e) { return { ok: false, error: String(e.message).slice(0, 200) }; }
+    try { const s = R.getReversalStats({ rows: !!rows }); const { lineFor, ...rest } = s || {}; void lineFor; return { ok: true, stats: rest }; } catch (e) { return { ok: false, error: String(e.message).slice(0, 200) }; }
+  }
+  /** T73 GET /api/iv-oi-ema/learning — read only: the files are read, nothing is written, nothing is applied. */
+  learning() {
+    const st = this.reversalStats();
+    const file = path.join(this.dirs.alerts, 'learning.jsonl');
+    let rows = [], bad = 0, why = null;
+    try { for (const l of fs.readFileSync(file, 'utf8').split('\n')) { if (!l.trim()) continue; try { rows.push(JSON.parse(l)); } catch (_) { bad++; } } }
+    catch (e) { if (e.code !== 'ENOENT') throw e; why = 'no learning log yet (data/alerts-engine/learning.jsonl — written by the 15:45 alerts summary)'; }
+    return learningView({ reversal: st.ok ? st.stats : null, reversalWhy: st.ok ? null : (st.note || st.error || 'reversal stats unavailable'), learningRows: rows, learningBad: bad, learningWhy: why, now: this.now() });
   }
 
   /* ════════════════════════════════════════════════════════════════════════════════════════════
@@ -1360,7 +1370,85 @@ const COLUMNS = ['Time', 'Symbol', 'Side', 'Score x/10 ±', 'Raw /15', 'EMA Cros
   'OI Buildup', 'OI Δ 15m', 'PCR', 'Vol x', 'VWAP', 'NIFTY', 'Sector', 'RS %', 'Opt Flow', 'Room %', 'Exp Move %', 'BE Move %', 'Theta ₹/hr', 'Potential X', 'Prob', 'Mismatch',
   'ATM/OTM1 Premium', 'Lot', '1-Lot ₹', 'Lots', 'SL/Target', 'Loss/Profit ₹', 'News ±', 'Flags'];
 
+/* ════════════════════════════════════════════════════════════════════════════════════════════
+   T73 — LEARNING (spec Phase 5 "paper vs backtest gap (fill, slippage, win %); gap > 20% → investigate" and
+   Phase 8 "after 200 outcomes … propose weight or gate changes with evidence. Never auto-apply").
+   The numbers below are the spec's own (Phase 5: 20 %; §4 1E / §9: n < 30 → not enough data; Phase 8: 200).
+   ════════════════════════════════════════════════════════════════════════════════════════════ */
+const LEARN = Object.freeze({ gapLimitPct: 20, minN: 30, minOutcomes: 200 });
+const LEARN_FILE = 'data/alerts-engine/learning.jsonl';
+/** one side of a comparison; pct only when n ≥ minN (else "Not enough data (n=…)") */
+function learnSide(n, k, src, extra = {}) {
+  const enough = n >= LEARN.minN;
+  return { n, fillPct: null, slipPct: null, winPct: enough && n > 0 ? Math.round((1000 * k) / n) / 10 : null, src, text: enough ? null : `Not enough data (n=${n})`, ...extra };
+}
+/** relative gap in % of the backtest value, signed (paper − backtest); null unless both sides are measured */
+function relGap(p, b) { return isNum(p) && isNum(b) && b !== 0 ? Math.round((1000 * (p - b)) / b) / 10 : null; }
+/**
+ * → {ok, asOf, gapLimitPct, minN, minOutcomes, families[{id, label, paper, backtest, gapPct{fill,slip,win}, investigate,
+ *     outcomes{n, src}, proposals[]}], notes[]}. Pure: the caller reads the files.
+ */
+function learningView({ reversal = null, reversalWhy = null, learningRows = [], learningBad = 0, learningWhy = null, now = Date.now() } = {}) {
+  const fams = [];
+  const notMeasured = 'not recorded: paper entries use the model / alert premium, so no fill or slippage is measured yet';
+  /* 1. Reversal (Phase 1E): paper = rolling outcomes-*.jsonl, ATM option success; backtest = walk-forward OOS ATM */
+  {
+    const P = reversal && reversal.paper && reversal.paper.summary && reversal.paper.summary.ATM;
+    const fam = reversal && reversal.backtest && reversal.backtest.families ? (reversal.backtest.families.SPEC || Object.values(reversal.backtest.families)[0]) : null;
+    const B = fam && fam.oos && fam.oos.ATM;
+    const paper = learnSide(P ? P.n : 0, P ? P.k : 0, `data/reversal/outcomes-*.jsonl (rolling ${reversal && reversal.paper ? reversal.paper.rollingDays : '—'} days; ${reversal && reversal.paper ? reversal.paper.days : 0} day files)`, { winDef: 'ATM premium +40% before −30%' });
+    const backtest = B ? learnSide(B.n, B.k, 'bt-data/reversal-wf-result.json (walk-forward, out-of-sample only)', { winDef: 'ATM premium +40% before −30% (model price)' })
+      : learnSide(0, 0, reversalWhy || (reversal && reversal.backtestWhy) || 'no walk-forward result');
+    paper.fillWhy = notMeasured; backtest.fillWhy = 'backtest entry = model price + slippage ticks (no recorded ask)';
+    const win = relGap(paper.winPct, backtest.winPct);
+    fams.push({ id: 'reversal', label: 'Reversal TOP/BOTTOM (Phase 1E), ATM option', paper, backtest, gapPct: { fill: null, slip: null, win },
+      investigate: win === null ? null : Math.abs(win) > LEARN.gapLimitPct, outcomes: { n: P ? P.n : 0, src: 'data/reversal/outcomes-*.jsonl' }, proposals: [] });
+  }
+  /* 2. Alert families: the learning log (one row per P1/P2 alert with a known outcome, written at 15:45) */
+  const known = learningRows.filter((r) => r && r.rule && r.known === true);
+  const byRule = new Map(); for (const r of known) { if (!byRule.has(r.rule)) byRule.set(r.rule, []); byRule.get(r.rule).push(r); }
+  for (const [id, rs] of [...byRule.entries()].sort((a, b) => b[1].length - a[1].length)) {
+    const withProb = rs.filter((r) => r.prob && isNum(r.prob.k) && isNum(r.prob.p));
+    let paper, backtest, label;
+    if (withProb.length === rs.length && rs.length) {
+      /* measured-probability rules (2X / 5X / 25X): backtest = the probability the alert claimed (alerts-prob.js table
+         over recorded history), paper = how many of those alerts really reached that multiple */
+      const hit = withProb.filter((r) => isNum(r.maxMult) && r.maxMult >= r.prob.k).length;
+      const claimed = withProb.reduce((s, r) => s + r.prob.p, 0) / withProb.length;
+      paper = learnSide(withProb.length, hit, LEARN_FILE, { winDef: 'reached the alert\'s own k× (of minute closes) by the close' });
+      backtest = { n: withProb.length, fillPct: null, slipPct: null, winPct: withProb.length >= LEARN.minN ? Math.round(1000 * claimed) / 10 : null, src: 'the measured probability carried on each alert (alerts-prob.js table)', text: withProb.length >= LEARN.minN ? null : `Not enough data (n=${withProb.length})`, winDef: 'mean claimed P(≥k×)' };
+      label = `alert rule ${id} — claimed vs realised`;
+    } else {
+      const hit = rs.filter((r) => isNum(r.maxMult) && r.maxMult >= 1.4).length;
+      paper = learnSide(rs.length, hit, LEARN_FILE, { winDef: 'premium reached +40% (of minute closes) after the alert' });
+      backtest = { n: 0, fillPct: null, slipPct: null, winPct: null, src: 'no independent backtest of this alert rule (the alert scorecard replays the same live alerts)', text: 'no backtest', winDef: null };
+      label = `alert rule ${id}`;
+    }
+    paper.fillWhy = notMeasured;
+    const win = relGap(paper.winPct, backtest.winPct);
+    fams.push({ id: `alert:${id}`, label, paper, backtest, gapPct: { fill: null, slip: null, win }, investigate: win === null ? null : Math.abs(win) > LEARN.gapLimitPct,
+      outcomes: { n: rs.length, src: LEARN_FILE }, proposals: [] });
+  }
+  /* 3. Phase 8 proposals: only once the log holds ≥ minOutcomes outcomes, only from a measured gap; never applied */
+  const total = known.length;
+  if (total >= LEARN.minOutcomes) {
+    for (const f of fams) {
+      if (!f.investigate || !(f.paper.n >= LEARN.minN) || !(f.backtest.n >= LEARN.minN)) continue;
+      f.proposals.push({ what: `${f.id}: recalibrate — the realised win rate differs from the backtest by ${f.gapPct.win}% (limit ±${LEARN.gapLimitPct}%)`, from: f.backtest.winPct, to: f.paper.winPct,
+        evidence: `paper ${f.paper.winPct}% of n=${f.paper.n} (${f.paper.winDef}) vs backtest ${f.backtest.winPct}% of n=${f.backtest.n} (${f.backtest.src}); at the backtest rate ${Math.round(f.backtest.winPct * f.paper.n / 10) / 10} hits were expected, ${Math.round(f.paper.winPct * f.paper.n / 100)} happened${f.backtest.winPct * f.paper.n / 100 < 5 ? ' — fewer than 5 expected hits: weak evidence, a gap this size can be chance' : ''}`, n: f.paper.n, applied: false, approval: 'owner only (APPROVALS.md) — never auto-applied' });
+    }
+  }
+  return {
+    ok: true, asOf: new Date(now).toISOString(), readOnly: true, gapLimitPct: LEARN.gapLimitPct, minN: LEARN.minN, minOutcomes: LEARN.minOutcomes,
+    learningLog: { file: LEARN_FILE, rows: learningRows.length, known: total, badLines: learningBad, why: learningWhy, proposalsUnlocked: total >= LEARN.minOutcomes },
+    families: fams,
+    notes: ['gapPct = (paper − backtest) ÷ backtest × 100, signed; null unless BOTH sides have n ≥ ' + LEARN.minN + '.', 'fill / slippage gaps are null: no paper engine records its fill against a quote yet (said per side in fillWhy).',
+      'Proposals appear only after ' + LEARN.minOutcomes + ' known outcomes and only from a measured gap; none is ever applied — the owner decides.'],
+  };
+}
+
 module.exports = {
+  learningView, LEARN,
   IvOiEma, loadConfig, SPEC_RULES, HONESTY, COLUMNS, BUCKET_LABEL, MISMATCH_RULES,
   bs, normCdf, erf, yearsToExpiry, barsLeft, expectedMove, breakevenMove, atrWilder, emaSeries, vwapBands, focusIndex, multipleOf,
   sizing, optionPlan, capitalView, potentialX, potentialBucket, potentialScore, scoreSide,

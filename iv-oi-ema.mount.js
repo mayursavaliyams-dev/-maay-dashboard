@@ -9,7 +9,10 @@
  *   GET /api/iv-oi-ema/option/:symbol[?tf=]
  *   GET /api/iv-oi-ema/boards/:name          multiplier | mismatch | writing | lottery | reversal
  *   GET /api/iv-oi-ema/reversal[?day=YYYY-MM-DD|live]  Phase 1E rows (reversal-engine.js; family verdict applied)
- *   GET /api/iv-oi-ema/reversal/stats        only when reversal-engine.js exists (else 404 pending)
+ *   GET /api/iv-oi-ema/reversal/stats[?rows=1]  only when reversal-engine.js exists (else 404 pending); T70: stats.paper.trades[]
+ *                                            in decision order; backtest.realPrices.rows only with ?rows=1 (rowsOmitted otherwise)
+ *   GET /api/iv-oi-ema/learning              T73, read only: paper vs backtest gap per family (gapLimitPct 20, minN 30),
+ *                                            learning-log outcomes, Phase 8 proposals after 200 outcomes (never applied)
  *   GET /api/iv-oi-ema/stream                Server-Sent Events: `rows` = the rows that changed, pushed
  *                                            after each CLOSED 5-minute candle (+ close_grace_ms), and once
  *                                            more a minute later when the scanner's decisions have landed
@@ -91,8 +94,13 @@ function mount(app, deps = {}) {
   app.get('/api/iv-oi-ema/reversal', async (req, res) => {
     try { const r = await E.boardReversal({ day: req.query.day ? String(req.query.day) : null }); res.status(r.pending ? 404 : 200).json(r); } catch (e) { fail(res, e); }
   });
-  app.get('/api/iv-oi-ema/reversal/stats', (_req, res) => {
-    try { const r = E.reversalStats(); res.status(r.ok ? 200 : (r.pending ? 404 : 500)).json(r); } catch (e) { fail(res, e); }
+  /* T70: stats.paper.trades[] (decision order); backtest.realPrices.rows only with ?rows=1 */
+  app.get('/api/iv-oi-ema/reversal/stats', (req, res) => {
+    try { const r = E.reversalStats({ rows: /^(1|true|yes)$/i.test(String((req.query && req.query.rows) || '')) }); res.status(r.ok ? 200 : (r.pending ? 404 : 500)).json(r); } catch (e) { fail(res, e); }
+  });
+  /* T73: Phase 5/8 learning view (read only) — paper vs backtest gap per family, learning-log outcomes, proposals */
+  app.get('/api/iv-oi-ema/learning', (_req, res) => {
+    try { res.json(E.learning()); } catch (e) { fail(res, e); }
   });
   app.get('/api/iv-oi-ema/status', (_req, res) => { try { res.json({ ...E.status(), sseClients: clients.size }); } catch (e) { fail(res, e); } });
   app.get('/api/iv-oi-ema/stream', (req, res) => {
