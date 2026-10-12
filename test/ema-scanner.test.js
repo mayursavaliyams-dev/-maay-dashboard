@@ -401,7 +401,9 @@ console.log('\nrollback');
     'alerts-engine.js': 1, [path.join('test', 'ws-candles.test.js')]: 3,
     /* T44 (2026-10-12): the unified paper-books view READS the scanner's paper-book.json ledger (one BOOKS row, the same
        file risk-module.js reads) — read only, never registers */
-    'paper-books.js': 1 };
+    'paper-books.js': 1,
+    /* S2 (2026-10-12): latency/WS-health panel helpers read /api/ema-scanner health.ws — read only, never registers */
+    [path.join('public', 'js', 'ema-latency.js')]: 2, [path.join('test', 'ui-ema-latency.test.js')]: 4 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
