@@ -10,6 +10,9 @@
  * |spot / Dhan ATM strike − 1| (one sample per 5-min ATM stamp) exceeds 10 %. Normal sessions sit within half a strike
  * step (≈ 1-3 %).
  *
+ * T13 (2026-10-12): bt-phase4-data.js now rescales such sessions to the as-traded scale (spotScaleFix); this tool
+ * also lists those fixes per stock (`scaled`). PHASE4_SPOT_SCALE=off shows the raw loader (the 2026-10-11 finding).
+ *
  *   node tools/phase4-spot-strike-check.js [--from 2026-03-10] [--to 2026-10-09] [--asof ISO] [--out file.json]
  */
 const fs = require('fs');
@@ -20,7 +23,7 @@ const median = (a) => { const b = a.slice().sort((x, y) => x - y); const m = b.l
 
 function check({ from = '2026-03-10', to = '2026-10-09' } = {}) {
   const syms = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/bt-phase4-run.js').universe();
-  const out = { rule: `median |spot / ATM strike − 1| > ${THRESH * 100} % over the day's 5-min ATM stamps`, from, to, checked: 0, mismatched: [], perSym: {} };
+  const out = { rule: `median |spot / ATM strike − 1| > ${THRESH * 100} % over the day's 5-min ATM stamps`, from, to, checked: 0, mismatched: [], perSym: {}, scaled: [] };
   for (const sym of syms) {
     const spot = DATA.loadSpot1m(sym), opt = DATA.loadOptions(sym);
     let n = 0; const bad = [];
@@ -36,6 +39,8 @@ function check({ from = '2026-03-10', to = '2026-10-09' } = {}) {
       n++; const md = median(devs);
       if (md > THRESH) bad.push({ day, medDevPct: Math.round(md * 1000) / 10 });
     }
+    const fx = (spot.scaleFix || []).filter((x) => x.day >= from && x.day <= to);
+    if (fx.length) out.scaled.push({ sym, sessions: fx.length, first: fx[0].day, last: fx[fx.length - 1].day, factor: median(fx.map((x) => x.factor)) });
     out.checked += n;
     if (bad.length) { out.mismatched.push({ sym, sessions: bad.length, of: n, first: bad[0].day, last: bad[bad.length - 1].day, medDevPct: median(bad.map((b) => b.medDevPct)) }); out.perSym[sym] = bad.map((b) => b.day); }
   }
@@ -45,6 +50,6 @@ if (require.main === module) {
   const a = process.argv.slice(2); const arg = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; };
   const r = check({ from: arg('--from', '2026-03-10'), to: arg('--to', '2026-10-09') });
   const f = arg('--out', null); if (f) fs.writeFileSync(path.resolve(f), JSON.stringify(r, null, 1));
-  console.log(JSON.stringify({ rule: r.rule, checked: r.checked, mismatched: r.mismatched }, null, 1));
+  console.log(JSON.stringify({ rule: r.rule, from: r.from, to: r.to, checked: r.checked, mismatched: r.mismatched, scaled: r.scaled }, null, 1));
 }
 module.exports = { check, THRESH };

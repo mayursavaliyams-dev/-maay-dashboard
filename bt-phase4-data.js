@@ -85,7 +85,70 @@ function loadSpot1m(sym) {
     for (const f of files) { const z = readGz(path.join(dir, f)); if (!z) continue; for (let i = 0; i < z.t.length; i++) { const ts = z.t[i] * 1000; if (own.has(ymd(ts))) continue; add(ts, z.o[i], z.h[i], z.l[i], z.c[i], z.v[i]); } }
   }
   for (const [d, a] of by) { a.sort((x, y) => x.ts - y.ts); const u = []; for (const r of a) if (!u.length || u[u.length - 1].ts !== r.ts) u.push(r); by.set(d, u); }
+  if (!INDICES.includes(sym) && process.env.PHASE4_SPOT_SCALE !== 'off') spotScaleFix(sym, by);
   return by;
+}
+
+/* ── spot scale fix (T13, 2026-10-12) ──
+   MEASURED: the stock 1-min spot comes from Dhan intraday history fetched 2026-10-08, which Dhan back-adjusts for
+   corporate actions; option strikes and the rollingoption `s` field are AS TRADED. Before an ex-date the two are on
+   different scales: TRENT ×0.663 (2/3, bonus 1:2) up to 2026-06-03, LICI ×0.499 (1/2, bonus 1:1) up to 2026-05-28,
+   VEDL ×0.375 (demerger) up to 2026-04-29 — every session from 2025-10-10 until the ex-date.
+   Rule (point in time — only data OF THAT SESSION, no later session is read):
+     detect   r = NSE bhav-equity close of the day (as traded; else bhav-stocks `under`) ÷ the day's last 1-min close.
+              |r − 1| ≤ 10 % → the day is NOT touched (same row objects: unaffected underlyings stay byte-identical).
+     factor   the session median of rollingoption ATM `s` ÷ the 1-min close of the bar's last minute (precise, same
+              session); if no ATM bar that day, r itself.
+     rescale  open / high / low / close × factor (rounded to 0.01), volume ÷ factor (rounded) → the AS-TRADED scale,
+              each row tagged `scale`. The fixes are listed on by.scaleFix. PHASE4_SPOT_SCALE=off restores the old
+              loader exactly. */
+const SCALE_THRESH = 0.10;
+/** nearest split / bonus fraction p/q (q ≤ 10) within 0.5 %, else x */
+const snapFactor = (x) => { let best = x, be = 0.005; for (let q = 1; q <= 10; q++) { const p = Math.round(x * q); const e = Math.abs(p / q / x - 1); if (p > 0 && e < be) { best = p / q; be = e; } } return best; };
+/** deps (tests only): { traded(day) → as-traded close or null, atm() → Map(day → [[t ms, s]]) } */
+function spotScaleFix(sym, by, deps = null) {
+  const fixes = [];
+  const eq = new Map(); if (!deps) for (const r of loadEquityDaily().get(sym) || []) eq.set(r.day, r.close);
+  let ref = deps && deps.atm ? deps.atm() : null;   // lazily: Map(day → [[t, s]]) from the ATM rollingoption files
+  const atmS = () => {
+    if (ref) return ref; ref = new Map();
+    const dir = path.join(P4, 'cache', 'ro', sym);
+    let files = []; try { files = fs.readdirSync(dir).filter((f) => /_ATM_/.test(f) && f.endsWith('.json.gz') && !f.includes('.failed')); } catch (_) { /* none */ }
+    for (const f of files) { const z = readGz(path.join(dir, f)); if (!z || !Array.isArray(z.t) || !Array.isArray(z.s)) continue; for (let i = 0; i < z.t.length; i++) { const t = z.t[i] * 1000; if (!isNum(t) || !(z.s[i] > 0)) continue; const d = ymd(t); let a = ref.get(d); if (!a) { a = []; ref.set(d, a); } a.push([t, z.s[i]]); } }
+    return ref;
+  };
+  for (const [d, rows] of by) {
+    if (!rows.length) continue;
+    const last = rows[rows.length - 1].close;
+    let traded = deps ? deps.traded(d) : eq.get(d), src = 'bhav-equity close';
+    if (!(traded > 0) && !deps) { const b = bhavStocks(d); const x = b && b.get(sym); traded = x && x.length && x[0].under > 0 ? x[0].under : null; src = 'bhav-stocks under'; }
+    if (!(last > 0)) continue;
+    const ratios = () => {
+      const out = []; let j = 0;
+      for (const [t, s] of (atmS().get(d) || []).sort((a, b) => a[0] - b[0])) {
+        const end = t + 4 * 60e3; while (j + 1 < rows.length && rows[j + 1].ts <= end) j++;
+        if (rows[j] && rows[j].ts <= end && end - rows[j].ts <= 10 * 60e3) out.push(s / rows[j].close);
+      }
+      return out;
+    };
+    let rat = null;
+    /* no NSE file for the session (2026-02-01 Budget Sunday): the rollingoption ATM `s` of the same session detects */
+    if (!(traded > 0)) { rat = ratios(); traded = rat.length >= 10 ? median(rat) * last : null; src = 'rollingoption ATM s (no NSE file that day)'; }
+    if (!(traded > 0)) continue;
+    const r = traded / last;
+    if (Math.abs(r - 1) <= SCALE_THRESH) continue;
+    if (!rat) rat = ratios();
+    /* no ATM bar that session (e.g. before the option cache starts): r is a close-vs-close ratio (±0.5 % noise), so it
+       is snapped to a split / bonus fraction p/q (q ≤ 10) when one lies within 0.5 %; otherwise r as measured */
+    const fm = median(rat); const f = isNum(fm) && Math.abs(fm / r - 1) < 0.05 ? fm : snapFactor(r);
+    const factor = Math.round(f * 1e6) / 1e6;
+    const r2 = (v) => (isNum(v) ? Math.round(v * factor * 100) / 100 : v);
+    by.set(d, rows.map((x) => ({ ...x, open: r2(x.open), high: r2(x.high), low: r2(x.low), close: r2(x.close), volume: isNum(x.volume) ? Math.round(x.volume / factor) : x.volume, scale: factor })));
+    fixes.push({ day: d, factor, detect: Math.round(r * 1e4) / 1e4, detectSrc: src, factorSrc: rat.length === 0 || f !== fm ? `${src} ÷ last 1-min close${f !== r ? ` (snapped to ${Math.round(f * 1e6) / 1e6})` : ""}` : `median rollingoption ATM s ÷ 1-min close (${rat.length} bars)` });
+  }
+  fixes.sort((a, b) => (a.day < b.day ? -1 : 1));
+  Object.defineProperty(by, 'scaleFix', { value: fixes, enumerable: false });
+  return fixes;
 }
 
 /* ── option 5-min (rollingoption cache) ── */
@@ -354,4 +417,4 @@ function spreadPct(sym, { otmSteps = 0, calendarDte = null, tradingDte = null } 
 }
 
 module.exports = { ROOT, BT, P4, INDICES, MUHURAT, tradingDays, nextDay, prevDay, sessionsTo, loadSpot1m, loadOptions, expiryOn, lotOn, prevDayOi,
-  dailyBefore, loadEquityDaily, meetings, eventDays, spreadModel, spreadPct, bhavStocks, bhavIndex, ymd, minOf, isNum, median };
+  dailyBefore, loadEquityDaily, meetings, eventDays, spreadModel, spreadPct, bhavStocks, bhavIndex, ymd, minOf, isNum, median, spotScaleFix, snapFactor, SCALE_THRESH };
