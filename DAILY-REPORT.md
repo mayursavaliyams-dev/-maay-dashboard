@@ -76,7 +76,7 @@ S1 નાં ખુલ્લાં કામ: T86 (SENSEX chain Sensibull પર
 AI ખર્ચ: આજે ₹0 · મહિને ₹0 / ₹4,500 (0%) · key: Claude configured, AI બંધ
 
 ### 7. તમારા જવાબની રાહ
-A2, A4, A5 ( ખાલી કરવું — script તૈયાર), **A6 (repo public)**, A7, A13, A14, A15
+A2, A4, A5 (`.env.example` ખાલી કરવું — script તૈયાર), **A6 (repo public)**, A7, A13, A14, A15
 
 ### 8. આગળ
 - 22:30 nightly plan.
