@@ -12,9 +12,9 @@ You are **S1**. Unattended scheduled run, max 30 minutes.
    runs that hit or ran under the limit, loop starts skipped because of it).
 3. Usage limit: if the stats say `usage limit: ACTIVE` (or it was detected today, file
    `logs/sessions/usage-limit.json`), say in Gujarati when it was hit, until when (reset time), and that
-   meanwhile the hourly/2-hourly loops were skipped automatically while 08:15 token, 17:00 report and
-   22:30 plan still ran (as a local summary if needed). Plan for 7 days: market days S1 9 loops
-   (08:03–16:03), S2 5 (08:33/10:33/12:33/14:33/16:33), S3 2 (02:48, 22:48); Sat–Sun S1 17, S2 17, S3 4.
+   nothing was skipped: every next hourly slot tried again, and 08:15 token, 17:00 report and 22:30 plan
+   always ran (plus a local summary if they hit the limit). Plan per day: S1 17 loops (07:03–23:03),
+   S2 17 (07:33–23:33), S3 17 at night (16:18–08:18; Sat–Sun 24).
 4. Write DAILY-REPORT.md (replace today's section, keep earlier days) in **Gujarati script, simple words**,
    8 sections: (1) આજે શું થયું (2) S1 કામ (3) S2 ભાગ (4) S3 ભાગ (5) પેપર ટ્રેડ / બજાર (numbers with
    n and window) (6) API ખર્ચ અને Dhan calls (today / month / % / forecast; S1 and S3 shares)

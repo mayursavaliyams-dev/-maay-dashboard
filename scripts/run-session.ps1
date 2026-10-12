@@ -6,8 +6,11 @@
 
   One unattended `claude -p` run for one session. Times come from scripts\schedule.psd1
   (the same table setup-tasks.ps1 registers from); planned-run math is in scripts\kit-lib.ps1.
-    0. USAGE LIMIT (scripts\kit-usage.js decide, state logs\sessions\usage-limit.json):
-       limit active -> LOOP and ordinary fixed jobs are skipped (skippedReason usage-limit) until the
+    0. USAGE LIMIT (scripts\kit-usage.js decide, state logs\sessions\usage-limit.json), policy =
+       schedule.psd1 UsageLimitPolicy. 'retry' (DEFAULT since 2026-10-13, owner: unlimited usage):
+       NOTHING is skipped - every scheduled slot tries Claude again; a run that hits the limit is
+       recorded (usageLimited) and a NeverSkip row also writes its local summary.
+       'skip' (old plan, switch only): limit active -> LOOP and ordinary fixed jobs are skipped (skippedReason usage-limit) until the
        reset time; NeverSkip rows (TOKEN 08:15, REPORT 17:00, PLAN 22:30) write a LOCAL summary
        instead (no Claude call, marked "usage-limited: local summary"). Limit hit < 24 h ago but
        already reset -> NeverSkip rows run Claude with a short cap (ShortRunMin).
@@ -94,6 +97,9 @@ $neverSkip = [bool]($row -and $row.NeverSkip)
 $localJob = $(if ($row -and $row.LocalJob) { [string]$row.LocalJob } else { '' })
 $taskName = $(if ($row) { [string]$row.Name } elseif ($Task) { $Task } else { $null })
 if ($TimeoutMin -le 0) { $TimeoutMin = $(if ($row -and $row.TimeoutMin) { [double]$row.TimeoutMin } else { [double]$sched.DefaultTimeoutMin }) }
+# a cap below 1 min only kills a run before claude (or a dry-run echo) has even started: the 2026-10-13
+# 01:38 S3 "exit 124" was a dry run given 0.1 min (6 s). Floor it at 1 min.
+if ($TimeoutMin -lt 1) { Write-SchedLog ('timeoutMin {0} is below 1 min - raised to 1 (a smaller cap only produces a false exit 124)' -f $TimeoutMin); $TimeoutMin = 1 }
 
 # ---- run record (runs.jsonl), written for every outcome incl. skips ----
 $queued = Get-SimNow
@@ -132,7 +138,8 @@ function Invoke-LocalSummary([string]$why) {
 
 # ---- 0. usage limit ----
 $shortNote = ''
-$dec = Invoke-KitUsage $PSScriptRoot @('decide', '--dir', $logDir, '--now', (Get-Iso (Get-SimNow)), '--never-skip', ([int]$neverSkip).ToString())
+$policy = $(if ([string]$sched.UsageLimitPolicy -ieq 'skip') { 'skip' } else { 'retry' })
+$dec = Invoke-KitUsage $PSScriptRoot @('decide', '--dir', $logDir, '--now', (Get-Iso (Get-SimNow)), '--never-skip', ([int]$neverSkip).ToString(), '--policy', $policy)
 if ($null -eq $dec) {
   Write-SchedLog 'WARN kit-usage.js decide unavailable - running without the usage-limit check'
 } elseif ($dec.action -eq 'skip') {
@@ -146,6 +153,8 @@ if ($null -eq $dec) {
   Write-RunRecord
   Write-SchedLog ('end mode=local exitCode={0}' -f $rec.exitCode)
   exit $rec.exitCode
+} elseif ($dec.retry) {
+  Write-SchedLog ('retry: Claude usage limit was reported until {0} - trying again now (policy retry; nothing skipped)' -f $dec.until)
 } elseif ($dec.shortRun) {
   $TimeoutMin = [Math]::Min($TimeoutMin, [double]$sched.ShortRunMin)
   $shortNote = ' Claude usage was limited earlier today: keep this run short - write only the required output, no extra work.'
@@ -320,7 +329,7 @@ try {
   if ($null -eq $det) { Write-SchedLog 'WARN kit-usage.js detect unavailable - usage limit not checked' }
   elseif ($det.limited) {
     $usageLimited = $true; $rec.resetAt = $det.resetAt
-    Write-SchedLog ('usage limit detected ({0}) - LOOP runs skipped until {1} ({2}); TOKEN/REPORT/PLAN write local summaries meanwhile' -f $det.message, $det.resetAt, $det.resetSource)
+    Write-SchedLog ('usage limit detected ({0}) - reset {1} ({2}); policy {3}: {4}' -f $det.message, $det.resetAt, $det.resetSource, $policy, $(if ($policy -eq 'skip') { 'LOOP runs skipped until then; TOKEN/REPORT/PLAN write local summaries' } else { 'the next scheduled slot tries again' }))
     if ($neverSkip) { if (Invoke-LocalSummary 'this run hit the limit') { $rec.mode = 'claude+local' } }
   }
 } catch {

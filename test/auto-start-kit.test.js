@@ -5,14 +5,16 @@
  *
  * @test:unit @test:regression
  *
- * 1. schedule.psd1 (parsed by PowerShell -> JSON) expanded INDEPENDENTLY in JS: market days S1 hourly
- *    08:03-16:03, S2 every 2 h, S3 02:48 + 22:48; weekend S3 4 runs; never-skip set = TOKEN/REPORT/PLAN.
+ * 1. schedule.psd1 (parsed by PowerShell -> JSON) expanded INDEPENDENTLY in JS: the FULL plan (owner
+ *    2026-10-13: unlimited usage) - S1 hourly 07:03-23:03 and S2 hourly 07:33-23:33 every day, S3 hourly
+ *    16:18-08:18 every night + 09:18-15:18 on Sat/Sun; never-skip set = TOKEN/REPORT/PLAN.
  * 2. kit-lib.ps1 Get-KitRuns (what setup/status/run-session/catchup use) gives the SAME runs as (1).
  * 3. kit-usage.js pure functions: detection (and its false-positive guards), reset-time parsing, the
- *    skip / local / short-run decision, run counts.
+ *    decision (retry policy = never skip; old skip policy kept as a switch), run counts.
  * 4. Static: chcp 65001 in every .cmd, ASCII-only PowerShell, stdin from NUL + no-prompt flags.
- * 5. End-to-end (Windows): run-session.ps1 -WhatIfCommand -Now in a TEMP dir: a limit hit -> next loop
- *    skipped -> the 22:30 plan writes a local summary; team files untouched. Never calls claude, never
+ * 5. End-to-end (Windows): run-session.ps1 -WhatIfCommand -Now in a TEMP dir: a limit hit -> the next loop
+ *    still RUNS (retry) -> the 22:30 plan runs, hits the limit again and also writes its local summary;
+ *    a 0.1-min cap is floored at 1 min; team files untouched. Never calls claude, never
  *    touches Task Scheduler, logs/sessions or locks/.
  */
 const assert = require('assert');
@@ -45,8 +47,9 @@ if (sched) {
   const dayOk = (days, d) => days === 'Daily' || [].concat(days).includes(WD[d.getDay()]);
   const pad = (x) => String(x).padStart(2, '0');
   const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  // independent JS expansion: runs that START on calendar day `day` (rows here never cross midnight)
-  const runsOn = (row, day) => {
+  // independent JS expansion: runs of the trigger(s) that FIRE on calendar day `day` (a repetition may
+  // run past midnight; startsOn() below picks the runs that START on a day)
+  const runsFrom = (row, day) => {
     if (!dayOk(row.Days, day)) return [];
     const times = row.Times ? [].concat(row.Times) : [row.At];
     const every = row.EveryHours || 1;
@@ -58,6 +61,9 @@ if (sched) {
     }
     return out.sort((a, b) => a - b);
   };
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const runsOn = (row, day) => [...runsFrom(row, new Date(day.getFullYear(), day.getMonth(), day.getDate() - 1)), ...runsFrom(row, day)]
+    .filter((t) => sameDay(t, day)).sort((a, b) => a - b);
   const rows = sched.Tasks;
   const bySession = (s, kind, day) => rows.filter((r) => r.Session === s && r.Kind === kind).flatMap((r) => runsOn(r, day)).sort((a, b) => a - b).map(hm);
   const week = Array.from({ length: 7 }, (_, i) => new Date(2026, 9, 12 + i)); // Mon 12 .. Sun 18 Oct 2026
@@ -65,17 +71,19 @@ if (sched) {
   const wkd = week.filter((d) => !MKT.includes(WD[d.getDay()]));
   eq([mkt.length, wkd.length], [5, 2], 'test week = 5 market days + Sat/Sun');
 
-  const S1M = ['08:03', '09:03', '10:03', '11:03', '12:03', '13:03', '14:03', '15:03', '16:03'];
-  for (const d of mkt) eq(bySession('S1', 'Loop', d), S1M, `${WD[d.getDay()]}: S1 loop hourly 08:03-16:03 only (9 runs)`);
-  for (const d of mkt) eq(bySession('S2', 'Loop', d), ['08:33', '10:33', '12:33', '14:33', '16:33'], `${WD[d.getDay()]}: S2 loop every 2 h inside 08:33-16:33`);
-  for (const d of mkt) eq(bySession('S3', 'Loop', d), ['02:48', '22:48'], `${WD[d.getDay()]}: S3 only 02:48 + 22:48`);
-  for (const d of wkd) eq(bySession('S3', 'Loop', d), ['02:48', '06:48', '18:48', '22:48'], `${WD[d.getDay()]}: S3 4 weekend runs`);
-  for (const d of wkd) eq([bySession('S1', 'Loop', d).length, bySession('S2', 'Loop', d).length], [17, 17], `${WD[d.getDay()]}: S1/S2 weekend loops hourly 07:03-23:03 / 07:33-23:33 (17 each)`);
-  ok(mkt.every((d) => bySession('S1', 'Loop', d).every((t) => t >= '08:00' && t <= '16:59')), 'no S1 loop outside 08-16 on a market day');
-  {
-    const s2 = runsOn(rows.find((r) => r.Name === 'EF5X-S2-LOOP'), mkt[0]);
-    eq(s2.slice(1).map((t, i) => (t - s2[i]) / 6e4), [120, 120, 120, 120], 'S2 market-day gaps are exactly 2 h');
+  const hours = (from, to, mm) => Array.from({ length: to - from + 1 }, (_, i) => `${pad(from + i)}:${mm}`);
+  for (const d of week) eq(bySession('S1', 'Loop', d), hours(7, 23, '03'), `${WD[d.getDay()]}: S1 loop hourly 07:03-23:03 (17 runs, full plan)`);
+  for (const d of week) eq(bySession('S2', 'Loop', d), hours(7, 23, '33'), `${WD[d.getDay()]}: S2 loop hourly 07:33-23:33 (17 runs, full plan)`);
+  // the nightly row is Daily, so 00:18-08:18 (begun the evening before) appears on every day
+  const S3NIGHT = [...hours(0, 8, '18'), ...hours(16, 23, '18')];
+  for (const d of mkt) eq(bySession('S3', 'Loop', d), S3NIGHT, `${WD[d.getDay()]}: S3 hourly at night 16:18-08:18 (17 runs)`);
+  for (const d of wkd) eq(bySession('S3', 'Loop', d), hours(0, 23, '18'), `${WD[d.getDay()]}: S3 every hour all day (24 runs)`);
+  ok(mkt.every((d) => bySession('S3', 'Loop', d).every((t) => t >= '16:00' || t <= '08:18')), 'market days: S3 loops only in the night window (16:18-08:18)');
+  for (const name of ['EF5X-S1-LOOP', 'EF5X-S2-LOOP']) {
+    const r1 = runsOn(rows.find((r) => r.Name === name), mkt[0]);
+    eq([...new Set(r1.slice(1).map((t, i) => (t - r1[i]) / 6e4))], [60], `${name}: gaps are exactly 1 h`);
   }
+  eq(sched.UsageLimitPolicy, 'retry', 'usage-limit policy = retry (owner: nothing is skipped; the next slot tries again)');
   const never = rows.filter((r) => r.NeverSkip).map((r) => [r.Prompt, r.At, r.Kind, r.LocalJob]).sort();
   eq(never, [['S1-PLAN-2230.md', '22:30', 'Fixed', 'PLAN'], ['S1-REPORT-1700.md', '17:00', 'Fixed', 'REPORT'], ['S1-TOKEN-0815-CHECK.md', '08:15', 'Fixed', 'TOKEN']], 'never-skip set = TOKEN 08:15, REPORT 17:00, PLAN 22:30 (fixed, with a local job)');
   eq(rows.filter((r) => r.Kind === 'Fixed').map((r) => `${r.Prompt.replace('.md', '')}@${r.At}`).sort(),
@@ -93,6 +101,7 @@ if (sched) {
   ok(r.status === 0, 'Get-KitRuns ran');
   const psRuns = JSON.parse(r.stdout);
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${hm(d)}`;
+  // Get-KitRuns(from, to) = runs that START in [from, to) - including a repetition begun the day before
   for (const row of rows) eq([].concat(psRuns[row.Name] || []), week.flatMap((d) => runsOn(row, d)).map(iso), `${row.Name}: same ${[].concat(psRuns[row.Name] || []).length} runs in the test week`);
 } else {
   console.log('  (not Windows: PowerShell parts skipped)');
@@ -142,19 +151,26 @@ console.log('\nkit-usage.js: reset-time parsing');
   eq(p('resets 13pm'), null, 'impossible clock -> not parsed');
   eq(K.fmtLocal(K.defaultResetAt(at(23, 59))), '2026-10-15T00:05:00', 'default reset = next day 00:05');
 }
-console.log('\nkit-usage.js: decide (skip / local / short run)');
+console.log('\nkit-usage.js: decide (retry = default; skip / local / short run = old policy)');
 {
   const st = { detectedAt: '2026-10-14T09:03:00', resetAt: '2026-10-14T15:00:00' };
   eq(K.decide({ now: at(10), state: null, neverSkip: false }).action, 'run', 'no state -> run');
   eq(K.decide({ now: at(10), state: { resetAt: 'garbage' }, neverSkip: false }).action, 'run', 'unreadable state -> run (fail-open: never block forever)');
-  const sk = K.decide({ now: at(10), state: st, neverSkip: false });
-  eq([sk.action, sk.reason, sk.until], ['skip', 'usage-limit', '2026-10-14T15:00:00'], 'limit active: loop / ordinary fixed job -> skip until reset');
-  const lo = K.decide({ now: at(10), state: st, neverSkip: true });
-  eq([lo.action, lo.until], ['local', '2026-10-14T15:00:00'], 'limit active: TOKEN/REPORT/PLAN -> local summary (never skipped)');
-  eq(K.decide({ now: at(15), state: st, neverSkip: false }).action, 'run', 'at the reset time loops run again');
-  eq([K.decide({ now: at(17), state: st, neverSkip: true }).action, K.decide({ now: at(17), state: st, neverSkip: true }).shortRun], ['run', true], 'reset, same day: never-skip job runs Claude, SHORT');
-  eq(K.decide({ now: at(17), state: st, neverSkip: false }).shortRun, false, 'loops are not shortened');
-  eq(K.decide({ now: at(10, 0, 15), state: st, neverSkip: true }).shortRun, false, '> 24 h after the hit: normal run');
+  const rl = K.decide({ now: at(10), state: st, neverSkip: false });
+  eq([rl.action, rl.retry, rl.policy, rl.until], ['run', true, 'retry', '2026-10-14T15:00:00'], 'retry (default): limit active -> loop still RUNS (tries again)');
+  const rf = K.decide({ now: at(10), state: st, neverSkip: true });
+  eq([rf.action, rf.shortRun], ['run', false], 'retry: limit active -> TOKEN/REPORT/PLAN run Claude, full length');
+  eq(K.decide({ now: at(17), state: st, neverSkip: true }).shortRun, false, 'retry: no short run after a limit');
+  eq([K.decide({ now: at(15), state: st, neverSkip: false }).retry], [false], 'retry: after the reset time it is a normal run');
+  const P = { policy: 'skip' };
+  const sk = K.decide({ now: at(10), state: st, neverSkip: false, ...P });
+  eq([sk.action, sk.reason, sk.until], ['skip', 'usage-limit', '2026-10-14T15:00:00'], 'skip policy: limit active: loop / ordinary fixed job -> skip until reset');
+  const lo = K.decide({ now: at(10), state: st, neverSkip: true, ...P });
+  eq([lo.action, lo.until], ['local', '2026-10-14T15:00:00'], 'skip policy: limit active: TOKEN/REPORT/PLAN -> local summary (never skipped)');
+  eq(K.decide({ now: at(15), state: st, neverSkip: false, ...P }).action, 'run', 'skip policy: at the reset time loops run again');
+  eq([K.decide({ now: at(17), state: st, neverSkip: true, ...P }).action, K.decide({ now: at(17), state: st, neverSkip: true, ...P }).shortRun], ['run', true], 'skip policy: reset, same day: never-skip job runs Claude, SHORT');
+  eq(K.decide({ now: at(17), state: st, neverSkip: false, ...P }).shortRun, false, 'skip policy: loops are not shortened');
+  eq(K.decide({ now: at(10, 0, 15), state: st, neverSkip: true, ...P }).shortRun, false, 'skip policy: > 24 h after the hit: normal run');
 }
 console.log('\nkit-usage.js: run counts (status-tasks + 17:00 report)');
 {
@@ -222,13 +238,18 @@ if (WIN) {
   eq([r.status, rows()[0].usageLimited, rows()[0].task, st.resetAt], [1, true, 'EF5X-S1-LOOP', '2026-10-15T00:05:00'], 'limit hit: exit 1, usageLimited, task recorded, reset = next day 00:05');
   ok(/Hard stop at \d\d:\d\d/.test(fs.readFileSync(path.join(dir, rows()[0].log), 'utf8')), 'the run log shows the prompt with its hard stop');
   r = run(['S2', 'S2-LOOP.md', '-Now', '2026-10-14 10:33']);
-  eq([r.status, rows()[1].skipped, rows()[1].skippedReason, rows()[1].task], [0, true, 'usage-limit', 'EF5X-S2-LOOP'], 'next loop: skipped (usage-limit), exit 0');
-  r = run(['S1', 'S1-PLAN-2230.md', '-Now', '2026-10-14 22:30']);
+  eq([r.status, rows()[1].skipped, rows()[1].exitCode, rows()[1].task], [0, false, 0, 'EF5X-S2-LOOP'], 'next loop: NOT skipped - it tries again (retry policy), exit 0');
+  ok(/retry: Claude usage limit was reported until 2026-10-15T00:05:00/.test(fs.readFileSync(path.join(dir, 'run-session.log'), 'utf8')), 'the retry is logged with the reported reset time');
+  r = run(['S1', 'S1-PLAN-2230.md', '-Now', '2026-10-14 22:30', '-WhatIfOutput', 'Claude usage limit reached EXIT1']);
   const p = rows()[2];
-  eq([r.status, p.mode, p.usageLimited, p.skipped], [0, 'local', true, false], '22:30 plan: NOT skipped, local summary (no Claude)');
+  eq([p.mode, p.usageLimited, p.skipped], ['claude+local', true, false], '22:30 plan: ran Claude, hit the limit again -> ALSO wrote its local summary');
   const loc = fs.readFileSync(path.join(dir, 'local', '2026-10-14-PLAN.md'), 'utf8');
   ok(loc.includes(K.MARK), 'local plan file is marked "usage-limited: local summary"');
   ok(/local summary .* team files: none/.test(fs.readFileSync(path.join(dir, 'run-session.log'), 'utf8')), 'simulation wrote NO team file (MAILBOX / PROGRESS-S1 / DAILY-REPORT untouched)');
+  r = run(['S3', 'S3-LOOP.md', '0.1', '-Now', '2026-10-14 23:18']);
+  const s3 = rows()[3];
+  eq([r.status, s3.timedOut, s3.exitCode], [0, false, 0], 'S3 dry run with a 0.1-min cap: floored at 1 min -> no false exit 124');
+  ok(/timeoutMin 0.1 is below 1 min - raised to 1/.test(fs.readFileSync(path.join(dir, 'run-session.log'), 'utf8')), 'the floor is logged');
   fs.rmSync(dir, { recursive: true, force: true });
 }
 

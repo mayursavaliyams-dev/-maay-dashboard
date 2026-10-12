@@ -2,8 +2,8 @@
   catchup.ps1 - AUTO-START KIT: after logon, catch up ONCE, in SEQUENCE (no burst).
   For S1, S2, S3: run one loop only if that session had a planned LOOP slot (schedule.psd1) in the
   last CatchupLookbackMin minutes and runs.jsonl has no start of that session since that slot.
-  So on a market day S1 catches up only 08:03-16:03, S2 only near its 2-hourly slots, S3 only near
-  02:48 / 22:48 (weekend: its 4 slots). run-session.ps1 still applies the usage limit and the locks.
+  So S1 catches up only 07:03-23:03, S2 only 07:33-23:33, S3 only 16:18-08:18 (weekend: all day).
+  run-session.ps1 still applies the locks (usage limit = retry, docs/246 section 18).
   ASCII only.
 #>
 [CmdletBinding()]

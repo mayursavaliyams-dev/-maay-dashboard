@@ -5,8 +5,8 @@
  * Called by scripts/run-session.ps1 (and status-tasks.ps1); the pure functions are exported for
  * test/auto-start-kit.test.js.
  *
- *   node scripts/kit-usage.js decide --dir <logDir> --now <yyyy-MM-ddTHH:mm:ss> --never-skip 0|1
- *        -> {action: run|skip|local, reason, until, shortRun}
+ *   node scripts/kit-usage.js decide --dir <logDir> --now <yyyy-MM-ddTHH:mm:ss> --never-skip 0|1 [--policy retry|skip]
+ *        -> {action: run|skip|local, reason, until, shortRun, retry}   (retry policy: always run)
  *   node scripts/kit-usage.js detect --dir <logDir> --log <file> --exit <n> --now <..> --session S1 --prompt P --task T
  *        -> {limited, resetAt, resetSource, message}; writes <logDir>/usage-limit.json when limited
  *   node scripts/kit-usage.js local  --dir <logDir> --job TOKEN|REPORT|PLAN --now <..> [--sim]
@@ -112,10 +112,17 @@ function detectUsageLimit({ text, exitCode, now }) {
 }
 
 /* ---------- decision (pure) ---------- */
-// state = parsed usage-limit.json or null; neverSkip = TOKEN / REPORT / PLAN rows
-function decide({ now, state, neverSkip }) {
+// state = parsed usage-limit.json or null; neverSkip = TOKEN / REPORT / PLAN rows;
+// policy = 'retry' (default, owner 2026-10-13: unlimited usage, nothing is skipped - every scheduled slot
+// tries Claude again; a run that hits the limit is recorded, and a never-skip row then also writes its
+// local summary) | 'skip' (old plan: skip loops until the reset time, local summary for never-skip rows)
+function decide({ now, state, neverSkip, policy = 'retry' }) {
   const resetAt = state && parseLocal(state.resetAt);
-  if (!resetAt) return { action: 'run', limitActive: false, shortRun: false };
+  if (!resetAt) return { action: 'run', limitActive: false, shortRun: false, policy };
+  if (policy !== 'skip') {
+    const active = now < resetAt;
+    return { action: 'run', limitActive: active, retry: active, shortRun: false, policy, until: active ? state.resetAt : null, lastLimitAt: state.detectedAt || null };
+  }
   if (now < resetAt) {
     if (neverSkip) return { action: 'local', limitActive: true, reason: 'usage-limit-local', until: state.resetAt };
     return { action: 'skip', limitActive: true, reason: 'usage-limit', until: state.resetAt };
@@ -348,7 +355,7 @@ async function main() {
   const dir = path.resolve(REPO, a.dir || 'logs/sessions');
   const now = a.now ? parseLocal(a.now) : new Date();
   if (cmd === 'decide') {
-    process.stdout.write(ascii(decide({ now, state: readState(dir), neverSkip: a['never-skip'] === '1' })) + '\n');
+    process.stdout.write(ascii(decide({ now, state: readState(dir), neverSkip: a['never-skip'] === '1', policy: a.policy === 'skip' ? 'skip' : 'retry' })) + '\n');
   } else if (cmd === 'detect') {
     let text = '';
     try { text = fs.readFileSync(a.log, 'utf8'); } catch (_) { /* no log = no detection */ }

@@ -2,7 +2,9 @@
 
 Status: built 2026-10-13 by S2 on the owner's order. Revised 2026-10-13 (night): fixed-job priority,
 loop caps, hidden windows, status counts (sections 8-12). Revised again 2026-10-13 02:40 (S1, owner order):
-new load plan + usage-limit skip/local-summary + non-interactive hardening + UTF-8 console (sections 14-17). **After this revision the owner must re-run
+new load plan + usage-limit skip/local-summary + non-interactive hardening + UTF-8 console (sections 14-17).
+Revised 2026-10-13 03:30 (S1, owner order): **the FULL schedule is back and nothing is skipped for the usage
+limit** (section 18 supersedes the plan and the decision table of section 14). **After this revision the owner must re-run
 `scripts\setup-tasks.cmd` ONCE** (section 11) — the already-registered tasks still start the old,
 visible `cmd.exe` action until then. `docs/240` was already taken (Dhan token), so this is 246.
 Owner of `prompts/` and `scripts/` after creation: **S1**.
@@ -67,12 +69,10 @@ time there, then re-run `scripts\setup-tasks.cmd`.
 
 | Task (\EF5X\) | Session | Prompt | When |
 |---|---|---|---|
-| EF5X-S1-LOOP | S1 | S1-LOOP.md | Mon–Fri hourly at :03, 08:03–16:03 (9 runs) |
-| EF5X-S2-LOOP | S2 | S2-LOOP.md | Mon–Fri every 2 h: 08:33, 10:33, 12:33, 14:33, 16:33 (5 runs; 16:33 is capped at 16:48 for the 16:50 part) |
-| EF5X-S3-LOOP | S3 | S3-LOOP.md | Mon–Fri 02:48 and 22:48 (2 night runs, 60-min cap) |
-| EF5X-S1-LOOP-WEEKEND | S1 | S1-LOOP.md | Sat–Sun hourly at :03, 07:03–23:03 (17 runs — the weekend rows were kept as before) |
-| EF5X-S2-LOOP-WEEKEND | S2 | S2-LOOP.md | Sat–Sun hourly at :33, 07:33–23:33 (17 runs) |
-| EF5X-S3-LOOP-WEEKEND | S3 | S3-LOOP.md | Sat–Sun 02:48, 06:48, 18:48, 22:48 (4 runs, all inside the 16:00–08:00 Dhan window, 60-min cap) |
+| EF5X-S1-LOOP | S1 | S1-LOOP.md | daily hourly at :03, 07:03–23:03 (17 runs) |
+| EF5X-S2-LOOP | S2 | S2-LOOP.md | daily hourly at :33, 07:33–23:33 (17 runs) |
+| EF5X-S3-LOOP | S3 | S3-LOOP.md | daily hourly at :18, 16:18–08:18 next morning (17 night runs, 55-min cap) |
+| EF5X-S3-LOOP-WEEKEND | S3 | S3-LOOP.md | Sat–Sun hourly at :18, 09:18–15:18 (7 runs; with the night row S3 runs every hour all weekend; 55-min cap) |
 | EF5X-S1-NOTE | S1 | S1-NOTE-0730.md | 07:30 daily |
 | EF5X-S1-TOKEN | S1 | S1-TOKEN-0815-CHECK.md | 08:15 Mon–Fri — never skipped |
 | EF5X-S2-PART | S2 | S2-PART-1650.md | 16:50 daily |
@@ -307,7 +307,7 @@ dot-source `scripts/kit-lib.ps1` and call `Set-KitConsoleUtf8` ([Console]::Outpu
 status-tasks reads logs with `Get-Content -Encoding UTF8` (PowerShell 5.1 read them as ANSI → the
 garbled Gujarati). The .ps1/.psd1/.vbs/.cmd files stay ASCII; Gujarati text lives only in kit-usage.js.
 
-## 17. Re-run setup + checks
+## 17. Re-run setup + checks (as of 02:40; see section 18 for the current state)
 
 **The owner must re-run `scripts\setup-tasks.cmd` once** (times changed, 2 new weekend rows, `-Task`
 argument, longer task limits). It is idempotent and now also unregisters an \EF5X\ task that is no
@@ -319,3 +319,58 @@ Get-KitNextRun, Find-KitRow), `scripts/kit-usage.js`, `test/auto-start-kit.test.
 the plan parsed from schedule.psd1 and expanded independently in JS, Get-KitRuns == JS, detection /
 reset / decide / counts, static encoding + flag checks, and a WhatIf end-to-end in a temp dir).
 Backups: `backups/ef5x-kit_2026-10-13/`.
+
+## 18. Full schedule restored, usage limit = retry (2026-10-13 03:30, owner order to S1)
+
+Owner: "we have unlimited Claude usage — keep the FULL schedule. Do NOT reduce loops. Keep the
+usage-limit fallback only as a safety net (if usageLimited=True ever appears, retry next hour, never
+skip fixed jobs) and show usage-limited count in the 17:00 report." This supersedes the plan and the
+decision table of section 14. The detection, the local summaries, the run records and the counts of
+section 14 stay.
+
+**Plan** (`scripts/schedule.psd1`, 12 tasks = the same 12 names that were registered before 02:40):
+
+| Day | S1 | S2 | S3 |
+|---|---|---|---|
+| every day | loop hourly 07:03–23:03 (17) + fixed 07:30 note, 08:15 token (Mon–Fri), 17:00 report, 21:00 push, 22:30 plan | loop hourly 07:33–23:33 (17) + 16:50 part | loop hourly 16:18–08:18 (17 night runs) + 16:50 part |
+| Sat–Sun extra | — | — | loop hourly 09:18–15:18 (7) → S3 every hour all weekend |
+
+S3 cap 55 min (an hourly loop must end before its next slot; StaleLockMin 75 stays above it). On market
+days S3 starts only in 16:18–08:18; the 08:18 start may not call Dhan (window 16:00–08:00) and does
+non-Dhan work. The 02:40 rows `EF5X-S1-LOOP-WEEKEND` / `EF5X-S2-LOOP-WEEKEND` are gone (the daily rows
+cover the weekend); they were never registered.
+
+**Decision** — `schedule.psd1` `UsageLimitPolicy = 'retry'` (`kit-usage.js decide --policy retry`):
+
+| State | Loop | Ordinary fixed job | Never-skip (08:15 TOKEN, 17:00 REPORT, 22:30 PLAN) |
+|---|---|---|---|
+| no limit | run | run | run |
+| a limit was reported and its reset time is not reached | **run** (= retry; log `retry: ... trying again now`) | **run** | **run Claude**; if this run hits the limit too, it ALSO writes its local summary |
+| after the reset time | run | run | run (no short cap) |
+
+So a usage-limited run is simply retried by the next hourly slot and no fixed job is ever skipped. The
+old behaviour (skip loops until the reset time, local summary instead of Claude, 15-min short run) is
+kept only behind `UsageLimitPolicy = 'skip'` for an owner switch.
+
+**17:00 report**: section 7 still carries runs/day per session (today + 7 days) and the usage-limited
+count (`node scripts/kit-usage.js stats --text`); with the retry policy "loop starts skipped (limit)"
+stays 0.
+
+**S3 exit 124**: the only 124 ever recorded is the 01:38 dry run (section 15). Hardening: run-session
+now floors any cap below 1 minute at 1 minute (logged `timeoutMin 0.1 is below 1 min - raised to 1`) —
+a 0.1-min cap could only kill a run before it started. Real S3 runs: 55-min cap, told the hard stop and
+the wrap-up time (cap − 8 min), long Dhan fetches in resumable foreground chunks.
+
+**Console encoding**: unchanged from section 16 — every `scripts\*.cmd` starts `@echo off` +
+`chcp 65001 >nul`, the .ps1 files set UTF-8 output.
+
+**Setup**: the triggers that are registered now (07:03 / 07:33 / 16:18 / Sat 00:18) already match this
+plan except the S3 weekend row (00:18 for 23 h → 09:18 for 6 h; the night row covers the rest). Re-running
+`scripts\setup-tasks.cmd` once is still advised: it adds `-Task <name>` to every action and the longer
+task time limits. Without it the runs still work (run-session finds the row by session + prompt + day).
+
+**Test**: `test/auto-start-kit.test.js` 127 checks — every day S1 17 / S2 17 loop starts with 1-h gaps,
+S3 17 on market days (only 16:18–08:18) and 24 at weekends, Get-KitRuns == the JS expansion (now
+counting a repetition begun the evening before), policy = retry, decide() for both policies, and a WhatIf
+end-to-end: limit hit → the next loop RUNS → the 22:30 plan runs Claude, hits the limit and also writes
+its local summary → an S3 dry run with a 0.1-min cap is floored at 1 min (exit 0, no 124).

@@ -4,9 +4,10 @@ You are **S3** (backtest-only session). This is an unattended scheduled run (no 
 
 1. Read: TEAM-PROTOCOL.md, WORKLOCK.md, PROGRESS-S3.md, STRATEGY-S3.md, MAILBOX.md (new lines),
    APPROVALS.md (new owner answers), IDEAS.md (new lines), TASKS.md.
-2. Do ONE run loop (TEAM-PROTOCOL §3), **until the hard stop named at the end of this prompt (60 min)**, for S3 only.
+2. Do ONE run loop (TEAM-PROTOCOL §3), **until the hard stop named at the end of this prompt (55 min)**, for S3 only.
    Long Dhan fetches: run them in the FOREGROUND in resumable chunks that end before the hard stop
-   (the next run continues; S3 runs only at 02:48 + 22:48 on market days, 02:48/06:48/18:48/22:48 Sat–Sun).
+   (the next run continues; S3 runs hourly at :18, 16:18–08:18 every night, and also 09:18–15:18 Sat–Sun;
+   Dhan calls only 16:00–08:00 — a run outside that window does non-Dhan work).
    Never start background workers, timers or session crons; never ask a question (nobody answers):
    owner answers first → MAILBOX requests to S3 → highest-priority S3 TODO (T160+) whose dependencies are
    DONE → DOING → small steps → test/s3 tests → local commit of S3's own files (selective

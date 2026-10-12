@@ -7,14 +7,15 @@ Each file is read by an unattended `claude -p` run started by Windows Task Sched
 `scripts/run-session.cmd <Sx> <prompt>`. The full design is in docs/246-AUTO-START-KIT.md.
 The times below are defined in ONE place, `scripts/schedule.psd1`; the fixed-time jobs have priority
 over the loops, and every run gets a "Hard stop at HH:MM" line plus the unattended rules (never ask, no
-background jobs) appended (docs/246 §8-9, §14). While Claude is usage-limited the loops are skipped;
-TOKEN / REPORT / PLAN still run (as a local summary without Claude if the limit is still active).
+background jobs) appended (docs/246 §8-9, §14). Nothing is skipped for the Claude usage limit (policy
+retry, docs/246 §18): a limited run is retried at the next slot; TOKEN / REPORT / PLAN that hit the limit
+also write a local summary.
 
 | File | Session | When (IST) | Job |
 |---|---|---|---|
-| S1-LOOP.md | S1 | Mon–Fri hourly :03, 08:03–16:03 · Sat–Sun hourly 07:03–23:03 | one TEAM-PROTOCOL §3 run loop |
-| S2-LOOP.md | S2 | Mon–Fri 08:33, 10:33, 12:33, 14:33, 16:33 · Sat–Sun hourly 07:33–23:33 | one run loop (UI) + latency watch |
-| S3-LOOP.md | S3 | Mon–Fri 02:48 + 22:48 · Sat–Sun 02:48, 06:48, 18:48, 22:48 (60-min cap) | one run loop (backtest only) |
+| S1-LOOP.md | S1 | daily hourly :03, 07:03–23:03 | one TEAM-PROTOCOL §3 run loop |
+| S2-LOOP.md | S2 | daily hourly :33, 07:33–23:33 | one run loop (UI) + latency watch |
+| S3-LOOP.md | S3 | daily hourly :18, 16:18–08:18 · Sat–Sun also 09:18–15:18 (55-min cap) | one run loop (backtest only) |
 | S1-NOTE-0730.md | S1 | 07:30 daily | morning note / pre-market plan |
 | S1-TOKEN-0815-CHECK.md | S1 | 08:15 Mon–Fri (never skipped) | read-only token health check |
 | S2-PART-1650.md / S3-PART-1650.md | S2 / S3 | 16:50 daily | daily report part line in MAILBOX |
