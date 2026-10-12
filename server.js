@@ -4206,18 +4206,37 @@ app.get("/api/position", async (req, res) => {
      stop against it, with no stale flag. Now the stop only moves on a FRESH LTP (stamped
      priceAt); on a failed read nothing moves except lastPriceError, and the response is
      stale:true / PRICE_STALE with the age of the last good price. */
-  let currentPrice = openPosition.currentPrice, fresh = false, ltpError = null;
-  try {
-    const spot = await getLivePrice();
-    const chain = await getChainAroundATM(spot, null, 15);
-    const row = chain.strikes.find(s => Number(s.strike) === Number(openPosition.strike));
-    if (row) {
-      const ltp = openPosition.type === 'CE' ? row.ce.ltp : row.pe.ltp;
-      if (ltp > 0) { currentPrice = ltp; fresh = true; } else ltpError = `no positive LTP for ${openPosition.strike}${openPosition.type}`;
-    } else ltpError = `strike ${openPosition.strike} not in the chain`;
-  } catch (e) { _noteCatch('sensex-position-ltp (stop NOT moved, stale:true)', e); ltpError = String((e && e.message) || e).slice(0, 200); }
-
+  /* T87 (2026-10-12, docs/228 T87) — the price is now the Dhan SENSEX chain the bot loop ALREADY fetched
+     (live.peekChain('SENSEX'): cache read, no fetch, no await → 0 extra broker calls). Until this date it was the
+     Sensibull fetcher's LTP ("last market close", age never checked) and the stop moved on it with stale:false.
+     The chain's arrival time (chainAt) is the price's time: older than SENSEX_POSITION_MAX_AGE_MS (60 s), undated,
+     missing, strike missing or LTP <= 0 → the T32 fail-closed path (stop NOT moved, stale:true / PRICE_STALE).
+     Sensibull is never consulted here, not even as a fallback. */
+  const SENSEX_POSITION_MAX_AGE_MS = 60000;
   const nowMs = Date.now();
+  let currentPrice = openPosition.currentPrice, fresh = false, ltpError = null, chainAt = null, chainAgeMs = null;
+  try {
+    const hasPeek = !!(live && typeof live.peekChain === 'function');
+    const c = hasPeek ? live.peekChain('SENSEX') : null;
+    const ch = c && c.data;
+    chainAt = c && Number.isFinite(Number(c.at)) && Number(c.at) > 0 ? Number(c.at) : null;
+    chainAgeMs = chainAt === null ? null : Math.max(0, nowMs - chainAt);
+    if (!hasPeek) ltpError = `connector ${CONNECTOR_NAME} has no broker chain cache to read`;
+    else if (!ch || !Array.isArray(ch.strikes) || !ch.strikes.length) ltpError = 'no SENSEX chain held from the broker (this route never fetches)';
+    else if (chainAt === null) ltpError = 'the held SENSEX chain has no arrival time';
+    else if (chainAgeMs > SENSEX_POSITION_MAX_AGE_MS) ltpError = `the held SENSEX broker chain is ${Math.round(chainAgeMs / 1000)} s old (limit ${SENSEX_POSITION_MAX_AGE_MS / 1000} s)`;
+    else {
+      const row = ch.strikes.find(s => Number(s.strike) === Number(openPosition.strike));
+      if (row) {
+        const leg = openPosition.type === 'CE' ? row.ce : row.pe;
+        const ltp = Number(leg && leg.ltp);
+        if (Number.isFinite(ltp) && ltp > 0) { currentPrice = ltp; fresh = true; } else ltpError = `no positive LTP for ${openPosition.strike}${openPosition.type}`;
+      } else ltpError = `strike ${openPosition.strike} not in the chain`;
+    }
+  } catch (e) { _noteCatch('sensex-position-ltp (stop NOT moved, stale:true)', e); ltpError = String((e && e.message) || e).slice(0, 200); }
+  const priceSource = { source: 'dhan-chain', fetched: false, chainAt: chainAt === null ? null : new Date(chainAt).toISOString(),
+    chainAgeSec: chainAgeMs === null ? null : Math.round(chainAgeMs / 100) / 10, maxAgeSec: SENSEX_POSITION_MAX_AGE_MS / 1000 };
+
   if (!fresh) {
     const at = openPosition.priceAt;
     const atMs = at == null ? null : (typeof at === 'number' ? at : Date.parse(at));
@@ -4229,13 +4248,14 @@ app.get("/api/position", async (req, res) => {
     return res.json({ open: true, position: openPosition, currentPrice,
       stale: true, priceAgeMs, lastGoodPriceAt: Number.isFinite(atMs) ? new Date(atMs).toISOString() : null,
       staleReason: `live LTP read failed (${ltpError}) — the moving stop was NOT moved; price shown is the last stored one`,
-      source: 'sensibull-last-close',   // T86 (docs/198 §61): the LTP comes from the Sensibull fetcher, not the broker
+      ...priceSource,   // T87: Dhan chain the bot holds (was Sensibull last-close until T87)
       mult: m.toFixed(3), pnlPct: ((m - 1) * 100).toFixed(1), status: 'PRICE_STALE',
       target: +(entryP * TARGET_MULT).toFixed(2),
       trailStop: +(openPosition.movingStop || 0).toFixed(2), trailLocked: !!openPosition.trailLocked,
       marketOpen: ss.inMarketHours, marketStatus: ss.status });
   }
-  openPosition.priceAt = nowMs; openPosition.lastPriceError = null;
+  /* T87: priceAt = when that price ARRIVED from the broker (chainAt), not the request time */
+  openPosition.priceAt = chainAt; openPosition.lastPriceError = null;
 
   const session = getMarketSession();
   const { mult, pnlPct, status } = updateAutomaticMovingStop(openPosition, currentPrice, {
@@ -4250,10 +4270,10 @@ app.get("/api/position", async (req, res) => {
     open: true,
     position: openPosition,
     currentPrice,
-    /* T86 (docs/198 §61): label only. "stale:false" means the READ succeeded; the LTP itself is the Sensibull
-       fetcher's ("last market close"), not the broker chain — the stop moves on it (follow-up, risk path) */
-    source: 'sensibull-last-close',
-    stale: false, priceAgeMs: 0, lastGoodPriceAt: new Date(nowMs).toISOString(),
+    /* T87 (docs/228 T87): the LTP is the Dhan SENSEX chain the bot already holds, <= 60 s old; priceAgeMs is its
+       real age (was 0 + Sensibull last-close until T87) */
+    ...priceSource,
+    stale: false, priceAgeMs: chainAgeMs, lastGoodPriceAt: new Date(chainAt).toISOString(),
     mult: mult.toFixed(3),
     pnlPct,
     status,

@@ -53,8 +53,9 @@ function route(position, { ltpFails = false, strikes = null } = {}) {
   const app = { get: (p, ...f) => { handlers[p] = f[f.length - 1]; } };
   const deps = {
     openPosition: position, closedPositions: [],
-    getLivePrice: async () => 80000,
-    getChainAroundATM: async () => { if (ltpFails) throw new Error('chain down'); return { strikes: strikes || [{ strike: 80000, ce: { ltp: 300 }, pe: { ltp: 50 } }] }; },
+    /* T87 (docs/228 T87): the route reads the Dhan SENSEX chain the bot holds (live.peekChain), not Sensibull */
+    live: { peekChain: () => { if (ltpFails) throw new Error('chain down'); return { at: Date.now(), data: { strikes: strikes || [{ strike: 80000, ce: { ltp: 300 }, pe: { ltp: 50 } }] } }; } },
+    CONNECTOR_NAME: 'dhan',
     getMarketSession: () => ({ inMarketHours: true, status: 'OPEN' }),
     _noteCatch: noteCatch,
     SL_PCT: 0.35, TRAIL_MULT: 1.5, TRAIL_LOCK: 0.5, TARGET_MULT: 2.5,
@@ -101,7 +102,7 @@ t('T32 UNCHANGED: fresh LTP moves the stop as before, stale:false, priceAt stamp
   const pos = openPos();
   const res = fakeRes();
   await route(pos)({ query: {} }, res);
-  eq(res.body.stale, false); eq(res.body.priceAgeMs, 0); eq(res.body.currentPrice, 300);
+  eq(res.body.stale, false); ok(res.body.priceAgeMs >= 0 && res.body.priceAgeMs < 5000, 'T87: real chain age'); eq(res.body.currentPrice, 300);
   eq(pos.peakPrice, 300); ok(pos.lockedFloor > 180, 'floor ratchets on a fresh price');
   ok(typeof pos.priceAt === 'number'); eq(pos.lastPriceError, null);
 }));

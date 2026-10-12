@@ -350,3 +350,54 @@ server.js wiring. `repo-integrity` fails only because `boot-reasons.js` is untra
 file is committed.
 
 **Restart:** needed for both T32 and T36. The first row is written at the next start.
+
+## T87 — SENSEX `GET /api/position`: the paper stop moved on Sensibull last-close data (2026-10-12 21:5x, S1)
+
+**Evidence (Verified, stage-1 test).** `backups/T87_2026-10-12/sensex-position-t87.characterization.test.js`
+ran on the unfixed code at 21:53 IST: 10 assertions passed (output in `characterization-before.txt`). The route
+read the SENSEX option LTP from `sensibull-fetcher.js getChainAroundATM` (header: "last market close") after a
+`getLivePrice()` quote read. The LTP came through as a STRING ("300"). The stop moved on it (peak 260 to 300, floor
+above 180, TARGET_HIT). `live.peekChain` was never called, and the vendor's age was never checked: a chain 6 h old
+answered `stale:false, priceAgeMs:0, source:'sensibull-last-close'`. T86 (docs/198 §61) found this; it only added the label.
+
+**Fix** (`server.js`, this route only). The price is now the Dhan SENSEX chain the bot loop already fetched:
+`live.peekChain('SENSEX')`, a cache read with no fetch and no await, so there are 0 extra broker calls. The
+`getLivePrice()` quote read is gone too. The chain's arrival time (`chainAt`) is the price's time.
+- Fresh means `chainAt` is set and at most 60 s old (`SENSEX_POSITION_MAX_AGE_MS`, the same 60 s as T86), the strike
+  is in the chain, and the leg LTP is a finite number > 0. Then the stop moves exactly as before: same
+  `updateAutomaticMovingStop`, same floor arithmetic. `priceAt` = `chainAt` (when the price arrived, not the request
+  time), and `priceAgeMs` is the real age (it was always 0).
+- Anything else means the T32 fail-closed path: no chain held, undated, older than 60 s, no `peekChain` on the
+  connector, strike missing, LTP 0 or null, or `peekChain` throwing (a counted `_noteCatch`, same tag as T32). The stop,
+  peak and floor are NOT moved and `priceAt` is not re-stamped. The response is `stale:true`, `status:'PRICE_STALE'`,
+  with `priceAgeMs` (null when never priced), `lastGoodPriceAt` and `staleReason`.
+- Both responses carry `source:'dhan-chain', fetched:false, chainAt, chainAgeSec, maxAgeSec:60`.
+- Sensibull is never consulted here, not even as a fallback. `getChainAroundATM` stays imported for
+  `/api/options/analytics` and `/api/options/gamma-blast`, which are still labelled `sensibull-last-close`.
+- The WebSocket tick for the contract is NOT used (Opinion: the chain is refreshed by the bot loop; a second price
+  source on a risk path needs its own test). Possible follow-up.
+
+**Expected effect (Estimated).** In market hours the bot loop reads the SENSEX chain about every 4.5 s (docs/198 §61),
+so the route should be fresh. After the close, or whenever no SENSEX chain arrives for 60 s, the route answers
+PRICE_STALE and the stop does not move. Before T87 it kept moving on Sensibull's last-close price. **Risk:** if the bot
+loop is stopped, only the 60 s oi-snap read refreshes the SENSEX cache, so the route may flap between fresh and
+PRICE_STALE. That is the fail-closed side by design. **Unknown:** the position does not record its expiry. The Dhan chain
+is the nearest expiry ≥ today, so on a position held past its expiry the strike row belongs to the next expiry. This is
+not new: the Sensibull path had the same gap.
+
+**Tests:**
+- `test/sensex-position-dhan-t87.test.js` (new), 151 assertions:
+  - a fresh 10 s price moves the stop as before; the PE leg is used for a PE position
+  - the boundary: 59 s fresh, 61 s stale
+  - stale (10 min), missing, undated (4 forms), no-cache connector, strike missing / LTP 0 / LTP null, and a throw
+    all leave the stop where it was
+  - Sensibull and the quote are never called in any of those cases; the route source names neither; there is no
+    `await` before the stop move
+- `test/fail-closed-t32.test.js`: the stub now feeds `live.peekChain`; a fresh `priceAgeMs` is the real age. Still 31.
+- `test/alerts-sensex-chain.test.js`: `/api/position` comes off the Sensibull-label list, plus a check that it reads
+  `peekChain('SENSEX')`. Now 23.
+- The stage-1 file now FAILS on the fixed code (3 of 3), as it should: `characterization-after-fix.txt`.
+- Other suites: fail-closed-t11 106, order-path-characterization 74, order-path-chokepoint 55, catch-triage PASS,
+  perf-budget 47 (61/94/304 unchanged), repo-integrity 7/7, npm 330/330.
+
+**Backups:** `backups/T87_2026-10-12/`. **Restart:** needed (coordinator). Not committed.

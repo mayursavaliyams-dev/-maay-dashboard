@@ -116,10 +116,14 @@ function engine(routes) {
       const j = src.indexOf('  peekChain(inst) {'); const b = src.slice(j, src.indexOf('\n  }', j));
       ok(j > 0 && /_chainCache/.test(b) && !/_fetchChain|_chain\(|await/.test(b), 'connector.peekChain reads _chainCache only and never fetches');
     }
-    const labelled = ['app.get("/api/options/analytics"', 'app.get("/api/options/gamma-blast"', 'app.get("/api/position"'].every((r) => {
+    const labelled = ['app.get("/api/options/analytics"', 'app.get("/api/options/gamma-blast"'].every((r) => {
       const k = s.indexOf(r); const b = s.slice(k, s.indexOf('\n});', k)); return k > 0 && /sensibull-last-close/.test(b);
     });
-    ok(labelled, 'the Sensibull consumers that remain say so in their output: source:\'sensibull-last-close\' (analytics, gamma-blast, SENSEX /api/position)');
+    ok(labelled, 'the Sensibull consumers that remain say so in their output: source:\'sensibull-last-close\' (analytics, gamma-blast)');
+    /* T87 (docs/228 T87): SENSEX /api/position is no longer a Sensibull consumer — it reads the Dhan chain via peekChain */
+    { const k = s.indexOf('app.get("/api/position"'); const b = s.slice(k, s.indexOf('\n});', k));
+      ok(k > 0 && /peekChain\('SENSEX'\)/.test(b) && /'dhan-chain'/.test(b) && !/getChainAroundATM|sensibull-last-close/.test(b),
+        'SENSEX /api/position prices from the Dhan chain the bot holds (peekChain), never Sensibull (T87)'); }
   }
   console.log(`\n${n} assertions passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
