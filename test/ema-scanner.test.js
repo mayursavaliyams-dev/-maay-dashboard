@@ -389,6 +389,8 @@ console.log('\nrollback');
     /* High-Low zones backtest (docs/222, 2026-10-10 night): reads the scanner's indicators (EMA21 + Supertrend for the
        docs/218 trail exit, as bt-phase4.js) — read only, never registers */
     'bt-highlow.js': 1,
+    /* T155 (2026-10-13): squeeze-breakout 60-day backtest uses the scanner's indicators for the Phase 4 trail exit, as bt-phase4.js — read only */
+    'bt-squeeze-60d.js': 2,
     /* T47 Phase 2 verify (2026-10-12): compares the scanner's live cards / candles against official 1-min — read only, never registers */
     [path.join('tools', 'phase2-verify-day.js')]: 14,   // + T78 (2026-10-12): --only ws-bars reads data/ema-scanner/ws-bars/<day>-1m.jsonl.gz (read only)
     /* T79 (2026-10-12): /api/feed/index-chains READS ws-bars peek().segmentCoverage() (per-segment WS option coverage); the
@@ -411,6 +413,9 @@ console.log('\nrollback');
     [path.join('test', 'ui-paper-books.test.js')]: 1,
     /* S1 T130 (2026-10-13): the paper risk gate suite checks that the scanner's paper book calls the gate — reads source only */
     [path.join('test', 'paper-gate.test.js')]: 1,
+    /* S1 T152 (2026-10-13, docs/247): the depth / OI / IV collector READS ws-bars peek() (routes + opts = what is already
+       streamed) to pick its scope, and writes its own <day>-oi-iv-1m.jsonl.gz next to the ws-bars files — never registers */
+    'collect-depth-oi-iv.js': 2,
     /* S2 T139/T141 (2026-10-12): the bars-chip page test names ema-scanner.html in its page list — read only (found failing
        at HEAD by S1 during T130, 2026-10-13) */
     [path.join('test', 'ui-bars-chip.test.js')]: 1 };

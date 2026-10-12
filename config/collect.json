@@ -1,0 +1,43 @@
+{
+  "_about": "T152 (docs/247): depth snapshots + per-contract 1-min OI + per-contract BSM IV, ONLY for the A8 liquid-25 stocks, the 5 indices and the option ladders the bot already streams for them. Read by collect-depth-oi-iv.js at feed creation (a change needs a restart). Every key is required; an unknown key is an error; a broken file leaves the collector OFF with the reason in GET /api/collect/status — the feed itself is never affected. Paper / data only: no order code, no broker call.",
+  "enabled": true,
+  "depth": {
+    "enabled": true,
+    "minIntervalMs": 1000,
+    "fullModeStocks": true,
+    "_note": "At most one stored book per instrument per minIntervalMs bucket of RECEIVE time: the LAST book of that bucket (the state at its end), skipped when identical to the last stored book. fullModeStocks: the 25 stocks are subscribed in Dhan FULL mode (RequestCode 21, packet 8 with 5 levels) instead of QUOTE (17). Option legs are FULL already; an index has no book."
+  },
+  "oi": {
+    "enabled": true,
+    "_note": "Option contracts only: OI open / close / packets per 1-min bucket of RECEIVE time (OI is a state, not a trade; Dhan's LTT is the last TRADE time, not the OI time)."
+  },
+  "iv": {
+    "enabled": true,
+    "r": 0.065,
+    "q": 0,
+    "maxSpotAgeSec": 30,
+    "minPrice": 0.5,
+    "volMin": 0.01,
+    "volMax": 5,
+    "tickSize": 0.05,
+    "minVegaTicks": 1,
+    "_note": "Black-Scholes-Merton IV of the LAST TRADE of each traded minute (exchange-time minute, the same minute ws-bars closes). r = 6.5 % a year, continuous: an ASSUMPTION (THE-ONE-DOCUMENT F3 — no observable rate); q = 0 by owner order. Spot = the underlying's newest tick at the moment the option traded; older than maxSpotAgeSec → failure staleSpot. Time to expiry = the contract's own expiry date at 15:30 IST (instrument-registry.js close rule) over 365 days. A failure is counted by reason and no IV is written — never invented. lowVega: one vol point moves the price by less than minVegaTicks × tickSize (deep ITM / OTM — the IV is not identifiable from a tick-rounded price)."
+  },
+  "scope": {
+    "indices": ["NIFTY", "BANKNIFTY", "FINNIFTY", "MIDCPNIFTY", "SENSEX"],
+    "stocks": ["RELIANCE", "HDFCBANK", "INFY", "SBIN", "BSE", "ICICIBANK", "DIXON", "BEL", "AXISBANK", "MARUTI", "ETERNAL", "BHARTIARTL", "HINDALCO", "INDIGO", "M&M", "TCS", "HAL", "LT", "TMPV", "BAJFINANCE", "MCX", "COFORGE", "ADANIPORTS", "BAJAJ-AUTO", "ADANIENT"],
+    "stocksFile": "bt-data/phase4/a8/liquid25.json",
+    "stocksSha256": "344391a53184fcc56dfe94f2aeb2199ba1fb0b8eb03248dcbd8291cc07478b60",
+    "_note": "stocks = the A8 list frozen 2026-10-11 23:26 (reports/a8-liquid25-list.md). When stocksFile exists its canonical sha256 must equal stocksSha256 and its list must equal this list, else the collector stays OFF. indices = the scanner's live.indices; option ladders = whatever ws-bars already streams for these names (index ladder NIFTY/BANKNIFTY/SENSEX ATM ±10, stock ladder ATM ±3) — nothing new is subscribed."
+  },
+  "minute": {
+    "graceMs": 2000,
+    "write": true,
+    "_note": "The minute job runs at every minute + graceMs (ws-bars seals a minute at + 1.5 s). OI + IV minutes go to <ws-bars dir>/<day>-oi-iv-1m.jsonl.gz (the ws-bars lock holder only), keyed by the same option keys as <day>-1m.jsonl.gz."
+  },
+  "limits": {
+    "maxDepthQueue": 100000,
+    "maxReady": 50000,
+    "_note": "Bounded memory: a full depth queue or a full minute-ready list DROPS and counts (drops.*); the feed never waits."
+  }
+}

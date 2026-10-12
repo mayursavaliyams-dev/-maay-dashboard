@@ -50,6 +50,9 @@ const MAX_PER_CONN = 5000, SUB_CHUNK = 100;
    volume: QUOTE mode (RequestCode 17, packet 4; indices answer with ticker packets). */
 const FNO = new Set(['NSE_FNO', 'BSE_FNO', 'MCX_COMM', 'NSE_CURRENCY', 'BSE_CURRENCY']);
 const modeOf = (seg) => (FNO.has(seg) ? 21 : 17);
+/* T152 (docs/247): a few named NON-F&O ids (the A8 liquid-25 stocks) may be put in FULL mode too, for their 5-level book.
+   An index (IDX_I) has no order book: Dhan answers it with ticker packets in every mode, so it is never forced. */
+const FULL_REFUSED_SEGS = new Set(['IDX_I']);
 const STALE_SOCKET_MS = () => Number(process.env.DHAN_WS_STALE_MS || 20000);
 const IDLE_CLOSE_MS = () => Number(process.env.DHAN_WS_IDLE_MS || 5 * 60e3);
 const AUTH_RETRY_MS = 5 * 60e3;
@@ -67,9 +70,11 @@ class DhanTickFeed extends EventEmitter {
     this.sent = new Set();            // keys subscribed on the current connection
     this.last = new Map();            // `${seg}:${id}` → quote
     this.seen = new Set();            // keys with a packet on the current connection
+    this.full = new Set();            // T152: non-F&O keys asked for in FULL mode (setFull)
+    this.sentMode = new Map();        // T152: key → RequestCode it was subscribed with on the current connection
     this.lastMsgAt = 0; this.lastWantAt = 0; this.openedAt = 0;
     this.retryTimer = null; this.attempt = 0; this.pausedUntil = 0; this.idleTimer = null;
-    this.stats = { connects: 0, closes: 0, packets: 0, served: 0, fellBack: 0, lastDisconnect: null, lastError: null, overLimit: 0, noDepth: 0, depthRejected: 0 };
+    this.stats = { connects: 0, closes: 0, packets: 0, served: 0, fellBack: 0, lastDisconnect: null, lastError: null, overLimit: 0, noDepth: 0, depthRejected: 0, fullRefused: 0, fullResubscribed: 0 };
   }
 
   _wsImpl() { if (!this.WS) this.WS = require('ws'); return this.WS; }
@@ -98,6 +103,30 @@ class DhanTickFeed extends EventEmitter {
     this._armIdle();
   }
 
+  /**
+   * T152 (docs/247): stream these non-F&O ids in FULL mode (packet 8: price, volume AND the 5-level book) instead of QUOTE.
+   * Only adds; never subscribes an id nobody wanted (want() still decides WHAT is streamed — this decides HOW).
+   * An id already subscribed in QUOTE mode on the open connection is re-sent once with RequestCode 21.
+   * IDX_I is refused (an index has no order book). → { added, resubscribed, refused }
+   */
+  setFull(seg, ids) {
+    seg = String(seg || '').toUpperCase();
+    const out = { added: 0, resubscribed: 0, refused: 0 };
+    if (!(seg in SEG_CODE) || FULL_REFUSED_SEGS.has(seg)) { out.refused = (ids || []).length; this.stats.fullRefused += out.refused; return out; }
+    if (FNO.has(seg)) return out;                                    // F&O is FULL already
+    const again = [];
+    for (const raw of ids || []) {
+      const id = Number(raw); if (!Number.isFinite(id)) continue;
+      const k = `${seg}:${id}`;
+      if (this.full.has(k)) continue;
+      this.full.add(k); out.added++;
+      if (this.open && this.sent.has(k) && this.sentMode.get(k) !== 21) again.push({ seg, id, k });
+    }
+    if (again.length) { this._subscribe(again); out.resubscribed = again.length; this.stats.fullResubscribed += again.length; }
+    return out;
+  }
+  _modeOf(x) { return FNO.has(x.seg) || this.full.has(x.k || `${x.seg}:${x.id}`) ? 21 : 17; }
+
   /** The quote for one id, in Dhan's REST quote shape — or null (ask REST instead). */
   quote(seg, id, t = this.now(), opts = {}) {
     const k = `${String(seg).toUpperCase()}:${Number(id)}`;
@@ -121,7 +150,7 @@ class DhanTickFeed extends EventEmitter {
         const o = { last_price: q.last_price, volume: q.volume, ohlc: { ...q.ohlc }, ltt: q.ltt, feedAt: q.at };
         if (q.oi !== undefined) o.oi = q.oi;
         if (q.atp > 0) o.atp = q.atp;
-        if (q.depth) o.depth = { buy: q.depth.buy.map((d) => ({ ...d })), sell: q.depth.sell.map((d) => ({ ...d })) };
+        if (q.depth && q.depthOk) o.depth = { buy: q.depth.buy.map((d) => ({ ...d })), sell: q.depth.sell.map((d) => ({ ...d })) };
         out[String(raw)] = o;
       } else need.push(raw);
       continue;
@@ -132,7 +161,7 @@ class DhanTickFeed extends EventEmitter {
 
   status(t = this.now()) {
     return { enabled: ENABLED(), live: this.live(t), open: this.open, wanted: this.wanted.size, subscribed: this.sent.size,
-             withData: this.seen.size, lastMsgAgeSec: this.lastMsgAt ? Math.round((t - this.lastMsgAt) / 100) / 10 : null,
+             withData: this.seen.size, fullForced: this.full.size, lastMsgAgeSec: this.lastMsgAt ? Math.round((t - this.lastMsgAt) / 100) / 10 : null,
              pausedUntil: this.pausedUntil > t ? new Date(this.pausedUntil).toISOString() : null, ...this.stats };
   }
 
@@ -145,7 +174,7 @@ class DhanTickFeed extends EventEmitter {
   }
 
   /* ── internals ── */
-  _reset() { this.open = false; this.connecting = false; this.ws = null; this.sent.clear(); this.seen.clear(); }
+  _reset() { this.open = false; this.connecting = false; this.ws = null; this.sent.clear(); this.seen.clear(); this.sentMode.clear(); }
 
   _armIdle() {
     clearTimeout(this.idleTimer);
@@ -214,12 +243,12 @@ class DhanTickFeed extends EventEmitter {
   _subscribe(list) {
     if (!this.ws || !this.open || !list.length) return;
     const byMode = new Map();
-    for (const x of list) { const md = modeOf(x.seg); if (!byMode.has(md)) byMode.set(md, []); byMode.get(md).push(x); }
+    for (const x of list) { const md = this._modeOf(x); if (!byMode.has(md)) byMode.set(md, []); byMode.get(md).push(x); }
     for (const [md, items] of byMode) for (let i = 0; i < items.length; i += SUB_CHUNK) {
       const part = items.slice(i, i + SUB_CHUNK);
       const msg = { RequestCode: md, InstrumentCount: part.length,
                     InstrumentList: part.map((x) => ({ ExchangeSegment: x.seg, SecurityId: String(x.id) })) };
-      try { this.ws.send(JSON.stringify(msg)); for (const x of part) this.sent.add(x.k || `${x.seg}:${x.id}`); }
+      try { this.ws.send(JSON.stringify(msg)); for (const x of part) { const k = x.k || `${x.seg}:${x.id}`; this.sent.add(k); this.sentMode.set(k, md); } }
       catch (e) { this.stats.lastError = `subscribe: ${e.message}`; }
     }
   }
@@ -249,7 +278,8 @@ class DhanTickFeed extends EventEmitter {
           q.ohlc = { open: f32(b, 34), close: q.prevClose ?? f32(b, 38), high: f32(b, 42), low: f32(b, 46) };
           price = true;
         } else if (code === 8 && len >= 62) {
-          q.last_price = f32(b, 8); q.ltt = b.readUInt32LE(14); q.volume = b.readUInt32LE(22); q.oi = b.readUInt32LE(34);
+          q.last_price = f32(b, 8); q.ltt = b.readUInt32LE(14); q.volume = b.readUInt32LE(22);
+          if (FNO.has(seg)) q.oi = b.readUInt32LE(34);            // T152: a stock in FULL mode has no OI — never stored as 0
           q.atp = f32(b, 18);
           q.ohlc = { open: f32(b, 46), close: q.prevClose ?? f32(b, 50), high: f32(b, 54), low: f32(b, 58) };
           q.depth = null; q.depthOk = false;
@@ -292,6 +322,9 @@ function shared(opts = {}) {
     _feed = new DhanTickFeed(opts);
     /* T85 (docs/243): the raw tick archive taps this one feed — every price packet, buffered, off the live path */
     try { require('./tick-archive').attach(_feed); } catch (e) { console.warn(`[dhan-tick-feed] tick archive not attached: ${e.message}`); }
+    /* T152 (docs/247): depth snapshots + per-contract OI / IV minutes for the A8 liquid-25 + 5 indices — chained on feed.tap,
+       queue-only, never throws into the packet loop; config/collect.json enabled:false leaves the feed exactly as before */
+    try { require('./collect-depth-oi-iv').attach(_feed); } catch (e) { console.warn(`[dhan-tick-feed] depth/OI/IV collector not attached: ${e.message}`); }
   } else if (opts.tokenProvider && !_feed.tokenProvider) _feed.tokenProvider = opts.tokenProvider;
   return _feed;
 }

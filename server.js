@@ -15373,6 +15373,9 @@ try { require('./paper-books.mount.js').mount(app, { gate: _paperGate }); consol
 /* >>> tick-archive mount (T85 docs/243) — raw Dhan ticks to data/ticks/<day>, read-only status route, no order code >>> */
 try { require('./tick-archive').mount(app); console.log('[tick-archive] mounted — /api/ticks/status'); } catch (e) { console.warn('[tick-archive] mount failed:', e.message); }
 /* <<< tick-archive mount <<< */
+/* >>> collect mount (T152 docs/247) — depth / per-contract OI / BSM IV (ESTIMATED) for A8 25 + indices, read-only >>> */
+try { require('./collect-depth-oi-iv').mount(app); console.log('[collect] mounted — /api/collect/status, /api/collect/series'); } catch (e) { console.warn('[collect] mount failed:', e.message); }
+/* <<< collect mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
 catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:', e.message); }

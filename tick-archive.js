@@ -118,8 +118,13 @@ const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e)
 class TickArchive {
   constructor({ dir = defaultDir(), now, flushMs = 4000, maxQueue = 300000, maxPendingBytes = 32 * 1024 * 1024,
                 manifestEveryMs = 60e3, diskEveryMs = 5 * 60e3, minFreeGb = 20, hardFloorGb = 2, dedupe,
-                diskFree, notify, lock = true, timer = true, level = 6, log, drainMs = 10e3 } = {}) {
+                diskFree, notify, lock = true, timer = true, level = 6, log, drainMs = 10e3,
+                prefix = '', manifestName = 'manifest.json', rowFormat = null } = {}) {
     this.dir = dir;
+    /* T152 (docs/247): a second stream family in the same day folder (depth-<SEG>-<HH>.jsonl.gz + depth-manifest.json) */
+    this.prefix = prefix;
+    this.manifestName = manifestName;
+    this.rowFormat = rowFormat;
     this.now = now || (() => Date.now());
     this.flushMs = Math.min(5000, Math.max(50, flushMs));          // "flushed every ≤ 5 s"
     this.maxQueue = maxQueue;
@@ -316,7 +321,7 @@ class TickArchive {
     this.day = day;
     this.ids = new Map();
     this.last = new Map();
-    const f = path.join(this.dir, day, 'manifest.json');
+    const f = path.join(this.dir, day, this.manifestName);
     let old = null;
     try { old = readJsonSync(f, { fallback: null }); }
     catch (e) {
@@ -344,8 +349,8 @@ class TickArchive {
     if (have && !have.closing) return have;
     const ddir = path.join(this.dir, day);
     try { fs.mkdirSync(ddir, { recursive: true }); } catch (e) { this._err('mkdir day', e); return null; }
-    let name = `${seg}-${hh}.jsonl.gz`, part = 1;
-    while (fs.existsSync(path.join(ddir, name))) { part++; name = `${seg}-${hh}-p${part}.jsonl.gz`; }
+    let name = `${this.prefix}${seg}-${hh}.jsonl.gz`, part = 1;
+    while (fs.existsSync(path.join(ddir, name))) { part++; name = `${this.prefix}${seg}-${hh}-p${part}.jsonl.gz`; }
     const file = path.join(ddir, name);
     let out, gz;
     try {
@@ -403,7 +408,7 @@ class TickArchive {
     const dropsTotal = (m.dropsBefore || 0) + Object.values(drops).reduce((a, b) => a + b, 0);
     return { ...m, counterBase: undefined, drops, dropsTotal, notWriter: this.c.notWriter - (base.notWriter || 0),
              instruments: { count, bySeg }, ids, updatedAt: new Date(this.now()).toISOString(),
-             rowFormat: '{t exchange ms, r receive ms, id, ltp, ltq?, vol?, oi?, bid?, ask?} — absent = unknown, never 0' };
+             rowFormat: this.rowFormat || '{t exchange ms, r receive ms, id, ltp, ltq?, vol?, oi?, bid?, ask?} — absent = unknown, never 0' };
   }
 
   async _writeManifest(force) {
@@ -412,7 +417,7 @@ class TickArchive {
     this._manifestAt = this.now();
     try {
       const body = JSON.stringify(this._manifestBody(), null, 1);
-      const f = path.join(this.dir, this.m.day, 'manifest.json');
+      const f = path.join(this.dir, this.m.day, this.manifestName);
       await fs.promises.mkdir(path.dirname(f), { recursive: true });
       const tmp = `${f}.${process.pid}.tmp`;
       await fs.promises.writeFile(tmp, body);
