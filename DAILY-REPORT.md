@@ -41,6 +41,55 @@
 **5. જોખમ:** token 10:27 એ પૂરો થાય છે (bot 07:27 પછી નવો બનાવશે). Alerts મોટે ભાગે ઘોંઘાટ છે. Repo public છે.
 
 
+## 2026-10-12 (સોમવાર) — 16:30 રિપોર્ટ (17:10 એ લખ્યો)
+
+### 1. ટૂંકો સાર
+- આજે પહેલો market day autopilot સાથે. Paper only, કોઈ order નહીં.
+- Token સવારે 07:27 એ bot એ પોતે બદલ્યો ✅ (નવો 90d05af0).
+- Feed માં બજારના સમયે 96 outage દેખાયા. ખરું કારણ મળ્યું અને સુધાર્યું (T68, 16:18 restart થી live).
+- Alerts હજુ પૈસા ગુમાવે છે (PF 0.53). Stock ની મોટી ચાલ મોકલાયેલા alerts એ વહેલી પકડી નથી.
+
+### 2. TASKS
+| સ્થિતિ | કામ |
+|---|---|
+| આજે DONE (S1) | T13, T15, T47, T58 API, T66, T67, T68, T70–T76, T14 |
+| DONE (S2) | T49–T55, T58–T60, T100–T104 commit; T105–T118 commit 9f6eac5b |
+| નવા TODO (S1) | T77 ema-cross repaint, T78 sampled candles label, T79 SENSEX 1m gaps, T80 dup ids, T40 ધીમા routes, T43/T44 (S2 રાહ જુએ છે) |
+
+### 3. બજાર / paper પરિણામ (આજે + 09-10)
+| માપ | આંકડો |
+|---|---|
+| Trade alerts (2 દિવસ) | 3,219 · +40% 11.1% · SL 15.2% · 2X 2.4% · 5X 0 |
+| PF ખર્ચ પછી | **0.53** (−₹21.7 લાખ) · random 0.40 · આજે એકલો દિવસ 0.92 (બજાર PUT બાજુ ગયું) |
+| 2X થયેલા options | 251 · વહેલા પકડાયા 28.7% (random ~12.3%) · stock 5.0% < random 13.8% |
+| P2 cap (30/દિવસ) | આજે 19 alerts, cap લાગ્યો નહીં |
+| Paper trades (strangle/condor) | VRP અનુકૂળ નહીં → condors SKIP |
+
+### 4. Phase gates
+| વસ્તુ | નિર્ણય |
+|---|---|
+| Phase 4 BUY families, A8, A12 | એક પણ પાસ નહીં · Phase 5 WAIT |
+| Phase 2 verify (10-12) | **FAIL**: EMA scanner repaint 0/2,216 ✅, પણ ema-cross 25/124 બદલાયા (alert બંધ જ છે), live candles નમૂનાથી બને છે |
+| INFO_ONLY | volBurst, lottery, heavyWriting, નવા §8 #6/#8 |
+
+### 5. Test અને perf-debt
+| વસ્તુ | આંકડો |
+|---|---|
+| npm test | 313 / 314 · fail: testing-rule (S2 ના 2 suites માં @test: નિશાન નથી) |
+| Perf-debt | 63 / 110 / 321 → **62 / 95 / 307** |
+
+### 6. AI ખર્ચ
+AI ખર્ચ: આજે ₹0 · મહિને ₹0 / ₹4,500 (0%) · key: Claude configured, AI બંધ
+
+### 7. તમારા જવાબની રાહ (APPROVALS)
+A2, A4, A5, A6 (repo public — push બંધ), A7 (AmiBroker key), A13, A14, A15, **A16 (Telegram news source — નીચે)**
+
+### 8. આગળ
+- 21:00: report + push gate (repo public હોય તો push નહીં).
+- 22:30: nightly plan.
+- કાલે 08:15 token, 08:30 pre-market; બજાર ખૂલે ત્યારે T68 નો સુધારો feed outage ઘટાડે છે કે નહીં તે માપીશ.
+- S2: 14 કામ committed (9f6eac5b); T56/T57 મારા T43/T44 ની રાહ જુએ છે.
+
 ## 2026-10-11 (રવિવાર) — 21:10 રિપોર્ટ
 
 ### 1. ટૂંકો સાર
