@@ -324,7 +324,7 @@
       } },
     { id: 'alerts', col: 'sig', t: 'Alerts engine', page: '/alerts.html', pages: ['/notifications.html'], doc: '200-ALERTS-ENGINE.md',
       f: ['alerts-engine.js', 'alerts-engine.mount.js', 'alerts-prob.js', 'config/alerts.json'],
-      d: 'Rule-based alerts with a measured probability table; results go to the inbox only (no Telegram). Phase 4: enabled_families = [] → info only.',
+      d: 'Rule-based alerts with a measured probability table; results go to the bot inbox only. Phase 4: enabled_families = [] → info only.',
       probe: ['/api/alerts-engine/status', '/api/alerts-engine/settings'],
       st: function (J) {
         var j = J('/api/alerts-engine/status'); var s = j.stats || {};

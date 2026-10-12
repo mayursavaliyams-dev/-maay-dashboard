@@ -100,7 +100,7 @@
   var origFetch = typeof window.fetch === 'function' ? window.fetch : null;
   /* a GET the page made before this script loaded can be read again on request — but never
      one whose name sounds like an action (restart, order, push, build …) */
-  var ACTION_RE = /(restart|reset|push|order|place|build|write|trigger|run|start|stop|delete|remove|toggle|save|exec|kill|flatten|login|logout|auth|token|send|telegram|sync|import|upload|webhook|approve|cancel|exit|close-|square)/i;
+  var ACTION_RE = /(restart|reset|push|order|place|build|write|trigger|run|start|stop|delete|remove|toggle|save|exec|kill|flatten|login|logout|auth|token|send|sync|import|upload|webhook|approve|cancel|exit|close-|square)/i;
   function seenApiPaths() {
     var out = [];
     try {

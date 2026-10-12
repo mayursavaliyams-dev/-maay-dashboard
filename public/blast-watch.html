@@ -38,7 +38,7 @@
 <body >
 <main data-fit-phone>
   <h1>Blast Watch</h1>
-  <div class="sub">The 2940 contracts, every minute: a premium that at least doubled in 15 minutes is listed with a 1–10 score, + / − and CALL / PUT / WAIT; Telegram at 7+, and at 3x / 5x of the day's first price. Every minute is also recorded, to learn at which hour the big moves come. Measured (Big Multiplier): 63% of all 5x came in the last 5 sessions before a stock expiry. Alert only — no orders.</div>
+  <div class="sub">The 2940 contracts, every minute: a premium that at least doubled in 15 minutes is listed with a 1–10 score, + / − and CALL / PUT / WAIT; an alert (listed on this page) at 7+, and at 3x / 5x of the day's first price. Every minute is also recorded, to learn at which hour the big moves come. Measured (Big Multiplier): 63% of all 5x came in the last 5 sessions before a stock expiry. Alert only — no orders.</div>
   <div class="cards" id="cards"><div class="card"><span>loading…</span></div></div>
 
   <h2>Blasting now (premium ×2 or more in 15 min)</h2>
@@ -71,7 +71,7 @@
       ['Contracts watched', n0(s.contractsWatched), 'from Watchlist 2940', ''],
       ['Minutes recorded today', n0(s.minutesRecorded), `${(s.bytesToday / 1e6).toFixed(1)} MB · last ${tm(s.lastAt)}`, ''],
       ['Blasting now', n0(j.blasts.length), `${j.blasts.filter((x) => x.score >= j.alertAt).length} at ${j.alertAt}+`, j.blasts.some((x) => x.score >= j.alertAt) ? 'hot' : ''],
-      ['Alerts today', n0(j.alerts.length), s.lastError ? esc(s.lastError) : 'Telegram', s.lastError ? 'bad' : ''],
+      ['Alerts today', n0(j.alerts.length), s.lastError ? esc(s.lastError) : 'listed below', s.lastError ? 'bad' : ''],
     ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
     $('rule').textContent = j.rule;
     $('bt').tBodies[0].innerHTML = j.blasts.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td class="${x.side}">${x.side}</td><td class="${x.sign === '+' ? 'up' : 'dn'}"><b>${esc(x.sign)}</b></td><td><span class="sc ${x.score >= 7 ? 's-hi' : x.score <= 4 ? 's-lo' : 's-mid'}">${x.score}</span></td><td>${n2(x.ltp)}</td><td>+${x.jumpPct}</td><td>${x.fromOpen == null ? '—' : x.fromOpen + 'x'}</td><td>${x.volX == null ? '—' : x.volX + '×'}</td><td class="${x.stockMovePct > 0 ? 'up' : x.stockMovePct < 0 ? 'dn' : ''}">${x.stockMovePct == null ? '—' : x.stockMovePct}</td><td>${x.oiUp == null ? '—' : x.oiUp ? 'yes' : 'no'}</td><td>${x.spreadPct == null ? '—' : x.spreadPct}</td><td class="why">${esc(x.why)}</td></tr>`).join('') || `<tr><td colspan="12" class="mut">${s.market ? 'no contract has doubled in the last 15 minutes' : 'market closed — the watch runs 09:15–15:30 on trading days'}</td></tr>`;

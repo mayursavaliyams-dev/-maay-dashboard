@@ -2091,3 +2091,48 @@ T118 rules add no `overflow auto/scroll` and no `max-height`, and that the recor
 
 **Rollback.** Copy `backups/t118-width_2026-10-12/alerts.html` back to `public/` and delete `test/ui-width.test.js`.
 Static file, no restart. Nothing committed.
+
+## T119 Telegram removed from UI
+
+**Owner decision.** 14-Sep-2026, re-confirmed 2026-10-12 ("A16 = no"): Telegram is removed from the whole
+program. S1 removes it from config and fetchers (T81); S2 removes it from every page (this task).
+
+**Before.** `grep -rni telegram public` = 20 hits in 9 files: news-speed.html (sub text, the "Your public
+Telegram channels" card with a t.me channel list + Save button that POSTed /api/fast-news/channels, the
+"N Telegram · M pasted" split), orb-scanner.html (a Telegram column in the stock-alert and writer-trap tables,
+"Telegram: on/off" in the health bar), master-task.html (two live checks reading `/api/orb-scanner/health`
+.telegram and the channel list), blast-watch.html (sub text, "Telegram" under Alerts today), news-panel.html
+(a label mapper that matched the word), js/export.js (the word in the action-name filter), js/system-map.js
+("no Telegram" in a node description), ema-scanner.html and js/gb2-alert.js (comments only).
+
+**After.** 0 hits outside comments (test/ui-no-telegram.test.js). Per page:
+
+| Page | Change |
+|---|---|
+| news-speed.html | Channel card, its Save handler and the channel POST removed. Section 0 = paste only. Every "who was first" number is re-made in the page from pasted rows only (kind 'tip', source not the removed channel): items, You first / Bot first / Never, median lead, the by-source table, the latest list. The "From" dropdown drops that option. Chain / speed / sources / origin rows that name the channel are hidden. A backend error that names it shows "[removed channel]" instead. |
+| orb-scanner.html | Telegram column dropped from both alert tables (colspans 17→16, 15→14); "Telegram: on/off" dropped from the health bar. |
+| master-task.html | The two Telegram live checks deleted. Tasks from master-task.js whose check the page no longer runs, or open tasks about the channel, are hidden; other task text has the phrase cut (e.g. "AMI × Bot, Telegram at 8+" → "AMI × Bot"). |
+| blast-watch.html | Sub text says "an alert (listed on this page) at 7+"; card subline "listed below". |
+| news-panel.html | Label mapper keeps its behaviour (key 'your-source', or any name naming the channel → "Pasted by you"), comment shortened. |
+| js/export.js, js/system-map.js | Word removed from the action filter ('send' still covers it) and from the node text. |
+
+**Backend fields still telegram-named (for S1, ignored by the UI):** `/api/orb-scanner/health` .telegram
+{enabled, tokenSet, chatSet, sent, failed}; orb-scanner alert rows .telegram (stockAlerts[], writerTraps[]);
+`/api/news-speed` .fast.telegram (REMOVED marker), .fast.leads.telegramPosts, .fast.channels, chain row
+key 'telegram', fast-news FROM_LIST still lists "Telegram", rows kind 'telegram'; master-task.js tasks
+'telegram', 'tg-channels', 'news-tg' and the phrase in 'exp-week' / 'd-ami'.
+
+**Found while testing.** At 2026-10-12 17:03 the LIVE `/api/news-speed` answers `{ok:false, error:"(cfg(...).telegram || []).map is not a function"}`:
+S1's edited config/fast-news.json is read by the not-yet-restarted old fast-news.js. The page now shows that
+as a red "news-speed backend error" line; it clears when S1 restarts with the new code. perf-budget also
+fails right now on S1's in-flight fast-news.js (writes 62 → 61, baseline must be lowered by S1 in its commit);
+it is not touched by this task (public/ has no writeFileSync).
+
+**Tests.** New test/ui-no-telegram.test.js (8 checks: stripper control cases + 67 pages / 37 scripts clean).
+All 36 test/ui-*.test.js pass; testing-rule passes. Headless Edge at 1366 and 390 on news-speed, orb-scanner,
+master-task, blast-watch, news-panel, ema-scanner, system-map, gamma-blast: no page error, body text has no
+"Telegram" (only console error = favicon 404). news-speed was also rendered with a mocked payload full of
+channel rows: KPIs, by-source, From list and latest list show only pasted items. No inner scrollbars added.
+
+**Rollback.** Copy `backups/t119-telegram_2026-10-12/*.html` to `public/` and `backups/t119-telegram_2026-10-12/js/*.js`
+to `public/js/`; delete `test/ui-no-telegram.test.js`. Static files, no restart.

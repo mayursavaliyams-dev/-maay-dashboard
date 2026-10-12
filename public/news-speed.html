@@ -42,7 +42,7 @@
   <div class="top">
     <div>
       <h1>News Speed</h1>
-      <div class="sub">Where a news item starts, where it travels, and how late this bot sees it. Every number is measured: the source's own publish time against the moment the bot first saw the item. Paid terminals and X are not read; your own Telegram channels and anything you paste (section 0) are compared with the bot.</div>
+      <div class="sub">Where a news item starts, where it travels, and how late this bot sees it. Every number is measured: the source's own publish time against the moment the bot first saw the item. Paid terminals and X are not read; anything you paste (section 0) is compared with the bot.</div>
     </div>
     <div><select id="day"></select> <button id="refresh">Refresh</button></div>
   </div>
@@ -54,12 +54,6 @@
       <textarea id="tipText" rows="4" placeholder="Paste one news item here, e.g. &quot;HAL bags Rs 2,000 cr order from MoD&quot;"></textarea>
       <div class="row"><label>From <select id="tipFrom"></select></label><label>Got it at (IST) <input type="time" id="tipAt"></label>
         <label>Stocks (optional) <input type="text" id="tipSyms" placeholder="HAL, BEL" style="width:140px"></label><button id="tipSave">Save</button> <span id="tipMsg" class="muted"></span></div>
-    </div>
-    <div class="card">
-      <b>Your public Telegram channels</b> <span class="muted">— read every 60 s from t.me/s/&lt;name&gt;, no login</span>
-      <textarea id="tgList" rows="3" placeholder="one channel per line: name, @name or t.me/name"></textarea>
-      <div class="row"><button id="tgSave">Save channels</button> <span id="tgMsg" class="muted"></span></div>
-      <div id="tgStat" style="margin-top:6px;font-size:.82rem"></div>
     </div>
   </div>
   <div class="kpis" id="fk" style="margin-top:10px"></div>
@@ -105,32 +99,44 @@
   async function load() {
     const day = $('day').value || ist();
     let j; try { j = await (await fetch('/api/news-speed?day=' + day, { cache: 'no-store' })).json(); } catch (e) { $('chain').innerHTML = '<tr><td colspan="6">load failed</td></tr>'; return; }
-    if (!j.ok) { $('chain').innerHTML = `<tr><td colspan="6">${esc(j.error)}</td></tr>`; return; }
+    if (!j.ok) { $('chain').innerHTML = `<tr><td colspan="6" class="dn">news-speed backend error: ${esc(String(j.error || '').replace(GONE, '[removed channel]'))}</td></tr>`; return; }
     if (!$('day').options.length) { const ds = []; for (let k = 0; k < 10; k++) ds.push(new Date(Date.now() + 5.5 * 3600e3 - k * 86400e3).toISOString().slice(0, 10)); $('day').innerHTML = ds.map((d) => `<option>${d}</option>`).join(''); }
-    $('chain').innerHTML = j.chain.map((c) => `<tr><td>${stg(c.stage)}</td><td><b>${esc(c.name)}</b></td><td class="muted">${esc(c.site)}</td><td>${esc(c.what)}</td><td class="muted">${esc(c.rule)}</td><td class="${/^YES|^ADDED/.test(c.inBot) ? 'up' : /^PARTLY/.test(c.inBot) ? 'warn' : 'dn'}">${esc(c.inBot)}</td></tr>`).join('');
+    $('chain').innerHTML = j.chain.filter((c) => !gone(c.name, c.site, c.what, c.key)).map((c) => `<tr><td>${stg(c.stage)}</td><td><b>${esc(c.name)}</b></td><td class="muted">${esc(c.site)}</td><td>${esc(c.what)}</td><td class="muted">${esc(c.rule)}</td><td class="${/^YES|^ADDED/.test(c.inBot) ? 'up' : /^PARTLY/.test(c.inBot) ? 'warn' : 'dn'}">${esc(c.inBot)}</td></tr>`).join('');
     $('spday').textContent = '· ' + j.day;
-    $('speed').innerHTML = j.speed.map((r) => `<tr><td>${stg(r.stage)}</td><td><b>${esc(r.source)}</b></td><td class="n">${r.n}</td><td class="n ${r.bad ? 'warn' : ''}">${r.bad}</td><td class="n">${fmtLag(r.p10, r.unit)}</td><td class="n"><b>${fmtLag(r.p50, r.unit)}</b></td><td class="n">${fmtLag(r.p90, r.unit)}</td><td class="muted">${esc(r.note)}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">nothing recorded for this day</td></tr>';
-    $('src').innerHTML = (j.sources || []).map((s) => `<tr><td><b>${esc(s.name)}</b><div class="muted">${esc(s.carries)}</div></td><td>${stg(s.stage)}</td><td class="n">${s.gapSec} s</td><td>${hm(s.at)}</td><td class="n">${s.items ?? '—'}</td><td class="n">${s.kept ?? '—'}</td><td class="${s.ok ? 'up' : s.ok === false ? 'dn' : 'muted'}">${s.ok ? 'ok' : s.ok === false ? esc(s.error) : 'not read yet'}</td></tr>`).join('');
+    $('speed').innerHTML = j.speed.filter((r) => !gone(r.source, r.note)).map((r) => `<tr><td>${stg(r.stage)}</td><td><b>${esc(r.source)}</b></td><td class="n">${r.n}</td><td class="n ${r.bad ? 'warn' : ''}">${r.bad}</td><td class="n">${fmtLag(r.p10, r.unit)}</td><td class="n"><b>${fmtLag(r.p50, r.unit)}</b></td><td class="n">${fmtLag(r.p90, r.unit)}</td><td class="muted">${esc(r.note)}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">nothing recorded for this day</td></tr>';
+    $('src').innerHTML = (j.sources || []).filter((x) => !gone(x.name, x.carries)).map((s) => `<tr><td><b>${esc(s.name)}</b><div class="muted">${esc(s.carries)}</div></td><td>${stg(s.stage)}</td><td class="n">${s.gapSec} s</td><td>${hm(s.at)}</td><td class="n">${s.items ?? '—'}</td><td class="n">${s.kept ?? '—'}</td><td class="${s.ok ? 'up' : s.ok === false ? 'dn' : 'muted'}">${s.ok ? 'ok' : s.ok === false ? esc(s.error) : 'not read yet'}</td></tr>`).join('');
     const t = j.trail;
     $('tk').innerHTML = [['F&O filings', t.filings], ['Reached a newspaper', t.withMedia], ['Newspaper first (scoop / earlier story)', t.mediaBefore], ['Newspaper after filing — median', t.gapMin.p50 == null ? '—' : t.gapMin.p50 + ' min']].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
     $('trail').innerHTML = t.rows.map((r) => `<tr><td><b>${esc(r.symbol)}</b></td><td>${esc(r.subject)}</td><td>${esc(r.filingHm)}</td><td>${esc(r.weSawAt || '—')} <span class="muted">(+${r.weSawSec ?? '—'} s)</span></td><td>${r.media ? esc(r.media.source) + ' ' + esc(r.media.at) : '<span class="muted">none</span>'}</td><td class="n ${r.media && r.media.gapMin < 0 ? 'warn' : ''}">${r.media ? (r.media.gapMin > 0 ? '+' : '') + r.media.gapMin + ' min' : '—'}</td><td>${r.media ? `<a href="${esc(r.media.url)}" target="_blank">${esc(r.media.title)}</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">no F&O filing logged this day</td></tr>';
-    $('orig').innerHTML = (j.originToday || []).map((o) => `<tr><td>${hm(o.seenAt)}</td><td>${esc(o.sourceName)}</td><td>${o.link ? `<a href="${esc(o.link)}" target="_blank">${esc(o.title)}</a>` : esc(o.title)}</td><td>${hm(o.publishedAt)}</td><td class="n">${o.firstRead ? '<span class="muted">first read</span>' : fmtLag(o.lagSec, 'sec')}</td><td>${esc((o.moves || []).join(', '))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">no item from a watched company yet today</td></tr>';
+    $('orig').innerHTML = (j.originToday || []).filter((o) => !gone(o.sourceName)).map((o) => `<tr><td>${hm(o.seenAt)}</td><td>${esc(o.sourceName)}</td><td>${o.link ? `<a href="${esc(o.link)}" target="_blank">${esc(o.title)}</a>` : esc(o.title)}</td><td>${hm(o.publishedAt)}</td><td class="n">${o.firstRead ? '<span class="muted">first read</span>' : fmtLag(o.lagSec, 'sec')}</td><td>${esc((o.moves || []).join(', '))}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">no item from a watched company yet today</td></tr>';
     renderFast(j.fast);
     const rd = $('rday'), cur = rd.value; rd.innerHTML = (j.reportDays || []).map((d) => `<option>${d}</option>`).join('') || '<option value="">no report yet</option>'; if ([...rd.options].some((o) => o.value === cur)) rd.value = cur;
     loadReport();
   }
   const leadTxt = (x) => x == null ? '' : `<b class="${x > 0 ? 'up' : 'dn'}">${x > 0 ? '+' : ''}${x} min</b>`;
-  let tgFilled = false;
+  /* Telegram removed (owner 2026-09-14, re-confirmed 2026-10-12): only items the owner pastes (kind 'tip') are
+     shown; channel rows the backend may still send are ignored, and every count below is re-made from the
+     pasted rows only (L.rows is capped at 400 by the backend). */
+  const GONE = /tele\s?gram|t\.me\//i;
+  const gone = (...v) => GONE.test(v.map((x) => String(x == null ? '' : x)).join(' '));
+  const pastedRow = (r) => r && r.kind === 'tip' && !gone(r.source);
+  const median = (a) => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : Math.round((b[m - 1] + b[m]) / 2); };
   function renderFast(f) {
     if (!f) { $('fk').innerHTML = '<div class="card muted">fast-news not loaded</div>'; return; }
-    if (!$('tipFrom').options.length) $('tipFrom').innerHTML = f.from.map((x) => `<option>${esc(x)}</option>`).join('');
-    if (!tgFilled && document.activeElement !== $('tgList')) { $('tgList').value = f.channels.map((c) => c.name).join('\n'); tgFilled = true; }
-    $('tgStat').innerHTML = f.channels.map((c) => `<div><a href="${esc(c.link)}" target="_blank">@${esc(c.name)}</a> — <span class="${c.ok ? 'up' : c.ok === false ? 'dn' : 'muted'}">${c.ok ? 'ok · ' + (c.posts ?? 0) + ' posts on page · read ' + hm(c.at) : c.ok === false ? esc(c.error) : 'not read yet'}</span></div>`).join('') || '<span class="muted">no channel listed yet</span>';
-    const L = f.leads;
-    $('fk').innerHTML = [['Your items with a stock', L.items + ` <small class="muted">(${L.telegramPosts} Telegram · ${L.pasted} pasted)</small>`], ['You first', `<span class="up">${L.youFirst}</span>` + (L.youFirstMedianMin != null ? ` <small class="muted">median ${L.youFirstMedianMin} min earlier</small>` : '')], ['Bot first', `<span class="v-BOT">${L.botFirst}</span>`], ['Bot never got it', `<span class="dn">${L.never}</span>`]].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
-    $('fsrc').innerHTML = L.bySource.map((b) => `<tr><td><b>${esc(b.source)}</b></td><td class="n">${b.n}</td><td class="n up">${b.youFirst}</td><td class="n">${b.botFirst}</td><td class="n dn">${b.never}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nothing yet — paste an item or list a channel</td></tr>';
+    if (!$('tipFrom').options.length) $('tipFrom').innerHTML = (f.from || []).filter((x) => !gone(x)).map((x) => `<option>${esc(x)}</option>`).join('');
+    const L0 = f.leads, rows = (L0.rows || []).filter(pastedRow);
+    const verdictOf = (r) => r.verdict === 'YOU FIRST' ? 'you' : r.verdict === 'BOT NEVER GOT IT' ? 'never' : 'bot';
+    const bySrc = {};
+    for (const r of rows) { const b = bySrc[r.source] || (bySrc[r.source] = { source: r.source, n: 0, youFirst: 0, botFirst: 0, never: 0 }); b.n++; const v = verdictOf(r); if (v === 'you') b.youFirst++; else if (v === 'never') b.never++; else b.botFirst++; }
+    const first = rows.filter((r) => verdictOf(r) === 'you');
+    const leads = first.map((r) => Math.min(...[r.filing && r.filing.leadMin, r.media && r.media.leadMin].filter((x) => typeof x === 'number'))).filter(Number.isFinite);
+    const L = { pasted: L0.pasted || 0, youFirst: first.length, never: rows.filter((r) => verdictOf(r) === 'never').length, youFirstMedianMin: median(leads),
+      bySource: Object.values(bySrc).sort((a, b) => b.n - a.n), rows };
+    L.botFirst = rows.length - L.youFirst - L.never;
+    $('fk').innerHTML = [['Your pasted items', L.pasted + ` <small class="muted">(${rows.length} stock checks)</small>`], ['You first', `<span class="up">${L.youFirst}</span>` + (L.youFirstMedianMin != null ? ` <small class="muted">median ${L.youFirstMedianMin} min earlier</small>` : '')], ['Bot first', `<span class="v-BOT">${L.botFirst}</span>`], ['Bot never got it', `<span class="dn">${L.never}</span>`]].map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+    $('fsrc').innerHTML = L.bySource.map((b) => `<tr><td><b>${esc(b.source)}</b></td><td class="n">${b.n}</td><td class="n up">${b.youFirst}</td><td class="n">${b.botFirst}</td><td class="n dn">${b.never}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nothing yet — paste an item</td></tr>';
     $('lead').innerHTML = L.rows.map((r) => `<tr><td>${esc(r.hm)}</td><td>${esc(r.source)}</td><td><b>${esc(r.symbol)}</b></td><td>${r.link ? `<a href="${esc(r.link)}" target="_blank">${esc(r.text)}</a>` : esc(r.text)}</td><td>${r.filing ? `${esc(r.filing.at)} ${leadTxt(r.filing.leadMin)}<div class="muted">${esc(r.filing.subject)}</div>` : '<span class="muted">none</span>'}</td><td>${r.media ? `${esc(r.media.at)} ${leadTxt(r.media.leadMin)}<div class="muted">${esc(r.media.source)} — <a href="${esc(r.media.url)}" target="_blank">${esc(r.media.title)}</a></div>` : '<span class="muted">none</span>'}</td><td class="v-${r.verdict.split(' ')[0] === 'BOT' && /NEVER/.test(r.verdict) ? 'NEVER' : r.verdict.split(' ')[0]}">${esc(r.verdict)}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">no item with a stock name yet for this day</td></tr>';
-    $('flat').innerHTML = f.latest.map((r) => `<tr><td>${hm(r.postedAt)}</td><td>${hm(r.seenAt)}</td><td>${esc(r.source)}</td><td><b>${esc((r.stocks || []).join(', '))}</b></td><td>${r.link ? `<a href="${esc(r.link)}" target="_blank">${esc(String(r.text).slice(0, 260))}</a>` : esc(String(r.text).slice(0, 260))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nothing yet today</td></tr>';
+    $('flat').innerHTML = (f.latest || []).filter(pastedRow).map((r) => `<tr><td>${hm(r.postedAt)}</td><td>${hm(r.seenAt)}</td><td>${esc(r.source)}</td><td><b>${esc((r.stocks || []).join(', '))}</b></td><td>${r.link ? `<a href="${esc(r.link)}" target="_blank">${esc(String(r.text).slice(0, 260))}</a>` : esc(String(r.text).slice(0, 260))}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">nothing yet today</td></tr>';
   }
   const nowHm = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(11, 16);
   $('tipAt').value = nowHm();
@@ -142,14 +148,6 @@
       $('tipMsg').innerHTML = `<span class="up">saved</span> · stocks: <b>${esc(j.row.stocks.join(', ') || 'none found — add them in Stocks')}</b>`;
       $('tipText').value = ''; $('tipSyms').value = ''; $('tipAt').value = nowHm(); load();
     } catch (e) { $('tipMsg').textContent = 'failed: ' + e.message; }
-  };
-  $('tgSave').onclick = async () => {
-    $('tgMsg').textContent = '…';
-    try {
-      const j = await (await fetch('/api/fast-news/channels', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channels: $('tgList').value.split(/[\s,]+/).filter(Boolean) }) })).json();
-      $('tgMsg').innerHTML = j.ok ? `<span class="up">saved ${j.channels.length}</span>${j.rejected.length ? ` · <span class="dn">not a public channel: ${esc(j.rejected.join(', '))}</span>` : ''}` : `<span class="dn">${esc(j.error)}</span>`;
-      tgFilled = false; load();
-    } catch (e) { $('tgMsg').textContent = 'failed: ' + e.message; }
   };
   /* the full text behind a headline (read by the News Panel): opens under it */
   const ft = (d) => !d ? '' : (d.status === 'ok' || d.status === 'partial') ? `<details class="ft"><summary>Full text (${d.chars} chars${d.status === 'partial' ? ', paywalled — part only' : ''})</summary><pre>${esc(d.text)}${d.chars > (d.text || '').length ? '\n…' : ''}</pre></details>` : `<div class="ftn">full text: ${esc(d.status)}${d.note ? ' — ' + esc(d.note) : ''}</div>`;

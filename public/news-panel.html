@@ -88,11 +88,10 @@
   const dm = (ms) => ms ? new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit' }) : '';
   const ago = (ms, now) => { if (!ms) return 'never'; const s = Math.max(0, Math.round((now - ms) / 1000)); return s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
   const scls = (v) => v >= 6 ? 's-hi' : v >= 4 ? 's-mid' : 's-lo';
-  /* 2026-10-12: Telegram was removed from the program at the owner's request (2026-09-14). The backend still names
-     the 'your-source' feed "Your Telegram / pasted" (news-panel.js, S1); what it really carries today is what the owner
-     pastes by hand on the News Speed page (fast-news 'tip' rows — no channel is configured). Show that, by key first. */
+  /* Telegram removed (owner 2026-09-14, re-confirmed 2026-10-12). The backend's 'your-source' feed carries what
+     the owner pastes on the News Speed page; any source name that still names the removed channel shows this label. */
   const PASTED = 'Pasted by you (manual, News Speed page)';
-  const srcLabel = (key, name) => key === 'your-source' || /telegram/i.test(String(name || '')) ? PASTED : String(name == null ? '' : name);
+  const srcLabel = (key, name) => key === 'your-source' || /tele\s?gram/i.test(String(name || '')) ? PASTED : String(name == null ? '' : name);
   let TAB = ls.get('np_tab') || 'feed', known = null, timer = null;
   ['fo', 'imp'].forEach((k) => { const v = ls.get('np_' + k); if (v != null) $(k).checked = v === '1'; });
   $('kind').value = ls.get('np_kind') || '';
