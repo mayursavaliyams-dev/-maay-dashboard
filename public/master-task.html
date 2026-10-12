@@ -81,8 +81,8 @@
       const j = await get('/api/btst/picks'), f = j.picks || {}, p = f.picks || [], out = f.outcome && Object.keys(f.outcome).length;
       return { s: !p.length ? 'WAIT' : out ? 'OK' : 'WAIT', t: f.day ? `${esc(f.day)}: ${p.length} pick(s) · exit ${esc(f.exitDay || '?')} · ${out ? 'outcome saved' : 'outcome after the exit day'}` : 'no picks saved yet' };
     },
-    async newsPanel() {
-      const j = await get('/api/news-panel/sources'), S = j.sources || [], bad = S.filter((x) => x.state === 'FAIL' || x.state === 'LATE');
+    async newsPanel() {   /* T122: a removed source is not in the N of M total (same rule as FeedState.isRemoved) */
+      const j = await get('/api/news-panel/sources'), S = (j.sources || []).filter((x) => x && x.removed !== true && String(x.status != null ? x.status : x.state).toUpperCase() !== 'REMOVED'), bad = S.filter((x) => x.state === 'FAIL' || x.state === 'LATE');
       return { s: bad.length ? 'NO' : 'OK', t: `${S.length - bad.length} of ${S.length} sources OK${bad.length ? ' · ' + bad.map((x) => esc(x.name) + ' ' + x.state).join(', ') : ''}` };
     },
     async expiryRoll() {

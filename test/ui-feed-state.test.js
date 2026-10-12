@@ -90,4 +90,26 @@ const FX = JSON.parse(fs.readFileSync(path.join(PUB, 'js', 'fixtures', 'rumour-r
 const fxR = FX.sources.find((s) => s.key === 'reddit'), fxG = FX.sources.find((s) => s.key === 'gnews');
 ok(FS.classify(fxR, FX.base).never && FS.classify(fxG, FX.base).state === 'OK', 'rumour-radar fixture: reddit 403 never succeeded → BLOCKED; gnews OK');
 
+/* T122: "Sources on N of M" — denominator excludes removed lanes and counts LANES (live /api/buzz/view shape, 2026-10-12) */
+{
+  const BUZZ = [
+    { key: 'x', s: 'S1', on: false, status: 'N/A' }, { key: 'reddit', s: 'S2', on: true, status: 'BACKOFF' },
+    { key: 'youtube', s: 'S3', on: false, status: 'N/A' }, { key: 'gnews', s: 'S4', on: true, status: 'OK' },
+    { key: 'trends', s: 'S4', on: false, status: 'N/A' }, { key: 'portals', s: 'S5', on: true, status: 'EMPTY' },
+    { key: 'telegram', s: 'S6', on: false, status: 'REMOVED', removed: true }];
+  const lc = FS.laneCount(BUZZ);
+  ok(lc.on === 3 && lc.total === 5, 'laneCount on the live buzz shape → 3 of 5 (was 3 of 6 / 3 of 7)');
+  ok(!lc.lanes.some((l) => l.lane === 'S6' || l.keys.includes('telegram')), 'the removed S6 lane is not in the lanes list at all');
+  ok(FS.laneCount([{ key: 'a', s: 'S9', on: true, removed: true }, { key: 'b', s: 'S9', on: false, state: 'removed' }]).total === 0, 'a lane whose rows are all removed (removed:true or state REMOVED, any case) → not counted');
+  ok(FS.laneCount([{ key: 'a', s: 'S7', on: true, removed: true }, { key: 'b', s: 'S7', on: false, status: 'OK' }]).on === 0, 'a removed row never makes its lane "on"');
+  ok(FS.laneCount(null).total === 0 && FS.laneCount([{ key: 'k', on: true }]).total === 1, 'null list → 0 of 0; a row without a lane id is its own lane');
+  const home = fs.readFileSync(path.join(PUB, 'home.html'), 'utf8');
+  const hi = home.indexOf('Sources on');
+  ok(/FeedState\.laneCount\(b\.sources\)/.test(home) && home.indexOf('/js/feed-state.js') < home.search(/<script>(?!<)/), 'home.html: Sources on N of M uses FeedState.laneCount; feed-state.js loads before the inline script');
+  ok(hi > 0 && !/srcs\.length/.test(home.slice(hi - 900, hi + 200)), 'home.html: no raw source-row length as the denominator');
+  for (const [f, re] of [['master-task.html', /newsPanel\(\)[\s\S]{0,400}REMOVED/], ['js/system-map.js', /news-panel\/sources'\)\.sources \|\| \[\]\)\.filter[\s\S]{0,200}REMOVED/]]) {
+    ok(re.test(fs.readFileSync(path.join(PUB, f), 'utf8')), f + ': the "N of M sources OK" total filters removed sources first');
+  }
+}
+
 console.log(`\nui-feed-state: ${pass} passed`);

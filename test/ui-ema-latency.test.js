@@ -120,4 +120,24 @@ const WS = { enabled: true, closeGraceMs: 1500, feed: { live: true, wanted: 4300
   ok(/esc\(wsRule\(e\)\) \+ \(wsBreak\(e\) \? ' ' \+ esc\(wsBreak\(e\)\) : ''\)/.test(osJs), 'WS box shows the breakdown (the server\'s when it sent one)');
 }
 
+/* ── T122: "Today's alert latency" box on orb-scanner (FIXTURE values) ── */
+{
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&#39;|&apos;/g, "'");
+  for (const lat of [undefined, null, {}, { stockAlerts: null }, { stockAlerts: { n: 0, p50Sec: null, p90Sec: null, maxSec: null } }]) {
+    const t = plain(EL.todayBoxHtml(lat, '2026-10-12'));
+    ok(/Today's alert latency/.test(t) && t.includes("— · fills when S1's daily latency data arrives") && !/p50|\d+(\.\d+)? s/.test(t), 'empty box for ' + JSON.stringify(lat) + ' → "— · fills when S1\'s daily latency data arrives", no number');
+  }
+  const small = EL.todayBoxHtml({ stockAlerts: { n: 12, p50Sec: 1.7, p90Sec: 2.4, maxSec: 3.1 }, over30s: 0 }, '2026-10-12');
+  ok(/p50 1\.7 s · p90 2\.4 s/.test(plain(small)) && /n 12 · max 3\.1 s · over 30 s 0/.test(plain(small)), 'values come from stockAlerts p50Sec / p90Sec / n / maxSec + over30s');
+  ok(/class="eml-early"[^>]*>n&lt;30 — early</.test(small), 'n < 30 → values shown WITH an "n<30 — early" tag');
+  const big = EL.todayBoxHtml({ stockAlerts: { n: 64, p50Sec: 2.2, p90Sec: 41, maxSec: 95 }, over30s: 3 }, '2026-10-13');
+  ok(!/eml-early/.test(big) && /p90 41 s/.test(plain(big)) && /max 1\.6 min/.test(plain(big)) && /eml-slow">3</.test(big) && /2026-10-13/.test(big), 'n ≥ 30 → no early tag; different fixture → different text; over-30 s > 0 amber; day shown');
+  ok(/over 30 s —/.test(plain(EL.todayBoxHtml({ stockAlerts: { n: 5, p50Sec: 1, p90Sec: 2, maxSec: 3 } }))), 'over30s missing → "—" (never 0)');
+  ok(/p50 — · p90 —/.test(plain(EL.todayBoxHtml({ stockAlerts: { n: 5, p50Sec: null, p90Sec: null, maxSec: null } }))), 'null percentiles → "—"');
+  const orb = strip(read('orb-scanner.html'));
+  ok(/id="ex_today_lat"/.test(orb) && /EmaLatency\.todayBoxHtml\(j\.latency, j\.day\)/.test(orb), 'orb-scanner EMA tab renders the box from j.latency / j.day');
+  ok((orb.match(/id="ex_lat"/g) || []).length === 1 && (orb.match(/latencyNoteHtml\(/g) || []).length === 1, 'T121 note kept once — not duplicated');
+  ok(!/daily-report|DAILY-REPORT\.md/i.test(orb), 'no markdown DAILY-REPORT parsing in the page');
+}
+
 console.log(`\nui-ema-latency: ${pass} passed`);

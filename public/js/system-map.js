@@ -274,7 +274,8 @@
       d: 'Every news, filing and media source in one store, each with its own health. The alerts engine and Move Watch read it.',
       probe: ['/api/news-panel/sources'],
       st: function (J) {
-        var src = J('/api/news-panel/sources').sources || []; var c = {};
+        /* T122: a removed source is not in the N of M total (same rule as FeedState.isRemoved) */
+        var src = (J('/api/news-panel/sources').sources || []).filter(function (x) { return x && x.removed !== true && String(x.status != null ? x.status : x.state).toUpperCase() !== 'REMOVED'; }); var c = {};
         src.forEach(function (x) { c[x.state] = (c[x.state] || 0) + 1; });
         var tip = Object.keys(c).map(function (k) { return k + ' ' + c[k]; }).join(' · ') + ' of ' + src.length + ' sources';
         var bad = src.filter(function (x) { return x.state !== 'OK'; }).map(function (x) { return x.name + ' ' + x.state; });

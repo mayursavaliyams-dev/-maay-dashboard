@@ -24,7 +24,12 @@
     + '.eml-panel .eml-k{font-size:.7rem;color:var(--muted,#888);text-transform:uppercase;letter-spacing:.03em}'
     + '.eml-panel .eml-v{font-weight:800;overflow-wrap:anywhere}'
     + '.eml-panel .eml-d{font-size:.72rem;color:var(--muted,#888);overflow-wrap:anywhere}'
-    + '.eml-panel .bad{color:var(--red,#e5484d)}.eml-panel .warn{color:var(--amber,#d97706)}';
+    + '.eml-panel .bad{color:var(--red,#e5484d)}.eml-panel .warn{color:var(--amber,#d97706)}'
+    + '.eml-today{display:inline-block;max-width:100%;border:1px solid var(--border,rgba(127,127,127,.3));border-radius:6px;padding:5px 10px;margin:4px 0}'
+    + '.eml-today .eml-k{font-size:.7rem;color:var(--muted,#888);text-transform:uppercase;letter-spacing:.03em}'
+    + '.eml-today .eml-v{font-weight:800;overflow-wrap:anywhere}.eml-today.eml-empty .eml-v{font-weight:400;color:var(--muted,#888)}'
+    + '.eml-today .eml-d{font-size:.72rem;color:var(--muted,#888);overflow-wrap:anywhere}'
+    + '.eml-early{display:inline-block;margin-left:6px;border-radius:4px;padding:0 5px;font-size:.68rem;font-weight:700;color:var(--amber,#d97706);border:1px solid var(--amber,#d97706)}';
   function injectCss() {
     if (typeof document === 'undefined' || document.getElementById('eml-css')) return;
     var st = document.createElement('style'); st.id = 'eml-css'; st.textContent = CSS; document.head.appendChild(st);
@@ -117,7 +122,23 @@
     return '<div class="eml-panel">' + out.join('') + '</div>';
   }
 
-  var API = { latencyNote: latencyNote, latencyNoteHtml: latencyNoteHtml, reconcileLine: reconcileLine, reconcileTag: reconcileTag, alertTags: alertTags, isFlagged: isFlagged, wsHealthHtml: wsHealthHtml, injectCss: injectCss };
+  /** T122: "Today's alert latency" box — p50 / p90 headline, n · max · over 30 s underneath.
+      Source: the ema-cross latency object (S1 exposes no JSON daily-report endpoint yet — DAILY-REPORT.md is markdown
+      and is never parsed). No data → "— · fills when S1's daily latency data arrives"; n < 30 → values + an "n<30 — early" tag.
+      day: the server's j.day (shown so a stale day is visible). */
+  var EMPTY_TODAY = '— · fills when S1\'s daily latency data arrives';
+  function todayBoxHtml(lat, day) {
+    var s = lat && lat.stockAlerts;
+    var head = '<div class="eml-k">Today\'s alert latency' + (day ? ' · ' + esc(day) : '') + '</div>';
+    if (!s || !isNum(s.n) || s.n <= 0) return '<div class="eml-today eml-empty">' + head + '<div class="eml-v">' + esc(EMPTY_TODAY) + '</div></div>';
+    var early = s.n < 30 ? ' <span class="eml-early" title="fewer than 30 alerts measured — a percentile on so few is noisy">n&lt;30 — early</span>' : '';
+    var o30 = isNum(lat.over30s) ? (lat.over30s > 0 ? '<span class="eml-slow">' + lat.over30s + '</span>' : String(lat.over30s)) : '—';
+    return '<div class="eml-today">' + head
+      + '<div class="eml-v">p50 ' + esc(sec(s.p50Sec)) + ' · p90 ' + esc(sec(s.p90Sec)) + early + '</div>'
+      + '<div class="eml-d">n ' + esc(n0(s.n)) + ' · max ' + esc(sec(s.maxSec)) + ' · over 30 s ' + o30 + ' · seconds after the 5-min close (stock alerts)</div></div>';
+  }
+
+  var API = { todayBoxHtml: todayBoxHtml, EMPTY_TODAY: EMPTY_TODAY, latencyNote: latencyNote, latencyNoteHtml: latencyNoteHtml, reconcileLine: reconcileLine, reconcileTag: reconcileTag, alertTags: alertTags, isFlagged: isFlagged, wsHealthHtml: wsHealthHtml, injectCss: injectCss };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else { root.EmaLatency = API; injectCss(); }
 })(typeof window !== 'undefined' ? window : this);

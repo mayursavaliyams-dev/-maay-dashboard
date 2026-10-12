@@ -2326,3 +2326,45 @@ test/iv-oi-ema.test.js and test/perf-budget.test.js pass.
 
 **Rollback.** Copy `backups/t123-sector_2026-10-12/iv-oi-ema-view.js` → public/js/ and delete public/data/sector-map.json
 + test/ui-sector.test.js. Static files, no restart.
+
+## T122 sources count + latency box
+
+Owner order 2026-10-12 evening (S2, TASKS T122).
+
+**1. Source totals exclude removed lanes.** Home's Buzz card read "Sources on 3 of 6". Live `/api/buzz/view` sends 7
+rows: S1 x, S2 reddit, S3 youtube, S4 gnews, S4 trends, S5 portals, S6 telegram (`removed:true`, status REMOVED).
+T120 already dropped the removed row, but the count was per ROW, so S4's two rows made the total 6. New helper
+`FeedState.laneCount(sources)` (public/js/feed-state.js) counts LANES: rows grouped by lane id `s`; a lane whose rows
+are all removed is not in the total; a lane is "on" when any visible row in it is on. home.html now loads
+feed-state.js and uses it; the value carries a tooltip listing each counted lane. Other "N of M sources" sites
+(master-task newsPanel, system-map news-panel node) now filter removed sources before counting (same rule as
+`FeedState.isRemoved`); news-diagram "N sources" and news-panel cards already used `FeedState.visible`.
+
+Live check, headless Edge 1366 and 390 (before → after):
+
+| Page | Before | After |
+|---|---|---|
+| home.html Buzz card | Sources on 3 of 6 | Sources on 3 of 5 |
+| master-task.html News panel row | 20 of 21 sources OK | 20 of 21 sources OK (no removed news source today) |
+| system-map.html News panel node | 19 of 21 sources OK | 19 of 21 sources OK (same) |
+| news-diagram.html source diagram | 21 sources | 21 sources (already filtered, T120) |
+| news-diagram rumour radar strip | no Telegram | no Telegram |
+
+**2. orb-scanner "Today's alert latency" box.** `#ex_today_lat` above the T121 note on the EMA-cross tab, rendered by
+`EmaLatency.todayBoxHtml(j.latency, j.day)` (public/js/ema-latency.js). Data source: S1 exposes no JSON daily-report
+endpoint (grep of server.js / *.mount.js: only `/api/restart-notes`; DAILY-REPORT.md is markdown and is not parsed),
+so the box reads `/api/orb-scanner/ema-cross` → `latency.stockAlerts {n, p50Sec, p90Sec, maxSec}` + `latency.over30s`.
+Headline "p50 X · p90 Y"; line below "n · max · over 30 s" (over 30 s > 0 amber; missing → "—"). No latency object or
+n = 0 → "— · fills when S1's daily latency data arrives". n < 30 → values with an amber "n<30 — early" tag. The T121
+note and the per-alert column are unchanged (not duplicated). Live today: the server has not sent `latency` yet, so
+the box shows the empty text at 1366 and 390. If S1 later adds a daily-report JSON endpoint, point the box at it.
+
+**Checks.** test/ui-feed-state.test.js (+8: 3 of 5 on the live shape, all-removed lane, removed row never "on",
+home/master-task/system-map source checks) and test/ui-ema-latency.test.js (+13: empty states, values from fields,
+n<30 tag, over30s "—", page wiring, note not duplicated). All test/ui-*.test.js pass; perf-budget 47 passed. Headless
+Edge 1366/390: no horizontal scroll, no new console errors (only the pre-existing /favicon.ico 404 on home).
+
+**Files.** public/js/feed-state.js, public/home.html, public/master-task.html, public/js/system-map.js,
+public/js/ema-latency.js, public/orb-scanner.html, test/ui-feed-state.test.js, test/ui-ema-latency.test.js, this section.
+
+**Rollback.** Copy the files from `backups/t122_2026-10-12/` back. Static files, no restart.

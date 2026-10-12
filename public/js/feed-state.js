@@ -60,6 +60,22 @@
   }
   function visible(list) { return (Array.isArray(list) ? list : []).filter(function (s) { return !isRemoved(s); }); }
 
+  /* T122: "Sources on N of M" counts LANES (S1…S6), not raw source rows — buzz lane S4 has two rows (gnews + trends).
+     A lane whose every row is removed is not in M; a lane is "on" when any visible row in it is on.
+     Rows without a lane id count as their own lane (key). → { on, total, lanes:[{lane, on, keys[]}] } */
+  function laneCount(list) {
+    var order = [], by = {};
+    visible(list).forEach(function (s) {
+      if (!s) return;
+      var id = String(s.s != null && s.s !== '' ? s.s : (s.key != null ? s.key : '?'));
+      if (!by[id]) { by[id] = { lane: id, on: false, keys: [] }; order.push(id); }
+      by[id].keys.push(String(s.key != null ? s.key : id));
+      if (s.on === true) by[id].on = true;
+    });
+    var lanes = order.map(function (k) { return by[k]; });
+    return { on: lanes.filter(function (l) { return l.on; }).length, total: lanes.length, lanes: lanes };
+  }
+
   /* the lane strip used by news-diagram (rumour radar footer): one span per VISIBLE source. tipFn(s, f) → plain tip text
      (escaped here); hm-free so node can render it in test/ui-no-telegram.test.js. */
   function stripHtml(sources, now, tipFn) {
@@ -98,5 +114,5 @@
   }
   if (typeof document !== 'undefined' && document.head) injectCss(document);
 
-  return { isRemoved: isRemoved, visible: visible, stripHtml: stripHtml, classify: classify, detail: detail, chipHtml: chipHtml, esc: esc, age: age, injectCss: injectCss, CSS: CSS };
+  return { isRemoved: isRemoved, visible: visible, laneCount: laneCount, stripHtml: stripHtml, classify: classify, detail: detail, chipHtml: chipHtml, esc: esc, age: age, injectCss: injectCss, CSS: CSS };
 });

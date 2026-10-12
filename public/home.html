@@ -174,6 +174,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
+<script src="/js/feed-state.js?v=20261012"></script>
 <script src="/js/home-restart.js?v=20261011"></script>
 <script src="/js/home-spend.js?v=20261012"></script>
 <script>
@@ -325,13 +326,14 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     return getJ('/api/buzz/view').then(function (b) {
       var c = b.counts || {}, open = (c.buzz || 0) + (c.corroborating || 0);
       $('bBuzz').innerHTML = K.badge('unverified', 'UNVERIFIED', b.note || 'UNVERIFIED until CONFIRMED.');
-      /* T120: same rule as FeedState.isRemoved (feed-state.js is not loaded here): removed:true or status REMOVED is not counted */
-      var srcs = (b.sources || []).filter(function (s) { return s && s.removed !== true && String(s.status != null ? s.status : s.state).toUpperCase() !== 'REMOVED'; });
-      var on = srcs.filter(function (s) { return s.on; }).length, all = srcs.length;
+      /* T120/T122: FeedState.laneCount — a removed lane (Telegram S6) is neither shown nor counted, and the count is per LANE
+         (S4 has two rows), so the owner reads 3 of 5, not 3 of 6. */
+      var lc = FeedState.laneCount(b.sources), on = lc.on, all = lc.total;
+      var lcTip = lc.lanes.map(function (l) { return l.lane + ' ' + l.keys.join('+') + (l.on ? ' on' : ' off'); }).join(' · ');
       var h = '<div class="kv"><span class="l">Open</span><span class="v big">' + F.num(open) + '</span><span></span>'
         + '<span class="l">Corroborating</span><span class="v">' + F.num(c.corroborating) + '</span><span></span>'
         + '<span class="l">Confirmed / denied today</span><span class="v">' + F.num(c.confirmedToday) + ' / ' + F.num(c.deniedToday) + '</span><span></span>'
-        + '<span class="l">Sources on</span><span class="v">' + on + ' of ' + all + '</span><span></span></div>';
+        + '<span class="l">Sources on</span><span class="v" title="' + esc('lanes (removed lanes not counted): ' + lcTip) + '">' + on + ' of ' + all + '</span><span></span></div>';
       var items = (b.items || []).slice(0, 3);
       if (items.length) h += '<ul class="list" style="margin-top:4px">' + items.map(function (i) { return '<li><span class="nm">' + esc(i.symbol || i.sym || '—') + ' <span class="mu">' + esc(i.title || i.text || '') + '</span></span><span class="pill warn">' + esc(i.state || 'BUZZ') + '</span></li>'; }).join('') + '</ul>';
       else if (!open) h += '<div class="mu" style="margin-top:4px">No open rumour. ' + (on ? '' : 'No source is switched on (keys not configured).') + '</div>';
