@@ -260,9 +260,32 @@
       '<span class="chip"><span class="st st-held">HELD</span>' + (c.held || 0) + '</span><span class="chip"><span class="st st-pending">PENDING</span>' + (c.pending || 0) + '</span>' +
       '<span class="chip"><span class="st st-none">NO CONSUMER</span>' + (c.none || 0) + '</span>';
   }
+  /* T120: a setting whose every consumer the backend marks REMOVED (a channel the owner took out of the program,
+     owner A16) is not shown and not counted: no row, and its key + consumer statuses come off the chips.
+     Its stored value stays in the file untouched — the page never sends a key it does not show. */
+  function isRemovedKey(k) {
+    if (!k) return false;
+    if (k.removed === true) return true;
+    var c = k.consumers || [];
+    return c.length > 0 && c.every(function (x) { return /\(REMOVED\)/.test(String(x.target || '')) || /^REMOVED\b/.test(String(x.note || '')) || String(x.status || '').toUpperCase() === 'REMOVED'; });
+  }
+  function hideRemoved(d) {
+    if (!d || !Array.isArray(d.keys)) return;
+    var gone = d.keys.filter(isRemovedKey);
+    if (!gone.length) return;
+    d.keys = d.keys.filter(function (k) { return !isRemovedKey(k); });
+    var c = d.counts || {};
+    gone.forEach(function (k) {
+      if (isFinite(c.keys)) c.keys -= 1;
+      var cs = k.consumers || [];
+      if (!cs.length && isFinite(c.none)) c.none -= 1;
+      cs.forEach(function (x) { var st = String(x.status || '').toLowerCase(); if (isFinite(c[st])) c[st] -= 1; });
+    });
+    if (Array.isArray(d.sections)) d.sections = d.sections.filter(function (s) { return d.keys.some(function (k) { return k.section === s; }); });
+  }
   function load() {
     return fetch('/api/option-system').then(function (r) { return r.json(); }).then(function (j) {
-      D = j;
+      D = j; hideRemoved(D);
       $('banner').style.display = j.ok ? 'none' : 'block';
       $('banner').textContent = j.ok ? '' : 'The file is INVALID — every module that reads it refuses to start until it is fixed:\n' + j.error;
       renderChips(); renderNav(); render(); updateButtons();

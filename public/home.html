@@ -325,7 +325,9 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     return getJ('/api/buzz/view').then(function (b) {
       var c = b.counts || {}, open = (c.buzz || 0) + (c.corroborating || 0);
       $('bBuzz').innerHTML = K.badge('unverified', 'UNVERIFIED', b.note || 'UNVERIFIED until CONFIRMED.');
-      var on = (b.sources || []).filter(function (s) { return s.on; }).length, all = (b.sources || []).length;
+      /* T120: same rule as FeedState.isRemoved (feed-state.js is not loaded here): removed:true or status REMOVED is not counted */
+      var srcs = (b.sources || []).filter(function (s) { return s && s.removed !== true && String(s.status != null ? s.status : s.state).toUpperCase() !== 'REMOVED'; });
+      var on = srcs.filter(function (s) { return s.on; }).length, all = srcs.length;
       var h = '<div class="kv"><span class="l">Open</span><span class="v big">' + F.num(open) + '</span><span></span>'
         + '<span class="l">Corroborating</span><span class="v">' + F.num(c.corroborating) + '</span><span></span>'
         + '<span class="l">Confirmed / denied today</span><span class="v">' + F.num(c.confirmedToday) + ' / ' + F.num(c.deniedToday) + '</span><span></span>'

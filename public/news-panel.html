@@ -104,7 +104,7 @@
     if (!j.ok) { $('upd').textContent = j.error || 'error'; timer = setTimeout(load, 15000); return; }
     const now = j.now;
     $('kpi').innerHTML = `<b>${j.counts.lastHour}</b> new in the last hour · <b>${j.counts.last24h}</b> in 24 h · <b>${j.counts.fo24h}</b> name an F&amp;O stock${j.details ? ` · full text read: <b>${j.details.today}</b> today, ${j.details.waiting} waiting` : ''}${j.counts.duplicates24h ? ` · ${j.counts.duplicates24h} repeat copies hidden` : ''}`;
-    $('src').innerHTML = j.sources.map((s) => { const f = FeedState.classify(s, now), st = f.blocked ? 'FAIL' : esc(s.state);   // T52: never-succeeded / blocked source → red BLOCKED chip, never OK
+    $('src').innerHTML = FeedState.visible(j.sources).map((s) => {   /* T120: removed source → no card */ const f = FeedState.classify(s, now), st = f.blocked ? 'FAIL' : esc(s.state);   // T52: never-succeeded / blocked source → red BLOCKED chip, never OK
       return `<div class="sc ${st}c"><span class="dot ${st}"></span><b>${esc(srcLabel(s.key, s.name))}</b> ${FeedState.chipHtml(s, now, { short: true })} <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>${f.blocked ? `<span class="err">${esc(f.note)}</span>` : `read ${ago(s.lastOkAt || s.lastReadAt, now)}`} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`; }).join('');
     const fresh = new Set();
     if (known) for (const x of j.items) if (!known.has(x.id)) fresh.add(x.id);

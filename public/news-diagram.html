@@ -603,7 +603,7 @@ tr.fresh-row td{background:color-mix(in srgb, var(--blue) 7%, transparent)}
 
   /* ── D5 feed health ── */
   function drawD5() {
-    var src = S.sources || [], nowT = Date.now();
+    var src = FeedState.visible(S.sources), nowT = Date.now();   // T120: a removed source gets no row and no count
     $('d5sub').textContent = src.length ? src.length + ' sources · collectors read the sites, the builder reads their file' : '';
     $('d5b').innerHTML = !src.length ? '<div class="empty">No source state yet (the builder has not run).</div>' :
       '<table><tr><th>Source</th><th>Collector · last fetch</th><th>Builder · new</th><th>Next</th></tr>' + src.map(function (s) {
@@ -724,10 +724,10 @@ tr.fresh-row td{background:color-mix(in srgb, var(--blue) 7%, transparent)}
     drawReliability();
     /* T52: the chip comes from the shared FeedState rule — lastOkAt null + blockedRuns > 0 is a red BLOCKED "never succeeded" + the error */
     var nowB = Date.now();
-    $('srcf').innerHTML = (BZ.sources || []).map(function (s) {
-      var f = FeedState.classify(s, nowB);
-      return '<span data-tip="' + esc((s.label || s.key) + (f.blocked ? '<br><b>BLOCKED</b> — ' + esc(FeedState.detail(f)) : '') + (s.na ? '<br>' + esc(s.na) : '') + (s.error ? '<br>last error: ' + esc(s.error) : '') + (s.everyMin ? '<br>every ' + s.everyMin + ' min' : '') + (s.backoffUntil ? '<br>backed off until ' + hm(s.backoffUntil) : '')) + '" style="margin-right:.5rem;border-bottom:1px dotted var(--muted)">' + esc(s.s) + ' ' + esc(s.key) + ': ' + FeedState.chipHtml(s, nowB, { label: s.status === 'N/A' ? 'n/a' : null }) + '</span>';
-    }).join('');
+    /* T120: FeedState.stripHtml drops a lane the backend marks removed (S6 after owner A16) — no chip at all */
+    $('srcf').innerHTML = FeedState.stripHtml(BZ.sources, nowB, function (s, f) {
+      return (s.label || s.key) + (f.blocked ? '<br><b>BLOCKED</b> — ' + esc(FeedState.detail(f)) : '') + (s.na ? '<br>' + esc(s.na) : '') + (s.error ? '<br>last error: ' + esc(s.error) : '') + (s.everyMin ? '<br>every ' + s.everyMin + ' min' : '') + (s.backoffUntil ? '<br>backed off until ' + hm(s.backoffUntil) : '');
+    });
   }
   /* Source Reliability (T26): the table is built ONCE and only its tbody is replaced, so the shared table helper
      (ui-table.js, sort:'dom') keeps the viewer's sort across the 60 s refresh. Hit rate = confirmed ÷ resolved,

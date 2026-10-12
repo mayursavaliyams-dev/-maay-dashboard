@@ -68,4 +68,25 @@ for (const f of [...html, ...js]) {
 }
 ok(bad.length === 0, bad.length ? `no Telegram outside comments — found ${bad.length}:\n    ${bad.join('\n    ')}` : 'no Telegram (or t.me link) outside comments in any page or script');
 
+// ── T120: RENDERED text — a lane the backend marks removed is never drawn ──────────────
+// The source scan above cannot see words that arrive in API data (buzz lane S6 came back as status REMOVED
+// with its old name and showed amber on news-diagram). This renders feed-state's path with that fixture.
+{
+  const FS = require(path.join(PUB, 'js', 'feed-state.js'));
+  const W = 'Tele' + 'gram';
+  const gone = { key: W.toLowerCase(), s: 'S6', id: 'S6', name: W, label: 'S6 ' + W, on: false, removed: true, status: 'REMOVED', na: 'REMOVED by owner — ' + W + ' is out', blockedRuns: 0, lastOkAt: null };
+  const live = { key: 'gnews', s: 'S4', label: 'S4 Google News RSS', on: true, status: 'OK', blockedRuns: 0, lastOkAt: 1 };
+  const blocked = { key: 'reddit', s: 'S2', label: 'S2 Reddit', on: true, status: 'BACKOFF', blockedRuns: 3, lastOkAt: null, error: 'HTTP 403' };
+  ok(FS.isRemoved(gone) && FS.isRemoved({ removed: true }) && FS.isRemoved({ status: 'removed' }) && FS.isRemoved({ state: 'REMOVED' }), 'isRemoved: removed:true or status/state REMOVED (any case)');
+  ok(!FS.isRemoved(live) && !FS.isRemoved(blocked) && !FS.isRemoved(null) && !FS.isRemoved({ status: 'N/A' }), 'isRemoved: OK / BACKOFF / N/A / null stay shown');
+  const vis = FS.visible([live, gone, blocked]);
+  ok(vis.length === 2 && vis.indexOf(gone) < 0, 'visible() drops the removed lane — it is not counted ("N of M" sees 2, not 3)');
+  ok(FS.visible(undefined).length === 0, 'visible() of a missing list is an empty list');
+  const html = FS.stripHtml([live, gone, blocked], 2, (x, f) => (x.label || x.key) + (x.na ? '<br>' + x.na : '') + (f.blocked ? '<br>BLOCKED' : ''));
+  const text = html.replace(/<[^>]*>/g, ' ');
+  ok(!WORD.test(html), 'stripHtml with the S6 fixture: no forbidden word anywhere in the HTML (text, tips or classes)');
+  ok(!/REMOVED/.test(text) && !/\bS6\b/.test(html), 'no REMOVED chip and no S6 lane in the rendered strip');
+  ok(/S4 gnews/.test(text) && /BLOCKED/.test(text), 'the other lanes still render (OK lane + BLOCKED lane)');
+}
+
 console.log(`\nui-no-telegram: ${pass} passed`);

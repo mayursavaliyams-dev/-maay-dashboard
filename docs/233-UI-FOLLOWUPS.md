@@ -2182,3 +2182,50 @@ the fixtures folder; this section.
 
 **Rollback.** Copy `backups/t116-live_2026-10-12/*.html` to `public/`, `backups/t116-live_2026-10-12/learning-panel.js`
 to `public/js/`, the `ui-*.test.js` copies to `test/`; delete `test/fixtures/ui-live-2026-10-12/`. Static files, no restart.
+
+## T120 removed lanes hidden
+
+**Problem.** Owner A16 = no (Telegram removed everywhere). After S1's 17:19 restart the buzz lane S6 still comes back
+from `/api/buzz/status` and `/api/buzz/view` as `{key:'telegram', s:'S6', status:'REMOVED', removed:true}`. The
+rumour-radar lane strip on news-diagram drew it as an amber "S6 telegram: REMOVED" chip. T119's source scan
+(test/ui-no-telegram.test.js) could not see it because the word arrives in API data, not in page source.
+
+**Rule (one place, `public/js/feed-state.js`).** `FeedState.isRemoved(s)` = `s.removed === true` or `status`/`state`
+equal to `REMOVED` (any case). `FeedState.visible(list)` drops those. A removed source/lane is **not shown**: no chip,
+no row, no card, and it is not counted in any total or "N of M". `FeedState.stripHtml(sources, now, tipFn)` renders the
+lane strip (visible lanes only) so node can render it in a test.
+
+**Render sites changed.**
+- news-diagram.html rumour-radar lane strip (`#srcf`) → `FeedState.stripHtml` (was an inline map over every lane).
+- news-diagram.html D5 feed health → `FeedState.visible(S.sources)` (row count and "N sources" exclude removed).
+- news-panel.html source cards → `FeedState.visible(j.sources)`.
+- home.html Buzz card "Sources on N of M" → the same rule inline (home does not load feed-state.js): live now
+  "3 of 6", was "3 of 7".
+- option-system.html: the setting `alerts.telegram` (label, help and consumer "→ Telegram (REMOVED)") came from
+  `/api/option-system`. A key whose every consumer is marked REMOVED (target "(REMOVED)", note starting "REMOVED",
+  or status removed) or that carries `removed:true` is not shown and comes off the chips (live: 141→140 keys,
+  HELD 2→1). Its stored value is never sent: Save patches only edited keys.
+- Checked, nothing to change: rumour-radar.js (no source list), ui-help.js (text only), news-speed.html (the "From"
+  list already drops the removed channel via `gone()`; no channel input left — T119 confirmed live: inputs are
+  symbol, day, paste text, From, time, symbols, replay day).
+
+**Tests.** test/ui-no-telegram.test.js +7: isRemoved cases, visible() count, and a RENDERED check — `stripHtml` with
+the fixture `{id:'S6', name:'Telegram', status:'REMOVED', removed:true}` plus an OK and a BLOCKED lane produces no
+forbidden word anywhere in the HTML (text, tips, classes), no REMOVED chip, no S6, and the other two lanes still
+render. test/ui-feed-state.test.js: each render site must call `FeedState.visible(`/`stripHtml(` first.
+All 36 test/ui-*.test.js pass; perf-budget passes (47).
+
+**Headless pass (Edge, 1366×768, live :3000, 6 s settle, every page in rail.js = 66).** `document.body.innerText`
+plus every `data-tip`/`title` checked for the word (case-insensitive). Before the option-system fix: 1 page
+(option-system.html, the `alerts.telegram` row). After: **0 of 66**. news-diagram lane strip live:
+"S1 x n/a · S2 reddit BLOCKED · S3 youtube n/a · S4 gnews OK · S4 trends n/a · S5 portals EMPTY". No page error.
+
+**For S1 (T82).** The UI now hides it, but the backend still sends it: `/api/option-system` key `alerts.telegram`
+(label/help/consumer text) and buzz lane S6 (`/api/buzz/status`, `/api/buzz/view`). Dropping them backend-side is
+safe for the UI (every site handles their absence).
+
+**Files.** public/js/feed-state.js, public/news-diagram.html, public/news-panel.html, public/home.html,
+public/option-system.html, test/ui-no-telegram.test.js, test/ui-feed-state.test.js, this section.
+
+**Rollback.** Copy `backups/t120-lanes_2026-10-12/*` back (feed-state.js → public/js/, *.html → public/,
+*.test.js → test/, 233-UI-FOLLOWUPS.md → docs/). Static files, no restart.

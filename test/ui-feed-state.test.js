@@ -72,7 +72,8 @@ for (const [file, marks] of Object.entries(SITES)) {
   ok(src.indexOf('/js/feed-state.js') < firstInline, file + ' loads feed-state.js before its first inline script');
   for (const m of marks) {
     const i = src.indexOf(m);
-    ok(i >= 0 && /FeedState\.(chipHtml|classify)/.test(src.slice(i, i + 1600)), file + ': the ' + m + ' render calls FeedState');
+    ok(i >= 0 && /FeedState\.(chipHtml|classify|stripHtml)/.test(src.slice(i, i + 1600)), file + ': the ' + m + ' render calls FeedState');
+    ok(i >= 0 && /FeedState\.(visible|stripHtml)\(/.test(src.slice(i, i + 400)), file + ': the ' + m + ' render filters removed lanes first (T120)');
   }
 }
 /* no other page renders blockedRuns / buzz source status without the helper */

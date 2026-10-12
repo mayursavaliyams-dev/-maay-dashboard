@@ -50,6 +50,26 @@
     return { state: raw, raw: raw, blocked: false, never: false, runs: runs, note: null, error: err, cls: 'fs-' + raw.toLowerCase().replace(/[^a-z0-9]+/g, '-'), tone: tone };
   }
 
+  /* T120: a source/lane the backend marks removed (removed:true, or status/state REMOVED — e.g. buzz S6 after owner A16)
+     is NOT SHOWN: no chip, no row, not counted in any total or "N of M live". Every render site filters through visible(). */
+  function isRemoved(s) {
+    if (!s) return false;
+    if (s.removed === true) return true;
+    var st = s.status != null ? s.status : s.state;
+    return String(st == null ? '' : st).toUpperCase() === 'REMOVED';
+  }
+  function visible(list) { return (Array.isArray(list) ? list : []).filter(function (s) { return !isRemoved(s); }); }
+
+  /* the lane strip used by news-diagram (rumour radar footer): one span per VISIBLE source. tipFn(s, f) → plain tip text
+     (escaped here); hm-free so node can render it in test/ui-no-telegram.test.js. */
+  function stripHtml(sources, now, tipFn) {
+    return visible(sources).map(function (s) {
+      var f = classify(s, now);
+      var tip = tipFn ? tipFn(s, f) : (s.label || s.key);
+      return '<span data-tip="' + esc(tip) + '" style="margin-right:.5rem;border-bottom:1px dotted var(--muted)">' + esc(s.s) + ' ' + esc(s.key) + ': ' + chipHtml(s, now, { label: s.status === 'N/A' ? 'n/a' : null }) + '</span>';
+    }).join('');
+  }
+
   /* the BLOCKED detail text (plain, NOT escaped): "never succeeded · 17 blocked runs · HTTP 403 (...)" */
   function detail(f) {
     if (!f || !f.blocked) return '';
@@ -78,5 +98,5 @@
   }
   if (typeof document !== 'undefined' && document.head) injectCss(document);
 
-  return { classify: classify, detail: detail, chipHtml: chipHtml, esc: esc, age: age, injectCss: injectCss, CSS: CSS };
+  return { isRemoved: isRemoved, visible: visible, stripHtml: stripHtml, classify: classify, detail: detail, chipHtml: chipHtml, esc: esc, age: age, injectCss: injectCss, CSS: CSS };
 });
