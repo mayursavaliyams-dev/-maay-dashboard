@@ -2,21 +2,20 @@
 
 ## સવારની નોંધ — સોમ 2026-10-12 (રાત્રે 00:05 તૈયાર; 07:30 એ અપડેટ થશે)
 
-**1. Phase 4 BUY families (out-of-sample, ખર્ચ પછી, config ±3, ખાતરી run 11-10 16:10)**
+**1. Phase 4 BUY families (out-of-sample, ખર્ચ પછી, config ±3, ખાતરી run 11-10 16:10; reports/phase-4-2026-10-11.md)**
 
-| Family | n | Win % | PF ખર્ચ પછી | નસીબ (B0) PF | નિર્ણય |
+| Family | n | Win % | PF ખર્ચ પછી | નસીબ સામે (random PF · percentile) | નિર્ણય |
 |---|---|---|---|---|---|
 | F1 EMA + IV + OI | 0 | — | — | — | INFO ONLY |
-| F2 2X candidate | 34,585 | 35.6 | 0.55 | 0.52 | INFO ONLY |
-| F3 5X candidate | 6,369 | 32.9 | 0.35 | 0.30 | INFO ONLY |
-| F4 mismatch (9 પ્રકાર) | 43–626 | 30–40 | 0.35–0.81 | — | INFO ONLY |
-| F5 writers covering | 3,982 | 31.6 | 0.44 | 0.44 | INFO ONLY |
-| High-Low (gate સાથે / વગર) | 0 / 720 | — / 35.7 | — / 0.58 | — / 0.57 | INFO ONLY |
-| F7 25X lottery | 1,554 | 16.7 | 0.07 | 0.10 | ફક્ત માપ |
-| A8: 25 liquid stocks, F2 | 3,641 | 38.5 | 0.67 | 97.8 pct | INFO ONLY |
-| A12: 15 મિ / 60 મિ, F2 | 24,456 / 19,457 | 34.3 / 33.5 | 0.53 / 0.52 | — | INFO ONLY |
+| F2 2X candidate | 34,585 | 35.6 (35.1–36.1) | 0.55 | 0.52 · 100 | INFO ONLY |
+| F3 5X candidate | 6,369 | 32.9 (31.8–34.1) | 0.35 | 0.30 · 100 | INFO ONLY |
+| F4 mismatch (પ્રકાર 1–9) | 0–626 | 30.5–39.5 | 0.35–0.81 | 0.36–0.63 · 11–98.8 | INFO ONLY |
+| F5 writers covering | 3,982 | 31.6 (30.1–33.0) | 0.44 | 0.44 · 50.8 | INFO ONLY |
+| High-Low (gate સાથે) | 0 | — | — | — | INFO ONLY |
+| High-Low (gate વગર, ફક્ત સંદર્ભ) | 720 | 35.7 (32.3–39.3) | 0.58 | 0.57 · 44.3 | INFO ONLY |
+| F7 25X lottery | 1,554 | 16.7 (15.0–18.7) | 0.07 | 0.10 · 0 | ફક્ત માપ |
 
-પાસ થવા PF ≥ 1.3 જોઈએ. **એક પણ રીત પાસ નથી.** Phase 5 WAIT.
+પાસ થવા PF ≥ 1.3, n ≥ 30 અને random ના 95th percentile કરતાં સારું જોઈએ. **એક પણ રીત પાસ નથી.** Phase 5 WAIT. (A8 liquid-25: F2 PF 0.67 · A12 15 મિ / 60 મિ: F2 PF 0.53 / 0.52 — બધા INFO ONLY.)
 
 **2. Alert scorecard (09-10, એક દિવસ)**
 - 1,290 trade alerts. 933 alerts સાચા premium પર માપ્યા.
