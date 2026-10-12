@@ -101,7 +101,8 @@
       "bbLen": 20,
       "bbStd": 2,
       "pctile": 20,
-      "history": 120
+      "history": 120,
+      "infoOnly": true
     },
     "lottery": {
       "on": true,
