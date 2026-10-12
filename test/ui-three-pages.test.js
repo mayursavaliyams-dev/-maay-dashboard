@@ -171,7 +171,7 @@ console.log('ui-three-pages (T115: strike-history, heatmap, pattern-signals vs P
 
 /* ───────────────────────── pattern-signals.html ───────────────────────── */
 {
-  const P = load('pattern-signals.html', ['instColor', 'escH', 'fin', 'money', 'numTxt', 'signed', 'cls', 'senCls', 'shortRisk', 'legLot', 'legHtml', 'orbVerdict', 'factChips', 'timeAgo', 'miniCandle', 'renderCards', 'renderTable'], '', { window: { instLot: (i) => ({ NIFTY: 65, BANKNIFTY: 30, SENSEX: 20 }[i] ?? null) } });
+  const P = load('pattern-signals.html', ['instColor', 'escH', 'fin', 'money', 'numTxt', 'signed', 'cls', 'senCls', 'shortRisk', 'legLot', 'legHtml', 'orbVerdict', 'factChips', 'oiDown', 'timeAgo', 'miniCandle', 'renderCards', 'renderTable'], '', { window: { instLot: (i) => ({ NIFTY: 65, BANKNIFTY: 30, SENSEX: 20 }[i] ?? null) } });
   const A = P.api;
   ok(A.money(null) === '—' && A.money(0) === '—' && A.money('') === '—', 'pattern-signals: missing premium prints "—"');
   const leg = { strike: 22350, type: 'PE', ltp: 87.15, lot: 65, value: 5665, action: 'BUY' };

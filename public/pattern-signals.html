@@ -231,6 +231,7 @@ th,td{ padding:7px 12px !important; font-size:0.7rem !important; line-height:1.3
        320px floor while the cards above still pushed the page over: the space has
        to be shared between them, not taken by whichever comes first. -->
   <div>
+  <div id="sxFail"></div>
   <div class="cards" id="cards"><div class="empty">Loading signals…</div></div>
 
   <div class="tbl-wrap">
@@ -253,6 +254,7 @@ th,td{ padding:7px 12px !important; font-size:0.7rem !important; line-height:1.3
 </div>
 <script src="/js/links.js"></script>
 <script src="/js/instrument-meta.js"></script>
+<script src="/js/sensex-failclosed.js?v=20261013"></script>
 
 <script>
 const API = '';
@@ -343,7 +345,24 @@ function factChips(s){
     { k:'oi', txt:(s.oi||{}).label + ((s.oi||{}).pcr?` (PCR ${(s.oi||{}).pcr})`:''), dir: dirOf((s.oi||{}).dir) },
     { k:'trend', txt:(s.trend||{}).label, dir: dirOf((s.trend||{}).dir) },
   ];
-  return items.map(it=>`<span class="fc ${senCls(it.dir)} ${agree.has(it.k)?'agree':''}">${it.txt == null ? 'UNKNOWN' : escH(it.txt)}</span>`).join('');
+  /* T142: OI inputs absent (SENSEX fail-closed) → the chip says so with the reason as sent, not "no OI" Neutral */
+  const down = oiDown(s);
+  if (down) { items[2] = { k:'oi', txt:'OI unavailable', dir:null, why: down.text }; }
+  return items.map(it=>`<span class="fc ${it.why ? 'sx-oi' : senCls(it.dir)} ${agree.has(it.k)?'agree':''}"${it.why ? ` title="${escH(it.why)}" style="color:var(--amber,#f59e0b);border-color:var(--amber,#f59e0b)"` : ''}>${it.txt == null ? 'UNKNOWN' : escH(it.txt)}</span>`).join('');
+}
+/* T142 (docs/233 "T142 SENSEX fail-closed UI"): a row whose OI inputs failed closed carries oiAvailable:false and
+   oiUnavailable ("SENSEX input unavailable — …"). Read through SxFail; a fallback keeps the reason if the helper
+   did not load. */
+function oiDown(s){
+  if (!s || s.oiAvailable !== false || !s.oiUnavailable) return null;
+  return (window.SxFail && SxFail.describe(s, s.inst)) || { down:true, kind:'oi', text:String(s.oiUnavailable), tone:'warn', ageSec:null };
+}
+function renderSxFail(signals){
+  const el = document.getElementById('sxFail'); if (!el) return;
+  const seen = {}, out = [];
+  signals.forEach(s => { const d = oiDown(s); if (d && !seen[s.inst + '|' + d.text]) { seen[s.inst + '|' + d.text] = 1; out.push(d); } });
+  el.innerHTML = out.map(d => window.SxFail ? SxFail.bannerHtml(d) : '<div class="empty" style="color:var(--amber,#f59e0b)">⚠ ' + escH(d.text) + '</div>').join('')
+    + (out.length ? '<div style="font-size:11px;color:var(--muted);margin:-2px 0 6px">Rows above for that index have no OI, PCR or strike pick — the pattern, momentum and trend factors still come from candles.</div>' : '');
 }
 
 function renderCards(signals){
@@ -385,8 +404,9 @@ function renderCards(signals){
         <div class="v-conf ${k}"><div class="bar"><i style="width:${conf === null ? 0 : conf}%"></i></div><div class="lab">agreement score ${conf === null ? '—' : conf}/100 · ${fin(b.agreeN) === null ? '—' : fin(b.agreeN)}/4 agree · ${escH(s.tfLabel)} weight ${fin(b.tfRel) === null ? '—' : fin(b.tfRel).toFixed(1)} <span style="opacity:.6">(assumed, not backtested · n = 0)</span></div></div>
       </div>
       <div class="legs">
+        ${oiDown(s) && !(s.reco && (s.reco.buy || s.reco.sell)) ? `<div class="leg empty" style="color:var(--amber,#f59e0b)" title="${escH(oiDown(s).text)}">no strike — ${escH(oiDown(s).text)}</div>` : `
         ${legHtml(s.reco && s.reco.buy, s.inst)}
-        ${legHtml(s.reco && s.reco.sell, s.inst)}
+        ${legHtml(s.reco && s.reco.sell, s.inst)}`}
       </div>
       <div class="facts">${factChips(s)}</div>
       ${s.reco && s.reco.idea ? `<div class="idea">${escH(s.reco.idea)}</div>` : ''}
@@ -404,7 +424,7 @@ function renderTable(signals){
     const sell= s.reco&&s.reco.sell ? `${escH(s.reco.sell.strike)} ${escH(s.reco.sell.type)} @ ${money(s.reco.sell.ltp)}` : '—';
     const pat = s.pattern || {};
     return `<tr>
-      <td><b style="color:${instColor(s.inst)}">${escH(s.inst)}</b></td>
+      <td><b style="color:${instColor(s.inst)}">${escH(s.inst)}</b>${oiDown(s) ? ` <span style="color:var(--amber,#f59e0b)" title="${escH(oiDown(s).text)}">⚠ OI unavailable</span>` : ''}</td>
       <td>${numTxt(s.spot)} <span class="tnum ${up?'up':'dn'}" style="font-size:.62rem">${signed(s.changePct, '%')}</span></td>
       <td>${escH(pat.name)} <span class="pill ${senCls(pat.sentiment)}">${escH(pat.sentiment)}</span></td>
       <td>${escH(s.tfLabel)}</td>
@@ -449,7 +469,7 @@ async function load(){
     if (want !== curInst + '|' + curTf) return;      // the filter changed while this was in flight
     if (d && d.ok === false) throw new Error(d.error || 'server said not ok');
     const signals = (d.signals||[]);
-    renderCards(signals); renderTable(signals); renderTally(signals);
+    renderSxFail(signals); renderCards(signals); renderTable(signals); renderTally(signals);
     lastGood = hhmmss(new Date());
     const built = d.generatedAt ? new Date(d.generatedAt) : null;
     paintRef('ok', lastGood + (built && !isNaN(built) ? ' · built ' + hhmmss(built) : ''));

@@ -295,6 +295,7 @@
 
 <div id="toast"></div>
 
+<script src="/js/sensex-failclosed.js?v=20261013"></script>
 <script>
 const API = window.location.origin;
 const CFG = {
@@ -331,6 +332,14 @@ function priceState(d, p) {
   if (ltp == null) return { ltp: null, stale: true, why: 'no current price from the server' };
   if (d.stale) return { ltp, stale: true, why: d.staleReason || 'price is stale (last stored one)' };
   return { ltp, stale: false, why: '' };
+}
+/* T142 (docs/233 "T142 SENSEX fail-closed UI"): a stale price is not shown as current. The card shows "—" for
+   LTP, P&L, SL, target and trail, with the reason AS SENT ("SENSEX input unavailable — …" on SENSEX). priceState
+   keeps the stored ltp only for the T111 EXIT guard (which asks for the premium when stale). */
+function cardNumbers(inst, d, p, st) {
+  const down = st.stale ? ((window.SxFail && SxFail.describe(d, inst)) || { down: true, text: inst + ' price stale — ' + st.why, tone: 'warn', ageSec: null }) : null;
+  if (down) return { down, ltp: null, sl: null, tp: null, trail: null };
+  return { down: null, ltp: st.ltp, sl: pos(p.movingStop ?? p.sl), tp: pos(d.target), trail: pos(d.trailStop ?? p.movingStop) };
 }
 /* T111: strangle/condor engine numbers are PER UNIT (credit, maxLoss). Position ₹ = per unit × qty (lots) × lot. */
 function strangleRisk(p) {
@@ -530,11 +539,12 @@ async function loadLiveTrades(){
        fell back to the ENTRY, which prints a confident +0.0 % / ₹0 P&L; SL/trail
        fell back to 0 and target to a guessed entry×2.5. Unknown now stays "—". */
     const st = priceState(d, p); _px[inst] = st;
-    const ltp = st.ltp;
+    const cn = cardNumbers(inst, d, p, st);
+    const ltp = cn.ltp;
     const entry = pos(p.entryPrice);
-    const sl = pos(p.movingStop ?? p.sl);
-    const tp = pos(d.target);
-    const trail = pos(d.trailStop ?? p.movingStop);
+    const sl = cn.sl;
+    const tp = cn.tp;
+    const trail = cn.trail;
     const locked = !!(d.trailLocked || p.trailLocked);
     const pct = (ltp != null && entry != null) ? (ltp - entry) / entry * 100 : null;
     /* CONTRACTS, not lots, and never a guess.
@@ -566,12 +576,12 @@ async function loadLiveTrades(){
           <span class="abs mono ${abs===null?'':cls}" ${abs===null?`title="${pct==null?'no current price — P&amp;L not computed':'this position did not record its contract size — the rupee figure cannot be computed and is not guessed'}"`:''}>${abs===null?'₹—':((abs>=0?'+':'')+'₹'+Math.round(abs))}</span>
         </span>
       </div>
-      ${st.stale ? `<div class="stale-note" style="font-size:10.5px;color:var(--amber,#e0a030);padding:2px 0">⚠ STALE price — ${esc(st.why)}${d.priceAgeMs!=null?' · '+Math.round(d.priceAgeMs/1000)+'s old':''}. P&amp;L is at the last stored price${ltp==null?' (none — not computed)':''}; EXIT will ask for the exit premium.</div>` : ''}
+      ${cn.down ? `<div class="stale-note">${window.SxFail ? SxFail.bannerHtml(cn.down) : '<div style="color:var(--amber,#e0a030);font-size:12px">⚠ ' + esc(cn.down.text) + '</div>'}<div style="font-size:10.5px;color:var(--amber,#e0a030);padding:0 0 2px">No LTP, P&amp;L, stop or target is shown from a stale price (the stop was NOT moved). EXIT will ask for the exit premium.</div></div>` : ''}
       <div class="metrics">
-        <div class="m"><div class="k">LTP${st.stale?' ⚠':''}</div><div class="v ltp mono">${fmt(ltp)}</div></div>
-        <div class="m"><div class="k">SL</div><div class="v sl mono">${fmt(sl)}</div></div>
-        <div class="m"><div class="k">Target</div><div class="v tp mono">${fmt(tp)}</div></div>
-        <div class="m"><div class="k">Trail SL</div><div class="v tr mono">${fmt(trail)}${locked?'<span class="lock">🔒 locked</span>':''}</div></div>
+        <div class="m"><div class="k">LTP${cn.down?' ⚠':''}</div><div class="v ltp mono"${cn.down?` title="${esc(cn.down.text)}"`:''}>${fmt(ltp)}</div></div>
+        <div class="m"><div class="k">SL</div><div class="v sl mono"${cn.down?` title="${esc(cn.down.text)}"`:''}>${fmt(sl)}</div></div>
+        <div class="m"><div class="k">Target</div><div class="v tp mono"${cn.down?` title="${esc(cn.down.text)}"`:''}>${fmt(tp)}</div></div>
+        <div class="m"><div class="k">Trail SL</div><div class="v tr mono"${cn.down?` title="${esc(cn.down.text)}"`:''}>${fmt(trail)}${locked&&!cn.down?'<span class="lock">🔒 locked</span>':''}</div></div>
       </div>
       <div class="crow">
         <span class="entry">Entry ₹${fmt(entry)}${p.lots?' · '+p.lots+' lot':''}</span>

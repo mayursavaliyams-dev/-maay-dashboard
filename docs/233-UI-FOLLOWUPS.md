@@ -2734,3 +2734,63 @@ console error is the pre-existing `/favicon.ico` 404. All 41 `test/ui-*.test.js`
 **Rollback.** Copy `backups/t139-feed_2026-10-13/data-panel.html` → public/, `ui-bars-chip.test.js` → test/,
 `233-UI-FOLLOWUPS.md` → docs/; delete `public/js/feed-index-chains.js`, `test/ui-feed-health.test.js` and
 `test/fixtures/ui-live-2026-10-13/`. Static files, no restart.
+
+## T142 SENSEX fail-closed UI
+
+**Problem.** S1's T86–T88 (docs/198 §61-62, docs/228 T87) made the SENSEX inputs fail closed: when the Dhan SENSEX
+chain the bot holds is older than 60 s, undated or missing, the backend now refuses instead of answering 200 from an
+old chain. Pages were built against the old 200 replies. The four shapes (read from server.js / sensex-dhan-chain.js):
+
+| State | Route | Shape |
+|---|---|---|
+| gamma-blast refused | `GET /api/options/gamma-blast` | HTTP 503 `{ok:false, code:'SENSEX_INPUT_UNAVAILABLE', stale:true, chainAgeSec, reason:'SENSEX input unavailable — …'}` |
+| pattern OI absent | `GET /api/pattern-signals` row | `{oiAvailable:false, oiUnavailable:'SENSEX input unavailable — …', reco:null}` |
+| selftest | `GET /api/selftest` check `chainSx` | `{status:'WARN'` (stale/undated) or `'FAIL'` (nothing held)`, detail:'SENSEX input unavailable — …'}` (the route drops `stale`) |
+| position | `GET /api/position` (SENSEX), `/api/nifty/position` | 200 `{stale:true, status:'PRICE_STALE', staleReason, priceAgeMs, currentPrice, target, trailStop, pnlPct}` — numbers from the LAST STORED price |
+
+**Who reads them (Verified, grep of public/ 2026-10-13 00:3x).**
+- `/api/options/gamma-blast`: only `command.html` and `command-pro.html` — both RETIRED (`data-retired`, their scripts are
+  `type="text/plain"` and never run). `gamma-blast.html` and the dashboard card read `/api/gamma-blast/v2` and
+  `/api/gamma-blast/status`, which T88 did not change. So no live panel shows the 503 today; the shared helper's
+  `gammaView()` is ready (and tested) for the first page that does.
+- `/api/selftest`: no page reads it (only `_smoke-routes.json`). Helper handles the shape; nothing to wire.
+- `/api/pattern-signals`: `pattern-signals.html` (live); `signals4.html` is retired. → changed.
+- `/api/position`: `trade.html` (live; SENSEX + NIFTY cards). `dashboard.html` only POSTs `/api/position/enter`. → changed.
+- alerts-engine's SENSEX input row (T86) is already shown plainly on alerts.html "Live inputs right now" (ok = no, red,
+  detail as sent) — unchanged.
+
+**What changed.**
+- New `public/js/sensex-failclosed.js` (UMD → `window.SxFail`): `describe(reply, inst)` → `null` (not a fail-closed
+  reply) or `{down, kind, text, tone, ageSec}`. `text` is the reason AS SENT; on SENSEX it always reads
+  "SENSEX input unavailable — <reason>" (prefixed only when the server text lacks it); NIFTY stale reads
+  "NIFTY price stale — <reason>". Tone: 503 / selftest FAIL = red, the rest amber. `bannerHtml()` escapes, `role=status`,
+  wraps long text (`overflow-wrap:anywhere`, no inner scroll). `gammaView(status, body)` → blast `null` / score "—" on
+  any 503.
+- `trade.html`: new `cardNumbers()`; when the reply is stale the card shows the banner + "No LTP, P&L, stop or target is
+  shown from a stale price (the stop was NOT moved). EXIT will ask for the exit premium." and "—" for LTP, P&L % and ₹,
+  SL, Target, Trail SL (tooltip = the reason); no "🔒 locked" badge. Entry stays (a booked fact). `priceState()` is
+  unchanged, so the T111 EXIT guard still sees `stale` and asks for the premium (never sends 0). Fresh cards unchanged.
+- `pattern-signals.html`: `#sxFail` line above the cards (one per index+reason); a row with `oiAvailable:false` gets an
+  amber "OI unavailable" chip (tooltip = reason) instead of a Neutral "no OI", "no strike — <reason>" instead of
+  "no clean directional buy", and "⚠ OI unavailable" in the table. Pattern / momentum / trend still come from candles.
+  Other indices unchanged.
+
+**Limits (Verified / Unknown).** If SENSEX has no candles either, `/api/pattern-signals` sends no SENSEX row at all, so
+the page cannot know the OI reason — it shows the normal "No signals" empty state. The server's `staleReason` text still
+ends "price shown is the last stored one"; the page now shows no price, and its own line says so.
+
+**Tests.** `test/ui-sensex-failclosed.test.js` (48): helper on all four fixtures (+FAIL, PASS, NIFTY, escaping, null);
+trade.html `loadLiveTrades` and pattern-signals `renderSxFail/renderCards/renderTable` cut out of the pages and run in
+a vm against the fixtures — reason shown, none of 263.75 / 525.37 / 157.5 / 25.6 / ₹1,075 rendered, no throw, NIFTY
+cards unchanged; no silent catch; no Telegram. `test/ui-three-pages.test.js` now also cuts `oiDown`. All 42
+`test/ui-*.test.js` + perf-budget pass.
+
+**Browser (headless Edge, 00:3x IST 13 Oct, market closed).** Live: gamma-blast SENSEX answered 200 (chain 42 s old —
+the 503 was not reproducible at that moment), no open position, pattern-signals 0 signals → both pages render their
+normal states. Fixture replies injected via CDP Fetch (GETs only; no click, no POST): trade.html shows the banner and
+"—" ×6; pattern-signals shows the amber line. 1366 and 390: no inner scrollbars, no sideways scroll, the only console
+error is the pre-existing `/favicon.ico` 404. Shots: `reports/ui/2026-10-13/t142-*.png`.
+
+**Rollback.** Copy `backups/t142-sensex_2026-10-13/{trade.html,pattern-signals.html}` → public/,
+`ui-three-pages.test.js` → test/, `233-UI-FOLLOWUPS.md` → docs/; delete `public/js/sensex-failclosed.js` and
+`test/ui-sensex-failclosed.test.js`. Static files, no restart.
