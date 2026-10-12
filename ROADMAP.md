@@ -49,3 +49,5 @@ limits (T46, T138); route timings only measured on an idle bot (T127); /api/opti
 > Nightly plan 2026-10-12 23:55: +12 S1 rows (T127–T138, T130 PROPOSED = A17) and +11 S2 rows (T139–T149). TASKS.md
 > header line repaired (a stray "| DOING |…" prefix was committed on line 1). TODO now S1 22, S2 11 (S2 TODO with
 > dependencies DONE on Tue: T139–T143 = 5).
+
+> Owner change 2026-10-13 00:30: Tuesday 13 order = 10:20 T127 → T131 bhavcopy → T132 scorecard/census on official bars → T135 2X-miss study (P0, not Sunday). NO new alert feature until T132 and T135 are DONE. A17 = હા → T130 paper risk limits (3 open / 6 per day, account scope), old paper stats archived as pre-limits, recomputed post-limits.
