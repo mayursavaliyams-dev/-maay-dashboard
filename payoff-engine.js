@@ -74,6 +74,86 @@ function legGreeks(leg, spot, dteDays, r) {
   return { delta, gamma, theta: thetaAnnual / 365, vega };
 }
 
+/** Black-Scholes price per unit (r annual, T years). T ≤ 0 or σ ≤ 0 → intrinsic. Null when spot/strike invalid. */
+function bsPrice(type, spot, K, sigma, T, r = 0.06) {
+  if (!(spot > 0 && K > 0)) return null;
+  const intrinsic = type === 'CE' ? Math.max(spot - K, 0) : Math.max(K - spot, 0);
+  if (!(T > 0) || !(sigma > 0)) return intrinsic;
+  const sT = sigma * Math.sqrt(T);
+  const d1 = (Math.log(spot / K) + (r + sigma * sigma / 2) * T) / sT;
+  const d2 = d1 - sT;
+  const disc = K * Math.exp(-r * T);
+  return type === 'CE' ? spot * ncdf(d1) - disc * ncdf(d2) : disc * ncdf(-d2) - spot * ncdf(-d1);
+}
+
+/* T74 (S2 T110, 2026-10-12): WHAT-IF SCENARIOS.
+   Input  scenarios[] = { dSpotPct, dIvPts, days }  — spot shifted by dSpotPct %, every leg's IV
+          by dIvPts vol points, and `days` calendar days elapsed (DTE shrinks; at 0 the leg is
+          worth its intrinsic). Capped at MAX_SCENARIOS; anything malformed is refused with the
+          index, never coerced.
+   Output rows = { dSpotPct, dIvPts, days, spot, dteDays, pnl, pnlNet, legs[] } — Black-Scholes
+          re-price of every leg (the same model legGreeks uses, same r) minus its FILL price,
+          signed by side, × lots × lotSize, in ₹. `pnl` is null when any leg has no premium (a
+          fill of 0 is not a price). `pnlNet` also takes off the exit-at-market cost (charges +
+          crossing the book again) when costs are applied, else null.
+   A leg with no IV of its own is priced at 12% — the same fallback legGreeks uses — and is
+   marked ivAssumed:true on the leg, because then the model's "today" price can sit far from
+   the fill and every scenario inherits that gap (`basisGap` reports it at dSpot 0 / dIv 0 / 0 d). */
+const MAX_SCENARIOS = 50;
+function validateScenarios(list) {
+  if (list === undefined || list === null) return { ok: true, rows: null };
+  if (!Array.isArray(list)) return { ok: false, error: 'scenarios must be an array of {dSpotPct, dIvPts, days}' };
+  if (list.length > MAX_SCENARIOS) return { ok: false, error: `at most ${MAX_SCENARIOS} scenarios (got ${list.length})` };
+  const rows = [];
+  const field = (o, k, lo, hi, i) => {
+    if (o[k] === undefined || o[k] === null || o[k] === '') return { v: 0 };
+    const v = Number(o[k]);
+    if (!Number.isFinite(v)) return { err: `scenarios[${i}].${k} is not a number` };
+    if (v < lo || v > hi) return { err: `scenarios[${i}].${k} = ${v} is outside ${lo}..${hi}` };
+    return { v };
+  };
+  for (let i = 0; i < list.length; i++) {
+    const o = list[i];
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return { ok: false, error: `scenarios[${i}] must be an object` };
+    const a = field(o, 'dSpotPct', -50, 50, i), b = field(o, 'dIvPts', -50, 100, i), c = field(o, 'days', 0, 365, i);
+    const err = a.err || b.err || c.err;
+    if (err) return { ok: false, error: err };
+    rows.push({ dSpotPct: a.v, dIvPts: b.v, days: c.v });
+  }
+  return { ok: true, rows };
+}
+
+function scenarioRows(L, ctx, rows) {
+  const { spot, dteDays, lotSize, r, exitCost } = ctx;
+  const legIv = (l) => (Number(l.iv) || 12);
+  const priceAt = (l, S, ivPts, days) => {
+    const T = Math.max(0, dteDays - days) / 365;
+    const sigma = Math.max(0.5, legIv(l) + ivPts) / 100;   // a vol below 0.5 % is floored, not negative
+    return bsPrice(l.type, S, l.strike, sigma, T, r);
+  };
+  const one = (sc) => {
+    const S = spot * (1 + sc.dSpotPct / 100);
+    let pnl = 0, missing = false;
+    const legs = L.map((l) => {
+      const q = l.lots * lotSize, sgn = l.side === 'BUY' ? 1 : -1;
+      const px = priceAt(l, S, sc.dIvPts, sc.days);
+      if (!(l.premium > 0) || px === null) { missing = true; return { price: px === null ? null : round(px), pnl: null }; }
+      const p = (px - l.premium) * sgn * q;
+      pnl += p;
+      return { price: round(px), pnl: round(p) };
+    });
+    return {
+      dSpotPct: sc.dSpotPct, dIvPts: sc.dIvPts, days: sc.days,
+      spot: round(S), dteDays: round(Math.max(0, dteDays - sc.days), 2),
+      pnl: missing ? null : round(pnl),
+      pnlNet: missing || exitCost === null ? null : round(pnl - exitCost),
+      legs,
+    };
+  };
+  const base = one({ dSpotPct: 0, dIvPts: 0, days: 0 });
+  return { rows: rows.map(one), basisGap: base.pnl };
+}
+
 /**
  * Decide what one leg actually fills at, and what crossing the book costs.
  *
@@ -238,10 +318,24 @@ function buildPayoff(legs, ctx = {}) {
 
   // combined greeks
   const g = { delta: 0, gamma: 0, theta: 0, vega: 0 };
+  const legGreekRows = [];
   for (const l of L) {
     const lg = legGreeks(l, spot, dteDays, r), sgn = l.side === 'BUY' ? 1 : -1;
     g.delta += lg.delta * sgn * qty(l); g.gamma += lg.gamma * sgn * qty(l);
     g.theta += lg.theta * sgn * qty(l); g.vega += lg.vega * sgn * qty(l);
+    /* T74: per leg, ₹ position and signed (a short leg's delta is negative). */
+    legGreekRows.push({
+      greeks: { delta: round(lg.delta * sgn * qty(l), 2), gamma: round(lg.gamma * sgn * qty(l), 4),
+                theta: round(lg.theta * sgn * qty(l)), vega: round(lg.vega * sgn * qty(l)) },
+      ivAssumed: !(Number(l.iv) > 0),
+    });
+  }
+  legGreekRows.forEach((x, i) => { L[i].greeks = x.greeks; L[i].ivAssumed = x.ivAssumed; });
+
+  let scenarios = null, scenarioBasisGap = null;
+  if (Array.isArray(ctx.scenarios) && ctx.scenarios.length) {
+    const s2 = scenarioRows(L, { spot, dteDays, lotSize, r, exitCost: applyCosts ? costs.exitAtMarket : null }, ctx.scenarios);
+    scenarios = s2.rows; scenarioBasisGap = s2.basisGap;
   }
 
   // rough margin: defined-risk → max loss; else ~12% notional per naked short leg
@@ -274,6 +368,7 @@ function buildPayoff(legs, ctx = {}) {
     costs,
     costsApplied: applyCosts,
     breakEvenPctOfOutlay, breakEvenPctIfExited,
+    scenarios, scenarioBasisGap,
     note: 'PoP is a lognormal estimate at expiry, not a guarantee. Greeks are Black-Scholes (r=' + r + '). '
       + (applyCosts
         ? 'The curve already has ' + costs.heldToExpiry + ' of charges subtracted, and every leg is filled at ' + (pricing === 'ltp' ? 'LTP' : 'the ask/bid') + '.'
@@ -281,4 +376,4 @@ function buildPayoff(legs, ctx = {}) {
   };
 }
 
-module.exports = { buildPayoff, legPayoff, legGreeks, ncdf, computeCosts, priceLeg };
+module.exports = { buildPayoff, legPayoff, legGreeks, ncdf, computeCosts, priceLeg, bsPrice, validateScenarios, MAX_SCENARIOS };

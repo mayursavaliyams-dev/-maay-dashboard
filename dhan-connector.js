@@ -32,6 +32,17 @@ const BASE = () => String(process.env.DHAN_BASE_URL || 'https://api.dhan.co').re
 const CLIENT = () => String(process.env.DHAN_CLIENT_CODE || process.env.DHAN_CLIENT_ID || '').trim();
 const TIMEOUT_MS = () => Number(process.env.DHAN_TIMEOUT_MS || 20000);
 const CHAIN_GAP_MS = () => Number(process.env.DHAN_CHAIN_MIN_GAP_MS || 3100);
+/* T68 (2026-10-12): INDEX CHAINS GO FIRST WHEN THEY ARE DUE — without raising the rate.
+   The chain lane (dhan-rate 'chain') is ONE lane for the account: the 210-stock sweep and the
+   index chains share one request per 3.1 s. An index chain older than DHAN_INDEX_CHAIN_DUE_MS
+   (default 15 s) asks for the lane's high-priority queue, so it is the NEXT call after the
+   one in flight instead of waiting behind the sweep; the sweep yields that slot. The gap
+   between starts is the lane's own and is unchanged, so the total rate cannot rise.
+   Fairness bound: at most DHAN_INDEX_CHAIN_HIGH_PER_WINDOW (default 3) high grants per
+   due window, so index chains can take at most 3 × 3.1 s of every 15 s and the sweep keeps
+   the rest. A fresh (not-due) index chain waits in the ordinary FIFO queue as before. */
+const INDEX_CHAIN_DUE_MS = () => Math.max(1000, Number(process.env.DHAN_INDEX_CHAIN_DUE_MS) || 15000);
+const INDEX_CHAIN_HIGH_PER_WINDOW = () => Math.max(0, Number(process.env.DHAN_INDEX_CHAIN_HIGH_PER_WINDOW ?? 3) || 0);
 const QUOTE_GAP_MS = () => Number(process.env.DHAN_QUOTE_MIN_GAP_MS || 1100);
 /* Dhan allows 5 data requests a second; 220 ms keeps a margin under that. The
    option high/low backfill walks many legs in a loop, so this floor is what stops
@@ -113,6 +124,12 @@ class DhanConnector {
     this._quoteCache = new Map(); // inst → { at, price }
     this._expiry = new Map();     // inst → { day, list }
     this._lastChainAt = 0; this._chainQueue = Promise.resolve();
+    this._chainWait = {};         // inst → { reads, highReads, lastWaitMs, maxWaitMs, sumWaitMs } (T68)
+    this._highGrants = [];        // epoch ms of recent high-priority index-chain grants (fairness bound)
+    /* Optional listener, called once per chain that ARRIVED from the broker (never for a
+       cached read): (inst, chain, { at, waitMs, priority }). server.js uses it to observe
+       index-chain freshness wherever the chain was asked for (T68). */
+    this.onChainArrival = null;
     this._lastQuoteAt = 0; this._quoteQueue = Promise.resolve();
     this._lastDataAt = 0; this._dataQueue = Promise.resolve();
     /* server.js reaches for `live.client._post('/v2/charts/intraday', …)` in seven
@@ -203,7 +220,40 @@ class DhanConnector {
 
   /** One chain request at a time, never faster than Dhan's floor. */
   /* THE SAME LANE the 210-stock sweep uses: one account, one queue (dhan-rate.js). */
-  _serialiseChain(fn) { return rate.run('chain', CHAIN_GAP_MS(), fn); }
+  _serialiseChain(fn, opts) { return rate.run('chain', CHAIN_GAP_MS(), fn, opts); }
+
+  /** T68: should this index chain jump the ordinary queue? Due (older than the due window,
+      or never read) AND under the per-window grant cap. Pure decision + bookkeeping. */
+  _indexChainPriority(inst) {
+    const due = INDEX_CHAIN_DUE_MS();
+    const last = this.lastChainAt(inst);
+    if (last !== null && this.now() - last < due) return null;
+    const t = Date.now();
+    this._highGrants = this._highGrants.filter((x) => t - x < due);
+    if (this._highGrants.length >= INDEX_CHAIN_HIGH_PER_WINDOW()) return null;
+    this._highGrants.push(t);
+    return 'high';
+  }
+
+  /** T68: per-index chain freshness and how long each read waited in the shared lane. */
+  chainAges() {
+    const out = {};
+    const insts = new Set([...Object.keys(this._chainCache), ...Object.keys(this._chainWait)]);
+    for (const inst of insts) {
+      const at = this.lastChainAt(inst);
+      const w = this._chainWait[inst] || null;
+      out[inst] = {
+        lastChainAt: at,
+        ageSec: at === null ? null : Math.round((this.now() - at) / 100) / 10,
+        reads: w ? w.reads : 0,
+        highPriorityReads: w ? w.highReads : 0,
+        lastWaitMs: w ? w.lastWaitMs : null,
+        maxWaitMs: w ? w.maxWaitMs : null,
+        avgWaitMs: w && w.reads ? Math.round(w.sumWaitMs / w.reads) : null,
+      };
+    }
+    return out;
+  }
 
   /**
    * The candle shim, and the happy accident behind it.
@@ -517,10 +567,21 @@ class DhanConnector {
     const list = await this._expiries(inst);
     const today = istDay(this.now());
     const expiry = list.find((x) => x >= today) || list[0];
+    const priority = this._indexChainPriority(inst);
+    const enqueuedAt = Date.now();
+    let startedAt = null;
     const j = await this._serialiseChain(() => {
+      startedAt = Date.now();
       this._stats.chainCalls++;
       return this._post('/v2/optionchain', { UnderlyingScrip: meta.id, UnderlyingSeg: meta.chainSeg, Expiry: expiry });
-    });
+    }, priority ? { priority } : undefined);
+    const waitMs = startedAt === null ? null : startedAt - enqueuedAt;
+    const w = this._chainWait[inst] || (this._chainWait[inst] = { reads: 0, highReads: 0, lastWaitMs: null, maxWaitMs: null, sumWaitMs: 0 });
+    if (waitMs !== null) {
+      w.reads++; if (priority) w.highReads++;
+      w.lastWaitMs = waitMs; w.sumWaitMs += waitMs;
+      w.maxWaitMs = w.maxWaitMs === null ? waitMs : Math.max(w.maxWaitMs, waitMs);
+    }
     const data = j && j.data ? j.data : null;
     if (!data || !data.oc) throw new Error(`Dhan: no option chain for ${inst} ${expiry}`);
     const spot = num(data.last_price) ?? num(spotPrice);
@@ -536,7 +597,12 @@ class DhanConnector {
     }
     const out = { spotPrice: spot, atmStrike, strikes, timestamp: new Date(this.now()), source: 'dhan', expiry };
     const prev = this._chainCache[inst];
-    this._chainCache[inst] = { at: this.now(), data: out, promise: prev ? prev.promise : null };
+    const arrivedAt = this.now();
+    this._chainCache[inst] = { at: arrivedAt, data: out, promise: prev ? prev.promise : null };
+    if (typeof this.onChainArrival === 'function') {
+      try { this.onChainArrival(inst, out, { at: arrivedAt, waitMs, priority: priority || 'normal' }); }
+      catch (e) { noteCatch('chain-arrival-listener', e); }   // a listener failure never loses the chain
+    }
     return out;
   }
 
@@ -765,7 +831,8 @@ class DhanConnector {
   status() {
     const g = this.ordersAllowed();
     return { broker: 'dhan', connected: this.connected, indices: Object.keys(INDEX),
-             chainGapMs: CHAIN_GAP_MS(), quoteGapMs: QUOTE_GAP_MS(), dataGapMs: DATA_GAP_MS(), ...this._stats, lanes: rate.stats(), wsFeed: this._feedTried ? this.feedStatus() : null, upstoxFeed: this._upFeedTried ? this.upstoxFeedStatus() : null,
+             chainGapMs: CHAIN_GAP_MS(), quoteGapMs: QUOTE_GAP_MS(), dataGapMs: DATA_GAP_MS(), ...this._stats, lanes: rate.stats(), indexChains: this.chainAges(),
+             indexChainDueMs: INDEX_CHAIN_DUE_MS(), indexChainHighPerWindow: INDEX_CHAIN_HIGH_PER_WINDOW(), wsFeed: this._feedTried ? this.feedStatus() : null, upstoxFeed: this._upFeedTried ? this.upstoxFeedStatus() : null,
              orders: { allowed: g.allowed, tradeMode: g.tradeMode, dhanOrdersEnabled: g.dhanOrdersEnabled,
                        note: 'placeOrder throws unless BOTH are on, and then throws again because the path is not built' } };
   }

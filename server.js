@@ -1612,12 +1612,16 @@ app.get('/api/oi-change', async (req, res) => {
     const spot = await meta.priceGetter();
     const chain = await meta.chainGetter(spot);
     const atm = Number(chain.atmStrike) || 0;
+    /* T75 (S2 T113): a value the chain lacks stays null — `Number(x || 0)` sent it to the
+       page as a real-looking 0. Numbers stay numbers. */
     const cur = {};
     for (const s of (chain.strikes || [])) cur[s.strike] = {
-      ce: Number(s.ce?.oi || 0), pe: Number(s.pe?.oi || 0),
-      dCe: Number(s.ce?.changeOI || 0), dPe: Number(s.pe?.changeOI || 0),
-      vCe: Number(s.ce?.volume || 0), vPe: Number(s.pe?.volume || 0),
+      ce: _numOrNull(s.ce?.oi), pe: _numOrNull(s.pe?.oi),
+      dCe: _numOrNull(s.ce?.changeOI), dPe: _numOrNull(s.pe?.changeOI),
+      vCe: _numOrNull(s.ce?.volume), vPe: _numOrNull(s.pe?.volume),
     };
+    const sub = (a, b) => (a === null || b === null || b === undefined) ? null : a - b;
+    const chainAt = _chainArrivedAt(inst, chain);
     // Full Day = the chain's day-change (vs prev close), always available → base stays
     // null so the per-strike fallback (dCe/dPe) is used. Short windows = snapshot diff.
     let base = null;
@@ -1627,10 +1631,11 @@ app.get('/api/oi-change', async (req, res) => {
     const strikes = Object.keys(cur).map(Number).sort((a, b) => a - b).map(k => {
       const c = cur[k], b = base && base.byStrike[k];
       return b
-        ? { strike: k, ce: { changeOI: c.ce - b.ce, oi: c.ce, volume: c.vCe }, pe: { changeOI: c.pe - b.pe, oi: c.pe, volume: c.vPe } }
+        ? { strike: k, ce: { changeOI: sub(c.ce, b.ce), oi: c.ce, volume: c.vCe }, pe: { changeOI: sub(c.pe, b.pe), oi: c.pe, volume: c.vPe } }
         : { strike: k, ce: { changeOI: c.dCe, oi: c.ce, volume: c.vCe }, pe: { changeOI: c.dPe, oi: c.pe, volume: c.vPe }, fallback: true };
     });
     res.json({ instrument: inst, atmStrike: atm, spotPrice: spot, window: win, snapshots: arr.length,
+      chainAt, chainAgeSec: chainAt === null ? null : Math.round((Date.now() - chainAt) / 100) / 10,
       baselineAt: base ? new Date(base.t + 5.5 * 3600e3).toISOString().slice(11, 16) : null,
       baselineSpot: base ? base.spot : null, strikes });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -1656,12 +1661,16 @@ app.get('/api/oi-signals', async (req, res) => {
     const chain = await meta.chainGetter(spot);
     const atm  = Number(chain.atmStrike) || 0;
 
+    /* T75: absent OI / OI change stay null (they used to become 0). LTP keeps its old
+       treatment — the premium-change test below reads a 0 LTP as "no premium". */
     const cur = {};
     for (const s of (chain.strikes || [])) cur[s.strike] = {
-      ce: Number(s.ce?.oi || 0), pe: Number(s.pe?.oi || 0),
-      dCe: Number(s.ce?.changeOI || 0), dPe: Number(s.pe?.changeOI || 0),
+      ce: _numOrNull(s.ce?.oi), pe: _numOrNull(s.pe?.oi),
+      dCe: _numOrNull(s.ce?.changeOI), dPe: _numOrNull(s.pe?.changeOI),
       cl: Number(s.ce?.ltp || 0), pl: Number(s.pe?.ltp || 0),
     };
+    const chainAt = _chainArrivedAt(inst, chain);
+    const subN = (a, b) => (a === null || b === null || b === undefined) ? null : a - b;
 
     let base = null;
     if (win !== 'full') { const mins = parseInt(win) || 0, target = Date.now() - mins * 60000;
@@ -1690,11 +1699,12 @@ app.get('/api/oi-signals', async (req, res) => {
     const buy = [], sell = [];
     for (const k of Object.keys(cur).map(Number).sort((a, b) => a - b)) {
       const c = cur[k], b = base && base.byStrike[k];
-      const ceChg = b ? c.ce - b.ce : c.dCe;
-      const peChg = b ? c.pe - b.pe : c.dPe;
+      const ceChg = b ? subN(c.ce, b.ce) : c.dCe;
+      const peChg = b ? subN(c.pe, b.pe) : c.dPe;
       const cePx  = (b && b.cl != null && c.cl) ? c.cl - b.cl : null;
       const pePx  = (b && b.pl != null && c.pl) ? c.pl - b.pl : null;
-      totCe += ceChg; totPe += peChg;
+      if (ceChg !== null) totCe += ceChg;
+      if (peChg !== null) totPe += peChg;
       for (const lg of [classify(k, 'CE', ceChg, cePx), classify(k, 'PE', peChg, pePx)]) {
         if (lg) (lg.dir > 0 ? buy : sell).push(lg);
       }
@@ -1718,6 +1728,7 @@ app.get('/api/oi-signals', async (req, res) => {
 
     res.json({
       ok: true, instrument: inst, window: win, atmStrike: atm, spotPrice: spot,
+      chainAt, chainAgeSec: chainAt === null ? null : Math.round((Date.now() - chainAt) / 100) / 10,
       snapshots: arr.length, baselineAt: base ? new Date(base.t + 5.5 * 3600e3).toISOString().slice(11, 16) : null,
       spotMove, premiumAware: !!base,
       net: { bias, label, callOIChg: Math.round(totCe), putOIChg: Math.round(totPe) },
@@ -3369,6 +3380,15 @@ function _optionSnapshotError(res, error) {
   });
 }
 
+/* T68/T75: epoch ms the chain ARRIVED from the broker. The connector stamps `timestamp` at
+   arrival (Dhan: a Date; Upstox: an ISO string); lastChainAt() is the fallback. Null if neither. */
+function _chainArrivedAt(inst, chain) {
+  const t = chain && chain.timestamp != null ? new Date(chain.timestamp).getTime() : NaN;
+  if (Number.isFinite(t) && t > 0) return t;
+  const l = live && typeof live.lastChainAt === 'function' ? Number(live.lastChainAt(inst)) : NaN;
+  return Number.isFinite(l) && l > 0 ? l : null;
+}
+
 async function _buildOptionSnapshot(instrument = 'NIFTY') {
   const inst = String(instrument || 'NIFTY').toUpperCase();
   const cached = _optionSnapshotCache.get(inst);
@@ -3535,6 +3555,9 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
       // The value was already computed above for the Black-Scholes fill and then
       // dropped here — it was never missing from the feed, only unpublished.
       expiry: _bsmExp,
+      /* T68/T75: when THIS chain arrived from the broker (epoch ms), not when the snapshot
+         was assembled (`ts`). Null when the connector does not say. */
+      chainAt: _chainArrivedAt(inst, chain),
       source: chain?.source || DATA_SOURCE,
       timestamp: new Date(analyticsAt).toISOString(),
       ts: analyticsAt,
@@ -3566,7 +3589,9 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
        consumes it. A cached read (the early return above) is deliberately not
        re-observed: counting the same snapshot twice would halve every measured
        inter-tick gap and make a dying feed look twice as lively as it is. */
-    if (typeof _observeChain === 'function') _observeChain(inst, data);
+    /* T68: a snapshot built from a chain arrival the connector listener already observed
+       is the same chain — counting it again would halve the measured gaps. */
+    if (typeof _observeChain === 'function' && !_feedAlreadyObserved(inst, data.chainAt)) _observeChain(inst, data);
     return data;
   } catch (error) {
     _optionSnapshotCache.delete(inst);
@@ -6247,10 +6272,37 @@ app.get('/api/ema-stack', async (req, res) => {
 // + trend into a BULLISH/BEARISH/NEUTRAL verdict, and names a BUY leg + SELL leg.
 // ════════════════════════════════════════════════════════════════════════════
 const PS_INSTS = {
-  NIFTY:     { sid: INDEX_ID.NIFTY, step: 50,  lot: Number(process.env.NIFTY_LOT_SIZE     || 65), label: 'Nifty 50',   analytics: '/api/nifty/options/analytics' },
-  BANKNIFTY: { sid: INDEX_ID.BANKNIFTY, step: 100, lot: Number(process.env.BANKNIFTY_LOT_SIZE || 30), label: 'Nifty Bank',  analytics: '/api/banknifty/options/analytics' },
-  SENSEX:    { sid: INDEX_ID.SENSEX, step: 100, lot: Number(process.env.SENSEX_LOT_SIZE    || 20), label: 'BSE Sensex', analytics: '/api/options/analytics' },
+  /* T76 (S2 T115): lot from the instrument registry (it honours the env override and
+     returns null for an unknown contract) — no private 65/30/20 fallback here. */
+  NIFTY:     { sid: INDEX_ID.NIFTY, step: 50,  lot: _psRegistryLot('NIFTY'), label: 'Nifty 50',   analytics: '/api/nifty/options/analytics' },
+  BANKNIFTY: { sid: INDEX_ID.BANKNIFTY, step: 100, lot: _psRegistryLot('BANKNIFTY'), label: 'Nifty Bank',  analytics: '/api/banknifty/options/analytics' },
+  SENSEX:    { sid: INDEX_ID.SENSEX, step: 100, lot: _psRegistryLot('SENSEX'), label: 'BSE Sensex', analytics: '/api/options/analytics' },
 };
+function _psRegistryLot(inst) {
+  try { const v = Number(require('./instrument-registry').lotSize(inst)); return Number.isFinite(v) && v > 0 ? v : null; }
+  catch (e) { console.warn(`[pattern-signals] registry lot for ${inst} unavailable: ${e.message} — lot reported as null`); return null; }
+}
+/* T76: what is actually known about a pattern signal's edge. No candlestick-pattern backtest
+   exists in this repository (docs/001-D R-10), so every signal is UNMEASURED with n = 0 — unless
+   a stored measurement file exists (data/pattern-signals-evidence.json, keyed `INST|TF|PATTERN`
+   or `ALL|TF|PATTERN`, each { n, pf, doc }). A stored row with n < 30 is reported as
+   INSUFFICIENT, never as MEASURED. */
+function _psEvidence(inst, tf, patternName) {
+  let book = null;
+  try {
+    const f = process.env.PATTERN_SIGNALS_EVIDENCE_FILE || require('path').join(__dirname, 'data', 'pattern-signals-evidence.json');
+    if (require('fs').existsSync(f)) book = require('./safe-write').readJsonSync(f, null);
+  } catch (e) { console.warn(`[pattern-signals] evidence file unreadable: ${e.message} — signals stay UNMEASURED`); book = null; }
+  const rows = book && typeof book === 'object' ? (book.rows || book) : null;
+  const key = (i) => `${i}|${tf}|${String(patternName || '').toUpperCase()}`;
+  const hit = rows ? (rows[key(inst)] || rows[key('ALL')] || null) : null;
+  if (hit && Number.isFinite(Number(hit.n)) && Number(hit.n) > 0) {
+    const n = Number(hit.n), pf = Number.isFinite(Number(hit.pf)) ? Number(hit.pf) : null;
+    return { verdict: n >= 30 ? 'MEASURED' : 'INSUFFICIENT', n, pf, doc: hit.doc || null };
+  }
+  return { verdict: 'UNMEASURED', n: 0, pf: null, doc: 'docs/001-D-RESEARCH-INTEGRITY-AUDIT.md (R-10)',
+    why: 'no candlestick-pattern backtest exists in this repository — the confidence is a rule score, not a measured hit rate' };
+}
 const PS_TFS = [{ m: 5, label: '5m' }, { m: 15, label: '15m' }, { m: 60, label: '1hr' }];
 const PS_CACHE_MS = Number(process.env.PATTERN_SIGNALS_CACHE_MS) || 30000;
 
@@ -6706,11 +6758,13 @@ app.get('/api/pattern-signals', async (req, res) => {
       if (!oneMin || !(oneMin.close || []).length) return;
       for (const tf of tfs) {
         const sig = candlestickPatterns.analyzeTimeframe({ oneMin, minutesPerBar: tf.m, analytics, lot: cfg.lot });
-        if (sig) out.push({ inst, instLabel: cfg.label, tf: tf.m, tfLabel: tf.label, iv: analytics?.iv ?? null, oiAvailable: !!analytics, ...sig });
+        if (sig) out.push({ inst, instLabel: cfg.label, tf: tf.m, tfLabel: tf.label, iv: analytics?.iv ?? null, oiAvailable: !!analytics, ...sig,
+          lot: cfg.lot, evidence: _psEvidence(inst, tf.m, sig.pattern && sig.pattern.name) });
       }
     }));
     // HIGH-conviction first (1hr + factors aligned), then MEDIUM, then by confidence;
-    // neutrals sink to the bottom. Operationalizes the backtest: trust aligned 1hr setups.
+    // neutrals sink to the bottom. (An ordering rule, not a measured result — there is no
+    // candlestick backtest; see evidence.verdict on each signal.)
     const cw = c => c === 'HIGH' ? 3000 : c === 'MEDIUM' ? 2000 : 0;
     const rank = s => cw(s.confluence.conviction) + (s.confluence.bias !== 'NEUTRAL' ? 500 : 0) + s.confluence.confidence;
     out.sort((a, b) => rank(b) - rank(a));
@@ -7734,6 +7788,9 @@ function _payoffLegContext({ symbol, inst, strike, type }) {
 app.post('/api/strategy/payoff', async (req, res) => {
   try {
     const b = req.body || {};
+    /* T74: optional what-if rows — validated (cap 50) before anything is priced. */
+    const sc = payoffEngine.validateScenarios(b.scenarios);
+    if (!sc.ok) return res.status(400).json({ ok: false, error: sc.error, maxScenarios: payoffEngine.MAX_SCENARIOS });
     const symbol = String(b.symbol || '').trim().toUpperCase();
     let spot = Number(b.spot) || 0;
     let lotSize = Number(b.lotSize) || 0;
@@ -7764,6 +7821,7 @@ app.post('/api/strategy/payoff', async (req, res) => {
       ivPct: Number(b.ivPct) || undefined,
       pricing: b.pricing === 'ltp' ? 'ltp' : 'ask-bid',
       applyCosts: b.applyCosts !== false,
+      scenarios: sc.rows,
     });
 
     /* Can this position clear its own costs? Judged against what these exact
@@ -7933,6 +7991,50 @@ console.log(`[risk-guard] data gate attached — ${guardedBroker.dataGateArmed ?
 /* Feed every chain snapshot through the quality tracker. This is the only place
    the gate learns anything, so it is wired at the point the chain is built
    rather than left for each engine to remember. */
+/* T68 (2026-10-12) — WHAT COUNTS AS A FRESH CHAIN.
+   MEASURED 2026-10-12 09:15–15:30 (data/logs/server.log, this session): 96 feed OUTAGES; the
+   gap between two observed chains was median 253 s, p90 295 s, max 302 s — while the bot loop
+   was reading the NIFTY / SENSEX / BANKNIFTY chains every few seconds for its engines. Those
+   reads were never observed: only a chain built by _buildOptionSnapshot (i.e. a page asking
+   for /api/options/*) counted. The chain lane itself costs seconds, not minutes — the stock
+   sweep is serial, one request in flight, so an index read waits ~1–4 lane slots (S2 measured
+   5–13 s at 13:50). So the fix has two parts:
+     1. every index chain that ARRIVES from the broker is observed once, whoever asked for it
+        (dhan-connector onChainArrival → _onIndexChainArrival), and a snapshot built from an
+        arrival already observed is not counted again (that would halve the measured gaps);
+     2. a DUE index chain (≥ 15 s old) gets the next slot in the shared chain lane ahead of the
+        sweep, with the same gap between starts (dhan-connector _indexChainPriority).
+   The outage rule itself is unchanged: no observed chain for FEED_OUTAGE_AFTER_MS is still an
+   OUTAGE, and its reason now names the cause (_feedCause). */
+const _feedObservedAt = new Map();   // inst → chainAt (epoch ms) of the last chain observed
+const _feedKeys = new Map();         // inst → { keys, at } — expected strike-sides per index
+const FEED_EXPECT_KEEP_MS = 10 * 60 * 1000;
+function _feedAlreadyObserved(inst, chainAt) {
+  const k = String(inst || '').toUpperCase();
+  return Number.isFinite(chainAt) && (_feedObservedAt.get(k) || 0) >= chainAt;
+}
+function _onIndexChainArrival(inst, chain, info = {}) {
+  const k = String(inst || '').toUpperCase();
+  const at = Number.isFinite(info.at) ? info.at : Date.now();
+  feedHealth.noteChainArrival(k, at, info);
+  if (_feedAlreadyObserved(k, at)) return;
+  _observeChain(k, { strikes: (chain && chain.strikes) || [], timestamp: chain && chain.timestamp, chainAt: at });
+}
+function _feedCause(chains) {
+  let lane = null;
+  try { lane = require('./dhan-rate').stats().chain || null; }
+  catch (e) { lane = { error: e.message }; }
+  const ages = Object.entries(chains || {}).map(([k, c]) => `${k} ${c.ageSec}s ago`).join(', ') || 'no index chain has arrived since start';
+  if (!lane || lane.error) return `chain lane stats unavailable${lane && lane.error ? ` (${lane.error})` : ''}; index chains: ${ages}`;
+  const queued = (lane.queued || 0) + (lane.queuedHigh || 0);
+  const recent = (lane.byCaller || []).slice().sort((a, b) => String(b.lastAt || '').localeCompare(String(a.lastAt || '')))[0];
+  const who = recent ? (/stock-options|stock_options|_soTick|refresh/.test(recent.who) ? 'stock sweep' : recent.who) : 'unknown caller';
+  if (lane.restingForSec > 0) return `chain lane resting ${lane.restingForSec}s after broker rate refusals (${lane.refusals} total); index chains: ${ages}`;
+  if (queued > 0) return `chain budget busy: ${who} — ${queued} request(s) queued in the shared chain lane (${lane.queuedHigh || 0} high-priority); index chains: ${ages}`;
+  return `chain lane idle — no index chain was requested or the broker did not answer; index chains: ${ages}`;
+}
+feedHealth.causeOf = _feedCause;
+
 function _observeChain(inst, snap) {
   try {
     const keys = [];
@@ -7950,13 +8052,36 @@ function _observeChain(inst, snap) {
         });
       }
     }
-    feedHealth.expectInstruments(keys);
+    /* Expected = the union of every index observed in the last 10 minutes (it used to be
+       replaced by whichever index was observed last, so coverage flipped between indices). */
+    const now = Date.now();
+    _feedKeys.set(String(inst).toUpperCase(), { keys, at: now });
+    const expected = [];
+    for (const [k, v] of _feedKeys) { if (now - v.at > FEED_EXPECT_KEEP_MS) _feedKeys.delete(k); else expected.push(...v.keys); }
+    feedHealth.expectInstruments(expected);
+    if (Number.isFinite(snap.chainAt)) _feedObservedAt.set(String(inst).toUpperCase(), snap.chainAt);
     feedHealth.notePoll({ ok: true, instrumentsReturned: keys.length, targetIntervalMs: 2500 });
   } catch (e) {
     // A failure to OBSERVE is itself a feed failure, and is recorded as one.
     feedHealth.notePoll({ ok: false, error: e.message });
   }
 }
+/* Wire the arrival listener (Dhan connector only; another connector keeps the old
+   snapshot-only observation, and says nothing different). */
+if (live && Object.prototype.hasOwnProperty.call(live, 'onChainArrival')) {
+  live.onChainArrival = _onIndexChainArrival;
+  console.log('[feed] index-chain arrivals observed at the connector (T68) — every broker chain counts once, whoever asked');
+}
+/* T68: per-index chain age + lane wait, read-only. `connector` is the connector's own view
+   (reads, high-priority reads, wait in the shared chain lane); `observed` is what the feed
+   monitor saw. */
+app.get('/api/feed/index-chains', (_req, res) => {
+  let lane = null, connector = null;
+  try { lane = require('./dhan-rate').stats().chain || null; } catch (e) { lane = { error: e.message }; }
+  try { connector = typeof live.chainAges === 'function' ? live.chainAges() : null; } catch (e) { connector = { error: e.message }; }
+  res.json({ ok: true, at: Date.now(), observed: feedHealth.chains(), connector, lane,
+    note: 'ageSec = seconds since that index chain ARRIVED from the broker; waitMs = time the read queued in the shared 1-per-3.1 s chain lane' });
+});
 
 app.get('/api/data-quality/status', (req, res) => res.json({ ok: true, ...dataGate.status() }));
 app.get('/api/data-quality/scorecard', (req, res) => res.json({ ok: true, ...dataGate.scorecard() }));

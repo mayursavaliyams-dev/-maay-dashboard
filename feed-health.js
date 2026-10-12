@@ -53,6 +53,11 @@ class FeedHealth {
     this.now = deps.now || (() => Date.now());
     this.log = deps.log || console;
     this.onAlert = deps.onAlert || null;
+    /* T68: optional — returns a short string naming WHY no fresh chain was observed (for
+       example the chain lane is busy with the stock sweep). It only annotates the outage
+       reason; it never decides whether there IS an outage. */
+    this.causeOf = deps.causeOf || null;
+    this.chainArrivals = new Map();  // inst → { lastChainAt, waitMs, priority, n }
 
     this.startedAt = this.now();
     this.polls = [];                 // { at, ok, ms, count }
@@ -107,9 +112,41 @@ class FeedHealth {
     return entry;
   }
 
+  /**
+   * T68: one index chain ARRIVED from the broker (inst, epoch ms). Recorded per index so the
+   * status can say how old each index's chain is. It does not by itself count as a poll —
+   * the caller decides that (server.js counts each arrival once, as one observed poll).
+   */
+  noteChainArrival(inst, at, info = {}) {
+    const k = String(inst || '').toUpperCase();
+    if (!k || num(at) === null) return null;
+    const prev = this.chainArrivals.get(k);
+    const rec = { lastChainAt: Number(at), waitMs: num(info.waitMs), priority: info.priority || null, n: (prev ? prev.n : 0) + 1 };
+    this.chainArrivals.set(k, rec);
+    return rec;
+  }
+
+  /** Per-index chain age, as of now. An index that never arrived is simply absent. */
+  chains() {
+    const now = this.now(), out = {};
+    for (const [k, r] of this.chainArrivals) {
+      out[k] = { lastChainAt: r.lastChainAt, ageSec: r2((now - r.lastChainAt) / 1000, 1),
+        lastWaitMs: r.waitMs, lastPriority: r.priority, arrivals: r.n };
+    }
+    return out;
+  }
+
+  _cause() {
+    if (!this.causeOf) return null;
+    try { const c = this.causeOf(this.chains()); return c ? String(c).slice(0, 300) : null; }
+    catch (e) { return `cause unknown (${e.message})`; }
+  }
+
   _openOutage(reason) {
     const now = this.now();
-    this._outageOpen = { from: new Date(now).toISOString(), fromMs: now, to: null, durationMs: null, reason };
+    const cause = this._cause();
+    if (cause) reason = `${reason} — cause: ${cause}`;
+    this._outageOpen = { from: new Date(now).toISOString(), fromMs: now, to: null, durationMs: null, reason, cause: cause || null };
     this.log.error(`[feed] OUTAGE — ${reason}`);
   }
 
@@ -193,6 +230,9 @@ class FeedHealth {
       pastOutages: this.outages.slice(-20),
       coverage: cov,
       cadence: this.cadence(),
+      /* T68: how old each index's chain is, and how long its last read waited in the shared
+         chain lane — so an OUTAGE can be told apart from "chains arrive, the lane is crowded". */
+      chains: this.chains(),
 
       /* Reported, not omitted, and reported as NOT_APPLICABLE rather than as a
          flattering number. Omitting it would leave a reader assuming it was

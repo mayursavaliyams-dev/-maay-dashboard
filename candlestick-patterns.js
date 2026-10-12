@@ -301,19 +301,24 @@ function recommendStrikes(bias, a, lot) {
   const leg = (strike, type) => {
     const row = pickRow(rows, strike);
     const ltp = row ? Number((type === 'CE' ? row.ce?.ltp : row.pe?.ltp) || 0) : 0;
-    return { strike, type, ltp: +ltp.toFixed(2), lot, value: +(ltp * lot).toFixed(0) };
+    /* T76: lot comes from the instrument registry and may be null (unknown contract) —
+       then the ₹ value is null too, not ltp × 0. */
+    const lotN = Number(lot) > 0 ? Number(lot) : null;
+    return { strike, type, ltp: +ltp.toFixed(2), lot: lotN, value: lotN === null ? null : +(ltp * lotN).toFixed(0) };
   };
+  /* T76: a single short option is NAKED — "defined floor/cap" described a spread this
+     recommendation does not contain. */
   if (bias === 'BULLISH') {
     return {
       buy: { ...leg(atm, 'CE'), action: 'BUY', note: 'directional long (theta-risk)' },
-      sell: { ...leg(atm - step, 'PE'), action: 'SELL', note: 'put credit — bullish, defined floor' },
+      sell: { ...leg(atm - step, 'PE'), action: 'SELL', note: 'naked short put — bullish; loss grows if price falls (not capped)' },
       idea: 'Bias up → buy ATM CE for momentum, or sell OTM PE to collect premium with an upward bias.',
     };
   }
   if (bias === 'BEARISH') {
     return {
       buy: { ...leg(atm, 'PE'), action: 'BUY', note: 'directional short (theta-risk)' },
-      sell: { ...leg(atm + step, 'CE'), action: 'SELL', note: 'call credit — bearish, defined cap' },
+      sell: { ...leg(atm + step, 'CE'), action: 'SELL', note: 'naked short call — bearish; loss is UNBOUNDED if price rises (no cap)' },
       idea: 'Bias down → buy ATM PE for momentum, or sell OTM CE to collect premium with a downward bias.',
     };
   }

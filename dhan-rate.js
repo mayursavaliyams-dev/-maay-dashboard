@@ -81,16 +81,29 @@ function run(name, gapMs, fn, opts = {}) {
 }
 function pump(L) {
   if (L.busy) return;
-  const job = L.high.shift() || L.jobs.shift();
-  if (!job) return;
+  /* T68 (2026-10-12): the job is CHOSEN after the gap has elapsed, not before. It used to be
+     shifted off the queue first and then slept the gap, so a high-priority call arriving during
+     that sleep went behind a job that had already been picked — "next" meant "second". Peeking
+     keeps the same gap (the head's), then the high queue is consulted at the moment of the
+     start. Order of waiting calls is the only thing that changes; the spacing is the same. */
+  const peek = L.high[0] || L.jobs[0];
+  if (!peek) return;
+  const gapWait = (g) => {
+    const gap = Math.max(0, Number(g) || 0);
+    const since = Date.now() - L.last;
+    return L.last ? Math.min(gap, Math.max(0, gap - since)) : 0;
+  };
+  /* A job that can start NOW is chosen now (synchronously), exactly as before — only a job
+     that has to wait the gap is chosen at the end of the wait. */
+  let job = (gapWait(peek.gapMs) <= 0 && L.pauseUntil <= Date.now()) ? (L.high.shift() || L.jobs.shift()) : null;
   L.busy = true;
   (async () => {
-    const gap = Math.max(0, Number(job.gapMs) || 0);
-    const since = Date.now() - L.last;
-    const wait = L.last ? Math.min(gap, Math.max(0, gap - since)) : 0;
-    if (wait > 0) {
-      L.waitedMs += wait;
-      await new Promise((r) => setTimeout(r, wait));
+    if (!job) {
+      const w0 = gapWait(peek.gapMs);
+      if (w0 > 0) { L.waitedMs += w0; await new Promise((r) => setTimeout(r, w0)); }
+      job = L.high.shift() || L.jobs.shift();
+      const w1 = gapWait(job.gapMs);                       // a job with a longer gap still gets its own
+      if (w1 > 0) { L.waitedMs += w1; await new Promise((r) => setTimeout(r, w1)); }
     }
     /* BACK-OFF (2026-09-30): at 09:50 Dhan refused 473 of 473 candle calls and 79 of 87
        quote calls ("Too many requests. Further requests may result in the user being
