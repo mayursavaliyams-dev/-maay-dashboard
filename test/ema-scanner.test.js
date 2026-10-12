@@ -364,7 +364,7 @@ console.log('\nrollback');
   const OWN = /^(ema-scanner[\\/]|config[\\/]ema-scanner\.json$|tools[\\/]ema-scanner-(verify|install|backtest|backtest-daily)\.js$|tools[\\/]no-repaint-verify\.js$|tools[\\/]ema-scan[\\/]|test[\\/]ema-scanner|test[\\/]no-repaint\.test\.js$|docs[\\/]EMA-SCANNER|public[\\/]ema-scanner\.html$)/;
   /* iv-oi-ema.js + its test (docs/212): the Phase 1 page READS the scanner (board / symbol routes, cards and IV
      files) and is removed with its own files — deleting them leaves the scanner untouched */
-  const SITES = { 'server.js': 0, [path.join('public', 'js', 'rail.js')]: 1, [path.join('test', 'testing-rule.test.js')]: 3,
+  const SITES = { 'server.js': 1 /* T79: one read-only ws-bars peek() in /api/feed/index-chains (outside the mount block) */, [path.join('public', 'js', 'rail.js')]: 1, [path.join('test', 'testing-rule.test.js')]: 3,
     'iv-oi-ema.js': 12, [path.join('test', 'iv-oi-ema.test.js')]: 3,
     /* research that drives the scanner's own code (docs/208-209, docs/211) and the read-only risk view (docs/213):
        they READ the scanner, never register it — counted here so a new reference still has to be named */
@@ -390,7 +390,10 @@ console.log('\nrollback');
        docs/218 trail exit, as bt-phase4.js) — read only, never registers */
     'bt-highlow.js': 1,
     /* T47 Phase 2 verify (2026-10-12): compares the scanner's live cards / candles against official 1-min — read only, never registers */
-    [path.join('tools', 'phase2-verify-day.js')]: 11,
+    [path.join('tools', 'phase2-verify-day.js')]: 14,   // + T78 (2026-10-12): --only ws-bars reads data/ema-scanner/ws-bars/<day>-1m.jsonl.gz (read only)
+    /* T79 (2026-10-12): /api/feed/index-chains READS ws-bars peek().segmentCoverage() (per-segment WS option coverage); the
+       T78 / T79 tests check that read and the ws-bars router with a fake feed — read only, never register */
+    [path.join('test', 'chain-arrival-recorder.test.js')]: 3, [path.join('test', 'bars-labels.test.js')]: 1,
     /* T77 (2026-10-12): ema-cross decides its stock crosses on the scanner's FINAL bars — it READS the scanner's
        finalize lag (config) and its peek() door (candles.finalAt on the scanner's own builders); never registers.
        Without the scanner, ema-cross fails closed (WAIT "NO FINAL SOURCE", no stock alert). Its tests drive the same door. */

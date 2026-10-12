@@ -459,11 +459,13 @@ module.exports = function mountEmaCross(app, deps) {
     const today = [...it.cand.values()].sort((a, b) => a.t - b.t).map((b) => ({ ...b, day }));
     return (it.past || []).concat(today);
   }
+  /* T78: the label of the bar an alert was decided on — ws = WebSocket trades, an exact non-ws bar = exchange 1-min (official), else a quote-sampled candle */
+  const barsOf = (bar) => (bar && bar.src === 'ws' ? 'ws-trades' : bar && bar.exact ? 'official' : 'sampled');
   function mkAlert(it, bar, x, fromHistory) {
     return { lagSec: fromHistory ? null : r1((Date.now() - (bar.t + TF_MS)) / 1000), id: `${it.key}|${bar.t}`, key: it.key, kind: it.kind, symbol: it.sym, list: it.list, type: it.type || null, strike: it.strike ?? null, expiry: it.expiry || null,
       time: hmOf(bar.t + TF_MS), at: bar.t + TF_MS, candle: `${hmOf(bar.t)}-${hmOf(bar.t + TF_MS)}`, close: r2(bar.c), ema9: r2(x.ema9), ema21: r2(x.ema21), ema50: r2(x.ema50),
       what: x.what.map((k) => WHAT[k]), exact: !!bar.exact, final: !!bar.exact, candleCloseAt: bar.t + TF_MS, fromHistory: !!fromHistory, seenAt: Date.now(),
-      src: bar.src || null, latencyMs: fromHistory ? null : Date.now() - (bar.t + TF_MS) };
+      src: bar.src || null, bars: barsOf(bar), latencyMs: fromHistory ? null : Date.now() - (bar.t + TF_MS) };
   }
   /* write-once: an id already emitted is never emitted again, changed or removed */
   function push(a) { if (S.alertIds.has(a.id)) return false; S.alertIds.add(a.id); S.alerts.push(a); return true; }
@@ -557,7 +559,7 @@ module.exports = function mountEmaCross(app, deps) {
       time: hmOf(closeAt), at: closeAt, close: r2(bar.c), ema9: r2(x.ema9), ema21: r2(x.ema21), ema50: r2(x.ema50), volX, contracts: { same, of }, dayChgPct: dayChg,
       why: why.join(' · '), seenAt: T, lagSec: r1((T - closeAt) / 1000), candleCloseAt: closeAt, final: !!bar.exact, m15: null, m30: null, m60: null,
       /* T83: which FINAL bar decided it (ws = WebSocket trades closed at end + grace; rest = exchange 1-min REST) and how long after the close */
-      src: bar.src || null, latencyMs: Math.max(T, Date.now()) - closeAt, reconcile: null };   // measured at EMISSION (after this bucket's compute)
+      src: bar.src || null, bars: barsOf(bar), latencyMs: Math.max(T, Date.now()) - closeAt, reconcile: null };   // measured at EMISSION (after this bucket's compute)
     S.saLast.set(k, closeAt); S.saBuckets.add(bk); S.stockAlerts.push(sa);
     latencyRow({ kind: 'STOCK_ALERT', id: sa.id, symbol: sa.symbol, lean, candle: `${hmOf(bar.t)}-${sa.time}`, candleCloseAt: closeAt, alertAt: closeAt + sa.latencyMs, latencyMs: sa.latencyMs, src: sa.src });
     return sa;
@@ -971,7 +973,7 @@ module.exports = function mountEmaCross(app, deps) {
       const it = byKey.get(a.key);
       return { ...a, ltp: it ? it.ltp : null, chgFromAlert: it && it.ltp && a.close ? r2(((it.ltp - a.close) / a.close) * 100) : null, stillAligned: it ? it.state : null };
     });
-    return { ok: true, day: S.day, at: new Date(t).toISOString(),
+    return { ok: true, day: S.day, at: new Date(t).toISOString(), candleBars: 'sampled', candleBarsWhy: 'the live 5-min candles shown here are quote samples (display only); every alert carries its own .bars (ws-trades / official) — alerts never fire on a sampled candle (T77)',
       rule: 'FINAL 5-min candle (the EMA scanner\'s own bar: WebSocket trades closed at end + close grace; where the feed did not cover the bar, exchange 1-min minutes closed + finalize lag): EMA9 > EMA21 > EMA50 and close > EMA50, false on the candle before (new alignment). Stamped with the candle close time; never re-fired or flipped. Raw list: every instrument, BUY side; contracts only on exchange candles (no intraday exchange source → their sampled candles never alert).',
       stockRule: `STOCK ALERTS (a rule, not a backtest): the stock's own 5-min EMA 9/21/50 on FINAL candles newly aligned up (CALL side) or down (PUT side); one per stock per side per ${SAC.cooldownMin} min; only between minute ${SAC.fromMin} and ${SAC.toMin} of the day (09:30–15:00 by default); score 5 + 2 volume ≥ ${SAC.volX}× + 1 two same-side contracts aligned + 1 day move agrees; CALL/PUT at 7+, else WAIT; page only.`,
       stockAlerts: S.stockAlerts.slice().sort((p, q) => q.at - p.at || q.score - p.score).map((sa) => { const it = byKey.get('S:' + sa.symbol);

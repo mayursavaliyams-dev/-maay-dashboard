@@ -1041,7 +1041,7 @@ class IvOiEma {
     if (type === 'stock' || type === 'index') rows = rows.filter((r) => r.kind === type);
     if (side === 'CALL' || side === 'PUT' || side === 'WAIT') rows = rows.filter((r) => r.side === side);
     if (isNum(minScore)) rows = rows.filter((r) => r.score.shown >= minScore);
-    return { ok: true, ...T, count: rows.length, rows, honesty: HONESTY, config: 'config/option-system.json (option-config.js)', columns: COLUMNS };
+    return { ok: true, ...T, bars: 'sampled', barsWhy: 'index premiums: data/opt-candles 1-min (REST chain samples); stock premiums: data/blast-watch/min (one last price a minute)', count: rows.length, rows, honesty: HONESTY, config: 'config/option-system.json (option-config.js)', columns: COLUMNS };
   }
 
   /* ════════════════════════════════════════════════════════════════════════════════════════════
@@ -1108,7 +1108,7 @@ class IvOiEma {
         prevClose: L ? L.prevClose : null, oiChg: L && L0 && isNum(L.oi) && isNum(L0.oi) ? L.oi - L0.oi : null, oiChgSrc: 'since the first warehouse snapshot today (units)', volX });
     }
     out.sort((a, b) => b.multLow - a.multLow);
-    return { ok: true, name: 'multiplier', day, at: new Date(t).toISOString(), count: out.length, rows: out.slice(0, limit), milestones: ms,
+    return { ok: true, name: 'multiplier', day, at: new Date(t).toISOString(), bars: 'sampled', barsWhy: 'index premiums: data/opt-candles 1-min (REST chain samples); stock premiums: data/blast-watch/min (one last price a minute)', count: out.length, rows: out.slice(0, limit), milestones: ms,
       note: 'A FACT, not a forecast: the premium is k× its lowest close today. Closes only (index: 1-min candles; stock: per-minute last price). Time taken = minutes from the day low to the first minute at k×.',
       columns: ['Contract', 'Underlying', 'Strike', 'CE/PE', 'Expiry', 'Days left', 'Low → Now', 'Multiple (low / open / prev close)', 'Milestone', 'Time taken', 'Delta', 'IV', 'OI Δ', 'Volume x', 'Reason (1B/1C/1D)'] };
   }
@@ -1303,7 +1303,7 @@ class IvOiEma {
       series[type] = { strike: k, bars, oi: oiSer, lines: ref > 0 ? { entryRef: ref, sl: ref * (1 - T.sl_pct / 100), book: ref * (1 + T.partial_book_pct / 100), target: ref * (1 + T.target_pct / 100) } : null,
         src: isIndex ? 'data/opt-candles (1-min closes)' : 'data/blast-watch/min (per-minute last price)' };
     }
-    return { ok: true, symbol: S, tag: row.tag, expiry: row.expiry, legs: row.legs, ivSeries: ivs, series, thetaRsHr: row.thetaRsHr, potential: row.potential, ivCheck: row.ivCheck, exitPlan: exitPlanText(cfg),
+    return { ok: true, symbol: S, tag: row.tag, expiry: row.expiry, bars: 'sampled', barsWhy: 'index premiums: data/opt-candles 1-min (REST chain samples); stock premiums: data/blast-watch/min (one last price a minute)', legs: row.legs, ivSeries: ivs, series, thetaRsHr: row.thetaRsHr, potential: row.potential, ivCheck: row.ivCheck, exitPlan: exitPlanText(cfg),
       note: 'Premium pane = recorded minute closes aggregated to the chart timeframe (closed bars only). Lines: SL / +book / target from the current ATM premium.' };
   }
   status() { return { ok: true, builds: this.stats.builds, lastBuildMs: this.stats.lastBuildMs, lastError: this.stats.lastError, cachedAt: this.cache.at ? new Date(this.cache.at).toISOString() : null, inputs: this.stats.inputs, reversal: !!(this.reversal && this.reversal.getReversalRows), dirs: this.dirs }; }

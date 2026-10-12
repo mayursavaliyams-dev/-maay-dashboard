@@ -342,6 +342,23 @@ class WsBars {
     return true;
   }
 
+  /** T79: option contracts per exchange segment (SENSEX = BSE_FNO) — subscribed routes, contracts with ≥ 1 trade today,
+      and FINAL traded minutes / untraded minutes of today's series. bars: 'ws-trades'. */
+  segmentCoverage() {
+    const out = {};
+    for (const o of this.opts.values()) {
+      const k = `${o.seg}:${o.meta.src}`;
+      const s = out[k] || (out[k] = { segment: o.seg, src: o.meta.src, bars: 'ws-trades', contracts: 0, withTrades: 0, tradedMinutes: 0, untradedMinutes: 0, contractsWithFinalBar: 0 });
+      s.contracts++;
+      const w = o.builder.wsStatus();
+      if (w.trades > 0) s.withTrades++;
+      const ser = this.series.get(o.key);
+      if (ser) { let tr = 0, un = 0; for (let i = 0; i < ser.st.length; i++) { if (ser.st[i] === 1) tr++; else if (ser.st[i] === 2) un++; } s.tradedMinutes += tr; s.untradedMinutes += un; if (tr) s.contractsWithFinalBar++; }
+    }
+    return { day: this.day, indexLadder: { built: this.index.built, legs: this.index.legs, expiry: this.index.expiry, reason: this.index.reason },
+      refused: this.subs.refused, indexRefused: this.subs.indexRefused, bySegment: Object.values(out) };
+  }
+
   status(t = this.now()) {
     const f = this.attached;
     const fs_ = f && typeof f.status === 'function' ? (() => { try { const s = f.status(t); return { live: s.live, wanted: s.wanted, subscribed: s.subscribed, withData: s.withData, overLimit: s.overLimit, lastMsgAgeSec: s.lastMsgAgeSec }; } catch (e) { this._err('feed status', e); return null; } })() : null;

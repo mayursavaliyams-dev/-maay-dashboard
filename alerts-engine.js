@@ -565,6 +565,26 @@ function supertrend(bars, n = 10, mult = 3) {
   return dirs;
 }
 /** minute closes (index 0 = 09:15) → closed tf-minute bars up to minute `upto` (exclusive of the open bar) */
+/* T78 (2026-10-12): WHICH BARS an alert's decision read — a label on the alert, never an input to any rule.
+     'ws-trades' a contract whose minutes are the FINAL WebSocket-trade closes (ws-bars, T84)
+     'sampled'   a contract priced from the recorded minute samples (index: data/opt-candles = REST chain samples; stock:
+                 data/blast-watch/min = one last price per minute), and the writing-flow board (chain / minute samples)
+     'official'  rules decided on official 1-min / 5-min bars (EMA scanner cards, /api/chart/candles = Dhan REST)
+     null        not bar-based (chain snapshot / OI / news / positions / system) */
+const BARS_OFFICIAL = new Set(['emaCross', 'squeezeBreakout', 'squeezeReversal', 'reversalTopBottom', 'revAgainstOpen', 'indexTrend']);
+const BARS_SAMPLED = new Set(['heavyWriting', 'writersCovering']);
+function labelBars(rows, C) {
+  const ws = new Map();
+  for (const c of C || []) ws.set(`${c.sym}|${c.type}|${c.strike}|${c.expiry || ''}`, !!c.wsFinal);
+  for (const a of rows || []) {
+    if (a.bars) continue;
+    if (BARS_OFFICIAL.has(a.rule)) { a.bars = 'official'; continue; }
+    if (BARS_SAMPLED.has(a.rule)) { a.bars = 'sampled'; continue; }
+    const k = a.contract ? `${a.contract.sym}|${a.contract.type}|${a.contract.strike}|${a.contract.expiry || ''}` : null;
+    if (k && ws.has(k)) a.bars = ws.get(k) ? 'ws-trades' : 'sampled';
+  }
+  return rows;
+}
 function barsFromMinutes(p, tf, upto) {
   const out = [];
   for (let s = 0; s * tf < NMIN; s++) {
@@ -863,6 +883,7 @@ class AlertsEngine {
       rule: c.rule, n: rule.n, name: rule.name, priority, tag: c.tag || (c.contract ? (INDICES.has(c.contract.sym) ? 'INDEX' : 'STOCK') : 'INDEX'),
       title: c.title || rule.name, subject: c.subject || null, contract: c.contract || null, level, upgrade,
       fields: c.fields || {}, gu: c.gu || '', chart: c.chart || null, dedupeKey, onceKey: c.onceKey || null,
+      bars: c.bars || null,                                        // T78: 'sampled' | 'ws-trades' | 'official' | null (not bar-based)
       critical: !!c.critical, lottery: c.rule === 'lottery', sound: priority === 'P5' && c.critical ? 'critical' : (SOUND[priority] || 'none'), price: isNum(c.price) ? c.price : null,
     };
     if (a.lottery) a.fields.side = 'LOTTERY (no side)';
@@ -1237,6 +1258,7 @@ class AlertsEngine {
     add(this.evSystem(ctx));
     /* rule 7's forward scorecard: prices 15/30/60 min after each detection and at the close */
     safe(() => { this.mm.setDay(ctx.day); this._mmPrices(ctx); this.mm.resolveOutcomes(ctx.t); }, null);
+    labelBars(out, C);                                              // T78: which bars each alert's decision used (label only)
     /* the flood guard: at most maxPerTickPerRule per rule per tick, best first */
     const by = new Map(); for (const a of out) { if (!R[a.rule] || !R[a.rule].on || !this._wouldFire(a, ctx.t)) continue; const l = by.get(a.rule) || []; l.push(a); by.set(a.rule, l); }
     const keep = [];
@@ -2108,4 +2130,4 @@ function newSeries(key, extra = {}) {
 }
 function safe(fn, dflt) { try { return fn(); } catch (_) { return dflt; } }
 
-module.exports = { AlertsEngine, RULES, RULE, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, muteChangeRows, INFO_ONLY, isInfoOnly, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };
+module.exports = { AlertsEngine, RULES, RULE, labelBars, BARS_OFFICIAL, BARS_SAMPLED, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, muteChangeRows, INFO_ONLY, isInfoOnly, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };

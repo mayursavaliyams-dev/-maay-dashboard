@@ -1378,6 +1378,8 @@ setInterval(() => { _persistOptHLDay(); _runSharedTicks(); }, 60 * 1000);   // +
 // data/opt-candles/<date>.json so the strike chart has multi-day history that
 // survives restarts. Key = "INST|strike|TYPE"; bar = [minuteMs, o, h, l, c].
 const _optCandDir = require('path').join(__dirname, 'data', 'opt-candles');
+/* T78 (docs/198 §60): every route whose signal reads _optHL / opt-candles says so — these are REST chain SAMPLES. */
+const _BARS_WHY_OPT = 'index-option prices from REST chain polls (data/opt-candles, session H/L tracker) — sampled, not every trade; official 1-min can differ (Phase 2 10-12: OHLC match 0-0.6 %)';
 const _optMin = new Map();                 // key → { day, bars: Map(minMs → [o,h,l,c]) }
 /* NO PER-LEG SPIKE FILTER HERE — deliberately. (2026-09-14)
  *
@@ -1401,6 +1403,14 @@ function _recordOptCandle(inst, strike, type, ltp, now) {
   const b = d.bars.get(min);
   if (!b) d.bars.set(min, [ltp, ltp, ltp, ltp]);
   else { if (ltp > b[1]) b[1] = ltp; if (ltp < b[2]) b[2] = ltp; b[3] = ltp; }
+  _noteOptMinute(inst, day, min);
+}
+/* T79: which minutes of today have a recorded bar, per index (any strike) — /api/feed/index-chains candleCoverage */
+const _optMinCover = new Map();            // inst → { day, mins: Set(minuteMs) }
+function _noteOptMinute(inst, day, min) {
+  let c = _optMinCover.get(inst);
+  if (!c || c.day !== day) { c = { day, mins: new Set() }; _optMinCover.set(inst, c); }
+  c.mins.add(min);
 }
 function _persistOptCandles() {
   try {
@@ -1469,6 +1479,7 @@ function _restoreOptCandles() {
         if (!Array.isArray(r) || r.length < 5) continue;
         if (![r[0], r[1], r[2], r[3], r[4]].every(Number.isFinite)) continue;
         m.set(r[0], [r[1], r[2], r[3], r[4]]);
+        _noteOptMinute(String(key).split('|')[0], day, r[0]);
         bars++;
       }
       if (m.size) { _optMin.set(key, { day, bars: m }); keys++; }
@@ -2276,6 +2287,7 @@ app.get('/api/hl-alerts', (req, res) => {
   const since = Number(req.query.since);
   res.json({
     ok: true,
+    bars: 'sampled', barsWhy: 'highs / lows from polled prices (REST quote / chain samples), not from every trade',   // T78
     ...(Number.isFinite(since) ? { since, events: _hlAlerts.since(since) } : {}),
     ...(_hlAlerts.status()),
     /* Named so the page can tell "no alerts because it is off" from "no alerts
@@ -4567,7 +4579,7 @@ app.get('/api/multiconfirm/:inst(nifty|sensex)', (req, res) => {
     ? (() => { const k = 2 / (75 + 1); let e = closes[0]; for (let i = 1; i < closes.length; i++) e = closes[i]*k + e*(1-k); return e; })()
     : null;
   const out = multiconfirm.evaluate({ closes, volumes: vols, candle, vwap: vwapVal, htfClose });
-  res.json({ instrument: inst, ...out });
+  res.json({ instrument: inst, bars: 'sampled', barsWhy: 'candles built from price snapshots taken while this route is polled (legacy prices[] arrays)', ...out });   // T78
 });
 
 // ── Pine → JS strategy converter (agent-assisted, Claude API) ──
@@ -5016,7 +5028,7 @@ gammaBlastEngine.onTrade = (event, d) => {
     console.log(`[gamma-blast] EXIT ${d.inst} ${d.strike}${d.side} ${d.reason} ₹${d.pnl} (${d.pnlPct}%)`);
   }
 };
-app.get('/api/buylow/status', (_req, res) => res.json(buylowEngine.status()));
+app.get('/api/buylow/status', (_req, res) => res.json({ ...buylowEngine.status(), bars: 'sampled', barsWhy: 'session lows from REST chain polls (bot loop), not trades' }));   // T78
 
 /* Enabling is a mutation and goes through the same guard as every other engine
    switch. The response carries the warning, so nothing can turn this on without
@@ -5087,7 +5099,7 @@ app.get('/api/gamma-blast/v2', async (req, res) => {
         .then((c) => gb2Engine.update(inst, { spot: spotOf(c), atm: c.atmStrike, interval: step, rows: c.strikes, expiry: c.expiry }))
         .catch(() => {})));
   }
-  res.json(Object.assign(gb2Engine.status(), { marketClosed: closed }));
+  res.json(Object.assign(gb2Engine.status(), { marketClosed: closed, bars: 'sampled', barsWhy: 'scores read REST chain polls (~5 s) and their LTP memory, not trades' }));   // T78
 });
 app.get('/api/gamma-blast/v2/calibration', (req, res) => res.json(gb2Engine.calibration()));
 app.get('/api/gamma-blast/v2/stocks/calibration', (req, res) => res.json(gb2Stocks.calibration()));
@@ -5233,7 +5245,7 @@ trendRideEngine.onTrade = (event, d) => {
     console.log(`[trend-ride] EXIT ${d.inst} ${d.strike}${d.side} ${d.reason} ₹${d.pnl} (${d.pnlPct}% · spotMove ${d.spotMove})`);
   }
 };
-app.get('/api/trend-ride/status', (req, res) => res.json(trendRideEngine.status()));
+app.get('/api/trend-ride/status', (req, res) => res.json({ ...trendRideEngine.status(), bars: 'sampled', barsWhy: 'minute closes from REST chain polls (bot loop), not trades' }));   // T78
 app.post('/api/trend-ride/enable', (req, res) => {
   trendRideEngine.enabled = req.body?.enabled !== false;
   // persist across restarts (same fail-closed mechanism as the other engines)
@@ -5785,7 +5797,7 @@ app.get('/api/hl-alerts', (req, res) => {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 40));
   let list = _hlTouchAlerts[inst] || [];
   if (kind === 'HIGH' || kind === 'LOW') list = list.filter(e => e.kind === kind);
-  res.json({ inst, count: list.length, alerts: list.slice(0, limit) });
+  res.json({ inst, bars: 'sampled', barsWhy: _BARS_WHY_OPT, count: list.length, alerts: list.slice(0, limit) });
 });
 
 // ── Last trading-session index H/L (real, from the feed's 1-min candles) ─────
@@ -6549,7 +6561,7 @@ app.get('/api/strike-chart', async (req, res) => {
     const ema21 = bars.map((b, i) => [b.t * 1000, e21[i]]);
     const { ema200up, ema200dn, trend200 } = _ema200Trend(closes, tsMs);
     const last = bars.length ? bars[bars.length - 1] : null;
-    res.json({ ok: true, inst, strike, type, atm, isATM: strike === atm, tf, source,
+    res.json({ ok: true, inst, strike, type, atm, isATM: strike === atm, tf, source, bars: source === 'broker-history' ? 'official' : 'sampled',   // T78
       /* `Number(leg.oi || 0)` here published an absent OI as 0 on the per-strike
          candle panel — the same value, the same lie, a different route. `fx` keeps
          a real number formatted and an absent one absent. */
@@ -6884,7 +6896,7 @@ app.get('/api/early-signals', async (req, res) => {
     // primary = HIGH breaks (premium expansion = real momentum); confirmed first
     const rank = s => (s.status === 'CONFIRMED' ? 100 : s.status === 'EARLY' ? 50 : 0) + (s.kind === 'HIGH' ? 10 : 0);
     out.sort((a, b) => rank(b) - rank(a) || b.at - a.at);
-    res.json({ ok: true, generatedAt: new Date().toISOString(), lookbackMin, minMove, count: out.length, signals: out });
+    res.json({ ok: true, generatedAt: new Date().toISOString(), bars: 'sampled', barsWhy: _BARS_WHY_OPT, lookbackMin, minMove, count: out.length, signals: out });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -7601,7 +7613,7 @@ app.get('/api/signal/:inst(nifty|sensex)', async (req, res) => {
       inst, spot: ch.spot, atm: ch.atm, strikes: ch.strikes, step: ch.step,
       lotSize: (PS_INSTS[inst] && PS_INSTS[inst].lot) || null, isExpiry,
     });
-    res.json({ ok: true, generatedAt: ms.generatedAt, signalId: ms.signalId, ...plan });
+    res.json({ ok: true, generatedAt: ms.generatedAt, signalId: ms.signalId, bars: 'sampled', barsWhy: 'master signal inputs include multiconfirm snapshot candles and the polled session H/L', ...plan });   // T78
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -8024,6 +8036,7 @@ console.log(`[risk-guard] data gate attached — ${guardedBroker.dataGateArmed ?
         sweep, with the same gap between starts (dhan-connector _indexChainPriority).
    The outage rule itself is unchanged: no observed chain for FEED_OUTAGE_AFTER_MS is still an
    OUTAGE, and its reason now names the cause (_feedCause). */
+const _chainArrivalRec = { ...require('./chain-arrival-recorder'), last: {} };   // T79: arrived chains → opt-candles
 const _feedObservedAt = new Map();   // inst → chainAt (epoch ms) of the last chain observed
 const _feedKeys = new Map();         // inst → { keys, at } — expected strike-sides per index
 const FEED_EXPECT_KEEP_MS = 10 * 60 * 1000;
@@ -8035,6 +8048,11 @@ function _onIndexChainArrival(inst, chain, info = {}) {
   const k = String(inst || '').toUpperCase();
   const at = Number.isFinite(info.at) ? info.at : Date.now();
   feedHealth.noteChainArrival(k, at, info);
+  /* T79 (docs/198 §59): every arrived broker chain feeds the 1-min premium recorder + session H/L — SENSEX was
+     recorded only on warehouse-capture's 300 s poll (104 of 375 minutes on 2026-10-12) although its chain arrived
+     every few seconds. _updateOptHL keeps its own market-hours / zero-volume / off-tick refusals. */
+  try { _chainArrivalRec.last[k] = { at, ..._chainArrivalRec.recordArrivedChain(k, chain, { update: _updateOptHL, tracked: (i) => _optHL[i] instanceof Map }) }; }
+  catch (e) { _noteCatch('chain-arrival-record', e); }
   if (_feedAlreadyObserved(k, at)) return;
   _observeChain(k, { strikes: (chain && chain.strikes) || [], timestamp: chain && chain.timestamp, chainAt: at });
 }
@@ -8097,8 +8115,19 @@ app.get('/api/feed/index-chains', (_req, res) => {
   let lane = null, connector = null;
   try { lane = require('./dhan-rate').stats().chain || null; } catch (e) { lane = { error: e.message }; }
   try { connector = typeof live.chainAges === 'function' ? live.chainAges() : null; } catch (e) { connector = { error: e.message }; }
-  res.json({ ok: true, at: Date.now(), observed: feedHealth.chains(), connector, lane,
-    note: 'ageSec = seconds since that index chain ARRIVED from the broker; waitMs = time the read queued in the shared 1-per-3.1 s chain lane' });
+  /* T79: per index (= per segment: SENSEX is BSE_FNO) — how many minutes of today have a recorded option bar in
+     data/opt-candles, and how many arrived chains were recorded. bars: 'sampled' = REST chain samples, not trades. */
+  const now = Date.now(), today = _istDateStr(), candleCoverage = {};
+  for (const inst of ['NIFTY', 'BANKNIFTY', 'SENSEX']) {
+    const c = _optMinCover.get(inst);
+    candleCoverage[inst] = { segment: _chainArrivalRec.SEGMENT[inst] || null, bars: 'sampled', source: 'data/opt-candles (REST chain arrivals)',
+      ..._chainArrivalRec.coverage(c && c.day === today ? c.mins : [], now), lastRecorded: _chainArrivalRec.last[inst] || null };
+  }
+  let wsOptions = null;
+  try { const W = require('./ema-scanner/ws-bars').peek(); wsOptions = W && typeof W.segmentCoverage === 'function' ? W.segmentCoverage() : null; }
+  catch (e) { wsOptions = { error: e.message }; }
+  res.json({ ok: true, at: now, observed: feedHealth.chains(), connector, lane, candleCoverage, wsOptions,
+    note: 'ageSec = seconds since that index chain ARRIVED from the broker; waitMs = time the read queued in the shared 1-per-3.1 s chain lane; candleCoverage = minutes since 09:15 with a sampled opt-candles bar; wsOptions = WebSocket option contracts per segment with trades today (ws-trades bars)' });
 });
 
 app.get('/api/data-quality/status', (req, res) => res.json({ ok: true, ...dataGate.status() }));
@@ -11072,7 +11101,7 @@ app.get('/api/market-data/indicators', (req, res) => {
   if (inst && snap.rows.length === 0) {
     return res.status(400).json({ ok: false, error: `unknown instrument "${inst}"`, allowed: Object.keys(_marketSamples) });
   }
-  res.json(snap);
+  res.json({ ...snap, bars: 'sampled', barsWhy: 'EMA / RSI / VWAP on the market-data poller samples' });   // T78
 });
 
 app.get('/api/market-data/status', (_req, res) => {
@@ -13443,6 +13472,7 @@ app.get('/api/opt-at-low', (req, res) => {
 
     res.json({
       ok: true, inst, date: today, at: Date.now(),
+      bars: 'sampled', barsWhy: _BARS_WHY_OPT,   // T78: lows / last prices are REST chain samples, not trades
       floor: minLast, minRangePct,
       // Every leg is accounted for: a list that showed only the survivors would read
       // as though the whole chain were sitting at its low.
@@ -13556,6 +13586,7 @@ app.get('/api/opt-at-low/verify', (req, res) => {
       tracked: rows.length, crossChecked: checked, notInCandles, restoredFromCandles,
       lowMismatch, highMismatch, internalImpossible: impossible.length,
       detail: detail.slice(0, 20), impossible: impossible.slice(0, 10),
+      bars: 'sampled', barsWhy: _BARS_WHY_OPT,
       source: 'data/opt-candles — written by a separate path from the H/L tracker',
       reason: checked === 0
         ? 'the candle file exists but holds none of the tracked strikes'
@@ -13681,6 +13712,7 @@ function _optLowAccuracy() {
     const pct = (v, n) => (n ? +(v / n * 100).toFixed(0) : null);
     return ({
       ok: true,
+      bars: 'sampled', barsWhy: _BARS_WHY_OPT,
       source: 'data/opt-candles — a separate writer from the outcome ledger',
       yardstick: 'reached +1R/+2R/+3R before the stop; R = entry − stop as recorded',
       ambiguousRule: 'a bar holding both stop and target counts as the STOP',

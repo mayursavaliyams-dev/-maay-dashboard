@@ -469,7 +469,7 @@ class WritingFlow {
     const events = []; for (const k of C) for (const e of k.events) events.push({ t: k.t, close: k.close, hm: k.hmClose, strike: e.strike, type: e.type, cls: e.cls, name: TYPES[e.cls].name, strength: e.strength, dOIc: e.dOIc, dOIpct: e.dOIpct, dPpct: e.dPpct, distPct: e.distPct });
     const sr = this.srOf(sym, upto, last);
     const swp = X.src === 'STOCK' ? this.sweepOf(X.sym) : null;
-    return { ok: true, label: LABEL, sym: R.sym, src: R.src, tf, day: R.day, expiry: R.expiry, lot, step, strikesEachSide: N, asOf: new Date(upto).toISOString(),
+    return { ok: true, label: LABEL, bars: 'sampled', barsWhy: 'OI / premium candles from REST chain polls (index) and blast-watch minute samples (stock)', sym: R.sym, src: R.src, tf, day: R.day, expiry: R.expiry, lot, step, strikesEachSide: N, asOf: new Date(upto).toISOString(),
       spot: spotNow ? spotNow.v : null, atm, config: { source: c.source, oi_change_min_pct: c.oi_change_min_pct, premium_change_min_pct: c.premium_change_min_pct, marker_min_strength: c.marker_min_strength, lines_top_n: c.lines_top_n },
       candles: C.map((k) => ({ t: k.t, close: k.close, hm: k.hmClose, spot: k.spot, atm: k.atm, netCE: k.netCE, netPE: k.netPE, pcr: k.pcr, ceWall: k.ceWall, peWall: k.peWall,
         events: k.events.map((e) => ({ strike: e.strike, type: e.type, cls: e.cls, strength: e.strength, dOIc: e.dOIc, dOIpct: e.dOIpct, dPpct: e.dPpct })) })),
@@ -558,7 +558,7 @@ class WritingFlow {
     }
     rows.sort((a, b) => b.close - a.close || (b.strength ?? -1) - (a.strength ?? -1) || Math.abs(b.dOIc || 0) - Math.abs(a.dOIc || 0));
     const td = this.tradingDay(this.day);
-    return { ok: true, label: LABEL, day: this.day, tradingDay: td, ...(td ? {} : { why: NOT_TRADING }), scope, asOf: new Date(upto).toISOString(), count: rows.length, rows: rows.slice(0, limit), skipped,
+    return { ok: true, label: LABEL, bars: 'sampled', day: this.day, tradingDay: td, ...(td ? {} : { why: NOT_TRADING }), scope, asOf: new Date(upto).toISOString(), count: rows.length, rows: rows.slice(0, limit), skipped,
       columns: ['Time', 'Underlying', 'Strike', 'CE/PE', 'Type', 'OI Δ (contracts)', 'OI Δ %', 'Premium Δ %', 'Strength', 'Distance from spot %', 'Bias', 'Chart'],
       note: 'Time = the candle\'s close. scope today = the day\'s strong CW / PW / CSC / PSC events (strength ≥ marker_min_strength) + every class on the last closed candle. Bias = the classic reading of the type (CALL writing = resistance = bearish), not a measured forecast: OI build-up readings measured no edge (docs/204 §0).' };
   }

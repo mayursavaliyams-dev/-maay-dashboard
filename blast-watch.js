@@ -204,7 +204,7 @@ function create(deps = {}) {
     const from = tradingDay(day) || !cal ? day : cal.nextTradingDay(day);
     return { day, market: tradingDay(day) && minIST(t) >= OPEN && minIST(t) <= CLOSE, expiry: expiryOf(), sessionsToExpiry: sessionsTo(from, expiryOf(), cal), nextSession: from, minutesRecorded: S.minutes, bytesToday: S.bytes, lastAt: S.lastAt, lastError: S.lastError, contractsWatched: items().filter((x) => x.kind !== 'STOCK').length, ladder: ladderInfo(), keyHeadersToday: S.headers };
   }
-  function view() { return { ok: true, status: status(), rule: SCORE_RULE, alertAt: ALERT_AT, blasts: S.list, alerts: S.alerts.slice().reverse(), hours: hours() }; }
+  function view() { return { ok: true, bars: 'sampled', status: status(), rule: SCORE_RULE, alertAt: ALERT_AT, blasts: S.list, alerts: S.alerts.slice().reverse(), hours: hours() }; }
   return { tick, view, status, summariseDay, hours, S };
 }
 

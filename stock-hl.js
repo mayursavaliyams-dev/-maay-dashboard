@@ -284,6 +284,7 @@ function build(book, opts = {}) {
     notes: NOTES,
     source: 'data/blast-watch/min/' + book.day + '.jsonl.gz (Blast Watch, one snapshot a minute)',
     label: 'HINDSIGHT · minute snapshots · paper/research only',
+    bars: 'sampled',                                              // T78: one last-price snapshot a minute, not trades
   };
 }
 

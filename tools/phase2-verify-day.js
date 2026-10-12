@@ -11,6 +11,9 @@
  *                                                               governed lane; ≤ --max-calls, default 45;
  *                                                               DHAN_CHART_MIN_GAP_MS forced ≥ 1500; NO Upstox /
  *                                                               5paisa fallback — official Dhan or nothing)
+ *   node tools/phase2-verify-day.js --day 2026-10-13 --only ws-bars --dry     T78: the WebSocket-TRADE option 1-min bars
+ *                                                               (data/ema-scanner/ws-bars/<day>-1m.jsonl.gz) — plan only, 0 calls
+ *   node tools/phase2-verify-day.js --day 2026-10-13 --only ws-bars --fetch   … vs official Dhan 1-min (≤ 50 calls, after 15:45)
  *
  * WHAT THE BOT RECORDED LIVE ON THE DAY (persisted; the scanner's own in-memory 1-min bars are not):
  *   L1  data/opt-candles/<day>.json                   index-option 1-min OHLC built from live ticks (no volume)
@@ -302,11 +305,115 @@ async function emaCrossWs(day) {
   console.log(JSON.stringify(out, null, 1));
 }
 
+/* ─────────────── --only ws-bars (T78): the WebSocket-TRADE option 1-min bars of the day vs official Dhan 1-min ───────────────
+ * Source: data/ema-scanner/ws-bars/<day>-1m.jsonl.gz (ema-scanner/ws-bars.js, lock holder only; one gzip member per minute
+ * job, lines { t, m, tf: 1, bars: { key: [o, h, l, c, v, ticks] }, untraded, uncovered }). Keys: index 'NIFTY|CE|22350',
+ * stock ladder 'SYM|CE|strike|expiry'. Live since the 20:02 restart of 2026-10-12 → the first session is 2026-10-13.
+ * Legs (fixed before looking, the same rule as the L1 / L2 run of 10-12): NIFTY ATM ±2, BANKNIFTY ATM ±1, SENSEX ATM ±1,
+ * CE + PE, and the 10 OPT_STOCKS' ATM CE / PE — ATM from the OFFICIAL underlying at 12:00, else (no official file yet) the
+ * strike whose CE and PE ws closes at 12:00 are nearest (parity), and the report says which.
+ * Same pass bar (BAR: C1 OHLC ≥ 99 %, C2 volume ≥ 99 % within 2 %, C3 missing / extra ≤ 1 %, grid 100 %), tf 1 and 5.
+ *   --dry    0 Dhan calls, writes nothing: which files exist, which legs would be compared / fetched.  */
+function readWsBarsDay(file) {
+  if (!fs.existsSync(file)) return null;
+  let txt; try { txt = zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'); } catch (e) { return { error: `unreadable ${path.basename(file)}: ${e.message}` }; }
+  const byKey = new Map(); let lines = 0, untraded = 0, uncovered = 0, bad = 0;
+  for (const l of txt.split('\n')) {
+    if (!l.trim()) continue;
+    let r; try { r = JSON.parse(l); } catch (_) { bad++; continue; }       // a torn last line: counted, not guessed
+    if (!r || r.tf !== 1 || !isNum(r.t)) { bad++; continue; }
+    lines++; untraded += r.untraded || 0; uncovered += r.uncovered || 0;
+    for (const [k, b] of Object.entries(r.bars || {})) {
+      if (!Array.isArray(b) || !isNum(b[3])) continue;
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push({ t: r.t, o: b[0], h: b[1], l: b[2], c: b[3], v: isNum(b[4]) ? b[4] : null, ticks: b[5] ?? null });
+    }
+  }
+  for (const a of byKey.values()) a.sort((x, y) => x.t - y.t);
+  return { byKey, lines, untraded, uncovered, bad };
+}
+/** key → { sym, type, strike, expiry } for both key shapes */
+function wsKeyParts(k) {
+  const p = String(k).split('|');
+  return { sym: p[0], type: p[1], strike: Number(p[2]), expiry: p[3] || null };
+}
+/** the ATM legs of the day, chosen by the rule above; `spotOf(sym)` = official 12:00 close or null */
+function pickWsLegs(byKey, spotOf) {
+  const legs = [], why = [];
+  const groups = new Map();                                                  // sym → Map(strike → {CE key, PE key})
+  for (const k of byKey.keys()) { const x = wsKeyParts(k); if (!['CE', 'PE'].includes(x.type) || !isNum(x.strike)) continue; if (!groups.has(x.sym)) groups.set(x.sym, new Map()); const g = groups.get(x.sym); if (!g.has(x.strike)) g.set(x.strike, {}); g.get(x.strike)[x.type] = k; }
+  const at12 = (k) => { const b = (byKey.get(k) || []).filter((x) => mod(x.t) <= 720).pop(); return b ? b.c : null; };
+  const want = { ...IDX_OPT }; for (const s of OPT_STOCKS) want[s] = 0;
+  for (const [sym, n] of Object.entries(want)) {
+    const g = groups.get(sym); if (!g) { why.push(`${sym}: no ws bars`); continue; }
+    const ks = [...g.keys()].sort((a, b) => a - b);
+    let spot = spotOf(sym), basis = 'official 12:00 underlying';
+    let ai;
+    if (isNum(spot)) ai = ks.reduce((bi, k, i) => (Math.abs(k - spot) < Math.abs(ks[bi] - spot) ? i : bi), 0);
+    else {
+      basis = 'parity: CE ≈ PE ws close at 12:00 (no official underlying file)';
+      let best = null; ks.forEach((k, i) => { const c = at12(g.get(k).CE), p = at12(g.get(k).PE); if (isNum(c) && isNum(p) && (best === null || Math.abs(c - p) < best.d)) best = { i, d: Math.abs(c - p) }; });
+      if (!best) { why.push(`${sym}: no spot and no CE/PE pair at 12:00`); continue; }
+      ai = best.i;
+    }
+    for (let d = -n; d <= n; d++) { const k = ks[ai + d]; if (!isNum(k)) continue; for (const t of ['CE', 'PE']) { const key = g.get(k)[t]; if (key) { const x = wsKeyParts(key); legs.push({ src: 'WS', key, sym, strike: k, type: t, expiry: x.expiry, basis }); } } }
+  }
+  return { legs, why };
+}
+async function wsBarsVerify(day, { dry = false, fetch = false, maxCalls = 45 } = {}) {
+  const t0 = Date.now();
+  const dir = path.join(ROOT, 'data', 'ema-scanner', 'ws-bars');
+  const file = path.join(dir, `${day}-1m.jsonl.gz`);
+  const W = readWsBarsDay(file);
+  const recFile = path.join(dir, `${day}-reconcile.jsonl`), lateFile = path.join(dir, `${day}-late-ticks.jsonl`);
+  const countLines = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).length; } catch (_) { return null; } };
+  const head = { day, tool: 'phase2-verify-day --only ws-bars (T78)', bars: 'ws-trades', file: path.relative(ROOT, file), exists: !!W && !W.error,
+    reconcileMismatchRows: countLines(recFile), lateTickRows: countLines(lateFile) };
+  if (!W || W.error) {
+    const out = { ...head, dhanCalls: 0, verdict: 'NO_DATA', why: W && W.error ? W.error : `no ${head.file} — ws-bars writes it from the first session after the 2026-10-12 20:02 restart (lock holder only)` };
+    console.log(JSON.stringify(out, null, 1)); return out;
+  }
+  /* expiry for index legs: the one ws-bars subscribed (alerts-prob.indexExpiry, market-calendar), else the nearest listed */
+  let prob = null, cal = null;
+  try { prob = require(path.join(ROOT, 'alerts-prob.js')); cal = require(path.join(ROOT, 'market-calendar')); } catch (e) { head.expiryNote = `indexExpiry unavailable (${e.message}) — nearest listed expiry used`; }
+  const spotOf = (sym) => { const off = IDX_OPT[sym] !== undefined ? officialIndex(sym, day).today : officialStock(sym, day).today; const b = off.filter((x) => mod(x.t) <= 720).pop(); return b ? b.c : null; };
+  const P = pickWsLegs(W.byKey, spotOf);
+  for (const l of P.legs) if (!l.expiry && prob) { try { l.expiry = prob.indexExpiry(l.sym, day, cal) || null; } catch (e) { l.expiryError = e.message; } }
+  const cacheFile = path.join(ROOT, 'reports', `phase2-official-opt-${day}.json`);
+  const cached = (readJson(cacheFile) || { legs: {} }).legs;
+  const need = P.legs.filter((l) => !cached[l.key]);
+  if (dry) {
+    const out = { ...head, dry: true, dhanCalls: 0, wrote: null, minuteLines: W.lines, contracts: W.byKey.size, untradedMinutes: W.untraded, uncoveredMinutes: W.uncovered, badLines: W.bad,
+      legs: P.legs.map((l) => `${l.key}${l.expiry && !l.key.includes(l.expiry) ? ' ' + l.expiry : ''} (${l.basis})`), legNotes: P.why, officialCached: P.legs.length - need.length,
+      wouldFetch: need.length, callCap: maxCalls, note: `run after 15:45 with --fetch (≤ ${maxCalls} governed Dhan calls, 1.5 s gap) for the official bars` };
+    console.log(JSON.stringify(out, null, 1)); return out;
+  }
+  const f = await officialOptions(day, P.legs, { fetch, maxCalls });
+  const rows = [], agg = { 1: [], 5: [] };
+  for (const l of P.legs) {
+    const c = f.cache.legs[l.key]; if (!c) { rows.push({ inst: l.key, note: 'official not fetched' }); continue; }
+    const off1 = optBars(c.rows).filter((b) => ymd(b.t) === day), bot1 = W.byKey.get(l.key) || [];
+    for (const tf of [1, 5]) {
+      const r = compareTf(tf === 1 ? bot1 : C.aggregate(bot1, tf, CFG), tf === 1 ? off1 : C.aggregate(off1, tf, CFG), tf, {});
+      agg[tf].push(r); rows.push({ src: 'WS option (ws-bars, trades)', inst: `${l.key} ${c.expiry}`, tf, ...r });
+    }
+  }
+  const summary = [1, 5].map((tf) => { const s = sumRows(agg[tf]); return { name: `WS option ${tf}m (ws-trades)`, tf, n: agg[tf].length, ...s, ...verdict(s) }; });
+  const pass = summary.every((s) => s.C1 === true && s.C2 !== false && s.C3 === true && s.C4grid === true);
+  const out = { ...head, dhanCalls: f.calls, fetchErrors: f.errors, minuteLines: W.lines, contracts: W.byKey.size, untradedMinutes: W.untraded, uncoveredMinutes: W.uncovered,
+    legs: P.legs.length, legNotes: P.why, bar: BAR, summary, rows, verdict: summary.every((s) => s.both > 0) ? (pass ? 'PASS' : 'FAIL') : 'INCOMPLETE', ms: Date.now() - t0 };
+  const outFile = path.join(ROOT, 'reports', `phase2-verify-${day}-ws-bars.json`);
+  fs.writeFileSync(outFile, JSON.stringify(out, null, 1));
+  console.log(JSON.stringify({ ...out, rows: undefined, report: path.relative(ROOT, outFile) }, null, 1));
+  return out;
+}
+
 /* ─────────────── main ─────────────── */
 async function main() {
   const day = arg('day', '2026-10-12');
   if (arg('only') === 'ema-cross') return emaCrossOnly(day);
   if (arg('only') === 'ema-cross-ws') return emaCrossWs(day);
+  if (arg('only') === 'ws-bars') return wsBarsVerify(day, { dry: process.argv.includes('--dry'), fetch: process.argv.includes('--fetch'), maxCalls: Math.min(50, Number(arg('max-calls', 45))) });
   const out = { day, bar: BAR, tick: TICK, sources: {}, rows: [], cards: null, tickPath: null, tail: null, fetch: null };
 
   /* L2 stocks 5-min */
@@ -438,4 +545,4 @@ async function main() {
   console.log(JSON.stringify({ fetch: out.fetch, summary: S.map((x) => ({ name: x.name, n: x.n, both: x.both, ohlc: x.ohlcPct, close: x.closePct, inside: x.insidePct, vol: x.volPct, miss: x.missing, extra: x.extra, unv: x.unverifiable, grid: x.gridPct })), tickPath: out.tickPath, cards: out.cards }, null, 1));
 }
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { compareTf, verdict, BAR, checkStockAlerts, replayEmaCross };
+module.exports = { compareTf, verdict, BAR, checkStockAlerts, replayEmaCross, readWsBarsDay, pickWsLegs, wsBarsVerify };

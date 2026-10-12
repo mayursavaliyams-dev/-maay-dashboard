@@ -112,7 +112,7 @@ function mount(app, deps = {}) {
   app.get('/api/alerts-engine/prob', (_req, res) => {
     try {
       const P = E.cfg.prob;
-      res.json({ ...prob.summary(E.table, { minN: P.minN, minClusters: P.minClusters }), table: E.tableInfo(), method: E.table ? E.table.method : null, gate: { minN: P.minN, minClusters: P.minClusters } });
+      res.json({ ...prob.summary(E.table, { minN: P.minN, minClusters: P.minClusters }), table: E.tableInfo(), method: E.table ? E.table.method : null, bars: 'sampled', barsWhy: 'probabilities measured on recorded minute closes (index: data/opt-candles REST chain samples; stock: blast-watch/min)', gate: { minN: P.minN, minClusters: P.minClusters } });
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });
   app.get('/api/alerts-engine/scorecard', (req, res) => {
@@ -121,9 +121,9 @@ function mount(app, deps = {}) {
       const file = deps.scorecardFile || require('path').join(E.dir, 'scorecard.json');
       const j = require('./safe-write.js').readJsonSync(file, { fallback: null });
       if (!j) return res.status(404).json({ ok: false, error: 'NOT_BUILT', note: 'run: node alert-scorecard.js (writes data/alerts-engine/scorecard.json)' });
-      if (/^(1|true|yes)$/i.test(String(req.query.rows || ''))) return res.json(j);
+      if (/^(1|true|yes)$/i.test(String(req.query.rows || ''))) return res.json({ ...j, bars: 'sampled' });   // T78: outcomes priced on recorded minute samples
       const { rows, ...rest } = j;
-      res.json({ ...rest, rowsOmitted: Array.isArray(rows) ? rows.length : 0 });
+      res.json({ ...rest, bars: 'sampled', rowsOmitted: Array.isArray(rows) ? rows.length : 0 });
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });
   /* T55 (S2 request 2026-10-12 00:19): the T39 capture census, read only. The file is served AS-IS plus ok:true;

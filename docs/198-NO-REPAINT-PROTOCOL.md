@@ -156,3 +156,79 @@ at 15:30, option minute job p50 2.3 ms / max 16 ms, `wsTick` 0.23 µs; 213-stock
 - Raw ticks are still not persisted (only FINAL option 1-min bars are), so a live = replay check on real ticks needs a
   tick recorder (not built tonight: ≈ 40 MB/day for the underlyings alone, estimated).
 - S2 follow-up: the option-system page's WebSocket preview formula should add `breakdown.indexStrikesOnWs` (126).
+
+## §59 — T79: SENSEX options 1-min had 104 of 375 candles on 2026-10-12 — cause found, ours (S1, 2026-10-12 20:xx)
+
+**Measured** (data/opt-candles/<day>.json, distinct minutes with a bar, any strike):
+
+| Day | NIFTY | BANKNIFTY | SENSEX |
+|---|---|---|---|
+| 10-06 | 370 | 368 | 80 |
+| 10-07 | 375 | 375 | 375 (a SENSEX page was open) |
+| 10-08 | 362 | 356 | 77 |
+| 10-09 | 338 | 337 | 75 |
+| 10-12 | 375 | 375 | **104** (09:15, 09:20, 09:25 … one sample per 5 min, o = h = l = c; extra minutes 13:00-15:00 = page views) |
+
+**Cause (Verified in code + data):** data/opt-candles is NOT built from the WebSocket. It is `server.js _recordOptCandle`,
+fed only through `_updateOptHL` by snapshot builders (`_buildOptionSnapshot`, `/api/nifty|banknifty/options/analytics`,
+`/api/option-chain-full`, the stock-quote route). alerts-engine polls NIFTY and BANKNIFTY through the two write-through
+analytics routes every tick → 375/375. For SENSEX it polls `/api/options/analytics`, the Sensibull route that is
+READ-ONLY toward the tracker (docs/143) → SENSEX was written only by warehouse-capture's `/api/options/chain?instrument=SENSEX`
+every 300 s (`data/heartbeats.json` intervalMs 300000). The SENSEX broker chain itself arrived as often as NIFTY's (bot loop
+reads `live.getOptionChain()` every 5 s; `/api/feed/index-chains` 20:49: SENSEX 28 arrivals vs NIFTY 33) — it was never
+recorded. **Not** BSE / Dhan / WebSocket: no BSE segment throttle or disconnect is involved; the WebSocket option ladder
+(T84) was not live on 10-12 at all (restart 20:02).
+
+**WebSocket side checked (Verified by test):** SENSEX contracts resolve from the Dhan contract master to `BSE_FNO`
+(e.g. 74500 CE 2026-10-15 → 1117383); `dhan-tick-feed.js` codes BSE_FNO = 8 (Dhan v2) and a FULL packet with segment byte 8
+becomes tick `BSE_FNO:<id>`; ws-bars subscribes it on BSE_FNO. The old `dhan-ws-feed.js` (BSE_FNO coded 4, IDX_I 1 — wrong for
+v2) is outside the bot's require graph. The SENSEX ATM ±10 ladder is built from 09:00 tomorrow (first live test 2026-10-13).
+
+**Fix (live after the next restart):** `chain-arrival-recorder.js` — every broker index chain that ARRIVES at the connector
+(`onChainArrival`, T68) is handed leg by leg to `_updateOptHL` (same call as the snapshot; its market-hours / zero-volume /
+off-tick refusals stay). The connector always fetches the nearest expiry, so the INST|strike|TYPE key stays one contract.
+Expected: SENSEX ≈ 375/375 minutes, still **sampled** bars (one REST chain sample per arrival, not trades).
+
+**Coverage metric:** `/api/feed/index-chains` → `candleCoverage.{NIFTY,BANKNIFTY,SENSEX}` = { segment, bars:'sampled',
+minutesWithBar, minutesElapsed, pct, maxGapMin, first, last, lastRecorded } and `wsOptions.bySegment[]` = WebSocket option
+contracts per segment (NSE_FNO / BSE_FNO × STOCK / INDEX): contracts, withTrades, tradedMinutes, untradedMinutes.
+Tests: test/chain-arrival-recorder.test.js (24).
+
+**Open (not fixed here, owner/S1 decision):** alerts-engine's SENSEX chain is the Sensibull route whose fetcher says
+"last market close" — SENSEX chain-based alerts may be reading a non-live chain. Proposed: point it at a broker
+write-through SENSEX route (a signal-input change → its own task with a before/after replay).
+
+## §60 — T78: what is still true after T83/T84 — which signal paths still read SAMPLED bars (S1, 2026-10-12 21:xx)
+
+The Phase 2 FAIL of 10-12 (reports/phase2-verify-2026-10-12.md) was measured on the OLD sampled candles. After T83/T84
+(live since the 20:02 restart) only these are built from **every WebSocket trade**: the EMA scanner's own stock / index
+builders (WS layer, REST 1-min fallback), ema-cross's stock decisions (scanner FINAL bars), and the option builders of
+ema-scanner/ws-bars.js (ema-cross stock ladder ATM ±3; NIFTY / BANKNIFTY / SENSEX ATM ±10). **Everything below is still
+built from price SAMPLES** (REST chain polls, quoteBatch polls — the WS feed's latest snapshot is itself a sample when it
+is polled) and now says so with `bars` in its API output (label only; no rule reads it):
+
+| Path | API | bars |
+|---|---|---|
+| opt-candles + session H/L tracker (_optHL) | /api/opt-at-low, /verify, /accuracy, /api/hl-alerts, /api/early-signals | sampled |
+| strike chart | /api/strike-chart | official (broker-history) / sampled (saved, live-ticks) |
+| legacy snapshot candles | /api/multiconfirm/:inst, /api/signal/:inst | sampled |
+| chain-poll engines | /api/gamma-blast/v2, /api/buylow/status, /api/trend-ride/status | sampled |
+| market-data poller indicators | /api/market-data/indicators | sampled |
+| alerts-engine | every alert row `.bars` (feed / stream / log): ws-trades (contract on FINAL WS minutes), sampled (opt-candles / blast-watch minutes, writing-flow), official (emaCross cards, chart-candle rules), null (chain / OI / news / system) | per alert |
+| alerts-engine prob + scorecard | /api/alerts-engine/prob, /scorecard | sampled |
+| iv-oi-ema | /table, /boards/multiplier, /option/:symbol | sampled |
+| writing-flow | /board, /chart | sampled |
+| blast-watch, stock-hl | /api/blast-watch, /api/stock-hl | sampled |
+| ema-cross | every alert `.bars` (ws-trades / official); page candles `candleBars: 'sampled'` (display only) | per alert |
+| T79 coverage | /api/feed/index-chains candleCoverage (sampled), wsOptions.bySegment (ws-trades) | — |
+
+Already official (Dhan REST 1-min, unchanged, not relabelled — `bars` is a count there): /api/chart/candles,
+chart-patterns, pattern-signals, ema-scanner cards / option crosses, highlow-zones, option-atl, iv-oi-ema chart.
+Not labelled yet (mixed display paths, listed for a follow-up): /api/dashboard (historySource already says it),
+/api/orb-scanner (signals decide on exact bars), /api/orb-scanner/options + /strategy (orbExact), ema-x (provider),
+reversal-engine (scanner bars1m incl. sampled minutes), stock/server.js (separate stock bot), warehouse L2 history.
+
+**Still true from the 10-12 FAIL:** every `sampled` path above can miss highs / lows (index-option OHLC 0–0.6 % match);
+use official 1-min for any measurement. The WS-trade option bars are measured for the first time on 2026-10-13:
+`node tools/phase2-verify-day.js --day 2026-10-13 --only ws-bars --dry` (plan, 0 calls), then after 15:45
+`… --only ws-bars --fetch` (≤ 45 governed Dhan calls) → reports/phase2-verify-2026-10-13-ws-bars.json, same pass bar.
