@@ -1,7 +1,8 @@
 # 246 — AUTO-START KIT: S1 / S2 / S3 run automatically (Task Scheduler + Claude Code CLI)
 
 Status: built 2026-10-13 by S2 on the owner's order. Revised 2026-10-13 (night): fixed-job priority,
-loop caps, hidden windows, status counts (sections 8-12). **After this revision the owner must re-run
+loop caps, hidden windows, status counts (sections 8-12). Revised again 2026-10-13 02:40 (S1, owner order):
+new load plan + usage-limit skip/local-summary + non-interactive hardening + UTF-8 console (sections 14-17). **After this revision the owner must re-run
 `scripts\setup-tasks.cmd` ONCE** (section 11) — the already-registered tasks still start the old,
 visible `cmd.exe` action until then. `docs/240` was already taken (Dhan token), so this is 246.
 Owner of `prompts/` and `scripts/` after creation: **S1**.
@@ -14,7 +15,7 @@ Windows Task Scheduler (\EF5X\ folder, your user, only while logged on)
      └─ cmd.exe /d /s /c ""<repo>\scripts\run-session.cmd" <Sx> <prompt>"
        └─ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-session.ps1 <Sx> <prompt> [timeoutMin=45]
             0. read scripts\schedule.psd1 (the ONE schedule table, shared with setup-tasks.ps1)
-            1. usage-limit throttle (S2/S3 LOOPS only)  → skip on odd hours
+            1. usage limit (kit-usage.js decide)         → loops skip until the reset; TOKEN/REPORT/PLAN → local summary (section 14)
             2. lock locks\<Sx>.lock                     → loop: skip if busy
                                                           FIXED job: wait <= 20 min, then run anyway (section 8)
             2b. loop cap                                → hard stop 2 min before the next same-session fixed job (section 9)
@@ -66,22 +67,24 @@ time there, then re-run `scripts\setup-tasks.cmd`.
 
 | Task (\EF5X\) | Session | Prompt | When |
 |---|---|---|---|
-| EF5X-S1-LOOP | S1 | S1-LOOP.md | hourly at :03, 07:03–23:03, daily |
-| EF5X-S2-LOOP | S2 | S2-LOOP.md | hourly at :33, 07:33–23:33, daily |
-| EF5X-S3-LOOP | S3 | S3-LOOP.md | hourly at :18, 16:18 → 08:18 next morning, daily |
-| EF5X-S3-LOOP-WEEKEND | S3 | S3-LOOP.md | hourly at :18, 00:18–23:18 Sat + Sun (the lock prevents doubles with the night task) |
+| EF5X-S1-LOOP | S1 | S1-LOOP.md | Mon–Fri hourly at :03, 08:03–16:03 (9 runs) |
+| EF5X-S2-LOOP | S2 | S2-LOOP.md | Mon–Fri every 2 h: 08:33, 10:33, 12:33, 14:33, 16:33 (5 runs; 16:33 is capped at 16:48 for the 16:50 part) |
+| EF5X-S3-LOOP | S3 | S3-LOOP.md | Mon–Fri 02:48 and 22:48 (2 night runs, 60-min cap) |
+| EF5X-S1-LOOP-WEEKEND | S1 | S1-LOOP.md | Sat–Sun hourly at :03, 07:03–23:03 (17 runs — the weekend rows were kept as before) |
+| EF5X-S2-LOOP-WEEKEND | S2 | S2-LOOP.md | Sat–Sun hourly at :33, 07:33–23:33 (17 runs) |
+| EF5X-S3-LOOP-WEEKEND | S3 | S3-LOOP.md | Sat–Sun 02:48, 06:48, 18:48, 22:48 (4 runs, all inside the 16:00–08:00 Dhan window, 60-min cap) |
 | EF5X-S1-NOTE | S1 | S1-NOTE-0730.md | 07:30 daily |
-| EF5X-S1-TOKEN | S1 | S1-TOKEN-0815-CHECK.md | 08:15 Mon–Fri |
+| EF5X-S1-TOKEN | S1 | S1-TOKEN-0815-CHECK.md | 08:15 Mon–Fri — never skipped |
 | EF5X-S2-PART | S2 | S2-PART-1650.md | 16:50 daily |
 | EF5X-S3-PART | S3 | S3-PART-1650.md | 16:50 daily |
-| EF5X-S1-REPORT | S1 | S1-REPORT-1700.md | 17:00 daily |
+| EF5X-S1-REPORT | S1 | S1-REPORT-1700.md | 17:00 daily — never skipped |
 | EF5X-S1-PUSH | S1 | S1-PUSHGATE-2100.md | 21:00 daily (only run allowed to push) |
-| EF5X-S1-PLAN | S1 | S1-PLAN-2230.md | 22:30 daily |
-| EF5X-CATCHUP | S1→S2→S3 | scripts\catchup.cmd | at logon + 5 min: one loop each, in sequence; S3 only 16:00–08:00 or weekend |
+| EF5X-S1-PLAN | S1 | S1-PLAN-2230.md | 22:30 daily — never skipped |
+| EF5X-CATCHUP | S1→S2→S3 | scripts\catchup.cmd | at logon + 5 min, in sequence: a session catches up only if one of its loop slots was due in the last 60 min and has not run |
 
 Task settings: current user, LogonType Interactive ("Run only when user is logged on"), WakeToRun off,
 runs on battery and keeps running if the PC switches to battery, MultipleInstances IgnoreNew,
-ExecutionTimeLimit 1 h (CATCHUP 3 h, since it runs up to three 45-min loops). StartWhenAvailable is
+ExecutionTimeLimit = run cap + 20-min lock wait + 10 min (75 min; S3 loops 90 min; CATCHUP 200 min). StartWhenAvailable is
 off on purpose: missed runs are not replayed in a burst — CATCHUP does one round instead
 (TEAM-PROTOCOL §4 "catch up once, no burst"). No console window opens (section 10). Fixed jobs are
 never skipped because of a loop (section 8), and a loop stops itself before a fixed job (section 9).
@@ -95,7 +98,7 @@ never skipped because of a loop (section 8), and a loop stops itself before a fi
 - **Timeout** default 45 min (3rd arg). The CLI has no turn limit, so the script waits on the process
   and runs `taskkill /PID <cmd> /T /F` (whole tree: cmd → claude.cmd → node) when the cap is hit;
   log line `timeout`, exitCode 124, `timedOut:true` in runs.jsonl.
-- **Usage-limit throttle** — if the last 30 log lines carry a Claude usage/rate-limit message
+- **Usage-limit throttle (REPLACED 2026-10-13 02:40 by section 14)** — was: if the last 30 log lines carry a Claude usage/rate-limit message
   (`usage limit`, `limit reached`, `hit your … limit`, `rate_limit_error`, `limit will reset`,
   `resets at N`) AND the run failed or was very short (< 40 lines, so a loop that merely *talks* about
   Dhan rate limits does not trip it), the script writes `logs\sessions\usage-limited.flag` with the
@@ -218,3 +221,101 @@ x100 = a few sim minutes of drift):
    S3 16:49 → `skip: S3-PART-1650 due at 16:50 - no time`; wscript run-hidden.vbs → hidden run, exit 0.
 6. Parser: 0 errors, 0 non-ASCII bytes in every .ps1/.psd1/.vbs/.cmd; all 11 triggers build from
    schedule.psd1 (setup-tasks itself was not run).
+
+## 14. Load plan + usage limit (2026-10-13 02:40, owner order to S1)
+
+Why: a "Claude usage limit reached" message. New plan in `scripts/schedule.psd1` (rows now take
+`Times = @(...)`, `EveryHours`, `TimeoutMin`, `NeverSkip`, `LocalJob`):
+
+| Day | S1 | S2 | S3 |
+|---|---|---|---|
+| Market day Mon–Fri | loop hourly 08:03–16:03 (9) + fixed 07:30 note, 08:15 token, 17:00 report, 21:00 push, 22:30 plan | loop 08:33, 10:33, 12:33, 14:33, 16:33 (5) + 16:50 part | loop 02:48 + 22:48 (2, 60-min cap) + 16:50 part |
+| Sat–Sun | loop hourly 07:03–23:03 (17) + 07:30 / 17:00 / 21:00 / 22:30 | loop hourly 07:33–23:33 (17) + 16:50 part | loop 02:48, 06:48, 18:48, 22:48 (4) + 16:50 part |
+
+Weekend S1/S2 rows are unchanged from the previous table (owner: "as the table already defines"); they
+are heavier than a market day — reduce them in schedule.psd1 if the limit is hit at weekends. Task
+Scheduler does not know NSE holidays: a weekday holiday follows the market-day rows.
+
+**Detection** (before: a regex on the last 30 log lines + "failed or < 40 lines" → `usage-limited.flag`,
+S2/S3 loops on even hours for 24 h, fixed jobs still called Claude, no reset time). Now
+`scripts/kit-usage.js detect` reads the run log minus the kit header and the CLI settings warnings and
+matches Claude's own wording (`Claude [AI] usage limit reached`, `You've hit your limit`,
+`5-hour|weekly|session|Opus|Sonnet limit reached`, `rate_limit_error` on a failed run) when the run
+failed or printed ≤ 5 lines — a Dhan "daily limit reached" or a long run that only talks about limits
+does not trip it. Reset time: `|<epoch>`, `resets in N hours`, `reset(s) [at|on] [Oct 15,] 3pm|11:30am|15:00`
+(PC local time; a passed clock time → tomorrow); none → **next day 00:05**. State:
+`logs/sessions/usage-limit.json` {detectedAt, session, prompt, task, log, message, resetAt, resetSource}.
+
+**Decision** (`kit-usage.js decide`, pure `decide()`), before the lock:
+
+| State | Loop | Ordinary fixed job (07:30 note, 16:50 parts, 21:00 push) | Never-skip (08:15 TOKEN, 17:00 REPORT, 22:30 PLAN) |
+|---|---|---|---|
+| no limit | run | run | run |
+| limit active (now < resetAt) | **skip** (`skippedReason: usage-limit`) | **skip** (would only fail again; the push waits a day) | **local summary**, no Claude call |
+| limit hit < 24 h ago, already reset | run | run | run Claude with a 15-min cap + "keep this run short, output only" |
+
+A never-skip run that itself hits the limit also writes the local summary at once.
+
+**Local summary** (`kit-usage.js local --job`, no Claude, never reads .env; token route → only
+valid / hoursLeft / expiresAtIST / connector), every text marked **"usage-limited: local summary"**,
+always also in `logs/sessions/local/<date>-<JOB>.md`:
+- TOKEN → one line in PROGRESS-S1.md (+ a MAILBOX line only if invalid or ≤ 2 h left).
+- REPORT → a short Gujarati block appended to DAILY-REPORT.md: bot up, token, runs today / 7 days per
+  session, usage-limited count, timeouts, failures, today's commits, today's S2/S3 16:50 MAILBOX parts.
+- PLAN → TASKS counts per session/status in PROGRESS-S1.md + one MAILBOX line "no new rows; continue".
+In a `-Now` simulation it writes only into the simulation folder.
+
+**Run record** (runs.jsonl) per run: `session, task, prompt, mode (claude | local | skip | claude+local),
+queued, start, end, exitCode, timedOut, usageLimited, resetAt, skipped, skippedReason (lock | fixed-due |
+usage-limit), fixedJob, neverSkip, waitedSec, capped, cappedFor, deadline, ranAnyway, lock,
+localSummary, whatIf, sim, log`. The task name comes from `-Task` (setup-tasks now passes it).
+
+**Counts**: `node scripts/kit-usage.js stats --text` = runs/day per session today + 7 days (+ per-day
+row, avg), local summaries, skips by reason, timeouts, failures, the usage-limited count, limit state.
+`scripts\status-tasks.cmd` prints that block; the 17:00 report prompt (S1-REPORT-1700.md step 2-3)
+copies the same numbers into section 7. Dry-run and simulated rows are excluded everywhere.
+
+## 15. The "S3 dry run timed out (exit 124)" and "S1 hit the usage limit" — evidence
+
+Both were the kit's own **synthetic tests** from 01:38, not real runs (no real S1 or S3 run exists):
+- `logs/sessions/S3-20261013-0138.log`: header `timeoutMin=0.1 ... whatIf=True`, command
+  `cmd /c "echo DRYRUN & ping -n 31 127.0.0.1 >NUL"` = test 3 of section 5 (a 30-s sleep against a
+  6-s cap → killed, 124, on purpose).
+- `logs/sessions/S1-20261013-0138-3.log`: command `cmd /c "echo DRYRUN Claude usage limit reached EXIT1 & exit /b 1"`
+  = test 5 (fake limit message).
+- `runs.jsonl` rows for both carry `"whatIf":true`. The old status-tasks "newest log per session"
+  showed these files without saying they were dry runs — that is what was read as real failures.
+
+Fixes anyway (real hang / overrun risks for an unattended `claude -p`):
+1. status-tasks shows the newest **real** log; dry-run logs are skipped (or labelled
+   `[DRY-RUN TEST - not a real run]` with `-IncludeDryRun`).
+2. `--permission-prompts none` added: in `-p` mode the default ("host") routes a prompt to an SDK host
+   that does not exist; "none" denies it at once. stdin was already `< NUL`; `dontAsk` kept; never bypass.
+3. `--disallowedTools "AskUserQuestion" "CronCreate"` (+ git push except the push gate) and every
+   prompt now ends with: never ask a question or wait for an answer; no background jobs, session
+   timers, crons, servers or watchers; foreground pieces that finish before the hard stop.
+4. Every run (not only capped loops) is told its hard stop and the wrap-up time (cap − 8 min).
+5. S3: cap 45 → 60 min (only 2–4 runs a day now); S3-LOOP.md says long Dhan fetches run in resumable
+   foreground chunks. StaleLockMin 60 → 75 (> the longest cap); task ExecutionTimeLimit = cap + 30 min
+   (the old PT1H would have killed a 60-min S3 run that had waited for its lock).
+   The CLI has no `--max-turns` in this version (2.1.295 `--help`), so the wall-clock cap stays the limit.
+
+## 16. Console encoding
+
+Every `scripts\*.cmd` now has `chcp 65001 >nul` right after `@echo off` (CRLF kept). The .ps1 files
+dot-source `scripts/kit-lib.ps1` and call `Set-KitConsoleUtf8` ([Console]::OutputEncoding = UTF-8), and
+status-tasks reads logs with `Get-Content -Encoding UTF8` (PowerShell 5.1 read them as ANSI → the
+garbled Gujarati). The .ps1/.psd1/.vbs/.cmd files stay ASCII; Gujarati text lives only in kit-usage.js.
+
+## 17. Re-run setup + checks
+
+**The owner must re-run `scripts\setup-tasks.cmd` once** (times changed, 2 new weekend rows, `-Task`
+argument, longer task limits). It is idempotent and now also unregisters an \EF5X\ task that is no
+longer in schedule.psd1. `scripts\status-tasks.cmd` prints for every task the scheduler's `next` and
+the `planned` time from schedule.psd1 and flags `DRIFT` until setup is re-run (2026-10-13 02:5x: 4
+DRIFT + 2 NOT REGISTERED). `setup-tasks.ps1 -List` builds every trigger and prints the planned runs
+per day (registers nothing). Files: `scripts/kit-lib.ps1` (shared planned-run math: Get-KitRuns,
+Get-KitNextRun, Find-KitRow), `scripts/kit-usage.js`, `test/auto-start-kit.test.js` (118 checks:
+the plan parsed from schedule.psd1 and expanded independently in JS, Get-KitRuns == JS, detection /
+reset / decide / counts, static encoding + flag checks, and a WhatIf end-to-end in a temp dir).
+Backups: `backups/ef5x-kit_2026-10-13/`.

@@ -5,12 +5,16 @@ You are **S1**. Unattended scheduled run, max 30 minutes.
 1. Read TEAM-PROTOCOL.md, TASKS.md, PROGRESS-S1.md, PROGRESS-S2.md, PROGRESS-S3.md, APPROVALS.md, and
    MAILBOX.md since yesterday 17:00 — especially today's 16:50 `S2 → S1 | daily report part` and
    `S3 → S1 | daily report part` lines (if one is missing, say "S2/S3 નો ભાગ મળ્યો નથી").
-2. Runs per session today: read `logs/sessions/runs.jsonl` (one JSON per line: session, prompt, start,
-   end, exitCode, timedOut, whatIf) → count today's runs per S1/S2/S3, timeouts, non-zero exits
-   (ignore rows with whatIf:true — those are dry-run tests). Skipped/throttled starts are in
-   logs/sessions/run-session.log ("skip (already running)", "throttled to every 2 h").
-3. Usage limit: if `logs/sessions/usage-limited.flag` exists and is < 24 h old, say in Gujarati that the
-   Claude usage limit was hit and S2/S3 were automatically reduced to every 2 hours (with the flag time).
+2. Runs per session: run `node scripts/kit-usage.js stats --text` (the SAME numbers as
+   scripts\status-tasks.cmd; dry-run/simulated rows are already excluded). Copy into section 7, per
+   S1/S2/S3: runs **today** and runs in the **last 7 days** (+ avg/day), local summaries, skipped starts
+   (limit / lock / other), timeouts, non-zero exits — and the **usage-limited count** (today and 7 days:
+   runs that hit or ran under the limit, loop starts skipped because of it).
+3. Usage limit: if the stats say `usage limit: ACTIVE` (or it was detected today, file
+   `logs/sessions/usage-limit.json`), say in Gujarati when it was hit, until when (reset time), and that
+   meanwhile the hourly/2-hourly loops were skipped automatically while 08:15 token, 17:00 report and
+   22:30 plan still ran (as a local summary if needed). Plan for 7 days: market days S1 9 loops
+   (08:03–16:03), S2 5 (08:33/10:33/12:33/14:33/16:33), S3 2 (02:48, 22:48); Sat–Sun S1 17, S2 17, S3 4.
 4. Write DAILY-REPORT.md (replace today's section, keep earlier days) in **Gujarati script, simple words**,
    8 sections: (1) આજે શું થયું (2) S1 કામ (3) S2 ભાગ (4) S3 ભાગ (5) પેપર ટ્રેડ / બજાર (numbers with
    n and window) (6) API ખર્ચ અને Dhan calls (today / month / % / forecast; S1 and S3 shares)

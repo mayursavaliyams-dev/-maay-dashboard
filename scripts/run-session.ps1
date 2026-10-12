@@ -1,26 +1,31 @@
 <#
   run-session.ps1 - AUTO-START KIT runner (docs/246-AUTO-START-KIT.md)
-  Usage:  run-session.cmd <S1|S2|S3> <promptfile> [timeoutMin=45]
+  Usage:  run-session.cmd <S1|S2|S3> <promptfile> [timeoutMin] [-Task EF5X-...]
             [-WhatIfCommand] [-WhatIfSleepSec N] [-WhatIfOutput text]
-            [-Now "yyyy-MM-dd HH:mm"] [-WaitScale 0.01] [-LogTag name]
+            [-Now "yyyy-MM-dd HH:mm"] [-WaitScale 0.01] [-LogTag name|absolute-dir]
 
   One unattended `claude -p` run for one session. Times come from scripts\schedule.psd1
-  (the same table setup-tasks.ps1 registers from).
-    FIXED job (Kind=Fixed in schedule.psd1, e.g. S1-TOKEN-0815-CHECK): PRIORITY.
-      Lock locks\<Sx>.lock held -> wait (poll 20 s) up to 20 min; still held -> RUN ANYWAY with
-      locks\<Sx>-fixed.lock. Never skipped, not throttled.
-    LOOP (anything else): skip if locks\<Sx>.lock or locks\<Sx>-fixed.lock is held (< 60 min old;
-      older -> moved to locks\stale\). If a same-session fixed job is due within 45 min, the hard
-      stop is (due - 2 min): the prompt tells the agent, and the process tree is killed then.
-    -> usage-limit throttle for S2/S3 loops (even hours only while usage-limited.flag < 24 h old)
-    -> claude -p ... --permission-mode dontAsk [--disallowedTools "Bash(git push:*)"] --output-format text
+  (the same table setup-tasks.ps1 registers from); planned-run math is in scripts\kit-lib.ps1.
+    0. USAGE LIMIT (scripts\kit-usage.js decide, state logs\sessions\usage-limit.json):
+       limit active -> LOOP and ordinary fixed jobs are skipped (skippedReason usage-limit) until the
+       reset time; NeverSkip rows (TOKEN 08:15, REPORT 17:00, PLAN 22:30) write a LOCAL summary
+       instead (no Claude call, marked "usage-limited: local summary"). Limit hit < 24 h ago but
+       already reset -> NeverSkip rows run Claude with a short cap (ShortRunMin).
+    FIXED job (Kind=Fixed): PRIORITY. Lock locks\<Sx>.lock held -> wait (poll 20 s) up to 20 min;
+      still held -> RUN ANYWAY with locks\<Sx>-fixed.lock.
+    LOOP: skip if locks\<Sx>.lock or locks\<Sx>-fixed.lock is held (< StaleLockMin; older -> moved to
+      locks\stale\). If a same-session fixed job is due within 45 min, the hard stop is (due - 2 min).
+    -> claude -p "<prompt + unattended rules + hard stop>" --permission-mode dontAsk
+         [--disallowedTools "Bash(git push:*)"] --output-format text  < NUL
        stdout+stderr -> logs\sessions\<Sx>-<yyyyMMdd-HHmm>.log
-    -> one JSON line in logs\sessions\runs.jsonl (also for skipped runs)
+    -> usage-limit detection on the log (kit-usage.js detect; reset time parsed, else next day 00:05)
+    -> one JSON line in logs\sessions\runs.jsonl (also for skipped and local runs)
     -> own lock removed.
   Test switches (never needed in production):
     -WhatIfCommand  replaces claude with `cmd /c echo DRYRUN` (plus an optional real-seconds sleep).
-    -Now            simulated start clock for priority/cap computation and log times. With -Now, logs,
-                    runs.jsonl and locks go to logs\sessions\<LogTag or sim-<today>>\ (real locks untouched).
+    -Now            simulated start clock. With -Now, logs, runs.jsonl, usage state and locks go to
+                    logs\sessions\<LogTag or sim-<today>>\ (or LogTag itself if it is an absolute path);
+                    real locks and team files are never touched.
     -WaitScale      real seconds per simulated second for every wait/cap/lock age (0.01: 20 min = 12 s).
   Never prints environment variables or secrets. ASCII only (Windows PowerShell 5.1 reads .ps1 as ANSI).
 #>
@@ -29,6 +34,7 @@ param(
   [Parameter(Mandatory = $true, Position = 0)][ValidateSet('S1', 'S2', 'S3')][string]$Session,
   [Parameter(Mandatory = $true, Position = 1)][string]$Prompt,
   [Parameter(Position = 2)][double]$TimeoutMin = 0,
+  [string]$Task = '',
   [switch]$WhatIfCommand,
   [int]$WhatIfSleepSec = 0,
   [string]$WhatIfOutput = '',
@@ -40,11 +46,12 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $repo
+. (Join-Path $PSScriptRoot 'kit-lib.ps1')
+Set-KitConsoleUtf8
 if ($WaitScale -le 0) { $WaitScale = 1 }
 
 # ---- schedule table (shared with setup-tasks.ps1) ----
-$sched = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'schedule.psd1')
-if ($TimeoutMin -le 0) { $TimeoutMin = [double]$sched.DefaultTimeoutMin }
+$sched = Import-KitSchedule $PSScriptRoot
 
 # ---- clock: real, or simulated (-Now) with -WaitScale ----
 $t0Real = Get-Date
@@ -52,12 +59,13 @@ $isSim = [bool]$Now
 if ($isSim) { $t0Sim = [datetime]::ParseExact($Now, 'yyyy-MM-dd HH:mm', [System.Globalization.CultureInfo]::InvariantCulture) } else { $t0Sim = $t0Real }
 function Get-SimNow { return $t0Sim.AddSeconds(((Get-Date) - $t0Real).TotalSeconds / $WaitScale) }
 function Get-SimAgeMin([string]$path) { return ((Get-Date) - (Get-Item -LiteralPath $path).LastWriteTime).TotalMinutes / $WaitScale }
+function Get-Iso([datetime]$d) { return $d.ToString('yyyy-MM-ddTHH:mm:ss') }
 
 $logDir = Join-Path $repo 'logs\sessions'
 $lockDir = Join-Path $repo 'locks'
 if ($isSim) {
   if (-not $LogTag) { $LogTag = 'sim-' + $t0Real.ToString('yyyy-MM-dd') }
-  $logDir = Join-Path $logDir $LogTag
+  if ([System.IO.Path]::IsPathRooted($LogTag)) { $logDir = $LogTag } else { $logDir = Join-Path $logDir $LogTag }
   $lockDir = Join-Path $logDir 'locks'
 }
 $staleDir = Join-Path $lockDir 'stale'
@@ -80,35 +88,68 @@ if (-not (Test-Path -LiteralPath (Join-Path $repo $promptRel))) {
 }
 $promptLeaf = Split-Path -Leaf $promptRel
 $isPushGate = ($promptLeaf -ieq 'S1-PUSHGATE-2100.md')
-$isFixed = [bool](@($sched.Tasks | Where-Object { $_.Kind -eq 'Fixed' -and $_.Prompt -ieq $promptLeaf }).Count)
+$row = Find-KitRow $sched $Task $Session $promptLeaf (Get-SimNow)
+$isFixed = [bool]($row -and $row.Kind -eq 'Fixed')
+$neverSkip = [bool]($row -and $row.NeverSkip)
+$localJob = $(if ($row -and $row.LocalJob) { [string]$row.LocalJob } else { '' })
+$taskName = $(if ($row) { [string]$row.Name } elseif ($Task) { $Task } else { $null })
+if ($TimeoutMin -le 0) { $TimeoutMin = $(if ($row -and $row.TimeoutMin) { [double]$row.TimeoutMin } else { [double]$sched.DefaultTimeoutMin }) }
 
 # ---- run record (runs.jsonl), written for every outcome incl. skips ----
 $queued = Get-SimNow
 $rec = [ordered]@{
-  session = $Session; prompt = $promptLeaf; queued = $queued.ToString('yyyy-MM-ddTHH:mm:ss')
-  start = $null; end = $null; exitCode = $null; timedOut = $false; usageLimited = $false
-  fixedJob = $isFixed; waitedSec = 0; skipped = $false; skipReason = $null
-  capped = $false; cappedFor = $null; deadline = $null; ranAnyway = $false; lock = $null
+  session = $Session; task = $taskName; prompt = $promptLeaf; mode = 'claude'; queued = (Get-Iso $queued)
+  start = $null; end = $null; exitCode = $null; timedOut = $false; usageLimited = $false; resetAt = $null
+  skipped = $false; skippedReason = $null; fixedJob = $isFixed; neverSkip = $neverSkip; waitedSec = 0
+  capped = $false; cappedFor = $null; deadline = $null; ranAnyway = $false; lock = $null; localSummary = $null
   whatIf = [bool]$WhatIfCommand; sim = $isSim; log = $null
 }
 function Write-RunRecord {
-  if (-not $rec.end) { $rec.end = (Get-SimNow).ToString('yyyy-MM-ddTHH:mm:ss') }
+  if (-not $rec.end) { $rec.end = Get-Iso (Get-SimNow) }
   [System.IO.File]::AppendAllText((Join-Path $logDir 'runs.jsonl'), (($rec | ConvertTo-Json -Compress) + "`n"), $utf8)
 }
 function Exit-Skip([string]$reason, [string]$msg) {
   Write-SchedLog $msg
-  $rec.skipped = $true; $rec.skipReason = $reason; $rec.exitCode = 0
+  $rec.skipped = $true; $rec.skippedReason = $reason; $rec.mode = 'skip'; $rec.exitCode = 0
   Write-RunRecord
   exit 0
 }
-
-# ---- usage-limit throttle: S2/S3 LOOPS only on even hours while the flag is < 24 h old ----
-$flag = Join-Path $logDir 'usage-limited.flag'
-if (-not $isFixed -and ($Session -eq 'S2' -or $Session -eq 'S3') -and (Test-Path -LiteralPath $flag)) {
-  $flagAgeH = ((Get-Date) - (Get-Item -LiteralPath $flag).LastWriteTime).TotalHours
-  if ($flagAgeH -lt 24 -and ((Get-SimNow).Hour % 2) -ne 0) {
-    Exit-Skip 'throttle' ('skip: throttled to every 2 h - usage limit (flag {0:N1} h old)' -f $flagAgeH)
+# local summary without Claude (NeverSkip rows while usage-limited); returns $true on success
+function Invoke-LocalSummary([string]$why) {
+  if (-not $localJob) { return $false }
+  $a = @('local', '--dir', $logDir, '--job', $localJob, '--now', (Get-Iso (Get-SimNow)))
+  if ($isSim) { $a += @('--sim', '1') }
+  $r = Invoke-KitUsage $PSScriptRoot $a
+  if ($r -and $r.ok) {
+    $rec.localSummary = $r.file
+    $teamFiles = $(if (@($r.wrote).Count) { @($r.wrote) -join ', ' } else { 'none' })
+    Write-SchedLog ('usage-limited: local summary ({0}) -> {1}; team files: {2}' -f $why, $r.file, $teamFiles)
+    return $true
   }
+  Write-SchedLog ('ERROR local summary failed ({0})' -f $(if ($r) { $r.error } else { 'kit-usage.js unavailable' }))
+  return $false
+}
+
+# ---- 0. usage limit ----
+$shortNote = ''
+$dec = Invoke-KitUsage $PSScriptRoot @('decide', '--dir', $logDir, '--now', (Get-Iso (Get-SimNow)), '--never-skip', ([int]$neverSkip).ToString())
+if ($null -eq $dec) {
+  Write-SchedLog 'WARN kit-usage.js decide unavailable - running without the usage-limit check'
+} elseif ($dec.action -eq 'skip') {
+  $rec.resetAt = $dec.until
+  Exit-Skip 'usage-limit' ('skip: Claude usage limit active until {0} ({1} run)' -f $dec.until, $(if ($isFixed) { 'fixed' } else { 'loop' }))
+} elseif ($dec.action -eq 'local') {
+  $rec.mode = 'local'; $rec.usageLimited = $true; $rec.resetAt = $dec.until
+  $rec.start = Get-Iso (Get-SimNow)
+  $ok = Invoke-LocalSummary ('limit active until {0}' -f $dec.until)
+  $rec.exitCode = $(if ($ok) { 0 } else { 1 })
+  Write-RunRecord
+  Write-SchedLog ('end mode=local exitCode={0}' -f $rec.exitCode)
+  exit $rec.exitCode
+} elseif ($dec.shortRun) {
+  $TimeoutMin = [Math]::Min($TimeoutMin, [double]$sched.ShortRunMin)
+  $shortNote = ' Claude usage was limited earlier today: keep this run short - write only the required output, no extra work.'
+  Write-SchedLog ('short run: usage limit hit at {0} (now reset) - cap {1} min' -f $dec.lastLimitAt, $TimeoutMin)
 }
 
 # ---- locks ----
@@ -172,29 +213,18 @@ if (-not $isFixed) {
 $rec.lock = $(if ($myLock) { Split-Path -Leaf $myLock } else { $null })
 
 # ---- loop cap: stop before the next same-session fixed job ----
-function Test-Day($days, [datetime]$day) {
-  if ($days -is [string] -and $days -ieq 'Daily') { return $true }
-  return (@($days) -contains $day.DayOfWeek.ToString())
-}
 function Get-NextFixed([datetime]$at) {
   $best = $null
   foreach ($t in $sched.Tasks) {
     if ($t.Kind -ne 'Fixed' -or $t.Session -ne $Session) { continue }
-    foreach ($dOff in 0, 1) {
-      $day = $at.Date.AddDays($dOff)
-      if (-not (Test-Day $t.Days $day)) { continue }
-      $hm = $t.At.Split(':')
-      $due = $day.AddHours([int]$hm[0]).AddMinutes([int]$hm[1])
-      if ($due -le $at) { continue }
-      if ($null -eq $best -or $due -lt $best.Due) { $best = @{ Due = $due; Job = ($t.Prompt -replace '\.md$', '') } }
-    }
+    $due = Get-KitNextRun $t $at
+    if ($due -and ($null -eq $best -or $due -lt $best.Due)) { $best = @{ Due = $due; Job = ($t.Prompt -replace '\.md$', '') } }
   }
   return $best
 }
 $start = Get-SimNow
-$rec.start = $start.ToString('yyyy-MM-ddTHH:mm:ss')
+$rec.start = Get-Iso $start
 $capMin = $TimeoutMin
-$stopNote = ''
 if (-not $isFixed) {
   $nf = Get-NextFixed $start
   $toMin = $(if ($nf) { ($nf.Due - $start).TotalMinutes } else { 1e9 })
@@ -207,11 +237,8 @@ if (-not $isFixed) {
     }
     if ($left -lt $capMin) {
       $capMin = $left
-      $wrap = $deadline.AddMinutes(-[double]$sched.WrapUpMin)
-      $wrapTxt = $(if ($wrap -le $start) { 'now' } else { $wrap.ToString('HH:mm') })
       $rec.capped = $true; $rec.cappedFor = $nf.Job; $rec.deadline = $deadline.ToString('HH:mm')
-      $stopNote = (' Hard stop at {0}. At {1} stop starting new work: finish the current step, run tests, commit own files, update PROGRESS, then end.' -f $deadline.ToString('HH:mm'), $wrapTxt)
-      Write-SchedLog ('cap: capped for {0} at {1} ({2:N1} min; {0} due {3}; wrap-up from {4})' -f $nf.Job, $deadline.ToString('HH:mm'), $capMin, $nf.Due.ToString('HH:mm'), $wrapTxt)
+      Write-SchedLog ('cap: capped for {0} at {1} ({2:N1} min; {0} due {3})' -f $nf.Job, $deadline.ToString('HH:mm'), $capMin, $nf.Due.ToString('HH:mm'))
     }
   }
   if (-not $rec.capped) {
@@ -219,6 +246,12 @@ if (-not $isFixed) {
     Write-SchedLog ('cap: normal {0} min (next {1} fixed job: {2})' -f $TimeoutMin, $Session, $nxt)
   }
 }
+# every run is told its hard stop (the process tree is killed then) and the unattended rules
+$hardStop = $start.AddMinutes($capMin)
+$wrap = $hardStop.AddMinutes(-[double]$sched.WrapUpMin)
+$wrapTxt = $(if ($wrap -le $start) { 'now' } else { $wrap.ToString('HH:mm') })
+$stopNote = (' Hard stop at {0} (the process is killed then). At {1} stop starting new work: finish the current step, run tests, commit own files, update PROGRESS, then end.' -f $hardStop.ToString('HH:mm'), $wrapTxt)
+$unattended = ' Unattended run: never ask a question or wait for an answer - nobody will reply; take the safe default or write an APPROVALS row and go on. Never start background jobs, session timers, crons, loops, servers or watchers; run every command in the foreground in pieces that finish before the hard stop.'
 
 $exitCode = $null; $timedOut = $false; $usageLimited = $false
 $runLog = $null
@@ -229,7 +262,7 @@ try {
   while (Test-Path -LiteralPath $runLog) { $runLog = Join-Path $logDir ('{0}-{1}-{2}.log' -f $Session, $stamp, $n); $n++ }
   $rec.log = Split-Path -Leaf $runLog
 
-  $promptText = ('Read {0} and follow it exactly.{1}' -f $promptRel, $stopNote)
+  $promptText = ('Read {0} and follow it exactly.{1}{2}{3}' -f $promptRel, $stopNote, $shortNote, $unattended)
 
   # ---- the command ----
   if ($WhatIfCommand) {
@@ -244,21 +277,26 @@ try {
     $claude = $null
     $gc = Get-Command 'claude.cmd' -ErrorAction SilentlyContinue
     if ($gc) { $claude = $gc.Source } else { $claude = 'C:\Program Files\nodejs\claude.cmd' }
-    $args2 = @('-p', ('"{0}"' -f $promptText), '--permission-mode', 'dontAsk')
-    if (-not $isPushGate) { $args2 += @('--disallowedTools', '"Bash(git push:*)"') }
+    # dontAsk: not-allowed tools are refused; --permission-prompts none: anything that would still
+    # prompt is denied at once (in -p mode the default "host" has nobody to answer = a possible hang);
+    # AskUserQuestion / CronCreate off: an unattended run can neither wait for an answer nor leave a timer
+    $args2 = @('-p', ('"{0}"' -f $promptText), '--permission-mode', 'dontAsk', '--permission-prompts', 'none')
+    $deny = @('"AskUserQuestion"', '"CronCreate"')
+    if (-not $isPushGate) { $deny = @('"Bash(git push:*)"') + $deny }
+    $args2 += @('--disallowedTools') + $deny
     $args2 += @('--output-format', 'text')
     $inner = '"{0}" {1}' -f $claude, ($args2 -join ' ')
     $shown = 'claude ' + ($args2 -join ' ')
   }
 
   $header = @(
-    ('# session={0} prompt={1} start={2} timeoutMin={3:N1} capped={4} fixedJob={5} waitedSec={6} ranAnyway={7} pushAllowed={8} whatIf={9} sim={10}' -f $Session, $promptRel, $start.ToString('s'), $capMin, $rec.capped, $isFixed, $rec.waitedSec, $rec.ranAnyway, $isPushGate, [bool]$WhatIfCommand, $isSim),
+    ('# session={0} task={1} prompt={2} start={3} timeoutMin={4:N1} hardStop={5} capped={6} fixedJob={7} neverSkip={8} waitedSec={9} ranAnyway={10} pushAllowed={11} whatIf={12} sim={13}' -f $Session, $taskName, $promptRel, $start.ToString('s'), $capMin, $hardStop.ToString('HH:mm'), $rec.capped, $isFixed, $neverSkip, $rec.waitedSec, $rec.ranAnyway, $isPushGate, [bool]$WhatIfCommand, $isSim),
     ('# prompt-text: {0}' -f $promptText),
-    ('# command: {0}' -f $shown),
+    ('# command: {0} < NUL' -f $shown),
     ''
   ) -join "`r`n"
   [System.IO.File]::WriteAllText($runLog, $header, $utf8)
-  Write-SchedLog ('start -> {0}' -f (Split-Path -Leaf $runLog))
+  Write-SchedLog ('start -> {0} (hard stop {1})' -f (Split-Path -Leaf $runLog), $hardStop.ToString('HH:mm'))
 
   # /s /c "..." strips only the outer quotes; stdin from NUL so -p never waits for input
   $cmdArgs = '/d /s /c " {0} < NUL >> "{1}" 2>&1 "' -f $inner, $runLog
@@ -271,20 +309,19 @@ try {
     $p.WaitForExit(15000) | Out-Null
     $exitCode = 124
     if ($rec.capped) { Write-SchedLog ('hard stop: capped for {0} at {1} - process tree killed' -f $rec.cappedFor, $rec.deadline) }
-    else { Write-SchedLog ('timeout after {0} min - process tree killed' -f $TimeoutMin) }
+    else { Write-SchedLog ('timeout after {0:N1} min - process tree killed' -f $capMin) }
   } else {
     $p.WaitForExit()
     $exitCode = $p.ExitCode
   }
 
-  # ---- usage / rate-limit detection (Claude CLI message), only on a failed or very short run ----
-  $lines = @(Get-Content -LiteralPath $runLog -ErrorAction SilentlyContinue)
-  $tail = ($lines | Select-Object -Last 30) -join "`n"
-  $pattern = '(?i)(usage limit|limit reached|hit your .{0,40}limit|rate_limit_error|limit will reset|resets at \d)'
-  if ($tail -match $pattern -and ($exitCode -ne 0 -or $lines.Count -lt 40)) {
-    $usageLimited = $true
-    [System.IO.File]::WriteAllText($flag, ('usage-limited at {0} by {1} ({2})' -f (Get-SimNow).ToString('s'), $Session, (Split-Path -Leaf $runLog)), $utf8)
-    Write-SchedLog 'usage limit detected - wrote usage-limited.flag; S2/S3 throttled to every 2 h for 24 h'
+  # ---- usage-limit detection (kit-usage.js: Claude CLI wording, reset time parsed, else next day 00:05) ----
+  $det = Invoke-KitUsage $PSScriptRoot @('detect', '--dir', $logDir, '--log', $runLog, '--exit', [string]$exitCode, '--now', (Get-Iso (Get-SimNow)), '--session', $Session, '--prompt', $promptLeaf, '--task', [string]$taskName)
+  if ($null -eq $det) { Write-SchedLog 'WARN kit-usage.js detect unavailable - usage limit not checked' }
+  elseif ($det.limited) {
+    $usageLimited = $true; $rec.resetAt = $det.resetAt
+    Write-SchedLog ('usage limit detected ({0}) - LOOP runs skipped until {1} ({2}); TOKEN/REPORT/PLAN write local summaries meanwhile' -f $det.message, $det.resetAt, $det.resetSource)
+    if ($neverSkip) { if (Invoke-LocalSummary 'this run hit the limit') { $rec.mode = 'claude+local' } }
   }
 } catch {
   Write-SchedLog ('ERROR ' + $_.Exception.Message)
@@ -294,14 +331,14 @@ try {
   if ($runLog -and (Test-Path -LiteralPath $runLog)) {
     [System.IO.File]::AppendAllText($runLog, ("`r`n# end={0} exitCode={1} timedOut={2} usageLimited={3}`r`n" -f $end.ToString('s'), $exitCode, $timedOut, $usageLimited), $utf8)
   }
-  $rec.end = $end.ToString('yyyy-MM-ddTHH:mm:ss')
+  $rec.end = Get-Iso $end
   $rec.exitCode = $exitCode; $rec.timedOut = $timedOut; $rec.usageLimited = $usageLimited
   Write-RunRecord
   # remove only OUR lock (the script's own temp file)
   try {
     if ($myLock -and (Test-Path -LiteralPath $myLock) -and ((Get-Content -LiteralPath $myLock -Raw) -match ('pid={0} ' -f $PID))) { Remove-Item -LiteralPath $myLock -Force }
   } catch { }
-  Write-SchedLog ('end exitCode={0} timedOut={1} capped={2}' -f $exitCode, $timedOut, $rec.capped)
+  Write-SchedLog ('end exitCode={0} timedOut={1} capped={2} usageLimited={3}' -f $exitCode, $timedOut, $rec.capped, $usageLimited)
 }
 if ($null -eq $exitCode) { $exitCode = 1 }
 exit $exitCode
