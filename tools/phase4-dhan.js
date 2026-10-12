@@ -69,10 +69,18 @@ function allCalls() {
   return out;
 }
 
+/* T158 (docs/248): the shared daily counter data/api-calls/<IST day>.json. Every request of this process passes
+   dhan-rate's 'data' lane, which reserves one call there BEFORE sending; this names the source. Workers 's3-*'
+   are S3 (their rule: the day file must already exist, else 0 calls; cap from the file, 15,000); all others
+   are 'phase4'. A refusal reaches post() as code DHAN_BUDGET and is turned into STOP. */
+function sourceForWorker(worker) { return /^s3-/.test(String(worker || '')) ? 's3' : 'phase4'; }
+
 let _h = null, _worker = 'w0', _seen = 0, _lastCount = 0, _lastCountAt = 0;
 function init({ worker = 'w0', gapMs = 1500, timeoutMs = 60000 } = {}) {
   if (_h) return _h;
   _worker = worker;
+  const src = sourceForWorker(worker);
+  require(path.join(ROOT, 'api-calls.js')).setSource(src, { mustExist: src === 's3' });
   try { require(path.join(ROOT, 'node_modules', 'dotenv')).config({ path: path.join(ROOT, '.env'), quiet: true }); } catch (_) { /* env from the shell */ }
   process.env.DHAN_TOKEN_REFRESH_BEFORE_H = '0.4';
   process.env.DHAN_CHART_MIN_GAP_MS = String(Math.max(500, gapMs));
@@ -144,9 +152,10 @@ async function post(endpoint, body, meta = {}) {
     const status = e.status || null;
     result({ ...row, status, ms: Date.now() - t0, err: String(e.message).slice(0, 200), code: e.code || null });
     if (e.code === 'NO_TOKEN') throw Object.assign(new Error(e.message), { code: 'STOP' });
+    if (e.code === 'DHAN_BUDGET') throw Object.assign(new Error(`shared daily budget: ${e.message}`), { code: 'STOP', budget: e.budget || null });
     if (status === 401 || status === 403) throw Object.assign(new Error(`auth refused: ${e.message}`), { code: 'STOP' });
     return { ok: false, status, ms: Date.now() - t0, error: e.message, code: e.code || null, rate: e.code === 'DHAN_RATE' };
   }
 }
 
-module.exports = { init, post, dayCount, allCalls, marketWindow, istDay, OUT, CALL_DIR, DAY_STOP };
+module.exports = { init, post, dayCount, allCalls, marketWindow, istDay, sourceForWorker, OUT, CALL_DIR, DAY_STOP };

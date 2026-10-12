@@ -15379,6 +15379,9 @@ try { require('./collect-depth-oi-iv').mount(app); console.log('[collect] mounte
 /* >>> hypotheses mount (T150/T151/T153 docs/249) — H1–H4 LOG-ONLY, no alert / order path >>> */
 try { require('./hypotheses.mount.js').mount(app); console.log('[hypotheses] mounted — /api/hypotheses/status, /api/hypotheses/day (LOG-ONLY)'); } catch (e) { console.error('[hypotheses] mount failed:', e.message); }
 /* <<< hypotheses mount <<< */
+/* >>> api-calls mount (T158 docs/248) — shared daily Dhan call counter, read-only route >>> */
+try { require('./api-calls.js').mount(app); console.log('[api-calls] mounted — /api/api-calls/today'); } catch (e) { console.error('[api-calls] mount failed:', e.message); }
+/* <<< api-calls mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
 catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:', e.message); }

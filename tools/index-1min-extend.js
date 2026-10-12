@@ -22,6 +22,9 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const auth = require(path.join(ROOT, 'dhan-auth'));
 const DhanHistory = require(path.join(ROOT, 'dhan-history'));
+/* T158 (docs/248): every chart call of this tool is counted in data/api-calls/<IST day>.json as 's1-tools'
+   (dhan-rate reserves before sending; a refusal = code DHAN_BUDGET → FETCH FAILED, exit 5, fail closed). */
+require(path.join(ROOT, 'api-calls.js')).setSource('s1-tools');
 
 const FILES = { NIFTY: 'nifty-1min.json', BANKNIFTY: 'banknifty-1min.json', SENSEX: 'sensex-1min.json', FINNIFTY: 'finnifty-1min.json', MIDCPNIFTY: 'midcpnifty-1min.json' };
 const IST = 5.5 * 3600e3;

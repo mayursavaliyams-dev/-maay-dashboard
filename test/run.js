@@ -85,6 +85,10 @@ const LEDGER_ENV = {
   /* 2026-10-13 (T130): the shared paper risk gate's ledger (paper-gate.js, data/paper-gate/). A suite that takes the
      default gate must never consume the owner's real daily slots (max 6 entries/day) or write fake gated trades. */
   PAPER_GATE_DIR:              path.join(LEDGER_TMP, 'paper-gate'),
+  /* 2026-10-13 (T158): the shared Dhan daily call counter (api-calls.js, data/api-calls/<day>.json). dhan-rate counts
+     every quote/chain/data lane job there; suites that drive the lanes with fake fetches must never add calls to the
+     owner's real count (it is the budget S3 and the tools are refused against). */
+  API_CALLS_DIR:               path.join(LEDGER_TMP, 'api-calls'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 

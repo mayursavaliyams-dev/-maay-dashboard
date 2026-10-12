@@ -26,6 +26,8 @@
  *   the live account during market hours without expecting it.
  */
 
+const budget = require('./api-calls.js');   // T158: the shared daily counter (one place for every lane)
+
 const lanes = new Map();
 
 function laneOf(name) {
@@ -113,6 +115,19 @@ function pump(L) {
        old penalise() could never slow a lane down. DHAN_RATE_BACKOFF=0 turns it off. */
     const rest = L.pauseUntil - Date.now();
     if (rest > 0) { L.pausedMs += rest; await new Promise((r) => setTimeout(r, rest)); }
+    /* DAILY BUDGET (T158, 2026-10-13, docs/248): every quote / chain / data job is counted in the shared
+       cross-process file data/api-calls/<IST day>.json BEFORE the request is sent. A refusal rejects this job
+       only (code DHAN_BUDGET, no HTTP made, the lane clock untouched) and the queue moves on. The bot itself is
+       count-only unless enforceBot is set; tools / S3 / Phase 4 are enforced, fail closed. */
+    let refusal = null;
+    try { refusal = await budget.laneGate(L.name); }
+    catch (e) { refusal = Object.assign(new Error(`Dhan call budget check failed: ${e.message}`), { code: 'DHAN_BUDGET' }); }
+    if (refusal) {
+      L.budgetRefusals = (L.budgetRefusals || 0) + 1;
+      job.reject(refusal);
+      L.busy = false; pump(L);
+      return;
+    }
     L.last = Date.now();
     L.calls++;
     if (job.high) L.highCalls++;
@@ -144,7 +159,7 @@ function stats() {
   const out = {};
   for (const [k, L] of lanes) {
     out[k] = { calls: L.calls, highCalls: L.highCalls, queued: L.jobs.length, queuedHigh: L.high.length, waitedSec: Math.round(L.waitedMs / 100) / 10, refusals: L.refusals, lastRefusalAt: L.lastRefusalAt,
-               refusedInARow: L.streak, pausedSec: Math.round(L.pausedMs / 100) / 10, restingForSec: Math.max(0, Math.round((L.pauseUntil - Date.now()) / 1000)),
+               budgetRefusals: L.budgetRefusals || 0, refusedInARow: L.streak, pausedSec: Math.round(L.pausedMs / 100) / 10, restingForSec: Math.max(0, Math.round((L.pauseUntil - Date.now()) / 1000)),
                byCaller: [...L.byCaller.entries()].map(([who, b]) => ({ who, calls: b.calls, lastAt: b.last ? new Date(b.last).toISOString() : null })).sort((a, b) => b.calls - a.calls).slice(0, 12) };
   }
   return out;

@@ -176,6 +176,8 @@ async function fetchAll(P, days, { max = 1900, gapMs = 1600, deadlineIst = '08:3
   process.env.DHAN_CHART_MIN_GAP_MS = String(Math.max(1500, gapMs));
   const auth = require(path.join(ROOT, 'dhan-auth'));
   const H = require(path.join(ROOT, 'dhan-history'));
+  /* T158 (docs/248): counted as 's1-tools' in data/api-calls/<IST day>.json before each request (dhan-rate lane) */
+  require(path.join(ROOT, 'api-calls.js')).setSource('s1-tools');
   const st = auth.status();
   if (!st.stored || !(st.stored.hoursLeft > 0.5)) throw new Error(`token not held or < 0.5 h left (${st.stored ? st.stored.hoursLeft : 'none'}) — no mint allowed here`);
   const held = auth.readStored();
@@ -218,6 +220,7 @@ async function fetchAll(P, days, { max = 1900, gapMs = 1600, deadlineIst = '08:3
       okN++;
     } catch (e) {
       errN++; errors.push(`${n.key}: ${String(e.code || '')} ${String(e.message || e).slice(0, 140)}`);
+      if (e.code === 'DHAN_BUDGET') { errors.push('shared daily Dhan budget refused (data/api-calls) — stopped'); break; }
       if (e.code === 'DHAN_RATE') { rateInRow++; if (rateInRow >= 3) { errors.push('3 rate refusals in a row — stopped'); break; } await new Promise((r) => setTimeout(r, 60000)); }
     }
     if (calls % 20 === 0) { save(); console.log(`  ${calls} calls, ok ${okN}, missing ${missN}, err ${errN}, ${hmOf(Date.now())} IST`); }
