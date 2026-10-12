@@ -347,12 +347,37 @@ function universeOf(day) {
 
 /* ─────────────────────────── the study ─────────────────────────── */
 
+/** the census file of a day: official first, the sampled one only when opts.allowSampled; null when neither */
+function censusFileOf(day, opts = {}) {
+  const off = path.join(ROOT, 'data', 'capture-census', 'official', `${day}.json`);
+  if (fs.existsSync(off)) return { file: off, bars: 'official' };
+  const smp = path.join(ROOT, 'data', 'capture-census', `${day}.json`);
+  if (opts.allowSampled && fs.existsSync(smp)) return { file: smp, bars: 'sampled' };
+  return null;
+}
+
+/** every day ≥ since with a census file (official, or sampled when allowSampled) */
+function censusDaysSince(since, opts = {}) {
+  const set = new Set();
+  const add = (d) => { try { for (const f of fs.readdirSync(d)) if (/^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) >= since) set.add(f.slice(0, 10)); } catch (e) { if (e.code !== 'ENOENT') throw e; } };
+  add(path.join(ROOT, 'data', 'capture-census', 'official'));
+  if (opts.allowSampled) add(path.join(ROOT, 'data', 'capture-census'));
+  return [...set].sort();
+}
+
 function study(days, opts = {}) {
   const allMoves = [], events = { news: [], gap: [], writing: [], ema: [], burst: [], iv: [] }, alertEvents = {};
-  const universe = new Map(), notes = [], idxCache = {};
+  const universe = new Map(), notes = [], idxCache = {}, censusBars = {};
   const cardsDir = path.join(ROOT, JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'alerts.json'), 'utf8')).inputs.emaCardsDir);
   for (const day of days) {
-    const cen = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'capture-census', 'official', `${day}.json`), 'utf8'));
+    /* T154 (2026-10-13): the growing forward sample — official census preferred; with opts.allowSampled a day that
+       has only the sampled census is used and marked; a day with neither is skipped with a note (never a throw) */
+    const cf = censusFileOf(day, opts);
+    if (!cf) { notes.push(`${day}: no capture census (official${opts.allowSampled ? ' or sampled' : ''}) — day skipped`); continue; }
+    if (cf.bars === 'sampled') notes.push(`${day}: SAMPLED census used (no official bars for the day)`);
+    const cen = require(path.join(ROOT, 'safe-write.js')).readJsonSync(cf.file);
+    if ((cen.moves || []).some((x) => x.is2x && !x.capture)) { notes.push(`${day}: census has no alert log (capture null) — day skipped`); continue; }
+    censusBars[day] = cf.bars;
     const OB = officialBars(day);
     const prev = prevTradingDay(day);
     const bhav = bhavDay(day);
@@ -422,7 +447,7 @@ function study(days, opts = {}) {
   EV['alert:any'] = bucketise([].concat(...Object.values(alertEvents)));
   EV['alert:delivered'] = bucketise([].concat(...Object.values(alertEvents)).filter((e) => e.delivery === 'DELIVERED'));
   const ix = startsIndex(allMoves);
-  return { days, prereg: PREREG, moves: allMoves, EV, ix, universe, notes, iter: opts.iter };
+  return { days, prereg: PREREG, moves: allMoves, EV, ix, universe, notes, iter: opts.iter, censusBars };
 }
 
 /* ─────────────────────────── summaries ─────────────────────────── */
@@ -507,11 +532,13 @@ function summarise(S, opts = {}) {
 }
 
 function main(argv) {
-  const di = argv.indexOf('--days'); const days = di >= 0 ? argv[di + 1].split(',') : ['2026-10-09', '2026-10-12'];
+  const di = argv.indexOf('--days'), si = argv.indexOf('--since'), allowSampled = argv.includes('--allow-sampled');
+  const days = di >= 0 ? argv[di + 1].split(',') : si >= 0 ? censusDaysSince(argv[si + 1], { allowSampled }) : ['2026-10-09', '2026-10-12'];
   const oi = argv.indexOf('--out'); const ii = argv.indexOf('--iter');
-  const S = study(days);
+  if (!days.length) { const res = { tool: 'tools/miss-study.js (T135)', generatedAt: new Date().toISOString(), brokerCalls: 0, days: [], why: 'no census day in range yet' }; if (oi >= 0) require(path.join(ROOT, 'safe-write.js')).writeJsonSync(argv[oi + 1], res); console.log(res.why); return res; }
+  const S = study(days, { allowSampled });
   const sum = summarise(S, { iter: ii >= 0 ? Number(argv[ii + 1]) : PREREG.RANDOM_ITER });
-  const res = { tool: 'tools/miss-study.js (T135)', generatedAt: new Date().toISOString(), brokerCalls: 0, ...sum, moves: S.moves.map(({ offsets, ...m }) => ({ ...m, startHm: hm(m.start.t), peakHm: hm(m.peak.t), offsets })) };
+  const res = { tool: 'tools/miss-study.js (T135)', generatedAt: new Date().toISOString(), brokerCalls: 0, censusBars: S.censusBars, ...sum, moves: S.moves.map(({ offsets, ...m }) => ({ ...m, startHm: hm(m.start.t), peakHm: hm(m.peak.t), offsets })) };
   if (oi >= 0) fs.writeFileSync(argv[oi + 1], JSON.stringify(res, null, 1));
   for (const seg of ['STOCK', 'INDEX']) console.log(seg, JSON.stringify(sum.n[seg]), JSON.stringify(Object.fromEntries(Object.entries(sum.classTable[seg]).map(([k, v]) => [k, v.missedLate]))));
   return res;
@@ -519,4 +546,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { PREREG, wilson, gapPct, fiveMinPath, classify, newsEffTime, earliestBefore, bucketise, startsIndex, hitAt, precisionOf, recallOf, recallGroups, ruleOffsets, deliveryOf, study, summarise, main };
+module.exports = { censusFileOf, censusDaysSince, universeOf, PREREG, wilson, gapPct, fiveMinPath, classify, newsEffTime, earliestBefore, bucketise, startsIndex, hitAt, precisionOf, recallOf, recallGroups, ruleOffsets, deliveryOf, study, summarise, main };

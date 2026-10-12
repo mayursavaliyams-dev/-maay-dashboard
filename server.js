@@ -15376,6 +15376,9 @@ try { require('./tick-archive').mount(app); console.log('[tick-archive] mounted 
 /* >>> collect mount (T152 docs/247) — depth / per-contract OI / BSM IV (ESTIMATED) for A8 25 + indices, read-only >>> */
 try { require('./collect-depth-oi-iv').mount(app); console.log('[collect] mounted — /api/collect/status, /api/collect/series'); } catch (e) { console.warn('[collect] mount failed:', e.message); }
 /* <<< collect mount <<< */
+/* >>> hypotheses mount (T150/T151/T153 docs/249) — H1–H4 LOG-ONLY, no alert / order path >>> */
+try { require('./hypotheses.mount.js').mount(app); console.log('[hypotheses] mounted — /api/hypotheses/status, /api/hypotheses/day (LOG-ONLY)'); } catch (e) { console.error('[hypotheses] mount failed:', e.message); }
+/* <<< hypotheses mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
 catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:', e.message); }

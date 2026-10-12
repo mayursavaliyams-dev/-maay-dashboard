@@ -977,7 +977,9 @@ module.exports = function mountEmaCross(app, deps) {
       rule: 'FINAL 5-min candle (the EMA scanner\'s own bar: WebSocket trades closed at end + close grace; where the feed did not cover the bar, exchange 1-min minutes closed + finalize lag): EMA9 > EMA21 > EMA50 and close > EMA50, false on the candle before (new alignment). Stamped with the candle close time; never re-fired or flipped. Raw list: every instrument, BUY side; contracts only on exchange candles (no intraday exchange source → their sampled candles never alert).',
       stockRule: `STOCK ALERTS (a rule, not a backtest): the stock's own 5-min EMA 9/21/50 on FINAL candles newly aligned up (CALL side) or down (PUT side); one per stock per side per ${SAC.cooldownMin} min; only between minute ${SAC.fromMin} and ${SAC.toMin} of the day (09:30–15:00 by default); score 5 + 2 volume ≥ ${SAC.volX}× + 1 two same-side contracts aligned + 1 day move agrees; CALL/PUT at 7+, else WAIT; page only.`,
       stockAlerts: S.stockAlerts.slice().sort((p, q) => q.at - p.at || q.score - p.score).map((sa) => { const it = byKey.get('S:' + sa.symbol);
-        return { ...noMsg(sa), ltp: it ? it.ltp : null, sinceAlertPct: it && it.ltp && sa.close ? r2(((it.ltp - sa.close) / sa.close) * 100 * (sa.lean === 'CALL' ? 1 : -1)) : null }; }),
+        return { ...noMsg(sa), info: 'INFO_ONLY', ltp: it ? it.ltp : null, sinceAlertPct: it && it.ltp && sa.close ? r2(((it.ltp - sa.close) / sa.close) * 100 * (sa.lean === 'CALL' ? 1 : -1)) : null }; }),
+      /* owner 2026-10-13 item 6a: stock EMA cross alerts stay INFO_ONLY (label only — alerts-engine emaCross is off; docs/249 §5) */
+      stockAlertsInfo: 'INFO_ONLY',
       scorecard: scorecard(), stockSkipped: S.saSkipped,
       latency: latencyView(), reconcile: S.reconcile || null, wsLadder: S.wsReg ? { day: S.wsReg.day, contracts: S.wsReg.contracts } : null,
       final: { source: (() => { const s = finalSource(); return s && typeof s.finalAt === 'function' ? (s.ws ? 'EMA scanner FINAL bars — WebSocket trades (close + grace), REST 1-min where the feed did not cover' : 'EMA scanner FINAL bars (exchange 1-min)') : null; })(),
@@ -985,7 +987,7 @@ module.exports = function mountEmaCross(app, deps) {
                ...S.final, decideLatMs: undefined, bySrc: { ...S.final.bySrc }, waits: { ...S.final.waits }, examples: S.final.examples.slice(),
                waiting: its.filter((x) => x.kind === 'STOCK' && x.wait).slice(0, 20).map((x) => ({ symbol: x.sym, candle: x.wait.candle, reason: x.wait.reason, detail: x.wait.detail })),
                lateTickFile: S.day ? `ema-cross-late-ticks-${S.day}.jsonl` : null },
-      early: S.early.slice().sort((p, q) => q.triggerAt - p.triggerAt).map(noMsg), earlyCard: earlyCard(),
+      early: S.early.slice().sort((p, q) => q.triggerAt - p.triggerAt).map((e) => ({ ...noMsg(e), info: 'INFO_ONLY' })), earlyCard: earlyCard(),
       writerTraps: S.writerTraps.slice().sort((p, q) => q.at - p.at).map((w) => { const st = byKey.get('S:' + w.symbol); return { ...noMsg(w), ltp: st ? st.ltp : null }; }),
       writerRule: `OI / WRITER TRAP — WATCH ONLY: 554 days of NSE bhavcopy showed no next-day edge (50% / 47%), so side is always WAIT and nothing is sent; the move after each is recorded live. Definition: a 5-min close beyond the stock's biggest-OI CE (or PE) strike of the open, while that contract's OI has fallen ≥ ${SAC.oiDropPct}% since the open = those writers are trapped and buying back (short-covering). Once per stock per side per day. Score 6 + OI fall ≥ 10% + volume ≥ ${SAC.volX}× + day move agrees; CALL/PUT at 7+, else WAIT.`,
       earlyRule: 'FAST ALERT (a rule, not a backtest): ⚡ when the live price passes the price at which the forming 5-min candle would complete the EMA 9/21/50 alignment (by 0.05 %, 2 ticks in a row); CONFIRMED or CANCELLED at the candle close. The closed-candle stock alert is unchanged.',

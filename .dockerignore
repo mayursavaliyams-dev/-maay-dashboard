@@ -79,3 +79,6 @@ antigravity-py
 # Deliberately NOT added to .gitignore: whether a stock master should be version
 # controlled is the owner's call, not a side effect of a docker fix.
 market-data
+
+# S3 backtest data (large, rebuildable; not part of the image)
+data-s3/
