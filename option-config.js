@@ -232,7 +232,9 @@ const RESOLUTIONS = Object.freeze({
                                                                      ± 5 → 4,686 (dry run: 4,686), ±7 → 6,390 (6,390)
      + stocks (each underlying's own price)                        — 213
      + ids other modules hold (indices, watchlists, positions)     — 645 (upper end of the measured ~610-645)
-   Index strikes are not on the WebSocket (index chains are REST polls), so index_strikes_each_side adds 0.
+     + index option ladder (T84, 2026-10-12, the scanner's ws-bars.js) — indexOptionIndices (NIFTY, BANKNIFTY, SENSEX) × 2 × (2·M + 1),
+                                                                     M = universe.index_strikes_each_side: 3 × 2 × 21 = 126 at ±10
+   (Until T84 index strikes were REST chain polls only and added 0.)
    The 90% rule (owner order 2026-10-11): a change whose estimate is above 90% of the per-connection limit
    (and of data.ws_instrument_budget when that is lower) is REFUSED (patch() throws code WS_BUDGET);
    a file already over it on disk loads with a loud warning (it does not stop the bot). */
@@ -242,11 +244,12 @@ const WS = Object.freeze({
   refusePct: 90,
   stocks: 213,                 // F&O stocks on the ladder list, measured 2026-10-09 (docs/226 §2)
   otherIds: 645,               // ids held by other modules, measured ~610-645 (docs/226 §2), upper end
+  indexOptionIndices: 3,       // T84: ws-bars streams NIFTY, BANKNIFTY, SENSEX ATM ± index_strikes_each_side (the scanner config's ws.indexOptions)
   grade: 'Estimated',
   source: 'docs/226 §2 (measured 2026-10-09/11) and §5 (formula)',
 });
 /* the keys the estimate reads — a change to any of them must land under the line */
-const WS_KEYS = Object.freeze(['universe.stock_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot']);
+const WS_KEYS = Object.freeze(['universe.stock_strikes_each_side', 'universe.index_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot']);
 const fmtN = (x) => Number(x).toLocaleString('en-IN');
 /** the estimated WebSocket instrument count of a config (validated or raw-but-typed) */
 function wsEstimate(c, o = {}) {
@@ -254,17 +257,20 @@ function wsEstimate(c, o = {}) {
   const n = c.universe.stock_strikes_each_side;
   const strikes = 2 * n + 1;
   const ladder = W.stocks * 2 * strikes;
-  const total = ladder + W.stocks + W.otherIds;
+  const mIdx = c.universe.index_strikes_each_side;
+  const indexOpts = Number.isInteger(mIdx) && mIdx >= 0 ? W.indexOptionIndices * 2 * (2 * mIdx + 1) : 0;   // T84
+  const total = ladder + W.stocks + W.otherIds + indexOpts;
   const budget = c.data && Number.isFinite(c.data.ws_instrument_budget) ? c.data.ws_instrument_budget : W.perConnection;
   const capacity = Math.min(W.perConnection * W.connections, budget);
   const limit = Math.floor(capacity * W.refusePct / 100);
   const pct = Math.round(total / capacity * 1000) / 10;
   let maxN = 0;
-  for (let k = 1; k <= 15; k++) if (W.stocks * 2 * (2 * k + 1) + W.stocks + W.otherIds <= limit) maxN = k;
+  for (let k = 1; k <= 15; k++) if (W.stocks * 2 * (2 * k + 1) + W.stocks + W.otherIds + indexOpts <= limit) maxN = k;
   return {
     stockStrikesEachSide: n, count: total, capacity, limit, refusePct: W.refusePct, pct, over: total > limit,
     connections: W.connections, perConnectionLimit: W.perConnection, maxStockStrikesEachSide: maxN,
-    breakdown: { stockLadder: { stocks: W.stocks, sides: 2, strikes, contracts: ladder }, stockPrices: W.stocks, otherIds: W.otherIds, indexStrikesOnWs: 0 },
+    breakdown: { stockLadder: { stocks: W.stocks, sides: 2, strikes, contracts: ladder }, stockPrices: W.stocks, otherIds: W.otherIds, indexStrikesOnWs: indexOpts,
+      indexLadder: { indices: W.indexOptionIndices, sides: 2, strikesEachSide: Number.isInteger(mIdx) ? mIdx : null, contracts: indexOpts } },
     grade: W.grade, source: W.source,
   };
 }
@@ -273,7 +279,7 @@ function wsMessage(e) {
   const b = e.breakdown;
   return `WS_BUDGET: universe.stock_strikes_each_side ${e.stockStrikesEachSide} → estimated ${fmtN(e.count)} WebSocket instruments on ${e.connections} connection = ${e.pct}% of ${fmtN(e.capacity)}`
     + ` (limit ${e.refusePct}% = ${fmtN(e.limit)}). Breakdown: stock ladder ${b.stockLadder.stocks} stocks × 2 (CE+PE) × ${b.stockLadder.strikes} strikes = ${fmtN(b.stockLadder.contracts)}`
-    + ` + ${b.stockPrices} stock prices + ~${b.otherIds} other ids (index strikes are REST, 0). Largest allowed: ±${e.maxStockStrikesEachSide}. ${e.grade}, ${e.source}.`;
+    + ` + ${b.stockPrices} stock prices + ~${b.otherIds} other ids + index ladder ${b.indexLadder ? `${b.indexLadder.indices} indices × 2 × ${2 * (b.indexLadder.strikesEachSide || 0) + 1} strikes = ` : ''}${fmtN(b.indexStrikesOnWs || 0)}. Largest allowed: ±${e.maxStockStrikesEachSide}. ${e.grade}, ${e.source}.`;
 }
 
 /* Keys another module is EXPECTED to read but does not yet (written to docs/206 for that module). */

@@ -45,6 +45,7 @@
 const fs = require('fs');
 const path = require('path');
 const TA = require('./ta');
+const WSB = require('./ema-scanner/ws-bars');   /* T83/T84: latency summary + the WebSocket router (peek) */
 const MC_ = (() => { try { return require('./market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 const IST = 5.5 * 3600e3;
@@ -155,7 +156,8 @@ module.exports = function mountEmaCross(app, deps) {
     if (deps.finalSource !== undefined) return deps.finalSource;
     try { const m = require('./ema-scanner'); return typeof m.peek === 'function' ? m.peek() : null; } catch (e) { S.final.sourceError = e.message; return null; }
   };
-  const newFinal = () => ({ decided: 0, noTrade: 0, gap: 0, waits: {}, heldProvisional: 0, provisional: 0, provisionalCloseOff: 0, provisionalCrossDiffers: 0, lateTicks: 0, history: 0, examples: [], sourceError: null });
+  const newFinal = () => ({ decided: 0, noTrade: 0, gap: 0, waits: {}, heldProvisional: 0, provisional: 0, provisionalCloseOff: 0, provisionalCrossDiffers: 0, lateTicks: 0, history: 0, examples: [], sourceError: null,
+    bySrc: { ws: 0, rest: 0 }, decideLatMs: [] });
   const S = { writerTraps: [], wtDone: new Set(), early: [], stockAlerts: [], saLast: new Map(), saSkipped: {}, saBuckets: new Set(), day: null, items: new Map(), alerts: [], alertIds: new Set(), unresolved: [], notes: [], cfg: null,
               polls: 0, lastPollAt: null, lastPollMs: null, lastError: null, closed: new Set(), lastEval: null, evalMs: null, alignedNow: 0, final: newFinal(), lateSeen: new Set(), liveSince: null };
   const W = { queue: [], qmap: new Map(), done: 0, failed: 0, running: false, startedAt: null, finishedAt: null, lastError: null, cache: 0, reads: 0 };
@@ -420,6 +422,9 @@ module.exports = function mountEmaCross(app, deps) {
     const brokers = [...new Set((sn.srcs || []).map((x) => String(x).split('-')[0]))];
     const provider = brokers.length > 1 ? 'mixed:' + sn.srcs.join('+') : (sn.srcs && sn.srcs.length ? sn.srcs.join('+') : null);
     const nb = { t: sn.start, o: sn.o, h: sn.h, l: sn.l, c: sn.c, v: vol, exact: false, lastTickAt: sn.lastAt || null, provider };
+    /* T83: the WebSocket bar is decided 1.5 s after the close — usually BEFORE this bucket's own sampled (display) candle is
+       closed on the next 3-s tick. Its samples all came inside the bucket, so it is not a late write: counted, not applied */
+    if (isNum(it.decidedT) && nb.t <= it.decidedT && isNum(sn.lastAt) && sn.lastAt < sn.start + TF_MS) { S.final.provisionalAfterFinal = (S.final.provisionalAfterFinal || 0) + 1; return; }
     if (frozen(it, nb, 'TICK_AFTER_FINAL')) return;
     if (!(had && had.exact)) it.cand.set(sn.start, nb);
   }
@@ -457,7 +462,8 @@ module.exports = function mountEmaCross(app, deps) {
   function mkAlert(it, bar, x, fromHistory) {
     return { lagSec: fromHistory ? null : r1((Date.now() - (bar.t + TF_MS)) / 1000), id: `${it.key}|${bar.t}`, key: it.key, kind: it.kind, symbol: it.sym, list: it.list, type: it.type || null, strike: it.strike ?? null, expiry: it.expiry || null,
       time: hmOf(bar.t + TF_MS), at: bar.t + TF_MS, candle: `${hmOf(bar.t)}-${hmOf(bar.t + TF_MS)}`, close: r2(bar.c), ema9: r2(x.ema9), ema21: r2(x.ema21), ema50: r2(x.ema50),
-      what: x.what.map((k) => WHAT[k]), exact: !!bar.exact, final: !!bar.exact, candleCloseAt: bar.t + TF_MS, fromHistory: !!fromHistory, seenAt: Date.now() };
+      what: x.what.map((k) => WHAT[k]), exact: !!bar.exact, final: !!bar.exact, candleCloseAt: bar.t + TF_MS, fromHistory: !!fromHistory, seenAt: Date.now(),
+      src: bar.src || null, latencyMs: fromHistory ? null : Date.now() - (bar.t + TF_MS) };
   }
   /* write-once: an id already emitted is never emitted again, changed or removed */
   function push(a) { if (S.alertIds.has(a.id)) return false; S.alertIds.add(a.id); S.alerts.push(a); return true; }
@@ -549,9 +555,25 @@ module.exports = function mountEmaCross(app, deps) {
     score = Math.max(1, Math.min(10, score));
     const sa = { id: `${it.sym}|${lean}|${bar.t}`, symbol: it.sym, list: it.list, lean, side: score >= 7 ? lean : 'WAIT', sign: lean === 'CALL' ? '+' : '−', score,
       time: hmOf(closeAt), at: closeAt, close: r2(bar.c), ema9: r2(x.ema9), ema21: r2(x.ema21), ema50: r2(x.ema50), volX, contracts: { same, of }, dayChgPct: dayChg,
-      why: why.join(' · '), seenAt: T, lagSec: r1((T - closeAt) / 1000), candleCloseAt: closeAt, final: !!bar.exact, m15: null, m30: null, m60: null };
+      why: why.join(' · '), seenAt: T, lagSec: r1((T - closeAt) / 1000), candleCloseAt: closeAt, final: !!bar.exact, m15: null, m30: null, m60: null,
+      /* T83: which FINAL bar decided it (ws = WebSocket trades closed at end + grace; rest = exchange 1-min REST) and how long after the close */
+      src: bar.src || null, latencyMs: Math.max(T, Date.now()) - closeAt, reconcile: null };   // measured at EMISSION (after this bucket's compute)
     S.saLast.set(k, closeAt); S.saBuckets.add(bk); S.stockAlerts.push(sa);
+    latencyRow({ kind: 'STOCK_ALERT', id: sa.id, symbol: sa.symbol, lean, candle: `${hmOf(bar.t)}-${sa.time}`, candleCloseAt: closeAt, alertAt: closeAt + sa.latencyMs, latencyMs: sa.latencyMs, src: sa.src });
     return sa;
+  }
+  /* T83: one row per stock alert (alert time − candle close) + one DAY_SUMMARY row after the close → ema-cross-latency-<day>.jsonl */
+  function latencyRow(row) {
+    if (!dir || !S.day) return;
+    try { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(file(`ema-cross-latency-${S.day}.jsonl`), JSON.stringify({ at: new Date(Date.now()).toISOString(), ...row }) + '\n'); }
+    catch (e) { S.lastError = `latency log: ${e.message}`; }
+  }
+  function latencyView() {
+    const live = S.stockAlerts.filter((a) => isNum(a.latencyMs) && a.latencyMs >= 0 && a.at >= (S.liveSince || 0));
+    const by = (src) => WSB.latencySummary(live.filter((a) => (a.src || 'rest') === src).map((a) => a.latencyMs));
+    return { rule: 'alert time − 5-min candle close; target ≤ 5 s, limit ≤ 30 s (owner T83)', stockAlerts: WSB.latencySummary(live.map((a) => a.latencyMs)),
+      over30s: live.filter((a) => a.latencyMs > 30e3).length, bySource: { ws: by('ws'), rest: by('rest') },
+      decisions: WSB.latencySummary(S.final.decideLatMs || []), file: S.day ? `ema-cross-latency-${S.day}.jsonl` : null };
   }
   /* the move after each stock alert, in the alert's direction, at the close of the candle 15 / 30 / 60 min later */
   function measure(nowClose) {
@@ -640,9 +662,11 @@ module.exports = function mountEmaCross(app, deps) {
       if (old && !old.exact) it.cand.delete(b);
       return;
     }
-    const fb = f.bar;
-    const bar = { t: b, o: fb.o, h: fb.h, l: fb.l, c: fb.c, v: isNum(fb.v) ? fb.v : null, exact: true, final: true, provider: 'exchange-1m FINAL (EMA scanner)', lastTickAt: old ? old.lastTickAt || null : null };
-    S.final.decided++;
+    const fb = f.bar, src = f.src === 'ws' ? 'ws' : 'rest';
+    const bar = { t: b, o: fb.o, h: fb.h, l: fb.l, c: fb.c, v: isNum(fb.v) ? fb.v : null, exact: true, final: true, src,
+      provider: src === 'ws' ? 'ws-trades FINAL (EMA scanner builder, close + grace)' : 'exchange-1m FINAL (EMA scanner)', lastTickAt: old ? old.lastTickAt || null : null };
+    S.final.decided++; S.final.bySrc[src]++;
+    if (isNum(S.liveSince) && b + TF_MS >= S.liveSince && S.final.decideLatMs.length < 50000) S.final.decideLatMs.push(T - (b + TF_MS));
     if (old && !old.exact) {
       S.final.provisional++;
       if (Math.abs(old.c - bar.c) > TICK_SIZE + 1e-9) { S.final.provisionalCloseOff++; if (S.final.examples.length < 8) S.final.examples.push(`${it.sym} ${hmOf(b + TF_MS)}: sampled close ${old.c} → FINAL ${bar.c}`); }
@@ -652,6 +676,7 @@ module.exports = function mountEmaCross(app, deps) {
     const bars = (f.bars || []).map((x) => ({ t: x.t, c: x.c, v: isNum(x.v) ? x.v : null, exact: true }));
     const i = bars.length - 1;
     if (i < MIN_BARS - 1 || bars[i].t !== b) { noteWait(it, b, { reason: 'WARMUP INCOMPLETE', detail: `${bars.length} FINAL 5-min bars (need ${MIN_BARS})` }); return; }
+    bars[i].src = src;
     const closes = bars.map((x) => x.c);
     const e9 = TA.ema(closes, 9), e21 = TA.ema(closes, 21), e50 = TA.ema(closes, 50);
     const a = parts(closes[i], e9[i], e21[i], e50[i]), pb = parts(closes[i - 1], e9[i - 1], e21[i - 1], e50[i - 1]);
@@ -667,7 +692,7 @@ module.exports = function mountEmaCross(app, deps) {
     /* closed before this process went live → history: recorded, never fired late as a stock alert */
     const history = isNum(S.liveSince) && b + TF_MS + lagMs < S.liveSince;
     if (history) S.final.history++;
-    const fbar = { ...bars[i], o: bar.o, h: bar.h, l: bar.l, exact: true };
+    const fbar = { ...bars[i], o: bar.o, h: bar.h, l: bar.l, exact: true, src };
     if (up) {
       const x = { what: ['x921', 'x2150', 'p50'].filter((k) => !pb[k]), ema9: e9[i], ema21: e21[i], ema50: e50[i] };
       if (push(mkAlert(it, fbar, x, history))) it.lastAlertAt = b + TF_MS;
@@ -724,6 +749,8 @@ module.exports = function mountEmaCross(app, deps) {
           fs.mkdirSync(warmDir, { recursive: true }); const tmp = f + '.' + process.pid + '.' + lane + '.tmp';
           fs.writeFileSync(tmp, JSON.stringify({ v: 1, lastDay: day, src: lane, rows: rows.map((r) => [r.ts, r.open, r.high, r.low, r.close, r.volume]) })); fs.renameSync(tmp, f);
           E.done++; Ln.done++;
+          /* T84: the official minutes just read are the reconcile reference for this contract's WebSocket bars (no extra call) */
+          if (it.kind !== 'STOCK') { const W = wsb(); if (W) { try { W.reconcileKey(it.key, got.filter((r) => ymd(r.ts) === day), lane, day); } catch (e) { Ln.lastError = `ws reconcile ${it.key}: ${e.message}`; } } }
         } catch (e) {
           const code = e && e.code;
           if (isRate(e) || code === 'UPSTOX_RATE' || code === 'UPSTOX_BUDGET') {
@@ -787,11 +814,13 @@ module.exports = function mountEmaCross(app, deps) {
       const holiday = isHol_(day);            // NSE holiday: no session, no evening cache of it — the night cache of the previous session still runs
       /* after the close, and through the night until 08:00: fill the disk cache for the next
          session (at night the session to cache is the previous weekday) */
+      if (m >= CLOSE_MIN + 5 && !holiday && S.day === day && S.recDay !== day) reconcileDay(day);   // T83: 15:35
       if (m >= 15 * 60 + 40 && !holiday) { eveningWarm(day).catch(() => {}); return; }
       if (m < 8 * 60) { let pd = plusDays(day, -1); while ([0, 6].includes(new Date(pd + 'T00:00:00Z').getUTCDay()) || isHol_(pd)) pd = plusDays(pd, -1); eveningWarm(pd).catch(() => {}); return; }
       if (holiday) return;
       if (m < 8 * 60 || m >= CLOSE_MIN + 2) return;
       if (S.day !== day) resetDay(day);
+      wsRegister(day);                                                       // T84 (no-op once registered for the day)
       /* warm-up from 08:00; after the open, instruments that joined late also read today */
       const late = m >= OPEN_MIN + TF, holeFrom = atIST(day, 9, 15) + TF_MS;
       for (const pass of ['STOCK', 'OPT']) for (const it of S.items.values()) {      // stocks first
@@ -832,6 +861,70 @@ module.exports = function mountEmaCross(app, deps) {
   }
   const TICK_MS = Math.max(1000, Number(process.env.EMA_CROSS_TICK_MS || 3000));
   if (!deps.noTimer) setInterval(() => { tick(); }, TICK_MS);
+
+  /* ── T83: decide every 5-min bucket at its close + the WebSocket close grace (option-system candles.close_grace_ms,
+     1.5 s), not on the next 3-s tick. The scanner's FINAL door answers from the WebSocket-trade bar; a bucket the feed did
+     not cover still waits on the REST door (retried by every tick, as before). ── */
+  const GRACE_MS = isNum(deps.closeGraceMs) ? deps.closeGraceMs
+    : (() => { try { return require('./ema-scanner/config.js').load().candles.wsCloseGraceMs; } catch (e) { console.error('[ema-cross] scanner config:', e.message, '— close grace 1.5 s'); return 1500; } })();
+  function onBoundary(t = Date.now()) {
+    const day = ymd(t), m = minIST(t);
+    if (S.day !== day || m < OPEN_MIN || m > CLOSE_MIN + 1) return 0;
+    try { const n = decideFinal(day, t); if (n) S.boundary = { at: new Date(t).toISOString(), decided: n }; return n; }
+    catch (e) { S.lastError = `boundary: ${e.message}`; return 0; }
+  }
+  function armBoundary() {
+    const t = Date.now();
+    let next = Math.floor(t / TF_MS) * TF_MS + GRACE_MS + 150;            // IST 5-min marks are epoch multiples of 5 min (+5:30)
+    if (next <= t) next += TF_MS;
+    const h = setTimeout(() => { onBoundary(); armBoundary(); }, next - t);
+    if (h.unref) h.unref();
+  }
+  if (!deps.noTimer) armBoundary();
+
+  /* ── T84: ema-cross's stock ladder (ATM ±3, blast-ladder) gets one WebSocket candle builder per contract (ws-bars) ── */
+  const wsb = () => (deps.wsBars !== undefined ? deps.wsBars : deps.noTimer ? null : WSB.peek());
+  function wsRegister(day) {
+    const W = wsb(); if (!W || (S.wsReg && S.wsReg.W === W && S.wsReg.day === day)) return false;
+    const list = [...S.items.values()].filter((it) => it.kind !== 'STOCK').map((it) => ({ key: it.key, seg: it.segment, id: it.securityId, sym: it.sym, type: it.type, strike: it.strike, expiry: it.expiry, src: 'STOCK' }));
+    if (!list.length) return false;
+    try { W.registerOptions(list, { replace: 'STOCK' }); S.wsReg = { W, day, contracts: list.length }; return true; }
+    catch (e) { S.lastError = `ws register: ${e.message}`; return false; }
+  }
+
+  /* ── T83: the 15:35 RECONCILE — every WebSocket-decided stock bar against the official exchange minutes (the scanner's REST
+     minutes, already read by its sweep: no new call). Every mismatching bar → ema-cross-reconcile-<day>.jsonl; an alert on it
+     KEEPS everything it said and gets a `reconcile` flag. ── */
+  function reconcileDay(day) {
+    S.recDay = day;
+    const src = finalSource(), at = new Date(Date.now()).toISOString();
+    if (!src || typeof src.reconcile !== 'function') { S.reconcile = { day, at, error: 'no reconcile source (the EMA scanner is not mounted)' }; return S.reconcile; }
+    const sum = { day, at, stocks: 0, bars: 0, match: 0, mismatch: 0, unverifiable: 0, alertsChecked: 0, alertsFlagged: 0, alertsOfficial: 0 };
+    const byBar = new Map();
+    for (const a of S.stockAlerts) { const k = `${a.symbol}|${a.at - TF_MS}`; if (!byBar.has(k)) byBar.set(k, []); byBar.get(k).push(a); }
+    for (const a of S.alerts) if (a.kind === 'STOCK' && !a.fromHistory) { const k = `${a.symbol}|${a.at - TF_MS}`; if (!byBar.has(k)) byBar.set(k, []); byBar.get(k).push(a); }
+    const out = [];
+    for (const it of S.items.values()) {
+      if (it.kind !== 'STOCK') continue;
+      let rows = [];
+      try { rows = src.reconcile(it.sym, TF, day) || []; } catch (e) { S.lastError = `reconcile ${it.sym}: ${e.message}`; continue; }
+      if (!rows.length) continue;
+      sum.stocks++;
+      for (const r of rows) {
+        sum.bars++; sum[r.status === 'MATCH' ? 'match' : r.status === 'MISMATCH' ? 'mismatch' : 'unverifiable']++;
+        const touched = byBar.get(`${it.sym}|${r.t}`) || [];
+        for (const a of touched) { a.reconcile = { status: r.status, fields: r.fields, ws: r.ws, official: r.official, at }; sum.alertsChecked++; if (r.status === 'MISMATCH') sum.alertsFlagged++; }
+        if (r.status === 'MISMATCH') out.push({ at, kind: 'BAR_MISMATCH', symbol: it.sym, candle: `${hmOf(r.t)}-${hmOf(r.t + TF_MS)}`, barT: r.t, fields: r.fields, ws: r.ws, official: r.official,
+          alerts: touched.map((a) => a.id), alertKept: true, note: 'the alert stays as emitted; this bar differs from the official exchange bar' });
+      }
+    }
+    for (const a of S.stockAlerts) if (!a.reconcile && a.src === 'rest') { a.reconcile = { status: 'OFFICIAL', fields: [], at }; sum.alertsOfficial++; }
+    if (dir && out.length) { try { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(file(`ema-cross-reconcile-${day}.jsonl`), out.map((r) => JSON.stringify(r)).join('\n') + '\n'); } catch (e) { S.lastError = `reconcile log: ${e.message}`; } }
+    S.reconcile = sum;
+    latencyRow({ kind: 'DAY_SUMMARY', day, ...latencyView(), reconcile: sum });
+    save();
+    return sum;
+  }
 
   function save() {
     if (!dir || !S.day) return;
@@ -879,13 +972,15 @@ module.exports = function mountEmaCross(app, deps) {
       return { ...a, ltp: it ? it.ltp : null, chgFromAlert: it && it.ltp && a.close ? r2(((it.ltp - a.close) / a.close) * 100) : null, stillAligned: it ? it.state : null };
     });
     return { ok: true, day: S.day, at: new Date(t).toISOString(),
-      rule: 'FINAL 5-min candle (exchange 1-min minutes, closed + finalize lag — the EMA scanner\'s own bar): EMA9 > EMA21 > EMA50 and close > EMA50, false on the candle before (new alignment). Stamped with the candle close time; never re-fired or flipped. Raw list: every instrument, BUY side; contracts only on exchange candles (no intraday exchange source → their sampled candles never alert).',
+      rule: 'FINAL 5-min candle (the EMA scanner\'s own bar: WebSocket trades closed at end + close grace; where the feed did not cover the bar, exchange 1-min minutes closed + finalize lag): EMA9 > EMA21 > EMA50 and close > EMA50, false on the candle before (new alignment). Stamped with the candle close time; never re-fired or flipped. Raw list: every instrument, BUY side; contracts only on exchange candles (no intraday exchange source → their sampled candles never alert).',
       stockRule: `STOCK ALERTS (a rule, not a backtest): the stock's own 5-min EMA 9/21/50 on FINAL candles newly aligned up (CALL side) or down (PUT side); one per stock per side per ${SAC.cooldownMin} min; only between minute ${SAC.fromMin} and ${SAC.toMin} of the day (09:30–15:00 by default); score 5 + 2 volume ≥ ${SAC.volX}× + 1 two same-side contracts aligned + 1 day move agrees; CALL/PUT at 7+, else WAIT; page only.`,
       stockAlerts: S.stockAlerts.slice().sort((p, q) => q.at - p.at || q.score - p.score).map((sa) => { const it = byKey.get('S:' + sa.symbol);
         return { ...noMsg(sa), ltp: it ? it.ltp : null, sinceAlertPct: it && it.ltp && sa.close ? r2(((it.ltp - sa.close) / sa.close) * 100 * (sa.lean === 'CALL' ? 1 : -1)) : null }; }),
       scorecard: scorecard(), stockSkipped: S.saSkipped,
-      final: { source: (() => { const s = finalSource(); return s && typeof s.finalAt === 'function' ? 'EMA scanner FINAL bars (exchange 1-min)' : null; })(), finalizeLagSec: lagMs / 1000,
-               ...S.final, waits: { ...S.final.waits }, examples: S.final.examples.slice(),
+      latency: latencyView(), reconcile: S.reconcile || null, wsLadder: S.wsReg ? { day: S.wsReg.day, contracts: S.wsReg.contracts } : null,
+      final: { source: (() => { const s = finalSource(); return s && typeof s.finalAt === 'function' ? (s.ws ? 'EMA scanner FINAL bars — WebSocket trades (close + grace), REST 1-min where the feed did not cover' : 'EMA scanner FINAL bars (exchange 1-min)') : null; })(),
+               finalizeLagSec: lagMs / 1000, closeGraceMs: GRACE_MS,
+               ...S.final, decideLatMs: undefined, bySrc: { ...S.final.bySrc }, waits: { ...S.final.waits }, examples: S.final.examples.slice(),
                waiting: its.filter((x) => x.kind === 'STOCK' && x.wait).slice(0, 20).map((x) => ({ symbol: x.sym, candle: x.wait.candle, reason: x.wait.reason, detail: x.wait.detail })),
                lateTickFile: S.day ? `ema-cross-late-ticks-${S.day}.jsonl` : null },
       early: S.early.slice().sort((p, q) => q.triggerAt - p.triggerAt).map(noMsg), earlyCard: earlyCard(),
@@ -908,7 +1003,8 @@ module.exports = function mountEmaCross(app, deps) {
     app.get('/api/orb-scanner/ema-cross', (_req, res) => res.json(view()));
   }
   return { S, W, E, SAC, tick, eveningWarm, view, evaluate, decideFinal, warmOne, closeSnap, seriesOf, hist, onClose: (fn) => closeListeners.push(fn),
-           TF_MS, lagMs, _internals: { to5m, crossings, parts, aligned, quoteAll, stockAlert, partsDown, triggers, early, resolveEarly, writerTrap, measure, applyToday, frozen, save, load } };
+           TF_MS, lagMs, onBoundary, reconcileDay, latencyView, wsRegister, GRACE_MS,
+           _internals: { to5m, crossings, parts, aligned, quoteAll, stockAlert, partsDown, triggers, early, resolveEarly, writerTrap, measure, applyToday, frozen, save, load } };
 };
 module.exports.to5m = to5m;
 module.exports.crossings = crossings;

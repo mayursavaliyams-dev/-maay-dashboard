@@ -1011,6 +1011,25 @@ class AlertsEngine {
     this._in('indexMinutes', X.lastM !== null, { lastMinute: X.lastM === null ? null : hm(X.lastM), contracts: X.c.size });
     return X;
   }
+  /** T84 (owner 2026-10-12): FINAL 1-minute option closes built from the Dhan WebSocket trades by the EMA scanner's builders
+      (ws-bars router; a minute closes at its end + close_grace_ms, later trades are LATE_TICK only). null = router not mounted. */
+  readWsMinutes(day) {
+    let W = this.deps.wsBars;
+    if (W === undefined) { try { W = require('./ema-scanner/ws-bars').peek(); } catch (e) { warnOnce('ws-bars', e); W = null; } }
+    if (!W || typeof W.optionMinutes !== 'function') { this._in('wsOptionBars', true, { contracts: 0, note: 'WebSocket option bars not mounted — minute record only' }); return null; }
+    let m = null; try { m = W.optionMinutes(day); } catch (e) { this._in('wsOptionBars', false, { error: e.message }); return null; }
+    this._in('wsOptionBars', true, { contracts: m.size });
+    return m;
+  }
+  /** a contract's minute series with the FINAL WebSocket closes laid over it: a covered minute with no trade is NaN (never a
+      price); a minute the feed did not cover keeps the record's value. Volume / OI stay the record's (cumulative) arrays. */
+  _wsOverlay(series, w, key, extra = {}) {
+    const p = new Float32Array(NMIN).fill(NaN);
+    if (series) p.set(series.p);
+    for (let i = 0; i < NMIN && i < w.st.length; i++) { if (w.st[i] === 1) p[i] = w.p[i]; else if (w.st[i] === 2) p[i] = NaN; }
+    const base = series || { key, v: new Float64Array(NMIN).fill(NaN), oi: new Float64Array(NMIN).fill(NaN), ...extra };
+    return { ...base, p, wsFinal: true };
+  }
   async readChains(t) {
     const out = {};
     for (const [inst, url] of [['NIFTY', '/api/nifty/options/analytics'], ['BANKNIFTY', '/api/banknifty/options/analytics'], ['SENSEX', '/api/options/analytics']]) {
@@ -1050,6 +1069,7 @@ class AlertsEngine {
     if (live) {
       ctx.stock = this.readStockMinutes(day);
       ctx.index = this.readIndexMinutes(day);
+      ctx.ws = this.readWsMinutes(day);                 // T84: FINAL 1-min option closes from the WebSocket trades
       ctx.chains = await this.readChains(t);
       if (this.dirs.emaCards) {
         const C = this.readJsonlTail(path.join(this.dirs.emaCards, `cards-${day}.jsonl`), '_cardsOff');
@@ -1115,6 +1135,14 @@ class AlertsEngine {
     const lastIdx = (arr, upto) => { for (let i = Math.min(upto, NMIN - 1); i >= 0 && i > upto - 4; i--) if (!Number.isNaN(arr[i])) return i; return -1; };
     let reg = null; try { reg = require('./instrument-registry'); } catch (e) { warnOnce('instrument-registry (contracts)', e); }
     const cal = safe(() => require('./market-calendar'), null);
+    /* T84: a contract the WebSocket router covers is priced on its FINAL 1-min closes (closed at minute end + grace — the
+       no-repaint rule), never on a forming minute; null = not covered / router behind → the record and chain stand */
+    const wsOf = (key, ser, extra) => {
+      const w = ctx.ws && ctx.ws.get(key);
+      if (!w || w.lastM === null || ctx.m - w.lastM > 3) return null;
+      let j = -1; for (let i = Math.min(mi, NMIN - 1, w.st.length - 1); i >= 0; i--) if (w.st[i] === 1) { j = i; break; }
+      return j < 0 ? null : { series: this._wsOverlay(ser, w, key, extra), ltp: w.p[j] };
+    };
     /* index: the chain is the live price; the minute record gives today's path */
     for (const inst of ['NIFTY', 'BANKNIFTY', 'SENSEX']) {
       const ch = ctx.chains[inst];
@@ -1131,14 +1159,16 @@ class AlertsEngine {
         for (const c of legs) { const b = by.get(c.strike) || {}; b[c.type] = at(c); by.set(c.strike, b); }
         for (const [k, b] of by) if (isNum(b.CE) && isNum(b.PE)) { const d = Math.abs(b.CE - b.PE); if (!best || d < best.d) best = { d, spot: k + b.CE - b.PE }; }
         if (!best) continue;
-        for (const c of legs) { const ltp = at(c); if (!(ltp > 0)) continue; out.push({ key: `${inst}|${c.type}|${c.strike}|${exp}`, src: 'INDEX', sym: inst, type: c.type, strike: c.strike, expiry: exp, dte, lot, ltp, spot: best.spot, series: c, iv: null, oi: null, vol: null, fromMinutes: true }); }
+        for (const c of legs) { const W = wsOf(`${inst}|${c.type}|${c.strike}`, c); const ltp = W ? W.ltp : at(c); if (!(ltp > 0)) continue; out.push({ key: `${inst}|${c.type}|${c.strike}|${exp}`, src: 'INDEX', sym: inst, type: c.type, strike: c.strike, expiry: exp, dte, lot, ltp, spot: best.spot, series: W ? W.series : c, iv: null, oi: null, vol: null, fromMinutes: true, wsFinal: !!W }); }
         continue;
       }
       for (const r of ch.rows) for (const type of ['CE', 'PE']) {
-        const leg = r[type === 'CE' ? 'ce' : 'pe'] || {}; const ltp = Number(leg.ltp);
-        if (!(ltp > 0)) continue;
+        const leg = r[type === 'CE' ? 'ce' : 'pe'] || {};
         const ser = ctx.index && ctx.index.c.get(`${inst}|${type}|${r.strike}`);
-        out.push({ key: `${inst}|${type}|${r.strike}|${exp}`, src: 'INDEX', sym: inst, type, strike: r.strike, expiry: exp, dte, lot, ltp, spot: ch.spot, series: ser || null, iv: isNum(leg.iv) ? leg.iv : null, oi: isNum(leg.oi) ? leg.oi : null, vol: isNum(leg.volume) ? leg.volume : null });
+        const W = wsOf(`${inst}|${type}|${r.strike}`, ser || null, { sym: inst, type, strike: r.strike, src: 'INDEX' });
+        const ltp = W ? W.ltp : Number(leg.ltp);
+        if (!(ltp > 0)) continue;
+        out.push({ key: `${inst}|${type}|${r.strike}|${exp}`, src: 'INDEX', sym: inst, type, strike: r.strike, expiry: exp, dte, lot, ltp, spot: ch.spot, series: W ? W.series : ser || null, iv: isNum(leg.iv) ? leg.iv : null, oi: isNum(leg.oi) ? leg.oi : null, vol: isNum(leg.volume) ? leg.volume : null, wsFinal: !!W });
       }
     }
     /* stock: the blast-watch minute record */
@@ -1146,10 +1176,22 @@ class AlertsEngine {
       const lotOf = this.deps.lotOf || ((s) => safe(() => require('./nse-sources').lotOf(s), null));
       for (const [k, c] of ctx.stock.c) {
         if (k.startsWith('S:')) continue;
-        const i = lastIdx(c.p, mi); if (i < 0) continue;
+        const W = wsOf(k, c);
+        const i = lastIdx(c.p, mi); if (i < 0 && !W) continue;
         const [sym, type, ks, expiry] = k.split('|');
         const s = ctx.stock.c.get('S:' + sym); const si = s ? lastIdx(s.p, mi) : -1;
-        out.push({ key: k, src: 'STOCK', sym, type, strike: Number(ks), expiry, dte: prob.sessionsBetween(ctx.day, expiry, cal), lot: lotOf(sym), ltp: c.p[i], spot: si >= 0 ? s.p[si] : null, series: c, iv: null });
+        out.push({ key: k, src: 'STOCK', sym, type, strike: Number(ks), expiry, dte: prob.sessionsBetween(ctx.day, expiry, cal), lot: lotOf(sym), ltp: W ? W.ltp : c.p[i], spot: si >= 0 ? s.p[si] : null, series: W ? W.series : c, iv: null, wsFinal: !!W });
+      }
+    }
+    /* T84: a ladder contract the WebSocket router has FINAL minutes for but the minute record does not (record late / down) */
+    if (ctx.ws) {
+      const lotOf = this.deps.lotOf || ((s) => safe(() => require('./nse-sources').lotOf(s), null));
+      const seen = new Set(out.map((c) => c.key));
+      for (const [k, w] of ctx.ws) {
+        if (w.src !== 'STOCK' || seen.has(k)) continue;
+        const W = wsOf(k, null, { sym: w.sym, type: w.type, strike: w.strike, src: 'STOCK' }); if (!W) continue;
+        const s = ctx.stock && ctx.stock.c.get('S:' + w.sym); const si = s ? lastIdx(s.p, mi) : -1;
+        out.push({ key: k, src: 'STOCK', sym: w.sym, type: w.type, strike: Number(w.strike), expiry: w.expiry, dte: prob.sessionsBetween(ctx.day, w.expiry, cal), lot: lotOf(w.sym), ltp: W.ltp, spot: si >= 0 ? s.p[si] : null, series: W.series, iv: null, wsFinal: true });
       }
     }
     return out;

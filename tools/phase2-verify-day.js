@@ -173,7 +173,22 @@ function checkStockAlerts(list, day) {
  * bot recorded live (ema-cross-candles-<day>.json, exact:false). Clock: each 5-min close + 1.5 s (provisional pass),
  * then + readDelaySec (FINAL decisions). Contracts have no official source here (as live): they never fire.
  * `poisonAfter` (ms): every official minute from then on is changed dramatically — the alerts up to it must not move. */
-function replayEmaCross(day, { poisonAfter = null, readDelaySec = 20, upTo = null } = {}) {
+/* T83 (2026-10-12): { ws: true } replays the WebSocket path instead — no trade ticks were ever stored, so each official minute
+ * is turned into four exchange-stamped trades (open :05, the first extreme :20, the other :40, close :55; its volume split
+ * across them; received 300 ms later) fed through CandleBuilder.wsTick, and ema-cross decides at each close + close grace +
+ * 150 ms (its boundary timer). The ticks reproduce the official minute exactly, so this proves the PATH on a real day
+ * (same alerts as the REST-FINAL replay, decided ~1.65 s after the close) — not the live WebSocket's accuracy, which only
+ * the 15:35 reconcile can measure. */
+function wsTicksOf(rows) {
+  const out = [];
+  for (const r of rows) {
+    const up = r.close >= r.open, v = isNum(r.volume) ? r.volume : 0, q = Math.floor(v / 4);
+    const px = [r.open, up ? r.low : r.high, up ? r.high : r.low, r.close], at = [5, 20, 40, 55], vol = [q, q, q, v - 3 * q];
+    for (let i = 0; i < 4; i++) out.push({ exch: r.ts + at[i] * 1000, recv: r.ts + at[i] * 1000 + 300, ltp: px[i], dv: vol[i] });
+  }
+  return out;
+}
+function replayEmaCross(day, { poisonAfter = null, readDelaySec = 20, upTo = null, ws = false } = {}) {
   const os = require('os');
   const ec = readJson(path.join(ROOT, 'data', 'orb-scanner', `ema-cross-candles-${day}.json`));
   if (!ec || !ec.items) return { error: `no ema-cross-candles-${day}.json` };
@@ -187,9 +202,15 @@ function replayEmaCross(day, { poisonAfter = null, readDelaySec = 20, upTo = nul
     const toRow = (b) => ({ ts: b.t, open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v });
     B.upsert1m(warm.map(toRow));
     const mins = today.map((b) => (poisonAfter !== null && b.t >= poisonAfter ? { ...b, o: b.o * 0.7, h: b.h * 0.7, l: b.l * 0.7, c: b.c * 0.7 } : b)).map(toRow);
-    src.set(sym, { B, mins, k: 0, warm });
+    src.set(sym, { B, mins, k: 0, warm, ticks: ws ? wsTicksOf(mins) : null, cum: 0 });
+    if (ws) B.wsTick({ exch: at(9, 0), recv: at(9, 0) + 300, ltp: mins.length ? mins[0].open : 1, cum: 0 });   // the subscription snapshot
   }
-  const finalSource = { finalAt: (sym, tf, b, T) => {
+  const GRACE = CFG.candles.wsCloseGraceMs;
+  const finalSource = ws ? { ws: true, finalAt: (sym, tf, b, T) => {
+    const s = src.get(sym); if (!s) return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: 'no official file' };
+    while (s.k < s.ticks.length && s.ticks[s.k].recv <= T) { const x = s.ticks[s.k++]; s.cum += x.dv; s.B.wsTick({ exch: x.exch, recv: x.recv, ltp: x.ltp, cum: s.cum }); }
+    return C.finalAt(s.B, tf, b, T, { ws: true, feedAt: T - 100 });
+  } } : { finalAt: (sym, tf, b, T) => {
     const s = src.get(sym); if (!s) return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: 'no official file' };
     const upto = []; while (s.k < s.mins.length && s.mins[s.k].ts + MIN + lagMs + readDelaySec * 1000 <= T) upto.push(s.mins[s.k++]);
     if (upto.length) s.B.upsert1m(upto, { settledBy: T });
@@ -199,7 +220,7 @@ function replayEmaCross(day, { poisonAfter = null, readDelaySec = 20, upTo = nul
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2-emax-'));
   try {
     delete require.cache[require.resolve(path.join(ROOT, 'ema-cross.js'))];
-    const ex = require(path.join(ROOT, 'ema-cross.js'))(null, { dir: tmp, hist: {}, quoteBatch: null, cfgFile: path.join(tmp, 'none.json'), noTimer: true, finalSource, finalizeLagMs: lagMs });
+    const ex = require(path.join(ROOT, 'ema-cross.js'))(null, { dir: tmp, hist: {}, quoteBatch: null, cfgFile: path.join(tmp, 'none.json'), noTimer: true, finalSource, finalizeLagMs: lagMs, closeGraceMs: GRACE, wsBars: null });
     ex.S.day = day; ex.S.liveSince = clock;
     for (const [sym, s] of src) {
       const past = C.aggregate(s.warm, 5, CFG).map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, day: ymd(b.t), exact: true })).slice(-300);
@@ -216,10 +237,12 @@ function replayEmaCross(day, { poisonAfter = null, readDelaySec = 20, upTo = nul
         it.cand.set(b, { t: b, c: r[1], o: r[3] ?? r[1], h: r[4] ?? r[1], l: r[5] ?? r[1], v: r[7] ?? null, exact: false, provider: r[6] || null }); it.ltp = r[1];
       }
       ex.evaluate(b, day);
+      if (ws) { clock = b + TF + GRACE + 150; ex.onBoundary(clock); continue; }   // the boundary timer
       clock = b + TF + lagMs + readDelaySec * 1000 + 1000; ex.decideFinal(day, clock);
     }
     clock = end + 60e3 + lagMs + readDelaySec * 1000; ex.decideFinal(day, clock);
-    return { symbols: src.size, stockAlerts: ex.S.stockAlerts.map((a) => ({ ...a })), alerts: ex.S.alerts.map((a) => ({ ...a })), final: JSON.parse(JSON.stringify(ex.S.final)), tmp };
+    const fin = JSON.parse(JSON.stringify(ex.S.final)); delete fin.decideLatMs;
+    return { symbols: src.size, stockAlerts: ex.S.stockAlerts.map((a) => ({ ...a })), alerts: ex.S.alerts.map((a) => ({ ...a })), final: fin, latency: ex.latencyView(), tmp };
   } finally { Date.now = realNow; }
 }
 async function emaCrossOnly(day) {
@@ -252,10 +275,38 @@ async function emaCrossOnly(day) {
   console.log(JSON.stringify({ ...out, replay: { ...out.replay, final: { ...out.replay.final, examples: out.replay.final.examples.slice(0, 4) } } }, null, 1));
 }
 
+/* T83: the WebSocket path on the recorded day vs the REST-FINAL path (0 broker calls) */
+async function emaCrossWs(day) {
+  const t0 = Date.now();
+  const REST = replayEmaCross(day), WS = replayEmaCross(day, { ws: true });
+  if (REST.error || WS.error) { console.log(JSON.stringify(REST.error ? REST : WS)); return; }
+  const T = Date.parse(`${day}T12:00:00+05:30`);
+  const sigOf = (r, upto = Infinity) => r.stockAlerts.concat(r.alerts).filter((a) => a.at <= upto).map((a) => JSON.stringify({ id: a.id, at: a.at, lean: a.lean || null, side: a.side || null, score: a.score ?? null, close: a.close, ema9: a.ema9, ema21: a.ema21, ema50: a.ema50 })).sort();
+  const a = sigOf(REST), b = sigOf(WS);
+  const onlyRest = a.filter((x) => !b.includes(x)), onlyWs = b.filter((x) => !a.includes(x));
+  const chk = checkStockAlerts(WS.stockAlerts, day);
+  const P = replayEmaCross(day, { ws: true, poisonAfter: T }), Tr = replayEmaCross(day, { ws: true, upTo: T });
+  const out = {
+    day, tool: 'phase2-verify-day --only ema-cross-ws (T83)', dhanCalls: 0, ms: Date.now() - t0,
+    method: 'official 1-min minutes → 4 synthetic exchange-stamped trades each (o :05, extremes :20/:40, c :55, +300 ms receive) → CandleBuilder.wsTick → ema-cross decides at close + grace + 150 ms. Proves the path on a real day; NOT the live WebSocket accuracy (that is the 15:35 reconcile).',
+    symbols: WS.symbols, rest: { stockAlerts: REST.stockAlerts.length, rawAlerts: REST.alerts.length, latency: REST.latency.stockAlerts },
+    ws: { stockAlerts: WS.stockAlerts.length, rawAlerts: WS.alerts.length, latency: WS.latency, bySrc: WS.final.bySrc, decided: WS.final.decided, waits: WS.final.waits,
+      repaints: chk.closeOff + chk.sideFlip, checked: chk.checked, examples: chk.ex },
+    sameAlerts: { identical: onlyRest.length === 0 && onlyWs.length === 0, onlyRest: onlyRest.slice(0, 10), onlyWs: onlyWs.slice(0, 10), n: a.length },
+    poison: { at: '12:00', identical: JSON.stringify(sigOf(WS, T)) === JSON.stringify(sigOf(P, T)), alertsUpToT: sigOf(WS, T).length },
+    truncation: { at: '12:00', identical: JSON.stringify(sigOf(WS, T)) === JSON.stringify(sigOf(Tr, T)) },
+  };
+  out.verdict = out.sameAlerts.identical && out.ws.repaints === 0 && out.poison.identical && out.truncation.identical && (out.ws.latency.stockAlerts.p90Sec ?? 0) <= 5 ? 'PASS' : 'FAIL';
+  const file = path.join(ROOT, 'reports', `phase2-verify-${day}-ema-cross-ws.json`);
+  fs.writeFileSync(file, JSON.stringify(out, null, 1));
+  console.log(JSON.stringify(out, null, 1));
+}
+
 /* ─────────────── main ─────────────── */
 async function main() {
   const day = arg('day', '2026-10-12');
   if (arg('only') === 'ema-cross') return emaCrossOnly(day);
+  if (arg('only') === 'ema-cross-ws') return emaCrossWs(day);
   const out = { day, bar: BAR, tick: TICK, sources: {}, rows: [], cards: null, tickPath: null, tail: null, fetch: null };
 
   /* L2 stocks 5-min */

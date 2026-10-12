@@ -200,21 +200,24 @@ console.log('\nthe 90% WebSocket rule (owner work order 2026-10-11 STEP 1, docs/
   const e3 = at(3), e5 = at(5), e7 = at(7);
   ok(e3.breakdown.stockLadder.contracts === 2982 && e5.breakdown.stockLadder.contracts === 4686 && e7.breakdown.stockLadder.contracts === 6390,
     'the ladder term equals the docs/226 plan() dry runs: ±3 2,982 · ±5 4,686 · ±7 6,390 (213 stocks × 2 × (2N+1))');
-  ok(e3.count === 3840 && e3.pct === 76.8 && !e3.over && e3.limit === 4500, `±3 ≈ 3,850 (docs/226): ${e3.count} = ${e3.pct}% of 5,000 — under the 4,500 line`);
-  ok(e5.count === 5544 && e5.pct === 110.9 && e5.over, `±5 ≈ 5,510-5,545 (docs/226): ${e5.count} = ${e5.pct}% — over`);
-  ok(e7.count === 7248 && e7.pct === 145 && e7.over, `±7 ≈ 7,215-7,250 (docs/226): ${e7.count} = ${e7.pct}% — over`);
-  ok(e3.maxStockStrikesEachSide === 3 && at(4).over && !at(1).over, 'the largest allowed value is ±3 (±4 = 4,692 is over 4,500)');
-  ok(e3.breakdown.stockPrices === 213 && e3.breakdown.otherIds === 645 && e3.breakdown.indexStrikesOnWs === 0 && e3.grade === 'Estimated', 'the breakdown names every term and the grade');
+  /* T84 (2026-10-12): + the index option ladder on the WebSocket — 3 indices × 2 × 21 strikes (±10) = 126 */
+  ok(e3.count === 3966 && e3.pct === 79.3 && !e3.over && e3.limit === 4500, `±3 ≈ 3,850 (docs/226) + 126 index options (T84): ${e3.count} = ${e3.pct}% of 5,000 — under the 4,500 line`);
+  ok(e5.count === 5670 && e5.pct === 113.4 && e5.over, `±5 ≈ 5,510-5,545 (docs/226) + 126: ${e5.count} = ${e5.pct}% — over`);
+  ok(e7.count === 7374 && e7.pct === 147.5 && e7.over, `±7 ≈ 7,215-7,250 (docs/226) + 126: ${e7.count} = ${e7.pct}% — over`);
+  ok(e3.maxStockStrikesEachSide === 3 && at(4).over && !at(1).over, 'the largest allowed value is ±3 (±4 = 4,818 is over 4,500)');
+  ok(e3.breakdown.stockPrices === 213 && e3.breakdown.otherIds === 645 && e3.breakdown.indexStrikesOnWs === 126 && e3.breakdown.indexLadder.contracts === 126 && e3.grade === 'Estimated', 'the breakdown names every term (index ladder 126) and the grade');
+  ok(OC.wsEstimate(with_((r) => { r.universe.index_strikes_each_side = 30; })).count === 3840 + 3 * 2 * 61 && !OC.wsEstimate(with_((r) => { r.universe.index_strikes_each_side = 30; })).over, 'index ±30 (the schema maximum) = 4,206, still under the line');
+  ok(OC.WS_KEYS.includes('universe.index_strikes_each_side'), 'universe.index_strikes_each_side is a WebSocket key (a change to it must land under the line)');
   OC.validate(with_((r) => { r.universe.stock_strikes_each_side = 3; }));
   ok(true, 'validate(±3) passes');
-  throwsWith(() => OC.validate(with_((r) => { r.universe.stock_strikes_each_side = 5; })), /WS_BUDGET: universe\.stock_strikes_each_side 5 → estimated 5,544 WebSocket instruments on 1 connection = 110\.9% of 5,000 \(limit 90% = 4,500\)\. Breakdown: stock ladder 213 stocks × 2 \(CE\+PE\) × 11 strikes = 4,686/, 'validate(±5) is refused with count, % and breakdown');
-  throwsWith(() => OC.validate(with_((r) => { r.universe.stock_strikes_each_side = 7; })), /WS_BUDGET: .* 7,248 .* 145%/, 'validate(±7) — the 11:47 value — is refused');
-  throwsWith(() => OC.validate(with_((r) => { r.data.ws_instrument_budget = 4000; })), /WS_BUDGET: .* 3,840 .* 96% of 4,000 \(limit 90% = 3,600\)/, 'a lower data.ws_instrument_budget lowers the line (90% of the smaller of 5,000 and the budget)');
+  throwsWith(() => OC.validate(with_((r) => { r.universe.stock_strikes_each_side = 5; })), /WS_BUDGET: universe\.stock_strikes_each_side 5 → estimated 5,670 WebSocket instruments on 1 connection = 113\.4% of 5,000 \(limit 90% = 4,500\)\. Breakdown: stock ladder 213 stocks × 2 \(CE\+PE\) × 11 strikes = 4,686/, 'validate(±5) is refused with count, % and breakdown');
+  throwsWith(() => OC.validate(with_((r) => { r.universe.stock_strikes_each_side = 7; })), /WS_BUDGET: .* 7,374 .* 147\.5%/, 'validate(±7) — the 11:47 value — is refused');
+  throwsWith(() => OC.validate(with_((r) => { r.data.ws_instrument_budget = 4000; })), /WS_BUDGET: .* 3,966 .* 99\.2% of 4,000 \(limit 90% = 3,600\)/, 'a lower data.ws_instrument_budget lowers the line (90% of the smaller of 5,000 and the budget)');
   ok(!!OC.validate(with_((r) => { r.universe.stock_strikes_each_side = 5; }), 'x', { ws: false }), 'validate(…, { ws: false }) skips only this rule (load() uses it)');
 
   const before = fs.readFileSync(cfgFile, 'utf8'), rows = OC.changes().length;
   let err = null; try { OC.set('universe.stock_strikes_each_side', 5, 'ws-test'); } catch (e) { err = e; }
-  ok(err && err.code === 'WS_BUDGET' && err.wsEstimate && err.wsEstimate.count === 5544, 'patch() to ±5 throws code WS_BUDGET with the estimate');
+  ok(err && err.code === 'WS_BUDGET' && err.wsEstimate && err.wsEstimate.count === 5670, 'patch() to ±5 throws code WS_BUDGET with the estimate');
   ok(fs.readFileSync(cfgFile, 'utf8') === before && OC.changes().length === rows, 'and writes nothing, logs nothing');
 
   /* a file ALREADY over the line on disk: loads (the bot keeps running) with a loud warning */
@@ -223,14 +226,14 @@ console.log('\nthe 90% WebSocket rule (owner work order 2026-10-11 STEP 1, docs/
   const warned = [], w0 = console.warn; console.warn = (...a) => warned.push(a.join(' '));
   let loaded = null; try { loaded = OC.load(); } finally { console.warn = w0; }
   ok(loaded && loaded.universe.stock_strikes_each_side === 5, 'a file over the line on disk still loads (no crash)');
-  ok(warned.some((l) => /WARNING .* OVER the 90% WebSocket rule: WS_BUDGET: .* 5,544/.test(l)) && OC.describe().wsWarning && OC.describe().wsWarning.estimate.count === 5544, 'with a loud console warning, and describe().wsWarning carries it');
+  ok(warned.some((l) => /WARNING .* OVER the 90% WebSocket rule: WS_BUDGET: .* 5,670/.test(l)) && OC.describe().wsWarning && OC.describe().wsWarning.estimate.count === 5670, 'with a loud console warning, and describe().wsWarning carries it');
   let e4 = null; try { OC.set('universe.stock_strikes_each_side', 4, 'ws-test'); } catch (e) { e4 = e; }
-  ok(e4 && e4.code === 'WS_BUDGET', 'while over: a change to a key the estimate reads must land under the line (5 → 4 = 4,692 refused)');
+  ok(e4 && e4.code === 'WS_BUDGET', 'while over: a change to a key the estimate reads must land under the line (5 → 4 = 4,818 refused)');
   const w1 = console.warn; console.warn = () => {};
   let other = null; try { other = OC.set('risk.max_open_trades', 2, 'ws-test'); } finally { console.warn = w1; }
   ok(other.ok && other.changed.length === 1 && /WS_BUDGET/.test(other.wsWarning), 'but a change to another key is not held hostage (lowering a risk limit stays possible) and carries wsWarning');
   fs.copyFileSync(SHIPPED, cfgFile); OC.reset();
-  ok(OC.describe().wsEstimate.count === 3840 && OC.describe().wsWarning === null, 'the shipped file (±3): describe().wsEstimate 3,840, no warning');
+  ok(OC.describe().wsEstimate.count === 3966 && OC.describe().wsWarning === null, 'the shipped file (±3, index ±10): describe().wsEstimate 3,966, no warning');
 }
 
 console.log('\nthe disk audit + POST /api/config/change + GET /api/config/changes (real express app, ephemeral port)');
@@ -267,23 +270,23 @@ console.log('\nthe disk audit + POST /api/config/change + GET /api/config/change
     ok(e4.status === 400 && e4.body.code === 'VALIDATION' && e4.body.errors.some((x) => /ema\.fats: unknown key/.test(x)), `a bad key → 400 VALIDATION with the message: ${e4.body.error}`);
     ok((await post('/api/config/change', { ...good, file: 'alerts' })).body.code === 'VALIDATION', 'an unknown file → 400 VALIDATION');
     const e5 = await post('/api/config/change', { ...good, patch: { 'universe.stock_strikes_each_side': 5 } });
-    ok(e5.status === 409 && e5.body.code === 'WS_BUDGET' && e5.body.wsEstimate.count === 5544 && /110\.9%/.test(e5.body.error), `±5 → 409 WS_BUDGET with the estimate: ${e5.body.error.slice(0, 120)}…`);
+    ok(e5.status === 409 && e5.body.code === 'WS_BUDGET' && e5.body.wsEstimate.count === 5670 && /113\.4%/.test(e5.body.error), `±5 → 409 WS_BUDGET with the estimate: ${e5.body.error.slice(0, 120)}…`);
     ok(OC.changes().every((c) => c.key !== 'universe.stock_strikes_each_side' || c.who !== 'Mayur (test)'), 'no refused request reached the change log');
 
     /* dryRun preview (S2 request 2026-10-11): the server's own old → new + WS estimate, nothing written or logged */
     const logLen = OC.changes().length, fileBefore = fs.readFileSync(OC.fileOf ? OC.fileOf() : OC.describe().file, 'utf8');
     const d1 = await post('/api/config/change', { file: 'option-system', patch: { 'ema.fast': 8 }, dryRun: true });
-    ok(d1.status === 200 && d1.body.dryRun === true && d1.body.changed.length === 1 && d1.body.changed[0].old === 9 && d1.body.changed[0].new === 8 && d1.body.wsEstimate.count === 3840,
+    ok(d1.status === 200 && d1.body.dryRun === true && d1.body.changed.length === 1 && d1.body.changed[0].old === 9 && d1.body.changed[0].new === 8 && d1.body.wsEstimate.count === 3966,
       'dryRun:true needs no who/reason/confirm and returns {dryRun, changed[old→new], wsEstimate}');
     const d2 = await post('/api/config/change', { file: 'option-system', patch: { 'universe.stock_strikes_each_side': 5 }, dryRun: true });
-    ok(d2.status === 409 && d2.body.code === 'WS_BUDGET' && d2.body.wsEstimate.count === 5544, 'dryRun of ±5 → 409 WS_BUDGET with the server estimate');
+    ok(d2.status === 409 && d2.body.code === 'WS_BUDGET' && d2.body.wsEstimate.count === 5670, 'dryRun of ±5 → 409 WS_BUDGET with the server estimate');
     ok((await post('/api/config/change', { file: 'option-system', patch: {}, dryRun: true })).body.code === 'VALIDATION', 'dryRun with an empty patch → 400 VALIDATION');
     ok(OC.changes().length === logLen && fs.readFileSync(OC.fileOf ? OC.fileOf() : OC.describe().file, 'utf8') === fileBefore, 'a dry run writes nothing: file and change log unchanged');
 
     /* success: who + reason + auditId logged; cookie set when absent */
     const s = await post('/api/config/change', good);
     ok(s.status === 200 && s.body.ok && s.body.changed.length === 1 && s.body.changed[0].key === 'ema.fast' && s.body.changed[0].old === 9 && s.body.changed[0].new === 8
-      && s.body.wsEstimate.count === 3840 && !Number.isNaN(Date.parse(s.body.at)) && /^a-\d{8}-[0-9a-f]{10}$/.test(s.body.auditId), `success → {ok, changed[{key,old,new}], wsEstimate, at, auditId ${s.body.auditId}}`);
+      && s.body.wsEstimate.count === 3966 && !Number.isNaN(Date.parse(s.body.at)) && /^a-\d{8}-[0-9a-f]{10}$/.test(s.body.auditId), `success → {ok, changed[{key,old,new}], wsEstimate, at, auditId ${s.body.auditId}}`);
     const row = OC.changes().slice(-1)[0];
     ok(row.who === 'Mayur (test)' && row.reason === 'test: safe save of the fast EMA' && row.auditId === s.body.auditId && row.old === 9 && row.new === 8, `the change log row carries who, reason and auditId: ${JSON.stringify(row)}`);
     ok(/^ag_sid=[A-Za-z0-9_-]{16,64}; Path=\/; Max-Age=\d+; HttpOnly; SameSite=Strict$/.test(s.setCookie || ''), `no ag_sid cookie sent → the response sets one (HttpOnly, SameSite=Strict): ${s.setCookie}`);
@@ -310,7 +313,7 @@ console.log('\nthe disk audit + POST /api/config/change + GET /api/config/change
     ok(g.status === 200 && g.body.ok && g.body.order === 'newest first' && g.body.changes[0].auditId === s2.body.auditId && g.body.changes[1].auditId === s.body.auditId, 'GET /api/config/changes lists newest first');
     const c1 = g.body.changes[1];
     ok(c1.who === 'Mayur (test)' && c1.reason === 'test: safe save of the fast EMA' && c1.old === 9 && c1.new === 8 && c1.at && c1.audit === `/api/config/audit?id=${s.body.auditId}`, 'each row: who, reason, at, old, new, auditId + its audit link');
-    ok(g.body.wsEstimate && g.body.wsEstimate.count === 3840, 'and the current WS estimate');
+    ok(g.body.wsEstimate && g.body.wsEstimate.count === 3966, 'and the current WS estimate');
     ok((await get('/api/config/changes?file=nope')).status === 400, 'an unknown file → 400');
     const a = await get(`/api/config/audit?id=${encodeURIComponent(s.body.auditId)}`);
     ok(a.status === 200 && a.body.records[0].userAgent === UA && readAudit(s.body.auditId, auditDir).length === 1, 'GET /api/config/audit?id= returns the disk record');
@@ -322,7 +325,7 @@ console.log('\nthe disk audit + POST /api/config/change + GET /api/config/change
     const ro = auditRows().find((x) => x.auditId === o.body.auditId);
     ok(o.status === 200 && o.body.ok && ro && ro.route === 'POST /api/option-system' && ro.changes[0].new === 7 && ro.who === 'old page' && OC.changes().slice(-1)[0].auditId === o.body.auditId, 'POST /api/option-system still works, and is audited (old → new, auditId in the log row)');
     const o5 = await post('/api/option-system', { patch: { 'universe.stock_strikes_each_side': 7 }, who: 'old page' });
-    ok(o5.status === 400 && o5.body.code === 'WS_BUDGET' && o5.body.errors.some((x) => /145%/.test(x)), 'the old route refuses ±7 too (400 + code WS_BUDGET, as its page expects)');
+    ok(o5.status === 400 && o5.body.code === 'WS_BUDGET' && o5.body.errors.some((x) => /147\.5%/.test(x)), 'the old route refuses ±7 too (400 + code WS_BUDGET, as its page expects)');
 
     /* a request the gate DENIES is written at once */
     const d = await post('/api/config/change', good, { 'x-forwarded-for': '198.51.100.7' });

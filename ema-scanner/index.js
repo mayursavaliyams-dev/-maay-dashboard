@@ -162,6 +162,11 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     spot: { sig: null, since: null, frozen: false },
   };
   if (!writer) { st.health.errors++; st.health.lastError = `ledger lock not taken (${lock.why}) — this mount does not write cards`; }
+  /* T83 / T84 (owner 2026-10-12, docs/198 §46-58): the Dhan WebSocket trades into these builders' WS layer (stocks,
+     indices) and into one builder per option contract — ema-scanner/ws-bars.js routes, candles.js builds. */
+  const ws = cfg.ws && cfg.ws.enabled ? require('./ws-bars').create({ cfg, now, dir: dir ? path.join(dir, 'ws-bars') : null, writer,
+    /* a test with a fake broker (deps.hist) never reaches the real process feed unless it hands one in (deps.wsFeed) */
+    feed: deps.wsFeed !== undefined ? deps.wsFeed : deps.hist ? () => null : undefined, estimate: deps.wsEstimate, calendar: deps.wsCalendar, timer: !deps.noTimer }) : null;
   /* IV + OI, point-in-time (fix round 2, docs/199 X10 — ema-scanner/ivoi.js). The store keeps every
      observation with the time the bot knew it; a decision reads only what was known by its bar's
      close. Only the ledger-lock holder writes data/ema-scanner/iv-history/. */
@@ -220,7 +225,9 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       const id = hist.resolve(s);
       x = { symbol: s, id, kind: id ? id.kind : null, builder: new C.CandleBuilder(cfg, s), warm: false, warmError: id ? null : 'no Dhan securityId', warmErrorAt: null, daily: null, lastExactAt: null,
         done: { ...(st.doneBy[s] || {}) }, wait: {}, lastReadAt: null, lastTryAt: null, retryAt: null };
-      x.builder.onLate = (e) => lateTick(x, e);
+      /* a WebSocket trade for a sealed minute goes to the light ws-bars log (they can come by the hundred) */
+      x.builder.onLate = (e) => (e.kind === 'WS_LATE_TICK' && ws ? ws.late(x.symbol, e) : lateTick(x, e));
+      if (ws && id) ws.registerUnderlying(id.segment, id.securityId, x.builder, { symbol: s, kind: id.kind });
       st.sym.set(s, x);
     }
     return x;
@@ -1242,6 +1249,15 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       /* the ledger lock's heartbeat (a lock not refreshed for LOCK_STALE_MS is taken over) */
       if (lock.file && writer && (!st.lockTouchAt || Date.now() - st.lockTouchAt > 30e3)) { st.lockTouchAt = Date.now(); try { const tt = new Date(); fs.utimesSync(lock.file, tt, tt); } catch (_) { /* heartbeat best effort */ } }
       if (!cfg.live.enabled) return;
+      /* T83/T84: the WebSocket router — subscribe, stale check, index option ladder, the option minute job; after the
+         close the reconcile (stocks from their own REST minutes, index options one governed read per tick) */
+      if (ws) {
+        try { ws.tick(t, { hist, spotOf: (s) => { const y = st.sym.get(s); if (!y) return null; if (isNum(y.ltp)) return y.ltp; const b = y.builder.bars1m(); return b.length ? b[b.length - 1].c : null; } }); } catch (e) { err(e); }
+        if (m >= cfg._derived.closeMin + 5 && !isHol_(day) && wd > 0 && wd < 6) {
+          try { ws.reconcileUnderlyings(day); } catch (e) { err(e); }
+          if (!st.wsRecJob) st.wsRecJob = ws.reconcileIndexStep(t, histWarm).catch(err).finally(() => { st.wsRecJob = null; });
+        }
+      }
       /* warm-up may run any time (a weekend start is warm by Monday 09:15) */
       if (!st.warmup.running && !(st.warmup.pausedUntil > t) && (symbols().some((s) => needsWarm(entry(s), t)) || [...st.legs.values()].some((l) => needsWarmLeg(l, t)))) warmup().catch(err);
       /* market closed: the board still shows the last session (refreshed rarely — prices do not move) */
@@ -1359,7 +1375,8 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       day: st.day, at: new Date(t).toISOString(), market: marketOf(t),
       warmup: { ...st.warmup, warm: syms.filter((x) => x.warm).length, failed: syms.filter((x) => x.warmError).map((x) => ({ symbol: x.symbol, error: x.warmError })).slice(0, 30) },
       optionLegs: { total: st.legs.size, warm: [...st.legs.values()].filter((l) => l.warm).length, crossesToday: st.optCrosses.length },
-      health: { ...st.health, quoteSource: quoteBatch ? (feedLive() ? 'dhan WebSocket feed (REST for the rest)' : 'dhan quoteBatch (host)') : null, feed: feedStatus(), quotePausedUntil: quotePaused(t) ? new Date(st.quotePauseUntil).toISOString() : null },
+      health: { ...st.health, quoteSource: quoteBatch ? (feedLive() ? 'dhan WebSocket feed (REST for the rest)' : 'dhan quoteBatch (host)') : null, feed: feedStatus(), quotePausedUntil: quotePaused(t) ? new Date(st.quotePauseUntil).toISOString() : null,
+        ws: ws ? ws.status(t) : { enabled: false } },
       stale: { maxAgeSec: ages.length ? Math.max(...ages) : null, limitSec: cfg.stale.candleMaxAgeSec, isStale: ages.length ? Math.max(...ages) > cfg.stale.candleMaxAgeSec : null, frozenSpot: st.spot.frozen },
       ivoi: IVON ? { ...ivs.status(), rule: 'OI Δ and IV as known at the bar close; missing → WAIT OI/IV DATA MISSING (config ivoi)' } : { enabled: false },
       decisions: { rule: 'every symbol, every bar close of 3/5/15m, on FINAL (all-REST) candles only; one Dhan read per symbol per pass',
@@ -1480,10 +1497,17 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       const x = st.sym.get(String(symbol || '').toUpperCase());
       if (!x) return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: `${symbol} is not in the EMA scanner universe` };
       if (!x.warm) return { state: 'WAIT', reason: 'WARMUP INCOMPLETE', detail: `the EMA scanner is still warming ${x.symbol}` };
-      return C.finalAt(x.builder, tf, barT, t);
+      /* T83: the WebSocket-tick bar (closed at end + candles.wsCloseGraceMs) first; a bar the feed did not cover → the REST door */
+      return C.finalAt(x.builder, tf, barT, t, ws ? { ws: true, feedAt: ws.feedAt() } : {});
     },
+    /* T83: the 15:35 reconcile of one symbol's WebSocket answers against its own REST minutes (the official bars) */
+    reconcile: (symbol, tf, day) => {
+      const x = st.sym.get(String(symbol || '').toUpperCase());
+      return x ? x.builder.wsReconcile(tf, day, null) : null;
+    },
+    ws,
   };
-  return { tick, warmup, refreshBoard, report, writeReport, statusView, book, state: st, ivoi: ivs, stop: () => { if (timer) clearInterval(timer); try { ivs.flush(); } catch (_) { /* best effort */ }
+  return { tick, warmup, refreshBoard, report, writeReport, statusView, book, state: st, ivoi: ivs, ws, stop: () => { if (timer) clearInterval(timer); if (ws) ws.stop(); try { ivs.flush(); } catch (_) { /* best effort */ }
     if (lock.file && writer && HELD.has(lock.file)) { HELD.delete(lock.file); try { const j = JSON.parse(fs.readFileSync(lock.file, 'utf8')); if (j.pid === process.pid) fs.unlinkSync(lock.file); } catch (_) { /* already gone */ } } for (const r of clients) { try { r.end(); } catch (_) { /* gone */ } } clients.clear(); } };
 };
 /* T77: the mounted scanner's FINAL-bar door for ema-cross (null until mounted) */

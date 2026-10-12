@@ -31,6 +31,21 @@
  *   overwrites a REST bar. Volume from ticks is the difference of the day's
  *   cumulative volume; when the minute's starting cumulative is unknown the minute's
  *   volume is null, not a guess.
+ *
+ * LIVE WEBSOCKET LAYER (T83 / T84, 2026-10-12 — docs/198 §46-58)
+ *
+ *   A second, SEPARATE store in the same builder: trades from the Dhan WebSocket feed
+ *   (`wsTick`), bucketed by the EXCHANGE trade time (LTT), never mixed with the REST
+ *   minutes or the 10-s quote samples above. A packet is a trade only when the day's
+ *   cumulative volume rose (index: the value or its time changed); its volume is that
+ *   rise. A minute is SEALED once the clock passes its end + candles.wsCloseGraceMs
+ *   (option-system candles.close_grace_ms, 1.5 s): a later packet for it is a LATE_TICK
+ *   (reported through onLate, never applied). `wsFinal(tf, slot)` answers a bar from the
+ *   sealed minutes — FINAL, NO_TRADE (covered, nothing traded: untraded, no price
+ *   invented), WAIT, or UNCOVERED (the feed was not connected with this id armed for the
+ *   whole slot → the REST door decides it, as before). The first answer per slot is
+ *   frozen. `finalAt(..., { ws: true })` tries this layer first. The REST minutes stay
+ *   the reconcile reference (`wsReconcile`).
  */
 
 const MIN_MS = 60e3;
@@ -149,8 +164,10 @@ function closedBars(bars, nowMs, cfg) {
  *   { state: 'NO_TRADE', bars }   the source has served a later minute of that day and the slot has none
  *   { state: 'WAIT', reason, detail }   not closed (end + lag), not final, or no exchange minute yet
  */
-function finalAt(builder, tf, barT, nowMs) {
+function finalAt(builder, tf, barT, nowMs, opts = {}) {
   if (!builder || typeof builder.build !== 'function') return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: 'no exchange 1-minute builder for this symbol' };
+  /* T83: the WebSocket layer first; null = it does not cover this bar → the REST door below decides it */
+  if (opts.ws && typeof builder.wsFinal === 'function') { const r = liveFinalAt(builder, tf, barT, nowMs, opts); if (r) return r; }
   const end = barT + tf * MIN_MS;
   if (!(nowMs >= end + builder.cfg.candles.finalizeLagSec * 1000)) return { state: 'WAIT', reason: 'CANDLE NOT FINAL', detail: `the bar ends at ${new Date(end).toISOString()} + ${builder.cfg.candles.finalizeLagSec} s finalize lag` };
   const bars = builder.build(tf, nowMs);
@@ -164,7 +181,57 @@ function finalAt(builder, tf, barT, nowMs) {
   }
   const fin = builder.finality(bars[i]);
   if (!fin.final) return { state: 'WAIT', reason: fin.reason, detail: fin.detail };
-  return { state: 'FINAL', bar: bars[i], gap: fin.gap, reason: fin.reason, detail: fin.detail || null, bars: upTo };
+  return { state: 'FINAL', bar: bars[i], gap: fin.gap, reason: fin.reason, detail: fin.detail || null, bars: upTo, src: 'rest' };
+}
+
+/**
+ * T83: the WebSocket answer for one slot, with the EMA history as of its close.
+ *   history = closed bars of EARLIER days (REST minutes / archive — never quote samples)
+ *           + every earlier slot of the slot's day, each FINAL from the WebSocket layer, or — where the
+ *             WebSocket did not cover it (before the feed was up, a reconnect) — FINAL from the REST door.
+ *   An earlier slot that is neither → WAIT "HISTORY NOT FINAL" (never a guess). Resolved slots are cached
+ *   per builder, append-only: a decision uses exactly the bars the previous decision used.
+ * Returns null when the WebSocket layer does not cover the slot itself.
+ */
+function liveFinalAt(builder, tf, barT, nowMs, opts) {
+  const w = builder.wsFinal(tf, barT, nowMs, opts);
+  if (w.state === 'UNCOVERED') return null;
+  if (w.state === 'WAIT') return { state: 'WAIT', reason: w.reason, detail: w.detail, src: 'ws' };
+  const cfg = builder.cfg, day = istParts(barT, cfg).day, open = istMs(day, cfg._derived.openMin, cfg);
+  const all = builder.build(tf, nowMs);
+  if (!builder._liveHist) builder._liveHist = new Map();
+  let H = builder._liveHist.get(tf);
+  if (!H || H.day !== day) { H = { day, next: open, bars: [] }; builder._liveHist.set(tf, H); }
+  const lastRest = builder.lastRestMinute(day);
+  for (; H.next < barT; H.next += tf * MIN_MS) {
+    const s = H.next, r = builder.wsFinal(tf, s, nowMs, opts);
+    if (r.state === 'FINAL') { H.bars.push(r.bar); continue; }
+    if (r.state === 'NO_TRADE') continue;
+    if (r.state === 'WAIT') return { state: 'WAIT', reason: r.reason, detail: `history slot ${new Date(s).toISOString()}: ${r.detail}`, src: 'ws' };
+    const b = all.find((x) => x.t === s);                                   // UNCOVERED → the REST door for this earlier slot
+    if (!b) {
+      if (lastRest !== null && lastRest >= s + tf * MIN_MS) continue;        // the exchange served a later minute: no trade in it
+      return { state: 'WAIT', reason: 'HISTORY NOT FINAL', detail: `slot ${new Date(s).toISOString()} has no WebSocket coverage and no exchange minute yet`, src: 'ws' };
+    }
+    const fin = builder.finality(b);
+    if (!fin.final) return { state: 'WAIT', reason: 'HISTORY NOT FINAL', detail: `slot ${new Date(s).toISOString()} has no WebSocket coverage and its REST bar is not final: ${fin.detail}`, src: 'ws' };
+    H.bars.push(b);
+  }
+  const past = all.filter((b) => b.day < day && !(b.sampled > 0));
+  const hist = past.concat(H.bars);
+  if (w.state === 'NO_TRADE') return { state: 'NO_TRADE', untraded: true, bars: hist, src: 'ws', decidedAt: w.decidedAt };
+  return { state: 'FINAL', bar: w.bar, gap: false, reason: null, detail: null, bars: hist.concat([w.bar]), src: 'ws', decidedAt: w.decidedAt };
+}
+
+/** Dhan's LTT (seconds; on some segments IST written as if it were UTC) → epoch ms, aligned to the receive clock. */
+function lttMs(ltt, recv) {
+  let t = Number(ltt);
+  if (!Number.isFinite(t) || t <= 0) return null;
+  if (t < 1e11) t *= 1000;
+  const lag = recv - t;
+  if (lag < -4 * 3600e3 && lag > -7 * 3600e3) t -= 5.5 * 3600e3;          // IST written as UTC (5 h 30 m ahead)
+  else if (lag > 4 * 3600e3 && lag < 7 * 3600e3) t += 5.5 * 3600e3;
+  return t;
 }
 
 /**
@@ -233,6 +300,175 @@ class CandleBuilder {
     this._lateSeen = new Set();       // LATE_TICK reported once per distinct revision
     this._lastTickTs = null;          // out-of-order guard for quotes
     this.onLate = null;               // (event) => void — set by the live loop (late-ticks log)
+    /* T83/T84: the WebSocket trade store — separate from the REST minutes and the quote samples */
+    this._ws = { day: null, armed: false, lastCum: null, lastLtp: null, lastExch: null, sealed: -Infinity, cov: [], min: new Map(), fin: new Map(),
+      ptr: new Map(), stats: { trades: 0, baselines: 0, noTrade: 0, late: 0, anomalies: 0, ignored: 0, breaks: 0 } };
+  }
+
+  /* ── T83 / T84: the WebSocket layer ─────────────────────────────────────────────────────────── */
+  _wsGrace() { return this.cfg.candles.wsCloseGraceMs; }
+  /** every minute that ENDED at least the close grace before `at` is sealed (monotonic) */
+  _wsSeal(at) { const s = Math.floor((at - this._wsGrace()) / MIN_MS) * MIN_MS; if (s > this._ws.sealed) this._ws.sealed = s; }
+  _wsDay(day) {
+    const W = this._ws;
+    if (W.day === day) return;
+    const start = istMs(day, 0, this.cfg);                      // a new IST day: the previous days' minutes and answers go
+    for (const t of W.min.keys()) if (t < start) W.min.delete(t);
+    for (const [k, r] of W.fin) if (r.t < start) W.fin.delete(k);
+    W.cov = W.cov.filter((iv) => iv.to === null || iv.to >= start);
+    W.day = day;
+  }
+
+  /**
+   * One WebSocket packet: { exch (exchange trade time, ms), recv (arrival, ms), ltp, cum (day's cumulative volume; null = index) }.
+   * → 'baseline' (first packet after (re)connect: sets the volume reference, never a trade) · 'applied' · 'noTrade'
+   *   (a quote/depth update, volume unchanged — its price is NOT used) · 'late' (its minute is sealed: LATE_TICK, not
+   *   applied) · 'anomaly' (cumulative volume went down / appeared mid-stream: re-baselined, coverage broken) · 'ignored'
+   */
+  wsTick({ exch, recv, ltp, cum = null }) {
+    const W = this._ws, price = num(ltp), tx = num(exch), tr = num(recv);
+    if (tx === null || tr === null || !(price > 0)) { W.stats.ignored++; return 'ignored'; }
+    this._wsSeal(tr);
+    const c = num(cum);
+    if (!W.armed) {
+      W.armed = true; W.lastCum = c; W.lastLtp = price; W.lastExch = tx; W.cov.push({ from: tr, to: null }); W.stats.baselines++;
+      return 'baseline';
+    }
+    let vol = null;
+    if (c !== null && W.lastCum !== null) {
+      if (c === W.lastCum) { W.stats.noTrade++; return 'noTrade'; }
+      if (c < W.lastCum) { this.wsBreak(tr, 'cumulative volume went down'); return this._wsRebase(tr, c, price, tx); }
+      vol = c - W.lastCum;
+    } else if (c === null && W.lastCum === null) {
+      if (price === W.lastLtp && tx === W.lastExch) { W.stats.noTrade++; return 'noTrade'; }
+    } else { this.wsBreak(tr, 'volume appeared or vanished mid-stream'); return this._wsRebase(tr, c, price, tx); }
+    W.lastCum = c; W.lastLtp = price; W.lastExch = tx;
+    const t = Math.floor(tx / MIN_MS) * MIN_MS;
+    const { day, minOfDay } = istParts(t, this.cfg);
+    if (minOfDay < this.cfg._derived.openMin || minOfDay >= this.cfg._derived.closeMin) { W.stats.ignored++; return 'ignored'; }
+    this._wsDay(istParts(tr, this.cfg).day);
+    if (day !== W.day) { W.stats.ignored++; return 'ignored'; }
+    const b = W.min.get(t);
+    if (t < W.sealed) {
+      W.stats.late++;
+      if (this.onLate) { try { this.onLate({ kind: 'WS_LATE_TICK', minute: t, ts: tx, recv: tr, ltp: price, vol, old: b ? { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v } : null }); } catch (e) { W.stats.lateLogError = String(e.message || e); } }
+      return 'late';
+    }
+    if (!b) W.min.set(t, { t, o: price, h: price, l: price, c: price, v: vol, ticks: 1, lastExch: tx });
+    else {
+      if (price > b.h) b.h = price;
+      if (price < b.l) b.l = price;
+      if (tx >= b.lastExch) { b.c = price; b.lastExch = tx; }          // the close is the newest trade by EXCHANGE time
+      b.v = b.v === null || vol === null ? null : b.v + vol;
+      b.ticks++;
+    }
+    W.stats.trades++;
+    const skew = tr - tx;                                               // receive − exchange time (1-s LTT resolution)
+    if (!W.stats.skewMax || skew > W.stats.skewMax) W.stats.skewMax = skew;
+    return 'applied';
+  }
+  _wsRebase(tr, c, price, tx) {
+    const W = this._ws;
+    W.stats.anomalies++; W.armed = true; W.lastCum = c; W.lastLtp = price; W.lastExch = tx; W.cov.push({ from: tr, to: null });
+    return 'anomaly';
+  }
+  /** The feed dropped (or went stale) at `at`: coverage ends; the next packet is a new baseline. */
+  wsBreak(at, why = 'feed closed') {
+    const W = this._ws, last = W.cov[W.cov.length - 1];
+    if (last && last.to === null) { last.to = at; last.why = why; W.stats.breaks++; }
+    W.armed = false;
+  }
+  /** Was every trade of [start, end) seen? The feed connected with this id armed from ≤ start to ≥ end + grace. */
+  wsCovered(start, end) {
+    const g = this._wsGrace();
+    return this._ws.cov.some((iv) => iv.from <= start && (iv.to === null || iv.to >= end + g));
+  }
+  /**
+   * The WebSocket answer for the `tf`-minute slot starting at `slotT`, as of `nowMs` (opts.feedAt: newest message of the
+   * whole feed — a slot is answered only once the feed has spoken after its end). FINAL / NO_TRADE / UNCOVERED answers are
+   * frozen: asked again, the same object comes back, whatever arrived since.
+   */
+  wsFinal(tf, slotT, nowMs, opts = {}) {
+    const W = this._ws, key = `${tf}|${slotT}`;
+    const done = W.fin.get(key);
+    if (done) return done;
+    const end = slotT + tf * MIN_MS, g = this._wsGrace();
+    if (nowMs < end + g) return { state: 'WAIT', reason: 'CANDLE NOT FINAL', detail: `the bar ends at ${new Date(end).toISOString()} + ${g} ms close grace` };
+    this._wsSeal(nowMs);
+    let rec;
+    if (!this.wsCovered(slotT, end)) rec = { state: 'UNCOVERED', t: slotT, tf, reason: 'WS NOT COVERING', detail: 'the WebSocket feed was not connected with this id armed for the whole bar' };
+    else {
+      if (opts.feedAt !== undefined && opts.feedAt !== null && !(opts.feedAt >= end)) return { state: 'WAIT', reason: 'WS NOT PAST BAR', detail: 'no feed message after the bar end yet' };
+      const mins = [];
+      for (let t = slotT; t < end; t += MIN_MS) { const b = W.min.get(t); if (b) mins.push(b); }
+      if (!mins.length) rec = { state: 'NO_TRADE', t: slotT, tf, untraded: true, src: 'ws' };
+      else {
+        const a = aggregate(mins, tf, this.cfg)[0];
+        const bar = { ...a, gapBefore: false, src: 'ws', untradedMinutes: tf - a.n, ticks: mins.reduce((s, m) => s + m.ticks, 0) };
+        rec = { state: 'FINAL', t: slotT, tf, bar: Object.freeze(bar), src: 'ws' };
+      }
+    }
+    rec.decidedAt = nowMs;
+    Object.freeze(rec);
+    /* wsCache false (the ~3,100 option builders, memory): the answer is not kept — asked again it is rebuilt from the same
+       SEALED minutes and the same coverage (both fixed once end + grace has passed), so it is the same answer */
+    if (this.wsCache !== false) W.fin.set(key, rec);
+    return rec;
+  }
+  /** Every `tf` slot of today answered since the last call, in order (the option bars' minute job). */
+  wsAdvance(tf, nowMs, opts = {}) {
+    const day = istParts(nowMs, this.cfg).day, open = istMs(day, this.cfg._derived.openMin, this.cfg), close = istMs(day, this.cfg._derived.closeMin, this.cfg);
+    let p = this._ws.ptr.get(tf);
+    if (!p || p.day !== day) { p = { day, next: open }; this._ws.ptr.set(tf, p); }
+    const out = [];
+    while (p.next + tf * MIN_MS <= close && p.next + tf * MIN_MS + this._wsGrace() <= nowMs) {
+      const r = this.wsFinal(tf, p.next, nowMs, opts);
+      if (r.state === 'WAIT') break;
+      out.push(r); p.next += tf * MIN_MS;
+    }
+    return out;
+  }
+  /** The answered slots of `day` for `tf`, oldest first (FINAL / NO_TRADE / UNCOVERED records). Without the answer cache
+      (wsCache false) every slot that has closed by `nowMs` is answered again from its sealed minutes. */
+  wsAnswers(tf, day, nowMs = null) {
+    const out = [];
+    if (this.wsCache === false) {
+      const open = istMs(day, this.cfg._derived.openMin, this.cfg), close = istMs(day, this.cfg._derived.closeMin, this.cfg), now = nowMs === null ? Date.now() : nowMs;
+      for (let s = open; s + tf * MIN_MS <= close && s + tf * MIN_MS + this._wsGrace() <= now; s += tf * MIN_MS) { const r = this.wsFinal(tf, s, now); if (r.state !== 'WAIT') out.push(r); }
+      return out;
+    }
+    for (const r of this._ws.fin.values()) if (r.tf === tf && istParts(r.t, this.cfg).day === day) out.push(r);
+    return out.sort((a, b) => a.t - b.t);
+  }
+  wsStatus() { const W = this._ws; return { armed: W.armed, covering: W.cov.length ? W.cov[W.cov.length - 1].to === null : false, minutes: W.min.size, answered: W.fin.size, ...W.stats }; }
+
+  /**
+   * RECONCILE (15:35): every WebSocket answer of `day` for `tf` against the OFFICIAL 1-minute rows (Dhan rows shape, or this
+   * builder's own REST minutes when `rows` is null). Prices match within one tick (0.05), volume within 2 % (docs/198 §34).
+   * → [{ t, status: MATCH | MISMATCH | UNVERIFIABLE, fields, ws, official }] — the WebSocket answers are never changed.
+   */
+  wsReconcile(tf, day, rows = null, { tick = 0.05, volPct = 2, lastMin = null, now = null } = {}) {
+    const off = rows ? fromDhanRows(rows).bars : this.bars1m().filter((b) => b.src === 'rest');
+    const ofDay = off.filter((b) => istParts(b.t, this.cfg).day === day);
+    const offBars = new Map(aggregate(ofDay, tf, this.cfg).map((b) => [b.t, b]));
+    const lastOff = ofDay.length ? ofDay[ofDay.length - 1].t : null;
+    const out = [];
+    const pick = (b) => (b ? { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v ?? null, n: b.n } : null);
+    for (const r of this.wsAnswers(tf, day, now)) {
+      if (r.state === 'UNCOVERED') continue;
+      const end = r.t + tf * MIN_MS, o = offBars.get(r.t) || null, w = r.state === 'FINAL' ? r.bar : null;
+      const endMin = istParts(end - MIN_MS, this.cfg).minOfDay;
+      if (lastOff === null || (!o && lastOff < end) || (lastMin !== null && endMin >= lastMin)) { out.push({ t: r.t, tf, status: 'UNVERIFIABLE', fields: [], ws: pick(w), official: pick(o), why: lastOff === null ? 'no official minute for this day' : 'the official source has no minute at or after this bar (equity REST ends 15:14)' }); continue; }
+      const fields = [];
+      if (!w && o) fields.push('traded');                              // WS saw no trade; the exchange has one
+      else if (w && !o) fields.push('traded');                         // WS has a trade; the exchange has no minute
+      else if (w && o) {
+        for (const k of ['o', 'h', 'l', 'c']) if (Math.abs(w[k] - o[k]) > tick + 1e-9) fields.push(k);
+        if (isFinite(w.v) && isFinite(o.v) && w.v !== null && o.v !== null && Math.abs(w.v - o.v) > Math.max(1, (o.v * volPct) / 100)) fields.push('v');
+      }
+      out.push({ t: r.t, tf, status: fields.length ? 'MISMATCH' : 'MATCH', fields, ws: pick(w), official: pick(o) });
+    }
+    return out;
   }
 
   /**
@@ -424,5 +660,5 @@ class CandleBuilder {
 
 module.exports = {
   fromDhanRows, aggregate, barEnd, isClosed, closedBars, orb, warmupPlan,
-  istParts, istMs, CandleBuilder, finalAt,
+  istParts, istMs, CandleBuilder, finalAt, liveFinalAt, lttMs,
 };

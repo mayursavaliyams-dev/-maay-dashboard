@@ -49,7 +49,7 @@ console.log('ema-scanner ← option-system layer\n');
   assert.deepStrictEqual(layered, plain);
   ok(true, 'shipped files: the layered config is deep-equal to config/ema-scanner.json alone');
   const L = CFGMOD.optionSystemLayer();
-  ok(L.applied.length === 39 && L.differs.length === 0, `${L.applied.length} wired mappings applied, ${L.differs.length} differ from the scanner's own values`);
+  ok(L.applied.length === 41 && L.differs.length === 0,   /* T83/T84 (2026-10-12): + close_grace_ms → candles.wsCloseGraceMs, + index_strikes_each_side → ws.indexStrikesEachSide */ `${L.applied.length} wired mappings applied, ${L.differs.length} differ from the scanner's own values`);
   ok(JSON.stringify(L.held.map((h) => h.to).sort()) === JSON.stringify(['candles.finalizeLagSec']),
     `held (scanner keeps its own value): ${L.held.map((h) => `${[].concat(h.from).join('+')} ${h.wanted} → kept ${h.to} ${h.kept}`).join('; ')}`);
   ok(JSON.stringify(I.computeAll(B, layered)) === JSON.stringify(I.computeAll(B, plain)), 'indicators on 400 bars are byte-identical with and without the layer');
@@ -83,8 +83,11 @@ console.log('\nthe held key does not move the scanner; the four keys wired on 20
   const sys = clone(SYS);
   sys.candles.close_grace_ms = 500;
   useSys(sys);
-  assert.deepStrictEqual(CFGMOD.load(), CFGMOD.validate(RAW));
-  ok(true, 'close_grace_ms 500 leaves the scanner config identical (finalizeLagSec stays 5 s — FINAL-candle safety)');
+  /* T83 (owner 2026-10-12): close_grace_ms now also closes the WebSocket-tick candle (candles.wsCloseGraceMs, WIRED);
+     the REST door's finalizeLagSec stays HELD at 5 s */
+  const raw500 = clone(RAW); raw500.candles.wsCloseGraceMs = 500;
+  assert.deepStrictEqual(CFGMOD.load(), CFGMOD.validate(raw500));
+  ok(CFGMOD.load().candles.finalizeLagSec === 5 && CFGMOD.load().candles.wsCloseGraceMs === 500, 'close_grace_ms 500 moves only the WebSocket close grace (finalizeLagSec stays 5 s — FINAL-candle safety)');
   const s2 = clone(SYS);
   s2.ema.slope_bars = 5; s2.gates.max_spread_pct = 1; s2.risk.max_open_trades = 2; s2.iv.pctile_too_high = 70;
   useSys(s2);

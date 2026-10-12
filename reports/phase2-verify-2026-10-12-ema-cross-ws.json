@@ -1,0 +1,78 @@
+{
+ "day": "2026-10-12",
+ "tool": "phase2-verify-day --only ema-cross-ws (T83)",
+ "dhanCalls": 0,
+ "ms": 22718,
+ "method": "official 1-min minutes → 4 synthetic exchange-stamped trades each (o :05, extremes :20/:40, c :55, +300 ms receive) → CandleBuilder.wsTick → ema-cross decides at close + grace + 150 ms. Proves the path on a real day; NOT the live WebSocket accuracy (that is the 15:35 reconcile).",
+ "symbols": 213,
+ "rest": {
+  "stockAlerts": 437,
+  "rawAlerts": 345,
+  "latency": {
+   "n": 437,
+   "p50Sec": 26,
+   "p90Sec": 26,
+   "maxSec": 26
+  }
+ },
+ "ws": {
+  "stockAlerts": 437,
+  "rawAlerts": 345,
+  "latency": {
+   "rule": "alert time − 5-min candle close; target ≤ 5 s, limit ≤ 30 s (owner T83)",
+   "stockAlerts": {
+    "n": 437,
+    "p50Sec": 1.65,
+    "p90Sec": 1.65,
+    "maxSec": 1.65
+   },
+   "over30s": 0,
+   "bySource": {
+    "ws": {
+     "n": 437,
+     "p50Sec": 1.65,
+     "p90Sec": 1.65,
+     "maxSec": 1.65
+    },
+    "rest": {
+     "n": 0,
+     "p50Sec": null,
+     "p90Sec": null,
+     "maxSec": null
+    }
+   },
+   "decisions": {
+    "n": 15336,
+    "p50Sec": 1.65,
+    "p90Sec": 1.65,
+    "maxSec": 1.65
+   },
+   "file": "ema-cross-latency-2026-10-12.jsonl"
+  },
+  "bySrc": {
+   "ws": 15336,
+   "rest": 0
+  },
+  "decided": 15336,
+  "waits": {},
+  "repaints": 0,
+  "checked": 437,
+  "examples": []
+ },
+ "sameAlerts": {
+  "identical": true,
+  "onlyRest": [],
+  "onlyWs": [],
+  "n": 782
+ },
+ "poison": {
+  "at": "12:00",
+  "identical": true,
+  "alertsUpToT": 389
+ },
+ "truncation": {
+  "at": "12:00",
+  "identical": true
+ },
+ "verdict": "PASS"
+}

@@ -65,3 +65,94 @@ calculation, (2) recorded replay, (3) live closed-candle execution.
 45. Final report: 1 Candle validation, 2 EMA validation, 3 Closed-candle test, 4 Replay test, 5 Look-ahead test,
     6 Restart test, 7 Edge cases, 8 FINAL STATUS, 9 Blockers, 10 Next step (only if PASS: IV history / backtesting;
     if FAIL: fix first, no profitability testing).
+
+---
+
+## §46-58 — T83 / T84: candles from WebSocket trades, closed at the boundary + grace (S1, 2026-10-12 evening)
+
+Owner order 2026-10-12 ~18:05 (P1). Status: built + tested, NOT committed, NOT live (live after the coordinator's
+restart outside market hours). Paper only; no order code anywhere on these paths.
+
+### Why
+- **T83 latency.** After T77, an ema-cross stock alert was decided only on the EMA scanner's FINAL bar, which needed
+  Dhan's REST 1-minute bars, read in a paced sweep (≈ 1 call / 1.1 s for ~215 symbols). Measured 2026-10-12: alert
+  ≈ 3 min after the candle close, p90 4.6 min. Owner target: ≤ 30 s, aim ≤ 5 s.
+- **T84 option alerts.** alerts-engine priced options from 1-minute SAMPLES (blast-watch record, index chain polls),
+  not from closed candles.
+
+### Rules (unchanged no-repaint rules, new source)
+46. **One candle implementation.** `ema-scanner/candles.js` `CandleBuilder` got a separate WebSocket store
+    (`wsTick`, `wsFinal`, `wsAdvance`, `wsReconcile`, `wsBreak`). REST minutes and 10-s quote samples are untouched and
+    never mixed with it. `ema-scanner/ws-bars.js` is only a router (feed → builder, subscription, files, reconcile calls).
+47. **Bucketing by exchange time.** Each Dhan packet's LTT (seconds; IST-written-as-UTC on some segments, aligned to the
+    receive clock) decides the minute. Bars are anchored at 09:15 like every other scanner bar.
+48. **A packet is a trade only if the day's cumulative volume rose** (index: value or time changed). Its volume = that rise.
+    A packet with unchanged volume (depth / quote update) never sets a price. The first packet after a (re)connect is a
+    baseline only. Volume going down / appearing mid-stream = anomaly → re-baseline and coverage break.
+49. **Close = boundary + `close_grace_ms`** (option-system `candles.close_grace_ms` = 1,500 ms, wired to the scanner key
+    `candles.wsCloseGraceMs`). A minute is SEALED once the clock passes its end + grace. The REST door keeps its own
+    `finalizeLagSec` (5 s, still HELD).
+50. **Late tick.** A trade for a sealed minute is reported as `WS_LATE_TICK` (stocks: `data/ema-scanner/ws-bars/<day>-late-ticks.jsonl`
+    through the light logger; options: same file) and never applied. The first FINAL / NO_TRADE / UNCOVERED answer for a
+    slot is frozen (same object every later ask).
+51. **Coverage.** A slot is answered from the WebSocket only if this id was armed with the feed connected from ≤ slot start
+    to ≥ slot end + grace, and the feed has sent a message after the slot end. Otherwise UNCOVERED → `finalAt(..., { ws })`
+    falls back to the REST door exactly as before (src `rest`). A feed close, or no feed message for `ws.staleMs` (20 s),
+    breaks coverage for every builder.
+52. **Untraded.** A covered slot with no trade = `NO_TRADE` (untraded, no OHLC — never an invented price). A covered
+    minute inside a traded bar counts in `untradedMinutes`. A minute the feed did not cover stays UNKNOWN.
+53. **EMA history** for a WebSocket-decided bar = earlier days' REST bars + every earlier slot of the day, each FINAL from
+    the WebSocket or (where uncovered) FINAL from the REST door; anything else → WAIT `HISTORY NOT FINAL`. Resolved slots
+    are cached append-only, so a decision uses exactly the bars the previous decision used.
+54. **Decision time.** ema-cross decides each 5-min bucket on a timer at close + grace + 150 ms (and still on every 3-s
+    tick). The bucket's own sampled display candle closing after that decision is counted (`provisionalAfterFinal`), not
+    logged as LATE_TICK; a sample that arrives after the decision still is a LATE_TICK.
+55. **Latency.** Every stock alert carries `src` (`ws` / `rest`) and `latencyMs` = emission time − candle close. One row per
+    alert + a `DAY_SUMMARY` row → `data/orb-scanner/ema-cross-latency-<day>.jsonl` (ema-cross's dir); `/api/orb-scanner/ema-cross`
+    → `latency { stockAlerts {n, p50Sec, p90Sec, maxSec}, over30s, bySource, decisions }`.
+56. **Reconcile (15:35).** Stocks: every WebSocket-decided 5-min bar vs the scanner's own REST minutes (already read by its
+    sweep — no new call). Tolerance one tick (0.05) on o/h/l/c, 2 % on volume (§34). Every mismatching bar →
+    `ema-cross-reconcile-<day>.jsonl`; an alert on it keeps everything and gets `reconcile {status, fields, ws, official}`.
+    Bars after the last official minute (equity REST ends 15:14) = UNVERIFIABLE. Ladder contracts: reconciled from the rows
+    ema-cross's evening cache lanes already read (15:40+). Index options: one governed REST read each after 15:35 (126).
+57. **Options (T84).** One builder per contract: ema-cross's stock ladder (ATM ±3, ≈ 2,984) + NIFTY / BANKNIFTY / SENSEX
+    ATM ± `universe.index_strikes_each_side` (10 → 126, fixed for the day from the price before the open). FINAL 1-min
+    and 5-min answers each minute + grace; FINAL 1-min bars → `data/ema-scanner/ws-bars/<day>-1m.jsonl.gz`. alerts-engine
+    prices a covered contract on its last FINAL 1-min close and lays the FINAL closes over the minute record (untraded
+    minute = NaN; uncovered minute keeps the record). Volume / OI arrays stay the record's.
+58. **Subscription budget.** option-config `wsEstimate` now counts the index ladder: 3,840 + 126 = **3,966 = 79.3 %** of
+    5,000 (limit 90 % = 4,500); `universe.index_strikes_each_side` is now a WS key. At run time ws-bars never takes the
+    live feed above 90 % of 5,000 (underlyings first, then the stock ladder, then index options) and refuses the index
+    options whenever `wsEstimate` is over its line; refusals are counted in `/api/ema-scanner` `health.ws.subscription`.
+
+### Evidence (test/ws-candles.test.js, 70 assertions, synthetic — no WebSocket trades were ever stored)
+| Check | Result |
+|---|---|
+| boundary + grace | 09:20:01.499 WAIT, 09:20:01.500 FINAL; a 09:19:59 trade arriving 09:20:01.2 counts |
+| late tick | arriving 09:20:01.6 → WS_LATE_TICK, not applied; answer frozen (same object) |
+| poison / truncation | builder: 21 bars to 11:00 identical; ema-cross: alerts to 11:30 identical |
+| latency | stock alert 1.65 s after the close (p50 = p90 = 1.65 s), src ws, 39/39 buckets on WS bars |
+| untraded | covered slot with no trade → NO_TRADE (no OHLC); uncovered minute stays unknown |
+| reconcile | 39 bars → 38 match, 1 mismatch (c, h) flagged on 2 alerts; alert otherwise byte-identical |
+| budget | live feed capped at 4,500; index options refused when wsEstimate is over |
+| replay | synthetic recording replayed 3× identical and equal to live |
+
+**Real recorded day (2026-10-12, 213 stocks, 0 broker calls)** — `node tools/phase2-verify-day.js --day 2026-10-12 --only ema-cross-ws`
+→ `reports/phase2-verify-2026-10-12-ema-cross-ws.json`. No trade ticks were ever stored, so each official minute is turned
+into four exchange-stamped trades (o :05, extremes :20 / :40, c :55, received +300 ms) and fed through the production
+`wsTick` → `finalAt({ ws })` → ema-cross boundary decision. Result: 15,336 bucket decisions, all from WebSocket bars;
+**782 alerts (437 stock + 345 raw) identical to the REST-FINAL replay**, 0 repaints against the official candles,
+poison and truncation at 12:00 identical (389 alerts), stock-alert latency p50 = p90 = 1.65 s (the REST-FINAL replay with
+an assumed 20-s read delay: 26 s; measured live on 10-12: ≈ 3 min, p90 4.6 min). Verdict PASS. This proves the path on a
+real day; it does not measure the live feed's accuracy (the ticks reproduce the official minutes by construction).
+
+**Resource estimate** (synthetic full session, 3,110 option builders, 40 % of minutes traded, 3 trades each): + 89 MB heap
+at 15:30, option minute job p50 2.3 ms / max 16 ms, `wsTick` 0.23 µs; 213-stock boundary decision 53 ms. Estimated.
+
+### Not measured yet (Unknown until the first live session)
+- Real exchange→bot delay vs the 1.5 s grace: if `WS_LATE_TICK` counts are high, raise `candles.close_grace_ms`
+  through the config API (it only moves the WebSocket close; the REST door stays 5 s).
+- Real WS-vs-official mismatch rate (the 15:35 reconcile will measure it per bar).
+- Raw ticks are still not persisted (only FINAL option 1-min bars are), so a live = replay check on real ticks needs a
+  tick recorder (not built tonight: ≈ 40 MB/day for the underlyings alone, estimated).
+- S2 follow-up: the option-system page's WebSocket preview formula should add `breakdown.indexStrikesOnWs` (126).

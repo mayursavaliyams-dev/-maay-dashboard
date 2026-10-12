@@ -394,7 +394,11 @@ console.log('\nrollback');
     /* T77 (2026-10-12): ema-cross decides its stock crosses on the scanner's FINAL bars — it READS the scanner's
        finalize lag (config) and its peek() door (candles.finalAt on the scanner's own builders); never registers.
        Without the scanner, ema-cross fails closed (WAIT "NO FINAL SOURCE", no stock alert). Its tests drive the same door. */
-    'ema-cross.js': 2, [path.join('test', 'ema-cross.test.js')]: 1, [path.join('test', 'ema-cross-final.test.js')]: 2 };
+    'ema-cross.js': 4, [path.join('test', 'ema-cross.test.js')]: 1, [path.join('test', 'ema-cross-final.test.js')]: 2,
+    /* T83/T84 (2026-10-12): ema-cross also READS the WebSocket close grace (config) and hands its stock ladder contracts to the
+       scanner's ws-bars router (peek: registerOptions / reconcileKey — candle building stays in candles.js); alerts-engine READS
+       the FINAL 1-min option closes through ws-bars peek(). Neither registers a scanner. */
+    'alerts-engine.js': 1, [path.join('test', 'ws-candles.test.js')]: 3 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

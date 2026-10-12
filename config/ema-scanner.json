@@ -26,6 +26,8 @@
     "finalizeLagSec": 5,
     "maxBars1mPerSymbol": 2250,
     "maxBarsPerTf": 400,
+    "wsCloseGraceMs": 1500,
+    "_wsCloseGraceMs": "T83 (owner 2026-10-12): a candle built from WebSocket trades closes at its end + this many ms (option-system candles.close_grace_ms wins). A trade for a closed minute arriving later is a LATE_TICK (logged, never applied). The REST door keeps finalizeLagSec.",
     "_finalizeLagSec": "A bar ending at 09:18:00 is treated as closed from 09:18:05. The REST 1-min bar for 09:17 can still be revised in the first seconds after the minute ends.",
     "_maxBars1mPerSymbol": "About 6 equity sessions of 1-min bars (6 x 360 + margin). Older WHOLE days are folded into their 3/5/15 bars and the 1-min bars dropped.",
     "_maxBarsPerTf": "Closed 3/5/15-min bars kept per symbol after their 1-min bars are gone. Must be >= warmup.minBars; 400 leaves room for EMA50 and a day of margin."
@@ -200,6 +202,17 @@
     "_boardSec": "The all-stocks board (EMA side on every timeframe + ATM CE/PE for every symbol) is rebuilt this often: no candle calls, one NSE_FNO quote call for all ATM legs.",
     "_hybrid": "Fix round 1 (docs/199): EVERY symbol is decided at EVERY bar close on FINAL candles — no near-cross subset, no per-bar cap. Quotes build the forming minute for display only; a bar is decided only when all its minutes are Dhan REST minutes. One exact read per symbol serves all three timeframes. nearCrossAtr is used only by the option-premium chart crosses (optionChart), which keep their own budget.",
     "_sweep": "Rate math (fix round 1): Dhan's data lane allows one call per 1.1 s for the whole account (dhan-history DATA_GAP_MS, measured 2026-09-25) = 54.5 calls/min. 215 symbols x 1 read = 215 calls per pass = 237 s alone on the lane. Reading every symbol at every 3-minute close (71.7 calls/min) does not fit, so the scanner sweeps continuously, oldest-read first, ONE read per symbol per pass shared by the 3/5/15-minute bars; each bar is decided at that symbol's first read after it closed (typically 0-4 min after the close; later when other modules share the lane: when ordinary callers are queued the sweep leaves every other lane slot to them). A decision made after the cross bar is no longer the newest closed bar is stored with barsSinceCross > 0 and late: true."
+  },
+  "ws": {
+    "enabled": true,
+    "indexOptions": ["NIFTY", "BANKNIFTY", "SENSEX"],
+    "indexStrikesEachSide": 10,
+    "budgetPct": 90,
+    "perConnection": 5000,
+    "staleMs": 20000,
+    "wantEverySec": 60,
+    "writeBars": true,
+    "_note": "T83/T84 (docs/198 §46-58): ema-scanner/ws-bars.js routes Dhan WebSocket trades into the scanner's CandleBuilders (stocks, indices) and into one builder per option contract (ema-cross's stock ladder ATM ±3 + these indices' ATM ± indexStrikesEachSide, option-system universe.index_strikes_each_side wins). No REST call. A subscription that would take the feed above budgetPct of perConnection is refused and reported. staleMs: no feed message for this long during the session = coverage broken (the REST door decides those bars). writeBars: FINAL option 1-min bars go to data/ema-scanner/ws-bars/<day>-1m.jsonl.gz (lock holder only)."
   },
   "optionChart": {
     "enabled": true,
