@@ -5,7 +5,7 @@
   "timeoutMs": 15000,
   "polling": {
     "market": { "from": "09:15", "to": "15:30", "tradingDaysOnly": true },
-    "marketMin": { "S1": 5, "S2": 5, "S3": 10, "S4": 10, "S5": 10, "S6": 10 },
+    "marketMin": { "S1": 5, "S2": 5, "S3": 10, "S4": 10, "S5": 10 },
     "afterHoursMin": 15,
     "tickSec": 30
   },
@@ -73,11 +73,9 @@
     ]
   },
   "telegram": {
-    "label": "S6 Telegram (public channels of recognised media, owner's own credentials)",
-    "enabled": false,
-    "keyEnv": ["TELEGRAM_API_ID", "TELEGRAM_API_HASH"],
-    "channels": [],
-    "na": "Telegram n/a - reading channels with the owner's own credentials needs an MTProto client library that is not installed; no credentials are read. (fast-news.js separately reads the owner's own public channel list via t.me/s pages - unchanged)"
+    "label": "S6 Telegram",
+    "removed": true,
+    "reason": "REMOVED by owner - Telegram is out of the whole program (2026-09-14, re-confirmed A16 2026-10-12). No reader, no credentials, never polled; fast-news.js's public-channel reader is removed too."
   },
   "tiers": {
     "tier1Domains": ["moneycontrol.com", "economictimes.indiatimes.com", "economictimes.com", "business-standard.com", "livemint.com", "reuters.com", "cnbctv18.com"],

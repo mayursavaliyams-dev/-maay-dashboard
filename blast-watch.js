@@ -23,7 +23,7 @@
  *   2. WATCH   a contract whose premium at least doubled in the last 15 minutes is listed with a 1–10
  *              score, + / − and CALL / PUT / WAIT (owner's rule). THE SCORE IS A RULE (SCORE_RULE), NOT A
  *              BACKTEST — the recorded minutes are what will test it after an expiry or two.
- *   3. ALERT   Telegram once per contract and day: score 7+ ("blast"), and 3x / 5x of its first price
+ *   3. ALERT   once per contract and day (page; Telegram removed by owner): score 7+ ("blast"), and 3x / 5x of its first price
  *              ("book it" reminder — measured: 64 % of stock options are worth nothing at expiry).
  */
 const fs = require('fs');

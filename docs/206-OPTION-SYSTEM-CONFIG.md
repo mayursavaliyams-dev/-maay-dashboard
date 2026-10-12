@@ -22,6 +22,7 @@ timeframes divide the 375-min session and `fast < main < confirm`, EMA `fast < s
 ordered, `max_spread ≤ illiquid_spread`, score weights **sum to `raw_max`**, exception/trade/opposite scores ≤ raw_max,
 partial book < target, trades/day ≥ open trades, walk-forward fits the backtest, feed budget ≤ 5,000 × connections.
 `alerts.telegram` accepts only `false` (Telegram removed 2026-09-14).
+**Removed by owner** (re-confirmed A16 2026-10-12): `alerts.telegram` is no longer mapped onto config/alerts.json (it is a "held" key; the channels.telegram* keys are gone).
 
 **API** (server.js, guarded block right after the alerts-engine mount, before `app.listen`):
 - `GET /api/option-system` — values, each key's kind/range/label/help, resolution, consumers + status; counts.

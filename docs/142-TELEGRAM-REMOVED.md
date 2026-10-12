@@ -1,5 +1,7 @@
 # 142 — Telegram removed from the program
 
+> **2026-10-12 (A16, re-confirmed by owner):** the leftovers are gone too — telegram-notify.js refuses every send, fast-news.js's public-channel reader is removed (POST /api/fast-news/channels → 410 TELEGRAM_REMOVED), config telegram keys dropped / marked removed, buzz S6 lane REMOVED; `test/telegram-removed.test.js` guards it.
+
 2026-09-14. The operator asked for Telegram to be taken out of the program
 entirely, because it was never configured.
 

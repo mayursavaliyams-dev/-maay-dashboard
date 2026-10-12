@@ -26,7 +26,7 @@
  *   S3 YouTube — Data API key only (uploads playlists, 1 quota unit each), else "YouTube n/a"
  *   S4 Google News RSS — rotated: queriesPerPoll symbols per poll, symbols with fresh talk first
  *   S5 smaller business portals' RSS (+ Hindu BusinessLine rows REUSED from data/news-panel/, never refetched)
- *   S6 Telegram — n/a (needs the owner's credentials + an MTProto library that is not installed)
+ *   S6 Telegram — REMOVED by the owner (2026-09-14, re-confirmed A16 2026-10-12): never polled, status REMOVED
  *   Google Trends — n/a (no official API; never scraped)
  *
  * PRIVACY: a stored post is { id, public author handle / outlet, time, snippet ≤ 200 chars, link } plus the
@@ -63,6 +63,8 @@ function loadConfig(file = CONFIG_FILE) {
   const need = ['polling', 'x', 'reddit', 'youtube', 'googleNews', 'googleTrends', 'portals', 'telegram', 'tiers', 'detection', 'promo', 'reliability', 'strength', 'preMove', 'retentionDays', 'snippetMax'];
   const miss = need.filter((k) => c[k] === undefined);
   if (miss.length) throw new Error(`config/buzz-sources.json: missing ${miss.join(', ')}`);
+  /* Telegram was removed by the owner (2026-09-14, A16 2026-10-12): the lane entry may only be the removed marker */
+  if (!c.telegram || c.telegram.removed !== true || c.telegram.enabled === true) throw new Error('config/buzz-sources.json: telegram must stay { "removed": true } — TELEGRAM_REMOVED (owner removed Telegram 2026-09-14, re-confirmed A16 2026-10-12)');
   const dn = ['windowMin', 'minIndependent', 'velocityX', 'velocityMinMentions', 'velocityMinIndependent', 'baselineDays', 'minBaselineDays', 'baselineFloorPerHour', 'publicLookbackH', 'corroborateTiers', 'expireH', 'maxSymbolsPerPost', 'buzzWords', 'ambiguousWords', 'resultsRegex', 'clarificationRegex', 'denyWords', 'confirmWords'];
   const dm = dn.filter((k) => c.detection[k] === undefined);
   if (dm.length) throw new Error(`config/buzz-sources.json: detection missing ${dm.join(', ')}`);
@@ -465,7 +467,7 @@ function create(deps = {}) {
       { key: 'gnews', s: 'S4', label: cfg.googleNews.label, on: !!cfg.googleNews.enabled, na: cfg.googleNews.enabled ? null : 'Google News disabled in config' },
       { key: 'trends', s: 'S4', label: cfg.googleTrends.label, on: false, na: cfg.googleTrends.na },
       { key: 'portals', s: 'S5', label: cfg.portals.label, on: !!cfg.portals.enabled, na: cfg.portals.enabled ? null : 'portals disabled in config' },
-      { key: 'telegram', s: 'S6', label: cfg.telegram.label, on: false, na: cfg.telegram.na },
+      { key: 'telegram', s: 'S6', label: cfg.telegram.label, on: false, removed: true, na: cfg.telegram.reason || 'REMOVED by owner' },
     ];
   }
   const everyMin = (s, t) => (inMarket(t) ? cfg.polling.marketMin[s.s] : cfg.polling.afterHoursMin);
@@ -707,8 +709,8 @@ function create(deps = {}) {
   function sourcesView(t = now()) {
     return sourceDefs().map((d) => {
       const st = state.src[d.key] || null;
-      return { key: d.key, s: d.s, label: d.label, on: d.on, na: d.on ? null : d.na, everyMin: d.on ? everyMin(d, t) : null,
-        status: !d.on ? 'N/A' : st ? (st.backoffUntil && t < st.backoffUntil ? 'BACKOFF' : st.status) : 'WAITING', lastRunAt: st ? st.lastRunAt : null, lastOkAt: st ? st.lastOkAt : null, newPosts: st ? st.newPosts : null,
+      return { key: d.key, s: d.s, label: d.label, on: d.on, ...(d.removed ? { removed: true } : {}), na: d.on ? null : d.na, everyMin: d.on ? everyMin(d, t) : null,
+        status: d.removed ? 'REMOVED' : !d.on ? 'N/A' : st ? (st.backoffUntil && t < st.backoffUntil ? 'BACKOFF' : st.status) : 'WAITING', lastRunAt: st ? st.lastRunAt : null, lastOkAt: st ? st.lastOkAt : null, newPosts: st ? st.newPosts : null,
         requests: st ? st.requests : 0, blockedRuns: st ? st.blockedRuns : 0, backoffUntil: st && st.backoffUntil ? st.backoffUntil : null, error: st ? st.lastError : null, lastQueried: st && st.lastQueried ? st.lastQueried : undefined,
         nextAt: d.on && st && st.lastRunAt ? Math.max(st.lastRunAt + everyMin(d, t) * 60e3, st.backoffUntil || 0) : null };
     });
@@ -717,7 +719,7 @@ function create(deps = {}) {
     return { buzz: `BUZZ only if (a) no NSE filing / tier-1 newspaper (${cfg.tiers.tier1Domains.join(', ')}) has the same stock + event type in the last ${D.publicLookbackH} h AND (b) ≥ ${D.minIndependent} independent sources in ${D.windowMin} min OR mention velocity ≥ ${D.velocityX}× the stored ${D.baselineDays}-day baseline (≥ ${D.velocityMinMentions} mentions from ≥ ${D.velocityMinIndependent} sources). Independence = unique handles / domains; reposts (same text) = 1.`,
       states: `BUZZ → CORROBORATING (≥ ${D.corroborateTiers} independent tiers: social, web, portal) → CONFIRMED (exchange filing, company release, tier-1 newspaper) / DENIED (News / Rumour Verification filing) / EXPIRED (${D.expireH} h).`,
       strength: 'strength 1-10 = independent sources (1 each, ≤ 4) + velocity (log2 of the ratio, ≤ 3) + 1 for ≥ 2 tiers + reliability (≤ 2, badged sources only). Never followers.',
-      cadence: `market hours: S1-S2 every ${cfg.polling.marketMin.S1} min, S3-S6 every ${cfg.polling.marketMin.S3} min; after hours every ${cfg.polling.afterHoursMin} min. Google News: ${cfg.googleNews.queriesPerPoll} symbols per poll (fresh talk first, then a round robin over the F&O list).` };
+      cadence: `market hours: S1-S2 every ${cfg.polling.marketMin.S1} min, S3-S5 every ${cfg.polling.marketMin.S3} min (S6 Telegram removed by owner); after hours every ${cfg.polling.afterHoursMin} min. Google News: ${cfg.googleNews.queriesPerPoll} symbols per poll (fresh talk first, then a round robin over the F&O list).` };
   }
   function setMute(key, muted) {
     load(); if (!key || typeof key !== 'string' || key.length > 200) return { ok: false, error: 'key required' };

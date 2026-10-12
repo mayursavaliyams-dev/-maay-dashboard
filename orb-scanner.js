@@ -529,17 +529,18 @@ module.exports = function mountOrbScanner(app, deps) {
       }
     }));
   }
-  /* the signal goes out the moment it is decided (Telegram when it is on); option and news follow on the page */
+  /* the signal is shown the moment it is decided; option and news follow on the page. Telegram was REMOVED by the owner
+     (2026-09-14, A16 2026-10-12): telegram-notify refuses every send, so sentAt stays unset unless an injected notifier queued it */
   let _tg = null;
   function orbNotify(text) {
-    try { if (deps.notifyOrb === false) return false; if (!_tg) _tg = deps.notifyOrb || ((t) => require('./telegram-notify').shared().send(t, {})); _tg(text); return true; } catch (_) { return false; }
+    try { if (deps.notifyOrb === false) return false; if (!_tg) _tg = deps.notifyOrb || ((t) => require('./telegram-notify').shared().send(t, {})); const r = _tg(text); return !(r && r.queued === false); } catch (_) { return false; }
   }
   function sendOrb(sig) {
     try {
       if (deps.notifyOrb === false) return;
       if (!_tg) _tg = deps.notifyOrb || ((t) => require('./telegram-notify').shared().send(t, {}));
-      _tg(`ORB ${sig.side === 'CE' ? 'CALL BUY ▲' : 'PUT BUY ▼'} — ${sig.symbol} ${sig.time}\nspot ${sig.spot} · ORB ${sig.orbHigh}/${sig.orbLow} · SL ${sig.sl} · target ${sig.target} · vol ×${sig.volRatio}\nlag ${sig.lagSec ?? '—'} s after the candle close · option & news follow on the page\nAlert only — no order.`);
-      sig.sentAt = Date.now();
+      const r = _tg(`ORB ${sig.side === 'CE' ? 'CALL BUY ▲' : 'PUT BUY ▼'} — ${sig.symbol} ${sig.time}\nspot ${sig.spot} · ORB ${sig.orbHigh}/${sig.orbLow} · SL ${sig.sl} · target ${sig.target} · vol ×${sig.volRatio}\nlag ${sig.lagSec ?? '—'} s after the candle close · option & news follow on the page\nAlert only — no order.`);
+      if (!(r && r.queued === false)) sig.sentAt = Date.now();
     } catch (_) {}
   }
   /* paper outcome of each signal on later candles: SL / target / 15:15 */
@@ -1131,7 +1132,7 @@ module.exports = function mountOrbScanner(app, deps) {
 
   console.log('[orb-scanner] mounted');
   /* ── 2026-09-29: Option ORB (1260 contracts), ORB + EMA 9/21/50/200 + Supertrend "2X"
-     strategy, Telegram (opt-in) and the live-data health watch. Each is its own module;
+     strategy and the live-data health watch (Telegram removed by owner 2026-09-14; notify is refused). Each is its own module;
      a failure here never stops the stock ORB above. ── */
   let OO = null, OST = null, HL = null, TG = null, EX = null, XE = null, BT = null, NSP = null, OFX = null, DP = null;
   try {
@@ -1174,11 +1175,11 @@ module.exports = function mountOrbScanner(app, deps) {
       try { require('./bt-big-multiplier').mount(app); }
       catch (e) { console.error('[orb-scanner] big-multiplier mount failed:', e.message); }
       /* 2026-10-03: AmiBroker signals into the bot — beside the bot's own EMA state, 1–10 score, CALL/PUT/WAIT,
-         Telegram alert at 8+. Read only, alert only. Mounted before the Data Panel, which reports its freshness. */
+         page alert at 8+ (Telegram removed by owner). Read only, alert only. Mounted before the Data Panel, which reports its freshness. */
       let AF = null;
       try { AF = require('./ami-feed')(app, { EX, notify, noTimer: deps.noTimer }); }
       catch (e) { console.error('[orb-scanner] ami-feed mount failed:', e.message); }
-      /* 2026-10-03: Blast Watch — the 2940 contracts minute by minute: premium ×2 in 15 min scored 1–10, Telegram at 7+
+      /* 2026-10-03: Blast Watch — the 2940 contracts minute by minute: premium ×2 in 15 min scored 1–10, page alert at 7+ (Telegram removed by owner)
          and at 3x / 5x of the day's first price; every minute recorded to learn the hour of the big moves. Alert only. */
       try { require('./blast-watch')(app, { EX, notify, dir: path.join(dir, '..', 'blast-watch'), noTimer: deps.noTimer }); }
       catch (e) { console.error('[orb-scanner] blast-watch mount failed:', e.message); }
@@ -1191,13 +1192,12 @@ module.exports = function mountOrbScanner(app, deps) {
       try {
         const OF = require('./origin-feeds').create({ dir: path.join(dir, '..', 'origin-news') }); OFX = OF;
         const foSyms = () => { try { const s = require('./nse-sources').foSymbols(); if (s.length) return s; } catch (_) {} try { const W = JSON.parse(fs.readFileSync(path.join(__dirname, 'config', 'ema-cross-watchlist.json'), 'utf8')); return [...new Set(W.lists.flatMap((l) => l.stocks.map((x) => x.symbol)))]; } catch (_) { return []; } };
-        /* 2026-10-02 (owner: "a lot of news reaches us first"): his public Telegram channels (t.me/s, no login)
-           and items he pastes from WhatsApp / broker app / TV, measured against when the bot got the same news */
+        /* 2026-10-02 (owner: "a lot of news reaches us first"): items he pastes from WhatsApp / broker app / TV, measured against when the bot got the same news */
         const FN = require('./fast-news'), FNI = FN.create({ dir: path.join(dir, '..', 'fast-news'), foSymbols: foSyms });
         NSP = require('./news-speed').mount(app, { origin: OF, fast: FNI, dataDir: path.join(dir, '..'), foSymbols: foSyms, isLoopback, isLocalNet: FN.isLocalNet, noTimer: deps.noTimer });
         /* 2026-10-03 (owner: "make a separate news panel; a lot of news does not update"): every source on its own
            clock, 24×7 — NSE filings RSS 60 s (the 20-row API logger missed 45% of 03-10's filings), SEBI / RBI /
-           deals (were read only hourly 08–17), 12 live media feeds (Moneycontrol's was dead since 2024), your Telegram */
+           deals (were read only hourly 08–17), 12 live media feeds (Moneycontrol's was dead since 2024), your pasted items (Telegram removed by owner) */
         try { require('./news-panel')(app, { fast: FNI, origin: OF, foSymbols: foSyms, dir: path.join(dir, '..', 'news-panel'), noTimer: deps.noTimer }); }
         catch (e) { console.error('[orb-scanner] news-panel mount failed:', e.message); }
       } catch (e) { console.error('[orb-scanner] news-speed mount failed:', e.message); }
@@ -1221,7 +1221,7 @@ module.exports = function mountOrbScanner(app, deps) {
     const UF = (() => { try { const f = require('./upstox-tick-feed').peek(); return f ? f.status() : null; } catch (_) { return null; } })();
     const LN = (() => { try { return require('./dhan-rate').stats(); } catch (_) { return null; } })();
     const FP = (() => { try { const f = require('./fivepaisa').peek(); return f ? f.status() : { enabled: require('./fivepaisa').configured().ok, missing: require('./fivepaisa').configured().missing }; } catch (_) { return null; } })();
-    res.json({ ok: true, telegram: TG ? TG.status() : { enabled: false }, health: HL ? HL.H : null, feed: F, upstoxFeed: UF, fivepaisa: FP, dhanLanes: LN, optionOrb: !!OO, strategy: !!OST, emaCross: !!EX, emaX: XE ? { store: XE.store.kind, watched: XE.S.watched.size } : false, btst: BT ? { scans: BT.S.scans, at: BT.S.at, pickAt: BT.S.pickAt, counts: BT.S.counts } : false, newsSpeed: !!NSP, globalMarket: !!GM });
+    res.json({ ok: true, telegram: TG ? TG.status() : require('./telegram-notify').shared().status(), health: HL ? HL.H : null, feed: F, upstoxFeed: UF, fivepaisa: FP, dhanLanes: LN, optionOrb: !!OO, strategy: !!OST, emaCross: !!EX, emaX: XE ? { store: XE.store.kind, watched: XE.S.watched.size } : false, btst: BT ? { scans: BT.S.scans, at: BT.S.at, pickAt: BT.S.pickAt, counts: BT.S.counts } : false, newsSpeed: !!NSP, globalMarket: !!GM });
   });
   return { tick, replay, S, optionOrb: OO, strategy: OST, emaCross: EX, emaX: XE, btst: BT, globalMarket: GM };
 };

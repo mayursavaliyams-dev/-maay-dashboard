@@ -349,8 +349,8 @@ function defaultConfig() {
     /* daily P2 trade-alert cap (see P2_TRADE_RULES): 0 = no cap; after p2TradePerDay delivered, only score ≥ p2OverflowMinScore */
     cap: { p2TradePerDay: 0, p2OverflowMinScore: 9 },
     publicBaseUrl: 'http://localhost:3000',
-    channels: { telegram: false, inbox: true, toast: true, sound: true, telegramDigest: false,   // telegram: owner value false (option-system alerts.telegram)
-    telegramPriorities: ['P1', 'P2', 'P3', 'P5'] },
+    /* Telegram REMOVED by the owner (2026-09-14, A16 2026-10-12): no telegram / telegramDigest / telegramPriorities keys */
+    channels: { inbox: true, toast: true, sound: true },
     prob: { minN: 30, minClusters: 5, potentialProb: 0.10, indexFrom: '2026-09-15' },
     inputs: { emaCardsDir: null },   // rule 6's source folder, relative to the repo — set in config/alerts.json
     schedule: { digestAt: '09:00', summaryAt: '15:45' },        // live evaluation is 09:15–15:30 (fixed: the session)
@@ -385,9 +385,10 @@ function validateConfig(input) {
   }
   if (input.publicBaseUrl !== undefined) { if (typeof input.publicBaseUrl === 'string' && /^https?:\/\/[^\s]+$/.test(input.publicBaseUrl)) out.publicBaseUrl = input.publicBaseUrl.replace(/\/+$/, ''); else errors.push('publicBaseUrl must be an http(s) URL'); }
   if (input.channels && typeof input.channels === 'object') {
-    for (const k of Object.keys(d.channels)) if (k !== 'telegramPriorities') set(out.channels, k, bool(input.channels[k], `channels.${k}`));
-    const tp = input.channels.telegramPriorities;
-    if (tp !== undefined) { if (Array.isArray(tp) && tp.every((x) => /^P[1-5]$/.test(x))) out.channels.telegramPriorities = [...new Set(tp)].sort(); else errors.push('channels.telegramPriorities must be a list of P1…P5'); }
+    for (const k of Object.keys(d.channels)) set(out.channels, k, bool(input.channels[k], `channels.${k}`));
+    /* Telegram REMOVED (owner 2026-09-14, A16 2026-10-12): an old file's telegram:false / telegramDigest:false /
+       telegramPriorities are accepted and dropped; switching it on is refused */
+    for (const k of ['telegram', 'telegramDigest']) if (input.channels[k] !== undefined && input.channels[k] !== false) errors.push(`channels.${k}: TELEGRAM_REMOVED — owner removed Telegram 2026-09-14 (re-confirmed A16 2026-10-12); only false (or no key) is accepted`);
   }
   if (input.prob && typeof input.prob === 'object') {
     /* the floor on n is the honesty rule itself: it may be raised, never lowered below 30 */
@@ -469,8 +470,6 @@ const OS_ALERTS = Object.freeze([
   ['alerts.quiet_mode_p1_only', 'quiet', (s) => s.alerts.quiet_mode_p1_only],
   ['alerts.lottery_muted', 'muteLottery', (s) => s.alerts.lottery_muted],
   ['alerts.sound', 'channels.sound', (s) => s.alerts.sound],
-  ['alerts.telegram', 'channels.telegram', (s) => s.alerts.telegram],
-  ['alerts.telegram', 'channels.telegramDigest', (s) => s.alerts.telegram],
   ['alerts.predigest_time', 'schedule.digestAt', (s) => s.alerts.predigest_time],
   ['alerts.summary_time', 'schedule.summaryAt', (s) => s.alerts.summary_time],
   ['alerts.stale_after_min', 'rules.dataHealth.staleMin', (s) => s.alerts.stale_after_min],
@@ -501,6 +500,7 @@ const OS_ALERTS = Object.freeze([
 const OS_ALERTS_HELD = Object.freeze([
   ['multiplier.base', 'milestone base', 'the milestone rule always measures from the option\'s lowest price today — "day_low" is the only value option-system accepts'],
   ['multiplier.lottery_min_x', 'lottery rule (25X)', 'the measured probability table holds P(≥2X), P(≥5X) and P(≥25X) only (alerts-prob.js): another multiple needs the table rebuilt for it'],
+  ['alerts.telegram', 'Telegram (REMOVED)', 'REMOVED by owner 2026-09-14 (re-confirmed A16 2026-10-12): option-system accepts only false; there is no Telegram channel in this engine'],
 ]);
 const getDotted = (o, p) => p.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
 const setDotted = (o, p, v) => { const ks = p.split('.'); let x = o; for (let i = 0; i < ks.length - 1; i++) x = x[ks[i]]; x[ks[ks.length - 1]] = v; };
@@ -616,7 +616,7 @@ class AlertsEngine {
    * @param {string}   [deps.dir]         data/alerts-engine
    * @param {string}   [deps.configFile]  config/alerts.json
    * @param {object}   [deps.dirs]        { optCandles, blastMin, emaCards, newsPanel, boardMeetings, ledgers[] }
-   * @param {object}   [deps.telegram]    { send(text,{key}) , status() } — telegram-notify.shared()
+   * (deps.telegram is ignored: Telegram was REMOVED by the owner 2026-09-14, A16 2026-10-12 — nothing here sends to it)
    * @param {object}   [deps.inbox]       an alerts.js Alerts instance
    * @param {Function} [deps.banList] [deps.oiUnderlyings] [deps.foSymbols] [deps.lotOf]
    * @param {object}   [deps.probTable]   a built table (tests); otherwise read/built under dir
@@ -803,7 +803,7 @@ class AlertsEngine {
     return { ok: true, config: this.cfg, configFile: path.relative(__dirname, this.configFile), configError: this._configError || null,
       ruleCount: RULES.length, optionSystem: { applied: this._osApplied || [], held: OS_ALERTS_HELD.map(([key, target, note]) => ({ key, target, note })) },
       defaults: defaultConfig(), rules: RULES.map((r) => ({ ...r, spec8: spec8Of(r.id), on: !!(this.cfg.rules[r.id] && this.cfg.rules[r.id].on), infoOnly: !!(this.cfg.rules[r.id] && this.cfg.rules[r.id].infoOnly), sound: SOUND[r.p] })),
-      inputs: this.inputs, telegram: this._tg() ? safe(() => this._tg().status(), { enabled: false }) : { enabled: false, note: 'telegram-notify not loaded' } };
+      inputs: this.inputs, telegram: { enabled: false, removed: true, state: 'REMOVED', reason: 'owner removed Telegram 2026-09-14 (re-confirmed A16 2026-10-12)' } };
   }
 
   /* ── per-day state (restored from today's log after a restart, so a restart does not re-alert) ── */
@@ -836,7 +836,6 @@ class AlertsEngine {
   }
 
   /* ── delivery ───────────────────────────────────────────────────────────────────────── */
-  _tg() { if (this.deps.telegram !== undefined) return this.deps.telegram; try { return require('./telegram-notify').shared(); } catch (_) { return null; } }
   _inbox() { if (this.deps.inbox !== undefined) return this.deps.inbox; if (!this._inboxObj) { try { const { Alerts } = require('./alerts.js'); this._inboxObj = new Alerts(); } catch (_) { this._inboxObj = null; } } return this._inboxObj; }
   subscribe(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
 
@@ -900,7 +899,6 @@ class AlertsEngine {
     else {
       if (ch.sound && !om.sound) { a.sound = 'none'; a.soundMuted = true; a.soundMutedBy = 'owner'; }
       else if (!ch.sound) a.sound = 'none';
-      if (ch.telegram && (ch.telegramPriorities || []).includes(priority)) { const tg = this._tg(); if (tg && typeof tg.send === 'function') { const r = safe(() => tg.send(a.text, { key: 'ae:' + dedupeKey + ':' + level }), { queued: false, reason: 'telegram error' }); deliver.push({ ch: 'telegram', ok: !!(r && r.queued), why: r && r.reason ? r.reason : null }); } }
       if (ch.inbox) { const ib = this._inbox(); if (ib && typeof ib.send === 'function') { Promise.resolve(ib.send({ id: 'ae:' + a.id, title: a.text.split('\n')[0], body: a.text, kind: 'alerts-engine', soundMuted: a.soundMuted })).catch(() => {}); deliver.push({ ch: 'inbox', ok: true }); } }
       if (ch.toast) deliver.push({ ch: 'toast', ok: true });
     }
@@ -1985,7 +1983,6 @@ class AlertsEngine {
       w ? `Prob window: INDEX ${dMon(w.INDEX.from)}–${dMon(w.INDEX.to)} (${w.INDEX.sessions} sessions) · STOCK ${dMon(w.STOCK.from)}–${dMon(w.STOCK.to)} (${w.STOCK.sessions} sessions)` : 'Prob table: not built',
       'આજની સવારની માહિતી: પરિણામ, બૅન લિસ્ટ, એક્સપાયરી. માહિતી છે, સલાહ નથી.'];
     const d = { id: `${ctx.day}-digest`, at: ctx.t, day: ctx.day, hm: hmOf(ctx.t), rule: 'digest', n: 0, name: 'Pre-open digest', priority: 'P4', tag: 'INDEX', title: 'Pre-open digest', subject: `${items.length} items`, fields: {}, text: lines.join('\n'), gu: lines[3], sound: 'none', held: 'silent (log + summary)', delivered: [] };
-    if (this.cfg.channels.telegramDigest && this.cfg.channels.telegram) { const tg = this._tg(); if (tg && tg.send) { const r = safe(() => tg.send(d.text, { key: 'ae:digest:' + ctx.day }), null); d.delivered.push({ ch: 'telegram', ok: !!(r && r.queued), why: r && r.reason }); } }
     this.alerts.push(d); this._append(d); this.done.digest = true;
     for (const fn of this.listeners) safe(() => fn(d));
     return [...fired, d];
@@ -2028,13 +2025,7 @@ class AlertsEngine {
         const learn = known.map((x) => JSON.stringify({ day, hm: x.hm, rule: x.rule, bucket: x.bucket, prob: x.prob, price: x.price, ...x.outcome }) + '\n').join('');
         if (learn) fs.appendFileSync(path.join(this.dir, 'learning.jsonl'), learn);
       } catch (e) { this.stats.lastError = 'summary write: ' + e.message; }
-      const tg = this._tg();
-      if (this.cfg.channels.telegramDigest && this.cfg.channels.telegram && tg && tg.send) {
-        const txt = [`[P4][SUMMARY] ${dMon(day)} day summary`, `P1/P2 alerts ${res.alerts} · with outcome ${res.withOutcome} · reached 2X ${res.reached2x} · hit −30% ${res.hitSL30}`,
-          ...known.slice(0, 15).map((x) => `${x.hm} ${x.name} ${x.title}: max ${x.outcome.maxMult}X${x.outcome.minutesTo2x !== null ? `, 2X in ${x.outcome.minutesTo2x} min` : ''}${x.outcome.hitSL30 ? ', SL hit' : ''}`),
-          'દિવસનો સારાંશ: દરેક એલર્ટ પછી ભાવ ક્યાં ગયો — શીખવા માટે નોંધ્યું.'].join('\n');
-        safe(() => tg.send(txt, { key: 'ae:summary:' + day }), null);
-      }
+      /* the Telegram copy of the summary was removed with Telegram (owner 2026-09-14, A16 2026-10-12): the file above is the summary */
     }
     return res;
   }

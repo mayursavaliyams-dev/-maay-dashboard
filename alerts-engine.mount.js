@@ -29,7 +29,7 @@
  *   GET  /api/alerts-engine/status
  *
  * deps (all optional): fetch (server's _stFetch — in-process HTTP to the running bot), inbox (the
- * server's Alerts instance), telegram, noTimer, noBuild, and anything AlertsEngine accepts.
+ * server's Alerts instance), noTimer, noBuild (telegram is ignored: removed by owner 2026-09-14, A16), and anything AlertsEngine accepts.
  */
 const { AlertsEngine, isOwnerMuted } = require('./alerts-engine.js');
 const prob = require('./alerts-prob.js');

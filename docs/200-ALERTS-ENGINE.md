@@ -41,6 +41,7 @@ paper only: no order code, no broker import.
 - **Telegram** goes through `telegram-notify.js` `shared()`. It is inert until the owner puts
   `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` in `.env` himself; the log shows `telegram` in red with
   the reason until then. `channels.telegramPriorities` narrows which priorities are sent.
+  **Removed by owner** (2026-09-14, re-confirmed A16 2026-10-12): no Telegram channel, keys, digest or summary copy — `channels.telegram*` true is refused (TELEGRAM_REMOVED); delivery = inbox + toast + sound.
 
 Message format (Gujarati explanation line, English labels):
 

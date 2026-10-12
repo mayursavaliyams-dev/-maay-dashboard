@@ -1,4 +1,4 @@
 {
-  "about": "Your PUBLIC Telegram channels, read every 60 s from t.me/s/<name> without login. Edit on the News Speed page (section 0) or here: one name per entry, without @. Private channels / invite links cannot be read.",
+  "about": "fast-news.js: your own fast sources = items you PASTE on the News Speed page (WhatsApp, broker app, TV). The Telegram channel reader was REMOVED by the owner (Telegram out of the whole program 2026-09-14, re-confirmed A16 2026-10-12): the code no longer reads this file, the channel-list route answers 410 TELEGRAM_REMOVED, and test/telegram-removed.test.js fails if a channel is listed here. The key stays an EMPTY list (the removed marker) so a bot still running the pre-2026-10-12 code reads zero channels instead of crashing.",
   "telegram": []
 }

@@ -37,7 +37,7 @@ Only official APIs, public RSS, and public pages allowed by their terms. No logi
 | S4 | Google News RSS search per F&O symbol | **OK** (6 queries, 7 stock-naming items) | Public RSS. Google's feed notice: "for rendering … in a personal feed reader for personal, non-commercial use". This lane is the owner's personal research tool and never republishes items. |
 | — | Google Trends | **Trends n/a** | No official public API; not scraped. |
 | S5 | Smaller business portals (RSS) | **OK** (5 feeds, 65 stock-naming items incl. reused rows) | See §2.1 |
-| S6 | Telegram media channels with the owner's own credentials | **Telegram n/a** | Needs an MTProto client library that is not installed; no credentials are read. (fast-news.js's separate t.me/s reading of the owner's channel list is unchanged.) |
+| S6 | Telegram media channels with the owner's own credentials | **Telegram n/a** | Needs an MTProto client library that is not installed; no credentials are read. (fast-news.js's separate t.me/s reading of the owner's channel list is unchanged.) **Removed by owner** (A16 2026-10-12): lane status REMOVED (not N/A), and fast-news's reader is removed too. |
 
 Keys: the lane only checks whether an environment variable is set; a key is never logged, never put in a view, and was not inspected for this work (treated as absent).
 

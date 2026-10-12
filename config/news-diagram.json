@@ -14,7 +14,7 @@
     "results": "NSE financial results (RSS) and NSE announcements whose category names a result or a board-meeting outcome",
     "nse": "every other NSE feed: announcements, insider trading, corporate actions, bulk / block deals",
     "media": "the 12 newspaper RSS feeds",
-    "other": "SEBI, RBI, global origins (SEC, PIB, wires), your Telegram / pasted items"
+    "other": "SEBI, RBI, global origins (SEC, PIB, wires), your pasted items"
   },
   "resultsCategory": "result|outcome of board meeting|board meeting outcome",
   "blockedRegex": "\\b(401|403|429)\\b|blocked|forbidden|captcha|access denied|too many requests",

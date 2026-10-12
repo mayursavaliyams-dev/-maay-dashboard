@@ -101,14 +101,17 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(!validateConfig({ prob: { minN: 10 } }).ok, 'the n ≥ 30 honesty floor cannot be lowered');
   ok(!validateConfig({ rules: { cand2x: { prob: 0.2 } } }).ok, 'the 2X candidate threshold cannot be loosened below 0.30');
   ok(!validateConfig({ quiet: 'yes' }).ok && !validateConfig({ rules: { ivSpike: { points: 'x' } } }).ok, 'wrong types are refused, not coerced');
-  const v = validateConfig({ quiet: true, channels: { telegramPriorities: ['P1', 'P3'] }, rules: { milestone: { levels: [3, 2, 5] } } });
-  ok(v.ok && v.config.quiet && v.config.channels.telegramPriorities.join() === 'P1,P3' && v.config.rules.milestone.levels.join() === '2,3,5', 'valid edits are kept (levels sorted)');
+  const v = validateConfig({ quiet: true, channels: { telegram: false, telegramDigest: false, telegramPriorities: ['P1', 'P3'] }, rules: { milestone: { levels: [3, 2, 5] } } });
+  ok(v.ok && v.config.quiet && !('telegram' in v.config.channels) && !('telegramPriorities' in v.config.channels) && v.config.rules.milestone.levels.join() === '2,3,5', 'valid edits are kept (levels sorted); an old file\'s Telegram keys (false) are accepted and dropped');
+  const vt = validateConfig({ channels: { telegram: true } }), vd = validateConfig({ channels: { telegramDigest: true } });
+  ok(!vt.ok && /TELEGRAM_REMOVED/.test(vt.errors.join()) && !vd.ok && /TELEGRAM_REMOVED/.test(vd.errors.join()), 'Telegram cannot be switched back on: channels.telegram / telegramDigest true → TELEGRAM_REMOVED');
   const E = engine(); const r = E.saveConfig({ ...E.cfg, budgetRs: 30000 });
   ok(r.ok && JSON.parse(fs.readFileSync(E.configFile, 'utf8')).budgetRs === 30000, 'saveConfig writes the validated file (a key config/alerts.json owns)');
   const r2 = E.saveConfig({ ...E.cfg, dedupeMin: 20 });
   ok(!r2.ok && r2.errors.join().includes('dedupeMin is set by config/option-system.json alerts.dedupe_min'), 'a key option-system owns is refused here with where to change it (docs/206 §5)');
-  ok(E.cfg.dedupeMin === 15 && E.cfg.channels.telegram === false && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 31 && E.settings().ruleCount === RULES.length,
-    'option-system wins: dedupe 15, telegram off, daily loss ₹10,000 (owner); settings() lists the 31 applied values and the real rule count');
+  ok(E.cfg.dedupeMin === 15 && !('telegram' in E.cfg.channels) && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 29 && E.settings().ruleCount === RULES.length
+    && E.settings().telegram.state === 'REMOVED' && E.settings().optionSystem.held.some((h) => h.key === 'alerts.telegram'),
+    'option-system wins: dedupe 15, daily loss ₹10,000 (owner); settings() lists the 29 applied values (Telegram REMOVED, its key held) and the real rule count');
   ok(RULES.length === 40 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js), 36 (Dhan token sources disagree, token-sources.js, docs/240), 37 (PC restarted — resume autopilot, restart-note.js), 38-40 (§8 #6 / #8 / #19, T72 — test/alerts-t72.test.js)');
   ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');

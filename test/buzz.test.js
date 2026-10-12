@@ -42,7 +42,7 @@ const lines = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filte
   console.log('buzz lane\n');
   const cfg = B.loadConfig();
   ok(cfg.detection.minIndependent === 3 && cfg.detection.windowMin === 60 && cfg.detection.velocityX === 3 && cfg.detection.expireH === 48 && cfg.reliability.badgeMinN === 20 && cfg.reliability.muteBelowPct === 30 && cfg.retentionDays === 90 && cfg.snippetMax === 200
-    && cfg.polling.marketMin.S1 === 5 && cfg.polling.marketMin.S2 === 5 && cfg.polling.marketMin.S3 === 10 && cfg.polling.marketMin.S6 === 10 && cfg.polling.afterHoursMin === 15,
+    && cfg.polling.marketMin.S1 === 5 && cfg.polling.marketMin.S2 === 5 && cfg.polling.marketMin.S3 === 10 && cfg.polling.marketMin.S6 === undefined && cfg.telegram.removed === true && cfg.polling.afterHoursMin === 15,
     'config/buzz-sources.json carries every threshold and the cadence (5 / 10 / 15 min) — no number lives only in code');
   assert.throws(() => B.loadConfig(holidayFile)); n++; console.log('  ✓ a config missing its keys stops the lane loudly');
 
@@ -191,8 +191,8 @@ const lines = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filte
     const s = E.sourcesView(clock).find((x) => x.key === 'reddit');
     ok(evs.filter((e) => e.type === 'health').length === 1 && s.status === 'BACKOFF' && s.blockedRuns === 3 && s.backoffUntil > clock, `403 three times → backed off (${s.status}) and ONE health event for rule 34`);
     const v = E.sourcesView(clock);
-    ok(v.find((x) => x.key === 'x').status === 'N/A' && /X n\/a/.test(v.find((x) => x.key === 'x').na) && /YouTube n\/a/.test(v.find((x) => x.key === 'youtube').na) && /Trends n\/a/.test(v.find((x) => x.key === 'trends').na) && /Telegram n\/a/.test(v.find((x) => x.key === 'telegram').na),
-      'no key configured → "X n/a", "YouTube n/a"; "Trends n/a" (no official API); "Telegram n/a"');
+    ok(v.find((x) => x.key === 'x').status === 'N/A' && /X n\/a/.test(v.find((x) => x.key === 'x').na) && /YouTube n\/a/.test(v.find((x) => x.key === 'youtube').na) && /Trends n\/a/.test(v.find((x) => x.key === 'trends').na) && v.find((x) => x.key === 'telegram').status === 'REMOVED' && /REMOVED by owner/.test(v.find((x) => x.key === 'telegram').na),
+      'no key configured → "X n/a", "YouTube n/a"; "Trends n/a" (no official API); Telegram REMOVED (owner), not N/A');
   }
 
   /* ── privacy + retention ── */

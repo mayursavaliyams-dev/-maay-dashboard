@@ -111,6 +111,9 @@ function mountAll(dir) {
   ok(good.ok && good.cfg.mode === 'LIVE' && good.cfg.pair === '9x50', 'settings: mode LIVE, pair 9x50 saved');
   const wrong = await call('POST /api/ema-x/settings', {}, { pair: '7x13' }, true);
   ok(wrong.code === 400, 'an unknown pair is refused');
+  const tgOn = await call('POST /api/ema-x/settings', {}, { telegram: true }, true);
+  const tgOff = await call('POST /api/ema-x/settings', {}, { telegram: false }, true);
+  ok(tgOn.code === 410 && tgOn.error === 'TELEGRAM_REMOVED' && tgOff.ok && !('telegram' in tgOff.cfg), 'Telegram removed (owner A16): telegram:true → 410 TELEGRAM_REMOVED; telegram:false accepted and not kept');
   await call('POST /api/ema-x/settings', {}, { mode: 'CONFIRMED', pair: '9x21' }, true);
   const hi = await call('GET /api/ema-x/history', { key: ceKey, days: 30 });
   ok(hi.ok && hi.crosses.length >= 1 && hi.crosses.every((c) => c.dir === 'BUY' || c.dir === 'SELL') && /not a claim/.test(hi.note), `history test: ${hi.crosses.length} crosses in 30 days, labelled as verification only`);

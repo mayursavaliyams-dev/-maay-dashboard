@@ -15,7 +15,7 @@
  *      so agreement is a check of two independent data paths (ECG feed vs Dhan/Upstox).
  *   3. Every row carries a 1–10 score, + / − and CALL / PUT / WAIT (owner's rule for stock lists).
  *      THE SCORE IS A RULE, NOT A BACKTEST — the rule is in SCORE_RULE and shown on the page.
- *   4. Telegram alert once per stock, direction and day when the score reaches 8 in market hours.
+ *   4. Alert once per stock, direction and day when the score reaches 8 in market hours (page; Telegram removed by owner).
  */
 const fs = require('fs');
 const path = require('path');

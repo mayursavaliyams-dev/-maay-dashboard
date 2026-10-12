@@ -140,6 +140,8 @@ function alertsExplainer() {
     if (!ctx) ctx = build();
     if (expected === undefined && key in ctx.defaults && same(actual, ctx.defaults[key])) return 'default value filled in by the alerts engine on a write';
     if (actual === undefined && !(key in ctx.defaults)) return 'unknown key dropped by the alerts engine on a write';
+    /* Telegram REMOVED 2026-10-12 (A16): an engine started before that still writes its old OFF values back; never "on" */
+    if (expected === undefined && /^channels\.telegram(Digest|Priorities)?$/.test(key) && actual !== true && !(key in ctx.defaults)) return 'old Telegram OFF value written by an engine started before 2026-10-12 (Telegram removed; dropped at the next write)';
     if (key in ctx.owned && same(actual, ctx.owned[key])) return 'value set by config/option-system.json (logged in its own change log)';
     return null;
   };

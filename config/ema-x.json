@@ -1,5 +1,5 @@
 {
-  "about": "EMA 9x21 exact-cross alert (ema-x.js). Alert only. Owner 02-10: only EMA 9 crossing ABOVE EMA 21 (directions), and only the RIGHT crosses alert (EMAs stacked 9>21>50>100>200, candle closed by 14:45, a real traded candle, premium >= Rs 2); the others are kept as WEAK on the page. Every alert is followed: SUCCESS when the premium rises targetPct % before a close below EMA 21. No signals on NSE holidays. Dashboard settings override this file.",
+  "about": "EMA 9x21 exact-cross alert (ema-x.js). Alert only. Owner 02-10: only EMA 9 crossing ABOVE EMA 21 (directions), and only the RIGHT crosses alert (EMAs stacked 9>21>50>100>200, candle closed by 14:45, a real traded candle, premium >= Rs 2); the others are kept as WEAK on the page. Every alert is followed: SUCCESS when the premium rises targetPct % before a close below EMA 21. No signals on NSE holidays. Dashboard settings override this file. The telegram key was removed: Telegram was removed by the owner (2026-09-14, A16 2026-10-12); a save with telegram:true answers 410.",
   "mode": "CONFIRMED",
   "pair": "9x21",
   "universe": "custom",
@@ -14,7 +14,6 @@
     }
   ],
   "pastSessions": 10,
-  "telegram": false,
   "directions": [
     "BUY"
   ],

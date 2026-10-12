@@ -37,6 +37,7 @@ catch (e) { console.error('[alerts-engine] mount failed:', e.message); }
   process** (`node alerts-prob.js --build`, ~2 s), never on the bot's event loop.
 - Telegram: `telegram-notify.js` `shared()` — inert until the owner puts `TELEGRAM_BOT_TOKEN` and
   `TELEGRAM_CHAT_ID` in `.env` himself. The bot inbox (`alerter`) receives P1/P2/P3 and critical P5.
+  **Removed by owner** (2026-09-14, re-confirmed A16 2026-10-12): `telegram-notify.js` now refuses every send; the `telegram` dep is ignored.
 - The page is `/alerts.html` (already listed in `public/js/rail.js`, Live group).
 
 ## Rollback

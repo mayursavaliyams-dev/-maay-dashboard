@@ -79,8 +79,11 @@ function partsDown(c, e9, e21, e50) {
    one alert per STOCK per side per cooldownMin, only between fromMin and toMin, bullish (CALL side) and bearish
    (PUT side) alignment of the stock's own 5-min EMA 9/21/50. Score 1–10: 5 + 2 if the candle's volume ≥ volX × the
    average of the 20 before + 1 if 2+ of its same-side contracts are aligned + 1 if the day's move agrees.
-   CALL / PUT at 7+, else WAIT. Telegram only with the volume condition, at most tgPerHour per hour.
+   CALL / PUT at 7+, else WAIT. A message only with the volume condition, at most tgPerHour per hour. Telegram was
+   REMOVED by the owner (2026-09-14, A16 2026-10-12): the notifier refuses, so the row says "not sent — TELEGRAM_REMOVED".
    The contract alignments stay in the raw list (counts, page filter) but no longer alert one by one. */
+/* a notifier's return → the row's label: 'sent' only when it was not refused (telegram-notify answers queued:false) */
+const sentLabel = (r) => (r && r.queued === false ? `not sent — ${r.code || r.reason || 'refused'}` : 'sent');
 const SA_DEFAULTS = { cooldownMin: 60, fromMin: 9 * 60 + 30, toMin: 15 * 60, volX: 1.5, tgPerHour: 10, earlyAlert: true, earlyBufferPct: 0.05, earlyTicks: 2,
                       writerTrap: true, wallBufferPct: 0.2, oiDropPct: 5 };
 /* OI / WRITER TRAP (owner, 05-10-2026: "TRAPING … bot ma add karvanu", both kinds chosen) — a rule, NOT a backtest
@@ -426,7 +429,7 @@ module.exports = function mountEmaCross(app, deps) {
       const e = { id, symbol: it.sym, lean, sign: lean === 'CALL' ? '+' : '−', trigger: lean === 'CALL' ? r2(tr.up) : r2(tr.down), price: r2(ltp), triggerAt: t, time: hmOf(t),
                   candleClose: closeAt, closesAt: hmOf(closeAt), secondsGained: Math.round((closeAt - t) / 1000), status: 'NOT CONFIRMED', closeAtCandle: null, telegram: null };
       S.early.push(e);
-      if (notify) { e.telegram = 'sent'; try { notify(`⚡ ${it.sym} ${lean} — NOT CONFIRMED · EMA 9/21/50 trigger ₹${e.trigger} · now ₹${e.price} · candle closes ${e.closesAt}\nConfirmation (✅ / ❌) at the candle close. A rule, not a backtest. Alert only — no order.`); } catch (_) {} }
+      if (notify) { e.telegram = 'not sent'; try { e.telegram = sentLabel(notify(`⚡ ${it.sym} ${lean} — NOT CONFIRMED · EMA 9/21/50 trigger ₹${e.trigger} · now ₹${e.price} · candle closes ${e.closesAt}\nConfirmation (✅ / ❌) at the candle close. A rule, not a backtest. Alert only — no order.`)); } catch (_) {} }
     }
   }
   function resolveEarly(it, t0, up, dn, close) {
@@ -493,8 +496,8 @@ module.exports = function mountEmaCross(app, deps) {
     if (notify && volX !== null && volX >= SAC.volX) {
       S.tgAt = S.tgAt.filter((t) => T - t < 3600e3);
       if (S.tgAt.length < SAC.tgPerHour) {
-        S.tgAt.push(T); sa.telegram = 'sent';
-        try { notify(`EMA 9/21/50 ${lean === 'CALL' ? '▲ bullish' : '▼ bearish'} — ${it.sym} ${sa.time}\nscore ${score}/10 ${sa.sign} ${sa.side} · close ₹${sa.close}\n${sa.why}\nA rule, not a backtest. Alert only — no order.`); } catch (_) {}
+        S.tgAt.push(T); sa.telegram = 'not sent';
+        try { sa.telegram = sentLabel(notify(`EMA 9/21/50 ${lean === 'CALL' ? '▲ bullish' : '▼ bearish'} — ${it.sym} ${sa.time}\nscore ${score}/10 ${sa.sign} ${sa.side} · close ₹${sa.close}\n${sa.why}\nA rule, not a backtest. Alert only — no order.`)); } catch (_) {}
       } else sa.telegram = `not sent — ${SAC.tgPerHour} per hour cap`;
     }
     return sa;
@@ -748,7 +751,7 @@ module.exports = function mountEmaCross(app, deps) {
     });
     return { ok: true, day: S.day, at: new Date(t).toISOString(),
       rule: 'Closed 5-min candle: EMA9 > EMA21 > EMA50 and close > EMA50, false on the candle before (new alignment). Raw list: every instrument, BUY side.',
-      stockRule: `STOCK ALERTS (a rule, not a backtest): the stock's own 5-min EMA 9/21/50 newly aligned up (CALL side) or down (PUT side); one per stock per side per ${SAC.cooldownMin} min; only between minute ${SAC.fromMin} and ${SAC.toMin} of the day (09:30–15:00 by default); score 5 + 2 volume ≥ ${SAC.volX}× + 1 two same-side contracts aligned + 1 day move agrees; CALL/PUT at 7+, else WAIT; Telegram only with the volume, ${SAC.tgPerHour}/hour max.`,
+      stockRule: `STOCK ALERTS (a rule, not a backtest): the stock's own 5-min EMA 9/21/50 newly aligned up (CALL side) or down (PUT side); one per stock per side per ${SAC.cooldownMin} min; only between minute ${SAC.fromMin} and ${SAC.toMin} of the day (09:30–15:00 by default); score 5 + 2 volume ≥ ${SAC.volX}× + 1 two same-side contracts aligned + 1 day move agrees; CALL/PUT at 7+, else WAIT; a message only with the volume (Telegram removed by owner), ${SAC.tgPerHour}/hour max.`,
       stockAlerts: S.stockAlerts.slice().sort((p, q) => q.at - p.at || q.score - p.score).map((sa) => { const it = byKey.get('S:' + sa.symbol);
         return { ...sa, ltp: it ? it.ltp : null, sinceAlertPct: it && it.ltp && sa.close ? r2(((it.ltp - sa.close) / sa.close) * 100 * (sa.lean === 'CALL' ? 1 : -1)) : null }; }),
       scorecard: scorecard(), stockSkipped: S.saSkipped,

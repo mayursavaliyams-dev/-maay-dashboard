@@ -2,7 +2,7 @@
 const MC_ = (() => { try { return require('./market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 /**
  * scanner-health — watches the live data the scanners depend on and tells the owner
- * (Telegram, when he has set it up) the moment something is wrong during market hours:
+ * (the page; its Telegram copy was removed by the owner 2026-09-14, A16 2026-10-12) the moment something is wrong during market hours:
  *   - Dhan WebSocket feed down for more than 30 s
  *   - option prices older than 60 s (the 2-s poll stopped)
  *   - Dhan token close to expiry (hours left, computed from the token's own date; the token

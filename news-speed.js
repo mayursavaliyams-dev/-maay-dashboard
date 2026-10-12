@@ -17,8 +17,7 @@
  *                 20 min to several hours AFTER the filing
  *   PAID / SOCIAL Bloomberg, Reuters (LSEG), Dow Jones, CNBC-TV18 "sources", X: can be earlier than
  *                 the filing for scoops, but need a paid feed or login — NOT read
- *   YOUR SOURCE   (added 02-10, fast-news.js) the owner's public Telegram channels, read every 60 s,
- *                 and items he pastes from WhatsApp / the broker app / TV; leads() measures who was first
+ *   YOUR SOURCE   (added 02-10, fast-news.js) items the owner pastes from WhatsApp / the broker app / TV; leads() measures who was first
  *
  * Every measurement below is our own: publish time written by the source vs the time this bot
  * first saw the item. Rows whose publish time is missing or impossible (later than our seen time,
@@ -37,6 +36,8 @@ const r1 = (v) => (isNum(v) ? Math.round(v * 10) / 10 : null);
 const toMin = (sec) => (isNum(sec) ? r1(sec / 60) : null);
 /* the News Panel's noise rules (US law-firm ads; "top 3 stocks to buy" list stories) — one copy, kept in news-panel.js */
 const { LAW_FIRM, LIST_STORY } = (() => { try { const P = require('./news-panel'); if (P.LAW_FIRM && P.LIST_STORY) return P; } catch (_) {} return { LAW_FIRM: /shareholder alert|investors? (who|that) (lost|suffered)|class action|lead plaintiff/i, LIST_STORY: /stocks? to (buy|sell|watch)|top \d+ stocks|\d+ stocks (to|that|which|for)|buzzing stocks|stocks in (news|focus)|top (gainers|losers)|stock picks|share price live|live updates|top 10@10/i }; })();
+/* owner removed Telegram 2026-09-14 (re-confirmed A16 2026-10-12): the channel reader is gone; the list route answers 410 */
+const TELEGRAM_REMOVED = Object.freeze({ state: 'REMOVED', code: 'TELEGRAM_REMOVED', reason: 'owner removed Telegram 2026-09-14 (re-confirmed A16 2026-10-12)' });
 const DETAIL_CHARS = 3000;
 const MANY = 3;                     // a headline naming this many F&O stocks or more is a list ("copper boom stocks: …"), not news about one company          // full text kept in the report per item (the whole text stays in the News Panel's details file)
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -53,7 +54,6 @@ const CHAIN = [
   { stage: 'MEDIA', name: 'Moneycontrol, ET Markets, Business Standard, Mint', site: 'their RSS feeds', what: 'Rewritten filings, analysis, "stocks to watch"', rule: 'after the filing (measured below)', inBot: 'YES — every 5 min', key: 'media' },
   { stage: 'PAID / SOCIAL', name: 'Bloomberg, Reuters (LSEG), Dow Jones Newswires', site: 'terminals', what: 'Scoops, exclusives, global wires', rule: 'often minutes before the filing for scoops', inBot: 'NO — paid terminal only', key: null },
   { stage: 'PAID / SOCIAL', name: 'CNBC-TV18 / ET Now "sources", X (Twitter)', site: 'TV, x.com', what: 'Breaking lines and "sources say" before the filing', rule: 'not verifiable until the company files', inBot: 'NO — X API is paid; TV has no feed (paste it in section 0)', key: null },
-  { stage: 'YOUR SOURCE', name: 'Your Telegram channels', site: 't.me/s/<channel>', what: 'Public channels you follow — read without login', rule: 'unverified until the company files', inBot: 'ADDED 02-10 — every 60 s (list them in section 0)', key: 'telegram' },
   { stage: 'YOUR SOURCE', name: 'WhatsApp groups / broker app / TV', site: 'paste box', what: 'Anything you get first', rule: 'unverified until the company files', inBot: 'ADDED 02-10 — paste in section 0 (PC or phone on the same Wi-Fi)', key: 'tip' },
 ];
 
@@ -81,7 +81,7 @@ function create(deps = {}) {
      read behind each item (data/news-panel/details/DAY.jsonl) */
   const panelDir = deps.panelDir || path.join(dataDir, 'news-panel');
   const origin = deps.origin || null;                 // origin-feeds instance
-  const fast = deps.fast || null;                     // fast-news instance: the owner's Telegram channels + pasted items
+  const fast = deps.fast || null;                     // fast-news instance: the owner's pasted items (Telegram reader removed by owner 2026-09-14, A16)
   const foSymbols = deps.foSymbols || (() => []);
   const sentiment = deps.sentiment || ((t) => require('./news-engine').sentiment(t));
   const classify = deps.classify || ((c) => require('./filing-events').classify(c));
@@ -129,7 +129,7 @@ function create(deps = {}) {
     return { day, filings: out.length, withMedia: gaps.length, mediaBefore: gaps.filter((g) => g < 0).length, gapMin: { p50: pct(gaps.filter((g) => g >= 0), 0.5), p90: pct(gaps.filter((g) => g >= 0), 0.9) }, rows: out.sort((a, b) => b.filingAt - a.filingAt).slice(0, 400) };
   }
 
-  /* ── 2b. WHO WAS FIRST: the owner's own sources (Telegram, WhatsApp, broker app, TV) against the
+  /* ── 2b. WHO WAS FIRST: the owner's own sources (WhatsApp, broker app, TV — pasted) against the
      moment the BOT got the same stock's NSE filing and its first newspaper story. lead > 0 = the
      owner's source was earlier by that many minutes; no filing and no newspaper inside the window
      = the bot never got it. Matched by stock symbol within −2 h … +18 h, so the headline is shown
@@ -304,7 +304,7 @@ function create(deps = {}) {
 
   function view(day) {
     return { ok: true, day, chain: CHAIN, sources: origin ? origin.status() : [], speed: measure(day), trail: trails(day), originToday: originOf(day).slice(-100).reverse(),
-      fast: fast ? { channels: fast.status(), from: fast.FROM_LIST, leads: leads(day), latest: fastOf(day).slice(-60).reverse() } : null,
+      fast: fast ? { channels: fast.status(), telegram: TELEGRAM_REMOVED, from: fast.FROM_LIST, leads: leads(day), latest: fastOf(day).slice(-60).reverse() } : null,
       reportDays: reportDays(), lastError: S.lastError,
       note: 'Times are measured: the source\'s own publish time against the moment this bot first saw the item. Paid terminals and social media are not read.' };
   }
@@ -323,7 +323,7 @@ function mount(app, deps = {}) {
       if (!fs.existsSync(f)) return res.status(404).json({ ok: false, error: 'no report saved for this day' });
       res.setHeader('Content-Type', 'text/html; charset=utf-8'); fs.createReadStream(f).pipe(res);
     });
-    /* the owner's fast sources: paste (PC or phone on the same Wi-Fi) and the Telegram channel list */
+    /* the owner's fast sources: paste (PC or phone on the same Wi-Fi). The Telegram channel list is REMOVED (410). */
     const localNet = deps.isLocalNet || isLoopback;
     const bodyOf = (req) => new Promise((resolve) => {
       if (req.body && typeof req.body === 'object' && Object.keys(req.body).length) return resolve(req.body);
@@ -335,9 +335,7 @@ function mount(app, deps = {}) {
       try { const row = deps.fast.addTip(await bodyOf(req)); res.json({ ok: true, row }); } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
     });
     app.post('/api/fast-news/channels', async (req, res) => {
-      if (!deps.fast) return res.status(503).json({ ok: false, error: 'fast-news not loaded' });
-      if (!localNet(req)) return res.status(403).json({ ok: false, error: 'only from this PC or a phone on the same Wi-Fi' });
-      try { const b = await bodyOf(req); res.json({ ok: true, ...deps.fast.setChannels(b.channels) }); } catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+      res.status(410).json({ ok: false, error: TELEGRAM_REMOVED.code, reason: TELEGRAM_REMOVED.reason });
     });
     app.post('/api/news-report/build', (req, res) => {
       if (!isLoopback(req)) return res.status(403).json({ ok: false, error: 'only from this PC' });

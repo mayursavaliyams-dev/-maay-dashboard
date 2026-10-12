@@ -46,7 +46,6 @@ const DEFAULTS = {
   universe: 'custom',                      // custom | all (every option contract of the ema-cross watchlist)
   watch: [{ symbol: 'RELIANCE', strikes: 'ATM', types: ['CE', 'PE'] }],
   pastSessions: 10,
-  telegram: false,
   staleSec: 30,
   /* owner, 02-10: alert only when EMA 9 crosses ABOVE EMA 21, and only the RIGHT ones (see rightOf
      in ema-x-engine); the others are kept as WEAK on the page, without sound or message */
@@ -76,7 +75,6 @@ module.exports = function mountEmaX(app, deps) {
   const EX = deps.EX;
   const dir = deps.dir;
   const isLoopback = deps.isLoopback || (() => false);
-  const notify = deps.notify || null;
   const cfgFile = deps.cfgFile || path.join(__dirname, 'config', 'ema-x.json');
   const store = deps.store || new Store(dir, { forceJsonl: !!deps.forceJsonl });
   const pastDir = path.join(dir, 'past'), shotDir = path.join(dir, 'shots');
@@ -94,6 +92,7 @@ module.exports = function mountEmaX(app, deps) {
     if (!isNum(m.minPremium) || m.minPremium < 0) m.minPremium = 2;
     if (!isNum(m.targetPct) || m.targetPct <= 0) m.targetPct = 10;
     m.rightOnly = m.rightOnly !== false;
+    delete m.telegram;                           // Telegram REMOVED by owner (2026-09-14, A16 2026-10-12): an old saved value is ignored
     m.holidays = Array.isArray(m.holidays) ? m.holidays.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
     return m;
   }
@@ -231,12 +230,7 @@ module.exports = function mountEmaX(app, deps) {
     const a = { ...scored({ ...rec, meta: rec.meta }), alertedAt: t };
     S.feed.push(a); if (S.feed.length > 300) S.feed.shift();
     store.addAlert({ signal_key: rec.signal_key, channel: 'dashboard', sent_at: t, ok: true });
-    if (cfg().telegram && notify) {
-      const txt = [`EMA CROSS ALERT`, `${rec.symbol}`, `${rec.direction === 'BUY' ? 'BUY CROSS — EMA9 crossed ABOVE EMA21' : 'SELL CROSS — EMA9 crossed BELOW EMA21'}`,
-        `${rec.tf} MIN · ${hmOf(rec.candle_end)}`, `Close ₹${rec.c} · EMA9 ${rec.ema9} · EMA21 ${rec.ema21}`, `Trend: ${rec.trend} · ${rec.status} · ${rec.provider}`].join('\n');
-      Promise.resolve().then(() => notify(txt)).then(() => store.addAlert({ signal_key: rec.signal_key, channel: 'telegram', sent_at: Date.now(), ok: true }))
-        .catch((e) => store.addAlert({ signal_key: rec.signal_key, channel: 'telegram', sent_at: Date.now(), ok: false, error: e.message }));
-    }
+    /* the Telegram copy of this alert was removed by the owner (2026-09-14, A16 2026-10-12): dashboard only */
     store.updateSignal(rec.signal_key, { alerted_at: t });
     rec.alerted_at = t;
     const close = rec.candle_end;
@@ -544,7 +538,8 @@ module.exports = function mountEmaX(app, deps) {
       if (b.pair !== undefined) { if (X.PAIRS[b.pair]) n.pair = b.pair; else bad.push('pair'); }
       if (b.universe !== undefined) { if (['custom', 'all'].includes(b.universe)) n.universe = b.universe; else bad.push('universe'); }
       if (b.watch !== undefined) { if (Array.isArray(b.watch) && b.watch.length <= 3000) n.watch = b.watch; else bad.push('watch'); }
-      if (b.telegram !== undefined) n.telegram = !!b.telegram;
+      if (b.telegram === true) return res.status(410).json({ ok: false, error: 'TELEGRAM_REMOVED', reason: 'owner removed Telegram 2026-09-14 (re-confirmed A16 2026-10-12)' });
+      delete n.telegram;                         // an old saved value is dropped on the next save; telegram:false is accepted and ignored
       if (b.directions !== undefined) { if (Array.isArray(b.directions) && b.directions.length && b.directions.every((d) => d === 'BUY' || d === 'SELL')) n.directions = [...new Set(b.directions)]; else bad.push('directions'); }
       if (b.rightOnly !== undefined) n.rightOnly = !!b.rightOnly;
       if (b.lastEntry !== undefined) { if (/^(09|1[0-5]):[0-5]\d$/.test(String(b.lastEntry))) n.lastEntry = String(b.lastEntry); else bad.push('lastEntry'); }

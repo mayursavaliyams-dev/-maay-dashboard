@@ -11,17 +11,9 @@
   },
   "publicBaseUrl": "http://localhost:3000",
   "channels": {
-    "telegram": false,
     "inbox": true,
     "toast": true,
-    "sound": true,
-    "telegramDigest": false,
-    "telegramPriorities": [
-      "P1",
-      "P2",
-      "P3",
-      "P5"
-    ]
+    "sound": true
   },
   "prob": {
     "minN": 30,

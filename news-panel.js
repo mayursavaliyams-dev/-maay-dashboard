@@ -17,7 +17,7 @@
  *   Every source below is read on its own clock, 24 × 7, weekends included:
  *     NSE RSS announcements 60 s · NSE results 2 min · insider / corporate actions 5 min
  *     SEBI 5 min · RBI 10 min · NSE bulk/block deals 10 min · 12 live media RSS feeds 2 min
- *     + the owner's Telegram / pasted items (fast-news) and the global origins (origin-feeds).
+ *     + the owner's pasted items (fast-news; its Telegram reader was removed by the owner) and the global origins (origin-feeds).
  *   A new item is written once to data/news-panel/DAY.jsonl with the time WE first saw it.
  *   Each item and each F&O stock carries a 1–10 score, + / − and CALL / PUT / WAIT (owner's rule).
  *   THE SCORE IS A RULE (SCORE_RULE), not a backtest. Each source shows when it was last read, when
@@ -110,7 +110,7 @@ function create(deps = {}) {
     } });
   }
   /* the owner's sources and the global origins are read from their own modules (they poll themselves) */
-  if (fast) add({ key: 'your-source', name: 'Your Telegram / pasted', kind: 'YOUR SOURCE', every: 30e3, local: true, read: async () => [plusDays(ymd(now()), -1), ymd(now())].flatMap((d) => fast.rowsOf(d)).filter((r) => !r.firstRead).map((r) => ({ id: 'fast|' + (r.id || `${r.source}|${r.postedAt || r.seenAt}|${String(r.text).slice(0, 40)}`), at: isNum(r.postedAt) ? r.postedAt : r.seenAt, title: String(r.text || '').replace(/\s+/g, ' ').slice(0, 240), text: null, link: r.link, symbols: (r.stocks || []).slice(0, 6), via: r.source })) });
+  if (fast) add({ key: 'your-source', name: 'Your pasted items', kind: 'YOUR SOURCE', every: 30e3, local: true, read: async () => [plusDays(ymd(now()), -1), ymd(now())].flatMap((d) => fast.rowsOf(d)).filter((r) => !r.firstRead).map((r) => ({ id: 'fast|' + (r.id || `${r.source}|${r.postedAt || r.seenAt}|${String(r.text).slice(0, 40)}`), at: isNum(r.postedAt) ? r.postedAt : r.seenAt, title: String(r.text || '').replace(/\s+/g, ' ').slice(0, 240), text: null, link: r.link, symbols: (r.stocks || []).slice(0, 6), via: r.source })) });
   if (origin) add({ key: 'global', name: 'Global origins (SEC, PIB, wires)', kind: 'GLOBAL', every: 60e3, local: true, read: async () => [plusDays(ymd(now()), -1), ymd(now())].flatMap((d) => origin.rowsOf(d)).map((o) => ({ id: 'origin|' + (o.id || o.link || o.title), at: isNum(o.publishedAt) ? o.publishedAt : o.seenAt, title: o.title, text: null, link: o.link, symbols: o.moves || [], via: o.sourceName })) });
 
   /* ── memory + disk ── */
