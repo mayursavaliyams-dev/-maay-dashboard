@@ -30,6 +30,16 @@
     svg text{fill:var(--muted);font-size:10px}
     ol li{margin:6px 0;line-height:1.45}
     @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    /* T139 feed health card (public/js/feed-index-chains.js) — wraps, never scrolls inside */
+    .fh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .fh-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+    .fh-kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:.82rem;font-variant-numeric:tabular-nums}
+    .fh-kv span{color:var(--muted);min-width:0;overflow-wrap:anywhere} .fh-kv b{text-align:right}
+    .fh-closed,.fh-ws,.fh-out,.fh-note{font-size:.84rem;line-height:1.45;margin:8px 0 0;overflow-wrap:anywhere}
+    .fh-closed{margin:0 0 8px}
+    .fh-ol{margin:4px 0 0;padding-left:18px} .fh-ol li{margin:3px 0} .fh-t{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+    .fh-r{overflow-wrap:anywhere} .fh-more summary{cursor:pointer;color:var(--muted);font-weight:700;margin-top:4px}
+    @media(max-width:800px){.fh-grid{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
 <body>
@@ -42,6 +52,10 @@
     <div><select id="day"></select> <button id="ref">Refresh</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
+
+  <h2 id="hFeedIdx">0 · Feed health — index option chains <span class="mut" id="fhUpd" aria-live="polite"></span></h2>
+  <section id="feedIdx" aria-labelledby="hFeedIdx"><div class="mut">loading…</div></section>
+  <div class="sub" id="fhSrc">GET /api/feed/index-chains · outages: GET /api/data-quality/status (T139) · coverage bars: </div>
 
   <h2>1 · Issues and fixes (now)</h2>
   <div class="tw"><table class="sortable"><thead><tr><th>Level</th><th>Source</th><th>What was measured</th><th>Rule</th><th>Fix</th></tr></thead><tbody id="iss"></tbody></table></div>
@@ -124,5 +138,34 @@
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
+<script src="/js/bars-chip.js"></script>
+<script src="/js/feed-index-chains.js?v=20261013"></script>
+<script>
+/* T139: feed health card — two read-only GETs, every 30 s; errors are counted (agCatch), never silent */
+(function () {
+  'use strict';
+  var FI = window.FeedIndexChains, el = document.getElementById('feedIdx'), upd = document.getElementById('fhUpd');
+  function getJ(u) {
+    return fetch(u, { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) { return r.ok ? j : { ok: false, error: (j && j.error) || (u + ' HTTP ' + r.status) }; },
+        function () { return { ok: false, error: u + ' HTTP ' + r.status + ' (not JSON)' }; });
+    });
+  }
+  function note(tag, e) { if (window.agCatch) window.agCatch(tag, e); return { ok: false, error: (e && e.message) || String(e) }; }
+  function marketOpen() { var K = window.UIKit; return !!(K && K.market && /^open/.test(K.market().c)); }
+  function loadFeedIdx() {
+    if (!FI) { el.textContent = 'feed health unavailable'; return; }
+    Promise.all([getJ('/api/feed/index-chains').catch(function (e) { return note('data-panel.feedIdx', e); }),
+      getJ('/api/data-quality/status').catch(function (e) { return note('data-panel.feedOutages', e); })])
+      .then(function (a) {
+        el.innerHTML = FI.html(a[0], a[1], { now: Date.now(), marketOpen: marketOpen() });
+        if (window.BarsChip) BarsChip.mount('fhSrc', a[0] && a[0].candleCoverage && a[0].candleCoverage.NIFTY);   // T141: the payload's own bars label (sampled)
+        var d = new Date(Date.now() + 5.5 * 3600e3);
+        upd.textContent = '· read ' + ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + ' IST';
+      });
+  }
+  loadFeedIdx(); setInterval(loadFeedIdx, 30000);
+})();
+</script>
 </body>
 </html>

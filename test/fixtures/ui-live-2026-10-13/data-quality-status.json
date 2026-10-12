@@ -1,0 +1,34 @@
+{
+ "_fixture": "REAL GET /api/data-quality/status captured 2026-10-13 ~00:25 IST, trimmed to the feed outage fields T139 reads",
+ "ok": true,
+ "at": "2026-10-12T18:55:25.504Z",
+ "feed": {
+  "at": "2026-10-12T18:55:25.504Z",
+  "level": "CRITICAL",
+  "outage": false,
+  "openOutage": null,
+  "pastOutages": [
+   {
+    "from": "2026-10-12T18:43:57.006Z",
+    "fromMs": 1791830637006,
+    "to": "2026-10-12T18:43:59.404Z",
+    "durationMs": 2398,
+    "reason": "no successful poll for 57450 ms — cause: chain lane idle — no index chain was requested or the broker did not answer; index chains: NIFTY 57.5s ago, SENSEX 194.5s ago, BANKNIFTY 191.4s ago",
+    "cause": "chain lane idle — no index chain was requested or the broker did not answer; index chains: NIFTY 57.5s ago, SENSEX 194.5s ago, BANKNIFTY 191.4s ago"
+   },
+   {
+    "from": "2026-10-12T18:48:36.628Z",
+    "fromMs": 1791830916628,
+    "to": "2026-10-12T18:48:46.024Z",
+    "durationMs": 9396,
+    "reason": "no successful poll for 30788 ms — cause: chain lane idle — no index chain was requested or the broker did not answer; index chains: NIFTY 36.9s ago, SENSEX 33.9s ago, BANKNIFTY 30.8s ago",
+    "cause": "chain lane idle — no index chain was requested or the broker did not answer; index chains: NIFTY 36.9s ago, SENSEX 33.9s ago, BANKNIFTY 30.8s ago"
+   }
+  ],
+  "thresholds": {
+   "minCoveragePct": 80,
+   "criticalCoveragePct": 50,
+   "outageAfterMs": 30000
+  }
+ }
+}

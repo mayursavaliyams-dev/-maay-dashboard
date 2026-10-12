@@ -1,0 +1,144 @@
+{
+ "ok": true,
+ "at": 1791831325269,
+ "observed": {
+  "NIFTY": {
+   "lastChainAt": 1791831324055,
+   "ageSec": 1.2,
+   "lastWaitMs": 0,
+   "lastPriority": "high",
+   "arrivals": 79
+  },
+  "SENSEX": {
+   "lastChainAt": 1791831302286,
+   "ageSec": 23,
+   "lastWaitMs": 3105,
+   "lastPriority": "high",
+   "arrivals": 53
+  },
+  "BANKNIFTY": {
+   "lastChainAt": 1791831305393,
+   "ageSec": 19.9,
+   "lastWaitMs": 6210,
+   "lastPriority": "high",
+   "arrivals": 50
+  }
+ },
+ "connector": {
+  "NIFTY": {
+   "lastChainAt": 1791831324055,
+   "ageSec": 1.2,
+   "reads": 79,
+   "highPriorityReads": 51,
+   "lastWaitMs": 0,
+   "maxWaitMs": 6090,
+   "avgWaitMs": 1641
+  },
+  "SENSEX": {
+   "lastChainAt": 1791831302286,
+   "ageSec": 23,
+   "reads": 53,
+   "highPriorityReads": 38,
+   "lastWaitMs": 3105,
+   "maxWaitMs": 6226,
+   "avgWaitMs": 2426
+  },
+  "BANKNIFTY": {
+   "lastChainAt": 1791831305393,
+   "ageSec": 19.9,
+   "reads": 50,
+   "highPriorityReads": 41,
+   "lastWaitMs": 6210,
+   "maxWaitMs": 6230,
+   "avgWaitMs": 5034
+  }
+ },
+ "lane": {
+  "calls": 188,
+  "highCalls": 130,
+  "queued": 0,
+  "queuedHigh": 1,
+  "waitedSec": 366,
+  "refusals": 0,
+  "lastRefusalAt": null,
+  "refusedInARow": 0,
+  "pausedSec": 0,
+  "restingForSec": 0,
+  "byCaller": [
+   {
+    "who": "unknown",
+    "calls": 177,
+    "lastAt": "2026-10-12T18:55:24.065Z"
+   },
+   {
+    "who": "server:3437 ← server·_buildOptionSnapshot ← server:3646",
+    "calls": 4,
+    "lastAt": "2026-10-12T18:30:36.436Z"
+   }
+  ]
+ },
+ "candleCoverage": {
+  "NIFTY": {
+   "segment": "NSE_FNO",
+   "bars": "sampled",
+   "source": "data/opt-candles (REST chain arrivals)",
+   "minutesWithBar": 0,
+   "minutesElapsed": 0,
+   "pct": null,
+   "maxGapMin": null,
+   "first": null,
+   "last": null,
+   "lastRecorded": {
+    "at": 1791831324055,
+    "legs": 216,
+    "skipped": null
+   }
+  },
+  "BANKNIFTY": {
+   "segment": "NSE_FNO",
+   "bars": "sampled",
+   "source": "data/opt-candles (REST chain arrivals)",
+   "minutesWithBar": 0,
+   "minutesElapsed": 0,
+   "pct": null,
+   "maxGapMin": null,
+   "first": null,
+   "last": null,
+   "lastRecorded": {
+    "at": 1791831305393,
+    "legs": 314,
+    "skipped": null
+   }
+  },
+  "SENSEX": {
+   "segment": "BSE_FNO",
+   "bars": "sampled",
+   "source": "data/opt-candles (REST chain arrivals)",
+   "minutesWithBar": 0,
+   "minutesElapsed": 0,
+   "pct": null,
+   "maxGapMin": null,
+   "first": null,
+   "last": null,
+   "lastRecorded": {
+    "at": 1791831302286,
+    "legs": 388,
+    "skipped": null
+   }
+  }
+ },
+ "wsOptions": {
+  "day": "2026-10-13",
+  "indexLadder": {
+   "built": false,
+   "legs": 0,
+   "expiry": {},
+   "reason": null
+  },
+  "refused": 0,
+  "indexRefused": null,
+  "bySegment": []
+ },
+ "note": "ageSec = seconds since that index chain ARRIVED from the broker; waitMs = time the read queued in the shared 1-per-3.1 s chain lane; candleCoverage = minutes since 09:15 with a sampled opt-candles bar; wsOptions = WebSocket option contracts per segment with trades today (ws-trades bars)",
+ "_fixture": "REAL GET /api/feed/index-chains captured 2026-10-13 ~00:25 IST (market closed); lane.byCaller trimmed to 2 rows"
+}

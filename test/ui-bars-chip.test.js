@@ -89,7 +89,7 @@ const ROUTES = {
   '/api/blast-watch': ['blast-watch.html', 'master-task.html'],
   '/api/stock-hl': ['home.html', 'stock-hl.html'],
   '/api/orb-scanner/ema-cross': ['orb-scanner.html'],
-  '/api/buylow/status': [], '/api/trend-ride/status': [], '/api/signal/': [], '/api/index-chain/latest': [], '/api/feed/index-chains': []
+  '/api/buylow/status': [], '/api/trend-ride/status': [], '/api/signal/': [], '/api/index-chain/latest': [], '/api/feed/index-chains': ['data-panel.html', 'js/feed-index-chains.js']   // T139 feed health card
 };
 /* Files that name a labelled route but show no panel built from it (reason kept with the exclusion). */
 const EXCLUDED = {
@@ -110,7 +110,7 @@ for (const [route, files] of Object.entries(ROUTES)) for (const f of files) {
   ok(/BarsChip\.(of|html|mount|after)\(/.test(src) || /barsChip\(/.test(src), f + ' renders the chip from the payload (BarsChip.*)');
   wired.add(f);
 }
-const PAGE_OF_JS = { 'js/iv-oi-ema-view.js': 'iv-oi-ema.html' };
+const PAGE_OF_JS = { 'js/iv-oi-ema-view.js': 'iv-oi-ema.html', 'js/feed-index-chains.js': 'data-panel.html' };
 for (const f of wired) {
   if (f.endsWith('.html')) ok(/<script src="\/js\/bars-chip\.js"><\/script>/.test(read(f)), f + ' loads /js/bars-chip.js');
   else if (PAGE_OF_JS[f]) ok(/\/js\/bars-chip\.js/.test(read(PAGE_OF_JS[f])), PAGE_OF_JS[f] + ' loads /js/bars-chip.js before ' + f);

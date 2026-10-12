@@ -2692,3 +2692,45 @@ chip or an exclusion, no hardcoded chip text. Six existing sandboxed tests (`ui-
 
 **Rollback.** Copy `backups/t141-bars_2026-10-13/*.html` → public/, `js/*` → public/js/, `test/*` → test/,
 `233-UI-FOLLOWUPS.md` → docs/; delete `public/js/bars-chip.js` and `test/ui-bars-chip.test.js`. Static files, no restart.
+
+## T139 Feed health card
+
+**Where and why.** On `/data-panel.html` as section "0 · Feed health — index option chains", right under the KPI row — not
+on `/home.html`. Home is already a 15-card, 4-column grid sized to one screen (`data-fit`) and its existing "Feed health"
+card (`/api/ops/health` + last restart) has no room for three per-index blocks plus outage reasons that run to ~250
+characters each. Data Panel is the page whose job is "which feed is slow", scrolls as a normal page, and already shows
+the REST lanes this card's numbers come from.
+
+**Data (GET only, every 30 s; 0 POST).**
+- `GET /api/feed/index-chains` (S1 T68/T79) — per index NIFTY / BANKNIFTY / SENSEX: chain age = `observed[inst].ageSec`
+  (feed monitor), falling back to `connector[inst].ageSec`; last chain time, arrivals, lane wait avg/max;
+  `candleCoverage[inst]` → "minutesWithBar of minutesElapsed min (pct%)" + longest gap; `wsOptions.bySegment[]` →
+  "withTrades of contracts traded · tradedMinutes traded min" per segment.
+- `GET /api/data-quality/status` → `feed.pastOutages[]` + `feed.openOutage`. The index-chains route carries NO outage
+  list; outages are one feed-wide list (not per index) and the backend keeps only the last 20 since the bot started, so
+  the card says the count is a floor, not the day total (10-12's 96 outages came from server.log, not this API).
+  "Today" = outages whose start falls on the IST day of the payload's `at`. Newest first; 5 shown, the rest in a
+  collapsed `<details>` (page flow, no inner scroll). Each reason is shown exactly as sent, HTML-escaped.
+
+**Rules.** STALE when age > 15 s (strictly; T68's DUE rule) unless the payload sends `staleAfterSec` or
+`thresholds.staleSec` — it does not today, so the footnote says "default". FRESH otherwise. Market closed (UIKit market
+state not open) → a "MARKET CLOSED — last state as of HH:MM:SS IST, day — not live" banner and per index "LAST HH:MM",
+no FRESH/STALE verdict, the word LIVE never shown. Any null → "—" (coverage pct null → "—", never 0 %); empty
+`bySegment` → "—" with the ladder reason. Index-chains error / ok:false → "feed health unavailable" (error in tooltip);
+outage source error → "Outages today: — (outage list unavailable)" while the chain blocks still render. Both catches go
+through `agCatch`. The T141 chip shows the payload's own `bars` field (SAMPLED on coverage, WS on a segment).
+
+**Files.** `public/js/feed-index-chains.js` (pure UMD, `window.FeedIndexChains.html(chains, dq, {now, marketOpen})`),
+`public/data-panel.html` (slot, CSS, loader, bars-chip.js), `test/ui-feed-health.test.js` (43 checks) with real trimmed
+payloads `test/fixtures/ui-live-2026-10-13/feed-index-chains.json` + `data-quality-status.json` (00:25 IST, market
+closed: NIFTY 1.2 s FRESH, BANKNIFTY 19.9 s / SENSEX 23 s STALE, 2 outages), `test/ui-bars-chip.test.js` (route wired).
+
+**Live at 00:30 IST 13 Oct (market closed).** Banner "last state … not live"; chains arrive every few seconds even at
+night (ages 3–60 s, 55–84 arrivals since the 23:5x restart); coverage "—" for all three (new IST day, no minute since
+09:15 yet); WS options "—, no option contract subscribed"; 3 outages today, all "chain lane idle — no index chain was
+requested or the broker did not answer". Headless Edge 1366/390: card inner scroll 0, page sideways 0, 0 POST, the only
+console error is the pre-existing `/favicon.ico` 404. All 41 `test/ui-*.test.js` + perf-budget pass.
+
+**Rollback.** Copy `backups/t139-feed_2026-10-13/data-panel.html` → public/, `ui-bars-chip.test.js` → test/,
+`233-UI-FOLLOWUPS.md` → docs/; delete `public/js/feed-index-chains.js`, `test/ui-feed-health.test.js` and
+`test/fixtures/ui-live-2026-10-13/`. Static files, no restart.
