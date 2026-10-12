@@ -73,22 +73,42 @@
     for (var n = el; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return true;
     return false;
   }
+  /* T125 (2026-10-12): a table that fits the width has NO scrolling ancestor, so its CSS `th{position:sticky;top:0}`
+     sticks to the top of the WINDOW — underneath the fixed app bar + ticker, where nobody can see it (measured:
+     alerts, news-diagram, results-watch headers at y=0 behind a 74 px bar). Such a sticky cell is moved down to the
+     bar's bottom edge. Only a sticky cell whose top is ABOVE the bar is touched; a page that already sticks lower
+     keeps its value. */
+  function pinPageHead(t, off) {
+    /* a table with no <thead> (news-diagram D5) keeps its header <th> cells in the first row */
+    var head = t.tHead ? t.tHead.rows : (t.rows.length ? [t.rows[0]] : []);
+    var cells = t.tHead ? [t.tHead] : [];
+    for (var r = 0; r < head.length; r++) for (var c = 0; c < head[r].cells.length; c++) cells.push(head[r].cells[c]);
+    for (var k = 0; k < cells.length; k++) {
+      var el = cells[k], cs = getComputedStyle(el);
+      if (cs.position !== 'sticky') continue;
+      var top = parseFloat(cs.top);
+      if (top >= 0 && top < off - 0.5) el.style.top = off + 'px';
+    }
+  }
   function scan() {
     scanPending = false;
-    var out = [], ts = document.querySelectorAll('table');
+    var out = [], ts = document.querySelectorAll('table'), off = topOffset();
     for (var i = 0; i < ts.length; i++) {
       var t = ts[i];
-      if (!t.tHead || !t.tHead.rows.length) continue;
-      var w = null;
+      var hasHead = !!(t.tHead && t.tHead.rows.length);
+      if (!hasHead && !(t.rows.length && t.rows[0].querySelector('th'))) continue;
+      var w = null, vbox = false;
       for (var n = t.parentElement; n && n !== document.body; n = n.parentElement) {
         var cs = getComputedStyle(n);
         if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') { w = n; break; }
-        if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') break;
+        if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') { vbox = true; break; }
       }
-      if (!w || w.scrollHeight > w.clientHeight + 2 || inOverlay(w)) continue;   // a box that scrolls up/down keeps its own sticky header
+      if (!w) { if (!vbox && off > 0 && !inOverlay(t)) pinPageHead(t, off); continue; }
+      if (!hasHead) continue;                                              // stickHead moves a <thead>; none here
+      if (w.scrollHeight > w.clientHeight + 2 || inOverlay(w)) continue;   // a box that scrolls up/down keeps its own sticky header
       out.push({ t: t, w: w });
     }
-    for (var j = 0; j < list.length; j++) if (out.every(function (o) { return o.t !== list[j].t; })) list[j].t.tHead.style.removeProperty('transform');
+    for (var j = 0; j < list.length; j++) if (out.every(function (o) { return o.t !== list[j].t; })) { list[j].t.tHead.style.removeProperty('transform'); list[j].t.tHead.removeAttribute('data-agfit-d'); }
     list = out;
     schedule();
   }
@@ -113,11 +133,17 @@
     for (var i = 0; i < list.length; i++) {
       var t = list[i].t, w = list[i].w, h = t.tHead;
       if (!document.contains(t)) continue;
+      /* ht = where the thead sits inside the table without our shift (a <caption> puts it lower than the table's
+         top edge — capture.html's header stopped 21 px short of the bar and rows showed above it; T125). Measured
+         from the rects minus the shift already applied: offsetTop is not usable, because once the thead gets
+         position:relative its offsetParent stops being the table and the value flipped every frame. */
       var r = t.getBoundingClientRect(), hh = h.offsetHeight;
-      var d = Math.max(0, Math.min(off - r.top, r.height - hh * 2));
+      var ht = Math.max(0, h.getBoundingClientRect().top - r.top - (Number(h.getAttribute('data-agfit-d')) || 0));
+      var d = Math.max(0, Math.min(off - r.top - ht, r.height - ht - hh * 2));
       var tf = d > 0.5 ? 'translateY(' + Math.round(d) + 'px)' : '';
       if (h.style.transform !== tf) {
         h.style.transform = tf;
+        h.setAttribute('data-agfit-d', tf ? String(Math.round(d)) : '0');
         if (tf) { h.style.position = 'relative'; h.style.zIndex = '3'; }
       }
       if (!want && w.scrollWidth > w.clientWidth + 1) {

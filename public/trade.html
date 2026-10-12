@@ -15,7 +15,7 @@
   .mono{font-variant-numeric:tabular-nums}
 
   /* ===== Header ===== */
-  header{display:flex; align-items:center; gap:20px; padding:18px 2px 14px; position:sticky; top:0;
+  header{display:flex; align-items:center; gap:20px; padding:18px 2px 14px; position:static; /* T125: was sticky top:0 — under the fixed app bar */
     background:linear-gradient(180deg,var(--bg) 70%,transparent); z-index:20; flex-wrap:wrap}
   .brand{font-size:15px; font-weight:700; letter-spacing:.5px}
   .brand .dot{color:var(--green)}

@@ -2527,3 +2527,62 @@ scroll, no inner scroll, no Telegram text.
 
 **Rollback.** Copy `backups/t124_2026-10-12/*` back (ema-latency.js → public/js/, *.html → public/, ui-ema-latency.test.js →
 test/, 233-UI-FOLLOWUPS.md → docs/) and delete the three new fixtures. Static files, no restart.
+
+## T125 visual QA
+
+S2, TASKS T125, 2026-10-12 22:03-22:50 IST. After today's full-page-scroll change (T117) and ~20 other S2 commits, the
+automated checks were green but nobody had looked at the pages. Method: every live page (60 = the rail list minus
+the six retired pages and login; signal-heatmap, ami-heatmap and freechart included because they are not retired),
+full-page screenshots in headless Edge against live :3000 at 1366x768 and 390x844 (mobile), dark and light
+(`ag-theme` in localStorage + emulated prefers-color-scheme, so v2 pages set `data-theme` the way the kit does),
+240 images in `reports/ui/2026-10-12/t125/<page>-<w>-<theme>.png` (git-ignored; pages taller than 9,000 px are cut
+at 9,000). Every page was looked at (both themes side by side at 1366; the phone strip for the risky layouts).
+Programmatic flags per shot (`flags.json` next to the images): elements of height 0 holding visible text (0 found);
+canvas / chart containers under 50 px tall (only chart-any's 28 px time-scale strips and 72 px axis corner of the
+lightweight-charts canvas — by design, the main canvas is full size; the other hits were text labels whose id
+contains "chart"); every `position:sticky` element checked after scrolling its container under the app bar
+(covered = sticks above the bar's bottom edge; notSticking = scrolled away). Only GET requests; nothing clicked.
+
+| Page | Defect found | Fixed / left (why) |
+|---|---|---|
+| alerts, results-watch, news-diagram (D5) | table header `th{position:sticky;top:0}` stuck at y=0, BEHIND the fixed app bar + ticker (74 px) — the header vanished while reading the rows | **Fixed (fit.js `pinPageHead`)**: a table with no scrolling ancestor gets its sticky header cells moved to the bar's bottom edge (`--workspace-offset`, else `--uik-top-h`); only a sticky top above the bar is touched; tables with header cells but no `<thead>` (news-diagram D5) included. Re-measured: th@74 |
+| capture | sideways-box header shift stopped 21 px short of the bar (the `<caption>` offset); rows showed above the header | **Fixed (fit.js)**: the shift subtracts where the thead sits inside the table, measured from rects minus the shift already applied (offsetTop flipped every frame once the thead became position:relative). Re-measured: header at 74.75 |
+| capture, greeks, heatmap, pop, stock-hl, strategy, trade | the page's own top bar / header was `position:sticky;top:0` → stuck under the fixed app bar, invisible | **Fixed**: those bars are `position:static` (the app bar above already carries the context; the page title scrolls with the page). pop's context strip `top:53px` → `top:var(--workspace-offset)` |
+| option-chains | news pane heading `.nhd` sticky at top:0 → under the app bar | **Fixed**: sticks at `--workspace-offset` |
+| dashboard (Command) | `.cmdbar` sticky at top:0 → under the app bar | **Fixed**: `top:var(--workspace-offset)` |
+| dashboard, High/Low tab | the `.hlm` metric-grid rule (display:grid, 3 columns) also matched the H/L-mapping TABLE (`class="chain mq hlm"`): thead and tbody side by side, rows spilled over the Strike timeline pane | **Fixed**: `table.chain.hlm{display:table}` |
+| dashboard, High/Low + Book tabs | the tall right pane spans two rows; its height was shared into row 1 → ~280 px blank gap under "High / Low levels" | **Fixed**: `grid-template-rows:auto 1fr` on those tabs |
+| dashboard, phone | two forced columns squeezed the left pane to ~30 px (one letter per line, over the timeline) | **Fixed**: one column below 900 px; the tall pane un-spans |
+| news-diagram | D1 / D3 panes stretched to the height of the D4 list (~2,000 px): drawing at the top, empty box below | **Fixed**: D1/D3 `align-self:start` + sticky under the app bar (each is shorter than the window: header + `clamp(340px,56vh,640px)`), so the drawings stay in view while the ranked list scrolls |
+| ami-heatmap | its "ultra-dense" block `nav a{padding:3px 8px !important}` hit the shared rail: labels slid under their icons ("Hme", "stlook") | **Fixed**: scoped to `nav:not(.agrail-nav)` |
+| iv-oi-ema (rail) | the rail turned the status word "Agree score" into a class `score`; the page's own `.score` rule stretched AMI × Bot's dot into a grey pill | **Fixed (rail.js)**: only blocked / paper / research become a class |
+| quant | "● MARKET_CLOSED" badge (`position:absolute`, bottom-right) sat on top of the TODAY stat | **Fixed**: badge is in the flow under the stats |
+| pattern-signals (light) | instrument names in hard-coded dark-theme pastels (#fbbf24 / #7dd3fc / #c4b5fd), ~1.5:1 on the light cards | **Fixed**: CSS variables with darker light-theme values (#a16207 / #0369a1 / #6d28d9) |
+| chart-any, watchlists (light) | inputs hard-coded `#0a111d` / `#0c1420` — a black box in the light theme | **Fixed**: `var(--surface)` (dark fallback kept) |
+| market-data | missing values printed "-" and momentum "-%" (owner rule: null → "—"); table header hard-coded dark navy in the light theme | **Fixed**: "—" (no "%" on a missing number); header uses `--panel2` / `--muted` |
+| ai-report (phone) | P&L cells broke "+" from "₹1,747" onto two lines | **Fixed**: `td.right.mono{white-space:nowrap}` |
+| two-side | a few rows taller than the rest (LT, ZYDUSLIFE) | **Left**: the row carries a second line of event text — content, not a layout fault |
+| payoff (phone) | leg selects in the Legs table are ~40 px wide; the chosen value is clipped ("s", "I", "225") | **Left**: needs a table-to-card redesign at 390 px, not a QA fix; values readable on desktop and in the summary |
+| market-data, watchlists, screener, stock (empty state) | most of the window empty below a short page | **Left**: correct — the page is short (full-page rule: no stretching); stock waits for a symbol, screener for a query |
+| orb-scanner, opt-watch, alerts, writing-board, stock-hl (phone) | very long pages (50,000-295,000 px) | **Left**: by design (full-page rule exceptions above); opt-watch rows are window-virtual |
+| all other pages | no overlap, no collapsed card, no unreadable light text, no cut button seen | — |
+
+**Re-measured after the fixes** (headless Edge, light, 1366 + 390, live :3000): every sticky element on the changed
+pages sits at the bar's edge (74 / 76 px) or lower; 0 covered, 0 not sticking; 0 page errors. S1 restarted the bot
+during the re-run; the pattern-signals / ami-heatmap shots from that minute show "loading…" (server warming up), not
+a fault.
+
+**Guards.** New `test/ui-visual.test.js` (28 checks): no page bar sticks at top:0 under the app bar (verified to fail
+on all eight backed-up originals); fit.js pins page-level sticky headers, moves only headers above the bar, measures
+the thead shift from rects, no silent catch; ami-heatmap's dense nav rule cannot reach the rail; rail status classes
+whitelisted; dashboard hlm table / row gap / phone column; news-diagram fixed drawing boxes and no stretch; quant
+badge in flow; pattern-signals light colours; no hard-coded dark inputs on chart-any / watchlists; market-data "—";
+ai-report nowrap. `test/ui-shell.test.js` rollback check updated for fit.js's new table filter. All 39
+`test/ui-*.test.js` + perf-budget (47) pass; the S1 tests that read these public files pass.
+
+**Files.** public/js/fit.js, public/js/rail.js, public/{dashboard,capture,greeks,heatmap,pop,stock-hl,strategy,trade,
+option-chains,news-diagram,ami-heatmap,quant,pattern-signals,chart-any,watchlists,market-data,ai-report}.html,
+test/ui-visual.test.js (new), test/ui-shell.test.js. CSS/JS only — no data logic changed.
+
+**Rollback.** Copy `backups/t125-qa_2026-10-12/*` back (fit.js, rail.js → public/js/; *.html → public/;
+ui-shell.test.js → test/; 233-UI-FOLLOWUPS.md → docs/) and delete test/ui-visual.test.js. Static files, no restart.

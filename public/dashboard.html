@@ -1032,6 +1032,23 @@
   html[data-dash-tab] .wrap-cols[data-fit] .pane.tall{ align-self:start; }
   .cmdbar{ position:sticky; top:0; z-index:30; }
 </style>
+<style>/* T125 visual QA (2026-10-12, docs/233 "T125 visual QA"), measured in headless Edge after the full-page change:
+   1. The command bar stuck at top:0 — UNDER the fixed app bar + ticker, so it was never visible once scrolled.
+      It now sticks below them (--workspace-offset is written by ticker.js, --uik-top-h by ui-kit.js).
+   2. `.hlm` (the H/L metric grid, display:grid) also matched the H/L-mapping TABLE (class "chain mq hlm"):
+      the table became a 3-column grid, thead and tbody side by side, rows spilling over the strike timeline.
+   3. High/Low and Book tabs: the tall pane spans two rows, and with auto rows its height was shared out to row 1
+      — a ~280 px empty gap under "High / Low levels". Row 2 is now the flexible row that absorbs it.
+   4. Phone / narrow window: two forced columns squeezed the left pane to ~30 px (one letter per line, overlapping
+      the timeline). Below 900 px every tab is one column. */
+  .cmdbar{ top:var(--workspace-offset, var(--uik-top-h, 0px)); }
+  table.chain.hlm{ display:table; margin-top:0; }
+  html[data-dash-tab="hl"] .wrap-cols[data-fit], html[data-dash-tab="book"] .wrap-cols[data-fit]{ grid-template-rows:auto 1fr !important; }
+  @media (max-width:900px){
+    html[data-dash-tab] .wrap-cols[data-fit]{ grid-template-columns:minmax(0,1fr) !important; grid-template-rows:none !important; }
+    html[data-dash-tab]:not([data-dash-tab="all"]) .wrap-cols[data-fit] .pane.tall{ grid-row:auto; grid-column:auto; }
+  }
+</style>
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
   @media (max-width:600px){ .wrap-cols section.pane > .pane-x{min-height:32px !important} .stkside .hd .nm[onclick]{display:inline-flex;align-items:center;min-height:32px} .indhead{flex-wrap:wrap}.stkside{overflow-x:auto}#hlAlertBox{left:8px;right:8px;bottom:66px;max-width:none !important;flex-wrap:wrap} }
 </style>

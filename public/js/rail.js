@@ -313,7 +313,9 @@
         var on = isHere(p);
         h += '<a href="' + p.h + '"' + (on ? ' class="on" aria-current="page"' : '')
           + ' title="' + p.t + '"><i>' + p.i + '</i><span>' + p.t + '</span>'
-          + (p.s ? '<em class="agrail-status ' + p.s.toLowerCase() + '">' + p.s + '</em>' : '')
+          /* T125: only the three styled words become a class — "Agree score" used to add a bare `score` class, and
+             iv-oi-ema.html's own `.score` rule stretched that dot into a grey pill in the rail */
+          + (p.s ? '<em class="agrail-status' + (/^(blocked|paper|research)$/i.test(p.s) ? ' ' + p.s.toLowerCase() : '') + '">' + p.s + '</em>' : '')
           + '</a>';
       }
       h += '</section>';

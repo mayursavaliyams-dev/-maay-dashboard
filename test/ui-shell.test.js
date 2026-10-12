@@ -211,7 +211,10 @@ const APP = pages.filter(f => f !== 'login.html');
 // ── @test:rollback — removing fit.js leaves the pages readable ────────────────
 {
   const fit = fs.readFileSync(path.join(PUB, 'js', 'fit.js'), 'utf8');
-  ok(/if \(window\.__agFit\) return;/.test(fit) && /if \(!t\.tHead \|\| !t\.tHead\.rows\.length\) continue;/.test(fit),
+  /* T125: a table with header cells but no <thead> is now also seen (its sticky th is pinned under the app bar);
+     the <thead> shift still needs a real thead. */
+  ok(/if \(window\.__agFit\) return;/.test(fit) && /if \(!hasHead && !\(t\.rows\.length && t\.rows\[0\]\.querySelector\('th'\)\)\) continue;/.test(fit)
+     && /if \(!hasHead\) continue;/.test(fit),
     'the script runs once and only touches tables with a header, so it is safe to drop anywhere (or remove: the pages then simply lose the sticky header in sideways boxes)');
   const styled = [];
   for (const f of pages) {

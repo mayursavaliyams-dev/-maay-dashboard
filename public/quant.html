@@ -61,7 +61,8 @@
   .sub{ font-size:0.62rem; color:var(--muted); }
   .statrow{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:12px; }
   .stat .v{ font-size:1.15rem; font-weight:900; } .stat .l{ font-size:0.52rem; color:var(--muted); letter-spacing:1px; }
-  .safe{ position:absolute; bottom:10px; right:12px; font-size:0.55rem; font-weight:900; color:var(--green); border:1px solid rgba(0,224,138,.4); border-radius:5px; padding:2px 8px; letter-spacing:1px; }
+  /* T125: was position:absolute bottom-right — "● MARKET_CLOSED" sat on top of the TODAY stat. Now in the flow. */
+  .safe{ position:static; display:inline-block; margin-top:10px; font-size:0.55rem; font-weight:900; color:var(--green); border:1px solid rgba(0,224,138,.4); border-radius:5px; padding:2px 8px; letter-spacing:1px; }
 
   .win-card .x{ font-size:2.4rem; font-weight:900; color:var(--amber); line-height:1; }
   .kv{ display:flex; justify-content:space-between; font-size:0.64rem; padding:2px 0; border-bottom:1px dashed var(--qt-rule); }

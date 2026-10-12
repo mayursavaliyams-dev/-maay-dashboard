@@ -14,7 +14,7 @@ body{background:var(--bg-wash);color:var(--text);font-family:var(--font-ui);font
   line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:var(--sp-6);}
 button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 .topbar{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;background:var(--panel);
-  border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:sticky;top:0;z-index:60;}
+  border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:static;z-index:60;}  /* T125: was sticky top:0 — it stuck UNDER the fixed app bar (invisible) */
 .brand{font-weight:800;font-size:var(--fs-lg);letter-spacing:-.01em;}
 .ctl{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;background:var(--panel2);
   border-bottom:1px solid var(--border);padding:var(--sp-3) var(--sp-4);}

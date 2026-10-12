@@ -23,7 +23,7 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 
 /* ── chrome ─────────────────────────────────────────────────────────────── */
 .topbar{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;background:var(--panel);
-  border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:sticky;top:0;z-index:60;}
+  border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:static;z-index:60;}  /* T125: was sticky top:0 — it stuck UNDER the fixed app bar (invisible) */
 .brand{font-weight:800;font-size:var(--fs-lg);letter-spacing:-.01em;}
 .btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);
   padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);font-weight:600;min-height:36px;cursor:pointer;
@@ -37,7 +37,7 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 
 /* sticky context strip */
 .ctx{display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap;background:var(--panel2);
-  border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:sticky;top:53px;z-index:55;}
+  border-bottom:1px solid var(--border);padding:var(--sp-2) var(--sp-4);position:sticky;top:var(--workspace-offset, var(--uik-top-h, 0px));z-index:55;}  /* T125: top was 53px = under the 74 px app bar + ticker */
 .inst-tabs{display:flex;gap:3px;}
 .inst-tab{padding:var(--sp-1) var(--sp-3);border-radius:var(--radius);font-size:var(--fs-sm);font-weight:700;
   cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);min-height:32px;}

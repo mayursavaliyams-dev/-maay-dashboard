@@ -182,6 +182,11 @@ tr.fresh-row td{background:color-mix(in srgb, var(--blue) 7%, transparent)}
   .pane > .pb{flex:none;min-height:0;overflow:visible}
   #d1 .pb,#d3 .pb{height:clamp(340px,56vh,640px);overflow:hidden}
   @media (max-width:760px){ .grid,.grid.radar{grid-auto-rows:auto} #d1 .pb,#d3 .pb{height:320px} }
+  /* T125 visual QA: on a desktop the row is as tall as the D4 list (50+ stocks), so D1 / D3 were stretched into
+     ~2,000 px boxes that were empty below their drawing. They now keep their own height and ride under the top
+     bar while the list scrolls past — both are shorter than the window (header + clamp(340px,56vh,640px)), so
+     nothing in them can be hidden by the stick. */
+  @media (min-width:761px){ #d1,#d3{align-self:start;position:sticky;top:calc(var(--workspace-offset, var(--uik-top-h, 0px)) + 8px)} }
 </style>
 </head>
 <body>

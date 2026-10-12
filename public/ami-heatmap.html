@@ -349,7 +349,8 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 </head>
 <body >
 <style id="dense">/* ultra-dense terminal */
-nav.topnav, nav{ padding:4px 10px !important; } nav a{ padding:3px 8px !important; font-size:10.5px !important; }
+/* T125: scoped off the shared rail (.agrail-nav) — the bare `nav a` padding pulled every rail label under its icon ("Hme", "stlook") */
+nav:not(.agrail-nav){ padding:4px 10px !important; } nav:not(.agrail-nav) a{ padding:3px 8px !important; font-size:10.5px !important; }
 th,td{ padding:1px 2px !important; font-size:9.5px !important; line-height:1 !important; }
 .af-card{ width:136px !important; padding:4px 6px !important; }
 .hl-chip{ padding:4px 9px !important; }

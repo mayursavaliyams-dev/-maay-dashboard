@@ -60,6 +60,7 @@
     td{padding:8px 7px;border-bottom:1px solid var(--ar-td-edge);vertical-align:top}
     tr:last-child td{border-bottom:0}
     .right{text-align:right}.mono{font-variant-numeric:tabular-nums}
+    td.right.mono{white-space:nowrap}   /* T125: on a phone "+₹1,747" broke into "+" over "₹1,747" */
     .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .check{background:var(--ar-agent);border:1px solid var(--ar-agent-edge);border-radius:8px;padding:9px}
     .check b{font-size:.72rem}.check div{font-size:.68rem;color:var(--ar-check-fg);margin-top:4px}

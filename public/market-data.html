@@ -14,7 +14,7 @@
     button{border:1px solid color-mix(in srgb, var(--blue) 34%, transparent);background:var(--info-surface);color:var(--text-bright);border-radius:8px;padding:8px 12px;font-weight:900;cursor:pointer}
     .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:13px;min-width:0}.k{font-size:.72rem;color:var(--muted);text-transform:uppercase;font-weight:900;letter-spacing:.09em}.v{font-size:1.18rem;font-weight:950;margin-top:5px;word-break:break-word}
     .ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.muted{color:var(--muted)}
-    .tablewrap{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:auto}table{width:100%;border-collapse:collapse;min-width:980px}th,td{padding:11px 10px;border-bottom:1px solid rgba(148,168,192,.12);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:.74rem;color:#8fa3be;text-transform:uppercase;letter-spacing:.08em;background:#101b2b}td{font-weight:850}.tag{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);padding:3px 8px;font-size:.78rem;font-weight:950}.bull{color:var(--up-soft);border-color:color-mix(in srgb, var(--green) 28%, transparent);background:color-mix(in srgb, var(--green) 8%, transparent)}.bear{color:var(--down-soft);border-color:color-mix(in srgb, var(--red) 28%, transparent);background:color-mix(in srgb, var(--red) 8%, transparent)}.neutral{color:var(--warn-soft);border-color:color-mix(in srgb, var(--amber) 28%, transparent);background:color-mix(in srgb, var(--amber) 8%, transparent)}
+    .tablewrap{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:auto}table{width:100%;border-collapse:collapse;min-width:980px}th,td{padding:11px 10px;border-bottom:1px solid rgba(148,168,192,.12);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:.74rem;color:var(--muted, #8fa3be);text-transform:uppercase;letter-spacing:.08em;background:var(--panel2, #101b2b)}td{font-weight:850}.tag{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);padding:3px 8px;font-size:.78rem;font-weight:950}.bull{color:var(--up-soft);border-color:color-mix(in srgb, var(--green) 28%, transparent);background:color-mix(in srgb, var(--green) 8%, transparent)}.bear{color:var(--down-soft);border-color:color-mix(in srgb, var(--red) 28%, transparent);background:color-mix(in srgb, var(--red) 8%, transparent)}.neutral{color:var(--warn-soft);border-color:color-mix(in srgb, var(--amber) 28%, transparent);background:color-mix(in srgb, var(--amber) 8%, transparent)}
     .note{margin-top:10px;border:1px solid color-mix(in srgb, var(--amber) 24%, transparent);background:color-mix(in srgb, var(--amber) 8%, transparent);color:var(--warn-soft);border-radius:8px;padding:10px 12px;font-size:.86rem;line-height:1.45}
     @media(max-width:900px){.top{flex-direction:column}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:18px 12px 32px}}
     @media(min-width:1920px){main{max-width:1680px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}body{font-size:17px}}
@@ -55,22 +55,24 @@
   <script>
     const $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const fmt = v => v == null ? '-' : String(v);
-    const age = ms => ms == null ? '-' : ms < 1000 ? `${ms}ms` : `${Math.round(ms/1000)}s`;
+    /* T125: a missing value reads "—" (owner rule), never "-" or "-%" */
+    const fmt = v => v == null ? '—' : String(v);
+    const pct = v => v == null ? '—' : String(v) + '%';
+    const age = ms => ms == null ? '—' : ms < 1000 ? `${ms}ms` : `${Math.round(ms/1000)}s`;
     function cls(label){ label=String(label||'').toLowerCase(); return label.includes('bull')?'bull':label.includes('bear')?'bear':'neutral'; }
     async function load(){
       const res = await fetch('/api/market-data/indicators', { cache:'no-store' });
       if(!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       $('poller').innerHTML = data.poller.enabled ? '<span class="ok">ON</span>' : '<span class="bad">OFF</span>';
-      $('interval').textContent = `${data.poller.pollMs || '-'} ms`;
+      $('interval').textContent = data.poller.pollMs ? `${data.poller.pollMs} ms` : '—';
       $('last').textContent = data.poller.lastRunAt || 'waiting';
-      $('source').textContent = data.source || '-';
+      $('source').textContent = data.source || '—';
       $('rows').innerHTML = (data.rows || []).map(r => {
         const ind = r.indicators || {}, tr = r.trend || {};
         return `<tr>
           <td>${esc(r.inst)}</td><td>${fmt(r.samples)}</td><td>${fmt(r.price)}</td><td>${fmt(ind.vwap)}</td><td>${fmt(ind.ema9)}</td><td>${fmt(ind.ema21)}</td>
-          <td>${fmt(ind.rsi14)}</td><td>${fmt(ind.macdHistogram)}</td><td>${fmt(ind.momentumPct)}%</td>
+          <td>${fmt(ind.rsi14)}</td><td>${fmt(ind.macdHistogram)}</td><td>${pct(ind.momentumPct)}</td>
           <td><span class="tag ${cls(tr.label)}" title="${esc((tr.reasons || []).join(' | ') || r.reason || '')}">${esc(tr.actionBias || r.reason || 'WAIT')}</span></td>
           <td class="${r.stale ? 'warn' : 'ok'}">${age(r.ageMs)}</td>
         </tr>`;

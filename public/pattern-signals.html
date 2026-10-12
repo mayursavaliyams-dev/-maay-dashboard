@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
 <style>
-  
+  :root{ --ps-nifty:#fbbf24; --ps-sensex:#7dd3fc; --ps-bank:#c4b5fd; }
+  html[data-theme="light"]{ --ps-nifty:#a16207; --ps-sensex:#0369a1; --ps-bank:#6d28d9; }   /* T125: ≥4.5:1 on the light cards */
   *{ box-sizing:border-box; }
   body{ margin:0; background:var(--bg-wash); color:var(--text); font-family:'Inter',system-ui,Segoe UI,Roboto,sans-serif; }
   a{ color:inherit; }
@@ -259,7 +260,9 @@ let curInst = 'ALL', curTf = '15,60';
 let timer = null;
 const psCatch = (tag, e, why) => (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })(tag, e, why);
 
-function instColor(i){ return i==='NIFTY'?'#fbbf24':i==='SENSEX'?'#7dd3fc':i==='BANKNIFTY'?'#c4b5fd':'#e6edf6'; }
+/* T125: the instrument colours were dark-theme pastels (#fbbf24 / #7dd3fc / #c4b5fd) and read at ~1.5:1 on the light
+   cards. They are CSS variables now, with darker values under [data-theme="light"] (style block below). */
+function instColor(i){ return i==='NIFTY'?'var(--ps-nifty)':i==='SENSEX'?'var(--ps-sensex)':i==='BANKNIFTY'?'var(--ps-bank)':'var(--text)'; }
 /* T115: every server string goes through escH before it reaches innerHTML. */
 function escH(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
 /* Number(null) is 0 — a missing number must stay missing. */

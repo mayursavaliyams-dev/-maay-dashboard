@@ -63,7 +63,7 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 /* ── TOP BAR ─────────────────────────────────────────────────────────────── */
 .topbar{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;
   background:var(--panel);border-bottom:1px solid var(--border);
-  padding:var(--s2) var(--s4);position:sticky;top:0;z-index:60;}
+  padding:var(--s2) var(--s4);position:static;z-index:60;}  /* T125: was sticky top:0 — it stuck UNDER the fixed app bar (invisible) */
 .brand{font-weight:800;font-size:var(--fs-base);letter-spacing:-.01em;}
 .brand .dot{color:var(--green);}
 .paper-chip{font-size:var(--fs-xs);font-weight:800;letter-spacing:.06em;padding:2px var(--s2);
