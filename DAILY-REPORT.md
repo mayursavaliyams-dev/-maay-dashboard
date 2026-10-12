@@ -41,6 +41,49 @@
 **5. જોખમ:** token 10:27 એ પૂરો થાય છે (bot 07:27 પછી નવો બનાવશે). Alerts મોટે ભાગે ઘોંઘાટ છે. Repo public છે.
 
 
+## 2026-10-12 (સોમવાર) — 21:00 રિપોર્ટ (21:30 એ લખ્યો)
+
+### 1. ટૂંકો સાર
+- 16:30 પછી S1 એ 11 કામ પૂરાં કર્યાં, અને bot ને 2 વાર restart કર્યો (17:19 અને 20:02).
+- Telegram આખા program માંથી કાઢી નાખ્યું (A16). Test હવે **328 / 328** પાસ થાય છે.
+- **Push નથી કર્યો**, કારણ કે repo હજુ public છે (A6). 21:30 એ ફરી ચકાસ્યું.
+
+### 2. TASKS (16:30 પછી)
+| S1 DONE | S2 DONE (commit થયાં) |
+|---|---|
+| T14 PERF batch 2 · T47 Phase 2 verify · T81/T82 Telegram removal · T77 ema-cross FINAL candles · T83 WS candles (~1.65 s) · T84 option candles · T40 ધીમા routes · T43 zones API · T44 paper books API · T85 raw ticks · T78 bars labels · T79 SENSEX candles | T105–T124, જેમાં T56 zones drawer, T57 paper books card, T120 Telegram UI માંથી કાઢ્યું, T121 latency UI |
+
+S1 નાં ખુલ્લાં કામ: T86 (SENSEX chain Sensibull પરથી), T80, T41, T46, T48. S2 ના board પર કોઈ TODO બાકી નથી.
+
+### 3. Paper / ડેટા
+| વસ્તુ | આંકડો |
+|---|---|
+| Paper books | COMPLETE (બધી book વાંચી શકાઈ) |
+| Raw ticks (20:02 થી) | 429 rows, 10.5 KB, ratio 4.8, drops 0 (બજાર બંધ છે; ખરો અંદાજ ~770 MB/દિવસ) |
+| Scanner WS coverage | 98.4%, ±3 ladder = 3,966 instruments |
+
+### 4. Phase gates
+કોઈ ફેરફાર નથી. એક પણ BUY રીત પાસ નથી, એટલે Phase 5 WAIT. Phase 2 verify: 12-10 એ FAIL. કાલે નવી ws-trade candles પર ફરી ચકાસીશ.
+
+### 5. Test અને perf-debt
+| વસ્તુ | આંકડો |
+|---|---|
+| npm test | **328 / 328** ✅ |
+| route-smoke (live) | 3 વાર PASS (20:0x) |
+| Perf-debt | 61 / 94 / 304 (આજે સવારે 63 / 110 / 321) |
+
+### 6. AI ખર્ચ
+AI ખર્ચ: આજે ₹0 · મહિને ₹0 / ₹4,500 (0%) · key: Claude configured, AI બંધ
+
+### 7. તમારા જવાબની રાહ
+A2, A4, A5 ( ખાલી કરવું — script તૈયાર), **A6 (repo public)**, A7, A13, A14, A15
+
+### 8. આગળ
+- 22:30 nightly plan.
+- કાલે 07:30 morning note, 08:15 token, 08:30 pre-market.
+- 10:20 latency / mismatch / outage રિપોર્ટ, જેમાં T68 અને T83 નું પહેલું market માપ આવશે.
+- 16:00 PERF batch 3 + census/scorecard. T86 (SENSEX chain) બજાર બંધ થયા પછી.
+
 ## 2026-10-12 (સોમવાર) — 16:30 રિપોર્ટ (17:10 એ લખ્યો)
 
 ### 1. ટૂંકો સાર
