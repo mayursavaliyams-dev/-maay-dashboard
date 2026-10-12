@@ -101,7 +101,8 @@ const EXCLUDED = {
   'chart.html': 'RETIRED page (ui-qa): scripts are type="text/plain" — strike-history.html carries the strike-chart chip',
   'signals4.html': 'RETIRED page (ui-qa): scripts are type="text/plain" — no live page reads /api/early-signals today',
   'command.html': 'RETIRED page (ui-qa): every page script is type="text/plain" and never runs — dashboard.html carries the multiconfirm chip',
-  'js/ema-latency.js': 'latency note from the ema-cross payload; orb-scanner.html carries the chip'
+  'js/ema-latency.js': 'latency note from the ema-cross payload; orb-scanner.html carries the chip',
+  'js/age-chip.js': 'T143 age / computing chip: names the T40 cached routes in its header only; capture.html carries the bars chip'
 };
 const wired = new Set();
 for (const [route, files] of Object.entries(ROUTES)) for (const f of files) {

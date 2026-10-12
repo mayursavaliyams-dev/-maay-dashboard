@@ -1297,7 +1297,7 @@
   <div class="sec-h">Signals & regime</div>
   <div class="grid2">
     <div class="card">
-      <div class="card-h">🌡️ VRP Regime <small>sell-timing · Phase-1 gate</small></div>
+      <div class="card-h">🌡️ VRP Regime <small>sell-timing · Phase-1 gate</small><span id="regimeAge"></span></div>
       <div class="card-b" id="regimeBox"><div class="flat" style="font-size:.72rem">loading…</div></div>
     </div>
     <div class="card">
@@ -1402,7 +1402,7 @@
   </section>
 
   <section data-tab="trend" class="pane compact">
-    <div class="sec-h">What the engines say now <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">four voters · agreement is not accuracy</small></div>
+    <div class="sec-h">What the engines say now <small style="text-transform:none;letter-spacing:0;font-weight:500;color:var(--dim2)">four voters · agreement is not accuracy</small><span id="tvNowAge"></span></div>
     <div id="tvNow"><div class="tv-load">reading /api/confirmed-signals…</div></div>
   </section>
 
@@ -1505,6 +1505,7 @@
 </div>
 <script src="/js/links.js"></script>
 <script src="/js/bars-chip.js"></script>
+<script src="/js/age-chip.js"></script>
 <script src="/js/market-day.js"></script>
 
 <script>
@@ -1653,14 +1654,37 @@ async function loadSparks() {
   }
 }
 
+/* T143: /api/regime is a cached slow route (S1 T40) — computedAt / ageSec / stale, 202 while the first
+   computation runs. AgeChip puts the age on the card, re-asks a 202 at most once per 10 s, and a 202's
+   empty `regimes:{}` is never painted as "no regime": the gauges say "computing…" instead. */
+const regimeLoader = AgeChip.loader(`${API}/api/regime`, { chip: 'regimeAge', onResult: paintRegimeBox });
+function paintRegimeBox(res) {
+  const box = document.getElementById('regimeBox');
+  if (!res.usable) {
+    box.innerHTML = `<div class="flat" style="font-size:.72rem" title="${String(res.title || '').replace(/"/g, '&quot;')}">Regime ${res.state === 'pending' || res.state === 'stuck' ? 'is still being computed by the server — nothing to show yet (not an empty answer)' : 'not shown — ' + String(res.text || '').replace(/</g, '&lt;')}</div>`;
+    return;
+  }
+  const regs = res.payload.regimes || {};
+  box.innerHTML = ['NIFTY','SENSEX','BANKNIFTY'].map(inst => {
+    const r = regs[inst] || {}; const c = r.components || {};
+    const vcls = r.verdict === 'SELL-ON' ? 'up' : r.verdict === 'REDUCE' ? 'flat' : 'dn';
+    return `<div class="reg">
+      <div class="r1"><span class="in">${window.agLinks ? agLinks.inst(inst, 'oi.html', { title: 'Open ' + inst + ' OI analysis' }) : inst}</span><span class="vd ${vcls}">${r.verdict || '—'}</span><span class="sc">score ${r.score ?? '—'}/100</span></div>
+      <div class="gauge"><i style="left:${Math.max(0,Math.min(100,r.score||0))}%"></i></div>
+      <div class="cmp">IVP ${c.ivPercentile ?? '—'} · VRP ${c.vrp ?? '—'} (IV ${c.ivImplied ?? '—'} − RV ${c.realizedVol ?? '—'}) · PCR ${c.pcr ?? '—'}</div>
+    </div>`;
+  }).join('');
+}
+
 async function load() {
   if (!(await healthGuard())) return;
-  let q, reg;
-  try { q = await (await fetch(`${API}/api/quant`, { cache: 'no-store' })).json(); } catch (_) { return; }
-  try { reg = await (await fetch(`${API}/api/regime`, { cache: 'no-store' })).json(); } catch (_) { reg = { regimes: {} }; }
+  let q;
+  try { q = await (await fetch(`${API}/api/quant`, { cache: 'no-store' })).json(); } catch (e) { dashCatch('dash.quant', e, 'top cards keep their last paint; the stale banner covers a dead server'); return; }
+  const regRes = await regimeLoader.load();
   if (!q.ok) return;
   document.getElementById('mkt').textContent = q.market === 'MARKET_CLOSED_HOLIDAY' ? 'MARKET CLOSED — NSE holiday' + (window.AGMarket && window.AGMarket.name() ? ' (' + window.AGMarket.name() + ')' : '') : (q.market || '');
-  const regs = (reg && reg.regimes) || {};
+  const regs = regRes.usable ? (regRes.payload.regimes || {}) : {};
+  const regAge = AgeChip.compact(regRes);
   const sigByInst = {}; (q.signals || []).forEach(s => sigByInst[s.inst] = s);
 
   // index cards (price + spark + regime + signal)
@@ -1674,7 +1698,7 @@ async function load() {
       <div class="chg ${up ? 'up' : 'dn'}" title="Change between the first and last available chart samples">Chart window: ${sp.length > 1 ? (chg >= 0 ? '▲ +' : '▼ ') + Math.abs(chg).toFixed(1) + ' (' + (chg >= 0 ? '+' : '') + pct.toFixed(2) + '%)' : '—'}</div>
       ${sparkSVG(sp, up)}
       <div class="foot">
-        <span class="regchip ${rcls}">🌡️ ${rg.verdict || '—'}${rg.score != null ? ' ' + rg.score : ''}</span>
+        <span class="regchip ${rcls}" title="Regime ${String(regRes.text || '').replace(/[<"&]/g, '')}">🌡️ ${rg.verdict || '—'}${rg.score != null ? ' ' + rg.score : ''}${regRes.state === 'stale' ? ' · ' + regAge : ''}</span>
         <span class="sigchip">signal <b class="${sg.decision === 'BUY' ? 'up' : sg.decision === 'SELL' ? 'dn' : 'flat'}">${sg.decision || '—'}${sg.probability != null ? ' ' + sg.probability + '%' : ''}</b></span>
       </div>
     </div>`;
@@ -1689,16 +1713,8 @@ async function load() {
     <div class="tile"><div class="l">AI / VRP / Gamma open</div><div class="v mono">${s.openNow}</div><div class="s">best win ${inr(s.biggestWin)}</div></div>
     <div class="tile"><div class="l">IV percentile</div><div class="v mono">${q.ivp!=null?q.ivp:'—'}</div><div class="s">${q.ivp>=50?'premium rich · sell':q.ivp!=null?'premium cheap':'—'}</div></div>`;
 
-  // regime gauges
-  document.getElementById('regimeBox').innerHTML = ['NIFTY','SENSEX','BANKNIFTY'].map(inst => {
-    const r = regs[inst] || {}; const c = r.components || {};
-    const vcls = r.verdict === 'SELL-ON' ? 'up' : r.verdict === 'REDUCE' ? 'flat' : 'dn';
-    return `<div class="reg">
-      <div class="r1"><span class="in">${window.agLinks ? agLinks.inst(inst, 'oi.html', { title: 'Open ' + inst + ' OI analysis' }) : inst}</span><span class="vd ${vcls}">${r.verdict || '—'}</span><span class="sc">score ${r.score ?? '—'}/100</span></div>
-      <div class="gauge"><i style="left:${Math.max(0,Math.min(100,r.score||0))}%"></i></div>
-      <div class="cmp">IVP ${c.ivPercentile ?? '—'} · VRP ${c.vrp ?? '—'} (IV ${c.ivImplied ?? '—'} − RV ${c.realizedVol ?? '—'}) · PCR ${c.pcr ?? '—'}</div>
-    </div>`;
-  }).join('');
+  // regime gauges (T143: painted only from an answer that carries its age)
+  paintRegimeBox(regRes);
 
   // signals
   document.getElementById('sigBox').innerHTML = (q.signals || []).map(x => {
@@ -3001,8 +3017,21 @@ setInterval(loadIndicators, 5000);
       + '</div>';
   }
 
-  function renderNow(cs){
+  /* T143: /api/confirmed-signals is a cached slow route (S1 T40). The pane is painted only from an
+     answer that carries its age; a 202 (first computation still running) says "computing…" instead of
+     its empty `signals:[]` ("No signal rows" would be a lie), and is re-asked at most once per 10 s. */
+  var csLoader = AgeChip.loader('/api/confirmed-signals', { chip: 'tvNowAge', onResult: renderNow });
+  function renderNow(res){
     var el = document.getElementById('tvNow');
+    if (!res || !res.usable){
+      el.innerHTML = '<div class="tv-state" title="' + esc((res && res.title) || '') + '">'
+        + ((res && (res.state === 'pending' || res.state === 'stuck'))
+          ? 'The server is still computing the engine votes — nothing to show yet. This is not an empty answer.'
+          : 'Engine votes not shown — ' + esc((res && res.text) || 'no answer') + '. Nothing is shown rather than an old or empty answer.')
+        + '</div>';
+      return;
+    }
+    var cs = res.payload;
     var sig = (cs && cs.signals) || [];
     if (!sig.length){ el.innerHTML = '<div class="tv-state">No signal rows. That is the feed being '
       + 'quiet, not the market being quiet — the two look identical here.</div>'; return; }
@@ -3039,7 +3068,7 @@ setInterval(loadIndicators, 5000);
       }
       renderHead(v); renderLive(v); renderBack(v); renderConf(v); renderFac(v);
     });
-    j('/api/confirmed-signals').then(renderNow);
+    csLoader.load().then(renderNow);
   }
 
   window.addEventListener('agTabChange', load);

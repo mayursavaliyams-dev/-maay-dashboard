@@ -243,6 +243,7 @@ tbody tr{cursor:pointer;}
 <script src="/js/instrument-meta.js"></script>
 <script src="/js/links.js"></script>
 <script src="/js/bars-chip.js"></script>
+<script src="/js/age-chip.js"></script>
 <script src="/js/market-day.js"></script>
 <script>
 const WH = `${location.protocol}//${location.hostname}:3100`;
@@ -774,17 +775,30 @@ loadDays().then(load).then(() => {
      and says so. A rate off a thin sample is the number people remember, and
      showing "27%" from 15 signals over 3 days would be the most misleading thing
      on this page. */
+  /* T143: /api/opt-at-low/accuracy is a cached slow route (S1 T40) — computedAt / ageSec / stale, 202
+     while the first computation runs. The age chip sits right after the badge; a 202 reads
+     "ACCURACY · computing…" (not "unresolved") and is re-asked at most once per 10 s. */
+  const accLoader = AgeChip.loader(`${location.origin}/api/opt-at-low/accuracy`, { after: 'accBadge', onResult: paintAccuracyFrom });
   async function paintAccuracy() {
+    if (!document.getElementById('accBadge')) return;
+    paintAccuracyFrom(await accLoader.load());
+  }
+  function paintAccuracyFrom(res) {
     const el = document.getElementById('accBadge');
     if (!el) return;
-    let j = null;
-    try { j = await (await fetch(`${location.origin}/api/opt-at-low/accuracy`, { cache: 'no-store' })).json(); }
-    catch (_) {
+    if (res.state === 'pending' || res.state === 'stuck') {
       el.className = 'tok-badge tok-unknown';
-      el.textContent = 'ACCURACY · unreachable';
-      el.title = 'The accuracy endpoint did not answer. Unknown, not clean.';
+      el.textContent = 'ACCURACY · computing…';
+      el.title = res.title;
       return;
     }
+    if (!res.usable) {
+      el.className = 'tok-badge tok-unknown';
+      el.textContent = res.status ? 'ACCURACY · unresolved' : 'ACCURACY · unreachable';
+      el.title = res.title + ' Unknown, not clean.';
+      return;
+    }
+    const j = res.payload;
     if (!j.ok) {
       el.className = 'tok-badge tok-unknown';
       el.textContent = 'ACCURACY · unresolved';

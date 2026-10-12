@@ -2794,3 +2794,61 @@ error is the pre-existing `/favicon.ico` 404. Shots: `reports/ui/2026-10-13/t142
 **Rollback.** Copy `backups/t142-sensex_2026-10-13/{trade.html,pattern-signals.html}` → public/,
 `ui-three-pages.test.js` → test/, `233-UI-FOLLOWUPS.md` → docs/; delete `public/js/sensex-failclosed.js` and
 `test/ui-sensex-failclosed.test.js`. Static files, no restart.
+
+## T143 cached-route age
+
+**Why.** S1's T40 (MAILBOX 2026-10-12 20:05, `route-snapshot.js`) serves the slow routes from the LAST COMPUTED
+answer, stamped `computedAt` (ISO) · `ageSec` · `stale` · `snapshot{maxAgeSec, refreshing, …}`, and answers
+**202** `{ok:false, pending:true, reason:'COMPUTING', <empty containers>}` while the first computation runs (503
+`COMPUTE_FAILED` if it failed with nothing to show). Before this, the pages showed those answers with no age, and a 202's
+empty containers were painted as real ("No signal rows", "ACCURACY · unresolved", empty regime gauges).
+
+**What was built (Verified).** One shared helper `public/js/age-chip.js` (`window.AgeChip`), driven by the payload only:
+
+| Payload | Chip | Page data |
+|---|---|---|
+| 200, age present, `stale:false` | muted "computed 42 s ago" (tooltip "As of HH:MM:SS IST", the server's stale limit, "refresh running" if so) | shown |
+| 200, `stale:true` — or the age, moved on by a shared 10 s repaint, passes the payload's own `snapshot.maxAgeSec` | amber "STALE · computed 3 min ago" | shown, with its age |
+| 200 with no `computedAt` / `ageSec` | amber "age unknown — not shown" | **not shown** (never old data without its age) |
+| 202 / `pending:true` | blue "computing…" (tooltip = server `detail`) | **not shown**; the page says "still being computed — not an empty answer" |
+| 202 after 6 re-asks | amber "still computing — [retry]" (button = one GET) | not shown |
+| 503 / network error / unreadable body | red "not computed — <reason>" (escaped) | not shown |
+
+Retry rule: `AgeChip.loader(url, {chip|after, onResult})`. A pending route is re-asked **at most once per 10 s** — the
+loader's own timer and the page's own poll share one gate (a page poll inside the 10 s returns the pending state without a
+fetch). While the tab is hidden the due re-ask is held and resumes on `visibilitychange`. After 6 re-asks (~1 min; the
+server's hard timeout is 45-60 s) it stops; the retry button restarts it. A fresh route keeps the page's normal cadence.
+Failures go through `agCatch` (counted, returned as state `failed`) — no silent catch; GET only.
+
+**Route → page → chip shown live** (headless Edge, 00:48-00:49 IST 13 Oct, market closed):
+
+| Route | Page / panel | Chip seen live |
+|---|---|---|
+| `/api/regime` | dashboard.html — Signals tab "VRP Regime" card header (gauges); index cards' 🌡️ regime chip gets the age in its tooltip and "· STALE n" when stale | "computed 17 s ago" (1366), "computed 50 s ago" (390); CDP fixture 202 → "computing…" + "Regime is still being computed by the server — nothing to show yet (not an empty answer)" |
+| `/api/confirmed-signals` | dashboard.html — Trend tab "What the engines say now" header | "computed 15 s ago" (1366); "STALE · computed 50 s ago" (390 — past its 45 s limit, so amber) |
+| `/api/opt-at-low/accuracy` | capture.html — header, right after the ACCURACY badge (and after the T141 bars chip slot) | "computed 87 s ago" (1366), "computed 0 s ago" (390); badge "ACCURACY · 15/20 sessions"; a 202 now reads "ACCURACY · computing…" |
+| `/api/event-filter` | no live page reads it | — |
+| `/api/gamma-blast/detect` | no live page reads it (gamma-blast panels read other routes) | — |
+| `/api/ami-signals/build-symbols` | no live page reads it | — |
+| (retired) signals4.html reads `/api/confirmed-signals` | RETIRED (OLD-PAGES): scripts are `type="text/plain"`, never run — left untouched | — |
+
+Plain `/api/opt-at-low` (capture, ema-scanner comment) is not a T40 cached route and carries no `computedAt` — no chip.
+
+**Tests.** New `test/ui-age-chip.test.js` (57): age formatting (s / min / h / d, null → null), IST "as of", stale
+amber (payload flag and local ageing past `maxAgeSec`), 202 → computing (not usable), 503 / no-age / no-answer → not
+usable, escaping; loader with fake timers + fake clock — first re-ask exactly at 10 s, 2 min of 1-per-second page polls
+→ 7 GETs with min gap ≥ 10 s, cap → stuck + no timer, retry → one GET, 202→200 handed to the page via `onResult`,
+hidden tab holds the re-ask then resumes; dashboard `paintRegimeBox` / `renderNow` and capture `paintAccuracyFrom` cut
+out and run in a vm — nothing painted from a 202 or an age-less 200; static sweep — the only live readers are
+capture.html + dashboard.html, both load `/js/age-chip.js`, read each route through `AgeChip.loader`, no raw fetch
+left. `test/ui-bars-chip.test.js` lists `js/age-chip.js` as an exclusion (names routes in its header only). All 43
+`test/ui-*.test.js` + perf-budget pass.
+
+**Browser.** 1366 and 390, live and with the CDP 202 fixture (GET only, no click, no POST): no new console errors (only
+the pre-existing `/api/opthl-archive` and `/favicon.ico` 404s; one run also logged a browser-extension's noise, not
+from this repo); no sideways scroll on the default views; the only inner scroller found is the rail `aside.agrail`
+(pre-existing, navigation). Shots: `reports/ui/2026-10-13/t143-*.png`.
+
+**Rollback.** Copy `backups/t143-age_2026-10-13/{dashboard.html,capture.html}` → public/, `ui-bars-chip.test.js` →
+test/, `233-UI-FOLLOWUPS.md` → docs/; delete `public/js/age-chip.js` and `test/ui-age-chip.test.js`. Static files, no
+restart.
