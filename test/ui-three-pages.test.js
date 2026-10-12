@@ -1,4 +1,5 @@
 'use strict';
+// @test:integration @test:regression
 /**
  * ui-three-pages — T115: strike-history.html, heatmap.html, pattern-signals.html vs
  * PROMPT-FULL-UI-UPDATE Part B (honesty standard) + their Part C row.

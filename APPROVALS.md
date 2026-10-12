@@ -19,4 +19,4 @@ Default if no answer in 24 h is always the SAFE option.
 | A13 | S1 | Alert cap પછી પણ heavyWriting લગભગ બધા score 10 આપે છે (09-10: 317 માંથી 285), એટલે cap લગભગ કામ નથી કરતું. heavyWriting ની strength ની ગણતરી કડક કરું (પહેલાં backtest)? | હા / ના | ના: હાલનું રહેશે | |
 | A14 | S1 | Alert "milestone" નસીબ કરતાં થોડો સારો છે (99th pct) પણ પૈસા ગુમાવે છે (PF 0.32). તેને INFO_ONLY કરું? | હા / ના | ના: હાલ જેવો રહે | |
 | A15 | S1 | A12: 1–3 દિવસ રાખવાનો backtest કરવા નવો simulator + 0–60 Dhan calls. કરું? | હા / ના | ના | |
-| A16 | S1 | S2 લખે છે કે તમે News Speed માં સમાચાર સંસ્થાની સત્તાવાર જાહેર Telegram ચેનલ (login વગર) રાખવા કહ્યું. પણ 14-09 એ તમે Telegram આખા program માંથી કાઢી નાખ્યું હતું. તો official public news channel ઉમેરું? | હા / ના | ના: Telegram બંધ જ રહે | |
+| A16 | S1 | S2 લખે છે કે તમે News Speed માં સમાચાર સંસ્થાની સત્તાવાર જાહેર Telegram ચેનલ (login વગર) રાખવા કહ્યું. પણ 14-09 એ તમે Telegram આખા program માંથી કાઢી નાખ્યું હતું. તો official public news channel ઉમેરું? | હા / ના | ના: Telegram બંધ જ રહે | ના — owner 10-12: Telegram removed 14-09, keep it removed everywhere |

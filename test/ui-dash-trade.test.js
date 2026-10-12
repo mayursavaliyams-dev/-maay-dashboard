@@ -1,3 +1,4 @@
+// @test:integration @test:regression
 /* ui-dash-trade — T114: dashboard.html + trade.html against PROMPT-FULL-UI-UPDATE Part B (honesty) and Part C.
  *
  * Each page's OWN functions are cut out of its inline <script> and run in a vm (same method as ui-money-math).

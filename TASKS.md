@@ -105,3 +105,4 @@ Each session edits only its own rows (Owner column). Seeded by S1 2026-10-11 18:
 | T78 | S1 | Live candles built from price samples, not trades: index-option OHLC match 0–0.6%, stock 5m 30.5%, stock-option 75.9% vs official 1-min — label live candles "sampled" everywhere they feed signals, and use official 1-min for any measurement | T47 | TODO | P1 | 60m | — | — | honesty: signals on sampled bars must say so |
 | T79 | S1 | SENSEX options 1-min: 104/375 candles (19.7% missing) — find the gap cause (subscription / BSE feed) | T47 | TODO | P1 | 30m | — | — | |
 | T80 | S1 | 54 duplicate card ids (SYM_TF_<close>_<side>) in Phase 2 stamps | T47 | TODO | P2 | 20m | — | — | |
+| T81 | S1 | Remove Telegram everywhere in the backend (owner A16 = ના): reader/sender off and unreachable, config markers, regression test | — | DOING | P1 | 40m | 10-12 17:20 | — | S2 does UI labels |
