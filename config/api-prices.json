@@ -1,38 +1,41 @@
 {
-  "_doc": "Paid AI API prices for api-spend.js (T15, docs/241-API-SPEND.md). USD per 1M tokens. ALL VALUES ARE ESTIMATED - verify against the providers' price pages before trusting a rupee figure. Owner rule (TEAM-PROTOCOL 5): Claude + OpenAI only.",
-  "evidence": "Estimated",
+  "_doc": "Paid AI API prices for api-spend.js (T15/T66, docs/241-API-SPEND.md). USD per 1M tokens, first-party standard tier (no batch / priority / US-only-inference discounts or surcharges). Each model carries sourceUrl + checkedAt + status. status 'verified' = read on the provider's official page at checkedAt; 'unverified' = not found there (old numbers kept, flagged; never guessed). Owner rule (TEAM-PROTOCOL 5): Claude + OpenAI only.",
+  "evidence": "Verified",
   "pricesAsOf": "2026-10-12",
   "sources": {
-    "anthropic": "Claude API reference model table (claude-api skill, cached 2026-10-06): first-party list prices, no batch/priority discounts. Estimated until checked on https://www.anthropic.com/pricing",
-    "openai": "Recalled list prices (model knowledge, not fetched tonight). Estimated - check https://openai.com/api/pricing before use; no OpenAI call site exists in the bot today",
-    "usdInr": "Estimated USD->INR 88.0 on 2026-10-12 (not fetched; round figure chosen slightly high so the guard errs toward stopping early)"
+    "anthropic": "https://platform.claude.com/docs/en/about-claude/pricing (Model pricing table; docs.anthropic.com redirects here) cross-checked with https://claude.com/pricing (anthropic.com/pricing redirects here), fetched 2026-10-12T10:09Z",
+    "openai": "https://developers.openai.com/api/docs/pricing (Standard table, short context <=272K input; platform.openai.com/docs/pricing redirects here; openai.com/api/pricing returned HTTP 403), fetched 2026-10-12T10:09Z",
+    "usdInr": "api-spend.js resolves the rate per call: the bot's own USDINR daily close (data/outlook/cache/usdinr.json, Yahoo INR=X) -> last known rate -> this file's usdInr (estimated:true). The RBI reference-rate archive is an ASP.NET postback form with no rate on the page, so it is not scraped."
   },
-  "usdInr": 88.0,
-  "usdInrAsOf": "2026-10-12",
+  "usdInr": 96.8233,
+  "usdInrAsOf": "2026-10-09",
+  "usdInrSource": "outlook cache USDINR (Yahoo INR=X) daily close 2026-10-09; used only when no fresher rate can be read",
   "cacheWriteMultiplier": 1.25,
   "cacheReadMultiplier": 0.1,
   "models": {
     "anthropic": {
-      "claude-haiku-4-5": { "inputUsdPerM": 1.0, "outputUsdPerM": 5.0 },
-      "claude-haiku-5-5": { "inputUsdPerM": 0.1, "outputUsdPerM": 0.5 },
-      "claude-sonnet-4-6": { "inputUsdPerM": 3.0, "outputUsdPerM": 15.0 },
-      "claude-sonnet-5": { "inputUsdPerM": 2.0, "outputUsdPerM": 10.0 },
-      "claude-sonnet-5-5": { "inputUsdPerM": 2.0, "outputUsdPerM": 10.0 },
-      "claude-opus-4-6": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
-      "claude-opus-4-7": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
-      "claude-opus-4-8": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
-      "claude-opus-5": { "inputUsdPerM": 5.0, "outputUsdPerM": 25.0 },
-      "claude-opus-5-5": { "inputUsdPerM": 4.0, "outputUsdPerM": 20.0 }
+      "claude-haiku-4-5": { "inputPerM": 1.0, "outputPerM": 5.0, "cacheWritePerM": 1.25, "cacheReadPerM": 0.1, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-haiku-5-5": { "inputPerM": 0.1, "outputPerM": 0.5, "cacheWritePerM": 0.125, "cacheReadPerM": 0.01,
+        "longPrompt": { "overTokens": 100000, "inputPerM": 0.5, "outputPerM": 2.5, "cacheWritePerM": 0.625, "cacheReadPerM": 0.05, "_doc": "a request whose prompt (input + cache read + cache write) is over 100,000 tokens pays these prices for the whole request" },
+        "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-sonnet-4-6": { "inputPerM": 3.0, "outputPerM": 15.0, "cacheWritePerM": 3.75, "cacheReadPerM": 0.3, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-sonnet-5": { "inputPerM": 2.0, "outputPerM": 10.0, "cacheWritePerM": 2.5, "cacheReadPerM": 0.2, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z", "_note": "page footnote 3: the $2/$10 introductory price is now the standard price; the planned Sept-2026 rise to $3/$15 will not occur" },
+      "claude-sonnet-5-5": { "inputPerM": 2.0, "outputPerM": 10.0, "cacheWritePerM": 2.5, "cacheReadPerM": 0.1, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-opus-4-6": { "inputPerM": 5.0, "outputPerM": 25.0, "cacheWritePerM": 6.25, "cacheReadPerM": 0.5, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-opus-4-7": { "inputPerM": 5.0, "outputPerM": 25.0, "cacheWritePerM": 6.25, "cacheReadPerM": 0.5, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-opus-4-8": { "inputPerM": 5.0, "outputPerM": 25.0, "cacheWritePerM": 6.25, "cacheReadPerM": 0.5, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-opus-5": { "inputPerM": 5.0, "outputPerM": 25.0, "cacheWritePerM": 6.25, "cacheReadPerM": 0.5, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "claude-opus-5-5": { "inputPerM": 4.0, "outputPerM": 20.0, "cacheWritePerM": 5.0, "cacheReadPerM": 0.2, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" }
     },
     "openai": {
-      "gpt-4o-mini": { "inputUsdPerM": 0.15, "outputUsdPerM": 0.6 },
-      "gpt-4o": { "inputUsdPerM": 2.5, "outputUsdPerM": 10.0 },
-      "gpt-4.1-nano": { "inputUsdPerM": 0.1, "outputUsdPerM": 0.4 },
-      "gpt-4.1-mini": { "inputUsdPerM": 0.4, "outputUsdPerM": 1.6 },
-      "gpt-4.1": { "inputUsdPerM": 2.0, "outputUsdPerM": 8.0 },
-      "gpt-5-mini": { "inputUsdPerM": 0.25, "outputUsdPerM": 2.0 },
-      "gpt-5": { "inputUsdPerM": 1.25, "outputUsdPerM": 10.0 }
+      "gpt-4o-mini": { "inputPerM": 0.15, "outputPerM": 0.6, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "gpt-4o": { "inputPerM": 2.5, "outputPerM": 10.0, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "gpt-4.1-nano": { "inputPerM": 0.1, "outputPerM": 0.4, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "gpt-4.1-mini": { "inputPerM": 0.4, "outputPerM": 1.6, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "gpt-4.1": { "inputPerM": 2.0, "outputPerM": 8.0, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "gpt-5-mini": { "inputPerM": 0.25, "outputPerM": 2.0, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
+      "gpt-5": { "inputPerM": 1.25, "outputPerM": 10.0, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" }
     }
   },
-  "unknownModel": "a model not in this table is priced at the MOST EXPENSIVE model of its provider and the row says priceKnown:false"
+  "unknownModel": "a model not in this table is priced at the MOST EXPENSIVE model of its provider and the row says priceKnown:false; a model with status 'unverified' is priced at its kept numbers and the row says priceVerified:false"
 }
