@@ -1,0 +1,140 @@
+{
+ "_source": "GET /api/orb-scanner/ema-cross",
+ "_fetchedAt": "2026-10-12T21:07:51+05:30",
+ "_trimmed": "ok/day/at/latency/reconcile kept whole; stockAlerts = first 3 of 124 (last session, before S1 restart: no src/latencyMs/reconcile); alerts[] dropped",
+ "ok": true,
+ "day": "2026-10-12",
+ "at": "2026-10-12T15:37:51.517Z",
+ "latency": {
+  "rule": "alert time − 5-min candle close; target ≤ 5 s, limit ≤ 30 s (owner T83)",
+  "stockAlerts": {
+   "n": 0,
+   "p50Sec": null,
+   "p90Sec": null,
+   "maxSec": null
+  },
+  "over30s": 0,
+  "bySource": {
+   "ws": {
+    "n": 0,
+    "p50Sec": null,
+    "p90Sec": null,
+    "maxSec": null
+   },
+   "rest": {
+    "n": 0,
+    "p50Sec": null,
+    "p90Sec": null,
+    "maxSec": null
+   }
+  },
+  "decisions": {
+   "n": 0,
+   "p50Sec": null,
+   "p90Sec": null,
+   "maxSec": null
+  },
+  "file": "ema-cross-latency-2026-10-12.jsonl"
+ },
+ "reconcile": {
+  "day": "2026-10-12",
+  "at": "2026-10-12T14:32:31.598Z",
+  "stocks": 0,
+  "bars": 0,
+  "match": 0,
+  "mismatch": 0,
+  "unverifiable": 0,
+  "alertsChecked": 0,
+  "alertsFlagged": 0,
+  "alertsOfficial": 0
+ },
+ "stockAlerts": [
+  {
+   "id": "SAIL|PUT|1791797100000",
+   "symbol": "SAIL",
+   "list": "12 FMCG METAL ENERGY",
+   "lean": "PUT",
+   "side": "PUT",
+   "sign": "−",
+   "score": 8,
+   "time": "15:00",
+   "at": 1791797400000,
+   "close": 168.39,
+   "ema9": 172,
+   "ema21": 172.64,
+   "ema50": 172.88,
+   "volX": 14.8,
+   "contracts": {
+    "same": 1,
+    "of": 7
+   },
+   "dayChgPct": -2.19,
+   "why": "volume ×14.8 · day -2.19%",
+   "seenAt": 1791797401681,
+   "lagSec": 1.7,
+   "m15": -1.22,
+   "m30": -1.55,
+   "m60": null,
+   "ltp": null,
+   "sinceAlertPct": null
+  },
+  {
+   "id": "PNBHOUSING|CALL|1791797100000",
+   "symbol": "PNBHOUSING",
+   "list": "07 BANK NBFC",
+   "lean": "CALL",
+   "side": "CALL",
+   "sign": "+",
+   "score": 7,
+   "time": "15:00",
+   "at": 1791797400000,
+   "close": 1202.6,
+   "ema9": 1201.49,
+   "ema21": 1201.48,
+   "ema50": 1198.31,
+   "volX": 1.48,
+   "contracts": {
+    "same": 2,
+    "of": 7
+   },
+   "dayChgPct": 3.71,
+   "why": "volume ×1.48 (under 1.5) · 2/7 CE contracts aligned · day +3.71%",
+   "seenAt": 1791797401681,
+   "lagSec": 1.7,
+   "m15": -0.47,
+   "m30": -0.22,
+   "m60": null,
+   "ltp": null,
+   "sinceAlertPct": null
+  },
+  {
+   "id": "PHOENIXLTD|CALL|1791797100000",
+   "symbol": "PHOENIXLTD",
+   "list": "15 CAPGOODS INFRA",
+   "lean": "CALL",
+   "side": "CALL",
+   "sign": "+",
+   "score": 7,
+   "time": "15:00",
+   "at": 1791797400000,
+   "close": 1844.5,
+   "ema9": 1845.92,
+   "ema21": 1845.85,
+   "ema50": 1843.88,
+   "volX": 0.89,
+   "contracts": {
+    "same": 5,
+    "of": 7
+   },
+   "dayChgPct": 1.68,
+   "why": "volume ×0.89 (under 1.5) · 5/7 CE contracts aligned · day +1.68%",
+   "seenAt": 1791797401681,
+   "lagSec": 1.7,
+   "m15": -0.74,
+   "m30": -0.24,
+   "m60": null,
+   "ltp": null,
+   "sinceAlertPct": null
+  }
+ ]
+}

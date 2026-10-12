@@ -1,0 +1,98 @@
+{
+ "_source": "GET /api/ema-scanner (health.ws only)",
+ "_fetchedAt": "2026-10-12T21:07:51+05:30",
+ "_trimmed": "every other key dropped",
+ "ok": true,
+ "day": "2026-10-12",
+ "market": {
+  "open": false,
+  "lastSessionDay": "2026-10-09",
+  "lastSessionSource": "live + replay",
+  "holiday": null,
+  "note": "Market closed — the last session is shown (like a broker chart after the close)."
+ },
+ "health": {
+  "ws": {
+   "enabled": true,
+   "closeGraceMs": 1500,
+   "feed": {
+    "live": true,
+    "wanted": 436,
+    "subscribed": 436,
+    "withData": 429,
+    "overLimit": 0,
+    "lastMsgAgeSec": 4.4
+   },
+   "attached": true,
+   "feedAgeMs": 4389,
+   "routes": {
+    "total": 218,
+    "options": 0,
+    "underlyings": 218,
+    "armed": 0,
+    "covering": 0
+   },
+   "trades": 0,
+   "lateTicks": 0,
+   "subscription": {
+    "lastWantAt": 0,
+    "wanted": 0,
+    "refused": 0,
+    "reason": null,
+    "indexRefused": null,
+    "limit": 4500,
+    "estimate": {
+     "count": 3966,
+     "pct": 79.3,
+     "over": false,
+     "limit": 4500
+    }
+   },
+   "indexLadder": {
+    "day": null,
+    "built": false,
+    "reason": null,
+    "legs": 0,
+    "expiry": {}
+   },
+   "day": "2026-10-12",
+   "optionSeries": 0,
+   "reconcile": {
+    "day": null,
+    "underlyings": {
+     "day": "2026-10-12",
+     "at": "2026-10-12T14:32:27.856Z",
+     "symbols": 0,
+     "bars": 0,
+     "match": 0,
+     "mismatch": 0,
+     "unverifiable": 0
+    },
+    "options": {
+     "contracts": 0,
+     "bars": 0,
+     "match": 0,
+     "mismatch": 0,
+     "unverifiable": 0
+    },
+    "indexDone": 0,
+    "indexFailed": 0
+   },
+   "stats": {
+    "packets": 2574,
+    "routed": 0,
+    "unrouted": 2574,
+    "noLtt": 0,
+    "results": {},
+    "breaks": 0,
+    "lastBreak": null,
+    "minuteJobs": 2017,
+    "minuteMs": 0,
+    "written": 0,
+    "lateLogged": 0,
+    "errors": 0,
+    "lastError": null
+   }
+  }
+ }
+}

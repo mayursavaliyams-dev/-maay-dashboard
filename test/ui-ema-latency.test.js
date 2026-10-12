@@ -4,8 +4,10 @@
  * S1 T77/T83/T84 (MAILBOX 2026-10-12 18:02 + 18:53): ema-cross stock alerts fire only on FINAL 5-min bars and
  * report their own latency (/api/orb-scanner/ema-cross latency + per-alert src/latencyMs/reconcile); the EMA
  * scanner reports health.ws; option-config wsEstimate adds breakdown.indexStrikesOnWs (126 at ±10).
- * Fixtures below are shaped exactly like ema-cross.js latencyView()/reconcileDay(), ema-scanner/ws-bars.js
- * status() and option-config.js wsEstimate() — FIXTURE, not live data.
+ * T124: the base data are now trimmed REAL samples fetched from the live server after S1's 20:02 restart
+ * (test/fixtures/ui-live-2026-10-12/orb-ema-cross.json, …-health.json, option-system-ws.json; market closed → latency n=0,
+ * reconcile 0 bars, routes covering 0). In-session cases (n>0, MISMATCH, a built index ladder) are the live sample with
+ * only the named fields overridden — marked DERIVED where used.
  */
 'use strict';
 const assert = require('assert');
@@ -21,10 +23,37 @@ const PUB = path.join(__dirname, '..', 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
 const EL = require(path.join(PUB, 'js', 'ema-latency.js'));
 const strip = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+const FIX = path.join(__dirname, 'fixtures', 'ui-live-2026-10-12');
+const live = (f) => JSON.parse(fs.readFileSync(path.join(FIX, f), 'utf8'));
+const ORB = live('orb-ema-cross.json'), HEALTH = live('ema-scanner-health.json'), OSW = live('option-system-ws.json');
+const plainT = (h) => h.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/\s+/g, ' ');
 
-/* ── 1. latency note: live numbers only ── */
-const LAT = { rule: 'alert time − 5-min candle close; target ≤ 5 s, limit ≤ 30 s (owner T83)', stockAlerts: { n: 12, p50Sec: 1.7, p90Sec: 2.4, maxSec: 3.1 }, over30s: 0,
-  bySource: { ws: { n: 11, p50Sec: 1.6, p90Sec: 2.2, maxSec: 2.9 }, rest: { n: 1, p50Sec: 3.1, p90Sec: 3.1, maxSec: 3.1 } }, decisions: { n: 0, p50Sec: null, p90Sec: null, maxSec: null }, file: 'ema-cross-latency-2026-10-12.jsonl' };
+/* ── 0. T124: the live samples themselves (market closed, after S1's 20:02 restart) ── */
+{
+  const L = ORB.latency;
+  ok(L && L.stockAlerts && L.stockAlerts.n === 0 && L.stockAlerts.p50Sec === null && typeof L.rule === 'string' && L.bySource && L.bySource.ws && L.bySource.rest, 'live sample: latency {rule, stockAlerts{n:0, p50Sec:null…}, over30s, bySource{ws,rest}} — seconds (…Sec)');
+  const note = EL.latencyNote(L), box = plainT(EL.todayBoxHtml(L, ORB.day));
+  ok(/no alerts yet today \(n=0/.test(note) && !/\d s\b/.test(note), 'live n=0 → note says "no alerts yet today (n=0 …)", never "0 s"');
+  ok(box.includes(EL.NONE_TODAY) && !/p50|\b0 s\b/.test(box) && box.includes('Rule: ' + L.rule) && box.includes(ORB.day), 'live n=0 → box "— · no alerts yet today" + the server\'s own rule text + day');
+  ok(/ran 20:02 IST: 0 bars to compare — nothing checked yet/.test(EL.reconcileLine(ORB.reconcile)) && !/0 match/.test(EL.reconcileLine(ORB.reconcile)), 'live reconcile with 0 bars → "nothing checked yet", not "0 match, 0 mismatch"');
+  ok(ORB.stockAlerts.length === 3 && ORB.stockAlerts.every((a) => a.src === undefined && a.latencyMs === undefined) && ORB.stockAlerts.every((a) => (EL.alertTags(a).match(/—/g) || []).length === 2), 'live alerts from before the restart carry no src/latencyMs → "—" "—" (lagSec stays in its own column)');
+  const ws = HEALTH.health.ws, t = plainT(EL.wsHealthHtml(ws));
+  const cov = Math.round(ws.feed.withData / ws.feed.subscribed * 1000) / 10;
+  ok(t.includes('Coverage ' + cov + '%') && t.includes(ws.feed.withData + ' of ' + ws.feed.subscribed + ' subscribed ids have sent data'), 'live health.ws: Coverage = feed.withData ÷ feed.subscribed (' + ws.feed.withData + ' / ' + ws.feed.subscribed + ' = ' + cov + '%)');
+  ok(/bars on the WebSocket now: 0 of 218 routes/.test(t) && !/Coverage 0%/.test(t), 'live: routes.covering 0 (no session) is a detail line, not a 0% headline');
+  ok(/Subscription not requested yet/.test(t) && /limit 4,500/.test(t) && !/Subscription 0 \/ 4,500/.test(t), 'live subscription.lastWantAt 0 → "not requested yet", never "0 / 4,500"');
+  ok(new RegExp('Feed live last message ' + (Math.round(ws.feed.lastMsgAgeSec * 10) / 10) + ' s ago').test(t) && /no coverage break/.test(t), 'live feed: live + last message age from lastMsgAgeSec (seconds)');
+  ok(/Reconcile nothing checked \(ran 20:02 IST\)/.test(t) && /Index ladder not built/.test(t) && /the server sent no reason/.test(t) && !/NaN|undefined|null/.test(t), 'live reconcile 0 bars → "nothing checked"; index ladder not built, no reason → says so');
+  const down = plainT(EL.wsHealthHtml({ ...ws, feed: { ...ws.feed, live: false, lastMsgAgeSec: 412 }, stats: { ...ws.stats, lastBreak: { at: '2026-10-12T05:00:00.000Z', why: 'no feed message for 20000 ms' } } }));
+  ok(/Feed down last message 6\.9 min ago · coverage last broken 10:30 IST: no feed message for 20000 ms/.test(down) && /eml-v bad">down/.test(EL.wsHealthHtml({ ...ws, feed: { ...ws.feed, live: false } })), 'DERIVED stale feed: feed.live false → red "down", age + the server\'s own lastBreak reason');
+  ok(/Feed not attached/.test(plainT(EL.wsHealthHtml({ ...ws, attached: false }))), 'DERIVED: attached false → "not attached"');
+  const e = OSW.wsEstimate;
+  ok(e.count === 3966 && e.breakdown.indexStrikesOnWs === 126 && e.breakdown.indexLadder.strikesEachSide === 10, 'live wsEstimate: count 3,966 with breakdown.indexStrikesOnWs 126 (3 × 2 × 21 at ±10)');
+}
+
+/* ── 1. latency note: live numbers only (DERIVED from the live latency object: n and percentiles overridden) ── */
+const LAT = { ...ORB.latency, stockAlerts: { n: 12, p50Sec: 1.7, p90Sec: 2.4, maxSec: 3.1 }, over30s: 0,
+  bySource: { ws: { n: 11, p50Sec: 1.6, p90Sec: 2.2, maxSec: 2.9 }, rest: { n: 1, p50Sec: 3.1, p90Sec: 3.1, maxSec: 3.1 } } };
 {
   const t = EL.latencyNote(LAT);
   ok(/p50 1\.7 s \/ p90 2\.4 s after the 5-min close \(n=12/.test(t) && /FINAL 5-min bars only/.test(t) && /options: no intraday alerts/.test(t), 'note: "Stock alerts arrive p50 1.7 s / p90 2.4 s after the 5-min close (n=12 …) — FINAL bars only; options: no intraday alerts"');
@@ -40,12 +69,14 @@ const LAT = { rule: 'alert time − 5-min candle close; target ≤ 5 s, limit �
   ok(!/catch\s*\(/.test(js), 'ema-latency.js: pure renderers, no catch at all (nothing to swallow)');
 }
 
-/* ── 2. per-alert src / latency / reconcile; MISMATCH visible, alert never hidden ── */
+/* ── 2. per-alert src / latency / reconcile; MISMATCH visible, alert never hidden.
+   A_MM / A_UV / A_OK are DERIVED (no live alert carries src/latencyMs/reconcile yet — market closed since the restart);
+   A_OLD is the first REAL alert of the live sample (last session, no new fields). ── */
 const A_MM = { id: 'TATASTEEL|CALL|1', symbol: 'TATASTEEL', time: '10:15', score: 7, sign: '+', side: 'CALL', close: 151.2, src: 'ws', latencyMs: 1650,
   reconcile: { status: 'MISMATCH', fields: ['c', 'v'], ws: { o: 150, h: 151.4, l: 149.9, c: 151.2, v: 120000, n: 900 }, official: { o: 150, h: 151.4, l: 149.9, c: 151.15, v: 121500, n: null }, at: '2026-10-12T10:05:00.000Z' } };
 const A_UV = { id: 'INFY|PUT|2', symbol: 'INFY', time: '15:15', score: 5, sign: '−', side: 'WAIT', close: 1500, src: 'ws', latencyMs: 1700, reconcile: { status: 'UNVERIFIABLE', fields: [], ws: null, official: null, at: 'x' } };
 const A_OK = { id: 'SBIN|CALL|3', symbol: 'SBIN', time: '11:00', score: 8, sign: '+', side: 'CALL', close: 800, src: 'rest', latencyMs: 41000, reconcile: { status: 'OFFICIAL', fields: [], at: 'x' } };
-const A_OLD = { id: 'ITC|CALL|4', symbol: 'ITC', time: '09:30', score: 6, sign: '+', side: 'WAIT', close: 400 };   // before S1's restart: no new fields
+const A_OLD = ORB.stockAlerts[0];   // REAL: before S1's restart, no new fields
 {
   const mm = EL.alertTags(A_MM);
   ok(/class="eml-mm"[^>]*>⚠ MISMATCH c,v</.test(mm) && /c 151\.2 v 120000/.test(mm) && /c 151\.15 v 121500/.test(mm) && /kept as emitted/.test(mm), 'MISMATCH: a red ⚠ flag naming the fields; tooltip shows WebSocket vs official values and says the alert is kept');
@@ -63,7 +94,7 @@ const A_OLD = { id: 'ITC|CALL|4', symbol: 'ITC', time: '09:30', score: 6, sign: 
     pc: (v) => (v == null ? '—' : String(v)), $: (id) => (box.el[id] = box.el[id] || {}) };
   vm.createContext(ctx); vm.runInContext(line, ctx);
   const html = box.el.ex_sa_rows.innerHTML, rows = html.match(/<tr[\s>]/g) || [];
-  ok(rows.length === 4 && ['TATASTEEL', 'INFY', 'SBIN', 'ITC'].every((s) => html.includes('<b>' + s + '</b>')), 'page row template: all 4 alerts render — a MISMATCH alert is never hidden');
+  ok(rows.length === 4 && ['TATASTEEL', 'INFY', 'SBIN', A_OLD.symbol].every((s) => html.includes('<b>' + s + '</b>')), 'page row template: all 4 alerts render — a MISMATCH alert is never hidden');
   ok(/<tr class="eml-flag"><td>10:15<\/td><td><b>TATASTEEL/.test(html) && (html.match(/eml-flag/g) || []).length === 1 && /⚠ MISMATCH c,v/.test(html), 'page row template: only the MISMATCH row carries the flag (left red bar + ⚠ badge)');
   ok((html.match(/<td/g) || []).length === 4 * 17, 'page row template: 17 cells per row (new "Src · after close · reconcile" column)');
   const ex = orb.slice(orb.indexOf('function exFiltered'), orb.indexOf('function renderEX'));
@@ -75,16 +106,16 @@ const A_OLD = { id: 'ITC|CALL|4', symbol: 'ITC', time: '09:30', score: 6, sign: 
 }
 
 /* ── 3. ema-scanner health.ws ── */
-const WS = { enabled: true, closeGraceMs: 1500, feed: { live: true, wanted: 4300, subscribed: 4300, withData: 4211, overLimit: 0, lastMsgAgeSec: 0.4 }, attached: true, feedAgeMs: 400,
+/* DERIVED in-session case: the live health.ws with the session counters overridden (live is all zeros at night) */
+const WS = { ...HEALTH.health.ws, feed: { ...HEALTH.health.ws.feed, wanted: 4300, subscribed: 4300, withData: 4211, lastMsgAgeSec: 0.4 }, feedAgeMs: 400,
   routes: { total: 680, options: 470, underlyings: 210, armed: 680, covering: 663 }, trades: 1284000, lateTicks: 37,
-  subscription: { lastWantAt: 1, wanted: 3966, refused: 0, reason: null, indexRefused: null, limit: 4500, estimate: { count: 3966, pct: 79.3, over: false, limit: 4500 } },
-  indexLadder: { day: '2026-10-12', built: true, reason: null, legs: 126, expiry: { NIFTY: '2026-10-13', BANKNIFTY: '2026-10-28', SENSEX: '2026-10-16' }, at: 'x' }, day: '2026-10-12', optionSeries: 3,
-  reconcile: { day: '2026-10-12', underlyings: { day: '2026-10-12', at: 'x', symbols: 210, bars: 15540, match: 15400, mismatch: 12, unverifiable: 128 }, options: { contracts: 470, bars: 34000, match: 33900, mismatch: 3, unverifiable: 97 }, indexDone: 126, indexFailed: 0 },
-  stats: {} };
+  subscription: { ...HEALTH.health.ws.subscription, lastWantAt: 1, wanted: 3966 },
+  indexLadder: { day: '2026-10-12', built: true, reason: null, legs: 126, expiry: { NIFTY: '2026-10-13', BANKNIFTY: '2026-10-28', SENSEX: '2026-10-16' }, at: 'x' }, optionSeries: 3,
+  reconcile: { day: '2026-10-12', underlyings: { day: '2026-10-12', at: 'x', symbols: 210, bars: 15540, match: 15400, mismatch: 12, unverifiable: 128 }, options: { contracts: 470, bars: 34000, match: 33900, mismatch: 3, unverifiable: 97 }, indexDone: 126, indexFailed: 0 } };
 {
   const h = EL.wsHealthHtml(WS), txt = h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   ok(/Subscription 3,966 \/ 4,500/.test(txt) && /config estimate 3,966 \(79\.3%\)/.test(txt), 'health.ws: subscription wanted / limit + config estimate');
-  ok(/Coverage 97\.5%/.test(txt) && /663 of 680 routes covering/.test(txt) && /with data 4,211 \/ 4,300/.test(txt), 'health.ws: coverage % = covering ÷ routes (663 / 680 = 97.5%) + feed');
+  ok(/Coverage 97\.9%/.test(txt) && /4,211 of 4,300 subscribed ids have sent data/.test(txt) && /bars on the WebSocket now: 663 of 680 routes/.test(txt), 'health.ws: coverage % = feed.withData ÷ feed.subscribed (4,211 / 4,300 = 97.9%); routes covering as detail');
   ok(/Late ticks 37/.test(txt) && /grace 1\.5 s/.test(txt), 'health.ws: late ticks + close grace');
   ok(/Index ladder 126 legs/.test(txt) && /NIFTY 2026-10-13/.test(txt), 'health.ws: index ladder legs + expiries');
   ok(/Reconcile 15 mismatch/.test(txt) && /15,540 bars: 15,400 match \/ 12 mismatch/.test(txt) && /index 126 done, 0 failed/.test(txt) && /eml-v bad">15 mismatch/.test(h), 'health.ws: reconcile underlyings + options + index; mismatch count red');
@@ -100,8 +131,7 @@ const WS = { enabled: true, closeGraceMs: 1500, feed: { live: true, wanted: 4300
 {
   const os = read('option-system.html');
   const js = os.slice(os.indexOf('function wsCount'), os.indexOf('function showWs'));
-  const CUR = { stockStrikesEachSide: 3, count: 3966, capacity: 5000, limit: 4500, refusePct: 90, pct: 79.3, over: false, connections: 1, perConnectionLimit: 5000, maxStockStrikesEachSide: 3,
-    breakdown: { stockLadder: { stocks: 213, sides: 2, strikes: 7, contracts: 2982 }, stockPrices: 213, otherIds: 645, indexStrikesOnWs: 126, indexLadder: { indices: 3, sides: 2, strikesEachSide: 10, contracts: 126 } } };
+  const CUR = OSW.wsEstimate;   // REAL: /api/config/changes wsEstimate after S1's 20:02 restart (indexStrikesOnWs 126)
   const mk = (cur, keys) => { const sb = { CURWS: cur, WS_KEYS: ['universe.stock_strikes_each_side', 'universe.index_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot'], byKey: (k) => keys[k] || null }; vm.createContext(sb); vm.runInContext(js + '; this.__ = { wsPreview, wsLine, wsRule, wsBreak, wsCount };', sb); return sb.__; };
   const F = mk(CUR, { 'data.ws_instrument_budget': { value: 5000 } });
   const P3 = F.wsPreview({ 'universe.stock_strikes_each_side': 3 }), P4 = F.wsPreview({ 'universe.stock_strikes_each_side': 4 });
@@ -123,9 +153,13 @@ const WS = { enabled: true, closeGraceMs: 1500, feed: { live: true, wanted: 4300
 /* ── T122: "Today's alert latency" box on orb-scanner (FIXTURE values) ── */
 {
   const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&#39;|&apos;/g, "'");
-  for (const lat of [undefined, null, {}, { stockAlerts: null }, { stockAlerts: { n: 0, p50Sec: null, p90Sec: null, maxSec: null } }]) {
+  for (const lat of [undefined, null, {}, { stockAlerts: null }]) {
     const t = plain(EL.todayBoxHtml(lat, '2026-10-12'));
-    ok(/Today's alert latency/.test(t) && t.includes("— · fills when S1's daily latency data arrives") && !/p50|\d+(\.\d+)? s/.test(t), 'empty box for ' + JSON.stringify(lat) + ' → "— · fills when S1\'s daily latency data arrives", no number');
+    ok(/Today's alert latency/.test(t) && t.includes('— · not reported by the server yet') && !/p50|\d+(\.\d+)? s/.test(t), 'no latency object ' + JSON.stringify(lat) + ' → "— · not reported by the server yet", no number');
+  }
+  for (const lat of [{ stockAlerts: { n: 0, p50Sec: null, p90Sec: null, maxSec: null } }, ORB.latency]) {
+    const t = plain(EL.todayBoxHtml(lat, '2026-10-12'));
+    ok(t.includes('— · no alerts yet today') && !/p50|\b0 s\b/.test(t), 'n = 0 ' + (lat === ORB.latency ? '(live sample)' : '(bare)') + ' → "— · no alerts yet today", never 0 s');
   }
   const small = EL.todayBoxHtml({ stockAlerts: { n: 12, p50Sec: 1.7, p90Sec: 2.4, maxSec: 3.1 }, over30s: 0 }, '2026-10-12');
   ok(/p50 1\.7 s · p90 2\.4 s/.test(plain(small)) && /n 12 · max 3\.1 s · over 30 s 0/.test(plain(small)), 'values come from stockAlerts p50Sec / p90Sec / n / maxSec + over30s');

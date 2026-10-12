@@ -1,0 +1,37 @@
+{
+ "_source": "GET /api/config/changes?file=option-system&limit=100 (wsEstimate only)",
+ "_fetchedAt": "2026-10-12T21:07:51+05:30",
+ "_trimmed": "changes[] dropped",
+ "ok": true,
+ "wsEstimate": {
+  "stockStrikesEachSide": 3,
+  "count": 3966,
+  "capacity": 5000,
+  "limit": 4500,
+  "refusePct": 90,
+  "pct": 79.3,
+  "over": false,
+  "connections": 1,
+  "perConnectionLimit": 5000,
+  "maxStockStrikesEachSide": 3,
+  "breakdown": {
+   "stockLadder": {
+    "stocks": 213,
+    "sides": 2,
+    "strikes": 7,
+    "contracts": 2982
+   },
+   "stockPrices": 213,
+   "otherIds": 645,
+   "indexStrikesOnWs": 126,
+   "indexLadder": {
+    "indices": 3,
+    "sides": 2,
+    "strikesEachSide": 10,
+    "contracts": 126
+   }
+  },
+  "grade": "Estimated",
+  "source": "docs/226 §2 (measured 2026-10-09/11) and §5 (formula)"
+ }
+}

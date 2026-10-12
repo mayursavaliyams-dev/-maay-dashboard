@@ -2486,3 +2486,44 @@ test/ui-autochart.test.js, test/ui-chart-table.test.js, test/fixtures/ui-live-20
 this section.
 
 **Rollback.** Copy the files from `backups/t56-zones_2026-10-12/` back and delete the fixture. Static files, no restart.
+
+---
+
+## T124 live check of T121/T122
+
+S2, TASKS T124, 2026-10-12 21:05-21:12 IST, after S1's 20:02 restart (S1 MAILBOX 18:53 + 20:05). Read-only GETs only; the
+WS preview was checked with the page's own preview functions on the live GET answer — no Save, no POST, no dry run needed.
+
+**Live payloads (market closed, so the in-session counters are zero).**
+- `/api/orb-scanner/ema-cross` `latency` = `{rule, stockAlerts{n 0, p50Sec/p90Sec/maxSec null}, over30s 0, bySource{ws,rest}, decisions, file}` — seconds (`…Sec`). `reconcile` = `{day, at 14:32Z, stocks 0, bars 0, match 0, mismatch 0, unverifiable 0, alertsChecked 0, alertsFlagged 0, alertsOfficial 0}`. The 124 stock alerts are from the last session (before the restart): none carry `src` / `latencyMs` / `reconcile` (they keep the old `lagSec`).
+- `/api/ema-scanner` `health.ws` = `{enabled true, closeGraceMs 1500, feed{live true, wanted 436, subscribed 436, withData 429, overLimit 0, lastMsgAgeSec ~5}, attached true, feedAgeMs, routes{total 218, underlyings 218, options 0, armed 0, covering 0}, trades 0, lateTicks 0, subscription{lastWantAt 0, wanted 0, refused 0, limit 4500, estimate{3966, 79.3%}}, indexLadder{day null, built false, reason null, legs 0}, reconcile{…all 0, underlyings.at 14:32Z}, stats{…, lastBreak null, errors 0}}`. No coverage field and no stale threshold is sent.
+- `/api/config/changes?file=option-system` `wsEstimate.breakdown.indexStrikesOnWs` = **126** (indexLadder 3 × 2 × 21 at ±10), count **3,966** (79.3%). The server sends the term now (it sent 0 at T121 time).
+
+**Shown vs payload (before → after).**
+
+| Page / item | Before (T121/T122 code on live data) | Problem | After |
+|---|---|---|---|
+| orb-scanner "Today's alert latency" box | "— · fills when S1's daily latency data arrives" | data has arrived; n=0 means no alerts yet; rule text not shown | n=0 → "— · no alerts yet today" + "Rule: alert time − 5-min candle close; target ≤ 5 s, limit ≤ 30 s (owner T83)" (the server's `latency.rule`); no latency object → "— · not reported by the server yet" |
+| orb-scanner latency note | "no live stock alert measured yet today (n=0)" | OK (no "0 s") | "no alerts yet today (n=0, nothing measured)"; rule stays a tooltip (printed once, in the box) |
+| orb-scanner reconcile line | "0 bars on 0 stocks — 0 match, 0 mismatch …" | reads as a clean result; nothing was checked | bars 0 → "Reconcile 2026-10-12 ran 20:02 IST: 0 bars to compare — nothing checked yet." |
+| orb-scanner per-alert column | "— —" | OK (live alerts have no new fields) | unchanged |
+| ema-scanner Subscription card | "0 / 4,500" | `lastWantAt 0` = ws-bars has not asked yet | "not requested yet · limit 4,500 · config estimate 3,966 (79.3%)" |
+| ema-scanner Coverage card | "0%" amber (routes.covering 0 ÷ 218) | headline used bars-being-built-now, 0 at night | Coverage = feed.withData ÷ feed.subscribed = 429 / 436 = **98.4%**; routes covering 0 of 218 is the detail line |
+| ema-scanner feed / stale state | only "feed live" inside Coverage | lastMsgAgeSec not shown, no down state | new **Feed** card: live / down (red) / not attached, "last message 4.9 s ago" from `lastMsgAgeSec`, the server's own `stats.lastBreak` (time + reason) amber, `stats.errors` + lastError. No age threshold invented — the server breaks coverage after its `ws.staleMs` and reports it as lastBreak |
+| ema-scanner Index ladder | "not built —" | silent reason | "not built · no day yet · the server sent no reason" |
+| ema-scanner Reconcile card | "no mismatch" | 0 bars checked | "nothing checked (ran 20:02 IST)" |
+| option-system WS preview | ±3 = 3,966 (79.3%), ±4 = 4,818 OVER, breakdown "… + index ladder 3 × 2 × 21 = 126 = 3,966" | none | unchanged (checked in Edge with the page's own functions on the live GET) |
+
+**Files.** public/js/ema-latency.js (renderers above; still no catch), public/orb-scanner.html + public/ema-scanner.html
+(cache tag `ema-latency.js?v=20261012t124` only), test/ui-ema-latency.test.js (now on live samples; 65 ✓), new trimmed real
+fixtures test/fixtures/ui-live-2026-10-12/orb-ema-cross.json, ema-scanner-health.json, option-system-ws.json. In-session
+cases (n>0, MISMATCH, built ladder, stale feed) are the live sample with named fields overridden, marked DERIVED in the test.
+option-system.html not changed.
+
+**Checks.** All 38 test/ui-*.test.js pass; perf-budget 47 passed; S1's ema-scanner guard test passes (ema-latency.js 2
+lines, ui-ema-latency.test.js 4 lines — unchanged counts). Headless Edge 1366 and 390 against live :3000, non-GET blocked,
+backup vs new: 0 new console errors (option-system's pre-existing `/api/risk-module/status` 404 is in both), no horizontal
+scroll, no inner scroll, no Telegram text.
+
+**Rollback.** Copy `backups/t124_2026-10-12/*` back (ema-latency.js → public/js/, *.html → public/, ui-ema-latency.test.js →
+test/, 233-UI-FOLLOWUPS.md → docs/) and delete the three new fixtures. Static files, no restart.

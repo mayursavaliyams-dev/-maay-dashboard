@@ -40,7 +40,7 @@
     var tail = ' FINAL 5-min bars only (never re-fired or flipped); options: no intraday alerts.';
     if (!lat || !lat.stockAlerts) return 'Stock alerts: arrival time after the 5-min close not reported yet by the server —' + tail;
     var s = lat.stockAlerts;
-    if (!isNum(s.n) || s.n === 0) return 'Stock alerts: no live stock alert measured yet today (n=0) —' + tail;
+    if (!isNum(s.n) || s.n === 0) return 'Stock alerts: no alerts yet today (n=0, nothing measured) —' + tail;
     var parts = [];
     var by = lat.bySource || {};
     ['ws', 'rest'].forEach(function (k) { var b = by[k]; if (b && isNum(b.n) && b.n > 0) parts.push(k + ' n=' + b.n + ' p50 ' + sec(b.p50Sec)); });
@@ -51,13 +51,23 @@
   function latencyNoteHtml(lat) {
     var t = esc(latencyNote(lat));
     if (lat && isNum(lat.over30s) && lat.over30s > 0) t = t.replace('over 30 s: ' + lat.over30s, '<span class="eml-slow">over 30 s: ' + lat.over30s + '</span>');
+    /* the rule text itself is printed once, in the "Today's alert latency" box (T124); here only as a tooltip */
     return t + (lat && lat.rule ? ' <span class="muted" title="' + esc(lat.rule) + '">ⓘ</span>' : '');
+  }
+
+  /** ISO time → "HH:MM IST" ('' when absent / not a date). */
+  function ist(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || !isFinite(d.getTime())) return '';
+    return d.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }) + ' IST';
   }
 
   /** The day's reconcile summary (after 15:35). */
   function reconcileLine(rec) {
     if (!rec) return 'Reconcile vs the official exchange bars: not run yet (runs after 15:35).';
     if (rec.error) return 'Reconcile ' + (rec.day || '') + ': ' + rec.error;
+    /* T124: live 2026-10-12 the server ran it at restart with bars 0 / stocks 0 — say "nothing checked", not "0 match, 0 mismatch" */
+    if (rec.bars === 0) return 'Reconcile ' + (rec.day || '') + (ist(rec.at) ? ' ran ' + ist(rec.at) : '') + ': 0 bars to compare — nothing checked yet. A flagged alert stays as it was emitted.';
     return 'Reconcile ' + (rec.day || '') + ' vs the official exchange bars: ' + n0(rec.bars) + ' bars on ' + n0(rec.stocks) + ' stocks — ' + n0(rec.match) + ' match, '
       + n0(rec.mismatch) + ' mismatch, ' + n0(rec.unverifiable) + ' unverifiable; alerts flagged ' + n0(rec.alertsFlagged) + ' of ' + n0(rec.alertsChecked) + ' checked'
       + (isNum(rec.alertsOfficial) ? ', ' + rec.alertsOfficial + ' decided on official bars' : '') + '. A flagged alert stays as it was emitted.';
@@ -97,24 +107,39 @@
     if (!ws) return '<div class="eml-panel">' + card('WebSocket bars', 'not reported yet', esc('the server has not sent health.ws')) + '</div>';
     if (ws.enabled === false) return '<div class="eml-panel">' + card('WebSocket bars', 'off', esc('health.ws.enabled = false — candles come from REST only')) + '</div>';
     var out = [];
-    var sb = ws.subscription || {}, est = sb.estimate || null;
-    out.push(card('Subscription', n0(sb.wanted) + ' / ' + n0(sb.limit),
-      esc((isNum(sb.refused) && sb.refused > 0 ? sb.refused + ' refused · ' : '') + (est ? 'config estimate ' + n0(est.count) + ' (' + (isNum(est.pct) ? est.pct + '%' : '—') + (est.over ? ', OVER' : '') + ')' : 'estimate —') + (sb.reason ? ' · ' + sb.reason : '')),
+    var sb = ws.subscription || {}, est = sb.estimate || null, f = ws.feed || null;
+    /* T124: subscription.lastWantAt 0 = ws-bars has not sent its own request yet (live 2026-10-12 night: wanted 0) —
+       "not requested yet", never "0 / 4,500" */
+    var notAsked = sb.lastWantAt === 0 && !(isNum(sb.wanted) && sb.wanted > 0);
+    out.push(card('Subscription', notAsked ? 'not requested yet' : n0(sb.wanted) + ' / ' + n0(sb.limit),
+      esc((notAsked ? 'limit ' + n0(sb.limit) + ' · ' : '') + (isNum(sb.refused) && sb.refused > 0 ? sb.refused + ' refused · ' : '') + (est ? 'config estimate ' + n0(est.count) + ' (' + (isNum(est.pct) ? est.pct + '%' : '—') + (est.over ? ', OVER' : '') + ')' : 'estimate —') + (sb.reason ? ' · ' + sb.reason : '')),
       (isNum(sb.refused) && sb.refused > 0) || (est && est.over) ? 'warn' : ''));
-    var r = ws.routes || {}, f = ws.feed || {};
-    var cov = isNum(r.total) && r.total > 0 && isNum(r.covering) ? Math.round(r.covering / r.total * 1000) / 10 : null;
+    /* T124: coverage = feed.withData ÷ feed.subscribed (ids that have sent data). routes.covering (bars being built on the
+       WebSocket right now) is 0 outside the session, so it is a detail line, not the headline. */
+    var r = ws.routes || {};
+    var cov = f && isNum(f.subscribed) && f.subscribed > 0 && isNum(f.withData) ? Math.round(f.withData / f.subscribed * 1000) / 10 : null;
     out.push(card('Coverage', cov === null ? '—' : cov + '%',
-      esc(n0(r.covering) + ' of ' + n0(r.total) + ' routes covering (' + n0(r.underlyings) + ' underlyings, ' + n0(r.options) + ' options) · armed ' + n0(r.armed)
-        + ' · feed ' + (ws.feed ? (f.live ? 'live' : 'down') + ', with data ' + n0(f.withData) + ' / ' + n0(f.subscribed) : '—')),
+      esc((f ? n0(f.withData) + ' of ' + n0(f.subscribed) + ' subscribed ids have sent data' + (isNum(f.overLimit) && f.overLimit > 0 ? ' · ' + f.overLimit + ' over limit' : '') : 'feed not reported')
+        + ' · bars on the WebSocket now: ' + n0(r.covering) + ' of ' + n0(r.total) + ' routes (' + n0(r.underlyings) + ' underlyings, ' + n0(r.options) + ' options), armed ' + n0(r.armed)),
       cov !== null && cov < 90 ? 'warn' : ''));
+    /* T124: feed state from the server's own flags (feed.live, attached, lastMsgAgeSec, stats.lastBreak). No age threshold
+       is invented here: the server breaks coverage itself after ws.staleMs and reports it as lastBreak. */
+    var st = ws.stats || {}, lb = st.lastBreak || null;
+    var down = !ws.attached || !f || f.live === false;
+    out.push(card('Feed', !ws.attached ? 'not attached' : !f ? '—' : f.live ? 'live' : 'down',
+      esc((f && isNum(f.lastMsgAgeSec) ? 'last message ' + sec(f.lastMsgAgeSec) + ' ago' : 'last message —')
+        + (lb ? ' · coverage last broken ' + (ist(lb.at) || lb.at || '') + ': ' + (lb.why || '') : ' · no coverage break')
+        + (isNum(st.errors) && st.errors > 0 ? ' · ' + st.errors + ' errors' + (st.lastError ? ' (last: ' + st.lastError + ')' : '') : '')),
+      down ? 'bad' : lb ? 'warn' : ''));
     out.push(card('Late ticks', n0(ws.lateTicks), esc('trades seen after a bar closed (close grace ' + (isNum(ws.closeGraceMs) ? ws.closeGraceMs / 1000 + ' s' : '—') + ') · trades ' + n0(ws.trades)), isNum(ws.lateTicks) && ws.lateTicks > 0 ? 'warn' : ''));
     var il = ws.indexLadder || null;
     out.push(card('Index ladder', il ? (il.built ? n0(il.legs) + ' legs' : 'not built') : '—',
-      esc(il ? (il.day || '—') + (il.expiry && Object.keys(il.expiry).length ? ' · expiry ' + Object.keys(il.expiry).map(function (k) { return k + ' ' + il.expiry[k]; }).join(', ') : '') + (il.reason ? ' · ' + il.reason : '') + (sb.indexRefused ? ' · ' + sb.indexRefused : '') : 'not reported'),
+      esc(il ? (il.day || 'no day yet') + (!il.built && !il.reason ? ' · the server sent no reason' : '') + (il.expiry && Object.keys(il.expiry).length ? ' · expiry ' + Object.keys(il.expiry).map(function (k) { return k + ' ' + il.expiry[k]; }).join(', ') : '') + (il.reason ? ' · ' + il.reason : '') + (sb.indexRefused ? ' · ' + sb.indexRefused : '') : 'not reported'),
       il && !il.built ? 'warn' : ''));
     var rc = ws.reconcile || null, u = rc && rc.underlyings, o = rc && rc.options;
-    var mm = (u && u.mismatch || 0) + (o && o.mismatch || 0);
-    out.push(card('Reconcile', rc && (u || (o && o.bars)) ? (mm ? mm + ' mismatch' : 'no mismatch') : 'not run yet',
+    var mm = (u && u.mismatch || 0) + (o && o.mismatch || 0), bars = (u && u.bars || 0) + (o && o.bars || 0);
+    /* T124: a reconcile that checked 0 bars says "nothing checked", not "no mismatch" */
+    out.push(card('Reconcile', rc && (u || (o && o.bars)) ? (mm ? mm + ' mismatch' : bars ? 'no mismatch' : 'nothing checked' + (u && ist(u.at) ? ' (ran ' + ist(u.at) + ')' : '')) : 'not run yet',
       esc(rc ? 'underlyings ' + (u ? n0(u.bars) + ' bars: ' + n0(u.match) + ' match / ' + n0(u.mismatch) + ' mismatch / ' + n0(u.unverifiable) + ' unverifiable' : '—')
         + ' · options ' + (o ? n0(o.contracts) + ' contracts, ' + n0(o.bars) + ' bars: ' + n0(o.match) + ' / ' + n0(o.mismatch) + ' / ' + n0(o.unverifiable) : '—')
         + ' · index ' + n0(rc.indexDone) + ' done, ' + n0(rc.indexFailed) + ' failed' : 'after 15:35'),
@@ -126,19 +151,24 @@
       Source: the ema-cross latency object (S1 exposes no JSON daily-report endpoint yet — DAILY-REPORT.md is markdown
       and is never parsed). No data → "— · fills when S1's daily latency data arrives"; n < 30 → values + an "n<30 — early" tag.
       day: the server's j.day (shown so a stale day is visible). */
-  var EMPTY_TODAY = '— · fills when S1\'s daily latency data arrives';
+  /* T124 (live since S1's 20:02 restart): no latency object → "not reported"; latency sent with n = 0 → "no alerts yet today"
+     (never "0 s"); the server's rule text is the detail line in both live cases. */
+  var EMPTY_TODAY = '— · not reported by the server yet';
+  var NONE_TODAY = '— · no alerts yet today';
   function todayBoxHtml(lat, day) {
     var s = lat && lat.stockAlerts;
     var head = '<div class="eml-k">Today\'s alert latency' + (day ? ' · ' + esc(day) : '') + '</div>';
-    if (!s || !isNum(s.n) || s.n <= 0) return '<div class="eml-today eml-empty">' + head + '<div class="eml-v">' + esc(EMPTY_TODAY) + '</div></div>';
+    var rule = lat && lat.rule ? '<div class="eml-d">Rule: ' + esc(lat.rule) + '</div>' : '';
+    if (!s) return '<div class="eml-today eml-empty">' + head + '<div class="eml-v">' + esc(EMPTY_TODAY) + '</div>' + rule + '</div>';
+    if (!isNum(s.n) || s.n <= 0) return '<div class="eml-today eml-empty">' + head + '<div class="eml-v">' + esc(NONE_TODAY) + '</div>' + rule + '</div>';
     var early = s.n < 30 ? ' <span class="eml-early" title="fewer than 30 alerts measured — a percentile on so few is noisy">n&lt;30 — early</span>' : '';
     var o30 = isNum(lat.over30s) ? (lat.over30s > 0 ? '<span class="eml-slow">' + lat.over30s + '</span>' : String(lat.over30s)) : '—';
     return '<div class="eml-today">' + head
       + '<div class="eml-v">p50 ' + esc(sec(s.p50Sec)) + ' · p90 ' + esc(sec(s.p90Sec)) + early + '</div>'
-      + '<div class="eml-d">n ' + esc(n0(s.n)) + ' · max ' + esc(sec(s.maxSec)) + ' · over 30 s ' + o30 + ' · seconds after the 5-min close (stock alerts)</div></div>';
+      + '<div class="eml-d">n ' + esc(n0(s.n)) + ' · max ' + esc(sec(s.maxSec)) + ' · over 30 s ' + o30 + ' · seconds after the 5-min close (stock alerts)</div>' + rule + '</div>';
   }
 
-  var API = { todayBoxHtml: todayBoxHtml, EMPTY_TODAY: EMPTY_TODAY, latencyNote: latencyNote, latencyNoteHtml: latencyNoteHtml, reconcileLine: reconcileLine, reconcileTag: reconcileTag, alertTags: alertTags, isFlagged: isFlagged, wsHealthHtml: wsHealthHtml, injectCss: injectCss };
+  var API = { todayBoxHtml: todayBoxHtml, EMPTY_TODAY: EMPTY_TODAY, NONE_TODAY: NONE_TODAY, latencyNote: latencyNote, latencyNoteHtml: latencyNoteHtml, reconcileLine: reconcileLine, reconcileTag: reconcileTag, alertTags: alertTags, isFlagged: isFlagged, wsHealthHtml: wsHealthHtml, injectCss: injectCss };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else { root.EmaLatency = API; injectCss(); }
 })(typeof window !== 'undefined' ? window : this);
