@@ -78,7 +78,7 @@ for (const id of ['fPri', 'fTag', 'fRule', 'fSym', 'fQ', 'fFrom', 'fTo', 'fUnrea
   assert.ok(new RegExp('id="' + id + '"').test(alerts), 'alerts.html keeps / has #' + id);
 ok(true, 'alerts.html: priority, [STOCK]/[INDEX], type, symbol, time range, unread filters + mark-read, mute, sound test (old IDs kept)');
 ok(/<th>Outcome<\/th>/.test(alerts) && /alerts-engine\/summary\?day=/.test(alerts) && /SL hit/.test(alerts), 'Outcome column (max X, SL hit) from the existing summary API, "—" when none');
-ok(alerts.includes(`<td class="tag">[' + esc(a.tag) + ']</td>'`), 'tag renders as [STOCK] / [INDEX]');
+ok(alerts.includes(`<td class="tag">' + tagCell(a) + '</td>'`) && alerts.includes(`'[' + t + ']'`),'tag renders as [STOCK] / [INDEX] (T105: tagCell, "[—]" when the backend sends none)');
 ok(/localStorage\.getItem\(readKey\(\)\)/.test(alerts) && /catch \(e\) \{ READ = \{\}; \}/.test(alerts), 'unread state in localStorage, wrapped in try/catch');
 ok(/fetch\('\/api\/alerts-engine\/settings', \{ method: 'POST'/.test(alerts) && !fs.readFileSync(path.join(__dirname, '..', 'alerts-engine.js'), 'utf8').includes('docs/232'), 'mute goes through the existing settings API; alerts-engine.js untouched');
 ok(/muteLottery/.test(alerts) && /no per-type mute/.test(alerts), 'mute says which lever it pulls (muteLottery, else the rule off)');
@@ -134,7 +134,8 @@ ok(/window\.OptWatchCore|root\.OptWatchCore/.test(worker) && /useInline\(\)/.tes
   ok([...fs2(R, { q: 'hdfc 700', side: '', sort: '', dir: -1 })].join() === '3' && [...fs2(R, { q: '', side: 'PE', sort: '', dir: -1 })].join() === '1,2,3', 'worker search: every word must match the name; side keeps that type + STOCK rows');
   ok([...fs2(R, { q: '', side: '', sort: 'ltp', dir: -1 })].join() === '2,0,3,1' && [...fs2(R, { q: '', side: '', sort: 'ltp', dir: 1 })].join() === '3,0,2,1', 'worker sort: by value either way, a null price is last in BOTH directions');
 }
-ok(/<div class="tw" data-fit>/.test(ow) && /\/js\/fit\.js/.test(ow) && /\.tw\[data-fit\]\{overflow:auto !important\}/.test(ow), 'opt-watch: the table is the fit region (no page scroll) and still scrolls sideways');
+// Owner rule 2026-10-12 (docs/233 "full-page scroll"): the page scrolls, the table box scrolls SIDEWAYS only
+ok(/<div class="tw" data-fit>/.test(ow) && /\/js\/fit\.js/.test(ow) && /\.tw\{overflow-x:auto;overflow-y:hidden;/.test(ow) && !/\.tw\[data-fit\]\{overflow:auto/.test(ow), 'opt-watch: the table box scrolls sideways only — the page scrolls up/down (owner rule 2026-10-12), the virtual rows follow the window');
 /* T68 (12-10): the windowing moved into UIKit.table's data-source mode — test/ui-optwatch.test.js runs it on a stub DOM */
 ok(/const OVER = \d+;/.test(owJs) && /source: SRC/.test(owJs) && /spacerRow\(start \* rh\)/.test(read('js/ui-table.js')) && !/\$\('tb'\)\.innerHTML = rows\.map/.test(owJs), 'opt-watch: only the rows on screen are drawn (UIKit.table virtual rows, spacer rows above/below), not all ~2,980');
 ok(/void td\.offsetWidth/.test(owJs) && /FLASH\.set\(r\.key/.test(owJs) && /PREV = new Map\(j\.rows\.map/.test(owJs), 'opt-watch: a live tick patches visible cells in place (flash restarts); off-screen rows only update their data');

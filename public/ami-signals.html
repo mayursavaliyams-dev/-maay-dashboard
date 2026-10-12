@@ -34,7 +34,9 @@
     .seg button+button{border-left:1px solid var(--line)}
     .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text)}
     label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.84rem;font-weight:800}
-    .tablewrap{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:auto;max-height:70vh}
+    /* Owner rule 2026-10-12 (docs/233): no inner vertical scroll — every row shows and the page scrolls. The table is
+       1,240 px wide, so the box still scrolls SIDEWAYS (only) when the screen is narrower than that. */
+    .tablewrap{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow-x:auto;overflow-y:hidden}
     table{width:100%;border-collapse:collapse;min-width:1240px}
     th,td{padding:9px 10px;border-bottom:1px solid rgba(148,168,192,.12);text-align:right;white-space:nowrap}
     th:nth-child(-n+4),td:nth-child(-n+4){text-align:left}

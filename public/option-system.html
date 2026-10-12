@@ -57,7 +57,31 @@
   .res{ font-size:var(--fs-xs); color:var(--cyan); line-height:1.45; }
   .nav{ display:flex; gap:4px; flex-wrap:wrap; }
   .err{ color:var(--red); font-size:var(--fs-sm); } .ok{ color:var(--green); font-size:var(--fs-sm); }
-  .scroll{ overflow:auto; min-height:0; }
+  /* Owner rule 2026-10-12 (docs/233 "full-page scroll"): the settings table, the risk panel and the change log show
+     at full length and the page scrolls; table headers stick under the fixed top bar. A phone may scroll sideways. */
+  .scroll{ overflow-x:auto; overflow-y:hidden; min-height:0; }   /* sideways only — /js/fit.js keeps the header under the top bar */
+  /* T106 Account risk panel (public/js/risk-panel.js) — right column: risk on top, change log scrolls below */
+  .rcol{ display:flex; flex-direction:column; gap:8px; min-height:0; min-width:0; }
+  .rcol > .scroll{ flex:1 1 0; }
+  .rk{ flex:0 0 auto; font-size:var(--fs-xs); }
+  .rk h3{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:2px 0 4px; }
+  .rk-ctl{ margin-left:auto; display:flex; gap:4px; }
+  .rk-ctl select{ background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:1px 4px; font:inherit; font-size:var(--fs-xs); }
+  .rk-row{ display:grid; grid-template-columns:minmax(7em,1fr) minmax(8em,auto) minmax(40px,1fr) 3.4em; gap:6px; align-items:center; padding:2px 0; border-bottom:1px solid var(--border); }
+  .rk-row.rk-u, .rk-row.rk-ce{ grid-template-columns:minmax(7em,1fr) minmax(0,3fr) auto; }
+  .rk-row.rk-ce{ grid-template-columns:minmax(7em,1fr) minmax(0,4fr); }
+  .rk-l{ color:var(--muted); } .rk-v{ overflow-wrap:anywhere; }
+  .rk-bar{ height:6px; background:var(--panel2); border-radius:3px; overflow:hidden; }
+  .rk-bar i{ display:block; height:100%; background:var(--green); }
+  .rk-bar i.rk-near{ background:var(--amber); } .rk-bar i.rk-hit{ background:var(--red); } .rk-bar i.rk-na{ background:transparent; }
+  .rk-st{ font-weight:800; text-align:right; }
+  .rk-ok{ color:var(--green); } .rk-near{ color:var(--amber); } .rk-hit{ color:var(--red); } .rk-na{ color:var(--muted); }
+  .rk-badge{ font-weight:800; border:1px solid currentColor; border-radius:5px; padding:0 5px; }
+  .rk-scope{ padding-top:3px; } .rk-why{ color:var(--muted); line-height:1.4; overflow-wrap:anywhere; }
+  .rk-meta{ padding-top:2px; overflow-wrap:anywhere; }
+  .rk-unavail{ color:var(--amber); font-weight:800; }
+  /* one column: the risk card goes first, the change log stays after the settings table */
+  @media (max-width:1100px){ .rcol{ display:contents; } .rk{ max-height:none; order:-1; } }
   [hidden]{ display:none !important; }   /* #wsBox toggles `hidden`; a display rule must not override it */
   .bar input.reason{ width:20em; max-width:100%; }
   .bar input.bad{ border-color:var(--red); }
@@ -109,6 +133,14 @@
           <tbody id="tb"><tr><td colspan="4" class="muted">loading…</td></tr></tbody>
         </table>
       </div>
+      <div class="rcol">
+      <div class="card rk" aria-live="polite">
+        <h3>Account risk <span class="muted" style="font-size:var(--fs-xs);font-weight:600">read-only · paper · limits = the risk.* settings</span>
+          <span class="rk-badge rk-near" id="rkFix" hidden title="Sample from /js/fixtures/risk-module-status.json (?riskFixture=1), captured 2026-10-12 11:19 IST with node risk-module.js — not live data.">FIXTURE</span>
+          <span class="rk-ctl"><select id="rkScope" aria-label="risk scope"><option value="account">scope account</option><option value="own">scope own</option></select>
+          <select id="rkU" aria-label="underlying for the new-entry check"></select></span></h3>
+        <div id="riskPanel" class="rk-body"><span class="muted">loading…</span></div>
+      </div>
       <div class="card scroll">
         <h3>Change log <span class="muted" id="logSrc" style="font-size:var(--fs-xs);font-weight:600"></span></h3>
         <table>
@@ -116,10 +148,12 @@
           <tbody id="log"><tr><td colspan="5" class="muted">loading…</td></tr></tbody>
         </table>
       </div>
+      </div>
     </div>
   </div>
 </div>
 <script src="/js/links.js"></script>
+<script src="/js/risk-panel.js?v=20261012"></script>
 <script>
 (function () {
   'use strict';

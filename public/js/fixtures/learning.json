@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "FIXTURE": "hand-made sample for /iv-oi-ema.html?tab=learning&fixture=1 (T107) — NOT live data; the live endpoint GET /api/iv-oi-ema/learning does not exist yet",
+  "asOf": "2026-10-12T11:30:00+05:30",
+  "gapLimitPct": 20,
+  "minN": 30,
+  "minOutcomes": 200,
+  "families": [
+    {
+      "id": "ema",
+      "label": "EMA 9/21 CALL/PUT",
+      "paper": { "n": 64, "fillPct": 92.2, "slipPct": 3.1, "winPct": 31.3, "src": "sample" },
+      "backtest": { "n": 412, "fillPct": 100, "slipPct": 2.4, "winPct": 42.5, "src": "sample" },
+      "gapPct": { "fill": -7.8, "slip": 29.2, "win": -26.4 },
+      "outcomes": { "n": 118, "src": "sample" },
+      "proposals": [{ "what": "should not be shown before 200", "from": 8, "to": 9, "evidence": "sample", "n": 118 }]
+    },
+    {
+      "id": "x2x5",
+      "label": "2X / 5X candidate",
+      "paper": { "n": 233, "fillPct": 97.0, "slipPct": 4.0, "winPct": 12.0, "src": "sample" },
+      "backtest": { "n": 1310, "fillPct": 100, "slipPct": 3.6, "winPct": 11.1, "src": "sample" },
+      "gapPct": { "fill": -3.0, "slip": 11.1, "win": 8.1 },
+      "outcomes": { "n": 233, "src": "sample" },
+      "proposals": [{ "what": "gate score_min for 2X", "from": 8, "to": 9, "evidence": "score 8 bucket: win 6% (n=91) vs score 9+: 17% (n=142)", "n": 233 }]
+    },
+    {
+      "id": "reversal",
+      "label": "Reversal TOP/BOTTOM",
+      "paper": { "n": 12, "fillPct": 100, "slipPct": 5.0, "winPct": 8.3, "src": "sample" },
+      "backtest": { "n": 413, "fillPct": 100, "slipPct": 2.0, "winPct": 5.1, "src": "sample" },
+      "gapPct": { "fill": 0, "slip": 150, "win": 62.7 },
+      "outcomes": { "n": 12, "src": "sample" },
+      "proposals": []
+    },
+    {
+      "id": "mismatch",
+      "label": "Mismatch ≥ 7",
+      "paper": { "n": 41, "fillPct": 95.1, "slipPct": 2.9, "winPct": 22.0, "src": "sample" },
+      "backtest": { "n": 210, "fillPct": 100, "slipPct": 2.5, "winPct": 24.3, "src": "sample" },
+      "outcomes": { "n": 41, "src": "sample" },
+      "proposals": []
+    }
+  ]
+}

@@ -149,7 +149,7 @@ console.log('ui-outlook (T29: accuracy vs baseline n<30 rule, weekend cycles, es
   ok(/V\.pointsOf\(r\.body\)/.test(page) && /sb = V\.seriesBaselines\(P\.points\), bl = sb\.length \? \[\] : V\.baselinesOf\(S\.model, ed\)/.test(page), 'T51: the chart uses the series points; baselines from the series, /model only when the series is empty');
   ok(/empty: 'nothing graded yet/.test(page) && /Nothing graded yet: series\[\] is empty/.test(page), 'T51: the page says "nothing graded yet" while series[] is empty');
   ok(/outlook-view\.js\?v=2026101151"/.test(page), 'T51: script cache-buster bumped');
-  ok(/data-fit/.test(page) && (page.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1, 'still exactly one fit region (one screen, no page scroll)');
+  ok(/data-fit/.test(page) && (page.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1, 'still exactly one data-fit marker (owner rule 2026-10-12: full-page scroll, no inner scroll)');
 }
 
 // ── 5. no trade words; honesty labels kept ───────────────────────────────────

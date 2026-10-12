@@ -18,7 +18,8 @@
     .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
     .card b{display:block;font-size:1.3rem;margin-top:2px} .card span{font-size:.74rem;color:var(--muted)}
     .card.hot{border-color:#b45309;background:var(--warn-surface)} .card.good{border-color:var(--up-surface)}
-    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    .tw{overflow:visible;border:1px solid var(--line);border-radius:8px;background:var(--panel)} /* 2026-10-12 full-page rule: header sticks to the page */
+    .tw{overflow-x:auto;overflow-y:hidden}   /* sideways only; /js/fit.js keeps the header under the top bar and a sideways bar at the window foot */
     table{border-collapse:collapse;width:100%;font-size:.82rem}
     th{position:sticky;top:0;background:var(--panel2);color:var(--text);text-align:left;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
     td{padding:8px 9px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}

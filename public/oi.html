@@ -81,13 +81,31 @@
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
   @media (max-width:600px){ .grp{flex-wrap:wrap}.scroll-x{overflow-x:auto;max-width:100%} }
 </style>
+<style>/* T113 honesty pass (2026-10-12, docs/233): basis banner, freshness, readable PCR gauge, stale grey. */
+  .oi-basis{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:var(--fs-xs,11px); color:var(--muted);
+    padding:5px 9px; margin:0 0 8px; border-radius:7px; border:1px solid var(--line); line-height:1.4; }
+  .oi-basis:empty{ display:none; }
+  .oi-basis.k-warn{ border-color:var(--warn-solid,var(--amber)); background:var(--amber-dim); color:var(--text); }
+  .oi-basis.k-info{ background:var(--blue-dim); color:var(--text); }
+  .oi-basis.k-down{ background:var(--red-dim); color:var(--text); }
+  .pcr-gauge{ width:74px; }
+  .pg-pct{ font-family:ui-monospace,monospace; font-size:10.5px; color:var(--muted); white-space:nowrap; }
+  .pg-bar{ position:relative; overflow:visible; }
+  .pg-bar .pg-pe{ border-radius:6px 6px 0 0; } .pg-bar .pg-ce{ border-radius:0 0 6px 6px; }
+  .pg-empty{ background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 4px,var(--panel2) 4px,var(--panel2) 8px); }
+  .pg-mk{ position:absolute; left:-4px; right:-4px; height:0; border-top:1.5px dashed var(--text); opacity:.75; pointer-events:none; }
+  .pg-mk b{ position:absolute; left:100%; top:-7px; margin-left:2px; font:700 9.5px ui-monospace,monospace; color:var(--text); }
+  .stk.nod{ fill:var(--muted); }
+  .wrap.is-stale #chart, .wrap.is-stale .pcr-gauge, .wrap.is-stale .summary, .wrap.is-stale .sig-cols, .wrap.is-stale .pcr-tbl{ filter:grayscale(1); opacity:.55; }
+</style>
 </head>
 <body  data-workspace="options">
 <style id="dense">/* The shared workspace controls spacing and type size. */</style>
   <div class="top">
     <span class="brand">⚡ ANTIGRAVITY<small>OI CHANGE</small></span>
-    <span class="hdr-pcr" id="hdrPcr"><span class="hp-lab">PCR (OI)</span><b id="hpVal">--</b><span id="hpBias"></span></span>
+    <span class="hdr-pcr" id="hdrPcr"><span class="hp-lab">PCR (OI)</span><b id="hpVal">—</b><span id="hpBias"></span></span>
     <span class="spacer"></span>
+    <span id="oiFresh" role="status" aria-live="polite"></span>
     <span class="upd"><span class="led" id="led"></span><span id="updTxt">loading…</span></span>
   </div>
 
@@ -120,7 +138,7 @@
     <button class="pill" id="refreshBtn">↻ Refresh</button>
   </div>
 
-<div data-fit-phone>
+<div data-fit>
   <div class="wrap">
     <div class="chart-hd">
       <h2 id="title">OI Change · NIFTY</h2>
@@ -129,6 +147,7 @@
         <span><i style="background:var(--loss)"></i>Call OI chg</span>
       </span>
     </div>
+    <div class="oi-basis" id="oiBasis" role="status"></div>
     <div class="chart-row">
       <div class="pcr-gauge" id="pcrGauge"></div>
       <svg id="chart"></svg>
@@ -139,6 +158,8 @@
   <div class="wrap">
     <div class="chart-hd">
       <h2>🎯 OI Buildup Signals</h2>
+      <span class="uik-badge uik-b-info" title="Idea text from the OI read — not an order; this page places nothing">INFO ONLY · no order</span>
+      <span id="sigBasis"></span>
       <span class="sig-net neut" id="sigNet">—</span>
     </div>
     <div class="sig-cols">
@@ -161,38 +182,118 @@
   </div>
 
   <p class="note">OI change vs previous close, per strike (live chain). Auto-refreshes every 60s during the session — exchange
-     publishes OI every ~1–3 min, so this mirrors Sensibull's cadence. Spot from Upstox.</p>
+     publishes OI every ~1–3 min, so this mirrors Sensibull's cadence. Spot and chain from the bot's live broker feed.
+     OI is shown as a magnitude only — it is never turned into a GEX / dealer-exposure number (the feed's OI unit is unverified).</p>
 </div>
 <script src="/js/links.js"></script>
 <script src="/js/market-day.js"></script>
 
 <script>
+/* T113 (2026-10-12, docs/233 "T113 oi.html vs Part C"): honesty pass.
+   · null ≠ 0 — a missing OI / ΔOI / volume is "—", never 0; a PCR from a zero or missing total is "—".
+   · the server's per-strike `fallback` flag is a visible basis banner (#oiBasis), never a footnote.
+   · STALE — #oiFresh says how old the last good read is; an error keeps the last data, greyed, with its time.
+     The API does not yet say when the CHAIN itself arrived (MAILBOX request to S1), so the age shown is the
+     page's last successful read, and the label says so.
+   · server text (buildup, action, labels) is escaped; no catch is silent (agCatch). No order action anywhere. */
 const API = window.location.origin;
+const STALE_MS = 180000;   // 3 min — the server's own CHAIN_FRESH_MS limit for "the chain is alive"
+const SLOW_MS = 5000;      // a chain read slower than this is shown as SLOW (index chains were 5–13 s on 2026-10-12)
 let INST = 'NIFTY', NABOVE = 10, WINDOW = 'full', AUTO = true, _timer = null, _last = null;
+let _lastOkAt = 0, _lastMs = null, _lastErr = null, _seq = 0;
 
-const fmtOI = v => { const a = Math.abs(v); return (v<0?'-':'') + (a>=1e7 ? (a/1e7).toFixed(2)+'Cr' : a>=1e5 ? (a/1e5).toFixed(1)+'L' : Math.round(a/1e3)+'K'); };
-const istOpen = () => { const t=new Date(Date.now()+5.5*3600e3); const d=t.getUTCDay(),m=t.getUTCHours()*60+t.getUTCMinutes(); return d>=1&&d<=5&&!(window.AGMarket && window.AGMarket.isHoliday())&&m>=555&&m<=930; };
+const agc = (tag, e) => { if (window.agCatch) window.agCatch(tag, e); else console.warn('[caught] ' + tag + ': ' + ((e && e.message) || e)); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const numOrNull = v => (v === null || v === undefined || v === '' || !isFinite(Number(v))) ? null : Number(v);
+const fmtOI = v => { if (v == null || !isFinite(v)) return '—'; const a = Math.abs(v); if (a === 0) return '0';
+  return (v < 0 ? '-' : '') + (a >= 1e7 ? (a / 1e7).toFixed(2) + 'Cr' : a >= 1e5 ? (a / 1e5).toFixed(1) + 'L' : a >= 1e3 ? Math.round(a / 1e3) + 'K' : String(Math.round(a))); };
+const signed = v => (v == null || !isFinite(v)) ? '—' : (v >= 0 ? '+' : '') + fmtOI(v);
+/* sum of the values that exist; null when none exist (an all-missing column is "—", not 0) */
+const sumKnown = (rows, pick) => { let s = 0, n = 0; rows.forEach(r => { const v = numOrNull(pick(r)); if (v != null) { s += v; n++; } }); return n ? s : null; };
+/* put ÷ call; a zero or missing total is "no data" here (the feed sends 0 for a value it does not have) */
+const ratio = (pe, ce) => (pe == null || ce == null || ce === 0 || pe === 0) ? null : Math.abs(pe / ce);
+const biasOf = p => p == null ? ['', 'bias-neut', 'var(--muted)'] : p >= 1.2 ? ['Bullish', 'bias-bull', 'var(--green)'] : p <= 0.8 ? ['Bearish', 'bias-bear', 'var(--red)'] : ['Neutral', 'bias-neut', 'var(--cyan)'];
+const istNow = () => new Date(Date.now() + 5.5 * 3600e3);
+const istOpen = () => { const t = istNow(); const d = t.getUTCDay(), m = t.getUTCHours() * 60 + t.getUTCMinutes(); return d >= 1 && d <= 5 && !(window.AGMarket && window.AGMarket.isHoliday()) && m >= 555 && m <= 930; };
+const hhmm = ms => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const badge = (kind, text, title) => `<span class="uik-badge uik-b-${kind}" title="${esc(title || '')}">${esc(text)}</span>`;
+const WIN_LABEL = { full: 'Full Day', 5: '5m', 10: '10m', 15: '15m', 30: '30m', 60: '1Hr', 120: '2Hr', 180: '3Hr' };
 
 function setActive(sel, attr, val){ document.querySelectorAll(sel).forEach(b=>b.classList.toggle('active', String(b.dataset[attr])===String(val))); }
 
+/* What the ΔOI bars are measured against — from the server's own flags, never guessed. */
+function basisInfo(d, rows, win){
+  const n = rows.length, nFb = rows.filter(s => s.fallback).length;
+  if (!n) return { kind: 'down', tag: 'NO CHAIN', text: 'The server returned no strikes for this index — nothing is drawn.' };
+  const zeroNote = ' The feed sends 0 for a value it does not have, so a 0 bar can mean "unknown".';
+  if (win === 'full') return { kind: 'info', tag: 'FALLBACK · ESTIMATED BASIS',
+    text: `ΔOI is the chain's own day change vs previous close (fallback on ${nFb} of ${n} strikes) — not measured from this bot's snapshots.` + zeroNote };
+  if (nFb === n) return { kind: 'warn', tag: 'FALLBACK · ESTIMATED',
+    text: `No snapshot exists for the ${WIN_LABEL[win] || win} window yet (${numOrNull(d.snapshots) == null ? '—' : numOrNull(d.snapshots)} snapshots today) — showing day change vs previous close instead.` + zeroNote };
+  if (nFb > 0) return { kind: 'warn', tag: 'PARTIAL FALLBACK',
+    text: `${nFb} of ${n} strikes have no snapshot baseline and show day change vs previous close; the rest are a snapshot diff since ${d.baselineAt || '—'}.` };
+  const mins = parseInt(win, 10);
+  if (d.baselineAt && mins > 0) {
+    const [h, m] = String(d.baselineAt).split(':').map(Number), t = istNow();
+    const ago = t.getUTCHours() * 60 + t.getUTCMinutes() - (h * 60 + m);
+    if (isFinite(ago) && ago >= 0 && ago < mins - 2) return { kind: 'warn', tag: 'SHORTER WINDOW',
+      text: `Asked for ${WIN_LABEL[win] || win}, but the oldest snapshot is ${d.baselineAt} (${ago} min ago) — ΔOI covers only ${ago} min.` };
+  }
+  return { kind: 'muted', tag: 'SNAPSHOT DIFF', text: `ΔOI measured from this bot's own snapshots since ${d.baselineAt || '—'}.` };
+}
+
+function renderBasis(){
+  const el = document.getElementById('oiBasis'); if (!el) return;
+  if (!_last) { el.innerHTML = ''; return; }
+  const b = _last.basis;
+  el.className = 'oi-basis k-' + b.kind;
+  el.innerHTML = badge(b.kind, b.tag) + ' <span>' + esc(b.text) + '</span>';
+}
+
+/* Freshness: FRESH / SLOW / STALE / CLOSED / NO DATA, from the last good read. */
+function renderFresh(){
+  const el = document.getElementById('oiFresh'); if (!el) return;
+  const why = "Age of this page's last successful read. The API does not yet report when the chain itself arrived from the broker.";
+  let html, stale = false;
+  if (!_lastOkAt) html = _lastErr ? badge('down', 'NO DATA', 'No successful read yet: ' + _lastErr) : badge('muted', 'LOADING', why);
+  else {
+    const age = Date.now() - _lastOkAt;
+    if (_lastErr) { stale = true; html = badge('down', 'STALE · read failed', 'Last good read ' + hhmm(_lastOkAt) + '. Error: ' + _lastErr); }
+    else if (!istOpen()) html = badge('muted', 'CLOSED · read ' + hhmm(_lastOkAt), why);
+    else if (age > STALE_MS) { stale = true; html = badge('warn', 'STALE ' + Math.round(age / 60000) + 'm', why); }
+    else if (_lastMs != null && _lastMs > SLOW_MS) html = badge('warn', 'SLOW CHAIN ' + (_lastMs / 1000).toFixed(1) + 's', 'The chain took ' + (_lastMs / 1000).toFixed(1) + ' s to arrive. ' + why);
+    else html = badge('live', 'FRESH', why);
+  }
+  el.innerHTML = html;
+  document.querySelectorAll('.wrap').forEach(w => w.classList.toggle('is-stale', stale));
+}
+
 async function load(){
+  const my = ++_seq, inst = INST, win = WINDOW, t0 = Date.now();
   try{
     document.getElementById('led').style.background = 'var(--warn)';
-    const r = await fetch(`${API}/api/oi-change?inst=${INST}&window=${WINDOW}`, { cache:'no-store' });
+    const r = await fetch(`${API}/api/oi-change?inst=${inst}&window=${win}`, { cache:'no-store' });
     const d = await r.json();
+    if (my !== _seq) return;                       // a newer request (index/window change) owns the page
     if(d.error) throw new Error(d.error);
     const rows = (d.strikes||[]).filter(s=>s && s.ce && s.pe);
-    const atm = Number(d.atmStrike)||0;
-    _last = { rows, atm, spot:Number(d.spotPrice)||0, baselineAt:d.baselineAt, snaps:d.snapshots, fallback:rows.some(s=>s.fallback) };
-    draw();
+    const atm = numOrNull(d.atmStrike) || null;
+    _last = { rows, atm, spot: numOrNull(d.spotPrice) || null, baselineAt:d.baselineAt, snaps:d.snapshots,
+      fallback: rows.some(s=>s.fallback), basis: basisInfo(d, rows, win) };
+    _lastOkAt = Date.now(); _lastMs = _lastOkAt - t0; _lastErr = null;
+    draw(); renderBasis(); renderFresh();
     loadSignals();
     document.getElementById('led').style.background = 'var(--gain)';
     document.getElementById('updTxt').textContent =
       `updated ${new Date().toLocaleTimeString('en-GB')} · ${istOpen()?'LIVE':(window.AGMarket&&window.AGMarket.isHoliday()?'closed — NSE holiday ('+window.AGMarket.name()+')':'closed')}` +
       (d.baselineAt ? ` · since ${d.baselineAt}` : (_last.fallback ? ' · vs prev close' : ''));
   }catch(e){
+    if (my !== _seq) return;
+    agc('oi.load', e);
+    _lastErr = String((e && e.message) || e).slice(0, 160);
     document.getElementById('led').style.background = 'var(--loss)';
-    document.getElementById('updTxt').textContent = 'fetch error: '+e.message;
+    document.getElementById('updTxt').textContent = 'fetch error: ' + _lastErr + (_lastOkAt ? ' · showing data from ' + hhmm(_lastOkAt) : '');
+    renderFresh();
   }
 }
 
@@ -201,7 +302,8 @@ function draw(){
   const { rows, atm, spot } = _last;
   let strikes = rows.slice().sort((a,b)=>a.strike-b.strike);
   if(NABOVE>0 && atm){
-    const step = strikes.length>1 ? Math.min(...strikes.slice(1).map((s,i)=>s.strike-strikes[i].strike).filter(x=>x>0)) : 50;
+    const gaps = strikes.slice(1).map((s,i)=>s.strike-strikes[i].strike).filter(x=>x>0);
+    const step = gaps.length ? Math.min(...gaps) : 50;
     strikes = strikes.filter(s=>Math.abs(s.strike-atm) <= NABOVE*step);
   }
   document.getElementById('title').textContent = `OI Change · ${INST} ${spot?('· '+spot.toLocaleString('en-IN')):''}`;
@@ -212,29 +314,27 @@ function draw(){
   const n = strikes.length || 1;
   const gw = plotW/n, bw = Math.max(3, Math.min(13, gw/2.5));
 
-  const vals = strikes.flatMap(s=>[Number(s.pe.changeOI)||0, Number(s.ce.changeOI)||0]);
+  const vals = strikes.flatMap(s=>[numOrNull(s.pe.changeOI), numOrNull(s.ce.changeOI)]).filter(v=>v!=null);
   const vmax = Math.max(0, ...vals), vmin = Math.min(0, ...vals), range=(vmax-vmin)||1;
   const yOf = v => padT + plotH*(vmax - v)/range;
   const yZero = yOf(0);
 
   let g = `<g>`;
-  // y gridlines + labels (5 ticks)
   for(let i=0;i<=4;i++){ const v = vmax - range*i/4; const y=yOf(v);
     g += `<line class="ax" x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}"/>`;
-    g += `<text class="axlbl" x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmtOI(v)}</text>`; }
+    g += `<text class="axlbl" x="${padL-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${vals.length ? fmtOI(v) : '—'}</text>`; }
   g += `<line class="zeroline" x1="${padL}" y1="${yZero.toFixed(1)}" x2="${W-padR}" y2="${yZero.toFixed(1)}"/>`;
 
-  let tCE=0,tPE=0;
   strikes.forEach((s,i)=>{
     const cx = padL + gw*i + gw/2;
-    const ce = Number(s.ce.changeOI)||0, pe = Number(s.pe.changeOI)||0; tCE+=ce; tPE+=pe;
-    // PE (green) left bar, CE (red) right bar
-    const peY=yOf(pe), ceY=yOf(ce);
-    const peTop=Math.min(peY,yZero), peH=Math.abs(peY-yZero);
-    const ceTop=Math.min(ceY,yZero), ceH=Math.abs(ceY-yZero);
-    g += `<rect class="bar-pe" x="${(cx-bw-1).toFixed(1)}" y="${peTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,peH).toFixed(1)}" rx="1"><title>PE ${s.strike}: ${fmtOI(pe)}</title></rect>`;
-    g += `<rect class="bar-ce" x="${(cx+1).toFixed(1)}" y="${ceTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,ceH).toFixed(1)}" rx="1"><title>CE ${s.strike}: ${fmtOI(ce)}</title></rect>`;
-    // strike label (rotated) — skip some if dense
+    const ce = numOrNull(s.ce.changeOI), pe = numOrNull(s.pe.changeOI);
+    // PE (green) left bar, CE (red) right bar; a missing value draws no bar and says "—"
+    if (pe != null) { const y=yOf(pe), top=Math.min(y,yZero), h=Math.abs(y-yZero);
+      g += `<rect class="bar-pe" x="${(cx-bw-1).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="1"><title>PE ${s.strike}: ${fmtOI(pe)}</title></rect>`; }
+    else g += `<text class="stk nod" x="${(cx-bw/2-1).toFixed(1)}" y="${(yZero-3).toFixed(1)}" text-anchor="middle"><title>PE ${s.strike}: no ΔOI</title>—</text>`;
+    if (ce != null) { const y=yOf(ce), top=Math.min(y,yZero), h=Math.abs(y-yZero);
+      g += `<rect class="bar-ce" x="${(cx+1).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="1"><title>CE ${s.strike}: ${fmtOI(ce)}</title></rect>`; }
+    else g += `<text class="stk nod" x="${(cx+bw/2+1).toFixed(1)}" y="${(yZero-3).toFixed(1)}" text-anchor="middle"><title>CE ${s.strike}: no ΔOI</title>—</text>`;
     if(n<=24 || i%Math.ceil(n/24)===0){
       g += `<text class="stk${s.strike===atm?' atm':''}" x="${cx.toFixed(1)}" y="${(H-padB+14).toFixed(1)}" text-anchor="middle" transform="rotate(45 ${cx.toFixed(1)} ${(H-padB+14).toFixed(1)})">${s.strike}</text>`;
     }
@@ -243,43 +343,50 @@ function draw(){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('width','100%'); svg.setAttribute('height',H);
   svg.innerHTML = g;
 
-  // PCR (Put-Call Ratio) — total Put OI / total Call OI across the chain. Standard
-  // sentiment gauge: >1.2 bullish (puts oversold), <0.8 bearish, else neutral.
-  const totCE = rows.reduce((s,r)=>s+(Number(r.ce.oi)||0),0);
-  const totPE = rows.reduce((s,r)=>s+(Number(r.pe.oi)||0),0);
-  const pcrOI = totCE>0 ? totPE/totCE : 0;
-  const pcrBias = pcrOI>=1.2?'Bullish':pcrOI<=0.8?'Bearish':'Neutral';
-  const pcrCol  = pcrOI>=1.2?'var(--green)':pcrOI<=0.8?'var(--red)':'var(--cyan)';
-  // top-header PCR chip
-  const hv=document.getElementById('hpVal'); if(hv){ hv.textContent=pcrOI?pcrOI.toFixed(2):'--'; hv.style.color=pcrCol; }
-  const hb=document.getElementById('hpBias'); if(hb){ hb.textContent=pcrOI?pcrBias:''; hb.style.color=pcrCol; }
-  // vertical PCR gauge — merged beside the strike chart (green=Put OI on top, red=Call OI)
-  const _tot = totCE + totPE, pePct = _tot>0 ? (totPE/_tot*100) : 50;
+  const tCE = sumKnown(strikes, s=>s.ce.changeOI), tPE = sumKnown(strikes, s=>s.pe.changeOI);
+  // PCR (Put-Call Ratio) = total Put OI ÷ total Call OI across the chain. >1.2 bullish, <0.8 bearish, else neutral.
+  const totCE = sumKnown(rows, r=>r.ce.oi), totPE = sumKnown(rows, r=>r.pe.oi);
+  const pcrOI = ratio(totPE, totCE);
+  const [pcrBias, , pcrCol] = biasOf(pcrOI);
+  const pcrTxt = pcrOI == null ? '—' : pcrOI.toFixed(2);
+  const hv=document.getElementById('hpVal'); if(hv){ hv.textContent=pcrTxt; hv.style.color=pcrCol; }
+  const hb=document.getElementById('hpBias'); if(hb){ hb.textContent=pcrBias; hb.style.color=pcrCol; }
+  // vertical PCR gauge beside the strike chart: green = Put OI share on top, red = Call OI share; 0.8 / 1.2 marked
   const pg = document.getElementById('pcrGauge');
-  if (pg) pg.innerHTML =
-    `<div class="pg-val" style="color:${pcrCol}">${pcrOI?pcrOI.toFixed(2):'--'}</div>`+
-    `<div class="pg-bias" style="color:${pcrCol}">${pcrOI?pcrBias:''}</div>`+
-    `<div class="pg-bar" title="Put OI ${pePct.toFixed(0)}% / Call OI ${(100-pePct).toFixed(0)}%"><div class="pg-pe" style="height:${pePct.toFixed(1)}%"></div><div class="pg-ce" style="height:${(100-pePct).toFixed(1)}%"></div></div>`+
-    `<div class="pg-lab">PCR · Put÷Call</div>`;
+  if (pg) {
+    if (pcrOI == null) pg.innerHTML = `<div class="pg-val" style="color:var(--muted)">—</div><div class="pg-bias">no OI</div>`
+      + `<div class="pg-bar pg-empty" title="No total Put or Call OI from the chain — no PCR"></div><div class="pg-lab">PCR · Put÷Call</div>`;
+    else {
+      const pePct = totPE/(totCE+totPE)*100, m08 = 0.8/1.8*100, m12 = 1.2/2.2*100;
+      pg.innerHTML =
+        `<div class="pg-val" style="color:${pcrCol}">${pcrTxt}</div>`+
+        `<div class="pg-bias" style="color:${pcrCol}">${pcrBias}</div>`+
+        `<div class="pg-pct">Put ${pePct.toFixed(0)}%</div>`+
+        `<div class="pg-bar" role="img" aria-label="PCR ${pcrTxt}: Put OI ${pePct.toFixed(0)}%, Call OI ${(100-pePct).toFixed(0)}%" title="Put OI ${pePct.toFixed(0)}% / Call OI ${(100-pePct).toFixed(0)}% · line marks: 0.8 (bearish below) and 1.2 (bullish above)">`+
+          `<div class="pg-pe" style="height:${pePct.toFixed(1)}%"></div><div class="pg-ce" style="height:${(100-pePct).toFixed(1)}%"></div>`+
+          `<i class="pg-mk" style="top:${m08.toFixed(1)}%"><b>0.8</b></i><i class="pg-mk" style="top:${m12.toFixed(1)}%"><b>1.2</b></i></div>`+
+        `<div class="pg-pct">Call ${(100-pePct).toFixed(0)}%</div>`+
+        `<div class="pg-lab">PCR · Put÷Call</div>`;
+    }
+  }
 
+  const pcrD = ratio(tPE, tCE);
   document.getElementById('summary').innerHTML =
-    `<div><span>PCR (OI) </span><b style="color:${pcrCol};font-size:1.1rem">${pcrOI?pcrOI.toFixed(2):'—'}</b> <b style="color:${pcrCol}">${pcrOI?pcrBias:''}</b></div>`+
-    `<div><span>Call OI change </span><b style="color:var(--red)">${tCE>=0?'+':''}${fmtOI(tCE)}</b></div>`+
-    `<div><span>Put OI change </span><b style="color:var(--green)">${tPE>=0?'+':''}${fmtOI(tPE)}</b></div>`+
-    `<div><span>PCR (ΔOI) </span><b>${tCE!==0?(Math.abs(tPE/tCE)).toFixed(2):'—'}</b></div>`+
+    `<div><span>PCR (OI) </span><b style="color:${pcrCol};font-size:1.1rem">${pcrTxt}</b> <b style="color:${pcrCol}">${pcrBias}</b></div>`+
+    `<div><span>Call OI change </span><b style="color:var(--red)">${signed(tCE)}</b></div>`+
+    `<div><span>Put OI change </span><b style="color:var(--green)">${signed(tPE)}</b></div>`+
+    `<div><span>PCR (ΔOI) </span><b>${pcrD == null ? '—' : pcrD.toFixed(2)}</b></div>`+
     `<div><span>ATM </span><b>${atm||'—'}</b></div>`+
     `<div><span>Spot </span><b>${spot?spot.toLocaleString('en-IN'):'—'}</b></div>`+
     `<div><span>Strikes </span><b>${strikes.length}</b></div>`;
 
   // ── PCR full-calculation table — horizontal (Call → Put → Put÷Call → Bias) ──
-  const totVce = rows.reduce((s,r)=>s+(Number(r.ce.volume)||0),0);
-  const totVpe = rows.reduce((s,r)=>s+(Number(r.pe.volume)||0),0);
-  const biasOf = p => p>=1.2?['Bullish','bias-bull']:(p>0&&p<=0.8)?['Bearish','bias-bear']:['Neutral','bias-neut'];
+  const totVce = sumKnown(rows, r=>r.ce.volume), totVpe = sumKnown(rows, r=>r.pe.volume);
   const pcrRow = (label, ce, pe) => {
-    const p = ce!==0 ? Math.abs(pe/ce) : 0; const [bias,cls]=biasOf(p);
+    const p = ratio(pe, ce); const [bias,cls]=biasOf(p);
     return `<tr><td>${label}</td><td>${fmtOI(ce)}</td><td>${fmtOI(pe)}</td>`+
-      `<td class="calc">${fmtOI(pe)} ÷ ${fmtOI(ce)} = <b>${p?p.toFixed(2):'—'}</b></td>`+
-      `<td class="${cls}">${p?bias:'—'}</td></tr>`;
+      `<td class="calc">${fmtOI(pe)} ÷ ${fmtOI(ce)} = <b>${p == null ? '—' : p.toFixed(2)}</b></td>`+
+      `<td class="${cls}">${p == null ? '—' : bias}</td></tr>`;
   };
   document.getElementById('pcrTable').innerHTML =
     `<thead><tr><th>Basis</th><th>Total Call (CE)</th><th>Total Put (PE)</th><th>PCR = Put ÷ Call</th><th>Sentiment</th></tr></thead><tbody>`+
@@ -289,23 +396,33 @@ function draw(){
     `</tbody>`;
 }
 
-// ── OI buildup signals (BUY-side / SELL-side) ──────────────────────────────
+// ── OI buildup signals (BUY-side / SELL-side) — text ideas only, no order action ──
 async function loadSignals(){
+  const inst = INST, win = WINDOW, buy = document.getElementById('buyList'), sell = document.getElementById('sellList');
+  const fail = msg => { const h = `<div class="sig-empty">signals unavailable — ${esc(msg)}</div>`; buy.innerHTML = h; sell.innerHTML = h;
+    const net = document.getElementById('sigNet'); net.className = 'sig-net neut'; net.textContent = '—'; };
   try{
-    const r = await fetch(`${API}/api/oi-signals?inst=${INST}&window=${WINDOW}&top=7`, { cache:'no-store' });
-    const d = await r.json(); if(!d || !d.ok) return;
+    const r = await fetch(`${API}/api/oi-signals?inst=${inst}&window=${win}&top=7`, { cache:'no-store' });
+    const d = await r.json();
+    if (inst !== INST || win !== WINDOW) return;   // the user moved on while this was in flight
+    if(!d || !d.ok){ fail((d && d.error) || 'the server did not return ok'); return; }
     const net = document.getElementById('sigNet');
-    const nb = d.net.bias==='BULLISH'?'bull':d.net.bias==='BEARISH'?'bear':'neut';
+    const nb = d.net && d.net.bias==='BULLISH'?'bull':d.net && d.net.bias==='BEARISH'?'bear':'neut';
     net.className = 'sig-net '+nb;
-    net.textContent = `${d.net.bias} · ${d.net.label}`;
-    const signed = v => (v>=0?'+':'') + fmtOI(v);
-    const row = s => `<div class="sig-it"><span class="sk">${window.agLinks ? agLinks.strike(INST, s.strike, s.type, { text: String(s.strike) }) : s.strike}<span class="ty">${s.type}</span></span>`
-      + `<span class="bd">${s.buildup}</span>`
-      + `<span class="chg">ΔOI ${signed(s.oiChg)}${s.pxChg!=null?` · ₹${s.pxChg>=0?'+':''}${s.pxChg}`:''}</span>`
-      + `<span class="act">${s.action}</span></div>`;
-    document.getElementById('buyList').innerHTML  = (d.buy && d.buy.length)  ? d.buy.map(row).join('')  : '<div class="sig-empty">no bullish OI buildup in this window</div>';
-    document.getElementById('sellList').innerHTML = (d.sell && d.sell.length) ? d.sell.map(row).join('') : '<div class="sig-empty">no bearish OI buildup in this window</div>';
-  }catch(e){}
+    net.textContent = d.net ? `${d.net.bias} · ${d.net.label}` : '—';
+    const sb = document.getElementById('sigBasis');
+    if (sb) sb.innerHTML = d.premiumAware ? badge('muted', 'OI + PREMIUM', 'Intraday window: premium change separates longs from writing')
+      : badge('warn', 'PREMIUM NOT READ', 'No intraday premium for this window — every OI rise is read as WRITING (CE↑ bearish, PE↑ bullish); fresh longs cannot be told apart');
+    const row = s => `<div class="sig-it"><span class="sk">${window.agLinks ? agLinks.strike(INST, s.strike, s.type, { text: String(s.strike) }) : esc(s.strike)}<span class="ty">${esc(s.type)}</span></span>`
+      + `<span class="bd">${esc(s.buildup)}</span>`
+      + `<span class="chg">ΔOI ${signed(numOrNull(s.oiChg))}${numOrNull(s.pxChg)!=null?` · ₹${s.pxChg>=0?'+':''}${esc(s.pxChg)}`:''}</span>`
+      + `<span class="act" title="Idea text from the OI read — not an order; this page places nothing">${esc(s.action)}</span></div>`;
+    buy.innerHTML  = (d.buy && d.buy.length)  ? d.buy.map(row).join('')  : '<div class="sig-empty">no bullish OI buildup in this window</div>';
+    sell.innerHTML = (d.sell && d.sell.length) ? d.sell.map(row).join('') : '<div class="sig-empty">no bearish OI buildup in this window</div>';
+  }catch(e){
+    agc('oi.signals', e);
+    if (inst === INST && win === WINDOW) fail(String((e && e.message) || e).slice(0, 120));
+  }
 }
 
 // controls
@@ -317,12 +434,13 @@ document.getElementById('autoBtn').onclick = function(){ AUTO=!AUTO; this.textCo
 window.addEventListener('resize', draw);
 
 function arm(){ if(_timer) clearInterval(_timer); if(AUTO) _timer=setInterval(()=>{ if(istOpen()) load(); }, 60000); }
+setInterval(renderFresh, 15000);   // the age badge keeps counting between reads (AUTO off, or a hung read)
 
 // init
 setActive('[data-inst]','inst',INST); setActive('[data-n]','n',NABOVE); setActive('[data-w]','w',WINDOW);
 window.agLinks && agLinks.applyInstFromUrl({ click: i => `[data-inst="${i}"]` });   // /oi.html?inst=SENSEX
 document.getElementById('autoBtn').classList.add('active');
-load(); arm();
+renderFresh(); load(); arm();
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>

@@ -225,10 +225,43 @@
         const data = await res.json();
         render(data);
       } catch (err) {
-        console.error('Fetch error:', err);
+        smCatch('strangle-monitor.status', err, 'shown in engine-status');
         document.getElementById('engine-status').innerHTML = '<div class="err">❌ ' + err.message + '</div>';
       }
     }
+
+    /* ── T111 money rules ───────────────────────────────────────────────
+       /api/strangle/status sends credit, maxLoss and leg prices PER UNIT.
+       Position ₹ = per unit × qty (lots) × lot. A naked strangle has no max
+       loss (UNBOUNDED); a condor is defined only when EACH short side has
+       its own wing. A missing number is "—", never ₹0. A closed trade with
+       calcVersion ≠ 2 used legacy math (per unit × lots, no lot size). */
+    const smNum = v => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) ? n : null; };
+    const smPos = v => { const n = smNum(v); return n != null && n > 0 ? n : null; };
+    const smInr = (v, d) => v == null ? '₹—' : ((v < 0 ? '−' : '') + '₹' + Math.abs(v).toLocaleString('en-IN', { maximumFractionDigits: d == null ? 0 : d }));
+    function smRisk(pos) {
+      const lot = smPos(pos.lot) || smPos(pos.sizing && pos.sizing.lotSize);
+      const lots = smPos(pos.qty);
+      const mult = lot && lots ? lot * lots : null;
+      const credit = smNum(pos.credit), ml = smNum(pos.maxLoss);
+      const defined = pos.structure === 'CONDOR' && !!(pos.ceWing && pos.ceWing.strike) && !!(pos.peWing && pos.peWing.strike);
+      return {
+        mult, lot, lots, defined,
+        creditRs: credit != null && mult ? credit * mult : null, credit,
+        lossRs: defined && ml != null && mult ? ml * mult : null, ml,
+      };
+    }
+    function smLegacy(t) { return t.calcVersion !== 2; }
+    /* ivRegime.pct arrives as a percent (98), the page treated it as a fraction (×100 → 9800 %). */
+    function smIvPct(p) { const n = smNum(p); if (n == null) return null; return n > 1 ? n : n * 100; }
+    const smCatch = window.agCatch || (function () {
+      const f = function (tag, e, why) {
+        const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+        r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+        if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+      };
+      f.counts = {}; window.agCatch = f; return f;
+    })();
 
     function render(data) {
       // Engine status
@@ -239,15 +272,15 @@
 
       // Counts
       const openPos = (data.openPositions || []).length;
-      const closedToday = data.closedToday || 0;
-      const todayWins = data.wins || 0;
-      const todayPnl = +(data.netPnl || 0).toFixed(2);
+      const closedToday = smNum(data.closedToday);
+      const todayWins = smNum(data.wins);
+      const todayPnl = smNum(data.netPnl);   // T111: was `data.netPnl || 0` → a missing P&L read ₹0
 
       document.getElementById('open-count').textContent = openPos;
-      document.getElementById('today-count').textContent = closedToday;
-      document.getElementById('today-pnl').textContent = '₹' + todayPnl.toLocaleString('en-IN', {minimumFractionDigits:0, maximumFractionDigits:0});
-      document.getElementById('today-pnl').style.color = todayPnl >= 0 ? 'var(--gain)' : 'var(--loss)';
-      document.getElementById('today-rate').textContent = todayWins + ' wins' + (closedToday > 0 ? ' (' + data.winRate + '%)' : '');
+      document.getElementById('today-count').textContent = closedToday == null ? '—' : closedToday;
+      document.getElementById('today-pnl').textContent = smInr(todayPnl);
+      document.getElementById('today-pnl').style.color = todayPnl == null ? 'var(--mut)' : todayPnl >= 0 ? 'var(--gain)' : 'var(--loss)';
+      document.getElementById('today-rate').textContent = (todayWins == null ? '—' : todayWins) + ' wins' + (closedToday > 0 && data.winRate != null ? ' (' + data.winRate + '%)' : '');
 
       // IV Regime
       renderRegime(data.ivRegime || {});
@@ -280,13 +313,14 @@
         html = '<div style="color:var(--mut);">No IV data yet</div>';
       } else {
         for (const [inst, iv] of Object.entries(ivState)) {
-          const pct = iv.pct ?? 0;
-          const pctStr = (pct * 100).toFixed(0);
+          const pctP = smIvPct(iv.pct);           // T111: percent, not fraction; null = unknown, not "OFF"
+          const pct = pctP == null ? null : pctP / 100;
+          const pctStr = pctP == null ? '—' : pctP.toFixed(0);
           let label = 'skip', cls = 'skip';
-          if (pct >= 0.8) { label = 'TAIL-SAFE (Condor)'; cls = 'condor'; }
+          if (pct == null) { label = 'NO IV DATA'; cls = 'off'; }
+          else if (pct >= 0.8) { label = 'TAIL-SAFE (Condor)'; cls = 'condor'; }
           else if (pct >= 0.5) { label = 'SELL (Strangle)'; cls = 'sell'; }
-          else if (pct > 0) { label = 'SKIP (Low IV)'; cls = 'skip'; }
-          else { label = 'OFF'; cls = 'off'; }
+          else { label = 'SKIP (Low IV)'; cls = 'skip'; }
 
           html += `
             <div style="margin-bottom:18px;">
@@ -300,8 +334,8 @@
                 <span class="lbl" style="margin-left:auto;">(${(iv.iv||0).toFixed(2)} live)</span>
               </div>
               <div class="gauge">
-                <div class="gauge-fill" style="width:${Math.min(100, pctStr)}%"></div>
-                <div class="gauge-marker" style="left:${Math.min(100, pctStr)}%"></div>
+                <div class="gauge-fill" style="width:${pctP == null ? 0 : Math.min(100, pctP)}%"></div>
+                <div class="gauge-marker" style="left:${pctP == null ? 0 : Math.min(100, pctP)}%"></div>
               </div>
               <div style="font-size:0.6rem; color:var(--dim2); margin-top:4px;">${iv.history || 0} days history</div>
             </div>
@@ -311,21 +345,28 @@
       document.getElementById('regime-status').innerHTML = html;
     }
 
+    /* T111: read `marginRequired`, which the engine never sends → "~₹0" margin. The engine
+       sends marginPerLot; margin = marginPerLot × recommendedLots, else "—". */
+    function smSize(z) {
+      if (!z) return '—';
+      const lots = smNum(z.recommendedLots), mpl = smNum(z.marginPerLot);
+      return (lots == null ? '—' : lots) + ' lots (~' + smInr(lots != null && mpl != null ? lots * mpl : null) + ' margin)';
+    }
     function renderSizing(sizing) {
       const html = `
         <table style="width:100%;">
           <tbody>
             <tr>
               <td><strong>Capital</strong></td>
-              <td class="num">₹${(sizing.capital || 0).toLocaleString('en-IN')}</td>
+              <td class="num">${smInr(smNum(sizing.capital))}</td>
             </tr>
             <tr>
               <td><strong>Strangle (50-80% IV)</strong></td>
-              <td class="num">${sizing.strangle?.recommendedLots || 0} lots (~₹${(sizing.strangle?.marginRequired || 0).toLocaleString('en-IN')})</td>
+              <td class="num">${smSize(sizing.strangle)}</td>
             </tr>
             <tr>
               <td><strong>Condor (≥80% IV)</strong></td>
-              <td class="num">${sizing.condor?.recommendedLots || 0} lots (~₹${(sizing.condor?.marginRequired || 0).toLocaleString('en-IN')})</td>
+              <td class="num">${smSize(sizing.condor)}</td>
             </tr>
             <tr>
               <td><small>Using:</small></td>
@@ -344,8 +385,10 @@
       }
       let html = '';
       for (const pos of positions) {
-        const ceDelta = (pos.ce.ltp / pos.ce.entry - 1) * 100;
-        const peDelta = (pos.pe.ltp / pos.pe.entry - 1) * 100;
+        /* T111: a null leg LTP threw here (blanking the page) and a 0 entry gave Infinity %. */
+        const leg = l => { const ltp = smPos(l && l.ltp), en = smPos(l && l.entry); return { ltp, d: ltp != null && en != null ? (ltp / en - 1) * 100 : null }; };
+        const legTxt = g => g.ltp == null ? '<span style="color:var(--mut)">— no LTP</span>' : `₹${g.ltp.toFixed(2)}/unit` + (g.d == null ? '' : ` <span style="color:${g.d > 0 ? 'var(--loss)' : 'var(--gain)'}">${g.d > 0 ? '↑' : '↓'}${Math.abs(g.d).toFixed(1)}%</span>`);
+        const ceG = leg(pos.ce), peG = leg(pos.pe), k = smRisk(pos), u = smNum(pos.unrealizedPnl);
         html += `
           <div class="card">
             <div class="card-h">${pos.inst} · ${pos.structure}</div>
@@ -353,9 +396,11 @@
               <table>
                 <tr><td>Entry Time</td><td class="num">${pos.entryAt}</td></tr>
                 <tr><td>Expiry</td><td class="num">${pos.expiry || '—'}</td></tr>
-                <tr><td style="color:var(--amber);">CE (${window.agLinks ? agLinks.strike(pos.inst, pos.ce.strike, 'CE', { text: String(pos.ce.strike) }) : pos.ce.strike})</td><td class="num">₹${pos.ce.ltp.toFixed(2)} <span style="color:${ceDelta > 0 ? 'var(--loss)' : 'var(--gain)'}">${ceDelta > 0 ? '↑' : '↓'}${Math.abs(ceDelta).toFixed(1)}%</span></td></tr>
-                <tr><td style="color:var(--violet);">PE (${window.agLinks ? agLinks.strike(pos.inst, pos.pe.strike, 'PE', { text: String(pos.pe.strike) }) : pos.pe.strike})</td><td class="num">₹${pos.pe.ltp.toFixed(2)} <span style="color:${peDelta > 0 ? 'var(--loss)' : 'var(--gain)'}">${peDelta > 0 ? '↑' : '↓'}${Math.abs(peDelta).toFixed(1)}%</span></td></tr>
-                <tr><td><strong>Net Credit</strong></td><td class="num" style="color:var(--gain);">₹${(pos.credit || 0).toFixed(2)}</td></tr>
+                <tr><td style="color:var(--amber);">CE (${window.agLinks ? agLinks.strike(pos.inst, pos.ce.strike, 'CE', { text: String(pos.ce.strike) }) : pos.ce.strike})</td><td class="num">${legTxt(ceG)}</td></tr>
+                <tr><td style="color:var(--violet);">PE (${window.agLinks ? agLinks.strike(pos.inst, pos.pe.strike, 'PE', { text: String(pos.pe.strike) }) : pos.pe.strike})</td><td class="num">${legTxt(peG)}</td></tr>
+                <tr><td><strong>Net Credit</strong></td><td class="num" style="color:var(--gain);" title="${k.credit == null ? 'engine sent no credit' : '₹' + k.credit + ' per unit × ' + (k.lots ?? '?') + ' lot × ' + (k.lot ?? '?')}">${smInr(k.creditRs)} <small style="color:var(--mut)">(${k.credit == null ? '—' : '₹' + k.credit.toFixed(2)}/unit)</small></td></tr>
+                <tr><td><strong>Max Loss</strong></td><td class="num" style="${k.defined ? 'color:var(--loss)' : 'color:var(--amber);font-weight:900'}">${k.defined ? smInr(k.lossRs) + ' <small style="color:var(--mut)">(' + (k.ml == null ? '—' : '₹' + k.ml) + '/unit)</small>' : 'UNBOUNDED <small>(naked short — no wing on ' + (pos.structure === 'CONDOR' ? 'one side' : 'either side') + ')</small>'}</td></tr>
+                <tr><td><strong>Unrealized</strong></td><td class="num" style="color:${u == null ? 'var(--mut)' : u >= 0 ? 'var(--gain)' : 'var(--loss)'}" title="${u == null ? (pos.unrealizedPnlReason || 'engine sent no unrealized P&L') : 'engine mark-to-market, gross'}">${smInr(u)}</td></tr>
               </table>
             </div>
           </div>
@@ -371,8 +416,9 @@
       }
       let html = '';
       for (const t of recent) {
-        const pnlClass = t.pnlAbs >= 0 ? 'pos' : 'neg';
-        const sign = t.pnlAbs >= 0 ? '+' : '';
+        const pa = smNum(t.pnlAbs), pp = smNum(t.pnlPct), legacy = smLegacy(t);
+        const pnlClass = pa == null ? '' : pa >= 0 ? 'pos' : 'neg';
+        const sign = pa != null && pa >= 0 ? '+' : '';
         html += `
           <div class="trade-row">
             <div style="flex:1;">
@@ -381,8 +427,8 @@
             </div>
             <span class="trade-row struct">${t.structure}</span>
             <div style="text-align:right;">
-              <div class="pnl ${pnlClass}" style="font-weight:900;">${sign}₹${t.pnlAbs.toFixed(2)}</div>
-              <div style="font-size:0.65rem; color:var(--mut);">${t.pnlPct.toFixed(1)}% credit</div>
+              <div class="pnl ${pnlClass}" style="font-weight:900;" ${legacy ? 'title="legacy math (calcVersion ≠ 2): per unit × lots, NO lot size, NO charges — not comparable rupees"' : ''}>${pa == null ? '₹—' : sign + '₹' + pa.toFixed(2)}${legacy ? ' <small style="color:var(--amber)">LEGACY ×lot missing</small>' : ''}</div>
+              <div style="font-size:0.65rem; color:var(--mut);">${pp == null ? '—' : pp.toFixed(1) + '%'} credit</div>
             </div>
           </div>
         `;

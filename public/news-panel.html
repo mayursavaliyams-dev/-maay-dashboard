@@ -29,7 +29,11 @@
     input,select,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
     button{cursor:pointer;font-weight:700} button:hover{border-color:var(--blue)} button:disabled{opacity:.6;cursor:wait}
     label{display:flex;gap:5px;align-items:center;color:var(--text);cursor:pointer}
-    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-height:calc(100vh - 290px - var(--uik-top-h, 0px))}
+    /* Owner rule 2026-10-12 (docs/233): no inner scrollbars — the table shows every row at full height and the
+       PAGE scrolls; the header sticks to the page top just under the fixed top bar + ticker (--workspace-offset).
+       A phone may scroll the wide table sideways only. */
+    .tw{overflow:visible;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    .tw{overflow-x:auto;overflow-y:hidden}   /* sideways only; /js/fit.js keeps the header under the top bar and a sideways bar at the window foot */
     table{border-collapse:collapse;width:100%;font-size:.82rem}
     th{position:sticky;top:0;z-index:2;background:var(--panel2);color:var(--text);text-align:left;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
     td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}
@@ -46,14 +50,10 @@
     a.h{color:var(--text);text-decoration:none} a.h:hover{color:var(--blue);text-decoration:underline}
     .rule{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.5}
     a.dt{font-size:.72rem;font-weight:800;text-decoration:none;margin-left:6px;white-space:nowrap} a.dt-ok{color:var(--blue)} a.dt-no{color:#71717a}
-    /* T52: one screen on desktop — the source cards (now with BLOCKED chips) scroll inside their own strip and the
-       feed table takes the rest, instead of the page scrolling ~500 px at 1366 (measured before and after) */
-    @media (min-width:700px){
-      main{height:calc(100vh - var(--uik-top-h, 0px) - var(--agtk-h, 0px));display:flex;flex-direction:column;padding-bottom:10px}
-      main > *{flex:none} .src{max-height:24vh;overflow:auto;align-content:start}
-      main > .tw{flex:1 1 auto;min-height:0;max-height:none}
-    }
-    tr.full td{background:var(--panel)} .ft{white-space:pre-wrap;font-size:.82rem;line-height:1.55;color:var(--text);max-height:420px;overflow:auto;padding:4px 2px}
+    /* T52's one-screen block (main = 100vh flex column, source cards in a 24vh scrolling strip, the feed table
+       taking the rest) was removed 2026-10-12 by the owner's full-page rule: every source card and every row show
+       at full length and the page scrolls. The full text of an item opens at full length too (was max-height 420px). */
+    tr.full td{background:var(--panel)} .ft{white-space:pre-wrap;font-size:.82rem;line-height:1.55;color:var(--text);padding:4px 2px}
   </style>
 </head>
 <body>
@@ -61,7 +61,7 @@
   <div class="top">
     <div>
       <h1>News Panel</h1>
-      <div class="sub">Every source is read on its own clock, round the clock (weekends too) — NSE filings every 60 s, 12 media feeds every 2 min, SEBI / RBI / deals, your Telegram. Research only — no orders.</div>
+      <div class="sub">Every source is read on its own clock, round the clock (weekends too) — NSE filings every 60 s, 12 media feeds every 2 min, SEBI / RBI / deals, global origins, and items you paste by hand on the News Speed page. Research only — no orders.</div>
     </div>
     <div class="kpi" id="kpi"></div>
   </div>
@@ -88,6 +88,11 @@
   const dm = (ms) => ms ? new Date(ms).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit' }) : '';
   const ago = (ms, now) => { if (!ms) return 'never'; const s = Math.max(0, Math.round((now - ms) / 1000)); return s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
   const scls = (v) => v >= 6 ? 's-hi' : v >= 4 ? 's-mid' : 's-lo';
+  /* 2026-10-12: Telegram was removed from the program at the owner's request (2026-09-14). The backend still names
+     the 'your-source' feed "Your Telegram / pasted" (news-panel.js, S1); what it really carries today is what the owner
+     pastes by hand on the News Speed page (fast-news 'tip' rows — no channel is configured). Show that, by key first. */
+  const PASTED = 'Pasted by you (manual, News Speed page)';
+  const srcLabel = (key, name) => key === 'your-source' || /telegram/i.test(String(name || '')) ? PASTED : String(name == null ? '' : name);
   let TAB = ls.get('np_tab') || 'feed', known = null, timer = null;
   ['fo', 'imp'].forEach((k) => { const v = ls.get('np_' + k); if (v != null) $(k).checked = v === '1'; });
   $('kind').value = ls.get('np_kind') || '';
@@ -101,14 +106,14 @@
     const now = j.now;
     $('kpi').innerHTML = `<b>${j.counts.lastHour}</b> new in the last hour · <b>${j.counts.last24h}</b> in 24 h · <b>${j.counts.fo24h}</b> name an F&amp;O stock${j.details ? ` · full text read: <b>${j.details.today}</b> today, ${j.details.waiting} waiting` : ''}${j.counts.duplicates24h ? ` · ${j.counts.duplicates24h} repeat copies hidden` : ''}`;
     $('src').innerHTML = j.sources.map((s) => { const f = FeedState.classify(s, now), st = f.blocked ? 'FAIL' : esc(s.state);   // T52: never-succeeded / blocked source → red BLOCKED chip, never OK
-      return `<div class="sc ${st}c"><span class="dot ${st}"></span><b>${esc(s.name)}</b> ${FeedState.chipHtml(s, now, { short: true })} <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>${f.blocked ? `<span class="err">${esc(f.note)}</span>` : `read ${ago(s.lastOkAt || s.lastReadAt, now)}`} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`; }).join('');
+      return `<div class="sc ${st}c"><span class="dot ${st}"></span><b>${esc(srcLabel(s.key, s.name))}</b> ${FeedState.chipHtml(s, now, { short: true })} <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>${f.blocked ? `<span class="err">${esc(f.note)}</span>` : `read ${ago(s.lastOkAt || s.lastReadAt, now)}`} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`; }).join('');
     const fresh = new Set();
     if (known) for (const x of j.items) if (!known.has(x.id)) fresh.add(x.id);
     known = new Set([...(known || []), ...j.items.map((x) => x.id)]);
     $('tb').innerHTML = j.items.map((x) => {
       const t = x.at || x.seen, lag = x.at ? Math.round((x.seen - x.at) / 60000) : null;
       const chips = (x.symbols || []).map((s) => `<a class="chip" href="/chart-any.html?q=${encodeURIComponent(s)}" target="_blank">${esc(s)}</a>`).join('');
-      return `<tr data-id="${esc(x.id)}" class="${fresh.has(x.id) ? 'new' : ''}"><td class="t">${hm(t)}<div class="small">${dm(t)}${lag != null && lag > 1 ? ` · seen +${lag < 120 ? lag + ' min' : Math.round(lag / 60) + ' h'}` : ''}</div></td><td class="small">${esc(x.srcName)}</td><td><span class="k k-${esc(String(x.kind).replace(/\s/g, ''))}">${esc(x.kind)}</span>${x.cls ? `<div class="small">${esc(x.cls)}</div>` : ''}</td><td>${chips || '<span class="mut">—</span>'}</td><td>${x.link ? `<a class="h" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}${(x.flags || []).length ? ` <span class="k">${esc(x.flags.join(', '))}</span>` : ''}${dtLink(x)}${x.text && x.kind !== 'MEDIA' ? `<div class="small">${esc(String(x.text).slice(0, 220))}</div>` : ''}</td><td><span class="s ${scls(x.score)}">${x.score}</span></td><td class="${x.sign === '+' ? 'up' : x.sign === '−' ? 'dn' : 'mut'}">${esc(x.sign)}</td><td class="${esc(x.side)}">${esc(x.side)}</td></tr>`;
+      return `<tr data-id="${esc(x.id)}" class="${fresh.has(x.id) ? 'new' : ''}"><td class="t">${hm(t)}<div class="small">${dm(t)}${lag != null && lag > 1 ? ` · seen +${lag < 120 ? lag + ' min' : Math.round(lag / 60) + ' h'}` : ''}</div></td><td class="small">${esc(srcLabel(x.src, x.srcName))}</td><td><span class="k k-${esc(String(x.kind).replace(/\s/g, ''))}">${esc(x.kind)}</span>${x.cls ? `<div class="small">${esc(x.cls)}</div>` : ''}</td><td>${chips || '<span class="mut">—</span>'}</td><td>${x.link ? `<a class="h" href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}${(x.flags || []).length ? ` <span class="k">${esc(x.flags.join(', '))}</span>` : ''}${dtLink(x)}${x.text && x.kind !== 'MEDIA' ? `<div class="small">${esc(String(x.text).slice(0, 220))}</div>` : ''}</td><td><span class="s ${scls(x.score)}">${x.score}</span></td><td class="${x.sign === '+' ? 'up' : x.sign === '−' ? 'dn' : 'mut'}">${esc(x.sign)}</td><td class="${esc(x.side)}">${esc(x.side)}</td></tr>`;
     }).join('') || '<tr><td colspan="8" class="mut">nothing in the last 24 h with these filters</td></tr>';
     $('st').innerHTML = j.stocks.map((r, i) => `<tr><td class="n mut">${i + 1}</td><td><a class="chip" href="/chart-any.html?q=${encodeURIComponent(r.symbol)}" target="_blank">${esc(r.symbol)}</a></td><td><span class="s ${scls(r.score)}">${r.score}</span></td><td class="${r.sign === '+' ? 'up' : r.sign === '−' ? 'dn' : 'mut'}">${esc(r.sign)}</td><td class="${esc(r.side)}">${esc(r.side)}</td><td class="n">${r.items}</td><td>${r.kinds.map((k) => `<span class="k k-${esc(k.replace(/\s/g, ''))}">${esc(k)}</span>`).join(' ')}</td><td><span class="small">${hm(r.latest.at)} · ${esc(r.latest.src)}</span><br>${r.latest.link ? `<a class="h" href="${esc(r.latest.link)}" target="_blank" rel="noopener">${esc(r.latest.title)}</a>` : esc(r.latest.title)}</td><td class="small">${esc(r.why)}</td></tr>`).join('') || '<tr><td colspan="9" class="mut">no F&amp;O stock news in the last 24 h yet</td></tr>';
     reopen();

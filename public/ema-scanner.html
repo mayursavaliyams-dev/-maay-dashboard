@@ -50,9 +50,9 @@
   #toToday{color:var(--info-text)}
   a.ic:hover{opacity:1}
   .chwrap{display:flex;gap:12px;align-items:flex-start}
-  .chlist{width:230px;flex-shrink:0;background:var(--panel);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;max-height:78vh}
+  .chlist{width:230px;flex-shrink:0;background:var(--panel);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column}
   .chlist input{margin:8px;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 10px}
-  .chlist .items{overflow:auto;padding:0 6px 8px}
+  .chlist .items{padding:0 6px 8px}   /* 2026-10-12 full-page rule: the whole list shows, the page scrolls (was max-height 78vh + inner scroll) */
   .chlist button{display:flex;justify-content:space-between;width:100%;background:transparent;border:0;color:var(--text);padding:7px 8px;border-radius:6px;font:inherit;font-size:.82rem;cursor:pointer;text-align:left}
   .chlist button:hover{background:var(--panel2)} .chlist button.on{background:var(--panel2);outline:1px solid var(--blue)}
   .chmain{flex-grow:1;min-width:0}

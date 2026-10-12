@@ -13,7 +13,10 @@
     h1{margin:0;font-size:1.5rem;font-weight:950}.sub{color:var(--muted);font-size:.88rem;margin-top:5px;max-width:820px;line-height:1.45}
     h2{margin:22px 0 8px;font-size:1rem;font-weight:900}
     .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
-    .tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    /* Owner rule 2026-10-12 (docs/233): no inner scrollbars — tables and full texts show at full length, the page
+       scrolls, the header sticks under the fixed top bar; a phone may scroll a wide table sideways only. */
+    .tw{overflow:visible;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    .tw{overflow-x:auto;overflow-y:hidden}   /* sideways only; /js/fit.js keeps the header under the top bar and a sideways bar at the window foot */
     table{border-collapse:collapse;width:100%;font-size:.84rem} th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} th{color:var(--muted);font-weight:800;white-space:nowrap;position:sticky;top:0;background:var(--panel)}
     td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     .muted{color:var(--muted)} .up{color:var(--green)} .dn{color:var(--red)} .warn{color:var(--amber)}
@@ -31,7 +34,7 @@
     @media(max-width:800px){.grid2{grid-template-columns:1fr}}
     @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(min-width:1920px){main{max-width:1680px}body{font-size:17px}}
-    details.ft{margin:2px 0 6px 10px} details.ft summary{cursor:pointer;color:var(--blue);font-size:.74rem} details.ft pre{white-space:pre-wrap;font:12px/1.45 system-ui,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--border);padding:8px;border-radius:6px;max-height:320px;overflow:auto;margin:4px 0} .ftn{margin-left:10px;font-size:.74rem;color:var(--muted)}
+    details.ft{margin:2px 0 6px 10px} details.ft summary{cursor:pointer;color:var(--blue);font-size:.74rem} details.ft pre{white-space:pre-wrap;font:12px/1.45 system-ui,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--border);padding:8px;border-radius:6px;margin:4px 0} .ftn{margin-left:10px;font-size:.74rem;color:var(--muted)}
   </style>
 </head>
 <body>
@@ -61,10 +64,10 @@
   </div>
   <div class="kpis" id="fk" style="margin-top:10px"></div>
   <div class="tw" style="margin-top:10px"><table class="sortable"><thead><tr><th>Source</th><th>Items checked</th><th>You first</th><th>Bot first</th><th>Bot never got it</th></tr></thead><tbody id="fsrc"></tbody></table></div>
-  <div class="tw" style="margin-top:10px;max-height:520px"><table class="sortable"><thead><tr><th>You got it</th><th>From</th><th>Stock</th><th>News</th><th>NSE filing reached bot</th><th>First newspaper reached bot</th><th>Result</th></tr></thead><tbody id="lead"></tbody></table></div>
+  <div class="tw" style="margin-top:10px"><table class="sortable"><thead><tr><th>You got it</th><th>From</th><th>Stock</th><th>News</th><th>NSE filing reached bot</th><th>First newspaper reached bot</th><th>Result</th></tr></thead><tbody id="lead"></tbody></table></div>
   <div class="muted" style="font-size:.8rem;margin-top:4px">Matched by stock within −2 h … +18 h of your time. + minutes = your source was that much earlier. Check the headline to be sure it is the same story.</div>
   <h2>Latest from your sources</h2>
-  <div class="tw" style="max-height:320px"><table class="sortable"><thead><tr><th>Time</th><th>Seen by bot</th><th>From</th><th>Stocks</th><th>Text</th></tr></thead><tbody id="flat"></tbody></table></div>
+  <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Seen by bot</th><th>From</th><th>Stocks</th><th>Text</th></tr></thead><tbody id="flat"></tbody></table></div>
 
   <h2>1 · The chain — from the origin to the newspaper</h2>
   <div class="flow">
@@ -83,10 +86,10 @@
 
   <h2>4 · The trail — NSE filing → first newspaper story (F&amp;O stocks)</h2>
   <div class="kpis" id="tk"></div>
-  <div class="tw" style="margin-top:10px;max-height:460px"><table class="sortable"><thead><tr><th>Stock</th><th>Filing</th><th>Exchange time</th><th>Bot saw (+sec)</th><th>First newspaper</th><th>Gap</th><th>Headline</th></tr></thead><tbody id="trail"></tbody></table></div>
+  <div class="tw" style="margin-top:10px"><table class="sortable"><thead><tr><th>Stock</th><th>Filing</th><th>Exchange time</th><th>Bot saw (+sec)</th><th>First newspaper</th><th>Gap</th><th>Headline</th></tr></thead><tbody id="trail"></tbody></table></div>
 
   <h2>5 · Global origin items today (watched companies)</h2>
-  <div class="tw" style="max-height:360px"><table class="sortable"><thead><tr><th>Seen</th><th>Source</th><th>Title</th><th>Published</th><th>Delay</th><th>Moves</th></tr></thead><tbody id="orig"></tbody></table></div>
+  <div class="tw"><table class="sortable"><thead><tr><th>Seen</th><th>Source</th><th>Title</th><th>Published</th><th>Delay</th><th>Moves</th></tr></thead><tbody id="orig"></tbody></table></div>
 
   <h2>6 · Morning news report (saved daily, built 05:40 IST) <select id="rday"></select> <button id="build">Build now</button> <a id="rhtml" target="_blank">open HTML</a></h2>
   <div class="muted" id="rinfo"></div>

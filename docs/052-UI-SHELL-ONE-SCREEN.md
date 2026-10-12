@@ -1,5 +1,12 @@
 # 052 — The UI Shell: One Rail, One Screen
 
+> **SUPERSEDED 2026-10-12 (the "one screen" half).** The owner asked for the opposite: *"design ma scroll bar
+> nai joie, normal full pages show thavu joie, to sarkhu read kari shakay"* — no scrollbars inside the design;
+> every page shows at its full length and the browser scrolls it. `public/js/fit.js` no longer bounds any
+> `[data-fit]` region and the `test/ui-shell.test.js` ratchet now asserts "no inner scroll region" instead of
+> "the page does not scroll". The rail half of this document (one shared page list in `rail.js`) still holds.
+> See docs/233-UI-FOLLOWUPS.md, section "Owner rule 2026-10-12: full-page scroll".
+
 **Author:** Chief Architect
 **Date:** 2026-07-28
 **Status:** Delivered. 22/22 pages measured at zero page scroll on the owner's panel.

@@ -450,6 +450,14 @@ body{background:var(--bg-wash);color:var(--text);
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
   @media (max-width:600px){ .ind-toggle{display:flex;align-items:center;min-height:32px} }
 </style>
+<style>/* Owner rule 2026-10-12 (docs/233 "full-page scroll"): no scrollbar inside the design. The page is no longer a
+   one-screen shell — the strike ladder and the 11-factor analysis show at full height, one after the other, and
+   the browser scrolls the page. The notification drawer (a fixed overlay) still scrolls inside itself. */
+  html,body{height:auto;overflow:visible}
+  .page{height:auto;overflow:visible}
+  .hm-split{flex:none;overflow:visible}
+  .hm-wrap,.ind-panel{flex:none;min-height:0;overflow:visible}
+</style>
 </head>
 <body >
 <div class="page">
@@ -1362,8 +1370,14 @@ function renderHeatmap() {
   el.innerHTML = html;
 
   // Scroll signal/algo strike into view
+  /* 2026-10-12 full-page rule: the ladder is no longer its own scroll box, so scrollIntoView moves the PAGE. Do it
+     only when the signal/algo strike CHANGES after the first draw — not on load (the page opens at its top) and not
+     on every refresh, which would yank the reader back each poll. */
   const scrollClass = sigStrike > 0 ? '.signal-row' : (algoStrike > 0 ? '.algo-row' : '');
-  if (scrollClass) {
+  const scrollKey = scrollClass + '|' + (sigStrike > 0 ? sigStrike : algoStrike);
+  const scrollNow = scrollClass && window.__shScrollKey !== undefined && window.__shScrollKey !== scrollKey;
+  window.__shScrollKey = scrollKey;
+  if (scrollNow) {
     setTimeout(() => {
       const rows = el.querySelectorAll('.hm-row');
       for (const row of rows) {
@@ -1382,10 +1396,11 @@ function showTip(e,el) {
   const d=el.dataset;
   document.getElementById('tt-strike').textContent = fmtN(d.strike);
   document.getElementById('tt-type').textContent   = d.type;
-  document.getElementById('tt-ltp').textContent    = '₹'+fmtP(d.ltp,2);
+  /* T111: a missing LTP reached here as 0 ("₹0.00") and the PoP as a bare "100.0%" / "%". */
+  document.getElementById('tt-ltp').textContent    = parseFloat(d.ltp) > 0 ? '₹'+fmtP(d.ltp,2) : '—';
   document.getElementById('tt-high').textContent   = d.high > 0 ? '₹'+fmtP(d.high,2) : '--';
   document.getElementById('tt-low').textContent    = d.low > 0 ? '₹'+fmtP(d.low,2) : '--';
-  document.getElementById('tt-pop').textContent    = d.pop+'%';
+  document.getElementById('tt-pop').textContent    = (function (p) { const n = parseFloat(p); return !(p !== '' && isFinite(n)) ? '—' : n >= 99 ? '≥99%' : n <= 1 ? '≤1%' : n.toFixed(1) + '%'; })(d.pop);
   document.getElementById('tt-delta').textContent  = d.delta;
   document.getElementById('tt-iv').textContent     = d.iv?fmtP(d.iv,1)+'%':'--';
   document.getElementById('tt-oi').textContent     = fmtOI(d.oi);

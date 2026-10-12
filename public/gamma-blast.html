@@ -238,7 +238,10 @@
       if(c.ruleCheck){ var R=c.ruleCheck; h+='<div class="note">નવા નિયમોની ચકાસણી (score 6+, 30 મિનિટે સરેરાશ): દિશા સાથે '+R.withDirection.n+' → '+pct(R.withDirection.meanR30)+' · દિશા વિરુદ્ધ '+R.againstDirection.n+' → '+pct(R.againstDirection.meanR30)+' · 09:30 પહેલાં '+R.before0930.n+' → '+pct(R.before0930.meanR30)+' · 09:30 પછી '+R.from0930.n+' → '+pct(R.from0930.meanR30)+'</div>'; }
       if(c.perDay&&c.perDay.length){ h+='<div class="tw" style="margin-top:8px"><table><thead><tr><th>દિવસ</th><th>નમૂના</th><th>8-10 (30 મિ. સરેરાશ)</th><th>6-7</th><th>4-5</th><th>1-3</th></tr></thead><tbody>'+c.perDay.map(function(d){return '<tr><td class="mono">'+esc(d.day)+(d.expiry?' <span class="muted">expiry</span>':'')+'</td><td class="mono">'+d.n+'</td>'+['8-10','6-7','4-5','1-3'].map(function(k){var x=d[k]||{};return '<td class="mono">'+(x.n?pct(x.meanR30)+' <span class="muted">('+x.n+')</span>':'—')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div><div class="note">score ત્યારે જ કામનો કહેવાય જ્યારે દરેક દિવસે 8-10 નું પરિણામ 1-3 કરતાં સારું હોય — એક દિવસ પૂરતો નથી.</div>'; }
       document.getElementById('calBox').innerHTML=h;
-    }).catch(function(){});
+    }).catch(function(e){ /* T111: was silent — stale calibration stayed on screen */
+      (window.agCatch||function(t,x){console.warn('[caught] '+t+': '+((x&&x.message)||x));})('gamma-blast.calibration', e, 'shown in calBox');
+      var cb=document.getElementById('calBox'); if(cb) cb.insertAdjacentHTML('afterbegin','<div class="note bad">⚠ calibration request failed ('+esc((e&&e.message)||String(e))+') — the numbers below are from the last good read</div>');
+    });
   }
   function loadStocks(){
     fetch('/api/gamma-blast/v2/stocks').then(function(r){return r.json();}).then(function(j){
@@ -252,7 +255,10 @@
           +'<td class="mono">'+f(b.ltp)+'</td><td class="mono">'+(b.spreadPct==null?'—':f(b.spreadPct,1)+'%')+'</td><td class="mono">'+(v.lot||'—')+'</td><td class="mono">'+inr(cap)+'</td>'
           +'<td class="muted" style="text-align:left;font-size:.72rem">'+(v.news?'<b class="'+(v.news.dir==='+'?'ok':v.news.dir==='−'?'bad':'')+'">સમાચાર '+v.news.score+' '+esc(v.news.dir)+'</b> '+esc(String(v.news.headline||'').slice(0,90))+' ('+esc(v.news.source)+' '+esc(v.news.time)+')<br>':'<span>સમાચાર મળ્યા નથી</span><br>')+esc((b.adj||[]).concat(b.why||[]).concat(b.caps||[]).slice(0,6).join(' · '))+'</td></tr>';
       }).join('') : '<tr><td colspan="9" class="muted">હજુ કોઈ stock નથી</td></tr>';
-    }).catch(function(){});
+    }).catch(function(e){ /* T111: was silent — stale 1-lot ₹ capital stayed on screen */
+      (window.agCatch||function(t,x){console.warn('[caught] '+t+': '+((x&&x.message)||x));})('gamma-blast.stocks', e, 'shown in stkNote');
+      var sn=document.getElementById('stkNote'); if(sn) sn.textContent='⚠ /api/gamma-blast/v2/stocks failed ('+((e&&e.message)||e)+') — the table below is from the last good read';
+    });
   }
   if(window.GB2Alert) GB2Alert.bind(document.getElementById('alertBtn'));
   loadCal(); setInterval(loadCal,60000); loadStocks(); setInterval(loadStocks,60000);

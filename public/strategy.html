@@ -50,7 +50,9 @@ body{background:var(--bg-wash);color:var(--text);font-family:var(--ui);font-size
 /* numbers only — so columns align */
 .num,.legs-table td,.chain-table td,.sum-val,.sum-sub{font-family:var(--mono);font-variant-numeric:tabular-nums;}
 button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px;}
+/* T108: --focus (tokens.css) is a box-shadow ring, not a colour — used as outline/border it was invalid.
+   tokens.css already draws the ring with box-shadow; only the radius is ours. */
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:4px;}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 @media (prefers-reduced-motion: reduce){
@@ -83,7 +85,7 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 .btn{border:1px solid var(--border-2);background:var(--panel);color:var(--text);border-radius:var(--radius-sm);
   padding:var(--s2) var(--s3);font-size:var(--fs-sm);font-weight:700;cursor:pointer;min-height:38px;
   display:inline-flex;align-items:center;gap:var(--s2);transition:background .12s,border-color .12s;}
-.btn:hover{background:var(--panel-3);border-color:var(--focus);}
+.btn:hover{background:var(--panel-3);border-color:var(--blue);}
 .btn-ghost{background:transparent;}
 .spot-info{font-size:var(--fs-sm);font-weight:700;color:var(--muted);margin-left:auto;
   font-family:var(--mono);font-variant-numeric:tabular-nums;}
@@ -119,10 +121,38 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
     border-bottom:none;grid-template-columns:repeat(3,1fr);padding:var(--s2) var(--s3);
     box-shadow:0 -6px 22px rgba(0,0,0,.45);}
   #sumNet{font-size:var(--fs-lg);} .sum-val{font-size:var(--fs-base);}
-  body{padding-bottom:150px;} }
+  } /* T108: the bar height is reserved as main margin-bottom by reserveSummary() */
+/* T108: ui-kit's phone bottom nav (58 px, ≤600 px) sat on top of the summary's second row —
+   Breakeven, R:R and Lots were hidden. Lift the bar above it and make it compact. */
+@media (max-width:600px){
+  .summarybar{bottom:calc(58px + env(safe-area-inset-bottom));gap:4px;padding:6px 8px;box-shadow:none;}
+  .sum-card{padding:3px 8px;} .sum-lbl{margin-bottom:0;}
+  #sumNet,.sum-val{font-size:var(--fs-sm);} #sumBE,#sumLot{font-size:var(--fs-xs)!important;}
+  }
 /* Grid/flex children default to min-width:auto, which lets a wide table push the
    whole page sideways on a phone. Pin them to 0 so they shrink instead. */
 .layout > *{min-width:0;}
+/* T108 — one screen at 1366 too. main.layout is now the fit.js region (data-fit), so the PAGE never
+   scrolls; the Build column (the tallest) scrolls inside main while Payoff and Chain stay pinned
+   (sticky inside the bounded main), so a premium can be clicked and its payoff read without losing either. */
+@media (min-width:1280px) and (max-width:1599px){
+  .layout{grid-template-columns:minmax(270px,290px) minmax(0,1fr) minmax(330px,360px);gap:var(--s2);padding:var(--s2) var(--s3);}
+  /* the 330-360 px chain: the ATM chip sits under the strike instead of over the PE premium */
+  .zone-chain .atm-chip{display:block;width:max-content;margin:1px auto 0;font-size:.55rem;line-height:1.2;} }
+@media (min-width:900px){
+  /* 2026-10-12 owner full-page rule: main no longer scrolls inside itself, so the zones are not pinned — a pinned
+     chain taller than the screen would hide its own lower strikes until the page ended. */
+  .zone-payoff,.zone-chain{position:static;}
+  .zone-payoff #payoffCanvas{height:clamp(200px,calc(100dvh - 500px),460px);}
+  .zone-payoff .payoff-head{margin-bottom:var(--s2);} .zone-payoff .payoff-head .ctrl-select{min-height:30px;padding:2px var(--s2);font-size:var(--fs-xs);}
+  .zone-payoff .warn-banner{margin-bottom:var(--s2);padding:var(--s1) var(--s2);} .zone-payoff .legend{margin-top:var(--s2);gap:var(--s3);}
+  }
+@media (min-width:900px) and (max-width:1279px){ .zone-chain{position:static;} }
+/* phone: the chain folds away (T108 §3.2 "collapsible") — the toggle exists only here */
+.chain-fold{display:none;}
+@media (max-width:899px){
+  .chain-fold{display:inline-flex;}
+  .zone-chain.folded #chainScroll,.zone-chain.folded .chain-keys{display:none;} }
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
   padding:var(--s4);min-width:0;}
 .legs-scroll{overflow-x:auto;}
@@ -137,7 +167,7 @@ button,select,input{font-family:inherit;font-size:inherit;color:inherit;}
 .preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);}
 .preset-btn{padding:var(--s2) var(--s3);border-radius:var(--radius-sm);cursor:pointer;text-align:left;
   border:1px solid var(--border);background:var(--panel-2);color:var(--text);min-height:52px;transition:.12s;}
-.preset-btn:hover{border-color:var(--focus);background:var(--panel-3);}
+.preset-btn:hover{border-color:var(--blue);background:var(--panel-3);}
 .preset-btn.active{background:var(--blue-dim);border-color:var(--blue);}
 .ps-name{display:block;font-size:var(--fs-sm);font-weight:700;}
 .ps-desc{display:block;font-size:var(--fs-xs);color:var(--muted);margin-top:1px;}
@@ -218,9 +248,10 @@ tr.leg-new{animation:legIn .45s ease-out;}
 .chain-head{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s2);}
 /* overflow-x is the safety net: five columns must never be silently clipped —
    a hidden PE side is worse than a scrollbar. */
-#chainScroll{max-height:min(62vh,560px);overflow-y:auto;overflow-x:auto;border:1px solid var(--border);
+/* Owner rule 2026-10-12 (docs/233): every strike shows at full height and the page scrolls (was a
+   min(62vh,560px) box, 52vh on a phone, scrolling inside). Sideways scroll stays as the safety net. */
+#chainScroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--border);
   border-radius:var(--radius-sm);background:var(--panel-2);}
-@media (max-width:899px){ #chainScroll{max-height:52vh;} }
 /* fixed layout so five columns always fit the rail — a clipped PE side is a bug,
    not a cosmetic issue. OI weight is drawn as a cell background, which costs no width. */
 .chain-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;}
@@ -245,8 +276,13 @@ tr.leg-new{animation:legIn .45s ease-out;}
   font-size:var(--fs-sm);padding:var(--s1) var(--s2);text-align:right;display:flex;
   align-items:center;justify-content:flex-end;gap:var(--s1);}
 .ltp-btn.ce{color:var(--green);} .ltp-btn.pe{color:var(--red);}
-.ltp-btn:hover{border-color:var(--focus);background:var(--panel);}
+.ltp-btn:hover{border-color:var(--blue);background:var(--panel);}
 .ltp-btn.selected{background:var(--blue-dim);border-color:var(--blue);}
+/* T108: no premium reported ⇒ "—" and not clickable. A ₹0.0 button would add a free leg. null ≠ 0 */
+.ltp-btn.none,.ltp-btn:disabled{color:var(--dim);cursor:not-allowed;font-weight:600;}
+.ltp-btn:disabled:hover{border-color:transparent;background:none;}
+.exec-sub .res{display:block;text-align:left;margin-top:var(--s1);font-family:var(--mono);}
+.exec-sub .res.bad{color:var(--red);} .exec-sub .res.ok{color:var(--text);}
 .tag{font-size:.6rem;font-weight:800;padding:1px 4px;border-radius:3px;font-family:var(--ui);}
 .tag-buy{background:var(--green-dim);color:var(--green);border:1px solid var(--green-line);}
 .tag-sell{background:var(--red-dim);color:var(--red);border:1px solid var(--red-line);}
@@ -298,7 +334,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
   <div class="sum-card" id="card-sumLot"><div class="sum-lbl">Lots × Size</div><div class="sum-val unknown" id="sumLot" style="font-size:var(--fs-sm)">—</div></div>
 </section>
 
-<main class="layout" data-fit-phone>
+<main class="layout" data-fit>
 
   <!-- ══ ZONE A — BUILD ══ -->
   <section class="zone-build" aria-label="Build strategy">
@@ -387,8 +423,10 @@ tr.leg-new{animation:legIn .45s ease-out;}
         <div class="panel-title" style="margin:0">Option Chain</div>
         <button class="btn btn-ghost" style="margin-left:auto;padding:var(--s1) var(--s2);min-height:32px"
           onclick="scrollToATM(true)">Jump to ATM</button>
+        <button class="btn btn-ghost chain-fold" id="chainFold" style="padding:var(--s1) var(--s2);min-height:32px"
+          onclick="toggleChainFold()" aria-expanded="true" aria-controls="chainScroll">Hide chain</button>
       </div>
-      <div class="panel-title" style="margin-bottom:var(--s2)"><span class="hint">Click a premium to add that leg · ↑/↓ to move · Enter to add · Esc to clear</span></div>
+      <div class="panel-title chain-keys" style="margin-bottom:var(--s2)"><span class="hint">Click a premium to add that leg · ↑/↓ to move · Enter to add · Esc to clear</span></div>
       <div id="chainScroll">
         <div id="chainContent"><div class="empty-state"><b>Loading chain…</b>fetching live strikes</div></div>
       </div>
@@ -413,11 +451,25 @@ tr.leg-new{animation:legIn .45s ease-out;}
   let _chainScrolledFor = '';   // auto-scroll to ATM once per instrument
   let _payoffGeom = null;       // for the hover tooltip
   let _prevSummary = {};        // to flash only what changed
+  let _execResult = '';         // last paper-execute read-out, kept until a leg changes
 
   const fmtN = v => Number(v).toLocaleString('en-IN');
   const fmtP = (v,d=2) => Number(v).toFixed(d);
   const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const $ = id => document.getElementById(id);
+  /* T108: every server/exception string that reaches innerHTML goes through esc(). */
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  /* A premium is a positive number or it is unknown — never 0. null ≠ 0 */
+  const ltpOf = side => { const v = parseFloat(side && side.ltp); return Number.isFinite(v) && v > 0 ? v : null; };
+  /* agCatch (PERF-DEBT T23): no catch on this page is silent — same contract as ui-kit.js / agchart.js. */
+  const agCatch = window.agCatch || (function () {
+    const f = function (tag, e, why) {
+      const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
 
   function inst() { return $('instSel').value; }
   function lots() { return Number($('lotsSel').value) || 1; }
@@ -455,7 +507,34 @@ tr.leg-new{animation:legIn .45s ease-out;}
       const q = (l.action === 'SELL' ? 1 : -1) * l.lots;
       if (l.type === 'CE') ceNet += q; else peNet += q;
     });
-    return { upUnbounded: ceNet > 0, downUncapped: peNet > 0 };
+    return { upUnbounded: ceNet > 0, downUncapped: peNet > 0, upProfitUnbounded: ceNet < 0 };
+  }
+
+  /* T108 — exact extremes. The expiry payoff (pnlAt, unchanged) is a straight line between strikes,
+     so its max, min and zero-crossings are found exactly at 0, at each strike, and on the last ray —
+     no sampled window. The old ±7% scan reported a clipped number as "max loss" for a short put and
+     called a SHORT call's profit "Unbounded" (it is the premium; the LOSS is unbounded). */
+  function exactShape(L) {
+    const xs = [...new Set([0, ...legs.map(l => l.strike)])].sort((a, b) => a - b);
+    const vs = xs.map(x => pnlAt(x, L));
+    const last = xs[xs.length - 1], vLast = vs[vs.length - 1];
+    const slope = pnlAt(last + 1, L) - vLast;          // ₹ per index point beyond the highest strike
+    const profitUnbounded = slope > 1e-9, lossUnbounded = slope < -1e-9;
+    const BEps = [];
+    for (let i = 1; i < xs.length; i++) {
+      const a = vs[i - 1], b = vs[i];
+      if (a === 0 && i === 1 && b !== 0) BEps.push(xs[0]);
+      if ((a < 0 && b > 0) || (a > 0 && b < 0)) BEps.push(xs[i - 1] + (xs[i] - xs[i - 1]) * (-a / (b - a)));
+      else if (b === 0 && i < xs.length - 1 && Math.sign(a) !== Math.sign(vs[i + 1]) && a !== 0) BEps.push(xs[i]);
+    }
+    if (slope !== 0 && Math.sign(vLast) !== 0 && Math.sign(vLast) !== Math.sign(slope)) BEps.push(last - vLast / slope);
+    const iMax = vs.indexOf(Math.max(...vs)), iMin = vs.indexOf(Math.min(...vs));
+    return {
+      maxP: profitUnbounded ? null : vs[iMax], maxL: lossUnbounded ? null : vs[iMin],
+      // '@0' only when the loss is strictly worse at 0 than at the lowest strike (a put leg sloping to 0),
+      // not when the curve is merely flat from 0 up (a bull call spread).
+      maxLAt: lossUnbounded ? null : (iMin === 0 && xs.length > 1 && vs[0] < vs[1] - 1e-9 ? 0 : xs[iMin === 0 && xs.length > 1 ? 1 : iMin]), BEps, profitUnbounded, lossUnbounded
+    };
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -469,11 +548,13 @@ tr.leg-new{animation:legIn .45s ease-out;}
     try {
       const sigPath = inst()==='SENSEX' ? 'sensex' : inst()==='NIFTY' ? 'nifty' : 'banknifty';
       const [rC, rS] = await Promise.all([
-        fetch(`/api/options/chain?instrument=${inst()}`, {cache:'no-store'}).catch(()=>null),
-        fetch(`/api/${sigPath}`, {cache:'no-store'}).catch(()=>null)
+        fetch(`/api/options/chain?instrument=${inst()}`, {cache:'no-store'}).catch(e=>{ agCatch('strategy.chain', e); return null; }),
+        fetch(`/api/${sigPath}`, {cache:'no-store'}).catch(e=>{ agCatch('strategy.spot', e, 'spot refinement is optional — the chain spotPrice is used'); return null; })
       ]);
       if (!rC || !rC.ok) {
-        c.innerHTML = '<div class="empty-state"><b>Chain unavailable</b>The server did not return an option chain for '+inst()+'. Check the bot is running, then press Refresh.</div>';
+        const why = rC ? 'HTTP ' + rC.status : 'no response';
+        c.innerHTML = '<div class="empty-state"><b>Chain unavailable ('+esc(why)+')</b>The server did not return an option chain for '+esc(inst())+'. Check the bot is running, then press Refresh.</div>';
+        if (!spot) $('spotInfo').innerHTML = `${esc(inst())} spot <span class="live">—</span> · chain unavailable`;
         return;
       }
       chainData = await rC.json();
@@ -492,7 +573,8 @@ tr.leg-new{animation:legIn .45s ease-out;}
       calcSummary();
       drawPayoff();
     } catch(e) {
-      c.innerHTML = '<div class="empty-state"><b>Could not load the chain</b>'+String(e.message||e)+'</div>';
+      agCatch('strategy.loadChain', e);
+      c.innerHTML = '<div class="empty-state"><b>Could not load the chain</b>'+esc(e.message||e)+'</div>';
     }
   }
 
@@ -512,11 +594,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
     }
     // Drop dead strikes where BOTH CE and PE LTP are 0 (no live premium / no data).
     // Always keep the ATM row so the chain stays anchored even if it reads 0.
-    strikes = strikes.filter(s => {
-      if (s.strike === atm) return true;
-      const ceLtp = parseFloat(s.ce?.ltp || 0), peLtp = parseFloat(s.pe?.ltp || 0);
-      return ceLtp > 0 || peLtp > 0;
-    });
+    strikes = strikes.filter(s => s.strike === atm || ltpOf(s.ce) !== null || ltpOf(s.pe) !== null);
 
     if (!strikes.length) {
       $('chainContent').innerHTML = '<div class="empty-state"><b>No live strikes</b>Every strike returned zero premium. This is normal outside market hours.</div>';
@@ -525,6 +603,10 @@ tr.leg-new{animation:legIn .45s ease-out;}
 
     const wrap = $('chainScroll');
     const keepScroll = wrap ? wrap.scrollTop : 0;
+    // T108: the 15 s refresh and every leg change rebuild the table; keep keyboard focus on the same
+    // premium so Enter → ↓ → Enter works (focus used to fall to <body> after the first Enter).
+    const fa = document.activeElement;
+    const refocus = fa && fa.classList && fa.classList.contains('ltp-btn') ? { side: fa.dataset.side, strike: fa.dataset.strike } : null;
 
     let html = `<table class="chain-table">
       <colgroup><col class="c-oi"><col class="c-ltp"><col class="c-strike"><col class="c-ltp"><col class="c-oi"></colgroup>
@@ -536,7 +618,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
 
     for (const s of strikes) {
       const isATM = s.strike === atm;
-      const ceLtp = parseFloat(s.ce?.ltp||0), peLtp = parseFloat(s.pe?.ltp||0);
+      const ceLtp = ltpOf(s.ce), peLtp = ltpOf(s.pe);
       const itmCe = s.itmCE ? 'itm-ce' : '', itmPe = s.itmPE ? 'itm-pe' : '';
       const ceSel = legs.some(l=>l.strike===s.strike&&l.type==='CE') ? 'selected' : '';
       const peSel = legs.some(l=>l.strike===s.strike&&l.type==='PE') ? 'selected' : '';
@@ -544,19 +626,9 @@ tr.leg-new{animation:legIn .45s ease-out;}
       const peOI = oiCell(s.pe?.oi, maxPeOI, 'pe', s.strike);
       html += `<tr class="${isATM?'atm-row':''}" data-strike="${s.strike}">
         <td class="oi-cell ${itmCe}" style="${ceOI.bg}">${ceOI.html}</td>
-        <td class="${itmCe}" style="padding:2px">
-          <button class="ltp-btn ce ${ceSel}" data-side="CE" data-strike="${s.strike}"
-            onclick="clickLeg(${s.strike},'CE',${ceLtp})"
-            aria-label="${ceSel?'Remove':'Add'} call at strike ${s.strike}, premium ${fmtP(ceLtp,1)} rupees">
-            ${legTagFor(s.strike,'CE')}<span>₹${fmtP(ceLtp,1)}</span></button>
-        </td>
+        <td class="${itmCe}" style="padding:2px">${ltpBtn(s.strike,'CE',ceLtp,ceSel)}</td>
         <td class="strike-td">${fmtN(s.strike)}${isATM?'<span class="atm-chip">ATM</span>':''}</td>
-        <td class="${itmPe}" style="padding:2px">
-          <button class="ltp-btn pe ${peSel}" data-side="PE" data-strike="${s.strike}"
-            onclick="clickLeg(${s.strike},'PE',${peLtp})"
-            aria-label="${peSel?'Remove':'Add'} put at strike ${s.strike}, premium ${fmtP(peLtp,1)} rupees">
-            ${legTagFor(s.strike,'PE')}<span>₹${fmtP(peLtp,1)}</span></button>
-        </td>
+        <td class="${itmPe}" style="padding:2px">${ltpBtn(s.strike,'PE',peLtp,peSel)}</td>
         <td class="oi-cell ${itmPe}" style="${peOI.bg}">${peOI.html}</td>
       </tr>`;
     }
@@ -564,6 +636,32 @@ tr.leg-new{animation:legIn .45s ease-out;}
     $('chainContent').innerHTML = html;
     if (wrap) wrap.scrollTop = keepScroll;
     if (_chainScrolledFor !== inst()) { scrollToATM(false); _chainScrolledFor = inst(); }
+    if (refocus) {
+      const b = document.querySelector(`.ltp-btn[data-side="${refocus.side}"][data-strike="${refocus.strike}"]`);
+      if (b && !b.disabled) b.focus({ preventScroll: true });
+    }
+  }
+
+  /* One premium cell. A missing premium is "—" and disabled (unless that strike is already a leg,
+     so it can still be removed): adding a ₹0 leg would draw a payoff on a price nobody quoted. */
+  function ltpBtn(strike, type, ltp, sel) {
+    const word = type === 'CE' ? 'call' : 'put', cls = type.toLowerCase();
+    if (ltp === null && !sel) {
+      return `<button class="ltp-btn ${cls} none" data-side="${type}" data-strike="${strike}" disabled
+        aria-label="${word} at strike ${strike}: no premium reported" title="No premium reported for this strike">—</button>`;
+    }
+    const shown = ltp === null ? '—' : '₹' + fmtP(ltp, 1);
+    return `<button class="ltp-btn ${cls} ${sel}" data-side="${type}" data-strike="${strike}"
+      onclick="clickLeg(${strike},'${type}',${ltp === null ? 'null' : ltp})"
+      aria-label="${sel?'Remove':'Add'} ${word} at strike ${strike}, premium ${ltp === null ? 'not reported' : fmtP(ltp,1) + ' rupees'}">
+      ${legTagFor(strike,type)}<span>${shown}</span></button>`;
+  }
+
+  function toggleChainFold() {
+    const z = document.querySelector('.zone-chain'), b = $('chainFold');
+    const folded = z.classList.toggle('folded');
+    b.textContent = folded ? 'Show chain' : 'Hide chain';
+    b.setAttribute('aria-expanded', String(!folded));
   }
 
   /* Missing OI renders as '—' with NO bar. A zero-width bar and a missing bar look
@@ -611,6 +709,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
       _lastRemoved = { leg: removed, index: idx };
       note(`removed ${removed.action} ${fmtN(strike)} ${type}`, true);
     } else {
+      if (!(Number(premium) > 0)) { note(`${fmtN(strike)} ${type}: no premium reported — leg not added`); return; }
       legs.push({ action: _clickMode, type, strike, premium: +Number(premium).toFixed(2), lots: lots() });
       _newLegKey = strike+type;
       note(`+${lots()} lot ${inst()} ${fmtN(strike)} ${type} (${_clickMode})`);
@@ -677,8 +776,10 @@ tr.leg-new{animation:legIn .45s ease-out;}
     const strike = Number($('mStrike').value);
     const prem   = Number($('mPrem').value);
     if (!strike) { $('mStrike').focus(); return; }
+    // T108: a blank premium used to become ₹0 — a free leg. Unknown is refused, not zeroed.
+    if (!(prem > 0)) { note('enter the premium (₹) — a blank premium is unknown, not ₹0'); $('mPrem').focus(); return; }
     const type   = $('mType').value, action = $('mAction').value;
-    legs.push({ action, type, strike, premium: +Number(prem||0).toFixed(2), lots: lots() });
+    legs.push({ action, type, strike, premium: +Number(prem).toFixed(2), lots: lots() });
     _newLegKey = strike+type;
     note(`+${lots()} lot ${fmtN(strike)} ${type} (${action}, manual)`);
     $('mPrem').value = '';
@@ -700,7 +801,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
     const l = lots();
     const p = (strike,type) => {
       const row = chainData.strikes.find(s=>s.strike===strike);
-      return row ? parseFloat(row[type.toLowerCase()]?.ltp||0) : 0;
+      return row ? ltpOf(row[type.toLowerCase()]) : null;   // unknown stays null; filtered below
     };
     const presets = {
       straddle:     [
@@ -728,8 +829,11 @@ tr.leg-new{animation:legIn .45s ease-out;}
         {action:'SELL',type:'CE',strike:otm1, premium:p(otm1,'CE'),lots:l}],
       custom:       []
     };
-    legs = (presets[name]||[]).filter(l=>l.premium>0);
-    note(legs.length ? `${name.replace(/_/g,' ')} loaded — ${legs.length} legs` : `${name} — no legs (no live premiums)`);
+    legs = (presets[name]||[]).filter(l=>l.premium !== null && l.premium > 0);
+    // T108: a leg with no premium is dropped — SAY so: an iron condor missing a wing is a naked strangle.
+    const dropped = (presets[name]||[]).filter(l=>!(l.premium > 0)).map(l=>`${l.action} ${fmtN(l.strike)} ${l.type}`);
+    note((legs.length ? `${name.replace(/_/g,' ')} loaded — ${legs.length} legs` : `${name} — no legs (no live premiums)`) +
+      (dropped.length ? ` · ⚠ skipped (no premium): ${dropped.join(', ')}` : ''));
     refreshAll();
   }
 
@@ -754,7 +858,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
       if (rs.downUncapped) parts.push('loss grows all the way to zero if the index falls (uncovered short put)');
       el.innerHTML = `<b>Undefined risk.</b> ${parts.join('; ')}. You can lose more than the premium received.`;
     } else {
-      const worst = scanCurve(L).maxL;
+      const worst = exactShape(L).maxL;
       el.className = 'risk-note defined';
       el.innerHTML = `<b>Defined risk.</b> Every short leg is covered by a bought wing — worst case is capped at <b>₹${fmtN(Math.abs(worst).toFixed(0))}</b>.`;
     }
@@ -769,6 +873,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
     const el = $(id); if (!el) return;
     const prev = _prevSummary[id];
     el.textContent = text;
+    el.title = text;          // a long ₹ figure is ellipsised in the card — the full value is one hover away
     el.className = 'sum-val ' + (cls||'');
     if (prev !== undefined && prev !== text) {
       const card = $('card-'+id);
@@ -781,19 +886,6 @@ tr.leg-new{animation:legIn .45s ease-out;}
     if (reason) setSum('sumLot', reason, 'unknown');
   }
 
-  function scanCurve(L) {
-    const strikes = legs.map(l=>l.strike);
-    const lo = Math.min(...strikes)*0.93, hi = Math.max(...strikes)*1.07;
-    let maxP=-Infinity, maxL=Infinity, BEps=[], prevPnl=null;
-    for (let px=lo; px<=hi; px+=(hi-lo)/200) {
-      const pnl = pnlAt(px, L);
-      if (pnl>maxP) maxP=pnl;
-      if (pnl<maxL) maxL=pnl;
-      if (prevPnl!==null && Math.sign(prevPnl)!==Math.sign(pnl)) BEps.push(px);
-      prevPnl=pnl;
-    }
-    return { maxP, maxL, BEps, lo, hi };
-  }
 
   function calcSummary() {
     if (!legs.length) { unknownAll('no legs yet'); renderRiskNote(); updateExecuteState(); return; }
@@ -807,18 +899,23 @@ tr.leg-new{animation:legIn .45s ease-out;}
     setSum('sumNet', (net>=0?'+ ':'- ') + '₹'+fmtN(Math.abs(net).toFixed(0)),
            net>0?'pos':net<0?'neg':'zero');
 
-    const { maxP, maxL, BEps } = scanCurve(L);
-    const rs = riskShape();
+    const X = exactShape(L);
+    const money = v => (v>0?'+ ':v<0?'- ':'')+'₹'+fmtN(Math.abs(v).toFixed(0));
 
-    setSum('sumMaxP', rs.upUnbounded && maxP>0 ? 'Unbounded ⚠' : (maxP>0?'+ ':'')+'₹'+fmtN(maxP.toFixed(0)),
-           rs.upUnbounded && maxP>0 ? 'warn' : maxP>0?'pos':'zero');
-    setSum('sumMaxL', rs.upUnbounded ? 'Unbounded ⚠' : (maxL<0?'- ':'')+'₹'+fmtN(Math.abs(maxL).toFixed(0)),
-           rs.upUnbounded ? 'warn' : maxL<0?'neg':'zero');
-    setSum('sumBE', BEps.length ? BEps.map(b=>fmtN(b.toFixed(0))).join(' / ') : 'None in range',
-           BEps.length ? '' : 'unknown');
-    const rr = (!rs.upUnbounded && maxL!==0 && isFinite(maxP) && isFinite(maxL))
-      ? Math.abs(maxP/maxL).toFixed(2)+'×' : '—';
+    // Max profit: a net-LONG call has no ceiling (▲, not a warning). A net-short call's profit is capped.
+    if (X.profitUnbounded) setSum('sumMaxP', 'Unbounded ▲', 'pos');
+    else setSum('sumMaxP', money(X.maxP), X.maxP>0?'pos':X.maxP<0?'neg':'zero');
+    // Max loss: a net-SHORT call has no floor — say so in amber, never a clipped number.
+    if (X.lossUnbounded) setSum('sumMaxL', 'Unbounded ⚠', 'warn');
+    else setSum('sumMaxL', money(X.maxL) + (X.maxL<0 && X.maxLAt===0 ? ' @0' : ''), X.maxL<0?'neg':'zero');
+    $('sumMaxL').title = X.lossUnbounded ? 'A net-short call loses more for every point the index rises — there is no maximum.'
+      : (X.maxLAt===0 && X.maxL<0 ? 'Worst case if the index fell to 0 (uncovered short put).' : 'Worst expiry outcome across every index level.');
+    setSum('sumBE', X.BEps.length ? X.BEps.map(b=>fmtN(b.toFixed(0))).join(' / ') : 'None',
+           X.BEps.length ? '' : 'unknown');
+    const rr = (X.maxP!==null && X.maxL!==null && X.maxL<0 && X.maxP>0)
+      ? (Math.abs(X.maxP/X.maxL) < 0.01 ? '<0.01×' : Math.abs(X.maxP/X.maxL).toFixed(2)+'×') : '—';
     setSum('sumRR', rr, rr==='—' ? 'unknown' : 'warn');
+    $('sumRR').title = rr==='—' ? 'Not a ratio: one side is unbounded or has no profit/loss.' : 'max profit ÷ max loss at expiry';
     setSum('sumLot', `${legs.length} leg(s) · lot ${L}`, '');
 
     renderRiskNote();
@@ -841,7 +938,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
       return;
     }
     btn.disabled = false;
-    sub.innerHTML = `<strong>Simulated only.</strong> Nothing is sent to a broker; no live order is ever placed from this page.`;
+    sub.innerHTML = _execResult || `<strong>Simulated only.</strong> Nothing is sent to a broker; no live order is ever placed from this page.`;
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -866,7 +963,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
 
     const L = ls();
     const warn = $('unboundedWarn');
-    warn.className = 'warn-banner';
+    warn.className = 'warn-banner'; warn.innerHTML = '';
 
     // ── ghost worked example when there is nothing to draw yet ──────────────
     if (!legs.length) { drawGhost(ctx,C,W,H,pad); _payoffGeom=null;
@@ -887,7 +984,13 @@ tr.leg-new{animation:legIn .45s ease-out;}
 
     const strikes = legs.map(l=>l.strike);
     const spotRef = spot || Math.round((Math.min(...strikes)+Math.max(...strikes))/2);
-    const lo = spotRef*0.93, hi = spotRef*1.07;
+    // T108 view window (math untouched): span the strikes, spot and breakevens with margin. A fixed
+    // ±7% of spot squeezed a 400-point condor into a one-pixel spike at 1366 px.
+    const X = exactShape(L);
+    const keyXs = [...strikes, spotRef, ...X.BEps.filter(b => b > 0)];
+    const k0 = Math.min(...keyXs), k1 = Math.max(...keyXs);
+    const padX = Math.max((k1 - k0) * 0.35, spotRef * 0.015, (step() || 0) * 3);
+    const lo = Math.max(0, k0 - padX), hi = k1 + padX;
     const pts = 240, curve = [];
     for (let i=0;i<=pts;i++) { const px = lo + (hi-lo)*(i/pts); curve.push({x:px,y:pnlAt(px,L)}); }
 
@@ -898,13 +1001,13 @@ tr.leg-new{animation:legIn .45s ease-out;}
     _payoffGeom = { lo,hi,minY,maxY,pad,W,H,L,cx,cy,spotRef };
 
     const rs = riskShape();
-    if (rs.upUnbounded || rs.downUncapped) {
-      // The axis is clipped to ±7%; say so, rather than let a capped-looking curve imply a cap.
+    if (X.lossUnbounded || rs.downUncapped) {
+      // The axis is a window; say so, rather than let a capped-looking curve imply a cap.
       warn.className = 'warn-banner show';
-      warn.innerHTML = `<b>⚠ Unbounded risk.</b> ` +
-        (rs.upUnbounded ? 'A net-short call means loss keeps growing above this range. ' : '') +
-        (rs.downUncapped ? 'A net-short put means loss keeps growing down to zero. ' : '') +
-        `The chart is clipped to ±7% around spot — the edge of the chart is <b>not</b> the edge of the risk.`;
+      warn.innerHTML = `<b>⚠ ${X.lossUnbounded ? 'Unbounded risk' : 'Undefined risk'}.</b> ` +
+        (X.lossUnbounded ? 'A net-short call means loss keeps growing above this range, without limit. ' : '') +
+        (rs.downUncapped ? `A net-short put means loss keeps growing down to zero${X.maxLAt===0 && X.maxL!==null ? ' (worst case −₹'+fmtN(Math.abs(X.maxL).toFixed(0))+' if the index went to 0)' : ''}. ` : '') +
+        `The chart shows ₹${fmtN(lo.toFixed(0))}–₹${fmtN(hi.toFixed(0))} — the edge of the chart is <b>not</b> the edge of the risk.`;
     }
 
     // grid + y labels
@@ -952,26 +1055,34 @@ tr.leg-new{animation:legIn .45s ease-out;}
     drawSeg(y=>y<0,  C.red);
 
     // breakevens
-    const { BEps, maxP, maxL } = scanCurve(L);
+    const { BEps, maxP, maxL } = X;
+    let beLabelRight = -1e9;          // stagger BE labels that would overprint each other
     BEps.forEach(b=>{
       if(b<lo||b>hi)return;
       ctx.strokeStyle=C.blue; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
       ctx.beginPath(); ctx.moveTo(cx(b),pad.t); ctx.lineTo(cx(b),H-pad.b); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle=C.blue; ctx.font='700 10px ui-monospace,monospace'; ctx.textAlign='center';
-      ctx.fillText('BE '+fmtN(b.toFixed(0)), cx(b), pad.t-7);
+      const txt = 'BE '+fmtN(b.toFixed(0)), tw = ctx.measureText(txt).width;
+      const yLbl = cx(b) - tw/2 < beLabelRight + 4 ? pad.t+6 : pad.t-7;
+      ctx.fillText(txt, cx(b), yLbl);
+      if (yLbl === pad.t-7) beLabelRight = cx(b) + tw/2;
     });
 
-    // max profit / max loss guides
+    // max profit / max loss guides (only when the value is finite AND inside the drawn range)
     const guide = (val,col,label) => {
-      if (!isFinite(val) || val===0) return;
+      if (val===null || !isFinite(val) || val===0 || val>maxY || val<minY) return;
       ctx.strokeStyle=col; ctx.globalAlpha=.5; ctx.lineWidth=1; ctx.setLineDash([1,4]);
       ctx.beginPath(); ctx.moveTo(pad.l,cy(val)); ctx.lineTo(W-pad.r,cy(val)); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha=1;
       ctx.fillStyle=col; ctx.font='700 10px ui-monospace,monospace'; ctx.textAlign='left';
       ctx.fillText(label, pad.l+6, cy(val)-5);
     };
-    guide(maxP, C.green, (rs.upUnbounded && maxP>0 ? 'max profit unbounded ⚠' : 'max profit +₹'+fmtN(maxP.toFixed(0))));
-    guide(maxL, C.red,   (rs.upUnbounded ? 'loss continues beyond chart ⚠' : 'max loss −₹'+fmtN(Math.abs(maxL).toFixed(0))));
+    guide(maxP, C.green, 'max profit +₹'+fmtN(Number(maxP).toFixed(0)));
+    guide(maxL, C.red,   'max loss −₹'+fmtN(Math.abs(Number(maxL)).toFixed(0)));
+    // an unbounded side is written on the chart edge it runs off — never a horizontal "max" line
+    ctx.font='700 10px ui-monospace,monospace'; ctx.textAlign='right';
+    if (X.profitUnbounded) { ctx.fillStyle=C.green; ctx.fillText('profit keeps rising ▲', W-pad.r-4, pad.t+12); }
+    if (X.lossUnbounded)   { ctx.fillStyle=C.amber; ctx.fillText('loss keeps growing — unbounded ⚠', W-pad.r-4, H-pad.b-6); }
 
     // spot marker — distinct from every other guide
     if (spot && spot>=lo && spot<=hi) {
@@ -1053,21 +1164,29 @@ tr.leg-new{animation:legIn .45s ease-out;}
           body:JSON.stringify({inst:inst(),side:`SELL_${l.type}`,strike:l.strike,
             type:l.type,premium:l.premium,lot:l.lots*L,pop:null})
         });
-        const d = await r.json();
-        results.push(d.ok ? `SELL ${l.type} ${l.strike} PAPER ✓` : `SELL failed: ${d.reason}`);
+        const d = await r.json().catch(e => { agCatch('strategy.popSell.json', e); return { ok:false, reason:'HTTP '+r.status+' (no JSON)' }; });
+        results.push(d.ok ? `SELL ${l.type} ${l.strike} PAPER ✓` : `SELL ${l.type} ${l.strike} failed: ${d.reason == null ? 'no reason given' : d.reason}`);
       }
-      alert('PAPER (simulated) — no live order was placed\n\n' + results.join('\n'));
+      showExecResult('PAPER (simulated) — no live order was placed', results);
     } catch (e) {
-      alert('Paper execution could not complete:\n' + (e.message||e));
+      agCatch('strategy.executePaper', e);
+      showExecResult('Paper execution could not complete', [String(e.message||e)], true);
     } finally {
       btn.textContent = old; updateExecuteState();
     }
   }
 
+  /* T108: the result stays on the page (styled, escaped) instead of a blocking alert(). */
+  function showExecResult(head, lines, failed) {
+    _execResult = `<strong>${esc(head)}</strong>` + lines.map(t =>
+      `<span class="res ${failed || /failed/.test(t) ? 'bad' : 'ok'}">${esc(t)}</span>`).join('');
+    $('execSub').innerHTML = _execResult;
+  }
+
   /* ══════════════════════════════════════════════════════════════════════════
      KEYBOARD + INIT
      ══════════════════════════════════════════════════════════════════════════ */
-  function refreshAll(){ renderLegs(); renderChain(); calcSummary(); drawPayoff(); }
+  function refreshAll(){ _execResult = ''; renderLegs(); renderChain(); calcSummary(); drawPayoff(); }   // a leg change makes the last paper result stale
 
   document.addEventListener('keydown', e => {
     const el = document.activeElement;
@@ -1085,6 +1204,19 @@ tr.leg-new{animation:legIn .45s ease-out;}
     } else if (e.key === 'Escape') { el.blur(); }
   });
 
+  /* T108: on a phone the summary bar is fixed above ui-kit's bottom nav. ui-kit owns body's
+     padding-bottom (inline, nav height only), so reserve the bar's height as main's bottom margin —
+     fit.js counts that margin, and the last chain rows are no longer hidden under the bar. */
+  function reserveSummary() {
+    const bar = $('summaryBar'), main = document.querySelector('main.layout');
+    if (!bar || !main) return;
+    const fixed = getComputedStyle(bar).position === 'fixed';
+    const want = fixed ? Math.ceil(bar.getBoundingClientRect().height) + 'px' : '';
+    if (main.style.marginBottom !== want) main.style.marginBottom = want;
+  }
+  if (window.ResizeObserver) new ResizeObserver(reserveSummary).observe($('summaryBar'));
+  window.addEventListener('resize', reserveSummary);
+  reserveSummary();
   window.addEventListener('resize', drawPayoff);
   const cvEl = $('payoffCanvas');
   cvEl.addEventListener('mousemove', payoffHover);

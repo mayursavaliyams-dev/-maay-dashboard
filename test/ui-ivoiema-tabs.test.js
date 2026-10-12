@@ -31,7 +31,9 @@ console.log('ui-ivoiema-tabs (T103: tabs vs §5)');
 // ── every spec tab exists, in order ───────────────────────────────────────
 const SPEC = ['STOCKS', 'INDEX', 'MULTIPLIER BOARD', 'MISMATCH BOARD', 'WRITING BOARD', 'REVERSAL', 'LOTTERY', 'ALERTS', 'SETTINGS'];
 const tabs = [...page.matchAll(/<button data-t="([a-z]+)"[^>]*>([A-Z ]+)</g)].map((m) => ({ t: m[1], label: m[2].trim() }));
-ok(tabs.map((x) => x.label).join('|') === SPEC.join('|'), 'the page has the 9 spec tabs in the spec order');
+/* T107 adds one non-§5 tab AFTER the nine (LEARNING: Phase 5 paper vs backtest + Phase 8 learning progress) */
+ok(tabs.slice(0, 9).map((x) => x.label).join('|') === SPEC.join('|'), 'the page has the 9 spec tabs in the spec order');
+ok(tabs.slice(9).map((x) => x.label).join('|') === 'LEARNING', 'the only extra tab is LEARNING (T107), after the nine spec tabs');
 
 // ── a fake DOM, enough for the view script ────────────────────────────────
 const EVIL = '<img src=x onerror=alert(1)>';

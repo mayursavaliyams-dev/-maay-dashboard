@@ -205,6 +205,75 @@ let computeTimer = null;
 
 const inr = v => (v < 0 ? '-' : '') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
 const inr2 = v => (v < 0 ? '-' : '') + '₹' + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const inrOr = v => (v != null && Number.isFinite(Number(v))) ? inr(Number(v)) : '—';
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* agCatch (PERF-DEBT T23): no catch on this page is silent — same contract as ui-kit.js / agchart.js. */
+const agCatch = window.agCatch || (function () {
+  const f = function (tag, e, why) {
+    const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+    r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+    if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+  };
+  f.counts = {}; window.agCatch = f; return f;
+})();
+
+/* ── T111 money-math rules (same bug classes T108/T109/T110 found) ──────────
+   1. A premium is a positive number or it is UNKNOWN — never 0. A ₹0 leg is
+      priced as free and the whole curve, credit and PoP are wrong.
+   2. Risk is judged PER SIDE: a short call is covered only by bought calls,
+      a short put only by bought puts. Net short calls → loss unbounded upward;
+      net short puts → loss runs to the index at 0 (printed UNBOUNDED, the
+      engine's figure is the −35 % edge of its curve, not the worst case).
+   3. Net LONG calls → profit unbounded upward. The engine's maxProfit is the
+      +35 % edge of its curve, so it is shown as "UNBOUNDED ▲", never as ₹.
+   4. PoP is never a bare 100 % or 0 % — the model cannot know that. */
+function premOf(v) { const n = parseFloat(v); return Number.isFinite(n) && n > 0 ? n : null; }
+function popTxt(p) {
+  const n = Number(p);
+  if (p == null || p === '' || !Number.isFinite(n)) return '—';
+  if (n >= 99) return '≥99%';
+  if (n <= 1) return '≤1%';
+  return (Math.round(n * 10) / 10) + '%';
+}
+function sideNet(ls) {
+  const s = { call: 0, put: 0 };
+  (ls || []).forEach(l => {
+    const q = (Number(l.lots) || 0) * (l.side === 'BUY' ? 1 : -1);
+    if (l.type === 'CE') s.call += q; else if (l.type === 'PE') s.put += q;
+  });
+  return s;
+}
+/* shape(): what the LEGS say, per side, independent of the engine. */
+function shape(ls) {
+  const n = sideNet(ls);
+  return {
+    profitUnboundedUp: n.call > 0,        // net long calls
+    profitGrowsDown:   n.put > 0,         // net long puts (bounded at index 0)
+    lossUnboundedUp:   n.call < 0,        // net short calls
+    lossUnboundedDown: n.put < 0,         // net short puts (to index 0)
+  };
+}
+function maxProfitCell(r, ls) {
+  const sh = shape(ls);
+  if (sh.profitUnboundedUp) return { txt: 'UNBOUNDED ▲', cls: 'pos', tip: 'net long calls — profit keeps rising with the index; the engine figure is only the +35% edge of its curve' };
+  const v = typeof r.maxProfitLabel === 'number' ? r.maxProfitLabel : r.maxProfit;
+  if (v == null || !Number.isFinite(Number(v))) return { txt: '—', cls: '', tip: 'engine sent no max profit' };
+  if (sh.profitGrowsDown) return { txt: '≥ ' + inr(v), cls: 'pos', tip: 'net long puts — profit grows as the index falls (to index 0); this is the value at the −35% edge of the curve' };
+  return { txt: inr(v), cls: Number(v) >= 0 ? 'pos' : 'neg', tip: '' };
+}
+function maxLossCell(r, ls) {
+  const sh = shape(ls);
+  const engineNaked = !!(r.unbounded && (r.unbounded.upside || r.unbounded.downside));
+  const legNaked = sh.lossUnboundedUp || sh.lossUnboundedDown;
+  if (legNaked || engineNaked) {
+    const sides = [sh.lossUnboundedUp ? 'calls (index up)' : '', sh.lossUnboundedDown ? 'puts (index down)' : ''].filter(Boolean).join(' + ');
+    return { txt: 'UNBOUNDED', cls: 'warn', naked: true, tip: 'uncovered short ' + (sides || 'leg (engine)') + ' — no max loss; a printed ₹ would only be the edge of the drawn curve' };
+  }
+  if (r.maxLoss == null || !Number.isFinite(Number(r.maxLoss))) return { txt: '—', cls: '', naked: false, tip: 'engine sent no max loss' };
+  return { txt: inr(-Math.abs(Number(r.maxLoss))), cls: 'neg', naked: false, tip: 'defined risk — every short leg has a bought wing on its own side' };
+}
+/* A leg without a priceable fill blocks the whole calculation. */
+function unpricedLegs(ls) { return (ls || []).map((l, i) => ({ l, i, f: fillOf(l) })).filter(x => x.f.fill == null); }
 
 // ── the 210-stock list, so the picker only ever offers a priceable symbol ──
 async function loadSymbols() {
@@ -213,7 +282,7 @@ async function loadSymbols() {
     if (!r.ok) return;
     document.getElementById('symList').innerHTML = (r.symbols || []).map(s => `<option value="${s}">`).join('');
     document.getElementById('symBox').title = `${r.ready} of ${r.total} F&O stocks swept and priceable in this session`;
-  } catch (_) {}
+  } catch (e) { agCatch('payoff.symbols', e); }
 }
 
 // ── prefill (spot/ATM/step/lot/DTE + strike ladder with live quotes) ──
@@ -235,9 +304,12 @@ async function loadPrefill(keepLegs) {
     if (!keepLegs || !legs.length) applyTemplate(MODE === 'stock' ? 'bull_call' : 'short_strangle', true);
     else { refreshLegQuotes(); renderLegs(); scheduleCompute(); }
   } catch (e) {
+    agCatch('payoff.prefill', e, 'shown in the context strip');
     document.getElementById('ctx').innerHTML =
-      `⚠️ ${MODE === 'stock' ? `<b>${SYMBOL}</b>: ` : ''}${e.message} — enter legs manually`;
-    if (!PREFILL) { PREFILL = { spot: 0, atm: 0, step: 50, lotSize: 65, dteDays: 3, strikes: [] }; renderLegs(); }
+      `⚠️ ${MODE === 'stock' ? `<b>${esc(SYMBOL)}</b>: ` : ''}${esc(e.message)} — no chain, so no premium and no lot size: nothing is priced`;
+    /* T111: was lotSize: 65, dteDays: 3 — a guessed lot (and DTE) that every ₹ figure
+       would then have been multiplied by. Unknown stays unknown; compute() refuses. */
+    if (!PREFILL) { PREFILL = { spot: 0, atm: 0, step: null, lotSize: null, dteDays: null, strikes: [] }; renderLegs(); }
   }
 }
 
@@ -247,9 +319,11 @@ async function loadPrefill(keepLegs) {
 function chainQuote(strike, type) {
   const row = (PREFILL.strikes || []).find(s => s.strike === strike);
   const leg = row && (type === 'CE' ? row.ce : row.pe);
+  /* T111: a missing LTP was `leg.ltp || 0` — a ₹0 premium the engine then priced as
+     a free leg. Now null; the leg shows "—" and compute() refuses. */
   return leg
-    ? { premium: leg.ltp || 0, iv: leg.iv || 0, bid: leg.bid, ask: leg.ask }
-    : { premium: 0, iv: 0, bid: null, ask: null };
+    ? { premium: premOf(leg.ltp), iv: premOf(leg.iv), bid: premOf(leg.bid), ask: premOf(leg.ask) }
+    : { premium: null, iv: null, bid: null, ask: null };
 }
 
 /* What a leg would fill at, mirroring payoff-engine.priceLeg so the table and the
@@ -259,8 +333,9 @@ function fillOf(l) {
   const b = l.bid, a = l.ask;
   const twoSided = b != null && a != null && b > 0 && a > 0 && a >= b;
   if (PRICING === 'ltp' || !twoSided) {
-    return { fill: l.premium || 0, pct: twoSided ? (a - b) / ((a + b) / 2) * 100 : null,
-             priced: 'ltp', twoSided };
+    const p = premOf(l.premium);
+    return { fill: p, pct: twoSided ? (a - b) / ((a + b) / 2) * 100 : null,
+             priced: p == null ? 'no premium' : 'ltp', twoSided };
   }
   return { fill: l.side === 'BUY' ? a : b, pct: (a - b) / ((a + b) / 2) * 100,
            priced: l.side === 'BUY' ? 'ask' : 'bid', twoSided: true };
@@ -325,7 +400,7 @@ function legChanged(i, field, val) {
     const c = chainQuote(l.strike, l.type);
     if (c.premium || c.bid != null || c.ask != null) { l.premium = c.premium; l.bid = c.bid; l.ask = c.ask; if (c.iv) l.iv = c.iv; }
   }
-  else if (field === 'premium') { l.premium = +val; l.bid = null; l.ask = null; }   // a hand-typed premium has no book behind it
+  else if (field === 'premium') { l.premium = premOf(val); l.bid = null; l.ask = null; }   // a hand-typed premium has no book behind it; blank/0 = unknown, never ₹0
   else if (field === 'lots') l.lots = Math.max(1, +val || 1);
   else if (field === 'iv') l.iv = +val;
   renderLegs(); scheduleCompute();
@@ -363,7 +438,7 @@ function renderLegs() {
       <td><select onchange="legChanged(${i},'strike',this.value)">${strikeOptions(l.strike)}</select></td>
       <td class="q hidem">${l.bid != null ? l.bid : '—'}</td>
       <td class="q hidem">${l.ask != null ? l.ask : '—'}</td>
-      <td><span class="fill">${f.fill.toFixed(2)}<small>${f.priced}</small></span></td>
+      <td>${f.fill == null ? `<span class="fill" style="color:var(--amber)" title="no LTP and no two-sided book for this strike — the leg cannot be priced, so nothing is calculated">—<small>no premium</small></span>` : `<span class="fill">${f.fill.toFixed(2)}<small>${f.priced}</small></span>`}</td>
       <td>${spreadBadge(f.pct, f.twoSided)}</td>
       <td><input type="number" min="1" step="1" value="${l.lots}" style="width:52px" onchange="legChanged(${i},'lots',this.value)"></td>
       <td class="hidem"><input type="number" step="0.1" value="${l.iv||''}" placeholder="—" style="width:58px" onchange="legChanged(${i},'iv',this.value)"></td>
@@ -376,6 +451,12 @@ function scheduleCompute() { clearTimeout(computeTimer); computeTimer = setTimeo
 
 async function compute() {
   if (!legs.length || !PREFILL) { renderMetrics(null); drawChart(null); return; }
+  /* T111: refuse rather than price a leg at ₹0 or multiply by a guessed lot. */
+  const miss = unpricedLegs(legs);
+  const why = miss.length
+    ? `${miss.map(x => `${x.l.side} ${x.l.strike} ${x.l.type}`).join(', ')} has no premium (no LTP, no two-sided book)`
+    : (!(Number(PREFILL.lotSize) > 0) ? 'lot size unknown (no chain)' : null);
+  if (why) { lastResult = null; renderWithheld(why); drawChart(null); return; }
   try {
     const body = {
       legs, spot: PREFILL.spot || undefined, dteDays: PREFILL.dteDays,
@@ -388,7 +469,15 @@ async function compute() {
     })).json();
     lastResult = r;
     renderMetrics(r); drawChart(r);
-  } catch (e) { console.error('payoff compute failed', e); }
+  } catch (e) { agCatch('payoff.compute', e, 'shown in the flag strip'); lastResult = null; renderWithheld('calculation request failed: ' + (e && e.message || e)); drawChart(null); }
+}
+
+/* Every ₹ figure is withheld — said in words, never shown as ₹0. */
+function renderWithheld(why) {
+  renderMetrics(null);
+  const F = document.getElementById('pricingFlag');
+  F.innerHTML = '⚠️ <b>Not calculated:</b> ' + esc(why) + '. Max profit, max loss, PoP, breakevens and every ₹ figure are withheld — a missing number is not ₹0.';
+  F.style.display = 'block';
 }
 
 /* ── the verdict panel ──────────────────────────────────────────────────────
@@ -432,7 +521,8 @@ function renderMetrics(r) {
   const MS = document.getElementById('meas'), F = document.getElementById('pricingFlag');
   if (!r || !r.available) { M.innerHTML = ''; G.innerHTML = ''; B.innerHTML = ''; MS.innerHTML = ''; W.style.display = 'none'; F.style.display = 'none'; renderVerdict(null); return; }
   renderVerdict(r.verdict);
-  const naked = r.unbounded && (r.unbounded.upside || r.unbounded.downside);
+  const mp = maxProfitCell(r, legs), ml = maxLossCell(r, legs);
+  const naked = ml.naked;
   W.style.display = naked ? 'block' : 'none';
   const c = r.costs || {};
 
@@ -480,15 +570,16 @@ function renderMetrics(r) {
     </table>`;
 
   M.innerHTML = `
-    <div class="met"><div class="l">Max Profit</div><div class="v pos">${typeof r.maxProfitLabel==='number'?inr(r.maxProfitLabel):inr(r.maxProfit)}</div></div>
-    <div class="met"><div class="l">Max Loss</div><div class="v ${naked?'warn':'neg'}">${naked?'UNBOUNDED':inr(-Math.abs(r.maxLoss))}</div></div>
-    <div class="met"><div class="l">Prob. of Profit</div><div class="v ${r.probabilityOfProfit>=60?'pos':r.probabilityOfProfit>=40?'':'neg'}">${r.probabilityOfProfit}%</div></div>
-    <div class="met"><div class="l">Breakeven${r.breakevens.length>1?'s':''}</div><div class="v" style="font-size:0.7rem">${r.breakevens.map(b=>b.toLocaleString('en-IN')).join(' · ')||'—'}</div></div>
-    <div class="met"><div class="l">Risk : Reward</div><div class="v">${r.riskReward!=null?('1 : '+r.riskReward):'—'}</div></div>
-    <div class="met"><div class="l">Margin est.</div><div class="v">${inr(r.marginEst)}</div></div>`;
+    <div class="met"><div class="l">Max Profit</div><div class="v ${mp.cls}" id="mpCell" title="${esc(mp.tip)}">${mp.txt}</div></div>
+    <div class="met"><div class="l">Max Loss</div><div class="v ${ml.cls}" id="mlCell" title="${esc(ml.tip)}">${ml.txt}</div></div>
+    <div class="met"><div class="l">Prob. of Profit</div><div class="v ${r.probabilityOfProfit>=60?'pos':r.probabilityOfProfit>=40?'':'neg'}" id="popCell">${popTxt(r.probabilityOfProfit)}</div></div>
+    <div class="met"><div class="l">Breakeven${(r.breakevens||[]).length>1?'s':''}</div><div class="v" style="font-size:0.7rem">${(r.breakevens||[]).map(b=>b.toLocaleString('en-IN')).join(' · ')||'—'}</div></div>
+    <div class="met"><div class="l">Risk : Reward</div><div class="v" id="rrCell">${(naked || mp.txt.startsWith('UNBOUNDED')) ? '— <small>(one side unbounded)</small>' : (r.riskReward!=null?('1 : '+r.riskReward):'—')}</div></div>
+    <div class="met"><div class="l">Margin est.</div><div class="v">${inrOr(r.marginEst)}</div></div>`;
   const g = r.greeks || {};
-  G.innerHTML = `<span class="gk"><b>Δ</b>${g.delta}</span><span class="gk"><b>Γ</b>${g.gamma}</span>
-    <span class="gk"><b>Θ</b>${inr(g.theta)}/day</span><span class="gk"><b>V</b>${inr(g.vega)}/1% IV</span>`;
+  const gv = v => (v != null && Number.isFinite(Number(v))) ? v : '—';
+  G.innerHTML = `<span class="gk"><b>Δ</b>${gv(g.delta)}</span><span class="gk"><b>Γ</b>${gv(g.gamma)}</span>
+    <span class="gk"><b>Θ</b>${inrOr(g.theta)}/day</span><span class="gk"><b>V</b>${inrOr(g.vega)}/1% IV</span>`;
   document.getElementById('noteLine').textContent = r.note || '';
 }
 
@@ -614,7 +705,7 @@ setInterval(() => loadPrefill(true), 60000);   // refresh chain quotes each minu
     try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
       if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { b.textContent = '⟳ new build…'; setTimeout(() => location.reload(), 900); return; }
       b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); b.style.color = payoffColor('--gain');
-    } catch (_) {}
+    } catch (e) { agCatch('payoff.healthz', e); }
   }
   chk(); setInterval(chk, 12000);
 })();

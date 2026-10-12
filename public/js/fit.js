@@ -1,108 +1,52 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   ANTIGRAVITY — keep a page inside one screen.  <script src="/js/fit.js"></script>
+   ANTIGRAVITY — fit.js.  <script src="/js/fit.js"></script>
 
-   WHY THIS FILE EXISTS
-     Measured on the owner's 2560x1330 panel, eleven of twenty-two pages ran past
-     the viewport — trade.html at 12.5 screens, agents.html at 9.7. The header,
-     the instrument selector and the column headings all scrolled away, so the
-     number you were reading had no label above it.
+   OWNER RULE 2026-10-12 (docs/233 "Owner rule 2026-10-12: full-page scroll"):
+     "design ma scroll bar nai joie, normal full pages show thavu joie, to sarkhu
+      read kari shakay" — no scrollbars inside the design; a page shows at its full
+     length and the browser scrolls it, so everything can be read properly.
 
-   WHAT IT DOES
-     Mark the page's data region with data-fit. That region is bounded to exactly
-     the space the viewport has left, and scrolls inside itself when it holds more
-     than a screen. Everything above it and below it stays put, and the page itself
-     stops scrolling.
+   That supersedes the one-screen rule this file used to enforce (docs/052, and the
+   T31 phone path in docs/233). Until 2026-10-12 this script measured the space
+   under a page's [data-fit] region (or [data-fit-phone] on a phone), set an inline
+   max-height on it and made it scroll inside itself. It now does NONE of that:
 
-   WHY NOT height:100dvh AND flexbox
-     Because the pages differ. Each has its own header, its own controls, its own
-     footer note, and several are laid out by JS after data arrives. Measuring what
-     is actually there beats asserting a structure none of them share.
+     · no height cap, no inner overflow — the page grows and the window scrolls;
+     · [data-fit] / [data-fit-phone] stay in the markup as plain markers (pages
+       and tests still name the page's data region with them), but nothing reads
+       them for layout any more;
+     · release() clears any inline cap an older copy of this script left behind.
 
-   HONEST LIMIT
-     A table of seven hundred strikes is longer than any screen. This does not
-     shrink it — it moves the scrolling from the page into the table, which is the
-     difference between losing the headings and keeping them.
+   WHAT IT STILL DOES — two helpers that make the full-page rule readable for a
+   table WIDER than the screen. Such a table sits in a box that scrolls SIDEWAYS
+   only (overflow-x:auto). CSS position:sticky cannot stick a header to the page
+   from inside a sideways-scrolling box, and that box's own sideways bar sits at
+   the very bottom of the table — thousands of pixels down. So, for every table
+   whose nearest scrolling ancestor scrolls sideways but not up/down:
+     1. stickHead: while the table passes under the fixed top bar (+ ticker), its
+        <thead> is moved down by exactly the distance it has gone under, so the
+        column names stay readable (a transform: nothing is re-laid out);
+     2. hbar: while such a box is wider than its content area and its own bottom
+        edge is below the window, one thin sideways bar is shown pinned at the foot
+        of the window and kept in step with the box — the sideways scroll is
+        always one reach away. It is horizontal only; nothing scrolls up/down
+        inside the page. A table inside a fixed overlay (chart drawer, modal) is
+        left alone: overlays may scroll inside themselves.
+
+   The file is kept because ~57 pages include it. The previous version is in
+   backups/fullscroll_2026-10-12/js/fit.js.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   if (window.__agFit) return;
   window.__agFit = true;
+  /* agCatch (PERF-DEBT T23): ui-kit.js may load after this file, so route through it once it exists. */
+  function caught(tag, e, why) {
+    if (window.agCatch) return window.agCatch(tag, e, why);
+    if (!why && typeof console !== 'undefined') console.warn('[caught] ' + tag + ': ' + ((e && e.message) || e));
+  }
 
-  /* The floor below which a bounded region stops being worth reading.
-   *
-   * This was a flat 320, written for a tall window, and on a short one it became
-   * the reason the page scrolled: at a 600px viewport 320 is 53% of the screen,
-   * so the floor meant to keep the DATA readable made the whole PAGE unusable
-   * instead. Measured on dashboard.html 2026-09-05 — it fit at 900, scrolled 37px
-   * at 800, and after trimming the page's own chrome still scrolled 13px at 720
-   * with the region pinned at exactly 320.
-   *
-   * So the floor now scales with the window and keeps 320 as its ceiling: tall
-   * windows behave exactly as before, and short ones give the region a share of
-   * what actually exists rather than a number from a bigger screen. 42% is the
-   * share at which dashboard.html's frame and region both fit at 650px; below
-   * ~250px the region really is too small to read, so that stays absolute. */
-  function minHeight() {
-    return Math.max(250, Math.min(320, Math.round(viewH() * 0.42)));
-  }
-  var pending = false;
-
-  /* PHONE (T31, 2026-10-11, docs/233 "T31 Phone pass"). At 390 px wide the
-     controls above a region are often taller than the screen has room for, so
-     the region alone could not stop the page scrolling (writing-board 589 px,
-     dashboard 1027 px). On a narrow screen only:
-       · a page may mark a region with data-fit-phone instead — bounded on a
-         phone, untouched on a desktop (pages that are long documents there);
-       · when the region cannot keep its floor, the bound moves up to the
-         nearest ancestor that can, and the controls scroll with the data
-         inside it — the page itself (rail, top bar, ticker) never scrolls;
-       · the bounded box scrolls sideways too, so a wide table is reachable
-         instead of clipped.
-     Desktop takes exactly the old path below. */
-  var PHONE = '(max-width:600px)';
-  /* On a phone the layout viewport grows with anything wider than the screen
-     (measured: buylow-research, 501 px of content made innerHeight 1085 on an
-     844 px screen, so the cap came out taller than the screen). The root
-     element's client box is the screen; a desktop keeps innerHeight as before. */
-  function viewH(phone) {
-    if (phone === undefined) phone = narrow();
-    return phone ? (document.documentElement.clientHeight || window.innerHeight) : window.innerHeight;
-  }
-  function viewW() { return document.documentElement.clientWidth || window.innerWidth; }
-  function narrow() { return !!(window.matchMedia && window.matchMedia(PHONE).matches); }
-  function region() {
-    return document.querySelector('[data-fit]') || (narrow() ? document.querySelector('[data-fit-phone]') : null);
-  }
-  var bound = null;                           // the ancestor bounded instead of the region (phone only)
-  var boundW = 0;
-  var trim = 0, trimW = 0;                    // phone: px the arithmetic is short by, learned once per width
-
-  // Everything after the box still needs its space. That is not just the
-  // box's own next siblings: it is every following sibling at every level up
-  // to the body, plus each ancestor's bottom padding and margin. Counting only
-  // the immediate parent left four pages short by exactly the body's padding.
-  // On a phone a fixed/absolute sibling takes no room in the flow, except a bar
-  // pinned to the bottom of the screen (ui-kit's bottom nav), which does.
-  function belowOf(g, phone) {
-    var below = 0;
-    for (var node = g; node && node !== document.body && node.parentElement; node = node.parentElement) {
-      for (var el = node.nextElementSibling; el; el = el.nextElementSibling) {
-        var r = el.getBoundingClientRect();
-        if (!r.height) continue;
-        var cs = getComputedStyle(el);
-        if (phone && (cs.position === 'fixed' || cs.position === 'absolute')
-            && !(cs.position === 'fixed' && r.bottom >= viewH() - 1 && r.top > viewH() / 2)) continue;
-        below += r.height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
-      }
-      below += parseFloat(getComputedStyle(node).marginBottom) || 0;
-      below += parseFloat(getComputedStyle(node.parentElement).paddingBottom) || 0;
-    }
-    below += parseFloat(getComputedStyle(document.body).marginBottom) || 0;
-    return below;
-  }
-  function room(g, phone) {
-    return Math.round(viewH(phone) - (g.getBoundingClientRect().top + (window.scrollY || 0)) - belowOf(g, phone));
-  }
+  /* Clears anything an earlier version of this script wrote inline. */
   function release(el) {
     el.style.removeProperty('max-height');
     el.style.removeProperty('overflow-y');
@@ -111,92 +55,128 @@
     el.removeAttribute('data-fit-bound');
   }
 
+  var list = [];                  // [{ t: table, w: sideways box }]
+  var bar = null, barIn = null, barFor = null;
+  var pending = false, scanPending = false;
+
+  function topOffset() {
+    var cs = getComputedStyle(document.documentElement);
+    var v = parseFloat(cs.getPropertyValue('--workspace-offset'));
+    if (!(v >= 0)) v = parseFloat(cs.getPropertyValue('--uik-top-h'));
+    return v >= 0 ? v : 0;
+  }
+  function bottomOffset() {
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uik-bottom-h'));
+    return v > 0 ? v : 0;
+  }
+  function inOverlay(el) {
+    for (var n = el; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return true;
+    return false;
+  }
+  function scan() {
+    scanPending = false;
+    var out = [], ts = document.querySelectorAll('table');
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i];
+      if (!t.tHead || !t.tHead.rows.length) continue;
+      var w = null;
+      for (var n = t.parentElement; n && n !== document.body; n = n.parentElement) {
+        var cs = getComputedStyle(n);
+        if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') { w = n; break; }
+        if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') break;
+      }
+      if (!w || w.scrollHeight > w.clientHeight + 2 || inOverlay(w)) continue;   // a box that scrolls up/down keeps its own sticky header
+      out.push({ t: t, w: w });
+    }
+    for (var j = 0; j < list.length; j++) if (out.every(function (o) { return o.t !== list[j].t; })) list[j].t.tHead.style.removeProperty('transform');
+    list = out;
+    schedule();
+  }
+  function ensureBar() {
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.id = 'agfit-hbar';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.style.cssText = 'position:fixed;left:0;bottom:0;height:16px;overflow-x:auto;overflow-y:hidden;z-index:8800;display:none;'
+      + 'background:color-mix(in srgb, var(--panel, #111) 85%, transparent);border-top:1px solid var(--line, #333)';
+    barIn = document.createElement('div');
+    barIn.style.height = '1px';
+    bar.appendChild(barIn);
+    bar.addEventListener('scroll', function () {   // compare, not flag: after a sync both sides are equal, so it cannot loop
+      if (barFor && Math.abs(barFor.scrollLeft - bar.scrollLeft) > 1) barFor.scrollLeft = bar.scrollLeft;
+    }, { passive: true });
+    document.body.appendChild(bar);
+  }
   function apply() {
     pending = false;
-    var g = region();
-    if (!g) return;
-    var phone = narrow();
-
-    if (bound && (!phone || boundW !== viewW())) { release(bound); bound = null; }
-    if (phone) {
-      // Climb only while the box cannot keep its floor; never climb back down
-      // (a bounded ancestor scrolled by the reader moves its children's tops).
-      var floor = minHeight();
-      var t = bound || g;
-      while (room(t, true) < floor && t.parentElement && t.parentElement !== document.body
-             && t.parentElement !== document.documentElement) t = t.parentElement;
-      if (t !== g && t !== bound) {
-        if (bound) release(bound);
-        bound = t; boundW = viewW();
-        t.setAttribute('data-fit-bound', '');
-        t.style.minHeight = '0px';              // a 100vh app shell would otherwise out-rank the cap
-        g.style.removeProperty('max-height');   // the region flows inside the bounded ancestor
-        g.style.removeProperty('overflow-y');
+    var off = topOffset(), vh = window.innerHeight, foot = bottomOffset(), want = null;
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i].t, w = list[i].w, h = t.tHead;
+      if (!document.contains(t)) continue;
+      var r = t.getBoundingClientRect(), hh = h.offsetHeight;
+      var d = Math.max(0, Math.min(off - r.top, r.height - hh * 2));
+      var tf = d > 0.5 ? 'translateY(' + Math.round(d) + 'px)' : '';
+      if (h.style.transform !== tf) {
+        h.style.transform = tf;
+        if (tf) { h.style.position = 'relative'; h.style.zIndex = '3'; }
+      }
+      if (!want && w.scrollWidth > w.clientWidth + 1) {
+        var wr = w.getBoundingClientRect();
+        if (wr.top < vh - foot - 40 && wr.bottom > vh - foot) want = w;
       }
     }
-    var box = bound || g;
-    if (trimW !== viewW()) { trim = 0; trimW = viewW(); }
-
-    // Nothing here is measured from the region's own height, so the cap is never
-    // lifted to take a reading. An earlier version did lift it, and paid for it:
-    // clearing the cap resized the body, the observer below fired, the cap was
-    // cleared again, and the region spent much of its life unbounded.
-    var had = box.style.maxHeight;
-    var h = bound ? Math.max(120, room(box, true) - trim) : Math.max(minHeight(), room(box, phone) - (phone ? trim : 0));
-    var next = h + 'px';
-    box.style.overflowX = phone ? 'auto' : 'hidden';
-    if (next === had) return;                 // unchanged: write nothing, so the observer stays quiet
-    g = box;
-    g.style.maxHeight = next;
-    g.style.overflowY = 'auto';
-    /* A scroll container only clips absolutely positioned descendants when it is
-       also their containing block. Left static, greeks.html still scrolled 727px:
-       the sr-only <caption> elements inside the chain table were positioned against
-       the document, sat two thousand pixels down at their static position, and
-       stretched the page even though nothing visible was down there. */
-    if (getComputedStyle(g).position === 'static') g.style.position = 'relative';
-
-    /* Phone only: margins that collapse, a min-height on a wrapper, a bar the
-       sums above miss — when the page still overflows and the box is at its cap,
-       take the excess off the cap once and remember it for this width (capped at
-       160 px, so a page that scrolls by design is not squeezed to nothing). */
-    if (phone) {
-      var excess = Math.round(document.documentElement.scrollHeight - viewH(true));
-      if (excess > 0 && trim + excess <= 160 && g.getBoundingClientRect().height >= h - 1) {
-        trim += excess;
-        g.style.maxHeight = Math.max(120, h - excess) + 'px';
-      }
+    if (!want) { if (bar) bar.style.display = 'none'; barFor = null; return; }
+    ensureBar();
+    var b = want.getBoundingClientRect();
+    bar.style.left = Math.round(b.left) + 'px';
+    bar.style.width = Math.round(b.width) + 'px';
+    bar.style.bottom = foot + 'px';
+    barIn.style.width = want.scrollWidth + 'px';
+    bar.style.display = 'block';
+    if (barFor !== want) {
+      if (barFor) barFor.removeEventListener('scroll', follow);
+      barFor = want; want.addEventListener('scroll', follow, { passive: true });
     }
+    follow();
   }
+  function follow() {
+    if (bar && barFor && Math.abs(bar.scrollLeft - barFor.scrollLeft) > 1) bar.scrollLeft = barFor.scrollLeft;
+  }
+  function schedule() { if (pending) return; pending = true; requestAnimationFrame(apply); }
+  function rescan() { if (scanPending) return; scanPending = true; setTimeout(function () { try { scan(); } catch (e) { caught('fit.scan', e); } }, 250); }
 
-  function schedule() {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(apply);
+  /* PHONE: the old phone path made the bounded region scroll sideways so a wide table was reachable instead of
+     widening the page (T31). That part is kept — sideways only, never up/down: the region's height is its content,
+     so overflow-y:hidden cuts nothing. Without it a wide table stretched a 390 px phone page to 572-1272 px. */
+  function phoneCss() {
+    if (document.getElementById('agfit-css')) return;
+    var st = document.createElement('style');
+    st.id = 'agfit-css';
+    /* position:relative (zero specificity, so a page's own position wins): a sideways box only clips absolutely
+       positioned descendants when it is also their containing block — left static, the sr-only captions in
+       greeks.html's chain sat outside it and zoomed a 390 px phone page out to 469-565 px (the old script set the
+       same thing inline, for the same reason). */
+    st.textContent = ':where([data-fit]){position:relative}'
+      + '@media (max-width:600px){:where([data-fit-phone]){position:relative}[data-fit],[data-fit-phone]{overflow-x:auto;overflow-y:hidden;max-width:100%}}';
+    (document.head || document.documentElement).appendChild(st);
   }
 
   function init() {
-    if (!region()) return;                  // page did not opt in
-    apply();
-    window.addEventListener('resize', schedule);
-    // Live pages rebuild their controls as data arrives, which moves the region's
-    // top edge. Watching the body catches that without polling.
-    if (window.ResizeObserver) {
-      var ro = new ResizeObserver(schedule);
-      ro.observe(document.body);
-      /* T31: a padding added to the body later (ticker.js, ui-kit.js) moves a region that is the first
-         child down without changing the body's content box; the root element's box does change. */
-      ro.observe(document.documentElement);
-      /* 2026-10-10: on a 100vh app shell (stock.html) the body never changes size, yet
-         the header above the region shrinks once data arrives — the region's top moved
-         up but the cap stayed at the value measured while the "choose an instrument"
-         header was tall (320 px with 185 px of empty screen below it). Watching every
-         element ABOVE the region, at each level, catches that move. */
-      for (var n = region(); n && n !== document.body; n = n.parentElement) {
-        for (var p = n.previousElementSibling; p; p = p.previousElementSibling) ro.observe(p);
-      }
-    }
+    var marked = document.querySelectorAll('[data-fit],[data-fit-phone],[data-fit-bound]');
+    for (var i = 0; i < marked.length; i++) release(marked[i]);
+    phoneCss();
+    try { scan(); } catch (e) { caught('fit.scan', e); }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', rescan);
+    /* live pages redraw their tables as data arrives: re-scan (debounced) on DOM changes */
+    if (window.MutationObserver) new MutationObserver(function (ms) {
+      for (var k = 0; k < ms.length; k++) { var n = ms[k].target; if (n && n.id === 'agfit-hbar') continue; rescan(); return; }
+    }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('scroll', function (e) { if (e.target !== document && e.target !== bar) schedule(); }, { capture: true, passive: true });
   }
+
+  /* Public, so a page can ask for a re-scan after it swaps a table in. */
+  window.agFit = { mode: 'full-page', refit: rescan, release: release };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

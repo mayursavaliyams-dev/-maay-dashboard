@@ -237,7 +237,9 @@
     if (count(this.pool) <= VMIN) { var all = this.pool; this.pool = null; this.vTop.remove(); this.vBot.remove(); all.forEach(function (tr) { tb.appendChild(tr); }); }
   };
   Table.prototype.scroller = function () {
-    if (this.sc && document.contains(this.sc)) return this.sc;
+    /* 2026-10-12: with the full-page rule most tables have no scrolling ancestor, so sc is `window` — and
+       document.contains(window) throws ("parameter 1 is not of type 'Node'"), seen on alerts + writing-board. */
+    if (this.sc && (this.sc === window || document.contains(this.sc))) return this.sc;
     for (var n = this.t.parentElement; n && n !== document.body; n = n.parentElement) {
       var oy = getComputedStyle(n).overflowY;
       if (oy === 'auto' || oy === 'scroll') { this.sc = n; break; }

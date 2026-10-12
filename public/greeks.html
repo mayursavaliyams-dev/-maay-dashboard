@@ -150,7 +150,9 @@ tbody tr:last-child td{border-bottom:none;}
 .banner.show{display:block;} .banner b{color:var(--amber);}
 
 /* chain */
-#chainScroll{max-height:min(58vh,520px);overflow:auto;border:1px solid var(--border);
+/* Owner rule 2026-10-12 (docs/233): the chain shows every strike at full height and the page scrolls (was a
+   min(58vh,520px) box scrolling inside). Sideways scroll stays as the safety net on a narrow screen. */
+#chainScroll{overflow-x:auto;overflow-y:hidden;border:1px solid var(--border);
   border-radius:var(--radius-sm);background:var(--panel-2);}
 .chain-table th{position:sticky;top:0;z-index:2;background:var(--panel-3);}
 .chain-table tr.atm td{background:var(--amber-dim);}
@@ -204,7 +206,7 @@ details p b{color:var(--text);}
 
   <!-- ═══ 1. POSITION + NET GREEKS ═══ -->
   <section class="card" aria-labelledby="h-pos">
-    <h2 id="h-pos">Position Greeks <span class="sub">net, in rupees — single-sourced from <code>POST /api/strategy/payoff</code></span></h2>
+    <h2 id="h-pos">Position Greeks <span class="sub">net position totals (per-unit Greek × side × lots × lot), in rupees — single-sourced from <code>POST /api/strategy/payoff</code></span></h2>
     <p class="sec-note">Every number here comes from one engine (<code>payoff-engine</code>), so the scales cannot
       disagree. Its vega is per <b>1 volatility point</b>; the per-strike table lower down uses the chain's own
       Greeks, which are per-share and per <b>1.00 of vol</b> — a 100× different unit. The two are never summed.</p>
@@ -212,7 +214,7 @@ details p b{color:var(--text);}
     <div class="scroll-x" style="margin-bottom:var(--s3)">
       <table>
         <caption class="sr-only">Legs in the current position</caption>
-        <thead><tr><th>Side</th><th>Type</th><th>Strike</th><th>Premium</th><th>Lots</th><th>IV used</th><th><span class="sr-only">Remove</span></th></tr></thead>
+        <thead><tr><th>Side</th><th>Type</th><th>Strike</th><th title="Option price per unit (one share of the index), not per lot">Premium ₹/unit</th><th title="Lots; quantity = lots × the registry lot">Lots</th><th>IV used</th><th title="Position delta of this leg = chain per-unit delta × side (sell = −1) × lots × lot. ₹ per +1 index point. Chain model, not the engine; shown so the sign of a short leg is visible.">Δ pos ₹/pt</th><th><span class="sr-only">Remove</span></th></tr></thead>
         <tbody id="legsBody"></tbody>
       </table>
     </div>
@@ -268,7 +270,9 @@ details p b{color:var(--text);}
   <!-- ═══ 4. PER-STRIKE CHAIN ═══ -->
   <section class="card" aria-labelledby="h-ch">
     <h2 id="h-ch">Per-strike Greeks <span class="sub">click a premium to add that leg</span></h2>
-    <p class="sec-note">From <code>/api/options/chain</code>. Delta/gamma/theta are per share; <b>vega here is per
+    <p class="sec-note">From <code>/api/options/chain</code>. Every Greek here is <b>per unit (one share), for a long
+      option</b> — selling flips the sign (short call Δ &lt; 0, short Θ &gt; 0, short ν &lt; 0), and the board above multiplies by
+      side × lots × lot. Delta/gamma/theta are per share; <b>vega here is per
       1.00 of vol</b> (not per point) — do not compare it with the board above. <b>IV source</b> is shown for every
       strike: <span class="badge b-feed">FEED</span> is a broker-reported number,
       <span class="badge b-est">EST</span> means the platform solved or assumed it. No GEX, gamma wall or
@@ -303,34 +307,62 @@ function lot() {
   return (prefill && Number.isFinite(prefill.lotSize)) ? prefill.lotSize : null;
 }
 
-const rupee = v => (v >= 0 ? '+₹' : '−₹') + fmtN(Math.abs(v).toFixed(0));
 const DASH = '<span class="unknown">—</span>';
+/* T110: a missing number is "—", never ₹0. `rupee` signs the value; `rupAbs` is for
+   sentences that already say "costs"/"earns" (before: "IV costs +₹8", "costs about −₹8"). */
+const has = v => v != null && v !== '' && isFinite(Number(v));
+const rupee = v => !has(v) ? DASH : (Number(v) >= 0 ? '+₹' : '−₹') + fmtN(Math.abs(Number(v)).toFixed(0));
+const rupeeTxt = v => !has(v) ? '—' : (Number(v) >= 0 ? '+₹' : '−₹') + fmtN(Math.abs(Number(v)).toFixed(0));   // canvas / aria (no HTML)
+const rupAbs = v => !has(v) ? DASH : '₹' + fmtN(Math.abs(Number(v)).toFixed(0));
+/* fixed decimals: fmtN (toLocaleString) caps at 3 decimals, which printed gamma −0.0004 as −0 */
+const sgnNum = (v, dp) => !has(v) ? DASH : (Number(v) >= 0 ? '+' : '−') + Math.abs(Number(v)).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* A premium is known only when it is a positive finite number. A chain ltp of 0/null
+   or a book row with no premium is UNKNOWN — the engine would price it as 0
+   (payoff-engine: Number(premium)||0), so the page withholds every P&L figure. */
+const premOk = v => has(v) && Number(v) > 0;
+/* Risk-neutral PoP never prints a bare 100% (PROMPT-FULL-UI-UPDATE B.2). */
+const popTxt = v => !has(v) ? DASH : (Number(v) >= 99 ? '≥99%' : Number(v).toFixed(1) + '%');
+/* Position Greek of one leg = per-unit Greek × side (BUY +1, SELL −1) × lots × lot.
+   The board uses the engine's sum; this is the same identity, used to cross-check its sign. */
+function legPosGreek(perUnit, side, lots, L){
+  if (!has(perUnit) || !has(lots) || !has(L)) return null;
+  return Number(perUnit) * (side === 'SELL' ? -1 : 1) * Number(lots) * Number(L);
+}
+/* agCatch (PERF-DEBT T23): no silent catch on this page. */
+var agCatch = window.agCatch || (function(){
+  var f = function(tag, e, why){
+    var r = f.counts[tag] || (f.counts[tag] = { n:0, last:'', why: why || null, warnedAt:0 });
+    r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+    if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+  };
+  f.counts = {}; window.agCatch = f; return f;
+})();
 
 /* An IV that landed on one of the platform's hardcoded fallbacks, or that the
    platform solved itself, is an ESTIMATE. It must never look like a reading.
    (0.15 / 0.14 / 12 are the documented placeholders.) */
 const PLACEHOLDER_IVS = [15, 14, 12];
 function ivIsEstimated(iv, ivSource) {
-  if (iv == null || !isFinite(iv)) return true;
+  if (iv == null || !isFinite(iv) || Number(iv) <= 0) return true;
   if (ivSource && String(ivSource).toLowerCase() !== 'feed') return true;
   return PLACEHOLDER_IVS.some(p => Math.abs(Number(iv) - p) < 0.005);
 }
 function ivBadge(iv, ivSource) {
-  if (iv == null || !isFinite(iv)) return '<span class="badge b-unk">NO IV</span>';
+  if (iv == null || !isFinite(iv) || Number(iv) <= 0) return '<span class="badge b-unk">NO IV</span>';
   return ivIsEstimated(iv, ivSource)
-    ? `<span class="badge b-est" title="Solved or assumed by the platform (ivSource=${ivSource||'?'}) — not a broker reading">EST</span>`
+    ? `<span class="badge b-est" title="ESTIMATED: solved or assumed by the platform (ivSource=${esc(ivSource||'?')}) — not a broker reading">EST</span>`
     : '<span class="badge b-feed" title="Reported by the broker feed">FEED</span>';
 }
 /* An illiquid strike returns zeros the formatter can no longer distinguish from
    real zeros (the `unresolved` flag is dropped upstream). Treat as unknown. */
 function greekUnknown(leg) {
   if (!leg) return true;
-  const ltp = Number(leg.ltp);
-  if (!isFinite(ltp) || ltp <= 0.5) {
-    const g = ['delta','gamma','theta','vega'].map(k => Number(leg[k]) || 0);
-    if (g.every(v => v === 0)) return true;
-  }
-  return false;
+  /* T110: all four exactly 0 is "not computed" at ANY premium — live, NIFTY 20050 CE
+     (ltp ₹2,589, deep ITM, true delta ≈ 1) came back 0/0/0/0. The prompt's ltp ≤ 0.5
+     rule is the common case; an all-zero set is never a real reading. */
+  const g = ['delta','gamma','theta','vega'].map(k => Number(leg[k]) || 0);
+  return g.every(v => v === 0);
 }
 const g4 = v => (v == null || !isFinite(v)) ? DASH : Number(v).toFixed(4);
 const g2 = v => (v == null || !isFinite(v)) ? DASH : Number(v).toFixed(2);
@@ -339,13 +371,23 @@ const g2 = v => (v == null || !isFinite(v)) ? DASH : Number(v).toFixed(2);
    LOAD  —  sequenced, never fanned out (TD-2: the server's OptionAnalyzer is a
    shared singleton mutated per request; parallel calls can overwrite each other).
    ══════════════════════════════════════════════════════════════════════════════ */
-async function jget(u){ try{ const r=await fetch(u,{cache:'no-store'}); return r.ok? await r.json():null; }catch(_){ return null; } }
+/* T110: a failed request is no longer the same as an empty answer. `_err[key]` keeps
+   why, and the panels say "request failed" instead of "unavailable". */
+const _err = {};
+async function jget(u, key){
+  key = key || u;
+  try{
+    const r = await fetch(u,{cache:'no-store'});
+    if (!r.ok){ _err[key] = 'HTTP ' + r.status; return null; }
+    delete _err[key]; return await r.json();
+  }catch(e){ agCatch('greeks.fetch ' + key, e); _err[key] = 'network error'; return null; }
+}
 
 async function refreshAll(){
   const i = inst();
-  prefill = await jget(`/api/strategy/payoff/prefill?inst=${i}`);
-  chain   = await jget(`/api/options/chain?instrument=${i}`);
-  vix     = await jget(`/api/vix?inst=${i}`);
+  prefill = await jget(`/api/strategy/payoff/prefill?inst=${i}`, 'prefill');
+  chain   = await jget(`/api/options/chain?instrument=${i}`, 'chain');
+  vix     = await jget(`/api/vix?inst=${i}`, 'vix');
   spot    = Number(prefill?.spot) || Number(chain?.spotPrice) || 0;
   atm     = Number(prefill?.atm)  || Number(chain?.atmStrike) || 0;
   dte     = Number.isFinite(prefill?.dteDays) ? prefill.dteDays : null;
@@ -369,7 +411,7 @@ function renderCtx(){
     `<span>spot <b>${spot?('₹'+fmtN(spot.toFixed(0))):'—'}</b></span>` +
     `<span>ATM <b>${atm?fmtN(atm):'—'}</b></span>` +
     `<span>DTE <b>${dte==null?'—':dte}</b></span>` +
-    `<span>lot <b>${L==null?'<span class="unknown">unknown</span>':L}</b></span>` +
+    `<span title="contract size from the instrument registry (window.instLot) or the prefill lotSize — never a literal">lot <b>${L==null?'<span class="unknown">unknown</span>':esc(L)}</b></span>` +
     `<span>VIX ${vixTxt}</span>`;
 }
 
@@ -379,10 +421,19 @@ function renderCtx(){
 function addLeg(strike, type, premium, iv, ivSource, side){
   const i = legs.findIndex(l => l.strike===strike && l.type===type);
   if (i >= 0) { legs.splice(i,1); }
-  else legs.push({ side: side||'SELL', type, strike, premium:+Number(premium).toFixed(2),
-                   lots:1, iv: (iv==null||!isFinite(iv))?null:Number(iv),
+  else legs.push({ side: side||'SELL', type, strike,
+                   premium: premOk(premium) ? +Number(premium).toFixed(2) : null,
+                   lots:1, iv: (iv==null||!isFinite(iv)||Number(iv)<=0)?null:Number(iv),
                    ivSource: ivSource||null });
   renderChain(); recompute();
+}
+/* T110: the chain button carries only strike + type; the values are read from the
+   chain itself, so no server string (ivSource) is ever pasted into an onclick. */
+function addFromChain(strike, type){
+  const row = (chain?.strikes||[]).find(s => Number(s.strike) === Number(strike));
+  const leg = row && row[type.toLowerCase()];
+  if (!leg) return;
+  addLeg(Number(strike), type, leg.ltp, leg.iv, leg.ivSource);
 }
 function clearLegs(){ legs = []; renderChain(); recompute(); }
 function flipSide(i){ legs[i].side = legs[i].side==='BUY'?'SELL':'BUY'; recompute(); }
@@ -391,22 +442,28 @@ function removeLeg(i){ legs.splice(i,1); renderChain(); recompute(); }
 
 async function loadBook(){
   const b = $('bookBtn'); b.disabled = true; b.textContent = 'loading…';
-  const j = await jget('/api/pop/status');
+  const j = await jget('/api/pop/status', 'book');
   const rows = (j && Array.isArray(j.book)) ? j.book.filter(p => p.inst === inst()) : [];
   if (!rows.length) {
     $('verdict').className = 'verdict blocked';
-    $('verdict').innerHTML = `<b>No open paper position for ${inst()}.</b> Build one by clicking premiums in the chain below.`;
+    $('verdict').innerHTML = _err.book
+      ? `<b>Could not load the paper book</b> (${esc(_err.book)}). Press Refresh to retry, or build a position from the chain below.`
+      : `<b>No open paper position for ${esc(inst())}.</b> Build one by clicking premiums in the chain below.`;
   } else {
     const L = lot();
     legs = rows.map(p => {
       const strike = Number(p.strike);
       const row = (chain?.strikes||[]).find(s => Number(s.strike) === strike);
       const side = row && row[String(p.type).toLowerCase()];
-      // `lot` in the book is already lots × contract size; recover lots honestly.
+      // `lot` in the book is already lots × contract size; recover lots honestly, and
+      // say so when the quantity is not a whole number of registry lots.
       const lots = (L && Number.isFinite(p.lot)) ? Math.max(1, Math.round(p.lot / L)) : 1;
+      const qtyOff = (L && Number.isFinite(p.lot) && p.lot % L !== 0) ? Number(p.lot) : null;
       return { side: String(p.side||'').startsWith('BUY') ? 'BUY' : 'SELL',
-               type: String(p.type).toUpperCase(), strike, premium: Number(p.premium)||0,
-               lots, iv: side && isFinite(side.iv) ? Number(side.iv) : null,
+               type: String(p.type).toUpperCase(), strike,
+               premium: premOk(p.premium) ? Number(p.premium) : null,   // T110: a missing premium used to become 0
+               lots, qtyOff, lotSource: p.lotSource || null,
+               iv: side && isFinite(side.iv) && Number(side.iv) > 0 ? Number(side.iv) : null,
                ivSource: side ? side.ivSource : null };
     });
   }
@@ -414,23 +471,34 @@ async function loadBook(){
   renderChain(); recompute();
 }
 
+/* Per-leg position delta from the chain's per-unit delta (long-option convention):
+   unknown chain Greeks or an unknown lot → "—", never 0. */
+function legDeltaCell(l){
+  const row = (chain?.strikes||[]).find(s => Number(s.strike) === Number(l.strike));
+  const cl = row && row[String(l.type).toLowerCase()];
+  if (!cl || greekUnknown(cl)) return DASH;
+  const v = legPosGreek(cl.delta, l.side, l.lots, lot());
+  if (v == null) return DASH;
+  return `<span class="${v>0?'pos':v<0?'neg':''}">${sgnNum(v,2)}</span>`;
+}
 function renderLegs(){
   const body = $('legsBody');
   if (!legs.length){
-    body.innerHTML = `<tr><td colspan="7"><div class="empty"><b>No position yet</b>
+    body.innerHTML = `<tr><td colspan="8"><div class="empty"><b>No position yet</b>
       Click a premium in the per-strike table below, or load the open paper book.</div></td></tr>`;
     return;
   }
   body.innerHTML = legs.map((l,i)=>`<tr>
     <td><button class="pill ${l.side==='BUY'?'buy':'sell'}" onclick="flipSide(${i})"
         aria-label="Leg ${i+1} side ${l.side}, activate to flip">${l.side==='BUY'?'▲ BUY':'▼ SELL'}</button></td>
-    <td class="n">${l.type}</td>
+    <td class="n">${esc(l.type)}</td>
     <td class="n">${fmtN(l.strike)}</td>
-    <td class="n">₹${l.premium}</td>
+    <td class="n">${premOk(l.premium) ? '₹'+Number(l.premium).toFixed(2) : DASH+' <span class="badge b-unk" title="No premium for this leg — every P&L figure is withheld rather than priced at ₹0">NO PREMIUM</span>'}</td>
     <td class="n"><input type="number" min="1" max="500" value="${l.lots}" aria-label="Lots for leg ${i+1}"
         onchange="setLots(${i},this.value)" style="width:60px;background:var(--panel-2);border:1px solid var(--border-2);
-        color:var(--text);border-radius:5px;padding:2px 6px;font-family:var(--mono);min-height:30px"></td>
+        color:var(--text);border-radius:5px;padding:2px 6px;font-family:var(--mono);min-height:30px">${l.qtyOff!=null?` <span class="badge b-est" title="The paper book holds ${esc(l.qtyOff)} units (lotSource ${esc(l.lotSource||'?')}), which is not a whole number of registry lots (${esc(lot())}); lots were rounded">QTY ${esc(l.qtyOff)}</span>`:''}</td>
     <td class="n">${l.iv==null?DASH:l.iv.toFixed(2)+'%'} ${ivBadge(l.iv,l.ivSource)}</td>
+    <td class="n">${legDeltaCell(l)}</td>
     <td><button class="icon-btn" onclick="removeLeg(${i})" aria-label="Remove leg ${i+1}">✕</button></td>
   </tr>`).join('');
 }
@@ -442,19 +510,29 @@ function renderLegs(){
 async function recompute(){
   renderLegs();
   if (!legs.length){ payoff = null; renderBoard(); renderScenarios(); drawPayoff(); return; }
+  /* T110: the registry lot is SENT. Before, the server fell back to `meta.lotSize || 1`,
+     so the board's ₹ figures could be per-unit while the page said "lot 65". */
+  const L = lot();
   const body = { inst: inst(), spot: spot || undefined, dteDays: dte ?? undefined,
+                 ...(L != null ? { lotSize: L } : {}),
                  legs: legs.map(l => ({ side:l.side, type:l.type, strike:l.strike,
-                                        premium:l.premium, lots:l.lots,
+                                        premium: premOk(l.premium) ? l.premium : null, lots:l.lots,
                                         ...(l.iv!=null ? {iv:l.iv} : {}) })) };
   try{
     const r = await fetch('/api/strategy/payoff',{method:'POST',
       headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     payoff = r.ok ? await r.json() : null;
-  }catch(_){ payoff = null; }
+    if (!r.ok) _err.payoff = 'HTTP ' + r.status; else delete _err.payoff;
+  }catch(e){ agCatch('greeks.payoff', e); payoff = null; _err.payoff = 'network error'; }
   renderBoard(); renderScenarios(); drawPayoff();
 }
 
 function anyIvEstimated(){ return legs.some(l => ivIsEstimated(l.iv, l.ivSource)); }
+/* Any leg without a known premium → P&L (curve, net premium, max P/L, PoP, expiry
+   column) is withheld. The Greeks do not depend on the entry premium, so they stay. */
+function missingPremium(){ return legs.filter(l => !premOk(l.premium)); }
+/* The engine's lot must be the registry lot, or every ₹ Greek is on the wrong scale. */
+function lotMismatch(){ const L = lot(); return !!(payoff && L != null && has(payoff.lotSize) && Number(payoff.lotSize) !== Number(L)); }
 
 function renderBoard(){
   const board = $('greekBoard'), vd = $('verdict');
@@ -472,42 +550,56 @@ function renderBoard(){
     return;
   }
   if (!payoff || payoff.available === false || !payoff.greeks){
-    board.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Payoff engine returned nothing</b>
-      ${payoff && payoff.reason ? payoff.reason : 'The position could not be priced.'}</div>`;
+    board.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>${_err.payoff ? 'Payoff request failed' : 'Payoff engine returned nothing'}</b>
+      ${esc(_err.payoff ? _err.payoff + ' — press Refresh to retry.' : (payoff && payoff.reason ? payoff.reason : 'The position could not be priced.'))}</div>`;
     vd.className = 'verdict blocked'; vd.textContent = 'No Greeks available for this position.';
+    return;
+  }
+  if (lotMismatch()){
+    board.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>✗ Lot mismatch</b>
+      The engine priced lot ${esc(payoff.lotSize)} but the registry says ${esc(L)}. Rupee Greeks are withheld.</div>`;
+    vd.className = 'verdict blocked'; vd.innerHTML = '<b>Blocked.</b> The payoff engine and the instrument registry disagree on the contract size.';
     return;
   }
   const g = payoff.greeks;
   const est = anyIvEstimated();
+  const noPrem = missingPremium();
+  const pnlOk = !noPrem.length;
+  /* "Direction-neutral" compares like with like: rupees from a 0.5% move through delta
+     vs one day of theta. (Before, it compared ₹/point with ₹/day directly.) */
+  const halfPct = has(spot) && spot > 0 ? Math.abs(g.delta) * spot * 0.005 : null;
+  const neutral = halfPct != null && halfPct < Math.abs(g.theta || 0);
   const cards = [
-    { n:'Net Theta', v:g.theta, unit:'₹ / day', cls:g.theta>0?'pos':g.theta<0?'neg':'',
+    { n:'Net Theta', v:sgnNum(g.theta,0), unit:'₹ / day, position total', cls:g.theta>0?'pos':g.theta<0?'neg':'',
       mean:g.theta>0 ? 'Time is paying you. This is the seller\'s income line.'
                      : 'Time is costing you. This is what a buyer pays to hold.' },
-    { n:'Net Delta', v:g.delta, unit:'₹ per +1 index point', cls:g.delta>0?'pos':g.delta<0?'neg':'',
-      mean: Math.abs(g.delta) < (Math.abs(g.theta)||1)*0.25
-            ? 'Close to direction-neutral at this spot.'
+    { n:'Net Delta', v:sgnNum(g.delta,2), unit:'₹ per +1 index point', cls:g.delta>0?'pos':g.delta<0?'neg':'',
+      mean: neutral
+            ? `Close to direction-neutral: a 0.5% move moves P&amp;L about ${rupAbs(halfPct)}, less than one day of theta.`
             : (g.delta>0?'Position gains if the index rises.':'Position gains if the index falls.') },
-    { n:'Net Gamma', v:g.gamma, unit:'delta change per point', cls:g.gamma<0?'neg':'pos', dp:4,
+    { n:'Net Gamma', v:sgnNum(g.gamma,4), unit:'Δ change per +1 point (× qty)', cls:g.gamma<0?'neg':'pos',
       mean:g.gamma<0 ? 'Negative gamma: delta turns against you as the index moves. This is the seller\'s tail risk.'
                      : 'Positive gamma: delta moves in your favour as the index moves.' },
-    { n:'Net Vega', v:g.vega, unit:'₹ per +1 vol point', cls:g.vega>0?'pos':g.vega<0?'neg':'',
+    { n:'Net Vega', v:sgnNum(g.vega,0), unit:'₹ per +1 vol point (1% IV)', cls:g.vega>0?'pos':g.vega<0?'neg':'',
       mean:g.vega<0 ? 'Short volatility: a rise in IV costs you even if the index is still.'
                     : 'Long volatility: a rise in IV pays you.' },
   ];
+  const mp = payoff.maxProfitLabel, ml = payoff.maxLossLabel;
   board.innerHTML = cards.map(c=>`<div class="g-card">
       <div class="g-name">${c.n}</div>
-      <div class="g-val ${c.cls}">${c.dp?Number(c.v).toFixed(4):(c.v>=0?'+':'−')+fmtN(Math.abs(c.v).toFixed(c.n==='Net Delta'?2:0))}</div>
+      <div class="g-val ${c.cls}">${c.v}</div>
       <div class="g-rupee ${c.cls}">${c.unit}</div>
       <div class="g-mean">${c.mean}</div></div>`).join('') +
     `<div class="g-card">
       <div class="g-name">Net premium</div>
-      <div class="g-val ${payoff.netCredit>=0?'pos':'neg'}">${rupee(payoff.netCredit)}</div>
-      <div class="g-rupee">${payoff.netType}</div>
-      <div class="g-mean">Max profit ${typeof payoff.maxProfitLabel==='number'?rupee(payoff.maxProfitLabel):payoff.maxProfitLabel} ·
-        Max loss ${typeof payoff.maxLossLabel==='number'?('−₹'+fmtN(payoff.maxLossLabel)):('<span class="warn">'+payoff.maxLossLabel+'</span>')}</div></div>
+      <div class="g-val ${pnlOk?(payoff.netCredit>=0?'pos':'neg'):''}">${pnlOk?rupee(payoff.netCredit):DASH}</div>
+      <div class="g-rupee">${pnlOk?esc(payoff.netType):'premium missing'}</div>
+      <div class="g-mean">${pnlOk
+        ? `Max profit ${typeof mp==='number'?rupee(mp):esc(mp)} · Max loss ${typeof ml==='number'?('−₹'+fmtN(ml)):('<span class="warn">'+esc(ml)+'</span>')}`
+        : `No premium for ${noPrem.map(l=>esc(l.type+' '+l.strike)).join(', ')} — P&amp;L withheld, not priced at ₹0.`}</div></div>
     <div class="g-card">
       <div class="g-name">PoP <span class="badge b-est">RISK-NEUTRAL</span></div>
-      <div class="g-val">${payoff.probabilityOfProfit==null?DASH:payoff.probabilityOfProfit+'%'}</div>
+      <div class="g-val">${pnlOk?popTxt(payoff.probabilityOfProfit):DASH}</div>
       <div class="g-rupee">lognormal estimate at expiry</div>
       <div class="g-mean">A model probability, not a measured win rate. It is not a no-touch probability.</div></div>`;
 
@@ -517,20 +609,26 @@ function renderBoard(){
   if (g.theta > 0){
     cls = 'verdict seller';
     txt = `<b>Structurally a premium-seller setup.</b> Net theta is <b>${rupee(g.theta)}/day</b> — time pays you `
-        + `${dte!=null?`over the ${dte} day(s) to expiry (≈ ${rupee(g.theta*dte)} if nothing moves)`:'while the position is open'}. `
-        + `The cost of that income is gamma ${Number(g.gamma).toFixed(4)}: a fast move turns delta against you`
-        + (g.vega<0?`, and a rise in IV costs ${rupee(Math.abs(g.vega))} per vol point`:'') + '.';
+        + `${dte!=null?`over the ${esc(dte)} day(s) to expiry (≈ ${rupee(g.theta*dte)} if nothing moves)`:'while the position is open'}. `
+        + `The cost of that income is gamma ${sgnNum(g.gamma,4)}: a fast move turns delta against you`
+        + (g.vega<0?`, and a rise in IV costs ${rupAbs(g.vega)} per vol point`:'') + '.';
   } else if (g.theta < 0){
     cls = 'verdict buyer';
     txt = `<b>Structurally a premium-buyer setup.</b> Net theta is <b>${rupee(g.theta)}/day</b> — you are paying `
-        + `for the position to stay alive. It profits only if the move (delta ${Number(g.delta).toFixed(2)} ₹/pt, `
-        + `gamma ${Number(g.gamma).toFixed(4)})`+(g.vega>0?' or a rise in IV':'')+' outruns that decay before expiry.';
+        + `for the position to stay alive. It profits only if the move (delta ${sgnNum(g.delta,2)} ₹/pt, `
+        + `gamma ${sgnNum(g.gamma,4)})`+(g.vega>0?' or a rise in IV':'')+' outruns that decay before expiry.';
   } else { txt = 'Net theta is flat — this position neither earns nor pays time value at the current spot.'; }
-  if (unb) txt += ` <b class="warn">Loss is UNBOUNDED</b> — ${payoff.maxLossLabel}. The chart's edge is not the edge of the risk.`;
+  if (unb) txt += ` <b class="warn">Loss is UNBOUNDED</b> — there is no level at which it stops. The chart's edge is not the edge of the risk.`;
+  if (!pnlOk) txt += ` <b class="warn">P&amp;L withheld:</b> no premium for ${noPrem.map(l=>esc(l.type+' '+l.strike)).join(', ')}.`;
+  /* Prompt §4.1: "When any input is estimated/unknown, the verdict says so and STOPS."
+     Before, it said so and then gave the full seller/buyer reading anyway. */
   if (est){ cls='verdict blocked';
-    txt = `<b class="warn">Some inputs are estimated.</b> At least one leg uses an implied volatility the platform `
-        + `solved or assumed rather than read from the broker feed, so these Greeks are model output on top of a `
-        + `model input. The reading below still holds mechanically, but do not treat it as measured.<br><br>` + txt; }
+    const estLegs = legs.filter(l => ivIsEstimated(l.iv, l.ivSource)).map(l => esc(l.type+' '+l.strike));
+    txt = `<b class="warn">Some inputs are ESTIMATED — verdict withheld.</b> ${estLegs.join(', ')} use${estLegs.length===1?'s':''} an implied volatility the platform `
+        + `solved or assumed (or none at all) rather than one read from the broker feed, so the Greeks above are model output on top of a `
+        + `model input. No seller/buyer reading is given on that basis.`
+        + (unb ? ` <b class="warn">Loss is UNBOUNDED</b> regardless.` : '')
+        + (!pnlOk ? ` <b class="warn">P&amp;L withheld:</b> no premium for ${noPrem.map(l=>esc(l.type+' '+l.strike)).join(', ')}.` : ''); }
   vd.className = cls; vd.innerHTML = txt;
 }
 
@@ -563,21 +661,22 @@ function taylorPnl(dS, dIV, days){
 
 function renderScenarios(){
   const t = $('scTable'), reading = $('scReading'), note = $('scNote');
-  if (!legs.length || !payoff || !payoff.greeks || lot()==null){
+  if (!legs.length || !payoff || !payoff.greeks || lot()==null || lotMismatch()){
     t.innerHTML = `<tbody><tr><td><div class="empty"><b>No position</b>The grid needs a position and a verified lot size.</div></td></tr></tbody>`;
     reading.textContent = ''; note.textContent = ''; return;
   }
+  const pnlOk = !missingPremium().length;
   const headA = `<tr><th rowspan="2" class="grp">Underlying</th>`
-    + `<th colspan="3" class="grp">Today <span class="badge b-est">EST</span></th>`
-    + `<th colspan="3" class="grp">+1 day <span class="badge b-est">EST</span></th>`
-    + `<th rowspan="2" class="grp">At expiry<br><span class="badge b-feed">EXACT</span></th></tr>`;
+    + `<th colspan="3" class="grp" title="Change in value from NOW, not from entry">Today Δ₹ <span class="badge b-est">EST</span></th>`
+    + `<th colspan="3" class="grp" title="Change in value from NOW, not from entry">+1 day Δ₹ <span class="badge b-est">EST</span></th>`
+    + `<th rowspan="2" class="grp" title="P&L against the leg premiums${payoff.costsApplied?', charges subtracted':''}">At expiry<br><span class="badge b-feed">EXACT</span></th></tr>`;
   const headB = `<tr>` + IVSH.concat(IVSH).map(s=>`<th>IV ${s>0?'+':''}${s}</th>`).join('') + `</tr>`;
 
   const rows = MOVES.map(mv=>{
     const px = spot*(1+mv/100), dS = px - spot;
     const cells = [];
     for (const days of [0,1]) for (const dIV of IVSH) cells.push({v:taylorPnl(dS,dIV,days), exact:false});
-    cells.push({ v: expiryPnlAt(px), exact:true });
+    cells.push({ v: pnlOk ? expiryPnlAt(px) : null, exact:true });
     return `<tr><td class="sc-row-lbl">${mv>0?'+':''}${mv}%<br><span class="unknown">${fmtN(px.toFixed(0))}</span></td>`
       + cells.map(c=>{
           if (c.v==null) return `<td class="sc-cell">${DASH}</td>`;
@@ -593,24 +692,36 @@ function renderScenarios(){
   const be = (payoff.breakevens||[]).slice().sort((a,b)=>a-b);
   const unb = payoff.unbounded && (payoff.unbounded.upside || payoff.unbounded.downside);
   let txt = '';
-  if (be.length >= 2){
-    txt = `At expiry this position is profitable while <b>${inst()}</b> finishes between `
+  if (!pnlOk){
+    txt = `<b class="warn">Expiry P&amp;L withheld</b> — no premium for ${missingPremium().map(l=>esc(l.type+' '+l.strike)).join(', ')}, so no breakeven can be stated.`;
+  } else if (be.length >= 2){
+    txt = `At expiry this position is profitable while <b>${esc(inst())}</b> finishes between `
         + `<b>${fmtN(be[0].toFixed(0))}</b> and <b>${fmtN(be[be.length-1].toFixed(0))}</b> — `
         + `a band of ${fmtN((be[be.length-1]-be[0]).toFixed(0))} points around a spot of ${fmtN(spot.toFixed(0))}.`;
   } else if (be.length === 1){
     txt = `At expiry the position turns at <b>${fmtN(be[0].toFixed(0))}</b> (spot ${fmtN(spot.toFixed(0))}).`;
   } else { txt = 'No breakeven falls inside the priced range.'; }
-  if (g.vega < 0) txt += ` Before expiry, every 1-point rise in IV costs about <b>${rupee(g.vega)}</b>, so the position `
+  if (g.vega < 0) txt += ` Before expiry, every 1-point rise in IV costs about <b>${rupAbs(g.vega)}</b>, so the position `
                        + `can lose while the index stands still.`;
-  if (g.theta > 0) txt += ` Holding still earns about <b>${rupee(g.theta)}</b> a day.`;
+  if (g.theta > 0) txt += ` Holding still earns about <b>${rupAbs(g.theta)}</b> a day.`;
+  /* The "IV does not rise more than Y" half of the prompt's reading: the IV rise that
+     wipes out one day of theta is theta / |vega| vol points — arithmetic, not a forecast. */
+  const ivY = ivBreakeven(g);
+  if (ivY != null) txt += ` One day of decay is erased by an IV rise of about <b>${ivY.toFixed(1)} vol point(s)</b> (θ ÷ |ν|).`;
   if (unb) txt += ` <b class="warn">Beyond the band the loss is unbounded</b> — there is no level at which it stops.`;
   reading.innerHTML = txt;
 
   note.innerHTML = `<b>How to read this.</b> The <b>At expiry</b> column is exact — it is read straight off the
-    payoff engine's own curve. The <b>Today</b> and <b>+1 day</b> columns are a <b>second-order estimate</b>
-    (delta·ΔS + ½·gamma·ΔS² + theta·Δt + vega·ΔIV) from the current net Greeks. They ignore higher-order terms,
+    payoff engine's own curve, measured against the leg premiums${payoff.costsApplied?' with charges already subtracted':''}.
+    The <b>Today</b> and <b>+1 day</b> columns are a <b>second-order estimate</b> of the <b>change in value from now</b>
+    (delta·ΔS + ½·gamma·ΔS² + theta·Δt + vega·ΔIV) from the current net Greeks, before charges. They ignore higher-order terms,
     the volatility smile, and the path taken to get there, and they get less reliable the larger the move.
-    ${anyIvEstimated()?'<br><b class="warn">At least one leg\'s IV is estimated</b>, so every cell inherits that assumption.':''}`;
+    ${anyIvEstimated()?'<br><b class="warn">At least one leg\'s IV is ESTIMATED</b>, so every cell inherits that assumption.':''}`;
+}
+/* IV rise (vol points) that cancels one day of theta. Only for a short-vol, positive-theta book. */
+function ivBreakeven(g){
+  if (!g || !has(g.theta) || !has(g.vega) || !(g.theta > 0) || !(g.vega < 0)) return null;
+  return g.theta / Math.abs(g.vega);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -633,6 +744,13 @@ function drawPayoff(){
     ctx.fillText('Add a leg to draw the expiry payoff.', W/2, H/2);
     _geom=null; $('pfA11y').textContent='Payoff chart. No position yet.'; return;
   }
+  if (missingPremium().length || lotMismatch()){
+    const why = lotMismatch() ? 'Lot mismatch between engine and registry — payoff withheld.'
+      : 'Premium missing for ' + missingPremium().map(l=>l.type+' '+l.strike).join(', ') + ' — payoff withheld, not priced at ₹0.';
+    ctx.fillStyle=C.dim; ctx.font='600 14px system-ui'; ctx.textAlign='center';
+    ctx.fillText(why, W/2, H/2);
+    _geom=null; $('pfA11y').textContent='Payoff chart. ' + why; return;
+  }
   const unb = payoff.unbounded||{};
   // Plot a readable window around spot; the engine's curve runs far wider.
   const lo = spot*0.92, hi = spot*1.08, pad={t:22,b:36,l:78,r:26};
@@ -645,7 +763,7 @@ function drawPayoff(){
 
   if (unb.upside || unb.downside){
     banner.className='banner show';
-    banner.innerHTML=`<b>⚠ Unbounded loss — ${payoff.maxLossLabel}.</b> `+
+    banner.innerHTML=`<b>⚠ Unbounded loss — ${esc(payoff.maxLossLabel)}.</b> `+
       (unb.upside?'A net-short call loses without limit as the index rises. ':'')+
       (unb.downside?'A net-short put keeps losing as the index falls. ':'')+
       `The plot below is a window around spot; <b>the edge of the chart is not the edge of the risk</b>.`;
@@ -680,6 +798,17 @@ function drawPayoff(){
     const sy=expiryPnlAt(spot); if(sy!=null){ ctx.fillStyle=C.amber; ctx.beginPath(); ctx.arc(cx(spot),cy(sy),4.5,0,Math.PI*2); ctx.fill(); }
     ctx.fillStyle=C.amber; ctx.font='700 10px ui-monospace,monospace'; ctx.textAlign='center';
     ctx.fillText('SPOT '+fmtN(spot.toFixed(0)), cx(spot), H-pad.b+16); }
+  /* T110: max-profit / max-loss guides (prompt §4.4). Drawn only for a BOUNDED side, at
+     the engine's own number; a level outside the window is stated, never moved inside it. */
+  const guide=(val,col,lbl)=>{ if(!has(val)) return;
+    if (val<minY||val>maxY){ ctx.fillStyle=col; ctx.font='700 10px ui-monospace,monospace'; ctx.textAlign='left';
+      ctx.fillText(lbl+' (outside window)', pad.l+4, val>maxY?pad.t+10:H-pad.b-20); return; }
+    ctx.strokeStyle=col; ctx.lineWidth=1; ctx.setLineDash([2,4]);
+    ctx.beginPath(); ctx.moveTo(pad.l,cy(val)); ctx.lineTo(W-pad.r,cy(val)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=col; ctx.font='700 10px ui-monospace,monospace'; ctx.textAlign='left';
+    ctx.fillText(lbl, pad.l+4, cy(val)+(val>=0?-4:12)); };
+  if (typeof payoff.maxProfitLabel==='number') guide(payoff.maxProfit, C.green, 'MAX '+rupeeTxt(payoff.maxProfit));
+  if (typeof payoff.maxLossLabel==='number' && !(unb.upside||unb.downside)) guide(payoff.maxLoss, C.red, 'MAX '+rupeeTxt(payoff.maxLoss));
   // honest tails: an arrow off-plot where the loss keeps going
   ctx.font='700 11px system-ui'; ctx.fillStyle=C.red;
   if (unb.upside){ ctx.textAlign='right'; ctx.fillText('loss continues ↓→', W-pad.r-4, H-pad.b-6); }
@@ -687,9 +816,9 @@ function drawPayoff(){
 
   $('pfSub').textContent = `window ₹${fmtN(lo.toFixed(0))}–₹${fmtN(hi.toFixed(0))}`;
   $('pfA11y').textContent = `Expiry payoff for ${legs.length} legs on ${inst()}. `+
-    `Net premium ${rupee(payoff.netCredit)}. Max profit ${payoff.maxProfitLabel}. Max loss ${payoff.maxLossLabel}. `+
+    `Net premium ${rupeeTxt(payoff.netCredit)}. Max profit ${payoff.maxProfitLabel}. Max loss ${payoff.maxLossLabel}. `+
     `Breakevens ${(payoff.breakevens||[]).map(b=>fmtN(b.toFixed(0))).join(' and ')||'none'}. `+
-    `Probability of profit ${payoff.probabilityOfProfit}% (risk-neutral model estimate).`;
+    `Probability of profit ${has(payoff.probabilityOfProfit)?popTxt(payoff.probabilityOfProfit):'unknown'} (risk-neutral model estimate).`;
 }
 function pfHover(ev){
   const tip=$('pfTip'), g=_geom; if(!g){ tip.classList.remove('show'); return; }
@@ -698,7 +827,7 @@ function pfHover(ev){
   if (x<g.pad.l||x>g.W-g.pad.r){ tip.classList.remove('show'); return; }
   const px=g.lo+(x-g.pad.l)/(g.W-g.pad.l-g.pad.r)*(g.hi-g.lo);
   const y=expiryPnlAt(px); if(y==null){ tip.classList.remove('show'); return; }
-  tip.innerHTML=`<div class="unknown">${inst()} @ ₹${fmtN(px.toFixed(0))}</div>`+
+  tip.innerHTML=`<div class="unknown">${esc(inst())} @ ₹${fmtN(px.toFixed(0))}</div>`+
     `<div style="font-weight:800;color:${y>=0?'var(--green)':'var(--red)'}">${rupee(y)}</div>`;
   tip.classList.add('show');
   const tw=tip.offsetWidth||110;
@@ -712,7 +841,9 @@ function pfHover(ev){
 function renderChain(){
   const host=$('chainContent');
   let rows=(chain&&chain.strikes)||[];
-  if(!rows.length){ host.innerHTML='<div class="empty"><b>Chain unavailable</b>No strikes returned for '+inst()+'.</div>'; return; }
+  if(!rows.length){ host.innerHTML = _err.chain
+      ? '<div class="empty"><b>Chain request failed</b>'+esc(_err.chain)+' — press Refresh to retry.</div>'
+      : '<div class="empty"><b>Chain unavailable</b>No strikes returned for '+esc(inst())+'.</div>'; return; }
   if (atm && rows.length>41){
     const s=rows.slice().sort((a,b)=>a.strike-b.strike);
     let i=s.findIndex(r=>r.strike===atm);
@@ -738,10 +869,16 @@ function renderChain(){
     const sel=legs.some(l=>l.strike===strike&&l.type===type);
     const iv=(leg.iv==null||!isFinite(leg.iv))?null:Number(leg.iv);
     const pop=(leg.pop==null||!isFinite(leg.pop))?null:Number(leg.pop);
-    return `<td><button class="add-btn ${type.toLowerCase()}" style="${sel?'border-color:var(--focus);background:var(--blue-dim)':''}"
-        onclick="addLeg(${strike},'${type}',${Number(leg.ltp)||0},${iv==null?'null':iv},'${leg.ivSource||''}')"
-        aria-label="${sel?'Remove':'Add'} ${type} ${strike}, premium ${Number(leg.ltp||0).toFixed(1)}">₹${Number(leg.ltp||0).toFixed(1)}</button></td>
-      <td class="n">${iv==null?DASH:iv.toFixed(2)} ${ivBadge(iv,leg.ivSource)}</td>
+    /* T110: no premium → "—" and no add button (it used to read "₹0.0" and add a ₹0 leg). */
+    const prem = premOk(leg.ltp) ? Number(leg.ltp) : null;
+    const btn = prem==null
+      ? (sel ? `<button class="add-btn ${type.toLowerCase()}" onclick="addFromChain(${Number(strike)},'${type}')" aria-label="Remove ${type} ${Number(strike)}, premium unknown">${DASH}</button>`
+             : `<span title="No premium from the chain — cannot be added">${DASH}</span>`)
+      : `<button class="add-btn ${type.toLowerCase()}" style="${sel?'border-color:var(--focus);background:var(--blue-dim)':''}"
+        onclick="addFromChain(${Number(strike)},'${type}')"
+        aria-label="${sel?'Remove':'Add'} ${type} ${Number(strike)}, premium ${prem.toFixed(1)}">₹${prem.toFixed(1)}</button>`;
+    return `<td>${btn}</td>
+      <td class="n">${(iv==null||iv<=0)?DASH:iv.toFixed(2)} ${ivBadge(iv,leg.ivSource)}</td>
       <td class="n">${unk?DASH:g2(leg.delta)}</td>
       <td class="n">${unk?DASH:g4(leg.gamma)}</td>
       <td class="n">${unk?DASH:g2(leg.theta)}${(!unk&&decayRich.has(strike+type.toLowerCase()))?' <span class="badge b-est" title="High theta-to-gamma versus the rest of this chain: it decays quickly, and for the same reason it turns against you quickly in a fast move. Not a profit signal.">decay-rich · tail-exposed</span>':''}</td>
@@ -749,7 +886,7 @@ function renderChain(){
       <td class="n">${pop==null?DASH:pop.toFixed(0)+'%'}</td>`;
   };
   host.innerHTML=`<table class="chain-table">
-    <caption class="sr-only">Per-strike Greeks. Delta, gamma and theta are per share; theta is per day.</caption>
+    <caption class="sr-only">Per-strike Greeks. Per unit (one share), for a LONG option; a short leg has the opposite sign. Theta is per day.</caption>
     <thead><tr>
       <th>CE ₹</th><th>CE IV</th><th>CE Δ</th><th>CE Γ</th><th>CE Θ/day</th>
       <th title="Per share, per 1.00 of vol — NOT per vol-point. Never compare with the ₹ vega on the board above.">CE ν <span class="badge b-unk">/1.00vol</span></th><th>CE PoP</th>
@@ -761,8 +898,9 @@ function renderChain(){
       + cell(r.ce,r.strike,'CE')
       + `<td class="n" style="font-weight:800">${fmtN(r.strike)}${r.strike===atm?'<span class="atm-chip">ATM</span>':''}</td>`
       + cell(r.pe,r.strike,'PE') + '</tr>').join('') + '</tbody></table>';
-  const sc=$('chainScroll'), at=sc.querySelector('tr.atm');
-  if (at) sc.scrollTop = at.offsetTop - sc.clientHeight/2 + at.offsetHeight/2;
+  /* 2026-10-12: the chain no longer scrolls inside itself (full-page rule), so the old "centre the ATM row in the
+     box" step has nothing to scroll. The page is NOT jumped to the ATM row on every refresh — the ATM row keeps its
+     amber tint and ATM chip, which is how it is found. */
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -773,15 +911,19 @@ function toggleTheme(){
   const next = cur==='dark' ? 'light' : cur==='light' ? 'dark'
     : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark');
   document.documentElement.setAttribute('data-theme', next);
-  try{ localStorage.setItem('ag-greeks-theme', next); }catch(_){}
+  try{ localStorage.setItem('ag-greeks-theme', next); }catch(e){ agCatch('greeks.theme.save', e, 'storage blocked (private window); the theme still applies for this visit'); }
   drawPayoff();
 }
+/* T110: the top-bar (ui-kit) theme button flips data-theme itself — redraw the canvas
+   so its colours follow (pop.html T109 had the same gap). */
+if (window.MutationObserver) new MutationObserver(() => drawPayoff())
+  .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 /* Theme resolution order: ?theme= (deep-link, also what the screenshot harness uses)
    → localStorage → prefers-color-scheme. */
 (function(){
   let t=null;
-  try{ t = new URLSearchParams(location.search).get('theme'); }catch(_){}
-  if (t!=='light' && t!=='dark'){ try{ t = localStorage.getItem('ag-greeks-theme'); }catch(_){ t=null; } }
+  try{ t = new URLSearchParams(location.search).get('theme'); }catch(e){ agCatch('greeks.theme.url', e, 'no URLSearchParams; falls back to the saved theme'); }
+  if (t!=='light' && t!=='dark'){ try{ t = localStorage.getItem('ag-greeks-theme'); }catch(e){ agCatch('greeks.theme.read', e, 'storage blocked (private window); OS theme is used'); t=null; } }
   if (t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t);
 })();
 

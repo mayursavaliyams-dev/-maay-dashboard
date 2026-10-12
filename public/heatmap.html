@@ -51,7 +51,7 @@ html, body { background:var(--bg-wash); color: var(--text); font-family: 'Segoe 
 
 /* SUMMARY STRIP */
 .strip {
-  display: flex; gap: 0; overflow-x: auto; scrollbar-width: none;
+  display: flex; gap: 0; flex-wrap: wrap;
   background: var(--panel); border-bottom: 1px solid var(--border);
   padding: 0 14px;
 }
@@ -69,7 +69,8 @@ html, body { background:var(--bg-wash); color: var(--text); font-family: 'Segoe 
 .oi-bar-fill { height: 100%; border-radius: 99px; }
 
 /* CHAIN TABLE */
-.chain-wrap { overflow-x: auto; }
+.chain-wrap { }
+@media (max-width:700px){ .chain-wrap { overflow-x: auto; } }   /* phone only: the wide table scrolls sideways */
 table { width: 100%; border-collapse: collapse; min-width: 0; }
 
 /* Header groups */
@@ -155,18 +156,28 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
 
 .loading { text-align: center; padding: 60px; color: var(--muted); font-size: 1rem; }
 
+/* T115 honesty states (Part B): estimated IV, unknown value, stale chain */
+.iv-est { color: var(--warn-text, var(--amber)) !important; font-weight: 800; }
+.iv-est::after { content: " E"; font-size: .55rem; }
+.unk { color: var(--muted); }
+.last-upd.ok { color: var(--muted); }
+.last-upd.slow, .last-upd.stale { color: var(--warn-text, var(--amber)); font-weight: 800; }
+.chain-side.is-stale table { opacity: .55; }
+.info-only { font-size: .55rem; font-weight: 800; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 3px; }
+
 /* MAIN LAYOUT
    The 90px is the header above this block. It was measured against 8px type; once
    the root was lifted for the 32-inch panel the header grew and the page scrolled
    by a measured 25px. The wide-screen values below are the same measurement redone
    at each step, with room to spare — the header is the only thing above this. */
+/* Owner rule 2026-10-12 14:40 (T115): no inner scrollbars — the chain is a normal
+   full-length page that scrolls with the browser. min-height only fills short chains. */
 .main-layout {
-  height: calc(100vh - 90px - var(--agtk-h, 0px) - var(--uik-top-h, 0px));
-  overflow: hidden;
+  min-height: calc(100vh - 90px - var(--agtk-h, 0px) - var(--uik-top-h, 0px));
 }
-@media (min-width:1900px){ .main-layout{ height: calc(100vh - 125px - var(--agtk-h, 0px) - var(--uik-top-h, 0px)); } }
-@media (min-width:2400px){ .main-layout{ height: calc(100vh - 135px - var(--agtk-h, 0px) - var(--uik-top-h, 0px)); } }
-.chain-side { height: 100%; overflow-y: auto; overflow-x: auto; }
+@media (min-width:1900px){ .main-layout{ min-height: calc(100vh - 125px - var(--agtk-h, 0px) - var(--uik-top-h, 0px)); } }
+@media (min-width:2400px){ .main-layout{ min-height: calc(100vh - 135px - var(--agtk-h, 0px) - var(--uik-top-h, 0px)); } }
+.chain-side { }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -191,33 +202,34 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
     <button class="inst-tab" data-inst="SENSEX">SENSEX</button>
   </div>
   <div class="tb-sep"></div>
-  <div class="tb-chip"><div class="tb-lbl">Spot</div><div class="tb-val" id="tbSpot" style="color:var(--green)">--</div></div>
+  <div class="tb-chip"><div class="tb-lbl">Spot</div><div class="tb-val" id="tbSpot" style="color:var(--green)">—</div></div>
   <div class="tb-sep"></div>
-  <div class="tb-chip"><div class="tb-lbl">ATM</div><div class="tb-val" id="tbAtm" style="color:var(--yellow)">--</div></div>
+  <div class="tb-chip"><div class="tb-lbl">ATM</div><div class="tb-val" id="tbAtm" style="color:var(--yellow)">—</div></div>
   <div class="tb-sep"></div>
-  <div class="tb-chip"><div class="tb-lbl">Signal</div><div id="tbSignal"><span class="signal-pill sig-wait">WAIT</span></div></div>
+  <div class="tb-chip" title="The bot's directional read (/api/{index}). INFO ONLY — not an order, and not a measured edge."><div class="tb-lbl">Signal <span class="info-only">INFO ONLY</span></div><div id="tbSignal"><span class="signal-pill sig-wait">WAIT</span></div></div>
   <div class="tb-sep"></div>
-  <div class="tb-chip"><div class="tb-lbl">Confidence</div><div class="tb-val" id="tbConf" style="color:var(--yellow)">--</div></div>
+  <div class="tb-chip" title="The bot's own score, not a measured win rate."><div class="tb-lbl">Confidence</div><div class="tb-val" id="tbConf" style="color:var(--yellow)">—</div></div>
   <button class="refresh-btn" id="refreshBtn" onclick="loadChain()">⟳ Refresh</button>
-  <div class="last-upd" id="lastUpd">--</div>
+  <div class="last-upd" id="lastUpd">—</div>
 
 </div>
 
 <!-- SUMMARY STRIP -->
 <div class="strip">
-  <div class="strip-item"><div class="si-lbl">Total CE OI</div><div class="si-val" style="color:var(--green)" id="sTotCeOI">--</div></div>
-  <div class="strip-item"><div class="si-lbl">Total PE OI</div><div class="si-val" style="color:var(--red)" id="sTotPeOI">--</div></div>
-  <div class="strip-item"><div class="si-lbl">PCR (OI)</div><div class="si-val" id="sPcr">--</div></div>
-  <div class="strip-item"><div class="si-lbl">Max Pain</div><div class="si-val" style="color:var(--orange)" id="sMaxPain">--</div></div>
-  <div class="strip-item"><div class="si-lbl">ORB High</div><div class="si-val" style="color:var(--green)" id="sOrbH">--</div></div>
-  <div class="strip-item"><div class="si-lbl">ORB Low</div><div class="si-val" style="color:var(--red)" id="sOrbL">--</div></div>
-  <div class="strip-item"><div class="si-lbl">VWAP</div><div class="si-val" style="color:var(--blue)" id="sVwap">--</div></div>
-  <div class="strip-item"><div class="si-lbl">CE OI Chng</div><div class="si-val" id="sCeChg">--</div></div>
-  <div class="strip-item"><div class="si-lbl">PE OI Chng</div><div class="si-val" id="sPeChg">--</div></div>
+  <div class="strip-item"><div class="si-lbl">Total CE OI</div><div class="si-val" style="color:var(--green)" id="sTotCeOI">—</div></div>
+  <div class="strip-item"><div class="si-lbl">Total PE OI</div><div class="si-val" style="color:var(--red)" id="sTotPeOI">—</div></div>
+  <div class="strip-item"><div class="si-lbl">PCR (OI)</div><div class="si-val" id="sPcr">—</div></div>
+  <div class="strip-item"><div class="si-lbl">Max Pain</div><div class="si-val" style="color:var(--orange)" id="sMaxPain">—</div></div>
+  <div class="strip-item"><div class="si-lbl">ORB High</div><div class="si-val" style="color:var(--green)" id="sOrbH">—</div></div>
+  <div class="strip-item"><div class="si-lbl">ORB Low</div><div class="si-val" style="color:var(--red)" id="sOrbL">—</div></div>
+  <div class="strip-item"><div class="si-lbl">VWAP</div><div class="si-val" style="color:var(--blue)" id="sVwap">—</div></div>
+  <div class="strip-item"><div class="si-lbl">CE OI Chng</div><div class="si-val" id="sCeChg">—</div></div>
+  <div class="strip-item"><div class="si-lbl">PE OI Chng</div><div class="si-val" id="sPeChg">—</div></div>
+  <div class="strip-item" title="IV cells marked E come from the Black-Scholes fallback or a placeholder value (15/14/12), not from the feed."><div class="si-lbl">IV source</div><div class="si-val" id="sIvSrc">—</div></div>
 </div>
 
 <!-- MAIN LAYOUT -->
-<div class="main-layout" data-fit-phone>
+<div class="main-layout">
 
 <!-- CHAIN TABLE -->
 <div class="chain-side">
@@ -232,15 +244,15 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
       </tr>
       <tr class="col-row">
         <th>Vol</th>
-        <th>OI Chng%</th>
-        <th>OI</th>
+        <th title="Change in OI as a % of OI. The feed can send 0 for a value it does not have, so 0.0% may mean unknown.">OI Chng%</th>
+        <th title="Open interest as a magnitude only. The live-feed OI unit is unverified, so it is never summed into a GEX or dealer-exposure number.">OI</th>
         <th>CE LTP</th>
         <th>IV%</th>
         <th style="color:var(--yellow)">STRIKE</th>
         <th>IV%</th>
         <th>PE LTP</th>
-        <th>OI</th>
-        <th>OI Chng%</th>
+        <th title="Open interest as a magnitude only. The live-feed OI unit is unverified, so it is never summed into a GEX or dealer-exposure number.">OI</th>
+        <th title="Change in OI as a % of OI. The feed can send 0 for a value it does not have, so 0.0% may mean unknown.">OI Chng%</th>
         <th>Vol</th>
       </tr>
     </thead>
@@ -264,21 +276,57 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
   let loadChainQueued = false;
   const CHAIN_REFRESH_MS = 5000;
 
-  const fmtN  = v => Number(v).toLocaleString('en-IN');
+  /* T115 (Part B1): a missing number is null and prints "—"; a real 0 stays 0.
+     Every `x || 0` that used to turn "not sent" into 0 is gone from this page. */
+  function num(v) { if (v === null || v === undefined || v === '' || v === '--') return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
+  function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  const fmtN  = v => { const n = num(v); return n === null ? '—' : n.toLocaleString('en-IN'); };
   const fmtOI = v => {
-    const a = Math.abs(Number(v));
+    const n = num(v); if (n === null) return '—';
+    const a = Math.abs(n);
     if (a >= 1e7) return (a/1e7).toFixed(2) + 'Cr';
     if (a >= 1e5) return (a/1e5).toFixed(1) + 'L';
     if (a >= 1e3) return (a/1e3).toFixed(1) + 'K';
-    return a;
+    return String(a);
   };
   const fmtVol = v => {
-    const a = Math.abs(Number(v));
+    const n = num(v); if (n === null) return '—';
+    const a = Math.abs(n);
     if (a >= 1e7) return (a/1e7).toFixed(1) + 'Cr';
     if (a >= 1e5) return (a/1e5).toFixed(0) + 'K';
     if (a >= 1e3) return (a/1e3).toFixed(0) + 'K';
-    return a;
+    return String(a);
   };
+  /* Part B3: IV from the feed is shown plain; IV from the Black-Scholes fallback
+     (ivSource !== 'feed') or a known placeholder (15/14/12) is marked ESTIMATED. */
+  const IV_PLACEHOLDERS = [15, 14, 12];
+  function ivEstimated(leg) {
+    const iv = num(leg && leg.iv);
+    if (iv === null || iv <= 0) return false;
+    if (leg.ivSource && leg.ivSource !== 'feed') return true;
+    return IV_PLACEHOLDERS.indexOf(iv) >= 0;
+  }
+  function ivCell(leg) {
+    const iv = num(leg && leg.iv);
+    if (iv === null || iv <= 0) return { cls: 'unk', html: '—', title: 'IV not sent for this leg' };
+    const est = ivEstimated(leg);
+    return { cls: est ? 'iv-est' : ivCls(iv), html: iv.toFixed(1) + '%',
+      title: est ? 'ESTIMATED IV (' + (leg.ivSource && leg.ivSource !== 'feed' ? 'source ' + leg.ivSource : 'placeholder value') + ') — not read from the feed' : 'IV from the feed' };
+  }
+  /* Freshness of the chain itself: the snapshot sends `timestamp` (when the chain
+     was built). Older than 3 min (the server's CHAIN_FRESH_MS) = STALE. */
+  const CHAIN_STALE_MS = 180000;
+  function chainAge(snap, nowMs) {
+    const t = snap ? Date.parse(snap.timestamp || '') : NaN;
+    const ts = Number.isFinite(t) ? t : num(snap && snap.ts);
+    return ts === null || !Number.isFinite(ts) ? null : Math.max(0, (nowMs || Date.now()) - ts);
+  }
+  function freshState(ageMs, readFailed, marketOpen) {
+    if (readFailed) return { cls: 'stale', txt: 'STALE · read failed' };
+    if (ageMs === null) return { cls: 'stale', txt: 'chain time not sent' };
+    if (marketOpen !== false && ageMs > CHAIN_STALE_MS) return { cls: 'stale', txt: 'STALE ' + Math.round(ageMs / 60000) + 'm' };
+    return { cls: 'ok', txt: 'chain ' + Math.round(ageMs / 1000) + 's old' };
+  }
 
   // inst tabs
   document.querySelectorAll('.inst-tab').forEach(btn => {
@@ -327,7 +375,7 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
   }
 
   function heatCls(val, max, pfx) {
-    if (!val || !max) return '';
+    if (val === null || !val || !max) return '';
     const r = val / max;
     if (r > 0.8) return pfx + '5';
     if (r > 0.6) return pfx + '4';
@@ -336,11 +384,11 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
     return pfx + '1';
   }
 
-  function chgCls(v) { return v > 0 ? 'cup' : v < 0 ? 'cdn' : 'cfl'; }
-  function ivCls(v)  { v = parseFloat(v)||0; return v > 30 ? 'iv-hot' : v > 12 ? 'iv-warm' : 'iv-cool'; }
+  function chgCls(v) { return v === null ? 'unk' : v > 0 ? 'cup' : v < 0 ? 'cdn' : 'cfl'; }
+  function ivCls(v)  { return v > 30 ? 'iv-hot' : v > 12 ? 'iv-warm' : 'iv-cool'; }
 
   function oiChgPct(chg, oi) {
-    if (!oi || oi === 0) return '--';
+    if (chg === null || oi === null || oi === 0) return '—';
     const pct = (chg / oi * 100).toFixed(1);
     return (chg >= 0 ? '+' : '') + pct + '%';
   }
@@ -362,10 +410,10 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
 
     let maxCeOI = 1, maxPeOI = 1, maxCeVol = 1, maxPeVol = 1;
     strikes.forEach(s => {
-      maxCeOI  = Math.max(maxCeOI,  s.ce?.oi     || 0);
-      maxPeOI  = Math.max(maxPeOI,  s.pe?.oi     || 0);
-      maxCeVol = Math.max(maxCeVol, s.ce?.volume || 0);
-      maxPeVol = Math.max(maxPeVol, s.pe?.volume || 0);
+      maxCeOI  = Math.max(maxCeOI,  num(s.ce?.oi)     ?? 0);   // a scale only: a missing value draws no bar
+      maxPeOI  = Math.max(maxPeOI,  num(s.pe?.oi)     ?? 0);
+      maxCeVol = Math.max(maxCeVol, num(s.ce?.volume) ?? 0);
+      maxPeVol = Math.max(maxPeVol, num(s.pe?.volume) ?? 0);
     });
 
     const body = document.getElementById('chainBody');
@@ -373,46 +421,45 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
       const isATM = s.strike === atm;
       const isMP  = mp && s.strike === mp;
       const ce = s.ce || {}, pe = s.pe || {};
-      const ceOI  = ce.oi     || 0, peOI  = pe.oi     || 0;
-      const ceChg = ce.changeOI || 0, peChg = pe.changeOI || 0;
-      const ceVol = ce.volume || 0, peVol = pe.volume || 0;
-      const ceIV  = parseFloat(ce.iv) || 0;
-      const peIV  = parseFloat(pe.iv) || 0;
-      const ceLtp = parseFloat(ce.ltp) || 0;
-      const peLtp = parseFloat(pe.ltp) || 0;
+      const ceOI  = num(ce.oi), peOI  = num(pe.oi);
+      const ceChg = num(ce.changeOI), peChg = num(pe.changeOI);
+      const ceVol = num(ce.volume), peVol = num(pe.volume);
+      const ceIvC = ivCell(ce), peIvC = ivCell(pe);
+      const ceLtp = num(ce.ltp) ?? 0;   // hlCell/ltp-main print "—" for a non-positive LTP
+      const peLtp = num(pe.ltp) ?? 0;
       const isItmCe = s.itmCE, isItmPe = s.itmPE;
 
-      // OI bar width
-      const ceBar = Math.min(100, (ceOI / maxCeOI) * 100).toFixed(0);
-      const peBar = Math.min(100, (peOI / maxPeOI) * 100).toFixed(0);
+      // OI bar width (no bar for a missing OI)
+      const ceBar = ceOI === null ? null : Math.min(100, (ceOI / maxCeOI) * 100).toFixed(0);
+      const peBar = peOI === null ? null : Math.min(100, (peOI / maxPeOI) * 100).toFixed(0);
 
       return `<tr class="${isMP ? 'mp-row' : ''}">
         <td class="${isItmCe ? 'ce-itm' : 'ce'}">${fmtVol(ceVol)}</td>
         <td class="${isItmCe ? 'ce-itm' : 'ce'} ${chgCls(ceChg)}">${oiChgPct(ceChg, ceOI)}</td>
         <td class="${heatCls(ceOI, maxCeOI, 'h')} ${isItmCe ? 'ce-itm' : 'ce'}">
           ${fmtOI(ceOI)}
-          <div class="oi-bar-wrap" style="display:block;width:${Math.max(20,ceBar)}px;height:4px;background:rgba(0,230,118,.3);border-radius:2px;margin-top:2px"></div>
+          ${ceBar === null ? '' : `<div class="oi-bar-wrap" style="display:block;width:${Math.max(20,ceBar)}px;height:4px;background:rgba(0,230,118,.3);border-radius:2px;margin-top:2px"></div>`}
         </td>
         <td class="${isItmCe ? 'ce-itm' : 'ce'}">
           <div class="ltp-cell">
-            <span class="ltp-main" style="color:var(--green)">₹${ceLtp.toFixed(2)}</span>
+            <span class="ltp-main" style="color:var(--green)">${ceLtp > 0 ? '₹' + ceLtp.toFixed(2) : '—'}</span>
             ${hlCell(s.ce, ceLtp)}
           </div>
         </td>
-        <td class="${isItmCe ? 'ce-itm' : 'ce'} ${ivCls(ceIV)}">${ceIV ? ceIV.toFixed(1)+'%' : '--'}</td>
+        <td class="${isItmCe ? 'ce-itm' : 'ce'} ${ceIvC.cls}" title="${escH(ceIvC.title)}">${ceIvC.html}</td>
 
         <td class="strike ${isATM ? 'atm' : ''}">${window.agLinks ? agLinks.strike(activeInst, s.strike, null, { text: fmtN(s.strike) }) : fmtN(s.strike)}</td>
 
-        <td class="${isItmPe ? 'pe-itm' : 'pe'} ${ivCls(peIV)}">${peIV ? peIV.toFixed(1)+'%' : '--'}</td>
+        <td class="${isItmPe ? 'pe-itm' : 'pe'} ${peIvC.cls}" title="${escH(peIvC.title)}">${peIvC.html}</td>
         <td class="${isItmPe ? 'pe-itm' : 'pe'}">
           <div class="ltp-cell">
-            <span class="ltp-main" style="color:var(--red)">₹${peLtp.toFixed(2)}</span>
+            <span class="ltp-main" style="color:var(--red)">${peLtp > 0 ? '₹' + peLtp.toFixed(2) : '—'}</span>
             ${hlCell(s.pe, peLtp)}
           </div>
         </td>
         <td class="${heatCls(peOI, maxPeOI, 'p')} ${isItmPe ? 'pe-itm' : 'pe'}">
           ${fmtOI(peOI)}
-          <div style="width:${Math.max(20,peBar)}px;height:4px;background:rgba(255,68,68,.4);border-radius:2px;margin-top:2px"></div>
+          ${peBar === null ? '' : `<div style="width:${Math.max(20,peBar)}px;height:4px;background:rgba(255,68,68,.4);border-radius:2px;margin-top:2px"></div>`}
         </td>
         <td class="${isItmPe ? 'pe-itm' : 'pe'} ${chgCls(peChg)}">${oiChgPct(peChg, peOI)}</td>
         <td class="${isItmPe ? 'pe-itm' : 'pe'}">${fmtVol(peVol)}</td>
@@ -421,6 +468,36 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
 
     document.getElementById('chainTable').style.display = 'table';
     document.getElementById('loadMsg').style.display    = 'none';
+  }
+
+  const hmCatch = (tag, e, why) => (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })(tag, e, why);
+  /* Strip values. The index endpoint sends '--' for an ORB it does not have yet and
+     '0.00' for a VWAP it does not have — both print "—", never a level of 0. */
+  function stripLevel(v) { const n = num(v); return n === null || n <= 0 ? '—' : n.toLocaleString('en-IN'); }
+  /* Net ΔOI over the strikes on screen. Only legs that sent a value are summed; if
+     some did not, the label says PARTIAL (n of m). */
+  function netChange(strikes, side) {
+    let sum = 0, have = 0, total = 0;
+    (strikes || []).forEach(s => { const l = s && s[side]; if (!l) return; total++; const v = num(l.changeOI); if (v !== null) { sum += v; have++; } });
+    if (!have) return { txt: '—', val: null, partial: false };
+    return { txt: (sum >= 0 ? '+' : '-') + fmtOI(sum) + (have < total ? ' · PARTIAL ' + have + '/' + total : ''), val: sum, partial: have < total };
+  }
+  function ivSourceSummary(strikes) {
+    let est = 0, have = 0;
+    (strikes || []).forEach(s => ['ce', 'pe'].forEach(k => { const l = s && s[k]; if (!l || num(l.iv) === null || num(l.iv) <= 0) return; have++; if (ivEstimated(l)) est++; }));
+    if (!have) return { txt: '—', cls: 'unk' };
+    return est ? { txt: est + ' of ' + have + ' ESTIMATED', cls: 'iv-est-txt' } : { txt: 'feed · ' + have + ' legs', cls: '' };
+  }
+  let lastGoodAt = null;
+  function paintFresh(readFailed) {
+    const el = document.getElementById('lastUpd');
+    const age = chainAge(chainData);
+    const st = freshState(age, readFailed, sigData ? sigData.marketOpen : undefined);
+    el.className = 'last-upd ' + st.cls;
+    el.textContent = (lastGoodAt ? 'read ' + lastGoodAt + ' · ' : '') + st.txt;
+    el.title = 'Chain build time comes from the snapshot `timestamp`. STALE after 3 min, or when the last read failed (the table then shows the last good read, dimmed).';
+    const side = document.querySelector('.chain-side');
+    if (side) side.classList.toggle('is-stale', st.cls === 'stale' && !!chainData);
   }
 
   async function loadChain() {
@@ -442,69 +519,85 @@ tr.mp-row td.strike::before { content: "MP "; color: var(--orange); font-size: .
 
     try {
       // Record index H/L before deriving option H/L, LTP and analytics.
-      const rS = await fetch(`/api/${sigPath}`, { cache: 'no-store' }).catch(() => null);
-      if (rS?.ok) sigData = await rS.json();
+      const rS = await fetch(`/api/${sigPath}`, { cache: 'no-store' }).catch((e) => { hmCatch('heatmap.signal', e, 'signal chip shows —'); return null; });
+      const sigNext = rS?.ok ? await rS.json() : null;
 
       const rSnapshot = await fetch(
         `/api/options/snapshot?instrument=${inst}`,
         { cache: 'no-store' }
-      ).catch(() => null);
-      chainData = rSnapshot?.ok ? await rSnapshot.json() : null;
-      pcrData = chainData?.pcr || null;
-      mpData = chainData?.maxPain || null;
+      ).catch((e) => { hmCatch('heatmap.snapshot', e, 'last table kept, marked STALE'); return null; });
+      const snap = rSnapshot?.ok ? await rSnapshot.json() : null;
+      if (inst !== activeInst) return;            // the user switched index while this was in flight
 
-      if (!chainData?.strikes?.length) {
-        document.getElementById('loadMsg').textContent = '⚠ No data — Market closed or API error';
+      if (!snap?.strikes?.length) {
+        // Keep the last good table (dimmed, STALE) instead of wiping it.
+        if (chainData && chainData.instrument === inst) { paintFresh(true); return; }
+        chainData = null;
+        document.getElementById('chainTable').style.display = 'none';
+        document.getElementById('loadMsg').style.display = 'block';
+        document.getElementById('loadMsg').textContent = rSnapshot && !rSnapshot.ok
+          ? '⚠ Chain read failed (HTTP ' + rSnapshot.status + ')'
+          : '⚠ No data — market closed or the chain read failed';
+        paintFresh(true);
         return;
       }
+      sigData = sigNext;
+      chainData = snap;
+      pcrData = chainData?.pcr || null;
+      mpData = chainData?.maxPain || null;
+      lastGoodAt = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false });
 
       // Top bar
-      const spot = parseFloat(chainData.spotPrice || sigData?.price || 0);
-      document.getElementById('tbSpot').textContent = spot ? '₹' + fmtN(spot.toFixed(0)) : '--';
-      document.getElementById('tbAtm').textContent  = chainData.atmStrike ? fmtN(chainData.atmStrike) : '--';
+      const spot = num(chainData.spotPrice) ?? num(sigData?.price);
+      document.getElementById('tbSpot').textContent = spot ? '₹' + fmtN(Math.round(spot)) : '—';
+      document.getElementById('tbAtm').textContent  = chainData.atmStrike ? fmtN(chainData.atmStrike) : '—';
 
       const sig = sigData?.signal || 'WAIT';
-      const conf = sigData?.confidence || 0;
+      const conf = (sigData && sigData.confidence != null && isFinite(sigData.confidence)) ? sigData.confidence : null;   // T111: unknown is "—", not 0 %
       document.getElementById('tbSignal').innerHTML =
+        !sigData ? '<span class="signal-pill sig-wait" title="signal read failed">—</span>' :
         sig === 'CALL' ? '<span class="signal-pill sig-call">CALL ▲</span>' :
         sig === 'PUT'  ? '<span class="signal-pill sig-put">PUT ▼</span>'  :
                          '<span class="signal-pill sig-wait">WAIT</span>';
-      document.getElementById('tbConf').textContent = conf + '%';
+      document.getElementById('tbConf').textContent = conf == null ? '—' : conf + '%';
 
       // Strip
-      const pcr = parseFloat(pcrData?.pcrOI || 0);
-      const mp  = mpData?.maxPain || 0;
+      const pcr = num(pcrData?.pcrOI);
+      const mp  = num(mpData?.maxPain);
 
-      document.getElementById('sTotCeOI').textContent = pcrData?.totalCallOI ? fmtOI(pcrData.totalCallOI) : '--';
-      document.getElementById('sTotPeOI').textContent = pcrData?.totalPutOI  ? fmtOI(pcrData.totalPutOI)  : '--';
+      document.getElementById('sTotCeOI').textContent = num(pcrData?.totalCallOI) ? fmtOI(pcrData.totalCallOI) : '—';
+      document.getElementById('sTotPeOI').textContent = num(pcrData?.totalPutOI)  ? fmtOI(pcrData.totalPutOI)  : '—';
 
       const pcrEl = document.getElementById('sPcr');
-      pcrEl.textContent = pcr ? pcr.toFixed(2) : '--';
-      pcrEl.style.color = pcr > 1.2 ? 'var(--green)' : pcr < 0.8 ? 'var(--red)' : 'var(--yellow)';
+      pcrEl.textContent = pcr ? pcr.toFixed(2) : '—';
+      pcrEl.style.color = !pcr ? 'var(--muted)' : pcr > 1.2 ? 'var(--green)' : pcr < 0.8 ? 'var(--red)' : 'var(--yellow)';
 
-      document.getElementById('sMaxPain').textContent = mp ? '₹' + fmtN(mp) : '--';
-      document.getElementById('sOrbH').textContent    = sigData?.orbHigh || '--';
-      document.getElementById('sOrbL').textContent    = sigData?.orbLow  || '--';
-      document.getElementById('sVwap').textContent    = sigData?.vwap    || '--';
+      document.getElementById('sMaxPain').textContent = mp ? '₹' + fmtN(mp) : '—';
+      document.getElementById('sOrbH').textContent    = stripLevel(sigData?.orbHigh);
+      document.getElementById('sOrbL').textContent    = stripLevel(sigData?.orbLow);
+      document.getElementById('sVwap').textContent    = stripLevel(sigData?.vwap);
 
-      // Net OI change
+      // Net OI change (only legs that sent a value; PARTIAL when some did not)
       const strikes = chainData.strikes || [];
-      let netCeChg = 0, netPeChg = 0;
-      strikes.forEach(s => { netCeChg += s.ce?.changeOI || 0; netPeChg += s.pe?.changeOI || 0; });
+      const nc = netChange(strikes, 'ce'), np = netChange(strikes, 'pe');
       const cChgEl = document.getElementById('sCeChg');
       const pChgEl = document.getElementById('sPeChg');
-      cChgEl.textContent = (netCeChg >= 0 ? '+' : '') + fmtOI(netCeChg);
-      cChgEl.style.color = netCeChg >= 0 ? 'var(--green)' : 'var(--red)';
-      pChgEl.textContent = (netPeChg >= 0 ? '+' : '') + fmtOI(netPeChg);
-      pChgEl.style.color = netPeChg >= 0 ? 'var(--green)' : 'var(--red)';
+      cChgEl.textContent = nc.txt;
+      cChgEl.style.color = nc.val === null ? 'var(--muted)' : nc.val >= 0 ? 'var(--green)' : 'var(--red)';
+      pChgEl.textContent = np.txt;
+      pChgEl.style.color = np.val === null ? 'var(--muted)' : np.val >= 0 ? 'var(--green)' : 'var(--red)';
+      const ivs = ivSourceSummary(strikes);
+      const ivEl = document.getElementById('sIvSrc');
+      ivEl.textContent = ivs.txt;
+      ivEl.style.color = ivs.cls === 'iv-est-txt' ? 'var(--warn-text, var(--amber))' : ivs.cls === 'unk' ? 'var(--muted)' : 'var(--text)';
 
-      document.getElementById('lastUpd').textContent =
-        new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false });
-
+      paintFresh(false);
       renderChain();
 
     } catch(e) {
-      document.getElementById('loadMsg').textContent = '❌ Error: ' + e.message;
+      hmCatch('heatmap.load', e, 'loadMsg / STALE badge says so');
+      if (chainData) paintFresh(true);
+      else document.getElementById('loadMsg').textContent = '❌ Error: ' + e.message;
     } finally {
       btn.textContent = '⟳ Refresh';
       loadChainBusy = false;

@@ -123,7 +123,7 @@ console.log('ui-results-watch (T27: size-only rows, reported rows INFO_ONLY, nul
   ok(/<b>Not a trade signal\.<\/b> Classification is the backend/.test(js), 'page-level note on the Reported tab: the classification is not a trade signal');
   ok(/id="bStatus"/.test(page) && /function boardStatus\(b\)/.test(js) && /add\('window <b class="num">'/.test(js), 'the window note is kept (boardStatus "window from → to")');
   ok(/id="vBoard" data-view="board"/.test(page) && /id="vWatch" data-view="watch"/.test(page), 'Board / Watch & filings views kept');
-  ok((page.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1 && /js\/fit\.js/.test(page), 'one fit region, fit.js loaded (one screen, no page scroll)');
+  ok((page.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1 && /js\/fit\.js/.test(page), 'one data-fit marker, fit.js loaded (owner rule 2026-10-12: full-page scroll, no inner scroll)');
   ok(/\.rtab\{ flex:1 1 40%; min-height:44px; \}/.test(page), '390 px: tabs are 44 px touch targets');
 }
 

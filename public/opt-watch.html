@@ -18,10 +18,12 @@
     input,select,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
     button{cursor:pointer;font-weight:700}
     .note{font-size:.8rem;color:var(--warn-text)} .uit-empty{color:var(--muted)}
-    /* 11-10 (docs/233): the table region is bounded by /js/fit.js (data-fit) and is the virtual list's scroller;
-       fit.js sets overflow-x:hidden inline — the !important keeps the 18 columns scrollable sideways */
-    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel))}
-    .tw[data-fit]{overflow:auto !important}
+    /* Owner rule 2026-10-12 (docs/233 "full-page scroll"): the table box no longer scrolls inside itself. It is as
+       tall as all ~3,000 rows (the virtual list keeps only the rows near the screen in the DOM — ui-table.js reads
+       the WINDOW scroll through band()) and the PAGE scrolls. The 18 columns are wider than a laptop screen, so the
+       box scrolls SIDEWAYS only; /js/fit.js keeps the header under the fixed top bar while the table passes under it,
+       and shows one sideways bar pinned at the foot of the window (the box's own bar sits 120,000 px down). */
+    .tw{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel))}
     /* T68: the rows are drawn by UIKit.table's data-source virtual mode (/js/ui-table.js); its toolbar sits in .bar */
     .bar .uit-bar{margin-left:auto} #psort{display:none}
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
@@ -50,8 +52,8 @@
     @media(max-width:600px){ main{padding:10px 12px 6px} .top .sub{font-size:.74rem} .bar{margin:6px 0;flex-wrap:wrap;gap:6px} #q{width:auto !important;flex:1 1 120px;min-width:0} #foot{font-size:.72rem}
       #psort{display:inline-block;flex:1 1 90px;min-width:0;min-height:44px;width:0} .bar .uit-bar{margin-left:0;flex-wrap:nowrap;gap:4px} .bar .uit-b{padding:0 7px}
       #note{order:9;flex:1 1 100%;font-size:.72rem;line-height:1.2} #note:empty{display:none}
-      /* fit.js may bound <main> instead of the table box on a phone (T31 climb): the search / sort bar then stays pinned while the cards scroll */
-      .bar{position:sticky;top:-10px;z-index:4;background:var(--bg-wash,var(--panel));padding:6px 0 4px;box-shadow:0 -12px 0 var(--bg-wash,var(--panel))} }
+      /* 2026-10-12: the page scrolls (full-page rule), so the search / sort bar pins just under the fixed top bar while the cards scroll */
+      .bar{position:sticky;top:var(--workspace-offset, var(--uik-top-h, 0px));z-index:4;background:var(--bg-wash,var(--panel));padding:6px 0 4px;box-shadow:0 -12px 0 var(--bg-wash,var(--panel))} }
   </style>
 </head>
 <body  data-workspace="options">
@@ -101,6 +103,13 @@
   let ORDER = new Int32Array(0), FLASH = null, seq = 0, viewSeq = 0, T = null;          // T = the UIKit.table instance (data-source virtual mode)
   const OVER = 15;                                                                    // rows drawn above / below the visible window (helper overscan)
   const tw = document.querySelector('.tw'), table = $('owt');
+  /* 2026-10-12 full-page rule: the PAGE is the scroller. A new tab starts at the table's first row — only if the
+     reader has scrolled past it (was tw.scrollTop = 0 when the box scrolled inside itself). */
+  function toTableTop() {
+    const off = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--workspace-offset')) || 0;
+    const top = tw.getBoundingClientRect().top + window.scrollY - off - 8;
+    if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
+  }
   const inr = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const big = (v) => { if (v == null) return '—'; const a = Math.abs(v); return a >= 1e7 ? (v / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (v / 1e5).toFixed(2) + ' L' : Number(v).toLocaleString('en-IN'); };
   /* 09-10: time of the row's last price, IST — hh:mm:ss today, dd-mm hh:mm on an older day */
@@ -163,7 +172,7 @@
     if ($('tabs').dataset.sig === sig) return;                                               // same tabs: keep the DOM (and its scroll)
     $('tabs').dataset.sig = sig;
     $('tabs').innerHTML = all.map(([k, t]) => `<div class="tab ${k === TAB ? 'on' : ''}" data-k="${esc(k)}">${esc(t)}</div>`).join('');
-    [...$('tabs').children].forEach((d) => d.onclick = () => { TAB = d.dataset.k; ls.set('ow_tab', TAB); tw.scrollTop = 0; tabs(DATA ? DATA.lists || [] : []); load(); });
+    [...$('tabs').children].forEach((d) => d.onclick = () => { TAB = d.dataset.k; ls.set('ow_tab', TAB); toTableTop(); tabs(DATA ? DATA.lists || [] : []); load(); });
   }
 
   /* one row → 18 [class, html] cells (the old draw() markup, unchanged) */

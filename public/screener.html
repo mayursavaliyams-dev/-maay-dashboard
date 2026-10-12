@@ -28,12 +28,16 @@
      measured 30px of scroll on every viewport — the page was exactly one ticker
      too tall. Read the variable rather than hard-coding 30: the strip's height
      is ticker.js's to change. */
+  /* 2026-10-12 owner full-page rule: no longer pinned to one screen (was height:calc(100vh - ticker - top bar)) —
+     at least one screen tall, growing with the results. */
   .wrap{padding:14px 18px 0;display:flex;flex-direction:column;
-        height:calc(100vh - var(--agtk-h, 0px) - var(--uik-top-h, 0px));box-sizing:border-box;}
+        min-height:calc(100vh - var(--agtk-h, 0px) - var(--uik-top-h, 0px));box-sizing:border-box;}
   h1{font-size:15px;font-weight:800;letter-spacing:.4px;margin:0 0 2px;}
   .sub{font-size:11px;color:var(--muted-2);margin-bottom:10px;}
   .bar{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
-  textarea{flex:1;min-height:52px;max-height:52px;background:var(--panel);border:1px solid var(--line-3);border-radius:8px;
+  /* 2026-10-12 owner full-page rule: the query box grows with the query (field-sizing:content) instead of
+     scrolling inside a fixed 52 px box — a long query is read whole (was max-height:52px). */
+  textarea{flex:1;min-height:52px;field-sizing:content;background:var(--panel);border:1px solid var(--line-3);border-radius:8px;
     color:var(--text-2);font:12px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;padding:8px 10px;resize:none;}
   textarea:focus{outline:none;border-color:var(--blue);}
   button{background:var(--sc-btn);border:1px solid var(--sc-edge);color:var(--text-soft);border-radius:8px;padding:8px 14px;
@@ -54,7 +58,9 @@
   .note b{color:var(--text-soft);}
   .err{background:var(--sc-err-bg);border:1px solid var(--sc-err-edge);color:var(--sc-err-fg);border-radius:8px;padding:8px 10px;
     font-size:12px;margin-bottom:8px;white-space:pre-wrap;}
-  .region{flex:1;min-height:0;overflow:auto;border:1px solid var(--sc-region-edge);border-radius:8px;background:var(--sc-region);}
+  /* Owner rule 2026-10-12 (docs/233 "full-page scroll"): the results show at full length, the page scrolls and the
+     header sticks under the fixed top bar; a phone may scroll the wide table sideways only. */
+  .region{flex:none;min-height:0;overflow-x:auto;overflow-y:hidden;border:1px solid var(--sc-region-edge);border-radius:8px;background:var(--sc-region);}
   table{width:100%;border-collapse:collapse;font-size:12px;}
   th{position:sticky;top:0;background:var(--sc-raised);text-align:right;padding:7px 10px;font-size:10px;
     letter-spacing:.5px;text-transform:uppercase;color:var(--sc-th);border-bottom:1px solid var(--line-3);white-space:nowrap;}

@@ -176,7 +176,7 @@
       const base = (d.scenarios || []).find(s => s.brokeragePerOrder === 20);
       if (base) {
         $('net').textContent = nOr(base.netPerTrade);
-        $('gross').textContent = '+' + nOr(base.grossPerTrade);
+        $('gross').textContent = (Number(base.grossPerTrade) > 0 ? '+' : '') + nOr(base.grossPerTrade);   // T111: the sign was hard-coded ("+-x", "+—")
         $('cost').textContent = nOr(base.costPerTrade);
         $('n').textContent = nOr(base.n).toLocaleString();
       }

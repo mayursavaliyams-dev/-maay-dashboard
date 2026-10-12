@@ -84,9 +84,13 @@
     .chain td.k{text-align:center;font-weight:900;background:var(--panel2)}
     .chain tr.atm td{background:color-mix(in srgb, var(--blue) 12%, transparent)}
     .chain th{cursor:default}
-    /* table + news side by side inside the ONE fit region; each pane scrolls itself */
-    .split[data-fit]{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:10px;overflow:hidden !important}
-    .split > .card{max-height:inherit;overflow:auto;min-height:0}
+    /* table + news side by side. Owner rule 2026-10-12 (docs/233 "full-page scroll"): neither pane scrolls inside
+       itself any more — both show at full length, the page scrolls, and the table header and the news heading stick
+       under the fixed top bar. */
+    .split[data-fit]{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:10px;overflow:visible;align-items:start}
+    .split > .card{overflow:visible;min-height:0}
+    .split > .tablewrap{overflow-x:auto;overflow-y:hidden}   /* the table is wider than a laptop: sideways only — /js/fit.js keeps its header under the top bar */
+    .nhd{top:var(--workspace-offset, var(--uik-top-h, 0px))}
     .split.nonews{grid-template-columns:minmax(0,1fr)}
     .split.nonews .newsp{display:none}
     @media(max-width:1100px){

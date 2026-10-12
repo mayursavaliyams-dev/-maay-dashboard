@@ -62,7 +62,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .rsw .rs.mu{color:var(--muted)}
 .rs-d summary{cursor:pointer;color:var(--muted);font-size:11px}
 .rs-d summary:focus-visible{outline:2px solid var(--info);outline-offset:1px}
-.rs-l{list-style:none;margin:2px 0 0;padding:0;max-height:76px;overflow:auto;color:var(--muted);font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.rs-l{list-style:none;margin:2px 0 0;padding:0;color:var(--muted);/* 2026-10-12 full-page rule: whole list, no inner scroll (was max-height 76px) */font-family:var(--font-num);font-variant-numeric:tabular-nums}
 .rs-l li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meter{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;display:flex}
 .meter i{display:block;height:100%}
@@ -364,21 +364,34 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       .catch(function (e) { if (window.agCatch) window.agCatch('home.restart', e, e && e.code === 404 ? 'boot-reasons not mounted until S1 restarts; the card says so' : undefined); $('restart').innerHTML = R.html({ ok: false, error: (e && e.message) || String(e) }, Date.now(), 5); });
   }
 
+  /* T111: today's total across the two books it covers. A book that is null (failed
+     or capped) was added as 0 — `(spToday || 0) + (riskToday || 0)` — and the
+     total looked whole. Now the total names the missing book and says PARTIAL. */
+  function todayTotal(spToday, riskToday, spMissing) {
+    var miss = [];
+    if (spToday == null) miss.push('signal paper');
+    if (riskToday == null) miss.push('directional engines');
+    if (spMissing) miss.push(spMissing + ' signal-paper trade(s) with no P&L');
+    if (spToday == null && riskToday == null) return { total: null, partial: true, miss: miss };
+    return { total: (spToday == null ? 0 : spToday) + (riskToday == null ? 0 : riskToday), partial: miss.length > 0, miss: miss };
+  }
+  window.__homeTodayTotal = todayTotal;
   /* ── Paper P&L today + Risk (one /api/risk read) ── */
   function loadPaperRisk() {
     return Promise.all([getJ('/api/signal-paper/status').catch(function (e) { return { err: e }; }), getJ('/api/risk').catch(function (e) { return { err: e }; })]).then(function (a) {
       var sp = a[0], rk = a[1], today = istDay();
       $('bPaper').innerHTML = K.badge('paper');
       var h = '<div class="kv">';
-      var spToday = null, spN = null, spW = 0;
+      var spToday = null, spN = null, spW = 0, spMissing = 0;
       if (!sp.err && sp.ok) {
         var closedToday = (sp.recent || []).filter(function (t) { return t.closedAt && istDay(t.closedAt) === today; });
-        spN = closedToday.length; spToday = closedToday.reduce(function (s, t) { return s + (Number(t.pnl) || 0); }, 0); spW = closedToday.filter(function (t) { return t.won; }).length;
+        /* T111: a trade with no pnl was `Number(t.pnl) || 0` — counted as ₹0. Now it is counted as missing. */
+        spN = closedToday.length; spToday = closedToday.reduce(function (s, t) { var v = t.pnl == null || t.pnl === '' ? NaN : Number(t.pnl); if (!isFinite(v)) { spMissing++; return s; } return s + v; }, 0); spW = closedToday.filter(function (t) { return t.won; }).length;
         if ((sp.recent || []).length >= 20 && spN === (sp.recent || []).length) spToday = null;   // the list is capped: today's total may be cut off
       }
       var riskToday = !rk.err && rk.totalTodayPnl != null ? Number(rk.totalTodayPnl) : null;
-      var total = spToday == null && riskToday == null ? null : (spToday || 0) + (riskToday || 0);
-      h += '<span class="l">Today</span><span class="v big ' + cls(total) + '">' + F.rs(total) + '</span><span class="mu">' + (spN != null ? 'n=' + (spN + (rk.sensexTradesToday || 0) + (rk.niftyTradesToday || 0)) : '') + '</span>';
+      var TT = todayTotal(spToday, riskToday, spMissing), total = TT.total;
+      h += '<span class="l">Today' + (TT.partial ? ' <b class="pill warn" title="' + esc('not counted: ' + TT.miss.join(', ')) + '">PARTIAL</b>' : '') + '</span><span class="v big ' + cls(total) + '">' + F.rs(total) + '</span><span class="mu">' + (TT.partial ? 'missing: ' + esc(TT.miss.join(', ')) + ' · ' : '') + (spN != null ? 'n=' + (spN + (rk.sensexTradesToday || 0) + (rk.niftyTradesToday || 0)) : '') + '</span>';
       h += '<span class="l">Signal paper (closed today)</span><span class="v ' + cls(spToday) + '">' + (sp.err ? '<span title="' + esc(sp.err.message) + '">—</span>' : F.rs(spToday)) + '</span><span class="mu">' + (spN != null ? spN + ' trade(s), ' + spW + ' won' : '') + '</span>';
       h += '<span class="l">Directional engines</span><span class="v ' + cls(riskToday) + '">' + (rk.err ? '—' : F.rs(riskToday)) + '</span><span class="mu">' + (rk.err ? '' : F.num((rk.sensexTradesToday || 0) + (rk.niftyTradesToday || 0)) + ' trade(s)') + '</span>';
       if (!sp.err && sp.allTime) h += '<span class="l">Signal paper, all time</span><span class="v">' + F.rs(sp.allTime.netPnl) + '</span><span class="mu">' + K.statsChip({ n: sp.allTime.trades, win: sp.allTime.winRate }) + '</span>';

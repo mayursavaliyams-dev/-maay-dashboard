@@ -256,7 +256,26 @@ const AGENT_ORDER = ['news','impact','signal','risk','executor','analyst'];
 const ST_CLASS = s => s==='GO'||s==='ACTIVE' ? 'active' : s==='IN TRADE' ? 'trade' : '';
 function pillClass(t){ return t.startsWith('M&A')?'p-ma':t.startsWith('ORDER')?'p-ord':t.startsWith('REG')?'p-reg':t.startsWith('CAP')?'p-cap':'p-res'; }
 const fmtT = iso => iso ? new Date(iso).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) : '—';
-const inr = v => (v<0?'-':'+') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+/* T111: null/undefined/NaN printed "+₹0"/"+₹NaN"; every `x||0` on money is gone below. Unknown = "₹—". */
+const knownN = v => v != null && v !== '' && Number.isFinite(Number(v));
+const inr = v => !knownN(v) ? '₹—' : (v<0?'-':'+') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+/* T111: open-position P&L only from real numbers — a null lastCost used to book the whole credit as profit. */
+function condorUpnl(t) {
+  const ok = ['credit','lastCost','qty','lot'].every(k => knownN(t[k])) && Number(t.qty) > 0 && Number(t.lot) > 0;
+  return ok ? (t.credit - t.lastCost) * t.qty * t.lot : null;
+}
+function buyUpnl(t) {
+  const ok = knownN(t.last) && Number(t.last) > 0 && knownN(t.entry) && Number(t.entry) > 0 && Number(t.qty) > 0 && Number(t.lot) > 0;
+  return ok ? (t.last - t.entry) * t.qty * t.lot : null;
+}
+const agCatch = window.agCatch || (function () {
+  const f = function (tag, e, why) {
+    const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+    r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+    if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+  };
+  f.counts = {}; window.agCatch = f; return f;
+})();
 const clampPct = v => Math.max(0, Math.min(100, v));
 
 // plain-language reason: the FIRST failing check of a gate
@@ -283,8 +302,9 @@ function blocker(g) {
 
 async function load() {
   let d;
-  try { d = await (await fetch(`${API}/api/agents`, {cache:'no-store'})).json(); } catch(e){ return; }
-  if (!d.ok) return;
+  try { d = await (await fetch(`${API}/api/agents`, {cache:'no-store'})).json(); }
+  catch(e){ agCatch('agents.load', e, 'day P&L marked stale'); const s = document.getElementById('stDayS'); if (s) s.textContent = '⚠ /api/agents failed — numbers are from the last good read'; return; }
+  if (!d.ok) { const s = document.getElementById('stDayS'); if (s) s.textContent = '⚠ /api/agents answered not-ok — numbers are stale'; return; }
   // sync the instrument set with whatever the engine runs (NIFTY/SENSEX/BANKNIFTY)
   const sigKeys = Object.keys(d.agents?.signal?.output || {}).filter(k => k === k.toUpperCase() && k.length >= 4);
   if (sigKeys.length) INSTS = sigKeys;
@@ -296,14 +316,14 @@ async function load() {
 
   // ── hero stats ──
   const at = d.allTime || {}, dirS = at.directional || {}, conS = at.condor || {};
-  const day = d.dayPnl || 0;
+  const day = knownN(d.dayPnl) ? Number(d.dayPnl) : null;
   const stDay = document.getElementById('stDay');
-  stDay.textContent = inr(day); stDay.className = 'v ' + (day>=0?'up':'dn');
+  stDay.textContent = inr(day); stDay.className = 'v ' + (day==null?'':day>=0?'up':'dn');
   document.getElementById('stDayS').textContent = `${(d.closedToday||[]).length} closed today`;
   const stNet = document.getElementById('stNet');
-  stNet.textContent = inr(at.netPnl||0); stNet.className = 'v ' + ((at.netPnl||0)>=0?'up':'dn');
+  stNet.textContent = inr(at.netPnl); stNet.className = 'v ' + (!knownN(at.netPnl)?'':at.netPnl>=0?'up':'dn');
   const lo = at.leftOut || {};
-  document.getElementById('stNetS').textContent = `${at.trades||0} real trades all-time` + (lo.trades ? ` · ${lo.trades} fake rows left out (${inr(lo.netPnl||0)}) · raw ${inr((at.raw||{}).netPnl||0)}` : '');
+  document.getElementById('stNetS').textContent = `${at.trades ?? '—'} real trades all-time` + (lo.trades ? ` · ${lo.trades} fake rows left out (${inr(lo.netPnl)}) · raw ${inr((at.raw||{}).netPnl)}` : '');
   document.getElementById('stNetS').title = lo.why || '';
   document.getElementById('stWin').textContent = at.winRate!=null ? at.winRate+'%' : '—';
   document.getElementById('stWinS').textContent = `buy ${dirS.trades||0} · condor ${conS.trades||0}`;
@@ -326,23 +346,23 @@ async function load() {
   const cfg = d.config || {};
   const cards = [];
   for (const t of d.condors || []) {
-    const upnl = (t.credit - t.lastCost) * t.qty * t.lot;
-    const captured = t.credit > 0 ? (t.credit - t.lastCost) / t.credit * 100 : 0;
-    const prog = clampPct(captured / (cfg.sellTpPct || 50) * 100);
+    const upnl = condorUpnl(t);
+    const captured = upnl != null && t.credit > 0 ? (t.credit - t.lastCost) / t.credit * 100 : null;
+    const prog = captured == null ? 0 : clampPct(captured / (cfg.sellTpPct || 50) * 100);
     cards.push(`<div class="pos">
-      <div class="r1"><span class="nm">🦅 ${t.inst} Iron Condor</span><span class="pnl ${upnl>=0?'up':'dn'}">${inr(upnl)}</span></div>
-      <div class="meta">shorts ${t.legs?.shortPE?.strike}/${t.legs?.shortCE?.strike} · wings ${t.legs?.wingPE?.strike}/${t.legs?.wingCE?.strike} · credit ₹${t.credit} → cost ₹${t.lastCost} · IVP@entry ${t.ivpAtEntry??'—'}</div>
+      <div class="r1"><span class="nm">🦅 ${t.inst} Iron Condor</span><span class="pnl ${upnl==null?'':upnl>=0?'up':'dn'}" ${upnl==null?'title="credit, current cost, qty or lot missing — not computed"':''}>${inr(upnl)}</span></div>
+      <div class="meta">shorts ${t.legs?.shortPE?.strike}/${t.legs?.shortCE?.strike} · wings ${t.legs?.wingPE?.strike}/${t.legs?.wingCE?.strike} · credit ₹${t.credit ?? '—'}/unit → cost ₹${t.lastCost ?? '—'}/unit · IVP@entry ${t.ivpAtEntry??'—'}</div>
       <div class="bar"><i style="width:${prog}%"></i></div>
-      <div class="bar-lbl"><span>${captured.toFixed(0)}% credit captured</span><span>target ${cfg.sellTpPct||50}% → auto book</span></div>
+      <div class="bar-lbl"><span>${captured==null?'—':captured.toFixed(0)+'%'} credit captured</span><span>target ${cfg.sellTpPct||50}% → auto book</span></div>
     </div>`);
   }
   for (const t of d.open || []) {
-    const upnl = (t.last - t.entry) * t.qty * t.lot;
-    const chg = (t.last - t.entry) / t.entry * 100;
-    const prog = clampPct(chg / (cfg.tpPct || 40) * 100);
+    const upnl = buyUpnl(t);
+    const chg = knownN(t.last) && t.last > 0 && t.entry > 0 ? (t.last - t.entry) / t.entry * 100 : null;
+    const prog = chg == null ? 0 : clampPct(chg / (cfg.tpPct || 40) * 100);
     cards.push(`<div class="pos">
-      <div class="r1"><span class="nm">🎯 ${t.inst} ${t.strike} ${t.side}</span><span class="pnl ${upnl>=0?'up':'dn'}">${inr(upnl)}</span></div>
-      <div class="meta">entry ₹${t.entry} → now ₹${t.last} (${chg>=0?'+':''}${chg.toFixed(1)}%) · prob ${t.probability}%${t.newsAligned?' · news✓':''}</div>
+      <div class="r1"><span class="nm">🎯 ${t.inst} ${t.strike} ${t.side}</span><span class="pnl ${upnl==null?'':upnl>=0?'up':'dn'}">${inr(upnl)}</span></div>
+      <div class="meta">entry ₹${t.entry ?? '—'}/unit → now ₹${t.last ?? '—'}/unit (${chg==null?'—':(chg>=0?'+':'')+chg.toFixed(1)+'%'}) · prob ${t.probability}%${t.newsAligned?' · news✓':''}</div>
       <div class="bar"><i style="width:${prog}%"></i></div>
       <div class="bar-lbl"><span>SL -${cfg.slPct||20}%</span><span>target +${cfg.tpPct||40}% → auto book</span></div>
     </div>`);
@@ -365,7 +385,7 @@ async function load() {
   document.getElementById('tbToday').innerHTML = closed.length ? closed.join('')
     : '<tr><td colspan="5" class="empty">no closed trades yet today</td></tr>';
   document.getElementById('allTime').textContent =
-    at.trades ? `— all-time: ${at.trades} real trades · ${at.winRate??'—'}% win · net ${inr(at.netPnl||0)} (buy ${inr(dirS.netPnl||0)} · condor ${inr(conS.netPnl||0)})${(at.leftOut||{}).trades ? ` · left out ${at.leftOut.trades} rows (${inr(at.leftOut.netPnl||0)}): ${at.leftOut.why}` : ''}` : '— all-time: no trades yet';
+    at.trades ? `— all-time: ${at.trades} real trades · ${at.winRate??'—'}% win · net ${inr(at.netPnl)} (buy ${inr(dirS.netPnl)} · condor ${inr(conS.netPnl)})${(at.leftOut||{}).trades ? ` · left out ${at.leftOut.trades} rows (${inr(at.leftOut.netPnl)}): ${at.leftOut.why}` : ''}` : '— all-time: no trades yet';
 
   // ── engine room: pipeline cards ──
   document.getElementById('pipeline').innerHTML = AGENT_ORDER.map(k => {
@@ -375,7 +395,7 @@ async function load() {
     if (k==='impact') { const o=a.output||{}; const b=o.indexBias||{}; body = `${o.withStocks??0} events hit stocks · bias ${INSTS.map(x=>x[0]+' '+(b[x]??0)).join(' / ')}`; }
     if (k==='signal') { const o=a.output||{}; body = INSTS.map(x=>{const s=o[x]||{};return `${x} <b>${s.decision||'—'}</b> ${s.probability!=null?s.probability+'%':''}`;}).join(' · '); }
     if (k==='risk') { const o=a.output||{}; body = INSTS.map(x=>{const g=o[x]||{};const s=(o.sell||{})[x]||{};return `${x}: buy ${g.go?'<b class="up">GO</b>':'NO'} · condor ${s.go?'<b class="up">GO</b>':'NO'}`;}).join('<br>'); }
-    if (k==='executor') { const o=a.output||{}; body = `${(o.open||[]).length+(o.condors||[]).length} open · ${(o.closedToday||[]).length} closed · day ${inr(o.dayPnl||0)}`; }
+    if (k==='executor') { const o=a.output||{}; body = `${(o.open||[]).length+(o.condors||[]).length} open · ${(o.closedToday||[]).length} closed · day ${inr(o.dayPnl)}`; }
     if (k==='analyst') { const o=a.output; body = o ? `last: <b>${window.agLinks ? agLinks.stock(o.symbol) : o.symbol}</b> ₹${o.price} → <b class="${o.direction==='UP'?'up':o.direction==='DOWN'?'dn':'flat'}">${o.direction} ${o.probability}%</b>` : 'ask any stock above ↑'; }
     return `<div class="agent">
       <div class="hdr"><span class="emoji">${a.emoji}</span><span class="nm">${a.name}</span><span class="st ${ST_CLASS(a.state)}">${a.state}</span></div>

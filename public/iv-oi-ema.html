@@ -63,7 +63,7 @@
     @media (max-width:900px){ .rv-grid{grid-template-columns:minmax(0,1fr)} }
     .rv-dims{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:4px}
     .rv-dims button{border:1px solid var(--line);border-radius:6px}
-    .rv-bd-t{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+    .rv-bd-t{overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px}   /* 2026-10-12 full-page rule: every breakdown row shows (was max-height 300px + inner scroll) */
     .rv-t{border-collapse:collapse;width:100%;font-size:.72rem;font-variant-numeric:tabular-nums}
     .rv-t th{position:sticky;top:0;background:var(--panel2);text-align:right;padding:4px 6px;white-space:nowrap;font-weight:800}
     .rv-t td{padding:3px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(148,163,184,.08)}
@@ -76,6 +76,30 @@
     .rv-bw-g{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
     .rv-warn{color:var(--amber);font-weight:800}
     .rv-defs{font-size:.68rem}
+    /* T107 LEARNING tab (public/js/learning-panel.js): red only for a backend gap over the limit — set by the script */
+    .ln{padding:8px;display:flex;flex-direction:column;gap:8px;font-size:.76rem}
+    .ln[hidden]{display:none}
+    .ln-hd{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+    .ln-fix{font-weight:900;color:var(--amber);border:1px solid currentColor;border-radius:5px;padding:0 5px}
+    .ln h4{margin:0 0 4px;font-size:.78rem;font-weight:900}
+    .ln h4 .mut{font-weight:600;font-size:.7rem}
+    .ln-tw{overflow:auto;border:1px solid var(--line);border-radius:8px;max-width:100%}
+    .ln-t{border-collapse:collapse;width:100%;font-size:.72rem;font-variant-numeric:tabular-nums}
+    .ln-t th{background:var(--panel2);text-align:right;padding:4px 6px;white-space:nowrap;font-weight:800}
+    .ln-t td{padding:3px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(148,163,184,.08)}
+    .ln-t .l{text-align:left}
+    .ln-red{color:var(--red);font-weight:900}
+    .ln-inv{background:var(--red-dim);color:var(--red);border:1px solid var(--red-line);border-radius:5px;padding:0 6px;font-weight:900}
+    .ln-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+    .ln-card{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2);min-width:0}
+    .ln-ch{display:flex;justify-content:space-between;gap:6px}
+    .ln-bar{height:6px;background:var(--panel);border-radius:3px;overflow:hidden;margin:4px 0}
+    .ln-bar i{display:block;height:100%;background:var(--amber)} .ln-bar i.done{background:var(--green)}
+    .ln-gate{color:var(--muted);font-weight:700}
+    .ln-props{margin:2px 0 0 16px;padding:0} .ln-props li{margin:2px 0;overflow-wrap:anywhere}
+    .ln-plabel{color:var(--amber);font-weight:800}
+    .ln-unavail{color:var(--amber);font-weight:900}
+    .ln-why{overflow-wrap:anywhere;font-size:.7rem}
   </style>
 </head>
 <body class="ag-app" data-workspace="options">
@@ -92,6 +116,7 @@
     <button data-t="lottery">LOTTERY</button>
     <button data-t="alerts">ALERTS</button>
     <button data-t="settings">SETTINGS</button>
+    <button data-t="learning" title="T107: paper vs backtest gap (Phase 5) + learning progress (Phase 8) — read only">LEARNING</button>
   </div>
   <div class="ag-bar" id="bar">
     <select id="fSide" title="Side"><option value="">All sides</option><option>CALL</option><option>PUT</option><option>WAIT</option></select>
@@ -101,7 +126,7 @@
     <button id="bRef" title="Rebuild now (reads the scanner and the recorded files — no broker call)">⟳ Refresh</button>
     <span class="mut" id="age"></span>
   </div>
-  <div class="ag-tw" id="region" data-fit><div id="rvStats" class="rv" hidden></div><table><thead id="th"></thead><tbody id="tb"><tr><td class="mut l">loading…</td></tr></tbody></table></div>
+  <div class="ag-tw" id="region" data-fit><div id="rvStats" class="rv" hidden></div><div id="lnPanel" class="ln" hidden></div><table><thead id="th"></thead><tbody id="tb"><tr><td class="mut l">loading…</td></tr></tbody></table></div>
   <div class="ag-note" id="note"></div>
 </main>
 
@@ -132,6 +157,7 @@
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/reversal-stats.js"></script>
+<script src="/js/learning-panel.js?v=20261012"></script>
 <script src="/js/iv-oi-ema-view.js"></script>
 <script src="/js/fit.js"></script>
 </body>

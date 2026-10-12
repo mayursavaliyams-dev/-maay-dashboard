@@ -19,7 +19,8 @@
     .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
     .bar button,.bar select,.bar input{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;font-size:.82rem}
     .bar button.on{border-color:var(--blue);color:var(--blue)}
-    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    .tw{overflow:visible;border:1px solid var(--line);border-radius:8px;background:var(--panel)} /* 2026-10-12 full-page rule: header sticks to the page */
+    .tw{overflow-x:auto;overflow-y:hidden}   /* sideways only; /js/fit.js keeps the header under the top bar and a sideways bar at the window foot */
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
     th{position:sticky;top:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));text-align:left;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
     td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.08);vertical-align:top}

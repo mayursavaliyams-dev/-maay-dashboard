@@ -22,7 +22,10 @@
     .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;font-size:.82rem}
     input,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
     button{cursor:pointer;font-weight:700} button:disabled{opacity:.6}
-    .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel));max-height:calc(100vh - 300px - var(--uik-top-h, 0px))}
+    /* Owner rule 2026-10-12 (docs/233): no inner scrollbars — every row shows, the page scrolls, the header sticks
+       under the fixed top bar; a phone may scroll the wide table sideways only. */
+    .tw{overflow:visible;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel))}
+    .tw{overflow-x:auto;overflow-y:hidden}   /* sideways only; /js/fit.js keeps the header under the top bar and a sideways bar at the window foot */
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
     th{position:sticky;top:0;background:var(--panel);color:var(--text);text-align:right;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--line,var(--line))}
     th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}

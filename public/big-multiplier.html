@@ -21,7 +21,10 @@
     .tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:4px}
     .tab{padding:8px 12px;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;user-select:none}
     .tab.on{color:var(--blue);border-bottom-color:#5b8cff}
-    .tw{overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel);max-height:560px;margin-top:6px}
+    /* Owner rule 2026-10-12 (docs/233): no inner scrollbars — every row shows, the page scrolls, the header sticks
+       under the fixed top bar; a phone may scroll a wide table sideways only. */
+    .tw{overflow:visible;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-top:6px}
+    .tw{overflow-x:auto;overflow-y:hidden}   /* sideways only; /js/fit.js keeps the header under the top bar and a sideways bar at the window foot */
     table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
     th{position:sticky;top:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);text-align:right;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
     th:first-child,td:first-child{text-align:left}
@@ -44,7 +47,7 @@
   <h2>When it happens</h2>
   <div class="note" id="whenNote"></div>
   <div class="tabs" id="whenTabs"></div>
-  <div class="tw" style="max-height:460px"><table class="sortable" id="whenT"><thead><tr><th id="whenH">Group</th><th>Sessions</th><th>Contracts 5x+</th><th>Per session</th><th>Contracts 26x+</th><th>26x per session</th><th>CALL 5x+</th><th>PUT 5x+</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table class="sortable" id="whenT"><thead><tr><th id="whenH">Group</th><th>Sessions</th><th>Contracts 5x+</th><th>Per session</th><th>Contracts 26x+</th><th>26x per session</th><th>CALL 5x+</th><th>PUT 5x+</th></tr></thead><tbody></tbody></table></div>
 
   <h2>Where the big multiples came from</h2>
   <div class="note">Each row: every evening-and-contract that fits it. <b>5x</b> = +400 %, <b>26x</b> = +2500 %, counted on a believable high (≥ 10 trades that day, and a price the stock's own range could pay). <b>Sell@5x avg</b> = sell at 5x if reached, else hold to expiry — per ₹1, <b>before</b> brokerage, STT and the bid-ask spread.</div>
@@ -56,13 +59,13 @@
 
   <h2>Days when it happened</h2>
   <div class="note" id="daysNote"></div>
-  <div class="tw" style="max-height:360px"><table class="sortable" id="daysT"><thead><tr><th>Day</th><th>Contracts that peaked at 5x+ that day</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table class="sortable" id="daysT"><thead><tr><th>Day</th><th>Contracts that peaked at 5x+ that day</th></tr></thead><tbody></tbody></table></div>
 
   <h2>What the stock had to do</h2>
   <div class="note" id="moveNote"></div>
 
   <h2>Stocks (contracts that reached 5x / 26x)</h2>
-  <div class="tw" style="max-height:420px"><table class="sortable" id="symT"><thead><tr><th>Stock</th><th>Entries</th><th>Contracts 5x+</th><th>Contracts 26x+</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table class="sortable" id="symT"><thead><tr><th>Stock</th><th>Entries</th><th>Contracts 5x+</th><th>Contracts 26x+</th></tr></thead><tbody></tbody></table></div>
 
   <h2>+2500% events (newest first)</h2>
   <div class="note">Each contract once, at its best entry. "Stock" columns are closing prices: the evening before the entry, and the day of the peak (the peak itself was intraday).</div>
@@ -113,7 +116,7 @@
       ['+400% (5x) reached', `${p2(a.hit5xSure)}%`, `1 in ${n0(a.oneIn5x)} · at a close ${p2(a.close5x)}%`, ''],
       ['+2500% (26x) reached', `${p2(a.hit26xSure)}%`, `1 in ${n0(a.oneIn26x)} · at a close ${p2(a.close26x)}%`, ''],
       ['Worth nothing at expiry', `${p2(a.zeroAtExpiry)}%`, 'of all entries', 'bad'],
-      ['Sell at 5x, else hold', `${a.ev5 > 0 ? '+' : ''}${a.ev5}%`, 'average per trade, BEFORE costs', a.ev5 > 0 ? 'good' : 'bad'],
+      ['Sell at 5x, else hold', (a.ev5 == null || !isFinite(a.ev5) ? '—' : `${a.ev5 > 0 ? '+' : ''}${a.ev5}%`), 'average per trade, BEFORE costs', a.ev5 > 0 ? 'good' : 'bad'],
       ['Contracts that hit 5x / 26x', `${n0(R.contracts.reached5x)} / ${n0(R.contracts.reached26x)}`, `${n0(R.contracts.adjustedLeftOut)} re-struck (split/bonus) left out`, ''],
     ].map(([t, b, s, k]) => `<div class="card ${k}"><span>${t}</span><b>${b}</b><span>${s}</span></div>`).join('');
     const ru = R.rules || {};

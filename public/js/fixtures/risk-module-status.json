@@ -1,0 +1,268 @@
+{
+  "ok": true,
+  "day": "2026-10-12",
+  "scope": "account",
+  "enforced": false,
+  "mode": "read-only — no engine consults this module yet",
+  "asOf": "2026-10-12T05:49:00.589Z",
+  "rules": {
+    "max_daily_loss_rs": {
+      "limit": 10000,
+      "current": -893.3,
+      "unit": "₹ realised today",
+      "wouldBlock": false,
+      "partial": null,
+      "note": "unrealised P&L is not on disk → not included",
+      "sources": [
+        "data/strangle-trades.json"
+      ]
+    },
+    "max_open_trades": {
+      "limit": 3,
+      "current": 37,
+      "unit": "open positions now",
+      "wouldBlock": true,
+      "openUnknown": [
+        "strangle-engine",
+        "trend-ride-engine"
+      ],
+      "carriedOpen": null,
+      "sources": [
+        "data/pop-book.json",
+        "data/bounce-book.json",
+        "data/low-signal-book.json"
+      ]
+    },
+    "max_trades_per_day": {
+      "limit": 6,
+      "current": 39,
+      "unit": "closed today + open now",
+      "wouldBlock": true,
+      "sources": [
+        "data/strangle-trades.json",
+        "data/pop-book.json",
+        "data/bounce-book.json",
+        "data/low-signal-book.json"
+      ]
+    },
+    "stop_after_consecutive_losses": {
+      "limit": 2,
+      "current": 2,
+      "unit": "trailing losing trades today (all ledgers, close-time order)",
+      "wouldBlock": true,
+      "engineStreaks": [
+        {
+          "id": "execution-engine NIFTY",
+          "consecLosses": 0,
+          "limit": null,
+          "dailyLossHaltToday": null,
+          "file": "data/equity-nifty.json",
+          "updatedAt": "2026-10-09T07:23:32.720Z"
+        },
+        {
+          "id": "afternoon-engine NIFTY",
+          "consecLosses": 0,
+          "limit": null,
+          "dailyLossHaltToday": null,
+          "file": "data/equity-nifty-afternoon.json",
+          "updatedAt": "2026-10-09T07:23:32.780Z"
+        },
+        {
+          "id": "execution-engine SENSEX",
+          "consecLosses": 2,
+          "limit": null,
+          "dailyLossHaltToday": null,
+          "file": "data/equity-sensex.json",
+          "updatedAt": "2026-07-09T09:47:18.871Z"
+        }
+      ],
+      "sources": [
+        "data/strangle-trades.json"
+      ]
+    },
+    "one_position_per_underlying": {
+      "limit": true,
+      "current": {
+        "NIFTY": 34,
+        "SENSEX": 2,
+        "BANKNIFTY": 1
+      },
+      "unit": "open positions per underlying",
+      "wouldBlock": true,
+      "wouldBlockFor": [
+        "BANKNIFTY",
+        "NIFTY",
+        "SENSEX"
+      ],
+      "violations": [
+        "NIFTY × 34",
+        "SENSEX × 2"
+      ],
+      "sources": [
+        "data/pop-book.json",
+        "data/bounce-book.json",
+        "data/low-signal-book.json"
+      ]
+    }
+  },
+  "anyWouldBlock": true,
+  "unreadable": [],
+  "perSource": [
+    {
+      "id": "strangle-engine",
+      "files": [
+        "data/strangle-trades.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 2,
+      "realisedPnlToday": -893.3,
+      "openNow": null
+    },
+    {
+      "id": "gamma-blast-engine",
+      "files": [
+        "data/gamma-blast-trades.json",
+        "data/gamma-blast-open.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    },
+    {
+      "id": "gamma-blast-v2",
+      "files": [
+        "data/gamma-blast-v2-trades.json",
+        "data/gamma-blast-v2-open.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    },
+    {
+      "id": "gb2-stocks",
+      "files": [
+        "data/gb2-stocks-trades.json",
+        "data/gb2-stocks-open.json"
+      ],
+      "present": false,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    },
+    {
+      "id": "buylow",
+      "files": [
+        "data/buylow-trades.json",
+        "data/buylow-open.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    },
+    {
+      "id": "trend-ride-engine",
+      "files": [
+        "data/trend-ride-trades.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": null
+    },
+    {
+      "id": "ai-agents",
+      "files": [
+        "data/ai-agents-trades.json",
+        "data/ai-agents-open.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    },
+    {
+      "id": "signal-paper",
+      "files": [
+        "data/signal-paper-positions.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    },
+    {
+      "id": "pop-seller",
+      "files": [
+        "data/pop-book.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 3
+    },
+    {
+      "id": "bounce-book",
+      "files": [
+        "data/bounce-book.json"
+      ],
+      "present": true,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 31
+    },
+    {
+      "id": "low-signal-book",
+      "files": [
+        "data/low-signal-book.json"
+      ],
+      "present": true,
+      "note": "index-level signal book: P&L is index %, not ₹ → pnl null",
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 3
+    },
+    {
+      "id": "ema-scanner-paper",
+      "files": [
+        "data/ema-scanner/paper-book.json"
+      ],
+      "present": false,
+      "note": null,
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    },
+    {
+      "id": "risk-module (own)",
+      "files": [
+        "data/risk-module/2026-10-12.json"
+      ],
+      "present": false,
+      "note": "option-system entries recorded via recordEntry/recordExit",
+      "closedToday": 0,
+      "realisedPnlToday": null,
+      "openNow": 0
+    }
+  ],
+  "checksToday": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+  },
+  "lastDecision": null,
+  "config": "config/option-system.json risk.*"
+}

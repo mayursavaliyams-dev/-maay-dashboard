@@ -21,11 +21,6 @@
   .t.bull{ background:color-mix(in srgb,var(--green) 8%,var(--panel)); color:var(--green); border:1px solid var(--line); }
   .t.bear{ background:color-mix(in srgb,var(--red) 8%,var(--panel)); color:var(--red); border:1px solid var(--line); }
   .t.neu{ background:color-mix(in srgb,var(--blue) 8%,var(--panel)); color:var(--muted); border:1px solid var(--line); }
-  /* nav (matches dashboard) */
-  nav{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin:8px 2px 0; padding:8px 12px; background:rgba(9,17,29,.78); border:1px solid var(--line); border-radius:12px; }
-  nav a{ padding:4px 10px; border-radius:6px; font-size:.7rem; font-weight:600; color:var(--blue); text-decoration:none; border:1px solid transparent; white-space:nowrap; }
-  nav a:hover{ background:var(--panel2); }
-  nav a.active{ color:var(--amber); border:1px solid rgba(251,191,36,.35); background:rgba(251,191,36,.10); }
   /* header + filters */
   .hd{ display:flex; align-items:center; gap:12px; margin:16px 2px 12px; flex-wrap:wrap; }
   .hd h1{ font-size:1.15rem; margin:0; font-weight:800; }
@@ -134,6 +129,13 @@
   .orb-bt td,.orb-bt th{ padding:6px 10px; border-bottom:1px solid var(--line); text-align:right; }
   .orb-bt th:first-child,.orb-bt td:first-child{ text-align:left; }
   .orb-bt th{ color:var(--blue); font-size:0.58rem; text-transform:uppercase; letter-spacing:.4px; }
+  /* T115 honesty (Part B + research verdicts) */
+  .ps-ev{ background:var(--amber-dim, var(--panel2)); border:1px solid var(--amber-line, var(--line)); border-radius:12px; padding:9px 13px; margin:0 2px 12px; font-size:0.66rem; line-height:1.5; color:var(--text); }
+  .ps-ev b.k{ color:var(--warn-text, var(--amber)); }
+  .ps-badge{ font-size:0.56rem; font-weight:800; letter-spacing:.4px; padding:2px 8px; border-radius:999px; border:1px solid var(--amber-line, var(--line)); color:var(--warn-text, var(--amber)); background:var(--panel); white-space:nowrap; }
+  .ps-badge.paper{ color:var(--muted); border-color:var(--line); }
+  .ref.stale{ color:var(--warn-text, var(--amber)); font-weight:800; }
+  .cards.is-stale, .tbl-wrap.is-stale{ opacity:.6; }
   .orb-verdict{ font-size:0.66rem; font-weight:700; padding:8px 11px; border-radius:8px; margin-top:9px; line-height:1.45; }
 </style>
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
@@ -143,7 +145,6 @@
 <body >
 <style id="dense">/* CLEAN & ROOMY cards, compact chrome/table */
 .wrap{ padding:0 12px 26px !important; } .topbar{ padding:8px 10px 4px !important; }
-nav{ padding:3px 8px !important; gap:2px !important; } nav a{ padding:2px 8px !important; font-size:0.66rem !important; }
 .hd{ margin:12px 2px 12px !important; }
 /* cards — spacious & readable */
 .cards{ grid-template-columns:repeat(auto-fill,minmax(330px,1fr)) !important; gap:16px !important; }
@@ -188,7 +189,7 @@ th,td{ padding:7px 12px !important; font-size:0.7rem !important; line-height:1.3
   <div class="hd">
     <div>
       <h1>🕯️ Pattern Signals</h1>
-      <div class="sub">Candlestick pattern × OI × momentum × trend → which strike to BUY or SELL</div>
+      <div class="sub">Candlestick pattern × OI × momentum × trend → an option idea per index <span class="ps-badge paper">PAPER · EDUCATIONAL</span> <span class="ps-badge" title="No backtest of these candlestick patterns exists in this repository (n = 0).">UNMEASURED · n = 0</span></div>
     </div>
     <div class="filters">
       <div class="seg" id="instSeg">
@@ -208,6 +209,13 @@ th,td{ padding:7px 12px !important; font-size:0.7rem !important; line-height:1.3
     </div>
   </div>
 
+  <div class="ps-ev" id="psEvidence" role="note">
+    <b class="k">Research verdict.</b> Candlestick patterns: <b>UNMEASURED</b> — no backtest of them exists in this repository (<b>n = 0</b>; docs/001-D R-10).
+    Related, measured: intraday directional option buying (ORB / afternoon), <b>1,200 trades over 197 days, PF 0.94 = net loser</b> (docs/064);
+    Greek-filtered ATM option buys over 12 years, <b>4,608 rule trials — none survive out-of-sample</b> (docs/188).
+    The BUY / SELL legs below are ideas to study, <b>not an edge</b> and not an order.
+  </div>
+
   <div class="orb-wrap">
     <div class="orb-hd">
       <h2>📐 ORB Breakout + Retest</h2>
@@ -221,36 +229,44 @@ th,td{ padding:7px 12px !important; font-size:0.7rem !important; line-height:1.3
   <!-- Cards and table scroll together. Bounding the table alone left it at the
        320px floor while the cards above still pushed the page over: the space has
        to be shared between them, not taken by whichever comes first. -->
-  <div data-fit>
+  <div>
   <div class="cards" id="cards"><div class="empty">Loading signals…</div></div>
 
   <div class="tbl-wrap">
     <div class="tbl-hd">All Signals</div>
     <table>
       <thead><tr>
-        <th>Symbol</th><th>LTP</th><th>Pattern</th><th>TF</th><th>Bias</th><th>Conviction</th><th>Conf</th>
+        <th>Symbol</th><th>LTP</th><th>Pattern</th><th>TF</th><th>Bias</th><th>Conviction</th><th title="factor-agreement score clamped to 45–95 — not a measured win rate">Agree /100</th>
         <th>BUY leg</th><th>SELL leg</th><th>Updated</th>
       </tr></thead>
       <tbody id="tblBody"><tr><td colspan="10" class="empty">Loading…</td></tr></tbody>
     </table>
   </div>
-  </div><!-- /data-fit -->
+  </div>
 
   <div class="note">
-    Patterns are read off the last <b>closed</b> 15m / 1hr candle (real Upstox OHLC). The verdict blends the
-    pattern (35%) + momentum RSI/MACD/EMA (30%) + option-chain OI/PCR/max-pain (20%) + trend vs VWAP (15%).
+    Patterns are read off the last <b>closed</b> 15m / 1hr candle (broker OHLC). The verdict blends the
+    pattern (35%) + momentum RSI/MACD/EMA (30%) + option-chain OI/PCR/max-pain (20%) + trend vs VWAP (15%) — <b>assumed weights, never backtested</b>.
     BUY leg = directional option (theta-risk); SELL leg = premium credit with the same bias. <b>Paper / educational — not advice.</b>
   </div>
 </div>
 <script src="/js/links.js"></script>
+<script src="/js/instrument-meta.js"></script>
 
 <script>
 const API = '';
 let curInst = 'ALL', curTf = '15,60';
 let timer = null;
+const psCatch = (tag, e, why) => (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })(tag, e, why);
 
 function instColor(i){ return i==='NIFTY'?'#fbbf24':i==='SENSEX'?'#7dd3fc':i==='BANKNIFTY'?'#c4b5fd':'#e6edf6'; }
-function money(v){ return (+v>0) ? '₹'+(+v).toLocaleString('en-IN',{maximumFractionDigits:2}) : '--'; }
+/* T115: every server string goes through escH before it reaches innerHTML. */
+function escH(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+/* Number(null) is 0 — a missing number must stay missing. */
+function fin(v){ if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) ? n : null; }
+function money(v){ return (v != null && v !== '' && +v>0) ? '₹'+(+v).toLocaleString('en-IN',{maximumFractionDigits:2}) : '—'; }
+function numTxt(v, d){ const n = (v === null || v === undefined || v === '') ? NaN : Number(v); return Number.isFinite(n) ? (d == null ? n.toLocaleString('en-IN') : n.toFixed(d)) : '—'; }
+function signed(v, suffix){ const n = (v === null || v === undefined || v === '') ? NaN : Number(v); return Number.isFinite(n) ? (n>=0?'+':'') + n + (suffix||'') : '—'; }
 function cls(b){ return b==='BULLISH'?'bull':b==='BEARISH'?'bear':'neu'; }
 function senCls(s){ return s==='Bullish'?'bull':s==='Bearish'?'bear':'neu'; }
 function timeAgo(epochSec){
@@ -262,7 +278,9 @@ function timeAgo(epochSec){
 }
 function miniCandle(bar){
   if(!bar) return '';
-  const {o,h,l,c}=bar; const range=Math.max(1e-6, h-l);
+  const o=+bar.o,h=+bar.h,l=+bar.l,c=+bar.c;
+  if(![o,h,l,c].every(Number.isFinite)) return '';
+  const range=Math.max(1e-6, h-l);
   const W=30,H=46,pad=3, cx=W/2;
   const y=v=> pad + (h-v)/range*(H-2*pad);
   const up = c>=o; const col = up?'#22d39a':'#f7567c';
@@ -273,72 +291,102 @@ function openStrikeRec(inst, strike){
   if(!strike) return;
   window.open(`/strike-history.html?inst=${encodeURIComponent(inst||'NIFTY')}&strike=${encodeURIComponent(strike)}`, 'hlrec', 'width=1040,height=780');
 }
+function shortRisk(leg){
+  if (!leg || leg.action !== 'SELL') return null;
+  const p = leg.pair, wing = p && p.action === 'BUY' && p.type === leg.type;
+  if (wing) return { txt: 'defined (' + leg.type + ' wing ' + p.strike + ')', why: 'the bought ' + p.type + ' covers this short ' + leg.type };
+  const other = p && p.action === 'SELL' ? ' + ' + p.type : '';
+  return { txt: 'UNBOUNDED', why: 'naked short ' + leg.type + other + ' — no bought ' + leg.type + ' on the same side; loss is not capped by the credit' };
+}
+window.__shortRisk = shortRisk;
+/* T115 Part B6: the lot comes from the registry (window.instLot), never from the
+   server's env fallback. No registry lot → the ₹ figure is "—". A server lot that
+   disagrees with the registry is shown, not trusted. */
+function legLot(leg, inst){
+  const reg = (typeof window.instLot === 'function') ? window.instLot(inst) : null;
+  const lot = Number.isFinite(+reg) && +reg > 0 ? +reg : null;
+  const ltp = (leg && leg.ltp != null && +leg.ltp > 0) ? +leg.ltp : null;
+  const value = lot !== null && ltp !== null ? +(ltp * lot).toFixed(2) : null;
+  const mismatch = lot !== null && leg && leg.lot != null && +leg.lot !== lot;
+  return { lot, value, mismatch, serverLot: leg ? leg.lot : null };
+}
 function legHtml(leg, inst){
   if(!leg) return `<div class="leg empty">no clean directional buy</div>`;
   const klass = leg.action==='BUY'?'buy':'sell';
   const isCredit = leg.action==='SELL';
-  const pair = leg.pair ? `<div class="kv"><span>+ ${leg.pair.action} ${leg.pair.strike} ${leg.pair.type}</span><b>${money(leg.pair.ltp)}</b></div>` : '';
-  return `<div class="leg ${klass}" style="cursor:pointer" onclick="openStrikeRec('${inst||''}',${leg.strike})" title="click → ${leg.strike} high/low record">
-    <div class="lh"><span class="act">${leg.action}</span><span><span class="strike">${leg.strike}</span> <span class="opt">${leg.type}</span> 🔍</span></div>
+  const strike = Number(leg.strike);
+  const pair = leg.pair ? `<div class="kv"><span>+ ${escH(leg.pair.action)} ${escH(leg.pair.strike)} ${escH(leg.pair.type)}</span><b>${money(leg.pair.ltp)}</b></div>` : '';
+  /* T111: a SELL leg printed only "Credit ×lot" — no risk line. A short is covered
+     only by a BOUGHT option of the SAME type (per side); otherwise max loss is UNBOUNDED. */
+  const risk = shortRisk(leg);
+  const riskRow = risk ? `<div class="kv"><span>Max loss</span><b style="color:var(--amber,#e0a030)" title="${escH(risk.why)}">${escH(risk.txt)}</b></div>` : '';
+  const L = legLot(leg, inst);
+  const lotRow = `<div class="kv"><span>${isCredit?'Credit':'Cost'} ×${L.lot === null ? '— lot' : L.lot}</span><b title="${L.lot === null ? 'no registry lot for ' + escH(inst) + ' — ₹ not shown' : 'LTP × registry lot, gross'}">${money(L.value)}</b></div>`
+    + (L.mismatch ? `<div class="kv"><span style="color:var(--warn-text,var(--amber))">server lot ${escH(L.serverLot)} ≠ registry ${L.lot}</span><b>registry used</b></div>` : '');
+  return `<div class="leg ${klass}" style="cursor:pointer" onclick="openStrikeRec('${escH(String(inst||'').replace(/[^A-Z]/g,''))}',${Number.isFinite(strike) ? strike : 0})" title="click → ${escH(leg.strike)} high/low record · untested idea, not an order">
+    <div class="lh"><span class="act">${escH(leg.action)} <span style="font-weight:600;opacity:.75">idea</span></span><span><span class="strike">${escH(leg.strike)}</span> <span class="opt">${escH(leg.type)}</span> 🔍</span></div>
     <div class="kv"><span>LTP</span><b>${money(leg.ltp)}</b></div>
-    <div class="kv"><span>${isCredit?'Credit':'Cost'} ×${leg.lot}</span><b>${money(leg.value)}</b></div>
-    ${pair}
+    ${lotRow}
+    ${pair}${riskRow}
   </div>`;
 }
 function factChips(s){
-  const c = s.confluence;
+  const c = s.confluence || {};
   const agree = new Set(c.agree||[]);
+  const dirOf = d => d>0?'Bullish':d<0?'Bearish':'Neutral';
   const items = [
-    { k:'pattern', txt:s.pattern.name, dir:s.pattern.sentiment },
-    { k:'momentum', txt:s.momentum.label, dir: s.momentum.dir>0?'Bullish':s.momentum.dir<0?'Bearish':'Neutral' },
-    { k:'oi', txt:s.oi.label + (s.oi.pcr?` (PCR ${s.oi.pcr})`:''), dir: s.oi.dir>0?'Bullish':s.oi.dir<0?'Bearish':'Neutral' },
-    { k:'trend', txt:s.trend.label, dir: s.trend.dir>0?'Bullish':s.trend.dir<0?'Bearish':'Neutral' },
+    { k:'pattern', txt:(s.pattern||{}).name, dir:(s.pattern||{}).sentiment },
+    { k:'momentum', txt:(s.momentum||{}).label, dir: dirOf((s.momentum||{}).dir) },
+    { k:'oi', txt:(s.oi||{}).label + ((s.oi||{}).pcr?` (PCR ${(s.oi||{}).pcr})`:''), dir: dirOf((s.oi||{}).dir) },
+    { k:'trend', txt:(s.trend||{}).label, dir: dirOf((s.trend||{}).dir) },
   ];
-  return items.map(it=>`<span class="fc ${senCls(it.dir)} ${agree.has(it.k)?'agree':''}">${it.txt}</span>`).join('');
+  return items.map(it=>`<span class="fc ${senCls(it.dir)} ${agree.has(it.k)?'agree':''}">${it.txt == null ? 'UNKNOWN' : escH(it.txt)}</span>`).join('');
 }
 
 function renderCards(signals){
   const el = document.getElementById('cards');
   if(!signals.length){ el.innerHTML = '<div class="empty">No signals — market may be closed or candles not yet available for the selected filter.</div>'; return; }
   el.innerHTML = signals.map(s=>{
-    const b = s.confluence; const k = cls(b.bias);
-    const up = s.changePct>=0;
+    const b = s.confluence || {}; const k = cls(b.bias);
+    const up = +s.changePct>=0;
+    const conf = fin(b.confidence);
+    const pat = s.pattern || {};
     return `<div class="card ${k}">
       <div class="c-top">
-        <div class="c-candle">${miniCandle(s.pattern.bar)}<div class="pn">${s.tfLabel}</div></div>
+        <div class="c-candle">${miniCandle(pat.bar)}<div class="pn">${escH(s.tfLabel)}</div></div>
         <div class="c-meta">
-          <div class="c-inst" style="color:${instColor(s.inst)}">${s.inst}</div>
-          <div class="c-lbl">${s.instLabel}</div>
-          <div class="c-pat ${senCls(s.pattern.sentiment)}">${s.pattern.name} · ${s.pattern.sentiment}${s.pattern.forming?' (forming)':''}</div>
+          <div class="c-inst" style="color:${instColor(s.inst)}">${escH(s.inst)}</div>
+          <div class="c-lbl">${escH(s.instLabel)}</div>
+          <div class="c-pat ${senCls(pat.sentiment)}">${escH(pat.name)} · ${escH(pat.sentiment)}${pat.forming?' (forming)':''}</div>
         </div>
         <div class="c-px">
           ${s.reco && s.reco.buy ? `
-            <div class="c-ltp">${s.reco.buy.strike} <span style="font-size:0.68rem;font-weight:700">${s.reco.buy.type}</span></div>
-            <div class="c-chg" style="color:var(--green)">@ ${money(s.reco.buy.ltp)}</div>
-            <div class="c-tf" style="color:var(--muted)">${s.instLabel} ${(+s.spot).toLocaleString('en-IN')} · ${timeAgo(s.barTime)}</div>
+            <div class="c-ltp">${escH(s.reco.buy.strike)} <span style="font-size:0.68rem;font-weight:700">${escH(s.reco.buy.type)}</span></div>
+            <div class="c-chg" style="color:var(--green)">@ ${money(s.reco.buy.ltp)} <span class="ps-badge" title="no backtest of this pattern exists (n = 0)">untested</span></div>
+            <div class="c-tf" style="color:var(--muted)">${escH(s.instLabel)} ${numTxt(s.spot)} · ${timeAgo(s.barTime)}</div>
           ` : `
-            <div class="c-ltp">${(+s.spot).toLocaleString('en-IN')}</div>
-            <div class="c-chg ${up?'up':'dn'}">${up?'▲':'▼'} ${s.changeAbs>=0?'+':''}${s.changeAbs} (${s.changePct>=0?'+':''}${s.changePct}%)</div>
-            <div class="c-tf">${s.tfLabel} · ${timeAgo(s.barTime)}</div>
+            <div class="c-ltp">${numTxt(s.spot)}</div>
+            <div class="c-chg ${up?'up':'dn'}">${up?'▲':'▼'} ${signed(s.changeAbs)} (${signed(s.changePct, '%')})</div>
+            <div class="c-tf">${escH(s.tfLabel)} · ${timeAgo(s.barTime)}</div>
           `}
         </div>
       </div>
       <div class="v-row">
-        <span class="v-bias ${k}">${b.bias}</span>
-        <span class="conv ${(b.conviction||'LOW').toLowerCase()}" title="conviction — higher TF + more factors agreeing">${b.conviction||'LOW'}</span>
+        <span class="v-bias ${k}">${escH(b.bias || 'UNKNOWN')}</span>
+        <span class="conv ${escH(String(b.conviction||'LOW').toLowerCase())}" title="conviction — higher TF + more factors agreeing (assumed rule, not measured)">${escH(b.conviction||'LOW')}</span>
         <!-- Neither number below is a measured rate. 'confidence' is a rescaled
              factor-agreement score clamped to [45,95]; 'tfRel' is an assumed
              weight in [0,1] with no backtest behind it (candlestick-patterns.js).
              They used to read "N% confidence" and "reliability N%", which a
              reader cannot tell apart from a measured win rate. -->
-        <div class="v-conf ${k}"><div class="bar"><i style="width:${b.confidence}%"></i></div><div class="lab">agreement score ${b.confidence}/100 · ${b.agreeN||0}/4 agree · ${s.tfLabel} weight ${(b.tfRel ?? 1).toFixed(1)} <span style="opacity:.6">(assumed, not backtested)</span></div></div>
+        <div class="v-conf ${k}"><div class="bar"><i style="width:${conf === null ? 0 : conf}%"></i></div><div class="lab">agreement score ${conf === null ? '—' : conf}/100 · ${fin(b.agreeN) === null ? '—' : fin(b.agreeN)}/4 agree · ${escH(s.tfLabel)} weight ${fin(b.tfRel) === null ? '—' : fin(b.tfRel).toFixed(1)} <span style="opacity:.6">(assumed, not backtested · n = 0)</span></div></div>
       </div>
       <div class="legs">
         ${legHtml(s.reco && s.reco.buy, s.inst)}
         ${legHtml(s.reco && s.reco.sell, s.inst)}
       </div>
       <div class="facts">${factChips(s)}</div>
-      ${s.reco && s.reco.idea ? `<div class="idea">${s.reco.idea}</div>` : ''}
+      ${s.reco && s.reco.idea ? `<div class="idea">${escH(s.reco.idea)}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -347,17 +395,19 @@ function renderTable(signals){
   const tb = document.getElementById('tblBody');
   if(!signals.length){ tb.innerHTML = '<tr><td colspan="10" class="empty">No signals.</td></tr>'; return; }
   tb.innerHTML = signals.map(s=>{
-    const b=s.confluence; const up=s.changePct>=0;
-    const buy = s.reco&&s.reco.buy ? `${s.reco.buy.strike} ${s.reco.buy.type} @ ${money(s.reco.buy.ltp)}` : '—';
-    const sell= s.reco&&s.reco.sell ? `${s.reco.sell.strike} ${s.reco.sell.type} @ ${money(s.reco.sell.ltp)}` : '—';
+    const b=s.confluence || {}; const up=+s.changePct>=0;
+    const conf = fin(b.confidence);
+    const buy = s.reco&&s.reco.buy ? `${escH(s.reco.buy.strike)} ${escH(s.reco.buy.type)} @ ${money(s.reco.buy.ltp)}` : '—';
+    const sell= s.reco&&s.reco.sell ? `${escH(s.reco.sell.strike)} ${escH(s.reco.sell.type)} @ ${money(s.reco.sell.ltp)}` : '—';
+    const pat = s.pattern || {};
     return `<tr>
-      <td><b style="color:${instColor(s.inst)}">${s.inst}</b></td>
-      <td>${(+s.spot).toLocaleString('en-IN')} <span class="tnum ${up?'up':'dn'}" style="font-size:.62rem">${s.changePct>=0?'+':''}${s.changePct}%</span></td>
-      <td>${s.pattern.name} <span class="pill ${senCls(s.pattern.sentiment)}">${s.pattern.sentiment}</span></td>
-      <td>${s.tfLabel}</td>
-      <td><span class="pill ${cls(b.bias)}">${b.bias}</span></td>
-      <td><span class="pill conv-${(b.conviction||'LOW').toLowerCase()}">${b.conviction||'LOW'}</span></td>
-      <td>${b.confidence}%</td>
+      <td><b style="color:${instColor(s.inst)}">${escH(s.inst)}</b></td>
+      <td>${numTxt(s.spot)} <span class="tnum ${up?'up':'dn'}" style="font-size:.62rem">${signed(s.changePct, '%')}</span></td>
+      <td>${escH(pat.name)} <span class="pill ${senCls(pat.sentiment)}">${escH(pat.sentiment)}</span></td>
+      <td>${escH(s.tfLabel)}</td>
+      <td><span class="pill ${cls(b.bias)}">${escH(b.bias || 'UNKNOWN')}</span></td>
+      <td><span class="pill conv-${escH(String(b.conviction||'LOW').toLowerCase())}">${escH(b.conviction||'LOW')}</span></td>
+      <td title="factor-agreement score — not a win rate">${conf === null ? '—' : conf + '/100'}</td>
       <td style="color:var(--green)">${buy}</td>
       <td style="color:var(--red)">${sell}</td>
       <td style="color:var(--blue)">${timeAgo(s.barTime)}</td>
@@ -366,24 +416,44 @@ function renderTable(signals){
 }
 
 function renderTally(signals){
-  const bull=signals.filter(s=>s.confluence.bias==='BULLISH').length;
-  const bear=signals.filter(s=>s.confluence.bias==='BEARISH').length;
-  const neu =signals.filter(s=>s.confluence.bias==='NEUTRAL').length;
+  const bull=signals.filter(s=>(s.confluence||{}).bias==='BULLISH').length;
+  const bear=signals.filter(s=>(s.confluence||{}).bias==='BEARISH').length;
+  const neu =signals.filter(s=>(s.confluence||{}).bias==='NEUTRAL').length;
   document.getElementById('tally').innerHTML =
     `<span class="t bull">▲ ${bull} Bullish</span><span class="t bear">▼ ${bear} Bearish</span><span class="t neu">● ${neu} Neutral</span>`;
 }
 
+/* T115 Part B8: a failed read keeps the last cards (dimmed) and says STALE with the
+   time of the last good read; it no longer wipes the cards and leaves the table. */
+let lastGood = null;
+const hhmmss = d => d.toLocaleTimeString('en-IN',{hour12:false});
+function paintRef(state, extra){
+  const ref = document.getElementById('refTxt'), dot = document.getElementById('dot');
+  const stale = state !== 'ok';
+  ref.parentElement.classList.toggle('stale', stale);
+  ref.textContent = state === 'ok' ? 'updated ' + extra : 'STALE · ' + extra + (lastGood ? ' · last good ' + lastGood : '');
+  dot.style.background = stale ? '#fbbf24' : '#22d39a'; dot.style.boxShadow = '0 0 8px ' + (stale ? '#fbbf24' : '#22d39a');
+  document.getElementById('cards').classList.toggle('is-stale', stale && !!lastGood);
+  const tw = document.querySelector('.tbl-wrap'); if (tw) tw.classList.toggle('is-stale', stale && !!lastGood);
+}
 async function load(){
+  const dot=document.getElementById('dot'); dot.style.background='#fbbf24'; dot.style.boxShadow='0 0 8px #fbbf24';
+  const want = curInst + '|' + curTf;
   try{
-    const dot=document.getElementById('dot'); dot.style.background='#fbbf24'; dot.style.boxShadow='0 0 8px #fbbf24';
     const r = await fetch(`${API}/api/pattern-signals?inst=${curInst}&tf=${curTf}`, {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
+    if (want !== curInst + '|' + curTf) return;      // the filter changed while this was in flight
+    if (d && d.ok === false) throw new Error(d.error || 'server said not ok');
     const signals = (d.signals||[]);
     renderCards(signals); renderTable(signals); renderTally(signals);
-    document.getElementById('refTxt').textContent = 'updated ' + new Date().toLocaleTimeString('en-IN',{hour12:false});
-    dot.style.background='#22d39a'; dot.style.boxShadow='0 0 8px #22d39a';
+    lastGood = hhmmss(new Date());
+    const built = d.generatedAt ? new Date(d.generatedAt) : null;
+    paintRef('ok', lastGood + (built && !isNaN(built) ? ' · built ' + hhmmss(built) : ''));
   }catch(e){
-    document.getElementById('cards').innerHTML = '<div class="empty">Failed to load signals — is the server running?</div>';
+    psCatch('pattern-signals.load', e, 'refTxt says STALE');
+    if (!lastGood) document.getElementById('cards').innerHTML = '<div class="empty">Failed to load signals (' + escH(e.message || e) + ') — is the server running?</div>';
+    paintRef('stale', 'read failed (' + (e.message || e) + ')');
   }
 }
 
@@ -400,29 +470,46 @@ document.getElementById('tfSeg').addEventListener('click', e=>{
 
 // ── ORB breakout + retest ──────────────────────────────────────────────────
 async function loadOrb(){
+  const el = document.getElementById('orbCards');
   try{
     const r = await fetch(`${API}/api/orb-signals?inst=ALL&orbMin=3`, {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
-    const el = document.getElementById('orbCards');
     if(!d.today || !d.today.length){ el.innerHTML = '<div class="empty">no ORB data (market closed / no candles)</div>'; return; }
     el.innerHTML = d.today.map(t=>{
-      if(!t.ready){ return `<div class="orb-card wait"><div class="orb-c-top"><span class="orb-inst" style="color:${instColor(t.inst)}">${t.inst}</span><span class="orb-sig wait">N/A</span></div><div class="orb-row">${t.reason||'not ready'}</div></div>`; }
+      if(!t.ready){ return `<div class="orb-card wait"><div class="orb-c-top"><span class="orb-inst" style="color:${instColor(t.inst)}">${escH(t.inst)}</span><span class="orb-sig wait">N/A</span></div><div class="orb-row">${escH(t.reason||'not ready')}</div></div>`; }
       const k = t.signal==='BULLISH'?'bull':t.signal==='BEARISH'?'bear':'wait';
       const sig = t.signal==='BULLISH'?'BULLISH ▲':t.signal==='BEARISH'?'BEARISH ▼':'WAIT';
-      const bk = t.breakout ? `Broke <b>${t.breakout.type}</b> @ ${(+t.breakout.price).toLocaleString('en-IN')} <span style="color:var(--muted)">(lvl ${t.breakout.level})</span>` : 'No breakout — ranging';
-      const rt = t.retest ? (t.retest.held ? `<span class="orb-tag held">retest held @ ${t.retest.price}</span>` : `<span class="orb-tag invalid">retest failed</span>`) : (t.breakout?`<span class="orb-tag">awaiting retest</span>`:'');
-      const strike = (t.breakout && t.strike) ? `→ <b>BUY ${t.strike} ${t.optType==='CALL'?'CE':'PE'}</b>  ·  SL ${t.sl} / TP ${t.tp}` : '';
+      const bk = t.breakout ? `Broke <b>${escH(t.breakout.type)}</b> @ ${numTxt(t.breakout.price)} <span style="color:var(--muted)">(lvl ${escH(t.breakout.level)})</span>` : 'No breakout — ranging';
+      const rt = t.retest ? (t.retest.held ? `<span class="orb-tag held">retest held @ ${escH(t.retest.price)}</span>` : `<span class="orb-tag invalid">retest failed</span>`) : (t.breakout?`<span class="orb-tag">awaiting retest</span>`:'');
+      const strike = (t.breakout && t.strike) ? `→ <b>BUY ${escH(t.strike)} ${t.optType==='CALL'?'CE':'PE'}</b> idea  ·  SL ${escH(t.sl)} / TP ${escH(t.tp)} <span class="ps-badge" title="Related study: ORB / afternoon option buying measured PF 0.94 over 1,200 trades in 197 days (docs/064) — a net loser. This exact 3-minute retest rule has only the 12-day test below.">related: PF 0.94 · n 1,200</span>` : '';
       const o = t.outcome;
-      const oc = o ? `<div class="orb-out">today (spot): <span class="${o.win?'win':'loss'}">${o.points>=0?'+':''}${o.points} pts</span> · managed <span class="${o.managed.win?'win':'loss'}">${o.managed.points>=0?'+':''}${o.managed.points}</span> (${o.managed.exitReason})</div>` : '';
+      const oc = o ? `<div class="orb-out" title="one day, in-sample — not evidence">today (spot, in-sample): <span class="${o.win?'win':'loss'}">${signed(o.points, ' pts')}</span> · managed <span class="${o.managed&&o.managed.win?'win':'loss'}">${signed(o.managed&&o.managed.points)}</span> (${escH(o.managed&&o.managed.exitReason)})</div>` : '';
       return `<div class="orb-card ${k}">
-        <div class="orb-c-top"><span class="orb-inst" style="color:${instColor(t.inst)}">${t.inst}</span><span class="orb-sig ${k}">${sig}</span></div>
-        <div class="orb-lv"><span class="hi">ORB H ${(+t.orb.high).toLocaleString('en-IN')}</span><span class="lo">ORB L ${(+t.orb.low).toLocaleString('en-IN')}</span><span style="color:var(--muted)">range ${t.orb.range}</span></div>
+        <div class="orb-c-top"><span class="orb-inst" style="color:${instColor(t.inst)}">${escH(t.inst)}</span><span class="orb-sig ${k}">${sig}</span></div>
+        <div class="orb-lv"><span class="hi">ORB H ${numTxt(t.orb&&t.orb.high)}</span><span class="lo">ORB L ${numTxt(t.orb&&t.orb.low)}</span><span style="color:var(--muted)">range ${numTxt(t.orb&&t.orb.range)}</span></div>
         <div class="orb-row">${bk} ${rt}</div>
         ${strike?`<div class="orb-row" style="color:var(--green)">${strike}</div>`:''}
         ${oc}
       </div>`;
     }).join('');
-  }catch(e){}
+  }catch(e){
+    psCatch('pattern-signals.orb', e, 'ORB box says unavailable');
+    const note = document.createElement('div'); note.className = 'empty'; note.style.padding = '8px';
+    note.textContent = 'ORB read failed (' + (e.message || e) + ')' + (el.querySelector('.orb-card') ? ' — cards are from the last good read' : '');
+    if (el.querySelector('.orb-card')) { const old = el.querySelector('.orb-fail'); if (old) old.remove(); note.classList.add('orb-fail'); el.prepend(note); }
+    else { el.innerHTML = ''; el.appendChild(note); }
+  }
+}
+/* The on-page test: 12 days of spot points, no option prices, no costs. It reports n
+   and says what 12 days can and cannot show; it never calls a positive total an edge. */
+function orbVerdict(netMgd, trades){
+  const n = trades;
+  const head = `${n} trades · 12 days · spot points · no option prices, no costs`;
+  const ref = 'The 197-day study (1,200 trades) measured PF 0.94 — a net loser (docs/064).';
+  return netMgd>0
+    ? `<div class="orb-verdict" style="background:var(--amber-dim, rgba(255,194,75,.12));color:var(--text)">Net managed <b>+${netMgd.toFixed(0)} pts</b> (${head}). <b>Too few days to show an edge.</b> ${ref} Not a reason to trade it.</div>`
+    : `<div class="orb-verdict" style="background:rgba(247,86,124,.12);color:var(--red)">✗ Net managed <b>${netMgd.toFixed(0)} pts</b> (${head}) — <b>no standalone edge</b> (breakouts whipsaw, SL hit often). ${ref} Use the ORB levels as a confluence input, not a naked auto-trigger.</div>`;
 }
 async function runOrbBacktest(){
   const bt = document.getElementById('orbBt');
@@ -431,22 +518,20 @@ async function runOrbBacktest(){
   btn.disabled=true; btn.textContent='⏳ testing…';
   try{
     const r = await fetch(`${API}/api/orb-signals?inst=NIFTY,BANKNIFTY,SENSEX&orbMin=3&backtest=12`, {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
     if(!d.backtest){ bt.innerHTML='<div class="empty">no backtest data</div>'; return; }
-    let rows='', netMgd=0, netEod=0;
+    let rows='', netMgd=0, netEod=0, trades=0;
     for(const inst of Object.keys(d.backtest)){
-      const a = d.backtest[inst].allBreakouts; netMgd+=a.managed.totalPoints; netEod+=a.holdEOD.totalPoints;
+      const a = d.backtest[inst].allBreakouts; const fin = v => Number.isFinite(+v) && v !== null ? +v : null; if (fin(a.managed.totalPoints) !== null) netMgd += fin(a.managed.totalPoints); if (fin(a.holdEOD.totalPoints) !== null) netEod += fin(a.holdEOD.totalPoints); if (fin(a.trades) !== null) trades += fin(a.trades);
       const up=v=>v>=0?'tnum up':'tnum dn';
-      rows += `<tr><td><b style="color:${instColor(inst)}">${inst}</b></td><td>${a.trades}</td>`
-        + `<td>${a.holdEOD.winPct}%</td><td class="${up(a.holdEOD.totalPoints)}">${a.holdEOD.totalPoints>=0?'+':''}${a.holdEOD.totalPoints}</td>`
-        + `<td>${a.managed.winPct}%</td><td class="${up(a.managed.totalPoints)}">${a.managed.totalPoints>=0?'+':''}${a.managed.totalPoints}</td>`
-        + `<td>${a.managed.tpHit}/${a.managed.slHit}</td></tr>`;
+      rows += `<tr><td><b style="color:${instColor(inst)}">${escH(inst)}</b></td><td>${numTxt(a.trades)}</td>`
+        + `<td>${numTxt(a.holdEOD.winPct)}%</td><td class="${up(a.holdEOD.totalPoints)}">${signed(a.holdEOD.totalPoints)}</td>`
+        + `<td>${numTxt(a.managed.winPct)}%</td><td class="${up(a.managed.totalPoints)}">${signed(a.managed.totalPoints)}</td>`
+        + `<td>${numTxt(a.managed.tpHit)}/${numTxt(a.managed.slHit)}</td></tr>`;
     }
-    const verdict = netMgd>0
-      ? `<div class="orb-verdict" style="background:rgba(34,211,154,.12);color:var(--green)">✓ Net managed <b>+${netMgd.toFixed(0)} pts</b> over the window — a mild edge. Forward-test on paper before relying on it.</div>`
-      : `<div class="orb-verdict" style="background:rgba(247,86,124,.12);color:var(--red)">✗ Net managed <b>${netMgd.toFixed(0)} pts</b> — <b>no standalone edge</b> (breakouts whipsaw, SL hit often). Use the ORB levels as a confluence input, not a naked auto-trigger.</div>`;
-    bt.innerHTML = `<table><thead><tr><th>Index</th><th>Trades</th><th>Hold-EOD win%</th><th>EOD pts</th><th>Managed win%</th><th>Managed pts</th><th>TP/SL</th></tr></thead><tbody>${rows}</tbody></table>${verdict}`;
-  }catch(e){ bt.innerHTML='<div class="empty">backtest failed — '+e.message+'</div>'; }
+    bt.innerHTML = `<table><thead><tr><th>Index</th><th>Trades</th><th>Hold-EOD win%</th><th>EOD pts</th><th>Managed win%</th><th>Managed pts</th><th>TP/SL</th></tr></thead><tbody>${rows}</tbody></table>${orbVerdict(netMgd, trades)}`;
+  }catch(e){ psCatch('pattern-signals.orbBacktest', e, 'box says failed'); bt.innerHTML='<div class="empty">backtest failed — '+escH(e.message)+'</div>'; }
   finally{ btn.disabled=false; btn.textContent='🧪 Test last 12 days'; }
 }
 

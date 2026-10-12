@@ -150,12 +150,12 @@
     <!-- PnL hero -->
     <div class="card pnl-card">
       <div class="k">Paper P&L · all-time <span class="verified" id="vbadge">PAPER-VERIFIED</span></div>
-      <div class="bigpnl mono" id="bigpnl">₹0</div>
+      <div class="bigpnl mono" id="bigpnl">₹—</div>
       <div class="sub" id="pnlsub">accruing from live paper engines…</div>
       <div class="statrow">
-        <div class="stat"><div class="v mono" id="stTrades">0</div><div class="l">TRADES</div></div>
+        <div class="stat"><div class="v mono" id="stTrades">—</div><div class="l">TRADES</div></div>
         <div class="stat"><div class="v mono" id="stWin">—</div><div class="l">WIN RATE</div></div>
-        <div class="stat"><div class="v mono" id="stDay">₹0</div><div class="l">TODAY</div></div>
+        <div class="stat"><div class="v mono" id="stDay">₹—</div><div class="l">TODAY</div></div>
       </div>
       <span class="safe" id="safeBadge">● LIVE</span>
     </div>
@@ -166,7 +166,7 @@
       <div class="x mono" id="bwX">—</div>
       <div style="margin-top:8px">
         <div class="kv"><span>Source</span><b id="bwSrc">—</b></div>
-        <div class="kv"><span>Net P&L</span><b id="bwPnl">—</b></div>
+        <div class="kv"><span title="T111: this is the all-time total of every engine, not this trade">All-time net (all engines)</span><b id="bwPnl">—</b></div>
         <div class="kv"><span>Since</span><b id="bwSince">—</b></div>
         <div class="kv"><span>Open now</span><b id="bwOpen">0</b></div>
       </div>
@@ -225,8 +225,21 @@ function tick() {
 }
 setInterval(tick, 1000); tick();
 
-const inr = v => (v < 0 ? '-' : '+') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
-const inrPlain = v => '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+/* T111: null/undefined/NaN money printed "+₹0" / "+₹NaN". Unknown is "₹—". */
+const known = v => v != null && v !== '' && Number.isFinite(Number(v));
+const inr = v => !known(v) ? '₹—' : (v < 0 ? '-' : '+') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+const inrPlain = v => !known(v) ? '₹—' : '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+/* T111: a model probability is never a bare 100 % / 0 %. */
+function popTxt(p) { if (!known(p)) return '—'; const n = Number(p); return n >= 99 ? '≥99%' : n <= 1 ? '≤1%' : (Math.round(n * 10) / 10) + '%'; }
+/* agCatch (PERF-DEBT T23) — no money catch is silent. */
+const agCatch = window.agCatch || (function () {
+  const f = function (tag, e, why) {
+    const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+    r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+    if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+  };
+  f.counts = {}; window.agCatch = f; return f;
+})();
 
 // ── live positions ─────────────────────────────────────────────────────────
 // What the running P&L is made of, one line per open position.
@@ -276,18 +289,44 @@ function renderPositions(rows, book) {
       <td class="mono" style="color:var(--muted)">${p.openMins || '—'}</td>
     </tr>`).join('');
 
-  const net = book.unrealizedPnl || 0;
+  const net = known(book.unrealizedPnl) ? Number(book.unrealizedPnl) : null;   // T111: was `|| 0`
   sum.innerHTML =
-    `<span style="color:var(--muted)">${book.count} open · floating </span>`
-    + `<b class="${cls(net)}">${inr(net)}</b>`
+    `<span style="color:var(--muted)">${book.count ?? rows.length} open · floating </span>`
+    + `<b class="${net == null ? 'wait' : cls(net)}">${inr(net)}</b>`
+    + (book.pending ? ' <b class="wait">PARTIAL</b>' : '')
     + (book.pending
         ? `<span class="wait"> · ${book.pending} still waiting for a price, `
           + `not counted in that total</span>`
         : '');
 }
 
+/* T111: score.netPnl adds the strangle book's allTime.netPnl, which the strangle
+   engine itself flags `calc.mixed` (legacy trades are per unit × lots, no lot size,
+   no charges). The hero then said PAPER-VERIFIED over a sum of two units. The badge
+   now says MIXED UNITS while the strangle engine says so. */
+function mixedBadge(st) {
+  const c = st && st.allTime && st.allTime.calc;
+  if (!st) return { txt: 'UNVERIFIED', why: '/api/strangle/status did not answer — cannot tell whether the total mixes units' };
+  if (c && c.mixed) return { txt: 'MIXED UNITS', why: 'includes ' + ((c.legacy && c.legacy.trades) || '?') + ' legacy strangle trades in per-unit math (no lot size, no charges) — not like-for-like rupees' };
+  return { txt: 'PAPER-VERIFIED', why: '' };
+}
+let _mixAt = 0;
+async function checkMixed() {
+  if (Date.now() - _mixAt < 60000) return; _mixAt = Date.now();
+  let st = null;
+  try { const r = await fetch(`${API}/api/strangle/status`, { cache: 'no-store' }); st = r.ok ? await r.json() : null; }
+  catch (e) { agCatch('quant.mixed', e, 'badge shows UNVERIFIED'); }
+  const b = mixedBadge(st), el = document.getElementById('vbadge');
+  el.textContent = b.txt; el.title = b.why;
+  if (b.txt !== 'PAPER-VERIFIED') { el.style.background = 'var(--amber, #b7791f)'; el.style.color = '#000'; }
+}
+
 // count-up animation toward target
 function animate() {
+  if (target == null) {   // T111: unknown is "₹—", not an animated ₹0
+    const el0 = document.getElementById('bigpnl'); el0.textContent = '₹—'; el0.style.color = 'var(--muted)';
+    requestAnimationFrame(animate); return;
+  }
   const diff = target - cur;
   if (Math.abs(diff) > 1) { cur += diff * 0.08; }
   else cur = target;
@@ -299,11 +338,16 @@ function animate() {
 animate();
 
 async function load() {
-  let d; try { d = await (await fetch(`${API}/api/quant`, { cache: 'no-store' })).json(); } catch (_) { return; }
-  if (!d.ok) return;
+  /* T111: a failed read used to return silently — the last P&L (or ₹0) stayed under
+     "● LIVE". Now the badge says STALE and the numbers are marked old. */
+  const stale = why => { const b = document.getElementById('safeBadge'); b.textContent = '● STALE — ' + why; b.style.color = 'var(--red)'; };
+  let d; try { d = await (await fetch(`${API}/api/quant`, { cache: 'no-store' })).json(); } catch (e) { agCatch('quant.load', e, 'badge shows STALE'); stale('/api/quant failed, numbers are from the last good read'); return; }
+  if (!d || !d.ok) { stale('/api/quant answered not-ok'); return; }
   window._mkt = d.market;                              // clock's tick() renders this
 
-  target = d.score.netPnl;
+  target = known(d.score.netPnl) ? Number(d.score.netPnl) : null;
+  if (target == null) cur = 0;
+  checkMixed();
   document.getElementById('pnlsub').textContent =
     `${d.score.trades} paper trades · ${d.score.winRate != null ? d.score.winRate + '% win' : 'building'} · live-accruing`;
   document.getElementById('stTrades').textContent = d.score.trades.toLocaleString('en-IN');
@@ -333,7 +377,7 @@ async function load() {
     const cardCls = s.buyGo ? 'buy' : s.condorGo ? 'sell' : '';
     return `<div class="sig ${cardCls}">
       <div class="in">${s.inst}${d.ivp != null ? ` <span style="color:var(--muted);font-weight:400">· IVP ${d.ivp}</span>` : ''}</div>
-      <div class="dec ${dcls}">${s.decision}${s.probability != null ? ' · ' + s.probability + '%' : ''}</div>
+      <div class="dec ${dcls}">${s.decision}${s.probability != null ? ' · ' + popTxt(s.probability) : ''}</div>
       <div class="gates">🎯 BUY <b class="${s.buyGo ? 'go' : 'no'}">${s.buyGo ? 'GO' : 'wait'}</b> &nbsp; 🦅 CONDOR <b class="${s.condorGo ? 'go' : 'no'}">${s.condorGo ? 'GO' : 'wait'}</b></div>
     </div>`;
   }).join('');
@@ -439,7 +483,7 @@ drawSwarm();
   document.body.appendChild(b);
   async function chk() { try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
     if (bid === null) bid = h.bootId; else if (h.bootId !== bid) { location.reload(); return; }
-    b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); } catch (_) {} }
+    b.textContent = '● build ' + new Date(h.bootId).toLocaleTimeString(); } catch (e) { agCatch('quant.healthz', e); } }
   chk(); setInterval(chk, 12000);
 })();
 </script>

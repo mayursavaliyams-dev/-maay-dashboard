@@ -31,10 +31,13 @@
   .refreshbtn{background:var(--bg); border:1px solid var(--line); color:var(--dim); width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:16px; line-height:1; transition:.12s}
   .refreshbtn:hover{color:var(--txt); border-color:var(--line2)}
   .refreshbtn.spin{animation:spin360 .8s linear}
-  .topnav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:8px 14px;background:var(--panel); border-bottom:1px solid var(--line)}
-  .topnav a{padding:4px 11px;border-radius:6px;font-size:11.5px;font-weight:600;color:var(--dim);text-decoration:none;border:1px solid transparent;white-space:nowrap;transition:.12s}
-  .topnav a:hover{background:var(--panel2);color:var(--cyan)}
-  .topnav a.active{color:var(--cyan);border-color:rgba(54,214,223,.32);background:rgba(54,214,223,.1)}
+  /* T114 (Part A): the page's private .topnav block was dead (no element uses it; rail.js owns navigation) — removed. */
+  .mode.unk{background:var(--amber-dim,#3a2d10); color:var(--amber)}
+  .chain-head .atm.stale{color:var(--amber); font-weight:700}
+  tr.notrade td .ltp{opacity:.6}
+  .prevtag{font-size:8.5px; font-weight:700; color:var(--amber); margin-left:4px; letter-spacing:.3px; text-transform:uppercase}
+  .str-warn{color:var(--amber); font-weight:700}
+  .strbox.stale{border-color:var(--amber); opacity:.85}
   @keyframes spin360{to{transform:rotate(360deg)}}
 
   /* ===== Section title ===== */
@@ -167,7 +170,6 @@
     .spotpill .val{ font-size:17.3px; }
     .mode{ font-size:10.9px; }
     .refreshbtn{ font-size:18.4px; }
-    .topnav a{ font-size:13.2px; }
     .sec h2{ font-size:12.6px; }
     .sec .meta{ font-size:12.1px; }
     .empty{ font-size:14.4px; }
@@ -305,8 +307,47 @@ let _wlData = { SENSEX:null, NIFTY:null };
 let _seen   = {};               // inst -> "strike_type" of last shown open trade (blink-on-new)
 
 const $ = id => document.getElementById(id);
-function fmt(n){ const x=Number(n); return isFinite(x)?x.toLocaleString('en-IN',{maximumFractionDigits:2}):'--'; }
-function fmtOI(n){ n=Number(n)||0; return n>=1e7?(n/1e7).toFixed(2)+'Cr':n>=1e5?(n/1e5).toFixed(1)+'L':n>=1e3?(n/1e3).toFixed(1)+'k':String(n); }
+/* T114 (Part B #1): a missing number is "—", never "--" or 0. `Number(null)` is 0, so null is checked first. */
+function fmt(n){ const x = (n == null || n === '') ? NaN : Number(n); return isFinite(x)?x.toLocaleString('en-IN',{maximumFractionDigits:2}):'—'; }
+function fmtOI(n){ if (n == null || n === '' || !isFinite(Number(n))) return '—'; n=Number(n); return n>=1e7?(n/1e7).toFixed(2)+'Cr':n>=1e5?(n/1e5).toFixed(1)+'L':n>=1e3?(n/1e3).toFixed(1)+'k':String(n); }
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* agCatch (PERF-DEBT T23): no catch on this page is silent — same contract as ui-kit.js / agchart.js. */
+const agCatch = window.agCatch || (function () {
+  const f = function (tag, e, why) {
+    const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+    r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+    if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+  };
+  f.counts = {}; window.agCatch = f; return f;
+})();
+/* T111: a price is a positive finite number or it is unknown (null) — never 0, never the entry. */
+const pos = v => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) && n > 0 ? n : null; };
+const num = v => { const n = Number(v); return v != null && v !== '' && Number.isFinite(n) ? n : null; };
+const inrS = v => v == null ? '₹—' : ((v >= 0 ? '+' : '−') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN'));
+/* T111: what the open card may claim about the current price.
+   Returns {ltp, stale, why}. ltp null = unknown: no P&L is computed from it. */
+function priceState(d, p) {
+  const ltp = pos(d.currentPrice != null ? d.currentPrice : p.currentPrice);
+  if (ltp == null) return { ltp: null, stale: true, why: 'no current price from the server' };
+  if (d.stale) return { ltp, stale: true, why: d.staleReason || 'price is stale (last stored one)' };
+  return { ltp, stale: false, why: '' };
+}
+/* T111: strangle/condor engine numbers are PER UNIT (credit, maxLoss). Position ₹ = per unit × qty (lots) × lot. */
+function strangleRisk(p) {
+  const lot = pos(p.lot) || pos(p.sizing && p.sizing.lotSize);
+  const lots = pos(p.qty);
+  const mult = lot && lots ? lot * lots : null;
+  const credit = num(p.credit);
+  const cRs = credit != null && mult ? credit * mult : null;
+  /* Defined risk only when EACH short side has its own wing. */
+  const defined = p.structure === 'CONDOR' && !!(p.ceWing && p.ceWing.strike) && !!(p.peWing && p.peWing.strike);
+  const ml = num(p.maxLoss);
+  const lossTxt = !defined ? 'max loss UNBOUNDED (naked short)'
+    : (ml != null && mult ? 'max loss ₹' + Math.round(ml * mult).toLocaleString('en-IN') + ' (₹' + ml + '/unit)' : 'max loss — (not sent)');
+  const credTxt = cRs != null ? 'credit ₹' + Math.round(cRs).toLocaleString('en-IN') + ' (₹' + credit + '/unit × ' + lots + ' lot × ' + lot + ')'
+    : (credit != null ? 'credit ₹' + credit + '/unit (lot not sent — position ₹ unknown)' : 'credit —');
+  return { defined, credTxt, lossTxt, mult };
+}
 function toast(msg, kind){ const t=$('toast'); t.textContent=msg; t.className='show '+(kind||''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='',3200); }
 
 function setFilter(inst, f){
@@ -316,15 +357,50 @@ function setFilter(inst, f){
 }
 
 // ---------- chains ----------
+/* T114 (Part B #8): /api/watchlist sends no quote time, so the page ages its OWN last good read.
+   A row with no trade today (volume 0, no day high/low) carries the PREVIOUS CLOSE as its "ltp"
+   (live 2026-10-12: NIFTY 20050 CE ltp 2589.8 = prevClose, volume 0) — that is not a live price,
+   so it is labelled and cannot be bought at. BUY also refuses a chain read older than 15 s. */
+const CHAIN_MAX_AGE_MS = 15000;
+const _wlAt = { SENSEX:null, NIFTY:null }, _wlErr = { SENSEX:null, NIFTY:null };
+function rowState(r) {
+  const ltp = pos(r && r.ltp);
+  if (ltp == null) return { ltp: null, live: false, why: 'no LTP from the feed' };
+  const vol = num(r.volume);
+  const traded = (vol != null && vol > 0) || r.high != null || r.low != null;
+  if (!traded) return { ltp, live: false, why: 'no trade today — this is the previous close, not a live price' };
+  return { ltp, live: true, why: '' };
+}
+function buyCheck(r, readAt, now) {
+  const s = rowState(r);
+  if (!s.live) return { ok: false, why: s.why };
+  const age = (now || Date.now()) - (readAt || 0);
+  if (!(readAt > 0) || age > CHAIN_MAX_AGE_MS) return { ok: false, why: 'the chain read is ' + (readAt > 0 ? Math.round(age / 1000) + ' s old' : 'missing') + ' — wait for the next refresh' };
+  return { ok: true, ltp: s.ltp };
+}
+function chainMeta(inst) {
+  const el = $('atm_'+inst), d = _wlData[inst], at = _wlAt[inst];
+  const age = at ? Date.now() - at : null;
+  const stale = !!at && (!!_wlErr[inst] || age > CHAIN_MAX_AGE_MS);
+  el.textContent = (d && d.atm ? 'ATM ' + fmt(d.atm) : 'ATM —') + (at ? ' · read ' + new Date(at).toLocaleTimeString('en-IN', { hour12: false }) : '') + (stale ? ' · STALE' : '');
+  el.classList.toggle('stale', stale);
+  el.title = stale ? 'Last good read ' + Math.round(age / 1000) + ' s ago' + (_wlErr[inst] ? ' — latest read failed: ' + _wlErr[inst] : '') + '. Prices shown are from that read; BUY is refused until a fresh read.'
+    : 'Time of the page\'s last good /api/watchlist read (the API sends no quote time).';
+}
 async function loadChain(inst){
   try{
     const r = await fetch(`${API}/api/watchlist?inst=${inst}`, { cache:'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
-    _wlData[inst] = d;
+    _wlData[inst] = d; _wlAt[inst] = Date.now(); _wlErr[inst] = null;
     if (d.spot) $('spot_'+inst).textContent = fmt(d.spot);
-    if (d.atm)  $('atm_'+inst).textContent  = 'ATM '+fmt(d.atm);
     renderChain(inst, d);
-  }catch(e){ $('body_'+inst).innerHTML = `<tr><td colspan="7" class="loading">⚠ ${e.message}</td></tr>`; }
+  }catch(e){
+    agCatch('trade.chain.' + inst, e, 'shown as STALE / unavailable on the chain');
+    _wlErr[inst] = String((e && e.message) || e);
+    if (!_wlData[inst]) $('body_'+inst).innerHTML = `<tr><td colspan="7" class="loading">⚠ Chain unavailable — ${esc(_wlErr[inst])}</td></tr>`;
+  }
+  chainMeta(inst);
 }
 function loadAllChains(){ INSTS.forEach(loadChain); }
 
@@ -345,7 +421,7 @@ async function loadIndexQuotes(){
       el.textContent = fmt(price);
       el.title = [q.source, q.freshness === 'closed' ? 'Market closed · last quote' : q.freshness, q.updatedAt ? new Date(q.updatedAt).toLocaleString('en-IN', { timeZone:'Asia/Kolkata' }) + ' IST' : ''].filter(Boolean).join(' · ');
     });
-  }catch(_){ /* The chain response may still provide the header quote. */ }
+  }catch(e){ agCatch('trade.indices', e, 'the chain response may still provide the header quote'); }
 }
 
 function renderChain(inst, d){
@@ -357,25 +433,33 @@ function renderChain(inst, d){
   if (!rows.length){ tbody.innerHTML = `<tr><td colspan="7" class="loading">No ${f==='CE'?'calls':'puts'}</td></tr>`; return; }
   tbody.innerHTML = rows.map(r => {
     const atm = r.strike === d.atm;
-    const cc = r.chng>0?'up':r.chng<0?'dn':'flat';
-    const sign = r.chng>0?'+':'';
-    const label = `${fmt(r.strike)} ${r.type}`;
-    return `<tr class="${atm?'atm':''}">
+    const s = rowState(r);
+    const t = String(r.type || '').toUpperCase() === 'PE' ? 'PE' : 'CE';
+    const chP = num(r.chngPct);
+    const cc = !s.live || chP == null ? 'flat' : chP>0?'up':chP<0?'dn':'flat';
+    const chTxt = !s.live || chP == null ? '—' : (chP>0?'+':'') + fmt(chP) + '%';
+    const label = `${fmt(r.strike)} ${t}`;
+    return `<tr class="${atm?'atm':''}${s.live?'':' notrade'}">
       <td class="l">${label}${atm?'<span class="badge">ATM</span>':''}</td>
-      <td><span class="ltp ${r.type.toLowerCase()}">${fmt(r.ltp)}</span></td>
+      <td><span class="ltp ${t.toLowerCase()}" ${s.live?'':`title="${esc(s.why)}"`}>${fmt(s.ltp)}</span>${s.ltp!=null&&!s.live?'<span class="prevtag">prev</span>':''}</td>
       <td>${fmt(r.low)}</td>
       <td>${fmt(r.high)}</td>
-      <td class="${cc}">${sign}${fmt(r.chngPct)}%</td>
+      <td class="${cc}" ${!s.live?`title="${esc(s.why)}"`:''}>${chTxt}</td>
       <td>${fmtOI(r.oi)}</td>
-      <td class="c"><button class="buy ${r.type.toLowerCase()}" ${r.ltp>0?'':'disabled'}
-          onclick="buy('${inst}','${r.type}',${r.strike},${r.ltp})">BUY</button></td>
+      <td class="c"><button class="buy ${t.toLowerCase()}" ${s.live?'':`disabled title="${esc(s.why)}"`}
+          onclick="buy('${inst}','${t}',${Number(r.strike)},${s.ltp==null?'null':s.ltp})">BUY</button></td>
     </tr>`;
   }).join('');
 }
 
 // ---------- trade ----------
 async function buy(inst, type, strike, ltp){
-  if (!(ltp>0)){ toast('No live LTP yet for this strike','warn'); return; }
+  /* T114: re-check the row the button was drawn from: no trade today or a chain read older than
+     15 s is refused (the price would be the previous close or an old quote). */
+  const row = ((_wlData[inst] && _wlData[inst].rows) || []).find(r => Number(r.strike) === Number(strike) && String(r.type).toUpperCase() === type);
+  const chk = row ? buyCheck(row, _wlAt[inst]) : { ok: false, why: 'strike no longer in the chain' };
+  if (!chk.ok){ toast('BUY refused — ' + chk.why, 'warn'); return; }
+  ltp = chk.ltp;
   if (!confirm(`PAPER BUY\n\n${inst} ${strike} ${type} @ ₹${ltp}\n\nProceed?`)) return;
   try{
     const r = await fetch(`${API}${CFG[inst].posApi}/enter`, {
@@ -388,18 +472,38 @@ async function buy(inst, type, strike, ltp){
       return;
     }
     const p = d.position||{};
-    toast(`✅ BUY ${inst} ${p.strike} ${p.type} @ ₹${p.entryPrice}${p.lots?' · '+p.lots+' lot':''}`, 'ok');
+    toast(`✅ BUY ${inst} ${p.strike ?? strike} ${p.type ?? type} @ ${p.entryPrice != null ? "₹" + p.entryPrice : "₹— (server sent no entry)"}${p.lots?' · '+p.lots+' lot':''}`, 'ok');
     _seen[inst] = null;
     loadLiveTrades();
   }catch(e){ toast(e.message,'err'); }
 }
 
+/* T111: the server closes at its STORED currentPrice when no exitPrice is sent
+   (server.js /exit: `parseFloat(req.body.exitPrice) || position.currentPrice`).
+   That is fine only when the last read was fresh. When the price is stale or
+   unknown the page asks for the exit premium — blank cancels — instead of letting
+   the server book an old number. Never sends 0 or the entry price. */
+const _px = {};   // inst -> last priceState
+function exitBody(st, typed) {
+  if (st && !st.stale && st.ltp != null) return { reason: 'MANUAL' };
+  const v = pos(typed);
+  return v == null ? null : { reason: 'MANUAL', exitPrice: v };
+}
 async function exitPos(inst){
-  if (!confirm(`Exit (SELL) the open ${inst} position at current LTP?`)) return;
+  const st = _px[inst] || { ltp: null, stale: true, why: 'no price read yet' };
+  let body;
+  if (!st.stale && st.ltp != null) {
+    if (!confirm(`PAPER EXIT ${inst}\n\nThe server books the exit at its last fresh LTP (≈ ₹${st.ltp}).\n\nProceed?`)) return;
+    body = exitBody(st);
+  } else {
+    const typed = prompt(`PAPER EXIT ${inst}\n\nThe current price is STALE/unknown (${st.why}).\nThe server would otherwise book the last stored price.\n\nType the exit premium (₹ per unit). Blank = cancel.`, '');
+    body = exitBody(st, typed);
+    if (!body) { if (typed != null) toast('Exit cancelled — the exit premium must be a positive number', 'warn'); return; }
+  }
   try{
     const r = await fetch(`${API}${CFG[inst].posApi}/exit`, {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ reason:'MANUAL' })
+      body: JSON.stringify(body)
     });
     const d = await r.json();
     if (!r.ok){ toast('Exit failed: '+(d.error||r.status),'err'); return; }
@@ -414,7 +518,7 @@ async function exitPos(inst){
 async function loadLiveTrades(){
   const results = await Promise.all(INSTS.map(async inst => {
     try{ const r = await fetch(`${API}${CFG[inst].posApi}`, { cache:'no-store' }); return { inst, d: r.ok ? await r.json() : null }; }
-    catch(e){ return { inst, d:null }; }
+    catch(e){ agCatch('trade.position.'+inst, e, 'counted and shown as unavailable'); return { inst, d:null }; }
   }));
   let html = '', open = 0, unavailable = 0;
   results.forEach(({inst,d}) => {
@@ -422,13 +526,17 @@ async function loadLiveTrades(){
     if (!d.open || !d.position){ _seen[inst]=null; return; }
     open++;
     const p = d.position;
-    const ltp = Number(d.currentPrice ?? p.currentPrice ?? p.entryPrice);
-    const entry = Number(p.entryPrice);
-    const sl = Number(p.movingStop ?? p.sl ?? 0);
-    const tp = Number(d.target ?? entry*2.5);
-    const trail = Number(d.trailStop ?? p.movingStop ?? 0);
+    /* T111: was `currentPrice ?? p.currentPrice ?? p.entryPrice` — a missing price
+       fell back to the ENTRY, which prints a confident +0.0 % / ₹0 P&L; SL/trail
+       fell back to 0 and target to a guessed entry×2.5. Unknown now stays "—". */
+    const st = priceState(d, p); _px[inst] = st;
+    const ltp = st.ltp;
+    const entry = pos(p.entryPrice);
+    const sl = pos(p.movingStop ?? p.sl);
+    const tp = pos(d.target);
+    const trail = pos(d.trailStop ?? p.movingStop);
     const locked = !!(d.trailLocked || p.trailLocked);
-    const pct = Number(d.pnlPct ?? ((ltp-entry)/entry*100));
+    const pct = (ltp != null && entry != null) ? (ltp - entry) / entry * 100 : null;
     /* CONTRACTS, not lots, and never a guess.
        This was `Number(p.quantity || p.lots || 1)`, which mixed two different
        units in one fallback chain: `quantity` is total contracts (lots × lot
@@ -443,23 +551,24 @@ async function loadLiveTrades(){
       : (Number.isFinite(Number(p.lots)) && Number(p.lots) > 0 && Number.isFinite(Number(p.lotSize)) && Number(p.lotSize) > 0
           ? Number(p.lots) * Number(p.lotSize)
           : null);
-    const abs = contracts !== null ? (ltp - entry) * contracts : null;
-    const cls = pct>0.05?'up':pct<-0.05?'dn':'flat';
-    const side = (p.type||'').toLowerCase();
+    const abs = contracts !== null && pct !== null ? (ltp - entry) * contracts : null;
+    const cls = pct == null ? 'flat' : pct>0.05?'up':pct<-0.05?'dn':'flat';
+    const side = String(p.type||"").toUpperCase()==="PE" ? "pe" : "ce";   // T114: class from a known set, never raw server text
     const key = `${p.strike}_${p.type}`;
     const isNew = _seen[inst] !== key; _seen[inst] = key;
     html += `<div class="card ${side} ${isNew?'blink':''}">
       <div class="ct">
         <span class="inst">${inst}</span>
         <span class="strike mono">${fmt(p.strike)}</span>
-        <span class="side ${side}">${p.type}</span>
+        <span class="side ${side}">${esc(p.type)}</span>
         <span class="pnl">
-          <span class="pct mono ${cls}">${pct>=0?'+':''}${pct.toFixed(1)}%</span>
-          <span class="abs mono ${abs===null?'':cls}" ${abs===null?'title="this position did not record its contract size — the rupee figure cannot be computed and is not guessed"':''}>${abs===null?'₹—':((abs>=0?'+':'')+'₹'+Math.round(abs))}</span>
+          <span class="pct mono ${cls}">${pct==null?'—':(pct>=0?'+':'')+pct.toFixed(1)+'%'}</span>
+          <span class="abs mono ${abs===null?'':cls}" ${abs===null?`title="${pct==null?'no current price — P&amp;L not computed':'this position did not record its contract size — the rupee figure cannot be computed and is not guessed'}"`:''}>${abs===null?'₹—':((abs>=0?'+':'')+'₹'+Math.round(abs))}</span>
         </span>
       </div>
+      ${st.stale ? `<div class="stale-note" style="font-size:10.5px;color:var(--amber,#e0a030);padding:2px 0">⚠ STALE price — ${esc(st.why)}${d.priceAgeMs!=null?' · '+Math.round(d.priceAgeMs/1000)+'s old':''}. P&amp;L is at the last stored price${ltp==null?' (none — not computed)':''}; EXIT will ask for the exit premium.</div>` : ''}
       <div class="metrics">
-        <div class="m"><div class="k">LTP</div><div class="v ltp mono">${fmt(ltp)}</div></div>
+        <div class="m"><div class="k">LTP${st.stale?' ⚠':''}</div><div class="v ltp mono">${fmt(ltp)}</div></div>
         <div class="m"><div class="k">SL</div><div class="v sl mono">${fmt(sl)}</div></div>
         <div class="m"><div class="k">Target</div><div class="v tp mono">${fmt(tp)}</div></div>
         <div class="m"><div class="k">Trail SL</div><div class="v tr mono">${fmt(trail)}${locked?'<span class="lock">🔒 locked</span>':''}</div></div>
@@ -478,9 +587,15 @@ async function loadLiveTrades(){
 async function loadMode(){
   try{
     const h = await fetch(`${API}/api/health`,{cache:'no-store'}).then(r=>r.json());
-    const live = /live/i.test(h.tradeMode||'');
-    const b = $('modeBadge'); b.textContent = live?'LIVE':'PAPER'; b.className = 'mode'+(live?' live':'');
-  }catch(_){}
+    const b = $('modeBadge');
+    /* T114: a health reply without tradeMode is not proof of PAPER — say the mode is unknown. */
+    if (!h || !h.tradeMode) { b.textContent = 'MODE ?'; b.className = 'mode unk'; b.title = 'the server did not say which trade mode it is in'; return; }
+    const live = /live/i.test(h.tradeMode);
+    b.textContent = live?'LIVE':'PAPER'; b.className = 'mode'+(live?' live':''); b.title = 'server trade mode: ' + h.tradeMode;
+  }catch(e){
+    agCatch('trade.mode', e, 'badge shows MODE ?');
+    const b = $('modeBadge'); b.textContent = 'MODE ?'; b.className = 'mode unk'; b.title = 'could not read /api/health — the trade mode is unknown';
+  }
 }
 
 // ---------- strangle engine ----------
@@ -492,15 +607,26 @@ async function loadStrangle(){
     const st = $('strState'); st.textContent = s.enabled?'RUNNING':'OFF'; st.className = 'str-state'+(s.enabled?' on':'');
     const tg = $('strToggle'); tg.textContent = s.enabled?'Disable':'Enable'; tg.className = 'str-toggle '+(s.enabled?'on':'off');
     const c = s.config||{};
-    $('strCfg').textContent = `ATM±${c.otmPct}% · ${c.stopMult}× stop · TP ${c.tpPct}% credit`;
-    $('strStats').innerHTML = `Today: <b>${s.closedToday||0}</b> closed · <b>${s.winRate||0}%</b> win · P&L <b class="${(s.netPnl||0)>=0?'up':'dn'}">${(s.netPnl||0)>=0?'+':''}₹${Math.round(s.netPnl||0)}</b>`;
+    /* T114: a missing config value is "—", never "undefined". */
+    const cv = v => (v == null || v === '' ? '—' : v);
+    $('strCfg').textContent = `ATM±${cv(c.otmPct)}% · ${cv(c.stopMult)}× stop · TP ${cv(c.tpPct)}% credit`;
+    /* T111: null netPnl / winRate printed as ₹0 / 0 %. Unknown is "—". */
+    const sNet = num(s.netPnl), sWr = num(s.winRate);
+    $('strStats').innerHTML = `Today: <b>${num(s.closedToday) ?? '—'}</b> closed · <b>${sWr==null?'—':sWr+'%'}</b> win · P&L <b class="${sNet==null?'':sNet>=0?'up':'dn'}">${inrS(sNet)}</b>`;
     $('strMeta').textContent = s.enabled ? 'live · NIFTY weekly' : 'idle';
-    $('strNote').textContent = s.note||'';
+    /* T114 (Part B #8): the engine reports a corrupt ledger / failed save — say it above the note. */
+    const warn = [s.ledgerCorrupt ? 'LEDGER CORRUPT — ' + (s.ledgerCorruptReason || 'no reason sent') + '; the totals above are not reliable' : '',
+                  s.lastSaveError ? 'last ledger save failed: ' + s.lastSaveError : ''].filter(Boolean).join(' · ');
+    $('strNote').innerHTML = (warn ? `<span class="str-warn">⚠ ${esc(warn)}</span><br>` : '') + esc(s.note || '');
+    $('strBox').classList.remove('stale');
 
     // ── Regime ladder + sizing (the Tier-1/2/3 intelligence) ──
     const iv = (s.ivRegime && (s.ivRegime.NIFTY || s.ivRegime.SENSEX)) || null;
     const ivPct = iv && iv.pct != null ? iv.pct : null;
-    const minPct = Math.round((c.ivPctMin||0.5)*100), tailPct = Math.round((c.tailSafePct||0.8)*100);
+    /* T114: the rung thresholds come from the engine config; when it sends none the page's
+       0.5 / 0.8 fallback is the engine default and is labelled as such. */
+    const cfgDefault = c.ivPctMin == null || c.tailSafePct == null;
+    const minPct = Math.round((c.ivPctMin ?? 0.5)*100), tailPct = Math.round((c.tailSafePct ?? 0.8)*100);
     // which rung is active right now
     const rung = ivPct==null ? 'wait' : ivPct < minPct ? 'skip' : ivPct >= tailPct ? 'condor' : 'strangle';
     const step = (id,label,danger)=>`<div class="str-step ${danger?'danger':''} ${rung===id?'on':''}">${label}</div>`;
@@ -510,27 +636,38 @@ async function loadStrangle(){
       <div class="str-cell"><div class="k">IV regime</div>
         <div class="v">${ivPct!=null?ivPct+'%':'—'} <span style="font-size:9px;color:var(--dim)">percentile</span></div>
         <div class="sub">${iv&&iv.iv!=null?'IV '+(iv.iv*100).toFixed(1)+'%':'building history…'} ${iv?'· '+(iv.history||0)+'d':''}</div></div>
-      <div class="str-cell"><div class="k">Active structure</div>
+      <div class="str-cell"><div class="k">Active structure${cfgDefault?' <span title="the engine sent no thresholds — 50/80 % are the page\'s assumed defaults">(assumed thresholds)</span>':''}</div>
         <div class="v">${rung==='skip'?'⏸ SKIP':rung==='condor'?'🛡 CONDOR':rung==='strangle'?'STRANGLE':'—'}</div>
         <div class="str-ladder">${step('skip','&lt;'+minPct+'% skip')}${step('strangle',minPct+'-'+tailPct+'% strangle')}${step('condor','≥'+tailPct+'% condor',true)}</div></div>
-      <div class="str-cell"><div class="k">Sizing @ ₹${((c.capital||100000)/100000).toFixed(0)}L</div>
+      <div class="str-cell"><div class="k">Sizing @ ${pos(c.capital)!=null?'₹'+(c.capital/100000).toFixed(0)+'L':'₹— (capital not sent)'}</div>
         <div class="v">${szLine}</div>
         <div class="sub">${sz.strangle?'half-Kelly · IV-scaled · margin-aware':''}</div></div>`;
     // open + recent closed
-    const open = (s.openPositions||[]).map(p =>
-      `<div class="str-trade"><span class="tag open">${p.structure==='CONDOR'?'🛡 CONDOR':'OPEN'}</span><span class="legs">${p.inst} ${p.pe.strike}PE / ${p.ce.strike}CE${p.structure==='CONDOR'&&p.peWing?` <span style="color:var(--dimmer);font-size:10px">[${p.peWing.strike}/${p.ceWing.strike} wings]</span>`:''}</span><span style="color:var(--dim)">credit ₹${p.credit}${p.maxLoss?` · maxLoss ₹${p.maxLoss}`:''} · ${p.qty} lot</span></div>`);
-    const closed = (s.recent||[]).map(t =>
-      `<div class="str-trade"><span class="tag ${t.reason==='TAKE_PROFIT'?'tp':'stop'}">${t.reason==='TAKE_PROFIT'?'TP':'STOP'}</span><span class="legs">${t.inst} ${t.pe.strike}PE / ${t.ce.strike}CE</span><span style="color:var(--dim)">${t.entryAt}→${t.exitAt}</span><span class="pnl ${t.pnlAbs>=0?'up':'dn'}">${t.pnlAbs>=0?'+':''}₹${Math.round(t.pnlAbs)}</span></div>`);
+    /* T111: credit/maxLoss are PER UNIT in /api/strangle/status; they were printed as
+       "credit ₹124.9 · maxLoss ₹75.1 · 1 lot" — 30× under the position's rupees on
+       BANKNIFTY. A naked strangle printed no risk at all; it now says UNBOUNDED. */
+    const open = (s.openPositions||[]).map(p => {
+      const k = strangleRisk(p), u = num(p.unrealizedPnl);
+      return `<div class="str-trade"><span class="tag open">${p.structure==='CONDOR'?'🛡 CONDOR':'OPEN'}</span><span class="legs">${esc(p.inst)} ${p.pe&&p.pe.strike}PE / ${p.ce&&p.ce.strike}CE${p.structure==='CONDOR'&&p.peWing?` <span style="color:var(--dimmer);font-size:10px">[${p.peWing.strike}/${p.ceWing?p.ceWing.strike:'—'} wings]</span>`:''}</span><span style="color:var(--dim)">${k.credTxt} · <span style="${k.defined?'':'color:var(--amber,#e0a030);font-weight:700'}">${k.lossTxt}</span></span><span class="pnl ${u==null?'':u>=0?'up':'dn'}" title="${u==null?esc(p.unrealizedPnlReason||'engine sent no unrealized P&L'):'unrealized, gross'}">${inrS(u)}</span></div>`;
+    });
+    const closed = (s.recent||[]).map(t => { const pa = num(t.pnlAbs);
+      return `<div class="str-trade"><span class="tag ${t.reason==='TAKE_PROFIT'?'tp':'stop'}">${t.reason==='TAKE_PROFIT'?'TP':'STOP'}</span><span class="legs">${esc(t.inst)} ${t.pe&&t.pe.strike}PE / ${t.ce&&t.ce.strike}CE</span><span style="color:var(--dim)">${esc(t.entryAt)}→${esc(t.exitAt)}</span><span class="pnl ${pa==null?'':pa>=0?'up':'dn'}">${inrS(pa)}</span></div>`; });
     const all = open.concat(closed);
     $('strTrades').innerHTML = all.length ? all.join('') :
       '<div style="font-size:11.5px;color:var(--dimmer);padding:4px 2px">No strangles today. When enabled, it sells one ATM±'+(c.otmPct||1.5)+'% NIFTY strangle per weekly cycle.</div>';
-  }catch(e){ $('strNote').textContent = '⚠ '+e.message; }
+  }catch(e){
+    agCatch('trade.strangle', e, 'shown as STALE in the strangle box');
+    $('strBox').classList.add('stale');
+    $('strNote').innerHTML = `<span class="str-warn">⚠ STALE — strangle status read failed at ${new Date().toLocaleTimeString('en-IN',{hour12:false})} (${esc(e.message)}). The figures above are from the last good read.</span>`;
+  }
 }
 async function toggleStrangle(){
   const want = !_strEnabled;
   if (want && !confirm('Enable the PAPER short-strangle auto-seller?\n\nIt will sell one NIFTY weekly strangle (ATM±1.5%) when the chain is live. Paper only — no real orders. Forward-test before trusting.')) return;
   try{
-    await fetch(`${API}/api/strangle/enable`,{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({enabled:want}) });
+    /* T114: the toast used to say ENABLED even when the server refused. */
+    const r = await fetch(`${API}/api/strangle/enable`,{ method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({enabled:want}) });
+    if (!r.ok) { toast('Strangle engine NOT changed — server said HTTP ' + r.status, 'err'); loadStrangle(); return; }
     toast(want?'🟣 Strangle engine ENABLED (paper)':'Strangle engine disabled', want?'ok':'warn');
     loadStrangle();
   }catch(e){ toast(e.message,'err'); }

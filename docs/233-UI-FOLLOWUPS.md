@@ -1087,3 +1087,1007 @@ strength, T103 MAILBOX line).
 `public/js/ui-table.js`, `public/iv-oi-ema.html` (CSS only), this doc, the TASKS.md T104 row, PROGRESS-S2.md.
 Backups before any edit (T101-T103 work kept) in `backups/t104-cols_2026-10-12/`. No backend file touched, no
 restart, nothing committed.
+
+## T105 Alert Center vs §8
+
+**Task.** Check `/alerts.html` against PROMPT-OPTION-SYSTEM.md §8 ALERTS (final) and build only the missing or
+partial UI the backend already supports. The program has no Telegram (removed at the owner's request): the inbox
+and this page are the only alert channels, so the page never shows, mentions or configures it.
+
+**How it was checked (2026-10-12 ~11:05 IST, market open).** Read-only GETs of `/api/alerts-engine/status`,
+`/settings`, `/summary`, `/feed?limit=2000` and `config/alerts.json`; headless Edge against the live :3000 at
+1366x768 and 390x844 on the log, summary and settings tabs (before), then on every tab (after). Nothing was
+clicked or POSTed live (no mute, enable or settings save).
+
+**Gap table (before T105).**
+
+| §8 item | Before | Evidence | After |
+|---|---|---|---|
+| 28 types grouped P1-P5 | partial | Settings listed the engine's 37 rules by its own numbering, no §8 grouping; 3 §8 types have no engine rule | Types (§8) tab: 28 rows by P1-P5, engine rule(s), LIVE/PARTIAL, live on/off, threshold values; read only. 16 present / 9 partial / 3 missing |
+| [STOCK]/[INDEX] tag on every alert | present (log) / missing (summary) | all 500 feed rows carry `tag`; summary table had no Tag column | `tagCell` on log, summary and digest rows; anything not STOCK/INDEX renders "[—]" |
+| Priority on every alert | present | P1-P5 chip in log and summary | unchanged |
+| Chart deep-link to the exact candle | partial | 497 of 500 feed rows have `chart` with `at=`; 3 (digest, rateLimit, dataHealth) have none; summary rows have no `chart` | `chartCell`: the backend URL (local `/*.html?` only), else "no candle" with the reason; summary joins the feed by id (all 546-556 rows linked live) |
+| No duplicates | present (backend) | engine dedupe `dedupeMin` 15; page dedupes by id | dedupe minutes shown in the Types header |
+| 09:00 pre-open digest (P4) | missing | digest was one row in the log | Pre-open digest tab: digest text + the day's P4 alerts marked in / after digest; "not built yet" before 09:00 |
+| 15:45 day summary (P1/P2 + outcome) | partial | summary tab existed; null time-to-2X showed "no"; final/not-final in small text | NOT FINAL banner until the backend says `saved`; Tag + Chart columns; every null "—" |
+| Settings: each type on/off, thresholds, mute LOTTERY | present | Settings tab (T58 Sound/Enabled kept) | unchanged |
+| Quiet mode (P1 only) | partial | state only in a small header text that also said "Telegram off" | header chip "Quiet mode off — all priorities · LOTTERY muted" (amber when quiet) |
+| No Telegram | violated | header text + 5 Settings fields + option-system key list mentioned it | removed from source and from everything rendered (delivery list, option-system list and inputs filtered) |
+
+**What changed in `public/alerts.html`.**
+
+* Tabs `Types (§8)` and `Pre-open digest` (pane-types, pane-digest). On a phone the tab buttons sit in one
+  horizontally scrolling row (`.tabbtns`), so the pane is not pushed down by a third row of tabs.
+* The §8 → engine-rule map is the page's reading of the spec (`S8`, 28 entries); a backend `rules[].spec8` field
+  wins when it appears. Engine types beyond §8 (11: news diagram, buzz, config/token/restart checks) are listed in
+  a collapsed line under the header.
+* Day summary: `sumHeadHtml` / `sumRowHtml`; final only when `/summary` says `saved`.
+* Settings keeps all fields except the removed channel ones; `collect()` still copies the full config, so a save does
+  not drop the config keys the page no longer shows.
+* Kept: T54 Scorecard, T55 Capture, T58 mute wording, Sound / Enabled toggles, unread state, filters.
+
+**API request (MAILBOX 2026-10-12 11:15, S2 → S1).** `/settings rules[].spec8`; `/summary rows[].chart` + `at`;
+§8 #6 (squeeze reversal at an OI wall), #8 (Reversal TOP/BOTTOM with success % and n) and #19 (reversal against an
+open trade, "Exit warning") have no engine rule and are shown "missing".
+
+**Tests / checks.**
+
+* `test/ui-alerts-s8.test.js` (new, 44): 28 types numbered 1-28 in P1-P5 order (6/9/6/5/2); live on/off and
+  thresholds from config; missing type kept; spec8 override; read-only catalogue; tag + candle link (or "no
+  candle") on log, summary and digest rows; javascript: / off-site chart URLs not linked; NOT FINAL before 15:45,
+  still not final unsaved after it, final when saved; nulls "—"; no "Telegram" in the source or in any rendered
+  output; whole page script in a stub DOM: no POST on load or on opening all 8 tabs; escaping.
+* `test/ui-qa.test.js`: the tag assertion now checks `tagCell`.
+* All 24 `test/ui-*.test.js`, `test/perf-budget.test.js` (47) and `test/alerts-engine.test.js` (171) pass.
+* Headless Edge, live, 1366x768 and 390x844: page scroll 0 (attempted, x and y) on log, types, digest, summary
+  and settings; 0 non-GET requests; console only the favicon 404 and the known `GET /api/alerts-engine/mute/changes`
+  404 (route not mounted on the running bot yet; the Settings note already says so). Screenshots
+  `reports/ui/2026-10-12/t105-{log,types,digest,summary,settings}-{1366,390}.png` (`-before` for the old page; live
+  toasts hidden in the screenshot only).
+
+**Files / backups.** New: `test/ui-alerts-s8.test.js`. Changed: `public/alerts.html`, `test/ui-qa.test.js`, this
+doc, the TASKS.md T105 row, PROGRESS-S2.md, MAILBOX.md (one line). Backups in `backups/t105-alerts_2026-10-12/`.
+No backend file touched, no restart, nothing committed.
+
+## T106 Account risk panel
+
+**Spec.** PROMPT-OPTION-SYSTEM.md Phase 6: one risk module — max daily loss ₹, max open trades, max trades/day,
+stop after 2 consecutive losses, one position per underlying; persisted; read-only first. Paper only.
+
+**Gap check (2026-10-12).** No page showed the Phase 6 risk module. `home.html` ("Risk limits used") and
+`command-pro.html` read `/api/risk`, which covers only the SENSEX/NIFTY directional engines (capital × daily-loss
+%, engine streak, env MAX_TRADES_PER_DAY) — not the five `risk.*` rules, not the 13 paper books, not
+one-per-underlying. `/api/risk/status` is the risk guard / kill switch config. `readiness.html` is broker/live
+gates. `risk-module.js` (status / canEnter) is **not mounted** on the server (`/api/risk-module/status` → 404;
+system-map.js already says "Not mounted").
+
+**Where.** `/option-system.html`, right column, above the change log — the five limits are the `risk.*` settings
+edited on that same page, and canEnter's default scope `own` is the option system's own trades. On a phone (≤1100
+px, one column) the card is first, the settings table and change log follow.
+
+**What it shows** (`public/js/risk-panel.js`, pure functions + a small browser loader):
+
+* Four numeric rules: value / limit, bar, state. Daily loss reads `₹-893 / ₹-10,000` (₹, English digits, Indian
+  grouping, sign before digits); counts read `37 / 3`.
+* **HIT** = the backend's `rules[k].wouldBlock === true` only. **NEAR** = not HIT and ≥ 70 % of the backend
+  limit (daily loss: −current ÷ limit; a profit day = 0 %). **OK** below. `current` or `limit` null → "—", no bar.
+  (NEAR is the one page-side calculation; the 70 % line is not a backend field.)
+* One per underlying: on/off from the limit, the open underlyings with counts (`BANKNIFTY ×1, NIFTY ×34, …`),
+  HIT from wouldBlock; empty map → "no open underlying".
+* Would block new entry: only from a canEnter answer (`allow` false → yes + reasons). Without the route:
+  "— canEnter not exposed". `status.anyWouldBlock` is shown separately and labelled as such.
+* Scope: COMPLETE / **PARTIAL** + every book from `perSource` (`*` = open positions not persisted, tooltip has
+  closed/open per book). PARTIAL when scope = own (other books not counted), `openUnknown` non-empty, daily-loss
+  `partial`, or an unreadable ledger — each reason printed. Never summed silently.
+* "not enforced — display only" from `enforced:false`; asOf; config source. Scope select (account | own) and the
+  underlying select for canEnter are GET view choices only.
+* Endpoint missing / non-JSON → "risk data unavailable" + the HTTP status + a note that home's card is the
+  SENSEX/NIFTY-only `/api/risk`. `ok:false` → the backend error. canEnter is asked only when status exists (one
+  404 per 60 s poll, not two).
+* No POST, no method, no order, no enable control; catches through `agCatch`; every API string escaped.
+* `?riskFixture=1` renders `public/js/fixtures/risk-module-status.json` (captured 11:19 IST with
+  `node risk-module.js`, read-only) with a FIXTURE badge — for screenshots/review only.
+
+**Live today.** "risk data unavailable — GET /api/risk-module/status answered HTTP 404". The fixture (real
+ledgers, 11:19) shows: daily loss ₹-893 / ₹-10,000 OK; open 37 / 3 HIT; trades 39 / 6 HIT; losses in a row
+2 / 2 HIT; one-per-underlying HIT (NIFTY ×34, SENSEX ×2, BANKNIFTY ×1); PARTIAL (strangle-engine, trend-ride-engine
+open not persisted). Scope `own`: all 0, nothing blocked.
+
+**API request (MAILBOX 2026-10-12 11:22, S2 → S1).** `GET /api/risk-module/status?scope=account|own` → status()
+verbatim; `GET /api/risk-module/can-enter?underlying=U&scope=own` → canEnter with `record:false` (a GET must not
+write the decision counters).
+
+**Tests / checks.**
+
+* `test/ui-risk.test.js` (new, 43): ₹ / count formatting; NEAR at exactly 70 %, OK at 69.98 %, HIT only from
+  wouldBlock (9 / 6 without it = NEAR); null → "—"; PARTIAL for own / openUnknown / partial / unreadable,
+  COMPLETE otherwise; fixture panel values; canEnter yes / no / "—" / not exposed; unavailable + error text;
+  escaping; source has no POST / method / order / enable, catches via agCatch; page wiring.
+* All 25 `test/ui-*.test.js`, `test/perf-budget.test.js` (47), `test/risk-module.test.js` (81) pass.
+* Headless Chrome/Edge, live + fixture, 1366x768 and 390x844: page scroll 0 (attempted); 0 non-GET requests;
+  console only the favicon 404 and the expected `/api/risk-module/status` 404 (live). Screenshots
+  `reports/ui/2026-10-12/t106-{live,fixture}-{1366,390}.png`.
+
+**Files / backups.** New: `public/js/risk-panel.js`, `public/js/fixtures/risk-module-status.json`,
+`test/ui-risk.test.js`. Changed: `public/option-system.html`, this doc, TASKS.md T106 row, PROGRESS-S2.md,
+MAILBOX.md (one line). Backups in `backups/t106-risk_2026-10-12/`. No backend file touched, no restart, nothing
+committed.
+
+## T107 Paper vs backtest + learning
+
+**Spec.** PROMPT-OPTION-SYSTEM.md Phase 5 (paper vs backtest gap reported for fill, slippage and win %; a gap
+over 20 % means investigate), Phase 8 (after 200 outcomes: win rate / avg R per factor, score bucket and signal
+family; weight or gate changes are proposed with evidence, never auto-applied, the owner approves), section 6
+Learning log.
+
+**Gap check (before building).**
+
+| Page | What it has | Paper vs backtest? | Learning progress? |
+|---|---|---|---|
+| readiness.html | live-trade / reco gates from /api/readiness | no | no |
+| iv-oi-ema.html | 9 spec tabs; REVERSAL STATS = backtest + rolling paper for the reversal family only | reversal only, no fill / slippage gap | no |
+| quant.html | /api/quant metrics | no | no |
+| strategy.html | chain + PoP seller | no | no |
+| option-system.html | settings + account risk (T106) | no | no |
+| alerts.html | day summary (outcomes per rule, today only), scorecard (backtest of alerts) | no paper side | no cumulative n |
+| dashboard.html | "Has this ever worked?" (paper and backtest per engine, different engines) | no fill / slippage gap per family | no |
+
+Backend (read only): no endpoint compares paper with backtest, and no endpoint aggregates the learning log.
+alerts-engine writes `data/alerts-engine/learning.jsonl` (913 rows on 2026-10-12, per rule: maxMult,
+minutesTo2x, hitSL30) but serves only one day's summary. validation-harness.js has a paper-vs-backtest Sharpe
+check, not mounted and not per family. `/api/signal-paper/status` is a different engine (index credit spreads).
+
+**Where.** `/iv-oi-ema.html`, new tab **LEARNING** after the nine §5 tabs (deep link `?tab=learning`). This is
+the option system's own page, and its tab area already scrolls inside the frame, so the page itself does not scroll.
+
+**What it shows (public/js/learning-panel.js, read only).**
+
+1. *Paper vs backtest per signal family*: n paper / backtest, then for each of Fill, Slippage and Win % the
+   value "paper / backtest" and the gap. The gap is the backend's `gapPct[metric]`. The page subtracts nothing.
+   A missing gap shows "—" with the tooltip "backend sent no gap". A gap over `gapLimitPct` (default 20) is red,
+   and the row gets a red **investigate** chip, which sits next to the family name so it stays visible when the
+   table scrolls sideways. Exactly 20 is not flagged. A side with n < `minN` (30) shows "—", and so does that
+   metric's gap, with no flag.
+2. *Learning progress*: one card per family with outcomes n / `minOutcomes` (200) and a bar. Below 200 the card
+   says "no weight proposal until 200 outcomes". Proposals the backend sends early are **not drawn**, only counted
+   ("1 sent, not shown before 200"). At 200 or more, each backend proposal is listed with the label
+   "proposal — owner approves, never auto-applied", plus what, from → to, evidence and n.
+
+The view has no button, input, form or select, and no POST. It also has no apply, approve or enable control.
+Every API string is escaped.
+
+**Live (2026-10-12 11:31).** `GET /api/iv-oi-ema/learning` returns 404, so both sections show **unavailable**
+and name the endpoint that was asked for. Nothing is guessed. `?tab=learning&fixture=1` loads
+`/js/fixtures/learning.json`, a hand-made sample that is NOT live, and shows a FIXTURE badge. In the sample, the
+EMA row is flagged (win −26.4 %, slippage +29.2 %), reversal paper n=12 shows "—", mismatch has no gap, and
+2X/5X is at 233/200 with one proposal.
+
+**API request (MAILBOX 2026-10-12 11:30, S2 → S1).** `GET /api/iv-oi-ema/learning` →
+`{ok, asOf, gapLimitPct, minN, minOutcomes, families[]{id, label, paper{n, fillPct, slipPct, winPct, src},
+backtest{n, fillPct, slipPct, winPct, src}, gapPct{fill, slip, win}, investigate?, outcomes{n, src},
+proposals[]{what, from, to, evidence, n}}}`.
+
+**Tests / checks.**
+
+* `test/ui-learning.test.js` (new, 43). Covers: the defaults; a gap over 20 % flagged, 20 % not, 20.1 % flagged;
+  no backend gap → "—"; the script never subtracts; n < 30 on either side → "—" with no flag (even with a 150 %
+  gap); n = 30 shown; 118/200 withholds proposals, 200 shows them; the fixture rows; unavailable (404, error,
+  null); escaping of label, id, src, asOf and the proposal fields; no control and no POST; agCatch; page wiring;
+  load() fixture switch, 404 and network error.
+* `test/ui-ivoiema-tabs.test.js`: the nine spec tabs stay first and in order, and LEARNING is the only extra
+  tab (68 pass).
+* All 26 `test/ui-*.test.js`, `test/perf-budget.test.js` (47) and `test/iv-oi-ema.test.js` (199) pass.
+* Headless Edge, live and fixture, at 1366x768 and 390x844: page scroll 0 (attempted, both axes). 0 non-GET
+  requests. The console shows only the favicon 404 and the expected `/api/iv-oi-ema/learning` 404 (live).
+  Screenshots: `reports/ui/2026-10-12/t107-{live,fixture}-{1366,390}.png`.
+
+**Files / backups.** New files: `public/js/learning-panel.js`, `public/js/fixtures/learning.json`,
+`test/ui-learning.test.js`. Changed: `public/iv-oi-ema.html` (tab, `#lnPanel`, CSS, script tag),
+`public/js/iv-oi-ema-view.js` (renderLearning, lnPane; LEARNING never calls `/boards/learning`),
+`test/ui-ivoiema-tabs.test.js`, this doc, the TASKS.md T107 row, PROGRESS-S2.md and MAILBOX.md (one line).
+Backups are in `backups/t107-learning_2026-10-12/`. No backend file was touched, there was no restart, and
+nothing was committed.
+
+## T108 strategy.html vs its prompt
+
+2026-10-12 12:03–12:17, S2. Spec: `PROMPT-strategy-ui-redesign.md` (all of it) plus `PROMPT-FULL-UI-UPDATE.md`
+Part B (honesty) and Part C (strategy row). That prompt is older than the current UI kit, so the page keeps using
+`tokens.css`/`app.css`/`ui-kit.js`/`fit.js`/`rail.js` and no new design system was made. Its "commit", "server.js"
+and Telegram instructions were ignored. Edited files: only `public/strategy.html` and the new
+`test/ui-strategy.test.js`.
+
+**How the gap was checked.** Each item was checked live in headless Edge (`puppeteer-core`, :3000) at 1366x768
+and 390x844, in both dark and light. The check tried to scroll the page, read the computed tokens and contrast,
+pressed Enter and ↓ on the ATM premium, loaded each preset, and recorded every console error, every HTTP ≥ 400
+and every non-GET request. Before screenshots: `reports/ui/2026-10-12/t108-before-{dark,light}-{1366,390}.png`.
+
+**API errors (T31 note).** None were seen today. `/api/options/chain?instrument=NIFTY|SENSEX|BANKNIFTY` and
+`/api/nifty|banknifty|sensex` all returned 200. BANKNIFTY's chain was slow (3.1 s) and `/api/nifty` took 1.2 s.
+The only error on the page is `/favicon.ico` 404, which every page shows. The 404/500s T31 saw were backend
+(S1), either around the restart or transient, and not the page. No API request was needed, so MAILBOX has no line.
+
+**Gap table** (P = present, ½ = partial, M = missing; "now" = after T108)
+
+| Requirement (prompt §) | Before | Now | Evidence / what changed |
+|---|---|---|---|
+| §2 14 contract IDs, 3 endpoints, pop/sell payload, state model | P | P | test: all 14 IDs, 22 other IDs, the only `/api/` strings and the payload regex |
+| §2 lot only from `instLot`; null → EXECUTE disabled + `—` | P | P | `__lotRuleSelfCheck()` live: pass, every cell "—", button disabled |
+| §3.1 contrast ≥ 4.5 / 3 : 1, light scheme | P | P | live: label 5.77:1, text 15.65:1 (dark); 7.56 / 17.74 (light); tokens.css theme |
+| §3.1 type scale, tabular numbers, buy/sell paired with ▲▼ words | P | P | — |
+| §3.1 focus ring | ½ | P | the page used `outline/border-color: var(--focus)`, but `--focus` is a box-shadow, so those rules were invalid. Now `box-shadow: var(--focus)` and the hover border uses `--blue` |
+| §3.2 three zones, payoff hero, sticky summary | ½ | P | at 1366 the page scrolled **322 px**, PAPER EXECUTE was at y 958–1006 (off screen), and the payoff column was ~270 px wide. Now `main` is the `data-fit` region (page scroll 0), Payoff and Chain stay pinned while the Build column scrolls inside, and the columns are 270–290 / 1fr / 330–360 at 1280–1599 |
+| §3.2 phone: stack, collapsible chain, bottom summary | ½ | P | ui-kit's 58 px bottom nav **covered** the summary's 2nd row (BE, R:R, Lots). The bar now sits above the nav and is compact; its height is kept free as `main` margin (`reserveSummary`). Hide/Show chain button (`aria-expanded`), phone only |
+| §3.3 ghost example before the first leg | P | P | "EXAMPLE — a short straddle", no ₹ axis |
+| §3.3 BE / max P / max L / spot marked, shaded zones, ₹ tooltip | ½ | P | the x-range was a fixed ±7 % of spot, so at 1366 a 400-pt condor was a 1-px spike with labels on top of each other. It now spans strikes + spot + BEs with padding. BE labels are staggered. A max line is drawn only if it lies inside the drawn range |
+| §3.3 unbounded said, not clipped | ½ | P | **bug:** a net-SHORT call showed *Max Profit "Unbounded ⚠"* (short straddle/strangle/synthetic bear), when that profit is capped at the premium and the *loss* is what is unbounded. A long call's real unbounded profit showed as a clipped ₹ figure. A short put's max loss was the ±7 % scan value. Now `exactShape()` gets the exact extremes and BEs at 0, each strike and the last ray (the `pnlAt` formula is unchanged). The summary shows "Unbounded ▲" (profit) / "Unbounded ⚠" (loss) / "−₹14,46,250 @0" (short put, with a tooltip). R:R is "—" when one side is unbounded and "<0.01×" for a tiny ratio. The banner names the drawn range and the worst case at index 0 |
+| §3.4 sticky header, ATM chip, auto-scroll + Jump to ATM, OI aria, missing OI `—` | P | P | live: header `sticky`, ATM row visible on load. At 330–360 px the chip now sits under the strike instead of over the PE premium |
+| §3.4 large taps, add animates, selected stays highlighted | P | P | `.ltp-btn` 38 px, `legIn`, `.selected` + BUY/SELL tag |
+| §3.5 legs: toggle action/type, lots live, remove + undo, duplicate | P | P | — |
+| §3.5 presets + plain-language risk line | P | P | a preset that drops a leg because it has no premium now **names** that leg (a condor without a wing is a naked strangle) |
+| §3.5 feedback: summary flash, "last change" line | P | P | — |
+| §3.5 styled loading / error / empty states | ½ | P | the paper result was an `alert()`. It is now an inline, escaped read-out under the button and stays until a leg changes. A chain failure shows the HTTP status |
+| §3.6 keyboard: Enter adds, ↑/↓ move, Esc clears | ½ | P | live: after Enter, focus fell to `<body>`, so ↓ did nothing. `renderChain` now puts focus back on the same premium (and does the same after the 15 s refresh) |
+| §3.6 aria labels, chart text summary, reduced motion | P | P | — |
+| §3.6 Lighthouse ≥ 90 | ? | ? | **Unknown.** Lighthouse was not run (there is no Lighthouse in the repo) |
+| Part B 1 null ≠ 0 (premium) | ½ | P | a missing one-sided LTP showed **"₹0.0"** and added a ₹0 leg. Manual add with a blank premium added a ₹0 leg (`prem||0`). Now the chain cell shows "—" and is disabled, `clickLeg` refuses, and manual add refuses |
+| Part B 4/5 no GEX, no synthetic bid/ask | P | P | the page shows neither |
+| Part B 9 paper everywhere | P | P | one non-GET (`/api/pop/sell`), PAPER EXECUTE (₹0 risk), PAPER ONLY chip |
+| Escaping, no silent catch | M | P | `e.message` and the server's `reason` used to go raw into innerHTML. Now `esc()` is used. `.catch(()=>null)` was replaced by `agCatch` (5 tags) |
+
+Summary: 23 items. Before: 13 P, 8 ½, 1 M, 1 Unknown. After: 22 P and 1 Unknown (Lighthouse).
+
+**Not done, on purpose.** The 0.5/1/2-day horizons stay disabled ("not modelled"), because modelling time decay
+would change the payoff math and that is out of scope. No new endpoint was added, no IV is shown (so there is no
+ESTIMATED flag to show), and no order or execute action was added.
+
+**Tests / checks.**
+* `test/ui-strategy.test.js` (new, 51). It cuts the page's own `pnlAt` / `riskShape` / `exactShape` / `ltpOf` /
+  `ltpBtn` / `oiCell` / `esc` out of the inline script and runs them in a vm. Exact extremes are checked against a
+  brute-force scan of the same `pnlAt` (straddle, strangle, bull spread, condor, long call, short put, synthetic
+  bear). It also checks null "—", escaping, the IDs, the 3 endpoints, the one POST and its payload, no order
+  action, no `|| 75`, no alert, no silent catch, data-fit, the phone bar, the chain fold, focus, and the payoff window.
+* All 27 `test/ui-*.test.js` pass, as do `test/perf-budget.test.js` (47) and `test/dashboard-rule.test.js` (54).
+* Headless Edge after the change, at 1366 and 390, dark and light: page scroll 0 on both axes (it was 322 px at
+  1366). Nothing overlaps the nav. The payoff canvas ends at 638 px, inside `main` (which ends at 722). 0 non-GET
+  requests. The console shows only the favicon 404. Screenshots: `reports/ui/2026-10-12/t108-after-{dark,light}-{1366,390}.png`.
+
+**Files / backups.** Changed: `public/strategy.html`. New: `test/ui-strategy.test.js`. Also updated: this doc,
+the TASKS.md T108 row and PROGRESS-S2.md. Backups are in `backups/t108-strategy_2026-10-12/`. There was no
+restart and nothing was committed.
+
+## T109 pop.html vs its prompt
+
+Spec: `PROMPT-pop-seller-ui-sensibull.md`, plus `PROMPT-FULL-UI-UPDATE.md` Part B (honesty) and Part C (the pop row).
+The older prompt was written before the current UI kit, so the kit (tokens.css, app.css, ui-kit.js, fit.js, rail.js)
+was kept. Its instructions to commit or to touch server.js were ignored. Each item was checked live in headless Edge
+at 1366 and 390, in dark and light. Every POST except `/api/pop/payoff` (a pure calculation) was **blocked**, and
+auto-paper was forced off, so no paper position was created.
+
+Key: P = present · ½ = partial · M = missing · ? = unknown
+
+| # | Requirement | Before | After | Note |
+|---|---|---|---|---|
+| 1 | §1.1 a 2-leg structure is not called "Iron Condor"; amber SHORT STRANGLE banner | P | P | — |
+| 2 | §1.2 Max Loss row is required; UNBOUNDED when undefined | ½ | P | before, any `maxLoss` number the engine sent was printed even for uncovered legs, and a defined structure with no number read "UNBOUNDED". Now (`maxLossCell`): undefined risk is always UNBOUNDED (an engine number shows as ✗), defined risk shows the engine number or **NOT SENT** (amber) |
+| 3 | §1.3 unbounded tails drawn leaving the plot | ½ | P | two arrows were always drawn from the window minimum. Now one arrow per **uncovered side** (calls to the right, puts to the left), starting from the curve's end, with the label "no max loss — loss continues" |
+| 4 | §1.4 0/26 backtest warning is prominent | P | P | — |
+| 5 | Defined-risk test counts wings per side | M (**math bug**) | P | `classify` used "any 2 longs + 2 shorts = defined", so 2 shorts + 2 bought **puts** was called an iron condor while its call side was naked. This is the same class of bug T108 found. Now a short CE is covered only by a long CE, and a short PE only by a long PE |
+| 6 | §2 the 13 contract IDs | P | P | — |
+| 7 | §2 endpoints unchanged | P | P | the prompt says the curve comes back as `{underlying,pnl}`. The server actually sends `{spot,pnl}`, and the page reads `spot`, which is correct |
+| 8 | §2 engine numbers verbatim; reconcile only | ½ | P | the engine now sends `structureType`, `definedRisk` and `riskNote`, and the page ignored them. Now `riskNote` is shown verbatim (escaped). If `definedRisk` disagrees with the legs, a ✗ row says so and the page follows the legs |
+| 9 | §3.1 tokens, both themes, tabular nums | ½ | P | the canvas did not redraw when the top-bar (ui-kit) theme toggle was used. A MutationObserver on `data-theme` now redraws it |
+| 10 | §3.2 two columns; structure first on a phone | P | P | — |
+| 11 | §3.2 sticky context strip | P | P | — |
+| 12 | §3.2 compact positions summary on a phone | M | P | the `#ctxBook` chip in the sticky strip shows "3 · ₹6,474 gross" |
+| 13 | §3.3 sortable columns | M | P | header buttons with `aria-sort`. Missing values sort last in either direction. The Sort select still works and takes priority again when changed |
+| 14 | §3.3 PoP slider with a live count | ½ | P | `scanInfo` showed the engine's total. It now shows "N of 40 candidates ≥ 75% PoP, ≥ ₹20", plus the engine's own floor (`effectiveMinPoP` 78%) |
+| 15 | §3.3 helpful empty state | P | P | it now names the cause: "40 strike(s) pass the PoP floor but pay less than ₹20". Live at 12:20 the default min premium of ₹20 hid all 40 candidates (premiums ₹0.5–15 the evening before expiry). The default was left unchanged because it is the owner's choice |
+| 16 | §3.3 PoP heat scale | M | M | skipped: cosmetic, and colour alone carries no fact |
+| 17 | §3.3 Sell tap target + confirmation | ½ | P | the button now reads "✓ sent" or "blocked", and the reason appears in the inline `#popMsg`. `alert()` was removed. The button carries a row index instead of raw JSON in an attribute |
+| 18 | §3.3 styled scanning / error states with retry | ½ | P | there was no retry and the error text went raw into innerHTML. Also, the 5 s refresh wiped the table back to "Scanning…" every time, so rows flickered and a tap could miss. Now "Scanning…" shows only on first load or when the instrument changes |
+| 19 | §3.4 rows: legs, credit, max P/L, PoP, BEs, R:R, lot | P | P | credit is per unit, so it now says "/ unit". R:R for undefined risk reads "— (risk unbounded)". Lot is checked ✓/✗ against `instLot` (the registry). DTE comes from the engine |
+| 20 | §3.4 one-line verdict | ½ | P | there was no "Defined risk — max loss ₹X". The undefined text said "lose far more than the **₹21.7** credit", but that figure is per unit, so it understated the stake 65×. It now uses the engine's ₹ collected (`maxProfit`, e.g. ₹1,414) |
+| 21 | §3.4 confirm step for undefined risk | P | P | the wording now includes "I understand this can lose more than the credit" |
+| 22 | §3.5 profit/loss zones, BE guides, spot marker | P | P | — |
+| 23 | §3.5 max-profit / max-loss guides with ₹ labels | M | P | MAX +₹ is drawn at the engine's maxProfit. MAX −₹ is drawn only for defined risk; if the level is outside the ±4% window, the chart says so instead of moving it |
+| 24 | §3.5 hover P&L in ₹ and % | ½ | P | the % is "of the credit collected" (engine maxProfit). There is no % when maxProfit is missing |
+| 25 | §3.5 T+0 vs expiry, labelled | ½ | P | the API has no T+0 curve, so the chart is labelled "expiry only (no T+0 from the API)" and no T+0 line is faked |
+| 26 | §3.5 screen-reader text summary | ½ | P | `.sr-only` is not defined in tokens.css or app.css, so the summary and the table caption printed on screen. The page now defines it |
+| 27 | §3.6 position card with paper CLOSE | ½ (**math bug**) | P | CLOSE sent `exitPremium: 0`, so the server booked (entry − 0) × qty: **the whole credit as profit** on every manual close, at any market price. The page now asks for the exit premium; a blank cancels. The payload shape is unchanged. The result is shown with "gross, charges not applied" |
+| 28 | §3.6 undo after CLOSE | M | M | the API has no reopen, so it was not built |
+| 29 | §3.6 credit at risk + naked-short flag | ½ | P | an aggregate amber banner "N undefined-risk open position(s)". A book row whose `lotSource` is not the registry gets a badge (live: 2 rows are `caller-supplied`, one of them a SENSEX 23,600 CE at lot 65) |
+| 30 | §3.6 "gross" P&L label | P | P | — |
+| 31 | §3.7 keyboard, focus ring, aria, reduced motion | P | P | — |
+| 32 | §3.7 Lighthouse ≥ 90 | ? | ? | not run (there is no Lighthouse in the repo) |
+| 33 | Part B1 null ≠ 0 | ½ | P | a null PoP or premium used to fail the filter by accident. It is now excluded explicitly and sorts last. A missing lot shows "—" |
+| 34 | Part B2 PoP "≥99%", never a bare 100% | ½ | P | the slider's max was 100, so the label read a bare "**100%**". Max is now 99, labelled "≥99%" |
+| 35 | Part B6 lot from the registry | ½ | P | the page uses the engine's lot (taken from the registry server-side), checks it against `instrument-meta.js` and shows ✓/✗. There is no literal lot |
+| 36 | Expiry from the backend, no hardcoded weekday | P | P | only `daysToExpiry` from the engine. No weekday name in the code (tested) |
+| 37 | Part B9 paper only | P | P | no new action; both sell payloads keep `paperOnly: true` |
+| 38 | escaping, no silent catch | M | P | `esc()` is applied to every server or exception string. 10 `catch(_){}` were replaced by `agCatch('pop.*')` |
+| 39 | current value per open position | M | M | the API sends no LTP. Requested from S1 in MAILBOX 12:30 (`/api/pop/status` ltp/ltpAt/mtm; optional payoff `curveT0`) |
+| 40 | No page scroll at 1366 / 390 | P | P | page scroll 0 on both axes, in both themes |
+
+Summary: 40 items. Before: 15 P, 16 ½, 8 M, 1 Unknown. After: 36 P, 3 M (heat scale and undo skipped on purpose, LTP
+waiting for the API) and 1 Unknown (Lighthouse).
+
+**Not changed, on purpose.** AUTO PAPER defaults to ON. Opening the page can therefore place an auto paper structure
+(it is de-duplicated per day and skipped while that instrument has an open position). This behaviour existed before
+T109 and the task forbids changing actions, so it is flagged here for the owner instead. The engine's
+`buildIronCondor` still returns two legs, and P&L is still gross. Both are engine fixes and need separate approval.
+
+**Tests / checks.**
+* `test/ui-pop.test.js` (new, 49). It cuts the page's own `classify` / `maxLossCell` / `lotCheck` / `popTxt` /
+  `sliderTxt` / `pfPct` / `cmpBy` / `esc` out of the inline script and runs them in a vm. It checks: the strangle is
+  UNBOUNDED; the 4-leg condor shows the engine's max loss; wrong-side wings count as UNDEFINED; a lying engine
+  maxLoss gets a ✗; no bare 100%; registry lot ✓/✗; no weekday; IDs; the 5 endpoints; paperOnly; no
+  `exitPremium: 0`; no alert; no silent catch; null "—"; escaping.
+* All 28 `test/ui-*.test.js` pass, as do `test/perf-budget.test.js` (47) and `test/dashboard-rule.test.js` (54).
+* Headless Edge at 1366 and 390, dark and light: scroll 0/0, all 13 IDs present, 0 bare "100%". The console shows
+  only the favicon 404 and no `[caught]` warnings. 0 non-GET requests other than payoff. The in-page 4-leg and
+  wrong-wing payloads render as described above. Screenshots: `reports/ui/2026-10-12/t109-{before,after}-{dark,light}-{1366,390}.png`,
+  `t109-after-*-1366-{table,payoff}.png`, `t109-after-ic4-dark-1366.png`, `t109-after-wrongwings-dark-1366.png`.
+
+**Files / backups.** Changed: `public/pop.html`. New: `test/ui-pop.test.js`. Also updated: this doc, the TASKS.md
+T109 row, PROGRESS-S2.md and MAILBOX.md (one line). Backups are in `backups/t109-pop_2026-10-12/`. There was no
+restart and nothing was committed.
+
+## T110 greeks.html vs its prompt
+
+Spec: `PROMPT-greeks-tab-v2.md` (context: `PROMPT-greeks-pnl-tab.md`), plus `PROMPT-FULL-UI-UPDATE.md` Part B (honesty) and
+Part C (the greeks row). The older prompt predates the current UI kit, so the kit (tokens.css, app.css, ui-kit.js,
+rail.js, fit.js) was kept; its instructions to commit, touch server.js or add a hand-written nav were ignored (rail.js
+already lists "Greeks → P&L"). Each item was checked live in headless Edge at 1366 and 390, dark and light, against the
+running bot. The only POST the page makes is `/api/strategy/payoff`, a pure calculation; no order action exists.
+
+Key: P = present · ½ = partial · M = missing · ? = unknown
+
+| # | Requirement | Before | After | Note |
+|---|---|---|---|---|
+| 1 | §1 single page, instrument-meta.js, reachable from nav | P | P | rail.js entry `/greeks.html` |
+| 2 | §1/§7 no order / execute / sell action | P | P | test: no `/api/pop/sell` or `/api/pop/close`, one POST only |
+| 3 | §2 endpoints: chain, prefill, payoff, pop/status, vix; never the hardcoded-delta analytics | P | P | `/greeks-matrix` is listed in the prompt but not needed (the chain carries the same per-strike Greeks); not added |
+| 4 | §2 TD-2 sequenced fetches | P | P | — |
+| 5 | §3.1 bsm / 15.00 / 14.00 / 12.00 IV flagged ESTIMATED | ½ | P | IV **0** (live: prefill 22000 CE) counted as a feed reading; now NO IV + estimated |
+| 6 | §3.2 vega single-sourced, unit stated | P | P | board = engine ₹ per +1 vol point; chain = per unit /1.00 vol, never summed |
+| 7 | §3.3 theta per day, sign verified on a known long | P | P | test: engine long call θ < 0, short θ > 0 |
+| 8 | §3.4 unresolved zero Greeks → "—" | ½ | P | rule only fired at ltp ≤ 0.5; live NIFTY 20050 CE (ltp ₹2,589, deep ITM) came back 0/0/0/0 and printed Δ 0.00. Now all-four-zero = unknown at any premium |
+| 9 | §3.5 no ivPercentile / ivRank | P | P | — |
+| 10 | §3.6 no GEX / gamma wall / dealer gamma | P | P | — |
+| 11 | §3.7 lot from registry only | ½ (**math bug**) | P | the page never SENT the lot; the server fell back to `meta.lotSize || 1`, so ₹ Greeks could silently be per-unit while the strip said "lot 65". Now `lotSize` is sent and an engine/registry mismatch blocks the ₹ board (✗) |
+| 12 | §3.8 VIX real or "unavailable" | P | P | — |
+| 13 | §4.1 net Greeks with ₹ meaning, theta green/red | P | P | — |
+| 14 | units labelled per-unit vs position | ½ | P | board says "position totals (per-unit × side × lots × lot)"; legs header "Premium ₹/unit"; chain says "per unit, LONG-option convention — selling flips the sign" |
+| 15 | short-leg Greek signs | P | P | engine: SELL multiplies by −1 × lots × lot (short call Δ < 0, short θ > 0, ν < 0). Added a per-leg "Δ pos ₹/pt" column (chain Δ × side × lots × lot) so the short sign is visible |
+| 16 | §4.1 verdict wording | ½ (**sign bug**) | P | "a rise in IV costs **+₹8**" and "costs about **−₹8**" (sign on a cost); "direction-neutral" compared ₹/point with ₹/day. Now unsigned costs, and neutral = a 0.5 % move via Δ is less than one day of θ |
+| 17 | §4.1 estimated input → verdict says so and **stops** | ½ | P | it said so, then gave the full seller/buyer reading anyway |
+| 18 | gamma display | ½ | P | `toLocaleString` capped at 3 decimals (−0.0010 → −0.001, 0.0004 → 0); fixed 4 dp |
+| 19 | §4.2 scenario grid, estimate labelled, no heatmap of mined outcomes | P | P | — |
+| 20 | §4.2 cell basis | ½ | P | Today/+1 day are Taylor **change from now**, before charges; At expiry is vs the leg premiums with charges subtracted (`costsApplied`). Both now labelled |
+| 21 | §4.2 "IV does not rise more than Y" | M | P | θ ÷ \|ν\| = vol points that erase one day of decay (live: 23.8) |
+| 22 | missing premium → "—" | M (**math bug**) | P | chain ltp null/0 printed "₹0.0" and added a ₹0 leg; a book row with no premium became 0 (`Number(p.premium)||0`), and the engine prices 0 → full-intrinsic curve, net premium, PoP all wrong. Now premium = null → NO PREMIUM badge, net premium/max P/L/PoP/At-expiry column/breakevens/curve read "—" or "withheld"; Greeks stay (premium-independent) |
+| 23 | §4.3 chain table, IV + source badge, ATM anchored, decay-rich label | P | P | — |
+| 24 | §4.4 payoff, BE, spot, unbounded tails off-plot | P | P | — |
+| 25 | §4.4 max-profit / max-loss guides | M | P | at the engine's number, bounded side only; outside the window it is stated, not moved |
+| 26 | §4.4 explainer | P | P | — |
+| 27 | §5 both themes; canvas follows the top-bar toggle | ½ | P | MutationObserver on `data-theme` (same gap as T109) |
+| 28 | §5 loading / error / empty explicit | ½ | P | a failed request looked like "Chain unavailable"; now "request failed (HTTP n) — Refresh" for chain, book and payoff |
+| 29 | §6.7 naked short shows UNBOUNDED | P | P | — |
+| 30 | B.2 PoP never a bare 100 % | ½ | P | live showed 99.9 %; now "≥99%" |
+| 31 | escaping of server strings | ½ | P | `reason`, `maxLossLabel`, `netType`, `ivSource` (was pasted into an `onclick`); the chain button now passes only strike + type |
+| 32 | no silent catch | M | P | 5 `catch(_)` → agCatch (theme storage ones carry a `why`) |
+| 33 | book qty not a whole number of registry lots | M | P | QTY badge with lotSource (live SENSEX row is `caller-supplied` lot 65) |
+| 34 | no page scroll at 1366 / 390 | P | P | scroll 0/0 in all four runs |
+| 35 | §5 Lighthouse ≥ 90 | ? | ? | not run |
+
+Summary: 35 items — before 18 P / 11 ½ / 5 M / 1 ? → after 34 P / 1 ? (Lighthouse).
+
+**Math bugs found (same classes as T108/T109).** (1) Missing premium priced as ₹0 (chain and book). (2) Lot not sent →
+server `|| 1` fallback could put every ₹ Greek on a per-unit scale. (3) Sign text on costs, and a ₹/pt vs ₹/day
+comparison. The engine's Greek signs themselves are correct (BUY +1, SELL −1, × lots × lot).
+
+**API request (MAILBOX 12:47).** Exact scenario cells instead of a Taylor estimate, and per-leg engine Greeks with an
+`ivAssumed` flag (the engine silently uses IV 12 when a leg has none).
+
+**Tests / checks.** `test/ui-greeks.test.js` (new, 58): page functions cut from the inline script run in a vm on a stub
+DOM, fed by the real `payoff-engine.buildPayoff` — short-leg signs (engine and rendered), legPosGreek and 2-lot / lot-65
+scaling, missing premium "—" everywhere, units, all-zero/IV-0/placeholder flags, ≥99 %, lot mismatch, escaping, 20 IDs,
+endpoints, one POST, no silent catch, no literal lot. All `test/ui-*.test.js`, `perf-budget` (47), `dashboard-rule`,
+`greek-provenance` and `payoff-engine` pass. Headless Edge 1366/390 dark+light: scroll 0/0, console only the known
+favicon 404, 0 `[caught]`. Screenshots: `reports/ui/2026-10-12/t110-{before,after}-{1366,390}-{dark,light}.png`,
+`t110-scenario-1366-{dark,light}.png`, `t110-nopremium-1366-dark.png`, `t110-nopremium-390-light.png`.
+
+**Files / backups.** Changed: `public/greeks.html`. New: `test/ui-greeks.test.js`. Also updated: this doc, the TASKS.md
+T110 row, PROGRESS-S2.md, MAILBOX.md (one line). Backups: `backups/t110-greeks_2026-10-12/`. No restart, nothing committed.
+
+## T111 Money-math audit
+
+2026-10-12 13:02–13:30, S2. This audit checked every other public page that computes or shows money for the bug
+classes T108/T109/T110 found. It also checked two more things: P&L sums that skip a null book without saying
+PARTIAL, and order or close POSTs that send a 0 or a guessed price.
+
+**How it was checked.**
+* The code paths were read for every page under `public/` that matches premium, pnl, P&L, maxLoss, breakeven, lot or ₹
+  (35 pages, three of them retired).
+* The live engines were probed. `POST /api/strategy/payoff` was called with a short straddle, a long call, a short
+  put, wrong-side wings and a ₹0 leg. `/api/strangle/status`, `/api/quant`, `/api/agents(/trades)`,
+  `/api/nifty/position` and `/api/payoff/prefill` were read.
+* Each changed page was opened in headless Edge at 1366 and 390. **Every non-GET was aborted** except the pure
+  calculation `/api/strategy/payoff`.
+* The BUY and EXIT POST bodies were verified in the page with a mocked `fetch`. No live order, close or enable control
+  was clicked.
+
+Key: **clean** = no instance found (or the class does not apply) · **fixed** = page fixed in T111 · **backend** = the
+wrong value comes from the API, so the page shows "—" or a warning and S1 got a MAILBOX line.
+Columns: A = net-short profit shown unbounded, or a long call's profit clipped · B = missing premium/price as ₹0 ·
+C = POST with a 0/stale/guessed price · D = defined risk not judged per side · E = a number printed as max loss
+for a naked short · F = per-unit shown as position ₹ · G = guessed lot (`||1`, literal) · H = bare 100 % PoP ·
+I = sum skips a null book without PARTIAL · J = silent catch on money data.
+
+| Page | A | B | C | D | E | F | G | H | I | J |
+|---|---|---|---|---|---|---|---|---|---|---|
+| payoff.html | **fixed** + backend | **fixed** + backend | clean | **fixed** | **fixed** | clean | **fixed** | **fixed** | clean | **fixed** |
+| trade.html | clean | **fixed** | **fixed** + backend | **fixed** | **fixed** | **fixed** | clean | clean | **fixed** | **fixed** |
+| dashboard.html | clean | **fixed** | **fixed** + backend | clean | clean | **fixed** | **fixed** | **fixed** | **fixed** + backend | **fixed** |
+| quant.html | clean | **fixed** | clean | clean | clean (null shown "—") | clean | clean | **fixed** | **fixed** + backend | **fixed** |
+| strangle-monitor.html | clean | **fixed** | clean | **fixed** | **fixed** | **fixed** | clean | clean | **fixed** (legacy rows flagged) | **fixed** |
+| home.html | clean | **fixed** | clean | clean | clean | clean | clean | clean | **fixed** | clean |
+| agents.html | clean | **fixed** | clean | clean | clean | **fixed** | clean | clean | clean | **fixed** |
+| pattern-signals.html | clean | clean | clean | **fixed** | **fixed** | clean | backend | clean | clean | clean |
+| heatmap.html | clean | **fixed** | clean | clean | clean | clean | clean | **fixed** (conf 0 %) | clean | clean |
+| signal-heatmap.html | clean | **fixed** | clean | clean | clean | clean | clean | **fixed** (tooltip) | clean | clean |
+| fno-2x.html | clean | **fixed** (InfinityX) | clean | clean | clean | clean | clean | clean | clean | clean |
+| gamma-blast.html | clean | clean | clean (enable only) | clean | clean (long option) | clean | clean | clean | clean | **fixed** |
+| strike-history.html | clean | clean | clean | clean | clean | clean | clean | clean | clean | **fixed** |
+| big-multiplier.html | clean | **fixed** (null %) | clean | clean | clean | clean | clean | clean | clean | clean |
+| buylow-research.html | clean | **fixed** (hard "+" sign) | clean | clean | clean | clean | clean | clean | clean | clean |
+| ami-heatmap.html | clean | **fixed** (−100 % from a missing mult) | clean | clean | clean | clean | clean | clean | clean | clean |
+| two-side.html | clean | clean | clean | clean | clean | clean | clean | clean | clean | clean (no catch at all; noted) |
+| capture, ai-report, ami-signals, option-watchlist, orb-scanner, ema-scanner, stock, alerts, others | clean | clean | clean | clean | clean | clean | clean | clean (capture `bouncePoP` is clamped to 5–85 server-side) | clean | clean |
+| command.html, command-pro.html, chart.html, signals4.html | retired (`type="text/plain"`, never run); not changed |
+
+**What was wrong, page by page (the money bugs).**
+* **payoff.html.**
+  * A missing LTP was `leg.ltp || 0`, so the leg was priced as a free ₹0 leg. It is now null: the cell shows
+    "— no premium" and every ₹ figure is withheld, with the reason given in words. A typed blank or 0 premium is
+    also unknown.
+  * When the prefill failed, the page guessed **lot 65** (and DTE 3). Both are now null and nothing is priced.
+  * A long call's profit was printed as the engine's +35 % curve edge, **₹5,02,695**. It now reads "UNBOUNDED ▲".
+  * The max loss is now also judged per side from the legs: net short calls or net short puts give UNBOUNDED, even
+    when the engine says bounded. Net long puts show "≥ ₹X".
+  * PoP is shown as ≥99% / ≤1%. R:R is "—" when a side is unbounded. Margin and Greeks show "—", not "₹NaN".
+* **trade.html.**
+  * A missing current price fell back to the **entry** price, which printed a confident +0.0 % and ₹0. SL and trail
+    fell back to 0, and the target to a guessed entry × 2.5. All three now show "—".
+  * When the server says `stale:true`, the card shows STALE and its age. EXIT then **asks for the exit premium**;
+    a blank or 0 cancels. Before this, the server silently booked its stored, stale price. When the price is fresh,
+    the body stays `{reason}`.
+  * Strangle panel: `credit ₹124.9 · maxLoss ₹75.1 · 1 lot` were per-unit numbers. They now read "credit ₹3,747
+    (₹124.9/unit × 1 lot × 30) · max loss ₹2,253".
+  * A naked strangle used to print no risk line. It now prints "max loss UNBOUNDED". A condor counts as defined
+    only when it has both wings.
+  * `netPnl || 0` became "₹—".
+* **dashboard.html.**
+  * Watchlist BUY:
+    * It posted `entryPrice: parseFloat(r.ltp)||0`, so a buy could go in **@ ₹0**.
+    * It sent **BANKNIFTY to the SENSEX book** (`/api/position/enter`).
+    * It sent and printed `lots: 1`, but both routes ignore that field. The NIFTY route sizes 1–25 lots itself.
+    * It now refuses a missing LTP, a quote older than 15 s and any index other than NIFTY or SENSEX. It drops
+      `lots`, and the confirm text says the server sizes the position.
+  * `MQ_LOT = lotSize || 1` turned "per lot" into a per-unit figure. It now shows "—".
+  * Closed-trade check: `t.exit||0`, `t.lot||1` and `t.pnl||0` let a trade with **nothing recorded** pass as
+    ₹0 = ₹0 with a green ✓. A null pnl also counted as ₹0 in the total. Now an incomplete row shows "? incomplete",
+    and a null pnl makes the total PARTIAL.
+  * A failed `/api/agents/trades` read used to show "0 trades, ₹0, MISMATCH". It now shows **UNAVAILABLE**.
+  * Condor rows are now checked as a short credit. They were the false "math MISMATCH".
+  * When the list is not the headline's set (100 fetched against 131), the page shows PARTIAL and "not the same set".
+    Live, it read Σ +₹2,99,130 against a headline of −₹20,000. That is a backend problem (see MAILBOX).
+  * PoP shows ≥99%. Signal-paper mtm and net, and the giveback net, show "₹—" when null.
+* **quant.html.**
+  * Null money printed "+₹0" or "+₹NaN". The hero animated ₹0 under "● LIVE" when a read failed. A failed read now
+    shows **STALE**.
+  * The "Net P&L" row in the biggest-win card was the all-time total. It is now labelled "All-time net (all engines)".
+  * The PAPER-VERIFIED badge now reads **MIXED UNITS** while the strangle book is `calc.mixed`.
+* **strangle-monitor.html.**
+  * Net credit was printed per unit as if it were position rupees. It is now ₹3,747 with (₹124.90/unit) beside it.
+  * A max loss row was added: UNBOUNDED for a naked strangle, ₹2,253 for the condor. An unrealized row was added
+    (the engine's number or its reason).
+  * A null leg LTP used to throw and blank the page. It now shows "— no LTP".
+  * The IV percentile 98 was shown as **9800 %**. The margin read a field that does not exist (`marginRequired`)
+    and showed **~₹0**.
+  * Legacy (calcVersion ≠ 2) trades carry a "LEGACY ×lot missing" flag.
+* **home.html.** Today's total was `(spToday||0)+(riskToday||0)`. It now names the missing book and says
+  **PARTIAL**. A signal-paper trade with no pnl is counted as missing, not as ₹0.
+* **agents.html.** A null `lastCost` booked the **whole credit as profit**. That figure is now null. Credit and cost
+  are labelled /unit. Every money `|| 0` is gone. A failed load now says the numbers are stale.
+* **pattern-signals.html.** A naked SELL leg, or the neutral short-strangle pair, showed only "Credit ×lot". It now
+  shows **Max loss UNBOUNDED** unless a bought option of the same type covers it.
+
+**Backend findings (MAILBOX 13:30, 4 lines).** These were not patched in the UI.
+1. `/api/agents/trades` is capped at 100 rows. It includes the 39 entry-100 rows that the headline leaves out, with
+   no flag on them, so it cannot reconcile.
+2. `/api/quant` `score.netPnl` adds the strangle book, which is mixed-unit. `positions[].risk` is null for a
+   defined-risk condor.
+3. The manual `/exit` routes book the stored price when it is stale. The SENSEX manual book records no lot, so
+   `/api/pnl` counts those trades as ₹0. `body.lots` is ignored, and NIFTY falls back to `lotSize||65`.
+4. `/api/strategy/payoff` reports a clipped maxProfit for a long call, because `unbounded` only describes losses.
+   It accepts a ₹0 premium leg, and its straddle label is wrong. `/api/pattern-signals` takes its lot from env with
+   a 65/30/20 fallback.
+
+**Tests / checks.**
+* `test/ui-money-math.test.js` is new and has 71 checks. It cuts each page's own functions out of the inline
+  script and runs them in a vm, using the live engine replies as fixtures:
+  * payoff: straddle, long call, wrong wings, condor, short put, PoP, null premium.
+  * trade: price state, the exit body, strangle ₹ / UNBOUNDED.
+  * dashboard: the BUY plan, the trade check (including the condor row), reconcile UNAVAILABLE / PARTIAL / count gap.
+  * quant, strangle-monitor, home, agents, pattern-signals and fno-2x.
+  * Two static checks over all of `public/`: no POST body with `exitPrice|exitPremium|entryPrice|premium: 0`, and no
+    bare PoP `+ '%'` concatenation.
+* All 30 `test/ui-*.test.js` pass, as do `perf-budget` (47) and `dashboard-rule` (54).
+* Headless Edge: 0 non-GET requests reached the server, 0 `pageerror`, 0 `[caught]`. The console showed only the
+  known favicon 404, the home `/api/api-spend` 404 (S1 route not live yet) and the signal-heatmap AmiBroker
+  connection refused. All three are the same as before T111.
+* Page scroll: every changed page scrolls 0 at 390. At 1366, payoff (733 vs 714 before), dashboard (812 = 812),
+  quant, agents, fno-2x, gamma-blast, big-multiplier and buylow-research **already scrolled before T111**. This was
+  measured on the backup copies, so it is not new, and it is left for a layout task.
+* Mocked POSTs:
+  * dashboard: BANKNIFTY, ₹0 and a 60 s-old quote were refused with 0 POSTs. A fresh quote sent
+    `{inst,strike,type,side,entryPrice:80,source}`.
+  * trade: a stale price with a blank or 0 answer sent 0 POSTs. "55.5" sent `{reason,exitPrice:55.5}`. A fresh price
+    sent `{reason}`.
+* Screenshots are in `reports/ui/2026-10-12/`:
+  * `t111-<page>-{1366,390}.png` for the 16 pages
+  * `t111-payoff-nopremium-1366.png`, `t111-payoff-straddle-1366.png`
+  * `t111-trade-strangle-1366.png`, `t111-strangle-monitor-open-1366.png`
+
+**Files / backups.**
+* Changed: `public/payoff.html`, `trade.html`, `dashboard.html`, `quant.html`, `strangle-monitor.html`, `home.html`,
+  `agents.html`, `pattern-signals.html`, `heatmap.html`, `signal-heatmap.html`, `fno-2x.html`, `gamma-blast.html`,
+  `strike-history.html`, `big-multiplier.html`, `buylow-research.html`, `ami-heatmap.html`.
+* New: `test/ui-money-math.test.js`.
+* Also updated: this doc, the TASKS.md T111 row, PROGRESS-S2.md and MAILBOX.md (4 lines).
+* Backups of every touched page are in `backups/t111-money_2026-10-12/`.
+* No restart, nothing committed.
+
+---
+
+## T112 ami-heatmap vs its prompt
+
+Date 2026-10-12, S2. Spec: `PROMPT-ami-heatmap-ui.md` plus the ami-heatmap row of `PROMPT-FULL-UI-UPDATE.md` Parts B and C.
+The prompt is older than the current UI kit, so the kit was used (tokens.css, app.css, ui-kit.js, fit.js, rail.js).
+The prompt's "commit" and "server.js" instructions were ignored. The earlier uncommitted work on this page (T8 ≥99% cap,
+T53 contrast, T111 multiplier) is kept.
+
+### Gap table
+
+Checked live in headless Edge at 1366×768 and 390×844, in dark and light, before any change.
+Before = before T112. After = after T112.
+
+| # | Prompt requirement | Before | After |
+|---|---|---|---|
+| 1 | PoP never a bare 100%; "≥99%"; risk-neutral label + tooltip | present (T8) | present |
+| 2 | Missing LTP/delta → "—", never ₹0.0/Δ0.00 | **partial**: 152–273 "Δ0.00" on screen. The feed sends delta 0 with gamma/theta/vega all 0 on illiquid strikes, even deep ITM calls (live: NIFTY 20050 CE, LTP 2589.8), so those cells also showed PoP ≥99% in the greenest colour. A tiny real delta (0.00146) also printed "Δ0.00". | all-zero Greeks → unknown (Δ—, PoP —, flat grey); a tiny delta → "Δ<0.01"; a real 0 with any non-zero Greek stays 0 |
+| 3 | A side with no quote greyed "no data" | missing | `.nodata` hatched and dimmed |
+| 4 | Stale AMI feed shows amber/stale; no fabricated signal | present (badge) | present, and the signals box border turns amber too |
+| 5 | No GEX/exposure from OI | present | present (tested) |
+| 6 | Kill page-level `overflow:hidden` | **missing**. Its side effect: at 1366 the feeds pushed the bottom ~150 px of every ladder out of sight. | gone. The page is a flex column sized to the space left by the rail, ticker and top bar. It scrolls 0 at 1366 and 390; ladders scroll inside. |
+| 7 | Focus model: collapse two, focus one | missing. At 390, three ladders were 130 px each and unreadable. | "All 3 / NIFTY / SENSEX / BANKNIFTY" buttons (saved per browser). A phone defaults to one instrument at full width, which is also the T31 phone alternative: cells stay dense and the ladder is readable. |
+| 8 | ATM anchor: highlight, "ATM" chip, auto-scroll, jump control | partial (★ only; the ladder opened at the top strike) | ATM chip, a larger ATM strike, auto-scroll once per instrument, and an "ATM ⌖" button per panel (`jump-{INST}`) |
+| 9 | Soft ITM/OTM shading | missing | a 3 px inset marker on the strike cell (CE ITM green on the left, PE ITM red on the right) plus a title. The cell colour still means PoP only. |
+| 10 | Light theme | missing (no `data-ui="v2"`) | v2: app.css + ui-kit shell. Light heat ladder capped at .28 (the signal-heatmap T53 rule). The light pin is dark. |
+| 11 | tabular-nums | missing | on every price, OI, delta and time |
+| 12 | Type hierarchy: ATM row and signal largest | partial | ATM strike .84rem, AMI pill .82rem. Cell type is unchanged (9.4 px at 1366). Enlarging it breaks the map (T31). |
+| 13 | OI bar accessible (title/aria with the real number) | missing | `role="img"` and an aria-label/title such as "CE OI 2.1Cr — 85% of the largest CE OI on this chain" |
+| 14 | Tooltip: units; missing → "—" | partial (IV "--") | IV "—"; a non-feed IV is "(ESTIMATED · bsm)" (Part B #3). The ltp view marks it "est." |
+| 15 | Feeds: newest first, honest empty, each row has time/inst/side/strike/conf/target | partial: the target showed "₹2" for a 2× multiplier, and an absent confidence was blank | target uses the detail card's rule (<10 → ×); confidence "—"; pushed text escaped |
+| 16 | Explicit loading/error/empty/stale per fetch | **missing**: "No data" for all three; silent catches; the panel time was the redraw time | "Loading chain…" / "Chain unavailable (HTTP n at hh:mm)" / "snapshot has no strikes" / a note "last refresh failed — showing chain from hh:mm". The panel time is the snapshot's own time and turns STALE (amber) after 60 s or on a failed refresh. Signals feed: "feed unreachable — list kept". |
+| 17 | Low/High Alerts feed honest | **broken**: `/api/hl-alerts` is registered twice in server.js and the index-event route wins. The reply has no `alerts`, so the page printed "no H/L breaks yet" all day while 114 events had fired. | a reply without `alerts` → UNAVAILABLE with "—" counts and a plain reason. Unreachable → says so. Index events are NOT relabelled as option breaks. Backend: MAILBOX 13:44. |
+| 18 | Changed-cell highlight, respects reduced motion | missing | a one-shot yellow flash on a changed LTP; a static outline under `prefers-reduced-motion` |
+| 19 | Keyboard path, focus rings, aria-labels, SR summary | missing | roving tabindex (one Tab stop per ladder, on the ATM CE). ↑/↓ move by strike, ←/→ switch CE/PE, A jumps to ATM, Enter opens the strategy builder (same as a click, no order). Focus shows the tooltip and survives the 5-s redraw. `:focus-visible` rings. aria-label on every cell, jump button and the modal close (now a `<button>`). A screen-reader summary per instrument (`sr-{INST}`). Signal cards are keyboard buttons. |
+| 20 | Null "—" in the strips/cards | partial ("--"; VWAP "0.00" shown as a value) | spot/ATM/PCR/MaxPain/ORB/VWAP/AMI card read "—". VWAP 0 = no data. |
+| 21 | IDs and endpoints preserved; no order action | present | present: all 70 contract IDs and the 6 endpoints, no new endpoint, no POST (tested). New IDs: `jump-{INST}`, `sr-{INST}`, `focusSeg`, `afState`, `hlState`. |
+| 22 | No silent catch | missing (7 silent sites) | all go through `agCatch('amiheat.*')` |
+| 23 | Lighthouse a11y ≥ 90 | unknown | unknown (not run) |
+
+### Not done, and why
+- The heat-cell font is still 9.4 px at 1366. A bigger font means fewer strikes on screen. The phone focus view is
+  where readability was fixed.
+- The cell's H/L line can print "+-7.7" when the LTP is outside the session H/L (seen only with mocked data). This
+  is the shared `hlBlock` contract with signal-heatmap and was left unchanged.
+- NIFTY/SENSEX snapshots took 6.4 s / 9.3 s at 13:40, so those panels show "Loading chain…" for that long. That is
+  a backend item (MAILBOX 13:44).
+
+### Tests / checks
+- `test/ui-ami-heatmap.test.js` is new and has 52 checks. It runs the page's whole inline script in a vm against a
+  stub DOM and checks:
+  - PoP and delta: ≥99%, all-zero Greeks, Δ<0.01, ESTIMATED IV.
+  - A rendered ladder: no bare 100%, no Δ0.00/₹0.0, ATM chip, one Tab stop, nodata, chg flash.
+  - Loading/error/empty states, the snapshot time and STALE, VWAP 0 → "—".
+  - H/L: the shadowed shape → UNAVAILABLE, unreachable, and the option shape escaped.
+  - The AMI feed: escaping, ×-target and an unreachable feed.
+  - Source checks: 70 IDs, 6 endpoints, no POST, no silent catch, the v2 shell, no GEX.
+- All 31 `test/ui-*.test.js` pass, and so do `leg-absence` (43) and `perf-budget` (47).
+- Headless Edge at 1366 and 390, dark and light: page scroll 0 (both axes), 0 Δ0.00, 0 bare 100%, ATM row visible
+  in its ladder, 0 non-GET requests, 0 pageerror. The console shows only the known favicon 404.
+- A mocked run (hostile signal text, all-zero Greeks, bsm IV) confirmed the keyboard path: ATM → ↓ → → → focus kept
+  after the redraw → ↑. Nothing was injected.
+- Screenshots: `reports/ui/2026-10-12/t112-{before,final}-{1366,390}-{dark,light}.png`. The `t112-after-*` files
+  are from an intermediate run.
+
+**Files.** Changed `public/ami-heatmap.html`. New `test/ui-ami-heatmap.test.js`. Also updated: this doc, the
+TASKS T112 row, PROGRESS-S2.md and MAILBOX.md (1 line). Backup in `backups/t112-amiheat_2026-10-12/`. No restart,
+nothing committed.
+
+## T113 oi.html vs Part C
+
+2026-10-12, S2. Spec: PROMPT-FULL-UI-UPDATE.md Part B (honesty standard) and the oi.html row of Part C.
+Checked live in headless Edge at 1366×768 and 390×844, dark and light, before any change
+(reports/ui/2026-10-12/t113-oi-before-*.png) and after (t113-oi-after-*.png).
+
+**Gap table (before → after).**
+
+| # | Requirement | Before | After |
+|---|---|---|---|
+| C1 | Keep `/api/oi-change`, `/api/oi-signals`; IDs `pcrGauge`, `buyList`, `sellList`, `hpVal` | present | present (no new endpoint; test checks) |
+| C2 | Server `fallback` flag as a visible "estimated data" banner | missing (only " · vs prev close" in the small update text) | `#oiBasis` banner: FALLBACK · ESTIMATED BASIS (Full Day, info), FALLBACK · ESTIMATED (intraday with no snapshot, amber), PARTIAL FALLBACK (N of M strikes), SHORTER WINDOW (oldest snapshot younger than the window asked), SNAPSHOT DIFF, NO CHAIN |
+| C3 | "—" for missing ΔOI | missing (`Number(x)\|\|0`, old line 215/230) | missing ΔOI draws no bar and a "—" mark; totals sum only existing values; all-missing → "—" |
+| C4 | PCR gauge readable | partial (bar only, no numbers, "--" placeholder, a fake 50/50 bar when no OI) | value + bias + Put %/Call % + dashed 0.8 / 1.2 marks + aria-label; no OI → "—", hatched empty bar |
+| C5 | Do not turn OI into GEX | present | present; footnote says OI is a magnitude only (unit unverified) |
+| B1 | null ≠ 0 (OI, ΔOI, PCR) | missing | hpVal / gauge / summary / PCR table use "—"; PCR from a zero or missing total is "—" |
+| B5 | changeOI 0-as-unknown labelled | missing | banner says "the feed sends 0 for a value it does not have, so a 0 bar can mean unknown" |
+| B7 | partial inputs disclosed | partial (static paragraph only) | `#sigBasis`: PREMIUM NOT READ when the reply has `premiumAware:false` (every OI rise read as writing) |
+| B8 | stale feed looks stale | missing (LED only; an error wiped the status) | `#oiFresh`: FRESH / SLOW CHAIN n s / STALE nm (> 3 min, the server's CHAIN_FRESH_MS) / STALE · read failed (last data kept, greyed, time shown) / NO DATA / CLOSED |
+| B9 | no action looks like an order | partial ("BUY 22350 CE / SELL 22350 PE" text, no label) | INFO ONLY · no order badge + per-idea "not an order" tooltip; no order code on the page |
+| — | escaping of server text | missing (buildup, action, type, net label raw into innerHTML) | escaped |
+| — | no silent catch | missing (`loadSignals` `catch(e){}`; not-ok left "loading…" forever) | agCatch `oi.load` / `oi.signals`; "signals unavailable — reason" |
+| — | no page scroll at 1366/390 | 1366: page scrolled 653 px; 390: 0 | 0 / 0 (region is `data-fit` on desktop too; it scrolls inside itself) |
+| B2/B3/B6 | PoP, IV, lot | not applicable (page shows none) | — |
+
+**Honest limits.** The API does not say when the chain itself arrived, so STALE ages the page's own last good
+read, and the badge tooltip says so. The server coerces missing values to 0 (`Number(x || 0)`, server.js ≈1617),
+so today a missing ΔOI still arrives as 0; the page renders null as "—" once it is sent. Both asked of S1 in
+MAILBOX.md (2026-10-12 13:57, T113 API request: `chainAt` / `chainAgeSec`, nullable `changeOI`/`oi`/`volume`/`oiChg`).
+Measured: chain reads took 5.6–12.9 s (SENSEX, BANKNIFTY, NIFTY) around 13:50 — the page shows SLOW CHAIN.
+Also fixed: a request that returns after the user switched index/window no longer overwrites the newer view;
+the footnote no longer says "Spot from Upstox" (retired).
+
+**Tests.** New `test/ui-oi.test.js` (46): banner per basis, null "—" not 0 in chart/hpVal/gauge/summary/table,
+real 0 stays 0, STALE/SLOW/read-failed/CLOSED, escaping, signals not-ok/failure, IDs/endpoints kept, no order,
+no silent catch, no `Number(x)||0`, no GEX, v2 shell, data-fit. All 31 `test/ui-*.test.js` and perf-budget (47) pass.
+Headless 1366/390 dark+light: page scroll 0, no page errors; console only the pre-existing favicon.ico 404.
+
+**Files.** Changed `public/oi.html`. New `test/ui-oi.test.js`. Also updated: this doc, the TASKS T113 row,
+PROGRESS-S2.md, MAILBOX.md (1 line). Backup in `backups/t113-oi_2026-10-12/`. No restart, nothing committed.
+
+## T114 dashboard + trade vs Part C
+
+2026-10-12 14:02–14:30, S2. Spec: PROMPT-FULL-UI-UPDATE.md Part B (honesty standard) and the dashboard.html and
+trade.html rows of Part C. The current UI kit was used. The prompt's "commit" and "server.js" instructions were ignored.
+The uncommitted T111 money-math fixes on both pages are all kept and re-tested: dashboard BUY ₹0/stale guard,
+BANKNIFTY refused, PARTIAL totals; trade stale-price EXIT asks for a price, strangle UNBOUNDED.
+Checked live in headless Edge at 1366×768 and 390×844, dark and light, before any change
+(`reports/ui/2026-10-12/t114-before-*`) and after (`t114-final-*`). Every non-GET was aborted.
+
+**Gap table: dashboard.html (before → after).**
+
+| # | Requirement | Before | After |
+|---|---|---|---|
+| C1 | Keep panels, IDs, `/api/*` | present | present: all 122 IDs and 43 endpoints of git HEAD (tested). New IDs `posPartial`, `indLive`. |
+| C2 | Contrast | present (T53 tokens; v2 light block) | present; new amber states use `--amber` (light #92400e) |
+| C3 | Hierarchy | **partial**: the linked readout ran together, e.g. "SPOT22350 CE ₹92.9522350 PE ₹74.1dte" | spaced readouts |
+| C4 | ATM anchor | present: ATM row highlighted in chain and quotes, ATM chip in the linked bar | present |
+| C5 | Calm overview | present (tabbed; owner chose page scroll 2026-09-21) | kept scrolling; no layout rewrite |
+| B1 | null ≠ 0 | **partial**: 11 "--" placeholders on screen (ORB, trade-signal levels, Greeks); "₹null" possible in the linked readout; closed trades showed **"BANKNIFTY undefined undefined"** for condor rows; the open-book **Total P&L showed a bare ₹0 / ₹330 in green with 1 of 4 positions priced** | "—" everywhere (0 "--" on screen); condor rows read "BANKNIFTY CONDOR 57500/57700PE · 58100/58300CE"; the total is amber and tagged "PARTIAL · 1 of 4 priced" |
+| B2 | PoP ≥99% | present (T111 `popPct`) | present |
+| B3 | Estimated IV flagged | **missing in API**: `/api/option-strike-history` sends `iv` with no `ivSource` | not built (MAILBOX request) |
+| B4 | No GEX from OI | **partial**: the trade-plan line printed "GEX <label> skew <n>" | relabelled "OI-positioning <label> · skew" with a tooltip that it is not a dealer-gamma number |
+| B5 | Synthetic bid/ask | present: checked server.js; bid/ask come from the feed and are null when absent | present |
+| B6 | Lot from registry | present (T111) | present |
+| B7 | Partial confluence disclosed | **missing**: the 13-indicator panel showed "VWAP flat", "Volume —", "OBV falling" while the feed sent `vwap:null` and `volume.ratio:0` | a factor with no input is an amber hatched **UNKNOWN** card; the header reads "WAIT · 4/8 aligned · **10 of 13 live**", plus "partial inputs" when a non-WAIT signal rests on dark factors |
+| B8 | Stale looks stale | partial (server stale banner, AMI chip). A failed bot-status read left "bot running" on screen. | a failed read shows "bot ? (status read failed)" |
+| B9 | Paper everywhere | **partial**: a "● LIVE" chip (the bot process) sat next to "● PAPER" | chip reads "● ON / ○ OFF" with a tooltip; PAPER badge kept |
+| — | Escaping | partial (open-book inst/structure/engine/entryAt raw) | escaped (`escH`) |
+| — | No silent catch | 5 sites (sparks, bot, bootId, wh/days, Notification) | all go through `agCatch` |
+
+**Gap table: trade.html (before → after).**
+
+| # | Requirement | Before | After |
+|---|---|---|---|
+| C1 | IDs, endpoints | present | all 26 IDs and 7 endpoints of git HEAD; still exactly 3 POSTs (enter, exit, strangle enable) |
+| A | No private nav block | partial (dead `.topnav` CSS) | removed |
+| B1 | null ≠ 0 | **partial**: `fmtOI` did `Number(n)\|\|0`, so a missing OI printed "0"; "--" placeholders; `%Chg` "--%"; the strangle config could print "ATM±undefined%"; sizing guessed capital ₹1L | "—"; config "—"; "Sizing @ ₹— (capital not sent)"; assumed rung thresholds labelled |
+| B5 | Quotes not presented as real when they are not | **missing**: 39 of 216 NIFTY rows (all ≥1000 pts from ATM) carry the **previous close** as `ltp` (volume 0, no day H/L, e.g. 20050 CE 2589.8). They had an enabled BUY that would post that price. | dimmed, "PREV" tag, %Chg "—", BUY disabled with the reason |
+| B8 | Stale feed looks stale | **missing**: no chain time; a failed read showed the raw error unescaped; `r.ok` was not checked; BUY could post from an old read | the ATM label shows "read hh:mm:ss" and turns amber STALE after 15 s or a failed read (rows kept); BUY refuses a read older than 15 s (same limit as the dashboard); the strangle box goes amber STALE on a failed read; the engine's `ledgerCorrupt` / `lastSaveError` are printed |
+| B9 | Paper / mode honest | partial: a failed or empty `/api/health` left "PAPER" | "MODE ?" (amber) when the mode is unknown |
+| — | Order honesty | the strangle Enable toast said ENABLED even when the server refused | checks `r.ok`; says "NOT changed — HTTP n" |
+| — | Escaping | partial (position type raw) | escaped; chain row type normalised to CE/PE |
+| — | No page scroll | present (0 at 1366/390) | present |
+| B2/B3/B4/B6 | PoP, IV, GEX, lot | not shown on this page | — |
+
+**Not built (no honest API).** IV source on the strike timeline, the chain quote time, and a per-row "traded today"
+flag. The page infers no-trade from volume 0 plus no H/L, and ages its own last read. The indicator `missing[]`
+is also inferred from nulls. All three are in MAILBOX.md (2026-10-12 14:28, T114 API request).
+Seen but left alone: at 390 the dashboard's High/Low levels pane overlaps the strike timeline. The before
+screenshot shows the same, so it is pre-existing and left for a layout task. The open book shows pop-seller
+"SHORT OPTION" rows whose leg is marked B (buy); that is server data.
+
+**Tests / checks.**
+* `test/ui-dash-trade.test.js` is new and has 60 checks. It runs each page's own functions in a vm and covers:
+  * trade: `fmt`/`fmtOI` null, `rowState` and `buyCheck` against the live previous-close row, and `renderChain`
+    with hostile type text.
+  * dashboard: `legPx`, `indUnknown` on the live multiconfirm reply (10 of 13), `tradeLabel` for condors and
+    escaping, and `bookTotalLabel` PARTIAL.
+  * Both pages: the T111 guards still hold; IDs and endpoints are preserved against git HEAD; no silent catch;
+    no new POST.
+* All 32 `test/ui-*.test.js`, perf-budget (47), dashboard-rule, dashboard-overview, hl-map-pane, trend-verify and
+  dashboard-data pass.
+* Headless 1366/390 in both themes:
+  * 0 "--", 0 NaN/undefined, 0 bare 100 %, 0 page errors, 0 non-GET requests.
+  * The console shows only the known favicon 404.
+  * trade.html page scroll is 0 everywhere. dashboard still scrolls; it measures 0 now and then in a background
+    tab because of fit.js timing, and a re-run gave 2094.
+* Mocked BUY on trade.html with `fetch` wrapped and non-GETs aborted:
+  * A fresh live row sent `{type,strike,entryPrice}`.
+  * A previous-close row was refused, and so was a 60 s old read.
+  * 0 requests reached the server.
+* Screenshots are in `reports/ui/2026-10-12/`:
+  * `t114-{before,final}-{dashboard,trade}-{1366,390}-{dark,light}.png`
+  * `t114-dash-{cmdbar,indicators,openbook}-{dark,light}.png`
+  * `t114-trade-{header,nifty-chain,strangle}-dark.png`
+  * `t114-after-*` and `t114-recheck-*` are from intermediate runs.
+
+**Files.** Changed `public/dashboard.html` and `public/trade.html`. New `test/ui-dash-trade.test.js`. Also updated:
+this doc, the TASKS T114 row, PROGRESS-S2.md and MAILBOX.md (1 line). Backup in `backups/t114-dash_2026-10-12/`.
+No restart, nothing committed.
+
+## T115 strike-history, heatmap, pattern-signals vs Part C
+
+2026-10-12 14:30–15:02, S2. Spec: PROMPT-FULL-UI-UPDATE.md Part B (honesty standard) and the
+"command / trade / strike-history / heatmap / pattern-signals / health" row of Part C (apply Part A + Part B;
+no `Math.random` demo data). The prompt's commit / server.js / Telegram instructions were ignored.
+Owner rule received mid-task (14:40): **no inner scrollbars — every page is a normal full-length page**. So
+these three pages lost their `data-fit` / `data-fit-phone` regions and inner scroll boxes instead of being
+fitted to one screen; fit.js and test/ui-shell.test.js were not touched (T117 owns them).
+Checked live in headless Edge at 1366×768 and 390×844, dark and light, before (`reports/ui/2026-10-12/t115-before-*`)
+and after (`t115-final-*`, plus `t115-after-strike-cecard-dark.png`, `t115-after-strike-hindsight-dark.png`).
+Every non-GET was aborted. The T111 guards on all three pages are kept and tested.
+
+**Gap table: heatmap.html (before → after).**
+
+| # | Requirement | Before | After |
+|---|---|---|---|
+| A | v2 shell, tokens | present | present |
+| B1 | null ≠ 0 | **partial**: `ce.oi \|\| 0`, `changeOI \|\| 0`, `volume \|\| 0`, `parseFloat(iv) \|\| 0`; 12 "--" placeholders; live `/api/nifty` sends `vwap:'0.00'` and `orbHigh:'--'`, shown as "0.00" / "--"; net ΔOI summed missing as 0 and **lost the minus sign** (`fmtOI` takes `Math.abs`) | `num()` keeps null; missing OI/ΔOI/vol/IV print "—" and draw no bar or heat; real 0 stays 0; ORB/VWAP "—"; net ΔOI sums only sent legs, tags "PARTIAL n/m", prints "-" for negative |
+| B3 | ESTIMATED IV | **missing** (snapshot carries per-leg `ivSource`, page ignored it) | IV cell amber with "E" + tooltip when `ivSource !== 'feed'` or value is 15/14/12; strip item "IV source": "feed · 200 legs" or "n of m ESTIMATED". Live today every leg is `feed` (388 SENSEX, 216 NIFTY) |
+| B4 | No GEX from OI | present | present; OI header tooltip: magnitude only, unit unverified, never summed into GEX |
+| B5 | changeOI 0 may be unknown | missing | ΔOI% header tooltip says so |
+| B8 | Stale looks stale | **missing**: `lastUpd` was the render clock; a failed read set `chainData = null` and left the old table up with no mark; two `.catch(() => null)` silent catches | `lastUpd` = "read hh:mm:ss · chain Ns old" from the snapshot `timestamp`; STALE after 3 min in market hours; "STALE · read failed" keeps the last table dimmed; agCatch on every catch; a late reply after an index switch is dropped |
+| B9 | Paper / not an order | partial (CALL/PUT pill unlabelled) | "INFO ONLY" on the Signal chip ("not an order, not a measured edge"); Confidence tooltip "not a measured win rate" |
+| — | No inner scroll | `.main-layout` fixed height + `.chain-side` overflow-y auto + `data-fit-phone` | full-length page; `min-height` keeps the ticker subtraction; only the wide table scrolls sideways at ≤700 px |
+| B2/B6 | PoP, lot | not shown | — |
+
+**Gap table: strike-history.html (before → after).**
+
+| # | Requirement | Before | After |
+|---|---|---|---|
+| A | v2 shell | present | present |
+| B1 | null ≠ 0 | **partial**: formatters returned "--"; `fmtPrice(null)` printed **0.00** (`Number(null)` is 0); "IV --%"; capture % 0 with no price | "—" everywhere; null price "—"; "IV —"; capture % "—" |
+| B3 | ESTIMATED IV | **missing in API** (`/api/option-strike-history` sends `iv` with no source) | built from the chain the page already used (`/api/options/chain`, per-leg `ivSource`, every 30 s): "IV 14.02% · feed", "ESTIMATED" (bsm or 15/14/12), or "source ?" before the chain is read |
+| B5 | Synthetic quotes | bid/ask from the feed (T114 checked) — present; changeOI labelled "Live option chain" | "feed · 0 may be unknown"; a 0 reads "0 (may be unknown)" |
+| B8 | Stale looks stale | **missing**: no badge; first read took up to 15.0 s with "Spot --" and no loading text; raw `err.message` into innerHTML; `catch (_) {}` on the ATM lookup | `#shFresh` LOADING / FRESH / STALE nm / STALE · read failed (cards dimmed, last good time named) / CLOSED; loading text says the read can take 10–15 s; error escaped; agCatch |
+| B9 | No action looks like an order | **partial**: chart markers "BUY CE / SELL CE" and a "+38.0%" box computed from the whole session | box tagged **HINDSIGHT**, "gross, no costs — not a signal"; markers read LOW / HIGH with a hindsight tooltip |
+| — | No inner scroll | three 340 px scroll lists per card (server keeps up to 500 ticks), `data-fit` | newest 12 rows + a "show all N" button that expands in the page |
+
+**Gap table: pattern-signals.html (before → after).**
+
+| # | Requirement | Before | After |
+|---|---|---|---|
+| A | No private nav block | partial (dead `nav{}` CSS) | removed |
+| R | Research verdicts and n shown | **missing** (only "assumed, not backtested" under the bar) | `#psEvidence` banner: candlestick patterns **UNMEASURED, n = 0** (no backtest in the repo, docs/001-D R-10); ORB/afternoon option buying **1,200 trades / 197 days, PF 0.94** (docs/064); Greek-filtered buys **4,608 trials, none survive OOS** (docs/188). Header badges PAPER · EDUCATIONAL and UNMEASURED · n = 0; each card "untested" + "n = 0"; ORB idea tagged "related: PF 0.94 · n 1,200" |
+| R2 | No unproven BUY/SELL as an edge | **partial**: legs read "BUY 22350 PE"; table column "Conf 95%"; the 12-day ORB test printed "✓ … a mild edge" for any positive total | legs read "BUY idea" ("untested idea, not an order"); column "Agree /100" ("95/100"); ORB verdict shows n trades, "spot points, no option prices, no costs", "too few days to show an edge" and the 197-day PF 0.94; today's ORB outcome labelled "in-sample" |
+| B1 | null ≠ 0 | partial (`money` "--"; `+null` read as 0 for confidence / agreeN / tfRel) | "—"; `fin()` keeps null |
+| B6 | Lot from registry | **backend**: lot from env with a 65/30/20 fallback (T111) | ₹ = LTP × `window.instLot(inst)` (instrument-meta.js added); no registry lot → "—"; a differing server lot is flagged |
+| B8 | Stale looks stale | **missing**: no `r.ok` check; a failure replaced the cards but left the table; ORB `catch(e){}` silent | "STALE · read failed" + last good time, last cards/table dimmed; "built hh:mm:ss" from `generatedAt`; ORB failure shown; agCatch |
+| — | Escaping | **missing** (pattern names, labels, idea, ORB reason raw into innerHTML) | `escH` on every server string |
+| — | Wording | "real Upstox OHLC" (retired) | "broker OHLC", "assumed weights, never backtested" |
+| — | No inner scroll | `data-fit` wrapper | removed; the table scrolls sideways on phone only |
+| B2/B3/B4 | PoP, IV, GEX | not shown | — |
+
+**Not built (no honest API).** Per-signal evidence fields, the registry lot server-side, null ORB/VWAP from
+the index endpoints, and option P&L net of costs in the ORB backtest: MAILBOX.md 2026-10-12 15:02 (1 line).
+The strike-history `ivSource` field was already asked in T114 (14:28 b); the page now reads it from the chain.
+Seen, left alone: the server's `reco.sell.note` says "defined cap" for a naked short CE (the page does not
+print `note`; it prints Max loss UNBOUNDED). `/api/option-strike-history` and `/api/strike-chart` took 8–15 s
+per read at 14:3x.
+
+**Tests / checks.**
+* New `test/ui-three-pages.test.js` (98 checks). Each page's own functions run in a vm against live reply
+  shapes: null "—" / real 0, ESTIMATED IV rules, chain-age STALE, PARTIAL net ΔOI with sign, ORB/VWAP "—",
+  freshness states, hindsight labels, registry lot, Agree /100, escaping of hostile pattern text, ORB verdict
+  wording. Plus: T111 guards, IDs and endpoints of git HEAD preserved, no new non-GET, no silent catch,
+  no `data-fit`, no vertical inner scroll region.
+* All `test/ui-*.test.js` pass except `ui-shell.test.js`, which fails on the fit.js contract ("region is made a
+  containing block"): public/js/fit.js is being changed by T117 and was not touched here. perf-budget: 47 pass.
+* Headless 1366/390 dark+light: 0 "--", 0 NaN/undefined/null, 0 bare 100 %, 0 page errors, 0 non-GET. The only
+  scrolling elements are the shell's (rail, tabs, ticker) and, at 390, the heatmap / signals table sideways.
+  The pages now scroll with the browser (owner rule).
+
+**Files.** Changed `public/strike-history.html`, `public/heatmap.html`, `public/pattern-signals.html`. New
+`test/ui-three-pages.test.js`. Also updated: this doc, the TASKS T115 row, PROGRESS-S2.md, MAILBOX.md (1 line).
+Backup in `backups/t115-pages_2026-10-12/`. No restart, nothing committed.
+
+## Owner rule 2026-10-12: full-page scroll
+
+**Task:** T117 (S2). **Owner order (2026-10-12 14:40, Gujarati, about a screenshot of /news-panel.html with
+scrollbars inside the source cards and the table):** *"design ma scroll bar nai joie, normal full pages show
+thavu joie, to sarkhu read kari shakay"* — no scrollbars inside the design; pages show normally at full length
+so everything can be read properly.
+
+**What it supersedes.** The one-screen rule of docs/052 (2026-07-28) and the T31 phone path (this doc, "T31
+Phone pass"): `public/js/fit.js` measured the space under a page's `[data-fit]` region (`[data-fit-phone]` on a
+phone), wrote an inline `max-height` on it and made it scroll inside itself, so the page never scrolled.
+docs/052 now carries a "SUPERSEDED 2026-10-12" note at the top.
+
+### The rule as built
+
+1. **The page scrolls; nothing inside it scrolls up/down.** No height cap and no `overflow-y:auto/scroll` on page
+   content; no one-screen shells (`height:100vh` / `calc(100vh …)` with the content scrolling inside); no
+   `html/body{overflow:hidden}`.
+2. **Tables show every row.** A table that fits the width keeps its normal CSS sticky header. A table WIDER than
+   the screen sits in a box that scrolls **sideways only** (`overflow-x:auto; overflow-y:hidden` — with the height
+   = content, `overflow-y:hidden` cuts nothing). CSS `position:sticky` cannot stick a header to the page from
+   inside a sideways-scrolling box, so `fit.js` does it (below).
+3. **Overlays may scroll inside themselves** (the shared chart drawer / `UIKit.openChart`, the evidence drawer,
+   modals, dropdowns) — they cover the page and are closed with ✕ / Esc.
+
+### fit.js, now (public/js/fit.js — kept, ~57 pages include it)
+
+- **No cropping.** It writes no `max-height` and no inner overflow. `release()` clears any inline cap an older
+  copy left behind. `[data-fit]` / `[data-fit-phone]` stay in the markup as plain markers (several backend tests
+  owned by S1 assert the marker), but nothing reads them for layout.
+- **Sticky header for sideways boxes (`stickHead`).** For every `<table>` with a `<thead>` whose nearest scrolling
+  ancestor scrolls sideways but not up/down (and is not inside a `position:fixed` overlay), while the table passes
+  under the fixed top bar + ticker (`--workspace-offset`, falling back to `--uik-top-h`), the `<thead>` is moved
+  down with `transform: translateY(d)` by exactly the distance it has gone under (clamped so it never leaves the
+  table). A transform re-lays nothing out. One `requestAnimationFrame` per scroll; the table list is re-scanned
+  (debounced 250 ms) when the DOM changes or the window resizes.
+- **One sideways bar at the window foot (`hbar`).** A sideways box's own bar sits at the bottom of the table —
+  120,000 px down on opt-watch. While such a box is wider than its content area and its bottom edge is below the
+  window, one thin fixed bar (`#agfit-hbar`, 16 px, above the phone bottom nav `--uik-bottom-h`) is shown with the
+  box's left/width and kept in step with the box (compare-and-set both ways, so it cannot loop). Horizontal only.
+- **Phone (≤600 px).** A `[data-fit]` / `[data-fit-phone]` region scrolls sideways only (what T31's bounded box
+  did, minus the height cap), so a wide table does not stretch a 390 px page. The region is made a containing
+  block (`:where([data-fit]){position:relative}`, zero specificity so a page's own `position` wins): a static
+  sideways box does not clip absolutely positioned descendants — without it greeks.html's sr-only captions zoomed
+  the 390 px page out to 469-565 px (measured, A/B against the old script).
+- No `setInterval`, no silent catch (routes through `agCatch`), `window.agFit = { mode:'full-page', refit, release }`.
+
+`public/js/ui-table.js` fix: `scroller()` called `document.contains(window)` once a table had no scrolling
+ancestor — it threw "parameter 1 is not of type 'Node'" on alerts.html and writing-board.html as soon as their
+boxes stopped scrolling. Now `this.sc === window || document.contains(this.sc)`.
+
+### Pages changed (each backed up to `backups/fullscroll_2026-10-12/`)
+
+| Page | Before | After |
+|---|---|---|
+| news-panel.html | main = 100vh flex column (T52), source cards in a 24vh scrolling strip, feed table `max-height:calc(100vh-290px)`, full text `max-height:420px` | all removed: every source card, every row, every full text at full length; table sideways-only box. **Telegram:** the subtitle said "your Telegram" and the source card "Your Telegram / pasted" (backend name, news-panel.js — S1). Telegram was removed from the program 2026-09-14; the feed today carries only what the owner pastes on the News Speed page (fast-news `tip` rows; `config/fast-news.json` with channels does not exist). The page now shows **"Pasted by you (manual, News Speed page)"** (mapped by source key `your-source`, and any name containing "telegram"), subtitle "…global origins, and items you paste by hand on the News Speed page". |
+| ami-signals.html | `.tablewrap` max-height 70vh | sideways-only (1,240 px table) |
+| big-multiplier.html, blast-watch.html | `.tw` max-height 520/560 px + six inline `style="max-height:…"` | caps removed, sideways-only |
+| oi-panel.html | `.tw` max-height calc(100vh-300px) | removed, sideways-only |
+| news-speed.html | four inline `max-height` on `.tw`, `details.ft pre` max-height 320 px | removed |
+| greeks.html, strategy.html | `#chainScroll` max-height min(58-62vh, 520-560px) (52vh phone); strategy's payoff + chain zones `position:sticky` | every strike shows; zones `position:static` (a pinned chain taller than the screen would hide its lower strikes); the old "centre the ATM row in the box" step has nothing to scroll and does not jump the page |
+| ami-heatmap.html | `.page` = calc(100vh …) shell, each ladder `.hm-scroll{overflow-y:auto}` | page grows to the longest ladder; the A key now scrolls the PAGE to the ATM row; the automatic anchor no longer moves anything |
+| signal-heatmap.html | `html{overflow:hidden}`, `.page` 100vh shell, `.hm-wrap` and `.ind-panel` scrolling | override block: ladder then analysis at full height; the "scroll the signal strike into view" step now runs only when the signal strike CHANGES after the first draw (it used to run on every refresh — with page scroll that would yank the reader back every poll) |
+| news-diagram.html | `body{overflow:hidden}`, `.grid{height:100dvh}`, every pane body `overflow:auto` | override block: lists at full length; D1/D3 drawings get a fixed box `clamp(340px,56vh,640px)` (their SVG is sized from the box — an auto height would feed back into the drawing) |
+| stock.html | `body{overflow:hidden}`, `.app` 100vh shell, `.body{overflow-y:auto}`, `.ag-list` max-height calc(100vh-340px) | normal page, list at full length |
+| screener.html | `.wrap` height calc(100vh…), `.region{flex:1;overflow:auto}`, query `textarea` max-height 52 px | min-height instead of height; region sideways-only; textarea `field-sizing:content` (grows with the query) |
+| opt-watch.html | `.tw[data-fit]{overflow:auto !important}` — the bounded box was the virtual list's scroller | `.tw{overflow-x:auto;overflow-y:hidden}`; ~3,000 rows still virtual (T68 data-source mode) but driven by the WINDOW scroll (ui-table.js `band()` already reads the window ∩ clipping ancestors): measured 3,006 rows, 52 drawn after scrolling to 30,000 px. A tab change scrolls the page back to the table top only if the reader is past it (was `tw.scrollTop = 0`). |
+| option-chains.html | `.split[data-fit]{overflow:hidden !important}` with table and news pane each scrolling | both panes full length; table sideways-only; news heading sticks under the top bar |
+| option-system.html | `.scroll{overflow:auto}`, risk panel `max-height:58%` | full length, sideways-only |
+| reels.html | `.main` rows `minmax(0,1fr)`, each column `overflow:auto`; `sizeStage()` pinned `<main>` to the screen height | columns full length; the 9:16 stage is still sized to one screen (a player you can see whole) but `<main>` is not pinned |
+| universe.html, ema-scanner.html, home.html, iv-oi-ema.html, watchlists.html | `.body{overflow-y:auto}`; `.chlist` 78vh; `.rs-l` 76 px; `.rv-bd-t` 300 px; `.lists` 46vh + `.wrap` 52vh | caps removed |
+| ami-feed, master-task, notifications, writing-board | `.tw{overflow:auto}` | sideways-only (sticky header via fit.js) |
+| css/app.css | phone `.ag-note{max-height:4.4em;overflow:hidden}` cut iv-oi-ema's note at 390 px | clamp removed |
+
+Not edited here: strike-history.html, heatmap.html, pattern-signals.html (T115 converted them under the same rule
+at the same time; only fit.js-level effects reach them, and they measure 0). dashboard.html was already page-scroll
+since the owner's 2026-09-21 "NO SCROLL INSIDE A PANEL" override block; untouched.
+
+### Exceptions kept (and why)
+
+| Exception | Why |
+|---|---|
+| Overlays: shared chart drawer (`.uic-drawer`, `.uic-side`), evidence drawers (news-diagram `#drawer .db`, move-watch `.dr-body`, fo-monitor/option-chains `.detail .dbody`), modals (ami-heatmap `.ami-card2`, dashboard high/low record modal `.stkscroll`, `.ag-modal`), dropdowns (stock `.ac` autocomplete, ui-kit search results `.uik-res`, column picker `.uit-cols`, export menu), notify drawer (`#agn-drawer`, signal-heatmap `.notif-drawer .nd-list`) | They cover the page and close with ✕ / Esc; the owner order allows them. |
+| news-diagram `.bzside` | A small floating buzz legend positioned inside the fixed-size D1 drawing; only appears when buzz exists. |
+| Wide tables scroll sideways | 18-column opt-watch (1,666 px in 1,056), oi-panel (1,501), option-chains (1,581), news-panel (1,251), big-multiplier, blast-watch, writing-board, alerts: wider than a 1366 screen once the 276 px rail is taken. Sideways only, with the header kept under the top bar and a bar at the window foot (fit.js). On a phone every wide region scrolls sideways. |
+| opt-watch virtual rows | ~3,000 rows stay virtual (rendering all would freeze the page), but there is no inner scrollbar: the page scrolls and the rows follow the window. |
+| chart-any `#chart`, freechart iframe, system-map | Drawings sized to the window (a chart canvas, a third-party embed, the system diagram) — not scroll boxes. system-map: measured, nothing scrolls and nothing is cut. |
+| The rail (`.agrail`) | Navigation, not page content; it may scroll as a rail (rail.js header, 2026-08-24). |
+| orb-scanner.html | Was already page-scroll on a desktop (`data-fit-phone` only); its 4,267-row table makes the page ~295,000 px tall at 1366 — unchanged by this task, now the same on a phone. A virtual table there would be a separate job. |
+
+### Measured (headless Edge, `reports/ui/2026-10-12/fullscroll.json`)
+
+Method: every live page (60; login and the six retired pages excluded), 1366×768 and 390×844 (mobile), dark and
+light, 3.5 s after load. An element counts as an inner scroll region when `overflow-y` is auto/scroll, it is
+visible, and `scrollHeight > clientHeight + 2` (the rail excluded). "Clip" = an `overflow-y:hidden` box holding
+text with `scrollHeight > clientHeight + 4`, or html/body hidden with content taller than the window.
+
+| Viewport / theme | Inner scroll regions before → after | Pages with one | Clip before → after |
+|---|---|---|---|
+| 1366 dark | 62 → **0** | 32 → 0 | 1 → 0 |
+| 1366 light | 64 → **0** | 31 → 0 | 1 → 0 |
+| 390 dark | 91 → **0** | 49 → 0 | 1 → 0 |
+| 390 light | 93 → **0** | 51 → 0 | 2 → 0 |
+
+Known, pre-existing, not caused by this task: alerts.html is 120 px too wide at 390 (234 px before) and 17 px at
+1366 — an absolutely positioned element; chart-any's price panel intermittently clips its own absolutely positioned
+layers (not text). orb-scanner's full probe times out on its 139k-element DOM; a container-only probe measured 0 at
+both widths. news-speed.html still names "Telegram" in its own text (out of this order's scope — the owner asked
+about news-panel; listed for a follow-up).
+
+Screenshots: `reports/ui/2026-10-12/fullscroll-news-panel-before-{1366,390}-dark.png` (one screen, scrollbars
+inside) and `fullscroll-news-panel-after-{1366-dark,1366-light,390-dark}.png` (full page, 12,185 px at 1366);
+`fullscroll-*-after-scrolled-1366-dark.png` for oi-panel, opt-watch and news-panel scrolled 1,600 px — the column
+header sits under the top bar; `fullscroll-opt-watch-before-1366-dark.png`.
+
+### Tests
+
+- `test/ui-shell.test.js` — the ratchet is inverted. Removed: the old "fit contract" (cap never cleared, unchanged
+  height writes nothing, `if (!region()) return`), the T31 phone-path regexes and "every live page marks a fit
+  region", and the "scrolling ≤ 2" part of the recorded T31 phone figure. Added (block "OWNER RULE 2026-10-12"):
+  fit.js writes no cap/inner overflow; release(); containing block; phone sideways-only; sticky-head + foot bar;
+  overlays and up/down boxes left alone; rAF + debounced re-scan; no setInterval; no silent catch; **no live page
+  has `max-height` + `overflow auto/scroll` in one rule or an inline `max-height`** (named overlay allowlist);
+  **no live page is pinned to one screen** (a 100vh shell must be undone by a later `height:auto`; drawings
+  allowlisted); **no html/body `overflow:hidden`** unless undone later; ui-table follows the window and survives
+  `window` as scroller; the recorded fullscroll.json "after" total is 0. 108 → 109 assertions.
+- Assertions elsewhere that encoded the old rule: `ui-qa` (opt-watch: was "the table is the fit region (no page
+  scroll)" + `.tw[data-fit]{overflow:auto !important}` → sideways-only box), `ui-strategy` (was "payoff and chain
+  stay pinned while the build column scrolls inside main" → zones static, no chain cap); message-only updates in
+  `ui-alerts-s8`, `ui-dash-trade`, `ui-oi`, `ui-outlook`, `ui-pop`, `ui-results-watch` (they assert the data-fit
+  marker, which stays; their text said "one screen / no page scroll").
+- Run: all 33 `test/ui-*.test.js` pass, `perf-budget` 47 pass, and the S1 tests that assert a data-fit marker
+  (alerts-engine, bt-buylow-trail, fo-analyst, iv-oi-ema, move-watch, option-chain-timing-news, stock-view-ui) pass
+  unchanged.
+
+**Rollback.** Copy the files from `backups/fullscroll_2026-10-12/` back (pages, `js/fit.js`, `js/ui-table.js`,
+`app.css`, tests, docs). No server restart is needed for any of it (static files). Nothing was committed.
+
+## T118 phone width
+
+**Task:** T118 (S2), 2026-10-12. **Problem:** /alerts.html was wider than a 390 px phone, so the whole page slid
+sideways (reported as ~120 px; measured 234 px today — the amount depends on the longest alert-type name of the day).
+
+**How it was measured.** Headless Chrome/Edge (puppeteer-core) on the live :3000 pages, viewport 390x844 and 1366x768,
+dark and light theme (set through `ag-theme` + `prefers-color-scheme`). Page-level overflow = `window.scrollTo(10000,0)`
+then read `scrollX` (a number, not `scrollWidth`). The offender = the widest element whose right edge passes the
+viewport and is not inside a box that clips or scrolls sideways or inside a fixed overlay.
+
+**Cause (Verified).** `select#fRule` (alert type, inside the filter bar `#logBar`) took the width of its longest option,
+596 px, inside a 390 px window; the bar also carried an inline `margin-left:12px`. Flex-wrap could not help because a
+single item was wider than the row.
+
+**Fix (CSS only, public/alerts.html).**
+- `.bar select, .bar input:not([type=checkbox]):not([type=radio]) { max-width:100%; min-width:0 }` — a control never
+  grows wider than its row; a long option name is cut inside the closed select (the open list still shows it whole).
+- `#logBar { margin-left:12px; min-width:0; max-width:100% }` — the indent moved from inline style to CSS;
+  `@media (max-width:700px) { #logBar { margin-left:0 } .bar label { white-space:normal } }`.
+- No inner up/down scroll and no height cap were added (owner rule 2026-10-12 kept). The view-tab row keeps its
+  existing phone behaviour (one row that slides sideways, allowed).
+
+**Result (Measured, reports/ui/2026-10-12/t118-width.json).**
+
+| | before | after |
+|---|---|---|
+| alerts.html 390x844 | 234 px sideways | 0 px (dark + light; every tab: log, settings, types, digest, summary, prob, scorecard, capture) |
+| all 58 live pages (rail list minus Old, plus login) × 390/1366 × dark/light | only alerts.html overflowed | 0 of 232 checks scroll sideways |
+
+orb-scanner.html is too heavy for the per-element offender scan (timed out); it was measured with `scrollX` only: 0.
+
+**Tests.** New `test/ui-width.test.js` (8): asserts the alerts CSS above, that the bar's indent is not inline, that the
+T118 rules add no `overflow auto/scroll` and no `max-height`, and that the recorded runs show 0 overflow. All 34
+`test/ui-*.test.js` + `perf-budget` (47) pass. Screenshots: `reports/ui/2026-10-12/t118-before-alerts-390-dark.png`
+(old CSS re-injected), `t118-after-alerts-{390,1366}-{dark,light}.png`.
+
+**Rollback.** Copy `backups/t118-width_2026-10-12/alerts.html` back to `public/` and delete `test/ui-width.test.js`.
+Static file, no restart. Nothing committed.

@@ -31,7 +31,8 @@
   .chip.on{ background:color-mix(in srgb, var(--blue) 16%, transparent); border-color:var(--blue); color:var(--text-soft); }
   .chip b{ color:var(--text); font-family:var(--font-num); }
 
-  .body{ padding:0 14px 10px; overflow-y:auto; }
+  .body{ padding:0 14px 10px; }   /* 2026-10-12 full-page rule: every row shows, the page scrolls (was overflow-y:auto in the fit region) */
+  .body thead th{ top:var(--workspace-offset, var(--uik-top-h, 0px)); }
   table{ border-collapse:collapse; width:100%; font-size:.86rem; }
   thead th{ position:sticky; top:0; background:var(--panel); text-align:left; color:var(--muted);
         font-weight:700; font-size:.74rem; text-transform:uppercase; letter-spacing:.04em;

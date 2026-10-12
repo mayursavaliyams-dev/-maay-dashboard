@@ -33,6 +33,10 @@
   T55 (docs/233 §T55): Capture tab — GET /api/alerts-engine/capture?day= (S1 T39 census): 2X / 5X recall (early / all,
   n, window), median lead minutes, random baseline, and the missed (or late) moves, each opening the chart drawer on
   its start candle. n < 30 → "—" + "n<30"; 404 → "capture stats unavailable". Detection measure, not trades.
+  T105 (docs/233 §T105, PROMPT-OPTION-SYSTEM §8): Types (§8) tab — the 28 spec types by P1–P5 with engine rule, live
+  on/off and thresholds (read only); Pre-open digest tab (09:00, P4); Day summary gains Tag + Chart and says NOT FINAL
+  before 15:45; every row shows [STOCK]/[INDEX] and its exact-candle link ("no candle" when the backend has none);
+  quiet mode in the header chip. The inbox and this page are the only alert channels.
 -->
 <style>
   *{ box-sizing:border-box; }
@@ -57,6 +61,11 @@
   .kpi span{ display:block; font-size:var(--fs-xs); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .kpi b{ font-size:var(--fs-lg); } .kpi b.small{ font-size:var(--fs-sm); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
   .tabs{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  /* T118 phone width: the alert-type select took its longest option's width (596 px) and pushed the page 234 px
+     past a 390 px phone; a select / input never grows wider than its row, and the filter bar wraps inside it. */
+  #logBar{ margin-left:12px; min-width:0; max-width:100%; }
+  .bar select,.bar input:not([type=checkbox]):not([type=radio]){ max-width:100%; min-width:0; }
+  @media (max-width:700px){ #logBar{ margin-left:0; } .bar label{ white-space:normal; } }
   .bar{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; font-size:var(--fs-sm); }
   .bar select,.bar input{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 8px; font:inherit; font-size:var(--fs-sm); }
   .pane{ display:none; } .pane.on{ display:block; }
@@ -80,6 +89,10 @@
   .tag{ font-size:var(--fs-xs); font-weight:800; color:var(--muted); }
   .CALL{ color:var(--up-text); font-weight:800; } .PUT{ color:var(--down-text); font-weight:800; } .LOT{ color:var(--violet); font-weight:800; }
   .st-LIVE{ color:var(--up-text); font-weight:800; } .st-PARTIAL{ color:var(--warn-text); font-weight:800; } .st-NOT{ color:var(--down-text); font-weight:800; }
+  .qchip{ border:1px solid var(--border2); border-radius:999px; padding:2px 9px; font-size:var(--fs-xs); font-weight:700; white-space:nowrap; } .qchip.on{ border-color:var(--amber); color:var(--warn-text); }
+  .tabbtns{ display:contents; }
+  @media (max-width:700px){ .tabbtns{ display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; width:100%; scrollbar-width:none; } .tabbtns > .btn{ flex:none; } .qchip{ white-space:normal; } .sum-note{ display:none; } }
+  .sum-nf{ font-weight:800; } .nocandle{ font-size:var(--fs-xs); white-space:nowrap; }
   .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
   .lock{ font-size:.85em; cursor:help; } input.mTog:disabled{ cursor:not-allowed; }
   .grid2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:8px 16px; margin:4px 0 10px; font-size:var(--fs-sm); }
@@ -128,13 +141,15 @@
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="tabs">
-    <button class="btn on" data-tab="log">Alert log</button>
+    <span class="tabbtns" role="group" aria-label="Views"><button class="btn on" data-tab="log">Alert log</button>
     <button class="btn" data-tab="settings">Settings</button>
-    <button class="btn" data-tab="summary">Day summary</button>
+    <button class="btn" data-tab="types" title="The 28 alert types of the spec (§8) by P1–P5: engine rule, live on/off, thresholds — read only">Types (§8)</button>
+    <button class="btn" data-tab="digest" title="The 09:00 pre-open digest (P4 info) and the day's P4 alerts">Pre-open digest</button>
+    <button class="btn" data-tab="summary" title="15:45 day summary: every P1/P2 alert with its outcome (max multiple after the alert, time to 2X, −30% SL hit)">Day summary</button>
     <button class="btn" data-tab="prob">Probability table</button>
     <button class="btn" data-tab="scorecard" title="Per alert type: n, 2X %, SL %, PF after costs and the same against random entries (T37 backtest scorecard)">Scorecard</button>
-    <button class="btn" data-tab="capture" title="2X / 5X capture census (T39): of all options that went 2X from their day low, how many had a matching alert BEFORE the move started; lead minutes; the missed moves">Capture</button>
-    <span class="bar" id="logBar" style="margin-left:12px">
+    <button class="btn" data-tab="capture" title="2X / 5X capture census (T39): of all options that went 2X from their day low, how many had a matching alert BEFORE the move started; lead minutes; the missed moves">Capture</button></span>
+    <span class="bar" id="logBar">
       <select id="fPri" aria-label="Priority"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>P5</option></select>
       <select id="fTag" aria-label="Index or stock"><option value="">INDEX + STOCK</option><option>INDEX</option><option>STOCK</option></select>
       <select id="fRule" aria-label="Alert type"><option value="">All alert types</option></select>
@@ -178,7 +193,15 @@
     </section>
     <section class="pane" id="pane-summary">
       <div class="note" id="sumHead"></div>
-      <table><thead><tr><th>Time</th><th>Pri</th><th>Alert</th><th>Contract</th><th>Price at alert</th><th>Prob</th><th>Max after</th><th>Max at</th><th>Time to 2X</th><th>−30% hit</th><th>At close</th></tr></thead><tbody id="sum"></tbody></table>
+      <table><thead><tr><th>Time</th><th>Pri</th><th>Tag</th><th>Alert</th><th>Contract</th><th>Price at alert</th><th>Prob</th><th>Max after</th><th>Max at</th><th>Time to 2X</th><th>−30% hit</th><th>At close</th><th>Chart</th></tr></thead><tbody id="sum"></tbody></table>
+    </section>
+    <section class="pane" id="pane-types">
+      <div class="note" id="s8Head">Open this tab to load the alert types.</div>
+      <table><thead><tr><th>§8</th><th>Pri</th><th>Alert type (spec)</th><th title="present = every engine rule LIVE · partial = a rule is PARTIAL (see Settings for why) · missing = no engine rule raises it">State</th><th>Engine rule</th><th title="the rule switch in config/alerts.json (read only here)">On/off</th><th title="threshold values from config/alerts.json (read only here)">Thresholds</th><th title="alerts of this type in today's feed">Today</th></tr></thead><tbody id="s8"></tbody></table>
+    </section>
+    <section class="pane" id="pane-digest">
+      <div class="note" id="dgHead">Open this tab to load the digest.</div>
+      <table><thead><tr><th>Time</th><th>Tag</th><th>Type</th><th>Alert</th><th>Subject</th><th>Digest</th><th>Chart</th></tr></thead><tbody id="dg"></tbody></table>
     </section>
     <section class="pane" id="pane-prob">
       <div class="note" id="probHead"></div>
@@ -312,15 +335,15 @@
     var h = '';
     rows.forEach(function (a) {
       var f = a.fields || {};
-      var dl = (a.delivered || []).map(function (d) { return '<span class="' + (d.ok ? 'ok' : 'err') + '" title="' + esc(d.why || '') + '">' + esc(d.ch) + '</span>'; }).join(' ');
+      var dl = (a.delivered || []).filter(shownChannel).map(function (d) { return '<span class="' + (d.ok ? 'ok' : 'err') + '" title="' + esc(d.why || '') + '">' + esc(d.ch) + '</span>'; }).join(' ');
       var unread = !READ[a.id];
       h += '<tr class="row' + (a.held ? ' held' : '') + (unread ? ' unread' : '') + '" data-id="' + esc(a.id) + '" tabindex="0" aria-expanded="' + (OPEN[a.id] ? 'true' : 'false') + '">'
-        + '<td class="num">' + (unread ? '<span class="ur" title="unread" aria-label="unread">●</span>' : '') + esc(a.hm) + '</td><td><span class="pri ' + esc(a.priority) + '">' + esc(a.priority) + '</span></td><td class="tag">[' + esc(a.tag) + ']</td>'
+        + '<td class="num">' + (unread ? '<span class="ur" title="unread" aria-label="unread">●</span>' : '') + esc(a.hm) + '</td><td><span class="pri ' + esc(a.priority) + '">' + esc(a.priority) + '</span></td><td class="tag">' + tagCell(a) + '</td>'
         + '<td><b>' + esc(a.title) + '</b>' + (a.upgrade ? ' <span class="pri P1">UPGRADE</span>' : '') + '<div class="why">#' + esc(a.n) + ' ' + esc(a.name) + '</div></td>'
         + '<td>' + cName(a) + '</td><td class="num">' + (f.premium != null ? '₹' + fx(f.premium) : '—') + '</td>'
         + '<td class="num">' + (f.potential != null ? esc(f.potential) + 'X' : '—') + '</td><td>' + probCell(f) + '</td><td>' + sideCell(f.side) + '</td><td>' + outCell(a) + '</td>'
         + '<td>' + (a.held ? '<span class="muted">' + esc(a.held) + '</span>' : (dl || '—')) + (a.soundMuted ? ' <span class="muted" title="shown without sound — Sound is OFF for this type (owner)" aria-label="sound muted">🔕</span>' : '') + '</td>'
-        + '<td>' + (a.chart ? '<a href="' + esc(a.chart) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">candle ↗</a>' : '—') + '</td></tr>';
+        + '<td>' + chartCell(a) + '</td></tr>';
       if (OPEN[a.id]) h += '<tr class="detail"><td colspan="12"><pre class="msg">' + esc(a.text) + '</pre></td></tr>';
     });
     $('tb').innerHTML = h;
@@ -565,7 +588,7 @@
       var cur = $('fRule').value; $('fRule').innerHTML = '<option value="">All alert types</option>' + Object.keys(rs).map(function (r) { return '<option value="' + esc(r) + '">' + esc(rs[r]) + '</option>'; }).join(''); $('fRule').value = cur;
       var syms = {}; ALERTS.forEach(function (a) { var s = symOf(a); if (s) syms[s] = 1; });
       $('symList').innerHTML = Object.keys(syms).sort().map(function (s) { return '<option value="' + esc(s) + '">'; }).join('');
-      addRuleOptions(); paintMute(); loadOutcomes(false);
+      addRuleOptions(); paintMute(); loadOutcomes(false); if (TAB === 'digest') drawDigest();
     }).catch(function (e) { $('tb').innerHTML = '<tr><td colspan="12" class="err">Could not read /api/alerts-engine/feed: ' + esc(e.message) + ' — is alerts-engine mounted (docs/202-ALERTS-MOUNT.md)?</td></tr>'; });
   }
 
@@ -586,14 +609,12 @@
       SETTINGS = s; var c = s.config;
       /* every registered type can be filtered (and muted), not only the ones that fired today */
       addRuleOptions(); paintMute();
-      $('mode').textContent = (c.quiet ? 'QUIET (P1 only)' : 'all priorities') + ' · LOTTERY ' + (c.muteLottery ? 'muted' : 'on') + ' · Telegram ' + (s.telegram && s.telegram.enabled ? 'on' : 'off (not configured)');
+      paintQuiet(c);   /* T105: quiet mode + LOTTERY mute in the header chip (the inbox / this page is the only channel) */
       var g = [['quiet', 'Quiet mode (P1 only)', 'bool', c.quiet], ['muteLottery', 'Mute 25X LOTTERY', 'bool', c.muteLottery],
         ['dedupeMin', 'Same type + contract: silent for (min)', 'num', c.dedupeMin], ['budgetRs', 'Budget for "Lots for ₹" (₹)', 'num', c.budgetRs],
-        ['maxPerTickPerRule', 'Flood guard: max per type per minute', 'num', c.maxPerTickPerRule], ['publicBaseUrl', 'Chart link base (Telegram)', 'text', c.publicBaseUrl],
-        ['channels.telegram', 'Telegram', 'bool', c.channels.telegram], ['channels.inbox', 'Bot inbox', 'bool', c.channels.inbox],
+        ['maxPerTickPerRule', 'Flood guard: max per type per minute', 'num', c.maxPerTickPerRule], ['publicBaseUrl', 'Chart link base (inbox links)', 'text', c.publicBaseUrl],
+        ['channels.inbox', 'Bot inbox', 'bool', c.channels.inbox],
         ['channels.toast', 'On-page toast', 'bool', c.channels.toast], ['channels.sound', 'Sound', 'bool', c.channels.sound],
-        ['channels.telegramDigest', 'Telegram: 09:00 digest + 15:45 summary', 'bool', c.channels.telegramDigest],
-        ['channels.telegramPriorities', 'Telegram priorities (comma list)', 'list', c.channels.telegramPriorities.join(',')],
         ['prob.minN', 'Prob: minimum cases n (≥ 30)', 'num', c.prob.minN], ['prob.minClusters', 'Prob: minimum underlying-days', 'num', c.prob.minClusters],
         ['prob.potentialProb', 'Potential X = multiple reached by at least this share', 'num', c.prob.potentialProb], ['prob.indexFrom', 'Prob: index data trusted from', 'text', c.prob.indexFrom],
         ['schedule.digestAt', 'Pre-open digest at', 'text', c.schedule.digestAt], ['schedule.summaryAt', 'Day summary at', 'text', c.schedule.summaryAt]];
@@ -618,7 +639,7 @@
       /* the count comes from the engine's registry, never a number typed here (it said 24 while 26 were registered) */
       $('ruleCount').textContent = String(s.ruleCount || s.rules.length);
       /* keys config/option-system.json owns (docs/206 §5): shown, not editable here — they are changed on /option-system.html */
-      var owned = (s.optionSystem && s.optionSystem.applied) || [];
+      var owned = ((s.optionSystem && s.optionSystem.applied) || []).filter(function (a) { return a && !/tele/i.test(String(a.path) + String(a.key)); });   // T105: a removed channel is never listed
       owned.forEach(function (a) {
         var p = a.path.split('.'), el = p[0] === 'rules' ? document.querySelector('#rules [data-rule="' + p[1] + '"][data-k="' + p[2] + '"]') : document.querySelector('#gen [data-k="' + a.path + '"]');
         if (el) { el.disabled = true; el.title = 'Set by config/option-system.json ' + a.key + ' — change it on /option-system.html'; }
@@ -628,7 +649,7 @@
       $('osOwned').innerHTML = owned.length ? owned.length + ' values here come from <a href="/option-system.html">Option Settings</a> (config/option-system.json wins over config/alerts.json); their fields are greyed out: '
         + esc(owned.map(function (a) { return a.path + ' ← ' + a.key; }).join(', ')) : '';
       var ins = s.inputs || {};
-      $('inputs').innerHTML = Object.keys(ins).sort().map(function (k) { var v = ins[k]; var det = Object.keys(v).filter(function (x) { return x !== 'ok' && x !== 'at'; }).map(function (x) { return x + ': ' + (typeof v[x] === 'object' ? JSON.stringify(v[x]) : v[x]); }).join(' · '); return '<tr><td>' + esc(k) + '</td><td class="' + (v.ok ? 'ok' : 'err') + '">' + (v.ok ? 'yes' : 'no') + '</td><td class="num">' + esc(String(v.at || '').slice(11, 19)) + '</td><td class="why">' + esc(det) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="muted">No input read yet (the engine reads them from 09:00 IST; files at every tick).</td></tr>';
+      $('inputs').innerHTML = Object.keys(ins).filter(function (k) { return !/tele/i.test(k); }).sort().map(function (k) { var v = ins[k]; var det = Object.keys(v).filter(function (x) { return x !== 'ok' && x !== 'at'; }).map(function (x) { return x + ': ' + (typeof v[x] === 'object' ? JSON.stringify(v[x]) : v[x]); }).join(' · '); return '<tr><td>' + esc(k) + '</td><td class="' + (v.ok ? 'ok' : 'err') + '">' + (v.ok ? 'yes' : 'no') + '</td><td class="num">' + esc(String(v.at || '').slice(11, 19)) + '</td><td class="why">' + esc(det) + '</td></tr>'; }).join('') || '<tr><td colspan="4" class="muted">No input read yet (the engine reads them from 09:00 IST; files at every tick).</td></tr>';
     });
   }
   function collect() {
@@ -657,16 +678,142 @@
   function loadSummary() {
     var day = $('fDay').value || today;
     return getJ('/api/alerts-engine/summary?day=' + day).then(function (s) {
-      $('sumHead').innerHTML = '<b>' + esc(day) + '</b> · P1/P2 alerts ' + esc(s.alerts) + ' · with a recorded outcome ' + esc(s.withOutcome) + ' · reached 2X after the alert ' + esc(s.reached2x) + ' · touched −30% ' + esc(s.hitSL30) + (s.saved ? ' · saved at 15:45' : ' · computed now (not final until 15:45)') + '<br>' + esc(s.note || '');
-      $('sum').innerHTML = (s.rows || []).slice().reverse().map(function (x) {
-        var o = x.outcome || {};
-        return '<tr><td class="num">' + esc(x.hm) + '</td><td><span class="pri ' + esc(x.priority) + '">' + esc(x.priority) + '</span></td><td>' + esc(x.title) + '</td><td>' + esc(x.name) + '</td>'
-          + '<td class="num">' + (x.price != null ? '₹' + fx(x.price) : '—') + '</td><td class="num">' + (x.prob ? fx(x.prob.p) + ' (n=' + x.prob.n + ')' : '—') + '</td>'
-          + (o.known ? '<td class="num">' + fx(o.maxMult) + 'X</td><td class="num">' + esc(o.maxAt) + '</td><td class="num">' + (o.minutesTo2x != null ? o.minutesTo2x + ' min' : 'no') + '</td><td>' + (o.hitSL30 ? '<span class="err">yes' + (o.slBefore2x ? ' (before 2X)' : '') + '</span>' : 'no') + '</td><td class="num">' + fx(o.closeMult) + 'X</td>'
-            : '<td colspan="5" class="muted">' + esc(o.why || 'unknown') + '</td>') + '</tr>';
-      }).join('') || '<tr><td colspan="11" class="muted">No P1/P2 alert on this day.</td></tr>';
-    });
+      var at = (SETTINGS && SETTINGS.config && SETTINGS.config.schedule && SETTINGS.config.schedule.summaryAt) || '15:45';
+      $('sumHead').innerHTML = sumHeadHtml(s, day, today, istHm(), at);
+      var byId = {}; ALERTS.forEach(function (a) { byId[a.id] = a; });
+      $('sum').innerHTML = (s.rows || []).slice().reverse().map(function (x) { return sumRowHtml(x, byId[x.id] || null); }).join('') || '<tr><td colspan="13" class="muted">No P1/P2 alert on this day.</td></tr>';
+    }).catch(function (e) { $('sumHead').innerHTML = '<span class="err">Day summary unavailable</span> — ' + esc((e && e.message) || e); if (window.agCatch) agCatch('alerts.summary', e, 'shown in the summary note'); });
   }
+
+  /* ── T105 (PROMPT-OPTION-SYSTEM §8, docs/233 §T105) ──────────────────────────────────────────────
+     Type catalogue: the 28 §8 alert types by P1–P5, each mapped to the engine rule(s) that raise it, with the live
+     on/off state and threshold values from GET /api/alerts-engine/settings — READ ONLY (changes are made on Settings).
+     The §8 → rule map below is the page's reading of the spec; a backend field rules[].spec8 (number or list), when
+     present, wins (requested from S1 in MAILBOX). A §8 type with no engine rule is shown "missing", never hidden.
+     Tag + candle: every alert row shows [STOCK]/[INDEX]; the chart link is the backend's own `chart` (an exact-candle
+     ?at= URL); a row without one (digest, P5 system rows) says "no candle" instead of a bare dash.
+     Day summary: P1/P2 rows from /summary with outcome fields as sent; "NOT FINAL" until the summary time (15:45)
+     unless the backend says saved; every null is "—". Pre-open digest: the 09:00 digest row + the day's P4 alerts. */
+  /* T105 BEGIN */
+  var S8 = [
+    [1, 'P1', '2X candidate', ['cand2x']], [2, 'P1', '5X candidate', ['cand5x']], [3, 'P1', 'Multiplier milestone 1.5X–25X (minutes taken)', ['milestone']],
+    [4, 'P1', 'OI wall squeeze (spot near wall + writers covering)', ['oiWallSqueeze', 'writersCovering']], [5, 'P1', 'Silent build-up', ['silentBuildup']],
+    [6, 'P1', 'Squeeze reversal at an OI wall', []],
+    [7, 'P2', 'EMA 9/21 CALL/PUT (score ≥ 8, gates passed)', ['emaCross']], [8, 'P2', 'Reversal TOP/BOTTOM (stock + option success % and n)', []],
+    [9, 'P2', 'Mismatch strength ≥ 7', ['oiPriceMismatch']], [10, 'P2', 'Heavy Call / Put Writing (strength ≥ 8)', ['heavyWriting']],
+    [11, 'P2', 'Writing wall shifted', ['oiWallShift']], [12, 'P2', 'IV spike +3 pts in 15 min', ['ivSpike']], [13, 'P2', 'Strike volume burst > 3×', ['volBurst']],
+    [14, 'P2', 'Range breakout after squeeze', ['squeezeBreakout']], [15, 'P2', '25X LOTTERY (muted by default)', ['lottery']],
+    [16, 'P3', '+40% book half / +60% target / −30% SL', ['posPremium']], [17, 'P3', 'Trail exit (EMA21 / Supertrend)', ['trailExit']],
+    [18, 'P3', 'IV crush on open position', ['ivCrush']], [19, 'P3', 'Reversal against open trade → "Exit warning"', []],
+    [20, 'P3', '15:00 reminder, 15:15 square-off', ['eodReminder']], [21, 'P3', 'Daily loss limit / 2 consecutive losses → stop for the day', ['dayStop']],
+    [22, 'P4', 'News-lane score ≥ 7', ['news']], [23, 'P4', 'Results / events next 3 days', ['events']], [24, 'P4', 'F&O ban changes', ['banList']],
+    [25, 'P4', 'NIFTY / BANKNIFTY 15-min trend change', ['indexTrend']], [26, 'P4', 'Expiry-day notice', ['expiryDay']],
+    [27, 'P5', 'Data STALE > 5 min, WS disconnect, token problem, Data API plan', ['dataHealth']], [28, 'P5', 'Option-chain rate limit hit, missing data > 10%', ['rateLimit']]
+  ];
+  function istHm() { return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(11, 16); }
+  /* the engine names a channel per delivery; only the ones this program has are shown (inbox, toast, sound) */
+  function shownChannel(d) { return !!d && !/^tele/i.test(String(d.ch || '')); }
+  function tagCell(a) { var t = String((a && a.tag) || '').toUpperCase(); return t === 'STOCK' || t === 'INDEX' ? '[' + t + ']' : '<span class="dim" title="the backend sent no STOCK/INDEX tag">[—]</span>'; }
+  function chartHref(a) { var c = a && a.chart; return c && /^\/[a-z0-9-]+\.html\?/i.test(String(c)) ? String(c) : null; }
+  function chartCell(a) {
+    var h = chartHref(a);
+    if (h) return '<a href="' + esc(h) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="' + (/[?&]at=\d/.test(h) ? 'opens the chart at the alert candle' : 'chart (the backend sent no candle time)') + '">candle ↗</a>';
+    var why = a && a.rule === 'digest' ? 'digest — a list, no single candle' : a && a.priority === 'P5' ? 'system alert — no contract candle' : 'the backend sent no chart link for this alert';
+    return '<span class="nocandle dim" title="' + esc(why) + '">no candle</span>';
+  }
+  function s8Fmt(v) { return v == null ? '—' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v); }
+  /* rows: [{n, p, title, rules:[{id, on, wired, name, th:[[k, v]]}], state:'present'|'partial'|'missing', count}] */
+  function s8Model(settings, alerts) {
+    var meta = {}, cfg = (settings && settings.config && settings.config.rules) || {}, count = {};
+    ((settings && settings.rules) || []).forEach(function (r) { if (r && r.id) meta[r.id] = r; });
+    (alerts || []).forEach(function (a) { if (a && a.rule) count[a.rule] = (count[a.rule] || 0) + 1; });
+    var spec = {}; Object.keys(meta).forEach(function (id) { var s = meta[id].spec8; if (s != null) (Array.isArray(s) ? s : [s]).forEach(function (k) { (spec[k] = spec[k] || []).push(id); }); });
+    var used = {};
+    var rows = S8.map(function (d) {
+      var ids = spec[d[0]] || d[3];
+      var rules = ids.filter(function (id) { return meta[id]; }).map(function (id) {
+        used[id] = 1; var m = meta[id], c = cfg[id] || {};
+        var th = Object.keys(m.defaults || {}).map(function (k) { return [k, c[k] !== undefined ? c[k] : null]; });
+        return { id: id, name: m.name, p: m.p, on: c.on !== undefined ? c.on !== false : m.on !== false, wired: m.wired || null, th: th, sound: m.sound || null };
+      });
+      var state = !rules.length ? 'missing' : rules.every(function (r) { return r.wired === 'LIVE'; }) ? 'present' : 'partial';
+      return { n: d[0], p: d[1], title: d[2], rules: rules, state: state, count: rules.reduce(function (s, r) { return s + (count[r.id] || 0); }, 0) };
+    });
+    var extra = Object.keys(meta).filter(function (id) { return !used[id]; }).map(function (id) { return { id: id, p: meta[id].p, name: meta[id].name, on: (cfg[id] || {}).on !== false }; });
+    return { rows: rows, extra: extra };
+  }
+  function s8Html(model) {
+    return model.rows.map(function (r) {
+      var rules = r.rules.length ? r.rules.map(function (x) {
+        return '<div><code>' + esc(x.id) + '</code> <span class="' + (x.wired === 'LIVE' ? 'st-LIVE' : x.wired === 'PARTIAL' ? 'st-PARTIAL' : 'st-NOT') + '">' + esc(x.wired || '—') + '</span></div>';
+      }).join('') : '<span class="st-NOT">no engine rule</span>';
+      var onoff = r.rules.length ? r.rules.map(function (x) { return '<div class="' + (x.on ? 'ok' : 'muted') + '">' + (x.on ? 'on' : 'off') + '</div>'; }).join('') : '<span class="dim">—</span>';
+      var th = r.rules.length ? r.rules.map(function (x) { return '<div class="why">' + (x.th.length ? x.th.map(function (kv) { return esc(kv[0]) + ' ' + esc(s8Fmt(kv[1])); }).join(' · ') : '—') + '</div>'; }).join('') : '<span class="dim">—</span>';
+      var st = r.state === 'present' ? '<span class="st-LIVE">present</span>' : r.state === 'partial' ? '<span class="st-PARTIAL">partial</span>' : '<span class="st-NOT">missing</span>';
+      return '<tr data-s8="' + r.n + '" data-state="' + r.state + '"><td class="num">' + r.n + '</td><td><span class="pri ' + esc(r.p) + '">' + esc(r.p) + '</span></td><td>' + esc(r.title) + '</td>'
+        + '<td>' + st + '</td><td>' + rules + '</td><td>' + onoff + '</td><td>' + th + '</td><td class="num">' + r.count + '</td></tr>';
+    }).join('');
+  }
+  function quietText(c) {
+    if (!c) return 'quiet mode: unknown (settings not read)';
+    return (c.quiet ? 'QUIET MODE — P1 only' : 'Quiet mode off — all priorities') + ' · LOTTERY ' + (c.muteLottery ? 'muted' : 'on');
+  }
+  function paintQuiet(c) { var m = $('mode'); m.textContent = quietText(c); m.className = 'qchip' + (c && c.quiet ? ' on' : ''); m.title = 'config/alerts.json quiet = ' + (c ? String(!!c.quiet) : '—') + ' (read only here; change it on Settings)'; }
+  function s8HeadHtml(settings, model) {
+    var c = settings && settings.config, miss = model.rows.filter(function (r) { return r.state === 'missing'; }).length, part = model.rows.filter(function (r) { return r.state === 'partial'; }).length;
+    return '<b>§8 alert types: ' + model.rows.length + '</b> · present ' + (model.rows.length - miss - part) + ' · partial ' + part + ' · missing ' + miss + ' · ' + esc(quietText(c))
+      + (c ? ' · same type + contract silent for ' + esc(s8Fmt(c.dedupeMin)) + ' min · digest ' + esc(s8Fmt(c.schedule && c.schedule.digestAt)) + ' · summary ' + esc(s8Fmt(c.schedule && c.schedule.summaryAt)) : '')
+      + ' · <b>read only</b> — change switches and thresholds on <a href="#" data-goto="settings">Settings</a>'
+      + (model.extra.length ? '<details class="sc-m"><summary>Engine types beyond §8 (' + model.extra.length + ')</summary>' + model.extra.map(function (x) { return esc(x.p) + ' ' + esc(x.name) + (x.on ? '' : ' (off)'); }).join(' · ') + '</details>' : '');
+  }
+  /* the summary is final only when the backend says saved (written at the summary time, 15:45) */
+  function sumHeadHtml(s, day, todayDay, nowHm, at) {
+    s = s || {}; var d = function (v) { return v == null ? '—' : esc(v); };
+    var fin = s.saved ? '<span class="ok">final — saved at ' + esc(at) + '</span>'
+      : day === todayDay && nowHm < at ? '<span class="err sum-nf">NOT FINAL — the day summary is final at ' + esc(at) + ' IST; outcomes below are so far</span>'
+      : '<span class="err sum-nf">not final — computed now; the saved ' + esc(at) + ' summary was not found</span>';
+    return '<b>' + esc(day) + '</b> · ' + fin + ' · P1/P2 alerts ' + d(s.alerts) + ' · with a recorded outcome ' + d(s.withOutcome) + ' · reached 2X after the alert ' + d(s.reached2x) + ' · touched −30% ' + d(s.hitSL30) + '<span class="sum-note"><br>' + esc(s.note || '') + '</span>';
+  }
+  function sumRowHtml(x, al) {
+    var o = (x && x.outcome) || {}, d = function (v, suf) { return v == null ? '<span class="dim">—</span>' : esc(v) + (suf || ''); };
+    var yn = function (v) { return v == null ? '<span class="dim">—</span>' : v ? '<span class="err">yes' + (o.slBefore2x ? ' (before 2X)' : '') + '</span>' : 'no'; };
+    var src = { tag: x.tag || (al && al.tag), chart: (al && al.chart) || x.chart || null, rule: x.rule, priority: x.priority };
+    return '<tr><td class="num">' + esc(x.hm) + '</td><td><span class="pri ' + esc(x.priority) + '">' + esc(x.priority) + '</span></td><td class="tag">' + tagCell(src) + '</td><td>' + esc(x.title) + '</td><td>' + esc(x.name) + '</td>'
+      + '<td class="num">' + (x.price != null ? '₹' + fx(x.price) : '<span class="dim">—</span>') + '</td><td class="num">' + (x.prob && x.prob.p != null ? fx(x.prob.p) + ' (n=' + esc(x.prob.n) + ')' : '<span class="dim">—</span>') + '</td>'
+      + (o.known ? '<td class="num">' + (o.maxMult != null ? fx(o.maxMult) + 'X' : '<span class="dim">—</span>') + '</td><td class="num">' + d(o.maxAt) + '</td><td class="num">' + d(o.minutesTo2x, ' min') + '</td><td>' + yn(o.hitSL30) + '</td><td class="num">' + (o.closeMult != null ? fx(o.closeMult) + 'X' : '<span class="dim">—</span>') + '</td>'
+        : '<td colspan="5" class="muted">— ' + esc(o.why || 'no outcome recorded') + '</td>')
+      + '<td>' + chartCell(src) + '</td></tr>';
+  }
+  /* pre-open digest: the engine's 09:00 digest row (rule 'digest') + every P4 alert of the day */
+  function digestModel(alerts) {
+    var dg = null, p4 = [];
+    (alerts || []).forEach(function (a) { if (!a) return; if (a.rule === 'digest') dg = a; else if (a.priority === 'P4') p4.push(a); });
+    p4.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    return { digest: dg, p4: p4 };
+  }
+  function digestHeadHtml(m, day, todayDay, nowHm, at) {
+    if (m.digest) return '<b>Pre-open digest</b> · ' + esc(m.digest.hm || '—') + ' · ' + esc(m.digest.subject || '') + ' · P4 info, silent<pre class="msg">' + esc(m.digest.text || '') + '</pre>';
+    if (day === todayDay && nowHm < at) return '<b>Pre-open digest</b> · not built yet — the engine writes it at ' + esc(at) + ' IST.';
+    return '<b>Pre-open digest</b> · <span class="err">no digest row for ' + esc(day) + '</span> (the engine was not running at ' + esc(at) + ', or no feed for this day).';
+  }
+  function digestRowsHtml(m) {
+    var cut = m.digest && m.digest.at;
+    return m.p4.map(function (a) {
+      return '<tr><td class="num">' + esc(a.hm) + '</td><td class="tag">' + tagCell(a) + '</td><td>' + esc(a.name || a.rule) + '</td><td><b>' + esc(a.title) + '</b></td><td>' + esc(a.subject || '') + '</td>'
+        + '<td class="muted">' + (cut && a.at && a.at <= cut ? 'in digest' : 'after digest') + '</td><td>' + chartCell(a) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="muted">No P4 info alert on this day.</td></tr>';
+  }
+  /* T105 END */
+  function drawTypes() {
+    if (!SETTINGS) { $('s8Head').innerHTML = 'Loading the alert types…'; return loadSettings().then(drawTypes).catch(function (e) { $('s8Head').innerHTML = '<span class="err">Settings unavailable</span> — ' + esc((e && e.message) || e); if (window.agCatch) agCatch('alerts.types', e, 'shown in the types note'); }); }
+    var m = s8Model(SETTINGS, ALERTS); $('s8Head').innerHTML = s8HeadHtml(SETTINGS, m); $('s8').innerHTML = s8Html(m);
+    return Promise.resolve();
+  }
+  function drawDigest() {
+    var day = $('fDay').value || today, at = (SETTINGS && SETTINGS.config && SETTINGS.config.schedule && SETTINGS.config.schedule.digestAt) || '09:00', m = digestModel(ALERTS);
+    $('dgHead').innerHTML = digestHeadHtml(m, day, today, istHm(), at); $('dg').innerHTML = digestRowsHtml(m);
+  }
+  $('s8Head').addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-goto]'); if (!g) return; e.preventDefault(); var b = document.querySelector('[data-tab="' + g.getAttribute('data-goto') + '"]'); if (b) b.click(); });
 
   /* ── probability tab ─────────────────────────────────────────────────────── */
   function probRows(list) {
@@ -859,8 +1006,8 @@
       document.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('on', x === b); });
       document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === 'pane-' + TAB); });
       $('logBar').style.visibility = TAB === 'log' || TAB === 'summary' ? 'visible' : 'hidden';
-      $('logBar').style.display = TAB === 'scorecard' || TAB === 'capture' ? 'none' : '';   // T54/T55: the hidden filter bar wraps to 3 rows on a phone and would push the pane off screen
-      if (TAB === 'settings') { loadSettings(); loadMuteLog(false); } if (TAB === 'summary') loadSummary(); if (TAB === 'prob') loadProb(); if (TAB === 'scorecard') loadScorecard(false); if (TAB === 'capture') loadCapture(false);
+      $('logBar').style.display = TAB === 'scorecard' || TAB === 'capture' || TAB === 'types' || TAB === 'digest' ? 'none' : '';   // T54/T55: the hidden filter bar wraps to 3 rows on a phone and would push the pane off screen
+      if (TAB === 'settings') { loadSettings(); loadMuteLog(false); } if (TAB === 'summary') loadSummary(); if (TAB === 'types') drawTypes(); if (TAB === 'digest') drawDigest(); if (TAB === 'prob') loadProb(); if (TAB === 'scorecard') loadScorecard(false); if (TAB === 'capture') loadCapture(false);
     };
   });
   var qs = new URLSearchParams(location.search), dq = qs.get('day');

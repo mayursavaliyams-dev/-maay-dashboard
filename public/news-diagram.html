@@ -172,6 +172,17 @@ tr.fresh-row td{background:color-mix(in srgb, var(--blue) 7%, transparent)}
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
   @media (max-width:600px){ .dh a{display:inline-flex;align-items:center;min-height:32px} }
 </style>
+<style>/* Owner rule 2026-10-12 (docs/233 "full-page scroll"): no scrollbar inside a pane. The grid is no longer one
+   100dvh screen: lists (D4 ranks, D2 timeline, D5 feed health, Changes, Radar) show at full length and the page
+   scrolls. The two drawn diagrams (D1, D3) size their SVG from their box, so their box gets a fixed height
+   instead of "whatever the row leaves" — an auto height there would feed back into the drawing. */
+  body{overflow:visible}
+  .grid{height:auto;grid-template-rows:auto auto}
+  .grid.radar{grid-template-rows:auto}
+  .pane > .pb{flex:none;min-height:0;overflow:visible}
+  #d1 .pb,#d3 .pb{height:clamp(340px,56vh,640px);overflow:hidden}
+  @media (max-width:760px){ .grid,.grid.radar{grid-auto-rows:auto} #d1 .pb,#d3 .pb{height:320px} }
+</style>
 </head>
 <body>
 <header class="top">

@@ -369,7 +369,25 @@
       $('note').innerHTML = 'Read only. Editing is on <a href="/option-system.html">Option Settings</a>, which validates every key (unknown key / wrong range refused) and logs each change.'; return;
     }
   }
+  /* T107 LEARNING tab (public/js/learning-panel.js): paper vs backtest + learning progress, read only.
+     Live = GET /api/iv-oi-ema/learning (asked from S1, MAILBOX T107); ?fixture=1 = the hand-made sample. */
+  var LNDATA = null;
+  function lnPane(on) { $('lnPanel').hidden = !on; if (on && MAIN_T) MAIN_T.style.display = 'none'; }
+  function renderLearning() {
+    $('bar').style.display = 'none'; lnPane(true);
+    if (!window.LearningPanel) { $('lnPanel').innerHTML = '<div class="dn">learning-panel.js did not load</div>'; return; }
+    if (!LNDATA) {
+      $('lnPanel').innerHTML = '<div class="mut">loading ' + esc(LearningPanel.URL_LIVE) + '…</div>';
+      LearningPanel.load(window).then(function (x) { LNDATA = x; if (TAB === 'learning') renderLearning(); })
+        .catch(function (e) { agCatch('iv-oi-ema.learning', e); LNDATA = { data: { ok: false, error: e.message }, fixture: false }; if (TAB === 'learning') renderLearning(); });
+      return;
+    }
+    $('lnPanel').innerHTML = LearningPanel.viewHtml(LNDATA.data, { fixture: LNDATA.fixture });
+    $('note').textContent = 'LEARNING — Phase 5 paper vs backtest gap and Phase 8 learning progress, from the backend only. The page computes no rate and no gap; nothing here changes a weight or a gate.';
+  }
   function render() {
+    if (TAB !== 'learning') lnPane(false);
+    if (TAB === 'learning') { statsPane(false); return renderLearning(); }
     if (!(TAB === 'reversal' && RV.view === 'stats')) statsPane(false);
     if (TAB === 'stocks') return renderMain('stock');
     if (TAB === 'index') return renderMain('index');
@@ -379,8 +397,9 @@
     b.onclick = function () {
       [].forEach.call(document.querySelectorAll('#tabs button'), function (x) { x.classList.toggle('on', x === b); });
       TAB = b.dataset.t; SORT = { k: null, dir: -1 }; tkView();
+      if (TAB !== 'learning') lnPane(false);
       if (TAB === 'reversal' && RV.view === 'stats') renderStats(); else statsPane(false);
-      if (TAB !== 'stocks' && TAB !== 'index') loadBoard(TAB); else render();
+      if (TAB !== 'stocks' && TAB !== 'index' && TAB !== 'learning') loadBoard(TAB); else render();
     };
   });
   ['fSide', 'fMin', 'fFlag'].forEach(function (id) { $(id).addEventListener('change', render); });

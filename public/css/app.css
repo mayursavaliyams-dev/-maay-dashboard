@@ -48,7 +48,7 @@
 @media (min-width:1900px){ .ag-app main{padding:16px 22px} .ag-modal .sheet{width:min(2300px,98vw);grid-template-columns:minmax(0,1fr) 440px} }
 @media (max-width:760px){
   .ag-app main{padding:8px 10px}
-  .ag-note{margin-top:3px;font-size:.66rem;max-height:4.4em;overflow:hidden}
+  .ag-note{margin-top:3px;font-size:.66rem}   /* 2026-10-12 owner full-page rule: the note shows whole (was clamped to 4.4em, cutting iv-oi-ema's note at 390 px) */
   .ag-modal .sheet{width:100vw;height:100dvh;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1.2fr) minmax(0,1fr)}
   .ag-modal .side{border-left:0;border-top:1px solid var(--line)}
   .ag-tabs button{padding:6px 7px;font-size:.7rem}

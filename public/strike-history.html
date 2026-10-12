@@ -98,6 +98,14 @@
       border:1px solid rgba(239, 68, 68, 0.4); background:rgba(127, 29, 29, 0.22);
       color:var(--loss); border-radius: 14px; padding: 14px; margin-top: 18px;
     }
+    /* T115 honesty states (Part B3/B5/B8) */
+    .sh-fresh.ok { color: var(--gain); }
+    .sh-fresh.wait { color: var(--muted); }
+    .sh-fresh.stale, .sh-fresh.closed { color: var(--warn-text, var(--amber)); border-color: var(--amber-line, var(--line)); font-weight: 800; }
+    .est-tag { color: var(--warn-text, var(--amber)); font-weight: 800; }
+    .hind-tag { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--warn-text, var(--amber)); border: 1px solid var(--amber-line, var(--line)); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+    .sh-more { margin-top: 8px; background: var(--panel2); border: 1px solid var(--line); color: var(--blue); border-radius: 8px; padding: 5px 10px; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .shell.is-stale .card, .shell.is-stale .chart-card { opacity: .62; }
     @media (max-width: 900px) {
       body { padding: 16px; }
       .grid { grid-template-columns: 1fr; }
@@ -120,15 +128,16 @@
         <div class="eyebrow">Option Strike Details</div>
         <div class="title" id="heroTitle">Loading...</div>
         <div class="meta">
-          <div class="pill" id="heroSpot">Spot --</div>
-          <div class="pill" id="heroAtm">ATM --</div>
-          <div class="pill" id="heroTime">Updated --</div>
+          <div class="pill" id="heroSpot">Spot —</div>
+          <div class="pill" id="heroAtm">ATM —</div>
+          <div class="pill" id="heroTime">Updated —</div>
+          <div class="pill sh-fresh wait" id="shFresh" title="Freshness of the strike-history read (its ts). STALE after 3 min in market hours, or when the last read failed — the cards then show the last good read.">LOADING</div>
         </div>
       </div>
-      <div class="muted" id="heroFocus">Tracking live strike history</div>
+      <div class="muted" id="heroFocus">Loading strike history… (this read can take 10–15 s)</div>
     </section>
 
-    <section class="stack" data-fit>
+    <section class="stack">
       <!-- LIVE premium candles (Highcharts) + EMA — opens for the selected strike -->
       <article class="chart-card">
         <div class="chart-head">
@@ -194,39 +203,114 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
     });
 
     function fmtPrice(v) {
-      const n = Number(v);
-      return Number.isFinite(n) ? n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '--';
+      const n = (v === null || v === undefined || v === '') ? NaN : Number(v);   // T115: Number(null) is 0 — a missing price is "—"
+      return Number.isFinite(n) ? n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
     }
     function fmtNum(v) {
-      const n = Number(v);
-      return Number.isFinite(n) ? n.toLocaleString('en-IN') : '--';
+      const n = (v === null || v === undefined || v === '') ? NaN : Number(v);
+      return Number.isFinite(n) ? n.toLocaleString('en-IN') : '—';
     }
     function fmtHms(hms) {
-      if (!hms) return '--';
+      if (!hms) return '—';
       // Epoch timestamps are absolute; Intl applies the Kolkata offset once.
       if (typeof hms === 'number' || /^\d{10,}$/.test(String(hms))) {
         let epoch = Number(hms);
         if (String(Math.trunc(epoch)).length === 10) epoch *= 1000;
         const date = new Date(epoch);
-        return Number.isNaN(date.getTime()) ? '--' : `${KOLKATA_TIME.format(date).toUpperCase()} IST`;
+        return Number.isNaN(date.getTime()) ? '—' : `${KOLKATA_TIME.format(date).toUpperCase()} IST`;
       }
       // Server HH:MM:SS values are already Kolkata time.
       const [H, m, s] = String(hms).split(':').map(Number);
-      if (!Number.isFinite(H) || !Number.isFinite(m)) return '--';
+      if (!Number.isFinite(H) || !Number.isFinite(m)) return '—';
       const h12 = ((H + 11) % 12) + 1;
       const ss = Number.isFinite(s) ? `:${String(s).padStart(2, '0')}` : '';
       return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')}${ss} ${H < 12 ? 'AM' : 'PM'} IST`;
     }
     function fmtKolkataTime(value = Date.now()) {
       const date = value instanceof Date ? value : new Date(value);
-      return Number.isNaN(date.getTime()) ? '--' : `${KOLKATA_TIME.format(date).toUpperCase()} IST`;
+      return Number.isNaN(date.getTime()) ? '—' : `${KOLKATA_TIME.format(date).toUpperCase()} IST`;
     }
+    const shCatch = (tag, e, why) => (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })(tag, e, why);
+    function escH(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    /* T115 Part B3: /api/option-strike-history sends `iv` without its source. The
+       chain (/api/options/chain, already read by this page) carries ivSource per leg,
+       so the page reads it every 30 s for this strike. Not 'feed', or a placeholder
+       value (15/14/12) = ESTIMATED. Unknown source is said in words. */
+    const IV_SRC = { CE: null, PE: null, at: null };
+    const IV_PLACEHOLDERS = [15, 14, 12];
+    function ivText(leg, type) {
+      const iv = Number(leg && leg.iv);
+      if (!leg || leg.iv == null || !Number.isFinite(iv) || iv <= 0) return 'IV —';
+      const src = IV_SRC[type];
+      const est = (src && src !== 'feed') || IV_PLACEHOLDERS.indexOf(iv) >= 0;
+      if (est) return `IV ${fmtPrice(iv)}% <b class="est-tag" title="IV source ${escH(src || 'placeholder value')} — estimated, not read from the feed">ESTIMATED</b>`;
+      if (src === 'feed') return `IV ${fmtPrice(iv)}% · feed`;
+      return `IV ${fmtPrice(iv)}% <span title="the IV source could not be checked yet (chain not read)">· source ?</span>`;
+    }
+    function chgText(v) {
+      if (v === null || v === undefined || v === '') return '—';
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '—';
+      return n === 0 ? '0 <span style="font-size:.7rem;color:var(--muted)">(may be unknown)</span>' : fmtNum(n);
+    }
+    /* Part B8: freshness of the strike read. ts = when the server built the reply. */
+    const SH_STALE_MS = 180000;
+    function freshOf(data, readFailed, nowMs) {
+      if (!data) return readFailed ? { cls: 'stale', txt: 'NO DATA · read failed' } : { cls: 'wait', txt: 'LOADING' };
+      const open = !data.marketStatus || data.marketStatus === 'MARKET_OPEN';
+      if (readFailed) return { cls: 'stale', txt: 'STALE · read failed' };
+      if (!open) return { cls: 'closed', txt: 'CLOSED · ' + String(data.marketStatus).replace(/_/g, ' ').toLowerCase() };
+      const ts = Number(data.ts);
+      if (!Number.isFinite(ts) || ts <= 0) return { cls: 'stale', txt: 'time not sent' };
+      const age = Math.max(0, (nowMs || Date.now()) - ts);
+      return age > SH_STALE_MS ? { cls: 'stale', txt: 'STALE ' + Math.round(age / 60000) + 'm' } : { cls: 'ok', txt: 'FRESH' };
+    }
+    function paintFresh(readFailed) {
+      const el = document.getElementById('shFresh'); if (!el) return;
+      const st = freshOf(_lastData, readFailed);
+      el.className = 'pill sh-fresh ' + st.cls; el.textContent = st.txt;
+      const shell = document.querySelector('.shell'); if (shell) shell.classList.toggle('is-stale', st.cls === 'stale' && !!_lastData);
+    }
+    async function loadIvSource() {
+      if (!STRIKE) return;
+      try {
+        const r = await fetch(`/api/options/chain?instrument=${encodeURIComponent(INST)}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const cd = await r.json();
+        const row = (cd.strikes || []).find(s => Number(s.strike) === Number(STRIKE));
+        IV_SRC.CE = row && row.ce ? (row.ce.ivSource || null) : null;
+        IV_SRC.PE = row && row.pe ? (row.pe.ivSource || null) : null;
+        IV_SRC.at = Date.now();
+        for (const t of ['CE', 'PE']) {
+          const el = document.querySelector('#' + t.toLowerCase() + 'Card .sh-iv');
+          if (el && _lastData) el.innerHTML = ivText(_lastData[t.toLowerCase()], t);
+        }
+      } catch (e) {
+        shCatch('strike-history.ivSource', e, 'IV shows "source ?"');
+        IV_SRC.CE = IV_SRC.PE = null;
+      }
+    }
+    /* Owner rule 2026-10-12 14:40: no inner scrollbars. A timeline shows the newest
+       SH_ROWS rows and a button that expands it in the page (it used to be a 340 px
+       inner scroll box; the server keeps up to 500 ticks per leg). */
+    const SH_ROWS = 12;
+    const SH_ALL = {};
+    function moreBtn(key, n) {
+      if (n <= SH_ROWS) return '';
+      return `<button type="button" class="sh-more" data-more="${key}">${SH_ALL[key] ? 'show newest ' + SH_ROWS : 'show all ' + n}</button>`;
+    }
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('.sh-more'); if (!b) return;
+      const key = b.dataset.more; SH_ALL[key] = !SH_ALL[key];
+      const type = key.split('-')[1];
+      if (_lastData) renderCard(type, _lastData[type.toLowerCase()]);
+    });
     function renderTimeline(entries, strike, type, kind) {
       if (!entries || !entries.length) return '<div class="empty">No record yet</div>';
-      const rows = [...entries].reverse();
+      const all = [...entries].reverse(), key = kind + '-' + type, rows = SH_ALL[key] ? all : all.slice(0, SH_ROWS + 1);
       const arrow = kind === 'high' ? '▲' : '▼';
       const col   = kind === 'high' ? historyColor('--warn') : historyColor('--blue');
-      return `<ul class="list" style="max-height:340px;overflow-y:auto;">${rows.map((e, i) => {
+      return `<ul class="list">${rows.slice(0, SH_ALL[key] ? rows.length : SH_ROWS).map((e, i) => {
         const prev = rows[i + 1];
         let deltaHtml = '';
         if (prev && Number.isFinite(e.price) && Number.isFinite(prev.price)) {
@@ -240,14 +324,14 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           ${deltaHtml}
           <span style="color:var(--muted);min-width:88px;text-align:right">${fmtHms(e.time)}</span>
         </li>`;
-      }).join('')}</ul>`;
+      }).join('')}</ul>${moreBtn(key, all.length)}`;
     }
     function renderTickTimeline(entries, strike, type) {
       if (!entries || !entries.length) return '<div class="empty">Waiting for live price changes</div>';
       // Show all ticks from session start, newest first
-      const rows = [...entries].reverse();
+      const all = [...entries].reverse(), key = 'tick-' + type, rows = SH_ALL[key] ? all : all.slice(0, SH_ROWS + 1);
       const col = type === 'CE' ? historyColor('--gain') : historyColor('--loss');
-      return `<ul class="list" id="tickList-${type}" style="max-height:340px;overflow-y:auto;">${rows.map((e, i) => {
+      return `<ul class="list" id="tickList-${type}">${rows.slice(0, SH_ALL[key] ? rows.length : SH_ROWS).map((e, i) => {
         const prev = rows[i + 1];
         let deltaHtml = '';
         if (prev && Number.isFinite(e.price) && Number.isFinite(prev.price)) {
@@ -261,7 +345,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           ${deltaHtml}
           <span style="color:var(--muted);min-width:88px;text-align:right">${fmtHms(e.time)}</span>
         </li>`;
-      }).join('')}</ul>`;
+      }).join('')}</ul>${moreBtn(key, all.length)}`;
     }
     // Resolve a point's timestamp to EPOCH ms so all series share one scale.
     // Prefer explicit epoch ts; else parse "hh:mm:ss" as today's IST clock time and
@@ -383,7 +467,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           const g = (p.price - minSoFar.price) / minSoFar.price;
           if (g > best) { best = g; buy = minSoFar; sell = p; } // best sell after that low
         }
-        const gainPct = buy.price > 0 ? ((sell.price - buy.price) / buy.price) * 100 : 0;
+        const gainPct = buy.price > 0 ? ((sell.price - buy.price) / buy.price) * 100 : null;   // T115: no price → unknown, not 0 %
         return { tag, buy, sell, gainPct };
       }
       const ceBS = bsSignal(ce, 'CE'), peBS = bsSignal(pe, 'PE');
@@ -393,9 +477,10 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           <g>
             <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.7"></line>
             <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="7" fill="var(--panel)" stroke="var(--gain)" stroke-width="2.5"></circle>
-            <text x="${bx.toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="var(--gain)" font-size="11" font-weight="700" text-anchor="middle">BUY ${s.tag}</text>
+            <title>Hindsight: session low ${s.tag} and the highest price after it. Known only after the fact — not a signal, not an order.</title>
+            <text x="${bx.toFixed(1)}" y="${(by + 18).toFixed(1)}" fill="var(--gain)" font-size="11" font-weight="700" text-anchor="middle">LOW ${s.tag}</text>
             <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="var(--panel)" stroke="var(--loss)" stroke-width="2.5"></circle>
-            <text x="${sx.toFixed(1)}" y="${(sy - 12).toFixed(1)}" fill="var(--loss)" font-size="11" font-weight="700" text-anchor="middle">SELL ${s.tag}</text>
+            <text x="${sx.toFixed(1)}" y="${(sy - 12).toFixed(1)}" fill="var(--loss)" font-size="11" font-weight="700" text-anchor="middle">HIGH ${s.tag}</text>
           </g>`;
       }).join('');
 
@@ -428,16 +513,18 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
       const box = document.getElementById('bsBox');
       if (!box) return;
       const card = (s, label, color) => {
-        if (!s) return `<div style="background:var(--panel);border:1px solid rgba(120,140,170,.18);border-radius:12px;padding:14px"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase">${label} — Buy Low / Sell High</div><div style="color:var(--muted);font-size:12px;margin-top:8px">No record data yet</div></div>`;
-        const profit = s.gainPct >= 0;
-        return `<div style="background:var(--panel);border:1px solid ${profit ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'};border-radius:12px;padding:14px;font-family:'IBM Plex Mono',monospace">
-          <div style="font-size:11px;letter-spacing:1px;color:${color};text-transform:uppercase;font-weight:700">${label} — Buy Low → Sell High</div>
+        const hind = '<span class="hind-tag" title="Computed after the fact from the whole session. Nobody knows the low while it is happening — this is not a signal, a backtest or an order.">HINDSIGHT</span>';
+        if (!s) return `<div style="background:var(--panel);border:1px solid rgba(120,140,170,.18);border-radius:12px;padding:14px"><div style="font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase">${label} — Buy Low / Sell High ${hind}</div><div style="color:var(--muted);font-size:12px;margin-top:8px">No record data yet</div></div>`;
+        const known = s.gainPct !== null && Number.isFinite(s.gainPct);
+        const profit = known && s.gainPct >= 0;
+        return `<div style="background:var(--panel);border:1px solid ${!known ? 'var(--line)' : profit ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'};border-radius:12px;padding:14px;font-family:'IBM Plex Mono',monospace">
+          <div style="font-size:11px;letter-spacing:1px;color:${color};text-transform:uppercase;font-weight:700">${label} — Buy Low → Sell High ${hind}</div>
           <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px">
-            <span><span style="color:var(--gain)">BUY</span> ₹${fmtPrice(s.buy.price)} <span style="color:var(--muted);font-size:10px">@${s.buy.time}</span></span>
-            <span><span style="color:var(--loss)">SELL</span> ₹${fmtPrice(s.sell.price)} <span style="color:var(--muted);font-size:10px">@${s.sell.time}</span></span>
+            <span><span style="color:var(--gain)">LOW</span> ₹${fmtPrice(s.buy.price)} <span style="color:var(--muted);font-size:10px">@${escH(s.buy.time)}</span></span>
+            <span><span style="color:var(--loss)">HIGH after</span> ₹${fmtPrice(s.sell.price)} <span style="color:var(--muted);font-size:10px">@${escH(s.sell.time)}</span></span>
           </div>
-          <div style="margin-top:10px;font-size:22px;font-weight:700;color:${profit ? historyColor('--gain') : historyColor('--loss')}">${profit ? '+' : ''}${s.gainPct.toFixed(1)}%</div>
-          <div style="font-size:10px;color:var(--muted)">max capture if bought the session low and sold the high after it</div>
+          <div style="margin-top:10px;font-size:22px;font-weight:700;color:${!known ? 'var(--muted)' : profit ? historyColor('--gain') : historyColor('--loss')}">${!known ? '—' : (profit ? '+' : '') + s.gainPct.toFixed(1) + '%'}</div>
+          <div style="font-size:10px;color:var(--muted)">hindsight max capture: the session low and the highest price after it, gross, no costs — not a signal</div>
         </div>`;
       };
       box.innerHTML = card(ceBS, 'CE', historyColor('--gain')) + card(peBS, 'PE', historyColor('--loss'));
@@ -471,12 +558,12 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           <div class="stat">
             <label>Bid / Ask</label>
             <strong>${fmtPrice(leg.bid)} / ${fmtPrice(leg.ask)}</strong>
-            <span>IV ${fmtPrice(leg.iv)}%</span>
+            <span class="sh-iv">${ivText(leg, type)}</span>
           </div>
           <div class="stat">
             <label>Change OI</label>
-            <strong>${fmtNum(leg.changeOI)}</strong>
-            <span>Live option chain</span>
+            <strong class="sh-chg">${chgText(leg.changeOI)}</strong>
+            <span title="The feed can send 0 for a value it does not have, so a 0 here may mean unknown.">feed · 0 may mean unknown</span>
           </div>
         </div>
         <div class="timeline">
@@ -511,18 +598,9 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         const ltpEl = card.querySelector('.ltp');
         if (ltpEl) ltpEl.textContent = fmtPrice(leg.ltp);
 
-        // Tick timeline — only rebuild this one list, preserving scroll
-        const tickBlock = card.querySelector('.timeline-block:first-child ul');
-        const newHtml = renderTickTimeline(leg.tickHistory, STRIKE, type);
-        if (tickBlock) {
-          const scrollTop = tickBlock.scrollTop;
-          tickBlock.outerHTML = newHtml.match(/<ul[^>]*>[\s\S]*<\/ul>/)?.[0] || tickBlock.outerHTML;
-          const replaced = card.querySelector('.timeline-block:first-child ul');
-          if (replaced) replaced.scrollTop = scrollTop;
-        } else {
-          const tb = card.querySelector('.timeline-block:first-child');
-          if (tb) tb.innerHTML = `<div class="timeline-title live">Live Price Update Timeline - ${STRIKE || ''} ${type}</div>${newHtml}`;
-        }
+        // Tick timeline — rebuild this one block (list + its show-all button)
+        const tb = card.querySelector('.timeline-block:first-child');
+        if (tb) tb.innerHTML = `<div class="timeline-title live">Live Price Update Timeline - ${STRIKE || ''} ${type}</div>${renderTickTimeline(leg.tickHistory, STRIKE, type)}`;
 
         // Session High/Low @ time
         const stats = card.querySelectorAll('.stat');
@@ -548,9 +626,9 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         try {
           const chainRes = await fetch(`/api/options/chain?instrument=${INST}`, { cache: 'no-store' });
           if (chainRes.ok) { const cd = await chainRes.json(); STRIKE = cd.atmStrike || 0; }
-        } catch (_) {}
+        } catch (e) { shCatch('strike-history.atm', e, 'errorBox says no strike'); }
       }
-      document.getElementById('heroTitle').textContent = `${INST} ${STRIKE || '--'} Strike`;
+      document.getElementById('heroTitle').textContent = `${INST} ${STRIKE || '—'} Strike`;
       if (!STRIKE) {
         document.getElementById('errorBox').innerHTML = '<div class="error">No strike selected — open from OI Heatmap or add ?strike=23400 to URL</div>';
         return;
@@ -566,7 +644,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         _lastData = data;
         document.getElementById('heroTitle').textContent = `${data.inst} ${data.strike}${data.isATM ? ' ATM' : ''}`;
         document.getElementById('heroSpot').textContent = `Spot ${fmtPrice(data.spot)}`;
-        document.getElementById('heroAtm').textContent = `ATM ${data.atm}`;
+        document.getElementById('heroAtm').textContent = `ATM ${data.atm != null ? data.atm : '—'}`;
         document.getElementById('heroTime').textContent =
           `Updated ${fmtKolkataTime(data.ts)}`;
         document.getElementById('heroFocus').textContent = TYPE
@@ -582,8 +660,12 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
           renderCard('PE', data.pe);
         }
         document.getElementById('errorBox').innerHTML = '';
+        paintFresh(false);
+        if (IV_SRC.at === null) { IV_SRC.at = 0; loadIvSource(); }
       } catch (err) {
-        document.getElementById('errorBox').innerHTML = `<div class="error">${err.message}</div>`;
+        shCatch('strike-history.load', err, 'errorBox + STALE badge say so');
+        paintFresh(true);
+        document.getElementById('errorBox').innerHTML = `<div class="error">${escH(err.message)}${_lastData ? ' — showing the last good read (' + escH(fmtKolkataTime(_lastData.ts)) + ')' : ''}</div>`;
       }
       } finally {
         _loadBusy = false;
@@ -599,6 +681,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
     loadStrikeHistory();
     setInterval(() => loadStrikeHistory(false), 5000);
     setInterval(() => loadStrikeHistory(true),  2000);
+    setInterval(loadIvSource, 30000);   // T115: ivSource for this strike (chain)
 
     // ───────── LIVE PREMIUM CANDLES (Highcharts + EMA) ─────────
     let SC_TYPE = (TYPE === 'PE') ? 'PE' : 'CE';   // honour the ?type= the bot passed
@@ -660,7 +743,10 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         scChart.series[1].setData(d.ema9, false);
         scChart.series[2].setData(d.ema21, false);
         scChart.redraw();
-      } catch (_) {}
+      } catch (e) {   // T111: was silent — a stale premium chart stayed on screen
+        (window.agCatch || function (t, x) { console.warn('[caught] ' + t + ': ' + ((x && x.message) || x)); })('strike-history.scLoad', e, 'scSub says so');
+        const sub = document.getElementById('scSub'); if (sub) sub.textContent = '⚠ premium candles failed to load (' + ((e && e.message) || e) + ') — chart is from the last good read';
+      }
     }
     scLoad(true);
     setInterval(() => scLoad(false), 5000);

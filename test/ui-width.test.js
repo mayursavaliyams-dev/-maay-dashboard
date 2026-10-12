@@ -1,0 +1,46 @@
+/**
+ * ui-width — no page is wider than the phone (T118, docs/233 "T118 phone width"). Run: node test/ui-width.test.js
+ *
+ * @test:regression @test:unit
+ *
+ * MEASURED (headless browser, window.scrollTo(10000,0) then scrollX): /alerts.html scrolled 234 px sideways at
+ * 390x844 because the alert-type <select> took its longest option's width (596 px). After the fix every live page
+ * (58) scrolls 0 px sideways at 390x844 and 1366x768, dark and light (reports/ui/2026-10-12/t118-width.json).
+ */
+'use strict';
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+let pass = 0;
+const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
+console.log('ui-width (no sideways page scroll at phone width)');
+
+const PUB = path.join(__dirname, '..', 'public');
+const alerts = fs.readFileSync(path.join(PUB, 'alerts.html'), 'utf8');
+const css = [...alerts.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n');
+
+ok(/\.bar select,\.bar input:not\(\[type=checkbox\]\):not\(\[type=radio\]\)\{\s*max-width:100%;\s*min-width:0;\s*\}/.test(css),
+  'alerts.html: a filter-bar select / input never grows wider than its row (the 596 px alert-type select)');
+ok(/#logBar\{\s*margin-left:12px;\s*min-width:0;\s*max-width:100%;\s*\}/.test(css),
+  'alerts.html: the filter bar itself is capped to the row and may shrink');
+ok(/@media \(max-width:700px\)\{\s*#logBar\{\s*margin-left:0;\s*\}\s*\.bar label\{\s*white-space:normal;\s*\}\s*\}/.test(css),
+  'alerts.html phone: the filter bar starts at the edge and its labels wrap');
+ok(!/id="logBar"[^>]*style=/.test(alerts), 'alerts.html: the bar\'s 12 px indent is in CSS (not inline), so the phone rule can undo it');
+ok(/\.tabs\{[^}]*flex-wrap:wrap/.test(css), 'alerts.html: the tab row wraps');
+
+// the fix must not bring an inner up/down scroll region back (owner rule 2026-10-12)
+const t118 = css.slice(css.indexOf('T118 phone width'), css.indexOf('T118 phone width') + 600);
+ok(t118.length > 0 && !/overflow(-y)?\s*:\s*(auto|scroll)/.test(t118) && !/max-height/.test(t118),
+  'the T118 rules add no inner scroll and no height cap');
+
+const rep = path.join(__dirname, '..', 'reports', 'ui', '2026-10-12', 't118-width.json');
+if (fs.existsSync(rep)) {
+  const r = JSON.parse(fs.readFileSync(rep, 'utf8'));
+  const runs = Object.values(r.after.runs);
+  ok(runs.length === 4 && runs.every(v => v.overflow === 0),
+    `recorded after the fix: 0 pages scroll sideways in ${runs.length} viewport/theme runs of ${r.pages.length} pages`);
+  ok(r.before.alerts.scrollX > 0 && r.after.alerts.every(a => a.scrollX === 0), `alerts.html ${r.before.alerts.scrollX} px → 0 px sideways`);
+}
+
+console.log(`\nui-width: ${pass} passed`);

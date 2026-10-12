@@ -406,6 +406,11 @@
   .ind.up{ border-color:color-mix(in srgb, var(--green) 40%, transparent); } .ind.up .st{ color:var(--up); }
   .ind.dn{ border-color:color-mix(in srgb, var(--red) 40%, transparent); } .ind.dn .st{ color:var(--dn); }
   .ind.mid .st{ color:var(--amber); } .ind.off .st{ color:var(--dh-off); }
+  /* T114 (Part B #7): a factor with no input is UNKNOWN (amber, hatched), never a score. */
+  .ind.unk{ border-color:color-mix(in srgb, var(--amber) 45%, transparent); background:repeating-linear-gradient(45deg,transparent 0 6px,var(--dh-hatch) 6px 7px),var(--bg2); }
+  .ind.unk .st, .ind.unk .vl{ color:var(--amber); }
+  .indpartial{ color:var(--amber); }
+  .partialtag{ color:var(--amber); font-weight:800; margin-left:6px; letter-spacing:.3px; }
 
   /* option-chain OI panel */
   .chwrap{ overflow-x:auto; }
@@ -661,6 +666,8 @@
      the market state and the tabs are not. Below 1600px the bar wraps to two
      rows rather than push anything out of sight. */
   .linkgrp .lpx{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* T114 (Part C hierarchy): the four readouts ran together ("SPOT22350 CE ₹92.9522350 PE ₹74.1dte") — space them. */
+  .linkgrp .lpx > span + span{ margin-left:12px; }
   @media(max-width:1600px){
     .cmdbar{ flex-wrap:wrap; row-gap:6px; padding:6px 12px; }
     .cmdbar .clock{ margin-left:auto; }
@@ -1514,6 +1521,74 @@ function linkStrike(s){
   if (typeof loadChain==='function') loadChain();          // re-highlight the selected strike
 }
 const inr = v => (v < 0 ? '-' : '+') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
+/* T111: money that may be missing — null/undefined/NaN is "₹—", never ₹0. */
+const inrN = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '₹—' : inr(Number(v));
+/* T111: a model probability is never a bare 100 % or 0 %. */
+function popPct(p, d){
+  const n = Number(p);
+  if (p == null || p === '' || !Number.isFinite(n)) return '—';
+  if (n >= 99) return '≥99%';
+  if (n <= 1) return '≤1%';
+  return n.toLocaleString('en-IN', { maximumFractionDigits: d == null ? 1 : d }) + '%';
+}
+/* T114 (Part B #1): a leg price is a positive number or "₹—" (was "₹null" / "₹--"). */
+function legPx(leg){
+  const n = leg ? Number(leg.ltp) : NaN;
+  return leg && leg.ltp != null && leg.ltp !== '' && Number.isFinite(n) && n > 0 ? '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 }) : '₹—';
+}
+/* T114 (Part B #7): which of the 13 indicator cards have NO input. A factor with no feed is
+   UNKNOWN (amber), not "flat"/"falling". Live 2026-10-12: /api/multiconfirm/nifty sent
+   values.vwap null and volume.ratio 0 (an index has no traded volume), yet the cards read
+   "VWAP flat", "Volume —", "OBV falling" as if they were measured. */
+const IND_TOTAL = 13;
+function indUnknown(j){
+  const L = (j && j.layers) || {}, S = (j && j.shields) || {}, V = (j && j.values) || {};
+  const nul = v => v == null || v === '' || !Number.isFinite(Number(v));
+  const u = new Set();
+  if (!L.emaStack) u.add('EMA Stack');
+  if (!L.vwap || nul(V.vwap)) u.add('VWAP');
+  if (!L.rsi || nul(L.rsi.value)) u.add('RSI');
+  const volDead = !L.volume || nul(L.volume.ratio) || Number(L.volume.ratio) <= 0;
+  if (volDead) u.add('Volume');
+  if (!L.candle || nul(L.candle.bodyPct)) u.add('Candle');
+  if (!L.macd || nul(L.macd.hist)) u.add('MACD');
+  if (!L.bollinger || nul(L.bollinger.pctB)) u.add('Bollinger');
+  if (!L.stochastic || nul(L.stochastic.k)) u.add('Stochastic');
+  if (!L.obv || volDead) u.add('OBV');
+  if (!L.sideways) u.add('Chop');
+  if (!S.adx || nul(S.adx.value)) u.add('ADX');
+  if (!S.supertrend) u.add('SuperTrend');
+  if (!S.htf) u.add('HTF Trend');
+  return u;
+}
+/* T114: page-wide HTML escape for server text written into innerHTML. */
+function escH(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* T114 (Part B #1): a closed-trade contract label. Condor rows carry legs{}, not strike/side —
+   they printed "BANKNIFTY undefined undefined". A missing part is "—". */
+function tradeLabel(t){
+  if (!t) return '—';
+  const L = t.legs || {};
+  if (t.strike == null && (L.shortCE || L.shortPE)) {
+    const s = k => (L[k] && L[k].strike != null ? L[k].strike : '—');
+    return escH(t.inst || '—') + ' ' + escH(t.kind || 'MULTI-LEG') + ' ' + escH(s('wingPE')) + '/' + escH(s('shortPE')) + 'PE · ' + escH(s('shortCE')) + '/' + escH(s('wingCE')) + 'CE';
+  }
+  return [t.inst, t.strike, t.side].map(v => escH(v == null || v === '' ? '—' : v)).join(' ');
+}
+/* T114: the headline P&L of the open book says PARTIAL when some positions are not priced. */
+function bookTotalLabel(t){
+  if (!t || t.pnl === null || t.pnl === undefined) return { known: false, partial: false, note: '' };
+  const partial = Number(t.pnlUnknown) > 0;
+  return { known: true, partial, note: partial ? 'PARTIAL · ' + (t.pnlKnown ?? '?') + ' of ' + (t.open ?? '?') + ' priced' : '' };
+}
+/* agCatch (PERF-DEBT T23) contract — no money catch is silent on this page. */
+const dashCatch = window.agCatch || (function () {
+  const f = function (tag, e, why) {
+    const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+    r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+    if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+  };
+  f.counts = {}; window.agCatch = f; return f;
+})();
 // Convert a 24h "HH:MM" / "HH:MM:SS" string to 12-hour AM/PM. Passes anything else through.
 function to12(t){
   if (t==null) return t;
@@ -1556,7 +1631,7 @@ async function loadSparks() {
   for (const inst of ['NIFTY', 'SENSEX', 'BANKNIFTY']) {
     try { const d = await (await fetch(`${API}/api/chart-patterns?inst=${inst}&tf=15`, { cache: 'no-store' })).json();
       if (d.ok && d.candles && d.candles.length) SPARK[inst] = d.candles.slice(-40).map(c => c[4]);
-    } catch (_) {}
+    } catch (e) { dashCatch('dash.sparks.' + inst, e, 'sparkline left out; the index tile shows no chart'); }
   }
 }
 
@@ -1652,7 +1727,7 @@ async function loadSignalEngine() {
           <div class="plan-metric"><span>Strength</span><b>${meta.probability!=null ? meta.probability+'%' : 'uncalibrated'}</b></div>
         </div>
         ${st!=='NO_TRADE' && legs ? `<div class="plan-legs">${legs}</div>` : '<div class="plan-legs">No trade structure selected</div>'}
-        <div class="plan-why">${reg.verdict||'—'} ${reg.score!=null?reg.score:''}${p.gex?` · GEX ${p.gex.regimeLabel} skew ${p.gex.skew}`:''}${pl.reason?` · ${pl.reason}`:''}</div>
+        <div class="plan-why">${reg.verdict||'—'} ${reg.score!=null?reg.score:''}${p.gex?` · <span title="positioning label from open interest — OI unit unverified, so this is NOT a dealer-gamma / GEX number (Part B #4)">OI-positioning ${escH(p.gex.regimeLabel)} · skew ${escH(p.gex.skew)}</span>`:''}${pl.reason?` · ${pl.reason}`:''}</div>
       </div>`;
     }).join('');
     document.getElementById('planBox').innerHTML = `<div class="plan-grid">${planCards}</div>`;
@@ -1661,12 +1736,12 @@ async function loadSignalEngine() {
   try {
     const [h, sp] = await Promise.all([
       fetch(`${API}/api/signal-health`, { cache: 'no-store' }).then(r=>r.json()),
-      fetch(`${API}/api/signal-paper/status`, { cache: 'no-store' }).then(r=>r.json()).catch(()=>null),
+      fetch(`${API}/api/signal-paper/status`, { cache: 'no-store' }).then(r=>r.json()).catch(e=>{ dashCatch('dash.signal-paper', e, 'loop shown as "—"'); return null; }),
     ]);
     const st = (h.status || 'LEARNING').toLowerCase();
     const rec = h.recent || {}; const cal = h.metaCalibration || h.calibration || {};
     const at = sp && sp.allTime || {};
-    const openTxt = sp ? (sp.open||[]).map(p=>`${p.inst} ${p.structure.replace(/_/g,' ')} <b class="${p.mtm>=0?'up':'dn'}">${inr(p.mtm||0)}</b>`).join(' · ') : '';
+    const openTxt = sp ? (sp.open||[]).map(p=>`${p.inst} ${p.structure.replace(/_/g,' ')} <b class="${p.mtm==null?'':p.mtm>=0?'up':'dn'}">${inrN(p.mtm)}</b>`).join(' · ') : '';
     document.getElementById('healthBox').innerHTML = `
       <span class="hbadge ${st}">${st==='healthy'?'✅':st==='degraded'?'⚠️':'⏳'} ${(h.status||'LEARNING')}</span>
       <div class="hmet">
@@ -1677,12 +1752,50 @@ async function loadSignalEngine() {
       <div class="hreason">${(h.reasons||[]).join(' · ') || h.advice || 'gathering forward-test outcomes'}</div>
       <div class="hreason" style="margin-top:9px;border-top:1px solid var(--line);padding-top:8px">
         🔁 <b>Forward-test loop</b> ${sp ? (sp.enabled?'<span class="up">ON · paper</span>':'<span class="dn">OFF</span>') : '—'}
-        · ${at.trades||0} closed${at.winRate!=null?' · '+at.winRate+'% win':''} · net <b class="${(at.netPnl||0)>=0?'up':'dn'}">${inr(at.netPnl||0)}</b>
+        · ${sp?(at.trades ?? '—'):'—'} closed${at.winRate!=null?' · '+at.winRate+'% win':''} · net <b class="${at.netPnl==null?'':at.netPnl>=0?'up':'dn'}">${inrN(at.netPnl)}</b>
         · ${sp?(sp.open||[]).length:0} open${openTxt?'<br>'+openTxt:''}</div>`;
   } catch (_) { document.getElementById('healthBox').innerHTML = '<div class="flat" style="font-size:.72rem">unavailable</div>'; }
 }
 
 // ── Positions & P&L verification (what makes the paper P&L · math-checked) ──
+/* T111: one closed trade, re-checked. Every input must be a real number; a missing
+   entry/exit/lot/qty/charges/pnl used to become 0 or 1 (`t.exit||0`, `t.lot||1`,
+   `t.pnl||0`), so a trade with NOTHING recorded re-computed to ₹0 = stored ₹0 and
+   showed a green ✓, and a null pnl counted as ₹0 in the reconciled total.
+   Now: complete=false → no ✓, no ₹, and the total says PARTIAL. */
+function tradeCheck(t){
+  const n = v => { const x = Number(v); return v != null && v !== '' && Number.isFinite(x) ? x : null; };
+  const p = v => { const x = n(v); return x != null && x > 0 ? x : null; };
+  const lot = p(t.lot), qty = p(t.qty), charges = n(t.charges), stored = n(t.pnl);
+  /* A condor row is a SHORT credit: it has credit/exitCost (per unit), not entry/exit. */
+  const condor = t.kind === 'CONDOR';
+  const entry = condor ? p(t.credit) : p(t.entry), exit = condor ? n(t.exitCost) : n(t.exit);
+  const contracts = lot != null && qty != null ? lot * qty : null;
+  const reGross = contracts != null && entry != null && exit != null && exit >= 0 ? (condor ? entry - exit : exit - entry) * contracts : null;
+  const reNet = reGross != null && charges != null ? reGross - charges : null;
+  const complete = reNet != null && stored != null;
+  return { lot, qty, entry, exit, charges, stored, contracts, reGross, reNet, complete,
+           amount: contracts != null && entry != null ? entry * contracts : null,
+           mathOk: complete ? Math.abs(reNet - stored) < 1.5 : null };
+}
+/* T111: the reconcile badge over all fetched trades. trades=null = the fetch failed. */
+function reconcileTrades(trades, headline, expectedN){
+  if (trades == null) return { state:'UNAVAILABLE', sumNet:null, known:0, missing:0, allMathOk:null, reconciles:null };
+  /* The headline counts expectedN trades; a fetch of a different number (the list is
+     capped at 100, and it carries rows the headline leaves out) cannot reconcile. */
+  const exp = expectedN != null && Number.isFinite(Number(expectedN)) ? Number(expectedN) : null;
+  const countGap = exp != null && exp !== trades.length;
+  let sumNet = 0, known = 0, missing = 0, allMathOk = true;
+  for (const t of trades){
+    const c = tradeCheck(t);
+    if (c.stored != null) { sumNet += c.stored; known++; } else missing++;
+    if (!c.complete) allMathOk = false; else if (!c.mathOk) allMathOk = false;
+  }
+  const h = headline != null && Number.isFinite(Number(headline)) ? Number(headline) : null;
+  const reconciles = h != null && missing === 0 && !countGap ? Math.abs(sumNet - h) < 2 : null;
+  const state = (missing || countGap) ? 'PARTIAL' : (reconciles && allMathOk ? 'VERIFIED' : 'CHECK');
+  return { state, sumNet, known, missing, allMathOk, reconciles, headline: h, expectedN: exp, countGap };
+}
 let CLOSED_TRADES = [];          // last fetched closed trades — re-rendered on filter change
 let PNL_SORT = null;             // 'qty' | 'amt' | null (biggest-first)
 function _pnlNum(id){ const v = parseFloat((document.getElementById(id)||{}).value); return isFinite(v) ? v : 0; }
@@ -1690,7 +1803,7 @@ function _pnlNum(id){ const v = parseFloat((document.getElementById(id)||{}).val
 // quantity = lot-size × lots (total contracts) · amount = entry × contracts (₹ premium the trade was done in)
 function renderClosedTrades(){
   const money = v => (v<0?'-':'+')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN');
-  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
+  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   const minQty = _pnlNum('fltQty'), minAmt = _pnlNum('fltAmt');
   let rows = CLOSED_TRADES.map(t=>{
     /* POSITION SIZE, decomposed. The table used to show only `contracts` under a
@@ -1706,38 +1819,36 @@ function renderClosedTrades(){
        and the row would look perfectly ordinary. It is shown as `?` so the gap
        is visible; the arithmetic below still uses 1 so the rest of the row is
        unchanged, and the `?` is the flag that it cannot be trusted. */
-    const lots    = Number.isFinite(+t.qty) && +t.qty > 0 ? +t.qty : null;
-    const lotSize = Number.isFinite(+t.lot) && +t.lot > 0 ? +t.lot : null;
-    const contracts = (t.lot||1)*(t.qty||1);            // total quantity
-    const amount = Math.abs((t.entry||0)*contracts);    // ₹ value the trade was done in
-    return { t, contracts, lots:(t.qty||1), lotsKnown:lots, lotSize, amount };
-  }).filter(r => r.contracts >= minQty && r.amount >= minAmt);
-  if (PNL_SORT==='qty') rows.sort((a,b)=>b.contracts-a.contracts);
-  else if (PNL_SORT==='amt') rows.sort((a,b)=>b.amount-a.amount);
+    /* T111: the "still uses 1" arithmetic is gone — an unknown size is null, the
+       row shows "—", and tradeCheck() refuses the ✓. */
+    const c = tradeCheck(t);
+    return { t, c, contracts: c.contracts, lots: c.qty, lotsKnown: c.qty, lotSize: c.lot, amount: c.amount };
+  }).filter(r => (minQty <= 0 || (r.contracts != null && r.contracts >= minQty)) && (minAmt <= 0 || (r.amount != null && r.amount >= minAmt)));
+  const nz = v => v == null ? -Infinity : v;
+  if (PNL_SORT==='qty') rows.sort((a,b)=>nz(b.contracts)-nz(a.contracts));
+  else if (PNL_SORT==='amt') rows.sort((a,b)=>nz(b.amount)-nz(a.amount));
   const body = document.getElementById('pnlClosed');
   if (!CLOSED_TRADES.length) body.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--dim2)">no closed trades yet</td></tr>';
   else if (!rows.length)     body.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--dim2)">no trade matches this filter</td></tr>';
-  else body.innerHTML = rows.map(({t,contracts,lots,lotsKnown,lotSize,amount})=>{
-    const reGross = ((t.exit||0)-(t.entry||0))*contracts;
-    const reNet = reGross - (t.charges||0);
-    const stored = t.pnl||0;
-    const mathOk = Math.abs(reNet - stored) < 1.5;
-    const win = stored>=0;
+  else body.innerHTML = rows.map(({t,c,contracts,lots,lotsKnown,lotSize,amount})=>{
+    const reGross = c.reGross, reNet = c.reNet, stored = c.stored, mathOk = c.mathOk;
+    const win = stored != null && stored>=0;
+    const m = v => v == null ? '—' : money(v);
     const sizeCell = `<span class="psz">${lotsKnown!=null?lotsKnown:'?'}<span class="pszx">×</span>${lotSize!=null?lotSize:'?'}</span>`;
     const sizeTitle = (lotsKnown!=null && lotSize!=null)
       ? `${lotsKnown} lot${lotsKnown>1?'s':''} × ${lotSize} per lot = ${contracts} contracts`
       : 'this trade did not record its lot count or contract size — the quantity and amount beside it cannot be verified';
     return `<tr>
-      <td>${t.inst} ${t.strike} ${t.side}</td>
+      <td>${tradeLabel(t)}</td>
       <td title="${sizeTitle}" class="${(lotsKnown!=null&&lotSize!=null)?'':'vbad'}">${sizeCell}</td>
-      <td>${contracts}${lots>1?`<span style="color:var(--mut)"> (${lots}L)</span>`:''}</td>
+      <td>${contracts==null?'—':contracts}${lots>1?`<span style="color:var(--mut)"> (${lots}L)</span>`:''}</td>
       <td>${fmt(t.entry)}</td><td>${fmt(t.exit)}</td>
-      <td>₹${fmt(amount,0)}</td>
+      <td>${amount==null?'—':'₹'+fmt(amount,0)}</td>
       <td><span class="rtag ${win?'win':'loss'}">${t.reason||'—'}</span></td>
-      <td class="${reGross>=0?'up':'dn'}">${money(reGross)}</td>
-      <td class="dn">-₹${fmt(t.charges,0)}</td>
-      <td class="${win?'up':'dn'}">${money(stored)}</td>
-      <td>${mathOk?'<span class="vok">✓</span>':'<span class="vbad">✗ '+money(reNet)+'</span>'}</td>
+      <td class="${reGross==null?'':reGross>=0?'up':'dn'}">${m(reGross)}</td>
+      <td class="dn">${c.charges==null?'—':'-₹'+fmt(c.charges,0)}</td>
+      <td class="${stored==null?'':win?'up':'dn'}">${m(stored)}</td>
+      <td>${mathOk===null?'<span class="vbad" title="a field this check needs (entry, exit, lot, qty, charges or pnl) was not recorded — cannot be verified">? incomplete</span>':mathOk?'<span class="vok">✓</span>':'<span class="vbad">✗ '+money(reNet)+'</span>'}</td>
     </tr>`;
   }).join('');
   _PNL_SHOWN = rows;
@@ -1774,8 +1885,8 @@ function updateClosedInfo(){
     : `${onScreen} on screen · ${rows.length} of ${CLOSED_TRADES.length} fetched · scroll for the rest`;
   info.textContent = head
     + ` · Σlots ${rows.reduce((s,r)=>s+(r.lotsKnown||0),0)}${rows.some(r=>r.lotsKnown==null)?'+?':''}`
-    + ` · Σqty ${rows.reduce((s,r)=>s+r.contracts,0)}`
-    + ` · Σamt ₹${Math.round(rows.reduce((s,r)=>s+r.amount,0)).toLocaleString('en-IN')}`;
+    + ` · Σqty ${rows.reduce((s,r)=>s+(r.contracts||0),0)}${rows.some(r=>r.contracts==null)?'+? (PARTIAL)':''}`
+    + ` · Σamt ₹${Math.round(rows.reduce((s,r)=>s+(r.amount||0),0)).toLocaleString('en-IN')}${rows.some(r=>r.amount==null)?'+? (PARTIAL)':''}`;
 }
 window.addEventListener('agTabChange', function(){ setTimeout(updateClosedInfo, 60); });
 window.addEventListener('resize', function(){ setTimeout(updateClosedInfo, 60); });
@@ -1796,32 +1907,29 @@ function clearPnlFilt(){
 }
 async function loadPnL(){
   const money = v => (v<0?'-':'+')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN');
-  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
-  const gj = u => fetch(`${API}${u}`,{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
+  const gj = u => fetch(`${API}${u}`,{cache:'no-store'}).then(r=>r.ok ? r.json() : Promise.reject(new Error(u+' HTTP '+r.status))).catch(e=>{ dashCatch('dash.pnl'+u, e, 'shown as UNAVAILABLE'); return null; });
   const [trd, strg, q] = await Promise.all([ gj('/api/agents/trades'), gj('/api/strangle/status'), gj('/api/quant') ]);
   // Closed trades — recompute each from entry/exit/lot and reconcile against the headline.
-  const trades = (trd && (trd.trades||trd)) || [];
+  /* T111: a failed fetch was `|| []` — "0 trades, ₹0, MISMATCH". It is now UNAVAILABLE. */
+  const tradesOrNull = trd ? (Array.isArray(trd.trades) ? trd.trades : (Array.isArray(trd) ? trd : null)) : null;
+  const trades = tradesOrNull || [];
   // Verification (math-check + reconcile) runs over ALL trades — the filter only
   // changes which rows are shown, never the integrity badge.
-  let sumNet = 0, allMathOk = true;
-  for (const t of trades){
-    const contracts = (t.lot||1)*(t.qty||1);
-    const reNet = ((t.exit||0)-(t.entry||0))*contracts - (t.charges||0);
-    if (Math.abs(reNet - (t.pnl||0)) >= 1.5) allMathOk = false;     // ≤₹1.5 rounding tolerance
-    sumNet += (t.pnl||0);
-  }
   CLOSED_TRADES = trades;
   renderClosedTrades();
   // This closed list contains AI-agent trades; compare its own engine headline.
   const agentEngine = q && Array.isArray(q.engines) ? q.engines.find(e => e.key === 'agents') : null;
   const headline = agentEngine ? agentEngine.netPnl : null;
-  const reconciles = headline!=null && Math.abs(sumNet - headline) < 2;
+  const R = reconcileTrades(tradesOrNull, headline, agentEngine ? agentEngine.trades : null);
   const vEl = document.getElementById('pnlVerify');
-  vEl.className = 'pverify '+((reconciles && allMathOk)?'ok':'bad');
-  vEl.innerHTML = `<span>${(reconciles&&allMathOk)?'✓ VERIFIED':'⚠ CHECK'}</span>
-    <span class="big">${money(sumNet)}</span>
-    <span>from ${trades.length} fetched AI agent closed trade${trades.length!==1?'s':''}</span>
-    <span class="sub">AI agent headline ${headline!=null?money(headline):'—'} · ${reconciles?'reconciles':'MISMATCH'} · math ${allMathOk?'ok':'MISMATCH'}</span>`;
+  vEl.className = 'pverify '+(R.state==='VERIFIED'?'ok':'bad');
+  vEl.innerHTML = R.state === 'UNAVAILABLE'
+    ? `<span>⚠ UNAVAILABLE</span><span class="big">₹—</span><span>/api/agents/trades did not answer — nothing to verify (not ₹0)</span>`
+    : `<span>${R.state==='VERIFIED'?'✓ VERIFIED':R.state==='PARTIAL'?'⚠ PARTIAL':'⚠ CHECK'}</span>
+    <span class="big">${money(R.sumNet)}${R.missing?'<small> + ?</small>':''}</span>
+    <span>from ${R.known} of ${trades.length} fetched AI agent closed trade${trades.length!==1?'s':''}${R.missing?` · <b>${R.missing} with no recorded P&amp;L (not counted as ₹0)</b>`:''}${R.countGap?` · <b>the headline counts ${R.expectedN} trades — this list is not the same set (capped / includes rows the headline leaves out)</b>`:''}</span>
+    <span class="sub">AI agent headline ${R.headline!=null?money(R.headline):'—'} · ${R.reconciles===null?'not reconcilable':R.reconciles?'reconciles':'MISMATCH'} · math ${R.allMathOk?'ok':'MISMATCH / incomplete rows'}</span>`;
   // Open positions — live condors, marked to market BY THE ENGINE.
   // DASHBOARD RULE: this page renders; it does not compute. It used to carry its own
   // `LOT = { NIFTY:75 }` (the registry says 65) and recompute the short-spread P&L here,
@@ -1937,7 +2045,7 @@ async function loadStrikeList(){
   } catch(_){ document.getElementById('stkCE').innerHTML = '<div class="stkrec"><div class="flat" style="font-size:.72rem">no chain feed for '+STK_INST+'</div></div>'; document.getElementById('stkPE').innerHTML=''; }
 }
 function renderStrikeSide(el, leg, strike, type){
-  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
+  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   if (!leg){ el.innerHTML = `<div class="stkrec"><div class="flat" style="font-size:.72rem">no data</div></div>`; return; }
   // build a record list with delta vs the PREVIOUS record (oldest→newest), then show newest first
   const recRows = (hist, cls, arrow) => {
@@ -1953,22 +2061,22 @@ function renderStrikeSide(el, leg, strike, type){
     <div class="hd">
       <span class="nm" style="cursor:pointer" onclick="openRecModal()" title="click → full high/low record">${strike} ${type} 🔍</span>
       <span><span class="ba">${fmt(leg.bid)} / ${fmt(leg.ask)}</span><br><span class="mini">BID / ASK</span></span>
-      <span><span class="ba">${leg.iv!=null?fmt(leg.iv,2)+'%':'--'}</span><br><span class="mini">IV</span></span>
-      <span style="margin-left:auto"><span class="ba">${leg.changeOI!=null?(leg.changeOI>0?'+':'')+Math.round(leg.changeOI).toLocaleString('en-IN'):'--'}</span><br><span class="mini">CHANGE OI</span></span>
+      <span><span class="ba">${leg.iv!=null?fmt(leg.iv,2)+'%':'—'}</span><br><span class="mini">IV</span></span>
+      <span style="margin-left:auto"><span class="ba">${leg.changeOI!=null?(leg.changeOI>0?'+':'')+Math.round(leg.changeOI).toLocaleString('en-IN'):'—'}</span><br><span class="mini">CHANGE OI</span></span>
     </div>
     <div class="stklive"><span class="p">₹${fmt(leg.ltp)}</span><span class="t">LTP · H ${fmt(leg.high)} / L ${fmt(leg.low)}</span></div>
     ${hlChartSVG(leg.highHistory, leg.lowHistory)}
     <div class="odet">
-      <div class="og"><span class="l">Delta</span><span class="v">${leg.greeks?fmt(leg.greeks.delta,3):'--'}</span></div>
-      <div class="og"><span class="l">Gamma</span><span class="v">${leg.greeks?fmt(leg.greeks.gamma,4):'--'}</span></div>
-      <div class="og"><span class="l">Theta</span><span class="v ${leg.greeks&&leg.greeks.theta<0?'dn':''}">${leg.greeks?fmt(leg.greeks.theta,1):'--'}</span></div>
-      <div class="og"><span class="l">Vega</span><span class="v">${leg.greeks?fmt(leg.greeks.vega,2):'--'}</span></div>
-      <div class="og"><span class="l">OI</span><span class="v">${leg.oi?(leg.oi/1e5).toFixed(1)+'L':'--'}</span></div>
-      <div class="og"><span class="l">Volume</span><span class="v">${leg.volume?(leg.volume/1e5).toFixed(1)+'L':'--'}</span></div>
+      <div class="og"><span class="l">Delta</span><span class="v">${leg.greeks?fmt(leg.greeks.delta,3):'—'}</span></div>
+      <div class="og"><span class="l">Gamma</span><span class="v">${leg.greeks?fmt(leg.greeks.gamma,4):'—'}</span></div>
+      <div class="og"><span class="l">Theta</span><span class="v ${leg.greeks&&leg.greeks.theta<0?'dn':''}">${leg.greeks?fmt(leg.greeks.theta,1):'—'}</span></div>
+      <div class="og"><span class="l">Vega</span><span class="v">${leg.greeks?fmt(leg.greeks.vega,2):'—'}</span></div>
+      <div class="og"><span class="l">OI</span><span class="v">${leg.oi?(leg.oi/1e5).toFixed(1)+'L':'—'}</span></div>
+      <div class="og"><span class="l">Volume</span><span class="v">${leg.volume?(leg.volume/1e5).toFixed(1)+'L':'—'}</span></div>
       <div class="og"><span class="l">Intrinsic</span><span class="v">${fmt(leg.intrinsic)}</span></div>
       <div class="og"><span class="l">Time val</span><span class="v">${fmt(leg.timeValue)}</span></div>
       <div class="og"><span class="l">Breakeven</span><span class="v">${fmt(leg.breakeven,0)}</span></div>
-      <div class="og"><span class="l">Moneyness</span><span class="v ${leg.moneyness==='ITM'?'up':''}">${leg.moneyness||'--'}</span></div>
+      <div class="og"><span class="l">Moneyness</span><span class="v ${leg.moneyness==='ITM'?'up':''}">${leg.moneyness||'—'}</span></div>
     </div>
     <div class="stkrec hi"><div class="lbl">▲ High record timeline</div><div class="stkscroll">${recRows(leg.highHistory,'hi','▲')}</div></div>
     <div class="stkrec lo"><div class="lbl">▼ Low record timeline</div><div class="stkscroll">${recRows(leg.lowHistory,'lo','▼')}</div></div>`;
@@ -2021,10 +2129,10 @@ function openStrikeHL(inst, strike, type){
 
 async function loadAutoMovers(){
   if (!AUTO_ON) return;
-  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
+  const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   try {
     const j = await (await fetch(`${API}/api/watchlist?inst=${STK_INST}`, { cache:'no-store' })).json();
-    const now = Date.now();
+    const now = Date.now(); AUTO_AT = now;   // T111: quote time for the BUY freshness check
     const rows = (j.rows||[]).filter(r => parseFloat(r.ltp) > 0);
     const scored = rows.map(r => {
       const key = `${r.strike}${r.type}`, ltp = parseFloat(r.ltp)||0;
@@ -2089,9 +2197,9 @@ async function loadAutoMovers(){
           <span class="amchg ${r.chng>=0?'up':'dn'}">${r.chngPct>=0?'+':''}${fmt(r.chngPct,1)}%</span></div>
         <div class="amltp">₹${fmt(r.ltpN)}</div>
         <div class="amvel ${up?'up':'dn'}">${up?'▲':'▼'} ${fmt(Math.abs(r.velMin),1)} ₹/min</div>
-        <div class="ammeta">H ${fmt(r.high)} / L ${fmt(r.low)} · OI ${r.oi?(r.oi/1e5).toFixed(1)+'L':'—'} · PoP ${r.pop!=null?Math.round(r.pop)+'%':'—'}</div>
+        <div class="ammeta">H ${fmt(r.high)} / L ${fmt(r.low)} · OI ${r.oi?(r.oi/1e5).toFixed(1)+'L':'—'} · PoP ${popPct(r.pop,0)}</div>
         <div class="ambtns">
-          <button class="buybtn ${cls}" onclick="event.stopPropagation(); mqBuy('${STK_INST}',${r.strike},'${r.type}',${r.ltpN})">BUY ${r.type}</button>
+          <button class="buybtn ${cls}" ${MQ_BOOK[STK_INST]?'':`disabled title="${STK_INST} has no manual paper book"`} onclick="event.stopPropagation(); mqBuy('${STK_INST}',${r.strike},'${r.type}',${r.ltpN},'auto')">BUY ${r.type}</button>
           <button class="minibtn" onclick="event.stopPropagation(); strikeClick('${STK_INST}',${r.strike})" title="Quick peek without leaving this page">record</button>
         </div>
       </div>`;
@@ -2101,7 +2209,7 @@ async function loadAutoMovers(){
 
 // Full high/low record modal for the selected strike (CE + PE, all records)
 function recModalSide(leg, strike, type){
-  const fmt=(v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
+  const fmt=(v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   if(!leg) return `<div class="stkside ${type==='CE'?'ce':'pe'}"><div class="stkrec"><div class="flat" style="font-size:.72rem">no data</div></div></div>`;
   const rows=(hist,cls,arrow)=>{
     const arr=(hist||[]).slice();
@@ -2128,7 +2236,7 @@ let REC_INST = '', REC_STRIKE = 0;
 async function _fillRecDays(selected){
   const sel = document.getElementById('recModalDate'); if (!sel) return;
   let days = [];
-  try { days = (await (await fetch(`${WH_API}/wh/days`,{cache:'no-store'})).json()).days || []; } catch(_){ /* archive offline → live only */ }
+  try { days = (await (await fetch(`${WH_API}/wh/days`,{cache:'no-store'})).json()).days || []; } catch(e){ window.agCatch('dash.whDays', e, 'archive offline → live only'); }
   sel.innerHTML = `<option value="live">Live (today)</option>` +
     days.map(d=>`<option value="${d}">${d}</option>`).join('');
   sel.value = selected || 'live';
@@ -2175,8 +2283,8 @@ async function loadStrikeTimeline(){
     // linked-view price readout: index spot + selected strike CE/PE
     const lpx = document.getElementById('linkPx');
     if (lpx) lpx.innerHTML = `<span class="u">${STK_INST} ${j.spot?Math.round(j.spot).toLocaleString('en-IN'):'—'} <small>SPOT</small></span>`
-      + `<span><span class="ce">${STK_STRIKE} CE ₹${j.ce?j.ce.ltp:'--'}</span></span>`
-      + `<span><span class="pe">${STK_STRIKE} PE ₹${j.pe?j.pe.ltp:'--'}</span></span>`
+      + `<span><span class="ce">${STK_STRIKE} CE ${legPx(j.ce)}</span></span>`
+      + `<span><span class="pe">${STK_STRIKE} PE ${legPx(j.pe)}</span></span>`
       + `<span><small>dte ${j.dte??'—'}${j.isATM?' · ATM':''}</small></span>`;
   } catch(_){ document.getElementById('stkMeta').textContent = 'unavailable'; }
 }
@@ -2186,7 +2294,7 @@ let POS_INST = 'NIFTY';
 function setPosInst(i){ linkInst(i); }
 async function loadPositioning(){
   const inst = POS_INST, ix = inst.toLowerCase();
-  const fmt = (v,d=1)=>{ const n=parseFloat(v); return isFinite(n)&&n!==0?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
+  const fmt = (v,d=1)=>{ const n=parseFloat(v); return isFinite(n)&&n!==0?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   const gj = u => fetch(`${API}${u}`, { cache:'no-store' }).then(r=>r.json()).catch(()=>null);
   const [sig, mp, pcr, brk, oi] = await Promise.all([
     gj(`/api/signal?inst=${inst}`), gj(`/api/options/maxpain?instrument=${inst}`), gj(`/api/options/pcr?instrument=${inst}`),
@@ -2244,7 +2352,7 @@ async function loadPositioning(){
 }
 
 // ── Market quotes watchlist (full option quote panel from the old dashboard) ──
-let MQ_INST = 'NIFTY', MQ_FILT = 'ATM', MQ_LOT = 1;
+let MQ_INST = 'NIFTY', MQ_FILT = 'ATM', MQ_LOT = null;   // T111: unknown until /api/watchlist sends lotSize (was 1)
 function setMqInst(i){ linkInst(i); }
 function setMqFilt(f){ MQ_FILT = f; document.querySelectorAll('#mqFilt .isbtn').forEach(b=>b.classList.toggle('on',b.textContent.startsWith(f))); loadWatchlist(); }
 let MQ_ROWS = [];
@@ -2272,7 +2380,7 @@ const _hlmTime = ms => { const n=Number(ms); if(!(n>0)) return ''; return new Da
 async function loadHLMap(){
   const dateEl=document.getElementById('hlmDate'); if(!dateEl) return;
   const meta=document.getElementById('hlmMeta'), body=document.getElementById('hlmBody'), avail=document.getElementById('hlmAvail');
-  const fmt=(v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
+  const fmt=(v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   try{
     const q = dateEl.value ? `?date=${dateEl.value}&inst=${HLM_INST}` : `?inst=${HLM_INST}`;
     const r = await fetch(`${API}/api/opthl-archive${q}`, {cache:'no-store'});
@@ -2331,7 +2439,7 @@ async function loadHLMap(){
 }
 
 function renderWatchlist(){
-  const fmt = (v,d=1)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'--'; };
+  const fmt = (v,d=1)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   const big = v=>{ const n=parseFloat(v)||0; if(n>=1e7) return (n/1e7).toFixed(2)+'Cr'; if(n>=1e5) return (n/1e5).toFixed(2)+'L'; return Math.round(n).toLocaleString('en-IN'); };
   let rows = MQ_ROWS.slice();
   if (MQ_FILT==='CALL') rows = rows.filter(r=>r.type==='CE');
@@ -2340,7 +2448,8 @@ function renderWatchlist(){
   if (!rows.length){ body.innerHTML = '<tr><td colspan="19" style="text-align:center;color:var(--dim2)">no quotes</td></tr>'; return; }
   body.innerHTML = rows.map(r=>{
     const cc = r.chng>=0?'up':'dn';
-    const perLot = (parseFloat(r.ltp)||0)*MQ_LOT;
+    const ltpP = mqPrice(r.ltp);
+    const perLot = ltpP != null && MQ_LOT != null ? ltpP * MQ_LOT : null;
     const sel = Number(r.strike)===Number(LINK.strike) ? ' selstrike' : '';
     // Low-beside-LTP + blink + high/low record tracking
     const ltpN = parseFloat(r.ltp)||0, lowN = parseFloat(r.low)||0, highN = parseFloat(r.high)||0;
@@ -2356,14 +2465,14 @@ function renderWatchlist(){
     return `<tr class="clk ${r.type==='CE'?'ce':'pe'}${sel}" onclick="strikeClick('${MQ_INST}',${r.strike})" title="click → strike ${r.strike} high/low record">
       <td class="lbl">${r.label||(r.strike+' '+r.type)}</td>
       <td class="ltp">${fmt(r.ltp)}<span class="lowtag ${lowCls}" title="day low${newLower?' · NEW LOW':atLow?' · at low':''}">L ${fmt(r.low)}</span></td>
-      <td>₹${big(perLot)}</td>
-      <td class="pop" style="color:${r.pop>=50?'var(--up)':r.pop>=35?'var(--amber)':'var(--dn)'}">${r.pop!=null?fmt(r.pop)+'%':'--'}</td>
+      <td title="${perLot==null?(MQ_LOT==null?'lot size not sent by /api/watchlist — not guessed':'no LTP'):'LTP × lot '+MQ_LOT}">${perLot==null?'—':'₹'+big(perLot)}</td>
+      <td class="pop" style="color:${r.pop>=50?'var(--up)':r.pop>=35?'var(--amber)':'var(--dn)'}">${popPct(r.pop,1)}</td>
       <td class="dn">${fmt(r.low)}</td><td class="up">${fmt(r.high)}</td>
       <td class="${cc}">${r.chng>=0?'+':''}${fmt(r.chng)}</td><td class="${cc}">${r.chngPct>=0?'+':''}${fmt(r.chngPct)}%</td>
       <td>${fmt(r.bid)}</td><td>${fmt(r.ask)}</td><td>${big(r.volume)}</td><td>${big(r.oi)}</td>
       <td>${fmt(r.prevClose)}</td><td>${fmt(r.ucl)}</td><td>${fmt(r.lcl)}</td>
       <td>${fmt(r.wkHigh)}</td><td>${fmt(r.wkLow)}</td><td>${fmt(r.avgPrice)}</td>
-      <td><button class="buybtn ${r.type==='CE'?'ce':'pe'}" onclick="event.stopPropagation(); mqBuy('${MQ_INST}',${r.strike},'${r.type}',${parseFloat(r.ltp)||0})">BUY ${r.type}</button></td>
+      <td><button class="buybtn ${r.type==='CE'?'ce':'pe'}" ${ltpP==null||!MQ_BOOK[MQ_INST]?`disabled title="${ltpP==null?'no live LTP':MQ_INST+' has no manual paper book'}"`:''} onclick="event.stopPropagation(); mqBuy('${MQ_INST}',${r.strike},'${r.type}',${ltpP})">BUY ${r.type}</button></td>
     </tr>`;
   }).join('');
   renderHLRecord();
@@ -2372,17 +2481,39 @@ async function loadWatchlist(){
   try {
     const n = MQ_FILT==='ATM' ? 5 : 0;
     const j = await (await fetch(`${API}/api/watchlist?inst=${MQ_INST}${n?'&n='+n:''}`, { cache:'no-store' })).json();
-    MQ_ROWS = j.rows || []; MQ_LOT = j.lotSize || 1;
+    MQ_ROWS = j.rows || []; MQ_LOT = mqPrice(j.lotSize); MQ_AT = Date.now();   // T111: was `|| 1` — "per lot" then showed a per-unit amount
     document.getElementById('mqMeta').textContent = `ATM ${j.atm||'—'} · ${MQ_ROWS.length} legs · ${j.source||''}`;
     renderWatchlist();
   } catch(_){ document.getElementById('mqBody').innerHTML = '<tr><td colspan="19" style="text-align:center;color:var(--dim2)">unavailable</td></tr>'; }
 }
-async function mqBuy(inst, strike, type, ltp){
-  if (!confirm(`Paper BUY ${inst} ${strike} ${type} @ ₹${ltp}?\n(1 lot · paper/educational)`)) return;
+/* T111 money rules for the paper BUY (dashboard watchlist + auto-movers):
+   · the price is a positive LTP or the button is disabled — was `parseFloat(r.ltp)||0`,
+     so a row with no LTP could be bought "@ ₹0";
+   · the price must be fresh — a quote older than MQ_MAX_AGE_MS is refused, not sent;
+   · only NIFTY and SENSEX have a manual book. Everything else went to the SENSEX
+     route `/api/position/enter`, so a BANKNIFTY strike opened a SENSEX position;
+   · `lots: 1` was sent and printed, but both enter routes ignore it (NIFTY sizes
+     1–25 lots from capital; SENSEX records no lot) — the confirm now says so. */
+const MQ_MAX_AGE_MS = 15000;
+const MQ_BOOK = { NIFTY: '/api/nifty/position/enter', SENSEX: '/api/position/enter' };
+let MQ_AT = 0, AUTO_AT = 0;
+function mqPrice(v){ const n = Number(v); return v != null && v !== '' && Number.isFinite(n) && n > 0 ? n : null; }
+function mqBuyPlan(inst, strike, type, ltp, quotedAt, now){
+  const px = mqPrice(ltp);
+  if (!MQ_BOOK[inst]) return { ok:false, why:`${inst} has no manual paper book (only NIFTY and SENSEX) — not sent` };
+  if (px == null) return { ok:false, why:`no live LTP for ${inst} ${strike} ${type} — not sent (a missing price is not ₹0)` };
+  const age = (now || Date.now()) - (quotedAt || 0);
+  if (!(quotedAt > 0) || age > MQ_MAX_AGE_MS) return { ok:false, why:`quote is ${quotedAt>0?Math.round(age/1000)+'s':'of unknown'} age — refresh before buying (limit ${MQ_MAX_AGE_MS/1000}s)` };
+  return { ok:true, url: MQ_BOOK[inst], body: { inst, strike, type, side:'BUY', entryPrice: px, source:'watchlist' } };
+}
+async function mqBuy(inst, strike, type, ltp, src){
+  const plan = mqBuyPlan(inst, strike, type, ltp, src === 'auto' ? AUTO_AT : MQ_AT);
+  if (!plan.ok) { alert('Paper BUY not sent: ' + plan.why); return; }
+  if (!confirm(`Paper BUY ${inst} ${strike} ${type} @ ₹${plan.body.entryPrice}?\n\nLots are sized by the server, not here (${inst==='NIFTY'?'NIFTY: capital × risk % ÷ cost, 1–25 lots':'SENSEX manual book: records no lot size, so its ₹ P&L is unknown'}).\nPaper/educational.`)) return;
   try {
-    const url = inst === 'NIFTY' ? `${API}/api/nifty/position/enter` : `${API}/api/position/enter`;
+    const url = `${API}${plan.url}`;
     const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ inst, strike, type, side:'BUY', entryPrice: ltp, lots: 1, source:'watchlist' }) });
+      body: JSON.stringify(plan.body) });
     const j = await r.json().catch(()=>({}));
     alert(j && j.ok!==false ? `Paper position opened: ${inst} ${strike} ${type}` : `Could not open: ${(j&&j.error)||'see engines/quant page'}`);
   } catch(e){ alert('Paper buy failed: '+e.message); }
@@ -2395,7 +2526,7 @@ let CH_INST = 'NIFTY';
 const CH_PREVHL = {};   // "INST|strike|CE" → { high, low }
 function setChInst(i) { linkInst(i); }
 async function loadChain() {
-  const fmt = (v, d=1) => { const n = parseFloat(v); return isFinite(n) ? n.toLocaleString('en-IN',{maximumFractionDigits:d}) : '--'; };
+  const fmt = (v, d=1) => { const n = parseFloat(v); return isFinite(n) ? n.toLocaleString('en-IN',{maximumFractionDigits:d}) : '—'; };
   const doi = v => { const n = parseFloat(v)||0; const cls = n>0?'up':n<0?'dn':''; const s = n>0?'+':''; return `<span class="doi ${cls}">${s}${Math.round(n).toLocaleString('en-IN')}</span>`; };
   const hl = leg => (leg && leg.high>0) ? `${fmt(leg.high)}<small> / ${fmt(leg.low)}</small>` : '<span style="color:#64748b">--</span>';
   // Compare this poll's high/low against the last one. Returns '' on the FIRST
@@ -2445,7 +2576,7 @@ async function loadHL() {
       const inst = insts[idx].toUpperCase();
       const num = v => { const n = parseFloat(v); return isFinite(n) && n>0 ? n : null; };
       const px = num(d.price), dh = num(d.dayHigh), dl = num(d.dayLow), oh = num(d.orbHigh), ol = num(d.orbLow), vw = num(d.vwap);
-      const fmt = v => v==null ? '--' : v.toLocaleString('en-IN',{maximumFractionDigits:2});
+      const fmt = v => v==null ? '—' : v.toLocaleString('en-IN',{maximumFractionDigits:2});
       // position of a level within the day range [dl..dh] → 0..100%
       const pos = v => (v!=null && dh!=null && dl!=null && dh>dl) ? Math.max(0,Math.min(100,((v-dl)/(dh-dl))*100)) : null;
       const pPos = pos(px), ohPos = pos(oh), olPos = pos(ol), vwPos = pos(vw);
@@ -2466,7 +2597,7 @@ async function loadHL() {
         <div class="hlm">
           <div class="c"><div class="l">Day High</div><div class="v hi">${fmt(dh)}</div></div>
           <div class="c"><div class="l">Day Low</div><div class="v lo">${fmt(dl)}</div></div>
-          <div class="c"><div class="l">Range</div><div class="v">${rngPct!=null?rngPct+'%':'--'}</div></div>
+          <div class="c"><div class="l">Range</div><div class="v">${rngPct!=null?rngPct+'%':'—'}</div></div>
           <div class="c"><div class="l">ORB High</div><div class="v">${fmt(oh)}</div></div>
           <div class="c"><div class="l">ORB Low</div><div class="v">${fmt(ol)}</div></div>
           <div class="c"><div class="l">VWAP</div><div class="v vw">${fmt(vw)}</div></div>
@@ -2488,7 +2619,10 @@ function indState(o) {
   if (bull && bear)  return ['mid', 'BOTH'];
   return ['off', 'flat'];
 }
-function indCard(lb, val, o) { const [cls, st] = indState(o); return `<div class="ind ${cls}"><div class="lb">${lb}</div><div class="vl">${val}</div><div class="st">${st}</div></div>`; }
+let _IND_U = new Set();   // T114: factors with no input this read (indUnknown)
+function indCard(lb, val, o) {
+  if (_IND_U.has(lb)) return `<div class="ind unk" title="no input for this factor in the feed — not scored"><div class="lb">${lb}</div><div class="vl">—</div><div class="st">UNKNOWN</div></div>`;
+  const [cls, st] = indState(o); return `<div class="ind ${cls}"><div class="lb">${lb}</div><div class="vl">${escH(val)}</div><div class="st">${st}</div></div>`; }
 async function loadIndicators() {
   try {
     const r = await fetch(`${API}/api/multiconfirm/${IND_INST.toLowerCase()}`, { cache: 'no-store' });
@@ -2501,7 +2635,10 @@ async function loadIndicators() {
     const sig = (j.signal || 'WAIT').toUpperCase();
     const score = Math.max(j.callScore || 0, j.putScore || 0);
     const sc = sig === 'CALL' ? 'up' : sig === 'PUT' ? 'dn' : 'flat';
-    document.getElementById('indSig').innerHTML = `<span class="${sc}">${sig}</span> · ${score}/8 aligned`;
+    _IND_U = indUnknown(j);
+    const live = IND_TOTAL - _IND_U.size;
+    /* T114 (Part B #7): say how many inputs are live; a signal on partial inputs is qualified. */
+    document.getElementById('indSig').innerHTML = `<span class="${sc}">${escH(sig)}</span> · ${score}/8 aligned · <b id="indLive" class="${live < IND_TOTAL ? 'indpartial' : ''}" title="${_IND_U.size ? 'no input: ' + escH([..._IND_U].join(', ')) : 'every factor has an input'}">${live} of ${IND_TOTAL} live</b>${live < IND_TOTAL && sig !== 'WAIT' ? ' <span class="indpartial">· partial inputs</span>' : ''}`;
     const L = j.layers || {}, S = j.shields || {};
     if (!L.emaStack) { document.getElementById('indWrap').innerHTML = `<div class="flat" style="font-size:.72rem">${j.reason || 'warming up…'}</div>`; return; }
     const cards = [
@@ -2520,7 +2657,7 @@ async function loadIndicators() {
       indCard('HTF Trend', S.htf?.bull ? '↑' : S.htf?.bear ? '↓' : '·', S.htf),
     ];
     document.getElementById('indWrap').innerHTML = cards.join('');
-  } catch (_) { document.getElementById('indWrap').innerHTML = '<div class="flat" style="font-size:.72rem">unavailable</div>'; }
+  } catch (e) { dashCatch('dash.indicators', e, 'panel shows unavailable'); document.getElementById('indWrap').innerHTML = '<div class="flat" style="font-size:.72rem">unavailable — ' + escH(e && e.message) + '</div>'; }
 }
 
 // ── Forward-test gate (#9) + VRP monitor (#2) + ops health (#6) ──
@@ -2587,7 +2724,7 @@ async function loadGammaBlast() {
     document.getElementById('gbToday').innerHTML = `
       <div class="m"><div class="l">Trades</div><div class="v">${t.trades ?? 0}</div></div>
       <div class="m"><div class="l">Win rate</div><div class="v">${t.trades?Math.round(t.winRate)+'%':'—'}</div></div>
-      <div class="m"><div class="l">Net P&L</div><div class="v ${(t.netPnl||0)>=0?'up':'dn'}">${inr(t.netPnl||0)}</div></div>`;
+      <div class="m"><div class="l">Net P&L</div><div class="v ${t.netPnl==null?'':t.netPnl>=0?'up':'dn'}">${inrN(t.netPnl)}</div></div>`;
   } catch (_) { document.getElementById('gbDetect').innerHTML = '<div class="flat" style="font-size:.72rem">unavailable</div>'; }
 }
 
@@ -2595,8 +2732,13 @@ async function loadBot() {
   try { const b = await (await fetch('/api/bot/status', { cache: 'no-store' })).json();
     document.getElementById('botDot').className = 'dot ' + (b.running ? 'live' : 'off');
     document.getElementById('botTxt').textContent = b.running ? 'bot running' : 'bot stopped';
-    const bb = document.getElementById('botBtn'); bb.textContent = b.running ? '● LIVE' : '○ OFF'; bb.className = 'bot ' + (b.running ? 'on' : 'off');
-  } catch (_) {}
+    /* T114 (Part B #9): this chip is the bot PROCESS state; "● LIVE" beside the PAPER badge read as live trading. */
+    const bb = document.getElementById('botBtn'); bb.textContent = b.running ? '● ON' : '○ OFF'; bb.className = 'bot ' + (b.running ? 'on' : 'off'); bb.title = 'bot process ' + (b.running ? 'running' : 'stopped') + ' — trade mode is the PAPER badge';
+  } catch (e) {
+    dashCatch('dash.bot', e, 'bot state shown as unknown');
+    document.getElementById('botDot').className = 'dot off'; document.getElementById('botTxt').textContent = 'bot ? (status read failed)';
+    const bb = document.getElementById('botBtn'); bb.textContent = '—'; bb.className = 'bot off';
+  }
 }
 
 // ── 📒 Positions — the unified open book (/api/positions · positions-book.js) ──
@@ -2616,22 +2758,23 @@ async function loadPositions() {
 
     if (!t.open) {
       box.innerHTML = `<div class="flat" style="font-size:.72rem">no open positions${
-        j.unavailable.length ? ` · <span style="color:var(--amber)">${j.unavailable.length} engine(s) UNAVAILABLE: ${j.unavailable.join(', ')}</span>` : ''}</div>`;
+        j.unavailable.length ? ` · <span style="color:var(--amber)">${j.unavailable.length} engine(s) UNAVAILABLE: ${escH(j.unavailable.join(", "))}</span>` : ''}</div>`;
       return;
     }
 
     // ── summary strip (Angel-One header): big total P&L, exposure, and the honest
     //    count of what we cannot price or size. An UNKNOWN total stays UNKNOWN.
-    const expTxt = t.notional === null ? '<span style="color:var(--mut)">UNKNOWN</span>' : _rs(t.notional);
+    const _bt = bookTotalLabel(t);
+    const expTxt = t.notional === null ?'<span style="color:var(--mut)">UNKNOWN</span>' : _rs(t.notional);
     let h = `<div class="posSum">
-      <span><div class="lbl">Total P&L</div><div class="big" style="color:${t.pnl === null ? 'var(--mut)' : (t.pnl >= 0 ? 'var(--up)' : 'var(--dn)')}">${t.pnl === null ? 'UNKNOWN' : _rs(t.pnl)}</div></span>
+      <span><div class="lbl">Total P&L${_bt.partial ? ` <b class="partialtag" id="posPartial" title="${_bt.note} — the unpriced positions are excluded, not counted as ₹0">${_bt.note}</b>` : ''}</div><div class="big" style="color:${!_bt.known ? 'var(--mut)' : _bt.partial ? 'var(--amber)' : (t.pnl >= 0 ? 'var(--up)' : 'var(--dn)')}">${!_bt.known ? 'UNKNOWN' : _rs(t.pnl)}</div></span>
       <span><div class="lbl">Exposure</div><div class="big" style="font-size:.95rem">${expTxt}</div></span>
       <span><div class="lbl">Open</div><div class="big" style="font-size:.95rem">${t.open}</div></span>
       <span style="margin-left:auto;text-align:right">
         <div class="lbl">priced ${t.pnlKnown}/${t.open} · sized ${t.notionalKnown}/${t.open}</div>`;
     if (t.pnlUnknown) h += `<div class="warn">⚠ ${t.pnlUnknown} NOT PRICED — excluded from the total, not counted as zero</div>`;
     if (t.lotsUnknown) h += `<div class="warn" style="color:var(--dn)">⚠ ${t.lotsUnknown} with an UNVERIFIED lot — exposure cannot be computed</div>`;
-    if (j.unavailable.length) h += `<div class="warn">⚠ UNAVAILABLE: ${j.unavailable.join(', ')}</div>`;
+    if (j.unavailable.length) h += `<div class="warn">⚠ UNAVAILABLE: ${escH(j.unavailable.join(", "))}</div>`;
     h += `</span></div>`;
 
     // ── one card per position, Angel-One layout: contract + qty/avg/exposure on the
@@ -2652,12 +2795,12 @@ async function loadPositions() {
       }).join('');
       h += `<div class="poscard">
         <div class="l">
-          <div class="nm">${p.inst} <span style="color:var(--dim2);font-weight:700">${String(p.structure).replace(/_/g, ' ')}</span><span class="chip">${p.engine}</span></div>
+          <div class="nm">${escH(p.inst)} <span style="color:var(--dim2);font-weight:700">${escH(String(p.structure ?? "—").replace(/_/g, " "))}</span><span class="chip">${escH(p.engine)}</span></div>
           <div class="kv">
             <span>Qty ${qtyTxt}</span>
             <span>Avg <b>${p.entryPx ?? '—'}</b></span>
             <span>Exposure <b>${p.notional === null ? '—' : _rs(p.notional)}</b></span>
-            ${p.entryAt ? `<span style="color:var(--mut)">${p.entryAt}</span>` : ''}
+            ${p.entryAt ? `<span style="color:var(--mut)">${escH(p.entryAt)}</span>` : ''}
           </div>
           ${legs ? `<div class="legs">${legs}</div>` : ''}
         </div>
@@ -2694,7 +2837,7 @@ setInterval(loadIndicators, 5000);
 // bootId auto-reload on server restart
 (function () { let bid = null;
   async function chk() { try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); if (!h || !h.bootId) return;
-    if (bid === null) bid = h.bootId; else if (h.bootId !== bid) location.reload(); } catch (_) {} }
+    if (bid === null) bid = h.bootId; else if (h.bootId !== bid) location.reload(); } catch (e) { dashCatch('dash.bootId', e, 'restart check retried in 12 s; the stale banner covers a dead server'); } }
   chk(); setInterval(chk, 12000);
 })();
 </script>
@@ -3045,7 +3188,7 @@ setInterval(loadIndicators, 5000);
       if (window.Notification && Notification.permission === 'granted') {
         new Notification(ev.title, { body: ev.message, tag: ev.id });
       }
-    } catch (e) { /* a blocked Notification API must not stop the strip updating */ }
+    } catch (e) { window.agCatch('dash.hlNotify', e, 'a blocked Notification API must not stop the strip updating'); }
     $('hlAlertLast').textContent = new Date(ev.at).toLocaleTimeString('en-IN', { hour12: false }) + '  ' + ev.message;
     $('hlAlertLast').style.color = /HIGH/.test(ev.kind) ? 'var(--up-text)' : 'var(--down-text)';
   }

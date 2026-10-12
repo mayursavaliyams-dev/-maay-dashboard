@@ -72,7 +72,11 @@
   .ctg button.on{ color:var(--sk-ink); background:var(--cyan); }
   .ctg button:disabled{ opacity:.3; cursor:not-allowed; }
   .ctb .lbl{ font-size:.66rem; color:var(--muted); font-weight:800; letter-spacing:.6px; text-transform:uppercase; }
-  .body{ min-height:0; padding:12px 18px 16px; overflow-y:auto; }
+  .body{ min-height:0; padding:12px 18px 16px; }
+  /* Owner rule 2026-10-12 (docs/233 "full-page scroll"): no longer a one-screen app shell (body overflow:hidden,
+     .app = 100vh, .body scrolling inside) — the page grows with its content and the browser scrolls it. */
+  body{ overflow:visible; }
+  .app{ height:auto; min-height:calc(100vh - var(--agtk-h, 0px) - var(--uik-top-h, 0px)); grid-template-rows:auto auto; }
   .cols{ display:grid; gap:12px; align-items:start; }
   .c3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
   .c2{ grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -105,7 +109,7 @@
   .banner{ border:1px solid var(--amber-line); background:var(--amber-dim); border-radius:7px; padding:9px 11px; font-size:.82rem; color:var(--sk-banner-fg); line-height:1.5; margin-bottom:12px; }
   .banner b{ color:var(--amber); }
   /* AI agents pane. The list scrolls INSIDE its card; the page never does. */
-  .ag-list{ max-height:calc(100vh - 340px - var(--uik-top-h, 0px)); overflow:auto; }
+  .ag-list{ }   /* 2026-10-12 owner full-page rule: the whole list shows, the page scrolls (was max-height calc(100vh - 340px) + inner scroll) */
   .ag{ border:1px solid var(--border); border-radius:7px; padding:8px 10px; margin-bottom:7px; background:var(--sk-ag); }
   .ag h4{ margin:0 0 3px; font-size:.8rem; font-weight:800; display:flex; align-items:center; gap:7px; }
   .ag .qq{ font-size:.75rem; color:var(--muted); line-height:1.45; }

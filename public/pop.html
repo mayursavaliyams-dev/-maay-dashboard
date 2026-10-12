@@ -116,6 +116,27 @@ tbody tr:hover td{background:var(--panel2);}
   border:1px solid var(--border);border-radius:var(--radius);padding:var(--sp-2) var(--sp-3);
   margin-bottom:var(--sp-2);font-size:var(--fs-sm);flex-wrap:wrap;}
 .book-item.naked{border-left:3px solid var(--warn);}
+
+/* ── T109: sortable headers, inline paper read-out, reconcile marks ─────── */
+.th-sort{background:none;border:0;padding:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;
+  cursor:pointer;white-space:nowrap;}
+.th-sort:hover{color:var(--text);}
+.th-sort[data-dir="desc"]::after{content:" ▼";} .th-sort[data-dir="asc"]::after{content:" ▲";}
+.pop-msg{margin-top:var(--sp-2);font-size:var(--fs-sm);line-height:1.5;min-height:0;}
+.pop-msg:empty{display:none;}
+.pop-msg.err{color:var(--loss);} .pop-msg.ok{color:var(--gain);} .pop-msg.warn{color:var(--warn-text);}
+.sell-btn.sent{background:color-mix(in srgb,var(--gain) 18%,transparent);border-color:var(--gain);color:var(--gain);}
+.sell-btn.blocked{background:color-mix(in srgb,var(--loss) 14%,transparent);border-color:var(--loss);color:var(--loss);}
+.rec-x{color:var(--loss);font-weight:800;} .rec-ok{color:var(--gain);font-weight:700;}
+.verdict{display:block;margin-top:var(--sp-1);font-weight:700;}
+.retry{margin-top:var(--sp-2);}
+/* the chart's text summary and the table caption are for screen readers: neither tokens.css nor app.css
+   defines .sr-only, so both used to print on screen (and pushed the payoff 60 px down) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
+/* the table fits its 8 columns in the left panel at 1366: side + badge on one line, the PoP label wraps */
+td:first-child{white-space:nowrap;}
+th.th-pop{white-space:normal;min-width:84px;line-height:1.3;}
+th.th-pop .th-sort{white-space:normal;text-align:right;}
 ::-webkit-scrollbar{width:9px;height:9px;}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
 
@@ -148,6 +169,7 @@ tbody tr:hover td{background:var(--panel2);}
   <div class="chip"><div class="chip-l">ATM IV</div><div class="chip-v" id="ctxIV">—</div></div>
   <div class="chip"><div class="chip-l">DTE</div><div class="chip-v" id="ctxDTE">—</div></div>
   <div class="chip"><div class="chip-l">Mode</div><div class="chip-v" id="tbMode" style="color:var(--paper)">PAPER</div></div>
+  <div class="chip"><div class="chip-l">Open (paper)</div><div class="chip-v" id="ctxBook" title="Open paper positions · gross credit (charges not applied)">—</div></div>
   <div class="chip"><div class="chip-l">Auto</div><div class="chip-v" id="autoState" style="color:var(--paper)">ON</div></div>
   <button class="btn auto-toggle on" id="autoPaperBtn" onclick="toggleAutoPaper()" aria-pressed="true">AUTO PAPER</button>
   <button class="btn" style="margin-left:auto" onclick="loadScan()">⟳ Scan</button>
@@ -168,7 +190,7 @@ tbody tr:hover td{background:var(--panel2);}
     <div class="controls">
       <div class="cg">
         <label for="popSlider">Min PoP</label>
-        <input class="slider" type="range" id="popSlider" min="60" max="100" value="75" oninput="onFilterChange()"
+        <input class="slider" type="range" id="popSlider" min="60" max="99" value="75" oninput="onFilterChange()"
           aria-describedby="popValLbl">
         <span class="pop-val" id="popValLbl">75%</span>
       </div>
@@ -178,7 +200,7 @@ tbody tr:hover td{background:var(--panel2);}
       </div>
       <div class="cg">
         <label for="sortMode">Sort</label>
-        <select id="sortMode" onchange="onFilterChange()">
+        <select id="sortMode" onchange="onFilterChange(true)">
           <option value="premium">Max premium</option>
           <option value="nearest">Nearest strike</option>
           <option value="pop">Highest PoP</option>
@@ -190,9 +212,13 @@ tbody tr:hover td{background:var(--panel2);}
       <table>
         <caption class="sr-only">Sellable strikes ranked by the chosen sort. PoP is a risk-neutral model number.</caption>
         <thead><tr>
-          <th>Side</th><th>Strike</th><th>Premium</th>
-          <th><span class="tok-pop-l">PoP</span></th>
-          <th>Dist%</th><th>IV · DTE</th><th>Max profit</th><th>Action</th>
+          <th><button class="th-sort" data-sort="side">Side</button></th>
+          <th><button class="th-sort" data-sort="strike">Strike</button></th>
+          <th><button class="th-sort" data-sort="premium">Premium</button></th>
+          <th class="th-pop" title="Probability of finishing OTM (risk-neutral, 1−|Δ|) — not probability of profit, not a safety guarantee"><button class="th-sort" data-sort="pop"><span class="tok-pop-l">PoP</span></button></th>
+          <th><button class="th-sort" data-sort="distancePct">Dist%</button></th>
+          <th><button class="th-sort" data-sort="iv">IV · DTE</button></th>
+          <th><button class="th-sort" data-sort="maxProfit">Max profit</button></th><th>Action</th>
         </tr></thead>
         <tbody id="scanBody"><tr><td colspan="8"><div class="tok-loading"><b>Scanning…</b>fetching candidate strikes</div></td></tr></tbody>
       </table>
@@ -206,6 +232,7 @@ tbody tr:hover td{background:var(--panel2);}
       <div id="icCard"><div class="tok-loading"><b>Scanning…</b></div></div>
       <button class="sell-btn" style="width:100%;margin-top:var(--sp-3);padding:var(--sp-3)"
         id="sellStructBtn" onclick="sellStructure()">SELL STRUCTURE (paper)</button>
+      <div class="pop-msg" id="popMsg" role="status" aria-live="polite"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-pf">
@@ -235,6 +262,7 @@ tbody tr:hover td{background:var(--panel2);}
   </div>
 </main>
 <script src="/js/links.js"></script>
+<script src="/js/instrument-meta.js"></script>
 
 <script>
   let activeInst = 'NIFTY';
@@ -252,13 +280,32 @@ tbody tr:hover td{background:var(--panel2);}
   const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   /* A number the engine did not send is missing, not zero. */
   const has = v => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
+  /* every server / exception string goes through esc() before innerHTML */
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+  /* agCatch (PERF-DEBT T23): no catch on this page is silent. The same shared counter ui-kit.js uses
+     (ui-kit loads after this script and reuses window.agCatch). agCatch(tag, e) warns; agCatch(tag, e, why)
+     counts an expected, harmless failure without a console line. */
+  const agCatch = window.agCatch || (function () {
+    const f = function (tag, e, why) {
+      const r = f.counts[tag] || (f.counts[tag] = { n: 0, last: '', why: why || null, warnedAt: 0 });
+      r.n++; r.last = String((e && e.message) || e).slice(0, 200);
+      if (!why && (r.n === 1 || Date.now() - r.warnedAt >= 600000)) { r.warnedAt = Date.now(); console.warn('[caught] ' + tag + ': ' + r.last + ' (x' + r.n + ')'); }
+    };
+    f.counts = {}; window.agCatch = f; return f;
+  })();
+  /* one inline read-out for paper results — replaces alert(); text is always escaped */
+  function showMsg(text, kind) {
+    const m = $('popMsg'); if (!m) return;
+    m.className = 'pop-msg ' + (kind || '');
+    m.textContent = text || '';
+  }
 
   function readAutoPaperPref() {
     try {
       const saved = localStorage.getItem(AUTO_PREF_KEY);
       if (saved === 'off') return false;
       if (saved === 'on') return true;
-    } catch(_) {}
+    } catch(e) { agCatch('pop.autoPref.read', e, 'storage blocked (private window): auto-paper uses its default'); }
     return true;
   }
 
@@ -268,7 +315,7 @@ tbody tr:hover td{background:var(--panel2);}
 
   function autoSoldMap() {
     try { return JSON.parse(localStorage.getItem(AUTO_SOLD_KEY) || '{}') || {}; }
-    catch(_) { return {}; }
+    catch(e) { agCatch('pop.autoSold.read', e, 'stored auto-sold map unreadable or blocked: treated as empty'); return {}; }
   }
 
   function structureKey(ic) {
@@ -283,7 +330,7 @@ tbody tr:hover td{background:var(--panel2);}
     const m = autoSoldMap();
     m[key] = Date.now();
     for (const k of Object.keys(m)) if (!k.startsWith(todayIST() + '|')) delete m[k];
-    try { localStorage.setItem(AUTO_SOLD_KEY, JSON.stringify(m)); } catch(_) {}
+    try { localStorage.setItem(AUTO_SOLD_KEY, JSON.stringify(m)); } catch(e) { agCatch('pop.autoSold.save', e, 'storage full or blocked: the server-side autoKey still de-duplicates'); }
   }
 
   function setAutoUi(state) {
@@ -299,7 +346,7 @@ tbody tr:hover td{background:var(--panel2);}
 
   function toggleAutoPaper() {
     autoPaper = !autoPaper;
-    try { localStorage.setItem(AUTO_PREF_KEY, autoPaper ? 'on' : 'off'); } catch(_) {}
+    try { localStorage.setItem(AUTO_PREF_KEY, autoPaper ? 'on' : 'off'); } catch(e) { agCatch('pop.autoPref.save', e, 'storage blocked: the switch works for this tab, not remembered'); }
     setAutoUi(autoPaper ? 'ARMED' : 'OFF');
     if (autoPaper) maybeAutoPaperSell();
   }
@@ -316,12 +363,35 @@ tbody tr:hover td{background:var(--panel2);}
     document.querySelectorAll('.inst-tab').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected','false'); });
     b.classList.add('active'); b.setAttribute('aria-selected','true');
     activeInst = b.dataset.inst;
+    scanData = null; colSort = null;   // never show the last instrument's rows under the new tab
     loadScan();
   }));
 
-  function onFilterChange() {
-    $('popValLbl').textContent = $('popSlider').value + '%';
+  /* the slider stops at 99 and reads "≥99%" there — it can never print a bare 100% */
+  const sliderTxt = v => Number(v) >= 99 ? '≥99%' : Number(v) + '%';
+  function onFilterChange(fromSelect) {
+    $('popValLbl').textContent = sliderTxt($('popSlider').value);
+    if (fromSelect === true) colSort = null;   // the Sort select wins over a header click
     if (scanData) renderScan();
+  }
+
+  /* header click sorting — a page-side ordering of the engine's rows, no figure is changed */
+  let colSort = null;        // { key, dir: 1 | -1 }
+  let _rows = [];            // the rows currently on screen, so a SELL button carries an index, not JSON
+  document.querySelectorAll('.th-sort').forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.sort;
+    colSort = (colSort && colSort.key === key) ? { key, dir: -colSort.dir } : { key, dir: key === 'distancePct' || key === 'strike' ? 1 : -1 };
+    if (scanData) renderScan();
+  }));
+  /* missing values always sort last, whatever the direction (null is not 0) */
+  function cmpBy(key, dir) {
+    return (a, b) => {
+      const va = key === 'side' ? String(a.side || '') : a[key], vb = key === 'side' ? String(b.side || '') : b[key];
+      const ha = key === 'side' ? !!va : has(va), hb = key === 'side' ? !!vb : has(vb);
+      if (!ha || !hb) return ha === hb ? 0 : (ha ? -1 : 1);
+      if (key === 'side') return dir * va.localeCompare(vb);
+      return dir * (Number(va) - Number(vb));
+    };
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -331,18 +401,33 @@ tbody tr:hover td{background:var(--panel2);}
     const minPoP   = Number($('popSlider').value);
     const minPrem  = Number($('minPremInput').value) || 0;
     const sortMode = $('sortMode').value;
-    let rows = (scanData.candidates || []).filter(c => c.pop >= minPoP && c.premium >= minPrem);
-    if (sortMode === 'nearest')   rows.sort((a,b) => a.distance - b.distance);
-    else if (sortMode === 'pop')  rows.sort((a,b) => b.pop - a.pop || b.premium - a.premium);
-    else                          rows.sort((a,b) => b.premium - a.premium);
+    const all = scanData.candidates || [];
+    let rows = all.filter(c => has(c.pop) && Number(c.pop) >= minPoP && has(c.premium) && Number(c.premium) >= minPrem);
+    if (colSort)                  rows.sort(cmpBy(colSort.key, colSort.dir));
+    else if (sortMode === 'nearest') rows.sort(cmpBy('distance', 1));
+    else if (sortMode === 'pop')  rows.sort((a,b) => cmpBy('pop', -1)(a,b) || cmpBy('premium', -1)(a,b));
+    else                          rows.sort(cmpBy('premium', -1));
+    document.querySelectorAll('.th-sort').forEach(b => {
+      const on = colSort && colSort.key === b.dataset.sort;
+      if (on) b.dataset.dir = colSort.dir > 0 ? 'asc' : 'desc'; else delete b.dataset.dir;
+      b.closest('th').setAttribute('aria-sort', on ? (colSort.dir > 0 ? 'ascending' : 'descending') : 'none');
+    });
+
+    /* live count: what the filter leaves, out of what the engine sent; and the engine's own floor */
+    const floor = has(scanData.effectiveMinPoP) && Number(scanData.effectiveMinPoP) > minPoP
+      ? ` · engine floor ${sliderTxt(scanData.effectiveMinPoP)}` : '';
+    $('scanInfo').textContent = `${rows.length} of ${has(scanData.count) ? scanData.count : all.length} candidates ≥ ${sliderTxt(minPoP)} PoP, ≥ ₹${minPrem} · ${activeInst}${floor}`;
 
     const body = $('scanBody');
+    _rows = rows;
     if (!rows.length) {
-      body.innerHTML = `<tr><td colspan="8"><div class="tok-empty"><b>No strikes at ≥ ${minPoP}% PoP</b>
-        Lower the PoP threshold or reduce the minimum premium.</div></td></tr>`;
+      const below = all.filter(c => has(c.pop) && Number(c.pop) >= minPoP).length;
+      body.innerHTML = `<tr><td colspan="8"><div class="tok-empty"><b>No strikes at ≥ ${esc(sliderTxt(minPoP))} PoP with premium ≥ ₹${esc(minPrem)}</b>
+        ${below ? `${below} strike(s) pass the PoP floor but pay less than ₹${esc(minPrem)} — reduce the minimum premium.`
+                : 'Lower the PoP threshold or reduce the minimum premium.'}</div></td></tr>`;
       return;
     }
-    body.innerHTML = rows.map(c => {
+    body.innerHTML = rows.map((c, i) => {
       const sideCls = c.type === 'CE' ? 'side-ce' : 'side-pe';
       const sideTxt = c.side === 'SELL_CE' ? '▼ SELL CE' : '▼ SELL PE';
       /* fromChain=false means the premium came from a Black-Scholes estimate, not
@@ -358,8 +443,8 @@ tbody tr:hover td{background:var(--panel2);}
         <td>${has(c.distancePct) ? c.distancePct+'%' : DASH}</td>
         <td>${has(c.iv) ? c.iv+'%' : DASH} <span style="color:var(--faint)">(${has(c.dte)?c.dte+'d':'—'})</span></td>
         <td style="color:var(--gain)">${has(c.maxProfit) ? '₹'+fmtN(c.maxProfit) : DASH}</td>
-        <td><button class="sell-btn" onclick='sellOne(${JSON.stringify(c).replace(/'/g,"&#39;")})'
-          aria-label="Paper sell ${c.type} ${c.strike}">SELL</button></td>
+        <td><button class="sell-btn" onclick="sellOne(${i}, this)"
+          aria-label="Paper sell ${esc(c.type)} ${esc(c.strike)}">SELL</button></td>
       </tr>`;
     }).join('');
   }
@@ -370,14 +455,36 @@ tbody tr:hover td{background:var(--panel2);}
      no maxLoss field. Two shorts with no bought wings is a short strangle, and its
      loss is unbounded. The page names what it was actually handed.
      ══════════════════════════════════════════════════════════════════════════ */
+  /* A leg with no action is a SELL — the same default drawPayoff and openStructure send to the server. */
+  const actOf = l => String((l && l.action) || 'SELL').toUpperCase();
   function classify(ic) {
     const legs = (ic && ic.legs) || [];
-    const shorts = legs.filter(l => String(l.action).toUpperCase() === 'SELL').length;
-    const longs  = legs.filter(l => String(l.action).toUpperCase() === 'BUY').length;
-    // A real iron condor is two shorts protected by two long wings.
-    const defined = longs >= 2 && shorts >= 2;
-    return { legs, shorts, longs, defined,
-             name: defined ? 'IRON CONDOR' : (shorts === 2 ? 'SHORT STRANGLE' : `${shorts}-LEG SHORT`) };
+    const n = (act, typ) => legs.filter(l => actOf(l) === act && l.type === typ).length;
+    const sCE = n('SELL','CE'), sPE = n('SELL','PE'), bCE = n('BUY','CE'), bPE = n('BUY','PE');
+    const shorts = sCE + sPE, longs = bCE + bPE;
+    // T109: wings are counted PER SIDE. A short call is capped only by a bought call, a short put only by a
+    // bought put. The old rule (any 2 longs + 2 shorts = defined) called "2 short legs + 2 bought puts" an
+    // iron condor while its call side was naked — the same class of bug T108 found on strategy.html.
+    const ceOpen = sCE > bCE, peOpen = sPE > bPE;
+    const defined = shorts > 0 && !ceOpen && !peOpen;
+    const name = defined
+      ? (sCE === 1 && sPE === 1 && bCE === 1 && bPE === 1 ? 'IRON CONDOR' : 'DEFINED-RISK SPREAD')
+      : (sCE === 1 && sPE === 1 && longs === 0 ? 'SHORT STRANGLE' : `${shorts}-SHORT / ${longs}-WING`);
+    // reconcile, never replace: the engine's own claim is shown next to what the legs say
+    const engineSays = typeof (ic && ic.definedRisk) === 'boolean' ? ic.definedRisk : null;
+    return { legs, shorts, longs, sCE, sPE, bCE, bPE, ceOpen, peOpen, defined, name,
+             engineSays, mismatch: engineSays !== null && engineSays !== defined };
+  }
+
+  /* lot: the engine's number, cross-checked against the registry file (instrument-meta.js, generated
+     from instrument-registry.js). Never a literal on this page. */
+  function lotCheck(lot) {
+    const reg = window.instLot ? window.instLot(activeInst) : null;
+    if (!has(lot)) return DASH + (has(reg) ? ` <span class="rec-x" title="engine sent no lot">✗ registry ${esc(reg)}</span>` : '');
+    if (!has(reg)) return `${esc(lot)} <span class="tok-badge tok-unknown" title="instrument-meta.js has no lot for ${esc(activeInst)}">registry ?</span>`;
+    return Number(reg) === Number(lot)
+      ? `${esc(lot)} <span class="rec-ok" title="matches the instrument registry">✓</span>`
+      : `${esc(lot)} <span class="rec-x" title="engine lot differs from the instrument registry">✗ registry ${esc(reg)}</span>`;
   }
 
   function renderIC(ic) {
@@ -393,32 +500,38 @@ tbody tr:hover td{background:var(--panel2);}
     btn.disabled = false; btn.style.opacity = 1;
     if (autoPaper && !autoBusy) setAutoUi(autoSoldMap()[structureKey(ic)] ? 'DONE' : 'ARMED');
     const k = classify(ic);
+    const ml = maxLossCell(ic, k);
 
+    const sides = [k.ceOpen ? 'call side' : null, k.peOpen ? 'put side' : null].filter(Boolean).join(' and ');
     const banner = k.defined
       ? `<div class="struct-banner def"><span class="t">${k.name} — DEFINED RISK</span>
-           Both short legs are covered by bought wings, so the loss is capped.</div>`
+           Every short leg is covered by a bought wing on the same side, so the loss is capped.
+           <span class="verdict">${has(ml.value) ? `Defined risk — max loss ₹${fmtN(ml.value)}` : 'Defined risk — but the engine sent no max loss'}</span></div>`
       : `<div class="struct-banner undef"><span class="t">⚠ ${k.name} — UNDEFINED RISK</span>
-           The engine returned <b>${k.shorts} short leg(s) and ${k.longs} bought wing(s)</b>.
-           With no wings this is <b>not an iron condor</b>: a gap past a short strike can lose
-           far more than the ₹${has(ic.credit)?fmtN(ic.credit):'—'} credit, and there is no level at which it stops.</div>`;
+           The engine returned <b>${k.shorts} short leg(s) and ${k.longs} bought wing(s)</b>; the ${sides} ${k.ceOpen && k.peOpen ? 'are' : 'is'} uncovered.
+           ${k.longs === 0 ? 'With no wings this is <b>not an iron condor</b>. ' : ''}
+           <span class="verdict">Undefined risk — a gap past a short strike can lose far more than the
+           ${has(ic.maxProfit) ? '₹' + fmtN(ic.maxProfit) + ' collected' : 'credit'}, and there is no level at which it stops.</span></div>`;
+    // the engine's own words, verbatim and escaped; a disagreement with the legs is shown, the legs win
+    const engineNote = (ic.riskNote ? `<div class="ic-row"><span class="ic-lbl">Engine note</span><span class="ic-val" style="font-family:var(--font-ui);font-weight:400;font-size:var(--fs-sm);color:var(--muted);max-width:70%">${esc(ic.riskNote)}</span></div>` : '')
+      + (k.mismatch ? `<div class="ic-row"><span class="ic-lbl">Reconcile</span><span class="ic-val rec-x">✗ engine says definedRisk=${esc(k.engineSays)}${ic.structureType ? ' (' + esc(ic.structureType) + ')' : ''}; the legs say ${k.defined ? 'defined' : 'UNDEFINED'} — the page follows the legs</span></div>` : '');
 
     const legRows = k.legs.map(l => `
-      <div class="ic-row"><span class="ic-lbl">${String(l.action).toUpperCase()} ${l.type}</span>
-        <span class="ic-val ${l.type==='CE'?'side-ce':'side-pe'}">${fmtN(l.strike)} @ ${has(l.premium)?'₹'+l.premium:'—'}</span></div>`).join('');
+      <div class="ic-row"><span class="ic-lbl">${esc(actOf(l))} ${esc(l.type)}</span>
+        <span class="ic-val ${l.type==='CE'?'side-ce':'side-pe'}">${has(l.strike)?fmtN(l.strike):'—'} @ ${has(l.premium)?'₹'+esc(l.premium):'—'}</span></div>`).join('');
 
-    // Max Loss is a REQUIRED row. The engine sends no maxLoss for an unwinged
-    // structure; rendering it blank, or as 0, would be the page telling the lie.
-    const maxLossRow = has(ic.maxLoss)
-      ? `<div class="ic-row big"><span class="ic-lbl">Max loss</span><span class="ic-val loss">− ₹${fmtN(ic.maxLoss)}</span></div>`
-      : `<div class="ic-row big"><span class="ic-lbl">Max loss</span><span class="ic-val loss">UNBOUNDED</span></div>`;
+    // Max Loss is a REQUIRED row (maxLossCell). Undefined risk is UNBOUNDED even if the engine sent a number.
+    const maxLossRow = `<div class="ic-row big"><span class="ic-lbl">Max loss</span><span class="ic-val ${ml.cls}">${ml.html}</span></div>`;
 
-    const rr = (has(ic.maxLoss) && has(ic.maxProfit) && Number(ic.maxLoss) !== 0)
-      ? (Number(ic.maxProfit)/Math.abs(Number(ic.maxLoss))).toFixed(2)+'×'
-      : '<span class="tok-dash"></span>';
+    const rr = (k.defined && has(ml.value) && has(ic.maxProfit) && Number(ml.value) !== 0)
+      ? (Number(ic.maxProfit)/Math.abs(Number(ml.value))).toFixed(2)+'×'
+      : (k.defined ? DASH : '<span title="no maximum loss, so no ratio">— (risk unbounded)</span>');
 
-    card.innerHTML = banner + legRows + `
+    // credit is PER UNIT (the engine's premium sum); max profit is credit × lot. Saying "₹21.7 credit" next to
+    // "lose far more than the credit" understated the stake 65×, so the unit is now on the row.
+    card.innerHTML = banner + engineNote + legRows + `
       <div class="ic-row"><span class="ic-lbl">Net credit</span>
-        <span class="ic-val gain">${has(ic.credit)?'₹'+fmtN(ic.credit):DASH}</span></div>
+        <span class="ic-val gain">${has(ic.credit)?'₹'+fmtN(ic.credit)+' <span style="color:var(--muted);font-weight:600">/ unit</span>':DASH}</span></div>
       <div class="ic-row big"><span class="ic-lbl">Max profit</span>
         <span class="ic-val gain">${has(ic.maxProfit)?'+ ₹'+fmtN(ic.maxProfit):DASH}</span></div>
       ${maxLossRow}
@@ -427,9 +540,21 @@ tbody tr:hover td{background:var(--panel2);}
         <span class="ic-val tok-pop">${popTxt(ic.combinedPoP)}</span></div>
       <div class="ic-row"><span class="ic-lbl">Breakevens</span>
         <span class="ic-val">${has(ic.lowerBreakeven)?fmtN(ic.lowerBreakeven):'—'} – ${has(ic.upperBreakeven)?fmtN(ic.upperBreakeven):'—'}</span></div>
-      <div class="ic-row"><span class="ic-lbl">Lot</span><span class="ic-val">${has(ic.lot)?ic.lot:DASH}</span></div>`;
+      <div class="ic-row"><span class="ic-lbl">Lot</span><span class="ic-val">${lotCheck(ic.lot)}</span></div>
+      <div class="ic-row"><span class="ic-lbl">Expiry</span><span class="ic-val">${has(ic.daysToExpiry) ? esc(ic.daysToExpiry) + ' d to expiry <span style="color:var(--muted);font-weight:600">(engine)</span>' : DASH}</span></div>`;
 
     drawPayoff(ic);
+  }
+
+  /* Max loss cell. Undefined risk → UNBOUNDED, always (a number the engine sent is shown as a ✗, not used).
+     Defined risk → the engine's maxLoss, or NOT SENT. Never blank, never 0. */
+  function maxLossCell(ic, k) {
+    if (!k.defined) {
+      const x = has(ic && ic.maxLoss) ? ` <span class="rec-x" style="font-size:var(--fs-xs)" title="the engine sent a finite max loss for an uncovered structure">✗ engine sent −₹${fmtN(Math.abs(ic.maxLoss))}</span>` : '';
+      return { html: 'UNBOUNDED' + x, cls: 'loss', value: null, unbounded: true };
+    }
+    if (has(ic && ic.maxLoss)) return { html: '− ₹' + fmtN(Math.abs(Number(ic.maxLoss))), cls: 'loss', value: Math.abs(Number(ic.maxLoss)), unbounded: false };
+    return { html: 'NOT SENT', cls: 'warn', value: null, unbounded: false };
   }
 
   /* ══════════════════════════════════════════════════════════════════════════
@@ -446,15 +571,17 @@ tbody tr:hover td{background:var(--panel2);}
     if (!ic) { ctx.fillStyle=C.faint; ctx.font='600 13px system-ui'; ctx.textAlign='center';
       ctx.fillText('No structure to plot.', W/2, H/2); _pf=null; return; }
 
-    let curve = [];
+    let curve = [], why = '';
     try {
       const legs = ic.legs.map(l => ({ action: l.action || 'SELL', type: l.type, strike: l.strike, premium: l.premium }));
       const r = await fetch('/api/pop/payoff', { method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ inst: activeInst, spot: ic.spot, legs }) });
-      curve = (await r.json()).curve || [];
-    } catch(_) {}
+      if (!r.ok) why = 'HTTP ' + r.status;
+      else curve = (await r.json()).curve || [];
+      if (r.ok && !curve.length) why = 'no curve (lot unknown for ' + activeInst + '?)';
+    } catch(e) { agCatch('pop.payoff', e); why = (e && e.message) || 'network error'; }
     if (!curve.length) { ctx.fillStyle=C.faint; ctx.font='600 13px system-ui'; ctx.textAlign='center';
-      ctx.fillText('Payoff unavailable.', W/2, H/2); _pf=null; return; }
+      ctx.fillText('Payoff unavailable — ' + why, W/2, H/2); _pf=null; $('pfSub').textContent = ''; return; }
 
     const k = classify(ic);
     const pad = { t:18, b:30, l:74, r:34 };
@@ -502,27 +629,55 @@ tbody tr:hover td{background:var(--panel2);}
       ctx.fillStyle=C.warn; ctx.font='700 10px ui-monospace,monospace'; ctx.textAlign='center';
       ctx.fillText('SPOT '+fmtN(Number(ic.spot).toFixed(0)), cx(ic.spot), H-pad.b+14); }
 
-    // ── the honest tails ──
-    // Without wings the loss does not stop at the edge of the sampled window. Draw an
-    // arrow leaving the plot on each uncovered side and say so, rather than letting the
-    // curve end flat and read as a floor.
-    if (!k.defined) {
-      ctx.strokeStyle = C.loss; ctx.fillStyle = C.loss; ctx.lineWidth = 2.5;
-      const arrow = (fromX, dir) => {
-        const yEnd = H - pad.b + 6, xEnd = fromX + dir*22;
-        ctx.beginPath(); ctx.moveTo(fromX, cy(minY)); ctx.lineTo(xEnd, yEnd); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(xEnd, yEnd); ctx.lineTo(xEnd - dir*7, yEnd - 7); ctx.lineTo(xEnd - dir*2, yEnd - 9); ctx.closePath(); ctx.fill();
-      };
-      arrow(cx(lo), -1); arrow(cx(hi), 1);
-      ctx.font = '700 10px system-ui'; ctx.textAlign = 'center';
-      ctx.fillText('loss continues ↓', W/2, H - 4);
+    // ── max-profit / max-loss guides (engine numbers; a guide outside the window is said, not moved) ──
+    const guide = (v, col, label) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([2,3]);
+      ctx.beginPath(); ctx.moveTo(pad.l, cy(v)); ctx.lineTo(W-pad.r, cy(v)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.font = '700 10px ui-monospace,monospace'; ctx.textAlign = 'right';
+      ctx.fillText(label, W - pad.r - 2, cy(v) + (v >= 0 ? 12 : -4));
+    };
+    if (has(ic.maxProfit) && Number(ic.maxProfit) <= maxY + 1 && Number(ic.maxProfit) >= minY)
+      guide(Number(ic.maxProfit), C.gain, 'MAX +₹' + fmtN(Number(ic.maxProfit).toFixed(0)));
+    const ml = maxLossCell(ic, k);
+    if (has(ml.value)) {
+      if (-ml.value >= minY - 1) guide(-ml.value, C.loss, 'MAX −₹' + fmtN(ml.value.toFixed(0)));
+      else { ctx.fillStyle = C.loss; ctx.font = '700 10px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText('max loss −₹' + fmtN(ml.value.toFixed(0)) + ' is below this window ↓', W - pad.r - 2, H - pad.b - 4); }
     }
 
-    $('pfSub').textContent = `₹${fmtN(lo.toFixed(0))}–₹${fmtN(hi.toFixed(0))} · at expiry`;
+    // ── the honest tails ──
+    // Without a wing the loss does not stop at the edge of the sampled window (±4% of spot). Draw an
+    // arrow leaving the plot on each UNCOVERED side — calls lose to the right, puts to the left — and say
+    // so, rather than letting the curve end flat and read as a floor. The y-axis is never clipped.
+    if (!k.defined) {
+      ctx.strokeStyle = C.loss; ctx.fillStyle = C.loss; ctx.lineWidth = 2.5;
+      const arrow = (fromX, fromY, dir) => {
+        const yEnd = H - pad.b + 6, xEnd = fromX + dir*22;
+        ctx.beginPath(); ctx.moveTo(fromX, fromY); ctx.lineTo(xEnd, yEnd); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xEnd, yEnd); ctx.lineTo(xEnd - dir*7, yEnd - 7); ctx.lineTo(xEnd - dir*2, yEnd - 9); ctx.closePath(); ctx.fill();
+      };
+      if (k.peOpen) arrow(cx(lo), cy(curve[0].pnl), -1);
+      if (k.ceOpen) arrow(cx(hi), cy(curve[curve.length-1].pnl), 1);
+      ctx.font = '700 10px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('no max loss — loss continues ' + (k.ceOpen && k.peOpen ? '↙ ↘' : k.ceOpen ? '↘' : '↙'), W/2, H - 4);
+    }
+
+    // expiry only: the API supplies no T+0 curve, and the page does not fake one
+    $('pfSub').textContent = `₹${fmtN(lo.toFixed(0))}–₹${fmtN(hi.toFixed(0))} · expiry only (no T+0 from the API)`;
     $('pfA11y').textContent = `${k.name}. Net credit ${has(ic.credit)?'₹'+ic.credit:'unknown'}. `
       + `Max profit ${has(ic.maxProfit)?'₹'+ic.maxProfit:'unknown'}. `
-      + `Max loss ${has(ic.maxLoss)?'₹'+ic.maxLoss:'UNBOUNDED — the engine reports no maximum loss'}. `
+      + `Max loss ${ml.unbounded ? 'UNBOUNDED — an uncovered short has no maximum loss' : has(ml.value) ? '₹'+ml.value : 'not sent by the engine'}. `
       + `Breakevens ${has(ic.lowerBreakeven)?ic.lowerBreakeven:'unknown'} to ${has(ic.upperBreakeven)?ic.upperBreakeven:'unknown'}.`;
+  }
+
+  /* the hover % is "of the premium collected" (the engine's maxProfit); with no maxProfit there is no % */
+  function pfPct(pnl, maxProfit) {
+    if (!has(pnl) || !has(maxProfit) || Number(maxProfit) <= 0) return null;
+    return Math.round(Number(pnl) / Number(maxProfit) * 100);
+  }
+  function pnlPct(pnl, maxProfit) {
+    const v = pfPct(pnl, maxProfit);
+    return v === null ? '' : `<div style="color:var(--muted)">${v >= 0 ? '+' : '−'}${Math.abs(v)}% of credit collected</div>`;
   }
 
   function pfHover(ev){
@@ -534,7 +689,8 @@ tbody tr:hover td{background:var(--panel2);}
     const idx = Math.max(0, Math.min(g.curve.length-1, Math.round(t*(g.curve.length-1))));
     const p = g.curve[idx];
     tip.innerHTML = `<div style="color:var(--muted)">${activeInst} @ ₹${fmtN(Number(p.spot).toFixed(0))}</div>`
-      + `<div style="font-weight:800;color:${p.pnl>=0?'var(--gain)':'var(--loss)'}">${p.pnl>=0?'+':'−'}₹${fmtN(Math.abs(p.pnl).toFixed(0))}</div>`;
+      + `<div style="font-weight:800;color:${p.pnl>=0?'var(--gain)':'var(--loss)'}">${p.pnl>=0?'+':'−'}₹${fmtN(Math.abs(p.pnl).toFixed(0))}</div>`
+      + pnlPct(p.pnl, curIC && curIC.maxProfit);
     tip.classList.add('show');
     const tw = tip.offsetWidth || 110;
     tip.style.left = Math.min(Math.max(x - tw/2, 4), g.W - tw - 4) + 'px';
@@ -544,13 +700,26 @@ tbody tr:hover td{background:var(--panel2);}
   /* ══════════════════════════════════════════════════════════════════════════
      PAPER ACTIONS — payloads unchanged
      ══════════════════════════════════════════════════════════════════════════ */
-  async function sellOne(c) {
-    const r = await fetch('/api/pop/sell', { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ inst: activeInst, side: c.side, strike: c.strike, type: c.type,
-                             premium: c.premium, lot: c.lot, pop: c.pop, paperOnly: true,
-                             source: 'pop-manual' }) });
-    const d = await r.json();
-    if (d.ok) loadBook(); else alert(d.reason || 'Sell blocked');
+  /* A SELL button carries the row index; the payload is the original one, field for field. The result is shown
+     on the button (sent / blocked) and in the read-out — no alert(), the server's reason is escaped by textContent. */
+  async function sellOne(i, btn) {
+    const c = typeof i === 'number' ? _rows[i] : i;
+    if (!c) { showMsg('That row is gone (the scan refreshed) — press SELL again.', 'warn'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '…'; }
+    let d = null;
+    try {
+      const r = await fetch('/api/pop/sell', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ inst: activeInst, side: c.side, strike: c.strike, type: c.type,
+                               premium: c.premium, lot: c.lot, pop: c.pop, paperOnly: true,
+                               source: 'pop-manual' }) });
+      d = await r.json().catch(e => { agCatch('pop.sell.json', e); return { ok:false, reason:'HTTP ' + r.status + ' — unreadable response' }; });
+    } catch(e) { agCatch('pop.sell', e); d = { ok:false, reason: (e && e.message) || 'network error' }; }
+    if (d.ok) { loadBook(); showMsg(`Paper SELL ${c.type} ${c.strike} recorded.`, 'ok'); }
+    else showMsg('Sell blocked: ' + (d.reason || 'no reason given'), 'err');
+    if (btn) {
+      btn.textContent = d.ok ? '✓ sent' : 'blocked'; btn.classList.add(d.ok ? 'sent' : 'blocked');
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'SELL'; btn.classList.remove('sent', 'blocked'); }, 1600);
+    }
   }
 
   async function openStructure({ auto = false, key = null } = {}) {
@@ -561,8 +730,8 @@ tbody tr:hover td{background:var(--panel2);}
       const ok = confirm(
         `${k.name} — UNDEFINED RISK\n\n` +
         `This is ${k.shorts} short leg(s) with ${k.longs} bought wing(s). There is no maximum loss:\n` +
-        `a gap past a short strike can lose far more than the ₹${fmtN(curIC.credit)} credit.\n\n` +
-        `This is a PAPER simulation. Proceed?`);
+        `a gap past a short strike can lose far more than the ${has(curIC.maxProfit) ? '₹' + fmtN(curIC.maxProfit) + ' collected' : 'credit'}.\n\n` +
+        `I understand this can lose more than the credit. This is a PAPER simulation. Proceed?`);
       if (!ok) return;
     }
     const btn = $('sellStructBtn'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'placing…';
@@ -570,11 +739,11 @@ tbody tr:hover td{background:var(--panel2);}
       const results = [];
       for (const leg of curIC.legs) {
         const r = await fetch('/api/pop/sell', { method:'POST', headers:{'Content-Type':'application/json'},
-          body: JSON.stringify({ inst: activeInst, side: (String(leg.action).toUpperCase()==='BUY'?'BUY_':'SELL_')+leg.type,
+          body: JSON.stringify({ inst: activeInst, side: (actOf(leg)==='BUY'?'BUY_':'SELL_')+leg.type,
                                  strike: leg.strike, type: leg.type, premium: leg.premium, lot: curIC.lot, pop: leg.pop,
                                  paperOnly: true, source: auto ? 'pop-auto' : 'pop-manual',
                                  auto: !!auto, autoKey: key }) });
-        const d = await r.json().catch(() => ({ ok:false, reason:'bad response' }));
+        const d = await r.json().catch(e => { agCatch('pop.structure.json', e); return { ok:false, reason:'HTTP ' + r.status + ' — bad response' }; });
         results.push(d);
       }
       loadBook();
@@ -585,8 +754,11 @@ tbody tr:hover td{background:var(--panel2);}
   }
 
   async function sellStructure() {
-    const r = await openStructure({ auto:false });
-    if (r && !r.ok) alert(r.reason || 'Sell blocked');
+    let r = null;
+    try { r = await openStructure({ auto:false }); }
+    catch(e) { agCatch('pop.structure', e); r = { ok:false, reason: (e && e.message) || 'network error' }; }
+    if (r && !r.ok) showMsg('Structure blocked: ' + (r.reason || 'no reason given'), 'err');
+    else if (r && r.ok) showMsg('Paper structure recorded (every leg).', 'ok');
   }
 
   async function maybeAutoPaperSell() {
@@ -608,7 +780,8 @@ tbody tr:hover td{background:var(--panel2);}
       } else {
         setAutoUi('BLOCKED');
       }
-    } catch(_) {
+    } catch(e) {
+      agCatch('pop.auto', e);
       setAutoUi('WAIT');
     } finally {
       autoBusy = false;
@@ -616,52 +789,95 @@ tbody tr:hover td{background:var(--panel2);}
     }
   }
 
+  /* "Scanning…" only when there is nothing to show yet (first load, or a new instrument). The 5 s refresh
+     used to wipe the table to "Scanning…" every time — the rows flickered and a SELL tap could miss. */
+  let scanFor = null;
+  function scanError(title, detail) {
+    $('scanBody').innerHTML = `<tr><td colspan="8"><div class="tok-error"><b>${esc(title)}</b>${esc(detail)}
+      <div><button class="btn retry" onclick="loadScan()">⟳ Retry</button></div></div></td></tr>`;
+  }
   async function loadScan() {
-    $('scanBody').innerHTML = '<tr><td colspan="8"><div class="tok-loading"><b>Scanning…</b></div></td></tr>';
+    const inst = activeInst;
+    if (scanFor !== inst) $('scanBody').innerHTML = '<tr><td colspan="8"><div class="tok-loading"><b>Scanning…</b>fetching candidate strikes</div></td></tr>';
     try {
       const r = await fetch(`/api/pop/scan?inst=${activeInst}&minPoP=60`, { cache:'no-store' });
-      scanData = await r.json();
-      if (scanData.error) {
-        $('scanBody').innerHTML = `<tr><td colspan="8"><div class="tok-error"><b>Scan failed</b>${scanData.error}</div></td></tr>`;
-        return;
-      }
+      const d = await r.json().catch(e => { agCatch('pop.scan.json', e); return { error: 'HTTP ' + r.status + ' — unreadable response' }; });
+      if (inst !== activeInst) return;            // the instrument changed while this was in flight
+      if (!r.ok && !d.error) d.error = 'HTTP ' + r.status;
+      if (d.error) { scanData = null; scanFor = null; scanError('Scan failed', d.error); return; }
+      scanData = d; scanFor = inst;
       $('tbSpot').textContent = has(scanData.spot) ? '₹'+fmtN(scanData.spot) : '—';
-      $('ctxIV').innerHTML   = has(scanData.atmIV) ? scanData.atmIV+'%' : '<span class="tok-badge tok-est">estimated</span>';
+      $('ctxIV').innerHTML   = has(scanData.atmIV) ? esc(scanData.atmIV)+'%' : '<span class="tok-badge tok-est">estimated</span>';
       $('ctxDTE').textContent = has(scanData.daysToExpiry) ? scanData.daysToExpiry+'d' : '—';
-      $('scanInfo').textContent = `${scanData.count} candidates · ${activeInst}`;
       renderScan();
       renderIC(scanData.ironCondor);
       maybeAutoPaperSell();
     } catch(e) {
-      $('scanBody').innerHTML = `<tr><td colspan="8"><div class="tok-error"><b>Could not reach the scanner</b>${e.message}</div></td></tr>`;
+      agCatch('pop.scan', e);
+      scanFor = null;
+      scanError('Could not reach the scanner', (e && e.message) || 'network error');
     }
   }
 
+  let _book = [];
+  /* lot on a book row: the server records where it came from. Anything but the registry is flagged. */
+  function lotSrcBadge(p) {
+    if (!p || !p.lotSource || p.lotSource === 'instrument-registry') return '';
+    return `<span class="tok-badge tok-unknown" title="lot/qty was ${esc(p.lotSource)}, not read from the instrument registry">lot: ${esc(p.lotSource)}</span>`;
+  }
   async function loadBook() {
     try {
-      const d = await (await fetch('/api/pop/status', { cache:'no-store' })).json();
+      const r = await fetch('/api/pop/status', { cache:'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json();
       $('tbMode').textContent = d.liveEnabled ? 'LIVE-CAP' : 'PAPER';
       const open = (d.book || []).filter(p => p.status === 'OPEN');
+      _book = open;
       $('bookCredit').textContent = open.length && has(d.totalCredit) ? `credit ₹${fmtN(d.totalCredit)} (gross)` : '';
+      // compact summary in the sticky strip — visible on a phone without reaching the book
+      $('ctxBook').textContent = open.length ? `${open.length} · ${has(d.totalCredit) ? '₹' + fmtN(d.totalCredit) + ' gross' : '—'}` : '0';
       const list = $('bookList');
       if (!open.length) { list.innerHTML = '<div class="tok-empty"><b>No positions yet</b>Sell a strike from the scanner to open a paper position.</div>'; return d; }
-      list.innerHTML = open.map(p => {
+      const nakedN = open.filter(p => String(p.side||'').startsWith('SELL')).length;
+      list.innerHTML = (nakedN ? `<div class="struct-banner undef" style="margin-bottom:var(--sp-2);padding:var(--sp-2)">⚠ <b>${nakedN} undefined-risk open position(s)</b> — an uncovered short has no maximum loss.</div>` : '')
+        + open.map(p => {
         const naked = String(p.side||'').startsWith('SELL');
+        const sideTxt = p.side==='SELL_CE'?'▼ SELL CE':p.side==='SELL_PE'?'▼ SELL PE':esc(p.side);
         return `<div class="book-item ${naked?'naked':''}">
           <span class="${p.type==='CE'?'side-ce':'side-pe'}" style="font-weight:700">
-            ${p.side==='SELL_CE'?'▼ SELL CE':p.side==='SELL_PE'?'▼ SELL PE':p.side} ${fmtN(p.strike)}
-            ${naked?'<span class="tok-badge tok-unknown" title="Uncovered short — loss is not capped">undefined risk</span>':''}</span>
-          <span style="color:var(--muted);font-family:var(--font-num)">@₹${p.premium} ×${p.lot}</span>
+            ${sideTxt} ${has(p.strike)?fmtN(p.strike):'—'} ${esc(p.inst || '')}
+            ${naked?'<span class="tok-badge tok-unknown" title="Uncovered short — loss is not capped">undefined risk</span>':''} ${lotSrcBadge(p)}</span>
+          <span style="color:var(--muted);font-family:var(--font-num)">@${has(p.premium)?'₹'+esc(p.premium):'—'} ×${has(p.lot)?esc(p.lot):'—'}</span>
           <span style="font-weight:700;color:var(--gain);font-family:var(--font-num)">${has(p.creditCollected)?'₹'+fmtN(p.creditCollected):DASH}</span>
-          <button class="sell-btn" style="padding:2px 10px" onclick="closePos(${p.id})" aria-label="Close paper position ${p.strike} ${p.type}">CLOSE</button>
+          <button class="sell-btn" style="padding:2px 10px" onclick="closePos(${Number(p.id)})" aria-label="Close paper position ${esc(p.strike)} ${esc(p.type)}">CLOSE</button>
         </div>`; }).join('');
       return d;
-    } catch(_) {}
+    } catch(e) {
+      agCatch('pop.book', e);
+      $('bookList').innerHTML = `<div class="tok-error"><b>Book unavailable</b>${esc((e && e.message) || 'network error')}</div>`;
+      $('ctxBook').textContent = '—';
+      return null;
+    }
   }
 
+  /* T109 math fix: CLOSE used to send exitPremium: 0, so the server booked (entry − 0) × qty — the WHOLE
+     credit as profit — for every manual close, whatever the option was trading at. The exit premium is
+     now asked for; blank cancels. The payload shape { id, exitPremium } is unchanged. */
   async function closePos(id) {
-    await fetch('/api/pop/close', { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ id, exitPremium: 0 }) });
+    const p = _book.find(x => Number(x.id) === Number(id));
+    const what = p ? `${p.side} ${p.strike} (entry ₹${p.premium} × ${p.lot})` : `#${id}`;
+    const raw = prompt(`Paper close ${what}.\n\nEnter the exit premium (₹ per unit) you would pay to buy it back.\n`
+      + `P&L is booked as (entry − exit) × qty, gross of charges. Blank cancels — ₹0 would book the whole credit as profit.`, '');
+    if (raw === null || String(raw).trim() === '') { showMsg('Close cancelled — no exit premium entered.', 'warn'); return; }
+    const x = Number(raw);
+    if (!Number.isFinite(x) || x < 0) { showMsg('Exit premium must be a number ≥ 0.', 'err'); return; }
+    try {
+      const r = await fetch('/api/pop/close', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ id, exitPremium: x }) });
+      const d = await r.json().catch(e => { agCatch('pop.close.json', e); return { ok:false, reason:'HTTP ' + r.status }; });
+      if (d.ok) showMsg(`Paper close at ₹${x}: P&L ${d.position && has(d.position.pnl) ? '₹' + fmtN(d.position.pnl) : '—'} (gross, charges not applied).`, 'ok');
+      else showMsg('Close failed: ' + (d.reason || 'no reason given'), 'err');
+    } catch(e) { agCatch('pop.close', e); showMsg('Close failed: ' + ((e && e.message) || 'network error'), 'err'); }
     loadBook();
   }
 
@@ -670,14 +886,16 @@ tbody tr:hover td{background:var(--panel2);}
     const cur = document.documentElement.getAttribute('data-theme');
     const next = cur === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('ag-theme', next); } catch(_){}
-    if (curIC) drawPayoff(curIC);
+    try { localStorage.setItem('ag-theme', next); } catch(e){ agCatch('pop.theme.save', e, 'storage blocked: theme not remembered'); }
   }
   (function(){ let t=null;
-    try { t = new URLSearchParams(location.search).get('theme'); } catch(_){}
-    if (t!=='light' && t!=='dark') { try { t = localStorage.getItem('ag-theme'); } catch(_){ t=null; } }
+    try { t = new URLSearchParams(location.search).get('theme'); } catch(e){ agCatch('pop.theme.url', e, 'no URLSearchParams: saved theme used'); }
+    if (t!=='light' && t!=='dark') { try { t = localStorage.getItem('ag-theme'); } catch(e){ agCatch('pop.theme.read', e, 'storage blocked: OS theme used'); t=null; } }
     if (t==='light'||t==='dark') document.documentElement.setAttribute('data-theme', t);
   })();
+  /* the canvas bakes its colours: redraw on ANY theme flip (the top-bar toggle in ui-kit.js too, not only ours) */
+  if (window.MutationObserver) new MutationObserver(() => { if (curIC) drawPayoff(curIC); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   $('payoffChart').addEventListener('mousemove', pfHover);
   $('payoffChart').addEventListener('touchmove', pfHover, {passive:true});

@@ -16,6 +16,9 @@
  *    headings scrolled away with them, so the number you were reading had no label
  *    above it. /js/fit.js bounds the data region instead. All 22 now scroll zero
  *    pixels in either direction.
+ *    SUPERSEDED 2026-10-12 by the owner: "no scrollbars inside the design, show the
+ *    page at full length". The page scrolls now and NOTHING scrolls inside it; the
+ *    ratchet below was inverted to "no inner scroll region" (docs/233, end).
  *
  * RATCHET, not a snapshot: the counts here may only improve.
  */
@@ -80,22 +83,110 @@ const APP = pages.filter(f => f !== 'login.html');
     `no page duplicates the rail's list${offenders.length ? ': ' + offenders.join(', ') : ''}`);
 }
 
-// ── the fit contract ──────────────────────────────────────────────────────────
+// ── OWNER RULE 2026-10-12: full-page scroll, no inner scroll region ──────────
+/*
+ * "design ma scroll bar nai joie, normal full pages show thavu joie, to sarkhu read kari shakay"
+ * (owner, 2026-10-12, docs/233 "Owner rule 2026-10-12: full-page scroll"). This INVERTS the
+ * old ratchet: the page itself scrolls; nothing inside the page scrolls up/down.
+ * MEASURED in headless Edge (1366x768 and 390x844, dark + light, all live pages): elements
+ * that really scroll inside (scrollHeight > clientHeight+2, overflow-y auto/scroll, visible)
+ * went 62/64 (1366 dark/light) and 91/93 (390) → 0 (reports/ui/2026-10-12/fullscroll.json).
+ * The static checks below are what keep it at 0.
+ */
 {
   const fit = fs.readFileSync(path.join(PUB, 'js', 'fit.js'), 'utf8');
+  const code = fit.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-  // @test:failure — the two bugs that made an earlier version wrong
-  ok(!/maxHeight\s*=\s*['"]none['"]/.test(fit),
-    'the cap is never cleared to take a reading — doing so resized the body, woke the observer, and left the region unbounded');
-  ok(/position\s*===\s*['"]static['"]/.test(fit),
-    'the region is made a containing block — a static scroll container does not clip absolutely positioned descendants, which left greeks.html scrolling 727px for sr-only captions');
-  ok(/if \(next === had\) return;/.test(fit),
-    'an unchanged height writes no style, so the observer settles instead of looping');
+  // @test:failure — fit.js no longer crops anything
+  ok(/OWNER RULE 2026-10-12/.test(fit) && /mode: 'full-page'/.test(fit), 'fit.js documents the owner rule and runs in full-page mode');
+  ok(!/\.maxHeight\s*=/.test(code) && !/overflowY\s*=\s*['"](auto|scroll)['"]/.test(code) && !/setProperty\(\s*['"]max-height/.test(code),
+    'fit.js writes no height cap and no inner overflow — a [data-fit] region is never cropped any more');
+  ok(/removeProperty\('max-height'\)/.test(code) && /removeProperty\('overflow-y'\)/.test(code),
+    'release() clears any cap an older copy of the script left inline');
+  ok(/:where\(\[data-fit\]\)\{position:relative\}/.test(code),
+    'the region stays a containing block — a static sideways box does not clip absolutely positioned descendants (greeks.html sr-only captions zoomed a 390 px phone out to 469-565 px)');
+  ok(/@media \(max-width:600px\)\{[^']*\[data-fit\],\[data-fit-phone\]\{overflow-x:auto;overflow-y:hidden/.test(code),
+    'phone: a region scrolls SIDEWAYS only (a wide table stays reachable without widening the page); never up/down');
+  ok(/translateY\(/.test(code) && /--workspace-offset/.test(code) && /agfit-hbar/.test(code),
+    'a table in a sideways box keeps its header under the fixed top bar (transform) and gets one sideways bar at the window foot');
+  ok(/inOverlay\(w\)/.test(code) && /w\.scrollHeight > w\.clientHeight \+ 2/.test(code),
+    'tables inside fixed overlays (drawer, modal) and boxes that scroll up/down are left alone');
 
   // @test:memory-leak / @test:performance — bounded work per frame
   ok(/requestAnimationFrame/.test(fit) && /pending/.test(fit),
-    'recomputes are coalesced to one per frame');
+    'header moves are coalesced to one per frame');
+  ok(/setTimeout\(function \(\) \{ try \{ scan\(\); \}/.test(code) && /scanPending/.test(code), 'table re-scans are debounced (250 ms), not run on every DOM change');
   ok(!/setInterval/.test(fit), 'no polling timer is left running on every page');
+  ok(!/catch\s*\(\s*\w*\s*\)\s*\{\s*\}/.test(code), 'no silent catch in fit.js (agCatch)');
+
+  // @test:regression — no live page brings an inner vertical scroll region back
+  const liveP = APP.filter(f => !/<html[^>]*data-retired/.test(read(f).slice(0, 2000)));
+  const styles = s => [...s.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = css => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim().replace(/\s+/g, ' '), body: m[2], at: m.index }));
+  /* Overlays may scroll inside themselves (owner order 2026-10-12): each is named with why. */
+  const OVERLAY_OK = {
+    'ami-heatmap.html': ['.ami-card2'],        // the AMI detail modal card (position:fixed .ami-modal)
+    'dashboard.html': ['.stkscroll'],          // the high/low record modal (#recModal); in a pane it is overridden to max-height:none !important
+    'news-diagram.html': ['.bzside'],          // a small floating buzz legend inside the fixed-size D1 drawing
+    'stock.html': ['.ac'],                     // the search autocomplete dropdown
+  };
+  const capped = [];
+  for (const f of liveP) {
+    for (const r of rules(styles(read(f)))) {
+      if (!/max-height\s*:\s*(?!none)[^;]+/.test(r.body) || !/overflow(-y)?\s*:\s*(auto|scroll)/.test(r.body)) continue;
+      if ((OVERLAY_OK[f] || []).some(s => r.sel === s || r.sel.endsWith(' ' + s))) continue;
+      capped.push(`${f} ${r.sel}`);
+    }
+    for (const m of read(f).matchAll(/style="([^"]*max-height[^"]*)"/g))
+      if (!(f === 'dashboard.html' && /stkscroll/.test(read(f).slice(Math.max(0, m.index - 40), m.index)))) capped.push(`${f} inline ${m[1]}`);
+  }
+  ok(capped.length === 0, `no live page caps a box and scrolls it inside (max-height + overflow auto/scroll), overlays excepted${capped.length ? ': ' + capped.join(' · ') : ''}`);
+
+  /* A one-screen shell (height:100vh / calc(100vh …)) must be undone by a LATER height:auto for the same
+     selector, unless it is a drawing sized to the window (not a scroll box). */
+  const DRAWN_OK = {
+    'chart-any.html': ['#chart', 'body.wf-flow #chart'],   // the price chart canvas
+    'freechart.html': ['iframe'],                         // a third-party chart embed
+    'system-map.html': ['body'],                          // the system diagram, scaled to the window; measured: nothing scrolls, nothing cut
+  };
+  const shells = [];
+  for (const f of liveP) {
+    const rs = rules(styles(read(f)));
+    rs.forEach((r, i) => {
+      if (!/(^|[;\s])height\s*:\s*(calc\(\s*)?100d?vh/.test(r.body) || /position\s*:\s*fixed/.test(r.body)) return;
+      if ((DRAWN_OK[f] || []).includes(r.sel)) return;
+      const undone = rs.slice(i + 1).some(q => q.sel.split(',').map(x => x.trim()).includes(r.sel) && /(^|[;\s])height\s*:\s*auto/.test(q.body));
+      if (!undone) shells.push(`${f} ${r.sel}`);
+    });
+  }
+  ok(shells.length === 0, `no live page is pinned to one screen (a 100vh shell is undone by a later height:auto)${shells.length ? ': ' + shells.join(' · ') : ''}`);
+
+  const rootHidden = [];
+  for (const f of liveP) {
+    const rs = rules(styles(read(f)));
+    rs.forEach((r, i) => {
+      if (!/^(html|body)(\s*,\s*(html|body))?$/.test(r.sel) || !/overflow(-y)?\s*:\s*hidden/.test(r.body)) return;
+      if ((DRAWN_OK[f] || []).includes(r.sel)) return;
+      const undone = rs.slice(i + 1).some(q => q.sel.split(',').map(x => x.trim()).some(x => r.sel.split(',').map(y => y.trim()).includes(x)) && /overflow\s*:\s*visible/.test(q.body));
+      if (!undone) rootHidden.push(`${f} ${r.sel}`);
+    });
+  }
+  ok(rootHidden.length === 0, `no live page hides the page's own overflow (html/body overflow:hidden), unless undone later${rootHidden.length ? ': ' + rootHidden.join(' · ') : ''}`);
+
+  // the big virtual table follows the WINDOW scroll (owner order: no inner scrollbar even at ~3,000 rows)
+  const ut = fs.readFileSync(path.join(PUB, 'js', 'ui-table.js'), 'utf8');
+  ok(/document\.addEventListener\('scroll'/.test(ut) && /var top = 0, bottom = window\.innerHeight/.test(ut),
+    'ui-table.js virtual rows are drawn from the window\'s visible band, so opt-watch.html needs no inner scroll box');
+  ok(/this\.sc === window \|\| document\.contains\(this\.sc\)/.test(ut),
+    'scroller() survives window as the scroller — document.contains(window) threw on alerts + writing-board once their boxes stopped scrolling');
+
+  // the measured record, if present, may only improve
+  const rep = path.join(__dirname, '..', 'reports', 'ui', '2026-10-12', 'fullscroll.json');
+  if (fs.existsSync(rep)) {
+    const t = JSON.parse(fs.readFileSync(rep, 'utf8')).totals.after;
+    const inner = Object.values(t).reduce((a, v) => a + v.inner, 0);
+    ok(inner === 0, `recorded after the change: ${inner} inner scroll regions across ${Object.keys(t).length} viewport/theme runs`);
+  }
 
   // @test:integration — exactly one region per page, or none.
   // Counted as an attribute inside a tag, not as text: dashboard.html mentions
@@ -120,8 +211,8 @@ const APP = pages.filter(f => f !== 'login.html');
 // ── @test:rollback — removing fit.js leaves the pages readable ────────────────
 {
   const fit = fs.readFileSync(path.join(PUB, 'js', 'fit.js'), 'utf8');
-  ok(/if \(!region\(\)\) return;/.test(fit),
-    'a page without a marked region is untouched, so the script is safe to drop anywhere');
+  ok(/if \(window\.__agFit\) return;/.test(fit) && /if \(!t\.tHead \|\| !t\.tHead\.rows\.length\) continue;/.test(fit),
+    'the script runs once and only touches tables with a header, so it is safe to drop anywhere (or remove: the pages then simply lose the sticky header in sideways boxes)');
   const styled = [];
   for (const f of pages) {
     // The cap must come from the script, not from CSS: with the script removed a
@@ -460,32 +551,15 @@ const APP = pages.filter(f => f !== 'login.html');
   const noVp = live.filter(f => !/<meta[^>]+name="viewport"[^>]+width=device-width/.test(read(f)));
   ok(noVp.length === 0, `every live page (${live.length}) has a device-width viewport meta${noVp.length ? ': ' + noVp.join(', ') : ''}`);
 
-  // A page with no fit region scrolls on a phone. These may only leave the list:
-  //   login.html     — one small form, pre-auth, no rail
-  //   ami-heatmap, market-data, option-watchlist, signal-heatmap — their own 100dvh
-  //                    app shells with inner scroll, measured 0 px at 390 and at 1366
-  //   dashboard.html — the owner chose page scroll (2026-09-21 "NO SCROLL INSIDE A PANEL")
-  const NO_REGION_OK = ['login.html', 'ami-heatmap.html', 'market-data.html', 'option-watchlist.html', 'signal-heatmap.html', 'dashboard.html'];
+  /* 2026-10-12: the old T31 assertions here required every live page to mark a fit region and fit.js to
+     BOUND it on a phone (height cap, climb, 160 px trim). The owner's full-page rule removed all of that —
+     see the "OWNER RULE 2026-10-12" block above. What survives from T31 is the sideways-only box on a
+     phone, and the markers themselves, which stay harmless: */
   const region = s => /<[a-z][^>]*\sdata-fit(?=[\s>=])/i.test(s) || /<[a-z][^>]*\sdata-fit-phone(?=[\s>=])/i.test(s);
-  const bare = live.filter(f => !region(read(f)) && !NO_REGION_OK.includes(f));
-  ok(bare.length === 0, `every live page marks a fit region (data-fit, or data-fit-phone for phone only)${bare.length ? ': ' + bare.join(', ') : ''}`);
   const unwired = live.filter(f => region(read(f)) && !/js\/fit\.js/.test(read(f)));
-  ok(unwired.length === 0, `and loads fit.js${unwired.length ? ' — missing: ' + unwired.join(', ') : ''}`);
+  ok(unwired.length === 0, `a page that marks a region loads fit.js (its phone sideways box comes from there)${unwired.length ? ' — missing: ' + unwired.join(', ') : ''}`);
   const phoneMarks = live.filter(f => (read(f).match(/<[a-z][^>]*\sdata-fit-phone(?=[\s>=])/gi) || []).length > 1);
   ok(phoneMarks.length === 0, 'no page marks more than one phone region');
-
-  const fit = fs.readFileSync(path.join(PUB, 'js', 'fit.js'), 'utf8');
-  ok(/matchMedia\(PHONE\)/.test(fit) && /var PHONE = '\(max-width:600px\)'/.test(fit),
-    'fit.js has a phone path gated on (max-width:600px) — a desktop takes the old path');
-  ok(/narrow\(\) \? document\.querySelector\('\[data-fit-phone\]'\)/.test(fit),
-    'data-fit-phone is honoured on a phone only');
-  ok(/documentElement\.clientHeight/.test(fit),
-    'the phone height is the root client box — innerHeight grows with wide content in a phone viewport (buylow 844 → 1085)');
-  ok(/overflowX = phone \? 'auto' : 'hidden'/.test(fit),
-    'on a phone the bounded box scrolls sideways instead of clipping a wide table');
-  ok(/trim \+ excess <= 160/.test(fit), 'the phone self-correction is bounded (160 px), so it cannot squeeze a region to nothing');
-  ok(/ro\.observe\(document\.documentElement\)/.test(fit),
-    'a body padding added later (ticker) re-runs the fit — freechart scrolled 32 px without it');
 
   const css = fs.readFileSync(path.join(PUB, 'css', 'app.css'), 'utf8');
   const phone = (css.split('PHONE PASS (T31')[1] || '');
@@ -501,8 +575,10 @@ const APP = pages.filter(f => f !== 'login.html');
   const rep = path.join(__dirname, '..', 'reports', 'ui', '2026-10-11', 't31-phone.json');
   if (fs.existsSync(rep)) {
     const t = JSON.parse(fs.readFileSync(rep, 'utf8')).totals.after.w390;
-    ok(t.scrolling <= 2 && t.overflowPages === 0 && t.cutPages === 0 && t.smallPages <= 6,
-      `recorded at 390 px: ${t.scrolling} scrolling, ${t.overflowPages} overflowing, ${t.cutPages} cutting text, ${t.smallPages} with small taps`);
+    /* "scrolling" (pages that scroll) is no longer a defect since 2026-10-12 (owner: the page should scroll),
+       so it is not asserted; sideways overflow, cut text and small taps still are. */
+    ok(t.overflowPages === 0 && t.cutPages === 0 && t.smallPages <= 6,
+      `recorded at 390 px (2026-10-11): ${t.overflowPages} overflowing, ${t.cutPages} cutting text, ${t.smallPages} with small taps`);
   }
 }
 
