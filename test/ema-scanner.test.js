@@ -403,7 +403,9 @@ console.log('\nrollback');
        file risk-module.js reads) — read only, never registers */
     'paper-books.js': 1,
     /* S2 (2026-10-12): latency/WS-health panel helpers read /api/ema-scanner health.ws — read only, never registers */
-    [path.join('public', 'js', 'ema-latency.js')]: 2, [path.join('test', 'ui-ema-latency.test.js')]: 4 };
+    [path.join('public', 'js', 'ema-latency.js')]: 2, [path.join('test', 'ui-ema-latency.test.js')]: 4,
+    /* S2 T57 (2026-10-12): the paper-books page test names the scanner's paper-book source — read only */
+    [path.join('test', 'ui-paper-books.test.js')]: 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
