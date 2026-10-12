@@ -285,3 +285,50 @@ try { require('./highlow.mount.js').mount(app); console.log('[highlow] mounted �
 
 Follow-up (not done): live OI levels for today from the bot's writing-flow snaps (`data/writing-flow/<day>.jsonl`)
 and a bhav-equity refresh job, so today's stock zones are not mostly withheld.
+
+## §T131 — daily NSE bhavcopy job (S1, 2026-10-13 01:0x)
+
+**Problem.** The stock daily levels (PDH/PDL/PWH/PWL/CPR) read `bt-data/bhav-equity/eq-YYYYMMDD.csv.gz`; that store
+(and `bt-data/bhav-stocks`) ended 2026-10-07 because `bt-bhav-equity.js` / `bt-bhav-stocks.js` were manual tools. So
+`/api/highlow/zones?symbol=RELIANCE&day=2026-10-12` answered "last held 2026-10-07" for every daily level. The F&O
+index-option stores were older still: `bt-data/bhav-multi` (idx-) ended 2026-09-24 and `bt-data/bhav` (nifty-) 2026-09-01.
+
+**Done.** `tools/bhav-daily.js` — one command that catches up all four stores from NSE's free public archive:
+
+| store | downloader (unchanged) | files |
+|---|---|---|
+| eq | bt-bhav-equity.js | bt-data/bhav-equity/eq-YYYYMMDD.csv.gz (CM bhav + MTO delivery + stock-future OI) |
+| stk | bt-bhav-stocks.js | bt-data/bhav-stocks/stk-YYYYMMDD.csv.gz (stock options, OI / chg OI / volume) |
+| idx | bt-bhav-history.js (BHAV_OUTDIR=bhav-multi, 4 indices) | bt-data/bhav-multi/idx-YYYYMMDD.csv |
+| nifty | bt-bhav-history.js (default) | bt-data/bhav/nifty-YYYYMMDD.csv |
+
+- **Holiday-aware:** trading days come from `market-calendar.js` (config/market-holidays.json). Weekends and listed
+  holidays are reported `HOLIDAY` and never requested; one child run per missing trading day.
+- **Idempotent:** a day whose file exists is never fetched again; running twice is harmless. A hole inside the last 30
+  calendar days is retried on every run (not skipped once a later day lands).
+- **Polite:** `BHAV_PAUSE_MS=1100` for every child (≥ 1 request/s) + 1.1 s between children; no login, no key.
+- **Manifests merged:** the downloaders overwrite their manifest with the one-day run; the job restores the long one
+  (range end = last file held, original tally kept, newest run under `lastDailyRun`).
+- **Every gap has a reason** in `bt-data/bhav-daily-status.json` + one line per run in `bt-data/logs/bhav-daily.jsonl`:
+  `HOLIDAY` (named), `NOT_YET_PUBLISHED` (today; NSE posts in the evening), `MISSING` (a past trading day the archive
+  did not serve → exit code 1, the slot reports it).
+
+**Schedule (no new Task Scheduler entry).** S1's 16:00 Mon–Fri slot (TEAM-PROTOCOL §4) runs:
+
+```
+node tools/bhav-daily.js
+```
+
+At 16:00 today's files are normally not yet published → `NOT_YET_PUBLISHED` (exit 0); the next run fills them. The 21:00
+report slot may run the same command so the evening file lands the same day. `--dry` lists what is missing (0 requests);
+`--to YYYY-MM-DD` caps the target.
+
+**Catch-up run 2026-10-13 00:5x (Measured):** eq + stk 2026-10-08/09/12 added (213 F&O stocks/day; 13,447 stock-option
+rows on 10-12); idx 11 days (09-25 … 10-12); nifty 27 days (09-02 … 10-12); 0 MISSING; ~50 archive requests. A second
+run for 10-13 at 00:5x → 4 × `NOT_YET_PUBLISHED`, exit 0. `/api/highlow/zones?symbol=RELIANCE&day=2026-10-13` now reads
+"bhav-equity 20260703..20261012, previousSession 2026-10-12" (PDH/PDL/CPR no longer withheld).
+
+**Not done (needs a decision, not a download):** `CE_WALL` / `PE_WALL` / `MAX_CW` / `MAX_PW` still come only from the
+Dhan rolling-option cache (`bt-data/phase4/cache/ro`, backtest window). Using the previous session's EOD OI from the
+F&O bhav (`stk-*.csv.gz` has per-strike OI) would change what the backtested zone means (§3 measured intraday OI), so it
+is a spec change for the owner / a new task, not part of this catch-up. Tests: test/bhav-daily.test.js (24).

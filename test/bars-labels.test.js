@@ -70,7 +70,9 @@ console.log('\n§3 modules');
   ok((src('writing-flow.js').match(/bars: 'sampled'/g) || []).length === 2, 'writing-flow: chart + board → sampled');
   ok(/bars: 'sampled'/.test(src('stock-hl.js')) && /view\(\) \{ return \{ ok: true, bars: 'sampled'/.test(src('blast-watch.js')), 'stock-hl and blast-watch → sampled');
   const m = src('alerts-engine.mount.js');
-  ok((m.match(/bars: 'sampled'/g) || []).length === 3, 'alerts-engine prob table + scorecard (both shapes) → sampled');
+  /* T132: the scorecard label now comes from the saved file (official / ws-trades), else 'sampled' — both shapes use it */
+  ok((m.match(/bars: 'sampled'/g) || []).length === 1, 'alerts-engine prob table → sampled');
+  ok(/const bars = j\.bars === 'official' \|\| j\.bars === 'ws-trades' \? j\.bars : 'sampled';/.test(m) && (m.match(/\{ \.\.\.j, bars \}|\{ \.\.\.rest, bars, rowsOmitted/g) || []).length === 2, 'alerts-engine scorecard (both shapes) → the file\'s bars (official / ws-trades), else sampled');
   const e = src('ema-cross.js');
   ok(/const barsOf = \(bar\) => \(bar && bar\.src === 'ws' \? 'ws-trades' : bar && bar\.exact \? 'official' : 'sampled'\);/.test(e), "ema-cross barsOf: ws → ws-trades, exact non-ws → official, else sampled");
   ok((e.match(/bars: barsOf\(bar\)/g) || []).length === 2 && /candleBars: 'sampled'/.test(e), 'ema-cross: raw + stock alerts carry .bars; the page candles say sampled');

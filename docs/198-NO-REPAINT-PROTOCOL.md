@@ -326,3 +326,57 @@ test/ema-scanner-live.test.js ("restart … nothing duplicated", 178).
 keyClash 0, updateMismatch 0, orphans 0, repaint 0 of 2162 (fired 54). C4 for scanner cards: FAIL → **PASS**. The other
 Phase 2 FAILs (C1/C2/C3, ema-cross repaint) are unchanged. Tests: test/card-ledger-t80.test.js (11, 3 measured on the
 real ledger, skipped when absent). Backups: backups/T80_2026-10-12/.
+
+## §64 — T132: the alert scorecard and the 2X/5X census re-run on OFFICIAL 1-min bars (S1, 2026-10-13 01:4x)
+
+**Why.** Both measurements priced every option on SAMPLED minutes (index: data/opt-candles = REST chain polls; stock:
+data/blast-watch/min = one LTP a minute). Phase 2 (10-12) found sampled index-option OHLC equal to the official 1-min
+bar on only 0-0.6 % of minutes, so +40 % / SL / 2X hits could be wrong (T78 rule: official 1-min for any measurement).
+
+**How (method unchanged, only the bars swapped).** `tools/official-option-bars.js` fetched Dhan official 1-min candles
+(POST /v2/charts/intraday via the governed dhan-history module, chart gap 1.6 s, no Upstox/5paisa fallback, token held
+once, never minted) for, in priority order: (1) every sampled contract whose best move reached >= 1.5X (1,099), (2) every
+P1/P2 alert's own contract (537), (3) the random-side mirror contracts (532, cut by the budget in a seeded random
+order). One call covers 10-09 and 10-12 (one 5-day window). Stored as bt-data/official-opt-1min/<day>.json.gz.
+`alert-scorecard.js --bars official` and `tools/capture-census.js <day> --bars official` keep the SAME contract
+universe, ATM pick, mirror strike, costs, seeded random side (B0/p95/pct), random-time recall, flat-print rule (index)
+and ">= 1 lot traded in the minute" rule (stock; now the minute's own volume). A contract without official bars is
+UNMEASURED with the reason, never priced on sampled bars. Outputs carry `bars:'official'`:
+data/alerts-engine/scorecard-official.json, data/capture-census/official/<day>.json; the sampled files are unchanged.
+`tools/official-compare.js` writes the side-by-side (reports/official-compare-2026-10-13.json) with Wilson 95 % intervals.
+
+**Dhan calls: 1,933** (3 trial + 1,930), 0 failures, 0 rate refusals, 915,077 bars, finished 01:42 IST.
+
+**Coverage (Measured).** Index contracts 537 / 1,175 (45.7 %), stock 1,905 / 5,988 (31.8 %) of the sampled universe;
+every alerted own contract (scorecard premium measured 2,096 vs 2,092 sampled); mirrors ~56 % -> paired n 1,038 vs
+1,238 (stock 689 / 887). Every sampled 2X contract (251/251) has official bars. 16 contracts: Dhan returned no bar.
+Sanity: same contract/expiry — sampled prices sit inside the official bar range on 99.7 % (index) / 98 % (stock) of
+minutes; median close difference 0.6 % (index) / 0 % (stock).
+
+**Results (10-09 + 10-12).**
+
+| | sampled | official |
+|---|---|---|
+| Scorecard PF after costs, all P1/P2 | 0.53 | 0.54 |
+| — INDEX / STOCK | 0.62 / 0.48 | 0.59 / 0.52 |
+| Paired PF vs random B0 / p95 (all) | 0.72 vs 0.41 / 0.45 | 0.77 vs 0.43 / 0.48 |
+| Beats random (PF > p95) | yes | yes |
+| 2X / SL / +40 % (own leg) | 2.4 / 15.2 / 11.1 % | 2.6 / 15.9 / 11.8 % |
+| Census 2X moves / 5X moves | 251 / 0 | 294 / 3 (lower bound) |
+| Early recall all (random ~12 %) | 28.7 % | 31.0 % |
+| — INDEX (random ~10 % / ~7 %) | 71.1 % | 73.6 % |
+| — STOCK (random ~14 %) | 5.0 % | 5.4 % (below random) |
+
+Verdicts unchanged: the alerts lose money after costs on both bar types; the side choice beats a random side; index
+"early" recall comes from 2-3 morning squeeze alerts (4 of 7 clusters); stock recall is below random. 245 of 251 sampled
+2X moves are confirmed on official bars; 49 more appear only on official bars (sampled minutes missed the wick); one
+sampled 4.19X (BANKNIFTY 63500 CE 10-12) never traded above 1.45X. The census moved > 10 % (2X moves +17 %, 5X 0 -> 3).
+Lower bound: of 978 fetched contracts whose sampled best was < 1.5X, 3 reached official 2X (0.3 %, Wilson 0.1-0.9 %) ->
+~14 more 2X moves may sit in the ~4,700 unfetched contract-days (Estimated; that probe is not a random sample).
+
+**Not done / next.** 10-13 (today) after 15:45: `node tools/official-option-bars.js --days 2026-10-13 --fetch --max 400`
+(T132's 400 calls/day; partial coverage stated) then the two `--bars official` builds and official-compare. The two API
+routes (`/api/alerts-engine/scorecard?bars=official`, `/api/alerts-engine/capture?bars=official&day=`) are in
+alerts-engine.mount.js and go live at S1's next restart. Reports (Gujarati): reports/alert-scorecard-official-2026-10-13.md,
+reports/capture-census-official-2026-10-13.md. Tests: alert-scorecard 59 (+11), capture-census 62 (+6),
+official-option-bars 11 (new), bars-labels 26 (scorecard label now read from the file). Backups: backups/T132_2026-10-13/.

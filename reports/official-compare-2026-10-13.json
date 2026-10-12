@@ -1,0 +1,2951 @@
+{
+ "builtAt": "2026-10-12T20:15:06.723Z",
+ "tool": "tools/official-compare.js (T132)",
+ "brokerCalls": 0,
+ "days": [
+  "2026-10-09",
+  "2026-10-12"
+ ],
+ "scorecard": {
+  "sampled": {
+   "ok": true,
+   "file": "data/alerts-engine/scorecard.json",
+   "builtAt": "2026-10-12T19:29:13.544Z",
+   "bars": "sampled",
+   "spotSource": "sampled",
+   "coverage": null,
+   "days": {
+    "2026-10-09": {
+     "all": {
+      "entryAlerts": 1290,
+      "measuredPremium": 933,
+      "measuredUnderlying": 285,
+      "unmeasured": 72,
+      "trades": 740,
+      "netRs": -1940839,
+      "pf": 0.23,
+      "paired": 447,
+      "random": {
+       "pairedPF": 0.29,
+       "b0": 0.21,
+       "p95": 0.26,
+       "pct": 99.8,
+       "beats": true
+      },
+      "pct40": {
+       "k": 68,
+       "n": 933,
+       "pct": 7.3,
+       "lo": 5.8,
+       "hi": 9.1
+      },
+      "pctSL": {
+       "k": 162,
+       "n": 933,
+       "pct": 17.4,
+       "lo": 15.1,
+       "hi": 19.9
+      },
+      "pct2x": {
+       "k": 1,
+       "n": 933,
+       "pct": 0.1,
+       "lo": 0,
+       "hi": 0.6
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 933,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.4
+      },
+      "underlying": {
+       "n": 285,
+       "signed": 259,
+       "pf": 1.08,
+       "random": {
+        "b0": 1,
+        "p95": 1.39,
+        "pct": 66.2,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 447,
+       "beatsRandom": true,
+       "pf": 0.29,
+       "b0": 0.21,
+       "p95": 0.26,
+       "pct": 99.8
+      }
+     },
+     "INDEX": {
+      "entryAlerts": 279,
+      "measuredPremium": 185,
+      "measuredUnderlying": 81,
+      "unmeasured": 13,
+      "trades": 172,
+      "netRs": -838048,
+      "pf": 0.12,
+      "paired": 142,
+      "random": {
+       "pairedPF": 0.16,
+       "b0": 0.1,
+       "p95": 0.13,
+       "pct": 99.8,
+       "beats": true
+      },
+      "pct40": {
+       "k": 18,
+       "n": 185,
+       "pct": 9.7,
+       "lo": 6.2,
+       "hi": 14.9
+      },
+      "pctSL": {
+       "k": 49,
+       "n": 185,
+       "pct": 26.5,
+       "lo": 20.7,
+       "hi": 33.3
+      },
+      "pct2x": {
+       "k": 1,
+       "n": 185,
+       "pct": 0.5,
+       "lo": 0.1,
+       "hi": 3
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 185,
+       "pct": 0,
+       "lo": 0,
+       "hi": 2
+      },
+      "underlying": {
+       "n": 81,
+       "signed": 62,
+       "pf": 0.53,
+       "random": {
+        "b0": 1,
+        "p95": 1.81,
+        "pct": 3.1,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 142,
+       "beatsRandom": true,
+       "pf": 0.16,
+       "b0": 0.1,
+       "p95": 0.13,
+       "pct": 99.8
+      }
+     },
+     "STOCK": {
+      "entryAlerts": 1011,
+      "measuredPremium": 748,
+      "measuredUnderlying": 204,
+      "unmeasured": 59,
+      "trades": 568,
+      "netRs": -1102791,
+      "pf": 0.29,
+      "paired": 305,
+      "random": {
+       "pairedPF": 0.43,
+       "b0": 0.33,
+       "p95": 0.42,
+       "pct": 95.3,
+       "beats": true
+      },
+      "pct40": {
+       "k": 50,
+       "n": 748,
+       "pct": 6.7,
+       "lo": 5.1,
+       "hi": 8.7
+      },
+      "pctSL": {
+       "k": 113,
+       "n": 748,
+       "pct": 15.1,
+       "lo": 12.7,
+       "hi": 17.9
+      },
+      "pct2x": {
+       "k": 0,
+       "n": 748,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.5
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 748,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.5
+      },
+      "underlying": {
+       "n": 204,
+       "signed": 197,
+       "pf": 1.14,
+       "random": {
+        "b0": 0.99,
+        "p95": 1.43,
+        "pct": 72.2,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 305,
+       "beatsRandom": true,
+       "pf": 0.43,
+       "b0": 0.33,
+       "p95": 0.42,
+       "pct": 95.3
+      }
+     },
+     "milestone": {
+      "entryAlerts": 715,
+      "measuredPremium": 706,
+      "measuredUnderlying": 0,
+      "unmeasured": 9,
+      "trades": 545,
+      "netRs": -1043926,
+      "pf": 0.32,
+      "paired": 309,
+      "random": {
+       "pairedPF": 0.43,
+       "b0": 0.32,
+       "p95": 0.4,
+       "pct": 98.8,
+       "beats": true
+      },
+      "pct40": {
+       "k": 61,
+       "n": 706,
+       "pct": 8.6,
+       "lo": 6.8,
+       "hi": 10.9
+      },
+      "pctSL": {
+       "k": 107,
+       "n": 706,
+       "pct": 15.2,
+       "lo": 12.7,
+       "hi": 18
+      },
+      "pct2x": {
+       "k": 0,
+       "n": 706,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.5
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 706,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.5
+      },
+      "underlying": null,
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 309,
+       "beatsRandom": true,
+       "pf": 0.43,
+       "b0": 0.32,
+       "p95": 0.4,
+       "pct": 98.8
+      }
+     }
+    },
+    "2026-10-12": {
+     "all": {
+      "entryAlerts": 1935,
+      "measuredPremium": 1159,
+      "measuredUnderlying": 634,
+      "unmeasured": 142,
+      "trades": 966,
+      "netRs": -229266,
+      "pf": 0.89,
+      "paired": 791,
+      "random": {
+       "pairedPF": 1.08,
+       "b0": 0.53,
+       "p95": 0.61,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 164,
+       "n": 1159,
+       "pct": 14.2,
+       "lo": 12.3,
+       "hi": 16.3
+      },
+      "pctSL": {
+       "k": 156,
+       "n": 1159,
+       "pct": 13.5,
+       "lo": 11.6,
+       "hi": 15.5
+      },
+      "pct2x": {
+       "k": 49,
+       "n": 1159,
+       "pct": 4.2,
+       "lo": 3.2,
+       "hi": 5.5
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 1159,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.3
+      },
+      "underlying": {
+       "n": 634,
+       "signed": 549,
+       "pf": 0.98,
+       "random": {
+        "b0": 1,
+        "p95": 1.21,
+        "pct": 43.3,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 791,
+       "beatsRandom": true,
+       "pf": 1.08,
+       "b0": 0.53,
+       "p95": 0.61,
+       "pct": 100
+      }
+     },
+     "INDEX": {
+      "entryAlerts": 392,
+      "measuredPremium": 280,
+      "measuredUnderlying": 101,
+      "unmeasured": 11,
+      "trades": 241,
+      "netRs": 185109,
+      "pf": 1.25,
+      "paired": 209,
+      "random": {
+       "pairedPF": 1.72,
+       "b0": 0.55,
+       "p95": 0.69,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 93,
+       "n": 280,
+       "pct": 33.2,
+       "lo": 28,
+       "hi": 38.9
+      },
+      "pctSL": {
+       "k": 57,
+       "n": 280,
+       "pct": 20.4,
+       "lo": 16.1,
+       "hi": 25.5
+      },
+      "pct2x": {
+       "k": 43,
+       "n": 280,
+       "pct": 15.4,
+       "lo": 11.6,
+       "hi": 20
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 280,
+       "pct": 0,
+       "lo": 0,
+       "hi": 1.4
+      },
+      "underlying": {
+       "n": 101,
+       "signed": 83,
+       "pf": 3.56,
+       "random": {
+        "b0": 0.99,
+        "p95": 1.62,
+        "pct": 100,
+        "beats": true,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 209,
+       "beatsRandom": true,
+       "pf": 1.72,
+       "b0": 0.55,
+       "p95": 0.69,
+       "pct": 100
+      }
+     },
+     "STOCK": {
+      "entryAlerts": 1543,
+      "measuredPremium": 879,
+      "measuredUnderlying": 533,
+      "unmeasured": 131,
+      "trades": 725,
+      "netRs": -414375,
+      "pf": 0.7,
+      "paired": 582,
+      "random": {
+       "pairedPF": 0.77,
+       "b0": 0.52,
+       "p95": 0.62,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 71,
+       "n": 879,
+       "pct": 8.1,
+       "lo": 6.5,
+       "hi": 10.1
+      },
+      "pctSL": {
+       "k": 99,
+       "n": 879,
+       "pct": 11.3,
+       "lo": 9.3,
+       "hi": 13.5
+      },
+      "pct2x": {
+       "k": 6,
+       "n": 879,
+       "pct": 0.7,
+       "lo": 0.3,
+       "hi": 1.5
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 879,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.4
+      },
+      "underlying": {
+       "n": 533,
+       "signed": 466,
+       "pf": 0.88,
+       "random": {
+        "b0": 1,
+        "p95": 1.23,
+        "pct": 16,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 582,
+       "beatsRandom": true,
+       "pf": 0.77,
+       "b0": 0.52,
+       "p95": 0.62,
+       "pct": 100
+      }
+     },
+     "milestone": {
+      "entryAlerts": 921,
+      "measuredPremium": 871,
+      "measuredUnderlying": 0,
+      "unmeasured": 50,
+      "trades": 725,
+      "netRs": 361490,
+      "pf": 1.28,
+      "paired": 597,
+      "random": {
+       "pairedPF": 1.49,
+       "b0": 0.65,
+       "p95": 0.76,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 150,
+       "n": 871,
+       "pct": 17.2,
+       "lo": 14.9,
+       "hi": 19.9
+      },
+      "pctSL": {
+       "k": 106,
+       "n": 871,
+       "pct": 12.2,
+       "lo": 10.2,
+       "hi": 14.5
+      },
+      "pct2x": {
+       "k": 45,
+       "n": 871,
+       "pct": 5.2,
+       "lo": 3.9,
+       "hi": 6.8
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 871,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.4
+      },
+      "underlying": null,
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 597,
+       "beatsRandom": true,
+       "pf": 1.49,
+       "b0": 0.65,
+       "p95": 0.76,
+       "pct": 100
+      }
+     }
+    },
+    "both": {
+     "all": {
+      "entryAlerts": 3225,
+      "measuredPremium": 2092,
+      "measuredUnderlying": 919,
+      "unmeasured": 214,
+      "trades": 1706,
+      "netRs": -2170105,
+      "pf": 0.53,
+      "paired": 1238,
+      "random": {
+       "pairedPF": 0.72,
+       "b0": 0.41,
+       "p95": 0.45,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 232,
+       "n": 2092,
+       "pct": 11.1,
+       "lo": 9.8,
+       "hi": 12.5
+      },
+      "pctSL": {
+       "k": 318,
+       "n": 2092,
+       "pct": 15.2,
+       "lo": 13.7,
+       "hi": 16.8
+      },
+      "pct2x": {
+       "k": 50,
+       "n": 2092,
+       "pct": 2.4,
+       "lo": 1.8,
+       "hi": 3.1
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 2092,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.2
+      },
+      "underlying": {
+       "n": 919,
+       "signed": 808,
+       "pf": 1,
+       "random": {
+        "b0": 1,
+        "p95": 1.18,
+        "pct": 48.4,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 1238,
+       "beatsRandom": true,
+       "pf": 0.72,
+       "b0": 0.41,
+       "p95": 0.45,
+       "pct": 100
+      }
+     },
+     "INDEX": {
+      "entryAlerts": 671,
+      "measuredPremium": 465,
+      "measuredUnderlying": 182,
+      "unmeasured": 24,
+      "trades": 413,
+      "netRs": -652939,
+      "pf": 0.62,
+      "paired": 351,
+      "random": {
+       "pairedPF": 0.84,
+       "b0": 0.34,
+       "p95": 0.41,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 111,
+       "n": 465,
+       "pct": 23.9,
+       "lo": 20.2,
+       "hi": 27.9
+      },
+      "pctSL": {
+       "k": 106,
+       "n": 465,
+       "pct": 22.8,
+       "lo": 19.2,
+       "hi": 26.8
+      },
+      "pct2x": {
+       "k": 44,
+       "n": 465,
+       "pct": 9.5,
+       "lo": 7.1,
+       "hi": 12.5
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 465,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.8
+      },
+      "underlying": {
+       "n": 182,
+       "signed": 145,
+       "pf": 2.38,
+       "random": {
+        "b0": 1,
+        "p95": 1.51,
+        "pct": 99.9,
+        "beats": true,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 351,
+       "beatsRandom": true,
+       "pf": 0.84,
+       "b0": 0.34,
+       "p95": 0.41,
+       "pct": 100
+      }
+     },
+     "STOCK": {
+      "entryAlerts": 2554,
+      "measuredPremium": 1627,
+      "measuredUnderlying": 737,
+      "unmeasured": 190,
+      "trades": 1293,
+      "netRs": -1517166,
+      "pf": 0.48,
+      "paired": 887,
+      "random": {
+       "pairedPF": 0.64,
+       "b0": 0.46,
+       "p95": 0.52,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 121,
+       "n": 1627,
+       "pct": 7.4,
+       "lo": 6.3,
+       "hi": 8.8
+      },
+      "pctSL": {
+       "k": 212,
+       "n": 1627,
+       "pct": 13,
+       "lo": 11.5,
+       "hi": 14.8
+      },
+      "pct2x": {
+       "k": 6,
+       "n": 1627,
+       "pct": 0.4,
+       "lo": 0.2,
+       "hi": 0.8
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 1627,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.2
+      },
+      "underlying": {
+       "n": 737,
+       "signed": 663,
+       "pf": 0.93,
+       "random": {
+        "b0": 1,
+        "p95": 1.2,
+        "pct": 24.6,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 887,
+       "beatsRandom": true,
+       "pf": 0.64,
+       "b0": 0.46,
+       "p95": 0.52,
+       "pct": 100
+      }
+     },
+     "milestone": {
+      "entryAlerts": 1636,
+      "measuredPremium": 1577,
+      "measuredUnderlying": 0,
+      "unmeasured": 59,
+      "trades": 1270,
+      "netRs": -682436,
+      "pf": 0.76,
+      "paired": 906,
+      "random": {
+       "pairedPF": 1.05,
+       "b0": 0.53,
+       "p95": 0.61,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 211,
+       "n": 1577,
+       "pct": 13.4,
+       "lo": 11.8,
+       "hi": 15.1
+      },
+      "pctSL": {
+       "k": 213,
+       "n": 1577,
+       "pct": 13.5,
+       "lo": 11.9,
+       "hi": 15.3
+      },
+      "pct2x": {
+       "k": 45,
+       "n": 1577,
+       "pct": 2.9,
+       "lo": 2.1,
+       "hi": 3.8
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 1577,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.2
+      },
+      "underlying": null,
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 906,
+       "beatsRandom": true,
+       "pf": 1.05,
+       "b0": 0.53,
+       "p95": 0.61,
+       "pct": 100
+      }
+     }
+    }
+   },
+   "unmeasuredReasons": [
+    {
+     "why": "no option candle after the signal before square-off",
+     "n": 102
+    },
+    {
+     "why": "no underlying candle after the alert before square-off",
+     "n": 85
+    },
+    {
+     "why": "no underlying price at the alert to find ATM",
+     "n": 11
+    },
+    {
+     "why": "no underlying minute prices stored",
+     "n": 6
+    },
+    {
+     "why": "no premium in the 4 minutes up to the alert",
+     "n": 4
+    },
+    {
+     "why": "BLUESTARCO ATM CE not in the stored minute premiums (blast-watch ladder)",
+     "n": 1
+    },
+    {
+     "why": "COLPAL ATM CE not in the stored minute premiums (blast-watch ladder)",
+     "n": 1
+    },
+    {
+     "why": "PNB ATM CE not in the stored minute premiums (blast-watch ladder)",
+     "n": 1
+    }
+   ]
+  },
+  "official": {
+   "ok": true,
+   "file": "data/alerts-engine/scorecard-official.json",
+   "builtAt": "2026-10-12T20:15:04.223Z",
+   "bars": "official",
+   "spotSource": "official",
+   "coverage": {
+    "index": {
+     "contracts": 1175,
+     "official": 537,
+     "pct": 45.7
+    },
+    "stock": {
+     "contracts": 5988,
+     "official": 1905,
+     "pct": 31.8
+    }
+   },
+   "days": {
+    "2026-10-09": {
+     "all": {
+      "entryAlerts": 1290,
+      "measuredPremium": 935,
+      "measuredUnderlying": 285,
+      "unmeasured": 70,
+      "trades": 742,
+      "netRs": -1823876,
+      "pf": 0.25,
+      "paired": 400,
+      "random": {
+       "pairedPF": 0.36,
+       "b0": 0.24,
+       "p95": 0.29,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 77,
+       "n": 935,
+       "pct": 8.2,
+       "lo": 6.6,
+       "hi": 10.2
+      },
+      "pctSL": {
+       "k": 169,
+       "n": 935,
+       "pct": 18.1,
+       "lo": 15.7,
+       "hi": 20.7
+      },
+      "pct2x": {
+       "k": 2,
+       "n": 935,
+       "pct": 0.2,
+       "lo": 0.1,
+       "hi": 0.8
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 935,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.4
+      },
+      "underlying": {
+       "n": 285,
+       "signed": 259,
+       "pf": 1.02,
+       "random": {
+        "b0": 1,
+        "p95": 1.39,
+        "pct": 53.2,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 400,
+       "beatsRandom": true,
+       "pf": 0.36,
+       "b0": 0.24,
+       "p95": 0.29,
+       "pct": 100
+      }
+     },
+     "INDEX": {
+      "entryAlerts": 279,
+      "measuredPremium": 187,
+      "measuredUnderlying": 81,
+      "unmeasured": 11,
+      "trades": 174,
+      "netRs": -788570,
+      "pf": 0.16,
+      "paired": 146,
+      "random": {
+       "pairedPF": 0.21,
+       "b0": 0.13,
+       "p95": 0.17,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 23,
+       "n": 187,
+       "pct": 12.3,
+       "lo": 8.3,
+       "hi": 17.8
+      },
+      "pctSL": {
+       "k": 53,
+       "n": 187,
+       "pct": 28.3,
+       "lo": 22.4,
+       "hi": 35.2
+      },
+      "pct2x": {
+       "k": 1,
+       "n": 187,
+       "pct": 0.5,
+       "lo": 0.1,
+       "hi": 3
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 187,
+       "pct": 0,
+       "lo": 0,
+       "hi": 2
+      },
+      "underlying": {
+       "n": 81,
+       "signed": 62,
+       "pf": 0.53,
+       "random": {
+        "b0": 1,
+        "p95": 1.81,
+        "pct": 3.1,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 146,
+       "beatsRandom": true,
+       "pf": 0.21,
+       "b0": 0.13,
+       "p95": 0.17,
+       "pct": 100
+      }
+     },
+     "STOCK": {
+      "entryAlerts": 1011,
+      "measuredPremium": 748,
+      "measuredUnderlying": 204,
+      "unmeasured": 59,
+      "trades": 568,
+      "netRs": -1035306,
+      "pf": 0.32,
+      "paired": 254,
+      "random": {
+       "pairedPF": 0.54,
+       "b0": 0.37,
+       "p95": 0.48,
+       "pct": 99.4,
+       "beats": true
+      },
+      "pct40": {
+       "k": 54,
+       "n": 748,
+       "pct": 7.2,
+       "lo": 5.6,
+       "hi": 9.3
+      },
+      "pctSL": {
+       "k": 116,
+       "n": 748,
+       "pct": 15.5,
+       "lo": 13.1,
+       "hi": 18.3
+      },
+      "pct2x": {
+       "k": 1,
+       "n": 748,
+       "pct": 0.1,
+       "lo": 0,
+       "hi": 0.8
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 748,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.5
+      },
+      "underlying": {
+       "n": 204,
+       "signed": 197,
+       "pf": 1.06,
+       "random": {
+        "b0": 1,
+        "p95": 1.43,
+        "pct": 61.4,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 254,
+       "beatsRandom": true,
+       "pf": 0.54,
+       "b0": 0.37,
+       "p95": 0.48,
+       "pct": 99.4
+      }
+     },
+     "milestone": {
+      "entryAlerts": 715,
+      "measuredPremium": 706,
+      "measuredUnderlying": 0,
+      "unmeasured": 9,
+      "trades": 545,
+      "netRs": -947899,
+      "pf": 0.36,
+      "paired": 269,
+      "random": {
+       "pairedPF": 0.56,
+       "b0": 0.36,
+       "p95": 0.45,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 69,
+       "n": 706,
+       "pct": 9.8,
+       "lo": 7.8,
+       "hi": 12.2
+      },
+      "pctSL": {
+       "k": 111,
+       "n": 706,
+       "pct": 15.7,
+       "lo": 13.2,
+       "hi": 18.6
+      },
+      "pct2x": {
+       "k": 1,
+       "n": 706,
+       "pct": 0.1,
+       "lo": 0,
+       "hi": 0.8
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 706,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.5
+      },
+      "underlying": null,
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 269,
+       "beatsRandom": true,
+       "pf": 0.56,
+       "b0": 0.36,
+       "p95": 0.45,
+       "pct": 100
+      }
+     },
+     "coverage": [
+      {
+       "file": true,
+       "why": null,
+       "index": {
+        "contracts": 585,
+        "official": 241,
+        "pct": 41.2
+       },
+       "stock": {
+        "contracts": 2982,
+        "official": 839,
+        "pct": 28.1
+       }
+      }
+     ]
+    },
+    "2026-10-12": {
+     "all": {
+      "entryAlerts": 1935,
+      "measuredPremium": 1161,
+      "measuredUnderlying": 634,
+      "unmeasured": 140,
+      "trades": 968,
+      "netRs": -260780,
+      "pf": 0.88,
+      "paired": 638,
+      "random": {
+       "pairedPF": 1.13,
+       "b0": 0.57,
+       "p95": 0.66,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 171,
+       "n": 1161,
+       "pct": 14.7,
+       "lo": 12.8,
+       "hi": 16.9
+      },
+      "pctSL": {
+       "k": 165,
+       "n": 1161,
+       "pct": 14.2,
+       "lo": 12.3,
+       "hi": 16.3
+      },
+      "pct2x": {
+       "k": 53,
+       "n": 1161,
+       "pct": 4.6,
+       "lo": 3.5,
+       "hi": 5.9
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 1161,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.3
+      },
+      "underlying": {
+       "n": 634,
+       "signed": 549,
+       "pf": 1,
+       "random": {
+        "b0": 1,
+        "p95": 1.21,
+        "pct": 50.9,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 638,
+       "beatsRandom": true,
+       "pf": 1.13,
+       "b0": 0.57,
+       "p95": 0.66,
+       "pct": 100
+      }
+     },
+     "INDEX": {
+      "entryAlerts": 392,
+      "measuredPremium": 282,
+      "measuredUnderlying": 101,
+      "unmeasured": 9,
+      "trades": 243,
+      "netRs": 95940,
+      "pf": 1.13,
+      "paired": 203,
+      "random": {
+       "pairedPF": 1.59,
+       "b0": 0.51,
+       "p95": 0.63,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 97,
+       "n": 282,
+       "pct": 34.4,
+       "lo": 29.1,
+       "hi": 40.1
+      },
+      "pctSL": {
+       "k": 61,
+       "n": 282,
+       "pct": 21.6,
+       "lo": 17.2,
+       "hi": 26.8
+      },
+      "pct2x": {
+       "k": 46,
+       "n": 282,
+       "pct": 16.3,
+       "lo": 12.5,
+       "hi": 21.1
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 282,
+       "pct": 0,
+       "lo": 0,
+       "hi": 1.3
+      },
+      "underlying": {
+       "n": 101,
+       "signed": 83,
+       "pf": 3.56,
+       "random": {
+        "b0": 0.99,
+        "p95": 1.62,
+        "pct": 100,
+        "beats": true,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 203,
+       "beatsRandom": true,
+       "pf": 1.59,
+       "b0": 0.51,
+       "p95": 0.63,
+       "pct": 100
+      }
+     },
+     "STOCK": {
+      "entryAlerts": 1543,
+      "measuredPremium": 879,
+      "measuredUnderlying": 533,
+      "unmeasured": 131,
+      "trades": 725,
+      "netRs": -356721,
+      "pf": 0.74,
+      "paired": 435,
+      "random": {
+       "pairedPF": 0.86,
+       "b0": 0.63,
+       "p95": 0.75,
+       "pct": 99.8,
+       "beats": true
+      },
+      "pct40": {
+       "k": 74,
+       "n": 879,
+       "pct": 8.4,
+       "lo": 6.8,
+       "hi": 10.4
+      },
+      "pctSL": {
+       "k": 104,
+       "n": 879,
+       "pct": 11.8,
+       "lo": 9.9,
+       "hi": 14.1
+      },
+      "pct2x": {
+       "k": 7,
+       "n": 879,
+       "pct": 0.8,
+       "lo": 0.4,
+       "hi": 1.6
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 879,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.4
+      },
+      "underlying": {
+       "n": 533,
+       "signed": 466,
+       "pf": 0.91,
+       "random": {
+        "b0": 1,
+        "p95": 1.22,
+        "pct": 23.1,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 435,
+       "beatsRandom": true,
+       "pf": 0.86,
+       "b0": 0.63,
+       "p95": 0.75,
+       "pct": 99.8
+      }
+     },
+     "milestone": {
+      "entryAlerts": 921,
+      "measuredPremium": 871,
+      "measuredUnderlying": 0,
+      "unmeasured": 50,
+      "trades": 725,
+      "netRs": 293427,
+      "pf": 1.22,
+      "paired": 484,
+      "random": {
+       "pairedPF": 1.57,
+       "b0": 0.68,
+       "p95": 0.81,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 154,
+       "n": 871,
+       "pct": 17.7,
+       "lo": 15.3,
+       "hi": 20.4
+      },
+      "pctSL": {
+       "k": 113,
+       "n": 871,
+       "pct": 13,
+       "lo": 10.9,
+       "hi": 15.4
+      },
+      "pct2x": {
+       "k": 48,
+       "n": 871,
+       "pct": 5.5,
+       "lo": 4.2,
+       "hi": 7.2
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 871,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.4
+      },
+      "underlying": null,
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 484,
+       "beatsRandom": true,
+       "pf": 1.57,
+       "b0": 0.68,
+       "p95": 0.81,
+       "pct": 100
+      }
+     },
+     "coverage": [
+      {
+       "file": true,
+       "why": null,
+       "index": {
+        "contracts": 590,
+        "official": 296,
+        "pct": 50.2
+       },
+       "stock": {
+        "contracts": 3006,
+        "official": 1066,
+        "pct": 35.5
+       }
+      }
+     ]
+    },
+    "both": {
+     "all": {
+      "entryAlerts": 3225,
+      "measuredPremium": 2096,
+      "measuredUnderlying": 919,
+      "unmeasured": 210,
+      "trades": 1710,
+      "netRs": -2084657,
+      "pf": 0.54,
+      "paired": 1038,
+      "random": {
+       "pairedPF": 0.77,
+       "b0": 0.43,
+       "p95": 0.48,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 248,
+       "n": 2096,
+       "pct": 11.8,
+       "lo": 10.5,
+       "hi": 13.3
+      },
+      "pctSL": {
+       "k": 334,
+       "n": 2096,
+       "pct": 15.9,
+       "lo": 14.4,
+       "hi": 17.6
+      },
+      "pct2x": {
+       "k": 55,
+       "n": 2096,
+       "pct": 2.6,
+       "lo": 2,
+       "hi": 3.4
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 2096,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.2
+      },
+      "underlying": {
+       "n": 919,
+       "signed": 808,
+       "pf": 1.01,
+       "random": {
+        "b0": 1,
+        "p95": 1.19,
+        "pct": 52.6,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 1038,
+       "beatsRandom": true,
+       "pf": 0.77,
+       "b0": 0.43,
+       "p95": 0.48,
+       "pct": 100
+      }
+     },
+     "INDEX": {
+      "entryAlerts": 671,
+      "measuredPremium": 469,
+      "measuredUnderlying": 182,
+      "unmeasured": 20,
+      "trades": 417,
+      "netRs": -692629,
+      "pf": 0.59,
+      "paired": 349,
+      "random": {
+       "pairedPF": 0.81,
+       "b0": 0.33,
+       "p95": 0.39,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 120,
+       "n": 469,
+       "pct": 25.6,
+       "lo": 21.8,
+       "hi": 29.7
+      },
+      "pctSL": {
+       "k": 114,
+       "n": 469,
+       "pct": 24.3,
+       "lo": 20.6,
+       "hi": 28.4
+      },
+      "pct2x": {
+       "k": 47,
+       "n": 469,
+       "pct": 10,
+       "lo": 7.6,
+       "hi": 13.1
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 469,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.8
+      },
+      "underlying": {
+       "n": 182,
+       "signed": 145,
+       "pf": 2.38,
+       "random": {
+        "b0": 1,
+        "p95": 1.51,
+        "pct": 99.9,
+        "beats": true,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 349,
+       "beatsRandom": true,
+       "pf": 0.81,
+       "b0": 0.33,
+       "p95": 0.39,
+       "pct": 100
+      }
+     },
+     "STOCK": {
+      "entryAlerts": 2554,
+      "measuredPremium": 1627,
+      "measuredUnderlying": 737,
+      "unmeasured": 190,
+      "trades": 1293,
+      "netRs": -1392027,
+      "pf": 0.52,
+      "paired": 689,
+      "random": {
+       "pairedPF": 0.73,
+       "b0": 0.52,
+       "p95": 0.61,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 128,
+       "n": 1627,
+       "pct": 7.9,
+       "lo": 6.7,
+       "hi": 9.3
+      },
+      "pctSL": {
+       "k": 220,
+       "n": 1627,
+       "pct": 13.5,
+       "lo": 11.9,
+       "hi": 15.3
+      },
+      "pct2x": {
+       "k": 8,
+       "n": 1627,
+       "pct": 0.5,
+       "lo": 0.2,
+       "hi": 1
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 1627,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.2
+      },
+      "underlying": {
+       "n": 737,
+       "signed": 663,
+       "pf": 0.94,
+       "random": {
+        "b0": 1,
+        "p95": 1.19,
+        "pct": 29.1,
+        "beats": false,
+        "iter": 2000
+       }
+      },
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 689,
+       "beatsRandom": true,
+       "pf": 0.73,
+       "b0": 0.52,
+       "p95": 0.61,
+       "pct": 100
+      }
+     },
+     "milestone": {
+      "entryAlerts": 1636,
+      "measuredPremium": 1577,
+      "measuredUnderlying": 0,
+      "unmeasured": 59,
+      "trades": 1270,
+      "netRs": -654473,
+      "pf": 0.77,
+      "paired": 753,
+      "random": {
+       "pairedPF": 1.15,
+       "b0": 0.56,
+       "p95": 0.66,
+       "pct": 100,
+       "beats": true
+      },
+      "pct40": {
+       "k": 223,
+       "n": 1577,
+       "pct": 14.1,
+       "lo": 12.5,
+       "hi": 15.9
+      },
+      "pctSL": {
+       "k": 224,
+       "n": 1577,
+       "pct": 14.2,
+       "lo": 12.6,
+       "hi": 16
+      },
+      "pct2x": {
+       "k": 49,
+       "n": 1577,
+       "pct": 3.1,
+       "lo": 2.4,
+       "hi": 4.1
+      },
+      "pct5x": {
+       "k": 0,
+       "n": 1577,
+       "pct": 0,
+       "lo": 0,
+       "hi": 0.2
+      },
+      "underlying": null,
+      "verdict": {
+       "basis": "premium PF after costs vs random side",
+       "n": 753,
+       "beatsRandom": true,
+       "pf": 1.15,
+       "b0": 0.56,
+       "p95": 0.66,
+       "pct": 100
+      }
+     },
+     "coverage": [
+      {
+       "file": true,
+       "why": null,
+       "index": {
+        "contracts": 585,
+        "official": 241,
+        "pct": 41.2
+       },
+       "stock": {
+        "contracts": 2982,
+        "official": 839,
+        "pct": 28.1
+       }
+      },
+      {
+       "file": true,
+       "why": null,
+       "index": {
+        "contracts": 590,
+        "official": 296,
+        "pct": 50.2
+       },
+       "stock": {
+        "contracts": 3006,
+        "official": 1066,
+        "pct": 35.5
+       }
+      }
+     ]
+    }
+   },
+   "unmeasuredReasons": [
+    {
+     "why": "no option candle after the signal before square-off",
+     "n": 101
+    },
+    {
+     "why": "no underlying price in the 4 minutes up to the alert",
+     "n": 61
+    },
+    {
+     "why": "no underlying candle after the alert before square-off",
+     "n": 25
+    },
+    {
+     "why": "no underlying price at the alert to find ATM",
+     "n": 12
+    },
+    {
+     "why": "no underlying minute prices stored",
+     "n": 6
+    },
+    {
+     "why": "BLUESTARCO ATM CE not in the stored minute premiums (blast-watch ladder)",
+     "n": 1
+    },
+    {
+     "why": "COLPAL ATM CE not in the stored minute premiums (blast-watch ladder)",
+     "n": 1
+    },
+    {
+     "why": "PNB ATM CE not in the stored minute premiums (blast-watch ladder)",
+     "n": 1
+    }
+   ]
+  },
+  "agreement": {
+   "all": {
+    "n": 2092,
+    "twoXBoth": 50,
+    "twoXSampledOnly": 0,
+    "twoXOfficialOnly": 5,
+    "slDiffers": 15,
+    "winLossFlips": 38,
+    "medianMaxMultSampled": 1.06,
+    "medianMaxMultOfficial": 1.07
+   },
+   "INDEX": {
+    "n": 465,
+    "twoXBoth": 44,
+    "twoXSampledOnly": 0,
+    "twoXOfficialOnly": 3,
+    "slDiffers": 7,
+    "winLossFlips": 8,
+    "medianMaxMultSampled": 1.07,
+    "medianMaxMultOfficial": 1.08
+   },
+   "STOCK": {
+    "n": 1627,
+    "twoXBoth": 6,
+    "twoXSampledOnly": 0,
+    "twoXOfficialOnly": 2,
+    "slDiffers": 8,
+    "winLossFlips": 30,
+    "medianMaxMultSampled": 1.06,
+    "medianMaxMultOfficial": 1.06
+   }
+  }
+ },
+ "census": {
+  "sampled": {
+   "days": {
+    "2026-10-09": {
+     "ok": true,
+     "bars": "sampled",
+     "baseRate": {
+      "tracked": 3567,
+      "eligible": 3233,
+      "moves2x": 102,
+      "moves5x": 0,
+      "rate2x": 0.03155,
+      "rate5x": 0,
+      "trackedBy": {
+       "INDEX": 585,
+       "STOCK": 2982
+      },
+      "eligibleBy": {
+       "INDEX": 550,
+       "STOCK": 2683
+      }
+     },
+     "coverage": null,
+     "all": {
+      "moves2x": 102,
+      "moves5x": 0,
+      "clusters": {
+       "n": 23,
+       "EARLY": 4,
+       "LATE": 10,
+       "MISSED": 9
+      },
+      "EARLY": 31,
+      "LATE": 29,
+      "MISSED": 42,
+      "recallEarly": {
+       "k": 31,
+       "n": 102,
+       "pct": 30.4,
+       "lo": 22.3,
+       "hi": 39.9
+      },
+      "recall5x": null,
+      "beforeHalf": 36,
+      "medianLeadMin": 3.63,
+      "random": {
+       "mean": 0.084,
+       "p95": 0.12745098039215685
+      },
+      "beatsRandomP95": true
+     },
+     "INDEX": {
+      "moves2x": 30,
+      "moves5x": 0,
+      "clusters": {
+       "n": 3,
+       "EARLY": 3,
+       "LATE": 0,
+       "MISSED": 0
+      },
+      "EARLY": 30,
+      "LATE": 0,
+      "MISSED": 0,
+      "recallEarly": {
+       "k": 30,
+       "n": 30,
+       "pct": 100,
+       "lo": 88.6,
+       "hi": 100
+      },
+      "recall5x": null,
+      "beforeHalf": 30,
+      "medianLeadMin": 3.63,
+      "random": {
+       "mean": 0.08310000000000001,
+       "p95": 0.16666666666666666
+      },
+      "beatsRandomP95": true
+     },
+     "STOCK": {
+      "moves2x": 72,
+      "moves5x": 0,
+      "clusters": {
+       "n": 20,
+       "EARLY": 1,
+       "LATE": 10,
+       "MISSED": 9
+      },
+      "EARLY": 1,
+      "LATE": 29,
+      "MISSED": 42,
+      "recallEarly": {
+       "k": 1,
+       "n": 72,
+       "pct": 1.4,
+       "lo": 0.2,
+       "hi": 7.5
+      },
+      "recall5x": null,
+      "beforeHalf": 6,
+      "medianLeadMin": 16.72,
+      "random": {
+       "mean": 0.084,
+       "p95": 0.125
+      },
+      "beatsRandomP95": false
+     },
+     "keys2x": [
+      "NIFTY|22600|CE",
+      "GMRAIRPORT|CE|93|2026-10-27",
+      "NIFTY|22650|CE",
+      "NIFTY|22700|CE",
+      "NIFTY|22750|CE",
+      "ITC|CE|265|2026-10-27",
+      "NIFTY|22550|CE",
+      "EICHERMOT|CE|7200|2026-10-27",
+      "GMRAIRPORT|CE|92|2026-10-27",
+      "ITC|CE|262.5|2026-10-27",
+      "NIFTY|22500|CE",
+      "NIFTY|22800|CE",
+      "GMRAIRPORT|CE|91|2026-10-27",
+      "EICHERMOT|CE|7100|2026-10-27",
+      "NIFTY|22450|CE",
+      "NIFTY|22400|CE",
+      "LICI|CE|400|2026-10-27",
+      "BAJAJ-AUTO|CE|10200|2026-10-27",
+      "EICHERMOT|CE|7000|2026-10-27",
+      "ITC|CE|260|2026-10-27",
+      "LICI|CE|395|2026-10-27",
+      "NIFTY|22850|CE",
+      "GMRAIRPORT|CE|90|2026-10-27",
+      "CUMMINSIND|CE|5000|2026-10-27",
+      "BANKNIFTY|63900|CE",
+      "BAJAJ-AUTO|CE|10300|2026-10-27",
+      "LICI|CE|405|2026-10-27",
+      "BAJAJ-AUTO|CE|10100|2026-10-27",
+      "GLENMARK|CE|2320|2026-10-27",
+      "CUMMINSIND|CE|4950|2026-10-27",
+      "APOLLOHOSP|CE|8300|2026-10-27",
+      "APOLLOHOSP|CE|8400|2026-10-27",
+      "AUROPHARMA|CE|1720|2026-10-27",
+      "ABCAPITAL|CE|390|2026-10-27",
+      "INOXWIND|CE|66|2026-10-27",
+      "APOLLOHOSP|CE|8200|2026-10-27",
+      "GLENMARK|CE|2300|2026-10-27",
+      "GLENMARK|CE|2340|2026-10-27",
+      "AUROPHARMA|CE|1740|2026-10-27",
+      "NIFTY|22350|CE",
+      "CUMMINSIND|CE|4900|2026-10-27",
+      "LICI|CE|390|2026-10-27",
+      "GLENMARK|CE|2360|2026-10-27",
+      "ITC|CE|257.5|2026-10-27",
+      "BAJAJ-AUTO|CE|10000|2026-10-27",
+      "AUROPHARMA|CE|1700|2026-10-27",
+      "SIEMENS|CE|3750|2026-10-27",
+      "EICHERMOT|CE|6900|2026-10-27",
+      "APOLLOHOSP|CE|8100|2026-10-27",
+      "INOXWIND|CE|68|2026-10-27",
+      "BAJAJ-AUTO|CE|9900|2026-10-27",
+      "GLENMARK|CE|2380|2026-10-27",
+      "SIEMENS|CE|3700|2026-10-27",
+      "CUMMINSIND|CE|4850|2026-10-27",
+      "SIEMENS|CE|3800|2026-10-27",
+      "ABCAPITAL|CE|385|2026-10-27",
+      "CUMMINSIND|CE|4800|2026-10-27",
+      "NIFTY|22300|CE",
+      "NIFTY|22900|CE",
+      "SENSEX|73200|CE",
+      "SENSEX|73300|CE",
+      "ABCAPITAL|CE|380|2026-10-27",
+      "GLENMARK|CE|2400|2026-10-27",
+      "SENSEX|73100|CE",
+      "SENSEX|73400|CE",
+      "SIEMENS|CE|3650|2026-10-27",
+      "SENSEX|73500|CE",
+      "AUROPHARMA|CE|1680|2026-10-27",
+      "SENSEX|73000|CE",
+      "SENSEX|73600|CE",
+      "APOLLOHOSP|CE|8000|2026-10-27",
+      "AMBUJACEM|PE|370|2026-10-27",
+      "SENSEX|73700|CE",
+      "SENSEX|72800|CE",
+      "SENSEX|72900|CE",
+      "LICI|CE|385|2026-10-27",
+      "AUROPHARMA|CE|1660|2026-10-27",
+      "INOXWIND|CE|67|2026-10-27",
+      "SIEMENS|CE|3900|2026-10-27",
+      "AMBUJACEM|CE|370|2026-10-27",
+      "NIFTY|22250|CE",
+      "ITC|CE|255|2026-10-27",
+      "BAJAJ-AUTO|CE|9800|2026-10-27",
+      "GLENMARK|CE|2280|2026-10-27",
+      "SIEMENS|CE|3850|2026-10-27",
+      "SENSEX|72700|CE",
+      "SENSEX|73800|CE",
+      "RBLBANK|CE|425|2026-10-27",
+      "SIEMENS|CE|3950|2026-10-27",
+      "TVSMOTOR|CE|4150|2026-10-27",
+      "GMRAIRPORT|CE|94|2026-10-27",
+      "APLAPOLLO|CE|2160|2026-10-27",
+      "SENSEX|72600|CE",
+      "ABCAPITAL|CE|375|2026-10-27",
+      "EICHERMOT|CE|6800|2026-10-27",
+      "ATHERENERG|CE|1440|2026-10-27",
+      "CUMMINSIND|CE|4750|2026-10-27",
+      "SENSEX|72500|CE",
+      "SENSEX|73900|CE",
+      "ATHERENERG|CE|1460|2026-10-27",
+      "SAIL|CE|180|2026-10-27",
+      "COCHINSHIP|CE|1320|2026-10-27"
+     ],
+     "keys5x": []
+    },
+    "2026-10-12": {
+     "ok": true,
+     "bars": "sampled",
+     "baseRate": {
+      "tracked": 3596,
+      "eligible": 3245,
+      "moves2x": 149,
+      "moves5x": 0,
+      "rate2x": 0.04592,
+      "rate5x": 0,
+      "trackedBy": {
+       "INDEX": 590,
+       "STOCK": 3006
+      },
+      "eligibleBy": {
+       "INDEX": 536,
+       "STOCK": 2709
+      }
+     },
+     "coverage": null,
+     "all": {
+      "moves2x": 149,
+      "moves5x": 0,
+      "clusters": {
+       "n": 31,
+       "EARLY": 5,
+       "LATE": 14,
+       "MISSED": 12
+      },
+      "EARLY": 41,
+      "LATE": 48,
+      "MISSED": 60,
+      "recallEarly": {
+       "k": 41,
+       "n": 149,
+       "pct": 27.5,
+       "lo": 21,
+       "hi": 35.2
+      },
+      "recall5x": null,
+      "beforeHalf": 67,
+      "medianLeadMin": 14.33,
+      "random": {
+       "mean": 0.14980000000000002,
+       "p95": 0.18791946308724833
+      },
+      "beatsRandomP95": true
+     },
+     "INDEX": {
+      "moves2x": 60,
+      "moves5x": 0,
+      "clusters": {
+       "n": 4,
+       "EARLY": 1,
+       "LATE": 3,
+       "MISSED": 0
+      },
+      "EARLY": 34,
+      "LATE": 3,
+      "MISSED": 23,
+      "recallEarly": {
+       "k": 34,
+       "n": 60,
+       "pct": 56.7,
+       "lo": 44.1,
+       "hi": 68.4
+      },
+      "recall5x": null,
+      "beforeHalf": 35,
+      "medianLeadMin": 14.33,
+      "random": {
+       "mean": 0.10550000000000001,
+       "p95": 0.16666666666666666
+      },
+      "beatsRandomP95": true
+     },
+     "STOCK": {
+      "moves2x": 89,
+      "moves5x": 0,
+      "clusters": {
+       "n": 27,
+       "EARLY": 4,
+       "LATE": 11,
+       "MISSED": 12
+      },
+      "EARLY": 7,
+      "LATE": 45,
+      "MISSED": 37,
+      "recallEarly": {
+       "k": 7,
+       "n": 89,
+       "pct": 7.9,
+       "lo": 3.9,
+       "hi": 15.4
+      },
+      "recall5x": null,
+      "beforeHalf": 32,
+      "medianLeadMin": 53.49,
+      "random": {
+       "mean": 0.1808,
+       "p95": 0.2247191011235955
+      },
+      "beatsRandomP95": false
+     },
+     "keys2x": [
+      "NIFTY|22350|PE",
+      "NIFTY|22400|PE",
+      "NIFTY|22250|PE",
+      "NIFTY|22300|PE",
+      "NIFTY|22450|PE",
+      "BANKNIFTY|61600|CE",
+      "NIFTY|22200|PE",
+      "NIFTY|22150|PE",
+      "NIFTY|22500|PE",
+      "BANKNIFTY|63500|CE",
+      "NIFTY|22100|PE",
+      "NIFTY|22550|PE",
+      "DABUR|PE|370|2026-10-27",
+      "NIFTY|22050|PE",
+      "NIFTY|22600|PE",
+      "DABUR|PE|375|2026-10-27",
+      "NIFTY|22000|PE",
+      "APOLLOHOSP|PE|7700|2026-10-27",
+      "UPL|CE|505|2026-10-27",
+      "NIFTY|22650|PE",
+      "SAIL|PE|165|2026-10-27",
+      "UPL|CE|500|2026-10-27",
+      "DABUR|PE|380|2026-10-27",
+      "NIFTY|21950|PE",
+      "NIFTY|22700|PE",
+      "APOLLOHOSP|PE|7800|2026-10-27",
+      "MAXHEALTH|PE|850|2026-10-27",
+      "UPL|CE|495|2026-10-27",
+      "SAIL|PE|170|2026-10-27",
+      "LT|PE|3550|2026-10-27",
+      "MAXHEALTH|PE|860|2026-10-27",
+      "UPL|CE|490|2026-10-27",
+      "LT|PE|3600|2026-10-27",
+      "NIFTY|22750|PE",
+      "DABUR|PE|385|2026-10-27",
+      "APOLLOHOSP|PE|7900|2026-10-27",
+      "ITC|PE|257.5|2026-10-27",
+      "DELHIVERY|CE|415|2026-10-27",
+      "NIFTY|21900|PE",
+      "SENSEX|71600|PE",
+      "SENSEX|71300|PE",
+      "SENSEX|71400|PE",
+      "SENSEX|71500|PE",
+      "SENSEX|71700|PE",
+      "SENSEX|71000|PE",
+      "SENSEX|70900|PE",
+      "SENSEX|71200|PE",
+      "SENSEX|71800|PE",
+      "FORTIS|PE|760|2026-10-27",
+      "SAIL|PE|172.5|2026-10-27",
+      "SENSEX|70700|PE",
+      "SENSEX|70800|PE",
+      "SENSEX|71900|PE",
+      "MAXHEALTH|PE|870|2026-10-27",
+      "SENSEX|71100|PE",
+      "NTPC|PE|305|2026-10-27",
+      "SENSEX|70600|PE",
+      "SENSEX|72000|PE",
+      "SENSEX|70500|PE",
+      "SENSEX|72100|PE",
+      "LT|PE|3650|2026-10-27",
+      "SENSEX|72200|PE",
+      "UPL|CE|485|2026-10-27",
+      "TIINDIA|PE|2050|2026-10-27",
+      "NIFTY|22800|PE",
+      "ITC|PE|260|2026-10-27",
+      "SENSEX|70400|PE",
+      "SENSEX|82500|CE",
+      "APOLLOHOSP|PE|8000|2026-10-27",
+      "SENSEX|72300|PE",
+      "BHARTIARTL|PE|1740|2026-10-27",
+      "HINDUNILVR|PE|1800|2026-10-27",
+      "SENSEX|72400|PE",
+      "TIINDIA|PE|2100|2026-10-27",
+      "JINDALSTEL|PE|960|2026-10-27",
+      "SENSEX|70300|PE",
+      "SAIL|PE|175|2026-10-27",
+      "DELHIVERY|CE|410|2026-10-27",
+      "HINDUNILVR|PE|1820|2026-10-27",
+      "BHARTIARTL|PE|1760|2026-10-27",
+      "MAXHEALTH|PE|880|2026-10-27",
+      "TIINDIA|PE|2150|2026-10-27",
+      "SENSEX|72500|PE",
+      "NTPC|PE|310|2026-10-27",
+      "DABUR|PE|390|2026-10-27",
+      "SENSEX|70200|PE",
+      "FORTIS|PE|770|2026-10-27",
+      "SENSEX|70100|PE",
+      "NIFTY|21850|PE",
+      "SENSEX|72600|PE",
+      "COALINDIA|PE|395|2026-10-27",
+      "APOLLOHOSP|PE|8100|2026-10-27",
+      "UNOMINDA|PE|1060|2026-10-27",
+      "NIFTY|22850|PE",
+      "LT|PE|3700|2026-10-27",
+      "MAXHEALTH|PE|890|2026-10-27",
+      "DELHIVERY|CE|405|2026-10-27",
+      "JINDALSTEL|PE|980|2026-10-27",
+      "TIINDIA|PE|2200|2026-10-27",
+      "SENSEX|72700|PE",
+      "ITC|PE|262.5|2026-10-27",
+      "FORTIS|PE|780|2026-10-27",
+      "UPL|CE|480|2026-10-27",
+      "COALINDIA|PE|400|2026-10-27",
+      "SENSEX|70000|PE",
+      "SENSEX|72800|PE",
+      "NTPC|PE|307.5|2026-10-27",
+      "TMPV|CE|295|2026-10-27",
+      "BANKNIFTY|63700|CE",
+      "HINDUNILVR|PE|1840|2026-10-27",
+      "NTPC|PE|312.5|2026-10-27",
+      "DELHIVERY|PE|390|2026-10-27",
+      "BHARTIARTL|PE|1780|2026-10-27",
+      "GODREJCP|PE|830|2026-10-27",
+      "SAIL|PE|167.5|2026-10-27",
+      "SENSEX|72900|PE",
+      "SENSEX|69900|PE",
+      "APOLLOHOSP|PE|8200|2026-10-27",
+      "UNOMINDA|PE|1080|2026-10-27",
+      "GODREJCP|PE|840|2026-10-27",
+      "DELHIVERY|PE|395|2026-10-27",
+      "MAXHEALTH|PE|900|2026-10-27",
+      "PNBHOUSING|CE|1220|2026-10-27",
+      "COLPAL|PE|1760|2026-10-27",
+      "GODREJCP|PE|850|2026-10-27",
+      "ITC|PE|265|2026-10-27",
+      "TIINDIA|PE|2250|2026-10-27",
+      "NTPC|PE|315|2026-10-27",
+      "JINDALSTEL|PE|1000|2026-10-27",
+      "SENSEX|73000|PE",
+      "TATASTEEL|PE|170|2026-10-27",
+      "DELHIVERY|PE|410|2026-10-27",
+      "NIFTY|22900|PE",
+      "COALINDIA|PE|405|2026-10-27",
+      "UNOMINDA|PE|1040|2026-10-27",
+      "JUBLFOOD|PE|400|2026-10-27",
+      "SENSEX|69800|PE",
+      "TMPV|CE|290|2026-10-27",
+      "JUBLFOOD|PE|410|2026-10-27",
+      "DELHIVERY|PE|400|2026-10-27",
+      "IRFC|CE|77|2026-10-27",
+      "SENSEX|73100|PE",
+      "LT|PE|3750|2026-10-27",
+      "GMRAIRPORT|PE|89|2026-10-27",
+      "KFINTECH|CE|900|2026-10-27",
+      "FORTIS|PE|790|2026-10-27",
+      "PIDILITIND|PE|1420|2026-10-27",
+      "JUBLFOOD|PE|390|2026-10-27",
+      "DELHIVERY|PE|385|2026-10-27"
+     ],
+     "keys5x": []
+    },
+    "both": {
+     "all": {
+      "moves2x": 251,
+      "moves5x": 0,
+      "EARLY": 72,
+      "LATE": 77,
+      "MISSED": 102,
+      "recallEarly": {
+       "k": 72,
+       "n": 251,
+       "pct": 28.7,
+       "lo": 23.4,
+       "hi": 34.6
+      },
+      "randomMeanWeighted": 0.12,
+      "randomNote": "move-weighted mean of the day means (Estimated, not a new bootstrap)"
+     },
+     "INDEX": {
+      "moves2x": 90,
+      "moves5x": 0,
+      "EARLY": 64,
+      "LATE": 3,
+      "MISSED": 23,
+      "recallEarly": {
+       "k": 64,
+       "n": 90,
+       "pct": 71.1,
+       "lo": 61,
+       "hi": 79.5
+      },
+      "randomMeanWeighted": 0.1,
+      "randomNote": "move-weighted mean of the day means (Estimated, not a new bootstrap)"
+     },
+     "STOCK": {
+      "moves2x": 161,
+      "moves5x": 0,
+      "EARLY": 8,
+      "LATE": 74,
+      "MISSED": 79,
+      "recallEarly": {
+       "k": 8,
+       "n": 161,
+       "pct": 5,
+       "lo": 2.5,
+       "hi": 9.5
+      },
+      "randomMeanWeighted": 0.14,
+      "randomNote": "move-weighted mean of the day means (Estimated, not a new bootstrap)"
+     }
+    }
+   }
+  },
+  "official": {
+   "days": {
+    "2026-10-09": {
+     "ok": true,
+     "bars": "official",
+     "baseRate": {
+      "tracked": 3567,
+      "eligible": 1042,
+      "moves2x": 123,
+      "moves5x": 0,
+      "rate2x": 0.11804,
+      "rate5x": 0,
+      "trackedBy": {
+       "INDEX": 585,
+       "STOCK": 2982
+      },
+      "eligibleBy": {
+       "INDEX": 207,
+       "STOCK": 835
+      }
+     },
+     "coverage": {
+      "INDEX": {
+       "tracked": 585,
+       "official": 241,
+       "pct": 41.2
+      },
+      "STOCK": {
+       "tracked": 2982,
+       "official": 839,
+       "pct": 28.14
+      },
+      "notFetched": [
+       {
+        "why": "official 1-min not fetched (outside the fetch budget / priority list)",
+        "n": 2480
+       },
+       {
+        "why": "Dhan returned no 1-min bar for this contract on this day (untraded)",
+        "n": 7
+       }
+      ],
+      "note": "universe = the sampled contracts of the day; fetched = every sampled contract whose best move reached >= 1.5X, every scorecard own / mirror contract; the rest (sampled best < 1.5X) were NOT fetched, so official 2X / 5X counts are a LOWER bound"
+     },
+     "all": {
+      "moves2x": 123,
+      "moves5x": 0,
+      "clusters": {
+       "n": 26,
+       "EARLY": 4,
+       "LATE": 11,
+       "MISSED": 11
+      },
+      "EARLY": 38,
+      "LATE": 35,
+      "MISSED": 50,
+      "recallEarly": {
+       "k": 38,
+       "n": 123,
+       "pct": 30.9,
+       "lo": 23.4,
+       "hi": 39.5
+      },
+      "recall5x": null,
+      "beforeHalf": 41,
+      "medianLeadMin": 3.63,
+      "random": {
+       "mean": 0.0782,
+       "p95": 0.11382113821138211
+      },
+      "beatsRandomP95": true
+     },
+     "INDEX": {
+      "moves2x": 37,
+      "moves5x": 0,
+      "clusters": {
+       "n": 3,
+       "EARLY": 3,
+       "LATE": 0,
+       "MISSED": 0
+      },
+      "EARLY": 37,
+      "LATE": 0,
+      "MISSED": 0,
+      "recallEarly": {
+       "k": 37,
+       "n": 37,
+       "pct": 100,
+       "lo": 90.6,
+       "hi": 100
+      },
+      "recall5x": null,
+      "beforeHalf": 37,
+      "medianLeadMin": 3.63,
+      "random": {
+       "mean": 0.08789999999999999,
+       "p95": 0.16216216216216217
+      },
+      "beatsRandomP95": true
+     },
+     "STOCK": {
+      "moves2x": 86,
+      "moves5x": 0,
+      "clusters": {
+       "n": 23,
+       "EARLY": 1,
+       "LATE": 11,
+       "MISSED": 11
+      },
+      "EARLY": 1,
+      "LATE": 35,
+      "MISSED": 50,
+      "recallEarly": {
+       "k": 1,
+       "n": 86,
+       "pct": 1.2,
+       "lo": 0.2,
+       "hi": 6.3
+      },
+      "recall5x": null,
+      "beforeHalf": 4,
+      "medianLeadMin": 15.62,
+      "random": {
+       "mean": 0.07440000000000001,
+       "p95": 0.11627906976744186
+      },
+      "beatsRandomP95": false
+     },
+     "keys2x": [
+      "NIFTY|22650|CE",
+      "NIFTY|22700|CE",
+      "NIFTY|22600|CE",
+      "ITC|CE|265|2026-10-27",
+      "GMRAIRPORT|CE|93|2026-10-27",
+      "NIFTY|22550|CE",
+      "NIFTY|22750|CE",
+      "GMRAIRPORT|CE|92|2026-10-27",
+      "NIFTY|22500|CE",
+      "NIFTY|22800|CE",
+      "ITC|CE|262.5|2026-10-27",
+      "EICHERMOT|CE|7200|2026-10-27",
+      "NIFTY|22450|CE",
+      "EICHERMOT|CE|7100|2026-10-27",
+      "GMRAIRPORT|CE|91|2026-10-27",
+      "EICHERMOT|CE|7000|2026-10-27",
+      "ITC|CE|260|2026-10-27",
+      "NIFTY|22400|CE",
+      "NIFTY|22850|CE",
+      "LICI|CE|395|2026-10-27",
+      "LICI|CE|400|2026-10-27",
+      "CUMMINSIND|CE|5000|2026-10-27",
+      "BAJAJ-AUTO|CE|10200|2026-10-27",
+      "GMRAIRPORT|CE|90|2026-10-27",
+      "BAJAJ-AUTO|CE|10300|2026-10-27",
+      "BANKNIFTY|63900|CE",
+      "BAJAJ-AUTO|CE|10100|2026-10-27",
+      "NIFTY|22350|CE",
+      "LICI|CE|390|2026-10-27",
+      "LICI|CE|405|2026-10-27",
+      "CUMMINSIND|CE|4950|2026-10-27",
+      "APOLLOHOSP|CE|8300|2026-10-27",
+      "GLENMARK|CE|2320|2026-10-27",
+      "CUMMINSIND|CE|4900|2026-10-27",
+      "ABCAPITAL|CE|390|2026-10-27",
+      "AUROPHARMA|CE|1720|2026-10-27",
+      "APOLLOHOSP|CE|8400|2026-10-27",
+      "GLENMARK|CE|2360|2026-10-27",
+      "BAJAJ-AUTO|CE|10000|2026-10-27",
+      "APOLLOHOSP|CE|8200|2026-10-27",
+      "INOXWIND|CE|66|2026-10-27",
+      "ITC|CE|257.5|2026-10-27",
+      "GLENMARK|CE|2340|2026-10-27",
+      "GLENMARK|CE|2300|2026-10-27",
+      "AUROPHARMA|CE|1740|2026-10-27",
+      "SENSEX|73500|CE",
+      "AUROPHARMA|CE|1700|2026-10-27",
+      "SENSEX|73100|CE",
+      "SENSEX|73200|CE",
+      "SENSEX|73300|CE",
+      "SENSEX|73400|CE",
+      "SIEMENS|CE|3750|2026-10-27",
+      "SENSEX|73600|CE",
+      "SIEMENS|CE|3700|2026-10-27",
+      "APOLLOHOSP|CE|8100|2026-10-27",
+      "SIEMENS|CE|3800|2026-10-27",
+      "AMBUJACEM|CE|375|2026-10-27",
+      "SENSEX|73000|CE",
+      "NIFTY|22900|CE",
+      "SENSEX|73700|CE",
+      "EICHERMOT|CE|6900|2026-10-27",
+      "INOXWIND|CE|68|2026-10-27",
+      "NIFTY|22300|CE",
+      "BAJAJ-AUTO|CE|9900|2026-10-27",
+      "SIEMENS|CE|3650|2026-10-27",
+      "SENSEX|72900|CE",
+      "ANGELONE|PE|265|2026-10-27",
+      "SIEMENS|CE|3850|2026-10-27",
+      "LICI|CE|385|2026-10-27",
+      "CUMMINSIND|CE|4850|2026-10-27",
+      "SENSEX|73800|CE",
+      "GLENMARK|CE|2380|2026-10-27",
+      "SENSEX|72800|CE",
+      "GLENMARK|CE|2400|2026-10-27",
+      "CUMMINSIND|CE|4800|2026-10-27",
+      "GMRAIRPORT|CE|94|2026-10-27",
+      "ABCAPITAL|CE|385|2026-10-27",
+      "SENSEX|72700|CE",
+      "SENSEX|73900|CE",
+      "ABCAPITAL|CE|380|2026-10-27",
+      "SENSEX|74000|CE",
+      "APOLLOHOSP|CE|8000|2026-10-27",
+      "SENSEX|72600|CE",
+      "SIEMENS|CE|3900|2026-10-27",
+      "NIFTY|22250|CE",
+      "AUROPHARMA|CE|1680|2026-10-27",
+      "SAIL|CE|180|2026-10-27",
+      "AMBUJACEM|PE|370|2026-10-27",
+      "SENSEX|72500|CE",
+      "INOXWIND|CE|67|2026-10-27",
+      "BAJAJ-AUTO|CE|9800|2026-10-27",
+      "AUROPHARMA|CE|1660|2026-10-27",
+      "ITC|CE|255|2026-10-27",
+      "AMBUJACEM|CE|370|2026-10-27",
+      "SENSEX|74100|CE",
+      "GLENMARK|CE|2280|2026-10-27",
+      "SIEMENS|CE|3950|2026-10-27",
+      "SENSEX|72400|CE",
+      "RBLBANK|CE|425|2026-10-27",
+      "TVSMOTOR|CE|4000|2026-10-27",
+      "AMBER|PE|6400|2026-10-27",
+      "EICHERMOT|CE|6800|2026-10-27",
+      "ATHERENERG|CE|1460|2026-10-27",
+      "APLAPOLLO|CE|2160|2026-10-27",
+      "APLAPOLLO|CE|2140|2026-10-27",
+      "APLAPOLLO|CE|2180|2026-10-27",
+      "NIFTY|22200|CE",
+      "SENSEX|72300|CE",
+      "LICI|CE|380|2026-10-27",
+      "ABCAPITAL|CE|375|2026-10-27",
+      "COCHINSHIP|CE|1300|2026-10-27",
+      "APLAPOLLO|CE|2100|2026-10-27",
+      "TVSMOTOR|CE|4050|2026-10-27",
+      "ATHERENERG|CE|1440|2026-10-27",
+      "CUMMINSIND|CE|4750|2026-10-27",
+      "SENSEX|74200|CE",
+      "APOLLOHOSP|CE|7900|2026-10-27",
+      "TVSMOTOR|CE|4100|2026-10-27",
+      "SENSEX|79100|CE",
+      "ADANIPORTS|CE|1800|2026-10-27",
+      "RBLBANK|CE|420|2026-10-27",
+      "COCHINSHIP|CE|1320|2026-10-27",
+      "COCHINSHIP|CE|1340|2026-10-27"
+     ],
+     "keys5x": []
+    },
+    "2026-10-12": {
+     "ok": true,
+     "bars": "official",
+     "baseRate": {
+      "tracked": 3596,
+      "eligible": 1322,
+      "moves2x": 171,
+      "moves5x": 3,
+      "rate2x": 0.12935,
+      "rate5x": 0.00227,
+      "trackedBy": {
+       "INDEX": 590,
+       "STOCK": 3006
+      },
+      "eligibleBy": {
+       "INDEX": 261,
+       "STOCK": 1061
+      }
+     },
+     "coverage": {
+      "INDEX": {
+       "tracked": 590,
+       "official": 296,
+       "pct": 50.17
+      },
+      "STOCK": {
+       "tracked": 3006,
+       "official": 1066,
+       "pct": 35.46
+      },
+      "notFetched": [
+       {
+        "why": "official 1-min not fetched (outside the fetch budget / priority list)",
+        "n": 2225
+       },
+       {
+        "why": "Dhan returned no 1-min bar for this contract on this day (untraded)",
+        "n": 9
+       }
+      ],
+      "note": "universe = the sampled contracts of the day; fetched = every sampled contract whose best move reached >= 1.5X, every scorecard own / mirror contract; the rest (sampled best < 1.5X) were NOT fetched, so official 2X / 5X counts are a LOWER bound"
+     },
+     "all": {
+      "moves2x": 171,
+      "moves5x": 3,
+      "clusters": {
+       "n": 36,
+       "EARLY": 5,
+       "LATE": 17,
+       "MISSED": 14
+      },
+      "EARLY": 53,
+      "LATE": 52,
+      "MISSED": 66,
+      "recallEarly": {
+       "k": 53,
+       "n": 171,
+       "pct": 31,
+       "lo": 24.5,
+       "hi": 38.3
+      },
+      "recall5x": {
+       "k": 0,
+       "n": 3,
+       "pct": 0,
+       "lo": 0,
+       "hi": 56.1
+      },
+      "beforeHalf": 76,
+      "medianLeadMin": 5.33,
+      "random": {
+       "mean": 0.1418,
+       "p95": 0.17543859649122806
+      },
+      "beatsRandomP95": true
+     },
+     "INDEX": {
+      "moves2x": 73,
+      "moves5x": 3,
+      "clusters": {
+       "n": 4,
+       "EARLY": 1,
+       "LATE": 2,
+       "MISSED": 1
+      },
+      "EARLY": 44,
+      "LATE": 2,
+      "MISSED": 27,
+      "recallEarly": {
+       "k": 44,
+       "n": 73,
+       "pct": 60.3,
+       "lo": 48.8,
+       "hi": 70.7
+      },
+      "recall5x": {
+       "k": 0,
+       "n": 3,
+       "pct": 0,
+       "lo": 0,
+       "hi": 56.1
+      },
+      "beforeHalf": 44,
+      "medianLeadMin": 5.33,
+      "random": {
+       "mean": 0.06509999999999999,
+       "p95": 0.1095890410958904
+      },
+      "beatsRandomP95": true
+     },
+     "STOCK": {
+      "moves2x": 98,
+      "moves5x": 0,
+      "clusters": {
+       "n": 32,
+       "EARLY": 4,
+       "LATE": 15,
+       "MISSED": 13
+      },
+      "EARLY": 9,
+      "LATE": 50,
+      "MISSED": 39,
+      "recallEarly": {
+       "k": 9,
+       "n": 98,
+       "pct": 9.2,
+       "lo": 4.9,
+       "hi": 16.5
+      },
+      "recall5x": null,
+      "beforeHalf": 32,
+      "medianLeadMin": 55.25,
+      "random": {
+       "mean": 0.2,
+       "p95": 0.25510204081632654
+      },
+      "beatsRandomP95": false
+     },
+     "keys2x": [
+      "NIFTY|22350|PE",
+      "NIFTY|22300|PE",
+      "NIFTY|22250|PE",
+      "NIFTY|22200|PE",
+      "NIFTY|22400|PE",
+      "NIFTY|22450|PE",
+      "NIFTY|22150|PE",
+      "BANKNIFTY|61600|CE",
+      "NIFTY|22500|PE",
+      "NIFTY|22100|PE",
+      "NIFTY|22550|PE",
+      "DABUR|PE|370|2026-10-27",
+      "NIFTY|22050|PE",
+      "NIFTY|22600|PE",
+      "APOLLOHOSP|PE|7700|2026-10-27",
+      "DABUR|PE|375|2026-10-27",
+      "NIFTY|22000|PE",
+      "UPL|CE|505|2026-10-27",
+      "NIFTY|22650|PE",
+      "SENSEX|71600|PE",
+      "SAIL|PE|165|2026-10-27",
+      "SENSEX|71300|PE",
+      "SENSEX|71400|PE",
+      "SENSEX|71500|PE",
+      "SENSEX|71700|PE",
+      "SENSEX|71000|PE",
+      "SENSEX|71100|PE",
+      "SENSEX|71200|PE",
+      "SENSEX|71800|PE",
+      "SENSEX|70900|PE",
+      "SENSEX|71900|PE",
+      "SENSEX|70800|PE",
+      "DABUR|PE|380|2026-10-27",
+      "SENSEX|70700|PE",
+      "UPL|CE|500|2026-10-27",
+      "NIFTY|21950|PE",
+      "SENSEX|72000|PE",
+      "SENSEX|70600|PE",
+      "SENSEX|72100|PE",
+      "SENSEX|70500|PE",
+      "SENSEX|72200|PE",
+      "APOLLOHOSP|PE|7800|2026-10-27",
+      "SENSEX|70400|PE",
+      "NIFTY|22700|PE",
+      "SENSEX|72300|PE",
+      "SENSEX|70300|PE",
+      "SAIL|PE|170|2026-10-27",
+      "MAXHEALTH|PE|850|2026-10-27",
+      "SENSEX|72400|PE",
+      "LT|PE|3550|2026-10-27",
+      "SENSEX|70200|PE",
+      "SENSEX|72500|PE",
+      "UPL|CE|495|2026-10-27",
+      "SENSEX|70100|PE",
+      "SENSEX|72600|PE",
+      "MAXHEALTH|PE|860|2026-10-27",
+      "APOLLOHOSP|PE|7900|2026-10-27",
+      "NIFTY|21900|PE",
+      "SENSEX|70000|PE",
+      "LT|PE|3600|2026-10-27",
+      "GRASIM|PE|2860|2026-10-27",
+      "SENSEX|72700|PE",
+      "NIFTY|22750|PE",
+      "UPL|CE|490|2026-10-27",
+      "DABUR|PE|385|2026-10-27",
+      "ITC|PE|257.5|2026-10-27",
+      "SENSEX|72800|PE",
+      "SENSEX|69900|PE",
+      "SAIL|PE|175|2026-10-27",
+      "SENSEX|82500|CE",
+      "SENSEX|72900|PE",
+      "NTPC|PE|305|2026-10-27",
+      "MAXHEALTH|PE|870|2026-10-27",
+      "FORTIS|PE|760|2026-10-27",
+      "SENSEX|69800|PE",
+      "SAIL|PE|172.5|2026-10-27",
+      "ITC|PE|260|2026-10-27",
+      "SENSEX|73000|PE",
+      "BHARTIARTL|PE|1740|2026-10-27",
+      "LT|PE|3650|2026-10-27",
+      "MAXHEALTH|PE|880|2026-10-27",
+      "APOLLOHOSP|PE|8000|2026-10-27",
+      "NIFTY|22800|PE",
+      "UPL|CE|485|2026-10-27",
+      "FORTIS|PE|770|2026-10-27",
+      "TIINDIA|PE|2050|2026-10-27",
+      "BHARTIARTL|PE|1760|2026-10-27",
+      "SENSEX|69700|PE",
+      "HINDUNILVR|PE|1820|2026-10-27",
+      "NTPC|PE|310|2026-10-27",
+      "LICHSGFIN|CE|560|2026-10-27",
+      "TIINDIA|PE|2150|2026-10-27",
+      "HINDUNILVR|PE|1800|2026-10-27",
+      "SENSEX|73100|PE",
+      "NIFTY|21850|PE",
+      "TIINDIA|PE|2100|2026-10-27",
+      "JINDALSTEL|PE|960|2026-10-27",
+      "TIINDIA|PE|2200|2026-10-27",
+      "SAIL|PE|167.5|2026-10-27",
+      "SENSEX|69600|PE",
+      "DABUR|PE|390|2026-10-27",
+      "ITC|PE|262.5|2026-10-27",
+      "COALINDIA|PE|395|2026-10-27",
+      "JINDALSTEL|PE|980|2026-10-27",
+      "LT|PE|3700|2026-10-27",
+      "NTPC|PE|312.5|2026-10-27",
+      "FORTIS|PE|780|2026-10-27",
+      "GODREJCP|PE|840|2026-10-27",
+      "SENSEX|73200|PE",
+      "BHARTIARTL|PE|1780|2026-10-27",
+      "SENSEX|69500|PE",
+      "APOLLOHOSP|PE|8100|2026-10-27",
+      "UNOMINDA|PE|1060|2026-10-27",
+      "GODREJCP|PE|830|2026-10-27",
+      "DABUR|PE|395|2026-10-27",
+      "NIFTY|22850|PE",
+      "SENSEX|73300|PE",
+      "TMPV|CE|295|2026-10-27",
+      "MAXHEALTH|PE|890|2026-10-27",
+      "DELHIVERY|PE|395|2026-10-27",
+      "UPL|CE|480|2026-10-27",
+      "SENSEX|80500|CE",
+      "NTPC|PE|307.5|2026-10-27",
+      "TATASTEEL|PE|170|2026-10-27",
+      "COALINDIA|PE|400|2026-10-27",
+      "DELHIVERY|PE|400|2026-10-27",
+      "JINDALSTEL|PE|1000|2026-10-27",
+      "BANKNIFTY|63700|CE",
+      "HINDUNILVR|PE|1840|2026-10-27",
+      "DELHIVERY|CE|415|2026-10-27",
+      "SENSEX|73400|PE",
+      "MAXHEALTH|PE|900|2026-10-27",
+      "DELHIVERY|PE|390|2026-10-27",
+      "SENSEX|69400|PE",
+      "ITC|PE|265|2026-10-27",
+      "TATASTEEL|PE|172.5|2026-10-27",
+      "APOLLOHOSP|PE|8200|2026-10-27",
+      "TMPV|CE|290|2026-10-27",
+      "ICICIGI|PE|1640|2026-10-27",
+      "UNOMINDA|PE|1080|2026-10-27",
+      "TIINDIA|PE|2250|2026-10-27",
+      "COLPAL|PE|1760|2026-10-27",
+      "GODREJCP|PE|850|2026-10-27",
+      "JUBLFOOD|PE|400|2026-10-27",
+      "NIFTY|22900|PE",
+      "SENSEX|73500|PE",
+      "SENSEX|80600|CE",
+      "NTPC|PE|315|2026-10-27",
+      "UNOMINDA|PE|1040|2026-10-27",
+      "DELHIVERY|PE|410|2026-10-27",
+      "COALINDIA|PE|405|2026-10-27",
+      "FORTIS|PE|790|2026-10-27",
+      "SENSEX|69300|PE",
+      "SENSEX|81500|CE",
+      "LT|PE|3750|2026-10-27",
+      "ULTRACEMCO|PE|10400|2026-10-27",
+      "PNBHOUSING|CE|1220|2026-10-27",
+      "JUBLFOOD|PE|410|2026-10-27",
+      "ICICIGI|PE|1660|2026-10-27",
+      "GODREJCP|PE|860|2026-10-27",
+      "BHARTIARTL|PE|1800|2026-10-27",
+      "HINDUNILVR|PE|1860|2026-10-27",
+      "DMART|PE|3350|2026-10-27",
+      "SENSEX|73600|PE",
+      "NIFTY|21800|PE",
+      "HINDALCO|PE|870|2026-10-27",
+      "KFINTECH|CE|900|2026-10-27",
+      "PIDILITIND|PE|1420|2026-10-27",
+      "JUBLFOOD|PE|390|2026-10-27",
+      "SAIL|CE|180|2026-10-27",
+      "DELHIVERY|PE|385|2026-10-27"
+     ],
+     "keys5x": [
+      "NIFTY|22350|PE",
+      "NIFTY|22300|PE",
+      "NIFTY|22250|PE"
+     ]
+    },
+    "both": {
+     "all": {
+      "moves2x": 294,
+      "moves5x": 3,
+      "EARLY": 91,
+      "LATE": 87,
+      "MISSED": 116,
+      "recallEarly": {
+       "k": 91,
+       "n": 294,
+       "pct": 31,
+       "lo": 25.9,
+       "hi": 36.5
+      },
+      "randomMeanWeighted": 0.12,
+      "randomNote": "move-weighted mean of the day means (Estimated, not a new bootstrap)"
+     },
+     "INDEX": {
+      "moves2x": 110,
+      "moves5x": 3,
+      "EARLY": 81,
+      "LATE": 2,
+      "MISSED": 27,
+      "recallEarly": {
+       "k": 81,
+       "n": 110,
+       "pct": 73.6,
+       "lo": 64.7,
+       "hi": 81
+      },
+      "randomMeanWeighted": 0.07,
+      "randomNote": "move-weighted mean of the day means (Estimated, not a new bootstrap)"
+     },
+     "STOCK": {
+      "moves2x": 184,
+      "moves5x": 0,
+      "EARLY": 10,
+      "LATE": 85,
+      "MISSED": 89,
+      "recallEarly": {
+       "k": 10,
+       "n": 184,
+       "pct": 5.4,
+       "lo": 3,
+       "hi": 9.7
+      },
+      "randomMeanWeighted": 0.14,
+      "randomNote": "move-weighted mean of the day means (Estimated, not a new bootstrap)"
+     }
+    }
+   }
+  },
+  "agreement2x": {
+   "2026-10-09": {
+    "sampled2x": 102,
+    "sampled2xWithOfficialBars": 102,
+    "confirmed": 101,
+    "notConfirmed": 1,
+    "officialOnly": 22
+   },
+   "2026-10-12": {
+    "sampled2x": 149,
+    "sampled2xWithOfficialBars": 149,
+    "confirmed": 144,
+    "notConfirmed": 5,
+    "officialOnly": 27
+   }
+  }
+ },
+ "lowerBound": {
+  "2026-10-09": {
+   "probed": 407,
+   "official2x": 2,
+   "rate": {
+    "k": 2,
+    "n": 407,
+    "pct": 0.5,
+    "lo": 0.1,
+    "hi": 1.8
+   },
+   "INDEX": {
+    "k": 0,
+    "n": 101,
+    "pct": 0,
+    "lo": 0,
+    "hi": 3.7
+   },
+   "STOCK": {
+    "k": 2,
+    "n": 306,
+    "pct": 0.7,
+    "lo": 0.2,
+    "hi": 2.4
+   },
+   "note": "contracts fetched for the scorecard whose SAMPLED best move was < 1.5X; not a random sample of the unfetched (they sit near ATM / were alerted)"
+  },
+  "2026-10-12": {
+   "probed": 571,
+   "official2x": 1,
+   "rate": {
+    "k": 1,
+    "n": 571,
+    "pct": 0.2,
+    "lo": 0,
+    "hi": 1
+   },
+   "INDEX": {
+    "k": 0,
+    "n": 130,
+    "pct": 0,
+    "lo": 0,
+    "hi": 2.9
+   },
+   "STOCK": {
+    "k": 1,
+    "n": 441,
+    "pct": 0.2,
+    "lo": 0,
+    "hi": 1.3
+   },
+   "note": "contracts fetched for the scorecard whose SAMPLED best move was < 1.5X; not a random sample of the unfetched (they sit near ATM / were alerted)"
+  }
+ }
+}

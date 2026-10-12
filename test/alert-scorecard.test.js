@@ -181,6 +181,43 @@ function engine() {
   const g1 = call({}), g2 = call({ rows: '1' });
   ok(g1.c === 200 && g1.j.headline.alerts === 2 && !g1.j.rows && g1.j.rowsOmitted === 2 && g2.j.rows.length === 2, 'GET serves the saved scorecard; per-alert rows only with ?rows=1');
   ok(typeof routes['GET /api/restart-notes'] === 'function', 'GET /api/restart-notes is mounted with the engine');
+  /* T132: ?bars=official reads scorecard-official.json; the label comes from the file */
+  ok(call({ bars: 'official' }).c === 404 && /--bars official/.test(call({ bars: 'official' }).j.note), 'GET ?bars=official → 404 NOT_BUILT with the build command before the official build');
+  fs.writeFileSync(path.join(E.dir, 'scorecard-official.json'), JSON.stringify({ ok: true, bars: 'official', headline: { alerts: 5 }, rows: [{ id: 'z' }] }));
+  const g3 = call({ bars: 'official' }), g4 = call({});
+  ok(g3.c === 200 && g3.j.bars === 'official' && g3.j.headline.alerts === 5 && g3.j.rowsOmitted === 1, 'GET ?bars=official serves the official scorecard labelled bars:"official"');
+  ok(g4.j.bars === 'sampled' && g4.j.headline.alerts === 2, 'the default route still serves the sampled scorecard labelled bars:"sampled"');
+  const cap = (q) => { let out = null; const res = { status(c) { this.c = c; return this; }, json(j) { out = { c: this.c || 200, j }; return this; } }; routes['GET /api/alerts-engine/capture']({ query: q }, res); return out; };
+  ok(cap({ bars: 'official' }).c === 400, 'GET capture?bars=official without a day → 400 (no newest-file guess)');
+}
+
+/* ── 7 · T132: build() on OFFICIAL bars — same universe, bars swapped, a contract without official bars is unmeasured ── */
+{
+  const dir = fs.mkdtempSync(path.join(tmp, 'off-'));
+  const ad = path.join(dir, 'alerts'), oc = path.join(dir, 'opt'), bw = path.join(dir, 'bw');
+  fs.mkdirSync(ad); fs.mkdirSync(oc); fs.mkdirSync(bw);
+  const mk = (base, drift) => { const a = []; for (let m = 9 * 60 + 15; m < 15 * 60 + 30; m++) { const v = Math.max(1, base + drift * (m - 600)); a.push([minuteStart(0, m), v, v * 1.01, v * 0.99, v]); } return a; };
+  const series = { 'NIFTY|22000|CE': mk(100, 0.3), 'NIFTY|22000|PE': mk(100, -0.2), 'NIFTY|22050|CE': mk(80, 0.3), 'NIFTY|21950|PE': mk(80, -0.2) };
+  fs.writeFileSync(path.join(oc, `${D}.json`), JSON.stringify({ date: D, series }));
+  const alerts = [{ id: 'o1', at: at(10, 30), day: D, hm: '10:30', rule: 'volBurst', priority: 'P2', contract: { sym: 'NIFTY', type: 'CE', strike: 22000, expiry: '2026-10-13' }, fields: { premium: 109, side: 'CALL' } }];
+  fs.writeFileSync(path.join(ad, `alerts-${D}.jsonl`), alerts.map((r) => JSON.stringify(r)).join('\n') + '\n');
+  const spotRows = []; for (let m = 9 * 60 + 15; m < 15 * 60 + 30; m++) { const v = 22000 + (m - 630); spotRows.push({ ts: minuteStart(0, m), m, open: v, high: v + 1, low: v - 1, close: v }); }
+  const DATA = { spreadPct: () => ({ pct: 0.5 }), sessionsTo: () => 2, lotOn: () => ({ lot: 65 }), expiryOn: () => ({ expiry: '2026-10-13' }), loadSpot1m: () => new Map([[D, spotRows]]) };
+  const exit = { slipTicks: 2, cfg: { slPct: 30, targetPct: 60, partialPct: 40, partialQtyPct: 50, squareOffMin: 15 * 60 + 15, tfMin: 1 }, trail: { ema: 21, stLen: 10, stMult: 3 } };
+  /* official CE 22000: the same path but a 12:00 spike to 3× the fill → 2X reached only on the official bars */
+  const offCE = series['NIFTY|22000|CE'].map(([t, o, h, l, c]) => ({ t, o, h: Math.round((t === minuteStart(0, 12 * 60) ? 400 : h) * 100) / 100, l, c, v: 650 }));
+  const officialLoader = (day) => ({ ok: true, day, bars: 'official', contracts: 1, get: (sym, type, strike) => (sym === 'NIFTY' && type === 'CE' && strike === 22000 ? offCE : null), missingWhy: () => 'official 1-min not fetched (test)' });
+  const samp = SC.build({ alertsDir: ad, optCandlesDir: oc, blastMinDir: bw, DATA, exit, iter: 50, from: D, to: D });
+  const off = SC.build({ alertsDir: ad, optCandlesDir: oc, blastMinDir: bw, DATA, exit, iter: 50, from: D, to: D, bars: 'official', officialLoader });
+  const s1 = samp.rows[0], o1 = off.rows[0];
+  ok(samp.bars === 'sampled' && off.bars === 'official' && off.spotSource === 'official', 'the result says which bars it was built on (sampled / official)');
+  ok(o1.own.measured && o1.own.src === 'Dhan official 1-min OHLC' && o1.own.reached2x === true && s1.own.reached2x === false, 'own leg priced on the official bars (the spike only official bars see → 2X)');
+  ok(o1.own.ref === s1.own.ref && o1.own.fill === s1.own.fill, 'same entry rule on both sides (reference = the premium on the alert, same fill)');
+  ok(!o1.rnd.measured && o1.rnd.why === 'official 1-min not fetched (test)' && s1.rnd.measured, 'the mirror with no official bars is UNMEASURED with the reason — never priced on sampled bars');
+  const cov = off.days[0].officialCoverage;
+  ok(cov.index.contracts === 4 && cov.index.official === 1 && cov.index.pct === 25 && off.officialCoverage.index.pct === 25, 'coverage per day and pooled: 1 of 4 index contracts official (25 %)');
+  ok(/official/.test(off.method.premiumSources.index) && /never priced on sampled/.test(off.method.premiumSources.missing), 'method states the official source and the no-mixing rule');
+  ok(SC.OUT_FILE_OFFICIAL.endsWith(path.join('alerts-engine', 'scorecard-official.json')), 'official results are written to scorecard-official.json (the sampled file is untouched)');
 }
 
 console.log(`\n${n} passed`);

@@ -187,3 +187,6 @@ A2, A4, A5, A6 (repo public — push બંધ), A7 (AmiBroker key), A13, A14, A
 - સોમ 08:30 pre-market: token (expiry 10:27 IST) refresh થાય છે કે નહીં, feeds, results jobs (07:55 ચાલુ થશે).
 - S2: owner ના કહેવાથી 20:15 એ અટક્યું, એટલે તેનો આજનો ભાગ નથી.
 - Bot આજે 21:05 આસપાસ ફરી શરૂ થયો; S1 એ restart કર્યો નથી, કારણ launcher/watchdog log પરથી સોમવારે તપાસીશ.
+
+### નોંધ — મંગળ 2026-10-13 01:5x (T132, headline > 10 % બદલાયો)
+- સાચા (official) 1-min candle પર 2X ચાલ **251 → 294 (+17 %)**, 5X **0 → 3** (10-12 NIFTY PE, ચૂક્યા). એલર્ટ PF ખર્ચ પછી 0.53 → 0.54 (લગભગ એ જ, હજી નુકસાન). STOCK વહેલું recall 5.4 % — રેન્ડમ કરતાં નીચે. વિગત: reports/capture-census-official-2026-10-13.md, reports/alert-scorecard-official-2026-10-13.md. Dhan કૉલ 1,933.

@@ -166,6 +166,24 @@ console.log('\ncensus(): end-to-end on a fixture day (index + stock + alerts + s
   const none = C.census('2026-10-08', dirs, { iter: 10 });
   ok(none.captureReason && /no alert log/.test(none.captureReason) && none.coverage.missing.length === 2, 'a day with no files → capture null + reason + both sources listed missing');
   eq(none.summary.acceptance, null, 'no alert log → acceptance null, never zeros');
+
+  /* T132: the same day on OFFICIAL bars — same universe, bars swapped; unfetched contracts are counted, not guessed */
+  const toBars = (arr) => arr.map(([t, o, h, l, c]) => ({ t, o, h, l, c, v: null }));
+  const off = new Map();
+  off.set('NIFTY|CE|22600', toBars(series['NIFTY|22600|CE']));
+  /* 22650 CE: flat 30 sampled; the exchange candles hold a 10:30 low of 20 and a 13:00 high of 45 → 2.25X official only */
+  off.set('NIFTY|CE|22650', series['NIFTY|22650|CE'].map(([t, o, h, l, c]) => ({ t, o, h: t === at(13, 0) ? 45 : h + 0.1, l: t === at(10, 30) ? 20 : l - 0.1, c, v: null })));
+  const itcOff = []; for (let m = 9 * 60 + 15; m < 15 * 60 + 30; m++) { const p = m < 12 * 60 ? (m === 11 * 60 + 40 ? 2 : 2.5) : 6; itcOff.push({ t: at(0, m), o: p, h: p + 0.05, l: p - 0.05, c: p, v: m === 11 * 60 + 40 ? 800 : 3200 }); }
+  off.set('ITC|CE|265|2026-10-27', itcOff);
+  const officialLoader = () => ({ ok: true, bars: 'official', calls: 3, get: (sym, type, strike, exp) => off.get(exp ? `${sym}|${type}|${strike}|${exp}` : `${sym}|${type}|${strike}`) || null, missingWhy: () => 'official 1-min not fetched (test)' });
+  const o = C.census(DAY, dirs, { iter: 200, bars: 'official', officialLoader });
+  eq(o.bars, 'official', 'the census says it was built on official bars');
+  eq([o.officialCoverage.INDEX.tracked, o.officialCoverage.INDEX.official, o.officialCoverage.STOCK.tracked, o.officialCoverage.STOCK.official], [3, 2, 3, 1], 'coverage: 2 of 3 index, 1 of 3 stock contracts have official bars');
+  eq(o.officialCoverage.notFetched, [{ why: 'official 1-min not fetched (test)', n: 3 }], 'the unfetched contracts are counted with the reason');
+  ok(o.moves.some((m) => m.key === 'NIFTY|22650|CE' && m.multiple === 2.25) && !out.moves.some((m) => m.key === 'NIFTY|22650|CE'), 'a 2X only the exchange candles show (sampled flat 30) is found on official bars');
+  const itcO = o.moves.find((m) => m.key === 'ITC|CE|265|2026-10-27');
+  ok(itcO && itcO.start.hm !== '11:40' && Math.round(itcO.multiple * 100) / 100 === Math.round((6.05 / 2.45) * 100) / 100, 'stock endpoint rule unchanged (≥ 1 lot in the minute): the 11:40 low traded 800 < lot 1600 → not a start');
+  eq(o.coverage.trackedBy, out.coverage.trackedBy, 'the tracked universe is identical to the sampled run');
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 

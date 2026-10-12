@@ -55,8 +55,28 @@ const median = (a) => { const b = a.filter(isNum).sort((x, y) => x - y); if (!b.
 const quantile = (sorted, q) => { if (!sorted.length) return null; const i = Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1)); return sorted[i]; };
 const INDICES = new Set(['NIFTY', 'BANKNIFTY', 'SENSEX', 'FINNIFTY', 'MIDCPNIFTY', 'BANKEX']);
 
-const DEFAULTS = Object.freeze({ from: '2026-10-09', to: null, iter: 2000, seed: 20261011, minN: 30, capital: 25000, tick: 0.05, slipTicks: 2, staleMin: 3 });
+/* T132 (2026-10-13): bars 'sampled' (default, the stored minute samples) | 'official' (Dhan 1-min exchange candles from
+   bt-data/official-opt-1min via tools/official-option-bars.js; the contract universe, ATM pick and mirror strike stay the
+   sampled ones, so only the bars change). spotSource 'sampled' | 'official' (stock underlying: blast-watch LTP vs Dhan
+   official 1-min od-forward / stock-1min; index underlying is the official bt-data 1-min in both). */
+const DEFAULTS = Object.freeze({ from: '2026-10-09', to: null, iter: 2000, seed: 20261011, minN: 30, capital: 25000, tick: 0.05, slipTicks: 2, staleMin: 3, bars: 'sampled', spotSource: null });
 const OUT_FILE = path.join(ROOT, 'data', 'alerts-engine', 'scorecard.json');
+const OUT_FILE_OFFICIAL = path.join(ROOT, 'data', 'alerts-engine', 'scorecard-official.json');
+
+/** T132: swap every stored series' bars for the official 1-min bars of the same contract (same universe). A contract
+ *  with no official bars keeps an EMPTY path and the reason (offWhy) — never the sampled bars. → coverage counts */
+function applyOfficial(store, OB, day) {
+  const cov = { index: { contracts: 0, official: 0 }, stock: { contracts: 0, official: 0 } };
+  for (const arr of store.by.values()) for (const s of arr) {
+    const part = INDICES.has(s.sym) ? cov.index : cov.stock;
+    part.contracts++;
+    const off = OB.get(s.sym, s.type, s.strike, s.expiry);
+    if (off && off.length) { s.bars = off.map((b) => ({ t: b.t, m: minOf(b.t), o: b.o, h: b.h, l: b.l, c: b.c })); s.src = 'Dhan official 1-min OHLC'; s.offWhy = null; part.official++; }
+    else { s.bars = []; s.src = 'official (none)'; s.offWhy = OB.missingWhy(s.sym, s.type, s.strike, s.expiry); }
+  }
+  for (const p of [cov.index, cov.stock]) p.pct = p.contracts ? r1((100 * p.official) / p.contracts) : null;
+  return cov;
+}
 
 /* ── the owner's exit numbers (config/option-system.json — the Phase 4 simulator reads the same keys) ── */
 function exitConfig() {
@@ -318,6 +338,9 @@ function build(opts = {}) {
   const X = opts.exit || exitConfig();
   const dirs = { alerts: o.alertsDir || path.join(ROOT, 'data', 'alerts-engine'), optCandles: o.optCandlesDir || path.join(ROOT, 'data', 'opt-candles'), blastMin: o.blastMinDir || path.join(ROOT, 'data', 'blast-watch', 'min') };
   const days = alertDays(dirs.alerts, o.from, o.to);
+  const official = o.bars === 'official';
+  const spotSource = o.spotSource || (official ? 'official' : 'sampled');
+  const OB = official ? (o.officialLoader || require('./tools/official-option-bars.js').loader) : null;
   const rows = [], dayInfo = [];
   for (const day of days) {
     const { rows: alerts, bad } = readAlerts(dirs.alerts, day);
@@ -325,7 +348,9 @@ function build(opts = {}) {
     const ix = loadIndexOptions(store, dirs.optCandles, day);
     const st = loadStockMinutes(store, spotsBlast, dirs.blastMin, day);
     let trading = null; try { trading = require('./market-calendar.js').isTradingDay(day); } catch (e) { trading = null; }
-    dayInfo.push({ day, alerts: alerts.length, badLines: bad, tradingDay: trading, indexPremiums: ix, stockPremiums: st });
+    const offDay = official ? OB(day) : null;
+    const officialCoverage = official ? { file: offDay.ok, why: offDay.ok ? null : offDay.why, ...applyOfficial(store, offDay, day) } : null;
+    dayInfo.push({ day, alerts: alerts.length, badLines: bad, tradingDay: trading, indexPremiums: ix, stockPremiums: st, ...(official ? { officialCoverage } : {}) });
     const spotCache = new Map(), trailCache = new Map();
     const spotOf = (sym) => {
       if (spotCache.has(sym)) return spotCache.get(sym);
@@ -337,7 +362,7 @@ function build(opts = {}) {
       } catch (e) { all = []; }
       let todays = all.filter((r) => ymd(r.t) === day);
       let src = 'bt-data 1-min (Phase 4 loader)';
-      if (!INDICES.has(sym) && spotsBlast.has(sym)) { todays = spotsBlast.get(sym); all = all.filter((r) => ymd(r.t) !== day).concat(todays); src = 'blast-watch spot LTP'; }
+      if (spotSource !== 'official' && !INDICES.has(sym) && spotsBlast.has(sym)) { todays = spotsBlast.get(sym); all = all.filter((r) => ymd(r.t) !== day).concat(todays); src = 'blast-watch spot LTP'; }
       const v = { todays, all, src };
       spotCache.set(sym, v); return v;
     };
@@ -353,7 +378,7 @@ function build(opts = {}) {
            from the warning to square-off, signed by the position (long / short). warningRight = holding on lost. */
         if (a.rule === 'revAgainstOpen' && a.contract && (a.contract.type === 'CE' || a.contract.type === 'PE') && isNum(Number(a.contract.strike))) {
           const ser = store.get(a.contract.sym, a.contract.type, Number(a.contract.strike), a.contract.expiry || null);
-          row.exit = ser ? exitWarnOn(ser, a, /SHORT/i.test(String((a.fields || {}).side || '')), { staleMin: o.staleMin, cfg: X.cfg })
+          row.exit = ser && !ser.bars.length && ser.offWhy ? { measured: false, why: ser.offWhy } : ser ? exitWarnOn(ser, a, /SHORT/i.test(String((a.fields || {}).side || '')), { staleMin: o.staleMin, cfg: X.cfg })
             : { measured: false, why: `${a.contract.sym} ${a.contract.strike} ${a.contract.type} not in the stored minute premiums` };
         }
         rows.push(row); continue;
@@ -371,16 +396,23 @@ function build(opts = {}) {
         const strikesOwn = store.strikes(sym, type);
         const spot = spotAt(sigM);
         if (leg.kind === 'side') { strike = isNum(spot) ? nearestStrike(strikesOwn, spot) : null; row.leg.atm = strike; row.leg.spot = r2(spot); }
-        const ser = isNum(strike) ? store.get(sym, type, strike, leg.expiry) : null;
+        let ser = isNum(strike) ? store.get(sym, type, strike, leg.expiry) : null;
+        /* official: a contract NAMED on the alert but absent from the sampled ladder is priced when its official bars exist */
+        if (!ser && official && leg.kind === 'contract' && isNum(strike)) {
+          const off = offDay.get(sym, type, strike, leg.expiry);
+          /* not added to the store: the strike ladder (ATM / mirror picks of later alerts) stays the sampled one */
+          if (off && off.length) ser = { sym, type, strike, expiry: leg.expiry || null, src: 'Dhan official 1-min OHLC (named contract, not in the sampled ladder)', bars: off.map((b) => ({ t: b.t, m: minOf(b.t), o: b.o, h: b.h, l: b.l, c: b.c })) };
+        }
         const ctxBase = { day, sym, DATA, lot, capital: o.capital, tick: o.tick, slipTicks: o.slipTicks ?? X.slipTicks, cfg: X.cfg, staleMin: o.staleMin, spotAt, expiry, trail: trailOf(sym) };
         if (!ser) row.own = { measured: false, why: leg.kind === 'side' && !isNum(spot) ? 'no underlying price at the alert to find ATM' : `${sym} ${strike ?? 'ATM'} ${type} not in the stored minute premiums (${INDICES.has(sym) ? 'data/opt-candles' : 'blast-watch ladder'})` };
+        else if (!ser.bars.length && ser.offWhy) row.own = { measured: false, why: ser.offWhy };
         else row.own = tradeOn(ser, a, { ...ctxBase, step: stepOf(strikesOwn) }, leg.kind === 'contract' && a.fields && isNum(a.fields.premium) ? a.fields.premium : null);
         /* the random side: same minute, same distance from spot, the other type (the coin may also pick the own leg) */
         const other = type === 'CE' ? 'PE' : 'CE';
         const strikesOther = store.strikes(sym, other);
         const mk = isNum(spot) && isNum(strike) ? nearestStrike(strikesOther, mirrorTarget(spot, strike)) : null;
         const serO = isNum(mk) ? store.get(sym, other, mk, leg.expiry) : null;
-        row.rnd = serO ? { ...tradeOn(serO, a, { ...ctxBase, step: stepOf(strikesOther) }), mirrorOf: `${strike} ${type} @ spot ${r2(spot)}` }
+        row.rnd = serO && !serO.bars.length && serO.offWhy ? { measured: false, why: serO.offWhy, mirrorOf: `${strike} ${type} @ spot ${r2(spot)}` } : serO ? { ...tradeOn(serO, a, { ...ctxBase, step: stepOf(strikesOther) }), mirrorOf: `${strike} ${type} @ spot ${r2(spot)}` }
           : { measured: false, why: !isNum(spot) ? 'no underlying price at the alert (distance from spot unknown)' : `mirror ${other} near ${r2(mirrorTarget(spot, strike))} not stored` };
         if (!row.own.measured) row.why = row.own.why;
       } else {
@@ -390,7 +422,18 @@ function build(opts = {}) {
       rows.push(row);
     }
   }
-  return summarise(rows, dayInfo, o, X);
+  const res = summarise(rows, dayInfo, o, X);
+  res.bars = official ? 'official' : 'sampled';
+  res.spotSource = spotSource;
+  if (official) {
+    res.method.premiumSources = { index: 'Dhan official 1-min OHLC (bt-data/official-opt-1min, tools/official-option-bars.js); contract universe = data/opt-candles keys', stock: 'Dhan official 1-min OHLC (same file); contract universe = blast-watch ladder keys', missing: 'a contract with no official bars is UNMEASURED with the reason — never priced on sampled bars' };
+    res.method.underlyingSources = { index: 'bt-data/<index>-1min.json (Dhan official)', stock: 'Dhan official 1-min (bt-data/od-forward-1min, stock-1min, phase4 spot1m; equity ends 15:14)' };
+    const c = { index: { contracts: 0, official: 0 }, stock: { contracts: 0, official: 0 } };
+    for (const d of dayInfo) if (d.officialCoverage) for (const p of ['index', 'stock']) { c[p].contracts += d.officialCoverage[p].contracts; c[p].official += d.officialCoverage[p].official; }
+    for (const p of ['index', 'stock']) c[p].pct = c[p].contracts ? r1((100 * c[p].official) / c[p].contracts) : null;
+    res.officialCoverage = c;
+  }
+  return res;
 }
 
 function groupStats(list, o, seedSalt) {
@@ -474,12 +517,13 @@ function readSaved(file = OUT_FILE, { rows = false } = {}) {
   return j;
 }
 
-module.exports = { build, write, readSaved, summarise, groupStats, randomSide, pf, legOf, symOf, scoreBucket, stepOf, nearestStrike, mirrorTarget, barAtOrBefore, tradeOn, underlyingOn, exitWarnOn, trailMaker, alertDays, loadIndexOptions, loadStockMinutes, newStore, DEFAULTS, OUT_FILE };
+module.exports = { build, write, readSaved, summarise, groupStats, randomSide, pf, legOf, symOf, scoreBucket, stepOf, nearestStrike, mirrorTarget, barAtOrBefore, tradeOn, underlyingOn, exitWarnOn, trailMaker, alertDays, loadIndexOptions, loadStockMinutes, newStore, applyOfficial, DEFAULTS, OUT_FILE, OUT_FILE_OFFICIAL };
 
 if (require.main === module) {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-  const res = build({ from: arg('from', DEFAULTS.from), to: arg('to', null), iter: Number(arg('iter', DEFAULTS.iter)), seed: Number(arg('seed', DEFAULTS.seed)) });
-  if (!process.argv.includes('--dry')) console.log('written', write(res));
+  const bars = arg('bars', 'sampled') === 'official' ? 'official' : 'sampled';
+  const res = build({ from: arg('from', DEFAULTS.from), to: arg('to', null), iter: Number(arg('iter', DEFAULTS.iter)), seed: Number(arg('seed', DEFAULTS.seed)), bars });
+  if (!process.argv.includes('--dry')) console.log('written', write(res, bars === 'official' ? OUT_FILE_OFFICIAL : OUT_FILE));
   const h = res.headline;
   console.log(JSON.stringify({ headline: h, infoOnlyCandidates: res.infoOnlyCandidates, unmeasuredReasons: res.unmeasuredReasons.slice(0, 8) }, null, 1));
   for (const g of res.byRule) console.log([g.key, g.priority, g.alerts, g.entryAlerts, 'prem', g.measuredPremium, 'und', g.measuredUnderlying, 'um', g.unmeasured, '0lot', g.zeroLot, '40%', g.pct40, 'SL', g.pctSL, '2x', g.pct2x, '5x', g.pct5x, 'PF', g.pf, 'paired', g.paired, g.random ? `B0 ${g.random.b0} p95 ${g.random.p95} pct ${g.random.pct}` : '', g.underlying ? `UND pf ${g.underlying.pf} ${g.underlying.random ? 'pct ' + g.underlying.random.pct : ''}` : '', '=>', g.verdict.basis, g.verdict.beatsRandom].join(' '));

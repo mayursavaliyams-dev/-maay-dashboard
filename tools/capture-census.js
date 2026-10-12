@@ -350,10 +350,30 @@ function defaultDirs() {
   };
 }
 
+/** T132: official stock bars — the same window and the same "≥ N lots traded in its minute" endpoint rule, on the
+ *  exchange 1-min candle (real O/H/L/C + the minute's own volume) instead of one LTP + a day-volume difference */
+function officialStockBars(off, minUnits) {
+  const out = [];
+  for (const b of off) {
+    const m = istMin(b.t);
+    if (m < DEF.WINDOW_FROM_MIN || m > DEF.WINDOW_TO_MIN) continue;
+    const ok = [b.o, b.h, b.l, b.c].every(isNum) && b.l > 0 && isNum(b.v) && b.v >= minUnits;
+    out.push({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, vol: isNum(b.v) ? b.v : null, valid: ok });
+  }
+  return out;
+}
+
 function census(day, dirs = defaultDirs(), opts = {}) {
   const notes = [], missing = [];
   const moves = []; let tracked = 0, eligible = 0;
   const trackedBy = { INDEX: 0, STOCK: 0 }, eligibleBy = { INDEX: 0, STOCK: 0 };
+  /* T132: bars 'official' — the SAME contract universe (opt-candles keys / blast-watch keys), each priced on its Dhan
+     official 1-min candles (bt-data/official-opt-1min); a contract with no official bars is not eligible (counted) */
+  const official = opts.bars === 'official';
+  const OB = official ? (opts.officialLoader || require(path.join(ROOT, 'tools', 'official-option-bars.js')).loader)(day) : null;
+  const offCov = { INDEX: { tracked: 0, official: 0 }, STOCK: { tracked: 0, official: 0 } };
+  const notFetched = {};
+  if (official && !OB.ok) missing.push(OB.why);
 
   /* alerts + signals */
   const alertsFile = path.join(dirs.alerts, `alerts-${day}.jsonl`);
@@ -397,7 +417,14 @@ function census(day, dirs = defaultDirs(), opts = {}) {
       const [sym, st, side] = k.split('|'); const strike = Number(st);
       if (!Array.isArray(candles) || !isNum(strike) || (side !== 'CE' && side !== 'PE')) { missing.push(`INDEX ${k}: unreadable key/series`); continue; }
       tracked++; trackedBy.INDEX++;
-      const bars = indexBars(day, candles, idx.savedAt);
+      let bars;
+      if (official) {
+        offCov.INDEX.tracked++;
+        const off = OB.get(sym, side, strike, null);
+        if (!off || !off.length) { const w = OB.missingWhy(sym, side, strike, null); notFetched[w] = (notFetched[w] || 0) + 1; continue; }
+        offCov.INDEX.official++;
+        bars = indexBars(day, off.map((b) => [b.t, b.o, b.h, b.l, b.c]), null);
+      } else bars = indexBars(day, candles, idx.savedAt);
       if (!bars.some((b) => b.valid && b.l >= DEF.MIN_LOW)) { if (!bars.length) missing.push(`INDEX ${k}: no closed candle in 09:21-15:29`); continue; }
       eligible++; eligibleBy.INDEX++;
       const mv = bestMove(bars);
@@ -418,7 +445,14 @@ function census(day, dirs = defaultDirs(), opts = {}) {
       const [sym, side, st, exp] = k.split('|'); const strike = Number(st);
       tracked++; trackedBy.STOCK++;
       const lot = lots.get(sym) || null;
-      const bars = stockBars(snaps, DEF.N_LOTS * (lot || 1));
+      let bars;
+      if (official) {
+        offCov.STOCK.tracked++;
+        const off = OB.get(sym, side, strike, exp || null);
+        if (!off || !off.length) { const w = OB.missingWhy(sym, side, strike, exp || null); notFetched[w] = (notFetched[w] || 0) + 1; continue; }
+        offCov.STOCK.official++;
+        bars = officialStockBars(off, DEF.N_LOTS * (lot || 1));
+      } else bars = stockBars(snaps, DEF.N_LOTS * (lot || 1));
       if (!bars.some((b) => b.valid && b.l >= DEF.MIN_LOW)) continue;
       eligible++; eligibleBy.STOCK++;
       const mv = bestMove(bars);
@@ -438,12 +472,19 @@ function census(day, dirs = defaultDirs(), opts = {}) {
     INDEX: randomRecall(day, m2.filter((m) => m.src === 'INDEX'), alerts, opts.iter),
     STOCK: randomRecall(day, m2.filter((m) => m.src === 'STOCK'), alerts, opts.iter),
   } : null;
+  if (official) {
+    for (const p of ['INDEX', 'STOCK']) offCov[p].pct = offCov[p].tracked ? r2((offCov[p].official / offCov[p].tracked) * 100) : null;
+    offCov.notFetched = Object.entries(notFetched).sort((a, b) => b[1] - a[1]).map(([why, n]) => ({ why, n }));
+    offCov.note = 'universe = the sampled contracts of the day; fetched = every sampled contract whose best move reached >= 1.5X, every scorecard own / mirror contract; the rest (sampled best < 1.5X) were NOT fetched, so official 2X / 5X counts are a LOWER bound';
+  }
   const out = {
-    day, generatedAt: new Date().toISOString(), tool: 'tools/capture-census.js (T39)', brokerCalls: 0,
+    day, generatedAt: new Date().toISOString(), tool: 'tools/capture-census.js (T39' + (official ? ', T132 official bars' : '') + ')', brokerCalls: 0,
+    bars: official ? 'official' : 'sampled',
+    ...(official ? { officialCoverage: offCov, officialFile: OB.ok ? `bt-data/official-opt-1min/${day}.json.gz (${OB.calls == null ? '?' : Math.round(OB.calls)} Dhan calls)` : null } : {}),
     definition: { ...DEF, notPredictive: { fact: [...FACT_RULES], position: [...POSITION_RULES], ops: [...OPS_RULES] }, signClasses: SIGN_CLASSES },
     sources: {
-      index: idx && !idx.error ? 'data/opt-candles (1-min OHLC, no volume, no expiry in key)' : null,
-      stock: stk && !stk.error ? 'data/blast-watch/min (minute LTP + day volume)' : null,
+      index: idx && !idx.error ? (official ? 'Dhan official 1-min OHLC (bt-data/official-opt-1min) for the data/opt-candles contract keys; flat-print rule unchanged, volume not used (identical method)' : 'data/opt-candles (1-min OHLC, no volume, no expiry in key)') : null,
+      stock: stk && !stk.error ? (official ? 'Dhan official 1-min OHLC + minute volume (bt-data/official-opt-1min) for the blast-watch contract keys' : 'data/blast-watch/min (minute LTP + day volume)') : null,
       alerts: hasAlerts ? `data/alerts-engine/alerts-${day}.jsonl (${AL.rows.length} rows)` : null,
       writingFlow: WF.present ? `data/writing-flow/${day}.jsonl` : null,
       emaCards: CD.present ? `${path.relative(ROOT, dirs.cards).split(path.sep).join('/')}/cards-${day}.jsonl (config/alerts.json inputs.emaCardsDir)` : null,
@@ -528,10 +569,14 @@ function main(argv) {
   const days = argv.filter((a) => /^\d{4}-\d{2}-\d{2}$/.test(a));
   const list = days.length ? days : allDays(dirs);
   const sw = require(path.join(ROOT, 'safe-write.js'));
+  /* T132: --bars official → data/capture-census/official/<day>.json (the sampled <day>.json stays what the API serves) */
+  const bi = argv.indexOf('--bars');
+  const bars = bi >= 0 && argv[bi + 1] === 'official' ? 'official' : 'sampled';
+  const outDir = bars === 'official' ? path.join(dirs.out, 'official') : dirs.out;
   const rows = [];
   for (const day of list) {
-    const c = census(day, dirs);
-    if (write) sw.writeJsonSync(path.join(dirs.out, `${day}.json`), c);
+    const c = census(day, dirs, { bars });
+    if (write) sw.writeJsonSync(path.join(outDir, `${day}.json`), c);
     const s = c.summary;
     rows.push({ day, tracked: s.baseRate.tracked, eligible: s.baseRate.eligible, m2: s.baseRate.moves2x, m5: s.baseRate.moves5x, alerts: !!c.sources.alerts, acc: s.acceptance });
     console.log(`${day} tracked ${s.baseRate.tracked} eligible ${s.baseRate.eligible} 2X ${s.baseRate.moves2x} 5X ${s.baseRate.moves5x}` + (s.acceptance ? ` | EARLY ${s.x2.all.EARLY} LATE ${s.x2.all.LATE} MISSED ${s.x2.all.MISSED} recall ${s.acceptance.recall} random ${s.acceptance.randomRecall}` : ' | no alert log'));
@@ -541,4 +586,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { DEF, SIGN_CLASSES, bestMove, indexBars, stockBars, normAlert, matches, captureOf, xAt, firstSign, burstSignals, randomRecall, census, summarise, ruleKind, stepOf, rng, quantile, buildDay, main };
+module.exports = { DEF, SIGN_CLASSES, bestMove, indexBars, stockBars, officialStockBars, loadLots, loadStockDay, normAlert, matches, captureOf, xAt, firstSign, burstSignals, randomRecall, census, summarise, ruleKind, stepOf, rng, quantile, buildDay, main };

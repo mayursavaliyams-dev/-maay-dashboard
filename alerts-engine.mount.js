@@ -118,12 +118,16 @@ function mount(app, deps = {}) {
   app.get('/api/alerts-engine/scorecard', (req, res) => {
     try {
       /* read only; the builder (alert-scorecard.js, a backtest tool) is NOT loaded into the bot */
-      const file = deps.scorecardFile || require('path').join(E.dir, 'scorecard.json');
+      /* T132: ?bars=official serves the scorecard re-built on Dhan official 1-min bars (scorecard-official.json); the
+         label is the file's own bars field (a file built before T132 has none → 'sampled', as T78 labelled it) */
+      const wantOfficial = String(req.query.bars || '') === 'official';
+      const file = wantOfficial ? (deps.scorecardOfficialFile || require('path').join(E.dir, 'scorecard-official.json')) : (deps.scorecardFile || require('path').join(E.dir, 'scorecard.json'));
       const j = require('./safe-write.js').readJsonSync(file, { fallback: null });
-      if (!j) return res.status(404).json({ ok: false, error: 'NOT_BUILT', note: 'run: node alert-scorecard.js (writes data/alerts-engine/scorecard.json)' });
-      if (/^(1|true|yes)$/i.test(String(req.query.rows || ''))) return res.json({ ...j, bars: 'sampled' });   // T78: outcomes priced on recorded minute samples
+      if (!j) return res.status(404).json({ ok: false, error: 'NOT_BUILT', note: wantOfficial ? 'run: node tools/official-option-bars.js --fetch, then node alert-scorecard.js --bars official (writes data/alerts-engine/scorecard-official.json)' : 'run: node alert-scorecard.js (writes data/alerts-engine/scorecard.json)' });
+      const bars = j.bars === 'official' || j.bars === 'ws-trades' ? j.bars : 'sampled';
+      if (/^(1|true|yes)$/i.test(String(req.query.rows || ''))) return res.json({ ...j, bars });   // T78: outcomes priced on recorded minute samples
       const { rows, ...rest } = j;
-      res.json({ ...rest, bars: 'sampled', rowsOmitted: Array.isArray(rows) ? rows.length : 0 });
+      res.json({ ...rest, bars, rowsOmitted: Array.isArray(rows) ? rows.length : 0 });
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });
   /* T55 (S2 request 2026-10-12 00:19): the T39 capture census, read only. The file is served AS-IS plus ok:true;
@@ -141,6 +145,14 @@ function mount(app, deps = {}) {
   });
   app.get('/api/alerts-engine/capture', (req, res) => {
     try {
+      /* T132: ?bars=official&day=D → data/capture-census/official/<day>.json (the census re-built on official bars) */
+      if (String(req.query.bars || '') === 'official') {
+        const day = String(req.query.day || '');
+        if (!DAY.test(day)) return res.status(400).json({ ok: false, error: 'BAD_DAY', reason: 'bars=official needs day=YYYY-MM-DD' });
+        const j = require('./safe-write.js').readJsonSync(require('path').join(captureDir, 'official', `${day}.json`), { fallback: null });
+        if (!j || typeof j !== 'object') return res.status(404).json({ ok: false, error: 'NO_CENSUS', day, bars: 'official', reason: 'no official-bars census for this day (node tools/capture-census.js <day> --bars official)' });
+        return res.json({ ok: true, ...j });
+      }
       const days = captureDays();
       const asked = req.query.day == null || req.query.day === '' ? null : String(req.query.day);
       const day = asked == null ? (days.length ? days[days.length - 1] : null) : asked;
