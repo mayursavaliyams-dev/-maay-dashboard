@@ -1,0 +1,269 @@
+{
+ "_fixture": "REAL answer of GET /api/highlow/zones?symbol=NIFTY captured 2026-10-12 from :3000, trimmed (sources dropped, missing kept); used by test/ui-autochart.test.js (T56)",
+ "ok": true,
+ "info": "INFO_ONLY",
+ "verdict": "INFO ONLY — backtest PF 0.58 = luck (random 0.57)",
+ "notASignal": "zones are context only — this API never returns a side",
+ "backtest": {
+  "source": "docs/222 §3 · bt-data/highlow/result-2026-10-10.json",
+  "window": "2026-04-10..2026-10-09 (out of sample, real 5-min premiums, after costs)",
+  "decision": "INFO ONLY",
+  "gated": {
+   "family": "HL",
+   "what": "confirmed + every gate",
+   "n": 0
+  },
+  "ungated": {
+   "family": "HLC",
+   "what": "confirmed, no gates",
+   "n": 720,
+   "pf": 0.58,
+   "winPct": 35.7,
+   "rsPerTrade": -1323
+  },
+  "random": {
+   "family": "B0",
+   "what": "20 seeded coin flips of the side, same entry and exits",
+   "pf": 0.57
+  },
+  "reading": "the zones do not tell the direction better than luck"
+ },
+ "symbol": "NIFTY",
+ "day": "2026-10-12",
+ "isIndex": true,
+ "asOf": 1791799200000,
+ "asOfIst": "15:30",
+ "spot": 22363.35,
+ "atrDaily": 245.15,
+ "mergeDist": 61.29,
+ "zonesNote": null,
+ "levels": {
+  "PDH": {
+   "price": 22580.75,
+   "knownAt": 1791776700000,
+   "knownAtIst": "09:15",
+   "source": "sessions of bt-data/nifty-1min.json with ≥ 360 bars"
+  },
+  "PDL": {
+   "price": 22294.75,
+   "knownAt": 1791776700000,
+   "knownAtIst": "09:15",
+   "source": "sessions of bt-data/nifty-1min.json with ≥ 360 bars"
+  },
+  "PWH": {
+   "price": 22776.1,
+   "knownAt": 1791776700000,
+   "knownAtIst": "09:15",
+   "source": "sessions of bt-data/nifty-1min.json with ≥ 360 bars"
+  },
+  "PWL": {
+   "price": 22179.9,
+   "knownAt": 1791776700000,
+   "knownAtIst": "09:15",
+   "source": "sessions of bt-data/nifty-1min.json with ≥ 360 bars"
+  },
+  "ORBH": {
+   "price": 22651.1,
+   "knownAt": 1791776880000,
+   "knownAtIst": "09:18",
+   "source": "bt-data/nifty-1min.json"
+  },
+  "ORBL": {
+   "price": 22585.8,
+   "knownAt": 1791776880000,
+   "knownAtIst": "09:18",
+   "source": "bt-data/nifty-1min.json"
+  },
+  "VWAP_UP": null,
+  "VWAP_DN": null,
+  "CPR_TC": {
+   "price": 22492.88,
+   "knownAt": 1791776700000,
+   "knownAtIst": "09:15",
+   "source": "sessions of bt-data/nifty-1min.json with ≥ 360 bars"
+  },
+  "CPR_BC": {
+   "price": 22437.75,
+   "knownAt": 1791776700000,
+   "knownAtIst": "09:15",
+   "source": "sessions of bt-data/nifty-1min.json with ≥ 360 bars"
+  },
+  "CE_WALL": null,
+  "PE_WALL": null,
+  "MAX_CW": null,
+  "MAX_PW": null
+ },
+ "missing": [
+  {
+   "type": "VWAP_UP",
+   "reason": "an index has no volume — no VWAP"
+  },
+  {
+   "type": "VWAP_DN",
+   "reason": "an index has no volume — no VWAP"
+  },
+  {
+   "type": "CE_WALL",
+   "reason": "no option OI series held for this day (bt-data/phase4/cache/ro covers the backtest window only)"
+  },
+  {
+   "type": "PE_WALL",
+   "reason": "no option OI series held for this day (bt-data/phase4/cache/ro covers the backtest window only)"
+  },
+  {
+   "type": "MAX_CW",
+   "reason": "no option OI series held for this day (bt-data/phase4/cache/ro covers the backtest window only)"
+  },
+  {
+   "type": "MAX_PW",
+   "reason": "no option OI series held for this day (bt-data/phase4/cache/ro covers the backtest window only)"
+  }
+ ],
+ "zones": [
+  {
+   "id": 1,
+   "lo": 22179.9,
+   "hi": 22179.9,
+   "mid": 22179.9,
+   "strength": 1,
+   "count": 1,
+   "types": [
+    "PWL"
+   ],
+   "levels": [
+    {
+     "type": "PWL",
+     "price": 22179.9
+    }
+   ],
+   "position": "below",
+   "minStrengthMet": false,
+   "confirmedAt": 1791776700000,
+   "broken": null,
+   "info": "INFO_ONLY"
+  },
+  {
+   "id": 2,
+   "lo": 22294.75,
+   "hi": 22294.75,
+   "mid": 22294.75,
+   "strength": 1,
+   "count": 1,
+   "types": [
+    "PDL"
+   ],
+   "levels": [
+    {
+     "type": "PDL",
+     "price": 22294.75
+    }
+   ],
+   "position": "below",
+   "minStrengthMet": false,
+   "confirmedAt": 1791776700000,
+   "broken": null,
+   "info": "INFO_ONLY"
+  },
+  {
+   "id": 3,
+   "lo": 22437.75,
+   "hi": 22492.88,
+   "mid": 22465.32,
+   "strength": 2,
+   "count": 2,
+   "types": [
+    "CPR_BC",
+    "CPR_TC"
+   ],
+   "levels": [
+    {
+     "type": "CPR_BC",
+     "price": 22437.75
+    },
+    {
+     "type": "CPR_TC",
+     "price": 22492.88
+    }
+   ],
+   "position": "above",
+   "minStrengthMet": false,
+   "confirmedAt": 1791776700000,
+   "broken": null,
+   "info": "INFO_ONLY"
+  },
+  {
+   "id": 4,
+   "lo": 22580.75,
+   "hi": 22585.8,
+   "mid": 22583.28,
+   "strength": 2,
+   "count": 2,
+   "types": [
+    "ORBL",
+    "PDH"
+   ],
+   "levels": [
+    {
+     "type": "PDH",
+     "price": 22580.75
+    },
+    {
+     "type": "ORBL",
+     "price": 22585.8
+    }
+   ],
+   "position": "above",
+   "minStrengthMet": false,
+   "confirmedAt": 1791776880000,
+   "broken": null,
+   "info": "INFO_ONLY"
+  },
+  {
+   "id": 5,
+   "lo": 22651.1,
+   "hi": 22651.1,
+   "mid": 22651.1,
+   "strength": 1,
+   "count": 1,
+   "types": [
+    "ORBH"
+   ],
+   "levels": [
+    {
+     "type": "ORBH",
+     "price": 22651.1
+    }
+   ],
+   "position": "above",
+   "minStrengthMet": false,
+   "confirmedAt": 1791776880000,
+   "broken": null,
+   "info": "INFO_ONLY"
+  },
+  {
+   "id": 6,
+   "lo": 22776.1,
+   "hi": 22776.1,
+   "mid": 22776.1,
+   "strength": 1,
+   "count": 1,
+   "types": [
+    "PWH"
+   ],
+   "levels": [
+    {
+     "type": "PWH",
+     "price": 22776.1
+    }
+   ],
+   "position": "above",
+   "minStrengthMet": false,
+   "confirmedAt": 1791776700000,
+   "broken": null,
+   "info": "INFO_ONLY"
+  }
+ ],
+ "broken": [],
+ "requestedAt": 1791815612281,
+ "brokerCalls": 0
+}

@@ -32,7 +32,7 @@ ok(/id: 'reels',\s+t: 'REELS',\s+h: '\/reels\.html'/.test(kit) && fs.existsSync(
 
 // ── one component, existing data only ───────────────────────────────────────
 const urls = [...strip(chart).matchAll(/'\/api\/([a-z0-9\-/]+)/g)].map((m) => m[1].replace(/\/$/, ''));
-const allowed = ['chart/candles', 'autochart', 'chart/daily', 'iv-oi-ema/chart', 'iv-oi-ema/option', 'writing-flow/chart', 'chart/universe'];   // chart/daily: S1 2026-10-10 night (WORKLOCK queue)
+const allowed = ['chart/candles', 'autochart', 'chart/daily', 'iv-oi-ema/chart', 'iv-oi-ema/option', 'writing-flow/chart', 'chart/universe', 'highlow/zones'];   // chart/daily: S1 2026-10-10 night (WORKLOCK queue); highlow/zones: S1 T43 2026-10-12 (T56)
 const bad = urls.filter((u) => !allowed.some((a) => u.indexOf(a) === 0));
 ok(urls.length >= 5 && bad.length === 0, `the drawer reads only existing endpoints (${[...new Set(urls)].join(', ')})${bad.length ? ' — unexpected: ' + bad.join(', ') : ''}`);
 ok(/\/vendor\/lightweight-charts\.js/.test(chart) && /v4\.2\.3/.test(fs.readFileSync(path.join(PUB, 'vendor', 'lightweight-charts.js'), 'utf8').slice(0, 300)), 'Lightweight Charts stays the shipped v4.2.3 — no CDN');

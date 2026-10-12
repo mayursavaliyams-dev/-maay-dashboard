@@ -14,7 +14,11 @@
  *     trendline / fib switches are too;
  *   · fixture: badge in the drawer, every fixture drawing passes the swing check.
  * Source half: ui-chart.js wires the bar, the badge, the guard; the MAILBOX request line exists.
- * Browser half (1366 / 390 px, toggles switched, no console errors) — headless Edge, reports/ui/2026-10-11/t30-*.png.
+ * T56 (docs/233 §T56): the fifth switch, High-Low zones from /api/highlow/zones — drawn only from the payload
+ *   (real trimmed fixture test/fixtures/ui-live-2026-10-12/highlow-zones-NIFTY.json), confirmedAt look-ahead guard,
+ *   INFO ONLY badge text from the payload, default OFF, 'no zones' / 'unavailable' states.
+ * Browser half (1366 / 390 px, toggles switched, no console errors) — headless Edge, reports/ui/2026-10-11/t30-*.png,
+ *   reports/ui/2026-10-12/t56-*.png.
  */
 'use strict';
 const assert = require('assert');
@@ -91,9 +95,9 @@ ok(P.checkFixture({ bars: fbars, layers: bad2 }, 300).dropped.length === 1, 'a f
 // ── persistence ───────────────────────────────────────────────────────────
 const mem = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = String(v); } };
 ok(P.load(mem) === null, 'nothing stored → null (defaults)');
-ok(P.save({ ribbon: true, trendlines: false, fib: true, zones: true }, mem) === true, 'save writes the four switches');
+ok(P.save({ ribbon: true, trendlines: false, fib: true, zones: true }, mem) === true, 'save writes the five switches');
 const back = P.load(mem);
-ok(back.ribbon === true && back.trendlines === false && back.fib === true && back.zones === true && Object.keys(back).length === 4, 'load returns exactly what was saved (ribbon on, trendlines off, fib on, zones on)');
+ok(back.ribbon === true && back.trendlines === false && back.fib === true && back.zones === true && back.hlzones === false && Object.keys(back).length === 5, 'load returns exactly what was saved (ribbon on, trendlines off, fib on, zones on, High-Low zones off)');
 ok(JSON.parse(mem.d[P.KEY]).fib === true && P.KEY === 'ag.autochartPack.v1', 'stored under ag.autochartPack.v1 as JSON');
 mem.d[P.KEY] = '{broken';
 caught.length = 0;
@@ -109,11 +113,12 @@ ok(live.zones.enabled === false && live.zones.why === 'waiting for S1 API', 'liv
 const down = P.availability({ fixture: false, api: false });
 ok(!down.trendlines.enabled && !down.fib.enabled && /waiting for S1 API/.test(down.fib.why) && down.ribbon.enabled, '/api/autochart missing: trendlines + fib disabled "waiting for S1 API"; ribbon still computed');
 const fx = P.availability({ fixture: true });
-ok(P.IDS.every((id) => fx[id].enabled && /FIXTURE/.test(fx[id].why)), 'fixture: all four enabled, each says FIXTURE');
-ok(P.IDS.join() === 'ribbon,trendlines,fib,zones', 'four switches: EMA ribbon, trendlines, fib, zones');
+ok(['ribbon', 'trendlines', 'fib', 'zones'].every((id) => fx[id].enabled && /FIXTURE/.test(fx[id].why)), 'fixture: the four T30 switches enabled, each says FIXTURE');
+ok(fx.hlzones.enabled === false && /fixture mode/.test(fx.hlzones.why), 'fixture: High-Low zones disabled (live zones are never drawn on synthetic bars)');
+ok(P.IDS.join() === 'ribbon,trendlines,fib,zones,hlzones', 'five switches: EMA ribbon, trendlines, fib, zones, High-Low zones');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const html = P.barHtml(esc);
-ok((html.match(/role="switch"/g) || []).length === 4 && /EMA ribbon/.test(html) && /Trendlines/.test(html) && /Fib/.test(html) && /Zones/.test(html), 'bar: four labelled switches (role=switch)');
+ok((html.match(/role="switch"/g) || []).length === 5 && /EMA ribbon/.test(html) && /Trendlines/.test(html) && /Fib/.test(html) && /Zones/.test(html) && /High-Low zones/.test(html), 'bar: five labelled switches (role=switch)');
 ok(/Drawings are not signals/.test(html) && /uicPackLegend/.test(html), 'bar carries the legend slot and "Drawings are not signals"');
 const lg = P.legendHtml({ ribbon: true, trendlines: true, fib: true, zones: true }, { e9: 'a', e21: 'b', e50: 'c', e200: 'd', up: 'g', down: 'r', amber: 'y' });
 ok(['EMA 9', 'EMA 21', 'EMA 50', 'EMA 200', 'support', 'resistance', 'fib levels', 'demand zone', 'supply zone'].every((t) => lg.includes(t)), 'legend names every drawn series');
@@ -132,5 +137,82 @@ ok(!/catch\s*(\([_a-zA-Z]*\)\s*)?\{\s*\}/.test(pack) && !/catch\s*(\([_a-zA-Z]*\
 ok(!/\b(CALL|PUT)\b(?! \/)/.test(pack.replace(/never a CALL \/ PUT/g, '')), 'no CALL / PUT advice words in the pack module');
 const mail = read('MAILBOX.md');
 ok(/2026-10-11 \d\d:\d\d \| S2 → S1 \| T30 API request \|[^\n]*GET \/api\/autochart[^\n]*layers\.zones/.test(mail), 'MAILBOX has the T30 zones API request line');
+
+
+// ── T56 High-Low zones (fifth switch, /api/highlow/zones) ─────────────────
+console.log(' T56 High-Low zones');
+const HL = JSON.parse(read('test/fixtures/ui-live-2026-10-12/highlow-zones-NIFTY.json'));
+ok(HL.ok === true && HL.info === 'INFO_ONLY' && HL.zones.length === 6 && /REAL answer/.test(HL._fixture), 'fixture is the real trimmed NIFTY answer (6 zones, INFO_ONLY)');
+const memD = { d: {}, getItem(k) { return this.d[k] || null; }, setItem(k, v) { this.d[k] = String(v); } };
+ok(P.load(memD) === null, 'default: nothing stored → the drawer starts with ST.pack.hlzones false (default OFF)');
+P.save({ ribbon: true }, memD);
+ok(P.load(memD).hlzones === false, 'saving other switches leaves High-Low zones OFF');
+P.save({ hlzones: true }, memD);
+ok(P.load(memD).hlzones === true, 'High-Low zones switch remembered under the same key as the others');
+const chartSrc = read('public/js/ui-chart.js');
+ok(/hlzones: false \}/.test(chartSrc) && /ST\.pack\.hlzones = saved\.hlzones/.test(chartSrc), 'ui-chart.js: hlzones false in the initial state, restored only from storage');
+// states
+const sOk = P.hlState(HL);
+ok(sOk.state === 'ok' && P.availability({ api: true, hl: sOk }).hlzones.enabled === true, 'payload with zones → switch enabled');
+const none = P.hlState(Object.assign({}, HL, { zones: [], zonesNote: 'no levels known yet' }));
+const aNone = P.availability({ api: true, hl: none }).hlzones;
+ok(none.state === 'none' && aNone.enabled === false && aNone.why === 'no zones' && /no levels known yet/.test(aNone.detail), 'payload with no zones → disabled "no zones" (zonesNote in the tooltip)');
+const e404 = P.hlState({ ok: false, code: 'NO_SPOT', error: 'no 1-min spot file held for ZZZZ', info: 'INFO_ONLY', verdict: HL.verdict });
+const e500 = P.hlState({ ok: false, status: 500, error: 'HTTP 500 (not JSON)' });
+const eNet = P.hlState({ ok: false, error: 'could not reach the server: Failed to fetch' });
+ok([e404, e500, eNet].every((x) => x.state === 'unavailable') && P.availability({ api: true, hl: e404 }).hlzones.why === 'unavailable' && /NO_SPOT/.test(e404.why) && /HTTP 500/.test(e500.why), '4xx / 5xx / no server → disabled "unavailable" with the reason');
+ok(P.availability({ api: true }).hlzones.enabled === false && /loading/.test(P.availability({ api: true }).hlzones.why), 'not answered yet → disabled "loading…"');
+ok(P.hlState({ na: 'High-Low zones are drawn on the underlying, not on an option contract' }).state === 'none', 'option contract chart → "no zones" (zones are underlying prices)');
+// drawn only from the payload
+const endMs = HL.asOf;                                   // 15:30 close of the last bar
+const dr = P.hlDrawable(HL, endMs);
+ok(dr.zones.length === 6 && dr.dropped === 0, 'all 6 payload zones drawable at the 15:30 close');
+const lines = P.hlLines(dr.zones, 'v');
+const want = []; HL.zones.forEach((z) => { if (z.lo === z.hi) want.push(z.lo); else want.push(z.hi, z.lo); });
+ok(lines.length === want.length && lines.every((l, i) => l.price === want[i]), `price lines are exactly the payload's lo / hi (${lines.length} lines, nothing computed)`);
+ok(lines.every((l) => / · INFO ONLY$/.test(l.title) && /^HL /.test(l.title)) && lines.some((l) => /HL CPR_BC\+CPR_TC top/.test(l.title)), 'every line titled from the payload types, ending INFO ONLY');
+const inv = JSON.parse(JSON.stringify(HL)); inv.zones[0].lo = 1; inv.zones[0].hi = 2;
+ok(P.hlLines(P.hlDrawable(inv, endMs).zones, 'v')[0].price === 2 && P.hlLines(P.hlDrawable(inv, endMs).zones, 'v')[1].price === 1, 'changing the payload changes the lines — the browser draws what it is sent');
+ok(P.hlDrawable({ ok: false, zones: HL.zones }, endMs).zones.length === 0, 'an error payload draws nothing');
+// look-ahead guard
+const at0916 = HL.zones[0].confirmedAt + 60000;          // 09:16 — before the 09:18 ORB levels were known
+const early = P.hlDrawable(HL, at0916);
+ok(early.zones.length === 4 && early.dropped === 2 && early.zones.every((z) => z.confirmedAt <= at0916), 'cut at 09:16: the two zones confirmed 09:18 (ORB) are dropped, 4 drawn');
+ok(P.hlDrawable(HL, HL.zones[0].confirmedAt - 1).zones.length === 0, 'cut before 09:15: nothing drawn');
+const fut = JSON.parse(JSON.stringify(HL)); fut.zones[2].confirmedAt = endMs + 300000; delete fut.zones[3].confirmedAt;
+const fd = P.hlDrawable(fut, endMs);
+ok(fd.zones.length === 4 && fd.dropped === 2, 'a zone confirmed after the last bar, or with no confirmedAt, is never drawn');
+const brk = JSON.parse(JSON.stringify(HL)); brk.zones[1].broken = { at: endMs - 600000, atIst: '15:20', label: 'Zone broken — closed through' };
+ok(P.hlLines(P.hlDrawable(brk, endMs).zones, 'v').some((l) => /\(broken\)/.test(l.title) && l.lineStyle === 2), 'broken (at ≤ cut) → dashed, "(broken)"');
+ok(!P.hlLines(P.hlDrawable(brk, endMs - 900000).zones, 'v').some((l) => /\(broken\)/.test(l.title)), 'a break after the cut is not shown (no look-ahead on breaks either)');
+// segments: an edge starts at the first bar opening at/after confirmedAt (not painted over earlier days)
+const t915 = HL.zones[0].confirmedAt / 1000;
+const times = []; for (let t = t915 - 3 * 86400; t < t915 - 3 * 86400 + 75 * 300; t += 300) times.push(t);   // an earlier day
+for (let t = t915; t < t915 + 75 * 300; t += 300) times.push(t);                                            // today 09:15..15:25
+const sg = P.hlSegments(P.hlLines(dr.zones, 'v'), times);
+ok(sg.segs.length === 8 && sg.notOnBar === 0 && sg.segs.every((x) => x.data[0].time * 1000 >= x.line.confirmedAt && x.data[0].time >= t915), 'every edge starts on today\'s first bar at/after its confirmedAt — none painted over the earlier day');
+ok(sg.segs.filter((x) => /ORB/.test(x.line.title)).every((x) => x.data[0].time === t915 + 300), 'ORB zones (confirmed 09:18) start on the 09:20 bar, not the 09:15 bar');
+ok(sg.segs.every((x) => x.data[x.data.length - 1].time === times[times.length - 1] && x.data.every((d) => d.value === x.line.price)), 'each edge is flat at the payload price up to the last bar shown');
+const sgIn = P.hlSegments(P.hlLines(dr.zones, 'v'), times.slice(0, 76));                                  // last bar = today 09:15 (ORB confirmed inside it)
+ok(sgIn.notOnBar === 2 && sgIn.segs.every((x) => !/ORB/.test(x.line.title)), 'a zone confirmed inside the last bar is not drawn yet (2 ORB zones counted, said in the info line)');
+ok(/PK\.hlSegments\(PK\.hlLines\(hd\.zones, P\.violet\), bars\.map/.test(chartSrc) && !/hlLines\([^)]*\)\.forEach\(function \(pl\) \{ c\.createPriceLine/.test(chartSrc), 'drawer draws High-Low edges as segments from confirmedAt, not full-width price lines');
+// INFO ONLY badge from the payload
+ok(P.hlVerdict(HL) === HL.verdict && /PF 0\.58/.test(P.hlVerdict(HL)) && /random 0\.57/.test(P.hlVerdict(HL)), 'badge text = payload verdict "' + HL.verdict + '"');
+const alt = JSON.parse(JSON.stringify(HL)); alt.verdict = 'INFO ONLY — backtest PF 0.61 = luck (random 0.60)';
+ok(P.hlVerdict(alt) === alt.verdict, 'a different verdict in the payload → a different badge (not hardcoded)');
+const noV = JSON.parse(JSON.stringify(HL)); delete noV.verdict;
+ok(P.hlVerdict(noV) === 'INFO ONLY — backtest PF 0.58 vs random 0.57', 'no verdict string → built from the payload backtest numbers');
+ok(/no backtest verdict/.test(P.hlVerdict({ ok: true })), 'no verdict and no numbers → says so (never invents PF)');
+ok(/n 720/.test(P.hlBadgeTitle(HL)) && /2026-04-10\.\.2026-10-09/.test(P.hlBadgeTitle(HL)), 'badge tooltip: n 720 and the window, from the payload');
+const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+const packSrc = read('public/js/autochart-pack.js');
+ok(!/0\.5[78]/.test(strip(packSrc)) && !/0\.5[78]/.test(strip(chartSrc)), 'PF 0.58 / 0.57 never appear in executable code — only in comments');
+ok(/id="uicHlBadge"/.test(P.barHtml(esc)), 'bar carries the INFO ONLY badge slot');
+ok(/ST\.pack\.hlzones && avail\.hlzones\.enabled/.test(chartSrc) && /hb\.textContent = PK\.hlVerdict\(H\)/.test(chartSrc) && /hb\.hidden = true/.test(chartSrc), 'drawer: badge shown with the payload verdict while the layer is on, hidden otherwise');
+ok(/PK\.hlDrawable\(H, \(bars\[bars\.length - 1\]\.time \+ tfSec\(ST\.tf\)\) \* 1000\)/.test(chartSrc), 'drawer cut = close of the last bar SHOWN (As-of cut included)');
+ok(/\/api\/highlow\/zones\?symbol=/.test(chartSrc) && /&day=/.test(chartSrc), 'drawer asks /api/highlow/zones for the day of the last bar shown');
+const lgH = P.legendHtml({ hlzones: true }, { violet: 'v' });
+ok(/High-Low zone edge/.test(lgH) && /High-Low single level/.test(lgH), 'legend entry for High-Low zones');
+ok(!/telegram/i.test(packSrc) && !/\bside\s*:/.test(strip(packSrc)), 'no Telegram, no side field in the pack module');
 
 console.log(`ui-autochart: ${pass} passed`);

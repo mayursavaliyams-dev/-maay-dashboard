@@ -33,6 +33,9 @@
      supply/demand zones (no S1 API yet: visible, DISABLED, 'waiting for S1 API'). Host page ?fixture=1 →
      bars + drawings from /js/fixtures/autochart-pack.json with a FIXTURE badge. No look-ahead: a drawing
      confirmed after the last bar on screen is not drawn. Drawings are not signals.
+     Fifth switch (T56, docs/233 §T56): High-Low zones from /api/highlow/zones (S1 T43) — drawn as sent, never one
+     confirmed after the last bar shown, INFO ONLY badge with the payload's verdict; 'no zones' / 'unavailable' when
+     the payload has none / the API answers 4xx-5xx. Default OFF, remembered with the other switches.
 
    HONESTY
      · Nothing is drawn from a missing value: a layer with no data says why in the info line, it is never
@@ -147,7 +150,7 @@
   }
 
   /* ── state ─────────────────────────────────────────────────────────────── */
-  var ST = { pack: { ribbon: false, trendlines: false, fib: false, zones: false }, packInit: false, explicitLayers: false,
+  var ST = { pack: { ribbon: false, trendlines: false, fib: false, zones: false, hlzones: false }, packInit: false, explicitLayers: false,
     fixture: /[?&]fixture=1(&|$)/.test(location.search),
     sym: null, tf: '5', at: null, layers: [], opts: {}, asOf: false, seq: 0, data: null, open: false, lastFocus: null, years: 2 };
   var CH = { main: null, prem: null, s: {} };
@@ -239,7 +242,7 @@
     ST.packInit = true;
     var saved = agAutoPack.load();
     if (saved) {
-      ST.pack.ribbon = saved.ribbon; ST.pack.zones = saved.zones;
+      ST.pack.ribbon = saved.ribbon; ST.pack.zones = saved.zones; ST.pack.hlzones = saved.hlzones;
       if (!ST.explicitLayers) ['trendlines', 'fib'].forEach(function (id) {
         var on = ST.layers.indexOf(id) >= 0;
         if (saved[id] && !on) ST.layers.push(id);
@@ -257,7 +260,7 @@
       i.setAttribute('aria-checked', i.checked ? 'true' : 'false');
       l.classList.toggle('off', !a.enabled);
       l.querySelector('.uic-sw-why').textContent = a.enabled ? '' : ' — ' + a.why;
-      l.title = (agAutoPack.PACK.filter(function (p) { return p.id === id; })[0] || {}).tip + ' · ' + a.why;
+      l.title = (agAutoPack.PACK.filter(function (p) { return p.id === id; })[0] || {}).tip + ' · ' + (a.detail || a.why);
     });
   }
 
@@ -429,6 +432,29 @@
     }).then(function (j) { if (my === ST.seq) { D.auto = j; D.autoKey = autoKey(); } })
       .catch(function (e) { if (my === ST.seq) D.auto = { ok: false, error: e.message }; });
   }
+  /* T56 High-Low zones: which /api/highlow/zones answer this chart needs — the day of the last bar shown and, intraday,
+     that bar's close (HH:MM IST; the API floors it to 5 min and clamps it to now). As-of mode moves it with the cut. */
+  function hlWant(bars) {
+    if (ST.fixture || !bars.length) return null;
+    if (ST.opts.type) return { na: 'High-Low zones are drawn on the underlying, not on an option contract' };
+    var b = bars[bars.length - 1], day = istDate(b.time), at = ST.tf === 'D' ? null : istHM(b.time + tfSec(ST.tf));
+    if (at && at > '15:30') at = '15:30';
+    var key = ST.sym + '|' + day + '|' + (at || '');
+    return { key: key, url: '/api/highlow/zones?symbol=' + encodeURIComponent(ST.sym) + '&day=' + day + (at ? '&at=' + encodeURIComponent(at) : '') };
+  }
+  /* fetched once per (symbol, day, at); the answer redraws the chart. getJ never rejects (4xx/5xx → { ok:false }) */
+  function ensureHl(want) {
+    var D = ST.data; if (!want || !D) return;
+    if (want.na) { D.hl = { na: want.na }; D.hlKey = 'na'; return; }
+    if (D.hlKey === want.key || D.hlLoading === want.key) return;
+    D.hlLoading = want.key;
+    var my = ST.seq;
+    getJ(want.url).then(function (j) {
+      if (my !== ST.seq || ST.data !== D || D.hlLoading !== want.key) return;
+      D.hlLoading = null; D.hl = j; D.hlKey = want.key;
+      draw();
+    });
+  }
   /* premium pane: the scanner's ATM CE / PE series when the symbol is on its board, else the ATM contract
      looked up from the broker's contract master (strike nearest the last close) */
   function loadPremium(my) {
@@ -550,7 +576,8 @@
       $('uicInfo').textContent = (m && m.error) || 'no data';
       $('uicFoot').innerHTML = footer([]);
       window.__uicFocus = { symbol: ST.sym, tf: ST.tf, at: ST.at, idx: -1, barTime: null, exact: false, error: (m && m.error) || 'no data' };
-      if (window.agAutoPack) syncPack(agAutoPack.availability({ fixture: false, api: true }));
+      if (window.agAutoPack) syncPack(agAutoPack.availability({ fixture: false, api: true, hl: { state: 'unavailable', label: 'unavailable', why: 'no chart for this symbol — High-Low zones not asked' } }));
+      if ($('uicHlBadge')) $('uicHlBadge').hidden = true;
       return;
     }
     var all = m.bars;
@@ -563,6 +590,7 @@
     var cut = ST.asOf && fBar ? fBar.time : Infinity;
     var upto = function (arr) { return cut === Infinity ? arr : arr.filter(function (p) { return p.time <= cut; }); };
     var bars = upto(all);
+    ensureHl(hlWant(bars));
 
     var el = $('uicMain');
     CH.main = LW.createChart(el, chartOpts(P, daily));
@@ -573,7 +601,7 @@
       s.setData(upto(data)); return s;
     };
     var emaMiss = [], PK = window.agAutoPack, ribbonOn = !!(PK && ST.pack.ribbon);
-    var packDrawn = { ribbon: 0, trendlines: 0, fib: 0, zones: 0 };
+    var packDrawn = { ribbon: 0, trendlines: 0, fib: 0, zones: 0, hlzones: 0 };
     /* EMA ribbon 9/21/50/200: computed from ALL bars (causal), then cut at the As-of candle like every line */
     if (ribbonOn) {
       var rb = PK.ribbon(all);
@@ -668,7 +696,29 @@
     var avail = null;
     if (PK) {
       var apiDown = !!(D.auto && D.auto.ok === false && /404|not found|could not reach/i.test(D.auto.error || ''));
-      avail = PK.availability({ fixture: !!m.fixture, api: apiDown ? false : true });
+      var hlS = PK.hlState(D.hl);
+      avail = PK.availability({ fixture: !!m.fixture, api: apiDown ? false : true, hl: hlS });
+      /* T56 High-Low zones: drawn exactly as /api/highlow/zones sent them; a zone confirmed after the close of the
+         last bar shown is not drawn (no look-ahead); the INFO ONLY badge carries the payload's own verdict */
+      var hb = $('uicHlBadge');
+      if (ST.pack.hlzones && avail.hlzones.enabled) {
+        var H = D.hl, hd = PK.hlDrawable(H, (bars[bars.length - 1].time + tfSec(ST.tf)) * 1000);
+        /* each edge starts at the first bar opening at/after its confirmedAt — never painted over earlier candles */
+        var hs = PK.hlSegments(PK.hlLines(hd.zones, P.violet), bars.map(function (b) { return b.time; }));
+        hs.segs.forEach(function (sg) {
+          var L = sg.line, s = CH.main.addLineSeries({ color: L.color, lineWidth: L.lineWidth, lineStyle: L.lineStyle, priceLineVisible: false,
+            lastValueVisible: !!L.label, title: L.label ? L.title.replace(/ top · INFO ONLY$| · INFO ONLY$/, '') : '', crosshairMarkerVisible: false });
+          s.setData(sg.data);
+        });
+        if (hs.notOnBar) info.push(hs.notOnBar + ' High-Low zone(s) confirmed inside the last bar — drawn once a bar opens after it');
+        packDrawn.hlzones = hd.zones.length - hs.notOnBar;
+        if (hd.dropped) info.push(hd.dropped + ' High-Low zone(s) confirmed after the last bar shown — not drawn (no look-ahead)');
+        if (!hd.zones.length) info.push('High-Low zones: none confirmed by the last bar shown');
+        var miss = (H.missing || []).map(function (x) { return x.type; });
+        foot.push('High-Low zones: /api/highlow/zones ' + esc(H.symbol) + ' ' + esc(H.day) + ' as of ' + esc(H.asOfIst || '—') + ' IST · ' + hd.zones.length + ' drawn'
+          + (miss.length ? ' · levels missing (reason in the API): ' + esc(miss.join(', ')) : '') + ' · INFO ONLY, never a side');
+        if (hb) { hb.hidden = false; hb.textContent = PK.hlVerdict(H); hb.title = PK.hlBadgeTitle(H); }
+      } else if (hb) hb.hidden = true;
       if (ST.pack.zones && avail.zones.enabled && m.zones) {
         var zk = PK.notAfter(m.zones, (bars[bars.length - 1].time + tfSec(ST.tf)) * 1000);
         PK.zoneLines(zk.keep, P, 'FIXTURE · INFO ONLY').forEach(function (pl) { c.createPriceLine(pl); });
@@ -678,9 +728,9 @@
       if (m.fixture && m.dropped && m.dropped.length) info.push('fixture: ' + m.dropped.length + ' drawing(s) not on a confirmed swing — dropped');
       syncPack(avail);
       var on = {}; PK.IDS.forEach(function (id) { on[id] = !!(avail[id].enabled && ST.pack[id]); });
-      $('uicPackLegend').innerHTML = PK.legendHtml(on, { e9: P.e9, e21: P.e21, e50: P.e50, e200: P.e200, up: P.up, down: P.down, amber: P.amber, muted: P.text });
+      $('uicPackLegend').innerHTML = PK.legendHtml(on, { e9: P.e9, e21: P.e21, e50: P.e50, e200: P.e200, up: P.up, down: P.down, amber: P.amber, muted: P.text, hl: P.violet });
     }
-    window.__uicPack = { fixture: !!m.fixture, pack: JSON.parse(JSON.stringify(ST.pack)), avail: avail, drawn: packDrawn };
+    window.__uicPack = { fixture: !!m.fixture, pack: JSON.parse(JSON.stringify(ST.pack)), avail: avail, drawn: packDrawn, hl: PK ? PK.hlState(D.hl) : null };
     if (daily && m.suspects && m.suspects.length) m.suspects.forEach(function (x) {
       addMark(Date.parse(x.day + 'T09:15:00+05:30') / 1000, 'split', 'split/bonus? not adjusted', null, P.amber);
     });

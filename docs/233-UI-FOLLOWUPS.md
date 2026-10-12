@@ -2421,3 +2421,68 @@ test/fixtures/ui-live-2026-10-12/paper-books.json (new), test/ui-qa.test.js, tes
 
 **Rollback.** Copy the files from `backups/t57-books_2026-10-12/` back and delete the three new files. Static files,
 no restart.
+
+## T56 High-Low zones layer
+
+Date 2026-10-12 (S2, task T56; depends on S1 T43 `GET /api/highlow/zones`, docs/222 §8). Educational only: the zones
+are context, never a CALL / PUT, never an order. Telegram is not rendered anywhere.
+
+**What was built.** A fifth switch in the shared chart drawer's Auto pack bar (every `UIKit.openChart` page gets it):
+**High-Low zones**. Default OFF; remembered with the other four switches under `ag.autochartPack.v1` (storage
+failures go through agCatch, never silent).
+
+- **Data, not computation.** The drawer asks `/api/highlow/zones?symbol=<sym>&day=<IST day of the last bar shown>&at=<HH:MM
+  close of that bar>` (daily charts: day only). It draws each payload zone exactly as sent: `lo = hi` → one dotted edge,
+  `lo < hi` → its two edges (Lightweight Charts v4 has no rectangles), broken (`broken.at` ≤ cut) → dashed + "(broken)".
+  Labels come from the payload `types` (e.g. `HL ORBL+PDH`). Nothing is computed in the browser.
+- **No look-ahead.** A zone whose `confirmedAt` is after the close of the last bar shown (As-of cut included) is not
+  drawn, and one without `confirmedAt` is never drawn. Each edge starts on the first bar that opens at or after its
+  `confirmedAt`, so today's PDH is not painted across last week's candles; a zone confirmed inside the last bar is
+  drawn once a bar opens after it (said in the info line). A break after the cut is not shown.
+- **INFO ONLY badge.** While the layer is on, an amber badge shows the payload's `verdict` verbatim (live:
+  "INFO ONLY — backtest PF 0.58 = luck (random 0.57)"); its tooltip carries `notASignal`, `backtest.reading`, n 720,
+  window and source from the payload. If `verdict` were missing the badge is built from `backtest.ungated.pf` /
+  `backtest.random.pf`; if those are missing too it says so. 0.58 / 0.57 appear in no executable code (tested).
+- **Legend.** "High-Low zone edge" (solid) and "High-Low single level / broken" (dashed), violet.
+- **States.** Payload has zones → enabled. `zones: []` → disabled "no zones" (`zonesNote` in the tooltip). Any 4xx/5xx or
+  no server (e.g. 404 NO_SPOT, 404 NOT_A_TRADING_DAY, 409, 500) → disabled "unavailable" with the code/error in the
+  tooltip. Chart itself failed → "unavailable". Option-contract chart → "no zones" (zones are underlying prices).
+  Fixture mode (`?fixture=1`) → disabled (live zones are never drawn over synthetic bars).
+- **Footer.** "High-Low zones: /api/highlow/zones NIFTY 2026-10-12 as of 15:30 IST · 6 drawn · levels missing (reason in
+  the API): VWAP_UP, … · INFO ONLY, never a side".
+
+**The T30 "Zones — waiting for S1 API" switch is left as it is.** docs/222 never mentions supply / demand: its zones
+are clusters of known levels (PDH / PDL / PWH / PWL / ORB / CPR / VWAP bands / OI walls) merged within `mergeDist`,
+not supply / demand bases built from a swing and its departure candle (the T30 fixture's shape: `kind:
+DEMAND|SUPPLY`, `base`, `top`, `bottom`). Wiring /api/highlow/zones into that switch would label level clusters as
+supply / demand, which they are not. So the High-Low layer is its own switch and the T30 switch still waits for a
+supply / demand API.
+
+**Measured (headless Edge, live :3000, 2026-10-12 ~20:18 IST)** — `reports/ui/2026-10-12/t56-headless.json`, shots
+`t56-*.png` (gitignored like other reports/ui):
+
+| Page / width / symbol | before toggle | after | drawn | badge | new console errors |
+|---|---|---|---|---|---|
+| alerts 1366 NIFTY | enabled | on | 6 | payload verdict | 0 |
+| alerts 1366 RELIANCE | enabled | on | 1 (2 VWAP zones confirmed 15:15, inside the last 15:10 bar — said) | payload verdict | 0 |
+| alerts 390 NIFTY | enabled | on | 6 | payload verdict | 0 |
+| writing-board 1366 / 390 NIFTY | enabled | on | 6 | payload verdict | 0 |
+| alerts 1366 NIFTY, zones API forced 500 (request interception) | "unavailable" | off | 0 | hidden | 1 = the browser's own "Failed to load resource 500" line for the forced response |
+| alerts 1366 NIFTY, forced `zones: []` | "no zones" | off | 0 | hidden | 0 |
+| alerts 1366 ZZZZT56 (unknown) | "unavailable" | off | — | hidden | 1 = the existing candles 404 (not T56) |
+
+The drawer's phone-width horizontal chip row (`.uic-layers` overflow-x:auto at ≤ 600 px) is unchanged and identical
+with the switch off and on; the badge wraps (`white-space: normal`), adding no width. Page scroll unchanged.
+
+**Tests.** `test/ui-autochart.test.js` 80 ✓ (42 before + 38 for T56): zones drawn only from the payload (real trimmed fixture
+`test/fixtures/ui-live-2026-10-12/highlow-zones-NIFTY.json`), confirmedAt guard (09:16 cut drops the two 09:18 ORB zones;
+future / missing confirmedAt dropped; break after cut hidden), segments start at confirmedAt, badge text from the
+payload (a changed verdict changes the badge), default OFF, unavailable / no-zones / loading states, legend.
+`test/ui-chart-table.test.js`: `highlow/zones` added to the drawer's allowed endpoints. All `test/ui-*.test.js`,
+`test/perf-budget.test.js`, `test/no-repaint.test.js` pass.
+
+**Files.** public/js/autochart-pack.js, public/js/ui-chart.js, public/css/app.css (`.uic-hl-badge`),
+test/ui-autochart.test.js, test/ui-chart-table.test.js, test/fixtures/ui-live-2026-10-12/highlow-zones-NIFTY.json (new),
+this section.
+
+**Rollback.** Copy the files from `backups/t56-zones_2026-10-12/` back and delete the fixture. Static files, no restart.

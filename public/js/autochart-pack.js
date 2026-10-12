@@ -2,7 +2,7 @@
    autochart-pack.js — the Auto Chart Pack toggle bar of the shared chart drawer (T30, docs/233 §T30).
    <script src="/js/autochart-pack.js"></script>  → window.agAutoPack  (ui-chart.js loads it on first open)
 
-   FOUR SWITCHES, each drawn ONLY from data:
+   FIVE SWITCHES, each drawn ONLY from data:
      ribbon      EMA 9 / 21 / 50 / 200   computed HERE from the chart's own closed bars (deterministic:
                                          EMA(n) = c·k + prev·(1−k), k = 2/(n+1), SMA seed over the first n
                                          closes, nothing before that — the same rule as ui-chart.js emaOf)
@@ -10,6 +10,10 @@
      fib         GET /api/autochart layers=fib          (S1, docs/223 — the ACTIVE fib of the last final leg)
      zones       supply / demand zones: NO API and NO exact rule in any spec → the switch stays visible but
                  DISABLED, "waiting for S1 API" (MAILBOX request 2026-10-11). Drawn only from the fixture.
+                 (/api/highlow/zones is NOT that source: it merges PDH/ORB/CPR/… levels, not supply/demand bases.)
+     hlzones    GET /api/highlow/zones?symbol=&day=&at= (S1 T43, docs/222 §8) — High-Low level zones drawn exactly
+                 as sent; INFO ONLY badge with the payload's verdict (PF 0.58 vs random 0.57). T56, docs/233 §T56.
+                 No zones in the payload → switch disabled "no zones"; 4xx/5xx → "unavailable".
    ?fixture=1 on the host page → bars + trendlines + fib + zones come from /js/fixtures/autochart-pack.json
    and a FIXTURE badge is shown.
 
@@ -45,7 +49,8 @@
     { id: 'ribbon', t: 'EMA ribbon', tip: 'EMA 9 / 21 / 50 / 200 computed in the browser from the closed bars on this chart (SMA seed; a period with fewer bars is not drawn)', src: 'browser' },
     { id: 'trendlines', t: 'Trendlines', tip: 'Support / resistance through two CONFIRMED swings, from /api/autochart (S1). Dashed = broken.', src: 'api' },
     { id: 'fib', t: 'Fib', tip: 'Fib retracement / extension of the last FINAL swing leg, from /api/autochart (S1)', src: 'api' },
-    { id: 'zones', t: 'Zones', tip: 'Supply / demand zones — no S1 API and no exact rule yet, so nothing is drawn live', src: 'none' }
+    { id: 'zones', t: 'Zones', tip: 'Supply / demand zones — no S1 API and no exact rule yet, so nothing is drawn live', src: 'none' },
+    { id: 'hlzones', t: 'High-Low zones', tip: 'High-Low level zones (PDH / PDL / PWH / PWL / ORB / CPR / VWAP / OI walls) exactly as /api/highlow/zones (S1, docs/222 §8) sends them — INFO ONLY, the backtest found no edge', src: 'hl' }
   ];
   var IDS = PACK.map(function (p) { return p.id; });
 
@@ -129,11 +134,18 @@
   }
 
   /* ── which switch can be on ─────────────────────────────────────────────── */
-  /** availability({ fixture, api }) → { id: { enabled, why } }  api = true when /api/autochart answered (or not asked yet) */
+  /** availability({ fixture, api, hl }) → { id: { enabled, why } }  api = true when /api/autochart answered (or not asked yet);
+      hl = hlState(/api/highlow/zones answer) — the High-Low switch is enabled only when the payload carries zones */
   function availability(o) {
     o = o || {};
     var out = {};
     PACK.forEach(function (p) {
+      if (p.src === 'hl') {
+        if (o.fixture) { out[p.id] = { enabled: false, why: 'fixture mode: live High-Low zones are off (synthetic bars)' }; return; }
+        var h = o.hl || { state: 'loading', why: 'loading…' };
+        out[p.id] = { enabled: h.state === 'ok', why: h.state === 'ok' ? 'from /api/highlow/zones (S1) · INFO ONLY' : h.label || h.why, state: h.state, detail: h.why };
+        return;
+      }
       if (o.fixture) { out[p.id] = { enabled: true, why: 'FIXTURE — sample data, not live' }; return; }
       if (p.src === 'browser') out[p.id] = { enabled: true, why: 'computed in the browser from the bars on this chart' };
       else if (p.src === 'api') out[p.id] = o.api === false ? { enabled: false, why: WAIT + ' (/api/autochart did not answer)' } : { enabled: true, why: 'from /api/autochart (S1)' };
@@ -153,12 +165,90 @@
     return out;
   }
 
+  /* ── High-Low zones (T56, /api/highlow/zones — S1 T43, docs/222 §8) ─────────
+     Nothing is computed here: the zones, their prices, their confirmedAt and the verdict text all come from
+     the payload. The browser only (1) drops a zone confirmed after the last bar shown, (2) turns a zone into
+     price lines (lo = hi → one line; lo < hi → its two edges, LWC v4 has no rectangles). */
+  /**
+   * hlState(resp) → { state:'ok'|'none'|'unavailable'|'loading', label, why }
+   *   resp = the getJ() answer ({ ok:false, status, error, code } on 4xx/5xx or no server). null → loading.
+   */
+  function hlState(resp) {
+    if (resp == null) return { state: 'loading', label: 'loading…', why: 'loading…' };
+    if (resp.na) return { state: 'none', label: 'no zones', why: resp.na };
+    if (resp.ok !== true) {
+      var bits = [resp.status ? 'HTTP ' + resp.status : null, resp.code || null, resp.error || null].filter(Boolean);
+      return { state: 'unavailable', label: 'unavailable', why: '/api/highlow/zones: ' + (bits.join(' · ') || 'no answer') };
+    }
+    var z = Array.isArray(resp.zones) ? resp.zones : [];
+    if (!z.length) return { state: 'none', label: 'no zones', why: 'the payload has no zones for ' + (resp.symbol || 'this symbol') + (resp.day ? ' on ' + resp.day : '') + (resp.zonesNote ? ' — ' + resp.zonesNote : '') };
+    return { state: 'ok', label: '', why: z.length + ' zone(s) for ' + resp.symbol + ' on ' + resp.day + ' as of ' + (resp.asOfIst || '—') };
+  }
+  /** hlVerdict(resp) → the INFO ONLY badge text, read from the payload (verdict, else the backtest numbers it carries) */
+  function hlVerdict(resp) {
+    if (resp && typeof resp.verdict === 'string' && resp.verdict) return resp.verdict;
+    var b = resp && resp.backtest, u = b && b.ungated, r = b && b.random;
+    if (u && isNum(u.pf) && r && isNum(r.pf)) return 'INFO ONLY — backtest PF ' + u.pf + ' vs random ' + r.pf;
+    return 'INFO ONLY — the payload carries no backtest verdict';
+  }
+  /** hlBadgeTitle(resp) → tooltip: backtest source / window / n, from the payload */
+  function hlBadgeTitle(resp) {
+    var b = (resp && resp.backtest) || {}, u = b.ungated || {}, r = b.random || {};
+    return [resp && resp.notASignal, b.reading, (u.n != null ? 'ungated n ' + u.n : null) + (isNum(u.pf) ? ' · PF ' + u.pf : '') + (isNum(r.pf) ? ' · random PF ' + r.pf : ''),
+      b.window ? 'window ' + b.window : null, b.source ? 'source ' + b.source : null].filter(Boolean).join(' · ');
+  }
+  /**
+   * hlDrawable(resp, cutMs) → { zones, dropped } — the payload's zones whose confirmedAt ≤ cutMs (the close of the
+   *   last bar shown). A zone with no confirmedAt is dropped (no proof it was known). broken counts only when
+   *   broken.at ≤ cutMs too.
+   */
+  function hlDrawable(resp, cutMs) {
+    if (!resp || resp.ok !== true) return { zones: [], dropped: 0 };
+    var na = notAfter(resp.zones || [], cutMs);
+    var zones = na.keep.filter(function (z) { return isNum(z.lo) && isNum(z.hi); }).map(function (z) {
+      return { id: z.id, lo: z.lo, hi: z.hi, types: z.types || [], strength: z.strength, confirmedAt: z.confirmedAt,
+        broken: z.broken && isNum(z.broken.at) && z.broken.at <= cutMs ? z.broken : null };
+    });
+    return { zones: zones, dropped: na.dropped + (na.keep.length - zones.length) };
+  }
+  /** hlLines(zones, color) → one entry per drawn edge { price, color, lineWidth, lineStyle, title }; a single level
+      (lo = hi) is dotted, a band's two edges solid, a broken zone dashed. Every title ends "INFO ONLY". */
+  function hlLines(zones, color) {
+    var out = [];
+    (zones || []).forEach(function (z) {
+      var name = 'HL ' + (z.types.length ? z.types.join('+') : 'zone ' + z.id) + (z.broken ? ' (broken)' : '');
+      var style = z.broken ? 2 : 0, base = { color: color, lineWidth: 1, confirmedAt: z.confirmedAt, zoneId: z.id };
+      if (z.lo === z.hi) out.push(Object.assign({ price: z.lo, lineStyle: z.broken ? 2 : 1, title: name + ' · INFO ONLY', label: true }, base));
+      else {
+        out.push(Object.assign({ price: z.hi, lineStyle: style, title: name + ' top · INFO ONLY', label: true }, base));
+        out.push(Object.assign({ price: z.lo, lineStyle: style, title: name + ' bottom · INFO ONLY', label: false }, base));
+      }
+    });
+    return out;
+  }
+  /**
+   * hlSegments(lines, times) → { segs:[{ line, data:[{time, value}] }], notOnBar } — each edge drawn only from the
+   *   first bar that OPENS at or after the zone's confirmedAt to the last bar shown (times = bar opens, seconds).
+   *   A zone known at 09:15 today is not painted across last week's candles; one confirmed inside the last bar
+   *   (no bar opens after it yet) is not drawn and counted in notOnBar.
+   */
+  function hlSegments(lines, times) {
+    var segs = [], notOnBar = {};
+    (lines || []).forEach(function (l) {
+      var i0 = -1;
+      for (var i = 0; i < (times || []).length; i++) { if (times[i] * 1000 >= l.confirmedAt) { i0 = i; break; } }
+      if (i0 < 0) { notOnBar[l.zoneId] = 1; return; }
+      segs.push({ line: l, data: times.slice(i0).map(function (t) { return { time: t, value: l.price }; }) });
+    });
+    return { segs: segs, notOnBar: Object.keys(notOnBar).length };
+  }
+
   /* ── remembered switches ────────────────────────────────────────────────── */
   function store(st) {
     if (st) return st;
     try { return root && root.localStorage ? root.localStorage : null; } catch (e) { agCatch('autochart-pack.storage', e, 'storage blocked (private window / sandbox): switches work, not remembered'); return null; }
   }
-  /** load(st) → { ribbon, trendlines, fib, zones } booleans, or null when nothing is stored */
+  /** load(st) → { ribbon, trendlines, fib, zones, hlzones } booleans, or null when nothing is stored */
   function load(st) {
     var s = store(st); if (!s) return null;
     try {
@@ -181,6 +271,7 @@
         return '<label class="uic-sw" data-p="' + p.id + '" title="' + esc(p.tip) + '"><input type="checkbox" role="switch" value="' + p.id + '"><i aria-hidden="true"></i> ' + esc(p.t) + '<span class="uic-sw-why"></span></label>';
       }).join('') + '</span>'
       + '<span class="uic-pack-lg" id="uicPackLegend"></span>'
+      + '<span class="uic-hl-badge" id="uicHlBadge" role="note" hidden></span>'
       + '<span class="uic-pack-note">' + esc(NOTE) + '</span>';
   }
   /** legend for the switches that are on (C = colours) */
@@ -191,11 +282,13 @@
     if (on.trendlines) out.push(sw(C.up, 'support'), sw(C.down, 'resistance'), sw(C.muted || C.down, 'broken', true));
     if (on.fib) out.push(sw(C.amber, 'fib levels', true));
     if (on.zones) out.push(sw(C.up, 'demand zone'), sw(C.down, 'supply zone'));
+    if (on.hlzones) out.push(sw(C.hl || C.violet || C.amber, 'High-Low zone edge'), sw(C.hl || C.violet || C.amber, 'High-Low single level / broken', true));
     return out.join('');
   }
 
   return { KEY: KEY, PACK: PACK, IDS: IDS, PERIODS: PERIODS, SWING: SWING, NOTE: NOTE, WAIT: WAIT,
     ema: ema, ribbon: ribbon, confirmedSwings: confirmedSwings, notAfter: notAfter, checkFixture: checkFixture,
-    availability: availability, zoneLines: zoneLines, load: load, save: save, barHtml: barHtml, legendHtml: legendHtml,
+    availability: availability, zoneLines: zoneLines,
+    hlState: hlState, hlVerdict: hlVerdict, hlBadgeTitle: hlBadgeTitle, hlDrawable: hlDrawable, hlLines: hlLines, hlSegments: hlSegments, load: load, save: save, barHtml: barHtml, legendHtml: legendHtml,
     _catch: PACK_CATCH };
 });
