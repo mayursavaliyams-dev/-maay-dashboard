@@ -2,6 +2,13 @@
 
 ## સવારની નોંધ — સોમ 2026-10-12 (રાત્રે 00:05 તૈયાર; 07:30 એ અપડેટ થશે)
 
+**5 લીટીમાં (07:30, 08:00 એ લખી):**
+1. S1 આજનાં ટોચનાં 3: 08:15 token ચકાસણી + 08:30 pre-market · 15:30 પછી T37/T39 scorecard અને census માં આજનો દિવસ ઉમેરવો · T14 PERF-DEBT batch 2 (16:00).
+2. S2 આજનાં ટોચનાં 3: T57 Home card paper books (P2) · T60 AI ખર્ચ card (P3) · T56 High-Low layer chart drawer માં (P3).
+3. તમારા જવાબની રાહ: A2, A4, A5, A6 (repo public), A7 (AmiBroker key), A13, A14, A15.
+4. જોખમ: Dhan token 07:27 એ બદલાઈ ગયો ✅ (નવો 90d05af0, expiry કાલે 07:27); results આજે HCLTECH, RBLBANK (મોટી ચાલની શક્યતા, દિશા માપેલી નથી); Reddit feed બંધ (403); repo public.
+5. ગઈકાલ: test 292/292 ✅ · perf-debt 63 / 110 / 321 (શરૂઆત 63 / 112 / 371) · alerts 09-10 PF 0.23, કોઈ BUY રીત પાસ નથી.
+
 **1. Phase 4 BUY families (out-of-sample, ખર્ચ પછી, config ±3, ખાતરી run 11-10 16:10; reports/phase-4-2026-10-11.md)**
 
 | Family | n | Win % | PF ખર્ચ પછી | નસીબ સામે (random PF · percentile) | નિર્ણય |
