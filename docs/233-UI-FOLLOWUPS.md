@@ -2586,3 +2586,43 @@ test/ui-visual.test.js (new), test/ui-shell.test.js. CSS/JS only — no data log
 
 **Rollback.** Copy `backups/t125-qa_2026-10-12/*` back (fit.js, rail.js → public/js/; *.html → public/;
 ui-shell.test.js → test/; 233-UI-FOLLOWUPS.md → docs/) and delete test/ui-visual.test.js. Static files, no restart.
+
+## T126 payoff phone layout
+
+**Problem (found in T125).** `public/payoff.html` Legs table: at 390 px each leg's selects were 35-54 px wide and
+showed only part of the value ("s", "I", "225"). Measured again before the change (headless Edge, live :3000):
+the same fault exists at **1366** with the rail open — the Legs column got ~465 px, the selects shrank to 22-33 px
+(only the arrow showed) and the IV and ✕ columns were cut off by the pane edge.
+
+**What changed (CSS + the leg row markup; no data logic).**
+- The Legs pane is a size container (`.legs-pane`, `container-name:legs`). When the pane is narrower than 580 px
+  (a phone, or beside the chart on a small laptop) each leg is a **card**: a 2-column grid that wraps —
+  Buy/sell · CE/PE, Strike · Lots, Fill · Spread, Bid · Ask, IV % · "✕ remove leg". Every field has a small label
+  (`data-l`), every select/input is full width with `min-width:0`, ≥ 32 px tall. Bid, Ask and IV, hidden on a phone
+  before, are shown in the card (there is room now).
+- Wide pane (desktop): still the same 10-column table, same column order. The Legs column is now 5fr (was 4fr; the
+  chart 4fr, was 5fr) so the table fits at 1366; table selects keep a min width (62 / 52 / 78 px) and the inline
+  `style="width:52px/58px"` on the inputs moved to classes `.lots-in` / `.iv-in`.
+- The empty `.buybox` / `.meas` boxes are hidden when there is no result (an empty bar used to show).
+- Not added: per-leg instrument / expiry pickers. This page has none — the instrument is the page-level picker and
+  the expiry comes from the chain (DTE in the context strip); inventing a per-leg expiry would need a backend API.
+
+**Kept.** Every element ID (`legsBody`, `instSeg`, `symInput`, `priceSeg`, `verdict`, `buyBox`, `meas`, `metrics`,
+`greeks`, `mpCell`, `mlCell`, `popCell`, `rrCell`, `chart` …), both endpoints (`/api/strategy/payoff/prefill`,
+`/api/strategy/payoff`, `/api/strategy/payoff/symbols`) and all T111 money-math guards (₹0 legs blocked, lot never
+guessed, per-side loss, PoP ≥99% / ≤1%). `test/ui-money-math.test.js` 71 ✓.
+
+**Measured after (headless Edge, live :3000, 390×844 and 1366×768, dark and light; POSTs aborted, nothing sent).**
+| width | theme | leg controls | cut / off-screen / < 32 px (phone) | page sideways scroll | inner scroll regions | page errors |
+|---|---|---|---|---|---|---|
+| 390 | dark / light | 12 | 0 (was 6) | 0 | 0 | 0 |
+| 1366 | dark / light | 12 | 0 (was 6) | 0 | 0 | 0 |
+"Cut" = text width of the shown value > inner box, or `scrollWidth > clientWidth`, or right edge > viewport.
+Screenshots: `reports/ui/2026-10-12/t126-payoff-{390,1366}-{dark,light}-{before,after}.png` (git-ignored).
+
+**Tests.** `test/ui-visual.test.js` +7 guards (container, 2-column card, full-width min-width:0 ≥32 px controls,
+desktop min widths, labels, no inline widths + 5fr column, IDs/endpoints) → 35 ✓; all 39 `test/ui-*.test.js` +
+perf-budget pass.
+
+**Rollback.** Copy `backups/t126-payoff_2026-10-12/payoff.html` → public/, `ui-visual.test.js` → test/,
+`233-UI-FOLLOWUPS.md` → docs/. Static files, no restart.

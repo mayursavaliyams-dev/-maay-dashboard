@@ -28,7 +28,9 @@
   .tmpl:hover{ border-color:var(--blue); }
   .ctx{ font-size:0.66rem; color:var(--muted); margin-left:auto; }
   .ctx b{ color:var(--text); }
-  .grid{ display:grid; grid-template-columns:minmax(380px,4fr) minmax(420px,5fr); gap:14px; }
+  /* T126: legs column 5fr (was 4fr) so the 10-column legs table fits beside the chart at 1366 with the rail
+     open — at 4fr it got ~465 px, every select shrank to its arrow and the IV / ✕ columns were cut off. */
+  .grid{ display:grid; grid-template-columns:minmax(380px,5fr) minmax(420px,4fr); gap:14px; }
   @media(max-width:1050px){ .grid{ grid-template-columns:1fr; } }
   .pane{ background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
   .pane-hd{ display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--border); font-size:0.85rem; font-weight:800; }
@@ -74,6 +76,7 @@
   .buybox .lbl{ font-size:0.56rem; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; font-weight:800; margin-bottom:2px; }
   .buybox .sub{ font-size:0.62rem; color:var(--muted); margin-top:3px; line-height:1.5; }
   .buybox .col{ min-width:0; }
+  .buybox:empty,.meas:empty{ display:none; }   /* T126: no result → no empty bar / empty box */
   .buybox .div{ width:1px; align-self:stretch; background:var(--panel); }
   .buybox .mid{ font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums; }
   @media(max-width:560px){ .buybox .big{ font-size:1.45rem; } .buybox{ gap:10px; } .buybox .div{ display:none; } }
@@ -118,6 +121,39 @@
   .vd.work   { border-color:var(--green-line); background:var(--green-dim); } .vd.work   .badge{ background:var(--green-dim); color:var(--gain); } .vd.work   .disc{ border-color:var(--green-line); }
   .vd.unk    { border-color:var(--line); background:var(--panel); } .vd.unk    .badge{ background:var(--panel); color:var(--text); } .vd.unk    .disc{ border-color:var(--line); }
   @media(max-width:560px){ .vd .vhd{ flex-direction:column; align-items:flex-start; gap:6px; } }
+  /* ── T126 legs builder: a table when the Legs pane is wide, a stack of cards when it is not ──
+     Sized by the PANE (container query), not the window: the pane is narrow on a phone and also beside the
+     chart on a small laptop. Every select / input keeps min-width:0 inside its own cell and is never cut. */
+  .legs-pane{ container-type:inline-size; container-name:legs; }
+  .legs-tbl th,.legs-tbl td{ padding:6px 6px; }
+  .legs-tbl td select{ min-width:0; }
+  .legs-tbl td.c-side select{ width:auto; min-width:62px; }
+  .legs-tbl td.c-type select{ width:auto; min-width:52px; }
+  .legs-tbl td.c-strike select{ width:auto; min-width:78px; }
+  .legs-tbl .lots-in{ width:52px; } .legs-tbl .iv-in{ width:58px; }
+  .legs-tbl .del{ min-width:28px; min-height:28px; }
+  @container legs (max-width:579px){
+    .legs-tbl,.legs-tbl tbody{ display:block; width:100%; }
+    .legs-tbl thead{ display:none; }
+    .legs-tbl tr{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 10px; margin:10px 12px 0;
+                  padding:10px 12px; background:var(--panel2); border:1px solid var(--border); border-radius:11px; }
+    .legs-tbl td,.legs-tbl td.hidem{ display:flex; flex-direction:column; gap:3px; min-width:0; padding:0; border:0; }
+    .legs-tbl td[data-l]::before{ content:attr(data-l); font-size:0.56rem; color:var(--muted); font-weight:700;
+                                   text-transform:uppercase; letter-spacing:.5px; }
+    .legs-tbl td select,.legs-tbl td input,.legs-tbl td.c-side select,.legs-tbl td.c-type select,.legs-tbl td.c-strike select,
+    .legs-tbl .lots-in,.legs-tbl .iv-in{ width:100%; min-width:0; min-height:34px; font-size:0.78rem; padding:5px 8px; }
+    .legs-tbl td.c-q{ font-size:0.74rem; }
+    /* card order: what you choose first (side, type, strike, lots), then what the book says */
+    .legs-tbl td.c-side{ order:1; } .legs-tbl td.c-type{ order:2; } .legs-tbl td.c-strike{ order:3; } .legs-tbl td.c-lots{ order:4; }
+    .legs-tbl td.c-fill{ order:5; } .legs-tbl td.c-spread{ order:6; } .legs-tbl td.c-q{ order:7; }
+    .legs-tbl td.c-iv{ order:8; } .legs-tbl td.c-del{ order:9; }
+    .legs-tbl td.c-spread > span{ align-self:flex-start; }
+    .legs-tbl td.c-del{ justify-content:flex-end; }
+    .legs-tbl .del{ width:100%; min-height:34px; border:1px solid var(--border); border-radius:8px; font-size:0.72rem; font-weight:700; }
+    .legs-tbl .del::after{ content:' remove leg'; }
+    .legs-tbl td.c-empty{ grid-column:1 / -1; }
+    .legs-tbl tr:has(td.c-empty){ display:block; background:none; border:0; }
+  }
   @media(max-width:560px){
     .wrap{ padding:0 10px 24px; }
     table{ font-size:0.66rem; } th,td{ padding:5px 6px; }
@@ -165,9 +201,9 @@
   </div>
 
   <div class="grid">
-    <section class="pane">
+    <section class="pane legs-pane">
       <div class="pane-hd">🧩 Legs <small>— quotes pulled live; a buy fills at the ask, a sell at the bid</small></div>
-      <div class="legs-scroll"><table>
+      <div class="legs-scroll"><table class="legs-tbl">
         <thead><tr><th>Side</th><th>Type</th><th>Strike</th><th class="hidem">Bid</th><th class="hidem">Ask</th><th>Fill</th><th>Spread</th><th>Lots</th><th class="hidem">IV%</th><th></th></tr></thead>
         <tbody id="legsBody"></tbody>
       </table></div>
@@ -431,19 +467,19 @@ function renderLegs() {
     const f = fillOf(l);
     return `
     <tr>
-      <td><select class="${l.side==='BUY'?'side-buy':'side-sell'}" onchange="legChanged(${i},'side',this.value)">
+      <td class="c-side" data-l="Buy / sell"><select aria-label="leg ${i+1} buy or sell" class="${l.side==='BUY'?'side-buy':'side-sell'}" onchange="legChanged(${i},'side',this.value)">
         <option ${l.side==='BUY'?'selected':''}>BUY</option><option ${l.side==='SELL'?'selected':''}>SELL</option></select></td>
-      <td><select onchange="legChanged(${i},'type',this.value)">
+      <td class="c-type" data-l="CE / PE"><select aria-label="leg ${i+1} call or put" onchange="legChanged(${i},'type',this.value)">
         <option ${l.type==='CE'?'selected':''}>CE</option><option ${l.type==='PE'?'selected':''}>PE</option></select></td>
-      <td><select onchange="legChanged(${i},'strike',this.value)">${strikeOptions(l.strike)}</select></td>
-      <td class="q hidem">${l.bid != null ? l.bid : '—'}</td>
-      <td class="q hidem">${l.ask != null ? l.ask : '—'}</td>
-      <td>${f.fill == null ? `<span class="fill" style="color:var(--amber)" title="no LTP and no two-sided book for this strike — the leg cannot be priced, so nothing is calculated">—<small>no premium</small></span>` : `<span class="fill">${f.fill.toFixed(2)}<small>${f.priced}</small></span>`}</td>
-      <td>${spreadBadge(f.pct, f.twoSided)}</td>
-      <td><input type="number" min="1" step="1" value="${l.lots}" style="width:52px" onchange="legChanged(${i},'lots',this.value)"></td>
-      <td class="hidem"><input type="number" step="0.1" value="${l.iv||''}" placeholder="—" style="width:58px" onchange="legChanged(${i},'iv',this.value)"></td>
-      <td><button class="del" onclick="removeLeg(${i})">✕</button></td>
-    </tr>`; }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px;font-style:italic">pick a template or add a leg</td></tr>';
+      <td class="c-strike" data-l="Strike"><select aria-label="leg ${i+1} strike" onchange="legChanged(${i},'strike',this.value)">${strikeOptions(l.strike)}</select></td>
+      <td class="q c-q hidem" data-l="Bid">${l.bid != null ? l.bid : '—'}</td>
+      <td class="q c-q hidem" data-l="Ask">${l.ask != null ? l.ask : '—'}</td>
+      <td class="c-fill" data-l="Fill">${f.fill == null ? `<span class="fill" style="color:var(--amber)" title="no LTP and no two-sided book for this strike — the leg cannot be priced, so nothing is calculated">—<small>no premium</small></span>` : `<span class="fill">${f.fill.toFixed(2)}<small>${f.priced}</small></span>`}</td>
+      <td class="c-spread" data-l="Spread"><span>${spreadBadge(f.pct, f.twoSided)}</span></td>
+      <td class="c-lots" data-l="Lots"><input class="lots-in" aria-label="leg ${i+1} lots" type="number" min="1" step="1" value="${l.lots}" onchange="legChanged(${i},'lots',this.value)"></td>
+      <td class="c-iv hidem" data-l="IV %"><input class="iv-in" aria-label="leg ${i+1} IV percent" type="number" step="0.1" value="${l.iv||''}" placeholder="—" onchange="legChanged(${i},'iv',this.value)"></td>
+      <td class="c-del"><button class="del" title="remove leg" aria-label="remove leg ${i+1}" onclick="removeLeg(${i})">✕</button></td>
+    </tr>`; }).join('') || '<tr><td class="c-empty" colspan="10" style="text-align:center;color:var(--muted);padding:18px;font-style:italic">pick a template or add a leg</td></tr>';
 }
 
 // ── compute (debounced POST) ──

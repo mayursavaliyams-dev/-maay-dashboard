@@ -66,4 +66,15 @@ const MD = read('market-data.html');
 ok(!/v == null \? '-'/.test(MD) && !/\$\{fmt\(ind\.momentumPct\)\}%/.test(MD), 'market-data.html: a missing value reads "—", never "-" or "-%"');
 ok(/td\.right\.mono\{white-space:nowrap\}/.test(read('ai-report.html')), 'ai-report.html: P&L cells do not break "+" from the amount on a phone');
 
+/* 7. T126 payoff leg builder: a stack of cards when the Legs pane is narrow (phone), a table when wide; no select
+      shrinks to its arrow (measured before: 35-54 px at 390, 22-33 px at 1366 — values "s", "I", "225"). */
+const PO = read('payoff.html');
+ok(/\.legs-pane\{ container-type:inline-size; container-name:legs; \}/.test(PO) && /<section class="pane legs-pane">/.test(PO), 'payoff.html: the Legs pane is a size container');
+ok(/@container legs \(max-width:579px\)\{/.test(PO) && /\.legs-tbl tr\{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(PO), 'payoff.html: narrow Legs pane → each leg is a 2-column card');
+ok(/\.legs-tbl td select,\.legs-tbl td input[^{]*\{ width:100%; min-width:0; min-height:34px/.test(PO), 'payoff.html: card selects/inputs are full-width, min-width:0, ≥32 px tall');
+ok(/td\.c-side select\{ width:auto; min-width:62px/.test(PO) && /td\.c-strike select\{ width:auto; min-width:78px/.test(PO), 'payoff.html: desktop table selects keep a min width (value never cut to the arrow)');
+ok(/td\[data-l\]::before\{ content:attr\(data-l\)/.test(PO) && ['Buy / sell', 'CE / PE', 'Strike', 'Lots', 'Fill', 'Spread', 'Bid', 'Ask', 'IV %'].every(l => PO.includes(`data-l="${l}"`)), 'payoff.html: every card field is labelled');
+ok(!/style="width:5[28]px"/.test(PO) && /grid-template-columns:minmax\(380px,5fr\) minmax\(420px,4fr\)/.test(PO), 'payoff.html: no fixed inline input widths; legs column wide enough for the table at 1366');
+ok(/id="legsBody"/.test(PO) && /\/api\/strategy\/payoff`/.test(PO) && /\/api\/strategy\/payoff\/prefill/.test(PO), 'payoff.html: legsBody id and payoff endpoints unchanged');
+
 console.log(`\n${pass} passed`);
