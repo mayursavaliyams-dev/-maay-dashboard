@@ -21,6 +21,9 @@
  *   GET  /api/alerts-engine/scorecard?rows=1    T37: the saved alert scorecard (data/alerts-engine/scorecard.json, built by
  *                                               node alert-scorecard.js) — per rule / family / priority / score bucket: n,
  *                                               +40 % / SL / 2X / 5X, PF after costs, random-side B0 + percentile. Read only.
+ *   GET  /api/alerts-engine/capture?day=YYYY-MM-DD  T55: data/capture-census/<day>.json as-is + ok:true (no day = newest);
+ *                                               unknown / bad day → 404 {ok:false, error:'NO_CENSUS', reason, available[]}
+ *   GET  /api/alerts-engine/capture/days        {ok, days[], latest}. Built after the close: node tools/capture-census.js <day>
  *   GET  /api/alerts-engine/status
  *
  * deps (all optional): fetch (server's _stFetch — in-process HTTP to the running bot), inbox (the
@@ -106,6 +109,32 @@ function mount(app, deps = {}) {
       if (/^(1|true|yes)$/i.test(String(req.query.rows || ''))) return res.json(j);
       const { rows, ...rest } = j;
       res.json({ ...rest, rowsOmitted: Array.isArray(rows) ? rows.length : 0 });
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+  /* T55 (S2 request 2026-10-12 00:19): the T39 capture census, read only. The file is served AS-IS plus ok:true;
+     the builder (tools/capture-census.js) is NOT loaded into the bot — S1's schedule runs it after the close. */
+  const captureDir = deps.captureDir || process.env.CAPTURE_CENSUS_DIR || require('path').join(__dirname, 'data', 'capture-census');
+  const captureDays = () => {
+    let names = [];
+    try { names = require('fs').readdirSync(captureDir); }
+    catch (e) { if (e.code !== 'ENOENT') throw e; }
+    return names.map((f) => /^(\d{4}-\d{2}-\d{2})\.json$/.exec(f)).filter(Boolean).map((m) => m[1]).sort();
+  };
+  app.get('/api/alerts-engine/capture/days', (_req, res) => {
+    try { const days = captureDays(); res.json({ ok: true, days, latest: days.length ? days[days.length - 1] : null }); }
+    catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+  app.get('/api/alerts-engine/capture', (req, res) => {
+    try {
+      const days = captureDays();
+      const asked = req.query.day == null || req.query.day === '' ? null : String(req.query.day);
+      const day = asked == null ? (days.length ? days[days.length - 1] : null) : asked;
+      if (!day || !DAY.test(day) || !days.includes(day)) {
+        return res.status(404).json({ ok: false, error: 'NO_CENSUS', day: asked, reason: !day ? 'no census built yet' : !DAY.test(day) ? 'day must be YYYY-MM-DD' : 'no census for this day', available: days });
+      }
+      const j = require('./safe-write.js').readJsonSync(require('path').join(captureDir, `${day}.json`), { fallback: null });
+      if (!j || typeof j !== 'object') return res.status(404).json({ ok: false, error: 'NO_CENSUS', day, reason: 'file vanished', available: days });
+      res.json({ ok: true, ...j });
     } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });
   app.get('/api/alerts-engine/status', (_req, res) => res.json(E.status()));

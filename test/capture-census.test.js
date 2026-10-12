@@ -169,4 +169,46 @@ console.log('\ncensus(): end-to-end on a fixture day (index + stock + alerts + s
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log(`\n${n} checks passed`);
+console.log('\nT55 lead spread: quantile + leadMinP25 / leadMinP75');
+{
+  eq([C.quantile([], 0.25), C.quantile([4], 0.75), C.quantile([1, 2, 3, 4, 5], 0.25), C.quantile([1, 2, 3, 4], 0.5)], [null, 4, 2, 2.5], 'empty → null; one value; linear interpolation; q(0.5) = median');
+  const mv = (lead) => ({ sym: 'X', side: 'CE', src: 'INDEX', multiple: 2.5, capture: { status: lead == null ? 'MISSED' : 'EARLY', early: lead == null ? null : { leadMin: lead }, earlyNearest: null, rulesEarly: [], rulesLate: [] } });
+  const s = C.summarise([mv(2), mv(4), mv(10), mv(20), mv(null)], true, null, { tracked: 5, eligible: 5 });
+  eq([s.x2.all.leadMinP25, s.x2.all.medianLeadMin, s.x2.all.leadMinP75], [3.5, 7, 12.5], 'spread over EARLY leads only (2, 4, 10, 20): P25 3.5, median 7, P75 12.5');
+  eq([s.x2.STOCK.leadMinP25, s.x2.STOCK.leadMinP75], [null, null], 'no moves → null, never 0');
+  ok(typeof C.buildDay === 'function' && (() => { try { C.buildDay('bad'); return false; } catch (e) { return /YYYY-MM-DD/.test(e.message); } })(), 'buildDay exported for the EOD step; a bad day throws');
+}
+
+(async () => {
+  console.log('\nT55 route: GET /api/alerts-engine/capture(/days) on an ephemeral port');
+  const express = require('express');
+  const http = require('http');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'capture-route-'));
+  const doc = (day) => ({ day, generatedAt: '2026-10-09T10:30:00Z', brokerCalls: 0, definition: { WINDOW_FROM_MIN: 561, WINDOW_TO_MIN: 929 }, coverage: { missing: [] }, signSourcesMissing: ['move-watch'], summary: { x2: { all: { n: 1 } } }, moves: [{ id: 'm1' }] });
+  fs.writeFileSync(path.join(tmp, '2026-10-08.json'), JSON.stringify(doc('2026-10-08')));
+  fs.writeFileSync(path.join(tmp, '2026-10-09.json'), JSON.stringify(doc('2026-10-09')));
+  fs.writeFileSync(path.join(tmp, 'notes.txt'), 'not a census');
+  const engine = { status: () => ({ ok: true }) };
+  const app = express(); require('../alerts-engine.mount.js').mount(app, { engine, noTimer: true, noBuild: true, captureDir: tmp });
+  const srv = http.createServer(app); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const get = async (p) => { const r = await fetch(`http://127.0.0.1:${srv.address().port}${p}`); return { status: r.status, body: await r.json() }; };
+  try {
+    const d = await get('/api/alerts-engine/capture/days');
+    eq([d.status, d.body.ok, d.body.days, d.body.latest], [200, true, ['2026-10-08', '2026-10-09'], '2026-10-09'], '/days lists only <day>.json files, sorted, latest last');
+    const latest = await get('/api/alerts-engine/capture');
+    eq(latest.body, { ok: true, ...doc('2026-10-09') }, 'no day → the newest census, as-is + ok:true');
+    const one = await get('/api/alerts-engine/capture?day=2026-10-08');
+    eq([one.status, one.body.day, one.body.moves.length], [200, '2026-10-08', 1], '?day= picks that file');
+    const miss = await get('/api/alerts-engine/capture?day=2026-10-07');
+    eq([miss.status, miss.body.ok, miss.body.error, miss.body.available], [404, false, 'NO_CENSUS', ['2026-10-08', '2026-10-09']], 'unknown day → 404 NO_CENSUS + available days');
+    const bad = await get('/api/alerts-engine/capture?day=../../.env');
+    eq([bad.status, bad.body.error, bad.body.reason], [404, 'NO_CENSUS', 'day must be YYYY-MM-DD'], 'invalid day → 404, never a path');
+    const app2 = express(); require('../alerts-engine.mount.js').mount(app2, { engine, noTimer: true, noBuild: true, captureDir: path.join(tmp, 'none') });
+    const srv2 = http.createServer(app2); await new Promise((r) => srv2.listen(0, '127.0.0.1', r));
+    try {
+      const r = await fetch(`http://127.0.0.1:${srv2.address().port}/api/alerts-engine/capture`); const b = await r.json();
+      eq([r.status, b.error, b.available], [404, 'NO_CENSUS', []], 'no census directory → 404 with available []');
+    } finally { srv2.close(); }
+  } finally { srv.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+  console.log(`\n${n} checks passed`);
+})().catch((e) => { console.error(e); process.exit(1); });

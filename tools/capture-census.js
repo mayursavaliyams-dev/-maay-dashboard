@@ -48,6 +48,7 @@
  *   95th percentile. Same matching code.
  *
  * Usage: node tools/capture-census.js            all stored days
+ *        (EOD, T55: run for the new day at 15:45 IST from S1's schedule — see buildDay)
  *        node tools/capture-census.js 2026-10-09  one day
  *        --no-write                               print the summary only
  * Paper / research only. No order code. Reads only; writes data/capture-census/<day>.json through safe-write.
@@ -87,6 +88,8 @@ const hm = (t) => (isNum(t) ? new Date(t + IST).toISOString().slice(11, 16) : nu
 const dayStartUtc = (day) => Date.parse(day + 'T00:00:00Z') - IST;
 const atMin = (day, m) => dayStartUtc(day) + m * 60e3;
 const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
+/* linear-interpolated quantile; quantile(a, 0.5) === median(a) */
+const quantile = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const pos = (s.length - 1) * p, k = Math.floor(pos); return k + 1 < s.length ? s[k] + (s[k + 1] - s[k]) * (pos - k) : s[k]; };
 const r2 = (v) => (isNum(v) ? Math.round(v * 100) / 100 : null);
 
 /* ─────────────────────────── pure: the move ─────────────────────────── */
@@ -460,7 +463,7 @@ function census(day, dirs = defaultDirs(), opts = {}) {
 
 function summarise(moves, hasAlerts, rand, cov) {
   const part = (list) => {
-    const s = { n: list.length, clusters: null, EARLY: null, LATE: null, MISSED: null, recallEarly: null, beforeHalf: null, earlyWithin60: null, medianLeadMin: null, medianLeadNearestMin: null, medianLateLeadTo2xMin: null, medianLateXAtAlert: null };
+    const s = { n: list.length, clusters: null, EARLY: null, LATE: null, MISSED: null, recallEarly: null, beforeHalf: null, earlyWithin60: null, medianLeadMin: null, leadMinP25: null, leadMinP75: null, medianLeadNearestMin: null, medianLateLeadTo2xMin: null, medianLateXAtAlert: null };
     if (!hasAlerts || !list.length) return s;
     const c = (st) => list.filter((m) => m.capture.status === st).length;
     s.EARLY = c('EARLY'); s.LATE = c('LATE'); s.MISSED = c('MISSED');
@@ -468,6 +471,8 @@ function summarise(moves, hasAlerts, rand, cov) {
     s.beforeHalf = list.filter((m) => m.capture.beforeHalf).length;
     s.earlyWithin60 = list.filter((m) => m.capture.earlyWithin60).length;
     s.medianLeadMin = median(list.filter((m) => m.capture.early).map((m) => m.capture.early.leadMin));
+    /* T55: lead spread (S2 Capture tab) — same EARLY list as medianLeadMin */
+    { const leads = list.filter((m) => m.capture.early).map((m) => m.capture.early.leadMin); s.leadMinP25 = r2(quantile(leads, 0.25)); s.leadMinP75 = r2(quantile(leads, 0.75)); }
     s.medianLeadNearestMin = median(list.filter((m) => m.capture.earlyNearest).map((m) => m.capture.earlyNearest.leadMin));
     s.medianLateXAtAlert = median(list.filter((m) => m.capture.status === 'LATE' && isNum(m.capture.late.xAtAlert)).map((m) => m.capture.late.xAtAlert));
     s.medianLateLeadTo2xMin = median(list.filter((m) => m.capture.status === 'LATE').map((m) => m.capture.late.leadTo2xMin));
@@ -504,6 +509,19 @@ function allDays(dirs) {
   return [...s].sort();
 }
 
+/**
+ * buildDay(day) — T55 end-of-day step: build + write data/capture-census/<day>.json for ONE session (0 broker calls).
+ * Not on a timer. S1's schedule runs it after the close (15:45 IST, after the alert log is final):
+ *   node tools/capture-census.js 2026-10-12        ("--day 2026-10-12" also works: only the date argument is read)
+ * GET /api/alerts-engine/capture then serves the newest file.
+ */
+function buildDay(day, dirs = defaultDirs()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) throw new Error('buildDay: day must be YYYY-MM-DD');
+  const c = census(day, dirs);
+  require(path.join(ROOT, 'safe-write.js')).writeJsonSync(path.join(dirs.out, `${day}.json`), c);
+  return c;
+}
+
 function main(argv) {
   const dirs = defaultDirs();
   const write = !argv.includes('--no-write');
@@ -523,4 +541,4 @@ function main(argv) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { DEF, SIGN_CLASSES, bestMove, indexBars, stockBars, normAlert, matches, captureOf, xAt, firstSign, burstSignals, randomRecall, census, summarise, ruleKind, stepOf, rng, main };
+module.exports = { DEF, SIGN_CLASSES, bestMove, indexBars, stockBars, normAlert, matches, captureOf, xAt, firstSign, burstSignals, randomRecall, census, summarise, ruleKind, stepOf, rng, quantile, buildDay, main };

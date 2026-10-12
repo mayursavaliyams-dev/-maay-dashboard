@@ -14,6 +14,7 @@
  *   GET /api/outlook/latest                the last published outlook (+ ageMin, stale when its target session is past)
  *   GET /api/outlook/history?days=10       published outlooks whose target session is within the last N days (1..60)
  *   GET /api/outlook/accuracy              forward record: hit rate with n and Wilson CI, one outlook per session
+ *                                          + series[] per ISO week (cumulative, Wilson CI, S&P-sign / always-up baselines; T35)
  *   GET /api/outlook/indicators            the latest outlook's indicator rows + missing[] + cache status per series
  *   GET /api/outlook/sectors               the latest outlook's driver → F&O sector exposure (UNMEASURED channels)
  *   GET /api/outlook/model                 the frozen walk-forward measurement (train / test / baselines / reliability)
