@@ -388,7 +388,9 @@ console.log('\nrollback');
     [path.join('test', 'ui-autochart.test.js')]: 1,
     /* High-Low zones backtest (docs/222, 2026-10-10 night): reads the scanner's indicators (EMA21 + Supertrend for the
        docs/218 trail exit, as bt-phase4.js) — read only, never registers */
-    'bt-highlow.js': 1 };
+    'bt-highlow.js': 1,
+    /* T47 Phase 2 verify (2026-10-12): compares the scanner's live cards / candles against official 1-min — read only, never registers */
+    [path.join('tools', 'phase2-verify-day.js')]: 11 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
