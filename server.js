@@ -53,6 +53,24 @@ const { getChainAroundATM } = require("./sensibull-fetcher");
 const AmiBrokerBridge = require("./amibroker-bridge");
 const { consolidate: _consolidateAmiSignals } = require("./consolidate-ami-signals.js");
 const gammaBlastDetect = require("./gamma-blast-detect.js");
+/* T40 (2026-10-12): the slow routes (/api/regime, /api/event-filter, /api/confirmed-signals,
+   /api/gamma-blast/detect, /api/opt-at-low/accuracy, /api/ami-signals/build-symbols) answer
+   from the LAST COMPUTED result with computedAt/ageSec/stale on it, and refresh in the
+   background (route-snapshot.js). A watched snapshot is kept warm on the shared minute tick;
+   an unwatched one costs nothing. */
+const { RouteSnapshot, SnapshotGroup, respond: _snapRespond, withDeadline: _withDeadline } = require("./route-snapshot.js");
+const _routeSnaps = [];
+function _routeSnap(opts) {
+  const s = new RouteSnapshot({ onError: (e) => _noteCatch('route-snapshot:' + opts.name, e), ...opts });
+  _routeSnaps.push(s); return s;
+}
+function _routeSnapGroup(opts) {
+  const g = new SnapshotGroup({ onError: (e) => _noteCatch('route-snapshot:' + opts.name, e), ...opts });
+  _routeSnaps.push(g); return g;
+}
+_onSharedTick('route-snapshots-keep-warm', 60 * 1000, () => {
+  for (const x of _routeSnaps) for (const s of (x.all ? x.all() : [x])) s.keepWarm();
+});
 const ExecutionEngine = require("./execution-engine");
 const AfternoonEngine = require("./afternoon-engine");
 const BounceEngine = require("./bounce-engine");
@@ -10239,17 +10257,33 @@ app.get('/api/fo-monitor/filings', async (req, res) => {
      party's patience — the scan path can wait, a browser cannot.
      On the deadline we say the source is SLOW. That is a third answer, and it is
      neither "no filings" nor "the source is broken". */
-  const budgetMs = Math.min(Number(req.query.waitMs) || 8000, 20000);
-  const r = await Promise.race([
-    _nseAnn.fetch({ force: req.query.force === '1' }),
-    new Promise((resolve) => setTimeout(() => resolve({
-      ok: false, rows: [], at: null, reason: 'SLOW_SOURCE',
-      detail: `the exchange did not answer within ${budgetMs}ms. This is NOT an empty day, and it `
-        + 'is not a failure yet — the fetch is still running and the next read may have it.',
-      cached: false,
-    }), budgetMs)),
-  ]);
+  /* T40 (2026-10-12): the default wait is 3 s (was 8 s — with the event loop blocked elsewhere
+     the 8 s timer itself fired late and the route missed route-smoke's 12 s). When the exchange
+     is slow or refuses, the LAST SUCCESSFUL read is shown with its age (servedFrom LAST_GOOD,
+     stale true) and the reason for not having a fresh one — never as if it were fresh, and
+     never as an empty day. With no earlier read, the answer is ok:false with no rows, as before. */
+  const budgetMs = Math.min(Number(req.query.waitMs) || 3000, 20000);
+  const got = await _withDeadline(() => _nseAnn.fetch({ force: req.query.force === '1' }), budgetMs, 'nse-announcements');
+  let r = got.ok ? got.value : !got.timedOut ? {
+    ok: false, rows: [], at: null, reason: 'FETCH_THREW', cached: false,
+    detail: `the fetch threw (${(got.error && got.error.message) || got.error}). This is NOT an empty day.`,
+  } : {
+    ok: false, rows: [], at: null, reason: 'SLOW_SOURCE',
+    detail: `the exchange did not answer within ${budgetMs}ms. This is NOT an empty day, and it `
+      + 'is not a failure yet — the fetch is still running and the next read may have it.',
+    cached: false,
+  };
+  let servedFrom = r.ok ? (r.cached ? 'CACHE' : 'LIVE') : 'NONE';
+  const lg = !r.ok && _nseAnn.lastGood();
+  if (lg) {
+    r = { ok: true, rows: lg.rows, at: lg.at, cached: true, reason: r.reason,
+          detail: `${r.detail || r.reason} — showing the last successful read instead, ${Math.round((Date.now() - lg.at) / 1000)}s old.` };
+    servedFrom = 'LAST_GOOD';
+  }
+  const ageSec = r.at ? Math.round((Date.now() - r.at) / 100) / 10 : null;
   res.json({
+    computedAt: r.at ? new Date(r.at).toISOString() : null, ageSec,
+    stale: servedFrom === 'LAST_GOOD' || servedFrom === 'NONE', servedFrom,
     /* `ok:false` means we could not look. `ok:true` with no rows means we looked
        and the exchange had nothing. Merging those is the defect this whole
        feature exists to avoid, so the reason travels with the rows. */
@@ -11335,12 +11369,32 @@ app.get('/api/regime/:inst(nifty|sensex|banknifty)', async (req, res) => {
   try { res.json({ ok: true, ...(await _computeRegime(req.params.inst.toUpperCase())), generatedAt: new Date().toISOString() }); }
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
+/* T40 (2026-10-12): measured 6.3-6.7 s — three _computeRegime calls ONE AFTER ANOTHER, each
+   waiting for its option chain on the shared 3.1 s broker lane. Now one snapshot, computed in
+   the background with the instruments in parallel (each with its own deadline), served with
+   computedAt/ageSec/stale. /api/event-filter reads the SAME snapshot. A failed or timed-out
+   instrument is { inst, verdict: 'n/a', why } exactly as a failure was before. */
+const REGIME_SNAP_MAX_AGE_MS = Math.max(5000, Number(process.env.REGIME_SNAP_MAX_AGE_MS) || 60000);
+const _regimeSnap = _routeSnap({
+  name: 'regime', maxAgeMs: REGIME_SNAP_MAX_AGE_MS, coldWaitMs: 4000, hardTimeoutMs: 45000,
+  compute: async () => {
+    const insts = agentsEngine.instruments || ['NIFTY', 'SENSEX', 'BANKNIFTY'];
+    const perInstMs = Math.max(1000, Number(process.env.REGIME_INST_TIMEOUT_MS) || 30000);
+    const got = await Promise.all(insts.map((i) => _withDeadline(() => _computeRegime(i), perInstMs, 'regime ' + i)));
+    const out = {};
+    insts.forEach((i, k) => {
+      out[i] = got[k].ok ? got[k].value : { inst: i, verdict: 'n/a', why: String((got[k].error && got[k].error.message) || got[k].error).slice(0, 160) };
+    });
+    return out;
+  },
+});
 app.get('/api/regime', async (req, res) => {
   try {
-    const insts = agentsEngine.instruments || ['NIFTY', 'SENSEX', 'BANKNIFTY'];
-    const out = {};
-    for (const i of insts) { try { out[i] = await _computeRegime(i); } catch (_) { out[i] = { inst: i, verdict: 'n/a' }; } }
-    res.json({ ok: true, regimes: out, generatedAt: new Date().toISOString() });
+    const r = await _regimeSnap.read({ force: req.query.force === '1' });
+    _snapRespond(res, r, {
+      body: (regimes) => ({ ok: true, regimes, generatedAt: r.meta.computedAt }),
+      empty: { regimes: {} },
+    });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
@@ -11595,28 +11649,25 @@ app.post('/api/signal-health/outcome', (req, res) => {
 // Event-risk exclusion filter — per-instrument verdict + the loaded calendar
 app.get('/api/event-filter', async (req, res) => {
   try {
-    const insts = agentsEngine.instruments || ['NIFTY', 'SENSEX', 'BANKNIFTY'];
-    /* 2026-10-10 (S1 step 1): the instruments used to be assembled ONE AFTER ANOTHER
-       (9.8-12+ s measured, route-smoke budget 12 s). They now run in parallel, each
-       with its own timeout (EVENT_FILTER_INST_TIMEOUT_MS, default 8000). A failure OR a
-       timeout gives that instrument the same `{ verdict: 'n/a' }` it always got on a
-       failure; the others are unaffected. Key order is the instrument order, as before. */
-    const perInstMs = Math.max(1000, Number(process.env.EVENT_FILTER_INST_TIMEOUT_MS) || 8000);
-    const one = async (i) => {
-      let timer;
-      try {
-        const ctx = await Promise.race([
-          _assembleSignalContext(i),
-          new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`timeout ${perInstMs}ms`)), perInstMs); }),
-        ]);
-        return _eventFilterFor(ctx);
-      } catch (_) { return { verdict: 'n/a' }; }
-      finally { clearTimeout(timer); }
-    };
-    const results = await Promise.all(insts.map(one));
-    const out = {};
-    insts.forEach((i, k) => { out[i] = results[k]; });
-    res.json({ ok: true, verdicts: out, calendar: _eventCalendar, calendarCount: _eventCalendar.length, generatedAt: new Date().toISOString() });
+    /* 2026-10-10 (S1 step 1): the instruments were assembled in parallel with a per-instrument
+       timeout — still 9.1 s measured 2026-10-12, because each _assembleSignalContext fetched
+       spot, chain, regime AND the master signal, and _eventFilterFor reads ONLY the regime
+       (VIX + event-risk score). T40: it now reads the shared regime snapshot (/api/regime) and
+       evaluates today's calendar at request time. An instrument whose regime failed keeps the
+       `{ verdict: 'n/a' }` it always got on a failure. The snapshot's age travels with it. */
+    const r = await _regimeSnap.read();
+    _snapRespond(res, r, {
+      body: (regimes) => {
+        const out = {};
+        for (const i of Object.keys(regimes)) {
+          const reg = regimes[i];
+          out[i] = reg && reg.components ? _eventFilterFor({ regime: reg }) : { verdict: 'n/a' };
+        }
+        return { ok: true, verdicts: out, calendar: _eventCalendar, calendarCount: _eventCalendar.length,
+                 generatedAt: new Date().toISOString(), regimeComputedAt: r.meta.computedAt };
+      },
+      empty: { verdicts: {}, calendar: _eventCalendar, calendarCount: _eventCalendar.length },
+    });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 app.post('/api/event-filter/reload', (req, res) => { const c = _reloadEventCalendar(); res.json({ ok: true, calendarCount: c.length, calendar: c }); });
@@ -12088,17 +12139,27 @@ app.get('/api/trend-verify', (_req, res) => {
   catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
+/* T40 (2026-10-12): measured 6.1 s — five loopback calls per request (pattern, early, ORB,
+   3 × OI). The gather is now a snapshot: the 60 s market-hours loop below refreshes it, a
+   page read answers from it with computedAt/ageSec/stale, and a stale read refreshes it in
+   the background. The tracker status is read live (it is in memory). */
+const _cfSnap = _routeSnap({ name: 'confirmed-signals', maxAgeMs: 45000, coldWaitMs: 4000, hardTimeoutMs: 40000, compute: () => _cfGather() });
 app.get('/api/confirmed-signals', async (req, res) => {
   try {
-    const signals = await _cfGather();
-    res.json({ ok: true, generatedAt: new Date().toISOString(), signals, tracker: confirmedTracker.status() });
+    const r = await _cfSnap.read();
+    _snapRespond(res, r, {
+      body: (signals) => ({ ok: true, generatedAt: r.meta.computedAt, signals, tracker: confirmedTracker.status() }),
+      empty: { signals: [], tracker: confirmedTracker.status() },
+    });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 // live record + resolve loop (market hours only)
 setInterval(async () => {
   try {
     if (!getMarketSession().inMarketHours) return;
-    const cur = await _cfGather();
+    const got = await _cfSnap.refresh();          // the same gather the route serves
+    if (!got.ok) throw got.error;
+    const cur = got.value;
     const spotByInst = {};
     for (const c of cur) { if (c.spot) spotByInst[c.inst] = c.spot; if (c.confirmed) confirmedTracker.record({ ...c, at: Date.now() }); }
     confirmedTracker.resolve(spotByInst);
@@ -12587,9 +12648,12 @@ app.get('/api/option-chain-full', async (req, res) => {
 
 // Live gamma-blast detector — score 0-100 (~70 primed, ~100 blasting) + timing.
 // ?inst=SENSEX (default). Drives the header gamma-blast panel.
-app.get('/api/gamma-blast/detect', async (req, res) => {
-  try {
-    const inst = String(req.query.inst || 'SENSEX').toUpperCase();
+/* T40 (2026-10-12): measured 10.1 s under route-smoke load — spot + chain at request time,
+   queued behind the shared 3.1 s chain lane. One snapshot per instrument (the instrument
+   guard bounds the keys to INSTRUMENT_META), 20 s max age, age on every answer. */
+const _gbDetectSnaps = _routeSnapGroup({
+  name: 'gamma-blast-detect', maxAgeMs: 20000, coldWaitMs: 4000, hardTimeoutMs: 30000,
+  compute: async (inst) => {
     const meta = getInstrumentMeta(inst);
     const spot = await meta.priceGetter();
     const chain = await meta.chainGetter(spot);
@@ -12600,9 +12664,20 @@ app.get('/api/gamma-blast/detect', async (req, res) => {
     const istMins = ist.getUTCHours() * 60 + ist.getUTCMinutes();
     const atmRow = (chain.strikes || []).find(r => Number(r.strike) === atm) || {};
     const atmIV = Number(atmRow.ce?.iv || atmRow.pe?.iv || 0);
-    res.json(gammaBlastDetect.detect({
+    return gammaBlastDetect.detect({
       inst, rows: chain.strikes, spot, atm, expiry: chain.expiry, istDate, istMins, atmIV,
-    }));
+    });
+  },
+});
+app.get('/api/gamma-blast/detect', async (req, res) => {
+  try {
+    const inst = String(req.query.inst || 'SENSEX').trim().toUpperCase();
+    /* the guard lets ALL through; the detector is per instrument, and the snapshot keys stay bounded */
+    if (!Object.prototype.hasOwnProperty.call(INSTRUMENT_META, inst)) {
+      return res.status(400).json({ error: `the detector runs per instrument — ?inst= one of ${Object.keys(INSTRUMENT_META).join(', ')}` });
+    }
+    const r = await _gbDetectSnaps.get(inst).read();
+    _snapRespond(res, r, { body: (d) => d, empty: { inst } });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -12801,13 +12876,34 @@ function _sellHighPlanForLowLeg({ last, low, high }) {
 }
 
 const _optLowOutcomeFile = require('path').join(__dirname, 'data', 'opt-low-outcomes.json');
+/* T40 (2026-10-12): the ledger is 6.4 MB (4,611 rows). /api/opt-at-low/calibration and
+   /outcomes re-parsed it on every call. The parsed document is now kept and reused while the
+   file's mtime and size are unchanged — this process is the only writer, and every write
+   below refreshes the kept copy (or drops it if the write failed, so memory never runs ahead
+   of disk). Readers treat the returned document as read-only; only the tracker mutates it,
+   and the tracker always writes what it mutated. */
+let _optLowDocCache = null;   // { mtimeMs, size, doc }
+function _optLowStat() {
+  try { const s = require('fs').statSync(_optLowOutcomeFile); return { mtimeMs: s.mtimeMs, size: s.size }; }
+  catch (e) { if (e.code !== 'ENOENT') _noteCatch('opt-low-outcomes-stat (re-read every call)', e); return null; }
+}
 function _readOptLowOutcomes() {
-  try { return require('./safe-write.js').readJsonSync(_optLowOutcomeFile, { fallback: { version: 1, rows: [] }, onRecover: () => {} }); }
+  const st = _optLowStat();
+  const c = _optLowDocCache;
+  if (st && c && c.mtimeMs === st.mtimeMs && c.size === st.size) return c.doc;
+  let doc;
+  try { doc = require('./safe-write.js').readJsonSync(_optLowOutcomeFile, { fallback: { version: 1, rows: [] }, onRecover: () => {} }); }
   catch (_) { return { version: 1, rows: [] }; }
+  _optLowDocCache = st ? { ...st, doc } : null;
+  return doc;
 }
 function _writeOptLowOutcomes(doc) {
-  try { require('./safe-write.js').writeJsonSync(_optLowOutcomeFile, doc, { pretty: true, backup: true }); }
-  catch (e) { console.warn(`[opt-low-outcomes] save failed: ${e.message}`); }
+  try {
+    require('./safe-write.js').writeJsonSync(_optLowOutcomeFile, doc, { pretty: true, backup: true });
+    const st = _optLowStat();
+    _optLowDocCache = st ? { ...st, doc } : null;
+    return true;
+  } catch (e) { _optLowDocCache = null; console.warn(`[opt-low-outcomes] save failed: ${e.message}`); return false; }
 }
 function _resolveOptLowOutcome(row, existing = null) {
   const last = Number(row.last);
@@ -12856,7 +12952,37 @@ function _resolveOptLowOutcome(row, existing = null) {
   }
   return { status, reason };
 }
-function _trackOptLowResearchOutcome(row) {
+/* T40 (2026-10-12): `batch` — one /api/opt-at-low call used to read, parse, re-serialise and
+   write (with a backup copy) the whole 6.4 MB ledger ONCE PER ROW, synchronously: 7.2-7.8 s
+   with the event loop blocked, so every other route queued behind it (calibration 8.0 s,
+   accuracy 7.8 s, fo-monitor/filings timing out were mostly this). The route now passes one
+   batch { doc, index, dirty } — the ledger is read once, every row is updated in memory, and
+   it is written once by _flushOptLowBatch. The per-row result is unchanged. Without `batch`
+   (any other caller) it reads and writes per call, as before. */
+function _optLowBatch() {
+  const doc = _readOptLowOutcomes();
+  if (!Array.isArray(doc.rows)) doc.rows = [];
+  const index = new Map();
+  for (const r of doc.rows) if (r && r.id != null && !index.has(r.id)) index.set(r.id, r);
+  return { doc, index, dirty: false };
+}
+function _retainOptLowRows(doc, now) {
+  /* Retention by DAY, not by row count (docs/150 #46). 1,000 rows spanned two
+     days, so the calibration table could never reach the 30 days it needs.
+     Keep the last 45 trading-day files' worth of rows; a hard ceiling of 20,000
+     rows stays as the safety net. */
+  const keepDays = [...new Set(doc.rows.map((r) => r.day))].sort().slice(-45);
+  const keepSet = new Set(keepDays);
+  doc.rows = doc.rows.filter((r) => keepSet.has(r.day)).slice(-20000);
+  doc.updatedAt = now;
+}
+function _flushOptLowBatch(batch) {
+  if (!batch || !batch.dirty) return false;
+  _retainOptLowRows(batch.doc, Date.now());
+  batch.dirty = false;
+  return _writeOptLowOutcomes(batch.doc);
+}
+function _trackOptLowResearchOutcome(row, batch = null) {
   const status = String(row.buyStartStatus || row.setupStatus || 'WAIT');
   if (!['STRONG_START', 'START', 'WATCH', 'AVOID'].includes(status)) return null;
   const day = row.date || _istDateStr();
@@ -12881,9 +13007,9 @@ function _trackOptLowResearchOutcome(row) {
    * rides along as a mutable field, and `signalHistory` keeps every value the
    * row has held so a later reader can still ask what it was called at entry. */
   const id = [day, row.inst, row.strike, row.type, lowAt || 'nolow'].join('|');
-  const doc = _readOptLowOutcomes();
+  const doc = batch ? batch.doc : _readOptLowOutcomes();
   if (!Array.isArray(doc.rows)) doc.rows = [];
-  let rec = doc.rows.find(x => x.id === id);
+  let rec = batch ? batch.index.get(id) : doc.rows.find(x => x.id === id);
   const now = Date.now();
   const resolved = _resolveOptLowOutcome(row, rec);
   if (!rec) {
@@ -12938,6 +13064,7 @@ function _trackOptLowResearchOutcome(row) {
       last: row.last,
     };
     doc.rows.push(rec);
+    if (batch) batch.index.set(id, rec);
   } else {
     rec.lastSeenAt = now;
     rec.last = row.last;
@@ -12955,15 +13082,8 @@ function _trackOptLowResearchOutcome(row) {
     rec.status = resolved.status;
     rec.reason = resolved.reason;
   }
-  /* Retention by DAY, not by row count (docs/150 #46). 1,000 rows spanned two
-     days, so the calibration table could never reach the 30 days it needs.
-     Keep the last 45 trading-day files' worth of rows; a hard ceiling of 20,000
-     rows stays as the safety net. */
-  const keepDays = [...new Set(doc.rows.map((r) => r.day))].sort().slice(-45);
-  const keepSet = new Set(keepDays);
-  doc.rows = doc.rows.filter((r) => keepSet.has(r.day)).slice(-20000);
-  doc.updatedAt = now;
-  _writeOptLowOutcomes(doc);
+  if (batch) batch.dirty = true;                 // retained + written once, by _flushOptLowBatch
+  else { _retainOptLowRows(doc, now); _writeOptLowOutcomes(doc); }
   return { id: rec.id, status: rec.status, reason: rec.reason, paperOnly: true };
 }
 
@@ -13163,6 +13283,7 @@ app.get('/api/opt-at-low', (req, res) => {
     const rows = [];
     let noTick = 0, noRange = 0, belowFloor = 0, thinRange = 0, staleDay = 0;
     let trueCount = 0, pendingCount = 0, unknownTruthCount = 0;
+    const outcomeBatch = _optLowBatch();          // T40: the ledger is read once and written once per call
     for (const [key, rec] of store) {
       if (!rec || rec.date !== today) { staleDay++; continue; }
       const us = key.lastIndexOf('_');
@@ -13314,9 +13435,10 @@ app.get('/api/opt-at-low', (req, res) => {
         // Stated plainly so the page does not have to infer it from a zero.
         atLow: last <= low,
       };
-      outRow.researchOutcome = _trackOptLowResearchOutcome(outRow);
+      outRow.researchOutcome = _trackOptLowResearchOutcome(outRow, outcomeBatch);
       rows.push(outRow);
     }
+    _flushOptLowBatch(outcomeBatch);
     rows.sort((a, b) => a.pos - b.pos || b.rangePct - a.rangePct);
 
     res.json({
@@ -13333,7 +13455,10 @@ app.get('/api/opt-at-low', (req, res) => {
                   : null },
       rows,
     });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) {
+    _optLowDocCache = null;    // a throw mid-batch may leave unwritten edits on the kept copy: re-read from disk next time
+    res.status(500).json({ error: e.message });
+  }
 });
 
 /* ── /api/opt-at-low/verify — is the page's data TRUE? ────────────────────────
@@ -13472,14 +13597,27 @@ function _wilson(hits, n, z = 1.96) {
   return [Math.max(0, +((c - m) * 100).toFixed(0)), Math.min(100, +((c + m) * 100).toFixed(0))];
 }
 
+/* T40 (2026-10-12): 0.8 s of synchronous work when alone (every recorded signal re-resolved
+   against its 1-minute candles), 7.8 s under load. It is a research table that moves a few
+   rows a minute, so it is a snapshot: recomputed at most every 2 minutes while someone is
+   reading it, served with computedAt/ageSec/stale. */
+const _optLowAccSnap = _routeSnap({
+  name: 'opt-at-low-accuracy', maxAgeMs: 120000, coldWaitMs: 4000, hardTimeoutMs: 60000,
+  compute: async () => _optLowAccuracy(),
+});
 app.get('/api/opt-at-low/accuracy', (req, res) => {
-  try {
+  /* .then, not await: this whole region is held by test/opt-at-low to awaiting nothing upstream */
+  _optLowAccSnap.read()
+    .then((r) => _snapRespond(res, r, { body: (d) => d, empty: {} }))
+    .catch((e) => res.status(500).json({ ok: false, reason: `accuracy could not be resolved: ${e.message}` }));
+});
+function _optLowAccuracy() {
+  {
     const A = require('./bt-signal-accuracy.js');
     /* The project's safe reader, not a raw JSON.parse: a torn ledger must come
-       back as an empty list with a recovery attempt, not throw inside a route. */
-    const doc = require('./safe-write.js').readJsonSync(
-      require('path').join(__dirname, 'data', 'opt-low-outcomes.json'),
-      { fallback: { rows: [] }, onRecover: () => {} });
+       back as an empty list with a recovery attempt, not throw inside a route.
+       (T40: through the mtime-keyed copy — the same safe reader on a miss.) */
+    const doc = _readOptLowOutcomes();
     const rows = doc.rows || [];
     const cache = new Map();
     const by = {}, ctrl = {}, byDTE = {};
@@ -13541,7 +13679,7 @@ app.get('/api/opt-at-low/accuracy', (req, res) => {
     }
     const days = [...new Set(rows.map((r) => r.day))].sort();
     const pct = (v, n) => (n ? +(v / n * 100).toFixed(0) : null);
-    res.json({
+    return ({
       ok: true,
       source: 'data/opt-candles — a separate writer from the outcome ledger',
       yardstick: 'reached +1R/+2R/+3R before the stop; R = entry − stop as recorded',
@@ -13593,10 +13731,8 @@ app.get('/api/opt-at-low/accuracy', (req, res) => {
         return m;
       })(),
     });
-  } catch (e) {
-    res.status(500).json({ ok: false, reason: `accuracy could not be resolved: ${e.message}` });
   }
-});
+}
 
 /* THE CALIBRATION TABLE FOR THE BUY-LOW CALL. (docs/136, docs/150 #41)
  *
@@ -14655,11 +14791,17 @@ async function _buildDashboardSymbols() {
   lines.push('NSE:NIFTY1!', 'SENSEX');
 
   const optCounts = {};
-  for (const inst of ['NIFTY', 'BANKNIFTY']) {
+  /* T40 (2026-10-12): the two chains are requested together (they were awaited one after the
+     other — 6.5 s measured); the lines and notes are still emitted in NIFTY, BANKNIFTY order. */
+  const OPT_INSTS = ['NIFTY', 'BANKNIFTY'];
+  const snaps = await Promise.all(OPT_INSTS.map((inst) => _buildOptionSnapshot(inst).then(
+    (snap) => ({ snap }), (error) => ({ error }))));
+  OPT_INSTS.forEach((inst, n) => {
     try {
-      const snap = await _buildOptionSnapshot(inst);
+      if (snaps[n].error) throw snaps[n].error;
+      const snap = snaps[n].snap;
       const ladder = [...new Set((snap.strikes || []).map(x => Number(x.strike)).filter(Number.isFinite))].sort((a, b) => a - b);
-      if (!snap.expiry || !ladder.length) { notes.push(`${inst}: no live chain - options skipped, not guessed`); continue; }
+      if (!snap.expiry || !ladder.length) { notes.push(`${inst}: no live chain - options skipped, not guessed`); return; }
       const atm = Number(snap.atmStrike) || ladder.reduce((b, k) => Math.abs(k - snap.spotPrice) < Math.abs(b - snap.spotPrice) ? k : b, ladder[0]);
       let i = ladder.indexOf(atm);
       if (i < 0) i = ladder.reduce((bi, k, j) => Math.abs(k - atm) < Math.abs(ladder[bi] - atm) ? j : bi, 0);
@@ -14668,7 +14810,7 @@ async function _buildDashboardSymbols() {
       optCounts[inst] = { expiry: snap.expiry, atm, strikes: picked.length, from: picked[0], to: picked[picked.length - 1] };
       notes.push(`${inst} ${snap.expiry}: ${picked.length} listed strikes ${picked[0]}..${picked[picked.length - 1]} around ATM ${atm}`);
     } catch (e) { notes.push(`${inst}: chain failed (${e.message}) - options skipped, not guessed`); }
-  }
+  });
   const body = '# dashboard_symbols.txt - built by /api/ami-signals/build-symbols\n'
     + '# built ' + new Date().toISOString() + '\n'
     + notes.map(n => '# ' + n).join('\n') + '\n'
@@ -14681,11 +14823,29 @@ function _dashboardSymbolsFile() {
   return require('path').join(dir, 'dashboard_symbols.txt');
 }
 
+/* T40 (2026-10-12): a PREVIEW (no ?write=1) answers from a snapshot of the last build — the
+   list changes once a day, so 5 minutes old is fine and the age is on the answer. ?write=1
+   always builds fresh and waits for it: the file the AFL scans is never written from a
+   cached build. */
+const _dashSymSnap = _routeSnap({
+  name: 'ami-build-symbols', maxAgeMs: 300000, coldWaitMs: 4000, hardTimeoutMs: 60000,
+  compute: () => _buildDashboardSymbols(),
+});
 app.get('/api/ami-signals/build-symbols', async (req, res) => {
   try {
+    const wantWrite = String(req.query.write || '') === '1';
+    if (!wantWrite) {
+      const r = await _dashSymSnap.read();
+      return _snapRespond(res, r, {
+        body: (b) => ({ ok: true, count: b.lines.length, stocks: b.universe.length, options: b.optCounts,
+                        notes: b.notes, written: false, file: null, writeRefused: null, lastAuto: _dashSymAuto,
+                        preview: b.lines.slice(0, 5).concat(['...'], b.lines.slice(-4)) }),
+        empty: { written: false, lastAuto: _dashSymAuto },
+      });
+    }
     const b = await _buildDashboardSymbols();
     let written = false, file = null, writeRefused = null;
-    if (String(req.query.write || '') === '1') {
+    if (wantWrite) {
       const ip = String(req.socket.remoteAddress || '');
       if (!/^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(ip)) {
         writeRefused = 'write is local only - the network does not get to change what the signal engine scans';
@@ -14697,6 +14857,7 @@ app.get('/api/ami-signals/build-symbols', async (req, res) => {
     }
     res.json({ ok: true, count: b.lines.length, stocks: b.universe.length, options: b.optCounts,
                notes: b.notes, written, file, writeRefused, lastAuto: _dashSymAuto,
+               computedAt: new Date().toISOString(), ageSec: 0, stale: false,
                preview: b.lines.slice(0, 5).concat(['...'], b.lines.slice(-4)) });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });

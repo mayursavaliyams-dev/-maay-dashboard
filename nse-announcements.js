@@ -101,6 +101,12 @@ class NseAnnouncements {
     };
   }
 
+  /** The last SUCCESSFUL read, as it was, or null. T40: a page route that cannot wait for
+      the exchange shows this with its age instead of nothing. Never a fabricated row. */
+  lastGood() {
+    return this._last ? { rows: this._last.rows, at: this._last.at } : null;
+  }
+
   async _cookies() {
     const r = await this.fetchImpl(this.page, {
       headers: { ...H, Accept: 'text/html,application/xhtml+xml' },
