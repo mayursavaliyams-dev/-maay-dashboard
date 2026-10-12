@@ -40,6 +40,17 @@
     .fh-ol{margin:4px 0 0;padding-left:18px} .fh-ol li{margin:3px 0} .fh-t{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
     .fh-r{overflow-wrap:anywhere} .fh-more summary{cursor:pointer;color:var(--muted);font-weight:700;margin-top:4px}
     @media(max-width:800px){.fh-grid{grid-template-columns:minmax(0,1fr)}}
+    /* T140 tick archive card (public/js/tick-archive-card.js) — wraps, never scrolls inside */
+    .ta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .ta-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+    .ta-kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:.82rem;font-variant-numeric:tabular-nums}
+    .ta-kv span{color:var(--muted);min-width:0;overflow-wrap:anywhere} .ta-kv b{text-align:right}
+    .ta-closed,.ta-warn,.ta-why,.ta-note{font-size:.84rem;line-height:1.45;margin:8px 0 0;overflow-wrap:anywhere}
+    .ta-closed,.ta-warn{margin:0 0 8px}
+    .ta-ol{margin:6px 0 0;padding-left:18px;font-size:.82rem} .ta-ol li{margin:3px 0;overflow-wrap:anywhere}
+    .ta-red{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)} .ta-amber{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+    @media(max-width:1100px){.ta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:800px){.ta-grid{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
 <body>
@@ -56,6 +67,10 @@
   <h2 id="hFeedIdx">0 · Feed health — index option chains <span class="mut" id="fhUpd" aria-live="polite"></span></h2>
   <section id="feedIdx" aria-labelledby="hFeedIdx"><div class="mut">loading…</div></section>
   <div class="sub" id="fhSrc">GET /api/feed/index-chains · outages: GET /api/data-quality/status (T139) · coverage bars: </div>
+
+  <h2 id="hTicks">0b · Tick archive — raw ticks recorded today <span class="mut" id="taUpd" aria-live="polite"></span></h2>
+  <section id="tickArch" aria-labelledby="hTicks"><div class="mut">loading…</div></section>
+  <div class="sub">GET /api/ticks/status (S1 T85 · T140)</div>
 
   <h2>1 · Issues and fixes (now)</h2>
   <div class="tw"><table class="sortable"><thead><tr><th>Level</th><th>Source</th><th>What was measured</th><th>Rule</th><th>Fix</th></tr></thead><tbody id="iss"></tbody></table></div>
@@ -165,6 +180,28 @@
       });
   }
   loadFeedIdx(); setInterval(loadFeedIdx, 30000);
+})();
+</script>
+<script src="/js/tick-archive-card.js?v=20261013"></script>
+<script>
+/* T140: tick archive card — one read-only GET, every 30 s; errors are counted (agCatch), never silent */
+(function () {
+  'use strict';
+  var TA = window.TickArchiveCard, el = document.getElementById('tickArch'), upd = document.getElementById('taUpd');
+  function marketOpen() { var K = window.UIKit; return !!(K && K.market && /^open/.test(K.market().c)); }
+  function loadTicks() {
+    if (!TA) { el.textContent = 'tick archive status unavailable'; return; }
+    fetch('/api/ticks/status', { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) { return r.ok ? j : { ok: false, error: (j && j.error) || ('/api/ticks/status HTTP ' + r.status) }; },
+        function () { return { ok: false, error: '/api/ticks/status HTTP ' + r.status + ' (not JSON)' }; });
+    }).catch(function (e) { if (window.agCatch) window.agCatch('data-panel.ticks', e); return { ok: false, error: (e && e.message) || String(e) }; })
+      .then(function (j) {
+        el.innerHTML = TA.html(j, { marketOpen: marketOpen() });
+        var d = new Date(Date.now() + 5.5 * 3600e3);
+        upd.textContent = '· read ' + ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + ' IST';
+      });
+  }
+  loadTicks(); setInterval(loadTicks, 30000);
 })();
 </script>
 </body>

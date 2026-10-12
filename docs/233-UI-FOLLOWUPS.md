@@ -2852,3 +2852,42 @@ from this repo); no sideways scroll on the default views; the only inner scrolle
 **Rollback.** Copy `backups/t143-age_2026-10-13/{dashboard.html,capture.html}` → public/, `ui-bars-chip.test.js` →
 test/, `233-UI-FOLLOWUPS.md` → docs/; delete `public/js/age-chip.js` and `test/ui-age-chip.test.js`. Static files, no
 restart.
+
+## T140 Tick archive card
+
+**Why.** S1 T85 shipped the raw tick archive (docs/243) with `GET /api/ticks/status` but no page. A dropped tick is lost
+data; the owner's rule is that a drop must never be hidden.
+
+**What was built (Verified).** `public/js/tick-archive-card.js` (`window.TickArchiveCard`, pure functions, no fetch) and a
+card "0b · Tick archive" on `/data-panel.html`, right after the T139 Feed health card. One GET every 30 s; the error path
+goes through `agCatch('data-panel.ticks', …)`; 0 POST.
+
+| Field (payload) | Shown as | Rule |
+|---|---|---|
+| `today.rows` | Rows written | null → "—" |
+| `today.bytes` / `rawBytes` / `ratio` | MB on disk (gzip), raw MB, ratio | MB = bytes ÷ 1,048,576; under 1 MB keeps 3 decimals (never "0 MB") |
+| `estMBPerDay` + `estWhy` | MB per day (estimate) + the reason text exactly as sent | null → "—", estWhy still shown |
+| `today.drops`, `process.drops`, `today.dropsBy`, `process.dropsBy` | Drops card: today / since bot start, one line per non-zero reason (queue full, slow disk, disk floor, write error, shutdown, or any new key the backend adds) | **RED** (card border + DROPS pill) whenever ANY of these is > 0 — a reason > 0 is red even if the total says 0; a total > 0 with no reason says so |
+| `disk.daysLeft`, `freeGb`, `minFreeGb`, `hardFloorGb`, `checkedAt`, `error` | Disk card | `disk.low` → **AMBER** (DISK LOW); `disk.floor` → RED (archiving stopped); daysLeft null → "—" with why |
+| `attached` / `enabled` / `writer` / `lock` / `disabledWhy` | amber "NOT RECORDING" line with the reasons as sent | only when one is false |
+| `errors`, `lastError` | red line | only when present |
+| endpoint error / not JSON / `ok:false` | "tick archive status unavailable" (error in the tooltip) | no stale numbers |
+| market closed (UIKit market clock) | "MARKET CLOSED · last state as of HH:MM:SS IST, day (last tick written) — not live" | falls back to the disk check time |
+
+**Live (headless Edge, 00:53 IST 13 Oct, market closed).** 439 rows, 0.010 MB gzip (0.050 MB raw, 4.8×), 429
+instruments, first/last tick 00:07:10 / 00:52:22; estimate "—" with "under 5 session minutes written — too early to
+extrapolate"; drops 0 (green, all five reasons 0); disk OK, 166.6 GB free, days left "—". The real MB/day is UNKNOWN
+until the first full session is recorded (docs/243 §6).
+
+**Tests.** New `test/ui-ticks.test.js` (39) on a real trimmed payload `test/fixtures/ui-live-2026-10-13/ticks-status.json`:
+drops > 0 → red + each reason with today / since-start counts; process-only drop, reason-only drop, total-without-reason,
+unknown reason key all red and shown; disk.low → amber + "18 days" amber; floor → red; estWhy shown; null → "—" (never a
+fake 0); ok:false / null → unavailable text; closed banner with the last tick time; page wiring (slot after T139, GET only,
+agCatch, no inner scroll CSS, no catch in the module, no Telegram). All `test/ui-*.test.js` + perf-budget pass.
+
+**Browser.** 1366 and 390 live: no sideways scroll, no inner scroller in the card (attempted scroll), nothing wider than
+the viewport, 0 POST; only the pre-existing `/favicon.ico` 404. Shots: `reports/ui/2026-10-13/t140-data-panel-live-*.png`.
+
+**Rollback.** Copy `backups/t140-ticks_2026-10-13/{data-panel.html → public/, 233-UI-FOLLOWUPS.md → docs/}`; delete
+`public/js/tick-archive-card.js`, `test/ui-ticks.test.js`, `test/fixtures/ui-live-2026-10-13/ticks-status.json`. Static
+files, no restart.

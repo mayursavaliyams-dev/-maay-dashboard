@@ -1,0 +1,74 @@
+{
+  "attached": true,
+  "ok": true,
+  "enabled": true,
+  "disabledWhy": null,
+  "writer": true,
+  "lock": "taken over from stale pid 2280",
+  "day": "2026-10-13",
+  "today": {
+    "rows": 439,
+    "rawBytes": 51907,
+    "bytes": 10823,
+    "ratio": 4.8,
+    "drops": 0,
+    "dropsBy": {
+      "queueFull": 0,
+      "backpressure": 0,
+      "diskFloor": 0,
+      "writeError": 0,
+      "shutdown": 0
+    },
+    "same": 2564,
+    "instruments": {
+      "count": 429,
+      "bySeg": {
+        "NSE_FNO": 429
+      }
+    },
+    "files": 1,
+    "firstAt": "2026-10-12T18:37:10.762Z",
+    "lastAt": "2026-10-12T19:22:22.500Z"
+  },
+  "estBytesPerDay": null,
+  "estMBPerDay": null,
+  "estWhy": "under 5 session minutes written — too early to extrapolate",
+  "disk": {
+    "freeGb": 166.6,
+    "low": false,
+    "floor": false,
+    "minFreeGb": 20,
+    "hardFloorGb": 2,
+    "daysLeft": null,
+    "checkedAt": "2026-10-12T19:20:44.594Z",
+    "error": null
+  },
+  "process": {
+    "hooked": 3573,
+    "queued": 3573,
+    "rows": 869,
+    "same": 2704,
+    "notWriter": 0,
+    "noTime": 0,
+    "drops": 0,
+    "dropsBy": {
+      "queueFull": 0,
+      "backpressure": 0,
+      "diskFloor": 0,
+      "writeError": 0,
+      "shutdown": 0
+    },
+    "queue": 0,
+    "maxQueue": 300000,
+    "openFiles": 1,
+    "flushes": 1019,
+    "flushMsMax": 15,
+    "syncMsMax": 2,
+    "syncMsLast": 1,
+    "flushMs": 4000,
+    "dedupe": true
+  },
+  "errors": 0,
+  "lastError": null,
+  "_fixture": "REAL /api/ticks/status captured 2026-10-12T19:23:39.139Z (00:5x IST 13 Oct, market closed); trimmed: dir removed"
+}
