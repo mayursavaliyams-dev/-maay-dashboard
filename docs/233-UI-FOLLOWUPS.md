@@ -2368,3 +2368,56 @@ Edge 1366/390: no horizontal scroll, no new console errors (only the pre-existin
 public/js/ema-latency.js, public/orb-scanner.html, test/ui-feed-state.test.js, test/ui-ema-latency.test.js, this section.
 
 **Rollback.** Copy the files from `backups/t122_2026-10-12/` back. Static files, no restart.
+
+---
+
+## T57 Paper books card
+
+2026-10-12 20:03–20:10 IST, S2. Spec: docs/232 gap 3 ("Paper P&L does not sum strangle / gamma-blast / AI-agents
+books"). Depends on S1 T44 (`GET /api/paper/books`, docs/242, commit 7f9e1765). Paper only, read only, no controls.
+
+**What.** A new "Paper books" card on `/home.html` (`#cBooks`, two columns wide, right after "Paper P&L today").
+Logic is in `public/js/home-books.js` (pure functions, `window.HomeBooks`, node-testable); the page only fetches
+and paints. **The page never computes a total.** Every total and every status is the backend's own.
+
+| Part | Backend field | Rule |
+|---|---|---|
+| Chip | `totals.status` | COMPLETE (green) / PARTIAL (amber) exactly as sent, tooltip = `totals.statusRule`; 404, network error, HTTP error, `ok:false` or no `totals` → **UNAVAILABLE**; any other value → "—" |
+| Realized today / this week / all the ledgers hold | `totals.todayRealizedRs` / `weekRealizedRs` / `totalRealizedRs` `.value` | "+₹3,19,312.62" / "−₹893.30" / "₹0.00", English digits, Indian grouping, sign shown; null → "—" |
+| Unrealized | `totals.todayUnrealizedRs.value` | same; labelled "open, last saved mark" |
+| Open positions | `totals.openPositions.value` | count; null → "—" |
+| Measure tag | each measure's own `status` + `missing[]` | PARTIAL pill on that line; a full-width line "… PARTIAL — not counted: <book names>", the backend reasons in the tooltip (same T111 rule: a skipped book is named, never silently ₹0) |
+| Unreadable | `totals.unreadable[]`, book `status` UNREADABLE / BAD_SHAPE / RECOVERED_FROM_BAK | row Status "— unreadable: <reason>", numbers "—"; a red line under the totals names them |
+| Book table | `books[]` with `inTotal:true` | name, today realized, today unrealized, open, status; ABSENT → "not running today" with "—" numbers; null open / unrealized carry the backend `openNote` / `unrealizedNote` as a tooltip; `pnlMissingN > 0` → amber "OK · n trade(s) with no ₹ P&L" |
+| Not in the total | `totals.notInTotal[]` (incl. `stateBooks`) | own list "Not in the total (listed, never added)" with each reason (random-entry control twin, index-% book, capital-only state files) |
+| Footer | `mode`, `readOnly`, `brokerCalls`, `generatedAt`, `cached` | "/api/paper/books · paper, read only · broker calls 0 · generated hh:mm IST" |
+
+The "Paper P&L today" card keeps its T111 PARTIAL logic unchanged; only its footnote changed from "Not summed here:
+strangle, gamma-blast and AI-agents…" to point at the new card. The catch calls `agCatch('home.books', …)`.
+
+**dashboard.html: not changed.** Its "Total P&L" is the open-position mark-to-market from `/api/positions`
+(positions-book.js, T114 `posPartial` guard), not a sum of paper ledgers, so it is a different number and keeps its
+own source. No dashboard panel sums paper books.
+
+**Live (Measured 20:08 IST).** Chip COMPLETE; realized today −₹893.30 (9 books; all strangle), unrealized ₹0.00
+PARTIAL (5 books; strangle, trend-ride, pop-seller, bounce not counted), open 34 PARTIAL (7 books; strangle and
+trend-ride keep positions in memory only), week −₹893.30, all ledgers +₹3,19,312.62; 11 books in the table, 2 "not
+running today" (gb2-stocks, ema-scanner-paper); 5 not in the total.
+
+**Tests.** `test/ui-paper-books.test.js` (47) on the real payload `test/fixtures/ui-live-2026-10-12/paper-books.json`
+(trimmed: `sources`/`notes` dropped): formatting and sign, chip from `totals.status` only (never re-derived),
+measure PARTIAL tags, ABSENT/unreadable/notInTotal rendering, **changing book rows never changes the shown total**
+(no page sum; the module has no reduce), the fixture's in-total rows sum to the backend total, null → "—", UNAVAILABLE
+with no ₹ figure, escaping, page wiring, no inner-scroll CSS. `test/ui-qa.test.js`: `paper/books` added to the home
+endpoint allow-list. `test/ui-spend.test.js`: the refresh regex now allows a load after `loadSpend()`. All
+`test/ui-*.test.js` + `test/perf-budget.test.js` pass.
+
+**Headless (Edge, 1366×768 and 390×844, every non-GET aborted).** Card filled; horizontal page scroll 0; inner scroll 0
+(card and body); console errors only the known favicon 404 at 1366, none at 390. Screenshots
+`reports/ui/2026-10-12/t57-home-{1366,390}.png`, `t57-card-{1366,390}.png`.
+
+**Files.** public/home.html, public/js/home-books.js (new), test/ui-paper-books.test.js (new),
+test/fixtures/ui-live-2026-10-12/paper-books.json (new), test/ui-qa.test.js, test/ui-spend.test.js, this section.
+
+**Rollback.** Copy the files from `backups/t57-books_2026-10-12/` back and delete the three new files. Static files,
+no restart.

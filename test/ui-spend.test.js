@@ -100,7 +100,7 @@ const BODY = { ok: true, month: '2026-10', today: '2026-10-12', budgetInr: 4500,
   ok(page.includes("fetch('/api/api-spend'"), 'reads GET /api/api-spend');
   ok(/agCatch\('home\.spend'/.test(page), 'its catch is not silent (agCatch)');
   ok(/\$\('fSpend'\)\.textContent = S\.foot/.test(page), 'footer set with textContent');
-  ok(/loadSpend\(\)\]\)/.test(page), 'loadSpend is in the refresh');
+  ok(/Promise\.all\(\[[^\n]*\bloadSpend\(\)[,\]]/.test(page), 'loadSpend is in the refresh');   // T57: loadBooks() now follows it
   ok(!/method:\s*'POST'[^]*api-spend/.test(page), 'no write to the spend API');
 }
 

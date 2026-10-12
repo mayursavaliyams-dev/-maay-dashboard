@@ -73,6 +73,17 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .sp-m{margin-top:4px;background:linear-gradient(90deg,transparent 69.6%,var(--border) 69.6%,var(--border) 70.4%,transparent 70.4%,transparent 89.6%,var(--border) 89.6%,var(--border) 90.4%,transparent 90.4%),var(--surface-2)}
 .sp-m .sp-ok{background:var(--up)} .sp-m .sp-warn{background:var(--warn-solid,var(--warn-text))} .sp-m .sp-bad{background:var(--down)}
 .sp-s{margin-top:2px;font-size:11px} .sp-kv{grid-template-columns:auto 1fr}
+/* T57 paper books card: full table, no inner scroll; long names/reasons wrap */
+.pb-kv .l{white-space:normal} .pb-kv .pb-m{font-size:11px;white-space:nowrap}
+.pb-s{margin-top:4px;font-size:11px;overflow-wrap:anywhere} .pb-miss{color:var(--warn-text);cursor:help}
+.pb-t{width:100%;border-collapse:collapse;margin-top:6px;font-size:11px;table-layout:auto}
+.pb-t caption{text-align:left;font-size:11px;padding-bottom:2px}
+.pb-t th,.pb-t td{padding:2px 4px;border-top:1px solid var(--border);text-align:right;vertical-align:top}
+.pb-t th[scope="row"],.pb-t thead th:first-child,.pb-t td.pb-st,.pb-t thead th:last-child{text-align:left}
+.pb-t th[scope="row"]{font-weight:700;overflow-wrap:anywhere}
+.pb-t td.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb-t td.pb-st{overflow-wrap:anywhere} .pb-t td.ok{color:var(--up-text)} .pb-t td.warn{color:var(--warn-text)} .pb-t td.dn{color:var(--down-text)}
+.pb-n{margin:2px 0 0;padding-left:16px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 @media (max-width:1280px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .hc.w2{grid-column:span 2} }
 @media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:600px){
@@ -140,6 +151,12 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       <div class="hc-f" id="fPaper">/api/signal-paper/status · /api/risk</div>
     </section>
 
+    <section class="hc w2" id="cBooks" aria-labelledby="hBooks">
+      <div class="hc-hd"><h2 id="hBooks">Paper books</h2><span class="bd" id="bBooks"></span><a class="go" href="/strangle-monitor.html">Strangle book →</a></div>
+      <div class="hc-b" id="books" aria-live="polite"></div>
+      <div class="hc-f" id="fBooks">/api/paper/books</div>
+    </section>
+
     <section class="hc" id="cRisk" aria-labelledby="hRisk">
       <div class="hc-hd"><h2 id="hRisk" data-help="m-risk">Risk limits used</h2><span class="bd" id="bRisk"></span><a class="go" href="/system-map.html">System map →</a></div>
       <div class="hc-b" id="risk"></div>
@@ -177,6 +194,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 <script src="/js/feed-state.js?v=20261012"></script>
 <script src="/js/home-restart.js?v=20261011"></script>
 <script src="/js/home-spend.js?v=20261012"></script>
+<script src="/js/home-books.js?v=20261012"></script>
 <script>
 (function () {
   'use strict';
@@ -399,7 +417,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       h += '<span class="l">Signal paper (closed today)</span><span class="v ' + cls(spToday) + '">' + (sp.err ? '<span title="' + esc(sp.err.message) + '">—</span>' : F.rs(spToday)) + '</span><span class="mu">' + (spN != null ? spN + ' trade(s), ' + spW + ' won' : '') + '</span>';
       h += '<span class="l">Directional engines</span><span class="v ' + cls(riskToday) + '">' + (rk.err ? '—' : F.rs(riskToday)) + '</span><span class="mu">' + (rk.err ? '' : F.num((rk.sensexTradesToday || 0) + (rk.niftyTradesToday || 0)) + ' trade(s)') + '</span>';
       if (!sp.err && sp.allTime) h += '<span class="l">Signal paper, all time</span><span class="v">' + F.rs(sp.allTime.netPnl) + '</span><span class="mu">' + K.statsChip({ n: sp.allTime.trades, win: sp.allTime.winRate }) + '</span>';
-      h += '</div><div class="mu" style="margin-top:4px">Not summed here: strangle, gamma-blast and AI-agents paper books (their own pages). A unified risk module is not mounted.</div>';
+      h += '</div><div class="mu" style="margin-top:4px">This card covers signal paper and the directional engines only. Every paper book (strangle, gamma-blast, AI agents …) with the backend total is on the Paper books card.</div>';
       $('paper').innerHTML = h;
       $('fPaper').textContent = '/api/signal-paper/status · /api/risk · ' + hm(Date.now());
 
@@ -487,6 +505,21 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     });
   }
 
+  /* ── Paper books (T57): GET /api/paper/books, read only. The card shows the BACKEND's totals and status;
+       the page never sums the books. 404 / error / ok:false → UNAVAILABLE, never ₹0. ── */
+  function loadBooks() {
+    var B = window.HomeBooks;
+    if (!B) { $('books').textContent = 'paper books unavailable'; return Promise.resolve(); }
+    function paint(j) { $('bBooks').innerHTML = K.badge('paper') + ' ' + B.badge(j); $('books').innerHTML = B.html(j); $('fBooks').textContent = B.foot(j, hm) + ' · read ' + hm(Date.now()); }
+    return fetch('/api/paper/books', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { var e = new Error('/api/paper/books returned 404'); e.code = 404; throw e; }
+      return r.json().then(function (j) { return r.ok ? j : { ok: false, error: (j && j.error) || ('HTTP ' + r.status) }; });
+    }).then(paint).catch(function (e) {
+      if (window.agCatch) window.agCatch('home.books', e, e && e.code === 404 ? 'paper/books route not mounted in this server; the card says UNAVAILABLE' : undefined);
+      paint({ ok: false, error: (e && e.message) || String(e) });
+    });
+  }
+
   /* ── badges legend (kept from the placeholder) ── */
   $('badges').innerHTML = K.BADGES.map(function (k) { return K.badge(k); }).join(' ') + ' ' + K.statsChip({ n: 42, pf: 1.31, win: 58, lo: 49, hi: 66 }) + ' ' + K.statsChip({ n: 12, pf: null, win: null }) + ' ' + K.scoreChip(8, 10, '+') + ' ' + K.sideChip('CALL') + ' ' + K.sideChip('PUT') + ' ' + K.sideChip('WAIT');
 
@@ -495,7 +528,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
   function loadAll() {
     if (busy) return; busy = true;
     var hlP = loadMarket().catch(function () { return null; });
-    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadRestart(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook(), loadSpend()])
+    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadRestart(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook(), loadSpend(), loadBooks()])
       .then(function () { $('hUpd').textContent = 'updated ' + hm(Date.now()) + ' IST · every ' + (closed() ? '2 min (market closed)' : '30 s'); })
       .catch(function () {}).then(function () { busy = false; });
   }
