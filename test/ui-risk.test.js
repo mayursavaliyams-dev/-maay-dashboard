@@ -102,4 +102,12 @@ ok(/STATUS_URL = '\/api\/risk-module\/status'/.test(code) && /STATUS_URL \+ '\?s
 ok(/<script src="\/js\/risk-panel\.js[^"]*"><\/script>/.test(page) && /id="riskPanel"/.test(page) && /id="rkFix"[^>]*hidden/.test(page), 'option-system.html wires the panel; FIXTURE badge hidden unless ?riskFixture=1');
 ok(/Account risk/.test(page) && /read-only/.test(page), 'page card titled Account risk, read-only');
 
+// ── T116: GET /api/risk-module/status on the live server after S1's 16:18 restart still answers 404 (Express HTML) ──
+{
+  const LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'risk-module-status.404.json'), 'utf8'));
+  ok(LIVE.status === 404 && /Cannot GET \/api\/risk-module\/status/.test(LIVE.body), 'live sample: 404 with an HTML "Cannot GET" body (17:05 IST, 2026-10-12)');
+  const u = R.unavailableHtml('GET ' + R.STATUS_URL + ' answered HTTP ' + LIVE.status + ' — not on this server');
+  ok(/risk data unavailable/.test(u) && /HTTP 404/.test(u) && !/₹/.test(u), 'live 404 → "risk data unavailable" with the status, no rupee figure invented');
+}
+
 console.log(`\nui-risk: ${pass} passed`);

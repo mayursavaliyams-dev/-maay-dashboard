@@ -5,8 +5,10 @@
          Phase 8 (after 200 outcomes: per factor / score bucket / family; propose weight or gate changes with
          evidence; never auto-apply; owner approves), §6 Learning log.
 
-   Backend: NO endpoint serves this today (alerts-engine writes data/alerts-engine/learning.jsonl but nothing
-   aggregates it, and no paper-vs-backtest comparison exists). Asked from S1 (MAILBOX 2026-10-12, T107):
+   Backend: LIVE since S1's 16:18 restart 2026-10-12 (S1 T73). T116 checked the real payload: it adds
+   learningLog{known, proposalsUnlocked} (a global gate — honoured), per-side text / winDef / fillWhy (tooltip),
+   proposals[].applied / approval, notes[]. Sample: test/fixtures/ui-live-2026-10-12/iv-oi-ema-learning.json.
+   Original request (MAILBOX 2026-10-12, T107):
      GET /api/iv-oi-ema/learning → {
        ok, asOf, gapLimitPct (20), minN (30), minOutcomes (200),
        families: [{ id, label,
@@ -73,12 +75,20 @@
   }
 
   /* learning progress of one family */
-  function learnView(fam, limits) {
+  /* T116: the live backend gates proposals on the WHOLE learning log (learningLog.proposalsUnlocked = known
+     outcomes ≥ minOutcomes), not per family. When it sends that boolean, it decides; otherwise per-family n. */
+  function learnView(fam, limits, unlocked) {
     var n = fam.outcomes && isNum(fam.outcomes.n) ? fam.outcomes.n : null;
-    var reached = n != null && n >= limits.minOutcomes;
+    var reached = typeof unlocked === 'boolean' ? unlocked : n != null && n >= limits.minOutcomes;
     var props = Array.isArray(fam.proposals) ? fam.proposals : [];
-    return { n: n, of: limits.minOutcomes, pct: n == null ? 0 : Math.min(1, n / limits.minOutcomes), reached: reached, proposals: reached ? props : [], hidden: reached ? 0 : props.length };
+    return { n: n, of: limits.minOutcomes, pct: n == null ? 0 : Math.min(1, n / limits.minOutcomes), reached: reached, proposals: reached ? props : [], hidden: reached ? 0 : props.length, global: typeof unlocked === 'boolean' };
   }
+  /* the backend's own words for a side (text "Not enough data (n=7)", winDef, fillWhy) → tooltip lines */
+  function sideWords(name, s) {
+    if (!s) return '';
+    return [s.text ? name + ': ' + s.text : '', s.winDef ? name + ' win = ' + s.winDef : '', s.fillWhy ? name + ' fill/slip: ' + s.fillWhy : ''].filter(Boolean).join('\n');
+  }
+  function unlockedOf(d) { var g = d && d.learningLog; return g && typeof g.proposalsUnlocked === 'boolean' ? g.proposalsUnlocked : undefined; }
 
   function gapTable(fams, limits) {
     /* the flag sits next to the family name, so it stays visible when the table scrolls sideways */
@@ -90,6 +100,8 @@
       var any = vs.some(function (v) { return v.flag; }) || f.investigate === true;
       var nP = f.paper && isNum(f.paper.n) ? f.paper.n : '—', nB = f.backtest && isNum(f.backtest.n) ? f.backtest.n : '—';
       var src = 'paper: ' + ((f.paper && f.paper.src) || '—') + '\nbacktest: ' + ((f.backtest && f.backtest.src) || '—');
+      var words = [sideWords('paper', f.paper), sideWords('backtest', f.backtest)].filter(Boolean).join('\n');
+      if (words) src += '\n' + words;
       return '<tr data-fam="' + esc(f.id) + '"><td class="l" title="' + esc(src) + '"><b>' + esc(f.label || f.id || '—') + '</b></td>' +
         '<td class="l">' + (any ? '<span class="ln-inv" title="gap over ' + esc(limits.gapLimitPct) + '% (or the backend flagged it) — Phase 5: investigate before trusting this family">investigate</span>' : '<span class="mut">—</span>') + '</td>' +
         '<td>' + esc(nP) + ' / ' + esc(nB) + '</td>' +
@@ -101,21 +113,22 @@
     return '<div class="ln-tw"><table class="ln-t"><thead>' + head + '</thead><tbody>' + (rows || '<tr><td class="l mut" colspan="9">the backend sent no family</td></tr>') + '</tbody></table></div>';
   }
 
-  function learnList(fams, limits) {
+  function learnList(fams, limits, unlocked) {
     return fams.map(function (f) {
-      var l = learnView(f, limits);
+      var l = learnView(f, limits, unlocked);
       var w = Math.round(l.pct * 100);
       var body;
       if (!l.reached) {
         body = '<div class="ln-gate">no weight proposal until ' + esc(l.of) + ' outcomes' + (l.hidden ? ' <span class="mut">(' + esc(l.hidden) + ' sent, not shown before ' + esc(l.of) + ')</span>' : '') + '</div>';
       } else if (!l.proposals.length) {
-        body = '<div class="mut">' + esc(l.of) + '+ outcomes — the backend sent no proposal</div>';
+        body = '<div class="mut">' + (l.global ? 'learning log past ' + esc(l.of) + ' outcomes' : esc(l.of) + '+ outcomes') + ' — the backend sent no proposal for this family</div>';
       } else {
         body = '<ul class="ln-props">' + l.proposals.map(function (p) {
           p = p || {};
           return '<li><span class="ln-plabel">proposal — owner approves, never auto-applied</span> <b>' + esc(p.what || '—') + '</b>' +
             (p.from !== undefined || p.to !== undefined ? ' <span class="num">' + esc(p.from == null ? '—' : p.from) + ' → ' + esc(p.to == null ? '—' : p.to) + '</span>' : '') +
-            (p.evidence ? '<div class="mut">' + esc(p.evidence) + (isNum(p.n) ? ' (n=' + esc(p.n) + ')' : '') + '</div>' : '') + '</li>';
+            (p.evidence ? '<div class="mut">' + esc(p.evidence) + (isNum(p.n) ? ' (n=' + esc(p.n) + ')' : '') + '</div>' : '') +
+            (p.applied === true ? '<div class="ln-red">backend says applied — check APPROVALS.md</div>' : p.approval ? '<div class="mut">' + esc(p.approval) + '</div>' : '') + '</li>';
         }).join('') + '</ul>';
       }
       return '<div class="ln-card" data-fam="' + esc(f.id) + '"><div class="ln-ch"><b>' + esc(f.label || f.id || '—') + '</b><span class="num">' + esc(l.n == null ? '—' : l.n) + ' / ' + esc(l.of) + '</span></div>' +
@@ -138,11 +151,15 @@
     if (!d || d.missing) return hdr + unavailableHtml(d && d.status ? 'HTTP ' + d.status + ' from ' + URL_LIVE : null);
     if (d.ok === false) return hdr + unavailableHtml('backend error: ' + (d.error || 'unknown'));
     var fams = Array.isArray(d.families) ? d.families : [];
-    var L = limitsOf(d);
+    var L = limitsOf(d), U = unlockedOf(d), g = d.learningLog || null;
+    var gateTxt = typeof U === 'boolean'
+      ? 'learning log ' + esc(g && isNum(g.known) ? g.known : '—') + ' known outcomes · proposals ' + (U ? 'unlocked' : 'locked') + ' at ' + esc(L.minOutcomes) + ' (backend) · owner approves, never auto-applied'
+      : 'outcomes n / ' + esc(L.minOutcomes) + ' per family · proposals only at ' + esc(L.minOutcomes) + '+ · owner approves, never auto-applied';
+    var notes = Array.isArray(d.notes) && d.notes.length ? '<ul class="mut ln-notes">' + d.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '';
     return hdr +
       '<div class="ln-sec"><h4>1 · Paper vs backtest per signal family <span class="mut">gap from the backend · red "investigate" when |gap| &gt; ' + esc(L.gapLimitPct) + '% · n &lt; ' + esc(L.minN) + ' → —</span></h4>' + gapTable(fams, L) + '</div>' +
-      '<div class="ln-sec"><h4>2 · Learning progress <span class="mut">outcomes n / ' + esc(L.minOutcomes) + ' per family · proposals only at ' + esc(L.minOutcomes) + '+ · owner approves, never auto-applied</span></h4><div class="ln-cards">' + (learnList(fams, L) || '<div class="mut">no family</div>') + '</div></div>' +
-      '<div class="mut ln-why">as of ' + esc(d.asOf || '—') + ' · source ' + esc(opt.fixture ? URL_FIXTURE : URL_LIVE) + '</div>';
+      '<div class="ln-sec"><h4>2 · Learning progress <span class="mut">' + gateTxt + '</span></h4><div class="ln-cards">' + (learnList(fams, L, U) || '<div class="mut">no family</div>') + '</div></div>' +
+      notes + '<div class="mut ln-why">as of ' + esc(d.asOf || '—') + ' · source ' + esc(opt.fixture ? URL_FIXTURE : URL_LIVE) + (g && g.why ? ' · ' + esc(g.why) : '') + '</div>';
   }
 
   /* ── browser half ── */

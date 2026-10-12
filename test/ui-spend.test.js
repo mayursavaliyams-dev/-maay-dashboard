@@ -104,4 +104,13 @@ const BODY = { ok: true, month: '2026-10', today: '2026-10-12', budgetInr: 4500,
   ok(!/method:\s*'POST'[^]*api-spend/.test(page), 'no write to the spend API');
 }
 
+// ── T116: the REAL GET /api/api-spend after S1's 16:18 restart (2026-10-12): zero spend is a measured 0, level ok ──
+{
+  const LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'api-spend.json'), 'utf8'));
+  const h = S.html(LIVE, Date.parse('2026-10-12T11:43:00Z'));
+  ok(LIVE.todayInr === 0 && LIVE.level === 'ok' && LIVE.budgetInr === 4500, 'live shape: todayInr 0 (a number, not null), level "ok", budget 4500');
+  ok(/₹0\.00/.test(h) && /% of ₹4,500\.00/.test(h) && /0\.0%/.test(h) && /backend forecast/.test(h) && !/spend data unavailable/.test(h), 'live: ₹0.00 shown as measured (backend sent 0), % of ₹4,500.00, backend forecast');
+  ok(/UNDER 70%/.test(S.badge(LIVE)) && /\/api\/api-spend · 2026-10 · Estimated prices/.test(S.foot(LIVE)), 'live: pill = backend level (UNDER 70%); footer month + evidence grade');
+}
+
 console.log(`\nui-spend: ${pass} passed`);

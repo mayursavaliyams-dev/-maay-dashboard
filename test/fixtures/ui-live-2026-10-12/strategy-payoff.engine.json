@@ -1,0 +1,616 @@
+{
+ "_fixture": "payoff-engine.buildPayoff (the code POST /api/strategy/payoff runs) on real spot 22363.35 — generated locally, NOT a live POST (T116 rule); curve trimmed",
+ "available": true,
+ "lotSize": 65,
+ "greeks": {
+  "delta": -0.92,
+  "gamma": -0.0948,
+  "theta": 1176.63,
+  "vega": -174.46
+ },
+ "scenarioBasisGap": 2229.08,
+ "scenarios": [
+  {
+   "dSpotPct": -2,
+   "dIvPts": -2,
+   "days": 0,
+   "spot": 21916.08,
+   "dteDays": 1,
+   "pnl": -9393.8,
+   "pnlNet": -9493.28,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 186.52,
+     "pnl": -10693.8
+    }
+   ]
+  },
+  {
+   "dSpotPct": -2,
+   "dIvPts": 0,
+   "days": 0,
+   "spot": 21916.08,
+   "dteDays": 1,
+   "pnl": -9682.55,
+   "pnlNet": -9782.03,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1299.99
+    },
+    {
+     "price": 190.96,
+     "pnl": -10982.54
+    }
+   ]
+  },
+  {
+   "dSpotPct": -2,
+   "dIvPts": 2,
+   "days": 0,
+   "spot": 21916.08,
+   "dteDays": 1,
+   "pnl": -10028.73,
+   "pnlNet": -10128.21,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1299.87
+    },
+    {
+     "price": 196.29,
+     "pnl": -11328.6
+    }
+   ]
+  },
+  {
+   "dSpotPct": -1,
+   "dIvPts": -2,
+   "days": 0,
+   "spot": 22139.72,
+   "dteDays": 1,
+   "pnl": 361.97,
+   "pnlNet": 262.49,
+   "legs": [
+    {
+     "price": 0.01,
+     "pnl": 1299.59
+    },
+    {
+     "price": 36.42,
+     "pnl": -937.62
+    }
+   ]
+  },
+  {
+   "dSpotPct": -1,
+   "dIvPts": 0,
+   "days": 0,
+   "spot": 22139.72,
+   "dteDays": 1,
+   "pnl": -217.28,
+   "pnlNet": -316.76,
+   "legs": [
+    {
+     "price": 0.06,
+     "pnl": 1296.22
+    },
+    {
+     "price": 45.28,
+     "pnl": -1513.5
+    }
+   ]
+  },
+  {
+   "dSpotPct": -1,
+   "dIvPts": 2,
+   "days": 0,
+   "spot": 22139.72,
+   "dteDays": 1,
+   "pnl": -812.13,
+   "pnlNet": -911.61,
+   "legs": [
+    {
+     "price": 0.26,
+     "pnl": 1283.29
+    },
+    {
+     "price": 54.24,
+     "pnl": -2095.41
+    }
+   ]
+  },
+  {
+   "dSpotPct": 0,
+   "dIvPts": -2,
+   "days": 0,
+   "spot": 22363.35,
+   "dteDays": 1,
+   "pnl": 2512.6,
+   "pnlNet": 2413.12,
+   "legs": [
+    {
+     "price": 1.85,
+     "pnl": 1179.81
+    },
+    {
+     "price": 1.5,
+     "pnl": 1332.79
+    }
+   ]
+  },
+  {
+   "dSpotPct": 0,
+   "dIvPts": 0,
+   "days": 0,
+   "spot": 22363.35,
+   "dteDays": 1,
+   "pnl": 2229.08,
+   "pnlNet": 2129.6,
+   "legs": [
+    {
+     "price": 4.25,
+     "pnl": 1023.44
+    },
+    {
+     "price": 3.45,
+     "pnl": 1205.64
+    }
+   ]
+  },
+  {
+   "dSpotPct": 0,
+   "dIvPts": 2,
+   "days": 0,
+   "spot": 22363.35,
+   "dteDays": 1,
+   "pnl": 1817.85,
+   "pnlNet": 1718.37,
+   "legs": [
+    {
+     "price": 7.7,
+     "pnl": 799.28
+    },
+    {
+     "price": 6.33,
+     "pnl": 1018.57
+    }
+   ]
+  },
+  {
+   "dSpotPct": 1,
+   "dIvPts": -2,
+   "days": 0,
+   "spot": 22586.98,
+   "dteDays": 1,
+   "pnl": -349.86,
+   "pnlNet": -449.34,
+   "legs": [
+    {
+     "price": 47.37,
+     "pnl": -1779.32
+    },
+    {
+     "price": 0.01,
+     "pnl": 1429.46
+    }
+   ]
+  },
+  {
+   "dSpotPct": 1,
+   "dIvPts": 0,
+   "days": 0,
+   "spot": 22586.98,
+   "dteDays": 1,
+   "pnl": -965.37,
+   "pnlNet": -1064.85,
+   "legs": [
+    {
+     "price": 56.79,
+     "pnl": -2391.26
+    },
+    {
+     "price": 0.06,
+     "pnl": 1425.89
+    }
+   ]
+  },
+  {
+   "dSpotPct": 1,
+   "dIvPts": 2,
+   "days": 0,
+   "spot": 22586.98,
+   "dteDays": 1,
+   "pnl": -1590.14,
+   "pnlNet": -1689.62,
+   "legs": [
+    {
+     "price": 66.21,
+     "pnl": -3003.56
+    },
+    {
+     "price": 0.26,
+     "pnl": 1413.42
+    }
+   ]
+  },
+  {
+   "dSpotPct": 2,
+   "dIvPts": -2,
+   "days": 0,
+   "spot": 22810.62,
+   "dteDays": 1,
+   "pnl": -11381.31,
+   "pnlNet": -11480.79,
+   "legs": [
+    {
+     "price": 217.1,
+     "pnl": -12811.31
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 2,
+   "dIvPts": 0,
+   "days": 0,
+   "spot": 22810.62,
+   "dteDays": 1,
+   "pnl": -11580.12,
+   "pnlNet": -11679.6,
+   "legs": [
+    {
+     "price": 220.16,
+     "pnl": -13010.11
+    },
+    {
+     "price": 0,
+     "pnl": 1429.98
+    }
+   ]
+  },
+  {
+   "dSpotPct": 2,
+   "dIvPts": 2,
+   "days": 0,
+   "spot": 22810.62,
+   "dteDays": 1,
+   "pnl": -11848.58,
+   "pnlNet": -11948.06,
+   "legs": [
+    {
+     "price": 224.28,
+     "pnl": -13278.37
+    },
+    {
+     "price": 0,
+     "pnl": 1429.79
+    }
+   ]
+  },
+  {
+   "dSpotPct": -2,
+   "dIvPts": -2,
+   "days": 1,
+   "spot": 21916.08,
+   "dteDays": 0,
+   "pnl": -9224.61,
+   "pnlNet": -9324.09,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 183.92,
+     "pnl": -10524.61
+    }
+   ]
+  },
+  {
+   "dSpotPct": -2,
+   "dIvPts": 0,
+   "days": 1,
+   "spot": 21916.08,
+   "dteDays": 0,
+   "pnl": -9224.61,
+   "pnlNet": -9324.09,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 183.92,
+     "pnl": -10524.61
+    }
+   ]
+  },
+  {
+   "dSpotPct": -2,
+   "dIvPts": 2,
+   "days": 1,
+   "spot": 21916.08,
+   "dteDays": 0,
+   "pnl": -9224.61,
+   "pnlNet": -9324.09,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 183.92,
+     "pnl": -10524.61
+    }
+   ]
+  },
+  {
+   "dSpotPct": -1,
+   "dIvPts": -2,
+   "days": 1,
+   "spot": 22139.72,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": -1,
+   "dIvPts": 0,
+   "days": 1,
+   "spot": 22139.72,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": -1,
+   "dIvPts": 2,
+   "days": 1,
+   "spot": 22139.72,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 0,
+   "dIvPts": -2,
+   "days": 1,
+   "spot": 22363.35,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 0,
+   "dIvPts": 0,
+   "days": 1,
+   "spot": 22363.35,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 0,
+   "dIvPts": 2,
+   "days": 1,
+   "spot": 22363.35,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 1,
+   "dIvPts": -2,
+   "days": 1,
+   "spot": 22586.98,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 1,
+   "dIvPts": 0,
+   "days": 1,
+   "spot": 22586.98,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 1,
+   "dIvPts": 2,
+   "days": 1,
+   "spot": 22586.98,
+   "dteDays": 0,
+   "pnl": 2730,
+   "pnlNet": 2630.52,
+   "legs": [
+    {
+     "price": 0,
+     "pnl": 1300
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 2,
+   "dIvPts": -2,
+   "days": 1,
+   "spot": 22810.62,
+   "dteDays": 0,
+   "pnl": -10960.1,
+   "pnlNet": -11059.58,
+   "legs": [
+    {
+     "price": 210.62,
+     "pnl": -12390.1
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 2,
+   "dIvPts": 0,
+   "days": 1,
+   "spot": 22810.62,
+   "dteDays": 0,
+   "pnl": -10960.1,
+   "pnlNet": -11059.58,
+   "legs": [
+    {
+     "price": 210.62,
+     "pnl": -12390.1
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  },
+  {
+   "dSpotPct": 2,
+   "dIvPts": 2,
+   "days": 1,
+   "spot": 22810.62,
+   "dteDays": 0,
+   "pnl": -10960.1,
+   "pnlNet": -11059.58,
+   "legs": [
+    {
+     "price": 210.62,
+     "pnl": -12390.1
+    },
+    {
+     "price": 0,
+     "pnl": 1430
+    }
+   ]
+  }
+ ],
+ "costsApplied": true,
+ "breakevens": [
+  22082.15,
+  22617.74
+ ],
+ "keys": [
+  "available",
+  "legs",
+  "spot",
+  "lotSize",
+  "dteDays",
+  "netCredit",
+  "netType",
+  "maxProfit",
+  "maxLoss",
+  "maxProfitLabel",
+  "maxLossLabel",
+  "breakevens",
+  "unbounded",
+  "probabilityOfProfit",
+  "greeks",
+  "marginEst",
+  "riskReward",
+  "curve",
+  "costs",
+  "costsApplied",
+  "breakEvenPctOfOutlay",
+  "breakEvenPctIfExited",
+  "scenarios",
+  "scenarioBasisGap",
+  "note"
+ ]
+}

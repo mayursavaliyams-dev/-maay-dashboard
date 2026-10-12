@@ -1,0 +1,6 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/risk-module/status (and ?scope=account) on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "status": 404,
+ "contentType": "text/html",
+ "body": "Cannot GET /api/risk-module/status"
+}

@@ -503,7 +503,12 @@
       var from = r.from !== undefined ? r.from : r.was !== undefined ? r.was : r.before, to = r.to !== undefined ? r.to : r.now !== undefined ? r.now : r.after;
       var w = r.who && typeof r.who === 'object' ? r.who : { who: r.who };
       var who = [w.who, w.ip !== undefined ? w.ip : r.ip, w.origin !== undefined ? w.origin : r.origin].filter(function (x) { return x != null && x !== ''; }).map(String).join(' · ');
-      return { at: r.at == null ? null : String(r.at), who: who || null, type: r.type == null ? null : String(r.type), what: mlWhat(from, to), from: mlObj(from), to: mlObj(to), via: r.via == null ? null : String(r.via), confirm: r.confirm };
+      var type = r.type != null ? r.type : r.rule;
+      /* T116: the live read route (S1, 2026-10-12) sends one row per field — {rule, field, old, new, reason} — not from/to */
+      var flat = r.field != null && from === undefined && to === undefined;
+      return { at: r.at == null ? null : String(r.at), who: who || null, type: type == null ? null : String(type),
+        what: flat ? String(r.field) : mlWhat(from, to), from: flat ? mlV(r.old) : mlObj(from), to: flat ? mlV(r['new']) : mlObj(to),
+        via: r.via == null ? null : String(r.via), reason: r.reason == null || r.reason === '' ? null : String(r.reason), confirm: r.confirm };
     }).sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });   // newest first, whatever order arrives
   }
   function muteLogHtml(list) {
@@ -511,7 +516,7 @@
     if (!rows.length) return '<tr><td colspan="6" class="muted">No mute change logged yet.</td></tr>';
     return rows.map(function (r) {
       return '<tr><td class="num">' + d(r.at && r.at.replace('T', ' ').slice(0, 19)) + '</td><td>' + d(r.who) + '</td><td>' + d(r.type) + '</td><td>' + d(r.what) + '</td>'
-        + '<td>' + d(r.from) + ' → ' + d(r.to) + '</td><td>' + d(r.via) + (r.confirm === true ? ' <span class="dim">(confirmed)</span>' : '') + '</td></tr>';
+        + '<td>' + d(r.from) + ' → ' + d(r.to) + '</td><td>' + d(r.via) + (r.confirm === true ? ' <span class="dim">(confirmed)</span>' : '') + (r.reason ? ' <span class="dim">· ' + esc(r.reason) + '</span>' : '') + '</td></tr>';
     }).join('');
   }
   function muteLogNote(st) {
@@ -734,7 +739,7 @@
       var rules = ids.filter(function (id) { return meta[id]; }).map(function (id) {
         used[id] = 1; var m = meta[id], c = cfg[id] || {};
         var th = Object.keys(m.defaults || {}).map(function (k) { return [k, c[k] !== undefined ? c[k] : null]; });
-        return { id: id, name: m.name, p: m.p, on: c.on !== undefined ? c.on !== false : m.on !== false, wired: m.wired || null, th: th, sound: m.sound || null };
+        return { id: id, name: m.name, p: m.p, on: c.on !== undefined ? c.on !== false : m.on !== false, wired: m.wired || null, th: th, sound: m.sound || null, infoOnly: m.infoOnly === true, partial: m.partial || null };
       });
       var state = !rules.length ? 'missing' : rules.every(function (r) { return r.wired === 'LIVE'; }) ? 'present' : 'partial';
       return { n: d[0], p: d[1], title: d[2], rules: rules, state: state, count: rules.reduce(function (s, r) { return s + (count[r.id] || 0); }, 0) };
@@ -745,7 +750,7 @@
   function s8Html(model) {
     return model.rows.map(function (r) {
       var rules = r.rules.length ? r.rules.map(function (x) {
-        return '<div><code>' + esc(x.id) + '</code> <span class="' + (x.wired === 'LIVE' ? 'st-LIVE' : x.wired === 'PARTIAL' ? 'st-PARTIAL' : 'st-NOT') + '">' + esc(x.wired || '—') + '</span></div>';
+        return '<div><code>' + esc(x.id) + '</code> <span class="' + (x.wired === 'LIVE' ? 'st-LIVE' : x.wired === 'PARTIAL' ? 'st-PARTIAL' : 'st-NOT') + '"' + (x.partial ? ' title="' + esc(x.partial) + '"' : '') + '>' + esc(x.wired || '—') + '</span>' + (x.infoOnly ? ' <span class="tag s8-io" title="backend infoOnly: INFO ONLY until the type beats random with n ≥ 30">INFO ONLY</span>' : '') + '</div>';
       }).join('') : '<span class="st-NOT">no engine rule</span>';
       var onoff = r.rules.length ? r.rules.map(function (x) { return '<div class="' + (x.on ? 'ok' : 'muted') + '">' + (x.on ? 'on' : 'off') + '</div>'; }).join('') : '<span class="dim">—</span>';
       var th = r.rules.length ? r.rules.map(function (x) { return '<div class="why">' + (x.th.length ? x.th.map(function (kv) { return esc(kv[0]) + ' ' + esc(s8Fmt(kv[1])); }).join(' · ') : '—') + '</div>'; }).join('') : '<span class="dim">—</span>';
@@ -778,7 +783,7 @@
     var o = (x && x.outcome) || {}, d = function (v, suf) { return v == null ? '<span class="dim">—</span>' : esc(v) + (suf || ''); };
     var yn = function (v) { return v == null ? '<span class="dim">—</span>' : v ? '<span class="err">yes' + (o.slBefore2x ? ' (before 2X)' : '') + '</span>' : 'no'; };
     var src = { tag: x.tag || (al && al.tag), chart: (al && al.chart) || x.chart || null, rule: x.rule, priority: x.priority };
-    return '<tr><td class="num">' + esc(x.hm) + '</td><td><span class="pri ' + esc(x.priority) + '">' + esc(x.priority) + '</span></td><td class="tag">' + tagCell(src) + '</td><td>' + esc(x.title) + '</td><td>' + esc(x.name) + '</td>'
+    return '<tr><td class="num">' + esc(x.hm) + '</td><td><span class="pri ' + esc(x.priority) + '">' + esc(x.priority) + '</span></td><td class="tag">' + tagCell(src) + '</td><td>' + esc(x.title) + (x.infoOnly === true ? ' <span class="tag sum-io" title="backend infoOnly: shown for information, not a trade signal">INFO ONLY</span>' : '') + '</td><td>' + esc(x.name) + '</td>'
       + '<td class="num">' + (x.price != null ? '₹' + fx(x.price) : '<span class="dim">—</span>') + '</td><td class="num">' + (x.prob && x.prob.p != null ? fx(x.prob.p) + ' (n=' + esc(x.prob.n) + ')' : '<span class="dim">—</span>') + '</td>'
       + (o.known ? '<td class="num">' + (o.maxMult != null ? fx(o.maxMult) + 'X' : '<span class="dim">—</span>') + '</td><td class="num">' + d(o.maxAt) + '</td><td class="num">' + d(o.minutesTo2x, ' min') + '</td><td>' + yn(o.hitSL30) + '</td><td class="num">' + (o.closeMult != null ? fx(o.closeMult) + 'X' : '<span class="dim">—</span>') + '</td>'
         : '<td colspan="5" class="muted">— ' + esc(o.why || 'no outcome recorded') + '</td>')
@@ -917,27 +922,34 @@
   function capMed(v, n) { if (!(n >= CAP_MIN)) return capFew(n); return v == null ? '<span class="dim">—</span>' : esc(capNum(v)) + ' min'; }
   function capHm(m) { return typeof m === 'number' ? String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') : '—'; }
   function capCnt(v) { return v == null ? '—' : esc(v); }
+  /* T116 (live census 2026-10-12): near strikes move together — INDEX had 60 2X moves but only 4 independent groups.
+     A rate is gated on the independent-group count (summary.x2.*.clusters.n) when the backend sends it, else on n;
+     the lead median on clusters.EARLY. The raw counts stay visible. */
+  function capEff(n, c) { return c != null && typeof c === 'number' && n != null ? Math.min(n, c) : n; }
   function capTile(label, s, R) {
     s = s || {};
+    var cl = s.clusters || null, nEff = capEff(s.n, cl && cl.n);
     var frac = s.n ? capCnt(s.EARLY) + ' / ' + capCnt(s.n) : '0 / 0';
-    var rnd = R ? 'random alerts ' + capPct(R.mean, s.n) + ' (p95 ' + capPct(R.p95, s.n) + ')' : 'random baseline —';
-    return '<div class="kpi cap-tile" title="captured early / all moves = recallEarly (backend)"><span>' + esc(label) + ' · ' + frac + ' early</span><b>' + capPct(s.recallEarly, s.n) + '</b><small>' + rnd + '</small></div>';
+    var rnd = R ? 'random alerts ' + capPct(R.mean, nEff) + ' (p95 ' + capPct(R.p95, nEff) + ')' : 'random baseline —';
+    var grp = cl && cl.n != null ? ' · ' + capCnt(cl.n) + ' groups' : '';
+    return '<div class="kpi cap-tile" title="captured early / all moves = recallEarly (backend); shown only when the independent groups (near strikes counted once) are ≥ ' + CAP_MIN + '"><span>' + esc(label) + ' · ' + frac + ' early' + grp + '</span><b>' + capPct(s.recallEarly, nEff) + '</b><small>' + rnd + '</small></div>';
   }
   function capTiles(j) {
     var S = j.summary || {}, x2 = S.x2 || {}, x5 = S.x5 || {}, R = S.random2x || {}, a = x2.all || {};
+    var nLead = capEff(a.EARLY, a.clusters && a.clusters.EARLY);
     var spread = (a.leadMinP25 != null && a.leadMinP75 != null) ? 'p25–p75 ' + esc(capNum(a.leadMinP25)) + '–' + esc(capNum(a.leadMinP75)) + ' min' : 'spread — (not sent by the backend)';
-    if (!(a.EARLY >= CAP_MIN)) spread = 'spread ' + capFew(a.EARLY);
+    if (!(nLead >= CAP_MIN)) spread = 'spread ' + capFew(nLead);
     var x5a = x5.all || {};
     return capTile('2X all', a, R) + capTile('2X INDEX', x2.INDEX, R.INDEX) + capTile('2X STOCK', x2.STOCK, R.STOCK)
       + '<div class="kpi cap-tile" title="captured early / all 5X moves"><span>5X all · ' + (x5a.n ? capCnt(x5a.EARLY) + ' / ' + capCnt(x5a.n) : '0 / 0') + ' early</span><b>' + capPct(x5a.recallEarly, x5a.n) + '</b><small>' + (x5a.n ? '' : 'no 5X move in the window — Unknown, not 0') + '</small></div>'
-      + '<div class="kpi cap-tile cap-lead" title="medianLeadMin over the early-caught moves (n = early)"><span>Lead before start · median (n ' + capCnt(a.EARLY) + ')</span><b>' + capMed(a.medianLeadMin, a.EARLY) + '</b><small>' + spread + '</small></div>';
+      + '<div class="kpi cap-tile cap-lead" title="medianLeadMin over the early-caught moves (n = early)"><span>Lead before start · median (n ' + capCnt(a.EARLY) + (a.clusters && a.clusters.EARLY != null ? ', ' + capCnt(a.clusters.EARLY) + ' groups' : '') + ')</span><b>' + capMed(a.medianLeadMin, nLead) + '</b><small>' + spread + '</small></div>';
   }
   function capHeadHtml(j) {
     var S = j.summary || {}, a = (S.x2 || {}).all || {}, c = a.clusters || {}, d = j.definition || {}, cov = j.coverage || {};
     var win = esc(j.day || '—') + ' ' + capHm(d.WINDOW_FROM_MIN) + '–' + capHm(d.WINDOW_TO_MIN) + ' IST';
     return '<b>2X / 5X capture</b> · window ' + win + ' · n ' + capCnt(a.n) + ' 2X moves · early ' + capCnt(a.EARLY) + ' · late ' + capCnt(a.LATE) + ' · missed ' + capCnt(a.MISSED)
       + '<span class="cap-more"> · ' + capCnt(c.n) + ' independent groups (early ' + capCnt(c.EARLY) + ', late ' + capCnt(c.LATE) + ', missed ' + capCnt(c.MISSED) + ')'
-      + ' · late alerts came at median ' + esc(capNum(a.medianLateXAtAlert, 2)) + 'X'
+      + ' · late alerts came at median ' + (capEff(a.LATE, c.LATE) >= CAP_MIN ? esc(capNum(a.medianLateXAtAlert, 2)) + 'X' : capFew(capEff(a.LATE, c.LATE)))
       + ' · built ' + esc(j.generatedAt || '—') + (j.brokerCalls === 0 ? ' · 0 broker calls' : '')
       + '<br>Detection measure only — an alert counts as early when a matching alert (same underlying, side, strike ±2 steps) came before the start minute.</span>'
       + (cov.missing && cov.missing.length ? '<br><span class="err">Missing candles:</span> ' + cov.missing.map(function (m) { return esc(typeof m === 'string' ? m : JSON.stringify(m)); }).join(' · ') : '');

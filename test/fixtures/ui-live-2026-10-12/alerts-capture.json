@@ -1,0 +1,640 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/alerts-engine/capture on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "day": "2026-10-12",
+ "generatedAt": "2026-10-12T10:08:16.483Z",
+ "tool": "tools/capture-census.js (T39)",
+ "brokerCalls": 0,
+ "definition": {
+  "MIN_LOW": 1,
+  "WINDOW_FROM_MIN": 561,
+  "WINDOW_TO_MIN": 929,
+  "SESSION_OPEN_MIN": 555,
+  "SESSION_CLOSE_MIN": 930,
+  "N_LOTS": 1,
+  "STRIKE_TOL": 2,
+  "SIGN_LOOKBACK_MIN": 60,
+  "BURST_MULT": 3,
+  "BURST_BARS": 20,
+  "BURST_MIN_LOTS": 5,
+  "RANDOM_ITER": 2000,
+  "RANDOM_SEED": 39,
+  "notPredictive": {
+   "fact": [
+    "milestone"
+   ],
+   "position": [
+    "posPremium",
+    "trailExit",
+    "ivCrush",
+    "dayStop",
+    "eodReminder"
+   ],
+   "ops": [
+    "rateLimit",
+    "dataHealth",
+    "digest",
+    "banList"
+   ]
+  },
+  "signClasses": {
+   "CE": [
+    "CB",
+    "CSC",
+    "PW"
+   ],
+   "PE": [
+    "PB",
+    "PSC",
+    "CW"
+   ]
+  }
+ },
+ "sources": {
+  "index": "data/opt-candles (1-min OHLC, no volume, no expiry in key)",
+  "stock": "data/blast-watch/min (minute LTP + day volume)",
+  "alerts": "data/alerts-engine/alerts-2026-10-12.jsonl (1999 rows)",
+  "writingFlow": "data/writing-flow/2026-10-12.jsonl",
+  "emaCards": "data/ema-scanner/cards-2026-10-12.jsonl (config/alerts.json inputs.emaCardsDir)"
+ },
+ "signSourcesMissing": [
+  "move-watch (rows computed live, not stored)",
+  "iv-oi-ema (no event log; its inputs are the scanner cards used here)",
+  "oi-mismatch (no mismatch-outcomes file stored; its alerts are in the alerts log)"
+ ],
+ "captureReason": null,
+ "coverage": {
+  "tracked": 3596,
+  "eligible": 3245,
+  "trackedBy": {
+   "INDEX": 590,
+   "STOCK": 3006
+  },
+  "eligibleBy": {
+   "INDEX": 536,
+   "STOCK": 2709
+  },
+  "missing": [],
+  "notes": []
+ },
+ "summary": {
+  "baseRate": {
+   "tracked": 3596,
+   "eligible": 3245,
+   "moves2x": 149,
+   "moves5x": 0,
+   "rate2x": 0.04592,
+   "rate5x": 0,
+   "trackedBy": {
+    "INDEX": 590,
+    "STOCK": 3006
+   },
+   "eligibleBy": {
+    "INDEX": 536,
+    "STOCK": 2709
+   }
+  },
+  "x2": {
+   "all": {
+    "n": 149,
+    "clusters": {
+     "n": 31,
+     "EARLY": 5,
+     "LATE": 14,
+     "MISSED": 12
+    },
+    "EARLY": 41,
+    "LATE": 48,
+    "MISSED": 60,
+    "recallEarly": 0.2752,
+    "beforeHalf": 67,
+    "earlyWithin60": 39,
+    "medianLeadMin": 14.33,
+    "leadMinP25": 14.33,
+    "leadMinP75": 14.33,
+    "medianLeadNearestMin": 14.33,
+    "medianLateLeadTo2xMin": 55.485,
+    "medianLateXAtAlert": 1.3250000000000002
+   },
+   "INDEX": {
+    "n": 60,
+    "clusters": {
+     "n": 4,
+     "EARLY": 1,
+     "LATE": 3,
+     "MISSED": 0
+    },
+    "EARLY": 34,
+    "LATE": 3,
+    "MISSED": 23,
+    "recallEarly": 0.5667,
+    "beforeHalf": 35,
+    "earlyWithin60": 34,
+    "medianLeadMin": 14.33,
+    "leadMinP25": 14.33,
+    "leadMinP75": 14.33,
+    "medianLeadNearestMin": 14.33,
+    "medianLateLeadTo2xMin": 75.2,
+    "medianLateXAtAlert": 1.46
+   },
+   "STOCK": {
+    "n": 89,
+    "clusters": {
+     "n": 27,
+     "EARLY": 4,
+     "LATE": 11,
+     "MISSED": 12
+    },
+    "EARLY": 7,
+    "LATE": 45,
+    "MISSED": 37,
+    "recallEarly": 0.0787,
+    "beforeHalf": 32,
+    "earlyWithin60": 5,
+    "medianLeadMin": 53.49,
+    "leadMinP25": 43.46,
+    "leadMinP75": 57.93,
+    "medianLeadNearestMin": 53.49,
+    "medianLateLeadTo2xMin": 47.48,
+    "medianLateXAtAlert": 1.32
+   }
+  },
+  "x5": {
+   "all": {
+    "n": 0,
+    "clusters": null,
+    "EARLY": null,
+    "LATE": null,
+    "MISSED": null,
+    "recallEarly": null,
+    "beforeHalf": null,
+    "earlyWithin60": null,
+    "medianLeadMin": null,
+    "leadMinP25": null,
+    "leadMinP75": null,
+    "medianLeadNearestMin": null,
+    "medianLateLeadTo2xMin": null,
+    "medianLateXAtAlert": null
+   },
+   "INDEX": {
+    "n": 0,
+    "clusters": null,
+    "EARLY": null,
+    "LATE": null,
+    "MISSED": null,
+    "recallEarly": null,
+    "beforeHalf": null,
+    "earlyWithin60": null,
+    "medianLeadMin": null,
+    "leadMinP25": null,
+    "leadMinP75": null,
+    "medianLeadNearestMin": null,
+    "medianLateLeadTo2xMin": null,
+    "medianLateXAtAlert": null
+   },
+   "STOCK": {
+    "n": 0,
+    "clusters": null,
+    "EARLY": null,
+    "LATE": null,
+    "MISSED": null,
+    "recallEarly": null,
+    "beforeHalf": null,
+    "earlyWithin60": null,
+    "medianLeadMin": null,
+    "leadMinP25": null,
+    "leadMinP75": null,
+    "medianLeadNearestMin": null,
+    "medianLateLeadTo2xMin": null,
+    "medianLateXAtAlert": null
+   }
+  },
+  "byRule2x": {
+   "squeezeBreakout": {
+    "early": 34,
+    "late": 6
+   },
+   "heavyWriting": {
+    "early": 6,
+    "late": 39
+   },
+   "oiWallSqueeze": {
+    "early": 0,
+    "late": 5
+   },
+   "writersCovering": {
+    "early": 0,
+    "late": 7
+   },
+   "volBurst": {
+    "early": 1,
+    "late": 32
+   }
+  },
+  "random2x": {
+   "mean": 0.14980000000000002,
+   "p95": 0.18791946308724833,
+   "iter": 2000,
+   "alertsUsed": 901,
+   "seed": 39,
+   "INDEX": {
+    "mean": 0.10550000000000001,
+    "p95": 0.16666666666666666,
+    "iter": 2000,
+    "alertsUsed": 901,
+    "seed": 39
+   },
+   "STOCK": {
+    "mean": 0.1808,
+    "p95": 0.2247191011235955,
+    "iter": 2000,
+    "alertsUsed": 901,
+    "seed": 39
+   }
+  },
+  "acceptance": {
+   "moves2x": 149,
+   "moves5x": 0,
+   "alertedBeforeHalf": 67,
+   "recall": 0.2752,
+   "medianLeadMin": 14.33,
+   "randomRecall": 0.14980000000000002
+  }
+ },
+ "moves": [
+  {
+   "key": "NIFTY|22350|PE",
+   "src": "INDEX",
+   "sym": "NIFTY",
+   "strike": 22350,
+   "side": "PE",
+   "expiry": "2026-10-13",
+   "step": 50,
+   "volumeChecked": false,
+   "lotKnown": null,
+   "start": {
+    "t": 1791777060000,
+    "price": 19.4,
+    "vol": null,
+    "hm": "09:21"
+   },
+   "peak": {
+    "t": 1791796440000,
+    "price": 94.6,
+    "vol": null,
+    "hm": "14:44"
+   },
+   "multiple": 4.88,
+   "t15": 1791777180000,
+   "t2": 1791778020000,
+   "t5": null,
+   "capture": {
+    "status": "MISSED",
+    "early": null,
+    "earlyNearest": null,
+    "earlyWithin60": false,
+    "late": null,
+    "beforeHalf": false,
+    "nEarly": 0,
+    "rulesEarly": [],
+    "rulesLate": [],
+    "factMilestone": {
+     "hm": "09:22",
+     "at": 1791777160471
+    }
+   },
+   "firstSign": null,
+   "id": "2026-10-12|NIFTY|22350|PE",
+   "t15hm": "09:23",
+   "t2hm": "09:37",
+   "t5hm": null,
+   "is2x": true,
+   "is5x": false
+  },
+  {
+   "key": "NIFTY|22400|PE",
+   "src": "INDEX",
+   "sym": "NIFTY",
+   "strike": 22400,
+   "side": "PE",
+   "expiry": "2026-10-13",
+   "step": 50,
+   "volumeChecked": false,
+   "lotKnown": null,
+   "start": {
+    "t": 1791777060000,
+    "price": 26.55,
+    "vol": null,
+    "hm": "09:21"
+   },
+   "peak": {
+    "t": 1791796320000,
+    "price": 127.1,
+    "vol": null,
+    "hm": "14:42"
+   },
+   "multiple": 4.79,
+   "t15": 1791777180000,
+   "t2": 1791778860000,
+   "t5": null,
+   "capture": {
+    "status": "MISSED",
+    "early": null,
+    "earlyNearest": null,
+    "earlyWithin60": false,
+    "late": null,
+    "beforeHalf": false,
+    "nEarly": 0,
+    "rulesEarly": [],
+    "rulesLate": [],
+    "factMilestone": {
+     "hm": "09:22",
+     "at": 1791777160471
+    }
+   },
+   "firstSign": null,
+   "id": "2026-10-12|NIFTY|22400|PE",
+   "t15hm": "09:23",
+   "t2hm": "09:51",
+   "t5hm": null,
+   "is2x": true,
+   "is5x": false
+  },
+  {
+   "key": "APOLLOHOSP|PE|7700|2026-10-27",
+   "src": "STOCK",
+   "sym": "APOLLOHOSP",
+   "strike": 7700,
+   "side": "PE",
+   "expiry": "2026-10-27",
+   "step": 100,
+   "volumeChecked": true,
+   "lotKnown": true,
+   "lot": 125,
+   "start": {
+    "t": 1791777426925,
+    "price": 50,
+    "vol": 4875,
+    "hm": "09:27"
+   },
+   "peak": {
+    "t": 1791797898497,
+    "price": 167.3,
+    "vol": 17000,
+    "hm": "15:08"
+   },
+   "multiple": 3.35,
+   "t15": 1791796698289,
+   "t2": 1791797598470,
+   "t5": null,
+   "capture": {
+    "status": "LATE",
+    "early": null,
+    "earlyNearest": null,
+    "earlyWithin60": false,
+    "late": {
+     "at": 1791796910501,
+     "hm": "14:51",
+     "rule": "volBurst",
+     "priority": "P2",
+     "alertId": "2026-10-12-1791796910501-t786k",
+     "minAfterStart": 324.73,
+     "leadTo2xMin": 11.47,
+     "xAtAlert": 1.33
+    },
+    "beforeHalf": false,
+    "nEarly": 0,
+    "rulesEarly": [],
+    "rulesLate": [
+     "volBurst",
+     "heavyWriting"
+    ],
+    "factMilestone": {
+     "hm": "14:48",
+     "at": 1791796730293
+    }
+   },
+   "firstSign": null,
+   "id": "2026-10-12|APOLLOHOSP|PE|7700|2026-10-27",
+   "t15hm": "14:48",
+   "t2hm": "15:03",
+   "t5hm": null,
+   "is2x": true,
+   "is5x": false
+  },
+  {
+   "key": "APOLLOHOSP|PE|7800|2026-10-27",
+   "src": "STOCK",
+   "sym": "APOLLOHOSP",
+   "strike": 7800,
+   "side": "PE",
+   "expiry": "2026-10-27",
+   "step": 100,
+   "volumeChecked": true,
+   "lotKnown": true,
+   "lot": 125,
+   "start": {
+    "t": 1791777426925,
+    "price": 70.45,
+    "vol": 875,
+    "hm": "09:27"
+   },
+   "peak": {
+    "t": 1791797898497,
+    "price": 206.05,
+    "vol": 56750,
+    "hm": "15:08"
+   },
+   "multiple": 2.92,
+   "t15": 1791797478462,
+   "t2": 1791797718475,
+   "t5": null,
+   "capture": {
+    "status": "LATE",
+    "early": null,
+    "earlyNearest": null,
+    "earlyWithin60": false,
+    "late": {
+     "at": 1791796910501,
+     "hm": "14:51",
+     "rule": "volBurst",
+     "priority": "P2",
+     "alertId": "2026-10-12-1791796910501-t786k",
+     "minAfterStart": 324.73,
+     "leadTo2xMin": 13.47,
+     "xAtAlert": 1.28
+    },
+    "beforeHalf": true,
+    "nEarly": 0,
+    "rulesEarly": [],
+    "rulesLate": [
+     "volBurst",
+     "heavyWriting"
+    ],
+    "factMilestone": {
+     "hm": "14:48",
+     "at": 1791796730293
+    }
+   },
+   "firstSign": null,
+   "id": "2026-10-12|APOLLOHOSP|PE|7800|2026-10-27",
+   "t15hm": "15:01",
+   "t2hm": "15:05",
+   "t5hm": null,
+   "is2x": true,
+   "is5x": false
+  },
+  {
+   "key": "SENSEX|71600|PE",
+   "src": "INDEX",
+   "sym": "SENSEX",
+   "strike": 71600,
+   "side": "PE",
+   "expiry": "2026-10-15",
+   "step": 100,
+   "volumeChecked": false,
+   "lotKnown": null,
+   "start": {
+    "t": 1791777600000,
+    "price": 147.35,
+    "vol": null,
+    "hm": "09:30"
+   },
+   "peak": {
+    "t": 1791796320000,
+    "price": 378.7,
+    "vol": null,
+    "hm": "14:42"
+   },
+   "multiple": 2.57,
+   "t15": 1791781200000,
+   "t2": 1791783300000,
+   "t5": null,
+   "capture": {
+    "status": "EARLY",
+    "early": {
+     "at": 1791776740176,
+     "hm": "09:15",
+     "rule": "squeezeBreakout",
+     "priority": "P2",
+     "alertId": "2026-10-12-1791776740176-xguzm",
+     "leadMin": 14.33
+    },
+    "earlyNearest": {
+     "at": 1791776740176,
+     "hm": "09:15",
+     "rule": "squeezeBreakout",
+     "priority": "P2",
+     "alertId": "2026-10-12-1791776740176-xguzm",
+     "leadMin": 14.33
+    },
+    "earlyWithin60": true,
+    "late": {
+     "at": 1791780944558,
+     "hm": "10:25",
+     "rule": "heavyWriting",
+     "priority": "P2",
+     "alertId": "2026-10-12-1791780944558-fnc9d",
+     "minAfterStart": 55.74,
+     "leadTo2xMin": 39.26,
+     "xAtAlert": 1.44
+    },
+    "beforeHalf": true,
+    "nEarly": 1,
+    "rulesEarly": [
+     "squeezeBreakout"
+    ],
+    "rulesLate": [
+     "heavyWriting"
+    ],
+    "factMilestone": {
+     "hm": "09:26",
+     "at": 1791777400757
+    }
+   },
+   "firstSign": {
+    "t": 1791776740176,
+    "hm": "09:15",
+    "signal": "alert:squeezeBreakout (P2)",
+    "minBefore": 14.33
+   },
+   "id": "2026-10-12|SENSEX|71600|PE",
+   "t15hm": "10:30",
+   "t2hm": "11:05",
+   "t5hm": null,
+   "is2x": true,
+   "is5x": false
+  },
+  {
+   "key": "SENSEX|71300|PE",
+   "src": "INDEX",
+   "sym": "SENSEX",
+   "strike": 71300,
+   "side": "PE",
+   "expiry": "2026-10-15",
+   "step": 100,
+   "volumeChecked": false,
+   "lotKnown": null,
+   "start": {
+    "t": 1791777600000,
+    "price": 103.7,
+    "vol": null,
+    "hm": "09:30"
+   },
+   "peak": {
+    "t": 1791796320000,
+    "price": 265,
+    "vol": null,
+    "hm": "14:42"
+   },
+   "multiple": 2.56,
+   "t15": 1791780300000,
+   "t2": 1791783300000,
+   "t5": null,
+   "capture": {
+    "status": "EARLY",
+    "early": {
+     "at": 1791776740176,
+     "hm": "09:15",
+     "rule": "squeezeBreakout",
+     "priority": "P2",
+     "alertId": "2026-10-12-1791776740176-xguzm",
+     "leadMin": 14.33
+    },
+    "earlyNearest": {
+     "at": 1791776740176,
+     "hm": "09:15",
+     "rule": "squeezeBreakout",
+     "priority": "P2",
+     "alertId": "2026-10-12-1791776740176-xguzm",
+     "leadMin": 14.33
+    },
+    "earlyWithin60": true,
+    "late": null,
+    "beforeHalf": true,
+    "nEarly": 1,
+    "rulesEarly": [
+     "squeezeBreakout"
+    ],
+    "rulesLate": [],
+    "factMilestone": {
+     "hm": "09:27",
+     "at": 1791777460806
+    }
+   },
+   "firstSign": {
+    "t": 1791776740176,
+    "hm": "09:15",
+    "signal": "alert:squeezeBreakout (P2)",
+    "minBefore": 14.33
+   },
+   "id": "2026-10-12|SENSEX|71300|PE",
+   "t15hm": "10:15",
+   "t2hm": "11:05",
+   "t5hm": null,
+   "is2x": true,
+   "is5x": false
+  }
+ ],
+ "_movesTrimmedFrom": 149
+}

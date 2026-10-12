@@ -129,5 +129,19 @@ ok(FX.FIXTURE && /NOT live/.test(FX.FIXTURE), 'the fixture says it is not live d
   let warned = 0;
   r = await L.load({ location: { search: '' }, agCatch() { warned++; }, fetch: async () => { throw new Error('offline'); } });
   ok(r.data.missing === true && warned === 1, 'network failure → missing, counted through agCatch');
+
+  // ── T116: the REAL GET /api/iv-oi-ema/learning after S1's 16:18 restart (2026-10-12) ──
+  const LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'iv-oi-ema-learning.json'), 'utf8'));
+  const lv = L.viewHtml(LIVE, {});
+  const famRow = (id) => { const i = lv.indexOf('<tr data-fam="' + id + '"'); return lv.slice(i, lv.indexOf('</tr>', i)); };
+  ok(/— \/ 5\.1%/.test(famRow('reversal')) && /0 \/ 413/.test(famRow('reversal')), 'live reversal: paper n 0 → "—", backtest 5.1% of 413 (percent units as sent)');
+  ok(/investigate/.test(famRow('alert:lottery')) && /−100\.0%/.test(famRow('alert:lottery')) && /0\.0% \/ 1\.0%/.test(famRow('alert:lottery')), 'live lottery: backend gap −100% → red "investigate"; a measured 0.0% of n 69 is shown as 0.0%');
+  ok(/15\.3% \/ —/.test(famRow('alert:milestone')) && !/investigate/.test(famRow('alert:milestone')), 'live milestone: backtest n 0 ("no backtest") → "—", no gap, no flag');
+  ok(/paper fill\/slip: not recorded/.test(famRow('reversal')) && /backtest: no backtest/.test(famRow('alert:milestone').replace(/&#39;/g, "'")), 'live: the backend\'s own words (fillWhy, "no backtest") are in the family tooltip');
+  ok(/learning log 2101 known outcomes · proposals unlocked at 200 \(backend\)/.test(lv), 'live: the global learningLog gate (2101 known, proposalsUnlocked) is what the section says');
+  const lc = lv.slice(lv.indexOf('<div class="ln-card" data-fam="alert:lottery"'));
+  ok(/proposal — owner approves, never auto-applied/.test(lc.slice(0, 1500)) && /owner only \(APPROVALS\.md\) — never auto-applied/.test(lc.slice(0, 1500)) && !/backend says applied/.test(lv), 'live: the lottery proposal (69 family outcomes, global gate open) is listed with the backend approval text; applied:false');
+  ok(!L.learnView(LIVE.families[3], L.limitsOf(LIVE)).reached && L.learnView(LIVE.families[3], L.limitsOf(LIVE), true).reached, 'learnView: per-family gate without the backend boolean; the backend boolean wins when sent');
+  ok(/gapPct = \(paper − backtest\) ÷ backtest × 100/.test(lv), 'live: backend notes[] shown under the panel');
   console.log('\n' + pass + ' passed');
 })().catch((e) => { console.error(e); process.exit(1); });

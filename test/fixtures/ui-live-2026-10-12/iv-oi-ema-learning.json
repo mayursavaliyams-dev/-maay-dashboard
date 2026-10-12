@@ -1,0 +1,239 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/iv-oi-ema/learning on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "asOf": "2026-10-12T11:35:13.991Z",
+ "readOnly": true,
+ "gapLimitPct": 20,
+ "minN": 30,
+ "minOutcomes": 200,
+ "learningLog": {
+  "file": "data/alerts-engine/learning.jsonl",
+  "rows": 2101,
+  "known": 2101,
+  "badLines": 0,
+  "why": null,
+  "proposalsUnlocked": true
+ },
+ "families": [
+  {
+   "id": "reversal",
+   "label": "Reversal TOP/BOTTOM (Phase 1E), ATM option",
+   "paper": {
+    "n": 0,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": null,
+    "src": "data/reversal/outcomes-*.jsonl (rolling 30 days; 0 day files)",
+    "text": "Not enough data (n=0)",
+    "winDef": "ATM premium +40% before −30%",
+    "fillWhy": "not recorded: paper entries use the model / alert premium, so no fill or slippage is measured yet"
+   },
+   "backtest": {
+    "n": 413,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": 5.1,
+    "src": "bt-data/reversal-wf-result.json (walk-forward, out-of-sample only)",
+    "text": null,
+    "winDef": "ATM premium +40% before −30% (model price)",
+    "fillWhy": "backtest entry = model price + slippage ticks (no recorded ask)"
+   },
+   "gapPct": {
+    "fill": null,
+    "slip": null,
+    "win": null
+   },
+   "investigate": null,
+   "outcomes": {
+    "n": 0,
+    "src": "data/reversal/outcomes-*.jsonl"
+   },
+   "proposals": []
+  },
+  {
+   "id": "alert:milestone",
+   "label": "alert rule milestone",
+   "paper": {
+    "n": 1629,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": 15.3,
+    "src": "data/alerts-engine/learning.jsonl",
+    "text": null,
+    "winDef": "premium reached +40% (of minute closes) after the alert",
+    "fillWhy": "not recorded: paper entries use the model / alert premium, so no fill or slippage is measured yet"
+   },
+   "backtest": {
+    "n": 0,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": null,
+    "src": "no independent backtest of this alert rule (the alert scorecard replays the same live alerts)",
+    "text": "no backtest",
+    "winDef": null
+   },
+   "gapPct": {
+    "fill": null,
+    "slip": null,
+    "win": null
+   },
+   "investigate": null,
+   "outcomes": {
+    "n": 1629,
+    "src": "data/alerts-engine/learning.jsonl"
+   },
+   "proposals": []
+  },
+  {
+   "id": "alert:volBurst",
+   "label": "alert rule volBurst",
+   "paper": {
+    "n": 395,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": 5.6,
+    "src": "data/alerts-engine/learning.jsonl",
+    "text": null,
+    "winDef": "premium reached +40% (of minute closes) after the alert",
+    "fillWhy": "not recorded: paper entries use the model / alert premium, so no fill or slippage is measured yet"
+   },
+   "backtest": {
+    "n": 0,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": null,
+    "src": "no independent backtest of this alert rule (the alert scorecard replays the same live alerts)",
+    "text": "no backtest",
+    "winDef": null
+   },
+   "gapPct": {
+    "fill": null,
+    "slip": null,
+    "win": null
+   },
+   "investigate": null,
+   "outcomes": {
+    "n": 395,
+    "src": "data/alerts-engine/learning.jsonl"
+   },
+   "proposals": []
+  },
+  {
+   "id": "alert:lottery",
+   "label": "alert rule lottery — claimed vs realised",
+   "paper": {
+    "n": 69,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": 0,
+    "src": "data/alerts-engine/learning.jsonl",
+    "text": null,
+    "winDef": "reached the alert's own k× (of minute closes) by the close",
+    "fillWhy": "not recorded: paper entries use the model / alert premium, so no fill or slippage is measured yet"
+   },
+   "backtest": {
+    "n": 69,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": 1,
+    "src": "the measured probability carried on each alert (alerts-prob.js table)",
+    "text": null,
+    "winDef": "mean claimed P(≥k×)"
+   },
+   "gapPct": {
+    "fill": null,
+    "slip": null,
+    "win": -100
+   },
+   "investigate": true,
+   "outcomes": {
+    "n": 69,
+    "src": "data/alerts-engine/learning.jsonl"
+   },
+   "proposals": [
+    {
+     "what": "alert:lottery: recalibrate — the realised win rate differs from the backtest by -100% (limit ±20%)",
+     "from": 1,
+     "to": 0,
+     "evidence": "paper 0% of n=69 (reached the alert's own k× (of minute closes) by the close) vs backtest 1% of n=69 (the measured probability carried on each alert (alerts-prob.js table)); at the backtest rate 0.7 hits were expected, 0 happened — fewer than 5 expected hits: weak evidence, a gap this size can be chance",
+     "n": 69,
+     "applied": false,
+     "approval": "owner only (APPROVALS.md) — never auto-applied"
+    }
+   ]
+  },
+  {
+   "id": "alert:oiWallSqueeze",
+   "label": "alert rule oiWallSqueeze",
+   "paper": {
+    "n": 7,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": null,
+    "src": "data/alerts-engine/learning.jsonl",
+    "text": "Not enough data (n=7)",
+    "winDef": "premium reached +40% (of minute closes) after the alert",
+    "fillWhy": "not recorded: paper entries use the model / alert premium, so no fill or slippage is measured yet"
+   },
+   "backtest": {
+    "n": 0,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": null,
+    "src": "no independent backtest of this alert rule (the alert scorecard replays the same live alerts)",
+    "text": "no backtest",
+    "winDef": null
+   },
+   "gapPct": {
+    "fill": null,
+    "slip": null,
+    "win": null
+   },
+   "investigate": null,
+   "outcomes": {
+    "n": 7,
+    "src": "data/alerts-engine/learning.jsonl"
+   },
+   "proposals": []
+  },
+  {
+   "id": "alert:emaCross",
+   "label": "alert rule emaCross",
+   "paper": {
+    "n": 1,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": null,
+    "src": "data/alerts-engine/learning.jsonl",
+    "text": "Not enough data (n=1)",
+    "winDef": "premium reached +40% (of minute closes) after the alert",
+    "fillWhy": "not recorded: paper entries use the model / alert premium, so no fill or slippage is measured yet"
+   },
+   "backtest": {
+    "n": 0,
+    "fillPct": null,
+    "slipPct": null,
+    "winPct": null,
+    "src": "no independent backtest of this alert rule (the alert scorecard replays the same live alerts)",
+    "text": "no backtest",
+    "winDef": null
+   },
+   "gapPct": {
+    "fill": null,
+    "slip": null,
+    "win": null
+   },
+   "investigate": null,
+   "outcomes": {
+    "n": 1,
+    "src": "data/alerts-engine/learning.jsonl"
+   },
+   "proposals": []
+  }
+ ],
+ "notes": [
+  "gapPct = (paper − backtest) ÷ backtest × 100, signed; null unless BOTH sides have n ≥ 30.",
+  "fill / slippage gaps are null: no paper engine records its fill against a quote yet (said per side in fillWhy).",
+  "Proposals appear only after 200 known outcomes and only from a measured gap; none is ever applied — the owner decides."
+ ]
+}

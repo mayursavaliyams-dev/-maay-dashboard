@@ -1,0 +1,96 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/alerts-engine/summary on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "day": "2026-10-12",
+ "builtAt": "2026-10-12T10:15:52.210Z",
+ "alerts": 1929,
+ "withOutcome": 1188,
+ "reached2x": 53,
+ "hitSL30": 117,
+ "p2TradeCap": {
+  "limit": 30,
+  "overflowMinScore": 9,
+  "day": "2026-10-12",
+  "deliveredP2Trade": 19,
+  "cappedP2Trade": 0,
+  "overflowDelivered": 0,
+  "cappedWithOutcome": 0
+ },
+ "note": "outcome = the recorded minute closes after the alert (index: data/opt-candles, stock: data/blast-watch/min). maxMult is of closes; SL = −30% of the alert premium.",
+ "saved": true,
+ "rows": [
+  {
+   "id": "2026-10-12-1791776800177-xfmx0",
+   "hm": "09:16",
+   "priority": "P1",
+   "rule": "milestone",
+   "title": "1.5X from day low",
+   "tag": "INDEX",
+   "name": "BANKNIFTY 63500 CE (exp 27-Oct)",
+   "price": 4.9,
+   "bucket": null,
+   "held": "below 2X (log only — loudFrom)",
+   "p2Trade": false,
+   "capped": false,
+   "infoOnly": false,
+   "prob": null,
+   "outcome": {
+    "known": true,
+    "maxMult": 1,
+    "maxAt": "09:17",
+    "minutesTo2x": null,
+    "hitSL30": true,
+    "minutesToSL": 3,
+    "slBefore2x": true,
+    "closeMult": 0.67
+   },
+   "at": 1791776800177,
+   "chart": "/chart-any.html?inst=BANKNIFTY&type=CE&strike=63500&expiry=2026-10-27&tf=1&at=1791776760"
+  },
+  {
+   "id": "2026-10-12-1791778902435-dukp1",
+   "hm": "09:51",
+   "priority": "P2",
+   "rule": "heavyWriting",
+   "title": "Heavy CALL writing at 22000 — strength 10/10",
+   "tag": "INDEX",
+   "name": "NIFTY 22000 CE",
+   "price": 22519.55,
+   "bucket": null,
+   "held": "INFO_ONLY (scorecard: did not beat random — logged and measured, not delivered)",
+   "p2Trade": false,
+   "capped": false,
+   "infoOnly": true,
+   "prob": null,
+   "outcome": {
+    "known": false,
+    "why": "not a contract alert"
+   },
+   "at": 1791778902435,
+   "chart": "/chart-any.html?inst=NIFTY&tf=5&at=1791778500&overlays=writing"
+  },
+  {
+   "id": "2026-10-12-1791772224026-d1q8v",
+   "hm": "08:00",
+   "priority": "P2",
+   "rule": "newsDiagramFlip",
+   "title": "News side WAIT → CALL",
+   "tag": "STOCK",
+   "name": "SBIN",
+   "price": null,
+   "bucket": null,
+   "held": null,
+   "p2Trade": true,
+   "capped": false,
+   "infoOnly": false,
+   "prob": null,
+   "outcome": {
+    "known": false,
+    "why": "not a contract alert"
+   },
+   "at": 1791772224026,
+   "chart": "/chart-any.html?q=SBIN&tf=5&at=1791776700"
+  }
+ ],
+ "_rowsTrimmedFrom": 1929
+}

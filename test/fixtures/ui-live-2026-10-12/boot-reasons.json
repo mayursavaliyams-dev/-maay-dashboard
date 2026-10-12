@@ -1,0 +1,61 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/boot-reasons on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "file": "data/logs/boot-reasons.jsonl",
+ "current": {
+  "bootId": "93c58a1a20df",
+  "at": "2026-10-12T10:47:52.606Z",
+  "pid": 30932
+ },
+ "rows": [
+  {
+   "at": "2026-10-12T10:47:52.606Z",
+   "bootId": "93c58a1a20df",
+   "pid": 30932,
+   "ppid": 40888,
+   "parentName": "cmd.exe",
+   "grandparentName": "WmiPrvSE.exe",
+   "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.bat / restart: Estimated)",
+   "startedByBasis": "grandparent WmiPrvSE.exe = start-bot.ps1 detached start; launcher.log LAUNCH 2026-10-12 16:17:51 IST; machine uptime 69218s",
+   "machineUptimeSec": 69218,
+   "machineBootAt": "2026-10-11T15:34:14.606Z",
+   "launcherBanner": {
+    "at": "2026-10-12 16:17:51 IST",
+    "ageMs": 1606,
+    "recent": true
+   },
+   "lastExitHint": {
+    "clean": false,
+    "hint": "no fresh clean-shutdown marker: the previous run did not pass through the graceful handler (taskkill /F, crash, power loss) or this is the first boot with T36"
+   },
+   "parentLookupError": null
+  },
+  {
+   "at": "2026-10-11T18:19:12.090Z",
+   "bootId": "50232013f18c",
+   "pid": 30144,
+   "ppid": 32984,
+   "parentName": "cmd.exe",
+   "grandparentName": "WmiPrvSE.exe",
+   "startedBy": "start-bot.ps1 launcher (task, watchdog or manual start-bot.bat / restart: Estimated)",
+   "startedByBasis": "grandparent WmiPrvSE.exe = start-bot.ps1 detached start; launcher.log LAUNCH 2026-10-11 23:49:10 IST; machine uptime 9897s",
+   "machineUptimeSec": 9897,
+   "machineBootAt": "2026-10-11T15:34:15.090Z",
+   "launcherBanner": {
+    "at": "2026-10-11 23:49:10 IST",
+    "ageMs": 2090,
+    "recent": true
+   },
+   "lastExitHint": {
+    "clean": false,
+    "hint": "no fresh clean-shutdown marker: the previous run did not pass through the graceful handler (taskkill /F, crash, power loss) or this is the first boot with T36"
+   },
+   "parentLookupError": null
+  }
+ ],
+ "total": 2,
+ "invalidLines": 0,
+ "exists": true,
+ "errors": [],
+ "note": "startedBy is an inference unless startedByBasis says env; lastExitHint.clean=false means the previous run did not exit through the graceful handler"
+}

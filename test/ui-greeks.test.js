@@ -62,9 +62,9 @@ vm.runInContext([
   cut('premOk'), cut('popTxt'), cut('legPosGreek'), cut('PLACEHOLDER_IVS'), cut('ivIsEstimated'), cut('ivBadge'),
   cut('greekUnknown'), cut('addLeg'), cut('legDeltaCell'), cut('renderLegs'), cut('anyIvEstimated'),
   cut('missingPremium'), cut('lotMismatch'), cut('renderBoard'), cut('MOVES'), cut('IVSH'), cut('expiryPnlAt'),
-  cut('taylorPnl'), cut('renderScenarios'), cut('ivBreakeven'),
+  cut('taylorPnl'), cut('scenarioGrid'), cut('repricedPnl'), cut('renderScenarios'), cut('ivBreakeven'),
   'this.api = { has, rupee, sgnNum, esc, premOk, popTxt, legPosGreek, ivIsEstimated, ivBadge, greekUnknown, addLeg,',
-  '  renderLegs, renderBoard, renderScenarios, missingPremium, lotMismatch, ivBreakeven,',
+  '  renderLegs, renderBoard, renderScenarios, missingPremium, lotMismatch, ivBreakeven, scenarioGrid, repricedPnl,',
   '  set: (k, v) => { if (k === "legs") legs = v; else if (k === "payoff") payoff = v; else if (k === "chain") chain = v; },',
   '  get legs() { return legs; } };',
 ].join('\n'), Object.assign(ctx, { __el: el }));
@@ -179,5 +179,29 @@ ok(!/catch\s*\(\s*_?\s*\)\s*\{\s*\}/.test(code) && !/catch\s*\(_\)/.test(code), 
 ok(!/\|\|\s*(75|65|25|15|20|30)\b/.test(code) && !/lotSize\s*=\s*\d/.test(code), 'no literal lot fallback');
 ok(/data-fit/.test(page) && /\/js\/fit\.js/.test(page) && /\/js\/rail\.js/.test(page) && /\/js\/ui-kit\.js/.test(page), 'current kit: data-fit, fit.js, rail.js, ui-kit.js');
 ok(/MutationObserver\(\(\) => drawPayoff\(\)\)/.test(code), 'canvas redraws when the top-bar theme toggle flips data-theme');
+
+// ── 6. T116: scenarios[] (S1 T74, live since 16:18 2026-10-12). Shape from the SAME engine the POST route runs, on the
+//       real 17:09 NIFTY spot — generated locally, never POSTed live (test/fixtures/ui-live-2026-10-12/strategy-payoff.engine.json)
+{
+  const PF = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'strategy-payoff.engine.json'), 'utf8'));
+  const grid = A.scenarioGrid();
+  ok(grid.length === 30 && grid.length <= 50 && grid.every(g => [-2, -1, 0, 1, 2].includes(g.dSpotPct) && [-2, 0, 2].includes(g.dIvPts) && [0, 1].includes(g.days)), 'the POST asks for MOVES × IVSH × {0,1 day} = 30 scenarios (engine cap 50)');
+  ok(/scenarios: scenarioGrid\(\)/.test(code), 'recompute() sends scenarios: scenarioGrid() in the payoff body');
+  ok(PF.scenarios.length === 30 && typeof PF.scenarioBasisGap === 'number' && PF.keys.includes('scenarios'), 'engine shape: scenarios[30] rows + scenarioBasisGap');
+  const live = engine([{ side: 'SELL', type: 'CE', strike: 22500, premium: 80, lots: 1, iv: 14.5 }, { side: 'SELL', type: 'PE', strike: 22300, premium: 70, lots: 1, iv: 14.5 }]);
+  const withSc = payoffEngine.buildPayoff([{ side: 'SELL', type: 'CE', strike: 22500, premium: 80, lots: 1, iv: 14.5 }, { side: 'SELL', type: 'PE', strike: 22300, premium: 70, lots: 1, iv: 14.5 }],
+    { spot: 22400, dteDays: 2, lotSize: 65, applyCosts: false, pricing: 'ltp', scenarios: grid });
+  A.set('legs', [{ side: 'SELL', type: 'CE', strike: 22500, premium: 80, lots: 1, iv: 14.5, ivSource: 'feed' }, { side: 'SELL', type: 'PE', strike: 22300, premium: 70, lots: 1, iv: 14.5, ivSource: 'feed' }]);
+  A.set('payoff', withSc);
+  ok(Math.abs(A.repricedPnl(0, 0, 0)) < 1e-9, 'a cell = row.pnl − scenarioBasisGap, so 0% / IV 0 / today is exactly ₹0 change from now');
+  const row = withSc.scenarios.find(r => r.dSpotPct === 2 && r.dIvPts === 2 && r.days === 1);
+  ok(Math.abs(A.repricedPnl(2, 2, 1) - (row.pnl - withSc.scenarioBasisGap)) < 1e-9, '+2% / IV +2 / +1 day = that engine row\'s pnl − basis gap (' + (row.pnl - withSc.scenarioBasisGap).toFixed(2) + ')');
+  A.renderScenarios();
+  ok(/>MODEL</.test(els.scTable.innerHTML) && /sc-rep/.test(els.scTable.innerHTML) && /Black-Scholes re-price/.test(els.scNote.innerHTML), 'with scenarios[] the grid is labelled MODEL (re-price), cells marked, note says so');
+  A.set('payoff', live); A.renderScenarios();
+  ok(A.repricedPnl(0, 0, 0) === null && />EST</.test(els.scTable.innerHTML) && !/sc-rep/.test(els.scTable.innerHTML) && /second-order estimate/.test(els.scNote.innerHTML), 'an engine without scenarios[] → the Taylor estimate, labelled EST, as before');
+  A.set('payoff', Object.assign({}, withSc, { scenarios: withSc.scenarios.map(r => Object.assign({}, r, { pnl: null })) }));
+  ok(A.repricedPnl(1, 0, 0) === null, 'a row with pnl null (a leg without premium) is not used — Taylor instead, never ₹0');
+}
 
 console.log(`\n${pass} passed`);

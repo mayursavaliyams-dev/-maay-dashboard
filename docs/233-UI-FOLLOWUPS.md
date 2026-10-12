@@ -2136,3 +2136,49 @@ channel rows: KPIs, by-source, From list and latest list show only pasted items.
 
 **Rollback.** Copy `backups/t119-telegram_2026-10-12/*.html` to `public/` and `backups/t119-telegram_2026-10-12/js/*.js`
 to `public/js/`; delete `test/ui-no-telegram.test.js`. Static files, no restart.
+
+## T116 live payload check
+
+**What.** Several pages were built on 2026-10-11/12 against a 404 or a hand-made fixture. S1 restarted at 16:18 IST
+on 2026-10-12 and its APIs went live (MAILBOX 16:20). At ~17:05 IST every API was read with a plain GET from
+:3000, every page was loaded in headless Chrome/Edge at 1366 and 390 px with **every non-GET request blocked**
+(nothing was posted: greeks.html's own payoff POST was blocked too), and what the page shows was compared with the
+payload field by field.
+
+**Method.** (1) GET each API, save it. (2) Load the page, open the tab, read the rendered text: no `undefined`,
+`NaN`, `[object Object]`; no sideways page scroll; no new inner scrollbar (only the existing rail). (3) Compare each
+shown value with the payload. (4) Fix the page. (5) Save a trimmed copy of the real payload under
+`test/fixtures/ui-live-2026-10-12/` and add checks to that page's own `test/ui-*.test.js`.
+
+| Page / part | API (live 2026-10-12 ~17:05) | Status | What was wrong / what was checked |
+|---|---|---|---|
+| alerts.html Capture (T55) | GET /api/alerts-engine/capture (+ /capture/days) — 200 | **fixed** | Fields matched, but the live census sends `clusters` per segment: INDEX = 60 2X moves from only **4** independent groups, so "56.7%" rested on n≈4. Rates now gate on the group count (`clusters.n`), the lead median (and its new p25–p75 spread) on `clusters.EARLY` (5 → "— n<30"), the late-alert median on `clusters.LATE` (14 → "—"). Counts stay visible with "· N groups". 2X all (31 groups) still shows 27.5% vs random 15.0%. |
+| alerts.html Settings mute log (T58) | GET /api/alerts-engine/mute/changes — 200 | **fixed** | The page expected `type` + `from/to`; the route sends one row per field `{rule, field, old, new, reason, who}` → every row showed "— → —" and type "—". Now type = `rule`, what = `field`, old → new in words, `reason` shown after Via when sent. |
+| alerts.html Types §8 (T105) | GET /api/alerts-engine/settings — 200 | **fixed** | `rules[].spec8` present (wins over the page map; #6/#8/#19 now map to squeezeReversal / reversalTopBottom / revAgainstOpen). Added: `infoOnly:true` → "INFO ONLY" badge; `partial` reason as the PARTIAL tooltip. The settings payload still carries a `telegram` status key — never rendered (ui-no-telegram passes). |
+| alerts.html Day summary (T105) | GET /api/alerts-engine/summary — 200 | **fixed** | `chart` + `at` per row are used (exact candle). 854 of 1,929 rows have `infoOnly:true` and were shown with no label → now "INFO ONLY" after the title. Head counts as sent; `saved:true` → "final". |
+| home.html API spend (T60) | GET /api/api-spend — 200 | OK | Today/month ₹0.00 is the backend's measured 0 (not a null), level `ok` → UNDER 70%, backend forecast. |
+| home.html Last restart (T59) | GET /api/boot-reasons — 200 | OK | "16:17 IST, 12 Oct", startedBy as sent, 2 boots, previous run "not a clean exit", basis in the tooltip. |
+| iv-oi-ema.html REVERSAL STATS equity (T101/T69) | GET /api/iv-oi-ema/reversal/stats — 200 | OK | `paper.trades[]` now exists (shape `{opt:{ATM:{outcome,R}}}` matches the page) but is empty: "No resolved paper trade for ATM yet", no curve; verdict NO EDGE (PF 0.576) so never green. |
+| iv-oi-ema.html LEARNING (T107) | GET /api/iv-oi-ema/learning — 200 | **fixed** | Values/units matched (win % already in percent). The backend gates proposals on the whole log (`learningLog.proposalsUnlocked`, 2,101 known outcomes); the page gated per family, so the lottery proposal (family n 69) was hidden as "not shown before 200". Now the backend boolean decides; the section says "learning log 2101 known outcomes · proposals unlocked"; proposal `approval` text and `notes[]` shown; per-side `text` / `winDef` / `fillWhy` in the family tooltip; `applied:true` would show red. |
+| option-system.html Account risk (T106) | GET /api/risk-module/status (and ?scope=account) — **404** (Express "Cannot GET") | still unavailable | Not mounted by S1. The panel says "risk data unavailable — HTTP 404"; no figure is invented. |
+| oi.html (T113) | GET /api/oi-change, /api/oi-signals — 200 | **fixed** | Both now send `chainAt` (ms) + `chainAgeSec`; the page still aged its own read. Freshness now uses the CHAIN's age when `chainAt` is sent (a future/bad stamp is ignored and the tooltip says it fell back to the read time). `changeOI`/`oi`/`volume` still arrive as 0 for missing values on far strikes (not null) — the banner already says "a 0 bar can mean unknown". |
+| greeks.html payoff scenarios (T110) | POST /api/strategy/payoff `scenarios[]` (S1 T74) | **fixed** | Not POSTed live (rule). Shape taken from the same `payoff-engine.buildPayoff` the route runs, on the real spot. The page now sends `scenarios` (5 moves × 3 IV × {today, +1 day} = 30 ≤ 50) and fills Today / +1 day with the Black-Scholes re-price, shown as change from now (`row.pnl − scenarioBasisGap`), labelled MODEL. A row with `pnl:null` (leg without premium) or an older server → the Taylor estimate, labelled EST as before. |
+| reels.html (T50) | GET /api/reels/types, /api/reels/script — 200 | OK | Types/facts/langs from the live list; 4 scenes, omitted scenes listed, disclaimer always shown. |
+| outlook.html (T51) | GET /api/outlook/latest (+ history/accuracy/indicators/sectors/model) — 200 | OK | Lean UP, score +0.155 from 8 inputs, confidence "55.1% of 497 [50.7–59.5%]", NO EDGE badge + edgeWhy, CANDIDATE box muted, INFO ONLY. |
+
+**Layout.** All 12 page/tab views at 1366 and 390: no sideways scroll, no new inner scrollbar (only the existing
+rail), no page error.
+
+**Tests.** Real-shape checks added to ui-capture (6), ui-alert-mute (4), ui-alerts-s8 (8), ui-home-restart (2),
+ui-spend (3), ui-reversal-stats (4), ui-learning (8), ui-risk (2), ui-oi (6), ui-greeks (8). Fixtures (trimmed real
+samples, no tokens; the Telegram status key dropped): `test/fixtures/ui-live-2026-10-12/` — alerts-capture,
+alerts-capture-days, alerts-mute-changes, alerts-settings, alerts-summary, api-spend, boot-reasons,
+iv-oi-ema-reversal-stats, iv-oi-ema-learning, risk-module-status.404, oi-change, oi-signals,
+strategy-payoff.engine (generated locally from the engine, labelled so). All 35 test/ui-*.test.js pass;
+perf-budget passes (47; writes 61 = baseline).
+
+**Files.** public/alerts.html, public/oi.html, public/greeks.html, public/js/learning-panel.js; the ten tests above;
+the fixtures folder; this section.
+
+**Rollback.** Copy `backups/t116-live_2026-10-12/*.html` to `public/`, `backups/t116-live_2026-10-12/learning-panel.js`
+to `public/js/`, the `ui-*.test.js` copies to `test/`; delete `test/fixtures/ui-live-2026-10-12/`. Static files, no restart.

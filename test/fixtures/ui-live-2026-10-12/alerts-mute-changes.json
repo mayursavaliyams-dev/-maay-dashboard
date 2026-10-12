@@ -1,0 +1,76 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/alerts-engine/mute/changes on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "order": "newest first",
+ "file": "data/alerts-engine/mute-changes.jsonl",
+ "total": 6,
+ "badLines": 0,
+ "changes": [
+  {
+   "at": "2026-10-11T07:07:55.409Z",
+   "who": "127.0.0.1 · http://127.0.0.1:3000",
+   "reason": null,
+   "via": "mute",
+   "confirm": false,
+   "rule": "volBurst",
+   "field": "enabled",
+   "old": false,
+   "new": true
+  },
+  {
+   "at": "2026-10-11T07:07:53.885Z",
+   "who": "127.0.0.1 · http://127.0.0.1:3000",
+   "reason": null,
+   "via": "mute",
+   "confirm": true,
+   "rule": "volBurst",
+   "field": "enabled",
+   "old": true,
+   "new": false
+  },
+  {
+   "at": "2026-10-11T07:07:52.353Z",
+   "who": "127.0.0.1 · http://127.0.0.1:3000",
+   "reason": null,
+   "via": "mute",
+   "confirm": false,
+   "rule": "cand2x",
+   "field": "sound",
+   "old": false,
+   "new": true
+  },
+  {
+   "at": "2026-10-11T07:07:50.838Z",
+   "who": "127.0.0.1 · http://127.0.0.1:3000",
+   "reason": null,
+   "via": "mute",
+   "confirm": false,
+   "rule": "cand2x",
+   "field": "sound",
+   "old": true,
+   "new": false
+  },
+  {
+   "at": "2026-10-11T06:25:22.308Z",
+   "who": null,
+   "reason": null,
+   "via": "mute",
+   "confirm": false,
+   "rule": "cand2x",
+   "field": "sound",
+   "old": false,
+   "new": true
+  },
+  {
+   "at": "2026-10-11T06:25:20.789Z",
+   "who": null,
+   "reason": null,
+   "via": "mute",
+   "confirm": false,
+   "rule": "cand2x",
+   "field": "sound",
+   "old": true,
+   "new": false
+  }
+ ]
+}

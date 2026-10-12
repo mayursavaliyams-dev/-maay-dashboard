@@ -73,6 +73,15 @@ ok(/<td>sound<\/td><td>sound on, enabled on → sound off, enabled on<\/td>/.tes
 ok(/<td>—<\/td><td>—<\/td><td>ivSpike<\/td><td>ivSpike [^<]*→ —<\/td><td>settings<\/td>/.test(html.replace(/&quot;/g, '"')), 'a settings change (before / after, no type, no ip): who and type "—", what = the type that changed, empty after = "—"');
 ok(/<tr><td class="num">—<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>— → —<\/td><td>—<\/td><\/tr>/.test(html), 'a row of nulls is all "—"');
 ok(/No mute change logged yet/.test(T.muteLogHtml([])) && /No mute change logged yet/.test(T.muteLogHtml(null)), 'empty log says "No mute change logged yet"');
+
+// T116: the REAL read route (GET /api/alerts-engine/mute/changes after S1's 16:18 restart) sends one row per field:
+// {at, who:"ip · origin"|null, reason, via, confirm, rule, field, old, new} — not type/from/to
+const LIVE_LOG = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'alerts-mute-changes.json'), 'utf8'));
+const lh = T.muteLogHtml(LIVE_LOG.changes);
+ok(LIVE_LOG.changes.length === 6 && /<td>127\.0\.0\.1 · http:\/\/127\.0\.0\.1:3000<\/td><td>volBurst<\/td><td>enabled<\/td><td>off → on<\/td><td>mute<\/td>/.test(lh), 'live row: type = rule (volBurst), what = field (enabled), old → new = off → on');
+ok(/<td>volBurst<\/td><td>enabled<\/td><td>on → off<\/td><td>mute <span class="dim">\(confirmed\)<\/span>/.test(lh), 'live: the confirmed disable is marked');
+ok(/<td>—<\/td><td>cand2x<\/td><td>sound<\/td><td>on → off<\/td>/.test(lh) && !/<td>— → —<\/td>/.test(lh), 'live: who null → "—"; no row falls back to "— → —" (the old page read from/to that this route never sends)');
+ok(/· why &lt;b&gt;/.test(T.muteLogHtml([{ at: '2026-10-12T00:00:00Z', rule: 'x', field: 'sound', old: true, new: false, reason: 'why <b>' }])), 'a reason, when sent, is shown after Via and escaped');
 ok(/Mute log not available yet: the backend has no read route/.test(T.muteLogNote({ rows: null, why: '404' })) && /could not be read \(HTTP 500 boom&lt;b&gt;\)/.test(T.muteLogNote({ rows: null, why: 'HTTP 500 boom<b>' })) && /^2 changes from/.test(T.muteLogNote({ rows: [{}, {}] })), 'note: 404 → "not available yet" (never an empty log); other failures escaped; count when loaded');
 
 // ── the whole page script: no POST on load or on opening Settings ───────────

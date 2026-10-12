@@ -193,14 +193,14 @@
    · null ≠ 0 — a missing OI / ΔOI / volume is "—", never 0; a PCR from a zero or missing total is "—".
    · the server's per-strike `fallback` flag is a visible basis banner (#oiBasis), never a footnote.
    · STALE — #oiFresh says how old the last good read is; an error keeps the last data, greyed, with its time.
-     The API does not yet say when the CHAIN itself arrived (MAILBOX request to S1), so the age shown is the
-     page's last successful read, and the label says so.
+     Since S1's 16:18 restart (2026-10-12) the API sends chainAt / chainAgeSec: the age shown is the CHAIN's age
+     (T116); a server without chainAt falls back to the page's last successful read, and the tooltip says which.
    · server text (buildup, action, labels) is escaped; no catch is silent (agCatch). No order action anywhere. */
 const API = window.location.origin;
 const STALE_MS = 180000;   // 3 min — the server's own CHAIN_FRESH_MS limit for "the chain is alive"
 const SLOW_MS = 5000;      // a chain read slower than this is shown as SLOW (index chains were 5–13 s on 2026-10-12)
 let INST = 'NIFTY', NABOVE = 10, WINDOW = 'full', AUTO = true, _timer = null, _last = null;
-let _lastOkAt = 0, _lastMs = null, _lastErr = null, _seq = 0;
+let _lastOkAt = 0, _lastMs = null, _lastErr = null, _seq = 0, _chainAt = null;
 
 const agc = (tag, e) => { if (window.agCatch) window.agCatch(tag, e); else console.warn('[caught] ' + tag + ': ' + ((e && e.message) || e)); };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -253,13 +253,17 @@ function renderBasis(){
 /* Freshness: FRESH / SLOW / STALE / CLOSED / NO DATA, from the last good read. */
 function renderFresh(){
   const el = document.getElementById('oiFresh'); if (!el) return;
-  const why = "Age of this page's last successful read. The API does not yet report when the chain itself arrived from the broker.";
+  /* T116: the live API now sends chainAt (ms, when the chain arrived from the broker) — the age is the CHAIN's age
+     when it is sent, else this page's last successful read (older servers), and the tooltip says which. */
+  const ref = _chainAt != null ? _chainAt : _lastOkAt;
+  const why = _chainAt != null ? 'Age of the option chain itself (server chainAt ' + hhmm(_chainAt) + '), read by this page at ' + hhmm(_lastOkAt) + '.'
+    : "Age of this page's last successful read. This server did not report when the chain itself arrived from the broker (no chainAt).";
   let html, stale = false;
   if (!_lastOkAt) html = _lastErr ? badge('down', 'NO DATA', 'No successful read yet: ' + _lastErr) : badge('muted', 'LOADING', why);
   else {
-    const age = Date.now() - _lastOkAt;
+    const age = Date.now() - ref;
     if (_lastErr) { stale = true; html = badge('down', 'STALE · read failed', 'Last good read ' + hhmm(_lastOkAt) + '. Error: ' + _lastErr); }
-    else if (!istOpen()) html = badge('muted', 'CLOSED · read ' + hhmm(_lastOkAt), why);
+    else if (!istOpen()) html = badge('muted', 'CLOSED · ' + (_chainAt != null ? 'chain ' : 'read ') + hhmm(ref), why);
     else if (age > STALE_MS) { stale = true; html = badge('warn', 'STALE ' + Math.round(age / 60000) + 'm', why); }
     else if (_lastMs != null && _lastMs > SLOW_MS) html = badge('warn', 'SLOW CHAIN ' + (_lastMs / 1000).toFixed(1) + 's', 'The chain took ' + (_lastMs / 1000).toFixed(1) + ' s to arrive. ' + why);
     else html = badge('live', 'FRESH', why);
@@ -281,6 +285,7 @@ async function load(){
     _last = { rows, atm, spot: numOrNull(d.spotPrice) || null, baselineAt:d.baselineAt, snaps:d.snapshots,
       fallback: rows.some(s=>s.fallback), basis: basisInfo(d, rows, win) };
     _lastOkAt = Date.now(); _lastMs = _lastOkAt - t0; _lastErr = null;
+    { const ca = numOrNull(d.chainAt); _chainAt = ca != null && ca > 1e12 && ca <= _lastOkAt + 60000 ? ca : null; }   // ms; a bad/future stamp is ignored, never trusted
     draw(); renderBasis(); renderFresh();
     loadSignals();
     document.getElementById('led').style.background = 'var(--gain)';

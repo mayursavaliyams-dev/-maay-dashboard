@@ -515,6 +515,7 @@ async function recompute(){
   const L = lot();
   const body = { inst: inst(), spot: spot || undefined, dteDays: dte ?? undefined,
                  ...(L != null ? { lotSize: L } : {}),
+                 scenarios: scenarioGrid(),   // T116: S1 T74 re-prices the grid (Black-Scholes) server side
                  legs: legs.map(l => ({ side:l.side, type:l.type, strike:l.strike,
                                         premium: premOk(l.premium) ? l.premium : null, lots:l.lots,
                                         ...(l.iv!=null ? {iv:l.iv} : {}) })) };
@@ -658,6 +659,16 @@ function taylorPnl(dS, dIV, days){
   const g = payoff.greeks;
   return g.delta*dS + 0.5*g.gamma*dS*dS + g.theta*days + g.vega*dIV;
 }
+/* T116 (S1 T74 live since 16:18, 2026-10-12): the POST carries scenarios[] = MOVES × {0,1 day} × IVSH (30 ≤ 50)
+   and the engine answers rows {dSpotPct, dIvPts, days, pnl, …} — a Black-Scholes re-price minus each leg's FILL,
+   plus scenarioBasisGap = that P&L at 0/0/0 (model value now − fill). The grid shows change from NOW, so a cell is
+   row.pnl − scenarioBasisGap. A row with pnl null (a leg without premium) or no rows at all → the Taylor estimate. */
+function scenarioGrid(){ const out = []; for (const days of [0,1]) for (const mv of MOVES) for (const dIV of IVSH) out.push({ dSpotPct: mv, dIvPts: dIV, days }); return out; }
+function repricedPnl(mv, dIV, days){
+  if (!payoff || !Array.isArray(payoff.scenarios) || !has(payoff.scenarioBasisGap)) return null;
+  const r = payoff.scenarios.find(x => x && x.dSpotPct === mv && x.dIvPts === dIV && x.days === days);
+  return r && has(r.pnl) ? Number(r.pnl) - Number(payoff.scenarioBasisGap) : null;
+}
 
 function renderScenarios(){
   const t = $('scTable'), reading = $('scReading'), note = $('scNote');
@@ -666,23 +677,25 @@ function renderScenarios(){
     reading.textContent = ''; note.textContent = ''; return;
   }
   const pnlOk = !missingPremium().length;
+  const rep = repricedPnl(0, 0, 0) != null;   // the engine re-priced the grid (else every cell is the Taylor estimate)
+  const est = rep ? `<span class="badge b-est" title="Black-Scholes re-price by the payoff engine — a model, still an estimate">MODEL</span>` : `<span class="badge b-est" title="Taylor estimate from the net Greeks">EST</span>`;
   const headA = `<tr><th rowspan="2" class="grp">Underlying</th>`
-    + `<th colspan="3" class="grp" title="Change in value from NOW, not from entry">Today Δ₹ <span class="badge b-est">EST</span></th>`
-    + `<th colspan="3" class="grp" title="Change in value from NOW, not from entry">+1 day Δ₹ <span class="badge b-est">EST</span></th>`
+    + `<th colspan="3" class="grp" title="Change in value from NOW, not from entry">Today Δ₹ ${est}</th>`
+    + `<th colspan="3" class="grp" title="Change in value from NOW, not from entry">+1 day Δ₹ ${est}</th>`
     + `<th rowspan="2" class="grp" title="P&L against the leg premiums${payoff.costsApplied?', charges subtracted':''}">At expiry<br><span class="badge b-feed">EXACT</span></th></tr>`;
   const headB = `<tr>` + IVSH.concat(IVSH).map(s=>`<th>IV ${s>0?'+':''}${s}</th>`).join('') + `</tr>`;
 
   const rows = MOVES.map(mv=>{
     const px = spot*(1+mv/100), dS = px - spot;
     const cells = [];
-    for (const days of [0,1]) for (const dIV of IVSH) cells.push({v:taylorPnl(dS,dIV,days), exact:false});
+    for (const days of [0,1]) for (const dIV of IVSH) { const rp = repricedPnl(mv, dIV, days); cells.push({ v: rp != null ? rp : taylorPnl(dS,dIV,days), exact:false, rep: rp != null }); }
     cells.push({ v: pnlOk ? expiryPnlAt(px) : null, exact:true });
     return `<tr><td class="sc-row-lbl">${mv>0?'+':''}${mv}%<br><span class="unknown">${fmtN(px.toFixed(0))}</span></td>`
       + cells.map(c=>{
           if (c.v==null) return `<td class="sc-cell">${DASH}</td>`;
           const bg = c.v>=0 ? 'var(--green-dim)' : 'var(--red-dim)';
           const col= c.v>=0 ? 'var(--green)' : 'var(--red)';
-          return `<td class="sc-cell ${c.exact?'sc-exact':''}" style="background:${bg};color:${col}">${rupee(c.v)}</td>`;
+          return `<td class="sc-cell ${c.exact?'sc-exact':''}${c.rep?' sc-rep':''}" style="background:${bg};color:${col}" title="${c.exact?'expiry payoff curve':c.rep?'Black-Scholes re-price (engine scenarios[]) minus today\'s model value':'Taylor estimate from the net Greeks (the engine sent no re-price for this cell)'}">${rupee(c.v)}</td>`;
         }).join('') + '</tr>';
   }).join('');
   t.innerHTML = `<thead>${headA}${headB}</thead><tbody>${rows}</tbody>`;
@@ -713,9 +726,12 @@ function renderScenarios(){
 
   note.innerHTML = `<b>How to read this.</b> The <b>At expiry</b> column is exact — it is read straight off the
     payoff engine's own curve, measured against the leg premiums${payoff.costsApplied?' with charges already subtracted':''}.
-    The <b>Today</b> and <b>+1 day</b> columns are a <b>second-order estimate</b> of the <b>change in value from now</b>
+    ${rep ? `The <b>Today</b> and <b>+1 day</b> columns are the payoff engine's <b>Black-Scholes re-price</b> of every leg
+    (scenarios[]), shown as the <b>change in value from now</b> (re-priced P&amp;L − today's model P&amp;L), before charges.
+    A model, not a quote: it ignores the volatility smile and the path taken, and a leg without its own IV is priced at 12%.`
+    : `The <b>Today</b> and <b>+1 day</b> columns are a <b>second-order estimate</b> of the <b>change in value from now</b>
     (delta·ΔS + ½·gamma·ΔS² + theta·Δt + vega·ΔIV) from the current net Greeks, before charges. They ignore higher-order terms,
-    the volatility smile, and the path taken to get there, and they get less reliable the larger the move.
+    the volatility smile, and the path taken to get there, and they get less reliable the larger the move.`}
     ${anyIvEstimated()?'<br><b class="warn">At least one leg\'s IV is ESTIMATED</b>, so every cell inherits that assumption.':''}`;
 }
 /* IV rise (vol points) that cancels one day of theta. Only for a short-vol, positive-theta book. */

@@ -90,4 +90,13 @@ const ROW = { at: AT, bootId: 'abc123', pid: 100, startedBy: 'start-bot.ps1 afte
   ok(/loadHealth\(\), loadRestart\(\)/.test(page), 'loadRestart is part of the refresh cycle');
 }
 
+// ── T116: the REAL GET /api/boot-reasons after S1's 16:18 restart (2026-10-12) ──
+{
+  const LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'boot-reasons.json'), 'utf8'));
+  const now = Date.parse('2026-10-12T11:43:00Z');
+  ok(R.lineText(LIVE, now) === 'Last restart: 16:17 IST, 12 Oct (55 min ago) · trigger: ' + LIVE.rows[0].startedBy, 'live: newest row → "16:17 IST, 12 Oct (55 min ago)" + startedBy as sent');
+  const h = R.html(LIVE, now);
+  ok(/Last 2 boots of 2/.test(h) && /previous run: not a clean exit/.test(h) && /basis: grandparent WmiPrvSE\.exe/.test(h), 'live: 2 boots listed, lastExitHint.clean false → "not a clean exit", the startedByBasis in the tooltip');
+}
+
 console.log(`\nui-home-restart: ${pass} passed`);

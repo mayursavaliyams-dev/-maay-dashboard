@@ -1,0 +1,21 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/api-spend on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "month": "2026-10",
+ "today": "2026-10-12",
+ "budgetInr": 4500,
+ "todayInr": 0,
+ "todayCalls": 0,
+ "monthInr": 0,
+ "monthCalls": 0,
+ "pct": 0,
+ "forecastInr": 0,
+ "forecastPct": 0,
+ "elapsedDays": 12,
+ "daysInMonth": 31,
+ "level": "ok",
+ "byModel": {},
+ "file": "data/api-spend/2026-10.jsonl",
+ "evidence": "token counts from the provider response × list price from config/api-prices.json (each row says priceVerified) × USDINR of the call day (each row says rateSource / estimated)",
+ "notes": []
+}

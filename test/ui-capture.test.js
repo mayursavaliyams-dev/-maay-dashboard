@@ -61,7 +61,7 @@ const fixture = {
   signSourcesMissing: ['move-watch (rows computed live, not stored)'],
   summary: {
     x2: {
-      all: { n: 102, clusters: { n: 23, EARLY: 4, LATE: 10, MISSED: 9 }, EARLY: 31, LATE: 29, MISSED: 42, recallEarly: 0.3039, medianLeadMin: 3.63, medianLateXAtAlert: 1.52 },
+      all: { n: 102, clusters: { n: 52, EARLY: 30, LATE: 12, MISSED: 10 }, EARLY: 31, LATE: 29, MISSED: 42, recallEarly: 0.3039, medianLeadMin: 3.63, medianLateXAtAlert: 1.52 },
       INDEX: { n: 30, EARLY: 30, LATE: 0, MISSED: 0, recallEarly: 1, medianLeadMin: 3.63 },
       STOCK: { n: 29, EARLY: 1, LATE: 10, MISSED: 18, recallEarly: 0.0345, medianLeadMin: 16.72 },
     },
@@ -84,7 +84,7 @@ ok(/2X all · 31 \/ 102 early/.test(tile('2X all')) && /<b>30\.4%<\/b>/.test(til
 ok(/random alerts 8\.4% \(p95 12\.8%\)/.test(tile('2X all')), 'random baseline from random2x (8.4%, p95 12.8%) beside the recall');
 ok(/30 \/ 30/.test(tile('2X INDEX')) && /<b>100\.0%<\/b>/.test(tile('2X INDEX')), 'n = 30 is enough: INDEX 30 / 30 → 100.0%');
 const head = T.capHeadHtml(fixture);
-ok(/window 2026-10-09 09:21–15:29 IST/.test(head) && /n 102 2X moves/.test(head) && /23 independent groups/.test(head), 'head: window (day + 09:21–15:29 from the definition), n and the independent-group count');
+ok(/window 2026-10-09 09:21–15:29 IST/.test(head) && /n 102 2X moves/.test(head) && /52 independent groups/.test(head), 'head: window (day + 09:21–15:29 from the definition), n and the independent-group count');
 ok(/early 31 · late 29 · missed 42/.test(head) && /0 broker calls/.test(head), 'head: early / late / missed counts as sent');
 
 // n < 30
@@ -140,5 +140,16 @@ function mock(status, body) { SB.fetch = (u) => { mock.last = u; return Promise.
   win.agCatch = () => {}; SB.agCatch = (t) => seen.push(t);
   T.CAP.at = 0; await vm.runInContext('loadCapture(true)', SB);
   ok(/capture stats unavailable/.test(els.capHead.innerHTML) && /not reachable: down/.test(els.capHead.innerHTML) && seen.includes('alerts.capture'), 'network failure → unavailable, agCatch called');
+
+  // ── T116: the REAL census (GET /api/alerts-engine/capture, 2026-10-12 after S1's 16:18 restart, trimmed) ──
+  const LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'alerts-capture.json'), 'utf8'));
+  const lt = T.capTiles(LIVE), ltile = (label) => { const i = lt.indexOf('<span>' + label); return lt.slice(i, lt.indexOf('</div>', i)); };
+  ok(LIVE.summary.x2.INDEX.n === 60 && LIVE.summary.x2.INDEX.clusters.n === 4, 'live shape: INDEX 60 2X moves but only 4 independent groups (clusters per segment)');
+  ok(/34 \/ 60 early · 4 groups/.test(ltile('2X INDEX')) && /n&lt;30/.test(ltile('2X INDEX')) && !/56\.7%/.test(ltile('2X INDEX')), 'live: INDEX keeps 34 / 60 but the rate is "— n<30" (4 groups), never 56.7%');
+  ok(/41 \/ 149 early · 31 groups/.test(ltile('2X all')) && /<b>27\.5%<\/b>/.test(ltile('2X all')) && /random alerts 15\.0% \(p95 18\.8%\)/.test(ltile('2X all')), 'live: 2X all has 31 groups (≥ 30) → 27.5% vs random 15.0% (p95 18.8%)');
+  ok(/n 41, 5 groups/.test(lt) && /cap-lead[^]*n&lt;30/.test(lt) && !/14\.3 min/.test(lt), 'live: lead median rests on 5 independent early groups → "— n<30"; the p25/p75 spread (14.3–14.3) is not shown either');
+  const lh = T.capHeadHtml(LIVE);
+  ok(/31 independent groups \(early 5, late 14, missed 12\)/.test(lh) && /late alerts came at median [^]*n&lt;30/.test(lh) && !/1\.33X/.test(lh), 'live head: groups as sent; the late-alert median (14 late groups) is "— n<30"');
+  ok((T.capRows(LIVE, 'MISSED').match(/<tr class="cap-row"/g) || []).length === 2 && /alert volBurst 14:51 at 1\.33X, 11\.5 min before 2X/.test(T.capRows(LIVE, 'LATE')), 'live moves: MISSED rows drawn; a LATE row shows the real late alert (volBurst 14:51, 1.33X, 11.5 min)');
   console.log('\n' + pass + ' passed');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -147,4 +147,18 @@ console.log('ui-reversal-stats (T69: n<30 rule, verdict shown, no good colour wi
   ok(!/try\s*\{/.test(src), 'reversal-stats.js is pure (no try/catch to hide failures)');
 }
 
+// ── T116: the REAL GET /api/iv-oi-ema/reversal/stats after S1's 16:18 restart: paper.trades[] exists but is empty ──
+{
+  const LIVE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', 'iv-oi-ema-reversal-stats.json'), 'utf8')).stats;
+  ok(Array.isArray(LIVE.paper.trades) && LIVE.paper.trades.length === 0 && LIVE.paper.summary.n === 0, 'live shape: paper.trades is an array (S1 T70), empty on 2026-10-12');
+  const eq = V.equityHtml(LIVE, 'SPEC', 'ATM');
+  ok(/data-eq="empty"/.test(eq) && !/data-eq="nolist"/.test(eq) && !/<svg/.test(eq), 'live: empty list → "No resolved paper trade for ATM yet", no curve, no "list requested" text');
+  const withT = Object.assign({}, LIVE, { paper: Object.assign({}, LIVE.paper, { trades: [
+    { id: 'a', day: '2026-10-13', opt: { ATM: { outcome: 'SUCCESS', R: 1.2 }, OTM1: null } },
+    { id: 'b', day: '2026-10-13', opt: { ATM: { outcome: null, R: null }, OTM1: null } },
+    { id: 'c', day: '2026-10-14', opt: { ATM: { outcome: 'FAIL', R: -1 }, OTM1: null } }] }) });
+  ok(V.equityPoints(withT.paper.trades, 'ATM').join() === '0,1.2,0.19999999999999996' && /2 trade\(s\)/.test(V.equityHtml(withT, 'SPEC', 'ATM')), 'the backend trade shape {opt:{ATM:{outcome,R}}} draws a curve; an unresolved leg (outcome null) is skipped');
+  ok(!/var\(--green\)/.test(V.equityHtml(withT, 'SPEC', 'ATM')) && V.gatePass(LIVE, 'SPEC') === false, 'live verdict NO EDGE → the curve is never green');
+}
+
 console.log(`\n${pass} checks passed`);

@@ -89,6 +89,26 @@ ok(/\[INDEX\]/.test(row) && /at=1791776800/.test(row), 'summary row: tag + the a
 ok((row.match(/<span class="dim">—<\/span>/g) || []).length >= 6 && !/<b>/.test(row.replace(/<b>[^<]*<\/b>/g, '')) && /1\.5X &lt;b&gt;/.test(row), 'summary row: every null "—" (price, prob, max at, time to 2X, SL, close), title escaped');
 ok(/— not a contract alert/.test(T.sumRowHtml({ hm: '08:00', priority: 'P2', tag: 'STOCK', title: 't', name: 'n', outcome: { known: false, why: 'not a contract alert' } }, null)), 'unknown outcome: "—" + the backend reason');
 
+// ── T116: the REAL payloads after S1's 16:18 restart (trimmed samples, test/fixtures/ui-live-2026-10-12/) ──
+{
+  const FX = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', f), 'utf8'));
+  const LS = FX('alerts-settings.json'), LSUM = FX('alerts-summary.json');
+  const LM = T.s8Model(LS, []);
+  const r8 = LM.rows.find((r) => r.n === 8), r6 = LM.rows.find((r) => r.n === 6), r4 = LM.rows.find((r) => r.n === 4), r19 = LM.rows.find((r) => r.n === 19);
+  ok(r8.rules.map((x) => x.id).join() === 'reversalTopBottom' && r6.rules[0].id === 'squeezeReversal' && r19.rules[0].id === 'revAgainstOpen', 'live spec8: §8 #6/#8/#19 map to the backend rules (rules[].spec8 wins over the page map)');
+  ok(r4.rules.map((x) => x.id).sort().join() === 'oiWallSqueeze,writersCovering' && r4.state === 'partial', 'live spec8: #4 has two PARTIAL rules → "partial"');
+  const LH = T.s8Html(LM);
+  const tr8 = LH.slice(LH.indexOf('data-s8="8"'), LH.indexOf('</tr>', LH.indexOf('data-s8="8"')));
+  ok(/INFO ONLY/.test(tr8) && /title="index only/.test(tr8), 'live: an infoOnly rule says INFO ONLY; the PARTIAL tooltip carries the backend `partial` reason');
+  ok(!/INFO ONLY/.test(LH.slice(LH.indexOf('data-s8="1"'), LH.indexOf('</tr>', LH.indexOf('data-s8="1"')))), 'live: a rule with infoOnly:false gets no INFO ONLY badge');
+  ok(LM.extra.some((x) => x.id === 'newsDiagramScore'), 'live: spec8:null rules are listed under "Engine types beyond §8", not dropped');
+  const io = LSUM.rows.find((x) => x.infoOnly === true), kn = LSUM.rows.find((x) => x.outcome && x.outcome.known);
+  ok(/INFO ONLY/.test(T.sumRowHtml(io, null)) && !/INFO ONLY/.test(T.sumRowHtml(kn, null)), 'live summary: a row with infoOnly:true is badged INFO ONLY (854 of 1,929 rows on 2026-10-12); others are not');
+  const kr = T.sumRowHtml(kn, null);
+  ok(/at=1791776760/.test(kr) && /0\.67X/.test(kr) && /yes \(before 2X\)/.test(kr) && /\[INDEX\]/.test(kr), 'live summary: the row\'s own chart (exact candle), close 0.67X, −30% hit before 2X, [INDEX] tag');
+  ok(/P1\/P2 alerts 1929 · with a recorded outcome 1188 · reached 2X after the alert 53 · touched −30% 117/.test(T.sumHeadHtml(LSUM, LSUM.day, LSUM.day, '17:05', '15:45')) && /final — saved/.test(T.sumHeadHtml(LSUM, LSUM.day, LSUM.day, '17:05', '15:45')), 'live summary head: counts as sent; saved:true → final');
+}
+
 // digest
 const DM = T.digestModel([{ rule: 'digest', at: 100, hm: '09:00', subject: '2 items', text: 'line <1>' }, { rule: 'events', priority: 'P4', at: 50, hm: '08:59', tag: 'STOCK', title: 'Results', subject: 'TCS' }, { rule: 'news', priority: 'P4', at: 200, hm: '10:00', tag: 'STOCK', title: 'News', chart: '/chart-any.html?q=TCS&tf=5&at=9' }, { rule: 'cand2x', priority: 'P1', at: 1 }]);
 ok(DM.digest && DM.p4.length === 2, 'digest model: the 09:00 digest row + P4 alerts only');

@@ -1,0 +1,13 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/alerts-engine/capture/days on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "days": [
+  "2026-10-06",
+  "2026-10-07",
+  "2026-10-08",
+  "2026-10-09",
+  "2026-10-12"
+ ],
+ "latest": "2026-10-12",
+ "_daysTrimmedFrom": 61
+}

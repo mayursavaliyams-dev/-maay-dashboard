@@ -1,0 +1,1598 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/iv-oi-ema/reversal/stats on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "stats": {
+  "ok": true,
+  "generatedAt": "2026-10-09T13:30:29.572Z",
+  "backtest": {
+   "verdict": {
+    "pass": false,
+    "n": 413,
+    "pf": 0.576,
+    "pfAdj": 0.427,
+    "text": "PF after costs 0.576 < 1.3 → no live alerts for this family (spec Phase 4)"
+   },
+   "families": {
+    "SPEC": {
+     "all": 723,
+     "overlapDropped": 3,
+     "oos": {
+      "n": 426,
+      "days": 122,
+      "stock": {
+       "k": 132,
+       "n": 426,
+       "pct": 30.99,
+       "lo": 26.78,
+       "hi": 35.53,
+       "enough": true,
+       "text": "31% (n=426, 27–36%)",
+       "avgR": -0.013,
+       "pf": 0.979,
+       "pfNote": null,
+       "avgMfe": 1.26,
+       "avgMae": 1.536,
+       "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+      },
+      "ATM": {
+       "k": 21,
+       "n": 413,
+       "pct": 5.08,
+       "lo": 3.35,
+       "hi": 7.65,
+       "enough": true,
+       "text": "5% (n=413, 3–8%)",
+       "avgR": -0.115,
+       "pf": 0.576,
+       "pfNote": null,
+       "totalR": -47.663,
+       "maxDdR": 51.085,
+       "adj": {
+        "avgR": -0.182,
+        "pf": 0.427,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.249,
+        "pf": 0.322,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.073,
+       "capitalTooLow": 90
+      },
+      "OTM1": {
+       "k": 26,
+       "n": 413,
+       "pct": 6.3,
+       "lo": 4.33,
+       "hi": 9.06,
+       "enough": true,
+       "text": "6% (n=413, 4–9%)",
+       "avgR": -0.158,
+       "pf": 0.516,
+       "pfNote": null,
+       "totalR": -65.412,
+       "maxDdR": 69.249,
+       "adj": {
+        "avgR": -0.225,
+        "pf": 0.396,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.292,
+        "pf": 0.308,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.077,
+       "capitalTooLow": 40
+      }
+     },
+     "line": "Stock 31% (n=426, 27–36%) | Option 5% (n=413, 3–8%)",
+     "verdict": {
+      "pass": false,
+      "n": 413,
+      "pf": 0.576,
+      "pfAdj": 0.427,
+      "text": "PF after costs 0.576 < 1.3 → no live alerts for this family (spec Phase 4)"
+     },
+     "perFold": [
+      {
+       "fold": 1,
+       "test": "2026-04-08→2026-06-08",
+       "n": 123,
+       "days": 38,
+       "stock": {
+        "k": 36,
+        "n": 123,
+        "pct": 29.27,
+        "lo": 21.95,
+        "hi": 37.84,
+        "enough": true,
+        "text": "29% (n=123, 22–38%)",
+        "avgR": -0.057,
+        "pf": 0.914,
+        "pfNote": null,
+        "avgMfe": 1.249,
+        "avgMae": 1.49,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 5,
+        "n": 116,
+        "pct": 4.31,
+        "lo": 1.85,
+        "hi": 9.69,
+        "enough": true,
+        "text": "4% (n=116, 2–10%)",
+        "avgR": -0.09,
+        "pf": 0.652,
+        "pfNote": null,
+        "totalR": -10.406,
+        "maxDdR": 13.828,
+        "adj": {
+         "avgR": -0.157,
+         "pf": 0.483,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.223,
+         "pf": 0.364,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.081,
+        "capitalTooLow": 30
+       },
+       "OTM1": {
+        "k": 7,
+        "n": 116,
+        "pct": 6.03,
+        "lo": 2.95,
+        "hi": 11.93,
+        "enough": true,
+        "text": "6% (n=116, 3–12%)",
+        "avgR": -0.105,
+        "pf": 0.634,
+        "pfNote": null,
+        "totalR": -12.172,
+        "maxDdR": 16.009,
+        "adj": {
+         "avgR": -0.172,
+         "pf": 0.483,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.238,
+         "pf": 0.374,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.085,
+        "capitalTooLow": 18
+       }
+      },
+      {
+       "fold": 2,
+       "test": "2026-06-08→2026-08-08",
+       "n": 168,
+       "days": 43,
+       "stock": {
+        "k": 54,
+        "n": 168,
+        "pct": 32.14,
+        "lo": 25.55,
+        "hi": 39.54,
+        "enough": true,
+        "text": "32% (n=168, 26–40%)",
+        "avgR": -0.001,
+        "pf": 0.999,
+        "pfNote": null,
+        "avgMfe": 1.283,
+        "avgMae": 1.642,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 8,
+        "n": 168,
+        "pct": 4.76,
+        "lo": 2.43,
+        "hi": 9.11,
+        "enough": true,
+        "text": "5% (n=168, 2–9%)",
+        "avgR": -0.123,
+        "pf": 0.551,
+        "pfNote": null,
+        "totalR": -20.684,
+        "maxDdR": 20.684,
+        "adj": {
+         "avgR": -0.19,
+         "pf": 0.405,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.256,
+         "pf": 0.302,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.069,
+        "capitalTooLow": 43
+       },
+       "OTM1": {
+        "k": 11,
+        "n": 168,
+        "pct": 6.55,
+        "lo": 3.7,
+        "hi": 11.34,
+        "enough": true,
+        "text": "7% (n=168, 4–11%)",
+        "avgR": -0.157,
+        "pf": 0.517,
+        "pfNote": null,
+        "totalR": -26.453,
+        "maxDdR": 27.661,
+        "adj": {
+         "avgR": -0.224,
+         "pf": 0.395,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.291,
+         "pf": 0.306,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.071,
+        "capitalTooLow": 18
+       }
+      },
+      {
+       "fold": 3,
+       "test": "2026-08-08→2026-10-09",
+       "n": 135,
+       "days": 41,
+       "stock": {
+        "k": 42,
+        "n": 135,
+        "pct": 31.11,
+        "lo": 23.92,
+        "hi": 39.35,
+        "enough": true,
+        "text": "31% (n=135, 24–39%)",
+        "avgR": 0.011,
+        "pf": 1.016,
+        "pfNote": null,
+        "avgMfe": 1.241,
+        "avgMae": 1.445,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 8,
+        "n": 129,
+        "pct": 6.2,
+        "lo": 3.18,
+        "hi": 11.76,
+        "enough": true,
+        "text": "6% (n=129, 3–12%)",
+        "avgR": -0.128,
+        "pf": 0.547,
+        "pfNote": null,
+        "totalR": -16.573,
+        "maxDdR": 17.271,
+        "adj": {
+         "avgR": -0.195,
+         "pf": 0.409,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.262,
+         "pf": 0.31,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.068,
+        "capitalTooLow": 17
+       },
+       "OTM1": {
+        "k": 8,
+        "n": 129,
+        "pct": 6.2,
+        "lo": 3.18,
+        "hi": 11.76,
+        "enough": true,
+        "text": "6% (n=129, 3–12%)",
+        "avgR": -0.208,
+        "pf": 0.43,
+        "pfNote": null,
+        "totalR": -26.787,
+        "maxDdR": 27.326,
+        "adj": {
+         "avgR": -0.275,
+         "pf": 0.334,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.341,
+         "pf": 0.261,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.07,
+        "capitalTooLow": 4
+       }
+      }
+     ],
+     "inSampleOnlyN": 294
+    },
+    "AVAIL": {
+     "all": 4811,
+     "overlapDropped": 176,
+     "oos": {
+      "n": 2306,
+      "days": 126,
+      "stock": {
+       "k": 719,
+       "n": 2306,
+       "pct": 31.18,
+       "lo": 29.32,
+       "hi": 33.1,
+       "enough": true,
+       "text": "31% (n=2306, 29–33%)",
+       "avgR": 0.004,
+       "pf": 1.007,
+       "pfNote": null,
+       "avgMfe": 1.405,
+       "avgMae": 1.449,
+       "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+      },
+      "ATM": {
+       "k": 148,
+       "n": 2203,
+       "pct": 6.72,
+       "lo": 5.75,
+       "hi": 7.84,
+       "enough": true,
+       "text": "7% (n=2203, 6–8%)",
+       "avgR": -0.085,
+       "pf": 0.698,
+       "pfNote": null,
+       "totalR": -187.662,
+       "maxDdR": 187.936,
+       "adj": {
+        "avgR": -0.152,
+        "pf": 0.53,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.219,
+        "pf": 0.407,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.089,
+       "capitalTooLow": 516
+      },
+      "OTM1": {
+       "k": 179,
+       "n": 2184,
+       "pct": 8.2,
+       "lo": 7.12,
+       "hi": 9.42,
+       "enough": true,
+       "text": "8% (n=2184, 7–9%)",
+       "avgR": -0.101,
+       "pf": 0.678,
+       "pfNote": null,
+       "totalR": -220.944,
+       "maxDdR": 221.106,
+       "adj": {
+        "avgR": -0.168,
+        "pf": 0.528,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.234,
+        "pf": 0.415,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.097,
+       "capitalTooLow": 267
+      }
+     },
+     "line": "Stock 31% (n=2306, 29–33%) | Option 7% (n=2203, 6–8%)",
+     "verdict": {
+      "pass": false,
+      "n": 2203,
+      "pf": 0.698,
+      "pfAdj": 0.53,
+      "text": "PF after costs 0.698 < 1.3 → no live alerts for this family (spec Phase 4)"
+     },
+     "perFold": [
+      {
+       "fold": 1,
+       "test": "2026-04-08→2026-06-08",
+       "n": 738,
+       "days": 40,
+       "stock": {
+        "k": 231,
+        "n": 738,
+        "pct": 31.3,
+        "lo": 28.06,
+        "hi": 34.74,
+        "enough": true,
+        "text": "31% (n=738, 28–35%)",
+        "avgR": 0.005,
+        "pf": 1.007,
+        "pfNote": null,
+        "avgMfe": 1.436,
+        "avgMae": 1.447,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 43,
+        "n": 704,
+        "pct": 6.11,
+        "lo": 4.57,
+        "hi": 8.13,
+        "enough": true,
+        "text": "6% (n=704, 5–8%)",
+        "avgR": -0.061,
+        "pf": 0.768,
+        "pfNote": null,
+        "totalR": -42.62,
+        "maxDdR": 59.7,
+        "adj": {
+         "avgR": -0.128,
+         "pf": 0.577,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.194,
+         "pf": 0.439,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.09,
+        "capitalTooLow": 215
+       },
+       "OTM1": {
+        "k": 52,
+        "n": 690,
+        "pct": 7.54,
+        "lo": 5.79,
+        "hi": 9.75,
+        "enough": true,
+        "text": "8% (n=690, 6–10%)",
+        "avgR": -0.066,
+        "pf": 0.768,
+        "pfNote": null,
+        "totalR": -45.327,
+        "maxDdR": 61.605,
+        "adj": {
+         "avgR": -0.133,
+         "pf": 0.59,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.199,
+         "pf": 0.457,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.099,
+        "capitalTooLow": 135
+       }
+      },
+      {
+       "fold": 2,
+       "test": "2026-06-08→2026-08-08",
+       "n": 822,
+       "days": 44,
+       "stock": {
+        "k": 261,
+        "n": 822,
+        "pct": 31.75,
+        "lo": 28.66,
+        "hi": 35.01,
+        "enough": true,
+        "text": "32% (n=822, 29–35%)",
+        "avgR": 0.037,
+        "pf": 1.058,
+        "pfNote": null,
+        "avgMfe": 1.35,
+        "avgMae": 1.454,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 55,
+        "n": 801,
+        "pct": 6.87,
+        "lo": 5.31,
+        "hi": 8.83,
+        "enough": true,
+        "text": "7% (n=801, 5–9%)",
+        "avgR": -0.091,
+        "pf": 0.68,
+        "pfNote": null,
+        "totalR": -72.827,
+        "maxDdR": 74.525,
+        "adj": {
+         "avgR": -0.158,
+         "pf": 0.517,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.224,
+         "pf": 0.397,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.089,
+        "capitalTooLow": 182
+       },
+       "OTM1": {
+        "k": 65,
+        "n": 800,
+        "pct": 8.13,
+        "lo": 6.43,
+        "hi": 10.22,
+        "enough": true,
+        "text": "8% (n=800, 6–10%)",
+        "avgR": -0.108,
+        "pf": 0.659,
+        "pfNote": null,
+        "totalR": -86.305,
+        "maxDdR": 87.78,
+        "adj": {
+         "avgR": -0.175,
+         "pf": 0.512,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.241,
+         "pf": 0.402,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.095,
+        "capitalTooLow": 93
+       }
+      },
+      {
+       "fold": 3,
+       "test": "2026-08-08→2026-10-09",
+       "n": 746,
+       "days": 42,
+       "stock": {
+        "k": 227,
+        "n": 746,
+        "pct": 30.43,
+        "lo": 27.23,
+        "hi": 33.82,
+        "enough": true,
+        "text": "30% (n=746, 27–34%)",
+        "avgR": -0.032,
+        "pf": 0.952,
+        "pfNote": null,
+        "avgMfe": 1.434,
+        "avgMae": 1.446,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 50,
+        "n": 698,
+        "pct": 7.16,
+        "lo": 5.48,
+        "hi": 9.32,
+        "enough": true,
+        "text": "7% (n=698, 5–9%)",
+        "avgR": -0.103,
+        "pf": 0.656,
+        "pfNote": null,
+        "totalR": -72.215,
+        "maxDdR": 73.04,
+        "adj": {
+         "avgR": -0.17,
+         "pf": 0.504,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.237,
+         "pf": 0.39,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.09,
+        "capitalTooLow": 119
+       },
+       "OTM1": {
+        "k": 62,
+        "n": 694,
+        "pct": 8.93,
+        "lo": 7.03,
+        "hi": 11.29,
+        "enough": true,
+        "text": "9% (n=694, 7–11%)",
+        "avgR": -0.129,
+        "pf": 0.625,
+        "pfNote": null,
+        "totalR": -89.312,
+        "maxDdR": 90.086,
+        "adj": {
+         "avgR": -0.196,
+         "pf": 0.494,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.262,
+         "pf": 0.393,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.098,
+        "capitalTooLow": 39
+       }
+      }
+     ],
+     "inSampleOnlyN": 2329
+    },
+    "CONFIRMED": {
+     "all": 15492,
+     "overlapDropped": 1848,
+     "oos": {
+      "n": 6743,
+      "days": 126,
+      "stock": {
+       "k": 2055,
+       "n": 6743,
+       "pct": 30.48,
+       "lo": 29.39,
+       "hi": 31.59,
+       "enough": true,
+       "text": "30% (n=6743, 29–32%)",
+       "avgR": -0.008,
+       "pf": 0.987,
+       "pfNote": null,
+       "avgMfe": 1.36,
+       "avgMae": 1.363,
+       "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+      },
+      "ATM": {
+       "k": 548,
+       "n": 6449,
+       "pct": 8.5,
+       "lo": 7.84,
+       "hi": 9.2,
+       "enough": true,
+       "text": "8% (n=6449, 8–9%)",
+       "avgR": -0.073,
+       "pf": 0.754,
+       "pfNote": null,
+       "totalR": -471.015,
+       "maxDdR": 473.138,
+       "adj": {
+        "avgR": -0.14,
+        "pf": 0.586,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.206,
+        "pf": 0.459,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.103,
+       "capitalTooLow": 1523
+      },
+      "OTM1": {
+       "k": 661,
+       "n": 6410,
+       "pct": 10.31,
+       "lo": 9.59,
+       "hi": 11.08,
+       "enough": true,
+       "text": "10% (n=6410, 10–11%)",
+       "avgR": -0.095,
+       "pf": 0.716,
+       "pfNote": null,
+       "totalR": -611.499,
+       "maxDdR": 614.113,
+       "adj": {
+        "avgR": -0.162,
+        "pf": 0.569,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.229,
+        "pf": 0.456,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.111,
+       "capitalTooLow": 807
+      }
+     },
+     "line": "Stock 30% (n=6743, 29–32%) | Option 8% (n=6449, 8–9%)",
+     "verdict": {
+      "pass": false,
+      "n": 6449,
+      "pf": 0.754,
+      "pfAdj": 0.586,
+      "text": "PF after costs 0.754 < 1.3 → no live alerts for this family (spec Phase 4)"
+     },
+     "perFold": [
+      {
+       "fold": 1,
+       "test": "2026-04-08→2026-06-08",
+       "n": 2188,
+       "days": 40,
+       "stock": {
+        "k": 674,
+        "n": 2188,
+        "pct": 30.8,
+        "lo": 28.9,
+        "hi": 32.77,
+        "enough": true,
+        "text": "31% (n=2188, 29–33%)",
+        "avgR": -0.003,
+        "pf": 0.996,
+        "pfNote": null,
+        "avgMfe": 1.37,
+        "avgMae": 1.36,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 169,
+        "n": 2071,
+        "pct": 8.16,
+        "lo": 7.06,
+        "hi": 9.42,
+        "enough": true,
+        "text": "8% (n=2071, 7–9%)",
+        "avgR": -0.055,
+        "pf": 0.807,
+        "pfNote": null,
+        "totalR": -113.299,
+        "maxDdR": 129.636,
+        "adj": {
+         "avgR": -0.122,
+         "pf": 0.623,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.188,
+         "pf": 0.487,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.101,
+        "capitalTooLow": 621
+       },
+       "OTM1": {
+        "k": 200,
+        "n": 2046,
+        "pct": 9.78,
+        "lo": 8.56,
+        "hi": 11.14,
+        "enough": true,
+        "text": "10% (n=2046, 9–11%)",
+        "avgR": -0.066,
+        "pf": 0.787,
+        "pfNote": null,
+        "totalR": -135.023,
+        "maxDdR": 149.272,
+        "adj": {
+         "avgR": -0.133,
+         "pf": 0.62,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.199,
+         "pf": 0.493,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.109,
+        "capitalTooLow": 379
+       }
+      },
+      {
+       "fold": 2,
+       "test": "2026-06-08→2026-08-08",
+       "n": 2358,
+       "days": 44,
+       "stock": {
+        "k": 732,
+        "n": 2358,
+        "pct": 31.04,
+        "lo": 29.21,
+        "hi": 32.94,
+        "enough": true,
+        "text": "31% (n=2358, 29–33%)",
+        "avgR": 0.014,
+        "pf": 1.022,
+        "pfNote": null,
+        "avgMfe": 1.34,
+        "avgMae": 1.338,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 209,
+        "n": 2283,
+        "pct": 9.15,
+        "lo": 8.04,
+        "hi": 10.41,
+        "enough": true,
+        "text": "9% (n=2283, 8–10%)",
+        "avgR": -0.05,
+        "pf": 0.822,
+        "pfNote": null,
+        "totalR": -115.127,
+        "maxDdR": 124.043,
+        "adj": {
+         "avgR": -0.117,
+         "pf": 0.637,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.184,
+         "pf": 0.499,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.106,
+        "capitalTooLow": 512
+       },
+       "OTM1": {
+        "k": 248,
+        "n": 2280,
+        "pct": 10.88,
+        "lo": 9.66,
+        "hi": 12.22,
+        "enough": true,
+        "text": "11% (n=2280, 10–12%)",
+        "avgR": -0.073,
+        "pf": 0.773,
+        "pfNote": null,
+        "totalR": -166.191,
+        "maxDdR": 175.081,
+        "adj": {
+         "avgR": -0.14,
+         "pf": 0.613,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.206,
+         "pf": 0.49,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.113,
+        "capitalTooLow": 276
+       }
+      },
+      {
+       "fold": 3,
+       "test": "2026-08-08→2026-10-09",
+       "n": 2197,
+       "days": 42,
+       "stock": {
+        "k": 649,
+        "n": 2197,
+        "pct": 29.54,
+        "lo": 27.67,
+        "hi": 31.48,
+        "enough": true,
+        "text": "30% (n=2197, 28–31%)",
+        "avgR": -0.038,
+        "pf": 0.942,
+        "pfNote": null,
+        "avgMfe": 1.37,
+        "avgMae": 1.393,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 170,
+        "n": 2095,
+        "pct": 8.11,
+        "lo": 7.02,
+        "hi": 9.36,
+        "enough": true,
+        "text": "8% (n=2095, 7–9%)",
+        "avgR": -0.116,
+        "pf": 0.645,
+        "pfNote": null,
+        "totalR": -242.589,
+        "maxDdR": 242.696,
+        "adj": {
+         "avgR": -0.183,
+         "pf": 0.504,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.249,
+         "pf": 0.396,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.101,
+        "capitalTooLow": 390
+       },
+       "OTM1": {
+        "k": 213,
+        "n": 2084,
+        "pct": 10.22,
+        "lo": 8.99,
+        "hi": 11.6,
+        "enough": true,
+        "text": "10% (n=2084, 9–12%)",
+        "avgR": -0.149,
+        "pf": 0.606,
+        "pfNote": null,
+        "totalR": -310.285,
+        "maxDdR": 310.387,
+        "adj": {
+         "avgR": -0.216,
+         "pf": 0.486,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.282,
+         "pf": 0.393,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.11,
+        "capitalTooLow": 152
+       }
+      }
+     ],
+     "inSampleOnlyN": 6901
+    },
+    "TRAINSEL": {
+     "selection": [
+      {
+       "fold": 1,
+       "train": "2025-10-08→2026-04-08",
+       "chosen": [
+        {
+         "combo": "2+4+8+9+10",
+         "trainN": 40,
+         "trainPf": 1.517
+        }
+       ]
+      },
+      {
+       "fold": 2,
+       "train": "2025-12-08→2026-06-08",
+       "chosen": [
+        {
+         "combo": "1+2+4+9+10",
+         "trainN": 81,
+         "trainPf": 1.301
+        },
+        {
+         "combo": "2+3+8+9+10",
+         "trainN": 45,
+         "trainPf": 1.688
+        },
+        {
+         "combo": "1+3+4+8+9+10",
+         "trainN": 33,
+         "trainPf": 1.309
+        }
+       ]
+      },
+      {
+       "fold": 3,
+       "train": "2026-02-08→2026-08-08",
+       "chosen": [
+        {
+         "combo": "1+3+8+9+10",
+         "trainN": 42,
+         "trainPf": 1.305
+        },
+        {
+         "combo": "2+4+8+9+10",
+         "trainN": 31,
+         "trainPf": 1.385
+        }
+       ]
+      }
+     ],
+     "oos": {
+      "n": 110,
+      "days": 59,
+      "stock": {
+       "k": 27,
+       "n": 110,
+       "pct": 24.55,
+       "lo": 17.45,
+       "hi": 33.36,
+       "enough": true,
+       "text": "25% (n=110, 17–33%)",
+       "avgR": -0.109,
+       "pf": 0.834,
+       "pfNote": null,
+       "avgMfe": 1.078,
+       "avgMae": 1.278,
+       "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+      },
+      "ATM": {
+       "k": 5,
+       "n": 102,
+       "pct": 4.9,
+       "lo": 2.11,
+       "hi": 10.97,
+       "enough": true,
+       "text": "5% (n=102, 2–11%)",
+       "avgR": -0.155,
+       "pf": 0.51,
+       "pfNote": null,
+       "totalR": -15.835,
+       "maxDdR": 18.606,
+       "adj": {
+        "avgR": -0.222,
+        "pf": 0.386,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.289,
+        "pf": 0.295,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.084,
+       "capitalTooLow": 20
+      },
+      "OTM1": {
+       "k": 6,
+       "n": 102,
+       "pct": 5.88,
+       "lo": 2.72,
+       "hi": 12.24,
+       "enough": true,
+       "text": "6% (n=102, 3–12%)",
+       "avgR": -0.166,
+       "pf": 0.519,
+       "pfNote": null,
+       "totalR": -16.953,
+       "maxDdR": 19.703,
+       "adj": {
+        "avgR": -0.233,
+        "pf": 0.403,
+        "pfNote": null,
+        "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+       },
+       "stress": {
+        "avgR": -0.3,
+        "pf": 0.316,
+        "pfNote": null,
+        "note": "extra 4% of premium per round trip (docs/201 base cost)"
+       },
+       "medianMaxMult": 1.09,
+       "capitalTooLow": 10
+      }
+     },
+     "line": "Stock 25% (n=110, 17–33%) | Option 5% (n=102, 2–11%)",
+     "verdict": {
+      "pass": false,
+      "n": 102,
+      "pf": 0.51,
+      "pfAdj": 0.386,
+      "text": "PF after costs 0.51 < 1.3 → no live alerts for this family (spec Phase 4)"
+     },
+     "perFold": []
+    }
+   },
+   "folds": [
+    {
+     "k": 1,
+     "trainFrom": "2025-10-08",
+     "trainTo": "2026-04-08",
+     "testFrom": "2026-04-08",
+     "testTo": "2026-06-08",
+     "partial": false
+    },
+    {
+     "k": 2,
+     "trainFrom": "2025-12-08",
+     "trainTo": "2026-06-08",
+     "testFrom": "2026-06-08",
+     "testTo": "2026-08-08",
+     "partial": false
+    },
+    {
+     "k": 3,
+     "trainFrom": "2026-02-08",
+     "trainTo": "2026-08-08",
+     "testFrom": "2026-08-08",
+     "testTo": "2026-10-09",
+     "partial": false
+    }
+   ],
+   "data": {
+    "stocks": 100,
+    "indices": [
+     "NIFTY",
+     "BANKNIFTY",
+     "SENSEX"
+    ],
+    "stockFrom": "2025-10-07",
+    "stockTo": "2026-10-08",
+    "window": [
+     "2025-10-08",
+     "2026-10-08"
+    ],
+    "indexTo": "2026-10-09",
+    "symbolsNoData": [],
+    "notes": [
+     "Index 1-minute files have no volume: VWAP, VWAP bands and the volume climax are \"—\" for indices.",
+     "NIFTY 1-minute ends 2026-10-09: the market filter (signal 10) is \"—\" after it.",
+     "Signals 6 (OI wall) and 7 (mismatch) need OI recordings that exist only for live days: \"—\" in the 12-month backtest.",
+     "Option prices: Black-Scholes with the previous evening ATM IV (bhav), entry next candle open + slippage ticks (no recorded ask)."
+    ]
+   },
+   "conflicts": [
+    "Spec says raw 0–14 but its points add up to 13: with /14 the highest shown score is 9 (owner decision).",
+    "Signals 6/7 (and 10 after 2026-06-19) are \"—\" in the backtest; on the /14 scale a stock must hit almost everything else to reach 7. The AVAIL family shows the same rule normalised by available points."
+   ],
+   "realPrices": {
+    "days": [
+     {
+      "day": "2026-10-05",
+      "stocks": 213,
+      "withBars": 213,
+      "confirmed": 80,
+      "compared": 65,
+      "noStrike": 2,
+      "noPrint": 12,
+      "sig6": {
+       "true": 0,
+       "false": 79,
+       "null": 1
+      },
+      "sig7": {
+       "true": 0,
+       "false": 0,
+       "null": 80
+      },
+      "mismatchLog": false
+     },
+     {
+      "day": "2026-10-06",
+      "stocks": 213,
+      "withBars": 213,
+      "confirmed": 86,
+      "compared": 65,
+      "noStrike": 7,
+      "noPrint": 12,
+      "sig6": {
+       "true": 1,
+       "false": 80,
+       "null": 5
+      },
+      "sig7": {
+       "true": 0,
+       "false": 0,
+       "null": 86
+      },
+      "mismatchLog": false
+     },
+     {
+      "day": "2026-10-08",
+      "stocks": 213,
+      "withBars": 213,
+      "confirmed": 93,
+      "compared": 57,
+      "noStrike": 19,
+      "noPrint": 12,
+      "sig6": {
+       "true": 0,
+       "false": 74,
+       "null": 19
+      },
+      "sig7": {
+       "true": 0,
+       "false": 0,
+       "null": 93
+      },
+      "mismatchLog": false
+     },
+     {
+      "day": "2026-10-09",
+      "stocks": 213,
+      "withBars": 213,
+      "confirmed": 44,
+      "compared": 0,
+      "noStrike": 0,
+      "noPrint": 0,
+      "sig6": {
+       "true": 0,
+       "false": 36,
+       "null": 8
+      },
+      "sig7": {
+       "true": 0,
+       "false": 0,
+       "null": 44
+      },
+      "mismatchLog": false
+     }
+    ],
+    "note": "Real = the recorded per-minute LTP of the same contract (first print at/after the entry minute + the same slippage ticks); model = Black-Scholes with the previous evening ATM IV. Every confirmed, un-blocked candidate is compared (any score), because the recorded days are few.",
+    "summary": {
+     "n": 187,
+     "sameOutcome": 181,
+     "modelSuccess": 9,
+     "realSuccess": 8,
+     "meanModelMinusRealPp": -0.95,
+     "meanRealR": -0.122,
+     "meanModelEntryVsRealPct": -0.23,
+     "effectiveSample": "3 day(s) — trades on one day are not independent"
+    },
+    "rowsOmitted": 187
+   },
+   "breakdowns": {
+    "SPEC": {
+     "combination": [
+      {
+       "key": "1+2+3+4+8+9+10",
+       "n": 361,
+       "days": 117,
+       "stock": {
+        "k": 115,
+        "n": 361,
+        "pct": 31.86,
+        "lo": 27.26,
+        "hi": 36.83,
+        "enough": true,
+        "text": "32% (n=361, 27–37%)",
+        "avgR": 0.017,
+        "pf": 1.026,
+        "pfNote": null,
+        "avgMfe": 1.271,
+        "avgMae": 1.478,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 17,
+        "n": 351,
+        "pct": 4.84,
+        "lo": 3.05,
+        "hi": 7.62,
+        "enough": true,
+        "text": "5% (n=351, 3–8%)",
+        "avgR": -0.116,
+        "pf": 0.574,
+        "pfNote": null,
+        "totalR": -40.661,
+        "maxDdR": 43.665,
+        "adj": {
+         "avgR": -0.183,
+         "pf": 0.424,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.249,
+         "pf": 0.318,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.075,
+        "capitalTooLow": 81
+       },
+       "OTM1": {
+        "k": 20,
+        "n": 351,
+        "pct": 5.7,
+        "lo": 3.72,
+        "hi": 8.64,
+        "enough": true,
+        "text": "6% (n=351, 4–9%)",
+        "avgR": -0.16,
+        "pf": 0.506,
+        "pfNote": null,
+        "totalR": -56.169,
+        "maxDdR": 59.559,
+        "adj": {
+         "avgR": -0.227,
+         "pf": 0.386,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.293,
+         "pf": 0.299,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.081,
+        "capitalTooLow": 37
+       }
+      },
+      {
+       "key": "1+2+3+5+8+9+10",
+       "n": 21,
+       "days": 17,
+       "stock": {
+        "k": 5,
+        "n": 21,
+        "pct": null,
+        "lo": null,
+        "hi": null,
+        "enough": false,
+        "text": "Not enough data (n=21)",
+        "avgR": -0.184,
+        "pf": 0.742,
+        "pfNote": null,
+        "avgMfe": 1.045,
+        "avgMae": 1.747,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 1,
+        "n": 19,
+        "pct": null,
+        "lo": null,
+        "hi": null,
+        "enough": false,
+        "text": "Not enough data (n=19)",
+        "avgR": -0.061,
+        "pf": 0.713,
+        "pfNote": null,
+        "totalR": -1.165,
+        "maxDdR": 2.051,
+        "adj": {
+         "avgR": -0.128,
+         "pf": 0.506,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.195,
+         "pf": 0.362,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.06,
+        "capitalTooLow": 3
+       },
+       "OTM1": {
+        "k": 1,
+        "n": 19,
+        "pct": null,
+        "lo": null,
+        "hi": null,
+        "enough": false,
+        "text": "Not enough data (n=19)",
+        "avgR": -0.121,
+        "pf": 0.564,
+        "pfNote": null,
+        "totalR": -2.29,
+        "maxDdR": 3.073,
+        "adj": {
+         "avgR": -0.188,
+         "pf": 0.418,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.254,
+         "pf": 0.309,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.065,
+        "capitalTooLow": 1
+       }
+      }
+     ],
+     "timeOfDay": [
+      {
+       "key": "11:00–13:00",
+       "n": 190,
+       "days": 98,
+       "stock": {
+        "k": 61,
+        "n": 190,
+        "pct": 32.11,
+        "lo": 25.88,
+        "hi": 39.04,
+        "enough": true,
+        "text": "32% (n=190, 26–39%)",
+        "avgR": 0.031,
+        "pf": 1.048,
+        "pfNote": null,
+        "avgMfe": 1.212,
+        "avgMae": 1.499,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 12,
+        "n": 182,
+        "pct": 6.59,
+        "lo": 3.81,
+        "hi": 11.17,
+        "enough": true,
+        "text": "7% (n=182, 4–11%)",
+        "avgR": -0.084,
+        "pf": 0.695,
+        "pfNote": null,
+        "totalR": -15.213,
+        "maxDdR": 18.205,
+        "adj": {
+         "avgR": -0.151,
+         "pf": 0.527,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.217,
+         "pf": 0.406,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.081,
+        "capitalTooLow": 42
+       },
+       "OTM1": {
+        "k": 16,
+        "n": 182,
+        "pct": 8.79,
+        "lo": 5.48,
+        "hi": 13.8,
+        "enough": true,
+        "text": "9% (n=182, 5–14%)",
+        "avgR": -0.106,
+        "pf": 0.664,
+        "pfNote": null,
+        "totalR": -19.337,
+        "maxDdR": 22.753,
+        "adj": {
+         "avgR": -0.173,
+         "pf": 0.519,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.24,
+         "pf": 0.411,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.084,
+        "capitalTooLow": 18
+       }
+      },
+      {
+       "key": "13:00–14:30",
+       "n": 151,
+       "days": 77,
+       "stock": {
+        "k": 36,
+        "n": 151,
+        "pct": 23.84,
+        "lo": 17.75,
+        "hi": 31.23,
+        "enough": true,
+        "text": "24% (n=151, 18–31%)",
+        "avgR": -0.239,
+        "pf": 0.672,
+        "pfNote": null,
+        "avgMfe": 1.217,
+        "avgMae": 1.584,
+        "note": "underlying move in R (risk = fail_stock_atr × ATR), before costs — not a tradable P&L"
+       },
+       "ATM": {
+        "k": 1,
+        "n": 148,
+        "pct": 0.68,
+        "lo": 0.12,
+        "hi": 3.73,
+        "enough": true,
+        "text": "1% (n=148, 0–4%)",
+        "avgR": -0.159,
+        "pf": 0.333,
+        "pfNote": null,
+        "totalR": -23.605,
+        "maxDdR": 25.191,
+        "adj": {
+         "avgR": -0.226,
+         "pf": 0.215,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.293,
+         "pf": 0.143,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.044,
+        "capitalTooLow": 25
+       },
+       "OTM1": {
+        "k": 2,
+        "n": 148,
+        "pct": 1.35,
+        "lo": 0.37,
+        "hi": 4.79,
+        "enough": true,
+        "text": "1% (n=148, 0–5%)",
+        "avgR": -0.191,
+        "pf": 0.316,
+        "pfNote": null,
+        "totalR": -28.339,
+        "maxDdR": 30.58,
+        "adj": {
+         "avgR": -0.258,
+         "pf": 0.217,
+         "pfNote": null,
+         "note": "model minus 2.01 pp per trade (docs/201 measured optimism)"
+        },
+        "stress": {
+         "avgR": -0.325,
+         "pf": 0.152,
+         "pfNote": null,
+         "note": "extra 4% of premium per round trip (docs/201 base cost)"
+        },
+        "medianMaxMult": 1.047,
+        "capitalTooLow": 10
+       }
+      }
+     ]
+    }
+   }
+  },
+  "backtestWhy": null,
+  "paper": {
+   "days": 0,
+   "rollingDays": 30,
+   "summary": {
+    "n": 0,
+    "days": 0,
+    "stock": null,
+    "ATM": null,
+    "OTM1": null
+   },
+   "line": "Stock Not enough data (n=0) | Option Not enough data (n=0)",
+   "trades": []
+  },
+  "definitions": {
+   "stock": "STOCK success = spot moves ≥ 1 × ATR in the reversal direction BEFORE 0.5 × ATR against, within 12 5-min bars and before 15:15. MFE / MAE in ATR units.",
+   "option": "OPTION success = ATM (and 1 OTM separately) premium hits +40% BEFORE −30%, before 15:15; entry = next candle (live: ask; backtest: model price + 2 ticks); costs via charges.js. Max multiple recorded.",
+   "score": "Raw 0–14 → shown 1–10 = clamp(round(raw × 10 / 14), 1, 10). Side only if shown ≥ 7 AND confirmation (signal 9).",
+   "nRule": "n < 30 → \"Not enough data (n=…)\"; ranges are Wilson 95%."
+  }
+ }
+}

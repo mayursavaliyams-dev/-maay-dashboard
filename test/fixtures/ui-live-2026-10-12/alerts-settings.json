@@ -1,0 +1,191 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/alerts-engine/settings on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "ruleCount": 40,
+ "_rulesTrimmedFrom": 40,
+ "config": {
+  "quiet": false,
+  "muteLottery": true,
+  "dedupeMin": 15,
+  "schedule": {
+   "digestAt": "09:00",
+   "summaryAt": "15:45"
+  },
+  "rules": {
+   "cand2x": {
+    "on": true,
+    "prob": 0.3,
+    "potential": 2,
+    "minPremium": 1
+   },
+   "oiWallSqueeze": {
+    "on": true,
+    "atrMult": 0.5,
+    "unwindPct": 2,
+    "lookbackMin": 15
+   },
+   "writersCovering": {
+    "on": true,
+    "minContracts": 20
+   },
+   "squeezeReversal": {
+    "on": true,
+    "infoOnly": true,
+    "atrMult": 0.5,
+    "unwindPct": 2,
+    "lookbackMin": 15
+   },
+   "reversalTopBottom": {
+    "on": true,
+    "infoOnly": true,
+    "maxAgeMin": 10
+   },
+   "revAgainstOpen": {
+    "on": true,
+    "minScore": 5,
+    "maxAgeMin": 10
+   },
+   "newsDiagramScore": {
+    "on": true,
+    "minScore": 8,
+    "cooldownMin": 15
+   }
+  }
+ },
+ "rules": [
+  {
+   "id": "cand2x",
+   "n": 1,
+   "p": "P1",
+   "name": "2X candidate",
+   "family": "candidate",
+   "wired": "LIVE",
+   "uses": "measured table (alerts-prob.js) × live premium from the index chain polls and the blast-watch minute record",
+   "note": "fires when measured P(≥2X by close) ≥ prob AND potential ≥ 2, bucket n ≥ minN",
+   "defaults": {
+    "prob": 0.3,
+    "potential": 2,
+    "minPremium": 1
+   },
+   "spec8": 1,
+   "on": true,
+   "infoOnly": false,
+   "sound": "loud"
+  },
+  {
+   "id": "oiWallSqueeze",
+   "n": 4,
+   "p": "P1",
+   "name": "OI wall squeeze",
+   "family": "oiwall",
+   "wired": "PARTIAL",
+   "partial": "index only (NIFTY, BANKNIFTY, SENSEX chains). A stock's 7 recorded strikes are not its whole chain, so its biggest wall is unknown.",
+   "uses": "/api/*/options/analytics (OI per strike, spot) + /api/chart/candles 5m (ATR14)",
+   "note": "spot within atrMult × ATR of the biggest OI wall AND that wall's OI down ≥ unwindPct% in lookbackMin — a rule, not a backtest",
+   "defaults": {
+    "atrMult": 0.5,
+    "unwindPct": 2,
+    "lookbackMin": 15
+   },
+   "spec8": 4,
+   "on": true,
+   "infoOnly": false,
+   "sound": "loud"
+  },
+  {
+   "id": "writersCovering",
+   "n": 26,
+   "p": "P1",
+   "name": "CALL / PUT writers covering near spot (strength ≥ writing.alert_covering_strength, 7)",
+   "family": "covering",
+   "wired": "PARTIAL",
+   "partial": "same inputs as heavy writing; \"near spot\" needs ATR14 of 5-min spot bars built from minute prices (from ~10:30), and that ATR is of minute closes, so it understates a true ATR.",
+   "uses": "writing-flow.js (CSC / PSC rows) + ATR14 of the underlying's 5-min bars",
+   "note": "CE (PE) OI down ≥ writing.oi_change_min_pct with the premium up ≥ writing.premium_change_min_pct, strike within oi.wall_near_atr × ATR of spot. DESCRIPTIVE — a short-covering reading is not a measured squeeze; forward outcome log, \"unmeasured\" until n ≥ 30",
+   "defaults": {
+    "minContracts": 20
+   },
+   "spec8": 4,
+   "on": true,
+   "infoOnly": false,
+   "sound": "loud"
+  },
+  {
+   "id": "newsDiagramScore",
+   "n": 27,
+   "p": "P2",
+   "name": "News update: a new item takes a stock to score ≥ 8",
+   "family": "newsdiag",
+   "wired": "LIVE",
+   "uses": "data/news-report/diagram-events-<day>.jsonl (type \"score\", written by the news diagram builder)",
+   "note": "P1 when the item is a raw NSE filing no newspaper has carried yet; cooldown cooldownMin per stock; deduped by item id. DESCRIPTIVE — context, not a signal (news led 3 of 187 big moves)",
+   "defaults": {
+    "minScore": 8,
+    "cooldownMin": 15
+   },
+   "spec8": null,
+   "on": true,
+   "infoOnly": false,
+   "sound": "normal"
+  },
+  {
+   "id": "squeezeReversal",
+   "n": 38,
+   "p": "P1",
+   "name": "Squeeze reversal at an OI wall (§8 #6)",
+   "family": "sqrev",
+   "wired": "PARTIAL",
+   "startInfoOnly": true,
+   "partial": "index only (NIFTY, BANKNIFTY, SENSEX chain polls): a stock's 7 recorded strikes are not its whole chain, so its biggest wall is unknown.",
+   "uses": "index chain polls (biggest CE / PE OI wall, OI per strike) + /api/chart/candles 5m (closed bars, ATR14)",
+   "note": "TOP: the 5-min bar before the last closed one made the session high within atrMult × ATR of the biggest CE wall while that wall's OI fell ≥ unwindPct% in lookbackMin (writers covering = the squeeze), the last closed bar closed below that bar's low, and the CE wall is still the same strike (the wall held) → PUT. BOTTOM = mirror with the PE wall → CALL. A rule, not a backtest — INFO_ONLY until it beats random with n ≥ 30",
+   "defaults": {
+    "atrMult": 0.5,
+    "unwindPct": 2,
+    "lookbackMin": 15
+   },
+   "spec8": 6,
+   "on": true,
+   "infoOnly": true,
+   "sound": "loud"
+  },
+  {
+   "id": "reversalTopBottom",
+   "n": 39,
+   "p": "P2",
+   "name": "Reversal TOP / BOTTOM with stock + option success % and n (§8 #8)",
+   "family": "reversal",
+   "wired": "PARTIAL",
+   "startInfoOnly": true,
+   "partial": "index only (NIFTY, BANKNIFTY, SENSEX 5-min candles from /api/chart/candles): stocks need the EMA scanner's multi-day 1-min bars, which the alerts engine is not given. Index volume is absent (signal 5 null); the ORB level needs 1-min bars (signal 8 uses the session extreme only); signals 6 / 7 are null when writing-flow / the mismatch log have nothing for the bar.",
+   "uses": "reversal-engine.js scanSymbol (the same code as the REVERSAL tab and the walk-forward) on closed 5-min bars + its success lines (bt-data/reversal-wf-result.json OOS lookup, data/reversal/outcomes-*.jsonl paper)",
+   "note": "a confirmed candidate (signal 9) whose engine side is PUT / CALL (shown ≥ reversal.trade_min_score, no gate), decided in the last maxAgeMin minutes. The message carries the same-combination Stock / Option success % with n (n < 30 → \"Not enough data\") and the family's walk-forward verdict (FAILED: PF 0.576 < 1.3) — INFO_ONLY until it beats random with n ≥ 30",
+   "defaults": {
+    "maxAgeMin": 10
+   },
+   "spec8": 8,
+   "on": true,
+   "infoOnly": true,
+   "sound": "normal"
+  },
+  {
+   "id": "revAgainstOpen",
+   "n": 40,
+   "p": "P3",
+   "name": "Reversal against an open paper trade — exit warning (§8 #19)",
+   "family": "revexit",
+   "wired": "PARTIAL",
+   "partial": "index positions only (the reversal scan runs on index 5-min candles). A neutral position (straddle / strangle: as many bullish as bearish legs) has no direction to be against.",
+   "uses": "/api/positions (every paper engine) + the reversal scan above",
+   "note": "a confirmed reversal (signal 9, shown ≥ minScore) decided AFTER the position's entry and in the last maxAgeMin minutes, against the position's direction (long CE / short PE = up; long PE / short CE = down). A WARNING for an open PAPER position — never an order, never INFO_ONLY (P3)",
+   "defaults": {
+    "minScore": 5,
+    "maxAgeMin": 10
+   },
+   "spec8": 19,
+   "on": true,
+   "infoOnly": false,
+   "sound": "beep"
+  }
+ ]
+}

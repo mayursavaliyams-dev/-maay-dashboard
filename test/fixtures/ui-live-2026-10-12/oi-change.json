@@ -1,0 +1,99 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/oi-change?inst=NIFTY&window=day on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "instrument": "NIFTY",
+ "atmStrike": 22350,
+ "spotPrice": 22363.35,
+ "window": "day",
+ "snapshots": 0,
+ "chainAt": 1791805144435,
+ "chainAgeSec": 0,
+ "baselineAt": null,
+ "baselineSpot": null,
+ "strikes": [
+  {
+   "strike": 20050,
+   "ce": {
+    "changeOI": 0,
+    "oi": 130,
+    "volume": 0
+   },
+   "pe": {
+    "changeOI": -2315170,
+    "oi": 2788890,
+    "volume": 11102845
+   },
+   "fallback": true
+  },
+  {
+   "strike": 22250,
+   "ce": {
+    "changeOI": 471120,
+    "oi": 1157000,
+    "volume": 34521500
+   },
+   "pe": {
+    "changeOI": 860535,
+    "oi": 5414370,
+    "volume": 339677455
+   },
+   "fallback": true
+  },
+  {
+   "strike": 22300,
+   "ce": {
+    "changeOI": 3556280,
+    "oi": 5433480,
+    "volume": 164067150
+   },
+   "pe": {
+    "changeOI": -769080,
+    "oi": 10592010,
+    "volume": 611192140
+   },
+   "fallback": true
+  },
+  {
+   "strike": 22350,
+   "ce": {
+    "changeOI": 7389590,
+    "oi": 8413925,
+    "volume": 242770060
+   },
+   "pe": {
+    "changeOI": 284570,
+    "oi": 5402150,
+    "volume": 570894220
+   },
+   "fallback": true
+  },
+  {
+   "strike": 22400,
+   "ce": {
+    "changeOI": 9249825,
+    "oi": 12018955,
+    "volume": 467396865
+   },
+   "pe": {
+    "changeOI": -4651595,
+    "oi": 6075030,
+    "volume": 703272050
+   },
+   "fallback": true
+  },
+  {
+   "strike": 22450,
+   "ce": {
+    "changeOI": 6769425,
+    "oi": 8495955,
+    "volume": 288617095
+   },
+   "pe": {
+    "changeOI": -3099590,
+    "oi": 2176395,
+    "volume": 360858875
+   },
+   "fallback": true
+  }
+ ],
+ "_strikesTrimmedFrom": 108
+}

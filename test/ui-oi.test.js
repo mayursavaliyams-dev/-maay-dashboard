@@ -150,6 +150,24 @@ const route = (oi, sig) => url => /oi-signals/.test(url) ? (sig instanceof Error
   fetchImpl = route(chain(good), sigOk);
   await T.load(); await flush();
   ok(/CLOSED · read/.test($('oiFresh').innerHTML), 'after the close the badge says CLOSED with the read time, not FRESH');
+
+  // ── T116: the REAL /api/oi-change + /api/oi-signals after S1's 16:18 restart send chainAt (ms) + chainAgeSec ──
+  const LIVE_FX = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-live-2026-10-12', f), 'utf8'));
+  const LOC = LIVE_FX('oi-change.json'), LSIG = LIVE_FX('oi-signals.json');
+  ok(typeof LOC.chainAt === 'number' && typeof LOC.chainAgeSec === 'number' && LOC.strikes.every(s => s.fallback === true), 'live shape: chainAt (ms), chainAgeSec, every strike fallback:true in the full-day window');
+  fetchImpl = route(Object.assign({}, LOC, { chainAt: clock - 120000 }), LSIG);   // the test clock is 16:00 IST; the sample's chainAt was 17:09
+  await T.load(); await flush();
+  ok(/CLOSED · chain \d\d:\d\d/.test($('oiFresh').innerHTML) && /server chainAt/.test($('oiFresh').innerHTML), 'live, after the close: CLOSED · chain HH:MM, tooltip names the server chainAt');
+  ok(/FALLBACK · ESTIMATED BASIS/.test($('oiBasis').innerHTML) && /fallback on 6 of 6 strikes/.test($('oiBasis').innerHTML), 'live: all-fallback chain → the estimated-basis banner with the real counts');
+  ok(/Call writing dominant/.test($('sigNet').textContent) && /PREMIUM NOT READ/.test($('sigBasis').innerHTML) && !/₹\+/.test($('buyList').innerHTML), 'live signals: net label as sent, premiumAware:false → PREMIUM NOT READ, pxChg null → no ₹ change');
+  // market open, chain 4 min old although the page read it just now → STALE from the CHAIN's age
+  clock = Date.UTC(2026, 9, 12, 5, 30);
+  fetchImpl = route(Object.assign({}, LOC, { chainAt: clock - 4 * 60000 }), LSIG);
+  await T.load(); await flush();
+  ok(/STALE 4m/.test($('oiFresh').innerHTML), 'live chainAt 4 min old → STALE 4m even though the read itself was instant');
+  fetchImpl = route(Object.assign({}, LOC, { chainAt: clock + 3600e3 }), LSIG);
+  await T.load(); await flush();
+  ok(/FRESH/.test($('oiFresh').innerHTML) && /did not report when the chain itself arrived/.test($('oiFresh').innerHTML), 'a future chainAt is not trusted → falls back to the read time and says so');
   clock = Date.UTC(2026, 9, 12, 5, 30);
 
   // ── signals: escaping, not-ok, failure, premium flag ─────────────────────

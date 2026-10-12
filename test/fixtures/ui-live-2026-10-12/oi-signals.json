@@ -1,0 +1,68 @@
+{
+ "_fixture": "REAL payload, trimmed — GET /api/oi-signals?inst=NIFTY&window=day&top=7 on :3000 at 2026-10-12 ~17:05 IST (after S1 restart 16:18); T116",
+ "ok": true,
+ "instrument": "NIFTY",
+ "window": "day",
+ "atmStrike": 22350,
+ "spotPrice": 22363.35,
+ "chainAt": 1791805144435,
+ "chainAgeSec": 0.2,
+ "snapshots": 0,
+ "baselineAt": null,
+ "spotMove": null,
+ "premiumAware": false,
+ "net": {
+  "bias": "BEARISH",
+  "label": "Call writing dominant — resistance building",
+  "callOIChg": 99687770,
+  "putOIChg": -50243245
+ },
+ "buy": [
+  {
+   "strike": 21900,
+   "type": "PE",
+   "oiChg": 1983605,
+   "pxChg": null,
+   "buildup": "Put Writing",
+   "dir": 1,
+   "strength": 1983605,
+   "moneyness": "ITM/below",
+   "action": "Support 21900 · BUY 22350 CE / SELL 21900 PE"
+  },
+  {
+   "strike": 22200,
+   "type": "PE",
+   "oiChg": 1787240,
+   "pxChg": null,
+   "buildup": "Put Writing",
+   "dir": 1,
+   "strength": 1787240,
+   "moneyness": "ITM/below",
+   "action": "Support 22200 · BUY 22350 CE / SELL 22200 PE"
+  }
+ ],
+ "sell": [
+  {
+   "strike": 22600,
+   "type": "CE",
+   "oiChg": 10848890,
+   "pxChg": null,
+   "buildup": "Call Writing",
+   "dir": -1,
+   "strength": 10848890,
+   "moneyness": "OTM/above",
+   "action": "Resistance 22600 · BUY 22350 PE / SELL 22600 CE"
+  },
+  {
+   "strike": 22400,
+   "type": "CE",
+   "oiChg": 9249825,
+   "pxChg": null,
+   "buildup": "Call Writing",
+   "dir": -1,
+   "strength": 9249825,
+   "moneyness": "OTM/above",
+   "action": "Resistance 22400 · BUY 22350 PE / SELL 22400 CE"
+  }
+ ]
+}
