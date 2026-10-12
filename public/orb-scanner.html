@@ -149,8 +149,10 @@
     <div class="note" id="ex_st"></div>
     <h3 style="margin:10px 0 4px">Stock alerts — one per stock per side per 60 min, 09:30–15:00 (CALL / PUT / WAIT)</h3>
     <div class="note" id="ex_sa_rule"></div>
+    <div class="note" id="ex_lat"></div>
+    <div class="note" id="ex_rec"></div>
     <div class="sum" id="ex_sa_card"></div>
-    <div class="tw"><table class="sortable" id="ex_sa_tbl"><thead><tr><th>Time</th><th>Stock</th><th>Score</th><th>+/−</th><th>Side</th><th>Close</th><th>Vol ×</th><th>Contracts aligned</th><th>Day %</th><th>LTP now</th><th>Since alert %</th><th>+15m %</th><th>+30m %</th><th>+60m %</th><th>Lag s</th><th>Why</th></tr></thead><tbody id="ex_sa_rows"></tbody></table></div>
+    <div class="tw"><table class="sortable" id="ex_sa_tbl"><thead><tr><th>Time</th><th>Stock</th><th>Score</th><th>+/−</th><th>Side</th><th>Close</th><th>Vol ×</th><th>Contracts aligned</th><th>Day %</th><th>LTP now</th><th>Since alert %</th><th>+15m %</th><th>+30m %</th><th>+60m %</th><th>Lag s</th><th title="src = which FINAL bar decided it (ws = WebSocket-trade candle, rest = exchange 1-min REST) · seconds after the 5-min close · reconcile vs the official bar after 15:35 (⚠ MISMATCH = the bar differed; the alert is kept)">Src · after close · reconcile</th><th>Why</th></tr></thead><tbody id="ex_sa_rows"></tbody></table></div>
     <h3 style="margin:12px 0 4px">🪤 OI / writer traps — price beyond the biggest-OI strike while that OI falls (short-covering)</h3>
     <div class="note" id="ex_wt_rule"></div>
     <div class="tw"><table class="sortable"><thead><tr><th>Time</th><th>Stock</th><th>Trap</th><th>Score</th><th>+/−</th><th>Side</th><th>Wall strike</th><th>OI open → now</th><th>OI %</th><th>Close</th><th>LTP now</th><th>+15m %</th><th>+30m %</th><th>+60m %</th></tr></thead><tbody id="ex_wt_rows"></tbody></table></div>
@@ -245,6 +247,7 @@
   </section>
 </main>
 <script src="/js/table-sort.js"></script>
+<script src="/js/ema-latency.js?v=20261012"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
 <script>
@@ -433,6 +436,9 @@
       /* 05-10: beep / popup only for STOCK alerts (the raw contract list no longer alerts) */
       const sa = j.stockAlerts || [];
       $('ex_sa_rule').textContent = j.stockRule || '';
+      /* T121: latency note + reconcile line from the server's own fields (never a hardcoded number) */
+      $('ex_lat').innerHTML = EmaLatency.latencyNoteHtml(j.latency);
+      $('ex_rec').textContent = EmaLatency.reconcileLine(j.reconcile);
       $('ex_wt_rule').textContent = j.writerRule || '';
       const pcW = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
       $('ex_wt_rows').innerHTML = (j.writerTraps || []).map((w) => `<tr><td>${esc(w.time)}</td><td><b>${esc(w.symbol)}</b></td><td>${esc(w.kind)}</td><td>${w.score}</td><td class="${w.sign === '+' ? 'up' : 'dn'}">${esc(w.sign)}</td><td class="${w.side === 'CALL' ? 'up' : w.side === 'PUT' ? 'dn' : 'muted'}"><b>${esc(w.side)}</b></td><td>${w.wall}</td><td>${w.oiStart} → ${w.oiNow}</td><td>${pcW(w.oiChgPct)}</td><td>${w.close}</td><td>${w.ltp ?? '—'}</td><td>${pcW(w.m15)}</td><td>${pcW(w.m30)}</td><td>${pcW(w.m60)}</td></tr>`).join('') || '<tr><td colspan="14" class="muted">no writer trap today</td></tr>';
@@ -441,7 +447,7 @@
       const sc = j.scorecard || {}; const scc = (k) => { const x = sc[k] || {}; return `${x.alerts ?? 0} alerts · +30m hit ${x.hit30 ?? '—'}% · avg ${x.avg30 ?? '—'}%`; };
       $('ex_sa_card').innerHTML = [['CALL side', scc('CALL')], ['PUT side', scc('PUT')], ['Raw alignments', (j.counts || {}).alerts ?? 0]].map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v" style="font-size:13px">${v}</div></div>`).join('');
       const pc = (v) => v == null ? '—' : `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
-      $('ex_sa_rows').innerHTML = sa.map((a) => `<tr><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.score}</td><td class="${a.sign === '+' ? 'up' : 'dn'}">${esc(a.sign)}</td><td class="${a.side === 'CALL' ? 'up' : a.side === 'PUT' ? 'dn' : 'muted'}"><b>${esc(a.side)}</b></td><td>${a.close ?? '—'}</td><td>${a.volX ?? '—'}</td><td>${a.contracts ? a.contracts.same + '/' + a.contracts.of : '—'}</td><td>${pc(a.dayChgPct)}</td><td>${a.ltp ?? '—'}</td><td>${pc(a.sinceAlertPct)}</td><td>${pc(a.m15)}</td><td>${pc(a.m30)}</td><td>${pc(a.m60)}</td><td>${a.lagSec ?? '—'}</td><td class="muted">${esc(a.why || '')}</td></tr>`).join('') || '<tr><td colspan="16" class="muted">no stock alert yet today</td></tr>';
+      $('ex_sa_rows').innerHTML = sa.map((a) => `<tr class="${EmaLatency.isFlagged(a) ? 'eml-flag' : ''}"><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.score}</td><td class="${a.sign === '+' ? 'up' : 'dn'}">${esc(a.sign)}</td><td class="${a.side === 'CALL' ? 'up' : a.side === 'PUT' ? 'dn' : 'muted'}"><b>${esc(a.side)}</b></td><td>${a.close ?? '—'}</td><td>${a.volX ?? '—'}</td><td>${a.contracts ? a.contracts.same + '/' + a.contracts.of : '—'}</td><td>${pc(a.dayChgPct)}</td><td>${a.ltp ?? '—'}</td><td>${pc(a.sinceAlertPct)}</td><td>${pc(a.m15)}</td><td>${pc(a.m30)}</td><td>${pc(a.m60)}</td><td>${a.lagSec ?? '—'}</td><td style="white-space:nowrap">${EmaLatency.alertTags(a)}</td><td class="muted">${esc(a.why || '')}</td></tr>`).join('') || '<tr><td colspan="17" class="muted">no stock alert yet today</td></tr>';
       if (exSeen && sa.some((a) => !exSeen.has(a.id))) {
         const fresh = sa.filter((a) => !exSeen.has(a.id));
         if ($('ex_snd').checked) beep();
@@ -458,12 +464,12 @@
   }
   function renderEX(){
     const rows = exFiltered(); $('ex_n').textContent = `${rows.length} of ${EXJ && EXJ.alerts ? EXJ.alerts.length : 0}`;
-    $('ex_rows').innerHTML = rows.slice(0, 500).map((a) => `<tr class="${a.stillAligned ? 'above' : ''}"><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.kind === 'STOCK' ? 'Stock' : esc(a.strike) + ' ' + esc(a.type)}</td><td class="muted">${esc(a.list)}</td><td class="n">${f2(a.close)}</td><td class="n">${f2(a.ema9)}</td><td class="n">${f2(a.ema21)}</td><td class="n">${f2(a.ema50)}</td><td>${esc((a.what || []).join(', '))}</td><td class="n">${f2(a.ltp)}</td><td class="n ${a.chgFromAlert > 0 ? 'up' : a.chgFromAlert < 0 ? 'dn' : ''}">${a.chgFromAlert == null ? '—' : a.chgFromAlert + '%'}</td><td>${a.stillAligned === true ? '<span class="pill ok">yes</span>' : a.stillAligned === false ? '<span class="pill bad">no</span>' : '—'}</td><td class="muted">${a.fromHistory ? 'history' : 'live'}${a.exact ? ' · exact' : ''}</td></tr>`).join('') || '<tr><td colspan="13" class="muted">No alert yet</td></tr>'
+    $('ex_rows').innerHTML = rows.slice(0, 500).map((a) => `<tr class="${a.stillAligned ? 'above' : ''}${EmaLatency.isFlagged(a) ? ' eml-flag' : ''}"><td>${esc(a.time)}</td><td><b>${esc(a.symbol)}</b></td><td>${a.kind === 'STOCK' ? 'Stock' : esc(a.strike) + ' ' + esc(a.type)}</td><td class="muted">${esc(a.list)}</td><td class="n">${f2(a.close)}</td><td class="n">${f2(a.ema9)}</td><td class="n">${f2(a.ema21)}</td><td class="n">${f2(a.ema50)}</td><td>${esc((a.what || []).join(', '))}</td><td class="n">${f2(a.ltp)}</td><td class="n ${a.chgFromAlert > 0 ? 'up' : a.chgFromAlert < 0 ? 'dn' : ''}">${a.chgFromAlert == null ? '—' : a.chgFromAlert + '%'}</td><td>${a.stillAligned === true ? '<span class="pill ok">yes</span>' : a.stillAligned === false ? '<span class="pill bad">no</span>' : '—'}</td><td class="muted">${a.fromHistory ? 'history' : 'live'}${a.exact ? ' · exact' : ''}${a.kind === 'STOCK' && (a.src || a.reconcile) ? ' ' + EmaLatency.alertTags(a) : ''}</td></tr>`).join('') || '<tr><td colspan="13" class="muted">No alert yet</td></tr>'
       + (rows.length > 500 ? `<tr><td colspan="13" class="muted">showing 500 of ${rows.length} — use the filters</td></tr>` : '');
   }
   for (const id of ['ex_kind','ex_list','ex_live','ex_still']) $(id).onchange = renderEX;
   $('ex_q').oninput = renderEX;
-  $('ex_csv').onclick = () => EXJ && csv('ema-cross-5m.csv', ['time','symbol','kind','strike','type','watchlist','close','ema9','ema21','ema50','crossed','ltp','sinceAlertPct','stillAligned','source'], exFiltered().map((a) => [a.time,a.symbol,a.kind,a.strike,a.type,a.list,a.close,a.ema9,a.ema21,a.ema50,(a.what||[]).join(' / '),a.ltp,a.chgFromAlert,a.stillAligned,a.fromHistory ? 'history' : 'live']));
+  $('ex_csv').onclick = () => EXJ && csv('ema-cross-5m.csv', ['time','symbol','kind','strike','type','watchlist','close','ema9','ema21','ema50','crossed','ltp','sinceAlertPct','stillAligned','source','src','latencyMs','reconcile'], exFiltered().map((a) => [a.time,a.symbol,a.kind,a.strike,a.type,a.list,a.close,a.ema9,a.ema21,a.ema50,(a.what||[]).join(' / '),a.ltp,a.chgFromAlert,a.stillAligned,a.fromHistory ? 'history' : 'live',a.src ?? '',a.latencyMs ?? '',a.reconcile ? a.reconcile.status : '']));
   /* ── EMA 9×21 Cross (ema-x) ── */
   let X9 = null, x9Seen = null, x9Key = null, x9Png = new Set(), x9Chart = null;
   const hmI = (ms) => ms ? new Date(ms).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Kolkata'}) : '—';

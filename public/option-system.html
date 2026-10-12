@@ -295,7 +295,7 @@
      MODE 'new' = that API answers; 'old' = it 404s on this server, so the page falls back to the old (still audited)
      POST /api/option-system with the same guard. The change log follows the same mode. */
   var MODE = 'unknown', CURWS = null;
-  var WS_KEYS = ['universe.stock_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot'];
+  var WS_KEYS = ['universe.stock_strikes_each_side', 'universe.index_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot'];
   function istTime(at) { var ms = Date.parse(at); return isFinite(ms) ? new Date(ms + 330 * 60e3).toISOString().slice(0, 19).replace('T', ' ') : esc(at || '—'); }
   function logRows(rows, withAudit) {
     return rows.length ? rows.map(function (c) {
@@ -322,16 +322,36 @@
     }).catch(function (e) { $('log').innerHTML = '<tr><td colspan="5" class="err">' + esc(e.message) + '</td></tr>'; });
   }
   /* WebSocket estimate — same formula as option-config.js wsEstimate(); the server re-checks and decides */
-  function wsCount(e, n) { var b = e.breakdown || {}, st = (b.stockLadder && b.stockLadder.stocks) || 0; return st * 2 * (2 * n + 1) + st + (b.otherIds || 0); }
+  function wsCount(e, n, m) { var b = e.breakdown || {}, st = (b.stockLadder && b.stockLadder.stocks) || 0; return st * 2 * (2 * n + 1) + st + (b.otherIds || 0) + wsIdx(e, m); }
+  /* T121 (S1 T84): the index option ladder on the WebSocket = indices (NIFTY, BANKNIFTY, SENSEX) × 2 (CE+PE) × (2·M + 1).
+     The server's breakdown.indexStrikesOnWs is used when present (126 at ±10); a patched index_strikes_each_side, or a
+     server without the term, is computed here from the config value (3 indices). */
+  function wsIdx(e, m) {
+    var b = (e && e.breakdown) || {}, ni = (b.indexLadder && b.indexLadder.indices) || 3;
+    if (m != null) return Number.isInteger(m) && m >= 0 ? ni * 2 * (2 * m + 1) : 0;
+    if (typeof b.indexStrikesOnWs === 'number') return b.indexStrikesOnWs;
+    var ik = typeof byKey === 'function' ? byKey('universe.index_strikes_each_side') : null;
+    return ik && Number.isInteger(ik.value) && ik.value >= 0 ? ni * 2 * (2 * ik.value + 1) : 0;
+  }
   function wsPreview(p) {
     var touches = Object.keys(p).some(function (k) { return WS_KEYS.indexOf(k) >= 0; });
     if (!touches || !CURWS || !CURWS.breakdown) return touches ? { unknown: true } : null;
     var n = p['universe.stock_strikes_each_side'] != null ? p['universe.stock_strikes_each_side'] : CURWS.stockStrikesEachSide;
+    var m = p['universe.index_strikes_each_side'] != null ? p['universe.index_strikes_each_side'] : null;
     var bk = byKey('data.ws_instrument_budget'), budget = p['data.ws_instrument_budget'] != null ? p['data.ws_instrument_budget'] : (bk ? bk.value : CURWS.capacity);
     var capacity = Math.min((CURWS.perConnectionLimit || 5000) * (CURWS.connections || 1), budget);
-    var limit = Math.floor(capacity * (CURWS.refusePct || 90) / 100), count = wsCount(CURWS, n), maxN = 0;
-    for (var k = 1; k <= 15; k++) if (wsCount(CURWS, k) <= limit) maxN = k;
-    return { stockStrikesEachSide: n, count: count, capacity: capacity, limit: limit, refusePct: CURWS.refusePct || 90, pct: Math.round(count / capacity * 1000) / 10, over: count > limit, maxStockStrikesEachSide: maxN, breakdown: CURWS.breakdown, preview: true };
+    var limit = Math.floor(capacity * (CURWS.refusePct || 90) / 100), count = wsCount(CURWS, n, m), maxN = 0;
+    for (var k = 1; k <= 15; k++) if (wsCount(CURWS, k, m) <= limit) maxN = k;
+    var idx = wsIdx(CURWS, m), b0 = CURWS.breakdown, il = b0.indexLadder || {};
+    var bd = Object.assign({}, b0, { indexStrikesOnWs: idx, indexLadder: { indices: il.indices || 3, sides: 2, strikesEachSide: m != null ? m : (il.strikesEachSide != null ? il.strikesEachSide : null), contracts: idx } });
+    return { stockStrikesEachSide: n, count: count, capacity: capacity, limit: limit, refusePct: CURWS.refusePct || 90, pct: Math.round(count / capacity * 1000) / 10, over: count > limit, maxStockStrikesEachSide: maxN, breakdown: bd, preview: true };
+  }
+  /* the count spelled out from the estimate's own breakdown (server's when it sent one) */
+  function wsBreak(e) {
+    var b = e && e.breakdown; if (!b || !b.stockLadder) return '';
+    var f = function (v) { return Number(v || 0).toLocaleString('en-IN'); }, sl = b.stockLadder, il = b.indexLadder, idx = wsIdx(e, null);
+    return 'Breakdown: stock ladder ' + sl.stocks + ' × 2 × ' + sl.strikes + ' = ' + f(sl.contracts != null ? sl.contracts : sl.stocks * 2 * sl.strikes) + ' + ' + f(b.stockPrices) + ' stock prices + ~' + f(b.otherIds) + ' other ids + index ladder '
+      + (il && il.strikesEachSide != null ? (il.indices || 3) + ' × 2 × ' + (2 * il.strikesEachSide + 1) + ' = ' : '') + f(idx) + ' = ' + f(e.count) + '.';
   }
   function wsLine(e) {
     return '±' + e.stockStrikesEachSide + ' → ' + Number(e.count).toLocaleString('en-IN') + ' WebSocket ids = ' + e.pct + '% of ' + Number(e.capacity).toLocaleString('en-IN')
@@ -344,7 +364,7 @@
   function showWs(e, title, bad) {
     if (!e) { $('wsBox').hidden = true; return; }
     $('wsBox').hidden = false; $('wsBox').classList.toggle('over', !!bad);
-    $('wsBox').innerHTML = '<b>' + esc(title) + '</b>: ' + esc(wsLine(e)) + '<span class="why">' + esc(wsRule(e)) + (e.preview ? ' (page preview with the server\'s formula — the server decides)' : e.grade ? ' (' + esc(e.grade) + ', ' + esc(e.source || '') + ')' : '') + '</span>';
+    $('wsBox').innerHTML = '<b>' + esc(title) + '</b>: ' + esc(wsLine(e)) + '<span class="why">' + esc(wsRule(e)) + (wsBreak(e) ? ' ' + esc(wsBreak(e)) : '') + (e.preview ? ' (page preview with the server\'s formula — the server decides)' : e.grade ? ' (' + esc(e.grade) + ', ' + esc(e.source || '') + ')' : '') + '</span>';
   }
   /* error codes of POST /api/config/change → words */
   function refusal(x) {
@@ -394,12 +414,12 @@
           $('save').disabled = false; return;
         }
         var sw = d.j.wsEstimate && !d.j.wsEstimate.error ? d.j.wsEstimate : null;
-        if (sw) { wsText = '\n\nWebSocket estimate (server dry run): ' + wsLine(sw) + '.\n' + wsRule(sw); showWs(sw, 'WebSocket estimate before saving (server dry run)', !!sw.over); }
+        if (sw) { wsText = '\n\nWebSocket estimate (server dry run): ' + wsLine(sw) + '.\n' + wsRule(sw) + (wsBreak(sw) ? '\n' + wsBreak(sw) : ''); showWs(sw, 'WebSocket estimate before saving (server dry run)', !!sw.over); }
         if (d.j.wsWarning) wsText += '\n' + d.j.wsWarning;
       } else {
         var ws = MODE === 'new' ? wsPreview(p) : null;
         if (ws && ws.unknown) wsText = '\n\nThis touches the WebSocket budget; the page could not preview the estimate — the server checks it (90% rule).';
-        else if (ws) { wsText = '\n\nWebSocket estimate (page preview, the server decides): ' + wsLine(ws) + '.\n' + wsRule(ws) + (ws.over ? '\nThe server will most likely REFUSE this (409 WS_BUDGET).' : ''); showWs(ws, 'WebSocket estimate before saving', ws.over); }
+        else if (ws) { wsText = '\n\nWebSocket estimate (page preview, the server decides): ' + wsLine(ws) + '.\n' + wsRule(ws) + (wsBreak(ws) ? '\n' + wsBreak(ws) : '') + (ws.over ? '\nThe server will most likely REFUSE this (409 WS_BUDGET).' : ''); showWs(ws, 'WebSocket estimate before saving', ws.over); }
       }
       if (!window.confirm('Save ' + keys.length + ' change(s) to config/option-system.json as "' + who + '"?\n\n' + lines.join('\n') + '\n\nReason: ' + reason + wsText + '\n\nThey take effect at the next bot restart.')) {
         $('saveMsg').innerHTML = '<span class="muted">Not saved — cancelled.</span>'; $('save').disabled = false; return;

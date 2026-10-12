@@ -2229,3 +2229,55 @@ public/option-system.html, test/ui-no-telegram.test.js, test/ui-feed-state.test.
 
 **Rollback.** Copy `backups/t120-lanes_2026-10-12/*` back (feed-state.js → public/js/, *.html → public/,
 *.test.js → test/, 233-UI-FOLLOWUPS.md → docs/). Static files, no restart.
+
+## T121 EMA-cross latency + WS formula
+
+**Source.** S1 MAILBOX 2026-10-12 18:02 (T77: stock alerts only on FINAL 5-min bars, options no intraday alerts) and
+18:53 (T83/T84: WebSocket-trade candles, latency + reconcile fields, health.ws, wsEstimate index-strike term).
+
+**What changed (frontend only).**
+- New `public/js/ema-latency.js` (pure renderers, no fetch, no catch): `latencyNote`, `latencyNoteHtml`,
+  `reconcileLine`, `reconcileTag`, `alertTags`, `isFlagged`, `wsHealthHtml`. Node-testable.
+- `orb-scanner.html` EMA Cross 5m tab: a one-line note under the stock-alert rule built ONLY from
+  `/api/orb-scanner/ema-cross` `latency` ("Stock alerts arrive p50 X s / p90 Y s after the 5-min close (n=N, max,
+  over 30 s, ws/rest split) — FINAL 5-min bars only; options: no intraday alerts"); absent → "not reported yet",
+  n=0 → says so. A reconcile line from `reconcile` ("not run yet (runs after 15:35)" until then). Stock-alert table
+  gets a "Src · after close · reconcile" column (src ws/rest, seconds after close — amber over 30 s — and the
+  reconcile tag). MISMATCH = red "⚠ MISMATCH <fields>" badge (tooltip: WebSocket vs official values, "kept as
+  emitted") plus a red left bar on the row; UNVERIFIABLE = neutral dashed tag; MATCH / OFFICIAL = quiet "✓".
+  The alert row is never hidden; the raw-alert filter does not look at reconcile. Raw STOCK rows get the same tags.
+  CSV adds src, latencyMs, reconcile.
+- `ema-scanner.html`: read-only "WebSocket bars — health" cards from `/api/ema-scanner` `health.ws`: Subscription
+  (wanted / limit, refused, config estimate), Coverage % (= routes.covering ÷ routes.total, + feed with-data),
+  Late ticks (+ close grace), Index ladder (legs, expiries, reason), Reconcile (underlyings / options / index).
+  Absent → "not reported yet"; disabled → "off". Cards wrap — no inner scrollbar.
+- `option-system.html` WS preview: page formula now = stock ladder + stock prices + other ids + **index ladder**
+  (`breakdown.indexStrikesOnWs` from the server when sent; a patched `universe.index_strikes_each_side`, or a server
+  without the term, → indices (3) × 2 × (2·M+1) from the config value). `universe.index_strikes_each_side` added to
+  the page's WS keys. The WS box and BOTH confirm-dialog variants (server dry run / page preview) print a
+  "Breakdown: …" line from the estimate's own breakdown. ±3 = 2,982 + 213 + 645 + 126 = 3,966 (79.3%); ±4 = 4,818
+  (over 4,500). Save path unchanged (no new POST).
+
+**Live vs fixture (checked 2026-10-12 19:10, before S1's restart).** Live: `/api/orb-scanner/ema-cross` has no
+`latency`/`reconcile` and stock alerts carry no `src`/`latencyMs`/`reconcile` → page shows "not reported yet" and
+"—". `/api/ema-scanner` `health.ws` absent → "not reported yet". `/api/config/changes` `wsEstimate.breakdown`
+already has `indexStrikesOnWs: 0` (count 3,840) → the page uses the server's 0. Everything else tested with
+fixtures shaped like `ema-cross.js latencyView()/reconcileDay()`, `ws-bars.js status()`, `option-config.js wsEstimate()`.
+
+**Tests.** New `test/ui-ema-latency.test.js` (38): note follows the fixture numbers (two fixtures, no hardcoded
+number in the page), MISMATCH flag + tooltip, the page's own row template rendered with 4 fixture alerts (all 4
+rows, only the MISMATCH row flagged, 17 cells), filter never uses reconcile, health.ws cards + pre-day "—",
+WS preview ±3 = 3,966 / ±4 = 4,818 over / fallback from config / index edit re-computes, breakdown in the dialog.
+`test/ui-qa.test.js` fixture/assertions 3,840 → 3,966 (79.3%), 4,692 → 4,818. All 36 test/ui-*.test.js pass;
+perf-budget 47 pass.
+
+**Headless (Edge, live :3000, non-GET blocked, backup vs new).** orb-scanner, ema-scanner, option-system at 1366 and
+390: 0 new console errors (option-system's 1 error is pre-existing in the backup too), no horizontal scroll, no inner
+scroll. Fixture pass (live API + S1's fields injected): orb-scanner note "p50 1.7 s / p90 2.4 s … (n=12 …)", 1
+MISMATCH flag, 124 alert rows all shown; ema-scanner WS cards rendered.
+
+**Files.** public/js/ema-latency.js (new), public/orb-scanner.html, public/ema-scanner.html, public/option-system.html,
+test/ui-ema-latency.test.js (new), test/ui-qa.test.js, this section.
+
+**Rollback.** Copy `backups/t121-latency_2026-10-12/*` back (*.html → public/, ui-qa.test.js → test/,
+233-UI-FOLLOWUPS.md → docs/) and delete public/js/ema-latency.js + test/ui-ema-latency.test.js. Static files, no restart.

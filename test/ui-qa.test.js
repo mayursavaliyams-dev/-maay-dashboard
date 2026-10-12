@@ -234,14 +234,14 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
   ok(/'\/api\/config\/audit\?id=' \+ encodeURIComponent\(c\.auditId\)/.test(osJs) && /c\.audit \|\|/.test(osJs), 'option-system: each log row links to its disk audit record (GET /api/config/audit?id=)');
   ok(['WHO_REQUIRED', 'REASON_REQUIRED', 'CONFIRM_REQUIRED', 'VALIDATION', 'WS_BUDGET'].every((c) => osJs.includes("code === '" + c + "'")) && /errs\.join\('; '\)/.test(osJs), 'option-system: every error code (400 WHO/REASON/CONFIRM_REQUIRED, VALIDATION with all errors, 409 WS_BUDGET) has its own message');
   ok(/updateButtons\(\);\s+\/\/ first:[^\n]*\n\s+\$\('saveMsg'\)\.innerHTML = '<span class="err">Not saved/.test(inline(os).join('\n')), 'option-system: the refusal text is written AFTER updateButtons() (which used to wipe it while edits were pending)');
-  // the page-side WebSocket preview uses the server's formula (option-config.js wsEstimate): ±3 = 3,840 fits, ±4 = 4,692 is over 90% of 5,000
+  // the page-side WebSocket preview uses the server's formula (option-config.js wsEstimate, T84 index ladder 3 × 2 × 21 = 126): ±3 = 3,966 fits, ±4 = 4,818 is over 90% of 5,000
   const src = osJs.slice(osJs.indexOf('function wsCount'), osJs.indexOf('function showWs'));
-  const CUR = { stockStrikesEachSide: 3, count: 3840, capacity: 5000, limit: 4500, refusePct: 90, pct: 76.8, over: false, connections: 1, perConnectionLimit: 5000, maxStockStrikesEachSide: 3, breakdown: { stockLadder: { stocks: 213, sides: 2, strikes: 7, contracts: 2982 }, stockPrices: 213, otherIds: 645 } };
-  const sbo = { CURWS: CUR, WS_KEYS: ['universe.stock_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot'], byKey: (k) => (k === 'data.ws_instrument_budget' ? { value: 5000 } : null) };
+  const CUR = { stockStrikesEachSide: 3, count: 3966, capacity: 5000, limit: 4500, refusePct: 90, pct: 79.3, over: false, connections: 1, perConnectionLimit: 5000, maxStockStrikesEachSide: 3, breakdown: { stockLadder: { stocks: 213, sides: 2, strikes: 7, contracts: 2982 }, stockPrices: 213, otherIds: 645, indexStrikesOnWs: 126, indexLadder: { indices: 3, sides: 2, strikesEachSide: 10, contracts: 126 } } };
+  const sbo = { CURWS: CUR, WS_KEYS: ['universe.stock_strikes_each_side', 'universe.index_strikes_each_side', 'data.ws_instrument_budget', 'data.ws_max_connections_this_bot'], byKey: (k) => (k === 'data.ws_instrument_budget' ? { value: 5000 } : null) };
   vm.createContext(sbo); vm.runInContext(src + '; this.__ = { wsPreview, wsLine, wsRule };', sbo);
   const P3 = sbo.__.wsPreview({ 'universe.stock_strikes_each_side': 3 }), P4 = sbo.__.wsPreview({ 'universe.stock_strikes_each_side': 4 });
-  ok(P3.count === 3840 && !P3.over && P4.count === 4692 && P4.over && P4.maxStockStrikesEachSide === 3 && sbo.__.wsPreview({ 'ema.fast': 8 }) === null, 'option-system: WS preview = the server formula (±3 → 3,840 under the line; ±4 → 4,692 over; only WS keys trigger it)');
-  ok(/90% of 5,000 = 4,500/.test(sbo.__.wsRule(P4)) && /±3 = 3,840/.test(sbo.__.wsRule(P4)) && /OVER the 90% line/.test(sbo.__.wsLine(P4)), 'option-system: the WS rule is spelled out — "90% of 5,000 = 4,500 … largest allowed ±3 = 3,840"');
+  ok(P3.count === 3966 && P3.pct === 79.3 && !P3.over && P4.count === 4818 && P4.over && P4.maxStockStrikesEachSide === 3 && sbo.__.wsPreview({ 'ema.fast': 8 }) === null, 'option-system: WS preview = the server formula (±3 → 3,966 = 79.3% under the line; ±4 → 4,818 over; only WS keys trigger it)');
+  ok(/90% of 5,000 = 4,500/.test(sbo.__.wsRule(P4)) && /±3 = 3,966/.test(sbo.__.wsRule(P4)) && /OVER the 90% line/.test(sbo.__.wsLine(P4)), 'option-system: the WS rule is spelled out — "90% of 5,000 = 4,500 … largest allowed ±3 = 3,966"');
 }
 
 /* Next Session Outlook page (docs/227 hand-over, docs/234) */
