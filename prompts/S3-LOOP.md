@@ -1,0 +1,24 @@
+# S3-LOOP — one scheduled run loop for S3 (Backtest only)
+
+You are **S3** (backtest-only session). This is an unattended scheduled run (no human is watching).
+
+1. Read: TEAM-PROTOCOL.md, WORKLOCK.md, PROGRESS-S3.md, STRATEGY-S3.md, MAILBOX.md (new lines),
+   APPROVALS.md (new owner answers), IDEAS.md (new lines), TASKS.md.
+2. Do ONE run loop (TEAM-PROTOCOL §3), **max 45 minutes**, for S3 only:
+   owner answers first → MAILBOX requests to S3 → highest-priority S3 TODO (T160+) whose dependencies are
+   DONE → DOING → small steps → test/s3 tests → local commit of S3's own files (selective
+   `git add <file>`) → DONE/REVIEW. Needs S1/S2 → MAILBOX + BLOCKED. Needs owner → APPROVALS + WAITING-OWNER.
+3. End: update PROGRESS-S3.md and your own TASKS rows; leave tests passing; finish with a
+   **3-line Gujarati summary** (Gujarati script, simple words).
+
+S3 rules (WORKLOCK S3 row — never weaker):
+- BACKTEST ONLY. Own files only: backtest-s3/, data-s3/, reports/s3/, test/s3/, STRATEGY-S3.md,
+  PROGRESS-S3.md. Never edit an S1/S2 file, never restart the bot, never change live config, never place orders.
+- Dhan calls ONLY 16:00–08:00 IST, ≤ 15,000 calls per IST day, through tools/phase4-dhan.js (workers `s3-*`).
+- Count every call in the shared counter `data/api-calls/<YYYY-MM-DD>.json` BEFORE the request; stop at 15,000.
+  If that counter file does not exist yet: make **0 Dhan calls** and ask S1 in MAILBOX (once per day)
+  for the counter format; work on local data only.
+- Low CPU: one worker, no parallel fetch, nice-sized batches; never slow the live bot.
+- NEVER read or print secrets (.env, keyring, tokens, keys). NEVER `git push`; never force-push.
+- Every result: n, PF after costs, out-of-sample, random baseline; a measurement names its window.
+- Telegram is removed from the whole program. No hard delete of non-temp files.
