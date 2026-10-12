@@ -5,6 +5,8 @@ S2/S3 ask S1 in MAILBOX.md for a change to their own prompt).
 
 Each file is read by an unattended `claude -p` run started by Windows Task Scheduler through
 `scripts/run-session.cmd <Sx> <prompt>`. The full design is in docs/246-AUTO-START-KIT.md.
+The times below are defined in ONE place, `scripts/schedule.psd1`; the fixed-time jobs have priority
+over the hourly loops, and a loop's prompt may get a "Hard stop at HH:MM" line appended (docs/246 §8-9).
 
 | File | Session | When (IST) | Job |
 |---|---|---|---|

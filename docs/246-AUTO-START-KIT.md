@@ -1,22 +1,28 @@
 # 246 — AUTO-START KIT: S1 / S2 / S3 run automatically (Task Scheduler + Claude Code CLI)
 
-Status: built 2026-10-13 by S2 on the owner's order; **not registered yet** (the main session reviews,
-dry-runs and registers). `docs/240` was already taken (Dhan token), so this is 246.
+Status: built 2026-10-13 by S2 on the owner's order. Revised 2026-10-13 (night): fixed-job priority,
+loop caps, hidden windows, status counts (sections 8-12). **After this revision the owner must re-run
+`scripts\setup-tasks.cmd` ONCE** (section 11) — the already-registered tasks still start the old,
+visible `cmd.exe` action until then. `docs/240` was already taken (Dhan token), so this is 246.
 Owner of `prompts/` and `scripts/` after creation: **S1**.
 
 ## 1. How it works
 
 ```
 Windows Task Scheduler (\EF5X\ folder, your user, only while logged on)
-  └─ cmd.exe /d /s /c ""<repo>\scripts\run-session.cmd" <Sx> <prompt>"
+  └─ wscript.exe "<repo>\scripts\run-hidden.vbs" <Sx> <prompt>      (window style 0 = no console; waits)
+     └─ cmd.exe /d /s /c ""<repo>\scripts\run-session.cmd" <Sx> <prompt>"
        └─ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-session.ps1 <Sx> <prompt> [timeoutMin=45]
-            1. usage-limit throttle (S2/S3 only)       → skip on odd hours
-            2. lock locks\<Sx>.lock                     → skip if a run is already going
-            3. claude -p "Read prompts/<prompt> and follow it exactly." --permission-mode dontAsk
+            0. read scripts\schedule.psd1 (the ONE schedule table, shared with setup-tasks.ps1)
+            1. usage-limit throttle (S2/S3 LOOPS only)  → skip on odd hours
+            2. lock locks\<Sx>.lock                     → loop: skip if busy
+                                                          FIXED job: wait <= 20 min, then run anyway (section 8)
+            2b. loop cap                                → hard stop 2 min before the next same-session fixed job (section 9)
+            3. claude -p "Read prompts/<prompt> and follow it exactly.[ Hard stop at HH:MM ...]" --permission-mode dontAsk
                      [--disallowedTools "Bash(git push:*)"] --output-format text
                stdout+stderr → logs\sessions\<Sx>-<yyyyMMdd-HHmm>.log
-            4. kill the process tree after 45 min      → "timeout", exit 124
-            5. one JSON line → logs\sessions\runs.jsonl {session, prompt, start, end, exitCode, timedOut, usageLimited, whatIf, log}
+            4. kill the process tree after 45 min or at the cap → "timeout" / "capped for", exit 124
+            5. one JSON line → logs\sessions\runs.jsonl — for EVERY outcome incl. skips (fields: section 12)
             6. remove its own lock
 ```
 
@@ -52,6 +58,12 @@ No script prints environment variables, tokens or keys. The token check uses onl
 
 ## 3. Schedule (IST, PC time)
 
+These times live in ONE file, `scripts/schedule.psd1` (per row: Name, Session, Prompt, Kind Loop/Fixed,
+At, Days = 'Daily' or weekday list, RepeatHours for loops) plus the knobs (45-min cap, 60-min stale lock,
+20-min lock wait, 20-s poll, 45-min look-ahead, 2-min margin, 8-min wrap-up). setup-tasks.ps1 registers
+from it and run-session.ps1 computes priority and caps from it, so they cannot drift apart. Change a
+time there, then re-run `scripts\setup-tasks.cmd`.
+
 | Task (\EF5X\) | Session | Prompt | When |
 |---|---|---|---|
 | EF5X-S1-LOOP | S1 | S1-LOOP.md | hourly at :03, 07:03–23:03, daily |
@@ -71,14 +83,14 @@ Task settings: current user, LogonType Interactive ("Run only when user is logge
 runs on battery and keeps running if the PC switches to battery, MultipleInstances IgnoreNew,
 ExecutionTimeLimit 1 h (CATCHUP 3 h, since it runs up to three 45-min loops). StartWhenAvailable is
 off on purpose: missed runs are not replayed in a burst — CATCHUP does one round instead
-(TEAM-PROTOCOL §4 "catch up once, no burst"). A console window opens for each run; that is the
-interactive logon type. The S1 07:30 note and 08:15 token check share the S1 lock with the hourly
-S1 loop, so if a loop is still running they are skipped (logged) — S1 can move the loop minute if needed.
+(TEAM-PROTOCOL §4 "catch up once, no burst"). No console window opens (section 10). Fixed jobs are
+never skipped because of a loop (section 8), and a loop stops itself before a fixed job (section 9).
 
 ## 4. Lock, timeout, throttle
 
-- **Lock** `locks\<Sx>.lock` (pid + start + prompt), created atomically (CreateNew). Present and
-  < 60 min old → log `skip (already running)`, exit 0. ≥ 60 min old → moved to `locks\stale\` (never
+- **Lock** `locks\<Sx>.lock` (pid + start + prompt), created atomically (CreateNew). For a LOOP: this
+  lock or `<Sx>-fixed.lock` present and < 60 min old → log `skip (already running)`, exit 0 (a FIXED
+  job waits instead, section 8). ≥ 60 min old → moved to `locks\stale\` (never
   deleted; the project forbids rm) and the run proceeds. The script removes only its own lock (pid match).
 - **Timeout** default 45 min (3rd arg). The CLI has no turn limit, so the script waits on the process
   and runs `taskkill /PID <cmd> /T /F` (whole tree: cmd → claude.cmd → node) when the cap is hit;
@@ -110,11 +122,12 @@ S1 loop, so if a loop is still running they are skipped (logged) — S1 can move
 
 ## 6. How to check, how to stop
 
-- Check: `scripts\status-tasks.cmd` — each task's state, last run, last result, next run; locks; usage
-  flag; newest log per session with its last 3 lines; runs today per session (timeouts, non-zero exits).
+- Check: `scripts\status-tasks.cmd` — per task: Task Scheduler state, last run, LastTaskResult, next
+  run, the last runs.jsonl run, and counts today + last 7 days (section 12); locks; usage flag; newest
+  log per session with its last 3 lines.
 - Stop everything: `scripts\remove-tasks.cmd` — unregisters every task in \EF5X\ (a run already going
   ends by itself within 45 min). Pause one task: Task Scheduler → \EF5X\ → right-click → Disable.
-- Re-install / change times: edit `scripts\setup-tasks.ps1`, run `scripts\setup-tasks.cmd` again
+- Re-install / change times: edit `scripts\schedule.psd1`, run `scripts\setup-tasks.cmd` again
   (idempotent, every task re-registered with -Force).
 
 ## 7. Owner's one-time steps
@@ -125,3 +138,83 @@ S1 loop, so if a loop is still running they are skipped (logged) — S1 can move
 3. Double-click `scripts\setup-tasks.cmd` once (after the main session's dry run).
 4. Next day: run `scripts\status-tasks.cmd`, and read DAILY-REPORT.md at 17:00 (section 7 = auto-runs).
 5. To stop: `scripts\remove-tasks.cmd`.
+6. **After the 2026-10-13 revision: re-run `scripts\setup-tasks.cmd` once** (section 11).
+
+## 8. Priority: fixed jobs wait, never skip
+
+Fixed jobs = the rows with `Kind = 'Fixed'` in schedule.psd1: S1-NOTE-0730, S1-TOKEN-0815-CHECK,
+S2-PART-1650, S3-PART-1650, S1-REPORT-1700, S1-PUSHGATE-2100, S1-PLAN-2230.
+
+- If `locks\<Sx>.lock` is held, the fixed job WAITS, re-checking every 20 s, up to 20 min. Log:
+  `fixed job: lock held (<holder>) - waiting up to 20 min, poll 20 s`, then `waited N s for lock`.
+- A lock that turns 60 min old while waiting is moved to `locks\stale\` and taken.
+- Still held after 20 min → it RUNS ANYWAY with its own lock `locks\<Sx>-fixed.lock` (if even that is
+  held: `<Sx>-fixed-<pid>.lock`), so the two runs never remove each other's lock. Log:
+  `lock still held after 20 min - running anyway (waited N s; lock <Sx>-fixed.lock)`.
+- Fixed jobs are not throttled by the usage-limit flag (only S2/S3 loops are).
+- A loop also skips while `<Sx>-fixed.lock` is held, so a loop never starts on top of a fixed job.
+
+## 9. Caps: a loop stops before the next fixed job
+
+At start a loop looks up the next fixed job of the SAME session in schedule.psd1 (today and tomorrow,
+weekday filter applied — the 08:15 token check is Mon–Fri only). If it is due within 45 min:
+
+- deadline = due − 2 min; the prompt gets: `Hard stop at HH:MM. At HH:MM-8 stop starting new work:
+  finish the current step, run tests, commit own files, update PROGRESS, then end.`
+- the hard process timeout = deadline (whole tree killed). Logs: `cap: capped for <job> at HH:MM (...)`
+  at start, `hard stop: capped for <job> at HH:MM - process tree killed` if it is reached.
+- less than 1 min left before the deadline → the loop is skipped (`skip: <job> due at ...`).
+- otherwise: `cap: normal 45 min (next Sx fixed job: <job> at <day HH:MM>, N min away)`.
+
+Caps that apply with today's table: S1 07:03→07:28 (note), S1 08:03→08:13 Mon–Fri (token),
+S1 22:03→22:28 (plan), S2 16:33→16:48 (part), S3 16:18→16:48 (part). S1 16:03/20:03 are > 45 min
+from 17:00/21:00 and keep 45 min (they end by 16:48/20:48 anyway).
+
+## 10. Hidden windows
+
+`scripts/run-hidden.vbs` runs `run-session.cmd <Sx> <prompt>` (or `catchup.cmd` for the CATCHUP
+argument) through `WScript.Shell.Run(cmd, 0, True)`: window style 0 = no console, True = wait, and the
+job's exit code is returned to Task Scheduler. Every task action is now
+`wscript.exe "<repo>\scripts\run-hidden.vbs" <Sx> <prompt>`. Logs are unchanged.
+
+## 11. Re-run setup once (owner)
+
+The tasks registered before this revision still run the old visible `cmd.exe` action and do not know
+schedule.psd1. **Double-click `scripts\setup-tasks.cmd` once.** It re-registers every \EF5X\ task with
+-Force (same names, same times, new hidden action). Check with `scripts\status-tasks.cmd`. Note: on
+2026-10-13 night the agent's shell saw NO task in \EF5X\ (Get-ScheduledTask and schtasks both empty),
+so if status also says `NOT REGISTERED`, running setup-tasks.cmd is required anyway.
+
+## 12. runs.jsonl fields and status counts
+
+One line per outcome (runs AND skips): `session, prompt, queued, start, end, exitCode, timedOut,
+usageLimited, fixedJob, waitedSec, skipped, skipReason (lock | throttle | fixed-due), capped,
+cappedFor, deadline, ranAnyway, lock, whatIf, sim, log`. `queued` = when the task fired; `start` =
+after the lock was taken (differs by `waitedSec` for a fixed job).
+
+status-tasks.ps1 prints per task: scheduler state, last run, LastTaskResult (hex), next run; the last
+runs.jsonl run (exitCode, timedOut, capped for/at, waited, RAN-ANYWAY); and for today and the last 7
+days: runs, skip(lock), waited (count + total seconds), capped, timeout, ran-anyway. Dry-run rows are
+excluded unless `-IncludeDryRun`; `-RunsDir logs\sessions\sim-2026-10-13` reads a test folder.
+
+## 13. Simulated-clock test (2026-10-13, WhatIf, nothing registered, no claude call)
+
+run-session.ps1 test switches: `-Now "yyyy-MM-dd HH:mm"` (simulated clock for priority, caps and log
+times), `-WaitScale 0.01` (every wait/cap/lock age scaled: 20 min = 12 s), `-LogTag`. With `-Now`,
+logs, runs.jsonl and locks go to `logs\sessions\sim-<date>\` — the real locks are never touched.
+Results saved in `logs\sessions\sim-2026-10-13\` (the sim clock includes ~3 s of PowerShell start-up,
+x100 = a few sim minutes of drift):
+
+1. Tue 08:03 S1-LOOP (sleeps far past the cap) → `cap: capped for S1-TOKEN-0815-CHECK at 08:13`,
+   prompt carries `Hard stop at 08:13. At 08:05 stop starting new work ...`, then
+   `hard stop: capped for S1-TOKEN-0815-CHECK at 08:13 - process tree killed`, exit 124.
+2. S1-TOKEN 08:15 started in parallel while the loop held S1.lock → `fixed job: lock held (...) -
+   waiting up to 20 min` → `waited 428 s for lock` → ran with S1.lock, exit 0.
+3. S1.lock held past 20 min (simulated stuck loop) → `lock still held after 20 min - running anyway
+   (waited 1219 s; lock S1-fixed.lock)` → ran, exit 0, `ranAnyway:true`.
+4. Sat 2026-10-17 08:03 S1-LOOP → `cap: normal 45 min (next S1 fixed job: S1-REPORT-1700 at Sat
+   17:00, 537 min away)` — no token cap at the weekend.
+5. Extra: S2 16:33 → capped for S2-PART-1650 at 16:48; a second S2 loop → `skip (already running)`;
+   S3 16:49 → `skip: S3-PART-1650 due at 16:50 - no time`; wscript run-hidden.vbs → hidden run, exit 0.
+6. Parser: 0 errors, 0 non-ASCII bytes in every .ps1/.psd1/.vbs/.cmd; all 11 triggers build from
+   schedule.psd1 (setup-tasks itself was not run).
