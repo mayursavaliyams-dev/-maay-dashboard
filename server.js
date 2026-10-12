@@ -3836,6 +3836,8 @@ app.get("/api/options/analytics", async (req, res) => {
       }));
       res.json({ ...analytics, optionChain, livePrice: price, priceAt: new Date().toISOString(),
                  dataSource: 'Sensibull/BFO', expiry: realChain.expiry,
+                 /* T86 (docs/198 §61): label only — alerts-engine no longer reads this route */
+                 source: 'sensibull-last-close',
                  /* A second vendor. Its fetcher describes the data as "last market close";
                     SENSEX H/L and the chain page use the broker (live.getOptionChain). */
                  priceSource: { vendor: 'sensibull', note: 'last market close per sensibull-fetcher.js, not the broker chain', writesTracker: false },
@@ -3909,6 +3911,8 @@ app.get('/api/nifty/options/analytics', async (req, res) => {
     res.json({
       spotPrice: price, atmStrike: atm, optionChain, livePrice: price,
       priceAt: new Date().toISOString(), dataSource: 'NIFTY/NSE',
+      /* T86: when this chain ARRIVED from the broker (alerts-engine judges every index chain's age the same way) */
+      chainAt: _chainArrivedAt('NIFTY', chain), source: chain.source || 'dhan',
       pcr: { pcr, interpretation: { bias: pcrBias } },
       maxPain: { maxPain: maxPainStrike?.strike || atm, interpretation: 'Max Pain' },
       /* ivPercentile was the literal 50 — "median volatility regime" — with no
@@ -3978,6 +3982,8 @@ app.get('/api/banknifty/options/analytics', async (req, res) => {
     res.json({
       spotPrice: price, atmStrike: atm, optionChain, livePrice: price,
       priceAt: new Date().toISOString(), dataSource: 'BANKNIFTY/NSE',
+      /* T86: when this chain ARRIVED from the broker (alerts-engine judges every index chain's age the same way) */
+      chainAt: _chainArrivedAt('BANKNIFTY', chain), source: chain.source || 'dhan',
       pcr: { pcr, interpretation: { bias: pcrBias } },
       maxPain: { maxPain: maxPainStrike?.strike || atm, interpretation: 'Max Pain' },
       /* ivPercentile was the literal 50 — "median volatility regime" — with no
@@ -4057,6 +4063,7 @@ app.get("/api/options/gamma-blast", async (req, res) => {
         }
       } catch (_) { blast.ai = null; }
     }
+    blast.source = 'sensibull-last-close';   // T86 (docs/198 §61): label only — the chain is the Sensibull fetcher's
     res.json(blast);
   } catch (error) {
     res.status(500).json({ error: "Failed to compute gamma blast", detail: error.message });
@@ -4222,6 +4229,7 @@ app.get("/api/position", async (req, res) => {
     return res.json({ open: true, position: openPosition, currentPrice,
       stale: true, priceAgeMs, lastGoodPriceAt: Number.isFinite(atMs) ? new Date(atMs).toISOString() : null,
       staleReason: `live LTP read failed (${ltpError}) — the moving stop was NOT moved; price shown is the last stored one`,
+      source: 'sensibull-last-close',   // T86 (docs/198 §61): the LTP comes from the Sensibull fetcher, not the broker
       mult: m.toFixed(3), pnlPct: ((m - 1) * 100).toFixed(1), status: 'PRICE_STALE',
       target: +(entryP * TARGET_MULT).toFixed(2),
       trailStop: +(openPosition.movingStop || 0).toFixed(2), trailLocked: !!openPosition.trailLocked,
@@ -4242,6 +4250,9 @@ app.get("/api/position", async (req, res) => {
     open: true,
     position: openPosition,
     currentPrice,
+    /* T86 (docs/198 §61): label only. "stale:false" means the READ succeeded; the LTP itself is the Sensibull
+       fetcher's ("last market close"), not the broker chain — the stop moves on it (follow-up, risk path) */
+    source: 'sensibull-last-close',
     stale: false, priceAgeMs: 0, lastGoodPriceAt: new Date(nowMs).toISOString(),
     mult: mult.toFixed(3),
     pnlPct,
@@ -7213,7 +7224,7 @@ app.get('/api/selftest', async (req, res) => {
         return n > 0 ? { status: 'PASS', detail: `${n} strikes`, count: n } : { status: 'FAIL', detail: 'empty chain' }; } },
     { key: 'chainSx', label: 'SENSEX option chain', fn: async () => {
         const d = await _stFetch('/api/options/analytics'); const n = (d.optionChain || []).length;
-        return n > 0 ? { status: 'PASS', detail: `${n} strikes`, count: n } : { status: 'FAIL', detail: 'empty chain' }; } },
+        return n > 0 ? { status: 'PASS', detail: `${n} strikes (Sensibull, last close — T86)`, count: n, source: 'sensibull-last-close' } : { status: 'FAIL', detail: 'empty chain' }; } },
     { key: 'pattern', label: 'Pattern Signals', fn: async () => {
         const d = await _stFetch('/api/pattern-signals?inst=ALL&tf=15,60'); const n = d.count || 0;
         return n > 0 ? { status: 'PASS', detail: `${n} signals`, count: n } : { status: 'WARN', detail: '0 (no candles / closed)' }; } },
@@ -8111,6 +8122,26 @@ if (live && Object.prototype.hasOwnProperty.call(live, 'onChainArrival')) {
 /* T68: per-index chain age + lane wait, read-only. `connector` is the connector's own view
    (reads, high-priority reads, wait in the shared chain lane); `observed` is what the feed
    monitor saw. */
+/* T86 (docs/198 §61): the LAST broker index chain the connector holds — the one the bot loop already fetched.
+   This route NEVER fetches (no chain-lane load): alerts-engine reads SENSEX here instead of the Sensibull route
+   (/api/options/analytics, "last market close"). chainAt = when that chain ARRIVED; the reader judges staleness.
+   bars:'sampled' = one REST chain sample. No chain held / another connector → 503, the reader fails closed. */
+app.get('/api/index-chain/latest', (req, res) => {
+  const inst = String(req.query.inst || '').toUpperCase();
+  if (!['NIFTY', 'BANKNIFTY', 'SENSEX'].includes(inst)) return res.status(400).json({ ok: false, error: 'inst must be NIFTY, BANKNIFTY or SENSEX' });
+  const c = live && typeof live.peekChain === 'function' ? live.peekChain(inst) : null;
+  const ch = c && c.data;
+  if (!ch || !Array.isArray(ch.strikes) || !ch.strikes.length) {
+    return res.status(503).json({ ok: false, inst, code: 'NO_CHAIN', optionChain: [],
+      error: typeof (live && live.peekChain) === 'function' ? `no ${inst} chain has arrived from the broker yet (this route never fetches)` : `connector ${CONNECTOR_NAME} has no chain cache to read` });
+  }
+  const leg = (l) => ({ ltp: _numOrNull(l && l.ltp), oi: _numOrNull(l && l.oi), changeOI: _numOrNull(l && l.changeOI), volume: _numOrNull(l && l.volume), iv: _numOrNull(l && l.iv) });
+  const chainAt = Number.isFinite(c.at) ? c.at : _chainArrivedAt(inst, ch);
+  res.json({ ok: true, inst, source: ch.source || 'dhan', segment: _chainArrivalRec.SEGMENT[inst] || null, fetched: false, bars: 'sampled',
+    expiry: ch.expiry || null, spotPrice: _numOrNull(ch.spotPrice), atmStrike: _numOrNull(ch.atmStrike),
+    chainAt, chainAgeSec: chainAt === null ? null : Math.round((Date.now() - chainAt) / 100) / 10,
+    optionChain: ch.strikes.map((s) => ({ strike: s.strike, ce: leg(s.ce), pe: leg(s.pe) })) });
+});
 app.get('/api/feed/index-chains', (_req, res) => {
   let lane = null, connector = null;
   try { lane = require('./dhan-rate').stats().chain || null; } catch (e) { lane = { error: e.message }; }

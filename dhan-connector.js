@@ -733,6 +733,14 @@ class DhanConnector {
     return c && c.data && c.at ? c.at : null;
   }
 
+  /** T86: the last chain of `inst` that ARRIVED, as held in the cache — { at, data } or null. NEVER fetches:
+      a reader that must not add load to the chain lane (alerts-engine's SENSEX input) takes what the bot loop
+      already fetched, and judges its age itself. */
+  peekChain(inst) {
+    const c = this._chainCache[String(inst || '').toUpperCase()];
+    return c && c.data && c.at ? { at: c.at, data: c.data } : null;
+  }
+
   async getNiftyOptionChain(spot = null) { return this._chain('NIFTY', spot); }
   async getBankNiftyOptionChain(spot = null) { return this._chain('BANKNIFTY', spot); }
   async getOptionChain(spot = null) { return this._chain('SENSEX', spot); }

@@ -52,6 +52,13 @@ const r2 = (v) => (isNum(v) ? Math.round(v * 100) / 100 : null);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dMon = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? `${d.slice(8, 10)}-${MON[Number(d.slice(5, 7)) - 1]}` : String(d || '—'));
 const INDICES = new Set(['NIFTY', 'BANKNIFTY', 'SENSEX', 'FINNIFTY', 'MIDCPNIFTY', 'BANKEX']);
+/* T86 (docs/198 §61): the index chain inputs — [inst, route, chainAt required]. All three are Dhan chains. */
+const CHAIN_SOURCES = Object.freeze([
+  ['NIFTY', '/api/nifty/options/analytics', false],
+  ['BANKNIFTY', '/api/banknifty/options/analytics', false],
+  ['SENSEX', '/api/index-chain/latest?inst=SENSEX', true],
+]);
+const CHAIN_MAX_AGE_MS = 60e3;   // a chain that ARRIVED more than 60 s ago is stale (bot loop reads every ~4.5 s + lane wait)
 const inr = (v) => (isNum(v) ? '₹' + Math.round(v).toLocaleString('en-IN') : '—');
 const px = (v) => (isNum(v) ? '₹' + v.toFixed(2) : '—');
 
@@ -89,7 +96,7 @@ const RULES = [
     defaults: { minScore: 8, maxAgeMin: 10 } },
   { id: 'oiPriceMismatch', n: 7, p: 'P2', name: 'OI–price mismatch (strength ≥ 7, types 1–9)', family: 'mismatch', wired: 'PARTIAL',
     partial: 'stocks: the 210-stock chain sweep reaches each symbol every ~41-42 min (measured 2026-10-01…10-08; 14 min in September), so a stock\'s window is its previous sweep, not 15 min — the real window is on every alert; stock types 3-5 use NSE OI spurts (futures + options combined, ~3 min). Index: no futures OI in the bot — types 3-5 use the polled strikes\' total option OI. A symbol needs minHist baseline samples of its own changes before any strength exists (stocks seeded from the archive; index builds live, ~1 session).',
-    uses: 'oi-mismatch.js over: index chain polls (/api/*/options/analytics), data/stock-options/<day>.jsonl (sweep), nse-sources.oiUnderlyings()',
+    uses: 'oi-mismatch.js over: index chain polls (Dhan: /api/nifty|banknifty/options/analytics, SENSEX /api/index-chain/latest — T86), data/stock-options/<day>.jsonl (sweep), nse-sources.oiUnderlyings()',
     note: 'nine OI-vs-price divergences (docs/204), strength 1-10 = 2.5 × geometric mean of the legs\' z-scores against the symbol\'s own history (each z capped at 4). DESCRIPTIVE: OI build-up rules measured no edge (OI panel −2.7 pts vs market, 20 sessions); every alert carries a forward scorecard and is "unmeasured" until its type has n ≥ 30 outcomes',
     defaults: { minStrength: 7, lookbackMin: 15, zMin: 1, minHist: 20 } },
   { id: 'ivSpike', n: 8, p: 'P2', name: 'IV spike (ATM IV +3 pts in 15 min)', family: 'iv', wired: 'PARTIAL',
@@ -1051,16 +1058,34 @@ class AlertsEngine {
     const base = series || { key, v: new Float64Array(NMIN).fill(NaN), oi: new Float64Array(NMIN).fill(NaN), ...extra };
     return { ...base, p, wsFinal: true };
   }
+  /* T86 (docs/198 §61): every index chain is a BROKER (Dhan) chain, judged by the same freshness rule. SENSEX used to
+     come from /api/options/analytics — the Sensibull route, whose fetcher says "last market close", stamped with the
+     poll time so its age was invisible. It now reads the SENSEX chain the bot loop already fetched
+     (/api/index-chain/latest — never fetches, no extra chain-lane load). chainAt = when the chain ARRIVED from the
+     broker; older than CHAIN_MAX_AGE_MS → stale → null. SENSEX must carry a chainAt and has NO fallback (no minute-record
+     parity, never the Sensibull route): unavailable = "SENSEX input unavailable — no SENSEX alerts". `at` stays the
+     poll time (the history grid every rule reads is unchanged). */
   async readChains(t) {
     const out = {};
-    for (const [inst, url] of [['NIFTY', '/api/nifty/options/analytics'], ['BANKNIFTY', '/api/banknifty/options/analytics'], ['SENSEX', '/api/options/analytics']]) {
+    for (const [inst, url, needAt] of CHAIN_SOURCES) {
+      let meta = { source: null, chainAt: null, ageSec: null, stale: null, bars: 'sampled' };
       try {
         const j = await this._get(url);
         const rows = Array.isArray(j && j.optionChain) ? j.optionChain : [];
         if (!rows.length || !isNum(Number(j.spotPrice))) throw new Error(j && j.error ? j.error : 'empty chain');
-        out[inst] = { inst, at: t, spot: Number(j.spotPrice), atm: j.atmStrike, rows };
-      } catch (e) { out[inst] = null; this._in('chain:' + inst, false, { error: String(e.message || e).slice(0, 160) }); continue; }
-      this._in('chain:' + inst, true, { strikes: out[inst].rows.length });
+        const ca = Number(j.chainAt), chainAt = j.chainAt != null && isNum(ca) && ca > 0 ? ca : null;
+        const ageMs = chainAt === null ? null : t - chainAt;
+        meta = { source: j.source || null, chainAt, ageSec: ageMs === null ? null : Math.round(ageMs / 100) / 10, stale: ageMs === null ? null : ageMs > CHAIN_MAX_AGE_MS, bars: 'sampled' };
+        if (needAt && chainAt === null) throw new Error('the chain carries no chainAt — its age is unknown');
+        if (meta.stale) throw new Error(`stale: the chain arrived ${meta.ageSec} s ago (limit ${CHAIN_MAX_AGE_MS / 1000} s)`);
+        out[inst] = { inst, at: t, spot: Number(j.spotPrice), atm: j.atmStrike, rows, chainAt, stale: false, source: meta.source, bars: 'sampled' };
+      } catch (e) {
+        out[inst] = null;
+        const msg = String(e.message || e).slice(0, 160);
+        this._in('chain:' + inst, false, { error: inst === 'SENSEX' ? `SENSEX input unavailable — no SENSEX alerts (${msg})` : msg, url, ...meta });
+        continue;
+      }
+      this._in('chain:' + inst, true, { strikes: out[inst].rows.length, url, ...meta });
     }
     return out;
   }
@@ -1171,6 +1196,8 @@ class AlertsEngine {
       const dte = prob.sessionsBetween(ctx.day, exp, cal);
       const lot = reg ? safe(() => reg.lotSize(inst), null) : null;
       if (!ch) {
+        /* T86: SENSEX fails CLOSED — no chain (unavailable / stale / no chainAt) = no SENSEX contracts at all */
+        if (inst === 'SENSEX') continue;
         /* chain poll down: fall back to the minute record, spot by put-call parity — the same
            method the probability table was measured with */
         if (!ctx.index) continue;
@@ -2130,4 +2157,4 @@ function newSeries(key, extra = {}) {
 }
 function safe(fn, dflt) { try { return fn(); } catch (_) { return dflt; } }
 
-module.exports = { AlertsEngine, RULES, RULE, labelBars, BARS_OFFICIAL, BARS_SAMPLED, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, muteChangeRows, INFO_ONLY, isInfoOnly, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };
+module.exports = { AlertsEngine, CHAIN_SOURCES, CHAIN_MAX_AGE_MS, RULES, RULE, labelBars, BARS_OFFICIAL, BARS_SAMPLED, MUTE_LOCK, OWNER_MUTED, isOwnerMuted, muteChangeRows, INFO_ONLY, isInfoOnly, P2_TRADE_RULES, P2_TRADE_NEVER, isP2Trade, alertScore, isCapped, p2CapCount, defaultConfig, validateConfig, chartLink, candleOpen, formatMessage, emaSeries, atr, supertrend, barsFromMinutes, CHART_TFS, OPEN, CLOSE, NMIN, OS_ALERTS, OS_ALERTS_HELD, applyOptionSystem };

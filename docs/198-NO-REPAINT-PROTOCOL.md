@@ -232,3 +232,43 @@ reversal-engine (scanner bars1m incl. sampled minutes), stock/server.js (separat
 use official 1-min for any measurement. The WS-trade option bars are measured for the first time on 2026-10-13:
 `node tools/phase2-verify-day.js --day 2026-10-13 --only ws-bars --dry` (plan, 0 calls), then after 15:45
 `… --only ws-bars --fetch` (≤ 45 governed Dhan calls) → reports/phase2-verify-2026-10-13-ws-bars.json, same pass bar.
+
+## §61 — T86: alerts-engine's SENSEX chain now comes from the broker (Dhan), not Sensibull last-close (S1, 2026-10-12 21:4x)
+
+**Before (Verified — characterization test run before the change, output in backups/T86_2026-10-12/characterization-before.txt):**
+`alerts-engine.readChains` read NIFTY / BANKNIFTY from `/api/nifty|banknifty/options/analytics` (Dhan, fetched through the
+connector) but SENSEX from `/api/options/analytics` — the Sensibull route (`sensibull-fetcher.js` header: "last market
+close"). The engine stamped every chain with its own POLL time (`at: t`), so the vendor's age was never seen.
+**Measured** 21:35 IST: the route's `lastUpdated` = 15:32 IST, 363 min old, served as the current chain (expected after the
+close; **intraday age Unknown** — not measurable with the market closed). Also measured: Sensibull sends `ltp` / `iv` as
+STRINGS, so `isNum()` refused every SENSEX IV — the SENSEX IV rules never had an IV.
+
+**After (live at the next restart):**
+
+| Piece | Change |
+|---|---|
+| `dhan-connector.js` | `peekChain(inst)` → the cached `{ at, data }` or null. Never fetches. |
+| `server.js` | `GET /api/index-chain/latest?inst=NIFTY|BANKNIFTY|SENSEX` — the chain the bot loop already fetched (bot loop reads SENSEX every ~4.5 s in market hours; oi-snap every 60 s). No fetch, no await → **0 extra chain-lane calls**. Returns `source, segment (BSE_FNO), fetched:false, bars:'sampled', expiry, spotPrice, atmStrike, chainAt, chainAgeSec, optionChain[]`; 503 `NO_CHAIN` when nothing is held (or another connector). NIFTY / BANKNIFTY analytics now also return `chainAt` + `source` (label only). |
+| `alerts-engine.js` | `CHAIN_SOURCES`: SENSEX → `/api/index-chain/latest?inst=SENSEX`, chainAt required. One rule for all three: `chainAt` older than `CHAIN_MAX_AGE_MS` = 60 s → stale → chain null. Chain objects + input panel carry `chainAt, ageSec, stale, source, bars:'sampled', url`. `at` stays the poll time (history grid unchanged). |
+| fail closed | SENSEX unavailable / stale / undated / route missing → input `chain:SENSEX` = "SENSEX input unavailable — no SENSEX alerts (…)", and `contracts()` gives **no** SENSEX contracts (the minute-record put-call-parity fallback is NOT used for SENSEX; NIFTY / BANKNIFTY keep it). The Sensibull route is named nowhere in alerts-engine.js. SENSEX alerts from official 5-min candles (`/api/chart/candles`) are not chain inputs and are unchanged. |
+
+**Expected effect on 10-13 (Estimated):** SENSEX chain alerts (walls, IV, OI-mismatch, writing-flow, candidates) now see
+the live broker chain; SENSEX IV rules can fire for the first time (Dhan IV is numeric); all SENSEX strikes the broker
+returns are rows (Sensibull gave ATM ±10). Before the restart the old engine keeps reading Sensibull.
+**Risk:** if the bot loop is stopped (`botRunning` false) only the 60 s oi-snap read refreshes the SENSEX cache → age near
+the 60 s limit → SENSEX may flap unavailable. That is the fail-closed side by design.
+
+**Other consumers of Sensibull data (report; labelled `source:'sensibull-last-close'` where cheap):**
+
+| Consumer | Shows last-close as live? | Label |
+|---|---|---|
+| `/api/options/analytics` (pages: none in public/ except the smoke list) | yes — `priceAt` is "now" | `source` added (already had `priceSource.note`) |
+| `/api/options/gamma-blast` (command.html, command-pro.html, `?ai=1` → Claude prompt) | yes — SENSEX gamma alert + AI advisory on Sensibull chain | `source` added |
+| `/api/position` (SENSEX paper position; command.html, trade.html) | **yes — and it is a RISK path:** the moving stop is moved on the Sensibull LTP with `stale:false` (and LTP is a string) | `source` added; **fix = follow-up task (risk path → characterization test first)** |
+| pattern-signals SENSEX (`PS_INSTS.SENSEX.analytics` → `/api/options/analytics`: OI, PCR, max pain, ATM) | yes, inside the verdict | not labelled (internal object; follow-up) |
+| `/api/selftest` chainSx | it PASSes on a Sensibull chain | detail now says "(Sensibull, last close — T86)" + `source` |
+| `free-chain.js` (live-connector.js only — not the selected Dhan connector) | n/a while Dhan is the connector | none |
+
+Tests: test/alerts-sensex-chain.test.js (22: measured facts, route, fresh / stale / undated / 503 / 404, NIFTY labels,
+no SENSEX minute fallback, route + peek never fetch, labels present); alerts-engine 173 (non-trading-day guard now also
+covers `index-chain/latest`). Backups: backups/T86_2026-10-12/.

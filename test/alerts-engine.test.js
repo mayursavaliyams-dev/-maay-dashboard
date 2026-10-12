@@ -434,7 +434,7 @@ async function systemAndSummary() {
     const asked = [];
     const Ew = engine({ isTradingDay: () => false, fetch: async (u) => { asked.push(u); throw new Error('no live API in tests'); }, banList: async () => ({ ok: false }) });
     const c0 = await Ew.collect(T(10, 20));
-    ok(c0.tradingDay === false && Object.keys(c0.chains).length === 0 && c0.stock === null && c0.index === null && !asked.some((u) => /options\/analytics|\/api\/positions|\/api\/chart\/candles/.test(u)) && Ew.inputs.session && Ew.inputs.session.tradingDay === false,
+    ok(c0.tradingDay === false && Object.keys(c0.chains).length === 0 && c0.stock === null && c0.index === null && !asked.some((u) => /options\/analytics|index-chain\/latest|\/api\/positions|\/api\/chart\/candles/.test(u)) && Ew.inputs.session && Ew.inputs.session.tradingDay === false,
       `a non-trading day at 10:20: no chain, minute, position or candle read (${asked.length} other calls), and the input panel says why`);
     const Lw = fire(Ew, ctxAt(Ew, T(10, 20), { chains: { NIFTY: chain(T(10, 20)) }, tradingDay: false, positions: { ok: true, positions: [{ inst: 'NIFTY', strike: 25000, type: 'CE', entry: 5, qty: 65 }] } }));
     const market = ['lottery', 'posPremium', 'ivCrush', 'volBurst', 'ivSpike', 'oiWallShift', 'squeezeBreakout', 'eodReminder', 'heavyWriting', 'writersCovering', 'candidates', 'milestones'];
