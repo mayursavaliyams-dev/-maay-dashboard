@@ -87,7 +87,9 @@ function validate(c) {
 }
 /** read + validate config/highlow.json (or `file`); throws naming every bad key */
 function loadConfig(file = process.env.HIGHLOW_CONFIG || CONFIG_FILE) {
-  const c = JSON.parse(fs.readFileSync(file, 'utf8'));
+  /* T43 (2026-10-12): read through safe-write (validated read, .bak recovery, throws on corrupt / absent — never a
+     default) — the module enters server.js's require graph with highlow.mount.js, so the perf ratchet counts it */
+  const c = require('./safe-write.js').readJsonSync(file);
   const v = validate(c);
   if (!v.ok) throw new Error(`config/highlow.json invalid: ${v.errors.join('; ')}`);
   return c;
@@ -169,7 +171,10 @@ function maxWriting(legs, T, wcfg, lot) {
  */
 function buildLevels(inp, T, cfg, ocfg) {
   const levels = [], missing = [];
-  const add = (type, v) => { if (isNum(v) && v > 0) levels.push({ type, price: v }); else missing.push(type); };
+  /* inp.withhold (optional, T43 live mount): { TYPE: reason } — a level whose input is known to be incomplete (e.g. the
+     previous session is not in the daily file) is reported missing instead of being computed from stale bars */
+  const W = inp.withhold || null;
+  const add = (type, v) => { if (!(W && W[type]) && isNum(v) && v > 0) levels.push({ type, price: v }); else missing.push(type); };
   const pd = prevDay(inp.daily || [], inp.day);
   add('PDH', pd && pd.high); add('PDL', pd && pd.low);
   const pw = prevWeek(inp.daily || [], inp.day);

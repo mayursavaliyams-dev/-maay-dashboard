@@ -15215,6 +15215,10 @@ catch (e) { console.error('[autochart] mount failed:', e.message); }
 try { require('./outlook.mount.js').mount(app); console.log('[outlook] mounted — /api/outlook/*'); }
 catch (e) { console.error('[outlook] mount failed:', e.message); }
 /* <<< outlook mount <<< */
+/* >>> highlow + paper-books mounts (T43 docs/222 §8, T44 docs/242) — INFO_ONLY / read-only, no order code >>> */
+try { require('./highlow.mount.js').mount(app); console.log('[highlow] mounted — /api/highlow/zones'); } catch (e) { console.error('[highlow] mount failed:', e.message); }
+try { require('./paper-books.mount.js').mount(app); console.log('[paper-books] mounted — /api/paper/books'); } catch (e) { console.error('[paper-books] mount failed:', e.message); }
+/* <<< highlow + paper-books mounts <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
 catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:', e.message); }

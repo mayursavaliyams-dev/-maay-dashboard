@@ -398,7 +398,10 @@ console.log('\nrollback');
     /* T83/T84 (2026-10-12): ema-cross also READS the WebSocket close grace (config) and hands its stock ladder contracts to the
        scanner's ws-bars router (peek: registerOptions / reconcileKey — candle building stays in candles.js); alerts-engine READS
        the FINAL 1-min option closes through ws-bars peek(). Neither registers a scanner. */
-    'alerts-engine.js': 1, [path.join('test', 'ws-candles.test.js')]: 3 };
+    'alerts-engine.js': 1, [path.join('test', 'ws-candles.test.js')]: 3,
+    /* T44 (2026-10-12): the unified paper-books view READS the scanner's paper-book.json ledger (one BOOKS row, the same
+       file risk-module.js reads) — read only, never registers */
+    'paper-books.js': 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

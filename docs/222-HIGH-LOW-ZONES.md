@@ -234,3 +234,54 @@ scanner's dependency guard; backup `backups/highlow_2026-10-10/test/`). Not touc
 option-system.json, PROGRESS-S1.md, WORKLOCK.md.
 
 Re-run (0 Dhan calls): `node bt-highlow.js run --force && node bt-highlow.js report`.
+
+## 8. Live API — GET /api/highlow/zones (T43, 2026-10-12)
+
+Read only, INFO ONLY, 0 broker calls, writes nothing. Files: `highlow-data.js` (point-in-time inputs from files on
+disk), `highlow.mount.js` (route), `test/highlow-api.test.js` (33 assertions: express on an ephemeral port over a
+synthetic fixture). `highlow-zones.js` changed twice, both backward compatible (its 51 tests pass): `loadConfig` reads
+through safe-write (it enters server.js's require graph, so the perf ratchet would have counted a raw parse), and
+`buildLevels` honours an optional `inp.withhold` ({ TYPE: reason }) so a level with an incomplete input is MISSING
+instead of computed from stale bars. Restore: `git show e40de0ff:highlow-zones.js`.
+
+`GET /api/highlow/zones?symbol=NIFTY&day=YYYY-MM-DD&at=HH:MM` — day default today (future → 400, holiday → 404);
+`at` default 15:30 for a past day / now for today, clamped to the request time and floored to 5 min = `asOf`.
+Nothing that closed after asOf is read (POISON test: every bar after 12:00 changed ×1.5 / OI ×3 → the 12:00 answer is
+byte-identical).
+
+```
+{ ok, info:'INFO_ONLY', verdict:'INFO ONLY — backtest PF 0.58 = luck (random 0.57)', notASignal,
+  backtest:{ source, window, decision:'INFO ONLY', gated:{family:'HL', n:0}, ungated:{family:'HLC', n:720, pf:0.58,
+             winPct:35.7, rsPerTrade:-1323}, random:{family:'B0', pf:0.57}, reading },
+  symbol, day, isIndex, asOf, asOfIst, requestedAt, spot, atrDaily, mergeDist, zonesNote,
+  levels:{ PDH|PDL|PWH|PWL|ORBH|ORBL|VWAP_UP|VWAP_DN|CPR_TC|CPR_BC|CE_WALL|PE_WALL|MAX_CW|MAX_PW:
+           { price, knownAt, knownAtIst, source } | null },
+  missing:[{ type, reason }],
+  zones:[{ id, lo, hi, mid, strength, count, types[], levels[{type, price}], position:'above'|'below'|'at',
+           minStrengthMet, confirmedAt (≤ asOf), broken:null|{ at, atIst, label, covering }, info:'INFO_ONLY' }],
+  broken:[{ at, atIst, role:'LOW'|'HIGH', lo, hi, mid, strength, types, label, covering, info:'INFO_ONLY' }],
+  sources:{ spot1m, daily, options, lot, eodOi, market, errors[] }, brokerCalls:0, cached? }
+errors: { ok:false, code: BAD_REQUEST 400 | NOT_A_TRADING_DAY 404 | NO_SPOT 404 | SPOT_SCALE_MISMATCH 409 | ERROR 500,
+          error, info:'INFO_ONLY', verdict, backtest }
+```
+
+No CALL / PUT and no `side` anywhere (asserted). The scanDay "signal" events are dropped; only "broken" marks are kept.
+Data (Measured on 2026-10-12): index spot = `bt-data/<idx>-1min.json` (includes today after its 15:52 refresh; no
+volume → VWAP missing); stock spot = stock-1min / od-forward-1min / phase4 spot1m (stops 15:14); stock daily = the
+last 70 NSE bhav-equity files before the day (corporate-action adjusted like bt-phase4-data) — they END 2026-10-07, so
+for stocks PDH/PDL/CPR/PWH/PWL are withheld with the reason until bhav is refreshed; OI levels only where
+`bt-data/phase4/cache/ro` holds the day (≤ 2026-10-09) — for later days the four OI levels are missing with that
+reason. Fail closed: previous session missing → PDH/PDL/CPR withheld; previous week incomplete → PWH/PWL withheld;
+1-min spot vs bhav close or vs the option series' as-traded spot off by > 10 % → 409 SPOT_SCALE_MISMATCH (TRENT
+2026-05-15 is caught). Not used here: previous-session bhav OI, the NIFTY market filter, a stock lot (the ≥ 1-lot OI
+filter is skipped for stocks) — each stated in `sources`. Cache 60 s (today) / 30 min (past day).
+
+server.js block (coordinator adds it beside the outlook mount; S2 T56 reads it):
+
+```
+/* T43 High-Low zones — INFO_ONLY, read-only, 0 broker calls (docs/222 §8) */
+try { require('./highlow.mount.js').mount(app); console.log('[highlow] mounted — /api/highlow/zones (INFO_ONLY)'); } catch (e) { console.error('[highlow] mount failed:', e.message); }
+```
+
+Follow-up (not done): live OI levels for today from the bot's writing-flow snaps (`data/writing-flow/<day>.jsonl`)
+and a bhav-equity refresh job, so today's stock zones are not mostly withheld.
