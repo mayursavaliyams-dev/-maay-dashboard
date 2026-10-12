@@ -57,7 +57,8 @@ const IVOI = require('./ivoi');
 const MC_ = (() => { try { return require('../market-calendar'); } catch (_) { return null; } })(); const isHol_ = (day) => !!(MC_ && MC_.isHoliday(day));   /* NSE holidays (config/market-holidays.json), 02-10-2026 */
 
 const MIN = 60e3;
-const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const LIVE = { current: null };       // T77: the mounted scanner's read-only FINAL-bar door (module.exports.peek)
+const isNum =(v) => typeof v === 'number' && Number.isFinite(v);
 const minusDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') - n * 86400e3).toISOString().slice(0, 10);
 /* the warm cache format: v2 = written by fix round 1, ONE vendor (Dhan) — a v1 file may hold
    Upstox minutes (docs/199 C1) and is never read again */
@@ -1471,6 +1472,19 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     app.get('/api/ema-scanner/config', (_req, res) => res.json({ ok: true, config: cfg }));
   }
 
+  /* T77 (2026-10-12): a READ-ONLY door for ema-cross — its 5-min crosses are decided on the SAME FINAL bars this
+     scanner decides on (C.finalAt = closed + finalize lag + finality(), on this symbol's own builder of exchange
+     1-min minutes). Nothing is read from the broker for it and nothing here changes. */
+  LIVE.current = {
+    finalAt: (symbol, tf, barT, t = now()) => {
+      const x = st.sym.get(String(symbol || '').toUpperCase());
+      if (!x) return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: `${symbol} is not in the EMA scanner universe` };
+      if (!x.warm) return { state: 'WAIT', reason: 'WARMUP INCOMPLETE', detail: `the EMA scanner is still warming ${x.symbol}` };
+      return C.finalAt(x.builder, tf, barT, t);
+    },
+  };
   return { tick, warmup, refreshBoard, report, writeReport, statusView, book, state: st, ivoi: ivs, stop: () => { if (timer) clearInterval(timer); try { ivs.flush(); } catch (_) { /* best effort */ }
     if (lock.file && writer && HELD.has(lock.file)) { HELD.delete(lock.file); try { const j = JSON.parse(fs.readFileSync(lock.file, 'utf8')); if (j.pid === process.pid) fs.unlinkSync(lock.file); } catch (_) { /* already gone */ } } for (const r of clients) { try { r.end(); } catch (_) { /* gone */ } } clients.clear(); } };
 };
+/* T77: the mounted scanner's FINAL-bar door for ema-cross (null until mounted) */
+module.exports.peek = () => LIVE.current;

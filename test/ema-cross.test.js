@@ -42,7 +42,15 @@ const quoteBatch = async (seg, list) => {
 const cfgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exc-'));
 const cfgFile = path.join(cfgDir, 'wl.json');
 fs.writeFileSync(cfgFile, JSON.stringify({ expiry: '2026-10-27', lists: [{ list: '01 TEST', stocks: [{ symbol: 'AAA', strikes: [1000, 1010] }] }] }));
-const mount = (dir, hist, upstox) => require('../ema-cross.js')(null, { dir, hist: hist || mkHist(), quoteBatch, cfgFile, noTimer: true, upstox: upstox === undefined ? null : upstox });
+/* T77: the stock's FINAL 5-min bars come from the EMA scanner's door (C.finalAt on a CandleBuilder of exchange 1-min
+   minutes read by `clock`) — here a real CandleBuilder fed from the same fake exchange */
+const CND = require('../ema-scanner/candles.js'); const SCFG = require('../ema-scanner/config.js').load();
+const finalSource = { finalAt: (sym, tf, b, T) => {
+  if (sym !== 'AAA') return { state: 'WAIT', reason: 'NO FINAL SOURCE' };
+  const B = new CND.CandleBuilder(SCFG, sym); B.upsert1m(minuteRows('1000', '2026-09-28',new Date(T + 5.5 * 3600e3).toISOString().slice(0, 10)), { settledBy: T });
+  return CND.finalAt(B, tf, b, T);
+} };
+const mount = (dir, hist, upstox) => require('../ema-cross.js')(null, { dir, hist: hist || mkHist(), quoteBatch, cfgFile, noTimer: true, upstox: upstox === undefined ? null : upstox, finalSource });
 const X = require('../ema-cross.js');
 
 (async () => {
@@ -73,9 +81,11 @@ const X = require('../ema-cross.js');
   await run(at(DAY, 9, 20, 3));
   ok(s.cand.size === 1 && ex.S.closed.has(OPEN), 'first 5-min candle closed at 09:20');
   ok(s.state === false && ex.S.alerts.length === 0, 'still falling trend on the first candle: not aligned, no alert');
-  await run(at(DAY, 11, 0, 3));
+  await run(at(DAY, 11, 0, 9));          // T77: the 10:55-11:00 alignment is decided once FINAL (11:00:05 = close + 5 s lag), not at 11:00:01.5
   const aS = ex.S.alerts.filter((a) => a.key === 'S:AAA'), aC = ex.S.alerts.filter((a) => a.key === ce.key);
-  ok(aS.length === 1 && aC.length === 1, 'exactly one alert each for the stock and the CE (a new alignment, then it stays aligned)');
+  /* T77: the stock on its FINAL bar; the CE has no exchange source intraday → its sampled candles never alert (was: 1 each) */
+  ok(aS.length === 1 && aC.length === 0 && aS[0].final === true, 'exactly one alert for the stock, on a FINAL bar (a new alignment, then it stays aligned); none for the CE (sampled only)');
+  ok(ex.S.final.heldProvisional >= 1, `the CE's sampled alignment is held, not emitted (heldProvisional ${ex.S.final.heldProvisional})`);
   ok(ex.S.alerts.every((a) => !a.fromHistory && a.list === '01 TEST'), 'live alerts, with the watchlist name');
   const a = aS[0];
   ok(a.ema9 > a.ema21 && a.ema21 > a.ema50 && a.close > a.ema50, `alert numbers obey the rule (close ${a.close}, EMA ${a.ema9}/${a.ema21}/${a.ema50})`);
@@ -84,7 +94,7 @@ const X = require('../ema-cross.js');
   ok(pe.todayRead === true, 'PE with day volume 0 at its first price: nothing to read from the broker (not left waiting in a "hole")');
   ok(s.state === true && ex.S.alignedNow >= 2, 'aligned-now count');
   const v = ex.view();
-  ok(v.alerts.length === 2 && v.alerts[0].ltp > 0 && v.alerts.every((x) => x.stillAligned === true), 'view: LTP now and "still aligned" added');
+  ok(v.alerts.length === 1 && v.alerts[0].ltp > 0 && v.alerts.every((x) => x.stillAligned === true), 'view: LTP now and "still aligned" added');
   ok(v.counts.stocks === 1 && v.counts.contracts === 2 && v.counts.unresolved === 2, 'view counts');
   const liveTime = a.time;
   /* 30-09 additions for ema-x: close listener, provider + last tick time on each candle */
@@ -100,9 +110,9 @@ const X = require('../ema-cross.js');
   delete require.cache[require.resolve('../ema-cross.js')];
   ex = require('../ema-cross.js')(null, { dir, hist: mkHist(), quoteBatch, cfgFile, noTimer: true });
   clock += 3000; await ex.tick(); await sleep(60); clock += 3000; await ex.tick(); await sleep(60);
-  ok(ex.S.alerts.length === 2, 'restart: the 2 alerts restored');
+  ok(ex.S.alerts.length === 1, 'restart: the alert restored');
   await run(at(DAY, 11, 20, 3));
-  ok(ex.S.alerts.length === 2 && ex.S.items.get('S:AAA').todayRead === true, 'restart mid-day: today re-read from Dhan, the same alerts are not repeated');
+  ok(ex.S.alerts.length === 1 &&ex.S.items.get('S:AAA').todayRead === true, 'restart mid-day: today re-read from Dhan, the same alerts are not repeated');
 
   /* ── today's candles are saved; a restart restores them (no broker re-read) ── */
   ok(fs.existsSync(path.join(dir, `ema-cross-candles-${DAY}.json`)), 'today\'s closed candles saved to disk');
@@ -200,9 +210,10 @@ const X = require('../ema-cross.js');
   ok(ms < 2500, `one candle's evaluation for all 3150 in ${ms} ms (< 2500)`);
 
   /* ── memory: a new day clears the day's alerts and candles ── */
-  const heapN = B.S.alerts.length;
+  /* T77: evaluate() is the provisional pass — its crosses are held (counted), not alerts */
+  const heapN = B.S.final.heldProvisional;
   clock = at('2026-10-05', 8, 0); await B.tick();
-  ok(heapN > 0 && B.S.alerts.length === 0 && B.S.alertIds.size === 0 && [...B.S.items.values()].every((it) => it.cand.size === 0), `new day: ${heapN} alerts and all candles released`);
+  ok(heapN > 0 && B.S.final.heldProvisional === 0 && B.S.alerts.length === 0 && B.S.alertIds.size === 0 && [...B.S.items.values()].every((it) => it.cand.size === 0), `new day: ${heapN} held crosses, alerts and all candles released`);
 
   Date.now = realNow;
   console.log(`\n${n} assertions passed`); process.exit(0);

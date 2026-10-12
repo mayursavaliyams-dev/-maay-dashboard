@@ -143,9 +143,119 @@ async function officialOptions(day, legs, { fetch = false, maxCalls = 45 } = {})
 }
 const optBars = (rows) => (rows || []).filter((r) => r[1] > 0 && r[2] > 0 && r[3] > 0 && r[4] > 0).map((r) => ({ t: Math.floor(r[0] / MIN) * MIN, o: r[1], h: r[2], l: r[3], c: r[4], v: isNum(r[5]) ? r[5] : null }));
 
+/* ─────────────── ema-cross stock alerts vs the official candles (C5) ─────────────── */
+/** each alert's candle (at = close time) against the official 5-min bar: close > 1 tick, EMA9 > 0.05 %, EMA9/21 order */
+function checkStockAlerts(list, day) {
+  const off5 = new Map();
+  const stockOff = (s) => { if (!off5.has(s)) { const today = officialStock(s, day).today; const agg = C.aggregate([...warmHistory(s, day), ...today], 5, CFG); const cl = agg.map((b) => b.c);
+    off5.set(s, { m: new Map(agg.map((b, i) => [b.t, i])), agg, e9: IND.ema(cl, 9, CFG.indicators.emaSeed), e21: IND.ema(cl, 21, CFG.indicators.emaSeed) }); } return off5.get(s); };
+  const sa = { n: 0, checked: 0, closeOff: 0, ema9Over: 0, sideFlip: 0, ex: [] };
+  for (const a of list) {
+    sa.n++; const o = stockOff(a.symbol); const i = o.m.get(a.at - 5 * MIN); if (i === undefined) continue; sa.checked++;
+    const b = o.agg[i]; let why = null;
+    if (Math.abs(b.c - a.close) > TICK + 1e-9) { sa.closeOff++; why = `close ${a.close} vs ${b.c}`; }
+    if (isNum(a.ema9) && Math.abs(a.ema9 - o.e9[i]) / b.c * 100 > 0.05) { sa.ema9Over++; why = (why ? why + '; ' : '') + `ema9 ${a.ema9} vs ${o.e9[i].toFixed(2)}`; }
+    /* T77 (2026-10-12): the alert's EMA9/21 order is its SIDE (CALL / raw BUY needs EMA9 > EMA21, PUT needs EMA9 < EMA21).
+       Before, the sign of the alert's 2-decimal ROUNDED ema9 - ema21 was compared: a real cross by < 0.005 rounds to a
+       tie (sign 0) and was counted as a flip. Ties in the stored numbers are now counted separately (roundedTie). */
+    const want = a.lean === 'PUT' ? -1 : 1;
+    if (isNum(a.ema9) && isNum(a.ema21) && a.ema9 === a.ema21) sa.roundedTie = (sa.roundedTie || 0) + 1;
+    if (isNum(a.ema9) && isNum(a.ema21) && Math.sign(o.e9[i] - o.e21[i]) !== want) { sa.sideFlip++; why = (why ? why + '; ' : '') + 'EMA9/21 order differs on official'; }
+    if (why && sa.ex.length < 6) sa.ex.push(`${a.symbol} ${a.time} ${a.lean}: ${why}`);
+  }
+  return sa;
+}
+
+/* ─────────────── T77: replay the FINAL-candle ema-cross on the recorded day (0 broker calls) ───────────────
+ * The PRODUCTION ema-cross.js decides, through the PRODUCTION door (the scanner's candles.js finalAt on a CandleBuilder),
+ * on the official 1-min minutes as the scanner would have held them: warm history + today's minutes upserted as they
+ * settle (minute end + finalize lag + readDelaySec, settledBy = that time). The provisional candles are the ones the
+ * bot recorded live (ema-cross-candles-<day>.json, exact:false). Clock: each 5-min close + 1.5 s (provisional pass),
+ * then + readDelaySec (FINAL decisions). Contracts have no official source here (as live): they never fire.
+ * `poisonAfter` (ms): every official minute from then on is changed dramatically — the alerts up to it must not move. */
+function replayEmaCross(day, { poisonAfter = null, readDelaySec = 20, upTo = null } = {}) {
+  const os = require('os');
+  const ec = readJson(path.join(ROOT, 'data', 'orb-scanner', `ema-cross-candles-${day}.json`));
+  if (!ec || !ec.items) return { error: `no ema-cross-candles-${day}.json` };
+  const lagMs = CFG.candles.finalizeLagSec * 1000, TF = 5 * MIN, at = (h, m) => Date.parse(`${day}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+05:30`);
+  const src = new Map();
+  for (const key of Object.keys(ec.items)) {
+    if (!key.startsWith('S:')) continue;
+    const sym = key.slice(2), warm = warmHistory(sym, day), today = officialStock(sym, day).today;
+    if (!warm.length || !today.length) continue;
+    const B = new C.CandleBuilder(CFG, sym);
+    const toRow = (b) => ({ ts: b.t, open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v });
+    B.upsert1m(warm.map(toRow));
+    const mins = today.map((b) => (poisonAfter !== null && b.t >= poisonAfter ? { ...b, o: b.o * 0.7, h: b.h * 0.7, l: b.l * 0.7, c: b.c * 0.7 } : b)).map(toRow);
+    src.set(sym, { B, mins, k: 0, warm });
+  }
+  const finalSource = { finalAt: (sym, tf, b, T) => {
+    const s = src.get(sym); if (!s) return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: 'no official file' };
+    const upto = []; while (s.k < s.mins.length && s.mins[s.k].ts + MIN + lagMs + readDelaySec * 1000 <= T) upto.push(s.mins[s.k++]);
+    if (upto.length) s.B.upsert1m(upto, { settledBy: T });
+    return C.finalAt(s.B, tf, b, T);
+  } };
+  const realNow = Date.now; let clock = at(8, 0); Date.now = () => clock;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'p2-emax-'));
+  try {
+    delete require.cache[require.resolve(path.join(ROOT, 'ema-cross.js'))];
+    const ex = require(path.join(ROOT, 'ema-cross.js'))(null, { dir: tmp, hist: {}, quoteBatch: null, cfgFile: path.join(tmp, 'none.json'), noTimer: true, finalSource, finalizeLagMs: lagMs });
+    ex.S.day = day; ex.S.liveSince = clock;
+    for (const [sym, s] of src) {
+      const past = C.aggregate(s.warm, 5, CFG).map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v, day: ymd(b.t), exact: true })).slice(-300);
+      const prev = s.warm[s.warm.length - 1];
+      ex.S.items.set('S:' + sym, { key: 'S:' + sym, kind: 'STOCK', sym, list: 'replay', past, short: false, cand: new Map(), liveFrom: null, todayRead: true, ltp: null, prevClose: prev ? prev.c : null,
+        state: null, decidedT: null, wait: null, provX: null, e9: null, e21: null, e50: null });
+    }
+    const live = new Map(Object.entries(ec.items).filter(([k]) => k.startsWith('S:')).map(([k, rows]) => [k, new Map(rows.map((r) => [r[0], r]))]));
+    const end = upTo || at(15, 30);
+    for (let b = at(9, 15); b + TF <= end; b += TF) {
+      clock = b + TF + 1500;
+      for (const it of ex.S.items.values()) {
+        const r = live.get(it.key) && live.get(it.key).get(b); if (!r) continue;
+        it.cand.set(b, { t: b, c: r[1], o: r[3] ?? r[1], h: r[4] ?? r[1], l: r[5] ?? r[1], v: r[7] ?? null, exact: false, provider: r[6] || null }); it.ltp = r[1];
+      }
+      ex.evaluate(b, day);
+      clock = b + TF + lagMs + readDelaySec * 1000 + 1000; ex.decideFinal(day, clock);
+    }
+    clock = end + 60e3 + lagMs + readDelaySec * 1000; ex.decideFinal(day, clock);
+    return { symbols: src.size, stockAlerts: ex.S.stockAlerts.map((a) => ({ ...a })), alerts: ex.S.alerts.map((a) => ({ ...a })), final: JSON.parse(JSON.stringify(ex.S.final)), tmp };
+  } finally { Date.now = realNow; }
+}
+async function emaCrossOnly(day) {
+  const stored = readJson(path.join(ROOT, 'data', 'orb-scanner', `ema-cross-${day}.json`));
+  const oldCheck = stored ? checkStockAlerts(stored.stockAlerts || [], day) : null;
+  const t0 = Date.now();
+  const R = replayEmaCross(day);
+  if (R.error) { console.log(JSON.stringify(R)); return; }
+  const newCheck = checkStockAlerts(R.stockAlerts, day);
+  /* the raw stock alerts (BUY side) — same check on their close */
+  const rawStock = R.alerts.filter((a) => a.kind === 'STOCK').map((a) => ({ ...a, lean: 'RAW', symbol: a.symbol }));
+  const rawCheck = checkStockAlerts(rawStock, day);
+  /* poison (§27) + truncation (§28) at 12:00: the alerts up to 12:00 must be identical */
+  const T = Date.parse(`${day}T12:00:00+05:30`);
+  const sig = (r) => r.stockAlerts.concat(r.alerts).filter((a) => a.at <= T).map((a) => JSON.stringify({ id: a.id, at: a.at, lean: a.lean || null, side: a.side || null, score: a.score ?? null, close: a.close, ema9: a.ema9, ema21: a.ema21, ema50: a.ema50 })).sort();
+  const P = replayEmaCross(day, { poisonAfter: T }), Tr = replayEmaCross(day, { upTo: T });
+  const base = sig(R);
+  const out = {
+    day, tool: 'phase2-verify-day --only ema-cross (T77)', dhanCalls: 0, ms: Date.now() - t0,
+    stored: oldCheck ? { note: 'alerts the PRE-T77 code emitted live on 10-12 (history, unchanged)', ...oldCheck, repaints: oldCheck.closeOff + oldCheck.sideFlip } : null,
+    replay: { symbols: R.symbols, stockAlerts: newCheck.n, checked: newCheck.checked, closeOff: newCheck.closeOff, ema9Over: newCheck.ema9Over, sideFlip: newCheck.sideFlip,
+      repaints: newCheck.closeOff + newCheck.sideFlip, examples: newCheck.ex, rawStockAlerts: rawCheck.n, rawCloseOff: rawCheck.closeOff, rawSideFlip: rawCheck.sideFlip,
+      contractAlerts: R.alerts.filter((a) => a.kind !== 'STOCK').length, final: R.final },
+    poison: { at: '12:00', alertsUpToT: base.length, identical: JSON.stringify(base) === JSON.stringify(sig(P)) },
+    truncation: { at: '12:00', identical: JSON.stringify(base) === JSON.stringify(sig(Tr)) },
+  };
+  out.verdictC5 = out.replay.repaints === 0 && out.replay.rawCloseOff === 0 && out.replay.rawSideFlip === 0 && out.poison.identical && out.truncation.identical ? 'PASS' : 'FAIL';
+  const file = path.join(ROOT, 'reports', `phase2-verify-${day}-ema-cross-final.json`);
+  fs.writeFileSync(file, JSON.stringify(out, null, 1));
+  console.log(JSON.stringify({ ...out, replay: { ...out.replay, final: { ...out.replay.final, examples: out.replay.final.examples.slice(0, 4) } } }, null, 1));
+}
+
 /* ─────────────── main ─────────────── */
 async function main() {
   const day = arg('day', '2026-10-12');
+  if (arg('only') === 'ema-cross') return emaCrossOnly(day);
   const out = { day, bar: BAR, tick: TICK, sources: {}, rows: [], cards: null, tickPath: null, tail: null, fetch: null };
 
   /* L2 stocks 5-min */
@@ -263,18 +373,7 @@ async function main() {
      stock alerts: every symbol with an official file; option alerts: the legs fetched above */
   const ea = readJson(path.join(ROOT, 'data', 'orb-scanner', `ema-cross-${day}.json`));
   if (ea) {
-    const off5 = new Map();
-    const stockOff = (s) => { if (!off5.has(s)) { const today = officialStock(s, day).today; const agg = C.aggregate([...warmHistory(s, day), ...today], 5, CFG); const cl = agg.map((b) => b.c);
-      off5.set(s, { m: new Map(agg.map((b, i) => [b.t, i])), agg, e9: IND.ema(cl, 9, CFG.indicators.emaSeed), e21: IND.ema(cl, 21, CFG.indicators.emaSeed) }); } return off5.get(s); };
-    const sa = { n: 0, checked: 0, closeOff: 0, ema9Over: 0, sideFlip: 0, ex: [] };
-    for (const a of ea.stockAlerts || []) {
-      sa.n++; const o = stockOff(a.symbol); const i = o.m.get(a.at - 5 * MIN); if (i === undefined) continue; sa.checked++;
-      const b = o.agg[i]; let why = null;
-      if (Math.abs(b.c - a.close) > TICK + 1e-9) { sa.closeOff++; why = `close ${a.close} vs ${b.c}`; }
-      if (isNum(a.ema9) && Math.abs(a.ema9 - o.e9[i]) / b.c * 100 > 0.05) { sa.ema9Over++; why = (why ? why + '; ' : '') + `ema9 ${a.ema9} vs ${o.e9[i].toFixed(2)}`; }
-      if (isNum(a.ema9) && isNum(a.ema21) && Math.sign(a.ema9 - a.ema21) !== Math.sign(o.e9[i] - o.e21[i])) { sa.sideFlip++; why = (why ? why + '; ' : '') + 'EMA9/21 order differs on official'; }
-      if (why && sa.ex.length < 6) sa.ex.push(`${a.symbol} ${a.time} ${a.lean}: ${why}`);
-    }
+    const sa = checkStockAlerts(ea.stockAlerts || [], day);
     const oa = { n: (ea.alerts || []).length, checked: 0, closeOff: 0, ex: [] };
     for (const a of ea.alerts || []) {
       const c = f.cache.legs[a.key]; if (!c) continue;
@@ -288,4 +387,4 @@ async function main() {
   console.log(JSON.stringify({ fetch: out.fetch, summary: S.map((x) => ({ name: x.name, n: x.n, both: x.both, ohlc: x.ohlcPct, close: x.closePct, inside: x.insidePct, vol: x.volPct, miss: x.missing, extra: x.extra, unv: x.unverifiable, grid: x.gridPct })), tickPath: out.tickPath, cards: out.cards }, null, 1));
 }
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
-module.exports = { compareTf, verdict, BAR };
+module.exports = { compareTf, verdict, BAR, checkStockAlerts, replayEmaCross };

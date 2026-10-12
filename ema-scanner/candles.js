@@ -141,6 +141,33 @@ function closedBars(bars, nowMs, cfg) {
 }
 
 /**
+ * T77 (2026-10-12): "is the `tf`-minute slot starting at `barT` FINAL?" for a reader OUTSIDE the scanner
+ * (ema-cross). Not a second implementation: the same closed + finalize-lag door (`build` → closedBars)
+ * and the same `finality()` the scanner's own decision path uses, on the scanner's own builder.
+ *   { state: 'FINAL', bar, gap, reason, detail, bars }  bars = closed bars up to AND including the slot,
+ *                                                       oldest first (the EMA history as of its close)
+ *   { state: 'NO_TRADE', bars }   the source has served a later minute of that day and the slot has none
+ *   { state: 'WAIT', reason, detail }   not closed (end + lag), not final, or no exchange minute yet
+ */
+function finalAt(builder, tf, barT, nowMs) {
+  if (!builder || typeof builder.build !== 'function') return { state: 'WAIT', reason: 'NO FINAL SOURCE', detail: 'no exchange 1-minute builder for this symbol' };
+  const end = barT + tf * MIN_MS;
+  if (!(nowMs >= end + builder.cfg.candles.finalizeLagSec * 1000)) return { state: 'WAIT', reason: 'CANDLE NOT FINAL', detail: `the bar ends at ${new Date(end).toISOString()} + ${builder.cfg.candles.finalizeLagSec} s finalize lag` };
+  const bars = builder.build(tf, nowMs);
+  let i = bars.length - 1;
+  while (i >= 0 && bars[i].t > barT) i--;
+  const upTo = bars.slice(0, i + 1);
+  if (i < 0 || bars[i].t !== barT) {
+    const lr = builder.lastRestMinute(istParts(barT, builder.cfg).day);
+    if (lr !== null && lr >= end) return { state: 'NO_TRADE', bars: upTo };
+    return { state: 'WAIT', reason: lr === null ? 'STALE DATA' : 'CANDLE NOT FINAL', detail: lr === null ? 'no exchange (REST) minute for this day yet' : 'no exchange minute served for this slot yet' };
+  }
+  const fin = builder.finality(bars[i]);
+  if (!fin.final) return { state: 'WAIT', reason: fin.reason, detail: fin.detail };
+  return { state: 'FINAL', bar: bars[i], gap: fin.gap, reason: fin.reason, detail: fin.detail || null, bars: upTo };
+}
+
+/**
  * Opening range from 1-min bars — information only.
  * Returns { day, high, low, n, expected, complete } or null when no bar is in the window.
  */
@@ -397,5 +424,5 @@ class CandleBuilder {
 
 module.exports = {
   fromDhanRows, aggregate, barEnd, isClosed, closedBars, orb, warmupPlan,
-  istParts, istMs, CandleBuilder,
+  istParts, istMs, CandleBuilder, finalAt,
 };

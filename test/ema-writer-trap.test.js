@@ -21,7 +21,7 @@ let out = ex._internals.writerTrap(st, bars, 24, T);   // close 106 > CE wall 10
 const w = out[0];
 ok(out.length === 1 && w.kind === 'CALL WRITERS TRAPPED' && w.wall === 104 && w.oiChgPct === -22.22, `CALL writers trapped at the 104 wall (OI ${w && w.oiChgPct}%)`);
 ok(w.score === 9 && w.side === 'WAIT' && w.sign === '+' && /volume ×5/.test(w.why) && /day \+6%/.test(w.why), `score ${w.score}/10 ${w.sign} ${w.side} — WAIT: 554 days of bhavcopy showed no next-day edge`);
-ok(sent.length === 0 && /page only/.test(w.telegram), 'nothing sent — a watch on the page until the live record shows an edge');
+ok(sent.length === 0 && /page only/.test(w.delivery) && !('telegram' in w), 'nothing sent — a watch on the page until the live record shows an edge (no message field, A16)');
 out = ex._internals.writerTrap(st, bars, 24, T);
 ok(out.length === 0, 'once per stock per side per day');
 /* the PUT wall 98 is not broken (close 106) → no PUT trap; OI rising at the wall → no trap either */

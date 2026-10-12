@@ -9,7 +9,12 @@ const DAY = '2026-10-06'; const at = (h, m) => Date.parse(`${DAY}T${String(h).pa
 const TF = 300e3;
 const sent = [];
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exsa-'));
-const ex = require('../ema-cross.js')(null, { dir, hist: {}, quoteBatch: null, cfgFile: path.join(dir, 'none.json'), noTimer: true, notify: (t) => sent.push(t) });
+/* T77: stock alerts are decided on FINAL bars only — here the test's candles stand in for the EMA scanner's FINAL bars */
+const finalSource = { finalAt: (sym, tf, b) => {
+  const it = ex.S.items.get('S:' + sym); const bars = ex.seriesOf(it, DAY).filter((x) => x.t <= b);
+  return bars.length && bars[bars.length - 1].t === b ? { state: 'FINAL', bar: bars[bars.length - 1], gap: false, bars } : { state: 'NO_TRADE', bars };
+} };
+const ex = require('../ema-cross.js')(null, { dir, hist: {}, quoteBatch: null, cfgFile: path.join(dir, 'none.json'), noTimer: true, notify: (t) => sent.push(t), finalSource });
 ex.S.day = DAY;
 /* a stock whose past 120 candles fall, then today's candles rise (bull alignment) — or the mirror */
 function stock(sym, dirn, vol) {
@@ -25,7 +30,7 @@ function step(t0) {
   lastA += 1.2; lastB -= 1.2;
   A.cand.set(t0, { t: t0, c: lastA, v: 1000 * A.volBoost }); A.ltp = lastA;
   B.cand.set(t0, { t: t0, c: lastB, v: 1000 * B.volBoost }); B.ltp = lastB;
-  ex.evaluate(t0, DAY);
+  ex.evaluate(t0, DAY); ex.decideFinal(DAY, t0 + TF + 6000);
 }
 for (let t = at(9, 15); t < at(10, 40); t += TF) step(t);
 const sa = ex.S.stockAlerts;
@@ -36,7 +41,8 @@ function minOf(ms) { const d = new Date(ms + 5.5 * 3600e3); return d.getUTCHours
 ok(a.score >= 7 && a.side === 'CALL' && a.volX >= 1.5 && /volume ×/.test(a.why) && /3\/6 CE contracts aligned/.test(a.why), `AAA: ${a.score}/10 ${a.sign} ${a.side} — ${a.why}`);
 ok(b.score < 7 && b.side === 'WAIT' && /under 1.5/.test(b.why), `BBB: ${b.score}/10 ${b.sign} ${b.side} — low volume stays WAIT`);
 ok(sa.filter((x) => x.symbol === 'AAA').length === 1 && sa.every((x) => ['AAA', 'BBB'].includes(x.symbol)), 'one stock alert per stock, never one per contract');
-ok(sent.length === 1 && /AAA/.test(sent[0]) && /not a backtest/.test(sent[0]) && /no order/.test(sent[0]), 'Telegram only for the volume-confirmed one (AAA), labelled a rule and alert-only');
+/* A16 (2026-10-12): Telegram removed — page only (was: a message for the volume-confirmed one) */
+ok(sent.length === 0 && sa.every((x) => !('telegram' in x) && x.final === true), 'page only: nothing sent, no message field; every stock alert decided on a FINAL bar');
 ok(typeof a.lagSec === 'number', 'lag after the candle close is stored');
 /* cooldown: break and re-align within 60 min → no second alert; after 60 min → alert */
 const bars = ex.seriesOf(A, DAY), last = bars.length - 1;
@@ -52,7 +58,7 @@ ok(v.stockAlerts.length === sa.length && v.scorecard.CALL.alerts === 1 && v.scor
 ok(/not a backtest/.test(v.stockRule), 'the rule says it is a rule, not a backtest');
 /* a 3rd stock aligning after 15:00 → no alert */
 const C = stock('CCC', 1, 3); items.set(C.key, C); let lastC = 88;
-for (let t = at(14, 30); t < at(15, 25); t += TF) { lastC += 1.2; C.cand.set(t, { t, c: lastC, v: 3000 }); C.ltp = lastC; ex.evaluate(t, DAY); }
+for (let t = at(14, 30); t < at(15, 25); t += TF) { lastC += 1.2; C.cand.set(t, { t, c: lastC, v: 3000 }); C.ltp = lastC; ex.evaluate(t, DAY); ex.decideFinal(DAY, t + TF + 6000); }
 const c = sa.find((x) => x.symbol === 'CCC');
 ok(!c || minOf(c.at) <= 900, `nothing after 15:00 (${c ? c.time : 'no alert'})`);
 console.log(`\n${n} assertions passed`);

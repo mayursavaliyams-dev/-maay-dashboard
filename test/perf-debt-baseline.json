@@ -3,7 +3,7 @@
   "scope": "server.js require graph + public/js (test/perf-scan.js)",
   "writes": 61,
   "reads": 94,
-  "catches": 307,
+  "catches": 304,
   "updatedAt": "2026-10-12",
-  "updatedBy": "S1 — A16 Telegram removal (fast-news.js channel-list readFileSync + writeFileSync gone with the reader): 62/95/307 -> 61/94/307. Before that: S1 — T14 (PERF-DEBT batch 2: alerts tier 3 all 18 non-server sites + blast-watch.js 6 + daily-candles.js 6 = 30 sites; validated reads via safe-write readJsonSync, atomic write, logged catches with a per-module rate-limited warnOnce): 63/110/321 -> 62/95/307. Before that: S1 — T32 (SENSEX /api/position catch now logged): catches 322->321; earlier same day S2 T23 (public/js silent catches 33→0, 14 files) 355->322; writes 63, reads 110 unchanged"
+  "updatedBy": "S1 — T77 (ema-cross FINAL candles + A16: its 3 silent catches around the removed Telegram notify calls are gone with the calls): 61/94/307 -> 61/94/304. Before that: S1 — A16 Telegram removal (fast-news.js channel-list readFileSync + writeFileSync gone with the reader): 62/95/307 -> 61/94/307. Before that: S1 — T14 (PERF-DEBT batch 2: alerts tier 3 all 18 non-server sites + blast-watch.js 6 + daily-candles.js 6 = 30 sites; validated reads via safe-write readJsonSync, atomic write, logged catches with a per-module rate-limited warnOnce): 63/110/321 -> 62/95/307. Before that: S1 — T32 (SENSEX /api/position catch now logged): catches 322->321; earlier same day S2 T23 (public/js silent catches 33→0, 14 files) 355->322; writes 63, reads 110 unchanged"
 }

@@ -390,7 +390,11 @@ console.log('\nrollback');
        docs/218 trail exit, as bt-phase4.js) — read only, never registers */
     'bt-highlow.js': 1,
     /* T47 Phase 2 verify (2026-10-12): compares the scanner's live cards / candles against official 1-min — read only, never registers */
-    [path.join('tools', 'phase2-verify-day.js')]: 11 };
+    [path.join('tools', 'phase2-verify-day.js')]: 11,
+    /* T77 (2026-10-12): ema-cross decides its stock crosses on the scanner's FINAL bars — it READS the scanner's
+       finalize lag (config) and its peek() door (candles.finalAt on the scanner's own builders); never registers.
+       Without the scanner, ema-cross fails closed (WAIT "NO FINAL SOURCE", no stock alert). Its tests drive the same door. */
+    'ema-cross.js': 2, [path.join('test', 'ema-cross.test.js')]: 1, [path.join('test', 'ema-cross-final.test.js')]: 2 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

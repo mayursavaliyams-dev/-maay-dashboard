@@ -1,0 +1,71 @@
+{
+ "day": "2026-10-12",
+ "tool": "phase2-verify-day --only ema-cross (T77)",
+ "dhanCalls": 0,
+ "ms": 22814,
+ "stored": {
+  "note": "alerts the PRE-T77 code emitted live on 10-12 (history, unchanged)",
+  "n": 124,
+  "checked": 124,
+  "closeOff": 25,
+  "ema9Over": 1,
+  "sideFlip": 16,
+  "ex": [
+   "NATIONALUM 09:30 CALL: close 317.2 vs 317.35",
+   "PETRONET 09:35 PUT: close 291.05 vs 290.95",
+   "CIPLA 09:45 CALL: close 1308 vs 1307.9",
+   "NESTLEIND 09:45 CALL: ema9 1329.29 vs 1336.18; EMA9/21 order differs on official",
+   "PIIND 10:20 CALL: close 2148 vs 2147.9",
+   "GODREJPROP 11:35 CALL: close 1555.9 vs 1555.7; EMA9/21 order differs on official"
+  ],
+  "roundedTie": 5,
+  "repaints": 41
+ },
+ "replay": {
+  "symbols": 213,
+  "stockAlerts": 437,
+  "checked": 437,
+  "closeOff": 0,
+  "ema9Over": 0,
+  "sideFlip": 0,
+  "repaints": 0,
+  "examples": [],
+  "rawStockAlerts": 345,
+  "rawCloseOff": 0,
+  "rawSideFlip": 0,
+  "contractAlerts": 0,
+  "final": {
+   "decided": 15336,
+   "noTrade": 0,
+   "gap": 0,
+   "waits": {},
+   "heldProvisional": 668,
+   "provisional": 15336,
+   "provisionalCloseOff": 2988,
+   "provisionalCrossDiffers": 31,
+   "lateTicks": 31,
+   "history": 0,
+   "examples": [
+    "HDFCBANK 09:20: sampled close 709.7 → FINAL 709.85",
+    "ICICIBANK 09:20: sampled close 1351.4 → FINAL 1351",
+    "KOTAKBANK 09:20: sampled close 440.35 → FINAL 440.5",
+    "AXISBANK 09:20: sampled close 1254.3 → FINAL 1254",
+    "BANKBARODA 09:20: sampled close 236 → FINAL 236.11",
+    "FEDERALBNK 09:20: sampled close 328.6 → FINAL 328.85",
+    "AUBANK 09:20: sampled close 984.6 → FINAL 985.4",
+    "INDUSINDBK 09:20: sampled close 857.05 → FINAL 858.25"
+   ],
+   "sourceError": null
+  }
+ },
+ "poison": {
+  "at": "12:00",
+  "alertsUpToT": 389,
+  "identical": true
+ },
+ "truncation": {
+  "at": "12:00",
+  "identical": true
+ },
+ "verdictC5": "PASS"
+}

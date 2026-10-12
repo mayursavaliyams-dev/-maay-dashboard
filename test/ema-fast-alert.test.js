@@ -32,7 +32,8 @@ ok(ex.S.early.length === 0, 'a dip back below resets the count (no flicker alert
 sampleAt(at(10, 1, 16), tr.up * 1.002);
 const e = ex.S.early[0];
 ok(e && e.lean === 'CALL' && e.status === 'NOT CONFIRMED' && e.closesAt === '10:05' && e.secondsGained === 224, `⚡ CALL NOT CONFIRMED at 10:01:16, ${e && e.secondsGained} s before the 10:05 close`);
-ok(sent.length === 1 && /⚡ AAA CALL — NOT CONFIRMED/.test(sent[0]) && /no order/.test(sent[0]), 'sent at once, labelled NOT CONFIRMED and alert-only');
+/* T77 / A16 (2026-10-12): Telegram removed — page only, nothing sent, no message field on the row (was: sent at once) */
+ok(sent.length === 0 && !('telegram' in e), 'page only: nothing sent (notifier ignored), no message field on the row');
 sampleAt(at(10, 2, 0), tr.up * 1.01); sampleAt(at(10, 2, 2), tr.up * 1.01);
 ok(ex.S.early.length === 1, 'one fast alert per stock per side per candle');
 sampleAt(at(15, 1, 0), tr.up * 1.01); sampleAt(at(15, 1, 2), tr.up * 1.01);
@@ -48,7 +49,7 @@ const itB = { ...it, key: 'S:BBB', sym: 'BBB' };
 const before = sent.length;
 ex._internals.resolveEarly(it, at(10, 0), true, false, 101); ex._internals.resolveEarly(itB, at(10, 0), false, false, 99);
 ok(ex.S.early[0].status === 'CONFIRMED' && ex.S.early[0].closeAtCandle === 101 && ex.S.early[1].status === 'CANCELLED', 'at the 10:05 close: AAA CONFIRMED (aligned), BBB CANCELLED (not aligned)');
-ok(sent.length === before + 1 && /✅ CONFIRMED — AAA CALL/.test(sent[sent.length - 1]), '✅ follow-up sent for the one that was sent');
+ok(sent.length === before, 'no follow-up message either (page only, A16)');
 const card = ex.view().earlyCard;
 ok(card.confirmed === 1 && card.cancelled === 1 && card.confirmedPct === 50 && card.medianSecondsGained === 224, `scorecard: confirmed ${card.confirmedPct}%, median ${card.medianSecondsGained} s gained`);
 ok(/not a backtest/.test(ex.view().earlyRule), 'the page says it is a rule, not a backtest');
