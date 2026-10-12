@@ -277,7 +277,7 @@ class DhanTickFeed extends EventEmitter {
         if (seg === 'IDX_I') q.volume = null;                     // an index has no volume — never a zero
         q.at = this.now();
         this.last.set(k, q);
-        if (price && q.last_price > 0) { this.seen.add(k); this.stats.packets++; this.emit('tick', k, q); }
+        if (price && q.last_price > 0) { this.seen.add(k); this.stats.packets++; if (this.tap) this.tap(k, q, b); this.emit('tick', k, q); }   // tap: tick-archive.js (T85), queue-only, never throws
       }
       off += len;
     }
@@ -288,8 +288,11 @@ class DhanTickFeed extends EventEmitter {
 let _feed = null;
 function shared(opts = {}) {
   if (!ENABLED()) return null;
-  if (!_feed) _feed = new DhanTickFeed(opts);
-  else if (opts.tokenProvider && !_feed.tokenProvider) _feed.tokenProvider = opts.tokenProvider;
+  if (!_feed) {
+    _feed = new DhanTickFeed(opts);
+    /* T85 (docs/243): the raw tick archive taps this one feed — every price packet, buffered, off the live path */
+    try { require('./tick-archive').attach(_feed); } catch (e) { console.warn(`[dhan-tick-feed] tick archive not attached: ${e.message}`); }
+  } else if (opts.tokenProvider && !_feed.tokenProvider) _feed.tokenProvider = opts.tokenProvider;
   return _feed;
 }
 function peek() { return _feed; }

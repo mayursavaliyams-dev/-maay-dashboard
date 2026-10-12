@@ -79,6 +79,9 @@ const LEDGER_ENV = {
   /* 2026-10-12 (T15): the paid-AI spend ledger. A suite that drives claude-ai.js / pine-converter.js with a
      stubbed response would otherwise append fake ₹ rows to the owner's data/api-spend/<YYYY-MM>.jsonl. */
   API_SPEND_DIR:               path.join(LEDGER_TMP, 'api-spend'),
+  /* 2026-10-12 (T85): the raw tick archive (tick-archive.js, data/ticks/<day>/). test/dhan-tick-feed.test.js drives
+     the process-wide feed with a local fake server; its packets must never land in the owner's tick files. */
+  TICK_ARCHIVE_DIR:            path.join(LEDGER_TMP, 'ticks'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 
