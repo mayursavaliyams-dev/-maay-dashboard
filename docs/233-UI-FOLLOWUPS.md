@@ -671,3 +671,419 @@ so these are the pages' existing heights, not a regression.
 
 **Backups.** `backups/t53-contrast_2026-10-12/` (every edited public file, tokens.css, table-sort.js, feed-state.js,
 this doc, TASKS.md, PROGRESS-S2.md).
+
+## T60 API spend card
+
+Built 2026-10-12 08:0x IST by S2. Depends on S1 T15 (`api-spend.js`, docs/241, commit 55cb6a9b). Paper only; the card
+only reads. Not committed.
+
+**What.** A new "API spend" card on `/home.html` (last row, between Next session outlook and Trust badges; Trust badges
+went from 2 columns to 1 so the row still fills). Source: `GET /api/api-spend` (read only) →
+`summary()` + `notes`. Logic lives in `public/js/home-spend.js` (pure functions, `window.HomeSpend`, node-testable),
+the page only fetches and paints.
+
+| Row | Field (backend) | Rule |
+|---|---|---|
+| Today | `todayInr` | "₹1,234.56", English digits, Indian grouping, 2 decimals; null → "—" |
+| Month to date | `monthInr` | same |
+| % of ₹4,500 | `pct` (budget label from `budgetInr`, owner ₹4,500 if absent) | one decimal; if `pct` is missing, month ÷ budget |
+| Month-end forecast | `forecastInr` | labelled "backend forecast"; only if the backend sends none, the page computes month ÷ elapsed IST days × days in month and labels it **"linear estimate"** |
+| State pill + line | `level` `ok` / `70` / `90` / `100` | UNDER 70% (green) · 70% AMBER ("calls allowed, P4 note written") · 90% RED ("only P0/P1 may use paid AI") · BLOCKED ("paid calls blocked until next month"). Taken from the backend `level` only — never re-derived from %; unknown/null → "—" |
+| Meter | `pct` | capped at 100 %, faint ticks at 70 % and 90 %, colour = state |
+| Footer | `month`, `notes[0].text` | plain text (textContent) + "Estimated prices" (docs/241: every ₹ is Estimated) |
+
+**Failure text.** 404 or network error or `ok:false` / HTTP 500 (unreadable ledger) → "spend data unavailable" with the
+reason in the tooltip — never ₹0. The catch calls `agCatch('home.spend', …)` (silent-counted only for the expected 404).
+
+**Live state (Measured 08:07 IST).** `GET /api/api-spend` returns **404** on the running bot: the route is mounted
+from `alerts-engine.mount.js` and is newer than the running process, so the live card shows
+"UNAVAILABLE · spend data unavailable". It fills by itself after S1's next allowed restart; no restart was done.
+
+**Tests.** `test/ui-spend.test.js` (40): formatting, % and the four states (state follows `level`, not %), forecast
+label backend vs linear (IST day roll-over), nulls → "—" and no ₹0, 404 text, escaping, page wiring (module loaded,
+card ids, read-only GET, agCatch, textContent footer, in the refresh). `test/ui-qa.test.js`: `api-spend` added to the
+home endpoint allow-list. All 17 `test/ui-*.test.js` + `test/perf-budget.test.js` pass.
+
+**Headless (Chrome, 1366×768 and 390×844).** Page scroll 0 / 0 (vertical and horizontal) at both widths, live and with
+a mocked 200 body; console errors only the favicon 404 and the known `/api/api-spend` 404; no page error; card body not
+clipped. Screenshots `reports/ui/2026-10-12/t60-home-{1366,390}.png` + `t60-home-1366-card.png` (live, unavailable),
+`t60-home-mock70-*` and `t60-home-mock100-*` (mocked 70 % / BLOCKED bodies, request interception only).
+`t60-card-*-390.png` are an early element crop of the inner-scroll grid (overlapping cards) — ignore them.
+
+**Files / backups.** `public/home.html`, `public/js/home-spend.js` (new), `test/ui-spend.test.js` (new),
+`test/ui-qa.test.js`, this doc, TASKS.md T60 row, PROGRESS-S2.md. Backups `backups/t60-spend_2026-10-12/`.
+Rollback: copy the backups back and delete `home-spend.js` + `ui-spend.test.js`.
+
+---
+
+## T68 opt-watch virtual table
+
+Date: 2026-10-12 · Session: S2 (UI) · Spec: docs/232 §11 gap 1 and §12 ("put `opt-watch.html` on `UIKit.table`, virtual rows").
+
+**What the spec got wrong (Verified).** Gap 1 says the Watchlist "renders 2,982 rows (72 k DOM nodes)". That was true
+before 2026-10-11. Section 1 of this doc had already replaced it with the page's own virtual list (about 1,150 nodes).
+So the real gap was smaller. The page did not use the shared helper, which meant no column chooser, no density
+toggle, no CSV and no phone cards. It also kept a second, private copy of the windowing code. Its scroll handling
+rebuilt the band on almost every frame, because the band had no slack (hysteresis).
+
+**Why the helper needed a new mode.** The helper's virtual mode (Step 8, docs/231) pools `<tr>` elements that the
+page has **already rendered**. The Watchlist would still have built about 3,000 rows × 18 cells on every 3-second tick,
+and that build is the cost. So `public/js/ui-table.js` got a **data-source virtual mode**: `UIKit.table(el, { source })`.
+In this mode the page never renders rows. The helper draws only the rows near the viewport, straight from the page's
+data:
+
+| `source.` | Meaning |
+|---|---|
+| `count()` | number of rows in the page's current order (search, side and sort already applied over the full list) |
+| `key(i)` | stable id; decides whether a tick can patch in place |
+| `row(i)` | the `<td>` HTML of row i (the page escapes its own values) |
+| `patch(tr, i)` | optional: update a drawn row in place on a tick (the LTP flash restarts on the real cell) |
+| `csv(i)` | optional: cell texts. CSV then covers **every** row of the current search and sort, not only the drawn ones, and the file says so |
+| `empty()` | text shown for zero rows (escaped) |
+| `overscan` | rows drawn beyond each edge (opt-watch: 15) |
+
+The page calls `T.refresh('order')` after a new search or sort (the view goes back to the top). It calls
+`T.refresh('data')` after a tick: the drawn rows are patched in place if they are still the same rows, otherwise the
+band is rebuilt. The rows on screen are found from **every clipping ancestor** plus a capture-phase scroll listener.
+This matters because `/js/fit.js` bounds the table box on a desktop but bounds `<main>` on a phone (its T31 "climb").
+The row height is measured once per layout (width, card or table, density), so the spacers do not move under the
+reader's finger. Column widths only ever grow. The helper's quick filter is hidden in this mode, because the page's
+own search already runs over all rows. Sticky header, sticky first column, column chooser, density, CSV and cards
+work as in the other modes. Pool mode (stock-hl and the other pages) is unchanged; it was smoke-tested on 5 pages
+with 0 errors.
+
+**Page (`public/opt-watch.html`).** Same 18 columns. Same cell markup, from the unchanged `cells()`. Same worker and
+inline fallback. Same search, side, sort arrows and localStorage keys, tabs, chart-any links, flash, and the stale
+rule (grey time and "no new price for N min"). Same element IDs. Same APIs (`/api/opt-watch`, `/api/expiry-roll`).
+Footer still says "N rows shown · M drawn on screen (virtual list)". New:
+- Toolbar (Columns · Density · CSV) on the search bar.
+- Phone cards: title, plus LTP, Change % and OI as the three key numbers; a chevron opens all 18 columns.
+- A phone-only **Sort** select. Card view hides the header row, so this select replaces the ▲/▼ arrows and drives the
+  same `SORT`/`DIR`.
+- On a phone, the search bar stays pinned while the cards scroll.
+- `esc` now also escapes `'`, and the Time cell's title is escaped.
+- Every catch goes through `agCatch` (the 4 silent ones are gone: localStorage ×2, worker creation, expiry-roll).
+
+**Numbers (Measured, headless Edge, live market 09:17–09:19 IST, 3,006 rows, median of 3 fresh contexts each).**
+"Before" is the backed-up page, served through request interception under the same live data.
+
+| Measure | 1366×768 before → after | 390×844 before → after |
+|---|---|---|
+| Rows painted (ms from navigation) | 384 → **337** | 245 → **201** |
+| DOM nodes, whole page | 1,135 → 1,096 | 1,159 → 1,146 |
+| DOM nodes after a long scroll | 1,375 → 1,671 (bounded; overscan 15 + card chevron per row) | 1,375 → 1,496 |
+| Programmatic scroll, 149 frames at 80 px per frame: frames > 25 ms | 114 → **6** | 116 → **0** |
+| Mean / worst frame | 27.3 / 62.5 ms → **8.5 / 27.9 ms** | 28.1 / 55.5 ms → **7.4 / 20.9 ms** |
+| JS heap (`page.metrics`) | 4.0 → 4.7 MB | 4.0 → 6.7 MB (ui-table.js + card styles) |
+| Page scroll (attempted) | 0 → 0 | 0 → 0 |
+| Console errors | favicon 404 only | none |
+
+Compared with the original state before 2026-10-11 (72,094 nodes, docs/233 §1), the page holds about 1,100–1,700
+nodes. The frame numbers are headless (rAF is not tied to a display), so read them as relative, not as fps on a phone.
+Live checks in the same run:
+- Sort LTP ▼: the first row = the API maximum (3,523.15).
+- Scrolling to the end shows the last of 3,006 rows with 25 rows drawn.
+- Search "RELIANCE" gives 14 of 14 matches from the full list.
+- Hiding Bid hides the cell, and the CSV has 3,006 rows without Bid.
+- Phone sort OI ▼: the first card = the API maximum (IDEA OCT 14 CE); the chevron opens 18 cells.
+- One 10-second live window: 56 flashes, 0 band rebuilds, the same `<tr>` elements kept.
+
+**Tests.** `test/ui-optwatch.test.js` (new, 28 checks):
+- wiring (`UIKit.table` with `source`, no own row drawing, same columns, IDs and APIs, no silent catch);
+- `swin()` on a stub DOM with 3,000 rows: at most 46 rows drawn at any scroll position, the band always covers the
+  visible rows, a scroll inside the band writes nothing, a tick with the same rows patches in place, changed rows
+  rebuild, `order` always rebuilds, the empty text is escaped;
+- worker `filterSort` over the full 3,000 rows (sort puts the last API row first and the null last; search plus side
+  match 500);
+- escaping of the page's cell HTML, plus the stale title and CSV text.
+
+`test/ui-qa.test.js`: the opt-watch windowing assertion now points to the helper. All 18 `test/ui-*.test.js` and
+`test/perf-budget.test.js` pass.
+
+**Screenshots** (`reports/ui/2026-10-12/`):
+- `t68-before-{1366,390}.png`: before, market closed.
+- `t68-before-live-*`: before, live.
+- `t68-after-{1366,390}.png`: after a scroll.
+- `t68-sorted-ltp-1366.png`
+- `t68-card-open-390.png`
+- JSON: `t68-before.json`, `t68-before-live.json`, `t68-after.json`.
+
+**Files / backups.** Changed: `public/opt-watch.html`, `public/js/ui-table.js`, `test/ui-qa.test.js`, this doc,
+the TASKS.md T68 row and PROGRESS-S2.md. New: `test/ui-optwatch.test.js`. Backups are in
+`backups/t68-optwatch_2026-10-12/` (mirror paths). To roll back, copy the backups back and delete
+`ui-optwatch.test.js`. No backend file was touched, there was no restart, and nothing was committed.
+
+## T69 Reversal stats
+
+**Spec.** PROMPT-OPTION-SYSTEM.md §1E, last line ("Page REVERSAL STATS: summary cards, all breakdowns, paper equity
+curve, best/worst setups"), and §5 (tab REVERSAL on `public/iv-oi-ema.html`). Data: `GET /api/iv-oi-ema/reversal/stats`
+(reversal-engine.js `getReversalStats` + the bt-reversal-wf.js result), read only.
+
+**Gap check (live, 2026-10-12 09:25).** The REVERSAL tab already showed today's signal rows plus the verdict line.
+None of the stats page existed: no summary cards, no breakdowns, no equity curve, no best/worst list. No page called
+`/reversal/stats`. The API already returned everything except a per-trade paper list.
+
+**What was built.** The REVERSAL tab now has a toggle: `Signals today | REVERSAL STATS`. Deep link:
+`/iv-oi-ema.html?tab=reversal&view=stats`. The stats view sits inside the page's one `data-fit` region (internal
+scroll), and the main table is hidden while it shows. The HTML comes from `public/js/reversal-stats.js`
+(pure, no DOM, `window.RVStats`). The page computes no rate; it formats, sorts and adds paper R in order.
+
+1. **Verdict banner first.** It shows the backend verdict for the chosen family: "NO EDGE — gate not passed", the
+   verdict text, OOS n, PF after costs and the bias-adjusted PF, plus "INFO ONLY · paper". Green is used only when
+   that family's `verdict.pass === true`. This applies to the banner, every card, table cell, best/worst value and the
+   curve line. Live today every family fails (PF after costs: SPEC 0.576, AVAIL 0.698, CONFIRMED 0.754,
+   TRAINSEL 0.51), so the page shows 0 green elements (measured).
+2. **Summary cards** for each family (SPEC / AVAIL / CONFIRMED / TRAINSEL) and leg (ATM / OTM1): OOS signals
+   (n, days, folds), stock success % (Wilson range, before costs), option win %, avg R after costs (+ bias-adjusted),
+   PF after costs (+ adj / stress), total R / max drawdown, and paper (rolling 30 days).
+3. **Breakdowns** from the backend: signal combination, score bucket, time of day, TOP / BOTTOM (the side of the
+   extreme; no CALL/PUT words), index vs stock, timeframe, symbol, and walk-forward fold (`perFold`). Columns: n,
+   days, stock success, leg win %, leg avg R, leg PF, PF adj. A cell whose own n < 30 (or `enough:false`) shows "—",
+   with "n=… < 30" in the tooltip.
+4. **Paper equity curve.** A plain SVG of cumulative R, drawn only from `stats.paper.trades[]`. That field does not
+   exist yet, and paper n is 0 (0 of 30 days). The panel says so. **Requested from S1** in MAILBOX (2026-10-12 09:29):
+   `paper.trades[]` = the outcomes-*.jsonl rows in decision order `{id, day, time, sym, kind, tf, type, shown, combo,
+   decisionMs, opt:{ATM:{outcome,R}, OTM1:{outcome,R}}}`. An optional second item: move `realPrices.rows` out of this
+   response (it is most of the 733 KB).
+5. **Best / worst setups.** Signal combinations with leg n ≥ 30 only, ranked by avg R after costs (top/bottom 3). With
+   fewer than 2 qualifying combinations it shows "Not enough data". Live SPEC has 1, so it shows that message;
+   CONFIRMED has 37. If every qualifying setup loses, it says "Even the best setup loses after costs". A selection-bias
+   note quotes the TRAINSEL out-of-sample PF (what picking combos on the train window gave later: 0.51).
+
+**Tests.** `test/ui-reversal-stats.test.js` (new, 34 checks) covers:
+- the n<30 rule in rows, folds and best/worst;
+- verdict shown before the cards;
+- no `up` class or pass banner without the backend gate, and both allowed with `pass:true`;
+- the equity curve built from data (unresolved trades skipped, end R exact, no list means no curve);
+- escaping (combo key, verdict, definitions);
+- no trade-direction words;
+- wiring (script order, pane, endpoint, agCatch, deep link, no try/catch in the pure module).
+
+All 19 `test/ui-*.test.js`, `test/perf-budget.test.js` (47) and `test/iv-oi-ema.test.js` (199) pass.
+
+**Browser (headless Edge, live bot).** At 1366×768 and 390×844 the attempted page scroll is 0, and the only console
+error is the favicon 404. Switching family/dimension and going back to Signals restores the table. Screenshots:
+`reports/ui/2026-10-12/t69-stats-1366.png`, `t69-stats-390.png`, `t69-stats-confirmed-tod-1366.png`. Measurements are
+in `t69-measure.json`.
+
+**Files / backups.** New: `public/js/reversal-stats.js`, `test/ui-reversal-stats.test.js`. Changed:
+`public/iv-oi-ema.html`, `public/js/iv-oi-ema-view.js`, this doc, the TASKS.md T69 row, PROGRESS-S2.md and MAILBOX.md
+(one line). Backups are in `backups/t69-reversal_2026-10-12/`. To roll back, copy them back and delete the two new
+files. No backend file was touched, there was no restart, and nothing was committed.
+
+## T70 iv-oi-ema chart gaps
+
+**What this is.** The owner's spec (PROMPT-OPTION-SYSTEM.md §5, "Chart") lists what the chart on `/iv-oi-ema.html`
+must show. Every click on that page (symbol, EMA Cross cell, any board row) opens the shared chart drawer
+(`public/js/ui-chart.js`, docs/231). So the gaps were measured in that drawer, live, in headless Edge
+(2026-10-12 09:36–10:24 IST, market open, MCX — a stock with a 9×21 cross at 09:20 today), not by reading code.
+
+**Gap table (before → after).**
+
+| Spec bullet | Before (measured live) | After |
+|---|---|---|
+| Opens on click of EMA Cross cell / symbol / board row; URL `?symbol=&tf=5&at=` | Present. URL became `?symbol=MCX&tf=5&at=1791776700` | Unchanged |
+| 5-min candles, EMA 9 + EMA 21, VWAP (+ ±2SD), volume | **Partial.** Candles, EMAs, volume drawn; VWAP said "unavailable — timeout" on every tf (see cause below) | VWAP + ±2SD drawn on 3m/5m/15m |
+| Auto-zoom to the candle, ▲/▼ marker "EMA 9×21 @ 10:35, ₹1,234.50", price line, info box (time, price, EMA values, bars since, % since) | **Partial.** Zoom and a "here" marker yes; no cross label (crosses failed to load); info box had only time + close | Cross marked ▲/▼ with the backend label; price line titled "EMA 9×21" at the cross price; info box adds the label, EMA 9 / EMA 21, bars since, % since — all from the backend's `focus` |
+| Writing layers from 1D; CE/PE OI wall lines | Present (walls fell back to the writing board because the scanner call failed) | Walls now come from the chain (scanner) as intended |
+| Tabs 3m / 5m / 15m with all of today's crosses marked | **Partial.** Tabs yes; 0 crosses marked on any tf | 5m: 1 cross, 3m: 1 cross (+ writing events), 15m: none today (scanner stored none) — the candle stays in focus on every switch |
+| Second pane: ATM CE/PE premium with SL / +40% / target lines and IV line | **Partial.** Pane drawn; lines labelled "+book"; SL 87.5 / target 200 sat off the pane's scale (premium ~115), so they were not visible; the fallback contract path never said it had no lines | Labels SL / +40% / target (the % read off the backend's book ÷ entryRef); the scale stretches to keep them visible; on the fallback path the backend lines are used only if strike + expiry match, else none + the reason; a missing IV series says so |
+| Filters, sort, data age; stale > 5 min → grey "STALE" | **Partial.** Table: filters, sort, "N s ago" yes; no STALE badge when the table build itself is old. Drawer: no data age, no STALE | Table: STALE badge + grey table when the build is older than `alerts.stale_after_min` (read from `/api/option-system`, default 5) while the market is open. Drawer: "Data age: newest bar HH:MM (forming) · fetched HH:MM" in the footer; STALE badge + grey charts when the next bar is more than the limit overdue |
+
+**Cause of the missing crosses / VWAP (a real bug, fixed in the page).** The drawer called `/api/chart/candles`
+and `/api/iv-oi-ema/chart/:symbol` at the same moment. The second one reads `/api/chart/candles` itself, and when
+that symbol was not cached both reads waited on the broker; the inner one timed out and the route answered
+HTTP 500 `{"error":"timeout"}`. Measured: TCS 3m candles took 51 s cold, then iv-oi-ema/chart took 0.26 s. The
+drawer now asks for the scanner layer after the candles arrive. Before: 4 × HTTP 500 in the console. After: none.
+
+**Rules kept.**
+- No look-ahead: an event marker never sits on the forming candle (the candles route sends it); the info line
+  counts any held back. The backend's crosses come from closed candles only.
+- Premium lines are drawn only from the backend values (`series.CE|PE.lines.sl / book / target`). Nothing is
+  computed; a missing value means no line.
+- STALE rule for the chart: `/api/chart/candles` sends the forming bar (measured: at 09:52 the newest 5m bar was
+  09:50), so the next bar is due at newest-open + tf. STALE = more than the limit past that, and only while the
+  market is open (yesterday's last bar after the close is not "stale data").
+
+**API request (MAILBOX, one line).** `/api/iv-oi-ema/table` does not carry the stale limit; asked S1 for
+`staleAfterMin`. Until then the page reads it from `/api/option-system` (`alerts.stale_after_min` = 5 today).
+
+**Tests.** New `test/ui-ivoiema-chart.test.js` (39 checks): runs `ui-chart.js` in a node vm and calls its rules —
+deep links with `at=`, tf switching keeps the candle and refetches that tf's crosses, the forming-bar rule, STALE
+edges (exactly 5 min = not stale, 301 s = stale, closed market = never), premium lines only from backend values
+and only on the right contract, escaping of backend text. All 20 `test/ui-*.test.js`, `perf-budget`,
+`iv-oi-ema.test.js` and `no-repaint.test.js` pass.
+
+**Live check (headless Edge, against the running bot).** 1366×768 and 390×844: open MCX from the table, then
+5m → 3m → 15m → 5m. Page scroll 0 at both widths. Console: only the favicon 404. A second run with the browser
+clock moved 20 min ahead showed the STALE badge on the table and in the drawer, with the charts grey.
+Screenshots: `reports/ui/2026-10-12/t70-before-1366-*.png`, `t70-after-1366-*.png`, `t70-after-390-*.png`,
+`t70-final-1366-*.png`, `t70-stale-1366-5m.png`.
+
+**Not done / limits.** VWAP and its ±2SD bands are one toggle ("VWAP ±bands"), not two. The IV line appears only
+when the scanner recorded IV for the ATM legs. The old modal in `iv-oi-ema.html` (used only if the kit fails to
+load) was not upgraded. The drawer is shared, so the forming-bar rule, the data age and STALE also apply on the
+other pages that open it. That is intended.
+
+**Files / backups.** New: `test/ui-ivoiema-chart.test.js`. Changed: `public/js/ui-chart.js`,
+`public/js/iv-oi-ema-view.js` (also 4 silent catches now go through agCatch), `public/iv-oi-ema.html`,
+`public/css/app.css`, this doc, the TASKS.md T70 row, PROGRESS-S2.md, MAILBOX.md (one line). Backups (taken before
+any edit, so the T69 work is kept) are in `backups/t70-chart_2026-10-12/`. No backend file was touched, there was
+no restart, and nothing was committed.
+
+## T103 iv-oi-ema tabs
+
+2026-10-12 10:41 IST, S2. Task: check every tab of `/iv-oi-ema.html` against PROMPT-OPTION-SYSTEM §5 (tabs) and the
+phase sections that define each board (§1A multiplier, §1C mismatch, §1D writing, §1E reversal, §8 alerts,
+§10 config). Build only the missing or partial pieces the API supports honestly.
+
+**Method.** The gap check was done live in headless Edge against the running bot (1366x768 and 390x844), clicking
+every tab and reading the rendered header, rows, verdict text, console and page scroll. Every non-GET request was
+blocked and counted (0 seen). Code reading was used only to explain what the browser showed.
+
+**Gap table (before -> after).**
+
+| Tab | Before (live) | Gap | After |
+|---|---|---|---|
+| STOCKS | present: 38 spec columns, EMA FAIL line (PF 0.74) in the note | none | unchanged; measured 2X chip now also needs n >= 30 |
+| INDEX | present (5 indices) | none | unchanged |
+| MULTIPLIER BOARD | present: all 15 §1A columns + Potential X; row -> chart at the milestone | partial: no INFO ONLY box | box with the backend note "A FACT, not a forecast"; no FAIL invented |
+| MISMATCH BOARD | partial: Time/Type/Title/Favours/Detail; FAIL only inside the small note | §1C strength 1-10 column missing; verdict not visible | Strength column ("—" when null; null for all 18 rows today); red FAIL box from the backend source text (docs/209 T3 FAIL) |
+| WRITING BOARD | present: all 12 §1D columns | partial: no verdict shown | red box from the backend note ("measured no edge", docs/204 §0) |
+| REVERSAL | partial: one merged "Success % (n)" column | §1E wants Stock Success % (n), Option Success % (n), Avg R | three columns; text split at " \| " (no rate computed); Avg R "—" when n < 30; FAIL box from verdict.pass === false (PF 0.576) |
+| LOTTERY | present | n < 30 relied on the backend flag only | "—" when n < stats.min_samples_for_pct, with n in the tooltip; INFO ONLY + no CALL / PUT advice |
+| ALERTS | present: P-level, tag, chart link | partial: no INFO ONLY wording | box: a rule firing, not advice; points to the FAIL verdicts |
+| SETTINGS | UNSAFE: in-page Save POSTed /api/option-system directly, no reason, no dry run, no confirm | must use the safe path | read only here; link to option-system.html (who + reason + server dry run + confirm); recent changes via GET /api/config/changes. The old POST code is removed |
+
+**Rules kept.** The page computes no rate and no verdict. A box is red only when the backend says so: `verdict.pass
+=== false`, or (until a structured field exists) the backend's own text names FAIL / no edge. n below
+`stats.min_samples_for_pct` (30, read from /api/option-system) shows "—". Every board row with a chart link opens the
+shared drawer with `?symbol=&tf=&at=`; a row without a link opens nothing.
+
+**API request (MAILBOX, one line).** Structured `verdict{pass,pf,n,text}` for /boards/mismatch and /boards/writing,
+`rows[].strength` for every mismatch rule, split success fields for reversal rows (`stockPct, stockN, stockLo,
+stockHi, optionPct, optionN, optionLo, optionHi`), and `emaVerdict` on /table. The page already prefers `verdict`
+when it is present.
+
+**Tests.** New `test/ui-ivoiema-tabs.test.js` (67 checks): runs the page script in a node vm with a fake DOM and
+recorded board shapes, clicks every tab: 9 spec tabs in order, a verdict box per board (FAIL for mismatch, writing,
+reversal; none invented for multiplier), spec columns per board, n < 30 -> "—" (reversal Avg R, lottery measured),
+row -> chart with symbol / tf / at (multiplier, mismatch, writing, alerts), no request other than GET on any tab,
+no POST anywhere in the script, settings read only with the safe-Save link, escaping of backend text. All 21
+`test/ui-*.test.js`, `perf-budget` and `iv-oi-ema.test.js` pass.
+
+**Live check.** Headless Edge, both widths, all 9 tabs: page scroll 0, 0 POST, console only the favicon 404.
+Screenshots `reports/ui/2026-10-12/t103-<tab>-1366.png` and `t103-<tab>-390.png`.
+
+**Not done / limits.** Mismatch strength stays "—" until the backend sends it. The verdict for mismatch and writing
+comes from text, not a number, until S1 adds the fields. The §1D chart layers and §1C chart markers were not part
+of this task (T70 covers the chart). Alert on/off, mute LOTTERY and quiet mode are edited on alerts.html /
+option-system.html, not here.
+
+**Files / backups.** New: `test/ui-ivoiema-tabs.test.js`. Changed: `public/js/iv-oi-ema-view.js`,
+`public/iv-oi-ema.html` (CSS only), this doc, the TASKS.md T103 row, PROGRESS-S2.md, MAILBOX.md (one line).
+Backups taken before any edit (T101/T102 work kept) in `backups/t103-tabs_2026-10-12/`. No backend file touched,
+no restart, nothing committed.
+
+
+## T104 iv-oi-ema columns
+
+**Task.** PROMPT-OPTION-SYSTEM.md §5 "Main table columns" (38 columns) vs the STOCKS / INDEX main table of
+`/iv-oi-ema.html`, checked against the LIVE `GET /api/iv-oi-ema/table` payload of 2026-10-12 10:42 IST
+(218 rows: 213 stock, 5 index; the payload's own `columns[]` = the spec list, 38). Then: show every column the
+backend supports, "—" + tooltip for a field the server does not send, a column picker with a readable default.
+
+### Gap table
+
+Shown = rendered in the main table. "Rows with a value" counts non-null values in the live payload (stock /
+index). A null value is NOT a missing field: the key is sent and the cell shows "—" with the backend's own reason
+(e.g. `sector.why`, `optFlow.why`, `ema.why`).
+
+| # | Spec column | Payload field | Status | Rows with a value (stock 213 / index 5) |
+|---|---|---|---|---|
+| 1 | Time | `time` | shown | 213 / 5 |
+| 2 | Symbol | `symbol` | shown | 213 / 5 |
+| 3 | Side | `side` | shown | 213 / 5 |
+| 4 | Score x/10 ± | `score.shown`, `score.sign` | shown | 213 / 5 |
+| 5 | Raw /15 | `score.raw`, `rawMax` | shown | 213 / 5 |
+| 6 | EMA Cross | `ema.cross`, `ema.valid` | shown | 135 / 4 (no cross today → `ema.why`) |
+| 7 | Cross Time | `ema.crossTime` | shown | 135 / 4 |
+| 8 | Cross Price | `ema.crossPrice` | shown | 135 / 4 |
+| 9 | Bars Since | `ema.barsSince` | shown | 135 / 4 |
+| 10 | % Since Cross | `ema.sinceCrossPct` | shown | 135 / 4 |
+| 11 | IV Now | `iv.now` | shown | 210 / 3 |
+| 12 | IV Δ Open | `iv.dOpen` | shown | 210 / 3 |
+| 13 | IV vs 7D | `iv.vs7` (+ `avg7`) | shown | 210 / 3 |
+| 14 | IV %ile | `iv.pct` (+ `pctDays`/`pctMinDays`) | shown | 210 / 3 |
+| 15 | OI Buildup | `oi.buildup` | shown | 162 / 3 |
+| 16 | OI Δ 15m | `oi.d15Pct` | shown | 168 / 3 |
+| 17 | PCR | `oi.pcr` | shown | 210 / 3 |
+| 18 | Vol x | `volX` | shown | 213 / 1 |
+| 19 | VWAP | `vwap.side` (+ `value`) | shown | 213 / 1 |
+| 20 | NIFTY | `nifty.side`, `effect` | shown | 213 / 4 |
+| 21 | Sector | `sector.index`, `side` | shown | 55 / 0 (no sector index mapped → `sector.why`) |
+| 22 | RS % | `rsPct` | shown | 213 / 4 |
+| 23 | Opt Flow | `optFlow.ok` (+ `why`) | shown | 202 / 0 |
+| 24 | Room % | `roomPct` | shown | 209 / 3 |
+| 25 | Exp Move % | `expMove.pct` | shown | 213 / 5 |
+| 26 | BE Move % | `beMove.pct` | shown | 209 / 3 |
+| 27 | Theta ₹/hr | `thetaRsHr` | shown | 210 / 3 |
+| 28 | Potential X | `potential.atm.px1` / `px2` | shown | 209 / 3 |
+| 29 | Prob | `potential.atm.prob` (+ `measured`) | shown | 210 / 3 |
+| 30 | Mismatch | `mismatch.title`, `hm` | shown | 5 / 3 (no alert today = null) |
+| 31 | ATM/OTM1 Premium | `legs.atm.premium`, `legs.otm1.premium` | shown | 212 / 5 |
+| 32 | Lot | `lot` (+ `lotSrc`) | shown | 213 / 3 (MIDCPNIFTY, FINNIFTY: registry has no lot → "—") |
+| 33 | 1-Lot ₹ | `legs.atm.plan.oneLot` | shown | 212 / 3 |
+| 34 | Lots | `legs.atm.plan.lots` | shown | 212 / 3 |
+| 35 | SL/Target | `legs.atm.plan.sl`, `target` | shown | 212 / 3 |
+| 36 | Loss/Profit ₹ | `legs.atm.plan.lossRs`, `profitRs` | shown | 190 / 3 |
+| 37 | News ± | `news.score`, `sign`, `title` | shown | 17 / 0 |
+| 38 | Flags | `flags[]` | shown | 100 / 5 (non-empty) |
+
+**Counts: shown 38 · backend has the field but not shown 0 · backend lacks the field 0.** No MAILBOX request
+was needed. The table already rendered all 38 columns (docs/212); T104 hardens and organises it.
+
+Observations, not requests: `news.sign` / `news.dir` arrive null on the sampled rows (the cell then shows the
+score without a ±); `mismatch` carries `favours: null` and no strength (the MISMATCH BOARD already asks S1 for
+strength, T103 MAILBOX line).
+
+### What changed
+
+* **Absent field → "—" + tooltip.** `PATH` maps each spec column to its payload field. If the key is ABSENT from
+  a row (not null — not sent at all), the cell is `<span class="mut miss" title="not provided by the server yet">—</span>`
+  and the column sorts it last. Null keeps the column's own "—" + reason. Nothing is computed in the page.
+* **Lot** comes only from `r.lot` (instrument registry / NSE lot file via the backend). Null → "—" with
+  "no lot from <lotSrc> — the page never assumes one". No lot size anywhere in the page script (test-checked).
+* **Column picker** — the shared `UIKit.table` "Columns" chooser (lists every header label, so all 38).
+  `public/js/ui-table.js` gained `defaultHidden` (used until the viewer chooses; a stored list, even `[]`, wins),
+  a "Default" button next to "Show all", and `T.view(name, defaults)`: one stored hidden list per view of the
+  same `<table>`. The page uses view `main` for STOCKS + INDEX (localStorage `ag-uit-iv-oi-ema-main-hide`) and
+  one view per board (nothing hidden by default) — hiding "Lots" in the main table no longer hides the REVERSAL
+  board's "Lots". Storage goes through the helper's try/catch `store()` (blocked storage → the default, counted
+  by agCatch). Density stays on the old key.
+* **Default set (17 of 38):** Time · Symbol · Side · Score x/10 ± · EMA Cross · Cross Time · % Since Cross · IV Now ·
+  IV %ile · OI Buildup · Exp Move % · BE Move % · Potential X · ATM/OTM1 Premium · Lot · 1-Lot ₹ · Flags.
+  Hidden by default (one tick away): Raw /15, Cross Price, Bars Since, IV Δ Open, IV vs 7D, OI Δ 15m, PCR, Vol x,
+  VWAP, NIFTY, Sector, RS %, Opt Flow, Room %, Theta ₹/hr, Prob, Mismatch, Lots, SL/Target, Loss/Profit ₹, News ±
+  (most are also in the row's side panel / score parts).
+* **Phone cards** (≤ 600 px): Symbol title, Score chip, Side chip + EMA Cross · IV Now · Potential X; the chevron
+  unfolds the other visible columns.
+* Picker opens rightwards (`#bar .uit-cols{left:0;right:auto}`) — at 1366 it used to open leftwards over the rail.
+* `legPrem` / `plan` no longer throw when `legs.otm1` / `legs.atm.plan` is absent.
+
+### Verification
+
+* `test/ui-ivoiema-cols.test.js` (new, 48): the 38 headers read from the spec file are rendered in order and
+  exposed as `window.ivOiEma.columns`; 9 absent fields → "—" + "not provided by the server yet", a full row shows
+  none; Lot 777 shown as sent, null → "—" with source; no index→number map / lot literal in the script; default set
+  readable and keeps the key columns; main vs board views; ui-table persistence (store, reload, per-view, Show all
+  `[]` wins, Default restores, blocked storage → default + agCatch); escaping of symbol / news / mismatch / flag.
+* All 23 `test/ui-*.test.js` + `test/perf-budget.test.js` + `test/iv-oi-ema.test.js` pass.
+* Headless Edge against the live :3000, 1366×768 and 390×844: 38 picker entries, 17 visible headers, page scroll 0
+  (attempted, x and y) on STOCKS, with the picker open, and on INDEX; console: only the known favicon 404.
+  Screenshots `reports/ui/2026-10-12/t104-stocks-*.png`, `t104-picker-*.png`, `t104-index-*.png` (1366 / 390).
+
+**Files / backups.** New: `test/ui-ivoiema-cols.test.js`. Changed: `public/js/iv-oi-ema-view.js`,
+`public/js/ui-table.js`, `public/iv-oi-ema.html` (CSS only), this doc, the TASKS.md T104 row, PROGRESS-S2.md.
+Backups before any edit (T101-T103 work kept) in `backups/t104-cols_2026-10-12/`. No backend file touched, no
+restart, nothing committed.

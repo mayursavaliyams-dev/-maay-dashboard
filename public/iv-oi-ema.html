@@ -23,10 +23,59 @@
     .settings{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 16px;padding:8px}
     .settings label{display:flex;justify-content:space-between;gap:8px;font-size:.74rem;align-items:center;border-bottom:1px solid rgba(148,163,184,.08);padding:3px 0}
     .settings input{width:110px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:6px;padding:3px 6px;font:inherit;font-size:.74rem}
+    .settings output{font-variant-numeric:tabular-nums;font-weight:800;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    /* T103: the research-verdict box on every board — red only when the backend's verdict is FAIL (set by the script) */
+    .t103-v{white-space:normal;font-size:.74rem;margin:0}
+    .t103-v h3{margin:0 0 3px;font-size:.8rem}
+    .t103-v.fail{background:var(--red-dim);border-color:var(--red-line)}
+    /* wide tables scroll sideways: keep the verdict readable at the left edge of the visible area */
+    @media (min-width:901px){ .t103-v{position:sticky;left:0;max-width:calc(100vw - 360px);box-sizing:border-box} }
+    /* T104: the Columns button sits at the left of the wrapped toolbar row — open the 38-column picker rightwards, not over the rail */
+    #bar .uit-cols{left:0;right:auto}
+    .ag-tw td .miss{cursor:help}
     #chMain,#chPrem{position:relative;min-height:0}
     .tfseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
     .tfseg button{border:0;border-radius:0;background:var(--panel);color:var(--muted);padding:4px 9px;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer}
     .tfseg button.on{background:var(--blue-dim);color:var(--blue)}
+    /* T70: the whole table goes grey when its build is older than alerts.stale_after_min (set by the script) */
+    .ag-tw.is-stale > table{filter:grayscale(1);opacity:.55}
+    /* T69 REVERSAL STATS (docs/233): green only when the backend gate passes — set by the script, never here */
+    .rv{padding:8px;display:flex;flex-direction:column;gap:8px;font-size:.76rem}
+    .rv[hidden]{display:none}
+    .rv-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;vertical-align:middle}
+    .rv-seg button,.rv-dims button,.rv-ctl>button{border:0;background:var(--panel);color:var(--muted);padding:4px 9px;font:inherit;font-size:.72rem;font-weight:800;cursor:pointer}
+    .rv-seg button.on,.rv-dims button.on{background:var(--blue-dim);color:var(--blue)}
+    .rv-view{margin:0 0 6px}
+    .rv-verdict{border-radius:8px;padding:8px 10px;border:1px solid var(--line);background:var(--panel2);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+    .rv-verdict b{font-size:.92rem;font-weight:900}
+    .rv-verdict.fail{background:var(--red-dim);border-color:var(--red-line)} .rv-verdict.fail b{color:var(--red)}
+    .rv-verdict.pass{background:var(--green-dim);border-color:var(--green-line)} .rv-verdict.pass b{color:var(--green)}
+    .rv-info{margin-left:auto;font-weight:800;color:var(--amber)}
+    .rv-ctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+    .rv-ctl select{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:6px;padding:2px 6px;font:inherit;font-size:.74rem}
+    .rv-ctl>button{border:1px solid var(--line);border-radius:6px}
+    .rv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+    .rv-card{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2);min-width:0}
+    .rv-card .k{color:var(--muted);font-weight:800;font-size:.68rem}
+    .rv-card .v{font-size:1.02rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rv-card .s{font-size:.66rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rv-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:start}
+    @media (max-width:900px){ .rv-grid{grid-template-columns:minmax(0,1fr)} }
+    .rv-dims{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:4px}
+    .rv-dims button{border:1px solid var(--line);border-radius:6px}
+    .rv-bd-t{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+    .rv-t{border-collapse:collapse;width:100%;font-size:.72rem;font-variant-numeric:tabular-nums}
+    .rv-t th{position:sticky;top:0;background:var(--panel2);text-align:right;padding:4px 6px;white-space:nowrap;font-weight:800}
+    .rv-t td{padding:3px 6px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(148,163,184,.08)}
+    .rv-t .l{text-align:left} .rv-t tr.small td{opacity:.6}
+    .rv-eq,.rv-bw{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--panel2)}
+    .rv-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+    .rv h4{margin:0 0 4px;font-size:.76rem;font-weight:900}
+    .rv-svg{width:100%;height:110px;display:block}
+    .rv-bw ol{margin:2px 0 4px 18px;padding:0} .rv-bw li{margin:1px 0}
+    .rv-bw-g{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+    .rv-warn{color:var(--amber);font-weight:800}
+    .rv-defs{font-size:.68rem}
   </style>
 </head>
 <body class="ag-app" data-workspace="options">
@@ -52,7 +101,7 @@
     <button id="bRef" title="Rebuild now (reads the scanner and the recorded files — no broker call)">⟳ Refresh</button>
     <span class="mut" id="age"></span>
   </div>
-  <div class="ag-tw" id="region" data-fit><table><thead id="th"></thead><tbody id="tb"><tr><td class="mut l">loading…</td></tr></tbody></table></div>
+  <div class="ag-tw" id="region" data-fit><div id="rvStats" class="rv" hidden></div><table><thead id="th"></thead><tbody id="tb"><tr><td class="mut l">loading…</td></tr></tbody></table></div>
   <div class="ag-note" id="note"></div>
 </main>
 
@@ -82,6 +131,7 @@
 <script src="/js/lightweight-charts.js"></script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>
+<script src="/js/reversal-stats.js"></script>
 <script src="/js/iv-oi-ema-view.js"></script>
 <script src="/js/fit.js"></script>
 </body>

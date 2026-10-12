@@ -44,7 +44,7 @@ ok(cards.every((c) => new RegExp('id="' + c + '"').test(home)), 'home has the ni
 const goLinks = [...home.matchAll(/<a class="go" href="([^"]+)"/g)].map((m) => m[1].split('?')[0].replace(/^\//, ''));
 ok(goLinks.length >= 10 && goLinks.every((f) => fs.existsSync(path.join(PUB, f))), `every home card links to a page that exists (${goLinks.length} links)`);
 const homeApis = [...new Set([...strip(inline(home).join('\n')).matchAll(/'\/api\/([a-z0-9\-/]+)/g)].map((m) => m[1].replace(/\/$/, '')))];
-const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream', 'outlook/latest', 'boot-reasons'];  // boot-reasons: T59 (S1 T36, boot-reasons.js)
+const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream', 'outlook/latest', 'boot-reasons', 'api-spend'];  // boot-reasons: T59 (S1 T36, boot-reasons.js); api-spend: T60 (S1 T15, api-spend.js via alerts-engine.mount.js)
 const unknown = homeApis.filter((u) => !allowed.some((a) => u === a || u.indexOf(a + '/') === 0 || u.indexOf(a + '?') === 0 || u === a.split('/')[0]));
 ok(unknown.length === 0, `home reads only existing endpoints (${homeApis.join(', ')})${unknown.length ? ' — unexpected: ' + unknown.join(', ') : ''}`);
 ok(/badge\('info_only'/.test(home) && /docs\/218/.test(home), 'top signals carry INFO_ONLY with the Phase-4 reason (docs/218)');
@@ -135,7 +135,8 @@ ok(/window\.OptWatchCore|root\.OptWatchCore/.test(worker) && /useInline\(\)/.tes
   ok([...fs2(R, { q: '', side: '', sort: 'ltp', dir: -1 })].join() === '2,0,3,1' && [...fs2(R, { q: '', side: '', sort: 'ltp', dir: 1 })].join() === '3,0,2,1', 'worker sort: by value either way, a null price is last in BOTH directions');
 }
 ok(/<div class="tw" data-fit>/.test(ow) && /\/js\/fit\.js/.test(ow) && /\.tw\[data-fit\]\{overflow:auto !important\}/.test(ow), 'opt-watch: the table is the fit region (no page scroll) and still scrolls sideways');
-ok(/const OVER = \d+;/.test(owJs) && /spacer\(start \* rh\)/.test(owJs) && !/\$\('tb'\)\.innerHTML = rows\.map/.test(owJs), 'opt-watch: only the rows on screen are drawn (spacer rows above/below), not all ~2,980');
+/* T68 (12-10): the windowing moved into UIKit.table's data-source mode — test/ui-optwatch.test.js runs it on a stub DOM */
+ok(/const OVER = \d+;/.test(owJs) && /source: SRC/.test(owJs) && /spacerRow\(start \* rh\)/.test(read('js/ui-table.js')) && !/\$\('tb'\)\.innerHTML = rows\.map/.test(owJs), 'opt-watch: only the rows on screen are drawn (UIKit.table virtual rows, spacer rows above/below), not all ~2,980');
 ok(/void td\.offsetWidth/.test(owJs) && /FLASH\.set\(r\.key/.test(owJs) && /PREV = new Map\(j\.rows\.map/.test(owJs), 'opt-watch: a live tick patches visible cells in place (flash restarts); off-screen rows only update their data');
 ok(["'/api/opt-watch?list='", "'/api/expiry-roll'"].every((u) => ow.includes(u)) && ['q', 'side', 'ref', 'note', 'tabs', 'hd', 'tb', 'foot', 'kpi', 'roll'].every((id) => new RegExp('id="' + id + '"').test(ow)), 'opt-watch: same API calls and element IDs as before');
 ok(/'\/api\/alerts-engine\/mute'/.test(alerts) && /r\.status === 404/.test(alerts) && /backend mute API not available yet/.test(alerts), 'alerts: the mute API is feature-detected; on 404 Sound shows disabled ("backend mute API not available yet")');

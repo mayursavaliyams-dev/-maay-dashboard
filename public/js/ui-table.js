@@ -14,6 +14,9 @@
 
    opts
      key        storage key for hidden columns + density (localStorage, try/catch — per viewer only)
+     defaultHidden  header labels hidden until the viewer picks columns (T104); the chooser gets a "Default" button.
+                Nothing stored → this list; a stored list (even []) wins. T.view(name, defaults) switches to a
+                separate hidden-columns list per view of the same table (one page, several tabs sharing a <table>).
      sort       'dom' = this helper sorts by clicking a header; false (default) = the page sorts
      stick      number of leading columns that stay put while scrolling sideways (default 1)
      toolbar    element the toolbar is appended to (default: inserted before the table's scroll box)
@@ -23,18 +26,35 @@
      skip       function (tr) → true for rows that are not data (detail rows, empty-state rows);
                 default: a row whose only cell spans several columns, or class "detail" / "full"
 
+     source     DATA-SOURCE VIRTUAL MODE (T68, docs/233 "T68 opt-watch virtual table"). For a table too big
+                to render at all (opt-watch: 2,982 rows × 18 cells, re-priced every 3 s) the page does NOT
+                render rows; the helper draws only the rows near the viewport, straight from the page's data:
+                  count()      → number of rows in the page's current order (search/sort already applied)
+                  key(i)       → a stable id for row i (decides whether a tick can patch rows in place)
+                  row(i)       → the <td> HTML of row i (the page escapes its own values)
+                  patch(tr,i)  → optional: update a drawn row in place on a data tick (e.g. a price flash)
+                  csv(i)       → optional: the cell texts of row i — CSV then covers EVERY row, not only drawn
+                  empty()      → optional: the text shown when count() is 0
+                  overscan     → rows drawn beyond each edge of the viewport (default 15)
+                The page calls T.refresh('order') after a new search/sort (back to the top) and
+                T.refresh('data') after a data tick. The quick filter is hidden (the page has its own search,
+                which runs over the FULL data set). Sticky header, sticky first column, column chooser,
+                density, CSV and phone cards work exactly as in the other modes.
+
    HONESTY: CSV writes the cell text as shown ("—" stays "—", never 0). Hidden columns are left out
    of the CSV and the file says how many rows were filtered out.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
   if (window.UITable) return;
+  /* agCatch: no catch in this file is silent (same contract as ui-kit.js; ui-kit defines it first) */
+  var agCatch = window.agCatch || function (tag, e, why) { if (!why && typeof console !== 'undefined') console.warn('[caught] ' + tag + ': ' + ((e && e.message) || e)); };
 
   var MOBILE = '(max-width:600px)';
   var seq = 0;
   function store(k, v) {
     try { if (v === undefined) return JSON.parse(localStorage.getItem('ag-uit-' + k) || 'null'); localStorage.setItem('ag-uit-' + k, JSON.stringify(v)); }
-    catch (e) { return null; }
+    catch (e) { agCatch('ui-table.store', e, 'storage blocked (private window / cleared site data): the default columns and density are used'); return null; }
     return v;
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -55,11 +75,15 @@
     if (!table.id) table.id = 'uit' + (++seq);
     this.id = table.id;
     this.key = this.o.key || (location.pathname.replace(/\W+/g, '') + '-' + this.id);
-    this.hidden = store(this.key + '-hide') || [];          // header LABELS hidden
+    this.hideKey = this.key + '-hide';
+    this.defHidden = Array.isArray(this.o.defaultHidden) ? this.o.defaultHidden.slice() : [];
+    var hs = store(this.hideKey);
+    this.hidden = Array.isArray(hs) ? hs : this.defHidden.slice();   // header LABELS hidden
     this.dense = store(this.key + '-dense') === true;
     this.sort = null;                                       // { label, dir }
     this.q = '';
     this.sig = '';
+    this.src = this.o.source && typeof this.o.source.count === 'function' && typeof this.o.source.row === 'function' ? this.o.source : null;
     this.style = document.createElement('style');
     document.head.appendChild(this.style);
     table.classList.add('uit');
@@ -80,8 +104,95 @@
       }
     });
     this.mo.observe(table, { childList: true, subtree: true });
-    window.addEventListener('resize', function () { self.sig = ''; self.decorate(); });
+    window.addEventListener('resize', function () { self.sig = ''; self.decorate(); if (self.src) { self.sw = null; self.swin('resize'); } });
+    if (this.src) {
+      /* WHICH box scrolls is not fixed: /js/fit.js bounds the table's own box on a desktop but may bound an
+         ancestor on a phone (it climbs when the box cannot keep its floor). So listen to every scroll (capture)
+         and compute the visible band from all clipping ancestors (band()), instead of trusting one box. */
+      var sTick = false;
+      document.addEventListener('scroll', function () {
+        if (sTick) return; sTick = true;
+        requestAnimationFrame(function () { sTick = false; self.swin('scroll'); });
+      }, { capture: true, passive: true });
+      /* fit.js resizes the box after the first paint: a taller box needs more rows */
+      var box = this.t.parentElement;
+      if (window.ResizeObserver && box) { var ro = new ResizeObserver(function () { self.swin('resize'); }); ro.observe(box); if (box.parentElement) ro.observe(box.parentElement); }
+      this.swin('order');
+    }
   }
+  /* the part of the window where table rows can be seen: the window clipped by every ancestor that clips */
+  Table.prototype.band = function () {
+    var top = 0, bottom = window.innerHeight, clips = [];
+    for (var n = this.t.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      var cs = getComputedStyle(n);
+      if (cs.overflowY === 'visible' && cs.overflowX === 'visible') continue;
+      var r = n.getBoundingClientRect(); clips.push(n);
+      if (r.top > top) top = r.top; if (r.bottom < bottom) bottom = r.bottom;
+    }
+    return { top: top, h: Math.max(0, bottom - top), clips: clips };
+  };
+
+  /* ── data-source virtual mode (opts.source): only the rows near the viewport exist in the DOM ── */
+  function spacerRow(h) { return '<tr class="uit-spacer" aria-hidden="true"><td colspan="99" style="height:' + Math.max(0, Math.round(h)) + 'px"></td></tr>'; }
+  Table.prototype.refresh = function (kind) { if (this.src) this.swin(kind || 'data'); };
+  Table.prototype.swin = function (kind) {
+    var src = this.src, tb = this.t.tBodies[0], self = this;
+    if (!src || !tb) return;
+    var n = Math.max(0, src.count() | 0);
+    this.t.setAttribute('aria-rowcount', String(n + 1));
+    if (!n) {
+      this.busy = true;
+      try { tb.innerHTML = '<tr><td colspan="99" class="uit-empty">' + esc(src.empty ? src.empty() : 'no rows') + '</td></tr>'; }
+      finally { this.mo && this.mo.takeRecords(); this.busy = false; }
+      this.sw = { start: 0, end: 0, n: 0, keys: '' };
+      this.t.setAttribute('data-uit-virtual', '0 rows, 0 drawn');
+      return;
+    }
+    var bd = this.band();
+    /* a new order starts at its first row: un-scroll the boxes that hold the table (they are all ours or the page's frame) */
+    if (kind === 'order') bd.clips.forEach(function (c) { if (c.scrollTop > 0) c.scrollTop = 0; });
+    if (kind === 'order') bd = this.band();
+    var rh = this.rh || 40, over = src.overscan || 15;
+    var vh = bd.h;
+    var into = Math.max(0, bd.top - tb.getBoundingClientRect().top);            // pixels of the body scrolled past
+    var vs = Math.max(0, Math.min(n - 1, Math.floor(into / rh))), ve = Math.min(n, Math.ceil((into + vh) / rh) + 1);
+    var d = this.sw, keysOf = function (a, b) { var k = ''; for (var i = a; i < b; i++) k += src.key(i) + '|'; return k; };
+    var covered = !!d && d.n === n && d.end > d.start && d.start <= vs && d.end >= ve;
+    /* a scroll inside the drawn band: nothing to do (hysteresis — the band is rebuilt only when an edge is reached) */
+    if (covered && (kind === 'scroll' || kind === 'resize')) return;
+    if (covered && kind === 'data' && src.patch && keysOf(d.start, d.end) === d.keys) {
+      var trs = tb.querySelectorAll(':scope > tr[data-i]');
+      for (var p = 0; p < trs.length; p++) src.patch(trs[p], Number(trs[p].getAttribute('data-i')));
+      return;
+    }
+    var start = Math.max(0, vs - over), end = Math.min(n, ve + over);
+    var h = spacerRow(start * rh);
+    for (var i = start; i < end; i++) h += '<tr data-i="' + i + '" aria-rowindex="' + (i + 2) + '">' + src.row(i) + '</tr>';
+    h += spacerRow((n - end) * rh);
+    this.busy = true;
+    try { tb.innerHTML = h; }
+    finally { this.mo && this.mo.takeRecords(); this.busy = false; }
+    this.sw = { start: start, end: end, n: n, keys: keysOf(start, end) };
+    this.t.setAttribute('data-uit-virtual', n + ' rows, ' + (end - start) + ' drawn');
+    this.decorate();                                                              // labels, roles, chevrons on the drawn rows
+    /* the real row height (cards on a phone are taller): measured over the drawn band, not assumed */
+    /* measured ONCE per layout (width + card/table mode): re-averaging on every rebuild would move every spacer and
+       make the rows under the reader's finger jump; a card that is a few px off the average only shifts its own band */
+    var drawn = tb.querySelectorAll(':scope > tr[data-i]'), lay = window.innerWidth + (window.matchMedia(MOBILE).matches ? 'c' : 't') + (this.dense ? 'd' : '');
+    if (this.rhLay === lay) drawn = [];
+    else if (drawn.length) this.rhLay = lay;
+    if (drawn.length) {
+      var a = drawn[0].getBoundingClientRect(), b = drawn[drawn.length - 1].getBoundingClientRect();
+      var m = (b.bottom - a.top) / drawn.length;
+      if (m > 4 && Math.abs(m - rh) > 0.5 && !this._remeasure) { this.rh = m; this._remeasure = true; try { this.sw = null; this.swin('resize'); } finally { this._remeasure = false; } return; }
+    }
+    /* columns only ever widen, so they do not jitter while the drawn band changes (not on a phone: cards) */
+    var hr = this.t.tHead && this.t.tHead.rows[this.t.tHead.rows.length - 1];
+    if (hr && !window.matchMedia(MOBILE).matches) [].forEach.call(hr.cells, function (th) { var w = th.offsetWidth; if (w > (th._uitW || 0)) { th._uitW = w; th.style.minWidth = w + 'px'; } });
+    if (src.onDraw) src.onDraw(this.sw);
+  };
+  /* how many rows are drawn right now (for a page footer) */
+  Table.prototype.drawnCount = function () { return this.sw ? this.sw.end - this.sw.start : 0; };
 
   Table.prototype.labels = function () {
     var th = this.t.tHead ? this.t.tHead.rows[this.t.tHead.rows.length - 1] : null;
@@ -102,7 +213,7 @@
      A page re-render (tbody content replaced → the spacers are gone) starts a fresh pool. ── */
   var VMIN = 200, OVERSCAN = 30;
   Table.prototype.capture = function () {
-    var tb = this.t.tBodies[0]; if (!tb || this.o.virtual === false) { this.pool = null; return; }
+    var tb = this.t.tBodies[0]; if (!tb || this.o.virtual === false || this.src) { this.pool = null; return; }   // source mode: the page's data is the pool
     var dom = [].filter.call(tb.rows, function (tr) { return !tr.classList.contains('uit-spacer'); });
     var spacers = this.vTop && this.vTop.parentNode === tb;
     var self = this, sk = this.o.skip;
@@ -134,8 +245,8 @@
     if (!this.sc) this.sc = window;
     var self = this, ticking = false;
     this.sc.addEventListener('scroll', function () {
-      if (!self.pool || ticking) return; ticking = true;
-      requestAnimationFrame(function () { ticking = false; self.vwin(false); });
+      if ((!self.pool && !self.src) || ticking) return; ticking = true;
+      requestAnimationFrame(function () { ticking = false; if (self.src) self.swin('scroll'); else self.vwin(false); });
     }, { passive: true });
     return this.sc;
   };
@@ -235,10 +346,9 @@
       /* per row: labels for the card view, roles, the chevron (virtual: only the rows drawn) */
       this.L = L;
       if (!this.pool) rows.forEach(function (tr) { self.decorateRow(tr); });
-      this.applyFilter(rows);
-      if (this.sort) this.applySort(rows);
+      if (!this.src) { this.applyFilter(rows); if (this.sort) this.applySort(rows); }   // source mode: the page filters + sorts its full data
       if (this.pool) { this.vRange = null; this.vwin(true); }
-      else if (this.t.hasAttribute('data-uit-virtual')) { this.t.removeAttribute('data-uit-virtual'); this.t.removeAttribute('aria-rowcount'); }
+      else if (!this.src && this.t.hasAttribute('data-uit-virtual')) { this.t.removeAttribute('data-uit-virtual'); this.t.removeAttribute('aria-rowcount'); }
       var info = this.bar && this.bar.querySelector('.uit-n');
       if (info) { var shown = rows.filter(function (r) { return !r.classList.contains('uit-hide'); }).length; info.textContent = this.q ? shown + ' of ' + rows.length : ''; }
     } finally {
@@ -310,6 +420,7 @@
       + '<span class="uit-cols-w"><button type="button" class="uit-b uit-cols-b" aria-haspopup="true" aria-expanded="false" title="Choose the columns shown">Columns</button><div class="uit-cols" hidden></div></span>'
       + '<button type="button" class="uit-b uit-dense-b" aria-pressed="' + this.dense + '" title="Compact / comfortable rows">Density</button>'
       + '<button type="button" class="uit-b uit-csv-b" title="Download the rows and columns shown as CSV">CSV</button>';
+    if (this.src) { bar.querySelector('.uit-q').hidden = true; bar.classList.add('uit-bar-src'); }   // the page's own search runs over every row
     if (this.o.toolbar) this.o.toolbar.appendChild(bar);
     else { var host = this.t.parentNode; host.parentNode.insertBefore(bar, host); bar.classList.add('uit-bar-own'); }
     this.bar = bar;
@@ -319,7 +430,24 @@
     box.innerHTML = '<div class="uit-cols-hd">Columns</div>' + L.map(function (l, i) {
       if (!l) return '';
       return '<label><input type="checkbox" data-l="' + esc(l) + '"' + (hide.indexOf(l) < 0 ? ' checked' : '') + (i === 0 ? ' disabled' : '') + '> ' + esc(l) + '</label>';
-    }).join('') + '<button type="button" class="uit-b uit-cols-all">Show all</button>';
+    }).join('') + '<button type="button" class="uit-b uit-cols-all">Show all</button>'
+      + (this.defHidden.length ? '<button type="button" class="uit-b uit-cols-def" title="Back to the readable default set">Default</button>' : '');
+  };
+  /* T104: hidden-column state — one stored list per view (this.hideKey); every write goes through store() (try/catch) */
+  Table.prototype.setHidden = function (label, hide) {
+    var i = this.hidden.indexOf(label);
+    if (!hide && i >= 0) this.hidden.splice(i, 1); else if (hide && i < 0) this.hidden.push(label);
+    store(this.hideKey, this.hidden); this.sig = ''; this.decorate();
+  };
+  Table.prototype.resetHidden = function (list) {
+    this.hidden = (list || []).slice(); store(this.hideKey, this.hidden); this.sig = ''; this.decorate();
+  };
+  Table.prototype.view = function (name, defaults) {
+    this.hideKey = name ? this.key + '-' + name + '-hide' : this.key + '-hide';
+    this.defHidden = Array.isArray(defaults) ? defaults.slice() : [];
+    var h = store(this.hideKey);
+    this.hidden = Array.isArray(h) ? h : this.defHidden.slice();
+    this.sig = ''; this.decorate();
   };
   Table.prototype.wire = function () {
     var self = this, bar = this.bar, t = this.t;
@@ -330,14 +458,15 @@
     document.addEventListener('click', function (e) { if (!box.hidden && !e.target.closest('.uit-cols-w')) { box.hidden = true; cb.setAttribute('aria-expanded', 'false'); } });
     box.addEventListener('change', function (e) {
       var l = e.target.getAttribute('data-l'); if (!l) return;
-      var i = self.hidden.indexOf(l);
-      if (e.target.checked && i >= 0) self.hidden.splice(i, 1); else if (!e.target.checked && i < 0) self.hidden.push(l);
-      store(self.key + '-hide', self.hidden); self.sig = ''; self.decorate();
+      self.setHidden(l, !e.target.checked);
     });
-    box.addEventListener('click', function (e) { if (e.target.closest('.uit-cols-all')) { self.hidden = []; store(self.key + '-hide', []); self.sig = ''; self.decorate(); } });
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('.uit-cols-all')) self.resetHidden([]);
+      else if (e.target.closest('.uit-cols-def')) self.resetHidden(self.defHidden);
+    });
     bar.querySelector('.uit-dense-b').addEventListener('click', function (e) {
       self.dense = !self.dense; store(self.key + '-dense', self.dense); t.classList.toggle('uit-dense', self.dense);
-      e.target.setAttribute('aria-pressed', self.dense ? 'true' : 'false'); self.sig = ''; self.decorate();
+      e.target.setAttribute('aria-pressed', self.dense ? 'true' : 'false'); self.sig = ''; self.decorate(); if (self.src) { self.sw = null; self.swin('resize'); }   // source mode: a new row height, a new band
     });
     bar.querySelector('.uit-csv-b').addEventListener('click', function () { self.csv(); });
     if (this.o.sort === 'dom' && t.tHead) t.tHead.addEventListener('click', function (e) {
@@ -363,10 +492,14 @@
     var clean = window.__agCsv && __agCsv.cleanCell ? __agCsv.cleanCell : function (s) { return s; };
     var field = window.__agCsv && __agCsv.csvField ? __agCsv.csvField : function (s) { s = String(s == null ? '' : s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     var shown = all.filter(function (tr) { return !tr.classList.contains('uit-hide'); });
+    var src = this.src && typeof this.src.csv === 'function' ? this.src : null;
+    var rowsNote = src ? src.count() + ' rows (every row of the page\'s current search and sort, not only the rows drawn on screen)'
+      : shown.length + ' shown of ' + all.length + (this.q ? ' (filter "' + this.q + '")' : '');
     var out = [['Antigravity', document.title], ['Page', location.pathname], ['Exported', new Date().toLocaleString('en-IN')],
-      ['Rows', shown.length + ' shown of ' + all.length + (this.q ? ' (filter "' + this.q + '")' : '') + (hide.length ? ' · hidden columns: ' + hide.join(', ') : '')], [],
+      ['Rows', rowsNote + (hide.length ? ' · hidden columns: ' + hide.join(', ') : '')], [],
       cols.map(function (i) { return L[i]; })];
-    shown.forEach(function (tr) { out.push(cols.map(function (i) { var c = tr.cells[i]; return c ? clean(c.innerText != null && c.innerText !== '' ? c.innerText : c.textContent) : ''; })); });
+    if (src) { for (var r = 0, n = src.count(); r < n; r++) { var v = src.csv(r) || []; out.push(cols.map(function (i) { return clean(v[i] == null ? '' : String(v[i])); })); } }
+    else shown.forEach(function (tr) { out.push(cols.map(function (i) { var c = tr.cells[i]; return c ? clean(c.innerText != null && c.innerText !== '' ? c.innerText : c.textContent) : ''; })); });
     var body = out.map(function (r) { return r.map(field).join(','); }).join('\r\n') + '\r\n';
     var blob = new Blob(['﻿' + body], { type: 'text/csv;charset=utf-8' });
     var a = document.createElement('a'), d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -386,5 +519,5 @@
     registry.push(T);
     return T;
   }
-  window.UITable = { enhance: enhance, numOf: numOf, all: registry };
+  window.UITable = { enhance: enhance, numOf: numOf, all: registry, Table: Table };   // Table: for test/ui-optwatch.test.js (swin on a stub DOM)
 })();

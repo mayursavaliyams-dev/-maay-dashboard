@@ -228,6 +228,7 @@ a.uic-btn{color:var(--info-text)}
 .uic-warn{color:var(--warn-text);font-weight:800}
 .uic-charts{flex:1 1 auto;min-height:240px;display:grid;grid-template-rows:minmax(0,1fr);gap:6px;padding:0 8px 6px}
 .uic-charts.with-prem{grid-template-rows:minmax(0,2.3fr) minmax(0,1fr)}
+.uic-charts.uic-stale{filter:grayscale(1);opacity:.55}   /* T70: data older than the stale limit → grey */
 .uic-main,.uic-prem{position:relative;min-height:0;min-width:0}
 .uic-prem[hidden]{display:none}
 .uic-prem{border-top:1px dashed var(--border)}

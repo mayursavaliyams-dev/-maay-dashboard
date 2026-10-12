@@ -321,7 +321,8 @@
     var bars = (j.candles || []).map(function (r) { return { time: sec(r[0]), open: r[1], high: r[2], low: r[3], close: r[4] }; });
     return { ok: true, bars: bars, vol: bars.map(function (b) { return ok(vol[b.time]) ? { time: b.time, value: vol[b.time] } : null; }).filter(Boolean),
       ema: { 9: line(j.ema9), 21: line(j.ema21), 50: line(j.ema50) }, kind: j.kind, lot: j.resolved ? j.resolved.lot : null,
-      coverage: j.coverage || null, last: j.last, src: '/api/chart/candles tf=' + j.tf + ' (' + (j.source || 'chart route') + ')', note: j.note || null };
+      coverage: j.coverage || null, last: j.last, src: '/api/chart/candles tf=' + j.tf + ' (' + (j.source || 'chart route') + ')', note: j.note || null,
+      generatedAt: j.generatedAt || null, cached: j.cached === true };
   }
   function fromAutochart(j) {        // /api/autochart?tf=D&candles=1 → model
     var S = (j.layers && j.layers.ema && j.layers.ema.series) || {};
@@ -380,7 +381,10 @@
       ? getJ('/api/autochart?symbol=' + encodeURIComponent(sym) + '&tf=D&candles=1&sessions=60' + optQuery()).then(function (j) { return j.ok ? fromAutochart(j) : j; })
       : getJ('/api/chart/candles?symbol=' + encodeURIComponent(sym) + '&tf=' + tf + optQuery()).then(function (j) { return j.ok ? fromCandles(j) : j; });
     var intra = ['3', '5', '15'].indexOf(tf) >= 0 && !isOpt && !ST.fixture;
-    var ivo = intra ? getJ('/api/iv-oi-ema/chart/' + encodeURIComponent(sym) + '?tf=' + tf + (ST.at ? '&at=' + ST.at : '')) : Promise.resolve(null);
+    /* T70: AFTER the candles, not beside them — /api/iv-oi-ema/chart reads /api/chart/candles itself, and two cold
+       reads of one symbol at once made the inner one time out (500 "timeout": no crosses, no VWAP). Measured
+       2026-10-12 09:45: TCS 3m candles 51 s cold, then iv-oi-ema/chart 0.26 s. */
+    var ivo = intra ? main.then(function () { return getJ('/api/iv-oi-ema/chart/' + encodeURIComponent(sym) + '?tf=' + tf + (ST.at ? '&at=' + ST.at : '')); }) : Promise.resolve(null);
     /* the pack bar must not stop the chart: if its script fails the chart still draws, and the failure is counted */
     var pack = needPack().then(function () { buildPack(); initPack(); }, function (e) { agCatch('ui-chart.pack', e); });
     return Promise.all([needLW(), main, ivo, pack]).then(function (a) {
@@ -451,11 +455,63 @@
             var mk = function (j) { return j && j.ok && j.candles && j.candles.length ? { strike: k, rows: j.candles.map(function (c) { return { time: sec(c[0]), value: c[4] }; }) } : null; };
             if (my !== ST.seq) return;
             var ce = mk(r[0]), pe = mk(r[1]);
-            D.prem = ce || pe ? { ok: true, ce: ce, pe: pe, iv: [], src: '/api/chart/candles ATM ' + k + ' · ' + exp } : { ok: false, why: 'no candles for the ATM ' + k + ' contracts' };
+            /* T70: SL / +40% / target lines only from the backend, and only on the contract they were computed for */
+            var lw = fallbackLines(o, k, exp);
+            if (ce) ce.lines = lw.CE; if (pe) pe.lines = lw.PE;
+            D.prem = ce || pe ? { ok: true, ce: ce, pe: pe, iv: [], src: '/api/chart/candles ATM ' + k + ' · ' + exp, linesWhy: lw.why } : { ok: false, why: 'no candles for the ATM ' + k + ' contracts' };
           });
         });
       });
     }).catch(function (e) { if (my === ST.seq) D.prem = { ok: false, why: e.message }; });
+  }
+
+  /* ── T70 rules (pure; tested in node by test/ui-ivoiema-chart.test.js) ───── */
+  /** the backend's SL / book / target for one leg → price lines. Nothing is computed here except the "+N%"
+      label, read off the backend's own book ÷ entryRef; a missing value draws no line. */
+  function premLines(lines) {
+    if (!lines) return [];
+    var out = [];
+    if (ok(lines.sl)) out.push({ k: 'sl', t: 'SL', p: Number(lines.sl) });
+    if (ok(lines.book)) out.push({ k: 'book', t: ok(lines.entryRef) && Number(lines.entryRef) > 0 ? '+' + Math.round((lines.book / lines.entryRef - 1) * 100) + '%' : '+book', p: Number(lines.book) });
+    if (ok(lines.target)) out.push({ k: 'target', t: 'target', p: Number(lines.target) });
+    return out;
+  }
+  /** fallback premium (contract-master ATM): the backend's lines apply only when its strike + expiry are the same contract */
+  function fallbackLines(o, k, exp) {
+    var r = { CE: null, PE: null, why: null }, S = o && o.ok && o.series ? o.series : null;
+    if (!S || !((S.CE && S.CE.lines) || (S.PE && S.PE.lines))) { r.why = 'the backend sent no SL / target lines for this symbol — none drawn'; return r; }
+    var bad = [];
+    ['CE', 'PE'].forEach(function (t) {
+      var L = S[t]; if (!L || !L.lines) return;
+      if (Number(L.strike) === Number(k) && (!o.expiry || !exp || String(o.expiry) === String(exp))) r[t] = L.lines;
+      else bad.push(t + ' ' + L.strike + (o.expiry ? ' ' + o.expiry : ''));
+    });
+    if (bad.length) r.why = 'the backend\'s SL / target lines are for ' + bad.join(', ') + ', not ATM ' + k + ' ' + exp + ' — not drawn';
+    return r;
+  }
+  /** data age of an intraday chart. lastOpen = open (s) of the newest bar the API sent; /api/chart/candles sends
+      the forming bar (measured 09:52 → newest bar 09:50), so the next bar is overdue once lastOpen + tf has passed.
+      STALE = overdue by more than staleMin minutes while the market is open. */
+  function ageOf(lastOpen, tfS, nowS, staleMin, marketOpen) {
+    if (!ok(lastOpen) || !ok(tfS) || !ok(nowS)) return null;
+    var lim = (ok(staleMin) && staleMin > 0 ? Number(staleMin) : 5) * 60, behind = nowS - (lastOpen + tfS);
+    return { lastOpen: lastOpen, forming: behind < 0, behindSec: Math.max(0, Math.round(behind)), limitMin: lim / 60, stale: !!marketOpen && behind > lim };
+  }
+  /** the newest bar's open when it is still forming (no marker may sit on it — no look-ahead), else null */
+  function formingAt(bars, tfS, nowS) {
+    var b = bars && bars.length ? bars[bars.length - 1] : null;
+    return b && b.time + tfS > nowS ? b.time : null;
+  }
+  /** info-box text for the focus candle from /api/iv-oi-ema/chart's focus (backend values only, escaped) */
+  function focusText(F, ema) {
+    if (!F) return '';
+    var e = ema || {}, s = ok(F.sincePct) ? (F.sincePct > 0 ? '+' : '') + Number(F.sincePct).toFixed(2) + '%' : '—';
+    return '<b>' + esc(F.label || '') + '</b> · EMA ' + esc(e.fast || 9) + ' ' + f2(F.emaFast) + ' · EMA ' + esc(e.slow || 21) + ' ' + f2(F.emaSlow)
+      + ' · bars since ' + (ok(F.barsSince) ? Number(F.barsSince) : '—') + ' · since ' + s;
+  }
+  function marketOpenNow() {
+    try { return !!(window.UIKit && UIKit.market && /^open/.test(UIKit.market().c)); }
+    catch (e) { agCatch('ui-chart.market', e); return false; }
   }
 
   /* ── draw ──────────────────────────────────────────────────────────────── */
@@ -554,10 +610,13 @@
       } else info.push(daily ? 'Volume: the daily series carries none' : 'Volume: none on this instrument (an index has no volume)');
     }
     /* markers: page markers + the scanner's stored crosses + writing events + the focus candle */
-    var marks = [], dropped = 0;
+    var marks = [], dropped = 0, droppedForming = 0, nowS = Math.floor(Date.now() / 1000);
+    /* T70 no look-ahead: an event marker never sits on the bar that is still forming */
+    var formT = daily ? null : formingAt(bars, tfSec(ST.tf), nowS);
     var snap = function (t) { var s = sec(t), i = barAt(bars, s); if (i < 0 || s - bars[i].time >= tfSec(ST.tf) * (daily ? 1 : 1)) return null; return bars[i].time; };
     var addMark = function (t, kind, text, dir, color) {
       var at = snap(t); if (at === null) { dropped++; return; }
+      if (formT !== null && at === formT) { droppedForming++; return; }
       var up = dir === 'up' || dir === 'BULL' || dir === 'bull', dn = dir === 'down' || dir === 'BEAR' || dir === 'bear';
       marks.push({ time: at, position: up ? 'belowBar' : 'aboveBar', color: color || (up ? P.up : dn ? P.down : (P[MK[kind]] || P.info)),
         shape: up ? 'arrowUp' : dn ? 'arrowDown' : 'circle', text: text || kind, kind: kind });
@@ -626,11 +685,16 @@
       addMark(Date.parse(x.day + 'T09:15:00+05:30') / 1000, 'split', 'split/bonus? not adjusted', null, P.amber);
     });
     if (daily && m.notes) m.notes.forEach(function (n) { info.push('<span class="uic-warn">' + esc(n) + '</span>'); });
-    if (fBar) marks.push({ time: fBar.time, position: 'aboveBar', color: P.focus, shape: 'arrowDown', text: exact ? 'here' : 'here (nearest earlier bar)', kind: 'focus' });
+    /* the focus candle's marker — unless it is a stored cross already marked ▲ / ▼ with its label (T70) */
+    var crossShown = fBar && has('markers') && D.ivo && D.ivo.ok && (D.ivo.crosses || []).some(function (x) { return snap(x.t) === fBar.time; });
+    if (fBar && !crossShown) marks.push({ time: fBar.time, position: 'aboveBar', color: P.focus, shape: 'arrowDown', text: exact ? 'here' : 'here (nearest earlier bar)', kind: 'focus' });
     marks.sort(function (a, b) { return a.time - b.time; });
     c.setMarkers(marks);
     if (dropped) info.push(dropped + ' marker(s) outside these candles — not drawn');
-    if (fBar) c.createPriceLine({ price: fBar.close, color: P.focus, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'focus' });
+    if (droppedForming) info.push(droppedForming + ' marker(s) on the forming candle — drawn once it closes (no look-ahead)');
+    /* T70: the scanner's own focus (cross label, EMA values, bars since, % since) when it is this candle */
+    var vf = D.ivo && D.ivo.ok && D.ivo.focus && fBar && sec(D.ivo.focus.t) === fBar.time ? D.ivo.focus : null;
+    if (fBar) c.createPriceLine({ price: vf && ok(vf.price) ? vf.price : fBar.close, color: P.focus, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: vf && vf.cross ? 'EMA ' + ((D.ivo.ema && D.ivo.ema.fast) || 9) + '×' + ((D.ivo.ema && D.ivo.ema.slow) || 21) : 'focus' });
     /* OI walls: the scanner's top-3 per side from the chain; else the writing board's CE / PE wall */
     if (has('walls')) {
       var ow = D.ivo && D.ivo.ok ? D.ivo.oiWalls : null, drawn = 0;
@@ -664,12 +728,19 @@
     kb.push('<span class="uic-k">' + esc(ST.opts.type ? 'OPTION' : (m.kind || (D.ivo && D.ivo.kind) || '').toUpperCase() || '—') + '</span>');
     if (m.coverage && m.coverage.complete === false) kb.push(B('estimated', 'LAST 15 MIN MISSING', 'This feed\'s intraday for a stock stops at ' + (m.coverage.coversTo || '15:15') + ' — a whole-day high, low or close must not be read off this chart.'));
     if (m.fixture) kb.push('<span class="tag warn fixbadge uic-fix" title="Sample data from /js/fixtures/autochart-pack.json (?fixture=1) — synthetic bars, not live data">FIXTURE</span>');
+    /* T70 data age: STALE (grey) when the next bar is overdue by more than staleMin minutes while the market is open */
+    var age = daily ? null : ageOf(all[all.length - 1].time, tfSec(ST.tf), nowS, ST.opts.staleMin, marketOpenNow());
+    $('uicCharts').classList.toggle('uic-stale', !!(age && age.stale));
+    window.__uicAge = age;
+    if (age && age.stale) kb.push(B('stale', 'STALE', 'Newest bar ' + istHM(age.lastOpen) + ' IST — the next bar is ' + Math.round(age.behindSec / 60) + ' min overdue (limit ' + age.limitMin + ' min). Do not read the latest price off this chart.'));
     kb.push(B('info_only')); kb.push(B('paper'));
     $('uicKind').innerHTML = kb.join('');
+    if (age) foot.unshift('Data age: newest bar ' + istHM(age.lastOpen) + ' IST' + (age.forming ? ' (forming)' : ' · ' + Math.round(age.behindSec / 60) + ' min since it closed') + (m.generatedAt ? ' · fetched ' + esc(istHM(sec(Date.parse(m.generatedAt)))) + ' IST' + (m.cached ? ' (cached)' : '') : ''));
     /* info line */
     var head = fBar
-      ? '<b>' + (exact ? 'Candle ' : 'Nearest earlier candle ') + esc(daily ? istDate(fBar.time) : istHM(fBar.time) + '–' + istHM(fBar.time + tfSec(ST.tf))) + ' IST</b> · close ₹' + f2(fBar.close) + (ST.asOf ? ' · <b>as of</b> (later candles hidden)' : '')
+      ? '<b>' + (exact ? 'Candle ' : 'Nearest earlier candle ') + esc(daily ? istDate(fBar.time) : istHM(fBar.time) + '–' + istHM(fBar.time + tfSec(ST.tf))) + ' IST</b> · close ₹' + f2(fBar.close) + (vf ? ' · ' + focusText(vf, D.ivo.ema) : '') + (ST.asOf ? ' · <b>as of</b> (later candles hidden)' : '')
       : (ST.at ? '<span class="uic-warn">No candle at or before ' + esc(istDT(ST.at)) + ' in this window</span>' : '<b>' + bars.length + ' bars</b> · last ₹' + f2(bars[bars.length - 1].close));
+    if (age && age.stale) head = '<span class="uic-warn">STALE — next bar ' + Math.round(age.behindSec / 60) + ' min overdue</span> · ' + head;
     $('uicInfo').innerHTML = head + (info.length ? ' · <span class="uic-dim">' + info.join(' · ') + '</span>' : '');
     foot.unshift(m.src); if (m.note) foot.push(esc(m.note));
     if (D.ivo && D.ivo.ok && D.ivo.source) foot.push(esc(D.ivo.source));
@@ -696,15 +767,25 @@
     if (!on) return;
     var LW = window.LightweightCharts;
     CH.prem = LW.createChart(box, Object.assign(chartOpts(P, false), { leftPriceScale: { visible: !!(R.iv && R.iv.length), borderColor: P.border } }));
-    var leg = [];
+    var leg = [], nLines = 0, LC = { sl: P.down, book: P.amber, target: P.up };
     var add = function (S, color, name) {
       if (!S || !S.rows.length) return;
-      var s = CH.prem.addLineSeries({ color: color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: name + ' ' + S.strike });
+      /* T70: SL / +40% / target exactly as the backend sent them (premLines draws nothing it was not given);
+         the scale stretches to keep them on screen (a target 1.6× the premium was drawn off-scale before) */
+      var PL = premLines(S.lines);
+      var s = CH.prem.addLineSeries({ color: color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: name + ' ' + S.strike,
+        autoscaleInfoProvider: function (orig) {
+          var r = orig(); if (!r || !r.priceRange || !PL.length) return r;
+          PL.forEach(function (l) { r.priceRange.minValue = Math.min(r.priceRange.minValue, l.p); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, l.p); });
+          return r;
+        } });
       s.setData(S.rows);
-      if (S.lines) [['sl', 'SL', P.down], ['book', '+book', P.amber], ['target', 'target', P.up]].forEach(function (l) { if (ok(S.lines[l[0]])) s.createPriceLine({ price: S.lines[l[0]], color: l[2], lineStyle: 2, lineWidth: 1, axisLabelVisible: false, title: name + ' ' + l[1] }); });
+      PL.forEach(function (l) { nLines++; s.createPriceLine({ price: l.p, color: LC[l.k], lineStyle: 2, lineWidth: 1, axisLabelVisible: false, title: name + ' ' + l.t }); });
       leg.push('<span style="color:' + color + '">▬ ' + name + ' ' + esc(S.strike) + '</span>');
     };
     add(R.ce, P.blue, 'ATM CE'); add(R.pe, P.orange, 'ATM PE');
+    if (!nLines) info.push('Premium SL / +40% / target: ' + esc(R.linesWhy || 'the backend sent no lines (no entry reference yet) — none drawn'));
+    if (!(R.iv && R.iv.length)) info.push('ATM IV line: ' + (R.src && /scanner/.test(R.src) ? 'no IV recorded for these legs yet' : 'only from the scanner\'s ATM legs') + ' — not drawn');
     if (R.iv && R.iv.length) {
       var seen = {}, iv = CH.prem.addLineSeries({ color: P.violet, lineWidth: 1, priceScaleId: 'left', priceLineVisible: false, title: 'ATM IV' });
       iv.setData(R.iv.filter(function (p) { if (seen[p.time] || !ok(p.value)) return false; seen[p.time] = 1; return true; }));
@@ -747,5 +828,5 @@
 
   window.UIChart = { open: open, close: close, fromLink: fromLink, fromHash: fromHash, LAYERS: LAYERS, DEFAULT_LAYERS: DEFAULT_LAYERS,
     state: function () { return { symbol: ST.sym, tf: ST.tf, at: ST.at, layers: ST.layers.slice(), asOf: ST.asOf, open: ST.open }; },
-    _barAt: barAt, _fromCandles: fromCandles, _fromAutochart: fromAutochart, _fromDaily: fromDaily, _emaOf: emaOf };
+    _barAt: barAt, _premLines: premLines, _fallbackLines: fallbackLines, _ageOf: ageOf, _formingAt: formingAt, _focusText: focusText, _fromCandles: fromCandles, _fromAutochart: fromAutochart, _fromDaily: fromDaily, _emaOf: emaOf };
 })();

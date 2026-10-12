@@ -17,12 +17,13 @@
     .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
     input,select,button{border:1px solid var(--line,var(--line));background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font:inherit;font-size:.82rem}
     button{cursor:pointer;font-weight:700}
-    .note{font-size:.8rem;color:var(--warn-text)}
+    .note{font-size:.8rem;color:var(--warn-text)} .uit-empty{color:var(--muted)}
     /* 11-10 (docs/233): the table region is bounded by /js/fit.js (data-fit) and is the virtual list's scroller;
        fit.js sets overflow-x:hidden inline — the !important keeps the 18 columns scrollable sideways */
     .tw{overflow:auto;border:1px solid var(--line,var(--line));border-radius:8px;background:var(--panel,var(--panel))}
     .tw[data-fit]{overflow:auto !important}
-    tr.vsp td{padding:0 !important;border:0 !important;background:transparent !important}
+    /* T68: the rows are drawn by UIKit.table's data-source virtual mode (/js/ui-table.js); its toolbar sits in .bar */
+    .bar .uit-bar{margin-left:auto} #psort{display:none}
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
     th{position:sticky;top:0;z-index:2;background:var(--panel);color:var(--text);font-weight:700;text-align:right;padding:10px 10px;white-space:nowrap;cursor:pointer;user-select:none;border-bottom:1px solid var(--line,var(--line))}
     th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit}
@@ -45,7 +46,12 @@
     @keyframes fld{from{background:rgba(239,68,68,.30)}to{background:transparent}}
     @media(min-width:1920px){body{font-size:17px}}
     /* 11-10: phone — search, side and Refresh on one line and a tighter frame, so the page itself does not scroll */
-    @media(max-width:600px){ main{padding:10px 12px 6px} .top .sub{font-size:.74rem} .bar{margin:6px 0;flex-wrap:nowrap} #q{width:auto !important;flex:1 1 120px;min-width:0} #foot{font-size:.72rem} }
+    /* T68: the header row is hidden in card view, so a Sort select takes over the ▲ / ▼ arrows; the toolbar wraps to a 2nd line */
+    @media(max-width:600px){ main{padding:10px 12px 6px} .top .sub{font-size:.74rem} .bar{margin:6px 0;flex-wrap:wrap;gap:6px} #q{width:auto !important;flex:1 1 120px;min-width:0} #foot{font-size:.72rem}
+      #psort{display:inline-block;flex:1 1 90px;min-width:0;min-height:44px;width:0} .bar .uit-bar{margin-left:0;flex-wrap:nowrap;gap:4px} .bar .uit-b{padding:0 7px}
+      #note{order:9;flex:1 1 100%;font-size:.72rem;line-height:1.2} #note:empty{display:none}
+      /* fit.js may bound <main> instead of the table box on a phone (T31 climb): the search / sort bar then stays pinned while the cards scroll */
+      .bar{position:sticky;top:-10px;z-index:4;background:var(--bg-wash,var(--panel));padding:6px 0 4px;box-shadow:0 -12px 0 var(--bg-wash,var(--panel))} }
   </style>
 </head>
 <body  data-workspace="options">
@@ -59,10 +65,11 @@
     <div class="kpi" id="kpi"></div>
   </div>
   <div class="tabs" id="tabs"></div>
-  <div class="bar">
-    <input id="q" placeholder="Search symbol, e.g. HDFCBANK 720" style="width:240px">
-    <select id="side"><option value="">CE + PE</option><option value="CE">CE only</option><option value="PE">PE only</option></select>
+  <div class="bar" id="bar">
+    <input id="q" placeholder="Search symbol, e.g. HDFCBANK 720" style="width:240px" aria-label="Search every row by symbol and strike">
+    <select id="side" aria-label="Side"><option value="">CE + PE</option><option value="CE">CE only</option><option value="PE">PE only</option></select>
     <button id="ref">Refresh</button>
+    <select id="psort" aria-label="Sort the rows"></select>
     <span class="note" id="note"></span>
   </div>
   <div class="tw" data-fit><table id="owt"><thead><tr id="hd"></tr></thead><tbody id="tb"><tr><td colspan="18" class="mut">loading…</td></tr></tbody></table></div>
@@ -73,20 +80,27 @@
      before this, 2,982 rows × 18 cells = ~72,000 nodes were rebuilt on every 3-second tick. Fetch, parse,
      search and sort run in a Web Worker (/js/opt-watch-worker.js); without Worker support the SAME rules
      run inline (window.OptWatchCore). Live ticks patch the visible cells in place (flash on a price change);
-     rows off screen only get their data updated, so a row scrolled into view shows the newest price. */
+     rows off screen only get their data updated, so a row scrolled into view shows the newest price.
+     T68 (12-10, docs/233 "T68 opt-watch virtual table"): the windowing moved into the shared helper —
+     UIKit.table(#owt, { source }) draws the rows from DATA + ORDER (data-source virtual mode), and adds
+     the column chooser, density, CSV of EVERY row in the current order, and phone cards. Same columns,
+     same cell markup (cells() below), same worker, same search/side/sort/tabs/links/flash/stale rules. */
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  /* agCatch (PERF-DEBT T23) is defined by /js/ui-kit.js, which loads after this script: route through it once it exists */
+  const agc = (tag, e, why) => { if (window.agCatch) return window.agCatch(tag, e, why); (window.__owCaught = window.__owCaught || []).push({ tag, e: String((e && e.message) || e), why: why || null }); if (!why) console.warn('[caught] ' + tag + ': ' + ((e && e.message) || e)); };
   const COLS = [
     ['name', 'Scrip Name'], ['ltp', 'LTP'], ['chg', 'Change'], ['chgPct', 'Change %'], ['at', 'Time'], ['bid', 'Bid'], ['ask', 'Ask'], ['vol', 'Volume'], ['oi', 'OI'],
     ['open', 'Open'], ['prevClose', 'Previous Close'], ['high', 'High'], ['low', 'Low'], ['ucl', 'UCL'], ['lcl', 'LCL'], ['w52h', '52 Wk High'], ['w52l', '52 Wk Low'], ['avg', 'Average Price'],
   ];
   const API = '/api/opt-watch?list=';
-  const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  const NOSTORE = 'storage blocked (private window / cleared site data): the tab and sort fall back to their defaults';
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { agc('opt-watch.ls.get', e, NOSTORE); return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { agc('opt-watch.ls.set', e, NOSTORE); } } };
   let PREV = new Map(), LIVE = false;
   let TAB = ls.get('ow_tab') || 'ALL', SORT = ls.get('ow_sort') || '', DIR = ls.get('ow_dir') === 'asc' ? 1 : -1, DATA = null, timer = null;
-  let ORDER = new Int32Array(0), ROWH = 0, DRAWN = { start: -1, end: -1, n: -1, keys: '' }, FLASH = null, seq = 0, viewSeq = 0;
-  const OVER = 12;                                                                    // rows drawn above / below the visible window
-  const tw = document.querySelector('.tw'), tb = $('tb'), table = $('owt');
+  let ORDER = new Int32Array(0), FLASH = null, seq = 0, viewSeq = 0, T = null;          // T = the UIKit.table instance (data-source virtual mode)
+  const OVER = 15;                                                                    // rows drawn above / below the visible window (helper overscan)
+  const tw = document.querySelector('.tw'), table = $('owt');
   const inr = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const big = (v) => { if (v == null) return '—'; const a = Math.abs(v); return a >= 1e7 ? (v / 1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (v / 1e5).toFixed(2) + ' L' : Number(v).toLocaleString('en-IN'); };
   /* 09-10: time of the row's last price, IST — hh:mm:ss today, dd-mm hh:mm on an older day */
@@ -96,10 +110,11 @@
 
   /* ── worker (search + sort off the main thread), inline fallback with the same rules ── */
   let W = null, CORE = null;
-  try { W = new Worker('/js/opt-watch-worker.js'); W.onmessage = (e) => onReply(e.data); W.onerror = () => { W = null; useInline(); }; } catch (_) { W = null; }
+  try { W = new Worker('/js/opt-watch-worker.js'); W.onmessage = (e) => onReply(e.data); W.onerror = (e) => { agc('opt-watch.worker', (e && e.message) || 'worker error', 'the worker failed: the same rules run inline (OptWatchCore)'); W = null; useInline().then(load); }; }
+  catch (e) { agc('opt-watch.worker', e, 'no Worker support: the same rules run inline (OptWatchCore)'); W = null; }
   function useInline() {
     if (CORE || window.OptWatchCore) { CORE = window.OptWatchCore; return Promise.resolve(); }
-    return new Promise((res) => { const s = document.createElement('script'); s.src = '/js/opt-watch-worker.js'; s.onload = () => { CORE = window.OptWatchCore; res(); }; s.onerror = res; document.head.appendChild(s); });
+    return new Promise((res) => { const s = document.createElement('script'); s.src = '/js/opt-watch-worker.js'; s.onload = () => { CORE = window.OptWatchCore; res(); }; s.onerror = (e) => { agc('opt-watch.inline-core', 'could not load /js/opt-watch-worker.js'); $('note').textContent = 'search/sort code did not load — rows stay in API order'; res(); }; document.head.appendChild(s); });
   }
   const view = () => ({ q: $('q').value, side: $('side').value, sort: SORT, dir: DIR });
   function requestView() {
@@ -111,7 +126,7 @@
   function onReply(m) {
     if (!m) return;
     if (m.kind === 'error') { $('note').textContent = m.error; schedule(15000); return; }
-    if (m.kind === 'order') { if (m.id !== viewSeq) return; ORDER = m.order; tw.scrollTop = 0; paint(false); foot(); return; }
+    if (m.kind === 'order') { if (m.id !== viewSeq) return; ORDER = m.order; render('order'); return; }
     if (m.kind === 'data') {
       const j = Object.assign({}, m.meta, { rows: m.rows });
       /* which rows moved price since the last tick: only the visible ones will flash */
@@ -121,7 +136,7 @@
       ORDER = m.order;                                                                // computed in the worker with the newest view it had
       $('note').textContent = j.note || '';
       $('kpi').innerHTML = `<b>${j.counts.stocks}</b> stocks · <b>${j.counts.contracts}</b> contracts · <b>${j.counts.priced}</b> priced · ${j.source === 'live' ? '<span class="up">● live</span>' : '<span class="mut">● ' + esc(j.source) + '</span>'} · updated <b>${esc(tm(j.at))}</b>`;
-      paint(true); FLASH = null; foot();
+      render('data'); FLASH = null;
       schedule(j.source === 'live' ? 3000 : 60000);
     }
   }
@@ -129,13 +144,18 @@
 
   function head() {
     $('hd').innerHTML = COLS.map(([k, t]) => `<th data-k="${k}" class="${SORT === k ? 's' : ''}">${esc(t)}<span class="ar"><b data-d="1" title="Low → high" class="${SORT === k && DIR > 0 ? 'on' : ''}">▲</b><b data-d="-1" title="High → low" class="${SORT === k && DIR < 0 ? 'on' : ''}">▼</b></span></th>`).join('');
-    const setSort = (k, d) => { SORT = k; DIR = d; ls.set('ow_sort', SORT); ls.set('ow_dir', DIR > 0 ? 'asc' : 'desc'); head(); requestView(); };
     [...$('hd').children].forEach((th) => th.onclick = (e) => {
       const k = th.dataset.k, arrow = e.target.closest('b[data-d]');
       if (arrow) return setSort(k, Number(arrow.dataset.d));                                  // ▲ / ▼ clicked: that order
       if (SORT === k) setSort(k, -DIR); else setSort(k, k === 'name' ? 1 : -1);              // the name clicked: flip
     });
+    /* T68: the phone's Sort select (the header row is hidden in card view) shows the same SORT / DIR */
+    const ps = $('psort');
+    if (!ps.options.length) ps.innerHTML = '<option value="">Sort: API order</option>' + COLS.map(([k, t]) => `<option value="${k}:1">${esc(t)} ▲ low → high</option><option value="${k}:-1">${esc(t)} ▼ high → low</option>`).join('');
+    ps.value = SORT ? SORT + ':' + (DIR > 0 ? 1 : -1) : '';
   }
+  function setSort(k, d) { SORT = k; DIR = d; ls.set('ow_sort', SORT); ls.set('ow_dir', DIR > 0 ? 'asc' : 'desc'); head(); requestView(); }
+  $('psort').onchange = (e) => { const [k, d] = String(e.target.value).split(':'); setSort(k || '', k ? Number(d) : -1); };
   function tabs(lists) {
     const all = [['ALL', 'ALL 2940'], ['COMMON', 'COMMON'], ...lists.map((l, i) => [l, 'OPT' + String(l).slice(0, 2) + ' ' + String(l).slice(3)])];   // ALL 2940 first (owner, 02-10)
     if (!all.some(([k]) => k === TAB)) TAB = 'ALL';
@@ -158,63 +178,52 @@
       ['tm' + (fresh ? ' fresh' : ''), tm(r.at), tt], ['', inr(r.bid)], ['', inr(r.ask)], ['', big(r.vol)], ['', big(r.oi)], ['', inr(r.open)], ['', inr(r.prevClose)], ['', inr(r.high)], ['', inr(r.low)],
       ['', inr(r.ucl)], ['', inr(r.lcl)], ['', inr(r.w52h)], ['', inr(r.w52l)], ['', inr(r.avg)]];
   }
-  const tdHtml = (x, fl) => `<td${x[0] || fl ? ` class="${x[0]}${fl ? ' ' + fl : ''}"` : ''}${x[2] ? ` title="${x[2]}"` : ''}>${x[1]}</td>`;
-  const spacer = (h) => `<tr class="vsp" aria-hidden="true"><td colspan="18" style="height:${h}px"></td></tr>`;
+  const tdHtml = (x, fl) => `<td${x[0] || fl ? ` class="${x[0]}${fl ? ' ' + fl : ''}"` : ''}${x[2] ? ` title="${esc(x[2])}"` : ''}>${x[1]}</td>`;
+  /* a cell's text for the CSV, as shown ("—" stays "—"): tags dropped, the NSE/NFO tag kept after a space */
+  const textOf = (html) => String(html).replace(/<small>([^<]*)<\/small>/g, ' $1').replace(/<[^>]+>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
-  /* paint the window of ORDER that is on screen; flash=true means "a data tick": patch cells in place when the
-     same rows are still on screen (the flash animates on the real cell), else rebuild the window */
-  function paint(flash) {
-    if (!DATA) return;
-    const n = ORDER.length;
-    table.setAttribute('aria-rowcount', String(n + 1));
-    if (!n) { tb.innerHTML = `<tr><td colspan="18" class="mut">${DATA.rows.length ? 'no row matches the search' : 'no prices yet — the lists load when the market day starts'}</td></tr>`; DRAWN = { start: -1, end: -1, n: 0, keys: '' }; return; }
-    const rh = ROWH || 42, headH = $('hd').offsetHeight || 40, vh = tw.clientHeight || 600;
-    const top = Math.max(0, tw.scrollTop - headH);
-    const start = Math.max(0, Math.min(n - 1, Math.floor(top / rh) - OVER)), end = Math.min(n, Math.ceil((top + vh) / rh) + OVER);
-    /* the band already in the DOM still covers what is needed, holding the same rows in the same order? */
-    const covered = n === DRAWN.n && DRAWN.start <= start && DRAWN.end >= end && DRAWN.keys !== '';
-    let same = false;
-    if (covered) { let k = ''; for (let i = DRAWN.start; i < DRAWN.end; i++) k += DATA.rows[ORDER[i]].key + '|'; same = k === DRAWN.keys; }
-    if (!flash && same) return;                                                                                // a scroll inside the drawn band
-    let keys = ''; for (let i = start; i < end; i++) keys += DATA.rows[ORDER[i]].key + '|';
-    if (flash && same) {                                                                                       // a tick: patch in place
-      const trs = tb.querySelectorAll('tr[data-i]');
-      trs.forEach((tr) => {
-        const r = DATA.rows[ORDER[Number(tr.dataset.i)]], cs = cells(r), fl = FLASH && FLASH.get(r.key);
-        cs.forEach((x, j) => {
-          const td = tr.children[j], cls = x[0], html = x[1];
-          if (tr._h[j] !== html) { td.innerHTML = html; tr._h[j] = html; }
-          if (td.title !== (x[2] || '')) td.title = x[2] || '';
-          if (j === 1 && fl) { td.className = cls; void td.offsetWidth; td.className = (cls + ' ' + fl).trim(); }   // restart the flash on the live cell
-          else if (td.className.replace(/\s*\bfl[ud]\b/, '').trim() !== cls) td.className = cls;                     // a finished flash class may stay
-        });
+  /* T68: UIKit.table data-source virtual mode. The helper draws only the rows near the viewport from DATA + ORDER
+     (the worker's search/side/sort over the FULL list); a tick patches the drawn rows in place when they are
+     still the same rows (the flash animates on the real cell), else the band is rebuilt with the flash classes. */
+  const LASTH = new Map();                                                            // row index → the cell HTML it was built with
+  const SRC = {
+    overscan: OVER,
+    count: () => DATA ? ORDER.length : 0,
+    key: (i) => DATA.rows[ORDER[i]].key,
+    row: (i) => {
+      const r = DATA.rows[ORDER[i]], cs = cells(r), fl = FLASH ? FLASH.get(r.key) : '';
+      LASTH.set(i, cs.map((x) => x[1]));
+      return cs.map((x, j) => tdHtml(x, j === 1 ? fl : '')).join('');
+    },
+    patch: (tr, i) => {
+      const r = DATA.rows[ORDER[i]], cs = cells(r), fl = FLASH && FLASH.get(r.key);
+      if (!tr._h) tr._h = (LASTH.get(i) || []).slice();
+      cs.forEach((x, j) => {
+        const td = tr.children[j], cls = x[0], html = x[1];
+        if (!td) return;
+        if (tr._h[j] !== html) { td.innerHTML = html; tr._h[j] = html; }
+        if (td.title !== (x[2] || '')) td.title = x[2] || '';
+        if (j === 1 && fl) { td.className = cls; void td.offsetWidth; td.className = (cls + ' ' + fl).trim(); }   // restart the flash on the live cell
+        else if (td.className.replace(/\s*\bfl[ud]\b/, '').trim() !== cls) td.className = cls;                     // a finished flash class may stay
       });
-      return;
-    }
-    let h = spacer(start * rh);
-    for (let i = start; i < end; i++) {
-      const r = DATA.rows[ORDER[i]], cs = cells(r), fl = flash && FLASH ? FLASH.get(r.key) : '';
-      h += `<tr data-i="${i}" aria-rowindex="${i + 2}">` + cs.map((x, j) => tdHtml(x, j === 1 ? fl : '')).join('') + '</tr>';
-    }
-    h += spacer((n - end) * rh);
-    tb.innerHTML = h;
-    tb.querySelectorAll('tr[data-i]').forEach((tr) => { const r = DATA.rows[ORDER[Number(tr.dataset.i)]]; tr._h = cells(r).map((x) => x[1]); });
-    DRAWN = { start, end, n, keys };
-    /* measure the real row height once (fonts and the 1920px step change it); columns only ever widen, so they do not jitter while scrolling */
-    const first = tb.querySelector('tr[data-i]');
-    if (first) { const m = first.getBoundingClientRect().height; if (m > 10 && Math.abs(m - ROWH) > 0.5) { ROWH = m; DRAWN.keys = ''; return paint(flash); } }
-    [...$('hd').children].forEach((th) => { const w = th.offsetWidth; if (w > (th._w || 0)) { th._w = w; th.style.minWidth = w + 'px'; } });
-  }
+    },
+    csv: (i) => cells(DATA.rows[ORDER[i]]).map((x) => textOf(x[1])),
+    empty: () => !DATA ? 'loading…' : DATA.rows.length ? 'no row matches the search' : 'no prices yet — the lists load when the market day starts',
+    onDraw: () => foot(),
+  };
+  function render(kind) { if (T) T.refresh(kind); foot(); }
   function foot() {
     if (!DATA) return;
-    const drawn = DRAWN.end > DRAWN.start ? DRAWN.end - DRAWN.start : 0;
-    $('foot').textContent = `${ORDER.length} rows shown · ${drawn} drawn on screen (virtual list) · Time = when that row's price last came in (IST) · ${DATA.missing}`;
+    $('foot').textContent = `${ORDER.length} rows shown · ${T ? T.drawnCount() : 0} drawn on screen (virtual list) · Time = when that row's price last came in (IST) · ${DATA.missing}`;
   }
-  let ticking = false;
-  tw.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; paint(false); foot(); }); }, { passive: true });
-  window.addEventListener('resize', () => { DRAWN.keys = ''; paint(false); foot(); });
-  /* fit.js bounds the region after the first paint: a taller or shorter region needs a different window */
-  if (window.ResizeObserver) new ResizeObserver(() => { paint(false); foot(); }).observe(tw);
+  function initTable() {
+    if (!window.UIKit || !UIKit.table) { agc('opt-watch.table', 'UIKit.table missing'); $('note').textContent = 'table helper (/js/ui-kit.js) did not load — reload the page'; return; }
+    UIKit.table(table, { key: 'opt-watch', stick: 1, toolbar: $('bar'), source: SRC, card: { title: ['Scrip'], keys: ['LTP', 'Change %', 'OI'] } })
+      .then((t) => { T = t; render('order'); })
+      .catch((e) => { agc('opt-watch.table', e); $('note').textContent = 'table helper (/js/ui-table.js) did not load — reload the page'; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initTable); else setTimeout(initTable, 0);
 
   function load() {
     clearTimeout(timer);
@@ -225,7 +234,7 @@
       if (!j.ok) return onReply({ id, kind: 'error', error: j.error || 'error' });
       const meta = Object.assign({}, j); delete meta.rows;
       onReply({ id, kind: 'data', meta, rows: j.rows || [], order: CORE ? CORE.filterSort(j.rows || [], view()) : Int32Array.from((j.rows || []).map((_, i) => i)) });
-    })).catch(() => onReply({ id, kind: 'error', error: 'bot not reachable' }));
+    })).catch((e) => { agc('opt-watch.load', e, 'shown on the page as "bot not reachable" and retried'); onReply({ id, kind: 'error', error: 'bot not reachable' }); });
   }
   /* no debounce: the worker answers each keystroke in a few ms and an older answer is dropped (viewSeq) */
   $('q').oninput = requestView; $('side').onchange = requestView; $('ref').onclick = load;
@@ -235,7 +244,7 @@
     if (!x || !x.expiry) return;
     const d = (s) => s ? s.slice(8, 10) + '-' + s.slice(5, 7) + '-' + s.slice(0, 4) : '';
     $('roll').innerHTML = `Expiry <b>${esc(d(x.expiry))}</b>${x.sessionsLeft != null ? ` · ${x.sessionsLeft} session(s) left before expiry day` : ''} · rolls to the next expiry by itself on the expiry day after 17:30 (NSE closing prices, ATM ±3)${x.lastRoll ? ` · last roll ${esc(x.lastRoll.from)} → ${esc(x.lastRoll.to)}` : ''}${x.lastError ? ` · <span class="note">${esc(x.lastError)}</span>` : ''}`;
-  }).catch(() => {});
+  }).catch((e) => { agc('opt-watch.expiry-roll', e); $('roll').textContent = 'expiry info not available right now'; });
 </script>
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261011"></script>

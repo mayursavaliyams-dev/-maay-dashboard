@@ -21,6 +21,7 @@
     Events      /api/results-watch · /api/catalyst-calendar · /api/move-watch (upcoming results)
     Alerts      /api/alerts-engine/stream (SSE) → the shared toast for P1 / P2
     Outlook     /api/outlook/latest (docs/227, docs/234) — next-session gap lean, edge:false shown, INFO ONLY
+    API spend   /api/api-spend (T15, docs/241; T60 docs/233) — today / month / % of the 4,500 rupee budget / forecast; state = backend level; 404 → "spend data unavailable"
   Refresh: WebSocket / SSE where the bot has one; otherwise UIKit.poll (30 s in market hours, 2 min
   otherwise, paused while the tab is hidden). null → "—", a 404 → "Backend not mounted", never 0.
 -->
@@ -69,6 +70,9 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .pill{display:inline-block;padding:1px 6px;border-radius:5px;font-weight:800;font-size:11px;background:var(--surface-2);color:var(--text)}
 .pill.ok{background:var(--green-dim);color:var(--up-text)} .pill.bad{background:var(--red-dim);color:var(--down-text)} .pill.warn{background:var(--amber-dim);color:var(--warn-text)}
 .legend{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sp-m{margin-top:4px;background:linear-gradient(90deg,transparent 69.6%,var(--border) 69.6%,var(--border) 70.4%,transparent 70.4%,transparent 89.6%,var(--border) 89.6%,var(--border) 90.4%,transparent 90.4%),var(--surface-2)}
+.sp-m .sp-ok{background:var(--up)} .sp-m .sp-warn{background:var(--warn-solid,var(--warn-text))} .sp-m .sp-bad{background:var(--down)}
+.sp-s{margin-top:2px;font-size:11px} .sp-kv{grid-template-columns:auto 1fr}
 @media (max-width:1280px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .hc.w2{grid-column:span 2} }
 @media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:600px){
@@ -154,7 +158,13 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       <div class="hc-f" id="fOutlook">/api/outlook/latest</div>
     </section>
 
-    <section class="hc w2" id="cBadges" aria-labelledby="hBadgesT">
+    <section class="hc" id="cSpend" aria-labelledby="hSpend">
+      <div class="hc-hd"><h2 id="hSpend">API spend</h2><span class="bd" id="bSpend"></span></div>
+      <div class="hc-b" id="spend" aria-live="polite"></div>
+      <div class="hc-f" id="fSpend">/api/api-spend</div>
+    </section>
+
+    <section class="hc" id="cBadges" aria-labelledby="hBadgesT">
       <div class="hc-hd"><h2 id="hBadgesT">Trust badges</h2><a class="go" href="/glossary.html">Glossary →</a></div>
       <div class="hc-b legend" id="badges">—</div>
       <div class="hc-f">The same badge means the same thing on every page. "—" always means "not available", never 0.</div>
@@ -165,6 +175,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 <script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 <script src="/js/home-restart.js?v=20261011"></script>
+<script src="/js/home-spend.js?v=20261012"></script>
 <script>
 (function () {
   'use strict';
@@ -443,6 +454,22 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     }).catch(function (e) { $('bOutlook').innerHTML = ''; $('outlook').innerHTML = fail(e, '/api/outlook/latest'); });
   }
 
+  /* ── API spend (T60): GET /api/api-spend, read only; 404 / error → "spend data unavailable", never ₹0 ── */
+  function loadSpend() {
+    var S = window.HomeSpend;
+    if (!S) { $('spend').textContent = 'spend data unavailable'; return Promise.resolve(); }
+    return fetch('/api/api-spend', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { var e = new Error('/api/api-spend returned 404'); e.code = 404; throw e; }
+      return r.json().then(function (j) { return r.ok ? j : { ok: false, error: (j && j.error) || ('HTTP ' + r.status) }; });
+    }).then(function (j) {
+      $('bSpend').innerHTML = S.badge(j); $('spend').innerHTML = S.html(j, Date.now()); $('fSpend').textContent = S.foot(j) + ' · ' + hm(Date.now());
+    }).catch(function (e) {
+      if (window.agCatch) window.agCatch('home.spend', e, e && e.code === 404 ? 'api-spend route not live until S1 restarts; the card says so' : undefined);
+      var j = { ok: false, error: (e && e.message) || String(e) };
+      $('bSpend').innerHTML = S.badge(j); $('spend').innerHTML = S.html(j, Date.now()); $('fSpend').textContent = S.foot(j) + ' · ' + hm(Date.now());
+    });
+  }
+
   /* ── badges legend (kept from the placeholder) ── */
   $('badges').innerHTML = K.BADGES.map(function (k) { return K.badge(k); }).join(' ') + ' ' + K.statsChip({ n: 42, pf: 1.31, win: 58, lo: 49, hi: 66 }) + ' ' + K.statsChip({ n: 12, pf: null, win: null }) + ' ' + K.scoreChip(8, 10, '+') + ' ' + K.sideChip('CALL') + ' ' + K.sideChip('PUT') + ' ' + K.sideChip('WAIT');
 
@@ -451,7 +478,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
   function loadAll() {
     if (busy) return; busy = true;
     var hlP = loadMarket().catch(function () { return null; });
-    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadRestart(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook()])
+    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadRestart(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook(), loadSpend()])
       .then(function () { $('hUpd').textContent = 'updated ' + hm(Date.now()) + ' IST · every ' + (closed() ? '2 min (market closed)' : '30 s'); })
       .catch(function () {}).then(function () { busy = false; });
   }
