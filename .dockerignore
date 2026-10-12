@@ -81,4 +81,4 @@ antigravity-py
 market-data
 
 # S3 backtest data (large, rebuildable; not part of the image)
-data-s3/
+data-s3
