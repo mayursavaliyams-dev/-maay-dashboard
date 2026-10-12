@@ -1,0 +1,94 @@
+{
+ "at": "2026-10-12T19:52:59.433Z",
+ "endpoint": "/v2/charts/rollingoption",
+ "instrument": "NIFTY ATM CE WEEK code 1, 1-min",
+ "calls": 6,
+ "rows": [
+  {
+   "from": "2025-10-06",
+   "to": "2025-10-10",
+   "ok": true,
+   "bars": 1875,
+   "first": "2025-10-06T03:45:00.000Z",
+   "last": "2025-10-10T09:59:00.000Z",
+   "sample": {
+    "close": 72.65,
+    "strike": 24900,
+    "spot": 24913.2,
+    "iv": 8.93,
+    "oi": 10647750
+   },
+   "ms": 5555
+  },
+  {
+   "from": "2024-10-07",
+   "to": "2024-10-11",
+   "ok": false,
+   "error": "HTTP 504: /v2/charts/rollingoption 504: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text"
+  },
+  {
+   "from": "2023-10-09",
+   "to": "2023-10-13",
+   "ok": true,
+   "bars": 1879,
+   "first": "2023-10-09T03:45:00.000Z",
+   "last": "2023-10-13T10:00:00.000Z",
+   "sample": {
+    "close": 108.65,
+    "strike": 19500,
+    "spot": 19507.6,
+    "iv": 13.00907,
+    "oi": 1940200
+   },
+   "ms": 5601
+  },
+  {
+   "from": "2022-10-10",
+   "to": "2022-10-14",
+   "ok": true,
+   "bars": 1875,
+   "first": "2022-10-10T03:45:00.000Z",
+   "last": "2022-10-14T09:59:00.000Z",
+   "sample": {
+    "close": 118.25,
+    "strike": 17150,
+    "spot": 17127.5,
+    "iv": 18.858327,
+    "oi": 189600
+   },
+   "ms": 948
+  },
+  {
+   "from": "2021-10-11",
+   "to": "2021-10-15",
+   "ok": true,
+   "bars": 1503,
+   "first": "2021-10-11T03:45:00.000Z",
+   "last": "2021-10-14T10:00:00.000Z",
+   "sample": {
+    "close": 103,
+    "strike": 17900,
+    "spot": 17875.8008,
+    "iv": 15.880303,
+    "oi": 2432350
+   },
+   "ms": 3358
+  },
+  {
+   "from": "2020-10-12",
+   "to": "2020-10-16",
+   "ok": true,
+   "bars": 1875,
+   "first": "2020-10-12T03:45:00.000Z",
+   "last": "2020-10-16T09:59:00.000Z",
+   "sample": {
+    "close": 102.75,
+    "strike": 12000,
+    "spot": 11995.7999,
+    "iv": 21.995814,
+    "oi": 1562025
+   },
+   "ms": 3095
+  }
+ ]
+}

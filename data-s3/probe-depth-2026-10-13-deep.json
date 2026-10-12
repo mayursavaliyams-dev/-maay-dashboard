@@ -1,0 +1,50 @@
+{
+ "at": "2026-10-12T19:54:01.152Z",
+ "endpoint": "/v2/charts/rollingoption",
+ "instrument": "NIFTY ATM CE WEEK code 1, 1-min",
+ "calls": 4,
+ "rows": [
+  {
+   "from": "2019-10-14",
+   "to": "2019-10-18",
+   "ok": false,
+   "bars": 0,
+   "first": null,
+   "last": null,
+   "sample": null,
+   "ms": 2982
+  },
+  {
+   "from": "2018-10-08",
+   "to": "2018-10-12",
+   "ok": false,
+   "error": "HTTP 504: /v2/charts/rollingoption 504: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text"
+  },
+  {
+   "from": "2017-10-09",
+   "to": "2017-10-13",
+   "ok": false,
+   "bars": 0,
+   "first": null,
+   "last": null,
+   "sample": null,
+   "ms": 10398
+  },
+  {
+   "from": "2024-10-14",
+   "to": "2024-10-18",
+   "ok": true,
+   "bars": 1878,
+   "first": "2024-10-14T03:45:00.000Z",
+   "last": "2024-10-18T10:00:00.000Z",
+   "sample": {
+    "close": 122.2,
+    "strike": 25050,
+    "spot": 25039.7,
+    "iv": 12.296648,
+    "oi": 1551950
+   },
+   "ms": 9340
+  }
+ ]
+}
