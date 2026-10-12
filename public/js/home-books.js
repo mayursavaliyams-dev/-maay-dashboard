@@ -13,6 +13,8 @@
    Rules: ₹ in English digits with the sign; null → "—" (never ₹0); unreadable book → "— unreadable: <reason>";
           ABSENT → "not running today"; notInTotal books in their own list with the reason, never in the total.
    Every string from the API is escaped before it reaches innerHTML.
+   T153 (owner A17 / S1 T130, docs/244 §6/§10): when the body carries preLimits / postLimits, splitHtml shows the
+   FROZEN pre-limits archive and the gated post-limits figures side by side — never summed, never 0 for "no entry yet".
    ═══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
   var api = factory();
@@ -117,6 +119,8 @@
     var unread = (T.unreadable || []).map(function (u) { return nameOf(j, u.id) + ': ' + (u.reason || u.status || 'unreadable'); });
     if (unread.length) h += '<div class="dn pb-s">— unreadable (left out of the total): ' + esc(unread.join('; ')) + '</div>';
 
+    h += splitHtml(j);
+
     var inBooks = (j.books || []).filter(function (b) { return b && b.inTotal; });
     h += '<table class="pb-t" id="pbBooks"><caption class="mu">Books in the total (' + esc(count(T.booksInTotal)) + ') · today, ' + esc(j.day || '—') + '</caption>'
       + '<thead><tr><th scope="col">Book</th><th scope="col">Realized</th><th scope="col">Unrealized</th><th scope="col">Open</th><th scope="col">Status</th></tr></thead><tbody>'
@@ -130,6 +134,121 @@
     return h;
   }
 
+  /* ── T153 (owner A17, S1 T130, docs/244 §6/§10): pre-limits and post-limits SIDE BY SIDE, never summed.
+       preLimits  = FROZEN archive (totals, books, counterfactual replay) exactly as sent.
+       postLimits = gated entries only, from `since`; NO_ENTRY_YET / NO_GATE / UNREADABLE say so (never a fake 0).
+       The page adds nothing up: every figure is a backend field. ── */
+  var POST_STATE = {
+    COUNTING: { label: 'COUNTING', cls: 'ok' }, NO_ENTRY_YET: { label: 'NO GATED ENTRY YET', cls: 'warn' },
+    NO_GATE: { label: 'NO GATE', cls: 'warn' }, UNREADABLE: { label: 'UNREADABLE', cls: 'dn' }
+  };
+  var RULE_NAME = {
+    max_open_trades: 'Open at once', max_trades_per_day: 'Entries today', max_daily_loss_rs: 'Daily loss (₹ realised)',
+    stop_after_consecutive_losses: 'Losses in a row', one_position_per_underlying: 'One per underlying'
+  };
+  function hasSplit(j) { return !!(j && (j.preLimits || j.postLimits)); }
+  function stamp(iso) { if (!iso) return '—'; var d = new Date(iso); if (isNaN(d)) return String(iso); return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) + ' IST'; }
+  /** a rule value: number → digits (₹ for the loss rule), true/false → on/off, {NIFTY:1} → "NIFTY 1", {} → "none" */
+  function ruleVal(k, v, isLimit) {
+    if (v == null) return '—';
+    if (typeof v === 'boolean') return v ? 'on' : 'off';
+    if (typeof v === 'object') { var ks = Object.keys(v); return ks.length ? ks.map(function (u) { return u + ' ' + count(v[u]); }).join(', ') : 'none'; }
+    if (k !== 'max_daily_loss_rs') return count(v);
+    return isLimit ? rs(v).replace(/^[+−]/, '') : rs(v); /* a limit is a size, not a gain: no sign */
+  }
+  function preHtml(p, notIn) {
+    if (!p) return '<div class="mu">pre-limits: not sent by the backend</div>';
+    if (p.status !== 'FROZEN') return '<div class="dn">pre-limits ' + esc(p.status || '—') + (p.reason ? ' — ' + esc(p.reason) : '') + '</div>';
+    var T = p.totals || {}, R = T.realizedRs || {}, N = T.tradesN || {};
+    var h = '<div class="kv pb-kv">'
+      + '<span class="l">Realised, all the archive holds' + (R.status === 'PARTIAL' ? ' <b class="pill warn">PARTIAL</b>' : '') + '</span><span class="v big ' + cls(R.value) + '" id="pbPreRs">' + esc(rs(R.value)) + '</span><span class="mu pb-m">' + (R.booksCounted != null ? esc(R.booksCounted + ' book(s)') : '') + '</span>'
+      + '<span class="l">Trades</span><span class="v" id="pbPreN">' + esc(count(N.value)) + '</span><span class="mu pb-m"></span></div>'
+      + '<div class="pb-s mu">Frozen ' + esc(stamp(p.archivedAt)) + ' · last day ' + esc(p.lastDay || '—') + ' · ' + esc(p.dir || '') + '</div>';
+    var bs = (p.books || []).filter(function (b) { return b && b.status === 'OK' && b.total; });
+    if (bs.length) {
+      h += '<table class="pb-t" id="pbPreBooks"><caption class="mu">Per book (archive, never recomputed)</caption><thead><tr><th scope="col">Book</th><th scope="col">Realised</th><th scope="col">Trades</th></tr></thead><tbody>'
+        + bs.map(function (b) {
+          var why = notIn[b.id];
+          return '<tr data-pre="' + esc(b.id) + '"><th scope="row">' + esc(b.name || b.id) + (why ? ' <span class="mu" title="' + esc(why) + '">(not in total)</span>' : '') + '</th>'
+            + '<td class="num ' + cls(b.total.realizedRs) + '">' + esc(rs(b.total.realizedRs)) + '</td><td class="num">' + esc(count(b.total.tradesN)) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+    var cf = p.counterfactual;
+    if (cf && cf.length) {
+      h += '<table class="pb-t" id="pbCf"><caption class="mu">Replay: the same entries through the new limits (report only)</caption><thead><tr><th scope="col">Day</th><th scope="col">Taken</th><th scope="col">₹</th><th scope="col">Limits would take</th><th scope="col">₹</th><th scope="col">Refused</th></tr></thead><tbody>'
+        + cf.map(function (d) {
+          return '<tr><th scope="row">' + esc(d.day) + '</th><td class="num">' + esc(count(d.actualN)) + '</td><td class="num ' + cls(d.actualRealizedRs) + '">' + esc(rs(d.actualRealizedRs)) + '</td>'
+            + '<td class="num">' + esc(count(d.wouldTakeN)) + '</td><td class="num ' + cls(d.wouldTakeRealizedRs) + '">' + esc(rs(d.wouldTakeRealizedRs)) + '</td><td class="num">' + esc(count(d.refusedN)) + '</td></tr>';
+        }).join('') + '</tbody></table>'
+        + '<div class="pb-s mu">A replay shows the limits bind; a few trades on one day are not evidence of an edge.</div>';
+    }
+    return h;
+  }
+  function postHtml(q) {
+    if (!q) return '<div class="mu">post-limits: not sent by the backend</div>';
+    var st = POST_STATE[q.status] || { label: q.status || '—', cls: '' };
+    var h = '<div class="pb-s">Gate: <b class="pill ' + st.cls + '" id="pbPostSt">' + esc(st.label) + '</b>'
+      + (q.enforced === true ? ' <span class="pill ok">ENFORCED</span>' : q.enforced === false ? ' <span class="pill warn">NOT ENFORCED</span>' : '')
+      + (q.reason ? ' <span class="dn">' + esc(q.reason) + '</span>' : '') + '</div>';
+    if (q.status === 'NO_GATE' || q.status === 'UNREADABLE') return h + '<div class="mu" id="pbPostNone">no post-limits figures — nothing is shown as ₹0</div>';
+    var T = q.totals || {};
+    if (q.status === 'COUNTING') {
+      var unk = num(T.pnlUnknown) || 0;
+      h += '<div class="kv pb-kv">'
+        + '<span class="l">Realised since the limits' + (unk > 0 ? ' <b class="pill warn" title="trades with unknown ₹ P&amp;L are counted, not added as ₹0">PARTIAL</b>' : '') + '</span><span class="v big ' + cls(T.realizedRs) + '" id="pbPostRs">' + esc(rs(T.realizedRs)) + '</span><span class="mu pb-m">' + esc(count(T.closed) + ' closed') + '</span>'
+        + '<span class="l">Entries · open</span><span class="v" id="pbPostN">' + esc(count(T.entries) + ' · ' + count(T.open)) + '</span><span class="mu pb-m"></span>'
+        + '<span class="l">Wins · losses</span><span class="v">' + esc(count(T.wins) + ' · ' + count(T.losses)) + '</span><span class="mu pb-m"></span>'
+        + (unk > 0 ? '<span class="l">Unknown ₹ P&amp;L</span><span class="v warn" id="pbPostUnk">' + esc(count(unk)) + '</span><span class="mu pb-m">not added</span>' : '')
+        + '</div>'
+        + '<div class="pb-s mu">Since ' + esc(stamp(q.since && q.since.firstEntryIso)) + (q.since && q.since.engine ? ' (first: ' + esc(q.since.engine) + ')' : '') + (q.days != null ? ' · ' + esc(count(q.days)) + ' day(s)' : '') + '</div>';
+      var by = q.byEngine || {}, ids = Object.keys(by).sort();
+      if (ids.length) {
+        h += '<table class="pb-t" id="pbPostBooks"><caption class="mu">Per engine (gated entries only)</caption><thead><tr><th scope="col">Engine</th><th scope="col">Entries</th><th scope="col">Open</th><th scope="col">Realised</th><th scope="col">Unknown</th></tr></thead><tbody>'
+          + ids.map(function (e) { var b = by[e] || {}; return '<tr data-post="' + esc(e) + '"><th scope="row">' + esc(e) + '</th><td class="num">' + esc(count(b.entries)) + '</td><td class="num">' + esc(count(b.open)) + '</td><td class="num ' + cls(b.realizedRs) + '">' + esc(rs(b.realizedRs)) + '</td><td class="num' + (num(b.pnlUnknown) > 0 ? ' warn' : '') + '">' + esc(count(b.pnlUnknown)) + '</td></tr>'; }).join('')
+          + '</tbody></table>';
+      }
+    } else {
+      h += '<div class="mu" id="pbPostNone">no gated entry yet — post-limits figures start at the first entry the limits allow (nothing counted, not ₹0)</div>';
+    }
+    h += limitsHtml(q);
+    return h;
+  }
+  /** today: each limit vs its current value, refusals and pre-limits exits per engine — as sent */
+  function limitsHtml(q) {
+    var L = q.limits, t = q.today || {}, h = '';
+    if (L && typeof L === 'object') {
+      var ks = Object.keys(L);
+      h += '<table class="pb-t" id="pbLimits"><caption class="mu">Limits now' + (t.day ? ' · ' + esc(t.day) : '') + '</caption><thead><tr><th scope="col">Rule</th><th scope="col">Limit</th><th scope="col">Now</th><th scope="col">State</th></tr></thead><tbody>'
+        + ks.map(function (k) {
+          var r = L[k] || {}, wb = r.wouldBlock;
+          return '<tr data-rule="' + esc(k) + '"><th scope="row">' + esc(RULE_NAME[k] || k) + '</th><td class="num">' + esc(ruleVal(k, r.limit, true)) + '</td><td class="num">' + esc(ruleVal(k, r.current)) + '</td>'
+            + '<td class="pb-st ' + (wb === true ? 'dn' : wb === false ? 'ok' : '') + '">' + (wb === true ? 'BLOCKS new entries' : wb === false ? 'room' : '—') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else h += '<div class="pb-s mu">Limits now: — (not sent)</div>';
+    var be = t.byEngine || {}, eids = Object.keys(be).sort();
+    if (eids.length) {
+      h += '<table class="pb-t" id="pbRefused"><caption class="mu">Today per engine</caption><thead><tr><th scope="col">Engine</th><th scope="col">Allowed</th><th scope="col">Refused</th><th scope="col">Exits</th><th scope="col">Last refusal</th></tr></thead><tbody>'
+        + eids.map(function (e) { var b = be[e] || {}; return '<tr data-eng="' + esc(e) + '"><th scope="row">' + esc(e) + '</th><td class="num">' + esc(count(b.allowed)) + '</td><td class="num' + (num(b.refused) > 0 ? ' warn' : '') + '" title="' + esc(count(b.refusedDistinct) + ' distinct') + '">' + esc(count(b.refused)) + '</td><td class="num">' + esc(count(b.exits)) + '</td><td class="pb-st">' + esc(b.lastReason || '—') + '</td></tr>'; }).join('')
+        + '</tbody></table>';
+    } else h += '<div class="pb-s mu" id="pbRefusedNone">Today per engine: no entry attempt yet</div>';
+    var px = t.preLimitsExits || {}, pids = Object.keys(px).sort();
+    if (pids.length) {
+      h += '<div class="pb-s mu" id="pbPreExits"><b>Exits of positions opened before the limits</b> (not gated trades): '
+        + esc(pids.map(function (e) { var x = px[e] || {}; return e + ' ' + count(x.n) + ' · ' + rs(x.pnlRs) + (num(x.pnlUnknown) > 0 ? ' (+' + count(x.pnlUnknown) + ' unknown)' : ''); }).join('; ')) + '</div>';
+    }
+    return h;
+  }
+  /** the two periods side by side (stack on phone); empty string when the backend sends neither */
+  function splitHtml(j) {
+    if (!hasSplit(j)) return '';
+    var notIn = {}; ((j.totals && j.totals.notInTotal) || []).forEach(function (x) { if (x && x.id) notIn[x.id] = x.reason || 'not in the total'; });
+    return '<div class="pb-s pb-scope" id="pbScope">' + esc(j.booksScope || 'the totals above mix both periods') + '</div>'
+      + '<div class="pb-split" id="pbSplit" role="group" aria-label="Paper results before and after the risk limits (never added together)">'
+      + '<section class="pb-col" id="pbPre"><h3>Before the limits <span class="pill">FROZEN</span><span class="mu pb-gu"> · જૂના paper આંકડા</span></h3>' + preHtml(j.preLimits, notIn) + '</section>'
+      + '<section class="pb-col" id="pbPost"><h3>After the limits<span class="mu pb-gu"> · નવા નિયમ પછી</span></h3>' + postHtml(j.postLimits) + '</section>'
+      + '</div><div class="pb-s mu">The two columns are separate periods — never added together.</div>';
+  }
+
   /** footer text: endpoint, day, paper/read-only, generated time */
   function foot(j, hm) {
     if (!usable(j)) return EP;
@@ -137,5 +256,5 @@
     return EP + ' · ' + (j.mode || 'paper') + (j.readOnly ? ', read only' : '') + ' · broker calls ' + count(j.brokerCalls) + t + (j.cached ? ' (cached)' : '');
   }
 
-  return { EP: EP, UNAVAILABLE: UNAVAILABLE, esc: esc, rs: rs, count: count, chip: chip, badge: badge, measure: measure, bookState: bookState, html: html, foot: foot };
+  return { EP: EP, UNAVAILABLE: UNAVAILABLE, esc: esc, rs: rs, count: count, chip: chip, badge: badge, measure: measure, bookState: bookState, html: html, foot: foot, splitHtml: splitHtml, ruleVal: ruleVal };
 });

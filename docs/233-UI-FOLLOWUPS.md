@@ -2891,3 +2891,37 @@ the viewport, 0 POST; only the pre-existing `/favicon.ico` 404. Shots: `reports/
 **Rollback.** Copy `backups/t140-ticks_2026-10-13/{data-panel.html → public/, 233-UI-FOLLOWUPS.md → docs/}`; delete
 `public/js/tick-archive-card.js`, `test/ui-ticks.test.js`, `test/fixtures/ui-live-2026-10-13/ticks-status.json`. Static
 files, no restart.
+
+## T153 Paper books: before vs after the risk limits
+
+**Why.** Owner A17 (2026-10-13 00:30) switched on the shared paper risk limits (S1 T130, docs/244). The owner wants the old
+paper figures kept SEPARATE from the new ones. S1 asked for this in MAILBOX 2026-10-13 01:05. `GET /api/paper/books` now adds
+`booksScope`, `preLimits` and `postLimits` (live after S1's pre-09:15 restart; 01:4x the running bot does not send them yet).
+
+**What the Home "Paper books" card shows.** When the body has `preLimits` or `postLimits`, a block sits under the T57 totals.
+It has two columns, side by side at 1366 (the card then takes the full grid row) and stacked on a phone. They are never added together:
+- **Before the limits · FROZEN** (જૂના paper આંકડા): `preLimits.totals.realizedRs.value` / `tradesN.value` exactly as sent, plus
+  the archive time, last day and folder. Per book: realised + trades from the archive. A book on the backend's `notInTotal` list
+  is marked "(not in total)". ABSENT books get no row. The replay table (`counterfactual`) shows day, taken n/₹, "limits would take" n/₹
+  and refused, with the caveat "a few trades on one day are not evidence of an edge". If the status is not FROZEN, the card shows the status and reason and no figure.
+- **After the limits** (નવા નિયમ પછી): the gate state is COUNTING / NO GATED ENTRY YET / NO GATE / UNREADABLE, with ENFORCED or NOT ENFORCED.
+  - COUNTING: realised since the limits, entries · open, wins · losses. Unknown ₹ P&L is counted and flagged PARTIAL, never added as ₹0. Per engine table.
+  - NO_ENTRY_YET: the card says it in words. The backend's zero totals are NOT painted as ₹0.00.
+  - NO_GATE / UNREADABLE: the reason only. No figure and no limits table.
+  - **Limits now** (from `postLimits.limits`): rule, limit, now, and a state of "BLOCKS new entries" or "room". The loss limit is shown as ₹ with no sign. One-per-underlying shows on/off and "NIFTY 1" (or "none").
+  - **Today per engine** (from `today.byEngine`): allowed, refused (tooltip: distinct), exits, last reason.
+  - Exits of positions opened before the limits are listed apart, as "not gated trades".
+- The page computes no total. A body without the new fields renders the T57 card unchanged.
+
+**Files.** `public/js/home-books.js` (`splitHtml`, `ruleVal`), `public/home.html` (CSS `.pb-split`, `#cBooks.pb-wide`, script `?v=20261013`),
+`test/ui-paper-limits.test.js` (40), `test/fixtures/ui-paper-limits-2026-10-13/paper-books.json`. In the fixture, books/totals come from the live body at 01:4x,
+`preLimits` = `paper-books.js preLimits()` on the real archive (read only), and `postLimits` is HAND-MADE in the exact shape of
+`paper-books.js postLimits()` + `paper-gate.js status()`.
+
+**Checked.** All 45 ui-* suites, perf-budget 47, testing-rule, repo-integrity pass. Headless Edge ran home.html with the fixture served in place of
+the route at 1366/390 × dark/light: columns 510 + 510 side by side at 1366 and stacked at 390; 0 sideways scroll, 0 inner scroll, 0 table clip,
+0 non-GET; only the favicon 404. Shots: `reports/ui/2026-10-13/t153-*.png`.
+**Still to do:** a live-payload check after S1's restart.
+
+**Rollback.** `git checkout <parent> -- public/home.html public/js/home-books.js`; delete `test/ui-paper-limits.test.js` and
+`test/fixtures/ui-paper-limits-2026-10-13/`. Static files, no restart.

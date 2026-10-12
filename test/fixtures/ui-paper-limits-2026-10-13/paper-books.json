@@ -1,0 +1,1122 @@
+{
+ "ok": true,
+ "day": "2026-10-13",
+ "mode": "paper",
+ "readOnly": true,
+ "brokerCalls": 0,
+ "generatedAt": 1791835965813,
+ "totals": {
+  "status": "COMPLETE",
+  "statusRule": "PARTIAL when a ₹ book cannot be read (null + reason) or a trade has no ₹ P&L; open / unrealized carry their own status",
+  "unreadable": [],
+  "absent": [
+   "gb2-stocks",
+   "ema-scanner-paper"
+  ],
+  "notInTotal": [
+   {
+    "id": "gamma-blast-v2-control",
+    "reason": "random-entry control twin: a benchmark for gamma-blast-v2, not a strategy"
+   },
+   {
+    "id": "low-signal-book",
+    "reason": "P&L is index % (pnlPctGross), not ₹ — cannot be added to ₹ books"
+   },
+   {
+    "id": "execution-engine NIFTY",
+    "reason": "persists capital + brake state only (no trade list) — ₹ P&L cannot be summed"
+   },
+   {
+    "id": "afternoon-engine NIFTY",
+    "reason": "persists capital + brake state only (no trade list) — ₹ P&L cannot be summed"
+   },
+   {
+    "id": "execution-engine SENSEX",
+    "reason": "persists capital + brake state only (no trade list) — ₹ P&L cannot be summed"
+   }
+  ],
+  "booksInTotal": 11,
+  "todayRealizedRs": {
+   "value": 0,
+   "status": "COMPLETE",
+   "booksCounted": 9,
+   "missing": []
+  },
+  "weekRealizedRs": {
+   "value": -893.3,
+   "status": "COMPLETE",
+   "booksCounted": 9,
+   "missing": []
+  },
+  "totalRealizedRs": {
+   "value": 317362.62,
+   "status": "COMPLETE",
+   "booksCounted": 9,
+   "missing": []
+  },
+  "todayUnrealizedRs": {
+   "value": 0,
+   "status": "PARTIAL",
+   "booksCounted": 5,
+   "missing": [
+    {
+     "id": "strangle-engine",
+     "reason": "the engine keeps open positions in memory only — not on disk"
+    },
+    {
+     "id": "trend-ride",
+     "reason": "the engine keeps open positions in memory only — not on disk"
+    },
+    {
+     "id": "pop-seller",
+     "reason": "open positions carry no saved mark (last price) on disk"
+    },
+    {
+     "id": "bounce-book",
+     "reason": "open positions carry no saved mark (last price) on disk"
+    }
+   ]
+  },
+  "openPositions": {
+   "value": 33,
+   "status": "PARTIAL",
+   "booksCounted": 7,
+   "missing": [
+    {
+     "id": "strangle-engine",
+     "reason": "the engine keeps open positions in memory only — not on disk"
+    },
+    {
+     "id": "trend-ride",
+     "reason": "the engine keeps open positions in memory only — not on disk"
+    }
+   ]
+  },
+  "tradesN": {
+   "value": 654,
+   "status": "COMPLETE",
+   "booksCounted": 9,
+   "missing": []
+  }
+ },
+ "books": [
+  {
+   "id": "strangle-engine",
+   "name": "Short strangle / condor (index selling)",
+   "engine": "strangle-engine.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": null,
+   "openNote": "the engine keeps open positions in memory only — not on disk",
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": null,
+    "unrealizedNote": "the engine keeps open positions in memory only — not on disk"
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": -893.3,
+    "closedN": 2,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": -6849.22,
+    "tradesN": 58,
+    "pnlMissingN": 0,
+    "from": "2026-07-07",
+    "to": "2026-10-12",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791778043877.6265,
+    "iso": "2026-10-12T04:07:23.877Z"
+   },
+   "sources": [
+    {
+     "file": "data/strangle-trades.json",
+     "present": true,
+     "mtime": 1791778043877.6265,
+     "size": 34273
+    }
+   ]
+  },
+  {
+   "id": "gamma-blast",
+   "name": "Gamma blast (expiry-day buying)",
+   "engine": "gamma-blast-engine.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": 0,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": 0,
+    "unrealizedNote": null
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": -2780.81,
+    "tradesN": 16,
+    "pnlMissingN": 0,
+    "from": "2026-07-07",
+    "to": "2026-10-08",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791436886068.7322,
+    "iso": "2026-10-08T05:21:26.068Z"
+   },
+   "sources": [
+    {
+     "file": "data/gamma-blast-trades.json",
+     "present": true,
+     "mtime": 1791436886068.7322,
+     "size": 4709
+    },
+    {
+     "file": "data/gamma-blast-open.json",
+     "present": true,
+     "mtime": 1791436886063.3235,
+     "size": 2
+    }
+   ]
+  },
+  {
+   "id": "gamma-blast-v2",
+   "name": "Gamma blast v2 (scored expiry buying)",
+   "engine": "gamma-blast-v2.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": 0,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": 0,
+    "unrealizedNote": null
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": -15293.74,
+    "tradesN": 24,
+    "pnlMissingN": 0,
+    "from": "2026-09-24",
+    "to": "2026-10-08",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791448146849.3499,
+    "iso": "2026-10-08T08:29:06.849Z"
+   },
+   "sources": [
+    {
+     "file": "data/gamma-blast-v2-trades.json",
+     "present": true,
+     "mtime": 1791448146843.4795,
+     "size": 8752
+    },
+    {
+     "file": "data/gamma-blast-v2-open.json",
+     "present": true,
+     "mtime": 1791448146849.3499,
+     "size": 2
+    }
+   ]
+  },
+  {
+   "id": "gamma-blast-v2-control",
+   "name": "Gamma blast v2 — random-entry CONTROL twin",
+   "engine": "gamma-blast-v2.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": false,
+   "notInTotal": "random-entry control twin: a benchmark for gamma-blast-v2, not a strategy",
+   "status": "OK",
+   "reason": null,
+   "open": 0,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": 0,
+    "unrealizedNote": null
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": 5933.53,
+    "tradesN": 12,
+    "pnlMissingN": 0,
+    "from": "2026-09-24",
+    "to": "2026-10-08",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791448146849.3499,
+    "iso": "2026-10-08T08:29:06.849Z"
+   },
+   "sources": [
+    {
+     "file": "data/gamma-blast-v2-control.json",
+     "present": true,
+     "mtime": 1791448146846.6594,
+     "size": 4538
+    },
+    {
+     "file": "data/gamma-blast-v2-open.json",
+     "present": true,
+     "mtime": 1791448146849.3499,
+     "size": 2
+    }
+   ]
+  },
+  {
+   "id": "gb2-stocks",
+   "name": "Gamma blast v2 — stocks",
+   "engine": "gamma-blast-v2.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "ABSENT",
+   "reason": "no ledger file — the engine has written nothing yet",
+   "open": null,
+   "today": null,
+   "week": null,
+   "total": null,
+   "lastUpdated": null,
+   "sources": [
+    {
+     "file": "data/gb2-stocks-trades.json",
+     "present": false,
+     "mtime": null,
+     "size": null
+    },
+    {
+     "file": "data/gb2-stocks-open.json",
+     "present": false,
+     "mtime": null,
+     "size": null
+    }
+   ]
+  },
+  {
+   "id": "buylow",
+   "name": "Buy-low (old low + confirm)",
+   "engine": "buylow-engine.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": 0,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": 0,
+    "unrealizedNote": null
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": -63782.85,
+    "tradesN": 44,
+    "pnlMissingN": 0,
+    "from": "2026-09-15",
+    "to": "2026-10-09",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791535728954.9292,
+    "iso": "2026-10-09T08:48:48.954Z"
+   },
+   "sources": [
+    {
+     "file": "data/buylow-trades.json",
+     "present": true,
+     "mtime": 1791535728954.9292,
+     "size": 20389
+    },
+    {
+     "file": "data/buylow-open.json",
+     "present": true,
+     "mtime": 1791535728952.8254,
+     "size": 11
+    }
+   ]
+  },
+  {
+   "id": "trend-ride",
+   "name": "Trend ride",
+   "engine": "trend-ride-engine.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": null,
+   "openNote": "the engine keeps open positions in memory only — not on disk",
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": null,
+    "unrealizedNote": "the engine keeps open positions in memory only — not on disk"
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": -8298.61,
+    "tradesN": 132,
+    "pnlMissingN": 0,
+    "from": "2026-07-30",
+    "to": "2026-10-09",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791538967159.599,
+    "iso": "2026-10-09T09:42:47.159Z"
+   },
+   "sources": [
+    {
+     "file": "data/trend-ride-trades.json",
+     "present": true,
+     "mtime": 1791538967159.599,
+     "size": 43425
+    }
+   ]
+  },
+  {
+   "id": "ai-agents",
+   "name": "AI agents (directional + condor)",
+   "engine": "agents-engine.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": 0,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": 0,
+    "unrealizedNote": null
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": 389195.1,
+    "tradesN": 170,
+    "pnlMissingN": 0,
+    "from": "2026-07-06",
+    "to": "2026-10-09",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791539137040.3313,
+    "iso": "2026-10-09T09:45:37.040Z"
+   },
+   "sources": [
+    {
+     "file": "data/ai-agents-open.json",
+     "present": true,
+     "mtime": 1791539137040.3313,
+     "size": 31
+    },
+    {
+     "file": "data/ai-agents-trades.json",
+     "present": true,
+     "mtime": 1791539137037.8276,
+     "size": 79071
+    }
+   ]
+  },
+  {
+   "id": "signal-paper",
+   "name": "Signal paper (probability structures)",
+   "engine": "server.js (signal-paper)",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": 0,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": 0,
+    "unrealizedNote": null
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": 40200.75,
+    "tradesN": 72,
+    "pnlMissingN": 0,
+    "from": "2026-07-07",
+    "to": "2026-09-30",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791799204418.3765,
+    "iso": "2026-10-12T10:00:04.418Z"
+   },
+   "sources": [
+    {
+     "file": "data/signal-paper-positions.json",
+     "present": true,
+     "mtime": 1791799204418.3765,
+     "size": 29886
+    }
+   ]
+  },
+  {
+   "id": "pop-seller",
+   "name": "PoP seller (option selling book)",
+   "engine": "pop-seller.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": 2,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": null,
+    "unrealizedNote": "open positions carry no saved mark (last price) on disk"
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": 0,
+    "tradesN": 0,
+    "pnlMissingN": 0,
+    "from": null,
+    "to": null,
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791833216309.358,
+    "iso": "2026-10-12T19:26:56.309Z"
+   },
+   "sources": [
+    {
+     "file": "data/pop-book.json",
+     "present": true,
+     "mtime": 1791833216309.358,
+     "size": 823
+    }
+   ]
+  },
+  {
+   "id": "bounce-book",
+   "name": "Bounce book (one day per file)",
+   "engine": "bounce-engine.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "OK",
+   "reason": null,
+   "open": 31,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0,
+    "unrealizedRs": null,
+    "unrealizedNote": "open positions carry no saved mark (last price) on disk"
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": 0,
+    "closedN": 0,
+    "pnlMissingN": 0
+   },
+   "total": {
+    "realizedRs": -15028,
+    "tradesN": 138,
+    "pnlMissingN": 0,
+    "from": "2026-10-09",
+    "to": "2026-10-09",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [
+    "31 open position(s) dated 2026-10-09 — the book has not rolled to 2026-10-13 (engine idle?)"
+   ],
+   "lastUpdated": {
+    "ms": 1791539107543.4575,
+    "iso": "2026-10-09T09:45:07.543Z"
+   },
+   "sources": [
+    {
+     "file": "data/bounce-book.json",
+     "present": true,
+     "mtime": 1791539107543.4575,
+     "size": 37536
+    }
+   ]
+  },
+  {
+   "id": "low-signal-book",
+   "name": "Low-signal book (index %, not ₹)",
+   "engine": "low-signal.js",
+   "mode": "paper",
+   "kind": "points",
+   "inTotal": false,
+   "notInTotal": "P&L is index % (pnlPctGross), not ₹ — cannot be added to ₹ books",
+   "status": "OK",
+   "reason": null,
+   "open": 0,
+   "openNote": null,
+   "today": {
+    "day": "2026-10-13",
+    "realizedRs": null,
+    "closedN": 0,
+    "pnlMissingN": null,
+    "unrealizedRs": 0,
+    "unrealizedNote": null
+   },
+   "week": {
+    "from": "2026-10-12",
+    "to": "2026-10-13",
+    "realizedRs": null,
+    "closedN": 2,
+    "pnlMissingN": null
+   },
+   "total": {
+    "realizedRs": null,
+    "tradesN": 2,
+    "pnlMissingN": null,
+    "from": "2026-10-12",
+    "to": "2026-10-12",
+    "scope": "what the ledger file holds (bounded history)"
+   },
+   "notes": [],
+   "lastUpdated": {
+    "ms": 1791798914232.6306,
+    "iso": "2026-10-12T09:55:14.232Z"
+   },
+   "sources": [
+    {
+     "file": "data/low-signal-book.json",
+     "present": true,
+     "mtime": 1791798914232.6306,
+     "size": 1199
+    }
+   ]
+  },
+  {
+   "id": "ema-scanner-paper",
+   "name": "EMA scanner paper book",
+   "engine": "scanner paper-book.js",
+   "mode": "paper",
+   "kind": "rs",
+   "inTotal": true,
+   "notInTotal": null,
+   "status": "ABSENT",
+   "reason": "no ledger file — the engine has written nothing yet",
+   "open": null,
+   "today": null,
+   "week": null,
+   "total": null,
+   "lastUpdated": null,
+   "sources": [
+    {
+     "file": "data/ema-scanner/paper-book.json",
+     "present": false,
+     "mtime": null,
+     "size": null
+    }
+   ]
+  }
+ ],
+ "stateBooks": [
+  {
+   "id": "execution-engine NIFTY",
+   "engine": "execution-engine",
+   "mode": "paper",
+   "kind": "state",
+   "inTotal": false,
+   "notInTotal": "persists capital + brake state only (no trade list) — ₹ P&L cannot be summed",
+   "source": "data/equity-nifty.json",
+   "status": "OK",
+   "reason": null,
+   "capitalRs": 99811,
+   "consecLosses": 0,
+   "engineUpdatedAt": "2026-10-09T07:23:32.720Z",
+   "lastUpdated": {
+    "ms": 1791532092925.1802,
+    "iso": "2026-10-09T07:48:12.925Z"
+   }
+  },
+  {
+   "id": "afternoon-engine NIFTY",
+   "engine": "afternoon-engine",
+   "mode": "paper",
+   "kind": "state",
+   "inTotal": false,
+   "notInTotal": "persists capital + brake state only (no trade list) — ₹ P&L cannot be summed",
+   "source": "data/equity-nifty-afternoon.json",
+   "status": "OK",
+   "reason": null,
+   "capitalRs": 39811,
+   "consecLosses": 0,
+   "engineUpdatedAt": "2026-10-09T07:23:32.780Z",
+   "lastUpdated": {
+    "ms": 1791532094018.901,
+    "iso": "2026-10-09T07:48:14.018Z"
+   }
+  },
+  {
+   "id": "execution-engine SENSEX",
+   "engine": "execution-engine",
+   "mode": "paper",
+   "kind": "state",
+   "inTotal": false,
+   "notInTotal": "persists capital + brake state only (no trade list) — ₹ P&L cannot be summed",
+   "source": "data/equity-sensex.json",
+   "status": "OK",
+   "reason": null,
+   "capitalRs": 88011,
+   "consecLosses": 2,
+   "engineUpdatedAt": "2026-07-09T09:47:18.871Z",
+   "lastUpdated": {
+    "ms": 1783590438871.405,
+    "iso": "2026-07-09T09:47:18.871Z"
+   }
+  }
+ ],
+ "_fixture": "T153: books/totals = live GET /api/paper/books 2026-10-13 01:4x IST (pre-restart); preLimits = paper-books.js preLimits() on the real archive; postLimits = HAND-MADE in the exact shape of paper-books.js postLimits() + paper-gate.js status() (route not live before the 09:15 restart)",
+ "booksScope": "the ledger files as they now hold — pre-limits history plus any trade after the limits started; see preLimits / postLimits (A17)",
+ "preLimits": {
+  "label": "pre-limits",
+  "status": "FROZEN",
+  "archivedAt": "2026-10-12T19:13:20.816Z",
+  "lastDay": "2026-10-12",
+  "dir": "data/paper-archive/2026-10-13-pre-A17",
+  "rule": "paper results recorded BEFORE the shared risk limits (max 3 open, max 6 entries/day, daily loss, 2-loss stop, one per underlying). Originals are untouched and keep growing; these copies are frozen.",
+  "totals": {
+   "realizedRs": {
+    "value": 319312.62,
+    "status": "COMPLETE",
+    "booksCounted": 9,
+    "missing": []
+   },
+   "tradesN": {
+    "value": 655,
+    "status": "COMPLETE",
+    "booksCounted": 9,
+    "missing": []
+   },
+   "status": "COMPLETE"
+  },
+  "books": [
+   {
+    "id": "strangle-engine",
+    "name": "Short strangle / condor (index selling)",
+    "status": "OK",
+    "open": null,
+    "total": {
+     "realizedRs": -6849.22,
+     "tradesN": 58,
+     "pnlMissingN": 0,
+     "from": "2026-07-07",
+     "to": "2026-10-12",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "gamma-blast",
+    "name": "Gamma blast (expiry-day buying)",
+    "status": "OK",
+    "open": 0,
+    "total": {
+     "realizedRs": -2780.81,
+     "tradesN": 16,
+     "pnlMissingN": 0,
+     "from": "2026-07-07",
+     "to": "2026-10-08",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "gamma-blast-v2",
+    "name": "Gamma blast v2 (scored expiry buying)",
+    "status": "OK",
+    "open": 0,
+    "total": {
+     "realizedRs": -15293.74,
+     "tradesN": 24,
+     "pnlMissingN": 0,
+     "from": "2026-09-24",
+     "to": "2026-10-08",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "gamma-blast-v2-control",
+    "name": "Gamma blast v2 — random-entry CONTROL twin",
+    "status": "OK",
+    "open": 0,
+    "total": {
+     "realizedRs": 5933.53,
+     "tradesN": 12,
+     "pnlMissingN": 0,
+     "from": "2026-09-24",
+     "to": "2026-10-08",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "gb2-stocks",
+    "name": "Gamma blast v2 — stocks",
+    "status": "ABSENT",
+    "open": null,
+    "total": null
+   },
+   {
+    "id": "buylow",
+    "name": "Buy-low (old low + confirm)",
+    "status": "OK",
+    "open": 0,
+    "total": {
+     "realizedRs": -63782.85,
+     "tradesN": 44,
+     "pnlMissingN": 0,
+     "from": "2026-09-15",
+     "to": "2026-10-09",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "trend-ride",
+    "name": "Trend ride",
+    "status": "OK",
+    "open": null,
+    "total": {
+     "realizedRs": -8298.61,
+     "tradesN": 132,
+     "pnlMissingN": 0,
+     "from": "2026-07-30",
+     "to": "2026-10-09",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "ai-agents",
+    "name": "AI agents (directional + condor)",
+    "status": "OK",
+    "open": 0,
+    "total": {
+     "realizedRs": 389195.1,
+     "tradesN": 170,
+     "pnlMissingN": 0,
+     "from": "2026-07-06",
+     "to": "2026-10-09",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "signal-paper",
+    "name": "Signal paper (probability structures)",
+    "status": "OK",
+    "open": 0,
+    "total": {
+     "realizedRs": 40200.75,
+     "tradesN": 72,
+     "pnlMissingN": 0,
+     "from": "2026-07-07",
+     "to": "2026-09-30",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "pop-seller",
+    "name": "PoP seller (option selling book)",
+    "status": "OK",
+    "open": 3,
+    "total": {
+     "realizedRs": 1950,
+     "tradesN": 1,
+     "pnlMissingN": 0,
+     "from": "2026-10-11",
+     "to": "2026-10-11",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "bounce-book",
+    "name": "Bounce book (one day per file)",
+    "status": "OK",
+    "open": 31,
+    "total": {
+     "realizedRs": -15028,
+     "tradesN": 138,
+     "pnlMissingN": 0,
+     "from": "2026-10-09",
+     "to": "2026-10-09",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "low-signal-book",
+    "name": "Low-signal book (index %, not ₹)",
+    "status": "OK",
+    "open": 0,
+    "total": {
+     "realizedRs": null,
+     "tradesN": 2,
+     "pnlMissingN": null,
+     "from": "2026-10-12",
+     "to": "2026-10-12",
+     "scope": "what the ledger file holds (bounded history)"
+    }
+   },
+   {
+    "id": "ema-scanner-paper",
+    "name": "EMA scanner paper book",
+    "status": "ABSENT",
+    "open": null,
+    "total": null
+   }
+  ],
+  "counterfactual": [
+   {
+    "day": "2026-10-09",
+    "actualN": 180,
+    "actualRealizedRs": -15715.04,
+    "wouldTakeN": 6,
+    "wouldTakeRealizedRs": 3109.77,
+    "refusedN": 174
+   },
+   {
+    "day": "2026-10-12",
+    "actualN": 2,
+    "actualRealizedRs": -893.3,
+    "wouldTakeN": 2,
+    "wouldTakeRealizedRs": -893.3,
+    "refusedN": 0
+   }
+  ]
+ },
+ "postLimits": {
+  "label": "post-limits",
+  "status": "COUNTING",
+  "enforced": true,
+  "since": {
+   "firstEntryAt": 1791863170000,
+   "firstEntryIso": "2026-10-13T03:46:10.000Z",
+   "engine": "strangle",
+   "id": "g-0001",
+   "rule": "post-limits stats start at the first gated entry (A17)"
+  },
+  "days": 1,
+  "byEngine": {
+   "strangle": {
+    "entries": 2,
+    "open": 1,
+    "closed": 1,
+    "realizedRs": 1240.5,
+    "wins": 1,
+    "losses": 0,
+    "pnlUnknown": 0,
+    "released": 0
+   },
+   "bounce": {
+    "entries": 2,
+    "open": 0,
+    "closed": 2,
+    "realizedRs": -612.25,
+    "wins": 0,
+    "losses": 1,
+    "pnlUnknown": 1,
+    "released": 1
+   }
+  },
+  "totals": {
+   "entries": 4,
+   "open": 1,
+   "closed": 3,
+   "realizedRs": 628.25,
+   "wins": 1,
+   "losses": 1,
+   "pnlUnknown": 1,
+   "released": 1
+  },
+  "source": "data/paper-gate/ledger/*.json (gated entries only)",
+  "note": "counts start at the first gated entry; a trade with unknown P&L (released slot / exit price unknown) is counted, never as 0",
+  "today": {
+   "day": "2026-10-13",
+   "byEngine": {
+    "strangle": {
+     "attempts": 3,
+     "allowed": 2,
+     "refused": 1,
+     "refusedDistinct": 1,
+     "exits": 1,
+     "released": 0,
+     "lastReason": "NIFTY already has an open position",
+     "lastRefusedAt": 1791863770000,
+     "lastAllowedAt": 1791863170000
+    },
+    "bounce": {
+     "attempts": 41,
+     "allowed": 2,
+     "refused": 39,
+     "refusedDistinct": 3,
+     "exits": 2,
+     "released": 1,
+     "lastReason": "2 losses in a row",
+     "lastRefusedAt": 1791870370000,
+     "lastAllowedAt": 1791864970000
+    }
+   },
+   "refusals": [
+    {
+     "at": 1791870370000,
+     "engine": "bounce",
+     "symbol": "NIFTY",
+     "key": "NIFTY",
+     "reasons": [
+      "2 losses in a row"
+     ],
+     "repeats": 30,
+     "lastAt": 1791872170000
+    }
+   ],
+   "released": [],
+   "preLimitsExits": {
+    "ai-agents": {
+     "n": 2,
+     "pnlRs": -410,
+     "pnlUnknown": 1
+    }
+   }
+  },
+  "limits": {
+   "max_daily_loss_rs": {
+    "limit": 5000,
+    "current": 628.25,
+    "wouldBlock": false
+   },
+   "max_open_trades": {
+    "limit": 3,
+    "current": 1,
+    "wouldBlock": false
+   },
+   "max_trades_per_day": {
+    "limit": 6,
+    "current": 4,
+    "wouldBlock": false
+   },
+   "stop_after_consecutive_losses": {
+    "limit": 2,
+    "current": 2,
+    "wouldBlock": true
+   },
+   "one_position_per_underlying": {
+    "limit": true,
+    "current": {
+     "NIFTY": 1
+    },
+    "wouldBlock": true
+   }
+  }
+ }
+}

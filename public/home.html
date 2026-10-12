@@ -84,6 +84,12 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .pb-t td.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pb-t td.pb-st{overflow-wrap:anywhere} .pb-t td.ok{color:var(--up-text)} .pb-t td.warn{color:var(--warn-text)} .pb-t td.dn{color:var(--down-text)}
 .pb-n{margin:2px 0 0;padding-left:16px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+/* T153 pre-limits | post-limits side by side (stack when narrow); never one total */
+#cBooks.pb-wide{grid-column:1/-1} /* full row while the split is shown, so the two periods sit side by side */
+.pb-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:8px}
+.pb-col{min-width:0;border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+.pb-col h3{margin:0 0 4px;font-size:12px;font-weight:700} .pb-gu{font-weight:400}
+.pb-col .pb-t thead th{white-space:normal} .pb-col td.warn{color:var(--warn-text)}
 @media (max-width:1280px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .hc.w2{grid-column:span 2} }
 @media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:600px){
@@ -195,7 +201,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 <script src="/js/feed-state.js?v=20261012"></script>
 <script src="/js/home-restart.js?v=20261011"></script>
 <script src="/js/home-spend.js?v=20261012"></script>
-<script src="/js/home-books.js?v=20261012"></script>
+<script src="/js/home-books.js?v=20261013"></script>
 <script>
 (function () {
   'use strict';
@@ -514,7 +520,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
   function loadBooks() {
     var B = window.HomeBooks;
     if (!B) { $('books').textContent = 'paper books unavailable'; return Promise.resolve(); }
-    function paint(j) { $('bBooks').innerHTML = K.badge('paper') + ' ' + B.badge(j); $('books').innerHTML = B.html(j); $('fBooks').textContent = B.foot(j, hm) + ' · read ' + hm(Date.now()); }
+    function paint(j) { $('bBooks').innerHTML = K.badge('paper') + ' ' + B.badge(j); $('books').innerHTML = B.html(j); $('cBooks').classList.toggle('pb-wide', !!$('pbSplit')); $('fBooks').textContent = B.foot(j, hm) + ' · read ' + hm(Date.now()); }
     return fetch('/api/paper/books', { cache: 'no-store' }).then(function (r) {
       if (r.status === 404) { var e = new Error('/api/paper/books returned 404'); e.code = 404; throw e; }
       return r.json().then(function (j) { return r.ok ? j : { ok: false, error: (j && j.error) || ('HTTP ' + r.status) }; });
