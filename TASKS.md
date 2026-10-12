@@ -107,4 +107,4 @@ Each session edits only its own rows (Owner column). Seeded by S1 2026-10-11 18:
 | T79 | S1 | SENSEX options 1-min: 104/375 candles (19.7% missing) — find the gap cause (subscription / BSE feed) | T47 | TODO | P1 | 30m | — | — | |
 | T80 | S1 | 54 duplicate card ids (SYM_TF_<close>_<side>) in Phase 2 stamps | T47 | TODO | P2 | 20m | — | — | |
 | T81 | S1 | Remove Telegram everywhere in the backend (owner A16 = ના): reader/sender off and unreachable, config markers, regression test | — | DONE | P1 | 40m | 10-12 17:20 | — | S2 does UI labels |
-| T82 | S1 | Strip telegram-named fields from backend responses + master-task tasks (S2 T119 list; owner A16) | T81 | DOING | P1 | 30m | 10-12 17:32 | — | |
+| T82 | S1 | Strip telegram-named fields from backend responses + master-task tasks (S2 T119 list; owner A16) | T81 | DONE | P1 | 30m | 10-12 17:32 | — | |

@@ -159,7 +159,7 @@ function create(deps = {}) {
     const bySrc = {}; for (const x of out) { const b = bySrc[x.source] || (bySrc[x.source] = { source: x.source, n: 0, youFirst: 0, never: 0, botFirst: 0 }); b.n++; if (x.verdict === 'YOU FIRST') b.youFirst++; else if (x.verdict === 'BOT NEVER GOT IT') b.never++; else b.botFirst++; }
     return { day, items: rows.length, checks: out.length, youFirst: first.length, botFirst: out.length - first.length - never.length, never: never.length,
       youFirstMedianMin: pct(first.map(earliestLead), 0.5), bySource: Object.values(bySrc).sort((a, b) => b.n - a.n), rows: out.slice(0, 400),
-      telegramPosts: fastOf(day).filter((r) => r.kind === 'telegram').length, pasted: fastOf(day).filter((r) => r.kind === 'tip').length };
+      pasted: fastOf(day).filter((r) => r.kind === 'tip').length };
   }
 
   /* ── one News Panel row → one report item (the ONE copy of the rule; the 05:40 report and the live news
@@ -304,7 +304,7 @@ function create(deps = {}) {
 
   function view(day) {
     return { ok: true, day, chain: CHAIN, sources: origin ? origin.status() : [], speed: measure(day), trail: trails(day), originToday: originOf(day).slice(-100).reverse(),
-      fast: fast ? { channels: fast.status(), telegram: TELEGRAM_REMOVED, from: fast.FROM_LIST, leads: leads(day), latest: fastOf(day).slice(-60).reverse() } : null,
+      fast: fast ? { from: fast.FROM_LIST, leads: leads(day), latest: fastOf(day).slice(-60).reverse() } : null,      // owner-pasted items only: no channel list, no Telegram status (removed, A16)
       reportDays: reportDays(), lastError: S.lastError,
       note: 'Times are measured: the source\'s own publish time against the moment this bot first saw the item. Paid terminals and social media are not read.' };
   }

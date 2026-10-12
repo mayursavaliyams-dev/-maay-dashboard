@@ -115,5 +115,64 @@ for (const k of Object.keys(process.env)) if (!(k in envBefore)) delete process.
   let bzErr = null; try { B.loadConfig(bzFile); } catch (e) { bzErr = e; }
   ok(B.loadConfig().telegram.removed === true && bzErr && /TELEGRAM_REMOVED/.test(bzErr.message), `buzz lane: the S6 ${W} lane is { removed: true }; re-enabling it stops the lane loudly`);
 
+  /* ── 5. no API answer carries a telegram-named key, task id or row (T82, S2's T119 list) ── */
+  const BAD_KEY = new RegExp(`${W}|(^|[^a-z0-9])tg-|^tg$`, 'i');
+  const badKeys = (v, p = '$', out = []) => {
+    if (Array.isArray(v)) v.forEach((x, i) => badKeys(x, `${p}[${i}]`, out));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (BAD_KEY.test(k)) out.push(`${p}.${k}`); badKeys(x, `${p}.${k}`, out); }
+    return out;
+  };
+  const resOf = () => { const r = { code: 200, body: null, status(s) { r.code = s; return r; }, json(b) { r.body = JSON.parse(JSON.stringify(b)); return r; } }; return r; };
+  const fakeApp = () => { const gets = {}; return { gets, get: (p, ...f) => { if (f.length) gets[p] = f[f.length - 1]; }, post() {}, put() {}, delete() {}, use() {} }; };
+
+  /* 5a. /api/news-speed: an old channel-reader row on disk is never served; no channel list, no telegram key */
+  const fnDir = path.join(tmp, 'fast-news-5');
+  const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  fs.mkdirSync(fnDir, { recursive: true });
+  fs.writeFileSync(path.join(fnDir, `${today}.jsonl`), [
+    { uid: `${W}|old|1`, kind: W, source: '@oldchannel', text: 'HAL order win 2000 crore', postedAt: Date.now() - 60e3, seenAt: Date.now() - 50e3, stocks: ['HAL'] },
+    { uid: 'tip|1', kind: 'tip', source: 'WhatsApp', text: 'HAL order win 2000 crore', postedAt: Date.now() - 40e3, seenAt: Date.now() - 40e3, stocks: ['HAL'] },
+  ].map((x) => JSON.stringify(x)).join('\n') + '\n');
+  const F5 = FN.create({ dir: fnDir });
+  const nsApp = fakeApp();
+  require('../news-speed.js').mount(nsApp, { fast: F5, dataDir: tmp, reportDir: path.join(tmp, 'rep5'), noTimer: true, isLocalNet: () => true });
+  const ns = resOf(); nsApp.gets['/api/news-speed']({ query: {} }, ns);
+  const nb = ns.body, nsBad = badKeys(nb);
+  ok(nb.ok === true && nb.fast && nsBad.length === 0 && !('channels' in nb.fast) && !('telegramPosts' in nb.fast.leads),
+    `GET /api/news-speed: no ${W}-named key anywhere (no fast.${W}, fast.channels, leads.${W}Posts)${nsBad.length ? ': ' + nsBad.join(', ') : ''}`);
+  ok(nb.fast.latest.length === 1 && nb.fast.latest.every((r) => r.kind === 'tip') && !JSON.stringify(nb.fast.leads.rows).includes(`"kind":"${W}"`)
+    && !nb.fast.from.some((x) => BAD_KEY.test(x)) && !nb.chain.some((c) => BAD_KEY.test(String(c.key)) || BAD_KEY.test(c.name)),
+    `GET /api/news-speed: an old ${W} row on disk is not served; the paste list and the chain name no ${W} source`);
+
+  /* 5b. /api/master-task: no task id or text about telegram */
+  const mtApp = fakeApp();
+  require('../master-task.js')(mtApp, { dir: path.join(tmp, 'mt') });
+  const mt = resOf(); mtApp.gets['/api/master-task']({}, mt);
+  const mtBad = mt.body.tasks.filter((t) => BAD_KEY.test(t.id) || new RegExp(W, 'i').test(`${t.title} ${t.how || ''}`)).map((t) => t.id);
+  ok(mt.body.ok && mt.body.tasks.length > 10 && mtBad.length === 0 && badKeys(mt.body).length === 0,
+    `GET /api/master-task: no task id ${W} / tg-* and no ${W} phrase in any task${mtBad.length ? ': ' + mtBad.join(', ') : ''}`);
+
+  /* 5c. /api/orb-scanner/health and the EMA-cross rows (stockAlerts / writerTraps / early) through the real mount */
+  const orbRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tg-removed-orb-'));
+  const envSrc = process.env.ORB_SOURCE; process.env.ORB_SOURCE = 'upstox';
+  const orbApp = fakeApp();
+  const ORB = require('../orb-scanner.js')(orbApp, { dir: path.join(orbRoot, 'orb-scanner'), archiveDir: path.join(orbRoot, 'archive'), universe: () => ['HAL'],
+    keyOf: (s) => 'NSE_EQ|' + s, lotOf: () => 1, sources: {}, quoteBatch: async () => ({}), noTimer: true });
+  if (envSrc === undefined) delete process.env.ORB_SOURCE; else process.env.ORB_SOURCE = envSrc;
+  const hr = resOf(); orbApp.gets['/api/orb-scanner/health']({}, hr);
+  const hBad = badKeys(hr.body);
+  ok(hr.body.ok === true && hBad.length === 0, `GET /api/orb-scanner/health: no ${W} block${hBad.length ? ': ' + hBad.join(', ') : ''}`);
+  const EX = ORB.emaCross;
+  ok(EX && typeof orbApp.gets['/api/orb-scanner/ema-cross'] === 'function', 'the EMA-cross route is mounted through the scanner');
+  const T0 = Date.now();
+  EX.S.stockAlerts.push({ id: 'HAL|CALL|t', symbol: 'HAL', lean: 'CALL', side: 'CALL', sign: '+', score: 8, at: T0, time: '10:00', close: 100, m15: null, m30: null, m60: null, [W]: 'not sent — TELEGRAM_REMOVED' });
+  EX.S.writerTraps.push({ id: 'HAL|PUT|w', symbol: 'HAL', lean: 'PUT', side: 'WAIT', score: 6, at: T0, close: 100, m15: null, m30: null, m60: null, [W]: 'page only (no measured edge yet)' });
+  EX.S.early.push({ id: 'HAL|CALL|e', symbol: 'HAL', lean: 'CALL', triggerAt: T0, trigger: 100, price: 100.1, status: 'NOT CONFIRMED', [W]: 'not sent' });
+  const er = resOf(); orbApp.gets['/api/orb-scanner/ema-cross']({}, er);
+  const eBad = badKeys(er.body);
+  ok(er.body.ok === true && er.body.stockAlerts.length === 1 && er.body.writerTraps.length === 1 && er.body.early.length === 1 && eBad.length === 0,
+    `GET /api/orb-scanner/ema-cross: stockAlerts[] / writerTraps[] / early[] carry no ${W} key${eBad.length ? ': ' + eBad.join(', ') : ''}`);
+  ok(EX.S.stockAlerts[0][W] && EX.S.writerTraps[0][W] && EX.S.early[0][W], 'the scanner\'s own state is not touched (only the answer leaves the key out)');
+
   console.log(`\n${n} assertions passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -55,15 +55,15 @@ const D = '2026-10-05';
   ok(lh.verdict === 'YOU FIRST' && lh.filing.leadMin === 22 && lh.media.leadMin === 59, `HAL: broker app 09:41 → filing reached bot 10:03 (+${lh.filing.leadMin} min), ET 10:40 (+${lh.media.leadMin} min) → YOU FIRST`);
   ok(lr.verdict === 'BOT FIRST' && lr.filing.leadMin === -29, 'RELIANCE: the filing reached the bot 29 min before the WhatsApp item → BOT FIRST');
   ok(lt.verdict === 'BOT NEVER GOT IT' && !lt.filing && !lt.media, 'TCS: no filing, no newspaper → BOT NEVER GOT IT');
-  ok(L.youFirst === 1 && L.botFirst === 1 && L.never === 1 && L.telegramPosts === 0, 'summary per pasted item; no Telegram posts');
+  ok(L.youFirst === 1 && L.botFirst === 1 && L.never === 1 && !('telegramPosts' in L), 'summary per pasted item; no Telegram-posts count');
 
   /* ── the 06:00 report carries your sources ── */
   const rep = NS.buildReport(plusDay(D), { save: false });
   const rh = rep.rows.find((r) => r.symbol === 'HAL');
   ok(rh && rh.items.some((i) => i.source === 'Broker app') && rh.items.some((i) => i.stage === 'YOUR SOURCE'), 'morning report: your pasted item listed with the stock as "YOUR SOURCE"');
   const v = NS.view(D);
-  ok(v.fast && v.fast.channels.length === 0 && v.fast.telegram.state === 'REMOVED' && v.fast.leads.checks === 3 && v.chain.some((c) => c.stage === 'YOUR SOURCE')
-    && !v.chain.some((c) => /telegram|t\.me/i.test(JSON.stringify(c))), 'page data: no channels, Telegram REMOVED, who-was-first, the paste chain row and no Telegram chain row');
+  ok(v.fast && !('channels' in v.fast) && !('telegram' in v.fast) && v.fast.leads.checks === 3 && v.chain.some((c) => c.stage === 'YOUR SOURCE')
+    && !v.chain.some((c) => /telegram|t\.me/i.test(JSON.stringify(c))), 'page data: no channel list and no Telegram key, who-was-first, the paste chain row and no Telegram chain row');
 
   /* ── the channel-list route answers 410 ── */
   const routes = {};

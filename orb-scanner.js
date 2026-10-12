@@ -113,6 +113,21 @@ function scoreNews(item, spikeAt) {
   return { score, dir, parts: { impact, fresh, surprise, rel } };
 }
 
+/* Telegram removed (owner 2026-09-14, A16 2026-10-12): ema-cross still stamps a 'telegram' label on each fast alert,
+   stock alert and writer trap (its own file, another agent's). Its routes are mounted through this app view, which
+   leaves every telegram-named key out of the answer; the module's state and saved files are not touched. */
+const TG_KEY = /telegram/i;
+const dropTelegramKeys = (v) => (Array.isArray(v) ? v.map(dropTelegramKeys)
+  : v && typeof v === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(v))
+    ? Object.fromEntries(Object.entries(v).filter(([k]) => !TG_KEY.test(k)).map(([k, x]) => [k, dropTelegramKeys(x)])) : v);
+function withoutTelegramKeys(app) {
+  if (!app || typeof app.get !== 'function') return app;
+  const wrap = (fn) => (typeof fn !== 'function' ? fn : (req, res, next) => {
+    const json = res.json.bind(res); res.json = (b) => json(dropTelegramKeys(b)); return fn(req, res, next);
+  });
+  return new Proxy(app, { get: (t, p) => (p === 'get' ? (route, ...fns) => t.get(route, ...fns.map(wrap)) : (typeof t[p] === 'function' ? t[p].bind(t) : t[p])) });
+}
+
 module.exports = function mountOrbScanner(app, deps) {
   const dir = deps.dir;                                   // data/orb-scanner
   const sources = deps.sources;                           // nse-sources.js
@@ -1146,7 +1161,7 @@ module.exports = function mountOrbScanner(app, deps) {
       OST = require('./option-strategy')(app, { orb: OO, dir, isLoopback, notify, noTimer: deps.noTimer, upstox: UPH });
       /* 2026-09-29: EMA 9/21/50 new-alignment alert, 5-min, 210 stocks + the 2940 Upstox-watchlist
          contracts; page only (owner's choice). Its own try: a failure never stops the rest. */
-      try { EX = require('./ema-cross')(app, { orb: OO, dir, quoteBatch: dhanQuote, isLoopback, notify, noTimer: deps.noTimer }); }   /* 05-10: notify = STOCK alerts only (volume-confirmed, 10/hour max) */
+      try { EX = require('./ema-cross')(withoutTelegramKeys(app), { orb: OO, dir, quoteBatch: dhanQuote, isLoopback, notify, noTimer: deps.noTimer }); }   /* 05-10: notify = STOCK alerts only (volume-confirmed, 10/hour max) */
       catch (e) { console.error('[orb-scanner] ema-cross mount failed:', e.message); }
       /* 2026-09-30: EMA 9×21 exact-cross alert (owner's spec) on the SAME 5-min candles —
          stock options, alert only, one cross = one alert, photo per signal. Own try. */
@@ -1221,7 +1236,7 @@ module.exports = function mountOrbScanner(app, deps) {
     const UF = (() => { try { const f = require('./upstox-tick-feed').peek(); return f ? f.status() : null; } catch (_) { return null; } })();
     const LN = (() => { try { return require('./dhan-rate').stats(); } catch (_) { return null; } })();
     const FP = (() => { try { const f = require('./fivepaisa').peek(); return f ? f.status() : { enabled: require('./fivepaisa').configured().ok, missing: require('./fivepaisa').configured().missing }; } catch (_) { return null; } })();
-    res.json({ ok: true, telegram: TG ? TG.status() : require('./telegram-notify').shared().status(), health: HL ? HL.H : null, feed: F, upstoxFeed: UF, fivepaisa: FP, dhanLanes: LN, optionOrb: !!OO, strategy: !!OST, emaCross: !!EX, emaX: XE ? { store: XE.store.kind, watched: XE.S.watched.size } : false, btst: BT ? { scans: BT.S.scans, at: BT.S.at, pickAt: BT.S.pickAt, counts: BT.S.counts } : false, newsSpeed: !!NSP, globalMarket: !!GM });
+    res.json({ ok: true, health: HL ? HL.H : null, feed: F, upstoxFeed: UF, fivepaisa: FP, dhanLanes: LN, optionOrb: !!OO, strategy: !!OST, emaCross: !!EX, emaX: XE ? { store: XE.store.kind, watched: XE.S.watched.size } : false, btst: BT ? { scans: BT.S.scans, at: BT.S.at, pickAt: BT.S.pickAt, counts: BT.S.counts } : false, newsSpeed: !!NSP, globalMarket: !!GM });
   });
   return { tick, replay, S, optionOrb: OO, strategy: OST, emaCross: EX, emaX: XE, btst: BT, globalMarket: GM };
 };
@@ -1230,3 +1245,5 @@ module.exports.to3m = to3m;
 module.exports.emaSeries = emaSeries;
 module.exports.directionOf = directionOf;
 module.exports.scoreNews = scoreNews;
+module.exports.withoutTelegramKeys = withoutTelegramKeys;
+module.exports.dropTelegramKeys = dropTelegramKeys;

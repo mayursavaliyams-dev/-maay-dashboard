@@ -106,11 +106,13 @@ function create(deps = {}) {
     return row;
   }
 
+  /* rows written by the removed channel reader (kind 'telegram', before 2026-10-12) stay on disk but are never served */
+  const served = (r) => r && r.kind !== 'telegram';
   function rowsOf(day) {
     if (S.day == null) loadDay(ymd(now()));
-    if (day === S.day) return S.rows.slice();
+    if (day === S.day) return S.rows.filter(served);
     const out = []; try { for (const l of fs.readFileSync(fileOf(day), 'utf8').split('\n')) { if (l) try { out.push(JSON.parse(l)); } catch (_) {} } } catch (_) {}
-    return out;
+    return out.filter(served);
   }
   /** the channel list (always empty: the reader was removed) — kept as an array so old page code still renders */
   function status() { return []; }
