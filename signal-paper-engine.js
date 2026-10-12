@@ -84,6 +84,12 @@ class SignalPaperEngine {
       rawP: meta.rawP != null ? meta.rawP : (meta.probability != null ? meta.probability / 100 : 0.5),
       openedAt: meta.now || 0, regimeAtEntry: plan.regime || null, mtm: 0, pnlPts: 0,
     };
+    /* T130 (A17): shared paper risk gate, injected by server.js only (docs/244). Refused → no entry. */
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'signal-paper', symbol: inst, key: `${inst}|${plan.structure}` });
+      if (!g.allow) { this._gateRefused = { inst, at: meta.now || null, reasons: g.reasons }; return null; }
+      pos.gateId = g.id;
+    }
     this.positions.push(pos);
     return pos;
   }
@@ -107,6 +113,7 @@ class SignalPaperEngine {
           rawP: pos.rawP, prob: Math.round(pos.rawP * 100), heldMin: pos.openedAt ? Math.round((now - pos.openedAt) / 60000) : 0,
           openedAt: pos.openedAt, closedAt: now,
         };
+        if (this.paperGate) this.paperGate.exit({ engine: 'signal-paper', id: pos.gateId || null, pnl, reason: dec.reason });
         outcomes.push(outcome);
         this.closed.unshift(outcome); if (this.closed.length > 200) this.closed.length = 200;
         this.allTime.trades++; if (outcome.won) this.allTime.wins++; this.allTime.netPnl = round(this.allTime.netPnl + pnl, 2);

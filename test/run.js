@@ -82,6 +82,9 @@ const LEDGER_ENV = {
   /* 2026-10-12 (T85): the raw tick archive (tick-archive.js, data/ticks/<day>/). test/dhan-tick-feed.test.js drives
      the process-wide feed with a local fake server; its packets must never land in the owner's tick files. */
   TICK_ARCHIVE_DIR:            path.join(LEDGER_TMP, 'ticks'),
+  /* 2026-10-13 (T130): the shared paper risk gate's ledger (paper-gate.js, data/paper-gate/). A suite that takes the
+     default gate must never consume the owner's real daily slots (max 6 entries/day) or write fake gated trades. */
+  PAPER_GATE_DIR:              path.join(LEDGER_TMP, 'paper-gate'),
 };
 console.log(`ledgers redirected to ${LEDGER_TMP}`);
 

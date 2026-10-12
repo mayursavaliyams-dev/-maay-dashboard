@@ -203,6 +203,12 @@ class TrendRideEngine {
       entrySpot: +spot.toFixed(2), dir, qty: this.qty, lot, lotSource: LOT_SOURCE_REGISTRY, calcVersion: 2,
       target: p.target, stop: p.stop, openMins: istMins, expiry: feed.expiry, entryMove: +move.toFixed(1),
     };
+    /* T130 (A17): shared paper risk gate, injected by server.js only (docs/244). Refused → no entry. */
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'trend-ride', symbol: inst, key: `${inst}|${side}|${best.strike}` });
+      if (!g.allow) { this._gateRefused = { inst, at: now, reasons: g.reasons }; return; }
+      position.gateId = g.id;
+    }
     this._open.set(inst, position);
     this._tradesToday[inst] = (this._tradesToday[inst] || 0) + 1;
     if (this.onTrade) try { this.onTrade('open', position); } catch (e) { console.error(`[trend-ride] onTrade(open) hook failed: ${e.message}`); }
@@ -236,6 +242,7 @@ class TrendRideEngine {
       pnl, pnlPct: +(((exitLtp - pos.entry) / pos.entry) * 100).toFixed(1), charges: +ch.toFixed(2),
       openMins: pos.openMins, closeMins: istMins, calcVersion: 2, lotSource: pos.lotSource,
     };
+    if (this.paperGate) this.paperGate.exit({ engine: 'trend-ride', id: pos.gateId || null, pnl, reason });
     this._open.delete(inst);
     this._closed.push(rec);
     this._allTrades.push(rec);

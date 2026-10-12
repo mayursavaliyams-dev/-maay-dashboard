@@ -139,7 +139,16 @@ class BounceEngine {
       if (ltp < st.runLow) { st.runLow = ltp; }
       // BUY when bounced >= bouncePct off the running low
       if (st.runLow > 0 && (ltp - st.runLow) / st.runLow >= this.bouncePct / 100) {
+        /* T130 (A17): shared paper risk gate, injected by server.js only (docs/244). Refused → no entry; the
+           running low restarts here so the next attempt needs a FRESH bounce (as after a close). */
+        let gateId = null;
+        if (this.paperGate) {
+          const g = this.paperGate.tryEnter({ engine: 'bounce-book', symbol: inst, key });
+          if (!g.allow) { st.runLow = ltp; return; }
+          gateId = g.id;
+        }
         st.pos = { inst, strike, type, entry: ltp, entryAt: this._hms(), peak: ltp, qty: this.qtyPerLeg };
+        if (gateId) st.pos.gateId = gateId;
         this._open.set(key, st.pos);
         this._persist();
         if (this.onTrade) try { this.onTrade('BUY', { ...st.pos, key }); } catch (_) {}
@@ -177,6 +186,7 @@ class BounceEngine {
                          lot, reason: slHit ? 'SL' : 'TARGET' };
         this._closed.push(closed);
         this._persist();
+        if (this.paperGate) this.paperGate.exit({ engine: 'bounce-book', id: pos.gateId || null, pnl: closed.pnlAbs, reason: closed.reason });
         this._open.delete(key);
         st.pos = null; st.runLow = ltp; // reset, look for next bounce
         if (this.onTrade) try { this.onTrade('SELL', { ...closed, key }); } catch (_) {}

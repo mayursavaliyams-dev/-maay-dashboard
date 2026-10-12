@@ -205,6 +205,12 @@ class GammaBlastEngine {
       qty: this.qty, lot, lotSource: LOT_SOURCE_REGISTRY, calcVersion: 2,
       openMins: istMins, expiry: det.expiry, score: det.score, level: det.level,
     };
+    /* T130 (A17): shared paper risk gate, injected by server.js only (docs/244). Refused → no entry. */
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'gamma-blast', symbol: inst, key: `${inst}|${det.side}|${det.atmStrike}` });
+      if (!g.allow) { this._gateRefused = { inst, at: Date.now(), reasons: g.reasons }; return; }
+      position.gateId = g.id;
+    }
     this._open.set(inst, position);
     this._saveOpen();          // before the hook: a throw there must not lose the entry
     this._tradesToday[inst] = (this._tradesToday[inst] || 0) + 1;
@@ -272,6 +278,7 @@ class GammaBlastEngine {
       openMins: pos.openMins, closeMins: istMins,
       calcVersion, lotSource, pnlLegacy,
     };
+    if (this.paperGate) this.paperGate.exit({ engine: 'gamma-blast', id: pos.gateId || null, pnl, reason });
     this._open.delete(inst);
     this._saveOpen();
     this._closed.push(rec);

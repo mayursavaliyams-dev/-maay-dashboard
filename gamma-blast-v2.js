@@ -551,7 +551,14 @@ class GammaBlastV2 {
     this._confirm[inst] = cf && cf.key === key ? { key, n: cf.n + 1 } : { key, n: 1 };
     if (this._confirm[inst].n < 2) { this._entryState[inst] = 'waiting for 2nd confirming read'; return; }
     if (!v.lot) return block('lot size unknown');
-    this._openPos(inst, inst, c, v, ist, now, false);
+    /* T130 (A17): shared paper risk gate, injected by server.js only (docs/244). The control twin is exempt (a benchmark). */
+    let gateId = null;
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: this._gateEngine(), symbol: inst, key: `${inst}|${key}` });
+      if (!g.allow) return block(`risk gate: ${g.reasons.join('; ')}`);
+      gateId = g.id;
+    }
+    this._openPos(inst, inst, c, v, ist, now, false, gateId);
     this._tradesToday[inst] = (this._tradesToday[inst] || 0) + 1;
     this._confirm[inst] = null;
     this._entryState[inst] = 'in trade';
@@ -578,7 +585,9 @@ class GammaBlastV2 {
     this._openPos(key, inst, c, v, ist, now, true);
   }
 
-  _openPos(key, inst, c, v, ist, now, control) {
+  _gateEngine() { return this.name === 'stocks' ? 'gb2-stocks' : 'gamma-blast-v2'; }
+
+  _openPos(key, inst, c, v, ist, now, control, gateId = null) {
     const entry = c.ask > 0 ? c.ask : c.ltp;
     const p = {
       key, inst, control, strike: c.strike, side: c.side, expiry: v.expiry, entry: +entry.toFixed(2),
@@ -586,6 +595,7 @@ class GammaBlastV2 {
       score: c.score, bias: v.bias, why: c.why, stop: +(entry * (1 - this.slPct / 100)).toFixed(2),
       t1Done: false, peak: entry, mark: entry, parts: [],
     };
+    if (gateId) p.gateId = gateId;
     this._open.set(key, p);
     this._save();
     if (this.onTrade) try { this.onTrade('open', p); } catch (_) {}
@@ -636,6 +646,7 @@ class GammaBlastV2 {
       openMins: p.openMins, closeMins: ist.mins, parts: p.parts, reason: p.parts[p.parts.length - 1].reason,
       pnl, pnlPct: +(pnl / invested * 100).toFixed(1), peakPct: +((p.peak - p.entry) / p.entry * 100).toFixed(1),
     };
+    if (this.paperGate && !p.control) this.paperGate.exit({ engine: this._gateEngine(), id: p.gateId || null, pnl, reason: rec.reason });
     this._open.delete(p.key || p.inst);
     if (p.control) { this._ctlClosed.push(rec); this._ctl.push(rec); }
     else { this._lastExitAt[p.inst] = now; this._closed.push(rec); this._all.push(rec); }

@@ -2,8 +2,9 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    risk-module — ONE account-risk view over every paper engine.   (Phase 6, 2026-10-09)
 
-   READ-ONLY FIRST (spec Phase 6; AUTOPILOT STOP #6). This module ENFORCES NOTHING.
-   No engine calls it. It does not require any engine module, never writes an
+   READ-ONLY FIRST (spec Phase 6; AUTOPILOT STOP #6). This module ENFORCES NOTHING by itself.
+   No engine calls it directly. (T130, 2026-10-13: paper-gate.js holds a separate instance and calls
+   canEnter(scope 'paper') before every PAPER entry — that is the only enforcement, and it lives there.) It does not require any engine module, never writes an
    engine's file, and never changes an engine's trading logic. It reads the files
    the engines already persist and answers two questions:
 
@@ -25,6 +26,10 @@
      'account' (default) — every paper ledger below + this module's own records.
      'own'               — only entries/exits recorded through recordEntry/recordExit
                             (the option-system's own paper trades, Phase 5).
+     'paper'             — T130 (owner A17, 2026-10-13; docs/244): ENFORCED. The paper gate's own instance
+                            (paper-gate.js, ownDir data/paper-gate/ledger) — every paper engine's gated entry
+                            shares ONE set of limits; trades/day = new entries today; external ledgers not read.
+                            This is the only scope that enforces; 'account' and 'own' stay as they were.
 
    HONESTY
      • A ledger with no ₹ P&L (low-signal-book is index points) counts as a trade
@@ -95,14 +100,17 @@ const SOURCES = [
     get: (read, day) => { const b = (read('pop-book.json') || {}).book || [];
       return { closed: b.filter((t) => t && t.status === 'CLOSED' && isoMs(t.exitAt) != null && istDay(isoMs(t.exitAt)) === day).map((t) => ({ underlying: und(t), pnl: num(t.pnl), at: isoMs(t.exitAt) })),
         open: b.filter((t) => t && t.status === 'OPEN').map((p) => ({ underlying: und(p) })) }; } },
+  /* T130 (2026-10-13): both one-day books keep only ONE day. Their OPEN rows count only when the file's day is the
+     asked day — the engine clears them on its next day, so rows dated an earlier day are dead, not open. Before this,
+     a bounce book still dated 2026-10-09 (engine off since) put 31 "open" into the 10-12 count (S2's "37 open"). */
   { id: 'bounce-book', files: ['bounce-book.json'],
     get: (read, day) => { const j = read('bounce-book.json') || {};
       return { closed: j.date === day ? (j.closed || []).map((t) => ({ underlying: und(t), pnl: num(t.pnlAbs ?? t.pnl), at: hmsOn(day, t.exitAt) })) : [],
-        open: (j.open || []).map((p) => ({ underlying: und(p) })) }; } },
+        open: j.date === day || j.date === undefined ? (j.open || []).map((p) => ({ underlying: und(p) })) : [] }; } },
   { id: 'low-signal-book', files: ['low-signal-book.json'], note: 'index-level signal book: P&L is index %, not ₹ → pnl null',
     get: (read, day) => { const j = read('low-signal-book.json') || {};
       return { closed: j.day === day ? (j.closed || []).map((t) => ({ underlying: und(t), pnl: null, at: num(t.exitAt) })) : [],
-        open: (j.open || []).map((p) => ({ underlying: und(p) })) }; } },
+        open: j.day === day || j.day === undefined ? (j.open || []).map((p) => ({ underlying: und(p) })) : [] }; } },
   { id: 'ema-scanner-paper', files: ['ema-scanner/paper-book.json'],
     get: (read, day) => { const d = ((read('ema-scanner/paper-book.json') || {}).days || {})[day] || {};
       return { closed: (d.closed || []).map((t) => ({ underlying: und(t), pnl: num(t.net), at: num(t.exitAt) ?? isoMs(t.exitAt) })),
@@ -134,7 +142,12 @@ function create(opts = {}) {
     const j = sw.readJsonSync(ownFile(day), { fallback: null });
     return j && j.day === day ? j : { day, entries: [], exits: [], checks: { total: 0, allowed: 0, denied: 0, byReason: {} }, lastDecision: null };
   }
-  function ownSave(rec) { fs.mkdirSync(ownDir, { recursive: true }); sw.writeJsonSync(ownFile(rec.day), rec, { pretty: true, backup: true }); }
+  function ownSave(rec) { fs.mkdirSync(ownDir, { recursive: true }); sw.writeJsonSync(ownFile(rec.day), rec, { pretty: true, backup: true }); priorCache.delete(rec.day); }
+  /* PRIOR-DAY CACHE (T130). A day file is written only on its own day (an exit is booked on ITS day), so once a day
+     is in the past its record cannot change — except through this instance's ownSave, which drops it from the cache.
+     Without it every check re-read every earlier day file: the paper gate calls canEnter on every engine tick. */
+  const priorCache = new Map();
+  const ownLoadPrior = (day) => { if (!priorCache.has(day)) priorCache.set(day, ownLoad(day)); return priorCache.get(day); };
   /* Every own day record up to and including `day`, oldest first (today's last, fresh if absent).
      DAY ROLL-OVER (verified 2026-10-10): the day-scoped values (realised loss, closed trades, loss
      streak, decision counts) start from 0 on a new IST day, but a position still OPEN at midnight is
@@ -145,13 +158,13 @@ function create(opts = {}) {
     let names = [];
     try { names = fs.readdirSync(ownDir); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     const prior = names.map((f) => DAY_FILE.exec(f)).filter(Boolean).map((m) => m[1]).filter((d) => d < day).sort();
-    return [...prior.map(ownLoad), ownLoad(day)];
+    return [...prior.map(ownLoadPrior), ownLoad(day)];
   }
   function ownView(day) {
     const recs = ownLedger(day);
     const rec = recs[recs.length - 1];
     const exitIds = new Set(recs.flatMap((r) => r.exits.map((x) => x.id)));
-    const open = recs.flatMap((r) => r.entries.filter((e) => !exitIds.has(e.id)).map((e) => ({ underlying: e.underlying, id: e.id, since: r.day })));
+    const open = recs.flatMap((r) => r.entries.filter((e) => !exitIds.has(e.id)).map((e) => ({ underlying: e.underlying, id: e.id, since: r.day, source: e.source || null, at: e.at })));
     return {
       closed: rec.exits.map((x) => ({ underlying: x.underlying, pnl: num(x.pnl), at: num(x.at) })),
       open,
@@ -190,9 +203,17 @@ function create(opts = {}) {
     return { sources, engines, unreadable };
   }
 
+  /* scope 'paper' (T130): ONLY this instance's own records — the paper gate's ledger, where every paper engine's
+     gated entry is recorded. The external ledgers are not read at all (they hold pre-limits history and two engines
+     keep open positions in memory only), so a corrupt file of one engine cannot block the others. */
+  function collectOwnOnly(day) {
+    const own = ownView(day);
+    return { sources: [{ id: 'risk-module (own)', files: [rel(dataDir, ownFile(day))], present: fs.existsSync(ownFile(day)) ? [rel(dataDir, ownFile(day))] : [], note: 'paper-gate ledger: every gated paper entry and its exit', closed: own.closed, open: own.open.map((o) => ({ underlying: o.underlying })), carriedOpen: own.carriedOpen, entriesToday: own.entriesToday }], engines: [], unreadable: [] };
+  }
+
   function evaluate(day, scope) {
     const L = limits();
-    const { sources: all, engines, unreadable } = collect(day);
+    const { sources: all, engines, unreadable } = scope === 'paper' ? collectOwnOnly(day) : collect(day);
     const sources = scope === 'own' ? all.filter((s) => s.id === 'risk-module (own)') : all;
     const closed = sources.flatMap((s) => s.closed.map((c) => ({ ...c, source: s.id })));
     const filesOf = (pred) => sources.filter(pred).flatMap((s) => (s.present.length ? s.present : []));
@@ -205,8 +226,8 @@ function create(opts = {}) {
     const openKnown = sources.filter((s) => Array.isArray(s.open));
     const openNow = openKnown.reduce((a, s) => a + s.open.length, 0);
     const openUnknown = sources.filter((s) => s.open === null).map((s) => s.id);
-    // 3. trades today
-    const tradesToday = closed.length + openNow;
+    // 3. trades today — scope 'paper': NEW entries recorded today (the owner's "દિવસમાં 6"); otherwise closed + open
+    const tradesToday = scope === 'paper' ? sources.reduce((a, s) => a + (s.entriesToday || 0), 0) : closed.length + openNow;
     // 4. streak (trailing losses among priced trades, in close-time order)
     const ordered = priced.map((c, i) => ({ ...c, i })).sort((a, b) => ((a.at ?? Infinity) - (b.at ?? Infinity)) || (a.i - b.i));
     let streak = 0; for (let i = ordered.length - 1; i >= 0 && ordered[i].pnl < 0; i--) streak++;
@@ -235,7 +256,7 @@ function create(opts = {}) {
         sources: filesOf((s) => Array.isArray(s.open) && s.open.length > 0),
       },
       max_trades_per_day: {
-        limit: L.max_trades_per_day, current: tradesToday, unit: 'closed today + open now',
+        limit: L.max_trades_per_day, current: tradesToday, unit: scope === 'paper' ? 'new entries today (IST)' : 'closed today + open now',
         wouldBlock: tradesToday >= L.max_trades_per_day,
         sources: filesOf((s) => s.closed.length > 0 || (Array.isArray(s.open) && s.open.length > 0)),
       },
@@ -263,7 +284,7 @@ function create(opts = {}) {
       const e = evaluate(day, scope);
       const own = ownLoad(day);
       return {
-        ok: true, day, scope, enforced: false, mode: 'read-only — no engine consults this module yet',
+        ok: true, day, scope, enforced: scope === 'paper', mode: scope === 'paper' ? 'ENFORCED — every paper entry passes paper-gate.js (owner A17 2026-10-13, docs/244)' : 'read-only — no engine consults this module yet',
         asOf: new Date(at).toISOString(), rules: e.rules,
         anyWouldBlock: Object.values(e.rules).some((r) => r.wouldBlock === true) || e.unreadable.length > 0,
         unreadable: e.unreadable, perSource: e.perSource,
@@ -271,7 +292,7 @@ function create(opts = {}) {
         config: 'config/option-system.json risk.*',
       };
     } catch (err) {
-      return { ok: false, day, scope, enforced: false, error: err.message, anyWouldBlock: true };
+      return { ok: false, day, scope, enforced: scope === 'paper', error: err.message, anyWouldBlock: true };
     }
   }
 
@@ -294,7 +315,7 @@ function create(opts = {}) {
       if (r.stop_after_consecutive_losses.wouldBlock) reasons.push(`${r.stop_after_consecutive_losses.current} losses in a row ≥ ${r.stop_after_consecutive_losses.limit}`);
       if (u && e.L.one_position_per_underlying === true && r.one_position_per_underlying.current[u]) reasons.push(`${u} already has ${r.one_position_per_underlying.current[u]} open position(s)`);
     }
-    const out = { allow: reasons.length === 0, reasons, underlying: u, day, scope, enforced: false, asOf: new Date(at).toISOString() };
+    const out = { allow: reasons.length === 0, reasons, underlying: u, day, scope, enforced: scope === 'paper', asOf: new Date(at).toISOString() };
     if (record) {
       try {
         const rec = ownLoad(day);
@@ -308,27 +329,39 @@ function create(opts = {}) {
   }
 
   /** The option-system's own paper entry (Phase 5). Persisted before return. */
-  function recordEntry({ id, underlying, at = now(), source = 'option-system' } = {}) {
+  function recordEntry({ id, underlying, at = now(), source = 'option-system', meta = null } = {}) {
     const u = und({ underlying });
     if (!id || !u) throw new Error('recordEntry needs id and underlying');
     const day = istDay(at); const recs = ownLedger(day); const rec = recs[recs.length - 1];
     if (recs.some((r) => r.entries.some((x) => x.id === String(id)))) return { duplicate: true };   // any day, not only today
-    rec.entries.push({ id: String(id), underlying: u, at, source });
+    rec.entries.push(meta ? { id: String(id), underlying: u, at, source, meta } : { id: String(id), underlying: u, at, source });
     ownSave(rec); return { ok: true, day };
   }
   /** Its exit. pnl in ₹ (net); unknown → null, never 0. */
-  function recordExit({ id, underlying, pnl = null, at = now() } = {}) {
+  function recordExit({ id, underlying, pnl = null, at = now(), reason = null } = {}) {
     if (!id) throw new Error('recordExit needs id');
     /* the exit is booked on ITS day (realised P&L counts on the day it is realised); the entry may be
        from an earlier day (an overnight position) and is looked up across the own records */
     const day = istDay(at); const recs = ownLedger(day); const rec = recs[recs.length - 1];
     const ent = recs.flatMap((r) => r.entries).find((x) => x.id === String(id));
     if (recs.some((r) => r.exits.some((x) => x.id === String(id)))) return { duplicate: true };
-    rec.exits.push({ id: String(id), underlying: und({ underlying }) || (ent && ent.underlying) || null, pnl: num(pnl), at });
+    const x = { id: String(id), underlying: und({ underlying }) || (ent && ent.underlying) || null, pnl: num(pnl), at };
+    if (reason) x.reason = String(reason).slice(0, 160);
+    if (ent && ent.source) x.source = ent.source;
+    rec.exits.push(x);
     ownSave(rec); return { ok: true, day };
   }
 
-  return { status, canEnter, recordEntry, recordExit, collect, dataDir, ownDir };
+  /** T130: the own entries still open at `at` (carried ones included) → [{ id, underlying, since, source, at }]. Never writes. */
+  function ownOpen({ at = now() } = {}) { return ownView(istDay(at)).open; }
+  /** T130: every own day record from `fromDay` to `toDay` (inclusive), oldest first. Never writes. */
+  function ownRecords({ fromDay = '0000-00-00', toDay = istDay(now()) } = {}) {
+    let names = [];
+    try { names = fs.readdirSync(ownDir); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    return names.map((f) => DAY_FILE.exec(f)).filter(Boolean).map((m) => m[1]).filter((d) => d >= fromDay && d <= toDay).sort().map((d) => (d < istDay(now()) ? ownLoadPrior(d) : ownLoad(d)));
+  }
+
+  return { status, canEnter, recordEntry, recordExit, ownOpen, ownRecords, collect, dataDir, ownDir };
 }
 
 let _default = null;

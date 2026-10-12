@@ -48,6 +48,12 @@ const near = (a, b, tol, m) => { assert.ok(Math.abs(a - b) <= tol, `${m} (got ${
 console.log('pop-seller (characterization, migration C1c-2)');
 
 delete process.env.POP_LIVE_ENABLED;
+/* T130 (2026-10-13): run STANDALONE (node test/pop-seller.test.js, without test/run.js) this suite wrote its fixture
+   sells into the REAL data/pop-book.json — rows 908/909 at 00:47 IST (restored from the pre-A17 archive; backup in
+   backups/T130_2026-10-13/data-leak/), and the identical rows 906/907 on 2026-10-11 18:59. Redirect when unset. */
+if (!process.env.POP_BOOK_FILE) {
+  process.env.POP_BOOK_FILE = require('path').join(require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'pop-seller-test-')), 'pop-book.json');
+}
 const P = require('../pop-seller.js');
 const registry = require('../instrument-registry.js');
 

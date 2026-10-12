@@ -378,6 +378,12 @@ class StrangleEngine {
       ivPctAtEntry: ivPct != null ? +(ivPct * 100).toFixed(0) : null,
       credit: netCredit, maxLoss, sizing, qty
     };
+    /* T130 (A17): the shared paper risk gate — injected by server.js only (paper-gate.js, docs/244). Refused → no entry. */
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'strangle-engine', symbol: inst, key: `${inst}|${expiry}` });
+      if (!g.allow) { this._gateRefused = { inst, at: Date.now(), reasons: g.reasons }; return; }
+      entry.gateId = g.id;
+    }
     this._open.set(inst, entry);
     if (expiry) this._cycleExp.set(inst, expiry);
     if (this.onTrade) try { this.onTrade('SELL_OPEN', { ...entry }); } catch (_) {}
@@ -466,6 +472,7 @@ class StrangleEngine {
       // Log to forward-test shard if enabled
       const tradeWithDate = { ...closed, date: this._date, closedAt: Date.now() };
       try { this._ftLogger.logTrade(tradeWithDate); } catch (_) {}
+      if (this.paperGate) this.paperGate.exit({ engine: 'strangle-engine', id: pos.gateId || null, pnl: pnlAbs, reason: closed.reason });
       this._open.delete(inst);
       if (this.onTrade) try { this.onTrade('SELL_CLOSE', { ...closed }); } catch (_) {}
     }

@@ -272,6 +272,12 @@ class BuyLowEngine {
       mode: 'PAPER',
       rule: `low(${this.lookback}) + confirm · trail ${this.trailPct}% armed at +${this.armAtPct}% · hard stop ${this.hardStopPct}%`,
     };
+    /* T130 (A17): shared paper risk gate, injected by server.js only (docs/244). Refused → no entry, counted. */
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'buylow', symbol: inst, key: `${inst}|${pos.strike}|${pos.type}` });
+      if (!g.allow) { this._skip('risk-gate'); return; }
+      pos.gateId = g.id;
+    }
     this._open.set(inst, pos);
     this._tradesToday++;
     this._saveOpen();
@@ -310,6 +316,7 @@ class BuyLowEngine {
       closeDate: date, reason,
       gross: round(gross), charges: round(charges), pnl: round(gross - charges),
     };
+    if (this.paperGate) this.paperGate.exit({ engine: 'buylow', id: pos.gateId || null, pnl: trade.pnl, reason });
     this._open.delete(inst);
     this._orphans.delete(inst);
     this._allTrades.push(trade);

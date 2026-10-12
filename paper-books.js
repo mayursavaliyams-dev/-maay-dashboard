@@ -104,9 +104,20 @@ const STATE_BOOKS = [
   { id: 'execution-engine SENSEX', engine: 'execution-engine', file: 'equity-sensex.json' },
 ];
 
+/* T130 (owner A17, 2026-10-13; docs/244): the paper results are split in two.
+   preLimits  — the FROZEN snapshot of every book taken before the shared risk limits started
+                (data/paper-archive/2026-10-13-pre-A17/, written once by tools/paper-archive-pre-a17.js; read-only here).
+   postLimits — recomputed from the paper gate's own ledger (data/paper-gate/ledger/): only entries that passed the
+                limits, from the first gated entry on. Refusals per engine come from the gate.
+   `books` / `totals` stay what they were (the ledger files as they now hold: pre-limits history + any new trades). */
+const PRE_A17 = 'paper-archive/2026-10-13-pre-A17';
+
 function create(opts = {}) {
   const dataDir = opts.dataDir || process.env.PAPER_BOOKS_DATA_DIR || DATA_DIR;
   const now = opts.now || Date.now;
+  const archiveDir = opts.archiveDir || path.join(dataDir, PRE_A17);
+  const gate = opts.gate || null;
+  let preCache = null;
   const relOf = (f) => `data/${f}`;
 
   function readBook(def, day) {
@@ -198,6 +209,8 @@ function create(opts = {}) {
     const realizedPartial = ['todayRealizedRs', 'weekRealizedRs', 'totalRealizedRs'].some((k) => totals[k].status === 'PARTIAL');
     return {
       ok: true, day, mode: 'paper', readOnly: true, brokerCalls: 0, generatedAt: now(),
+      booksScope: 'the ledger files as they now hold — pre-limits history plus any trade after the limits started; see preLimits / postLimits (A17)',
+      preLimits: preLimits(), postLimits: postLimits(),
       totals: { status: failed.length || realizedPartial ? 'PARTIAL' : 'COMPLETE',
         statusRule: 'PARTIAL when a ₹ book cannot be read (null + reason) or a trade has no ₹ P&L; open / unrealized carry their own status',
         unreadable: failed.map((b) => ({ id: b.id, status: b.status, reason: b.reason })),
@@ -207,7 +220,34 @@ function create(opts = {}) {
       books: B, stateBooks: S,
     };
   }
-  return { books, dataDir };
+  /** frozen pre-limits snapshot (manifest written once by the archive tool) — never recomputed from live files */
+  function preLimits() {
+    if (preCache) return preCache;
+    const mf = path.join(archiveDir, 'manifest.json');
+    let m;
+    try { m = sw.readJsonSync(mf, { fallback: null }); }
+    catch (e) { return { label: 'pre-limits', status: 'UNREADABLE', reason: `${relOf(path.join(PRE_A17, 'manifest.json'))}: ${e.message}` }; }
+    if (!m) return { label: 'pre-limits', status: 'ABSENT', reason: 'no archive yet — run tools/paper-archive-pre-a17.js' };
+    let cf = null;
+    try { cf = sw.readJsonSync(path.join(archiveDir, 'counterfactual.json'), { fallback: null }); }
+    catch (e) { cf = { error: e.message }; }
+    preCache = { label: 'pre-limits', status: 'FROZEN', archivedAt: m.archivedAt, lastDay: m.lastDay, dir: relOf(PRE_A17), rule: m.rule,
+      totals: { realizedRs: m.totals.totalRealizedRs, tradesN: m.totals.tradesN, status: m.totals.status },
+      books: m.books, counterfactual: cf && cf.days ? cf.days.map((d) => ({ day: d.day, actualN: d.actual.n, actualRealizedRs: d.actual.realizedRs, wouldTakeN: d.wouldTake.n, wouldTakeRealizedRs: d.wouldTake.realizedRs, refusedN: d.refusedN })) : null };
+    return preCache;
+  }
+  /** post-limits stats from the gate ledger; refusals per engine from the gate's day record */
+  function postLimits() {
+    if (!gate) return { label: 'post-limits', status: 'NO_GATE', reason: 'the paper gate is not wired in this process' };
+    try {
+      const p = gate.postLimits();
+      const st = gate.status();
+      return { label: 'post-limits', status: p.since ? 'COUNTING' : 'NO_ENTRY_YET', enforced: st.enforced, since: p.since, ...p,
+        today: { day: st.day, byEngine: st.byEngine, refusals: st.refusals.slice(0, 20), released: st.released.slice(0, 20), preLimitsExits: st.preLimitsExits },
+        limits: st.rules ? Object.fromEntries(Object.entries(st.rules).map(([k, v]) => [k, { limit: v.limit, current: v.current, wouldBlock: v.wouldBlock }])) : null };
+    } catch (e) { return { label: 'post-limits', status: 'UNREADABLE', reason: e.message }; }
+  }
+  return { books, preLimits, postLimits, dataDir };
 }
 function lastOf(files) { const m = files.map((f) => f.mtime).filter(isNum); if (!m.length) return null; const x = Math.max(...m); return { ms: x, iso: new Date(x).toISOString() }; }
 

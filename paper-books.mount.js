@@ -10,14 +10,15 @@
  *       A book that cannot be read → its numbers null + reason, and totals.status 'PARTIAL' (never 0 for unknown).
  *
  * Answers are cached 3 s (a Home card polling every few seconds re-reads the files at most that often).
- * deps (all optional, tests): books (a paper-books instance), dataDir, now, ttlMs.
+ * deps (all optional, tests): books (a paper-books instance), dataDir, now, ttlMs, gate (paper-gate instance → postLimits;
+ *   T130 / docs/244), archiveDir (the frozen pre-limits snapshot → preLimits).
  */
 const PB = require('./paper-books.js');
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 function mount(app, deps = {}) {
-  const P = deps.books || PB.create({ dataDir: deps.dataDir, now: deps.now });
+  const P = deps.books || PB.create({ dataDir: deps.dataDir, now: deps.now, gate: deps.gate || null, archiveDir: deps.archiveDir });
   const now = deps.now || Date.now;
   const TTL = deps.ttlMs === undefined ? 3000 : deps.ttlMs;
   const cache = new Map();

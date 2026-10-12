@@ -500,6 +500,21 @@ const _safeWrite = require('./safe-write.js');
 let _book = [];
 let _idSeq = 1;
 let _bookCorrupt = false;
+/* T130 (A17): the shared paper risk gate (paper-gate.js, docs/244). Set by server.js only — a test or tool that does
+   not set it keeps the old behaviour. A multi-leg structure is ONE trade: its first leg takes the gate slot, the other
+   legs share the slot id; the slot is freed when the structure's last OPEN leg closes (P&L = the legs' sum). */
+let _paperGate = null;
+function setPaperGate(g) { _paperGate = g || null; return !!_paperGate; }
+/** open gate ids (for the gate's leak sweep) */
+function openGateIds() { return [...new Set(_book.filter((p) => p.status === 'OPEN' && p.gateId).map((p) => p.gateId))]; }
+function _gateExitIfDone(gateId, reason) {
+  if (!_paperGate || !gateId) return;
+  const rows = _book.filter((p) => p.gateId === gateId);
+  if (rows.some((p) => p.status === 'OPEN')) return;
+  const closed = rows.filter((p) => p.status === 'CLOSED');
+  const pnl = closed.length && closed.every((p) => Number.isFinite(Number(p.pnl))) ? closed.reduce((a, p) => a + Number(p.pnl), 0) : null;
+  _paperGate.exit({ engine: 'pop-seller', id: gateId, pnl, reason });
+}
 
 (function _loadBook() {
   try {
@@ -603,6 +618,7 @@ function unwindStructure(structureId, reason = 'unwound') {
     p.unwindReason = String(reason).slice(0, 200);
   }
   if (hit.length) _saveBook();
+  for (const gid of new Set(hit.map((p) => p.gateId).filter(Boolean))) _gateExitIfDone(gid, 'UNWOUND');
   return { ok: true, unwound: hit.length, ids: hit.map((p) => p.id) };
 }
 
@@ -638,6 +654,17 @@ function sellPoP({ inst, side, strike, type, premium, lot, pop, tradeMode='paper
   if (autoKey != null && String(autoKey).length > AUTOKEY_MAX) {
     return { ok:false, reason:`autoKey is longer than ${AUTOKEY_MAX} characters and is refused rather than truncated.` };
   }
+  let gateId = null;
+  if (_paperGate && !wantLive) {
+    const sid = structureId ? String(structureId).slice(0, 64) : null;
+    const sib = sid ? _book.find((p) => p.status === 'OPEN' && p.structureId === sid && p.gateId) : null;
+    if (sib) gateId = sib.gateId;
+    else {
+      const g = _paperGate.tryEnter({ engine: 'pop-seller', symbol: String(inst || '').toUpperCase(), key: sid || autoKey || `${inst}|${side}|${strike}` });
+      if (!g.allow) return { ok:false, code:'RISK_GATE', reason:`risk gate: ${g.reasons.join('; ')}`, reasons: g.reasons };
+      gateId = g.id;
+    }
+  }
   const pos = {
     id: _idSeq++, inst, side, strike, type,
     premium: +Number(premium).toFixed(2),
@@ -666,6 +693,7 @@ function sellPoP({ inst, side, strike, type, premium, lot, pop, tradeMode='paper
   }
   if (Number.isInteger(legIndex)) pos.legIndex = legIndex;
   if (Number.isInteger(legCount)) pos.legCount = legCount;
+  if (gateId) pos.gateId = gateId;
   _book.push(pos);
   _saveBook();
   return { ok:true, position:pos };
@@ -679,6 +707,8 @@ function closePoP(id, exitPremium=0) {
   pos.exitAt = new Date().toISOString();
   pos.pnl = +((pos.premium - pos.exitPremium)*pos.lot).toFixed(0);
   _saveBook();
+  if (pos.gateId) _gateExitIfDone(pos.gateId, 'CLOSED');
+  else if (_paperGate && pos.mode !== 'LIVE') _paperGate.exit({ engine: 'pop-seller', id: null, pnl: pos.pnl, reason: 'CLOSED (pre-limits position)' });
   return { ok:true, position:pos };
 }
 
@@ -845,6 +875,7 @@ module.exports = {
   scanPoP, buildIronCondor, payoffCurve,
   sellPoP, closePoP, getBook, popStatus,
   validateSell, openByAutoKey, unwindStructure, AUTOKEY_MAX,
+  setPaperGate, openGateIds,
   /* The ledger path this module actually resolved. Exported so a test can ASK
      instead of assuming — a test that hardcoded data/pop-book.json is what
      deleted the operator's live book on 2026-09-02. */

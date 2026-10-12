@@ -742,6 +742,12 @@ class AgentsEngine {
       probability: sig.probability, newsAligned: !!sig.aligned, mode: 'PAPER',
       factors: factors && Object.keys(factors).length ? factors : null,   // for the learner on close
     };
+    /* T130 (A17): shared paper risk gate, injected by server.js only (docs/244). Refused → no entry. */
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'ai-agents', symbol: inst, key: `${inst}|DIR|${side}` });
+      if (!g.allow) { this._gateRefused = { inst, kind: 'DIR', at: Date.now(), reasons: g.reasons }; return null; }
+      pos.gateId = g.id;
+    }
     this._open.set(inst, pos);
     this._tradesToday[inst] = (this._tradesToday[inst] || 0) + 1;
     this._saveOpen();
@@ -835,6 +841,7 @@ class AgentsEngine {
       return null;
     }
 
+    if (this.paperGate) this.paperGate.exit({ engine: 'ai-agents', id: pos.gateId || null, pnl: rec.pnl, reason: rec.reason });
     this._open.delete(inst);
     this._closedToday.push(rec);
     this._allTrades.push(rec);
@@ -888,6 +895,11 @@ class AgentsEngine {
       expiry: extra.expiry || null, ivpAtEntry: extra.ivp ?? null, mode: 'PAPER',
       maxLossDefined: round((this.wingSteps - this.shortSteps) * step * units - credit * units),
     };
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'ai-agents', symbol: inst, key: `${inst}|CONDOR` });
+      if (!g.allow) { this._gateRefused = { inst, kind: 'CONDOR', at: Date.now(), reasons: g.reasons }; return null; }
+      pos.gateId = g.id;
+    }
     this._openCondor.set(inst, pos);
     this._sellsToday[inst] = (this._sellsToday[inst] || 0) + 1;
     this._saveOpen();
@@ -926,6 +938,7 @@ class AgentsEngine {
       qty: pos.qty, lot: pos.lot, openedAt: pos.openedAt, exitAt: new Date().toISOString(),
       ivpAtEntry: pos.ivpAtEntry, reason, gross: round(gross), charges: round(charges), pnl, mode: 'PAPER',
       calcVersion, lotSource, pnlLegacy };
+    if (this.paperGate) this.paperGate.exit({ engine: 'ai-agents', id: pos.gateId || null, pnl, reason });
     this._openCondor.delete(inst);
     this._closedToday.push(rec);
     this._allTrades.push(rec);

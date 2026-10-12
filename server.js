@@ -15147,6 +15147,7 @@ try {
   const _emaReg = require('./instrument-registry');
   require('./ema-scanner')(app, {
     scannerOnly: true,   // owner 2026-09-26: scanner only, no paper book — the decision is the owner's
+    paperGate: require('./paper-gate.js').default(),   // T130 (A17): if the paper book is ever switched on, its entries pass the shared paper risk gate
     dir: require('./data-paths.js').dataPath('ema-scanner', 'EMA_SCANNER_DIR'),
     universe: () => { const l = _emaSrc.foSymbols(); return l.length ? l : _soStore.symbols(); },
     quoteBatch: (live && typeof live.quoteBatch === 'function') ? ((seg, ids) => live.quoteBatch(seg, ids)) : null,
@@ -15336,7 +15337,38 @@ catch (e) { console.error('[outlook] mount failed:', e.message); }
 /* <<< outlook mount <<< */
 /* >>> highlow + paper-books mounts (T43 docs/222 §8, T44 docs/242) — INFO_ONLY / read-only, no order code >>> */
 try { require('./highlow.mount.js').mount(app); console.log('[highlow] mounted — /api/highlow/zones'); } catch (e) { console.error('[highlow] mount failed:', e.message); }
-try { require('./paper-books.mount.js').mount(app); console.log('[paper-books] mounted — /api/paper/books'); } catch (e) { console.error('[paper-books] mount failed:', e.message); }
+/* >>> T130 paper risk gate (owner A17 2026-10-13, docs/244-PAPER-RISK-LIMITS.md) >>>
+   EVERY paper engine's entry passes ONE gate (paper-gate.js → risk-module canEnter, scope 'paper'): max 3 open at
+   once, max 6 new entries per IST day, daily loss, 2 losses in a row, one position per underlying — shared by all
+   paper books. A refused entry is not opened and is counted per engine with its reason. Exits are never blocked.
+   PAPER ONLY: the execution / afternoon engines consult it only for a paper entry; their live branch is untouched.
+   Each engine also hands the gate its live open ids, so a slot the engine no longer holds is released. */
+let _paperGate = null;
+try {
+  _paperGate = require('./paper-gate.js').default();
+  const _gids = (it) => [...it].map((p) => p && p.gateId).filter(Boolean);
+  const _wire = (id, eng, openIds) => { if (!eng) return; eng.paperGate = _paperGate; _paperGate.register(id, openIds); };
+  _wire('strangle-engine', strangleEngine, () => _gids(strangleEngine._open.values()));
+  _wire('gamma-blast', gammaBlastEngine, () => _gids(gammaBlastEngine._open.values()));
+  _wire('gamma-blast-v2', gb2Engine, () => _gids(gb2Engine._open.values()));
+  _wire('gb2-stocks', gb2Stocks, () => _gids(gb2Stocks._open.values()));
+  _wire('buylow', buylowEngine, () => _gids(buylowEngine._open.values()));
+  _wire('trend-ride', trendRideEngine, () => _gids(trendRideEngine._open.values()));
+  _wire('bounce-book', bounceEngine, () => _gids(bounceEngine._open.values()));
+  _wire('ai-agents', agentsEngine, () => [..._gids(agentsEngine._open.values()), ..._gids(agentsEngine._openCondor.values())]);
+  _wire('signal-paper', signalPaperEngine, () => _gids(signalPaperEngine.positions));
+  popSeller.setPaperGate(_paperGate); _paperGate.register('pop-seller', () => popSeller.openGateIds());
+  for (const [id, eng] of [['execution-engine SENSEX', engine], ['execution-engine NIFTY', niftyEngine], ['afternoon-engine SENSEX', afternoonEngine], ['afternoon-engine NIFTY', niftyAfternoonEngine]]) {
+    _wire(id, eng, () => { const p = eng.getOpenPosition(); return p && p.gateId ? [p.gateId] : []; });
+  }
+  app.get('/api/paper/gate', (req, res) => {
+    try { res.json(_paperGate.status()); }
+    catch (e) { console.error('[paper-gate] /api/paper/gate failed:', e.message); res.status(500).json({ ok: false, error: String(e.message).slice(0, 300) }); }
+  });
+  console.log(`[paper-gate] ENFORCED=${_paperGate.enforce} on ${_paperGate.status().registeredEngines.length} paper engines — /api/paper/gate`);
+} catch (e) { console.error('[paper-gate] wiring FAILED — paper engines run without the shared limits:', e.message); }
+/* <<< T130 paper risk gate <<< */
+try { require('./paper-books.mount.js').mount(app, { gate: _paperGate }); console.log('[paper-books] mounted — /api/paper/books (pre-limits + post-limits)'); } catch (e) { console.error('[paper-books] mount failed:', e.message); }
 /* <<< highlow + paper-books mounts <<< */
 /* >>> tick-archive mount (T85 docs/243) — raw Dhan ticks to data/ticks/<day>, read-only status route, no order code >>> */
 try { require('./tick-archive').mount(app); console.log('[tick-archive] mounted — /api/ticks/status'); } catch (e) { console.warn('[tick-archive] mount failed:', e.message); }

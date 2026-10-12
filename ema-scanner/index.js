@@ -137,7 +137,8 @@ module.exports = function mountEmaScanner(app, deps = {}) {
   const isoLocal = (ms) => new Date(ms + cfg._derived.tzOffsetMs).toISOString().slice(0, 19) + tzSuffix;
   /* the stable, write-once event id (docs/199 D2): SYMBOL_<TF>M_<cross close ISO IST>_<BULL|BEAR> */
   const idOf = (c) => c.id || `${c.symbol}_${c.tf}M_${isoLocal(c.barEnd)}_${c.cross === 'UP' ? 'BULL' : 'BEAR'}`;
-  const book = new PaperBook({ cfg, file: dir ? path.join(dir, 'paper-book.json') : null, now, charges, safeWrite: sw, istDay: dayOf });
+  const book = new PaperBook({ cfg, file: dir ? path.join(dir, 'paper-book.json') : null, now, charges, safeWrite: sw, istDay: dayOf, paperGate: deps.paperGate || null });
+  if (deps.paperGate && typeof deps.paperGate.register === 'function') deps.paperGate.register('ema-scanner-paper', () => book.day(dayOf(now())).open.map((p) => p.gateId));
   const st = {
     day: null, engine: new S.SignalEngine(cfg),
     sym: new Map(),          // symbol → { kind, builder, warm, warmError, daily, lastExactAt, lastCard }

@@ -596,6 +596,15 @@ class AfternoonEngine {
       console.warn(`[${this.instrumentName}] LIVE ENTRY BLOCKED — ${_perm.reason}. Recording as paper.`);
     }
 
+    /* T130 (A17): the shared PAPER risk gate (paper-gate.js, docs/244), injected by server.js only. A live entry
+       (both keys + a security id) never reaches it — it stays on placeGuarded below, unchanged. */
+    let _gateId = null;
+    if (this.paperGate && !(!this.paperMode && _perm.allowed && securityId)) {
+      const g = this.paperGate.tryEnter({ engine: `afternoon-engine ${this.instrumentName}`, symbol: this.instrumentName, key: `${this.instrumentName}|${signal}|${strike}${type}` });
+      if (!g.allow) { console.log(`[${this.instrumentName}-AFT] SKIP — paper risk gate: ${g.reasons.join('; ')}`); return; }
+      _gateId = g.id;
+    }
+
     if (!this.paperMode && _perm.allowed && securityId) {
       try {
         /* Phase 2.3 — through the chokepoint. An ENTRY adds risk, so it is
@@ -664,6 +673,7 @@ class AfternoonEngine {
       scoreBreakdown: this._lastScore?.breakdown || null
     };
 
+    if (_gateId) pos.gateId = _gateId;
     this.setOpenPosition(pos);
     this._tradesToday++;
     this._enteredToday = true;
@@ -888,6 +898,7 @@ class AfternoonEngine {
     };
 
     this.pushClosedPosition(closed);
+    if (this.paperGate && (pos.gateId || pos.paperMode !== false)) this.paperGate.exit({ engine: `afternoon-engine ${this.instrumentName}`, id: pos.gateId || null, pnl: parseFloat(pnlAbs), reason });
     this.setOpenPosition(null);
     this._entryTime = null;
     this._lastExitAt = Date.now();   // start re-entry cooldown clock

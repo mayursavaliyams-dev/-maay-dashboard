@@ -26,8 +26,9 @@ const r2 = (v) => (isNum(v) ? Math.round(v * 100) / 100 : null);
 const KEEP_DAYS = 90;
 
 class PaperBook {
-  constructor({ cfg, file = null, now = () => Date.now(), charges = null, safeWrite = null, istDay }) {
+  constructor({ cfg, file = null, now = () => Date.now(), charges = null, safeWrite = null, istDay, paperGate = null }) {
     this.cfg = cfg;
+    this.paperGate = paperGate;   // T130 (A17): shared paper risk gate (paper-gate.js, docs/244); null → old behaviour
     this.file = file;
     this.now = now;
     this.charges = charges;
@@ -77,6 +78,13 @@ class PaperBook {
     if (minNow > this.cfg._derived.lastSignalMin) return reject('after the last-signal time');
     if (d.open.length >= P.maxOpen) return reject(`${P.maxOpen} positions already open`);
     if (P.onePerSymbol && d.open.some((p) => p.symbol === card.symbol)) return reject(`${card.symbol} already has an open position`);
+    /* T130 (A17): the shared account limits, after this book's own rules */
+    let gateId = null;
+    if (this.paperGate) {
+      const g = this.paperGate.tryEnter({ engine: 'ema-scanner-paper', symbol: card.symbol, key: `${card.symbol}|${card.tf}|${card.leg}|${card.barT}`, at: atMs });
+      if (!g.allow) return reject(`risk gate: ${g.reasons.join('; ')}`);
+      gateId = g.id;
+    }
     const s = pick.sizing;
     const pos = {
       id: `ema-${++this._seq}`, symbol: card.symbol, kind: card.kind, tf: card.tf, cross: card.cross, leg: card.leg,
@@ -88,6 +96,7 @@ class PaperBook {
       lastBid: pick.bid, lastLtp: pick.ltp, markAt: atMs,
       status: 'OPEN',
     };
+    if (gateId) pos.gateId = gateId;
     d.open.push(pos);
     this._save();
     return { ok: true, position: pos };
@@ -143,6 +152,7 @@ class PaperBook {
       const risk = (p.entry - p.sl) * p.qty;
       Object.assign(rec, { status: 'CLOSED', gross, charges: ch, net: ch === null ? null : r2(gross - ch), r: risk > 0 ? r2(gross / risk) : null });
     }
+    if (this.paperGate) this.paperGate.exit({ engine: 'ema-scanner-paper', id: p.gateId || null, pnl: rec.net, reason, at: atMs });
     d.open.splice(d.open.indexOf(p), 1);
     d.closed.push(rec);
     return rec;
