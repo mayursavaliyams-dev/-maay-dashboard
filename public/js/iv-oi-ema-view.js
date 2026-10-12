@@ -84,7 +84,7 @@
     ['Vol x', function (r) { return r.volX; }, function (r) { return f(r.volX, 1); }, ''],
     ['VWAP', function (r) { return r.vwap.side; }, function (r) { return r.vwap.side ? '<span class="' + (r.vwap.side === 'above' ? 'up' : 'dn') + '" title="VWAP ' + f(r.vwap.value) + '">' + r.vwap.side + '</span>' : '—'; }, ''],
     ['NIFTY', function (r) { return r.nifty.effect; }, function (r) { return r.nifty.side ? esc(r.nifty.side) + (ok(r.nifty.effect) ? ' <span class="' + cls(r.nifty.effect) + '">' + sg(r.nifty.effect, 0) + '</span>' : '') : '—'; }, ''],
-    ['Sector', function (r) { return r.sector.index; }, function (r) { return r.sector.index ? esc(r.sector.index) + ' ' + esc(r.sector.side || '—') : '<span class="mut" title="' + esc(r.sector.why || '') + '">—</span>'; }, ''],
+    ['Sector', function (r) { return r.sector.index || mapSector(r.symbol); }, sectorCell, ''],
     ['RS %', function (r) { return r.rsPct; }, function (r) { return '<span class="' + cls(r.rsPct) + '">' + sg(r.rsPct) + '</span>'; }, ''],
     ['Opt Flow', function (r) { return r.optFlow.ok; }, function (r) { return r.optFlow.ok === null ? '<span class="mut" title="' + esc(r.optFlow.why || '') + '">—</span>' : '<span title="' + esc(r.optFlow.why || '') + '">' + (r.optFlow.ok ? '✓' : '✗') + '</span>'; }, ''],
     ['Room %', function (r) { return r.roomPct; }, function (r) { return f(r.roomPct); }, ''],
@@ -108,6 +108,20 @@
      row (key not sent at all — not null) renders "—" with MISSING_TIP; null keeps the column's own "—" + reason.
      Gap check 2026-10-12 10:4x vs the live /api/iv-oi-ema/table: all 38 fields present (0 missing). */
   var MISSING_TIP = 'not provided by the server yet';
+  /* T123 Sector fallback (docs/233 "T123 Sector from NSE"): /data/sector-map.json is the NSE "Industry" column of the
+     NSE Indices constituent lists (Nifty Total Market + Nifty 500), copied exactly as published, with source + asOf.
+     The backend value ALWAYS wins; the map is used only when r.sector.index is null, shown with an "NSE" tag; a symbol
+     in neither shows "—" with the backend's reason. The page invents no sector name. */
+  var SECTOR_MAP = null;
+  function mapSector(sym) { return SECTOR_MAP && SECTOR_MAP.map && Object.prototype.hasOwnProperty.call(SECTOR_MAP.map, sym) ? SECTOR_MAP.map[sym] : null; }
+  function sectorCell(r) {
+    var s = r.sector || {};
+    if (s.index) return esc(s.index) + ' ' + esc(s.side || '—');
+    var m = mapSector(r.symbol);
+    if (m) return '<span class="t123-sec" title="' + esc('Industry from NSE Indices list, as of ' + (SECTOR_MAP.asOf || '—') + ' — backend sent none') + '">' + esc(m) + ' <span class="chip info">NSE</span></span>';
+    return '<span class="mut" title="' + esc(s.why || '') + '">—</span>';
+  }
+  function setSectorMap(d) { SECTOR_MAP = d && d.map && typeof d.map === 'object' ? d : null; }
   var PATH = {
     'Time': 'time', 'Symbol': 'symbol', 'Side': 'side', 'Score x/10 ±': 'score.shown', 'Raw /15': 'score.raw',
     'EMA Cross': 'ema.cross', 'Cross Time': 'ema.crossTime', 'Cross Price': 'ema.crossPrice', 'Bars Since': 'ema.barsSince', '% Since Cross': 'ema.sinceCrossPct',
@@ -141,6 +155,11 @@
     var kn = d && d.ok !== false && (d.keys || []).find(function (x) { return x.key === 'stats.min_samples_for_pct'; });
     if (kn && ok(kn.value) && kn.value > 0) MIN_N = Number(kn.value);
   }).catch(function (e) { agCatch('iv-oi-ema.stale-cfg', e); });
+  /* T123: the static NSE Industry map (public/data/sector-map.json); without it the Sector column is backend-only */
+  getJson('/data/sector-map.json').then(function (d) {
+    setSectorMap(d);
+    if (SECTOR_MAP && TABLE && TAB === 'stocks') render();
+  }).catch(function (e) { agCatch('iv-oi-ema.sector-map', e); });
   /* T103: a measured rate is shown only with n ≥ MIN_N; otherwise "—" with the n in the tooltip */
   function enoughN(n) { return ok(n) && n >= MIN_N; }
   function nDash(n, why) { return '<span class="mut" title="' + esc((why ? why + ' · ' : '') + 'not enough data (n=' + (ok(n) ? n : '—') + ' < ' + MIN_N + ')') + '">—</span>'; }
@@ -570,5 +589,5 @@
   if (P.get('view') === 'stats') RV.view = 'stats';
   var tab = P.get('tab'); if (tab) { var tb = document.querySelector('#tabs button[data-t="' + tab + '"]'); if (tb) tb.click(); }
   loadTable(false).then(function () { if (P.get('symbol')) openChart(P.get('symbol'), Number(P.get('tf')) || 5, P.get('at') ? Number(P.get('at')) : null); });
-  window.ivOiEma = { openChart: openChart, closeChart: closeChart, legacyOpen: legacyOpen, columns: COLS.map(function (c) { return c[0]; }), defaultHidden: DEFAULT_HIDDEN, missingTip: MISSING_TIP };
+  window.ivOiEma = { openChart: openChart, closeChart: closeChart, legacyOpen: legacyOpen, columns: COLS.map(function (c) { return c[0]; }), defaultHidden: DEFAULT_HIDDEN, missingTip: MISSING_TIP, sectorCell: sectorCell, setSectorMap: setSectorMap };
 })();

@@ -2281,3 +2281,48 @@ test/ui-ema-latency.test.js (new), test/ui-qa.test.js, this section.
 
 **Rollback.** Copy `backups/t121-latency_2026-10-12/*` back (*.html → public/, ui-qa.test.js → test/,
 233-UI-FOLLOWUPS.md → docs/) and delete public/js/ema-latency.js + test/ui-ema-latency.test.js. Static files, no restart.
+
+## T123 Sector from NSE
+
+**Problem.** The /iv-oi-ema.html main table's Sector column was filled for 55 of 213 F&O stocks: the backend
+(`/api/iv-oi-ema/table`) sends `sector.index = null` when the scanner has no sector index for the stock
+(e.g. "no sector index in the scanner for Fast Moving Consumer Goods").
+
+**Source (official only).** NSE Indices Ltd (an NSE subsidiary) index constituent lists, which carry an `Industry` column:
+- https://www.niftyindices.com/IndexConstituent/ind_niftytotalmarket_list.csv (750 stocks)
+- https://www.niftyindices.com/IndexConstituent/ind_nifty500list.csv (500 stocks; no conflicts with the first)
+
+Two public GETs, browser User-Agent, no login/keys. HTTP Last-Modified of both: Mon, 12 Oct 2026 12:00 GMT → `asOf 2026-10-12`.
+Raw files kept as untrusted data in `bt-data/nse-sector/2026-10-12/` (with response headers); parsed by a scratchpad
+node script (own CSV parser, nothing executed from the folder). The repo's `market-data/india_stock_master.csv`
+`nse_industry` column (derived, 2026-08-11) was not used: the raw official file is fresher and auditable.
+
+**Output.** `public/data/sector-map.json` = `{ source[], publisher, asOf, asOfBasis, fetchedAt, field: "Industry", rawCache,
+universe, covered, map: { SYMBOL: Industry }, missing: [] }`. Universe = the 213 stock rows of the live table at fetch time.
+Coverage: **213 / 213**, missing = none. Values are copied exactly as published (e.g. "Fast Moving Consumer Goods",
+"Capital Goods", "Financial Services"); nothing is invented or guessed.
+
+**UI rule (public/js/iv-oi-ema-view.js `sectorCell`).**
+1. backend `sector.index` present → shown as before (`INDEX side`) — **backend always wins**;
+2. backend null and the symbol is in the map → `Industry` + a small `NSE` chip, tooltip
+   "Industry from NSE Indices list, as of <asOf> — backend sent none";
+3. neither → "—" with the backend's `why` as tooltip.
+Sorting uses the same value. The map is fetched once (`/data/sector-map.json`); a failure goes to `agCatch('iv-oi-ema.sector-map')`
+and the column falls back to backend-only. Note the two kinds of value differ: backend = sector INDEX + side (market data),
+map = NSE Industry label (static classification) — the tag keeps them apart.
+
+**Measured (headless Edge, live :3000, 19:31 IST).** 1366 px: Sector filled 55 → 213 of 213 rows (158 with NSE tag),
+0 console errors, no horizontal scroll. 390 px (rendered cards so far): 17/62 → 89/89. Column is still in the default-hidden
+set of the Columns picker (unchanged).
+
+**Hand-off.** MAILBOX → S1: the map may be loaded server-side so the API sends the industry itself.
+Refresh: re-download the two CSVs into a new dated `bt-data/nse-sector/<date>/` and rebuild the map (on index rebalance).
+
+**Tests.** test/ui-sector.test.js (17): map has source/publisher/asOf/field; every value equals the raw CSV Industry for that
+symbol; backend wins; null map → "—"; NSE tag only on map values; escaping; agCatch wiring. All test/ui-*.test.js,
+test/iv-oi-ema.test.js and test/perf-budget.test.js pass.
+
+**Files.** public/data/sector-map.json (new), public/js/iv-oi-ema-view.js, test/ui-sector.test.js (new), this section.
+
+**Rollback.** Copy `backups/t123-sector_2026-10-12/iv-oi-ema-view.js` → public/js/ and delete public/data/sector-map.json
++ test/ui-sector.test.js. Static files, no restart.
