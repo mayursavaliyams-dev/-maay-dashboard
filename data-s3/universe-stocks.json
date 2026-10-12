@@ -1,0 +1,2269 @@
+{
+ "builtAt": "2026-10-12T20:52:37.190Z",
+ "rule": "top 50 by median daily cash turnover in Y-1 among F&O stocks on the last session of Y-1",
+ "years": {
+  "2017": {
+   "basis": "2016: 246 sessions, F&O on 20161230 = 175 stocks",
+   "list": [
+    "AXISBANK",
+    "SBIN",
+    "ICICIBANK",
+    "TATAMOTORS",
+    "INFY",
+    "HDFC",
+    "RELIANCE",
+    "MARUTI",
+    "YESBANK",
+    "TCS",
+    "ITC",
+    "LT",
+    "SUNPHARMA",
+    "TATASTEEL",
+    "VEDL",
+    "LUPIN",
+    "HDFCBANK",
+    "RELINFRA",
+    "BHARATFIN",
+    "BPCL",
+    "HINDALCO",
+    "HCLTECH",
+    "AUROPHARMA",
+    "RELCAPITAL",
+    "INDUSINDBK",
+    "JETAIRWAYS",
+    "BANKBARODA",
+    "DLF",
+    "M&M",
+    "HINDPETRO",
+    "HEROMOTOCO",
+    "PNB",
+    "COALINDIA",
+    "HINDUNILVR",
+    "ONGC",
+    "ADANIPORTS",
+    "KOTAKBANK",
+    "HDIL",
+    "LICHSGFIN",
+    "ASIANPAINT",
+    "DRREDDY",
+    "BHARTIARTL",
+    "IBULHSGFIN",
+    "JSWSTEEL",
+    "ULTRACEMCO",
+    "EICHERMOT",
+    "WOCKPHARMA",
+    "ASHOKLEY",
+    "CANBK",
+    "TECHM"
+   ],
+   "medTurnoverCr": [
+    396,
+    391,
+    374,
+    328,
+    323,
+    323,
+    310,
+    297,
+    283,
+    226,
+    219,
+    212,
+    209,
+    205,
+    185,
+    143,
+    143,
+    136,
+    134,
+    126,
+    125,
+    124,
+    124,
+    118,
+    116,
+    115,
+    112,
+    110,
+    110,
+    106,
+    103,
+    102,
+    99,
+    98,
+    97,
+    97,
+    95,
+    94,
+    93,
+    93,
+    93,
+    93,
+    90,
+    88,
+    88,
+    86,
+    85,
+    85,
+    81,
+    79
+   ]
+  },
+  "2018": {
+   "basis": "2017: 248 sessions, F&O on 20171229 = 211 stocks",
+   "list": [
+    "RELIANCE",
+    "ICICIBANK",
+    "SBIN",
+    "HDFC",
+    "AXISBANK",
+    "INFY",
+    "YESBANK",
+    "MARUTI",
+    "VEDL",
+    "ITC",
+    "TATAMOTORS",
+    "TATASTEEL",
+    "TCS",
+    "LT",
+    "HINDALCO",
+    "SUNPHARMA",
+    "RELCAPITAL",
+    "HDFCBANK",
+    "BHARATFIN",
+    "IBULHSGFIN",
+    "DLF",
+    "IOC",
+    "BPCL",
+    "INDUSINDBK",
+    "KOTAKBANK",
+    "HINDPETRO",
+    "BANKBARODA",
+    "AUROPHARMA",
+    "BHARTIARTL",
+    "LUPIN",
+    "PNB",
+    "GAIL",
+    "ADANIPORTS",
+    "M&M",
+    "BAJFINANCE",
+    "ONGC",
+    "HEROMOTOCO",
+    "HINDUNILVR",
+    "JPASSOCIAT",
+    "DHFL",
+    "JINDALSTEL",
+    "HCLTECH",
+    "CEATLTD",
+    "GRASIM",
+    "JETAIRWAYS",
+    "LICHSGFIN",
+    "EICHERMOT",
+    "IDEA",
+    "RECLTD",
+    "POWERGRID"
+   ],
+   "medTurnoverCr": [
+    491,
+    384,
+    375,
+    367,
+    336,
+    334,
+    294,
+    290,
+    263,
+    258,
+    257,
+    240,
+    224,
+    211,
+    209,
+    200,
+    197,
+    184,
+    166,
+    161,
+    158,
+    155,
+    152,
+    146,
+    144,
+    144,
+    144,
+    142,
+    134,
+    133,
+    129,
+    127,
+    124,
+    124,
+    122,
+    115,
+    111,
+    111,
+    108,
+    107,
+    104,
+    103,
+    101,
+    99,
+    98,
+    97,
+    95,
+    95,
+    94,
+    92
+   ]
+  },
+  "2019": {
+   "basis": "2018: 246 sessions, F&O on 20181231 = 200 stocks",
+   "list": [
+    "RELIANCE",
+    "ICICIBANK",
+    "SBIN",
+    "HDFC",
+    "INFY",
+    "TCS",
+    "MARUTI",
+    "YESBANK",
+    "TATASTEEL",
+    "AXISBANK",
+    "HDFCBANK",
+    "VEDL",
+    "TATAMOTORS",
+    "BAJFINANCE",
+    "SUNPHARMA",
+    "ITC",
+    "DHFL",
+    "LT",
+    "KOTAKBANK",
+    "TITAN",
+    "HINDALCO",
+    "IBULHSGFIN",
+    "PNB",
+    "ASHOKLEY",
+    "INDUSINDBK",
+    "BHARTIARTL",
+    "BANKBARODA",
+    "TECHM",
+    "JINDALSTEL",
+    "JETAIRWAYS",
+    "JUBLFOOD",
+    "M&M",
+    "HINDUNILVR",
+    "RELCAPITAL",
+    "BPCL",
+    "HCLTECH",
+    "PCJEWELLER",
+    "CANBK",
+    "LUPIN",
+    "AUROPHARMA",
+    "DRREDDY",
+    "HINDPETRO",
+    "JSWSTEEL",
+    "IOC",
+    "RCOM",
+    "GAIL",
+    "EICHERMOT",
+    "SRTRANSFIN",
+    "MINDTREE",
+    "DLF"
+   ],
+   "medTurnoverCr": [
+    715,
+    567,
+    545,
+    490,
+    482,
+    464,
+    461,
+    452,
+    430,
+    423,
+    395,
+    296,
+    286,
+    283,
+    281,
+    275,
+    262,
+    260,
+    238,
+    215,
+    207,
+    207,
+    206,
+    205,
+    204,
+    201,
+    195,
+    194,
+    194,
+    192,
+    191,
+    187,
+    181,
+    179,
+    174,
+    173,
+    171,
+    165,
+    164,
+    155,
+    154,
+    151,
+    146,
+    145,
+    134,
+    134,
+    133,
+    124,
+    123,
+    118
+   ]
+  },
+  "2020": {
+   "basis": "2019: 244 sessions, F&O on 20191231 = 144 stocks",
+   "list": [
+    "YESBANK",
+    "RELIANCE",
+    "IBULHSGFIN",
+    "SBIN",
+    "ICICIBANK",
+    "HDFCBANK",
+    "HDFC",
+    "AXISBANK",
+    "MARUTI",
+    "TCS",
+    "INFY",
+    "INDUSINDBK",
+    "BAJFINANCE",
+    "TATASTEEL",
+    "TATAMOTORS",
+    "LT",
+    "KOTAKBANK",
+    "ZEEL",
+    "ITC",
+    "EICHERMOT",
+    "HINDUNILVR",
+    "BHARTIARTL",
+    "SUNPHARMA",
+    "BANKBARODA",
+    "BPCL",
+    "TITAN",
+    "JINDALSTEL",
+    "HEROMOTOCO",
+    "M&M",
+    "TECHM",
+    "ASHOKLEY",
+    "RBLBANK",
+    "JSWSTEEL",
+    "ASIANPAINT",
+    "INDIGO",
+    "PNB",
+    "ULTRACEMCO",
+    "HCLTECH",
+    "VEDL",
+    "BAJAJFINSV",
+    "DLF",
+    "PEL",
+    "DRREDDY",
+    "UPL",
+    "IOC",
+    "CANBK",
+    "JUBLFOOD",
+    "AUROPHARMA",
+    "JUSTDIAL",
+    "HINDPETRO"
+   ],
+   "medTurnoverCr": [
+    1135,
+    1078,
+    861,
+    724,
+    703,
+    675,
+    623,
+    610,
+    582,
+    548,
+    527,
+    487,
+    443,
+    436,
+    425,
+    370,
+    338,
+    334,
+    288,
+    249,
+    238,
+    234,
+    230,
+    227,
+    205,
+    204,
+    190,
+    190,
+    186,
+    185,
+    180,
+    175,
+    175,
+    173,
+    173,
+    171,
+    170,
+    168,
+    167,
+    167,
+    165,
+    162,
+    155,
+    152,
+    145,
+    142,
+    141,
+    139,
+    136,
+    134
+   ]
+  },
+  "2021": {
+   "basis": "2020: 250 sessions, F&O on 20201231 = 137 stocks",
+   "list": [
+    "RELIANCE",
+    "BAJFINANCE",
+    "HDFCBANK",
+    "ICICIBANK",
+    "AXISBANK",
+    "SBIN",
+    "INDUSINDBK",
+    "HDFC",
+    "INFY",
+    "BHARTIARTL",
+    "TCS",
+    "MARUTI",
+    "TATAMOTORS",
+    "KOTAKBANK",
+    "TATASTEEL",
+    "HINDUNILVR",
+    "LT",
+    "ITC",
+    "SUNPHARMA",
+    "DRREDDY",
+    "BAJAJFINSV",
+    "CIPLA",
+    "IBULHSGFIN",
+    "ASIANPAINT",
+    "ZEEL",
+    "RBLBANK",
+    "BANDHANBNK",
+    "HCLTECH",
+    "HEROMOTOCO",
+    "EICHERMOT",
+    "TITAN",
+    "BPCL",
+    "SRTRANSFIN",
+    "TECHM",
+    "M&M",
+    "AUROPHARMA",
+    "JINDALSTEL",
+    "VEDL",
+    "LUPIN",
+    "DIVISLAB",
+    "INDIGO",
+    "HINDALCO",
+    "ESCORTS",
+    "ULTRACEMCO",
+    "NESTLEIND",
+    "JSWSTEEL",
+    "IDEA",
+    "UPL",
+    "BRITANNIA",
+    "PEL"
+   ],
+   "medTurnoverCr": [
+    2623,
+    1760,
+    1414,
+    1289,
+    1190,
+    1164,
+    1066,
+    928,
+    789,
+    783,
+    758,
+    739,
+    710,
+    649,
+    542,
+    506,
+    454,
+    443,
+    435,
+    417,
+    412,
+    400,
+    397,
+    394,
+    386,
+    365,
+    361,
+    348,
+    347,
+    337,
+    319,
+    285,
+    282,
+    281,
+    276,
+    270,
+    256,
+    253,
+    245,
+    240,
+    224,
+    222,
+    222,
+    220,
+    213,
+    211,
+    211,
+    208,
+    205,
+    204
+   ]
+  },
+  "2022": {
+   "basis": "2021: 247 sessions, F&O on 20211231 = 197 stocks",
+   "list": [
+    "RELIANCE",
+    "TATAMOTORS",
+    "TATASTEEL",
+    "SBIN",
+    "BAJFINANCE",
+    "HDFCBANK",
+    "ICICIBANK",
+    "INFY",
+    "TCS",
+    "HDFC",
+    "IDFC",
+    "AXISBANK",
+    "BHARTIARTL",
+    "KOTAKBANK",
+    "ADANIPORTS",
+    "IEX",
+    "SAIL",
+    "ADANIENT",
+    "MARUTI",
+    "INDUSINDBK",
+    "HCLTECH",
+    "ITC",
+    "HINDALCO",
+    "BAJAJFINSV",
+    "TATAPOWER",
+    "IRCTC",
+    "TATACOMM",
+    "HINDUNILVR",
+    "WIPRO",
+    "JSWSTEEL",
+    "TECHM",
+    "LT",
+    "IBULHSGFIN",
+    "ASIANPAINT",
+    "VEDL",
+    "PNB",
+    "JINDALSTEL",
+    "BANKBARODA",
+    "ZEEL",
+    "SUNPHARMA",
+    "M&M",
+    "DRREDDY",
+    "DLF",
+    "CANBK",
+    "BHEL",
+    "ULTRACEMCO",
+    "UPL",
+    "APOLLOHOSP",
+    "NAUKRI",
+    "BPCL"
+   ],
+   "medTurnoverCr": [
+    1513,
+    1328,
+    1313,
+    1159,
+    1022,
+    1022,
+    996,
+    875,
+    804,
+    795,
+    766,
+    753,
+    675,
+    567,
+    551,
+    529,
+    516,
+    497,
+    495,
+    482,
+    473,
+    468,
+    459,
+    422,
+    421,
+    413,
+    409,
+    389,
+    384,
+    382,
+    375,
+    368,
+    360,
+    360,
+    343,
+    340,
+    329,
+    325,
+    323,
+    321,
+    300,
+    296,
+    287,
+    273,
+    257,
+    255,
+    255,
+    254,
+    252,
+    248
+   ]
+  },
+  "2023": {
+   "basis": "2022: 248 sessions, F&O on 20221230 = 191 stocks",
+   "list": [
+    "RELIANCE",
+    "ICICIBANK",
+    "HDFCBANK",
+    "INFY",
+    "HDFC",
+    "TATASTEEL",
+    "BAJFINANCE",
+    "SBIN",
+    "TCS",
+    "AXISBANK",
+    "TATAMOTORS",
+    "MARUTI",
+    "KOTAKBANK",
+    "HINDALCO",
+    "BHARTIARTL",
+    "ADANIPORTS",
+    "BAJAJFINSV",
+    "TATAPOWER",
+    "ITC",
+    "ADANIENT",
+    "HINDUNILVR",
+    "VEDL",
+    "BANKBARODA",
+    "LT",
+    "ASIANPAINT",
+    "TECHM",
+    "INDUSINDBK",
+    "M&M",
+    "WIPRO",
+    "HCLTECH",
+    "TITAN",
+    "ONGC",
+    "APOLLOHOSP",
+    "ULTRACEMCO",
+    "LTIM",
+    "SUNPHARMA",
+    "SAIL",
+    "CANBK",
+    "ZEEL",
+    "JSWSTEEL",
+    "AMBUJACEM",
+    "JINDALSTEL",
+    "BANDHANBNK",
+    "POWERGRID",
+    "NTPC",
+    "EICHERMOT",
+    "COALINDIA",
+    "RBLBANK",
+    "JUBLFOOD",
+    "DLF"
+   ],
+   "medTurnoverCr": [
+    1452,
+    958,
+    950,
+    933,
+    731,
+    718,
+    705,
+    697,
+    695,
+    672,
+    669,
+    483,
+    450,
+    431,
+    425,
+    406,
+    400,
+    388,
+    388,
+    379,
+    360,
+    339,
+    334,
+    332,
+    320,
+    318,
+    318,
+    312,
+    312,
+    311,
+    280,
+    259,
+    242,
+    235,
+    232,
+    231,
+    227,
+    226,
+    223,
+    217,
+    215,
+    215,
+    207,
+    205,
+    193,
+    193,
+    193,
+    190,
+    180,
+    179
+   ]
+  },
+  "2024": {
+   "basis": "2023: 245 sessions, F&O on 20231229 = 183 stocks",
+   "list": [
+    "HDFCBANK",
+    "ICICIBANK",
+    "RELIANCE",
+    "AXISBANK",
+    "SBIN",
+    "INFY",
+    "ADANIENT",
+    "KOTAKBANK",
+    "BAJFINANCE",
+    "TCS",
+    "TATAMOTORS",
+    "LT",
+    "MARUTI",
+    "ITC",
+    "TATASTEEL",
+    "BHARTIARTL",
+    "ADANIPORTS",
+    "INDUSINDBK",
+    "HINDUNILVR",
+    "BANKBARODA",
+    "HAL",
+    "M&M",
+    "PNB",
+    "ASIANPAINT",
+    "HCLTECH",
+    "HINDALCO",
+    "TECHM",
+    "ULTRACEMCO",
+    "TITAN",
+    "PFC",
+    "CANBK",
+    "IDFCFIRSTB",
+    "POWERGRID",
+    "NTPC",
+    "SUNPHARMA",
+    "BAJAJFINSV",
+    "BHEL",
+    "VEDL",
+    "RECLTD",
+    "TATAPOWER",
+    "APOLLOHOSP",
+    "HDFCLIFE",
+    "BANDHANBNK",
+    "PERSISTENT",
+    "EICHERMOT",
+    "ZEEL",
+    "AMBUJACEM",
+    "COALINDIA",
+    "RBLBANK",
+    "DRREDDY"
+   ],
+   "medTurnoverCr": [
+    2353,
+    1398,
+    1367,
+    833,
+    829,
+    796,
+    749,
+    636,
+    586,
+    576,
+    546,
+    436,
+    405,
+    391,
+    382,
+    370,
+    368,
+    361,
+    352,
+    341,
+    305,
+    305,
+    289,
+    259,
+    259,
+    243,
+    232,
+    228,
+    226,
+    226,
+    223,
+    215,
+    212,
+    208,
+    207,
+    204,
+    201,
+    194,
+    192,
+    180,
+    179,
+    177,
+    176,
+    176,
+    174,
+    174,
+    173,
+    173,
+    171,
+    171
+   ]
+  },
+  "2025": {
+   "basis": "2024: 246 sessions, F&O on 20241231 = 223 stocks",
+   "list": [
+    "HDFCBANK",
+    "RELIANCE",
+    "ICICIBANK",
+    "SBIN",
+    "ZOMATO",
+    "INFY",
+    "TATAMOTORS",
+    "AXISBANK",
+    "BSE",
+    "TCS",
+    "KOTAKBANK",
+    "BHARTIARTL",
+    "LT",
+    "PAYTM",
+    "BAJFINANCE",
+    "M&M",
+    "HAL",
+    "TATASTEEL",
+    "CDSL",
+    "IDEA",
+    "BEL",
+    "MARUTI",
+    "ITC",
+    "NTPC",
+    "RECLTD",
+    "PFC",
+    "TATAPOWER",
+    "BHEL",
+    "INDUSINDBK",
+    "VEDL",
+    "ADANIENT",
+    "POWERGRID",
+    "DIXON",
+    "HCLTECH",
+    "ADANIGREEN",
+    "ONGC",
+    "HINDUNILVR",
+    "ANGELONE",
+    "PNB",
+    "COALINDIA",
+    "BPCL",
+    "HINDALCO",
+    "ADANIPORTS",
+    "BANKBARODA",
+    "INDUSTOWER",
+    "SAIL",
+    "TRENT",
+    "BAJAJ-AUTO",
+    "TITAN",
+    "JIOFIN"
+   ],
+   "medTurnoverCr": [
+    2679,
+    1593,
+    1513,
+    1178,
+    1123,
+    1020,
+    1002,
+    988,
+    896,
+    839,
+    771,
+    755,
+    755,
+    707,
+    705,
+    690,
+    671,
+    609,
+    594,
+    580,
+    564,
+    563,
+    559,
+    524,
+    519,
+    518,
+    512,
+    488,
+    485,
+    475,
+    464,
+    454,
+    450,
+    447,
+    446,
+    440,
+    424,
+    422,
+    417,
+    408,
+    400,
+    387,
+    386,
+    373,
+    371,
+    364,
+    364,
+    361,
+    360,
+    360
+   ]
+  },
+  "2026": {
+   "basis": "2025: 248 sessions, F&O on 20251231 = 208 stocks",
+   "list": [
+    "HDFCBANK",
+    "RELIANCE",
+    "BSE",
+    "ICICIBANK",
+    "INFY",
+    "BHARTIARTL",
+    "TCS",
+    "ETERNAL",
+    "SBIN",
+    "M&M",
+    "BAJFINANCE",
+    "AXISBANK",
+    "KOTAKBANK",
+    "LT",
+    "HAL",
+    "BEL",
+    "ITC",
+    "TRENT",
+    "DIXON",
+    "MARUTI",
+    "INDIGO",
+    "PAYTM",
+    "CDSL",
+    "IDEA",
+    "HCLTECH",
+    "JIOFIN",
+    "TATASTEEL",
+    "VEDL",
+    "SHRIRAMFIN",
+    "TMPV",
+    "INDUSINDBK",
+    "SUNPHARMA",
+    "MAZDOCK",
+    "HINDUNILVR",
+    "MCX",
+    "HINDALCO",
+    "WAAREEENER",
+    "NTPC",
+    "POWERGRID",
+    "COFORGE",
+    "BAJAJ-AUTO",
+    "KAYNES",
+    "VBL",
+    "SUZLON",
+    "SWIGGY",
+    "ULTRACEMCO",
+    "HEROMOTOCO",
+    "ADANIPORTS",
+    "CANBK",
+    "TITAN"
+   ],
+   "medTurnoverCr": [
+    1732,
+    1404,
+    1288,
+    1259,
+    1148,
+    976,
+    837,
+    776,
+    770,
+    760,
+    702,
+    673,
+    669,
+    569,
+    561,
+    540,
+    510,
+    481,
+    459,
+    447,
+    445,
+    416,
+    413,
+    413,
+    392,
+    375,
+    367,
+    366,
+    362,
+    362,
+    355,
+    346,
+    344,
+    341,
+    341,
+    331,
+    323,
+    311,
+    309,
+    301,
+    298,
+    293,
+    286,
+    285,
+    280,
+    274,
+    262,
+    259,
+    256,
+    254
+   ]
+  }
+ },
+ "symbols": {
+  "AXISBANK": {
+   "dhanSymbol": "AXISBANK",
+   "securityId": "5900",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "SBIN": {
+   "dhanSymbol": "SBIN",
+   "securityId": "3045",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "ICICIBANK": {
+   "dhanSymbol": "ICICIBANK",
+   "securityId": "4963",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "TATAMOTORS": {
+   "dhanSymbol": "TMPV",
+   "securityId": "3456",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "INFY": {
+   "dhanSymbol": "INFY",
+   "securityId": "1594",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "RELIANCE": {
+   "dhanSymbol": "RELIANCE",
+   "securityId": "2885",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "MARUTI": {
+   "dhanSymbol": "MARUTI",
+   "securityId": "10999",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "YESBANK": {
+   "dhanSymbol": "YESBANK",
+   "securityId": "11915",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020
+   ]
+  },
+  "TCS": {
+   "dhanSymbol": "TCS",
+   "securityId": "11536",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "ITC": {
+   "dhanSymbol": "ITC",
+   "securityId": "1660",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "LT": {
+   "dhanSymbol": "LT",
+   "securityId": "11483",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "SUNPHARMA": {
+   "dhanSymbol": "SUNPHARMA",
+   "securityId": "3351",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2026
+   ]
+  },
+  "TATASTEEL": {
+   "dhanSymbol": "TATASTEEL",
+   "securityId": "3499",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "VEDL": {
+   "dhanSymbol": "VEDL",
+   "securityId": "3063",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "LUPIN": {
+   "dhanSymbol": "LUPIN",
+   "securityId": "10440",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2021
+   ]
+  },
+  "HDFCBANK": {
+   "dhanSymbol": "HDFCBANK",
+   "securityId": "1333",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "BPCL": {
+   "dhanSymbol": "BPCL",
+   "securityId": "526",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2025
+   ]
+  },
+  "HINDALCO": {
+   "dhanSymbol": "HINDALCO",
+   "securityId": "1363",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "HCLTECH": {
+   "dhanSymbol": "HCLTECH",
+   "securityId": "7229",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "AUROPHARMA": {
+   "dhanSymbol": "AUROPHARMA",
+   "securityId": "275",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+   ]
+  },
+  "INDUSINDBK": {
+   "dhanSymbol": "INDUSINDBK",
+   "securityId": "5258",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "BANKBARODA": {
+   "dhanSymbol": "BANKBARODA",
+   "securityId": "4668",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "DLF": {
+   "dhanSymbol": "DLF",
+   "securityId": "14732",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2023
+   ]
+  },
+  "M&M": {
+   "dhanSymbol": "M&M",
+   "securityId": "2031",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "HINDPETRO": {
+   "dhanSymbol": "HINDPETRO",
+   "securityId": "1406",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020
+   ]
+  },
+  "HEROMOTOCO": {
+   "dhanSymbol": "HEROMOTOCO",
+   "securityId": "1348",
+   "years": [
+    2017,
+    2018,
+    2020,
+    2021,
+    2026
+   ]
+  },
+  "PNB": {
+   "dhanSymbol": "PNB",
+   "securityId": "10666",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2022,
+    2024,
+    2025
+   ]
+  },
+  "COALINDIA": {
+   "dhanSymbol": "COALINDIA",
+   "securityId": "20374",
+   "years": [
+    2017,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "HINDUNILVR": {
+   "dhanSymbol": "HINDUNILVR",
+   "securityId": "1394",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "ONGC": {
+   "dhanSymbol": "ONGC",
+   "securityId": "2475",
+   "years": [
+    2017,
+    2018,
+    2023,
+    2025
+   ]
+  },
+  "ADANIPORTS": {
+   "dhanSymbol": "ADANIPORTS",
+   "securityId": "15083",
+   "years": [
+    2017,
+    2018,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "KOTAKBANK": {
+   "dhanSymbol": "KOTAKBANK",
+   "securityId": "1922",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "LICHSGFIN": {
+   "dhanSymbol": "LICHSGFIN",
+   "securityId": "1997",
+   "years": [
+    2017,
+    2018
+   ]
+  },
+  "ASIANPAINT": {
+   "dhanSymbol": "ASIANPAINT",
+   "securityId": "236",
+   "years": [
+    2017,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  "DRREDDY": {
+   "dhanSymbol": "DRREDDY",
+   "securityId": "881",
+   "years": [
+    2017,
+    2019,
+    2020,
+    2021,
+    2022,
+    2024
+   ]
+  },
+  "BHARTIARTL": {
+   "dhanSymbol": "BHARTIARTL",
+   "securityId": "10604",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "IBULHSGFIN": {
+   "dhanSymbol": "SAMMAANCAP",
+   "securityId": "30125",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022
+   ]
+  },
+  "JSWSTEEL": {
+   "dhanSymbol": "JSWSTEEL",
+   "securityId": "11723",
+   "years": [
+    2017,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ]
+  },
+  "ULTRACEMCO": {
+   "dhanSymbol": "ULTRACEMCO",
+   "securityId": "11532",
+   "years": [
+    2017,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2026
+   ]
+  },
+  "EICHERMOT": {
+   "dhanSymbol": "EICHERMOT",
+   "securityId": "910",
+   "years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2023,
+    2024
+   ]
+  },
+  "WOCKPHARMA": {
+   "dhanSymbol": "WOCKPHARMA",
+   "securityId": "7506",
+   "years": [
+    2017
+   ]
+  },
+  "ASHOKLEY": {
+   "dhanSymbol": "ASHOKLEY",
+   "securityId": "212",
+   "years": [
+    2017,
+    2019,
+    2020
+   ]
+  },
+  "CANBK": {
+   "dhanSymbol": "CANBK",
+   "securityId": "10794",
+   "years": [
+    2017,
+    2019,
+    2020,
+    2022,
+    2023,
+    2024,
+    2026
+   ]
+  },
+  "TECHM": {
+   "dhanSymbol": "TECHM",
+   "securityId": "13538",
+   "years": [
+    2017,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  "IOC": {
+   "dhanSymbol": "IOC",
+   "securityId": "1624",
+   "years": [
+    2018,
+    2019,
+    2020
+   ]
+  },
+  "GAIL": {
+   "dhanSymbol": "GAIL",
+   "securityId": "4717",
+   "years": [
+    2018,
+    2019
+   ]
+  },
+  "BAJFINANCE": {
+   "dhanSymbol": "BAJFINANCE",
+   "securityId": "317",
+   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "JINDALSTEL": {
+   "dhanSymbol": "JINDALSTEL",
+   "securityId": "6733",
+   "years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+   ]
+  },
+  "CEATLTD": {
+   "dhanSymbol": "CEATLTD",
+   "securityId": "15254",
+   "years": [
+    2018
+   ]
+  },
+  "GRASIM": {
+   "dhanSymbol": "GRASIM",
+   "securityId": "1232",
+   "years": [
+    2018
+   ]
+  },
+  "IDEA": {
+   "dhanSymbol": "IDEA",
+   "securityId": "14366",
+   "years": [
+    2018,
+    2021,
+    2025,
+    2026
+   ]
+  },
+  "RECLTD": {
+   "dhanSymbol": "RECLTD",
+   "securityId": "15355",
+   "years": [
+    2018,
+    2024,
+    2025
+   ]
+  },
+  "POWERGRID": {
+   "dhanSymbol": "POWERGRID",
+   "securityId": "14977",
+   "years": [
+    2018,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "TITAN": {
+   "dhanSymbol": "TITAN",
+   "securityId": "3506",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "JUBLFOOD": {
+   "dhanSymbol": "JUBLFOOD",
+   "securityId": "18096",
+   "years": [
+    2019,
+    2020,
+    2023
+   ]
+  },
+  "PCJEWELLER": {
+   "dhanSymbol": "PCJEWELLER",
+   "securityId": "29124",
+   "years": [
+    2019
+   ]
+  },
+  "SRTRANSFIN": {
+   "dhanSymbol": "SHRIRAMFIN",
+   "securityId": "4306",
+   "years": [
+    2019,
+    2021
+   ]
+  },
+  "ZEEL": {
+   "dhanSymbol": "ZEEL",
+   "securityId": "3812",
+   "years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  "RBLBANK": {
+   "dhanSymbol": "RBLBANK",
+   "securityId": "18391",
+   "years": [
+    2020,
+    2021,
+    2023,
+    2024
+   ]
+  },
+  "INDIGO": {
+   "dhanSymbol": "INDIGO",
+   "securityId": "11195",
+   "years": [
+    2020,
+    2021,
+    2026
+   ]
+  },
+  "BAJAJFINSV": {
+   "dhanSymbol": "BAJAJFINSV",
+   "securityId": "16675",
+   "years": [
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  "UPL": {
+   "dhanSymbol": "UPL",
+   "securityId": "11287",
+   "years": [
+    2020,
+    2021,
+    2022
+   ]
+  },
+  "JUSTDIAL": {
+   "dhanSymbol": "JUSTDIAL",
+   "securityId": "29962",
+   "years": [
+    2020
+   ]
+  },
+  "CIPLA": {
+   "dhanSymbol": "CIPLA",
+   "securityId": "694",
+   "years": [
+    2021
+   ]
+  },
+  "BANDHANBNK": {
+   "dhanSymbol": "BANDHANBNK",
+   "securityId": "2263",
+   "years": [
+    2021,
+    2023,
+    2024
+   ]
+  },
+  "DIVISLAB": {
+   "dhanSymbol": "DIVISLAB",
+   "securityId": "10940",
+   "years": [
+    2021
+   ]
+  },
+  "ESCORTS": {
+   "dhanSymbol": "ESCORTS",
+   "securityId": "958",
+   "years": [
+    2021
+   ]
+  },
+  "NESTLEIND": {
+   "dhanSymbol": "NESTLEIND",
+   "securityId": "17963",
+   "years": [
+    2021
+   ]
+  },
+  "BRITANNIA": {
+   "dhanSymbol": "BRITANNIA",
+   "securityId": "547",
+   "years": [
+    2021
+   ]
+  },
+  "IEX": {
+   "dhanSymbol": "IEX",
+   "securityId": "220",
+   "years": [
+    2022
+   ]
+  },
+  "SAIL": {
+   "dhanSymbol": "SAIL",
+   "securityId": "2963",
+   "years": [
+    2022,
+    2023,
+    2025
+   ]
+  },
+  "ADANIENT": {
+   "dhanSymbol": "ADANIENT",
+   "securityId": "25",
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "TATAPOWER": {
+   "dhanSymbol": "TATAPOWER",
+   "securityId": "3426",
+   "years": [
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "IRCTC": {
+   "dhanSymbol": "IRCTC",
+   "securityId": "13611",
+   "years": [
+    2022
+   ]
+  },
+  "TATACOMM": {
+   "dhanSymbol": "TATACOMM",
+   "securityId": "3721",
+   "years": [
+    2022
+   ]
+  },
+  "WIPRO": {
+   "dhanSymbol": "WIPRO",
+   "securityId": "3787",
+   "years": [
+    2022,
+    2023
+   ]
+  },
+  "BHEL": {
+   "dhanSymbol": "BHEL",
+   "securityId": "438",
+   "years": [
+    2022,
+    2024,
+    2025
+   ]
+  },
+  "APOLLOHOSP": {
+   "dhanSymbol": "APOLLOHOSP",
+   "securityId": "157",
+   "years": [
+    2022,
+    2023,
+    2024
+   ]
+  },
+  "NAUKRI": {
+   "dhanSymbol": "NAUKRI",
+   "securityId": "13751",
+   "years": [
+    2022
+   ]
+  },
+  "LTIM": {
+   "dhanSymbol": "LTM",
+   "securityId": "17818",
+   "years": [
+    2023
+   ]
+  },
+  "AMBUJACEM": {
+   "dhanSymbol": "AMBUJACEM",
+   "securityId": "1270",
+   "years": [
+    2023,
+    2024
+   ]
+  },
+  "NTPC": {
+   "dhanSymbol": "NTPC",
+   "securityId": "11630",
+   "years": [
+    2023,
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "HAL": {
+   "dhanSymbol": "HAL",
+   "securityId": "2303",
+   "years": [
+    2024,
+    2025,
+    2026
+   ]
+  },
+  "PFC": {
+   "dhanSymbol": "PFC",
+   "securityId": "14299",
+   "years": [
+    2024,
+    2025
+   ]
+  },
+  "IDFCFIRSTB": {
+   "dhanSymbol": "IDFCFIRSTB",
+   "securityId": "11184",
+   "years": [
+    2024
+   ]
+  },
+  "HDFCLIFE": {
+   "dhanSymbol": "HDFCLIFE",
+   "securityId": "467",
+   "years": [
+    2024
+   ]
+  },
+  "PERSISTENT": {
+   "dhanSymbol": "PERSISTENT",
+   "securityId": "18365",
+   "years": [
+    2024
+   ]
+  },
+  "ZOMATO": {
+   "dhanSymbol": "ETERNAL",
+   "securityId": "5097",
+   "years": [
+    2025
+   ]
+  },
+  "BSE": {
+   "dhanSymbol": "BSE",
+   "securityId": "19585",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "PAYTM": {
+   "dhanSymbol": "PAYTM",
+   "securityId": "6705",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "CDSL": {
+   "dhanSymbol": "CDSL",
+   "securityId": "21174",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "BEL": {
+   "dhanSymbol": "BEL",
+   "securityId": "383",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "DIXON": {
+   "dhanSymbol": "DIXON",
+   "securityId": "21690",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "ADANIGREEN": {
+   "dhanSymbol": "ADANIGREEN",
+   "securityId": "3563",
+   "years": [
+    2025
+   ]
+  },
+  "ANGELONE": {
+   "dhanSymbol": "ANGELONE",
+   "securityId": "324",
+   "years": [
+    2025
+   ]
+  },
+  "INDUSTOWER": {
+   "dhanSymbol": "INDUSTOWER",
+   "securityId": "29135",
+   "years": [
+    2025
+   ]
+  },
+  "TRENT": {
+   "dhanSymbol": "TRENT",
+   "securityId": "1964",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "BAJAJ-AUTO": {
+   "dhanSymbol": "BAJAJ-AUTO",
+   "securityId": "16669",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "JIOFIN": {
+   "dhanSymbol": "JIOFIN",
+   "securityId": "18143",
+   "years": [
+    2025,
+    2026
+   ]
+  },
+  "ETERNAL": {
+   "dhanSymbol": "ETERNAL",
+   "securityId": "5097",
+   "years": [
+    2026
+   ]
+  },
+  "SHRIRAMFIN": {
+   "dhanSymbol": "SHRIRAMFIN",
+   "securityId": "4306",
+   "years": [
+    2026
+   ]
+  },
+  "TMPV": {
+   "dhanSymbol": "TMPV",
+   "securityId": "3456",
+   "years": [
+    2026
+   ]
+  },
+  "MAZDOCK": {
+   "dhanSymbol": "MAZDOCK",
+   "securityId": "509",
+   "years": [
+    2026
+   ]
+  },
+  "MCX": {
+   "dhanSymbol": "MCX",
+   "securityId": "31181",
+   "years": [
+    2026
+   ]
+  },
+  "WAAREEENER": {
+   "dhanSymbol": "WAAREEENER",
+   "securityId": "25907",
+   "years": [
+    2026
+   ]
+  },
+  "COFORGE": {
+   "dhanSymbol": "COFORGE",
+   "securityId": "11543",
+   "years": [
+    2026
+   ]
+  },
+  "KAYNES": {
+   "dhanSymbol": "KAYNES",
+   "securityId": "12092",
+   "years": [
+    2026
+   ]
+  },
+  "VBL": {
+   "dhanSymbol": "VBL",
+   "securityId": "18921",
+   "years": [
+    2026
+   ]
+  },
+  "SUZLON": {
+   "dhanSymbol": "SUZLON",
+   "securityId": "12018",
+   "years": [
+    2026
+   ]
+  },
+  "SWIGGY": {
+   "dhanSymbol": "SWIGGY",
+   "securityId": "27066",
+   "years": [
+    2026
+   ]
+  }
+ },
+ "noId": {
+  "HDFC": [
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023
+  ],
+  "RELINFRA": [
+   2017
+  ],
+  "BHARATFIN": [
+   2017,
+   2018
+  ],
+  "RELCAPITAL": [
+   2017,
+   2018,
+   2019
+  ],
+  "JETAIRWAYS": [
+   2017,
+   2018,
+   2019
+  ],
+  "HDIL": [
+   2017
+  ],
+  "JPASSOCIAT": [
+   2018
+  ],
+  "DHFL": [
+   2018,
+   2019
+  ],
+  "RCOM": [
+   2019
+  ],
+  "MINDTREE": [
+   2019
+  ],
+  "PEL": [
+   2020,
+   2021
+  ],
+  "IDFC": [
+   2022
+  ]
+ },
+ "counts": {
+  "symbols": 110,
+  "noId": 12,
+  "symbolYears": 475
+ }
+}

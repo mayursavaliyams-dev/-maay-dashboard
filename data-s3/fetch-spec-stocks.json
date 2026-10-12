@@ -1,0 +1,1254 @@
+{
+ "AXISBANK": {
+  "dhanSymbol": "AXISBANK",
+  "securityId": "5900",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "SBIN": {
+  "dhanSymbol": "SBIN",
+  "securityId": "3045",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "ICICIBANK": {
+  "dhanSymbol": "ICICIBANK",
+  "securityId": "4963",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "TATAMOTORS": {
+  "dhanSymbol": "TMPV",
+  "securityId": "3456",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "INFY": {
+  "dhanSymbol": "INFY",
+  "securityId": "1594",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "RELIANCE": {
+  "dhanSymbol": "RELIANCE",
+  "securityId": "2885",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "MARUTI": {
+  "dhanSymbol": "MARUTI",
+  "securityId": "10999",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "YESBANK": {
+  "dhanSymbol": "YESBANK",
+  "securityId": "11915",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2020-12-31"
+   ]
+  ]
+ },
+ "TCS": {
+  "dhanSymbol": "TCS",
+  "securityId": "11536",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "ITC": {
+  "dhanSymbol": "ITC",
+  "securityId": "1660",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "LT": {
+  "dhanSymbol": "LT",
+  "securityId": "11483",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "SUNPHARMA": {
+  "dhanSymbol": "SUNPHARMA",
+  "securityId": "3351",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2024-12-31"
+   ],
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "TATASTEEL": {
+  "dhanSymbol": "TATASTEEL",
+  "securityId": "3499",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "VEDL": {
+  "dhanSymbol": "VEDL",
+  "securityId": "3063",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "LUPIN": {
+  "dhanSymbol": "LUPIN",
+  "securityId": "10440",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2019-12-31"
+   ],
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "HDFCBANK": {
+  "dhanSymbol": "HDFCBANK",
+  "securityId": "1333",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "BPCL": {
+  "dhanSymbol": "BPCL",
+  "securityId": "526",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2022-12-31"
+   ],
+   [
+    "2024-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "HINDALCO": {
+  "dhanSymbol": "HINDALCO",
+  "securityId": "1363",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2019-12-31"
+   ],
+   [
+    "2020-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "HCLTECH": {
+  "dhanSymbol": "HCLTECH",
+  "securityId": "7229",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "AUROPHARMA": {
+  "dhanSymbol": "AUROPHARMA",
+  "securityId": "275",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "INDUSINDBK": {
+  "dhanSymbol": "INDUSINDBK",
+  "securityId": "5258",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "BANKBARODA": {
+  "dhanSymbol": "BANKBARODA",
+  "securityId": "4668",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2020-12-31"
+   ],
+   [
+    "2021-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "DLF": {
+  "dhanSymbol": "DLF",
+  "securityId": "14732",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2020-12-31"
+   ],
+   [
+    "2021-12-15",
+    "2023-12-31"
+   ]
+  ]
+ },
+ "M&M": {
+  "dhanSymbol": "M&M",
+  "securityId": "2031",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "HINDPETRO": {
+  "dhanSymbol": "HINDPETRO",
+  "securityId": "1406",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2020-12-31"
+   ]
+  ]
+ },
+ "HEROMOTOCO": {
+  "dhanSymbol": "HEROMOTOCO",
+  "securityId": "1348",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2018-12-31"
+   ],
+   [
+    "2019-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "PNB": {
+  "dhanSymbol": "PNB",
+  "securityId": "10666",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2020-12-31"
+   ],
+   [
+    "2021-12-15",
+    "2022-12-31"
+   ],
+   [
+    "2023-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "COALINDIA": {
+  "dhanSymbol": "COALINDIA",
+  "securityId": "20374",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "HINDUNILVR": {
+  "dhanSymbol": "HINDUNILVR",
+  "securityId": "1394",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "ONGC": {
+  "dhanSymbol": "ONGC",
+  "securityId": "2475",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2018-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2023-12-31"
+   ],
+   [
+    "2024-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "ADANIPORTS": {
+  "dhanSymbol": "ADANIPORTS",
+  "securityId": "15083",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2018-12-31"
+   ],
+   [
+    "2021-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "KOTAKBANK": {
+  "dhanSymbol": "KOTAKBANK",
+  "securityId": "1922",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "LICHSGFIN": {
+  "dhanSymbol": "LICHSGFIN",
+  "securityId": "1997",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2018-12-31"
+   ]
+  ]
+ },
+ "ASIANPAINT": {
+  "dhanSymbol": "ASIANPAINT",
+  "securityId": "236",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2019-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "DRREDDY": {
+  "dhanSymbol": "DRREDDY",
+  "securityId": "881",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2018-12-15",
+    "2022-12-31"
+   ],
+   [
+    "2023-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "BHARTIARTL": {
+  "dhanSymbol": "BHARTIARTL",
+  "securityId": "10604",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "IBULHSGFIN": {
+  "dhanSymbol": "SAMMAANCAP",
+  "securityId": "30125",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2022-12-31"
+   ]
+  ]
+ },
+ "JSWSTEEL": {
+  "dhanSymbol": "JSWSTEEL",
+  "securityId": "11723",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2018-12-15",
+    "2023-12-31"
+   ]
+  ]
+ },
+ "ULTRACEMCO": {
+  "dhanSymbol": "ULTRACEMCO",
+  "securityId": "11532",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2019-12-15",
+    "2024-12-31"
+   ],
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "EICHERMOT": {
+  "dhanSymbol": "EICHERMOT",
+  "securityId": "910",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "WOCKPHARMA": {
+  "dhanSymbol": "WOCKPHARMA",
+  "securityId": "7506",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ]
+  ]
+ },
+ "ASHOKLEY": {
+  "dhanSymbol": "ASHOKLEY",
+  "securityId": "212",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2018-12-15",
+    "2020-12-31"
+   ]
+  ]
+ },
+ "CANBK": {
+  "dhanSymbol": "CANBK",
+  "securityId": "10794",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2018-12-15",
+    "2020-12-31"
+   ],
+   [
+    "2021-12-15",
+    "2024-12-31"
+   ],
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "TECHM": {
+  "dhanSymbol": "TECHM",
+  "securityId": "13538",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ],
+   [
+    "2018-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "IOC": {
+  "dhanSymbol": "IOC",
+  "securityId": "1624",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2020-12-31"
+   ]
+  ]
+ },
+ "GAIL": {
+  "dhanSymbol": "GAIL",
+  "securityId": "4717",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2019-12-31"
+   ]
+  ]
+ },
+ "BAJFINANCE": {
+  "dhanSymbol": "BAJFINANCE",
+  "securityId": "317",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "JINDALSTEL": {
+  "dhanSymbol": "JINDALSTEL",
+  "securityId": "6733",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2023-12-31"
+   ]
+  ]
+ },
+ "CEATLTD": {
+  "dhanSymbol": "CEATLTD",
+  "securityId": "15254",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2018-12-31"
+   ]
+  ]
+ },
+ "GRASIM": {
+  "dhanSymbol": "GRASIM",
+  "securityId": "1232",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2018-12-31"
+   ]
+  ]
+ },
+ "IDEA": {
+  "dhanSymbol": "IDEA",
+  "securityId": "14366",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2018-12-31"
+   ],
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "RECLTD": {
+  "dhanSymbol": "RECLTD",
+  "securityId": "15355",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2018-12-31"
+   ],
+   [
+    "2023-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "POWERGRID": {
+  "dhanSymbol": "POWERGRID",
+  "securityId": "14977",
+  "ranges": [
+   [
+    "2017-12-15",
+    "2018-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "TITAN": {
+  "dhanSymbol": "TITAN",
+  "securityId": "3506",
+  "ranges": [
+   [
+    "2018-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "JUBLFOOD": {
+  "dhanSymbol": "JUBLFOOD",
+  "securityId": "18096",
+  "ranges": [
+   [
+    "2018-12-15",
+    "2020-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2023-12-31"
+   ]
+  ]
+ },
+ "PCJEWELLER": {
+  "dhanSymbol": "PCJEWELLER",
+  "securityId": "29124",
+  "ranges": [
+   [
+    "2018-12-15",
+    "2019-12-31"
+   ]
+  ]
+ },
+ "SRTRANSFIN": {
+  "dhanSymbol": "SHRIRAMFIN",
+  "securityId": "4306",
+  "ranges": [
+   [
+    "2018-12-15",
+    "2019-12-31"
+   ],
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "ZEEL": {
+  "dhanSymbol": "ZEEL",
+  "securityId": "3812",
+  "ranges": [
+   [
+    "2019-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "RBLBANK": {
+  "dhanSymbol": "RBLBANK",
+  "securityId": "18391",
+  "ranges": [
+   [
+    "2019-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "INDIGO": {
+  "dhanSymbol": "INDIGO",
+  "securityId": "11195",
+  "ranges": [
+   [
+    "2019-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "BAJAJFINSV": {
+  "dhanSymbol": "BAJAJFINSV",
+  "securityId": "16675",
+  "ranges": [
+   [
+    "2019-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "UPL": {
+  "dhanSymbol": "UPL",
+  "securityId": "11287",
+  "ranges": [
+   [
+    "2019-12-15",
+    "2022-12-31"
+   ]
+  ]
+ },
+ "JUSTDIAL": {
+  "dhanSymbol": "JUSTDIAL",
+  "securityId": "29962",
+  "ranges": [
+   [
+    "2019-12-15",
+    "2020-12-31"
+   ]
+  ]
+ },
+ "CIPLA": {
+  "dhanSymbol": "CIPLA",
+  "securityId": "694",
+  "ranges": [
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "BANDHANBNK": {
+  "dhanSymbol": "BANDHANBNK",
+  "securityId": "2263",
+  "ranges": [
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2022-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "DIVISLAB": {
+  "dhanSymbol": "DIVISLAB",
+  "securityId": "10940",
+  "ranges": [
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "ESCORTS": {
+  "dhanSymbol": "ESCORTS",
+  "securityId": "958",
+  "ranges": [
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "NESTLEIND": {
+  "dhanSymbol": "NESTLEIND",
+  "securityId": "17963",
+  "ranges": [
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "BRITANNIA": {
+  "dhanSymbol": "BRITANNIA",
+  "securityId": "547",
+  "ranges": [
+   [
+    "2020-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "IEX": {
+  "dhanSymbol": "IEX",
+  "securityId": "220",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2022-12-31"
+   ]
+  ]
+ },
+ "SAIL": {
+  "dhanSymbol": "SAIL",
+  "securityId": "2963",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2023-12-31"
+   ],
+   [
+    "2024-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "ADANIENT": {
+  "dhanSymbol": "ADANIENT",
+  "securityId": "25",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "TATAPOWER": {
+  "dhanSymbol": "TATAPOWER",
+  "securityId": "3426",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "IRCTC": {
+  "dhanSymbol": "IRCTC",
+  "securityId": "13611",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2022-12-31"
+   ]
+  ]
+ },
+ "TATACOMM": {
+  "dhanSymbol": "TATACOMM",
+  "securityId": "3721",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2022-12-31"
+   ]
+  ]
+ },
+ "WIPRO": {
+  "dhanSymbol": "WIPRO",
+  "securityId": "3787",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2023-12-31"
+   ]
+  ]
+ },
+ "BHEL": {
+  "dhanSymbol": "BHEL",
+  "securityId": "438",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2022-12-31"
+   ],
+   [
+    "2023-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "APOLLOHOSP": {
+  "dhanSymbol": "APOLLOHOSP",
+  "securityId": "157",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "NAUKRI": {
+  "dhanSymbol": "NAUKRI",
+  "securityId": "13751",
+  "ranges": [
+   [
+    "2021-12-15",
+    "2022-12-31"
+   ]
+  ]
+ },
+ "LTIM": {
+  "dhanSymbol": "LTM",
+  "securityId": "17818",
+  "ranges": [
+   [
+    "2022-12-15",
+    "2023-12-31"
+   ]
+  ]
+ },
+ "AMBUJACEM": {
+  "dhanSymbol": "AMBUJACEM",
+  "securityId": "1270",
+  "ranges": [
+   [
+    "2022-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "NTPC": {
+  "dhanSymbol": "NTPC",
+  "securityId": "11630",
+  "ranges": [
+   [
+    "2022-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "HAL": {
+  "dhanSymbol": "HAL",
+  "securityId": "2303",
+  "ranges": [
+   [
+    "2023-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "PFC": {
+  "dhanSymbol": "PFC",
+  "securityId": "14299",
+  "ranges": [
+   [
+    "2023-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "IDFCFIRSTB": {
+  "dhanSymbol": "IDFCFIRSTB",
+  "securityId": "11184",
+  "ranges": [
+   [
+    "2023-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "HDFCLIFE": {
+  "dhanSymbol": "HDFCLIFE",
+  "securityId": "467",
+  "ranges": [
+   [
+    "2023-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "PERSISTENT": {
+  "dhanSymbol": "PERSISTENT",
+  "securityId": "18365",
+  "ranges": [
+   [
+    "2023-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "ZOMATO": {
+  "dhanSymbol": "ETERNAL",
+  "securityId": "5097",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "BSE": {
+  "dhanSymbol": "BSE",
+  "securityId": "19585",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "PAYTM": {
+  "dhanSymbol": "PAYTM",
+  "securityId": "6705",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "CDSL": {
+  "dhanSymbol": "CDSL",
+  "securityId": "21174",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "BEL": {
+  "dhanSymbol": "BEL",
+  "securityId": "383",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "DIXON": {
+  "dhanSymbol": "DIXON",
+  "securityId": "21690",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "ADANIGREEN": {
+  "dhanSymbol": "ADANIGREEN",
+  "securityId": "3563",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "ANGELONE": {
+  "dhanSymbol": "ANGELONE",
+  "securityId": "324",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "INDUSTOWER": {
+  "dhanSymbol": "INDUSTOWER",
+  "securityId": "29135",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "TRENT": {
+  "dhanSymbol": "TRENT",
+  "securityId": "1964",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "BAJAJ-AUTO": {
+  "dhanSymbol": "BAJAJ-AUTO",
+  "securityId": "16669",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "JIOFIN": {
+  "dhanSymbol": "JIOFIN",
+  "securityId": "18143",
+  "ranges": [
+   [
+    "2024-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "ETERNAL": {
+  "dhanSymbol": "ETERNAL",
+  "securityId": "5097",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "SHRIRAMFIN": {
+  "dhanSymbol": "SHRIRAMFIN",
+  "securityId": "4306",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "TMPV": {
+  "dhanSymbol": "TMPV",
+  "securityId": "3456",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "MAZDOCK": {
+  "dhanSymbol": "MAZDOCK",
+  "securityId": "509",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "MCX": {
+  "dhanSymbol": "MCX",
+  "securityId": "31181",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "WAAREEENER": {
+  "dhanSymbol": "WAAREEENER",
+  "securityId": "25907",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "COFORGE": {
+  "dhanSymbol": "COFORGE",
+  "securityId": "11543",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "KAYNES": {
+  "dhanSymbol": "KAYNES",
+  "securityId": "12092",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "VBL": {
+  "dhanSymbol": "VBL",
+  "securityId": "18921",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "SUZLON": {
+  "dhanSymbol": "SUZLON",
+  "securityId": "12018",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ },
+ "SWIGGY": {
+  "dhanSymbol": "SWIGGY",
+  "securityId": "27066",
+  "ranges": [
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ }
+}

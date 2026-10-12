@@ -1,0 +1,8 @@
+# S3: raw market data and run outputs stay local (GBs); code, specs and small evidence files are committed
+min1/
+ro1/
+cache/
+out/
+raw-fo/
+logs/
+probe-extra/
