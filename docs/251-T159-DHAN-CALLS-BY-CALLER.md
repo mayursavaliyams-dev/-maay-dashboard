@@ -29,9 +29,10 @@ Same minute: Dhan WebSocket feed live, coverage 97.6 % (data-panel feeds[0]); ws
   **every** symbol at **every** signal-timeframe boundary (plus a retry each minute while a bar is not final). It does not ask
   whether the WebSocket builder already holds that bar FINAL and covered — the T83 ema-cross path already trusts those bars.
   With WS coverage ~97 %, most of these reads re-fetch bars the bot already has.
-- **Quote pollers (Unknown — to check after 15:30):** ema-scanner pollQuotes, ema-cross quoteAll and option-orb quoteAll poll REST
-  LTP for their lists. Whether those instruments are already on the WS subscription (and so have a fresh LTP in memory) is not
-  verified yet.
+- **Quote pollers (split):** ema-cross quoteAll is **already WS-first (Verified, ema-cross.js:337-372)**: Upstox → Dhan WS →
+  5paisa, and REST only for ids no feed had a packet for, at most once a minute per id, batched ≤ 1,000 ids per call — so its
+  1,647 calls are that once-a-minute "untraded ids" refresh per segment. option-orb quoteAll and ema-scanner pollQuotes:
+  Unknown whether they read the WS feeds first — to check after 15:30.
 - **Regime daily closes (Verified by name only):** `_computeRegime → _dailyCloses → _chartFetchCandles` fetches daily candles
   ~500 times by noon; previous sessions' daily closes cannot change intraday.
 
@@ -40,11 +41,11 @@ Same minute: Dhan WebSocket feed live, coverage 97.6 % (data-panel feeds[0]); ws
 | # | Lever | Est. calls saved / day | Risk |
 |---|---|---|---|
 | L1 | Scanner: skip the REST read when the WS builder holds the closed bar FINAL + covered; REST only for UNCOVERED / not-final bars and the 15:35 reconcile | 8,000-10,000 | signal must not change → characterization first (replay a day: same decisions with and without the skip) |
-| L2 | Quotes: answer from WS LTP when the instrument is subscribed and its last tick is ≤ N s old; REST only otherwise | 8,000-10,000 (if most are on WS — Unknown) | stale LTP → fail-closed rule must stay (age stamped) |
-| L3 | Regime: cache past-session daily closes once per IST day (only today's bar live) | ~1,000 | none (daily history is immutable intraday) |
+| L2 | Quotes: scanner pollQuotes + option-orb read the WS feeds first like ema-cross (if they do not yet); ema-cross untraded-id refresh 1/min → 1/5 min | 3,000-8,000 (depends on the Unknown above) | stale LTP → fail-closed rule must stay (age stamped) |
+| L3 | Regime: cache past-session daily closes once per IST day (only today's bar live), skip holidays (market-calendar) | ~1,000 | none (daily history is immutable intraday); test/regime-daily-closes-t159 pins today's cost |
 | L4 | Cut nothing, raise the budget (A19 ક) | 0 | needs Dhan's real limit checked |
 
-L1 + L2 + L3 ≈ 17k-21k → ≈ 26k-30k / day (Estimated), under the 34k target with room for S3.
+L1 + L2 + L3 ≈ 12k-19k → ≈ 28k-35k / day (Estimated) — the 34k target is reached only if L1 delivers its upper half; L1 is the lever that matters.
 
 ## 5. Recommendation
 
