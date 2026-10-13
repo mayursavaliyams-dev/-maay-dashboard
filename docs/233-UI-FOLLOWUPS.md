@@ -2980,3 +2980,31 @@ High-Low switch on): 1366/390 foot reads "levels as of 2026-10-09 … missing: C
 page sideways 0, 0 non-GET, console only the favicon 404. Script + shots `reports/ui/2026-10-13/t146/`.
 
 **Rollback.** `git checkout <parent> -- public/js/autochart-pack.js public/js/ui-chart.js`; delete `test/ui-hl-levels.test.js` and the fixture. Static files, no restart.
+
+## §T147 (part A) — Alert scorecard: sampled / official bars, coverage per day, what was not measured (2026-10-13 08:3x)
+
+**Why.** S1 T132 is DONE: GET /api/alerts-engine/scorecard?bars=official is live on the running bot (bars:"official",
+officialCoverage index 537/1175 = 45.7 %, stock 1905/5988 = 31.8 %, unmeasuredReasons[]). The page only ever read the
+default (sampled) body. Part B (per-rule delivery latency p50/p90/over30s) waits for S1 T134 — no field exists yet.
+
+**What changed (public/alerts.html, Scorecard tab only).**
+- A "Bars: Sampled (live) | Official 1-min" switch (aria-pressed). Sampled = the plain route (backend default);
+  Official = GET ?bars=official. GET only.
+- Official view: total coverage index/stock "x of y (p%)" exactly as sent, plus one line per trading day; a trading day
+  without the official file shows red "no official file — <why as sent>". Contracts without official bars are said to be
+  left out (the backend does not fill them from sampled bars).
+- If Official was asked but the payload says another bars label (or none) → red line "the numbers above are NOT on
+  official bars". The BarsChip from the payload stays.
+- "Not measured: N alerts · K reasons" (headline.unmeasured + unmeasuredReasons[] as sent, top 8, then "+ more"),
+  escaped; unknown total → "—".
+- Footer: "Delivery latency per rule (p50 / p90 / over 30 s): — not measured by the server yet" (T134), never a number.
+- A reply for the previous choice that arrives after the user switched is dropped.
+
+**Checked.** test/ui-alert-scorecard.test.js 24 → 38 (fixture `test/fixtures/ui-scorecard-official-2026-10-13.json`,
+trimmed real body). All ui-* + perf-budget + testing-rule + repo-integrity pass. Headless (live bot, every non-GET
+aborted) 1366/390: sampled head first, Official → coverage 45.7 % / 31.8 %, 10-09 41.2 %/28.1 %, 10-12 50.2 %/35.5 %,
+"Not measured: 210 alerts · 10 reasons", latency "— not measured", sideways 0, 0 non-GET, console only the favicon 404.
+Script + shots `reports/ui/2026-10-13/t147/`.
+
+**Rollback.** `git checkout <parent> -- public/alerts.html test/ui-alert-scorecard.test.js`; delete the fixture.
+Static file, no restart. Backup `backups/t147-scorecard_2026-10-13/`.

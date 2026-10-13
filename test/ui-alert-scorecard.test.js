@@ -38,7 +38,7 @@ const els = {};
 const $ = (id) => (els[id] = els[id] || { innerHTML: '', textContent: '' });
 const SB = { BarsChip: require('../public/js/bars-chip.js'),  esc: ESC, $, Promise, Date, isNaN, Number, String, window: {}, fetch: null };
 vm.createContext(SB);
-vm.runInContext(page.slice(A, B) + '; this.__ = { scRows, scHead, scGate, scRate, scPf, loadScorecard, SC };', SB);
+vm.runInContext(page.slice(A, B) + '; this.__ = { scRows, scHead, scGate, scRate, scPf, loadScorecard, SC, scUrl, scBars, scUnmeasured };', SB);
 const T = SB.__;
 
 const fixture = {
@@ -86,6 +86,23 @@ const head = T.scHead(fixture);
 ok(/half spread &lt;b&gt;x&lt;\/b&gt;/.test(head) && /₹25000 per alert/.test(head) && /SL 30% · target 60%/.test(head) && /seeded coin, 2000 draws/.test(head) && /2026-10-09 \(1495 alerts\), 2026-10-10 \(no session\)/.test(head), 'head: cost model (escaped), capital, exits, random method and window from the backend');
 ok(/No alerts in the window \(not listed\):<\/b> news/.test(head) && !/data-rule="news"/.test(html), 'rules with 0 alerts are named in the note, not shown as zero rows');
 
+// T147: bars choice, official coverage per day, not-measured reasons (real trimmed body, 2026-10-13)
+const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-scorecard-official-2026-10-13.json'), 'utf8'));
+ok(/data-scbars="sampled" aria-pressed="true"/.test(page) && /data-scbars="official" aria-pressed="false"/.test(page) && /id="scBarsBar"/.test(page), 'T147: Bars switch Sampled (default, pressed) / Official 1-min on the Scorecard pane');
+ok(T.scUrl() === '/api/alerts-engine/scorecard', 'T147: default read is the plain route (backend default = sampled)');
+T.SC.bars = 'official'; const offUrl = T.scUrl(); T.SC.bars = 'sampled';
+ok(offUrl === '/api/alerts-engine/scorecard?bars=official', 'T147: Official → GET ?bars=official');
+const sb = T.scBars(FX, 'official');
+ok(/index 537 of 1175 \(45\.7%\)/.test(sb) && /stock 1905 of 5988 \(31\.8%\)/.test(sb) && /not filled from sampled bars/.test(sb) && /underlying: official/.test(sb), 'T147: official coverage index 537 of 1175 (45.7%) / stock 1905 of 5988 (31.8%) as sent, rest named as left out');
+ok(/2026-10-09: index 241 of 585 \(41\.2%\), stock 839 of 2982 \(28\.1%\)/.test(sb) && /2026-10-12: index/.test(sb) && !/2026-10-10:/.test(sb), 'T147: per trading day coverage; weekend days without a file are not listed as coverage');
+const noFile = T.scBars({ bars: 'official', officialCoverage: {}, days: [{ day: '2026-10-13', tradingDay: true, officialCoverage: { file: false, why: 'run <b>fetch</b>' } }] }, 'official');
+ok(/2026-10-13: <span class="err">no official file<\/span> — run &lt;b&gt;fetch&lt;\/b&gt;/.test(noFile) && /index — · stock —/.test(noFile), 'T147: a trading day with no official file → red "no official file" + the escaped why; missing totals → "—", never 0');
+ok(/data-scbars-mismatch="1"/.test(T.scBars({ bars: 'sampled' }, 'official')) && /server answered sampled/.test(T.scBars({ bars: 'sampled' }, 'official')) && /no bars label/.test(T.scBars({}, 'official')), 'T147: asked official but the payload says sampled / nothing → red mismatch line');
+ok(T.scBars({ bars: 'sampled' }, 'sampled') === '', 'T147: sampled view adds no coverage line (BarsChip still labels it)');
+const um = T.scUnmeasured(FX);
+ok(/Not measured: 210 alerts · 10 reasons/.test(um) && /<li>101 × no option candle after the signal before square-off<\/li>/.test(um) && (um.match(/<li>/g) || []).length === 8 && /\+ 2 more reasons/.test(um), 'T147: not-measured n (210) + reasons as sent, top 8 then "+ 2 more"');
+ok(/&lt;x&gt;/.test(T.scUnmeasured({ headline: { unmeasured: 1 }, unmeasuredReasons: [{ n: 1, why: '<x>' }] })) && T.scUnmeasured({ headline: {} }) === '' && /Not measured: — alerts/.test(T.scUnmeasured({ unmeasuredReasons: [{ n: 2, why: 'a' }] })), 'T147: reasons escaped; nothing sent → nothing drawn; unknown total → "—"');
+
 // 404 + error, fetch mocked
 function mock(status, body) { SB.fetch = () => Promise.resolve({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) }); }
 (async () => {
@@ -102,5 +119,16 @@ function mock(status, body) { SB.fetch = () => Promise.resolve({ status, ok: sta
   SB.window.agCatch = () => {}; SB.agCatch = (t) => seen.push(['catch', t]);
   T.SC.at = 0; await vm.runInContext('loadScorecard(true)', SB);
   ok(/not reachable: down/.test(els.scHead.innerHTML) && seen.some((s) => s[0] === 'catch' && s[1] === 'alerts.scorecard') && seen.every((s) => s[1] !== 'POST'), 'network failure → "Scorecard unavailable — not reachable", agCatch called, only GET');
+  // T147 in the loader
+  let urls = []; SB.fetch = (u, o) => { urls.push([u, o && o.method]); return Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve(FX) }); };
+  T.SC.bars = 'official'; T.SC.at = 0; await vm.runInContext('loadScorecard(true)', SB);
+  ok(urls.length === 1 && urls[0][0] === '/api/alerts-engine/scorecard?bars=official' && urls[0][1] == null, 'T147: Official reads GET ?bars=official (no method = GET)');
+  ok(/Official 1-min coverage/.test(els.scHead.innerHTML) && /Not measured: 210 alerts/.test(els.scHead.innerHTML) && /data-rule="/.test(els.sc.innerHTML), 'T147: head carries coverage + not-measured list, rows drawn');
+  ok(/Delivery latency per rule \(p50 \/ p90 \/ over 30 s\): <span class="dim">— not measured by the server yet<\/span>/.test(els.scFoot.innerHTML), 'T147: latency per rule says "— not measured" (S1 T134 not built), no invented number');
+  let release; SB.fetch = () => new Promise((res) => { release = () => res({ status: 200, ok: true, json: () => Promise.resolve({ ok: true, bars: 'sampled', byRule: [], headline: {} }) }); });
+  els.scHead.innerHTML = 'KEEP'; T.SC.bars = 'sampled'; T.SC.at = 0; const p = vm.runInContext('loadScorecard(true)', SB);
+  T.SC.bars = 'official'; release(); await p;
+  ok(els.scHead.innerHTML === 'KEEP', 'T147: a reply for the old choice (user switched while it was in flight) is dropped, not drawn under the new label');
+  T.SC.bars = 'sampled';
   console.log('\n' + pass + ' passed');
 })().catch((e) => { console.error(e); process.exit(1); });

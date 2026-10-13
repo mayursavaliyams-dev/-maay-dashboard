@@ -1,0 +1,321 @@
+{
+ "_note": "FIXTURE trimmed from live GET /api/alerts-engine/scorecard?bars=official 2026-10-13 08:4x IST (T147); byRule cut to 2, unmeasuredReasons cut to 10",
+ "ok": true,
+ "builtAt": "2026-10-12T20:15:04.223Z",
+ "bars": "official",
+ "spotSource": "official",
+ "officialCoverage": {
+  "index": {
+   "contracts": 1175,
+   "official": 537,
+   "pct": 45.7
+  },
+  "stock": {
+   "contracts": 5988,
+   "official": 1905,
+   "pct": 31.8
+  }
+ },
+ "days": [
+  {
+   "day": "2026-10-09",
+   "alerts": 1495,
+   "tradingDay": true,
+   "officialCoverage": {
+    "file": true,
+    "why": null,
+    "index": {
+     "contracts": 585,
+     "official": 241,
+     "pct": 41.2
+    },
+    "stock": {
+     "contracts": 2982,
+     "official": 839,
+     "pct": 28.1
+    }
+   }
+  },
+  {
+   "day": "2026-10-10",
+   "alerts": 12,
+   "tradingDay": false,
+   "officialCoverage": {
+    "file": false,
+    "why": "no official option file for 2026-10-10 (run tools/official-option-bars.js --fetch)",
+    "index": {
+     "contracts": 0,
+     "official": 0,
+     "pct": null
+    },
+    "stock": {
+     "contracts": 0,
+     "official": 0,
+     "pct": null
+    }
+   }
+  },
+  {
+   "day": "2026-10-11",
+   "alerts": 21,
+   "tradingDay": false,
+   "officialCoverage": {
+    "file": false,
+    "why": "no official option file for 2026-10-11 (run tools/official-option-bars.js --fetch)",
+    "index": {
+     "contracts": 0,
+     "official": 0,
+     "pct": null
+    },
+    "stock": {
+     "contracts": 0,
+     "official": 0,
+     "pct": null
+    }
+   }
+  },
+  {
+   "day": "2026-10-12",
+   "alerts": 2018,
+   "tradingDay": true,
+   "officialCoverage": {
+    "file": true,
+    "why": null,
+    "index": {
+     "contracts": 590,
+     "official": 296,
+     "pct": 50.2
+    },
+    "stock": {
+     "contracts": 3006,
+     "official": 1066,
+     "pct": 35.5
+    }
+   }
+  }
+ ],
+ "method": {
+  "capitalPerAlertRs": 25000,
+  "costs": "charges.js round trip (bt-phase4-sim chargesFor) + half the measured spread each side + 2 ticks each side",
+  "exits": {
+   "slPct": 30,
+   "targetPct": 60,
+   "partialPct": 40,
+   "partialQtyPct": 50,
+   "squareOffMin": 915,
+   "tfMin": 1
+  },
+  "trail": {
+   "ema": 21,
+   "stLen": 10,
+   "stMult": 3
+  },
+  "entry": "reference = the premium the alert carried (fields.premium) for the alerted contract, else the last stored price at the alert minute (≤ 3 min stale; index 1-min candle of the alert minute = ≤ 40 s look-ahead on the reference only, both sides alike); fill = reference + half spread + ticks (rounded up); path = candles AFTER the alert minute",
+  "random": "same minute, same underlying, same distance from spot, side by a seeded coin (seed 20261011), 2000 draws; B0 = median PF of the draws; beats random = PF > p95",
+  "minN": 30,
+  "notEnough": "n < 30 → \"Not enough data\"",
+  "premiumSources": {
+   "index": "Dhan official 1-min OHLC (bt-data/official-opt-1min, tools/official-option-bars.js); contract universe = data/opt-candles keys",
+   "stock": "Dhan official 1-min OHLC (same file); contract universe = blast-watch ladder keys",
+   "missing": "a contract with no official bars is UNMEASURED with the reason — never priced on sampled bars"
+  },
+  "underlying": "alerts with no side and no strike: % move signal close → last candle before square-off; heavyWriting signed by the writing reading; PF gross (no instrument)",
+  "caveats": [
+   "alerts on the same contract at several milestone levels are counted once each (overlapping)",
+   "one trading day (2026-10-09) holds every entry alert so far: all results are ONE session",
+   "2X / 5X / +40% are on 1-min highs (stock: LTP) to square-off, independent of the exits"
+  ],
+  "underlyingSources": {
+   "index": "bt-data/<index>-1min.json (Dhan official)",
+   "stock": "Dhan official 1-min (bt-data/od-forward-1min, stock-1min, phase4 spot1m; equity ends 15:14)"
+  }
+ },
+ "headline": {
+  "alerts": 3546,
+  "entryAlerts": 3225,
+  "measuredPremium": 2096,
+  "measuredUnderlying": 919,
+  "unmeasured": 210,
+  "zeroLot": 386,
+  "pct40": 11.8,
+  "pctSL": 15.9,
+  "pct2x": 2.6,
+  "pct5x": 0,
+  "medianMin2x": 108,
+  "trades": 1710,
+  "netRs": -2084657,
+  "pf": 0.54,
+  "random": {
+   "pairedPF": 0.77,
+   "b0": 0.43,
+   "p95": 0.48,
+   "pct": 100,
+   "beats": true,
+   "iter": 2000
+  },
+  "rulesJudged": 4,
+  "rulesBeatRandom": 1
+ },
+ "byRule": [
+  {
+   "key": "milestone",
+   "alerts": 1636,
+   "entryAlerts": 1636,
+   "measuredPremium": 1577,
+   "measuredUnderlying": 0,
+   "unmeasured": 59,
+   "zeroLot": 307,
+   "pct40": 14.1,
+   "pctSL": 14.2,
+   "pct2x": 3.1,
+   "pct5x": 0,
+   "medianMin2x": 108,
+   "medianMaxMult": 1.08,
+   "trades": 1270,
+   "netRs": -654473,
+   "pf": 0.77,
+   "paired": 753,
+   "random": {
+    "pairedPF": 1.15,
+    "b0": 0.57,
+    "p95": 0.65,
+    "pct": 100,
+    "beats": true,
+    "iter": 2000
+   },
+   "underlying": null,
+   "verdict": {
+    "basis": "premium PF after costs vs random side",
+    "n": 753,
+    "beatsRandom": true,
+    "pf": 1.15,
+    "b0": 0.57,
+    "p95": 0.65,
+    "pct": 100
+   },
+   "priority": "P1",
+   "family": "milestone"
+  },
+  {
+   "key": "heavyWriting",
+   "alerts": 878,
+   "entryAlerts": 878,
+   "measuredPremium": 0,
+   "measuredUnderlying": 808,
+   "unmeasured": 70,
+   "zeroLot": 0,
+   "pct40": null,
+   "pctSL": null,
+   "pct2x": null,
+   "pct5x": null,
+   "medianMin2x": null,
+   "medianMaxMult": null,
+   "trades": 0,
+   "netRs": null,
+   "pf": null,
+   "paired": 0,
+   "random": null,
+   "underlying": {
+    "n": 808,
+    "medianAbsMovePct": 0.32,
+    "medianUpPct": 0.24,
+    "medianDownPct": -0.37,
+    "signed": 808,
+    "pf": 1.01,
+    "random": {
+     "b0": 1,
+     "p95": 1.19,
+     "pct": 51.8,
+     "beats": false,
+     "iter": 2000
+    }
+   },
+   "verdict": {
+    "basis": "underlying signed move PF (gross, no instrument) vs random sign",
+    "n": 808,
+    "beatsRandom": false,
+    "pf": 1.01,
+    "b0": 1,
+    "p95": 1.19,
+    "pct": 51.8
+   },
+   "priority": "P2",
+   "family": "writing"
+  }
+ ],
+ "infoOnlyCandidates": [
+  {
+   "rule": "heavyWriting",
+   "priority": "P2",
+   "n": 808,
+   "pf": 1.01,
+   "b0": 1,
+   "p95": 1.19,
+   "pct": 51.8,
+   "basis": "underlying signed move PF (gross, no instrument) vs random sign"
+  },
+  {
+   "rule": "volBurst",
+   "priority": "P2",
+   "n": 168,
+   "pf": 0.26,
+   "b0": 0.23,
+   "p95": 0.3,
+   "pct": 80.9,
+   "basis": "premium PF after costs vs random side"
+  },
+  {
+   "rule": "lottery",
+   "priority": "P2",
+   "n": 51,
+   "pf": 0,
+   "b0": 0,
+   "p95": 0,
+   "pct": 50,
+   "basis": "premium PF after costs vs random side"
+  }
+ ],
+ "unmeasuredReasons": [
+  {
+   "why": "no option candle after the signal before square-off",
+   "n": 101
+  },
+  {
+   "why": "no underlying price in the 4 minutes up to the alert",
+   "n": 61
+  },
+  {
+   "why": "no underlying candle after the alert before square-off",
+   "n": 25
+  },
+  {
+   "why": "no underlying price at the alert to find ATM",
+   "n": 12
+  },
+  {
+   "why": "no underlying minute prices stored",
+   "n": 6
+  },
+  {
+   "why": "BLUESTARCO ATM CE not in the stored minute premiums (blast-watch ladder)",
+   "n": 1
+  },
+  {
+   "why": "COLPAL ATM CE not in the stored minute premiums (blast-watch ladder)",
+   "n": 1
+  },
+  {
+   "why": "PNB ATM CE not in the stored minute premiums (blast-watch ladder)",
+   "n": 1
+  },
+  {
+   "why": "MAXHEALTH ATM CE not in the stored minute premiums (blast-watch ladder)",
+   "n": 1
+  },
+  {
+   "why": "BOSCHLTD ATM PE not in the stored minute premiums (blast-watch ladder)",
+   "n": 1
+  }
+ ],
+ "unmeasuredReasonsTotal": 10
+}

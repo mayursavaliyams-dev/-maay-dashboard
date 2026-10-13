@@ -54,7 +54,7 @@
   .dot{ width:8px; height:8px; border-radius:50%; background:var(--dim); display:inline-block; }
   .dot.live{ background:var(--green); box-shadow:0 0 8px var(--green); }
   .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; font-size:var(--fs-sm); cursor:pointer; }
-  .btn:hover{ border-color:var(--blue); } .btn.on{ border-color:var(--blue); color:var(--blue); }
+  .btn:hover{ border-color:var(--blue); } .btn.on, .btn[aria-pressed="true"]{ border-color:var(--blue); color:var(--blue); }
   .btn.primary{ background:color-mix(in srgb, var(--blue) 16%, transparent); border-color:var(--blue); }
   .kpis{ display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:8px; }
   .kpi{ background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:7px 10px; min-width:0; }
@@ -214,6 +214,9 @@
       <table><thead><tr><th>Bucket</th><th>n</th><th>Sessions</th><th>Underlying-days</th><th>P(2X)</th><th>P(5X)</th><th>P(25X)</th><th>Avg value at close</th></tr></thead><tbody id="p25"></tbody></table>
     </section>
     <section class="pane" id="pane-scorecard">
+      <div class="bar" id="scBarsBar"><span class="muted" title="T147: which 1-min option bars the backend measures the scorecard on (GET ?bars=official)">Bars:</span>
+        <button class="btn" type="button" data-scbars="sampled" aria-pressed="true" title="the bot's own live candles, built from price samples (highs/lows can be missed)">Sampled (live)</button>
+        <button class="btn" type="button" data-scbars="official" aria-pressed="false" title="the exchange's official 1-min candles, where the backend holds them (coverage per day below)">Official 1-min</button></div>
       <div class="note" id="scHead">Loading the alert scorecard…</div>
       <table><thead><tr><th title="byRule[].key">Alert type</th><th title="byRule[].priority">Pri</th><th title="byRule[].measuredPremium — alerts with a measured option premium path (the n behind 2X % and SL %)">n</th><th title="byRule[].pct2x — % of n whose option reached 2X on a 1-min high before square-off">2X %</th><th title="byRule[].pctSL — % of n that hit the −30% stop">SL %</th><th title="byRule[].trades / byRule[].pf — trades with lots after costs, and their profit factor">PF after costs (trades)</th><th title="random.pairedPF on byRule[].paired alerts that also have a random entry at the same minute">PF paired (n)</th><th title="random.b0 — median PF of 2000 random-side draws at the same minutes">Random B0</th><th title="random.p95 — the 95th percentile of the random draws; the gate is PF &gt; p95">Random p95</th><th title="verdict — the backend gate: beatsRandom (PF &gt; random p95, n ≥ 30)">Gate (backend)</th></tr></thead><tbody id="sc"></tbody></table>
       <div class="note" id="scFoot"></div>
@@ -844,7 +847,35 @@
      "—" + "n<30", never a %; null → "—" (null ≠ 0); "good" (green) ONLY when the backend gate verdict.beatsRandom
      is true AND its PF is above 1 — beating random while still losing after costs is said in words, not coloured;
      everything else is a neutral "not proven". 404 → "scorecard unavailable". */
-  var SC_URL = '/api/alerts-engine/scorecard', SC = { at: 0 };
+  var SC_URL = '/api/alerts-engine/scorecard', SC = { at: 0, bars: 'sampled' };
+  /* T147 (docs/233 §T147): bars choice + what the backend could NOT measure. The page only reads ?bars=official; the
+     label shown is the payload's own bars field (BarsChip) and a mismatch with the choice is said in words. Official
+     coverage per day = days[].officialCoverage as sent (a day without the file shows its why). Delivery latency per rule
+     is not in the payload yet (S1 T134) → said once, never a number. */
+  function scUrl() { return SC.bars === 'official' ? SC_URL + '?bars=official' : SC_URL; }
+  function scCov(c) { return c && c.contracts != null ? esc(c.official == null ? '—' : c.official) + ' of ' + esc(c.contracts) + ' (' + esc(c.pct == null ? '—' : scNum(c.pct, 1)) + '%)' : '—'; }
+  function scBars(j, asked) {
+    var got = j && j.bars ? String(j.bars) : null, out = '';
+    if (asked === 'official' && got !== 'official') out += '<br><span class="err" data-scbars-mismatch="1">Asked for official bars, the server answered ' + esc(got || 'no bars label') + ' — the numbers above are NOT on official bars.</span>';
+    if (got === 'official') {
+      var oc = j.officialCoverage || {};
+      out += '<br><b>Official 1-min coverage</b> (contracts with official bars / contracts used): index ' + scCov(oc.index) + ' · stock ' + scCov(oc.stock)
+        + ' · the rest of the contracts are left out, not filled from sampled bars' + (j.spotSource ? ' · underlying: ' + esc(j.spotSource) : '');
+      var per = (j.days || []).filter(function (d) { return d.tradingDay || (d.officialCoverage && d.officialCoverage.file); }).map(function (d) {
+        var c = d.officialCoverage || {};
+        return esc(d.day) + ': ' + (c.file ? 'index ' + scCov(c.index) + ', stock ' + scCov(c.stock) : '<span class="err">no official file</span>' + (c.why ? ' — ' + esc(c.why) : ''));
+      });
+      if (per.length) out += '<br><small>Per day — ' + per.join(' · ') + '</small>';
+    }
+    return out;
+  }
+  function scUnmeasured(j) {
+    var h = (j && j.headline) || {}, list = (j && j.unmeasuredReasons) || [];
+    if (h.unmeasured == null && !list.length) return '';
+    var top = list.slice(0, 8).map(function (x) { return '<li>' + esc(x.n == null ? '—' : x.n) + ' × ' + esc(x.why || 'no reason sent') + '</li>'; }).join('');
+    return '<details class="sc-m" id="scUnm"><summary>Not measured: ' + esc(h.unmeasured == null ? '—' : h.unmeasured) + ' alerts' + (list.length ? ' · ' + esc(list.length) + ' reasons' : '') + '</summary>'
+      + (top ? '<ul>' + top + '</ul>' : '<span class="dim">the server sent no reasons</span>') + (list.length > 8 ? '<span class="dim">+ ' + esc(list.length - 8) + ' more reasons</span>' : '') + '</details>';
+  }
   function scMin(j) { var m = j && j.method && j.method.minN; return typeof m === 'number' && m > 0 ? m : 30; }
   function scNum(v, d) { return v === 'inf' ? '∞' : (v == null || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 2 : d)); }
   function scFew(n, minN) { return '<span class="dim" title="only ' + esc(n == null ? 0 : n) + ' measured — fewer than ' + esc(minN) + ', too few to show a rate">— <small class="few">n&lt;' + esc(minN) + '</small></span>'; }
@@ -895,19 +926,30 @@
   function loadScorecard(force) {
     if (!force && SC.at && Date.now() - SC.at < 120000) return Promise.resolve();
     SC.at = Date.now();
-    return fetch(SC_URL, { cache: 'no-store' }).then(function (r) {
+    var asked = SC.bars;
+    return fetch(scUrl(), { cache: 'no-store' }).then(function (r) {
       return r.json().catch(function (e) { if (window.agCatch) agCatch('alerts.scorecard.json', e, 'shown as unavailable'); return null; }).then(function (j) {
         if (r.status === 404) { $('scHead').innerHTML = scUnavailable('the server answered 404' + (j && j.error ? ' ' + j.error : '') + (j && j.note ? ' (' + j.note + ')' : '')); $('sc').innerHTML = ''; $('scFoot').textContent = ''; return; }
         if (!r.ok || !j || !j.ok) { $('scHead').innerHTML = scUnavailable('HTTP ' + r.status + (j && j.error ? ' ' + j.error : '')); $('sc').innerHTML = ''; $('scFoot').textContent = ''; return; }
-        $('scHead').innerHTML = scHead(j) + BarsChip.of(j);   // T141: payload bars label
+        if (asked !== SC.bars) return;   // T147: the user switched bars while this read was in flight
+        $('scHead').innerHTML = scHead(j) + BarsChip.of(j) + scBars(j, asked) + scUnmeasured(j);   // T141: payload bars label
         $('sc').innerHTML = scRows(j);
-        $('scFoot').innerHTML = 'n = alerts with a measured option premium; PF paired / random use only alerts that also have a random entry at the same minute. A rate or PF with fewer than ' + esc(scMin(j)) + ' behind it is "—". Random baselines exist for PF only (the backend gives no random 2X % / SL %).';
+        $('scFoot').innerHTML = 'n = alerts with a measured option premium; PF paired / random use only alerts that also have a random entry at the same minute. A rate or PF with fewer than ' + esc(scMin(j)) + ' behind it is "—". Random baselines exist for PF only (the backend gives no random 2X % / SL %).'
+          + ' Delivery latency per rule (p50 / p90 / over 30 s): <span class="dim">— not measured by the server yet</span>.';
       });
     }).catch(function (e) { SC.at = 0; $('scHead').innerHTML = scUnavailable('not reachable: ' + ((e && e.message) || e)); if (window.agCatch) agCatch('alerts.scorecard', e, 'shown in the scorecard note'); });
   }
   document.addEventListener('DOMContentLoaded', function () {
     if (window.UIKit && UIKit.table) UIKit.table($('sc').closest('table'), { key: 'alerts-scorecard', sort: 'dom', stick: 1,
       card: { title: ['Alert type'], score: ['Pri'], keys: ['n', 'PF after costs', 'Gate'] } }).catch(function (e) { if (window.agCatch) agCatch('alerts.scorecardTable', e, 'plain table instead'); });
+    var bb = $('scBarsBar');   // T147: Sampled / Official switch (GET only)
+    if (bb) bb.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-scbars]'); if (!b || b.getAttribute('data-scbars') === SC.bars) return;
+      SC.bars = b.getAttribute('data-scbars');
+      bb.querySelectorAll('[data-scbars]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $('scHead').textContent = 'Loading the alert scorecard on ' + (SC.bars === 'official' ? 'official 1-min' : 'sampled') + ' bars…';
+      loadScorecard(true);
+    });
   });
 
   /* ── capture tab (T55) ───────────────────────────────────────────────────── */
