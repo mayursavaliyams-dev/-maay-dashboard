@@ -17,3 +17,25 @@ the fix flips that §2 on purpose. Code was edited only after 15:30. **None is l
 Evidence grade: the problems are **Measured** (live-check reports `reports/live-check-2026-10-13-*.md`, T155 report) or
 **Verified** by code reading; the fixes are **Verified** by the tests above; the live effect is **Unknown** until the
 restart and the next market day's live check (T127 runs 10:20 on 10-14..10-16).
+
+## §T179 — brokerChart config section (S1 loop 18:0x, 2026-10-13)
+
+Owner order "↗ Broker" (S2 T176): the chart link a contract's button opens now lives in config/option-system.json,
+checked by the same validator as every other key, saved only through POST /api/config/change (who + reason + confirm).
+
+| Key | Kind | Rule |
+|---|---|---|
+| brokerChart.broker | text | at most 40 characters, no control characters; '' = not set |
+| brokerChart.baseUrl | url | '' or https only; no user:pass@; no query or #fragment key matching login/session/auth/token/jwt/key/password/secret/sig (any case); no placeholder |
+| brokerChart.symbolUrlTemplate | url (template) | same rules, and it MUST hold {TOKEN} (Dhan security id) or {SYMBOL} (contract name); no other {...} |
+
+- A refusal names the key and the rule, never the value (a pasted link may hold a secret).
+- The file ships '' for all three (schema migration, 3 rows in data/option-system/changes.jsonl, same as T183 running.*).
+  The owner's value (MAILBOX 15:44: Dhan / https://tv.dhan.co / '') is NOT set by this commit: it is a config change,
+  done through /api/config/change after the restart that loads this code. The Angel One values (14:3x) also validate.
+- GET /api/option-system lists the keys with type 'text' / 'url' and their values. The Save form needs a parse branch
+  for these two types (send the string as typed) — S2 T176.
+- Running bot (booted 17:05) still has the old schema in memory: until the next restart its config Save refuses
+  any change with "brokerChart: unknown key" (the same is already true for running.* since 17:25).
+- Tests: test/broker-chart-config-t179.test.js 30/30 (was a 5-check characterization), option-config 118, phase0 79,
+  config-guard 43, route-snapshot 19, every suite that reads option-config + the ratchets green.

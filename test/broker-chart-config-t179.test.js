@@ -26,11 +26,34 @@ console.log('T179 §1 — must survive the fix');
 ok(OC.validate(CFG, 'real', { ws: false }) && true, 'the real config/option-system.json validates');
 ok(throwsWith(() => OC.validate({ ...CFG, notASection: { a: 1 } }, 't', { ws: false }), /notASection: unknown key/), 'an unknown section is refused by name (never ignored)');
 
-console.log('T179 §2 — today (the fix flips these)');
-ok(!('brokerChart' in CFG), 'GET config has no brokerChart section');
-const withBroker = { ...CFG, brokerChart: { broker: 'Dhan', baseUrl: 'https://tv.dhan.co/', symbolUrlTemplate: '' } };
-ok(throwsWith(() => OC.validate(withBroker, 't', { ws: false }), /brokerChart: unknown key/), 'a clean brokerChart section is refused as "unknown key"');
-const withSecret = { ...CFG, brokerChart: { broker: 'Dhan', baseUrl: 'https://tv.dhan.co/?access_token=x', symbolUrlTemplate: '' } };
-ok(throwsWith(() => OC.validate(withSecret, 't', { ws: false }), /brokerChart: unknown key/), 'a token-bearing URL is refused too, but only as "unknown key" (no URL rule exists yet)');
+console.log('T179 §2 — fixed (2026-10-13 18:0x): brokerChart is a known section, links are checked');
+ok(CFG.brokerChart && CFG.brokerChart.broker === '' && CFG.brokerChart.baseUrl === '' && CFG.brokerChart.symbolUrlTemplate === '', "the file ships brokerChart with '' defaults (= not set)");
+const bc = (o) => ({ ...CFG, brokerChart: { broker: 'Dhan', baseUrl: 'https://tv.dhan.co/', symbolUrlTemplate: '', ...o } });
+const valid = (o) => { try { OC.validate(bc(o), 't', { ws: false }); return true; } catch (_) { return false; } };
+ok(valid({}), 'a clean brokerChart section validates (owner value Dhan / https://tv.dhan.co)');
+ok(valid({ broker: 'Angel One', baseUrl: 'https://www.angelone.in/trade/tradeone/chart', symbolUrlTemplate: 'https://www.angelone.in/trade/tradeone/chart#ef5x={SYMBOL}' }), 'the Angel One values (S1 14:3x) validate: {SYMBOL} in the #fragment');
+ok(valid({ symbolUrlTemplate: 'https://tv.dhan.co/?id={TOKEN}' }), 'a template with {TOKEN} in the query validates');
+const refused = (o, re) => throwsWith(() => OC.validate(bc(o), 't', { ws: false }), re);
+ok(refused({ baseUrl: 'https://tv.dhan.co/?access_token=x' }, /brokerChart\.baseUrl: must not carry a login\/session\/token/), 'access_token query key refused, naming the key');
+for (const k of ['login', 'SESSION', 'auth', 'token', 'jwt', 'apikey', 'api_key', 'Password', 'secret']) {
+  ok(refused({ baseUrl: `https://tv.dhan.co/?${k}=1` }, /brokerChart\.baseUrl: must not carry/), `query key ${k} refused (any case)`);
+}
+ok(refused({ symbolUrlTemplate: 'https://x.in/c#token=abc&s={SYMBOL}' }, /symbolUrlTemplate: must not carry/), 'a token key in the #fragment is refused too');
+ok(refused({ baseUrl: 'https://user:pass@tv.dhan.co/' }, /baseUrl: must not carry a user name or password/), 'user:pass@ refused');
+ok(refused({ baseUrl: 'http://tv.dhan.co/' }, /baseUrl: must start with https:\/\//), 'http (not https) refused');
+ok(refused({ baseUrl: 'javascript:alert(1)' }, /baseUrl: must start with https:\/\//), 'javascript: refused');
+ok(refused({ symbolUrlTemplate: 'https://tv.dhan.co/' }, /symbolUrlTemplate: a template must contain \{TOKEN\} or \{SYMBOL\}/), 'a template without a placeholder refused');
+ok(refused({ symbolUrlTemplate: 'https://tv.dhan.co/{EXPIRY}' }, /only the placeholders/), 'an unknown placeholder refused');
+ok(refused({ baseUrl: 'https://tv.dhan.co/{SYMBOL}' }, /baseUrl: a page link has no placeholders/), 'a placeholder in the page link refused');
+ok(refused({ baseUrl: 'https://tv.dhan.co/a b' }, /baseUrl: must not contain spaces/), 'spaces refused');
+ok(refused({ broker: 'x'.repeat(41) }, /brokerChart\.broker: must be at most 40 characters/), 'broker name > 40 characters refused');
+ok(refused({ broker: 5 }, /brokerChart\.broker: must be text/), 'broker name must be text');
+ok(!throwsWith(() => OC.validate(bc({ baseUrl: 'https://tv.dhan.co/?access_token=SECRETVALUE' }), 't', { ws: false }), /SECRETVALUE/), 'the refusal never echoes the value (it may hold a secret)');
+const { brokerChart: _gone, ...noBroker } = CFG;
+ok(throwsWith(() => OC.validate(noBroker, 't', { ws: false }), /brokerChart\.broker: missing/), 'a file without brokerChart is refused (every key required, no hidden default)');
+const d = OC.describe();
+const dk = d.keys.filter((k) => k.section === 'brokerChart').map((k) => `${k.key}:${k.type}`);
+ok(JSON.stringify(dk) === JSON.stringify(['brokerChart.broker:text', 'brokerChart.baseUrl:url', 'brokerChart.symbolUrlTemplate:url']), 'GET /api/option-system (describe) lists the 3 keys with types text/url');
+ok(d.values && d.values.brokerChart && d.values.brokerChart.baseUrl === '', 'GET /api/option-system values carry brokerChart');
 
 console.log(`\nT179 characterization: ${n} checks passed`);

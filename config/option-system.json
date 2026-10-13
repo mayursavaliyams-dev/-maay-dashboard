@@ -213,5 +213,10 @@
     "h5_target_x": 2,
     "h5_stop_pct": 30,
     "h5_min_n": 30
+  },
+  "brokerChart": {
+    "broker": "",
+    "baseUrl": "",
+    "symbolUrlTemplate": ""
   }
 }

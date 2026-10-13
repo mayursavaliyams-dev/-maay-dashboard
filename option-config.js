@@ -49,6 +49,13 @@ const bool = (label, help) => ({ type: 'bool', label, help });
 const hhmm = (label, help) => ({ type: 'time', label, help });
 const oneOf = (of, label, help) => ({ type: 'enum', of, label, help });
 const listOf = (item, label, help, o = {}) => ({ type: 'list', item, label, help, minItems: o.minItems || 1, maxItems: o.maxItems || 50, unique: !!o.unique, increasing: !!o.increasing });
+/* T179 (2026-10-13): plain text and links. '' is a valid value of both (= not set). A url is https only, never
+   carries user:pass@ or a login/session/token/key/password query or #fragment key (owner: no credential in config
+   or URLs); a template must hold {TOKEN} or {SYMBOL}, and only those placeholders. */
+const text = (maxLen, label, help) => ({ type: 'text', maxLen, label, help });
+const url = (label, help, o = {}) => ({ type: 'url', maxLen: 300, template: !!o.template, label, help });
+const URL_PLACEHOLDERS = Object.freeze(['{TOKEN}', '{SYMBOL}']);
+const URL_SECRET_KEY_RE = /login|session|auth|token|jwt|key|password|passwd|pwd|secret|sig/i;
 
 const INDICES = Object.freeze(['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'SENSEX']);
 const STRIKE_PICK = Object.freeze(['ITM2', 'ITM1', 'ATM', 'OTM1', 'OTM2', 'OTM3']);
@@ -233,6 +240,11 @@ const SCHEMA = Object.freeze({
   'running.h5_target_x': num(1, 20, 'H5: target multiple', 'Outcome hit = a FINAL 1-min close at or above entry × this', true),
   'running.h5_stop_pct': num(1, 99, 'H5: stop (% below entry)', 'Outcome miss = a FINAL 1-min close at or below entry × (1 − this %)'),
   'running.h5_min_n': int(5, 10000, 'H5: judge at n ≥', 'H5 is judged against random contracts only from this many resolved events'),
+
+  /* T179 (S2 T176, owner order "↗ Broker"): the broker chart a contract's button opens. '' = not set. Links only, no order code. */
+  'brokerChart.broker': text(40, 'Broker name', "Shown on the ↗ Broker button; '' = not set"),
+  'brokerChart.baseUrl': url('Broker chart page', "https only; '' = not set; user:pass@ and login/session/token/key/password keys are refused"),
+  'brokerChart.symbolUrlTemplate': url('Contract chart link', "'' or an https link holding {TOKEN} (Dhan security id) or {SYMBOL} (the contract name); same refusals", { template: true }),
 });
 
 /* Owner-approved resolutions of docs/205 §Conflicts (2026-10-09). Shown on the page and in the API. */
@@ -347,8 +359,34 @@ function checkValue(spec, v) {
       if (spec.increasing && v.some((x, i) => i > 0 && !(x > v[i - 1]))) return 'must be strictly increasing';
       return null;
     }
+    case 'text':
+      if (typeof v !== 'string') return `must be text, got ${JSON.stringify(v)}`;
+      if (v.length > spec.maxLen) return `must be at most ${spec.maxLen} characters, got ${v.length}`;
+      if (/[\u0000-\u001f\u007f]/.test(v)) return 'must not contain control characters';
+      return null;
+    case 'url': return checkUrl(spec, v);
     default: return `unknown kind ${spec.type}`;
   }
+}
+
+/** a 'url' kind value: null when fine, else a short reason (the value itself is never echoed — it may hold a secret) */
+function checkUrl(spec, v) {
+  if (typeof v !== 'string') return `must be a link (text), got ${v === null ? 'null' : typeof v}`;
+  if (v === '') return null;
+  if (v.length > spec.maxLen) return `must be at most ${spec.maxLen} characters, got ${v.length}`;
+  if (/[\s\u0000-\u001f\u007f]/.test(v)) return 'must not contain spaces or control characters';
+  const braces = v.match(/\{[^}]*\}/g) || [];
+  if (braces.some((b) => !URL_PLACEHOLDERS.includes(b)) || /[{}]/.test(v.replace(/\{(TOKEN|SYMBOL)\}/g, ''))) return `only the placeholders ${URL_PLACEHOLDERS.join(' and ')} are allowed`;
+  if (spec.template && !braces.length) return `a template must contain ${URL_PLACEHOLDERS.join(' or ')}`;
+  if (!spec.template && braces.length) return 'a page link has no placeholders (use the template key for that)';
+  let u;
+  try { u = new URL(v.replace(/\{(TOKEN|SYMBOL)\}/g, 'X')); } catch (_) { return 'is not a valid link'; }
+  if (u.protocol !== 'https:') return `must start with https:// (got ${u.protocol})`;
+  if (u.username || u.password || /^https:\/\/[^/?#]*@/i.test(v)) return 'must not carry a user name or password (user:pass@)';
+  const keys = [...u.searchParams.keys(), ...new URLSearchParams(u.hash.replace(/^#/, '')).keys()];
+  const bad = keys.filter((k) => URL_SECRET_KEY_RE.test(k));
+  if (bad.length) return `must not carry a login/session/token/key/password parameter (${bad.map((k) => JSON.stringify(k.slice(0, 30))).join(', ')})`;
+  return null;
 }
 
 /** relations between keys; run only when every key is individually valid */
