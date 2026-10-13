@@ -66,3 +66,5 @@ pattern-signals, option-strike-history — each from the expiry its own data was
   back-filled by guessing; option-strike-history answered `error` without ?symbol= (to read next loop).
 - Step 4 (18:2x): /api/option-strike-history (360 rows) sends `expiry: chain.expiry || null` the same way (it needs
   ?strike=, which is why the 18:1x probe without it answered an error). T177 test 30/30.
+- Step 5 (18:2x): /api/orb-signals today[] rows carry `expiry` of their analytics chain (the same _psFetchAnalytics as
+  pattern-signals); the optional back-test days carry none on purpose (old days, never guessed). T177 test 31/31.

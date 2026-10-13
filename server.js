@@ -7086,7 +7086,8 @@ app.get('/api/orb-signals', async (req, res) => {
       const [oneMin, analytics] = await Promise.all([_psFetchCandles(inst).catch(() => null), _psFetchAnalytics(inst).catch(() => null)]);
       if (!oneMin || !(oneMin.close || []).length) { today.push({ inst, instLabel: cfg.label, ready: false, reason: 'no candles today (market closed / holiday)' }); return; }
       const orb = candlestickPatterns.orbSignal(oneMin, { orbMin, atm: analytics?.atm || 0 });
-      today.push({ inst, instLabel: cfg.label, spot: analytics?.spot || null, step: cfg.step, ...orb });
+      /* T177: today's strikes come from the analytics chain → its expiry (back-test days below carry none: never guessed) */
+      today.push({ inst, instLabel: cfg.label, spot: analytics?.spot || null, step: cfg.step, expiry: analytics?.expiry || null, ...orb });
     }));
 
     // optional multi-day backtest (for ALL, limit to the first inst to bound API calls)

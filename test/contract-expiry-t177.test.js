@@ -56,6 +56,7 @@ for (const r of ['/api/nifty/options/analytics', '/api/banknifty/options/analyti
 const psFetch = src.slice(src.indexOf('async function _psFetchAnalytics'), src.indexOf('async function _psFetchAnalytics') + 4000);
 ok(/expiry: typeof a\.expiry === 'string' \? a\.expiry : null/.test(psFetch), '_psFetchAnalytics keeps the analytics expiry (text only, else null)');
 ok(/expiry: analytics \? \(analytics\.expiry \|\| null\) : null/.test(routeBody('/api/pattern-signals')), '/api/pattern-signals: each signal carries the expiry of its analytics chain');
+ok(/today\.push\(\{[^}]*expiry: analytics\?\.expiry \|\| null, \.\.\.orb \}\)/.test(routeBody('/api/orb-signals')), '/api/orb-signals: today\'s rows carry the expiry of their analytics chain (back-test days none)');
 const SX = require(path.join(ROOT, 'sensex-dhan-chain.js'));
 const sxRow = { strike: 82000, ce: { ltp: 10, oi: 100, changeOI: 1, iv: 12 }, pe: { ltp: 11, oi: 120, changeOI: 2, iv: 13 } };
 ok(SX.patternAnalytics({ data: { spotPrice: 82010, atmStrike: 82000, strikes: [sxRow], expiry: '2026-10-15' }, chainAt: 1, ageSec: 1 }).expiry === '2026-10-15', 'SENSEX patternAnalytics passes the held chain\'s expiry');
