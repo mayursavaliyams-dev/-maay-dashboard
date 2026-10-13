@@ -20,6 +20,13 @@
    (never cut). The Copy button has no text node (its label is CSS + aria-label) so table CSV and
    filters read only the contract text.
 
+   T176 (owner 2026-10-13): a "↗ Broker" button sits after Copy. Click = copy the exact name + open
+   brokerChart.baseUrl (or the filled brokerChart.symbolUrlTemplate: {TOKEN} = Dhan securityId, {SYMBOL} = the
+   name) in a new tab (noopener,noreferrer) + toast. Middle-click / ~550 ms long-press on the NAME do the same;
+   a left-click on the name stays the page's own chart drawer. Config: GET /api/option-system, read once per
+   page. agContract.isSafeBrokerUrl() refuses links that carry login/session keys (token/session/auth/jwt/key/
+   password, user:pass@) — such a link is never opened. Settings card: /option-system.html#brokerCard.
+
    This file is standalone (no ui-kit needed). ui-kit.js carries the same code (parity test:
    test/ui-contract-name.test.js) and exposes it as UIKit.formatContract. Load order does not
    matter: whichever loads first installs window.agContract; the other one keeps it.
@@ -87,6 +94,13 @@
       strike: stN != null && isFinite(stN) && stN > 0 ? stN : null
     };
   }
+  /* T176: the Dhan security id of the contract, when the payload carries one (securityId | security_id | token | …).
+     Digits only — anything else (a session string, a JWT) is never put in the page. */
+  function sidOf(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+    var v = pick(input, ['securityId', 'security_id', 'securityID', 'secId', 'sid', 'token', 'instrumentToken', 'instrument_token']);
+    return v != null && /^\d{1,12}$/.test(String(v).trim()) ? String(v).trim() : null;
+  }
   function build(input, opts) {
     opts = opts || {};
     var p = partsOf(input), seg = [], miss = [];
@@ -114,7 +128,11 @@
     } else inner = escC(p.verbatim);
     var tag = opts.tag ? ' <span class="ag-ctr-tag">' + escC(opts.tag) + '</span>' : '';
     var copy = opts.copy === false ? '' : '<button type="button" class="ag-ctr-copy" aria-label="Copy contract name" title="Copy: ' + escC(text) + '" data-copy="' + escC(text) + '"></button>';
-    html = '<span class="ag-ctrw' + (opts.cls ? ' ' + escC(opts.cls) : '') + '"><span class="ag-ctr" data-contract="' + escC(text) + '">' + inner + '</span>' + tag + copy + '</span>';
+    /* T176: "↗ Broker" — copies the name and opens the broker chart (brokerChart in option-system.json). No text
+       node either (label is CSS), so CSV / filters still read only the contract. Left out with copy:false. */
+    var sid = sidOf(input);
+    var brk = opts.copy === false || opts.broker === false ? '' : '<button type="button" class="ag-ctr-brk" aria-label="Open in broker chart (copies the name)" title="Broker chart: copies ' + escC(text) + ' and opens the broker chart in a new tab" data-copy="' + escC(text) + '"' + (sid ? ' data-sid="' + sid + '"' : '') + '></button>';
+    html = '<span class="ag-ctrw' + (opts.cls ? ' ' + escC(opts.cls) : '') + '"><span class="ag-ctr" data-contract="' + escC(text) + '"' + (sid ? ' data-sid="' + sid + '"' : '') + '>' + inner + '</span>' + tag + copy + brk + '</span>';
     ensureCss();
     var res = { text: text, html: html, complete: !!p.verbatim || miss.length === 0, parts: { symbol: p.symbol, expiry: p.ymd ? p.ymd.y + '-' + pad2(p.ymd.m) + '-' + pad2(p.ymd.d) : null, type: p.type, strike: p.strike } };
     Object.defineProperty(res, 'node', { enumerable: false, get: function () { var d = document.createElement('span'); d.innerHTML = html; return d.firstChild; } });
@@ -134,7 +152,13 @@
     + '.ag-ctr-copy::before{content:"Copy"}'
     + '.ag-ctr-copy:hover{color:var(--text,#e6edf6);border-color:var(--blue,#5b9cff)}'
     + '.ag-ctr-copy:focus-visible{outline:2px solid var(--blue,#5b9cff);outline-offset:1px}'
-    + '@media print{.ag-ctr-copy{display:none}}';
+    + '.ag-ctr-brk{margin-left:.3em;padding:0 .42em;min-height:20px;font:inherit;font-size:.72em;line-height:1.5;cursor:pointer;border-radius:4px;color:var(--info-text,var(--blue,#5b9cff));background:transparent;border:1px solid var(--border2,#22314a);vertical-align:1px;white-space:nowrap}'
+    + '.ag-ctr-brk::before{content:"\\2197  Broker"}'
+    + '.ag-ctr-brk:hover{color:var(--text,#e6edf6);border-color:var(--blue,#5b9cff)}'
+    + '.ag-ctr-brk:focus-visible{outline:2px solid var(--blue,#5b9cff);outline-offset:1px}'
+    + '.ag-ctrw .ag-ctr{-webkit-touch-callout:none}'
+    + '.ag-ctr.ag-ctr-hold{outline:1px dashed var(--blue,#5b9cff);outline-offset:2px}'
+    + '@media print{.ag-ctr-copy,.ag-ctr-brk{display:none}}';
   function ensureCss() {
     if (cssDone || typeof document === 'undefined' || !document.head) return;
     if (document.getElementById('ag-ctr-css')) { cssDone = true; return; }
@@ -160,29 +184,219 @@
     document.body.removeChild(ta);
     return okCopy;
   }
-  function copy(text) {
+  /* copyRaw: clipboard → Promise<bool>, no toast (T176 shares it with the Broker button, which has its own toast) */
+  function copyRaw(text) {
     text = String(text == null ? '' : text);
-    var done = function (okCopy) { toastCopied(okCopy, text); return okCopy; };
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text).then(function () { return done(true); }, function (e) { catchT('contract.copy.clipboard', e, 'no clipboard permission (http page) — hidden textarea used'); return done(fallbackCopy(text)); });
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function (e) { catchT('contract.copy.clipboard', e, 'no clipboard permission (http page) — hidden textarea used'); return fallbackCopy(text); });
       }
     } catch (e) { catchT('contract.copy.clipboard', e, 'clipboard API threw — hidden textarea used'); }
-    return Promise.resolve(done(fallbackCopy(text)));
+    return Promise.resolve(fallbackCopy(text));
   }
-  /* capture phase: the Copy click never reaches a row's own click (open chart / open history) */
-  if (typeof document !== 'undefined') document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('.ag-ctr-copy') : null;
-    if (!b) return;
-    e.preventDefault(); e.stopPropagation();
-    copy(b.getAttribute('data-copy'));
-  }, true);
+  function copy(text) {
+    text = String(text == null ? '' : text);
+    return copyRaw(text).then(function (okCopy) { toastCopied(okCopy, text); return okCopy; });
+  }
+
+  /* ── T176 broker chart (owner order 2026-10-13) ─────────────────────────────────────────────────────────
+     Config: brokerChart { broker, baseUrl, symbolUrlTemplate } in config/option-system.json, read ONCE per page
+     from GET /api/option-system (values.brokerChart, or the brokerChart.* keys) and shared by every button.
+     Template placeholders: {TOKEN} = Dhan securityId (digits), {SYMBOL} = the exact contract text; each value
+     is encodeURIComponent'ed. A URL that carries a login/session secret is REFUSED (never opened). */
+  var BROKER_SETTINGS = '/option-system.html#brokerCard';
+  var SECRET_KEY = /(^|[_\-.])(token|access_?token|refresh_?token|id_?token|auth|authorization|oauth|session|sessionid|session_?id|sid_?token|jwt|key|api_?key|apikey|secret|client_?secret|pass|passwd|password|pwd|signature|sig)($|[_\-.])|token|session|passw|secret|jwt|apikey|api_key|auth/i;
+  var TOKEN_KEY = /^(token|security_?id|securityid|sid|instrument_?token|scrip_?id)$/i;   // the only keys that may carry {TOKEN} (a numeric securityId)
+  function brokerFromApi(j) {
+    var out = { present: false, broker: '', baseUrl: '', symbolUrlTemplate: '' };
+    if (!j || typeof j !== 'object') return out;
+    var v = j.values && j.values.brokerChart && typeof j.values.brokerChart === 'object' ? j.values.brokerChart : (j.brokerChart && typeof j.brokerChart === 'object' ? j.brokerChart : null);
+    if (v) out.present = true;
+    var ks = Array.isArray(j.keys) ? j.keys : [];
+    for (var i = 0; i < ks.length; i++) {
+      var m = ks[i] && /^brokerChart\.(broker|baseUrl|symbolUrlTemplate)$/.exec(String(ks[i].key || ''));
+      if (m) { out.present = true; v = v || {}; if (v[m[1]] == null) v[m[1]] = ks[i].value; }
+    }
+    if (v) ['broker', 'baseUrl', 'symbolUrlTemplate'].forEach(function (k) { out[k] = v[k] == null ? '' : String(v[k]).trim(); });
+    return out;
+  }
+  /* isSafeBrokerUrl(url) → { ok, why }. https only; no user:pass@; no query / #fragment key that names a login or
+     session secret (token, session, auth, access_token, jwt, key, password, …) and no JWT-looking value. The one
+     exception: a key whose value is exactly the placeholder {TOKEN} (it is filled with a numeric securityId). */
+  function isSafeBrokerUrl(url, opts) {
+    var tokenVal = opts && opts.tokenValue != null ? String(opts.tokenValue) : null;
+    var s = String(url == null ? '' : url).trim();
+    if (!s) return { ok: false, why: 'empty' };
+    if (!/^https:\/\//i.test(s)) return { ok: false, why: 'only https:// links are opened' };
+    var rest = s.slice(8), auth = rest.split(/[/?#]/)[0];
+    if (auth.indexOf('@') >= 0) return { ok: false, why: 'a user:password@ part is not allowed in the link' };
+    if (!/^[a-z0-9.-]+(:\d{1,5})?$/i.test(auth.replace(/\{(TOKEN|SYMBOL)\}/g, 'x'))) return { ok: false, why: 'the host part is not a plain host name' };
+    var q = rest.indexOf('?') >= 0 ? rest.slice(rest.indexOf('?') + 1) : '', hash = '';
+    if (q.indexOf('#') >= 0) { hash = q.slice(q.indexOf('#') + 1); q = q.slice(0, q.indexOf('#')); }
+    else if (rest.indexOf('#') >= 0) hash = rest.slice(rest.indexOf('#') + 1);
+    var pairs = (q ? q.split('&') : []).concat(hash && hash.indexOf('=') >= 0 ? hash.split('&') : []);
+    for (var i = 0; i < pairs.length; i++) {
+      if (!pairs[i]) continue;
+      var eqi = pairs[i].indexOf('='), k = eqi < 0 ? pairs[i] : pairs[i].slice(0, eqi), val = eqi < 0 ? '' : pairs[i].slice(eqi + 1), dk = k, dv = val;
+      try { dk = decodeURIComponent(k.replace(/\+/g, ' ')); dv = decodeURIComponent(val.replace(/\+/g, ' ')); } catch (e) { catchT('broker.url.decode', e, 'bad %-escape in the broker link — refused'); return { ok: false, why: 'the link has a broken %-escape' }; }
+      if (/^eyJ[\w-]{6,}\.[\w-]{6,}/.test(dv)) return { ok: false, why: 'the link carries a JWT-looking value (' + dk + '=…) — never put login tokens in a link' };
+      if (SECRET_KEY.test(dk) && !(TOKEN_KEY.test(dk) && (dv === '{TOKEN}' || (tokenVal && /^\d{1,12}$/.test(dv) && dv === tokenVal)))) return { ok: false, why: 'the link carries "' + dk + '=" — a login/session key; never put login or session tokens in config or links' };
+    }
+    return { ok: true, why: '' };
+  }
+  /* brokerTarget(cfg, text, sid) → { mode 'deep' | 'base' | 'none' | 'refused', url, why } — pure, no side effect */
+  function brokerTarget(cfg, text, sid) {
+    cfg = cfg || {};
+    var tpl = String(cfg.symbolUrlTemplate || '').trim(), base = String(cfg.baseUrl || '').trim();
+    sid = sid != null && /^\d{1,12}$/.test(String(sid)) ? String(sid) : null;
+    var needT = tpl.indexOf('{TOKEN}') >= 0, needS = tpl.indexOf('{SYMBOL}') >= 0;
+    if (tpl && (needT || needS) && (!needT || sid) && (!needS || text)) {
+      var chk = isSafeBrokerUrl(tpl);
+      if (!chk.ok) return { mode: 'refused', url: null, why: 'URL template refused: ' + chk.why };
+      var url = tpl.replace(/\{TOKEN\}/g, function () { return encodeURIComponent(sid); }).replace(/\{SYMBOL\}/g, function () { return encodeURIComponent(String(text)); });
+      var chk2 = isSafeBrokerUrl(url, { tokenValue: sid });
+      if (!chk2.ok) return { mode: 'refused', url: null, why: 'filled link refused: ' + chk2.why };
+      return { mode: 'deep', url: url, why: '' };
+    }
+    if (!base) return { mode: 'none', url: null, why: 'no broker chart URL set' };
+    var c = isSafeBrokerUrl(base);
+    if (!c.ok) return { mode: 'refused', url: null, why: 'base URL refused: ' + c.why };
+    return { mode: 'base', url: base, why: '' };
+  }
+  /* Busy pages (the dashboard queues dozens of polls, measured 38 s for this GET mid-session) must not make the
+     button wait: (1) the GET starts while contract-name.js loads in <head>, before the page's polls; (2) the last
+     good copy is kept in localStorage (per-viewer convenience; URLs only, re-checked by isSafeBrokerUrl at use);
+     (3) the GET gives up after 4 s → copy only + "settings not loaded" toast, retried on the next click. */
+  var BROKER_LS = 'ag.brokerChart.v1';
+  function brokerLsRead() {
+    try {
+      var s = window.localStorage ? window.localStorage.getItem(BROKER_LS) : null, o = s ? JSON.parse(s) : null;
+      return o && typeof o === 'object' ? { present: !!o.present, broker: String(o.broker || ''), baseUrl: String(o.baseUrl || ''), symbolUrlTemplate: String(o.symbolUrlTemplate || ''), cached: true } : null;
+    } catch (e) { catchT('broker.cache.read', e, 'localStorage unavailable — broker config from the server only'); return null; }
+  }
+  function brokerLsWrite(c) {
+    try { if (window.localStorage) window.localStorage.setItem(BROKER_LS, JSON.stringify({ present: c.present, broker: c.broker, baseUrl: c.baseUrl, symbolUrlTemplate: c.symbolUrlTemplate })); } catch (e) { catchT('broker.cache.write', e, 'localStorage unavailable — not remembered for the next page'); }
+  }
+  var brokerCache = null, brokerCfg = brokerLsRead();   // one Promise per page, shared by every button; brokerCfg = its value (or the remembered copy)
+  function brokerConfig(force) {
+    if (brokerCache && !force) return brokerCache;
+    if (typeof fetch !== 'function') return Promise.resolve(brokerCfg || brokerFromApi(null));
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, 4000) : null;
+    brokerCache = fetch('/api/option-system', ctl ? { cache: 'no-store', signal: ctl.signal } : { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (tm) clearTimeout(tm);
+      brokerCfg = brokerFromApi(j); brokerLsWrite(brokerCfg); return brokerCfg;
+    }, function (e) {
+      if (tm) clearTimeout(tm);
+      catchT('broker.config', e, 'GET /api/option-system failed or took > 4 s — the Broker button uses the remembered copy or copies only');
+      brokerCache = null;
+      if (brokerCfg) return brokerCfg;
+      var u = brokerFromApi(null); u.unavailable = true; return u;
+    });
+    return brokerCache;
+  }
+  function brokerToast(o) {
+    if (window.UIKit && window.UIKit.toast) { window.UIKit.toast(o); return; }
+    if (!document.body) return;
+    var el = document.createElement('div');
+    el.setAttribute('role', 'status'); el.className = 'ag-ctr-toast';
+    el.style.cssText = 'position:fixed;top:12px;right:12px;z-index:9999;max-width:min(92vw,360px);padding:8px 12px;border-radius:6px;background:var(--panel2,#111a28);color:var(--text,#e6edf6);border:1px solid var(--border2,#22314a);font:13px system-ui,sans-serif;overflow-wrap:anywhere';
+    el.textContent = o.title + (o.body ? ' — ' + o.body : '');
+    if (o.href) { var a = document.createElement('a'); a.href = o.href; a.textContent = ' ' + (o.openText || 'Open'); a.style.color = 'var(--info-text,#5b9cff)'; el.appendChild(a); }
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4000);
+  }
+  /* openBroker(text, sid): copy the exact name AND open the broker chart (new tab, noopener,noreferrer) */
+  function openBroker(text, sid) {
+    text = String(text == null ? '' : text);
+    var go = function (cfg) {
+      var t = brokerTarget(cfg, text, sid), opened = false;
+      if (t.url) {
+        try { window.open(t.url, '_blank', 'noopener,noreferrer'); opened = true; } catch (e) { catchT('broker.open', e, 'window.open threw (popup blocker?)'); }
+      }
+      return copyRaw(text).then(function (okCopy) {
+        var name = cfg && cfg.broker ? cfg.broker : 'broker';
+        if (t.mode === 'refused') brokerToast({ title: (okCopy ? 'Copied' : 'Copy failed') + ' — broker link NOT opened', body: t.why, priority: 'warn', href: BROKER_SETTINGS, openText: 'Fix in Settings', timeout: 7000 });
+        else if (t.mode === 'none' && cfg && cfg.unavailable) brokerToast({ title: okCopy ? 'Copied — broker settings not loaded yet (busy page); paste in symbol search' : 'Copy failed — select the name by hand', body: text + ' · click ↗ Broker again in a moment', priority: 'warn', href: BROKER_SETTINGS, openText: 'Broker chart settings', timeout: 6000 });
+        else if (t.mode === 'none') brokerToast({ title: okCopy ? 'Copied — set the broker chart URL in Settings' : 'Copy failed — select the name by hand', body: text, priority: okCopy ? 'ok' : 'warn', href: BROKER_SETTINGS, openText: 'Open Settings → Broker chart', timeout: 6000 });
+        else if (t.mode === 'deep') brokerToast({ title: okCopy ? 'Copied — opened the ' + name + ' chart' : 'Opened the ' + name + ' chart (copy failed)', body: text, priority: okCopy ? 'ok' : 'warn', timeout: 3500 });
+        else brokerToast({ title: okCopy ? 'Copied — paste in symbol search' : 'Copy failed — type the name in symbol search', body: text + (opened ? ' · ' + name + ' chart opened in a new tab' : ''), priority: okCopy ? 'ok' : 'warn', timeout: 4500 });
+        return { mode: t.mode, url: t.url, copied: okCopy, opened: opened };
+      });
+    };
+    if (brokerCfg) { if (!brokerCache) brokerConfig(); return go(brokerCfg); }   // cached: window.open runs inside the click itself (no popup block); refresh in the background
+    return brokerConfig().then(go);
+  }
+  function brokerArgs(el) {
+    var w = el.closest ? el.closest('.ag-ctrw') : null, n = w && w.querySelector ? w.querySelector('.ag-ctr') : null;
+    var b = w && w.querySelector ? w.querySelector('.ag-ctr-brk') : null;
+    if (!b) return null;        // a name rendered without the Broker button (copy:false / broker:false) keeps its own behaviour
+    return { text: b.getAttribute('data-copy') || (n && n.getAttribute('data-contract')), sid: b.getAttribute('data-sid') || (n && n.getAttribute('data-sid')) };
+  }
+  function closestOf(e, sel) { return e.target && e.target.closest ? e.target.closest(sel) : null; }
+  var hold = null, holdFired = 0;
+  /* start the one config GET while contract-name.js loads in <head> — ahead of the page's own polls (only from that
+     file: a page that gets this block from ui-kit.js renders no contract until asked, and warms up on hover / click) */
+  if (typeof document !== 'undefined' && document.currentScript && /contract-name\.js/.test(document.currentScript.src || '') && document.readyState === 'loading' && typeof fetch === 'function') brokerConfig();
+  if (typeof document !== 'undefined') {
+    /* capture phase: Copy / Broker clicks never reach a row's own click (open chart / open history) */
+    document.addEventListener('click', function (e) {
+      var b = closestOf(e, '.ag-ctr-copy');
+      if (b) { e.preventDefault(); e.stopPropagation(); copy(b.getAttribute('data-copy')); return; }
+      var k = closestOf(e, '.ag-ctr-brk');
+      if (k) { e.preventDefault(); e.stopPropagation(); openBroker(k.getAttribute('data-copy'), k.getAttribute('data-sid')); return; }
+      if (holdFired && Date.now() - holdFired < 800 && closestOf(e, '.ag-ctr')) { e.preventDefault(); e.stopPropagation(); holdFired = 0; }   // the tap that ended a long-press is not a drawer click
+    }, true);
+    /* warm the config cache before the first click (hover / focus / touch on any contract name) */
+    var warm = function (e) { if (!brokerCache && closestOf(e, '.ag-ctrw')) brokerConfig(); };
+    document.addEventListener('pointerover', warm, true);
+    document.addEventListener('focusin', warm, true);
+    /* middle-click on the name → broker chart (left-click keeps the page's own chart drawer) */
+    document.addEventListener('mousedown', function (e) { if (e.button === 1 && closestOf(e, '.ag-ctr') && brokerArgs(e.target)) e.preventDefault(); }, true);   // no autoscroll
+    document.addEventListener('auxclick', function (e) {
+      if (e.button !== 1) return;
+      var n = closestOf(e, '.ag-ctr'), a = n ? brokerArgs(n) : null;
+      if (!a) return;
+      e.preventDefault(); e.stopPropagation();
+      openBroker(a.text, a.sid);
+    }, true);
+    /* long-press (~550 ms) on the name on a phone → broker chart; fired on touchend (a user gesture) */
+    document.addEventListener('touchstart', function (e) {
+      var n = closestOf(e, '.ag-ctr');
+      if (!brokerCache && closestOf(e, '.ag-ctrw')) brokerConfig();
+      if (!n || !brokerArgs(n) || !e.touches || e.touches.length !== 1) { hold = null; return; }
+      hold = { n: n, t: Date.now(), x: e.touches[0].clientX, y: e.touches[0].clientY, timer: setTimeout(function () { if (hold && hold.n === n && n.classList) n.classList.add('ag-ctr-hold'); }, 550) };
+    }, { capture: true, passive: true });
+    var endHold = function () { if (!hold) return; clearTimeout(hold.timer); if (hold.n.classList) hold.n.classList.remove('ag-ctr-hold'); hold = null; };
+    document.addEventListener('touchmove', function (e) {
+      if (hold && e.touches && e.touches[0] && (Math.abs(e.touches[0].clientX - hold.x) > 10 || Math.abs(e.touches[0].clientY - hold.y) > 10)) endHold();
+    }, { capture: true, passive: true });
+    document.addEventListener('touchcancel', endHold, true);
+    document.addEventListener('touchend', function (e) {
+      if (!hold) return;
+      var h = hold, long = Date.now() - h.t >= 550;
+      endHold();
+      if (!long) return;
+      var a = brokerArgs(h.n);
+      if (!a) return;
+      if (e.cancelable) e.preventDefault();     // no click → the drawer does not open
+      holdFired = Date.now();
+      openBroker(a.text, a.sid);
+    }, { capture: true, passive: false });
+    document.addEventListener('contextmenu', function (e) { if (hold && closestOf(e, '.ag-ctr')) e.preventDefault(); }, true);   // Android long-press menu
+  }
   var api = function (input, opts) { return build(input, opts); };
   api.text = function (input) { return build(input, { copy: false }).text; };
   api.html = function (input, opts) { return build(input, opts).html; };
   api.parseExpiry = parseExpiry;
   api.copy = copy;
+  api.copyRaw = copyRaw;
   api.css = CSS;
+  api.isSafeBrokerUrl = isSafeBrokerUrl;      // T176
+  api.brokerTarget = brokerTarget;
+  api.brokerFromApi = brokerFromApi;
+  api.brokerConfig = brokerConfig;
+  api.openBroker = openBroker;
+  api.BROKER_SETTINGS = BROKER_SETTINGS;
   window.agContract = api;
   /* T173-CONTRACT-END */
 })();

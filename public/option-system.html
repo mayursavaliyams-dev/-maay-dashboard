@@ -6,6 +6,7 @@
 <title>Option System Settings · Antigravity Pro</title>
 <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+<script src="/js/contract-name.js?v=20261013b"></script>
 <!--
   OPTION SYSTEM SETTINGS — config/option-system.json, the owner's single source of numbers
   (option-config.js, docs/206-OPTION-SYSTEM-CONFIG.md).
@@ -91,6 +92,17 @@
   .wsbox .why{ display:block; }
   td.rsn{ font-size:var(--fs-xs); color:var(--muted); overflow-wrap:anywhere; }
   td.lkey{ font-family:var(--font-num); color:var(--dim); font-size:var(--fs-xs); overflow-wrap:anywhere; min-width:9em; }
+  /* T176 Broker chart card */
+  .bk{ font-size:var(--fs-sm); }
+  .bk-grid{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 8px; align-items:center; margin:4px 0 6px; }
+  .bk-grid label{ color:var(--muted); font-size:var(--fs-xs); white-space:nowrap; }
+  .bk-grid input{ background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:4px 6px; font:inherit; font-size:var(--fs-sm); width:100%; min-width:0; }
+  .bk-grid input.bad{ border-color:var(--red); } .bk-grid input.dirty{ border-color:var(--amber); }
+  .bk-grid input:disabled{ opacity:.6; }
+  .bk-note{ font-size:var(--fs-xs); color:var(--amber); font-weight:700; overflow-wrap:anywhere; }
+  .bk-note:empty{ display:none; }
+  .bk .why{ margin-bottom:6px; overflow-wrap:anywhere; }
+  .bk-msg{ font-size:var(--fs-xs); overflow-wrap:anywhere; min-width:0; flex:1 1 12em; }
   td a.aud{ color:var(--info-text); font-size:var(--fs-xs); white-space:nowrap; }
   /* AG-ROOT-SCALE — the owner's 2560px panel: the shared tokens step up there
      (tokens.css), and rem here follows the root, so text grows and no box moves. */
@@ -140,6 +152,17 @@
           <span class="rk-ctl"><select id="rkScope" aria-label="risk scope"><option value="account">scope account</option><option value="own">scope own</option></select>
           <select id="rkU" aria-label="underlying for the new-entry check"></select></span></h3>
         <div id="riskPanel" class="rk-body"><span class="muted">loading…</span></div>
+      </div>
+      <div class="card bk" id="brokerCard">
+        <h3>Broker chart <span class="muted" style="font-size:var(--fs-xs);font-weight:600">the "↗ Broker" button next to every contract name</span></h3>
+        <div class="bk-note" id="bkNote" role="status" aria-live="polite"></div>
+        <div class="bk-grid">
+          <label for="bkName">Broker name</label><input id="bkName" maxlength="40" placeholder="e.g. Dhan" spellcheck="false" autocomplete="off">
+          <label for="bkBase">Base URL</label><input id="bkBase" maxlength="500" placeholder="https://… the broker's chart page" spellcheck="false" autocomplete="off" inputmode="url">
+          <label for="bkTpl">URL template</label><input id="bkTpl" maxlength="500" placeholder="optional: https://…{TOKEN}… or …{SYMBOL}…" spellcheck="false" autocomplete="off" inputmode="url">
+        </div>
+        <div class="why">Click "↗ Broker" = the exact name (e.g. <span class="num">AMBUJACEM 27 OCT 2026 CE 280.00</span>) is copied and the <b>base URL</b> opens in a new tab — paste the name in the broker's symbol search. Optional <b>URL template</b> (deep link): <b class="num">{TOKEN}</b> = Dhan securityId of the contract, <b class="num">{SYMBOL}</b> = the exact contract text; used when the contract has what the template needs, else the base URL. https only. Never put a login or session token in these links — a link with token=/session=/auth=/access_token=/jwt=/key=/password= or user:pass@ is refused and never opened. Middle-click or long-press a contract name does the same; a normal click keeps our chart.</div>
+        <div class="bar"><button class="btn" id="bkTest" type="button" title="Opens the base URL, or the template filled with a sample contract, in a new tab — saves nothing">Test</button><button class="btn primary" id="bkSave" type="button" disabled>Save broker chart</button><span id="bkMsg" class="bk-msg"></span></div>
       </div>
       <div class="card scroll">
         <h3>Change log <span class="muted" id="logSrc" style="font-size:var(--fs-xs);font-weight:600"></span></h3>
@@ -224,6 +247,7 @@
     var rows = [], last = null;
     D.keys.forEach(function (k) {
       if (SEC !== 'all' && k.section !== SEC) return;
+      if (/^brokerChart\./.test(k.key)) return;   // T176: edited in the Broker chart card (text URLs, not a number row)
       if (k.section !== last) { rows.push('<tr class="sec"><td colspan="4">' + esc(k.section) + '</td></tr>'); last = k.section; }
       rows.push('<tr><td><div>' + esc(k.label) + '</div><div class="key">' + esc(k.key) + '</div>' + (k.help ? '<div class="why">' + esc(k.help) + '</div>' : '') +
         (k.resolution ? '<div class="res">Resolved: owner pasted ' + esc(JSON.stringify(k.resolution.owner)) + ', file holds ' + esc(JSON.stringify(k.resolution.value)) + ' — ' + esc(k.resolution.why) + '</div>' : '') +
@@ -288,7 +312,7 @@
       D = j; hideRemoved(D);
       $('banner').style.display = j.ok ? 'none' : 'block';
       $('banner').textContent = j.ok ? '' : 'The file is INVALID — every module that reads it refuses to start until it is fixed:\n' + j.error;
-      renderChips(); renderNav(); render(); updateButtons();
+      renderChips(); renderNav(); render(); updateButtons(); bkSync();
     }).catch(function (e) { $('tb').innerHTML = '<tr><td colspan="4" class="err">' + esc(e.message) + '</td></tr>'; });
   }
   /* SAFE SAVE (docs/206 §9.4, docs/234): Save goes to POST /api/config/change {file, patch, who, reason, confirm:true}.
@@ -452,6 +476,94 @@
   };
   $('undo').onclick = function () { dirty = {}; $('saveMsg').innerHTML = ''; showWs(null); render(); updateButtons(); };
   ['who', 'reason'].forEach(function (id) { $(id).addEventListener('input', function () { $(id).classList.remove('bad'); }); });
+
+  /* ── T176 Broker chart card ──────────────────────────────────────────────────────────────────────────────
+     brokerChart { broker, baseUrl, symbolUrlTemplate } in config/option-system.json (S1 adds the key + validator).
+     Read from GET /api/option-system (values.brokerChart or brokerChart.* keys). Until the server has the key the
+     card shows "waiting for S1 config key — Save disabled" and never POSTs an unknown key. Save = the same safe path
+     as the main Save: who + reason → server dryRun → confirm dialog (old → new) → POST /api/config/change confirm:true. */
+  var BK = { present: false, broker: '', baseUrl: '', symbolUrlTemplate: '' }, BK_F = { broker: 'bkName', baseUrl: 'bkBase', symbolUrlTemplate: 'bkTpl' };
+  var BK_SAMPLE = { text: 'NIFTY 28 OCT 2026 CE 24850.00', sid: '35001' };   // Test only — a made-up sample, never saved
+  var CK = function () { return window.agContract || null; };
+  function bkVals() { return { broker: String($('bkName').value || '').trim(), baseUrl: String($('bkBase').value || '').trim(), symbolUrlTemplate: String($('bkTpl').value || '').trim() }; }
+  function bkErrors(v) {
+    var C = CK(), e = {};
+    if (!C) { e.baseUrl = 'contract-name.js did not load'; return e; }
+    if (/[<>"]/.test(v.broker)) e.broker = 'no < > " in the name';
+    if (v.baseUrl) { var a = C.isSafeBrokerUrl(v.baseUrl); if (!a.ok) e.baseUrl = a.why; }
+    if (v.symbolUrlTemplate) {
+      if (!/\{(TOKEN|SYMBOL)\}/.test(v.symbolUrlTemplate)) e.symbolUrlTemplate = 'a template needs {TOKEN} or {SYMBOL}';
+      else { var b = C.isSafeBrokerUrl(v.symbolUrlTemplate); if (!b.ok) e.symbolUrlTemplate = b.why; }
+    }
+    return e;
+  }
+  function bkChanged(v) { return Object.keys(BK_F).filter(function (k) { return v[k] !== (BK[k] || ''); }); }
+  function bkUpdate() {
+    var v = bkVals(), e = bkErrors(v), ch = bkChanged(v), keys = Object.keys(e);
+    Object.keys(BK_F).forEach(function (k) { var el = $(BK_F[k]); el.classList.toggle('bad', !!e[k]); el.classList.toggle('dirty', !e[k] && ch.indexOf(k) >= 0); });
+    $('bkSave').disabled = !BK.present || keys.length > 0 || !ch.length;
+    $('bkNote').textContent = BK.present ? '' : 'Waiting for S1 config key (brokerChart in option-system.json) — Save disabled. The fields and Test work; nothing is sent.';
+    if (keys.length) $('bkMsg').innerHTML = '<span class="err">' + esc(keys.map(function (k) { return ({ broker: 'Broker name', baseUrl: 'Base URL', symbolUrlTemplate: 'URL template' })[k] + ': ' + e[k]; }).join(' · ')) + '</span>';
+    else if (!/ok|err/.test($('bkMsg').innerHTML) || ch.length) $('bkMsg').innerHTML = ch.length ? '<span class="muted">' + ch.length + ' unsaved change' + (ch.length > 1 ? 's' : '') + '</span>' : '';
+  }
+  function bkSync() {
+    var C = CK(), was = BK, v = bkVals();
+    BK = C ? C.brokerFromApi(D) : { present: false, broker: '', baseUrl: '', symbolUrlTemplate: '' };
+    Object.keys(BK_F).forEach(function (k) { if (v[k] === (was[k] || '')) $(BK_F[k]).value = BK[k] || ''; });   // keep what the owner is typing
+    bkUpdate();
+  }
+  Object.keys(BK_F).forEach(function (k) { $(BK_F[k]).addEventListener('input', bkUpdate); });
+  $('bkTest').onclick = function () {
+    var C = CK(), v = bkVals();
+    if (!C) { $('bkMsg').innerHTML = '<span class="err">contract-name.js did not load</span>'; return; }
+    var t = C.brokerTarget(v, BK_SAMPLE.text, BK_SAMPLE.sid);
+    if (t.mode === 'refused') { $('bkMsg').innerHTML = '<span class="err">Not opened — ' + esc(t.why) + '</span>'; return; }
+    if (t.mode === 'none') { $('bkMsg').innerHTML = '<span class="err">Nothing to test — type a base URL or a URL template first.</span>'; return; }
+    try { window.open(t.url, '_blank', 'noopener,noreferrer'); } catch (e) { if (window.agCatch) window.agCatch('broker.test.open', e, 'window.open threw'); $('bkMsg').innerHTML = '<span class="err">The browser blocked the new tab: ' + esc(e.message) + '</span>'; return; }
+    $('bkMsg').innerHTML = '<span class="ok">Test opened (' + (t.mode === 'deep' ? 'template with the sample ' + esc(BK_SAMPLE.text) + ' / securityId ' + BK_SAMPLE.sid : 'base URL') + '): ' + esc(t.url) + ' — nothing saved</span>';
+  };
+  $('bkSave').onclick = function () {
+    var v = bkVals(), e = bkErrors(v), ch = bkChanged(v);
+    if (!BK.present) { $('bkMsg').innerHTML = '<span class="err">Not saved — the server has no brokerChart key yet (waiting for S1).</span>'; return; }
+    if (Object.keys(e).length || !ch.length) { bkUpdate(); return; }
+    var who = String($('who').value || '').trim(), reason = String($('reason').value || '').trim();
+    $('who').classList.remove('bad'); $('reason').classList.remove('bad');
+    if (who.length < 2 || who.length > 80 || /^settings page$/i.test(who)) { $('bkMsg').innerHTML = '<span class="err">Not saved: type your name in "Changed by" (top bar) first — every change is logged with it.</span>'; $('who').classList.add('bad'); $('who').focus(); return; }
+    if (reason.length < 5) { $('bkMsg').innerHTML = '<span class="err">Not saved: write a reason (top bar, at least 5 characters).</span>'; $('reason').classList.add('bad'); $('reason').focus(); return; }
+    /* the server's own shape: dotted brokerChart.* keys when it lists them, else the brokerChart object */
+    var dotted = (D && D.keys || []).some(function (k) { return /^brokerChart\./.test(k.key); }), p = {};
+    if (dotted) ch.forEach(function (k) { p['brokerChart.' + k] = v[k]; }); else p.brokerChart = { broker: v.broker, baseUrl: v.baseUrl, symbolUrlTemplate: v.symbolUrlTemplate };
+    var lines = ch.map(function (k) { return 'brokerChart.' + k + ':  ' + JSON.stringify(BK[k] || '') + '  →  ' + JSON.stringify(v[k]); });
+    $('bkSave').disabled = true;
+    var dry = MODE === 'new' ? postJson('/api/config/change', { file: 'option-system', patch: p, dryRun: true }).catch(function (er) { if (window.agCatch) window.agCatch('broker.save.dry', er, 'dry run failed — the confirm dialog still runs; the server re-checks'); return null; }) : Promise.resolve(null);
+    dry.then(function (d) {
+      if (d && d.j && d.j.dryRun === true && !d.j.ok) {
+        $('bkMsg').innerHTML = '<span class="err">Not saved — the server\'s dry run refused it (' + d.s + (d.j.code ? ' ' + esc(d.j.code) : '') + '): ' + esc(refusal(d)) + '</span>';
+        $('bkSave').disabled = false; return;
+      }
+      if (!window.confirm('Save the broker chart settings to config/option-system.json as "' + who + '"?\n\n' + lines.join('\n') + '\n\nReason: ' + reason + (d && d.j && d.j.dryRun === true ? '\n\nServer dry run: OK.' : '') + '\n\nThe ↗ Broker buttons use it on the next page load.')) {
+        $('bkMsg').innerHTML = '<span class="muted">Not saved — cancelled.</span>'; $('bkSave').disabled = false; return;
+      }
+      var fin = function (x, via) {
+        if (x.j.ok) {
+          BK = Object.assign({}, BK, v);
+          $('bkMsg').innerHTML = '<span class="ok">Saved broker chart' + (x.j.auditId ? ' · audit ' + esc(x.j.auditId) : '') + (via === 'old' ? ' · saved through the old route (reason not stored there)' : '') + '</span>';
+          if (CK() && CK().brokerConfig) CK().brokerConfig(true);
+          load(); loadLog();
+        } else {
+          $('bkMsg').innerHTML = '<span class="err">Not saved (' + x.s + (x.j.code ? ' ' + esc(x.j.code) : '') + '): ' + esc(refusal(x)) + '</span>';
+          $('bkSave').disabled = false;
+        }
+      };
+      var viaOld = function () { MODE = 'old'; return postJson('/api/option-system', { patch: p, who: who, reason: reason }).then(function (x) { fin(x, 'old'); }); };
+      return (MODE === 'old' ? viaOld() : postJson('/api/config/change', { file: 'option-system', patch: p, who: who, reason: reason, confirm: true }).then(function (x) {
+        if (x.s === 404 && !x.j.code) return viaOld();
+        fin(x, 'new');
+      }));
+    }).catch(function (er) { $('bkMsg').innerHTML = '<span class="err">' + esc(er.message) + '</span>'; $('bkSave').disabled = false; });
+  };
+  bkUpdate();
+  if (location.hash === '#brokerCard') setTimeout(function () { var c = $('brokerCard'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' }); if ($('bkBase')) $('bkBase').focus({ preventScroll: true }); }, 400);
   load(); loadLog();
 })();
 </script>

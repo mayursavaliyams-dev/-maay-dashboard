@@ -3185,3 +3185,109 @@ end of `<body>`, after the inline scripts. Whichever file loads first installs i
 
 **Rollback.** `git checkout <parent> -- public/ test/ui-contract-name.test.js` for the T173 files, or copy back from
 `backups/t173-contract_2026-10-13/`. Static files, no restart.
+
+## T176 broker chart button (2026-10-13 14:1x, market hours, S2)
+
+**Owner order.** Every contract name gets an "Open in broker chart" action. A left-click on the name still opens
+our own chart drawer.
+
+**What the owner sees.**
+- A small **"↗ Broker"** button after **Copy**, next to every contract name, on every page that uses the shared
+  formatter (contract-name.js / UIKit.formatContract, 35 pages).
+- Click it:
+  1. the exact name (for example `AMBUJACEM 27 OCT 2026 CE 280.00`) is copied to the clipboard;
+  2. `brokerChart.baseUrl` opens in a new tab (`window.open(url, '_blank', 'noopener,noreferrer')`);
+  3. a toast says **"Copied — paste in symbol search"**.
+- No base URL set yet: the name is copied only, and the toast says **"Copied — set the broker chart URL in
+  Settings"** with a link to `/option-system.html#brokerCard`.
+- **Deep link (later).** If `brokerChart.symbolUrlTemplate` is set, the button opens the filled template instead
+  of the base URL. The name is still copied.
+  - `{TOKEN}` = the Dhan securityId of the contract (only when the payload carries `securityId` / `security_id` /
+    `token`… as digits).
+  - `{SYMBOL}` = the exact contract text.
+  - Every value goes through `encodeURIComponent`, so `&`, `=`, `#` cannot add keys.
+  - A template that needs `{TOKEN}` on a contract without a securityId falls back to the base URL.
+- **Middle-click** on the name (auxclick button 1) and a **~550 ms long-press** on a phone (fired on touchend,
+  which counts as a user gesture) do the same as the button. A short tap or a scroll does not. The click that
+  ends a long-press does not open the drawer.
+
+**Safety: `agContract.isSafeBrokerUrl(url)`.** The UI refuses (never opens, shows a warning toast with the
+reason) a URL that:
+- is not `https://`;
+- has a `user:pass@` (or `user@`) part;
+- has a query or `#fragment` key naming a login/session secret: token, access_token, refresh_token, id_token,
+  session, sessionid, auth, authorization, jwt, key, api_key, apikey, secret, client_secret, password, pwd,
+  signature, and anything containing token / session / auth / passw / secret;
+- has a JWT-looking value (`eyJ….…`) under any key.
+
+The one exception is a token/securityId-type key whose value is exactly the placeholder `{TOKEN}`, or, after
+filling, that same numeric securityId. `password={TOKEN}` and `session={TOKEN}` are still refused. A
+non-numeric "token" in a payload is never written into the page. An unsafe template is refused outright; the
+UI does not quietly switch to the base URL.
+
+**Config.** `brokerChart { broker, baseUrl, symbolUrlTemplate }` in config/option-system.json. S1 adds the key and
+its validator (MAILBOX 13:55).
+- Read from `GET /api/option-system`, either `values.brokerChart` or the `brokerChart.*` keys.
+- Read **once per page**, as one shared Promise.
+- The page's polls on the dashboard were measured at 38 s for this GET mid-session, behind dozens of queued
+  polls, so:
+  - the GET starts while contract-name.js loads in `<head>`, before the polls (only from that file, not from
+    the ui-kit copy);
+  - the last good copy is kept in localStorage (`ag.brokerChart.v1`, URLs only, checked again at use), so the
+    click can open the tab inside the gesture;
+  - the GET gives up after 4 s: the name is copied, the toast says "broker settings not loaded yet", and the
+    next click retries.
+- Every failure goes through agCatch. There are no silent catches.
+
+**Settings card.** "Broker chart" card on /option-system.html (`#brokerCard`, right column above the change log):
+- fields: broker name, base URL, URL template;
+- help text: `{TOKEN}` = Dhan securityId, `{SYMBOL}` = exact contract text, and no login tokens;
+- live validation with the same `isSafeBrokerUrl`;
+- **Test** opens the base URL, or the template filled with a sample (`NIFTY 28 OCT 2026 CE 24850.00` /
+  securityId 35001), in a new tab. Nothing is saved and there is no POST;
+- **Save** uses the page's SAFE path:
+  1. "Changed by" + Reason from the top bar;
+  2. `POST /api/config/change {file:'option-system', patch, dryRun:true}`; a dry-run refusal stops here;
+  3. a confirm dialog listing old → new;
+  4. `POST /api/config/change {…, who, reason, confirm:true}`, with a 404 fallback to the old route, as in the
+     main Save;
+  5. the patch is the dotted `brokerChart.*` keys when the server lists them, else `{brokerChart:{…}}`.
+- **Until S1's key exists**, the card says "Waiting for S1 config key … — Save disabled". Save stays disabled
+  and never POSTs an unknown key. The fields and Test still work.
+- The `brokerChart.*` rows are left out of the number table, because the card edits them.
+
+**Files.**
+- public/js/contract-name.js and the identical block in public/js/ui-kit.js (parity test).
+- public/option-system.html.
+- A one-line cache-bust on 34 pages: `contract-name.js?v=20261013b`. JS files carry no no-cache header, so
+  without the bump a browser could keep the pre-T176 file.
+- test/ui-broker-chart.test.js (new).
+
+**Evidence.**
+- **Verified.** test/ui-broker-chart.test.js has 101 assertions:
+  - the button in both copies; no text node (CSV still reads only the name); exact data-copy; data-sid only
+    for a numeric id; copy:false / broker:false;
+  - 23 isSafeBrokerUrl assertions (15 refused query keys among them); template filling + encoding; base / none / refused;
+  - fake-DOM click: copy + `window.open(…,'noopener,noreferrer')` + toast;
+  - the empty-baseUrl message with the settings link; deep link; unsafe → not opened;
+  - a left-click on the name is not taken; middle-click opens, right-click does not;
+  - long-press ≥ 550 ms opens; a short tap and a scroll do not;
+  - a single GET per page; the head prefetch; the remembered copy opens inside the click; the 4 s give-up;
+  - the card: disabled + note with no key, 0 POST, Test with noopener, unsafe refused; mocked safe save
+    (dryRun → confirm → confirm:true body), cancel, dry-run refusal, missing name, and the object-shape patch.
+- **Verified.** All 49 test/ui-*.test.js files, perf-budget and test/ui-contract-name (46) pass.
+- **Measured.** Headless Edge at 1440 and 390, GET only (non-GET aborted: 0), live bot 14:0x
+  (reports/ui/2026-10-13/t176-*, script t176-shots.js, BACKUP=1 = before).
+  - The pages were dashboard, alerts, iv-oi-ema and option-system.
+  - Sideways page scroll was 0 everywhere.
+  - No new page or console errors. Both runs show only:
+    - the dashboard's 30 s networkidle timeout;
+    - one existing 404 on dashboard/390 and on option-system (risk-module status, S1 T129).
+  - Buttons: dashboard 142 of 150 names (the rest use copy:false inside links), alerts 48 of 48. iv-oi-ema's
+    default tab renders no contract.
+  - A real click on dashboard and alerts copied the name, opened nothing (no base URL yet) and showed "Copied —
+    set the broker chart URL in Settings" with the link.
+  - The option-system card shows the waiting note, Save is disabled, and the card fits at 390 (right edge 374).
+
+**Rollback.** Copy back from `backups/t176-broker_2026-10-13/` (contract-name.js, ui-kit.js, option-system.html and
+the 34 pages) or `git revert` the T176 commit. Static files, no restart.
