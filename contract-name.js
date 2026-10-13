@@ -350,10 +350,16 @@ function _looksLikeContract(o, ctx, m) {
 }
 
 /**
- * Adds the six fields to every contract-like object in `body` (in place). Bounded: at most
+ * Adds the six fields to every contract-like object in `body`. Bounded: at most
  * `maxNodes` objects are visited; a cut walk is COUNTED (stats.truncated), never silent.
+ *   copy:false (default) — writes into `body` itself (tools / reports that own their object).
+ *   copy:true  — copy-on-write (T174): `body` and everything under it is never changed; only a
+ *                tagged row and its parents are shallow-copied, the answer is `result.body`
+ *                (=== body when nothing was tagged). The /api hook uses this: route bodies are
+ *                often LIVE module objects (gamma-blast recent, agents trades) that _saveTrades
+ *                would otherwise persist with the added fields.
  */
-function enrich(body, { maxNodes = 60000, path: reqPath = null } = {}) {
+function enrich(body, { maxNodes = 60000, path: reqPath = null, copy = false } = {}) {
   const t0 = Date.now();
   const m = _loadMaster();
   let nodes = 0;
@@ -362,13 +368,22 @@ function enrich(body, { maxNodes = 60000, path: reqPath = null } = {}) {
   let noExp = 0;
   let cut = false;
   const walk = (node, ctx, parentKey) => {
-    if (cut || node === null || typeof node !== 'object') return;
-    if (++nodes > maxNodes) { cut = true; return; }
+    if (cut || node === null || typeof node !== 'object') return node;
+    if (++nodes > maxNodes) { cut = true; return node; }
     if (Array.isArray(node)) {
-      if (!node.length || node[0] === null || typeof node[0] !== 'object' || Array.isArray(node[0])) return;
-      for (const x of node) walk(x, ctx, parentKey);
-      return;
+      if (!node.length || node[0] === null || typeof node[0] !== 'object' || Array.isArray(node[0])) return node;
+      let outArr = node;
+      for (let i = 0; i < node.length; i++) {
+        const x = node[i];
+        const y = walk(x, ctx, parentKey);
+        if (y !== x) { if (outArr === node) outArr = node.slice(); outArr[i] = y; }
+      }
+      return outArr;
     }
+    // copy mode: an object with its own serialisation (Date, class with toJSON) is sent as it is
+    if (copy && typeof node.toJSON === 'function') return node;
+    let out = node;
+    const own = () => { if (copy && out === node) out = { ...node }; return out; };
     const c = { ...ctx };
     const kt = CTX_TYPE_KEYS[parentKey];
     if (kt) c.optionType = kt;
@@ -381,31 +396,36 @@ function enrich(body, { maxNodes = 60000, path: reqPath = null } = {}) {
     if (!('contractName' in node) && _looksLikeContract(node, c, m)) {
       const r = resolveContract(node, c);
       if (r.underlying && r.optionType) {
-        node.contractName = r.contractName;
-        node.expiryDate = r.expiryDate;
-        if (node.underlying === undefined) node.underlying = r.underlying;
-        if (node.optionType === undefined) node.optionType = r.optionType;
-        if (node.strike === undefined || typeof node.strike === 'string') node.strike = r.strike;
-        if (node.securityId === undefined) node.securityId = r.securityId;
-        node.contractNameSource = r.contractNameSource;
-        if (r.contractNameWhy) node.contractNameWhy = r.contractNameWhy;
+        const o = own();
+        o.contractName = r.contractName;
+        o.expiryDate = r.expiryDate;
+        if (o.underlying === undefined) o.underlying = r.underlying;
+        if (o.optionType === undefined) o.optionType = r.optionType;
+        if (o.strike === undefined || typeof o.strike === 'string') o.strike = r.strike;
+        if (o.securityId === undefined) o.securityId = r.securityId;
+        o.contractNameSource = r.contractNameSource;
+        if (r.contractNameWhy) o.contractNameWhy = r.contractNameWhy;
         rows++;
         if (r.expiryDate) { stats.withExpiry++; withExp++; } else { stats.noExpiry++; noExp++; }
       }
     }
     for (const key of Object.keys(node)) {
       const v = node[key];
-      if (v && typeof v === 'object') walk(v, c, key);
+      if (v && typeof v === 'object') {
+        const w = walk(v, c, key);
+        if (w !== v) own()[key] = w;
+      }
     }
+    return out;
   };
-  walk(body, {}, null);
+  const outBody = walk(body, {}, null);
   const ms = Date.now() - t0;
   stats.responses++;
   if (rows) { stats.enrichedResponses++; stats.rows += rows; _countPath(reqPath, withExp, noExp); }
   if (cut) { stats.truncated++; stats.lastTruncatedPath = reqPath; }
   stats.totalMs += ms;
   if (ms > stats.maxMs) stats.maxMs = ms;
-  return { rows, nodes, truncated: cut, ms };
+  return { rows, nodes, truncated: cut, ms, body: outBody };
 }
 
 function status() {

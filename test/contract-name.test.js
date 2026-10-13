@@ -100,6 +100,31 @@ console.log('\n3. enrich — the /api JSON hook');
   ok(b.truncated && CN.status().api.truncated === before + 1, 'a walk cut by maxNodes is counted (no silent cap)');
 }
 
+console.log('\n3b. copy-on-write (T174): the /api hook never writes into the route\'s own object');
+{
+  // shape of /api/gamma-blast/status recent = this._allTrades.slice(-15): the SAME ledger objects
+  const ledger = [{ id: 'g1', inst: 'NIFTY', side: 'PE', strike: '24850', expiry: '2026-10-14', entry: 31.5, pnl: null }];
+  const snap = JSON.stringify(ledger);
+  const body = { ok: true, recent: ledger.slice(-15), when: new Date(0) };
+  const r = CN.enrich(body, { copy: true });
+  eq(JSON.stringify(ledger), snap, 'live ledger rows are byte-identical after enrich(copy) (strike stays a string, no new keys)');
+  ok(!('contractName' in body.recent[0]) && body.recent[0] === ledger[0], 'the route body still points at the untouched ledger row');
+  eq([r.body.recent[0].contractName, r.body.recent[0].strike, r.body.recent[0].id], ['NIFTY 14 OCT 2026 PE 24850.00', 24850, 'g1'], 'the answer carries the tagged copy');
+  ok(r.body !== body && r.body.recent !== body.recent && r.body.when === body.when, 'only the tagged row and its parents are copied; a Date is passed through');
+  eq(r.rows, 1, 'one contract row counted');
+  const plain = { ok: true, rows: [{ a: 1 }], nested: { b: [1, 2] } };
+  ok(CN.enrich(plain, { copy: true }).body === plain, 'nothing to tag -> the same object is sent (no copy cost)');
+  // the hook itself on a stub app: res.json gets the copy, the module object stays clean
+  const { installJsonHook } = require('../contract-name.mount.js');
+  let mw = null;
+  installJsonHook({ use: (p, fn) => { mw = fn; } });
+  let sent = null;
+  const res = { json: (b) => { sent = b; return b; } };
+  mw({ path: '/gamma-blast/status' }, res, () => {});
+  res.json(body);
+  ok(sent.recent[0].contractName === 'NIFTY 14 OCT 2026 PE 24850.00' && JSON.stringify(ledger) === snap, 'installJsonHook: answer tagged, ledger unchanged');
+}
+
 console.log('\n4. alerts-engine message head');
 {
   const A = require('../alerts-engine.js');

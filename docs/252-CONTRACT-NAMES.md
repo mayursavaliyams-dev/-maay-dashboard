@@ -60,6 +60,7 @@ How the `/api` hook enriches a row:
 - `side: 'BUY'`, candle arrays and plain objects are left alone.
 - **Bounded walk:** at most 60,000 objects per answer. A walk that is cut short is counted in `api.truncated`, never silent.
 - A hook error is logged (rate-limited) and the body goes out unchanged.
+- **Copy-on-write (T174, S1 2026-10-13 14:0x):** the hook calls `enrich(body, { copy: true })` and sends `result.body`. The route's own object is never changed: only a tagged row and its parent objects/arrays are shallow-copied; an answer with no contract row is sent as the same object (no copy cost). Why: some routes answer with LIVE module objects (`/api/gamma-blast/status` `recent` = `_allTrades.slice(-15)`, `/api/agents/trades`), and an in-place write would have been persisted into the paper ledgers by `_saveTrades`. Test: `test/contract-name.test.js` §3b (ledger byte-identical, answer tagged, hook on a stub app). `enrich(body)` without `copy` still writes in place for tools/reports that own their object.
 
 ## 4. API row fields (for S2)
 

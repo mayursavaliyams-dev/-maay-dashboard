@@ -7,6 +7,7 @@
  *                         underlying, expiryDate, optionType, strike, contractName, securityId.
  *                         Additive only: an existing underlying / optionType / strike / securityId is
  *                         kept; contractName + expiryDate are the owner's fields and always set.
+ *                         Copy-on-write (T174): the route's own object is never changed.
  *                         A hook error is logged (rate-limited) and the body goes out unchanged.
  *   mount(app)            GET /api/contract-name/status · GET /api/contract-name?underlying=&expiry=&type=&strike=
  *                         | ?securityId=  (one name, for reports / tools / S2)
@@ -20,15 +21,18 @@ function installJsonHook(app) {
   app.use('/api', (req, res, next) => {
     const send = res.json.bind(res);
     res.json = (body) => {
+      let out = body;
       if (body && typeof body === 'object') {
-        try { CN.enrich(body, { path: req.path }); }
+        // copy-on-write (T174): never write into the route's own object — it may be a live ledger row
+        try { out = CN.enrich(body, { path: req.path, copy: true }).body; }
         catch (e) {
+          out = body;
           _hookErrors++;
           _lastHookError = `${new Date().toISOString()} ${req.path}: ${e.message}`;
           if (_hookErrors <= 5 || _hookErrors % 100 === 0) console.warn(`[contract-name] enrich failed (#${_hookErrors}) on ${req.path}: ${e.message} — body sent unchanged`);
         }
       }
-      return send(body);
+      return send(out);
     };
     next();
   });
