@@ -74,7 +74,7 @@ class DhanTickFeed extends EventEmitter {
     this.sentMode = new Map();        // T152: key → RequestCode it was subscribed with on the current connection
     this.lastMsgAt = 0; this.lastWantAt = 0; this.openedAt = 0;
     this.retryTimer = null; this.attempt = 0; this.pausedUntil = 0; this.idleTimer = null;
-    this.stats = { connects: 0, closes: 0, packets: 0, served: 0, fellBack: 0, lastDisconnect: null, lastError: null, overLimit: 0, noDepth: 0, depthRejected: 0, fullRefused: 0, fullResubscribed: 0 };
+    this.stats = { connects: 0, closes: 0, packets: 0, served: 0, fellBack: 0, lastDisconnect: null, lastError: null, lastClose: null, closesLog: [], overLimit: 0, noDepth: 0, depthRejected: 0, fullRefused: 0, fullResubscribed: 0 };
   }
 
   _wsImpl() { if (!this.WS) this.WS = require('ws'); return this.WS; }
@@ -219,9 +219,17 @@ class DhanTickFeed extends EventEmitter {
     ws.on('message', (data) => { if (this.ws === ws) this._onMessage(data); });
     ws.on('pong', () => { if (this.ws === ws) this.lastMsgAt = this.now(); });
     ws.on('error', (e) => { this.stats.lastError = String((e && e.message) || e).replace(/token=[^&\s]+/g, 'token=***').slice(0, 160); });
-    ws.on('close', () => {
+    ws.on('close', (code, reason) => {
       if (this.ws !== ws) return;
       this.stats.closes++;
+      /* T170 step 1 (2026-10-13): keep WHY the socket closed — 9 short closes that day and nothing named the cause */
+      const at = this.now();
+      const c = { at: new Date(at).toISOString(), code: Number.isInteger(code) ? code : null,
+        reason: String(reason || '').replace(/token=[^&\s]+/g, 'token=***').slice(0, 120) || null,
+        openForMs: this.open && this.openedAt ? at - this.openedAt : null, intended: !!this._closing };
+      this.stats.lastClose = c;
+      const log = (this.stats.closesLog = this.stats.closesLog || []);
+      log.push(c); if (log.length > 50) log.splice(0, log.length - 50);
       const wasClosing = this._closing;
       this._reset();
       this.emit('close');
