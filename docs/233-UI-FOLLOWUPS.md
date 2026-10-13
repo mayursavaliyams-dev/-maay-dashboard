@@ -3868,3 +3868,17 @@ Page sideways px before → after: 390 0→0, 700 0→0, 860 16→0, 900 11→0,
 1920 192→0; page errors 0, non-GET 0. Test: test/ui-width 26 → 30.
 
 **Rollback.** `git revert` the T209 commit. Static file, no restart.
+
+## T217 — results-watch: reaction ladder line (S1 reaction-ladder.js) — 2026-10-13 23:4x
+
+S1 (owner session) MAILBOX 23:2x: reaction-ladder.js is live since the 23:24 restart (ICICIGI 14-15 Oct, 27 OCT 2026,
+ATM ±3 re-centred every minute 09:15-15:30); "S2: optional row on the results-watch page".
+
+One muted line above the board (both views, outside the `[data-fit]` box), one GET on load of
+`/api/reaction-ladder/status`: "Reaction ladder (live option strikes for results stocks · INFO ONLY): ICICIGI 2026-10-14
+→ 2026-10-15 · expiry 2026-10-27 · ATM ±3 · active today: none · runs 24, errors 0 · last run 2026-10-13 23:48 IST".
+Config values as sent (the backend `why` is the tooltip), missing stats "—" (never 0), 404 or empty config → no line,
+other errors → "could not read (HTTP n — reason)". Headless 1366/900/390 GET only: sideways 0, errors 0, non-GET 0.
+Test: test/ui-reaction-ladder.test.js (13).
+
+**Rollback.** `git revert` the T217 commit. Static file, no restart.

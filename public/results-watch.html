@@ -54,6 +54,7 @@
   .btn:hover{ border-color:var(--blue); }
   .btn:focus-visible{ outline:none; box-shadow:var(--focus); }
   .btn:disabled{ opacity:.55; cursor:not-allowed; }
+  .rlad{ font-size:var(--fs-xs); color:var(--muted); overflow-wrap:anywhere; line-height:1.5; margin:0 0 6px; } .rlad b{ color:var(--text); }
   .status{ display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; font-size:var(--fs-sm); color:var(--muted); min-height:20px; }
   .status b{ color:var(--text); }
 
@@ -229,6 +230,8 @@
   </form>
 
   <div class="status" id="status"></div>
+
+  <div class="rlad" id="rlad" role="note" hidden></div>
 
   <div class="main" data-fit id="main" data-view="board">
     <section class="card" id="board" aria-label="Results board">
@@ -763,6 +766,27 @@
     if (!r) return;
     if (r.closest('#board')) loadBoard(); else load();
   });
+  /* T217: S1 reaction ladder (reaction-ladder.js, MAILBOX 2026-10-13 23:2x) — which results stocks get live ATM ±N
+     option strikes, as sent; 404 or no config → no line; read only, one GET on load. */
+  function ladderHtml(b) {
+    var cfg = Array.isArray(b && b.config) ? b.config : [], act = Array.isArray(b && b.activeToday) ? b.activeToday : [], st = (b && b.stats) || {};
+    if (!cfg.length) return '';
+    return '<b>Reaction ladder</b> <span class="muted">(live option strikes for results stocks · INFO ONLY)</span>: '
+      + cfg.map(function (c) { return '<span title="' + esc(c.why || '') + '"><b>' + esc(dash(c.symbol)) + '</b> ' + esc(dash(c.from)) + ' → ' + esc(dash(c.to)) + ' · expiry ' + esc(dash(c.expiry)) + ' · ATM ±' + esc(dash(c.strikesEachSide)) + '</span>'; }).join(' · ')
+      + ' · active today: ' + (act.length ? esc(act.map(function (a) { return (a && a.symbol) || String(a); }).join(', ')) : 'none')
+      + ' · runs ' + esc(dash(st.runs)) + ', errors ' + esc(dash(st.errors)) + (st.lastError ? ' (last: ' + esc(st.lastError) + ')' : '')
+      + ' · last run ' + (st.lastRunAt ? hm(st.lastRunAt) : '—');
+  }
+  function loadLadder() {
+    getJson('/api/reaction-ladder/status').then(function (r) {
+      var el = $('rlad');
+      if (r.state === 'notmounted') { el.hidden = true; return; }
+      if (r.state !== 'ok') { el.textContent = 'Reaction ladder: could not read (' + (r.status ? 'HTTP ' + r.status : 'no answer') + (r.msg ? ' — ' + r.msg : '') + ')'; el.hidden = false; return; }
+      var h = ladderHtml(r.body);
+      el.innerHTML = h; el.hidden = !h;
+    });
+  }
+  loadLadder();
   (function initDay() {
     var d = q().get('day');
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
