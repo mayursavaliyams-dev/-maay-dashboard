@@ -47,4 +47,18 @@ if (fs.existsSync(rep)) {
 ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflow-x:auto; overflow-y:hidden; max-width:100%; \} \}/.test(alerts),
   'alerts.html 601-1365 px: the data region is a sideways-only box (fit.js head + foot bar), 1366+ unchanged');
 
+// T189 (headless 2026-10-13 19:3x, 1024 px): home 53 px, news-diagram 31 + 25 px, watchlists 92 px → 0 (1366 / 390 unchanged 0)
+{
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', f), 'utf8');
+  const home = read('home.html'), nd = read('news-diagram.html'), wl = read('watchlists.html');
+  ok(/\.hc-hd\{[^}]*flex-wrap:wrap/.test(home) && /\.hc \.uik-stats\{white-space:normal/.test(home),
+    'home.html: card header wraps (Forward test link) and the stats chip wraps inside a narrow card');
+  ok(/\.bar\{[^}]*grid-template-columns:2\.2rem 1\.2rem minmax\(0,6\.4rem\) minmax\(0,1fr\) 3\.6rem/.test(nd) && /#d5b th\{white-space:normal\}/.test(nd),
+    'news-diagram.html: D4 bar columns may shrink, D5 feed table headers wrap');
+  ok(/@media\(max-width:1100px\)\{\.cols\{grid-template-columns:240px minmax\(0,1fr\)\}/.test(wl) && /\.tag\{white-space:normal;display:inline-block/.test(wl),
+    'watchlists.html ≤ 1100 px: narrower list column, tags wrap → symbol table fits');
+  const t189 = home.slice(home.indexOf('T189'), home.indexOf('T189') + 300) + nd.slice(nd.indexOf('T189') - 80, nd.indexOf('T189')) + wl.slice(wl.indexOf('max-width:1100px') - 10, wl.indexOf('T189'));
+  ok(!/overflow(-y)?\s*:\s*(auto|scroll)/.test(t189) && !/max-height/.test(t189), 'the T189 rules add no inner scroll and no height cap');
+}
+
 console.log(`\nui-width: ${pass} passed`);

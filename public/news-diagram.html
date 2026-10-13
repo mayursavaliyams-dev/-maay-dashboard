@@ -67,7 +67,7 @@ input[type=search]{width:7rem;text-transform:uppercase}
 .edge{stroke:var(--border2);stroke-width:1px}
 /* D4 bars: HTML rows, re-sorted with a transform transition */
 .bars{position:relative}
-.bar{position:absolute;left:0;right:0;height:1.65rem;display:grid;grid-template-columns:2.2rem 1.2rem 6.4rem 1fr 3.6rem;align-items:center;gap:.3rem;padding:0 .5rem;transition:transform .6s ease;cursor:pointer;font-size:.8rem}
+.bar{position:absolute;left:0;right:0;height:1.65rem;display:grid;grid-template-columns:2.2rem 1.2rem minmax(0,6.4rem) minmax(0,1fr) 3.6rem;align-items:center;gap:.3rem;padding:0 .5rem;transition:transform .6s ease;cursor:pointer;font-size:.8rem}
 .bar:hover{background:var(--panel2)}
 .bar .rk{font-family:var(--font-num);color:var(--muted);text-align:right}
 .bar .ar{font-weight:900;text-align:center}
@@ -181,6 +181,7 @@ tr.fresh-row td{background:color-mix(in srgb, var(--blue) 7%, transparent)}
   .grid.radar{grid-template-rows:auto}
   .pane > .pb{flex:none;min-height:0;overflow:visible}
   #d1 .pb,#d3 .pb{height:clamp(340px,56vh,640px);overflow:hidden}
+  #d5b th{white-space:normal} #d5b td{overflow-wrap:anywhere}   /* T189: D5 feed table fits its pane at 1024 */
   @media (max-width:760px){ .grid,.grid.radar{grid-auto-rows:auto} #d1 .pb,#d3 .pb{height:320px} }
   /* T125 visual QA: on a desktop the row is as tall as the D4 list (50+ stocks), so D1 / D3 were stretched into
      ~2,000 px boxes that were empty below their drawing. They now keep their own height and ride under the top

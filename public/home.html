@@ -37,7 +37,8 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2) var(--sp-3);align-content:start;padding:1px}
 .hc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-1);padding:8px 12px;min-width:0;display:flex;flex-direction:column;gap:4px;min-height:0}
 .hc.w2{grid-column:span 2}
-.hc-hd{display:flex;align-items:center;gap:6px;min-width:0}
+.hc-hd{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}   /* T189: link wraps under the title at 1024, never past the card */
+.hc .uik-stats{white-space:normal;overflow-wrap:anywhere}                    /* T189: stats chip wraps inside a narrow card */
 .hc-hd h2{margin:0;font-size:var(--fs-14);font-weight:800;display:flex;align-items:center;gap:2px;white-space:nowrap}
 .hc-hd .bd{display:flex;gap:4px;flex-wrap:wrap}
 .hc-hd a.go{margin-left:auto;font-size:var(--fs-12);font-weight:700;color:var(--info-text);white-space:nowrap;text-decoration:none;padding:2px 0}

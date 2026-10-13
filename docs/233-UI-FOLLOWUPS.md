@@ -3601,3 +3601,23 @@ Headless Edge 1366/390 dark/light, live + fixture (incl. day switch 10-12 ↔ 10
 non-GET 0, console only the expected 404s (route + favicon). Shots reports/ui/2026-10-13/t145/.
 
 **Rollback.** `git revert` the T145 commit (static files, no restart).
+
+## T189 1024 px (tablet) sideways scroll — page part (2026-10-13 19:4x, after the close, S2)
+
+Probe = elements past the viewport with no clipping ancestor (tmp/s2-t189-probe.js, GET only).
+- home.html 53 → 0 px: Paper card header ("Forward test →" link pushed past the card) and the n/PF/win stats chip
+  (nowrap 126 px). `.hc-hd` wraps; `.hc .uik-stats` wraps inside a card.
+- news-diagram.html 31 → 0 px: D4 rank bar had fixed columns (2.2 + 1.2 + 6.4 + 1fr + 3.6 rem) wider than its pane;
+  the symbol + track columns are now minmax(0, …) (symbol already ellipsis). Then D5 feed table 25 px: headers wrap,
+  cells may break.
+- watchlists.html 92 → 0 px: ≤ 1100 px the list column is 240 px (was 300), cell side padding 5 px, the
+  "no ProPicks row" tag wraps as an inline-block pill.
+- results-watch.html: 1 px, no unclipped element found (sub-pixel) — left.
+- 1366 and 390 re-probed on all three: 0 px. No inner scroll, no height cap (test/ui-width +4 → 13).
+
+**Left for T190 (shared ui-kit, 59 pages).** At 1024 the top-bar tabs need 876 px and get 468 (11 tabs); they sit in
+a hidden-scrollbar sideways box, so ALERTS / REPORTS / SETTINGS are only reachable by swipe or the rail. Padding or
+two-line labels cannot close a 408 px gap → needs a "More ▾" overflow menu (the ≤ 600 px bottom sheet already has
+one). Also home Market card: the CLOSED chips are clipped inside the card at 1024 (not a page scroll).
+
+Shots reports/ui/2026-10-13/t189/. Rollback: `git revert` the T189 commit (static files, no restart).
