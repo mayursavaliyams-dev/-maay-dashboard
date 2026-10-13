@@ -920,6 +920,17 @@ module.exports = function mountEmaCross(app, deps) {
           alerts: touched.map((a) => a.id), alertKept: true, note: 'the alert stays as emitted; this bar differs from the official exchange bar' });
       }
     }
+    /* T128: a process restarted after 15:35 holds no WebSocket-decided bar of the day → it cannot reconcile; its zeros
+       would overwrite the real summary. Keep the earlier process's DAY_SUMMARY (restored), else unknown = null, never 0. */
+    if (!sum.stocks && !((S.final && S.final.decideLatMs) || []).length) {   // decided nothing in this process (a WS-dead day still decides via REST → keeps its summary)
+      let prev = null;
+      try { for (const l of fs.readFileSync(file(`ema-cross-latency-${day}.jsonl`), 'utf8').split('\n')) { if (!l) continue; let r; try { r = JSON.parse(l); } catch (e) { continue; } if (r && r.kind === 'DAY_SUMMARY' && r.reconcile && r.reconcile.stocks > 0) prev = r.reconcile; } }
+      catch (e) { if (e.code !== 'ENOENT') S.lastError = `reconcile restore: ${e.message}`; }
+      const why = 'this process holds no WebSocket-decided bar of the day (restarted after the 15:35 reconcile)';
+      S.reconcile = prev ? { ...prev, restored: true, restoredAt: at, why: `${why}; numbers restored from the earlier process's DAY_SUMMARY` }
+        : { day, at, stocks: 0, bars: null, match: null, mismatch: null, unverifiable: null, alertsChecked: null, alertsFlagged: null, alertsOfficial: null, restored: false, why: `${why}; no earlier DAY_SUMMARY for ${day} → unknown` };
+      return S.reconcile;
+    }
     for (const a of S.stockAlerts) if (!a.reconcile && a.src === 'rest') { a.reconcile = { status: 'OFFICIAL', fields: [], at }; sum.alertsOfficial++; }
     if (dir && out.length) { try { fs.mkdirSync(dir, { recursive: true }); fs.appendFileSync(file(`ema-cross-reconcile-${day}.jsonl`), out.map((r) => JSON.stringify(r)).join('\n') + '\n'); } catch (e) { S.lastError = `reconcile log: ${e.message}`; } }
     S.reconcile = sum;
