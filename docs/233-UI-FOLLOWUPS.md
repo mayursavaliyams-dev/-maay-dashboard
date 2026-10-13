@@ -3673,3 +3673,33 @@ visible there; nothing else changed on phone.
 Tests: new test/ui-stock-hl-open.test.js (9); all 53 ui-* + perf-budget pass; S1's stock-hl (77) and
 stock-hl-open-t18 (6) pass. Shots reports/ui/2026-10-13/t198/. Scratch tmp/s2-t198-shot.js.
 Rollback: `git revert` the T198 commit.
+
+## T202 — data-panel.html [hidden] guard (2026-10-13 22:3x, c2c6ab20)
+
+Problem: S1's full suite (MAILBOX 22:1x) found test/fo-analyst.test.js red: the T145 Phase 2 day picker sets
+`sel.hidden`, but data-panel.html had no `[hidden]{display:none}` rule, so any later author `display` rule
+would keep a hidden element visible. Fix: `[hidden]{display:none!important}` as the first rule of the page
+style. The test was not touched; fo-analyst 109 pass ("all 17 page(s) that toggle the hidden attribute
+define the guard"). Rollback: `git revert c2c6ab20`.
+
+## T205 — feed chip keeps the backend N/A for a source switched off after blocked runs (2026-10-13 22:3x, 90467a12)
+
+Problem: S1 T41 (65aad981, live after the next restart) turns the buzz Reddit lane off after 12+ blocked runs
+that never succeeded: the source row comes as `on:false, status:'N/A', na:<reason>` but still carries
+`blockedRuns` (65 live) and `lastOkAt:null`. The shared T52 rule in public/js/feed-state.js checked
+"blockedRuns > 0 and never OK" FIRST, so the chip would have turned red BLOCKED "never succeeded" — the page
+would say the source is being blocked right now, when the backend has stopped asking.
+
+Fix (public/js/feed-state.js classify/chipHtml): status `N/A` with blockedRuns > 0 → state N/A, tone `na`
+(grey), not blocked, note "stopped after N blocked runs[, never succeeded]" shown muted after the chip; the
+news-diagram tooltip keeps the backend `na` reason as sent. A source still asking (BACKOFF / FAIL, never OK)
+keeps the red BLOCKED rule. Plain N/A with 0 runs (no key) is unchanged. Cache version
+feed-state.js?v=20261013205 on news-diagram, home, news-panel.
+
+Tests: test/ui-feed-state 53 → 63 (S1's reddit shape, one-run wording, short form, still-asking BACKOFF stays
+BLOCKED, strip text, muted colour, script versions); 57 files (ui-* + perf-budget + fo-analyst + testing-rule +
+repo-integrity + ema-scanner) pass. Headless Edge 1366/390, GET only, /api/buzz/view reddit row rewritten to
+the T41 shape in the browser: news-diagram strip "S2 reddit: n/a stopped after 65 blocked runs, never
+succeeded", no BLOCKED, sideways 0, errors 0, non-GET 0; home buzz card "Sources on 2 of 5" unchanged.
+Shots reports/ui/2026-10-13/t205/. Scratch tmp/s2-t205-shot.js. Backup backups/t205-feedna_2026-10-13.
+Rollback: `git revert 90467a12`.
