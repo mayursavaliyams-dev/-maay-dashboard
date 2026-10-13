@@ -1,0 +1,46 @@
+'use strict';
+/**
+ * T164 — characterization FIRST (2026-10-13, market hours, no live code changed).
+ * Run: node test/outlook-missed-grade-t164.test.js
+ *
+ * @test:characterization @test:regression @test:unit
+ *
+ * Split from T48 (09:08): outlook.js fillActuals `continue`s SILENTLY when a published outlook's target is a past
+ * TRADING day but the NIFTY bars have no bar for it — the record stays actual:null forever and nothing says so.
+ * T164 wants a P5 outlookGradeMissed alert + missedGrades[] in /api/outlook/accuracy.
+ * Records are written raw into a temp dir (only the fields fillActuals reads); the real market-calendar decides
+ * trading days. §1 must survive the fix; §2 pins today's silence (the fix flips it).
+ */
+const assert = require('assert'); const fs = require('fs'); const os = require('os'); const path = require('path');
+const O = require('../outlook.js');
+const CAL = require('../market-calendar');
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m); };
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'outlook-t164-'));
+const rec = (id, target, prevSession, lean = 'UP') => ({ id, target, prevSession, lean, candidate: null, actual: null });
+const NOW = Date.parse('2026-10-13T20:00:00+05:30');
+
+ok(CAL.isTradingDay('2026-10-09') && CAL.isTradingDay('2026-10-12') && !CAL.isTradingDay('2026-10-11'), 'calendar: 10-09 Fri and 10-12 Mon trade, 10-11 Sun does not');
+
+O.writeAccuracy(dir, [
+  rec('graded', '2026-10-09', '2026-10-08'),          // bar present → graded (§1)
+  rec('sunday', '2026-10-11', '2026-10-09'),          // not a trading day → noSession (§1)
+  rec('missed', '2026-10-12', '2026-10-09'),          // past TRADING day, no bar → the bug (§2)
+  rec('future', '2026-10-14', '2026-10-13'),          // not due yet → pending, never "missed" (§1)
+]);
+const bars = [{ d: '2026-10-08', o: 25000, h: 25100, l: 24900, c: 25000, src: 'test' }, { d: '2026-10-09', o: 25100, h: 25200, l: 25000, c: 25150, src: 'test' }];
+const r = O.fillActuals(dir, bars, NOW, CAL);
+const back = Object.fromEntries(O.readAccuracy(dir).map((x) => [x.id, x]));
+
+console.log('§1 must survive T164');
+ok(back.graded.actual && back.graded.actual.gapPct === 0.4 && back.graded.actual.hit === true, 'a target with a bar is graded (gap +0.4 %, lean UP = hit)');
+ok(back.sunday.actual && back.sunday.actual.noSession === true, 'a non-trading target is closed as noSession with a reason');
+ok(back.future.actual === null, 'a target that is not over yet stays pending (never called missed)');
+
+console.log('§2 today (T164 flips these)');
+ok(back.missed.actual === null && r.filled === 2 && r.total === 4,
+  'BUG (T164): a past TRADING-day target with no bar stays actual:null, silently (filled 2 of 4) — fix: listed in missedGrades[] + P5 outlookGradeMissed');
+ok(Object.keys(r).sort().join() === 'filled,total', 'BUG (T164): fillActuals returns only {filled, total} — nothing names the missed grade');
+
+fs.rmSync(dir, { recursive: true, force: true });
+console.log(`\noutlook-missed-grade-t164: ${n} passed`);
