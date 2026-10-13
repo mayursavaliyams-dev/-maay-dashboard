@@ -1,0 +1,150 @@
+{
+ "BSE": {
+  "dhanSymbol": "BSE",
+  "securityId": "19585",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "DIXON": {
+  "dhanSymbol": "DIXON",
+  "securityId": "21690",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "BEL": {
+  "dhanSymbol": "BEL",
+  "securityId": "383",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "ETERNAL": {
+  "dhanSymbol": "ETERNAL",
+  "securityId": "5097",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "HINDALCO": {
+  "dhanSymbol": "HINDALCO",
+  "securityId": "1363",
+  "ranges": [
+   [
+    "2019-12-15",
+    "2020-12-31"
+   ]
+  ]
+ },
+ "INDIGO": {
+  "dhanSymbol": "INDIGO",
+  "securityId": "11195",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2019-12-31"
+   ],
+   [
+    "2021-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "HAL": {
+  "dhanSymbol": "HAL",
+  "securityId": "2303",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2023-12-31"
+   ]
+  ]
+ },
+ "TMPV": {
+  "dhanSymbol": "TMPV",
+  "securityId": "3456",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "BAJFINANCE": {
+  "dhanSymbol": "BAJFINANCE",
+  "securityId": "317",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2017-12-31"
+   ]
+  ]
+ },
+ "MCX": {
+  "dhanSymbol": "MCX",
+  "securityId": "31181",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "COFORGE": {
+  "dhanSymbol": "COFORGE",
+  "securityId": "11543",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2025-12-31"
+   ]
+  ]
+ },
+ "ADANIPORTS": {
+  "dhanSymbol": "ADANIPORTS",
+  "securityId": "15083",
+  "ranges": [
+   [
+    "2018-12-15",
+    "2021-12-31"
+   ]
+  ]
+ },
+ "BAJAJ-AUTO": {
+  "dhanSymbol": "BAJAJ-AUTO",
+  "securityId": "16669",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2024-12-31"
+   ]
+  ]
+ },
+ "ADANIENT": {
+  "dhanSymbol": "ADANIENT",
+  "securityId": "25",
+  "ranges": [
+   [
+    "2016-12-15",
+    "2021-12-31"
+   ],
+   [
+    "2025-12-15",
+    "2026-10-09"
+   ]
+  ]
+ }
+}
