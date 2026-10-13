@@ -1,0 +1,42 @@
+[
+ {
+  "at": "2026-10-13T15:59:29.605Z",
+  "task": {
+   "sym": "NIFTY",
+   "type": "CE",
+   "off": 0,
+   "from": "2026-03-01",
+   "to": "2026-03-31",
+   "flag": "WEEK"
+  },
+  "rows": [
+   {
+    "from": "2026-03-01",
+    "to": "2026-03-31",
+    "status": 504,
+    "ok": false,
+    "bars": 0,
+    "ms": 30141,
+    "error": "/v2/charts/rollingoption 504: <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Trans"
+   },
+   {
+    "from": "2026-03-01",
+    "to": "2026-03-15",
+    "status": 200,
+    "ok": true,
+    "bars": 3375,
+    "ms": 3707,
+    "error": null
+   },
+   {
+    "from": "2026-03-16",
+    "to": "2026-03-31",
+    "status": 200,
+    "ok": true,
+    "bars": 3746,
+    "ms": 12431,
+    "error": null
+   }
+  ]
+ }
+]

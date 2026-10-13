@@ -63,6 +63,27 @@ function planTasks(syms, EXP) {
 }
 const fileOf = (t) => path.join(OUT, t.sym, `${t.type}_${t.off}_${t.from}_${t.to}.json.gz`);
 
+/** answer → stored arrays (CE or PE side); pure (tested) */
+function sideOf(json, type) {
+  const d = json && json.data && (type === 'CE' ? json.data.ce : json.data.pe);
+  const ts = (d && d.timestamp) || [];
+  return { bars: ts.length, t: ts, o: d ? d.open : [], h: d ? d.high : [], l: d ? d.low : [], c: d ? d.close : [], v: d ? d.volume : [], oi: d ? d.oi : [], iv: d ? d.iv : [], spot: d ? d.spot : [], strike: d ? d.strike : [] };
+}
+/** two consecutive half-window answers → one window, minutes in order, a minute in both kept once; pure (tested) */
+function joinSides(a, b) {
+  const K = ['t', 'o', 'h', 'l', 'c', 'v', 'oi', 'iv', 'spot', 'strike'];
+  const z = Object.fromEntries(K.map((k) => [k, (a[k] || []).slice()]));
+  const last = a.t.length ? a.t[a.t.length - 1] : -Infinity;
+  b.t.forEach((x, i) => { if (x > last) for (const k of K) z[k].push((b[k] || [])[i]); });
+  return { bars: z.t.length, ...z };
+}
+/** a month window → its two halves (1st–15th, 16th–end); one window if it cannot be cut; pure (tested) */
+function halves(from, to) {
+  const mid = `${from.slice(0, 8)}15`;
+  if (mid <= from || mid >= to) return [[from, to]];
+  return [[from, mid], [new Date(Date.parse(mid) + 86400e3).toISOString().slice(0, 10), to]];
+}
+
 async function main() {
   const syms = opt('--sym', null) ? [opt('--sym')] : Object.keys(ID);
   const [pi, pn] = (opt('--part', '0/1')).split('/').map(Number);
@@ -76,19 +97,24 @@ async function main() {
     const file = fileOf(t);
     if (fs.existsSync(file)) { st.skipped++; continue; }
     if (DRY) continue;
-    const body = { exchangeSegment: t.sym === 'SENSEX' ? 'BSE_FNO' : 'NSE_FNO', interval: '1', securityId: String(ID[t.sym]), instrument: 'OPTIDX', expiryFlag: t.flag, expiryCode: 1,
-      strike: label(t.off), drvOptionType: t.type === 'CE' ? 'CALL' : 'PUT', requiredData: ['open', 'high', 'low', 'close', 'iv', 'volume', 'oi', 'spot', 'strike'], fromDate: t.from, toDate: t.to };
-    const r = await S.post('/v2/charts/rollingoption', body, { key: `s3|ro1|${t.sym}|${t.type}|${t.off}|${t.from}`, sym: t.sym });
-    if (!r.ok) {
+    const ask = (a, b) => S.post('/v2/charts/rollingoption', { exchangeSegment: t.sym === 'SENSEX' ? 'BSE_FNO' : 'NSE_FNO', interval: '1', securityId: String(ID[t.sym]), instrument: 'OPTIDX', expiryFlag: t.flag, expiryCode: 1,
+      strike: label(t.off), drvOptionType: t.type === 'CE' ? 'CALL' : 'PUT', requiredData: ['open', 'high', 'low', 'close', 'iv', 'volume', 'oi', 'spot', 'strike'], fromDate: a, toDate: b }, { key: `s3|ro1|${t.sym}|${t.type}|${t.off}|${a}`, sym: t.sym });
+    let r = await ask(t.from, t.to), z = null, split = null;
+    /* 504 = Dhan's 30 s gateway timeout on a whole month (MEASURED 2026-10-13 21:28, probe-504.js: NIFTY CE ATM 2026-03
+       month 504 at 30.1 s; its halves 200 in 3.7 s + 12.4 s, 3,375 + 3,746 bars) → ask the two halves, store one file */
+    if (!r.ok && r.status === 504 && halves(t.from, t.to).length === 2) {
+      const parts = [];
+      for (const [a, b] of halves(t.from, t.to)) { const p = await ask(a, b); if (!p.ok) { r = p; break; } parts.push(sideOf(p.json, t.type)); }
+      if (parts.length === 2) { z = joinSides(parts[0], parts[1]); split = halves(t.from, t.to); }
+    } else if (r.ok) z = sideOf(r.json, t.type);
+    if (!z) {
       st.failed++; console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.from} FAILED ${r.status} ${String(r.error).slice(0, 100)}`);
-      if (r.status === 429 || r.rate || /805|RATE/i.test(String(r.error))) { console.log('  rate limit → back off 60 s'); await new Promise((z) => setTimeout(z, 60000)); }
+      if (r.status === 429 || r.rate || /805|RATE/i.test(String(r.error))) { console.log('  rate limit → back off 60 s'); await new Promise((w) => setTimeout(w, 60000)); }
       continue;
     }
-    const d = r.json && r.json.data && (t.type === 'CE' ? r.json.data.ce : r.json.data.pe);
-    const ts = (d && d.timestamp) || [];
-    const z = { bars: ts.length, t: ts, o: d ? d.open : [], h: d ? d.high : [], l: d ? d.low : [], c: d ? d.close : [], v: d ? d.volume : [], oi: d ? d.oi : [], iv: d ? d.iv : [], spot: d ? d.spot : [], strike: d ? d.strike : [] };
+    if (split) { st.split = (st.split || 0) + 1; console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.from} 504 → 2 halves OK, ${z.bars} bars`); }
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file + '.tmp', zlib.gzipSync(JSON.stringify({ ...t, fetchedAt: new Date().toISOString(), ...z }))); fs.renameSync(file + '.tmp', file);
+    fs.writeFileSync(file + '.tmp', zlib.gzipSync(JSON.stringify({ ...t, fetchedAt: new Date().toISOString(), ...(split ? { split } : {}), ...z }))); fs.renameSync(file + '.tmp', file);
     if (z.bars) { st.ok++; st.bars += z.bars; } else st.empty++;
     if ((st.ok + st.empty) % 50 === 0) console.log(`  progress ${JSON.stringify(st)} at ${t.sym} ${t.from}`);
   }
@@ -98,4 +124,4 @@ if (require.main === module) main().catch((e) => {
   if (e && (e.code === 'S3_STOP' || e.code === 'STOP')) { console.log('STOP:', e.message, '— resumes from the stored files next run'); return; }
   console.error(e); process.exitCode = 1;
 });
-module.exports = { planTasks, tierOf, fileOf, flagOf, ID, FROM, OFFSETS };
+module.exports = { planTasks, tierOf, fileOf, flagOf, sideOf, joinSides, halves, ID, FROM, OFFSETS };
