@@ -1,53 +1,60 @@
-# ROADMAP — next 7 days (Tue 2026-10-13 → Mon 2026-10-19)
+# ROADMAP — next 7 days (Wed 2026-10-14 → Tue 2026-10-20)
 
-Written by the S1 nightly plan job, Mon 2026-10-12 ~23:55 IST (replaces the 10-11 roadmap). Task IDs are rows in TASKS.md.
+Written by the S1 nightly plan job, Tue 2026-10-13 ~22:40 IST (replaces the 10-12 roadmap). Task IDs are rows in TASKS.md.
 Goal every task serves: catch 2X/5X option moves early and honestly, with measured accuracy (PF after costs, n,
 vs random), plus reliability, safety and clear UI.
 
-Rules applied: 13–16 Oct and Mon 19 Oct are trading days; Tue 20 Oct is a holiday (config/market-holidays.json).
+Rules applied: 14–16 Oct and Mon 19 Oct are trading days; **Tue 20 Oct is a holiday (Dussehra)**; Sat/Sun closed.
 09:15–15:30 = S1 monitoring / WAITING-MARKET / read-only GETs only (no restart unless P0, no risky refactor);
-S2 builds UI but does not break live pages. Fixed slots: **10:20 live check (T127, every market day)** ·
-15:35 reconcile (automatic) · **16:00 PERF-DEBT batch + census/scorecard** · 16:30 + 21:00 DAILY-REPORT ·
-22:30 nightly plan · **Sunday 11:03 weekly research**. One S1 restart per evening after the batch lands.
-PROPOSED T130 starts only after owner "હા" on A17 (default ના). Still open from before: A2, A4–A7, A13–A15.
+S2 builds UI but does not break live pages; S3 is backtest-only and fetches Dhan 16:00–08:00 only.
+Dhan budget (owner 10-13 18:0x): total ≤ 90,000/day = bot 50,000 · S1 tools 20,000 · S3 20,000.
+Fixed slots: **10:20 live check (T127, every market day)** · 15:35 reconcile (automatic) · **16:00 PERF-DEBT batch + census/scorecard** ·
+16:30 + 21:00 DAILY-REPORT · 22:30 nightly plan · **Sunday 11:03 weekly research**.
 
-## Where we stand (Measured, 10-09 + 10-12)
+## What moved on Tue 13-10 (Measured)
 
-| What | Number |
+| Area | Result |
 |---|---|
-| P1/P2 trade alerts, PF after costs | 0.53 (n 1,698 trades, −₹21.7 L) · random 0.36–0.40 → beats luck, still loses |
-| 2X moves caught early | all 28.7 % (random ~12.3 %) · INDEX 71 % from 2 squeeze alerts · **STOCK 5.0 % < random 13.8 %, delivered 0** |
-| Phase 4 BUY families | 0 pass (best PF 0.81) → Phase 5 WAIT, all INFO_ONLY |
-| Phase 2 (sampled bars) | FAIL — first WS-trade verify on 10-13 (T128) |
-| npm test / perf-debt | 333/333 at 23:4x · 61 / 94 / 304 (hard limits 10 / 13 / 112) |
+| Feed (T68/T127) | 0 outages all session (10-12: 96); chain age p90 ≤ 15 s; ticks 465 MB, 0 drops → PASS |
+| Alert latency (T83/T170) | ema-cross p90 ~2 s, but **26 alerts > 30 s** from two WebSocket-close episodes (10:33, 13:53–14:01); close codes now logged (live 17:05) |
+| Paper risk limits (T130, A17) | enforced from 09:15: 2 trades, 2 losses → no more entries; realised −₹1,096 (n 2 — no conclusion) |
+| Phase 2 on WS-trade bars (T128) | **FAIL** — WS 1-min OHLC 31 % vs official; builder faithful; reconcile CLOSE differs 4.1 %; ema-cross repaint 0 of 478 |
+| Backtests | PLAN-B index 0/14 pass (T20); S3 ORB+EMA NO EDGE (PF 0.97), squeeze PF 1.03 / OOS 0.96 NO EDGE, index H2 PF 1.04 NO EDGE |
+| Price basis (T197, S3 T195) | Dhan stock 1-min is back-adjusted for LATER splits only → 3 S1 readers fixed; no verdict changed |
+| Restarts | owner session 17:05 + 18:17; 63 commits (all sessions) since the 18:17 boot — **the S1 server fixes among them are NOT live** (T200, A20) |
+| Dhan calls | 48,632 (bot only) — inside the new 50,000 bot share, above the 35,000 target (T159) |
 
 ## Day plan
 
-| Day | S1 (backend) | S2 (UI) |
+| Day | S1 (backend) | S2 (UI) | S3 (backtest) |
+|---|---|---|---|
+| **Wed 14-10** (market) | 07:30 note · 08:15 token · 08:30 pre-market + **T200** list (restart needs owner) · **10:20 T127** (+ T170 close codes, T168 filings p95 < 2 s) · market: T201 test flake (test-only) · after 15:30: **T199** official scorecard/census 10-13 + 10-14 · **T137** FINNIFTY/MIDCPNIFTY IV (characterization first) · **T134** alert latency basis · 16:00 T133 + T46 · T177 rest | morning (market-safe): **T202** fo-analyst guard (P1, 10 min) · **T204** market-hours sweep · after restart: **T203** live check | 08:00 chain stops · 08:18 **T190** final run (`final.js --deadline 09:00`) · 16:18 fetch resumes (504 halves) · **T205** stock H2 study (spec frozen first) |
+| **Thu 15-10** (market) | 10:20 T127 · after close: T199 for 10-15 · T134 finish · **T159 L1** scanner REST sweep (bot target < 35,000) · T128 missed-alert direction · T138 PERF batch 4 | T147 part B (after T134) · T149 (after T137) · REVIEW closes | T163 full report once T162 is done · T191/T192 options part via final.js |
+| **Fri 16-10** (market) | 10:20 T127 (last of the week → T127 DONE) · **T150 H1–H3 forward scoring starts** · evening **T42** Phase 8 learning report (proposals → APPROVALS only) · T170 step 2 decision (bridge ≤ 10 s hole, docs/250) from 3 days of close codes | buffer: REVIEW rows, ui tests | T190 CLOSE + T205 report |
+| **Sat 17-10** | T136 retire /api/options/analytics · T22 quote shim · T21 results backfill (capped) · T63 GIFT Nifty (free no-login source, else close as ના) | T148 (after T136) · phone/visual spot-check of the week's cards | per STRATEGY-S3 queue |
+| **Sun 18-10** | **11:03 weekly research**: T135 follow-up = 5-session official scorecard + census (10-09, 10-12…10-16) vs random; T154 weekly H1–H4 summary · next PERF tier · weekly AI-price re-check · re-create session crons | buffer | buffer |
+| **Mon 19-10** (market) | 08:15 token · 10:20 T127-style check · 16:00 census/scorecard + PERF batch · evening: note Tue 20 holiday in the plan | REVIEW closes | night fetch (16:00–08:00) |
+| **Tue 20-10** | **holiday** — no market jobs; T19 move-watch already skips it (live after restart) | — | backtests only |
+
+## Waits on the owner
+
+| Item | What is needed | Safe default meanwhile |
 |---|---|---|
-| **Tue 13-10** (market) | 07:30 note · 08:15 token (expires 07:27, bot mints at ≤ 3 h) · 08:30 pre-market · market: monitoring + **10:20 T127** (first live T68/T83/T85 numbers) · 15:35 reconcile · after 15:30: **T129** risk-module mount · **16:00 T133** index extend → census + scorecard, **T46** PERF batch 3 (+ regenerate PERF-DEBT.md) · after 15:45 **T128** WS-bar Phase 2 verify · evening T131 bhav catch-up · one restart | market-safe: **T139** feed card, **T140** tick card, **T141** SAMPLED chips · evening **T142** SENSEX states, **T143** cached-route age |
-| **Wed 14-10** (market) | 10:20 T127 day 2 · after close: **T132** scorecard/census on official bars (needs T128) · 16:00 census/scorecard + T138 PERF batch 4 · evening **T134** alert latency, **T137** FINNIFTY/MIDCPNIFTY IV · T48 close | **T144** risk panel live (after T129) · **T145** Phase 2 panel (after T128) · **T146** levels as-of (after T131) |
-| **Thu 15-10** (market) | 10:20 T127 · 16:00 census/scorecard + next PERF batch · evening **T136** retire /api/options/analytics, **T41** Reddit (RSS or N/A), T17 smart-money look-ahead | **T147** scorecard latency/bars (after T132+T134) · **T148** smoke-routes · **T149** index IV |
-| **Fri 16-10** (market) | 10:20 T127 · 16:00 census/scorecard + PERF batch · evening **T42** Phase 8 learning report (≥ 200 outcomes, proposals → APPROVALS only) · T18 stock-hl open range | buffer: close REVIEW rows, ui tests, T53 a11y leftovers |
-| **Sat 17-10** | T19 holidays in move-watch · T22 quote shim · T20 PLAN-B A index re-cut · T21 results backfill (capped) · T63 GIFT Nifty (only a free no-login source, else close) | phone/visual spot-check of the week's new cards (1366/390) |
-| **Sun 18-10** | **11:03 weekly research**: T135 stock 2X miss study (6 sessions: 10-09, 10-12…10-16, pre-registered, holdout after 10-16) · 5-session scorecard + census on official bars (T132) vs random · decide next PERF tier · weekly AI-price re-check · 20:57 re-create session crons (7-day expiry) | buffer |
-| **Mon 19-10** (market) | 08:15 token · 08:30 pre-market · 10:20 T127 · 16:00 census/scorecard + PERF batch · evening: act on T135 result (APPROVALS rows only) · note Tue 20 holiday in the evening plan | whatever T132/T135 adds; else REVIEW closes |
+| **A20 / T200** | restart the bot before 09:15 Wed (or allow S1 runs to restart after close) | bot keeps the 18:17 code; the evening fixes wait |
+| A19 | **overtaken** by the 18:0x budget decision (bot 50,000 share) — owner may close it | T159 continues as normal work toward < 35,000 |
+| A4 / A6 / A5 / A7 | which remote; repo private; `.env.example` values; new AmiBroker key | no push (T16 BLOCKED) |
+| A2, A13, A14, A15, A18 | Codex at 11:47; heavyWriting strength; milestone INFO_ONLY; 1–3 day simulator; paid 2014–17 data | each stays at its safe default |
 
 ## Top 5 risks
 
 | # | Risk | Evidence (grade) | Mitigation |
 |---|---|---|---|
-| 1 | The main goal fails on stocks: alerts lose money and do not catch stock 2X moves early | PF 0.53 after costs (n 1,698, −₹21.7 L); stock early 5.0 % < random 13.8 %; delivered rules caught 0 stock moves early; milestone PF 0.77 still losing (Measured, 2 sessions) | T135, T132, T42, T38 (automatic INFO_ONLY), A14 open |
-| 2 | Our accuracy numbers themselves may be wrong because they are measured on sampled bars | /api/alerts-engine/scorecard bars:"sampled"; Phase 2 10-12: sampled index-option OHLC 0–0.6 % match, ema-cross 25/124 changed (Measured) | T128, T132, T141 |
-| 3 | Six new live pieces meet their first market day untested (T68 feed, T83/T84 WS candles, T85 ticks, T86–T88 SENSEX Dhan chain) | 10-12: 96 feed outages, gap median 253 s; ema-cross live latency n 0; tick archive only after-hours rows; SENSEX gamma-blast 503 by design after hours (Measured / Unknown in market) | T127 (10:20 daily), T128, T139, T140, T142 |
-| 4 | Paper results ignore the account risk rules | GET /api/risk-module/status 404; paper 10-12: 37 open vs limit 3, 39 trades/day vs 6, 2/2 consecutive losses (Measured by S2 11:19) | T129, T144, T130 (A17) |
-| 5 | Stale reference data feeds levels, IV and buzz silently | bhav equity + F&O end 10-07; OI walls end 10-09; IV job has no FINNIFTY/MIDCPNIFTY; Reddit 42/42 HTTP 403, lastOkAt null (Measured) | T131, T146, T137, T149, T41 |
+| 1 | The main goal fails on stocks: alerts lose money and do not catch stock 2X moves early | official bars: PF 0.54 after costs; STOCK early recall 5.4 % < random ~14 % (Measured, 10-09 + 10-12) | T199, T42, T150 forward test, T38 automatic INFO_ONLY |
+| 2 | Live bars are not exchange-true, so live signals can differ from what we measured | Phase 2 WS 1-min OHLC 31 % (Measured 10-13); NSE packets outside the official range at minute edges (cause class known, side Unknown) | official bars decide every measurement (T199); T128 rest |
+| 3 | Short WebSocket closes make stock alerts minutes late | 26 alerts > 30 s, max 511 s (Measured 10-13); cause of the closes Unknown until close codes are read | T127 reads lastClose 10-14…10-16 → T170 step 2 |
+| 4 | Fixes sit unused because no one restarts the bot | S1 server fixes committed after the 18:17 boot not live; scheduled runs may not start a server (Verified) | T200 + A20 |
+| 5 | Every BUY idea tested so far has no edge | Phase 4 0 pass, PLAN-B 0/14, S3 ORB / squeeze / H2 NO EDGE (Measured) | keep all INFO_ONLY; only forward tests (T150) and pre-registered studies (T205) — no re-tuning |
 
-Also watched: repo public + .env.example values → push stays blocked (A4–A7, T16); perf-debt 61/94/304 far above hard
-limits (T46, T138); route timings only measured on an idle bot (T127); /api/options/analytics still Sensibull (T136).
-
-> Nightly plan 2026-10-12 23:55: +12 S1 rows (T127–T138, T130 PROPOSED = A17) and +11 S2 rows (T139–T149). TASKS.md
-> header line repaired (a stray "| DOING |…" prefix was committed on line 1). TODO now S1 22, S2 11 (S2 TODO with
-> dependencies DONE on Tue: T139–T143 = 5).
-
-> Owner change 2026-10-13 00:30: Tuesday 13 order = 10:20 T127 → T131 bhavcopy → T132 scorecard/census on official bars → T135 2X-miss study (P0, not Sunday). NO new alert feature until T132 and T135 are DONE. A17 = હા → T130 paper risk limits (3 open / 6 per day, account scope), old paper stats archived as pre-limits, recomputed post-limits.
+> Nightly plan 2026-10-13 22:4x: +3 S1 rows (T199 P1, T200 P1 WAITING-OWNER, T201 P3), +3 S2 rows (T202 P1, T203, T204),
+> +1 S3 row (T205). T159 WAITING-OWNER → TODO (A19 overtaken). IDEAS empty (nothing to triage). Ready now (deps met,
+> market-safe Wed morning): S1 T201 · S2 T202, T204 · S3 T190, T205.
