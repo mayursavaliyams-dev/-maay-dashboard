@@ -104,4 +104,17 @@ ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflo
   ok(/@media \(max-width:1100px\)\{ \.topbar\{flex-wrap:wrap\} \}/.test(hp), 'help.html <= 1100 px: the doc tab bar wraps (was phone only, 4 px wide at 900)');
 }
 
+// T209 (headless 2026-10-13 23:4x): outlook was 11 px wider at 900 (weekend-cycle steps squeezed into a 265 px card),
+// 16 at 860, 146 at 1700, 192 at 1920 (c3 kept the grid's align-items:start as a flex column → History card = its table)
+{
+  const ol = fs.readFileSync(path.join(PUB, 'outlook.html'), 'utf8');
+  ok(/@media \(min-width:861px\) and \(max-width:1199px\)\{ \.tl-row\{ grid-template-columns:minmax\(0,1fr\); gap:2px; \} \.tl-steps\{ flex-wrap:wrap; \}/.test(ol),
+    'outlook.html 861-1199 px: the weekend-cycle steps wrap two per row (phone layout) instead of widening the page');
+  ok(!/container-type/.test(ol), 'outlook.html: no container query on the timeline (it shrank the card to 260 px at 390/700)');
+  ok(/@media \(min-width:1700px\)\{[^\n]*\.main > \.col\.c3\{ grid-column:auto; display:flex; align-items:stretch; \}/.test(ol),
+    'outlook.html >= 1700 px: c3 as a flex column stretches its cards (History card no longer as wide as its table)');
+  ok(/@media \(max-width:860px\)\{ \.main\{ grid-template-columns:minmax\(0,1fr\); \} \.main > \.col\.c3\{ display:flex; align-items:stretch; \} \}/.test(ol),
+    'outlook.html <= 860 px: same stretch for the one-column flex layout');
+}
+
 console.log(`\nui-width: ${pass} passed`);

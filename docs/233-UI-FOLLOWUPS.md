@@ -3850,3 +3850,21 @@ not available for <inst>", reason line, entry/SL/T2/T3 "—". Max-pain / PCR / b
 Headless 1366/390 NIFTY: 400 gone, errors 0, sideways 0, non-GET 0. Test: test/ui-dashboard-signal.test.js (6).
 
 **Rollback.** `git revert` the T216 commit. Static file, no restart.
+
+## T209 — outlook.html sideways scroll at 860 / 900 / 1700 / 1920 px — 2026-10-13 23:4x
+
+Two causes, both CSS only (headless Edge, GET only; scripts tmp/s2-t209-probe.js, tmp/s2-t209-widths.js; shots
+reports/ui/2026-10-13/t209/):
+
+1. **900 px, 11 px wide.** In the two-column card grid (861-1699 px) the Weekend cycles box is 265-365 px, and its four
+   steps with nowrap day labels need ~372 px → `.tl-steps` 227/187, page 911. Fix: at 861-1199 px the timeline uses the
+   phone layout (label above, steps wrap two per row). A container query was tried first and dropped: inline-size
+   containment shrank the card to 260 px at 390/700.
+2. **860 / 1700 / 1920 px, 16 / 146 / 192 px wide (found while checking).** `.main > .col.c3` has `align-items:start`
+   for its grid mode; at ≤ 860 and ≥ 1700 it becomes a flex column and keeps it, so the History card took its table's
+   width (582 px in a 422 px column). Fix: `align-items:stretch` in both media rules; the table scrolls in its own box.
+
+Page sideways px before → after: 390 0→0, 700 0→0, 860 16→0, 900 11→0, 1024 0→0, 1100 0→0, 1366 0→0, 1700 146→0,
+1920 192→0; page errors 0, non-GET 0. Test: test/ui-width 26 → 30.
+
+**Rollback.** `git revert` the T209 commit. Static file, no restart.

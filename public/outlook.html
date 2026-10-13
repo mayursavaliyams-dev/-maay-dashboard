@@ -173,9 +173,15 @@
   .tl-step.tl-out[data-state="pending"]{ border-style:dashed; }
   .tl-step .pending{ color:var(--muted); }
   @media (max-width:600px){ .tl-row{ grid-template-columns:minmax(0,1fr); gap:2px; } .tl-steps{ flex-wrap:wrap; } .tl-arrow{ display:none; } .tl-step, .tl-step.tl-out{ flex:1 1 calc(50% - 3px); } }
+  /* T209: in the two-column card grid the timeline box is 265-365 px at 861-1199 px and the four nowrap step labels
+     need ~372 → the page went 11 px sideways at 900 → same wrapped layout as the phone in that range.
+     (Not a container query: inline-size containment shrank the card to 260 px at 390/700.) */
+  @media (min-width:861px) and (max-width:1199px){ .tl-row{ grid-template-columns:minmax(0,1fr); gap:2px; } .tl-steps{ flex-wrap:wrap; } .tl-arrow{ display:none; } .tl-step, .tl-step.tl-out{ flex:1 1 calc(50% - 3px); } }
 
-  @media (min-width:1700px){ .main{ grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); } .main > .col.c3{ grid-column:auto; display:flex; } }
-  @media (max-width:860px){ .main{ grid-template-columns:minmax(0,1fr); } .main > .col.c3{ display:flex; } }
+  @media (min-width:1700px){ .main{ grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); } .main > .col.c3{ grid-column:auto; display:flex; align-items:stretch; } }
+  @media (max-width:860px){ .main{ grid-template-columns:minmax(0,1fr); } .main > .col.c3{ display:flex; align-items:stretch; } }
+  /* T209: align-items:start belongs to the c3 GRID (861-1699 px); as a flex column it made the History card as wide
+     as its table (582 px in a 422 px column → page 146 px sideways at 1700, 192 at 1920, 16 at 860) → stretch. */
   @media (max-width:600px){
     .wrap{ padding:8px 12px; }
     .hd h1{ font-size:var(--fs-lg); padding-left:44px; }
