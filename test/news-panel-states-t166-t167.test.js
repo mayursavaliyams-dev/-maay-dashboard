@@ -53,16 +53,24 @@ const stateOf = (k) => P.sources().find((s) => s.key === k);
   dealsFail = false; clock += 600e3; await P.tick();
   ok(stateOf('nse-deals').state === 'OK' && stateOf('nse-deals').error === null, 'the next good read clears the error → OK again');
 
-  console.log('§2 today (T166/T167 flip these)');
-  ok(stateOf('nse-results').state === 'STALE' && stateOf('nse-ann').state === 'OK',
-    'BUG (T166): results newest item 50 days old while the announcements RSS is fresh = STALE — fix: DEAD_UPSTREAM');
+  console.log('§2 after the fix (T166/T167, 2026-10-13 16:1x)');
+  ok(stateOf('nse-results').state === 'DEAD_UPSTREAM' && stateOf('nse-ann').state === 'OK' && /^newest item 49 days old while nse-ann is fresh/.test(stateOf('nse-results').reason),
+    'T166: results newest item 50 days old while the announcements RSS is fresh = DEAD_UPSTREAM + reason');
   ok(stateOf('nse-results').newestAt === Date.parse('2026-08-24T17:39:00+05:30') && clock - stateOf('nse-results').newestAt > 49 * DAY,
     'the panel already carries newestAt (the age S2 shows for DEAD_UPSTREAM)');
 
   dealsFail = true; clock += 600e3; await P.tick();
   const d2 = stateOf('nse-deals');
-  ok(d2.state === 'FAIL' && d2.reads === 4 && d2.failed === 2,
-    `BUG (T167): 2 of 4 reads OK but the last failed = FAIL (${d2.failed} of ${d2.reads}) — fix: DEGRADED, last good kept`);
+  ok(d2.state === 'DEGRADED' && d2.reads === 4 && d2.failed === 2 && d2.reason === '2 of 4 reads failed; showing the last good read',
+    `T167: 2 of 4 reads OK, the last failed, a good read 1 cadence ago = DEGRADED + reason (${d2.failed} of ${d2.reads})`);
+
+  console.log('§3 edges');
+  clock += 4 * 600e3; await P.tick();
+  ok(stateOf('nse-deals').state === 'FAIL', 'still failing and no good read within 3 cadences → FAIL (DEGRADED does not last forever)');
+  ok(stateOf('never').state === 'FAIL' && stateOf('never').reason === null, 'never answered stays FAIL, no DEGRADED reason');
+  const solo = NP.create({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'np-t166b-')), now: () => clock, sources: [sources[1]], foSymbols: () => [], detect: () => [], classify: () => ({ verdict: 'UNMAPPED' }), details: false });
+  await solo.tick();
+  ok(solo.sources()[0].state === 'STALE', 'an old file with no fresh peer of the same publisher stays STALE (no evidence the publisher stopped)');
 
   fs.rmSync(dir, { recursive: true, force: true });
   console.log(`\nnews-panel-states-t166-t167: ${n} passed`);

@@ -255,15 +255,30 @@ function create(deps = {}) {
     return { ...DS, waiting, capPerDay: DETAIL_CAP, kept: det.size };
   }
 
-  /* a source's state for the page: OK, LATE (not read for 3 cadences), FAIL (last read failed), STALE (its own newest item is over 3 days old) */
+  /* a source's state for the page: OK, LATE (not read for 3 cadences), STALE (its own newest item is over 3 days old),
+     DEGRADED (T167: the last read failed but a good read came within 3 cadences — its rows are still shown),
+     FAIL (the last read failed and no good read within 3 cadences, or it never answered),
+     DEAD_UPSTREAM (T166: newest item over 7 days old while another source of the same publisher — key prefix
+     before '-' — is fresh: our reader works, the publisher stopped filling that file). `reason` says why. */
+  const STALE_MS = 3 * 86400e3, DEAD_MS = 7 * 86400e3;
   function sources() {
     const t = now();
-    return SRC.map((s) => {
-      const st = s.st;
-      const state = st.lastError ? 'FAIL' : !st.lastOkAt ? 'WAITING' : t - st.lastOkAt > 3 * s.every + 30e3 ? 'LATE' : isNum(st.newestAt) && t - st.newestAt > 3 * 86400e3 && !s.local ? 'STALE' : 'OK';
-      return { key: s.key, name: s.name, kind: s.kind, everySec: Math.round(s.every / 1000), state, lastReadAt: st.lastAt || null, lastOkAt: st.lastOkAt || null, lastNewAt: st.lastNewAt || null,
+    const base = SRC.map((s) => {
+      const st = s.st, recentOk = st.lastOkAt && t - st.lastOkAt <= 3 * s.every + 30e3;
+      const state = st.lastError ? (recentOk ? 'DEGRADED' : 'FAIL') : !st.lastOkAt ? 'WAITING' : !recentOk ? 'LATE' : isNum(st.newestAt) && t - st.newestAt > STALE_MS && !s.local ? 'STALE' : 'OK';
+      const reason = state === 'DEGRADED' ? `${st.failed} of ${st.reads} reads failed; showing the last good read` : null;
+      return { key: s.key, name: s.name, kind: s.kind, everySec: Math.round(s.every / 1000), state, reason, lastReadAt: st.lastAt || null, lastOkAt: st.lastOkAt || null, lastNewAt: st.lastNewAt || null,
         newestAt: st.newestAt, newToday: st.newToday, rowsLast: st.rowsLast, reads: st.reads, failed: st.failed, error: st.lastError };
     });
+    const pub = (k) => String(k).split('-')[0];
+    for (const r of base) {
+      if (r.state !== 'STALE' || t - r.newestAt <= DEAD_MS) continue;
+      const peer = base.find((p) => p !== r && pub(p.key) === pub(r.key) && p.state === 'OK');
+      if (!peer) continue;
+      r.state = 'DEAD_UPSTREAM';
+      r.reason = `newest item ${Math.floor((t - r.newestAt) / 86400e3)} days old while ${peer.key} is fresh — the publisher stopped updating this file`;
+    }
+    return base;
   }
 
   /* every F&O stock with news in the window: strongest item, kinds, tone of all its headlines */
