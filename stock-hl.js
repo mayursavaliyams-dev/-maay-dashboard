@@ -189,8 +189,13 @@ function stockSpot(book, sym, asOfT) {
   const a = book.acc.get('S:' + sym);
   if (!a || !a.prints) return { ltp: null, ltpHm: null, ageMin: null, low: null, lowHm: null, lowAt: null, high: null, highHm: null, highAt: null, open: book.open.get('S:' + sym) || null, chgPct: null };
   const open = book.open.get('S:' + sym) || null;
+  /* T18: the open is a traded price (the official open in 63 of 63 measured cases) that one snapshot a minute can
+     miss → the stock's low/high include it, named lowFrom/highFrom 'open' at the 09:15 session open */
+  const openAt = Date.parse(`${book.day}T09:15:00+05:30`);
+  const lowOpen = isNum(open) && isNum(a.low) && open < a.low, highOpen = isNum(open) && isNum(a.high) && open > a.high;
   return { ltp: a.lastP, ltpHm: hm(a.lastPM), ageMin: isNum(asOfT) ? Math.max(0, Math.round((asOfT - a.lastPT) / 60000)) : null,
-    low: a.low, lowHm: hm(a.lowM), lowAt: a.lowT, high: a.high, highHm: hm(a.highM), highAt: a.highT,
+    low: lowOpen ? open : a.low, lowHm: lowOpen ? '09:15' : hm(a.lowM), lowAt: lowOpen ? openAt : a.lowT, lowFrom: lowOpen ? 'open' : 'snapshots',
+    high: highOpen ? open : a.high, highHm: highOpen ? '09:15' : hm(a.highM), highAt: highOpen ? openAt : a.highT, highFrom: highOpen ? 'open' : 'snapshots',
     open, chgPct: open ? r2(((a.lastP - open) / open) * 100) : null };
 }
 

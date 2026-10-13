@@ -193,3 +193,16 @@ rows in that slot on this day's recording). Hindsight, one day: a description, n
   a per-lot figure on a guessed lot would be a fabricated number.
 - The capture numbers are hindsight. Whether any rule could have taken them is a backtest question,
   and docs/189 already answered it for ATM buys: no.
+
+
+## T18 (2026-10-13 21:2x, S1): open outside the shown low–high
+
+Reported 46 of 213 stocks on 2026-10-09 with the open outside the low–high. Measured (tmp/s1-t18-open-2120.js, read
+only, vs the official NSE bhav-equity): 10-09 46 and 10-12 17 cases — in **63 of 63** the recorded open equals the
+official open and lies inside the official range; the one-snapshot-a-minute low/high was simply too narrow (e.g.
+KOTAKBANK open 438, sampled low 438.25, official low 437.85). Since the open is a traded price, the stock spot's
+low/high now include it: low = open when open < sampled low (lowFrom 'open', lowHm 09:15, lowAt = 09:15 IST of that
+day), same for the high; otherwise lowFrom/highFrom 'snapshots'. Widening by the open stayed inside the official
+range in 63 of 63. Option contract rows are unchanged (they have no recorded open). Test
+test/stock-hl-open-t18.test.js 6/6 (failed first on the old code); stock-hl 77. Backup
+backups/s1-t18-2120_2026-10-13/stock-hl.js. Live after the next restart.
