@@ -54,3 +54,20 @@ INFO_ONLY, ATM PF 0.57, direction 43 %). This study is the long-history version 
 - **Decision** (per study, index group): PROMISING = underlying PF after costs ≥ 1.3 AND n ≥ 100 events AND PF > random
   p95 AND positive in ≥ 70 % of test years. The option version must pass the same on its own years to be called
   tradeable. Hit rate is reported against its random p95, not as a gate. Otherwise NO EDGE / "—" when n < 30.
+
+## E. Addendum (T205) — H2 open drive on STOCK underlyings
+
+**Frozen 2026-10-13 23:2x IST, before any stock H2 event or outcome was computed.** §A–§D are unchanged; this section
+only names what differs for stocks. Results carry the SHA-1 of this file (it changes with this addendum).
+
+| Item | Definition |
+|---|---|
+| Instruments | the 110 stocks of `data-s3/universe-stocks.json`; a stock-day counts only in a year the stock is in that year's universe (STRATEGY-S3 v1 §2, no look-ahead). Group name `stocks`. |
+| Data | Dhan stock 1-min (`data-s3/min1/<SYM>`), as fetched. The move s and every outcome are ratios inside one session, so the mixed price basis (T195) does not change them; the regime ADX uses bhav daily rows rebased to the 1-min basis (`data.js rebaseDaily`). |
+| Signal | exactly §B: s = close of the 09:20 bar ÷ open of the 09:15 bar − 1; \|s\| ≥ 0.5 % (PREREG.H2.minStockMove); decision 09:21:00. The option-volume condition is dropped (no intraday stock-option volume history); said in the report. 0.25 % shown as sensitivity only. |
+| Outcomes | exactly §C (M 0.5 %, sens 0.25 % / 1.0 %, lead time, direction at 15:15, bracket trade in R). Costs: slippage **2 ticks per side** (tick from the Dhan scrip master, STRATEGY-S3 v1 §8), no charges (underlying only). Days with the 15:15 equity cut (Aug 2026 →): exit at the last bar's close, counted (`why = lastbar`). |
+| Options | **Unknown** — no stock-option 1-min history is fetched (Dhan rollingoption for stocks not in S3's data). Not estimated. |
+| Mock days | run with `S3_DROP_MOCK=1` (weekend mock sessions removed) — primary for this addendum, since the T193 audit found them. |
+| Random | §D: 1,000 sims, same stock, same year (universe days only), same side, same minute (09:21). |
+| Regimes | STRATEGY-S3 v1 §9 with the stock expiry calendar (bhav-stocks) and result-day tag (`results-move-history.json`). |
+| Decision | §D rule applied to the `stocks` group: PF after costs ≥ 1.3 AND n ≥ 100 AND PF > random p95 AND positive in ≥ 70 % of years → PROMISING; else NO EDGE. One trial (H2-0.5). No re-tuning after the result. |
