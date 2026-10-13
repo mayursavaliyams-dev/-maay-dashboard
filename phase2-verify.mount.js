@@ -32,8 +32,9 @@ function readReport(dir, f, withRows) {
   try { txt = fs.readFileSync(full, 'utf8'); j = JSON.parse(txt); } catch (e) { return { kind: f.kind, file: `reports/${f.file}`, verdict: null, error: `unreadable: ${e.message}` }; }
   // validated: a report is a plain object; anything else is named, never served as a verdict
   if (!j || typeof j !== 'object' || Array.isArray(j)) return { kind: f.kind, file: `reports/${f.file}`, verdict: null, error: 'unreadable: not a report object' };
-  const { rows, ...head } = j;
-  const out = { kind: f.kind, file: `reports/${f.file}`, verdict: head.verdict ?? null, ...head, fileAt: fs.statSync(full).mtime.toISOString() };
+  // kind + file come from the report's own name; a report's `file` (its data path) is served as source
+  const { rows, file: source, kind: _kind, ...head } = j;
+  const out = { ...head, kind: f.kind, file: `reports/${f.file}`, source: source ?? null, verdict: head.verdict ?? null, fileAt: fs.statSync(full).mtime.toISOString() };
   if (withRows) out.rows = rows ?? null; else if (Array.isArray(rows)) out.rowsCount = rows.length;
   return out;
 }

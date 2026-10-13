@@ -8,7 +8,7 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m
 
 console.log('phase2-verify-mount\n');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p2v-'));
-fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-13-ws-bars.json'), JSON.stringify({ day: '2026-10-13', tool: 'phase2-verify-day --only ws-bars (T78)', dhanCalls: 42, verdict: 'FAIL', summary: [{ name: 'WS option 1m', ohlcPct: 31 }], rows: [{ a: 1 }, { a: 2 }] }));
+fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-13-ws-bars.json'), JSON.stringify({ day: '2026-10-13', tool: 'phase2-verify-day --only ws-bars (T78)', dhanCalls: 42, verdict: 'FAIL', file: 'data/ws-bars/2026-10-13.jsonl.gz', kind: 'odd', summary: [{ name: 'WS option 1m', ohlcPct: 31 }], rows: [{ a: 1 }, { a: 2 }] }));
 fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-12.json'), JSON.stringify({ day: '2026-10-12', verdict: 'FAIL', rows: [] }));
 fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-12-ema-cross-ws.json'), '{ torn');
 fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-12.md'), '# md is not served');
@@ -24,6 +24,7 @@ fs.writeFileSync(path.join(dir, 'phase2-candles-2026-10-12.json'), '{}');
     ok(g.code === 200 && g.j.day === '2026-10-13' && g.j.days.join() === '2026-10-13,2026-10-12,2026-10-11', 'no ?day → newest day, days listed newest first');
     ok(g.j.reports.length === 1 && g.j.reports[0].kind === 'ws-bars' && g.j.reports[0].verdict === 'FAIL' && g.j.reports[0].dhanCalls === 42, 'the ws-bars report is served with its verdict and call count as written');
     ok(g.j.reports[0].rows === undefined && g.j.reports[0].rowsCount === 2, 'rows left out by default, counted');
+    ok(g.j.reports[0].file === 'reports/phase2-verify-2026-10-13-ws-bars.json' && g.j.reports[0].source === 'data/ws-bars/2026-10-13.jsonl.gz' && g.j.reports[0].kind === 'ws-bars', 'S2 19:4x: file = the report path (a report\'s own file field cannot replace it; it is served as source), kind from the file name');
     ok(g.j.info === 'INFO_ONLY' && g.j.why === null, 'INFO_ONLY, no why when there are reports');
     g = await get('/api/phase2/verify?day=2026-10-13&rows=1');
     ok(Array.isArray(g.j.reports[0].rows) && g.j.reports[0].rows.length === 2, '?rows=1 → per-leg rows included');
