@@ -3473,3 +3473,26 @@ sideways 0, vertical inner scroll 0, card clip 0, non-GET 0, console errors 0. S
 
 **Rollback.** Copy `backups/t184-missed_2026-10-13/{outlook-view.js → public/js/, outlook.html → public/,
 ui-outlook.test.js → test/}`; delete test/fixtures/ui-outlook-missed-2026-10-13.json. Static files, no restart.
+
+## T185 News panel shows the backend reason for DEGRADED / DEAD_UPSTREAM (2026-10-13 17:4x, after the close, S2)
+
+**Problem.** S1 T166/T167 went live in the 17:05 restart: `/api/news-panel/sources` rows carry `reason` (DEGRADED:
+"2 of 4 reads failed; showing the last good read"; DEAD_UPSTREAM: "newest item 50 days old while nse-ann is fresh —
+the publisher stopped updating this file"; null otherwise). The news-panel cards (T169) built their own words from
+`failed`/`reads` and a fixed "publisher stopped" line, so the backend's comparison source ("while nse-ann is
+fresh") never showed, and the DEGRADED line needed a `reads` field the live rows do not send.
+
+**Change.** public/js/feed-state.js `reasonText(s)` → the backend `reason` as sent (trimmed) or null.
+public/news-panel.html: DEAD_UPSTREAM line = "feed's newest item <age> · <reason>" (fallback: "the publisher
+stopped updating this file"); DEGRADED line = <reason> (fallback: "<failed> of <reads> reads failed · showing the
+last good read" when both are sent). Escaped. feed-state.js ?v=2026101385 on news-panel (new function; home and
+news-diagram do not call it).
+
+**Evidence (Verified).** Live, GET only, 1366/390: "NSE financial results (RSS) DEAD_UPSTREAM … newest item 50 days
+old while nse-ann is fresh — the publisher stopped updating this file"; "NSE bulk / block deals DEGRADED … 2 of 4
+reads failed; showing the last good read · UNREACHABLE: The operation was aborted due to timeout"; sideways 0,
+vertical inner scroll 0, non-GET 0, console errors 0. test/ui-feed-state 49 → 53 (script-tag check now accepts an
+optional ?v=); 51 files (ui-* + perf-budget) pass. Shots `reports/ui/2026-10-13/t185/`.
+
+**Rollback.** Copy `backups/t185-reason_2026-10-13/{feed-state.js → public/js/, news-panel.html → public/,
+ui-feed-state.test.js → test/}`. Static files, no restart.

@@ -118,5 +118,12 @@
   }
   if (typeof document !== 'undefined' && document.head) injectCss(document);
 
-  return { isRemoved: isRemoved, visible: visible, laneCount: laneCount, stripHtml: stripHtml, classify: classify, detail: detail, chipHtml: chipHtml, esc: esc, age: age, injectCss: injectCss, CSS: CSS };
+  /* T185: the backend's own why for a judged state (S1 T166/T167 `reason`, e.g. "2 of 4 reads failed; showing the
+     last good read", "newest item 50 days old while nse-ann is fresh — …") — plain text as sent (NOT escaped), or null */
+  function reasonText(s) {
+    var r = s && s.reason;
+    return typeof r === 'string' && r.trim() ? r.trim() : null;
+  }
+
+  return { isRemoved: isRemoved, visible: visible, reasonText: reasonText, laneCount: laneCount, stripHtml: stripHtml, classify: classify, detail: detail, chipHtml: chipHtml, esc: esc, age: age, injectCss: injectCss, CSS: CSS };
 });

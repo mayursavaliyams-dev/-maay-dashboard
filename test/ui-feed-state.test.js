@@ -67,7 +67,7 @@ const SITES = {
 };
 for (const [file, marks] of Object.entries(SITES)) {
   const src = fs.readFileSync(path.join(PUB, file), 'utf8');
-  ok(/<script src="\/js\/feed-state\.js"><\/script>/.test(src), file + ' loads /js/feed-state.js');
+  ok(/<script src="\/js\/feed-state\.js(\?v=\d+)?"><\/script>/.test(src), file + ' loads /js/feed-state.js (optional ?v= cache version, T185)');
   const firstInline = src.search(/<script>(?!<)/);
   ok(src.indexOf('/js/feed-state.js') < firstInline, file + ' loads feed-state.js before its first inline script');
   for (const m of marks) {
@@ -127,7 +127,14 @@ ok(FS.classify(fxR, FX.base).never && FS.classify(fxG, FX.base).state === 'OK', 
   ok(FS.classify({ state: 'STALE', lastOkAt: T - 7200000, failed: 4 }, T).state === 'BLOCKED', 'other non-healthy states with failures keep the T52 BLOCKED rule');
   const np = fs.readFileSync(path.join(PUB, 'news-panel.html'), 'utf8');
   ok(/\.DEGRADED\{background:var\(--amber\)\}/.test(np) && /\.DEAD_UPSTREAM\{background:var\(--red\)\}/.test(np), 'news-panel: DEGRADED amber dot, DEAD_UPSTREAM red dot (no invisible dot)');
-  ok(/s\.state === 'DEAD_UPSTREAM' \? ' · the publisher stopped updating this file'/.test(np), "news-panel: DEAD_UPSTREAM card shows the feed's newest-item age + publisher stopped");
+  ok(/s\.state === 'DEAD_UPSTREAM' \? ' · ' \+ \(FeedState\.reasonText\(s\) \? esc\(FeedState\.reasonText\(s\)\) : 'the publisher stopped updating this file'\)/.test(np), "news-panel: DEAD_UPSTREAM card shows the feed's newest-item age + the backend reason (T185), else 'publisher stopped'");
+  /* T185: S1 T166/T167 `reason` live after the 17:05 restart (GET /api/news-panel/sources, 2026-10-13 17:4x) */
+  const LIVE_DU = 'newest item 50 days old while nse-ann is fresh — the publisher stopped updating this file';
+  const LIVE_DG = '2 of 4 reads failed; showing the last good read';
+  ok(FS.reasonText({ state: 'DEAD_UPSTREAM', reason: LIVE_DU }) === LIVE_DU && FS.reasonText({ state: 'DEGRADED', reason: ' ' + LIVE_DG + ' ' }) === LIVE_DG, 'T185 reasonText: live DEAD_UPSTREAM / DEGRADED reasons as sent (trimmed)');
+  ok(FS.reasonText({ state: 'OK', reason: null }) === null && FS.reasonText({ reason: '' }) === null && FS.reasonText({ reason: 5 }) === null && FS.reasonText(null) === null, 'T185 reasonText: null / empty / non-string / no source → null (fallback text used)');
+  ok(/s\.state === 'DEGRADED' && FeedState\.reasonText\(s\) \? `<br><span class="err">\$\{esc\(FeedState\.reasonText\(s\)\)\}/.test(np), 'T185 news-panel: DEGRADED card shows the backend reason first, escaped');
+  ok(/<script src="\/js\/feed-state\.js\?v=2026101385"><\/script>/.test(np), 'T185 news-panel: feed-state.js cache version bumped (new reasonText)');
   ok(/s\.state === 'DEGRADED' && s\.failed != null && s\.reads != null[\s\S]{0,80}esc\(s\.failed\)} of \$\{esc\(s\.reads\)} reads failed/.test(np), 'news-panel: DEGRADED card shows failed of reads as sent (only when both are sent)');
 }
 
