@@ -53,3 +53,7 @@ hook inherits it into every CE/PE row and still accepts it only when the Dhan ma
 Test: test/contract-expiry-t177.test.js 18/18 (source + enrich on each answer shape; an unlisted expiry and a null expiry
 still print "—"). Live at the next restart. Next (step 2): ema-scanner rows, opt-at-low (+ outcomes), agents trades,
 pattern-signals, option-strike-history — each from the expiry its own data was built from, never a computed weekday.
+- Step 2 (18:1x): /api/ema-scanner cards[].ivoi.oi.ce/pe carried the Dhan security id only as `id` (index.js observeOi
+  passes L[side].securityId). ema-scanner/ivoi.js now also sends `securityId` (same value), which contract-name resolves
+  in the Dhan master — e.g. 85090 → "COFORGE 27 OCT 2026 CE 1860.00" (was "COFORGE — CE 1860.00"). 26 scanner/ivoi suites
+  green; the scanner guard lists the T177 test as a read-only site. Live at the next restart.

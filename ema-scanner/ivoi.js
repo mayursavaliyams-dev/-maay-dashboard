@@ -121,7 +121,8 @@ function snapshot(src, T, cfg, day) {
       const prev = pi >= 0 ? same[pi] : null;
       if (!prev) return { miss: `no ATM ${name} OI observation of contract ${now.id} at or before ${iso(pT)} (${C.oi.windowMin} min before the close)` };
       if (pT - prev.t > C.oi.maxAgeSec * 1000) return { miss: `the ATM ${name} OI ${C.oi.windowMin} min ago is ${Math.round((pT - prev.t) / 1000)} s older than ${iso(pT)} (max ${C.oi.maxAgeSec})` };
-      return { id: now.id, strike: now.strike ?? null, now: now.oi, at: now.t, prev: prev.oi, prevAt: prev.t, delta: now.oi - prev.oi };
+      /* securityId (T177): id IS the Dhan security id (index.js observeOi) — named so contract-name finds the expiry in the master */
+      return { id: now.id, securityId: now.id, strike: now.strike ?? null, now: now.oi, at: now.t, prev: prev.oi, prevAt: prev.t, delta: now.oi - prev.oi };
     };
     const ce = side(src && src.ceObs, 'CE'), pe = side(src && src.peObs, 'PE');
     const miss = [ce.miss, pe.miss].filter(Boolean);

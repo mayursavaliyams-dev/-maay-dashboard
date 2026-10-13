@@ -37,6 +37,15 @@ for (const r of ['/api/option-chain-full', '/api/oi-change', '/api/oi-signals', 
   ok(/res\.json\(\{[^;]*expiry: chain\.expiry \|\| null/.test(b), `${r}: res.json carries expiry: chain.expiry || null`);
 }
 
+/* step 2 (18:1x): the scanner board's cards[].ivoi.oi.ce/pe carried the Dhan security id only as `id` (7,984 rows, 97.9 %
+   no expiry) — index.js observeOi passes L[side].securityId as that id; the leg now also says securityId, which
+   contract-name resolves in the Dhan master (underlying, expiry, type, strike all from the master). Read only. */
+const SCAN = path.join(ROOT, 'ema-scanner');
+const ivoiSrc = fs.readFileSync(path.join(SCAN, 'ivoi.js'), 'utf8');
+const idxSrc = fs.readFileSync(path.join(SCAN, 'index.js'), 'utf8');
+ok(idxSrc.includes('ivs.observeOi(`${x.symbol}|${side.toUpperCase()}`, L[side].securityId,'), 'scanner: the OI observation id is the leg\'s Dhan securityId');
+ok(/return \{ id: now\.id, securityId: now\.id,/.test(ivoiSrc), 'scanner ivoi: each OI leg sends securityId (= that id)');
+
 console.log('T177 §2 — the hook names every leg from the parent expiry');
 const CN = require(path.join(ROOT, 'contract-name.js'));
 /* a NIFTY expiry the Dhan master lists (the master on disk; skip §2 cleanly if it is absent) */
