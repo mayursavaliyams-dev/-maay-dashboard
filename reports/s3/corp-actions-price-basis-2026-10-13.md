@@ -77,6 +77,11 @@ Check (session open within 10 % of the previous day's range, every 1-min session
 | RELIANCE | 20.5 % of 2,345 | 100.0 % of 2,345 |
 | TCS (raw basis, control) | 100.0 % of 2,342 | 100.0 % of 2,342 (0 rows rebased) |
 
+End-to-end smoke after the fix (NOT a result; `run.js --only HDFCBANK,TCS --sims 50 --tag smoke-rebase-2026-10-13`,
+data-s3/out/smoke-rebase-2026-10-13): runs clean, gaps.rebasedDaily = HDFCBANK 2,708 rows; share of trades without a
+level target before 2025: HDFCBANK 23.0 % (2,230 / 9,702) vs TCS (raw control) 20.8 % (1,919 / 9,223) — same order
+now that both are on one scale.
+
 Fix: `data.js rebaseDaily(daily, days)` puts each daily row on the 1-min basis of the same day (median of
 1-min-close ÷ bhav-close over ±10 sessions, snapped to 1 within 1 %); `run.js` applies it to stocks only and lists the
 rebased symbols in the run's gaps. Indices are untouched (index daily is Dhan daily, no corporate actions).
