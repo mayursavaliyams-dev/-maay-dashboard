@@ -78,6 +78,13 @@
    "rows": 2,
    "note": "STRATEGY-S3-E §E1",
    "at": "2026-10-13 23:27 IST"
+  },
+  {
+   "study": "H2 stocks (T205)",
+   "run": "h2-stocks-nomock-2026-10-13",
+   "rows": 2,
+   "note": "H2-0.5 stocks group (§E, n 45,538, NO EDGE) + 0.25 % pre-registered sensitivity",
+   "at": "2026-10-13 23:33 IST"
   }
  ]
 }
