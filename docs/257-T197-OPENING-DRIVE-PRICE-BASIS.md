@@ -55,8 +55,8 @@ every mixed reader is left as a follow-up in T197.
 
 Same pattern (strike grid + evening spot + IV from raw bhav-stocks, price path from Dhan 1-min, strike nearest the
 entry). Same guard (`basisOf(entry, eveSpot)`, band [0.80, 1.25]) → **245** option cards dropped as
-`priceBasisMismatch` (all cards, all tf; they had been priced on a wrong strike — 111 of them had shown up as
-`premiumTooSmall` before). Gated TEST n: 5m 818 → 815, 15m 1,817 → 1,813; means move by ≤ 0.01 pp; **T1 verdict FAIL
+`priceBasisMismatch` (all cards, all tf): 98 of them had shown up as `premiumTooSmall` before (111 → 13), the rest
+had been priced on a wrong strike. Gated TEST n: 5m 818 → 815, 15m 1,817 → 1,813; means move by ≤ 0.01 pp; **T1 verdict FAIL
 unchanged**. Comparison runs tmp/s1-e12-before.json / -after.json (0 Dhan, 4 min each); canonical
 bt-data/ema-scanner-12m-result.json NOT overwritten. Test: test/ema-scanner-12m-basis-t197.test.js 7/7.
 
