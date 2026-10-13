@@ -34,6 +34,21 @@ console.log('§C outcomes');
   ok(o.why === 'squareoff' && o.dirRight === false, 'no hit → square-off at the 15:15 open; direction measured at 15:14');
 }
 ok(Q.outcome(Q.minuteMap([]), M0, 1, 0.005) === null, 'no entry bar → null (not counted)');
+{
+  /* §E stocks: 2 ticks per side (tick 0.05 → 0.10 per side) on a ₹100 stock, R = 0.5 */
+  const mm = Q.minuteMap(mins([[0, 100, 100.1, 99.9, 100], [7, 100.2, 100.6, 100.1, 100.5]]));
+  ok(Math.abs(Q.outcome(mm, M0, 1, 0.005, 0.1).rNet - (0.5 - 0.2) / 0.5) < 1e-9, '§E stock slippage 2 ticks per side → (0.5 − 0.2) / 0.5 R');
+  const mmEq = Q.minuteMap(mins([[0, 100, 100.1, 99.9, 100], [314, 100.1, 100.2, 100, 100.2]]));
+  const oEq = Q.outcome(mmEq, M0, 1, 0.005, 0);
+  ok(oEq.why === 'lastbar' && Math.abs(oEq.rNet - 0.4) < 1e-9, '§E equity 15:15 cut (no 15:15 bar) → exit at the last close, why = lastbar');
+  const days = new Map([['2019-12-31', 1], ['2020-01-01', 2], ['2021-06-01', 3]]);
+  const u = Q.universeDays(days, new Set([2020]));
+  ok(u.size === 1 && u.get('2020-01-01') === 2, '§E universeDays keeps only the universe years');
+}
+{
+  const H2 = Q.h2Events('X', new Map([['2024-03-05', [{ t: Date.parse('2024-03-05T09:15:00+05:30') / 1000, o: 100, h: 100, l: 100, c: 100 }, { t: Date.parse('2024-03-05T09:20:00+05:30') / 1000, o: 100, h: 100.7, l: 100, c: 100.6 }]]]), 0.005);
+  ok(H2.length === 1 && H2[0].dir === 'UP' && new Date(H2[0].t).toISOString() === '2024-03-05T03:51:00.000Z', 'H2: +0.6 % by the 09:20 close → UP, decision 09:21 IST');
+}
 
 console.log('parity with S1 replay (live evSqueeze)');
 {

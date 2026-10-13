@@ -8,6 +8,8 @@
  * toEvents, imported read-only), never copied.
  *
  *   node --max-old-space-size=8000 backtest-s3/squeeze.js --study A|B [--sims 1000] [--only NIFTY] [--tag x] [--no-options]
+ *   --group stocks (study B only, §E / T205): the 110 universe stocks, universe years only, 2 ticks slippage per side,
+ *     rebased daily for ADX, stock expiry era + result days; options Unknown (no stock-option 1-min history)
  *     → data-s3/out/<tag>/{result.json, events.csv, equity.csv}
  */
 const fs = require('fs');
@@ -73,6 +75,8 @@ function squeezeAlerts(inst, rows1, tf, R) {
   }
   return { alerts: out, candles };
 }
+/** §E: keep only the sessions of the years the stock is in the universe (no look-ahead); pure (tested) */
+function universeDays(days, years) { const out = new Map(); for (const [d, v] of days) if (years.has(Number(d.slice(0, 4)))) out.set(d, v); return out; }
 function h2Events(inst, days, thr) {
   const P = HY.PREREG.H2, cut = P.cutoffHms[0] * 60 + P.cutoffHms[1];
   const out = [];
@@ -94,16 +98,23 @@ function main() {
   const ONLY = opt('--only', null) ? new Set(opt('--only').split(',')) : null;
   const TAG = opt('--tag', `squeeze-${STUDY}-${new Date(Date.now() + 19800e3).toISOString().slice(0, 10)}`);
   const OUT = path.join(D.DS3, 'out', TAG); fs.mkdirSync(OUT, { recursive: true });
-  const WITH_OPT = !args.includes('--no-options');
+  const GROUP = opt('--group', 'index');
+  if (GROUP === 'stocks' && STUDY !== 'B') throw new Error('--group stocks is defined for study B only (STRATEGY-S3-SQUEEZE §E)');
+  const STOCKS = GROUP === 'stocks';
+  const WITH_OPT = !STOCKS && !args.includes('--no-options');
   const strategySha = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'STRATEGY-S3-SQUEEZE.md'))).digest('hex');
   const FR = SQ.frozenRule();
   const VARIANTS = STUDY === 'A' ? [{ id: 'SQZ-5', tf: 5 }, { id: 'SQZ-3', tf: 3 }] : [{ id: 'H2-0.5', thr: HY.PREREG.H2.minStockMove }];
   const SENS = STUDY === 'B' ? [{ id: 'H2-0.25', thr: 0.0025 }] : [];
-  const TB = require('./tables.js').make({ SIMS, SEED, VARIANTS, OUT, strategySha, GROUPS: ['index', 'live3'], LABEL: 'UNDERLYING — per EVENT, bracket ±0.5 % (R = 0.5 % of entry), net of 1 index point slippage per side' });
+  const TB = require('./tables.js').make({ SIMS, SEED, VARIANTS, OUT, strategySha, GROUPS: STOCKS ? ['stocks'] : ['index', 'live3'], LABEL: STOCKS ? 'UNDERLYING ONLY (stocks) — per EVENT, bracket ±0.5 % (R = 0.5 % of entry), net of 2 ticks slippage per side; options Unknown' : 'UNDERLYING — per EVENT, bracket ±0.5 % (R = 0.5 % of entry), net of 1 index point slippage per side' });
   const TBo = WITH_OPT ? require('./tables.js').make({ SIMS, SEED, VARIANTS, OUT: path.join(OUT, 'options'), strategySha, GROUPS: ['index', 'live3'], LABEL: 'OPTIONS — ATM, ₹ on ₹25,000 premium per event, charges.js + 1 % slippage per side, real rollingoption 1-min premiums' }) : null;
   if (TBo) fs.mkdirSync(path.join(OUT, 'options'), { recursive: true });
   const O = WITH_OPT ? require('./options.js') : null;
   const EXP = D.expiries(); const TREND = RG.niftyTrend(); const VIX = RG.vixLevel();
+  const uni = STOCKS ? JSON.parse(fs.readFileSync(path.join(D.DS3, 'universe-stocks.json'), 'utf8')) : null;
+  const INST = STOCKS ? Object.entries(uni.symbols).map(([s, u]) => ({ sym: s, years: new Set(u.years), dhanSymbol: u.dhanSymbol })) : D.INDICES.map((s) => ({ sym: s }));
+  const stockDaily = STOCKS ? D.dailyStocks([...new Set(INST.flatMap((x) => [x.sym, x.dhanSymbol]))]) : null;
+  const RES = STOCKS ? D.resultDays() : null; const stockEra = STOCKS ? RG.eraOf(EXP.stock) : null;
   const rnd = C.mulberry32(SEED);
   const rows = [], orows = [], hits = [], gaps = { instruments: [], unmeasuredOpt: {}, sens: [] };
   const csv = fs.createWriteStream(path.join(OUT, 'events.csv'));
@@ -111,19 +122,25 @@ function main() {
   const randomHit = new Map();   // variant|group → { real: [n, hits], sims: Float64Array(SIMS) hits }
   const randomCls = new Map();   // B only: variant|group → { n, h, unmeasured, sims, simN }
 
-  for (const sym of D.INDICES.filter((s) => !ONLY || ONLY.has(s))) {
-    const t0 = Date.now();
-    const { days } = D.minutes(sym);
+  for (const I of INST.filter((x) => !ONLY || ONLY.has(x.sym))) {
+    const t0 = Date.now(); const sym = I.sym;
+    const raw = D.minutes(sym).days;
+    const days = STOCKS ? universeDays(raw, I.years) : raw;
     const dates = [...days.keys()].sort();
-    const ctxOf = RG.dailyContext(D.dailyIndex(sym));
-    const era = RG.eraOf(EXP.index.get(sym));
+    if (!dates.length) { gaps.instruments.push({ sym, group: GROUP, why: 'no 1-min data in its universe years' }); continue; }
+    let daily = STOCKS ? [...(stockDaily.get(sym) || []), ...(I.dhanSymbol !== sym ? stockDaily.get(I.dhanSymbol) || [] : [])] : D.dailyIndex(sym);
+    if (STOCKS) daily = D.rebaseDaily(daily, raw).daily;   // T195: ADX on the 1-min price basis
+    const ctxOf = RG.dailyContext(daily);
+    const era = STOCKS ? stockEra : RG.eraOf(EXP.index.get(sym));
+    const slip = STOCKS ? 2 * D.tickOf(I.dhanSymbol || sym) : 1;
+    const resSet = STOCKS ? new Set([...(RES.get(sym) || []), ...(RES.get(I.dhanSymbol) || [])]) : null;
     const MM = new Map(); for (const d of dates) MM.set(d, minuteMap(days.get(d)));
     const byYear = new Map(); for (const d of dates) { const y = Number(d.slice(0, 4)); if (!byYear.has(y)) byYear.set(y, []); byYear.get(y).push(d); }
     const rows1 = []; for (const d of dates) for (const x of days.get(d)) rows1.push({ ts: x.t * 1000, open: x.o, high: x.h, low: x.l, close: x.c });
     const optYears = new Map();
     const optOf = (year, dir) => { const k = `${year}|${dir}`; if (!optYears.has(k)) optYears.set(k, O.loadYear(sym, dir > 0 ? 'CE' : 'PE', year)); return optYears.get(k); };
     const memo = new Map();
-    const rOut = (d, m, dir) => { const k = `${d}|${m}|${dir}`; if (!memo.has(k)) { const o = outcome(MM.get(d), m, dir, M_MAIN); memo.set(k, o); } return memo.get(k); };
+    const rOut = (d, m, dir) => { const k = `${d}|${m}|${dir}`; if (!memo.has(k)) { const o = outcome(MM.get(d), m, dir, M_MAIN, slip); memo.set(k, o); } return memo.get(k); };
     const optMemo = new Map();
     const optRs = (d, m, dir) => {
       const k = `${d}|${m}|${dir}`; if (optMemo.has(k)) return optMemo.get(k);
@@ -152,7 +169,7 @@ function main() {
         const o = rOut(d, m0, dir);
         const s025 = outcome(MM.get(d), m0, dir, M_SENS[0]), s100 = outcome(MM.get(d), m0, dir, M_SENS[1]);
         const cx = ctxOf(d); const er = era(d);
-        const tags = { trend: TREND(d), strength: RG.adxBand(cx && cx.adx), vol: VIX(d), era: er.era, expiryDay: !!er.expiryDay, resultDay: false, budgetDay: RG.BUDGET.has(d) };
+        const tags = { trend: TREND(d), strength: RG.adxBand(cx && cx.adx), vol: VIX(d), era: er.era, expiryDay: !!er.expiryDay, resultDay: STOCKS ? resSet.has(d) : false, budgetDay: RG.BUDGET.has(d) };
         const op = WITH_OPT && tradeable && !sens && y >= 2020 ? optRs(d, m0, dir) : null;
         const c2 = STUDY === 'B' && WITH_OPT && !sens && y >= 2020 ? cls2x(d, m0, dir) : null;
         csv.write([V.id, sym, d, y, `${String(Math.floor(m0 / 60)).padStart(2, '0')}:${String(m0 % 60).padStart(2, '0')}`, e.dir, e.alerts || 1, e.flips || 0, tradeable, o ? o.entry : '', o ? o.hit : '', o && o.leadMin !== null ? o.leadMin : '', o ? o.rNet.toFixed(4) : '', o ? o.why : 'no entry bar', o ? o.dirRight : '', s025 ? s025.hit : '', s100 ? s100.hit : '',
@@ -160,7 +177,7 @@ function main() {
         if (sens) { gaps.sens.push({ v: V.id, sym, d, hit: o && o.hit }); continue; }
         if (!tradeable || !o) continue;
         nEv++;
-        const groups = ['index', ...(LIVE3.has(sym) ? ['live3'] : [])];
+        const groups = STOCKS ? ['stocks'] : ['index', ...(LIVE3.has(sym) ? ['live3'] : [])];
         const pool = (byYear.get(y) || []);
         for (const g of groups) {
           const row = { v: V.id, g, s: sym, d, y, dir, r: o.rNet, ...tags };
@@ -191,7 +208,7 @@ function main() {
       }
       console.log(`${sym.padEnd(11)} ${V.id} events ${events.length} tradeable ${nEv}`);
     }
-    gaps.instruments.push({ sym, group: 'index', days: dates.length, from: dates[0], to: dates[dates.length - 1], sec: (Date.now() - t0) / 1000 });
+    gaps.instruments.push({ sym, group: GROUP, slipPerSide: slip, days: dates.length, from: dates[0], to: dates[dates.length - 1], sec: (Date.now() - t0) / 1000 });
     console.log(`${sym} done in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
   csv.end();
@@ -204,7 +221,7 @@ function main() {
     return { variant: v, group: g, n: RH.n, hitPct: real === null ? null : 100 * real, randomMedianPct: 100 * rates[rates.length >> 1], randomP95Pct: 100 * rates[Math.floor(rates.length * 0.95)], pct: real === null ? null : (100 * rates.filter((x) => x < real).length) / rates.length,
       leadMin: { p25: q(0.25), median: q(0.5), p75: q(0.75) }, dirRightPct: dr.length ? (100 * dr.filter((h) => h.dirRight).length) / dr.length : null };
   });
-  const res = TB.tables(rows, gaps); res.study = STUDY; res.rule = { source: STUDY === 'A' ? 'alerts-engine.js evSqueeze (called) via bt-squeeze-60d.js frozenRule/routeCandles/toEvents' : 'hypotheses.js PREREG.H2 (price part)', params: STUDY === 'A' ? FR.R : HY.PREREG.H2, hash: STUDY === 'A' ? FR.hash : null };
+  const res = TB.tables(rows, gaps); res.study = STUDY; res.group = GROUP; res.dropMock = process.env.S3_DROP_MOCK === '1'; res.rule = { source: STUDY === 'A' ? 'alerts-engine.js evSqueeze (called) via bt-squeeze-60d.js frozenRule/routeCandles/toEvents' : 'hypotheses.js PREREG.H2 (price part)', params: STUDY === 'A' ? FR.R : HY.PREREG.H2, hash: STUDY === 'A' ? FR.hash : null };
   res.hitRate = hitTable;
   if (randomCls.size) res.classMetric = [...randomCls].map(([k, RC]) => {
     const [v, g] = k.split('|'); const rates = []; for (let s = 0; s < SIMS; s++) if (RC.simN[s]) rates.push(RC.sims[s] / RC.simN[s]); rates.sort((a, b) => a - b);
@@ -221,4 +238,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { outcome, minuteMap, squeezeAlerts, h2Events };
+module.exports = { outcome, minuteMap, squeezeAlerts, h2Events, universeDays };
