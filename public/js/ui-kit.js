@@ -98,13 +98,16 @@
   }
   function pick(o, keys) { for (var i = 0; i < keys.length; i++) { var v = o[keys[i]]; if (v != null && v !== '') return v; } return null; }
   var CANON = /^(.+?) (\d{2}) (JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) (\d{4}) (CE|PE) (\d+\.\d{2})$/;
+  /* T186: S1's contract-name hook (docs/252) writes "<U> — CE 24850.00" when the route has no Dhan expiry */
+  var NOEXP = /^(.+?) — (CE|PE) (\d+\.\d{2})$/;
   function partsOf(input) {
     var o = input;
     if (Array.isArray(input)) o = { symbol: input[0], expiry: input[1], optionType: input[2], strike: input[3] };
     if (typeof input === 'string') o = { contractName: input };
     o = o || {};
     if (typeof o.contractName === 'string' && o.contractName.trim()) {
-      var c = o.contractName.trim(), m = CANON.exec(c);
+      var c = o.contractName.trim(), m = CANON.exec(c), n = m ? null : NOEXP.exec(c);
+      if (n) return { verbatim: c, symbol: n[1], ymd: null, type: n[2], strike: Number(n[3]), canon: false, noExp: true };
       return { verbatim: c, symbol: m ? m[1] : null, ymd: m ? { y: +m[4], m: monIdx(m[3]), d: +m[2] } : null, type: m ? m[5] : null, strike: m ? Number(m[6]) : null, canon: !!m };
     }
     var sym = pick(o, ['symbol', 'underlying', 'sym', 'inst', 'name', 'instrument']);
@@ -151,6 +154,9 @@
       if (kTxt) h.push('<b class="ag-ctr-k">' + kTxt + '</b>');
       if (!p.verbatim && miss.length) h.push('<span class="ag-ctr-miss">— (' + escC(miss.join(', ')) + ')</span>');
       inner = h.join(' ');
+    } else if (p.noExp) {
+      /* T186: S1's text stays as sent (copy = verbatim); CE/PE chip + bold strike; the gap is said, not filled */
+      inner = '<span class="ag-ctr-sym">' + escC(p.symbol) + '</span> — <span class="ag-ctr-cp ' + (p.type === 'CE' ? 'ce' : 'pe') + '">' + p.type + '</span> <b class="ag-ctr-k">' + p.strike.toFixed(2) + '</b> <span class="ag-ctr-miss">(expiry unknown)</span>';
     } else inner = escC(p.verbatim);
     var tag = opts.tag ? ' <span class="ag-ctr-tag">' + escC(opts.tag) + '</span>' : '';
     var copy = opts.copy === false ? '' : '<button type="button" class="ag-ctr-copy" aria-label="Copy contract name" title="Copy: ' + escC(text) + '" data-copy="' + escC(text) + '"></button>';
@@ -160,7 +166,7 @@
     var brk = opts.copy === false || opts.broker === false ? '' : '<button type="button" class="ag-ctr-brk" aria-label="Open in broker chart (copies the name)" title="Broker chart: copies ' + escC(text) + ' and opens the broker chart in a new tab" data-copy="' + escC(text) + '"' + (sid ? ' data-sid="' + sid + '"' : '') + '></button>';
     html = '<span class="ag-ctrw' + (opts.cls ? ' ' + escC(opts.cls) : '') + '"><span class="ag-ctr" data-contract="' + escC(text) + '"' + (sid ? ' data-sid="' + sid + '"' : '') + '>' + inner + '</span>' + tag + copy + brk + '</span>';
     ensureCss();
-    var res = { text: text, html: html, complete: !!p.verbatim || miss.length === 0, parts: { symbol: p.symbol, expiry: p.ymd ? p.ymd.y + '-' + pad2(p.ymd.m) + '-' + pad2(p.ymd.d) : null, type: p.type, strike: p.strike } };
+    var res = { text: text, html: html, complete: p.verbatim ? !p.noExp : miss.length === 0, parts: { symbol: p.symbol, expiry: p.ymd ? p.ymd.y + '-' + pad2(p.ymd.m) + '-' + pad2(p.ymd.d) : null, type: p.type, strike: p.strike } };
     Object.defineProperty(res, 'node', { enumerable: false, get: function () { var d = document.createElement('span'); d.innerHTML = html; return d.firstChild; } });
     return res;
   }

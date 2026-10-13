@@ -3496,3 +3496,24 @@ optional ?v=); 51 files (ui-* + perf-budget) pass. Shots `reports/ui/2026-10-13/
 
 **Rollback.** Copy `backups/t185-reason_2026-10-13/{feed-state.js → public/js/, news-panel.html → public/,
 ui-feed-state.test.js → test/}`. Static files, no restart.
+
+## T186 S1's no-expiry contract names: CE/PE chip + "(expiry unknown)", not "complete" (2026-10-13 17:4x, after the close, S2)
+
+**Problem.** S1's contract-name hook went live at 17:05 (docs/252). Rows on routes with no Dhan expiry carry
+`contractName` = "<U> — CE 24850.00" (live: /api/opt-at-low "NIFTY — PE 23350.00", /api/oi-change, /api/watchlist
+"SENSEX — CE 65000.00"). T173's formatter used any non-canonical contractName as plain verbatim text and said
+`complete: true` — no CE/PE colour, no bold strike, and nothing telling the reader the expiry is unknown.
+
+**Change (shared T173 block, identical in public/js/contract-name.js and public/js/ui-kit.js).** NOEXP pattern
+`^(.+?) — (CE|PE) (\d+\.\d{2})$`: text and Copy / Broker stay S1's words exactly; HTML = symbol — CE/PE chip, bold
+strike, muted "(expiry unknown)"; `complete: false`. Other non-canonical names keep the old rule. Cache bump
+contract-name.js / ui-kit.js ?v=20261013d (36 / 59 pages).
+
+**Evidence (Verified).** test/ui-contract-name 46 → 54 (parity block still identical); ui-broker-chart 115; 51 files
+(ui-* + perf-budget) pass. Headless Edge live, GET only, 1366/390: dashboard 139 names (136 no-expiry), oi 8 (8),
+capture 360 (360), watchlists 18 (0), ema-scanner 969 (0), iv-oi-ema 0 — page errors 0, sideways 0, non-GET 0.
+The no-expiry names on those pages come from the older field path ("NIFTY CE 22700.00 — (expiry unknown)"), so both
+paths now read the same way. Missing expiries themselves are S1 T177.
+
+**Rollback.** Copy `backups/t186-noexp_2026-10-13/*` back (contract-name.js, ui-kit.js → public/js/; the *.html →
+public/; ui-contract-name.test.js → test/). Static files, no restart.

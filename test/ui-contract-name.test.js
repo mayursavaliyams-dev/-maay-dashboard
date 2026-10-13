@@ -69,6 +69,19 @@ ok(/&lt;b&gt;/.test(C.html({ contractName: '<b>x' })), 'a verbatim name is HTML-
 ok(/class="ag-ctr-miss">— \(expiry unknown\)/.test(C.html({ symbol: 'TCS', type: 'PE', strike: 3100 })), 'HTML: the missing part is shown, amber');
 eq(r.complete, true, 'complete=true when every part is known');
 eq(C({ symbol: 'TCS', type: 'PE', strike: 3100 }).complete, false, 'complete=false when the expiry is missing');
+// T186: S1's live hook (docs/252, live 17:05) writes "<U> — CE 24850.00" when a route has no Dhan expiry
+{
+  const NE = { contractName: 'NIFTY — CE 24850.00', underlying: 'NIFTY', optionType: 'CE', strike: 24850, contractNameSource: 'fields' };
+  const r = C(NE);
+  eq(r.text, 'NIFTY — CE 24850.00', 'T186: S1 no-expiry name kept verbatim as text / copy');
+  eq(r.complete, false, 'T186: a no-expiry name is NOT complete');
+  ok(/class="ag-ctr-cp ce">CE</.test(r.html) && /<b class="ag-ctr-k">24850\.00<\/b>/.test(r.html) && /ag-ctr-miss">\(expiry unknown\)</.test(r.html), 'T186: CE chip + bold strike + "(expiry unknown)" — the gap is said, never filled');
+  ok(/data-copy="NIFTY — CE 24850\.00"/.test(r.html) && !/data-copy="[^"]*expiry unknown/.test(r.html), 'T186: Copy / Broker copy S1\'s text, not the "(expiry unknown)" note');
+  ok(/class="ag-ctr-cp pe">PE</.test(C.html({ contractName: 'BANK NIFTY — PE 51200.00' })), 'T186: PE chip; a symbol with a space still parses');
+  ok(!/<img/.test(C.html({ contractName: '<img src=x> — CE 100.00' })), 'T186: the symbol part is escaped');
+  eq(C({ contractName: 'Something S1 sent' }).complete, true, 'other non-canonical names keep the old rule (unchanged)');
+  eq(C({ contractName: 'NIFTY 28 OCT 2026 CE 24850.00' }).complete, true, 'canonical name still complete');
+}
 eq(C.parseExpiry('junk'), null, 'parseExpiry(junk) → null');
 ok(/font-variant-numeric:tabular-nums/.test(C.css) && /overflow-wrap:anywhere/.test(C.css) && !/text-overflow|nowrap;overflow:hidden/.test(C.css), 'CSS: tabular numbers, wraps, never ellipsis-cut');
 ok(/var\(--green-dim/.test(C.css) && /var\(--red-dim/.test(C.css) && /var\(--text/.test(C.css), 'CSS uses tokens.css colours (dark + light themes)');
