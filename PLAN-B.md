@@ -63,6 +63,12 @@ Earlier independent evidence points the same way:
 
 **Chance of passing (Opinion):** low, under 10%.
 
+**Result (Measured, 2026-10-13 12:04 IST, T20, 0 Dhan calls):** `node tools/plan-b-a-index.js` on the confirm run
+(`bt-data/phase4/out-2026-10-11-confirm`, 5 indices) → **0 of 14 families pass**. F2 n 4,283 PF 0.84 (B0 0.79, 97.2nd pct,
+fold 3 alone 1.04), F3 n 482 PF 0.82 (B0 0.69, 98.1st pct), F5 n 352 PF 0.94 (= luck, 61.6th pct), every F4 type n ≤ 27
+(below 30), F1 / F7 n 0. The side beats a coin for F2 / F3 but not the 99.93rd-pct Bonferroni line (70 trials), and both
+lose money after costs. All stay INFO ONLY. Report: `reports/plan-b-a-index-2026-10-13.md`; result `bt-data/phase4/plan-b-a/result-index.json`.
+
 ## 3. Option B — fewer stocks (a liquid core)
 
 **Why it might work:** many stock trades sit on strikes with wide spreads. A small, liquid core (for example the 20-30 stocks with the tightest ATM spread and the highest option volume) removes most of that cost drag. The 2026-10-11 percentile says the F2 / F3 side call is better than a coin; what kills it is cost and the stop.
