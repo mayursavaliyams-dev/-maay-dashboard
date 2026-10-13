@@ -3650,3 +3650,26 @@ Measured (headless Edge, GET only, every non-GET aborted):
 
 Tests: test/ui-width.test.js 13 → 21; all ui-* + perf-budget + testing-rule + repo-integrity pass.
 Shots reports/ui/2026-10-13/t196/. Scratch tmp/s2-t196-*.js. Rollback: `git revert` the T196 commit.
+
+## T198 stock-hl "(open)" tag on a low/high taken from the 09:15 open (2026-10-13 21:3x, after the close, S2)
+
+Why: S1 T18 (173bd29b, MAILBOX 2026-10-13 21:2x) — /api/stock-hl stocks[].spot.low / high now include the
+recorded open when the one-a-minute snapshots missed it (63 of 63 measured cases = the official open). New fields
+spot.lowFrom / spot.highFrom = 'open' | 'snapshots'; with 'open' the time is 09:15. S1 asked (optional) for a
+small "(open)" next to the value.
+
+What changed (public/stock-hl.html only):
+- new helper fromTag(f): exactly 'open' → a muted "(open)" tag with a tooltip ("the day's open at 09:15 — the
+  one-a-minute snapshots missed it, so the recorded open is used"); 'snapshots', null, absent or any other word → nothing.
+- Per-stock view, Stock low and Stock high cells: value + time as sent, then the tag. The page computes nothing
+  and never swaps in its own number.
+- Not live yet: the running bot predates 173bd29b, so lowFrom/highFrom are absent and the page looks as before.
+
+Checked: headless Edge 1366 / 390, GET only, live answer with lowFrom forced to 'open' in the browser
+(the server untouched): 1366 → "₹924.1 09:15 (open)" on all 213 stocks, page errors 0, sideways 0, non-GET 0.
+At 390 the phone card view does not show the stock low/high columns (pre-existing design), so the tag is not
+visible there; nothing else changed on phone.
+
+Tests: new test/ui-stock-hl-open.test.js (9); all 53 ui-* + perf-budget pass; S1's stock-hl (77) and
+stock-hl-open-t18 (6) pass. Shots reports/ui/2026-10-13/t198/. Scratch tmp/s2-t198-shot.js.
+Rollback: `git revert` the T198 commit.

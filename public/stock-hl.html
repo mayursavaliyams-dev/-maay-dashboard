@@ -206,6 +206,9 @@ const fmtN = (v) => Number(v).toLocaleString('en-IN');
 const px = (v) => has(v) ? '₹' + Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : DASH;
 const xx = (v) => has(v) ? Number(v).toFixed(2) + '×' : DASH;
 const tm = (s) => s ? `<span class="t">${esc(s)}</span>` : '';
+/* T198: the stock's low/high came from the recorded 09:15 open (S1 T18: spot.lowFrom / highFrom = 'open' when the
+   one-a-minute snapshots missed it) → a small "(open)" tag; 'snapshots' or absent → nothing */
+const fromTag = (f) => f === 'open' ? '<span class="t" title="The day\'s open at 09:15 — the one-a-minute snapshots missed it, so the recorded open is used.">(open)</span>' : '';
 
 /* ── the two tables ─────────────────────────────────────────────────────────── */
 const COLS = {
@@ -310,8 +313,8 @@ function render(force) {
         <td class="rank">${i + 1}</td>
         <td>${window.agLinks ? agLinks.stock(r.sym) : esc(r.sym)}</td>
         <td>${px(sp.ltp)}${has(sp.chgPct) ? `<span class="t ${sp.chgPct >= 0 ? 'buy' : 'sell'}">${sp.chgPct >= 0 ? '+' : ''}${sp.chgPct}%</span>` : ''}</td>
-        <td>${px(sp.low)}${tm(sp.lowHm)}</td>
-        <td>${px(sp.high)}${tm(sp.highHm)}</td>
+        <td>${px(sp.low)}${tm(sp.lowHm)}${fromTag(sp.lowFrom)}</td>
+        <td>${px(sp.high)}${tm(sp.highHm)}${fromTag(sp.highFrom)}</td>
         <td class="cn">${b ? `${ctr({ sym: r.sym, expiry: b.expiry, strike: b.strike, type: b.type })}<span class="off">${has(b.off) ? (b.off === 0 ? 'ATM' : (b.off > 0 ? '+' : '−') + Math.abs(b.off)) : ''}</span>` : DASH}</td>
         <td data-at="${c ? c.buyAt : ''}">${c ? `<span class="buy">${px(c.buy)}</span>${tm(c.buyHm)}` : DASH}</td>
         <td data-at="${c ? c.sellAt : ''}">${c ? `<span class="sell">${px(c.sell)}</span>${tm(c.sellHm)}` : DASH}</td>
