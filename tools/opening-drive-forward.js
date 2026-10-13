@@ -441,17 +441,21 @@ function summary(trades, days) {
 /* ═════════════ Dhan fetch (after 15:35 only) ═════════════ */
 const istNow = () => new Date(Date.now() + 5.5 * 3600e3);
 function marketWindow() { const d = istNow(); if (d.getUTCDay() === 0 || d.getUTCDay() === 6) return false; const m = d.getUTCHours() * 60 + d.getUTCMinutes(); return m >= 8 * 60 + 55 && m < 15 * 60 + 35; }
-async function fetchMissing(needs, opts, log) {
-  if (marketWindow()) { log('fetch: market window 08:55-15:35 IST — NOT fetching (the bot owns the Dhan lane); re-run after 15:35'); return { skipped: true }; }
-  process.env.DHAN_CHART_MIN_GAP_MS = '1500';
-  process.env.DHAN_TOKEN_REFRESH_BEFORE_H = '0.4';
-  const DhanHistory = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/dhan-history.js');
-  const hist = new DhanHistory({}); hist.noUpstoxFallback = true;
+async function fetchMissing(needs, opts, log, deps = {}) {
+  const inMarket = deps.marketWindow || marketWindow;
+  if (inMarket()) { log('fetch: market window 08:55-15:35 IST — NOT fetching (the bot owns the Dhan lane); re-run after 15:35'); return { skipped: true }; }
+  let hist = deps.hist;
+  if (!hist) {
+    process.env.DHAN_CHART_MIN_GAP_MS = '1500';
+    process.env.DHAN_TOKEN_REFRESH_BEFORE_H = '0.4';
+    const DhanHistory = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/dhan-history.js');
+    hist = new DhanHistory({}); hist.noUpstoxFallback = true;
+  }
   fs.mkdirSync(opts.cacheDir, { recursive: true });
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const tally = { done: 0, failed: 0, bars: 0 }; let refused = 0;
   for (const [sym, [from, to]] of needs) {
-    if (marketWindow()) { log('fetch: market window reached — stopping'); break; }
+    if (inMarket()) { log('fetch: market window reached — stopping'); break; }
     try {
       const bars = await hist.intraday(sym, { interval: '1', from, to });
       const f = path.join(opts.cacheDir, `${sym}.json.gz`);
@@ -463,6 +467,10 @@ async function fetchMissing(needs, opts, log) {
       log(`  ${sym.padEnd(12)} ${from}..${to} ${(bars || []).length} bars (${tally.done}/${needs.size})`);
     } catch (e) {
       tally.failed++; log(`  ${sym.padEnd(12)} FAILED ${e.code || ''} ${String(e.message).slice(0, 120)}`);
+      // the shared counter (api-calls.js) refused (DAY_LIMIT / SHARE / OUTSIDE_WINDOW) or there is no token: both hold for
+      // every later symbol too → stop at once (10-13 15:4x run: 155 budget refusals + 58 NO_TOKEN, one per symbol);
+      // the next run resumes from the same needs
+      if (e.code === 'DHAN_BUDGET' || e.code === 'NO_TOKEN') { tally.stopped = e.code === 'DHAN_BUDGET' ? ((e.budget && e.budget.code) || 'DHAN_BUDGET') : 'NO_TOKEN'; log(`fetch: ${tally.stopped} — stopping after ${tally.done + tally.failed} of ${needs.size}; re-run when it clears`); break; }
       if (e.code === 'DHAN_RATE' || /429|rate/i.test(e.message)) { if (++refused >= 5) { log('fetch: 5 refusals in a row — stopping'); break; } await sleep(60000); }
     }
   }
@@ -518,6 +526,6 @@ async function run(argv = process.argv.slice(2), opts = DEF, deps = {}) {
   log(summary(readLedger(opts.ledger), days));
 }
 
-module.exports = { parseRecording, isPrint, printFrom, ltpAt, summarise, stopWalk, baseline, processDay, makeBarStore, appendTrades, readLedger, bhavContext, nearestStrike, bs, summary, passRule, run, DEF, marketWindow };
+module.exports = { parseRecording, isPrint, printFrom, ltpAt, summarise, stopWalk, baseline, processDay, makeBarStore, appendTrades, readLedger, bhavContext, nearestStrike, bs, summary, passRule, run, DEF, marketWindow, fetchMissing };
 
 if (require.main === module) run().catch((e) => { console.error(e); process.exit(1); });

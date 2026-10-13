@@ -114,6 +114,25 @@ for (const [exp, tag] of [[cal.nextTradingDay(D), 'dayBefore'], [D, 'expiryDay']
   ok(F.appendTrades(opts.ledger, a) === 0 && F.readLedger(opts.ledger).length === 2, 'appending the same ids again writes nothing (id = day_sym_side)');
   const s = F.summary(F.readLedger(opts.ledger), days);
   ok(/GATE: NOT REACHED/.test(s) && /need >= 30 sessions \/ >= 100 trades/.test(s), 'summary states the gate is not reached');
+
+  /* ── fetch stops at the first budget refusal / missing token (10-13: 155 refusals + 58 NO_TOKEN in one run) ── */
+  const needs = new Map([['AAA', ['2026-11-10', '2026-11-10']], ['BBB', ['2026-11-10', '2026-11-10']], ['CCC', ['2026-11-10', '2026-11-10']]]);
+  const fopts = { cacheDir: path.join(root, 'fcache') }; const off = () => false; const noSleep = async () => {};
+  const failWith = (err) => { const asked = []; return { asked, hist: { intraday: async (sym) => { asked.push(sym); throw err; } } }; };
+  const budgetErr = Object.assign(new Error('Dhan call budget refused (tool:opening-drive-forward, DAY_LIMIT): x'), { code: 'DHAN_BUDGET', budget: { ok: false, code: 'DAY_LIMIT' } });
+  let fx = failWith(budgetErr); let t = await F.fetchMissing(needs, fopts, quiet, { hist: fx.hist, marketWindow: off, sleep: noSleep });
+  ok(fx.asked.length === 1 && t.failed === 1 && t.stopped === 'DAY_LIMIT', 'DHAN_BUDGET refusal: asked once, stopped (DAY_LIMIT), the other 2 symbols never asked');
+  fx = failWith(Object.assign(new Error('Dhan token unavailable: unknown'), { code: 'NO_TOKEN' }));
+  t = await F.fetchMissing(needs, fopts, quiet, { hist: fx.hist, marketWindow: off, sleep: noSleep });
+  ok(fx.asked.length === 1 && t.stopped === 'NO_TOKEN', 'NO_TOKEN: asked once, stopped');
+  fx = failWith(Object.assign(new Error('bad symbol'), { code: 'DH-905' }));
+  t = await F.fetchMissing(needs, fopts, quiet, { hist: fx.hist, marketWindow: off, sleep: noSleep });
+  ok(fx.asked.length === 3 && t.failed === 3 && !t.stopped, 'a per-symbol error does not stop the loop (all 3 asked)');
+  const good = { asked: [], intraday: async (sym) => { good.asked.push(sym); return [{ ts: 1, o: 1, h: 1, l: 1, c: 1, v: 1 }]; } };
+  t = await F.fetchMissing(needs, fopts, quiet, { hist: good, marketWindow: off, sleep: noSleep });
+  ok(t.done === 3 && t.bars === 3 && !t.stopped && fs.existsSync(path.join(fopts.cacheDir, 'CCC.json.gz')), 'happy path: 3 fetched and cached');
+  t = await F.fetchMissing(needs, fopts, quiet, { hist: good, marketWindow: () => true, sleep: noSleep });
+  ok(t.skipped === true && good.asked.length === 3, 'market window: skipped, nothing asked');
   fs.rmSync(root, { recursive: true, force: true });
   console.log(`\n${n} passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
