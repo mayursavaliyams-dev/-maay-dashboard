@@ -144,6 +144,7 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
 @media (min-width:1900px){ html{font-size:17px;} .wrap,.layout{max-width:2400px;} }
 @media (min-width:2560px){ html{font-size:18px;} .wrap,.layout{max-width:2800px;} }
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body  data-workspace="options">
 
@@ -213,7 +214,7 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
         <caption class="sr-only">Sellable strikes ranked by the chosen sort. PoP is a risk-neutral model number.</caption>
         <thead><tr>
           <th><button class="th-sort" data-sort="side">Side</button></th>
-          <th><button class="th-sort" data-sort="strike">Strike</button></th>
+          <th><button class="th-sort" data-sort="strike" title="Sorts by strike">Contract</button></th>
           <th><button class="th-sort" data-sort="premium">Premium</button></th>
           <th class="th-pop" title="Probability of finishing OTM (risk-neutral, 1−|Δ|) — not probability of profit, not a safety guarantee"><button class="th-sort" data-sort="pop"><span class="tok-pop-l">PoP</span></button></th>
           <th><button class="th-sort" data-sort="distancePct">Dist%</button></th>
@@ -267,6 +268,10 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
 <script>
   let activeInst = 'NIFTY';
   let scanData = null;
+  /* T173: full Dhan-style contract names. /api/pop/scan and /api/pop/status carry daysToExpiry but NO expiry
+     date today, so these honestly read "(expiry unknown)" until the engine sends one (c.expiry / p.expiry). */
+  const scanObj = c => ({ symbol: activeInst, expiry: c.expiry || (scanData && scanData.expiry), type: c.type, strike: c.strike });
+  const bookObj = p => ({ symbol: p.inst || activeInst, expiry: p.expiry, type: p.type, strike: p.strike });
   let curIC = null;          // the engine's structure payload, verbatim
   let _pf = null;            // chart geometry for the tooltip
   const AUTO_PREF_KEY = 'ag-pop-auto-paper';
@@ -437,14 +442,14 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
         : '<span class="tok-badge tok-est" title="Premium modelled by Black-Scholes, not read from the live chain">BS</span>';
       return `<tr>
         <td class="${sideCls}">${sideTxt} ${src}</td>
-        <td>${fmtN(c.strike)}</td>
+        <td>${agContract.html(scanObj(c))}</td>
         <td>${has(c.premium) ? '₹'+c.premium : DASH}</td>
         <td class="tok-pop">${popTxt(c.pop)}</td>
         <td>${has(c.distancePct) ? c.distancePct+'%' : DASH}</td>
         <td>${has(c.iv) ? c.iv+'%' : DASH} <span style="color:var(--faint)">(${has(c.dte)?c.dte+'d':'—'})</span></td>
         <td style="color:var(--gain)">${has(c.maxProfit) ? '₹'+fmtN(c.maxProfit) : DASH}</td>
         <td><button class="sell-btn" onclick="sellOne(${i}, this)"
-          aria-label="Paper sell ${esc(c.type)} ${esc(c.strike)}">SELL</button></td>
+          aria-label="Paper sell ${esc(agContract.text(scanObj(c)))}">SELL</button></td>
       </tr>`;
     }).join('');
   }
@@ -517,8 +522,8 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
       + (k.mismatch ? `<div class="ic-row"><span class="ic-lbl">Reconcile</span><span class="ic-val rec-x">✗ engine says definedRisk=${esc(k.engineSays)}${ic.structureType ? ' (' + esc(ic.structureType) + ')' : ''}; the legs say ${k.defined ? 'defined' : 'UNDEFINED'} — the page follows the legs</span></div>` : '');
 
     const legRows = k.legs.map(l => `
-      <div class="ic-row"><span class="ic-lbl">${esc(actOf(l))} ${esc(l.type)}</span>
-        <span class="ic-val ${l.type==='CE'?'side-ce':'side-pe'}">${has(l.strike)?fmtN(l.strike):'—'} @ ${has(l.premium)?'₹'+esc(l.premium):'—'}</span></div>`).join('');
+      <div class="ic-row"><span class="ic-lbl">${esc(actOf(l))}</span>
+        <span class="ic-val ${l.type==='CE'?'side-ce':'side-pe'}" style="min-width:0;overflow-wrap:anywhere">${agContract.html(scanObj(l))} @ ${has(l.premium)?'₹'+esc(l.premium):'—'}</span></div>`).join('');
 
     // Max Loss is a REQUIRED row (maxLossCell). Undefined risk is UNBOUNDED even if the engine sent a number.
     const maxLossRow = `<div class="ic-row big"><span class="ic-lbl">Max loss</span><span class="ic-val ${ml.cls}">${ml.html}</span></div>`;
@@ -714,7 +719,7 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
                                source: 'pop-manual' }) });
       d = await r.json().catch(e => { agCatch('pop.sell.json', e); return { ok:false, reason:'HTTP ' + r.status + ' — unreadable response' }; });
     } catch(e) { agCatch('pop.sell', e); d = { ok:false, reason: (e && e.message) || 'network error' }; }
-    if (d.ok) { loadBook(); showMsg(`Paper SELL ${c.type} ${c.strike} recorded.`, 'ok'); }
+    if (d.ok) { loadBook(); showMsg(`Paper SELL ${agContract.text(scanObj(c))} recorded.`, 'ok'); }
     else showMsg('Sell blocked: ' + (d.reason || 'no reason given'), 'err');
     if (btn) {
       btn.textContent = d.ok ? '✓ sent' : 'blocked'; btn.classList.add(d.ok ? 'sent' : 'blocked');
@@ -845,11 +850,11 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
         const sideTxt = p.side==='SELL_CE'?'▼ SELL CE':p.side==='SELL_PE'?'▼ SELL PE':esc(p.side);
         return `<div class="book-item ${naked?'naked':''}">
           <span class="${p.type==='CE'?'side-ce':'side-pe'}" style="font-weight:700">
-            ${sideTxt} ${has(p.strike)?fmtN(p.strike):'—'} ${esc(p.inst || '')}
+            ${p.side==='SELL_CE'||p.side==='SELL_PE'?'▼ SELL':sideTxt} ${agContract.html(bookObj(p))}
             ${naked?'<span class="tok-badge tok-unknown" title="Uncovered short — loss is not capped">undefined risk</span>':''} ${lotSrcBadge(p)}</span>
           <span style="color:var(--muted);font-family:var(--font-num)">@${has(p.premium)?'₹'+esc(p.premium):'—'} ×${has(p.lot)?esc(p.lot):'—'}</span>
           <span style="font-weight:700;color:var(--gain);font-family:var(--font-num)">${has(p.creditCollected)?'₹'+fmtN(p.creditCollected):DASH}</span>
-          <button class="sell-btn" style="padding:2px 10px" onclick="closePos(${Number(p.id)})" aria-label="Close paper position ${esc(p.strike)} ${esc(p.type)}">CLOSE</button>
+          <button class="sell-btn" style="padding:2px 10px" onclick="closePos(${Number(p.id)})" aria-label="Close paper position ${esc(agContract.text(bookObj(p)))}">CLOSE</button>
         </div>`; }).join('');
       return d;
     } catch(e) {
@@ -865,7 +870,7 @@ th.th-pop .th-sort{white-space:normal;text-align:right;}
      now asked for; blank cancels. The payload shape { id, exitPremium } is unchanged. */
   async function closePos(id) {
     const p = _book.find(x => Number(x.id) === Number(id));
-    const what = p ? `${p.side} ${p.strike} (entry ₹${p.premium} × ${p.lot})` : `#${id}`;
+    const what = p ? `${p.side} ${agContract.text(bookObj(p))} (entry ₹${p.premium} × ${p.lot})` : `#${id}`;
     const raw = prompt(`Paper close ${what}.\n\nEnter the exit premium (₹ per unit) you would pay to buy it back.\n`
       + `P&L is booked as (entry − exit) × qty, gross of charges. Blank cancels — ₹0 would book the whole credit as profit.`, '');
     if (raw === null || String(raw).trim() === '') { showMsg('Close cancelled — no exit premium entered.', 'warn'); return; }

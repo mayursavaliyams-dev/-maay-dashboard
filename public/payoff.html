@@ -165,7 +165,9 @@
      Declared last so source order settles any tie with an earlier html rule. */
   @media (min-width:1900px){ html{ font-size:19px; } }
   @media (min-width:2400px){ html{ font-size:20px; } }
+  .legs-tbl .leg-cn{ margin-top:3px; font-size:.78em; white-space:normal; overflow-wrap:anywhere; }
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body  data-workspace="options">
 <div class="wrap" data-fit-phone>
@@ -462,6 +464,12 @@ function spreadBadge(pct, twoSided) {
   return `<span class="sp ${cls}" title="${tip}">${pct.toFixed(1)}%</span>`;
 }
 
+/* T173: a leg's full Dhan-style contract name. Stock mode: the prefill's own `expiry` (the stock chain's).
+   Index mode: the prefill carries only dteDays, not the date — so the name honestly reads "(expiry unknown)". */
+function legObj(l) {
+  return { symbol: MODE === 'stock' ? SYMBOL : INST, expiry: PREFILL && PREFILL.expiry, type: l.type, strike: l.strike };
+}
+
 function renderLegs() {
   document.getElementById('legsBody').innerHTML = legs.map((l, i) => {
     const f = fillOf(l);
@@ -471,7 +479,7 @@ function renderLegs() {
         <option ${l.side==='BUY'?'selected':''}>BUY</option><option ${l.side==='SELL'?'selected':''}>SELL</option></select></td>
       <td class="c-type" data-l="CE / PE"><select aria-label="leg ${i+1} call or put" onchange="legChanged(${i},'type',this.value)">
         <option ${l.type==='CE'?'selected':''}>CE</option><option ${l.type==='PE'?'selected':''}>PE</option></select></td>
-      <td class="c-strike" data-l="Strike"><select aria-label="leg ${i+1} strike" onchange="legChanged(${i},'strike',this.value)">${strikeOptions(l.strike)}</select></td>
+      <td class="c-strike" data-l="Strike"><select aria-label="leg ${i+1} strike" onchange="legChanged(${i},'strike',this.value)">${strikeOptions(l.strike)}</select><div class="leg-cn">${agContract.html(legObj(l))}</div></td>
       <td class="q c-q hidem" data-l="Bid">${l.bid != null ? l.bid : '—'}</td>
       <td class="q c-q hidem" data-l="Ask">${l.ask != null ? l.ask : '—'}</td>
       <td class="c-fill" data-l="Fill">${f.fill == null ? `<span class="fill" style="color:var(--amber)" title="no LTP and no two-sided book for this strike — the leg cannot be priced, so nothing is calculated">—<small>no premium</small></span>` : `<span class="fill">${f.fill.toFixed(2)}<small>${f.priced}</small></span>`}</td>
@@ -490,7 +498,7 @@ async function compute() {
   /* T111: refuse rather than price a leg at ₹0 or multiply by a guessed lot. */
   const miss = unpricedLegs(legs);
   const why = miss.length
-    ? `${miss.map(x => `${x.l.side} ${x.l.strike} ${x.l.type}`).join(', ')} has no premium (no LTP, no two-sided book)`
+    ? `${miss.map(x => `${x.l.side} ${agContract.text(legObj(x.l))}`).join(', ')} has no premium (no LTP, no two-sided book)`
     : (!(Number(PREFILL.lotSize) > 0) ? 'lot size unknown (no chain)' : null);
   if (why) { lastResult = null; renderWithheld(why); drawChart(null); return; }
   try {

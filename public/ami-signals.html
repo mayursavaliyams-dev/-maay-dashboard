@@ -39,6 +39,7 @@
     .tablewrap{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow-x:auto;overflow-y:hidden}
     table{width:100%;border-collapse:collapse;min-width:1240px}
     th,td{padding:9px 10px;border-bottom:1px solid rgba(148,168,192,.12);text-align:right;white-space:nowrap}
+    td.cn{white-space:normal;text-align:left} /* T173: a full contract name wraps, never cut */
     th:nth-child(-n+4),td:nth-child(-n+4){text-align:left}
     th{position:sticky;top:0;z-index:1;font-size:.72rem;color:var(--blue);text-transform:uppercase;
        letter-spacing:.08em;background:color-mix(in srgb,var(--blue) 8%,var(--panel));cursor:pointer;user-select:none}
@@ -88,6 +89,7 @@
   </style>
 <script src="/vendor/lightweight-charts.js"></script>
 <script src="/js/agchart.js"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
   @media (max-width:600px){ .seg{flex-wrap:wrap} }
 </style>
@@ -311,7 +313,10 @@
           + `<button class="chain agcbtn" data-c="${esc(r.underlying)}" title="Chart ${esc(r.underlying)}">📈</button>`
         : '—';
       h += `<tr class="${r.dead ? 'dead' : ''}">`
-        + `<td>${esc(r.symbol)}</td>`
+        /* T173: an option row shows the full Dhan-style name; expiry = the row's own expiry_label (from the AmiBroker symbol) */
+        + (r.opt_type && r.strike != null
+            ? `<td class="cn" title="AmiBroker symbol ${esc(r.symbol)}">${agContract.html({ symbol: r.underlying, expiry: r.expiry_label, type: r.opt_type, strike: r.strike })}</td>`
+            : `<td>${esc(r.symbol)}</td>`)
         + `<td><span class="tag plain">${esc(r.timeframe)}</span></td>`
         + `<td><span class="tag plain">${SEGLBL[r.segment] || r.segment}</span></td>`
         + `<td>${under}</td>`

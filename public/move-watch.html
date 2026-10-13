@@ -135,6 +135,7 @@
   @media (min-width:1900px){ html{ font-size:18px; } }
   @media (min-width:2400px){ html{ font-size:19px; } }
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body>
 <!-- The drawer sits BEFORE the page frame on purpose: fit.js counts every element after the
@@ -549,7 +550,7 @@
     $('drWhy').innerHTML = '<span class="tag">સ્કોર ' + r.score + '</span>' + (r.tags || []).map(tagGu).join('');
     var charts = [
       { id: 'spot', label: 'સ્ટોક ભાવ', series: [{ name: 'ભાવ', color: 'var(--blue)', pts: ser.map(function (p) { return { t: p.t, v: p.spot }; }) }], ref: r.prevClose, refLabel: 'ગઈકાલ બંધ' },
-      { id: 'opt', label: 'ATM CE અને PE ભાવ', series: [
+      { id: 'opt', label: 'ATM CE અને PE ભાવ', series: [ /* contract-ok: the ATM strike rolls through the day, so this series is not one contract */
         { name: 'CE', color: 'var(--green)', pts: ser.map(function (p) { return { t: p.t, v: p.ceLtp }; }) },
         { name: 'PE', color: 'var(--red)', pts: ser.map(function (p) { return { t: p.t, v: p.peLtp }; }) }] },
       { id: 'iv', label: 'ATM IV', series: [{ name: 'IV', color: 'var(--violet)', pts: ser.map(function (p) { return { t: p.t, v: p.atmIv, note: p.ivStale ? 'stale' : null }; }) }], fmt: function (v) { return fmt(v, 1); } }
@@ -561,11 +562,13 @@
       + '<div class="kv">'
       +   '<div><span class="l">ભાવ</span><span class="v num">' + fmt(r.spot, 2) + '</span> <span class="num ' + (r.chgPct > 0 ? 'up' : r.chgPct < 0 ? 'dn' : 'muted') + '">' + sgn(r.chgPct, 2) + '</span></div>'
       +   '<div><span class="l">ATM · CE / PE</span><span class="v num">' + fmt(r.atm, 0) + '</span> <span class="num">' + fmt(r.ce, 2) + ' / ' + fmt(r.pe, 2) + '</span></div>'
+      /* T173: the two ATM contracts by full name; expiry = the row's own `expiry` (move-watch.js, from the chain) */
+      +   (r.atm != null ? '<div style="grid-column:1/-1"><span class="l">ATM કૉન્ટ્રેક્ટ</span><span class="v">' + agContract.html({ symbol: r.sym, expiry: r.expiry, type: 'CE', strike: r.atm }) + '<br>' + agContract.html({ symbol: r.sym, expiry: r.expiry, type: 'PE', strike: r.atm }) + '</span></div>' : '')
       +   '<div><span class="l">IV · ક્રમ</span><span class="v num">' + (r.iv == null ? UIKit.badge('stale', 'stale') : fmt(r.iv, 1)) + '</span> <span class="num muted">' + (r.ivPct == null ? '' : r.ivPct + '%') + '</span></div>'
       +   '<div><span class="l">OI ફેરફાર · spread</span><span class="v num">' + sgn(r.oiChgPct, 0) + '</span> <span class="num muted">' + fmt(r.spreadCe, 1) + '/' + fmt(r.spreadPe, 1) + '%</span></div>'
       + '</div>'
       + '<div class="sec"><h3>આજનો સ્ટોક ભાવ (દરેક sweep, ' + ser.length + ' વાર) · ' + esc(gDate(d.optionSnapshotDay)) + '</h3>' + lineChart(charts[0].series, charts[0]) + '</div>'
-      + '<div class="sec"><h3>ATM CE / PE ભાવ' + (atmChanges ? ' · <span class="muted">ATM strike ' + atmChanges + ' વાર બદલાયો — ભાવ તે મુજબ કૂદે</span>' : '') + '</h3>' + lineChart(charts[1].series, charts[1]) + '</div>'
+      + '<div class="sec"><h3>ATM CE / PE ભાવ' + (atmChanges ? ' · <span class="muted">ATM strike ' + atmChanges + ' વાર બદલાયો — ભાવ તે મુજબ કૂદે</span>' : '') + '</h3>' + lineChart(charts[1].series, charts[1]) + '</div>' /* contract-ok: chart heading over a rolling ATM strike, not one contract */
       + '<div class="sec"><h3>ATM IV <span class="muted">(stale ભાવ = ખાલી જગ્યા)</span></h3>' + lineChart(charts[2].series, charts[2]) + '</div>'
       + '<div class="sec"><h3>AmiBroker</h3>' + (a
           ? '<div>' + sideGu(a.side) + ' <span class="num">' + esc(a.tf || '') + '</span> · ' + esc(a.at || '') + ' · <span class="' + (a.ageDays > 1 ? 'old' : 'muted') + '">' + ageGu(a.ageDays) + '</span>'

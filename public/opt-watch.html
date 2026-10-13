@@ -6,6 +6,7 @@
   <title>Watchlist 2940 | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/contract-name.js?v=20261013"></script>
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash,var(--panel));color:var(--text,var(--text));font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 30px;max-width:100%}
@@ -180,7 +181,12 @@
     const c = r.chg == null ? 'mut' : r.chg > 0 ? 'up' : r.chg < 0 ? 'dn' : '';
     /* 02-10: the name / strike opens that exact contract on the Any Chart page (new tab) */
     const href = r.kind === 'STOCK' ? `/chart-any.html?q=${encodeURIComponent(r.sym)}` : `/chart-any.html?q=${encodeURIComponent(r.sym)}&type=${r.type}${r.expiry ? '&expiry=' + encodeURIComponent(r.expiry) : ''}&strike=${encodeURIComponent(r.strike)}`;
-    const nm = r.kind === 'STOCK' ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.name)}</a><small>NSE</small>` : `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.sym)} <span class="mut">${esc(String(r.name).split(' ')[1])}</span> <u>${esc(r.strike)}</u> <span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.type)}</span></a><small>NFO</small>`;
+    /* T173: an option row is named like Dhan's chart search ("AMBUJACEM 27 OCT 2026 CE 280.00", /js/contract-name.js):
+       the name inside the chart link (no button inside a link) + one Copy button after it, from r.expiry */
+    const ctr = r.kind === 'STOCK' || typeof agContract !== 'function' ? null : agContract({ symbol: r.sym, expiry: r.expiry, type: r.type, strike: r.strike }, { copy: false });
+    const nm = r.kind === 'STOCK' ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.name)}</a><small>NSE</small>`
+      : ctr ? `<a class="lk" href="${href}" target="_blank" title="Open ${esc(ctr.text)} chart">${ctr.html}</a><button type="button" class="ag-ctr-copy" aria-label="Copy contract name" title="Copy: ${esc(ctr.text)}" data-copy="${esc(ctr.text)}"></button><small>NFO</small>`
+      : `<a class="lk" href="${href}" target="_blank" title="Open ${esc(r.name)} chart">${esc(r.sym)} <span class="mut">${esc(String(r.name).split(' ')[1])}</span> <u>${esc(r.strike)}</u> <span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.type)}</span></a><small>NFO</small>`;
     const age = r.at ? Math.round((Date.now() - r.at) / 1000) : null, fresh = LIVE && age != null && age <= 120;
     const tt = r.at ? (LIVE && age != null && age > 120 ? `no new price for ${Math.round(age / 60)} min` : 'time of this price (IST)') : 'no price time';
     return [['', nm], [c, inr(r.ltp) + (r.chg > 0 ? ' ▲' : r.chg < 0 ? ' ▼' : '')], [c, sgn(r.chg, inr)], [c, r.chgPct == null ? '—' : sgn(r.chgPct, (v) => v.toFixed(2)) + '%'],

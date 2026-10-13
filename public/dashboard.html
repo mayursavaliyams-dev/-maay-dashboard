@@ -326,7 +326,7 @@
   .ambox.ce{ border-left:3px solid var(--up); } .ambox.pe{ border-left:3px solid var(--dn); }
   .ambox.flash{ animation:amflash .5s ease-out; }
   @keyframes amflash{ 0%{ background:color-mix(in srgb, var(--green) 22%, transparent); } 100%{ background:var(--bg2); } }
-  .amh{ display:flex; align-items:center; gap:8px; }
+  .amh{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .amstk{ font-size:0.74rem; font-weight:900; } .ambox.ce .amstk{ color:var(--dh-ce); } .ambox.pe .amstk{ color:var(--dh-pe); }
   .amrank{ font-size:.58rem; font-weight:900; color:var(--amber); background:color-mix(in srgb, var(--amber) 14%, transparent); padding:1px 6px; border-radius:5px; }
   .amchg{ margin-left:auto; font-size:0.6rem; font-weight:900; }
@@ -341,7 +341,7 @@
   .stkcols{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   @media(max-width:760px){ .stkcols{ grid-template-columns:1fr; } }
   .stkside{ border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  .stkside .hd{ padding:9px 12px; border-bottom:1px solid var(--line); display:flex; gap:14px; align-items:baseline; }
+  .stkside .hd{ padding:9px 12px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:14px; align-items:baseline; }
   .stkside.ce .hd{ background:color-mix(in srgb, var(--green) 6%, transparent); } .stkside.pe .hd{ background:color-mix(in srgb, var(--red) 6%, transparent); }
   .stkside .hd .nm{ font-size:0.7rem; font-weight:900; }
   .stkside.ce .hd .nm{ color:var(--dh-ce); } .stkside.pe .hd .nm{ color:var(--dh-pe); }
@@ -427,7 +427,8 @@
   .doi.dn{ color:var(--dn); background:color-mix(in srgb, var(--red) 12%, transparent); }
   .chsplit{ text-align:center !important; color:var(--mut); font-size:.58rem; letter-spacing:.5px; }
   /* market quotes watchlist */
-  table.mq td.lbl{ text-align:left; font-weight:800; color:var(--text-soft); }
+  table.mq td.lbl{ text-align:left; font-weight:800; color:var(--text-soft); white-space:normal; }
+  table.pnl td.ctrcell{ text-align:left; white-space:normal; }   /* T173: contract-name cells wrap on a phone */
   table.mq td.up{ color:var(--up); } table.mq td.dn{ color:var(--dn); }
   table.mq tr.ce td.lbl{ color:var(--dh-ce); } table.mq tr.pe td.lbl{ color:var(--dh-pe); }
   .pop{ font-weight:900; }
@@ -466,7 +467,7 @@
   /* high/low record log */
   .hlrecwrap{ margin-top:12px; }
   .hlrechead{ font-size:.58rem; font-weight:800; color:var(--mut); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
-  .hlreclog{ display:flex; gap:7px; overflow-x:auto; padding-bottom:4px; }
+  .hlreclog{ display:flex; gap:7px; flex-wrap:wrap; overflow-x:auto; padding-bottom:4px; }
   .hlr{ flex:0 0 auto; display:flex; align-items:center; gap:7px; font-size:.58rem; font-family:ui-monospace,Menlo,monospace; padding:5px 9px; border-radius:8px; background:var(--bg2); border:1px solid var(--line); }
   .hlr.lo{ border-left:2px solid var(--dn); } .hlr.hi{ border-left:2px solid var(--up); }
   .hlr .k{ font-weight:900; font-size:.58rem; } .hlr.lo .k{ color:var(--dn); } .hlr.hi .k{ color:var(--up); }
@@ -665,7 +666,8 @@
      thing on the row and the only one repeated elsewhere on the page; the clock,
      the market state and the tabs are not. Below 1600px the bar wraps to two
      rows rather than push anything out of sight. */
-  .linkgrp .lpx{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* T173: the readout now carries two full contract names — it wraps instead of being cut (owner rule: never cut text). */
+  .linkgrp .lpx{ min-width:0; white-space:normal; overflow-wrap:anywhere; }
   /* T114 (Part C hierarchy): the four readouts ran together ("SPOT22350 CE ₹92.9522350 PE ₹74.1dte") — space them. */
   .linkgrp .lpx > span + span{ margin-left:12px; }
   @media(max-width:1600px){
@@ -1504,6 +1506,7 @@
   </div>
 </div>
 <script src="/js/links.js"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 <script src="/js/bars-chip.js"></script>
 <script src="/js/age-chip.js"></script>
 <script src="/js/market-day.js"></script>
@@ -1587,11 +1590,35 @@ function escH(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'
 function tradeLabel(t){
   if (!t) return '—';
   const L = t.legs || {};
+  /* T173: Dhan-style contract names. Expiry = t.expiry — agents-engine.js stores it on CONDOR rows only;
+     a DIR buy has none → "(expiry unknown)", never invented. */
+  if (window.agContract) {
+    if (t.strike == null && (L.shortCE || L.shortPE)) {
+      const lg = (k, ty) => (L[k] && L[k].strike != null ? agContract.html([t.inst, t.expiry, ty, L[k].strike], { copy: false }) : '—');
+      return escH(t.kind || 'MULTI-LEG') + ' ' + [lg('wingPE', 'PE'), lg('shortPE', 'PE'), lg('shortCE', 'CE'), lg('wingCE', 'CE')].join(' / ');
+    }
+    if (t.strike != null && t.side) return agContract.html([t.inst, t.expiry, t.side, t.strike]);
+  }
   if (t.strike == null && (L.shortCE || L.shortPE)) {
     const s = k => (L[k] && L[k].strike != null ? L[k].strike : '—');
     return escH(t.inst || '—') + ' ' + escH(t.kind || 'MULTI-LEG') + ' ' + escH(s('wingPE')) + '/' + escH(s('shortPE')) + 'PE · ' + escH(s('shortCE')) + '/' + escH(s('wingCE')) + 'CE';
   }
   return [t.inst, t.strike, t.side].map(v => escH(v == null || v === '' ? '—' : v)).join(' ');
+}
+/* T173: expiry per instrument as sent by /api/watchlist (none today → null → "(expiry unknown)"). */
+const WL_EXP = {};
+/* T173: /api/positions (positions-book.js) has no expiry field; the strangle adapter writes it into
+   note as "exp YYYY-MM-DD" — read from there. Every other engine row → null → "(expiry unknown)". */
+function posExp(p){
+  if (!p) return null;
+  if (p.expiry) return p.expiry;
+  const m = /(?:^|\s)exp (\d{4}-\d{2}-\d{2})/.exec(String(p.note || ''));
+  return m ? m[1] : null;
+}
+/* T173: one leg of an aggregated-book position as a Dhan-style contract name. */
+function posLegName(p, l, opts){
+  if (!l) return '—';
+  return window.agContract ? agContract.html([p.inst, posExp(p), l.type, l.strike], opts) : escH(`${l.strike ?? '?'}${l.type || ''}`);
 }
 /* T114: the headline P&L of the open book says PARTIAL when some positions are not priced. */
 function bookTotalLabel(t){
@@ -1873,7 +1900,7 @@ function renderClosedTrades(){
       ? `${lotsKnown} lot${lotsKnown>1?'s':''} × ${lotSize} per lot = ${contracts} contracts`
       : 'this trade did not record its lot count or contract size — the quantity and amount beside it cannot be verified';
     return `<tr>
-      <td>${tradeLabel(t)}</td>
+      <td class="ctrcell">${tradeLabel(t)}</td>
       <td title="${sizeTitle}" class="${(lotsKnown!=null&&lotSize!=null)?'':'vbad'}">${sizeCell}</td>
       <td>${contracts==null?'—':contracts}${lots>1?`<span style="color:var(--mut)"> (${lots}L)</span>`:''}</td>
       <td>${fmt(t.entry)}</td><td>${fmt(t.exit)}</td>
@@ -1998,11 +2025,11 @@ async function loadPnL(){
     openEl.innerHTML = rows.map(p=>{
       const pnl = p.pnl;                                  // null ⇒ unknown, never 0
       const known = pnl !== null && pnl !== undefined;
-      const legs = (p.legs||[]).map(l=>`${l.strike??'?'}${l.type||''}`).join('/') || '—';
+      const legs = (p.legs||[]).map(l=>posLegName(p, l)).join(' / ') || '—';
       const lots = p.qty ? ` × ${p.qty}` : '';
       return `<tr>
         <td>${p.inst} <span style="color:var(--mut)">${p.engine}${p.lot?` · ${p.lot}${lots}`:''}</span>${p.entryAt?` <span style="color:var(--mut)">${p.entryAt}</span>`:''}</td>
-        <td>${p.structure||'—'}</td><td style="color:var(--mut)">${legs}</td>
+        <td>${p.structure||'—'}</td><td class="ctrcell" style="color:var(--mut)">${legs}</td>
         <td>${p.entryPx!=null?'₹'+fmt(p.entryPx):'<span style="color:var(--mut)">—</span>'}</td>
         <td>${p.mtm!=null?'₹'+fmt(p.mtm):'<span style="color:var(--mut)">—</span>'}</td>
         <td class="${known?(pnl>=0?'up':'dn'):''}" ${known?'':'title="the engine holding this position does not publish a live price for it"'}>
@@ -2078,7 +2105,9 @@ async function loadStrikeList(){
     loadStrikeTimeline();
   } catch(_){ document.getElementById('stkCE').innerHTML = '<div class="stkrec"><div class="flat" style="font-size:.72rem">no chain feed for '+STK_INST+'</div></div>'; document.getElementById('stkPE').innerHTML=''; }
 }
-function renderStrikeSide(el, leg, strike, type){
+/* T173: exp = the payload's expiry. /api/option-strike-history sends none today (server.js returns dte only)
+   → "(expiry unknown)"; it lights up by itself once the route sends `expiry`. */
+function renderStrikeSide(el, leg, strike, type, exp){
   const fmt = (v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   if (!leg){ el.innerHTML = `<div class="stkrec"><div class="flat" style="font-size:.72rem">no data</div></div>`; return; }
   // build a record list with delta vs the PREVIOUS record (oldest→newest), then show newest first
@@ -2093,7 +2122,7 @@ function renderStrikeSide(el, leg, strike, type){
   };
   el.innerHTML = `
     <div class="hd">
-      <span class="nm" style="cursor:pointer" onclick="openRecModal()" title="click → full high/low record">${strike} ${type} 🔍</span>
+      <span class="nm" style="cursor:pointer" onclick="openRecModal()" title="click → full high/low record">${agContract.html([STK_INST, exp, type, strike])} 🔍</span>
       <span><span class="ba">${fmt(leg.bid)} / ${fmt(leg.ask)}</span><br><span class="mini">BID / ASK</span></span>
       <span><span class="ba">${leg.iv!=null?fmt(leg.iv,2)+'%':'—'}</span><br><span class="mini">IV</span></span>
       <span style="margin-left:auto"><span class="ba">${leg.changeOI!=null?(leg.changeOI>0?'+':'')+Math.round(leg.changeOI).toLocaleString('en-IN'):'—'}</span><br><span class="mini">CHANGE OI</span></span>
@@ -2167,9 +2196,10 @@ async function loadAutoMovers(){
   try {
     const j = await (await fetch(`${API}/api/watchlist?inst=${STK_INST}`, { cache:'no-store' })).json();
     const now = Date.now(); AUTO_AT = now;   // T111: quote time for the BUY freshness check
+    WL_EXP[STK_INST] = j.expiry || null;     // T173: /api/watchlist sends no expiry today → null → "(expiry unknown)"
     const rows = (j.rows||[]).filter(r => parseFloat(r.ltp) > 0);
     const scored = rows.map(r => {
-      const key = `${r.strike}${r.type}`, ltp = parseFloat(r.ltp)||0;
+      const key = `${r.strike}${r.type}`, ltp = parseFloat(r.ltp)||0;   /* contract-ok: velocity-history Map key, not rendered */
       const h = (AUTO_HIST[key] = AUTO_HIST[key] || []);
       h.push({ t: now, ltp }); if (h.length > 10) h.shift();
       const first = h[0], last = h[h.length-1], dt = (last.t - first.t)/1000;
@@ -2222,11 +2252,11 @@ async function loadAutoMovers(){
       const flash = (AUTO_PREVLTP[r.key]!=null && r.ltpN > AUTO_PREVLTP[r.key]) ? ' flash' : '';
       AUTO_PREVLTP[r.key] = r.ltpN;
       return `<div class="ambox ${cls}${flash}" tabindex="0" role="link"
-        title="Open ${r.strike} ${r.type} high/low history in a new tab"
-        aria-label="Open the high and low history for ${r.strike} ${r.type} in a new tab"
+        title="Open ${escH(agContract.text([STK_INST, j.expiry, r.type, r.strike]))} high/low history in a new tab"
+        aria-label="Open the high and low history for ${escH(agContract.text([STK_INST, j.expiry, r.type, r.strike]))} in a new tab"
         onclick="openStrikeHL('${STK_INST}',${r.strike},'${r.type}')"
         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStrikeHL('${STK_INST}',${r.strike},'${r.type}')}">
-        <div class="amh"><span class="amrank">#${idx+1}</span><span class="amstk">${r.strike} ${r.type}</span>
+        <div class="amh"><span class="amrank">#${idx+1}</span><span class="amstk">${agContract.html([STK_INST, j.expiry, r.type, r.strike])}</span>
           <span class="amopen" aria-hidden="true">↗ H/L</span>
           <span class="amchg ${r.chng>=0?'up':'dn'}">${r.chngPct>=0?'+':''}${fmt(r.chngPct,1)}%</span></div>
         <div class="amltp">₹${fmt(r.ltpN)}</div>
@@ -2242,7 +2272,7 @@ async function loadAutoMovers(){
 }
 
 // Full high/low record modal for the selected strike (CE + PE, all records)
-function recModalSide(leg, strike, type){
+function recModalSide(leg, strike, type, inst, exp){   // T173: inst/exp → full contract name (exp from the payload, else "(expiry unknown)")
   const fmt=(v,d=2)=>{ const n=parseFloat(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   if(!leg) return `<div class="stkside ${type==='CE'?'ce':'pe'}"><div class="stkrec"><div class="flat" style="font-size:.72rem">no data</div></div></div>`;
   const rows=(hist,cls,arrow)=>{
@@ -2254,7 +2284,7 @@ function recModalSide(leg, strike, type){
   };
   const nH=(leg.highHistory||[]).length, nL=(leg.lowHistory||[]).length;
   return `<div class="stkside ${type==='CE'?'ce':'pe'}">
-    <div class="hd"><span class="nm">${strike} ${type}</span><span class="mini">LTP ₹${fmt(leg.ltp)} · L ${fmt(leg.low)} / H ${fmt(leg.high)}${leg.greeks?' · Δ '+fmt(leg.greeks.delta,3):''}</span></div>
+    <div class="hd"><span class="nm">${agContract.html([inst, exp, type, strike])}</span><span class="mini">LTP ₹${fmt(leg.ltp)} · L ${fmt(leg.low)} / H ${fmt(leg.high)}${leg.greeks?' · Δ '+fmt(leg.greeks.delta,3):''}</span></div>
     ${hlChartSVG(leg.highHistory, leg.lowHistory)}
     <div class="stkrec hi"><div class="lbl">▲ High record — all ${nH} prints</div><div class="stkscroll" style="max-height:340px">${rows(leg.highHistory,'hi','▲')}</div></div>
     <div class="stkrec lo"><div class="lbl">▼ Low record — all ${nL} prints</div><div class="stkscroll" style="max-height:340px">${rows(leg.lowHistory,'lo','▼')}</div></div>
@@ -2300,7 +2330,7 @@ async function openRecModal(inst, strike, date){
       if (!j.found){ document.getElementById('recModalBody').innerHTML = `<div class="flat" style="font-size:.75rem;padding:30px;text-align:center">no archived record for ${useInst} ${useStrike} on ${useDate}</div>`; document.getElementById('recModalSub').textContent = `${useDate} · archive`; return; }
       document.getElementById('recModalSub').textContent = `${j.marketStatus||('ARCHIVE · '+useDate)} · derived from saved candles`;
     }
-    document.getElementById('recModalBody').innerHTML = `<div class="stkcols">${recModalSide(j.ce,useStrike,'CE')}${recModalSide(j.pe,useStrike,'PE')}</div>`;
+    document.getElementById('recModalBody').innerHTML = `<div class="stkcols">${recModalSide(j.ce,useStrike,'CE',useInst,j.expiry)}${recModalSide(j.pe,useStrike,'PE',useInst,j.expiry)}</div>`;
   }catch(e){ document.getElementById('recModalBody').innerHTML='<div class="flat" style="font-size:.75rem;padding:30px;text-align:center">unavailable</div>'; }
 }
 // click a strike anywhere → link it everywhere + pop the high/low record box
@@ -2312,13 +2342,13 @@ async function loadStrikeTimeline(){
   try {
     const j = await (await fetch(`${API}/api/option-strike-history?inst=${STK_INST}&strike=${STK_STRIKE}&type=CE`, { cache:'no-store' })).json();
     document.getElementById('stkMeta').textContent = `${STK_INST} ${STK_STRIKE}${j.isATM?' · ATM':''} · spot ${j.spot?Math.round(j.spot):'—'} · ${j.marketStatus||''}`;
-    renderStrikeSide(document.getElementById('stkCE'), j.ce, STK_STRIKE, 'CE');
-    renderStrikeSide(document.getElementById('stkPE'), j.pe, STK_STRIKE, 'PE');
+    renderStrikeSide(document.getElementById('stkCE'), j.ce, STK_STRIKE, 'CE', j.expiry);
+    renderStrikeSide(document.getElementById('stkPE'), j.pe, STK_STRIKE, 'PE', j.expiry);
     // linked-view price readout: index spot + selected strike CE/PE
     const lpx = document.getElementById('linkPx');
     if (lpx) lpx.innerHTML = `<span class="u">${STK_INST} ${j.spot?Math.round(j.spot).toLocaleString('en-IN'):'—'} <small>SPOT</small></span>`
-      + `<span><span class="ce">${STK_STRIKE} CE ${legPx(j.ce)}</span></span>`
-      + `<span><span class="pe">${STK_STRIKE} PE ${legPx(j.pe)}</span></span>`
+      + `<span><span class="ce">${agContract.html([STK_INST, j.expiry, 'CE', STK_STRIKE])} ${legPx(j.ce)}</span></span>`
+      + `<span><span class="pe">${agContract.html([STK_INST, j.expiry, 'PE', STK_STRIKE])} ${legPx(j.pe)}</span></span>`
       + `<span><small>dte ${j.dte??'—'}${j.isATM?' · ATM':''}</small></span>`;
   } catch(_){ document.getElementById('stkMeta').textContent = 'unavailable'; }
 }
@@ -2338,7 +2368,9 @@ async function loadPositioning(){
   if (sig) {
     const s = (sig.signal||'WAIT').toUpperCase();
     const orb = document.getElementById('sigOrb'); orb.textContent = s; orb.className = 'orb '+(['CALL','PUT','WAIT'].includes(s)?s:'WAIT');
-    document.getElementById('sigStk').textContent = (sig.strike && sig.strike!=='--') ? `${sig.strike} ${s==='PUT'?'PE':s==='CALL'?'CE':''}` : 'no active strike';
+    /* T173: /api/signal (server.js) is always the SENSEX signal (publicSignalFor('SENSEX')) whatever ?inst says,
+       and it sends no expiry → named SENSEX, "(expiry unknown)". */
+    document.getElementById('sigStk').textContent = (sig.strike && sig.strike!=='--') ? agContract.text([sig.inst || sig.instrument || 'SENSEX', sig.expiry, s==='PUT'?'PE':s==='CALL'?'CE':'', sig.strike]) : 'no active strike';
     document.getElementById('sigConf').style.width = (sig.confidence||0)+'%';
     document.getElementById('sigRsn').textContent = `${sig.confidence!=null?sig.confidence+'% conf · ':''}${sig.reason||''}`;
     document.getElementById('sigEntry').textContent = fmt(sig.entry);
@@ -2395,13 +2427,13 @@ const MQ_PREV_HIGH = {};   // per-contract last-seen day high → detect new hig
 const HL_RECORD = [];      // live log of new-high / new-low prints (newest first)
 function pushHL(kind, inst, strike, type, price){
   const t = new Date().toLocaleTimeString('en-US', { timeZone:'Asia/Kolkata', hour12:true });
-  HL_RECORD.unshift({ kind, c:`${inst} ${strike} ${type}`, price, t });
+  HL_RECORD.unshift({ kind, c:[inst, WL_EXP[inst] || null, type, strike], price, t });   // T173: contract parts, rendered by agContract
   if (HL_RECORD.length > 60) HL_RECORD.length = 60;
 }
 function renderHLRecord(){
   const el = document.getElementById('hlRecord'); if (!el) return;
   el.innerHTML = HL_RECORD.length ? HL_RECORD.map(r=>
-    `<div class="hlr ${r.kind==='LOW'?'lo':'hi'}"><span class="k">${r.kind==='LOW'?'▼ NEW LOW':'▲ NEW HIGH'}</span><span class="c">${r.c}</span><span class="p">₹${r.price}</span><span class="t">${r.t}</span></div>`
+    `<div class="hlr ${r.kind==='LOW'?'lo':'hi'}"><span class="k">${r.kind==='LOW'?'▼ NEW LOW':'▲ NEW HIGH'}</span><span class="c">${agContract.html(r.c)}</span><span class="p">₹${r.price}</span><span class="t">${r.t}</span></div>`
   ).join('') : '<div class="hlr" style="color:var(--dim2)">watching for new highs / lows…</div>';
 }
 
@@ -2487,7 +2519,7 @@ function renderWatchlist(){
     const sel = Number(r.strike)===Number(LINK.strike) ? ' selstrike' : '';
     // Low-beside-LTP + blink + high/low record tracking
     const ltpN = parseFloat(r.ltp)||0, lowN = parseFloat(r.low)||0, highN = parseFloat(r.high)||0;
-    const key = `${MQ_INST} ${r.strike} ${r.type}`, prevLow = MQ_PREV_LOW[key], prevHigh = MQ_PREV_HIGH[key];
+    const key = `${MQ_INST} ${r.strike} ${r.type}`, /* contract-ok: prev-low/high Map key, not rendered */ prevLow = MQ_PREV_LOW[key], prevHigh = MQ_PREV_HIGH[key];
     const newLower = prevLow!=null && lowN>0 && lowN < prevLow - 1e-6;
     const newHigher = prevHigh!=null && highN>0 && highN > prevHigh + 1e-6;
     const atLow = ltpN>0 && lowN>0 && ltpN <= lowN*1.0008;
@@ -2497,7 +2529,7 @@ function renderWatchlist(){
     if (highN>0) MQ_PREV_HIGH[key] = highN;
     const lowCls = newLower ? 'newlow' : (atLow ? 'hit' : '');
     return `<tr class="clk ${r.type==='CE'?'ce':'pe'}${sel}" onclick="strikeClick('${MQ_INST}',${r.strike})" title="click → strike ${r.strike} high/low record">
-      <td class="lbl">${r.label||(r.strike+' '+r.type)}</td>
+      <td class="lbl">${agContract.html([MQ_INST, WL_EXP[MQ_INST], r.type, r.strike])}</td>
       <td class="ltp">${fmt(r.ltp)}<span class="lowtag ${lowCls}" title="day low${newLower?' · NEW LOW':atLow?' · at low':''}">L ${fmt(r.low)}</span></td>
       <td title="${perLot==null?(MQ_LOT==null?'lot size not sent by /api/watchlist — not guessed':'no LTP'):'LTP × lot '+MQ_LOT}">${perLot==null?'—':'₹'+big(perLot)}</td>
       <td class="pop" style="color:${r.pop>=50?'var(--up)':r.pop>=35?'var(--amber)':'var(--dn)'}">${popPct(r.pop,1)}</td>
@@ -2515,7 +2547,7 @@ async function loadWatchlist(){
   try {
     const n = MQ_FILT==='ATM' ? 5 : 0;
     const j = await (await fetch(`${API}/api/watchlist?inst=${MQ_INST}${n?'&n='+n:''}`, { cache:'no-store' })).json();
-    MQ_ROWS = j.rows || []; MQ_LOT = mqPrice(j.lotSize); MQ_AT = Date.now();   // T111: was `|| 1` — "per lot" then showed a per-unit amount
+    MQ_ROWS = j.rows || []; MQ_LOT = mqPrice(j.lotSize); MQ_AT = Date.now(); WL_EXP[MQ_INST] = j.expiry || null;   // T111: was `|| 1` — "per lot" then showed a per-unit amount
     document.getElementById('mqMeta').textContent = `ATM ${j.atm||'—'} · ${MQ_ROWS.length} legs · ${j.source||''}`;
     renderWatchlist();
   } catch(_){ document.getElementById('mqBody').innerHTML = '<tr><td colspan="19" style="text-align:center;color:var(--dim2)">unavailable</td></tr>'; }
@@ -2535,7 +2567,7 @@ function mqPrice(v){ const n = Number(v); return v != null && v !== '' && Number
 function mqBuyPlan(inst, strike, type, ltp, quotedAt, now){
   const px = mqPrice(ltp);
   if (!MQ_BOOK[inst]) return { ok:false, why:`${inst} has no manual paper book (only NIFTY and SENSEX) — not sent` };
-  if (px == null) return { ok:false, why:`no live LTP for ${inst} ${strike} ${type} — not sent (a missing price is not ₹0)` };
+  if (px == null) return { ok:false, why:`no live LTP for ${window.agContract ? agContract.text([inst, WL_EXP[inst], type, strike]) : inst + ' ' + strike + ' ' + type} — not sent (a missing price is not ₹0)` };   /* contract-ok: fallback only when contract-name.js is absent (node vm test harness) */
   const age = (now || Date.now()) - (quotedAt || 0);
   if (!(quotedAt > 0) || age > MQ_MAX_AGE_MS) return { ok:false, why:`quote is ${quotedAt>0?Math.round(age/1000)+'s':'of unknown'} age — refresh before buying (limit ${MQ_MAX_AGE_MS/1000}s)` };
   return { ok:true, url: MQ_BOOK[inst], body: { inst, strike, type, side:'BUY', entryPrice: px, source:'watchlist' } };
@@ -2543,13 +2575,14 @@ function mqBuyPlan(inst, strike, type, ltp, quotedAt, now){
 async function mqBuy(inst, strike, type, ltp, src){
   const plan = mqBuyPlan(inst, strike, type, ltp, src === 'auto' ? AUTO_AT : MQ_AT);
   if (!plan.ok) { alert('Paper BUY not sent: ' + plan.why); return; }
-  if (!confirm(`Paper BUY ${inst} ${strike} ${type} @ ₹${plan.body.entryPrice}?\n\nLots are sized by the server, not here (${inst==='NIFTY'?'NIFTY: capital × risk % ÷ cost, 1–25 lots':'SENSEX manual book: records no lot size, so its ₹ P&L is unknown'}).\nPaper/educational.`)) return;
+  const ctrTxt = agContract.text([inst, WL_EXP[inst], type, strike]);   // T173
+  if (!confirm(`Paper BUY ${ctrTxt} @ ₹${plan.body.entryPrice}?\n\nLots are sized by the server, not here (${inst==='NIFTY'?'NIFTY: capital × risk % ÷ cost, 1–25 lots':'SENSEX manual book: records no lot size, so its ₹ P&L is unknown'}).\nPaper/educational.`)) return;
   try {
     const url = `${API}${plan.url}`;
     const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify(plan.body) });
     const j = await r.json().catch(()=>({}));
-    alert(j && j.ok!==false ? `Paper position opened: ${inst} ${strike} ${type}` : `Could not open: ${(j&&j.error)||'see engines/quant page'}`);
+    alert(j && j.ok!==false ? `Paper position opened: ${ctrTxt}` : `Could not open: ${(j&&j.error)||'see engines/quant page'}`);
   } catch(e){ alert('Paper buy failed: '+e.message); }
 }
 
@@ -2825,7 +2858,7 @@ async function loadPositions() {
       const legs = (p.legs || []).map(l => {
         const sc = l.side === 'SELL' ? 'var(--dn)' : 'var(--up)';
         const ltp = l.ltp == null ? '<span style="color:var(--mut)">—</span>' : l.ltp;
-        return `<span class="leg"><span class="s" style="color:${sc}">${l.side === 'SELL' ? 'S' : 'B'}</span> ${l.strike ?? '?'}${l.type || ''} · avg ${l.px ?? '—'} → ltp ${ltp}</span>`;
+        return `<span class="leg"><span class="s" style="color:${sc}">${l.side === 'SELL' ? 'S' : 'B'}</span> ${posLegName(p, l)} · avg ${l.px ?? '—'} → ltp ${ltp}</span>`;
       }).join('');
       h += `<div class="poscard">
         <div class="l">
@@ -3422,7 +3455,7 @@ setInterval(loadIndicators, 5000);
       box.innerHTML=['NIFTY','SENSEX','BANKNIFTY'].map(function(n){
         var v=I[n]; if(!v||!v.best) return '<div class="m"><div class="k">'+n+'</div><div class="v">—</div><div class="s">no chain yet</div></div>';
         var b=v.best, cls=b.score>=8?'ok':b.score>=6?'warn':'';
-        return '<div class="m"><div class="k">'+n+' · '+esc(v.bias)+(v.isExpiryToday?' · EXPIRY':'')+'</div><div class="v '+cls+'">'+b.score+'/10 · '+b.strike+' '+b.side+'</div><div class="s">LTP '+esc(b.ltp)+' · '+esc((b.why||[]).slice(0,2).join(' · '))+'</div></div>';
+        return '<div class="m"><div class="k">'+n+' · '+esc(v.bias)+(v.isExpiryToday?' · EXPIRY':'')+'</div><div class="v '+cls+'">'+b.score+'/10 · '+(window.agContract ? agContract.html([n, v.expiry, b.side, b.strike]) : esc(b.strike)+' '+esc(b.side))+'</div><div class="s">LTP '+esc(b.ltp)+' · '+esc((b.why||[]).slice(0,2).join(' · '))+'</div></div>';
       }).join('');
     }).catch(function(){ box.innerHTML='<div class="flat" style="font-size:.72rem">unavailable</div>'; });
   }

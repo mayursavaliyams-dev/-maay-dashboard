@@ -137,8 +137,12 @@
     if (!data || !data.candles) return null;
     var k = null; for (var i = 0; i < data.candles.length; i++) if (Math.floor(data.candles[i].t / 1000) === time) { k = data.candles[i]; break; }
     if (!k) return null;
+    /* T173: the contract named like Dhan's chart search (/js/contract-name.js) from the payload's sym + expiry;
+       without the formatter (Node tests, page without the script) the old short text */
+    var hasC = typeof window !== 'undefined' && window.agContract ? true : false;
     var lines = (k.events || []).map(function (e) {
-      return e.cls + ' ' + e.strike + ' ' + e.type + ' · strength ' + e.strength + ' · OI ' + fmtC(e.dOIc) + ' contracts (' + (e.dOIpct > 0 ? '+' : '') + e.dOIpct + '%) · premium ' + (e.dPpct > 0 ? '+' : '') + e.dPpct + '%';
+      var nm = hasC ? window.agContract.text({ symbol: data.sym, expiry: data.expiry, type: e.type, strike: e.strike }) : [e.strike, e.type].join(' ');
+      return e.cls + ' ' + nm + ' · strength ' + e.strength + ' · OI ' + fmtC(e.dOIc) + ' contracts (' + (e.dOIpct > 0 ? '+' : '') + e.dOIpct + '%) · premium ' + (e.dPpct > 0 ? '+' : '') + e.dPpct + '%';
     });
     ((data.walls && data.walls.shifts) || []).forEach(function (s) { if (Math.floor(s.t / 1000) === time) lines.push(s.label); });
     if (!lines.length) return null;

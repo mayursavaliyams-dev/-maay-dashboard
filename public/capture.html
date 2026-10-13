@@ -89,7 +89,10 @@ tbody tr{cursor:pointer;}
 /* 32-inch panel: the cap below was written for a laptop. */
 @media (min-width:1900px){ html{font-size:17px;} .wrap,.layout{max-width:2400px;} }
 @media (min-width:2560px){ html{font-size:18px;} .wrap,.layout{max-width:2800px;} }
+/* T173: the contract cell holds the full Dhan name — it wraps on a phone, never cut */
+td.cn{white-space:normal;min-width:12em;}
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body  data-workspace="options">
 
@@ -323,7 +326,7 @@ async function load(opts){
     });
     // Re-render only when something actually moved. A silent poll that rebuilds an
     // identical table for no reason costs a scroll jump and a repaint every minute.
-    const sig = next.length + '|' + next.map(r => `${r.inst}${r.strike}${r.type}:${r.buy}:${r.sell}`).join(',');
+    const sig = next.length + '|' + next.map(r => `${r.inst}${r.strike}${r.type}:${r.buy}:${r.sell}`).join(','); /* contract-ok: change-detection key, never shown */
     if (sig !== ROWS_SIG) { ROWS = next; ROWS_SIG = sig; render(); }
     paintFreshness();
   } catch(e) {
@@ -417,9 +420,9 @@ function render(){
   });
   $('tb').innerHTML = rows.map((r,i) => `
     <tr onclick="openStrike('${r.inst}',${r.strike},'${r.type}')"
-        title="Open ${r.inst} ${r.strike} ${r.type} high/low history in a new tab">
+        title="Open ${agContract.text({ sym: r.inst, strike: r.strike, type: r.type })} high/low history in a new tab">
       <td class="rank">${i+1}</td>
-      <td><span class="${r.type==='CE'?'ce':'pe'}">${r.inst} ${fmtN(r.strike)} ${r.type}</span></td>
+      <td class="cn">${agContract.html({ sym: r.inst, strike: r.strike, type: r.type })}</td>
       <td><span class="buy">₹${r.buy}</span><span class="t">${r.buyTime||''}</span></td>
       <td><span class="sell">₹${r.sell}</span><span class="t">${r.sellTime||''}</span></td>
       <td>${r.points}</td>
@@ -483,7 +486,7 @@ async function loadNow(opts){
     });
     NOW_AT = Date.now();
     LAST_OK = Date.now(); LAST_ERR = null; DERIVED_AT = null;
-    const sig = NOW_ROWS.map(r => `${r.inst}${r.strike}${r.type}:${r.last}:${r.buyStartStatus}:${r.buyStartProbability}:${r.retest && r.retest.retestStatus}:${r.researchOutcome && r.researchOutcome.status}:${r.setupStatus}:${r.setupScore}:${r.oiMix}:${r.changeOI}:${r.oiAnalysis && r.oiAnalysis.ceChangeOI}:${r.oiAnalysis && r.oiAnalysis.peChangeOI}:${r.liquidity && r.liquidity.status}:${r.sellPlan && r.sellPlan.finalTarget}`).join(',');
+    const sig = NOW_ROWS.map(r => `${r.inst}${r.strike}${r.type}:${r.last}:${r.buyStartStatus}:${r.buyStartProbability}:${r.retest && r.retest.retestStatus}:${r.researchOutcome && r.researchOutcome.status}:${r.setupStatus}:${r.setupScore}:${r.oiMix}:${r.changeOI}:${r.oiAnalysis && r.oiAnalysis.ceChangeOI}:${r.oiAnalysis && r.oiAnalysis.peChangeOI}:${r.liquidity && r.liquidity.status}:${r.sellPlan && r.sellPlan.finalTarget}`).join(','); /* contract-ok: change-detection key, never shown */
     if (sig !== ROWS_SIG) { ROWS_SIG = sig; renderNow(); }
     // Same accounting discipline as the archive view: a list of survivors alone
     // would read as though the whole chain were sitting at its low.
@@ -575,9 +578,9 @@ function renderNow(){
   }
   $('tb').innerHTML = sortNowRows(NOW_ROWS).map((r,i) => `
     <tr onclick="openStrike('${r.inst}',${r.strike},'${r.type}')"
-        title="Open ${r.inst} ${r.strike} ${r.type} high/low history in a new tab">
+        title="Open ${agContract.text({ sym: r.inst, strike: r.strike, type: r.type })} high/low history in a new tab">
       <td class="rank">${i+1}</td>
-      <td><span class="${r.type==='CE'?'ce':'pe'}">${r.inst} ${fmtN(r.strike)} ${r.type}</span></td>
+      <td class="cn">${agContract.html({ sym: r.inst, strike: r.strike, type: r.type })}</td>
       <td><span class="sell">₹${r.last}</span></td>
       <td><span class="buy">₹${r.low}</span><span class="t">${ago(r.lowAt)}</span></td>
       <td title="${(() => { const k = edgeKept(r.fromLowPct); return k === null ? 'distance from the day low'

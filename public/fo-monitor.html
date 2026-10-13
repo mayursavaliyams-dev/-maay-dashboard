@@ -188,6 +188,7 @@
       .top h1{padding-left:46px}
     }
   </style>
+  <script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body >
   <main>
@@ -514,7 +515,8 @@
           ? `<div class="mvempty"><b>No sweep has run.</b> The option chain has not been read even once in this process, so this is not "nothing moved". The sweep runs inside the live server during market hours.</div>`
           : (m.rows || []).length
             ? m.rows.map(r => `<div class="mvrow"><div><div class="s">${esc(r.symbol)}<span class="d"> ${esc(r.verdict)}</span></div>`
-                + `<div class="d">CE ${numOr(r.ce.ltp)} ${pct(r.ce.sinceOpenPct)} · PE ${numOr(r.pe.ltp)} ${pct(r.pe.sinceOpenPct)} · spread ${r.ce.spreadPct == null ? '—' : r.ce.spreadPct + '%'}</div></div>`
+                /* T173: the two ATM contracts by full name — expiry + atmStrike from the movers row itself */
+                + `<div class="d">${agContract.html({ symbol: r.symbol, expiry: r.expiry, type: 'CE', strike: r.atmStrike }, { tag: 'ATM' })} ${numOr(r.ce.ltp)} ${pct(r.ce.sinceOpenPct)} · ${agContract.html({ symbol: r.symbol, expiry: r.expiry, type: 'PE', strike: r.atmStrike }, { tag: 'ATM' })} ${numOr(r.pe.ltp)} ${pct(r.pe.sinceOpenPct)} · CE spread ${r.ce.spreadPct == null ? '—' : r.ce.spreadPct + '%'}</div></div>`
                 + `<div class="mvpct" style="color:${r.verdict === 'MOVED' ? 'var(--green)' : 'var(--muted)'}">${r.biggestMovePct == null ? '—' : r.biggestMovePct + '%'}</div></div>`).join('')
             : '<div class="mvempty">the sweep has run and no ATM premium cleared the threshold</div>';
         $('mvComingN').textContent = c.evaluable ? `${numOr((c.rows || []).length)} in ${numOr(c.days)}d` : '';

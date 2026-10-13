@@ -30,6 +30,7 @@
     .rule{font-size:.78rem;color:var(--muted);margin:8px 0 12px;line-height:1.5}
     h2{font-size:1rem;margin:18px 0 6px}
   </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body >
 <main data-fit-phone>
@@ -47,6 +48,15 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  /* T173: an AmiBroker option symbol (UNDERLYING + YYMMDD + C/P + strike — the same OPT_RE as ami-signals.js)
+     is shown as the full Dhan-style name; the expiry is the one written in the symbol itself. A non-option
+     symbol (stock, index, future) stays as AmiBroker wrote it. */
+  const AMI_OPT = /^([A-Z&:\-.]+?)(\d{6})([CP])(-?\d+(?:\.\d+)?)$/;
+  const amiContract = (sym) => {
+    const m = AMI_OPT.exec(String(sym || ''));
+    if (!m || !window.agContract) return esc(sym);
+    return agContract.html({ symbol: m[1].split(':').pop(), expiry: '20' + m[2], type: m[3] === 'C' ? 'CE' : 'PE', strike: Number(m[4]) });
+  };
   const inr = (v) => v == null ? '—' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const tIST = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
   async function load() {
@@ -66,7 +76,7 @@
     $('rule').textContent = j.rule; $('alertAt').textContent = j.alertAt;
     $('tb').innerHTML = j.rows.map((r, i) => {
       const cls = r.score >= 7 ? 's-hi' : r.score <= 4 ? 's-lo' : 's-mid';
-      const ami = r.ami.map((a) => `<div>${esc(a.tf)} <b class="${a.dir > 0 ? 'UP' : 'DOWN'}">${esc(a.side)}</b> ${esc(a.contract)} <span class="small">@${esc(a.at || '?')} · ${a.bars ?? '?'} bars · E ${inr(a.entry)} SL ${inr(a.stop)} T ${inr(a.target)}${a.flags && a.flags.length ? ' · ' + esc(a.flags.join(' ')) : ''}</span></div>`).join('');
+      const ami = r.ami.map((a) => `<div>${esc(a.tf)} <b class="${a.dir > 0 ? 'UP' : 'DOWN'}">${esc(a.side)}</b> ${amiContract(a.contract)} <span class="small">@${esc(a.at || '?')} · ${a.bars ?? '?'} bars · E ${inr(a.entry)} SL ${inr(a.stop)} T ${inr(a.target)}${a.flags && a.flags.length ? ' · ' + esc(a.flags.join(' ')) : ''}</span></div>`).join('');
       return `<tr><td class="n mut">${i + 1}</td><td><b><a href="/chart-any.html?q=${encodeURIComponent(r.symbol)}" target="_blank" style="color:inherit">${esc(r.symbol)}</a></b></td><td><span class="sc ${cls}">${r.score}</span></td><td class="${r.sign === '+' ? 'UP' : 'DOWN'}"><b>${esc(r.sign)}</b></td><td class="${esc(r.side)}">${esc(r.side)}</td><td class="${esc(r.bot || '')}">${esc(r.bot || 'no prices yet')}</td><td class="n">${inr(r.ltp)}</td><td>${ami}</td><td class="small">${esc(r.why)}${r.conflict ? ' · <b class="MIXED">AmiBroker rows disagree</b>' : ''}</td></tr>`;
     }).join('') || `<tr><td colspan="9" class="mut">No running AmiBroker signal for ${esc(j.day)} on the F&amp;O stocks.${st.writing ? '' : ' AmiBroker has not written the file recently — open AmiBroker and keep LIVE_DASHBOARD.afl on a chart.'}</td></tr>`;
     $('al').innerHTML = (j.alerts || []).map((a) => `<tr><td>${tIST(a.at)}</td><td><b>${esc(a.symbol)}</b></td><td class="${esc(a.side)}">${esc(a.side)}</td><td>${a.score}/10 (${esc(a.sign)})</td><td class="small">${esc(a.ami)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">none yet</td></tr>';

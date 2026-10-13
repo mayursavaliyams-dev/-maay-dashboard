@@ -55,7 +55,7 @@
   .card.ce{border-left-color:var(--green)} .card.pe{border-left-color:var(--red)}
   .card.blink{animation:blink 1s ease-in-out 4}
   @keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(245,185,74,0)} 50%{box-shadow:0 0 0 3px rgba(245,185,74,.5); border-color:var(--amber)}}
-  .ct{display:flex; align-items:center; gap:9px; margin-bottom:12px}
+  .ct{display:flex; align-items:center; gap:9px; margin-bottom:12px; flex-wrap:wrap}
   .ct .inst{font-size:10px; font-weight:700; color:var(--dimmer); letter-spacing:.5px}
   .ct .strike{font-size:18px; font-weight:700}
   .ct .side{font-size:10px; font-weight:700; padding:2px 8px; border-radius:5px; letter-spacing:.4px}
@@ -92,7 +92,7 @@
   .str-toggle.on{background:var(--redbg); color:var(--red)}
   .str-toggle:hover{filter:brightness(1.2)}
   .str-trades{margin-top:11px; display:flex; flex-direction:column; gap:6px}
-  .str-trade{display:flex; align-items:center; gap:10px; font-size:12px; background:var(--panel2);
+  .str-trade{display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; background:var(--panel2);
     border:1px solid var(--line); border-radius:8px; padding:8px 12px}
   .str-trade .legs{font-weight:600} .str-trade .tag{font-size:9.5px; padding:1px 7px; border-radius:5px; letter-spacing:.4px; font-weight:700}
   .str-trade .tag.open{background:#13314f; color:#7dd3fc} .str-trade .tag.tp{background:var(--greenbg); color:var(--green)} .str-trade .tag.stop{background:var(--redbg); color:var(--red)}
@@ -128,7 +128,7 @@
   th.l{text-align:left; padding-left:15px}
   th.c{text-align:center}
   td{font-size:12.5px; text-align:right; padding:10px 11px; border-bottom:1px solid var(--line); color:var(--txt); white-space:nowrap}
-  td.l{text-align:left; padding-left:15px; color:var(--dim); font-weight:500}
+  td.l{text-align:left; padding-left:15px; color:var(--dim); font-weight:500; white-space:normal}   /* T173: the full contract name wraps on a phone */
   td.c{text-align:center}
   tr:last-child td{border-bottom:none}
   tr:hover td{background:rgba(255,255,255,.018)}
@@ -296,6 +296,7 @@
 <div id="toast"></div>
 
 <script src="/js/sensex-failclosed.js?v=20261013"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 <script>
 const API = window.location.origin;
 const CFG = {
@@ -356,6 +357,11 @@ function strangleRisk(p) {
   const credTxt = cRs != null ? 'credit ₹' + Math.round(cRs).toLocaleString('en-IN') + ' (₹' + credit + '/unit × ' + lots + ' lot × ' + lot + ')'
     : (credit != null ? 'credit ₹' + credit + '/unit (lot not sent — position ₹ unknown)' : 'credit —');
   return { defined, credTxt, lossTxt, mult };
+}
+/* T173: strangle/condor legs → one Dhan-style contract name per leg; expiry = position.expiry (strangle-engine.js). */
+function strLegs(p, a, b, opts){
+  return [[a, 'PE'], [b, 'CE']].map(([k, ty]) => { const l = p[k]; if (!l || l.strike == null) return '—';
+    return window.agContract ? agContract.html([p.inst, p.expiry, ty, l.strike], opts) : esc(p.inst) + ' ' + esc(l.strike) + ty; }).join(' / ');
 }
 function toast(msg, kind){ const t=$('toast'); t.textContent=msg; t.className='show '+(kind||''); clearTimeout(t._h); t._h=setTimeout(()=>t.className='',3200); }
 
@@ -447,9 +453,10 @@ function renderChain(inst, d){
     const chP = num(r.chngPct);
     const cc = !s.live || chP == null ? 'flat' : chP>0?'up':chP<0?'dn':'flat';
     const chTxt = !s.live || chP == null ? '—' : (chP>0?'+':'') + fmt(chP) + '%';
-    const label = `${fmt(r.strike)} ${t}`;
+    /* T173: Dhan-style contract name. /api/watchlist sends no expiry (server.js res.json has none) → "(expiry unknown)", never invented. */
+    const label = window.agContract ? agContract.html([inst, d.expiry, t, r.strike], atm ? { tag: 'ATM' } : {}) : `${fmt(r.strike)} ${t}`;
     return `<tr class="${atm?'atm':''}${s.live?'':' notrade'}">
-      <td class="l">${label}${atm?'<span class="badge">ATM</span>':''}</td>
+      <td class="l">${label}${atm&&!window.agContract?'<span class="badge">ATM</span>':''}</td>
       <td><span class="ltp ${t.toLowerCase()}" ${s.live?'':`title="${esc(s.why)}"`}>${fmt(s.ltp)}</span>${s.ltp!=null&&!s.live?'<span class="prevtag">prev</span>':''}</td>
       <td>${fmt(r.low)}</td>
       <td>${fmt(r.high)}</td>
@@ -469,7 +476,8 @@ async function buy(inst, type, strike, ltp){
   const chk = row ? buyCheck(row, _wlAt[inst]) : { ok: false, why: 'strike no longer in the chain' };
   if (!chk.ok){ toast('BUY refused — ' + chk.why, 'warn'); return; }
   ltp = chk.ltp;
-  if (!confirm(`PAPER BUY\n\n${inst} ${strike} ${type} @ ₹${ltp}\n\nProceed?`)) return;
+  const ctrTxt = agContract.text([inst, (_wlData[inst] || {}).expiry, type, strike]);   /* T173: /api/watchlist carries no expiry today → "(expiry unknown)" */
+  if (!confirm(`PAPER BUY\n\n${ctrTxt} @ ₹${ltp}\n\nProceed?`)) return;
   try{
     const r = await fetch(`${API}${CFG[inst].posApi}/enter`, {
       method:'POST', headers:{'Content-Type':'application/json'},
@@ -481,7 +489,7 @@ async function buy(inst, type, strike, ltp){
       return;
     }
     const p = d.position||{};
-    toast(`✅ BUY ${inst} ${p.strike ?? strike} ${p.type ?? type} @ ${p.entryPrice != null ? "₹" + p.entryPrice : "₹— (server sent no entry)"}${p.lots?' · '+p.lots+' lot':''}`, 'ok');
+    toast(`✅ BUY ${agContract.text([inst, p.expiry, p.type ?? type, p.strike ?? strike])} @ ${p.entryPrice != null ? "₹" + p.entryPrice : "₹— (server sent no entry)"}${p.lots?' · '+p.lots+' lot':''}`, 'ok');
     _seen[inst] = null;
     loadLiveTrades();
   }catch(e){ toast(e.message,'err'); }
@@ -517,7 +525,7 @@ async function exitPos(inst){
     const d = await r.json();
     if (!r.ok){ toast('Exit failed: '+(d.error||r.status),'err'); return; }
     const t = d.trade||{};
-    toast(`${parseFloat(t.finalMult)>=1?'✅':'❌'} SOLD ${inst} ${t.type} ${t.strike} @ ${t.finalMult}x (${t.finalPnlPct}%)`, parseFloat(t.finalMult)>=1?'ok':'err');
+    toast(`${parseFloat(t.finalMult)>=1?'✅':'❌'} SOLD ${agContract.text([inst, t.expiry, t.type, t.strike])} @ ${t.finalMult}x (${t.finalPnlPct}%)`, parseFloat(t.finalMult)>=1?'ok':'err');
     _seen[inst] = null;
     loadLiveTrades();
   }catch(e){ toast(e.message,'err'); }
@@ -569,8 +577,8 @@ async function loadLiveTrades(){
     html += `<div class="card ${side} ${isNew?'blink':''}">
       <div class="ct">
         <span class="inst">${inst}</span>
-        <span class="strike mono">${fmt(p.strike)}</span>
-        <span class="side ${side}">${esc(p.type)}</span>
+        ${window.agContract ? '<span class="strike">' + agContract.html([inst, p.expiry, p.type, p.strike]) + '</span>' : `<span class="strike mono">${fmt(p.strike)}</span>
+        <span class="side ${side}">${esc(p.type)}</span>`}
         <span class="pnl">
           <span class="pct mono ${cls}">${pct==null?'—':(pct>=0?'+':'')+pct.toFixed(1)+'%'}</span>
           <span class="abs mono ${abs===null?'':cls}" ${abs===null?`title="${pct==null?'no current price — P&amp;L not computed':'this position did not record its contract size — the rupee figure cannot be computed and is not guessed'}"`:''}>${abs===null?'₹—':((abs>=0?'+':'')+'₹'+Math.round(abs))}</span>
@@ -658,10 +666,10 @@ async function loadStrangle(){
        BANKNIFTY. A naked strangle printed no risk at all; it now says UNBOUNDED. */
     const open = (s.openPositions||[]).map(p => {
       const k = strangleRisk(p), u = num(p.unrealizedPnl);
-      return `<div class="str-trade"><span class="tag open">${p.structure==='CONDOR'?'🛡 CONDOR':'OPEN'}</span><span class="legs">${esc(p.inst)} ${p.pe&&p.pe.strike}PE / ${p.ce&&p.ce.strike}CE${p.structure==='CONDOR'&&p.peWing?` <span style="color:var(--dimmer);font-size:10px">[${p.peWing.strike}/${p.ceWing?p.ceWing.strike:'—'} wings]</span>`:''}</span><span style="color:var(--dim)">${k.credTxt} · <span style="${k.defined?'':'color:var(--amber,#e0a030);font-weight:700'}">${k.lossTxt}</span></span><span class="pnl ${u==null?'':u>=0?'up':'dn'}" title="${u==null?esc(p.unrealizedPnlReason||'engine sent no unrealized P&L'):'unrealized, gross'}">${inrS(u)}</span></div>`;
+      return `<div class="str-trade"><span class="tag open">${p.structure==='CONDOR'?'🛡 CONDOR':'OPEN'}</span><span class="legs">${strLegs(p, 'pe', 'ce')}${p.structure==='CONDOR'&&p.peWing?` <span style="color:var(--dimmer);font-size:10px">[${strLegs(p, 'peWing', 'ceWing', { copy: false })} wings]</span>`:''}</span><span style="color:var(--dim)">${k.credTxt} · <span style="${k.defined?'':'color:var(--amber,#e0a030);font-weight:700'}">${k.lossTxt}</span></span><span class="pnl ${u==null?'':u>=0?'up':'dn'}" title="${u==null?esc(p.unrealizedPnlReason||'engine sent no unrealized P&L'):'unrealized, gross'}">${inrS(u)}</span></div>`;
     });
     const closed = (s.recent||[]).map(t => { const pa = num(t.pnlAbs);
-      return `<div class="str-trade"><span class="tag ${t.reason==='TAKE_PROFIT'?'tp':'stop'}">${t.reason==='TAKE_PROFIT'?'TP':'STOP'}</span><span class="legs">${esc(t.inst)} ${t.pe&&t.pe.strike}PE / ${t.ce&&t.ce.strike}CE</span><span style="color:var(--dim)">${esc(t.entryAt)}→${esc(t.exitAt)}</span><span class="pnl ${pa==null?'':pa>=0?'up':'dn'}">${inrS(pa)}</span></div>`; });
+      return `<div class="str-trade"><span class="tag ${t.reason==='TAKE_PROFIT'?'tp':'stop'}">${t.reason==='TAKE_PROFIT'?'TP':'STOP'}</span><span class="legs">${strLegs(t, 'pe', 'ce')}</span><span style="color:var(--dim)">${esc(t.entryAt)}→${esc(t.exitAt)}</span><span class="pnl ${pa==null?'':pa>=0?'up':'dn'}">${inrS(pa)}</span></div>`; });
     const all = open.concat(closed);
     $('strTrades').innerHTML = all.length ? all.join('') :
       '<div style="font-size:11.5px;color:var(--dimmer);padding:4px 2px">No strangles today. When enabled, it sells one ATM±'+(c.otmPct||1.5)+'% NIFTY strangle per weekly cycle.</div>';

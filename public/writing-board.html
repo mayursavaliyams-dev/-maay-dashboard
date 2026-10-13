@@ -6,6 +6,7 @@
   <title>Writing Board | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/contract-name.js?v=20261013"></script>
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 16px;max-width:1700px}
@@ -108,7 +109,7 @@
     $('tb').innerHTML = rows.slice(0, 1500).map((r) => `<tr>
       <td>${esc(r.time)} <span class="mut">${r.tf}m</span></td>
       <td><b>${r.src === 'STOCK' && window.agLinks ? agLinks.stock(r.underlying) : esc(r.underlying)}</b><span class="src">${r.src}</span></td>
-      <td>${esc(r.strike)}</td><td class="${r.side === 'CE' ? 'dn' : 'up'}">${r.side}</td>
+      <td class="ctr">${agContract.html({ symbol: r.underlying, expiry: r.expiry, type: r.side, strike: r.strike })}</td><td class="${r.side === 'CE' ? 'dn' : 'up'}">${r.side}</td>
       <td><span class="t ${r.type}" title="${esc(r.typeName)}">${r.type}</span></td>
       <td class="${r.dOIc > 0 ? 'up' : r.dOIc < 0 ? 'dn' : 'mut'}">${r.dOIc === null ? '<span title="lot unknown">—</span>' : num(r.dOIc, Math.abs(r.dOIc) >= 100 ? 0 : 1)}</td>
       <td>${num(r.dOIpct, 2)}</td><td class="${r.dPpct > 0 ? 'up' : r.dPpct < 0 ? 'dn' : 'mut'}">${num(r.dPpct, 2)}</td>
@@ -126,8 +127,9 @@
   /* Step 4 (docs/231): "Chart ↗" and a row click open the shared chart drawer at that candle with the
      writing overlays; Ctrl/middle-click on the link still opens the full chart page in a new tab. */
   const markOf = (tr) => {
-    const t = tr.cells[4] ? tr.cells[4].textContent.trim() : '', k = tr.cells[2] ? tr.cells[2].textContent.trim() : '', s = tr.cells[3] ? tr.cells[3].textContent.trim() : '';
-    return { kind: 'writing', text: [t, k, s].filter(Boolean).join(' '), dir: t === 'PW' || t === 'CSC' ? 'up' : t === 'CW' || t === 'PSC' ? 'down' : null };
+    /* T173: cell 2 holds the full contract name (it already says CE / PE) */
+    const t = tr.cells[4] ? tr.cells[4].textContent.trim() : '', k = tr.cells[2] ? tr.cells[2].textContent.trim() : '';
+    return { kind: 'writing', text: [t, k].filter(Boolean).join(' '), dir: t === 'PW' || t === 'CSC' ? 'up' : t === 'CW' || t === 'PSC' ? 'down' : null };
   };
   const openRow = (tr) => {
     const a = tr && tr.querySelector('a.ch'); if (!a || !(window.UIKit && UIKit.chartLink)) return false;

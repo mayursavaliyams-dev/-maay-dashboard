@@ -142,6 +142,7 @@
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
   @media (max-width:600px){ .tbl-wrap{overflow-x:auto} }
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body >
 <style id="dense">/* CLEAN & ROOMY cards, compact chrome/table */
@@ -296,10 +297,14 @@ function openStrikeRec(inst, strike){
   if(!strike) return;
   window.open(`/strike-history.html?inst=${encodeURIComponent(inst||'NIFTY')}&strike=${encodeURIComponent(strike)}`, 'hlrec', 'width=1040,height=780');
 }
-function shortRisk(leg){
+/* T173: one contract's object for agContract. /api/pattern-signals and /api/orb-signals send no expiry
+   date today, so these names honestly read "(expiry unknown)" until the payload carries leg.expiry. */
+function legCn(o, inst){ return { symbol: inst, expiry: o.expiry, type: o.type === 'CALL' ? 'CE' : o.type === 'PUT' ? 'PE' : o.type, strike: o.strike }; }
+function shortRisk(leg, inst){
   if (!leg || leg.action !== 'SELL') return null;
   const p = leg.pair, wing = p && p.action === 'BUY' && p.type === leg.type;
-  if (wing) return { txt: 'defined (' + leg.type + ' wing ' + p.strike + ')', why: 'the bought ' + p.type + ' covers this short ' + leg.type };
+  // the wing IS a contract → its full name (guarded: this function also runs standalone in a test sandbox)
+  if (wing) return { txt: 'defined (' + (window.agContract ? 'wing ' + agContract.text(legCn(p, inst)) : leg.type + ' wing ' + p.strike) + ')', why: 'the bought ' + p.type + ' covers this short ' + leg.type };
   const other = p && p.action === 'SELL' ? ' + ' + p.type : '';
   return { txt: 'UNBOUNDED', why: 'naked short ' + leg.type + other + ' — no bought ' + leg.type + ' on the same side; loss is not capped by the credit' };
 }
@@ -320,16 +325,19 @@ function legHtml(leg, inst){
   const klass = leg.action==='BUY'?'buy':'sell';
   const isCredit = leg.action==='SELL';
   const strike = Number(leg.strike);
-  const pair = leg.pair ? `<div class="kv"><span>+ ${escH(leg.pair.action)} ${escH(leg.pair.strike)} ${escH(leg.pair.type)}</span><b>${money(leg.pair.ltp)}</b></div>` : '';
+  // T173 (guarded: this function also runs standalone in a test sandbox without contract-name.js)
+  const cnH = (o, opts) => window.agContract ? agContract.html(legCn(o, inst), opts) : escH([o.strike, o.type].join(' '));
+  const cnT = (o) => window.agContract ? agContract.text(legCn(o, inst)) : [o.strike, o.type].join(' ');
+  const pair = leg.pair ? `<div class="kv"><span>+ ${escH(leg.pair.action)} ${cnH(leg.pair, { copy: false })}</span><b>${money(leg.pair.ltp)}</b></div>` : '';
   /* T111: a SELL leg printed only "Credit ×lot" — no risk line. A short is covered
      only by a BOUGHT option of the SAME type (per side); otherwise max loss is UNBOUNDED. */
-  const risk = shortRisk(leg);
+  const risk = shortRisk(leg, inst);
   const riskRow = risk ? `<div class="kv"><span>Max loss</span><b style="color:var(--amber,#e0a030)" title="${escH(risk.why)}">${escH(risk.txt)}</b></div>` : '';
   const L = legLot(leg, inst);
   const lotRow = `<div class="kv"><span>${isCredit?'Credit':'Cost'} ×${L.lot === null ? '— lot' : L.lot}</span><b title="${L.lot === null ? 'no registry lot for ' + escH(inst) + ' — ₹ not shown' : 'LTP × registry lot, gross'}">${money(L.value)}</b></div>`
     + (L.mismatch ? `<div class="kv"><span style="color:var(--warn-text,var(--amber))">server lot ${escH(L.serverLot)} ≠ registry ${L.lot}</span><b>registry used</b></div>` : '');
-  return `<div class="leg ${klass}" style="cursor:pointer" onclick="openStrikeRec('${escH(String(inst||'').replace(/[^A-Z]/g,''))}',${Number.isFinite(strike) ? strike : 0})" title="click → ${escH(leg.strike)} high/low record · untested idea, not an order">
-    <div class="lh"><span class="act">${escH(leg.action)} <span style="font-weight:600;opacity:.75">idea</span></span><span><span class="strike">${escH(leg.strike)}</span> <span class="opt">${escH(leg.type)}</span> 🔍</span></div>
+  return `<div class="leg ${klass}" style="cursor:pointer" onclick="openStrikeRec('${escH(String(inst||'').replace(/[^A-Z]/g,''))}',${Number.isFinite(strike) ? strike : 0})" title="click → ${escH(cnT(leg))} high/low record · untested idea, not an order">
+    <div class="lh" style="gap:6px;flex-wrap:wrap"><span class="act">${escH(leg.action)} <span style="font-weight:600;opacity:.75">idea</span></span><span class="strike" style="min-width:0;overflow-wrap:anywhere">${cnH(leg)} 🔍</span></div>
     <div class="kv"><span>LTP</span><b>${money(leg.ltp)}</b></div>
     ${lotRow}
     ${pair}${riskRow}
@@ -383,7 +391,7 @@ function renderCards(signals){
         </div>
         <div class="c-px">
           ${s.reco && s.reco.buy ? `
-            <div class="c-ltp">${escH(s.reco.buy.strike)} <span style="font-size:0.68rem;font-weight:700">${escH(s.reco.buy.type)}</span></div>
+            <div class="c-ltp" style="font-size:0.78rem;white-space:normal;overflow-wrap:anywhere">${window.agContract ? agContract.html(legCn(s.reco.buy, s.inst), { copy: false }) : escH([s.reco.buy.strike, s.reco.buy.type].join(' '))}</div>
             <div class="c-chg" style="color:var(--green)">@ ${money(s.reco.buy.ltp)} <span class="ps-badge" title="no backtest of this pattern exists (n = 0)">untested</span></div>
             <div class="c-tf" style="color:var(--muted)">${escH(s.instLabel)} ${numTxt(s.spot)} · ${timeAgo(s.barTime)}</div>
           ` : `
@@ -420,8 +428,9 @@ function renderTable(signals){
   tb.innerHTML = signals.map(s=>{
     const b=s.confluence || {}; const up=+s.changePct>=0;
     const conf = fin(b.confidence);
-    const buy = s.reco&&s.reco.buy ? `${escH(s.reco.buy.strike)} ${escH(s.reco.buy.type)} @ ${money(s.reco.buy.ltp)}` : '—';
-    const sell= s.reco&&s.reco.sell ? `${escH(s.reco.sell.strike)} ${escH(s.reco.sell.type)} @ ${money(s.reco.sell.ltp)}` : '—';
+    const cnH = (o) => window.agContract ? agContract.html(legCn(o, s.inst)) : escH([o.strike, o.type].join(' '));   // T173 (guarded)
+    const buy = s.reco&&s.reco.buy ? `${cnH(s.reco.buy)} @ ${money(s.reco.buy.ltp)}` : '—';
+    const sell= s.reco&&s.reco.sell ? `${cnH(s.reco.sell)} @ ${money(s.reco.sell.ltp)}` : '—';
     const pat = s.pattern || {};
     return `<tr>
       <td><b style="color:${instColor(s.inst)}">${escH(s.inst)}</b>${oiDown(s) ? ` <span style="color:var(--amber,#f59e0b)" title="${escH(oiDown(s).text)}">⚠ OI unavailable</span>` : ''}</td>
@@ -505,7 +514,7 @@ async function loadOrb(){
       const sig = t.signal==='BULLISH'?'BULLISH ▲':t.signal==='BEARISH'?'BEARISH ▼':'WAIT';
       const bk = t.breakout ? `Broke <b>${escH(t.breakout.type)}</b> @ ${numTxt(t.breakout.price)} <span style="color:var(--muted)">(lvl ${escH(t.breakout.level)})</span>` : 'No breakout — ranging';
       const rt = t.retest ? (t.retest.held ? `<span class="orb-tag held">retest held @ ${escH(t.retest.price)}</span>` : `<span class="orb-tag invalid">retest failed</span>`) : (t.breakout?`<span class="orb-tag">awaiting retest</span>`:'');
-      const strike = (t.breakout && t.strike) ? `→ <b>BUY ${escH(t.strike)} ${t.optType==='CALL'?'CE':'PE'}</b> idea  ·  SL ${escH(t.sl)} / TP ${escH(t.tp)} <span class="ps-badge" title="Related study: ORB / afternoon option buying measured PF 0.94 over 1,200 trades in 197 days (docs/064) — a net loser. This exact 3-minute retest rule has only the 12-day test below.">related: PF 0.94 · n 1,200</span>` : '';
+      const strike = (t.breakout && t.strike) ? `→ <b>BUY</b> ${agContract.html(legCn({ type: t.optType, strike: t.strike, expiry: t.expiry }, t.inst))} idea  ·  SL ${escH(t.sl)} / TP ${escH(t.tp)} <span class="ps-badge" title="Related study: ORB / afternoon option buying measured PF 0.94 over 1,200 trades in 197 days (docs/064) — a net loser. This exact 3-minute retest rule has only the 12-day test below.">related: PF 0.94 · n 1,200</span>` : '';
       const o = t.outcome;
       const oc = o ? `<div class="orb-out" title="one day, in-sample — not evidence">today (spot, in-sample): <span class="${o.win?'win':'loss'}">${signed(o.points, ' pts')}</span> · managed <span class="${o.managed&&o.managed.win?'win':'loss'}">${signed(o.managed&&o.managed.points)}</span> (${escH(o.managed&&o.managed.exitReason)})</div>` : '';
       return `<div class="orb-card ${k}">

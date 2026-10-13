@@ -206,6 +206,7 @@
 
   </div>
 <script src="/js/links.js"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 
   <script>
     const API_BASE = (window.location.protocol + '//' + window.location.host + (window.PUBLIC_API_BASE_URL || ''));
@@ -396,8 +397,9 @@
               <table>
                 <tr><td>Entry Time</td><td class="num">${pos.entryAt}</td></tr>
                 <tr><td>Expiry</td><td class="num">${pos.expiry || '—'}</td></tr>
-                <tr><td style="color:var(--amber);">CE (${window.agLinks ? agLinks.strike(pos.inst, pos.ce.strike, 'CE', { text: String(pos.ce.strike) }) : pos.ce.strike})</td><td class="num">${legTxt(ceG)}</td></tr>
-                <tr><td style="color:var(--violet);">PE (${window.agLinks ? agLinks.strike(pos.inst, pos.pe.strike, 'PE', { text: String(pos.pe.strike) }) : pos.pe.strike})</td><td class="num">${legTxt(peG)}</td></tr>
+                <!-- T173: each leg is a Dhan-style contract name (expiry = pos.expiry from strangle-engine.js); the strike-history link stays beside it -->
+                <tr><td style="white-space:normal">${agContract.html([pos.inst, pos.expiry, 'CE', pos.ce.strike])}${window.agLinks ? ' ' + agLinks.strike(pos.inst, pos.ce.strike, 'CE', { text: 'H/L ↗' }) : ''}</td><td class="num">${legTxt(ceG)}</td></tr>
+                <tr><td style="white-space:normal">${agContract.html([pos.inst, pos.expiry, 'PE', pos.pe.strike])}${window.agLinks ? ' ' + agLinks.strike(pos.inst, pos.pe.strike, 'PE', { text: 'H/L ↗' }) : ''}</td><td class="num">${legTxt(peG)}</td></tr>
                 <tr><td><strong>Net Credit</strong></td><td class="num" style="color:var(--gain);" title="${k.credit == null ? 'engine sent no credit' : '₹' + k.credit + ' per unit × ' + (k.lots ?? '?') + ' lot × ' + (k.lot ?? '?')}">${smInr(k.creditRs)} <small style="color:var(--mut)">(${k.credit == null ? '—' : '₹' + k.credit.toFixed(2)}/unit)</small></td></tr>
                 <tr><td><strong>Max Loss</strong></td><td class="num" style="${k.defined ? 'color:var(--loss)' : 'color:var(--amber);font-weight:900'}">${k.defined ? smInr(k.lossRs) + ' <small style="color:var(--mut)">(' + (k.ml == null ? '—' : '₹' + k.ml) + '/unit)</small>' : 'UNBOUNDED <small>(naked short — no wing on ' + (pos.structure === 'CONDOR' ? 'one side' : 'either side') + ')</small>'}</td></tr>
                 <tr><td><strong>Unrealized</strong></td><td class="num" style="color:${u == null ? 'var(--mut)' : u >= 0 ? 'var(--gain)' : 'var(--loss)'}" title="${u == null ? (pos.unrealizedPnlReason || 'engine sent no unrealized P&L') : 'engine mark-to-market, gross'}">${smInr(u)}</td></tr>

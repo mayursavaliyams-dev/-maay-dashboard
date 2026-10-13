@@ -51,6 +51,7 @@
     .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
     table{width:100%;border-collapse:collapse;font-size:.8rem}
     th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+    td.cn{white-space:normal;text-align:left} /* T173: full contract name wraps, never cut */
     th{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900;background:var(--panel);position:sticky;top:0}
     td:first-child,th:first-child{text-align:left}
     tr.best td{background:color-mix(in srgb, var(--blue) 8%, transparent)}
@@ -63,6 +64,7 @@
     .sum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
     @media (max-width:900px){ .sum{grid-template-columns:repeat(2,1fr)} .kv{grid-template-columns:repeat(2,1fr)} }
   </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 <script src="/js/bars-chip.js"></script>
 </head>
 <body >
@@ -138,7 +140,7 @@
       +'<span class="muted mono" style="margin-left:auto">'+f(v.spot,2)+'</span></div>';
     if(b){
       var fill=''; for(var i=1;i<=10;i++) fill+='<i class="'+(i<=b.score?(b.score>=8?'f3':b.score>=6?'f2':'f1'):'')+'"></i>';
-      h+='<div class="pick"><div class="big">'+b.score+'<small>/10</small></div><div><div class="buy">BUY '+b.strike+' '+b.side+'</div>'
+      h+='<div class="pick"><div class="big">'+b.score+'<small>/10</small></div><div><div class="buy">BUY '+agContract.html({symbol:name,expiry:v.expiry,type:b.side,strike:b.strike})+'</div>'
         +'<div class="muted mono" style="font-size:.8rem">LTP '+f(b.ltp)+' · '+esc(b.moneyness)+' · bid '+f(b.bid)+' / ask '+f(b.ask)+'</div></div></div>'
         +'<div class="meter">'+fill+'</div>';
       if(p) h+='<div class="kv"><div><b>Entry (ask)</b><span>'+f(p.entry)+'</span></div><div><b>Stop</b><span class="bad">'+f(p.stop)+'</span></div><div><b>T1 (અડધું બુક)</b><span class="ok">'+f(p.t1)+'</span></div>'
@@ -174,7 +176,7 @@
     else v.candidates.forEach(function(c){
       var isB=v.best&&c.strike===v.best.strike&&c.side===v.best.side;
       var pp=c.parts, bars=['dir','vol','oi','mom','gam','liq'].map(function(k){return '<i title="'+k+' '+pp[k]+'"><u style="height:'+Math.round(pp[k]*100)+'%"></u></i>';}).join('');
-      rows+='<tr class="'+(isB?'best':'')+'"><td class="mono"><b>'+c.strike+' '+c.side+'</b> <span class="muted">'+esc(c.moneyness)+'</span></td>'
+      rows+='<tr class="'+(isB?'best':'')+'"><td class="mono cn">'+agContract.html({symbol:sel,expiry:v.expiry,type:c.side,strike:c.strike},{tag:c.moneyness||undefined})+'</td>'
         +'<td><span class="sc '+scc(c.score)+'">'+c.score+'</span></td><td><span class="parts">'+bars+'</span></td>'
         +'<td class="mono">'+f(c.ltp)+'</td><td class="mono">'+f(c.bid)+' / '+f(c.ask)+'</td><td class="mono">'+(c.spreadPct==null?'—':f(c.spreadPct,1)+'%')+'</td>'
         +'<td class="mono">'+(c.volRatio==null?'—':f(c.volRatio,1)+'x')+'</td><td class="mono">'+pct(c.oiChg5)+'</td><td class="mono">'+pct(c.premChg5)+'</td>'
@@ -191,11 +193,11 @@
     ].map(function(x){return '<div class="card"><div class="muted" style="font-size:.66rem;font-weight:900;text-transform:uppercase">'+x[0]+'</div><div class="mono" style="font-size:1.1rem;font-weight:900;margin-top:4px">'+esc(x[1]==null?'—':x[1])+'</div></div>';}).join('');
     var op=st.openPositions||[];
     document.getElementById('openBox').innerHTML = op.length ? op.map(function(p){
-      return '<div class="card"><b>ખુલ્લું: '+esc(p.inst)+' '+p.strike+' '+p.side+'</b> · entry '+f(p.entry)+' · હાલ '+f(p.mark)+' ('+pct(p.gainPct)+') · peak '+f(p.peak)+' · stop '+f(p.stop)+' · '+p.lotsOpen+'/'+p.lotsInit+' lot · P&L <b class="'+(p.openPnl>=0?'ok':'bad')+'">'+inr(p.openPnl)+'</b>'+(p.t1Done?' · <span class="ok">T1 થઈ ગયો</span>':'')+'</div>';
+      return '<div class="card"><b>ખુલ્લું: '+agContract.html({symbol:p.inst,expiry:p.expiry,type:p.side,strike:p.strike})+'</b> · entry '+f(p.entry)+' · હાલ '+f(p.mark)+' ('+pct(p.gainPct)+') · peak '+f(p.peak)+' · stop '+f(p.stop)+' · '+p.lotsOpen+'/'+p.lotsInit+' lot · P&L <b class="'+(p.openPnl>=0?'ok':'bad')+'">'+inr(p.openPnl)+'</b>'+(p.t1Done?' · <span class="ok">T1 થઈ ગયો</span>':'')+'</div>';
     }).join('') : '<div class="note">કોઈ ખુલ્લો paper trade નથી.</div>';
     var rc=st.recent||[];
     document.getElementById('recent').innerHTML = rc.length ? rc.map(function(t){
-      return '<tr><td class="mono">'+esc(t.date)+'</td><td class="mono">'+esc(t.inst)+' '+t.strike+' '+t.side+'</td><td><span class="sc '+scc(t.score)+'">'+t.score+'</span></td>'
+      return '<tr><td class="mono">'+esc(t.date)+'</td><td class="mono cn">'+agContract.html({symbol:t.inst,expiry:t.expiry,type:t.side,strike:t.strike})+'</td><td><span class="sc '+scc(t.score)+'">'+t.score+'</span></td>'
         +'<td class="mono">'+f(t.entry)+'</td><td class="mono">'+f(t.peak)+' ('+pct(t.peakPct)+')</td>'
         +'<td class="mono">'+(t.parts||[]).map(function(x){return x.lots+'@'+f(x.exit);}).join(', ')+'</td><td>'+esc(t.reason)+'</td>'
         +'<td class="mono '+(t.pnl>=0?'ok':'bad')+'">'+inr(t.pnl)+'</td></tr>';
@@ -253,7 +255,7 @@
       document.getElementById('stkBody').innerHTML = syms.length ? syms.map(function(n){
         var v=I[n], b=v.best||{}, cap=v.lot&&b.ask?Math.round(b.ask*v.lot):null;
         return '<tr><td class="mono"><a href="/stock.html?q='+encodeURIComponent(n)+'" style="color:inherit">'+esc(n)+'</a></td><td><span class="chip '+v.bias+'">'+v.bias+'</span></td>'
-          +'<td class="mono">'+(b.strike!=null?b.strike+' '+b.side:'—')+'</td><td><span class="sc '+scc(b.score||0)+'">'+(b.score||'—')+'</span></td>'
+          +'<td class="mono cn">'+(b.strike!=null?agContract.html({symbol:n,expiry:v.expiry,type:b.side,strike:b.strike}):'—')+'</td><td><span class="sc '+scc(b.score||0)+'">'+(b.score||'—')+'</span></td>'
           +'<td class="mono">'+f(b.ltp)+'</td><td class="mono">'+(b.spreadPct==null?'—':f(b.spreadPct,1)+'%')+'</td><td class="mono">'+(v.lot||'—')+'</td><td class="mono">'+inr(cap)+'</td>'
           +'<td class="muted" style="text-align:left;font-size:.72rem">'+(v.news?'<b class="'+(v.news.dir==='+'?'ok':v.news.dir==='−'?'bad':'')+'">સમાચાર '+v.news.score+' '+esc(v.news.dir)+'</b> '+esc(String(v.news.headline||'').slice(0,90))+' ('+esc(v.news.source)+' '+esc(v.news.time)+')<br>':'<span>સમાચાર મળ્યા નથી</span><br>')+esc((b.adj||[]).concat(b.why||[]).concat(b.caps||[]).slice(0,6).join(' · '))+'</td></tr>';
       }).join('') : '<tr><td colspan="9" class="muted">હજુ કોઈ stock નથી</td></tr>';

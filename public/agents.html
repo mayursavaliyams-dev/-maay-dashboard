@@ -246,9 +246,14 @@
   <div class="note" id="disclaimer">Paper auto-trading. Impact probability is a disclosed-parameter heuristic, not a promise. Educational, not advice.</div>
 </div>
 <script src="/js/links.js"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 
 <script>
 const API = '';
+// T173: one option contract → Dhan-style full name. DIR buys carry no expiry in the ledger (agents-engine.js
+// stores none) → honestly "(expiry unknown)"; condors carry t.expiry.
+const ctrH = (inst, exp, type, strike, opts) => agContract.html([inst, exp, type, strike], opts);
+const condorLegs = (t, a, b, opts) => [a, b].map(k => { const l = t.legs?.[k]; return l ? ctrH(t.inst, t.expiry, l.type, l.strike, opts) : '—'; }).join(' / ');
 let ENABLED = null;
 let INSTS = ['NIFTY', 'SENSEX', 'BANKNIFTY'];   // synced from the signal agent each load
 
@@ -351,7 +356,7 @@ async function load() {
     const prog = captured == null ? 0 : clampPct(captured / (cfg.sellTpPct || 50) * 100);
     cards.push(`<div class="pos">
       <div class="r1"><span class="nm">🦅 ${t.inst} Iron Condor</span><span class="pnl ${upnl==null?'':upnl>=0?'up':'dn'}" ${upnl==null?'title="credit, current cost, qty or lot missing — not computed"':''}>${inr(upnl)}</span></div>
-      <div class="meta">shorts ${t.legs?.shortPE?.strike}/${t.legs?.shortCE?.strike} · wings ${t.legs?.wingPE?.strike}/${t.legs?.wingCE?.strike} · credit ₹${t.credit ?? '—'}/unit → cost ₹${t.lastCost ?? '—'}/unit · IVP@entry ${t.ivpAtEntry??'—'}</div>
+      <div class="meta">shorts ${condorLegs(t, 'shortPE', 'shortCE')} · wings ${condorLegs(t, 'wingPE', 'wingCE')} · credit ₹${t.credit ?? '—'}/unit → cost ₹${t.lastCost ?? '—'}/unit · IVP@entry ${t.ivpAtEntry??'—'}</div>
       <div class="bar"><i style="width:${prog}%"></i></div>
       <div class="bar-lbl"><span>${captured==null?'—':captured.toFixed(0)+'%'} credit captured</span><span>target ${cfg.sellTpPct||50}% → auto book</span></div>
     </div>`);
@@ -361,7 +366,7 @@ async function load() {
     const chg = knownN(t.last) && t.last > 0 && t.entry > 0 ? (t.last - t.entry) / t.entry * 100 : null;
     const prog = chg == null ? 0 : clampPct(chg / (cfg.tpPct || 40) * 100);
     cards.push(`<div class="pos">
-      <div class="r1"><span class="nm">🎯 ${t.inst} ${t.strike} ${t.side}</span><span class="pnl ${upnl==null?'':upnl>=0?'up':'dn'}">${inr(upnl)}</span></div>
+      <div class="r1" style="flex-wrap:wrap"><span class="nm">🎯 ${ctrH(t.inst, t.expiry, t.side, t.strike)}</span><span class="pnl ${upnl==null?'':upnl>=0?'up':'dn'}">${inr(upnl)}</span></div>
       <div class="meta">entry ₹${t.entry ?? '—'}/unit → now ₹${t.last ?? '—'}/unit (${chg==null?'—':(chg>=0?'+':'')+chg.toFixed(1)+'%'}) · prob ${t.probability}%${t.newsAligned?' · news✓':''}</div>
       <div class="bar"><i style="width:${prog}%"></i></div>
       <div class="bar-lbl"><span>SL -${cfg.slPct||20}%</span><span>target +${cfg.tpPct||40}% → auto book</span></div>
@@ -372,12 +377,12 @@ async function load() {
 
   // ── today's closed trades ──
   const closed = (d.closedToday||[]).slice().reverse().map(t => t.kind==='CONDOR' ? `<tr>
-      <td><b>${t.inst}</b></td><td>🦅 Condor ${t.legs?.shortPE?.strike}/${t.legs?.shortCE?.strike}</td>
+      <td><b>${t.inst}</b></td><td>🦅 Condor ${condorLegs(t, 'shortPE', 'shortCE')}</td>
       <td>credit ₹${t.credit} → ₹${t.exitCost}</td>
       <td class="${t.pnl>=0?'up':'dn'}"><b>${inr(t.pnl)}</b></td>
       <td class="params">${t.reason} · charges ₹${t.charges}</td>
     </tr>` : `<tr>
-      <td><b>${t.inst}</b></td><td>🎯 ${t.strike} ${t.side}</td>
+      <td><b>${t.inst}</b></td><td>🎯 ${ctrH(t.inst, t.expiry, t.side, t.strike)}</td>
       <td>₹${t.entry} → ₹${t.exit}</td>
       <td class="${t.pnl>=0?'up':'dn'}"><b>${inr(t.pnl)}</b></td>
       <td class="params">${t.reason} · charges ₹${t.charges}</td>

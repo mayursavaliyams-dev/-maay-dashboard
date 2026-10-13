@@ -48,6 +48,7 @@
     .tablewrap{overflow:auto}
     table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
     th,td{padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+    td.cn{white-space:normal;min-width:9em} /* T173: a full contract name wraps, never cut */
     th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-size:.74rem;font-weight:800;cursor:pointer;z-index:1;user-select:none;line-height:1.25;white-space:normal;min-width:74px;vertical-align:bottom}
     th .h{border-bottom:1px dotted rgba(170,181,196,.5)}
     th.l,td.l{text-align:left}
@@ -137,6 +138,7 @@
   </style>
 <script src="/vendor/lightweight-charts.js"></script>
 <script src="/js/agchart.js"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body  data-workspace="options">
   <main>
@@ -587,9 +589,11 @@
         const b = r.bestX;
         if (!b || b.x === null) return `<td class="mu" title="${esc(w.xNone)}">—</td>`;
         const can = b.lowCameFirst === true;
-        const tip = [`${b.side} ${b.strike}: ${b.low} → ${b.high}`, can ? w.xCatch : w.xNoCatch,
+        /* T173: full contract name; expiry = the row's own `expiry` (stock-option-table.js row) */
+        const bo = { symbol: r.symbol, expiry: r.expiry, type: b.side, strike: b.strike };
+        const tip = [`${agContract.text(bo)}: ${b.low} → ${b.high}`, can ? w.xCatch : w.xNoCatch,
                      b.fromFirst ? w.xFromFirst(b.fromFirst) : null, b.note].filter(Boolean).join(' · ');
-        return `<td title="${esc(tip)}"><div class="hl"><b class="${can ? 'up' : 'mu'}">${b.x}X</b> ${can ? '<span class="up">↑</span>' : '<span class="mu">✗</span>'}<br><i>${esc(b.side)} ${dash(b.strike)}</i></div></td>`;
+        return `<td class="cn" title="${esc(tip)}"><div class="hl"><b class="${can ? 'up' : 'mu'}">${b.x}X</b> ${can ? '<span class="up">↑</span>' : '<span class="mu">✗</span>'}<br>${agContract.html(bo)}</div></td>`;
       }
       case 'sincePrev': {
         const p = r.sincePrevRead;
@@ -822,7 +826,7 @@
           ? kv(w.callPrice, sgn(p.ceLtpPct)) + kv(w.putPrice, sgn(p.peLtpPct)) + kv(w.ivPts, sgn(p.ivPts, '')) + kv(w.gap, esc(w.minApart(p.minutes ?? '—')))
           : kv('—', esc(p.why || w.notComparable)))
       + kv(w.xTitle, c.bestX && c.bestX.x !== null
-          ? `<b class="${c.bestX.lowCameFirst ? 'up' : 'mu'}">${c.bestX.x}X</b> ${esc(c.bestX.side)} ${dash(c.bestX.strike)} <span class="mu">${dash(c.bestX.low)} → ${dash(c.bestX.high)} · ${esc(c.bestX.lowCameFirst ? w.xCatch : w.xNoCatch)}</span>`
+          ? `<b class="${c.bestX.lowCameFirst ? 'up' : 'mu'}">${c.bestX.x}X</b> ${agContract.html({ symbol: c.symbol, expiry: c.expiry, type: c.bestX.side, strike: c.bestX.strike })} <span class="mu">${dash(c.bestX.low)} → ${dash(c.bestX.high)} · ${esc(c.bestX.lowCameFirst ? w.xCatch : w.xNoCatch)}</span>`
           : `<span class="mu">${esc(w.xNone)}</span>`)
       + kv(w.costTitle, c.cost && c.cost.lot
           ? `C ${rs(c.cost.ce)} · P ${rs(c.cost.pe)} <span class="mu">· ${esc(w.lotWord(c.cost.lot.toLocaleString('en-IN')))}</span>`
@@ -830,7 +834,7 @@
       + kv(w.tradedValue, c.tradedValue && c.tradedValue.ce !== null
           ? `${esc(w.tradedCe)} ${rs(c.tradedValue.ce)} · ${esc(w.tradedPe)} ${rs(c.tradedValue.pe)}`
           : '<span class="mu">—</span>')
-      + kv(w.biggest, bm ? `${esc(bm.side)} ${dash(bm.strike)} ${sgn(bm.pct)} <span class="mu">(${dash(bm.from)} → ${dash(bm.to)}, ${hm(bm.fromAt)} → ${hm(bm.at)})</span>` : esc(w.noBiggest))
+      + kv(w.biggest, bm ? `${agContract.html({ symbol: c.symbol, expiry: c.expiry, type: bm.side, strike: bm.strike })} ${sgn(bm.pct)} <span class="mu">(${dash(bm.from)} → ${dash(bm.to)}, ${hm(bm.fromAt)} → ${hm(bm.at)})</span>` : esc(w.noBiggest))
       + `</div>`
       + (reads.length ? `<details style="margin-top:8px"><summary>${esc(w.readsTitle(reads.length))}</summary><table class="chain" style="margin-top:6px"><thead><tr>`
           + w.readsCols.map((x) => `<th>${esc(x)}</th>`).join('') + `</tr></thead><tbody>`

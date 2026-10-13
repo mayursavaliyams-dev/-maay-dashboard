@@ -121,8 +121,11 @@
     strike: function (inst, strike, type, opts) {
       opts = opts || {};
       if (!isInst(inst) || !(Number(strike) > 0)) return esc(opts.text != null ? opts.text : strike);
+      /* T173: with no caller text, a CE/PE link names the full contract (opts.expiry when the caller has
+         it; without one agContract says "(expiry unknown)" — it never guesses a date). */
+      var cname = window.agContract && type ? window.agContract.text({ symbol: inst, expiry: opts.expiry, type: type, strike: strike }) : null;
       return a(agLinks.strikeUrl(inst, strike, type, opts.focus),
-        esc(opts.text != null ? opts.text : (strike + (type ? ' ' + upper(type) : ''))),
+        esc(opts.text != null ? opts.text : cname != null ? cname : (strike + (type ? ' ' + upper(type) : ''))),
         opts.title || (upper(inst) + ' ' + strike + (type ? ' ' + upper(type) : '') + ' — full high/low history'),
         'onclick="event.stopPropagation()"' + (opts.newTab ? ' target="_blank" rel="noopener"' : ''));
     },

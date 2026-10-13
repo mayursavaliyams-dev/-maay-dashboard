@@ -84,6 +84,7 @@
   table.pos .r{ text-align:right; }
   table.pos .eng{ color:var(--muted); font-size:0.54rem; letter-spacing:.5px; }
   table.pos .nm{ font-weight:800; color:var(--text-soft); }
+  table.pos td.ctrcell{ white-space:normal; }   /* T173: the full contract name wraps on a phone */
   table.pos .kind{ color:var(--muted); font-size:0.52rem; letter-spacing:.5px; }
   .side{ font-size:0.5rem; font-weight:900; letter-spacing:1px; padding:2px 6px; border-radius:4px; }
   .side.long{ color:var(--green); border:1px solid rgba(0,224,138,.35); }
@@ -214,8 +215,24 @@
   <div class="note" id="disc">PAPER trading — every figure is a simulated paper-ledger total, not real money. Educational, not advice.</div>
 </div>
 
+<script src="/js/contract-name.js?v=20261013"></script>
 <script>
 const API = '';
+/* T173: /api/quant sends each position as a server-built label only ("NIFTY 24850 CE" or
+   "NIFTY 24500PE / 25000CE", server.js /api/quant) plus `extra: "exp YYYY-MM-DD"` when the engine
+   stored an expiry (condors, CONDOR VRP, gamma blast). AI-agent directional rows have none →
+   "(expiry unknown)". A label in any other shape is shown verbatim (escaped). */
+function qEsc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function posLabel(p){
+  const lab = String(p.label == null ? '' : p.label);
+  const em = /(?:^|\s)exp (\d{4}-\d{2}-\d{2})/.exec(String(p.extra || ''));
+  const exp = em ? em[1] : null;
+  let m = /^(\S+) (\d+(?:\.\d+)?) (CE|PE)$/.exec(lab);
+  if (m) return agContract.html([m[1], exp, m[3], m[2]]);
+  m = /^(\S+) (\d+(?:\.\d+)?)PE \/ (\d+(?:\.\d+)?)CE$/.exec(lab);
+  if (m) return agContract.html([m[1], exp, 'PE', m[2]]) + ' / ' + agContract.html([m[1], exp, 'CE', m[3]]);
+  return qEsc(lab);
+}
 let cur = 0;               // current animated pnl
 let target = 0;
 
@@ -274,7 +291,7 @@ function renderPositions(rows, book) {
   body.innerHTML = rows.map(p => `
     <tr>
       <td class="eng">${p.engine}</td>
-      <td><span class="nm">${p.label}</span><br><span class="kind">${p.kind}${p.extra ? ' · ' + p.extra : ''}</span></td>
+      <td class="ctrcell"><span class="nm">${posLabel(p)}</span><br><span class="kind">${p.kind}${p.extra ? ' · ' + p.extra : ''}</span></td>
       <td><span class="side ${p.side === 'LONG' ? 'long' : 'short'}">${p.side}</span></td>
       <td class="r mono">${p.qty ?? '—'}${p.units ? `<br><span class="kind">${p.units} units</span>` : ''}</td>
       <td class="r mono">${px(p.entry)}</td>

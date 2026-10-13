@@ -6,6 +6,7 @@
   <title>Big Multiplier | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+<script src="/js/contract-name.js?v=20261013"></script>
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 30px;max-width:1600px}
@@ -69,10 +70,10 @@
 
   <h2>+2500% events (newest first)</h2>
   <div class="note">Each contract once, at its best entry. "Stock" columns are closing prices: the evening before the entry, and the day of the peak (the peak itself was intraday).</div>
-  <div class="tw"><table class="sortable" id="e26"><thead><tr><th>Bought</th><th>Stock</th><th>Strike</th><th>Side</th><th>+/−</th><th>Paid</th><th>Peak</th><th>Multiple</th><th>Peak day</th><th>Sessions</th><th>Stock before</th><th>Stock peak day</th><th>Move %</th><th>Distance %</th><th>Days left</th><th>Worth at expiry</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table class="sortable" id="e26"><thead><tr><th>Bought</th><th>Stock</th><th>Contract</th><th>Side</th><th>+/−</th><th>Paid</th><th>Peak</th><th>Multiple</th><th>Peak day</th><th>Sessions</th><th>Stock before</th><th>Stock peak day</th><th>Move %</th><th>Distance %</th><th>Days left</th><th>Worth at expiry</th></tr></thead><tbody></tbody></table></div>
 
   <h2>Largest +400% … +2500% events</h2>
-  <div class="tw"><table class="sortable" id="e5"><thead><tr><th>Bought</th><th>Stock</th><th>Strike</th><th>Side</th><th>+/−</th><th>Paid</th><th>Peak</th><th>Multiple</th><th>Peak day</th><th>Sessions</th><th>Stock before</th><th>Stock peak day</th><th>Move %</th><th>Distance %</th><th>Days left</th><th>Worth at expiry</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table class="sortable" id="e5"><thead><tr><th>Bought</th><th>Stock</th><th>Contract</th><th>Side</th><th>+/−</th><th>Paid</th><th>Peak</th><th>Multiple</th><th>Peak day</th><th>Sessions</th><th>Stock before</th><th>Stock peak day</th><th>Move %</th><th>Distance %</th><th>Days left</th><th>Worth at expiry</th></tr></thead><tbody></tbody></table></div>
 </main>
 <script>
   const $ = (id) => document.getElementById(id);
@@ -105,7 +106,7 @@
     const name = $('crossSel').value, min = Number($('minN').value) || 1;
     $('crossT').tBodies[0].innerHTML = Object.entries(R.cross[name] || {}).filter(([, v]) => v.entries >= min).sort((a, b) => b[1].hit5xSure - a[1].hit5xSure).map(([k, v]) => rowOf(k, v, true)).join('') || '<tr><td colspan="11" class="mut">no bucket with that many entries</td></tr>';
   }
-  const evRow = (e) => { const side = e.type === 'CE' ? 'CALL' : 'PUT'; return `<tr><td>${esc(e.day)}</td><td class="l"><b><a href="/chart-any.html?q=${encodeURIComponent(e.sym)}" target="_blank" style="color:inherit">${esc(e.sym)}</a></b></td><td>${n0(e.strike)}</td><td class="${side}">${side}</td><td class="${side === 'CALL' ? 'up' : 'dn'}"><b>${side === 'CALL' ? '+' : '−'}</b></td><td>${p2(e.entry)}</td><td>${p2(e.peak)}</td><td><b>${Number(e.multiple).toFixed(1)}x</b></td><td>${esc(e.peakDay)}</td><td>${e.sessions}</td><td>${p2(e.stockAtEntry)}</td><td>${p2(e.stockAtPeak)}</td><td>${sg(e.stockMovePct)}</td><td>${p2(e.distancePct)}</td><td>${e.daysLeft}</td><td>${p2(e.atExpiry)}</td></tr>`; };
+  const evRow = (e) => { const side = e.type === 'CE' ? 'CALL' : 'PUT'; return `<tr><td>${esc(e.day)}</td><td class="l"><b><a href="/chart-any.html?q=${encodeURIComponent(e.sym)}" target="_blank" style="color:inherit">${esc(e.sym)}</a></b></td><td class="l">${agContract.html({ symbol: e.sym, expiry: e.expiry, type: e.type, strike: e.strike })}</td><td class="${side}">${side}</td><td class="${side === 'CALL' ? 'up' : 'dn'}"><b>${side === 'CALL' ? '+' : '−'}</b></td><td>${p2(e.entry)}</td><td>${p2(e.peak)}</td><td><b>${Number(e.multiple).toFixed(1)}x</b></td><td>${esc(e.peakDay)}</td><td>${e.sessions}</td><td>${p2(e.stockAtEntry)}</td><td>${p2(e.stockAtPeak)}</td><td>${sg(e.stockMovePct)}</td><td>${p2(e.distancePct)}</td><td>${e.daysLeft}</td><td>${p2(e.atExpiry)}</td></tr>`; };
   async function load() {
     let j; try { j = await (await fetch('/api/research/big-multiplier', { cache: 'no-store' })).json(); } catch (e) { $('cards').innerHTML = '<div class="card bad"><span>bot not reachable</span></div>'; return; }
     if (!j.ok) { $('cards').innerHTML = `<div class="card bad"><span>${esc(j.error)}</span></div>`; return; }

@@ -458,12 +458,14 @@ body{background:var(--bg-wash);color:var(--text);
   .hm-split{flex:none;overflow:visible}
   .hm-wrap,.ind-panel{flex:none;min-height:0;overflow:visible}
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body >
 <div class="page">
 
 <!-- TOOLTIP -->
 <div class="tooltip" id="tooltip">
+  <div class="tt-row"><span class="tt-val" id="tt-ctr" style="white-space:normal"></span></div>
   <div class="tt-row"><span class="tt-lbl">Strike</span><span class="tt-val" id="tt-strike"></span></div>
   <div class="tt-row"><span class="tt-lbl">Type</span><span class="tt-val" id="tt-type"></span></div>
   <div class="tt-row"><span class="tt-lbl">LTP</span><span class="tt-val" id="tt-ltp"></span></div>
@@ -1394,6 +1396,8 @@ function renderHeatmap() {
 const tip = document.getElementById('tooltip');
 function showTip(e,el) {
   const d=el.dataset;
+  /* T173: the hovered cell's whole contract; expiry = the chain's own `expiry` (/api/options/chain) */
+  document.getElementById('tt-ctr').innerHTML = agContract.html({ symbol: d.inst, expiry: chainData && chainData.expiry, type: d.type, strike: d.strike }, { copy: false });
   document.getElementById('tt-strike').textContent = fmtN(d.strike);
   document.getElementById('tt-type').textContent   = d.type;
   /* T111: a missing LTP reached here as 0 ("₹0.00") and the PoP as a bare "100.0%" / "%". */
@@ -1674,7 +1678,7 @@ async function loadNotifs() {
   const list = [];
   for (const [inst, p] of Object.entries(d.perInst)) {
     for (const s of (p.list||[])) {
-      const id = `${inst}-${s.strike}${s.type}-${s.kind}-${s.time}`;
+      const id = `${inst}-${s.strike}${s.type}-${s.kind}-${s.time}`; /* contract-ok: dedupe key for cleared notifications, never shown */
       list.push({ id, inst, strike:s.strike, type:s.type, kind:s.kind, dir:s.dir, time:s.time,
         movePct:s.movePct, status:s.status });
     }
@@ -1688,7 +1692,7 @@ function renderNotifs() {
   const visible = NOTIFS.filter(n => !notifCleared.has(n.id)).filter(n => {
     if (!q) return true;
     const bull = n.dir>0 ? 'BULLISH CALL CE' : 'BEARISH PUT PE';
-    return `${n.inst} ${n.strike}${n.type} ${n.kind} ${bull}`.toUpperCase().includes(q);
+    return `${agContract.text({ symbol: n.inst, type: n.type, strike: n.strike })} ${n.kind} ${bull}`.toUpperCase().includes(q);
   }).sort((a,b)=> (b.time||'').localeCompare(a.time||''));
 
   document.getElementById('ndCount').textContent = visible.length;
@@ -1715,7 +1719,7 @@ function renderNotifs() {
     return `<div class="nc">
       <div class="nc-dot" style="background:${dotCol}"></div>
       <div class="nc-body">
-        <div class="nc-ttl">⚡ ${n.inst} ${n.strike}${n.type} ${n.kind} — <span style="color:${tradeCol}">${bull?'BULLISH ▲':'BEARISH ▼'}</span></div>
+        <div class="nc-ttl">⚡ ${agContract.html({ symbol: n.inst, type: n.type, strike: n.strike })} ${n.kind} — <span style="color:${tradeCol}">${bull?'BULLISH ▲':'BEARISH ▼'}</span></div>
         <div class="nc-trade" style="color:${tradeCol}">TRADE: ${bull?'CALL side · buy CE / long bias':'PUT side · buy PE / short bias'}</div>
         <div class="nc-meta">
           <span class="nc-time">${n.time||''}</span>

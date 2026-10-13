@@ -296,6 +296,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:99px;}
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body>
 
@@ -358,7 +359,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
       <div class="legs-scroll">
         <table class="legs-table">
           <caption class="sr-only">Strategy legs. Each row has action, option type, strike, premium, lots and actions.</caption>
-          <thead><tr><th>Action</th><th>Type</th><th>Strike</th><th>Premium</th><th>Lots</th><th><span class="sr-only">Row actions</span></th></tr></thead>
+          <thead><tr><th>Action</th><th>Type</th><th>Contract</th><th>Premium</th><th>Lots</th><th><span class="sr-only">Row actions</span></th></tr></thead>
           <tbody id="legsBody"></tbody>
         </table>
       </div>
@@ -473,6 +474,10 @@ tr.leg-new{animation:legIn .45s ease-out;}
 
   function inst() { return $('instSel').value; }
   function lots() { return Number($('lotsSel').value) || 1; }
+  /* T173: one leg's full Dhan-style contract name. The expiry is the loaded chain's own (chainData.expiry,
+     from the options-chain read) — never invented; before the chain loads it reads "(expiry unknown)". */
+  const legObj  = (strike, type) => ({ symbol: inst(), expiry: chainData && chainData.expiry, type, strike });
+  const legName = (strike, type) => agContract.text(legObj(strike, type));
 
   // DASHBOARD RULE (2026-07-09). This page once declared its own table:
   //     let lotSize = { NIFTY:75, SENSEX:20, BANKNIFTY:35 };
@@ -707,12 +712,12 @@ tr.leg-new{animation:legIn .45s ease-out;}
     if (idx >= 0) {
       const removed = legs.splice(idx,1)[0];
       _lastRemoved = { leg: removed, index: idx };
-      note(`removed ${removed.action} ${fmtN(strike)} ${type}`, true);
+      note(`removed ${removed.action} ${legName(strike, type)}`, true);
     } else {
-      if (!(Number(premium) > 0)) { note(`${fmtN(strike)} ${type}: no premium reported — leg not added`); return; }
+      if (!(Number(premium) > 0)) { note(`${legName(strike, type)}: no premium reported — leg not added`); return; }
       legs.push({ action: _clickMode, type, strike, premium: +Number(premium).toFixed(2), lots: lots() });
       _newLegKey = strike+type;
-      note(`+${lots()} lot ${inst()} ${fmtN(strike)} ${type} (${_clickMode})`);
+      note(`+${lots()} lot ${legName(strike, type)} (${_clickMode})`);
     }
     refreshAll();
   }
@@ -725,13 +730,13 @@ tr.leg-new{animation:legIn .45s ease-out;}
       return;
     }
     body.innerHTML = legs.map((l,i) => {
-      const isNew = _newLegKey === (l.strike+l.type);
+      const isNew = _newLegKey === (l.strike+l.type); /* contract-ok: internal leg key compare */
       return `<tr class="${isNew?'leg-new':''}">
         <td><button class="pill ${l.action==='BUY'?'buy':'sell'}" onclick="toggleAction(${i})"
               aria-label="Leg ${i+1} action ${l.action}. Activate to switch.">${l.action==='BUY'?'▲ BUY':'▼ SELL'}</button></td>
         <td><button class="pill ${l.type==='CE'?'ce':'pe'}" onclick="toggleType(${i})"
               aria-label="Leg ${i+1} type ${l.type}. Activate to switch.">${l.type}</button></td>
-        <td>${fmtN(l.strike)}</td>
+        <td class="leg-name">${agContract.html(legObj(l.strike, l.type))}</td>
         <td>₹${l.premium}</td>
         <td><input class="lots-input" type="number" value="${l.lots}" min="1" max="500"
               aria-label="Lots for leg ${i+1}"
@@ -745,19 +750,19 @@ tr.leg-new{animation:legIn .45s ease-out;}
   }
 
   function toggleAction(i){ legs[i].action = legs[i].action==='BUY'?'SELL':'BUY';
-    note(`${fmtN(legs[i].strike)} ${legs[i].type} → ${legs[i].action}`); refreshAll(); }
+    note(`${legName(legs[i].strike, legs[i].type)} → ${legs[i].action}`); refreshAll(); }
   function toggleType(i){ legs[i].type = legs[i].type==='CE'?'PE':'CE';
-    note(`${fmtN(legs[i].strike)} → ${legs[i].type}`); refreshAll(); }
+    note(`now ${legName(legs[i].strike, legs[i].type)}`); refreshAll(); }
   function setLots(i,v){ legs[i].lots = Math.max(1, Math.round(Number(v)||1));
-    note(`${fmtN(legs[i].strike)} ${legs[i].type} → ${legs[i].lots} lot(s)`); refreshAll(); }
-  function dupLeg(i){ const c = {...legs[i]}; legs.splice(i+1,0,c); _newLegKey = c.strike+c.type;
-    note(`duplicated ${fmtN(c.strike)} ${c.type}`); refreshAll(); }
+    note(`${legName(legs[i].strike, legs[i].type)} → ${legs[i].lots} lot(s)`); refreshAll(); }
+  function dupLeg(i){ const c = {...legs[i]}; legs.splice(i+1,0,c); _newLegKey = c.strike+c.type; /* contract-ok: internal leg key */
+    note(`duplicated ${legName(c.strike, c.type)}`); refreshAll(); }
   function removeLeg(i){ const r = legs.splice(i,1)[0]; _lastRemoved = { leg:r, index:i };
-    note(`removed ${r.action} ${fmtN(r.strike)} ${r.type}`, true); refreshAll(); }
+    note(`removed ${r.action} ${legName(r.strike, r.type)}`, true); refreshAll(); }
   function undoRemove(){ if(!_lastRemoved) return;
     legs.splice(Math.min(_lastRemoved.index, legs.length), 0, _lastRemoved.leg);
-    _newLegKey = _lastRemoved.leg.strike + _lastRemoved.leg.type;
-    note(`restored ${fmtN(_lastRemoved.leg.strike)} ${_lastRemoved.leg.type}`);
+    _newLegKey = _lastRemoved.leg.strike + _lastRemoved.leg.type; /* contract-ok: internal leg key */
+    note(`restored ${legName(_lastRemoved.leg.strike, _lastRemoved.leg.type)}`);
     _lastRemoved = null; refreshAll(); }
 
   function note(msg, undoable){
@@ -781,7 +786,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
     const type   = $('mType').value, action = $('mAction').value;
     legs.push({ action, type, strike, premium: +Number(prem).toFixed(2), lots: lots() });
     _newLegKey = strike+type;
-    note(`+${lots()} lot ${fmtN(strike)} ${type} (${action}, manual)`);
+    note(`+${lots()} lot ${legName(strike, type)} (${action}, manual)`);
     $('mPrem').value = '';
     refreshAll();
   }
@@ -831,7 +836,7 @@ tr.leg-new{animation:legIn .45s ease-out;}
     };
     legs = (presets[name]||[]).filter(l=>l.premium !== null && l.premium > 0);
     // T108: a leg with no premium is dropped — SAY so: an iron condor missing a wing is a naked strangle.
-    const dropped = (presets[name]||[]).filter(l=>!(l.premium > 0)).map(l=>`${l.action} ${fmtN(l.strike)} ${l.type}`);
+    const dropped = (presets[name]||[]).filter(l=>!(l.premium > 0)).map(l=>`${l.action} ${legName(l.strike, l.type)}`);
     note((legs.length ? `${name.replace(/_/g,' ')} loaded — ${legs.length} legs` : `${name} — no legs (no live premiums)`) +
       (dropped.length ? ` · ⚠ skipped (no premium): ${dropped.join(', ')}` : ''));
     refreshAll();
@@ -1158,14 +1163,14 @@ tr.leg-new{animation:legIn .45s ease-out;}
     const results = [];
     try {
       for (const l of legs) {
-        if (l.action !== 'SELL') { results.push(`BUY ${l.type} ${l.strike} logged`); continue; }
+        if (l.action !== 'SELL') { results.push(`BUY ${legName(l.strike, l.type)} logged`); continue; }
         const r = await fetch('/api/pop/sell',{
           method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({inst:inst(),side:`SELL_${l.type}`,strike:l.strike,
             type:l.type,premium:l.premium,lot:l.lots*L,pop:null})
         });
         const d = await r.json().catch(e => { agCatch('strategy.popSell.json', e); return { ok:false, reason:'HTTP '+r.status+' (no JSON)' }; });
-        results.push(d.ok ? `SELL ${l.type} ${l.strike} PAPER ✓` : `SELL ${l.type} ${l.strike} failed: ${d.reason == null ? 'no reason given' : d.reason}`);
+        results.push(d.ok ? `SELL ${legName(l.strike, l.type)} PAPER ✓` : `SELL ${legName(l.strike, l.type)} failed:${d.reason == null ? 'no reason given' : d.reason}`);
       }
       showExecResult('PAPER (simulated) — no live order was placed', results);
     } catch (e) {

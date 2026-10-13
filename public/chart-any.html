@@ -58,6 +58,7 @@
   @media (min-width:2400px){ html{ font-size:22px; } }
 </style>
 <script src="/js/bars-chip.js"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body>
 <div class="wrap" data-fit-phone>
@@ -283,8 +284,9 @@ async function build() {
   wfLoad();
   acLoad();
   const r = d.resolved;
-  const what = d.kind === 'option' ? `${r.strike} ${r.type} · ${r.expiry} · lot ${r.lot}` : d.kind;
-  $('meta').innerHTML = `<b>${SYM}</b> ${what} · ${d.bars} bars · last <b>${d.last}</b> · ${d.marketStatus}`;
+  // T173: an option chart names its contract in full — expiry from the resolved payload (d.resolved.expiry)
+  const what = d.kind === 'option' ? `${agContract.html({ symbol: SYM, expiry: r.expiry, type: r.type, strike: r.strike })} · lot ${r.lot}` : `<b>${SYM}</b> ${d.kind}`;
+  $('meta').innerHTML = `${what} · ${d.bars} bars · last <b>${d.last}</b> · ${d.marketStatus}`;
   /* The equity gap is stated on the page, not only in the module that measured it. */
   $('foot').lastChild.textContent = d.coverage && d.coverage.complete === false
     ? ` ${SYM}: this feed's intraday for a stock stops at ${d.coverage.coversTo} — the last 15 minutes of the session are not in it. A whole-day high, low or close must not be read off this chart.`

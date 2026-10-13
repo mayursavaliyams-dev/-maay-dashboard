@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Strike History</title>
   <script src="/vendor/highstock.js"></script>
+  <script src="/js/contract-name.js?v=20261013"></script>
   <script src="/js/bars-chip.js"></script>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
@@ -195,6 +196,17 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
     let STRIKE = parseInt(params.get('strike') || '0', 10);
     const TYPE = (params.get('type') || '').toUpperCase();
     const FOCUS = (params.get('focus') || '').toLowerCase();
+    /* T173: the chain's own expiry (/api/options/chain → expiry), so every title names the whole
+       contract ("NIFTY 28 OCT 2026 CE 24850.00"). /api/option-strike-history sends no expiry;
+       until the chain answers, the name honestly says "(expiry unknown)". */
+    let CHAIN_EXP = params.get('expiry') || null;
+    const ctrObj = (type, strike) => ({ symbol: INST, expiry: CHAIN_EXP, type, strike: strike != null ? strike : STRIKE });
+    const ctrHtml = (type, copy) => `<span class="sh-ctr" data-t="${type}">${agContract.html(ctrObj(type), copy ? {} : { copy: false })}</span>`;
+    function refreshCtrNames() {
+      document.querySelectorAll('.sh-ctr[data-t]').forEach(el => {
+        el.innerHTML = agContract.html(ctrObj(el.dataset.t), el.closest('.timeline-title.live') ? {} : { copy: false });
+      });
+    }
     const KOLKATA_TIME = new Intl.DateTimeFormat('en-IN', {
       timeZone: 'Asia/Kolkata',
       hour: '2-digit',
@@ -278,6 +290,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         const r = await fetch(`/api/options/chain?instrument=${encodeURIComponent(INST)}`, { cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const cd = await r.json();
+        if (cd.expiry && cd.expiry !== CHAIN_EXP) { CHAIN_EXP = cd.expiry; refreshCtrNames(); }
         const row = (cd.strikes || []).find(s => Number(s.strike) === Number(STRIKE));
         IV_SRC.CE = row && row.ce ? (row.ce.ivSource || null) : null;
         IV_SRC.PE = row && row.pe ? (row.pe.ivSource || null) : null;
@@ -569,15 +582,15 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         </div>
         <div class="timeline">
           <div class="timeline-block">
-            <div class="timeline-title live">Live Price Update Timeline - ${STRIKE || ''} ${type}</div>
+            <div class="timeline-title live">Live Price Update Timeline — ${ctrHtml(type, true)}</div>
             ${renderTickTimeline(leg.tickHistory, STRIKE, type)}
           </div>
           <div class="timeline-block">
-            <div class="timeline-title low">Low Record Timeline — ${STRIKE || ''} ${type}</div>
+            <div class="timeline-title low">Low Record Timeline — ${ctrHtml(type)}</div>
             ${renderTimeline(leg.lowHistory, STRIKE, type, 'low')}
           </div>
           <div class="timeline-block">
-            <div class="timeline-title high">High Record Timeline — ${STRIKE || ''} ${type}</div>
+            <div class="timeline-title high">High Record Timeline — ${ctrHtml(type)}</div>
             ${renderTimeline(leg.highHistory, STRIKE, type, 'high')}
           </div>
         </div>`;
@@ -601,7 +614,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
 
         // Tick timeline — rebuild this one block (list + its show-all button)
         const tb = card.querySelector('.timeline-block:first-child');
-        if (tb) tb.innerHTML = `<div class="timeline-title live">Live Price Update Timeline - ${STRIKE || ''} ${type}</div>${renderTickTimeline(leg.tickHistory, STRIKE, type)}`;
+        if (tb) tb.innerHTML = `<div class="timeline-title live">Live Price Update Timeline — ${ctrHtml(type, true)}</div>${renderTickTimeline(leg.tickHistory, STRIKE, type)}`;
 
         // Session High/Low @ time
         const stats = card.querySelectorAll('.stat');
@@ -626,7 +639,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
       if (!STRIKE) {
         try {
           const chainRes = await fetch(`/api/options/chain?instrument=${INST}`, { cache: 'no-store' });
-          if (chainRes.ok) { const cd = await chainRes.json(); STRIKE = cd.atmStrike || 0; }
+          if (chainRes.ok) { const cd = await chainRes.json(); STRIKE = cd.atmStrike || 0; if (cd.expiry) CHAIN_EXP = cd.expiry; }
         } catch (e) { shCatch('strike-history.atm', e, 'errorBox says no strike'); }
       }
       document.getElementById('heroTitle').textContent = `${INST} ${STRIKE || '—'} Strike`;
@@ -712,7 +725,7 @@ const historyColor = token => getComputedStyle(document.documentElement).getProp
         tooltip: { backgroundColor: historyColor('--panel'), borderColor: historyColor('--line'), style: { color: historyColor('--text'), fontSize: '11px' }, shared: true },
         legend: { enabled: true, itemStyle: { color: historyColor('--muted'), fontSize: '10px' }, itemHoverStyle: { color: historyColor('--text') } },
         series: [
-          { type: 'candlestick', id: 'prem', name: `${d.strike} ${SC_TYPE}`, data: d.candles,
+          { type: 'candlestick', id: 'prem', name: agContract.text(ctrObj(SC_TYPE, d.strike)), data: d.candles,
             color: historyColor('--loss'), lineColor: historyColor('--loss'), upColor: historyColor('--gain'), upLineColor: historyColor('--gain'),
             dataGrouping: { enabled: false }, showInLegend: false },
           { type: 'line', name: 'EMA 9', data: d.ema9, color: historyColor('--warn'), lineWidth: 1.4, marker: { enabled: false }, dataGrouping: { enabled: false } },

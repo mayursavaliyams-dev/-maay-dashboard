@@ -134,7 +134,12 @@
     const visible = expanded ? all : all.slice(0, 6);
     $('positionsBody').innerHTML = visible.length ? visible.map(row => {
       const legs = Array.isArray(row.legs) ? row.legs : [], l = legs[0] || {};
-      const label = row.inst + (legs.length === 1 ? ' ' + (l.strike == null ? '' : format(l.strike, 0) + ' ') + (l.type || '') : ' · ' + String(row.structure || '').replace(/_/g, ' '));
+      /* T173: each leg by its full contract name. /api/dashboard positions carry no expiry date today
+         (l.expiry / row.expiry absent) → the name reads "(expiry unknown)", never a guessed date. */
+      const cn = x => agContract.text({ symbol: row.inst, expiry: x.expiry || row.expiry, type: x.type, strike: x.strike });
+      const label = window.agContract && legs.length
+        ? (legs.length === 1 ? cn(l) : String(row.structure || '').replace(/_/g, ' ') + ' · ' + legs.map(cn).join(' / '))
+        : row.inst + (legs.length === 1 ? ' ' + (l.strike == null ? '' : format(l.strike, 0) + ' ') + (l.type || '') : ' · ' + String(row.structure || '').replace(/_/g, ' '));
       const link = window.agLinks && l.strike && legs.length === 1 ? agLinks.strike(row.inst, l.strike, l.type, { text: label }) : esc(label);
       const mark = row.mtmUnit === 'rupees' ? money(row.mtm) + '<span class="contract-detail">MTM · rupees</span>' : format(row.mtm);
       return '<tr><td><span class="contract-label">' + link + '</span><span class="contract-detail">' + esc(row.engine) + (row.entryAt ? ' · ' + esc(/^\d{4}-\d{2}-\d{2}T/.test(String(row.entryAt)) ? dateTime(row.entryAt) : row.entryAt) : '') + '</span></td><td>' + format(row.qty, 0) + '<span class="contract-detail">' + (numeric(row.lot) === null ? 'Lot size unknown' : format(row.lot, 0) + ' per lot') + '</span></td><td>' + format(row.entryPx) + '</td><td>' + mark + '</td><td class="' + signClass(row.pnl) + '">' + money(row.pnl) + (row.pnl == null ? '<span class="contract-detail">Unpriced</span>' : '') + '</td></tr>';

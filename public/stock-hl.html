@@ -65,6 +65,7 @@ tbody tr:hover td{background:var(--panel2);}
 tbody tr{cursor:pointer;}
 td[data-at]:hover{text-decoration:underline dotted;}
 .ce{color:var(--gain);} .pe{color:var(--loss);}
+td.cn{white-space:normal;min-width:0;} /* T173: a full contract name wraps on a phone, never cut */
 .buy{color:var(--gain);} .sell{color:var(--loss);}
 .t{color:var(--muted);font-size:var(--fs-xs);margin-left:4px;}
 .gain{font-weight:800;color:var(--gain);}
@@ -113,6 +114,7 @@ td[data-at]:hover{text-decoration:underline dotted;}
    controls were 584 px tall at 390 px, leaving the table no room; badges and controls become one sideways-scrolling row each. */
   @media (max-width:600px){ .topbar,.ctl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .topbar > *,.ctl > *{flex:none} .fld{white-space:nowrap} }
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 <script src="/js/bars-chip.js"></script>
 </head>
 <body data-workspace="options">
@@ -285,7 +287,9 @@ const chartUrl = (sym, type, expiry, strike, atMs) => '/chart-any.html?q=' + enc
 /* the shared EVENT badge (/js/ui-kit.js) — same word, same tooltip */
 const flag = (f) => f ? UIKit.badge('event', f, (f === 'EXPIRY' ? 'Expiry day' : 'The session before expiry') + ': stock-option spreads are 8-22% (docs/196), so these prices are not fillable.') : DASH;
 const offTxt = (o) => !has(o) ? DASH : o === 0 ? '<b>ATM</b>' : (o > 0 ? '+' : '−') + Math.abs(o);
-const ctr = (r) => `<span class="${r.type === 'CE' ? 'ce' : 'pe'}">${esc(r.sym)} ${fmtN(r.strike)} ${r.type}</span>`;
+/* T173: the full Dhan-style contract name ("AMBUJACEM 27 OCT 2026 CE 280.00") — expiry from the row's own `expiry` */
+const ctr = (r) => agContract.html({ symbol: r.sym, expiry: r.expiry, type: r.type, strike: r.strike });
+const ctrT = (r) => agContract.text({ symbol: r.sym, expiry: r.expiry, type: r.type, strike: r.strike });
 
 function render(force) {
   if (!DATA) return;
@@ -302,13 +306,13 @@ function render(force) {
     html = sorted(rows).map((r, i) => {
       const b = r.best, c = b && b.cap, sp = r.spot;
       const at = c ? `data-sym="${esc(r.sym)}" data-type="${b.type}" data-exp="${esc(b.expiry || '')}" data-strike="${b.strike}"` : '';
-      return `<tr ${at} data-at="${c ? c.buyAt : ''}" title="${c ? 'Open the chart of ' + esc(r.sym + ' ' + b.strike + ' ' + b.type) + ' at the buy-low minute' : ''}">
+      return `<tr ${at} data-at="${c ? c.buyAt : ''}" title="${c ? 'Open the chart of ' + esc(ctrT({ sym: r.sym, expiry: b.expiry, strike: b.strike, type: b.type })) + ' at the buy-low minute' : ''}">
         <td class="rank">${i + 1}</td>
         <td>${window.agLinks ? agLinks.stock(r.sym) : esc(r.sym)}</td>
         <td>${px(sp.ltp)}${has(sp.chgPct) ? `<span class="t ${sp.chgPct >= 0 ? 'buy' : 'sell'}">${sp.chgPct >= 0 ? '+' : ''}${sp.chgPct}%</span>` : ''}</td>
         <td>${px(sp.low)}${tm(sp.lowHm)}</td>
         <td>${px(sp.high)}${tm(sp.highHm)}</td>
-        <td>${b ? `${ctr({ sym: r.sym, strike: b.strike, type: b.type })}<span class="off">${has(b.off) ? (b.off === 0 ? 'ATM' : (b.off > 0 ? '+' : '−') + Math.abs(b.off)) : ''}</span>` : DASH}</td>
+        <td class="cn">${b ? `${ctr({ sym: r.sym, expiry: b.expiry, strike: b.strike, type: b.type })}<span class="off">${has(b.off) ? (b.off === 0 ? 'ATM' : (b.off > 0 ? '+' : '−') + Math.abs(b.off)) : ''}</span>` : DASH}</td>
         <td data-at="${c ? c.buyAt : ''}">${c ? `<span class="buy">${px(c.buy)}</span>${tm(c.buyHm)}` : DASH}</td>
         <td data-at="${c ? c.sellAt : ''}">${c ? `<span class="sell">${px(c.sell)}</span>${tm(c.sellHm)}` : DASH}</td>
         <td class="${c && c.x >= 2 ? 'gain' : ''}">${c ? xx(c.x) : DASH}</td>
@@ -323,9 +327,9 @@ function render(force) {
     html = sorted(rows).map((r, i) => {
       const sp = SPOT[r.sym] || {};
       return `<tr data-sym="${esc(r.sym)}" data-type="${r.type}" data-exp="${esc(r.expiry || '')}" data-strike="${r.strike}" data-at="${r.lowAt || ''}"
-          title="Open the chart of ${esc(r.sym + ' ' + r.strike + ' ' + r.type)} at the day-low minute">
+          title="Open the chart of ${esc(ctrT(r))} at the day-low minute">
         <td class="rank">${i + 1}</td>
-        <td>${ctr(r)}</td>
+        <td class="cn">${ctr(r)}</td>
         <td>${offTxt(r.off)}</td>
         <td data-at="${r.lowAt || ''}">${r.low !== null ? `<span class="buy">${px(r.low)}</span>${tm(r.lowHm)}` : '<span class="mut" title="No snapshot with rising volume today.">no trade</span>'}</td>
         <td data-at="${r.highAt || ''}">${r.high !== null ? `<span class="sell">${px(r.high)}</span>${tm(r.highHm)}` : DASH}</td>

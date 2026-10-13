@@ -225,6 +225,7 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .af-c2{ display:flex; align-items:baseline; gap:6px; margin-bottom:6px; }
 .af-ins{ font-size:0.55rem; font-weight:800; color:var(--red); letter-spacing:.4px; }
 .af-st{ font-size:1rem; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums; }
+.af-st.af-ctr{ font-size:.72rem; min-width:0; white-space:normal; } /* T173: the full contract name wraps inside the card, never cut */
 .af-bar{ height:4px; border-radius:3px; background:color-mix(in srgb,var(--blue) 8%,var(--panel)); overflow:hidden; margin-bottom:6px; }
 .af-bar > i{ display:block; height:100%; border-radius:3px; }
 .af-bar.call > i{ background:linear-gradient(90deg,color-mix(in srgb,var(--green) 8%,var(--panel)),#34e3a4); }
@@ -346,6 +347,7 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
   .focus-btn,.jump-atm{min-height:32px;}
 }
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body >
 <style id="dense">/* ultra-dense terminal */
@@ -365,6 +367,7 @@ th,td{ padding:1px 2px !important; font-size:9.5px !important; line-height:1 !im
 </style>
 <!-- TOOLTIP -->
 <div class="tooltip" id="tooltip">
+  <div class="tt-row"><span class="tt-val" id="tt-ctr" style="white-space:normal"></span></div>
   <div class="tt-row"><span class="tt-lbl">Strike</span><span class="tt-val" id="tt-strike"></span></div>
   <div class="tt-row"><span class="tt-lbl">Type</span><span class="tt-val" id="tt-type"></span></div>
   <div class="tt-row"><span class="tt-lbl">LTP</span><span class="tt-val" id="tt-ltp"></span></div>
@@ -954,7 +957,8 @@ function renderHeatmap(inst) {
     if (prev[kC] != null && ceLtpN != null && prev[kC] !== ceLtpN) ceCls += ' chg';
     if (prev[kP] != null && peLtpN != null && prev[kP] !== peLtpN) peCls += ' chg';
     const tabC = (keep ? keep === kC : isATM) ? 0 : -1, tabP = keep === kP ? 0 : -1;
-    const lbl = (side, ltpN, p, d, oiN) => `${inst} ${s.strike} ${side}${isATM ? ' (ATM)' : ''}: LTP ${ltpN > 0 ? '₹' + fmtP(ltpN, 2) : 'no quote'}, PoP risk-neutral ${popTxt(p) === '—' ? 'unknown' : popTxt(p)}, delta ${d === null ? 'unknown' : fmtP(Math.abs(d), 2)}, OI ${oiN === null ? 'unknown' : fmtOI(oiN)}. Enter opens it in the strategy builder.`;
+    /* T173: the spoken name is the full contract (expiry = the snapshot's own `expiry`); the old short form is only the no-formatter fallback */
+    const lbl = (side, ltpN, p, d, oiN) => `${window.agContract ? agContract.text({ symbol: inst, expiry: chain.expiry, type: side, strike: s.strike }) : inst + ' ' + s.strike + ' ' + side}${isATM ? ' (ATM)' : ''}: LTP ${ltpN > 0 ? '₹' + fmtP(ltpN, 2) : 'no quote'}, PoP risk-neutral ${popTxt(p) === '—' ? 'unknown' : popTxt(p)}, delta ${d === null ? 'unknown' : fmtP(Math.abs(d), 2)}, OI ${oiN === null ? 'unknown' : fmtOI(oiN)}. Enter opens it in the strategy builder.`; /* contract-ok: short form is only the fallback when contract-name.js is absent */
 
     html += `<div class="hm-row${isATM ? ' atm-row' : ''}" style="grid-template-columns:${cols}">
       <div class="${ceCls}" ${ceD} role="button" tabindex="${tabC}" aria-label="${escH(lbl('CE', ceLtpN, cePop, ceDl, ceOIn))}" onmouseenter="showTip(event,this)" onmouseleave="hideTip()" onfocus="showTipAt(this)" onblur="hideTip()" onclick="addToStrategy(this)">${ceCnt}</div>
@@ -1042,6 +1046,9 @@ function setFocus(which, noSave) {
 const tip = document.getElementById('tooltip');
 function showTip(e,el) {
   const d=el.dataset;
+  /* T173: the hovered cell's whole contract; expiry = that instrument's snapshot `expiry` */
+  const ttc = document.getElementById('tt-ctr');
+  if (ttc && window.agContract) { const ch = store[d.inst] && store[d.inst].chain; ttc.innerHTML = agContract.html({ symbol: d.inst, expiry: ch && ch.expiry, type: d.type, strike: d.strike }, { copy: false }); }
   document.getElementById('tt-strike').textContent = fmtN(d.strike);
   document.getElementById('tt-type').textContent   = d.type;
   const has = v => v !== undefined && v !== '';
@@ -1093,7 +1100,10 @@ function showAmiDetail(i){
   const fmtT  = iso => { if(!iso) return ''; const d=new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour12:false}) : ''; };
   const rows = [
     _amiRow('Instrument', s.instrument||'--', 'big'),
-    _amiRow('Strike', `${s.strike||'--'} ${s.signal==='CALL'?'CE':s.signal==='PUT'?'PE':''}`.trim(), 'big'),
+    /* T173: a CALL/PUT signal with a strike is one contract — its full name (the AFL push carries no expiry unless it sends `expiry`) */
+    (window.agContract && s.strike > 0 && (s.signal === 'CALL' || s.signal === 'PUT'))
+      ? `<div class="k">Contract</div><div class="v big">${agContract.html({ symbol: s.instrument, expiry: s.expiry, type: s.signal === 'CALL' ? 'CE' : 'PE', strike: s.strike })}</div>`
+      : _amiRow('Strike', `${s.strike||'--'} ${s.signal==='CALL'?'CE':s.signal==='PUT'?'PE':''}`.trim(), 'big'),
     _amiRow('Confidence', s.conf?`${s.conf}%`:''),
     _amiRow('Premium', money(s.premium)),
     _amiRow('Spot / Px', money(s.price)),
@@ -1146,7 +1156,9 @@ async function loadAmiFeed() {
       // Every pushed field is external text: escaped before it reaches innerHTML (T112).
       return `<div class="af-card ${c} ${life==='EXPIRED'?'expired':''}" onclick="showAmiDetail(${i})" onkeydown="if(event.key==='Enter')showAmiDetail(${i})" tabindex="0" role="button" title="click for full details">${xp}
         <div class="af-c1"><span class="af-dir ${c}">${dir}</span><span class="af-tm">${escH(s.time||'—')}</span></div>
-        <div class="af-c2"><span class="af-ins">${escH(s.instrument||'—')}</span><span class="af-st">${escH(s.strike||'—')}</span></div>
+        <div class="af-c2">${window.agContract && s.strike > 0 && (s.signal === 'CALL' || s.signal === 'PUT')
+          ? `<span class="af-st af-ctr">${agContract.html({ symbol: s.instrument, expiry: s.expiry, type: s.signal === 'CALL' ? 'CE' : 'PE', strike: s.strike })}</span>`
+          : `<span class="af-ins">${escH(s.instrument||'—')}</span><span class="af-st">${escH(s.strike||'—')}</span>`}</div>
         <div class="af-bar ${c}"><i style="width:${conf}%"></i></div>
         <div class="af-meta"><span class="af-kv">${s.premium>0?'Prem':'Px'} <b>${money(prem)}</b> · Tgt <b>${tgt(s.target)}</b></span><span class="af-cf" title="Confidence as pushed by the AFL">${conf?conf+'%':'—'}</span></div>
         <div class="af-meta" style="margin-top:4px;"><span class="af-stat ${statCls}">${escH(s.execution?.status||'LOGGED')}</span><span class="af-kv" style="font-size:0.52rem;color:var(--muted)">${escH(s.strategy||'ami')}</span></div>
@@ -1203,7 +1215,7 @@ async function loadHlAlerts() {
       return `<div class="hl-chip ${k}">
         <span class="hl-k ${k}">${arrow}</span>
         <span class="hl-ins">${escH(a.inst)}</span>
-        <span class="hl-st">${escH(a.strike ?? '—')}${escH(a.type||'')}</span>
+        <span class="hl-st">${window.agContract && a.strike != null ? agContract.html({ symbol: a.inst, expiry: a.expiry, type: a.type, strike: a.strike }) : escH(a.strike ?? '—') + escH(a.type || '')}</span>
         <span class="hl-px">${a.price!=null&&a.price!==''?'₹'+escH(a.price):'—'}</span>
         ${mv?`<span class="hl-mv ${mvc}">${mv>0?'+':''}${mv}%</span>`:''}
         <span class="hl-tm">${escH(a.time||'')}</span>

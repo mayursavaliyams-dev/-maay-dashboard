@@ -6,6 +6,7 @@
   <title>Blast Watch | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+<script src="/js/contract-name.js?v=20261013"></script>
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{padding:14px 16px 30px;max-width:1600px}
@@ -76,12 +77,19 @@
       ['Alerts today', n0(j.alerts.length), s.lastError ? esc(s.lastError) : 'listed below', s.lastError ? 'bad' : ''],
     ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
     $('rule').textContent = j.rule;
-    $('bt').tBodies[0].innerHTML = j.blasts.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td class="${x.side}">${x.side}</td><td class="${x.sign === '+' ? 'up' : 'dn'}"><b>${esc(x.sign)}</b></td><td><span class="sc ${x.score >= 7 ? 's-hi' : x.score <= 4 ? 's-lo' : 's-mid'}">${x.score}</span></td><td>${n2(x.ltp)}</td><td>+${x.jumpPct}</td><td>${x.fromOpen == null ? '—' : x.fromOpen + 'x'}</td><td>${x.volX == null ? '—' : x.volX + '×'}</td><td class="${x.stockMovePct > 0 ? 'up' : x.stockMovePct < 0 ? 'dn' : ''}">${x.stockMovePct == null ? '—' : x.stockMovePct}</td><td>${x.oiUp == null ? '—' : x.oiUp ? 'yes' : 'no'}</td><td>${x.spreadPct == null ? '—' : x.spreadPct}</td><td class="why">${esc(x.why)}</td></tr>`).join('') || `<tr><td colspan="12" class="mut">${s.market ? 'no contract has doubled in the last 15 minutes' : 'market closed — the watch runs 09:15–15:30 on trading days'}</td></tr>`;
-    $('al').tBodies[0].innerHTML = j.alerts.map((a) => `<tr><td>${tm(a.at)}</td><td><b>${esc(a.name)}</b></td><td>${esc(a.kind)}</td><td class="${a.side}">${a.side}</td><td class="${a.sign === '+' ? 'up' : 'dn'}"><b>${esc(a.sign)}</b></td><td>${a.score == null ? '—' : a.score + '/10'}</td><td class="why">${esc(a.text)}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">none yet today</td></tr>';
+    /* T173: contracts named like Dhan's chart search (/js/contract-name.js). Blasts carry sym/strike/type/expiry; an
+       alert carries only its short name ("TCS 3100 PE"), so its expiry is taken from the blast of the same name
+       when one is listed, else it shows "(expiry unknown)" — never the page's current expiry (it rolls on expiry day). */
+    const blastBy = new Map(j.blasts.map((x) => [x.name, x]));
+    const alertCtr = (a) => { const b = blastBy.get(a.name), p = String(a.name || '').trim().split(/\s+/);
+      return b ? agContract.html({ symbol: b.sym, expiry: b.expiry, type: b.type, strike: b.strike }) : p.length >= 3 ? agContract.html({ symbol: p.slice(0, -2).join(' '), strike: p[p.length - 2], type: p[p.length - 1] }) : esc(a.name); };
+    const keyCtr = (k) => { const p = String(k || '').split('|'); return agContract.html({ symbol: p[0], type: p[1], strike: p[2], expiry: p[3] }); };
+    $('bt').tBodies[0].innerHTML = j.blasts.map((x) => `<tr><td class="l">${agContract.html({ symbol: x.sym, expiry: x.expiry, type: x.type, strike: x.strike })}</td><td class="${x.side}">${x.side}</td><td class="${x.sign === '+' ? 'up' : 'dn'}"><b>${esc(x.sign)}</b></td><td><span class="sc ${x.score >= 7 ? 's-hi' : x.score <= 4 ? 's-lo' : 's-mid'}">${x.score}</span></td><td>${n2(x.ltp)}</td><td>+${x.jumpPct}</td><td>${x.fromOpen == null ? '—' : x.fromOpen + 'x'}</td><td>${x.volX == null ? '—' : x.volX + '×'}</td><td class="${x.stockMovePct > 0 ? 'up' : x.stockMovePct < 0 ? 'dn' : ''}">${x.stockMovePct == null ? '—' : x.stockMovePct}</td><td>${x.oiUp == null ? '—' : x.oiUp ? 'yes' : 'no'}</td><td>${x.spreadPct == null ? '—' : x.spreadPct}</td><td class="why">${esc(x.why)}</td></tr>`).join('') || `<tr><td colspan="12" class="mut">${s.market ? 'no contract has doubled in the last 15 minutes' : 'market closed — the watch runs 09:15–15:30 on trading days'}</td></tr>`;
+    $('al').tBodies[0].innerHTML = j.alerts.map((a) => `<tr><td>${tm(a.at)}</td><td>${alertCtr(a)}</td><td>${esc(a.kind)}</td><td class="${a.side}">${a.side}</td><td class="${a.sign === '+' ? 'up' : 'dn'}"><b>${esc(a.sign)}</b></td><td>${a.score == null ? '—' : a.score + '/10'}</td><td class="why">${esc(a.text)}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">none yet today</td></tr>';
     const H = j.hours, slots = Object.entries(H.slots), mx = Math.max(1, ...slots.map(([, v]) => v.x3));
     $('hn').textContent = H.days.length ? `${H.days.length} recorded day(s). Each contract once: the 30-minute slot in which it first reached 3x / 5x of its first price that day.` : 'No day recorded yet — the first day is saved after 15:35 on the next trading day. One or two expiry weeks will show the hour.';
     $('hr').tBodies[0].innerHTML = slots.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v.x3}<span class="bar" style="width:${Math.round(110 * v.x3 / mx)}px"></span></td><td>${v.x5}</td><td>${v.peaks}</td></tr>`).join('');
-    $('dy').tBodies[0].innerHTML = H.days.map((d) => `<tr><td>${esc(d.day)}</td><td>${n0(d.contracts)}</td><td>${n0(d.reached2x)}</td><td>${n0(d.reached3x)}</td><td>${n0(d.reached5x)}</td><td class="why">${d.top.map((e) => `${esc(e.key.split('|').slice(0, 3).join(' '))} ${n2(e.first)}→${n2(e.peak)} (${e.multiple}x, ${esc(e.peakAt)})`).join(' · ')}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">none yet</td></tr>';
+    $('dy').tBodies[0].innerHTML = H.days.map((d) => `<tr><td>${esc(d.day)}</td><td>${n0(d.contracts)}</td><td>${n0(d.reached2x)}</td><td>${n0(d.reached3x)}</td><td>${n0(d.reached5x)}</td><td class="why">${d.top.map((e) => `${keyCtr(e.key)} ${n2(e.first)}→${n2(e.peak)} (${e.multiple}x, ${esc(e.peakAt)})`).join(' · ')}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">none yet</td></tr>';
     setTimeout(load, s.market ? 30000 : 120000);
   }
   load();

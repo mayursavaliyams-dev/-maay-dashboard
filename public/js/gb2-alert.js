@@ -54,7 +54,9 @@
         if (parts[0] === k && Date.now() - Number(parts[1] || 0) < REPEAT_MS) return;
         set('gb2.last.' + n, k + '@' + Date.now());
         beep();
-        var body = 'BUY ' + b.strike + ' ' + b.side + ' @ ' + b.ask + ' · score ' + b.score + '/10 · ' + (b.why || []).slice(0, 3).join(' · ');
+        /* T173: the pick named as Dhan names it — expiry is the instrument's v.expiry (gamma-blast-v2 feed.expiry) */
+        var cn = window.agContract ? agContract.text({ sym: n, expiry: v.expiry, side: b.side, strike: b.strike }) : n + ' ' + b.strike + ' ' + b.side; /* contract-ok: old fallback only when contract-name.js is not on the page */
+        var body = 'BUY ' + cn + ' @ ' + b.ask + ' · score ' + b.score + '/10 · ' + (b.why || []).slice(0, 3).join(' · ');
         try { if ('Notification' in window && Notification.permission === 'granted') new Notification('⚡ ' + n + ' ' + v.bias, { body: body, tag: 'gb2-' + n }); } catch (e) { agCatch('gb2-alert.desktop', e); }
         var t0 = document.title; document.title = '⚡ ' + n + ' ' + b.score + '/10'; setTimeout(function () { document.title = t0; }, 15000);
         window.dispatchEvent(new CustomEvent('gb2-alert', { detail: { inst: n, pick: b, bias: v.bias } }));

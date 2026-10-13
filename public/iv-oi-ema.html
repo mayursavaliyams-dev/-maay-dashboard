@@ -6,6 +6,7 @@
   <title>IV · OI · EMA | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/contract-name.js?v=20261013"></script>
   <style>
     /* page-only: column groups of the 38-column main table */
     .ag-tw td.sym{text-align:left;font-weight:800}
@@ -138,7 +139,7 @@
       <label><input type="checkbox" id="mVwap"> VWAP ±2SD</label>
       <label><input type="checkbox" id="mWalls" checked> OI walls</label>
       <label><input type="checkbox" id="mWrite" checked> Writing lines</label>
-      <select id="mLeg" title="Premium pane"><option value="CE">ATM CE premium</option><option value="PE">ATM PE premium</option></select>
+      <select id="mLeg" title="Premium pane"><option value="CE">ATM CE premium</option><option value="PE">ATM PE premium</option></select> <!-- contract-ok: select label for the premium pane leg, not a contract -->
       <a class="mut" id="mAny" href="#" target="_blank" rel="noopener" title="Open the same candle on the general chart page">chart-any ↗</a>
       <span class="mut" id="mMeta"></span>
       <button class="ag-btn x" id="mClose" title="Close (Esc)">✕ Close</button>

@@ -178,6 +178,7 @@ details p b{color:var(--text);}
 @media (min-width:1900px){ html{font-size:17px;} .wrap,.layout{max-width:2400px;} }
 @media (min-width:2560px){ html{font-size:18px;} .wrap,.layout{max-width:2800px;} }
 </style>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body  data-workspace="options">
 
@@ -214,7 +215,7 @@ details p b{color:var(--text);}
     <div class="scroll-x" style="margin-bottom:var(--s3)">
       <table>
         <caption class="sr-only">Legs in the current position</caption>
-        <thead><tr><th>Side</th><th>Type</th><th>Strike</th><th title="Option price per unit (one share of the index), not per lot">Premium ₹/unit</th><th title="Lots; quantity = lots × the registry lot">Lots</th><th>IV used</th><th title="Position delta of this leg = chain per-unit delta × side (sell = −1) × lots × lot. ₹ per +1 index point. Chain model, not the engine; shown so the sign of a short leg is visible.">Δ pos ₹/pt</th><th><span class="sr-only">Remove</span></th></tr></thead>
+        <thead><tr><th>Side</th><th colspan="2">Contract</th><th title="Option price per unit (one share of the index), not per lot">Premium ₹/unit</th><th title="Lots; quantity = lots × the registry lot">Lots</th><th>IV used</th><th title="Position delta of this leg = chain per-unit delta × side (sell = −1) × lots × lot. ₹ per +1 index point. Chain model, not the engine; shown so the sign of a short leg is visible.">Δ pos ₹/pt</th><th><span class="sr-only">Remove</span></th></tr></thead>
         <tbody id="legsBody"></tbody>
       </table>
     </div>
@@ -424,9 +425,15 @@ function addLeg(strike, type, premium, iv, ivSource, side){
   else legs.push({ side: side||'SELL', type, strike,
                    premium: premOk(premium) ? +Number(premium).toFixed(2) : null,
                    lots:1, iv: (iv==null||!isFinite(iv)||Number(iv)<=0)?null:Number(iv),
-                   ivSource: ivSource||null });
+                   ivSource: ivSource||null,
+                   expiry: (chain && chain.expiry) || null });   // T173: the chain this leg was picked from
   renderChain(); recompute();
 }
+/* T173: a leg's full Dhan-style contract name. A chain-picked leg carries the chain's expiry
+   (/api/options/chain .expiry); a paper-book leg carries none (the book stores no expiry), so it
+   honestly reads "(expiry unknown)" — the current chain's expiry is NOT pasted onto an old position. */
+const legObj  = l => ({ symbol: inst(), expiry: l.expiry, type: l.type, strike: l.strike });
+const legName = l => window.agContract ? agContract.text(legObj(l)) : l.type + ' ' + l.strike;
 /* T110: the chain button carries only strike + type; the values are read from the
    chain itself, so no server string (ivSource) is ever pasted into an onclick. */
 function addFromChain(strike, type){
@@ -463,6 +470,7 @@ async function loadBook(){
                type: String(p.type).toUpperCase(), strike,
                premium: premOk(p.premium) ? Number(p.premium) : null,   // T110: a missing premium used to become 0
                lots, qtyOff, lotSource: p.lotSource || null,
+               expiry: p.expiry || null,   // T173: the book has no expiry today → "(expiry unknown)"
                iv: side && isFinite(side.iv) && Number(side.iv) > 0 ? Number(side.iv) : null,
                ivSource: side ? side.ivSource : null };
     });
@@ -491,8 +499,7 @@ function renderLegs(){
   body.innerHTML = legs.map((l,i)=>`<tr>
     <td><button class="pill ${l.side==='BUY'?'buy':'sell'}" onclick="flipSide(${i})"
         aria-label="Leg ${i+1} side ${l.side}, activate to flip">${l.side==='BUY'?'▲ BUY':'▼ SELL'}</button></td>
-    <td class="n">${esc(l.type)}</td>
-    <td class="n">${fmtN(l.strike)}</td>
+    <td class="leg-name" colspan="2">${window.agContract ? agContract.html(legObj(l)) : esc(l.type) + ' ' + fmtN(l.strike)}</td>
     <td class="n">${premOk(l.premium) ? '₹'+Number(l.premium).toFixed(2) : DASH+' <span class="badge b-unk" title="No premium for this leg — every P&L figure is withheld rather than priced at ₹0">NO PREMIUM</span>'}</td>
     <td class="n"><input type="number" min="1" max="500" value="${l.lots}" aria-label="Lots for leg ${i+1}"
         onchange="setLots(${i},this.value)" style="width:60px;background:var(--panel-2);border:1px solid var(--border-2);
@@ -536,6 +543,7 @@ function missingPremium(){ return legs.filter(l => !premOk(l.premium)); }
 function lotMismatch(){ const L = lot(); return !!(payoff && L != null && has(payoff.lotSize) && Number(payoff.lotSize) !== Number(L)); }
 
 function renderBoard(){
+  const legName = l => window.agContract ? agContract.text(legObj(l)) : l.type + ' ' + l.strike;   // T173 (guarded: also runs standalone)
   const board = $('greekBoard'), vd = $('verdict');
   if (!legs.length){
     board.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>No position</b>Net Greeks appear once you add a leg.</div>`;
@@ -597,7 +605,7 @@ function renderBoard(){
       <div class="g-rupee">${pnlOk?esc(payoff.netType):'premium missing'}</div>
       <div class="g-mean">${pnlOk
         ? `Max profit ${typeof mp==='number'?rupee(mp):esc(mp)} · Max loss ${typeof ml==='number'?('−₹'+fmtN(ml)):('<span class="warn">'+esc(ml)+'</span>')}`
-        : `No premium for ${noPrem.map(l=>esc(l.type+' '+l.strike)).join(', ')} — P&amp;L withheld, not priced at ₹0.`}</div></div>
+        : `No premium for ${noPrem.map(l=>esc(legName(l))).join(', ')} — P&amp;L withheld, not priced at ₹0.`}</div></div>
     <div class="g-card">
       <div class="g-name">PoP <span class="badge b-est">RISK-NEUTRAL</span></div>
       <div class="g-val">${pnlOk?popTxt(payoff.probabilityOfProfit):DASH}</div>
@@ -620,16 +628,16 @@ function renderBoard(){
         + `gamma ${sgnNum(g.gamma,4)})`+(g.vega>0?' or a rise in IV':'')+' outruns that decay before expiry.';
   } else { txt = 'Net theta is flat — this position neither earns nor pays time value at the current spot.'; }
   if (unb) txt += ` <b class="warn">Loss is UNBOUNDED</b> — there is no level at which it stops. The chart's edge is not the edge of the risk.`;
-  if (!pnlOk) txt += ` <b class="warn">P&amp;L withheld:</b> no premium for ${noPrem.map(l=>esc(l.type+' '+l.strike)).join(', ')}.`;
+  if (!pnlOk) txt += ` <b class="warn">P&amp;L withheld:</b> no premium for ${noPrem.map(l=>esc(legName(l))).join(', ')}.`;
   /* Prompt §4.1: "When any input is estimated/unknown, the verdict says so and STOPS."
      Before, it said so and then gave the full seller/buyer reading anyway. */
   if (est){ cls='verdict blocked';
-    const estLegs = legs.filter(l => ivIsEstimated(l.iv, l.ivSource)).map(l => esc(l.type+' '+l.strike));
+    const estLegs = legs.filter(l => ivIsEstimated(l.iv, l.ivSource)).map(l => esc(legName(l)));
     txt = `<b class="warn">Some inputs are ESTIMATED — verdict withheld.</b> ${estLegs.join(', ')} use${estLegs.length===1?'s':''} an implied volatility the platform `
         + `solved or assumed (or none at all) rather than one read from the broker feed, so the Greeks above are model output on top of a `
         + `model input. No seller/buyer reading is given on that basis.`
         + (unb ? ` <b class="warn">Loss is UNBOUNDED</b> regardless.` : '')
-        + (!pnlOk ? ` <b class="warn">P&amp;L withheld:</b> no premium for ${noPrem.map(l=>esc(l.type+' '+l.strike)).join(', ')}.` : ''); }
+        + (!pnlOk ? ` <b class="warn">P&amp;L withheld:</b> no premium for ${noPrem.map(l=>esc(legName(l))).join(', ')}.` : ''); }
   vd.className = cls; vd.innerHTML = txt;
 }
 
@@ -671,6 +679,7 @@ function repricedPnl(mv, dIV, days){
 }
 
 function renderScenarios(){
+  const legName = l => window.agContract ? agContract.text(legObj(l)) : l.type + ' ' + l.strike;   // T173 (guarded: also runs standalone)
   const t = $('scTable'), reading = $('scReading'), note = $('scNote');
   if (!legs.length || !payoff || !payoff.greeks || lot()==null || lotMismatch()){
     t.innerHTML = `<tbody><tr><td><div class="empty"><b>No position</b>The grid needs a position and a verified lot size.</div></td></tr></tbody>`;
@@ -706,7 +715,7 @@ function renderScenarios(){
   const unb = payoff.unbounded && (payoff.unbounded.upside || payoff.unbounded.downside);
   let txt = '';
   if (!pnlOk){
-    txt = `<b class="warn">Expiry P&amp;L withheld</b> — no premium for ${missingPremium().map(l=>esc(l.type+' '+l.strike)).join(', ')}, so no breakeven can be stated.`;
+    txt = `<b class="warn">Expiry P&amp;L withheld</b> — no premium for ${missingPremium().map(l=>esc(legName(l))).join(', ')}, so no breakeven can be stated.`;
   } else if (be.length >= 2){
     txt = `At expiry this position is profitable while <b>${esc(inst())}</b> finishes between `
         + `<b>${fmtN(be[0].toFixed(0))}</b> and <b>${fmtN(be[be.length-1].toFixed(0))}</b> — `
@@ -762,7 +771,7 @@ function drawPayoff(){
   }
   if (missingPremium().length || lotMismatch()){
     const why = lotMismatch() ? 'Lot mismatch between engine and registry — payoff withheld.'
-      : 'Premium missing for ' + missingPremium().map(l=>l.type+' '+l.strike).join(', ') + ' — payoff withheld, not priced at ₹0.';
+      : 'Premium missing for ' + missingPremium().map(l=>legName(l)).join(', ') + ' — payoff withheld, not priced at ₹0.';
     ctx.fillStyle=C.dim; ctx.font='600 14px system-ui'; ctx.textAlign='center';
     ctx.fillText(why, W/2, H/2);
     _geom=null; $('pfA11y').textContent='Payoff chart. ' + why; return;
@@ -887,12 +896,13 @@ function renderChain(){
     const pop=(leg.pop==null||!isFinite(leg.pop))?null:Number(leg.pop);
     /* T110: no premium → "—" and no add button (it used to read "₹0.0" and add a ₹0 leg). */
     const prem = premOk(leg.ltp) ? Number(leg.ltp) : null;
+    const nm = esc(agContract.text({ symbol: inst(), expiry: chain && chain.expiry, type, strike }));   // T173: a11y name
     const btn = prem==null
-      ? (sel ? `<button class="add-btn ${type.toLowerCase()}" onclick="addFromChain(${Number(strike)},'${type}')" aria-label="Remove ${type} ${Number(strike)}, premium unknown">${DASH}</button>`
+      ? (sel ? `<button class="add-btn ${type.toLowerCase()}" onclick="addFromChain(${Number(strike)},'${type}')" aria-label="Remove ${nm}, premium unknown">${DASH}</button>`
              : `<span title="No premium from the chain — cannot be added">${DASH}</span>`)
       : `<button class="add-btn ${type.toLowerCase()}" style="${sel?'border-color:var(--focus);background:var(--blue-dim)':''}"
         onclick="addFromChain(${Number(strike)},'${type}')"
-        aria-label="${sel?'Remove':'Add'} ${type} ${Number(strike)}, premium ${prem.toFixed(1)}">₹${prem.toFixed(1)}</button>`;
+        aria-label="${sel?'Remove':'Add'} ${nm}, premium ${prem.toFixed(1)}">₹${prem.toFixed(1)}</button>`;
     return `<td>${btn}</td>
       <td class="n">${(iv==null||iv<=0)?DASH:iv.toFixed(2)} ${ivBadge(iv,leg.ivSource)}</td>
       <td class="n">${unk?DASH:g2(leg.delta)}</td>

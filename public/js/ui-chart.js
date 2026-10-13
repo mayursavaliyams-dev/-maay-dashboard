@@ -301,7 +301,8 @@
     ST.open = true;
     $('uicScrim').hidden = false; $('uicDrawer').hidden = false;
     document.documentElement.classList.add('uic-open');
-    $('uicTitle').textContent = opts.type ? symbol + ' ' + opts.strike + ' ' + opts.type : symbol;
+    /* T173: an option contract is titled as Dhan names it, "NIFTY 28 OCT 2026 CE 24850.00" (opts.expiry; none → "(expiry unknown)") */
+    $('uicTitle').textContent = !opts.type ? symbol : window.agContract ? agContract.text({ sym: symbol, expiry: opts.expiry, type: opts.type, strike: opts.strike }) : symbol + ' ' + opts.strike + ' ' + opts.type; /* contract-ok: old fallback only when contract-name.js is not on the page */
     var side = $('uicSideBox');
     if (opts.sideHtml) { $('uicSide').innerHTML = opts.sideHtml; side.hidden = false; } else { side.hidden = true; $('uicSide').innerHTML = ''; }
     sync();
@@ -471,7 +472,7 @@
       if (my !== ST.seq) return;
       if (o && o.ok && o.series && ((o.series.CE && o.series.CE.bars && o.series.CE.bars.length) || (o.series.PE && o.series.PE.bars && o.series.PE.bars.length))) {
         var mk = function (S) { return S && S.bars ? { strike: S.strike, rows: S.bars.map(function (k) { return { time: sec(k.t), value: k.c }; }), lines: S.lines || null } : null; };
-        D.prem = { ok: true, ce: mk(o.series.CE), pe: mk(o.series.PE), iv: (o.ivSeries || []).map(function (p) { return { time: sec(p.t), value: p.iv }; }), src: '/api/iv-oi-ema/option (scanner ATM legs)', bars: o.bars, barsWhy: o.barsWhy };   // T141: keep the payload's label
+        D.prem = { ok: true, ce: mk(o.series.CE), pe: mk(o.series.PE), iv: (o.ivSeries || []).map(function (p) { return { time: sec(p.t), value: p.iv }; }), src: '/api/iv-oi-ema/option (scanner ATM legs)', bars: o.bars, barsWhy: o.barsWhy, expiry: o.expiry || null };   // T141: keep the payload's label
         return;
       }
       var last = D.main.bars.length ? D.main.bars[D.main.bars.length - 1].close : null;
@@ -490,7 +491,7 @@
             /* T70: SL / +40% / target lines only from the backend, and only on the contract they were computed for */
             var lw = fallbackLines(o, k, exp);
             if (ce) ce.lines = lw.CE; if (pe) pe.lines = lw.PE;
-            D.prem = ce || pe ? { ok: true, ce: ce, pe: pe, iv: [], src: '/api/chart/candles ATM ' + k + ' · ' + exp, linesWhy: lw.why } : { ok: false, why: 'no candles for the ATM ' + k + ' contracts' };
+            D.prem = ce || pe ? { ok: true, ce: ce, pe: pe, iv: [], src: '/api/chart/candles ATM ' + k + ' · ' + exp, linesWhy: lw.why, expiry: exp } : { ok: false, why: 'no candles for the ATM ' + k + ' contracts' };
           });
         });
       });
@@ -825,12 +826,15 @@
     var LW = window.LightweightCharts;
     CH.prem = LW.createChart(box, Object.assign(chartOpts(P, false), { leftPriceScale: { visible: !!(R.iv && R.iv.length), borderColor: P.border } }));
     var leg = [], nLines = 0, LC = { sl: P.down, book: P.amber, target: P.up };
-    var add = function (S, color, name) {
+    var add = function (S, color, cp) {
       if (!S || !S.rows.length) return;
+      /* T173: the leg is named as Dhan names it (expiry from the payload: o.expiry or the contract-master expiry); ATM is a tag */
+      var cobj = { sym: ST.sym, expiry: R.expiry, type: cp, strike: S.strike };
+      var name = window.agContract ? agContract.text(cobj) : 'ATM ' + cp + ' ' + S.strike;
       /* T70: SL / +40% / target exactly as the backend sent them (premLines draws nothing it was not given);
          the scale stretches to keep them on screen (a target 1.6× the premium was drawn off-scale before) */
       var PL = premLines(S.lines);
-      var s = CH.prem.addLineSeries({ color: color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: name + ' ' + S.strike,
+      var s = CH.prem.addLineSeries({ color: color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true, title: name,
         autoscaleInfoProvider: function (orig) {
           var r = orig(); if (!r || !r.priceRange || !PL.length) return r;
           PL.forEach(function (l) { r.priceRange.minValue = Math.min(r.priceRange.minValue, l.p); r.priceRange.maxValue = Math.max(r.priceRange.maxValue, l.p); });
@@ -838,9 +842,9 @@
         } });
       s.setData(S.rows);
       PL.forEach(function (l) { nLines++; s.createPriceLine({ price: l.p, color: LC[l.k], lineStyle: 2, lineWidth: 1, axisLabelVisible: false, title: name + ' ' + l.t }); });
-      leg.push('<span style="color:' + color + '">▬ ' + name + ' ' + esc(S.strike) + '</span>');
+      leg.push('<span style="color:' + color + '">▬</span> ' + (window.agContract ? agContract.html(cobj, { tag: 'ATM' }) : esc(name)));
     };
-    add(R.ce, P.blue, 'ATM CE'); add(R.pe, P.orange, 'ATM PE');
+    add(R.ce, P.blue, 'CE'); add(R.pe, P.orange, 'PE');
     if (!nLines) info.push('Premium SL / +40% / target: ' + esc(R.linesWhy || 'the backend sent no lines (no entry reference yet) — none drawn'));
     if (!(R.iv && R.iv.length)) info.push('ATM IV line: ' + (R.src && /scanner/.test(R.src) ? 'no IV recorded for these legs yet' : 'only from the scanner\'s ATM legs') + ' — not drawn');
     if (R.iv && R.iv.length) {

@@ -3115,3 +3115,73 @@ Backend text "IV history short (93/20 days)" is misleading too → MAILBOX S2 �
 
 **Rollback.** `git checkout <parent> -- public/js/iv-oi-ema-view.js test/ui-ivoiema-cols.test.js`. Static, no restart.
 Backup `backups/t172-ivpct_2026-10-13/`.
+
+## T173 contract name format (2026-10-13 13:3x, market hours, S2)
+
+**Owner order.** Every option contract on every dashboard is written exactly like Dhan's chart search:
+`AMBUJACEM 27 OCT 2026 CE 280.00` (index: `NIFTY 28 OCT 2026 CE 24850.00`). Before this, pages wrote short forms
+("280 CE", "24850CE", "NIFTY 24500PE / 25000CE", "ATM CE") and most of them left the expiry out.
+
+**Formatter.** `public/js/contract-name.js` → `window.agContract(input, opts)` → `{ text, html, node, parts, complete }`,
+plus `.text()`, `.html()`, `.parseExpiry()`, `.copy()`. ui-kit.js carries the identical block and exposes
+`UIKit.formatContract` (the parity is a test). Pages load contract-name.js in `<head>` because ui-kit.js loads at the
+end of `<body>`, after the inline scripts. Whichever file loads first installs it.
+- If the payload has `contractName`, it is shown **verbatim**. S1 was asked to send it (MAILBOX 13:00).
+- Otherwise the name is built from symbol/underlying/inst, expiry, CE/PE (CALL/PUT/BUY_CE…) and strike.
+  - Expiry can be ISO, ISO with a zone, epoch seconds or ms, "27-Oct-2026", "27OCT26", "20261027" or "27-10-2026". It is read as the **IST** calendar date. An impossible date such as 30 Feb counts as unknown.
+  - DD has 2 digits, MON is uppercase, the strike has exactly 2 decimals and no comma.
+- Missing parts are listed, never guessed: `TCS PE 3100.00 — (expiry unknown)`.
+- HTML:
+  - CE is a green chip and PE a red chip (tokens.css, dark and light).
+  - The strike is bold, numbers are tabular, and the name wraps. No nowrap, no ellipsis.
+  - ATM/OTM1/moneyness is a small tag **after** the name and is never copied.
+- Copy is a real `<button>` with aria-label "Copy contract name".
+  - Its "Copy" label is CSS-only, so table CSV and filters read just the name.
+  - The click is caught in the capture phase, so a row's own click (open chart, history) does not fire.
+  - It uses navigator.clipboard and falls back to a hidden textarea. Failures go through agCatch, never a silent catch.
+  - It shows the toast "Copied" (UIKit.toast, or a tiny fallback).
+
+**Pages changed (39 + 6 shared scripts).**
+- Pages: agents, alerts (inbox, summary, capture, toast), ami-feed, ami-heatmap, ami-signals, big-multiplier, blast-watch, capture, chart-any, dashboard, ema-scanner, fno-2x, fno-table, fo-monitor, gamma-blast, greeks, iv-oi-ema, move-watch, oi, opt-watch, option-chains, option-watchlist, orb-scanner, pattern-signals, payoff, pop, quant, signal-heatmap, stock-hl, strangle-monitor, strategy, strike-history, trade, writing-board.
+- Shared scripts: js/iv-oi-ema-view.js (multiplier, lottery, writing and alerts tabs, ATM panels), js/ui-chart.js (the chart drawer title and the ATM series names), js/writing-overlay.js, js/gb2-alert.js, js/links.js, js/dashboard.js.
+- Short-form guard hits went from 80 to 0. About 145 render sites were replaced, counting titles, confirms and toasts.
+- Sort comparators were not changed. CSV now carries the full name.
+- These pages have no contract render, so they are unchanged: home, results-watch, news-panel, news-diagram (CALL/PUT there is a direction, not a contract), reels, outlook, option-system, screener, two-side, universe, watchlists.
+
+**Honest "(expiry unknown)" — S1 decisions.** These payloads carry no expiry today. The pages already pass
+`expiry` through, so adding the field on the server fills the names in with no page change:
+- /api/watchlist, /api/option-strike-history and /api/option-chain-full (dashboard and trade market quotes, H/L log, record modal, BUY confirm).
+- /wh/capture and /api/opt-at-low (capture).
+- writing-flow `board()` rows: R.expiry is there but not copied into the row (writing-board, iv-oi-ema writing).
+- /api/pop/scan and /api/pop/status, the pattern-signals APIs, the oi signal rows, /api/hl-accuracy.
+- The alerts-engine revAgainstOpen contract (`expiry: null`), agents-engine DIR trades, manual positions.
+- Also found: /api/signal returns the SENSEX signal whatever `?inst=` says (server.js ~3174).
+
+**contract-ok markers (19).** Every one is a label or a key, not a contract name. Each line carries its reason:
+- column and select labels ("ATM CE premium", "ATM CE bid/ask");
+- Map, dedupe and change-detection keys;
+- strategy `_newLegKey`;
+- fallbacks that run only when the formatter is absent (node test sandboxes);
+- move-watch's rolling-ATM chart label.
+
+**Evidence.**
+- **Verified.** test/ui-contract-name.test.js has 46 assertions:
+  - 23 format cases;
+  - HTML chips, Copy text, tag not copied, CSV text = copy text;
+  - CSS tokens, wraps;
+  - no silent catch;
+  - parity with ui-kit;
+  - the static guard over 105 files (retired pages excluded);
+  - load order on 33 pages, and guards in the 6 shared scripts.
+- **Verified.** All 48 test/ui-*.test.js files and perf-budget pass.
+- **Measured.** Headless Edge at 1440 and 390, GET only, live bot 13:2x. Screenshots and JSON are in reports/ui/2026-10-13/t173-* (script t173-shots.js). The pages were home, iv-oi-ema, alerts, opt-watch, trade, results-watch, news-panel, dashboard, stock-hl, gamma-blast, capture and ema-scanner.
+  - Sideways page scroll was 0, non-GET requests 0, page errors 0.
+  - The dashboard needed more than 30 s to reach networkidle (its live polls), as before.
+  - A fixture name (BANKNIFTY 28 OCT 2026 PE 55500.00 + OTM1) in a 150 px cell wrapped on every page and was never cut.
+  - Live names, for example: ICICIPRULI 27 OCT 2026 PE 460.00, HDFCBANK 27 OCT 2026 CE 670.00, BANKNIFTY 27 OCT 2026 PE 54100.00, NIFTY 13 OCT 2026 PE 22550.00.
+  - Names in tables wrap inside their cell (ema-scanner contract cell 104 px).
+  - At 390, a few names sit past the screen edge inside an old sideways box: 2 on the dashboard (#stkCE/#stkPE, 18/12 px over before and after) and 6 on ema-scanner (in `.tw`). They are reachable by scrolling that box, not clipped.
+  - **Known, not caused by T173:** the old wide tables (`.tw` / `.tbl-wrap` with overflow-x:auto on ema-scanner, gamma-blast, stock-hl, capture, opt-watch, trade) still scroll sideways inside their box. They did the same in the backup versions served through the same browser (t173-measure-before.json). The widest cells are long "why" texts, not contract names. Removing those inner scrollers is a separate task.
+
+**Rollback.** `git checkout <parent> -- public/ test/ui-contract-name.test.js` for the T173 files, or copy back from
+`backups/t173-contract_2026-10-13/`. Static files, no restart.

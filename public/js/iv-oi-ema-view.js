@@ -36,6 +36,24 @@
   var IST = 19800;
   var istHM = function (sec) { return new Date((sec + IST) * 1000).toISOString().slice(11, 16); };
   var istDT = function (sec) { return new Date((sec + IST) * 1000).toISOString().slice(5, 16).replace('T', ' '); };
+  /* T173: every option contract is named like Dhan's chart search ("NIFTY 28 OCT 2026 CE 24850.00") through
+     window.agContract (/js/contract-name.js). The board rows carry underlying / expiry / type / strike next to the
+     backend's short `contract` string ("NIFTY 22350 PE"); when a row lacks strike / type the string is split for
+     them (never for an expiry — a missing expiry shows "(expiry unknown)"). Without the formatter: the old text. */
+  function ctrObj(r) {
+    if (!r) return {};
+    if (r.contractName) return { contractName: r.contractName };
+    var o = { symbol: r.underlying || r.symbol || r.sym, expiry: r.expiry, type: r.type, strike: r.strike };
+    var p = typeof r.contract === 'string' ? r.contract.trim().split(/\s+/) : null;
+    if (p && p.length >= 3 && (o.strike == null || !/^(CE|PE)$/.test(String(o.type || '')))) {
+      if (o.strike == null) o.strike = p[p.length - 2];
+      if (!/^(CE|PE)$/.test(String(o.type || ''))) o.type = p[p.length - 1];
+      if (!o.symbol) o.symbol = p.slice(0, -2).join(' ');
+    }
+    return o;
+  }
+  function ctrText(o, fb) { return window.agContract ? agContract.text(o) : (fb == null ? '' : String(fb)); }
+  function ctrHtml(o, opts, fb) { return window.agContract ? agContract.html(o, opts) : esc(fb == null ? '' : fb); }
 
   var TAB = 'stocks', TABLE = null, BOARD = {}, SORT = { k: null, dir: -1 }, LOADED_AT = 0;
 
@@ -52,7 +70,7 @@
     var m = p.measured || {}, mt = m.measured && enoughN(m.n) ? ' <span class="chip info" title="MEASURED in the bot\'s own recorded days, bucket ' + esc(m.key) + ' (n=' + m.n + ', ' + m.days + ' days)">2X ' + f(100 * m.p2, 1) + '% n=' + m.n + '</span>' : '';
     return '<span title="' + esc(p.probLabel) + '">' + f(p.prob, 2) + ' <span class="mut">approx</span></span>' + mt;
   }
-  function legPrem(r) { var a = r.legs.atm, o = r.legs.otm1 || {}; return '<span title="ATM ' + esc(a.strike) + ' ' + esc(a.type) + ' · bid ' + f(a.bid) + ' / ask ' + f(a.ask) + ' · spread ' + f(a.spreadPct, 1) + '%">' + f(a.premium) + '</span> <span class="mut">/ ' + f(o.premium) + '</span>'; }
+  function legPrem(r) { var a = r.legs.atm, o = r.legs.otm1 || {}; return '<span title="' + esc(ctrText({ symbol: r.symbol, expiry: a.expiry || r.expiry, type: a.type, strike: a.strike }, ['ATM', a.strike, a.type].join(' '))) + ' (ATM) · bid ' + f(a.bid) + ' / ask ' + f(a.ask) + ' · spread ' + f(a.spreadPct, 1) + '%">' + f(a.premium) + '</span> <span class="mut">/ ' + f(o.premium) + '</span>'; }
   function plan(r) { return (r.legs && r.legs.atm && r.legs.atm.plan) || {}; }
   function flags(r) {
     return (r.flags || []).map(function (x) {
@@ -327,12 +345,12 @@
     if (!d.ok && name !== 'alerts') { head([name]); $('tb').innerHTML = '<tr><td class="l dn">' + esc(d.error || 'not available') + '</td></tr>'; return; }
     if (name === 'multiplier') {
       genericTable(['Contract', 'Underlying', 'Strike', 'CE/PE', 'Expiry', 'Days left', 'Low → Now', 'Multiple low / open / prev', 'Milestone', 'Time taken', 'Delta', 'IV', 'OI Δ', 'Volume x', 'Potential X', 'Reason (1B/1C/1D)'], d.rows, function (r) {
-        return [esc(r.contract) + ' <span class="chip ' + (r.src === 'INDEX' ? 'info' : '') + '">' + esc(r.src) + '</span>', esc(r.underlying), esc(r.strike), '<span class="' + (r.type === 'CE' ? 'up' : 'dn') + '">' + r.type + '</span>', esc(r.expiry || '—'), ok(r.daysLeft) ? r.daysLeft : '—',
+        return [ctrHtml(ctrObj(r), null, r.contract) + ' <span class="chip ' + (r.src === 'INDEX' ? 'info' : '') + '">' + esc(r.src) + '</span>', esc(r.underlying), esc(r.strike), '<span class="' + (r.type === 'CE' ? 'up' : 'dn') + '">' + r.type + '</span>', esc(r.expiry || '—'), ok(r.daysLeft) ? r.daysLeft : '—',
           f(r.low) + ' <span class="mut">(' + esc(r.lowAt) + ')</span> → ' + f(r.now), '<b>' + f(r.multLow) + 'X</b> / ' + f(r.multOpen) + 'X / ' + (ok(r.multPrev) ? f(r.multPrev) + 'X' : '—'),
           r.milestone ? '<span class="chip warn">' + esc(r.milestone) + '</span>' : '—', ok(r.minutesTaken) ? r.minutesTaken + ' min' : '—', '<span title="' + esc(r.deltaSrc || '') + '">' + f(r.delta) + '</span>', f(r.iv, 1),
           ok(r.oiChg) ? '<span class="' + cls(r.oiChg) + '" title="' + esc(r.oiChgSrc) + '">' + sg(r.oiChg, 0) + '</span>' : '—', f(r.volX, 1),
           r.potential && ok(r.potential.px1) ? f(r.potential.px1) + 'X <span class="mut">p≈' + f(r.potential.prob) + '</span>' : '—', '<span class="why" title="' + esc(r.reason || '') + '">' + esc(r.reason || '—') + '</span>'];
-      }, function (r) { var l = linkTo(r.chart); if (l) openChart(l.symbol, l.tf, l.at, { kind: 'milestone', text: (r.milestone || 'multiple') + ' ' + (r.contract || '') }); });
+      }, function (r) { var l = linkTo(r.chart); if (l) openChart(l.symbol, l.tf, l.at, { kind: 'milestone', text: (r.milestone || 'multiple') + ' ' + ctrText(ctrObj(r), r.contract) }); });
       /* T103: a multiple is a recorded fact, not a forecast — the box says so with the backend's own note */
       $('tb').insertAdjacentHTML('afterbegin', verdictBox('MULTIPLIER BOARD (Phase 1A)', d.verdict && d.verdict.text ? d.verdict.text : (d.note || ''), d.verdict ? d.verdict.pass === false : false, 16));
       $('note').textContent = (d.note || '') + ' Click a row → the chart at the milestone candle.'; return;
@@ -352,7 +370,7 @@
       genericTable(['Time', 'Underlying', 'Strike', 'CE/PE', 'Class', 'OI Now', 'OI Δ 15m', 'OI Δ Day', 'Premium Δ %', 'Strength', 'Distance from spot %', 'Meaning'], d.rows, function (r) {
         return [esc(r.time) + ' <span class="mut">' + r.tf + 'm</span>', esc(r.underlying) + ' <span class="chip">' + esc(r.src) + '</span>', esc(r.strike), esc(r.side), '<span class="chip">' + esc(r.type) + '</span>',
           ok(r.oiNow) ? Math.round(r.oiNow).toLocaleString('en-IN') : '—', sg(r.oiChg15, 0), sg(r.oiChgDay, 0), sg(r.dPpct), ok(r.strength) ? r.strength : '—', sg(r.distPct), esc(r.meaning || '')];
-      }, function (r) { openChart(r.underlying, [3, 5, 15].indexOf(r.tf) >= 0 ? r.tf : 5, ok(r.t) ? Math.floor(r.t / 1000) : null, { kind: 'writing', text: (r.type || '') + ' ' + (r.strike || '') + ' ' + (r.side || '') }); });
+      }, function (r) { openChart(r.underlying, [3, 5, 15].indexOf(r.tf) >= 0 ? r.tf : 5, ok(r.t) ? Math.floor(r.t / 1000) : null, { kind: 'writing', text: (r.type || '') + ' ' + ctrText({ symbol: r.underlying, expiry: r.expiry, type: r.side, strike: r.strike }, [r.strike, r.side].join(' ')) }); });
       /* T103: verdict = backend verdict field when sent, else its note ("measured no edge", docs/204 §0) */
       var wv = d.verdict || null, wt = wv && wv.text ? wv.text : (d.note || '');
       $('tb').insertAdjacentHTML('afterbegin', verdictBox('WRITING BOARD (Phase 1D) — ' + (d.label || ''), wt, wv ? wv.pass === false : failText(wt), 12));
@@ -363,7 +381,7 @@
       var rowsL = d.rows || [], rowsC = d.candidates || [];
       var row = function (r) {
         var m = r.measured || {}, c = r.capital || {};
-        return '<tr data-c="' + esc(r.chart) + '" style="cursor:pointer"><td class="l">' + esc(r.contract) + '</td><td class="l">' + esc(r.underlying) + '</td><td>' + esc(r.expiry) + '</td><td>' + (ok(r.daysLeft) ? r.daysLeft : '—') + '</td><td>' + f(r.premium) + '</td><td>' + f(r.iv, 1) + '</td><td><b>' + f(r.px1, 1) + 'X</b> / ' + f(r.px2, 1) + 'X</td><td>' + f(r.prob) + ' <span class="mut">approx</span></td><td>' +
+        return '<tr data-c="' + esc(r.chart) + '" style="cursor:pointer"><td class="l">' + ctrHtml(ctrObj(r), null, r.contract) + '</td><td class="l">' + esc(r.underlying) + '</td><td>' + esc(r.expiry) + '</td><td>' + (ok(r.daysLeft) ? r.daysLeft : '—') + '</td><td>' + f(r.premium) + '</td><td>' + f(r.iv, 1) + '</td><td><b>' + f(r.px1, 1) + 'X</b> / ' + f(r.px2, 1) + 'X</td><td>' + f(r.prob) + ' <span class="mut">approx</span></td><td>' +
           (m.measured && enoughN(m.n) ? f(100 * (r.bucket === 'LOTTERY' ? m.p25 : r.bucket === '5X' ? m.p5 : m.p2), 1) + '% <span class="mut">n=' + esc(m.n) + '</span>' : nDash(m.n, m.reason || '')) + '</td><td>' + (c.capitalTooLow ? UIKit.badge('capital_low') : ok(c.lots) ? c.lots : '—') + '</td><td>' + inr(c.zeroRiskRs) + '</td><td>' +
           (c.profitAt ? Object.keys(c.profitAt).map(function (k) { return inr(c.profitAt[k]); }).join(' / ') : '—') + '</td><td>' + (r.bucket === 'LOTTERY' ? '<span class="chip warn">NO SIDE</span>' : '<span class="chip info">' + esc(r.bucketLabel) + '</span>') + '</td></tr>';
       };
@@ -377,8 +395,8 @@
     if (name === 'alerts') {
       var rows = (d.rows || []).slice().reverse();
       genericTable(['Time', 'Priority', 'Tag', 'Title', 'Subject', 'Message'], rows, function (r) {
-        var subj = r.contract ? r.contract.sym + ' ' + (r.contract.strike || '') + ' ' + (r.contract.type || '') : (r.subject || '');
-        return [esc(r.hm), '<span class="chip ' + (r.priority === 'P1' ? 'warn' : 'info') + '">' + esc(r.priority) + '</span>', esc(r.tag || ''), esc(r.title) + BarsChip.html(r.bars, null, { compact: true }), esc(subj), '<span class="why" title="' + esc(r.text || '') + '">' + esc((r.text || '').split('\n')[1] || '') + '</span>'];
+        var subj = r.contract ? ctrHtml(r.contract, null, [r.contract.sym, r.contract.strike || '', r.contract.type || ''].join(' ')) : esc(r.subject || '');
+        return [esc(r.hm), '<span class="chip ' + (r.priority === 'P1' ? 'warn' : 'info') + '">' + esc(r.priority) + '</span>', esc(r.tag || ''), esc(r.title) + BarsChip.html(r.bars, null, { compact: true }), subj, '<span class="why" title="' + esc(r.text || '') + '">' + esc((r.text || '').split('\n')[1] || '') + '</span>'];
       }, function (r) { var l = r.chart ? linkTo(r.chart) : null; if (l && l.symbol) openChart(String(l.symbol).toUpperCase(), [3, 5, 15].indexOf(l.tf) >= 0 ? l.tf : 5, l.at, { kind: 'alert', text: (r.priority || '') + ' ' + (r.title || '') }); });
       $('tb').insertAdjacentHTML('afterbegin', '<tr class="t103-verdict"><td colspan="6" class="l"><div class="ag-box t103-v"><h3>ALERTS (§8) <span class="chip warn">INFO ONLY · paper</span></h3>Each alert is a rule firing, not advice. A "Side" inside a message is the rule\'s label — no order is placed and the EMA, reversal, mismatch and writing families have FAIL / no-edge verdicts (see their tabs).</div></td></tr>');
       $('note').innerHTML = 'Click a row → the chart at the alert\'s candle. Alerts from alerts-engine (the same feed as <a href="/alerts.html">alerts.html</a> — on/off, mute LOTTERY, quiet mode and the day summary are there).'; return;
@@ -529,7 +547,7 @@
     CH.prem = LW.createChart(ep, Object.assign(chartOpts(ep, false), { leftPriceScale: { visible: true, borderColor: 'rgba(148,163,184,.2)' } }));
     var o = CH.opt, leg = $('mLeg').value, S = o && o.ok && o.series ? o.series[leg] : null;
     if (S && S.bars && S.bars.length) {
-      var pc = CH.prem.addCandlestickSeries({ upColor: '#26d0a0', downColor: '#ff5470', borderVisible: false, wickUpColor: '#26d0a0', wickDownColor: '#ff5470', title: leg + ' ' + S.strike });
+      var pc = CH.prem.addCandlestickSeries({ upColor: '#26d0a0', downColor: '#ff5470', borderVisible: false, wickUpColor: '#26d0a0', wickDownColor: '#ff5470', title: ctrText({ symbol: o.symbol, expiry: S.expiry || o.expiry, type: leg, strike: S.strike }, [leg, S.strike].join(' ')) });
       pc.setData(S.bars.map(function (k) { return { time: T(k.t), open: k.o, high: k.h, low: k.l, close: k.c }; }));
       if (S.lines) { pc.createPriceLine({ price: S.lines.sl, color: '#ff5470', lineStyle: 2, title: 'SL' }); pc.createPriceLine({ price: S.lines.book, color: '#ffc24b', lineStyle: 2, title: '+book' }); pc.createPriceLine({ price: S.lines.target, color: '#26d0a0', lineStyle: 2, title: 'target' }); }
     }
@@ -551,7 +569,7 @@
     h += '<div class="sec">Score parts</div><div class="gl">' + r.score.parts.map(function (p) { return '<span class="' + cls(p.points) + '">' + (p.has ? sg(p.points, 0) : '—') + '</span><span>' + esc(p.key) + ' <span class="mut">' + esc(p.why || '') + '</span></span>'; }).join('') + '</div>';
     ['atm', 'otm1'].forEach(function (k) {
       var g = r.legs[k], p = r.potential[k] || {}, m = p.measured || {}, pl = g.plan || {};
-      h += '<div class="sec">' + k.toUpperCase() + ' ' + esc(g.strike) + ' ' + esc(g.type) + ' <span class="mut">' + esc((g.src || []).join(' + ')) + '</span></div>' + kv([
+      h += '<div class="sec">' + (window.agContract ? agContract.html({ symbol: r.symbol, expiry: g.expiry || r.expiry, type: g.type, strike: g.strike }, { tag: k.toUpperCase() }) : esc([k.toUpperCase(), g.strike, g.type].join(' '))) + ' <span class="mut">' + esc((g.src || []).join(' + ')) + '</span></div>' + kv([
         ['Premium', f(g.premium) + ' (bid ' + f(g.bid) + ' / ask ' + f(g.ask) + ', spread ' + f(g.spreadPct, 1) + '%)'], ['IV / delta', f(g.iv, 1) + ' / ' + f(g.delta, 3) + ' <span class="mut">' + esc(g.deltaSrc || '') + '</span>'],
         ['Lot · 1 lot', (ok(g.lot) ? g.lot : '—') + ' · ' + inr(pl.oneLot)], ['Lots for capital', pl.capitalTooLow ? UIKit.badge('capital_low') : (ok(pl.lots) ? pl.lots : '—')],
         ['SL / book / target', f(pl.sl) + ' / ' + f(pl.book) + ' / ' + f(pl.target)], ['Loss / profit ₹', inr(pl.lossRs) + ' / ' + inr(pl.profitRs) + ' <span class="mut">net, estimate</span>'],

@@ -126,6 +126,7 @@
   @media (min-width:2400px){ html{ font-size:19px; } }
 </style>
 <script src="/js/bars-chip.js"></script>
+<script src="/js/contract-name.js?v=20261013"></script>
 </head>
 <body>
 <div id="toasts" aria-live="polite" hidden></div>
@@ -227,7 +228,7 @@
         <span class="muted">measures detection, not trades</span></div>
       <div class="note" id="capHead">Loading the 2X / 5X capture census…</div>
       <div class="capk" id="capK"></div>
-      <table><thead><tr><th title="moves[].start.hm — the day-low candle the move started from">Start</th><th title="moves[].src">Kind</th><th>Symbol</th><th title="moves[].strike + side (data only)">Strike / side</th><th title="moves[].multiple — peak ÷ start, with both premiums">Move</th><th title="moves[].t2hm">2X at</th><th title="why the backend counts it missed / late, and the first stored sign before the start">Why</th><th>Chart</th></tr></thead><tbody id="capT"></tbody></table>
+      <table><thead><tr><th title="moves[].start.hm — the day-low candle the move started from">Start</th><th title="moves[].src">Kind</th><th>Symbol</th><th title="moves[].sym + expiry + side + strike, as Dhan names the contract">Contract</th><th title="moves[].multiple — peak ÷ start, with both premiums">Move</th><th title="moves[].t2hm">2X at</th><th title="why the backend counts it missed / late, and the first stored sign before the start">Why</th><th>Chart</th></tr></thead><tbody id="capT"></tbody></table>
       <div class="note" id="capFoot"></div>
     </section>
   </div>
@@ -266,7 +267,7 @@
   function toast(a) {
     if (window.UIKit && UIKit.toast) {                     // the ONE toast (ui-kit.js): top-right, a top sheet on a phone
       var ln = String(a.text || '').split('\n');
-      UIKit.toast({ title: (a.soundMuted ? '🔕 ' : '') + '[' + (a.tag || '—') + '] ' + (a.title || ln[0]), body: a.subject || ln.slice(1, 3).join(' · '), priority: a.priority,
+      UIKit.toast({ title: (a.soundMuted ? '🔕 ' : '') + '[' + (a.tag || '—') + '] ' + (a.title || ln[0]), body: (a.contract && a.contract.type && ctrText(a.contract) ? ctrText(a.contract) + (a.subject ? ' · ' + a.subject : '') : a.subject) || ln.slice(1, 3).join(' · '), priority: a.priority,
         href: a.chart || null, onOpen: a.chart ? function () { UIKit.openChartLink(a.chart, { markers: [] }); } : null });
       return;
     }
@@ -321,7 +322,12 @@
     return '<span class="num">' + fx(v, v < 0.01 ? 3 : 2) + '</span> <span class="dim">(n=' + esc(p.n) + ', ' + esc(p.days) + ' sess)</span>';
   }
   function sideCell(s) { if (!s) return '—'; var c = /CALL/.test(s) ? 'CALL' : /PUT/.test(s) ? 'PUT' : /LOTTERY/.test(s) ? 'LOT' : ''; return '<span class="' + c + '">' + esc(s) + '</span>'; }
-  function cName(a) { var c = a.contract; if (!c) return esc(a.subject || ''); var s = c.sym + (c.strike != null ? ' ' + c.strike : '') + (c.type ? ' ' + c.type : '') + (c.expiry ? ' · ' + c.expiry : ''); return esc(s) + (a.subject ? '<div class="why">' + esc(a.subject) + '</div>' : ''); }
+  /* T173: the alert's contract {sym, type, strike, expiry} in Dhan's form "NIFTY 28 OCT 2026 CE 24850.00"; expiry null
+     (e.g. revAgainstOpen) prints "(expiry unknown)", never a guess; a contract with no CE/PE is an underlying, shown as before */
+  /* ctrHtml/ctrText: window.agContract (contract-name.js, loaded in <head>); null when it is absent (node test sandboxes) → the caller's old form */
+  function ctrHtml(o) { return typeof agContract === 'function' ? agContract.html(o) : null; }
+  function ctrText(o) { return typeof agContract === 'function' ? agContract.text(o) : null; }
+  function cName(a) { var c = a.contract; if (!c) return esc(a.subject || ''); var s = c.type && ctrHtml(c) || esc(c.sym + (c.strike != null ? ' ' + c.strike : '') + (c.type ? ' ' + c.type : '') + (c.expiry ? ' · ' + c.expiry : '')); return s + (a.subject ? '<div class="why">' + esc(a.subject) + '</div>' : ''); }
   function drawLog() {
     var pri = $('fPri').value, tag = $('fTag').value, rule = $('fRule').value, q = $('fQ').value.trim().toUpperCase(), held = $('fHeld').checked;
     var sym = $('fSym').value.trim().toUpperCase(), unreadOnly = $('fUnread').checked, audit = $('fMuted').checked;
@@ -787,7 +793,7 @@
     var o = (x && x.outcome) || {}, d = function (v, suf) { return v == null ? '<span class="dim">—</span>' : esc(v) + (suf || ''); };
     var yn = function (v) { return v == null ? '<span class="dim">—</span>' : v ? '<span class="err">yes' + (o.slBefore2x ? ' (before 2X)' : '') + '</span>' : 'no'; };
     var src = { tag: x.tag || (al && al.tag), chart: (al && al.chart) || x.chart || null, rule: x.rule, priority: x.priority };
-    return '<tr><td class="num">' + esc(x.hm) + '</td><td><span class="pri ' + esc(x.priority) + '">' + esc(x.priority) + '</span></td><td class="tag">' + tagCell(src) + '</td><td>' + esc(x.title) + (x.infoOnly === true ? ' <span class="tag sum-io" title="backend infoOnly: shown for information, not a trade signal">INFO ONLY</span>' : '') + '</td><td>' + esc(x.name) + '</td>'
+    return '<tr><td class="num">' + esc(x.hm) + '</td><td><span class="pri ' + esc(x.priority) + '">' + esc(x.priority) + '</span></td><td class="tag">' + tagCell(src) + '</td><td>' + esc(x.title) + (x.infoOnly === true ? ' <span class="tag sum-io" title="backend infoOnly: shown for information, not a trade signal">INFO ONLY</span>' : '') + '</td><td>' + ((typeof agContract !== 'function' ? null : al && al.contract && al.contract.type ? agContract.html(al.contract) : x.name && /\b(CE|PE)\b/.test(x.name) ? agContract.html({ contractName: x.name }) : null) || esc(x.name)) + '</td>'
       + '<td class="num">' + (x.price != null ? '₹' + fx(x.price) : '<span class="dim">—</span>') + '</td><td class="num">' + (x.prob && x.prob.p != null ? fx(x.prob.p) + ' (n=' + esc(x.prob.n) + ')' : '<span class="dim">—</span>') + '</td>'
       + (o.known ? '<td class="num">' + (o.maxMult != null ? fx(o.maxMult) + 'X' : '<span class="dim">—</span>') + '</td><td class="num">' + d(o.maxAt) + '</td><td class="num">' + d(o.minutesTo2x, ' min') + '</td><td>' + yn(o.hitSL30) + '</td><td class="num">' + (o.closeMult != null ? fx(o.closeMult) + 'X' : '<span class="dim">—</span>') + '</td>'
         : '<td colspan="5" class="muted">— ' + esc(o.why || 'no outcome recorded') + '</td>')
@@ -1015,7 +1021,7 @@
     return list.map(function (m, i) {
       var s = m.start || {}, p = m.peak || {};
       return '<tr class="cap-row" data-i="' + i + '" data-id="' + esc(m.id || m.key) + '"><td class="num">' + esc(s.hm || '—') + '</td><td>' + esc(m.src || '—') + '</td><td><b>' + esc(m.sym || '—') + '</b></td>'
-        + '<td class="num">' + esc(m.strike == null ? '—' : m.strike) + ' ' + esc(m.side || '') + (m.expiry ? ' <small class="dim">' + esc(m.expiry) + '</small>' : '') + '</td>'
+        + '<td>' + (m.strike == null && !m.side ? '—' : typeof agContract === 'function' ? agContract.html({ sym: m.sym, type: m.side, strike: m.strike, expiry: m.expiry }) : esc(m.strike == null ? '—' : m.strike) + ' ' + esc(m.side || '') + (m.expiry ? ' <small class="dim">' + esc(m.expiry) + '</small>' : '')) + '</td>'
         + '<td class="num"><b>' + esc(capNum(m.multiple, 2)) + 'X</b> <small class="dim">₹' + esc(capNum(s.price, 2)) + ' → ₹' + esc(capNum(p.price, 2)) + ' ' + esc(p.hm || '') + '</small></td>'
         + '<td class="num">' + esc(m.t2hm || '—') + '</td><td class="why">' + capWhy(m) + '</td>'
         + '<td><a class="cap-chart" href="' + esc(capChartUrl(m)) + '" target="_blank" rel="noopener" data-at="' + esc(s.t || '') + '" data-t2="' + esc(m.t2 || '') + '">chart ↗</a></td></tr>';

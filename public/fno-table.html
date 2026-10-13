@@ -6,6 +6,7 @@
   <title>F&amp;O Table 210 | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+<script src="/js/contract-name.js?v=20261013"></script>
   <style>
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -79,7 +80,7 @@
     ['open','Open',0],['high','High',0],['low','Low',0],['prevClose','Prev Close',0],['volume','Volume',0],['volRatio','Vol × avg',0],
     ['oiAll','OI',0],['oiAllChg','OI ફેરફાર',0],['oiAllChgPct','OI ફેરફાર %',0],['totOi','Opt OI (નજીકની expiry)',0],['oiChgPct','Opt OI ફેરફાર %',0],['ceOiChg','CE OI ફેરફાર',0],['peOiChg','PE OI ફેરફાર',0],['pcr','PCR',0],
     ['optVolContracts','Opt Vol (lots)',0],['atmStrike','ATM',0],['atmIv','ATM IV',0],['atmIvChg','IV ફેરફાર',0],
-    ['atmCe','ATM CE bid/ask',0],['atmPe','ATM PE bid/ask',0],['atmSpreadPct','Spread %',0],['maxPain','Max Pain',0],['lot','Lot',0],['readAt','Read',0]];
+    ['atmCe','ATM CE bid/ask',0],['atmPe','ATM PE bid/ask',0],['atmSpreadPct','Spread %',0],['maxPain','Max Pain',0],['lot','Lot',0],['readAt','Read',0]];   /* contract-ok: column labels "ATM CE bid/ask", not a contract */
   let WL = new Map(), wlSel = new URLSearchParams(location.search).get('wl') || '';
   let data = null, sortKey = 'chgPct', sortDir = -1, filt = 'all', openSym = null, timer = null;
   const $ = (id) => document.getElementById(id);
@@ -142,8 +143,8 @@
     try {
       const j = await (await fetch('/api/fno-table/chain?s=' + encodeURIComponent(sym))).json();
       if (!j.ok) { el.innerHTML = `<span class="warn">${esc(j.error)}</span>`; return; }
-      const t = (legs, label) => `<div><div class="k" style="margin-bottom:6px">${label}</div><table><thead><tr><th class="l">Strike</th><th>LTP</th><th>પહેલા read થી %</th><th>Bid</th><th>Ask</th><th>OI</th><th>OI ફેરફાર</th><th>Vol (lots)</th><th>IV</th></tr></thead><tbody>${
-        legs.map((x) => `<tr><td class="l"><b>${x.strike} ${x.type}</b>${x.strike===j.atmStrike?' <span class="chip" style="background:var(--bg2)">ATM</span>':''}</td><td>${f2(x.ltp)}</td><td class="${cls(x.chgSinceFirstPct)}">${sgn(x.chgSinceFirstPct, f2(x.chgSinceFirstPct)+'%')}</td><td>${f2(x.bid)}</td><td>${f2(x.ask)}</td><td>${big(x.oi)}</td><td class="${cls(x.oiChg)}">${sgn(x.oiChg, big(x.oiChg))}</td><td>${x.volContracts==null?'—':x.volContracts.toLocaleString('en-IN')}</td><td>${f2(x.iv)}</td></tr>`).join('')}</tbody></table></div>`;
+      const t = (legs, label) => `<div><div class="k" style="margin-bottom:6px">${label}</div><table><thead><tr><th class="l">Contract</th><th>LTP</th><th>પહેલા read થી %</th><th>Bid</th><th>Ask</th><th>OI</th><th>OI ફેરફાર</th><th>Vol (lots)</th><th>IV</th></tr></thead><tbody>${
+        legs.map((x) => `<tr><td class="l">${agContract.html({ symbol: sym, expiry: j.expiry, type: x.type, strike: x.strike }, { tag: x.strike===j.atmStrike ? 'ATM' : undefined })}</td><td>${f2(x.ltp)}</td><td class="${cls(x.chgSinceFirstPct)}">${sgn(x.chgSinceFirstPct, f2(x.chgSinceFirstPct)+'%')}</td><td>${f2(x.bid)}</td><td>${f2(x.ask)}</td><td>${big(x.oi)}</td><td class="${cls(x.oiChg)}">${sgn(x.oiChg, big(x.oiChg))}</td><td>${x.volContracts==null?'—':x.volContracts.toLocaleString('en-IN')}</td><td>${f2(x.iv)}</td></tr>`).join('')}</tbody></table></div>`;
       el.innerHTML = `<div class="muted" style="font-size:.74rem;margin-bottom:8px">${esc(sym)} · spot ${f2(j.spot)} · expiry ${esc(j.expiry||'—')} · lot ${j.lot||'—'} · read ${esc(j.readAt||'—')} — ${esc(j.note)}</div><div class="chains">${t(j.ce,'6 CALL (ATM અને ઉપર)')}${t(j.pe,'6 PUT (ATM અને નીચે)')}</div>`;
     } catch (e) { el.innerHTML = `<span class="warn">chain load failed: ${esc(e.message)}</span>`; }
   }
