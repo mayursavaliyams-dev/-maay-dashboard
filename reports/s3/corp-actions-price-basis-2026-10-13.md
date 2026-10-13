@@ -128,3 +128,28 @@ IBULHSGFIN, JUBLFOOD, KOTAKBANK, MCX, POWERGRID, RELIANCE, TATASTEEL, TRENT, VED
 S1's LICI note (r 0.50, 2025-10-30 -> 2026-05-29): LICI is not in the S3 universe (no year's top 50), so no S3 result
 uses it.
 Grade: Measured (this rule, this window). Tests test/s3 126.
+
+## 6. All 110 stocks fetched — full re-check (21:18 run, 0 Dhan calls)
+
+The night chain finished the stock 1-min fetch at 20:55 IST (110 of 110 stocks, 5,782 windows, 0 failed).
+Window: every file in data-s3/min1 at 21:2x IST, 2017-04-03 -> 2026-10-09.
+
+| Check (same rule as §5 / §1) | Result |
+|---|---|
+| rebase-check (open inside [prev-day low x0.9, high x1.1]) | 110 stocks, 1,12,019 stock-days: raw bhav levels 80.78 % -> rebased **99.98 %**, 0 stocks worse, 0 below 99.5 % (lowest MCX 99.50 %, n 202) |
+| stocks that get rebased rows (data.js rebaseDaily) | 24: ANGELONE, ASHOKLEY, BAJAJFINSV, BAJFINANCE, BPCL, BSE, CANBK, DRREDDY, HDFCBANK, HINDPETRO, IBULHSGFIN, JUBLFOOD, KOTAKBANK, MCX, NAUKRI, NESTLEIND, PERSISTENT, POWERGRID, RELIANCE, SRTRANSFIN, TATASTEEL, TRENT, VEDL, WIPRO |
+| price-basis.js --all --every 20 | 110 stocks: raw 82, mixed 28 (the 4 extra over the 24 above — IDEA, JINDALSTEL, PCJEWELLER, TATAMOTORS — are sampled ratios within ~3 % of 1, i.e. noise, not a basis step) |
+| audit gaps >= 15 % (reports/s3/data-quality-2026-10-13-stocks110.md) | 21 gaps; 12 VERIFIED by NSE option re-pricing (data-s3/corp-actions-stocks110.json) — the 8 of §1 plus 4 new: EICHERMOT 2020-08-24 x0.1, GAIL 2018-03-27 x0.75, GAIL 2019-07-09 x0.5, IOC 2018-03-15 x0.5 |
+| gaps measured FROM a mock Saturday | 3 (ICICIBANK 2022-04-11 from 2022-04-09; RELIANCE and TATAMOTORS 2021-08-09 from 2021-08-07) — two of them sit at the usual ratio 0.8, so a mechanical ratio rule would have "adjusted" them; the option-ladder test says NOT_ADJUSTED. audit-data.js now marks such gaps `mockPrev` and prints "(MOCK)" (test/s3/audit 30/30) |
+| TATAMOTORS 2025-10-14 x0.60 | the commercial-vehicle demerger; option test UNCLEAR (not a split/bonus ladder) — left unadjusted, correct for a demerger |
+
+What changes: nothing published. The 08:18 final run (final.js steps audit -> corpActions -> priceBasis -> rebaseCheck)
+regenerates the same files on the final window; this run only shows they will pass. The adjca sensitivity will use 12
+verified events instead of 8.
+
+Runtime (for the 08:18 deadline, MEASURED on a smoke run that is NOT a result — data-s3/out/smoke-timing-2026-10-13,
+not read): run.js on 5 full-history stocks (11,785 sessions, 1,000 sims) = 45 s -> ~3.8 ms per session. Estimated
+whole run.js (1,19,309 sessions incl. indices) ~8-10 min; three run.js passes (run, nomockRun, adjcaRun) ~30 min. If
+final.js hits --deadline 09:05 it prints the --from step; the weekday 16:18 run resumes it.
+
+Grade: Measured (rules and window above); runtime Estimated.

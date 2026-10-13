@@ -46,7 +46,14 @@ ok(A.nearestStd(0.83) === null && A.nearestStd(1.2) === null, 'ratio 0.83 / 1.2 
 }
 { // a real 18 % gap up → gap without usual ratio
   const r = A.auditBars([...session('2024-01-02', 100), ...session('2024-01-03', 118)]);
-  ok(r.gaps.length === 1 && r.gaps[0].std === null, '18 % gap up → gap listed, no usual ratio');
+  ok(r.gaps.length === 1 && r.gaps[0].std === null && r.gaps[0].mockPrev === false, '18 % gap up → gap listed, no usual ratio, previous session real');
+}
+{ // gap measured from a mock Saturday (fake prices) → marked mockPrev, shown (MOCK) in the report
+  const r = A.auditBars([...session('2021-08-06', 1000), ...session('2021-08-07', 1170, 120), ...session('2021-08-09', 940)]);
+  const g = r.gaps.find((x) => x.date === '2021-08-09');
+  ok(g && g.prevDate === '2021-08-07' && g.mockPrev === true, 'Mon after mock Sat 2021-08-07 → gap marked mockPrev');
+  const md = A.report([{ sym: 'X', files: 1, empty: 0, unreadable: 0, dup: 0, conflict: 0, ...r }], null, '2026-10-13 21:30');
+  ok(/\| X \| 2021-08-09 \| 2021-08-07 \(MOCK\) \|/.test(md), 'report: previous session shown as (MOCK)');
 }
 { // short session + out-of-session bar + one-minute jump + a broken bar
   const s = session('2024-01-02', 100, 200);

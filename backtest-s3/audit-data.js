@@ -81,7 +81,8 @@ function auditBars(bars) {
       if (prevDayC !== null) {
         const ratio = b.o / prevDayC, calDays = Math.round((Date.parse(d) - Date.parse(day)) / 86400e3);
         if (calDays > HOLE_DAYS) r.holes.push({ from: day, to: d, calDays });
-        if (Math.abs(ratio - 1) >= GAP_SUSPECT) r.gaps.push({ date: d, prevDate: day, calDays, hole: calDays > HOLE_DAYS, prevClose: prevDayC, open: b.o, ratio: Math.round(ratio * 10000) / 10000, std: nearestStd(ratio) });
+        /* mockPrev: the previous session is a weekend mock/test date (fake prices) → the ratio is not a corporate-action signal */
+        if (Math.abs(ratio - 1) >= GAP_SUSPECT) r.gaps.push({ date: d, prevDate: day, calDays, hole: calDays > HOLE_DAYS, mockPrev: CAL.isMockSession(day), prevClose: prevDayC, open: b.o, ratio: Math.round(ratio * 10000) / 10000, std: nearestStd(ratio) });
       }
       day = d; nDay = 0; prevC = null; dayFirst = b.t;
       if (r.first === null) r.first = d;
@@ -158,10 +159,10 @@ function report(und, opts, at) {
   const gaps = und.flatMap((r) => r.gaps.filter((g) => !g.hole).map((g) => ({ sym: r.sym, ...g })));
   const holes = und.flatMap((r) => r.holes.map((h) => ({ sym: r.sym, ...h })));
   L.push(`### Overnight gaps ≥ ${GAP_SUSPECT * 100} % (${gaps.length})`, '');
-  L.push('A gap at a usual ratio is most likely an UNADJUSTED split/bonus: price is not adjusted (data.js), and core.js carries EMA 9…200 and ATR across days, so that day and the next ~1–2 sessions see EMAs far from price. Other gaps can be real (results, events).', '');
+  L.push('A gap at a usual ratio is most likely an UNADJUSTED split/bonus: price is not adjusted (data.js), and core.js carries EMA 9…200 and ATR across days, so that day and the next ~1–2 sessions see EMAs far from price. Other gaps can be real (results, events). A previous session marked (MOCK) is a weekend mock/test date with fake prices — that gap says nothing about a corporate action.', '');
   if (gaps.length) {
     L.push('| Symbol | Date | Previous session | Prev close | Open | Ratio | Usual ratio |', '|---|---|---|---|---|---|---|');
-    for (const g of gaps) L.push(`| ${g.sym} | ${g.date} | ${g.prevDate} | ${g.prevClose} | ${g.open} | ${g.ratio} | ${g.std === null ? '—' : g.std} |`);
+    for (const g of gaps) L.push(`| ${g.sym} | ${g.date} | ${g.prevDate}${g.mockPrev ? ' (MOCK)' : ''} | ${g.prevClose} | ${g.open} | ${g.ratio} | ${g.std === null ? '—' : g.std} |`);
     L.push('');
   }
   L.push(`### Data holes > ${HOLE_DAYS} calendar days (${holes.length})`, '');
