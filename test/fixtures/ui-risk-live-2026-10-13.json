@@ -1,0 +1,364 @@
+{
+ "_note": "FIXTURE — real answers of the LIVE bot (restart 17:05 IST 2026-10-13, S1 T129 risk-module.mount.js), GET only, captured by S2 T144 at ~17:33 IST; nothing trimmed",
+ "statusAccount": {
+  "status": 200,
+  "url": "/api/risk-module/status",
+  "body": {
+   "ok": true,
+   "day": "2026-10-13",
+   "scope": "account",
+   "enforced": false,
+   "mode": "read-only — no engine consults this module yet",
+   "asOf": "2026-10-13T12:03:40.107Z",
+   "rules": {
+    "max_daily_loss_rs": {
+     "limit": 10000,
+     "current": -1096.45,
+     "unit": "₹ realised today",
+     "wouldBlock": false,
+     "partial": "2 closed trade(s) have no ₹ P&L (not counted)",
+     "note": "unrealised P&L is not on disk → not included",
+     "sources": [
+      "data/strangle-trades.json",
+      "data/low-signal-book.json"
+     ]
+    },
+    "max_open_trades": {
+     "limit": 3,
+     "current": 2,
+     "unit": "open positions now",
+     "wouldBlock": false,
+     "openUnknown": [
+      "strangle-engine",
+      "trend-ride-engine"
+     ],
+     "carriedOpen": null,
+     "sources": [
+      "data/pop-book.json"
+     ]
+    },
+    "max_trades_per_day": {
+     "limit": 6,
+     "current": 6,
+     "unit": "closed today + open now",
+     "wouldBlock": true,
+     "sources": [
+      "data/strangle-trades.json",
+      "data/pop-book.json",
+      "data/low-signal-book.json"
+     ]
+    },
+    "stop_after_consecutive_losses": {
+     "limit": 2,
+     "current": 2,
+     "unit": "trailing losing trades today (all ledgers, close-time order)",
+     "wouldBlock": true,
+     "engineStreaks": [
+      {
+       "id": "execution-engine NIFTY",
+       "consecLosses": 0,
+       "limit": null,
+       "dailyLossHaltToday": null,
+       "file": "data/equity-nifty.json",
+       "updatedAt": "2026-10-09T07:23:32.720Z"
+      },
+      {
+       "id": "afternoon-engine NIFTY",
+       "consecLosses": 0,
+       "limit": null,
+       "dailyLossHaltToday": null,
+       "file": "data/equity-nifty-afternoon.json",
+       "updatedAt": "2026-10-09T07:23:32.780Z"
+      },
+      {
+       "id": "execution-engine SENSEX",
+       "consecLosses": 2,
+       "limit": null,
+       "dailyLossHaltToday": null,
+       "file": "data/equity-sensex.json",
+       "updatedAt": "2026-07-09T09:47:18.871Z"
+      }
+     ],
+     "sources": [
+      "data/strangle-trades.json",
+      "data/low-signal-book.json"
+     ]
+    },
+    "one_position_per_underlying": {
+     "limit": true,
+     "current": {
+      "NIFTY": 1,
+      "SENSEX": 1
+     },
+     "unit": "open positions per underlying",
+     "wouldBlock": true,
+     "wouldBlockFor": [
+      "NIFTY",
+      "SENSEX"
+     ],
+     "violations": [],
+     "sources": [
+      "data/pop-book.json"
+     ]
+    }
+   },
+   "anyWouldBlock": true,
+   "unreadable": [],
+   "perSource": [
+    {
+     "id": "strangle-engine",
+     "files": [
+      "data/strangle-trades.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 2,
+     "realisedPnlToday": -1096.45,
+     "openNow": null
+    },
+    {
+     "id": "gamma-blast-engine",
+     "files": [
+      "data/gamma-blast-trades.json",
+      "data/gamma-blast-open.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "gamma-blast-v2",
+     "files": [
+      "data/gamma-blast-v2-trades.json",
+      "data/gamma-blast-v2-open.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "gb2-stocks",
+     "files": [
+      "data/gb2-stocks-trades.json",
+      "data/gb2-stocks-open.json"
+     ],
+     "present": false,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "buylow",
+     "files": [
+      "data/buylow-trades.json",
+      "data/buylow-open.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "trend-ride-engine",
+     "files": [
+      "data/trend-ride-trades.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": null
+    },
+    {
+     "id": "ai-agents",
+     "files": [
+      "data/ai-agents-trades.json",
+      "data/ai-agents-open.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "signal-paper",
+     "files": [
+      "data/signal-paper-positions.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "pop-seller",
+     "files": [
+      "data/pop-book.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 2
+    },
+    {
+     "id": "bounce-book",
+     "files": [
+      "data/bounce-book.json"
+     ],
+     "present": true,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "low-signal-book",
+     "files": [
+      "data/low-signal-book.json"
+     ],
+     "present": true,
+     "note": "index-level signal book: P&L is index %, not ₹ → pnl null",
+     "closedToday": 2,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "ema-scanner-paper",
+     "files": [
+      "data/ema-scanner/paper-book.json"
+     ],
+     "present": false,
+     "note": null,
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    },
+    {
+     "id": "risk-module (own)",
+     "files": [
+      "data/risk-module/2026-10-13.json"
+     ],
+     "present": false,
+     "note": "option-system entries recorded via recordEntry/recordExit",
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    }
+   ],
+   "checksToday": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+   },
+   "lastDecision": null,
+   "config": "config/option-system.json risk.*",
+   "readOnly": true
+  }
+ },
+ "statusOwn": {
+  "status": 200,
+  "url": "/api/risk-module/status?scope=own",
+  "body": {
+   "ok": true,
+   "day": "2026-10-13",
+   "scope": "own",
+   "enforced": false,
+   "mode": "read-only — no engine consults this module yet",
+   "asOf": "2026-10-13T12:03:56.348Z",
+   "rules": {
+    "max_daily_loss_rs": {
+     "limit": 10000,
+     "current": 0,
+     "unit": "₹ realised today",
+     "wouldBlock": false,
+     "partial": null,
+     "note": "unrealised P&L is not on disk → not included",
+     "sources": []
+    },
+    "max_open_trades": {
+     "limit": 3,
+     "current": 0,
+     "unit": "open positions now",
+     "wouldBlock": false,
+     "openUnknown": null,
+     "carriedOpen": null,
+     "sources": []
+    },
+    "max_trades_per_day": {
+     "limit": 6,
+     "current": 0,
+     "unit": "closed today + open now",
+     "wouldBlock": false,
+     "sources": []
+    },
+    "stop_after_consecutive_losses": {
+     "limit": 2,
+     "current": 0,
+     "unit": "trailing losing trades today (all ledgers, close-time order)",
+     "wouldBlock": false,
+     "engineStreaks": null,
+     "sources": []
+    },
+    "one_position_per_underlying": {
+     "limit": true,
+     "current": {},
+     "unit": "open positions per underlying",
+     "wouldBlock": false,
+     "wouldBlockFor": [],
+     "violations": [],
+     "sources": []
+    }
+   },
+   "anyWouldBlock": false,
+   "unreadable": [],
+   "perSource": [
+    {
+     "id": "risk-module (own)",
+     "files": [
+      "data/risk-module/2026-10-13.json"
+     ],
+     "present": false,
+     "note": "option-system entries recorded via recordEntry/recordExit",
+     "closedToday": 0,
+     "realisedPnlToday": null,
+     "openNow": 0
+    }
+   ],
+   "checksToday": {
+    "total": 0,
+    "allowed": 0,
+    "denied": 0,
+    "byReason": {}
+   },
+   "lastDecision": null,
+   "config": "config/option-system.json risk.*",
+   "readOnly": true
+  }
+ },
+ "canEnterNifty": {
+  "status": 200,
+  "url": "/api/risk-module/can-enter?underlying=NIFTY",
+  "body": {
+   "ok": true,
+   "allow": true,
+   "reasons": [],
+   "underlying": "NIFTY",
+   "day": "2026-10-13",
+   "scope": "own",
+   "enforced": false,
+   "asOf": "2026-10-13T12:03:40.369Z",
+   "recorded": false,
+   "readOnly": true
+  }
+ }
+}

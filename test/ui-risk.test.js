@@ -62,8 +62,10 @@ ok(R.ruleView('max_open_trades', undefined).text === '— / —', 'missing rule 
 let sv = R.scopeView(FX);
 ok(sv.partial === true && sv.reasons.some((r) => /strangle-engine, trend-ride-engine/.test(r)), 'fixture (account): PARTIAL — strangle-engine, trend-ride-engine open not persisted');
 ok(sv.books.length === FX.perSource.length && sv.books[0].id === 'strangle-engine', 'every book from perSource is listed');
-const full = clone(FX); full.rules.max_open_trades.openUnknown = null; full.rules.max_daily_loss_rs.partial = null; full.unreadable = [];
+const full = clone(FX); full.rules.max_open_trades.openUnknown = null; full.rules.max_daily_loss_rs.partial = null; full.rules.max_daily_loss_rs.note = null; full.unreadable = [];
 ok(R.scopeView(full).partial === false, 'no excluded book → COMPLETE');
+const nt = clone(full); nt.rules.max_daily_loss_rs.note = 'unrealised P&L is not on disk → not included';
+ok(R.scopeView(nt).partial === true && /unrealised P&L is not on disk/.test(R.scopeView(nt).reasons.join()), 'T144: daily-loss note (unrealised not included) alone → PARTIAL with the backend words');
 ok(R.scopeView({ ...full, scope: 'own' }).partial === true && /NOT included/.test(R.scopeView({ ...full, scope: 'own' }).reasons[0]), 'scope own → PARTIAL "other paper books are NOT included"');
 const pd = clone(full); pd.rules.max_daily_loss_rs.partial = '3 closed trade(s) have no ₹ P&L (not counted)';
 ok(R.scopeView(pd).partial && /no ₹ P&L/.test(R.scopeView(pd).reasons.join()), 'daily loss partial → PARTIAL with the backend reason');
@@ -136,6 +138,30 @@ const T144 = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-ris
   const c500 = { ok: false, allow: false, reasons: ['check failed: boom'], underlying: 'NIFTY', scope: 'own', recorded: false, readOnly: true };
   ok(/<b class="rk-hit">yes<\/b>/.test(R.canEnterHtml(c500)) && /check failed: boom/.test(R.canEnterHtml(c500)), 'can-enter 500 (allow:false) → would block: yes + "check failed" reason');
   ok(!/<img/.test(R.errorHtml({ error: EVIL, use: EVIL }, 500)), 'error answer escaped');
+}
+
+// ── T144 live check: the LIVE bot's answers after the 17:05 IST restart (2026-10-13), GET only, untrimmed ──
+const LV = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-risk-live-2026-10-13.json'), 'utf8'));
+{
+  const acc = LV.statusAccount.body, own = LV.statusOwn.body, ce = LV.canEnterNifty.body;
+  ok(LV.statusAccount.status === 200 && LV.statusOwn.status === 200 && LV.canEnterNifty.status === 200 && acc.readOnly === true, 'live: status (account + own) and can-enter answer 200, readOnly:true');
+  const h = R.panelHtml(acc, { canEnter: ce, underlying: 'NIFTY' });
+  ok(/₹-1,096 \/ ₹-10,000/.test(h) && /2 \/ 3/.test(h) && /6 \/ 6/.test(h) && /2 \/ 2/.test(h), 'live panel: daily loss ₹-1,096 / ₹-10,000 · open 2 / 3 · trades 6 / 6 · losses 2 / 2');
+  ok((h.match(/rk-st rk-hit">HIT/g) || []).length === 3, 'live: HIT exactly where the backend says wouldBlock (trades, losses, one-per-underlying), open 2 / 3 is not HIT');
+  ok(/data-k="block-for">no new entry on NIFTY, SENSEX/.test(h), 'live: wouldBlockFor shown as "no new entry on NIFTY, SENSEX"');
+  ok(/unrealised P&amp;L is not on disk/.test(h) && /PARTIAL/.test(h), 'live: daily-loss note shown and makes the scope PARTIAL');
+  ok(/data-k="scope-differ"/.test(h) && /<b class="rk-ok">no<\/b>/.test(h), 'live: can-enter (own) allow:true next to account HIT rows → says only own trades are checked');
+  ok(!/scope-differ/.test(R.panelHtml(own, { canEnter: ce, underlying: 'NIFTY' })), 'scope own status + own can-enter → no "differ" line');
+  ok(!/scope-differ/.test(R.panelHtml({ ...acc, anyWouldBlock: false }, { canEnter: ce, underlying: 'NIFTY' })), 'account with no rule at limit → no "differ" line');
+  ok(/entry checks today: 0 \(allowed 0 · denied 0\) · last decision —/.test(h), 'live: checksToday 0 as sent, lastDecision null → "—"');
+  ok(/entry checks today: — · last decision —/.test(R.checksHtml({})), 'no checksToday field → "—", never 0');
+  ok(/allowed NIFTY at 2026-10-13 09:20:00 IST/.test(R.checksHtml({ checksToday: { total: 3, allowed: 2, denied: 1, byReason: { 'max trades': 1 } }, lastDecision: { allow: true, underlying: 'NIFTY', at: '2026-10-13T03:50:00.000Z' } })), 'lastDecision → allowed/denied + underlying + IST time');
+  ok(/no engine consults this module yet/.test(h), 'live: mode text shown');
+  ok(R.ist('2026-10-13T12:03:40.107Z') === '2026-10-13 17:33:40 IST' && R.ist(null) === '—' && R.ist('later') === 'later', 'as-of in IST (UTC+5:30); null → "—"; non-ISO shown as sent');
+  ok(/as of <span title="2026-10-13T12:03:40.107Z">2026-10-13 17:33:40 IST/.test(h), 'live: as-of shown in IST, raw ISO in the tooltip');
+  ok(/execution-engine SENSEX: 2 in a row \(file updated 2026-07-09 15:17:18 IST\)/.test(R.ruleTip(acc.rules.stop_after_consecutive_losses)), 'losses row tooltip: per-engine streak with the file date (old SENSEX streak visible as old)');
+  const bad = clone(acc); bad.mode = EVIL; bad.rules.one_position_per_underlying.wouldBlockFor = [EVIL]; bad.checksToday.byReason = { [EVIL]: 1 }; bad.rules.max_daily_loss_rs.note = EVIL;
+  ok(!/<img/.test(R.panelHtml(bad, { canEnter: ce })), 'T144 fields escaped (mode, wouldBlockFor, byReason, note)');
 }
 
 // ── boot with a fake fetch: 404 HTML / 500 JSON / 200 JSON + can-enter 500 ──

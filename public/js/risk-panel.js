@@ -82,6 +82,8 @@
     if (ou && ou.length) reasons.push('open positions not persisted (open count unknown, not 0): ' + ou.join(', '));
     var dp = rules.max_daily_loss_rs && rules.max_daily_loss_rs.partial;
     if (dp) reasons.push('daily loss: ' + dp);
+    var dn = rules.max_daily_loss_rs && rules.max_daily_loss_rs.note;   /* T144 live: "unrealised P&L is not on disk → not included" */
+    if (dn) reasons.push('daily loss: ' + dn);
     if (s.unreadable && s.unreadable.length) reasons.push('unreadable ledger: ' + s.unreadable.join('; '));
     return { scope: s.scope || '—', partial: reasons.length > 0, reasons: reasons, books: books };
   }
@@ -90,16 +92,48 @@
     r = r || {};
     var cur = r.current && typeof r.current === 'object' ? r.current : null;
     var list = cur ? Object.keys(cur).sort().map(function (u) { return { u: u, n: cur[u] }; }) : null;
-    return { on: r.limit === true ? 'on' : r.limit === false ? 'off' : '—', list: list, violations: r.violations || [], state: r.wouldBlock === true ? 'HIT' : (list ? 'OK' : '—') };
+    return { on: r.limit === true ? 'on' : r.limit === false ? 'off' : '—', list: list, violations: r.violations || [], blockFor: Array.isArray(r.wouldBlockFor) ? r.wouldBlockFor : null, state: r.wouldBlock === true ? 'HIT' : (list ? 'OK' : '—') };
+  }
+
+  /* ISO → "2026-10-13 17:33:40 IST" (IST = UTC+5:30, no DST); anything else is shown as sent */
+  function ist(iso) {
+    var t = typeof iso === 'string' ? Date.parse(iso) : NaN;
+    if (!isFinite(t)) return iso == null ? '—' : String(iso);
+    return new Date(t + 330 * 60000).toISOString().slice(0, 19).replace('T', ' ') + ' IST';
+  }
+
+  /* T144 live: the unit and per-engine streaks as sent, for the row tooltip */
+  function ruleTip(r) {
+    r = r || {};
+    var t = [];
+    if (r.unit) t.push(r.unit);
+    (r.engineStreaks || []).forEach(function (e) {
+      t.push(e.id + ': ' + (isNum(e.consecLosses) ? e.consecLosses : '—') + ' in a row (file updated ' + ist(e.updatedAt) + ')');
+    });
+    if (r.sources && r.sources.length) t.push('read from ' + r.sources.join(', '));
+    return t.join('\n');
+  }
+
+  /* checksToday + lastDecision as sent; null / absent → "—", never 0 */
+  function checksHtml(s) {
+    var c = s.checksToday;
+    var txt = c && isNum(c.total) ? int(c.total) + ' (allowed ' + int(c.allowed) + ' · denied ' + int(c.denied) + ')' : '—';
+    var by = c && c.byReason ? Object.keys(c.byReason).map(function (k) { return k + ' ×' + c.byReason[k]; }) : [];
+    var ld = s.lastDecision;
+    var last = ld && typeof ld === 'object' ? ((ld.allow === true ? 'allowed' : ld.allow === false ? 'denied' : '—') + (ld.underlying ? ' ' + ld.underlying : '') + (ld.at ? ' at ' + ist(ld.at) : '')) : '—';
+    return '<div class="rk-meta muted" data-k="checks">entry checks today: ' + esc(txt) + (by.length ? ' · ' + esc(by.join(', ')) : '') + ' · last decision ' + esc(last) + '</div>';
   }
 
   function stateCls(st) { return st === 'HIT' ? 'rk-hit' : st === 'NEAR' ? 'rk-near' : st === 'OK' ? 'rk-ok' : 'rk-na'; }
 
-  function canEnterHtml(ce, u) {
+  function canEnterHtml(ce, u, status) {
     if (!ce) return '<span class="rk-na">—</span> <span class="muted">canEnter not exposed (needs ' + esc(CAN_URL) + ')</span>';
     if (typeof ce.allow !== 'boolean') return '<span class="rk-na">—</span> <span class="muted">canEnter answer has no allow field</span>';
+    /* T144 live: can-enter answers for scope own while the rows above are the account scope — say so when they disagree */
+    var differ = ce.allow === true && ce.scope === 'own' && status && status.scope !== 'own' && status.anyWouldBlock === true;
     return (ce.allow ? '<b class="rk-ok">no</b>' : '<b class="rk-hit">yes</b>') + ' <span class="muted">for ' + esc(ce.underlying || u || '—') +
-      ' · scope ' + esc(ce.scope || '—') + '</span>' + (ce.reasons && ce.reasons.length ? '<div class="rk-why">' + ce.reasons.map(esc).join(' · ') + '</div>' : '');
+      ' · scope ' + esc(ce.scope || '—') + '</span>' + (ce.reasons && ce.reasons.length ? '<div class="rk-why">' + ce.reasons.map(esc).join(' · ') + '</div>' : '') +
+      (differ ? '<div class="rk-why" data-k="scope-differ">only the option-system\'s own trades are checked here — the account rules above are at their limit (HIT) for all paper books together</div>' : '');
   }
 
   /* the whole panel body from one status() answer (+ optional canEnter answer) */
@@ -111,24 +145,26 @@
     var rows = Object.keys(LABELS).map(function (k) {
       var v = ruleView(k, rules[k]);
       var w = v.pct == null ? 0 : Math.round(v.pct * 100);
-      return '<div class="rk-row" data-rule="' + esc(k) + '"><span class="rk-l">' + esc(v.label) + '</span><span class="rk-v num">' + esc(v.text) + '</span>' +
+      return '<div class="rk-row" data-rule="' + esc(k) + '" title="' + esc(ruleTip(rules[k])) + '"><span class="rk-l">' + esc(v.label) + '</span><span class="rk-v num">' + esc(v.text) + '</span>' +
         '<span class="rk-bar"><i class="' + stateCls(v.state) + '" style="width:' + w + '%"></i></span><span class="rk-st ' + stateCls(v.state) + '">' + esc(v.state) + '</span></div>';
     }).join('');
     var uv = underlyingView(rules.one_position_per_underlying);
     var uHtml = '<div class="rk-row rk-u" data-rule="one_position_per_underlying"><span class="rk-l">One per underlying (' + esc(uv.on) + ')</span><span class="rk-v">' +
       (uv.list == null ? '—' : uv.list.length ? uv.list.map(function (x) { return esc(x.u) + ' ×' + esc(x.n); }).join(', ') : 'no open underlying') +
+      (uv.blockFor && uv.blockFor.length ? '<div class="rk-why" data-k="block-for">no new entry on ' + uv.blockFor.map(esc).join(', ') + ' (already open)</div>' : '') +
       '</span><span class="rk-st ' + stateCls(uv.state) + '">' + esc(uv.state) + '</span></div>';
     var sv = scopeView(s);
     var bookTip = sv.books.map(function (b) { return b.id + ': ' + (b.present ? 'file present' : 'no file') + ', closed ' + (b.closed == null ? '—' : b.closed) + ', open ' + (b.open == null ? 'not persisted' : b.open); }).join('\n');
     var scopeHtml = '<div class="rk-scope"><span class="rk-badge ' + (sv.partial ? 'rk-near' : 'rk-ok') + '">' + (sv.partial ? 'PARTIAL' : 'COMPLETE') + '</span> scope ' + esc(sv.scope) +
       ' · <span title="' + esc(bookTip) + '">' + sv.books.length + ' book(s): ' + sv.books.map(function (b) { return esc(b.id) + (b.open == null ? '*' : ''); }).join(', ') + '</span>' +
       (sv.reasons.length ? '<div class="rk-why">' + sv.reasons.map(esc).join(' · ') + '</div>' : '') + '</div>';
-    var block = '<div class="rk-row rk-ce"><span class="rk-l">Would block new entry</span><span class="rk-v">' + canEnterHtml(opt.canEnter, opt.underlying) + '</span></div>';
+    var block = '<div class="rk-row rk-ce"><span class="rk-l">Would block new entry</span><span class="rk-v">' + canEnterHtml(opt.canEnter, opt.underlying, s) + '</span></div>';
     var any = '<div class="rk-meta muted">' + (s.readOnly === true ? '<span class="rk-badge rk-na" title="the server route only reads the ledgers: it records nothing and stops nothing">READ ONLY</span> ' : '') +
       'any rule at limit (status.anyWouldBlock): ' + (s.anyWouldBlock === true ? 'yes' : s.anyWouldBlock === false ? 'no' : '—') +
-      ' · ' + (s.enforced === false ? 'not enforced — display only' : s.enforced === true ? 'ENFORCED' : 'enforced —') + ' · as of ' + esc(s.asOf || '—') +
+      ' · ' + (s.enforced === false ? 'not enforced — display only' : s.enforced === true ? 'ENFORCED' : 'enforced —') +
+      (s.mode ? ' (' + esc(s.mode) + ')' : '') + ' · as of <span title="' + esc(s.asOf || '') + '">' + esc(ist(s.asOf)) + '</span>' +
       (s.cached === true ? ' (server cache)' : '') + ' · ' + esc(s.config || '') + '</div>';
-    return rows + uHtml + block + scopeHtml + any;
+    return rows + uHtml + block + scopeHtml + checksHtml(s) + any;
   }
 
   /* a JSON error answer (400 bad scope, 500 status failed) — the server's words, never a rule row */
@@ -185,5 +221,5 @@
     else boot(document, window);
   }
 
-  return { NEAR_AT: NEAR_AT, STATUS_URL: STATUS_URL, CAN_URL: CAN_URL, rupee: rupee, ruleView: ruleView, scopeView: scopeView, underlyingView: underlyingView, canEnterHtml: canEnterHtml, panelHtml: panelHtml, errorHtml: errorHtml, unavailableHtml: unavailableHtml, esc: esc, boot: boot };
+  return { NEAR_AT: NEAR_AT, STATUS_URL: STATUS_URL, CAN_URL: CAN_URL, rupee: rupee, ist: ist, ruleTip: ruleTip, checksHtml: checksHtml, ruleView: ruleView, scopeView: scopeView, underlyingView: underlyingView, canEnterHtml: canEnterHtml, panelHtml: panelHtml, errorHtml: errorHtml, unavailableHtml: unavailableHtml, esc: esc, boot: boot };
 });

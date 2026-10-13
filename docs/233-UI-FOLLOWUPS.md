@@ -3404,3 +3404,47 @@ test/ui-running-strikes.test.js (new), test/ui-qa.test.js (the watchlists contra
 **Rollback.** Copy `backups/t182-running_2026-10-13/{watchlists.html → public/, ui-chart.js → public/js/,
 ui-qa.test.js → test/, 233-UI-FOLLOWUPS.md → docs/}`; delete public/js/running-strikes.js,
 public/js/fixtures/running-strikes.json, test/ui-running-strikes.test.js. Static files, no restart.
+
+## T144 live check — Account risk panel on the LIVE risk-module route (2026-10-13 17:3x, after the close, S2)
+
+**Problem.** S1's T129 mount went live in the owner session's 17:05 restart. The live answer
+(`GET /api/risk-module/status`, `?scope=own`, `GET /api/risk-module/can-enter?underlying=NIFTY`, all 200) carries
+fields the panel did not show, and one combination read wrong:
+- `rules.max_daily_loss_rs.note` = "unrealised P&L is not on disk → not included" — the daily-loss figure is
+  realised-only, but the scope badge did not say so.
+- `rules.one_position_per_underlying.wouldBlockFor` = [NIFTY, SENSEX] — only the HIT word was shown.
+- `checksToday {total, allowed, denied, byReason}`, `lastDecision`, `mode` ("read-only — no engine consults this
+  module yet"), `engineStreaks[]` (per-engine loss streaks with file dates) — not shown.
+- `asOf` was printed as raw UTC ISO.
+- can-enter answers for scope **own** (allow: true, "would block: no") right under account rows that are HIT
+  (trades 6 / 6, losses 2 / 2, one-per-underlying) — a reader could take "no" as "the account may enter".
+
+**Change (public/js/risk-panel.js, option-system.html ?v=20261013b).**
+- Daily-loss `note` → a PARTIAL reason with the backend words (a note alone now makes the scope PARTIAL).
+- `wouldBlockFor` → "no new entry on NIFTY, SENSEX (already open)" under the one-per-underlying row.
+- New line "entry checks today: N (allowed a · denied d) · <byReason> · last decision <allowed/denied U at IST>";
+  missing field → "—", never 0.
+- `mode` text in brackets after "not enforced — display only"; as-of in IST ("2026-10-13 17:33:40 IST"), raw ISO
+  in the tooltip; non-ISO shown as sent.
+- Row tooltips: the backend `unit`, per-engine streaks ("execution-engine SENSEX: 2 in a row (file updated
+  2026-07-09 15:17:18 IST)") and the source files.
+- When can-enter is scope own + allow true while the account status has anyWouldBlock true → one line: "only the
+  option-system's own trades are checked here — the account rules above are at their limit (HIT) for all paper
+  books together". Not shown for a scope-own status or when no account rule is at its limit.
+- Nothing computed that the backend answers; HIT still only from `wouldBlock`; no POST; every string escaped.
+
+**Evidence (Verified).** Live answers saved untrimmed in test/fixtures/ui-risk-live-2026-10-13.json (GET only).
+Live panel: daily loss ₹-1,096 / ₹-10,000 OK · open 2 / 3 OK · trades 6 / 6 HIT · losses 2 / 2 HIT ·
+one-per-underlying NIFTY ×1, SENSEX ×1 HIT · would block NIFTY (own) no + the scope line · PARTIAL (strangle-engine,
+trend-ride-engine open not persisted; 2 closed trades without ₹; unrealised not included) · checks today 0 · last
+decision — · READ ONLY. test/ui-risk 62 → 79; 51 files (ui-* + perf-budget) pass. Headless Edge 1366/390 ×
+dark/light on the live page, GET only: sideways 0, panel clip 0, non-GET 0, console only the favicon 404. The
+page's 6 / 3 overflow regions are pre-existing and outside the panel (rail, tab strip, ticker, sideways-only wide
+tables allowed by T117). Shots + JSON `reports/ui/2026-10-13/t144/t144-live-*`.
+
+**Note for S1 (no request).** `stop_after_consecutive_losses.engineStreaks` includes execution-engine SENSEX with
+consecLosses 2 from a file last updated 2026-07-09; the panel shows the date so the age is visible.
+
+**Rollback.** Copy `backups/t144-live_2026-10-13/{risk-panel.js → public/js/, ui-risk.test.js → test/}`, set
+option-system.html back to `risk-panel.js?v=20261013`, delete test/fixtures/ui-risk-live-2026-10-13.json. Static
+files, no restart.
