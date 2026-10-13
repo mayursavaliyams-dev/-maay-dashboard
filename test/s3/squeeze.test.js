@@ -50,6 +50,13 @@ ok(Q.outcome(Q.minuteMap([]), M0, 1, 0.005) === null, 'no entry bar → null (no
   ok(H2.length === 1 && H2[0].dir === 'UP' && new Date(H2[0].t).toISOString() === '2024-03-05T03:51:00.000Z', 'H2: +0.6 % by the 09:20 close → UP, decision 09:21 IST');
 }
 
+{
+  const { edgeCount } = require('../../backtest-s3/h2-float-edge.js');
+  const day = (c) => [{ t: Date.parse('2024-03-05T09:15:00+05:30') / 1000, o: 100, h: 100, l: 100, c: 100 }, { t: Date.parse('2024-03-05T09:20:00+05:30') / 1000, o: 100, h: 101, l: 100, c }];
+  const r = edgeCount(new Map([['a', day(100.5)], ['b', day(100.6)], ['c', day(100.2)]]), 0.005);
+  ok(r.missed === 1 && r.counted === 1, 'float edge: exact +0.5 % (100 → 100.5) counted as missed, +0.6 % counted, +0.2 % neither');
+}
+
 console.log('parity with S1 replay (live evSqueeze)');
 {
   const D = require('../../backtest-s3/data.js');
