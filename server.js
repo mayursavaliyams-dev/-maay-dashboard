@@ -1667,7 +1667,8 @@ app.get('/api/oi-change', async (req, res) => {
         ? { strike: k, ce: { changeOI: sub(c.ce, b.ce), oi: c.ce, volume: c.vCe }, pe: { changeOI: sub(c.pe, b.pe), oi: c.pe, volume: c.vPe } }
         : { strike: k, ce: { changeOI: c.dCe, oi: c.ce, volume: c.vCe }, pe: { changeOI: c.dPe, oi: c.pe, volume: c.vPe }, fallback: true };
     });
-    res.json({ instrument: inst, atmStrike: atm, spotPrice: spot, window: win, snapshots: arr.length,
+    /* T177: expiry = the Dhan chain these strikes came from (contract-name names every leg) */
+    res.json({ instrument: inst, atmStrike: atm, spotPrice: spot, expiry: chain.expiry || null, window: win, snapshots: arr.length,
       chainAt, chainAgeSec: chainAt === null ? null : Math.round((Date.now() - chainAt) / 100) / 10,
       baselineAt: base ? new Date(base.t + 5.5 * 3600e3).toISOString().slice(11, 16) : null,
       baselineSpot: base ? base.spot : null, strikes });
@@ -1760,7 +1761,7 @@ app.get('/api/oi-signals', async (req, res) => {
     }
 
     res.json({
-      ok: true, instrument: inst, window: win, atmStrike: atm, spotPrice: spot,
+      ok: true, instrument: inst, window: win, atmStrike: atm, spotPrice: spot, expiry: chain.expiry || null,   // T177
       chainAt, chainAgeSec: chainAt === null ? null : Math.round((Date.now() - chainAt) / 100) / 10,
       snapshots: arr.length, baselineAt: base ? new Date(base.t + 5.5 * 3600e3).toISOString().slice(11, 16) : null,
       spotMove, premiumAware: !!base,
@@ -12791,7 +12792,8 @@ app.get('/api/option-chain-full', async (req, res) => {
       return { strike, isATM: strike === atm, ce: buildLeg(row.ce, 'CE'), pe: buildLeg(row.pe, 'PE') };
     });
 
-    res.json({ inst, spot: +spot.toFixed(2), atm, interval, depth, rows, ts: Date.now() });
+    /* T177: the expiry the chain was fetched for (Dhan) — contract-name gives every CE/PE row its full name */
+    res.json({ inst, spot: +spot.toFixed(2), atm, interval, depth, expiry: chain.expiry || null, rows, ts: Date.now() });
   } catch (err) {
     if (err?.code === 'DHAN_AUTH' || err?.code === 'DHAN_AUTH_BLOCKED' || err?.status === 401 || err?.status === 403) {
       return res.status(503).json({ error: err.message, code: 'BROKER_AUTH_REQUIRED', tokenStatus: '/api/broker/token-status', rows: [] });
@@ -14151,7 +14153,7 @@ app.get('/api/watchlist', async (req, res) => {
       };
     });
 
-    res.json({ rows, spot, atm, inst, seg, lotSize: meta.lotSize, source: Object.keys(fq).length ? DATA_SOURCE : 'chain' });
+    res.json({ rows, spot, atm, inst, seg, expiry: chain.expiry || null, lotSize: meta.lotSize, source: Object.keys(fq).length ? DATA_SOURCE : 'chain' });   // T177: expiry of the chain
   } catch (err) {
     if (err?.code === 'DHAN_AUTH' || err?.code === 'DHAN_AUTH_BLOCKED' || err?.status === 401 || err?.status === 403) {
       return res.status(503).json({

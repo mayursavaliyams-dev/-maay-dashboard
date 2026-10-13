@@ -39,3 +39,17 @@ checked by the same validator as every other key, saved only through POST /api/c
   any change with "brokerChart: unknown key" (the same is already true for running.* since 17:25).
 - Tests: test/broker-chart-config-t179.test.js 30/30 (was a 5-check characterization), option-config 118, phase0 79,
   config-guard 43, route-snapshot 19, every suite that reads option-config + the ratchets green.
+
+## §T177 step 1 — expiry on four chain routes (S1 loop 18:0x, 2026-10-13)
+
+Measured first (GET /api/contract-name/status at 18:0x, after the 17:05 restart): 2,044 answers, 416,740 contract rows,
+29,030 without an expiry. Top of routesWithoutExpiry: /api/option-chain-full 8,885 rows (100 %), /api/ema-scanner 7,984
+(97.9 %), /api/oi-change 1,944, /api/watchlist 1,640, /api/oi-signals 958, /api/opt-at-low/outcomes 750, /api/agents/trades 742.
+
+Fix (server.js, additive): option-chain-full, oi-change, oi-signals and watchlist each build their rows from ONE Dhan chain
+(meta.chainGetter), whose answer carries `expiry` (ISO date the chain was fetched for — measured: NIFTY 2026-10-13,
+SENSEX 2026-10-15, BANKNIFTY 2026-10-27). Each body now has `expiry: chain.expiry || null` at the top; the contract-name
+hook inherits it into every CE/PE row and still accepts it only when the Dhan master or a Dhan expiry list has it.
+Test: test/contract-expiry-t177.test.js 18/18 (source + enrich on each answer shape; an unlisted expiry and a null expiry
+still print "—"). Live at the next restart. Next (step 2): ema-scanner rows, opt-at-low (+ outcomes), agents trades,
+pattern-signals, option-strike-history — each from the expiry its own data was built from, never a computed weekday.
