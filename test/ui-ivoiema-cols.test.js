@@ -187,5 +187,18 @@ const tick = () => new Promise((r) => setTimeout(r, 15));
   ok(!/<img src=x/.test(body), 'backend strings escaped in the main table (no raw <img>)');
   ok(/&lt;img src=x onerror=alert\(1\)&gt;/.test(body), 'the evil symbol / news / mismatch / flag text appears escaped');
 
+  // ── 7. T172 IV %ile cell: "short" only when the backend's counts say so ──
+  const P = win.ivOiEma.ivPctCell;
+  // live /api/iv-oi-ema/table 2026-10-13 12:3x IST, FINNIFTY row (iv fields as sent)
+  const FIN = { now: null, ce: null, pe: null, at: null, src: null, dOpen: null, d30: null, vs7: null, avg7: 16.571428571428573, pct: null, pctDays: 93, pctMinDays: 20, rising: null, level: null, history: 'IV history short (93/20 days)' };
+  const fin = P(FIN);
+  ok(/>n\/a</.test(fin) && !/>short/.test(fin), 'live FINNIFTY (pct null, 93 of 20 days, IV Now null) → "n/a", not "short 93/20d"');
+  ok(/no live IV reading now/.test(fin) && /server: IV history short \(93\/20 days\)/.test(fin), 'tooltip: no live IV now + the server text as sent');
+  ok(P({ now: 21, pct: null, pctDays: 7, pctMinDays: 20, history: 'IV history short (7/20 days)' }).indexOf('>short 7/20d<') >= 0, 'pctDays 7 < pctMinDays 20 → "short 7/20d"');
+  ok(P({ now: 21, pct: 91.4, pctDays: 93, pctMinDays: 20 }) === '91', 'pct sent → the number (no tag)');
+  const nd = P({ now: 21, pct: null, pctDays: null, pctMinDays: 20 });
+  ok(/>—</.test(nd) && /— of 20 days needed/.test(nd) && !/has 0/.test(nd) && !/>short/.test(nd), 'pctDays null → "—", never 0 days, never "short"');
+  ok(!/<img/.test(P({ now: null, pct: null, history: EVIL })), 'server history text escaped');
+
   console.log(`\n${pass} passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

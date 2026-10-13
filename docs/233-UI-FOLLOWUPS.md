@@ -3093,3 +3093,25 @@ sideways 0, panel clip 0, non-GET 0, console only the expected 404/500 lines. Sc
 
 **Rollback.** `git checkout <parent> -- public/js/risk-panel.js public/option-system.html test/ui-risk.test.js`.
 Static files, no restart. Backup `backups/t144-risk_2026-10-13/`.
+
+## T172 — iv-oi-ema IV %ile: "short" only when the backend's day counts say so (2026-10-13 12:5x, market hours, S2)
+
+**Problem.** The IV %ile cell printed "short N/Md" for EVERY null percentile. Live /api/iv-oi-ema/table 12:3x:
+FINNIFTY and MIDCPNIFTY send `iv.pct null, pctDays 93, pctMinDays 20, iv.now null, history 'IV history short
+(93/20 days)'` — 93 days is MORE than the 20 needed; the real reason is that there is no live IV reading for those
+two indices (no chain captured, S1 T137). The page said "short 93/20d"; it also printed a missing day count as 0.
+
+**Change (public/js/iv-oi-ema-view.js, new pure ivPctCell, exported on window.ivOiEma).** pct sent → the number.
+pct null: "short d/Md" only when pctDays < pctMinDays (both numbers sent); iv.now null → "n/a" with the tooltip
+"no live IV reading now (IV Now is empty), so no percentile"; otherwise "—". The tooltip always carries the
+backend's iv.history text as sent ("server: …"); a null day count shows "—", never 0. T149 (percentile for the two
+indices once T137 captures their chains) is unchanged and still waits on S1.
+
+**Evidence (Verified).** test/ui-ivoiema-cols 48 → 54 (the live FINNIFTY iv object verbatim, short 7/20, sent pct,
+null pctDays, escaping). 52 files (ui-* + perf-budget + repo-integrity + testing-rule + iv-oi-ema + ema-scanner)
+pass. Headless Edge 1366/390 live INDEX tab, GET only: NIFTY 70 · SENSEX 67 · BANKNIFTY 64 (unchanged) ·
+FINNIFTY n/a · MIDCPNIFTY n/a; sideways 0, page errors 0, non-GET 0. Script reports/ui/2026-10-13/t144/t172-headless.js.
+Backend text "IV history short (93/20 days)" is misleading too → MAILBOX S2 → S1 12:5x.
+
+**Rollback.** `git checkout <parent> -- public/js/iv-oi-ema-view.js test/ui-ivoiema-cols.test.js`. Static, no restart.
+Backup `backups/t172-ivpct_2026-10-13/`.

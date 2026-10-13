@@ -77,7 +77,7 @@
     ['IV Now', function (r) { return r.iv.now; }, function (r) { return '<span title="' + esc(r.iv.src || '') + '">' + f(r.iv.now) + '</span>'; }, ''],
     ['IV Δ Open', function (r) { return r.iv.dOpen; }, function (r) { return '<span class="' + cls(r.iv.dOpen) + '">' + sg(r.iv.dOpen) + '</span>'; }, ''],
     ['IV vs 7D', function (r) { return r.iv.vs7; }, function (r) { return '<span class="' + cls(r.iv.vs7) + '" title="7-day avg ' + f(r.iv.avg7) + '">' + sg(r.iv.vs7) + '</span>'; }, ''],
-    ['IV %ile', function (r) { return r.iv.pct; }, function (r) { return ok(r.iv.pct) ? f(r.iv.pct, 0) : '<span class="mut" title="IV history short' + (ok(r.iv.pctMinDays) ? ' (needs ' + r.iv.pctMinDays + ' days, has ' + (ok(r.iv.pctDays) ? r.iv.pctDays : 0) + ')' : '') + '. ' + esc(r.iv.history || '') + '">short' + (ok(r.iv.pctMinDays) ? ' ' + (ok(r.iv.pctDays) ? r.iv.pctDays : 0) + '/' + r.iv.pctMinDays + 'd' : '') + '</span>'; }, ''],
+    ['IV %ile', function (r) { return r.iv.pct; }, function (r) { return ivPctCell(r.iv); }, ''],
     ['OI Buildup', function (r) { return r.oi.buildup; }, function (r) { return '<span title="' + esc(r.oi.window || '') + '">' + esc(r.oi.buildup ? r.oi.buildup.split(' (')[0] : '—') + '</span>'; }, 'l'],
     ['OI Δ 15m', function (r) { return r.oi.d15Pct; }, function (r) { return '<span class="' + cls(r.oi.d15Pct) + '">' + sg(r.oi.d15Pct) + (ok(r.oi.d15Pct) ? '%' : '') + '</span>'; }, ''],
     ['PCR', function (r) { return r.oi.pcr; }, function (r) { return f(r.oi.pcr); }, ''],
@@ -112,6 +112,21 @@
      NSE Indices constituent lists (Nifty Total Market + Nifty 500), copied exactly as published, with source + asOf.
      The backend value ALWAYS wins; the map is used only when r.sector.index is null, shown with an "NSE" tag; a symbol
      in neither shows "—" with the backend's reason. The page invents no sector name. */
+  /* T172: IV %ile — pct as sent. A null pct says "short" ONLY when the backend's own counts say so
+     (pctDays < pctMinDays); no live IV reading now (iv.now null) → "n/a"; anything else → "—". The backend's
+     iv.history text is always in the tooltip as sent; a null day count is "—", never 0.
+     (Live 2026-10-13: FINNIFTY/MIDCPNIFTY pct null, 93/20 days, iv.now null — the old cell said "short 93/20d".) */
+  function ivPctCell(iv) {
+    iv = iv || {};
+    if (ok(iv.pct)) return f(iv.pct, 0);
+    var hasD = ok(iv.pctDays), hasM = ok(iv.pctMinDays);
+    var days = (hasD ? iv.pctDays : '—') + ' of ' + (hasM ? iv.pctMinDays : '—') + ' days needed';
+    var server = iv.history ? ' · server: ' + iv.history : '';
+    if (hasD && hasM && iv.pctDays < iv.pctMinDays) return '<span class="mut" title="' + esc('IV history short (needs ' + iv.pctMinDays + ' days, has ' + iv.pctDays + ')' + server) + '">short ' + iv.pctDays + '/' + iv.pctMinDays + 'd</span>';
+    if (iv.now === null) return '<span class="mut" title="' + esc('no live IV reading now (IV Now is empty), so no percentile · history ' + days + server) + '">n/a</span>';
+    return '<span class="mut" title="' + esc('percentile not sent · history ' + days + server) + '">—</span>';
+  }
+
   var SECTOR_MAP = null;
   function mapSector(sym) { return SECTOR_MAP && SECTOR_MAP.map && Object.prototype.hasOwnProperty.call(SECTOR_MAP.map, sym) ? SECTOR_MAP.map[sym] : null; }
   function sectorCell(r) {
@@ -592,5 +607,5 @@
   if (P.get('view') === 'stats') RV.view = 'stats';
   var tab = P.get('tab'); if (tab) { var tb = document.querySelector('#tabs button[data-t="' + tab + '"]'); if (tb) tb.click(); }
   loadTable(false).then(function () { if (P.get('symbol')) openChart(P.get('symbol'), Number(P.get('tf')) || 5, P.get('at') ? Number(P.get('at')) : null); });
-  window.ivOiEma = { openChart: openChart, closeChart: closeChart, legacyOpen: legacyOpen, columns: COLS.map(function (c) { return c[0]; }), defaultHidden: DEFAULT_HIDDEN, missingTip: MISSING_TIP, sectorCell: sectorCell, setSectorMap: setSectorMap };
+  window.ivOiEma = { openChart: openChart, closeChart: closeChart, legacyOpen: legacyOpen, columns: COLS.map(function (c) { return c[0]; }), defaultHidden: DEFAULT_HIDDEN, missingTip: MISSING_TIP, sectorCell: sectorCell, ivPctCell: ivPctCell, setSectorMap: setSectorMap };
 })();
