@@ -271,3 +271,5 @@ Spec notes: PROMPT-OPTION-SYSTEM.md v1.2 is NOT in the repo or Downloads (only v
   3. T48 (P2) close: outlook accuracy graded + P5-on-missed-grade check (read-only).
   4. After 15:30: T156 (P1) squeezeBreakout only on FINAL bars + drop previous-session bar; T129 (P1) mount risk-module read-only.
   5. After 15:45: T128 (P1) Phase 2 re-verify on 10-13 ws-bars (≤ 45 calls) + T132 10-13 official re-run (≤ 400 calls); then S2 T139 outage list.
+
+- 08:03 loop (scheduled): started 08:03:08 = at the 08:04 stop-new-work cutoff (hard stop 08:12), so NO new work started. Planned restart for T157 NOT done: tests + restart + route/token check cannot finish safely before the 08:12 kill, and a half-done restart could leave the bot down at 09:15. Bot left as is (up since 03:08, T157 code committed but not live). Next: restart is now a market-hours question — T157 is a P1-class guard, not P0, so per §3 no restart 09:15-15:30; restart after 15:30 (first S1 loop after close), then verify POST /api/alerts-engine/settings refuses a partial body. No code changed, tests untouched (last npm 350/350 at 07:03). MAILBOX/APPROVALS/IDEAS not re-read this loop (no time).
