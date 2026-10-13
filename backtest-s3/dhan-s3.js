@@ -5,6 +5,9 @@
  * a token, refuses 08:55–15:35 on weekdays. S3 adds its own owner rules on top (TEAM-PROTOCOL API split, 2026-10-13):
  *   - only 16:00–08:00 IST (any day)
  *   - ≤ 15,000 S3 calls per NIGHT (16:00 day D → 08:00 day D+1), counted from the s3-* ledger lines
+ *   - the shared day counter data/api-calls/<IST day>.json (S1 api-calls.js, docs/248) is asked BEFORE every request:
+ *     source 's3', mustExist (no day file → 0 calls), prepay (phase4-dhan's lane gate then does not count it twice);
+ *     a refusal (S3 cap 15,000/day, or the day total past 36,000 because the bot used it) stops the job
  * A refusal throws { code: 'S3_STOP' } so a fetch job stops cleanly and resumes next night from its checkpoints.
  */
 const fs = require('fs');
@@ -45,6 +48,9 @@ function nightCount(ms = Date.now()) {
 }
 
 let _used = null, _checkedAt = 0;
+let _gate = (endpoint) => require(path.join(ROOT, 'api-calls.js')).reserve('s3', 1, { endpoint, mustExist: true, prepay: true });
+/** tests only: replace the shared-counter gate (never touch the real data/api-calls file from a test) */
+function _setGate(fn) { _gate = fn; _used = null; }
 function init(job, opts = {}) { D.init({ worker: `s3-${job}`, gapMs: opts.gapMs || 1500 }); }
 
 async function post(endpoint, body, meta = {}) {
@@ -52,9 +58,11 @@ async function post(endpoint, body, meta = {}) {
   const now = Date.now();
   if (_used === null || now - _checkedAt > 60e3) { _used = nightCount(now); _checkedAt = now; }
   if (_used >= NIGHT_BUDGET - STOP_MARGIN) throw Object.assign(new Error(`S3 night budget reached (${_used} of ${NIGHT_BUDGET})`), { code: 'S3_STOP' });
+  const g = await _gate(endpoint);
+  if (!g || !g.ok) throw Object.assign(new Error(`shared counter refused (${g ? g.code : 'NO_ANSWER'}): ${g ? g.reason : 'no answer'}`), { code: 'S3_STOP', budget: g || null });
   _used++;
   const r = await D.post(endpoint, body, meta);
   return r;
 }
 
-module.exports = { init, post, inWindow, nightOf, nightCount, NIGHT_BUDGET, istParts };
+module.exports = { init, post, _setGate, inWindow, nightOf, nightCount, NIGHT_BUDGET, istParts };
