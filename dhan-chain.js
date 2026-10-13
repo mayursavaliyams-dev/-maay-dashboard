@@ -40,6 +40,7 @@ const fs = require('fs');
 const path = require('path');
 const auth = require('./dhan-auth');
 const rate = require('./dhan-rate');
+const contractName = require('./contract-name');   // records each Dhan expiry list (docs/252: expiry only from Dhan)
 
 const BASE = () => String(process.env.DHAN_BASE_URL || 'https://api.dhan.co').replace(/\/+$/, '');
 const CLIENT = () => String(process.env.DHAN_CLIENT_CODE || process.env.DHAN_CLIENT_ID || '').trim();
@@ -150,6 +151,7 @@ class DhanChain {
       return { ok: false, reason: `HTTP_${r.status}`, detail: why || 'no expiry list' };
     }
     const expiries = [...new Set(list.map(String))].sort();
+    contractName.noteExpiryList(sym, expiries, 'dhan-expirylist');
     this._expiry.set(sym, { day, expiries });
     return { ok: true, expiries, cached: false };
   }

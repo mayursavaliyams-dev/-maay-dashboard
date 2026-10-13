@@ -27,6 +27,7 @@
  */
 const auth = require('./dhan-auth');
 const rate = require('./dhan-rate');
+const contractName = require('./contract-name');   // records each Dhan expiry list (docs/252: expiry only from Dhan)
 
 const BASE = () => String(process.env.DHAN_BASE_URL || 'https://api.dhan.co').replace(/\/+$/, '');
 const CLIENT = () => String(process.env.DHAN_CLIENT_CODE || process.env.DHAN_CLIENT_ID || '').trim();
@@ -534,6 +535,7 @@ class DhanConnector {
     const j = await this._serialiseChain(() => this._post('/v2/optionchain/expirylist', { UnderlyingScrip: meta.id, UnderlyingSeg: meta.chainSeg }));
     const list = ((j && (j.data || j.Data)) || []).map(String).sort();
     if (!list.length) throw new Error(`Dhan: no expiry list for ${inst}`);
+    contractName.noteExpiryList(inst, list, 'dhan-expirylist');
     this._expiry.set(inst, { day, list });
     return list;
   }

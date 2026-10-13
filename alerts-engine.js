@@ -30,6 +30,7 @@ const { spawn } = require('child_process');
 const { dataPath } = require('./data-paths.js');
 const { writeFileAtomicSync, writeJsonSync, readJsonSync } = require('./safe-write');
 const prob = require('./alerts-prob.js');
+const CN = require('./contract-name.js');   // owner's contract name (docs/252): 'NIFTY 14 OCT 2026 PE 24850.00'
 /* A catch that keeps its fallback still says what happened (PERF-DEBT T14): one line per site per minute. */
 const _warnAt = new Map();
 function warnOnce(where, e) {
@@ -621,7 +622,9 @@ function barsFromMinutes(p, tf, upto) {
 /* ════════════════════════════════════════════════════════════════════════════════════════════
    4. THE MESSAGE (owner's format: Gujarati text, symbols and labels in English)
    ════════════════════════════════════════════════════════════════════════════════════════════ */
-function contractName(c) { return c ? `${c.sym}${isNum(c.strike) ? ' ' + c.strike : ''}${c.type ? ' ' + c.type : ''}${c.expiry ? ` (exp ${dMon(c.expiry)})` : ''}` : ''; }
+// owner rule 2026-10-13: '<UNDERLYING> <DD> <MON> <YYYY> <CE|PE> <STRIKE.00>'; expiry only from the Dhan master /
+// expiry list (contract-name.js) — an unlisted expiry prints '—', never a guessed date
+function contractName(c) { return c ? CN.nameOf({ underlying: c.sym, optionType: c.type, strike: c.strike, expiry: c.expiry, securityId: c.securityId }) : ''; }
 function probText(pr, k) {
   if (!pr) return 'Prob n/a';
   if (!pr.measured) return `Prob n/a (n=${pr.n || 0}${pr.reason && !/^n=/.test(pr.reason) ? '; ' + pr.reason : ''})`;
@@ -1562,7 +1565,7 @@ class AlertsEngine {
       const title = heavy ? `Heavy ${side} writing at ${r.strike} — strength ${r.strength}/10${ms.measured ? '' : ' [unmeasured]'}`
         : `${side} writers covering near spot ${r.strike} — strength ${r.strength}/10${ms.measured ? '' : ' [unmeasured]'}`;
       const sgn = (v) => (v > 0 ? '+' : '') + v;
-      out.push({ rule, subject: `${x.sym} ${r.strike} ${r.type}`, tag: x.src, level: r.strength, rank: r.strength, price: x.spot, title,
+      out.push({ rule, subject: CN.nameOf({ underlying: x.sym, optionType: r.type, strike: r.strike, expiry: x.expiry || r.expiry }), tag: x.src, level: r.strength, rank: r.strength, price: x.spot, title,
         onceKey: `wf|${id}`, chart: writingFlow.chartUrl(x.sym, x.tf, k.t),
         fields: { score: `${r.strength}/10`, side: 'n/a (descriptive)',
           extra2: [`OI ${writingFlow.fmtC(r.dOIc)} contracts (${sgn(r.dOIpct)}%)`, `Premium ${r.dPpct === null ? '—' : sgn(r.dPpct) + '%'}`, `${x.tf}-min candle ${k.hmOpen}–${k.hmClose}`, `Spot ${x.spot} (${r.distPct}% to strike)`, ...(heavy ? [] : [`${x.distAtr} ATR from spot (ATR ${x.atr})`])],

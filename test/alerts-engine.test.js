@@ -6,6 +6,8 @@
    temp directory. */
 const assert = require('assert'); const fs = require('fs'); const os = require('os'); const path = require('path'); const zlib = require('zlib');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m); };
+// contract names come from the Dhan master (docs/252): a fixture, so the test does not depend on today's master
+require('../contract-name.js')._useFiles({ master: require('path').join(__dirname, 'fixtures', 'contract-master.sample.csv') });
 const AE = require('../alerts-engine.js');
 const prob = require('../alerts-prob.js');
 const { AlertsEngine, chartLink, candleOpen, validateConfig, defaultConfig, RULES, RULE } = AE;
@@ -225,7 +227,7 @@ const cell = (n, h2, h5, h25 = 0, clusters = 12) => ({ n, days: 9, clusters, end
   const a1 = fired(fire(E, ctx), 'cand2x');
   ok(a1.length === 1 && a1[0].priority === 'P1' && a1[0].tag === 'INDEX', '2X candidate fires: P1, tagged [INDEX]');
   const txt = a1[0].text;
-  ok(/^\[P1\]\[INDEX\] NIFTY 25000 CE \(exp 13-Oct\) — 2X candidate/.test(txt), 'message line 1 in the owner\'s format');
+  ok(/^\[P1\]\[INDEX\] NIFTY 13 OCT 2026 CE 25000\.00 — 2X candidate/.test(txt), 'message line 1 in the owner\'s format (contract name = Dhan/TradingView search form, docs/252)');
   ok(/Premium ₹10\.50 \| Potential \d+X \| Prob 0\.35 \(n=40, 9 sessions\) \| Score n\/a \| Side CALL/.test(txt), 'line 2: premium, potential, measured prob with n and sessions, side');
   ok(/Lots for ₹25,000: 36 \| Zero risk ₹24,570/.test(txt) && /Chart: http:\/\/localhost:3000\/chart-any\.html\?inst=NIFTY&type=CE&strike=25000/.test(txt), 'line 3: lots for the budget, the amount at risk, the chart link');
   ok(/[઀-૿]/.test(txt.split('\n')[3]), 'the explanation line is Gujarati');

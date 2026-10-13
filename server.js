@@ -193,6 +193,10 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json());
+// Owner rule 2026-10-13: every /api JSON contract row carries underlying, expiryDate, optionType, strike,
+// contractName ('NIFTY 14 OCT 2026 PE 24850.00'), securityId — expiry ONLY from the Dhan master /
+// expiry list (contract-name.js, docs/252). Installed before every route so it sees every res.json.
+try { require('./contract-name.mount').installJsonHook(app); } catch (e) { console.error('[contract-name] json hook failed:', e.message); }
 
 // ── AUTH (opt-in · no-op unless AUTH_ENABLED=true) ───────────────────────────
 const auth = require('./auth');
@@ -15381,6 +15385,7 @@ try { require('./hypotheses.mount.js').mount(app); console.log('[hypotheses] mou
 /* <<< hypotheses mount <<< */
 /* >>> api-calls mount (T158 docs/248) — shared daily Dhan call counter, read-only route >>> */
 try { require('./api-calls.js').mount(app); console.log('[api-calls] mounted — /api/api-calls/today'); } catch (e) { console.error('[api-calls] mount failed:', e.message); }
+try { require('./contract-name.mount').mount(app); console.log('[contract-name] mounted — /api/contract-name, /api/contract-name/status'); } catch (e) { console.error('[contract-name] mount failed:', e.message); }
 /* <<< api-calls mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }

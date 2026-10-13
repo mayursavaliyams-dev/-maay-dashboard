@@ -297,8 +297,12 @@ class HLVerifier {
   toCSV() {
     const cols = ['at', 'key', 'kind', 'price', 'status', 'level', 'tier', 'reason', 'seq', 'exchTs', 'source'];
     const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    return [cols.join(',')]
-      .concat(this._log.map((e) => cols.map((c) => esc(e[c])).join(',')))
+    // owner's contract name (docs/252) as the LAST column; the key "NIFTY:24850CE" carries no expiry,
+    // so the date part is "—" (never guessed)
+    const CN = require('./contract-name');
+    const nameOf = (key) => { const m = /^([A-Z0-9&-]+):(\d+(?:\.\d+)?)(CE|PE)$/.exec(String(key || '')); return m ? CN.nameOf({ underlying: m[1], strike: m[2], optionType: m[3] }) : ''; };
+    return [cols.concat('contractName').join(',')]
+      .concat(this._log.map((e) => cols.map((c) => esc(e[c])).concat(esc(nameOf(e.key))).join(',')))
       .join('\n');
   }
 }

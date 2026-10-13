@@ -15,6 +15,10 @@ You are **S1**. Unattended scheduled run, max 30 minutes.
    nothing was skipped: every next hourly slot tried again, and 08:15 token, 17:00 report and 22:30 plan
    always ran (plus a local summary if they hit the limit). Plan per day: S1 17 loops (07:03–23:03),
    S2 17 (07:33–23:33), S3 17 at night (16:18–08:18; Sat–Sun 24).
+   Contract names (owner rule, docs/252): every option/future in the report is written exactly as
+   `NIFTY 14 OCT 2026 PE 24850.00` / `AMBUJACEM 27 OCT 2026 FUT` — take `contractName` from the API row or
+   run `node contract-name.js <UNDERLYING> <yyyy-mm-dd> <CE|PE> <strike>`; never type a date yourself
+   (an expiry the Dhan master does not list prints "—").
 4. Write DAILY-REPORT.md (replace today's section, keep earlier days) in **Gujarati script, simple words**,
    8 sections: (1) આજે શું થયું (2) S1 કામ (3) S2 ભાગ (4) S3 ભાગ (5) પેપર ટ્રેડ / બજાર (numbers with
    n and window) (6) API ખર્ચ અને Dhan calls (today / month / % / forecast; S1 and S3 shares)
