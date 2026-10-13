@@ -3717,3 +3717,20 @@ sideways-only box (overflow-x auto, overflow-y hidden); fit.js keeps the sticky 
 and phone unchanged. Measured after: page sideways 0 at 390 / 700 / 900 / 1001 / 1024 / 1100 / 1366; box
 vertical clip 0; header stays on top when the window scrolls (shots reports/ui/2026-10-13/t207/).
 Test: test/ui-width 21 → 22. Rollback: `git revert` the T207 commit.
+
+## T208 — tablet-width (900 px) sideways sweep (2026-10-13 22:4x)
+
+T196 swept every ui-kit page at 1024 only. A headless Edge sweep of all 59 live ui-kit pages at 900 px (GET
+only, script tmp/s2-t208-sweep.js) flagged 5 pages wider than the window; JS errors 0, non-GET 0.
+
+| Page | Was (900 px) | Cause | Fix | After (390 / 700 / 900 / 1000-1024 / 1100 / 1366) |
+|---|---|---|---|---|
+| fo-monitor.html | 442 px | ≤ 1100 px one-column fallback was `1fr` (= minmax(auto,1fr)): the nowrap contract names sized the column to 1048 px | `minmax(0,1fr)` | 0 everywhere; names wrap inside the card (shot reports/ui/2026-10-13/t208/fom-900-*.png) |
+| heatmap.html | 81 px | chain table 705 px, sideways box only ≤ 700 px | box up to 1023 px | 0 |
+| oi.html | 77 px | PCR table, sideways box only ≤ 600 px | box also 601-1023 px | 0 |
+| help.html | 4 px | doc tab bar wrapped only ≤ 600 px | wraps ≤ 1100 px | 0 |
+| outlook.html | 11 px | not found yet: every element past the edge sits inside a clipped box (stock links, fit.js foot bar) | left open (T208 part 2 TODO) | — |
+
+Tests: test/ui-width 22 → 26, test/ui-three-pages heatmap rule updated to the new range (98 pass); 57 files
+(ui-* + perf-budget + fo-analyst + testing-rule + repo-integrity + ema-scanner) pass. Part 1 b576ebd3
+(heatmap, oi); part 2 commit = fo-monitor + help. Rollback: `git revert` those commits.

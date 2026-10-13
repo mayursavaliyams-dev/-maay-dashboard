@@ -97,6 +97,11 @@ ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflo
   const hm = fs.readFileSync(path.join(PUB, 'heatmap.html'), 'utf8'), oi = fs.readFileSync(path.join(PUB, 'oi.html'), 'utf8');
   ok(/@media \(max-width:1023px\)\{ \.chain-wrap \{ overflow-x: auto; \} \}/.test(hm), 'heatmap.html up to 1023 px: the chain table scrolls sideways in its own box (was phone only, <= 700 px)');
   ok(/@media \(min-width:601px\) and \(max-width:1023px\)\{ \.scroll-x\{overflow-x:auto;max-width:100%\} \}/.test(oi), 'oi.html 601-1023 px: the PCR table scrolls sideways in its own box (phone rule unchanged)');
+  // fo-monitor was 442 px wider at 900: the one-column fallback used `1fr` (= minmax(auto,1fr)), so one long contract name sized the column
+  const fom = fs.readFileSync(path.join(PUB, 'fo-monitor.html'), 'utf8'), hp = fs.readFileSync(path.join(PUB, 'help.html'), 'utf8');
+  ok(/@media\(max-width:1100px\)\{\.split,\.lanes\{grid-template-columns:minmax\(0,1fr\)\}/.test(fom) && !/\.split,\.lanes\{grid-template-columns:1fr\}/.test(fom),
+    'fo-monitor.html <= 1100 px: the one-column grid is minmax(0,1fr), so content wraps instead of widening the page');
+  ok(/@media \(max-width:1100px\)\{ \.topbar\{flex-wrap:wrap\} \}/.test(hp), 'help.html <= 1100 px: the doc tab bar wraps (was phone only, 4 px wide at 900)');
 }
 
 console.log(`\nui-width: ${pass} passed`);

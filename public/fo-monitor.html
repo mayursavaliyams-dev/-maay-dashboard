@@ -153,7 +153,7 @@
     .sec.m{color:var(--blue);background:color-mix(in srgb, var(--blue) 10%, transparent);border:1px solid color-mix(in srgb, var(--blue) 24%, transparent)}
     .sec.o{color:var(--amber);background:color-mix(in srgb, var(--amber) 9%, transparent);border:1px dashed color-mix(in srgb, var(--amber) 40%, transparent)}
     .sec.s{color:var(--text);background:var(--panel2);border:1px solid var(--line)}
-    @media(max-width:1100px){.split,.lanes{grid-template-columns:1fr}.banner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:1100px){.split,.lanes{grid-template-columns:minmax(0,1fr)}.banner{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(min-width:1920px){main{max-width:1720px}body{font-size:16px}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
     /* ── PHONE (≤560px) ──────────────────────────────────────────────────────
