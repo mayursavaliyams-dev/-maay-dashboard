@@ -12,6 +12,7 @@
    T169: DEGRADED (part of the reads fail, data still arrives) and DEAD_UPSTREAM (the source answers but its file
    is frozen at the publisher) are the backend's own verdict on a source WITH failures/age — kept as sent, never
    re-painted BLOCKED by the failure count. DEGRADED → amber, DEAD_UPSTREAM → red. Never-succeeded still wins.
+   T205: N/A with blockedRuns > 0 = the backend stopped asking (source off) → grey n/a + "stopped after N blocked runs".
    ═══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -44,6 +45,11 @@
     var lastOk = isNum(s.lastOkAt) ? s.lastOkAt : null;
     var err = s.error != null && s.error !== '' ? String(s.error) : (s.lastError != null && s.lastError !== '' ? String(s.lastError) : null);
     var t = isNum(now) ? now : Date.now();
+    /* T205: N/A = the backend switched the source off and stopped asking (S1 T41: reddit after N blocked runs that never
+       succeeded). It is not being blocked NOW, so it is not re-painted BLOCKED; the history stays visible in the note. */
+    if (raw === 'N/A' && runs > 0) {
+      return { state: 'N/A', raw: raw, blocked: false, never: lastOk === null, runs: runs, note: 'stopped after ' + runs + ' blocked run' + (runs === 1 ? '' : 's') + (lastOk === null ? ', never succeeded' : ''), error: err, cls: 'fs-n-a', tone: 'na' };
+    }
     if (runs > 0 && lastOk === null) {
       return { state: 'BLOCKED', raw: raw, blocked: true, never: true, runs: runs, note: 'never succeeded', error: err, cls: 'fs-blocked', tone: 'bad' };
     }
@@ -104,13 +110,14 @@
     var word = f.blocked ? 'BLOCKED' : (opts.label != null ? opts.label : f.state);
     var h = '<b class="fs-chip ' + esc(f.cls) + ' fs-' + f.tone + '">' + esc(word) + '</b>';
     if (f.blocked && !opts.short) h += ' <span class="fs-why">' + esc(f.note) + (f.error ? ' · ' + esc(f.error) : '') + '</span>';
+    else if (f.tone === 'na' && f.note && !opts.short) h += ' <span class="fs-why fs-why-na">' + esc(f.note) + '</span>';   // T205: history, muted (source is off)
     return h;
   }
 
   /* CSS once per page (tokens only: --red / --green / --amber / --muted exist on every page via app.css) */
   var CSS = '.fs-chip{font-weight:700}.fs-chip.fs-blocked{color:var(--on-fill,#fff);background:var(--red);border-radius:4px;padding:0 4px}'
     + '.fs-good{color:var(--green)}.fs-bad{color:var(--red)}.fs-warn{color:var(--amber)}.fs-na{color:var(--muted)}'
-    + '.fs-why{color:var(--red);font-size:.92em}';
+    + '.fs-why{color:var(--red);font-size:.92em}.fs-why.fs-why-na{color:var(--muted)}';
   function injectCss(doc) {
     doc = doc || (typeof document !== 'undefined' ? document : null);
     if (!doc || doc.getElementById('fs-css')) return;

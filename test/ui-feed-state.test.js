@@ -134,8 +134,30 @@ ok(FS.classify(fxR, FX.base).never && FS.classify(fxG, FX.base).state === 'OK', 
   ok(FS.reasonText({ state: 'DEAD_UPSTREAM', reason: LIVE_DU }) === LIVE_DU && FS.reasonText({ state: 'DEGRADED', reason: ' ' + LIVE_DG + ' ' }) === LIVE_DG, 'T185 reasonText: live DEAD_UPSTREAM / DEGRADED reasons as sent (trimmed)');
   ok(FS.reasonText({ state: 'OK', reason: null }) === null && FS.reasonText({ reason: '' }) === null && FS.reasonText({ reason: 5 }) === null && FS.reasonText(null) === null, 'T185 reasonText: null / empty / non-string / no source → null (fallback text used)');
   ok(/s\.state === 'DEGRADED' && FeedState\.reasonText\(s\) \? `<br><span class="err">\$\{esc\(FeedState\.reasonText\(s\)\)\}/.test(np), 'T185 news-panel: DEGRADED card shows the backend reason first, escaped');
-  ok(/<script src="\/js\/feed-state\.js\?v=2026101385"><\/script>/.test(np), 'T185 news-panel: feed-state.js cache version bumped (new reasonText)');
+  ok(/<script src="\/js\/feed-state\.js\?v=20261013205"><\/script>/.test(np), 'T185/T205 news-panel: feed-state.js cache version bumped (reasonText, then the T205 N/A rule)');
   ok(/s\.state === 'DEGRADED' && s\.failed != null && s\.reads != null[\s\S]{0,80}esc\(s\.failed\)} of \$\{esc\(s\.reads\)} reads failed/.test(np), 'news-panel: DEGRADED card shows failed of reads as sent (only when both are sent)');
+}
+
+/* T205: S1 T41 (65aad981) buzz sourcesView — reddit after 12+ blocked runs that never succeeded comes as on:false,
+   status 'N/A', na = the reason, blockedRuns / lastOkAt / error still sent. Source is off → grey n/a, never red BLOCKED. */
+{
+  const T = Date.UTC(2026, 9, 13, 17, 0);
+  const NA_WHY = "Reddit n/a: refused on all 64 blocked runs, never OK (last: HTTP 403 Blocked); no login route — stopped asking (reddit.giveUpRuns 12)";
+  const reddit = { key: 'reddit', s: 'S2', label: 'Reddit', on: false, na: NA_WHY, status: 'N/A', lastOkAt: null, blockedRuns: 64, error: 'HTTP 403 Blocked', requests: 64 };
+  const f = FS.classify(reddit, T);
+  ok(f.state === 'N/A' && !f.blocked && f.tone === 'na' && f.never === true && f.runs === 64, 'T205: N/A with 64 blocked runs, never OK → state N/A, tone na, not BLOCKED');
+  ok(f.note === 'stopped after 64 blocked runs, never succeeded', 'T205: note keeps the history: "stopped after 64 blocked runs, never succeeded"');
+  ok(FS.classify({ status: 'N/A', lastOkAt: T - 3600e3, blockedRuns: 1 }, T).note === 'stopped after 1 blocked run', 'T205: one run, once OK → "stopped after 1 blocked run" (no never-succeeded claim)');
+  const chip = FS.chipHtml(reddit, T, { label: 'n/a' });
+  ok(/>n\/a<\/b>/.test(chip) && !/BLOCKED/.test(chip) && /fs-na/.test(chip) && /stopped after 64 blocked runs, never succeeded/.test(chip), 'T205 chip: grey n/a + the stop note, no red BLOCKED word');
+  ok(/class="fs-why fs-why-na"/.test(chip) && /\.fs-why\.fs-why-na\{color:var\(--muted\)\}/.test(fs.readFileSync(path.join(PUB, 'js', 'feed-state.js'), 'utf8')), 'T205 chip: the stop note is muted, not the red BLOCKED why colour');
+  ok(!/fs-why/.test(FS.chipHtml(reddit, T, { short: true })), 'T205 chip: short form drops the note');
+  ok(!/fs-why/.test(FS.chipHtml({ status: 'N/A', blockedRuns: 0 }, T, { label: 'n/a' })), 'T205: plain N/A (no key, 0 runs) chip unchanged — no note');
+  ok(FS.classify({ status: 'BACKOFF', lastOkAt: null, blockedRuns: 16 }, T).state === 'BLOCKED', 'T205: a source still asking (BACKOFF, never OK) stays red BLOCKED (T52 rule intact)');
+  const strip = FS.stripHtml([reddit], T, function (s) { return s.label + ' ' + s.na; });
+  ok(/S2 reddit: <b class="fs-chip fs-n-a fs-na">n\/a<\/b>/.test(strip) && /stopped asking/.test(strip), 'T205 news-diagram strip: "S2 reddit: n/a" + the backend na reason in the tooltip (escaped)');
+  const nd = fs.readFileSync(path.join(PUB, 'news-diagram.html'), 'utf8'), hm = fs.readFileSync(path.join(PUB, 'home.html'), 'utf8');
+  ok(/<script src="\/js\/feed-state\.js\?v=20261013205"><\/script>/.test(nd) && /<script src="\/js\/feed-state\.js\?v=20261013205"><\/script>/.test(hm), 'T205: news-diagram + home load the new feed-state.js version');
 }
 
 console.log(`\nui-feed-state: ${pass} passed`);
