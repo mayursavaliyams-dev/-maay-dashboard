@@ -15387,6 +15387,9 @@ try {
 /* <<< T130 paper risk gate <<< */
 try { require('./paper-books.mount.js').mount(app, { gate: _paperGate }); console.log('[paper-books] mounted — /api/paper/books (pre-limits + post-limits)'); } catch (e) { console.error('[paper-books] mount failed:', e.message); }
 /* <<< highlow + paper-books mounts <<< */
+/* >>> risk-module mount (T129) — Phase 6 account-risk view, READ ONLY (enforces nothing; a GET never records) >>> */
+try { require('./risk-module.mount.js').mount(app); console.log('[risk-module] mounted — /api/risk-module/status, /api/risk-module/can-enter (read only)'); } catch (e) { console.error('[risk-module] mount failed:', e.message); }
+/* <<< risk-module mount <<< */
 /* >>> tick-archive mount (T85 docs/243) — raw Dhan ticks to data/ticks/<day>, read-only status route, no order code >>> */
 try { require('./tick-archive').mount(app); console.log('[tick-archive] mounted — /api/ticks/status'); } catch (e) { console.warn('[tick-archive] mount failed:', e.message); }
 /* <<< tick-archive mount <<< */
