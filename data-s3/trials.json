@@ -1,0 +1,76 @@
+{
+ "created": "2026-10-13T17:54:42.382Z",
+ "rule": "every evaluated decision row counts, sensitivities included",
+ "entries": [
+  {
+   "study": "ORB+EMA v1",
+   "run": "interim-index-2026-10-13 underlying index",
+   "rows": 6,
+   "note": "6 variants (ORB 3/15/30 × A/B), index group",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "Squeeze A",
+   "run": "squeeze-A-2026-10-13 underlying",
+   "rows": 4,
+   "note": "tf 5 / tf 3 × 5 indices / live-3 subset",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "Squeeze A",
+   "run": "squeeze-A-2026-10-13 options",
+   "rows": 4,
+   "note": "same rows, ATM options 2020+ (partial premiums)",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "Squeeze A",
+   "run": "squeeze-A-2026-10-13-nomock (sensitivity)",
+   "rows": 4,
+   "note": "weekend mock sessions dropped",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "Squeeze A",
+   "run": "squeeze-A-2026-10-13-session (sensitivity)",
+   "rows": 4,
+   "note": "whole-session events",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "H2 index",
+   "run": "squeeze-B-2026-10-13 underlying",
+   "rows": 2,
+   "note": "0.5 % × 5 indices / live-3",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "H2 index",
+   "run": "squeeze-B-2026-10-13 options",
+   "rows": 2,
+   "note": "partial premiums (n 7)",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "H2 index",
+   "run": "squeeze-B-2026-10-13 0.25 % sensitivity",
+   "rows": 1,
+   "note": "pre-registered sensitivity, not decisive",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "H2 index",
+   "run": "squeeze-B-2026-10-13-cls (sensitivity)",
+   "rows": 2,
+   "note": "scheduled-run sensitivity",
+   "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "H2 index",
+   "run": "squeeze-B-2026-10-13-nomock (sensitivity)",
+   "rows": 2,
+   "note": "weekend mock sessions dropped",
+   "at": "2026-10-13 (seeded from the run folders)"
+  }
+ ]
+}
