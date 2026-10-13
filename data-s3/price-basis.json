@@ -1,0 +1,810 @@
+{
+ "at": "2026-10-13T13:53:36.627Z",
+ "every": 20,
+ "rows": [
+  {
+   "sym": "ADANIGREEN",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-01-01",
+     "ratio": 0.9987,
+     "n": 14
+    }
+   ]
+  },
+  {
+   "sym": "ADANIPORTS",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0025,
+     "n": 83
+    }
+   ]
+  },
+  {
+   "sym": "ANGELONE",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-01-01",
+     "ratio": 0.0999,
+     "n": 14
+    }
+   ]
+  },
+  {
+   "sym": "ASIANPAINT",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2025-01-01",
+     "ratio": 1.0075,
+     "n": 73
+    }
+   ]
+  },
+  {
+   "sym": "AUROPHARMA",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2021-12-31",
+     "ratio": 0.9979,
+     "n": 60
+    }
+   ]
+  },
+  {
+   "sym": "AXISBANK",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0008,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "BAJAJ-AUTO",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-10-09",
+     "ratio": 0.999,
+     "n": 23
+    }
+   ]
+  },
+  {
+   "sym": "BANKBARODA",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-01-01",
+     "ratio": 1.0012,
+     "n": 97
+    }
+   ]
+  },
+  {
+   "sym": "BEL",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-10-09",
+     "ratio": 1,
+     "n": 23
+    }
+   ]
+  },
+  {
+   "sym": "BHARTIARTL",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0006,
+     "n": 118
+    }
+   ]
+  },
+  {
+   "sym": "BPCL",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2017-06-30",
+     "ratio": 0.3341,
+     "n": 4
+    },
+    {
+     "from": "2017-07-28",
+     "to": "2022-12-27",
+     "ratio": 0.4983,
+     "n": 68
+    },
+    {
+     "from": "2025-01-08",
+     "to": "2026-01-01",
+     "ratio": 0.9984,
+     "n": 14
+    }
+   ]
+  },
+  {
+   "sym": "CDSL",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-10-09",
+     "ratio": 0.9975,
+     "n": 23
+    }
+   ]
+  },
+  {
+   "sym": "COALINDIA",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-01-01",
+     "ratio": 1.0003,
+     "n": 49
+    }
+   ]
+  },
+  {
+   "sym": "COFORGE",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 1.0011,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "DIXON",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-10-09",
+     "ratio": 0.9991,
+     "n": 23
+    }
+   ]
+  },
+  {
+   "sym": "DLF",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2024-01-01",
+     "ratio": 0.9976,
+     "n": 72
+    }
+   ]
+  },
+  {
+   "sym": "DRREDDY",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2024-10-21",
+     "ratio": 0.1996,
+     "n": 71
+    },
+    {
+     "from": "2024-11-19",
+     "to": "2025-01-01",
+     "ratio": 1,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "sym": "ETERNAL",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 0.9987,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "HCLTECH",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 0.9984,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "HDFCBANK",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2025-08-25",
+     "ratio": 0.4992,
+     "n": 105
+    },
+    {
+     "from": "2025-09-23",
+     "to": "2026-10-09",
+     "ratio": 1.0013,
+     "n": 14
+    }
+   ]
+  },
+  {
+   "sym": "HEROMOTOCO",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0025,
+     "n": 59
+    }
+   ]
+  },
+  {
+   "sym": "HINDALCO",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 0.9995,
+     "n": 107
+    }
+   ]
+  },
+  {
+   "sym": "HINDPETRO",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2021-01-01",
+     "ratio": 0.6671,
+     "n": 48
+    }
+   ]
+  },
+  {
+   "sym": "HINDUNILVR",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0019,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "IBULHSGFIN",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2022-12-30",
+     "ratio": 0.8911,
+     "n": 73
+    }
+   ]
+  },
+  {
+   "sym": "ICICIBANK",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 0.9998,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "INDUSINDBK",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0021,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "INDUSTOWER",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-01-01",
+     "ratio": 0.9973,
+     "n": 14
+    }
+   ]
+  },
+  {
+   "sym": "INFY",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0015,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "ITC",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.003,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "JIOFIN",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-10-09",
+     "ratio": 0.9985,
+     "n": 23
+    }
+   ]
+  },
+  {
+   "sym": "JSWSTEEL",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2024-01-01",
+     "ratio": 1.0138,
+     "n": 73
+    }
+   ]
+  },
+  {
+   "sym": "KAYNES",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 0.9995,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "KOTAKBANK",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2025-12-19",
+     "ratio": 0.1996,
+     "n": 109
+    },
+    {
+     "from": "2026-01-20",
+     "to": "2026-10-09",
+     "ratio": 1.0017,
+     "n": 10
+    }
+   ]
+  },
+  {
+   "sym": "LICHSGFIN",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2019-01-01",
+     "ratio": 0.9996,
+     "n": 23
+    }
+   ]
+  },
+  {
+   "sym": "LT",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0015,
+     "n": 118
+    }
+   ]
+  },
+  {
+   "sym": "LUPIN",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2021-12-31",
+     "ratio": 1.0015,
+     "n": 48
+    }
+   ]
+  },
+  {
+   "sym": "M&M",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0008,
+     "n": 119
+    }
+   ]
+  },
+  {
+   "sym": "MARUTI",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 0.9995,
+     "n": 118
+    }
+   ]
+  },
+  {
+   "sym": "MAZDOCK",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 0.9989,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "MCX",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2025-12-15",
+     "ratio": 0.1999,
+     "n": 1
+    },
+    {
+     "from": "2026-01-13",
+     "to": "2026-10-09",
+     "ratio": 1,
+     "n": 11
+    }
+   ]
+  },
+  {
+   "sym": "ONGC",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-01-01",
+     "ratio": 1.0011,
+     "n": 49
+    }
+   ]
+  },
+  {
+   "sym": "PAYTM",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2025-11-10",
+     "ratio": 1.001,
+     "n": 13
+    }
+   ]
+  },
+  {
+   "sym": "PNB",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-01-01",
+     "ratio": 0.999,
+     "n": 85
+    }
+   ]
+  },
+  {
+   "sym": "RELIANCE",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2017-08-29",
+     "ratio": 0.2259,
+     "n": 6
+    },
+    {
+     "from": "2017-09-26",
+     "to": "2023-06-23",
+     "ratio": 0.4518,
+     "n": 71
+    },
+    {
+     "from": "2023-07-24",
+     "to": "2024-10-08",
+     "ratio": 0.5001,
+     "n": 16
+    },
+    {
+     "from": "2024-11-05",
+     "to": "2026-10-09",
+     "ratio": 1.0014,
+     "n": 25
+    }
+   ]
+  },
+  {
+   "sym": "SBIN",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 1.0009,
+     "n": 118
+    }
+   ]
+  },
+  {
+   "sym": "SHRIRAMFIN",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 0.9965,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "SUNPHARMA",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 0.9985,
+     "n": 106
+    }
+   ]
+  },
+  {
+   "sym": "SUZLON",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 0.9991,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "SWIGGY",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2026-01-13",
+     "to": "2026-10-09",
+     "ratio": 0.9996,
+     "n": 11
+    }
+   ]
+  },
+  {
+   "sym": "TATAMOTORS",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2019-09-17",
+     "ratio": 1.0009,
+     "n": 31
+    },
+    {
+     "from": "2019-10-17",
+     "to": "2019-10-17",
+     "ratio": 1.0219,
+     "n": 1
+    },
+    {
+     "from": "2019-11-19",
+     "to": "2025-09-26",
+     "ratio": 1.0009,
+     "n": 73
+    }
+   ]
+  },
+  {
+   "sym": "TATASTEEL",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2022-07-07",
+     "ratio": 0.1,
+     "n": 65
+    },
+    {
+     "from": "2022-08-04",
+     "to": "2026-10-09",
+     "ratio": 0.9986,
+     "n": 53
+    }
+   ]
+  },
+  {
+   "sym": "TCS",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-10-09",
+     "ratio": 0.9993,
+     "n": 117
+    }
+   ]
+  },
+  {
+   "sym": "TMPV",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 0.9981,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "TRENT",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2024-12-16",
+     "to": "2026-06-02",
+     "ratio": 0.6664,
+     "n": 18
+    },
+    {
+     "from": "2026-07-01",
+     "to": "2026-10-09",
+     "ratio": 0.9984,
+     "n": 5
+    }
+   ]
+  },
+  {
+   "sym": "ULTRACEMCO",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2021-08-06",
+     "ratio": 1.0007,
+     "n": 31
+    }
+   ]
+  },
+  {
+   "sym": "VBL",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2025-12-15",
+     "to": "2026-10-09",
+     "ratio": 0.9966,
+     "n": 12
+    }
+   ]
+  },
+  {
+   "sym": "VEDL",
+   "raw": false,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2026-04-24",
+     "ratio": 0.3746,
+     "n": 112
+    },
+    {
+     "from": "2026-05-25",
+     "to": "2026-10-09",
+     "ratio": 1.0023,
+     "n": 6
+    }
+   ]
+  },
+  {
+   "sym": "WAAREEENER",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2026-01-13",
+     "to": "2026-10-09",
+     "ratio": 0.9981,
+     "n": 11
+    }
+   ]
+  },
+  {
+   "sym": "YESBANK",
+   "raw": true,
+   "segments": [
+    {
+     "from": "2017-04-03",
+     "to": "2020-05-14",
+     "ratio": 0.9998,
+     "n": 39
+    }
+   ]
+  }
+ ]
+}

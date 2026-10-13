@@ -41,7 +41,53 @@ function minutes(sym) {
   for (const x of all) { const d = istDate(x.t); if (!days.has(d)) days.set(d, []); days.get(d).push(x); }
   /* S3_DROP_MOCK=1 (sensitivity only): drop weekend mock/test sessions (calendar-s3.js); default keeps every date */
   if (process.env.S3_DROP_MOCK === '1') { src.mockDropped = []; for (const d of [...days.keys()]) if (CAL.isMockSession(d)) { days.delete(d); src.mockDropped.push(d); } }
+  /* S3_ADJUST_CA=1 (sensitivity only, T194): back-adjust stock bars before each exchange-VERIFIED split/bonus
+     (data-s3/corp-actions.json from corp-actions.js); default leaves Dhan's prices as fetched */
+  if (process.env.S3_ADJUST_CA === '1' && !INDICES.includes(sym)) src.caAdjusted = adjustDays(days, caFor(sym));
   return { days, src };
+}
+
+/**
+ * T195 (2026-10-13 measurement): Dhan stock 1-min history is on a MIXED price basis — later splits/bonuses/demergers
+ * are back-adjusted, older ones are not (e.g. HDFCBANK ×0.5 until 2025-08, KOTAKBANK ×0.2 until 2025-12, TATASTEEL
+ * ×0.1 until 2022-07; TCS raw) — while bhav-equity daily rows are raw exchange prices. rebaseDaily puts the daily rows
+ * on the 1-min basis of the same day: q = 1-min last close ÷ bhav close per day, basis = median q of the ±10
+ * sessions around (snapped to 1 when within 1 %), carried to the nearest day for daily rows without 1-min data.
+ * Returns { daily (new rows), rebased (rows with basis ≠ 1) }. Pure (tested).
+ */
+function rebaseDaily(daily, days) {
+  const q = [];
+  for (const r of daily) { const b = days.get(r.date); if (b && b.length && r.c > 0) q.push({ date: r.date, q: b[b.length - 1].c / r.c }); }
+  q.sort((a, b) => (a.date < b.date ? -1 : 1));
+  const med = (a) => { const s = a.map((x) => x.q).sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const basis = q.map((x, i) => { const v = med(q.slice(Math.max(0, i - 10), i + 11)); return { date: x.date, b: Math.abs(v - 1) <= 0.01 ? 1 : v }; });
+  const at = (d) => {   // basis of the nearest 1-min day (binary search), 1 when there is none
+    if (!basis.length) return 1;
+    let lo = 0, hi = basis.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (basis[m].date < d) lo = m + 1; else hi = m; }
+    if (lo > 0 && Math.abs(Date.parse(basis[lo - 1].date) - Date.parse(d)) < Math.abs(Date.parse(basis[lo].date) - Date.parse(d))) lo--;
+    return basis[lo].b;
+  };
+  let rebased = 0;
+  const out = daily.map((r) => { const b = at(r.date); if (b === 1) return r; rebased++; return { ...r, o: r.o * b, h: r.h * b, l: r.l * b, c: r.c * b }; });
+  return { daily: out, rebased };
+}
+
+let _ca = null;
+/** VERIFIED corporate actions of one symbol → [{exDate, factor}] (empty when the file is missing) */
+function caFor(sym) {
+  if (!_ca) { try { _ca = JSON.parse(fs.readFileSync(path.join(DS3, 'corp-actions.json'), 'utf8')).rows.filter((r) => r.verdict === 'VERIFIED' && r.factor > 0); } catch (_) { _ca = []; } }
+  return _ca.filter((r) => r.sym === sym).map((r) => ({ exDate: r.exDate, factor: r.factor }));
+}
+/** multiply OHLC of every session before exDate by factor (volume ÷ factor), in place; pure on its inputs (tested) */
+function adjustDays(days, actions) {
+  const done = [];
+  for (const a of actions) {
+    let n = 0;
+    for (const [d, bars] of days) if (d < a.exDate) { n++; days.set(d, bars.map((b) => ({ ...b, o: b.o * a.factor, h: b.h * a.factor, l: b.l * a.factor, c: b.c * a.factor, v: Math.round(b.v / a.factor) }))); }
+    done.push({ exDate: a.exDate, factor: a.factor, sessions: n });
+  }
+  return done;
 }
 
 function dailyIndex(sym) {
@@ -99,4 +145,4 @@ function tickOf(sym) {
   const t = _ticks.get(sym); return t > 0 ? t : 0.05;
 }
 
-module.exports = { minutes, dailyIndex, dailyStocks, expiries, resultDays, tickOf, INDICES, istDate, DS3 };
+module.exports = { minutes, adjustDays, rebaseDaily, dailyIndex, dailyStocks, expiries, resultDays, tickOf, INDICES, istDate, DS3 };

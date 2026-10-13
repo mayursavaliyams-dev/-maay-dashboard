@@ -24,9 +24,13 @@ const NODE = [process.execPath, '--max-old-space-size=8000'];
 /* last three = sensitivity (2026-10-13 data audit): the same runs with the weekend mock/test sessions dropped
    (S3_DROP_MOCK=1, calendar-s3.js); they run after every primary step, so a deadline cut loses only them */
 const DROP = { S3_DROP_MOCK: '1' };
+/* T194 sensitivity: stock bars back-adjusted before each exchange-VERIFIED split/bonus (corp-actions.js → data-s3/corp-actions.json) */
+const ADJ = { S3_ADJUST_CA: '1' };
+const DQ = `reports/s3/data-quality-${DATE}`;
 const STEPS = [
   { id: 'eta', cmd: ['backtest-s3/eta.js'] },
-  { id: 'audit', cmd: ['backtest-s3/audit-data.js'] },
+  { id: 'audit', cmd: ['backtest-s3/audit-data.js', '--out', `${DQ}.md`] },
+  { id: 'corpActions', cmd: ['backtest-s3/corp-actions.js', '--in', `${DQ}.json`] },
   { id: 'run', cmd: ['backtest-s3/run.js', '--sims', '1000', '--tag', T] },
   { id: 'options', cmd: ['backtest-s3/options.js', '--trades', `${OUT(T)}/trades.csv`, '--sims', '1000', '--tag', `${T}-opt`] },
   { id: 'report', cmd: ['backtest-s3/report.js', '--run', OUT(T), '--opt', OUT(`${T}-opt`), '--date', DATE] },
@@ -36,6 +40,7 @@ const STEPS = [
   { id: 'nomockRun', cmd: ['backtest-s3/run.js', '--sims', '1000', '--tag', `${T}-nomock`], env: DROP },
   { id: 'nomockSqueezeA', cmd: ['backtest-s3/squeeze.js', '--study', 'A', '--sims', '1000', '--no-options', '--tag', `${SA}-nomock`], env: DROP },
   { id: 'nomockSqueezeB', cmd: ['backtest-s3/squeeze.js', '--study', 'B', '--sims', '1000', '--no-options', '--tag', `${SB}-nomock`], env: DROP },
+  { id: 'adjcaRun', cmd: ['backtest-s3/run.js', '--sims', '1000', '--tag', `${T}-adjca`], env: ADJ },
 ];
 
 /** minutes since IST midnight → is it still before 'HH:MM'? (pure, tested) */

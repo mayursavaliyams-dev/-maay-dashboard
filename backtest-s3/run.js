@@ -52,6 +52,8 @@ function main() {
     const t0 = Date.now();
     const { days, src } = D.minutes(I.sym);
     let daily = I.group === 'index' ? D.dailyIndex(I.sym) : [...(stockDaily.get(I.sym) || []), ...(I.dhanSymbol !== I.sym ? stockDaily.get(I.dhanSymbol) || [] : [])];
+    /* T195: stock levels on the 1-min price basis (bhav = raw, Dhan 1-min = partly back-adjusted) */
+    if (I.group === 'stocks') { const rb = D.rebaseDaily(daily, days); daily = rb.daily; if (rb.rebased) (gaps.rebasedDaily = gaps.rebasedDaily || []).push({ sym: I.sym, rows: rb.rebased }); }
     const ctxOf = dailyContext(daily);
     const era = I.group === 'index' ? eraOf(EXP.index.get(I.sym)) : stockEra;
     const slip = I.group === 'index' ? 1 : 2 * D.tickOf(I.dhanSymbol || I.sym);
