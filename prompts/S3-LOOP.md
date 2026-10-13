@@ -22,7 +22,9 @@ S3 rules (WORKLOCK S3 row — never weaker):
 - Count every call in the shared counter `data/api-calls/<YYYY-MM-DD>.json` BEFORE the request; stop at 15,000.
   If that counter file does not exist yet: make **0 Dhan calls** and ask S1 in MAILBOX (once per day)
   for the counter format; work on local data only.
-- Low CPU: one worker, no parallel fetch, nice-sized batches; never slow the live bot.
+- Low CPU: ≤ 3 parallel requests via backtest-s3/chain.js (owner 2026-10-13), each through the shared
+  counter, ≤ 5 req/s in total, back off on 429; never start a second chain while data-s3/chain.lock
+  holds a live pid; nice-sized batches; never slow the live bot.
 - NEVER read or print secrets (.env, keyring, tokens, keys). NEVER `git push`; never force-push.
 - Every result: n, PF after costs, out-of-sample, random baseline; a measurement names its window.
 - Telegram is removed from the whole program. No hard delete of non-temp files.
