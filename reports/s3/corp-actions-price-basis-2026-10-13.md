@@ -77,6 +77,9 @@ Check (session open within 10 % of the previous day's range, every 1-min session
 | RELIANCE | 20.5 % of 2,345 | 100.0 % of 2,345 |
 | TCS (raw basis, control) | 100.0 % of 2,342 | 100.0 % of 2,342 (0 rows rebased) |
 
+All 61 stock folders fetched so far (19:31): **78,822 stock-days, raw levels 81.79 % → rebased 99.96 %**; no stock
+got worse, none below 99.5 % after the fix (the rest = real overnight gaps incl. the 8 raw splits/bonuses of §1).
+
 End-to-end smoke after the fix (NOT a result; `run.js --only HDFCBANK,TCS --sims 50 --tag smoke-rebase-2026-10-13`,
 data-s3/out/smoke-rebase-2026-10-13): runs clean, gaps.rebasedDaily = HDFCBANK 2,708 rows; share of trades without a
 level target before 2025: HDFCBANK 23.0 % (2,230 / 9,702) vs TCS (raw control) 20.8 % (1,919 / 9,223) — same order
