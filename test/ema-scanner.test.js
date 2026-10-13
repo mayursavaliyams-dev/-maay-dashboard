@@ -418,7 +418,9 @@ console.log('\nrollback');
     'collect-depth-oi-iv.js': 2,
     /* S2 T139/T141 (2026-10-12): the bars-chip page test names ema-scanner.html in its page list — read only (found failing
        at HEAD by S1 during T130, 2026-10-13) */
-    [path.join('test', 'ui-bars-chip.test.js')]: 1 };
+    [path.join('test', 'ui-bars-chip.test.js')]: 1,
+    /* S1 T170 (2026-10-13, docs/250): the WS-hole characterization test drives the scanner's real CandleBuilder + config — read only, never registers */
+    [path.join('test', 'ws-hole-t170.test.js')]: 2 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
