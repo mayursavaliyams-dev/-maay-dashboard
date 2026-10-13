@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const C = require('./core.js');
-function make({ SIMS, SEED, VARIANTS, OUT, strategySha, LABEL }) {
+function make({ SIMS, SEED, VARIANTS, OUT, strategySha, LABEL, GROUPS = ['index', 'stocks'] }) {
 const ACC = new Map();
 function acc(key) { let a = ACC.get(key); if (!a) { a = { pos: new Float64Array(SIMS), neg: new Float64Array(SIMS) }; ACC.set(key, a); } return a; }
 /* ---------- tables ---------- */
@@ -33,7 +33,7 @@ function decision(c, yearsPos) {
   return ok ? 'PROMISING' : 'NOT PROMISING';
 }
 function tables(trades, gaps) {
-  const groups = ['index', 'stocks'];
+  const groups = GROUPS;
   const out = { strategy: 'STRATEGY-S3 v1', strategySha1: strategySha, builtAt: new Date().toISOString(), sims: SIMS, seed: SEED, trials: VARIANTS.length * groups.length, label: LABEL, main: [], perYear: [], regimes: [], walkForward: {}, gaps };
   for (const g of groups) for (const V of VARIANTS) {
     const rows = trades.filter((t) => t.g === g && t.v === V.id); if (!rows.length) continue;
