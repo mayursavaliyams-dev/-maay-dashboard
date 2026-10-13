@@ -633,6 +633,49 @@ function fillActuals(dir, bars, now, cal = calendar()) {
   if (filled) writeAccuracy(dir, recs);
   return { filled, total: recs.length, missedGrades };
 }
+/** T164 step 2 — the same missed-grade rule as fillActuals, READ ONLY (the bot never writes the accuracy file;
+ *  the Task Scheduler jobs do): a record with no actual whose target is a finished trading day with no NIFTY bar. */
+function missedGradesOf(recs, bars, now, cal = calendar()) {
+  const have = new Set(bars.map((b) => b.d)); const out = [];
+  for (const r of recs) {
+    if (r.actual || have.has(r.target)) continue;
+    const done = r.target < istDay(now) || (r.target === istDay(now) && istMin(now) >= 15 * 60 + 35);
+    if (done && cal.isTradingDay(r.target)) out.push({ id: r.id, target: r.target, why: `${r.target} was a trading day but the NIFTY bars have no bar for it` });
+  }
+  return out;
+}
+/** the P5 alert candidate (alerts-engine rule 41 outlookGradeMissed; critical → always delivered; once per record) */
+function missedGradeAlert(m) {
+  return { rule: 'outlookGradeMissed', priority: 'P5', critical: true, tag: 'INDEX', subject: 'outlook',
+    onceKey: `outlookGradeMissed|${m.id}`, title: `Outlook not graded: ${m.target} (${m.id})`,
+    fields: { id: m.id, target: m.target, why: m.why, extra3: [m.why] },
+    gu: `${m.target} નો outlook ચકાસાયો નથી — તે દિવસનો NIFTY ભાવ મળ્યો નથી` };
+}
+let LAST_GRADE_CHECK = null;
+/** at the bot's start (alerts-engine.mount, like token-sources): name every missed grade + one P5 alert each.
+ *  deps { engine, dir, bars, now, cal, log }; reads data/outlook/accuracy + the NIFTY bars on disk; writes nothing. */
+async function gradeCheck(deps = {}) {
+  const log = deps.log || console; const now = deps.now || Date.now(); const cal = deps.cal || calendar();
+  const dir = deps.dir || dirOf();
+  let bars = deps.bars;
+  if (!bars) {
+    const disk = await niftyBarsFromDisk('NIFTY').catch(() => ({ bars: [] }));
+    bars = mergeNifty(disk.bars, (readCache(dir, 'nifty') || {}).bars || []);
+  }
+  const missedGrades = missedGradesOf(readAccuracy(dir), bars, now, cal);
+  const alerts = [];
+  for (const m of missedGrades) {
+    log.warn(`[outlook] missed grade ${m.id}: ${m.why}`);
+    const cand = missedGradeAlert(m); let a = null;
+    if (deps.engine && typeof deps.engine.emit === 'function') {
+      try { a = deps.engine.emit(cand, now); } catch (e) { log.warn(`[outlook] P5 alert NOT raised (${e.message})`); }
+      alerts.push(a ? { id: a.id, target: m.target } : { target: m.target, notEmitted: 'engine.emit returned null (rule off or already raised)' });
+    } else alerts.push({ target: m.target, notEmitted: 'no alerts engine' });
+  }
+  LAST_GRADE_CHECK = { checkedAt: new Date(now).toISOString(), missedGrades, alerts };
+  return LAST_GRADE_CHECK;
+}
+const lastGradeCheck = () => LAST_GRADE_CHECK;
 /** ISO-8601 week of a YYYY-MM-DD day: { week:'YYYY-Www', monday, friday } (the week-year can differ from the calendar year) */
 function isoWeek(day) {
   const d = new Date(day + 'T00:00:00Z');
@@ -759,6 +802,7 @@ module.exports = {
   loadConfig, dirOf, parseChart, mergeBars, idxLt, featureAt, zScore, meanSd, scoreOf, wilson, hitStats, mcnemar, reliability, ridgeFit,
   measure, confidenceOf, sectorsOf, loadUniverse, stocksFor, refreshAll, loadAllCached, readCache, targetOf, buildOutlook, niftyContext, readFiiDii,
   readAccuracy, writeAccuracy, accuracyRecord, fillActuals, accuracySummary, accuracySeries, isoWeek, runJob, mergeNifty, localDate, istDay,
+  missedGradesOf, missedGradeAlert, gradeCheck, lastGradeCheck,
 };
 
 if (require.main === module) {

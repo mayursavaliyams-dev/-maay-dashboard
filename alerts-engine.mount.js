@@ -181,6 +181,12 @@ function mount(app, deps = {}) {
     const TS = require('./token-sources.js'); TS.mount(app);
     if (!deps.noTimer && deps.tokenSources !== false) TS.startupCheck({ engine: E });
   } catch (e) { console.error('[token-sources] startup check failed:', e.message); }
+  /* outlook grade check (T164, 2026-10-13): a published outlook whose target trading day has no NIFTY bar → console.warn
+     + P5 alert outlookGradeMissed (critical, once per record). Read only; GET /api/outlook/accuracy lists missedGrades[]. */
+  if (!deps.noTimer && deps.outlookGrade !== false) {
+    try { require('./outlook.js').gradeCheck({ engine: E }).catch((e) => console.error('[outlook] grade check failed:', e.message)); }
+    catch (e) { console.error('[outlook] grade check failed:', e.message); }
+  }
   /* api-spend (T15, 2026-10-12, docs/241): GET /api/api-spend — today / month / % of ₹4,500 / forecast + 70/90/100 notes.
      Read only; the guard itself lives in the paid-call sites (claude-ai.js, pine-converter.js, preflight-credentials.js). */
   try { require('./api-spend.js').mount(app, deps.apiSpend); } catch (e) { console.error('[api-spend] mount failed:', e.message); }

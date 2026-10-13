@@ -147,7 +147,11 @@ function mount(app, deps = {}) {
     j(res, { ok: true, days, from, count: rows.length, rows: rows.map((r) => ({ ...r, actual: acc.get(r.id) || null })) });
   });
   app.get('/api/outlook/accuracy', (_req, res) => {
-    try { j(res, O.accuracySummary(O.readAccuracy(dir))); } catch (e) { j(res, { ok: false, error: e.message }, 500); }
+    try {
+      /* T164: missedGrades[] from the bot's startup grade check; null = not checked in this process (never 0) */
+      const g = O.lastGradeCheck();
+      j(res, { ...O.accuracySummary(O.readAccuracy(dir)), missedGrades: g ? g.missedGrades : null, missedGradesCheckedAt: g ? g.checkedAt : null });
+    } catch (e) { j(res, { ok: false, error: e.message }, 500); }
   });
   app.get('/api/outlook/indicators', (_req, res) => {
     const o = latestFile();

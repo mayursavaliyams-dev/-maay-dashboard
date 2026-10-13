@@ -182,3 +182,17 @@ longer refused with 404 (it waits for the client's timeout). Harmless; a shared 
   edition superseded, a post-09:15 outlook ignored), NONE lean / flat gap / holiday / pending excluded, baselines with
   a missing and a zero S&P change, last point = overallOnePerSession; the API answer carries series[].
 - Live after S1's next bot restart.
+
+## 13. T164 (2026-10-13) — a missed grade is an alert, not silence
+- Problem: `fillActuals` skipped a published outlook whose target was a finished trading day with no NIFTY bar;
+  the record stayed `actual: null` and nothing said so.
+- Step 1 (31b560f8): `fillActuals` returns `missedGrades[] {id, target, why}`; the record stays `actual: null`
+  (a later fill can still grade it).
+- Step 2: `outlook.js gradeCheck()` runs once at the bot's start (alerts-engine.mount, like token-sources). It is
+  READ ONLY (the accuracy file is written only by the Task Scheduler jobs): the same rule via `missedGradesOf`, then
+  ONE P5 alert `outlookGradeMissed` (alerts-engine rule 41, critical = always delivered, onceKey per record per day).
+  Holiday / weekend target = noSession (no alert); today's target before 15:35 IST = pending (no alert).
+- `GET /api/outlook/accuracy` adds `missedGrades[]` and `missedGradesCheckedAt` from that check; `null` means
+  "not checked in this process", never 0.
+- Tests: test/outlook-missed-grade-t164.test.js 12 (§3 = step 2), alerts-engine 175 (41 rules, 7 P5 types).
+- Live after S1's next bot restart (APPROVALS A20 decides when).

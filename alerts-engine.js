@@ -235,6 +235,11 @@ const RULES = [
     uses: '/api/positions (every paper engine) + the reversal scan above',
     note: 'a confirmed reversal (signal 9, shown ≥ minScore) decided AFTER the position\'s entry and in the last maxAgeMin minutes, against the position\'s direction (long CE / short PE = up; long PE / short CE = down). A WARNING for an open PAPER position — never an order, never INFO_ONLY (P3)',
     defaults: { minScore: 5, maxAgeMin: 10 } },
+  // 13-10-2026 — T164 (docs/227 §12): a published outlook that can never be graded must not stay silent.
+  { id: 'outlookGradeMissed', n: 41, p: 'P5', name: 'Outlook not graded: its target trading day has no NIFTY bar (checked at startup)', family: 'outlookgrade', wired: 'LIVE',
+    uses: 'outlook.js gradeCheck: data/outlook accuracy records (read only) vs the NIFTY daily bars on disk + the outlook nifty cache; market-calendar decides trading days',
+    note: 'critical (delivered): ONE alert per record per day (onceKey) whose target is a finished trading day (after 15:35 IST for today) with actual null and no NIFTY bar — a holiday / weekend target is noSession, a future target is pending, never missed. Listed in GET /api/outlook/accuracy missedGrades[]',
+    defaults: {} },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));
 /* T71 (S2 request 2026-10-12 11:15): the PROMPT-OPTION-SYSTEM §8 alert-type number each engine rule raises (a list when a

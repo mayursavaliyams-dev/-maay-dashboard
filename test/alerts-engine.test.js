@@ -114,7 +114,7 @@ const fired = (list, rule) => list.filter((a) => a.rule === rule);
   ok(E.cfg.dedupeMin === 15 && !('telegram' in E.cfg.channels) && E.cfg.rules.dayStop.dailyLossRs === 10000 && E.settings().optionSystem.applied.length === 29 && E.settings().ruleCount === RULES.length
     && E.settings().telegram.state === 'REMOVED' && E.settings().optionSystem.held.some((h) => h.key === 'alerts.telegram'),
     'option-system wins: dedupe 15, daily loss ₹10,000 (owner); settings() lists the 29 applied values (Telegram REMOVED, its key held) and the real rule count');
-  ok(RULES.length === 40 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js), 36 (Dhan token sources disagree, token-sources.js, docs/240), 37 (PC restarted — resume autopilot, restart-note.js), 38-40 (§8 #6 / #8 / #19, T72 — test/alerts-t72.test.js)');
+  ok(RULES.length === 41 && RULES.every((x, i) => x.n === i + 1), 'the registry holds the owner\'s 24 alert types in order, then 25-26 (CALL / PUT writing, docs/207), 27-29 (live news diagram, docs/220), 30-34 (early buzz lane, docs/221), 35 (config changed with no log entry, config-guard.js), 36 (Dhan token sources disagree, token-sources.js, docs/240), 37 (PC restarted — resume autopilot, restart-note.js), 38-40 (§8 #6 / #8 / #19, T72 — test/alerts-t72.test.js), 41 (outlook not graded, T164 2026-10-13)');
   ok(d.rules.heavyWriting.on && d.rules.writersCovering.on && RULE.heavyWriting.p === 'P2' && RULE.writersCovering.p === 'P1' && !('minStrength' in d.rules.heavyWriting), 'rules 25 (P2 heavy writing) and 26 (P1 writers covering) are on; their strengths come from config/option-system.json, not from alerts.json');
   ok(RULES.filter((x) => x.wired === 'NOT WIRED').every((x) => x.reason && x.reason.length > 40) && RULES.filter((x) => x.wired === 'PARTIAL').every((x) => x.partial), 'every NOT WIRED rule says why, every PARTIAL rule says what is missing');
 }
@@ -537,6 +537,16 @@ async function systemAndSummary() {
       'rules 38-40: squeeze reversal (P1) and reversal TOP/BOTTOM (P2) fire INFO_ONLY; the exit warning (P3) is delivered');
   }
 
+  // 41 — outlook.js gradeCheck raises it at startup (its own suite: test/outlook-missed-grade-t164.test.js); here: the engine routes it
+  {
+    const E10 = engine();
+    const cand = require('../outlook.js').missedGradeAlert({ id: 'o-2026-10-12-evening', target: '2026-10-12', why: '2026-10-12 was a trading day but the NIFTY bars have no bar for it' });
+    const a10 = E10.emit(cand, clock);
+    note(a10 ? [a10] : []);
+    ok(a10 && a10.priority === 'P5' && a10.critical && !a10.held && a10.sound === 'critical' && /no bar for it/.test(a10.text) && E10.emit(cand, clock + 60e3) === null,
+      'rule 41: an outlook that cannot be graded is a critical P5 — delivered once per record per day (onceKey), with the reason');
+  }
+
   const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);
   const missing = wired.filter((id) => !firedRules.has(id));
   ok(missing.length === 0, `every wired alert type fired on its fixture (${wired.length} of ${RULES.length}; NOT WIRED: ${RULES.filter((r) => r.wired === 'NOT WIRED').map((r) => r.n).join(', ') || 'none'})${missing.length ? ' — missing ' + missing.join(', ') : ''}`);
@@ -560,7 +570,7 @@ async function systemAndSummary() {
   const base = `http://127.0.0.1:${srv.address().port}`;
   const j = (u, o) => fetch(base + u, o).then(async (r) => ({ s: r.status, j: await r.json() }));
   const st = await j('/api/alerts-engine/settings');
-  ok(st.s === 200 && st.j.rules.length === 40 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 40 types with their wiring (rule 7 PARTIAL, on)');
+  ok(st.s === 200 && st.j.rules.length === 41 && st.j.rules.find((r) => r.id === 'oiPriceMismatch').wired === 'PARTIAL' && st.j.rules.find((r) => r.id === 'oiPriceMismatch').on === true, 'GET /settings lists the 41 types with their wiring (rule 7 PARTIAL, on)');
   const bad = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prob: { minN: 5 } }) });
   ok(bad.s === 400 && /minN/.test(bad.j.errors.join()), 'POST /settings refuses an invalid edit with the reason');
   /* quiet is owned by config/option-system.json (alerts.quiet_mode_p1_only) since 2026-10-09: an edit of it here is
@@ -596,9 +606,9 @@ async function systemAndSummary() {
       && g.j.types.every((x, i) => x.type === RULES[i].id && x.name === RULES[i].name && x.priority === RULES[i].p && x.sound === true && x.enabled === true && typeof x.lockedEnabled === 'boolean' && 'lockReason' in x),
     `GET /mute lists all ${RULES.length} rules (type = the feed row's rule id) with sound:true, enabled:true by default`);
     const P3 = g.j.types.filter((x) => x.priority === 'P3'), P5 = g.j.types.filter((x) => x.priority === 'P5');
-    ok(P3.length === 6 && P3.every((x) => x.lockedEnabled && x.lockReason === 'P3 always on (owner rule)') && P5.length === 6 && P5.every((x) => !x.lockedEnabled && x.lockReason === 'critical P5 alerts are always delivered')
+    ok(P3.length === 6 && P3.every((x) => x.lockedEnabled && x.lockReason === 'P3 always on (owner rule)') && P5.length === 7 && P5.every((x) => !x.lockedEnabled && x.lockReason === 'critical P5 alerts are always delivered')
       && g.j.types.filter((x) => x.priority !== 'P3' && x.priority !== 'P5').every((x) => !x.lockedEnabled && x.lockReason === null),
-    'locks: the 6 P3 types (revAgainstOpen since T72) are lockedEnabled ("P3 always on (owner rule)"); the 6 P5 types (configUnlogged and tokenSourceMismatch since 2026-10-11) are not, with "critical P5 alerts are always delivered"');
+    'locks: the 6 P3 types (revAgainstOpen since T72) are lockedEnabled ("P3 always on (owner rule)"); the 7 P5 types (configUnlogged and tokenSourceMismatch since 2026-10-11, outlookGradeMissed since T164 2026-10-13) are not, with "critical P5 alerts are always delivered"');
 
     /* confirm step (owner 2026-10-11): disabling needs confirm:true; enabling and sound changes need none */
     const nc = await post({ type: 'ivSpike', enabled: false });
