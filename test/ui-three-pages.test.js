@@ -131,7 +131,7 @@ console.log('ui-three-pages (T115: strike-history, heatmap, pattern-signals vs P
   ok(/function hlCell/.test(code) && /no range recorded yet/.test(code), 'heatmap: H/L "no range recorded yet" (never the LTP) kept');
   ok(/var\(--agtk-h, 0px\)/.test(html), 'heatmap: ticker height still subtracted (min-height only)');
   ok(/agLinks\.strike\(activeInst, s\.strike/.test(code), 'heatmap: strike deep link kept');
-  ok(/@media \(max-width:700px\)\{ \.chain-wrap \{ overflow-x: auto; \} \}/.test(html), 'heatmap: the wide table scrolls sideways on phone only');
+  ok(/@media \(max-width:1023px\)\{ \.chain-wrap \{ overflow-x: auto; \} \}/.test(html), 'heatmap: the wide table scrolls sideways in its box on phone + tablet only (T208: <= 1023 px; was <= 700, page 81 px wider at 900)');
   ok(/inst !== activeInst/.test(code), 'heatmap: a late reply after an index switch does not overwrite the newer view');
   common('heatmap.html'); preserved('heatmap.html');
 }

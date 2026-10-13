@@ -92,4 +92,11 @@ ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflo
     'results-watch.html 601-1099 px: the data region is a sideways-only box (fit.js head + foot bar), 1100+ unchanged');
 }
 
+// T208 (headless sweep 2026-10-13 22:4x, 59 pages at 900 px): heatmap 81 px (chain table 705 px), oi 77 px (PCR table) wider than the window
+{
+  const hm = fs.readFileSync(path.join(PUB, 'heatmap.html'), 'utf8'), oi = fs.readFileSync(path.join(PUB, 'oi.html'), 'utf8');
+  ok(/@media \(max-width:1023px\)\{ \.chain-wrap \{ overflow-x: auto; \} \}/.test(hm), 'heatmap.html up to 1023 px: the chain table scrolls sideways in its own box (was phone only, <= 700 px)');
+  ok(/@media \(min-width:601px\) and \(max-width:1023px\)\{ \.scroll-x\{overflow-x:auto;max-width:100%\} \}/.test(oi), 'oi.html 601-1023 px: the PCR table scrolls sideways in its own box (phone rule unchanged)');
+}
+
 console.log(`\nui-width: ${pass} passed`);
