@@ -63,3 +63,30 @@ bt-data/ema-scanner-12m-result.json NOT overwritten. Test: test/ema-scanner-12m-
 Still to audit (not changed): bt-btst-12y, bt-premove*, bt-reversal-wf + reversal-engine optionContext (ATM from the
 bhav spot — internally consistent, but the trade price source must be checked), daily-candles stock path.
 highlow-data.js already refuses a > 10 % 1-min vs bhav disagreement (SPOT_SCALE_MISMATCH).
+
+
+## Audit of the remaining readers (21:0x, S1 loop, 0 Dhan)
+
+| Reader | Sources | Mixed? | Action |
+|---|---|---|---|
+| bt-btst-12y.js | bhav-stocks + bhav-equity only | no (one raw basis) | none |
+| bt-premove.js, bt-premove-days.js | bhav-equity + bhav-stocks only | no | none |
+| bt-premove-intraday.js | recorded live chain snapshots (Upstox / Dhan era) | no Dhan history | none |
+| bt-reversal-wf.js + reversal-engine.js labelRow | Dhan stock 1-min entry + raw bhav-stocks strike grid / evening IV | **yes** | **fixed** (below) |
+| daily-candles.js stock path | raw bhav-equity first, Dhan daily only where bhav has no day | latent | measured: 3 cached stocks, 71 Dhan-filled days, **0** off-basis; a >= 35 % jump is already listed in suspects; no change |
+
+### reversal-engine.js fix
+
+optionContext now returns the bhav evening spot it was built from (ctx.spot). labelRow refuses the option label when
+entry-minute open / ctx.spot is outside [0.80, 1.25] (same band as the two earlier readers): opt null, optWhy
+'priceBasisMismatch: …' (a fixed text, so bt-reversal-wf's reason counter stays one key) and basis = the ratio as a
+field. The stock label stays (one Dhan series). A context without a spot is a mismatch, never a silent pass. The live
+alerts-engine path does not call labelRow (live → null), so live alerts are unchanged.
+
+Measured on the 10-09 result (tmp/s1-rev-basis-2115.js, read only): **168 of 14,091** stock ATM option labels (1.2 %)
+were priced on a strike from the other basis — TRENT 49, LICI 44, VEDL 29, KOTAKBANK 28, MCX 10, HDFCAMC 8; 23 of them
+in a fold. Their mean R −0.061 vs −0.071 for the rest → the reversal verdict cannot move on them. The canonical
+bt-data/reversal-wf-result.json is NOT re-run here: the script has a fixed output path that the live
+getReversalStats reads; a re-run is left for an output-path flag (T197 note). Backup:
+backups/s1-t197-2110_2026-10-13/reversal-engine.js. Test: test/reversal-basis-t197.test.js 10/10 (failed first on
+the unchanged code); reversal-engine 135, ui-reversal-stats 38.

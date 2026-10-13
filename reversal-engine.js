@@ -87,6 +87,10 @@ const STRESS_COST_PCT = 4;
 /* bt-opening-drive.js / tools/opening-drive-forward.js: an ATM leg must have traded ≥ 25 contracts for its
    bhav close to give the evening IV (same rule as docs/201, so the model is the measured one) */
 const IV_MIN_TRADED = 25;
+/* T197 (S3 2273c36a): Dhan stock 1-min is back-adjusted for LATER splits/bonuses, bhav-stocks is raw → an entry
+   price / bhav evening spot outside this band means the two are on different bases: no option label, never rebased
+   (same band as the opening-drive and 12-month scanner backtests) */
+const BASIS_LO = 0.8, BASIS_HI = 1.25;
 /* oi-mismatch.js type numbers → the spec §1C numbers the reversal signal names */
 const MISMATCH_FOR = Object.freeze({ TOP: ['shortCovering', 'callWritingRally'], BOTTOM: ['longUnwinding', 'putWritingFall'] });
 const Z_OF_CI = Object.freeze({ wilson95: 1.959963984540054 });
@@ -555,7 +559,7 @@ function optionContext(rows, prevDay, D, C = conf(), tradingDaysLeft = null) {
   }
   if (!ivs.length) return { ok: false, why: `no ATM leg traded ≥ ${IV_MIN_TRADED} on ${prevDay}: no evening IV` };
   const lot = (nr.find((r) => r.lot > 0) || {}).lot || null;
-  return { ok: true, exp, strikes, sigma: ivs.reduce((a, b) => a + b, 0) / ivs.length, lot, prevDay, ivSrc: 'bhav' };
+  return { ok: true, exp, strikes, sigma: ivs.reduce((a, b) => a + b, 0) / ivs.length, lot, prevDay, ivSrc: 'bhav', spot: S0.under };
 }
 /** ATM / OTM1 strike for a side: ATM = nearest to spot; OTM1 = one listed strike further out (CE up, PE down). */
 function strikesFor(grid, spot, optType) {
@@ -576,6 +580,8 @@ function labelRow(row, day1m, ctx, C = conf(), esc = escConf()) {
   const winEnd = Math.min(entryMs + C.rev.success_window_bars * C.candles.main_tf * MIN, sqMs);
   const stock = labelStock({ dir: row.dir, entry: first.o, atr: row.atr, path1m: pathFrom(day1m, first.t, winEnd) }, C);
   if (!ctx || !ctx.ok) return { entryMs: first.t, spotEntry: first.o, stock, opt: null, optWhy: ctx ? ctx.why : 'no option context' };
+  const basis = first.o / ctx.spot;
+  if (!(basis >= BASIS_LO && basis <= BASIS_HI)) return { entryMs: first.t, spotEntry: first.o, stock, opt: null, optWhy: 'priceBasisMismatch: Dhan 1-min entry vs raw bhav evening spot outside the band (split/bonus basis)', basis: isNum(basis) ? r4(basis) : null };
   const optType = row.type === 'TOP' ? 'PE' : 'CE';
   const ks = strikesFor(ctx.strikes, first.o, optType);
   const path1m = pathFrom(day1m, first.t, sqMs);

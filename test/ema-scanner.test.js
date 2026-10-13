@@ -425,6 +425,8 @@ console.log('\nrollback');
     [path.join('test', 'iv-pct-why-t175.test.js')]: 2,
     /* S1 T177 (2026-10-13): the expiry test reads ivoi.js / index.js source to pin the OI leg's securityId — read only, never registers */
     [path.join('test', 'contract-expiry-t177.test.js')]: 1,
+    /* S1 T197 (2026-10-13, docs/257): the reversal price-basis test uses the scanner's candles.js istMs for synthetic minutes — read only, never registers */
+    [path.join('test', 'reversal-basis-t197.test.js')]: 2,
     /* S1 T183 (2026-10-13, docs/255): Running Strikes READS ws-bars peek() (opts + their builders' wsFinal answers) and the
        scanner config's close grace; the replay tool reads data/ema-scanner/ws-bars/<day>-1m.jsonl.gz — read only, never registers */
     'running-strikes.mount.js': 2,
