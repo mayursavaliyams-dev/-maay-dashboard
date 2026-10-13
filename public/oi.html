@@ -421,10 +421,11 @@ async function loadSignals(){
     const sb = document.getElementById('sigBasis');
     if (sb) sb.innerHTML = d.premiumAware ? badge('muted', 'OI + PREMIUM', 'Intraday window: premium change separates longs from writing')
       : badge('warn', 'PREMIUM NOT READ', 'No intraday premium for this window — every OI rise is read as WRITING (CE↑ bearish, PE↑ bullish); fresh longs cannot be told apart');
-    /* T173: the full contract name. /api/oi-signals sends no expiry (and this page may call only its two
-       endpoints), so the name honestly ends "— (expiry unknown)"; ↗ keeps the strike-history link. */
+    /* T173: the full contract name. T203: since S1 T177 each row carries contractName + expiryDate
+       (+ the body's expiry) → shown as sent; without them the name honestly ends "— (expiry unknown)";
+       ↗ keeps the strike-history link. */
     const row = s => `<div class="sig-it"><span class="sk">${window.agContract
-        ? agContract.html({ symbol: INST, type: s.type, strike: s.strike }) + (window.agLinks ? ' ' + agLinks.strike(INST, s.strike, s.type, { text: '↗' }) : '')
+        ? agContract.html({ contractName: s.contractName, symbol: INST, type: s.type, strike: s.strike, expiry: s.expiryDate || d.expiry, securityId: s.securityId }) + (window.agLinks ? ' ' + agLinks.strike(INST, s.strike, s.type, { text: '↗' }) : '')
         : (window.agLinks ? agLinks.strike(INST, s.strike, s.type, { text: String(s.strike) }) : esc(s.strike)) + `<span class="ty">${esc(s.type)}</span>`}</span>`
       + `<span class="bd">${esc(s.buildup)}</span>`
       + `<span class="chg">ΔOI ${signed(numOrNull(s.oiChg))}${numOrNull(s.pxChg)!=null?` · ₹${s.pxChg>=0?'+':''}${esc(s.pxChg)}`:''}</span>`

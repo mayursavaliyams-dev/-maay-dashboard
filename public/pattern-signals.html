@@ -297,9 +297,9 @@ function openStrikeRec(inst, strike){
   if(!strike) return;
   window.open(`/strike-history.html?inst=${encodeURIComponent(inst||'NIFTY')}&strike=${encodeURIComponent(strike)}`, 'hlrec', 'width=1040,height=780');
 }
-/* T173: one contract's object for agContract. /api/pattern-signals and /api/orb-signals send no expiry
-   date today, so these names honestly read "(expiry unknown)" until the payload carries leg.expiry. */
-function legCn(o, inst){ return { symbol: inst, expiry: o.expiry, type: o.type === 'CALL' ? 'CE' : o.type === 'PUT' ? 'PE' : o.type, strike: o.strike }; }
+/* T173: one contract's object for agContract. T203: since S1 T177 the legs carry contractName +
+   expiryDate (+ securityId) → shown as sent; a leg without them still reads "(expiry unknown)". */
+function legCn(o, inst){ return { contractName: o.contractName, symbol: inst, expiry: o.expiry || o.expiryDate, type: o.type === 'CALL' ? 'CE' : o.type === 'PUT' ? 'PE' : o.type, strike: o.strike, securityId: o.securityId }; }
 function shortRisk(leg, inst){
   if (!leg || leg.action !== 'SELL') return null;
   const p = leg.pair, wing = p && p.action === 'BUY' && p.type === leg.type;
