@@ -1,0 +1,8 @@
+{
+  "_note": "GET /api/option-system keys[] for brokerChart.* — live 2026-10-13 18:3x after S1's 18:17 restart (T179, 5feb7cb7); copied verbatim, read only",
+  "keys": [
+    {"key":"brokerChart.broker","section":"brokerChart","type":"text","maxLen":40,"label":"Broker name","help":"Shown on the ↗ Broker button; '' = not set","value":"","resolution":null,"consumers":[]},
+    {"key":"brokerChart.baseUrl","section":"brokerChart","type":"url","maxLen":300,"template":false,"label":"Broker chart page","help":"https only; '' = not set; user:pass@ and login/session/token/key/password keys are refused","value":"","resolution":null,"consumers":[]},
+    {"key":"brokerChart.symbolUrlTemplate","section":"brokerChart","type":"url","maxLen":300,"template":true,"label":"Contract chart link","help":"'' or an https link holding {TOKEN} (Dhan security id) or {SYMBOL} (the contract name); same refusals","value":"","resolution":null,"consumers":[]}
+  ]
+}

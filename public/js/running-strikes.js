@@ -39,7 +39,9 @@
   var LS = 'ag.runningStrikes.v1';
   var COLS = ['Contract', 'Run Score ±', 'Running since (min)', 'X from day low', 'R² 30m', 'EMA 9>21', 'Above VWAP', 'Flow', 'Spread %', 'Vol x', '↗ Broker'];
   var SORT_LABEL = 'Run Score ±';
-  var FLOW = { BUYING: 'Buying', COVERING: 'Covering', WRITING: 'Writing' };
+  /* live S1 T183 names (docs/255): SHORT_COVERING / LONG_UNWINDING; step-1 COVERING kept for old answers */
+  var FLOW = { BUYING: 'Buying', COVERING: 'Covering', SHORT_COVERING: 'Short covering', WRITING: 'Writing', LONG_UNWINDING: 'Long unwinding' };
+  var FLOW_CLS = { BUYING: 'buying', COVERING: 'covering', SHORT_COVERING: 'covering', WRITING: 'writing', LONG_UNWINDING: 'unwinding' };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(v) { if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null; var n = Number(v); return isFinite(n) ? n : null; }
@@ -50,6 +52,14 @@
     if (typeof v === 'number') return isFinite(v) && v > 0 ? (v < 1e11 ? v * 1000 : v) : null;
     if (/^\d{9,13}$/.test(String(v))) return ms(Number(v));
     var t = Date.parse(v); return isFinite(t) ? t : null;
+  }
+  /** the answer's time: asOf as sent; without one, the newest row candleCloseAt (the data's own time); else null */
+  function asOfIso(p) {
+    if (!p) return null;
+    var a = ms(p.asOf); if (a) return new Date(a).toISOString();
+    var best = null;
+    (p.rows || []).forEach(function (r) { var t = ms(r && r.candleCloseAt); if (t && (best === null || t > best)) best = t; });
+    return best === null ? null : new Date(best).toISOString();
   }
 
   /* ── presets ─────────────────────────────────────────────────────────── */
@@ -99,7 +109,7 @@
   function flowHtml(f) {
     if (f == null || f === '') return DASH;
     var k = String(f).toUpperCase(), t = FLOW[k] || String(f);
-    return '<span class="rs-flow rs-flow-' + esc(k.toLowerCase()) + '" title="Flow as sent by the server: ' + esc(f) + ' (estimated from OI + premium, information only)">' + esc(t) + '</span>';
+    return '<span class="rs-flow rs-flow-' + esc(FLOW_CLS[k] || k.toLowerCase()) + '" title="Flow as sent by the server: ' + esc(f) + ' (estimated from OI + premium, information only)">' + esc(t) + '</span>';
   }
   function scoreHtml(r, prev) {
     var s = num(r.runScore);
@@ -279,7 +289,7 @@
     }
     function ageDesc() {
       var p = S.payload; if (!p || !root.AgeChip) return null;
-      return root.AgeChip.describe({ computedAt: typeof p.asOf === 'string' ? p.asOf : (ms(p.asOf) ? new Date(ms(p.asOf)).toISOString() : null), stale: p.stale === true, maxAgeSec: num(p.maxAgeSec) }, 200);
+      return root.AgeChip.describe({ computedAt: asOfIso(p), stale: p.stale === true, maxAgeSec: num(p.maxAgeSec) }, 200);
     }
     function paintAge() {
       var d = ageDesc();
@@ -289,6 +299,15 @@
     function render() {
       var p = S.payload;
       if (!p) return;
+      /* live before the first closed 3-min candle: rows [] + why, no asOf → the server's words, not "no age" */
+      if (!(p.rows || []).length && p.why) {
+        S.byKey = {}; Object.keys(S.map).forEach(function (k) { delete S.map[k]; });
+        $('rsCount').textContent = '0 shown of 0';
+        tbody.innerHTML = '<tr class="rs-empty"><td colspan="11" class="muted">' + esc('No rows yet: ' + p.why) + '</td></tr>';
+        cardsBox.innerHTML = '<div class="muted rs-empty">' + esc('No rows yet: ' + p.why) + '</div>';
+        if (S.T) S.T.decorate();
+        return;
+      }
       var d = ageDesc();
       if (d && d.state === 'noage') { tbody.innerHTML = '<tr><td colspan="11" class="muted">The answer carries no asOf, so its age cannot be told — not shown.</td></tr>'; cardsBox.innerHTML = ''; S.map = {}; return; }
       var head = p.bars;
@@ -366,5 +385,5 @@
   }
 
   root.RunningStrikes = { COLS: COLS, PRESETS: PRESETS, SORT_LABEL: SORT_LABEL, togglePreset: togglePreset, applyPresets: applyPresets, sortRows: sortRows,
-    cells: cells, cardHtml: cardHtml, chartSpec: chartSpec, nextDelay: nextDelay, contractText: contractText, keyOf: keyOf, load: load, segOf: segOf, mount: mount };
+    cells: cells, cardHtml: cardHtml, chartSpec: chartSpec, nextDelay: nextDelay, contractText: contractText, keyOf: keyOf, load: load, segOf: segOf, mount: mount, asOfIso: asOfIso };
 })(typeof window !== 'undefined' ? window : this);

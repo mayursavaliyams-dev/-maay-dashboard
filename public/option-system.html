@@ -192,6 +192,8 @@
     if (k.type === 'time') return 'HH:MM';
     if (k.type === 'enum') return k.of.map(String).join(' | ');
     if (k.type === 'list') return 'list of ' + (k.item.of ? k.item.of.join(' | ') : (k.item.type + ' ' + (k.item.min != null ? k.item.min + '…' + k.item.max : ''))) + ', comma-separated';
+    if (k.type === 'text') return 'text' + (k.maxLen ? ', ≤ ' + k.maxLen + ' chars' : '') + '; empty = not set';
+    if (k.type === 'url') return 'https link' + (k.template ? ' with {TOKEN} or {SYMBOL}' : '') + (k.maxLen ? ', ≤ ' + k.maxLen + ' chars' : '') + '; empty = not set';
     return '';
   }
   /* client-side check mirrors option-config.js checkValue(); the server re-checks everything */
@@ -212,6 +214,14 @@
       }
       if (spec.type === 'bool') return s === 'true' ? { v: true } : s === 'false' ? { v: false } : { err: 'true or false' };
       if (spec.type === 'time') return HHMM.test(s) ? { v: s } : { err: 'time as HH:MM' };
+      /* S1 T179 (MAILBOX 18:07): text / url go to the server as typed ('' allowed); the server owns the full URL
+         rules and answers 400 VALIDATION naming the key — this only catches the obvious before the dry run */
+      if (spec.type === 'text' || spec.type === 'url') {
+        if (spec.maxLen && s.length > spec.maxLen) return { err: 'longer than ' + spec.maxLen + ' chars' };
+        if (spec.type === 'url' && s && !/^https:\/\//i.test(s)) return { err: 'https link only (or empty)' };
+        if (spec.type === 'url' && s && spec.template && !/\{(TOKEN|SYMBOL)\}/.test(s)) return { err: 'needs {TOKEN} or {SYMBOL}' };
+        return { v: s };
+      }
       return { err: 'unknown kind' };
     }
     if (k.type === 'list') {

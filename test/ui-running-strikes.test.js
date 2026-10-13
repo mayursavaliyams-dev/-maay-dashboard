@@ -77,6 +77,16 @@ ok(/>—</.test(nul[2]) && />—</.test(nul[6]) && />—</.test(nul[9]) && />—
 ok(!/>0(\.0+)?</.test(nul.join('') + nul2.join('')), 'no null is printed as 0');
 ok(/&lt;img/.test(RS.cells(Object.assign({}, rows[0], { flow: '<img>' }))[7]), 'an unknown flow string is escaped');
 
+// ── live S1 T183 shape (MAILBOX 18:3x, docs/255; live after the 18:17 restart) ──
+const sc = RS.cells(Object.assign({}, rows[0], { flow: 'SHORT_COVERING' }))[7], lu = RS.cells(Object.assign({}, rows[0], { flow: 'LONG_UNWINDING' }))[7];
+ok(/rs-flow-covering/.test(sc) && />Short covering</.test(sc), 'live SHORT_COVERING → "Short covering" (amber covering style)');
+ok(/rs-flow-unwinding/.test(lu) && />Long unwinding</.test(lu) && /LONG_UNWINDING/.test(lu), 'live LONG_UNWINDING → "Long unwinding", tooltip keeps the server word');
+ok(RS.asOfIso({ asOf: '2026-10-14T03:51:00.000Z', rows: [] }) === '2026-10-14T03:51:00.000Z', 'age from asOf when sent');
+ok(RS.asOfIso({ rows: [{ candleCloseAt: '2026-10-14T03:48:00.000Z' }, { candleCloseAt: '2026-10-14T03:51:00.000Z' }] }) === '2026-10-14T03:51:00.000Z', 'no asOf → newest row candleCloseAt (the data\'s own time)');
+ok(RS.asOfIso({ rows: [], n: 0 }) === null, 'no asOf and no rows → null (never "now")');
+const RSSRC = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'running-strikes.js'), 'utf8');
+ok(/!\(p\.rows \|\| \[\]\)\.length && p\.why/.test(RSSRC) && /'No rows yet: ' \+ p\.why/.test(RSSRC), 'live empty answer (rows [] + why, no asOf) → the server\'s why, not "no asOf — not shown"');
+
 // ── phone card ────────────────────────────────────────────────────────────
 const card = RS.cardHtml(rows[0]);
 ok(/NIFTY.*19 OCT 2026.*CE.*25200\.00/.test(card) && /Run Score/.test(card) && /35 min/.test(card) && /Buying/.test(card) && /ag-ctr-brk/.test(card), 'phone card: full contract name, Run Score, running since, flow, ↗ Broker');

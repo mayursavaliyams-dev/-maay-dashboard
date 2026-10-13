@@ -335,5 +335,30 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
   P6.input('bkBase', 'https://web.dhan.co/charts'); P6.els.bkSave.onclick(); await ticks(16);
   eq(P6.posts[1] && P6.posts[1].body.patch, { brokerChart: { broker: 'Dhan', baseUrl: 'https://web.dhan.co/charts', symbolUrlTemplate: '' } }, 'server exposes only the object → patch {brokerChart:{…}}');
 
+  // ── 6. live T179 shape (S1 MAILBOX 18:07; restart 18:17): keys type 'text' / 'url', no values.brokerChart ──
+  const LIVE_KEYS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-broker-chart-live-2026-10-13.json'), 'utf8')).keys;
+  const LIVE = JSON.parse(JSON.stringify(BASE)); LIVE.keys.push(...LIVE_KEYS);
+  eq(C.brokerFromApi(LIVE), { present: true, broker: '', baseUrl: '', symbolUrlTemplate: '' }, 'live keys (text/url, all empty) → present, nothing set');
+  const P7 = await runPage(LIVE, { vals: { who: 'mayur', reason: 'owner chose tv.dhan.co 2026-10-13' } });
+  ok(P7.els.bkSave.disabled === true && !/Waiting for S1/.test(P7.els.bkNote.textContent), 'live key present → no waiting note; Save disabled until something changes');
+  P7.input('bkName', 'Dhan'); P7.input('bkBase', 'https://tv.dhan.co'); P7.els.bkSave.onclick(); await ticks(16);
+  eq(P7.posts[1] && P7.posts[1].body.patch, { 'brokerChart.broker': 'Dhan', 'brokerChart.baseUrl': 'https://tv.dhan.co' }, 'live: owner value → dotted patch, strings as typed, only the changed keys');
+
+  // ── 7. generic Save form parse(): S1's new 'text' / 'url' kinds (the main table skips brokerChart.*, future keys use these) ──
+  const OS = read('option-system.html');
+  const pm = /function parse\(k, text\) \{[\s\S]*?\n  \}\n/.exec(OS);
+  ok(!!pm, 'option-system.html parse() found');
+  const parse = vm.runInNewContext('var HHMM = /^([01]\\d|2[0-3]):[0-5]\\d$/;' + pm[0] + ';parse', {});
+  const [kName, kBase, kTpl] = LIVE_KEYS;
+  eq(parse(kName, 'Dhan'), { v: 'Dhan' }, "text → the string");
+  eq(parse(kName, ''), { v: '' }, "text '' allowed (= not set)");
+  ok(/longer than 40/.test(parse(kName, 'x'.repeat(41)).err), 'text over maxLen → error');
+  eq(parse(kBase, 'https://tv.dhan.co'), { v: 'https://tv.dhan.co' }, 'url https → the string');
+  eq(parse(kBase, ''), { v: '' }, "url '' allowed");
+  ok(/https link only/.test(parse(kBase, 'http://tv.dhan.co').err), 'url http → error (server re-checks the rest)');
+  ok(/TOKEN/.test(parse(kTpl, 'https://www.angelone.in/trade/tradeone/chart').err), 'template without {TOKEN}/{SYMBOL} → error');
+  eq(parse(kTpl, 'https://www.angelone.in/trade/tradeone/chart#ef5x={SYMBOL}'), { v: 'https://www.angelone.in/trade/tradeone/chart#ef5x={SYMBOL}' }, 'Angel One template passes');
+  ok(!('err' in parse({ type: 'int', min: 2, max: 50 }, '9')), 'int kind unchanged');
+
   console.log('\n' + pass + ' assertions passed');
 })().catch((e) => { console.error(e); process.exit(1); });

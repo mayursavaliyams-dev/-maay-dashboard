@@ -3517,3 +3517,32 @@ paths now read the same way. Missing expiries themselves are S1 T177.
 
 **Rollback.** Copy `backups/t186-noexp_2026-10-13/*` back (contract-name.js, ui-kit.js → public/js/; the *.html →
 public/; ui-contract-name.test.js → test/). Static files, no restart.
+
+## T187 Live check of S1 T183 Running Strikes + T179 brokerChart keys (2026-10-13 18:3x, after the close, S2)
+
+**Why.** S1 restarted the bot at 18:17: `GET /api/running-strikes` (T183) and the `brokerChart.*` config keys
+(T179, type `text` / `url`) are live. T182 and T176 were built against fixtures.
+
+**Running Strikes (public/js/running-strikes.js, watchlists.html ?v=20261013t187).**
+- The live answer before the first closed 3-min candle is `rows [] + why` with no `asOf`. The page said
+  "The answer carries no asOf, so its age cannot be told — not shown". Now it prints the server's words:
+  "No rows yet: <why>" (table and phone cards).
+- Flow names: live sends `SHORT_COVERING` and `LONG_UNWINDING` (step-1 `COVERING` kept). Shown as "Short covering"
+  (amber) and "Long unwinding" (amber text, red edge); the tooltip keeps the server word.
+- Age: `asOf` as sent; without it, the newest row `candleCloseAt` (the data's own time); else null — never "now".
+- Row fields: the live rows carry the step-1 names (`runningSinceMin`, `xFromDayLow`, `volX`, `spreadPct`) next to
+  the new ones, so the 11 columns need no change.
+
+**Broker chart (public/option-system.html).** The card already reads the live dotted keys and saves only the
+changed keys through dryRun → confirm → `POST /api/config/change {confirm:true}` (tested on the live key list).
+The generic Save form skips `brokerChart.*` but now also knows `text` / `url` for any future key: string as typed,
+'' allowed, maxLen, https only, template needs {TOKEN}/{SYMBOL}; the server re-checks everything.
+The owner value (Dhan / https://tv.dhan.co) is NOT written by S2 — S1 sets it via a logged config change once the
+owner picks between Dhan and Angel One.
+
+**Tests.** ui-running-strikes 64 → 70, ui-broker-chart 115 → 128 (+ fixture
+test/fixtures/ui-broker-chart-live-2026-10-13.json, the live keys verbatim); 51 files (ui-* + perf-budget) pass.
+Headless Edge 1366/390 GET only: watchlists shows "No rows yet: …", option-system card no waiting note, Save
+disabled until a change, sideways 0, non-GET 0, console favicon 404 only. Shots reports/ui/2026-10-13/t187/.
+
+**Rollback.** `git revert` the T187 commit (static files, no restart).
