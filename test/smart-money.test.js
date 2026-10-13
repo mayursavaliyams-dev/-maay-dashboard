@@ -88,4 +88,16 @@ console.log('Smart Money Concepts engine');
   ok(r.available === false && r.bias.available === false, 'too few bars → graceful unavailable');
 }
 
+// ── 7. T17: a swing at bar s is only known at bar s+k → no break may fire before that ──
+{
+  // swing high at 2 (h 110); bar 3 closes above it, bars 4 confirm it (k = 2)
+  const b = [bar(100, 101, 99, 100), bar(100, 103, 99, 102), bar(102, 110, 101, 104),
+             bar(104, 109, 103, 111), bar(111, 108, 104, 105), bar(105, 112, 104, 111)];
+  const sw = smc.swings(b, 2);
+  ok(sw.highs.length === 1 && sw.highs[0].i === 2, 'fixture: one swing high at bar 2');
+  const ev = smc.structureBreaks(b, sw, 2);
+  ok(ev.every((e) => e.i >= 2 + 2), `T17 no break before the swing is confirmed (got ${ev.map((e) => e.i).join(',') || 'none'})`);
+  ok(ev.length === 1 && ev[0].i === 5 && ev[0].dir === 'BULLISH', 'T17 the break fires on the first close above it after confirmation (bar 5)');
+}
+
 console.log(`\nSMC: ${pass} assertions passed`);

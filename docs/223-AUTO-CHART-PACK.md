@@ -268,3 +268,15 @@ disk regression). `node test/autochart.test.js` still 79.
 **S2 hand-over:** the chart drawer's D button can call `GET /api/chart/daily?symbol=&years=` (candles rows as in
 `/api/chart/candles` plus volume and source) or keep `/api/autochart?tf=D&candles=1` — now ~1,900 bars.
 Show `suspects` as "possible split/bonus — prices not adjusted" and `gaps`; label INFO ONLY.
+
+## §T17 — smart-money swing look-ahead fixed (S1, 2026-10-13 22:0x)
+
+**Where it really was:** `structureBreaks()` (not `marketStructure()`): it adopted a swing at bar s as soon as
+s <= i, but a k-bar fractal needs bars s+1..s+k, so it is only known at bar s+k. A close in between could fire a
+BOS/CHOCH against a swing nobody could see yet. `marketStructure()` on the final swing list was already clean
+(`swings()` stops at length-k).
+**Fix:** a swing is adopted when s + k <= i; `analyze()` passes its `swingK`. Default k = 2 for old callers.
+**Test:** test/smart-money.test.js §7 (failed first on the old code: break at bar 3 before the bar-4
+confirmation; now bar 5). engine-verdict 111, testing-rule 156, repo-integrity 7, perf-budget 47, route-snapshot 19.
+**Effect:** `/api/smart-money/:inst` BOS/CHOCH events and the order blocks built on them can come later or not
+at all on recent bars. Live after the next restart. Backup backups/s1-t17-2210_2026-10-13/smart-money.js.

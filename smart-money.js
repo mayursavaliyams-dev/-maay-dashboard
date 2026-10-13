@@ -61,7 +61,7 @@ function marketStructure(highs, lows) {
  * Walk closes forward and tag the structural breaks (BOS / CHOCH) relative to the
  * running trend. The most recent break drives the directional bias.
  */
-function structureBreaks(bars, sw) {
+function structureBreaks(bars, sw, k = 2) {
   const events = [];
   // merge swings into one time-ordered list with running reference levels
   let trend = 0; // +1 up, -1 down, 0 unknown
@@ -69,9 +69,9 @@ function structureBreaks(bars, sw) {
   const allH = sw.highs.slice(), allL = sw.lows.slice();
   let hi = 0, li = 0;
   for (let i = 0; i < bars.length; i++) {
-    // adopt swings as they become confirmed (their index <= i)
-    while (hi < allH.length && allH[hi].i <= i) { lastSwingHigh = allH[hi]; hi++; }
-    while (li < allL.length && allL[li].i <= i) { lastSwingLow = allL[li]; li++; }
+    // adopt swings as they become confirmed: a fractal at s needs bars s+1..s+k, so it is known at bar s+k (T17)
+    while (hi < allH.length && allH[hi].i + k <= i) { lastSwingHigh = allH[hi]; hi++; }
+    while (li < allL.length && allL[li].i + k <= i) { lastSwingLow = allL[li]; li++; }
     const c = bars[i].c;
     if (lastSwingHigh && c > lastSwingHigh.price && lastSwingHigh.i < i) {
       const kind = trend < 0 ? 'CHOCH' : 'BOS';         // breaking a high while down = reversal
@@ -166,7 +166,7 @@ function analyze(bars, opts = {}) {
   }
   const sw = swings(bars, k);
   const structure = marketStructure(sw.highs, sw.lows);
-  const events = structureBreaks(bars, sw);
+  const events = structureBreaks(bars, sw, k);
   const obs = orderBlocks(bars, events);
   const fvgs = fairValueGaps(bars);
   const sweeps = liquiditySweeps(bars, sw);
