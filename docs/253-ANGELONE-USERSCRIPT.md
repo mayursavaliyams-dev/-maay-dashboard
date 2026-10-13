@@ -76,3 +76,13 @@ The dashboard side (the named tab and the link template) belongs to S2 (T176) an
 **Known limits:**
 - Angel One's bundle disables `header_symbol_search` in scalper mode, and on some web modes it is enabled only for PROTRADER. In those modes the chart has no Symbol Search, and the script aborts with a toast.
 - Angel One may name F&O contracts differently, for example "AMBUJACEM 27OCT26 280 CE". In that case the exact match fails and the first F&O row is opened with a warning toast. A third query variant can be added in `variants()` once the real format is seen.
+
+## §T201 — test made deterministic (S1, 2026-10-13 23:0x)
+
+**Problem.** `test/userscript-angelone.test.js` failed once under full-suite load (22:09 run, shard 1) and passed alone (14/14). The failure output was not kept, so the exact failing step is **Unknown**.
+
+**Measured (tmp/s1-t201-load.js, 6 copies at once, 0 broker calls).** With the shipped timings (`waitResultsMs` 5000, `toastMs` 5000) every query the mock answers with nothing costs a full 5 s. The "not found" step makes 2 such queries, so it used **10.8 s of its 15 s wait** (72 %); the whole test took **65 s**. Also, the toast is removed after 5 s, while the test reads it after seeing it — a slow machine can lose it in between. Under this 6× load the old version still passed 6/6, so the load cause is **Estimated**, not reproduced.
+
+**Fix (test only; the userscript is unchanged).** The headless part injects a copy of the script with fixture timings: `waitResultsMs` 2500 (the mock answers after a 250 ms debounce, so this is still 10× the answer time) and `toastMs` 600000 (the toast stays until the page closes). A check confirms the shipped defaults were found and replaced. The test's own waits (15 s / 10 s) are **unchanged** — no limit was raised.
+
+**After (same load).** Not-found step **5.9 s of 15 s** (39 %); whole test **26–27 s**; 6/6 pass; 15 checks (was 14 + the fixture check).

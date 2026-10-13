@@ -39,6 +39,15 @@ console.log('\nstatic: header + safety');
   ok(/forbidden: \/\\b\(buy\|sell\|order/.test(SRC), 'forbidden-click words: buy, sell, order, …');
 }
 
+// T201: fixture timings for the headless part. With the shipped waitResultsMs 5000 every ".00" query that the
+// mock answers with nothing costs 5 s, so the not-found step (2 empty queries) used ~10.7 s of its 15 s wait and
+// timed out under full-suite load; the 5 s toast could also vanish between "seen" and "read". The mock answers
+// after a 250 ms debounce, so 2.5 s still waits 10x that; the toast stays until the page is closed. The test
+// limits (15 s / 10 s) are unchanged.
+const FIXTURE = { waitResultsMs: 2500, toastMs: 600000 };
+const SRC_HEADLESS = SRC.replace('waitResultsMs: 5000,', `waitResultsMs: ${FIXTURE.waitResultsMs},`).replace('toastMs: 5000', `toastMs: ${FIXTURE.toastMs}`);
+ok(SRC_HEADLESS !== SRC && SRC_HEADLESS.includes(`waitResultsMs: ${FIXTURE.waitResultsMs},`) && SRC_HEADLESS.includes(`toastMs: ${FIXTURE.toastMs}`), 'T201 fixture timings applied to the headless copy (shipped defaults waitResultsMs 5000 / toastMs 5000 found)');
+
 const MOCK_TOP = `<!doctype html><html><head><meta charset="utf-8"><title>mock angel chart</title></head><body>
 <div id="tv-module-chart-container"><iframe id="tradingview_abc12" src="/frame.html" style="width:900px;height:500px"></iframe></div>
 <button id="topBuy" onclick="window.__clicked.push('TOP BUY')">Buy</button>
@@ -111,7 +120,7 @@ async function main() {
     console.log('\nheadless (mock TradingView symbol search)');
     await page.goto(`${base}/chart#ef5x=${enc('AMBUJACEM 27 OCT 2026 CE 280.00')}`, { waitUntil: 'load' });
     await page.waitForFunction(() => { const f = document.querySelector('iframe'); return f && f.contentDocument && f.contentDocument.getElementById('header-toolbar-symbol-search'); });
-    await page.addScriptTag({ content: SRC });
+    await page.addScriptTag({ content: SRC_HEADLESS });
     await waitOpened(1);
     let st = await page.evaluate(() => ({ opened: window.__opened.slice(), hash: location.hash, dialog: !!document.querySelector('iframe').contentDocument.querySelector('[data-name="symbol-search-items-dialog"]') }));
     eq(st.opened, ['AMBUJACEM 27 OCT 2026 CE 280'], '1 stock CE: the exact row opened (search wanted "280", the ".00"-stripped retry found it; "2800" decoy skipped)');
@@ -127,9 +136,11 @@ async function main() {
     eq(st.opened.slice(1), ['AMBUJACEM 27 OCT 2026 PE 280', 'NIFTY 14 OCT 2026 PE 24850'], '2 stock PE + 3 NIFTY weekly opened through hashchange');
     eq([st.navs, navs, st.marker], [1, 1, 'object'], 'same tab, no reload (one navigation entry, script state kept)');
 
+    const tNotFound = Date.now();
     await page.evaluate((h) => { location.hash = h; }, `ef5x=${enc('XYZ 01 JAN 2026 CE 1.00')}`);
     await page.waitForFunction(() => { const t = document.getElementById('ef5x-toast'); return t && /not found/.test(t.textContent); }, { timeout: 15000 });
     st = await page.evaluate(() => { const d = document.querySelector('iframe').contentDocument; const i = d.querySelector('[data-name="symbol-search-items-dialog"] input'); return { opened: window.__opened.length, input: i ? i.value : null, hash: location.hash }; });
+    console.log(`  (4 not-found run took ${Date.now() - tNotFound} ms of its 15000 ms wait)`);
     eq([st.opened, st.input], [3, 'XYZ 01 JAN 2026 CE 1.00'], '4 not found: nothing opened, the text is left in the search box');
     ok(/EF5X: not found — pasted text, choose manually/.test(await toastText()) && st.hash !== '', '4 toast "not found — pasted text, choose manually"; hash kept (only cleared on success)');
 
@@ -138,7 +149,7 @@ async function main() {
 
     const p2 = await browser.newPage();
     await p2.goto(`${base}/nosearch`, { waitUntil: 'load' });
-    await p2.addScriptTag({ content: SRC });
+    await p2.addScriptTag({ content: SRC_HEADLESS });
     await p2.evaluate(() => { window.__ef5xAngel.CONFIG.waitChartMs = 600; location.hash = 'ef5x=' + encodeURIComponent('NIFTY 14 OCT 2026 PE 24850.00'); });
     await p2.waitForFunction(() => { const t = document.getElementById('ef5x-toast'); return t && /symbol search not found/.test(t.textContent); }, { timeout: 10000 });
     const c2 = await p2.evaluate(() => window.__clicked.slice());
