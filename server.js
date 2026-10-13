@@ -15418,6 +15418,9 @@ try { require('./paper-books.mount.js').mount(app, { gate: _paperGate }); consol
 /* >>> risk-module mount (T129) — Phase 6 account-risk view, READ ONLY (enforces nothing; a GET never records) >>> */
 try { require('./risk-module.mount.js').mount(app); console.log('[risk-module] mounted — /api/risk-module/status, /api/risk-module/can-enter (read only)'); } catch (e) { console.error('[risk-module] mount failed:', e.message); }
 /* <<< risk-module mount <<< */
+/* >>> phase2-verify mount (T128, docs/256) — serves reports/phase2-verify-<day>*.json, READ ONLY (no Dhan, no write) >>> */
+try { require('./phase2-verify.mount.js').mount(app); console.log('[phase2-verify] mounted — /api/phase2/verify?day= (read only)'); } catch (e) { console.error('[phase2-verify] mount failed:', e.message); }
+/* <<< phase2-verify mount <<< */
 /* >>> tick-archive mount (T85 docs/243) — raw Dhan ticks to data/ticks/<day>, read-only status route, no order code >>> */
 try { require('./tick-archive').mount(app); console.log('[tick-archive] mounted — /api/ticks/status'); } catch (e) { console.warn('[tick-archive] mount failed:', e.message); }
 /* <<< tick-archive mount <<< */
