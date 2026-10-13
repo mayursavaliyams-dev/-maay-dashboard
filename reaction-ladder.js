@@ -15,9 +15,17 @@
  * day (its candles must not stop when the price moves away). Self-healing: a restart's ladder re-registration
  * (replace 'STOCK') drops added contracts; the next minute re-adds them.
  * Budget: at most (2N+1)×2 ids per re-centre (14 for ±3) under ws-bars' own 90 % WebSocket rule. No order code, no REST call.
+ *
+ * AUTO RULE (owner 2026-10-13, from config auto.from = 2026-10-16): every F&O stock with RESULTS today or yesterday runs
+ * the same ladder automatically. Source: data/results-watch/<day>-watch.json (results-watch.js jobWatch; the newest file
+ * of the last 7 days at or before the day). A stock is active on day D when its meetingDate is D (results today) or its
+ * reactionSession is D (results yesterday / after hours); POSTPONED / CANCELLED / MOVED rows are skipped. Expiry = the
+ * nearest NSE option expiry ≥ D in the Dhan master (BSE stock-option expiries are ignored). Only adds, never removes.
  */
+const fs = require('fs');
 const path = require('path');
 const { readJsonSync } = require('./safe-write');
+const SKIP_STATES = new Set(['POSTPONED', 'CANCELLED', 'MOVED', 'WITHDRAWN']);
 
 const MIN = 60e3, IST = 5.5 * 3600e3;
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
@@ -25,8 +33,10 @@ const dayOf = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
 const minOf = (ms) => Math.floor(((ms + IST) % 864e5) / MIN);
 
 class ReactionLadder {
-  constructor({ file, wsBarsFn, feedFn, contractsOf, now, timer = false, log = console } = {}) {
+  constructor({ file, wsBarsFn, feedFn, contractsOf, expiriesOf, watchDir, now, timer = false, log = console } = {}) {
     this.file = file || path.join(__dirname, 'config', 'reaction-ladder.json');
+    this.watchDir = watchDir || path.join(__dirname, 'data', 'results-watch');
+    this.expiriesOf = expiriesOf || ((u) => require('./contract-name').expiriesOf(u));
     this.wsBarsFn = wsBarsFn || (() => { try { return require('./ema-scanner/ws-bars').peek(); } catch (e) { this._err('ws-bars', e); return null; } });
     this.feedFn = feedFn || (() => { try { return require('./dhan-tick-feed').peek(); } catch (e) { this._err('feed', e); return null; } });
     this.contractsOf = contractsOf || ((u, e) => require('./contract-name').contractsOf(u, e));
@@ -38,13 +48,53 @@ class ReactionLadder {
     if (timer) this._arm();
   }
   _err(where, e) { this.stats.errors++; this.stats.lastError = `${where}: ${String((e && e.message) || e).slice(0, 200)}`; if (this.stats.errors <= 5) this.log.warn(`[reaction-ladder] ${where}: ${e && e.message}`); }
-  config() {
-    let j;
-    try { j = readJsonSync(this.file, { fallback: null }); }
-    catch (e) { this._err('config', e); return []; }
-    return Array.isArray(j && j.symbols) ? j.symbols.filter((x) => x && x.symbol && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && /^\d{4}-\d{2}-\d{2}$/.test(x.to) && /^\d{4}-\d{2}-\d{2}$/.test(x.expiry)) : [];
+  _raw() {
+    try { return readJsonSync(this.file, { fallback: null }) || {}; }
+    catch (e) { this._err('config', e); return {}; }
   }
-  active(day) { return this.config().filter((x) => x.from <= day && day <= x.to); }
+  config() {
+    const j = this._raw();
+    return Array.isArray(j.symbols) ? j.symbols.filter((x) => x && x.symbol && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && /^\d{4}-\d{2}-\d{2}$/.test(x.to) && /^\d{4}-\d{2}-\d{2}$/.test(x.expiry)) : [];
+  }
+  autoConfig() {
+    const a = this._raw().auto;
+    return a && a.enabled === true && /^\d{4}-\d{2}-\d{2}$/.test(a.from || '') ? { from: a.from, strikesEachSide: Number.isInteger(a.strikesEachSide) ? a.strikesEachSide : 3 } : null;
+  }
+  /** the newest results-watch file at or before `day` (≤ 7 days back) → its items, or [] */
+  watchItems(day) {
+    for (let k = 0; k <= 7; k++) {
+      const d = new Date(Date.parse(day + 'T00:00:00Z') - k * 864e5).toISOString().slice(0, 10);
+      const file = path.join(this.watchDir, `${d}-watch.json`);
+      if (!fs.existsSync(file)) continue;
+      try { const j = readJsonSync(file, { fallback: null }); return Array.isArray(j && j.items) ? j.items : []; }
+      catch (e) { this._err(`watch ${d}`, e); return []; }
+    }
+    return [];
+  }
+  /** auto rows: F&O stocks with results today (meetingDate) or yesterday (reactionSession = today) */
+  autoRows(day) {
+    const a = this.autoConfig();
+    if (!a || day < a.from) return [];
+    const out = [], seen = new Set();
+    for (const it of this.watchItems(day)) {
+      const sym = String(it && it.symbol || '').toUpperCase();
+      if (!sym || seen.has(sym) || SKIP_STATES.has(String(it.state || '').toUpperCase())) continue;
+      if (it.meetingDate !== day && it.reactionSession !== day) continue;
+      let expiry = null;
+      for (const e of this.expiriesOf(sym)) { if (e < day) continue; if (this.contractsOf(sym, e).some((c) => c.exchange === 'NSE')) { expiry = e; break; } }
+      if (!expiry) continue;                                 // not an NSE F&O stock (no listed option)
+      seen.add(sym);
+      out.push({ symbol: sym, from: day, to: day, expiry, strikesEachSide: a.strikesEachSide, auto: true,
+        why: it.meetingDate === day ? `results today (board meeting ${it.meetingDate})` : `results yesterday (meeting ${it.meetingDate}, reaction ${it.reactionSession})` });
+    }
+    return out;
+  }
+  /** explicit config rows win over an auto row for the same symbol */
+  active(day) {
+    const rows = this.config().filter((x) => x.from <= day && day <= x.to);
+    const have = new Set(rows.map((x) => String(x.symbol).toUpperCase()));
+    return rows.concat(this.autoRows(day).filter((x) => !have.has(x.symbol)));
+  }
 
   /** the live price of a stock ws-bars routes (its own Dhan feed packet) */
   spotOf(W, F, sym) {
@@ -105,7 +155,7 @@ class ReactionLadder {
   stop() { if (this._timer) clearTimeout(this._timer); this._timer = null; }
   status() {
     const day = dayOf(this.now());
-    return { ok: true, day, config: this.config(), activeToday: this.active(day).map((x) => x.symbol), timer: !!this._timer,
+    return { ok: true, day, config: this.config(), auto: this.autoConfig(), activeToday: this.active(day).map((x) => ({ symbol: x.symbol, expiry: x.expiry, auto: !!x.auto, why: x.why || null })), timer: !!this._timer,
       state: [...this.state.entries()].map(([k, v]) => ({ key: k, atm: v.atm, spot: v.spot, added: [...v.added], at: v.at, why: v.why })), stats: { ...this.stats } };
   }
 }

@@ -60,5 +60,31 @@ ok(r[0].added === 0 && /no live price/.test(r[0].why), 'no live price yet → no
 const shipped = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'reaction-ladder.json'), 'utf8'));
 const ic = shipped.symbols.find((x) => x.symbol === 'ICICIGI');
 ok(ic && ic.from === '2026-10-14' && ic.to === '2026-10-15' && ic.expiry === '2026-10-27' && ic.strikesEachSide === 3, 'config/reaction-ladder.json: ICICIGI 14-15 Oct, 27 OCT 2026, ATM ±3 (owner order)');
+/* AUTO RULE (owner 2026-10-13): from auto.from, every F&O stock with results today / yesterday (results-watch) */
+{
+  const WD = path.join(TMP, 'rw'); fs.mkdirSync(WD);
+  fs.writeFileSync(path.join(WD, '2026-10-16-watch.json'), JSON.stringify({ items: [
+    { symbol: 'HDFCLIFE', meetingDate: '2026-10-15', reactionSession: '2026-10-16', state: 'SCHEDULED' },   // results yesterday
+    { symbol: 'DLF', meetingDate: '2026-10-16', reactionSession: '2026-10-19', state: 'SCHEDULED' },        // results today
+    { symbol: 'PNB', meetingDate: '2026-10-16', reactionSession: '2026-10-19', state: 'POSTPONED' },        // postponed → no
+    { symbol: 'WIPRO', meetingDate: '2026-10-19', reactionSession: '2026-10-20', state: 'SCHEDULED' },      // later → no
+    { symbol: 'NOFNO', meetingDate: '2026-10-16', reactionSession: '2026-10-19', state: 'SCHEDULED' },      // no listed option → no
+    { symbol: 'BSEONLY', meetingDate: '2026-10-16', reactionSession: '2026-10-19', state: 'SCHEDULED' },    // only BSE expiries → no
+    { symbol: 'ICICIGI', meetingDate: '2026-10-15', reactionSession: '2026-10-16', state: 'SCHEDULED' },    // explicit row wins
+  ] }));
+  const AC = path.join(TMP, 'auto.json');
+  fs.writeFileSync(AC, JSON.stringify({ auto: { enabled: true, from: '2026-10-16', strikesEachSide: 3 }, symbols: [{ symbol: 'ICICIGI', from: '2026-10-14', to: '2026-10-16', expiry: '2026-10-27', strikesEachSide: 2 }] }));
+  const exp = (u) => (u === 'NOFNO' ? [] : u === 'BSEONLY' ? ['2026-10-29'] : ['2026-10-13', '2026-10-27', '2026-10-29', '2026-11-26']);
+  const cOf = (u, e) => (u === 'BSEONLY' ? [{ securityId: '9', exchange: 'BSE', optionType: 'CE', strike: 100 }] : e === '2026-10-27' ? contracts() : []);
+  const A = new ReactionLadder({ file: AC, watchDir: WD, wsBarsFn: () => W, feedFn: () => F, contractsOf: cOf, expiriesOf: exp, log: quiet });
+  const act = A.active('2026-10-16').map((x) => `${x.symbol}:${x.expiry}:${x.auto ? 'auto' : 'cfg'}`).sort();
+  ok(JSON.stringify(act) === JSON.stringify(['DLF:2026-10-27:auto', 'HDFCLIFE:2026-10-27:auto', 'ICICIGI:2026-10-27:cfg']),
+    `16-Oct: results yesterday (HDFCLIFE) + today (DLF), nearest NSE expiry 27-Oct; postponed / later / non-F&O / BSE-only skipped; the explicit ICICIGI row wins — ${act.join(', ')}`);
+  ok(A.active('2026-10-15').every((x) => !x.auto), 'before auto.from (16-Oct) no auto row (15-Oct: config rows only)');
+  ok(A.active('2026-10-17').length === 0, 'a day with no watch item for it (17-Oct reads the 16-Oct file: nobody meets or reacts on 17-Oct) → nothing');
+  ok(/results yesterday/.test(A.active('2026-10-16').find((x) => x.symbol === 'HDFCLIFE').why) && A.status().auto.from === '2026-10-16', 'each auto row says why; status shows the auto rule');
+  const shippedAuto = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'reaction-ladder.json'), 'utf8')).auto;
+  ok(shippedAuto && shippedAuto.enabled === true && shippedAuto.from === '2026-10-16' && shippedAuto.strikesEachSide === 3, 'shipped config: auto rule ON from 2026-10-16, ATM ±3 (owner: "after 15 Oct")');
+}
 fs.rmSync(TMP, { recursive: true, force: true });
 console.log(`\nreaction-ladder: ${n} passed`);

@@ -1,7 +1,20 @@
 {
-  "_doc": "reaction-ladder.js (docs/258): on these IST days the symbol's option contracts of `expiry`, ATM ± strikesEachSide around the LIVE price, are kept on the WebSocket (ws-bars, src STOCK → WS candles + stock option alerts), re-centred every minute 09:15-15:30 and never removed during the day. Add a row per results / event stock; rows whose `to` has passed do nothing.",
+  "_doc": "reaction-ladder.js (docs/258): on these IST days the symbol's option contracts of `expiry`, ATM ± strikesEachSide around the LIVE price, are kept on the WebSocket (ws-bars, src STOCK → WS candles + stock option alerts), re-centred every minute 09:15-15:30 and never removed during the day. Explicit rows (symbols) win; from auto.from every F&O stock with results today/yesterday (results-watch) is added automatically. Rows whose `to` has passed do nothing.",
   "symbols": [
-    { "symbol": "ICICIGI", "from": "2026-10-14", "to": "2026-10-15", "expiry": "2026-10-27", "strikesEachSide": 3,
-      "why": "owner 2026-10-13: board meeting (results) 14-Oct, reaction session 15-Oct — ATM ±3, 27 OCT 2026 from 09:15; 14-Oct included (meeting-day lift 2.91×)" }
-  ]
+    {
+      "symbol": "ICICIGI",
+      "from": "2026-10-14",
+      "to": "2026-10-15",
+      "expiry": "2026-10-27",
+      "strikesEachSide": 3,
+      "why": "owner 2026-10-13: board meeting (results) 14-Oct, reaction session 15-Oct — ATM ±3, 27 OCT 2026 from 09:15; 14-Oct included (meeting-day lift 2.91×)"
+    }
+  ],
+  "auto": {
+    "enabled": true,
+    "from": "2026-10-16",
+    "strikesEachSide": 3,
+    "source": "data/results-watch/<day>-watch.json",
+    "why": "owner 2026-10-13: after 15 Oct, every F&O stock with results today or yesterday gets the reaction ladder automatically (only adds, never removes)"
+  }
 }
