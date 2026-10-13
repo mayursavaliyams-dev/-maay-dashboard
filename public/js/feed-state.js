@@ -12,7 +12,7 @@
    T169: DEGRADED (part of the reads fail, data still arrives) and DEAD_UPSTREAM (the source answers but its file
    is frozen at the publisher) are the backend's own verdict on a source WITH failures/age — kept as sent, never
    re-painted BLOCKED by the failure count. DEGRADED → amber, DEAD_UPSTREAM → red. Never-succeeded still wins.
-   T205: N/A with blockedRuns > 0 = the backend stopped asking (source off) → grey n/a + "stopped after N blocked runs".
+   T206: N/A with blockedRuns > 0 = the backend stopped asking (source off) → grey n/a + "stopped after N blocked runs".
    ═══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -45,7 +45,7 @@
     var lastOk = isNum(s.lastOkAt) ? s.lastOkAt : null;
     var err = s.error != null && s.error !== '' ? String(s.error) : (s.lastError != null && s.lastError !== '' ? String(s.lastError) : null);
     var t = isNum(now) ? now : Date.now();
-    /* T205: N/A = the backend switched the source off and stopped asking (S1 T41: reddit after N blocked runs that never
+    /* T206: N/A = the backend switched the source off and stopped asking (S1 T41: reddit after N blocked runs that never
        succeeded). It is not being blocked NOW, so it is not re-painted BLOCKED; the history stays visible in the note. */
     if (raw === 'N/A' && runs > 0) {
       return { state: 'N/A', raw: raw, blocked: false, never: lastOk === null, runs: runs, note: 'stopped after ' + runs + ' blocked run' + (runs === 1 ? '' : 's') + (lastOk === null ? ', never succeeded' : ''), error: err, cls: 'fs-n-a', tone: 'na' };
@@ -110,7 +110,7 @@
     var word = f.blocked ? 'BLOCKED' : (opts.label != null ? opts.label : f.state);
     var h = '<b class="fs-chip ' + esc(f.cls) + ' fs-' + f.tone + '">' + esc(word) + '</b>';
     if (f.blocked && !opts.short) h += ' <span class="fs-why">' + esc(f.note) + (f.error ? ' · ' + esc(f.error) : '') + '</span>';
-    else if (f.tone === 'na' && f.note && !opts.short) h += ' <span class="fs-why fs-why-na">' + esc(f.note) + '</span>';   // T205: history, muted (source is off)
+    else if (f.tone === 'na' && f.note && !opts.short) h += ' <span class="fs-why fs-why-na">' + esc(f.note) + '</span>';   // T206: history, muted (source is off)
     return h;
   }
 

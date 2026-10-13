@@ -3682,7 +3682,7 @@ would keep a hidden element visible. Fix: `[hidden]{display:none!important}` as 
 style. The test was not touched; fo-analyst 109 pass ("all 17 page(s) that toggle the hidden attribute
 define the guard"). Rollback: `git revert c2c6ab20`.
 
-## T205 — feed chip keeps the backend N/A for a source switched off after blocked runs (2026-10-13 22:3x, 90467a12)
+## T206 — feed chip keeps the backend N/A for a source switched off after blocked runs (2026-10-13 22:3x, 90467a12)
 
 Problem: S1 T41 (65aad981, live after the next restart) turns the buzz Reddit lane off after 12+ blocked runs
 that never succeeded: the source row comes as `on:false, status:'N/A', na:<reason>` but still carries
@@ -3701,5 +3701,7 @@ BLOCKED, strip text, muted colour, script versions); 57 files (ui-* + perf-budge
 repo-integrity + ema-scanner) pass. Headless Edge 1366/390, GET only, /api/buzz/view reddit row rewritten to
 the T41 shape in the browser: news-diagram strip "S2 reddit: n/a stopped after 65 blocked runs, never
 succeeded", no BLOCKED, sideways 0, errors 0, non-GET 0; home buzz card "Sources on 2 of 5" unchanged.
-Shots reports/ui/2026-10-13/t205/. Scratch tmp/s2-t205-shot.js. Backup backups/t205-feedna_2026-10-13.
+Shots reports/ui/2026-10-13/t205/ (folder named before the ID clash). Scratch tmp/s2-t205-shot.js. Backup backups/t205-feedna_2026-10-13.
 Rollback: `git revert 90467a12`.
+
+Note: this section was first committed as "T205" (90467a12, 57c6b80e); T205 is S3's row in TASKS.md, so the S2 row is T206. Commit messages keep the old number; code comments and tests say T206.
