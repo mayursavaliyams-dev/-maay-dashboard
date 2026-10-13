@@ -1,0 +1,25 @@
+{
+ "_note": "FIXTURE — trimmed real GET /api/outlook/accuracy of the LIVE bot (17:05 IST restart, S1 T164 step 2), captured by S2 T184 ~17:40 IST 2026-10-13; S1 calls these 3 rows a false alarm fixed in 5b7fdbee (live at the >= 18:05 restart)",
+ "ok": true,
+ "records": 7,
+ "filled": 4,
+ "pending": 3,
+ "missedGrades": [
+  {
+   "id": "2026-10-13_evening_20261012T1430",
+   "target": "2026-10-13",
+   "why": "2026-10-13 was a trading day but the NIFTY bars have no bar for it"
+  },
+  {
+   "id": "2026-10-13_early_20261013T0100",
+   "target": "2026-10-13",
+   "why": "2026-10-13 was a trading day but the NIFTY bars have no bar for it"
+  },
+  {
+   "id": "2026-10-13_morning_20261013T0315",
+   "target": "2026-10-13",
+   "why": "2026-10-13 was a trading day but the NIFTY bars have no bar for it"
+  }
+ ],
+ "missedGradesCheckedAt": "2026-10-13T11:35:13.022Z"
+}

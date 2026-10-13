@@ -148,7 +148,7 @@ console.log('ui-outlook (T29: accuracy vs baseline n<30 rule, weekend cycles, es
   ok(/IS_FIX \? null : getJson\(BASE \+ '\/accuracy'\)/.test(page) && /IS_FIX \? null : getJson\(BASE \+ '\/history\?days='/.test(page), 'live mode still reads /api/outlook/accuracy and /history');
   ok(/V\.pointsOf\(r\.body\)/.test(page) && /sb = V\.seriesBaselines\(P\.points\), bl = sb\.length \? \[\] : V\.baselinesOf\(S\.model, ed\)/.test(page), 'T51: the chart uses the series points; baselines from the series, /model only when the series is empty');
   ok(/empty: 'nothing graded yet/.test(page) && /Nothing graded yet: series\[\] is empty/.test(page), 'T51: the page says "nothing graded yet" while series[] is empty');
-  ok(/outlook-view\.js\?v=2026101151"/.test(page), 'T51: script cache-buster bumped');
+  ok(Number((page.match(/outlook-view\.js\?v=(\d+)"/) || [])[1]) >= 2026101151, 'T51: script cache-buster bumped (T51 version or newer)');
   ok(/data-fit/.test(page) && (page.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1, 'still exactly one data-fit marker (owner rule 2026-10-12: full-page scroll, no inner scroll)');
 }
 
@@ -157,6 +157,26 @@ console.log('ui-outlook (T29: accuracy vs baseline n<30 rule, weekend cycles, es
   const html = V.timelineHtml(V.cycles(FX.history.rows)) + V.accuracySvg(V.pointsOf(FX.accuracy).points, V.baselinesOf(MODEL, 'evening'));
   ok(!TRADE_WORDS.test(page) && !TRADE_WORDS.test(viewSrc) && !TRADE_WORDS.test(JSON.stringify(FX)) && !TRADE_WORDS.test(html), 'no CALL / PUT / BUY / SELL in the page, the view module, the fixture or the rendered panels');
   ok(/NO EDGE vs the S&amp;P close/.test(page) && /<span>CANDIDATE<\/span>/.test(page) && /UNMEASURED<\/span> <span class="muted">exposure, not a trade side/.test(page) && />INFO ONLY</.test(page), 'docs/234 honesty kept: NO EDGE box, CANDIDATE, sectors UNMEASURED, INFO ONLY');
+}
+
+// ── T184: S1 T164 missedGrades on the Forward accuracy card, as sent (live sample 2026-10-13 after the 17:05 restart) ──
+{
+  const V = require(path.join(ROOT, 'public', 'js', 'outlook-view.js'));
+  const EVIL = '<img src=x onerror=alert(1)>';
+  const MG = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-outlook-missed-2026-10-13.json'), 'utf8'));
+  let h = V.missedGradesHtml(MG);
+  ok(/data-k="mg-list"/.test(h) && /3 outlooks not graded/.test(h) && (h.match(/<li>/g) || []).length === 3, 'live: 3 missed grades → red list with 3 rows');
+  ok(/2026-10-13_evening_20261012T1430/.test(h) && /the NIFTY bars have no bar for it/.test(h), 'live: id + why as sent');
+  ok(/server check <span title="2026-10-13T11:35:13.022Z">2026-10-13 17:05:13 IST/.test(h), 'check time in IST, raw ISO in the tooltip');
+  ok(/data-k="mg-unchecked"/.test(V.missedGradesHtml({ missedGrades: [], missedGradesCheckedAt: null })) && /unknown, not 0/.test(V.missedGradesHtml({ missedGradesCheckedAt: null })), 'checkedAt null → "not checked in this server process yet (unknown, not 0)", never "none missed"');
+  ok(/data-k="mg-none"/.test(V.missedGradesHtml({ missedGrades: [], missedGradesCheckedAt: MG.missedGradesCheckedAt })), '[] with a check time → "none missed (checked …)"');
+  ok(/data-k="mg-absent"/.test(V.missedGradesHtml({ records: 2 })), 'older backend without the fields → "not reported by this server"');
+  ok(/data-k="mg-bad"/.test(V.missedGradesHtml({ missedGradesCheckedAt: MG.missedGradesCheckedAt })), 'time without a list → "the list was not sent (—)"');
+  ok(/— — —/.test(V.missedGradesHtml({ missedGrades: [{}], missedGradesCheckedAt: MG.missedGradesCheckedAt })), 'row with no fields → "—" each, never blank');
+  h = V.missedGradesHtml({ missedGrades: [{ id: EVIL, target: EVIL, why: EVIL }], missedGradesCheckedAt: EVIL });
+  ok(!/<img/.test(h) && /&lt;img/.test(h), 'missed-grade fields escaped');
+  ok(!TRADE_WORDS.test(V.missedGradesHtml(MG)), 'no trade-side word in the missed-grade box');
+  ok(/OLView\.missedGradesHtml\(a\)/.test(page) && /outlook-view\.js\?v=2026101384"/.test(page), 'page: Forward accuracy card appends the missed-grade box; cache bumped');
 }
 
 console.log(`\nui-outlook: ${pass} passed`);

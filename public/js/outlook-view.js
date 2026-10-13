@@ -278,9 +278,34 @@
     }).join('') + '</ol>';
   }
 
+  /** T184 — S1 T164 missed-grade check from GET /api/outlook/accuracy, shown as sent:
+      missedGradesCheckedAt null → "not checked in this server process yet" (never "0 missed");
+      [] + a time → "none missed"; rows → red list (target, id, why as sent); fields absent → "not reported". */
+  function istText(iso) {
+    var t = typeof iso === 'string' ? Date.parse(iso) : NaN;
+    if (!isFinite(t)) return dash(iso);
+    return new Date(t + 330 * 60000).toISOString().slice(0, 19).replace('T', ' ') + ' IST';
+  }
+  function missedGradesHtml(acc) {
+    acc = acc || {};
+    var has = Object.prototype.hasOwnProperty;
+    if (!has.call(acc, 'missedGrades') && !has.call(acc, 'missedGradesCheckedAt')) return '<div class="note mg" data-k="mg-absent">Missed-grade check: not reported by this server.</div>';
+    var at = acc.missedGradesCheckedAt;
+    if (at == null) return '<div class="note mg" data-k="mg-unchecked">Missed-grade check: not checked in this server process yet (unknown, not 0).</div>';
+    var list = Array.isArray(acc.missedGrades) ? acc.missedGrades : null;
+    var when = '<span title="' + esc(at) + '">' + esc(istText(at)) + '</span>';
+    if (!list) return '<div class="note mg" data-k="mg-bad">Missed-grade check at ' + when + ': the list was not sent (—).</div>';
+    if (!list.length) return '<div class="note mg" data-k="mg-none">Missed-grade check: none missed (checked ' + when + ').</div>';
+    return '<div class="errbox mg" data-k="mg-list"><b>' + list.length + ' outlook' + (list.length === 1 ? '' : 's') + ' not graded</b> (server check ' + when + ')<ul>'
+      + list.map(function (m) {
+        m = m || {};
+        return '<li><span class="num">' + esc(dash(m.target)) + '</span> · ' + esc(dash(m.id)) + ' — ' + esc(dash(m.why)) + '</li>';
+      }).join('') + '</ul></div>';
+  }
+
   return {
     MIN_N: MIN_N, esc: esc, dash: dash, pct: pct, small: small, fixtureBadge: fixtureBadge,
     pointsOf: pointsOf, baselinesOf: baselinesOf, seriesBaselines: seriesBaselines, accuracySvg: accuracySvg,
-    istParts: istParts, cycles: cycles, timelineHtml: timelineHtml
+    istParts: istParts, cycles: cycles, timelineHtml: timelineHtml, istText: istText, missedGradesHtml: missedGradesHtml
   };
 });

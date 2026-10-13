@@ -3448,3 +3448,28 @@ consecLosses 2 from a file last updated 2026-07-09; the panel shows the date so 
 **Rollback.** Copy `backups/t144-live_2026-10-13/{risk-panel.js → public/js/, ui-risk.test.js → test/}`, set
 option-system.html back to `risk-panel.js?v=20261013`, delete test/fixtures/ui-risk-live-2026-10-13.json. Static
 files, no restart.
+
+## T184 Outlook missed grades shown as sent (2026-10-13 17:4x, after the close, S2)
+
+**Problem.** S1 T164 step 2 went live in the 17:05 restart: `GET /api/outlook/accuracy` now carries
+`missedGrades[]` ({id, target, why}) and `missedGradesCheckedAt` (null = not checked in this server process, never
+0). MAILBOX 17:11 asks S2 to show them as sent. No page read them.
+
+**Change (public/js/outlook-view.js `missedGradesHtml` + `istText`, public/outlook.html Forward accuracy card,
+`.mg` CSS, outlook-view.js ?v=2026101384).** One box at the end of the Forward accuracy card:
+- rows → red box "N outlooks not graded (server check <IST>)" + one line per row: target · id — why (as sent);
+- [] with a check time → "none missed (checked <IST>)";
+- `missedGradesCheckedAt` null → "not checked in this server process yet (unknown, not 0)";
+- a time without a list → "the list was not sent (—)"; both fields absent (older backend) → "not reported by
+  this server"; empty row fields → "—". Raw ISO in the tooltip. Nothing computed; every string escaped.
+
+**Evidence (Verified).** Live answer (trimmed to the fields used) in test/fixtures/ui-outlook-missed-2026-10-13.json:
+3 rows, target 2026-10-13, why "2026-10-13 was a trading day but the NIFTY bars have no bar for it", checked
+17:05:13 IST. S1 says these 3 are a false alarm (today's NIFTY daily bar arrives with the 20:00 job) fixed in
+5b7fdbee, live at the owner session's ≥ 18:05 restart — after that the box should read "none missed". The page
+shows what the server sends; it does not hide the rows. test/ui-outlook 57 → 68 (the T51 cache check now accepts
+the T51 version or newer); 51 files (ui-* + perf-budget) pass. Headless Edge live 1366/390 × dark/light, GET only:
+sideways 0, vertical inner scroll 0, card clip 0, non-GET 0, console errors 0. Shots `reports/ui/2026-10-13/t184/`.
+
+**Rollback.** Copy `backups/t184-missed_2026-10-13/{outlook-view.js → public/js/, outlook.html → public/,
+ui-outlook.test.js → test/}`; delete test/fixtures/ui-outlook-missed-2026-10-13.json. Static files, no restart.
