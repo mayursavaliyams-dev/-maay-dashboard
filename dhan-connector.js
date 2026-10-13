@@ -64,6 +64,11 @@ function marketClosedAt(ms) {
   if (hol) return true;
   return m < 9 * 60 || m >= 15 * 60 + 35;
 }
+/* T159 L2 (same order): an option the WebSocket feed is SUBSCRIBED to but has never sent a packet for has not traded
+   today — its last price cannot have moved (a trade would arrive as a packet, and the feed then answers it). Its REST
+   basket quote is reused for DHAN_SILENT_REUSE_MS (default 60 s) instead of 5 s. Ids the feed is NOT subscribed to (the
+   90 % budget refused them) or that once had a packet keep the normal window. */
+const SILENT_REUSE_MS = () => Math.max(0, Number(process.env.DHAN_SILENT_REUSE_MS ?? 60000) || 0);
 /** the reuse window for one lane gap: the gap itself while open, CLOSED_REUSE_MS while closed */
 const reuseFor = (gapMs, nowMs) => (marketClosedAt(nowMs) ? Math.max(gapMs, CLOSED_REUSE_MS()) : gapMs);
 const num = (x) => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
@@ -722,10 +727,16 @@ class DhanConnector {
     const reuseBase = Math.max(0, Number(process.env.DHAN_QUOTE_REUSE_MS ?? reuseDefault) || 0);
     const reuseMs = process.env.DHAN_QUOTE_REUSE_MS !== undefined ? reuseBase : reuseFor(reuseBase, this.now());
     if (!this._batchCache) this._batchCache = new Map();          // `${seg}:${id}` → { at, q }
+    const silentOk = !!(feed && feed.live() && process.env.DHAN_QUOTE_REUSE_MS === undefined && feed.sent && feed.seen);
+    const silentMs = silentOk ? SILENT_REUSE_MS() : 0;
     const t0 = Date.now(), out = fromFeed, need = [];
     for (const id of rest) {
-      const c = reuseMs ? this._batchCache.get(`${seg}:${id}`) : null;
-      if (c && t0 - c.at <= reuseMs) out[String(id)] = c.q; else need.push(id);
+      const fk = `${String(seg).toUpperCase()}:${Number(id)}`;
+      const silent = silentOk && feed.sent.has(fk) && !feed.seen.has(fk);
+      const win = silent ? Math.max(reuseMs, silentMs) : reuseMs;
+      const c = win ? this._batchCache.get(`${seg}:${id}`) : null;
+      if (c && t0 - c.at <= win) { out[String(id)] = c.q; if (silent && t0 - c.at > reuseMs) this._stats.quoteSilentReused = (this._stats.quoteSilentReused || 0) + 1; }
+      else need.push(id);
     }
     if (!need.length) { this._stats.quoteReused = (this._stats.quoteReused || 0) + 1; return out; }
     /* Dhan takes at most 1000 instruments per quote request: larger baskets (the 1260
@@ -745,8 +756,8 @@ class DhanConnector {
       Object.assign(got, (j && j.data && j.data[seg]) || {});
     }
     const at = Date.now();
-    for (const [id, q] of Object.entries(got)) { out[id] = q; if (reuseMs) this._batchCache.set(`${seg}:${id}`, { at, q }); }
-    if (this._batchCache.size > 6000) { for (const [k, v] of this._batchCache) if (at - v.at > reuseMs) this._batchCache.delete(k); }
+    for (const [id, q] of Object.entries(got)) { out[id] = q; if (reuseMs || silentMs) this._batchCache.set(`${seg}:${id}`, { at, q }); }
+    if (this._batchCache.size > 6000) { const keep = Math.max(reuseMs, silentMs); for (const [k, v] of this._batchCache) if (at - v.at > keep) this._batchCache.delete(k); }
     return out;
   }
 
@@ -874,3 +885,4 @@ module.exports.INDEX = INDEX;
 module.exports.resolveIndex = resolveIndex;
 module.exports.marketClosedAt = marketClosedAt;   // T159 L0 closed-market reuse (tests)
 module.exports.reuseFor = reuseFor;
+module.exports.SILENT_REUSE_MS = SILENT_REUSE_MS;

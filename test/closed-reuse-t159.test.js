@@ -33,6 +33,26 @@ async function count(startIso, stepMs, reads) {
   ok(await count('2026-10-13T12:00:00', 4000, 10) === 10, 'market open: a read every 4 s asks Dhan every time (gap 3.1 s) — unchanged');
   ok(await count('2026-10-13T20:00:00', 60000, 30) === 3, 'closed (20:00): one read a minute for 30 min asks Dhan 3 times (once per 10 min) instead of 30');
   ok(await count('2026-10-13T15:30:00', 60000, 10) === 5, '15:30-15:39: one call a minute while open (15:30-15:34 = 5); from 15:35 the 15:34 answer is reused (total 5)');
+  /* L2: a SUBSCRIBED id the feed never sent a packet for (= no trade today) reuses its REST quote 60 s, not 5 s */
+  {
+    const t = at('2026-10-13T12:00:00');
+    const sent = new Set(['NSE_FNO:1', 'NSE_FNO:2']), seen = new Set(['NSE_FNO:2']);
+    const feed = { live: () => true, want() {}, take: (seg, ids) => ({ out: {}, need: ids }), sent, seen };
+    const c = new DhanConnector({ now: () => t, tokenProvider: async () => ({ ok: true, token: 't' }), fetchImpl: async () => { throw new Error('no network'); } });
+    c._tickFeed = () => feed; c._upstoxFeed = () => null;
+    const asked = [];
+    c._serialiseQuote = async (fn) => fn();
+    c._post = async (p, body) => { asked.push(...body.NSE_FNO); return { data: { NSE_FNO: Object.fromEntries(body.NSE_FNO.map((id) => [String(id), { last_price: 10 }])) } }; };
+    await c.quoteBatch('NSE_FNO', [1, 2, 3]);
+    for (const k of c._batchCache.keys()) c._batchCache.get(k).at -= 30000;   // 30 s later
+    asked.length = 0;
+    await c.quoteBatch('NSE_FNO', [1, 2, 3]);
+    ok(asked.join() === '2,3' && c._stats.quoteSilentReused === 1, `30 s later: the silent subscribed id 1 is reused; id 2 (had packets) and id 3 (not subscribed) ask REST again (asked ${asked.join()})`);
+    for (const k of c._batchCache.keys()) c._batchCache.get(k).at -= 31000;   // 61 s after id 1's answer
+    asked.length = 0;
+    await c.quoteBatch('NSE_FNO', [1]);
+    ok(asked.join() === '1', 'after 60 s the silent id asks REST again');
+  }
   process.env.DHAN_CLOSED_REUSE_MS = '0';
   ok(await count('2026-10-13T20:00:00', 60000, 5) === 5, 'DHAN_CLOSED_REUSE_MS=0 switches it off (every read asks)');
   delete process.env.DHAN_CLOSED_REUSE_MS;
