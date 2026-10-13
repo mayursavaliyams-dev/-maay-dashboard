@@ -90,3 +90,23 @@ bt-data/reversal-wf-result.json is NOT re-run here: the script has a fixed outpu
 getReversalStats reads; a re-run is left for an output-path flag (T197 note). Backup:
 backups/s1-t197-2110_2026-10-13/reversal-engine.js. Test: test/reversal-basis-t197.test.js 10/10 (failed first on
 the unchanged code); reversal-engine 135, ui-reversal-stats 38.
+
+
+### reversal re-run with the guard (21:0x–21:15, 0 Dhan, 453 s)
+
+bt-reversal-wf.js got --out <file> (a comparison run no longer replaces bt-data/reversal-wf-result.json, which the
+live getReversalStats reads; canonical sha1 checked unchanged after the run). Same data window 2025-10-08 → 2026-10-08.
+optionNotLabelled 'priceBasisMismatch …' = **375** candidates (all folds, ATM and OTM1 together; 168 of them had an
+ATM label before). OOS, ATM leg (n / PF after costs / avgR):
+
+| Family | 10-09 canonical | with the guard |
+|---|---|---|
+| SPEC | 413 / 0.576 / −0.115 | 413 / 0.576 / −0.115 |
+| AVAIL | 2,203 / 0.698 / −0.085 | 2,202 / 0.693 / −0.088 |
+| CONFIRMED | 6,449 / 0.754 / −0.073 | 6,454 / 0.751 / −0.074 |
+| TRAINSEL | 102 / 0.510 / −0.155 | 71 / 0.536 / −0.147 |
+
+**Every family still FAILS the PF ≥ 1.3 gate; the verdict text is identical.** Caveat (Unknown attribution): the 10-09
+file was made by the 10-09 code; other commits since then may also move CONFIRMED (+5) and the train-selected
+TRAINSEL set (102 → 71), so not every difference above is the guard. Output tmp/s1-rev-after-2110.json (+ trades,
+log) — untracked comparison files, canonical not replaced.

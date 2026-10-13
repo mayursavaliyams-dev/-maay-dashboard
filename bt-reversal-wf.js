@@ -33,7 +33,7 @@
  *
  * OUTPUT  bt-data/reversal-wf-result.json (read by reversal-engine.getReversalStats) and
  *         bt-data/reversal-wf-trades.jsonl.gz (every labelled candidate, for audit).
- * Run: node bt-reversal-wf.js [--syms A,B] [--no-real]
+ * Run: node bt-reversal-wf.js [--syms A,B] [--no-real] [--out tmp/x.json]
  */
 'use strict';
 
@@ -46,12 +46,14 @@ const CAL = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/market-calendar.j
 const OC = require('C:/Users/Admin/Downloads/Expiry-Friday-5x/option-config.js');
 
 const ROOT = 'C:/Users/Admin/Downloads/Expiry-Friday-5x';
-const OUT = path.join(ROOT, 'bt-data', 'reversal-wf-result.json');
-const TRADES = path.join(ROOT, 'bt-data', 'reversal-wf-trades.jsonl.gz');
+const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+/* --out <file.json>: a comparison run that must not replace the canonical result the live getReversalStats reads
+   (T197); the trades file goes next to it as <file>-trades.jsonl.gz */
+const OUT = arg('--out') ? path.resolve(arg('--out')) : path.join(ROOT, 'bt-data', 'reversal-wf-result.json');
+const TRADES = arg('--out') ? OUT.replace(/\.json$/, '') + '-trades.jsonl.gz' : path.join(ROOT, 'bt-data', 'reversal-wf-trades.jsonl.gz');
 /* spec Phase 4: "Profit factor after costs < 1.3 for a signal family → stop … (no live alerts for it)" */
 const PF_GATE = 1.3;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 
 function addMonths(day, m) {
   const [y, mo, d] = day.split('-').map(Number);
