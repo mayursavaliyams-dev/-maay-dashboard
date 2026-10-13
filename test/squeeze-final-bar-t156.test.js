@@ -11,7 +11,9 @@
  * alerts-engine.js evSqueeze (line ~1654) treats any bar with start + 5 min <= ctx.t as closed and never looks at
  * the bar's day. The live evSqueeze is CALLED here (not copied) on synthetic 5-min candles.
  *
- * §1 = behaviour that must survive the fix. §2 = the bug as it is today; the T156 fix flips each §2 assertion.
+ * §1 = behaviour that must survive the fix. §2 pinned the bug on unchanged code; the T156 fix (15:3x) flipped each
+ * §2 assertion: a bar is final only when the candles were FETCHED >= 90 s after its close, and the deciding bar must
+ * be from today's IST session.
  */
 
 const assert = require('assert');
@@ -36,8 +38,8 @@ function series() {
   }
   return out;
 }
-const run = (t, candles) => AE.AlertsEngine.prototype.evSqueeze.call({ cfg: { rules: { squeezeBreakout: R } }, hist: { squeezeBar: {} } },
-  { t, candles: { tf5: { SENSEX: { ok: true, candles } } } });
+const run = (t, candles, fetchedAt) => AE.AlertsEngine.prototype.evSqueeze.call({ cfg: { rules: { squeezeBreakout: R } }, hist: { squeezeBar: {} } },
+  { t, candles: { tf5: { SENSEX: { ok: true, candles, ...(fetchedAt ? { fetchedAt } : {}) } } } });
 
 const C = series();
 const last = C[C.length - 1][0];                                         // 10-09 15:25 bar start
@@ -53,14 +55,28 @@ console.log('§1 must survive the fix');
   ok(run(last + BAR + 5 * 60e3, flat).length === 0, 'no breakout (close inside the band) → nothing');
 }
 
-console.log('§2 today (T156 flips these)');
+console.log('§2 FIXED (T156): final bars only, today\'s bar only');
 {
   const a = run(last + BAR + 20e3, C);                                   // 15:30:20 — 20 s after the close
-  ok(a.length === 1, 'BUG (T156): fires 20 s after the close, on a bar the chart route may still be revising — fix: final only ≥ 90 s after the close (or a WS final bar)');
+  ok(a.length === 0, 'FIXED (T156): 20 s after the close the bar is not final yet → no alert (was: fired)');
+  const a2 = run(last + BAR + 90e3, C);                                  // 15:31:30 — 90 s after the close
+  ok(a2.length === 1 && a2[0].onceKey === `squeeze|SENSEX|${last}`, 'and 90 s after the close the same bar fires once');
+  const a3 = run(last + BAR + 5 * 60e3, C, last + BAR + 20e3);           // evaluated at 15:35 on candles FETCHED at 15:30:20
+  ok(a3.length === 0, 'FIXED (T156): the fetch time decides, not the tick time — candles fetched 20 s after the close are not final even when read later');
+  const a4 = run(last + BAR + 5 * 60e3, C, last + BAR + 95e3);           // fetched 95 s after the close
+  ok(a4.length === 1, 'candles fetched ≥ 90 s after the close are final');
+  const a5 = AE.AlertsEngine.prototype.evSqueeze.call({ cfg: { rules: { squeezeBreakout: R } }, hist: { squeezeBar: {} } },
+    { t: last + BAR, candles: { tf5: { SENSEX: { ok: true, candles: C, final: true } } } });
+  ok(a5.length === 1, 'a candle set marked final:true (official history — the 60-day backtest) is decided at the close, as before');
   const nextOpen = at('2026-10-12', 9, 15, 30);                          // next session 09:15:30, no new bar yet
   const b = run(nextOpen, C);
-  ok(b.length === 1 && b[0].onceKey === `squeeze|SENSEX|${last}`,
-    'BUG (T156): at the next open the PREVIOUS session\'s 15:25 bar fires (the 10-12 09:15 SENSEX alert) — fix: drop a last bar whose IST day is not today');
+  ok(b.length === 0,
+    'FIXED (T156): at the next open the PREVIOUS session\'s 15:25 bar no longer fires (the 10-12 09:15 SENSEX alert) — the deciding bar must be today\'s');
+}
+{
+  const fs = require('fs');
+  const src = fs.readFileSync(require.resolve('../alerts-engine.js'), 'utf8');
+  ok(/fetchedAt: t/.test(src), 'collect() stamps the fetch time on the 5-min index candles (fetchedAt: t)');
 }
 
 console.log(`\nsqueeze-final-bar-t156: ${n} passed`);

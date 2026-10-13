@@ -370,7 +370,8 @@ const note = (list) => { for (const a of list) firedRules.add(a.rule); return li
   for (let i = 0; i < 130; i++) { const c = i < 100 ? 25000 + (i % 2 ? 40 : -40) : 25000 + (i % 2 ? 1 : -1); bars.push([t0 + i * 5 * 60e3, c, c + 2, c - 2, c]); }
   const lastT = T(9, 55, 0); bars.push([lastT, 25000, 25060, 25000, 25050]);
   const tf15 = { ok: true, ema9: [[T(9, 30, 0), 24990], [T(9, 45, 0), 25010], [T(10, 0, 0), 25020]], ema21: [[T(9, 30, 0), 25000], [T(9, 45, 0), 25000], [T(10, 0, 0), 25000]] };
-  const L = note(fire(E, ctxAt(E, T(10, 1), { candles: { tf5: { NIFTY: { ok: true, candles: bars } }, tf15: { NIFTY: tf15 } } })));
+  // T156 (15:3x): a 5-min bar is final only ≥ 90 s after its close → read at 10:02 (was 10:01 = 60 s after the 10:00 close)
+  const L = note(fire(E, ctxAt(E, T(10, 2), { candles: { tf5: { NIFTY: { ok: true, candles: bars } }, tf15: { NIFTY: tf15 } } })));
   const sq = fired(L, 'squeezeBreakout');
   ok(sq.length === 1 && /UP/.test(sq[0].title) && new URLSearchParams(sq[0].chart.split('?')[1]).get('at') === String(lastT / 1000), 'rule 11: a tight band, then a 5-min close above it — linked to that candle');
   const tr = fired(L, 'indexTrend');

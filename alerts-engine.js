@@ -45,6 +45,7 @@ const OPEN = 9 * 60 + 15, CLOSE = 15 * 60 + 30;
 const NMIN = CLOSE - OPEN + 1;                       // minute slots 09:15 … 15:30
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const ymd = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
+const SQUEEZE_FINAL_GRACE_MS = 90e3;   // T156: a fetched 5-min chart bar is final only this long after its close
 const minIST = (ms) => { const d = new Date(ms + IST); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
 const hm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const hmOf = (ms) => hm(minIST(ms));
@@ -1151,7 +1152,7 @@ class AlertsEngine {
       /* index candles — 5m every 5 min (squeeze, ATR), 15m every 15 min (trend) */
       const need = (k, every) => { const last = this['_c_' + k] || 0; if (t - last < every * 60e3 - 5e3) return false; this['_c_' + k] = t; return true; };
       for (const inst of ['NIFTY', 'BANKNIFTY', 'SENSEX']) {
-        if (need('5' + inst, 5)) { try { const j = await this._get(`/api/chart/candles?symbol=${inst}&tf=5`); this._candles5 = this._candles5 || {}; this._candles5[inst] = j && j.ok ? j : null; this._in('candles5:' + inst, !!(j && j.ok), j && j.ok ? { bars: j.bars } : { error: j && (j.error || j.note) }); } catch (e) { this._in('candles5:' + inst, false, { error: e.message }); } }
+        if (need('5' + inst, 5)) { try { const j = await this._get(`/api/chart/candles?symbol=${inst}&tf=5`); this._candles5 = this._candles5 || {}; this._candles5[inst] = j && j.ok ? { ...j, fetchedAt: t } : null; /* T156: fetch time decides finality */ this._in('candles5:' + inst, !!(j && j.ok), j && j.ok ? { bars: j.bars } : { error: j && (j.error || j.note) }); } catch (e) { this._in('candles5:' + inst, false, { error: e.message }); } }
       }
       for (const inst of this.cfg.rules.indexTrend.insts || []) {
         if (need('15' + inst, 15)) { try { const j = await this._get(`/api/chart/candles?symbol=${inst}&tf=15`); this._candles15 = this._candles15 || {}; this._candles15[inst] = j && j.ok ? j : null; this._in('candles15:' + inst, !!(j && j.ok), j && j.ok ? { bars: j.bars } : { error: j && (j.error || j.note) }); } catch (e) { this._in('candles15:' + inst, false, { error: e.message }); } }
@@ -1654,8 +1655,14 @@ class AlertsEngine {
     const R = this.cfg.rules.squeezeBreakout, out = [];
     for (const [inst, j] of Object.entries((ctx.candles && ctx.candles.tf5) || {})) {
       if (!j || !Array.isArray(j.candles)) continue;
-      const closed = j.candles.filter((b) => b[0] + 5 * 60e3 <= ctx.t);
+      /* T156 (2026-10-13): a chart bar is FINAL only when the candles were fetched ≥ 90 s after its close (5 of 14
+         live alerts used a bar fetched 20–50 s after it), and the deciding bar must be today's (10-12 09:15 fired on
+         10-09's 15:25 bar). final:true = official history (the backtest), final at the close. */
+      const grace = j.final === true ? 0 : SQUEEZE_FINAL_GRACE_MS;
+      const asOf = j.final !== true && isNum(j.fetchedAt) ? Math.min(j.fetchedAt, ctx.t) : ctx.t;
+      const closed = j.candles.filter((b) => b[0] + 5 * 60e3 + grace <= asOf);
       if (closed.length < R.bbLen + R.history / 4) continue;
+      if (ymd(closed[closed.length - 1][0]) !== (ctx.day || ymd(ctx.t))) continue;
       const cl = closed.map((b) => b[4]);
       const bb = (end) => { const w = cl.slice(end - R.bbLen + 1, end + 1); if (w.length < R.bbLen) return null; const m = w.reduce((a, b) => a + b, 0) / w.length; const sd = Math.sqrt(w.reduce((a, b) => a + (b - m) ** 2, 0) / w.length); return { m, up: m + R.bbStd * sd, lo: m - R.bbStd * sd, w: m > 0 ? (2 * R.bbStd * sd) / m : null }; };
       const last = cl.length - 1, prevI = last - 1;

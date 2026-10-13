@@ -73,7 +73,9 @@ const alerts = B.replay('NIFTY', candles, new Set(F.days), R);
     const t = candles[i][0] + 5 * 60e3;
     const forming = i + 1 < candles.length ? [candles[i + 1]] : [];
     const self = { cfg: { rules: { squeezeBreakout: R } }, hist: { squeezeBar: {} } };
-    const live = AE.AlertsEngine.prototype.evSqueeze.call(self, { t, candles: { tf5: { NIFTY: { ok: true, candles: [...candles.slice(0, i + 1), ...forming] } } } });
+    /* T156 (2026-10-13): the live engine decides a chart bar only when it was FETCHED ≥ 90 s after its close →
+       the live-shaped call is made (and stamped fetchedAt) 90 s after the close; the replay (final:true) at the close */
+    const live = AE.AlertsEngine.prototype.evSqueeze.call(self, { t: t + 90e3, candles: { tf5: { NIFTY: { ok: true, fetchedAt: t + 90e3, candles: [...candles.slice(0, i + 1), ...forming] } } } });
     const mine = alerts.filter((a) => a.t === t);
     if (live.length !== mine.length || (live[0] && (!mine[0] || !live[0].title.endsWith(mine[0].dir)))) same = false;
     checked++;

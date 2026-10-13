@@ -115,7 +115,9 @@ function replay(inst, candles, days, R, { windowDays = PREREG.windowCalendarDays
     const from = new Date(Date.parse(day) - windowDays * 86400e3).toISOString().slice(0, 10);
     while (lo < i && ymd(candles[lo][0]) < from) lo++;
     const win = candles.slice(lo, i + 1);
-    const res = ev.call(self, { t, candles: { tf5: { [inst]: { ok: true, candles: win } } } }) || [];
+    /* final:true — official history bars are final at their close; the live engine's T156 rule (a chart bar is final
+       only when fetched ≥ 90 s after its close) is about bars the chart route may still revise */
+    const res = ev.call(self, { t, candles: { tf5: { [inst]: { ok: true, candles: win, final: true } } } }) || [];
     for (const a of res) {
       const barT = Number(String(a.onceKey).split('|')[2]);
       const dir = /UP$/.test(a.title) ? 'UP' : 'DOWN';
