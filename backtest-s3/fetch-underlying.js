@@ -62,6 +62,7 @@ async function intradayWindow(sym, id, seg, inst, a, b, win) {
     if (z.bars) { stats.ok++; stats.bars += z.bars; } else stats.empty++;
     return;
   }
+  if (r.status === 429 || r.rate) { console.log(`  ${sym} ${a} rate limit → back off 60 s`); await new Promise((z) => setTimeout(z, 60000)); }
   const smaller = win > 30 ? 30 : win > 7 ? 7 : null;
   /* 504 (gateway timeout) came back on ~1 in 9 ninety-day windows on 2026-10-13 — a smaller window answers faster */
   if (smaller && (r.status === 429 || r.status === 400 || r.status === 504 || /range|RATE|DH-90/i.test(String(r.error)))) {
@@ -123,8 +124,9 @@ async function main() {
   } else { console.log('usage: index | daily | stocks <file>'); return; }
   console.log('FINAL', JSON.stringify(stats));
 }
-main().catch((e) => {
+if (require.main === module) main().catch((e) => {
   if (e && e.code === 'S3_STOP') { console.log('STOP:', e.message, '— resumes from checkpoints next run.', JSON.stringify(stats)); return; }
   if (e && e.code === 'STOP') { console.log('STOP (phase4-dhan):', e.message, JSON.stringify(stats)); return; }
   console.error(e); process.exitCode = 1;
 });
+module.exports = { windows, plusDays };

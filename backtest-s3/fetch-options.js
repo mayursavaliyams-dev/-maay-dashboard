@@ -50,27 +50,40 @@ function windowsFor(sym, ym, flag) {
   if (cur) out.push(cur); return out;
 }
 
-async function main() {
-  const syms = opt('--sym', null) ? [opt('--sym')] : Object.keys(ID);
-  const [pi, pn] = (opt('--part', '0/1')).split('/').map(Number);
-  S.init(`ro-${pi}`);
-  const EXP = D.expiries();
+/* owner order 2026-10-13 17:xx — priority: tier 1 NIFTY + BANKNIFTY at ATM, ATM±1 (CE/PE); tier 2 FINNIFTY / MIDCPNIFTY /
+   SENSEX at ATM, ATM±1; tier 3 every instrument at ATM±2, ±3. Inside a tier: oldest month first. */
+const tierOf = (t) => (Math.abs(t.off) > 1 ? 3 : t.sym === 'NIFTY' || t.sym === 'BANKNIFTY' ? 1 : 2);
+function planTasks(syms, EXP) {
   const tasks = [];
   for (const sym of syms) {
     const flag = flagOf(sym, EXP);
     for (const ym of months(FROM[sym], TO)) for (const w of windowsFor(sym, ym, flag)) for (const type of ['CE', 'PE']) for (const off of OFFSETS) tasks.push({ sym, type, off, ...w });
   }
+  return tasks.map((t, i) => ({ t, i })).sort((a, b) => tierOf(a.t) - tierOf(b.t) || (a.t.from < b.t.from ? -1 : a.t.from > b.t.from ? 1 : a.i - b.i)).map((x) => ({ ...x.t, tier: tierOf(x.t) }));
+}
+const fileOf = (t) => path.join(OUT, t.sym, `${t.type}_${t.off}_${t.from}_${t.to}.json.gz`);
+
+async function main() {
+  const syms = opt('--sym', null) ? [opt('--sym')] : Object.keys(ID);
+  const [pi, pn] = (opt('--part', '0/1')).split('/').map(Number);
+  S.init(`ro-${pi}`);
+  const EXP = D.expiries();
+  const tasks = planTasks(syms, EXP);
   const mine = tasks.filter((_, i) => i % pn === pi);
   const st = { tasks: mine.length, skipped: 0, ok: 0, empty: 0, failed: 0, bars: 0 };
   console.log(`part ${pi}/${pn}: ${mine.length} of ${tasks.length} requests`);
   for (const t of mine) {
-    const file = path.join(OUT, t.sym, `${t.type}_${t.off}_${t.from}_${t.to}.json.gz`);
+    const file = fileOf(t);
     if (fs.existsSync(file)) { st.skipped++; continue; }
     if (DRY) continue;
     const body = { exchangeSegment: t.sym === 'SENSEX' ? 'BSE_FNO' : 'NSE_FNO', interval: '1', securityId: String(ID[t.sym]), instrument: 'OPTIDX', expiryFlag: t.flag, expiryCode: 1,
       strike: label(t.off), drvOptionType: t.type === 'CE' ? 'CALL' : 'PUT', requiredData: ['open', 'high', 'low', 'close', 'iv', 'volume', 'oi', 'spot', 'strike'], fromDate: t.from, toDate: t.to };
     const r = await S.post('/v2/charts/rollingoption', body, { key: `s3|ro1|${t.sym}|${t.type}|${t.off}|${t.from}`, sym: t.sym });
-    if (!r.ok) { st.failed++; console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.from} FAILED ${r.status} ${String(r.error).slice(0, 100)}`); continue; }
+    if (!r.ok) {
+      st.failed++; console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.from} FAILED ${r.status} ${String(r.error).slice(0, 100)}`);
+      if (r.status === 429 || r.rate || /805|RATE/i.test(String(r.error))) { console.log('  rate limit → back off 60 s'); await new Promise((z) => setTimeout(z, 60000)); }
+      continue;
+    }
     const d = r.json && r.json.data && (t.type === 'CE' ? r.json.data.ce : r.json.data.pe);
     const ts = (d && d.timestamp) || [];
     const z = { bars: ts.length, t: ts, o: d ? d.open : [], h: d ? d.high : [], l: d ? d.low : [], c: d ? d.close : [], v: d ? d.volume : [], oi: d ? d.oi : [], iv: d ? d.iv : [], spot: d ? d.spot : [], strike: d ? d.strike : [] };
@@ -81,7 +94,8 @@ async function main() {
   }
   console.log('FINAL', JSON.stringify(st));
 }
-main().catch((e) => {
+if (require.main === module) main().catch((e) => {
   if (e && (e.code === 'S3_STOP' || e.code === 'STOP')) { console.log('STOP:', e.message, '— resumes from the stored files next run'); return; }
   console.error(e); process.exitCode = 1;
 });
+module.exports = { planTasks, tierOf, fileOf, flagOf, ID, FROM, OFFSETS };
