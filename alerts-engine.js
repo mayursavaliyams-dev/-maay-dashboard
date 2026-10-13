@@ -238,7 +238,7 @@ const RULES = [
   // 13-10-2026 — T164 (docs/227 §12): a published outlook that can never be graded must not stay silent.
   { id: 'outlookGradeMissed', n: 41, p: 'P5', name: 'Outlook not graded: its target trading day has no NIFTY bar (checked at startup)', family: 'outlookgrade', wired: 'LIVE',
     uses: 'outlook.js gradeCheck: data/outlook accuracy records (read only) vs the NIFTY daily bars on disk + the outlook nifty cache; market-calendar decides trading days',
-    note: 'critical (delivered): ONE alert per record per day (onceKey) whose target is a finished trading day (after 15:35 IST for today) with actual null and no NIFTY bar — a holiday / weekend target is noSession, a future target is pending, never missed. Listed in GET /api/outlook/accuracy missedGrades[]',
+    note: 'critical (delivered): ONE alert per target day (onceKey) whose target is a trading day BEFORE today with actual null and no NIFTY bar (the bar for today comes with the 20:00 evening job) — a holiday / weekend target is noSession, a future target is pending, never missed. Listed in GET /api/outlook/accuracy missedGrades[]',
     defaults: {} },
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r.id, r]));

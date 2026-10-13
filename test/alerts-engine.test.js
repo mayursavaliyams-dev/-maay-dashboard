@@ -544,7 +544,7 @@ async function systemAndSummary() {
     const a10 = E10.emit(cand, clock);
     note(a10 ? [a10] : []);
     ok(a10 && a10.priority === 'P5' && a10.critical && !a10.held && a10.sound === 'critical' && /no bar for it/.test(a10.text) && E10.emit(cand, clock + 60e3) === null,
-      'rule 41: an outlook that cannot be graded is a critical P5 — delivered once per record per day (onceKey), with the reason');
+      'rule 41: an outlook that cannot be graded is a critical P5 — delivered once per target day (onceKey), with the reason');
   }
 
   const wired = RULES.filter((r) => r.wired !== 'NOT WIRED').map((r) => r.id);

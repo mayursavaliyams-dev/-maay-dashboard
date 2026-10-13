@@ -190,9 +190,12 @@ longer refused with 404 (it waits for the client's timeout). Harmless; a shared 
   (a later fill can still grade it).
 - Step 2: `outlook.js gradeCheck()` runs once at the bot's start (alerts-engine.mount, like token-sources). It is
   READ ONLY (the accuracy file is written only by the Task Scheduler jobs): the same rule via `missedGradesOf`, then
-  ONE P5 alert `outlookGradeMissed` (alerts-engine rule 41, critical = always delivered, onceKey per record per day).
-  Holiday / weekend target = noSession (no alert); today's target before 15:35 IST = pending (no alert).
+  ONE P5 alert `outlookGradeMissed` per target day (alerts-engine rule 41, critical = always delivered, onceKey per
+  target; several editions for one day = one alert listing their ids). Only targets BEFORE today count: today's
+  daily bar arrives with the 20:00 evening job. Holiday / weekend target = noSession (no alert).
+- Fix 17:1x 2026-10-13: the 17:05 bot start (first live run) raised 3 FALSE P5 alerts for target 2026-10-13
+  (3 editions, bar not fetched yet). Now: today never counts at startup, one alert per day.
 - `GET /api/outlook/accuracy` adds `missedGrades[]` and `missedGradesCheckedAt` from that check; `null` means
   "not checked in this process", never 0.
-- Tests: test/outlook-missed-grade-t164.test.js 12 (§3 = step 2), alerts-engine 175 (41 rules, 7 P5 types).
-- Live after S1's next bot restart (APPROVALS A20 decides when).
+- Tests: test/outlook-missed-grade-t164.test.js 14 (§3 = step 2), alerts-engine 175 (41 rules, 7 P5 types).
+- Rule 41 + gradeCheck LIVE since the 17:05 restart (owner session); the 17:1x fix is live at the next restart (>= 18:05).

@@ -633,22 +633,23 @@ function fillActuals(dir, bars, now, cal = calendar()) {
   if (filled) writeAccuracy(dir, recs);
   return { filled, total: recs.length, missedGrades };
 }
-/** T164 step 2 — the same missed-grade rule as fillActuals, READ ONLY (the bot never writes the accuracy file;
- *  the Task Scheduler jobs do): a record with no actual whose target is a finished trading day with no NIFTY bar. */
+/** T164 step 2 — READ ONLY (the bot never writes the accuracy file; the Task Scheduler jobs do): a record with no
+ *  actual whose target is a trading day BEFORE today with no NIFTY bar. Today's target is never missed here: its
+ *  daily bar arrives with the evening job (20:00), so a 17:05 bot start would raise a false alarm (it did, 10-13). */
 function missedGradesOf(recs, bars, now, cal = calendar()) {
   const have = new Set(bars.map((b) => b.d)); const out = [];
   for (const r of recs) {
     if (r.actual || have.has(r.target)) continue;
-    const done = r.target < istDay(now) || (r.target === istDay(now) && istMin(now) >= 15 * 60 + 35);
-    if (done && cal.isTradingDay(r.target)) out.push({ id: r.id, target: r.target, why: `${r.target} was a trading day but the NIFTY bars have no bar for it` });
+    if (r.target < istDay(now) && cal.isTradingDay(r.target)) out.push({ id: r.id, target: r.target, why: `${r.target} was a trading day but the NIFTY bars have no bar for it` });
   }
   return out;
 }
-/** the P5 alert candidate (alerts-engine rule 41 outlookGradeMissed; critical → always delivered; once per record) */
-function missedGradeAlert(m) {
+/** the P5 alert candidate for ONE target day (alerts-engine rule 41 outlookGradeMissed; critical → always delivered;
+ *  onceKey per target, so three editions for the same day = one alert). ids: the records of that target. */
+function missedGradeAlert(m, ids = [m.id]) {
   return { rule: 'outlookGradeMissed', priority: 'P5', critical: true, tag: 'INDEX', subject: 'outlook',
-    onceKey: `outlookGradeMissed|${m.id}`, title: `Outlook not graded: ${m.target} (${m.id})`,
-    fields: { id: m.id, target: m.target, why: m.why, extra3: [m.why] },
+    onceKey: `outlookGradeMissed|${m.target}`, title: `Outlook not graded: ${m.target} (${ids.length} outlook${ids.length > 1 ? 's' : ''})`,
+    fields: { ids, target: m.target, why: m.why, extra3: [m.why, ...ids] },
     gu: `${m.target} નો outlook ચકાસાયો નથી — તે દિવસનો NIFTY ભાવ મળ્યો નથી` };
 }
 let LAST_GRADE_CHECK = null;
@@ -663,10 +664,10 @@ async function gradeCheck(deps = {}) {
     bars = mergeNifty(disk.bars, (readCache(dir, 'nifty') || {}).bars || []);
   }
   const missedGrades = missedGradesOf(readAccuracy(dir), bars, now, cal);
-  const alerts = [];
-  for (const m of missedGrades) {
-    log.warn(`[outlook] missed grade ${m.id}: ${m.why}`);
-    const cand = missedGradeAlert(m); let a = null;
+  const alerts = []; const byTarget = new Map();
+  for (const m of missedGrades) { log.warn(`[outlook] missed grade ${m.id}: ${m.why}`); if (!byTarget.has(m.target)) byTarget.set(m.target, []); byTarget.get(m.target).push(m); }
+  for (const ms of byTarget.values()) {
+    const m = ms[0]; const cand = missedGradeAlert(m, ms.map((x) => x.id)); let a = null;
     if (deps.engine && typeof deps.engine.emit === 'function') {
       try { a = deps.engine.emit(cand, now); } catch (e) { log.warn(`[outlook] P5 alert NOT raised (${e.message})`); }
       alerts.push(a ? { id: a.id, target: m.target } : { target: m.target, notEmitted: 'engine.emit returned null (rule off or already raised)' });
