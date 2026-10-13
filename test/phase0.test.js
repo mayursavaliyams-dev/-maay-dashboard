@@ -256,7 +256,7 @@ console.log('\n§6 — option-system config validator');
   const oc = require('../option-config.js');
   const good = JSON.parse(fs.readFileSync(oc.DEFAULT_FILE, 'utf8'));
   ok(!!oc.validate(good), 'config/option-system.json validates');
-  eq(Object.keys(oc.SCHEMA).length, 162, '162 keys in the schema (141 + 18 running.* — T183 Running Strikes, owner 2026-10-13, docs/255 + 3 brokerChart.* — T179, owner "↗ Broker" 2026-10-13)');
+  eq(Object.keys(oc.SCHEMA).length, 164, '164 keys in the schema (141 + 18 running.* — T183 Running Strikes, owner 2026-10-13, docs/255 + 5 brokerChart.* — T179 + openMode/tabName, owner 2026-10-14)');
   const bad = JSON.parse(JSON.stringify(good)); bad.iv.typo_key = 1;
   let msg = ''; try { oc.validate(bad); } catch (e) { msg = e.message; }
   ok(/iv\.typo_key: unknown key/.test(msg), 'an unknown key is rejected and named');

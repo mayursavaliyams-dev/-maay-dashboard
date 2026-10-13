@@ -37,6 +37,10 @@ ok(/req\.query\.inst/.test(body), '?inst is read');
 ok(/\binst:\s*'SENSEX'/.test(tail) && tail.indexOf("inst: 'SENSEX'") > tail.indexOf('primaryMultiple'), "the body says inst:'SENSEX', after every earlier field");
 ok(/status\(400\)/.test(body) && /SENSEX_ONLY/.test(body) && body.indexOf('SENSEX_ONLY') < last, '?inst=<other index> → 400 SENSEX_ONLY before any signal is built');
 ok(body.indexOf('SENSEX_ONLY') < body.indexOf("publicSignalFor('SENSEX'"), 'the refusal comes before the SENSEX signal is computed');
+/* owner 2026-10-14 (T216): intended — documented in config/signal-routes.json, the 400 says so (byDesign, message, use) */
+const RT = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config', 'signal-routes.json'), 'utf8'))['/api/signal'];
+ok(RT && RT.byDesign === true && RT.instruments.join() === 'SENSEX' && RT.uiText === 'Signal: SENSEX only (by design)' && RT.otherIndex.NIFTY === '/api/signal/nifty' && RT.otherIndex.BANKNIFTY === null && /wrong index/.test(RT.why), 'config/signal-routes.json: SENSEX only by design, uiText, NIFTY → /api/signal/nifty, BANKNIFTY none, the why (old wrong-index bug)');
+ok(body.includes('signal-routes.json') && body.includes('byDesign') && body.includes('message: c.uiText') && body.includes("config: 'config/signal-routes.json'"), 'the 400 body carries byDesign, message (= uiText), use (per index), detail (= why) and the config path');
 const guard = /if \(inst && inst !== 'SENSEX'\)/.test(body);
 ok(guard, 'no ?inst (the AFL) and ?inst=SENSEX both answer as before');
 

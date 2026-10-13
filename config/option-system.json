@@ -215,8 +215,10 @@
     "h5_min_n": 30
   },
   "brokerChart": {
-    "broker": "",
-    "baseUrl": "",
-    "symbolUrlTemplate": ""
+    "broker": "Angel One",
+    "baseUrl": "https://www.angelone.in/trade/tradeone/chart",
+    "symbolUrlTemplate": "",
+    "openMode": "hash-ef5x",
+    "tabName": "angelone-chart"
   }
 }

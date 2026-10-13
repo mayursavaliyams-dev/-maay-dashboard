@@ -1,0 +1,15 @@
+{
+  "_doc": "Which index each signal route answers for (owner 2026-10-14, T178/T216). Read by server.js GET /api/signal for its refusal message; change the wording here, not in the page.",
+  "/api/signal": {
+    "instruments": ["SENSEX"],
+    "byDesign": true,
+    "why": "/api/signal is the AmiBroker AFL poll of the SENSEX expiry engine: its fields (signal, confidence, strike, target, entry, sl, t2, t3, reason) are the SENSEX signal and the SENSEX paper position, read in a fixed order by PollSignalDetail(). Until 2026-10-13 a request with ?inst=NIFTY silently got these SENSEX numbers (wrong index); since T178 (bc2f7a71) it is refused with 400 SENSEX_ONLY.",
+    "uiText": "Signal: SENSEX only (by design)",
+    "otherIndex": {
+      "NIFTY": "/api/signal/nifty",
+      "SENSEX": "/api/signal/sensex",
+      "BANKNIFTY": null
+    },
+    "otherIndexWhy": "/api/signal/<nifty|sensex> is the Module 11 trade plan from the master signal (a different engine); BANKNIFTY has no signal engine (null = none)."
+  }
+}

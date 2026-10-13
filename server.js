@@ -3175,8 +3175,16 @@ app.get("/api/signal", (req, res) => {
      signal silently; now it is refused, and the body names its instrument at the END (nothing the AFL reads moved). */
   const inst = req.query.inst ? String(req.query.inst).trim().toUpperCase() : null;
   if (inst && inst !== 'SENSEX') {
-    return res.status(400).json({ ok: false, error: 'SENSEX_ONLY', inst, use: '/api/signal/nifty',
-      detail: '/api/signal is the AmiBroker SENSEX poll; it never answers for another index' });
+    /* owner 2026-10-14 (T216): intended — the wording lives in config/signal-routes.json (the page shows uiText) */
+    let rt = null;
+    try { rt = require('./safe-write').readJsonSync(require('path').join(__dirname, 'config', 'signal-routes.json'), { fallback: null }); } catch (e) { _noteCatch('signal-routes config (built-in wording used)', e); }
+    const c = (rt && rt['/api/signal']) || {};
+    const other = c.otherIndex && Object.prototype.hasOwnProperty.call(c.otherIndex, inst) ? c.otherIndex[inst] : null;
+    return res.status(400).json({ ok: false, error: 'SENSEX_ONLY', inst, byDesign: c.byDesign !== false,
+      message: c.uiText || 'Signal: SENSEX only (by design)',
+      use: other, useWhy: c.otherIndexWhy || null,
+      detail: c.why || '/api/signal is the AmiBroker SENSEX poll; it never answers for another index',
+      config: 'config/signal-routes.json' });
   }
   const session = getMarketSession();
   const sig = publicSignalFor('SENSEX', session);

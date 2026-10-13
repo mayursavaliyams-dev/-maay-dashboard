@@ -27,8 +27,10 @@ ok(OC.validate(CFG, 'real', { ws: false }) && true, 'the real config/option-syst
 ok(throwsWith(() => OC.validate({ ...CFG, notASection: { a: 1 } }, 't', { ws: false }), /notASection: unknown key/), 'an unknown section is refused by name (never ignored)');
 
 console.log('T179 §2 — fixed (2026-10-13 18:0x): brokerChart is a known section, links are checked');
-ok(CFG.brokerChart && CFG.brokerChart.broker === '' && CFG.brokerChart.baseUrl === '' && CFG.brokerChart.symbolUrlTemplate === '', "the file ships brokerChart with '' defaults (= not set)");
-const bc = (o) => ({ ...CFG, brokerChart: { broker: 'Dhan', baseUrl: 'https://tv.dhan.co/', symbolUrlTemplate: '', ...o } });
+ok(CFG.brokerChart && CFG.brokerChart.broker === 'Angel One' && CFG.brokerChart.baseUrl === 'https://www.angelone.in/trade/tradeone/chart' && CFG.brokerChart.symbolUrlTemplate === ''
+   && CFG.brokerChart.openMode === 'hash-ef5x' && CFG.brokerChart.tabName === 'angelone-chart',
+  'owner 2026-10-14: the file sets Angel One explicitly — broker (= the owner\'s "name"), baseUrl, openMode hash-ef5x, tabName angelone-chart');
+const bc = (o) => ({ ...CFG, brokerChart: { broker: 'Dhan', baseUrl: 'https://tv.dhan.co/', symbolUrlTemplate: '', openMode: 'new-tab', tabName: '', ...o } });
 const valid = (o) => { try { OC.validate(bc(o), 't', { ws: false }); return true; } catch (_) { return false; } };
 ok(valid({}), 'a clean brokerChart section validates (owner value Dhan / https://tv.dhan.co)');
 ok(valid({ broker: 'Angel One', baseUrl: 'https://www.angelone.in/trade/tradeone/chart', symbolUrlTemplate: 'https://www.angelone.in/trade/tradeone/chart#ef5x={SYMBOL}' }), 'the Angel One values (S1 14:3x) validate: {SYMBOL} in the #fragment');
@@ -48,12 +50,14 @@ ok(refused({ baseUrl: 'https://tv.dhan.co/{SYMBOL}' }, /baseUrl: a page link has
 ok(refused({ baseUrl: 'https://tv.dhan.co/a b' }, /baseUrl: must not contain spaces/), 'spaces refused');
 ok(refused({ broker: 'x'.repeat(41) }, /brokerChart\.broker: must be at most 40 characters/), 'broker name > 40 characters refused');
 ok(refused({ broker: 5 }, /brokerChart\.broker: must be text/), 'broker name must be text');
+ok(refused({ openMode: 'popup' }, /brokerChart\.openMode/), "openMode is 'new-tab' or 'hash-ef5x' only");
+ok(valid({ openMode: 'hash-ef5x', tabName: 'angelone-chart' }) && refused({ tabName: 'x'.repeat(41) }, /brokerChart\.tabName/), 'tabName ≤ 40 characters');
 ok(!throwsWith(() => OC.validate(bc({ baseUrl: 'https://tv.dhan.co/?access_token=SECRETVALUE' }), 't', { ws: false }), /SECRETVALUE/), 'the refusal never echoes the value (it may hold a secret)');
 const { brokerChart: _gone, ...noBroker } = CFG;
 ok(throwsWith(() => OC.validate(noBroker, 't', { ws: false }), /brokerChart\.broker: missing/), 'a file without brokerChart is refused (every key required, no hidden default)');
 const d = OC.describe();
 const dk = d.keys.filter((k) => k.section === 'brokerChart').map((k) => `${k.key}:${k.type}`);
-ok(JSON.stringify(dk) === JSON.stringify(['brokerChart.broker:text', 'brokerChart.baseUrl:url', 'brokerChart.symbolUrlTemplate:url']), 'GET /api/option-system (describe) lists the 3 keys with types text/url');
-ok(d.values && d.values.brokerChart && d.values.brokerChart.baseUrl === '', 'GET /api/option-system values carry brokerChart');
+ok(JSON.stringify(dk) === JSON.stringify(['brokerChart.broker:text', 'brokerChart.baseUrl:url', 'brokerChart.symbolUrlTemplate:url', 'brokerChart.openMode:enum', 'brokerChart.tabName:text']), 'GET /api/option-system (describe) lists the 5 keys (text/url + openMode enum + tabName text)');
+ok(d.values && d.values.brokerChart && d.values.brokerChart.baseUrl === 'https://www.angelone.in/trade/tradeone/chart' && d.values.brokerChart.openMode === 'hash-ef5x', 'GET /api/option-system values carry brokerChart (Angel One, hash-ef5x)');
 
 console.log(`\nT179 characterization: ${n} checks passed`);

@@ -245,6 +245,9 @@ const SCHEMA = Object.freeze({
   'brokerChart.broker': text(40, 'Broker name', "Shown on the ↗ Broker button; '' = not set"),
   'brokerChart.baseUrl': url('Broker chart page', "https only; '' = not set; user:pass@ and login/session/token/key/password keys are refused"),
   'brokerChart.symbolUrlTemplate': url('Contract chart link', "'' or an https link holding {TOKEN} (Dhan security id) or {SYMBOL} (the contract name); same refusals", { template: true }),
+  /* owner 2026-10-14 (Angel One userscript, docs/253): how the ↗ Broker button opens the chart */
+  'brokerChart.openMode': oneOf(['new-tab', 'hash-ef5x'], 'Open mode', "'new-tab' = base URL / template in a new tab; 'hash-ef5x' = baseUrl#ef5x=<contract name> in ONE named tab (the EF5X userscript switches the chart in place)"),
+  'brokerChart.tabName': text(40, 'Named tab', "the window name reused by 'hash-ef5x' (letters, digits, - and _); '' = a new tab every click"),
 });
 
 /* Owner-approved resolutions of docs/205 §Conflicts (2026-10-09). Shown on the page and in the API. */
