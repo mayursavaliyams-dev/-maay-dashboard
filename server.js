@@ -6416,23 +6416,44 @@ async function _psFetchCandles(inst) {
 // INDEX intraday serves ONE day per call, so fetch the last N trading
 // days separately and merge — gives the chart many thin, scrollable candles.
 const _chartCandleCache = {}, _chartCandleAt = {};
+/* T159 L3 (owner data budget 2026-10-13, docs/251): a CLOSED session's 1-min bars never change, but every read more than
+   30 s after the last one fetched all N days again (the regime's 15-day realized vol: 496 calls by 12:09 on 10-13, and it
+   kept polling after the close). A past day's answer (and today's once the session is over, from 15:35) is kept per
+   inst+date; only today's live day is re-read. NSE holidays are skipped (market-calendar), like weekends. */
+const _chartDayCache = new Map();                          // `${inst}|${yyyy-mm-dd}` → Dhan answer of a closed session
 async function _chartFetchCandles(inst, days = 5) {
   const key = inst + ':' + days, now = Date.now();
   if (_chartCandleCache[key] && now - (_chartCandleAt[key] || 0) < 30000) return _chartCandleCache[key];
   const cfg = PS_INSTS[inst];
+  let cal = null; try { cal = require('./market-calendar'); } catch (e) { _noteCatch('chart-candles market-calendar (holidays not skipped)', e); }
   const dates = [];
-  for (let back = 0; dates.length < days && back < days * 2 + 6; back++) {
+  for (let back = 0; dates.length < days && back < days * 2 + 12; back++) {
     const d = new Date(now + 5.5 * 3600 * 1000 - back * 86400000);
     const dow = d.getUTCDay();
     if (dow === 0 || dow === 6) continue;                 // skip weekends
-    dates.push(d.toISOString().slice(0, 10));
+    const iso = d.toISOString().slice(0, 10);
+    if (cal && cal.holidayName && cal.holidayName(iso)) continue;   // and NSE holidays
+    dates.push(iso);
   }
   dates.reverse();                                        // oldest → newest
+  const istNow = new Date(now + 5.5 * 3600 * 1000);
+  const today = istNow.toISOString().slice(0, 10);
+  const todayClosed = istNow.getUTCHours() * 60 + istNow.getUTCMinutes() >= 15 * 60 + 35;
+  const closedDay = (dt) => dt < today || (dt === today && todayClosed);
   const merged = { timestamp: [], open: [], high: [], low: [], close: [], volume: [] };
-  const parts = await Promise.all(dates.map(dt =>
-    live.client._post('/v2/charts/intraday', {
+  const parts = await Promise.all(dates.map(dt => {
+    const dk = inst + '|' + dt;
+    if (closedDay(dt) && _chartDayCache.has(dk)) return _chartDayCache.get(dk);
+    return live.client._post('/v2/charts/intraday', {
       securityId: String(cfg.sid), exchangeSegment: 'IDX_I', instrument: 'INDEX', interval: '1', fromDate: dt, toDate: dt
-    }).catch(() => null)));
+    }).then((r) => {
+      if (closedDay(dt) && r && r.timestamp && r.timestamp.length) {
+        _chartDayCache.set(dk, r);
+        if (_chartDayCache.size > 400) _chartDayCache.delete(_chartDayCache.keys().next().value);   // oldest first
+      }
+      return r;
+    }).catch(() => null);
+  }));
   for (const r of parts) {
     if (!r || !r.timestamp || !r.timestamp.length) continue;
     for (const f of ['timestamp', 'open', 'high', 'low', 'close', 'volume'])

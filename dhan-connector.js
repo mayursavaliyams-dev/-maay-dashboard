@@ -49,6 +49,23 @@ const QUOTE_GAP_MS = () => Number(process.env.DHAN_QUOTE_MIN_GAP_MS || 1100);
    option high/low backfill walks many legs in a loop, so this floor is what stops
    a loop from becoming a block. */
 const DATA_GAP_MS = () => Number(process.env.DHAN_DATA_MIN_GAP_MS || 220);
+/* T159 L0 (owner data budget 2026-10-13, docs/251 §7): outside the session — before 09:00 or from 15:35 IST on a trading
+   day, all day on a weekend or NSE holiday — the market does not move, yet pages and timers kept asking: MEASURED
+   2026-10-13, 9,198 of the bot's 52,448 lane calls (17 %) were made outside 09:15-15:30. While closed, a chain, an index
+   quote or a REST basket quote that ARRIVED less than DHAN_CLOSED_REUSE_MS ago (default 10 min) is handed back instead
+   of asking again. 09:00-15:35 the normal gaps apply unchanged (pre-open and the session are never served stale). */
+const CLOSED_REUSE_MS = () => Math.max(0, Number(process.env.DHAN_CLOSED_REUSE_MS ?? 600000) || 0);
+function marketClosedAt(ms) {
+  const ist = new Date(ms + 330 * 60000);
+  const dow = ist.getUTCDay(), m = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  if (dow === 0 || dow === 6) return true;
+  let hol = null;
+  try { hol = require('./market-calendar').holidayName(ist.toISOString().slice(0, 10)); } catch (e) { noteCatch('market-calendar (closed reuse: treated as a trading day)', e); }
+  if (hol) return true;
+  return m < 9 * 60 || m >= 15 * 60 + 35;
+}
+/** the reuse window for one lane gap: the gap itself while open, CLOSED_REUSE_MS while closed */
+const reuseFor = (gapMs, nowMs) => (marketClosedAt(nowMs) ? Math.max(gapMs, CLOSED_REUSE_MS()) : gapMs);
 const num = (x) => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
 const istDay = (ms = Date.now()) => new Date(ms + 330 * 60000).toISOString().slice(0, 10);
 
@@ -452,7 +469,7 @@ class DhanConnector {
   async _indexPrice(inst) {
     const meta = INDEX[inst];
     if (!meta) throw new Error(`unknown index ${inst}`);
-    const ttl = QUOTE_GAP_MS();
+    const ttl = reuseFor(QUOTE_GAP_MS(), this.now());
     const fresh = () => {
       const h = this._quoteCache.get(inst);
       return h && this.now() - h.at < ttl ? h.price : null;
@@ -510,9 +527,10 @@ class DhanConnector {
     if (!resolved.length) return out;
     // Share the same full six-index snapshot with single-index callers, even
     // when two pages ask simultaneously. Cache receipt time is never renewed.
+    const qTtl = reuseFor(QUOTE_GAP_MS(), this.now());
     const fresh = name => {
       const q = this._quoteCache.get(name);
-      return q && this.now() - q.at < QUOTE_GAP_MS() ? q : null;
+      return q && this.now() - q.at < qTtl ? q : null;
     };
     if (resolved.some(({ name }) => !fresh(name))) await this._allIndexPrices();
     /* Asking for several indices at once is ONE request and the cache is filled from
@@ -611,7 +629,7 @@ class DhanConnector {
   /** Cached and coalesced: N callers inside the window share ONE upstream call. */
   async _chain(inst, spotPrice = null) {
     const cache = this._chainCache[inst];
-    const ttl = CHAIN_GAP_MS();
+    const ttl = reuseFor(CHAIN_GAP_MS(), this.now());
     if (cache && cache.data && this.now() - cache.at < ttl) { this._stats.cached++; return cache.data; }
     if (cache && cache.promise) { this._stats.cached++; return cache.promise; }
     const p = this._fetchChain(inst, spotPrice).finally(() => {
@@ -700,7 +718,9 @@ class DhanConnector {
        scanners poll faster than before (2 s), so REST answers are reused for 9 s — the
        REST load then stays what it was with the 10-s poll. */
     const reuseDefault = feed && feed.live() ? 5000 : 9000;
-    const reuseMs = Math.max(0, Number(process.env.DHAN_QUOTE_REUSE_MS ?? reuseDefault) || 0);
+    /* an explicit DHAN_QUOTE_REUSE_MS (operator / test) wins; otherwise the closed-market reuse (T159 L0) applies */
+    const reuseBase = Math.max(0, Number(process.env.DHAN_QUOTE_REUSE_MS ?? reuseDefault) || 0);
+    const reuseMs = process.env.DHAN_QUOTE_REUSE_MS !== undefined ? reuseBase : reuseFor(reuseBase, this.now());
     if (!this._batchCache) this._batchCache = new Map();          // `${seg}:${id}` → { at, q }
     const t0 = Date.now(), out = fromFeed, need = [];
     for (const id of rest) {
@@ -852,3 +872,5 @@ module.exports = DhanConnector;
 module.exports.DhanConnector = DhanConnector;
 module.exports.INDEX = INDEX;
 module.exports.resolveIndex = resolveIndex;
+module.exports.marketClosedAt = marketClosedAt;   // T159 L0 closed-market reuse (tests)
+module.exports.reuseFor = reuseFor;

@@ -176,3 +176,23 @@ runs the request, lane not stalled, s3 mustExist), phase4 source mapping, read-o
   (data lane is the largest), then set `enforceBot true`.
 - Today's (2026-10-13) file starts when it is first created; the bot's calls before its next restart are not in it.
 - `tools/ema-scan/server.js` (separate process) is counted as `tool:server`, enforced.
+
+## 12. Owner decision 2026-10-13: 90,000 a day in three shares
+
+The owner raised the budget: **total ≤ 90,000 Dhan calls per IST day** (Dhan's own limit is 100,000), split into three shares.
+
+| Group | Sources | Share | Enforced |
+|---|---|---|---|
+| bot | `bot` (server.js) | 50,000 | counted + warned (`overLimit: SHARE`); refused only when `enforceBot` is true |
+| tools | `s1-tools`, `tool:<script>`, `phase4`, any other | 20,000 | yes, fail closed (`SHARE`) |
+| s3 | `s3`, `s3-*` | 20,000 (also `caps.s3`) | yes; also `OUTSIDE_WINDOW` outside 16:00–08:00 IST |
+
+**Config:** `config/api-calls.json` sets `limit` to 90000 and `reserveForBot` to 0. The shares already protect the bot, so no separate reserve is kept. The file also holds `shares` and `windows`.
+
+**Where the rules live:** `api-calls.js` (`groupOf`, `inWindow`, `status().byGroup`). The CLI command `node api-calls.js set shares.<bot|tools|s3> <n> <why>` changes today's share and logs the change.
+
+**Day files:** a day file written before this change gets its shares from the policy when it is read. 2026-10-13's file was set with the CLI at 17:5x, and the change is logged in its `policyChanges`.
+
+**The window crosses midnight:** an S3 fetch at 00:18 starts a NEW IST day and therefore a new 20,000 share.
+
+**Tests:** `test/api-calls.test.js`, 48 checks, including §2b (shares, window, bot count-only, byGroup, setPolicy shares).

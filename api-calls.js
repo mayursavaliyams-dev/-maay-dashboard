@@ -2,12 +2,16 @@
 /**
  * api-calls.js — ONE shared, cross-process daily counter for every Dhan REST call (T158; docs/248-API-CALL-COUNTER.md).
  *
- * WHY: TEAM-PROTOCOL §5 gives the whole account ≤ 40,000 Dhan calls per IST day. Until now every process counted
+ * OWNER DECISION 2026-10-13 (data budget): total ≤ 90,000 Dhan calls per IST day (Dhan's own limit is 100,000), in three
+ * SHARES — live bot 50,000 · S1 tools 20,000 · S3 20,000, and S3 fetches only 16:00–08:00 IST. A source belongs to a group:
+ * 'bot' → bot; 's3' / 's3-*' → s3; every other source ('s1-tools', 'tool:<script>', 'phase4', …) → tools.
+ * A non-bot source is refused when its group share, its own cap, the day limit or (S3) its time window would be passed.
+ * WAS (2026-10-12): TEAM-PROTOCOL §5 gave the whole account ≤ 40,000 Dhan calls per IST day. Until now every process counted
  * only itself — the bot in memory (dhan-rate lane stats, lost on restart), Phase 4 in bt-data/phase4/calls/, S3 in
  * its own s3-* ledger lines — so nobody could see, let alone hold, the account total. This file is the one place.
  *
  * FILE: data/api-calls/<YYYY-MM-DD IST>.json (override dir: API_CALLS_DIR)
- *   { day, limit, reserveForBot, enforceBot, caps:{s3:15000}, total, bySource:{bot,s1-tools,s3,phase4,…},
+ *   { day, limit, reserveForBot, enforceBot, caps:{s3:20000}, shares:{bot,tools,s3}, windows:{s3:{from,to}}, total, bySource:{bot,s1-tools,s3,phase4,…},
  *     byEndpoint:{…}, refused:{total,bySource,byCode}, createdAt, createdBy, updatedAt, policyChanges:[] }
  *
  * RULE: reserve(source, n) is refused when total + n > limit − (source !== 'bot' ? reserveForBot : 0), or when
@@ -47,7 +51,19 @@ const { dataDir, ROOT } = require('./data-paths.js');
 const SW = require('./safe-write.js');
 
 const IST = 330 * 60000;
-const DEFAULTS = Object.freeze({ limit: 40000, reserveForBot: 4000, enforceBot: false, caps: Object.freeze({ s3: 15000 }) });
+const DEFAULTS = Object.freeze({ limit: 90000, reserveForBot: 0, enforceBot: false, caps: Object.freeze({ s3: 20000 }),
+  shares: Object.freeze({ bot: 50000, tools: 20000, s3: 20000 }), windows: Object.freeze({ s3: Object.freeze({ from: '16:00', to: '08:00' }) }) });
+const GROUPS = Object.freeze(['bot', 'tools', 's3']);
+/** the owner's three shares: which group a source spends from */
+const groupOf = (src) => (src === 'bot' ? 'bot' : src === 's3' || /^s3[-:_.]/.test(src) ? 's3' : 'tools');
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const hm = (s) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+/** inside {from, to} (IST, may wrap midnight: 16:00 → 08:00) */
+function inWindow(w, now) {
+  if (!w || !HHMM.test(w.from || '') || !HHMM.test(w.to || '')) return true;
+  const m = Math.floor(((now + IST) % 86400e3) / 60000), a = hm(w.from), b = hm(w.to);
+  return a <= b ? m >= a && m < b : m >= a || m < b;
+}
 const LOCK_WAIT_MS = 2000;
 const STALE_MS = 10000;
 const SRC_RE = /^[a-z0-9][a-z0-9:_.-]{0,39}$/;
@@ -83,8 +99,12 @@ function policy() {
   const num = (v, d) => (Number.isInteger(v) && v >= 0 ? v : d);
   const caps = { ...DEFAULTS.caps };
   if (c.caps && typeof c.caps === 'object') for (const [k, v] of Object.entries(c.caps)) if (SRC_RE.test(k) && Number.isInteger(v) && v >= 0) caps[k] = v;
+  const shares = { ...DEFAULTS.shares };
+  if (c.shares && typeof c.shares === 'object') for (const g of GROUPS) if (Number.isInteger(c.shares[g]) && c.shares[g] >= 0) shares[g] = c.shares[g];
+  const windows = { ...DEFAULTS.windows };
+  if (c.windows && typeof c.windows === 'object') for (const g of GROUPS) { const w = c.windows[g]; if (w === null) delete windows[g]; else if (w && HHMM.test(w.from || '') && HHMM.test(w.to || '')) windows[g] = { from: w.from, to: w.to }; }
   _pol = { limit: num(c.limit, DEFAULTS.limit), reserveForBot: num(c.reserveForBot, DEFAULTS.reserveForBot),
-           enforceBot: c.enforceBot === true, caps };
+           enforceBot: c.enforceBot === true, caps, shares, windows };
   _polAt = Date.now();
   return _pol;
 }
@@ -92,7 +112,7 @@ function policy() {
 function fresh(day, now) {
   const p = policy();
   const at = new Date(now).toISOString();
-  return { day, limit: p.limit, reserveForBot: p.reserveForBot, enforceBot: p.enforceBot, caps: { ...p.caps },
+  return { day, limit: p.limit, reserveForBot: p.reserveForBot, enforceBot: p.enforceBot, caps: { ...p.caps }, shares: { ...p.shares }, windows: JSON.parse(JSON.stringify(p.windows)),
            total: 0, bySource: {}, byEndpoint: {}, refused: { total: 0, bySource: {}, byCode: {} },
            createdAt: at, createdBy: `${procSource()}#${process.pid}`, updatedAt: at, policyChanges: [] };
 }
@@ -111,6 +131,9 @@ function readDay(day) {
   }
   if (!d.refused || typeof d.refused !== 'object') d.refused = { total: 0, bySource: {}, byCode: {} };
   if (!d.caps || typeof d.caps !== 'object') d.caps = {};
+  /* a day file written before the 2026-10-13 shares decision has none: today's policy fills them (not written back) */
+  if (!d.shares || typeof d.shares !== 'object') d.shares = { ...policy().shares };
+  if (!d.windows || typeof d.windows !== 'object') d.windows = JSON.parse(JSON.stringify(policy().windows));
   if (!Array.isArray(d.policyChanges)) d.policyChanges = [];
   return d;
 }
@@ -253,8 +276,13 @@ async function _reserve(source, n, opts) {
       const cap = capFile === null ? capOpt : capOpt === null ? capFile : Math.min(capFile, capOpt);
       const used = d.bySource[src] || 0;
       let code = null, reason = null;
+      const grp = groupOf(src);
+      const share = Number.isInteger(d.shares[grp]) ? d.shares[grp] : null;
+      const grpUsed = share === null ? 0 : Object.entries(d.bySource).reduce((a, [k, v]) => a + (groupOf(k) === grp ? v : 0), 0);
       if (d.total + n > eff) { code = 'DAY_LIMIT'; reason = `${d.total} + ${n} > ${eff} (limit ${d.limit}${isBot ? '' : ` − ${d.reserveForBot} kept for the bot`})`; }
       else if (cap !== null && used + n > cap) { code = 'SOURCE_CAP'; reason = `${src} ${used} + ${n} > its cap ${cap}`; }
+      else if (share !== null && grpUsed + n > share) { code = 'SHARE'; reason = `${grp} share: ${grpUsed} + ${n} > ${share} (owner 2026-10-13: bot ${d.shares.bot} · tools ${d.shares.tools} · s3 ${d.shares.s3})`; }
+      else if (!isBot && d.windows[grp] && !inWindow(d.windows[grp], now)) { code = 'OUTSIDE_WINDOW'; reason = `${grp} may call Dhan only ${d.windows[grp].from}–${d.windows[grp].to} IST`; }
       const at = new Date(now).toISOString();
       if (code && enforce) {
         d.refused.total = (d.refused.total || 0) + n;
@@ -312,20 +340,21 @@ function ensureToday(opts = {}) {
   });
 }
 
-/** change today's policy (limit / reserveForBot / enforceBot / caps.<source>) under the lock, logged in the file */
+/** change today's policy (limit / reserveForBot / enforceBot / caps.<source> / shares.<bot|tools|s3>) under the lock, logged in the file */
 function setPolicy(key, value, opts = {}) {
   return serial(async () => {
     const now = typeof opts.now === 'number' ? opts.now : Date.now();
     const day = istDay(now);
     const capKey = /^caps\.([a-z0-9][a-z0-9:_.-]{0,39})$/.exec(String(key));
-    if (!POLICY_KEYS.has(key) && !capKey) return { ok: false, error: `unknown key ${key} (limit | reserveForBot | enforceBot | caps.<source>)` };
+    const shareKey = /^shares\.(bot|tools|s3)$/.exec(String(key));
+    if (!POLICY_KEYS.has(key) && !capKey && !shareKey) return { ok: false, error: `unknown key ${key} (limit | reserveForBot | enforceBot | caps.<source> | shares.<bot|tools|s3>)` };
     const v = key === 'enforceBot' ? (value === true || value === 'true') : Number(value);
     if (key !== 'enforceBot' && !(Number.isInteger(v) && v >= 0)) return { ok: false, error: `${key} must be an integer ≥ 0` };
     try {
       return await withDayLock(LOCK_WAIT_MS, () => {
         const d = readDay(day) || fresh(day, now);
-        const from = capKey ? (d.caps[capKey[1]] ?? null) : d[key];
-        if (capKey) d.caps[capKey[1]] = v; else d[key] = v;
+        const from = capKey ? (d.caps[capKey[1]] ?? null) : shareKey ? (d.shares[shareKey[1]] ?? null) : d[key];
+        if (capKey) d.caps[capKey[1]] = v; else if (shareKey) d.shares[shareKey[1]] = v; else d[key] = v;
         d.policyChanges.push({ at: new Date(now).toISOString(), key, from, to: v, by: `${procSource()}#${process.pid}`, why: String(opts.why || '').slice(0, 200) || null });
         d.updatedAt = new Date(now).toISOString();
         return { write: d, result: { ok: true, day, key, from, to: v } };
@@ -341,7 +370,14 @@ function status(day = istDay()) {
   try { d = readDay(day); } catch (e) { return { ...base, ok: false, exists: true, error: e.message }; }
   if (!d) return { ...base, exists: false, note: 'no counter file for this day — S3 rule: make 0 Dhan calls; the bot creates it at boot and 00:00:05 IST (or: node api-calls.js ensure)' };
   const toolLimit = Math.max(0, d.limit - d.reserveForBot);
-  return { ...base, exists: true, ...d, toolLimit, remainingForTools: Math.max(0, toolLimit - d.total), remainingForBot: Math.max(0, d.limit - d.total),
+  const byGroup = {};
+  for (const g of GROUPS) {
+    const used = Object.entries(d.bySource).reduce((a, [k, v]) => a + (groupOf(k) === g ? v : 0), 0);
+    const share = Number.isInteger(d.shares[g]) ? d.shares[g] : null;
+    byGroup[g] = { used, share, remaining: share === null ? null : Math.max(0, share - used), pct: share ? Math.round((used / share) * 1000) / 10 : null, over: share !== null && used > share,
+                   window: d.windows[g] || null, enforced: g !== 'bot' || d.enforceBot === true };
+  }
+  return { ...base, exists: true, ...d, byGroup, toolLimit, remainingForTools: Math.max(0, toolLimit - d.total), remainingForBot: Math.max(0, d.limit - d.total),
            pctUsed: d.limit ? Math.round((d.total / d.limit) * 1000) / 10 : null, botMode: d.enforceBot ? 'ENFORCED' : 'COUNT_ONLY' };
 }
 
@@ -380,7 +416,7 @@ function mount(app, deps = {}) {
 function _resetForTests() { _proc = null; _prepaid = 0; _pol = null; _polAt = 0; for (const k of Object.keys(S)) S[k] = typeof S[k] === 'number' ? 0 : null; stopDaily(); }
 
 module.exports = { reserve, laneGate, setSource, ensureToday, setPolicy, status, mount, startDaily, stopDaily, istDay, fileFor, dir,
-                   msToNext000005, procSource, DEFAULTS, LOCK_WAIT_MS, STALE_MS, DHAN_LANES, stats: () => ({ ...S, prepaid: _prepaid }), _resetForTests };
+                   msToNext000005, procSource, DEFAULTS, GROUPS, groupOf, inWindow, LOCK_WAIT_MS, STALE_MS, DHAN_LANES, stats: () => ({ ...S, prepaid: _prepaid }), _resetForTests };
 
 /* CLI: node api-calls.js status [YYYY-MM-DD] | ensure | set <key> <value> [why…] */
 if (require.main === module) {
@@ -389,7 +425,7 @@ if (require.main === module) {
     if (cmd === 'status') { console.log(JSON.stringify(status(a && DAY_RE.test(a) ? a : istDay()), null, 2)); return 0; }
     if (cmd === 'ensure') { const r = await ensureToday(); console.log(JSON.stringify(r)); return r.ok ? 0 : 1; }
     if (cmd === 'set') { const r = await setPolicy(a, b, { why: rest.join(' ') }); console.log(JSON.stringify(r)); return r.ok ? 0 : 1; }
-    console.error('usage: node api-calls.js status [YYYY-MM-DD] | ensure | set <limit|reserveForBot|enforceBot|caps.<source>> <value> [why]');
+    console.error('usage: node api-calls.js status [YYYY-MM-DD] | ensure | set <limit|reserveForBot|enforceBot|caps.<source>|shares.<bot|tools|s3>> <value> [why]');
     return 2;
   })().then((code) => process.exit(code), (e) => { console.error(e); process.exit(1); });
 }

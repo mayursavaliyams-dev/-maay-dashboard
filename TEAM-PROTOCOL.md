@@ -41,7 +41,7 @@ After PC/session restart: catch up once, no burst.
 ## 5. PERMISSIONS
 ALLOWED WITHOUT ASKING (owner-granted 11-Oct-2026):
 - Read any project file; create/edit own files.
-- Tests, lint, scripts, backtests within Dhan budget (≤ 40,000 calls/day, ≤ 5 req/s, chain ≤ 1 req/3.1 s).
+- Tests, lint, scripts, backtests within the Dhan budget: **total ≤ 90,000 calls per IST day** (owner decision 2026-10-13; Dhan's limit is 100,000) in three shares — **live bot 50,000 · S1 tools 20,000 · S3 20,000 (S3 fetches 16:00–08:00 IST only)**; ≤ 5 req/s, chain ≤ 1 req/3.1 s. Enforced by the shared counter `api-calls.js` (config/api-calls.json, docs/248): every non-bot source is refused at its share; the bot is counted and warned at its share (target < 35,000/day). Was ≤ 40,000/day until 2026-10-13.
 - Local commits of own files when tests pass.
 - Restart bot (S1 only): max 1/hour, not 09:15–15:30 except P0, after tests, announce in MAILBOX.
 - Change any config key via guarded config API with reason, except owner-only keys.

@@ -246,8 +246,22 @@ if (WIN) {
   const loc = fs.readFileSync(path.join(dir, 'local', '2026-10-14-PLAN.md'), 'utf8');
   ok(loc.includes(K.MARK), 'local plan file is marked "usage-limited: local summary"');
   ok(/local summary .* team files: none/.test(fs.readFileSync(path.join(dir, 'run-session.log'), 'utf8')), 'simulation wrote NO team file (MAILBOX / PROGRESS-S1 / DAILY-REPORT untouched)');
+  /* 2026-10-13 16:50: S2-PART + S3-PART started the same second; the shared run-session.log was locked by one and the
+     other's AppendAllText threw → S2 exit 1 before claude ran. Reproduce: hold the log EXCLUSIVELY for 1.5 s while a run starts. */
+  {
+    const logFile = path.join(dir, 'run-session.log');
+    const marker = path.join(dir, 'locked.flag');
+    require('child_process').spawn('powershell', ['-NoProfile', '-Command', `$f = [System.IO.File]::Open('${logFile}', 'Open', 'ReadWrite', 'None'); New-Item -ItemType File -Path '${marker}' | Out-Null; Start-Sleep -Milliseconds 1500; $f.Close()`]);
+    const t0 = Date.now();
+    while (!fs.existsSync(marker) && Date.now() - t0 < 15000) require('child_process').spawnSync('powershell', ['-NoProfile', '-Command', 'Start-Sleep -Milliseconds 100']);
+    const out = fs.existsSync(marker) ? 'LOCKED' : '';
+    ok(/LOCKED/.test(out), 'test setup: run-session.log held exclusively by another process');
+    const rp = run(['S2', 'S2-PART-1650.md', '-Now', '2026-10-14 16:50']);
+    const last = rows()[rows().length - 1];
+    eq([rp.status, last.prompt, last.exitCode], [0, 'S2-PART-1650.md', 0], 'a run that starts while the shared log is locked still runs (exit 0) — the 16:50 S2-PART failure cannot repeat');
+  }
   r = run(['S3', 'S3-LOOP.md', '0.1', '-Now', '2026-10-14 23:18']);
-  const s3 = rows()[3];
+  const s3 = rows()[rows().length - 1];
   eq([r.status, s3.timedOut, s3.exitCode], [0, false, 0], 'S3 dry run with a 0.1-min cap: floored at 1 min -> no false exit 124');
   ok(/timeoutMin 0.1 is below 1 min - raised to 1/.test(fs.readFileSync(path.join(dir, 'run-session.log'), 'utf8')), 'the floor is logged');
   fs.rmSync(dir, { recursive: true, force: true });

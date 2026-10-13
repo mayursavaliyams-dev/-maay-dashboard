@@ -1,0 +1,40 @@
+'use strict';
+/**
+ * T159 L0 (owner data budget 2026-10-13, docs/251 §7) — dhan-connector reuses chain / index-quote / basket-quote answers
+ * for DHAN_CLOSED_REUSE_MS (10 min) while the market is closed, and keeps the normal lane gaps 09:00–15:35.
+ *
+ * @test:unit @test:regression
+ *
+ * MEASURED before the fix: 9,198 of the bot's 52,448 lane calls on 2026-10-13 (17 %) were made outside 09:15–15:30.
+ * Offline: a stubbed _fetchChain counts would-be Dhan calls; no network.
+ */
+const assert = require('assert');
+const DhanConnector = require('../dhan-connector.js');
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓ ' + m); };
+const at = (s) => Date.parse(s + '+05:30');
+
+console.log('marketClosedAt / reuseFor');
+ok(DhanConnector.marketClosedAt(at('2026-10-13T08:59:59')) && !DhanConnector.marketClosedAt(at('2026-10-13T09:00:00')), '08:59 closed, 09:00 open (pre-open is never served stale)');
+ok(!DhanConnector.marketClosedAt(at('2026-10-13T15:34:59')) && DhanConnector.marketClosedAt(at('2026-10-13T15:35:00')), '15:34 open, 15:35 closed');
+ok(DhanConnector.marketClosedAt(at('2026-10-17T11:00:00')) && DhanConnector.marketClosedAt(at('2026-10-18T11:00:00')), 'Saturday / Sunday closed all day');
+ok(DhanConnector.marketClosedAt(at('2026-10-20T11:00:00')), 'an NSE holiday (2026-10-20, config/market-holidays.json) is closed all day');
+ok(DhanConnector.reuseFor(3100, at('2026-10-13T12:00:00')) === 3100 && DhanConnector.reuseFor(3100, at('2026-10-13T20:00:00')) === 600000, 'open → the lane gap (3.1 s); closed → 10 min');
+
+console.log('\n_chain reuse');
+async function count(startIso, stepMs, reads) {
+  let t = at(startIso), calls = 0;
+  const c = new DhanConnector({ now: () => t, tokenProvider: async () => ({ ok: true, token: 't' }), fetchImpl: async () => { throw new Error('no network in tests'); } });
+  /* like the real _fetchChain: the answer ARRIVES later (after an await) and is stored with its arrival time */
+  c._fetchChain = async (inst) => { calls++; await new Promise((r) => setImmediate(r)); const out = { strikes: [], expiry: '2026-10-19', spotPrice: 25000 }; const prev = c._chainCache[inst]; c._chainCache[inst] = { at: t, data: out, promise: prev ? prev.promise : null }; return out; };
+  for (let i = 0; i < reads; i++) { await c._chain('NIFTY'); t += stepMs; }
+  return calls;
+}
+(async () => {
+  ok(await count('2026-10-13T12:00:00', 4000, 10) === 10, 'market open: a read every 4 s asks Dhan every time (gap 3.1 s) — unchanged');
+  ok(await count('2026-10-13T20:00:00', 60000, 30) === 3, 'closed (20:00): one read a minute for 30 min asks Dhan 3 times (once per 10 min) instead of 30');
+  ok(await count('2026-10-13T15:30:00', 60000, 10) === 5, '15:30-15:39: one call a minute while open (15:30-15:34 = 5); from 15:35 the 15:34 answer is reused (total 5)');
+  process.env.DHAN_CLOSED_REUSE_MS = '0';
+  ok(await count('2026-10-13T20:00:00', 60000, 5) === 5, 'DHAN_CLOSED_REUSE_MS=0 switches it off (every read asks)');
+  delete process.env.DHAN_CLOSED_REUSE_MS;
+  console.log(`\nclosed-reuse-t159: ${n} passed`);
+})().catch((e) => { console.error(e); process.exit(1); });

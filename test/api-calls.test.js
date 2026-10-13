@@ -19,7 +19,8 @@ function setup(policy = {}) {
   const d = path.join(TMP, `c${++caseNo}`);
   fs.mkdirSync(d, { recursive: true });
   const cfg = path.join(d, 'policy.json');
-  fs.writeFileSync(cfg, JSON.stringify(policy));
+  /* the S3 time window (16:00-08:00) is tested in its own case; elsewhere it is off so a case never depends on the wall clock */
+  fs.writeFileSync(cfg, JSON.stringify(policy.windows === undefined ? { ...policy, windows: { s3: null } } : policy));
   process.env.API_CALLS_DIR = path.join(d, 'counter');
   process.env.API_CALLS_CONFIG = cfg;
   AC._resetForTests();
@@ -56,12 +57,14 @@ function child(code, env) {
     const e2 = await AC.ensureToday({ now: t });
     ok(e1.ok && e1.created && e2.ok && !e2.created, 'ensureToday() creates the file once, then reports it exists');
     const d = readDay(dir, day);
-    ok(d.day === day && d.limit === 40000 && d.reserveForBot === 4000 && d.enforceBot === false && d.caps.s3 === 15000 && d.total === 0
-       && typeof d.bySource === 'object' && typeof d.byEndpoint === 'object' && d.updatedAt && d.createdAt, 'new file = {day, limit 40000, reserveForBot 4000, enforceBot false, caps.s3 15000, total 0, bySource, byEndpoint, updatedAt}');
+    ok(d.day === day && d.limit === 90000 && d.reserveForBot === 0 && d.enforceBot === false && d.caps.s3 === 20000 && d.total === 0
+       && d.shares.bot === 50000 && d.shares.tools === 20000 && d.shares.s3 === 20000
+       && typeof d.bySource === 'object' && typeof d.byEndpoint === 'object' && d.updatedAt && d.createdAt, 'new file = owner 2026-10-13: {limit 90,000, reserveForBot 0, enforceBot false, caps.s3 20,000, shares bot 50,000 / tools 20,000 / s3 20,000, total 0, …}');
+    ok(AC.DEFAULTS.limit === 90000 && AC.DEFAULTS.windows.s3.from === '16:00' && AC.DEFAULTS.windows.s3.to === '08:00', 'DEFAULTS = the owner\'s numbers, S3 window 16:00-08:00 IST');
     const r1 = await AC.reserve('s3', 1, { endpoint: '/v2/charts/intraday', mustExist: true, now: t });
     const d1 = readDay(dir, day);
-    ok(r1.ok && r1.counted && r1.total === 1 && r1.remaining === 35999 && d1.bySource.s3 === 1 && d1.byEndpoint['/v2/charts/intraday'] === 1,
-      'with the file present S3 reserves: total 1, remaining 35,999 (40,000 − 4,000 kept for the bot − 1)');
+    ok(r1.ok && r1.counted && r1.total === 1 && r1.remaining === 89999 && d1.bySource.s3 === 1 && d1.byEndpoint['/v2/charts/intraday'] === 1,
+      'with the file present S3 reserves: total 1, remaining 89,999 (90,000 − 1)');
     const r2 = await AC.reserve('phase4', 1, { now: at('2026-10-14', '10:00') });
     ok(r2.ok && fs.existsSync(path.join(dir, '2026-10-14.json')), 'a source without mustExist creates the day file itself');
   }
@@ -89,12 +92,40 @@ function child(code, env) {
     let s3ok = 0;
     for (let i = 0; i < 3; i++) if ((await AC.reserve('s3', 1, { now: t2 })).ok) s3ok++;
     const cap = await AC.reserve('s3', 1, { now: t2 });
-    ok(s3ok === 3 && !cap.ok && cap.code === 'SOURCE_CAP', 'caps.s3 (3 here, 15,000 in production) refuses the 4th S3 call SOURCE_CAP');
+    ok(s3ok === 3 && !cap.ok && cap.code === 'SOURCE_CAP', 'caps.s3 (3 here, 20,000 in production) refuses the 4th S3 call SOURCE_CAP');
     const capOpt = await AC.reserve('phase4', 2, { now: t2, cap: 1 });
     ok(!capOpt.ok && capOpt.code === 'SOURCE_CAP', 'a caller-given cap is honoured too (min of file cap and opts.cap)');
     const bad = await AC.reserve('Bad Name!', 1, { now: t2 });
     const badN = await AC.reserve('s3', 0, { now: t2 });
     ok(!bad.ok && bad.code === 'BAD_SOURCE' && !badN.ok && badN.code === 'BAD_N', 'a bad source name or n is refused, never counted');
+  }
+
+  /* 2b. owner 2026-10-13: three shares (bot 50,000 · tools 20,000 · s3 20,000) + the S3 window 16:00-08:00 */
+  {
+    const { dir } = setup({ limit: 1000, reserveForBot: 0, shares: { bot: 4, tools: 3, s3: 2 }, windows: { s3: { from: '16:00', to: '08:00' } } });
+    const day = '2026-10-16', t = at(day, '11:00');
+    let tools = 0;
+    for (const src of ['s1-tools', 'tool:orb', 'phase4']) if ((await AC.reserve(src, 1, { now: t })).ok) tools++;
+    const t4 = await AC.reserve('tool:other', 1, { now: t });
+    ok(tools === 3 && !t4.ok && t4.code === 'SHARE' && /tools share: 3 \+ 1 > 3/.test(t4.reason), 's1-tools, tool:* and phase4 spend ONE tools share; the 4th call is refused SHARE');
+    const day3 = await AC.reserve('s3', 1, { now: t });
+    ok(!day3.ok && day3.code === 'OUTSIDE_WINDOW' && /16:00–08:00/.test(day3.reason), 'S3 at 11:00 IST → refused OUTSIDE_WINDOW (S3 fetches 16:00-08:00 only)');
+    const n1 = await AC.reserve('s3', 1, { now: at(day, '16:00') }), n2 = await AC.reserve('s3-underlying', 1, { now: at('2026-10-16', '23:59') });
+    const n3 = await AC.reserve('s3', 1, { now: at(day, '23:00') });
+    ok(n1.ok && n2.ok && !n3.ok && n3.code === 'SHARE', "S3 at 16:00 and an 's3-*' worker at 23:59 are inside the window and share the s3 share; the 3rd is refused SHARE");
+    const early = await AC.reserve('s3', 1, { now: at('2026-10-17', '07:59') }), late = await AC.reserve('s3', 1, { now: at('2026-10-17', '08:00') });
+    ok(early.ok && !late.ok && late.code === 'OUTSIDE_WINDOW', 'the window wraps midnight: 07:59 next day inside (a NEW day = a new share), 08:00 outside');
+    let bot = 0; for (let i = 0; i < 5; i++) { const r = await AC.reserve('bot', 1, { endpoint: 'lane:quote', now: t }); if (r.ok && r.counted) bot++; }
+    const last = await AC.reserve('bot', 1, { endpoint: 'lane:quote', now: t });
+    ok(bot === 5 && last.ok && last.overLimit === true && last.code === 'SHARE', 'the bot past its share (4) is COUNTED, never refused, and flagged overLimit SHARE (count-only until enforceBot)');
+    const st = AC.status(day);
+    ok(st.byGroup.bot.used === 6 && st.byGroup.bot.over === true && st.byGroup.bot.enforced === false && st.byGroup.tools.used === 3 && st.byGroup.tools.remaining === 0 && st.byGroup.s3.used === 2 && st.byGroup.s3.window.from === '16:00',
+      'status().byGroup: used / share / remaining / over / window / enforced per group');
+    const ss = await AC.setPolicy('shares.tools', '5', { now: t, why: 'test' });
+    const t5 = await AC.reserve('tool:other', 1, { now: t });
+    ok(ss.ok && ss.from === 3 && ss.to === 5 && t5.ok, 'setPolicy shares.tools 3 → 5 is logged and applies at once');
+    ok(!(await AC.setPolicy('shares.nobody', '5', { now: t })).ok, 'an unknown share group is refused');
+    void dir;
   }
 
   /* 3. roll-over at IST midnight */
@@ -213,7 +244,7 @@ function child(code, env) {
     const call = (q) => new Promise((resolve) => { const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { resolve({ code: this.code, b }); } }; routes['/api/api-calls/today']({ query: q }, res); });
     const a = await call({});
     const bad = await call({ day: 'x' });
-    ok(a.code === 200 && a.b.exists && a.b.total === 3 && a.b.remainingForTools === 35997 && a.b.botMode === 'COUNT_ONLY' && bad.code === 400, 'GET /api/api-calls/today → total 3, remainingForTools 35,997, botMode COUNT_ONLY; bad day → 400');
+    ok(a.code === 200 && a.b.exists && a.b.total === 3 && a.b.remainingForTools === 89997 && a.b.botMode === 'COUNT_ONLY' && a.b.byGroup && bad.code === 400, 'GET /api/api-calls/today → total 3, remainingForTools 89,997, byGroup, botMode COUNT_ONLY; bad day → 400');
     const before = fs.readFileSync(path.join(dir, `${AC.istDay()}.json`), 'utf8');
     await call({});
     ok(fs.readFileSync(path.join(dir, `${AC.istDay()}.json`), 'utf8') === before, 'the route never writes');

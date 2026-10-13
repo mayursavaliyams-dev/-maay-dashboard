@@ -1,7 +1,9 @@
 {
-  "_doc": "Policy for the shared Dhan daily call counter (api-calls.js, T158, docs/248-API-CALL-COUNTER.md). Copied into each new data/api-calls/<IST day>.json when that day's file is created; change today's numbers with `node api-calls.js set <key> <value> <why>` (logged in the file). Owner budget TEAM-PROTOCOL §5: <= 40,000 Dhan calls per IST day. Tools / S3 / Phase 4 are refused at limit - reserveForBot; the bot is COUNT-ONLY while enforceBot is false (measured 2026-10-08/09/12: the bot alone made ~44k-60k lane calls per day, so enforcing would stop its chains around midday). caps = per-source daily ceilings (S3: 15,000 per WORKLOCK).",
-  "limit": 40000,
-  "reserveForBot": 4000,
+  "_doc": "Policy for the shared Dhan daily call counter (api-calls.js, T158, docs/248-API-CALL-COUNTER.md). Copied into each new data/api-calls/<IST day>.json when that day's file is created; change today's numbers with `node api-calls.js set <key> <value> <why>` (logged in the file). OWNER DECISION 2026-10-13 (data budget, TEAM-PROTOCOL §5): total <= 90,000 Dhan calls per IST day (Dhan's limit is 100,000) in three shares: live bot 50,000 · S1 tools 20,000 · S3 20,000; S3 fetches only 16:00-08:00 IST. Group of a source: 'bot' -> bot, 's3' / 's3-*' -> s3, everything else (s1-tools, tool:<script>, phase4) -> tools. Every non-bot source is refused at its group share, its cap, the day limit or (S3) outside its window, fail closed. The bot is COUNT-ONLY while enforceBot is false (it is counted and warned at its share, never refused) — target bot < 35,000/day (T159); turn enforceBot on only after a market day under its share.",
+  "limit": 90000,
+  "reserveForBot": 0,
   "enforceBot": false,
-  "caps": { "s3": 15000 }
+  "caps": { "s3": 20000 },
+  "shares": { "bot": 50000, "tools": 20000, "s3": 20000 },
+  "windows": { "s3": { "from": "16:00", "to": "08:00" } }
 }

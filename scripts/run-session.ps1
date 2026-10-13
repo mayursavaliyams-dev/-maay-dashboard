@@ -76,9 +76,20 @@ foreach ($d in @($logDir, $lockDir, $staleDir)) { if (-not (Test-Path -LiteralPa
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)   # no BOM: runs.jsonl must stay JSON-per-line clean
 $schedLog = Join-Path $logDir 'run-session.log'
+# run-session.log and runs.jsonl are SHARED by every session: two runs starting the same second (S2-PART + S3-PART at
+# 16:50 on 2026-10-13) collided on the file lock and the exception failed the S2 run before claude started (exit 1).
+# A shared append now retries for ~3 s and, if it still cannot write, warns and goes on: logging never fails a run.
+function Add-SharedText([string]$path, [string]$text) {
+  for ($i = 0; $i -lt 30; $i++) {
+    try { [System.IO.File]::AppendAllText($path, $text, $utf8); return $true }
+    catch [System.IO.IOException] { Start-Sleep -Milliseconds (50 + (Get-Random -Maximum 100)) }
+  }
+  Write-Host ('WARN could not append to {0} after 30 tries (file busy) - line kept on the console only' -f $path)
+  return $false
+}
 function Write-SchedLog([string]$msg) {
   $line = '{0} | {1} | {2} | {3}' -f (Get-SimNow).ToString('yyyy-MM-dd HH:mm:ss'), $Session, $Prompt, $msg
-  [System.IO.File]::AppendAllText($schedLog, $line + "`r`n", $utf8)
+  $null = Add-SharedText $schedLog ($line + "`r`n")
   Write-Host $line
 }
 
@@ -112,7 +123,7 @@ $rec = [ordered]@{
 }
 function Write-RunRecord {
   if (-not $rec.end) { $rec.end = Get-Iso (Get-SimNow) }
-  [System.IO.File]::AppendAllText((Join-Path $logDir 'runs.jsonl'), (($rec | ConvertTo-Json -Compress) + "`n"), $utf8)
+  $null = Add-SharedText (Join-Path $logDir 'runs.jsonl') (($rec | ConvertTo-Json -Compress) + "`n")
 }
 function Exit-Skip([string]$reason, [string]$msg) {
   Write-SchedLog $msg

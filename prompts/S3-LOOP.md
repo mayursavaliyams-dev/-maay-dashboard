@@ -18,8 +18,8 @@ You are **S3** (backtest-only session). This is an unattended scheduled run (no 
 S3 rules (WORKLOCK S3 row — never weaker):
 - BACKTEST ONLY. Own files only: backtest-s3/, data-s3/, reports/s3/, test/s3/, STRATEGY-S3.md,
   PROGRESS-S3.md. Never edit an S1/S2 file, never restart the bot, never change live config, never place orders.
-- Dhan calls ONLY 16:00–08:00 IST, ≤ 15,000 calls per IST day, through tools/phase4-dhan.js (workers `s3-*`).
-- Count every call in the shared counter `data/api-calls/<YYYY-MM-DD>.json` BEFORE the request; stop at 15,000.
+- Dhan calls ONLY 16:00–08:00 IST, ≤ 20,000 calls per IST day (owner 2026-10-13: S3 share of the 90,000 total), through tools/phase4-dhan.js (workers `s3-*`) or backtest-s3/dhan-s3.js.
+- Count every call in the shared counter `data/api-calls/<YYYY-MM-DD>.json` BEFORE the request; stop at 20,000 (the counter refuses SHARE / OUTSIDE_WINDOW — treat a refusal as STOP, never retry around it).
   If that counter file does not exist yet: make **0 Dhan calls** and ask S1 in MAILBOX (once per day)
   for the counter format; work on local data only.
 - Low CPU: ≤ 3 parallel requests via backtest-s3/chain.js (owner 2026-10-13), each through the shared
