@@ -99,6 +99,10 @@ function median(a) { if (!a.length) return NaN; const s = a.slice().sort((x, y) 
 function quantile(sorted, p) { const n = sorted.length; if (!n) return NaN; const h = (n - 1) * p, f = Math.floor(h); return f + 1 < n ? sorted[f] + (h - f) * (sorted[f + 1] - sorted[f]) : sorted[f]; }
 function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const r4 = (x) => (fin(x) ? +x.toFixed(4) : null);
+/* T197 (S3 2273c36a): Dhan stock 1-min is back-adjusted for LATER splits/bonuses, bhav-stocks is raw. r = entry (Dhan) / previous-evening bhav
+   spot; outside [0.80, 1.25] or not a number = mismatch → the option trade is dropped (named, never rebased). */
+const BASIS_LO = 0.8, BASIS_HI = 1.25;
+function basisOf(px, eveSpot) { const r = px / eveSpot; return { r, mismatch: !(r >= BASIS_LO && r <= BASIS_HI) }; }
 const r3 = (x) => (fin(x) ? +x.toFixed(3) : null);
 const pct = (x, d = 2) => (fin(x) ? (x * 100).toFixed(d) + '%' : 'n/a');
 const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
@@ -363,6 +367,8 @@ function main() {
       let ctx = ctxCache.get(c.sym);
       if (!ctx) { ctx = !pd ? { st: 'noPrevBhav' } : !stk ? { st: 'noBhavFile' } : optionContext(stk.get(c.sym), pd, day); ctxCache.set(c.sym, ctx); }
       if (ctx.st !== 'ok') { c.opt = { st: ctx.st }; optDrop[ctx.st] = (optDrop[ctx.st] || 0) + 1; continue; }
+      const basis = basisOf(c.o.entry, ctx.eveSpot);   // T197: raw bhav strike grid vs a back-adjusted Dhan price picks a wrong strike
+      if (basis.mismatch) { c.opt = { st: 'priceBasisMismatch', basis: r4(basis.r) }; optDrop.priceBasisMismatch = (optDrop.priceBasisMismatch || 0) + 1; continue; }
       const type = c.dir > 0 ? 'CE' : 'PE';
       let K = ctx.strikes[0]; for (const k of ctx.strikes) if (Math.abs(k - c.o.entry) < Math.abs(K - c.o.entry)) K = k;
       const T1 = T_AT(ctx.exp, day, hmOf(c.o.entryM));
@@ -558,4 +564,5 @@ function main() {
   console.log(`\nwrote ${OUT}  (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { basisOf, BASIS_LO, BASIS_HI };
