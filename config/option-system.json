@@ -193,5 +193,25 @@
     "ws_max_connections_this_bot": 1,
     "ws_batch": 100,
     "ws_instrument_budget": 5000
+  },
+  "running": {
+    "enabled": true,
+    "tf_min": 3,
+    "min_bars": 10,
+    "continuity_window_min": 30,
+    "r2_short_min": 30,
+    "r2_long_min": 60,
+    "r2_good": 0.8,
+    "r2_ok": 0.6,
+    "flow_window_min": 30,
+    "vol_avg_bars": 20,
+    "vol_ratio_min": 1.5,
+    "max_spread_pct": 2.5,
+    "illiquid_cap": 6,
+    "discontinuous_cap": 4,
+    "h5_log_score": 7,
+    "h5_target_x": 2,
+    "h5_stop_pct": 30,
+    "h5_min_n": 30
   }
 }

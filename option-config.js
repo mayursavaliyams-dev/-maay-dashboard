@@ -213,6 +213,26 @@ const SCHEMA = Object.freeze({
   'data.ws_max_connections_this_bot': int(1, 5, 'WebSocket connections (this bot)'),
   'data.ws_batch': int(1, 100, 'WebSocket subscribe batch', 'Dhan accepts at most 100 instruments per subscribe message'),
   'data.ws_instrument_budget': int(1, 25000, 'WebSocket instrument budget', 'At most 5,000 per connection'),
+
+  /* T183 Running Strikes (owner 2026-10-13, docs/255): INFO_ONLY score of how cleanly a premium runs; ≥ h5_log_score logged as H5 */
+  'running.enabled': bool('Running Strikes on', 'Score every WebSocket option contract at each closed candle (INFO ONLY)'),
+  'running.tf_min': int(1, 15, 'Candle (min)', 'The score is evaluated on closed candles of this many minutes'),
+  'running.min_bars': int(3, 120, 'Minimum traded 1-min bars', 'Fewer traded closed 1-min bars today → no score'),
+  'running.continuity_window_min': int(5, 120, 'Continuity window (min)', 'It must have traded every minute of this window'),
+  'running.r2_short_min': int(5, 120, 'Short regression (min)', 'R² and direction of the premium over this many minutes'),
+  'running.r2_long_min': int(10, 240, 'Long regression (min)', 'R², higher lows and green candles over this many minutes'),
+  'running.r2_good': num(0, 1, 'R² good', 'R² at or above this = a full point'),
+  'running.r2_ok': num(0, 1, 'R² ok', 'R² at or above this = half a point'),
+  'running.flow_window_min': int(3, 120, 'Flow window (min)', 'Premium and OI change over this many minutes → BUYING / SHORT_COVERING / WRITING / LONG_UNWINDING'),
+  'running.vol_avg_bars': int(3, 100, 'Volume average (candles)', 'The last candle volume is compared with the average of this many candles before it'),
+  'running.vol_ratio_min': num(0, 50, 'Volume ratio for a point', 'Last candle volume ≥ this × the average = a full point'),
+  'running.max_spread_pct': num(0, 100, 'Maximum spread %', 'Liquidity is required: (ask − bid) / mid above this, or unknown, caps the score'),
+  'running.illiquid_cap': int(0, 10, 'Score cap when illiquid', 'Spread above the maximum or unknown → |runScore| at most this'),
+  'running.discontinuous_cap': int(0, 10, 'Score cap when not continuous', 'An untraded minute in the continuity window → |runScore| at most this'),
+  'running.h5_log_score': int(1, 10, 'H5: log at runScore ≥', 'A contract reaching this score is logged once a day with its later outcome (hypothesis H5)'),
+  'running.h5_target_x': num(1, 20, 'H5: target multiple', 'Outcome hit = a FINAL 1-min close at or above entry × this', true),
+  'running.h5_stop_pct': num(1, 99, 'H5: stop (% below entry)', 'Outcome miss = a FINAL 1-min close at or below entry × (1 − this %)'),
+  'running.h5_min_n': int(5, 10000, 'H5: judge at n ≥', 'H5 is judged against random contracts only from this many resolved events'),
 });
 
 /* Owner-approved resolutions of docs/205 §Conflicts (2026-10-09). Shown on the page and in the API. */

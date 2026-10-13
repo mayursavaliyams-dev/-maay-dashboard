@@ -15402,6 +15402,7 @@ try { require('./hypotheses.mount.js').mount(app); console.log('[hypotheses] mou
 /* >>> api-calls mount (T158 docs/248) — shared daily Dhan call counter, read-only route >>> */
 try { require('./api-calls.js').mount(app); console.log('[api-calls] mounted — /api/api-calls/today'); } catch (e) { console.error('[api-calls] mount failed:', e.message); }
 try { require('./contract-name.mount').mount(app); console.log('[contract-name] mounted — /api/contract-name, /api/contract-name/status'); } catch (e) { console.error('[contract-name] mount failed:', e.message); }
+try { require('./running-strikes.mount').mount(app); console.log('[running-strikes] mounted — /api/running-strikes (+ /h5 /slots /status), INFO_ONLY, H5 LOG-ONLY'); } catch (e) { console.error('[running-strikes] mount failed:', e.message); }
 /* <<< api-calls mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
