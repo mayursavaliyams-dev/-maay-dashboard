@@ -9,7 +9,7 @@
  * AmiBroker AFL PollSignalDetail() feed, SENSEX only by design, and the AFL extracts fields IN ORDER
  * (entry, sl, t2, t3, reason). Source-text test of server.js (the route lives inside the server; no boot).
  * §1 must survive the fix: the AFL field order (entry < sl < t2 < t3 < reason) and the SENSEX source.
- * §2 pins today's gap: ?inst is never read and the body names no instrument — the fix adds inst:'SENSEX'
+ * §2 pinned the gap (?inst never read, no instrument in the body); the T178 fix (15:3x) adds inst:'SENSEX'
  * at the END of the body and answers ?inst=<other> with 400 SENSEX_ONLY.
  */
 const assert = require('assert');
@@ -25,12 +25,19 @@ const body = src.slice(start, end);
 
 console.log('T178 §1 — must survive the fix (AmiBroker reads fields in order)');
 ok(/publicSignalFor\('SENSEX', session\)/.test(body), 'the signal comes from the SENSEX engine');
-const order = ['entry:', 'sl:', 't2', 't3', 'reason:'].map((k) => body.indexOf(k, body.indexOf('res.json(')));
+const order = ['entry:', 'sl:', 't2', 't3', 'reason:'].map((k) => body.indexOf(k, body.lastIndexOf('res.json(')));
 ok(order.every((i) => i > 0) && order.every((i, j) => j === 0 || i > order[j - 1]), 'body fields keep the AFL order entry, sl, t2, t3, reason');
 
-console.log('T178 §2 — today (the fix flips these)');
-ok(!/req\.query/.test(body), '?inst (or any query) is never read');
-ok(!/\binst\s*:/.test(body), 'the body names no instrument');
-ok(!/SENSEX_ONLY/.test(body), 'no SENSEX_ONLY refusal for another index');
+/* §2 pinned the gap on unchanged code (14:1x). FIXED 15:3x (T178): the body names SENSEX at the END
+   (the AFL reads entry..reason in order, so nothing before it moved) and ?inst=<other> is refused. */
+console.log('T178 §2 — FIXED: SENSEX only, said out loud');
+const last = body.lastIndexOf('res.json(');
+const tail = body.slice(last);
+ok(/req\.query\.inst/.test(body), '?inst is read');
+ok(/\binst:\s*'SENSEX'/.test(tail) && tail.indexOf("inst: 'SENSEX'") > tail.indexOf('primaryMultiple'), "the body says inst:'SENSEX', after every earlier field");
+ok(/status\(400\)/.test(body) && /SENSEX_ONLY/.test(body) && body.indexOf('SENSEX_ONLY') < last, '?inst=<other index> → 400 SENSEX_ONLY before any signal is built');
+ok(body.indexOf('SENSEX_ONLY') < body.indexOf("publicSignalFor('SENSEX'"), 'the refusal comes before the SENSEX signal is computed');
+const guard = /if \(inst && inst !== 'SENSEX'\)/.test(body);
+ok(guard, 'no ?inst (the AFL) and ?inst=SENSEX both answer as before');
 
 console.log(`\nT178 characterization: ${n} checks passed`);

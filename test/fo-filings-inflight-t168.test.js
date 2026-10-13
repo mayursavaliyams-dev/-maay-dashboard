@@ -16,8 +16,9 @@
  *   2. a FAILED fetch never sets `_lastAt` and has no backoff: once the min gap since the last
  *      SUCCESS has passed, every later call starts a new exchange fetch.
  *
- * §1 = behaviour that must survive the fix. §2 = the bug as it is today; the T168 fix (after 15:30)
- * flips each §2 assertion on purpose and says so in its message.
+ * §1 = behaviour that must survive the fix. §2 = the bug as it was; the T168 fix (15:3x) flipped each
+ * §2 assertion on purpose and says so in its message. §3 = the edges of the fix (no last good read,
+ * force, a success ending the back-off, the scan path keeping single-flight).
  */
 
 const assert = require('assert');
@@ -73,7 +74,11 @@ function exchange(plan) {
       'a failure with no earlier read is ok:false (never an empty day) and there is no last good read');
   }
 
-  console.log('§2 the bug as it is today (T168 flips these)');
+  /* §2 was the bug (11:0x, unchanged code): an in-flight call waited the whole deadline with a last
+     good read in hand, and 3 failures in a row were 3 new exchange fetches. FIXED 15:3x (T168):
+     fetch({ wait: false }) answers IN_FLIGHT at once when a last good read exists (the route shows it
+     as LAST_GOOD), and a failure starts a back-off (failGapMs) during which no new fetch starts. */
+  console.log('§2 FIXED (T168): no wait with a last good read; back off after a failure');
   {
     // last good read exists; the next exchange fetch hangs 400 ms; the route deadline here is 150 ms (3,000 ms live)
     const f = exchange(['ok', { hangMs: 400 }]);
@@ -82,24 +87,60 @@ function exchange(plan) {
     await sleep(30);                                              // past the min gap → the next call fetches
     const first = a.fetch();                                      // starts the slow fetch (in flight)
     const t0 = Date.now();
-    const got = await withDeadline(() => a.fetch(), 150, 'nse-announcements');
+    const got = await withDeadline(() => a.fetch({ wait: false }), 150, 'nse-announcements');
     const waited = Date.now() - t0;
-    ok(got.timedOut === true && waited >= 140, `BUG (T168): with a last good read in hand, a page call during an in-flight fetch waits the whole deadline (${waited} ms of 150) — fix: answer lastGood at once`);
-    ok(a.lastGood() !== null, 'the last good read was available the whole time (the route then shows it as LAST_GOOD, after the wait)');
-    await first;
+    ok(got.ok === true && got.timedOut !== true && waited < 100,
+      `FIXED (T168): with a last good read in hand, a page call during an in-flight fetch answers at once (${waited} ms, was the whole 150 ms deadline)`);
+    ok(got.value.ok === false && got.value.reason === 'IN_FLIGHT' && got.value.inFlight === true && got.value.rows.length === 0,
+      'the answer is IN_FLIGHT, ok:false with no rows (never an empty day) — the route then shows the last good read as LAST_GOOD with its age');
+    ok(a.status().inFlight === true && a.lastGood() !== null, 'status() says a fetch is in flight, and the last good read is there');
+    const done = await first;
+    ok(done.ok === true && f.apiCalls() === 2 && a.status().inFlight === false, 'the slow fetch itself still finishes and is kept (one exchange call, not two)');
   }
   {
     // success, then the exchange starts failing; min gap since the success has passed
     const f = exchange(['ok', 'fail', 'fail', 'fail']);
-    const a = new NseAnnouncements({ fetch: f, minGapMs: 20 });
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 20, failGapMs: 60000 });
     await a.fetch();
     await sleep(30);
     const r1 = await a.fetch();
     const r2 = await a.fetch();
     const r3 = await a.fetch();
-    ok(!r1.ok && !r2.ok && !r3.ok && f.apiCalls() === 4,
-      `BUG (T168): after a failure there is no backoff — 3 calls in a row = 3 new exchange fetches (${f.apiCalls() - 1}) — fix: back off after a failure`);
-    ok(a.status().stats.failed === 3 && a.status().lastOkAt !== null, 'a failure does not move lastOkAt (correct: it is the last SUCCESS) — which is why the min gap never applies');
+    ok(!r1.ok && r1.reason === 'UNREACHABLE' && !r2.ok && r2.reason === 'BACKOFF' && !r3.ok && r3.reason === 'BACKOFF' && f.apiCalls() === 2,
+      `FIXED (T168): after a failure the next calls inside the back-off start NO exchange fetch (${f.apiCalls() - 1} fetch after the success, was 3)`);
+    ok(r2.rows.length === 0 && r2.backoff === true && r2.retryInMs > 0 && /NOT an empty day/.test(r2.detail),
+      'a back-off answer is ok:false with no rows, says when the next try is, and is never an empty day');
+    ok(a.status().stats.failed === 1 && a.status().stats.backedOff === 2 && a.status().lastOkAt !== null && a.status().backoffUntil > Date.now(),
+      'one failure counted, two back-offs counted (not silent); lastOkAt stays the last SUCCESS; status() shows backoffUntil');
+  }
+
+  console.log('§3 the edges of the fix');
+  {
+    // no last good read: a page call still waits on the in-flight fetch (the route says SLOW_SOURCE, as before)
+    const f = exchange([{ hangMs: 400 }]);
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 0 });
+    const first = a.fetch();
+    const got = await withDeadline(() => a.fetch({ wait: false }), 150, 'nse-announcements');
+    ok(got.timedOut === true, 'with NO last good read, wait:false still waits (there is nothing better to show) → the route answers SLOW_SOURCE');
+    await first;
+  }
+  {
+    // force bypasses the back-off (someone asked explicitly); a success ends the back-off
+    const f = exchange(['fail', 'ok', 'ok']);
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 0, failGapMs: 60000 });
+    const r1 = await a.fetch();
+    const r2 = await a.fetch({ force: true });
+    ok(!r1.ok && r2.ok && f.apiCalls() === 2, 'force bypasses the back-off');
+    const r3 = await a.fetch();
+    ok(r3.ok && r3.reason !== 'BACKOFF' && f.apiCalls() === 3 && a.status().backoffUntil === null, 'and a success ends it: the next call (min gap 0) fetches again');
+  }
+  {
+    // the lanes' scan path keeps single-flight: the default wait:true still hands over the same promise
+    const f = exchange(['ok', { hangMs: 80 }]);
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 0 });
+    await a.fetch();
+    const [x, y] = await Promise.all([a.fetch(), a.fetch()]);
+    ok(x.ok && y.ok && x.reason !== 'IN_FLIGHT' && y.reason !== 'IN_FLIGHT' && f.apiCalls() === 2, 'the default (scan path) still waits for the fresh read — wait:false is the page route only');
   }
 
   console.log(`\nfo-filings-inflight-t168: ${pass} passed`);

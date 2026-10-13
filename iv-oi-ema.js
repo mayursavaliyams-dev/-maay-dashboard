@@ -824,7 +824,9 @@ class IvOiEma {
     const ivc = ivContext(hist, X.day, ivNow, cfg.iv.pctile_min_days);
     const ivDOpen = isNum(ivNow) && isNum(ivOpen) ? ivNow - ivOpen : null;
     const ivVs7 = isNum(ivNow) && isNum(ivc.avg7) ? ivNow - ivc.avg7 : null;
-    if (!isNum(ivc.pct)) flags.push('IV history short');
+    /* T175: pct null with enough days and no IV now = no live IV (no chain captured), not a short history */
+    const ivNoLive = !isNum(ivc.pct) && !isNum(ivNow) && isNum(ivc.pctDays) && isNum(ivc.pctMinDays) && ivc.pctDays >= ivc.pctMinDays;
+    if (!isNum(ivc.pct)) flags.push(ivNoLive ? 'no live IV now' : 'IV history short');
     const ivRising = isNum(ivDOpen) && isNum(ivc.avg7) ? (ivDOpen >= cfg.iv.rising_points_vs_open && ivNow > ivc.avg7) : null;
     let ivLevel = null;
     if (isNum(ivc.pct)) ivLevel = ivc.pct > cfg.iv.pctile_too_high ? -1 : (ivc.pct >= cfg.iv.pctile_good_low && ivc.pct <= cfg.iv.pctile_good_high && isNum(ivDOpen) && ivDOpen > 0 ? 1 : 0);
@@ -974,7 +976,7 @@ class IvOiEma {
       { key: 'emaCross', label: 'EMA 9/21 cross in the side direction', value: emaCross, why: emaWhy },
       { key: 'wallSqueeze', label: 'Spot near a big OI wall AND the wall unwinding', value: wallNear.v, why: wallNear.why },
       { key: 'volBurst', label: `Strike volume > ${cfg.multiplier.strike_vol_burst_x}× avg, premium ≤ VWAP + ${SPEC_RULES.potential_vwap_slack_pct}%`, value: burst, why: burst === null ? optFlowWhy : null },
-      { key: 'ivFromLow', label: `IV rising from IV %ile < ${SPEC_RULES.potential_iv_pctile_below}`, value: isNum(ivc.pct) && isNum(ivDOpen) ? (ivDOpen > 0 && ivc.pct < SPEC_RULES.potential_iv_pctile_below) : null, why: isNum(ivc.pct) ? null : 'IV history short' },
+      { key: 'ivFromLow', label: `IV rising from IV %ile < ${SPEC_RULES.potential_iv_pctile_below}`, value: isNum(ivc.pct) && isNum(ivDOpen) ? (ivDOpen > 0 && ivc.pct < SPEC_RULES.potential_iv_pctile_below) : null, why: isNum(ivc.pct) ? null : (ivNoLive ? 'no live IV now' : 'IV history short') },
       { key: 'futBuild', label: 'Futures OI buildup agrees', value: null, why: 'no futures feed in the bot (THE-ONE-DOCUMENT F3)' },
       { key: 'gamma', label: `Days to expiry ≤ ${cfg.multiplier.expiry_gamma_days} and near the money`, value: isNum(sessionsLeft) ? sessionsLeft <= cfg.multiplier.expiry_gamma_days : null, why: 'near-ATM strike = high gamma (definition, docs/212)' },
       { key: 'indexSame', label: 'Index / sector moving the same way', value: market === null && sector === null ? null : (market === 1 || sector === true) },
@@ -998,7 +1000,7 @@ class IvOiEma {
         crossBarT: crossCard ? crossCard.barT : (crossToday ? tf5.lastCrossEnd - mainTf * 60e3 : null), crossPrice, barsSince: crossToday ? num(tf5.barsSince) : null, sinceCrossPct: crossToday ? sinceCross : null,
         eventId: (tf5.pairs && tf5.pairs['9x21'] && tf5.pairs['9x21'].eventId) || (crossCard ? crossCard.id : null), cardState: crossCard ? crossCard.state : null, side15: tf15.side || null, emaFast: num(tf5.emaFast), emaSlow: num(tf5.emaSlow) },
       iv: { now: ivNow, ce: ivNowO ? ivNowO.ce : null, pe: ivNowO ? ivNowO.pe : null, at: ivNowO ? ivNowO.at : null, src: ivNowO ? ivNowO.src : null, dOpen: ivDOpen, d30: isNum(ivNow) && iv30 ? ivNow - iv30.iv : null, vs7: ivVs7, avg7: ivc.avg7,
-        pct: ivc.pct, pctDays: ivc.pctDays, pctMinDays: ivc.pctMinDays, rising: ivRising, level: ivLevel, history: isNum(ivc.pct) ? null : `IV history short (${ivc.pctDays}/${ivc.pctMinDays} days)` },
+        pct: ivc.pct, pctDays: ivc.pctDays, pctMinDays: ivc.pctMinDays, rising: ivRising, level: ivLevel, history: isNum(ivc.pct) ? null : ivNoLive ? `no live IV now (no chain captured; history ${ivc.pctDays}/${ivc.pctMinDays} days is enough)` : `IV history short (${ivc.pctDays}/${ivc.pctMinDays} days)` },
       oi: { buildup: oiBuild ? `${oiBuild} (ATM±${SPEC_RULES.oi_atm_strikes} options; no futures feed)` : null, d15Pct: oiD15, improving: oiImproving, window: ow && !ow.why ? `${ow.minutes} min, ${ow.src}` : (ow ? ow.why : 'chain missing'), pcr },
       volX: relVol, vwap: { value: vwap, close: close5, side: isNum(vwap) && isNum(close5) ? (close5 > vwap ? 'above' : close5 < vwap ? 'below' : 'at') : null, ok: vwapOk },
       nifty: { side: nS === 1 ? 'UP' : nS === -1 ? 'DOWN' : null, effect: market }, sector: { index: sec.index, why: sec.why, side: secS === 1 ? 'UP' : secS === -1 ? 'DOWN' : null, agrees: sector },

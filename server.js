@@ -3170,6 +3170,13 @@ app.get("/api/vwap", (req, res) => {
 // Fields are extracted in order: entry, sl, t2, t3, reason.
 // Friday 5× preset: t3 = 5× entry (primary target), t2 = 2× entry (partial book).
 app.get("/api/signal", (req, res) => {
+  /* T178 (2026-10-13): SENSEX ONLY by design (the AFL above). ?inst=<another index> used to get the SENSEX
+     signal silently; now it is refused, and the body names its instrument at the END (nothing the AFL reads moved). */
+  const inst = req.query.inst ? String(req.query.inst).trim().toUpperCase() : null;
+  if (inst && inst !== 'SENSEX') {
+    return res.status(400).json({ ok: false, error: 'SENSEX_ONLY', inst, use: '/api/signal/nifty',
+      detail: '/api/signal is the AmiBroker SENSEX poll; it never answers for another index' });
+  }
   const session = getMarketSession();
   const sig = publicSignalFor('SENSEX', session);
   let entry = 0, sl = 0;
@@ -3192,7 +3199,8 @@ app.get("/api/signal", (req, res) => {
     reason:     sig.signal === 'WAIT' ? 'NO_SIGNAL' : `${sig.signal}_BREAKOUT`,
     marketOpen: session.inMarketHours,
     marketStatus: session.status,
-    primaryMultiple: 5
+    primaryMultiple: 5,
+    inst: 'SENSEX'
   });
 });
 
@@ -8111,6 +8119,8 @@ const _chainArrivalRec = { ...require('./chain-arrival-recorder'), last: {} };  
 const _feedObservedAt = new Map();   // inst → chainAt (epoch ms) of the last chain observed
 const _feedKeys = new Map();         // inst → { keys, at } — expected strike-sides per index
 const FEED_EXPECT_KEEP_MS = 10 * 60 * 1000;
+const _idxOut = new (require('./index-outages').IndexOutages)();   // T139: per-index outages today (docs/254)
+const _idxOutSince = Date.now();                                   // counting starts at this process start
 function _feedAlreadyObserved(inst, chainAt) {
   const k = String(inst || '').toUpperCase();
   return Number.isFinite(chainAt) && (_feedObservedAt.get(k) || 0) >= chainAt;
@@ -8119,6 +8129,7 @@ function _onIndexChainArrival(inst, chain, info = {}) {
   const k = String(inst || '').toUpperCase();
   const at = Number.isFinite(info.at) ? info.at : Date.now();
   feedHealth.noteChainArrival(k, at, info);
+  _idxOut.note(k, at);                 // T139
   /* T79 (docs/198 §59): every arrived broker chain feeds the 1-min premium recorder + session H/L — SENSEX was
      recorded only on warehouse-capture's 300 s poll (104 of 375 minutes on 2026-10-12) although its chain arrived
      every few seconds. _updateOptHL keeps its own market-hours / zero-volume / off-tick refusals. */
@@ -8218,6 +8229,7 @@ app.get('/api/feed/index-chains', (_req, res) => {
   try { const W = require('./ema-scanner/ws-bars').peek(); wsOptions = W && typeof W.segmentCoverage === 'function' ? W.segmentCoverage() : null; }
   catch (e) { wsOptions = { error: e.message }; }
   res.json({ ok: true, at: now, observed: feedHealth.chains(), connector, lane, candleCoverage, wsOptions,
+    outagesToday: { ..._idxOut.view(now), since: new Date(_idxOutSince).toISOString(), sinceNote: 'counting starts when this process started; earlier today is not measured (not 0)' },
     note: 'ageSec = seconds since that index chain ARRIVED from the broker; waitMs = time the read queued in the shared 1-per-3.1 s chain lane; candleCoverage = minutes since 09:15 with a sampled opt-candles bar; wsOptions = WebSocket option contracts per segment with trades today (ws-trades bars)' });
 });
 
@@ -10383,7 +10395,8 @@ app.get('/api/fo-monitor/filings', async (req, res) => {
      stale true) and the reason for not having a fresh one — never as if it were fresh, and
      never as an empty day. With no earlier read, the answer is ok:false with no rows, as before. */
   const budgetMs = Math.min(Number(req.query.waitMs) || 3000, 20000);
-  const got = await _withDeadline(() => _nseAnn.fetch({ force: req.query.force === '1' }), budgetMs, 'nse-announcements');
+  /* T168: wait:false — while an exchange fetch is in flight and a last good read exists, answer at once (LAST_GOOD below) */
+  const got = await _withDeadline(() => _nseAnn.fetch({ force: req.query.force === '1', wait: false }), budgetMs, 'nse-announcements');
   let r = got.ok ? got.value : !got.timedOut ? {
     ok: false, rows: [], at: null, reason: 'FETCH_THREW', cached: false,
     detail: `the fetch threw (${(got.error && got.error.message) || got.error}). This is NOT an empty day.`,

@@ -47,6 +47,9 @@ const TIMEOUT_MS = Number(process.env.NSE_ANN_TIMEOUT_MS || 25000);
 /* The exchange is a public service and this runs on a timer. One call a minute
    is already generous for a feed that updates in minutes. */
 const MIN_GAP_MS = Number(process.env.NSE_ANN_MIN_GAP_MS || 60000);
+/* T168 (2026-10-13): after a FAILED fetch, no new fetch for this long. Measured that day: 13 of 27 fetches
+   failed, and a failure never moved _lastAt, so every later call started another hanging fetch. */
+const FAIL_GAP_MS = Number(process.env.NSE_ANN_FAIL_GAP_MS || 60000);
 
 const num = (v) => {
   if (v === null || v === undefined || v === '') return null;
@@ -76,11 +79,13 @@ class NseAnnouncements {
     this.api = opts.api || API;
     this.fetchImpl = opts.fetch || globalThis.fetch;
     this.minGapMs = num(opts.minGapMs) ?? MIN_GAP_MS;
+    this.failGapMs = num(opts.failGapMs) ?? FAIL_GAP_MS;
     this._cookie = '';
     this._last = null;          // last successful result
     this._lastAt = 0;
+    this._lastFailAt = 0;       // T168: last FAILED fetch (the back-off runs from here)
     this._lastError = null;
-    this._stats = { calls: 0, ok: 0, failed: 0, coalesced: 0, rows: 0 };
+    this._stats = { calls: 0, ok: 0, failed: 0, coalesced: 0, rows: 0, backedOff: 0 };
     this._inflight = null;
   }
 
@@ -94,6 +99,8 @@ class NseAnnouncements {
       ageMs: this._lastAt ? Date.now() - this._lastAt : null,
       rowsLastTime: this._last ? this._last.rows.length : null,
       lastError: this._lastError,
+      inFlight: !!this._inflight,
+      backoffUntil: this._backoffUntil(),
       stats: { ...this._stats },
       note: this._stats.ok === 0 && this._stats.calls === 0
         ? 'never called in this process — present is not working'
@@ -121,25 +128,51 @@ class NseAnnouncements {
    * Fetch the current filings.
    * @returns {{ok:boolean, rows:Array, at:number|null, reason:string|null, detail:string|null, cached:boolean}}
    */
-  async fetch({ force = false } = {}) {
+  async fetch({ force = false, wait = true } = {}) {
     /* Single-flight. Two lanes asking at once must not become two calls on a
        public exchange endpoint. */
-    if (this._inflight) { this._stats.coalesced++; return this._inflight; }
+    if (this._inflight) {
+      this._stats.coalesced++;
+      /* T168: a PAGE (wait:false) must not wait on the exchange while a last good read exists —
+         it is told IN_FLIGHT at once and shows that read with its age. With nothing better to
+         show it still waits (the route's own deadline then says SLOW_SOURCE). */
+      if (!wait && this._last) {
+        return { ok: false, rows: [], at: null, reason: 'IN_FLIGHT', inFlight: true, cached: false,
+          detail: 'an exchange fetch is in flight. This is NOT an empty day.' };
+      }
+      return this._inflight;
+    }
 
-    const since = Date.now() - this._lastAt;
+    const now = Date.now();
+    const since = now - this._lastAt;
     if (!force && this._last && since < this.minGapMs) {
       this._stats.coalesced++;
       return { ...this._last, cached: true, ageMs: since };
+    }
+
+    /* T168: back off after a failure — `force` (someone explicitly asked) bypasses it. */
+    const until = force ? null : this._backoffUntil(now);
+    if (until) {
+      this._stats.backedOff++;
+      return { ok: false, rows: [], at: null, reason: 'BACKOFF', backoff: true, retryInMs: until - now, cached: false,
+        detail: `the last exchange fetch failed ${Math.round((now - this._lastFailAt) / 1000)}s ago (${this._lastError}); `
+          + `no new fetch for ${Math.ceil((until - now) / 1000)}s. This is NOT an empty day.` };
     }
 
     this._inflight = this._fetchNow().finally(() => { this._inflight = null; });
     return this._inflight;
   }
 
+  /** T168: epoch ms until which no new fetch starts (the last fetch failed, after the last success), or null */
+  _backoffUntil(now = Date.now()) {
+    return this._lastFailAt > this._lastAt && now - this._lastFailAt < this.failGapMs ? this._lastFailAt + this.failGapMs : null;
+  }
+
   async _fetchNow() {
     this._stats.calls++;
     const fail = (reason, detail) => {
       this._stats.failed++;
+      this._lastFailAt = Date.now();
       this._lastError = `${reason}: ${detail}`;
       /* DROP THE SESSION COOKIE ON EVERY FAILURE, not only on 401/403.
        *

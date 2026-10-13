@@ -332,6 +332,7 @@ t('§4 /api/opt-at-low batches its ledger and drops the kept copy on a throw', (
 t('§4 /api/fo-monitor/filings: 3 s default wait, the last good read shown AGED, never as fresh', () => {
   const H = routeSrc('/api/fo-monitor/filings');
   assert.ok(/Number\(req\.query\.waitMs\) \|\| 3000/.test(H));
+  assert.ok(/_nseAnn\.fetch\(\{ force: req\.query\.force === '1', wait: false \}\)/.test(H), 'T168: the page never waits on an in-flight fetch when a last good read exists');
   assert.ok(/_nseAnn\.lastGood\(\)/.test(H));
   assert.ok(/servedFrom = 'LAST_GOOD'/.test(H));
   assert.ok(/stale: servedFrom === 'LAST_GOOD' \|\| servedFrom === 'NONE'/.test(H));

@@ -9,8 +9,9 @@
  * iv.history 'IV history short (93/20 days)' — 93 >= 20, so the history is NOT short; the real cause is
  * iv.now null (no chain captured, T137). iv-oi-ema.js says "IV history short" whenever pct is null
  * (lines 827 flag, 977 ivFromLow why, 1001 iv.history).
- * §1 must survive the fix (a really short history still says short). §2 pins today's misleading text
- * (the fix flips it to a "no live IV" reason). Fixture day in a temp dir, host routes stubbed, no network.
+ * §1 must survive the fix (a really short history still says short). §2 pinned the misleading text on
+ * unchanged code; the T175 fix (15:3x) flipped it to a "no live IV" reason. Fixture day in a temp dir,
+ * host routes stubbed, no network.
  */
 const assert = require('assert'); const fs = require('fs'); const os = require('os'); const path = require('path');
 const M = require('../iv-oi-ema.js');
@@ -66,10 +67,16 @@ const fetchStub = async (u) => {
   ok(S && S.iv.now === 22 && S.iv.pct === null && S.iv.pctDays === 4, 'SHORT: IV now 22, 4 of ' + MIN + ' days → pct null');
   ok(/IV history short \(4\/\d+ days\)/.test(S.iv.history) && S.flags.includes('IV history short'), 'SHORT: history + flag say "IV history short (4/…)"');
 
-  console.log('T175 §2 — current behaviour pinned (the fix flips these)');
+  /* §2 pinned the misleading text on unchanged code (13:05: "IV history short (25/20 days)").
+     FIXED 15:3x (T175): when the days are enough and there is no IV now, every reason says so. */
+  console.log('T175 §2 — FIXED: no live IV is said as no live IV');
   ok(L && L.iv.now === null && L.iv.pct === null && L.iv.pctDays === MIN + 5 && L.iv.pctMinDays === MIN, `LONG: no IV now, ${MIN + 5} ≥ ${MIN} days → pct null`);
-  ok(L.iv.history === `IV history short (${MIN + 5}/${MIN} days)`, 'LONG: §2 PIN — history text says "short" although the days are enough');
-  ok(L.flags.includes('IV history short'), 'LONG: §2 PIN — flags carry "IV history short" although the real cause is no live IV');
+  ok(L.iv.history === `no live IV now (no chain captured; history ${MIN + 5}/${MIN} days is enough)`, 'LONG: FIXED (T175) — history text names the real cause, not "short"');
+  ok(L.flags.includes('no live IV now') && !L.flags.includes('IV history short'), 'LONG: FIXED (T175) — flag is "no live IV now", not "IV history short"');
+  const lw = ((L.potentialScore && L.potentialScore.parts) || []).find((c) => c.key === 'ivFromLow');
+  ok(lw && lw.why === 'no live IV now', 'LONG: FIXED (T175) — the ivFromLow check gives the same reason');
+  const sw = ((S.potentialScore && S.potentialScore.parts) || []).find((c) => c.key === 'ivFromLow');
+  ok(sw && sw.why === 'IV history short', 'SHORT: the ivFromLow check still says "IV history short" when the history IS short');
 
   fs.rmSync(TMP, { recursive: true, force: true });
   console.log(`\nT175 iv %ile reason: ${n} checks passed`);
