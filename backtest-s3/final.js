@@ -21,14 +21,21 @@ const OUT = (t) => `data-s3/out/${t}`;
 const T = `final-${DATE}`, SA = `squeeze-A-${DATE}-final`, SB = `squeeze-B-${DATE}-final`;
 const NODE = [process.execPath, '--max-old-space-size=8000'];
 
+/* last three = sensitivity (2026-10-13 data audit): the same runs with the weekend mock/test sessions dropped
+   (S3_DROP_MOCK=1, calendar-s3.js); they run after every primary step, so a deadline cut loses only them */
+const DROP = { S3_DROP_MOCK: '1' };
 const STEPS = [
   { id: 'eta', cmd: ['backtest-s3/eta.js'] },
+  { id: 'audit', cmd: ['backtest-s3/audit-data.js'] },
   { id: 'run', cmd: ['backtest-s3/run.js', '--sims', '1000', '--tag', T] },
   { id: 'options', cmd: ['backtest-s3/options.js', '--trades', `${OUT(T)}/trades.csv`, '--sims', '1000', '--tag', `${T}-opt`] },
   { id: 'report', cmd: ['backtest-s3/report.js', '--run', OUT(T), '--opt', OUT(`${T}-opt`), '--date', DATE] },
   { id: 'squeezeA', cmd: ['backtest-s3/squeeze.js', '--study', 'A', '--sims', '1000', '--tag', SA] },
   { id: 'squeezeB', cmd: ['backtest-s3/squeeze.js', '--study', 'B', '--sims', '1000', '--tag', SB] },
   { id: 'squeezeReport', cmd: ['backtest-s3/squeeze-report.js', '--A', OUT(SA), '--B', OUT(SB), '--date', DATE] },
+  { id: 'nomockRun', cmd: ['backtest-s3/run.js', '--sims', '1000', '--tag', `${T}-nomock`], env: DROP },
+  { id: 'nomockSqueezeA', cmd: ['backtest-s3/squeeze.js', '--study', 'A', '--sims', '1000', '--no-options', '--tag', `${SA}-nomock`], env: DROP },
+  { id: 'nomockSqueezeB', cmd: ['backtest-s3/squeeze.js', '--study', 'B', '--sims', '1000', '--no-options', '--tag', `${SB}-nomock`], env: DROP },
 ];
 
 /** minutes since IST midnight → is it still before 'HH:MM'? (pure, tested) */
@@ -53,12 +60,12 @@ function main() {
   const pid = chainAlive();
   if (pid && !args.includes('--force') && !args.includes('--dry')) { console.log(`chain pid ${pid} is still fetching (data-s3/chain.lock) — final run waits; nothing started`); return; }
   for (const s of todo) {
-    const line = `node ${s.cmd.join(' ')}`;
+    const line = `${s.env ? Object.entries(s.env).map(([k, v]) => `${k}=${v} `).join('') : ''}node ${s.cmd.join(' ')}`;
     if (args.includes('--dry')) { console.log(`[${s.id}] ${line}`); continue; }
     if (!beforeDeadline(Date.now(), opt('--deadline', null))) { console.log(`deadline ${opt('--deadline')} reached — resume with: node backtest-s3/final.js --date ${DATE} --from ${s.id}`); return; }
     console.log(`\n[${s.id}] ${line}`);
     const t0 = Date.now();
-    const r = spawnSync(NODE[0], [...NODE.slice(1), ...s.cmd], { cwd: ROOT, stdio: 'inherit' });
+    const r = spawnSync(NODE[0], [...NODE.slice(1), ...s.cmd], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, ...(s.env || {}) } });
     console.log(`[${s.id}] exit ${r.status} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
     if (r.status !== 0) { console.log(`stopped — fix, then: node backtest-s3/final.js --date ${DATE} --from ${s.id}`); process.exit(1); }
   }

@@ -1,0 +1,4028 @@
+{
+ "at": "2026-10-13 18:31",
+ "und": [
+  {
+   "sym": "ADANIGREEN",
+   "files": 13,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 3000,
+   "conflict": 0,
+   "bars": 97560,
+   "days": 261,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "ADANIPORTS",
+   "files": 16,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 2625,
+   "conflict": 0,
+   "bars": 93572,
+   "days": 251,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 2,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [],
+   "first": "2017-04-03",
+   "last": "2018-04-09"
+  },
+  {
+   "sym": "ANGELONE",
+   "files": 13,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 3000,
+   "conflict": 0,
+   "bars": 97560,
+   "days": 261,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "AUROPHARMA",
+   "files": 62,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 14681,
+   "conflict": 0,
+   "bars": 438147,
+   "days": 1173,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 73,
+   "postClose": 2582,
+   "shortDays": 11,
+   "intraJumps": 1,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 182,
+     "from": "11:18",
+     "to": "15:29",
+     "mock": true
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2021-12-31"
+  },
+  {
+   "sym": "AXISBANK",
+   "files": 125,
+   "empty": 4,
+   "unreadable": 0,
+   "dup": 120124,
+   "conflict": 0,
+   "bars": 883354,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 175,
+   "postClose": 5773,
+   "shortDays": 18,
+   "intraJumps": 34,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 220,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 183,
+     "from": "11:07",
+     "to": "14:09",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "BAJAJ-AUTO",
+   "files": 23,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 5595,
+   "conflict": 0,
+   "bars": 168090,
+   "days": 451,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "BANKBARODA",
+   "files": 100,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 24813,
+   "conflict": 0,
+   "bars": 724900,
+   "days": 1934,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 121,
+   "postClose": 3481,
+   "shortDays": 13,
+   "intraJumps": 12,
+   "gaps": [
+    {
+     "date": "2021-12-15",
+     "prevDate": "2021-01-01",
+     "calDays": 348,
+     "hole": true,
+     "prevClose": 64.45,
+     "open": 91.9,
+     "ratio": 1.4259,
+     "std": null
+    }
+   ],
+   "holes": [
+    {
+     "from": "2021-01-01",
+     "to": "2021-12-15",
+     "calDays": 348
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 40,
+     "from": "12:11",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 248,
+     "from": "11:22",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 158,
+     "from": "11:21",
+     "to": "13:58",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "BANKNIFTY",
+   "files": 44,
+   "empty": 18,
+   "unreadable": 0,
+   "dup": 7782,
+   "conflict": 0,
+   "bars": 439215,
+   "days": 1022,
+   "nonPositive": 0,
+   "badOHLC": 4,
+   "preOpen": 26672,
+   "postClose": 36686,
+   "shortDays": 15,
+   "intraJumps": 3,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2021-08-07",
+     "bars": 388,
+     "from": "10:00",
+     "to": "16:46",
+     "mock": true
+    },
+    {
+     "date": "2021-08-21",
+     "bars": 56,
+     "from": "10:21",
+     "to": "11:16",
+     "mock": true
+    },
+    {
+     "date": "2021-09-25",
+     "bars": 253,
+     "from": "02:14",
+     "to": "18:00",
+     "mock": true
+    },
+    {
+     "date": "2021-11-13",
+     "bars": 455,
+     "from": "07:59",
+     "to": "15:35",
+     "mock": true
+    },
+    {
+     "date": "2022-01-08",
+     "bars": 180,
+     "from": "00:00",
+     "to": "10:22",
+     "mock": true
+    },
+    {
+     "date": "2022-01-22",
+     "bars": 84,
+     "from": "08:20",
+     "to": "09:43",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 247,
+     "from": "11:24",
+     "to": "15:32",
+     "mock": true
+    },
+    {
+     "date": "2022-04-23",
+     "bars": 60,
+     "from": "00:00",
+     "to": "00:59",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 229,
+     "from": "10:54",
+     "to": "14:42",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 61,
+     "from": "18:15",
+     "to": "19:15",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2021-08-04",
+   "last": "2025-09-01"
+  },
+  {
+   "sym": "BEL",
+   "files": 23,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 5595,
+   "conflict": 0,
+   "bars": 168090,
+   "days": 451,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "BPCL",
+   "files": 87,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 21179,
+   "conflict": 0,
+   "bars": 632035,
+   "days": 1685,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 180,
+   "postClose": 5706,
+   "shortDays": 16,
+   "intraJumps": 20,
+   "gaps": [
+    {
+     "date": "2024-12-16",
+     "prevDate": "2022-12-30",
+     "calDays": 717,
+     "hole": true,
+     "prevClose": 165.45,
+     "open": 300.95,
+     "ratio": 1.819,
+     "std": null
+    }
+   ],
+   "holes": [
+    {
+     "from": "2022-12-30",
+     "to": "2024-12-16",
+     "calDays": 717
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 166,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 247,
+     "from": "11:23",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 172,
+     "from": "11:07",
+     "to": "13:58",
+     "mock": true
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "CDSL",
+   "files": 23,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 5595,
+   "conflict": 0,
+   "bars": 168090,
+   "days": 451,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "COALINDIA",
+   "files": 51,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 11253,
+   "conflict": 0,
+   "bars": 351662,
+   "days": 943,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 8,
+   "postClose": 179,
+   "shortDays": 7,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [
+    {
+     "from": "2018-01-01",
+     "to": "2022-12-15",
+     "calDays": 1809
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "COFORGE",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "DIXON",
+   "files": 23,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 5595,
+   "conflict": 0,
+   "bars": 168090,
+   "days": 451,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "DLF",
+   "files": 75,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 18044,
+   "conflict": 0,
+   "bars": 538783,
+   "days": 1436,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 145,
+   "postClose": 3053,
+   "shortDays": 9,
+   "intraJumps": 12,
+   "gaps": [
+    {
+     "date": "2021-12-15",
+     "prevDate": "2021-01-01",
+     "calDays": 348,
+     "hole": true,
+     "prevClose": 236.75,
+     "open": 416.5,
+     "ratio": 1.7592,
+     "std": null
+    }
+   ],
+   "holes": [
+    {
+     "from": "2021-01-01",
+     "to": "2021-12-15",
+     "calDays": 348
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 40,
+     "from": "12:08",
+     "to": "12:47",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 120,
+     "from": "11:30",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 105,
+     "from": "11:07",
+     "to": "12:51",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2024-01-01"
+  },
+  {
+   "sym": "ETERNAL",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "FINNIFTY",
+   "files": 36,
+   "empty": 18,
+   "unreadable": 0,
+   "dup": 4393,
+   "conflict": 0,
+   "bars": 439685,
+   "days": 1022,
+   "nonPositive": 0,
+   "badOHLC": 8,
+   "preOpen": 26422,
+   "postClose": 36821,
+   "shortDays": 14,
+   "intraJumps": 4,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2021-08-07",
+     "bars": 388,
+     "from": "10:00",
+     "to": "16:46",
+     "mock": true
+    },
+    {
+     "date": "2021-08-21",
+     "bars": 56,
+     "from": "10:21",
+     "to": "11:16",
+     "mock": true
+    },
+    {
+     "date": "2021-09-25",
+     "bars": 253,
+     "from": "02:14",
+     "to": "18:00",
+     "mock": true
+    },
+    {
+     "date": "2021-11-13",
+     "bars": 455,
+     "from": "07:59",
+     "to": "15:35",
+     "mock": true
+    },
+    {
+     "date": "2022-01-08",
+     "bars": 180,
+     "from": "00:00",
+     "to": "10:22",
+     "mock": true
+    },
+    {
+     "date": "2022-01-22",
+     "bars": 84,
+     "from": "08:20",
+     "to": "09:43",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 247,
+     "from": "11:24",
+     "to": "15:32",
+     "mock": true
+    },
+    {
+     "date": "2022-04-23",
+     "bars": 60,
+     "from": "00:00",
+     "to": "00:59",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 229,
+     "from": "10:54",
+     "to": "14:42",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 61,
+     "from": "18:15",
+     "to": "19:15",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2021-08-04",
+   "last": "2025-09-01"
+  },
+  {
+   "sym": "HCLTECH",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30136,
+   "conflict": 0,
+   "bars": 882235,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 210,
+   "postClose": 5656,
+   "shortDays": 22,
+   "intraJumps": 7,
+   "gaps": [
+    {
+     "date": "2019-12-05",
+     "prevDate": "2019-12-04",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 1125,
+     "open": 563.8,
+     "ratio": 0.5012,
+     "std": 0.5
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 169,
+     "from": "11:19",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 164,
+     "from": "11:15",
+     "to": "13:58",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "HDFCBANK",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30138,
+   "conflict": 0,
+   "bars": 883098,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 185,
+   "postClose": 5920,
+   "shortDays": 20,
+   "intraJumps": 27,
+   "gaps": [
+    {
+     "date": "2019-09-19",
+     "prevDate": "2019-09-18",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 1094,
+     "open": 549.95,
+     "ratio": 0.5027,
+     "std": 0.5
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 164,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 172,
+     "from": "11:07",
+     "to": "13:58",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "HEROMOTOCO",
+   "files": 60,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 13449,
+   "conflict": 0,
+   "bars": 426193,
+   "days": 1145,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 74,
+   "postClose": 2455,
+   "shortDays": 18,
+   "intraJumps": 4,
+   "gaps": [
+    {
+     "date": "2019-12-16",
+     "prevDate": "2019-01-01",
+     "calDays": 349,
+     "hole": true,
+     "prevClose": 3124,
+     "open": 2340.25,
+     "ratio": 0.7491,
+     "std": null
+    },
+    {
+     "date": "2025-12-15",
+     "prevDate": "2021-12-31",
+     "calDays": 1445,
+     "hole": true,
+     "prevClose": 2465,
+     "open": 5939.5,
+     "ratio": 2.4095,
+     "std": null
+    }
+   ],
+   "holes": [
+    {
+     "from": "2019-01-01",
+     "to": "2019-12-16",
+     "calDays": 349
+    },
+    {
+     "from": "2021-12-31",
+     "to": "2025-12-15",
+     "calDays": 1445
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 164,
+     "from": "11:24",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "HINDALCO",
+   "files": 109,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 26621,
+   "conflict": 0,
+   "bars": 793182,
+   "days": 2121,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 206,
+   "postClose": 5710,
+   "shortDays": 21,
+   "intraJumps": 16,
+   "gaps": [],
+   "holes": [
+    {
+     "from": "2020-01-01",
+     "to": "2020-12-15",
+     "calDays": 349
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2021-08-07",
+     "bars": 181,
+     "from": "11:07",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 39,
+     "from": "12:12",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 158,
+     "from": "11:15",
+     "to": "13:52",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "HINDPETRO",
+   "files": 50,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 12000,
+   "conflict": 0,
+   "bars": 344678,
+   "days": 925,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 7,
+   "intraJumps": 1,
+   "gaps": [
+    {
+     "date": "2017-07-11",
+     "prevDate": "2017-07-10",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 341.6,
+     "open": 226.7,
+     "ratio": 0.6636,
+     "std": 0.667
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2021-01-01"
+  },
+  {
+   "sym": "HINDUNILVR",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30141,
+   "conflict": 0,
+   "bars": 882273,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 1,
+   "preOpen": 203,
+   "postClose": 5643,
+   "shortDays": 21,
+   "intraJumps": 13,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 169,
+     "from": "11:16",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 38,
+     "from": "12:13",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 245,
+     "from": "11:25",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 147,
+     "from": "11:15",
+     "to": "13:41",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "ICICIBANK",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30133,
+   "conflict": 0,
+   "bars": 882712,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 180,
+   "postClose": 5886,
+   "shortDays": 21,
+   "intraJumps": 23,
+   "gaps": [
+    {
+     "date": "2022-04-11",
+     "prevDate": "2022-04-09",
+     "calDays": 2,
+     "hole": false,
+     "prevClose": 649.95,
+     "open": 752.3,
+     "ratio": 1.1575,
+     "std": null
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 157,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 185,
+     "from": "11:07",
+     "to": "14:11",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "INDUSINDBK",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30144,
+   "conflict": 0,
+   "bars": 881988,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 194,
+   "postClose": 5605,
+   "shortDays": 21,
+   "intraJumps": 17,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 163,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 147,
+     "from": "11:22",
+     "to": "13:48",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "INDUSTOWER",
+   "files": 13,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 3000,
+   "conflict": 0,
+   "bars": 97560,
+   "days": 261,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "INFY",
+   "files": 345,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 427166,
+   "conflict": 0,
+   "bars": 882710,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 184,
+   "postClose": 5898,
+   "shortDays": 21,
+   "intraJumps": 18,
+   "gaps": [
+    {
+     "date": "2018-09-04",
+     "prevDate": "2018-09-03",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 1436.2,
+     "open": 722,
+     "ratio": 0.5027,
+     "std": 0.5
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 163,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 247,
+     "from": "11:23",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 172,
+     "from": "11:07",
+     "to": "13:58",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "ITC",
+   "files": 250,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 263598,
+   "conflict": 0,
+   "bars": 882067,
+   "days": 2359,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 184,
+   "postClose": 6109,
+   "shortDays": 24,
+   "intraJumps": 43,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 222,
+     "from": "11:15",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 183,
+     "from": "11:07",
+     "to": "14:09",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "JIOFIN",
+   "files": 23,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 5595,
+   "conflict": 0,
+   "bars": 168090,
+   "days": 451,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "KAYNES",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "LT",
+   "files": 157,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 75603,
+   "conflict": 0,
+   "bars": 881080,
+   "days": 2358,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 193,
+   "postClose": 5604,
+   "shortDays": 24,
+   "intraJumps": 18,
+   "gaps": [
+    {
+     "date": "2017-07-13",
+     "prevDate": "2017-07-12",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 1740.35,
+     "open": 1165.1,
+     "ratio": 0.6695,
+     "std": 0.667
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 166,
+     "from": "11:15",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 150,
+     "from": "11:19",
+     "to": "13:48",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "LUPIN",
+   "files": 51,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 11687,
+   "conflict": 0,
+   "bars": 347207,
+   "days": 934,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 75,
+   "postClose": 2537,
+   "shortDays": 21,
+   "intraJumps": 2,
+   "gaps": [
+    {
+     "date": "2020-12-15",
+     "prevDate": "2020-01-01",
+     "calDays": 349,
+     "hole": true,
+     "prevClose": 771.8,
+     "open": 949.5,
+     "ratio": 1.2302,
+     "std": null
+    }
+   ],
+   "holes": [
+    {
+     "from": "2020-01-01",
+     "to": "2020-12-15",
+     "calDays": 349
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2021-08-07",
+     "bars": 182,
+     "from": "11:18",
+     "to": "15:29",
+     "mock": true
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2021-12-31"
+  },
+  {
+   "sym": "M&M",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 29853,
+   "conflict": 0,
+   "bars": 881188,
+   "days": 2358,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 179,
+   "postClose": 5451,
+   "shortDays": 24,
+   "intraJumps": 26,
+   "gaps": [
+    {
+     "date": "2017-12-21",
+     "prevDate": "2017-12-20",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 1534.2,
+     "open": 767,
+     "ratio": 0.4999,
+     "std": 0.5
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 177,
+     "from": "11:16",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 245,
+     "from": "11:25",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 157,
+     "from": "11:16",
+     "to": "13:52",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "MARUTI",
+   "files": 260,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 275977,
+   "conflict": 0,
+   "bars": 880776,
+   "days": 2358,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 201,
+   "postClose": 5348,
+   "shortDays": 25,
+   "intraJumps": 14,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 170,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 34,
+     "from": "12:17",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 187,
+     "from": "11:23",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 154,
+     "from": "11:15",
+     "to": "13:48",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "MAZDOCK",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "MCX",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "MIDCPNIFTY",
+   "files": 36,
+   "empty": 20,
+   "unreadable": 0,
+   "dup": 3375,
+   "conflict": 0,
+   "bars": 357939,
+   "days": 894,
+   "nonPositive": 0,
+   "badOHLC": 17,
+   "preOpen": 10836,
+   "postClose": 14607,
+   "shortDays": 9,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 247,
+     "from": "11:24",
+     "to": "15:32",
+     "mock": true
+    },
+    {
+     "date": "2022-04-23",
+     "bars": 60,
+     "from": "00:00",
+     "to": "00:59",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 229,
+     "from": "10:54",
+     "to": "14:42",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 61,
+     "from": "18:15",
+     "to": "19:15",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2022-01-31",
+   "last": "2025-09-01"
+  },
+  {
+   "sym": "NIFTY",
+   "files": 36,
+   "empty": 1,
+   "unreadable": 0,
+   "dup": 8984,
+   "conflict": 0,
+   "bars": 844286,
+   "days": 2092,
+   "nonPositive": 0,
+   "badOHLC": 12,
+   "preOpen": 26551,
+   "postClose": 36816,
+   "shortDays": 13,
+   "intraJumps": 1,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 388,
+     "from": "10:00",
+     "to": "16:46",
+     "mock": true
+    },
+    {
+     "date": "2021-08-21",
+     "bars": 56,
+     "from": "10:21",
+     "to": "11:16",
+     "mock": true
+    },
+    {
+     "date": "2021-09-25",
+     "bars": 148,
+     "from": "02:15",
+     "to": "18:00",
+     "mock": true
+    },
+    {
+     "date": "2021-11-13",
+     "bars": 456,
+     "from": "07:59",
+     "to": "15:35",
+     "mock": true
+    },
+    {
+     "date": "2022-01-08",
+     "bars": 189,
+     "from": "00:00",
+     "to": "10:22",
+     "mock": true
+    },
+    {
+     "date": "2022-01-22",
+     "bars": 84,
+     "from": "08:20",
+     "to": "09:43",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 242,
+     "from": "11:24",
+     "to": "15:32",
+     "mock": true
+    },
+    {
+     "date": "2022-04-23",
+     "bars": 60,
+     "from": "00:00",
+     "to": "00:59",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 229,
+     "from": "10:54",
+     "to": "14:42",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 61,
+     "from": "18:15",
+     "to": "19:15",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2025-09-01"
+  },
+  {
+   "sym": "ONGC",
+   "files": 51,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 10875,
+   "conflict": 0,
+   "bars": 354398,
+   "days": 951,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 1,
+   "postClose": 60,
+   "shortDays": 8,
+   "intraJumps": 0,
+   "gaps": [
+    {
+     "date": "2024-12-16",
+     "prevDate": "2024-01-01",
+     "calDays": 350,
+     "hole": true,
+     "prevClose": 205,
+     "open": 254,
+     "ratio": 1.239,
+     "std": null
+    }
+   ],
+   "holes": [
+    {
+     "from": "2019-01-01",
+     "to": "2022-12-15",
+     "calDays": 1444
+    },
+    {
+     "from": "2024-01-01",
+     "to": "2024-12-16",
+     "calDays": 350
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "PAYTM",
+   "files": 11,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2250,
+   "conflict": 0,
+   "bars": 83685,
+   "days": 224,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2025-11-10"
+  },
+  {
+   "sym": "PNB",
+   "files": 88,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 20780,
+   "conflict": 0,
+   "bars": 635394,
+   "days": 1698,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 136,
+   "postClose": 3488,
+   "shortDays": 18,
+   "intraJumps": 9,
+   "gaps": [
+    {
+     "date": "2023-12-15",
+     "prevDate": "2022-12-30",
+     "calDays": 350,
+     "hole": true,
+     "prevClose": 56.5,
+     "open": 91.25,
+     "ratio": 1.615,
+     "std": null
+    }
+   ],
+   "holes": [
+    {
+     "from": "2021-01-01",
+     "to": "2021-12-15",
+     "calDays": 348
+    },
+    {
+     "from": "2022-12-30",
+     "to": "2023-12-15",
+     "calDays": 350
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 34,
+     "from": "12:15",
+     "to": "12:48",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 164,
+     "from": "11:07",
+     "to": "13:50",
+     "mock": true
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "RELIANCE",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30139,
+   "conflict": 0,
+   "bars": 882996,
+   "days": 2358,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 186,
+   "postClose": 6083,
+   "shortDays": 21,
+   "intraJumps": 8,
+   "gaps": [
+    {
+     "date": "2021-08-09",
+     "prevDate": "2021-08-07",
+     "calDays": 2,
+     "hole": false,
+     "prevClose": 1167.85,
+     "open": 941.25,
+     "ratio": 0.806,
+     "std": 0.8
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 254,
+     "from": "11:15",
+     "to": "15:59",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 188,
+     "from": "11:07",
+     "to": "14:14",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "SBIN",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30157,
+   "conflict": 0,
+   "bars": 883374,
+   "days": 2356,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 194,
+   "postClose": 6124,
+   "shortDays": 16,
+   "intraJumps": 6,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 243,
+     "from": "11:15",
+     "to": "15:49",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 172,
+     "from": "11:07",
+     "to": "13:58",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "SENSEX",
+   "files": 36,
+   "empty": 18,
+   "unreadable": 0,
+   "dup": 4344,
+   "conflict": 0,
+   "bars": 349615,
+   "days": 896,
+   "nonPositive": 0,
+   "badOHLC": 64,
+   "preOpen": 8826,
+   "postClose": 10343,
+   "shortDays": 12,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [
+    {
+     "from": "2021-12-06",
+     "to": "2022-06-06",
+     "calDays": 182
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2021-08-07",
+     "bars": 477,
+     "from": "10:00",
+     "to": "17:58",
+     "mock": true
+    },
+    {
+     "date": "2021-08-14",
+     "bars": 122,
+     "from": "17:12",
+     "to": "19:14",
+     "mock": true
+    },
+    {
+     "date": "2021-08-21",
+     "bars": 319,
+     "from": "10:00",
+     "to": "15:18",
+     "mock": true
+    },
+    {
+     "date": "2021-09-18",
+     "bars": 5,
+     "from": "07:32",
+     "to": "07:36",
+     "mock": true
+    },
+    {
+     "date": "2021-11-13",
+     "bars": 265,
+     "from": "11:10",
+     "to": "15:35",
+     "mock": true
+    },
+    {
+     "date": "2021-11-20",
+     "bars": 193,
+     "from": "08:08",
+     "to": "11:20",
+     "mock": true
+    },
+    {
+     "date": "2021-11-27",
+     "bars": 59,
+     "from": "09:46",
+     "to": "10:44",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 61,
+     "from": "18:15",
+     "to": "19:15",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 105,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2021-08-04",
+   "last": "2025-09-01"
+  },
+  {
+   "sym": "SHRIRAMFIN",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "SUNPHARMA",
+   "files": 108,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 26384,
+   "conflict": 0,
+   "bars": 793645,
+   "days": 2120,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 248,
+   "postClose": 5306,
+   "shortDays": 20,
+   "intraJumps": 15,
+   "gaps": [],
+   "holes": [
+    {
+     "from": "2025-01-01",
+     "to": "2025-12-15",
+     "calDays": 348
+    }
+   ],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 170,
+     "from": "11:15",
+     "to": "15:30",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 39,
+     "from": "12:12",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 152,
+     "from": "11:17",
+     "to": "13:48",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "SUZLON",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "SWIGGY",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "TATAMOTORS",
+   "files": 116,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 37795,
+   "conflict": 0,
+   "bars": 812654,
+   "days": 2166,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 175,
+   "postClose": 6148,
+   "shortDays": 17,
+   "intraJumps": 26,
+   "gaps": [
+    {
+     "date": "2019-10-29",
+     "prevDate": "2019-10-25",
+     "calDays": 4,
+     "hole": false,
+     "prevClose": 126.25,
+     "open": 151.9,
+     "ratio": 1.2032,
+     "std": null
+    },
+    {
+     "date": "2021-08-09",
+     "prevDate": "2021-08-07",
+     "calDays": 2,
+     "hole": false,
+     "prevClose": 375.05,
+     "open": 300.55,
+     "ratio": 0.8014,
+     "std": 0.8
+    },
+    {
+     "date": "2025-10-14",
+     "prevDate": "2025-10-13",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 664.9,
+     "open": 400,
+     "ratio": 0.6016,
+     "std": null
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 162,
+     "from": "11:15",
+     "to": "15:33",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 191,
+     "from": "11:07",
+     "to": "14:17",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-01-01"
+  },
+  {
+   "sym": "TATASTEEL",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30155,
+   "conflict": 0,
+   "bars": 883156,
+   "days": 2356,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 190,
+   "postClose": 5997,
+   "shortDays": 17,
+   "intraJumps": 21,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 231,
+     "from": "11:07",
+     "to": "15:33",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 172,
+     "from": "11:07",
+     "to": "13:58",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "TCS",
+   "files": 130,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 47031,
+   "conflict": 0,
+   "bars": 882620,
+   "days": 2355,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 188,
+   "postClose": 5937,
+   "shortDays": 17,
+   "intraJumps": 10,
+   "gaps": [
+    {
+     "date": "2018-05-31",
+     "prevDate": "2018-05-30",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 3507.5,
+     "open": 1734,
+     "ratio": 0.4944,
+     "std": 0.5
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 225,
+     "from": "11:15",
+     "to": "15:33",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 37,
+     "from": "12:14",
+     "to": "12:50",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 246,
+     "from": "11:24",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 183,
+     "from": "11:07",
+     "to": "14:09",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "TMPV",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "TRENT",
+   "files": 23,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 5595,
+   "conflict": 0,
+   "bars": 168090,
+   "days": 451,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 1,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2024-12-16",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "VBL",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "VEDL",
+   "files": 120,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 30146,
+   "conflict": 0,
+   "bars": 882123,
+   "days": 2356,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 181,
+   "postClose": 5788,
+   "shortDays": 18,
+   "intraJumps": 8,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2021-08-07",
+     "bars": 165,
+     "from": "11:16",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-02-05",
+     "bars": 36,
+     "from": "12:14",
+     "to": "12:49",
+     "mock": true
+    },
+    {
+     "date": "2022-04-09",
+     "bars": 243,
+     "from": "11:27",
+     "to": "15:29",
+     "mock": true
+    },
+    {
+     "date": "2022-04-30",
+     "bars": 140,
+     "from": "11:16",
+     "to": "13:35",
+     "mock": true
+    },
+    {
+     "date": "2023-11-12",
+     "bars": 60,
+     "from": "18:15",
+     "to": "19:14",
+     "mock": false
+    },
+    {
+     "date": "2024-01-20",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2024-03-02",
+     "bars": 106,
+     "from": "09:15",
+     "to": "12:29",
+     "mock": false
+    },
+    {
+     "date": "2024-05-18",
+     "bars": 107,
+     "from": "09:15",
+     "to": "12:30",
+     "mock": false
+    },
+    {
+     "date": "2025-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    },
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "WAAREEENER",
+   "files": 10,
+   "empty": 0,
+   "unreadable": 0,
+   "dup": 2220,
+   "conflict": 0,
+   "bars": 75405,
+   "days": 203,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 0,
+   "intraJumps": 0,
+   "gaps": [],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2026-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2025-12-15",
+   "last": "2026-10-09"
+  },
+  {
+   "sym": "YESBANK",
+   "files": 50,
+   "empty": 3,
+   "unreadable": 0,
+   "dup": 12000,
+   "conflict": 0,
+   "bars": 344997,
+   "days": 922,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "preOpen": 0,
+   "postClose": 0,
+   "shortDays": 3,
+   "intraJumps": 15,
+   "gaps": [
+    {
+     "date": "2017-09-21",
+     "prevDate": "2017-09-20",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 1878.4,
+     "open": 375.3,
+     "ratio": 0.1998,
+     "std": 0.2
+    },
+    {
+     "date": "2019-04-30",
+     "prevDate": "2019-04-24",
+     "calDays": 6,
+     "hole": false,
+     "prevClose": 238.55,
+     "open": 176,
+     "ratio": 0.7378,
+     "std": null
+    },
+    {
+     "date": "2020-03-27",
+     "prevDate": "2020-03-26",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 25.2,
+     "open": 29.05,
+     "ratio": 1.1528,
+     "std": null
+    },
+    {
+     "date": "2020-07-23",
+     "prevDate": "2020-07-22",
+     "calDays": 1,
+     "hole": false,
+     "prevClose": 18.35,
+     "open": 14.6,
+     "ratio": 0.7956,
+     "std": 0.8
+    }
+   ],
+   "holes": [],
+   "weekend": [
+    {
+     "date": "2020-02-01",
+     "bars": 375,
+     "from": "09:15",
+     "to": "15:29",
+     "mock": false
+    }
+   ],
+   "first": "2017-04-03",
+   "last": "2021-01-01"
+  }
+ ],
+ "opts": [
+  {
+   "idx": "BANKNIFTY",
+   "files": 368,
+   "empty": 12,
+   "unreadable": 0,
+   "bars": 2554382,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "outOfSession": 4093,
+   "dupT": 0,
+   "noSpot": 0,
+   "noStrike": 0,
+   "farStrike": 0
+  },
+  {
+   "idx": "NIFTY",
+   "files": 467,
+   "empty": 14,
+   "unreadable": 0,
+   "bars": 3509556,
+   "nonPositive": 0,
+   "badOHLC": 0,
+   "outOfSession": 4087,
+   "dupT": 0,
+   "noSpot": 0,
+   "noStrike": 0,
+   "farStrike": 0
+  }
+ ]
+}

@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const CAL = require('./calendar-s3.js');
 const ROOT = path.join(__dirname, '..');
 const DS3 = path.join(ROOT, 'data-s3');
 const BT = path.join(ROOT, 'bt-data');
@@ -38,6 +39,8 @@ function minutes(sym) {
   const all = [...byT.values()].sort((a, b) => a.t - b.t);
   const days = new Map();
   for (const x of all) { const d = istDate(x.t); if (!days.has(d)) days.set(d, []); days.get(d).push(x); }
+  /* S3_DROP_MOCK=1 (sensitivity only): drop weekend mock/test sessions (calendar-s3.js); default keeps every date */
+  if (process.env.S3_DROP_MOCK === '1') { src.mockDropped = []; for (const d of [...days.keys()]) if (CAL.isMockSession(d)) { days.delete(d); src.mockDropped.push(d); } }
   return { days, src };
 }
 
