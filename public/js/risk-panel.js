@@ -3,10 +3,12 @@
    docs/233-UI-FOLLOWUPS.md "T106 Account risk panel".   <script src="/js/risk-panel.js"></script>
 
    Backend: risk-module.js (Phase 6). status({scope}) and canEnter(candidate, {scope:'own'}).
-   That module is NOT mounted on the server today, so the page asks for (MAILBOX 2026-10-12, S2 → S1):
-     GET /api/risk-module/status?scope=account|own        → status() exactly as returned
+   S1 T129 risk-module.mount.js (read only, mounted at an S1 restart) serves:
+     GET /api/risk-module/status?scope=account|own        → status() exactly as returned + readOnly:true
      GET /api/risk-module/can-enter?underlying=U&scope=own → canEnter({underlying:U},{scope, record:false})
    A 404 / non-JSON answer → "risk data unavailable" and nothing else is drawn.
+   A JSON error (400 / 500 {ok:false, error, anyWouldBlock}) → the server's error + HTTP status, no rows;
+   anyWouldBlock true there = fail-closed (T144). A can-enter 500 carries allow:false + reasons → shown as sent.
 
    RULES (nothing is computed that the backend already answers):
      · HIT  = the backend's rules[k].wouldBlock === true. Never decided here.
@@ -104,7 +106,7 @@
   function panelHtml(s, opt) {
     opt = opt || {};
     if (!s) return unavailableHtml(opt.why);
-    if (s.ok === false) return '<div class="rk-unavail">risk module error: ' + esc(s.error || 'unknown') + '</div>';
+    if (s.ok === false) return errorHtml(s, opt.httpStatus);
     var rules = s.rules || {};
     var rows = Object.keys(LABELS).map(function (k) {
       var v = ruleView(k, rules[k]);
@@ -122,13 +124,23 @@
       ' · <span title="' + esc(bookTip) + '">' + sv.books.length + ' book(s): ' + sv.books.map(function (b) { return esc(b.id) + (b.open == null ? '*' : ''); }).join(', ') + '</span>' +
       (sv.reasons.length ? '<div class="rk-why">' + sv.reasons.map(esc).join(' · ') + '</div>' : '') + '</div>';
     var block = '<div class="rk-row rk-ce"><span class="rk-l">Would block new entry</span><span class="rk-v">' + canEnterHtml(opt.canEnter, opt.underlying) + '</span></div>';
-    var any = '<div class="rk-meta muted">any rule at limit (status.anyWouldBlock): ' + (s.anyWouldBlock === true ? 'yes' : s.anyWouldBlock === false ? 'no' : '—') +
-      ' · ' + (s.enforced === false ? 'not enforced — display only' : s.enforced === true ? 'ENFORCED' : 'enforced —') + ' · as of ' + esc(s.asOf || '—') + ' · ' + esc(s.config || '') + '</div>';
+    var any = '<div class="rk-meta muted">' + (s.readOnly === true ? '<span class="rk-badge rk-na" title="the server route only reads the ledgers: it records nothing and stops nothing">READ ONLY</span> ' : '') +
+      'any rule at limit (status.anyWouldBlock): ' + (s.anyWouldBlock === true ? 'yes' : s.anyWouldBlock === false ? 'no' : '—') +
+      ' · ' + (s.enforced === false ? 'not enforced — display only' : s.enforced === true ? 'ENFORCED' : 'enforced —') + ' · as of ' + esc(s.asOf || '—') +
+      (s.cached === true ? ' (server cache)' : '') + ' · ' + esc(s.config || '') + '</div>';
     return rows + uHtml + block + scopeHtml + any;
   }
 
+  /* a JSON error answer (400 bad scope, 500 status failed) — the server's words, never a rule row */
+  function errorHtml(b, httpStatus) {
+    b = b || {};
+    return '<div class="rk-unavail">risk module error' + (httpStatus ? ' (HTTP ' + esc(httpStatus) + ')' : '') + ': ' + esc(b.error || 'unknown') + '</div>' +
+      (b.anyWouldBlock === true ? '<div class="rk-why"><b class="rk-hit">fail-closed</b>: the server says anyWouldBlock yes — treat every rule as at its limit; no figure shown</div>' : '') +
+      (b.use ? '<div class="rk-why">use ' + esc(b.use) + '</div>' : '');
+  }
+
   function unavailableHtml(why) {
-    return '<div class="rk-unavail">risk data unavailable</div><div class="rk-why">' + esc(why || ('GET ' + STATUS_URL + ' is not on this server — asked from S1 (MAILBOX 2026-10-12, T106).')) +
+    return '<div class="rk-unavail">risk data unavailable</div><div class="rk-why">' + esc(why || ('GET ' + STATUS_URL + ' is not mounted on this server yet (S1 task T129).')) +
       ' Home → "Risk limits used" shows only the SENSEX/NIFTY directional engines (/api/risk), not these five rules.</div>';
   }
 
@@ -144,7 +156,8 @@
     function getJ(url) {
       return win.fetch(url, { cache: 'no-store' }).then(function (r) {
         var ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
-        if (!r.ok || ct.indexOf('json') < 0) return { missing: true, status: r.status };
+        if (ct.indexOf('json') < 0) return { missing: true, status: r.status };
+        if (!r.ok) return r.json().then(function (b) { return { httpError: r.status, body: b && typeof b === 'object' ? b : {} }; });
         return r.json();
       });
     }
@@ -153,8 +166,11 @@
       var u = uSel ? uSel.value : 'NIFTY';
       /* status first; canEnter is asked only when status exists (one 404 per poll, not two) */
       (fixture ? getJ(FIXTURE_URL) : getJ(STATUS_URL + '?scope=' + encodeURIComponent(scope))).then(function (s) {
-        if (!s || s.missing) { el.innerHTML = unavailableHtml(s && s.status ? 'GET ' + STATUS_URL + ' answered HTTP ' + s.status + ' — not on this server; asked from S1 (MAILBOX 2026-10-12, T106).' : null); return null; }
-        var ce = fixture ? Promise.resolve(null) : getJ(CAN_URL + '?underlying=' + encodeURIComponent(u) + '&scope=own').then(function (j) { return j && !j.missing ? j : null; },
+        if (!s || s.missing) { el.innerHTML = unavailableHtml(s && s.status ? 'GET ' + STATUS_URL + ' answered HTTP ' + s.status + ' — not mounted on this server yet (S1 task T129).' : null); return null; }
+        if (s.httpError) { el.innerHTML = panelHtml(Object.assign({}, s.body, { ok: false }), { httpStatus: s.httpError }); return null; }
+        var ce = fixture ? Promise.resolve(null) : getJ(CAN_URL + '?underlying=' + encodeURIComponent(u) + '&scope=own').then(function (j) {
+          if (j && j.httpError) return typeof j.body.allow === 'boolean' ? j.body : null; /* 500 = allow:false + "check failed" reasons */
+          return j && !j.missing ? j : null; },
           function (e) { catchy('risk-panel can-enter', e, 'canEnter route absent → "not exposed" is shown'); return null; });
         return ce.then(function (c) { el.innerHTML = panelHtml(s, { canEnter: c, underlying: u }); });
       }).catch(function (e) { catchy('risk-panel status', e); el.innerHTML = unavailableHtml('GET ' + STATUS_URL + ' failed: ' + (e && e.message || e)); });
@@ -169,5 +185,5 @@
     else boot(document, window);
   }
 
-  return { NEAR_AT: NEAR_AT, STATUS_URL: STATUS_URL, CAN_URL: CAN_URL, rupee: rupee, ruleView: ruleView, scopeView: scopeView, underlyingView: underlyingView, canEnterHtml: canEnterHtml, panelHtml: panelHtml, unavailableHtml: unavailableHtml, esc: esc, boot: boot };
+  return { NEAR_AT: NEAR_AT, STATUS_URL: STATUS_URL, CAN_URL: CAN_URL, rupee: rupee, ruleView: ruleView, scopeView: scopeView, underlyingView: underlyingView, canEnterHtml: canEnterHtml, panelHtml: panelHtml, errorHtml: errorHtml, unavailableHtml: unavailableHtml, esc: esc, boot: boot };
 });

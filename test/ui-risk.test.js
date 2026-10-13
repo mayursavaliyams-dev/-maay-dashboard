@@ -110,4 +110,52 @@ ok(/Account risk/.test(page) && /read-only/.test(page), 'page card titled Accoun
   ok(/risk data unavailable/.test(u) && /HTTP 404/.test(u) && !/₹/.test(u), 'live 404 → "risk data unavailable" with the status, no rupee figure invented');
 }
 
-console.log(`\nui-risk: ${pass} passed`);
+// ── T144 prep: S1's committed risk-module.mount.js (b95f641e) answers, sampled read-only 2026-10-13 12:3x IST
+//    (stub app, real data dir, record:false — the route is not on the live server until S1's after-15:30 restart) ──
+const T144 = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-risk-2026-10-13.json'), 'utf8'));
+{
+  const acc = T144.statusAccount.body, own = T144.statusOwn.body, ce = T144.canEnterNifty.body;
+  ok(T144.statusAccount.status === 200 && acc.readOnly === true && acc.ok === true, 'mount sample: status 200, readOnly:true');
+  const h = R.panelHtml(acc, { canEnter: ce, underlying: 'NIFTY' });
+  ok(/₹-1,096 \/ ₹-10,000/.test(h) && /5 \/ 3/.test(h) && /7 \/ 6/.test(h) && /2 \/ 2/.test(h), 'mount sample panel: daily loss ₹-1,096 / ₹-10,000 · open 5 / 3 · trades 7 / 6 · losses 2 / 2');
+  ok((h.match(/rk-st rk-hit">HIT/g) || []).length === 4, 'mount sample: HIT on the 4 rules the backend marks wouldBlock (open, trades, losses, one-per-underlying)');
+  ok(/>READ ONLY</.test(h) && /not enforced — display only/.test(h), 'readOnly:true → READ ONLY badge + "not enforced — display only"');
+  ok(/PARTIAL/.test(h) && /strangle-engine, trend-ride-engine/.test(h), 'mount sample: PARTIAL — open not persisted for strangle-engine, trend-ride-engine');
+  ok(/<b class="rk-ok">no<\/b>/.test(h) && /for NIFTY · scope own/.test(h), 'can-enter (own) allow:true → would block: no, scope own named');
+  ok(!/>READ ONLY</.test(R.panelHtml({ ...acc, readOnly: undefined }, {})), 'no readOnly field → no READ ONLY badge (never invented)');
+  ok(/\(server cache\)/.test(R.panelHtml({ ...acc, cached: true }, {})), 'cached:true → "(server cache)" next to as-of');
+  ok(R.scopeView(own).partial && /NOT included/.test(R.scopeView(own).reasons.join()), 'mount sample scope own → PARTIAL "NOT included"');
+  const bad = T144.badScopePaper;
+  ok(bad.status === 400 && /use \/api\/paper\/gate/.test(R.panelHtml({ ...bad.body, ok: false }, { httpStatus: 400 })), 'scope paper 400 → server error + "use /api/paper/gate"');
+}
+{
+  /* the mount's 500 bodies (risk-module.mount.js catch blocks) */
+  const s500 = { ok: false, scope: 'account', error: 'ledger parse failed', anyWouldBlock: true, readOnly: true };
+  const h = R.panelHtml(s500, { httpStatus: 500 });
+  ok(/risk module error \(HTTP 500\): ledger parse failed/.test(h) && /fail-closed/.test(h) && !/₹/.test(h) && !/rk-row/.test(h), 'status 500 → error + HTTP 500 + fail-closed line, no rows, no ₹');
+  const c500 = { ok: false, allow: false, reasons: ['check failed: boom'], underlying: 'NIFTY', scope: 'own', recorded: false, readOnly: true };
+  ok(/<b class="rk-hit">yes<\/b>/.test(R.canEnterHtml(c500)) && /check failed: boom/.test(R.canEnterHtml(c500)), 'can-enter 500 (allow:false) → would block: yes + "check failed" reason');
+  ok(!/<img/.test(R.errorHtml({ error: EVIL, use: EVIL }, 500)), 'error answer escaped');
+}
+
+// ── boot with a fake fetch: 404 HTML / 500 JSON / 200 JSON + can-enter 500 ──
+function bootWith(answers) {
+  const el = { innerHTML: '' };
+  const doc = { getElementById: (id) => (id === 'riskPanel' ? el : null) };
+  const reply = (st, body, json) => Promise.resolve({ ok: st >= 200 && st < 300, status: st, headers: { get: () => (json ? 'application/json' : 'text/html') }, json: () => Promise.resolve(body) });
+  const win = { location: { search: '' }, setInterval: () => 0, agCatch: () => {},
+    fetch: (url) => { const a = answers.find((x) => url.indexOf(x.p) === 0); return reply(a.st, a.body, a.json !== false); } };
+  R.boot(doc, win);
+  return new Promise((r) => setTimeout(() => r(el.innerHTML), 20));
+}
+(async () => {
+  let h = await bootWith([{ p: R.STATUS_URL, st: 404, body: 'Cannot GET', json: false }]);
+  ok(/risk data unavailable/.test(h) && /HTTP 404/.test(h) && /not mounted on this server yet/.test(h), 'boot: HTML 404 → "risk data unavailable", HTTP 404, not mounted yet');
+  h = await bootWith([{ p: R.STATUS_URL, st: 500, body: { ok: false, scope: 'account', error: 'disk read failed', anyWouldBlock: true, readOnly: true } }]);
+  ok(/HTTP 500/.test(h) && /disk read failed/.test(h) && /fail-closed/.test(h) && !/not mounted/.test(h), 'boot: JSON 500 → the server error + fail-closed, never "not mounted"');
+  h = await bootWith([{ p: R.STATUS_URL, st: 200, body: T144.statusAccount.body },
+    { p: R.CAN_URL, st: 500, body: { ok: false, allow: false, reasons: ['check failed: own record corrupt'], underlying: 'NIFTY', scope: 'own', recorded: false, readOnly: true } }]);
+  ok(/7 \/ 6/.test(h) && /<b class="rk-hit">yes<\/b>/.test(h) && /own record corrupt/.test(h), 'boot: status 200 + can-enter 500 → rows + would block: yes with the reason');
+  ok(/if \(!r\.ok\) return r\.json\(\)/.test(src) && /s\.httpError/.test(src), 'source: a JSON error answer is read, not treated as a missing route');
+  console.log(`\nui-risk: ${pass} passed`);
+})().catch((e) => { console.error(e); process.exit(1); });

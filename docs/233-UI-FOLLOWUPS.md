@@ -3061,3 +3061,35 @@ Script + shots `reports/ui/2026-10-13/t171/`.
 
 **Rollback.** `git checkout <parent> -- public/js/feed-index-chains.js public/data-panel.html test/ui-feed-health.test.js`.
 Static files, no restart. Backup `backups/t171-outages_2026-10-13/`.
+
+## T144 (prep) — Account risk panel vs S1's committed risk-module.mount.js (2026-10-13 12:4x, market hours, S2)
+
+**Problem.** The option-system Account risk panel (T106) was built against a 404. S1 committed the read-only
+routes (T129, b95f641e, risk-module.mount.js): `GET /api/risk-module/status?scope=account|own` = status() verbatim +
+`readOnly:true` (+ `cached:true` within 3 s), `GET /api/risk-module/can-enter?underlying=U&scope=own|account`
+(record:false), `scope=paper` → 400 `{error, use:'/api/paper/gate'}`, and on failure a JSON 500
+`{ok:false, error, anyWouldBlock:true, readOnly:true}` (can-enter 500: `allow:false` + "check failed" reasons).
+The page treated EVERY non-OK answer as "not on this server", so a 500 would have said "not mounted" instead of the
+server's error and its fail-closed flag, and a can-enter 500 (allow:false) would have shown "not exposed".
+The route is mounted only at S1's after-15:30 restart, so the live check itself waits.
+
+**Change (public/js/risk-panel.js, option-system.html ?v=20261013).** A JSON error answer is read, not dropped:
+status 400/500 → "risk module error (HTTP n): <error as sent>" + "fail-closed: the server says anyWouldBlock yes —
+treat every rule as at its limit; no figure shown" when the body says so + "use <use>" when sent; no rule rows, no ₹.
+can-enter error with a boolean `allow` → shown as sent (500 → would block: yes + the reason). HTML / non-JSON 404 →
+"risk data unavailable … not mounted on this server yet (S1 task T129)". `readOnly:true` → READ ONLY badge in the
+meta line (only when the server sends it); `cached:true` → "(server cache)" by the as-of.
+
+**Evidence (Verified).** Sample of the mount's real answers on today's ledgers (stub app, real data dir, GET handlers,
+record:false; no file written — data/risk-module/ still absent) in test/fixtures/ui-risk-2026-10-13.json: account =
+daily loss ₹-1,096 / ₹-10,000 OK, open 5 / 3, trades 7 / 6, losses 2 / 2, one-per-underlying (NIFTY 2, SENSEX 2,
+BANKNIFTY 1) all wouldBlock, PARTIAL (strangle-engine, trend-ride-engine open not persisted), enforced false;
+can-enter own NIFTY allow true. test/ui-risk 45 → 62 (sample panel, 400/500 bodies from the mount's code,
+boot with a fake fetch: HTML 404 / JSON 500 / 200 + can-enter 500). 50 files (ui-* + perf-budget + repo-integrity +
+testing-rule) + ema-scanner 79 pass. Headless Edge 1366/390 GET only (sample served to the page copy only):
+live → "risk data unavailable … HTTP 404 … not mounted yet"; sample → rows as above; 500 → error + fail-closed;
+sideways 0, panel clip 0, non-GET 0, console only the expected 404/500 lines. Script + shots
+`reports/ui/2026-10-13/t144/`. Remaining for T144: the live check after S1's restart (fixture from the live server).
+
+**Rollback.** `git checkout <parent> -- public/js/risk-panel.js public/option-system.html test/ui-risk.test.js`.
+Static files, no restart. Backup `backups/t144-risk_2026-10-13/`.
