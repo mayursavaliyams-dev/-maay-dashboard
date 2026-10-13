@@ -1,0 +1,545 @@
+{
+ "at": "2026-10-13T14:50:38.946Z",
+ "rule": "open within [prevL*0.9, prevH*1.1]",
+ "stocks": 76,
+ "stockDays": 94068,
+ "rawPct": 79.66,
+ "rebasedPct": 99.98,
+ "worse": [],
+ "below995": [],
+ "skipped": [],
+ "rows": [
+  {
+   "sym": "ADANIGREEN",
+   "n": 260,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "ADANIPORTS",
+   "n": 1621,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "ANGELONE",
+   "n": 260,
+   "rawPct": 0,
+   "rebasedPct": 100,
+   "rebasedRows": 461
+  },
+  {
+   "sym": "ASHOKLEY",
+   "n": 690,
+   "rawPct": 0,
+   "rebasedPct": 100,
+   "rebasedRows": 2986
+  },
+  {
+   "sym": "ASIANPAINT",
+   "n": 1434,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "AUROPHARMA",
+   "n": 1170,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "AXISBANK",
+   "n": 2347,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "BAJAJ-AUTO",
+   "n": 449,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "BAJFINANCE",
+   "n": 2172,
+   "rawPct": 15.01,
+   "rebasedPct": 100,
+   "rebasedRows": 2479
+  },
+  {
+   "sym": "BANKBARODA",
+   "n": 1925,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "BEL",
+   "n": 449,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "BHARTIARTL",
+   "n": 2346,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "BPCL",
+   "n": 1678,
+   "rawPct": 15.49,
+   "rebasedPct": 99.94,
+   "rebasedRows": 2297
+  },
+  {
+   "sym": "CANBK",
+   "n": 1645,
+   "rawPct": 21.82,
+   "rebasedPct": 100,
+   "rebasedRows": 2390
+  },
+  {
+   "sym": "CDSL",
+   "n": 449,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "CEATLTD",
+   "n": 256,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "COALINDIA",
+   "n": 938,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "COFORGE",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "DIXON",
+   "n": 449,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "DLF",
+   "n": 1431,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "DRREDDY",
+   "n": 1441,
+   "rawPct": 3.05,
+   "rebasedPct": 100,
+   "rebasedRows": 2503
+  },
+  {
+   "sym": "EICHERMOT",
+   "n": 1674,
+   "rawPct": 99.94,
+   "rebasedPct": 99.94,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "ETERNAL",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "GAIL",
+   "n": 499,
+   "rawPct": 99.6,
+   "rebasedPct": 99.6,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "GRASIM",
+   "n": 256,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "HCLTECH",
+   "n": 2347,
+   "rawPct": 99.96,
+   "rebasedPct": 99.96,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "HDFCBANK",
+   "n": 2347,
+   "rawPct": 11.76,
+   "rebasedPct": 99.96,
+   "rebasedRows": 2708
+  },
+  {
+   "sym": "HEROMOTOCO",
+   "n": 1141,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "HINDALCO",
+   "n": 2110,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "HINDPETRO",
+   "n": 924,
+   "rawPct": 0,
+   "rebasedPct": 99.89,
+   "rebasedRows": 2986
+  },
+  {
+   "sym": "HINDUNILVR",
+   "n": 2347,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "IBULHSGFIN",
+   "n": 1418,
+   "rawPct": 76.87,
+   "rebasedPct": 100,
+   "rebasedRows": 2243
+  },
+  {
+   "sym": "ICICIBANK",
+   "n": 2347,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "IDEA",
+   "n": 964,
+   "rawPct": 99.9,
+   "rebasedPct": 99.9,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "INDUSINDBK",
+   "n": 2347,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "INDUSTOWER",
+   "n": 260,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "INFY",
+   "n": 2347,
+   "rawPct": 99.96,
+   "rebasedPct": 99.96,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "IOC",
+   "n": 749,
+   "rawPct": 99.87,
+   "rebasedPct": 99.87,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "ITC",
+   "n": 2347,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "JINDALSTEL",
+   "n": 1489,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "JIOFIN",
+   "n": 449,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "JSWSTEEL",
+   "n": 1430,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "JUBLFOOD",
+   "n": 762,
+   "rawPct": 33.86,
+   "rebasedPct": 100,
+   "rebasedRows": 1802
+  },
+  {
+   "sym": "KAYNES",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "KOTAKBANK",
+   "n": 2347,
+   "rawPct": 7.67,
+   "rebasedPct": 100,
+   "rebasedRows": 2804
+  },
+  {
+   "sym": "LICHSGFIN",
+   "n": 431,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "LT",
+   "n": 2346,
+   "rawPct": 99.96,
+   "rebasedPct": 99.96,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "LUPIN",
+   "n": 932,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "M&M",
+   "n": 2346,
+   "rawPct": 99.96,
+   "rebasedPct": 99.96,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "MARUTI",
+   "n": 2346,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "MAZDOCK",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "MCX",
+   "n": 202,
+   "rawPct": 92.57,
+   "rebasedPct": 99.5,
+   "rebasedRows": 1672
+  },
+  {
+   "sym": "ONGC",
+   "n": 949,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "PAYTM",
+   "n": 223,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "PNB",
+   "n": 1690,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "POWERGRID",
+   "n": 1197,
+   "rawPct": 63.16,
+   "rebasedPct": 100,
+   "rebasedRows": 2228
+  },
+  {
+   "sym": "RECLTD",
+   "n": 761,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "RELIANCE",
+   "n": 2346,
+   "rawPct": 20.5,
+   "rebasedPct": 100,
+   "rebasedRows": 2503
+  },
+  {
+   "sym": "SBIN",
+   "n": 2344,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "SHRIRAMFIN",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "SUNPHARMA",
+   "n": 2109,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "SUZLON",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "SWIGGY",
+   "n": 190,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "TATAMOTORS",
+   "n": 2107,
+   "rawPct": 99.91,
+   "rebasedPct": 99.91,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "TATASTEEL",
+   "n": 2344,
+   "rawPct": 44.11,
+   "rebasedPct": 100,
+   "rebasedRows": 1950
+  },
+  {
+   "sym": "TCS",
+   "n": 2343,
+   "rawPct": 99.96,
+   "rebasedPct": 99.96,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "TECHM",
+   "n": 1674,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "TITAN",
+   "n": 1690,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "TMPV",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "TRENT",
+   "n": 449,
+   "rawPct": 19.6,
+   "rebasedPct": 100,
+   "rebasedRows": 1296
+  },
+  {
+   "sym": "ULTRACEMCO",
+   "n": 1634,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "VBL",
+   "n": 202,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "VEDL",
+   "n": 2344,
+   "rawPct": 4.74,
+   "rebasedPct": 100,
+   "rebasedRows": 2710
+  },
+  {
+   "sym": "WAAREEENER",
+   "n": 190,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "WOCKPHARMA",
+   "n": 185,
+   "rawPct": 100,
+   "rebasedPct": 100,
+   "rebasedRows": 0
+  },
+  {
+   "sym": "YESBANK",
+   "n": 769,
+   "rawPct": 99.74,
+   "rebasedPct": 99.74,
+   "rebasedRows": 0
+  }
+ ]
+}

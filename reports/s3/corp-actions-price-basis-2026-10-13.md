@@ -108,3 +108,23 @@ Verified: §1 verdicts and factors (exchange strike ladders), §2 segments for 6
 Estimated: slippage effect (§4). Unknown: basis of the 50 stocks not yet fetched; Dhan's rule for which actions it
 adjusts (2017 RELIANCE bonus adjusted, 2018 TCS bonus not).
 Tests: test/s3 suites 7 + corp-actions 18 (123 total with final 12).
+
+## 5. Re-check on 76 fetched stocks (20:2x run, 0 Dhan calls)
+
+`backtest-s3/rebase-check.js` (new, tested; also a `final.js` step `rebaseCheck` after `priceBasis`). Rule, named so
+it can be repeated: the 1-min session open lies inside [prev-day low x 0.9, prev-day high x 1.1], prev day = the
+previous bhav-equity row. Window: every 1-min session of every stock folder in data-s3/min1 at 20:20 IST
+(the running chain was still writing; 0 folders failed to read).
+
+| Set | stocks | stock-days | raw bhav levels | rebased levels | worse after | below 99.5 % |
+|---|---|---|---|---|---|---|
+| all fetched 20:20 | 76 | 94,068 | 79.66 % | **99.98 %** | 0 | 0 |
+| folders unchanged since 19:31 | 58 | 73,625 | 80.50 % | 99.98 % | 0 | 0 |
+
+17 of 76 stocks get rebased rows: ANGELONE, ASHOKLEY, BAJFINANCE, BPCL, CANBK, DRREDDY, HDFCBANK, HINDPETRO,
+IBULHSGFIN, JUBLFOOD, KOTAKBANK, MCX, POWERGRID, RELIANCE, TATASTEEL, TRENT, VEDL. Lowest after the fix: MCX 99.50 %
+(n 202; S1 measured MCX r 0.20 independently, docs/257). The 19:31 line (81.79 % -> 99.96 % of 78,822) used the
+19:3x one-off check, whose exact rule was not written down; this section's rule is the one to repeat.
+S1's LICI note (r 0.50, 2025-10-30 -> 2026-05-29): LICI is not in the S3 universe (no year's top 50), so no S3 result
+uses it.
+Grade: Measured (this rule, this window). Tests test/s3 126.

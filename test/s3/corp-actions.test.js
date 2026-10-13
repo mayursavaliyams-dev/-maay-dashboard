@@ -69,4 +69,13 @@ ok(CA.judge(lad(100, 110, 5, 1000, '2024-01-25'), lad(50, 55, 2.5, 1000, '2024-0
   ok(s.length === 2 && s[0].from === 'a' && s[0].to === 'b' && s[1].n === 2, 'segments: 0.5→0.505 one segment, 1.0 a second');
 }
 
+/* rebase-check.js openInside: open inside [prevL×0.9, prevH×1.1]; the first row and days without 1-min are skipped */
+{
+  const RC = require('../../backtest-s3/rebase-check.js');
+  const daily = [{ date: 'd1', l: 900, h: 1000 }, { date: 'd2', l: 950, h: 1050 }, { date: 'd3', l: 470, h: 520 }, { date: 'd4', l: 480, h: 500 }];
+  const days = new Map([['d1', [{ o: 950 }]], ['d2', [{ o: 1099 }]], ['d3', [{ o: 480 }]]]);
+  const r = RC.openInside(daily, days);
+  ok(r.n === 2 && r.ok === 1, `openInside: d2 inside (≤ 1000×1.1), d3 outside (480 < 950×0.9), d4 has no 1-min (got ${r.ok}/${r.n})`);
+}
+
 console.log(`corp-actions.test: ${n} passed`);

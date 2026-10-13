@@ -32,6 +32,8 @@ const STEPS = [
   { id: 'audit', cmd: ['backtest-s3/audit-data.js', '--out', `${DQ}.md`] },
   { id: 'corpActions', cmd: ['backtest-s3/corp-actions.js', '--in', `${DQ}.json`] },
   { id: 'priceBasis', cmd: ['backtest-s3/price-basis.js', '--all', '--every', '20'] },
+  /* T195 follow-up: rebased daily levels vs the 1-min open on every fetched stock (data-s3/rebase-check.json) */
+  { id: 'rebaseCheck', cmd: ['backtest-s3/rebase-check.js'] },
   { id: 'run', cmd: ['backtest-s3/run.js', '--sims', '1000', '--tag', T] },
   { id: 'options', cmd: ['backtest-s3/options.js', '--trades', `${OUT(T)}/trades.csv`, '--sims', '1000', '--tag', `${T}-opt`] },
   { id: 'report', cmd: ['backtest-s3/report.js', '--run', OUT(T), '--opt', OUT(`${T}-opt`), '--date', DATE] },

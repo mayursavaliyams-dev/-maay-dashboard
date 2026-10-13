@@ -16,6 +16,7 @@ ok(F.STEPS[1].id === 'audit' && F.STEPS[1].cmd[0] === 'backtest-s3/audit-data.js
   const a = F.STEPS[1].cmd, c = F.STEPS[2].cmd, out = a[a.indexOf('--out') + 1];
   ok(F.STEPS[2].id === 'corpActions' && c[0] === 'backtest-s3/corp-actions.js' && c[c.indexOf('--in') + 1] === out.replace(/\.md$/, '.json'), 'corp-action check reads the JSON the audit step just wrote');
   ok(F.STEPS[3].id === 'priceBasis' && F.STEPS[3].cmd.join(' ') === 'backtest-s3/price-basis.js --all --every 20', 'price basis of every fetched stock measured before the runs');
+  ok(F.STEPS[4].id === 'rebaseCheck' && F.STEPS[4].cmd.join(' ') === 'backtest-s3/rebase-check.js' && F.STEPS[5].id === 'run', 'rebase check of the stock levels runs before the first backtest');
 }
 {
   const ids = F.STEPS.map((s) => s.id), withEnv = F.STEPS.filter((s) => s.env);
