@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EF5X userscripts</title>
+<style>
+  :root { --bg:#f6f7f9; --panel:#fff; --text:#16202e; --muted:#5b6778; --line:#d9dee6; --accent:#1f6feb; --ok:#1d7a53; --warn:#8a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b111b; --panel:#111a28; --text:#e6edf6; --muted:#8291a8; --line:#22314a; --accent:#5b9cff; --ok:#3fbf8a; --warn:#e0a83a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui,Segoe UI,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  ol { padding-left:22px; }
+  li { margin:0 0 18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:0 0 16px; }
+  a.btn, button.btn { display:inline-block; padding:8px 14px; border-radius:7px; border:1px solid var(--accent); background:var(--accent); color:#fff; font:inherit; font-weight:600; text-decoration:none; cursor:pointer; }
+  a.btn.ghost, button.btn.ghost { background:transparent; color:var(--accent); }
+  code, .mono { font-family:ui-monospace,Consolas,monospace; font-size:13px; overflow-wrap:anywhere; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .safe { border-left:4px solid var(--ok); }
+  .limit { border-left:4px solid var(--warn); }
+  #out { color:var(--muted); margin-top:8px; min-height:1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EF5X → Angel One chart</h1>
+  <p class="sub">The dashboard's <b>↗ Broker</b> button opens the Angel One chart with the contract in the link (<code>#ef5x=…</code>). This userscript then types the contract into the chart's <b>Symbol Search</b> and opens it.</p>
+
+  <div class="card">
+    <ol>
+      <li><b>Install a userscript manager</b> in your browser: <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Tampermonkey</a> or <a href="https://violentmonkey.github.io/" target="_blank" rel="noopener noreferrer">Violentmonkey</a> (Chrome / Edge / Firefox; on Android: Kiwi or Firefox with the add-on).</li>
+      <li><b>Install the script:</b> <a class="btn" href="ef5x-angelone-chart.user.js">Install script</a> — the manager shows its install page; check that it says <code>@match https://www.angelone.in/trade/tradeone/chart*</code>, then click Install.</li>
+      <li><b>Test:</b> log in to Angel One in this browser, then press a button below. The chart opens in the tab named <code>angelone-chart</code> (the same tab is reused; only the link's <code>#</code> part changes, no reload). Bottom-right of the Angel One page you should see <i>“EF5X: opened …”</i>.
+        <div class="row">
+          <button class="btn ghost" data-c="AMBUJACEM 27 OCT 2026 CE 280.00">Stock CE</button>
+          <button class="btn ghost" data-c="AMBUJACEM 27 OCT 2026 PE 280.00">Stock PE</button>
+          <button class="btn ghost" data-c="NIFTY 19 OCT 2026 PE 24850.00">NIFTY weekly</button>
+        </div>
+        <div id="out"></div>
+        <div class="sub" style="margin-top:6px">The sample contracts expire; after their expiry the script will say “not found” — use the ↗ Broker button on a live contract instead.</div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="card safe">
+    <b>What it may touch.</b> Only the chart's Symbol Search control and the Symbol Search dialog. Every click is checked: anything labelled buy, sell, order, position, modify, exit, square off or trade is refused. If the dialog is not found it stops and shows a toast. No network calls, no storage, no cookies, no login data.
+  </div>
+  <div class="card limit">
+    <b>Limits.</b> Angel One may change its page; every selector is in the <code>CONFIG</code> block at the top of the script. If the search box shows the name but nothing opens, pick the row by hand — the name is also on your clipboard (the dashboard copies it). Some Angel One modes (scalper) hide the chart's Symbol Search; then the script cannot open it.
+  </div>
+</main>
+<script>
+  (function () {
+    var BASE = 'https://www.angelone.in/trade/tradeone/chart';
+    var out = document.getElementById('out');
+    document.querySelectorAll('button[data-c]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var c = b.getAttribute('data-c');
+        var w = window.open(BASE + '#ef5x=' + encodeURIComponent(c), 'angelone-chart');
+        out.textContent = (w ? 'Opened ' : 'Popup blocked — allow popups for this page. Tried ') + c + ' in tab "angelone-chart".';
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(c).then(function () {}, function () { out.textContent += ' (clipboard not allowed on this page)'; });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
