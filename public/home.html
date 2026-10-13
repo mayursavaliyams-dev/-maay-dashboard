@@ -50,6 +50,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .kv{display:grid;grid-template-columns:auto 1fr auto;gap:3px 10px;align-items:baseline}
 .kv .l{color:var(--muted);font-weight:700;white-space:nowrap}
 .kv .v{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+#cPaper .kv>span:not(.v){min-width:0;overflow-wrap:anywhere} #cPaper .kv .l{white-space:normal} /* T188: 1280 px — long labels wrap inside the card, never past the page */
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
 .list li{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px}
 .list .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
@@ -75,7 +76,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .sp-s{margin-top:2px;font-size:11px} .sp-kv{grid-template-columns:auto 1fr}
 /* T152 Dhan calls card */
 .ac-kv{grid-template-columns:auto 1fr} .ac-kv .v{white-space:normal;overflow-wrap:anywhere} .ac-t .ac-win{display:block;font-size:10px;font-weight:400} .ac-m{margin-top:4px} .ac-m .sp-ok{background:var(--up)} .ac-m .sp-warn{background:var(--warn-solid,var(--warn-text))} .ac-m .sp-bad{background:var(--down)} .ac-m .sp-{background:var(--border)}
-.ac-t{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px} .ac-t th,.ac-t td{padding:2px 4px;text-align:left;border-bottom:1px solid var(--border)} .ac-t th{color:var(--muted);font-weight:700} .ac-t .num{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-t{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px} .ac-t th,.ac-t td{padding:2px 4px;text-align:left;border-bottom:1px solid var(--border)} .ac-t th{color:var(--muted);font-weight:700} .ac-t .num{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:normal} /* T188: "count only" may wrap; digits never break */
 .ac-t .ac-warn td{color:var(--warn-text)} .ac-t .ac-bad td{color:var(--down);font-weight:700} .ac-s{margin-top:4px;font-size:11px}
 /* T57 paper books card: full table, no inner scroll; long names/reasons wrap */
 .pb-kv .l{white-space:normal} .pb-kv .pb-m{font-size:11px;white-space:nowrap}

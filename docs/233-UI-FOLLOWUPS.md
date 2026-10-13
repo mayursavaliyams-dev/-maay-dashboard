@@ -3546,3 +3546,23 @@ Headless Edge 1366/390 GET only: watchlists shows "No rows yet: …", option-sys
 disabled until a change, sideways 0, non-GET 0, console favicon 404 only. Shots reports/ui/2026-10-13/t187/.
 
 **Rollback.** `git revert` the T187 commit (static files, no restart).
+
+## T188 Post-restart live sweep + home sideways fix (2026-10-13 18:4x, after the close, S2)
+
+**Sweep.** After S1's 18:17 restart: 61 live pages at 1366 and 390, GET only (every non-GET aborted):
+JS page errors 0, HTTP 5xx 0, non-GET 0. Text hits are the known legit ones (alerts backend rule text, pop
+"undefined risk"). One new problem: **home.html was 30 px wider than the window at 1366.**
+
+**Cause.** The Dhan calls card (T152) Cap cell for the bot now reads "count only" (new shares, S1 18:0x), and the
+`.ac-t .num` cells were `white-space:nowrap`, so the table was 289 px in a ~260 px card. A 1280 check then
+found the Paper P&L card 24 px too wide (long nowrap labels next to "n=72, PF —, win 78%").
+
+**Fix (public/home.html CSS only).** `.ac-t .num` → `white-space:normal` (digits never break; "count only"
+wraps). `#cPaper .kv>span:not(.v){min-width:0;overflow-wrap:anywhere}` + labels wrap. The value column keeps
+its width — a first try that also shrank `.v` made values overlap the note (seen in the screenshot, fixed
+before commit).
+
+**Result.** home sideways 0 at 1280 / 1366 / 1440 / 390; screenshots reports/ui/2026-10-13/t188/.
+ui-calls 33 → 35; 51 files (ui-* + perf-budget) pass.
+
+**Rollback.** `git revert` the T188 commit (static file, no restart).

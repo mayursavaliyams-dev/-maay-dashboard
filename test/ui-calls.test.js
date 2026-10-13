@@ -100,4 +100,8 @@ console.log('ui-calls (T152: counter numbers, caps, red/amber states, missing fi
   ok(!/method\s*:\s*['"](POST|PUT|DELETE)/i.test(js + page.split('function loadCalls')[1].split('function loadBooks')[0]), 'no write request from the card');
 }
 
+// T188 (headless 18:4x after the 18:17 restart: home 30 px wider than 1366 — the Cap cell "count only" was nowrap)
+ok(/\.ac-t \.num\{[^}]*white-space:normal/.test(page) && !/\.ac-t \.num\{[^}]*nowrap/.test(page), 'calls table: Cap text may wrap (no 30 px sideways scroll at 1366)');
+ok(/#cPaper \.kv>span:not\(\.v\)\{min-width:0/.test(page), 'Paper card: labels / notes wrap, the value column is never squeezed (no overlap at 1280)');
+
 console.log(`\nui-calls: ${pass} passed`);
