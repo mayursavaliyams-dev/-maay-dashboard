@@ -75,6 +75,18 @@
 .uik-tab:hover{color:var(--text);background:var(--panel2)}
 .uik-tab.on{color:var(--info-text);border-bottom-color:var(--info)}
 .uik-tab.off,.uik-sl.off{opacity:.5;cursor:not-allowed}
+/* T196: tabs that do not fit go into "More ▾" (ui-kit.js fitTabs) */
+.uik-tab.uik-ovf{display:none}
+.uik-tmore{position:relative;display:flex;align-items:stretch;flex:none;height:100%}
+.uik-tmore[hidden]{display:none}
+.uik-tmore-btn{background:none;border:0;border-top:2px solid transparent;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit}
+.uik-tmenu{position:absolute;top:100%;right:0;min-width:180px;display:flex;flex-direction:column;padding:4px;z-index:9100;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-2)}
+.uik-tmenu[hidden]{display:none}
+.uik-tmi{display:flex;align-items:center;min-height:36px;padding:0 10px;border-radius:var(--radius-sm);color:var(--text);
+  text-decoration:none;font-weight:800;font-size:var(--fs-12);white-space:nowrap}
+.uik-tmi:hover{background:var(--panel2)}
+.uik-tmi.off{opacity:.5;cursor:not-allowed}
 .uik-right{display:flex;align-items:center;gap:8px;flex:none}
 .uik-search{position:relative}
 .uik-search input{width:150px;height:30px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);
@@ -123,7 +135,7 @@
 .uik-sheet-ft{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted);font-size:var(--fs-12)}
 @media (max-width:600px){
   .uik-top{padding:0 6px 0 56px;gap:6px}
-  .uik-brand,.uik-tabs{display:none}
+  .uik-brand,.uik-tabs,.uik-tmore{display:none}
   .uik-right{margin-left:auto;gap:6px}
   .uik-search{display:none}
   html.uik-search-open .uik-search{display:block;position:fixed;left:8px;right:8px;top:50px;z-index:9100}

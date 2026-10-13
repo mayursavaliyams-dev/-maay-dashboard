@@ -61,4 +61,28 @@ ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflo
   ok(!/overflow(-y)?\s*:\s*(auto|scroll)/.test(t189) && !/max-height/.test(t189), 'the T189 rules add no inner scroll and no height cap');
 }
 
+// T196 (headless 2026-10-13 20:4x): top-bar tabs past the edge (1024: 11 tabs need ~876 px, get 468) → "More ▾" menu
+{
+  const kit = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'ui-kit.js'), 'utf8');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'app.css'), 'utf8');
+  const fit = kit.slice(kit.indexOf('function fitTabs'), kit.indexOf('function openTabMenu'));
+  ok(/id="uikTMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="uikTMenu">More ▾</.test(kit) && /id="uikTMenu" role="menu"[^>]*hidden/.test(kit),
+    'ui-kit: a "More ▾" button + menu sit after the tab list, closed and hidden until tabs overflow');
+  ok(/box\.scrollWidth <= box\.clientWidth \+ 1/.test(fit) && /if \(act && TABS\[j\] === act\) continue;/.test(fit) && /links\[j\]\.classList\.add\('uik-ovf'\)/.test(fit),
+    'fitTabs: only when the tabs overflow; moves tabs last-first; the page\'s own tab always stays in the bar');
+  ok(/MOBILE_Q\)\.matches/.test(fit), 'fitTabs: ≤ 600 px does nothing (bottom bar + More sheet own the phone)');
+  ok(/fitTabs\(\);\n  \}/.test(kit) && /new ResizeObserver\(function \(\) \{ requestAnimationFrame\(fitTabs\); \}\)\.observe\(rgt\)/.test(kit),
+    'fitTabs runs on every place() (resize) and when the clock / market chip change width');
+  ok(/openMore\(false\); openTabMenu\(false\);/.test(kit) && /closest\('#uikTMore'\)\) openTabMenu\(false\)/.test(kit),
+    'the menu closes on Escape and on a click outside it');
+  ok(/\.uik-tab\.uik-ovf\{display:none\}/.test(app) && /\.uik-tmore\[hidden\]\{display:none\}/.test(app) && /\.uik-brand,\.uik-tabs,\.uik-tmore\{display:none\}/.test(app),
+    'app.css: moved tabs hidden in the bar, More hidden when not needed and on phone');
+  const tm = app.slice(app.indexOf('T196'), app.indexOf('.uik-right{'));
+  ok(!/overflow(-y)?\s*:\s*(auto|scroll)/.test(tm) && !/max-height/.test(tm), 'the T196 menu adds no inner scroll and no height cap');
+  // home Market card: rows need 260 px, the card gives 204 (1024) / 229 (1366) → CLOSED chips were past the card edge
+  const home = fs.readFileSync(path.join(__dirname, '..', 'public', 'home.html'), 'utf8');
+  ok(/#market\{container-type:inline-size\}/.test(home) && /@container \(max-width:270px\)\{ #market \.kv\{grid-template-columns:auto 1fr\} #market \.kv>span:nth-child\(3n\)\{grid-column:2;justify-self:end\}/.test(home),
+    'home.html: in a narrow Market card the CLOSED / VIX chip goes under its value (inside the card), wide cards unchanged');
+}
+
 console.log(`\nui-width: ${pass} passed`);

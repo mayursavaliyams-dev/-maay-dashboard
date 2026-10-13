@@ -3621,3 +3621,32 @@ two-line labels cannot close a 408 px gap → needs a "More ▾" overflow menu (
 one). Also home Market card: the CLOSED chips are clipped inside the card at 1024 (not a page scroll).
 
 Shots reports/ui/2026-10-13/t189/. Rollback: `git revert` the T189 commit (static files, no restart).
+
+## T196 top-bar "More ▾" menu + home Market card chips (2026-10-13 20:4x, after the close, S2)
+
+Problem (from T189): at 601-1240 px the 11 top-bar tabs need ~876 px and get ~398-468, so the last tabs sat in a
+hidden-scrollbar sideways box (swipe or rail only). Measured now: it also happens at 1280 (5 tabs past), 1366
+(4 past) and even 1920 (SETTINGS past). Home Market card: rows need 260 px, the card gives 204 px (1024) /
+229 px (1366) → the CLOSED chips and the VIX regime pill were drawn past the card edge.
+
+Change (static files, no restart):
+- public/js/ui-kit.js: a "More ▾" button + menu after the tab list (hidden until needed). fitTabs() runs on every
+  place() (load + resize) and when .uik-right changes width (clock / market chip text; ResizeObserver on that box
+  only, so no feedback loop). It moves tabs that do not fit, last first, into the menu; the page's own tab always
+  stays in the bar. Menu closes on Escape and on a click outside. ≤ 600 px does nothing (bottom bar + More sheet).
+- public/css/app.css: .uik-tab.uik-ovf hidden, .uik-tmore / .uik-tmenu / .uik-tmi styles; phone hides .uik-tmore.
+  No inner scroll, no height cap.
+- public/home.html: #market is an inline-size container; at ≤ 270 px the chip column moves under its value
+  (grid 2 columns, chip right-aligned). Wide cards (1920: 364 px; phone 338 px) unchanged.
+- ui-kit.js ?v=20261013d → 20261013e on all 59 pages (version-only diffs).
+
+Measured (headless Edge, GET only, every non-GET aborted):
+- home 1024: bar shows HOME/SCANNER/MULTIPLIER/NEWS DIAGRAM + More (7 in menu); 1280: 5 in menu; 1366: 4; 1920: 1;
+  390: no More (phone bottom bar). Menu opens under the button, on top of the ticker and cards; Escape closes it.
+- active tab kept in the bar: option-system (SETTINGS), alerts (ALERTS), iv-oi-ema?tab=reversal (REVERSAL).
+- sweep of all 59 ui-kit pages at 1024: tabs past the edge 0, active hidden 0, page errors 0, sideways 0
+  (results-watch 1 px, pre-existing from T189); non-GET only the known compute POSTs (greeks, payoff), aborted.
+- home Market card 1024 / 1366: content 260 → 204 / 229 px (= card), nothing past the edge; 1920 / 390 unchanged.
+
+Tests: test/ui-width.test.js 13 → 21; all ui-* + perf-budget + testing-rule + repo-integrity pass.
+Shots reports/ui/2026-10-13/t196/. Scratch tmp/s2-t196-*.js. Rollback: `git revert` the T196 commit.

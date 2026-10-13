@@ -911,6 +911,10 @@
     bar.innerHTML = ''
       + '<a class="uik-brand" href="/home.html" title="Antigravity Pro — home"><span class="uik-logo" aria-hidden="true">◆</span><span class="uik-name">ANTIGRAVITY</span></a>'
       + '<div class="uik-tabs" role="navigation" aria-label="Main sections">' + tabs + '</div>'
+      + '<div class="uik-tmore" id="uikTMore" hidden>'
+      +   '<button type="button" class="uik-tab uik-tmore-btn" id="uikTMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="uikTMenu">More ▾</button>'
+      +   '<div class="uik-tmenu" id="uikTMenu" role="menu" aria-label="More sections" hidden></div>'
+      + '</div>'
       + '<div class="uik-right">'
       +   '<div class="uik-search" role="search">'
       +     '<label for="uikQ" class="uik-sr">Search a symbol (F&amp;O stocks and indices)</label>'
@@ -955,8 +959,39 @@
     var tb = document.querySelectorAll('.uik-theme');
     for (var k = 0; k < tb.length; k++) tb[k].addEventListener('click', toggleTheme);
     document.getElementById('uikSearchBtn').addEventListener('click', focusSearch);
+    document.getElementById('uikTMoreBtn').addEventListener('click', function (e) {
+      e.stopPropagation(); openTabMenu(document.getElementById('uikTMenu').hidden);
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('#uikTMore')) openTabMenu(false); });
     wireSearch();
     paintThemeButtons();
+  }
+
+  /* T196: at 601–1240 px the 11 tabs need ~876 px and get ~468, so ALERTS /
+     REPORTS / SETTINGS sat past the edge (swipe or rail only). Tabs that do not
+     fit move, last first, into a "More ▾" menu; the page's own tab always stays
+     in the bar. ≤ 600 px the tabs are hidden anyway (bottom bar + More sheet). */
+  function fitTabs() {
+    var box = document.querySelector('#uikTop .uik-tabs'), wrap = document.getElementById('uikTMore'), menu = document.getElementById('uikTMenu');
+    if (!box || !wrap || !menu) return;
+    var links = box.querySelectorAll('.uik-tab');
+    for (var i = 0; i < links.length; i++) links[i].classList.remove('uik-ovf');
+    wrap.hidden = true;
+    if (window.matchMedia(MOBILE_Q).matches || box.scrollWidth <= box.clientWidth + 1) { openTabMenu(false); menu.innerHTML = ''; return; }
+    wrap.hidden = false;                                 // the button takes its room first
+    var act = activeTab(), out = [];
+    for (var j = links.length - 1; j >= 0 && box.scrollWidth > box.clientWidth + 1; j--) {
+      if (act && TABS[j] === act) continue;
+      links[j].classList.add('uik-ovf'); out.unshift(TABS[j]);
+    }
+    var h = '';
+    for (var k = 0; k < out.length; k++) h += tabLink(out[k], false, 'uik-tmi').replace('<a ', '<a role="menuitem" ');
+    menu.innerHTML = h;
+  }
+  function openTabMenu(on) {
+    var m = document.getElementById('uikTMenu'), b = document.getElementById('uikTMoreBtn');
+    if (!m || !b) return;
+    m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
 
   function openMore(on) {
@@ -984,6 +1019,7 @@
     /* No ticker on this page (or not yet loaded): pad for the bar alone. When
        the ticker runs it overwrites this with bar + strip. */
     if (!window.__agTicker) document.body.style.paddingTop = TOP_H + 'px';
+    fitTabs();
   }
   var placing = false;
   function schedulePlace() {               // after rail.js's own resize handler has run
@@ -998,7 +1034,7 @@
   }
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'Escape') { openMore(false); root.classList.remove('uik-search-open'); return; }
+    if (e.key === 'Escape') { openMore(false); openTabMenu(false); root.classList.remove('uik-search-open'); return; }
     if (typing(e.target)) return;
     if (e.key === '/') { e.preventDefault(); focusSearch(); return; }
     if (e.key === 'g') { gAt = Date.now(); return; }
@@ -1071,6 +1107,9 @@
     if (window.__agTicker) window.dispatchEvent(new Event('resize'));
     setTimeout(place, 0);                  // rail.js sets its padding in the same tick
     window.addEventListener('resize', schedulePlace);
+    /* the clock / market chip change width after load (text, CLOSED → OPEN): re-fit the tabs then too.
+       Only .uik-right is watched — fitTabs itself never changes its size, so no loop. */
+    if (window.ResizeObserver) { var rgt = document.querySelector('#uikTop .uik-right'); if (rgt) new ResizeObserver(function () { requestAnimationFrame(fitTabs); }).observe(rgt); }
     document.addEventListener('keydown', onKey);
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: light)');

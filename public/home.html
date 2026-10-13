@@ -52,6 +52,8 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .kv .l{color:var(--muted);font-weight:700;white-space:nowrap}
 .kv .v{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
 #cPaper .kv>span:not(.v){min-width:0;overflow-wrap:anywhere} #cPaper .kv .l{white-space:normal} /* T188: 1280 px — long labels wrap inside the card, never past the page */
+#market{container-type:inline-size}
+@container (max-width:270px){ #market .kv{grid-template-columns:auto 1fr} #market .kv>span:nth-child(3n){grid-column:2;justify-self:end} #market .kv>span:nth-child(3n):empty{display:none} } /* T196: the card is 204-229 px at 1024-1366 and the rows need 260 → CLOSED / VIX chips go under the value instead of past the card edge */
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
 .list li{display:flex;align-items:center;gap:6px;min-width:0;min-height:22px}
 .list .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
@@ -208,7 +210,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
   </div>
 </main>
 <script src="/js/rail.js?v=20261005-restored"></script>
-<script src="/js/ui-kit.js?v=20261013d"></script>
+<script src="/js/ui-kit.js?v=20261013e"></script>
 <script src="/js/fit.js"></script>
 <script src="/js/feed-state.js?v=20261012"></script>
 <script src="/js/home-restart.js?v=20261011"></script>
