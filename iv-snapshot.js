@@ -17,8 +17,11 @@
      index  : data/warehouse/L0_raw/chain/<INST>/<day>.jsonl, written by
               warehouse-capture.js every 300 s — the latest snapshot at or before
               15:15 IST, the ATM row of that snapshot.
-              FINNIFTY and MIDCPNIFTY are not captured (CAPTURE_INSTRUMENTS
-              defaults to NIFTY,SENSEX,BANKNIFTY) → null rows with that reason.
+              FINNIFTY and MIDCPNIFTY are not captured → null rows with the reason.
+              T137 (measured 2026-10-13): the capture asks the bot's
+              /api/options/chain, which serves NIFTY, BANKNIFTY and SENSEX only
+              ("Unknown instrument" for FINNIFTY), so CAPTURE_INSTRUMENTS alone
+              cannot add them.
      universe: data/stock-universe.json, rows with f === 1 (210 F&O stocks).
 
    STORE — data/iv-history/iv_history.jsonl (IV_HISTORY_FILE overrides).
@@ -39,6 +42,8 @@ const ROOT = __dirname;
 const IST_MS = 330 * 60000;
 const INDICES = ['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'SENSEX'];
 const CUTOFF_MIN = 15 * 60 + 15;
+// T137: the instruments the bot's /api/options/chain serves (warehouse-capture asks that route)
+const CHAIN_ROUTE_SERVES = ['NIFTY', 'BANKNIFTY', 'SENSEX'];
 
 const P = {
   history: () => process.env.IV_HISTORY_FILE || path.join(ROOT, 'data', 'iv-history', 'iv_history.jsonl'),
@@ -104,6 +109,12 @@ function stockRows(day, symbols = universe()) {
   });
 }
 
+function noCaptureReason(inst) {
+  return CHAIN_ROUTE_SERVES.includes(inst)
+    ? `no chain captured for ${inst} (warehouse-capture CAPTURE_INSTRUMENTS does not include it)`
+    : `no chain captured for ${inst} (the bot's /api/options/chain serves NIFTY, BANKNIFTY and SENSEX only, so warehouse-capture cannot capture it)`;
+}
+
 /** index rows from the warehouse chain capture */
 function indexRows(day, insts = INDICES) {
   const cut = cutoffMs(day);
@@ -111,7 +122,7 @@ function indexRows(day, insts = INDICES) {
     const file = path.join(P.chainDir(), inst, `${day}.jsonl`);
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     const snaps = readLines(file);
-    if (!snaps) return emptyRow(day, inst, 'index', fs.existsSync(path.join(P.chainDir(), inst)) ? `no chain file ${rel}` : `no chain captured for ${inst} (warehouse-capture CAPTURE_INSTRUMENTS does not include it)`);
+    if (!snaps) return emptyRow(day, inst, 'index', fs.existsSync(path.join(P.chainDir(), inst)) ? `no chain file ${rel}` : noCaptureReason(inst));
     let best = null;
     for (const s of snaps) if (s && s.kind === 'chain' && Number.isFinite(s.ts) && s.ts <= cut && (!best || s.ts > best.ts)) best = s;
     if (!best) return emptyRow(day, inst, 'index', `no chain snapshot at or before 15:15 IST in ${rel}`);

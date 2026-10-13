@@ -233,3 +233,15 @@ After: window 2026-05-29 … 2026-07-13 (31 trading days) added → 93 trading d
 - Backups: `backups/s1-steps347_2026-10-10/` (iv_history before, after the 504 run, after the cache fill; progress; runs; the tool).
 
 **Risk module (step 7).** Restart survival, daily-loss stop (≤ −limit, exactly −10,000 blocks), 2-consecutive-loss stop (a win resets), day roll-over and default scope `own` verified in `test/risk-module.test.js` §7 (81 assertions). **Bug fixed:** an own position still OPEN at IST midnight vanished on the next day (counters were read from today's file only) → `max_open_trades` and one-per-underlying would have allowed a second position on the same stock. Now open entries carry across days until their exit (`carriedOpen` names them); the exit books its P&L on its own day; duplicate ids are refused across days; a torn own day-file with no `.bak` (today or earlier) → `canEnter` denies. `status()` default scope stays `account` (a display); `canEnter()` default is `own`.
+
+## Addendum 2026-10-13 23:1x — T137 step 1 (S1 loop): FINNIFTY / MIDCPNIFTY in the 15:15 IV job
+
+**Problem.** Every 15:15 run writes FINNIFTY and MIDCPNIFTY as all-null rows ("no chain captured … CAPTURE_INSTRUMENTS does not include it"), so their IV percentile depends on a manual backfill.
+
+**Measured (Verified).**
+- One GET to the live bot: `/api/options/chain?instrument=FINNIFTY` → `ok:false`, "Unknown instrument", `supported: [SENSEX, NIFTY, BANKNIFTY, ALL]`. warehouse-capture asks exactly this route, so **adding FINNIFTY to CAPTURE_INSTRUMENTS would only log an error every 300 s**. The old reason text pointed at the wrong fix. (The route refusing them is correct: FINNIFTY / MIDCPNIFTY are catalog-only, tradingEnabled false — widening the chain route is not the way.)
+- `node tools/iv-backfill-dhan.js --yes-call-dhan --only FINNIFTY,MIDCPNIFTY --days 1 --max-calls 4` at 23:12 (after 15:35, outside the bot's window): **4 Dhan calls** (S1 tools share), both 10-13 rows upgraded from all-null: FINNIFTY ATM 25200 IV CE 16.89 / PE 15.32, MIDCPNIFTY ATM 13725 IV CE 17.38 / PE 17.77; 0 errors.
+
+**Step 1 done (this run).** `iv-snapshot.js` reason for an instrument the chain route does not serve now says so: "no chain captured for FINNIFTY (the bot's /api/options/chain serves NIFTY, BANKNIFTY and SENSEX only, so warehouse-capture cannot capture it)". For NIFTY / BANKNIFTY / SENSEX the old CAPTURE_INSTRUMENTS text stays (there it is the right fix). The "no chain captured for" prefix is kept (phase0 + T175 read it). Test `test/iv-snapshot-reason-t137.test.js` 11/11 (failed first on the old code). Backup `backups/s1-t137-2315_2026-10-13/iv-snapshot.js`. Live after the next restart (the module is cached by the running server).
+
+**Step 2 (next loop, not built).** Run the same backfill for FINNIFTY + MIDCPNIFTY once per trading day after 15:35 (4 governed calls/day, S1 tools share), from the evening job, so the 15:15 null rows are upgraded the same evening. Acceptance stays: both rows "ok" daily; IV-percentile coverage of the universe reported (≥ 90 %). Needs a characterization test of the evening job first (a new broker call in a live job).
