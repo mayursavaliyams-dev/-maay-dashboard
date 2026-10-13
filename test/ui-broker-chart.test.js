@@ -14,6 +14,8 @@
  *    Settings" with the settings link; unsafe → not opened + warning; a left-click on the name is NOT taken
  *    (the page's chart drawer keeps it); middle-click (auxclick button 1) and a 550 ms long-press open the broker;
  *    a short tap does not; the config is fetched ONCE per page.
+ *    T180: an angelone.in link opens in ONE named tab "angelone-chart" with no noopener (reused per click, S1
+ *    MAILBOX 14:3x); a null return there = popup blocked → warning; every other host keeps noopener,noreferrer.
  * 5. option-system.html Broker chart card: without the S1 key Save is disabled + the waiting note, no POST; with
  *    the key (mocked fetch) Save runs dryRun → confirm → POST /api/config/change {confirm:true}; cancel = no POST;
  *    a dry-run refusal stops before the dialog; Test opens with noopener and never POSTs.
@@ -187,6 +189,30 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
   ok(E3.copies[0] === TXT && /Copied — opened the Dhan chart/.test(E3.toasts[0].title), 'deep link still copies the name');
   E3.fire('click', treeOf(E3.C.html(AMB)).b); await ticks();
   eq(E3.opens[1].u, 'https://web.dhan.co/', 'same template, contract without securityId → base URL');
+
+  // T180: Angel One = ONE named tab "angelone-chart" without noopener (S1 MAILBOX 14:3x); every other host unchanged
+  const BT = (u) => plainOf(E3.C.brokerTab(u));
+  eq(BT('https://www.angelone.in/trade/tradeone/chart#ef5x=X'), { name: 'angelone-chart', features: '', named: true }, 'brokerTab: www.angelone.in → named tab "angelone-chart", no noopener (tab reused)');
+  eq(BT('https://angelone.in/x').name, 'angelone-chart', 'brokerTab: bare angelone.in → the same named tab');
+  ['https://web.dhan.co/charts', 'https://angelone.in.evil.com/x', 'https://notangelone.in/x', 'http://www.angelone.in/x', '', null].forEach((u) =>
+    eq(BT(u), { name: '_blank', features: 'noopener,noreferrer', named: false }, 'brokerTab: ' + JSON.stringify(u) + ' → new tab with noopener,noreferrer'));
+  const ANG = { values: { brokerChart: { broker: 'Angel One', baseUrl: 'https://www.angelone.in/trade/tradeone/chart', symbolUrlTemplate: 'https://www.angelone.in/trade/tradeone/chart#ef5x={SYMBOL}' } } };
+  const E7 = makeEnv(ANG), tab7 = {};
+  E7.ctx.open = (u, n, f) => { E7.opens.push({ u, n, f }); return tab7; };   // a named open returns the tab
+  E7.fire('click', treeOf(E7.C.html(AMB)).b); await ticks();
+  eq(E7.opens, [{ u: 'https://www.angelone.in/trade/tradeone/chart#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', n: 'angelone-chart', f: '' }], 'Angel One {SYMBOL} in the #fragment → deep link opens in the named tab "angelone-chart" (no noopener)');
+  ok(E7.copies[0] === TXT && /Copied — opened the Angel One chart/.test(E7.toasts[0].title), 'Angel One deep link still copies the name (clipboard fallback) + toast');
+  E7.fire('click', treeOf(E7.C.html(AMB)).b); await ticks();
+  eq([E7.opens.length, E7.opens[1].n], [2, 'angelone-chart'], 'second click targets the SAME named tab (reused, not a new one)');
+  const E8 = makeEnv({ values: { brokerChart: { broker: 'Angel One', baseUrl: 'https://www.angelone.in/trade/tradeone/chart', symbolUrlTemplate: '' } } });
+  E8.ctx.open = (u, n, f) => { E8.opens.push({ u, n, f }); return {}; };
+  E8.fire('click', treeOf(E8.C.html(AMB)).b); await ticks();
+  ok(E8.opens[0].n === 'angelone-chart' && /Angel One chart opened in its tab "angelone-chart"/.test(E8.toasts[0].body), 'base URL on Angel One → named tab; toast names the tab');
+  const E9 = makeEnv(ANG);   // default fake open returns null = popup blocked for a named open
+  E9.fire('click', treeOf(E9.C.html(AMB)).b); await ticks();
+  ok(E9.copies[0] === TXT && E9.toasts[0].priority === 'warn' && /popup blocked: allow popups/.test(E9.toasts[0].title) && /did not open/.test(E9.toasts[0].body), 'named open returns null → "popup blocked" warning, the name is still copied');
+  const kitSrc = read('js/ui-kit.js');
+  ok(/api\.brokerTab = brokerTab;/.test(kitSrc) && /'angelone-chart'/.test(kitSrc), 'ui-kit.js copy has the same named-tab rule');
 
   // unsafe config → refused
   const E4 = makeEnv({ values: { brokerChart: { broker: 'X', baseUrl: 'https://web.dhan.co/?access_token=abc', symbolUrlTemplate: '' } } });

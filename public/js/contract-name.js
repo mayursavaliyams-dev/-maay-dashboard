@@ -22,7 +22,8 @@
 
    T176 (owner 2026-10-13): a "↗ Broker" button sits after Copy. Click = copy the exact name + open
    brokerChart.baseUrl (or the filled brokerChart.symbolUrlTemplate: {TOKEN} = Dhan securityId, {SYMBOL} = the
-   name) in a new tab (noopener,noreferrer) + toast. Middle-click / ~550 ms long-press on the NAME do the same;
+   name) in a new tab (noopener,noreferrer) + toast; an angelone.in link opens in ONE named tab "angelone-chart"
+   (no noopener, reused per click; T180). Middle-click / ~550 ms long-press on the NAME do the same;
    a left-click on the name stays the page's own chart drawer. Config: GET /api/option-system, read once per
    page. agContract.isSafeBrokerUrl() refuses links that carry login/session keys (token/session/auth/jwt/key/
    password, user:pass@) — such a link is never opened. Settings card: /option-system.html#brokerCard.
@@ -305,22 +306,40 @@
     document.body.appendChild(el);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4000);
   }
-  /* openBroker(text, sid): copy the exact name AND open the broker chart (new tab, noopener,noreferrer) */
+  /* T180 (owner via S1 MAILBOX 2026-10-13 14:3x): an Angel One link opens in ONE named tab "angelone-chart" WITHOUT
+     noopener — a cross-origin named tab is reused only by a familiar opener (with noopener every click = new tab); the
+     userscript (public/userscripts/ef5x-angelone-chart.user.js) then switches the chart in place. Only that host;
+     every other broker keeps a new tab with noopener,noreferrer. */
+  var ONE_TAB = [['angelone.in', 'angelone-chart']];
+  function brokerTab(url) {
+    var m = /^https:\/\/([^\/?#:]+)/i.exec(String(url || '')), host = m ? m[1].toLowerCase() : '';
+    for (var i = 0; i < ONE_TAB.length; i++) {
+      var d = ONE_TAB[i][0];
+      if (host === d || host.slice(-(d.length + 1)) === '.' + d) return { name: ONE_TAB[i][1], features: '', named: true };
+    }
+    return { name: '_blank', features: 'noopener,noreferrer', named: false };
+  }
+  /* openBroker(text, sid): copy the exact name AND open the broker chart (brokerTab: a new tab with noopener,noreferrer,
+     or the broker's one named tab) */
   function openBroker(text, sid) {
     text = String(text == null ? '' : text);
     var go = function (cfg) {
-      var t = brokerTarget(cfg, text, sid), opened = false;
+      var t = brokerTarget(cfg, text, sid), opened = false, blocked = false, tab = brokerTab(t.url);
       if (t.url) {
-        try { window.open(t.url, '_blank', 'noopener,noreferrer'); opened = true; } catch (e) { catchT('broker.open', e, 'window.open threw (popup blocker?)'); }
+        try {
+          var w = window.open(t.url, tab.name, tab.features);
+          if (tab.named) { opened = !!w; blocked = !w; } else opened = true;   // noopener always returns null; a named open returns the tab or null = blocked
+        } catch (e) { catchT('broker.open', e, 'window.open threw (popup blocker?)'); }
       }
       return copyRaw(text).then(function (okCopy) {
         var name = cfg && cfg.broker ? cfg.broker : 'broker';
         if (t.mode === 'refused') brokerToast({ title: (okCopy ? 'Copied' : 'Copy failed') + ' — broker link NOT opened', body: t.why, priority: 'warn', href: BROKER_SETTINGS, openText: 'Fix in Settings', timeout: 7000 });
         else if (t.mode === 'none' && cfg && cfg.unavailable) brokerToast({ title: okCopy ? 'Copied — broker settings not loaded yet (busy page); paste in symbol search' : 'Copy failed — select the name by hand', body: text + ' · click ↗ Broker again in a moment', priority: 'warn', href: BROKER_SETTINGS, openText: 'Broker chart settings', timeout: 6000 });
         else if (t.mode === 'none') brokerToast({ title: okCopy ? 'Copied — set the broker chart URL in Settings' : 'Copy failed — select the name by hand', body: text, priority: okCopy ? 'ok' : 'warn', href: BROKER_SETTINGS, openText: 'Open Settings → Broker chart', timeout: 6000 });
+        else if (blocked) brokerToast({ title: (okCopy ? 'Copied' : 'Copy failed') + ' — popup blocked: allow popups for this page', body: text + ' · the ' + name + ' chart did not open', priority: 'warn', timeout: 6000 });
         else if (t.mode === 'deep') brokerToast({ title: okCopy ? 'Copied — opened the ' + name + ' chart' : 'Opened the ' + name + ' chart (copy failed)', body: text, priority: okCopy ? 'ok' : 'warn', timeout: 3500 });
-        else brokerToast({ title: okCopy ? 'Copied — paste in symbol search' : 'Copy failed — type the name in symbol search', body: text + (opened ? ' · ' + name + ' chart opened in a new tab' : ''), priority: okCopy ? 'ok' : 'warn', timeout: 4500 });
-        return { mode: t.mode, url: t.url, copied: okCopy, opened: opened };
+        else brokerToast({ title: okCopy ? 'Copied — paste in symbol search' : 'Copy failed — type the name in symbol search', body: text + (opened ? ' · ' + name + ' chart opened in ' + (tab.named ? 'its tab "' + tab.name + '"' : 'a new tab') : ''), priority: okCopy ? 'ok' : 'warn', timeout: 4500 });
+        return { mode: t.mode, url: t.url, copied: okCopy, opened: opened, tab: t.url ? tab.name : null };
       });
     };
     if (brokerCfg) { if (!brokerCache) brokerConfig(); return go(brokerCfg); }   // cached: window.open runs inside the click itself (no popup block); refresh in the background
@@ -396,6 +415,7 @@
   api.brokerFromApi = brokerFromApi;
   api.brokerConfig = brokerConfig;
   api.openBroker = openBroker;
+  api.brokerTab = brokerTab;
   api.BROKER_SETTINGS = BROKER_SETTINGS;
   window.agContract = api;
   /* T173-CONTRACT-END */

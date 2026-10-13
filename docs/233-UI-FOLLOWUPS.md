@@ -3291,3 +3291,36 @@ its validator (MAILBOX 13:55).
 
 **Rollback.** Copy back from `backups/t176-broker_2026-10-13/` (contract-name.js, ui-kit.js, option-system.html and
 the 34 pages) or `git revert` the T176 commit. Static files, no restart.
+
+## T180 Angel One opens in one reused tab (2026-10-13 14:3x, market hours, S2)
+
+**Why.** Owner order relayed by S1 (MAILBOX 14:3x, docs/253): the Angel One userscript
+(public/userscripts/ef5x-angelone-chart.user.js) switches the chart inside ONE tab named "angelone-chart". T176
+opened every broker link with `noopener,noreferrer`; with noopener the browser opens a new tab on every click,
+because a cross-origin named tab is reused only by a familiar opener.
+
+**What changed** (public/js/contract-name.js and the identical block in public/js/ui-kit.js):
+- New `brokerTab(url)` (exported as `agContract.brokerTab`). Host `angelone.in` or a sub-domain of it, over https →
+  `window.open(url, 'angelone-chart', '')`. Every other host (Dhan etc.), http, or a look-alike host such as
+  `angelone.in.evil.com` / `notangelone.in` → unchanged: a new tab with `noopener,noreferrer`.
+- A named open returns the tab; `null` means the popup was blocked → warning toast "popup blocked: allow popups for
+  this page"; the contract name is still copied (clipboard fallback kept). Middle-click and long-press use the same
+  path.
+- The base-URL toast names the tab ("Angel One chart opened in its tab "angelone-chart"").
+- Cache bump: contract-name.js `?v=20261013b → c` (35 pages), ui-kit.js `?v=20261011 → 20261013c` (59 pages).
+  test/ui-qa now checks that every v2 page uses the SAME ui-kit version (any date) instead of one fixed string.
+
+**Trade-off (Opinion).** Without noopener the Angel One tab holds `window.opener` to our page: it could only
+navigate it (reverse tab-nabbing). This is limited to the one https broker host the owner chose; every other host
+keeps noopener. The `#ef5x=` fragment template S1 will set (T179) passes isSafeBrokerUrl (fragment key `ef5x` is not
+a secret key).
+
+**Tests.** test/ui-broker-chart 101 → 115 (host rule incl. look-alikes, Angel One deep link in the #fragment opens
+in the named tab with no features, second click same tab, base-URL toast, null = blocked warning, ui-kit parity).
+All 49 ui-* + perf-budget + no-repaint + ema-scanner pass. Headless Edge 1440/390, GET only: dashboard, alerts,
+iv-oi-ema, option-system, home — page errors 0, sideways 0, non-GET 0, live files carry the rule.
+
+**Live effect today.** None until S1 T179 sets brokerChart (values are '' now → copy only).
+
+**Rollback.** Copy back from `backups/t180-onetab_2026-10-13/` or `git revert` the T180 commit. Static files, no
+restart.

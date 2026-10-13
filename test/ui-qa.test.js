@@ -35,7 +35,8 @@ for (const f of ['ui-kit.js', 'ui-help.js', 'ui-table.js', 'ui-chart.js', 'ticke
   let err = null; try { new vm.Script(read('js/' + f), { filename: f }); } catch (e) { err = e.message; }
   ok(!err, `js/${f} parses${err ? ': ' + err : ''}`);
 }
-ok(v2.every((f) => /\/js\/ui-kit\.js\?v=20261011/.test(read(f))), 'every v2 page loads the same ui-kit.js version (cache cannot mix old and new kit)');
+const kitVers = v2.map((f) => (/\/js\/ui-kit\.js\?v=(\d{8}[a-z]?)"/.exec(read(f)) || [])[1]);
+ok(kitVers.every((v) => v && v === kitVers[0]), `every v2 page loads the same ui-kit.js version (cache cannot mix old and new kit): ${[...new Set(kitVers)].join(', ')}`);
 
 // ── Step 3: home ────────────────────────────────────────────────────────────
 ok(!/coming in Step 3|Placeholder only/.test(home), 'home.html is no longer the placeholder');
@@ -196,7 +197,7 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
 
   // signal-heatmap: migrated to v2 + partial-confluence honesty (Part B #7, #8)
   const sh = read('signal-heatmap.html');
-  ok(/<html[^>]*data-ui="v2"/.test(sh) && /css\/app\.css/.test(sh) && /\/js\/ui-kit\.js\?v=20261011/.test(sh), 'signal-heatmap is a v2 page (app.css + ui-kit shell)');
+  ok(/<html[^>]*data-ui="v2"/.test(sh) && /css\/app\.css/.test(sh) && /\/js\/ui-kit\.js\?v=\d{8}[a-z]?"/.test(sh), 'signal-heatmap is a v2 page (app.css + ui-kit shell)');
   ok(/id="tbLive"/.test(sh) && /\$\{av\}\/\$\{tf\} live/.test(sh), 'signal-heatmap states "N/11 live" in the top bar');
   ok(/const liveMin\s+= covKnown \? Math\.ceil\(tf \* 8 \/ 11\) : null;/.test(sh) && /const thin\s+= !covKnown \|\| av < liveMin;/.test(sh), 'below 8 of 11 live (or coverage unknown) is PARTIAL DATA');
   ok(/PARTIAL DATA — \$\{covKnown \? av \+ '\/' \+ tf : '\?'\} live · WAIT/.test(sh) && /engine raw \(partial\)/.test(sh), 'on partial data the verdict reads "PARTIAL DATA — N/11 live · WAIT" and the engine numbers stay visible as raw');
@@ -247,7 +248,7 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
 /* Next Session Outlook page (docs/227 hand-over, docs/234) */
 {
   const ol = read('outlook.html'), olJs = strip(inline(ol).join('\n'));
-  ok(/<html[^>]*data-ui="v2"/.test(ol) && /\/js\/rail\.js/.test(ol) && /\/js\/ui-kit\.js\?v=20261011/.test(ol) && /\/js\/fit\.js/.test(ol) && (ol.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1, 'outlook: v2 page with rail, ui-kit shell, fit.js and exactly one fit region');
+  ok(/<html[^>]*data-ui="v2"/.test(ol) && /\/js\/rail\.js/.test(ol) && /\/js\/ui-kit\.js\?v=\d{8}[a-z]?"/.test(ol) && /\/js\/fit\.js/.test(ol) && (ol.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1, 'outlook: v2 page with rail, ui-kit shell, fit.js and exactly one fit region');
   ok(/\{ h: '\/outlook\.html',[^}]*k: 'live'/.test(rail), 'outlook: rail entry in the Live group');
   ok(['/latest', "/model'", "/indicators'", "/sectors'", "/accuracy'", "/history?days="].every((u) => olJs.includes(u)) && /BASE = '\/api\/outlook'/.test(olJs), 'outlook: reads all six endpoints (latest, history, accuracy, indicators, sectors, model)');
   ok(/'\/ws\/outlook'/.test(olJs) && /j\.type === 'hello'/.test(olJs) && /j\.type === 'update'/.test(olJs) && /K\.poll\(tick/.test(olJs), 'outlook: live through WS /ws/outlook (hello + update) with a polling fallback');
