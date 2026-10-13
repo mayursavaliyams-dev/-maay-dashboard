@@ -3324,3 +3324,83 @@ iv-oi-ema, option-system, home — page errors 0, sideways 0, non-GET 0, live fi
 
 **Rollback.** Copy back from `backups/t180-onetab_2026-10-13/` or `git revert` the T180 commit. Static files, no
 restart.
+
+## T182 Running strikes watchlist (2026-10-13 17:1x, after the close, S2)
+
+**Owner order.** A "RUNNING STRIKES" filter on the watchlist page (/watchlists.html): a toggle, preset chips, 11
+columns, sorted by Run Score, live per closed candle, a click opens our chart drawer on the contract's premium, a
+↗ Broker button, cards on a phone. Information only: no CALL/PUT advice.
+
+**What the owner sees.**
+- Top right: a **RUNNING STRIKES** toggle (aria-pressed). On (default) = the "Running strikes" card above the lists.
+- Chips: **Running ≥ 7**, **Running ≥ 8 & Buying**, **Index only**, **Stocks only**, **All**.
+  - The two score chips are one group (picking one clears the other); Index / Stocks are one group. The groups
+    combine (AND). "All" clears every chip. Toggle + chips are kept in localStorage `ag.runningStrikes.v1`
+    (try/catch → agCatch; a blocked storage just uses the defaults).
+  - Thresholds use the score exactly as sent (signed): −7.2 is not "≥ 7". A row with no score or no segment
+    never passes a score or segment chip (nothing is guessed).
+- Columns: Contract | Run Score ± | Running since (min) | X from day low | R² 30m | EMA 9>21 | Above VWAP | Flow |
+  Spread % | Vol x | ↗ Broker.
+  - Contract = the shared formatter (contractName verbatim, else built: `NIFTY 19 OCT 2026 PE 24850.00`), CE/PE
+    chip + Copy. The ↗ Broker column holds the **same** T176 button (same markup and click handler in
+    contract-name.js, data-sid = securityId), so it opens whatever `brokerChart` the owner set (T176/T180).
+  - Run Score is signed (+8.6 / −7.2) and shows the change since the previous candle (e.g. "+0.8") when known.
+  - null → "—", never 0. Booleans are ✓ / ✗ with "yes"/"no" text for screen readers. Flow = Buying / Covering /
+    Writing (an unknown value is shown escaped as sent).
+- Sort: the shared table helper (UIKit.table, `sort:'dom'`), default Run Score high → low; any header re-sorts;
+  CSV / column chooser / quick filter come with it.
+- Head chips: **INFO_ONLY** (payload `info`, tooltip = the backend's `rule`), **FIXTURE** whenever the rows come from
+  the fixture, the bars chip (T141) from payload `bars` (a row whose `bars` differs gets its own compact chip), the
+  age chip (T143) from `asOf` (an answer with no asOf is not shown). The rule text is also printed under the chips.
+- Phone (≤ 600 px): the table hides and cards show: full contract name + Copy, Run Score, running since, flow,
+  ↗ Broker. A card tap (or Enter) opens the drawer.
+
+**Data.** `GET /api/running-strikes` (S1, MAILBOX 16:58; shape in the header of public/js/running-strikes.js) is
+not live yet (404). While it answers 404, or with `?fixture=1`, the page shows
+`public/js/fixtures/running-strikes.json` (9 sample rows, `fixture:true`) with the FIXTURE badge and the reason.
+Any other failure (5xx, unreadable, network) says "Not updated: <reason>" and keeps the last rows with their age.
+
+**Live cadence.** One GET per closed candle: payload `nextCandleCloseAt`, else `candleCloseAt` (top level or the
+newest row) + `tfMin` (default 1 min), + 4 s; last candle older than 3 candles (market closed) → every 2 min;
+fixture → every minute; tab hidden → no GET, one GET on return. Rows update **in place**: a known row keeps its
+`<tr>`/card and only cells whose HTML changed are rewritten (brief highlight); order changes move nodes, never rebuild.
+
+**Drawer: VWAP on an option premium (generic, ui-chart.js).** Before, the drawer said "VWAP: drawn on the
+underlying, not on an option contract". Now, for any option contract (`opts.type`) on an intraday timeframe, it
+draws the **session VWAP of the premium**: Σ(hlc3 × volume) / Σ volume, reset each IST day, causal; computed in the
+browser from the contract's own /api/chart/candles bars + volume (`UIChart._vwapOf`). No volume → "not drawn",
+never a flat line. A row click opens `UIKit.openChart(underlying, tfMin|5, null, 'ema9,ema21,vwap,vol',
+{type, strike, expiry})`. Every page's option drawer gets this; watchlists.html preloads
+`/js/ui-chart.js?v=20261013t182`, so it does not wait for a cached copy. Other pages pick the new file up at the next
+ui-kit lazy-version bump or cache expiry.
+
+**Files.** public/watchlists.html (toggle, card, CSS, scripts), public/js/running-strikes.js (new),
+public/js/fixtures/running-strikes.json (new), public/js/ui-chart.js (`vwapOf` + the option branch),
+test/ui-running-strikes.test.js (new), test/ui-qa.test.js (the watchlists contract-name guard). Backups:
+`backups/t182-running_2026-10-13/`.
+
+**Evidence.**
+- **Verified.** test/ui-running-strikes.test.js, 64 assertions: presets (each, combined, exclusive groups, unknown
+  id, missing score / segment), sort high → low with null last, the 11 columns, full contract names (verbatim and
+  built), Broker button = the T176 markup with securityId, signed score + delta, formats, ✓/✗ + SR text, null "—"
+  (never 0), escaping, phone card content + CSS, no inner vertical scroller, row → chartSpec (premium + EMA 9/21 +
+  VWAP), drawer `_vwapOf` maths (10 / 13 / day reset 21) and no-volume case, INFO_ONLY / FIXTURE / bars / age
+  wiring, cadence (5 cases), hidden-tab pause, in-place updates, localStorage try/catch, no silent catch, GET only,
+  no Telegram, no CALL/PUT advice. ui-qa +2 (contract-name.js in head before running-strikes.js; guarded formatter).
+- **Verified.** All 50 test/ui-*.test.js + perf-budget pass.
+- **Measured.** Headless Edge 1440 and 390, GET only (non-GET 0), script reports/ui/2026-10-13/t182-shots.js,
+  shots `t182-{live,fixture,mock}-{1440,390}[-drawer].png`, JSON `t182-measure.json`:
+  - live (route 404): 9 rows / 9 cards, FIXTURE + INFO_ONLY + SAMPLED + age chips, sort aria on "Run Score ±",
+    9/9 Broker buttons, sideways page scroll 0, inner vertical scrollers 0, page errors 0. Console errors: the
+    expected 404 of /api/running-strikes itself (goes away when S1 mounts it) and the old favicon 404.
+  - mock (route answered as if live): no FIXTURE badge, age "computed 0 s ago"; a second answer changed one score
+    8.6 → 9.4: same `<tr>` element, cell "+9.4 +0.8", the row moved to the top.
+  - drawer from a row / card: title `NIFTY 19 OCT 2026 CE 25200.00`, layers ema9, ema21, vwap, vol; 752 premium
+    bars from /api/chart/candles; footer "VWAP (premium): session VWAP of this contract …". With `?fixture=1` the
+    drawer uses its own FIXTURE bars (no volume → "VWAP … not drawn").
+  - Not caused by T182: at 390 the old "AUG — symbols" table's last column and the Rename/Delete buttons are
+    cramped (same before).
+
+**Rollback.** Copy `backups/t182-running_2026-10-13/{watchlists.html → public/, ui-chart.js → public/js/,
+ui-qa.test.js → test/, 233-UI-FOLLOWUPS.md → docs/}`; delete public/js/running-strikes.js,
+public/js/fixtures/running-strikes.json, test/ui-running-strikes.test.js. Static files, no restart.

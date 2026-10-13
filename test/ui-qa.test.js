@@ -275,4 +275,12 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
   ok(/id="cOutlook"/.test(home) && /<a class="go" href="\/outlook\.html">/.test(home) && /'\/api\/outlook\/latest'/.test(home) && /NO EDGE vs the S&amp;P close/.test(home), 'home: one Outlook card (lean, confidence, the no-edge line) linking to /outlook.html');
 }
 
+// ── T182: watchlists.html RUNNING STRIKES — contract-name guard (docs/233 §T182) ──
+{
+  const wl = read('watchlists.html'), rsJs = read('js/running-strikes.js');
+  const cn = wl.search(/<script src="\/js\/contract-name\.js/), rs = wl.indexOf('/js/running-strikes.js');
+  ok(cn > 0 && cn < wl.indexOf('</head>') && rs > cn, 'watchlists: contract-name.js loads in <head>, before running-strikes.js renders any contract');
+  ok(/window\.agContract \?/.test(rsJs) && /\{ broker: false \}/.test(rsJs) && /class="ag-ctr-brk"/.test(rsJs), 'running-strikes.js: names through the shared formatter (guarded), Broker = the shared T176 button');
+}
+
 console.log(`\nui-qa: ${pass} passed`);

@@ -40,6 +40,8 @@
    HONESTY
      · Nothing is drawn from a missing value: a layer with no data says why in the info line, it is never
        a flat line or a zero. An index has no volume, so it has no VWAP — said, not drawn.
+     · An OPTION contract (opts.type) gets VWAP of its own premium (T182, docs/233 §T182): session VWAP computed here
+       from the contract's candles + volume (_vwapOf); no volume → "not drawn", never a flat line.
      · "As of" hides every candle after the focus candle. The indicators are causal (EMA, session VWAP),
        so the bars before it are exactly what was known then.
      · Daily bars come from 20 calendar days of 1-minute data; for a STOCK the feed stops at 15:15, so a
@@ -352,6 +354,21 @@
     for (var j = n; j < bars.length; j++) { e = bars[j].close * k + e * (1 - k); out.push({ time: bars[j].time, value: e }); }
     return out;
   }
+  /* T182: session VWAP of an OPTION CONTRACT's own premium candles — Σ(hlc3 × volume) / Σ volume, reset at each IST
+     session (calendar day), causal (a bar only uses itself and earlier bars of the same day). A bar with no volume adds
+     nothing; a session with no volume yet draws no point (never a flat line or a zero). → { rows:[{time,value}], n, noVol } */
+  function vwapOf(bars, vol) {
+    var vm = {}, out = [], day = null, pv = 0, vv = 0, nVol = 0;
+    (vol || []).forEach(function (v) { if (v && ok(v.value) && v.value > 0) vm[v.time] = Number(v.value); });
+    (bars || []).forEach(function (b) {
+      var d = istDate(b.time);
+      if (d !== day) { day = d; pv = 0; vv = 0; }
+      var v = vm[b.time];
+      if (v > 0 && ok(b.high) && ok(b.low) && ok(b.close)) { pv += (b.high + b.low + b.close) / 3 * v; vv += v; nVol++; }
+      if (vv > 0) out.push({ time: b.time, value: pv / vv });
+    });
+    return { rows: out, n: nVol, noVol: nVol === 0 };
+  }
   function fromDaily(j) {
     var bars = [], vol = [];
     (j.candles || []).forEach(function (r) {
@@ -626,8 +643,13 @@
     /* VWAP ± bands: the scanner's own session VWAP (hlc3, volume weighted) */
     if (has('vwap')) {
       var v = D.ivo;
-      if (daily || ST.tf === '1') info.push('VWAP: drawn on 3m / 5m / 15m only');
-      else if (ST.opts.type) info.push('VWAP: drawn on the underlying, not on an option contract');
+      if (ST.opts.type && !daily) {
+        /* T182: an option contract — VWAP of its own premium, computed here from the candles + volume on screen */
+        var ow = vwapOf(all, m.vol);
+        if (ow.noVol) info.push('VWAP: this contract\'s candles carry no volume — not drawn');
+        else { CH.s.vwap = line(ow.rows, P.vwap, 2); foot.push('VWAP (premium): session VWAP of this contract, computed in the browser from these ' + all.length + ' bars (hlc3 × volume, resets each IST day)'); }
+      }
+      else if (daily || ST.tf === '1') info.push('VWAP: drawn on 3m / 5m / 15m only');
       else if (!v || !v.ok) info.push('VWAP: unavailable — ' + esc((v && (v.error || v.note)) || 'no answer'));
       else if (v.kind === 'index') info.push('VWAP: ' + esc(v.vwapNote || 'an index has no volume, so it has no VWAP'));
       else {
@@ -889,5 +911,5 @@
 
   window.UIChart = { open: open, close: close, fromLink: fromLink, fromHash: fromHash, LAYERS: LAYERS, DEFAULT_LAYERS: DEFAULT_LAYERS,
     state: function () { return { symbol: ST.sym, tf: ST.tf, at: ST.at, layers: ST.layers.slice(), asOf: ST.asOf, open: ST.open }; },
-    _barAt: barAt, _premLines: premLines, _fallbackLines: fallbackLines, _ageOf: ageOf, _formingAt: formingAt, _focusText: focusText, _fromCandles: fromCandles, _fromAutochart: fromAutochart, _fromDaily: fromDaily, _emaOf: emaOf };
+    _barAt: barAt, _premLines: premLines, _fallbackLines: fallbackLines, _ageOf: ageOf, _formingAt: formingAt, _focusText: focusText, _fromCandles: fromCandles, _fromAutochart: fromAutochart, _fromDaily: fromDaily, _emaOf: emaOf, _vwapOf: vwapOf };
 })();

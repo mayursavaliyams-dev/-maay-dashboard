@@ -6,6 +6,7 @@
   <title>Watchlists | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/contract-name.js?v=20261013c"></script>
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1180px;margin:0 auto;padding:24px 18px 40px}
@@ -38,6 +39,42 @@
     .note.bad{display:block;color:var(--down-soft);border:1px solid color-mix(in srgb, var(--red) 28%, transparent);background:color-mix(in srgb, var(--red) 10%, transparent)}
     .note.ok{display:block;color:var(--up-soft);border:1px solid color-mix(in srgb, var(--green) 26%, transparent);background:color-mix(in srgb, var(--green) 10%, transparent)}
     a{color:var(--info-soft)}
+    /* T182 RUNNING STRIKES (docs/233 §T182) — full-page scroll; only the wide table may scroll sideways in its own box */
+    .rs-toggle{letter-spacing:.04em}
+    .rs-toggle.on{background:color-mix(in srgb, var(--blue) 22%, transparent);border-color:var(--blue)}
+    #rsCard{margin-bottom:12px}
+    .rs-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+    .rs-head h2{margin:0 6px 0 0}
+    .rs-info{color:var(--info-soft);border-color:color-mix(in srgb, var(--blue) 35%, transparent)}
+    .rs-presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+    .rs-chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font-size:.78rem}
+    .rs-chip.on{color:var(--text-bright);background:var(--info-surface);border-color:color-mix(in srgb, var(--blue) 45%, transparent)}
+    .rs-rule{font-size:.78rem;color:var(--muted);line-height:1.45;margin-bottom:8px;overflow-wrap:anywhere}
+    .rs-count{font-size:.76rem;color:var(--muted);margin-left:auto}
+    .rs-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+    .rs-tw{overflow-x:auto;overflow-y:visible}
+    #rsTable td{vertical-align:top}
+    #rsTable td.rs-c0{min-width:250px;max-width:320px}
+    #rsTable tr.rs-row{cursor:pointer}
+    #rsTable tr.rs-row:hover td{background:color-mix(in srgb, var(--blue) 6%, transparent)}
+    .rs-na{color:var(--muted)}
+    .rs-score.up{color:var(--up-text)} .rs-score.down{color:var(--down-text)}
+    .rs-d{color:var(--muted);font-size:.72rem}
+    .rs-yes{color:var(--up-text);font-weight:900} .rs-no{color:var(--down-text);font-weight:900}
+    .rs-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .rs-flow{font-size:.72rem;font-weight:900;border-radius:999px;padding:2px 7px;border:1px solid var(--line);white-space:nowrap}
+    .rs-flow-buying{color:var(--up-soft);border-color:color-mix(in srgb, var(--green) 30%, transparent)}
+    .rs-flow-writing{color:var(--down-soft);border-color:color-mix(in srgb, var(--red) 30%, transparent)}
+    .rs-flow-covering{color:var(--warn-soft);border-color:color-mix(in srgb, var(--amber) 30%, transparent)}
+    .rs-flash{transition:background .8s;background:color-mix(in srgb, var(--blue) 12%, transparent)}
+    .rs-cards{display:none}
+    .rs-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.02);cursor:pointer}
+    .rs-card:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+    .rs-c-name{font-weight:800;font-size:.86rem;line-height:1.4;overflow-wrap:anywhere}
+    .rs-c-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:.82rem}
+    .rs-c-k{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+    .rs-c-act{margin-top:6px}
+    @media(max-width:600px){.rs-tablebox{display:none}.rs-cards{display:block}.rs-count{margin-left:0;flex-basis:100%}}
     @media(max-width:900px){.cols{grid-template-columns:1fr}}
     @media(min-width:1920px){main{max-width:1680px}body{font-size:17px}.cols{grid-template-columns:340px minmax(0,1fr)}}
   </style>
@@ -49,8 +86,35 @@
         <h1>Watchlists</h1>
         <div class="sub">Named stock lists, checked against the ProPicks export. A symbol with no ProPicks row says so — it never shows as blank.</div>
       </div>
-      <button id="reload" class="ghost">Reload</button>
+      <div class="row" style="flex-wrap:wrap;justify-content:flex-end">
+        <button id="rsToggle" class="rs-toggle" type="button" aria-pressed="false" aria-controls="rsCard" title="Show / hide the RUNNING STRIKES list (information only)">RUNNING STRIKES</button>
+        <button id="reload" class="ghost">Reload</button>
+      </div>
     </div>
+
+    <!-- T182 RUNNING STRIKES (docs/233 §T182): GET /api/running-strikes, per closed candle; INFO ONLY, no CALL/PUT advice -->
+    <section class="card" id="rsCard" aria-labelledby="rsTitle">
+      <div class="rs-head">
+        <h2 id="rsTitle">Running strikes</h2>
+        <span id="rsInfo"></span><span id="rsFix"></span><span id="rsBars"></span><span id="rsAge"></span>
+        <span class="rs-count" id="rsCount" aria-live="polite"></span>
+      </div>
+      <div class="rs-presets" id="rsPresets" role="group" aria-label="Running strikes filters"></div>
+      <div class="rs-rule" id="rsRule"></div>
+      <div class="rs-tablebox">
+        <div class="rs-tools" id="rsTools"></div>
+        <div class="rs-tw">
+          <table id="rsTable" aria-describedby="rsRule">
+            <thead id="rsHead"></thead>
+            <tbody id="rsRows"><tr><td colspan="11" class="muted">loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="rs-cards" id="rsCards"><div class="muted">loading…</div></div>
+      <div class="note" id="rsNote"></div>
+      <div class="muted" style="font-size:.74rem;margin-top:6px">Click a row for the contract's premium chart (EMA 9 / 21 + VWAP). ↗ Broker copies the name and opens the broker chart set in Settings. Information only — not a buy or sell call.</div>
+    </section>
+
 
     <div class="cols">
       <div class="card">
@@ -86,6 +150,10 @@
 <script src="/js/rail.js?v=20261005-restored"></script>
 <script src="/js/ui-kit.js?v=20261013c"></script>
 <script src="/js/links.js"></script>
+<script src="/js/ui-chart.js?v=20261013t182"></script>
+<script src="/js/bars-chip.js"></script>
+<script src="/js/age-chip.js"></script>
+<script src="/js/running-strikes.js?v=20261013t182"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
@@ -277,6 +345,8 @@ $('del').onclick = async () => {
 $('newName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('add').click(); });
 $('newSym').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('addSym').click(); });
 $('reload').onclick = load;
+/* T182: the RUNNING STRIKES list (public/js/running-strikes.js, docs/233 §T182) */
+if (window.RunningStrikes) RunningStrikes.mount();
 
 load();
 </script>

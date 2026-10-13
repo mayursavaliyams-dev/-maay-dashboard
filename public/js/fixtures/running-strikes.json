@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "fixture": true,
+  "_note": "FIXTURE (T182) — sample rows in the shape S2 asked S1 for (MAILBOX 2026-10-13 16:58). Used only while GET /api/running-strikes answers 404, or with ?fixture=1. Not live, not a signal.",
+  "asOf": "2026-10-13T09:45:04.000Z",
+  "info": "INFO_ONLY",
+  "rule": "FIXTURE rule text — the live API sends the real rule. runScore 0-10, signed (+ premium running up, − running down), from closed candles only. Information, not a trade signal.",
+  "bars": "sampled",
+  "barsWhy": "FIXTURE: sample label",
+  "tfMin": 5,
+  "candleCloseAt": "2026-10-13T09:45:00.000Z",
+  "n": 9,
+  "rows": [
+    { "contractName": "NIFTY 19 OCT 2026 CE 25200.00", "securityId": "40011", "underlying": "NIFTY", "expiry": "2026-10-19", "strike": 25200, "optionType": "CE", "segment": "INDEX", "runScore": 8.6, "runningSinceMin": 35, "xFromDayLow": 2.41, "r2_30m": 0.93, "ema9Above21": true, "aboveVwap": true, "flow": "BUYING", "spreadPct": 0.35, "volX": 3.2, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": "BANKNIFTY 27 OCT 2026 PE 54100.00", "securityId": "40522", "underlying": "BANKNIFTY", "expiry": "2026-10-27", "strike": 54100, "optionType": "PE", "segment": "INDEX", "runScore": 7.4, "runningSinceMin": 20, "xFromDayLow": 1.86, "r2_30m": 0.81, "ema9Above21": true, "aboveVwap": true, "flow": "COVERING", "spreadPct": 0.52, "volX": 2.1, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": "AMBUJACEM 27 OCT 2026 CE 280.00", "securityId": "61234", "underlying": "AMBUJACEM", "expiry": "2026-10-27", "strike": 280, "optionType": "CE", "segment": "STOCK", "runScore": 9.1, "runningSinceMin": 50, "xFromDayLow": 3.05, "r2_30m": 0.95, "ema9Above21": true, "aboveVwap": true, "flow": "BUYING", "spreadPct": 1.8, "volX": 5.4, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": "HDFCBANK 27 OCT 2026 CE 670.00", "securityId": "61877", "underlying": "HDFCBANK", "expiry": "2026-10-27", "strike": 670, "optionType": "CE", "segment": "STOCK", "runScore": 7.9, "runningSinceMin": 15, "xFromDayLow": 1.62, "r2_30m": 0.77, "ema9Above21": true, "aboveVwap": false, "flow": "WRITING", "spreadPct": 0.9, "volX": 1.7, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": "ICICIPRULI 27 OCT 2026 PE 460.00", "securityId": "62210", "underlying": "ICICIPRULI", "expiry": "2026-10-27", "strike": 460, "optionType": "PE", "segment": "STOCK", "runScore": 8.2, "runningSinceMin": 25, "xFromDayLow": 2.12, "r2_30m": null, "ema9Above21": true, "aboveVwap": true, "flow": "BUYING", "spreadPct": null, "volX": 2.8, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": "SENSEX 15 OCT 2026 CE 82500.00", "securityId": "1145301", "underlying": "SENSEX", "expiry": "2026-10-15", "strike": 82500, "optionType": "CE", "segment": "INDEX", "runScore": 6.3, "runningSinceMin": 10, "xFromDayLow": 1.31, "r2_30m": 0.64, "ema9Above21": false, "aboveVwap": true, "flow": null, "spreadPct": 0.6, "volX": 1.2, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": "TCS 27 OCT 2026 PE 3100.00", "securityId": "63001", "underlying": "TCS", "expiry": "2026-10-27", "strike": 3100, "optionType": "PE", "segment": "STOCK", "runScore": -7.2, "runningSinceMin": 30, "xFromDayLow": 1.05, "r2_30m": 0.88, "ema9Above21": false, "aboveVwap": false, "flow": "WRITING", "spreadPct": 1.1, "volX": 1.9, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": null, "securityId": "40099", "underlying": "NIFTY", "expiry": "2026-10-19", "strike": 24850, "optionType": "PE", "segment": "INDEX", "runScore": 8.0, "runningSinceMin": null, "xFromDayLow": 1.95, "r2_30m": 0.86, "ema9Above21": true, "aboveVwap": null, "flow": "BUYING", "spreadPct": 0.41, "volX": null, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" },
+    { "contractName": "SBIN 27 OCT 2026 CE 800.00", "securityId": "63555", "underlying": "SBIN", "expiry": "2026-10-27", "strike": 800, "optionType": "CE", "segment": "STOCK", "runScore": 4.8, "runningSinceMin": 5, "xFromDayLow": 1.12, "r2_30m": 0.41, "ema9Above21": true, "aboveVwap": true, "flow": "COVERING", "spreadPct": 0.75, "volX": 1.1, "bars": "sampled", "candleCloseAt": "2026-10-13T09:45:00.000Z" }
+  ]
+}
