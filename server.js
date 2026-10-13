@@ -3926,7 +3926,7 @@ app.get('/api/nifty/options/analytics', async (req, res) => {
     const avgIV = ivs.length ? +(ivs.reduce((a, b) => a + b, 0) / ivs.length).toFixed(1) : null;
     res.json({
       spotPrice: price, atmStrike: atm, optionChain, livePrice: price,
-      priceAt: new Date().toISOString(), dataSource: 'NIFTY/NSE',
+      priceAt: new Date().toISOString(), dataSource: 'NIFTY/NSE', expiry: chain.expiry || null,   // T177: the Dhan chain's expiry
       /* T86: when this chain ARRIVED from the broker (alerts-engine judges every index chain's age the same way) */
       chainAt: _chainArrivedAt('NIFTY', chain), source: chain.source || 'dhan',
       pcr: { pcr, interpretation: { bias: pcrBias } },
@@ -3997,7 +3997,7 @@ app.get('/api/banknifty/options/analytics', async (req, res) => {
     const avgIV = ivs.length ? +(ivs.reduce((a, b) => a + b, 0) / ivs.length).toFixed(1) : null;
     res.json({
       spotPrice: price, atmStrike: atm, optionChain, livePrice: price,
-      priceAt: new Date().toISOString(), dataSource: 'BANKNIFTY/NSE',
+      priceAt: new Date().toISOString(), dataSource: 'BANKNIFTY/NSE', expiry: chain.expiry || null,   // T177: the Dhan chain's expiry
       /* T86: when this chain ARRIVED from the broker (alerts-engine judges every index chain's age the same way) */
       chainAt: _chainArrivedAt('BANKNIFTY', chain), source: chain.source || 'dhan',
       pcr: { pcr, interpretation: { bias: pcrBias } },
@@ -6497,6 +6497,7 @@ async function _psFetchAnalytics(inst) {
        their strike arithmetic into NaN. */
     atm: _numOrNull(a.atmStrike) ?? (spot !== null && cfg.step ? Math.round(spot / cfg.step) * cfg.step : 0),
     step: cfg.step, rows,
+    expiry: typeof a.expiry === 'string' ? a.expiry : null,   // T177: the chain's expiry → names the reco legs
     pcr: _numOrNull(a.pcr?.pcr, a.pcr),
     pcrBias: a.pcr?.interpretation?.bias || 'SIDEWAYS',
     maxPain: _numOrNull(a.maxPain?.maxPain, a.maxPain),
@@ -6884,6 +6885,8 @@ app.get('/api/pattern-signals', async (req, res) => {
         if (sig) out.push({ inst, instLabel: cfg.label, tf: tf.m, tfLabel: tf.label, iv: analytics?.iv ?? null, oiAvailable: !!analytics,
           /* T88: where the OI inputs came from, and why they are absent (SENSEX: "SENSEX input unavailable — …") */
           oiSource: analytics ? (analytics.source || null) : null, oiChainAgeSec: analytics ? (analytics.ageSec ?? null) : null,
+          /* T177: the expiry of the chain the reco strikes came from (null = not known → the name shows "—") */
+          expiry: analytics ? (analytics.expiry || null) : null,
           oiUnavailable: analytics ? null : (_psAnalyticsWhy[inst] || null), ...sig,
           lot: cfg.lot, evidence: _psEvidence(inst, tf.m, sig.pattern && sig.pattern.name) });
       }

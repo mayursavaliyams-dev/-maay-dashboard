@@ -70,7 +70,8 @@ function patternAnalytics(r, step = STEP) {
   const ivs = d.strikes.flatMap((s) => [fin(s.ce && s.ce.iv), fin(s.pe && s.pe.iv)]).filter((v) => v !== null && v > 0);
   return { spot, atm, step, rows, pcr, pcrBias, maxPain: best ? best.strike : atm,
     iv: ivs.length ? +(ivs.reduce((a, b) => a + b, 0) / ivs.length).toFixed(1) : null, ivPctile: null,
-    source: 'dhan-chain', fetched: false, chainAt: r.chainAt, ageSec: r.ageSec, stale: false };
+    source: 'dhan-chain', fetched: false, chainAt: r.chainAt, ageSec: r.ageSec, stale: false,
+    expiry: typeof d.expiry === 'string' ? d.expiry : null };   // T177: the Dhan chain's expiry (names the reco legs)
 }
 
 module.exports = { MAX_AGE_MS, readSensexChain, unavailable, toAnalyzerChain, patternAnalytics };

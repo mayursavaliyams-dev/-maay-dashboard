@@ -57,3 +57,10 @@ pattern-signals, option-strike-history — each from the expiry its own data was
   passes L[side].securityId). ema-scanner/ivoi.js now also sends `securityId` (same value), which contract-name resolves
   in the Dhan master — e.g. 85090 → "COFORGE 27 OCT 2026 CE 1860.00" (was "COFORGE — CE 1860.00"). 26 scanner/ivoi suites
   green; the scanner guard lists the T177 test as a read-only site. Live at the next restart.
+- Step 3 (18:1x): /api/pattern-signals reco.buy/sell (388 rows, 100 % no expiry). The reco strikes come from
+  _psFetchAnalytics: NIFTY/BANKNIFTY = /api/<idx>/options/analytics (one Dhan chain; both routes now send
+  `expiry: chain.expiry || null`), SENSEX = the held Dhan chain (sensex-dhan-chain patternAnalytics now returns its
+  `expiry`). Each signal carries `expiry` of that chain; the hook names both legs. T177 test 28/28; pattern / analytics /
+  sensex suites green. Left for T177: opt-at-low (+ outcomes) and agents trades — their records were built from a chain
+  whose expiry was never stored, so an expiry can only be added for NEW records (engine change, next loop), never
+  back-filled by guessing; option-strike-history answered `error` without ?symbol= (to read next loop).

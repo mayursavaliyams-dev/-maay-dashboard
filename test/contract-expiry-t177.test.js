@@ -46,6 +46,21 @@ const idxSrc = fs.readFileSync(path.join(SCAN, 'index.js'), 'utf8');
 ok(idxSrc.includes('ivs.observeOi(`${x.symbol}|${side.toUpperCase()}`, L[side].securityId,'), 'scanner: the OI observation id is the leg\'s Dhan securityId');
 ok(/return \{ id: now\.id, securityId: now\.id,/.test(ivoiSrc), 'scanner ivoi: each OI leg sends securityId (= that id)');
 
+/* step 3 (18:1x): /api/pattern-signals reco.buy/sell (388 rows, 100 % no expiry). The reco strikes come from
+   _psFetchAnalytics: NIFTY/BANKNIFTY = /api/<idx>/options/analytics (one Dhan chain), SENSEX = the held Dhan chain
+   (sensex-dhan-chain patternAnalytics). Each now passes the chain's expiry up to the signal. */
+for (const r of ['/api/nifty/options/analytics', '/api/banknifty/options/analytics']) {
+  const b = routeBody(r);
+  ok(/res\.json\(\{[\s\S]*?expiry: chain\.expiry \|\| null/.test(b) && /live\.get(Bank)?NiftyOptionChain\(price\)/.test(b), `${r}: res.json carries the Dhan chain's expiry`);
+}
+const psFetch = src.slice(src.indexOf('async function _psFetchAnalytics'), src.indexOf('async function _psFetchAnalytics') + 4000);
+ok(/expiry: typeof a\.expiry === 'string' \? a\.expiry : null/.test(psFetch), '_psFetchAnalytics keeps the analytics expiry (text only, else null)');
+ok(/expiry: analytics \? \(analytics\.expiry \|\| null\) : null/.test(routeBody('/api/pattern-signals')), '/api/pattern-signals: each signal carries the expiry of its analytics chain');
+const SX = require(path.join(ROOT, 'sensex-dhan-chain.js'));
+const sxRow = { strike: 82000, ce: { ltp: 10, oi: 100, changeOI: 1, iv: 12 }, pe: { ltp: 11, oi: 120, changeOI: 2, iv: 13 } };
+ok(SX.patternAnalytics({ data: { spotPrice: 82010, atmStrike: 82000, strikes: [sxRow], expiry: '2026-10-15' }, chainAt: 1, ageSec: 1 }).expiry === '2026-10-15', 'SENSEX patternAnalytics passes the held chain\'s expiry');
+ok(SX.patternAnalytics({ data: { spotPrice: 82010, atmStrike: 82000, strikes: [sxRow] }, chainAt: 1, ageSec: 1 }).expiry === null, 'SENSEX chain without an expiry → null (never guessed)');
+
 console.log('T177 §2 — the hook names every leg from the parent expiry');
 const CN = require(path.join(ROOT, 'contract-name.js'));
 /* a NIFTY expiry the Dhan master lists (the master on disk; skip §2 cleanly if it is absent) */
@@ -63,6 +78,7 @@ if (!exp) {
     'oi-change': { instrument: 'NIFTY', atmStrike: 24800, expiry: exp, strikes: [{ strike: 24800, ce: { changeOI: 5, oi: 1000 }, pe: { changeOI: -5, oi: 900 } }] },
     'oi-signals': { ok: true, instrument: 'NIFTY', expiry: exp, buy: [{ strike: 24800, type: 'PE', oiChg: 10, buildup: 'Put Writing' }], sell: [{ strike: 24900, type: 'CE', oiChg: 10, buildup: 'Call Writing' }] },
     'watchlist': { rows: [{ strike: 24800, type: 'CE', ltp: 10 }, { strike: 24800, type: 'PE', ltp: 11 }], spot: 24800, atm: 24800, inst: 'NIFTY', expiry: exp },
+    'pattern-signals': { ok: true, signals: [{ inst: 'NIFTY', tf: 15, expiry: exp, reco: { buy: { strike: 24800, type: 'CE', ltp: 21.85, action: 'BUY' }, sell: { strike: 24900, type: 'CE', ltp: 9.1, action: 'SELL' } } }] },
   };
   const tagged = (o, out = []) => { if (Array.isArray(o)) o.forEach((x) => tagged(x, out)); else if (o && typeof o === 'object') { if ('contractName' in o) out.push(o); Object.values(o).forEach((x) => tagged(x, out)); } return out; };
   for (const [name, body] of Object.entries(shapes)) {
