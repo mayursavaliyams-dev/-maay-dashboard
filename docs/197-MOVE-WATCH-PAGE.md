@@ -89,3 +89,15 @@ table fits its width (scrollWidth = clientWidth); no console errors from the pag
 - Intraday: 13 sessions of live archive cannot validate anything intraday (docs/193 §7); the charts are description.
 - Previous close depends on the bhavcopy job; if it lags, the page states the older close date it used.
 - The routes are live only after the bot is restarted (owner approves restarts).
+
+
+## T19 (2026-10-13 21:1x, S1): exchange holidays
+
+move-watch.js dates now step over exchange holidays (config/market-holidays.json via market-calendar.js), not only
+weekends: the watched session, marketOpen, the reaction day of a meeting, the session before (meetingRelation) and the
+7-session upcoming horizon. Real case: Dussehra Tue 2026-10-20 — after Monday's 15:30 close the page watches Wed
+10-21 (it used to watch the holiday), a Monday-evening meeting reacts on 10-21. A year with no holiday list falls back
+to weekdays (market-calendar's own rule). Special weekend sessions (Budget / Muhurat) are still not sessions here.
+Test test/move-watch-holidays-t19.test.js 11/11 (failed first on the old code); test/move-watch.test.js boundary
+fixture moved one trading day (FFF 10-22 = 7th session in, GGG 10-23 = 8th out) because 10-20 is no longer counted.
+Backup backups/s1-t19-2118_2026-10-13/move-watch.js. Live after the next restart.

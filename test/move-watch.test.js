@@ -70,8 +70,8 @@ fs.writeFileSync(path.join(BT, 'board-meetings.json'), JSON.stringify([
   { sym: 'DDD', meetingDate: '2026-10-08', isResults: true, purpose: 'Financial Results' },          // reacted on Friday
   { sym: 'EEE', meetingDate: '2026-10-09', isResults: true, purpose: 'Financial Results', cancelledAt: '2026-10-08T10:00:00+05:30', movedTo: '2026-10-30' },
   { sym: 'NEWSYM', meetingDate: '2026-10-09', isResults: true, purpose: 'Financial Results' },       // filed under the new name
-  { sym: 'FFF', meetingDate: '2026-10-21', isResults: true, purpose: 'Financial Results' },          // 7th session after → in
-  { sym: 'GGG', meetingDate: '2026-10-22', isResults: true, purpose: 'Financial Results' },          // 8th → out
+  { sym: 'FFF', meetingDate: '2026-10-22', isResults: true, purpose: 'Financial Results' },          // 7th trading session after → in (T19: 10-20 Dussehra is not a session)
+  { sym: 'GGG', meetingDate: '2026-10-23', isResults: true, purpose: 'Financial Results' },          // 8th → out
   { sym: 'HHH', meetingDate: '2026-10-13', isResults: false, purpose: 'Fund raising' },              // not results
   { sym: 'GONE', meetingDate: '2026-10-09', isResults: true, purpose: 'Financial Results' },         // GONE renamed AWAY before today
   { sym: 'AAA', meetingDate: '2026-07-10', isResults: true, purpose: 'Financial Results' },
@@ -161,7 +161,7 @@ const amiFetch = async () => { amiCalls++; return AMI; };
   ok(row('AAA').ami.side === 'BUY' && row('AAA').ami.tf === '5m' && row('AAA').ami.others.length === 1, 'AmiBroker: the NEWEST stock signal leads, older timeframes listed');
   eq(b.meta.ami.ageDays, 1.84, 'export age in days from its own IST timestamp');
   const up = b.upcoming.map((u) => `${u.sym}:${u.meetingDate}>${u.reaction}`);
-  ok(up.includes('FFF:2026-10-21>2026-10-22') && !up.some((u) => u.startsWith('GGG')), 'upcoming = seven sessions ahead: the 7th in, the 8th out');
+  ok(up.includes('FFF:2026-10-22>2026-10-23') && !up.some((u) => u.startsWith('GGG')), 'upcoming = seven sessions ahead: the 7th in, the 8th out');
   ok(up.includes('AAA:2026-10-10>2026-10-12') && up.includes('BBB:2026-10-09>2026-10-12'), 'meetings reacting ON this session are on the timeline too');
   ok(!up.some((u) => /^(HHH|DDD|EEE)/.test(u)), 'not results, already reacted, or cancelled → not upcoming');
   ok(b.upcoming.find((u) => u.sym === 'AAA').weekend === true, 'a weekend meeting is marked so the gap to its reaction is explained');

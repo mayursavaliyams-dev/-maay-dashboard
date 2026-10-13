@@ -45,7 +45,9 @@ const FACTS = [
   { k: 'direction', lift: null, en: 'None of this predicts DIRECTION. The AmiBroker side is the only direction column and it is unmeasured.', gu: 'આમાંથી કંઈ દિશા (ઉપર/નીચે) નથી કહેતું. AmiBroker નું BUY/SELL માપેલું નથી.', src: 'docs/193 §1' },
 ];
 
-/* ── dates (IST, weekday calendar — exchange holidays are NOT known here) ─────── */
+/* ── dates (IST, trading days: weekends + config/market-holidays.json via market-calendar.js, T19; a year with
+   no holiday list falls back to weekdays) ─────── */
+const CAL = require('./market-calendar.js');
 const pad = (n) => String(n).padStart(2, '0');
 const isoUtc = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 function istParts(nowMs) {
@@ -53,17 +55,18 @@ function istParts(nowMs) {
   return { day: isoUtc(d), min: d.getUTCHours() * 60 + d.getUTCMinutes(), dow: d.getUTCDay() };
 }
 function isWeekend(day) { return [0, 6].includes(new Date(day + 'T00:00:00Z').getUTCDay()); }
-function nextWeekday(day) { const d = new Date(day + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() + 1); while ([0, 6].includes(d.getUTCDay())); return isoUtc(d); }
-function prevWeekday(day) { const d = new Date(day + 'T00:00:00Z'); do d.setUTCDate(d.getUTCDate() - 1); while ([0, 6].includes(d.getUTCDay())); return isoUtc(d); }
+/* names kept (tests + _internal); they now step over exchange holidays too */
+function nextWeekday(day) { return CAL.nextTradingDay(day); }
+function prevWeekday(day) { return CAL.prevTradingDay(day); }
 function addWeekdays(day, n) { let d = day; for (let i = 0; i < n; i++) d = nextWeekday(d); return d; }
-/** Session being watched: today on a weekday until the 15:30 close, otherwise the next weekday. */
+/** Session being watched: today on a trading day until the 15:30 close, otherwise the next trading day. */
 function defaultSession(nowMs) {
   const p = istParts(nowMs);
-  return (p.dow !== 0 && p.dow !== 6 && p.min < 15 * 60 + 30) ? p.day : nextWeekday(p.day);
+  return (CAL.isTradingDay(p.day) && p.min < 15 * 60 + 30) ? p.day : nextWeekday(p.day);
 }
 function marketOpen(nowMs) {
   const p = istParts(nowMs);
-  return p.dow !== 0 && p.dow !== 6 && p.min >= 9 * 60 + 15 && p.min <= 15 * 60 + 30;
+  return CAL.isTradingDay(p.day) && p.min >= 9 * 60 + 15 && p.min <= 15 * 60 + 30;
 }
 /** Results released after hours move the FIRST session after the meeting: prev <= meeting < session. */
 function meetingRelation(meetingDate, session) {
