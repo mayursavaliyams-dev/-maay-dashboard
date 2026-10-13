@@ -8,6 +8,8 @@
  * contract name · INFO_ONLY + FIXTURE badges · null → "—" · booleans ✓/✗ with screen-reader text · row click →
  * openChart on the PREMIUM with EMA 9 / 21 + VWAP (and the drawer computes a premium VWAP) · ↗ Broker present ·
  * phone cards · live cadence per closed candle · no silent catch · GET only.
+ * T210: live preferred; ok-empty → why + sample WITH FIXTURE; error → sample WITH FIXTURE; fixture → live on the next poll
+ * without reload; 'ws-trades' → WS chip; h5 LOG-ONLY note; 3-min cadence.
  */
 'use strict';
 const assert = require('assert');
@@ -85,7 +87,7 @@ ok(RS.asOfIso({ asOf: '2026-10-14T03:51:00.000Z', rows: [] }) === '2026-10-14T03
 ok(RS.asOfIso({ rows: [{ candleCloseAt: '2026-10-14T03:48:00.000Z' }, { candleCloseAt: '2026-10-14T03:51:00.000Z' }] }) === '2026-10-14T03:51:00.000Z', 'no asOf → newest row candleCloseAt (the data\'s own time)');
 ok(RS.asOfIso({ rows: [], n: 0 }) === null, 'no asOf and no rows → null (never "now")');
 const RSSRC = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'running-strikes.js'), 'utf8');
-ok(/!\(p\.rows \|\| \[\]\)\.length && p\.why/.test(RSSRC) && /'No rows yet: ' \+ p\.why/.test(RSSRC), 'live empty answer (rows [] + why, no asOf) → the server\'s why, not "no asOf — not shown"');
+ok(/!\(p\.rows \|\| \[\]\)\.length && p\.why/.test(RSSRC) && /'No running strikes yet — ' \+ p\.why/.test(RSSRC), 'live empty answer with no sample file → the server\'s why in the table, not "no asOf — not shown"');
 
 // ── phone card ────────────────────────────────────────────────────────────
 const card = RS.cardHtml(rows[0]);
@@ -118,7 +120,7 @@ ok(/if \(ST\.opts\.type && !daily\) \{[\s\S]{0,200}vwapOf\(all, m\.vol\)/.test(u
 ok(/'<span class="tag rs-info" title="' \+ esc\(p\.rule/.test(js) && /p\.info \|\| 'INFO_ONLY'/.test(js), 'INFO_ONLY badge = payload.info, tooltip = the backend rule text');
 ok(/rs-fixbadge[^']*'[^>]*>FIXTURE</.test(js.replace(/\\'/g, '')) || /FIXTURE<\/span>/.test(js), 'FIXTURE badge markup present');
 ok(/S\.fixture \? '<span class="tag no rs-fixbadge"/.test(js), 'FIXTURE badge shown whenever the rows come from the fixture');
-ok(/a\.status === 404\) return fromFixture/.test(js) && /fixture=1/.test(js), 'fixture only while the route answers 404, or with ?fixture=1');
+ok(/'No running strikes yet — '/.test(js) && /'Live data unavailable — '/.test(js) && /fixture=1/.test(js), 'T210: fixture only on an empty or failed live answer, or with ?fixture=1');
 ok(FIX.fixture === true && FIX.info === 'INFO_ONLY' && FIX.rows.length >= 8, 'fixture file is marked fixture:true, INFO_ONLY, 9 rows');
 ok(/BarsChip\.of\(bp\)/.test(js) && /AgeChip\.describe\(\{ computedAt:/.test(js), 'bars chip (T141) from the payload, age chip (T143) from asOf');
 ok(/state === 'noage'/.test(js), 'an answer with no asOf is not shown (age unknown)');
@@ -129,7 +131,11 @@ eq(RS.nextDelay({ candleCloseAt: new Date(cc).toISOString(), tfMin: 5 }, cc + 10
 eq(RS.nextDelay({ nextCandleCloseAt: cc + 60000 }, cc), 64000, 'payload nextCandleCloseAt wins');
 eq(RS.nextDelay({ rows: [{ candleCloseAt: cc }], tfMin: 1 }, cc + 30000), 34000, 'row candleCloseAt used when the top level has none');
 eq(RS.nextDelay({ candleCloseAt: cc, tfMin: 5 }, cc + 3600000), 120000, 'last candle long gone (market closed) → every 2 min');
-eq(RS.nextDelay(null, cc, true), 60000, 'fixture (route 404) → re-check each minute');
+eq(RS.nextDelay(null, cc, true), 60000, '?fixture=1 (forced sample) → re-read each minute');
+const at0916 = Date.UTC(2026, 9, 14, 3, 46, 30);   // 09:16:30 IST
+eq(RS.nextDelay({ ok: true, rows: [], bars: 'ws-trades', why: 'x' }, at0916), 94000, 'T210: live answer with no candle time → the next 3-min close (09:18:00 IST) + 4 s');
+eq(RS.nextDelay({}, Date.UTC(2026, 9, 14, 3, 48, 2)), 5000, 'just after a 3-min close (09:18:02) → GET at close + 4 s (floor 5 s), not a full candle later');
+eq(RS.nextDelay({ candleCloseAt: Date.UTC(2026, 9, 14, 3, 51) }, Date.UTC(2026, 9, 14, 3, 52)), 3 * 60000 + 4000 - 60000, 'candleCloseAt with no tfMin → 3-min candles (close + 3 min + 4 s)');
 ok(/if \(!S\.prefs\.on \|\| document\.hidden\) return;/.test(js) && /visibilitychange/.test(js), 'no GET while the tab is hidden; one GET on return');
 ok(/m\.tr\.cells\[i\]\.innerHTML = h/.test(js) && !/tbody\.innerHTML = rows/.test(js), 'rows update in place, cell by cell (no rebuild)');
 
@@ -145,4 +151,83 @@ ok(!/method:\s*['"](POST|PUT|PATCH|DELETE)/i.test(js), 'GET only');
 ok(!/telegram/i.test(js + html.slice(html.indexOf('rsCard'), html.indexOf('</section>'))), 'Telegram never rendered');
 ok(!/\b(BUY|SELL) (CE|PE|CALL|PUT)\b|\bbuy (the )?(call|put)\b/i.test(js), 'no CALL/PUT advice text');
 
-console.log(`\n${pass} assertions passed`);
+// ── T210: live first; FIXTURE only on an empty or failed live answer; switch to live without reload ──
+const LIVE_EMPTY = { ok: true, info: 'INFO_ONLY', rows: [], n: 0, slot: null, bars: 'ws-trades', why: 'no closed 3-min candle evaluated yet today (market closed, the feed not live, or the bot started after the close)',
+  h5: { hypothesis: 'H5', info: 'LOG-ONLY', rule: 'runScore ≥ 7 → hit = a FINAL 1-min close ≥ 2× entry before one ≤ −30% (EOD = miss)', events: { opened: 0, resolved: 0 }, verdict: 'PENDING', why: '0 of 30 resolved events — judged at n ≥ 30' } };
+const LIVE_ROWS = { ok: true, info: 'INFO_ONLY', bars: 'ws-trades', asOf: '2026-10-14T03:48:05.000Z', rule: 'live rule text', n: 2, h5: LIVE_EMPTY.h5,
+  rows: [{ contractName: 'NIFTY 20 OCT 2026 CE 25300.00', securityId: 50001, underlying: 'NIFTY', expiry: '2026-10-20', strike: 25300, optionType: 'CE', segment: 'INDEX', runScore: 7.4, runningSinceMin: 9, flow: 'BUYING', candleCloseAt: '2026-10-14T03:48:00.000Z' },
+         { contractName: 'TCS 27 OCT 2026 PE 3000.00', securityId: 50002, underlying: 'TCS', expiry: '2026-10-27', strike: 3000, optionType: 'PE', segment: 'STOCK', runScore: -6.1, runningSinceMin: 3, flow: 'WRITING', candleCloseAt: '2026-10-14T03:48:00.000Z' }] };
+function fakeEl(tag, id) {
+  const e = { tag, id, attrs: {}, children: [], parentNode: null, _html: '', textContent: '', className: '', hidden: false, cells: [], L: {} };
+  e.classList = { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); }, toggle(c, on) { if (on) this.set.add(c); else this.set.delete(c); }, contains(c) { return this.set.has(c); } };
+  Object.defineProperty(e, 'innerHTML', { get() { return e._html; }, set(v) {
+    e._html = String(v); e.children.forEach((k) => { k.parentNode = null; }); e.children = [];
+    if (tag === 'tr') e.cells = [...e._html.matchAll(/<td class="rs-c\d+">([\s\S]*?)<\/td>/g)].map((m) => ({ innerHTML: m[1], classList: { add() {} } }));
+  } });
+  e.setAttribute = (k, v) => { e.attrs[k] = String(v); };
+  e.getAttribute = (k) => (k in e.attrs ? e.attrs[k] : null);
+  e.hasAttribute = (k) => k in e.attrs;
+  e.appendChild = (k) => { if (k.parentNode) k.parentNode.removeChild(k); k.parentNode = e; e.children.push(k); return k; };
+  e.removeChild = (k) => { e.children = e.children.filter((x) => x !== k); k.parentNode = null; return k; };
+  e.insertAdjacentHTML = (pos, h) => { const k = fakeEl('div'); k._html = h; k.parentNode = e; e.children.push(k); };
+  e.addEventListener = (t, fn) => { (e.L[t] = e.L[t] || []).push(fn); };
+  e.querySelectorAll = () => [];
+  return e;
+}
+async function mountWith(api) {
+  const els = {}, timers = [];
+  const doc = { hidden: false, getElementById: (id) => els[id] || (els[id] = fakeEl(id === 'rsRows' ? 'tbody' : 'div', id)), createElement: (t) => fakeEl(t), addEventListener() {} };
+  const mctx = { console, Date, JSON, Math, Object, Array, String, Number, isFinite, Promise, document: doc, location: { search: '' },
+    setTimeout: (fn, ms) => { timers.push(ms); return timers.length; }, clearTimeout() {}, setInterval() { return 0; }, encodeURIComponent,
+    localStorage: { getItem: () => null, setItem() {} }, agCatch: (t, e, w) => { mctx.caught.push(t); } };
+  mctx.caught = []; mctx.window = mctx;
+  mctx.fetch = (u) => { const r = u === '/js/fixtures/running-strikes.json' ? { s: 200, j: FIX } : api.current(u); if (r instanceof Error) return Promise.reject(r); return Promise.resolve({ status: r.s, text: () => Promise.resolve(typeof r.j === 'string' ? r.j : JSON.stringify(r.j)) }); };
+  vm.createContext(mctx);
+  ['js/contract-name.js', 'js/bars-chip.js', 'js/age-chip.js', 'js/running-strikes.js'].forEach((p) => vm.runInContext(read(p), mctx, { filename: p }));
+  const P = mctx.RunningStrikes.mount();
+  for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r));
+  const rowsIn = () => els.rsRows.children.filter((c) => c.hasAttribute('data-k')).map((c) => c.getAttribute('data-k'));
+  return { P, S: P.state, els, timers, rowsIn, ctx: mctx, again: async () => { await P.tick(); for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); } };
+}
+(async () => {
+  // live rows → live, no FIXTURE
+  const A = { current: () => ({ s: 200, j: LIVE_ROWS }) };
+  const M1 = await mountWith(A);
+  ok(M1.S.fixture === false && M1.els.rsFix.innerHTML === '' && M1.rowsIn().length === 2, 'live rows → rendered live (2 rows), no FIXTURE badge');
+  ok(M1.els.rsNote.textContent === '' && /WS/.test(M1.els.rsBars.innerHTML) && /live rule text/.test(M1.els.rsRule.innerHTML), 'live: no why/error note; bars "ws-trades" → WS chip; the server rule');
+  // ok-empty → why on top + fixture rows WITH the badge
+  A.current = () => ({ s: 200, j: LIVE_EMPTY });
+  const M2 = await mountWith(A);
+  ok(M2.S.fixture === true && /FIXTURE/.test(M2.els.rsFix.innerHTML) && M2.rowsIn().length === FIX.rows.length, 'ok + rows [] → the sample rows WITH the FIXTURE badge');
+  ok(M2.els.rsNote.textContent.indexOf('No running strikes yet — ' + LIVE_EMPTY.why) === 0 && /rs-why/.test(M2.els.rsNote.className) && !/bad/.test(M2.els.rsNote.className), 'ok-empty: the backend why shown plainly above the rows ("No running strikes yet — <why>")');
+  ok(/SAMPLE rows \(FIXTURE\)/.test(M2.els.rsNote.textContent), 'the note says the rows below are sample rows');
+  ok(/WS/.test(M2.els.rsBars.innerHTML) && !/SAMPLED/.test(M2.els.rsBars.innerHTML), 'bars chip comes from the LIVE payload (ws-trades → WS), not the sample file');
+  ok(/H5 LOG-ONLY/.test(M2.els.rsH5.innerHTML) && /PENDING/.test(M2.els.rsH5.innerHTML) && /0 of 30 resolved/.test(M2.els.rsH5.innerHTML) && /not a signal/.test(M2.els.rsH5.innerHTML), 'h5 block → small LOG-ONLY note with the payload text (rule, verdict, why)');
+  ok(M2.timers.some((ms) => ms >= 5000 && ms <= 184000 && ms !== 60000), 'sample shown because live is empty → next GET timed to the next 3-min close (not the 1-min fixture cadence)');
+  // switch fixture → live on the next poll, no reload
+  A.current = () => ({ s: 200, j: LIVE_ROWS });
+  await M2.again();
+  ok(M2.S.fixture === false && M2.els.rsFix.innerHTML === '' && M2.els.rsNote.textContent === '', 'next poll with live rows → FIXTURE badge and why dropped, same page (no reload)');
+  eq(M2.rowsIn().sort(), ['sid:50001', 'sid:50002'], 'the sample rows are gone; only the live rows remain');
+  ok(!/<small class="rs-d"/.test(M2.els.rsRows.children.map((c) => c._html).join('')), 'no fake "change since previous candle" across sample → live');
+  // live rows shown, then a failed poll → keep the live rows, not the sample
+  A.current = () => ({ s: 500, j: { ok: false, error: 'boom' } });
+  await M2.again();
+  ok(M2.S.fixture === false && M2.rowsIn().length === 2 && /^Not updated: boom/.test(M2.els.rsNote.textContent) && /bad/.test(M2.els.rsNote.className), 'after live rows, an error keeps the last live rows ("Not updated: …"), never swaps in samples');
+  // error from the start → error on top + fixture WITH badge
+  const M3 = await mountWith({ current: () => ({ s: 500, j: { ok: false, error: 'chain cache cold' } }) });
+  ok(M3.S.fixture === true && /FIXTURE/.test(M3.els.rsFix.innerHTML) && M3.rowsIn().length === FIX.rows.length, 'error (HTTP 500) → the sample rows WITH the FIXTURE badge');
+  ok(/^Live data unavailable — chain cache cold/.test(M3.els.rsNote.textContent) && /bad/.test(M3.els.rsNote.className), 'error text shown above the rows');
+  const M4 = await mountWith({ current: () => new Error('offline') });
+  ok(M4.S.fixture === true && /could not reach the server: offline/.test(M4.els.rsNote.textContent) && M4.ctx.caught.indexOf('running-strikes.load') >= 0, 'network error → sample WITH badge + the error, logged through agCatch');
+  const M5 = await mountWith({ current: () => ({ s: 404, j: { ok: false } }) });
+  ok(M5.S.fixture === true && /HTTP 404/.test(M5.els.rsNote.textContent), '404 → sample WITH badge + "HTTP 404"');
+  // error → live on the next poll
+  M3.P; const A3 = { current: () => ({ s: 500, j: { ok: false, error: 'x' } }) }; const M6 = await mountWith(A3);
+  A3.current = () => ({ s: 200, j: LIVE_ROWS }); await M6.again();
+  ok(M6.S.fixture === false && M6.els.rsFix.innerHTML === '' && M6.rowsIn().length === 2, 'error → live rows on the next poll, badge dropped, no reload');
+  eq(RS.h5Html(null), '', 'no h5 in the payload → nothing shown');
+  ok(/&lt;b&gt;/.test(RS.h5Html({ rule: '<b>', verdict: 'PENDING' })), 'h5 text escaped');
+  console.log(`\n${pass} assertions passed`);
+})().catch((e) => { console.error(e); process.exit(1); });
+

@@ -3734,3 +3734,88 @@ only, script tmp/s2-t208-sweep.js) flagged 5 pages wider than the window; JS err
 Tests: test/ui-width 22 → 26, test/ui-three-pages heatmap rule updated to the new range (98 pass); 57 files
 (ui-* + perf-budget + fo-analyst + testing-rule + repo-integrity + ema-scanner) pass. Part 1 b576ebd3
 (heatmap, oi); part 2 commit = fo-monitor + help. Rollback: `git revert` those commits.
+
+## T210 ↗ Broker opens Angel One + Running Strikes prefers live rows (2026-10-13 23:2x, after the close, S2)
+
+**Owner decision.**
+1. The ↗ Broker button opens **Angel One**. The owner tested his userscript: 3 of 3 OK.
+2. Running Strikes shows **live rows** whenever the API sends them. The FIXTURE badge appears only when the API
+   answer is empty or failed.
+
+**↗ Broker (shared block, identical in public/js/contract-name.js and public/js/ui-kit.js).**
+- **Built-in default** `BROKER_DEFAULT = { broker: 'Angel One', baseUrl: 'https://www.angelone.in/trade/tradeone/chart' }`.
+  - It is used ONLY while the config has no `baseUrl` and no `symbolUrlTemplate`. That covers `brokerChart`
+    absent, the live answer today (all three values `''`), and a failed config GET with no remembered copy.
+  - A config URL ALWAYS wins. A config `symbolUrlTemplate` still wins over the base URL, as before.
+  - `brokerChart.name` is accepted as well as `brokerChart.broker`, in case S1 names the field that way.
+- **Angel One link.** For an angelone.in base URL that has no `#fragment` of its own, the link is
+  `baseUrl + "#ef5x=" + encodeURIComponent(exact name)`, for example
+  `…/chart#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00`.
+  - `brokerTarget` returns `mode: 'ef5x'` with `broker` and `builtIn`.
+  - `isSafeBrokerUrl` still checks every link. The `ef5x` fragment key is allowed. Query secrets
+    (`session=`, `access_token=`…), a secret key in the `#fragment` and `user:pass@` are still refused.
+- **Opening the tab.** New `openBrokerUrl(url)`:
+  - Angel One: `const w = window.open(url, 'angelone-chart')`, with **no features argument**, because
+    `noopener` stops the browser from reusing a named tab. Then `w.opener = null` straight away. If that throws,
+    it goes through agCatch `broker.opener`, never a silent catch.
+  - A `null` return means the popup was blocked: the page shows a warning toast.
+  - Every other host keeps a new tab with `noopener,noreferrer`.
+- **Clipboard and toast.** The exact name is still copied as a fallback. The toast reads **"Opening in Angel One —
+  name copied as fallback"**; its body names the tab and says "built-in default" when the default is in use.
+- **Settings card (option-system.html).**
+  - The placeholders show the Angel One defaults, and the help text describes the default.
+  - The note says "No broker URL saved yet — ↗ Broker uses the built-in default: Angel One (…#ef5x=<name>, tab
+    "angelone-chart")". The waiting note still appears when the key itself is missing.
+  - Save is unchanged: disabled until the key exists and something changes. The UI writes no owner value.
+  - **Test** with empty fields opens `…/chart#ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00` in the named tab. It
+    never POSTs.
+- **Cache bump.** `contract-name.js?v=20261013f` on 36 pages and `ui-kit.js?v=20261013f` on 59 pages.
+
+**Running Strikes (public/js/running-strikes.js, watchlists.html ?v=20261013t210).**
+- The live `GET /api/running-strikes` is always asked first. `?fixture=1` still forces the sample.
+
+| Live answer | What the page shows |
+|---|---|
+| rows | live rows, no FIXTURE badge, no note |
+| ok + `rows: []` | note above the rows: "No running strikes yet — `<why as sent>` · the rows below are SAMPLE rows (FIXTURE), not live data", then the sample rows WITH the badge |
+| error (HTTP ≥ 400, `ok:false`, unreadable, network) | red note "Live data unavailable — `<error>`", then the sample rows WITH the badge |
+| error after live rows were already shown | the last live rows stay, with "Not updated: …" and their age chip; samples never replace live data |
+
+- **Fixture to live without a reload.** On the next poll, live rows replace the sample rows. The badge and the
+  note disappear. The Run Score "change since the previous candle" is reset across sample ↔ live, so the page
+  shows no fake delta.
+- **Head chips.** The head uses the LIVE payload even over sample rows: info, rule, and the bars chip from the T141
+  helper (`'ws-trades'` → **WS candles**).
+- **H5 note.** New `#rsH5` line: "H5 LOG-ONLY (a logged test, not a signal): `<rule>` · verdict `<verdict>` —
+  `<why>` · events opened n, resolved n". It is the payload's own text, escaped, and nothing is computed.
+- **Cadence.** Polls follow the 3-min closes:
+  - default `tfMin` is 3 (it was 1);
+  - with no candle time in the answer, the next GET is at this or the next 3-min close + 4 s. 3-min closes line
+    up with 09:15 IST. At 09:16:30 the next GET is at 09:18:04; at 09:18:02 it is 5 s later;
+  - while sample rows are shown, the poll is timed from the live answer, never from the sample's old candle
+    time.
+- **Layout.** The note moved above the table (role=status). Normal page scroll; no inner scrollbar.
+
+**Evidence.**
+- **Verified.** test/ui-broker-chart 128 → 150. Covered: the exact default URL and encoding (`& = #` space), the
+  live `''` config, config wins (Dhan base, template precedence, owner values), an Angel One base with its own
+  fragment, the fragment allowed, query and fragment secrets and `user:pass@` refused, `name` field, 2-argument
+  named open, opener nulled, a throwing opener goes through agCatch, the same tab on repeat clicks, the toast
+  text, the config-GET failure, the card note, placeholders, and the Test URL in the named tab with 0 POST.
+- **Verified.** test/ui-running-strikes 70 → 92. A fake-DOM mount covers: live rows with no FIXTURE badge;
+  ok-empty showing the why plus samples with the badge; the WS chip from the live payload; the h5 note; the
+  3-min timer; sample → live on the next poll (sample rows gone, no delta); an error after live keeps live; an
+  error, a network failure or a 404 showing samples with the badge; error → live; and the cadence cases.
+- **Verified.** All 53 test/ui-*.test.js files and perf-budget pass.
+- **Measured.** Headless Edge 1440 / 390, live bot, GET only (non-GET 0), window.open stubbed. Script and JSON:
+  reports/ui/2026-10-13/t210/.
+  - **watchlists:** FIXTURE + "WS candles" + the backend why + the H5 note, 9 sample rows, sideways 0, inner
+    vertical scroll 0. The Broker click → `[…#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00, "angelone-chart"]`.
+  - **option-system:** the default note, Save disabled, Test → the NIFTY sample URL in the named tab.
+  - **dashboard:** 134 / 131 Broker buttons; a click opens `#ef5x=NIFTY%2013%20OCT%202026%20CE%2022700.00` in the
+    named tab.
+  - **Console errors:** the favicon 404 on watchlists, and on the dashboard `GET /api/signal?inst=NIFTY` 400
+    `SENSEX_ONLY` (a backend answer, not from T210; the dashboard still asks /api/signal for NIFTY — a follow-up).
+
+**Rollback.** Copy `backups/t210_2026-10-13/*` back: the js files → public/js/, the html files → public/, the tests
+→ test/, 233-UI-FOLLOWUPS.md → docs/. Or `git revert` the T210 commit. Static files, no restart.

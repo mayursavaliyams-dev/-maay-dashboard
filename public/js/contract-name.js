@@ -25,7 +25,8 @@
    name) in a new tab (noopener,noreferrer) + toast; an angelone.in link opens in ONE named tab "angelone-chart"
    (no noopener, reused per click; T180). Middle-click / ~550 ms long-press on the NAME do the same;
    a left-click on the name stays the page's own chart drawer. Config: GET /api/option-system, read once per
-   page. agContract.isSafeBrokerUrl() refuses links that carry login/session keys (token/session/auth/jwt/key/
+   page. T210: with no broker URL in config the built-in default is Angel One (baseUrl + #ef5x=<exact name>, tab
+   "angelone-chart", opener nulled); a config URL always wins. agContract.isSafeBrokerUrl() refuses links that carry login/session keys (token/session/auth/jwt/key/
    password, user:pass@) — such a link is never opened. Settings card: /option-system.html#brokerCard.
 
    This file is standalone (no ui-kit needed). ui-kit.js carries the same code (parity test:
@@ -221,11 +222,23 @@
     if (v) out.present = true;
     var ks = Array.isArray(j.keys) ? j.keys : [];
     for (var i = 0; i < ks.length; i++) {
-      var m = ks[i] && /^brokerChart\.(broker|baseUrl|symbolUrlTemplate)$/.exec(String(ks[i].key || ''));
+      var m = ks[i] && /^brokerChart\.(broker|name|baseUrl|symbolUrlTemplate)$/.exec(String(ks[i].key || ''));
       if (m) { out.present = true; v = v || {}; if (v[m[1]] == null) v[m[1]] = ks[i].value; }
     }
     if (v) ['broker', 'baseUrl', 'symbolUrlTemplate'].forEach(function (k) { out[k] = v[k] == null ? '' : String(v[k]).trim(); });
+    if (v && !out.broker && v.name != null) out.broker = String(v.name).trim();   // T210: S1 may call the field brokerChart.name
     return out;
+  }
+  /* T210 (owner 2026-10-13: Angel One, his userscript 3/3 OK): BUILT-IN default used ONLY while the config carries no
+     baseUrl and no symbolUrlTemplate (brokerChart absent, or its URLs still ''). A config URL ALWAYS wins; a
+     symbolUrlTemplate still wins over the base URL. An Angel One base URL without its own #fragment opens
+     baseUrl + "#ef5x=" + encodeURIComponent(<exact contract name>) — the userscript reads that fragment. */
+  var BROKER_DEFAULT = { broker: 'Angel One', baseUrl: 'https://www.angelone.in/trade/tradeone/chart', symbolUrlTemplate: '' };
+  function brokerEffective(cfg) {
+    cfg = cfg || {};
+    var tpl = String(cfg.symbolUrlTemplate || '').trim(), base = String(cfg.baseUrl || '').trim(), nm = String(cfg.broker || cfg.name || '').trim();
+    if (tpl || base) return { broker: nm, baseUrl: base, symbolUrlTemplate: tpl, builtIn: false };
+    return { broker: BROKER_DEFAULT.broker, baseUrl: BROKER_DEFAULT.baseUrl, symbolUrlTemplate: '', builtIn: true };
   }
   /* isSafeBrokerUrl(url) → { ok, why }. https only; no user:pass@; no query / #fragment key that names a login or
      session secret (token, session, auth, access_token, jwt, key, password, …) and no JWT-looking value. The one
@@ -253,22 +266,28 @@
   }
   /* brokerTarget(cfg, text, sid) → { mode 'deep' | 'base' | 'none' | 'refused', url, why } — pure, no side effect */
   function brokerTarget(cfg, text, sid) {
-    cfg = cfg || {};
-    var tpl = String(cfg.symbolUrlTemplate || '').trim(), base = String(cfg.baseUrl || '').trim();
+    var eff = brokerEffective(cfg), R = function (o) { o.broker = eff.broker; o.builtIn = eff.builtIn; return o; };
+    var tpl = eff.symbolUrlTemplate, base = eff.baseUrl;
     sid = sid != null && /^\d{1,12}$/.test(String(sid)) ? String(sid) : null;
     var needT = tpl.indexOf('{TOKEN}') >= 0, needS = tpl.indexOf('{SYMBOL}') >= 0;
     if (tpl && (needT || needS) && (!needT || sid) && (!needS || text)) {
       var chk = isSafeBrokerUrl(tpl);
-      if (!chk.ok) return { mode: 'refused', url: null, why: 'URL template refused: ' + chk.why };
+      if (!chk.ok) return R({ mode: 'refused', url: null, why: 'URL template refused: ' + chk.why });
       var url = tpl.replace(/\{TOKEN\}/g, function () { return encodeURIComponent(sid); }).replace(/\{SYMBOL\}/g, function () { return encodeURIComponent(String(text)); });
       var chk2 = isSafeBrokerUrl(url, { tokenValue: sid });
-      if (!chk2.ok) return { mode: 'refused', url: null, why: 'filled link refused: ' + chk2.why };
-      return { mode: 'deep', url: url, why: '' };
+      if (!chk2.ok) return R({ mode: 'refused', url: null, why: 'filled link refused: ' + chk2.why });
+      return R({ mode: 'deep', url: url, why: '' });
     }
-    if (!base) return { mode: 'none', url: null, why: 'no broker chart URL set' };
+    if (!base) return R({ mode: 'none', url: null, why: 'no broker chart URL set' });
     var c = isSafeBrokerUrl(base);
-    if (!c.ok) return { mode: 'refused', url: null, why: 'base URL refused: ' + c.why };
-    return { mode: 'base', url: base, why: '' };
+    if (!c.ok) return R({ mode: 'refused', url: null, why: 'base URL refused: ' + c.why });
+    /* T210: Angel One base URL (no #fragment of its own) + a contract name → "#ef5x=<exact name>" for the userscript */
+    if (text && base.indexOf('#') < 0 && brokerTab(base).named) {
+      var u2 = base + '#ef5x=' + encodeURIComponent(String(text)), c2 = isSafeBrokerUrl(u2);
+      if (!c2.ok) return R({ mode: 'refused', url: null, why: 'filled link refused: ' + c2.why });
+      return R({ mode: 'ef5x', url: u2, why: '' });
+    }
+    return R({ mode: 'base', url: base, why: '' });
   }
   /* Busy pages (the dashboard queues dozens of polls, measured 38 s for this GET mid-session) must not make the
      button wait: (1) the GET starts while contract-name.js loads in <head>, before the page's polls; (2) the last
@@ -321,9 +340,24 @@
     var m = /^https:\/\/([^\/?#:]+)/i.exec(String(url || '')), host = m ? m[1].toLowerCase() : '';
     for (var i = 0; i < ONE_TAB.length; i++) {
       var d = ONE_TAB[i][0];
-      if (host === d || host.slice(-(d.length + 1)) === '.' + d) return { name: ONE_TAB[i][1], features: '', named: true };
+      if (host === d || host.slice(-(d.length + 1)) === '.' + d) return { name: ONE_TAB[i][1], features: null, named: true };
     }
     return { name: '_blank', features: 'noopener,noreferrer', named: false };
+  }
+  /* T210 openBrokerUrl(url) → { w, tab, opened, blocked }. Named tab (Angel One): window.open(url, 'angelone-chart') with
+     NO features — 'noopener' would stop the browser reusing the named tab — then the new tab's opener is nulled at
+     once (no reverse tab-nabbing). Every other host: a new tab with noopener,noreferrer (returns null by design). */
+  function openBrokerUrl(url) {
+    var tab = brokerTab(url), w = null, out = { w: null, tab: tab, opened: false, blocked: false };
+    try {
+      if (tab.named) {
+        w = window.open(url, tab.name);
+        if (w) { try { w.opener = null; } catch (e) { catchT('broker.opener', e, 'could not clear opener of the broker tab'); } }
+        out.opened = !!w; out.blocked = !w;
+      } else { window.open(url, tab.name, tab.features); out.opened = true; }
+    } catch (e) { catchT('broker.open', e, 'window.open threw (popup blocker?)'); }
+    out.w = w;
+    return out;
   }
   /* openBroker(text, sid): copy the exact name AND open the broker chart (brokerTab: a new tab with noopener,noreferrer,
      or the broker's one named tab) */
@@ -331,14 +365,10 @@
     text = String(text == null ? '' : text);
     var go = function (cfg) {
       var t = brokerTarget(cfg, text, sid), opened = false, blocked = false, tab = brokerTab(t.url);
-      if (t.url) {
-        try {
-          var w = window.open(t.url, tab.name, tab.features);
-          if (tab.named) { opened = !!w; blocked = !w; } else opened = true;   // noopener always returns null; a named open returns the tab or null = blocked
-        } catch (e) { catchT('broker.open', e, 'window.open threw (popup blocker?)'); }
-      }
+      if (t.url) { var o = openBrokerUrl(t.url); opened = o.opened; blocked = o.blocked; }   // noopener always returns null; a named open returns the tab or null = blocked
       return copyRaw(text).then(function (okCopy) {
-        var name = cfg && cfg.broker ? cfg.broker : 'broker';
+        var name = t.broker || 'broker';
+        if (t.mode === 'ef5x' && !blocked && opened) { brokerToast({ title: okCopy ? 'Opening in ' + name + ' — name copied as fallback' : 'Opening in ' + name + ' (copy failed)', body: text + ' · tab "' + tab.name + '"' + (t.builtIn ? ' · built-in default (no broker URL in config)' : ''), priority: okCopy ? 'ok' : 'warn', timeout: 4000 }); return { mode: t.mode, url: t.url, copied: okCopy, opened: opened, tab: tab.name }; }
         if (t.mode === 'refused') brokerToast({ title: (okCopy ? 'Copied' : 'Copy failed') + ' — broker link NOT opened', body: t.why, priority: 'warn', href: BROKER_SETTINGS, openText: 'Fix in Settings', timeout: 7000 });
         else if (t.mode === 'none' && cfg && cfg.unavailable) brokerToast({ title: okCopy ? 'Copied — broker settings not loaded yet (busy page); paste in symbol search' : 'Copy failed — select the name by hand', body: text + ' · click ↗ Broker again in a moment', priority: 'warn', href: BROKER_SETTINGS, openText: 'Broker chart settings', timeout: 6000 });
         else if (t.mode === 'none') brokerToast({ title: okCopy ? 'Copied — set the broker chart URL in Settings' : 'Copy failed — select the name by hand', body: text, priority: okCopy ? 'ok' : 'warn', href: BROKER_SETTINGS, openText: 'Open Settings → Broker chart', timeout: 6000 });
@@ -422,6 +452,9 @@
   api.brokerConfig = brokerConfig;
   api.openBroker = openBroker;
   api.brokerTab = brokerTab;
+  api.openBrokerUrl = openBrokerUrl;          // T210
+  api.brokerEffective = brokerEffective;
+  api.BROKER_DEFAULT = BROKER_DEFAULT;
   api.BROKER_SETTINGS = BROKER_SETTINGS;
   window.agContract = api;
   /* T173-CONTRACT-END */

@@ -6,7 +6,7 @@
   <title>Watchlists | Antigravity Pro</title>
   <link rel="stylesheet" href="/css/tokens.css">
 <link rel="stylesheet" href="/css/app.css">
-  <script src="/js/contract-name.js?v=20261013d"></script>
+  <script src="/js/contract-name.js?v=20261013f"></script>
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
     main{max-width:1180px;margin:0 auto;padding:24px 18px 40px}
@@ -49,6 +49,10 @@
     .rs-presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
     .rs-chip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font-size:.78rem}
     .rs-chip.on{color:var(--text-bright);background:var(--info-surface);border-color:color-mix(in srgb, var(--blue) 45%, transparent)}
+    .note.rs-why{display:block;color:var(--text);border:1px solid var(--border2,var(--border));background:var(--panel2,transparent)}
+    #rsNote{margin:0 0 8px}
+    .rs-h5{font-size:.74rem;color:var(--muted);line-height:1.45;margin:-4px 0 8px;overflow-wrap:anywhere}
+    .rs-h5:empty{display:none}
     .rs-rule{font-size:.78rem;color:var(--muted);line-height:1.45;margin-bottom:8px;overflow-wrap:anywhere}
     .rs-count{font-size:.76rem;color:var(--muted);margin-left:auto}
     .rs-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
@@ -103,6 +107,8 @@
       </div>
       <div class="rs-presets" id="rsPresets" role="group" aria-label="Running strikes filters"></div>
       <div class="rs-rule" id="rsRule"></div>
+      <div class="rs-h5" id="rsH5"></div>
+      <div class="note" id="rsNote" role="status" aria-live="polite"></div>
       <div class="rs-tablebox">
         <div class="rs-tools" id="rsTools"></div>
         <div class="rs-tw">
@@ -113,7 +119,6 @@
         </div>
       </div>
       <div class="rs-cards" id="rsCards"><div class="muted">loading…</div></div>
-      <div class="note" id="rsNote"></div>
       <div class="muted" style="font-size:.74rem;margin-top:6px">Click a row for the contract's premium chart (EMA 9 / 21 + VWAP). ↗ Broker copies the name and opens the broker chart set in Settings. Information only — not a buy or sell call.</div>
     </section>
 
@@ -150,12 +155,12 @@
   </main>
 
 <script src="/js/rail.js?v=20261005-restored"></script>
-<script src="/js/ui-kit.js?v=20261013e"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
 <script src="/js/links.js"></script>
 <script src="/js/ui-chart.js?v=20261013t182"></script>
 <script src="/js/bars-chip.js"></script>
 <script src="/js/age-chip.js"></script>
-<script src="/js/running-strikes.js?v=20261013t187"></script>
+<script src="/js/running-strikes.js?v=20261013t210"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));

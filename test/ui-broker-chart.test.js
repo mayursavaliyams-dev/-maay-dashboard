@@ -16,6 +16,8 @@
  *    a short tap does not; the config is fetched ONCE per page.
  *    T180: an angelone.in link opens in ONE named tab "angelone-chart" with no noopener (reused per click, S1
  *    MAILBOX 14:3x); a null return there = popup blocked → warning; every other host keeps noopener,noreferrer.
+ *    T210: Angel One built-in default (only while config has no URL; config always wins): baseUrl + '#ef5x=' +
+ *    encodeURIComponent(name) via window.open(url, 'angelone-chart') (2 args, no noopener) + opener nulled.
  * 5. option-system.html Broker chart card: without the S1 key Save is disabled + the waiting note, no POST; with
  *    the key (mocked fetch) Save runs dryRun → confirm → POST /api/config/change {confirm:true}; cancel = no POST;
  *    a dry-run refusal stops before the dialog; Test opens with noopener and never POSTs.
@@ -121,18 +123,33 @@ ok(/login\/session key/.test(C.isSafeBrokerUrl('https://a.b/c?session=1').why), 
 
 // ── 3. brokerTarget ─────────────────────────────────────────────────────────
 const TXT = 'AMBUJACEM 27 OCT 2026 CE 280.00';
-eq(C.brokerTarget({ baseUrl: 'https://web.dhan.co/charts' }, TXT, null), { mode: 'base', url: 'https://web.dhan.co/charts', why: '' }, 'no template → base URL');
-eq(C.brokerTarget({ baseUrl: '' }, TXT, null).mode, 'none', 'empty base, no template → none (copy only)');
+eq(C.brokerTarget({ baseUrl: 'https://web.dhan.co/charts' }, TXT, null), { mode: 'base', url: 'https://web.dhan.co/charts', why: '', broker: '', builtIn: false }, 'no template → base URL (a config URL wins over the built-in default)');
+eq(C.brokerTarget({ baseUrl: '' }, TXT, null), { mode: 'ef5x', url: 'https://www.angelone.in/trade/tradeone/chart#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', why: '', broker: 'Angel One', builtIn: true }, 'T210: no URL in config → built-in Angel One default, baseUrl + "#ef5x=" + encodeURIComponent(exact name)');
 eq(C.brokerTarget({ baseUrl: 'https://b.co/', symbolUrlTemplate: 'https://b.co/chart?q={SYMBOL}' }, TXT, null).url, 'https://b.co/chart?q=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', '{SYMBOL} filled with encodeURIComponent(exact text)');
 eq(C.brokerTarget({ symbolUrlTemplate: 'https://b.co/c/{TOKEN}?token={TOKEN}&n={SYMBOL}' }, 'A&B=1 #x', '52175').url, 'https://b.co/c/52175?token=52175&n=A%26B%3D1%20%23x', '{TOKEN} + {SYMBOL} filled; & = # are encoded (cannot inject keys)');
-eq(C.brokerTarget({ baseUrl: 'https://b.co/', symbolUrlTemplate: 'https://b.co/c?token={TOKEN}' }, TXT, null), { mode: 'base', url: 'https://b.co/', why: '' }, 'template needs {TOKEN} but the contract has no securityId → base URL');
-eq(C.brokerTarget({ symbolUrlTemplate: 'https://b.co/c?token={TOKEN}' }, TXT, 'abc').mode, 'none', 'a non-numeric sid is ignored (no base → none)');
+eq(C.brokerTarget({ baseUrl: 'https://b.co/', symbolUrlTemplate: 'https://b.co/c?token={TOKEN}' }, TXT, null), { mode: 'base', url: 'https://b.co/', why: '', broker: '', builtIn: false }, 'template needs {TOKEN} but the contract has no securityId → base URL');
+eq(C.brokerTarget({ symbolUrlTemplate: 'https://b.co/c?token={TOKEN}' }, TXT, 'abc').mode, 'none', 'a non-numeric sid is ignored (template set but unusable, no base → none; the default is NOT used when config has a URL)');
 eq(C.brokerTarget({ baseUrl: 'https://b.co/?session=abc' }, TXT, null).mode, 'refused', 'unsafe base URL → refused (never opened)');
 eq(C.brokerTarget({ baseUrl: 'https://b.co/', symbolUrlTemplate: 'https://b.co/c?access_token=zz&q={SYMBOL}' }, TXT, null).mode, 'refused', 'unsafe template → refused, not silently swapped for the base URL');
 const fromKeys = C.brokerFromApi({ keys: [{ key: 'brokerChart.broker', value: 'Dhan' }, { key: 'brokerChart.baseUrl', value: 'https://web.dhan.co/' }, { key: 'brokerChart.symbolUrlTemplate', value: '' }] });
 eq([fromKeys.present, fromKeys.broker, fromKeys.baseUrl], [true, 'Dhan', 'https://web.dhan.co/'], 'config read from the brokerChart.* keys');
 eq(C.brokerFromApi({ values: { brokerChart: { broker: 'Dhan', baseUrl: 'https://web.dhan.co/' } } }).present, true, 'config read from values.brokerChart');
 eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { ema: {} } }).present, false, 'no key on the server → present:false');
+
+// T210 (owner 2026-10-13): Angel One built-in default, #ef5x= fragment, config always wins
+const ANGEL = 'https://www.angelone.in/trade/tradeone/chart';
+eq(C.BROKER_DEFAULT, { broker: 'Angel One', baseUrl: ANGEL, symbolUrlTemplate: '' }, 'T210 default: Angel One, https://www.angelone.in/trade/tradeone/chart');
+eq(C.brokerTarget(null, 'NIFTY 28 OCT 2026 CE 24850.00', null).url, ANGEL + '#ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00', 'brokerChart absent → exact owner URL #ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00');
+eq(C.brokerTarget({ broker: '', baseUrl: '', symbolUrlTemplate: '' }, 'A&B=1 #x', null).url, ANGEL + '#ef5x=A%26B%3D1%20%23x', "live empty config ('' values) → default; & = # space encoded (no extra keys)");
+eq(C.brokerTarget({ broker: 'Dhan', baseUrl: 'https://tv.dhan.co' }, TXT, null), { mode: 'base', url: 'https://tv.dhan.co', why: '', broker: 'Dhan', builtIn: false }, 'config present → config wins (Dhan base URL, no #ef5x, no default)');
+eq(C.brokerTarget({ symbolUrlTemplate: 'https://b.co/c?q={SYMBOL}' }, TXT, null).url, 'https://b.co/c?q=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', 'a config symbolUrlTemplate still takes precedence over the default');
+eq(C.brokerTarget({ broker: 'Angel One', baseUrl: ANGEL }, TXT, null).url, ANGEL + '#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', 'config = the owner values → the same #ef5x= link (builtIn false)');
+eq(C.brokerTarget({ baseUrl: ANGEL + '#tab=1' }, TXT, null).url, ANGEL + '#tab=1', 'an Angel One base URL with its own #fragment is opened as set (no second fragment)');
+ok(C.isSafeBrokerUrl(ANGEL + '#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00').ok, 'isSafeBrokerUrl: the #ef5x= fragment is allowed');
+ok(C.brokerTarget({ baseUrl: ANGEL + '?session=abc' }, TXT, null).mode === 'refused' && C.brokerTarget({ baseUrl: ANGEL + '?access_token=x' }, TXT, null).mode === 'refused' && C.brokerTarget({ baseUrl: 'https://u:p@www.angelone.in/trade/tradeone/chart' }, TXT, null).mode === 'refused', 'Angel One base with query secrets (session= / access_token=) or user:pass@ → refused, never opened');
+ok(C.brokerTarget({ baseUrl: ANGEL + '#access_token=x' }, TXT, null).mode === 'refused', 'a secret key in the #fragment is still refused');
+eq(C.brokerFromApi({ values: { brokerChart: { name: 'Angel One', baseUrl: ANGEL } } }).broker, 'Angel One', 'brokerChart.name (S1 field name) read as the broker name');
+eq(C.brokerFromApi({ keys: [{ key: 'brokerChart.name', value: 'Angel One' }, { key: 'brokerChart.baseUrl', value: ANGEL }] }).broker, 'Angel One', 'dotted brokerChart.name key read too');
 
 // ── 4. behaviour in a fake DOM ──────────────────────────────────────────────
 (async () => {
@@ -179,8 +196,9 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
   // empty baseUrl → copy only + settings link
   const E2 = makeEnv({ ok: true, keys: [], values: {} });
   E2.fire('click', treeOf(E2.C.html(AMB)).b); await ticks();
-  ok(E2.opens.length === 0 && E2.copies[0] === TXT, 'empty baseUrl → copies only, opens nothing');
-  ok(E2.toasts[0].title === 'Copied — set the broker chart URL in Settings' && E2.toasts[0].href === '/option-system.html#brokerCard', 'toast "Copied — set the broker chart URL in Settings" with a link to the settings card');
+  ok(E2.opens.length === 1 && E2.opens[0].n === 'angelone-chart' && E2.copies[0] === TXT, 'T210: empty config → the built-in Angel One default opens (name copied)');
+  ok(E2.toasts[0].priority === 'warn' && /popup blocked/.test(E2.toasts[0].title), 'named open returned null here → popup-blocked warning (not a silent no-op)');
+  ok(/Copied — set the broker chart URL in Settings/.test(src) && /BROKER_SETTINGS = '\/option-system\.html#brokerCard'/.test(src), 'the no-URL toast + settings link stay for a config whose template cannot be used');
 
   // deep link
   const E3 = makeEnv({ values: { brokerChart: { broker: 'Dhan', baseUrl: 'https://web.dhan.co/', symbolUrlTemplate: 'https://web.dhan.co/chart?securityId={TOKEN}&name={SYMBOL}' } } });
@@ -192,7 +210,7 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
 
   // T180: Angel One = ONE named tab "angelone-chart" without noopener (S1 MAILBOX 14:3x); every other host unchanged
   const BT = (u) => plainOf(E3.C.brokerTab(u));
-  eq(BT('https://www.angelone.in/trade/tradeone/chart#ef5x=X'), { name: 'angelone-chart', features: '', named: true }, 'brokerTab: www.angelone.in → named tab "angelone-chart", no noopener (tab reused)');
+  eq(BT('https://www.angelone.in/trade/tradeone/chart#ef5x=X'), { name: 'angelone-chart', features: null, named: true }, 'brokerTab: www.angelone.in → named tab "angelone-chart", no features at all (noopener would stop the reuse)');
   eq(BT('https://angelone.in/x').name, 'angelone-chart', 'brokerTab: bare angelone.in → the same named tab');
   ['https://web.dhan.co/charts', 'https://angelone.in.evil.com/x', 'https://notangelone.in/x', 'http://www.angelone.in/x', '', null].forEach((u) =>
     eq(BT(u), { name: '_blank', features: 'noopener,noreferrer', named: false }, 'brokerTab: ' + JSON.stringify(u) + ' → new tab with noopener,noreferrer'));
@@ -200,14 +218,29 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
   const E7 = makeEnv(ANG), tab7 = {};
   E7.ctx.open = (u, n, f) => { E7.opens.push({ u, n, f }); return tab7; };   // a named open returns the tab
   E7.fire('click', treeOf(E7.C.html(AMB)).b); await ticks();
-  eq(E7.opens, [{ u: 'https://www.angelone.in/trade/tradeone/chart#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', n: 'angelone-chart', f: '' }], 'Angel One {SYMBOL} in the #fragment → deep link opens in the named tab "angelone-chart" (no noopener)');
+  eq(E7.opens, [{ u: 'https://www.angelone.in/trade/tradeone/chart#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', n: 'angelone-chart' }], 'Angel One {SYMBOL} in the #fragment → deep link opens in the named tab "angelone-chart" (no noopener)');
   ok(E7.copies[0] === TXT && /Copied — opened the Angel One chart/.test(E7.toasts[0].title), 'Angel One deep link still copies the name (clipboard fallback) + toast');
   E7.fire('click', treeOf(E7.C.html(AMB)).b); await ticks();
   eq([E7.opens.length, E7.opens[1].n], [2, 'angelone-chart'], 'second click targets the SAME named tab (reused, not a new one)');
   const E8 = makeEnv({ values: { brokerChart: { broker: 'Angel One', baseUrl: 'https://www.angelone.in/trade/tradeone/chart', symbolUrlTemplate: '' } } });
   E8.ctx.open = (u, n, f) => { E8.opens.push({ u, n, f }); return {}; };
   E8.fire('click', treeOf(E8.C.html(AMB)).b); await ticks();
-  ok(E8.opens[0].n === 'angelone-chart' && /Angel One chart opened in its tab "angelone-chart"/.test(E8.toasts[0].body), 'base URL on Angel One → named tab; toast names the tab');
+  ok(E8.opens[0].n === 'angelone-chart' && E8.opens[0].u === ANGEL + '#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00' && E8.toasts[0].title === 'Opening in Angel One — name copied as fallback' && /tab "angelone-chart"/.test(E8.toasts[0].body), 'Angel One base URL → #ef5x=<name> in the named tab; toast "Opening in Angel One — name copied as fallback"');
+  // T210: window.open(url, 'angelone-chart') with exactly 2 arguments, then the opener is nulled at once
+  const E10 = makeEnv({ ok: true, keys: [], values: {} }), tab10 = { opener: 'PAGE' }, args10 = [];
+  E10.ctx.open = function () { args10.push([].slice.call(arguments)); return tab10; };
+  E10.fire('click', treeOf(E10.C.html(AMB)).b); await ticks();
+  eq(args10, [[ANGEL + '#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', 'angelone-chart']], 'no config URL → window.open(default#ef5x=<exact name>, "angelone-chart") — 2 args, NO noopener (named tab reused)');
+  ok(tab10.opener === null, "the opened tab's opener is set to null right away (no reverse tab-nabbing)");
+  ok(E10.copies[0] === TXT && E10.toasts[0].title === 'Opening in Angel One — name copied as fallback' && /built-in default/.test(E10.toasts[0].body), 'name copied as fallback + toast; body says built-in default');
+  E10.fire('click', treeOf(E10.C.html(AMB)).b); await ticks();
+  eq(args10.map((a) => a[1]), ['angelone-chart', 'angelone-chart'], 'repeated clicks target the same named tab');
+  const E11 = makeEnv({ ok: true, keys: [], values: {} }), tab11 = {};
+  Object.defineProperty(tab11, 'opener', { set() { throw new Error('cross-origin'); }, get() { return 1; } });
+  E11.ctx.open = () => tab11;
+  E11.fire('click', treeOf(E11.C.html(AMB)).b); await ticks();
+  ok(E11.warns.some((w) => /broker\.opener/.test(w)) && /Opening in Angel One/.test(E11.toasts[0].title), 'opener that cannot be cleared → logged through agCatch (no silent catch), tab still counted as opened');
+  ok(/catchT\('broker\.opener'/.test(src) && /w\.opener = null/.test(src) && /window\.open\(url, tab\.name\);/.test(src), 'source: named open has no features argument and nulls the opener');
   const E9 = makeEnv(ANG);   // default fake open returns null = popup blocked for a named open
   E9.fire('click', treeOf(E9.C.html(AMB)).b); await ticks();
   ok(E9.copies[0] === TXT && E9.toasts[0].priority === 'warn' && /popup blocked: allow popups/.test(E9.toasts[0].title) && /did not open/.test(E9.toasts[0].body), 'named open returns null → "popup blocked" warning, the name is still copied');
@@ -223,7 +256,7 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
   const E5 = makeEnv(null);
   E5.ctx.fetch = () => Promise.reject(new Error('offline'));
   E5.fire('click', treeOf(E5.C.html(AMB)).b); await ticks();
-  ok(E5.opens.length === 0 && E5.copies[0] === TXT && E5.warns.some((w) => /broker\.config/.test(w)), 'config fetch failure → copies only, logged through agCatch');
+  ok(E5.opens.length === 1 && E5.opens[0].n === 'angelone-chart' && E5.copies[0] === TXT && E5.warns.some((w) => /broker\.config/.test(w)), 'config fetch failure (no remembered copy) → built-in Angel One default, logged through agCatch');
 
   // busy page: remembered copy (localStorage) opens at once; the head prefetch; the 4 s give-up
   const store = { 'ag.brokerChart.v1': JSON.stringify({ present: true, broker: 'Dhan', baseUrl: 'https://web.dhan.co/charts', symbolUrlTemplate: '' }) };
@@ -308,7 +341,11 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
   WITH.values.brokerChart = { broker: '', baseUrl: '', symbolUrlTemplate: '' };
   const P2 = await runPage(WITH, { vals: { who: 'mayur', reason: 'broker chart button' } });
   ok(!/brokerChart/.test(P2.els.tb.innerHTML), 'brokerChart.* keys are edited in the card, not as number rows in the table');
-  ok(P2.els.bkSave.disabled === true && P2.els.bkNote.textContent === '', 'key present: no waiting note; Save waits for a change');
+  ok(P2.els.bkSave.disabled === true && !/Waiting for S1/.test(P2.els.bkNote.textContent) && P2.els.bkNote.textContent.indexOf('built-in default: Angel One (https://www.angelone.in/trade/tradeone/chart#ef5x=<name>') >= 0, 'key present, URLs empty: no waiting note, says the built-in Angel One default is in use; Save waits for a change');
+  ok(page.indexOf('placeholder="Angel One (built-in default)"') > 0 && page.indexOf('placeholder="https://www.angelone.in/trade/tradeone/chart (built-in default)"') > 0 && page.indexOf('Built-in default (owner, T210): Angel One') > 0, 'card shows the Angel One defaults (placeholders + help text)');
+  P2.opens.length = 0; P2.els.bkTest.onclick();
+  eq(P2.opens, [{ u: 'https://www.angelone.in/trade/tradeone/chart#ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00', n: 'angelone-chart' }], 'Test with empty fields → the sample #ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00 in the named tab, no features');
+  eq(P2.posts.length, 0, 'Test never POSTs');
   P2.input('bkName', 'Dhan'); P2.input('bkBase', 'https://web.dhan.co/charts');
   ok(P2.els.bkSave.disabled === false, 'a valid change enables Save');
   P2.els.bkSave.onclick(); await ticks(16);

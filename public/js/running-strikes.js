@@ -7,15 +7,21 @@
               rows:[{ contractName, securityId, underlying, expiry, strike, optionType, segment:'INDEX'|'STOCK',
                       runScore (signed 0-10), runningSinceMin, xFromDayLow, r2_30m, ema9Above21, aboveVwap,
                       flow:'BUYING'|'COVERING'|'WRITING'|null, spreadPct, volX, bars, candleCloseAt }] }
-          While that route answers 404 (not live yet), or with ?fixture=1, the sample file
-          /js/fixtures/running-strikes.json is shown — ALWAYS with a FIXTURE badge.
+          T210 (owner 2026-10-13, route LIVE since S1's 18:17 restart): the live answer is ALWAYS asked first.
+            live rows   → shown, no FIXTURE badge (a fixture on screen switches to live on the next poll, no reload);
+            ok + rows [] → the server's why on top ("No running strikes yet — <why>") + the sample rows WITH the badge;
+            error / 404 / unreadable → the error on top + the sample rows WITH the badge — unless live rows were
+            already shown in this page: then those stay ("Not updated: …", their age chip ages).
+          ?fixture=1 forces the sample /js/fixtures/running-strikes.json — ALWAYS with a FIXTURE badge.
+          The live head (info, rule, bars chip — 'ws-trades' → WS, h5 LOG-ONLY note) is shown even over sample rows.
    SHOWS  exactly what the payload sends: null → "—" (never 0), booleans ✓ / ✗ with screen-reader text,
           the backend's INFO_ONLY + rule text, the bars chip (T141) and the age chip from asOf (T143).
           No CALL/PUT advice: the page computes no direction. The presets only FILTER rows.
    PRESETS  Running ≥ 7 · Running ≥ 8 & Buying   (one "score" group — picking one clears the other)
             Index only · Stocks only              (one "segment" group — picking one clears the other)
           The two groups combine (AND). None picked = every row. Remembered in localStorage (try/catch).
-   LIVE   one GET per closed candle: payload nextCandleCloseAt, else candleCloseAt + tfMin, + 4 s; paused
+   LIVE   one GET per closed candle (3-min candles live, bars 'ws-trades'): payload nextCandleCloseAt, else candleCloseAt
+          + tfMin (default 3), else the next 3-min boundary, + 4 s; paused
           while the tab is hidden (one GET on return). Rows are updated IN PLACE (cell by cell), no rebuild.
    ROW    click → the shared chart drawer (UIKit.openChart) on the contract's PREMIUM candles with
           EMA 9 / EMA 21 / VWAP (the drawer computes the premium's session VWAP — ui-chart.js _vwapOf).
@@ -158,9 +164,9 @@
   var SLACK = 4000;
   function nextDelay(p, nowMs, fixture) {
     var now = nowMs == null ? Date.now() : nowMs;
-    if (fixture) return 60000;                      // the route is not live yet: ask again each minute
+    if (fixture) return 60000;                      // ?fixture=1 (forced sample): re-read each minute
     p = p || {};
-    var tf = (num(p.tfMin) || (num(p.tfSec) ? num(p.tfSec) / 60 : null) || 1) * 60000;
+    var tf = (num(p.tfMin) || (num(p.tfSec) ? num(p.tfSec) / 60 : null) || 3) * 60000;   // T210: live candles are 3-min
     var t = ms(p.nextCandleCloseAt) || ms(p.next);
     if (!t) {
       var cc = ms(p.candleCloseAt);
@@ -169,7 +175,7 @@
         if (now - cc > 3 * tf + SLACK) return 120000;      // the last candle is long gone (market closed): every 2 min
         t = cc + tf;
         while (t + SLACK <= now) t += tf;
-      } else t = Math.floor(now / 60000) * 60000 + 60000;   // no candle time sent: the next minute boundary
+      } else { t = Math.floor(now / tf) * tf; if (t + SLACK <= now) t += tf; }   // no candle time sent: this / the next candle close (3-min closes line up with 09:15 IST)
     }
     return Math.max(5000, Math.min(300000, t + SLACK - now));
   }
@@ -185,20 +191,33 @@
     });
   }
   function load(forceFixture) {
-    var fromFixture = function (why) {
+    /* T210: kind 'empty' (live ok, rows []) or 'error' (live failed) → sample rows WITH the FIXTURE badge; live = the ok answer */
+    var fromFixture = function (why, kind, live) {
       return getJson(FIXTURE).then(function (f) {
-        if (!f.json || !Array.isArray(f.json.rows)) return { ok: false, fixture: true, why: 'fixture unreadable (HTTP ' + f.status + ')' };
-        return { ok: true, fixture: true, fixtureWhy: why, payload: f.json };
+        if (!f.json || !Array.isArray(f.json.rows)) {
+          if (live) return { ok: true, fixture: false, kind: kind, why: why, live: live, payload: live };   // no sample: the live why alone
+          return { ok: false, fixture: true, kind: kind, why: why + ' · sample file unreadable (HTTP ' + f.status + ')' };
+        }
+        return { ok: true, fixture: true, kind: kind, fixtureWhy: why, why: why, live: live || null, payload: f.json };
+      }, function (e) {
+        agCatch('running-strikes.fixture', e, 'sample file not reachable');
+        if (live) return { ok: true, fixture: false, kind: kind, why: why, live: live, payload: live };
+        return { ok: false, fixture: true, kind: kind, why: why };
       });
     };
-    if (forceFixture) return fromFixture('?fixture=1 in the address');
+    if (forceFixture) return fromFixture('?fixture=1 in the address', 'forced', null);
     return getJson(API).then(function (a) {
-      if (a.status === 404) return fromFixture('GET ' + API + ' answers 404 — S1 has not mounted it yet');
       if (a.status >= 400 || !a.json || a.json.ok === false || !Array.isArray(a.json.rows)) {
-        return { ok: false, status: a.status, why: (a.json && (a.json.reason || a.json.error)) || ('HTTP ' + a.status + (a.json ? ' — no rows[] in the answer' : ' — unreadable answer')) };
+        var why = (a.json && (a.json.why || a.json.reason || a.json.error)) || ('HTTP ' + a.status + (a.json ? ' — no rows[] in the answer' : ' — unreadable answer'));
+        return fromFixture('Live data unavailable — ' + why, 'error', null).then(function (r) { r.status = a.status; r.errWhy = why; return r; });
       }
-      return { ok: true, fixture: false, payload: a.json };
-    }).catch(function (e) { agCatch('running-strikes.load', e); return { ok: false, why: 'could not reach the server: ' + ((e && e.message) || e) }; });
+      if (!a.json.rows.length) return fromFixture('No running strikes yet — ' + (a.json.why || 'the server sent 0 rows for this candle'), 'empty', a.json);
+      return { ok: true, fixture: false, kind: 'live', payload: a.json, live: a.json };
+    }, function (e) {
+      agCatch('running-strikes.load', e, 'GET ' + API + ' failed — sample rows shown with the FIXTURE badge');
+      var why = 'could not reach the server: ' + ((e && e.message) || e);
+      return fromFixture('Live data unavailable — ' + why, 'error', null).then(function (r) { r.errWhy = why; return r; });
+    });
   }
 
   /* ── stored choices (per viewer only) ────────────────────────────────── */
@@ -213,6 +232,16 @@
     catch (e) { agCatch('running-strikes.prefs.write', e, 'storage blocked: the choice is not remembered for the next visit'); }
   }
 
+  /** T210: the backend's H5 block as a small LOG-ONLY note — its own words (rule, verdict, why), nothing computed */
+  function h5Html(h) {
+    if (!h || typeof h !== 'object') return '';
+    var e = h.events || {};
+    return '<b>' + esc(h.hypothesis || 'H5') + ' ' + esc(h.info || 'LOG-ONLY') + '</b> (a logged test, not a signal): '
+      + (h.rule ? esc(h.rule) : '<span class="rs-na">no rule text sent</span>')
+      + ' · verdict ' + (h.verdict ? esc(h.verdict) : '—') + (h.why ? ' — ' + esc(h.why) : '')
+      + (num(e.opened) !== null ? ' · events opened ' + esc(e.opened) + ', resolved ' + (num(e.resolved) !== null ? esc(e.resolved) : '—') : '');
+  }
+
   /* ── the panel ───────────────────────────────────────────────────────── */
   function mount(opts) {
     opts = opts || {};
@@ -220,7 +249,7 @@
     var card = $('rsCard'), toggle = $('rsToggle');
     if (!card || !toggle) return null;
     var forceFixture = /(?:^|[?&])fixture=1(?:&|$)/.test(location.search);
-    var S = { prefs: readPrefs(), payload: null, fixture: false, fixtureWhy: '', rows: [], prev: {}, map: {}, timer: null, T: null, seq: 0, lastErr: null, gotAt: 0, byKey: {} };
+    var S = { prefs: readPrefs(), payload: null, live: null, kind: null, fixture: false, fixtureWhy: '', rows: [], prev: {}, map: {}, timer: null, T: null, seq: 0, lastErr: null, gotAt: 0, byKey: {} };
     var tbody = $('rsRows'), cardsBox = $('rsCards');
 
     /* chips */
@@ -275,9 +304,9 @@
       var c = e.target.closest('[data-k]'); if (c && S.byKey[c.getAttribute('data-k')]) { e.preventDefault(); openRow(S.byKey[c.getAttribute('data-k')]); }
     });
 
-    function note(msg, bad) { var n = $('rsNote'); n.className = 'note' + (msg ? (bad ? ' bad' : ' ok') : ''); n.textContent = msg || ''; }
+    function note(msg, bad, plain) { var n = $('rsNote'); n.className = 'note' + (msg ? (bad ? ' bad' : plain ? ' rs-why' : ' ok') : ''); n.textContent = msg || ''; }
     function paintHead() {
-      var p = S.payload || {};
+      var p = S.live || S.payload || {};   // T210: the live head (info, rule, bars, h5) even over sample rows
       var info = p.info || 'INFO_ONLY';
       $('rsInfo').innerHTML = '<span class="tag rs-info" title="' + esc(p.rule || 'The server sent no rule text.') + '">' + esc(info) + '</span>';
       $('rsFix').innerHTML = S.fixture ? '<span class="tag no rs-fixbadge" title="' + esc('Sample rows from ' + FIXTURE + ' — not live data, not a signal. ' + S.fixtureWhy) + '">FIXTURE</span>' : '';
@@ -285,6 +314,7 @@
       $('rsBars').innerHTML = bp && root.BarsChip ? root.BarsChip.of(bp) : '';
       $('rsRule').innerHTML = '<b>Rule (from the server):</b> ' + (p.rule ? esc(p.rule) : '<span class="rs-na">the server sent no rule text</span>')
         + (S.fixture ? ' <span class="rs-fixwhy">· FIXTURE: ' + esc(S.fixtureWhy) + '</span>' : '');
+      if ($('rsH5')) $('rsH5').innerHTML = h5Html(p.h5);
       paintAge();
     }
     function ageDesc() {
@@ -303,8 +333,8 @@
       if (!(p.rows || []).length && p.why) {
         S.byKey = {}; Object.keys(S.map).forEach(function (k) { delete S.map[k]; });
         $('rsCount').textContent = '0 shown of 0';
-        tbody.innerHTML = '<tr class="rs-empty"><td colspan="11" class="muted">' + esc('No rows yet: ' + p.why) + '</td></tr>';
-        cardsBox.innerHTML = '<div class="muted rs-empty">' + esc('No rows yet: ' + p.why) + '</div>';
+        tbody.innerHTML = '<tr class="rs-empty"><td colspan="11" class="muted">' + esc('No running strikes yet — ' + p.why) + '</td></tr>';
+        cardsBox.innerHTML = '<div class="muted rs-empty">' + esc('No running strikes yet — ' + p.why) + '</div>';
         if (S.T) S.T.decorate();
         return;
       }
@@ -355,7 +385,8 @@
     function schedule() {
       stop();
       if (!S.prefs.on || document.hidden) return;            // hidden tab: no GET until it is visible again
-      S.timer = setTimeout(tick, nextDelay(S.payload, Date.now(), S.fixture));
+      /* T210: sample rows on screen → time the next GET from the LIVE answer (or the next 3-min close), never the sample's old candle */
+      S.timer = setTimeout(tick, nextDelay(S.fixture ? (S.live || {}) : S.payload, Date.now(), forceFixture));
     }
     function tick() {
       stop();
@@ -363,14 +394,20 @@
       var my = ++S.seq;
       return load(forceFixture).then(function (res) {
         if (my !== S.seq) return;
-        if (!res.ok) {
+        if (res.ok && res.kind === 'error' && S.payload && !S.fixture) {
+          /* live rows were shown in this page: keep them (their age chip ages) rather than swap in sample rows */
+          S.lastErr = res.errWhy || res.why;
+          note('Not updated: ' + S.lastErr + ' — the rows below are from the last live answer (see their age).', true);
+        } else if (!res.ok) {
           S.lastErr = res.why;
           note('Not updated: ' + res.why + (S.payload ? ' — the rows below are from the last answer (see their age).' : ''), true);
           if (!S.payload) { tbody.innerHTML = '<tr class="rs-empty"><td colspan="11" class="muted">' + esc('No data: ' + res.why) + '</td></tr>'; cardsBox.innerHTML = '<div class="muted rs-empty">' + esc('No data: ' + res.why) + '</div>'; }
         } else {
-          if (S.payload && S.payload !== res.payload) (S.payload.rows || []).forEach(function (r) { S.prev[keyOf(r)] = r.runScore; });
-          S.payload = res.payload; S.fixture = !!res.fixture; S.fixtureWhy = res.fixtureWhy || ''; S.lastErr = null; S.gotAt = Date.now();
-          note('');
+          if (S.fixture !== !!res.fixture) S.prev = {};       // sample ↔ live: no score change across sources
+          else if (S.payload && S.payload !== res.payload) (S.payload.rows || []).forEach(function (r) { S.prev[keyOf(r)] = r.runScore; });
+          S.payload = res.payload; S.fixture = !!res.fixture; S.fixtureWhy = res.fixtureWhy || ''; S.live = res.live || null; S.kind = res.kind || null; S.lastErr = res.kind === 'error' ? (res.errWhy || res.why) : null; S.gotAt = Date.now();
+          /* the why / error text sits ABOVE the rows; live rows clear it */
+          note(res.kind === 'empty' || res.kind === 'error' ? res.why + (res.fixture ? ' · the rows below are SAMPLE rows (FIXTURE), not live data.' : '') : '', res.kind === 'error', res.kind === 'empty');
           paintHead(); render();
         }
         schedule();
@@ -385,5 +422,5 @@
   }
 
   root.RunningStrikes = { COLS: COLS, PRESETS: PRESETS, SORT_LABEL: SORT_LABEL, togglePreset: togglePreset, applyPresets: applyPresets, sortRows: sortRows,
-    cells: cells, cardHtml: cardHtml, chartSpec: chartSpec, nextDelay: nextDelay, contractText: contractText, keyOf: keyOf, load: load, segOf: segOf, mount: mount, asOfIso: asOfIso };
+    cells: cells, cardHtml: cardHtml, h5Html: h5Html, chartSpec: chartSpec, nextDelay: nextDelay, contractText: contractText, keyOf: keyOf, load: load, segOf: segOf, mount: mount, asOfIso: asOfIso };
 })(typeof window !== 'undefined' ? window : this);
