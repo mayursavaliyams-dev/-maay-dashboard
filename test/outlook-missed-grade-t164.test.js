@@ -37,10 +37,12 @@ ok(back.graded.actual && back.graded.actual.gapPct === 0.4 && back.graded.actual
 ok(back.sunday.actual && back.sunday.actual.noSession === true, 'a non-trading target is closed as noSession with a reason');
 ok(back.future.actual === null, 'a target that is not over yet stays pending (never called missed)');
 
-console.log('§2 today (T164 flips these)');
+console.log('§2 after T164 step 1 (2026-10-13 16:2x; the P5 outlookGradeMissed alert is step 2)');
 ok(back.missed.actual === null && r.filled === 2 && r.total === 4,
-  'BUG (T164): a past TRADING-day target with no bar stays actual:null, silently (filled 2 of 4) — fix: listed in missedGrades[] + P5 outlookGradeMissed');
-ok(Object.keys(r).sort().join() === 'filled,total', 'BUG (T164): fillActuals returns only {filled, total} — nothing names the missed grade');
+  'a past TRADING-day target with no bar stays actual:null (a later fill can still grade it; filled 2 of 4)');
+ok(Object.keys(r).sort().join() === 'filled,missedGrades,total' && r.missedGrades.length === 1 && r.missedGrades[0].id === 'missed'
+  && r.missedGrades[0].target === '2026-10-12' && /trading day but the NIFTY bars have no bar/.test(r.missedGrades[0].why),
+  'T164: fillActuals names the missed grade in missedGrades[] (only the past trading day; not Sunday, not the future target)');
 
 fs.rmSync(dir, { recursive: true, force: true });
 console.log(`\noutlook-missed-grade-t164: ${n} passed`);

@@ -604,9 +604,11 @@ function accuracyRecord(o) {
            edge: o.headline.edge, candidate: o.candidate ? { lean: o.candidate.lean, predictedGapPct: o.candidate.predictedGapPct } : null, inputs: Object.fromEntries(o.indicators.filter((i) => i.inModel).map((i) => [i.key, { change: i.change, z: i.z, barDate: i.barDate, inProgress: !!i.inProgress }])),
            pointInTime: o.pointInTime, actual: null };
 }
-/** fill the actual gap / close of every record whose target session has a bar; returns how many were filled */
+/** fill the actual gap / close of every record whose target session has a bar; returns how many were filled, plus
+ *  missedGrades[] (T164): every record whose target is a finished TRADING day with no NIFTY bar — it stays actual:null
+ *  (a later fill can still grade it), but it is named instead of silently skipped. */
 function fillActuals(dir, bars, now, cal = calendar()) {
-  const recs = readAccuracy(dir); let filled = 0;
+  const recs = readAccuracy(dir); let filled = 0; const missedGrades = [];
   const by = new Map(bars.map((b) => [b.d, b]));
   for (const r of recs) {
     if (r.actual && !(r.actual.close === null && !r.actual.noSession)) continue;   // filled, unless only the open was known
@@ -614,6 +616,7 @@ function fillActuals(dir, bars, now, cal = calendar()) {
     if (!tb) {
       const done = r.target < istDay(now) || (r.target === istDay(now) && istMin(now) >= 15 * 60 + 35);
       if (done && !cal.isTradingDay(r.target)) { r.actual = { noSession: true, why: `${r.target} was not a trading day`, filledAt: new Date(now).toISOString() }; filled++; }
+      else if (done && !r.actual) missedGrades.push({ id: r.id, target: r.target, why: `${r.target} was a trading day but the NIFTY bars have no bar for it` });
       continue;
     }
     const i = bars.indexOf(tb); const pb = i > 0 ? bars[i - 1] : null;
@@ -628,7 +631,7 @@ function fillActuals(dir, bars, now, cal = calendar()) {
     filled++;
   }
   if (filled) writeAccuracy(dir, recs);
-  return { filled, total: recs.length };
+  return { filled, total: recs.length, missedGrades };
 }
 /** ISO-8601 week of a YYYY-MM-DD day: { week:'YYYY-Www', monday, friday } (the week-year can differ from the calendar year) */
 function isoWeek(day) {
