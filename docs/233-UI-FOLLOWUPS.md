@@ -3819,3 +3819,34 @@ Tests: test/ui-width 22 → 26, test/ui-three-pages heatmap rule updated to the 
 
 **Rollback.** Copy `backups/t210_2026-10-13/*` back: the js files → public/js/, the html files → public/, the tests
 → test/, 233-UI-FOLLOWUPS.md → docs/. Or `git revert` the T210 commit. Static files, no restart.
+
+## T203 — live check of the 10-13 evening S1 commits (after the 23:24 restart) — 2026-10-13 23:3x
+
+Headless Edge, GET only (non-GET aborted), 13 pages at 1366 + the changed ones at 390; script tmp/s2-t203-live.js,
+shots reports/ui/2026-10-13/t203/.
+
+| S1 item | Live result | UI change |
+|---|---|---|
+| T128 /api/phase2/verify | 200; data-panel 0c shows FAIL red + 5 failing checks, file = report path, source = ws-bars data path | none |
+| T183 empty-answer asOf | /api/running-strikes rows [] + asOf + asOfIs + why; watchlists shows FIXTURE + why (T210 rule) | none |
+| T177 expiry / contractName | oi.html 8 and pattern-signals.html 20 names still read "(expiry unknown)": both pages built the name from strike + type only and dropped the contractName / expiryDate the rows now carry | **fixed** (below) |
+| T18 stock-hl lowFrom/highFrom | "(open)" tag on 29 stocks at 1366; 390 card view has no low/high column (pre-existing) | none |
+| T41 buzz Reddit N/A | news-diagram strip: "S2 reddit: n/a stopped after 65 blocked runs, never succeeded" (grey, not red BLOCKED) | none |
+| T19 move-watch holidays | only differs on Mon 10-19 evening; today next session = 10-14 → nothing to see yet | none |
+
+**Fix.** `oi.html` signal row passes `contractName`, `expiryDate` (else the body `expiry`) and `securityId` to
+agContract; `pattern-signals.html legCn()` passes `contractName`, `expiry || expiryDate`, `securityId`. A row without
+them still reads "(expiry unknown)" — nothing guessed. After: 0 "(expiry unknown)" on both pages at 1366 and 390,
+sideways 0, page errors 0, non-GET 0. Test: test/ui-expiry-live.test.js (10, live rows trimmed).
+
+**Rollback.** `git revert` the T203 commit. Static files, no restart.
+
+## T216 — dashboard signal orb asks /api/signal for SENSEX only — 2026-10-13 23:3x
+
+S1 fixed the wrong-index bug: `/api/signal?inst=NIFTY` answers 400 `SENSEX_ONLY`. The dashboard asked it for every
+index (console 400) and painted a WAIT orb from the error body. Now `loadPositioning()` asks `/api/signal` only when the
+picked index is SENSEX; any `ok:false` answer (the local one or a server 400 body) shows orb "—", "signal: SENSEX only —
+not available for <inst>", reason line, entry/SL/T2/T3 "—". Max-pain / PCR / breakouts / OI calls unchanged.
+Headless 1366/390 NIFTY: 400 gone, errors 0, sideways 0, non-GET 0. Test: test/ui-dashboard-signal.test.js (6).
+
+**Rollback.** `git revert` the T216 commit. Static file, no restart.

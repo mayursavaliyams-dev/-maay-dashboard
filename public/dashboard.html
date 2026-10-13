@@ -2360,12 +2360,21 @@ async function loadPositioning(){
   const inst = POS_INST, ix = inst.toLowerCase();
   const fmt = (v,d=1)=>{ const n=parseFloat(v); return isFinite(n)&&n!==0?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   const gj = u => fetch(`${API}${u}`, { cache:'no-store' }).then(r=>r.json()).catch(()=>null);
+  /* T216: /api/signal is the AmiBroker SENSEX poll — for any other index it answers 400 SENSEX_ONLY,
+     so it is asked for SENSEX only; other indices show that in words, never a WAIT orb. */
   const [sig, mp, pcr, brk, oi] = await Promise.all([
-    gj(`/api/signal?inst=${inst}`), gj(`/api/options/maxpain?instrument=${inst}`), gj(`/api/options/pcr?instrument=${inst}`),
+    inst === 'SENSEX' ? gj(`/api/signal?inst=${inst}`) : Promise.resolve({ ok: false, error: 'SENSEX_ONLY', inst }),
+    gj(`/api/options/maxpain?instrument=${inst}`), gj(`/api/options/pcr?instrument=${inst}`),
     gj(`/api/breakouts?inst=${inst}`), gj(`/api/options/oi-analysis?instrument=${inst}`),
   ]);
   // Signal orb
-  if (sig) {
+  if (sig && sig.ok === false) {
+    const orb = document.getElementById('sigOrb'); orb.textContent = '—'; orb.className = 'orb WAIT';
+    document.getElementById('sigStk').textContent = sig.error === 'SENSEX_ONLY' ? `signal: SENSEX only — not available for ${inst}` : `signal: ${sig.error || 'not available'}`;
+    document.getElementById('sigConf').style.width = '0%';
+    document.getElementById('sigRsn').textContent = sig.error === 'SENSEX_ONLY' ? 'the signal orb reads the AmiBroker SENSEX poll; pick SENSEX to see it' : (sig.detail || '');
+    ['sigEntry', 'sigSL', 'sigT2', 'sigT3'].forEach(id => { document.getElementById(id).textContent = '—'; });
+  } else if (sig) {
     const s = (sig.signal||'WAIT').toUpperCase();
     const orb = document.getElementById('sigOrb'); orb.textContent = s; orb.className = 'orb '+(['CALL','PUT','WAIT'].includes(s)?s:'WAIT');
     /* T173: /api/signal (server.js) is always the SENSEX signal (publicSignalFor('SENSEX')) whatever ?inst says,
