@@ -56,3 +56,47 @@ Turn `enforceBot` on only after one market day ≤ 34k. Owner: A19 (no new quest
 ## 6. Severity / grade
 
 P1 (phase gate: budget). Evidence: §2 Measured, §3 scanner Verified / quotes Unknown, §4 Estimated, §5 Opinion.
+
+## 7. Owner budget decision + the first cuts (2026-10-13 evening, S1 owner session)
+
+**Owner decision:** the budget is now 90,000 per day.
+
+| Share | Calls |
+|---|---|
+| bot | 50,000 |
+| S1 tools | 20,000 |
+| S3 (16:00–08:00 only) | 20,000 |
+
+The counter enforces every share except the bot's (docs/248 §12). Target: **bot under 35,000 a day.**
+
+### BEFORE (2026-10-13, Measured)
+
+Source: `data/data-panel/2026-10-13.jsonl`, lane counters with restarts summed.
+
+| | Calls |
+|---|---|
+| Bot total | **52,448** (counter at 18:17: 51,163 — the counter starts at 02:57) |
+| 09:15–15:30 | 43,250 (about 7,000 an hour) |
+| Outside 09:15–15:30 | **9,198 (17 %)**: data ≈ 4,060 · quote ≈ 2,800 · chain ≈ 2,340 |
+| Boot warm-ups | about 800–1,000 data calls per restart (3 restarts today) |
+
+### What was done (commits fa9a6874, ee4c52d7, live since the 18:17 restart)
+
+| # | Change | Measured / Estimated saving per day |
+|---|---|---|
+| L0 | dhan-connector reuses chain / index quote / basket quote for **10 min while the market is closed** (before 09:00, from 15:35, weekends, NSE holidays) | **Measured** 18:19–18:28: quote 1 and chain 1 call in 9 min, vs about 22 + 24 in the same span before (17:00 hour, boot excluded). About −95 %, ≈ **−4,900/day** (Estimated from the 5,140 off-hours quote + chain calls) |
+| L3 | `_chartFetchCandles` keeps closed sessions per inst+date and skips NSE holidays. The regime's 15-day realized vol drops from 15 calls per read to 1 | 496 by 12:09 at 15 calls per read → ≈ **−1,000 to −1,500/day** (Estimated; test/regime-daily-closes-t159 measures 15 → 1) |
+| L2 | a subscribed option id the feed never sent a packet for (= untraded, so its price cannot have moved) reuses its REST quote **60 s** instead of 5 s | **Unknown** until tomorrow: `/api/data-panel` connector stats `quoteSilentReused`. Estimated −2,000 to −6,000 |
+
+### AFTER (projection, Estimated)
+
+52.4k − 4.9k − 1.2k − (2k to 6k) ≈ **40,000–44,000/day.** That is under the 50,000 share, but **NOT under 35,000.**
+
+### Still needed for < 35,000
+
+| Item | Saving | Plan |
+|---|---|---|
+| **L1** — the scanner's per-boundary REST read | ≈ 8,000–10,000 (43 % of the data lane) | Skip the read when the WS builder holds the bar FINAL and covered. This changes the scanner's bar source (REST → WS), so first: replay one day with and without the skip and compare decisions (characterization), then implement. **Next S1 task (T159 L1), after tomorrow's close.** |
+| Fewer restarts | each restart costs a ≈ 800–1,000-call warm-up | Restart at most once per evening |
+
+Then `enforceBot` stays false until one market day is measured under the share.
