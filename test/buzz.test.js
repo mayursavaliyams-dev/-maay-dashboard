@@ -193,6 +193,12 @@ const lines = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filte
     const v = E.sourcesView(clock);
     ok(v.find((x) => x.key === 'x').status === 'N/A' && /X n\/a/.test(v.find((x) => x.key === 'x').na) && /YouTube n\/a/.test(v.find((x) => x.key === 'youtube').na) && /Trends n\/a/.test(v.find((x) => x.key === 'trends').na) && v.find((x) => x.key === 'telegram').status === 'REMOVED' && /REMOVED by owner/.test(v.find((x) => x.key === 'telegram').na),
       'no key configured → "X n/a", "YouTube n/a"; "Trends n/a" (no official API); Telegram REMOVED (owner), not N/A');
+    // T41: never OK + 12 blocked runs → N/A with the reason, and no more requests (forced ticks included)
+    for (let k = 3; k < 12; k++) { clock = at(DAY, 10, 0) + k * 61 * 60e3; await E.tick(clock, { force: true }); }
+    const g = E.sourcesView(clock).find((x) => x.key === 'reddit');
+    ok(g.status === 'N/A' && g.on === false && /never OK/.test(g.na) && /12 blocked runs/.test(g.na), `T41 12 blocked runs, never OK → N/A + reason (${g.status}: ${g.na})`);
+    const before = g.lastRunAt; clock += 61 * 60e3; await E.tick(clock, { force: true });
+    ok(E.sourcesView(clock).find((x) => x.key === 'reddit').lastRunAt === before, 'T41 a given-up source is not asked again (0 requests)');
   }
 
   /* ── privacy + retention ── */

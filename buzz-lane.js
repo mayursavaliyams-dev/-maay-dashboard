@@ -460,9 +460,13 @@ function create(deps = {}) {
 
   /** which sources exist, and why the others are n/a */
   function sourceDefs() {
+    // T41: a source refused on every run and never OK stops asking (giveUpRuns 0 = never give up); state.json keeps it across restarts
+    const rs = state && state.src ? state.src.reddit : null, giveUp = isNum(cfg.reddit.giveUpRuns) ? cfg.reddit.giveUpRuns : 12;
+    const redditGaveUp = !!(rs && !rs.lastOkAt && giveUp > 0 && rs.blockedRuns >= giveUp);
     return [
       { key: 'x', s: 'S1', label: cfg.x.label, on: cfg.x.enabled && hasKey(cfg.x.keyEnv), na: !cfg.x.enabled ? 'X disabled in config' : !hasKey(cfg.x.keyEnv) ? cfg.x.na : null },
-      { key: 'reddit', s: 'S2', label: cfg.reddit.label, on: !!cfg.reddit.enabled, na: cfg.reddit.enabled ? null : 'Reddit disabled in config' },
+      { key: 'reddit', s: 'S2', label: cfg.reddit.label, on: !!cfg.reddit.enabled && !redditGaveUp,
+        na: !cfg.reddit.enabled ? 'Reddit disabled in config' : redditGaveUp ? `Reddit n/a: refused on all ${rs.blockedRuns} blocked runs, never OK (last: ${rs.lastError || '—'}); no login route — stopped asking (reddit.giveUpRuns ${giveUp})` : null },
       { key: 'youtube', s: 'S3', label: cfg.youtube.label, on: cfg.youtube.enabled && hasKey(cfg.youtube.keyEnv) && (cfg.youtube.channelIds || []).length > 0, na: !hasKey(cfg.youtube.keyEnv) ? cfg.youtube.na : !(cfg.youtube.channelIds || []).length ? 'YouTube: key present but no channelIds in config' : null },
       { key: 'gnews', s: 'S4', label: cfg.googleNews.label, on: !!cfg.googleNews.enabled, na: cfg.googleNews.enabled ? null : 'Google News disabled in config' },
       { key: 'trends', s: 'S4', label: cfg.googleTrends.label, on: false, na: cfg.googleTrends.na },

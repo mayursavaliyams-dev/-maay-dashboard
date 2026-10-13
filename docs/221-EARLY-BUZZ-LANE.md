@@ -140,3 +140,19 @@ Backups: `backups/buzz_2026-10-10/`.
 - Type matching is keyword-based; two posts about the same story with different keywords can split.
 - Confirmation is stock + type, not story identity; a different filing of the same type can "confirm" a rumour.
 - News does not predict moves (docs/160, 161). Buzz lead times are a record to measure, not an edge.
+
+## §T41 — Reddit lane stops asking after it never worked (S1, 2026-10-13 22:07)
+
+**Measured:** data/buzz/state.json at 22:07: reddit runs 64, blockedRuns 64, requests 64, lastOkAt null, last error
+"HTTP 403 (r/IndianStockMarket)". The public JSON route has never answered once; the OAuth route needs a login,
+which the owner declined (A11 = no). The lane kept asking once an hour forever (BACKOFF, then again).
+**Change (buzz-lane.js sourceDefs):** a source with lastOkAt null and blockedRuns >= `reddit.giveUpRuns`
+(default 12 in code; 0 = never give up) is `on: false`, status N/A, with the reason in `na`
+("refused on all N blocked runs, never OK (last: …); no login route — stopped asking"). The counters live in
+state.json, so a restart does not reset it → 0 Reddit requests/day. One OK answer ever (lastOkAt set) means this
+rule never applies. To try again: set `reddit.giveUpRuns` higher (guarded config) or clear the reddit entry in
+state.json (backup first).
+**Test:** test/buzz.test.js — 12 blocked runs → N/A + reason; a forced tick after that does not run the source
+(failed first on the old code: BACKOFF, na null). buzz 51, ratchets green. Backup backups/s1-t41-2207_2026-10-13/.
+**Live:** after the next restart (the live state already has 64 blocked runs → N/A at once). RSS was not tried:
+a new outside source needs its own measurement first.
