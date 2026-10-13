@@ -65,4 +65,18 @@ async function post(endpoint, body, meta = {}) {
   return r;
 }
 
-module.exports = { init, post, _setGate, inWindow, nightOf, nightCount, NIGHT_BUDGET, istParts };
+/**
+ * Read-only look at the shared counter (api-calls.status(), writes nothing) BEFORE a worker is spawned, so a full day
+ * does not add one refused entry per worker every 10 min. → null (go: the worker's own reserve() still decides) or the
+ * reason to wait. st = api-calls.status() answer.
+ */
+function counterWait(st) {
+  if (!st || !st.ok) return `counter unreadable (${st ? st.error : 'no answer'})`;
+  if (!st.exists) return 'no counter file for this IST day yet';
+  if (!(st.remainingForTools > 0)) return `day total ${st.total} ≥ tool limit ${st.toolLimit} (rolls over 00:00 IST)`;
+  const cap = st.caps && st.caps.s3, used = (st.bySource && st.bySource.s3) || 0;
+  if (Number.isFinite(cap) && used >= cap) return `S3 cap reached (${used} of ${cap})`;
+  return null;
+}
+
+module.exports = { init, post, _setGate, inWindow, nightOf, nightCount, NIGHT_BUDGET, istParts, counterWait };

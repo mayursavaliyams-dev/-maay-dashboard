@@ -55,10 +55,14 @@ function runOnce(job, slot) {
   });
 }
 async function worker(job, slot) {
-  let failReruns = 0;
+  let failReruns = 0, waitWhy = null;
   for (;;) {
     if (Date.now() >= nightEnd) { log(job.name, 'night window over — worker ends'); return; }
     if (!S.inWindow()) { log(job.name, 'before 16:00 — waiting'); await sleep(PAUSE_STOP_MS); continue; }
+    /* read-only counter look first: no spawn (and no refused entry in the shared counter) while the day is full */
+    let why; try { why = S.counterWait(require(path.join(ROOT, 'api-calls.js')).status()); } catch (e) { why = `counter check failed (${e.message})`; }
+    if (why) { if (why.replace(/\d+/g, '#') !== waitWhy) log(job.name, 'waiting —', why); waitWhy = why.replace(/\d+/g, '#'); await sleep(PAUSE_STOP_MS); continue; }
+    waitWhy = null;
     const r = await runOnce(job, slot);
     const last = r.tail.trim().split('\n').pop();
     log(job.name, 'exit', r.code, last.slice(0, 220));

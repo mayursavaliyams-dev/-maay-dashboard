@@ -35,5 +35,11 @@ const ok = (c, m) => { n++; assert.ok(c, m); console.log(`  ✓ ${m}`); };
     const r = await S.post('/v2/charts/intraday', {});
     ok(r && r.ok && order.join(',') === 'gate,send', 'allowed → counted first, then sent');
   }
+  /* chain pre-check: read-only counter status → wait reason or null (no spawn, no refused entry while the day is full) */
+  ok(/tool limit/.test(S.counterWait({ ok: true, exists: true, total: 48399, toolLimit: 36000, remainingForTools: 0 })), 'counterWait: day over the tool limit → wait');
+  ok(/no counter file/.test(S.counterWait({ ok: true, exists: false })), 'counterWait: no counter file → wait (0 calls)');
+  ok(/unreadable/.test(S.counterWait({ ok: false, error: 'not JSON' })), 'counterWait: unreadable counter → wait');
+  ok(/S3 cap/.test(S.counterWait({ ok: true, exists: true, total: 20000, toolLimit: 36000, remainingForTools: 16000, caps: { s3: 15000 }, bySource: { s3: 15000 } })), 'counterWait: S3 cap reached → wait');
+  ok(S.counterWait({ ok: true, exists: true, total: 1000, toolLimit: 36000, remainingForTools: 35000, caps: { s3: 15000 }, bySource: { s3: 10 } }) === null, 'counterWait: room left → go (reserve() still decides per call)');
   console.log(`dhan-gate: ${n} passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
