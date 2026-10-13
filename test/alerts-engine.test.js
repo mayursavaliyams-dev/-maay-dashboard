@@ -564,7 +564,10 @@ async function systemAndSummary() {
      refused with where to change it; budgetRs stays config/alerts.json's own */
   const owned = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ quiet: true }) });
   ok(owned.s === 400 && /option-system/.test(owned.j.errors.join()) && E4.cfg.quiet === false, 'POST /settings refuses a key option-system owns (quiet) and names where to change it');
-  const good = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ budgetRs: 30000 }) });
+  /* T157: a body with only budgetRs would reset every other key to its default → refused; the full config + the change saves */
+  const part = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ budgetRs: 30000 }) });
+  ok(part.s === 400 && /^PARTIAL_BODY/.test(part.j.errors[0]) && E4.cfg.budgetRs !== 30000, 'POST /settings refuses a partial body (T157)');
+  const good = await j('/api/alerts-engine/settings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...E4.cfg, budgetRs: 30000 }) });
   ok(good.s === 200 && good.j.config.budgetRs === 30000 && E4.cfg.budgetRs === 30000, 'POST /settings applies a valid edit');
   E4._resetDay(D); E4.emit({ rule: 'ivSpike', subject: 'NIFTY', fields: {} }, T(10, 0));
   const fd = await j(`/api/alerts-engine/feed?day=${D}&since=0`);
@@ -692,7 +695,8 @@ async function systemAndSummary() {
       srvI.close();
     }
 
-    const keep = await post({ budgetRs: 31000 }, '/api/alerts-engine/settings');
+    const { mute: _m, muteUpdatedAt: _mu, ...noMute } = Em.cfg;   /* T157: full body, only mute left out */
+    const keep = await post({ ...noMute, budgetRs: 31000 }, '/api/alerts-engine/settings');
     ok(keep.s === 200 && Em.cfg.budgetRs === 31000 && Em.muteOf('ivSpike').enabled === false && Em.muteOf('oiWallShift').sound === false, 'a POST /settings that does not name mute keeps the mute (no reset to all-on)');
     const onDisk = JSON.parse(fs.readFileSync(Em.configFile, 'utf8')).mute;
     const Ep = engine({ dir: Em.dir, configFile: Em.configFile });
@@ -707,9 +711,9 @@ async function systemAndSummary() {
     ok(offs.length === 3 && offs.every((x) => x.confirm === true && /127\.0\.0\.1/.test(String(x.ip))) && offs.map((x) => x.type).join() === 'ivSpike,cand2x,dataHealth',
       'each disable is logged with confirm:true and the caller ip (ivSpike, cand2x, dataHealth)');
     /* POST /settings cannot bypass the confirm step: a save that newly disables a type needs confirm:true too */
-    const sNo = await post({ mute: { ...Em.cfg.mute, volBurst: { sound: true, enabled: false } } }, '/api/alerts-engine/settings');
-    const sYes = await post({ mute: { ...Em.cfg.mute, volBurst: { sound: true, enabled: false } }, confirm: true }, '/api/alerts-engine/settings');
-    const sKeep = await post({ budgetRs: 32000, mute: Em.cfg.mute }, '/api/alerts-engine/settings');
+    const sNo = await post({ ...Em.cfg, mute: { ...Em.cfg.mute, volBurst: { sound: true, enabled: false } } }, '/api/alerts-engine/settings');
+    const sYes = await post({ ...Em.cfg, mute: { ...Em.cfg.mute, volBurst: { sound: true, enabled: false } }, confirm: true }, '/api/alerts-engine/settings');
+    const sKeep = await post({ ...Em.cfg, budgetRs: 32000, mute: Em.cfg.mute }, '/api/alerts-engine/settings');
     ok(sNo.s === 400 && /CONFIRM_REQUIRED/.test(sNo.j.errors.join()) && sYes.s === 200 && Em.muteOf('volBurst').enabled === false && sKeep.s === 200,
       'POST /settings that newly disables a type → 400 CONFIRM_REQUIRED; with confirm:true → 200; re-saving an existing mute needs no confirm');
     /* T58: GET /mute/changes — read only, newest first, one row per changed field */

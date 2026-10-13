@@ -510,6 +510,21 @@ const OS_ALERTS_HELD = Object.freeze([
   ['alerts.telegram', 'Telegram (REMOVED)', 'REMOVED by owner 2026-09-14 (re-confirmed A16 2026-10-12): option-system accepts only false; there is no Telegram channel in this engine'],
 ]);
 const getDotted = (o, p) => p.split('.').reduce((x, k) => (x == null ? undefined : x[k]), o);
+/** T157: keys the current config has (top level + one level down, e.g. rules.volBurst, cap.p2TradePerDay) that the
+    save body leaves out. mute / muteUpdatedAt are exempt (kept from the current config when absent). No config yet → []. */
+const PARTIAL_EXEMPT = new Set(['mute', 'muteUpdatedAt']);
+const isObj = (x) => x != null && typeof x === 'object' && !Array.isArray(x);
+function missingKeys(cur, input) {
+  if (!isObj(cur)) return [];
+  if (!isObj(input)) return ['(body is not an object)'];
+  const out = [];
+  for (const k of Object.keys(cur)) {
+    if (PARTIAL_EXEMPT.has(k)) continue;
+    if (input[k] === undefined) { out.push(k); continue; }
+    if (isObj(cur[k]) && isObj(input[k])) for (const k2 of Object.keys(cur[k])) if (input[k][k2] === undefined) out.push(`${k}.${k2}`);
+  }
+  return out;
+}
 const setDotted = (o, p, v) => { const ks = p.split('.'); let x = o; for (let i = 0; i < ks.length - 1; i++) x = x[ks[i]]; x[ks[ks.length - 1]] = v; };
 /** lay option-system values over a validated alerts config (a copy) → { config, applied: [{ key, path, value, was }] } */
 function applyOptionSystem(cfg, sys) {
@@ -719,6 +734,11 @@ class AlertsEngine {
     const owned = OS_ALERTS.filter(([key, p, fn]) => getDotted(input, p) !== undefined && JSON.stringify(getDotted(v.config, p)) !== JSON.stringify(fn(sys)))
       .map(([key, p]) => `${p} is set by config/option-system.json ${key} — change it on /option-system.html`);
     if (owned.length) return { ok: false, errors: owned };
+    /* T157: a save is a FULL replace, so a body that leaves out a key the current config has would silently reset it
+       to its default (10-13 02:3x: a rules-only body reset cap 30→0, emaCross off→on and 3 infoOnly flags). Refuse it:
+       send the whole config from GET /settings with the change made (mute / muteUpdatedAt keep their own rule below). */
+    const partial = missingKeys(this.cfg, input);
+    if (partial.length) return { ok: false, errors: [`PARTIAL_BODY: a settings save replaces the whole config; missing ${partial.slice(0, 12).join(', ')}${partial.length > 12 ? ` (+${partial.length - 12} more)` : ''} — send the full config from GET /api/alerts-engine/settings with your change`] };
     /* the per-type mute has its own route (POST /api/alerts-engine/mute): a settings save that does not name
        it keeps the current mute instead of resetting it to "all on" */
     if (input.mute === undefined) v.config.mute = JSON.parse(JSON.stringify((this.cfg && this.cfg.mute) || {}));
