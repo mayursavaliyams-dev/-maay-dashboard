@@ -3566,3 +3566,10 @@ before commit).
 ui-calls 33 → 35; 51 files (ui-* + perf-budget) pass.
 
 **Rollback.** `git revert` the T188 commit (static file, no restart).
+
+**T188 part 2 — 1280 / 1024 sweep (61 pages, GET only).** Sideways scroll found: alerts 81 px at 1280 and 337 px at
+1024 (fixed), home 53 px at 1024, news-diagram 31 px at 1024, watchlists 92 px at 1024, results-watch 1 px at 1024
+(left for the next run — 1024 is a tablet width). Alerts fix: `@media (min-width:601px) and (max-width:1365px)`
+the `[data-fit]` region is the same sideways-only box the phone uses, so fit.js moves the header under the app bar
+(measured: thead top 74 = bar 74 after a 900 px scroll) and shows the foot bar. 1366+ unchanged. Shot
+reports/ui/2026-10-13/t188/alerts-1280-scrolled.png. test/ui-width +1.

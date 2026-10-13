@@ -43,4 +43,8 @@ if (fs.existsSync(rep)) {
   ok(r.before.alerts.scrollX > 0 && r.after.alerts.every(a => a.scrollX === 0), `alerts.html ${r.before.alerts.scrollX} px → 0 px sideways`);
 }
 
+// T188 (headless 2026-10-13 18:5x): at 1280 the 12-column log table made alerts 81 px wider than the page (337 at 1024)
+ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflow-x:auto; overflow-y:hidden; max-width:100%; \} \}/.test(alerts),
+  'alerts.html 601-1365 px: the data region is a sideways-only box (fit.js head + foot bar), 1366+ unchanged');
+
 console.log(`\nui-width: ${pass} passed`);
