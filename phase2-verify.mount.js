@@ -28,9 +28,11 @@ function listReports(dir) {
 
 function readReport(dir, f, withRows) {
   const full = path.join(dir, f.file);
-  let j;
-  try { j = JSON.parse(fs.readFileSync(full, 'utf8')); } catch (e) { return { kind: f.kind, file: `reports/${f.file}`, verdict: null, error: `unreadable: ${e.message}` }; }
-  const { rows, ...head } = j || {};
+  let j, txt;
+  try { txt = fs.readFileSync(full, 'utf8'); j = JSON.parse(txt); } catch (e) { return { kind: f.kind, file: `reports/${f.file}`, verdict: null, error: `unreadable: ${e.message}` }; }
+  // validated: a report is a plain object; anything else is named, never served as a verdict
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return { kind: f.kind, file: `reports/${f.file}`, verdict: null, error: 'unreadable: not a report object' };
+  const { rows, ...head } = j;
   const out = { kind: f.kind, file: `reports/${f.file}`, verdict: head.verdict ?? null, ...head, fileAt: fs.statSync(full).mtime.toISOString() };
   if (withRows) out.rows = rows ?? null; else if (Array.isArray(rows)) out.rowsCount = rows.length;
   return out;

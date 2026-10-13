@@ -12,6 +12,7 @@ fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-13-ws-bars.json'), JSON.s
 fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-12.json'), JSON.stringify({ day: '2026-10-12', verdict: 'FAIL', rows: [] }));
 fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-12-ema-cross-ws.json'), '{ torn');
 fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-12.md'), '# md is not served');
+fs.writeFileSync(path.join(dir, 'phase2-verify-2026-10-11.json'), '[1,2]');
 fs.writeFileSync(path.join(dir, 'phase2-candles-2026-10-12.json'), '{}');
 
 (async () => {
@@ -20,7 +21,7 @@ fs.writeFileSync(path.join(dir, 'phase2-candles-2026-10-12.json'), '{}');
   const get = (p) => new Promise((r, j) => http.get(`http://127.0.0.1:${srv.address().port}${p}`, (res) => { let b = ''; res.on('data', (d) => (b += d)); res.on('end', () => r({ code: res.statusCode, j: JSON.parse(b) })); }).on('error', j));
   try {
     let g = await get('/api/phase2/verify');
-    ok(g.code === 200 && g.j.day === '2026-10-13' && g.j.days.join() === '2026-10-13,2026-10-12', 'no ?day → newest day, days listed newest first');
+    ok(g.code === 200 && g.j.day === '2026-10-13' && g.j.days.join() === '2026-10-13,2026-10-12,2026-10-11', 'no ?day → newest day, days listed newest first');
     ok(g.j.reports.length === 1 && g.j.reports[0].kind === 'ws-bars' && g.j.reports[0].verdict === 'FAIL' && g.j.reports[0].dhanCalls === 42, 'the ws-bars report is served with its verdict and call count as written');
     ok(g.j.reports[0].rows === undefined && g.j.reports[0].rowsCount === 2, 'rows left out by default, counted');
     ok(g.j.info === 'INFO_ONLY' && g.j.why === null, 'INFO_ONLY, no why when there are reports');
@@ -31,6 +32,8 @@ fs.writeFileSync(path.join(dir, 'phase2-candles-2026-10-12.json'), '{}');
     ok(kinds === 'all,ema-cross-ws', `2026-10-12: only phase2-verify-*.json files (md / candles not served): ${kinds}`);
     const torn = g.j.reports.find((r) => r.kind === 'ema-cross-ws');
     ok(torn.verdict === null && /unreadable/.test(torn.error), 'a torn report says unreadable, verdict null (never PASS)');
+    g = await get('/api/phase2/verify?day=2026-10-11');
+    ok(g.j.reports.length === 1 && g.j.reports[0].verdict === null && /not a report object/.test(g.j.reports[0].error), 'valid JSON that is not a report object (an array) → verdict null + named');
     g = await get('/api/phase2/verify?day=2026-10-14');
     ok(g.code === 200 && g.j.reports.length === 0 && /no Phase 2 verify report for 2026-10-14/.test(g.j.why), 'a day with no report → [] + why');
     g = await get('/api/phase2/verify?day=..%2F..%2Fdata');
