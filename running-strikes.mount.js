@@ -280,7 +280,9 @@ function mount(app, opts = {}) {
     const dir = String(q.dir || '').toLowerCase();
     const L0 = L.latest;
     if (!L0) {
+      // asOf = when this empty answer was made (S2 18:37: the age chip needs one); lastRunAt null = never evaluated in this process
       return res.json({ ok: true, info: 'INFO_ONLY', rows: [], n: 0, slot: null, bars: 'ws-trades',
+        asOf: new Date(L.now()).toISOString(), asOfIs: 'answer time — no candle evaluated yet', lastRunAt: L.stats.lastRunAt,
         why: L.stats.lastSkip || 'no closed 3-min candle evaluated yet today (market closed, the feed not live, or the bot started after the close)', h5: L.h5Summary() });
     }
     let rows = L0.rows.filter((r) => (dir === 'up' ? r.runScore >= minScore : dir === 'down' ? r.runScore <= -minScore : Math.abs(r.runScore) >= minScore));

@@ -131,6 +131,7 @@ async function main() {
   const get = (p) => new Promise((r, j) => http.get(`http://127.0.0.1:${srv.address().port}${p}`, (res) => { let b = ''; res.on('data', (d) => (b += d)); res.on('end', () => r({ code: res.statusCode, j: JSON.parse(b) })); }).on('error', j));
   let g = await get('/api/running-strikes');
   ok(g.code === 200 && g.j.rows.length === 0 && g.j.slot === null && /no closed 3-min candle|ws-bars/.test(g.j.why), 'before any closed candle: 200, no rows, says why (never an empty table without a reason)');
+  ok(Number.isFinite(Date.parse(g.j.asOf)) && /answer time/.test(g.j.asOfIs) && g.j.lastRunAt === null, 'empty answer carries asOf (answer time, S2 18:37) + lastRunAt null (never evaluated), not a fake candle time');
   runDay(L3, W3, F3, 1, 200);
   g = await get('/api/running-strikes?minScore=7&type=stock');
   ok(g.code === 200 && g.j.info === 'INFO_ONLY' && g.j.bars === 'ws-trades' && g.j.rows.length >= 1 && g.j.rows.every((r) => Math.abs(r.runScore) >= 7 && r.segment === 'STOCK'), `minScore=7&type=stock → ${g.j.rows.length} row(s), all stock, |score| ≥ 7 (slot ${g.j.slot})`);
