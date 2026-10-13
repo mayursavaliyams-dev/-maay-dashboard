@@ -5,7 +5,7 @@
  * The night chain's 2025–2026 WEEK windows (one calendar month, 1-min, ATM±1) fail with 504 (166 tasks by 21:30
  * 2026-10-13, none recovered yet). This asks ONE failed task again as the full month, then as its two halves, and
  * writes status / bars / ms to data-s3/probe-504-<day>.json. It writes nothing into data-s3/ro1 (the chain's files).
- *   node backtest-s3/probe-504.js [--sym NIFTY --type CE --off 0 --from 2026-03-01 --to 2026-03-31]
+ *   node backtest-s3/probe-504.js [--sym NIFTY --type CE --off 0 --from 2026-03-01 --to 2026-03-31] [--windows a:b,c:d]
  */
 const fs = require('fs');
 const path = require('path');
@@ -21,7 +21,9 @@ async function main() {
   const t = { sym: opt('--sym', 'NIFTY'), type: opt('--type', 'CE'), off: Number(opt('--off', 0)), from: opt('--from', '2026-03-01'), to: opt('--to', '2026-03-31'), flag: opt('--flag', 'WEEK') };
   S.init('probe504');
   const rows = [];
-  for (const [a, b] of [[t.from, t.to], ...halves(t.from, t.to)]) {
+  /* --windows a:b,c:d (23:3x follow-up) asks exactly those windows instead of the month + its halves */
+  const W = opt('--windows', null) ? opt('--windows').split(',').map((x) => x.split(':')) : [[t.from, t.to], ...halves(t.from, t.to)];
+  for (const [a, b] of W) {
     const body = { exchangeSegment: t.sym === 'SENSEX' ? 'BSE_FNO' : 'NSE_FNO', interval: '1', securityId: String(FO.ID[t.sym]), instrument: 'OPTIDX', expiryFlag: t.flag, expiryCode: 1,
       strike: label(t.off), drvOptionType: t.type === 'CE' ? 'CALL' : 'PUT', requiredData: ['open', 'high', 'low', 'close', 'iv', 'volume', 'oi', 'spot', 'strike'], fromDate: a, toDate: b };
     const t0 = Date.now();

@@ -20,4 +20,12 @@ ok(j.bars === 5 && JSON.stringify(j.t) === '[100,160,220,280,340]', 'joinSides: 
 ok(j.c[2] === 12 && j.c[3] === 51 && j.oi.length === 5 && j.strike.length === 5, 'joinSides: first half wins on the shared minute, every array the same length');
 ok(FO.joinSides(FO.sideOf(null, 'CE'), b).bars === 3 && FO.joinSides(a, FO.sideOf(null, 'CE')).bars === 3, 'joinSides: an empty half → the other half as is');
 
+/* 23:3x: 3-calendar-day pieces (halves 504 too) */
+const P = FO.pieces('2025-10-01', '2025-10-31', 3);
+ok(P.length === 11 && JSON.stringify(P.slice(0, 3)) === '[["2025-10-01","2025-10-03"],["2025-10-04","2025-10-06"],["2025-10-07","2025-10-09"]]' && JSON.stringify(P[10]) === '["2025-10-31","2025-10-31"]', 'pieces: Oct 2025 → 11 pieces of ≤ 3 days, consecutive, last one 31–31');
+ok(FO.pieces('2025-10-04', '2025-10-05', 3).length === 0 && JSON.stringify(FO.pieces('2025-10-31', '2025-11-02', 1)) === '[["2025-10-31","2025-10-31"]]', 'pieces: Saturday/Sunday-only pieces dropped');
+const p3 = [{ t: [1, 2] }, { t: [] }, { t: [3] }].map((x) => ({ ...FO.sideOf(null, 'CE'), ...x, bars: x.t.length, c: x.t.map((v) => v * 10) }));
+const jj = p3.reduce((x, y) => FO.joinSides(x, y));
+ok(jj.bars === 3 && JSON.stringify(jj.c) === '[10,20,30]', 'joinSides over 3 pieces (one empty) → minutes in order');
+
 console.log(`fetch-options.test: ${n} passed`);

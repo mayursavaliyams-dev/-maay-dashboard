@@ -84,6 +84,19 @@ function halves(from, to) {
   return [[from, mid], [new Date(Date.parse(mid) + 86400e3).toISOString().slice(0, 10), to]];
 }
 
+/** a window → consecutive pieces of at most n calendar days, pieces that are only Saturday/Sunday dropped; pure (tested) */
+function pieces(from, to, n) {
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10), wd = (ms) => new Date(ms).getUTCDay();
+  const out = []; const end = Date.parse(to);
+  for (let a = Date.parse(from); a <= end;) {
+    const b = Math.min(end, a + (n - 1) * 86400e3);
+    let trading = false; for (let x = a; x <= b; x += 86400e3) if (wd(x) !== 0 && wd(x) !== 6) trading = true;
+    if (trading) out.push([iso(a), iso(b)]);
+    a = b + 86400e3;
+  }
+  return out;
+}
+
 async function main() {
   const syms = opt('--sym', null) ? [opt('--sym')] : Object.keys(ID);
   const [pi, pn] = (opt('--part', '0/1')).split('/').map(Number);
@@ -102,17 +115,27 @@ async function main() {
     let r = await ask(t.from, t.to), z = null, split = null;
     /* 504 = Dhan's 30 s gateway timeout on a whole month (MEASURED 2026-10-13 21:28, probe-504.js: NIFTY CE ATM 2026-03
        month 504 at 30.1 s; its halves 200 in 3.7 s + 12.4 s, 3,375 + 3,746 bars) → ask the two halves, store one file */
-    if (!r.ok && r.status === 504 && halves(t.from, t.to).length === 2) {
-      const parts = [];
-      for (const [a, b] of halves(t.from, t.to)) { const p = await ask(a, b); if (!p.ok) { r = p; break; } parts.push(sideOf(p.json, t.type)); }
-      if (parts.length === 2) { z = joinSides(parts[0], parts[1]); split = halves(t.from, t.to); }
+    /* 23:3x: the halves mostly 504 too (5 of ~340 recovered in the 23:17 pass). probe-504 --windows, NIFTY CE ATM-1
+       2025-10: 1–15 504 at 30.2 s, 1–7 200 in 3.2 s, 8–15 504, 8–10 200 in 11.8 s, 13–15 200 in 21.2 s → Dhan's time
+       grows with the trading days asked and varies → ask 3-calendar-day pieces; a piece that still 504s → single days */
+    if (!r.ok && r.status === 504 && pieces(t.from, t.to, 3).length > 1) {
+      const parts = [], used = [];
+      for (const [a, b] of pieces(t.from, t.to, 3)) {
+        const p = await ask(a, b);
+        if (p.ok) { parts.push(sideOf(p.json, t.type)); used.push([a, b]); continue; }
+        if (p.status !== 504 || a === b) { r = p; used.length = 0; break; }
+        let bad = null;
+        for (const [c] of pieces(a, b, 1)) { const q = await ask(c, c); if (!q.ok) { bad = q; break; } parts.push(sideOf(q.json, t.type)); used.push([c, c]); }
+        if (bad) { r = bad; used.length = 0; break; }
+      }
+      if (used.length) { z = parts.reduce((x, y) => joinSides(x, y)); split = used; }
     } else if (r.ok) z = sideOf(r.json, t.type);
     if (!z) {
       st.failed++; console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.from} FAILED ${r.status} ${String(r.error).slice(0, 100)}`);
       if (r.status === 429 || r.rate || /805|RATE/i.test(String(r.error))) { console.log('  rate limit → back off 60 s'); await new Promise((w) => setTimeout(w, 60000)); }
       continue;
     }
-    if (split) { st.split = (st.split || 0) + 1; console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.from} 504 → 2 halves OK, ${z.bars} bars`); }
+    if (split) { st.split = (st.split || 0) + 1; console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.from} 504 → ${split.length} pieces OK, ${z.bars} bars`); }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file + '.tmp', zlib.gzipSync(JSON.stringify({ ...t, fetchedAt: new Date().toISOString(), ...(split ? { split } : {}), ...z }))); fs.renameSync(file + '.tmp', file);
     if (z.bars) { st.ok++; st.bars += z.bars; } else st.empty++;
@@ -124,4 +147,4 @@ if (require.main === module) main().catch((e) => {
   if (e && (e.code === 'S3_STOP' || e.code === 'STOP')) { console.log('STOP:', e.message, '— resumes from the stored files next run'); return; }
   console.error(e); process.exitCode = 1;
 });
-module.exports = { planTasks, tierOf, fileOf, flagOf, sideOf, joinSides, halves, ID, FROM, OFFSETS };
+module.exports = { planTasks, tierOf, fileOf, flagOf, sideOf, joinSides, halves, pieces, ID, FROM, OFFSETS };
