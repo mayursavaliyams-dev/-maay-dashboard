@@ -720,9 +720,10 @@
         packDrawn.hlzones = hd.zones.length - hs.notOnBar;
         if (hd.dropped) info.push(hd.dropped + ' High-Low zone(s) confirmed after the last bar shown — not drawn (no look-ahead)');
         if (!hd.zones.length) info.push('High-Low zones: none confirmed by the last bar shown');
-        var miss = (H.missing || []).map(function (x) { return x.type; });
+        /* T146: the day the daily levels come from + why each missing level is missing, as the payload sends them */
+        var lvT = PK.hlLevelsText ? PK.hlLevelsText(H) : '';
         foot.push('High-Low zones: /api/highlow/zones ' + esc(H.symbol) + ' ' + esc(H.day) + ' as of ' + esc(H.asOfIst || '—') + ' IST · ' + hd.zones.length + ' drawn'
-          + (miss.length ? ' · levels missing (reason in the API): ' + esc(miss.join(', ')) : '') + ' · INFO ONLY, never a side');
+          + (lvT ? ' · ' + esc(lvT) : '') + ' · INFO ONLY, never a side');
         if (hb) { hb.hidden = false; hb.textContent = PK.hlVerdict(H); hb.title = PK.hlBadgeTitle(H); }
       } else if (hb) hb.hidden = true;
       if (ST.pack.zones && avail.zones.enabled && m.zones) {

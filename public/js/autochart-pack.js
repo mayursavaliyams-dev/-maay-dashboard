@@ -243,6 +243,40 @@
     return { segs: segs, notOnBar: Object.keys(notOnBar).length };
   }
 
+  /**
+   * hlLevels(resp) → { asOfDay, lastHeld, source, rows:[{ type, price, knownAtIst, reason }], missing:[{ reason, types[] }] } | null
+   *   T146: the day the daily levels come from (sources.daily.previousSession — the last NSE bhav / 1-min session held)
+   *   and why each null level is null, both exactly as the payload sends them. A null level with no missing[] entry
+   *   gets the reason "no reason sent" (never hidden). Missing reasons are grouped so ORBH + ORBL share one line.
+   */
+  function hlLevels(resp) {
+    if (!resp || resp.ok !== true) return null;
+    var d = (resp.sources && resp.sources.daily) || {}, lv = resp.levels || {}, why = {};
+    (Array.isArray(resp.missing) ? resp.missing : []).forEach(function (m) { if (m && m.type) why[m.type] = m.reason || 'no reason sent'; });
+    var rows = Object.keys(lv).map(function (k) {
+      var v = lv[k];
+      return v && isNum(v.price) ? { type: k, price: v.price, knownAtIst: v.knownAtIst || null, reason: null }
+        : { type: k, price: null, knownAtIst: null, reason: why[k] || 'no reason sent' };
+    });
+    Object.keys(why).forEach(function (k) { if (!(k in lv)) rows.push({ type: k, price: null, knownAtIst: null, reason: why[k] }); });
+    var groups = [], at = {};
+    rows.forEach(function (r) {
+      if (r.price != null) return;
+      if (!(r.reason in at)) { at[r.reason] = groups.length; groups.push({ reason: r.reason, types: [] }); }
+      groups[at[r.reason]].types.push(r.type);
+    });
+    return { asOfDay: d.previousSession || null, lastHeld: d.lastHeld || null, source: d.source || null, rows: rows, missing: groups };
+  }
+  /** hlLevelsText(resp) → plain text for the drawer foot: "levels as of <day> (<source>) · missing: A, B — reason; …" */
+  function hlLevelsText(resp) {
+    var L = hlLevels(resp);
+    if (!L) return '';
+    var t = 'levels as of ' + (L.asOfDay || '—') + (L.source ? ' (' + L.source + ')' : '');
+    if (L.lastHeld && L.asOfDay && L.lastHeld !== L.asOfDay) t += ' · newest day held ' + L.lastHeld;
+    if (L.missing.length) t += ' · missing: ' + L.missing.map(function (g) { return g.types.join(', ') + ' — ' + g.reason; }).join('; ');
+    return t;
+  }
+
   /* ── remembered switches ────────────────────────────────────────────────── */
   function store(st) {
     if (st) return st;
@@ -289,6 +323,6 @@
   return { KEY: KEY, PACK: PACK, IDS: IDS, PERIODS: PERIODS, SWING: SWING, NOTE: NOTE, WAIT: WAIT,
     ema: ema, ribbon: ribbon, confirmedSwings: confirmedSwings, notAfter: notAfter, checkFixture: checkFixture,
     availability: availability, zoneLines: zoneLines,
-    hlState: hlState, hlVerdict: hlVerdict, hlBadgeTitle: hlBadgeTitle, hlDrawable: hlDrawable, hlLines: hlLines, hlSegments: hlSegments, load: load, save: save, barHtml: barHtml, legendHtml: legendHtml,
+    hlState: hlState, hlVerdict: hlVerdict, hlBadgeTitle: hlBadgeTitle, hlDrawable: hlDrawable, hlLines: hlLines, hlSegments: hlSegments, hlLevels: hlLevels, hlLevelsText: hlLevelsText, load: load, save: save, barHtml: barHtml, legendHtml: legendHtml,
     _catch: PACK_CATCH };
 });

@@ -2957,3 +2957,26 @@ Shots `reports/ui/2026-10-13/t152/`.
 
 **Rollback.** `git checkout <parent> -- public/home.html test/ui-qa.test.js test/ui-paper-books.test.js`; delete
 `public/js/home-calls.js`, `test/ui-calls.test.js`, `test/fixtures/ui-calls-2026-10-13.json`. Static files, no restart.
+
+## T146 High-Low drawer: "levels as of <bhav day>" + why a level is missing
+
+**Why.** S1 T131 (daily NSE bhavcopy catch-up) is DONE, so the High-Low levels of a stock now come from a named bhav day.
+The drawer foot said only "levels missing (reason in the API): ORBH, ORBL, …" — the reason was in the payload but not on the screen,
+and the day the levels came from was not shown.
+
+**What changed.** With the drawer's "High-Low zones" switch on (T56), the foot now says, from the payload only:
+- `levels as of <sources.daily.previousSession> (<sources.daily.source>)`, e.g. "levels as of 2026-10-09 (bt-data/bhav-equity (NSE bhavcopy, …))".
+  If `sources.daily.lastHeld` is newer than the day used, it adds "newest day held <day>".
+- `missing: <types> — <reason>` for every null level, grouped by reason (ORBH, ORBL share one line). A null level with no
+  `missing[]` entry is still listed with "no reason sent"; a `missing[]` type that is not in `levels` is listed too. A missing level is never written as 0.
+- No sources block → "levels as of —". ok:false → nothing extra (the switch already says "unavailable").
+"Stock pages" get this through the same shared drawer (every `UIKit.openChart` page); no page has its own High-Low level list.
+
+**Files.** `public/js/autochart-pack.js` (`hlLevels`, `hlLevelsText`, pure), `public/js/ui-chart.js` (High-Low foot line, escaped),
+`test/ui-hl-levels.test.js` (new, 17), `test/fixtures/ui-hl-levels-2026-10-13.json` (real RELIANCE body 2026-10-13 07:4x).
+
+**Checked.** All ui-* + perf-budget + no-repaint + ema-scanner pass (50 files). Headless Edge on the live bot (alerts.html → drawer RELIANCE 5m,
+High-Low switch on): 1366/390 foot reads "levels as of 2026-10-09 … missing: CE_WALL, PE_WALL, MAX_CW, MAX_PW — no option OI series held for this day …",
+page sideways 0, 0 non-GET, console only the favicon 404. Script + shots `reports/ui/2026-10-13/t146/`.
+
+**Rollback.** `git checkout <parent> -- public/js/autochart-pack.js public/js/ui-chart.js`; delete `test/ui-hl-levels.test.js` and the fixture. Static files, no restart.
