@@ -326,6 +326,21 @@ function resolveContract(o = {}, ctx = {}) {
 /** The name only (alert text, report lines). */
 function nameOf(o, ctx) { return resolveContract(o, ctx).contractName; }
 
+/** every listed option of one underlying + expiry in the Dhan master: [{ securityId, exchange, optionType, strike }] sorted
+    by strike (NSE preferred over BSE for the same contract; SENSEX/BANKEX the other way). [] when unknown. */
+function contractsOf(underlying, expiry) {
+  const m = _loadMaster(); const u = normUnderlying(underlying); const d = isoDay(expiry);
+  if (!m || !u || !d) return [];
+  const prefer = BSE_FIRST.has(u) ? 'BSE' : 'NSE';
+  const by = new Map();
+  for (const r of m.byKey.get(keyOf(u, d)) || []) {
+    if (r.t === 'FUT') continue;
+    const k = r.t + '|' + r.strike; const have = by.get(k);
+    if (!have || (have.exch !== prefer && r.exch === prefer)) by.set(k, r);
+  }
+  return [...by.values()].sort((a, b) => a.strike - b.strike || (a.t < b.t ? -1 : 1)).map((r) => ({ securityId: r.sid, exchange: r.exch, optionType: r.t, strike: r.strike }));
+}
+
 /* ---------------- enrich API bodies ---------------- */
 
 const stats = { responses: 0, enrichedResponses: 0, rows: 0, withExpiry: 0, noExpiry: 0, truncated: 0, maxMs: 0, totalMs: 0, lastTruncatedPath: null };
@@ -451,7 +466,7 @@ function _useFiles({ master = null, store = null } = {}) { _resetForTests(); _fi
 function _resetForTests() { _persist = false; _m = null; _mCheckedAt = 0; _mError = null; _store = null; _storeDirty = false; _storeWrittenAt = 0; _warned = new Set(); byPath.clear(); byPathOverflow = 0; for (const k of Object.keys(stats)) stats[k] = k === 'lastTruncatedPath' ? null : 0; }
 
 module.exports = {
-  formatContract, resolveContract, nameOf, enrich, noteExpiryList, expirySource, status, enablePersistence,
+  formatContract, resolveContract, nameOf, contractsOf, enrich, noteExpiryList, expirySource, status, enablePersistence,
   normType, normUnderlying, isoDay, fmtDate, fmtStrike, DASH,
   _paths: { MASTER, STORE }, _resetForTests, _useFiles, _flushStore,
 };

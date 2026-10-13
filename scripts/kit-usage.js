@@ -230,7 +230,15 @@ function buildTokenSummary({ now, token, health, state }) {
   return { line: `${head}valid=${t.valid}, ${t.hoursLeft} h left, expires ${t.expiresAtIST}, connector ${t.connector}${attention ? ' — NEEDS ATTENTION' : ''}`, attention };
 }
 
-function buildReportSummary({ now, stats, state, token, health, parts, commits }) {
+/** the owner's budget line (2026-10-13): "Bot calls today" from GET /api/api-calls/today byGroup; null → "—" (never 0) */
+function budgetLine(calls) {
+  const g = calls && calls.byGroup;
+  if (!g || !g.bot) return '- Bot calls today (Dhan): — (counter not readable)';
+  const f = (x) => (x && x.used != null ? x.used.toLocaleString('en-IN') : '—');
+  const s = (x) => (x && x.share != null ? x.share.toLocaleString('en-IN') : '—');
+  return `- Bot calls today (Dhan): ${f(g.bot)} / ${s(g.bot)}${g.bot.over ? ' ⚠ ભાગ કરતાં વધુ' : ''} · S1 tools ${f(g.tools)} / ${s(g.tools)} · S3 ${f(g.s3)} / ${s(g.s3)} · કુલ ${calls.total != null ? calls.total.toLocaleString('en-IN') : '—'} / ${calls.limit != null ? calls.limit.toLocaleString('en-IN') : '—'}`;
+}
+function buildReportSummary({ now, stats, state, token, health, parts, commits, calls = null }) {
   const d = dayOf(now);
   const s = stats.sessions;
   const L = [];
@@ -241,6 +249,7 @@ function buildReportSummary({ now, stats, state, token, health, parts, commits }
   L.push('');
   L.push(`- Bot: ${health && health.ok ? `ચાલુ (uptime ${Math.round((health.json.uptimeSec || 0) / 60)} મિનિટ)` : 'જવાબ નથી આપતું'}`);
   L.push(`- Token: valid ${yesNo(token && token.valid)}, બાકી ${token && token.hoursLeft != null ? token.hoursLeft : '—'} કલાક`);
+  L.push(budgetLine(calls));
   L.push(`- ઓટો-રન આજે (Claude runs): S1 ${s.S1.today.runs}, S2 ${s.S2.today.runs}, S3 ${s.S3.today.runs} · 7 દિવસ: S1 ${s.S1.week.runs}, S2 ${s.S2.week.runs}, S3 ${s.S3.week.runs}`);
   L.push(`- Usage limit: આજે ${stats.total.today.usageLimited} run limit માં, ${stats.total.today.skippedUsageLimit} loop skip · 7 દિવસ: ${stats.total.week.usageLimited} / ${stats.total.week.skippedUsageLimit}`);
   L.push(`- Timeout આજે: ${stats.total.today.timedOut} · ભૂલ (exit ≠ 0) આજે: ${stats.total.today.failed}`);
@@ -320,7 +329,8 @@ async function runLocal({ dir, job, now, sim }) {
     const stats = computeStats(readRuns(dir), d);
     let mb = '';
     try { mb = fs.readFileSync(path.join(REPO, 'MAILBOX.md'), 'utf8'); } catch (_) { /* none */ }
-    body = buildReportSummary({ now, stats, state, token, health, parts: mailboxParts(mb, d), commits: commitsToday(d) });
+    const callsRes = await getJson('http://localhost:3000/api/api-calls/today');
+    body = buildReportSummary({ now, stats, state, token, health, parts: mailboxParts(mb, d), commits: commitsToday(d), calls: callsRes.ok ? callsRes.json : null });
     team('DAILY-REPORT.md', body);
   } else if (job === 'PLAN') {
     let tasks = '';
@@ -384,7 +394,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  CLAUDE_LIMIT_RE, outputLines, parseResetAt, defaultResetAt, detectUsageLimit, decide,
+  CLAUDE_LIMIT_RE, budgetLine, outputLines, parseResetAt, defaultResetAt, detectUsageLimit, decide,
   computeStats, formatStatsText, buildTokenSummary, buildReportSummary, buildPlanSummary,
   countTasks, mailboxParts, tokenFields, fmtLocal, parseLocal, MARK,
 };

@@ -430,7 +430,9 @@ console.log('\nrollback');
     /* S1 T183 (2026-10-13, docs/255): Running Strikes READS ws-bars peek() (opts + their builders' wsFinal answers) and the
        scanner config's close grace; the replay tool reads data/ema-scanner/ws-bars/<day>-1m.jsonl.gz — read only, never registers */
     'running-strikes.mount.js': 2,
-    [path.join('tools', 'running-strikes-replay.js')]: 2 };
+    [path.join('tools', 'running-strikes-replay.js')]: 2,
+    /* S1 2026-10-13 (docs/258): the results-day reaction ladder READS ws-bars peek() (routes + opts) and ADDS ATM ±N option builders through its registerOptions — the same door ema-cross uses, never a second router */
+    'reaction-ladder.js': 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

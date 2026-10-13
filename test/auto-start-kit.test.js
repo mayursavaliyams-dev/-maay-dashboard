@@ -201,6 +201,11 @@ console.log('\nkit-usage.js: local summaries (no Claude, no secrets)');
   const st = K.computeStats([], '2026-10-14');
   const rep = K.buildReportSummary({ now: at(17), stats: st, state: { resetAt: '2026-10-15T00:05:00' }, token: null, health: { ok: false }, parts: [], commits: 3 });
   ok(rep.includes(K.MARK) && rep.includes('S2/S3 નો ભાગ મળ્યો નથી') && rep.includes('Usage limit'), 'report summary: marked, Gujarati, runs + usage-limit numbers, missing parts said');
+  /* owner 2026-10-13: the 17:00 report always carries the Dhan budget line (byGroup of /api/api-calls/today) */
+  const bl = K.budgetLine({ total: 51163, limit: 90000, byGroup: { bot: { used: 51163, share: 50000, over: true }, tools: { used: 120, share: 20000 }, s3: { used: 0, share: 20000 } } });
+  ok(/^- Bot calls today \(Dhan\): 51,163 \/ 50,000 ⚠/.test(bl) && /S1 tools 120 \/ 20,000/.test(bl) && /S3 0 \/ 20,000/.test(bl) && /90,000/.test(bl), 'budget line: bot / tools / S3 against their shares, ⚠ when over');
+  ok(/— \(counter not readable\)/.test(K.budgetLine(null)) && K.buildReportSummary({ now: at(17), stats: K.computeStats([], '2026-10-14'), state: null, token: null, health: { ok: false }, parts: [], commits: 0 }).includes('Bot calls today'), 'no counter → "—", never 0; the local 17:00 summary carries the line');
+  ok(/Bot calls today \(Dhan\)/.test(fs.readFileSync(path.join(REPO, 'prompts', 'S1-REPORT-1700.md'), 'utf8')), 'the 17:00 report prompt asks for the budget line');
   const pl = K.buildPlanSummary({ now: at(22, 30), state: null, taskCounts: K.countTasks('| T1 | S1 | x | — | TODO | P1 |\n| T2 | S2 | y | — | DONE | P2 |\n| T3 | S1 | z | — | TODO | P2 |') });
   ok(pl.includes(K.MARK) && /S1: TODO 2/.test(pl), 'plan summary: marked, TASKS counted per session');
   eq(K.mailboxParts('2026-10-14 16:51 | S2 → S1 | daily report part | x\n2026-10-13 16:51 | S3 → S1 | daily report part | old\n', '2026-10-14').length, 1, "only today's 16:50 parts are quoted");

@@ -19,6 +19,9 @@ You are **S1**. Unattended scheduled run, max 30 minutes.
    `NIFTY 14 OCT 2026 PE 24850.00` / `AMBUJACEM 27 OCT 2026 FUT` — take `contractName` from the API row or
    run `node contract-name.js <UNDERLYING> <yyyy-mm-dd> <CE|PE> <strike>`; never type a date yourself
    (an expiry the Dhan master does not list prints "—").
+   Budget line (owner 2026-10-13, always in section 6): `Bot calls today (Dhan): <bot used> / 50,000 · S1 tools <n> / 20,000 ·
+   S3 <n> / 20,000 · total <n> / 90,000` from GET /api/api-calls/today (byGroup); mark ⚠ when a share is over, and say how the
+   bot's number compares with yesterday (T159 cuts L0/L2/L3; target < 35,000, then < 25,000 after the WS switch).
 4. Write DAILY-REPORT.md (replace today's section, keep earlier days) in **Gujarati script, simple words**,
    8 sections: (1) આજે શું થયું (2) S1 કામ (3) S2 ભાગ (4) S3 ભાગ (5) પેપર ટ્રેડ / બજાર (numbers with
    n and window) (6) API ખર્ચ અને Dhan calls (today / month / % / forecast; S1 and S3 shares)
