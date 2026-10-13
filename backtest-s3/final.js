@@ -5,7 +5,8 @@
  *   T190  ORB+EMA v1 final run (stocks + index, options 2020+) → reports/s3/orb-ema-<date>.md
  *   T191/T192 squeeze + H2 re-run with the fetched premiums      → reports/s3/squeeze-h2-<date>.md
  * Same frozen rules (STRATEGY-S3 v1, STRATEGY-S3-SQUEEZE v1); nothing is tuned here.
- * Scheduled runs have a hard stop: a step starts only if it is before --deadline (HH:MM IST); otherwise the script
+ * Scheduled runs have a hard stop: a step starts only if its expected duration (last measured in
+ * data-s3/final-timings.json, else EST below) still ends before --deadline (HH:MM IST); otherwise the script
  * prints the command to resume with (--from <step>). Refuses while data-s3/chain.lock holds a live pid (the data is
  * still being fetched) unless --force.
  *   node backtest-s3/final.js [--date YYYY-MM-DD] [--from <step>] [--deadline 18:05] [--dry] [--force]
@@ -46,12 +47,30 @@ const STEPS = [
   { id: 'adjcaRun', cmd: ['backtest-s3/run.js', '--sims', '1000', '--tag', `${T}-adjca`], env: ADJ },
 ];
 
+/* seconds per step, used until final-timings.json holds a measured one. MEASURED 2026-10-13 22:18–22:29 on the night's data
+   (smoke tags smoke-timing-*): options 71 (index trades), squeezeA 145, squeezeB 51, audit 103, rebaseCheck 72; run = 22 of 110
+   stocks 88 s → all 110 + index ≈ 540 (Estimated); the rest Estimated. Sum ≈ 40 min. */
+const EST = { eta: 10, audit: 120, corpActions: 60, priceBasis: 120, rebaseCheck: 90, run: 600, options: 150, report: 30,
+  squeezeA: 170, squeezeB: 70, squeezeReport: 30, nomockRun: 600, nomockSqueezeA: 120, nomockSqueezeB: 60, adjcaRun: 600 };
+const TIMINGS = path.join(ROOT, 'data-s3', 'final-timings.json');
+
 /** minutes since IST midnight → is it still before 'HH:MM'? (pure, tested) */
 function beforeDeadline(nowMs, hhmm) {
   if (!hhmm) return true;
   const [h, m] = hhmm.split(':').map(Number); const d = new Date(nowMs + 19800e3);
   return d.getUTCHours() * 60 + d.getUTCMinutes() < h * 60 + m;
 }
+/** does a step of `sec` seconds started now still end by 'HH:MM' IST (same IST day)? (pure, tested) */
+function fits(nowMs, hhmm, sec) {
+  if (!hhmm) return true;
+  const [h, m] = hhmm.split(':').map(Number);
+  const dayStart = Math.floor((nowMs + 19800e3) / 86400e3) * 86400e3 - 19800e3;
+  const end = dayStart + (h * 60 + m) * 60e3;
+  return nowMs < end && nowMs + sec * 1000 <= end;
+}
+/** last measured duration of a step, else the built-in estimate (pure, tested) */
+function estimateOf(id, timings) { const t = timings && timings[id]; return t && Number.isFinite(t.sec) && t.sec > 0 ? t.sec : EST[id]; }
+function readTimings() { try { return JSON.parse(fs.readFileSync(TIMINGS, 'utf8')); } catch (_) { return {}; } }
 /** steps from id (inclusive); unknown id → [] (pure, tested) */
 function stepsFrom(id) { const i = id ? STEPS.findIndex((s) => s.id === id) : 0; return i < 0 ? [] : STEPS.slice(i); }
 
@@ -70,15 +89,18 @@ function main() {
   for (const s of todo) {
     const line = `${s.env ? Object.entries(s.env).map(([k, v]) => `${k}=${v} `).join('') : ''}node ${s.cmd.join(' ')}`;
     if (args.includes('--dry')) { console.log(`[${s.id}] ${line}`); continue; }
-    if (!beforeDeadline(Date.now(), opt('--deadline', null))) { console.log(`deadline ${opt('--deadline')} reached — resume with: node backtest-s3/final.js --date ${DATE} --from ${s.id}`); return; }
+    const timings = readTimings(), est = estimateOf(s.id, timings);
+    if (!fits(Date.now(), opt('--deadline', null), est)) { console.log(`deadline ${opt('--deadline')}: step ${s.id} (~${Math.round(est / 60)} min${timings[s.id] ? ' measured' : ' estimated'}) would not end before it — resume with: node backtest-s3/final.js --date ${DATE} --from ${s.id}`); return; }
     console.log(`\n[${s.id}] ${line}`);
     const t0 = Date.now();
     const r = spawnSync(NODE[0], [...NODE.slice(1), ...s.cmd], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, ...(s.env || {}) } });
-    console.log(`[${s.id}] exit ${r.status} in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+    const sec = Math.round((Date.now() - t0) / 1000);
+    console.log(`[${s.id}] exit ${r.status} in ${sec} s`);
     if (r.status !== 0) { console.log(`stopped — fix, then: node backtest-s3/final.js --date ${DATE} --from ${s.id}`); process.exit(1); }
+    try { fs.writeFileSync(TIMINGS, JSON.stringify({ ...readTimings(), [s.id]: { sec, at: new Date().toISOString(), date: DATE } }, null, 1)); } catch (_) { /* timing is advisory */ }
   }
   if (!args.includes('--dry')) console.log('final runs complete');
 }
 
 if (require.main === module) main();
-module.exports = { STEPS, beforeDeadline, stepsFrom };
+module.exports = { STEPS, EST, beforeDeadline, fits, estimateOf, stepsFrom };

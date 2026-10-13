@@ -26,5 +26,13 @@ ok(F.STEPS[1].id === 'audit' && F.STEPS[1].cmd[0] === 'backtest-s3/audit-data.js
   ok(withEnv.every((s) => ids.indexOf(s.id) > ids.indexOf('squeezeReport')), 'sensitivity steps run after every primary step');
 }
 ok(F.stepsFrom('nope').length === 0, 'unknown --from → nothing');
+/* a step starts only if its expected duration still ends before --deadline (the hard stop kills a step that overruns) */
+ok(F.fits(at('08:50'), '09:05', 540) === true, 'fits: 08:50 + 9 min ends 08:59 < 09:05');
+ok(F.fits(at('08:58'), '09:05', 540) === false, 'fits: 08:58 + 9 min ends 09:07 > 09:05 → not started');
+ok(F.fits(at('09:00'), '09:05', 300) === true && F.fits(at('09:00'), '09:05', 301) === false, 'fits: ending exactly at the deadline is allowed, one second later is not');
+ok(F.fits(at('23:59'), null, 99999) === true, 'fits: no deadline → always go');
+ok(F.fits(at('09:06'), '09:05', 0) === false, 'fits: past the deadline even a 0-second step does not start');
+ok(F.STEPS.every((s) => Number.isFinite(F.EST[s.id]) && F.EST[s.id] > 0), 'every step has a built-in duration estimate');
+ok(F.estimateOf('run', { run: { sec: 610 } }) === 610 && F.estimateOf('run', {}) === F.EST.run && F.estimateOf('run', { run: { sec: 'x' } }) === F.EST.run, 'estimate: last measured duration wins, else the built-in one');
 ok(F.STEPS.every((s) => !/fetch|chain|dhan/i.test(s.cmd[0])), 'no step calls a Dhan fetcher (0 Dhan calls)');
 console.log(`final.test: ${n} passed`);
