@@ -3705,3 +3705,15 @@ Shots reports/ui/2026-10-13/t205/ (folder named before the ID clash). Scratch tm
 Rollback: `git revert 90467a12`.
 
 Note: this section was first committed as "T205" (90467a12, 57c6b80e); T205 is S3's row in TASKS.md, so the S2 row is T206. Commit messages keep the old number; code comments and tests say T206.
+
+## T207 — results-watch.html sideways scroll at 601-1039 px (2026-10-13 22:4x)
+
+Problem: the "results-watch 1 px pre-existing" left over from T196 was the edge of a bigger gap. Measured in
+headless Edge (GET only): the Results board table needs 720 px, so the whole page scrolled sideways by 1 px at
+1024, 15 at 1010, 24 at 1001, 125 at 900, 113 at 700; 1040+ and 390 were 0.
+
+Fix: the same rule as alerts.html (T188 part 2) — at 601-1099 px the page's `[data-fit]` region (`#main`) is a
+sideways-only box (overflow-x auto, overflow-y hidden); fit.js keeps the sticky header and its foot bar. 1100+
+and phone unchanged. Measured after: page sideways 0 at 390 / 700 / 900 / 1001 / 1024 / 1100 / 1366; box
+vertical clip 0; header stays on top when the window scrolls (shots reports/ui/2026-10-13/t207/).
+Test: test/ui-width 21 → 22. Rollback: `git revert` the T207 commit.

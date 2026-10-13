@@ -162,6 +162,8 @@
   .vs{ font-size:var(--fs-xs); color:var(--muted); cursor:help; }
 
   @media (max-width:1000px){ .main{ grid-template-columns:minmax(0,1fr); } }
+  /* T207 (2026-10-13): 601-1039 px the board table (min 720 px) made the page 1 px (1024) to 125 px (900) wider than the window -> the same sideways-only box the phone and alerts use; fit.js keeps its header readable + the foot bar. 1100+ unchanged. */
+  @media (min-width:601px) and (max-width:1099px){ [data-fit]{ overflow-x:auto; overflow-y:hidden; max-width:100%; } }
   @media (max-width:600px){
     .wrap{ padding:8px 12px; }
     .hd h1{ font-size:var(--fs-lg); padding-left:44px; }

@@ -85,4 +85,11 @@ ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflo
     'home.html: in a narrow Market card the CLOSED / VIX chip goes under its value (inside the card), wide cards unchanged');
 }
 
+// T207 (headless 2026-10-13 22:4x): the results board table (min 720 px) made results-watch 1 px wider at 1024, 24 at 1001, 125 at 900
+{
+  const rw = fs.readFileSync(path.join(PUB, 'results-watch.html'), 'utf8');
+  ok(/@media \(min-width:601px\) and \(max-width:1099px\)\{ \[data-fit\]\{ overflow-x:auto; overflow-y:hidden; max-width:100%; \} \}/.test(rw) && /<div class="main" data-fit id="main"/.test(rw),
+    'results-watch.html 601-1099 px: the data region is a sideways-only box (fit.js head + foot bar), 1100+ unchanged');
+}
+
 console.log(`\nui-width: ${pass} passed`);
