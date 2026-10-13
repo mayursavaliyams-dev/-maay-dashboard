@@ -3573,3 +3573,31 @@ ui-calls 33 → 35; 51 files (ui-* + perf-budget) pass.
 the `[data-fit]` region is the same sideways-only box the phone uses, so fit.js moves the header under the app bar
 (measured: thead top 74 = bar 74 after a 900 px scroll) and shows the foot bar. 1366+ unchanged. Shot
 reports/ui/2026-10-13/t188/alerts-1280-scrolled.png. test/ui-width +1.
+
+## T145 Phase 2 data check card on data-panel.html (2026-10-13 19:3x, after the close, S2)
+
+**What.** /data-panel.html section 0c "Phase 2 data check — do our candles match Dhan's official ones?" reads
+GET /api/phase2/verify?day= (S1 T128, phase2-verify.mount.js, docs/256). Pure module public/js/phase2-panel.js
+(window.Phase2Panel), page block GET only, on load + day change + every 5 min, stale reply dropped, catch → agCatch.
+
+**Rules.** Verdict exactly as sent: PASS green, FAIL red, null = grey NO VERDICT with "nothing here means OK"
+(10-12 "all" report has no overall verdict but red cells), torn file = NO VERDICT + the error as sent, any other
+string amber. Under a FAIL every failing check is listed with its number and the pass bar from the payload
+(e.g. "WS option 1m: C1 OHLC within 1 tick 31.0 % (needs ≥ 99 %)"). Table per summary row: bars tf, legs, minutes
+compared, C1/C2/C3 value + ✓/✗ (false = red), close match, C4 grid; flag null → "—" (index options have no
+volume → C2 "—", never 0). Meta: bars type, Dhan calls, legs, file, written time IST, rows count. Day picker from
+days[]; empty day → backend why; 404 → "not on this server yet (S1 T128; live after S1's next restart)".
+
+**Live state.** Route committed (1babb019, 75020830) but NOT live until S1's next restart → live card shows the 404
+line. Fixture test/fixtures/ui-phase2-2026-10-13.json = the mount's real answers on a stub app (no server, no Dhan):
+10-13 ws-bars FAIL (1m OHLC 31.0 %, vol 72.7 %, missing 6.8 %; 5m OHLC 25.2 %, vol 66.1 %), 10-12 three reports.
+
+**Backend note (to S1).** For the ws-bars report the served `file` is the report's own `file` field
+("data\ema-scanner\ws-bars\2026-10-13-1m.jsonl.gz") because `...head` is spread after `file` in readReport —
+the page shows it as sent; the report path is lost for that kind.
+
+**Tests.** test/ui-phase2.test.js 33 ✓; 52 files (ui-* + perf-budget) + testing-rule + repo-integrity pass.
+Headless Edge 1366/390 dark/light, live + fixture (incl. day switch 10-12 ↔ 10-13): sideways 0, inner scroll 0,
+non-GET 0, console only the expected 404s (route + favicon). Shots reports/ui/2026-10-13/t145/.
+
+**Rollback.** `git revert` the T145 commit (static files, no restart).

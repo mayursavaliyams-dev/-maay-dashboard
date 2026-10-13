@@ -1,0 +1,597 @@
+{
+ "note": "S2 T145 fixture: answers of phase2-verify.mount.js on a stub app, sampled read only 2026-10-13 (route not live yet)",
+ "newest": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "info": "INFO_ONLY",
+   "day": "2026-10-13",
+   "days": [
+    "2026-10-13",
+    "2026-10-12"
+   ],
+   "reports": [
+    {
+     "kind": "ws-bars",
+     "file": "data\\ema-scanner\\ws-bars\\2026-10-13-1m.jsonl.gz",
+     "verdict": "FAIL",
+     "day": "2026-10-13",
+     "tool": "phase2-verify-day --only ws-bars (T78)",
+     "bars": "ws-trades",
+     "exists": true,
+     "reconcileMismatchRows": 660804,
+     "lateTickRows": 67542,
+     "dhanCalls": 42,
+     "fetchErrors": [],
+     "minuteLines": 376,
+     "contracts": 2849,
+     "untradedMinutes": 705183,
+     "uncoveredMinutes": 46327,
+     "legs": 42,
+     "legNotes": [],
+     "bar": {
+      "ohlcPct": 99,
+      "volTolPct": 2,
+      "volPct": 99,
+      "missPct": 1,
+      "extraPct": 1
+     },
+     "summary": [
+      {
+       "name": "WS option 1m (ws-trades)",
+       "tf": 1,
+       "n": 42,
+       "bot": 14685,
+       "off": 15749,
+       "both": 14685,
+       "ohlcOk": 4547,
+       "closeOk": 10614,
+       "inside": 12426,
+       "volBoth": 14685,
+       "volOk": 10680,
+       "onGrid": 14685,
+       "missing": 1064,
+       "extra": 0,
+       "unverifiable": 0,
+       "ohlcPct": 30.963568266939053,
+       "closePct": 72.27783452502554,
+       "insidePct": 84.61695607763023,
+       "volPct": 72.72727272727273,
+       "missPct": 6.755984506952823,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": false,
+       "C3": false,
+       "C4grid": true
+      },
+      {
+       "name": "WS option 5m (ws-trades)",
+       "tf": 5,
+       "n": 42,
+       "bot": 3138,
+       "off": 3150,
+       "both": 3138,
+       "ohlcOk": 792,
+       "closeOk": 2198,
+       "inside": 2690,
+       "volBoth": 3138,
+       "volOk": 2073,
+       "onGrid": 3138,
+       "missing": 12,
+       "extra": 0,
+       "unverifiable": 0,
+       "ohlcPct": 25.239005736137663,
+       "closePct": 70.04461440407903,
+       "insidePct": 85.72339069471,
+       "volPct": 66.06118546845124,
+       "missPct": 0.38095238095238093,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": false,
+       "C3": true,
+       "C4grid": true
+      }
+     ],
+     "ms": 79610,
+     "fileAt": "2026-10-13T13:37:12.205Z",
+     "rowsCount": 84
+    }
+   ],
+   "why": null
+  }
+ },
+ "d1012": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "info": "INFO_ONLY",
+   "day": "2026-10-12",
+   "days": [
+    "2026-10-13",
+    "2026-10-12"
+   ],
+   "reports": [
+    {
+     "kind": "all",
+     "file": "reports/phase2-verify-2026-10-12.json",
+     "verdict": null,
+     "day": "2026-10-12",
+     "bar": {
+      "ohlcPct": 99,
+      "volTolPct": 2,
+      "volPct": 99,
+      "missPct": 1,
+      "extraPct": 1
+     },
+     "tick": 0.05,
+     "sources": {},
+     "cards": {
+      "stamps": {
+       "n": 2162,
+       "lines": 2216,
+       "pickUpdates": 54,
+       "grid": 2162,
+       "endOk": 2162,
+       "idOk": 2162,
+       "calcOk": 2162,
+       "emitOk": 2162,
+       "dupIds": 0,
+       "dupExtraRows": 0,
+       "dupIdentical": null,
+       "keyClash": 0,
+       "updateMismatch": 0,
+       "orphanUpdates": 0,
+       "unique": true,
+       "late": 1155
+      },
+      "repaint": {
+       "checked": 2162,
+       "noOfficial": 0,
+       "closeChanged": 0,
+       "crossMissing": 0,
+       "crossFlipped": 0,
+       "emaMaxPct": 4.349741098313622e-10,
+       "emaOverTol": 0,
+       "fired": 54,
+       "firedRepaint": 0,
+       "examples": [],
+       "repaints": 0
+      },
+      "byKind": {
+       "equity 3m": {
+        "n": 1162,
+        "repaint": 0
+       },
+       "equity 5m": {
+        "n": 723,
+        "repaint": 0
+       },
+       "index 3m": {
+        "n": 26,
+        "repaint": 0
+       },
+       "index 5m": {
+        "n": 18,
+        "repaint": 0
+       },
+       "equity 15m": {
+        "n": 228,
+        "repaint": 0
+       },
+       "index 15m": {
+        "n": 5,
+        "repaint": 0
+       }
+      },
+      "dupExamples": []
+     },
+     "tickPath": {
+      "symbols": 20,
+      "samples": 7220,
+      "inside": 7215,
+      "volWindows": 440,
+      "volOk": 340,
+      "examples": [
+       "RELIANCE {\"at\":\"13:44:12\",\"p\":1158,\"lo\":1157.1,\"hi\":1157.9}",
+       "INFY {\"at\":\"11:33:09\",\"p\":1019.15,\"lo\":1018.4,\"hi\":1019}",
+       "BHARTIARTL {\"at\":\"15:00:18\",\"p\":1771.9,\"lo\":1769.5,\"hi\":1771.8}",
+       "BAJFINANCE {\"at\":\"13:15:12\",\"p\":958.4,\"lo\":958.5,\"hi\":959.85}"
+      ],
+      "insidePct": 99.93074792243767,
+      "volPct": 77.27272727272727
+     },
+     "tail": {
+      "symbols": 213,
+      "note": "equity 15:15-15:29 built from quotes; Dhan serves no official equity minute after 15:14 — NOT VERIFIABLE"
+     },
+     "fetch": {
+      "legs": 42,
+      "calls": 0,
+      "errors": [],
+      "cached": 42,
+      "cacheFile": "reports\\phase2-official-opt-2026-10-12.json"
+     },
+     "lateTickFile": false,
+     "summary": [
+      {
+       "name": "Stock 5m (ema-cross live candles)",
+       "tf": 5,
+       "n": 20,
+       "bot": 1440,
+       "off": 1440,
+       "both": 1440,
+       "ohlcOk": 439,
+       "closeOk": 1037,
+       "inside": 1387,
+       "volBoth": 1420,
+       "volOk": 1306,
+       "onGrid": 1440,
+       "missing": 0,
+       "extra": 0,
+       "unverifiable": 27,
+       "ohlcPct": 30.486111111111114,
+       "closePct": 72.01388888888889,
+       "insidePct": 96.31944444444444,
+       "volPct": 91.97183098591549,
+       "missPct": 0,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": false,
+       "C3": true,
+       "C4grid": true
+      },
+      {
+       "name": "Index option 1m (opt-candles live)",
+       "tf": 1,
+       "n": 22,
+       "bot": 6624,
+       "off": 8250,
+       "both": 6624,
+       "ohlcOk": 37,
+       "closeOk": 920,
+       "inside": 6527,
+       "volBoth": 0,
+       "volOk": 0,
+       "onGrid": 6624,
+       "missing": 1626,
+       "extra": 0,
+       "unverifiable": 0,
+       "ohlcPct": 0.5585748792270531,
+       "closePct": 13.88888888888889,
+       "insidePct": 98.53562801932367,
+       "volPct": null,
+       "missPct": 19.70909090909091,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": null,
+       "C3": false,
+       "C4grid": true
+      },
+      {
+       "name": "Index option 3m (opt-candles live)",
+       "tf": 3,
+       "n": 22,
+       "bot": 2516,
+       "off": 2750,
+       "both": 2516,
+       "ohlcOk": 4,
+       "closeOk": 306,
+       "inside": 2487,
+       "volBoth": 0,
+       "volOk": 0,
+       "onGrid": 2516,
+       "missing": 234,
+       "extra": 0,
+       "unverifiable": 0,
+       "ohlcPct": 0.1589825119236884,
+       "closePct": 12.162162162162163,
+       "insidePct": 98.84737678855325,
+       "volPct": null,
+       "missPct": 8.50909090909091,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": null,
+       "C3": false,
+       "C4grid": true
+      },
+      {
+       "name": "Index option 5m (opt-candles live)",
+       "tf": 5,
+       "n": 22,
+       "bot": 1650,
+       "off": 1650,
+       "both": 1650,
+       "ohlcOk": 2,
+       "closeOk": 149,
+       "inside": 1628,
+       "volBoth": 0,
+       "volOk": 0,
+       "onGrid": 1650,
+       "missing": 0,
+       "extra": 0,
+       "unverifiable": 0,
+       "ohlcPct": 0.12121212121212122,
+       "closePct": 9.03030303030303,
+       "insidePct": 98.66666666666667,
+       "volPct": null,
+       "missPct": 0,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": null,
+       "C3": true,
+       "C4grid": true
+      },
+      {
+       "name": "Index option 15m (opt-candles live)",
+       "tf": 15,
+       "n": 22,
+       "bot": 550,
+       "off": 550,
+       "both": 550,
+       "ohlcOk": 0,
+       "closeOk": 36,
+       "inside": 542,
+       "volBoth": 0,
+       "volOk": 0,
+       "onGrid": 550,
+       "missing": 0,
+       "extra": 0,
+       "unverifiable": 0,
+       "ohlcPct": 0,
+       "closePct": 6.545454545454546,
+       "insidePct": 98.54545454545455,
+       "volPct": null,
+       "missPct": 0,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": null,
+       "C3": true,
+       "C4grid": true
+      },
+      {
+       "name": "Stock option 5m (ema-cross live candles)",
+       "tf": 5,
+       "n": 20,
+       "bot": 1500,
+       "off": 1500,
+       "both": 1500,
+       "ohlcOk": 1138,
+       "closeOk": 1410,
+       "inside": 1461,
+       "volBoth": 1480,
+       "volOk": 1324,
+       "onGrid": 1500,
+       "missing": 0,
+       "extra": 0,
+       "unverifiable": 0,
+       "ohlcPct": 75.86666666666667,
+       "closePct": 94,
+       "insidePct": 97.39999999999999,
+       "volPct": 89.45945945945945,
+       "missPct": 0,
+       "extraPct": 0,
+       "gridPct": 100,
+       "C1": false,
+       "C2": false,
+       "C3": true,
+       "C4grid": true
+      }
+     ],
+     "emaCrossAlerts": {
+      "stock": {
+       "n": 124,
+       "checked": 124,
+       "closeOff": 25,
+       "ema9Over": 1,
+       "sideFlip": 16,
+       "ex": [
+        "NATIONALUM 09:30 CALL: close 317.2 vs 317.35",
+        "PETRONET 09:35 PUT: close 291.05 vs 290.95",
+        "CIPLA 09:45 CALL: close 1308 vs 1307.9",
+        "NESTLEIND 09:45 CALL: ema9 1329.29 vs 1336.18; EMA9/21 order differs on official",
+        "PIIND 10:20 CALL: close 2148 vs 2147.9",
+        "GODREJPROP 11:35 CALL: close 1555.9 vs 1555.7; EMA9/21 order differs on official"
+       ],
+       "roundedTie": 5
+      },
+      "option": {
+       "n": 1807,
+       "checked": 11,
+       "closeOff": 1,
+       "ex": [
+        "AXISBANK|PE|1250|2026-10-27 09:35: close 25.95 vs 25.65"
+       ]
+      }
+     },
+     "fileAt": "2026-10-12T17:19:30.366Z",
+     "rowsCount": 128
+    },
+    {
+     "kind": "ema-cross-final",
+     "file": "reports/phase2-verify-2026-10-12-ema-cross-final.json",
+     "verdict": null,
+     "day": "2026-10-12",
+     "tool": "phase2-verify-day --only ema-cross (T77)",
+     "dhanCalls": 0,
+     "ms": 22814,
+     "stored": {
+      "note": "alerts the PRE-T77 code emitted live on 10-12 (history, unchanged)",
+      "n": 124,
+      "checked": 124,
+      "closeOff": 25,
+      "ema9Over": 1,
+      "sideFlip": 16,
+      "ex": [
+       "NATIONALUM 09:30 CALL: close 317.2 vs 317.35",
+       "PETRONET 09:35 PUT: close 291.05 vs 290.95",
+       "CIPLA 09:45 CALL: close 1308 vs 1307.9",
+       "NESTLEIND 09:45 CALL: ema9 1329.29 vs 1336.18; EMA9/21 order differs on official",
+       "PIIND 10:20 CALL: close 2148 vs 2147.9",
+       "GODREJPROP 11:35 CALL: close 1555.9 vs 1555.7; EMA9/21 order differs on official"
+      ],
+      "roundedTie": 5,
+      "repaints": 41
+     },
+     "replay": {
+      "symbols": 213,
+      "stockAlerts": 437,
+      "checked": 437,
+      "closeOff": 0,
+      "ema9Over": 0,
+      "sideFlip": 0,
+      "repaints": 0,
+      "examples": [],
+      "rawStockAlerts": 345,
+      "rawCloseOff": 0,
+      "rawSideFlip": 0,
+      "contractAlerts": 0,
+      "final": {
+       "decided": 15336,
+       "noTrade": 0,
+       "gap": 0,
+       "waits": {},
+       "heldProvisional": 668,
+       "provisional": 15336,
+       "provisionalCloseOff": 2988,
+       "provisionalCrossDiffers": 31,
+       "lateTicks": 31,
+       "history": 0,
+       "examples": [
+        "HDFCBANK 09:20: sampled close 709.7 → FINAL 709.85",
+        "ICICIBANK 09:20: sampled close 1351.4 → FINAL 1351",
+        "KOTAKBANK 09:20: sampled close 440.35 → FINAL 440.5",
+        "AXISBANK 09:20: sampled close 1254.3 → FINAL 1254",
+        "BANKBARODA 09:20: sampled close 236 → FINAL 236.11",
+        "FEDERALBNK 09:20: sampled close 328.6 → FINAL 328.85",
+        "AUBANK 09:20: sampled close 984.6 → FINAL 985.4",
+        "INDUSINDBK 09:20: sampled close 857.05 → FINAL 858.25"
+       ],
+       "sourceError": null
+      }
+     },
+     "poison": {
+      "at": "12:00",
+      "alertsUpToT": 389,
+      "identical": true
+     },
+     "truncation": {
+      "at": "12:00",
+      "identical": true
+     },
+     "verdictC5": "PASS",
+     "fileAt": "2026-10-12T12:19:50.507Z"
+    },
+    {
+     "kind": "ema-cross-ws",
+     "file": "reports/phase2-verify-2026-10-12-ema-cross-ws.json",
+     "verdict": "PASS",
+     "day": "2026-10-12",
+     "tool": "phase2-verify-day --only ema-cross-ws (T83)",
+     "dhanCalls": 0,
+     "ms": 22718,
+     "method": "official 1-min minutes → 4 synthetic exchange-stamped trades each (o :05, extremes :20/:40, c :55, +300 ms receive) → CandleBuilder.wsTick → ema-cross decides at close + grace + 150 ms. Proves the path on a real day; NOT the live WebSocket accuracy (that is the 15:35 reconcile).",
+     "symbols": 213,
+     "rest": {
+      "stockAlerts": 437,
+      "rawAlerts": 345,
+      "latency": {
+       "n": 437,
+       "p50Sec": 26,
+       "p90Sec": 26,
+       "maxSec": 26
+      }
+     },
+     "ws": {
+      "stockAlerts": 437,
+      "rawAlerts": 345,
+      "latency": {
+       "rule": "alert time − 5-min candle close; target ≤ 5 s, limit ≤ 30 s (owner T83)",
+       "stockAlerts": {
+        "n": 437,
+        "p50Sec": 1.65,
+        "p90Sec": 1.65,
+        "maxSec": 1.65
+       },
+       "over30s": 0,
+       "bySource": {
+        "ws": {
+         "n": 437,
+         "p50Sec": 1.65,
+         "p90Sec": 1.65,
+         "maxSec": 1.65
+        },
+        "rest": {
+         "n": 0,
+         "p50Sec": null,
+         "p90Sec": null,
+         "maxSec": null
+        }
+       },
+       "decisions": {
+        "n": 15336,
+        "p50Sec": 1.65,
+        "p90Sec": 1.65,
+        "maxSec": 1.65
+       },
+       "file": "ema-cross-latency-2026-10-12.jsonl"
+      },
+      "bySrc": {
+       "ws": 15336,
+       "rest": 0
+      },
+      "decided": 15336,
+      "waits": {},
+      "repaints": 0,
+      "checked": 437,
+      "examples": []
+     },
+     "sameAlerts": {
+      "identical": true,
+      "onlyRest": [],
+      "onlyWs": [],
+      "n": 782
+     },
+     "poison": {
+      "at": "12:00",
+      "identical": true,
+      "alertsUpToT": 389
+     },
+     "truncation": {
+      "at": "12:00",
+      "identical": true
+     },
+     "fileAt": "2026-10-12T13:20:57.987Z"
+    }
+   ],
+   "why": null
+  }
+ },
+ "empty": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "info": "INFO_ONLY",
+   "day": "2026-10-11",
+   "days": [
+    "2026-10-13",
+    "2026-10-12"
+   ],
+   "reports": [],
+   "why": "no Phase 2 verify report for 2026-10-11"
+  }
+ },
+ "bad": {
+  "status": 400,
+  "body": {
+   "ok": false,
+   "error": "day must be YYYY-MM-DD"
+  }
+ }
+}

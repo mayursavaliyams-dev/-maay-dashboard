@@ -52,6 +52,11 @@
     .ta-red{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)} .ta-amber{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
     @media(max-width:1100px){.ta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:800px){.ta-grid{grid-template-columns:minmax(0,1fr)}}
+    /* T145 Phase 2 data check (public/js/phase2-panel.js) — wraps, never scrolls inside */
+    .p2-rep{margin-bottom:10px} .p2-head{margin-bottom:8px}
+    .p2-note,.p2-meta{font-size:.84rem;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
+    .p2-ul{margin:4px 0 0;padding-left:18px} .p2-ul li{margin:2px 0}
+    #hP2 select{font-size:.8rem;padding:4px 8px;margin-left:6px}
   </style>
 </head>
 <body>
@@ -72,6 +77,10 @@
   <h2 id="hTicks">0b · Tick archive — raw ticks recorded today <span class="mut" id="taUpd" aria-live="polite"></span></h2>
   <section id="tickArch" aria-labelledby="hTicks"><div class="mut">loading…</div></section>
   <div class="sub">GET /api/ticks/status (S1 T85 · T140)</div>
+
+  <h2 id="hP2">0c · Phase 2 data check — do our candles match Dhan's official ones? <select id="p2Day" aria-label="Phase 2 report day"></select> <span class="mut" id="p2Upd" aria-live="polite"></span></h2>
+  <section id="p2" aria-labelledby="hP2"><div class="mut">loading…</div></section>
+  <div class="sub">GET /api/phase2/verify?day= (S1 T128 · T145) — reports written by tools/phase2-verify-day.js; this page only reads them</div>
 
   <h2>1 · Issues and fixes (now)</h2>
   <div class="tw"><table class="sortable"><thead><tr><th>Level</th><th>Source</th><th>What was measured</th><th>Rule</th><th>Fix</th></tr></thead><tbody id="iss"></tbody></table></div>
@@ -203,6 +212,33 @@
       });
   }
   loadTicks(); setInterval(loadTicks, 30000);
+})();
+</script>
+<script src="/js/phase2-panel.js?v=20261013"></script>
+<script>
+/* T145: Phase 2 data check — one read-only GET on load, on day change and every 5 min (reports are written once a day) */
+(function () {
+  'use strict';
+  var P2 = window.Phase2Panel, el = document.getElementById('p2'), sel = document.getElementById('p2Day'), upd = document.getElementById('p2Upd');
+  var seq = 0;
+  function loadP2() {
+    if (!P2) { el.textContent = 'Phase 2 status unavailable'; return; }
+    var my = ++seq, d = sel.value;
+    fetch('/api/phase2/verify' + (d ? '?day=' + encodeURIComponent(d) : ''), { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) { return r.ok ? j : { ok: false, status: r.status, error: (j && j.error) || ('/api/phase2/verify HTTP ' + r.status) }; },
+        function () { return { ok: false, status: r.status, error: '/api/phase2/verify HTTP ' + r.status + ' (not JSON)' }; });
+    }).catch(function (e) { if (window.agCatch) window.agCatch('data-panel.phase2', e); return { ok: false, error: (e && e.message) || String(e) }; })
+      .then(function (j) {
+        if (my !== seq) return;   // a newer day was picked meanwhile
+        el.innerHTML = P2.html(j);
+        if (j && j.ok && Array.isArray(j.days) && j.days.length) sel.innerHTML = P2.dayOptions(j, j.day);
+        sel.hidden = !(j && j.ok && j.days && j.days.length);
+        var t = new Date(Date.now() + 5.5 * 3600e3);
+        upd.textContent = '· read ' + ('0' + t.getUTCHours()).slice(-2) + ':' + ('0' + t.getUTCMinutes()).slice(-2) + ' IST';
+      });
+  }
+  sel.onchange = loadP2;
+  loadP2(); setInterval(loadP2, 300000);
 })();
 </script>
 </body>
