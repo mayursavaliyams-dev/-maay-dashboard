@@ -80,6 +80,19 @@ function optionTrade(D, K, m0) {
   }
 }
 
+/** STRATEGY-S3-SQUEEZE §C H2 class metric: does strike K reach 2× its entry-minute open between m0 and mEnd (incl.)?
+ *  → true / false, or null (unmeasured: no premium at entry, or K left ATM±3 before it doubled). */
+function doubled(D, K, m0, mEnd) {
+  const b0 = D.get(m0) && D.get(m0).get(K);
+  if (!b0 || !(b0.o > 0)) return null;
+  for (let m = m0; m <= mEnd; m++) {
+    const row = D.get(m); if (!row) continue;
+    const b = row.get(K); if (!b) { if (row.size) return null; continue; }
+    if (b.h >= 2 * b0.o) return true;
+  }
+  return false;
+}
+
 function main() {
   if (!TRADES) { console.log('usage: --trades data-s3/out/<tag>/trades.csv'); return; }
   fs.mkdirSync(OUT, { recursive: true });
@@ -125,4 +138,4 @@ function main() {
   console.log('measured', rows.length, 'of', all.length, 'unmeasured', JSON.stringify(gaps.unmeasured), 'wrote', OUT);
 }
 if (require.main === module) main();
-module.exports = { optionTrade, loadYear };
+module.exports = { optionTrade, loadYear, doubled };

@@ -112,6 +112,11 @@ function main() {
     if (!res) continue;
     L.push(`## ${name === A ? '' : ''}${name.startsWith('A') ? '2' : '5'}. ${name}`, '', `_${res.label}_`, '', mainT(res, 'R'), '', '**Hit rate અને lead time (±0.5 %, 15:15 પહેલાં)**', '', hitT(res), '');
     if (ores && ores.main.length) L.push('**Options (ATM, ખરા premium, 2020+)**', '', `_${ores.label}_`, '', mainT(ores, '₹'), '', `ન માપ્યા: ${Object.entries((ores.gaps && ores.gaps.unmeasured) || {}).map(([k, v]) => `${k} ${int(v)}`).join(' · ') || '0'}`, '');
+    if (res.classMetric) {
+      L.push('**H2 class metric — ATM option 09:21–10:20 માં 2× થયો? (options 2020+, ખરા premium)**', '', '| Variant | Group | n measured | 2× થયા | % | random median / p95 | pct | ન માપ્યા |', '|---|---|---|---|---|---|---|---|');
+      for (const c of res.classMetric) L.push(`| ${c.variant} | ${G[c.group]} | ${int(c.n)} | ${int(c.doubled)} | ${c.n < 30 ? `${f1(c.pct2x)} (n < 30)` : f1(c.pct2x)} | ${f1(c.randomMedianPct)} / ${f1(c.randomP95Pct)} | ${f1(c.pct)} | ${int(c.unmeasured)} |`);
+      L.push('');
+    }
     if (res.sensitivity) L.push(`Sensitivity (નિર્ણય માટે નહીં): ${Object.entries(res.sensitivity).map(([k, v]) => `${k}: n ${int(v.n)}, hit ${f1((100 * v.h) / v.n)} %`).join(' · ')}`, '');
     L.push(`### ${name.startsWith('A') ? '3' : '6'}. Walk-forward + વર્ષ પ્રમાણે`, '', wfT(res), yearT(res), '');
     L.push(`### ${name.startsWith('A') ? '4' : '7'}. Regime પ્રમાણે (5 indices)`, '', regT(res));

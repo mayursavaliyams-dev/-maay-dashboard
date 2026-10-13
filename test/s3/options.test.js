@@ -28,4 +28,11 @@ const M = 600;   // 10:00
   ok(r.why === 'squareoff' && r.pnlRs > 0, 'square-off at the 15:15 open');
 }
 ok(O.optionTrade(day([[M, 100, 0, 0, 0, 0]]), 100, M).unmeasured, 'no premium at entry → unmeasured');
+{
+  const D = day([[M, 100, 50, 52, 49, 51], [M + 5, 100, 60, 99, 58, 90], [M + 9, 100, 95, 100, 94, 99]]);
+  ok(O.doubled(D, 100, M, M + 9) === true, 'class metric: high 100 = 2× the entry open 50 → doubled');
+  ok(O.doubled(D, 100, M, M + 8) === false, 'class metric: window end respected (99 < 100 → not doubled)');
+  ok(O.doubled(day([[M, 100, 50, 52, 49, 51], [M + 2, 200, 70, 70, 70, 70]]), 100, M, M + 9) === null, 'class metric: strike left ATM±3 before doubling → unmeasured (null)');
+  ok(O.doubled(day([[M, 100, 0, 0, 0, 0]]), 100, M, M + 9) === null, 'class metric: no premium at entry → unmeasured (null)');
+}
 console.log(`options.test: ${n} passed`);

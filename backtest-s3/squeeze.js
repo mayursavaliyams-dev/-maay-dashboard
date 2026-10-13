@@ -107,8 +107,9 @@ function main() {
   const rnd = C.mulberry32(SEED);
   const rows = [], orows = [], hits = [], gaps = { instruments: [], unmeasuredOpt: {}, sens: [] };
   const csv = fs.createWriteStream(path.join(OUT, 'events.csv'));
-  csv.write('variant,sym,date,year,decision,dir,alerts,flips,tradeable,entry,hit,leadMin,rNet,why,dirRight,hit025,hit100,optRs,optWhy,optUnmeasured,trend,strength,vol,era,expiryDay,budgetDay\n');
+  csv.write('variant,sym,date,year,decision,dir,alerts,flips,tradeable,entry,hit,leadMin,rNet,why,dirRight,hit025,hit100,optRs,optWhy,optUnmeasured,trend,strength,vol,era,expiryDay,budgetDay,cls2x\n');
   const randomHit = new Map();   // variant|group → { real: [n, hits], sims: Float64Array(SIMS) hits }
+  const randomCls = new Map();   // B only: variant|group → { n, h, unmeasured, sims, simN }
 
   for (const sym of D.INDICES.filter((s) => !ONLY || ONLY.has(s))) {
     const t0 = Date.now();
@@ -131,6 +132,14 @@ function main() {
       if (P.files) { const Dd = P.days.get(d); const K = Dd && P.atm.get(d).get(m); v = !Dd ? { unmeasured: 'no premiums that day' } : !K ? { unmeasured: 'no ATM strike at the entry minute' } : O.optionTrade(Dd, K, m); }
       optMemo.set(k, v); return v;
     };
+    /* §C H2 class metric (B, options 2020+): ATM of the side at 2× between the entry and classStartToMin; null = unmeasured */
+    const clsMemo = new Map();
+    const cls2x = (d, m, dir) => {
+      const k = `${d}|${m}|${dir}`; if (clsMemo.has(k)) return clsMemo.get(k);
+      const P = optOf(Number(d.slice(0, 4)), dir); const Dd = P.files && P.days.get(d); const K = Dd && P.atm.get(d).get(m);
+      const v = K ? O.doubled(Dd, K, m, HY.PREREG.H2.classStartToMin) : null;
+      clsMemo.set(k, v); return v;
+    };
     for (const V of [...VARIANTS, ...SENS]) {
       let events;
       if (STUDY === 'A') { const { alerts } = squeezeAlerts(sym, rows1, V.tf, FR.R); events = SQ.toEvents(alerts); }
@@ -145,8 +154,9 @@ function main() {
         const cx = ctxOf(d); const er = era(d);
         const tags = { trend: TREND(d), strength: RG.adxBand(cx && cx.adx), vol: VIX(d), era: er.era, expiryDay: !!er.expiryDay, resultDay: false, budgetDay: RG.BUDGET.has(d) };
         const op = WITH_OPT && tradeable && !sens && y >= 2020 ? optRs(d, m0, dir) : null;
+        const c2 = STUDY === 'B' && WITH_OPT && !sens && y >= 2020 ? cls2x(d, m0, dir) : null;
         csv.write([V.id, sym, d, y, `${String(Math.floor(m0 / 60)).padStart(2, '0')}:${String(m0 % 60).padStart(2, '0')}`, e.dir, e.alerts || 1, e.flips || 0, tradeable, o ? o.entry : '', o ? o.hit : '', o && o.leadMin !== null ? o.leadMin : '', o ? o.rNet.toFixed(4) : '', o ? o.why : 'no entry bar', o ? o.dirRight : '', s025 ? s025.hit : '', s100 ? s100.hit : '',
-          op && op.pnlRs !== undefined ? op.pnlRs.toFixed(0) : '', op && op.why ? op.why : '', op && op.unmeasured ? op.unmeasured : '', tags.trend, tags.strength, tags.vol, tags.era, tags.expiryDay, tags.budgetDay].join(',') + '\n');
+          op && op.pnlRs !== undefined ? op.pnlRs.toFixed(0) : '', op && op.why ? op.why : '', op && op.unmeasured ? op.unmeasured : '', tags.trend, tags.strength, tags.vol, tags.era, tags.expiryDay, tags.budgetDay, c2 === null ? '' : c2].join(',') + '\n');
         if (sens) { gaps.sens.push({ v: V.id, sym, d, hit: o && o.hit }); continue; }
         if (!tradeable || !o) continue;
         nEv++;
@@ -162,10 +172,16 @@ function main() {
           const opOk = op && op.pnlRs !== undefined;
           if (opOk) orows.push({ ...row, r: op.pnlRs });
           const Ao = opOk ? keys.map(TBo.acc) : null;
+          let RC = null;
+          if (STUDY === 'B' && WITH_OPT && y >= 2020) {
+            const ck = `${V.id}|${g}`; if (!randomCls.has(ck)) randomCls.set(ck, { n: 0, h: 0, unmeasured: 0, sims: new Float64Array(SIMS), simN: new Float64Array(SIMS) });
+            RC = randomCls.get(ck); if (c2 === null) { RC.unmeasured++; RC = null; } else { RC.n++; if (c2) RC.h++; }
+          }
           for (let s = 0; s < SIMS; s++) {
             let ro = null, rd = null;
             for (let k = 0; k < 20 && !ro; k++) { rd = pool[Math.floor(rnd() * pool.length)]; ro = rOut(rd, m0, dir); }
             if (!ro) continue;
+            if (RC) { const rc = cls2x(rd, m0, dir); if (rc !== null) { RC.simN[s]++; if (rc) RC.sims[s]++; } }
             for (const A of As) { if (ro.rNet > 0) A.pos[s] += ro.rNet; else A.neg[s] -= ro.rNet; }
             RH.simN[s]++; if (ro.hit) RH.sims[s]++;
             if (Ao) { const rv = optRs(rd, m0, dir); if (rv && rv.pnlRs !== undefined) for (const A of Ao) { if (rv.pnlRs > 0) A.pos[s] += rv.pnlRs; else A.neg[s] -= rv.pnlRs; } }
@@ -190,6 +206,13 @@ function main() {
   });
   const res = TB.tables(rows, gaps); res.study = STUDY; res.rule = { source: STUDY === 'A' ? 'alerts-engine.js evSqueeze (called) via bt-squeeze-60d.js frozenRule/routeCandles/toEvents' : 'hypotheses.js PREREG.H2 (price part)', params: STUDY === 'A' ? FR.R : HY.PREREG.H2, hash: STUDY === 'A' ? FR.hash : null };
   res.hitRate = hitTable;
+  if (randomCls.size) res.classMetric = [...randomCls].map(([k, RC]) => {
+    const [v, g] = k.split('|'); const rates = []; for (let s = 0; s < SIMS; s++) if (RC.simN[s]) rates.push(RC.sims[s] / RC.simN[s]); rates.sort((a, b) => a - b);
+    const real = RC.n ? RC.h / RC.n : null;
+    return { variant: v, group: g, n: RC.n, doubled: RC.h, unmeasured: RC.unmeasured, pct2x: real === null ? null : 100 * real,
+      randomMedianPct: rates.length ? 100 * rates[rates.length >> 1] : null, randomP95Pct: rates.length ? 100 * rates[Math.floor(rates.length * 0.95)] : null,
+      pct: real === null || !rates.length ? null : (100 * rates.filter((x) => x < real).length) / rates.length, window: '09:21–10:20 (PREREG.H2 classStartToMin)' };
+  });
   if (gaps.sens.length) { const by = {}; for (const x of gaps.sens) { const k = x.v; by[k] = by[k] || { n: 0, h: 0 }; by[k].n++; if (x.hit) by[k].h++; } res.sensitivity = by; delete gaps.sens; }
   fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(res, null, 1));
   TB.equityCsv(rows);
