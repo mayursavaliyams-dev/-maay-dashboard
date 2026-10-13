@@ -420,7 +420,9 @@ console.log('\nrollback');
        at HEAD by S1 during T130, 2026-10-13) */
     [path.join('test', 'ui-bars-chip.test.js')]: 1,
     /* S1 T170 (2026-10-13, docs/250): the WS-hole characterization test drives the scanner's real CandleBuilder + config — read only, never registers */
-    [path.join('test', 'ws-hole-t170.test.js')]: 2 };
+    [path.join('test', 'ws-hole-t170.test.js')]: 2,
+    /* S1 T175 (2026-10-13): the IV-reason characterization test stubs the /api/ema-scanner board + symbol routes for iv-oi-ema — read only, never registers */
+    [path.join('test', 'iv-pct-why-t175.test.js')]: 2 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
