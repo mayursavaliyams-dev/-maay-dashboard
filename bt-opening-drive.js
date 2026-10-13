@@ -177,6 +177,9 @@ function loadStk(day) {
   stkCache.set(day, by);
   return by;
 }
+/* Dhan 1-min is back-adjusted for LATER splits/bonuses, bhav is raw (S3 2273c36a): a raw strike grid on an adjusted price
+   picks a wrong strike. r = 09:15 open (Dhan) / previous-evening bhav spot; outside [CA_LO, CA_HI] or not a number = mismatch. */
+function basisOf(open, eveSpot) { const r = open / eveSpot; return { r, mismatch: !(r >= CA_LO && r <= CA_HI) }; }
 /* near expiry (first >= D), strike grid, lot and evening ATM IV from the session before D */
 function optionContext(rows, prevDay, D) {
   if (!rows || !rows.length) return { st: 'noOptionRows' };
@@ -254,6 +257,8 @@ function main() {
     const pd = prevBhav(g.day);
     const ctx = pd ? optionContext((loadStk(pd) || new Map()).get(g.sym), pd, g.day) : { st: 'noPrevBhav' };
     if (ctx.st !== 'ok') { g.opt = { st: ctx.st }; cnt.b3Drop[ctx.st] = (cnt.b3Drop[ctx.st] || 0) + 1; continue; }
+    const basis = basisOf(g.o, ctx.eveSpot);
+    if (basis.mismatch) { g.opt = { st: 'priceBasisMismatch', basis: r4(basis.r) }; cnt.b3Drop.priceBasisMismatch = (cnt.b3Drop.priceBasisMismatch || 0) + 1; (cnt.basisMismatch = cnt.basisMismatch || []).push({ sym: g.sym, day: g.day, basis: r4(basis.r) }); continue; }
     const type = dir > 0 ? 'CE' : 'PE';
     let K = ctx.strikes[0]; for (const k of ctx.strikes) if (Math.abs(k - g.entry) < Math.abs(K - g.entry)) K = k;
     const T1 = T_AT(ctx.exp, g.day, hmOf(g.entryM)), T2 = T_AT(ctx.exp, g.day, hmOf(g.exitM)), T3 = T_AT(ctx.exp, g.day, hmOf(st.m));
@@ -368,6 +373,7 @@ function main() {
     'STOP FILL: a bar that OPENS through the stop exits at its open; otherwise a touch exits exactly at the stop (no slippage beyond the cost assumption); B3s values the option at the stop price at the end of that minute.',
     'TIME OF THE MOVE = the first minute in 09:15-09:44 whose close is beyond the threshold in the signal direction (early / mid / late buckets).',
     'nTrials counts every evaluation: 3 thresholds x (B1, B2 x 3 fut costs + B3, B3s x 4 opt costs incl. the 1% descriptive) + 4 variants x 5 descriptive cuts at base cost + 2 expiry-adjacent lines.',
+    `PRICE BASIS (added 2026-10-13, S1 T197): Dhan stock 1-min is back-adjusted for LATER splits/bonuses while bhav-stocks (strike grid, evening spot, IV) is raw (S3 2273c36a). B3/B3s trades whose 09:15 open / previous-evening bhav spot is outside [${CA_LO}, ${CA_HI}] are dropped as priceBasisMismatch (listed in counts.basisMismatch); never rebased. B1/B2 are one-session returns and unaffected.`,
   ];
 
   const result = { generatedAt: new Date().toISOString(), script: 'bt-opening-drive.js', preregistration: 'docs/195 route B',
@@ -396,4 +402,5 @@ function main() {
   console.log(`\nwrote ${OUT}  (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { basisOf, CA_LO, CA_HI };
