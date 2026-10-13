@@ -47,6 +47,15 @@ try {
   ok(/^no chain file data|^no chain file /.test(by.BANKNIFTY.reason), 'BANKNIFTY: dir without the day file → "no chain file …" (unchanged)');
   ok(by.NIFTY.reason === null && by.NIFTY.atmCeIv === 14 && by.NIFTY.atmStraddle === 190 && by.NIFTY.snapIst === '15:11', 'NIFTY: 15:11 snapshot read as before');
   ok(by.SENSEX.atmCeIv === null && /^no chain captured for SENSEX \(warehouse-capture CAPTURE_INSTRUMENTS does not include it\)$/.test(by.SENSEX.reason), 'SENSEX (served by the route) without a dir: old CAPTURE_INSTRUMENTS reason kept — there it is the right fix');
+
+  console.log('\n3 step 2: the 15:45 weekday bat upgrades the two rows the same evening');
+  const bat = fs.readFileSync(path.join(__dirname, '..', 'tools', 'opening-drive-forward.bat'), 'utf8');
+  const line = bat.split(/\r?\n/).find((l) => /^node tools\\iv-backfill-dhan\.js /.test(l)) || '';
+  ok(/--only FINNIFTY,MIDCPNIFTY(\s|$)/.test(line) && /--days 1(\s|$)/.test(line) && /--max-calls 4(\s|$)/.test(line), 'bat line: only FINNIFTY,MIDCPNIFTY, 1 day, at most 4 Dhan calls');
+  ok(/>> "bt-data\\logs\\iv-backfill-evening\.log" 2>&1$/.test(line), 'bat line: output to its own log, errors included');
+  ok(bat.indexOf(line) > bat.indexOf('opening-drive-forward.js --fetch'), 'bat line runs after the forward test (that job keeps its order)');
+  const tool = fs.readFileSync(path.join(__dirname, '..', 'tools', 'iv-backfill-dhan.js'), 'utf8');
+  ok(/if \(marketWindow\(\)\) \{[^}]*NOT calling/.test(tool) && tool.indexOf('if (marketWindow())') < tool.indexOf('new DhanHistory();\n  h.noUpstoxFallback'), 'tool refuses 08:55-15:35 before any Dhan client exists');
 } finally {
   fs.rmSync(TMP, { recursive: true, force: true });
 }
