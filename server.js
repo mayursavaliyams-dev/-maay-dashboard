@@ -14031,6 +14031,7 @@ app.get('/api/option-strike-history', async (req, res) => {
       spot: +spot.toFixed(2),
       atm,
       interval,
+      expiry: chain.expiry || null,   // T177: the Dhan chain's expiry → full contract names on ce/pe
       isATM: strike === atm,
       dte: +dte.toFixed(1),
       ce: buildLeg(row.ce, 'CE'),

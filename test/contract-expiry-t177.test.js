@@ -31,7 +31,7 @@ const routeBody = (route) => {
 };
 
 console.log('T177 §1 — each route sends the expiry of the chain its rows came from');
-for (const r of ['/api/option-chain-full', '/api/oi-change', '/api/oi-signals', '/api/watchlist']) {
+for (const r of ['/api/option-chain-full', '/api/oi-change', '/api/oi-signals', '/api/watchlist', '/api/option-strike-history']) {
   const b = routeBody(r);
   ok(/meta\.chainGetter\(spot\)/.test(b), `${r}: rows come from one meta.chainGetter chain`);
   ok(/res\.json\(\{[^;]*expiry: chain\.expiry \|\| null/.test(b), `${r}: res.json carries expiry: chain.expiry || null`);

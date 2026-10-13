@@ -64,3 +64,5 @@ pattern-signals, option-strike-history — each from the expiry its own data was
   sensex suites green. Left for T177: opt-at-low (+ outcomes) and agents trades — their records were built from a chain
   whose expiry was never stored, so an expiry can only be added for NEW records (engine change, next loop), never
   back-filled by guessing; option-strike-history answered `error` without ?symbol= (to read next loop).
+- Step 4 (18:2x): /api/option-strike-history (360 rows) sends `expiry: chain.expiry || null` the same way (it needs
+  ?strike=, which is why the 18:1x probe without it answered an error). T177 test 30/30.
