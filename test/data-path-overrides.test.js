@@ -66,7 +66,8 @@ const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
    for NEWS_PANEL_DIR, BTST_DIR and BLAST_WATCH_DIR — and margin-calculator's
    reconciliation ledger got MARGIN_RECONCILIATION_FILE, which test/run.js redirects.
    Unset, every path is byte-for-byte what it was. */
-const CEILING = 45;
+/* 45 -> 44 on 2026-10-14 (S1 owner session): reaction-ladder + running-strikes.mount moved onto dataDir (RESULTS_WATCH_DIR, RUNNING_STRIKES_DIR) */
+const CEILING = 44;
 
 /* data-paths.js is the mechanism, not a consumer of it. */
 const EXEMPT = new Set(['data-paths.js']);

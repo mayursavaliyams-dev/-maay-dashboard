@@ -252,3 +252,25 @@ reports/ui/
 # AUTO-START KIT runtime (docs/246): run locks and unattended session logs
 locks/
 logs/sessions/
+
+# 2026-10-14 (owner order, S1): runtime data that grows all day and was never tracked. A tool that snapshots the work tree
+# with `git add -A` hashed these (~1.5 GB, re-written as they grow) again and again; the interrupted writes left 6,026
+# tmp_obj files = 133 GB in .git (13-Oct 16:00 - 14-Oct 00:28). Ignoring them changes no commit (none was tracked).
+data/ticks/
+data/orb-scanner/
+data/stock-options/
+data/gb2-score-log/
+data/gb2-stocks-score-log/
+data/blast-watch/
+data/writing-flow/
+data/upstox/
+data/ema-x/
+data/alerts-engine/
+data/news-panel/
+data/news-report/
+data/data-panel/
+data/api-calls/
+data/running-strikes/
+bt-data/official-opt-1min/
+bt-data/logs/
+tmp/

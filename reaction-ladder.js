@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readJsonSync } = require('./safe-write');
+const { dataDir } = require('./data-paths');
 const SKIP_STATES = new Set(['POSTPONED', 'CANCELLED', 'MOVED', 'WITHDRAWN']);
 
 const MIN = 60e3, IST = 5.5 * 3600e3;
@@ -35,7 +36,7 @@ const minOf = (ms) => Math.floor(((ms + IST) % 864e5) / MIN);
 class ReactionLadder {
   constructor({ file, wsBarsFn, feedFn, contractsOf, expiriesOf, watchDir, now, timer = false, log = console } = {}) {
     this.file = file || path.join(__dirname, 'config', 'reaction-ladder.json');
-    this.watchDir = watchDir || path.join(__dirname, 'data', 'results-watch');
+    this.watchDir = watchDir || dataDir('results-watch', 'RESULTS_WATCH_DIR');
     this.expiriesOf = expiriesOf || ((u) => require('./contract-name').expiriesOf(u));
     this.wsBarsFn = wsBarsFn || (() => { try { return require('./ema-scanner/ws-bars').peek(); } catch (e) { this._err('ws-bars', e); return null; } });
     this.feedFn = feedFn || (() => { try { return require('./dhan-tick-feed').peek(); } catch (e) { this._err('feed', e); return null; } });

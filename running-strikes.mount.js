@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const RS = require('./running-strikes');
+const { dataDir } = require('./data-paths');
 
 const MIN = 60e3;
 const IST = 5.5 * 3600e3;
@@ -48,7 +49,7 @@ class RunningLive {
     this.feedFn = feedFn || (() => { try { return require('./dhan-tick-feed').peek(); } catch (e) { this._err('feed', e); return null; } });
     this.nameOf = nameOf || ((o) => require('./contract-name').nameOf(o));
     this.now = now || (() => Date.now());
-    this.dir = dir || path.join(__dirname, 'data', 'running-strikes');
+    this.dir = dir || dataDir('running-strikes', 'RUNNING_STRIKES_DIR');
     this.log = log;
     this.day = null;
     this.snaps = new Map();          // key → { oi: [{t, oi}], vwap, bid, ask, at }
