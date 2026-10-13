@@ -19,8 +19,8 @@
     .src{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin:12px 0}
     .sc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:.74rem;color:var(--muted);line-height:1.45}
     .sc b{color:var(--text);font-size:.8rem} .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
-    .OK{background:var(--green)} .WAITING{background:#64748b} .LATE{background:var(--amber)} .FAIL{background:var(--red)} .STALE{background:#f97316}
-    .sc.FAILc{border-color:#4b1f2d} .sc.LATEc{border-color:var(--warn-surface)} .sc.STALEc{border-color:var(--warn-surface)}
+    .OK{background:var(--green)} .WAITING{background:#64748b} .LATE{background:var(--amber)} .FAIL{background:var(--red)} .STALE{background:#f97316} .DEGRADED{background:var(--amber)} .DEAD_UPSTREAM{background:var(--red)}
+    .sc.FAILc{border-color:#4b1f2d} .sc.LATEc{border-color:var(--warn-surface)} .sc.STALEc{border-color:var(--warn-surface)} .sc.DEGRADEDc{border-color:var(--warn-surface)} .sc.DEAD_UPSTREAMc{border-color:#4b1f2d}
     .err{color:var(--red)}
     .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-top:6px}
     .tab{padding:9px 14px;font-size:.84rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;user-select:none}
@@ -105,7 +105,7 @@
     const now = j.now;
     $('kpi').innerHTML = `<b>${j.counts.lastHour}</b> new in the last hour · <b>${j.counts.last24h}</b> in 24 h · <b>${j.counts.fo24h}</b> name an F&amp;O stock${j.details ? ` · full text read: <b>${j.details.today}</b> today, ${j.details.waiting} waiting` : ''}${j.counts.duplicates24h ? ` · ${j.counts.duplicates24h} repeat copies hidden` : ''}`;
     $('src').innerHTML = FeedState.visible(j.sources).map((s) => {   /* T120: removed source → no card */ const f = FeedState.classify(s, now), st = f.blocked ? 'FAIL' : esc(s.state);   // T52: never-succeeded / blocked source → red BLOCKED chip, never OK
-      return `<div class="sc ${st}c"><span class="dot ${st}"></span><b>${esc(srcLabel(s.key, s.name))}</b> ${FeedState.chipHtml(s, now, { short: true })} <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>${f.blocked ? `<span class="err">${esc(f.note)}</span>` : `read ${ago(s.lastOkAt || s.lastReadAt, now)}`} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`; }).join('');
+      return `<div class="sc ${st}c"><span class="dot ${st}"></span><b>${esc(srcLabel(s.key, s.name))}</b> ${FeedState.chipHtml(s, now, { short: true })} <span class="mut">every ${s.everySec >= 60 ? Math.round(s.everySec / 60) + ' min' : s.everySec + ' s'}</span><br>${f.blocked ? `<span class="err">${esc(f.note)}</span>` : `read ${ago(s.lastOkAt || s.lastReadAt, now)}`} · new ${ago(s.lastNewAt, now)} · today <b>${s.newToday}</b>${s.state === 'STALE' || s.state === 'DEAD_UPSTREAM' ? `<br><span class="err">feed's newest item ${ago(s.newestAt, now)}${s.state === 'DEAD_UPSTREAM' ? ' · the publisher stopped updating this file' : ''}</span>` : ''}${s.state === 'DEGRADED' && s.failed != null && s.reads != null ? `<br><span class="err">${esc(s.failed)} of ${esc(s.reads)} reads failed · showing the last good read</span>` : ''}${s.error ? `<br><span class="err">${esc(s.error)}</span>` : ''}</div>`; }).join('');
     const fresh = new Set();
     if (known) for (const x of j.items) if (!known.has(x.id)) fresh.add(x.id);
     known = new Set([...(known || []), ...j.items.map((x) => x.id)]);

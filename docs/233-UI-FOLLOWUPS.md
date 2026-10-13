@@ -3008,3 +3008,28 @@ Script + shots `reports/ui/2026-10-13/t147/`.
 
 **Rollback.** `git checkout <parent> -- public/alerts.html test/ui-alert-scorecard.test.js`; delete the fixture.
 Static file, no restart. Backup `backups/t147-scorecard_2026-10-13/`.
+
+## T169 — feed chips keep DEGRADED / DEAD_UPSTREAM as sent (2026-10-13 10:4x, market hours, S2)
+
+**Problem.** S1 will add two new source states after 15:30 today: T166 `DEAD_UPSTREAM` (NSE Financial_Results RSS
+frozen at the publisher, newest item 2026-08-24) and T167 `DEGRADED` (nse-deals: 22 of 45 reads time out, data
+still arrives). `public/js/feed-state.js` (T52 rule) turns ANY non-OK/EMPTY state with a failure count > 0 into a
+red **BLOCKED "last OK x ago"**. Live nse-deals carries `failed: 22`, so the day S1 ships DEGRADED, every page
+using FeedState (news-panel, home, master-task, system-map, news-diagram) would have shown BLOCKED: a source that
+works half the time painted as dead. On news-panel the card dot also had no colour for either new state (dot was invisible).
+
+**Change.** feed-state.js: `JUDGED = { DEGRADED: warn, DEAD_UPSTREAM: bad }`, the backend's own verdict on a
+source with failures, kept as sent (amber / red), never re-painted BLOCKED by the count. "Never succeeded"
+(lastOkAt null + failures) still wins → BLOCKED. Every other state keeps the T52 rule.
+news-panel.html: amber DEGRADED and red DEAD_UPSTREAM dots + card borders; DEAD_UPSTREAM card shows the feed's
+newest-item age + "the publisher stopped updating this file"; DEGRADED card shows "<failed> of <reads> reads
+failed · showing the last good read" (both numbers as sent, line hidden if either is missing).
+
+**Evidence (Verified).** test/ui-feed-state 41 → 49 (shapes = live /api/news-panel 10:34). All 48 files
+(ui-* + perf-budget) pass. Headless Edge 1366/390, GET only: live page unchanged (deals OK, results STALE);
+the live body with deals → DEGRADED and results → DEAD_UPSTREAM (changed only in the page's copy, server
+untouched) gives an amber dot + "22 of 45 reads failed", and a red dot + "newest item 50 days ago · the publisher
+stopped updating this file"; sideways 0, console errors 0, non-GET 0. Script + shots `reports/ui/2026-10-13/t169/`.
+
+**Rollback.** `git checkout <parent> -- public/js/feed-state.js public/news-panel.html test/ui-feed-state.test.js`.
+Static files, no restart. Backup `backups/t169-feedstate_2026-10-13/`.

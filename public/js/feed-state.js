@@ -9,6 +9,9 @@
    blockedRuns is read from s.blockedRuns (buzz lane) or, when absent, s.failed (news-panel sources).
    A source whose backend state is OK or EMPTY keeps it even with a historic failure count: the count is
    cumulative, the state is current. Every string that reaches HTML goes through esc().
+   T169: DEGRADED (part of the reads fail, data still arrives) and DEAD_UPSTREAM (the source answers but its file
+   is frozen at the publisher) are the backend's own verdict on a source WITH failures/age — kept as sent, never
+   re-painted BLOCKED by the failure count. DEGRADED → amber, DEAD_UPSTREAM → red. Never-succeeded still wins.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -16,6 +19,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var HEALTHY = { OK: 1, EMPTY: 1 };
+  var JUDGED = { DEGRADED: 'warn', DEAD_UPSTREAM: 'bad' };   // T169: backend already weighed the failures
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -43,10 +47,10 @@
     if (runs > 0 && lastOk === null) {
       return { state: 'BLOCKED', raw: raw, blocked: true, never: true, runs: runs, note: 'never succeeded', error: err, cls: 'fs-blocked', tone: 'bad' };
     }
-    if (runs > 0 && !HEALTHY[raw]) {
+    if (runs > 0 && !HEALTHY[raw] && !JUDGED[raw]) {
       return { state: 'BLOCKED', raw: raw, blocked: true, never: false, runs: runs, note: 'last OK ' + age(t - lastOk) + ' ago', error: err, cls: 'fs-blocked', tone: 'bad' };
     }
-    var tone = HEALTHY[raw] ? 'good' : raw === 'N/A' ? 'na' : (raw === 'FAIL' || raw === 'ERROR' || raw === 'BACKOFF') ? 'bad' : 'warn';
+    var tone = HEALTHY[raw] ? 'good' : JUDGED[raw] ? JUDGED[raw] : raw === 'N/A' ? 'na' : (raw === 'FAIL'|| raw === 'ERROR' || raw === 'BACKOFF') ? 'bad' : 'warn';
     return { state: raw, raw: raw, blocked: false, never: false, runs: runs, note: null, error: err, cls: 'fs-' + raw.toLowerCase().replace(/[^a-z0-9]+/g, '-'), tone: tone };
   }
 

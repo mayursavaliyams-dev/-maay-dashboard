@@ -112,4 +112,23 @@ ok(FS.classify(fxR, FX.base).never && FS.classify(fxG, FX.base).state === 'OK', 
   }
 }
 
+/* T169: DEGRADED / DEAD_UPSTREAM are the backend's verdict on a source WITH failures — kept as sent (S1 T166/T167).
+   Shapes = live /api/news-panel sources 2026-10-13 10:34 (nse-deals failed 22 of 45, nse-results newest 2026-08-24). */
+{
+  const T = 1791867840000;
+  const deals = { key: 'nse-deals', state: 'DEGRADED', lastReadAt: T - 300000, lastOkAt: T - 300000, newestAt: 1791743400000, reads: 45, failed: 22, error: null };
+  const dg = FS.classify(deals, T);
+  ok(dg.state === 'DEGRADED' && !dg.blocked && dg.tone === 'warn', 'DEGRADED with 22 failed reads stays DEGRADED (amber), not re-painted BLOCKED');
+  ok(/fs-warn">DEGRADED</.test(FS.chipHtml(deals, T)) && !/BLOCKED/.test(FS.chipHtml(deals, T)), 'DEGRADED chip: amber word, no BLOCKED');
+  const res = { key: 'nse-results', state: 'DEAD_UPSTREAM', lastReadAt: T, lastOkAt: T, newestAt: 1787573356000, reads: 223, failed: 3, error: null };
+  const du = FS.classify(res, T);
+  ok(du.state === 'DEAD_UPSTREAM' && !du.blocked && du.tone === 'bad', 'DEAD_UPSTREAM (even with failures) stays as sent, red');
+  ok(FS.classify({ state: 'DEGRADED', lastOkAt: null, failed: 5 }, T).state === 'BLOCKED', 'DEGRADED but never succeeded → still BLOCKED "never succeeded"');
+  ok(FS.classify({ state: 'STALE', lastOkAt: T - 7200000, failed: 4 }, T).state === 'BLOCKED', 'other non-healthy states with failures keep the T52 BLOCKED rule');
+  const np = fs.readFileSync(path.join(PUB, 'news-panel.html'), 'utf8');
+  ok(/\.DEGRADED\{background:var\(--amber\)\}/.test(np) && /\.DEAD_UPSTREAM\{background:var\(--red\)\}/.test(np), 'news-panel: DEGRADED amber dot, DEAD_UPSTREAM red dot (no invisible dot)');
+  ok(/s\.state === 'DEAD_UPSTREAM' \? ' · the publisher stopped updating this file'/.test(np), "news-panel: DEAD_UPSTREAM card shows the feed's newest-item age + publisher stopped");
+  ok(/s\.state === 'DEGRADED' && s\.failed != null && s\.reads != null[\s\S]{0,80}esc\(s\.failed\)} of \$\{esc\(s\.reads\)} reads failed/.test(np), 'news-panel: DEGRADED card shows failed of reads as sent (only when both are sent)');
+}
+
 console.log(`\nui-feed-state: ${pass} passed`);
