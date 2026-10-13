@@ -3033,3 +3033,31 @@ stopped updating this file"; sideways 0, console errors 0, non-GET 0. Script + s
 
 **Rollback.** `git checkout <parent> -- public/js/feed-state.js public/news-panel.html test/ui-feed-state.test.js`.
 Static files, no restart. Backup `backups/t169-feedstate_2026-10-13/`.
+
+## T171 — Feed health card: per-index outages from /api/feed/index-chains outagesToday (2026-10-13 11:4x, market hours, S2)
+
+**Problem.** The data-panel Feed health card (T139) could only show ONE feed-wide outage list from
+/api/data-quality/status, capped at the last 20 (a floor, not the day total). S1 announced (MAILBOX 11:14) a
+per-index view `outagesToday{day, staleSec, session, rule, byIndex{INST:{count, rows[{at,to,durationSec,gapSec,reason}],
+truncated, open|null, arrivals, lastChainAt}}}` from index-outages.js, wired at the after-15:30 restart.
+
+**Change (public/js/feed-index-chains.js, public/data-panel.html).** When the payload carries `outagesToday.byIndex`:
+each index card gets an "Outages today" row with the exact count as sent ("0 · STALE NOW" when `open` is set — the
+since-time sits in the tooltip, so the value column never squeezes the labels on a phone); a section "Outages today,
+per index" lists each index newest first (the backend keeps oldest-first), 5 shown + the rest in a `<details>`,
+"newest N kept of COUNT" when truncated, the open stretch as a red STALE NOW chip with its reason, an index that
+never arrived → "—" + why (never 0), session + rule text as sent, and "counted since the bot start that added this
+counter; outages earlier today are not measured (not 0)". A counter for another IST day is named, not mixed in.
+`outagesToday.staleSec` counts as the backend STALE threshold. The feed-wide list then folds into a `<details>`.
+Without the field (the running bot) the card is byte-for-byte the old one.
+
+**Evidence (Verified).** test/ui-feed-health 43 → 58, the per-index payload produced by S1's own IndexOutages
+module (read only), so the test pins the real contract. 50 files (ui-* + perf-budget + repo-integrity +
+testing-rule) pass; ema-scanner fails on S1's new test/ws-hole-t170.test.js (unregistered reference, MAILBOX).
+Headless Edge 1366/390, GET only: live card unchanged; live body + an injected IndexOutages view (page copy only,
+server untouched) renders per-index counts and lists; sideways 0, inner scroll 0, clip 0, non-GET 0, console only
+favicon 404. First 390 shot showed the long STALE NOW text squeezing labels → shortened (fixed before commit).
+Script + shots `reports/ui/2026-10-13/t171/`.
+
+**Rollback.** `git checkout <parent> -- public/js/feed-index-chains.js public/data-panel.html test/ui-feed-health.test.js`.
+Static files, no restart. Backup `backups/t171-outages_2026-10-13/`.

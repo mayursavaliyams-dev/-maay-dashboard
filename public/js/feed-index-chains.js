@@ -12,6 +12,12 @@
      GET /api/data-quality/status → feed.pastOutages[{from, to, durationMs, reason}] + feed.openOutage
        (the index-chains route carries no outage list; outages are ONE feed-wide list, not per index,
        and the backend keeps only the last 20 since the bot started).
+     T171 — once S1 wires index-outages.js (MAILBOX 11:14), /api/feed/index-chains also sends
+       outagesToday{day, staleSec, session, rule, byIndex{INST:{count, rows[{at,to,durationSec,gapSec,reason}],
+       truncated, open{at,to:null,durationSec,reason}|null, arrivals, lastChainAt}}}: count is exact, rows are
+       oldest-first (newest 500 kept), open = stale NOW and NOT in count, an index that never arrived is absent → "—".
+       When it is sent, the card shows it per index and the feed-wide list folds into a <details>.
+       Counting starts at the bot start that wired it: earlier today is "not measured", never 0.
    Rules: STALE when ageSec > 15 s (the backend's DUE rule, T68) unless the payload sends its own
           threshold (staleAfterSec / thresholds.staleSec); null → "—"; index-chains error →
           "feed health unavailable"; market closed → the last state with its time, never as live.
@@ -46,7 +52,8 @@
 
   /** the stale threshold: the backend's own if it sends one, else 15 s (T68 DUE rule) */
   function staleAfter(j) {
-    var t = j && (isNum(j.staleAfterSec) ? j.staleAfterSec : j.thresholds && isNum(j.thresholds.staleSec) ? j.thresholds.staleSec : null);
+    var t = j && (isNum(j.staleAfterSec) ? j.staleAfterSec : j.thresholds && isNum(j.thresholds.staleSec) ? j.thresholds.staleSec
+      : j.outagesToday && isNum(j.outagesToday.staleSec) ? j.outagesToday.staleSec : null);
     return { sec: t != null ? t : DEFAULT_STALE_SEC, from: t != null ? 'backend' : 'default (T68: a chain ≥ 15 s old is DUE)' };
   }
 
@@ -84,6 +91,56 @@
     return '<li><span class="fh-t">' + esc(hms(from)) + '–' + esc(to == null ? 'open' : hms(to)) + ' · ' + esc(dur) + '</span> <span class="fh-r">' + esc(o.reason == null ? '—' : o.reason) + '</span></li>';
   }
 
+  /** T171: the backend's per-index outage view, or null when this bot does not send it yet */
+  function perIndex(j) {
+    var p = j && j.outagesToday;
+    return p && typeof p === 'object' && p.byIndex && typeof p.byIndex === 'object' ? p : null;
+  }
+
+  /** one per-index row {at, to, durationSec, gapSec, reason} — times and reason exactly as sent, escaped */
+  function piLi(r) {
+    var from = toMs(r && r.at), to = toMs(r && r.to);
+    var dur = isNum(r && r.durationSec) ? secText(r.durationSec) : '—';
+    var gap = isNum(r && r.gapSec) ? ' <i class="mut">(gap ' + esc(secText(r.gapSec)) + ')</i>' : '';
+    return '<li><span class="fh-t">' + esc(hms(from)) + '–' + esc(to == null ? 'open' : hms(to)) + ' · ' + esc(dur) + '</span>' + gap
+      + ' <span class="fh-r">' + esc(r == null || r.reason == null ? '—' : r.reason) + '</span></li>';
+  }
+
+  /** short text for the index card (kept short: the value column must not squeeze the labels on a phone):
+      "3" / "3 · STALE NOW" (since-time in the tooltip, full line in the section) / "—" (index absent) */
+  function piCount(p, inst) {
+    var r = p && p.byIndex[inst];
+    if (!r) return { text: '—', title: 'no chain of this index arrived since counting started' };
+    var t = isNum(r.count) ? String(r.count) : '—';
+    if (r.open) t += ' · STALE NOW';
+    return { text: t, title: 'exact count of stale stretches today'
+      + (r.open ? '; stale now since ' + hms(toMs(r.open.at)) + ' IST, not counted yet (added when a chain arrives)' : '') };
+  }
+
+  /** the per-index outage section (newest first, 5 shown, the rest folded) */
+  function piSection(p, at) {
+    var day = at != null ? istDay(at) : null;
+    var h = '<div class="fh-out fh-pi"><b>Outages today, per index</b> <span class="mut">(' + esc(dash(p.session)) + ', from /api/feed/index-chains'
+      + (p.day && day && p.day !== day ? '; counter day ' + esc(p.day) + ', not ' + esc(day) : '') + ')</span>';
+    INDICES.forEach(function (inst) {
+      var r = p.byIndex[inst];
+      if (!r) { h += '<div class="fh-pir" data-pi="' + esc(inst) + '"><b>' + esc(inst) + '</b>: — <span class="mut">(no chain arrived since counting started)</span></div>'; return; }
+      var rows = (Array.isArray(r.rows) ? r.rows : []).slice().reverse();     // backend keeps oldest-first
+      h += '<div class="fh-pir" data-pi="' + esc(inst) + '"><b>' + esc(inst) + '</b>: <span class="fh-n">' + esc(isNum(r.count) ? r.count : '—') + '</span>'
+        + (r.truncated ? ' <span class="mut">(newest ' + rows.length + ' kept of ' + esc(dash(r.count)) + ')</span>' : '');
+      if (r.open) h += ' <span class="pill high" title="stale right now; not in the count until a chain arrives">STALE NOW</span> <span class="mut">'
+        + esc('since ' + hms(toMs(r.open.at)) + ' · ' + secText(r.open.durationSec) + ' so far · ') + '</span><span class="fh-r">' + esc(dash(r.open.reason)) + '</span>';
+      if (rows.length) {
+        h += '<ul class="fh-ol">' + rows.slice(0, SHOW_OUTAGES).map(piLi).join('') + '</ul>';
+        if (rows.length > SHOW_OUTAGES) h += '<details class="fh-more"><summary>' + (rows.length - SHOW_OUTAGES) + ' older</summary><ul class="fh-ol">' + rows.slice(SHOW_OUTAGES).map(piLi).join('') + '</ul></details>';
+      }
+      h += '</div>';
+    });
+    h += '<div class="mut">Counted since the bot start that added this counter; outages earlier today are not measured (not 0).'
+      + (p.rule ? ' Rule: ' + esc(p.rule) : '') + '</div></div>';
+    return h;
+  }
+
   /**
    * HTML for the card body.
    * @param j   /api/feed/index-chains body, or null / {ok:false} on error
@@ -96,7 +153,7 @@
       var why = j && j.error ? String(j.error) : 'GET /api/feed/index-chains did not answer';
       return '<div class="fh-un mut" title="' + esc(why) + '">' + esc(UNAVAILABLE) + '</div>';
     }
-    var thr = staleAfter(j), open = !!o.marketOpen, at = isNum(j.at) ? j.at : null;
+    var thr = staleAfter(j), open = !!o.marketOpen, at = isNum(j.at) ? j.at : null, pi = perIndex(j);
     var h = '';
     if (!open) h += '<div class="fh-closed"><span class="pill info">MARKET CLOSED</span> last state as of ' + esc(at == null ? '—' : hms(at) + ' IST, ' + istDay(at)) + ' — not live</div>';
     h += '<div class="fh-grid">';
@@ -115,6 +172,7 @@
         + '<span>Lane wait avg / max</span><b>' + esc(cn && isNum(cn.avgWaitMs) ? secText(cn.avgWaitMs / 1000) : '—') + ' / ' + esc(cn && isNum(cn.maxWaitMs) ? secText(cn.maxWaitMs / 1000) : '—') + '</b>'
         + '<span>Candle coverage <i class="mut">(' + esc(dash(cv && cv.segment)) + ')</i> ' + barsChip(cv && cv.bars) + '</span><b class="fh-cov">' + esc(coverageText(cv)) + '</b>'
         + '<span>Longest gap</span><b>' + esc(cv && isNum(cv.maxGapMin) ? cv.maxGapMin + ' min' : '—') + '</b>'
+        + (pi ? (function (c) { return '<span>Outages today</span><b class="fh-pic" title="' + esc(c.title) + '">' + esc(c.text) + '</b>'; })(piCount(pi, inst)) : '')
         + '</div></div>';
     });
     h += '</div>';
@@ -128,22 +186,27 @@
       return '<span class="fh-seg"><b>' + esc(dash(s.segment)) + '</b>' + (s.src ? ' <i class="mut">' + esc(s.src) + '</i>' : '') + ' ' + barsChip(s.bars) + ' ' + esc(dash(s.withTrades)) + ' of ' + esc(dash(s.contracts)) + ' traded · ' + esc(dash(s.tradedMinutes)) + ' traded min</span>';
     }).join(' · ') + '</div>';
 
+    /* T171: per-index outages when the backend sends them; the feed-wide list then folds below */
+    if (pi) h += piSection(pi, at != null ? at : o.now);
+
     /* outages today — one feed-wide list (not per index) */
+    var fw = '';
     if (!dq || dq.ok === false || !dq.feed) {
-      h += '<div class="fh-out mut" title="' + esc(dq && dq.error ? dq.error : 'GET /api/data-quality/status did not answer') + '">Outages today: — (outage list unavailable)</div>';
+      fw = '<div class="fh-out mut" title="' + esc(dq && dq.error ? dq.error : 'GET /api/data-quality/status did not answer') + '">Outages today: — (outage list unavailable)</div>';
     } else {
       var list = outagesToday(dq, at != null ? at : o.now);
-      h += '<div class="fh-out"><b>Outages today: <span class="fh-n">' + list.length + '</span></b> <span class="mut">(feed-wide, from /api/data-quality/status; the bot keeps only the last 20 since it started, so this is a floor, not the day total)</span>';
+      fw = '<div class="fh-out"><b>' + (pi ? 'Feed-wide outages' : 'Outages today') + ': <span class="fh-n">' + list.length + '</span></b> <span class="mut">(feed-wide, from /api/data-quality/status; the bot keeps only the last 20 since it started, so this is a floor, not the day total)</span>';
       if (list.length) {
-        h += '<ul class="fh-ol">' + list.slice(0, SHOW_OUTAGES).map(outageLi).join('') + '</ul>';
-        if (list.length > SHOW_OUTAGES) h += '<details class="fh-more"><summary>' + (list.length - SHOW_OUTAGES) + ' older</summary><ul class="fh-ol">' + list.slice(SHOW_OUTAGES).map(outageLi).join('') + '</ul></details>';
+        fw += '<ul class="fh-ol">' + list.slice(0, SHOW_OUTAGES).map(outageLi).join('') + '</ul>';
+        if (list.length > SHOW_OUTAGES) fw += '<details class="fh-more"><summary>' + (list.length - SHOW_OUTAGES) + ' older</summary><ul class="fh-ol">' + list.slice(SHOW_OUTAGES).map(outageLi).join('') + '</ul></details>';
       }
-      h += '</div>';
+      fw += '</div>';
     }
+    h += pi ? '<details class="fh-more fh-fw"><summary>Feed-wide outage list (/api/data-quality/status)</summary>' + fw + '</details>' : fw;
     h += '<div class="fh-note mut">STALE = chain older than ' + esc(thr.sec) + ' s (' + esc(thr.from) + '). Coverage = minutes since 09:15 with a sampled opt-candles bar (REST chain samples, not trades).</div>';
     return h;
   }
 
   return { UNAVAILABLE: UNAVAILABLE, DEFAULT_STALE_SEC: DEFAULT_STALE_SEC, esc: esc, staleAfter: staleAfter, ageOf: ageOf, staleState: staleState,
-    coverageText: coverageText, outagesToday: outagesToday, secText: secText, html: html };
+    coverageText: coverageText, outagesToday: outagesToday, perIndex: perIndex, piCount: piCount, secText: secText, html: html };
 });

@@ -39,6 +39,7 @@
     .fh-closed{margin:0 0 8px}
     .fh-ol{margin:4px 0 0;padding-left:18px} .fh-ol li{margin:3px 0} .fh-t{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
     .fh-r{overflow-wrap:anywhere} .fh-more summary{cursor:pointer;color:var(--muted);font-weight:700;margin-top:4px}
+    .fh-pir{margin:6px 0 0} .fh-pi>.mut:last-child{margin-top:6px}   /* T171 per-index outages */
     @media(max-width:800px){.fh-grid{grid-template-columns:minmax(0,1fr)}}
     /* T140 tick archive card (public/js/tick-archive-card.js) — wraps, never scrolls inside */
     .ta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -66,7 +67,7 @@
 
   <h2 id="hFeedIdx">0 · Feed health — index option chains <span class="mut" id="fhUpd" aria-live="polite"></span></h2>
   <section id="feedIdx" aria-labelledby="hFeedIdx"><div class="mut">loading…</div></section>
-  <div class="sub" id="fhSrc">GET /api/feed/index-chains · outages: GET /api/data-quality/status (T139) · coverage bars: </div>
+  <div class="sub" id="fhSrc">GET /api/feed/index-chains · outages: per index from the same route when sent (T171), else GET /api/data-quality/status (T139) · coverage bars:</div>
 
   <h2 id="hTicks">0b · Tick archive — raw ticks recorded today <span class="mut" id="taUpd" aria-live="polite"></span></h2>
   <section id="tickArch" aria-labelledby="hTicks"><div class="mut">loading…</div></section>
@@ -154,7 +155,7 @@
 <script src="/js/ui-kit.js?v=20261011"></script>
 <script src="/js/fit.js"></script>
 <script src="/js/bars-chip.js"></script>
-<script src="/js/feed-index-chains.js?v=20261013"></script>
+<script src="/js/feed-index-chains.js?v=20261013b"></script>
 <script>
 /* T139: feed health card — two read-only GETs, every 30 s; errors are counted (agCatch), never silent */
 (function () {

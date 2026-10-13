@@ -116,6 +116,43 @@ console.log('ui-feed-health (T139: stale, outages, coverage, null, unavailable, 
   ok(e.includes('feed health unavailable') && !e.includes('<script>') && !/\d\d:\d\d:\d\d/.test(e), 'ok:false → the text, escaped error tooltip, no time');
 }
 
+// ── T171: per-index outagesToday (S1 index-outages.js view, MAILBOX 11:14) ──
+{
+  const { IndexOutages } = require(path.join(__dirname, '..', 'index-outages.js'));   // S1 module, read only: the real view shape
+  const T = (hms) => Date.parse('2026-10-13T' + hms + '+05:30');
+  let now = T('11:20:00');
+  const io = new IndexOutages({ now: () => now, keep: 3, causeOf: (i) => (i === 'SENSEX' ? 'lane busy <b>' : null) });
+  io.note('NIFTY', T('09:14:50'));
+  [['09:30:00', '09:30:40'], ['10:00:00', '10:01:00'], ['10:30:00', '10:30:20'], ['11:00:00', '11:00:30']].forEach(([a, b]) => { io.note('NIFTY', T(a)); io.note('NIFTY', T(b)); });
+  io.note('NIFTY', T('11:19:55'));
+  io.note('SENSEX', T('11:18:00'));                                                     // stale now → open, not counted
+  const view = io.view(now);
+  const j = clone(J); j.at = now; j.outagesToday = view;
+
+  ok(FI.perIndex(J) === null && !/Outages today, per index/.test(FI.html(J, DQ, { now: J.at })), 'no outagesToday (running bot) → card exactly as before, feed-wide list');
+  ok(FI.perIndex(j) === view && view.byIndex.NIFTY.count > 3 && view.byIndex.NIFTY.truncated === true, 'real S1 view: NIFTY count ' + view.byIndex.NIFTY.count + ' exact, rows truncated to 3');
+  const h = FI.html(j, DQ, { now, marketOpen: true });
+  const card = (inst) => h.split('data-inst="' + inst + '"')[1].split('data-inst=')[0];
+  ok(new RegExp('Outages today</span><b class="fh-pic"[^>]*>' + view.byIndex.NIFTY.count + '<').test(card('NIFTY')), 'NIFTY card: exact count as sent');
+  ok(/fh-pic" title="[^"]*stale now since 11:18:15 IST, not counted yet[^"]*">0 · STALE NOW</.test(card('SENSEX')), 'SENSEX card: open outage = short "0 · STALE NOW", since (arrival + 15 s) in the tooltip, not added to the count');
+  ok(/fh-pic[^>]*>—</.test(card('BANKNIFTY')), 'BANKNIFTY never arrived (absent) → "—", never 0');
+  const sec = h.split('Outages today, per index')[1];
+  const ni = sec.split('data-pi="NIFTY"')[1].split('data-pi=')[0];
+  ok(/newest 3 kept of \d+/.test(ni), 'truncated → "newest 3 kept of N"');
+  ok(ni.indexOf('11:00:45') > 0 && ni.indexOf('11:00:45') < ni.indexOf('11:00:15') && ni.indexOf('11:00:15') < ni.indexOf('10:30:35'), 'rows newest first (backend sends oldest-first)');
+  ok(ni.includes('no chain for 30 s') && /11:00:15–11:00:30 · 15 s<\/span> <i class="mut">\(gap 30 s\)/.test(ni), 'row: from–to · duration (gap) + reason as sent');
+  const sx = sec.split('data-pi="SENSEX"')[1].split('data-pi=')[0];
+  ok(/STALE NOW/.test(sx) && sx.includes('lane busy &lt;b&gt;') && !sx.includes('lane busy <b>'), 'open reason shown as sent, escaped');
+  ok(/data-pi="BANKNIFTY"><b>BANKNIFTY<\/b>: — /.test(sec), 'absent index in the section → "—" + why');
+  ok(/outages earlier today are not measured \(not 0\)/.test(sec) && sec.includes(FI.esc(view.rule)) && sec.includes('09:15–15:30 IST'), 'says counting start, rule and session as sent');
+  ok(/<details class="fh-more fh-fw"><summary>Feed-wide outage list/.test(h) && /Feed-wide outages: <span class="fh-n">/.test(h), 'feed-wide list folds into a <details> (page flow, no inner scroll)');
+  ok(FI.staleAfter({ outagesToday: { staleSec: 20 } }).sec === 20, 'outagesToday.staleSec is a backend threshold');
+  const other = clone(j); other.outagesToday.day = '2026-10-12';
+  ok(/counter day 2026-10-12, not 2026-10-13/.test(FI.html(other, DQ, { now, marketOpen: true })), 'counter for another day → said, not mixed in silently');
+  const bad = clone(j); bad.outagesToday = { day: '2026-10-13' };
+  ok(FI.perIndex(bad) === null && !/per index/.test(FI.html(bad, DQ, { now })), 'malformed outagesToday (no byIndex) → old card, no crash');
+}
+
 // ── page wiring: GET only, agCatch, no inner scroll, no Telegram ──
 {
   ok(/<script src="\/js\/feed-index-chains\.js[^"]*"><\/script>/.test(page) && page.includes('id="feedIdx"'), 'data-panel.html loads the module and has the card slot');
