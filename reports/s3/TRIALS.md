@@ -2,13 +2,14 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 31**
+**Total trials: 33**
 
 | Study | Trials |
 |---|---|
 | ORB+EMA v1 | 6 |
 | Squeeze A | 16 |
 | H2 index | 9 |
+| E1 earnings straddles | 2 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
@@ -22,3 +23,4 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | H2 index | squeeze-B-2026-10-13 0.25 % sensitivity | 1 | pre-registered sensitivity, not decisive | 2026-10-13 (seeded from the run folders) |
 | H2 index | squeeze-B-2026-10-13-cls (sensitivity) | 2 | scheduled-run sensitivity | 2026-10-13 (seeded from the run folders) |
 | H2 index | squeeze-B-2026-10-13-nomock (sensitivity) | 2 | weekend mock sessions dropped | 2026-10-13 (seeded from the run folders) |
+| E1 earnings straddles | e1-2026-10-13 (whole-study rule + cheap-list rule) | 2 | STRATEGY-S3-E §E1 | 2026-10-13 23:27 IST |

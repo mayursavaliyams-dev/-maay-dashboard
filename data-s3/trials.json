@@ -71,6 +71,13 @@
    "rows": 2,
    "note": "weekend mock sessions dropped",
    "at": "2026-10-13 (seeded from the run folders)"
+  },
+  {
+   "study": "E1 earnings straddles",
+   "run": "e1-2026-10-13 (whole-study rule + cheap-list rule)",
+   "rows": 2,
+   "note": "STRATEGY-S3-E §E1",
+   "at": "2026-10-13 23:27 IST"
   }
  ]
 }
