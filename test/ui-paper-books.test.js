@@ -115,7 +115,7 @@ console.log('ui-paper-books (T57: backend status chip, unreadable/absent/notInTo
   ok(/id="cBooks"/.test(page) && /id="books"/.test(page) && /id="bBooks"/.test(page) && /id="fBooks"/.test(page), 'card ids present');
   ok(/fetch\('\/api\/paper\/books', \{ cache: 'no-store' \}\)/.test(page) && !/\/api\/paper\/books'[^)]*method/.test(page), 'read-only GET');
   ok(/agCatch\('home\.books'/.test(page), 'catch is not silent (agCatch)');
-  ok(/loadSpend\(\), loadBooks\(\)\]/.test(page), 'card is in the refresh');
+  ok(/Promise\.all\(\[[^\]]*\bloadBooks\(\)[^\]]*\]\)/.test(page.split('function loadAll')[1] || ''), 'card is in the refresh');
   const fn = page.slice(page.indexOf('function loadBooks'), page.indexOf('/* ── badges legend'));
   ok(fn.length > 0 && !/reduce|\+=/.test(fn), 'loadBooks does no sum of its own');
   ok(!/<button/.test(fn) && !/method:\s*'POST'/.test(fn), 'no controls, no POST');

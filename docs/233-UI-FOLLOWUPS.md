@@ -2925,3 +2925,35 @@ the route at 1366/390 × dark/light: columns 510 + 510 side by side at 1366 and 
 
 **Rollback.** `git checkout <parent> -- public/home.html public/js/home-books.js`; delete `test/ui-paper-limits.test.js` and
 `test/fixtures/ui-paper-limits-2026-10-13/`. Static files, no restart.
+
+## T152 Dhan calls today (Home card)
+
+**Why.** Owner order 2026-10-13 01:17: Dhan calls are split between the sessions (S3 only 16:00–08:00 IST, S2 makes 0 calls).
+S1 built the shared day counter (T158, `api-calls.js`, docs/248) and its read-only route `GET /api/api-calls/today`
+(live since the 03:08 restart, MAILBOX 2026-10-13 07:31). No page showed it.
+
+**What the card shows** (`#cCalls`, after "API spend"). Only the counter's own numbers; the page adds nothing:
+- Day total, day limit with the backend's `pctUsed`, and where tools / S3 stop (`toolLimit`) with `remainingForTools`. A meter shows `pctUsed`.
+- One row per source in `bySource`, `caps` or `refused.bySource`: bot (S1), S1 tools, Phase 4 (S1), S3 backtest, then any unknown
+  source name as sent (escaped). Columns: used, cap (`caps[source]`; bot = "count only" when `enforceBot` is false; else "no own cap"),
+  % of cap, refused. S3 carries its "Dhan 16:00–08:00 IST" window (owner rule; the counter does not send it).
+- Header state, decided from the counter's numbers in this order:
+  TOOLS STOPPED (red, total ≥ toolLimit) → CAP HIT (red, a source at or over its cap) → REFUSED (red, any refusal, with codes) →
+  OVER LIMIT (amber, total ≥ limit; the bot is counted, not stopped) → NEAR (amber, ≥ 80 % of a cap or of the day) →
+  OLD DAY (amber, the file is not today's IST day) → OK.
+- Missing file (`exists:false`) → "today's counter file not created yet" (never 0). 404 / network / ok:false → "call counter unavailable".
+  A null field → "—".
+- **Not shown on purpose:** an "S1 share 25,000". The owner's relay named it, but the counter has no S1 cap. The bot is COUNT_ONLY
+  (owner A19 is still open), so the card says "counted, never refused (owner A19 open)" instead of inventing a share.
+
+**Files.** `public/js/home-calls.js` (new, pure, `window.HomeCalls`), `public/home.html` (card, CSS `.ac-*`, `loadCalls` in `loadAll`, agCatch),
+`test/ui-calls.test.js` (new, 33), `test/fixtures/ui-calls-2026-10-13.json` (the real body at 07:34 IST), `test/ui-qa.test.js` (route allowed),
+`test/ui-paper-books.test.js` (the refresh-list check now looks for `loadBooks()` anywhere in `loadAll`, not at the exact end).
+
+**Checked.** All 47 ui-* suites + perf-budget pass. Headless Edge on the live bot: 1366 and 390, card content width = card width (an
+earlier clip of "4.3% used)" / "34,267" at the 255 px card was fixed by letting the values wrap), page sideways 0, 0 non-GET,
+console only the known favicon 404. Live 07:36: OK, total 1,734 of 40,000 (4.3 %), bot 1,734 count only, S3 — of 15,000.
+Shots `reports/ui/2026-10-13/t152/`.
+
+**Rollback.** `git checkout <parent> -- public/home.html test/ui-qa.test.js test/ui-paper-books.test.js`; delete
+`public/js/home-calls.js`, `test/ui-calls.test.js`, `test/fixtures/ui-calls-2026-10-13.json`. Static files, no restart.

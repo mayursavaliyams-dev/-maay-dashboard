@@ -73,6 +73,10 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 .sp-m{margin-top:4px;background:linear-gradient(90deg,transparent 69.6%,var(--border) 69.6%,var(--border) 70.4%,transparent 70.4%,transparent 89.6%,var(--border) 89.6%,var(--border) 90.4%,transparent 90.4%),var(--surface-2)}
 .sp-m .sp-ok{background:var(--up)} .sp-m .sp-warn{background:var(--warn-solid,var(--warn-text))} .sp-m .sp-bad{background:var(--down)}
 .sp-s{margin-top:2px;font-size:11px} .sp-kv{grid-template-columns:auto 1fr}
+/* T152 Dhan calls card */
+.ac-kv{grid-template-columns:auto 1fr} .ac-kv .v{white-space:normal;overflow-wrap:anywhere} .ac-t .ac-win{display:block;font-size:10px;font-weight:400} .ac-m{margin-top:4px} .ac-m .sp-ok{background:var(--up)} .ac-m .sp-warn{background:var(--warn-solid,var(--warn-text))} .ac-m .sp-bad{background:var(--down)} .ac-m .sp-{background:var(--border)}
+.ac-t{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px} .ac-t th,.ac-t td{padding:2px 4px;text-align:left;border-bottom:1px solid var(--border)} .ac-t th{color:var(--muted);font-weight:700} .ac-t .num{text-align:right;font-family:var(--font-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-t .ac-warn td{color:var(--warn-text)} .ac-t .ac-bad td{color:var(--down);font-weight:700} .ac-s{margin-top:4px;font-size:11px}
 /* T57 paper books card: full table, no inner scroll; long names/reasons wrap */
 .pb-kv .l{white-space:normal} .pb-kv .pb-m{font-size:11px;white-space:nowrap}
 .pb-s{margin-top:4px;font-size:11px;overflow-wrap:anywhere} .pb-miss{color:var(--warn-text);cursor:help}
@@ -188,6 +192,12 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
       <div class="hc-f" id="fSpend">/api/api-spend</div>
     </section>
 
+    <section class="hc" id="cCalls" aria-labelledby="hCalls">
+      <div class="hc-hd"><h2 id="hCalls">Dhan calls today</h2><span class="bd" id="bCalls"></span></div>
+      <div class="hc-b" id="calls" aria-live="polite"></div>
+      <div class="hc-f" id="fCalls">/api/api-calls/today</div>
+    </section>
+
     <section class="hc" id="cBadges" aria-labelledby="hBadgesT">
       <div class="hc-hd"><h2 id="hBadgesT">Trust badges</h2><a class="go" href="/glossary.html">Glossary →</a></div>
       <div class="hc-b legend" id="badges">—</div>
@@ -201,6 +211,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
 <script src="/js/feed-state.js?v=20261012"></script>
 <script src="/js/home-restart.js?v=20261011"></script>
 <script src="/js/home-spend.js?v=20261012"></script>
+<script src="/js/home-calls.js?v=20261013"></script>
 <script src="/js/home-books.js?v=20261013"></script>
 <script>
 (function () {
@@ -515,6 +526,21 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
     });
   }
 
+  /* ── Dhan calls (T152): GET /api/api-calls/today, read only (S1 T158, docs/248); the card shows the counter's own
+       numbers, never a share the counter does not send; 404 / error → "call counter unavailable", never 0. ── */
+  function loadCalls() {
+    var C = window.HomeCalls;
+    if (!C) { $('calls').textContent = 'call counter unavailable'; return Promise.resolve(); }
+    function paint(j) { $('bCalls').innerHTML = C.badge(j, Date.now()); $('calls').innerHTML = C.html(j, Date.now()); $('fCalls').textContent = C.foot(j, hm) + ' · read ' + hm(Date.now()); }
+    return fetch('/api/api-calls/today', { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) { var e = new Error('/api/api-calls/today returned 404'); e.code = 404; throw e; }
+      return r.json().then(function (j) { return r.ok ? j : { ok: false, error: (j && j.error) || ('HTTP ' + r.status) }; });
+    }).then(paint).catch(function (e) {
+      if (window.agCatch) window.agCatch('home.calls', e, e && e.code === 404 ? 'api-calls route not mounted in this server; the card says unavailable' : undefined);
+      paint({ ok: false, error: (e && e.message) || String(e) });
+    });
+  }
+
   /* ── Paper books (T57): GET /api/paper/books, read only. The card shows the BACKEND's totals and status;
        the page never sums the books. 404 / error / ok:false → UNAVAILABLE, never ₹0. ── */
   function loadBooks() {
@@ -538,7 +564,7 @@ body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--t
   function loadAll() {
     if (busy) return; busy = true;
     var hlP = loadMarket().catch(function () { return null; });
-    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadRestart(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook(), loadSpend(), loadBooks()])
+    Promise.all([hlP.then(loadHits), loadSignals(), loadNews(), loadBuzz(), loadHealth(), loadRestart(), loadPaperRisk().catch(function () {}), loadEvents().catch(function () {}), loadOutlook(), loadSpend(), loadCalls(), loadBooks()])
       .then(function () { $('hUpd').textContent = 'updated ' + hm(Date.now()) + ' IST · every ' + (closed() ? '2 min (market closed)' : '30 s'); })
       .catch(function () {}).then(function () { busy = false; });
   }
