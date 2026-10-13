@@ -137,9 +137,9 @@ function recut() {
 
 /** the Phase 4 statistics + decision for a set of trades (shared with tools/a12-timeframes.js) */
 const TRIALS = { cutsSoFar: ['Phase 4 confirm 2026-10-11', 'A8 liquid-25', 'A12 15-min', 'A12 60-min'], familiesPerCut: 14 };
-function evaluate(trades, b0, RUN, H) {
+function evaluate(trades, b0, RUN, H, trials = TRIALS) {
   const ids = ['F1', 'F2', 'F3', ...Array.from({ length: 9 }, (_, i) => `F4.${i + 1}`), 'F5', 'F7'];
-  const nTrials = TRIALS.cutsSoFar.length * TRIALS.familiesPerCut;
+  const nTrials = trials.cutsSoFar.length * trials.familiesPerCut;
   const needPct = 100 * (1 - 0.05 / nTrials);
   const families = {};
   for (const id of ids) {
@@ -155,7 +155,7 @@ function evaluate(trades, b0, RUN, H) {
     families[id] = { oos: { n: s.n, winPct: s.winPct, winLo: s.winLo, winHi: s.winHi, pf: s.pf, exp: s.exp, days: s.days, closeOnlyPf: s.closeOnlyPf }, b0: { pf: B.pf, exp: B.exp }, vsRandom: vr,
       beatsBonferroni: isNum(vr.pct) ? vr.pct >= needPct : null, folds, decision: d.decision, why: d.why };
   }
-  return { trials: { ...TRIALS, nTrials, bonferroniPct: Math.round(needPct * 100) / 100 }, families };
+  return { trials: { ...trials, nTrials, bonferroniPct: Math.round(needPct * 100) / 100 }, families };
 }
 
 module.exports = { evaluate, TRIALS, trainSessions };
