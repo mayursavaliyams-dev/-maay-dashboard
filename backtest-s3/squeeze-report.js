@@ -61,6 +61,35 @@ function regT(res) {
   }
   return L.join('\n');
 }
+function dsrT(res, ores) {
+  const L = ['| Variant | Group | Sharpe/event | SR0 (trials) | DSR |', '|---|---|---|---|---|'];
+  for (const [r, tag] of [[res, ''], [ores, ' (opt)']]) if (r) for (const m of r.main) if (m.dsr) L.push(`| ${m.variant}${tag} | ${G[m.group]} | ${f2(m.dsr.sr)} | ${f2(m.dsr.sr0)} (${m.dsr.trials}) | ${f2(m.dsr.dsr)} |`);
+  return L.join('\n');
+}
+/** §A/§C sensitivities from events.csv (never decisive, no random baseline): hit at M 0.25 / 0.5 / 1.0 % on the
+ *  tradeable events, and the whole-session events (first alert outside 09:30–14:45 included) underlying PF. */
+function sensRows(csvText) {
+  const lines = csvText.split('\n'); const H = lines[0].split(','); const ix = (k) => H.indexOf(k);
+  const iV = ix('variant'), iS = ix('sym'), iT = ix('tradeable'), iH = ix('hit'), iR = ix('rNet'), i25 = ix('hit025'), i100 = ix('hit100');
+  const acc = new Map();
+  const get = (k) => { if (!acc.has(k)) acc.set(k, { n: 0, h25: 0, h50: 0, h100: 0, all: 0, pos: 0, neg: 0 }); return acc.get(k); };
+  for (let i = 1; i < lines.length; i++) {
+    const c = lines[i].split(','); if (c.length < H.length || c[iR] === '') continue;
+    const r = Number(c[iR]);
+    for (const g of ['index', ...(['NIFTY', 'BANKNIFTY', 'SENSEX'].includes(c[iS]) ? ['live3'] : [])]) {
+      const a = get(`${c[iV]}|${g}`);
+      a.all++; if (r > 0) a.pos += r; else a.neg -= r;
+      if (c[iT] === 'true') { a.n++; if (c[i25] === 'true') a.h25++; if (c[iH] === 'true') a.h50++; if (c[i100] === 'true') a.h100++; }
+    }
+  }
+  return [...acc].map(([k, a]) => { const [variant, group] = k.split('|'); return { variant, group, ...a, pfAll: a.neg ? a.pos / a.neg : null }; });
+}
+function sensT(rows) {
+  const L = ['| Variant | Group | n tradeable | Hit % M 0.25 % | Hit % M 0.5 % | Hit % M 1.0 % | n whole session | PF whole session (R, after slippage) |', '|---|---|---|---|---|---|---|---|'];
+  const p = (h, n) => (n ? f1((100 * h) / n) : '—');
+  for (const r of rows) L.push(`| ${r.variant} | ${G[r.group]} | ${int(r.n)} | ${p(r.h25, r.n)} | ${p(r.h50, r.n)} | ${p(r.h100, r.n)} | ${int(r.all)} | ${f2(r.pfAll)} |`);
+  return L.join('\n');
+}
 function verdictLine(name, res, ores) {
   const best = res.main.filter((m) => m.group === 'index').sort((a, b) => b.pf - a.pf)[0];
   const w = res.walkForward.index;
@@ -87,7 +116,15 @@ function main() {
     L.push(`### ${name.startsWith('A') ? '3' : '6'}. Walk-forward + વર્ષ પ્રમાણે`, '', wfT(res), yearT(res), '');
     L.push(`### ${name.startsWith('A') ? '4' : '7'}. Regime પ્રમાણે (5 indices)`, '', regT(res));
   }
-  L.push('## 8. ડેટા, ખામી, નિર્ણય', '');
+  L.push('## 8. Deflated Sharpe + sensitivity (નિર્ણય માટે નહીં)', '');
+  L.push('Deflated Sharpe = trial ની સંખ્યા ગણીને "ખરો Sharpe 0 થી ઉપર" ની સંભાવના (STRATEGY-S3-SQUEEZE §D; trials A = 2, B = 1).', '');
+  for (const [k, res, ores] of [['A', A, Ao], ['B', B, Bo]]) if (res) L.push(`**${k}**`, '', dsrT(res, ores), '');
+  L.push('Sensitivity (§A whole session, §C M = 0.25 % / 1.0 %) — ફક્ત બતાવવા, random baseline વગર, નિર્ણય §2/§5 ના 0.5 % tradeable આંકડા પર જ:', '');
+  for (const [k, dir] of [['A', opt('--A')], ['B', opt('--B')]]) {
+    const f = dir && path.join(dir, 'events.csv'); if (!f || !fs.existsSync(f)) continue;
+    L.push(`**${k}**`, '', sensT(sensRows(fs.readFileSync(f, 'utf8'))), '');
+  }
+  L.push('## 9. ડેટા, ખામી, નિર્ણય', '');
   const R0 = A || B;
   L.push('| Index | 1-min દિવસ | થી → સુધી |', '|---|---|---|');
   for (const x of R0.gaps.instruments) L.push(`| ${x.sym} | ${int(x.days)} | ${x.from} → ${x.to} |`);
@@ -100,4 +137,5 @@ function main() {
   for (const [k, dir] of [['A', opt('--A')], ['B', opt('--B')]]) if (dir && fs.existsSync(path.join(dir, 'events.csv'))) fs.writeFileSync(path.join(OUTD, `squeeze-h2-${DATE}-events-${k}.csv.gz`), zlib.gzipSync(fs.readFileSync(path.join(dir, 'events.csv'))));
   console.log('wrote', path.join(OUTD, name));
 }
-main();
+if (require.main === module) main();
+module.exports = { sensRows };

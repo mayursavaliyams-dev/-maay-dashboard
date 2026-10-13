@@ -53,4 +53,19 @@ console.log('parity with S1 replay (live evSqueeze)');
     }
   }
 }
+console.log('report sensitivity (events.csv → hit at M 0.25 / 0.5 / 1.0, whole-session PF)');
+{
+  const { sensRows } = require('../../backtest-s3/squeeze-report.js');
+  const H = 'variant,sym,date,year,decision,dir,alerts,flips,tradeable,entry,hit,leadMin,rNet,why,dirRight,hit025,hit100';
+  const csv = [H,
+    'SQZ-5,NIFTY,2024-01-01,2024,10:00,UP,1,0,true,1,true,5,0.9,target,true,true,false',
+    'SQZ-5,FINNIFTY,2024-01-01,2024,10:00,UP,1,0,true,1,false,,-1.1,stop,false,true,false',
+    'SQZ-5,NIFTY,2024-01-02,2024,15:00,UP,1,0,false,1,false,,-0.5,squareoff,false,false,false',
+    'SQZ-5,NIFTY,2024-01-03,2024,15:00,UP,1,0,false,,,,,no entry bar,,,', ''].join('\n');
+  const rows = sensRows(csv);
+  const ix = rows.find((r) => r.group === 'index'), l3 = rows.find((r) => r.group === 'live3');
+  ok(ix.n === 2 && ix.h25 === 2 && ix.h50 === 1 && ix.h100 === 0, 'hits counted on tradeable events only');
+  ok(ix.all === 3 && Math.abs(ix.pfAll - 0.9 / 1.6) < 1e-9, 'whole session: non-tradeable included, no-entry row skipped, PF = 0.9 / 1.6');
+  ok(l3.n === 1 && l3.all === 2, 'live3 = NIFTY/BANKNIFTY/SENSEX only');
+}
 console.log(`squeeze.test: ${n} passed`);
