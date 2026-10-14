@@ -3935,3 +3935,35 @@ index shows the same words with no request. Headless 1366/390 GET only: the 404 
 The other 404 left (`/api/opthl-archive?inst=NIFTY`) is by design before the day's archive file exists (the pane lists
 the available dates). Test: test/ui-dash-trade.test.js 60 → 61.
 **Rollback.** `git revert` the T224 commit. Static file, no restart.
+
+## T229 — Watchlist "F&O LIVE" list (S1 MAILBOX 2026-10-14 15:4x, backend docs/259)
+
+**What.** A new **F&O LIVE** toggle on /watchlists.html (next to RUNNING STRIKES) opens a card with every F&O stock
+from `GET /api/watchlist/fo-live` (213 = Dhan master NSE OPTSTK, the count is the server's). Code: `public/js/fo-live.js`
+(new), `public/watchlists.html` (button, card, CSS, `[hidden]{display:none!important}` guard because the card ships
+hidden). 15 columns: Stock (link to Stock View) · LTP · Chg % · Day low – high · Vol × 20d · Fut OI chg % ·
+CE (ATM strike) · PE (ATM strike) (owner contract-name format with Copy + ↗ Broker) · Score · ± · Side · EMA stack ·
+Running · Results · Ban. The server's `definitions{}` are the header tooltips.
+
+**Rules.** Every value as sent; null → "—" (a real 0 stays 0). Sign / side / emaStack / score come from the server —
+the page computes no direction; Side carries "INFO_ONLY — not a trade". Filters only filter (AND; one chip per group):
+CALL side / PUT side · Score ≥ 7 · Results · In ban, plus a symbol search. Default sort Score high → low (null last),
+headers sort via UIKit.table. Toggle state + chips remembered in localStorage `ag.foLive.v1`; off = socket closed, no GET.
+
+**Live.** First a full GET, then WS `/ws/watchlist-fo`: `hello.snapshot` replaces the table, `delta` changes only the
+fields it carries — cells updated in place with a short flash; a row entering / leaving the filter → one redraw at most
+per second. Socket down → `GET ?since=<last ts>` every `push.pollFallbackSec` (10 s) and the socket retries
+(5 s doubling to 60 s). Header chips: INFO_ONLY · "live (WebSocket)" / "polling every 10 s" · "updated <newest
+updatedAt> IST". Phone ≤ 600 px: cards. GET only; no silent catch.
+
+**Checked.** test/ui-fo-live.test.js 40 (fixture = trimmed live answer `test/fixtures/ui-fo-live-2026-10-14.json`);
+58 files (ui-* + perf-budget + fo-analyst) green. Headless Edge after the close, GET only: 1366 → 213 rows, WS
+connected (hello frame), sideways 0, page errors 0, 4xx/5xx 0, non-GET 0; 390 → 213 cards, sideways 0. Deltas could not
+be seen after the close (no ticks) → in-place update path checked by unit test only; live check at the next market
+session (T230).
+
+**Seen in the live answer (S1's side, sent by MAILBOX).** After the close every row has `chgPct 0` with
+`ltp === prevClose` (213 of 213), and `refs.lastBhav` is `eq-20261012` (no 10-13 / 10-14 bhav file), so
+volVsAvg20 / futOiChgPct are against 10-12. The page shows them as sent.
+
+**Rollback.** `git revert` the T229 commit. Static files, no restart.

@@ -9,6 +9,7 @@
   <script src="/js/contract-name.js?v=20261013f"></script>
   <style>
     *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    [hidden]{display:none!important}   /* T229: the F&O LIVE card ships hidden (fo-analyst guard rule) */
     main{max-width:1180px;margin:0 auto;padding:24px 18px 40px}
     .top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:18px}
     h1{margin:0;font-size:1.55rem;letter-spacing:0;font-weight:950}
@@ -79,6 +80,18 @@
     .rs-c-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:.82rem}
     .rs-c-k{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
     .rs-c-act{margin-top:6px}
+    /* T229 F&O LIVE */
+    .fl-na{color:var(--muted)} .fl-up{color:var(--up-text)} .fl-down{color:var(--down-text)} .fl-mixed{color:var(--warn-soft)}
+    .fl-side{font-size:.72rem;font-weight:900;border-radius:999px;padding:2px 7px;border:1px solid var(--line);white-space:nowrap}
+    .fl-call{color:var(--up-soft);border-color:color-mix(in srgb, var(--green) 30%, transparent)} .fl-put{color:var(--down-soft);border-color:color-mix(in srgb, var(--red) 30%, transparent)} .fl-wait{color:var(--muted)}
+    .fl-ban{font-size:.7rem;font-weight:900;color:var(--down-soft);border:1px solid color-mix(in srgb, var(--red) 40%, transparent);border-radius:999px;padding:1px 6px}
+    .fl-res{white-space:nowrap;font-size:.78rem} .fl-sym{font-weight:800}
+    .fl-search{min-width:0;width:200px;max-width:100%}
+    #flTable td.fl-c6,#flTable td.fl-c7{min-width:230px}
+    #flTable td:not(.fl-c6):not(.fl-c7){white-space:nowrap}
+    .fl-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.02)}
+    .fl-c-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:.82rem;overflow-wrap:anywhere}
+    .fl-c-k{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
     @media(max-width:600px){.rs-tablebox{display:none}.rs-cards{display:block}.rs-count{margin-left:0;flex-basis:100%}}
     @media(max-width:1100px){.cols{grid-template-columns:240px minmax(0,1fr)} th,td{padding-left:5px;padding-right:5px} .tag{white-space:normal;display:inline-block;border-radius:8px;line-height:1.25}}   /* T189: symbol table fits at 1024 */
     @media(max-width:900px){.cols{grid-template-columns:1fr}}
@@ -93,10 +106,36 @@
         <div class="sub">Named stock lists, checked against the ProPicks export. A symbol with no ProPicks row says so — it never shows as blank.</div>
       </div>
       <div class="row" style="flex-wrap:wrap;justify-content:flex-end">
+        <button id="flToggle" class="rs-toggle" type="button" aria-pressed="false" aria-controls="flCard" title="Show / hide the live list of every F&amp;O stock (information only)">F&amp;O LIVE</button>
         <button id="rsToggle" class="rs-toggle" type="button" aria-pressed="false" aria-controls="rsCard" title="Show / hide the RUNNING STRIKES list (information only)">RUNNING STRIKES</button>
         <button id="reload" class="ghost">Reload</button>
       </div>
     </div>
+
+    <!-- T229 F&O LIVE (docs/233 §T229, backend docs/259): GET /api/watchlist/fo-live + WS /ws/watchlist-fo; INFO ONLY -->
+    <section class="card" id="flCard" aria-labelledby="flTitle" hidden>
+      <div class="rs-head">
+        <h2 id="flTitle">F&amp;O live</h2>
+        <span id="flInfo"></span><span class="tag" id="flConn"></span><span class="tag" id="flAge"></span>
+        <span class="rs-count" id="flCount" aria-live="polite"></span>
+      </div>
+      <div class="rs-presets" role="group" aria-label="F&amp;O live filters">
+        <input id="flSearch" class="fl-search" type="search" placeholder="Find stock, e.g. TCS" aria-label="Find stock" />
+        <span id="flFilters" class="rs-presets" style="margin:0"></span>
+      </div>
+      <div class="note" id="flNote" role="status" aria-live="polite"></div>
+      <div class="rs-tablebox">
+        <div class="rs-tools" id="flTools"></div>
+        <div class="rs-tw">
+          <table id="flTable">
+            <thead id="flHead"></thead>
+            <tbody id="flRows"><tr><td colspan="15" class="muted">loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="rs-cards" id="flCards"><div class="muted">loading…</div></div>
+      <div class="muted" style="font-size:.74rem;margin-top:6px">Every F&amp;O stock, live from the bot's feed (0 broker calls). Score, ± and Side come from the EMA scanner exactly as sent; Side is information only — not a buy or sell call. "—" = no data.</div>
+    </section>
 
     <!-- T182 RUNNING STRIKES (docs/233 §T182): GET /api/running-strikes, per closed candle; INFO ONLY, no CALL/PUT advice -->
     <section class="card" id="rsCard" aria-labelledby="rsTitle">
@@ -161,6 +200,7 @@
 <script src="/js/bars-chip.js"></script>
 <script src="/js/age-chip.js"></script>
 <script src="/js/running-strikes.js?v=20261013t210"></script>
+<script src="/js/fo-live.js?v=20261014t229"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
@@ -354,6 +394,7 @@ $('newSym').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('addSy
 $('reload').onclick = load;
 /* T182: the RUNNING STRIKES list (public/js/running-strikes.js, docs/233 §T182) */
 if (window.RunningStrikes) RunningStrikes.mount();
+if (window.FoLive) FoLive.mount();
 
 load();
 </script>
