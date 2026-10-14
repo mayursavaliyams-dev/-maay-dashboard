@@ -85,6 +85,55 @@
    "rows": 2,
    "note": "H2-0.5 stocks group (§E, n 45,538, NO EDGE) + 0.25 % pre-registered sensitivity",
    "at": "2026-10-13 23:33 IST"
+  },
+  {
+   "study": "ORB+EMA v1",
+   "run": "final-2026-10-14 underlying index+stocks",
+   "rows": 12,
+   "note": "T190 final: 6 variants x index + stocks (index rows re-looked, counted again)",
+   "at": "2026-10-14 09:03 IST"
+  },
+  {
+   "study": "ORB+EMA v1",
+   "run": "final-2026-10-14 options",
+   "rows": 6,
+   "note": "T190 final: ATM index options 2020+ (stock options n 0, not counted)",
+   "at": "2026-10-14 09:03 IST"
+  },
+  {
+   "study": "Squeeze A",
+   "run": "squeeze-A-2026-10-14-final options",
+   "rows": 4,
+   "note": "T191 options re-run on ~99 % premiums (underlying rows unchanged data)",
+   "at": "2026-10-14 09:07 IST"
+  },
+  {
+   "study": "H2 index",
+   "run": "squeeze-B-2026-10-14-final options + class",
+   "rows": 4,
+   "note": "T192 options PF + ATM 2x-by-10:20 class metric, 2 groups each",
+   "at": "2026-10-14 09:07 IST"
+  },
+  {
+   "study": "E2 expiry-day 5X",
+   "run": "e2-2026-10-14 (S1 IV jump, S2 volume burst, S3 OI unwinding)",
+   "rows": 3,
+   "note": "STRATEGY-S3-E §E2",
+   "at": "2026-10-14 09:11 IST"
+  },
+  {
+   "study": "ORB+EMA v1",
+   "run": "final-2026-10-14-nomock (sensitivity)",
+   "rows": 12,
+   "note": "S3_DROP_MOCK=1, PF moves <= 0.004",
+   "at": "2026-10-14 09:27 IST"
+  },
+  {
+   "study": "ORB+EMA v1",
+   "run": "final-2026-10-14-adjca (sensitivity)",
+   "rows": 12,
+   "note": "S3_ADJUST_CA=1, PF moves <= 0.004",
+   "at": "2026-10-14 09:27 IST"
   }
  ]
 }

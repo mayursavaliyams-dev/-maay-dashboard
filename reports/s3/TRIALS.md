@@ -2,15 +2,16 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 35**
+**Total trials: 88**
 
 | Study | Trials |
 |---|---|
-| ORB+EMA v1 | 6 |
-| Squeeze A | 16 |
-| H2 index | 9 |
+| ORB+EMA v1 | 48 |
+| Squeeze A | 20 |
+| H2 index | 13 |
 | E1 earnings straddles | 2 |
 | H2 stocks (T205) | 2 |
+| E2 expiry-day 5X | 3 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
@@ -26,3 +27,10 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | H2 index | squeeze-B-2026-10-13-nomock (sensitivity) | 2 | weekend mock sessions dropped | 2026-10-13 (seeded from the run folders) |
 | E1 earnings straddles | e1-2026-10-13 (whole-study rule + cheap-list rule) | 2 | STRATEGY-S3-E §E1 | 2026-10-13 23:27 IST |
 | H2 stocks (T205) | h2-stocks-nomock-2026-10-13 | 2 | H2-0.5 stocks group (§E, n 45,538, NO EDGE) + 0.25 % pre-registered sensitivity | 2026-10-13 23:33 IST |
+| ORB+EMA v1 | final-2026-10-14 underlying index+stocks | 12 | T190 final: 6 variants x index + stocks (index rows re-looked, counted again) | 2026-10-14 09:03 IST |
+| ORB+EMA v1 | final-2026-10-14 options | 6 | T190 final: ATM index options 2020+ (stock options n 0, not counted) | 2026-10-14 09:03 IST |
+| Squeeze A | squeeze-A-2026-10-14-final options | 4 | T191 options re-run on ~99 % premiums (underlying rows unchanged data) | 2026-10-14 09:07 IST |
+| H2 index | squeeze-B-2026-10-14-final options + class | 4 | T192 options PF + ATM 2x-by-10:20 class metric, 2 groups each | 2026-10-14 09:07 IST |
+| E2 expiry-day 5X | e2-2026-10-14 (S1 IV jump, S2 volume burst, S3 OI unwinding) | 3 | STRATEGY-S3-E §E2 | 2026-10-14 09:11 IST |
+| ORB+EMA v1 | final-2026-10-14-nomock (sensitivity) | 12 | S3_DROP_MOCK=1, PF moves <= 0.004 | 2026-10-14 09:27 IST |
+| ORB+EMA v1 | final-2026-10-14-adjca (sensitivity) | 12 | S3_ADJUST_CA=1, PF moves <= 0.004 | 2026-10-14 09:27 IST |
