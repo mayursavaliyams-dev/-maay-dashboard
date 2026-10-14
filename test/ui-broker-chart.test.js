@@ -21,6 +21,9 @@
  * 5. option-system.html Broker chart card: without the S1 key Save is disabled + the waiting note, no POST; with
  *    the key (mocked fetch) Save runs dryRun → confirm → POST /api/config/change {confirm:true}; cancel = no POST;
  *    a dry-run refusal stops before the dialog; Test opens with noopener and never POSTs.
+ * 8. T216 follow-up (S1 MAILBOX 2026-10-14): brokerChart.openMode / tabName from config — 'hash-ef5x' → #ef5x= in
+ *    the config tab, 'new-tab' → base URL in a new tab, unknown → copy + base URL plainly; tabName '' or not a plain
+ *    window name → new tab; label from `broker` (or `name`); built-in values only as fallback; card fields.
  */
 'use strict';
 const assert = require('assert');
@@ -138,7 +141,7 @@ eq(C.brokerFromApi({ ok: true, keys: [{ key: 'ema.fast', value: 9 }], values: { 
 
 // T210 (owner 2026-10-13): Angel One built-in default, #ef5x= fragment, config always wins
 const ANGEL = 'https://www.angelone.in/trade/tradeone/chart';
-eq(C.BROKER_DEFAULT, { broker: 'Angel One', baseUrl: ANGEL, symbolUrlTemplate: '' }, 'T210 default: Angel One, https://www.angelone.in/trade/tradeone/chart');
+eq(C.BROKER_DEFAULT, { broker: 'Angel One', baseUrl: ANGEL, symbolUrlTemplate: '', openMode: 'hash-ef5x', tabName: 'angelone-chart' }, 'T210 default (fallback only): Angel One, https://www.angelone.in/trade/tradeone/chart, openMode hash-ef5x, tab angelone-chart');
 eq(C.brokerTarget(null, 'NIFTY 28 OCT 2026 CE 24850.00', null).url, ANGEL + '#ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00', 'brokerChart absent → exact owner URL #ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00');
 eq(C.brokerTarget({ broker: '', baseUrl: '', symbolUrlTemplate: '' }, 'A&B=1 #x', null).url, ANGEL + '#ef5x=A%26B%3D1%20%23x', "live empty config ('' values) → default; & = # space encoded (no extra keys)");
 eq(C.brokerTarget({ broker: 'Dhan', baseUrl: 'https://tv.dhan.co' }, TXT, null), { mode: 'base', url: 'https://tv.dhan.co', why: '', broker: 'Dhan', builtIn: false }, 'config present → config wins (Dhan base URL, no #ef5x, no default)');
@@ -296,7 +299,7 @@ eq(C.brokerFromApi({ keys: [{ key: 'brokerChart.name', value: 'Angel One' }, { k
     const els = {}, posts = [], opens = [], confirms = [];
     const mk = (id) => els[id] || (els[id] = { id, value: (opts.vals || {})[id] || '', innerHTML: '', textContent: '', disabled: id === 'bkSave' || id === 'save', hidden: false, style: {}, cls: new Set(),
       classList: { add(c) { els[id].cls.add(c); }, remove(c) { els[id].cls.delete(c); }, toggle(c, on) { if (on) els[id].cls.add(c); else els[id].cls.delete(c); }, contains(c) { return els[id].cls.has(c); } },
-      L: {}, addEventListener(t, f) { (this.L[t] = this.L[t] || []).push(f); }, focus() {}, querySelectorAll: () => [], scrollIntoView() {} });
+      L: {}, addEventListener(t, f) { (this.L[t] = this.L[t] || []).push(f); }, focus() {}, querySelectorAll: () => [], scrollIntoView() {}, appendChild(o) { (this.kids = this.kids || []).push(o); } });
     const document = { getElementById: mk, head: { appendChild() {} }, body: { appendChild() {}, removeChild() {} }, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }), addEventListener() {} };
     const fetchMock = (u, o) => {
       const m = (o && o.method) || 'GET';
@@ -375,7 +378,7 @@ eq(C.brokerFromApi({ keys: [{ key: 'brokerChart.name', value: 'Angel One' }, { k
   // ── 6. live T179 shape (S1 MAILBOX 18:07; restart 18:17): keys type 'text' / 'url', no values.brokerChart ──
   const LIVE_KEYS = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-broker-chart-live-2026-10-13.json'), 'utf8')).keys;
   const LIVE = JSON.parse(JSON.stringify(BASE)); LIVE.keys.push(...LIVE_KEYS);
-  eq(C.brokerFromApi(LIVE), { present: true, broker: '', baseUrl: '', symbolUrlTemplate: '' }, 'live keys (text/url, all empty) → present, nothing set');
+  eq(C.brokerFromApi(LIVE), { present: true, broker: '', baseUrl: '', symbolUrlTemplate: '', openMode: '', tabName: '' }, 'live keys (text/url, all empty) → present, nothing set');
   const P7 = await runPage(LIVE, { vals: { who: 'mayur', reason: 'owner chose tv.dhan.co 2026-10-13' } });
   ok(P7.els.bkSave.disabled === true && !/Waiting for S1/.test(P7.els.bkNote.textContent), 'live key present → no waiting note; Save disabled until something changes');
   P7.input('bkName', 'Dhan'); P7.input('bkBase', 'https://tv.dhan.co'); P7.els.bkSave.onclick(); await ticks(16);
@@ -396,6 +399,68 @@ eq(C.brokerFromApi({ keys: [{ key: 'brokerChart.name', value: 'Angel One' }, { k
   ok(/TOKEN/.test(parse(kTpl, 'https://www.angelone.in/trade/tradeone/chart').err), 'template without {TOKEN}/{SYMBOL} → error');
   eq(parse(kTpl, 'https://www.angelone.in/trade/tradeone/chart#ef5x={SYMBOL}'), { v: 'https://www.angelone.in/trade/tradeone/chart#ef5x={SYMBOL}' }, 'Angel One template passes');
   ok(!('err' in parse({ type: 'int', min: 2, max: 50 }, '9')), 'int kind unchanged');
+
+  // ── 8. T216 follow-up (S1 MAILBOX 2026-10-14 00:0x): openMode + tabName come from config/option-system.json ──
+  const NAME8 = 'NIFTY 28 OCT 2026 CE 24850.00', ENC8 = '#ef5x=NIFTY%2028%20OCT%202026%20CE%2024850.00';
+  const LIVE14 = { broker: 'Angel One', baseUrl: ANGEL, symbolUrlTemplate: '', openMode: 'hash-ef5x', tabName: 'angelone-chart' };   // config/option-system.json 2026-10-14
+  eq(C.brokerFromApi({ values: { brokerChart: LIVE14 } }), Object.assign({ present: true }, LIVE14), 'values.brokerChart: openMode + tabName read with broker / baseUrl / template');
+  eq(C.brokerFromApi({ keys: [{ key: 'brokerChart.baseUrl', value: ANGEL }, { key: 'brokerChart.openMode', value: 'new-tab' }, { key: 'brokerChart.tabName', value: 'x-tab' }] }).openMode + '|' + C.brokerFromApi({ keys: [{ key: 'brokerChart.tabName', value: 'x-tab' }] }).tabName, 'new-tab|x-tab', 'dotted brokerChart.openMode / brokerChart.tabName keys read too');
+  const t14 = C.brokerTarget(LIVE14, NAME8, null);
+  eq([t14.mode, t14.url, t14.broker, t14.builtIn], ['ef5x', ANGEL + ENC8, 'Angel One', false], "live config (openMode 'hash-ef5x') → baseUrl + '#ef5x=' + encodeURIComponent(name), builtIn false");
+  eq(plainOf(C.brokerTargetTab(LIVE14, t14)), { name: 'angelone-chart', features: null, named: true }, 'live config tabName "angelone-chart" → window.open target');
+  const MY = Object.assign({}, LIVE14, { tabName: 'my-chart' });
+  eq(C.brokerTargetTab(MY, C.brokerTarget(MY, NAME8, null)).name, 'my-chart', 'the tab name is read from config (my-chart), not the built-in "angelone-chart"');
+  const OTH = { broker: 'MyBroker', baseUrl: 'https://charts.example.com/c', openMode: 'hash-ef5x', tabName: 'mb-chart' };
+  const tO = C.brokerTarget(OTH, NAME8, null);
+  eq([tO.mode, tO.url, C.brokerTargetTab(OTH, tO).name], ['ef5x', 'https://charts.example.com/c' + ENC8, 'mb-chart'], "openMode 'hash-ef5x' works for any https host (config decides, not the angelone.in host rule)");
+  const NT = Object.assign({}, LIVE14, { openMode: 'new-tab' }), tN = C.brokerTarget(NT, NAME8, null);
+  eq([tN.mode, tN.url, plainOf(C.brokerTargetTab(NT, tN))], ['base', ANGEL, { name: '_blank', features: 'noopener,noreferrer', named: false }], "openMode 'new-tab' → the base URL (no #ef5x) in a new tab with noopener, even for angelone.in");
+  const UK = Object.assign({}, LIVE14, { openMode: 'popup-xyz' }), tU = C.brokerTarget(UK, NAME8, null);
+  ok(tU.mode === 'base' && tU.url === ANGEL && /unknown openMode "popup-xyz"/.test(tU.why) && C.brokerTargetTab(UK, tU).name === '_blank', 'unknown openMode → the base URL opened plainly (new tab, noopener) + a why');
+  eq(plainOf(C.brokerTargetTab(Object.assign({}, LIVE14, { tabName: '' }), t14)), { name: '_blank', features: 'noopener,noreferrer', named: false }, "hash-ef5x with tabName '' → a new tab every click (S1 option-config.js meaning)");
+  ['_self', '_top', 'a b', 'x"y', '1abc'].forEach((bad) => eq(C.brokerTargetTab(Object.assign({}, LIVE14, { tabName: bad }), t14).name, '_blank', 'tabName ' + JSON.stringify(bad) + ' is not a plain window name → a new tab (never _self / _top)'));
+  eq(C.brokerTargetTab({ broker: 'Angel One', baseUrl: ANGEL }, C.brokerTarget({ broker: 'Angel One', baseUrl: ANGEL }, NAME8, null)).name, 'angelone-chart', 'a config without openMode (older file) keeps the T180 host rule');
+  eq(C.brokerTargetTab(null, C.brokerTarget(null, NAME8, null)).name, 'angelone-chart', 'no config → built-in fallback openMode hash-ef5x + tab angelone-chart');
+  eq(C.brokerEffective({ name: 'Angel One (name)', baseUrl: ANGEL }).broker, 'Angel One (name)', 'label: brokerChart.name accepted when broker is absent');
+
+  // click path with the live config: window.open(url, tabName) 2 args, opener nulled, label from `broker`
+  const E12 = makeEnv({ ok: true, keys: [], values: { brokerChart: Object.assign({}, LIVE14, { broker: 'Angel One Pro', tabName: 'ao-tab' }) } }), tab12 = { opener: 'PAGE' }, args12 = [];
+  E12.ctx.open = function () { args12.push([].slice.call(arguments)); return tab12; };
+  E12.fire('click', treeOf(E12.C.html(AMB)).b); await ticks();
+  eq(args12, [[ANGEL + '#ef5x=AMBUJACEM%2027%20OCT%202026%20CE%20280.00', 'ao-tab']], 'click → window.open(baseUrl#ef5x=<name>, config tabName) — 2 args, no noopener');
+  ok(tab12.opener === null && E12.copies[0] === TXT && E12.toasts[0].title === 'Opening in Angel One Pro — name copied as fallback' && /tab "ao-tab"/.test(E12.toasts[0].body) && !/built-in/.test(E12.toasts[0].body), 'opener nulled; name copied; toast label from config `broker`, tab from config, not "built-in"');
+  const E13 = makeEnv({ values: { brokerChart: Object.assign({}, LIVE14, { openMode: 'popup-xyz' }) } });
+  E13.fire('click', treeOf(E13.C.html(AMB)).b); await ticks();
+  ok(E13.opens.length === 1 && E13.opens[0].u === ANGEL && E13.opens[0].n === '_blank' && E13.opens[0].f === 'noopener,noreferrer' && E13.copies[0] === TXT && /unknown openMode/.test(E13.toasts[0].body), 'unknown openMode click → name copied + base URL in a plain new tab; the toast says why');
+  const E14 = makeEnv({ values: { brokerChart: Object.assign({}, LIVE14, { openMode: 'new-tab' }) } });
+  E14.fire('click', treeOf(E14.C.html(AMB)).b); await ticks();
+  eq(E14.opens, [{ u: ANGEL, n: '_blank', f: 'noopener,noreferrer' }], "openMode 'new-tab' click → base URL, new tab, noopener");
+  ok(blk(read('js/contract-name.js')) === blk(read('js/ui-kit.js')) && /api\.brokerTargetTab = brokerTargetTab;/.test(read('js/ui-kit.js')), 'ui-kit.js carries the same openMode / tabName code (parity block)');
+
+  // settings card: openMode / tabName shown; editable only once the server lists them
+  ok(/id="bkMode"/.test(page) && /<option value="hash-ef5x">/.test(page) && /<option value="new-tab">/.test(page) && /id="bkTab"/.test(page), 'card: Open mode (select hash-ef5x / new-tab) + Named tab fields');
+  const P8 = await runPage(WITH, { vals: { who: 'mayur', reason: 'tab name from config' } });
+  ok(P8.els.bkMode.disabled === true && P8.els.bkTab.disabled === true && /read-only/.test(P8.els.bkMode.title) && /not in the server answer yet/.test(P8.els.bkNote.textContent) === false, 'server without openMode/tabName → both fields read-only (title says why)');
+  const M = JSON.parse(JSON.stringify(BASE)); M.values.brokerChart = Object.assign({}, LIVE14);
+  const P9 = await runPage(M, { vals: { who: 'mayur', reason: 'tab name from config' } });
+  ok(P9.els.bkMode.value === 'hash-ef5x' && P9.els.bkTab.value === 'angelone-chart' && P9.els.bkMode.disabled === false && P9.els.bkTab.disabled === false && P9.els.bkSave.disabled === true, 'server with openMode/tabName → filled from config, editable, Save waits for a change');
+  P9.opens.length = 0; P9.els.bkTest.onclick();
+  eq(P9.opens, [{ u: ANGEL + ENC8, n: 'angelone-chart' }], 'Test uses the config openMode + tabName');
+  P9.input('bkTab', '_self');
+  ok(P9.els.bkTab.cls.has('bad') && P9.els.bkSave.disabled === true && /Named tab: letters/.test(P9.els.bkMsg.innerHTML), 'tabName "_self" → red + reason, Save disabled');
+  P9.input('bkTab', 'ao-tab');
+  ok(P9.els.bkSave.disabled === false, 'a valid tab name enables Save');
+  P9.els.bkSave.onclick(); await ticks(16);
+  eq(P9.posts[1] && P9.posts[1].body.patch, { brokerChart: { broker: 'Angel One', baseUrl: ANGEL, symbolUrlTemplate: '', openMode: 'hash-ef5x', tabName: 'ao-tab' } }, 'object patch carries openMode + tabName once the server has them (safe path: dryRun → confirm → confirm:true)');
+  ok(P9.posts[0].body.dryRun === true && P9.posts[1].body.confirm === true, 'the Save went dry run first, then confirm:true (mocked; never clicked live)');
+  const MD = JSON.parse(JSON.stringify(BASE)); MD.keys.push(...['broker', 'baseUrl', 'symbolUrlTemplate', 'openMode', 'tabName'].map((k) => ({ key: 'brokerChart.' + k, section: 'brokerChart', type: 'text', value: LIVE14[k] })));
+  const P10 = await runPage(MD, { vals: { who: 'mayur', reason: 'new tab mode' } });
+  P10.els.bkMode.value = 'new-tab'; (P10.els.bkMode.L.change || []).forEach((fn) => fn());
+  P10.els.bkSave.onclick(); await ticks(16);
+  eq(P10.posts[1] && P10.posts[1].body.patch, { 'brokerChart.openMode': 'new-tab' }, 'dotted keys: only the changed brokerChart.openMode is sent');
+  const MU = JSON.parse(JSON.stringify(BASE)); MU.values.brokerChart = Object.assign({}, LIVE14, { openMode: 'popup-xyz' });
+  const P11 = await runPage(MU);
+  ok(P11.els.bkMode.kids && P11.els.bkMode.kids.length === 1 && P11.els.bkMode.kids[0].value === 'popup-xyz' && P11.els.bkMode.value === 'popup-xyz' && !P11.els.bkMode.cls.has('bad'), 'an unknown openMode from config is shown as sent (extra option), not swapped');
 
   console.log('\n' + pass + ' assertions passed');
 })().catch((e) => { console.error(e); process.exit(1); });

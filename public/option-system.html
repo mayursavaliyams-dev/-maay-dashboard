@@ -96,9 +96,9 @@
   .bk{ font-size:var(--fs-sm); }
   .bk-grid{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 8px; align-items:center; margin:4px 0 6px; }
   .bk-grid label{ color:var(--muted); font-size:var(--fs-xs); white-space:nowrap; }
-  .bk-grid input{ background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:4px 6px; font:inherit; font-size:var(--fs-sm); width:100%; min-width:0; }
-  .bk-grid input.bad{ border-color:var(--red); } .bk-grid input.dirty{ border-color:var(--amber); }
-  .bk-grid input:disabled{ opacity:.6; }
+  .bk-grid input, .bk-grid select{ background:var(--bg2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:4px 6px; font:inherit; font-size:var(--fs-sm); width:100%; min-width:0; }
+  .bk-grid input.bad, .bk-grid select.bad{ border-color:var(--red); } .bk-grid input.dirty, .bk-grid select.dirty{ border-color:var(--amber); }
+  .bk-grid input:disabled, .bk-grid select:disabled{ opacity:.6; }
   .bk-note{ font-size:var(--fs-xs); color:var(--amber); font-weight:700; overflow-wrap:anywhere; }
   .bk-note:empty{ display:none; }
   .bk .why{ margin-bottom:6px; overflow-wrap:anywhere; }
@@ -160,8 +160,10 @@
           <label for="bkName">Broker name</label><input id="bkName" maxlength="40" placeholder="Angel One (built-in default)" spellcheck="false" autocomplete="off">
           <label for="bkBase">Base URL</label><input id="bkBase" maxlength="500" placeholder="https://www.angelone.in/trade/tradeone/chart (built-in default)" spellcheck="false" autocomplete="off" inputmode="url">
           <label for="bkTpl">URL template</label><input id="bkTpl" maxlength="500" placeholder="optional: https://…{TOKEN}… or …{SYMBOL}…" spellcheck="false" autocomplete="off" inputmode="url">
+          <label for="bkMode">Open mode</label><select id="bkMode" title="brokerChart.openMode — hash-ef5x = baseUrl#ef5x=&lt;contract name&gt; in one named tab (the userscript switches the chart); new-tab = the base URL / template in a new tab"><option value="">(not set — host rule)</option><option value="hash-ef5x">hash-ef5x — #ef5x=&lt;name&gt; in one named tab</option><option value="new-tab">new-tab — base URL in a new tab</option></select>
+          <label for="bkTab">Named tab</label><input id="bkTab" maxlength="40" placeholder="angelone-chart ('' = a new tab every click)" spellcheck="false" autocomplete="off" title="brokerChart.tabName — the window.open target reused by hash-ef5x (letters, digits, - and _)">
         </div>
-        <div class="why">Click "↗ Broker" = the exact name (e.g. <span class="num">AMBUJACEM 27 OCT 2026 CE 280.00</span>) is copied and the broker chart opens. <b>Built-in default (owner, T210): Angel One</b> — <span class="num">https://www.angelone.in/trade/tradeone/chart#ef5x=&lt;exact name&gt;</span> in ONE reused tab "angelone-chart" (the userscript switches the chart; the name stays copied as fallback). It is used only while the fields below are empty on the server; a saved base URL or template always wins. Another broker: the <b>base URL</b> opens in a new tab — paste the name in its symbol search. Optional <b>URL template</b> (deep link): <b class="num">{TOKEN}</b> = Dhan securityId of the contract, <b class="num">{SYMBOL}</b> = the exact contract text; used when the contract has what the template needs, else the base URL. https only. Never put a login or session token in these links — a link with token=/session=/auth=/access_token=/jwt=/key=/password= or user:pass@ is refused and never opened. Middle-click or long-press a contract name does the same; a normal click keeps our chart.</div>
+        <div class="why">Click "↗ Broker" = the exact name (e.g. <span class="num">AMBUJACEM 27 OCT 2026 CE 280.00</span>) is copied and the broker chart opens. <b>Built-in default (owner, T210): Angel One</b> — <span class="num">https://www.angelone.in/trade/tradeone/chart#ef5x=&lt;exact name&gt;</span> in ONE reused tab "angelone-chart" (the userscript switches the chart; the name stays copied as fallback). It is used only while the fields below are empty on the server; a saved base URL or template always wins. <b>Open mode</b> and <b>Named tab</b> come from the config too (brokerChart.openMode / tabName): hash-ef5x = #ef5x=&lt;name&gt; in the named tab ('' = a new tab every click), new-tab = the base URL in a new tab; an unknown mode copies the name and opens the base URL plainly. Another broker: the <b>base URL</b> opens in a new tab — paste the name in its symbol search. Optional <b>URL template</b> (deep link): <b class="num">{TOKEN}</b> = Dhan securityId of the contract, <b class="num">{SYMBOL}</b> = the exact contract text; used when the contract has what the template needs, else the base URL. https only. Never put a login or session token in these links — a link with token=/session=/auth=/access_token=/jwt=/key=/password= or user:pass@ is refused and never opened. Middle-click or long-press a contract name does the same; a normal click keeps our chart.</div>
         <div class="bar"><button class="btn" id="bkTest" type="button" title="Opens the link for a sample contract (NIFTY 28 OCT 2026 CE 24850.00): Angel One #ef5x= in the tab angelone-chart, or the template / base URL — saves nothing">Test</button><button class="btn primary" id="bkSave" type="button" disabled>Save broker chart</button><span id="bkMsg" class="bk-msg"></span></div>
       </div>
       <div class="card scroll">
@@ -492,15 +494,27 @@
      Read from GET /api/option-system (values.brokerChart or brokerChart.* keys). Until the server has the key the
      card shows "waiting for S1 config key — Save disabled" and never POSTs an unknown key. Save = the same safe path
      as the main Save: who + reason → server dryRun → confirm dialog (old → new) → POST /api/config/change confirm:true. */
-  var BK = { present: false, broker: '', baseUrl: '', symbolUrlTemplate: '' }, BK_F = { broker: 'bkName', baseUrl: 'bkBase', symbolUrlTemplate: 'bkTpl' };
+  /* T216 follow-up (S1 MAILBOX 2026-10-14 00:0x): brokerChart.openMode ('hash-ef5x' | 'new-tab') + brokerChart.tabName are
+     config keys too (option-config.js validates them: oneOf / text 40). They are editable here only once GET
+     /api/option-system carries them (modeKeys); before S1's restart the two fields are read-only and never sent. */
+  var BK = { present: false, broker: '', baseUrl: '', symbolUrlTemplate: '', openMode: '', tabName: '' }, BK_F = { broker: 'bkName', baseUrl: 'bkBase', symbolUrlTemplate: 'bkTpl', openMode: 'bkMode', tabName: 'bkTab' };
+  var BK_LBL = { broker: 'Broker name', baseUrl: 'Base URL', symbolUrlTemplate: 'URL template', openMode: 'Open mode', tabName: 'Named tab' };
+  var BK_MODES = ['hash-ef5x', 'new-tab'], bkModeKeys = false, bkExtraMode = null;
+  function bkHasModeKeys(d) {
+    var bc = d && d.values && d.values.brokerChart && typeof d.values.brokerChart === 'object' ? d.values.brokerChart : null;
+    if (bc && ('openMode' in bc || 'tabName' in bc)) return true;
+    return (d && d.keys || []).some(function (k) { return /^brokerChart.(openMode|tabName)$/.test(k.key); });
+  }
   var BK_SAMPLE = { text: 'NIFTY 28 OCT 2026 CE 24850.00', sid: '35001' };   // Test only — a made-up sample, never saved
   var CK = function () { return window.agContract || null; };
-  function bkVals() { return { broker: String($('bkName').value || '').trim(), baseUrl: String($('bkBase').value || '').trim(), symbolUrlTemplate: String($('bkTpl').value || '').trim() }; }
+  function bkVals() { return { broker: String($('bkName').value || '').trim(), baseUrl: String($('bkBase').value || '').trim(), symbolUrlTemplate: String($('bkTpl').value || '').trim(), openMode: String($('bkMode').value || '').trim(), tabName: String($('bkTab').value || '').trim() }; }
   function bkErrors(v) {
     var C = CK(), e = {};
     if (!C) { e.baseUrl = 'contract-name.js did not load'; return e; }
     if (/[<>"]/.test(v.broker)) e.broker = 'no < > " in the name';
     if (v.baseUrl) { var a = C.isSafeBrokerUrl(v.baseUrl); if (!a.ok) e.baseUrl = a.why; }
+    if (v.openMode && BK_MODES.indexOf(v.openMode) < 0 && v.openMode !== BK.openMode) e.openMode = 'hash-ef5x or new-tab';
+    if (v.tabName && !/^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(v.tabName)) e.tabName = "letters, digits, - and _ (start with a letter); '' = a new tab every click";
     if (v.symbolUrlTemplate) {
       if (!/\{(TOKEN|SYMBOL)\}/.test(v.symbolUrlTemplate)) e.symbolUrlTemplate = 'a template needs {TOKEN} or {SYMBOL}';
       else { var b = C.isSafeBrokerUrl(v.symbolUrlTemplate); if (!b.ok) e.symbolUrlTemplate = b.why; }
@@ -513,26 +527,37 @@
     Object.keys(BK_F).forEach(function (k) { var el = $(BK_F[k]); el.classList.toggle('bad', !!e[k]); el.classList.toggle('dirty', !e[k] && ch.indexOf(k) >= 0); });
     $('bkSave').disabled = !BK.present || keys.length > 0 || !ch.length;
     var effB = CK() && CK().brokerEffective ? CK().brokerEffective(BK) : null;
-    $('bkNote').textContent = !BK.present ? 'Waiting for S1 config key (brokerChart in option-system.json) — Save disabled. Until then ↗ Broker uses the built-in default: Angel One (' + (effB ? effB.baseUrl : '') + '#ef5x=<name>). The fields and Test work; nothing is sent.' : effB && effB.builtIn ? 'No broker URL saved yet — ↗ Broker uses the built-in default: Angel One (' + effB.baseUrl + '#ef5x=<name>, tab "angelone-chart"). Saving a URL here replaces it.' : '';
-    if (keys.length) $('bkMsg').innerHTML = '<span class="err">' + esc(keys.map(function (k) { return ({ broker: 'Broker name', baseUrl: 'Base URL', symbolUrlTemplate: 'URL template' })[k] + ': ' + e[k]; }).join(' · ')) + '</span>';
+    $('bkNote').textContent = !BK.present ? 'Waiting for S1 config key (brokerChart in option-system.json) — Save disabled. Until then ↗ Broker uses the built-in default: Angel One (' + (effB ? effB.baseUrl : '') + '#ef5x=<name>). The fields and Test work; nothing is sent.' : effB && effB.builtIn ? 'No broker URL saved yet — ↗ Broker uses the built-in default: Angel One (' + effB.baseUrl + '#ef5x=<name>, tab "angelone-chart"). Saving a URL here replaces it.' : !bkModeKeys ? 'Open mode / Named tab are not in the server answer yet (S1 restart) — shown read-only; ↗ Broker uses the host rule until then.' : '';
+    if (keys.length) $('bkMsg').innerHTML = '<span class="err">' + esc(keys.map(function (k) { return BK_LBL[k] + ': ' + e[k]; }).join(' · ')) + '</span>';
     else if (!/ok|err/.test($('bkMsg').innerHTML) || ch.length) $('bkMsg').innerHTML = ch.length ? '<span class="muted">' + ch.length + ' unsaved change' + (ch.length > 1 ? 's' : '') + '</span>' : '';
   }
   function bkSync() {
     var C = CK(), was = BK, v = bkVals();
-    BK = C ? C.brokerFromApi(D) : { present: false, broker: '', baseUrl: '', symbolUrlTemplate: '' };
+    BK = C ? C.brokerFromApi(D) : { present: false, broker: '', baseUrl: '', symbolUrlTemplate: '', openMode: '', tabName: '' };
+    bkModeKeys = bkHasModeKeys(D);
+    /* a mode the page does not know (newer server) is shown as sent, not silently swapped for another option */
+    if (BK.openMode && BK_MODES.indexOf(BK.openMode) < 0 && bkExtraMode !== BK.openMode) {
+      bkExtraMode = BK.openMode;
+      var opt = document.createElement('option'); opt.value = BK.openMode; opt.textContent = BK.openMode + ' (from config — unknown here: base URL opened plainly)'; $('bkMode').appendChild(opt);
+    }
     Object.keys(BK_F).forEach(function (k) { if (v[k] === (was[k] || '')) $(BK_F[k]).value = BK[k] || ''; });   // keep what the owner is typing
+    ['bkMode', 'bkTab'].forEach(function (id) {
+      var base = String($(id).title || '').replace(/ — read-only.*$/, '');
+      $(id).disabled = !bkModeKeys;
+      $(id).title = bkModeKeys ? base : base + ' — read-only: the server does not list this key yet (after S1\'s restart it is editable)';
+    });
     bkUpdate();
   }
-  Object.keys(BK_F).forEach(function (k) { $(BK_F[k]).addEventListener('input', bkUpdate); });
+  Object.keys(BK_F).forEach(function (k) { $(BK_F[k]).addEventListener('input', bkUpdate); $(BK_F[k]).addEventListener('change', bkUpdate); });
   $('bkTest').onclick = function () {
     var C = CK(), v = bkVals();
     if (!C) { $('bkMsg').innerHTML = '<span class="err">contract-name.js did not load</span>'; return; }
     var t = C.brokerTarget(v, BK_SAMPLE.text, BK_SAMPLE.sid);
     if (t.mode === 'refused') { $('bkMsg').innerHTML = '<span class="err">Not opened — ' + esc(t.why) + '</span>'; return; }
     if (t.mode === 'none') { $('bkMsg').innerHTML = '<span class="err">Nothing to test — type a base URL or a URL template first.</span>'; return; }
-    var o = C.openBrokerUrl(t.url);   // T210: Angel One → the named tab 'angelone-chart' (opener nulled); others → new tab, noopener
+    var o = C.openBrokerUrl(t.url, C.brokerTargetTab ? C.brokerTargetTab(v, t) : null);   // T216: the config tabName (opener nulled) / new-tab mode → new tab, noopener
     if (o.blocked || !o.opened) { $('bkMsg').innerHTML = '<span class="err">The browser blocked the tab (allow popups for this page): ' + esc(t.url) + '</span>'; return; }
-    $('bkMsg').innerHTML = '<span class="ok">Test opened (' + (t.mode === 'deep' ? 'template with the sample ' + esc(BK_SAMPLE.text) + ' / securityId ' + BK_SAMPLE.sid : t.mode === 'ef5x' ? esc(t.broker) + ' #ef5x= with the sample ' + esc(BK_SAMPLE.text) + ' in the tab "' + esc(o.tab.name) + '"' + (t.builtIn ? ' · built-in default' : '') : 'base URL') + '): ' + esc(t.url) + ' — nothing saved</span>';
+    $('bkMsg').innerHTML = '<span class="ok">Test opened (' + (t.mode === 'deep' ? 'template with the sample ' + esc(BK_SAMPLE.text) + ' / securityId ' + BK_SAMPLE.sid : t.mode === 'ef5x' ? esc(t.broker) + ' #ef5x= with the sample ' + esc(BK_SAMPLE.text) + ' in the tab "' + esc(o.tab.name) + '"' + (t.builtIn ? ' · built-in default' : '') : 'base URL' + (o.tab && o.tab.named ? ' in the tab "' + esc(o.tab.name) + '"' : ' in a new tab') + (t.why ? ' · ' + esc(t.why) : '')) + '): ' + esc(t.url) + ' — nothing saved</span>';
   };
   $('bkSave').onclick = function () {
     var v = bkVals(), e = bkErrors(v), ch = bkChanged(v);
@@ -544,7 +569,7 @@
     if (reason.length < 5) { $('bkMsg').innerHTML = '<span class="err">Not saved: write a reason (top bar, at least 5 characters).</span>'; $('reason').classList.add('bad'); $('reason').focus(); return; }
     /* the server's own shape: dotted brokerChart.* keys when it lists them, else the brokerChart object */
     var dotted = (D && D.keys || []).some(function (k) { return /^brokerChart\./.test(k.key); }), p = {};
-    if (dotted) ch.forEach(function (k) { p['brokerChart.' + k] = v[k]; }); else p.brokerChart = { broker: v.broker, baseUrl: v.baseUrl, symbolUrlTemplate: v.symbolUrlTemplate };
+    if (dotted) ch.forEach(function (k) { p['brokerChart.' + k] = v[k]; }); else { p.brokerChart = { broker: v.broker, baseUrl: v.baseUrl, symbolUrlTemplate: v.symbolUrlTemplate }; if (bkModeKeys) { p.brokerChart.openMode = v.openMode; p.brokerChart.tabName = v.tabName; } }
     var lines = ch.map(function (k) { return 'brokerChart.' + k + ':  ' + JSON.stringify(BK[k] || '') + '  →  ' + JSON.stringify(v[k]); });
     $('bkSave').disabled = true;
     var dry = MODE === 'new' ? postJson('/api/config/change', { file: 'option-system', patch: p, dryRun: true }).catch(function (er) { if (window.agCatch) window.agCatch('broker.save.dry', er, 'dry run failed — the confirm dialog still runs; the server re-checks'); return null; }) : Promise.resolve(null);

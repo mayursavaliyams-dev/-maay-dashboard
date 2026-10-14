@@ -3882,3 +3882,46 @@ other errors → "could not read (HTTP n — reason)". Headless 1366/900/390 GET
 Test: test/ui-reaction-ladder.test.js (13).
 
 **Rollback.** `git revert` the T217 commit. Static file, no restart.
+
+## T216 final — "Signal: SENSEX only (by design)" + follow S1's `use` route — 2026-10-14 00:2x (S2)
+
+Owner + S1 MAILBOX 2026-10-14 00:0x: `/api/signal` = the AmiBroker AFL poll of the SENSEX expiry engine; SENSEX only is
+INTENDED (config/signal-routes.json: uiText, byDesign, otherIndex NIFTY → /api/signal/nifty, SENSEX → /api/signal/sensex,
+BANKNIFTY → null). Commit 5a69fef7 is kept (the page asks /api/signal only for SENSEX — a 400 would be a console error).
+
+- `SIG_ROUTES` in dashboard.html = a copy of that config (byDesign, message = uiText, use = otherIndex); the test
+  compares it with the file, so a wording change in S1's config fails the test until the copy follows.
+- Other index → the stub answer {ok:false, error:'SENSEX_ONLY', byDesign, message, use}. Text = the payload `message`
+  when byDesign is true, else the owner text "Signal: SENSEX only (by design)"; orb "—", entry / SL / T2 / T3 "—".
+- `use` for the index (string or per-index map; only `/api/signal/<name>` is followed) → GET `<route>?track=0`
+  (track=0: the 6 s poll never feeds the confluence learner). Shape (signal-engine.js buildPlan): signal BUY CALL /
+  BUY PUT / NO TRADE, strike, optionType, entry, stopLoss, target2, target3, probability, confidence, reason. Shown
+  normally (orb CALL / PUT / "NO TRADE", contract, probability bar, numbers), the reason names the engine: "— /api/signal/nifty
+  (Module 11 plan; /api/signal is SENSEX only by design)". HTTP error / ok:false / no signal → the by-design text and
+  "—", through dashCatch with a why (no console error). BANKNIFTY (null) → no request at all.
+- A poll that lands after the index changed is not painted (the plan GET made the poll longer).
+- Live 00:1x: /api/signal/nifty?track=0 200 in 0.3 s, NO TRADE (expiry status UNKNOWN); /api/signal/banknifty 404.
+
+Test: test/ui-dashboard-signal.test.js 6 → 36 (runs the page's own loadPositioning() in a vm).
+**Rollback.** `git revert` the T216-final commit (5a69fef7 stays). Static file, no restart.
+
+## T210 config keys — ↗ Broker reads brokerChart.openMode / tabName — 2026-10-14 00:2x (S2)
+
+config/option-system.json brokerChart = {broker 'Angel One', baseUrl https://www.angelone.in/trade/tradeone/chart,
+symbolUrlTemplate '', openMode 'hash-ef5x', tabName 'angelone-chart'}; option-config.js validates openMode
+oneOf(new-tab, hash-ef5x) and tabName text(40) ("'' = a new tab every click").
+
+Shared block (contract-name.js = ui-kit.js, parity test):
+- brokerFromApi reads openMode + tabName (values.brokerChart or dotted keys); label = `broker`, else `name`.
+- openMode 'hash-ef5x' → baseUrl + '#ef5x=' + encodeURIComponent(exact name) for ANY https host (config decides);
+  'new-tab' → the base URL / template in a new tab (noopener); unknown → copy + base URL opened plainly (new tab,
+  noopener) and the toast says "unknown openMode …". No openMode (older config) → the T180 angelone.in host rule.
+- brokerTargetTab(cfg, t): hash-ef5x + a plain window name (letter first, letters/digits/-/_ , ≤40) → window.open(url,
+  tabName) with no features, opener nulled; tabName '' or not plain (_self, _top, spaces, quotes) → new tab, noopener.
+- Built-in default {Angel One, baseUrl, hash-ef5x, angelone-chart} only while the config has no URL. Toast label from
+  config `broker`; localStorage copy carries the two new keys.
+Settings card (option-system.html): Open mode select + Named tab field, filled from config; read-only (title says why)
+until GET /api/option-system lists the keys; Test uses them; Save via the same safe path (dry run → confirm →
+POST /api/config/change confirm:true) — tested with mocks only, never clicked live. An unknown mode from config is
+shown as sent (extra option). Test: test/ui-broker-chart.test.js 150 → 182.
+**Rollback.** `git revert` the T216-final commit. Static files, no restart.

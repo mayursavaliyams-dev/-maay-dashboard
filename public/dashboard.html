@@ -2356,23 +2356,66 @@ async function loadStrikeTimeline(){
 // ── Live signals & positioning (signal orb · max-pain/PCR · trend tactics · OI buildup) ──
 let POS_INST = 'NIFTY';
 function setPosInst(i){ linkInst(i); }
+/* T216 final: copy of config/signal-routes.json ['/api/signal'] (uiText, byDesign, otherIndex) — S1 owns the config;
+   test/ui-dashboard-signal.test.js compares this copy with the file. */
+const SIG_BY_DESIGN = 'Signal: SENSEX only (by design)';
+const SIG_ROUTES = { byDesign: true, message: SIG_BY_DESIGN, use: { NIFTY: '/api/signal/nifty', SENSEX: '/api/signal/sensex', BANKNIFTY: null } };
+/* the route a SENSEX_ONLY answer names for this index: `use` is a string (per-index 400 body) or a map {INST: route|null} */
+function sigUseRoute(sig, inst) {
+  const u = sig && sig.use;
+  const r = typeof u === 'string' ? u : (u && typeof u === 'object' && Object.prototype.hasOwnProperty.call(u, inst) ? u[inst] : null);
+  return typeof r === 'string' && /^\/api\/signal\/[a-z]+$/.test(r) ? r : null;
+}
+/* GET the `use` route → the plan, or null (HTTP error / ok:false / no signal) → the by-design text stays */
+function sigPlan(route) {
+  return fetch(`${API}${route}?track=0`, { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : Promise.reject(new Error(route + ' HTTP ' + r.status)))
+    .then(j => (j && j.ok !== false && j.signal) ? j : null)
+    .catch(e => { dashCatch('dash.signal-use' + route, e, 'by-design text + "—" kept'); return null; });
+}
 async function loadPositioning(){
   const inst = POS_INST, ix = inst.toLowerCase();
   const fmt = (v,d=1)=>{ const n=parseFloat(v); return isFinite(n)&&n!==0?n.toLocaleString('en-IN',{maximumFractionDigits:d}):'—'; };
   const gj = u => fetch(`${API}${u}`, { cache:'no-store' }).then(r=>r.json()).catch(()=>null);
   /* T216: /api/signal is the AmiBroker SENSEX poll — for any other index it answers 400 SENSEX_ONLY,
-     so it is asked for SENSEX only; other indices show that in words, never a WAIT orb. */
-  const [sig, mp, pcr, brk, oi] = await Promise.all([
-    inst === 'SENSEX' ? gj(`/api/signal?inst=${inst}`) : Promise.resolve({ ok: false, error: 'SENSEX_ONLY', inst }),
+     so it is asked for SENSEX only; other indices show that in words, never a WAIT orb.
+     T216 final (owner 2026-10-14, S1 MAILBOX 00:0x): SENSEX only is BY DESIGN (config/signal-routes.json). The page
+     still never asks /api/signal for another index (a 400 is a console error); it builds the same answer from
+     SIG_ROUTES (a copy of that config — the test fails if they drift). A route in `use` for the index is followed
+     (NIFTY → /api/signal/nifty = the Module 11 plan, ?track=0 so the poll never feeds the learner); none (BANKNIFTY)
+     or no plan → "Signal: SENSEX only (by design)" (the payload's message when byDesign) and "—" numbers. */
+  const sigStub = inst === 'SENSEX' ? null : { ok: false, error: 'SENSEX_ONLY', inst, byDesign: SIG_ROUTES.byDesign, message: SIG_ROUTES.message,
+    use: Object.prototype.hasOwnProperty.call(SIG_ROUTES.use, inst) ? SIG_ROUTES.use[inst] : null };
+  const useRoute = sigStub ? sigUseRoute(sigStub, inst) : null;
+  const [sig, plan, mp, pcr, brk, oi] = await Promise.all([
+    sigStub ? Promise.resolve(sigStub) : gj(`/api/signal?inst=${inst}`),
+    useRoute ? sigPlan(useRoute) : Promise.resolve(null),
     gj(`/api/options/maxpain?instrument=${inst}`), gj(`/api/options/pcr?instrument=${inst}`),
     gj(`/api/breakouts?inst=${inst}`), gj(`/api/options/oi-analysis?instrument=${inst}`),
   ]);
+  if (inst !== POS_INST) return;   // the index changed while this poll was in flight — the next poll paints it
   // Signal orb
-  if (sig && sig.ok === false) {
+  if (plan) {
+    /* the route `use` named (Module 11 plan: signal BUY CALL / BUY PUT / NO TRADE, strike, optionType, entry,
+       stopLoss, target2, target3, probability, confidence, reason) — shown as its own engine, named in the reason */
+    const ps = String(plan.signal || '').toUpperCase(), side = ps === 'BUY CALL' ? 'CALL' : ps === 'BUY PUT' ? 'PUT' : null;
+    const orb = document.getElementById('sigOrb'); orb.textContent = side || (ps || 'NO TRADE'); orb.className = 'orb ' + (side || 'WAIT');
+    document.getElementById('sigStk').textContent = side && plan.strike ? agContract.text([plan.instrument || inst, plan.expiry, plan.optionType || (side === 'PUT' ? 'PE' : 'CE'), plan.strike]) : `${plan.instrument || inst} · no trade`;
+    const pr = Number(plan.probability);
+    document.getElementById('sigConf').style.width = (isFinite(pr) ? Math.max(0, Math.min(100, pr)) : 0) + '%';
+    document.getElementById('sigRsn').textContent = `${isFinite(pr) ? pr + '% prob · ' : ''}${plan.confidence ? plan.confidence + ' · ' : ''}${plan.reason || ''} — ${useRoute} (Module 11 plan; /api/signal is SENSEX only by design)`;
+    document.getElementById('sigEntry').textContent = fmt(plan.entry);
+    document.getElementById('sigSL').textContent = fmt(plan.stopLoss);
+    document.getElementById('sigT2').textContent = fmt(plan.target2);
+    document.getElementById('sigT3').textContent = fmt(plan.target3);
+  } else if (sig && sig.ok === false) {
     const orb = document.getElementById('sigOrb'); orb.textContent = '—'; orb.className = 'orb WAIT';
-    document.getElementById('sigStk').textContent = sig.error === 'SENSEX_ONLY' ? `signal: SENSEX only — not available for ${inst}` : `signal: ${sig.error || 'not available'}`;
+    const sxOnly = sig.error === 'SENSEX_ONLY' || sig.code === 'SENSEX_ONLY';
+    document.getElementById('sigStk').textContent = sxOnly ? ((sig.byDesign === true && sig.message) ? String(sig.message) : SIG_BY_DESIGN) : `signal: ${sig.error || 'not available'}`;
     document.getElementById('sigConf').style.width = '0%';
-    document.getElementById('sigRsn').textContent = sig.error === 'SENSEX_ONLY' ? 'the signal orb reads the AmiBroker SENSEX poll; pick SENSEX to see it' : (sig.detail || '');
+    document.getElementById('sigRsn').textContent = sxOnly
+      ? `${inst}: ${useRoute ? useRoute + ' gave no plan right now' : 'no signal engine for this index'} · the orb reads /api/signal = the AmiBroker SENSEX poll; pick SENSEX to see it`
+      : (sig.detail || '');
     ['sigEntry', 'sigSL', 'sigT2', 'sigT3'].forEach(id => { document.getElementById(id).textContent = '—'; });
   } else if (sig) {
     const s = (sig.signal||'WAIT').toUpperCase();
