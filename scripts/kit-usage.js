@@ -43,8 +43,9 @@ const dayOf = (d) => fmtLocal(d).slice(0, 10);
 // Claude Code CLI wording seen so far: "Claude AI usage limit reached|<epoch>",
 // "Claude usage limit reached. Your limit will reset at 3pm (Asia/Calcutta).",
 // "You've hit your limit · resets 4pm (Asia/Calcutta)", "5-hour limit reached ∙ resets 3am",
-// "Opus weekly limit reached ∙ resets Oct 15, 3pm". A bot/Dhan "daily limit" must NOT match.
-const CLAUDE_LIMIT_RE = /(claude(?: ai)? usage limit reached|usage limit reached|you(?:'|’)?ve hit your (?:usage )?limit|hit your (?:usage )?limit|\b(?:5-hour|five-hour|weekly|session|opus|sonnet)(?: weekly)? limit reached)/i;
+// "Opus weekly limit reached ∙ resets Oct 15, 3pm", "You've hit your session limit · resets 10:10pm (Asia/Kolkata)"
+// (T242, 10-14). A bot/Dhan "daily limit" must NOT match.
+const CLAUDE_LIMIT_RE = /(claude(?: ai)? usage limit reached|usage limit reached|hit your (?:usage |session |weekly |5-hour |opus |sonnet )?limit|\b(?:5-hour|five-hour|weekly|session|opus|sonnet)(?: weekly)? limit reached)/i;
 const RATE_ERR_RE = /rate_limit_error/i;
 
 // the agent's own output: the run log minus the kit header/end lines and CLI settings warnings

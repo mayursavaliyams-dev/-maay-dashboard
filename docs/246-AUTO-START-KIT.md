@@ -374,3 +374,21 @@ S3 17 on market days (only 16:18–08:18) and 24 at weekends, Get-KitRuns == the
 counting a repetition begun the evening before), policy = retry, decide() for both policies, and a WhatIf
 end-to-end: limit hit → the next loop RUNS → the 22:30 plan runs Claude, hits the limit and also writes
 its local summary → an S3 dry run with a 0.1-min cap is floored at 1 min (exit 0, no 124).
+
+## 19. T242 — "You've hit your session limit" was not detected (S1, 2026-10-14 23:1x)
+
+**Measured.** On 10-14 six scheduled runs ended in 3-8 s with exit 1 and the single output line
+`You've hit your session limit · resets 10:10pm (Asia/Kolkata)`: S1-LOOP 20:03, S1-PUSHGATE 21:00, S1-LOOP 21:03,
+S1-LOOP 22:03, S2-LOOP 20:33, S2-LOOP 21:33 (logs/sessions/*-20261014-*.log). `kit-usage.js detect` returned
+`limited:false` for all six, so runs.jsonl says `usageLimited:false`, `kit-usage.js stats` says
+"usage limit: never detected", and the never-skip 21:00 PUSHGATE wrote no local summary. Cause: `CLAUDE_LIMIT_RE`
+knew "hit your limit" and "hit your usage limit" but not "hit your **session** limit".
+
+**Fix.** `CLAUDE_LIMIT_RE` alternative is now `hit your (?:usage |session |weekly |5-hour |opus |sonnet )?limit`
+(the old `you've hit your (usage )?limit` alternative is covered by it). Re-scan of every S1/S2/S3 log of 10-13 + 10-14:
+exactly those 6 runs are `limited`, reset 2026-10-14 22:10 (parsed); no other log matches (no false positive).
+Tests: test/auto-start-kit.test.js +2 checks (failed first) → 134/134.
+
+**Not changed.** runs.jsonl / usage-limit.json are not rewritten for the past (runtime logs, append-only); the six runs
+stay `usageLimited:false` there, so the 10-14 stats under-count by 6 — said in DAILY-REPORT 10-14. Policy stays `retry`:
+every next slot tries again (the 22:30 PLAN and 22:33 S2 runs did, after the 22:10 reset).

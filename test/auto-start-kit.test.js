@@ -118,6 +118,11 @@ const det = (body, exit) => K.detectUsageLimit({ text: hdr + body, exitCode: exi
   eq([x.limited, x.resetAt, x.resetSource], [true, '2026-10-14T15:00:00', 'parsed'], '"limit will reset at 3pm" -> limited, reset today 15:00');
   x = det("You've hit your limit · resets 4pm (Asia/Calcutta)\n", 1);
   eq([x.limited, x.resetAt], [true, '2026-10-14T16:00:00'], '"You\'ve hit your limit · resets 4pm" -> 16:00');
+  // T242: the 10-14 20:03-22:03 runs (S1 x4, S2 x2) all ended with this line and were recorded usageLimited:false
+  x = det("You've hit your session limit · resets 10:10pm (Asia/Kolkata)\n", 1);
+  eq([x.limited, x.resetAt, x.resetSource], [true, '2026-10-14T22:10:00', 'parsed'], '"You\'ve hit your session limit · resets 10:10pm" (10-14 wording) -> limited, 22:10');
+  x = det("You've hit your weekly limit · resets Oct 15, 3pm\n", 1);
+  eq([x.limited, x.resetAt], [true, '2026-10-15T15:00:00'], '"You\'ve hit your weekly limit" -> limited, that date');
   x = det('5-hour limit reached ∙ resets 3am\n', 1);
   eq([x.limited, x.resetAt], [true, '2026-10-15T03:00:00'], '"5-hour limit reached ∙ resets 3am" (already past today) -> tomorrow 03:00');
   x = det('Opus weekly limit reached ∙ resets Oct 15, 3pm\n', 1);
