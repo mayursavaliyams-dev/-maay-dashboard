@@ -78,6 +78,24 @@ ok(map.ABB.ltp === 7010 && map.ABB.atmCE === by('ABB').atmCE, 'delta changes onl
 eq(FL.mergeRows(map, [{ symbol: 'ABB', ltp: 7010, updatedAt: 'x' }]), [], 'same values → no change');
 eq(FL.mergeRows(map, [{ symbol: 'NEWCO', ltp: 1 }]), ['NEWCO'], 'a new symbol in a delta is added');
 
+// ── T240: "base = bhav <day>" from refs.lastBhav (label only) ─────────────
+eq(FL.prevWeekday('2026-10-14'), '2026-10-13', 'prevWeekday: Wed → Tue');
+eq(FL.prevWeekday('2026-10-12'), '2026-10-09', 'prevWeekday: Mon → Fri (weekend skipped)');
+eq(FL.prevWeekday('bad'), null, 'prevWeekday: bad day → null');
+const live = FL.bhavBase(FIX.refs, FIX.universe.day);
+eq([FIX.refs.lastBhav, FIX.universe.day], ['eq-20261012.csv.gz', '2026-10-14'], 'fixture = live answer with lastBhav 2 days old');
+eq(live.day, '2026-10-12', 'day read from the file name as sent');
+ok(live.stale === true && /2-day change/.test(live.text) && /base = bhav 2026-10-12/.test(live.text), 'older than the previous weekday → stale, "(2-day change)"');
+ok(/eq-20261012\.csv\.gz/.test(live.tip) && /2026-10-13/.test(live.tip) && /holidays not checked/.test(live.tip), 'tooltip names the file, the expected day and the holiday caveat');
+const fresh = FL.bhavBase({ lastBhav: 'eq-20261009.csv.gz' }, '2026-10-12');
+ok(fresh.stale === false && fresh.text === 'base = bhav 2026-10-09', 'Friday bhav on a Monday session → not stale, plain label');
+const none = FL.bhavBase(null, '2026-10-14');
+ok(none.day === null && none.stale === null && none.text === 'base = bhav —' && /not sent/.test(none.tip), 'no refs → "—" + "not sent", never a guessed day');
+const noDay = FL.bhavBase({ lastBhav: 'eq-20261013.csv.gz' }, null);
+ok(noDay.stale === null && /session day unknown/.test(noDay.tip), 'no session day → stale unknown, not amber');
+ok(/id="flBase"[^>]*hidden/.test(read('watchlists.html')) && /\.tag\.no\{/.test(read('watchlists.html')), 'page: base chip (hidden until data) + amber .tag.no style');
+ok(/S\.refs = p\.refs/.test(read('js/fo-live.js')) && /classList\.toggle\('no', !!\(b && b\.stale\)\)/.test(read('js/fo-live.js')), 'refs taken from every answer; amber only when stale is true');
+
 // ── page wiring (static) ──────────────────────────────────────────────────
 const html = read('watchlists.html'), js = read('js/fo-live.js');
 ok(/id="flToggle"/.test(html) && /id="flCard"[^>]*hidden/.test(html), 'F&O LIVE toggle + card (hidden until on)');

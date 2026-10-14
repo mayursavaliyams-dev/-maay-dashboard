@@ -4018,3 +4018,25 @@ report hours, page wiring (GET only, never /plan, agCatch, no inner scroll CSS, 
 0 /plan asks, console only the favicon 404. Shots reports/ui/2026-10-14/t231/.
 
 **Rollback.** `git revert` the T231 commit. Static files, no restart.
+
+## T240 — Watchlist F&O LIVE: "base = bhav <day>" on Vol × 20d / Fut OI chg % (S2 MAILBOX 2026-10-14 19:0x (3))
+
+**Problem.** volVsAvg20 and futOiChgPct are measured against the newest bhavcopy the server has (refs.lastBhav).
+On 10-14 that was eq-20261012.csv.gz (no 10-13 / 10-14 file, S1 T237), so "Fut OI chg %" was a 2-day change while
+the column reads like a 1-day one. The page showed nothing about it.
+
+**Change (label only, values as sent).** public/js/fo-live.js: pure bhavBase(refs, universe.day) reads the date out
+of the file name as sent and compares it with prevWeekday(universe.day) (Sat/Sun skipped). The card head gets a
+chip #flBase: "base = bhav 2026-10-12"; older than the weekday before the session → amber (.tag.no) +
+"(2-day change)". Tooltip names the file, the expected day and the caveat "exchange holidays not checked" (the page
+knows no holiday list, so a day after a holiday can show amber when it is not — the safe side). No refs → "base = bhav —"
+("not sent"), no session day → plain chip, never amber. refs is taken from every answer (GET, ?since=, WS hello).
+watchlists.html: the span (hidden until data) + fo-live.js ?v=20261014t240.
+
+**Tests.** test/ui-fo-live.test.js 40 → 52 (prevWeekday Wed/Mon/bad; live fixture lastBhav 2 days old → stale;
+Friday bhav on Monday → plain; no refs; no session day; page wiring). 61 files (ui-* + perf-budget + fo-analyst +
+testing-rule + repo-integrity) green. Headless Edge live, GET only, 1366 dark / 390 / 1366 light: chip
+"base = bhav 2026-10-12 (2-day change)" amber, sideways 0, head overflow 0, errors 0, 4xx/5xx 0, non-GET 0.
+Shots reports/ui/2026-10-14/t240/, script tmp/s2-t240-live.js.
+
+**Rollback.** git revert the T240 commit. Static files, no restart.

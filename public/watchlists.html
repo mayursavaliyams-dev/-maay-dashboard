@@ -117,7 +117,7 @@
     <section class="card" id="flCard" aria-labelledby="flTitle" hidden>
       <div class="rs-head">
         <h2 id="flTitle">F&amp;O live</h2>
-        <span id="flInfo"></span><span class="tag" id="flConn"></span><span class="tag" id="flAge"></span>
+        <span id="flInfo"></span><span class="tag" id="flConn"></span><span class="tag" id="flAge"></span><span class="tag" id="flBase" hidden></span>
         <span class="rs-count" id="flCount" aria-live="polite"></span>
       </div>
       <div class="rs-presets" role="group" aria-label="F&amp;O live filters">
@@ -201,7 +201,7 @@
 <script src="/js/bars-chip.js"></script>
 <script src="/js/age-chip.js"></script>
 <script src="/js/running-strikes.js?v=20261013t210"></script>
-<script src="/js/fo-live.js?v=20261014t229b"></script>
+<script src="/js/fo-live.js?v=20261014t240"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));

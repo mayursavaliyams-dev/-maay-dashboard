@@ -5,7 +5,10 @@
    DATA   GET /api/watchlist/fo-live → { ok, info:'INFO_ONLY', universe:{count, source, day}, ts, n,
             rows:[{ symbol, ltp, chgPct, open, dayHigh, dayLow, prevClose, volume, volVsAvg20, futOI, futOiChgPct,
                     atmStrike, atmCE, atmPE, scannerScore 1-10, sign '+'|'−'|'±', side CALL|PUT|WAIT, emaStack,
-                    runningStrikesCount, resultDate {date, when}, banFlag, updatedAt }], definitions{}, push{} }
+                    runningStrikesCount, resultDate {date, when}, banFlag, updatedAt }], definitions{}, push{},
+            refs:{ lastBhav:'eq-YYYYMMDD.csv.gz', … } }
+          T240: refs.lastBhav → "base = bhav <day>" chip (amber + "2-day change" when older than the weekday
+          before universe.day; holidays not known → the tooltip says so). Label only, values as sent.
           WS /ws/watchlist-fo: hello {snapshot: <the same answer>} then {type:'delta', ts, rows:[{symbol, <changed>}]}
           (≤ 2 a second). Socket down → GET ?since=<ts of the last answer> every 10 s (push.pollFallbackSec).
    SHOWS  exactly what the server sends: null → "—" (never 0); sign / side / emaStack / score as sent — the page
@@ -157,6 +160,28 @@
   }
   function istClock(t) { return t == null ? '—' : new Date(t + 5.5 * 3600e3).toISOString().slice(11, 19) + ' IST'; }
 
+  /* ── T240: which bhavcopy day volVsAvg20 / futOiChgPct are measured against (refs.lastBhav as sent) ── */
+  /** the weekday before an ISO day (Sat/Sun skipped; exchange holidays are NOT known here), or null */
+  function prevWeekday(day) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) return null;
+    var t = Date.parse(day + 'T00:00:00Z'); if (!isFinite(t)) return null;
+    do { t -= 864e5; } while ([0, 6].indexOf(new Date(t).getUTCDay()) >= 0);
+    return new Date(t).toISOString().slice(0, 10);
+  }
+  /** refs.lastBhav "eq-20261012.csv.gz" + universe.day → { day, stale, text, tip }; stale null = cannot tell */
+  function bhavBase(refs, sessionDay) {
+    var raw = refs && refs.lastBhav != null ? String(refs.lastBhav) : null;
+    var m = raw && /(\d{4})(\d{2})(\d{2})/.exec(raw);
+    var day = m ? m[1] + '-' + m[2] + '-' + m[3] : null;
+    var prev = prevWeekday(sessionDay);
+    var stale = day && prev ? day < prev : null;
+    var text = 'base = bhav ' + (day || '—') + (stale ? ' (2-day change)' : '');
+    var tip = 'Vol × 20d and Fut OI chg % are measured against this bhavcopy day (refs.lastBhav ' + (raw == null ? 'not sent' : '"' + raw + '"') + ').';
+    if (stale) tip += ' It is older than ' + prev + ', the weekday before the session ' + sessionDay + ' — the change spans more than one day (exchange holidays not checked).';
+    else if (stale === null) tip += ' Cannot tell if it is the previous trading day (' + (day ? 'session day unknown' : 'no date in the file name') + ').';
+    return { day: day, stale: stale, text: text, tip: tip };
+  }
+
   /* ── page ────────────────────────────────────────────────────────────── */
   function readPrefs() { try { var p = JSON.parse(localStorage.getItem(LS) || '{}'); return { on: !!p.on, sel: Array.isArray(p.sel) ? p.sel : [] }; } catch (e) { agCatch('fo-live.prefs', e, 'no localStorage'); return { on: false, sel: [] }; } }
   function writePrefs(p) { try { localStorage.setItem(LS, JSON.stringify(p)); } catch (e) { agCatch('fo-live.prefs.save', e, 'no localStorage'); } }
@@ -165,13 +190,19 @@
     var $ = function (id) { return document.getElementById(id); };
     var card = $('flCard'), toggle = $('flToggle'), tbody = $('flRows'), cardsBox = $('flCards');
     if (!card || !toggle || !tbody) return null;
-    var S = { prefs: readPrefs(), map: {}, ts: null, defs: {}, info: null, universe: null, ws: null, wsLive: false, wsTries: 0, poll: null, redraw: null, q: '', err: null, pollSec: 10 };
+    var S = { prefs: readPrefs(), map: {}, ts: null, defs: {}, info: null, universe: null, refs: null, ws: null, wsLive: false, wsTries: 0, poll: null, redraw: null, q: '', err: null, pollSec: 10 };
 
     function note(t, bad) { var n = $('flNote'); n.textContent = t || ''; n.classList.toggle('bad', !!bad); }
     function paintHead() {
       $('flInfo').innerHTML = S.info ? '<span class="tag rs-info" title="information only — not a trade">' + esc(S.info) + '</span>' : '';
       $('flConn').textContent = !S.prefs.on ? '' : S.wsLive ? 'live (WebSocket)' : S.poll ? 'polling every ' + S.pollSec + ' s' : 'connecting…';
       $('flAge').textContent = 'updated ' + istClock(newestAt(S.map));
+      var bb = $('flBase');
+      if (bb) {
+        var b = S.refs || S.universe ? bhavBase(S.refs, S.universe && S.universe.day) : null;
+        bb.hidden = !b; bb.textContent = b ? b.text : ''; bb.title = b ? b.tip : '';
+        bb.classList.toggle('no', !!(b && b.stale));
+      }
     }
     function headHtml() {
       return '<tr>' + COLS.map(function (c) { var t = c[1] && S.defs[c[1]]; return '<th scope="col"' + (t ? ' title="' + esc(t) + '"' : '') + '>' + esc(c[0]) + '</th>'; }).join('') + '</tr>';
@@ -209,6 +240,7 @@
       if (p.definitions) { S.defs = p.definitions; $('flHead').innerHTML = headHtml(); }
       if (p.info) S.info = p.info;
       if (p.universe) S.universe = p.universe;
+      if (p.refs) S.refs = p.refs;
       if (p.push && num(p.push.pollFallbackSec)) S.pollSec = num(p.push.pollFallbackSec);
       if (num(p.ts) !== null) S.ts = num(p.ts);
       S.err = null;
@@ -302,5 +334,5 @@
   }
 
   root.FoLive = { COLS: COLS, FILTERS: FILTERS, SORT_LABEL: SORT_LABEL, toggleFilter: toggleFilter, applyFilters: applyFilters, matches: matches,
-    sortRows: sortRows, mergeRows: mergeRows, cells: cells, rowHtml: rowHtml, cardHtml: cardHtml, newestAt: newestAt, mount: mount, API: API, WS_PATH: WS_PATH };
+    sortRows: sortRows, mergeRows: mergeRows, cells: cells, rowHtml: rowHtml, cardHtml: cardHtml, newestAt: newestAt, prevWeekday: prevWeekday, bhavBase: bhavBase, mount: mount, API: API, WS_PATH: WS_PATH };
 })(typeof window !== 'undefined' ? window : this);
