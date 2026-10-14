@@ -1,5 +1,76 @@
 # DAILY-REPORT — S1 writes at 16:30 and 21:00 (Gujarati, 8 sections); S2 sends its part via MAILBOX by 16:20 / 20:50
 
+## 2026-10-14 (બુધવાર) — મોડો રિપોર્ટ (રાત્રે 23:1x એ લખ્યો; 17:00 અને 21:00 નો રિપોર્ટ ચાલ્યો જ નહોતો)
+
+**કેમ મોડો:** 17:00 વખતે PC sleep માં હતું (15:55 → 18:39), અને 20:03–22:03 ના run "session limit" થી બંધ થયા. એટલે આ એક જ ભેગો રિપોર્ટ છે.
+
+### 1. આજે શું થયું
+- **PC બે વાર sleep માં ગયું:** બજાર ચાલુ હતું ત્યારે 09:56 → 13:06 (3 કલાક bot, alert, ticks બધું બંધ), અને બજાર પછી 15:55 → 18:39. તમારો જવાબ જોઈએ: **A22**.
+- કોઈ સાચો order નહીં — ફક્ત paper.
+- Raw ticks 09:55 થી 15:42 સુધી સચવાયા નહીં (lock ની ભૂલ, T225). સુધારો 15:42 ના restart થી live છે; ગયેલા ticks પાછા નથી મળતા.
+- 15:42 એ bot restart (આખા test 393/393 પાસ): Watchlist F&O LIVE ચાલુ, WS subscription ફક્ત dry-run માં.
+- 20:03–22:03: S1 ના 4 અને S2 ના 2 run "You've hit your session limit" થી 3–8 સેકંડમાં બંધ થયા. Runner તેને ઓળખતો નહોતો — આજે રાત્રે સુધાર્યું (T242).
+- S3: ORB+EMA અને squeeze/H2 — **કોઈ રીતમાં નફો નથી** (live માટે કંઈ નથી).
+
+### 2. S1 કામ
+| કામ | શું થયું | commit |
+|---|---|---|
+| T200 | 10-13 ના સુધારા live છે તે ચકાસ્યું; આખા test 388 પાસ | — |
+| T223 | Dhan token-status નો ખોટો સંદેશ ("account બંધ") સુધાર્યો | 7f22d541 |
+| T225 (P0) | Ticks નું lock: Windows એ જૂનો pid બીજા program ને આપ્યો, એટલે archive બંધ રહ્યું → સુધારો, 15:42 થી live, 3,145,982 rows | 3b867779 |
+| T127 | બજાર ચાલુ હતું ત્યારે live ચકાસણી 13:12 + 13:18: outage 0, chain p90 ≤ 12.8 સે | reports/live-check-2026-10-14-* |
+| T137 | 15:45 નું job વચ્ચે બંધ થયું (191/213) → હાથે ફરી ચલાવ્યું (26 Dhan calls); bat માં નાનું IV કામ પહેલાં | 5e12a06d |
+| T227 | 3 routes નો પહેલો જવાબ 4 સે ધીમો → boot પછી 90 સે એ પહેલેથી ગણી રાખે | 5c3b9475 (live નથી) |
+| T233 | /api/subscriptions/plan હવે ફક્ત વાંચે છે (S2 ના GET થી state બદલાતું હતું) | 92058330 (live નથી) |
+| T199 | Official 1-minute ડેટાનો plan 10-13 બન્યો (1,612 contracts, 0 calls); fetch હજુ બાકી | — |
+| T237 | NSE bhavcopy 10-13 + 10-14 લાવ્યા (0 Dhan); હવે રોજ 20:00 ના job માં જાતે ચાલશે | 19ca0d97 |
+| T242 | "session limit" નો સંદેશ runner ઓળખે તેવું કર્યું | eae50b37 |
+
+### 3. S2 ભાગ
+**S2 નો ભાગ મળ્યો નથી** (16:50 વખતે PC sleep માં હતું). PROGRESS-S2 માંથી: T228 (option-chains 1 px), T229 Watchlist F&O LIVE page, T231 Data Panel subscriptions card, T232 59 page ચકાસણી (JS ભૂલ 0, 5xx 0, આડું scroll 0), T240 "base = bhav <day>" chip. S2 એ પકડ્યું: બજાર પછી 213 rows માં ltp = prevClose (S1 T236).
+
+### 4. S3 ભાગ
+**S3 નો ભાગ મળ્યો નથી** (16:50 વખતે PC sleep). PROGRESS-S3 / MAILBOX માંથી: T190 ORB+EMA (2017 → 2026-10-12) stocks PF 0.71–0.73, walk-forward OOS 0.76 → **નફો નથી, study બંધ**; squeeze PF 0.66, H2 PF 0.65 (n 246) → **નફો નથી**. T162 index options 4,718/4,718 પૂરું. A21 (E4 શું છે?) તમારા જવાબની રાહમાં.
+
+### 5. પેપર ટ્રેડ / બજાર
+Window: આજે 14-10, ફક્ત strangle engine (data/paper-gate/ledger/2026-10-14.json). **n = 1 બંધ trade — કોઈ તારણ નહીં.**
+- 09:15 એ 3 strangle ખૂલ્યા (BANKNIFTY, SENSEX, NIFTY). SENSEX 09:16 STOP: **−₹299.31**.
+- બાકીના 2 (09:15) અને 13:06 એ ફરી ખૂલેલા 3: "GONE_FROM_ENGINE" — engine ની યાદી memory માં છે, એટલે PC sleep/boot (13:06) અને restart (15:42) પછી પોઝિશન ભૂલાઈ ગઈ. **P&L ખબર નથી (null, 0 નહીં).**
+- આજનું realised: **−₹299.31** (n 1). ai-agents: 1 trade નિયમે અટકાવ્યો ("3 open ≥ max 3").
+- Ticks: આજે 3,145,982 rows (15:42 પછી), 0 drop. 09:55–15:42 ના ticks ગયા.
+
+### 6. API ખર્ચ અને Dhan calls
+| વસ્તુ | આજે | મહિનો | % | અંદાજ |
+|---|---|---|---|---|
+| AI (Claude/OpenAI) | ₹0 | ₹0 / ₹4,500 | 0% | ₹0 |
+| Dhan calls (બધા) | **27,433** / 90,000 | — | 30.5% | bot 3 કલાક sleep માં હતો એટલે ઓછું |
+
+- Bot calls today (Dhan): **25,583 / 50,000** · S1 tools **217 / 20,000** · S3 **1,633 / 20,000** · total **27,433 / 90,000** (23:0x, GET /api/api-calls/today). કોઈ share વધ્યો નથી, નકાર 0.
+- Bot ગઈકાલ (10-13) 48,632 હતો; આજે 25,583 — પણ PC 09:56–13:06 sleep માં હતું, એટલે આ ઘટાડો સાચો ઘટાડો નથી (target < 35,000 હજુ માપ્યો નથી).
+- WS switch: WS vs official 2026-10-14: gate B FAIL — OPTION tf1 close-miss 13.24% real-miss 0.97% · STOCK tf5 close-miss 1.76% real-miss 0% (limit 0.5% each). L1 replay: **gate C FAIL — 1826/2105 decisions identical (86.75%), L1 stays OFF** (10-13). Switch નહીં.
+
+### 7. ઓટો-રન
+| Session | આજે runs | 7 દિવસ (સરેરાશ/દિવસ) | local summary | skip (limit / lock / બીજું) | timeout | ભૂલ (exit ≠ 0) | usage limit |
+|---|---|---|---|---|---|---|---|
+| S1 | 9 (+ આ 23:03) | 31 (4.4) | 0 | 0 (0/0/0) | 0 | **4** (20:03, 21:00 push, 21:03, 22:03) | **4** (stats માં 0 — T242 પહેલાં) |
+| S2 | 7 | 27 (3.9) | 0 | 0 (0/0/0) | 0 | **2** (20:33, 21:33) | **2** (stats માં 0) |
+| S3 | 2 | 11 (1.6) | 0 | 3 (0/3/0) | 0 | 0 | 0 |
+
+- **Usage limit આજે આવ્યો:** 20:03 થી "session limit", reset 22:10. કંઈ છોડાયું નહીં: દરેક આગળનો slot ફરી પ્રયત્ન કરતો રહ્યો, અને 22:30 plan અને 22:33 S2 ચાલ્યા. 21:00 push gate limit માં ગયો (આજે push નથી). Runner આ સંદેશ ઓળખતો નહોતો, એટલે runs.jsonl માં 6 runs usageLimited:false છે (જૂની rows બદલી નથી) — T242 થી હવે ઓળખશે.
+- ઓછા runs નું કારણ: PC sleep 09:56–13:06 અને 15:55–18:39 (17:00 report, 16:50 S2/S3 ભાગ, 16:18–18:18 S3 ચાલ્યા નહીં). 13:38–15:55 વચ્ચે PC જાગતું હતું છતાં 14:03/15:03 loop ચાલ્યા નથી — કારણ ખબર નથી (Unknown).
+
+### 8. માલિક માટે પ્રશ્નો + કાલનું પ્લાન
+**તમારા જવાબની રાહ (સૌથી જરૂરી પહેલાં):**
+1. **A22 — PC sleep:** આજે બે વાર sleep (બજાર ચાલુ હતું ત્યારે 3 કલાક). (ક) તમે Settings → Power → "Sleep (plugged in): Never", (ખ) S1 ને powercfg ની છૂટ, (ગ) bot માં "જાગતું રાખો" સુવિધા. જવાબ ન મળે તો: કંઈ નહીં, દરેક sleep report માં.
+2. **A20 — restart:** scheduled run restart કરી શકતા નથી; T227 અને T233 restart વગર live નહીં થાય. જવાબ ન મળે તો: restart નહીં.
+3. **A21 (S3)** — E4 શું છે? · **A19** Dhan બજેટ · જૂના A2–A7, A13–A15, A18.
+
+**કાલનું પ્લાન (ગુરુ 15-10, SENSEX expiry):**
+- 08:30 T234: કયા સુધારા live નથી તેની યાદી + subscriptions dry-run ની નોંધ.
+- બજાર ચાલુ હોય ત્યારે: ફક્ત ચકાસણી (T127, T226 KOTAKBANK WS 84.8 સે).
+- 15:45 પછી: T199 official fetch (પહેલાં પોતાના legs), T137 બંધ કરવું, T136, T236 (ltp = prevClose), T238 subscriptions dry-run report → A-row.
+- 20:00: પહેલી વાર bhavcopy જાતે આવશે (T237) — 10-16 સવારે ચકાસીશ.
+
 ## 2026-10-13 (મંગળવાર, NIFTY expiry) — 17:00 રિપોર્ટ (17:05 એ લખ્યો)
 
 ### 1. આજે શું થયું
