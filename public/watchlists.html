@@ -91,6 +91,7 @@
     #flTable td:not(.fl-c6):not(.fl-c7){white-space:nowrap}
     .fl-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:rgba(255,255,255,.02)}
     .fl-c-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:.82rem;overflow-wrap:anywhere}
+    .fl-kv{white-space:nowrap}
     .fl-c-k{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
     @media(max-width:600px){.rs-tablebox{display:none}.rs-cards{display:block}.rs-count{margin-left:0;flex-basis:100%}}
     @media(max-width:1100px){.cols{grid-template-columns:240px minmax(0,1fr)} th,td{padding-left:5px;padding-right:5px} .tag{white-space:normal;display:inline-block;border-radius:8px;line-height:1.25}}   /* T189: symbol table fits at 1024 */
@@ -200,7 +201,7 @@
 <script src="/js/bars-chip.js"></script>
 <script src="/js/age-chip.js"></script>
 <script src="/js/running-strikes.js?v=20261013t210"></script>
-<script src="/js/fo-live.js?v=20261014t229"></script>
+<script src="/js/fo-live.js?v=20261014t229b"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));

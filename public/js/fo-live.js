@@ -141,10 +141,10 @@
     return '<tr class="fl-row" data-k="' + esc(r.symbol) + '">' + cells(r).map(function (c, i) { return '<td class="fl-c' + i + '">' + c + '</td>'; }).join('') + '</tr>';
   }
   function cardHtml(r) {
-    function kv(k, v) { return '<span class="fl-c-k">' + esc(k) + '</span> ' + v; }
+    function kv(k, v) { return '<span class="fl-kv"><span class="fl-c-k">' + esc(k) + '</span> ' + v + '</span>'; }
     var c = cells(r);
     return '<div class="fl-card" data-k="' + esc(r.symbol) + '">' +
-      '<div class="fl-c-row"><b>' + c[0] + '</b> ' + c[1] + ' ' + c[2] + ' ' + c[10] + ' ' + c[14] + '</div>' +
+      '<div class="fl-c-row"><b>' + c[0] + '</b> ' + c[1] + ' ' + c[2] + ' ' + c[10] + (r.banFlag === true ? ' ' + c[14] : '') + '</div>'   /* ban shown on a card only when it is true (a lone "no" read as noise at 390 px) */ +
       '<div class="fl-c-row">' + kv('Score', c[8]) + ' ' + kv('±', c[9]) + ' ' + kv('EMA', c[11]) + ' ' + kv('Vol×', c[4]) + ' ' + kv('Fut OI', c[5]) + '</div>' +
       '<div class="fl-c-row">' + kv('CE', c[6]) + '</div><div class="fl-c-row">' + kv('PE', c[7]) + '</div>' +
       (r.resultDate && r.resultDate.date ? '<div class="fl-c-row">' + kv('Results', c[13]) + '</div>' : '') + '</div>';
