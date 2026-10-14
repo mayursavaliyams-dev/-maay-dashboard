@@ -85,7 +85,7 @@ class NseAnnouncements {
     this._lastAt = 0;
     this._lastFailAt = 0;       // T168: last FAILED fetch (the back-off runs from here)
     this._lastError = null;
-    this._stats = { calls: 0, ok: 0, failed: 0, coalesced: 0, rows: 0, backedOff: 0 };
+    this._stats = { calls: 0, ok: 0, failed: 0, coalesced: 0, rows: 0, backedOff: 0, background: 0 };
     this._inflight = null;
   }
 
@@ -160,6 +160,13 @@ class NseAnnouncements {
     }
 
     this._inflight = this._fetchNow().finally(() => { this._inflight = null; });
+    /* T168 §4 (2026-10-15): the page call that STARTS a refresh does not wait on it either when a last
+       good read exists — the refresh runs on, the next call gets it. `force` (asked explicitly) still waits. */
+    if (!wait && !force && this._last) {
+      this._stats.background++;
+      return { ok: false, rows: [], at: null, reason: 'REFRESHING', inFlight: true, cached: false,
+        detail: 'a refresh of the exchange read has just started. This is NOT an empty day.' };
+    }
     return this._inflight;
   }
 

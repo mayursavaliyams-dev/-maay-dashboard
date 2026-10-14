@@ -97,3 +97,22 @@ GET /api/dhan/token-status (and /api/dhan/login, /oauth-callback) answered 410 w
 Now: still 410 / ok:false, text "The Dhan OAuth consent flow is retired: the token is minted by TOTP into
 data/dhan-token.json and renewed automatically.", same tokenStatus / connectorStats pointers. Test
 test/dhan-oauth-410-t223 10/10 (failed first on the old text). Live at the next restart (evening; none in market hours).
+
+## T168 §4 (2026-10-15 00:0x) — the call that STARTS a refresh
+
+Measured 10-14 13:18 (live-check): filings p95 3,013 ms again, 1 call of 10; the others <= 1 ms. That call was
+not in flight and not in a back-off: the min gap since the last success had passed, so it STARTED the NSE
+refresh and waited the route's whole 3 s deadline with a last good read in hand (the fix of 10-13 covered
+only calls that arrive while a fetch is already in flight).
+
+Fix (nse-announcements.js fetch): with `wait:false`, no `force`, and a last good read, the call starts the
+refresh and answers at once `ok:false, reason:'REFRESHING', inFlight:true` (never an empty day); the route
+shows the last good read as `LAST_GOOD` with its age; the refresh runs on and the next call gets it.
+`status().stats.background` counts these. Unchanged: no last good read → the starting call still waits
+(route says `SLOW_SOURCE`); `force=1` still waits; the scan path (default `wait:true`) still waits; a
+background refresh that fails starts the 60 s back-off as before.
+
+Test: `test/fo-filings-inflight-t168.test.js` §4 — characterization first on unchanged code (16/16, the
+starting call waited 157 ms of a 150 ms deadline), then flipped: 23/23. nse-announcements 29,
+filing-events 30, route-snapshot 19, ratchets green. Backup backups/s1-t168-0015_2026-10-15/.
+NOT live until the next restart. Acceptance left: live-check filings p95 < 2 s on two reads of a market day.

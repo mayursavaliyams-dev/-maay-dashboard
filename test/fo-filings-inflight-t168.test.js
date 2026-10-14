@@ -143,5 +143,60 @@ function exchange(plan) {
     ok(x.ok && y.ok && x.reason !== 'IN_FLIGHT' && y.reason !== 'IN_FLIGHT' && f.apiCalls() === 2, 'the default (scan path) still waits for the fresh read — wait:false is the page route only');
   }
 
+  /* §4 (2026-10-15 00:1x): the 10-14 13:18 live read had filings p95 3,013 ms again — 1 call of 10. That call
+     was not in flight and not in a back-off: it was the call that STARTED a refresh (min gap over), and it
+     waited the whole route deadline with a last good read in hand. Pinned on unchanged code first (16/16,
+     157 ms = the whole 150 ms deadline); FIXED 00:1x: that call answers REFRESHING at once, the refresh runs on. */
+  console.log('§4 FIXED: the page call that STARTS a refresh (min gap over, no back-off, last good read in hand)');
+  {
+    const f = exchange(['ok', { hangMs: 400 }]);
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 20 });
+    await a.fetch();
+    await sleep(30);                                              // past the min gap; nothing in flight
+    const t0 = Date.now();
+    const got = await withDeadline(() => a.fetch({ wait: false }), 150, 'nse-announcements');
+    const waited = Date.now() - t0;
+    ok(got.timedOut !== true && got.ok === true && waited < 100,
+      `FIXED (T168 §4): the call that starts a refresh answers at once (${waited} ms, was the whole 150 ms deadline)`);
+    ok(got.value.ok === false && got.value.reason === 'REFRESHING' && got.value.inFlight === true && got.value.rows.length === 0
+      && /NOT an empty day/.test(got.value.detail),
+      'the answer is REFRESHING, ok:false with no rows (never an empty day) — the route shows the last good read as LAST_GOOD');
+    ok(a.status().inFlight === true && a.status().stats.background === 1 && f.apiCalls() === 2,
+      'the refresh really started (in flight, ONE exchange call) and is counted in stats.background');
+    const again = await a.fetch({ wait: false });
+    ok(again.reason === 'IN_FLIGHT' && f.apiCalls() === 2, 'a second page call meanwhile is IN_FLIGHT — no second exchange call');
+    await sleep(450);
+    ok(a.status().inFlight === false && a.lastGood().at > t0 && a.status().stats.ok === 2 && f.apiCalls() === 2,
+      'the background refresh lands: the last good read the route shows next is the NEW one');
+  }
+  {
+    // no last good read: the call that starts the first fetch still waits (nothing better to show) → SLOW_SOURCE
+    const f = exchange([{ hangMs: 400 }]);
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 0 });
+    const got = await withDeadline(() => a.fetch({ wait: false }), 150, 'nse-announcements');
+    ok(got.timedOut === true && a.status().stats.background === 0, 'with NO last good read the starting call still waits → the route answers SLOW_SOURCE');
+    await sleep(450);
+  }
+  {
+    // force (asked explicitly) still waits for the fresh read
+    const f = exchange(['ok', { hangMs: 80 }]);
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 60000 });
+    await a.fetch();
+    const r = await a.fetch({ force: true, wait: false });
+    ok(r.ok === true && r.cached === false && f.apiCalls() === 2 && a.status().stats.background === 0, 'force=1 still waits for the fresh exchange read');
+  }
+  {
+    // a refresh that FAILS in the background: next page call is BACKOFF (no new fetch), last good read kept
+    const f = exchange(['ok', 'fail', 'ok']);
+    const a = new NseAnnouncements({ fetch: f, minGapMs: 20, failGapMs: 60000 });
+    await a.fetch();
+    await sleep(30);
+    const r1 = await a.fetch({ wait: false });
+    await sleep(20);
+    const r2 = await a.fetch({ wait: false });
+    ok(r1.reason === 'REFRESHING' && r2.reason === 'BACKOFF' && f.apiCalls() === 2 && a.lastGood() !== null && a.status().stats.failed === 1,
+      'a background refresh that fails starts the back-off (no third call) and the last good read is kept');
+  }
+
   console.log(`\nfo-filings-inflight-t168: ${pass} passed`);
 })().catch((e) => { console.error(e); process.exit(1); });
