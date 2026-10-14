@@ -116,3 +116,28 @@ Test: `test/fo-filings-inflight-t168.test.js` §4 — characterization first on 
 starting call waited 157 ms of a 150 ms deadline), then flipped: 23/23. nse-announcements 29,
 filing-events 30, route-snapshot 19, ratchets green. Backup backups/s1-t168-0015_2026-10-15/.
 NOT live until the next restart. Acceptance left: live-check filings p95 < 2 s on two reads of a market day.
+
+## T226 diagnosis (2026-10-15 00:0x, read only, 0 Dhan calls)
+
+Measured (data/orb-scanner/ema-cross-latency-2026-10-14.jsonl, 220 stock alerts): by candle-close hour
+09 ws n 41 p90 1.75 s · 13 rest n 14 p50 697 s · 13 ws n 80 p90 1,245 s (27 over 30 s) · 14 ws n 78 p90
+1.95 s · 15 ws n 7 p90 1.77 s. All 41 alerts over 30 s are candles 13:05-13:50; the last late alert was
+13:52:21 (UJJIVANSFB 13:10-13:15, 2,242 s). From 13:50 on, every alert is <= 2 s. The bot booted 13:06:26
+after the PC woke (sleep 09:56-13:06, A22). The 13:12 read (5 late alerts) saw only the start of this.
+
+Mechanism (Estimated — code read; the boot process kept no warm-up times):
+- ema-scanner decides a symbol only once it is warm (`needsRead` needs `x.warm`); its warm-up is SERIAL
+  (`for … await warmOne`) at ORDINARY priority on the shared Dhan data lane (decision 2026-09-29: at high
+  priority a mid-day warm-up starved the ORB scanner for ~15 min). Past days come from the disk cache, so a
+  same-day boot is ~1 intraday call per symbol, 218 symbols.
+- ema-cross warms its own queue on the same lane at the same time: 3,196 instruments (213 stocks first,
+  then 2,983 option contracts), one call each when started after the open.
+- 218 symbols in the ~46 min from 13:06 to 13:52 = ~12.7 s per symbol, vs 3.5 s per symbol for the quiet
+  20:14-20:26 warm-up of the same process (/api/ema-scanner warmup 218/218 in 12.6 min).
+- A WebSocket bar of a symbol that is not warm yet waits too, so "src ws" alerts were late as well.
+
+Not a bug in the alert door: a mid-day boot costs the scanner's warm-up. The cause of the boot was the PC
+sleep (A22). Candidate fix (T244, needs a measured choice first, outside market hours): put the scanner's
+same-day warm-up (1 call per symbol, ~218 calls) ahead of ema-cross's OPTION warm pass, e.g. ema-cross
+starts its OPT pass only when the scanner's warm-up has finished; and record each boot's warm-up
+start/finish so the next mid-day boot is Measured, not Estimated. Bar: a mid-day boot is warm < 10 min.
