@@ -1,0 +1,123 @@
+{
+ "_doc": "T231: real GET /api/subscriptions/status + /report, 2026-10-14 ~19:33 IST (market closed, dry-run). statusFirst = before any plan; statusAfterPlan = after S2 2x GET /plan (see MAILBOX 19:3x); report = no log yet.",
+ "statusFirst": {
+  "ok": true,
+  "mode": {
+   "enabled": true,
+   "dryRun": true,
+   "killSwitch": false
+  },
+  "connections": [
+   {
+    "id": 1,
+    "count": 861,
+    "cap": 5000,
+    "pct": 17.2,
+    "subscribed": 861
+   }
+  ],
+  "lastHour": {
+   "adds": 0,
+   "drops": 0,
+   "trims": 0,
+   "dryRun": true
+  },
+  "lastResync": {
+   "lastOpenAt": null,
+   "lastCheckAt": null,
+   "missing": null
+  },
+  "plan": null,
+  "queue": 0,
+  "stats": {
+   "plans": 0,
+   "planMs": null,
+   "triggerMoves": 0,
+   "errors": 0,
+   "lastError": null,
+   "alerts": 0,
+   "sentBatches": 0
+  }
+ },
+ "statusAfterPlan": {
+  "ok": true,
+  "mode": {
+   "enabled": true,
+   "dryRun": true,
+   "killSwitch": false
+  },
+  "connections": [
+   {
+    "id": 1,
+    "count": 861,
+    "cap": 5000,
+    "pct": 17.2,
+    "subscribed": 861
+   }
+  ],
+  "lastHour": {
+   "adds": 0,
+   "drops": 0,
+   "trims": 0,
+   "dryRun": true
+  },
+  "lastResync": {
+   "lastOpenAt": null,
+   "lastCheckAt": null,
+   "missing": null
+  },
+  "plan": {
+   "at": "2026-10-14T14:03:55.371Z",
+   "day": "2026-10-14",
+   "required": 2979,
+   "adds": 2554,
+   "drops": 0,
+   "dropCandidates": 0,
+   "noPrice": [
+    "NIFTY",
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY",
+    "SENSEX"
+   ],
+   "budget": {
+    "perConnection": 5000,
+    "budgetPct": 90,
+    "perConnBudget": 4500,
+    "connectionsAllowed": 1,
+    "otherIds": 861,
+    "available": 3639,
+    "required": 2979,
+    "over": false,
+    "needConnections": 1,
+    "report": null
+   },
+   "trims": [],
+   "missingRequired": 2554,
+   "oldestMissingMin": 0.1,
+   "protection": {
+    "positions": 2,
+    "alerts": 0,
+    "running": 0,
+    "resultsDay": 1,
+    "unknown": null
+   }
+  },
+  "queue": 0,
+  "stats": {
+   "plans": 2,
+   "planMs": 11,
+   "triggerMoves": 0,
+   "errors": 0,
+   "lastError": null,
+   "alerts": 0,
+   "sentBatches": 0
+  }
+ },
+ "report": {
+  "ok": true,
+  "day": "2026-10-14",
+  "rows": 0,
+  "why": "no plan log for this day (the manager logs only during market hours)"
+ }
+}

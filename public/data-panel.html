@@ -59,6 +59,17 @@
     .p2-note,.p2-meta{font-size:.84rem;line-height:1.45;margin:6px 0;overflow-wrap:anywhere}
     .p2-ul{margin:4px 0 0;padding-left:18px} .p2-ul li{margin:2px 0}
     #hP2 select{font-size:.8rem;padding:4px 8px;margin-left:6px}
+    /* T231 WS subscriptions card (public/js/subs-card.js) — wraps, never scrolls inside */
+    .sb-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .sb-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+    .sb-kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:.82rem;font-variant-numeric:tabular-nums}
+    .sb-kv span{color:var(--muted);min-width:0;overflow-wrap:anywhere} .sb-kv b{text-align:right}
+    .sb-mode,.sb-closed,.sb-why,.sb-rep,.sb-note{font-size:.84rem;line-height:1.45;margin:8px 0 0;overflow-wrap:anywhere}
+    .sb-mode,.sb-closed{margin:0 0 8px}
+    .sb-ol{margin:6px 0 0;padding-left:18px;font-size:.82rem} .sb-ol li{margin:3px 0;overflow-wrap:anywhere}
+    .sb-red{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)} .sb-amber{border-color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+    @media(max-width:1100px){.sb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:800px){.sb-grid{grid-template-columns:minmax(0,1fr)}}
   </style>
 </head>
 <body>
@@ -83,6 +94,10 @@
   <h2 id="hP2">0c · Phase 2 data check — do our candles match Dhan's official ones? <select id="p2Day" aria-label="Phase 2 report day"></select> <span class="mut" id="p2Upd" aria-live="polite"></span></h2>
   <section id="p2" aria-labelledby="hP2"><div class="mut">loading…</div></section>
   <div class="sub">GET /api/phase2/verify?day= (S1 T128 · T145) — reports written by tools/phase2-verify-day.js; this page only reads them</div>
+
+  <h2 id="hSubs">0d · WS subscriptions — which option contracts the feed follows <span class="mut" id="sbUpd" aria-live="polite"></span></h2>
+  <section id="subs" aria-labelledby="hSubs"><div class="mut">loading…</div></section>
+  <div class="sub">GET /api/subscriptions/status every 30 s + /api/subscriptions/report every 5 min (S1 docs/260 · T231) — never /plan</div>
 
   <h2>1 · Issues and fixes (now)</h2>
   <div class="tw"><table class="sortable"><thead><tr><th>Level</th><th>Source</th><th>What was measured</th><th>Rule</th><th>Fix</th></tr></thead><tbody id="iss"></tbody></table></div>
@@ -241,6 +256,34 @@
   }
   sel.onchange = loadP2;
   loadP2(); setInterval(loadP2, 300000);
+})();
+</script>
+<script src="/js/subs-card.js?v=20261014"></script>
+<script>
+/* T231: WS subscriptions card — read-only GETs (status 30 s, day report 5 min); errors are counted (agCatch), never silent.
+   Never GET /api/subscriptions/plan: it writes the manager's state. */
+(function () {
+  'use strict';
+  var SB = window.SubsCard, el = document.getElementById('subs'), upd = document.getElementById('sbUpd');
+  var rep = null, repAt = 0;
+  function getJ(u) {
+    return fetch(u, { cache: 'no-store' }).then(function (r) {
+      return r.json().then(function (j) { return r.ok ? j : { ok: false, error: (j && j.error) || (u + ' HTTP ' + r.status) }; },
+        function () { return { ok: false, error: u + ' HTTP ' + r.status + ' (not JSON)' }; });
+    }).catch(function (e) { if (window.agCatch) window.agCatch('data-panel.subs', e); return { ok: false, error: (e && e.message) || String(e) }; });
+  }
+  function marketOpen() { var K = window.UIKit; return !!(K && K.market && /^open/.test(K.market().c)); }
+  function loadSubs() {
+    if (!SB) { el.textContent = 'subscription status unavailable'; return; }
+    var needRep = !rep || Date.now() - repAt >= 300000;
+    Promise.all([getJ('/api/subscriptions/status'), needRep ? getJ('/api/subscriptions/report') : Promise.resolve(rep)]).then(function (a) {
+      if (needRep) { rep = a[1]; repAt = Date.now(); }
+      el.innerHTML = SB.html(a[0], rep, { marketOpen: marketOpen() });
+      var d = new Date(Date.now() + 5.5 * 3600e3);
+      upd.textContent = '· read ' + ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + ' IST';
+    });
+  }
+  loadSubs(); setInterval(loadSubs, 30000);
 })();
 </script>
 </body>

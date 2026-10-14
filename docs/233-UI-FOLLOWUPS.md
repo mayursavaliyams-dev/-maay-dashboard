@@ -3981,3 +3981,40 @@ inside the aside. Measured after: sideways 0 at 1366 / 1280 / 1024 / 390. Test: 
 check is false on the old file). 58 UI files green.
 
 **Rollback.** `git revert` the T228 commit. Static file, no restart.
+
+## T231 — Data Panel "0d · WS subscriptions" card (backend docs/260, S1 MAILBOX 2026-10-14 15:4x)
+
+**Why.** The owner's rollout for the dynamic subscription manager (docs/260) is: one full session in DRY-RUN (15-Oct),
+then the add / drop report is shown, then the owner decides whether S1 sets `dryRun: false`. Before this card no page
+showed the manager at all; the owner could only read the JSON.
+
+**What.** `public/js/subs-card.js` (pure, `window.SubsCard`, node-tested) + a card on `/data-panel.html` after 0c:
+- Mode line from `mode` as sent: DRY-RUN (amber: "plans and logs only — nothing is subscribed or dropped"), LIVE
+  (green), KILL SWITCH (red), OFF (grey); `mode` missing → "mode not sent", never a guessed mode.
+- Market closed → "the manager plans only 09:15–15:30 on weekdays; last plan HH:MM:SS IST, day — not live".
+- Feed size: per connection wanted / cap (pct as sent), subscribed (sent to Dhan), add queue.
+- Last hour adds / drops / trims, labelled "planned, not sent" in dry-run, "sent" when live.
+- Last plan (`status.plan`): required, adds, drops / candidates, required-not-subscribed + oldest age, budget
+  (budget % × per connection × connections), other modules' ids, available, connections needed; `budget.over` →
+  amber + OVER BUDGET + the backend `report` text as sent; `noPrice` underlyings listed; trims listed as sent;
+  protection counts (open paper legs, recent alerts, running strikes, results-day stocks), `protection.unknown` →
+  amber "protection unknown: … → no drop this tick". `plan` null → "no plan yet".
+- Manager health: plans, last plan ms, move triggers, batches sent, P5 alerts, errors (> 0 → red + last error),
+  last feed reopen / resync check, wanted-not-subscribed after resync.
+- Day report (`/report`): totals, per IST hour, most-dropped stocks; no log → the backend `why` as sent.
+- null → "—" everywhere (never 0); every string escaped; endpoint error → "subscription status unavailable".
+
+**Reads.** GET `/api/subscriptions/status` every 30 s, GET `/api/subscriptions/report` every 5 min. **Never**
+`/api/subscriptions/plan`: `M.plan()` writes the manager's state (`last`, `lastLtp`, `beyondSince`, `missingSince`),
+so a page poll would change what it measures. Measured the hard way: S2 called /plan twice at 19:33 while checking the
+shape → status.plan became that after-close plan (MAILBOX 19:3x to S1: restart or clear before 09:15, or make /plan a
+pure preview). 0 POST, 0 Dhan calls.
+
+**Tests.** test/ui-subs.test.js 45 ✓ on the real payloads (test/fixtures/ui-subs-2026-10-14.json: status before any
+plan, status after a plan, report with no log) + modes, over budget, protection unknown, errors, null, unavailable,
+report hours, page wiring (GET only, never /plan, agCatch, no inner scroll CSS, no Telegram). 59 UI files green
+(ui-* + perf-budget + fo-analyst). Headless Edge live, GET only, /plan requests blocked: 1366 / 900 / 390 dark +
+1366 light: sideways 0, card inner scroll 0 (the only inner scroller is the rail nav, pre-existing), clip 0, 0 non-GET,
+0 /plan asks, console only the favicon 404. Shots reports/ui/2026-10-14/t231/.
+
+**Rollback.** `git revert` the T231 commit. Static files, no restart.
