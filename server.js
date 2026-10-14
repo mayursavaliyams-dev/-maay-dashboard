@@ -3225,15 +3225,16 @@ app.get("/api/config", (_req, res) => {
 /* ==================== THE DHAN OAUTH ROUTES ARE GONE ====================
  *
  * /api/dhan/login and /api/dhan/oauth-callback drove Dhan's consent flow and
- * wrote the returned JWT back into .env. The account was closed on 2026-09-18,
- * so the flow cannot complete and the token it wrote cannot be renewed by
- * anyone. Deleting the routes outright would answer a bookmarked link with a
- * bare "Cannot GET", which reads like a broken build rather than a closed
- * account, so they answer 410 Gone and say which it is. */
+ * wrote the returned JWT back into .env. That flow is retired: the token is
+ * minted by TOTP into data/dhan-token.json (docs/240) and renewed by
+ * _dhanTokenCheck. Deleting the routes outright would answer a bookmarked link
+ * with a bare "Cannot GET", which reads like a broken build, so they answer
+ * 410 Gone and say where the token status lives. (T223: the old text said the
+ * account was closed and the bot ran on Upstox only — false since the Dhan move.) */
 app.get(['/api/dhan/login', '/api/dhan/oauth-callback', '/api/dhan/token-status'], (_req, res) => {
   res.status(410).json({
     ok: false,
-    error: 'The Dhan account was closed on 2026-09-18. This bot runs on Upstox only.',
+    error: 'The Dhan OAuth consent flow is retired: the token is minted by TOTP into data/dhan-token.json and renewed automatically.',
     tokenStatus: '/api/health (field: token) or /api/broker/token-status',
     connectorStats: '/api/broker-stats',
   });

@@ -68,3 +68,32 @@ pattern-signals, option-strike-history — each from the expiry its own data was
   ?strike=, which is why the 18:1x probe without it answered an error). T177 test 30/30.
 - Step 5 (18:2x): /api/orb-signals today[] rows carry `expiry` of their analytics chain (the same _psFetchAnalytics as
   pattern-signals); the optional back-test days carry none on purpose (old days, never guessed). T177 test 31/31.
+
+## T200 — 10-13 evening commits live (2026-10-14 08:2x, read-only GETs, 0 Dhan calls)
+
+The PC rebooted at 00:30; Task Scheduler `AntigravityBot-Server` started the bot (+ 4 warehouse workers) at
+08:19:57 IST, so the bot runs the HEAD code (last code commit 0bd76aa6). Checked live at 08:26:
+
+| check | answer |
+|---|---|
+| /api/phase2/verify?day=2026-10-13 | 200; file = reports/phase2-verify-2026-10-13-ws-bars.json, source = the ws-bars jsonl, kind ws-bars, verdict FAIL |
+| /api/buzz/status reddit | on:false, N/A, 65 blocked runs, "stopped asking (reddit.giveUpRuns 12)" |
+| /api/move-watch | session 2026-10-14, prev 2026-10-13, horizon 2026-10-26 (Tue 10-20 holiday skipped: 7 sessions) |
+| /api/stock-hl (day 10-13) | 213/213 stocks carry lowFrom/highFrom; low from open 17, high from open 12 |
+| /api/contract-name/status | 10,722 rows, 83.9 % with expiry (76 % at 10-13 17:05), 0 truncated |
+| /api/signal?inst=NIFTY | 400, byDesign true, "Signal: SENSEX only (by design)" |
+| /api/option-system brokerChart | Angel One, tradeone/chart, openMode hash-ef5x, tabName angelone-chart |
+| /api/reaction-ladder/status | ICICIGI 27-OCT active; auto rule from 2026-10-16 |
+| /api/running-strikes | n 0 with asOf + why (pre-market) |
+| /api/health token | dhan, valid, expires 15:45:57 IST; _dhanTokenCheck renews below 3 h left (every 30 min) |
+
+Full suite 08:27–08:31 (2 shards): 388 passed, 0 failed, 2 UNEVALUABLE under load (capture-wiring,
+greek-provenance — both pass alone; the bot had booted 7 min earlier).
+
+## T223 — retired Dhan OAuth routes said "runs on Upstox only" (2026-10-14 08:3x)
+
+GET /api/dhan/token-status (and /api/dhan/login, /oauth-callback) answered 410 with "The Dhan account was closed on
+2026-09-18. This bot runs on Upstox only." — false since the Dhan move (health: connector dhan, TOTP token valid).
+Now: still 410 / ok:false, text "The Dhan OAuth consent flow is retired: the token is minted by TOTP into
+data/dhan-token.json and renewed automatically.", same tokenStatus / connectorStats pointers. Test
+test/dhan-oauth-410-t223 10/10 (failed first on the old text). Live at the next restart (evening; none in market hours).
