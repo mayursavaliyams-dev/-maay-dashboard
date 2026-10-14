@@ -4,7 +4,8 @@
  *
  *   GET /api/subscriptions/status            mode, per-connection count / 5,000, adds / drops / trims of the last hour,
  *                                            last resync, the last plan (budget report, missing required, protection)
- *   GET /api/subscriptions/plan              the last plan's adds + drop candidates (with why they are protected)
+ *   GET /api/subscriptions/plan              a PREVIEW plan now: adds + drop candidates (with why they are protected);
+ *                                            read-only — the manager's last plan, ages and prices are not touched (T233)
  *   GET /api/subscriptions/report?day=       the day's dry-run / live log summarised: adds, drops, trims per hour
  *
  * Protection readers are loopback reads of the bot's own routes (no broker call): open paper positions
@@ -59,8 +60,8 @@ function mount(app, opts = {}) {
   app.get('/api/subscriptions/status', (req, res) => res.json(M.status()));
   app.get('/api/subscriptions/plan', (req, res) => {
     try {
-      const P = M.plan(Date.now());
-      res.json({ ok: true, dryRun: M.status().mode.dryRun, summary: P.summary, adds: P.adds.slice(0, 500).map((a) => ({ sym: a.sym, type: a.type, strike: a.strike, expiry: a.expiry, key: a.key })),
+      const P = M.plan(Date.now(), { preview: true });   // T233: a GET never changes the manager (no last / ages / lastLtp)
+      res.json({ ok: true, preview: true, dryRun: M.status().mode.dryRun, summary: P.summary, adds: P.adds.slice(0, 500).map((a) => ({ sym: a.sym, type: a.type, strike: a.strike, expiry: a.expiry, key: a.key })),
         dropCandidates: P.dropCandidates.slice(0, 500), drops: P.drops.length, trims: P.trims });
     } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
   });

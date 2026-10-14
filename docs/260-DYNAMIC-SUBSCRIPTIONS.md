@@ -96,3 +96,11 @@ On the real master with mid-strike prices (2026-10-14):
 - **Budget math:** 1 connection → need 2, extra OFF; allowExtraConnections → 390 available.
 - **Reconnect resync count:** `feed.unwant` sends RequestCode 22 in ≤ 100s.
 - **Dry-run, kill switch, alerts:** dry-run logs and sends nothing; the kill switch does nothing; live-only P5 alerts; the status shape.
+
+## T233 — GET /api/subscriptions/plan is a read-only preview (2026-10-14 20:0x, S1)
+
+- **Found by S2 (MAILBOX 19:3x, measured):** two after-close GETs of `/plan` at 19:33 went through `M.plan()`, which wrote the manager's state: `last` (status.plan became that 19:33 plan: required 2,979, adds 2,554), `lastLtp`, `beyondSince` and `missingSince` (2,554 keys stamped 19:33). Without a restart before 09:15 the first dry-run plan of 15-Oct would have reported an oldest-missing age of about 13 h and drop candidates whose 15-minute wait had already run out.
+- **Fix:** `plan(t, { preview: true })` works on copies of `beyondSince` / `missingSince` and leaves `last`, `lastLtp` and `stats.plans` alone. The summary it returns has `preview: true`. The route calls the preview and its answer says `preview: true`. The timer tick still runs the real plan, so dry-run and live behaviour do not change.
+- **Test:** `test/subscription-plan-preview-t233.test.js` (6) failed first on the old code. It checks that the preview leaves the state unchanged and reports the same counts as a real plan. It also checks that the next real plan, 13 h later, reports oldest-missing 0 min and drops nothing, and it has a control case that shows the old 780-min carry.
+- **Live:** at the next bot restart (the scheduled loop may not start servers). Until then, the 19:33 stamps stay in the running process. A restart before 09:15 on 15-Oct clears them.
+- Backup: `backups/s1-t233-2004_2026-10-14/`.

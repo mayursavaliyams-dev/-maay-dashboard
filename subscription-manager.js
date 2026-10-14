@@ -114,9 +114,12 @@ class SubscriptionManager {
     return { set: out, bands };
   }
 
-  /** the whole plan: required set after budget trimming, adds, drops, budget report */
-  plan(t = this.now()) {
+  /** the whole plan: required set after budget trimming, adds, drops, budget report.
+   *  { preview: true } (GET /api/subscriptions/plan, T233) works on copies: last / lastLtp / beyondSince / missingSince / stats stay as they were */
+  plan(t = this.now(), { preview = false } = {}) {
     const t0 = Date.now();
+    const beyondSince = preview ? new Map(this.beyondSince) : this.beyondSince;
+    const missingSince = preview ? new Map(this.missingSince) : this.missingSince;
     const c = this.cfg(); const day = dayOf(t);
     const feed = this.feedFn(); const W = this.wsBarsFn();
     const a8 = this.a8Fn() || new Set(); const results = this.resultsFn(day);
@@ -159,13 +162,13 @@ class SubscriptionManager {
       for (const o of W.opts.values()) {
         const sym = o.meta && o.meta.sym; if (!managed.has(sym)) continue;
         const fk = `${o.seg}:${o.id}`;
-        if (req.has(fk)) { this.beyondSince.delete(o.key); continue; }
+        if (req.has(fk)) { beyondSince.delete(o.key); continue; }
         const b = (bands.get(sym) || []).find((x) => x.expiry === o.meta.expiry) || ((bands.get(sym) || [])[0] && !o.meta.expiry ? bands.get(sym)[0] : null);
         let dist = Infinity;
         if (b) { const ix = b.strikes.indexOf(o.meta.strike); if (ix >= 0) dist = ix < b.loIdx ? b.loIdx - ix : ix > b.hiIdx ? ix - b.hiIdx : 0; }
-        if (!(dist > c.dropBeyondStrikes)) { this.beyondSince.delete(o.key); continue; }
-        if (!this.beyondSince.has(o.key)) this.beyondSince.set(o.key, t);
-        const age = (t - this.beyondSince.get(o.key)) / 60e3;
+        if (!(dist > c.dropBeyondStrikes)) { beyondSince.delete(o.key); continue; }
+        if (!beyondSince.has(o.key)) beyondSince.set(o.key, t);
+        const age = (t - beyondSince.get(o.key)) / 60e3;
         const pk = `${sym}|${o.meta.type}|${o.meta.strike}`;
         const why = prot.unknown ? `protection unknown (${prot.unknown}) — no drop this tick` : prot.symbols.has(sym) ? 'results-day stock' : prot.positions.has(pk) ? 'open paper position' : prot.alerts.has(pk) ? 'active alert' : prot.running.has(pk) ? 'running strike' : null;
         const row = { key: o.key, feedKey: fk, seg: o.seg, id: o.id, sym, type: o.meta.type, strike: o.meta.strike, expiry: o.meta.expiry || null, beyondStrikes: dist === Infinity ? 'expiry not required' : dist, ageMin: Math.round(age * 10) / 10, protectedBy: why };
@@ -173,23 +176,24 @@ class SubscriptionManager {
         if (age >= c.dropAfterMin && !why) drops.push(row);
       }
     }
-    for (const k of [...this.beyondSince.keys()]) if (!W || !W.opts || !W.opts.has(k)) this.beyondSince.delete(k);
+    for (const k of [...beyondSince.keys()]) if (!W || !W.opts || !W.opts.has(k)) beyondSince.delete(k);
     /* required-but-unsubscribed age (feed.sent = actually subscribed on the open connection) */
     const sent = feed && feed.sent ? feed.sent : new Set();
-    for (const k of req.keys()) { if (sent.has(k)) this.missingSince.delete(k); else if (!this.missingSince.has(k)) this.missingSince.set(k, t); }
-    for (const k of [...this.missingSince.keys()]) if (!req.has(k)) this.missingSince.delete(k);
-    const oldestMissingMin = this.missingSince.size ? Math.round(((t - Math.min(...this.missingSince.values())) / 60e3) * 10) / 10 : 0;
-    for (const p of per) if (p.ltp !== null) this.lastLtp.set(p.u.symbol, p.ltp);
-    this.stats.plans++; this.stats.planMs = Date.now() - t0;
-    this.last = {
+    for (const k of req.keys()) { if (sent.has(k)) missingSince.delete(k); else if (!missingSince.has(k)) missingSince.set(k, t); }
+    for (const k of [...missingSince.keys()]) if (!req.has(k)) missingSince.delete(k);
+    const oldestMissingMin = missingSince.size ? Math.round(((t - Math.min(...missingSince.values())) / 60e3) * 10) / 10 : 0;
+    if (!preview) { for (const p of per) if (p.ltp !== null) this.lastLtp.set(p.u.symbol, p.ltp); this.stats.plans++; this.stats.planMs = Date.now() - t0; }
+    const summary = {
       at: new Date(t).toISOString(), day, required: req.size, adds: adds.length, drops: drops.length, dropCandidates: dropCandidates.length,
       noPrice: per.filter((p) => p.ltp === null).map((p) => p.u.symbol),
       budget: { perConnection: c.perConnection, budgetPct: c.budgetPct, perConnBudget: perConn, connectionsAllowed: conns, otherIds: other, available: budget, required: req.size, over, needConnections,
         report: over ? `required ${req.size} + other ${other} need ${needConnections} connection(s) of ${perConn}; ${c.allowExtraConnections ? `allowed up to ${c.maxConnections}` : 'extra connections are OFF (allowExtraConnections false) — owner decision after this report'}` : null },
-      trims, missingRequired: this.missingSince.size, oldestMissingMin,
+      trims, missingRequired: missingSince.size, oldestMissingMin,
       protection: { positions: prot.positions.size, alerts: prot.alerts.size, running: prot.running.size, resultsDay: prot.symbols.size, unknown: prot.unknown },
+      ...(preview ? { preview: true } : {}),
     };
-    return { req, adds, drops, dropCandidates, trims, summary: this.last };
+    if (!preview) this.last = summary;
+    return { req, adds, drops, dropCandidates, trims, summary };
   }
 
   protection(day, results) {
