@@ -536,6 +536,7 @@ module.exports = function mountEmaCross(app, deps) {
     }
     return found;
   }
+  let passWait = null;                                     // T244: set by decideFinal per stock (the wait that held it)
   function stockAlert(it, bars, i, lean, x, T) {
     const bar = bars[i], closeAt = bar.t + TF_MS, m = minIST(closeAt);
     if (m < SAC.fromMin || m > SAC.toMin) { S.saSkipped.time = (S.saSkipped.time || 0) + 1; return null; }
@@ -561,7 +562,11 @@ module.exports = function mountEmaCross(app, deps) {
       /* T83: which FINAL bar decided it (ws = WebSocket trades closed at end + grace; rest = exchange 1-min REST) and how long after the close */
       src: bar.src || null, bars: barsOf(bar), latencyMs: Math.max(T, Date.now()) - closeAt, reconcile: null };   // measured at EMISSION (after this bucket's compute)
     S.saLast.set(k, closeAt); S.saBuckets.add(bk); S.stockAlerts.push(sa);
-    latencyRow({ kind: 'STOCK_ALERT', id: sa.id, symbol: sa.symbol, lean, candle: `${hmOf(bar.t)}-${sa.time}`, candleCloseAt: closeAt, alertAt: closeAt + sa.latencyMs, latencyMs: sa.latencyMs, src: sa.src });
+    /* T244: the WAIT that held this stock's decisions until the pass that emits this alert (its candle may be earlier —
+       buckets decide in order), so a late alert names its cause (e.g. WARMUP INCOMPLETE after a mid-day boot); null = no wait */
+    const w = passWait && passWait.reason ? passWait : null;
+    const lastWait = w ? { reason: w.reason, candle: w.candle, forMs: Math.max(0, Math.max(T, Date.now()) - w.since) } : null;
+    latencyRow({ kind: 'STOCK_ALERT', id: sa.id, symbol: sa.symbol, lean, candle: `${hmOf(bar.t)}-${sa.time}`, candleCloseAt: closeAt, alertAt: closeAt + sa.latencyMs, latencyMs: sa.latencyMs, src: sa.src, lastWait });
     return sa;
   }
   /* T83: one row per stock alert (alert time − candle close) + one DAY_SUMMARY row after the close → ema-cross-latency-<day>.jsonl */
@@ -647,6 +652,7 @@ module.exports = function mountEmaCross(app, deps) {
     let n = 0;
     for (const it of S.items.values()) {
       if (it.kind !== 'STOCK') continue;
+      passWait = it.wait || null;                                                // T244: what held this stock until this pass
       for (let b = isNum(it.decidedT) && it.decidedT >= open ? it.decidedT + TF_MS : open; b <= lastB; b += TF_MS) {
         if (minIST(b + TF_MS) > EQ_END_MIN) { it.decidedT = b; continue; }        // SESSION END: no exchange equity minute after 15:14
         const f = finalOf(it, b, T);
@@ -654,6 +660,7 @@ module.exports = function mountEmaCross(app, deps) {
         decideBar(it, b, f, day, T); it.decidedT = b; it.wait = null; n++;
       }
     }
+    passWait = null;
     if (n) measure(T);
     return n;
   }

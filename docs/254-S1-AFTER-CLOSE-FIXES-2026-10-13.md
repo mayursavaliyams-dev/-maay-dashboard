@@ -141,3 +141,13 @@ sleep (A22). Candidate fix (T244, needs a measured choice first, outside market 
 same-day warm-up (1 call per symbol, ~218 calls) ahead of ema-cross's OPTION warm pass, e.g. ema-cross
 starts its OPT pass only when the scanner's warm-up has finished; and record each boot's warm-up
 start/finish so the next mid-day boot is Measured, not Estimated. Bar: a mid-day boot is warm < 10 min.
+
+### T244 step 1 (2026-10-15 00:1x) — a late stock alert names its wait
+
+ema-cross.js: the STOCK_ALERT row of ema-cross-latency-<day>.jsonl now carries `lastWait {reason, candle, forMs}` = the
+WAIT that held this stock's decisions until the pass that emitted the alert (buckets decide in order, so its candle can
+be earlier), or null. After a mid-day boot it reads `WARMUP INCOMPLETE` — the T226 mechanism becomes Measured at the
+next such boot instead of Estimated. Additive field in the log only; the alert object, decisions and timing are
+unchanged. test/ema-cross-wait-reason-t244 5/5 (characterization first: 3/4, "lastWait undefined"); ema-cross 52,
+ema-cross-final 26, stock-alerts 13, feed-order 6, reconcile-restart 9; FULL 401/401. Backup
+backups/s1-t244-0020_2026-10-15/. Live at the next restart. Steps 2-3 (warm order) still open.
