@@ -431,6 +431,11 @@ console.log('\nrollback');
        scanner config's close grace; the replay tool reads data/ema-scanner/ws-bars/<day>-1m.jsonl.gz — read only, never registers */
     'running-strikes.mount.js': 2,
     [path.join('tools', 'running-strikes-replay.js')]: 2,
+    /* S1 2026-10-14 (docs/258 §6): WS switch steps A + C — the mismatch report reads ws-bars' reconcile / late-tick / 1m logs;
+       the L1 replay drives the scanner's own config / candles / indicators / signals offline on two bar sets — read only, never registers */
+    [path.join('tools', 'ws-mismatch-report.js')]: 2,
+    [path.join('tools', 'l1-replay.js')]: 7,
+    [path.join('test', 'ws-switch-gates.test.js')]: 2,
     /* S1 2026-10-13 (docs/258): the results-day reaction ladder READS ws-bars peek() (routes + opts) and ADDS ATM ±N option builders through its registerOptions — the same door ema-cross uses, never a second router */
     'reaction-ladder.js': 1,
     /* watchlist-fo (owner 2026-10-14, docs/259): READS the scanner door's board() + cards() (read-only views added for it) */

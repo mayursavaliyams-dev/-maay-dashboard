@@ -78,3 +78,44 @@ ladder is centred ONCE on the last price before the session, so a results gap at
 - **Next results day:** add a row to the config.
 
 **Auto rule (owner 2026-10-13, "after 15 Oct make it a general rule"):** `config/reaction-ladder.json` `auto: { enabled: true, from: 2026-10-16, strikesEachSide: 3 }`. From 16-Oct every F&O stock with RESULTS today (results-watch `meetingDate` = today) or yesterday (`reactionSession` = today) gets the same ladder automatically — source `data/results-watch/<day>-watch.json` (newest file ≤ 7 days back), POSTPONED / CANCELLED / MOVED skipped, expiry = the nearest NSE option expiry ≥ today in the Dhan master (BSE stock-option expiries ignored), explicit config rows win. Only adds, never removes. Preview from the 13-Oct watch file: 16-Oct = 20 stocks (360ONE, ANGELONE, HDFCAMC, HDFCLIFE, INDIANB, IRFC, JIOFIN, LTF, NESTLEIND, PERSISTENT, POLYCAB, TECHM, WIPRO, CROMPTON, DLF, FEDERALBNK, LTM, OBEROIRLTY, PNB, UJJIVANSFB), all 27-Oct. Most of their ATM ±3 is already on the ema-cross ladder; the rule adds only what a gap moved out of it (≤ 14 ids per stock per re-centre, under the 90 % WebSocket rule). Test: test/reaction-ladder.test.js 14 checks.
+
+## 6. Steps A and C run on 2026-10-13 (Measured, 14-Oct evening)
+
+Tools (read-only, no broker call):
+- `tools/ws-mismatch-report.js --day <d>` → `reports/ws-mismatch-<d>.{json,md}`; `--line` prints the one line for the 17:00 report.
+- `tools/l1-replay.js --day <d> [--lenient]` → `reports/l1-replay-<d>[-lenient].{json,md}`. Runs the day after (the warm cache holds day d only from the next boot).
+- Test: `test/ws-switch-gates.test.js` (12 checks).
+
+**Gate B (step A) — FAIL.**
+
+| Day | Option 1-min: close differs | Option 1-min: real miss | Stock 5-min: close differs |
+|---|---|---|---|
+| 2026-10-13 | 10.68 % | 7.81 % | 3.79 % |
+| 2026-10-14 (PC asleep 09:56–13:06) | 13.24 % | 0.97 % | 1.76 % |
+
+Limit: ≤ 0.5 % each. On 13-Oct, 351,263 of the "official-only" option minutes were volume-0 vendor fills (not trades); 21,236 were real misses. Stock 5-min bars differ mostly in the open (24 % of bars) and high/low (7.6 %).
+
+**Gate C (step C) — FAIL. L1 stays OFF.**
+
+The 13-Oct WS stock minutes were rebuilt from the tick archive through `CandleBuilder.wsTick`. Check: they equal the live builder's logged 5-min bars **5,762 / 5,762**, so the replay is faithful. The day was decided twice through the replayStock path (211 stocks, 3/5/15 min).
+
+| Variant | Decisions identical |
+|---|---|
+| strict (a covered minute with no WS trade = no minute → DATA GAP) | 1,812 / 2,527 = **71.71 %** |
+| lenient (that minute takes the REST minute) | 1,826 / 2,105 = **86.75 %** |
+
+Of the 279 lenient differences:
+- **155:** a cross moved to another bar or vanished. This is close-driven: the WS close differs from REST in 3,747 of 75,763 minutes, 4.9 %.
+- **124:** the same cross, but different blocking gates (adxFloor 59, crossGap 28, slowSlope 15, chopCeiling 15, whipsaw 9, trend15 4). These are high/low-driven.
+
+Context held identical in both legs: ban / event / news set to null or false, and IV/OI set to null (so every card shows `oi,iv` blocked). This hides no bar difference.
+
+**Why (Opinion, from the numbers):**
+- Dhan's feed sends snapshots, not every trade. So a minute's first trade (the open), its extremes (high/low) and sometimes its last trade (the close) can fall between packets.
+- Step B's fix list (exchange-time minutes, late ticks into their minute, O/H/L from REST at reconcile) cannot make the live decision bar equal REST before the reconcile.
+- L1 as designed (skip the REST read when WS holds the bar) therefore cannot reach 100 %.
+- The < 25,000 path in §4 that depends on L1 is not reachable this way. The honest projection stays ≈ 40,000.
+
+Options for the owner:
+- (a) Keep REST for decisions and cut other lanes.
+- (b) Accept a measured non-100 % decision match. That is a rule change only the owner can make.

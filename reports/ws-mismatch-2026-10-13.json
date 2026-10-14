@@ -1,0 +1,150 @@
+{
+  "ok": true,
+  "day": "2026-10-13",
+  "generatedAt": "2026-10-14T13:30:26.723Z",
+  "gatePct": 0.5,
+  "lateTickKeys": 102369,
+  "groups": {
+    "STOCK tf5": {
+      "mismatchRows": 5762,
+      "contracts": 212,
+      "denominator": 15900,
+      "denominatorIs": "212 symbols × 75 five-minute slots (09:15–15:30)",
+      "classes": {
+        "REAL_MISS": 0,
+        "ZERO_VOL_FILL": 0,
+        "WS_EXTRA": 0,
+        "LATE_TICK": 0,
+        "CLOSE": 602,
+        "OPEN_ONLY": 3831,
+        "HIGH_LOW": 1212,
+        "VOLUME_ONLY": 117
+      },
+      "pct": {
+        "REAL_MISS": 0,
+        "ZERO_VOL_FILL": 0,
+        "WS_EXTRA": 0,
+        "LATE_TICK": 0,
+        "CLOSE": 3.79,
+        "OPEN_ONLY": 24.09,
+        "HIGH_LOW": 7.62,
+        "VOLUME_ONLY": 0.74
+      },
+      "bySrc": {}
+    },
+    "OPTION tf1": {
+      "mismatchRows": 551873,
+      "contracts": 1766,
+      "denominator": 250612,
+      "denominatorIs": "WS FINAL 1-min bars of the 1766 contracts with ≥ 1 logged row",
+      "classes": {
+        "REAL_MISS": 21236,
+        "ZERO_VOL_FILL": 351263,
+        "WS_EXTRA": 0,
+        "LATE_TICK": 27041,
+        "CLOSE": 15498,
+        "OPEN_ONLY": 18015,
+        "HIGH_LOW": 109742,
+        "VOLUME_ONLY": 9078
+      },
+      "pct": {
+        "REAL_MISS": 8.47,
+        "ZERO_VOL_FILL": 140.16,
+        "WS_EXTRA": 0,
+        "LATE_TICK": 10.79,
+        "CLOSE": 6.18,
+        "OPEN_ONLY": 7.19,
+        "HIGH_LOW": 43.79,
+        "VOLUME_ONLY": 3.62
+      },
+      "bySrc": {
+        "INDEX": {
+          "REAL_MISS": 22,
+          "ZERO_VOL_FILL": 4059,
+          "WS_EXTRA": 0,
+          "LATE_TICK": 514,
+          "CLOSE": 6941,
+          "OPEN_ONLY": 6756,
+          "HIGH_LOW": 12290,
+          "VOLUME_ONLY": 910
+        },
+        "STOCK": {
+          "REAL_MISS": 21214,
+          "ZERO_VOL_FILL": 347204,
+          "WS_EXTRA": 0,
+          "LATE_TICK": 26527,
+          "CLOSE": 8557,
+          "OPEN_ONLY": 11259,
+          "HIGH_LOW": 97452,
+          "VOLUME_ONLY": 8168
+        }
+      }
+    },
+    "OPTION tf5": {
+      "mismatchRows": 103169,
+      "contracts": 1763,
+      "denominator": 87801,
+      "denominatorIs": "WS FINAL 5-min slots of the 1763 contracts with ≥ 1 logged row",
+      "classes": {
+        "REAL_MISS": 3330,
+        "ZERO_VOL_FILL": 33064,
+        "WS_EXTRA": 0,
+        "LATE_TICK": 23422,
+        "CLOSE": 2563,
+        "OPEN_ONLY": 9935,
+        "HIGH_LOW": 29868,
+        "VOLUME_ONLY": 987
+      },
+      "pct": {
+        "REAL_MISS": 3.79,
+        "ZERO_VOL_FILL": 37.66,
+        "WS_EXTRA": 0,
+        "LATE_TICK": 26.68,
+        "CLOSE": 2.92,
+        "OPEN_ONLY": 11.32,
+        "HIGH_LOW": 34.02,
+        "VOLUME_ONLY": 1.12
+      },
+      "bySrc": {
+        "INDEX": {
+          "REAL_MISS": 3,
+          "ZERO_VOL_FILL": 247,
+          "WS_EXTRA": 0,
+          "LATE_TICK": 96,
+          "CLOSE": 1267,
+          "OPEN_ONLY": 1932,
+          "HIGH_LOW": 2395,
+          "VOLUME_ONLY": 24
+        },
+        "STOCK": {
+          "REAL_MISS": 3327,
+          "ZERO_VOL_FILL": 32817,
+          "WS_EXTRA": 0,
+          "LATE_TICK": 23326,
+          "CLOSE": 1296,
+          "OPEN_ONLY": 8003,
+          "HIGH_LOW": 27473,
+          "VOLUME_ONLY": 963
+        }
+      }
+    }
+  },
+  "gateB": [
+    {
+      "group": "OPTION tf1",
+      "closeMismatchPct": 16.97,
+      "realMissPct": 8.47,
+      "closeMatchPct": 83.03,
+      "verdict": "FAIL"
+    },
+    {
+      "group": "STOCK tf5",
+      "closeMismatchPct": 3.79,
+      "realMissPct": 0,
+      "closeMatchPct": 96.21,
+      "verdict": "FAIL"
+    }
+  ],
+  "gateBVerdict": "FAIL",
+  "line": "WS vs official 2026-10-13: gate B FAIL — OPTION tf1 close-miss 16.97% real-miss 8.47% · STOCK tf5 close-miss 3.79% real-miss 0% (limit 0.5% each)"
+}

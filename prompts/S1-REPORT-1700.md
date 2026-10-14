@@ -22,6 +22,10 @@ You are **S1**. Unattended scheduled run, max 30 minutes.
    Budget line (owner 2026-10-13, always in section 6): `Bot calls today (Dhan): <bot used> / 50,000 · S1 tools <n> / 20,000 ·
    S3 <n> / 20,000 · total <n> / 90,000` from GET /api/api-calls/today (byGroup); mark ⚠ when a share is over, and say how the
    bot's number compares with yesterday (T159 cuts L0/L2/L3; target < 35,000, then < 25,000 after the WS switch).
+   WS switch line (owner 2026-10-14, section 6, docs/258): run `node tools/ws-mismatch-report.js --line` (gate B, today's
+   reconcile log) and quote the first bold line of the newest `reports/l1-replay-*.md` (gate C; the tool runs the day
+   after, once the warm cache holds the day: `node tools/l1-replay.js --day <yesterday>`). Report only — never switch;
+   D needs the owner's yes after B and C both PASS on one full session.
 4. Write DAILY-REPORT.md (replace today's section, keep earlier days) in **Gujarati script, simple words**,
    8 sections: (1) આજે શું થયું (2) S1 કામ (3) S2 ભાગ (4) S3 ભાગ (5) પેપર ટ્રેડ / બજાર (numbers with
    n and window) (6) API ખર્ચ અને Dhan calls (today / month / % / forecast; S1 and S3 shares)
