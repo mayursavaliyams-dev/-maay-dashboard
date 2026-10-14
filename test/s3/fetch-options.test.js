@@ -28,4 +28,12 @@ const p3 = [{ t: [1, 2] }, { t: [] }, { t: [3] }].map((x) => ({ ...FO.sideOf(nul
 const jj = p3.reduce((x, y) => FO.joinSides(x, y));
 ok(jj.bars === 3 && JSON.stringify(jj.c) === '[10,20,30]', 'joinSides over 3 pieces (one empty) → minutes in order');
 
+/* 10-14 19:2x: --stop-at HH:MM (IST) counted within the night 16:00 → 08:00 */
+const SG = require('../../backtest-s3/dhan-s3.js');
+const at = (hhmm) => Date.parse(`2026-10-14T${hhmm}:00+05:30`);
+ok(!SG.pastStopAt(null, at('19:30')) && !SG.pastStopAt('', at('19:30')), 'pastStopAt: no stop time → never');
+ok(!SG.pastStopAt('20:00', at('19:59')) && SG.pastStopAt('20:00', at('20:00')) && SG.pastStopAt('20:00', at('23:10')), 'pastStopAt: before → false, at/after → true');
+ok(!SG.pastStopAt('00:05', at('23:55')) && SG.pastStopAt('23:55', Date.parse('2026-10-15T00:05:00+05:30')), 'pastStopAt: across midnight inside one night');
+ok(SG.pastStopAt('07:50', Date.parse('2026-10-15T07:55:00+05:30')) && !SG.pastStopAt('07:50', at('16:05')), 'pastStopAt: the night starts at 16:00 (16:05 is before 07:50 of the same night)');
+
 console.log(`fetch-options.test: ${n} passed`);

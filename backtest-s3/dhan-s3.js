@@ -22,6 +22,15 @@ const STOP_MARGIN = 50;   // stop a little early so parallel jobs cannot oversho
 const istParts = (ms = Date.now()) => { const d = new Date(ms + IST); return { day: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
 const inWindow = (ms = Date.now()) => { const { min } = istParts(ms); return min >= 16 * 60 || min < 8 * 60; };
 
+/** true once IST time is at/after `hhmm` ('HH:MM') counted within the night (16:00 → 08:00), so '00:05' is after
+    '23:55'; null/empty → never. Fetchers check it before each request (--stop-at) so a foreground chunk ends cleanly. */
+function pastStopAt(hhmm, ms = Date.now()) {
+  if (!hhmm) return false;
+  const [h, m] = String(hhmm).split(':').map(Number);
+  const off = (x) => (x - 16 * 60 + 1440) % 1440;
+  return off(istParts(ms).min) >= off(h * 60 + (m || 0));
+}
+
 /** [startMs, endMs) of the night that contains `ms` (16:00 IST → next 08:00 IST) */
 function nightOf(ms = Date.now()) {
   const { day, min } = istParts(ms);
@@ -79,4 +88,4 @@ function counterWait(st) {
   return null;
 }
 
-module.exports = { init, post, _setGate, inWindow, nightOf, nightCount, NIGHT_BUDGET, istParts, counterWait };
+module.exports = { init, post, _setGate, inWindow, nightOf, nightCount, NIGHT_BUDGET, istParts, counterWait, pastStopAt };

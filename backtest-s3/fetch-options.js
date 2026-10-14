@@ -23,7 +23,9 @@ const OUT = path.join(ROOT, 'data-s3', 'ro1');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const DRY = args.includes('--dry');
-const ID = { NIFTY: 13, BANKNIFTY: 25, FINNIFTY: 27, MIDCPNIFTY: 442, SENSEX: 51 };
+/* --stop-at HH:MM (IST): start no new request after it — a foreground chunk of a scheduled run ends cleanly */
+const STOP_AT = opt('--stop-at', null);
+const ID ={ NIFTY: 13, BANKNIFTY: 25, FINNIFTY: 27, MIDCPNIFTY: 442, SENSEX: 51 };
 /* first month worth asking: the underlying 1-min starts (measured 2026-10-13) — no signal can exist before it */
 const FROM = { NIFTY: '2020-07', BANKNIFTY: '2021-06', FINNIFTY: '2021-06', MIDCPNIFTY: '2021-12', SENSEX: '2021-06' };
 const TO = opt('--to', '2026-10');
@@ -110,6 +112,7 @@ async function main() {
     const file = fileOf(t);
     if (fs.existsSync(file)) { st.skipped++; continue; }
     if (DRY) continue;
+    if (S.pastStopAt(STOP_AT)) { st.stoppedAt = STOP_AT; console.log(`STOP-AT ${STOP_AT} IST reached — resumes from the stored files next run`); break; }
     const ask = (a, b) => S.post('/v2/charts/rollingoption', { exchangeSegment: t.sym === 'SENSEX' ? 'BSE_FNO' : 'NSE_FNO', interval: '1', securityId: String(ID[t.sym]), instrument: 'OPTIDX', expiryFlag: t.flag, expiryCode: 1,
       strike: label(t.off), drvOptionType: t.type === 'CE' ? 'CALL' : 'PUT', requiredData: ['open', 'high', 'low', 'close', 'iv', 'volume', 'oi', 'spot', 'strike'], fromDate: a, toDate: b }, { key: `s3|ro1|${t.sym}|${t.type}|${t.off}|${a}`, sym: t.sym });
     let r = await ask(t.from, t.to), z = null, split = null;

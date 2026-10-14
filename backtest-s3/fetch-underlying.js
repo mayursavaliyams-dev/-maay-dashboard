@@ -24,6 +24,8 @@ const VIX_ID = 21;
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const DRY = args.includes('--dry');
+/* --stop-at HH:MM (IST): start no new request after it — a foreground chunk of a scheduled run ends cleanly */
+const STOP_AT = opt('--stop-at', null);
 
 const plusDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
 const todayIst = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
@@ -54,6 +56,7 @@ async function intradayWindow(sym, id, seg, inst, a, b, win) {
   const file = path.join(OUT, 'min1', sym, `${a}_${b}.json.gz`);
   if (fs.existsSync(file)) { stats.skipped++; return; }
   if (DRY) { stats.asked++; return; }
+  if (S.pastStopAt(STOP_AT)) { stats.stoppedAt = STOP_AT; return; }
   stats.asked++;
   const r = await S.post('/v2/charts/intraday', { securityId: String(id), exchangeSegment: seg, instrument: inst, interval: '1', oi: false, fromDate: a, toDate: plusDays(b, 1) }, { key: `s3|1m|${sym}|${a}`, sym });
   if (r.ok) {
