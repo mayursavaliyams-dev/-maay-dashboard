@@ -279,10 +279,12 @@ class SubscriptionManager {
     const c = this.cfg();
     const market = (t) => { const m = minOf(t); const wd = new Date(t + IST).getUTCDay(); return wd >= 1 && wd <= 5 && m >= 9 * 60 + 15 && m <= 15 * 60 + 30; };
     let lastPlanAt = 0;
-    const loop = () => { const t = this.now(); if (!market(t)) return; try { const mv = t - lastPlanAt >= c.intervalSec * 1000 ? 'interval' : this.moved() ? 'move' : null; if (mv) { if (mv === 'move') this.stats.triggerMoves++; lastPlanAt = t; this.tick(t, mv); } } catch (e) { this._err('tick', e); } };
+    /* the feed is created lazily (first quote of the day): hook its 'open' event as soon as it exists, once per feed object */
+    const hook = () => { const F = this.feedFn(); if (F && F !== this._hooked && typeof F.on === 'function') { F.on('open', () => this.onFeedOpen()); this._hooked = F; } };
+    const loop = () => { hook(); const t = this.now(); if (!market(t)) return; try { const mv = t - lastPlanAt >= c.intervalSec * 1000 ? 'interval' : this.moved() ? 'move' : null; if (mv) { if (mv === 'move') this.stats.triggerMoves++; lastPlanAt = t; this.tick(t, mv); } } catch (e) { this._err('tick', e); } };
     this._timers.push(setInterval(loop, c.moveCheckSec * 1000), setInterval(() => { try { this.flush(); } catch (e) { this._err('flush', e); } }, Math.ceil(1000 / c.maxMsgPerSec)));
     for (const tm of this._timers) if (tm.unref) tm.unref();
-    const F = this.feedFn(); if (F && typeof F.on === 'function') F.on('open', () => this.onFeedOpen());
+    hook();
   }
   stop() { for (const tm of this._timers) clearInterval(tm); this._timers = []; }
 
