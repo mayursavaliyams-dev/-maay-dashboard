@@ -279,7 +279,7 @@
   }
   function setBar(cell, frac) {
     var r = cell.querySelector('rect.bar');
-    if (r) r.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac || 0)).toFixed(3) + ')';
+    if (r) r.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac || 0)).toFixed(3) + ')'; // null-zero-ok: bar width (empty bar), not a shown number
   }
   function sparkSvg(vals, prevClose) {
     var W = 96, H = 24;

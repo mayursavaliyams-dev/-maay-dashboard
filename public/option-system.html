@@ -385,7 +385,7 @@
   /* the count spelled out from the estimate's own breakdown (server's when it sent one) */
   function wsBreak(e) {
     var b = e && e.breakdown; if (!b || !b.stockLadder) return '';
-    var f = function (v) { return Number(v || 0).toLocaleString('en-IN'); }, sl = b.stockLadder, il = b.indexLadder, idx = wsIdx(e, null);
+    var f = function (v) { return v == null || !isFinite(Number(v)) ? '—' : Number(v).toLocaleString('en-IN'); }, sl = b.stockLadder, il = b.indexLadder, idx = wsIdx(e, null);
     return 'Breakdown: stock ladder ' + sl.stocks + ' × 2 × ' + sl.strikes + ' = ' + f(sl.contracts != null ? sl.contracts : sl.stocks * 2 * sl.strikes) + ' + ' + f(b.stockPrices) + ' stock prices + ~' + f(b.otherIds) + ' other ids + index ladder '
       + (il && il.strikesEachSide != null ? (il.indices || 3) + ' × 2 × ' + (2 * il.strikesEachSide + 1) + ' = ' : '') + f(idx) + ' = ' + f(e.count) + '.';
   }

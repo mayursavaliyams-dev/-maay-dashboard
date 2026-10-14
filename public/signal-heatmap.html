@@ -546,13 +546,13 @@ body{background:var(--bg-wash);color:var(--text);
 
 <!-- DAY BACKTEST -->
 <div class="bt-strip" id="btStrip">
-  <div class="bt-item"><div class="bt-lbl">Day BT</div><div class="bt-val" id="btMode">--</div></div>
-  <div class="bt-item"><div class="bt-lbl">Signals</div><div class="bt-val" id="btSignals">0</div></div>
-  <div class="bt-item"><div class="bt-lbl">Trades</div><div class="bt-val" id="btTrades">0</div></div>
-  <div class="bt-item"><div class="bt-lbl">Closed</div><div class="bt-val" id="btClosed">0</div></div>
-  <div class="bt-item"><div class="bt-lbl">Points</div><div class="bt-val" id="btPoints">0.00</div></div>
-  <div class="bt-item"><div class="bt-lbl">Win%</div><div class="bt-val" id="btWin">0%</div></div>
-  <div class="bt-item"><div class="bt-lbl">Open</div><div class="bt-val" id="btOpen">0</div></div>
+  <div class="bt-item"><div class="bt-lbl">Day BT</div><div class="bt-val" id="btMode">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Signals</div><div class="bt-val" id="btSignals">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Trades</div><div class="bt-val" id="btTrades">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Closed</div><div class="bt-val" id="btClosed">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Points</div><div class="bt-val" id="btPoints">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Win%</div><div class="bt-val" id="btWin">—</div></div>
+  <div class="bt-item"><div class="bt-lbl">Open</div><div class="bt-val" id="btOpen">—</div></div>
 </div>
 
 <!-- SUMMARY STRIP -->
@@ -985,13 +985,8 @@ function setBtText(id, value, cls = '') {
 
 function renderBacktest() {
   if (!amiBacktest) {
-    setBtText('btMode', '--');
-    setBtText('btSignals', '0');
-    setBtText('btTrades', '0');
-    setBtText('btClosed', '0');
-    setBtText('btPoints', '0.00');
-    setBtText('btWin', '0%');
-    setBtText('btOpen', '0');
+    // T245: no backtest answer = unknown → "—", never 0
+    for (const id of ['btMode', 'btSignals', 'btTrades', 'btClosed', 'btPoints', 'btWin', 'btOpen']) setBtText(id, '—');
     return;
   }
   const sum = amiBacktest.summary || {};
@@ -1004,7 +999,10 @@ function renderBacktest() {
   setBtText('btTrades', String(amiBacktest.tradeCount || 0));
   setBtText('btClosed', String(amiBacktest.closedTrades || 0));
   setBtText('btPoints', points.toFixed(2), cls);
-  setBtText('btWin', `${Number(sum.winRate || 0).toFixed(0)}%`, Number(sum.winRate || 0) >= 50 ? 'bt-good' : 'bt-flat');
+  // T245: no win rate shows "—", never 0% — also 0 closed trades (the server sends winRate 0 for n = 0)
+  const decided = Number(sum.wins || 0) + Number(sum.losses || 0);
+  const winRate = sum.winRate == null || !Number.isFinite(Number(sum.winRate)) || (!amiBacktest.closedTrades && !decided) ? null : Number(sum.winRate);
+  setBtText('btWin', winRate == null ? '—' : `${winRate.toFixed(0)}%`, winRate != null && winRate >= 50 ? 'bt-good' : 'bt-flat');
   setBtText('btOpen', String(openCount), openCount ? 'bt-flat' : '');
 }
 

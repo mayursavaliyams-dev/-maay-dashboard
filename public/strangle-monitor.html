@@ -172,11 +172,11 @@
         <div class="card-b">
           <table>
             <tbody>
-              <tr><td>Capital</td><td class="num" id="cap">₹0</td></tr>
-              <tr><td>OTM %</td><td class="num" id="otm">0%</td></tr>
-              <tr><td>Stop Mult</td><td class="num" id="stop">0x</td></tr>
-              <tr><td>TP Thresh</td><td class="num" id="tp">0%</td></tr>
-              <tr><td>Wing Pts</td><td class="num" id="wing">0</td></tr>
+              <tr><td>Capital</td><td class="num" id="cap">—</td></tr>
+              <tr><td>OTM %</td><td class="num" id="otm">—</td></tr>
+              <tr><td>Stop Mult</td><td class="num" id="stop">—</td></tr>
+              <tr><td>TP Thresh</td><td class="num" id="tp">—</td></tr>
+              <tr><td>Wing Pts</td><td class="num" id="wing">—</td></tr>
             </tbody>
           </table>
         </div>
@@ -290,12 +290,15 @@
       renderSizing(data.sizing || {});
 
       // Config
+      // T245: a missing config value shows "—", never ₹0 / 0.0%
       const cfg = data.config || {};
-      document.getElementById('cap').textContent = '₹' + (cfg.capital || 0).toLocaleString('en-IN');
-      document.getElementById('otm').textContent = (cfg.otmPct || 0).toFixed(1) + '%';
-      document.getElementById('stop').textContent = (cfg.stopMult || 0).toFixed(1) + 'x';
-      document.getElementById('tp').textContent = (cfg.tpPct || 0) + '%';
-      document.getElementById('wing').textContent = (cfg.wingPts || 0);
+      const cfgNum = x => x == null || x === '' || !Number.isFinite(Number(x)) ? null : Number(x);
+      const cfgTxt = (x, f) => { const n = cfgNum(x); return n == null ? '—' : f(n); };
+      document.getElementById('cap').textContent = cfgTxt(cfg.capital, n => '₹' + n.toLocaleString('en-IN'));
+      document.getElementById('otm').textContent = cfgTxt(cfg.otmPct, n => n.toFixed(1) + '%');
+      document.getElementById('stop').textContent = cfgTxt(cfg.stopMult, n => n.toFixed(1) + 'x');
+      document.getElementById('tp').textContent = cfgTxt(cfg.tpPct, n => n + '%');
+      document.getElementById('wing').textContent = cfgTxt(cfg.wingPts, n => String(n));
 
       // Open positions
       renderOpenPositions(data.openPositions || []);
@@ -332,7 +335,7 @@
               <div class="gauge-h">
                 <span class="lbl">IV Percentile</span>
                 <span class="pct">${pctStr}%</span>
-                <span class="lbl" style="margin-left:auto;">(${(iv.iv||0).toFixed(2)} live)</span>
+                <span class="lbl" style="margin-left:auto;">(${iv.iv == null || !Number.isFinite(Number(iv.iv)) ? '—' : Number(iv.iv).toFixed(2)} live)</span>
               </div>
               <div class="gauge">
                 <div class="gauge-fill" style="width:${pctP == null ? 0 : Math.min(100, pctP)}%"></div>

@@ -4064,3 +4064,34 @@ fo-analyst + testing-rule + repo-integrity) green. Headless Edge live 1366/390, 
 Script tmp/s2-t243-live.js, shots reports/ui/2026-10-14/t243/.
 
 **Rollback.** git revert the T243 commit. Static files, no restart.
+
+## T245 — a missing number shows "—", never 0 (S2 standing rule, 2026-10-15 00:3x)
+
+**Problem (Verified, static scan + live GET).** The UI rule is "null shows —, never 0", but 11 lines on 5 live pages
+turned an absent value into a zero with `(x||0).toFixed(…)`, `(x||0).toLocaleString(…)` or `Number(x || 0)…`:
+- agents.html: stock price and change on the Ask card and the hedge pair: no quote → "₹0" and "+0.00%" (green).
+- strangle-monitor.html: config table (Capital, OTM %, Stop Mult, TP, Wing) → "₹0", "0.0%", "0.0x"; live IV → "0.00";
+  the table also started as "₹0 / 0% / 0x" in the markup before the first answer.
+- signal-heatmap.html: Day BT strip: a failed backtest call painted "0 / 0.00 / 0%"; the markup started the same.
+  Measured 2026-10-15 00:4x: GET /api/amibroker/backtest?inst=NIFTY sends `closedTrades 0, wins 0, losses 0,
+  winRate 0` → the page showed "Win% 0%" for zero trades.
+- option-system.html: WS budget "Breakdown:" line: a missing count → "0 stock prices".
+- move-watch.html: setBar `frac || 0` — a bar width, not a shown number → left as is, marked `null-zero-ok`.
+
+**Fix.** Each site shows "—" when the value is null / absent / not a number; a real 0 stays 0. agents.html: small
+helpers _num/_px/_chg/_chgCls (missing change is grey, not green). signal-heatmap.html: win rate "—" when there is no
+winRate or 0 closed trades (wins + losses 0); real counts (0 signals) stay "0". Markup placeholders "—". Inline
+scripts only, no cache bump needed. No API change, GET only, 0 Dhan.
+
+**Guard.** test/ui-null-zero.test.js (44): scans every live page + public/js (retired pages skipped) for the
+`(x || 0)` / `(x ?? 0)` → `.toFixed` / `.toLocaleString` shape — 0 allowed; a line may opt out only with
+`null-zero-ok: <why>`. Runs the page's own helpers / renderBacktest with null, a real 0 and the live n = 0 answer.
+The guard finds 11 hits in the old (HEAD) files → 0 now. 62 files (ui-* + perf-budget + fo-analyst + testing-rule +
+repo-integrity) green. Headless Edge live 1366/390, GET only, all 5 pages: errors 0, 5xx 0, sideways 0, non-GET 0;
+"Win% —" for 0 closed; strangle config shows the real values (₹7,00,000 · 1.5% · 2.0x · 50% · 200).
+Script tmp/s2-t245-live.js + tmp/s2-t245-check.js, shots reports/ui/2026-10-15/t245/.
+
+**Backend note (S1, optional).** /api/amibroker/backtest summary.winRate is 0 when 0 trades closed; null would say
+"unknown" by itself. The page no longer depends on it.
+
+**Rollback.** git revert the T245 commit. Static files, no restart.

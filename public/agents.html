@@ -507,8 +507,8 @@ async function askStock() {
     out.innerHTML = `<div class="sa">
       <div class="sa-hd">
         <span class="sa-nm"><a class="tkr" href="/stock.html?q=${encodeURIComponent(r.symbol)}" title="Open the full view — technicals, results history, shareholding, analyst ratings">${qt.name || r.symbol} ↗</a> <span style="color:var(--muted);font-size:0.62rem;">${r.symbol}${r.sector ? ' · '+r.sector : ''}</span></span>
-        <span class="sa-px">₹${(qt.price||0).toLocaleString('en-IN')}</span>
-        <span class="sa-chg ${qt.changePct>=0?'up':'dn'}">${qt.changePct>=0?'+':''}${(qt.changePct||0).toFixed(2)}%</span>
+        <span class="sa-px">${_px(qt.price)}</span>
+        <span class="sa-chg ${_chgCls(qt.changePct)}">${_chg(qt.changePct)}</span>
         <div class="sa-verdict">
           <div class="sa-dir ${dirCls}">${dirTxt} · ${v.probability}%</div>
           <div class="sa-note">${v.note||''}</div>
@@ -705,6 +705,11 @@ async function _analyzeOne(q){
   try { const r = await (await fetch(`${API}/api/agents/stock?q=${encodeURIComponent(q)}`,{cache:'no-store'})).json(); return r && r.ok ? r : null; }
   catch(_){ return null; }
 }
+// T245: a missing price / change shows "—", never ₹0 / +0.00%
+function _num(x){ return x == null || x === '' || !Number.isFinite(Number(x)) ? null : Number(x); }
+function _px(x){ const n=_num(x); return n == null ? '—' : '₹' + n.toLocaleString('en-IN'); }
+function _chg(x){ const n=_num(x); return n == null ? '—' : (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
+function _chgCls(x){ const n=_num(x); return n == null ? 'flat' : n >= 0 ? 'up' : 'dn'; }
 function _dir(r){ const d=(r.verdict||{}).direction; return { cls:d==='UP'?'up':d==='DOWN'?'dn':'flat', txt:d==='UP'?'▲ UP':d==='DOWN'?'▼ DOWN':'— NEUTRAL', d }; }
 function _hedgeCol(r, tag, tagCol){
   const qt=r.quote||{}, v=r.verdict||{}, dd=_dir(r);
@@ -715,8 +720,8 @@ function _hedgeCol(r, tag, tagCol){
     <div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap">
       <a class="tkr" href="/stock.html?q=${encodeURIComponent(r.symbol)}" title="Open the full view for ${r.symbol}">${r.symbol}</a>
       <span style="color:var(--muted);font-size:.6rem">${r.sector||''}</span>
-      <span style="margin-left:auto;font-size:.66rem">₹${(qt.price||0).toLocaleString('en-IN')}</span>
-      <span class="${qt.changePct>=0?'up':'dn'}" style="font-size:.62rem">${qt.changePct>=0?'+':''}${(qt.changePct||0).toFixed(2)}%</span></div>
+      <span style="margin-left:auto;font-size:.66rem">${_px(qt.price)}</span>
+      <span class="${_chgCls(qt.changePct)}" style="font-size:.62rem">${_chg(qt.changePct)}</span></div>
     <div class="${dd.cls}" style="font-weight:800;font-size:.82rem;margin:5px 0">${dd.txt} · ${v.probability}%</div>
     <div style="font-size:.58rem;color:var(--blue);line-height:1.35">${deal? '🎯 '+deal.title : head? '📰 '+head.title : 'no recent news — market-data only'}</div>
   </div>`;
