@@ -3925,3 +3925,13 @@ until GET /api/option-system lists the keys; Test uses them; Save via the same s
 POST /api/config/change confirm:true) — tested with mocks only, never clicked live. An unknown mode from config is
 shown as sent (extra option). Test: test/ui-broker-chart.test.js 150 → 182.
 **Rollback.** `git revert` the T216-final commit. Static files, no restart.
+
+## T224 dashboard indicators — /api/multiconfirm asked only for NIFTY / SENSEX — 2026-10-14 08:4x (S2)
+
+Found in the T216 live check: dashboard on BANKNIFTY asked `/api/multiconfirm/banknifty`; the server route is
+`/api/multiconfirm/:inst(nifty|sensex)`, so every 6 s poll logged a 404 in the console. The page already handled the
+failure ("No dedicated tick feed for BANKNIFTY …"). Now `loadIndicators()` asks only for NIFTY / SENSEX; any other
+index shows the same words with no request. Headless 1366/390 GET only: the 404 is gone, page errors 0, non-GET 0.
+The other 404 left (`/api/opthl-archive?inst=NIFTY`) is by design before the day's archive file exists (the pane lists
+the available dates). Test: test/ui-dash-trade.test.js 60 → 61.
+**Rollback.** `git revert` the T224 commit. Static file, no restart.

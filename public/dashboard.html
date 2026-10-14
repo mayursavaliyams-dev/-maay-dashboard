@@ -2744,8 +2744,10 @@ function indCard(lb, val, o) {
   const [cls, st] = indState(o); return `<div class="ind ${cls}"><div class="lb">${lb}</div><div class="vl">${escH(val)}</div><div class="st">${st}</div></div>`; }
 async function loadIndicators() {
   try {
-    const r = await fetch(`${API}/api/multiconfirm/${IND_INST.toLowerCase()}`, { cache: 'no-store' });
-    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) {
+    /* the server route is /api/multiconfirm/:inst(nifty|sensex) — any other index is a 404 (console error), so it is
+       not asked; same words as a failed read */
+    const r = IND_INST === 'NIFTY' || IND_INST === 'SENSEX' ? await fetch(`${API}/api/multiconfirm/${IND_INST.toLowerCase()}`, { cache: 'no-store' }) : null;
+    if (!r || !r.ok || !(r.headers.get('content-type') || '').includes('json')) {
       document.getElementById('indSig').textContent = '—';
       document.getElementById('indWrap').innerHTML = '<div class="flat" style="font-size:.72rem">No dedicated tick feed for ' + IND_INST + ' — live indicators need a real intraday series (we won\'t fake it with another index\'s data). Use NIFTY / SENSEX, or the Chart page for BANKNIFTY.</div>';
       return;

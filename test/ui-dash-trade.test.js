@@ -169,6 +169,8 @@ console.log('ui-dash-trade (T114: dashboard + trade vs Part B/C)');
   ok(/escH\(p\.inst\)/.test(code) && /escH\(p\.entryAt\)/.test(code), 'dashboard: open-book server text is escaped');
   ok(!/catch\s*\(\s*_?\w*\s*\)\s*\{\s*\}/.test(code), 'dashboard: no silent catch');
   ok(/● PAPER/.test(html), 'dashboard: PAPER badge kept');
+  ok(/IND_INST === 'NIFTY' \|\| IND_INST === 'SENSEX' \? await fetch\(`\$\{API\}\/api\/multiconfirm\//.test(code)
+    && /if \(!r \|\| !r\.ok/.test(code), 'dashboard: /api/multiconfirm asked only for NIFTY / SENSEX (the route serves no other index → no 404)');
   const headPosts = headOf('dashboard.html');
   if (headPosts) ok(postsOf(code) <= postsOf(strip(inlineOf(headPosts))), 'dashboard: no new POST (order) call');
   preserved('dashboard.html');
