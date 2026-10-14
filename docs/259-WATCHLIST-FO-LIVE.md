@@ -63,3 +63,25 @@ It asks the existing feed to stream each stock (NSE_EQ) and its near-month futur
 - `?since=`;
 - HTTP and WebSocket hello + delta;
 - the static no-Dhan check.
+
+## T236 — prevClose after an after-close subscription (S1, 2026-10-14 23:1x)
+
+**Measured (GET /api/watchlist/fo-live 23:0x + NSE bhav 10-13 / 10-14, 0 Dhan).** S2 saw chgPct 0 with ltp === prevClose
+on 213/213 rows after the close. ltp was RIGHT (360ONE 1063 = bhav 10-14 close); prevClose was WRONG — today's close
+(true 1077.5 = bhav 10-13 close; RELIANCE 1174.6 vs 1166.7, TCS 2304.9 vs 2269.3). prevClose comes only from the Dhan
+code-6 PREV_CLOSE packet (dhan-tick-feed.js), and the bot subscribed at its 15:42 boot, after the close. Estimated: Dhan
+has already rolled the session then, so code 6 = today's close (right for the NEXT session, wrong for the same evening).
+
+**Fix.**
+- dhan-tick-feed.js: the code-6 packet also stamps `q.prevCloseAt` (feed clock). Nothing else changes in the feed.
+- watchlist-fo.js `rowOf`: when `prevCloseAt` is on the row's day at/after 15:30 IST, prevClose = the bhav close of the
+  previous trading session (`market-calendar.prevTradingDay`), only if the newest bhav file before the day IS that
+  session; otherwise `null` (chgPct `null`) — never today's close, never a 2-sessions-old close. Packets stamped before
+  15:30 (pre-open / in-session subscriptions) and quotes without a stamp keep the old path unchanged.
+- watchlist-fo.js `refs(day)`: re-lists the bhav dir at most every 5 min and rebuilds when a newer file before the day
+  lands (bhav-daily at 20:00, T237) — before, the first build of the day froze the file list until the next day.
+  `refs.lastBhav` (S2 T240 chip) follows.
+
+Tests: test/watchlist-fo-prevclose-t236.test.js 9/9 (§2–§5 failed first, §1 characterization passed on the old code),
+watchlist-fo 19, dhan-tick-feed 22, tick-archive 58, collect-depth-oi-iv 77, perf-budget 47; full suite 400/400
+(2 shards, 23:13–23:19). NOT live until the next bot restart (a scheduled run never restarts — A20).

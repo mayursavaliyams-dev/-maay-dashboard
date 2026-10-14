@@ -342,7 +342,7 @@ class DhanTickFeed extends EventEmitter {
           }
           price = true;
         } else if (code === 5 && len >= 12) { q.oi = b.readUInt32LE(8); }
-        else if (code === 6 && len >= 12) { q.prevClose = f32(b, 8); if (q.ohlc) q.ohlc.close = q.prevClose; }
+        else if (code === 6 && len >= 12) { q.prevClose = f32(b, 8); q.prevCloseAt = this.now(); if (q.ohlc) q.ohlc.close = q.prevClose; }   // T236: after-close subscribe = today's close
         if (seg === 'IDX_I') q.volume = null;                     // an index has no volume — never a zero
         q.at = this.now();
         this.last.set(k, q);

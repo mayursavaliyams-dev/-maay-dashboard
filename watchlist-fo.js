@@ -37,6 +37,7 @@ const IST = 5.5 * 3600e3;
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);
 const r2 = (x) => (isNum(x) ? Math.round(x * 100) / 100 : null);
 const dayOf = (ms) => new Date(ms + IST).toISOString().slice(0, 10);
+const REF_RECHECK_MS = 5 * 60e3;   // T236: re-list the bhav dir at most every 5 min (a file landing at 20:00 is used without a restart)
 const FIELDS = ['ltp', 'chgPct', 'open', 'dayHigh', 'dayLow', 'prevClose', 'volume', 'volVsAvg20', 'futOI', 'futOiChgPct', 'atmStrike', 'atmCE', 'atmPE',
   'scannerScore', 'sign', 'side', 'emaStack', 'runningStrikesCount', 'resultDate', 'banFlag'];
 
@@ -107,25 +108,33 @@ class WatchlistFo {
   }
   /** 20-session average volume + yesterday's futures OI from the local bhavcopy files strictly before `day` */
   refs(day) {
-    if (this.ref.day === day) return this.ref;
-    const avg20 = new Map(), prevOi = new Map(), files = [];
+    const t = this.now();
+    if (this.ref.day === day && t - (this.ref.checkedAt || 0) < REF_RECHECK_MS) return this.ref;
     let names = [];
     try { names = fs.readdirSync(this.bhavDir).filter((f) => /^eq-\d{8}\.csv\.gz$/.test(f)).sort(); } catch (e) { this._err('bhav dir', e); }
     const before = names.filter((f) => `${f.slice(3, 7)}-${f.slice(7, 9)}-${f.slice(9, 11)}` < day).slice(-20);
+    // T236: a bhav file that lands later (bhav-daily at 20:00) is picked up without a restart
+    if (this.ref.day === day && before[before.length - 1] === this.ref.files[this.ref.files.length - 1]) { this.ref.checkedAt = t; return this.ref; }
+    const avg20 = new Map(), prevOi = new Map(), closes = new Map(), files = [];
     const vols = new Map();
     for (let k = 0; k < before.length; k++) {
       let lines;
       try { lines = zlib.gunzipSync(fs.readFileSync(path.join(this.bhavDir, before[k]))).toString('utf8').split('\n'); } catch (e) { this._err(`bhav ${before[k]}`, e); continue; }
       files.push(before[k]);
-      const head = lines[0].trim().split(','), iS = head.indexOf('sym'), iV = head.indexOf('vol'), iO = head.indexOf('futOi');
+      const head = lines[0].trim().split(','), iS = head.indexOf('sym'), iV = head.indexOf('vol'), iO = head.indexOf('futOi'), iC = head.indexOf('close');
       for (let i = 1; i < lines.length; i++) {
         const c = lines[i].split(','); if (!c[iS]) continue;
         const v = Number(c[iV]); if (v > 0) { const a = vols.get(c[iS]) || []; a.push(v); vols.set(c[iS], a); }
-        if (k === before.length - 1) { const oi = Number(c[iO]); if (oi > 0) prevOi.set(c[iS], oi); }
+        if (k === before.length - 1) {
+          const oi = Number(c[iO]); if (oi > 0) prevOi.set(c[iS], oi);
+          const cl = Number(c[iC]); if (iC >= 0 && cl > 0) closes.set(c[iS], cl);
+        }
       }
     }
     for (const [s, a] of vols) if (a.length >= 10) avg20.set(s, a.reduce((x, y) => x + y, 0) / a.length);
-    this.ref = { day, avg20, prevOi, files };
+    const last = files[files.length - 1];
+    const lastDay = last ? `${last.slice(3, 7)}-${last.slice(7, 9)}-${last.slice(9, 11)}` : null;
+    this.ref = { day, avg20, prevOi, closes, lastDay, files, checkedAt: t };
     return this.ref;
   }
   /** results board meetings within 3 sessions: symbol → { date, when } */
@@ -169,7 +178,15 @@ class WatchlistFo {
     const fq = feed && feed.last && fut ? feed.last.get(`NSE_FNO:${Number(fut.securityId)}`) : null;
     const b = board ? board.get(sym) : null;
     const ltp = q && isNum(q.last_price) && q.last_price > 0 ? q.last_price : b && isNum(b.ltp) && b.ltp > 0 ? b.ltp : null;
-    const prevClose = q && isNum(q.prevClose) && q.prevClose > 0 ? q.prevClose : q && q.ohlc && isNum(q.ohlc.close) && q.ohlc.close > 0 ? q.ohlc.close : b && isNum(b.prevClose) && b.prevClose > 0 ? b.prevClose : null;
+    let prevClose = q && isNum(q.prevClose) && q.prevClose > 0 ? q.prevClose : q && q.ohlc && isNum(q.ohlc.close) && q.ohlc.close > 0 ? q.ohlc.close : b && isNum(b.prevClose) && b.prevClose > 0 ? b.prevClose : null;
+    /* T236: a PREV_CLOSE packet received at/after 15:30 IST of this day (subscribed after the close) carries TODAY's
+       close → use the bhav close of the previous trading session, or null — never today's close (chgPct 0) */
+    if (q && isNum(q.prevCloseAt) && dayOf(q.prevCloseAt) === day && new Date(q.prevCloseAt + IST).toISOString().slice(11, 16) >= '15:30') {
+      let prevDay = null;
+      try { prevDay = require('./market-calendar').prevTradingDay(day); } catch (e) { this._err('market-calendar', e); }
+      const cl = ref.closes && ref.closes.get(sym);
+      prevClose = prevDay && ref.lastDay === prevDay && cl > 0 ? cl : null;
+    }
     const o = q && q.ohlc ? q.ohlc : {};
     const volume = q && isNum(q.volume) && q.volume > 0 ? q.volume : null;
     const avg = ref.avg20.get(sym);
