@@ -432,7 +432,9 @@ console.log('\nrollback');
     'running-strikes.mount.js': 2,
     [path.join('tools', 'running-strikes-replay.js')]: 2,
     /* S1 2026-10-13 (docs/258): the results-day reaction ladder READS ws-bars peek() (routes + opts) and ADDS ATM ±N option builders through its registerOptions — the same door ema-cross uses, never a second router */
-    'reaction-ladder.js': 1 };
+    'reaction-ladder.js': 1,
+    /* watchlist-fo (owner 2026-10-14, docs/259): READS the scanner door's board() + cards() (read-only views added for it) */
+    'watchlist-fo.js': 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

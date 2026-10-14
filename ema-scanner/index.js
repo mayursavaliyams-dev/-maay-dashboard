@@ -1501,6 +1501,10 @@ module.exports = function mountEmaScanner(app, deps = {}) {
       /* T83: the WebSocket-tick bar (closed at end + candles.wsCloseGraceMs) first; a bar the feed did not cover → the REST door */
       return C.finalAt(x.builder, tf, barT, t, ws ? { ws: true, feedAt: ws.feedAt() } : {});
     },
+    /* watchlist-fo (owner 2026-10-14, docs/259): READ-ONLY views of what the scanner already holds — the last board
+       (st.board, refreshed by the scanner itself) and today's cross cards. No refresh, no fetch, no copy of state. */
+    board: () => st.board || null,
+    cards: () => st.cards || [],
     /* T83: the 15:35 reconcile of one symbol's WebSocket answers against its own REST minutes (the official bars) */
     reconcile: (symbol, tf, day) => {
       const x = st.sym.get(String(symbol || '').toUpperCase());

@@ -82,3 +82,7 @@ market-data
 
 # S3 backtest data (large, rebuildable; not part of the image)
 data-s3
+
+# 2026-10-14 (S1): research artifacts, not runtime - S3 trade lists (reports/s3, 28 MB) and loop scratch files (tmp, ~15 MB) pushed the build context to 62 MB
+reports/s3
+tmp

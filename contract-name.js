@@ -128,7 +128,7 @@ function _loadMaster(force = false) {
   const nl = text.indexOf('\n');
   const header = text.slice(0, nl).replace(/\r$/, '').split(',');
   const col = (name) => header.indexOf(name);
-  const C = { exch: col('EXCH_ID'), seg: col('SEGMENT'), sid: col('SECURITY_ID'), inst: col('INSTRUMENT'), u: col('UNDERLYING_SYMBOL'), exp: col('SM_EXPIRY_DATE'), strike: col('STRIKE_PRICE'), t: col('OPTION_TYPE'), lot: col('LOT_SIZE') };
+  const C = { exch: col('EXCH_ID'), seg: col('SEGMENT'), sid: col('SECURITY_ID'), inst: col('INSTRUMENT'), u: col('UNDERLYING_SYMBOL'), exp: col('SM_EXPIRY_DATE'), strike: col('STRIKE_PRICE'), t: col('OPTION_TYPE'), lot: col('LOT_SIZE'), usid: col('UNDERLYING_SECURITY_ID') };
   if (Object.values(C).some((i) => i < 0)) {
     _mError = `Dhan master header changed: ${JSON.stringify(C)}`;
     warnOnce('master-header', _mError);
@@ -137,6 +137,7 @@ function _loadMaster(force = false) {
   const bySid = new Map();
   const byKey = new Map();
   const expiries = new Map();
+  const stockUnder = new Map();          // NSE OPTSTK underlying → its NSE_EQ security id
   let rows = 0;
   let pos = nl + 1;
   while (pos < text.length) {
@@ -154,6 +155,8 @@ function _loadMaster(force = false) {
     const t = inst.startsWith('FUT') ? 'FUT' : normType(c[C.t]);
     if (!t) continue;
     const r = { sid: c[C.sid], exch: c[C.exch], u, exp, t, strike: t === 'FUT' ? null : num(c[C.strike]), lot: num(c[C.lot]) };
+    /* NSE stock options: the F&O stock universe + each stock's own NSE_EQ security id (watchlist-fo) */
+    if (inst === 'OPTSTK' && r.exch === 'NSE' && !stockUnder.has(u)) { const us = c[C.usid]; if (us && /^\d+$/.test(us)) stockUnder.set(u, us); }
     rows++;
     const a = bySid.get(r.sid);
     if (a) a.push(r); else bySid.set(r.sid, [r]);
@@ -164,7 +167,7 @@ function _loadMaster(force = false) {
     if (!e) { e = new Set(); expiries.set(u, e); }
     e.add(exp);
   }
-  _m = { mtimeMs: st.mtimeMs, builtAt: new Date(st.mtimeMs).toISOString(), bySid, byKey, expiries, underlyings: new Set(expiries.keys()), rows, loadMs: Date.now() - t0 };
+  _m = { mtimeMs: st.mtimeMs, builtAt: new Date(st.mtimeMs).toISOString(), bySid, byKey, expiries, underlyings: new Set(expiries.keys()), stockUnder, rows, loadMs: Date.now() - t0 };
   _mError = null;
   _rememberMasterExpiries(expiries);
   return _m;
@@ -326,6 +329,24 @@ function resolveContract(o = {}, ctx = {}) {
 /** The name only (alert text, report lines). */
 function nameOf(o, ctx) { return resolveContract(o, ctx).contractName; }
 
+/** the F&O stock universe = every NSE OPTSTK underlying in the Dhan master: [{ symbol, eqSecurityId }] sorted (never a hardcoded count) */
+function foStocks() {
+  const m = _loadMaster();
+  return m && m.stockUnder ? [...m.stockUnder.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([symbol, eqSecurityId]) => ({ symbol, eqSecurityId })) : [];
+}
+/** the nearest NSE future (FUTSTK / FUTIDX) of an underlying expiring on or after `day`: { securityId, expiry } or null */
+function futureOf(underlying, day) {
+  const m = _loadMaster(); const u = normUnderlying(underlying); const d = isoDay(day);
+  if (!m || !u || !d) return null;
+  let best = null;
+  for (const e of [...(m.expiries.get(u) || [])].sort()) {
+    if (e < d) continue;
+    const r = (m.byKey.get(keyOf(u, e)) || []).find((x) => x.t === 'FUT' && x.exch === 'NSE');
+    if (r) { best = { securityId: r.sid, expiry: e }; break; }
+  }
+  return best;
+}
+
 /** the expiries the Dhan master lists for one underlying (options and futures), ascending. [] when unknown. */
 function expiriesOf(underlying) {
   const m = _loadMaster(); const u = normUnderlying(underlying);
@@ -472,7 +493,7 @@ function _useFiles({ master = null, store = null } = {}) { _resetForTests(); _fi
 function _resetForTests() { _persist = false; _m = null; _mCheckedAt = 0; _mError = null; _store = null; _storeDirty = false; _storeWrittenAt = 0; _warned = new Set(); byPath.clear(); byPathOverflow = 0; for (const k of Object.keys(stats)) stats[k] = k === 'lastTruncatedPath' ? null : 0; }
 
 module.exports = {
-  formatContract, resolveContract, nameOf, contractsOf, expiriesOf, enrich, noteExpiryList, expirySource, status, enablePersistence,
+  formatContract, resolveContract, nameOf, contractsOf, expiriesOf, foStocks, futureOf, enrich, noteExpiryList, expirySource, status, enablePersistence,
   normType, normUnderlying, isoDay, fmtDate, fmtStrike, DASH,
   _paths: { MASTER, STORE }, _resetForTests, _useFiles, _flushStore,
 };
