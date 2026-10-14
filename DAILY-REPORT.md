@@ -25,6 +25,7 @@
 | T199 | Official 1-minute ડેટાનો plan 10-13 બન્યો (1,612 contracts, 0 calls); fetch હજુ બાકી | — |
 | T237 | NSE bhavcopy 10-13 + 10-14 લાવ્યા (0 Dhan); હવે રોજ 20:00 ના job માં જાતે ચાલશે | 19ca0d97 |
 | T242 | "session limit" નો સંદેશ runner ઓળખે તેવું કર્યું | eae50b37 |
+| T236 | Watchlist F&O LIVE: બજાર પછી "ગઈકાલનો ભાવ" ખોટો (આજનો close) હતો, એટલે બધા 213 માં ફેરફાર 0% દેખાતો → હવે bhavcopy નો સાચો ગઈકાલનો close (ન હોય તો ખાલી, 0 નહીં). આખા test 400/400 | b58e8126 (live નથી) |
 
 ### 3. S2 ભાગ
 **S2 નો ભાગ મળ્યો નથી** (16:50 વખતે PC sleep માં હતું). PROGRESS-S2 માંથી: T228 (option-chains 1 px), T229 Watchlist F&O LIVE page, T231 Data Panel subscriptions card, T232 59 page ચકાસણી (JS ભૂલ 0, 5xx 0, આડું scroll 0), T240 "base = bhav <day>" chip. S2 એ પકડ્યું: બજાર પછી 213 rows માં ltp = prevClose (S1 T236).
@@ -68,7 +69,7 @@ Window: આજે 14-10, ફક્ત strangle engine (data/paper-gate/ledger/20
 **કાલનું પ્લાન (ગુરુ 15-10, SENSEX expiry):**
 - 08:30 T234: કયા સુધારા live નથી તેની યાદી + subscriptions dry-run ની નોંધ.
 - બજાર ચાલુ હોય ત્યારે: ફક્ત ચકાસણી (T127, T226 KOTAKBANK WS 84.8 સે).
-- 15:45 પછી: T199 official fetch (પહેલાં પોતાના legs), T137 બંધ કરવું, T136, T236 (ltp = prevClose), T238 subscriptions dry-run report → A-row.
+- 15:45 પછી: T199 official fetch (પહેલાં પોતાના legs), T137 બંધ કરવું, T136, T238 subscriptions dry-run report → A-row.
 - 20:00: પહેલી વાર bhavcopy જાતે આવશે (T237) — 10-16 સવારે ચકાસીશ.
 
 ## 2026-10-13 (મંગળવાર, NIFTY expiry) — 17:00 રિપોર્ટ (17:05 એ લખ્યો)
