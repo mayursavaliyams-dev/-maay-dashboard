@@ -117,4 +117,13 @@ ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflo
     'outlook.html <= 860 px: same stretch for the one-column flex layout');
 }
 
+// T228 (docs/233 §T228): option-chains.html was 1 px wider than the window at 1366 / 1280 (live 10-14). Cause measured
+// by hide-one bisection: the news panel's .badge spans are inline + nowrap with no space between them, so a row of
+// badges was one unbreakable run 15-20 px past the 378 px aside. inline-block gives a break between badges.
+{
+  const oc = fs.readFileSync(path.join(PUB, 'option-chains.html'), 'utf8');
+  ok(/\.badge\{[^}]*white-space:nowrap[^}]*display:inline-block/.test(oc),
+    'option-chains.html: news badges are inline-block (a line break between them), so the aside never pushes the page sideways');
+}
+
 console.log(`\nui-width: ${pass} passed`);

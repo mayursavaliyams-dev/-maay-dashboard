@@ -3967,3 +3967,17 @@ session (T230).
 volVsAvg20 / futOiChgPct are against 10-12. The page shows them as sent.
 
 **Rollback.** `git revert` the T229 commit. Static files, no restart.
+
+## T228 — option-chains.html 1 px sideways at 1366 / 1280
+
+**Cause (measured, hide-one bisection in headless Edge, tmp/s2-t228-oc.js).** `#split` content was 19 px wider than its
+box: the news aside (`aside.newsp`, 378 px) had scrollWidth 398. Inside it a news row's badges (`span.badge`, inline,
+`white-space:nowrap`, written with no space between them — e.g. WIPRO tag + event badges + "link ✓") formed one
+unbreakable run that ended at x = 1363 + its margin → page 1367 px. No element box passed the window edge in the
+earlier probe because that probe skipped anything inside a box with overflow ≠ visible.
+
+**Fix.** `.badge{…;display:inline-block}` — the browser may break a line between atomic inlines, so the badges wrap
+inside the aside. Measured after: sideways 0 at 1366 / 1280 / 1024 / 390. Test: test/ui-width.test.js 30 → 31 (the new
+check is false on the old file). 58 UI files green.
+
+**Rollback.** `git revert` the T228 commit. Static file, no restart.
