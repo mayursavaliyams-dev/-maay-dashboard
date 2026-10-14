@@ -12838,6 +12838,12 @@ const _gbDetectSnaps = _routeSnapGroup({
     });
   },
 });
+/* T227 (2026-10-14): the FIRST read of a never-computed snapshot waits coldWaitMs and answers 202
+   (measured 18:49: the 15:42 bot had never computed regime → event-filter 3 × 202 at 4.2 s; compute
+   12.7 s). Prime regime (+ event-filter) and the default SENSEX detector ONCE after boot; after that
+   a read answers from a value with its age, and keep-warm stays on the shared tick. refresh() never
+   rejects (a failure is recorded on the snapshot). */
+setTimeout(() => { _regimeSnap.refresh(); _gbDetectSnaps.get('SENSEX').refresh(); }, 90 * 1000).unref?.();
 app.get('/api/gamma-blast/detect', async (req, res) => {
   try {
     const inst = String(req.query.inst || 'SENSEX').trim().toUpperCase();
