@@ -53,7 +53,10 @@ try {
   const line = bat.split(/\r?\n/).find((l) => /^node tools\\iv-backfill-dhan\.js /.test(l)) || '';
   ok(/--only FINNIFTY,MIDCPNIFTY(\s|$)/.test(line) && /--days 1(\s|$)/.test(line) && /--max-calls 4(\s|$)/.test(line), 'bat line: only FINNIFTY,MIDCPNIFTY, 1 day, at most 4 Dhan calls');
   ok(/>> "bt-data\\logs\\iv-backfill-evening\.log" 2>&1$/.test(line), 'bat line: output to its own log, errors included');
-  ok(bat.indexOf(line) > bat.indexOf('opening-drive-forward.js --fetch'), 'bat line runs after the forward test (that job keeps its order)');
+  // 10-14: the 15:45 task ended 0xC000013A (Ctrl+C) at 191/213 of the forward fetch → the IV line after it never ran;
+  // the 4-call IV line now runs first, so a killed long forward fetch cannot skip it (the forward job keeps its own order)
+  ok(bat.indexOf(line) < bat.indexOf('opening-drive-forward.js --fetch'), 'bat line runs BEFORE the long forward fetch');
+  ok(bat.indexOf('dhan-contracts') < bat.indexOf('opening-drive-forward.js --fetch'), 'contract master refresh still runs before the forward fetch');
   const tool = fs.readFileSync(path.join(__dirname, '..', 'tools', 'iv-backfill-dhan.js'), 'utf8');
   ok(/if \(marketWindow\(\)\) \{[^}]*NOT calling/.test(tool) && tool.indexOf('if (marketWindow())') < tool.indexOf('new DhanHistory();\n  h.noUpstoxFallback'), 'tool refuses 08:55-15:35 before any Dhan client exists');
 } finally {
