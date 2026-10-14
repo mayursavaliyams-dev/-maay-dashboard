@@ -4095,3 +4095,15 @@ Script tmp/s2-t245-live.js + tmp/s2-t245-check.js, shots reports/ui/2026-10-15/t
 "unknown" by itself. The page no longer depends on it.
 
 **Rollback.** git revert the T245 commit. Static files, no restart.
+
+**T245 part 2 (2026-10-15 00:4x) — formatter handed `x || 0`.** The guard now also catches a formatter called with
+a zero fallback (`fmtN(x||0)`, `inr(x || 0)`, `inr(Math.abs(x || 0))`); a sign test like `(x||0) >= 0` is not
+caught. Two more pages:
+- capture.html: the counts line ("N strikes with a tradeable capture / below the floor / never rose / of N archived")
+  passed `c.x||0`, and its fmtN turned null into "0" for the low-board counts too → fmtN shows "—" for
+  null / absent / NaN, the `||0` removed. Live GET: 361 / 246 / 42 / 649 shown as sent.
+- payoff.html: Buy amount, Net debit/credit and the "What this costs, measured" table (gross paid, spread, charges,
+  held-to-expiry and exit-at-market drag) showed "₹0" / "₹0.00" for a missing value → existing inrOr and a new
+  inr2Or ("—" when missing). Real 0 and negatives unchanged.
+test/ui-null-zero 44 → 56; old (HEAD) files 22 hits on 7 pages → 0; 62 UI files green; headless 1366/390 GET only
+(7 pages): errors 0, 5xx 0, sideways 0 (payoff's own compute POST blocked by the tool, as on every sweep).

@@ -244,6 +244,7 @@ let computeTimer = null;
 const inr = v => (v < 0 ? '-' : '') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
 const inr2 = v => (v < 0 ? '-' : '') + '₹' + Math.abs(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const inrOr = v => (v != null && Number.isFinite(Number(v))) ? inr(Number(v)) : '—';
+const inr2Or = v => (v != null && Number.isFinite(Number(v))) ? inr2(Number(v)) : '—'; // T245: missing cost → "—", never ₹0.00
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* agCatch (PERF-DEBT T23): no catch on this page is silent — same contract as ui-kit.js / agchart.js. */
 const agCatch = window.agCatch || (function () {
@@ -583,13 +584,13 @@ function renderMetrics(r) {
   B.innerHTML = `
     <div class="col">
       <div class="lbl">Buy amount</div>
-      <div class="big">${inr(c.buyAmount || 0)}</div>
+      <div class="big">${inrOr(c.buyAmount)}</div>
       <div class="sub">${lots} lot${lots===1?'':'s'} × ${r.lotSize} × ask · gross cash for the long legs</div>
     </div>
     <div class="div"></div>
     <div class="col">
       <div class="lbl">${(c.netDebit||0) >= 0 ? 'Net debit' : 'Net credit'}</div>
-      <div class="mid ${(c.netDebit||0) >= 0 ? '' : 'pos'}">${inr(Math.abs(c.netDebit || 0))}</div>
+      <div class="mid ${(c.netDebit||0) >= 0 ? '' : 'pos'}">${inrOr(c.netDebit == null ? null : Math.abs(c.netDebit))}</div>
       <div class="sub">${c.sellCredit ? `after ${inr(c.sellCredit)} credit from the short leg(s)` : 'nothing sold against it'}</div>
     </div>
     <div class="div"></div>
@@ -605,12 +606,12 @@ function renderMetrics(r) {
     <h4>📏 What this costs, measured</h4>
     <table>
       <tr><td>Lot size<span class="why">${r.lotSizeKnown === false ? 'unknown for this symbol — defaulted to 1' : 'from the exchange contract master'}</span></td><td>${r.lotSize}</td></tr>
-      <tr><td>Gross paid on the long leg(s)<span class="why">at the ask, the price a buy actually lifts</span></td><td>${inr2(c.buyAmount || 0)}</td></tr>
+      <tr><td>Gross paid on the long leg(s)<span class="why">at the ask, the price a buy actually lifts</span></td><td>${inr2Or(c.buyAmount)}</td></tr>
       ${c.sellCredit ? `<tr><td>Received on the short leg(s)<span class="why">at the bid, the price a sell actually hits</span></td><td>−${inr2(c.sellCredit)}</td></tr>` : ''}
-      <tr><td>Spread already paid on entry<span class="why">distance from mid on every leg — it is inside the fill price above, not added again${spPct != null ? `. That is <b>${spPct.toFixed(1)}%</b> of the buy amount, gone before the trade moves` : ''}</span></td><td>${inr2(c.entrySpread || 0)}</td></tr>
-      <tr><td>Charges, round trip<span class="why">brokerage + STT + exchange + SEBI + stamp + GST, per leg, both sides (charges.js)</span></td><td>${inr2(c.charges || 0)}</td></tr>
-      <tr class="tot"><td>Held to expiry, total drag<span class="why">charges only — an expiring option settles at intrinsic, there is no book to cross</span></td><td>${inr2(c.heldToExpiry || 0)}</td></tr>
-      <tr class="tot"><td>Exited in the market, total drag<span class="why">charges + crossing the book a second time, if the spread is unchanged</span></td><td>${inr2(c.exitAtMarket || 0)}</td></tr>
+      <tr><td>Spread already paid on entry<span class="why">distance from mid on every leg — it is inside the fill price above, not added again${spPct != null ? `. That is <b>${spPct.toFixed(1)}%</b> of the buy amount, gone before the trade moves` : ''}</span></td><td>${inr2Or(c.entrySpread)}</td></tr>
+      <tr><td>Charges, round trip<span class="why">brokerage + STT + exchange + SEBI + stamp + GST, per leg, both sides (charges.js)</span></td><td>${inr2Or(c.charges)}</td></tr>
+      <tr class="tot"><td>Held to expiry, total drag<span class="why">charges only — an expiring option settles at intrinsic, there is no book to cross</span></td><td>${inr2Or(c.heldToExpiry)}</td></tr>
+      <tr class="tot"><td>Exited in the market, total drag<span class="why">charges + crossing the book a second time, if the spread is unchanged</span></td><td>${inr2Or(c.exitAtMarket)}</td></tr>
     </table>`;
 
   M.innerHTML = `

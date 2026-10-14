@@ -252,7 +252,7 @@ td.cn{white-space:normal;min-width:12em;}
 const WH = `${location.protocol}//${location.hostname}:3100`;
 let SORT = 'gainPct', ROWS = [];
 const $ = id => document.getElementById(id);
-const fmtN = v => Number(v).toLocaleString('en-IN');
+const fmtN = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '—' : Number(v).toLocaleString('en-IN'); // T245: missing count → "—", never 0
 const DASH = '<span class="tok-dash"></span>';
 /* Change-OI runs to eight digits — `+42,55,760` is both wide and hard to read at
    a glance. Thousands and lakhs on screen, the exact figure in the cell's own
@@ -316,10 +316,10 @@ async function load(opts){
     // Every strike is accounted for. A page that showed only the winners would read
     // as though every strike offered a capture.
     $('counts').innerHTML =
-      `<span><b>${fmtN(c.returned||0)}</b> strikes with a tradeable capture</span>` +
-      `<span><b>${fmtN(c.skippedBelowFloor||0)}</b> below the ₹${j.floor} floor</span>` +
-      `<span><b>${fmtN(c.noForwardGain||0)}</b> never rose after their low</span>` +
-      `<span>of <b>${fmtN(c.totalStrikes||0)}</b> archived · engine <b>${j.engine||'—'}</b></span>`;
+      `<span><b>${fmtN(c.returned)}</b> strikes with a tradeable capture</span>` +
+      `<span><b>${fmtN(c.skippedBelowFloor)}</b> below the ₹${j.floor} floor</span>` +
+      `<span><b>${fmtN(c.noForwardGain)}</b> never rose after their low</span>` +
+      `<span>of <b>${fmtN(c.totalStrikes)}</b> archived · engine <b>${j.engine||'—'}</b></span>`;
     const next = (j.rows||[]).map(r => {
       const lot = lotOf(r.inst);
       return { ...r, lot, perLot: (lot!=null && isFinite(r.points)) ? r.points*lot : null };

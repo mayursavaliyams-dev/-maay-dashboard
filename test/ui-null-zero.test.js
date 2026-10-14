@@ -23,7 +23,10 @@ const PUB = path.join(__dirname, '..', 'public');
 const read = (rel) => fs.readFileSync(path.join(PUB, rel), 'utf8');
 
 // ── 1. static guard: no "(x || 0).toFixed / .toLocaleString" on a live page or shared script ──
-const BAD = /\|\|\s*0\s*\)\s*\)?\s*\.(toFixed|toLocaleString)\s*\(|\?\?\s*0\s*\)\s*\)?\s*\.(toFixed|toLocaleString)\s*\(/;
+const BAD = new RegExp([
+  /(\|\||\?\?)\s*0\s*\)\s*\)?\s*\.(toFixed|toLocaleString)\s*\(/.source,           // (x || 0).toFixed(…)
+  /\b(fmt\w*|inr\w*|money|rupee\w*|pct)\(\s*(Math\.abs\()?[^()]*(\|\||\?\?)\s*0\s*\)/.source, // fmtN(x || 0), inr(Math.abs(x || 0))
+].join('|'));
 const files = [
   ...fs.readdirSync(PUB).filter((f) => f.endsWith('.html')),
   ...fs.readdirSync(path.join(PUB, 'js')).filter((f) => f.endsWith('.js')).map((f) => 'js/' + f),
@@ -42,6 +45,9 @@ ok(hits.length === 0, 'no (x || 0).toFixed / .toLocaleString on a live page' + (
 ok(BAD.test("(qt.changePct||0).toFixed(2)") && BAD.test("Number(sum.winRate || 0).toFixed(0)")
   && BAD.test("(cfg.capital || 0).toLocaleString('en-IN')") && !BAD.test("(n || 10).toFixed(2)"),
   'the guard catches the three shapes found on 2026-10-15 (and not other defaults)');
+ok(BAD.test('${fmtN(c.returned||0)}') && BAD.test('${inr(c.buyAmount || 0)}') && BAD.test('${inr(Math.abs(c.netDebit || 0))}')
+  && !BAD.test('${fmtN(c.returned)}') && !BAD.test("(c.netDebit||0) >= 0 ? '' : 'pos'"),
+  'the guard catches a formatter handed x || 0 (capture / payoff shape), not a sign test');
 
 // ── 2. agents.html helpers ──
 const agents = read('agents.html');
@@ -113,5 +119,26 @@ ok(!!fLine, 'option-system: wsBreak number format knows null');
 const f = new Function(fLine.trim().replace(/^var f = function \(v\) \{ (.*?) \}, sl = .*$/, 'return function (v) { $1 };'))();
 ok(f(null) === '—' && f(undefined) === '—', 'option-system: missing breakdown count → "—", not "0 stock prices"');
 ok(f(0) === '0' && f(2979) === (2979).toLocaleString('en-IN'), 'option-system: real counts (0 included) as sent');
+
+// ── 6. capture.html counts + payoff.html cost card ──
+const cap = read('capture.html');
+const fmtLine = cap.split('\n').find((l) => l.startsWith('const fmtN = '));
+// eslint-disable-next-line no-new-func
+const fmtN = new Function('return ' + fmtLine.replace(/^const fmtN = /, '').replace(/;\s*(\/\/.*)?$/, ''))();
+ok(fmtN(null) === '—' && fmtN(undefined) === '—' && fmtN('') === '—' && fmtN(NaN) === '—', 'capture: missing count → "—", not "0 strikes"');
+ok(fmtN(0) === '0' && fmtN(1234) === (1234).toLocaleString('en-IN'), 'capture: real counts (0 included) as sent');
+ok(!/fmtN\(c\.\w+\s*\|\|\s*0\)/.test(cap), 'capture: counts line passes the raw value (no || 0)');
+const pay = read('payoff.html');
+ok(/\$\{inrOr\(c\.buyAmount\)\}/.test(pay) && /inrOr\(c\.netDebit == null \? null : Math\.abs\(c\.netDebit\)\)/.test(pay),
+  'payoff: missing buy amount / net debit → "—" via inrOr');
+const orLines = pay.split('\n').filter((l) => /^const (inr|inr2|inrOr|inr2Or) = /.test(l)).map((l) => l.replace(/\s*\/\/.*$/, '')).join('\n');
+// eslint-disable-next-line no-new-func
+const P = new Function(orLines + '\nreturn { inrOr, inr2Or };')();
+ok(P.inr2Or(null) === '—' && P.inr2Or(undefined) === '—' && P.inrOr(null) === '—', 'payoff: inr2Or / inrOr missing → "—"');
+ok(P.inr2Or(0) === '₹' + (0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) && P.inr2Or(-12.5).startsWith('-₹'),
+  'payoff: real 0 / negative costs as before');
+for (const k of ['buyAmount', 'entrySpread', 'charges', 'heldToExpiry', 'exitAtMarket']) {
+  ok(new RegExp('\\$\\{inr2Or\\(c\\.' + k + '\\)\\}').test(pay), `payoff: cost table ${k} → "—" when missing`);
+}
 
 console.log(`\nui-null-zero: ${pass} passed`);
