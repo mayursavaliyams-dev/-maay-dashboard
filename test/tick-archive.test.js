@@ -223,6 +223,40 @@ function mk(dir, clock, extra = {}) { return new TA.TickArchive({ dir, now: () =
     fs.writeFileSync(path.join(dir, 'writer.lock'), JSON.stringify({ pid: 999999, startedAt: 'dead' }));
     const c = mk(dir, clock); c._decideWriter();
     ok(c.writer === true && /stale pid 999999/.test(c.lockWhy), 'a dead process\'s lock is taken over');
+
+    /* T225 (10-14 measured): the bot's pid 26072 died ~09:55, Windows gave 26072 to another process at 09:56, the 13:06 boot
+       saw a "live" pid and archived nothing all afternoon. A live pid whose lock was not refreshed for lockStaleMs is stale. */
+    const lf = path.join(dir, 'writer.lock');
+    fs.writeFileSync(lf, JSON.stringify({ pid: other, startedAt: 'reused' }));
+    const old = new Date(Date.now() - 20 * 60e3); fs.utimesSync(lf, old, old);
+    const logs = [];
+    const d = mk(dir, clock, { log: (m) => logs.push(m) }); d._decideWriter();
+    ok(d.writer === true && /pid reused/.test(d.lockWhy) && JSON.parse(fs.readFileSync(lf, 'utf8')).pid === process.pid && logs.length === 1,
+      `a live pid that has not refreshed the lock for 20 min (> 15) is taken over and logged: ${d.lockWhy.slice(0, 70)}…`);
+
+    /* a refused process asks again (what its retry timer calls) and becomes the writer once the holder stops refreshing */
+    fs.writeFileSync(lf, JSON.stringify({ pid: other, startedAt: 'fresh' }));
+    const e = mk(dir, clock); e._decideWriter();
+    ok(e.writer === false, 'fresh lock of a live pid: refused');
+    e._decideWriter();
+    ok(e.writer === false, 'asking again while the holder still refreshes: still refused (one writer)');
+    fs.utimesSync(lf, old, old); e._decideWriter();
+    ok(e.writer === true && /pid reused/.test(e.lockWhy), 'asking again after the holder stopped refreshing: this process becomes the writer');
+
+    /* the writer's beat refreshes the mtime only while the lock names it */
+    fs.utimesSync(lf, old, old); e._lockBeat();
+    ok(Date.now() - fs.statSync(lf).mtimeMs < 60e3, 'beat refreshes the lock mtime (rows or not)');
+    fs.writeFileSync(lf, JSON.stringify({ pid: other, startedAt: 'took it' })); fs.utimesSync(lf, old, old); e._lockBeat();
+    ok(Date.now() - fs.statSync(lf).mtimeMs > 15 * 60e3 && /now names pid/.test(e.lockWhy), 'beat never refreshes a lock that names another pid; status says so');
+
+    /* timers: refused → retry timer; writer → beat timer (retry cleared); close() clears both */
+    fs.writeFileSync(lf, JSON.stringify({ pid: other, startedAt: 'fresh' }));
+    const g = mk(dir, clock, { timer: true }); g._decideWriter();
+    ok(g.writer === false && g._retryTimer && !g._beatTimer, 'refused with timers on: a retry timer is armed');
+    fs.utimesSync(lf, old, old); g._decideWriter();
+    ok(g.writer === true && g._beatTimer && !g._retryTimer, 'became the writer: beat timer armed, retry timer cleared');
+    await g.close();
+    ok(!g._beatTimer && !g._retryTimer, 'close() clears the lock timers');
   }
 
   /* ── 9 disk guard ── */

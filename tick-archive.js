@@ -58,7 +58,9 @@
 
    ONE WRITER
      data/ticks/writer.lock { pid, startedAt }, taken when the feed is created;
-     held while that process is alive (a dead pid's lock is taken over).
+     held while that process is alive AND refreshes the lock's mtime (its own
+     60 s beat, rows or not); a dead pid's lock, or one not refreshed for 15 min
+     (a reused pid), is taken over. A non-writer asks again every 60 s (T225).
      A process that cannot take it (the bot already holds it) archives nothing
      and says so in status() — it does not count those packets as drops.
      A feed pointed at a non-Dhan URL (DHAN_WS_URL = a test's local fake server)
@@ -114,13 +116,20 @@ function lttMs(ltt, recv) {
 }
 
 const pidAlive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+/* T225 (2026-10-14): a live pid is not proof — Windows hands a dead bot's pid to an unrelated process (10-14: lock pid 26072
+   died ~09:55, the pid was reused at 09:56, the 13:06 boot archived nothing). The writer refreshes the lock's mtime every
+   LOCK_BEAT_MS on its own timer (rows or not), so a lock not refreshed for lockStaleMs is stale even when its pid answers;
+   a process that is not the writer asks again every LOCK_RETRY_MS (off the packet loop) instead of giving up for its lifetime. */
+const LOCK_BEAT_MS = 60e3, LOCK_RETRY_MS = 60e3, LOCK_STALE_MS = 15 * 60e3;
 
 class TickArchive {
   constructor({ dir = defaultDir(), now, flushMs = 4000, maxQueue = 300000, maxPendingBytes = 32 * 1024 * 1024,
                 manifestEveryMs = 60e3, diskEveryMs = 5 * 60e3, minFreeGb = 20, hardFloorGb = 2, dedupe,
                 diskFree, notify, lock = true, timer = true, level = 6, log, drainMs = 10e3,
-                prefix = '', manifestName = 'manifest.json', rowFormat = null } = {}) {
+                prefix = '', manifestName = 'manifest.json', rowFormat = null, lockStaleMs = LOCK_STALE_MS } = {}) {
     this.dir = dir;
+    this.lockStaleMs = lockStaleMs;
+    this._beatTimer = null; this._retryTimer = null;
     /* T152 (docs/247): a second stream family in the same day folder (depth-<SEG>-<HH>.jsonl.gz + depth-manifest.json) */
     this.prefix = prefix;
     this.manifestName = manifestName;
@@ -204,19 +213,48 @@ class TickArchive {
     try {
       const fd = fs.openSync(f, 'wx');
       try { fs.writeSync(fd, body); } finally { fs.closeSync(fd); }
-      this.writer = true; this.lockWhy = 'held'; this.lockFile = f; return;
+      this.writer = true; this.lockWhy = 'held'; this.lockFile = f; this._lockArmed(); return;
     } catch (e) {
-      if (e.code !== 'EEXIST') { this.writer = false; this.lockWhy = e.message; this._err('lock', e); return; }
+      if (e.code !== 'EEXIST') { this.writer = false; this.lockWhy = e.message; this._err('lock', e); this._lockArmed(); return; }
     }
-    let held = null;
+    let held = null, ageMs = null;
     try { held = readJsonSync(f, { fallback: null }); } catch (e) { this._err('lock read (unreadable lock is replaced)', e); }
-    /* held while its process is alive (an idle night writes nothing, so an mtime rule would hand the lock to a tool) */
-    if (held && held.pid && held.pid !== process.pid && pidAlive(held.pid)) {
-      this.writer = false; this.lockWhy = `process ${held.pid} holds data/ticks/writer.lock (since ${held.startedAt}) — this process does not archive`;
+    try { ageMs = Date.now() - fs.statSync(f).mtimeMs; } catch (e) { this._err('lock stat', e); }
+    /* held while its process is alive AND it refreshed the lock within lockStaleMs (the writer's beat runs rows or not) */
+    const alive = held && held.pid && held.pid !== process.pid && pidAlive(held.pid);
+    if (alive && !(ageMs > this.lockStaleMs)) {
+      this.writer = false; this.lockWhy = `process ${held.pid} holds data/ticks/writer.lock (since ${held.startedAt}) — this process does not archive (asks again every ${LOCK_RETRY_MS / 1e3} s)`;
+      this._lockArmed();
       return;
     }
-    try { writeFileAtomicSync(f, body); this.writer = true; this.lockFile = f; this.lockWhy = held ? `taken over from stale pid ${held.pid}` : 'held (unreadable lock replaced)'; }
+    const why = !held ? 'held (unreadable lock replaced)'
+      : alive ? `taken over from pid ${held.pid}: it answers but has not refreshed the lock for ${Math.round(ageMs / 60e3)} min (pid reused by another process?)`
+      : `taken over from stale pid ${held.pid}`;
+    try { writeFileAtomicSync(f, body); this.writer = true; this.lockFile = f; this.lockWhy = why; if (alive) this.log(`[tick-archive] ${why}`); }
     catch (e) { this.writer = false; this.lockWhy = e.message; this._err('lock takeover', e); }
+    this._lockArmed();
+  }
+
+  /** writer → beat (refresh the lock mtime while the lock still names this pid); not the writer → ask again later */
+  _lockArmed() {
+    if (!this.useTimer) return;
+    if (this.writer && !this._beatTimer) {
+      if (this._retryTimer) { clearInterval(this._retryTimer); this._retryTimer = null; }
+      this._beatTimer = setInterval(() => this._lockBeat(), LOCK_BEAT_MS);
+      if (this._beatTimer.unref) this._beatTimer.unref();
+    } else if (!this.writer && this.enabled && !this._retryTimer) {
+      this._retryTimer = setInterval(() => { if (this.writer === false && this.enabled) this._decideWriter(); }, LOCK_RETRY_MS);
+      if (this._retryTimer.unref) this._retryTimer.unref();
+    }
+  }
+
+  _lockBeat() {
+    if (!this.lockFile) return;
+    try {
+      const held = readJsonSync(this.lockFile, { fallback: null });
+      if (held && held.pid !== process.pid) { this.lockWhy = `lock now names pid ${held.pid} — this process keeps its own open files, no longer refreshes the lock`; return; }
+      const d = new Date(); fs.utimesSync(this.lockFile, d, d);
+    } catch (e) { this._err('lock beat', e); }
   }
 
   /* ── off the live path: every flushMs ── */
@@ -453,6 +491,8 @@ class TickArchive {
   /** end every stream and write the manifest (tests, shutdown) — resolves when the files are closed */
   async close() {
     if (this._flushTimer) { clearInterval(this._flushTimer); this._flushTimer = null; }
+    if (this._beatTimer) { clearInterval(this._beatTimer); this._beatTimer = null; }
+    if (this._retryTimer) { clearInterval(this._retryTimer); this._retryTimer = null; }
     /* drain: a slow disk may have rows held back (backpressure) — wait for the streams, up to drainMs */
     const until = Date.now() + this.drainMs;
     do { await this.flush(); if (this.queue.length) await new Promise((res) => setTimeout(res, 20)); } while (this.queue.length && this.writer && Date.now() < until);
