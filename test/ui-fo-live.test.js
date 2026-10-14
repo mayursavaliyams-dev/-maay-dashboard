@@ -96,6 +96,17 @@ ok(noDay.stale === null && /session day unknown/.test(noDay.tip), 'no session da
 ok(/id="flBase"[^>]*hidden/.test(read('watchlists.html')) && /\.tag\.no\{/.test(read('watchlists.html')), 'page: base chip (hidden until data) + amber .tag.no style');
 ok(/S\.refs = p\.refs/.test(read('js/fo-live.js')) && /classList\.toggle\('no', !!\(b && b\.stale\)\)/.test(read('js/fo-live.js')), 'refs taken from every answer; amber only when stale is true');
 
+// ── T243: refs refresh while the WebSocket is live + T236 null chgPct after the close ──
+const js243 = read('js/fo-live.js');
+eq(FL.REFS_SEC, 300, 'refs / universe re-read every 300 s while the socket is live');
+ok(/setInterval\(function \(\) \{ if \(!document\.hidden && S\.prefs\.on && S\.wsLive\) load\(S\.ts\); \}, REFS_SEC \* 1000\)/.test(js243),
+  'socket live + tab visible → one GET ?since=<last ts> (WS deltas carry no refs, S1 T237 bhav lands mid-day)');
+ok(/if \(p\.universe\) S\.universe = p\.universe;/.test(js243) && /S\.refs = p\.refs/.test(js243), 'a ?since= answer replaces refs + universe → the chip follows');
+const m243 = {};
+FL.mergeRows(m243, [Object.assign({}, by('ABB'), { chgPct: 0, prevClose: by('ABB').ltp })]);
+eq(FL.mergeRows(m243, [{ symbol: 'ABB', chgPct: null, prevClose: null, updatedAt: 'y' }]), ['ABB'], 'T236 delta chgPct 0 → null is a change (not skipped)');
+ok(m243.ABB.chgPct === null && strip(FL.cells(m243.ABB)[2]) === '—', 'after the T236 fix a null chgPct shows "—", never the old 0.00 %');
+
 // ── page wiring (static) ──────────────────────────────────────────────────
 const html = read('watchlists.html'), js = read('js/fo-live.js');
 ok(/id="flToggle"/.test(html) && /id="flCard"[^>]*hidden/.test(html), 'F&O LIVE toggle + card (hidden until on)');

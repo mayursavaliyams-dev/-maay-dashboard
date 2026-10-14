@@ -11,6 +11,7 @@
           before universe.day; holidays not known → the tooltip says so). Label only, values as sent.
           WS /ws/watchlist-fo: hello {snapshot: <the same answer>} then {type:'delta', ts, rows:[{symbol, <changed>}]}
           (≤ 2 a second). Socket down → GET ?since=<ts of the last answer> every 10 s (push.pollFallbackSec).
+          T243: deltas carry no refs / universe → socket live → one GET ?since= every REFS_SEC (300 s) re-reads them.
    SHOWS  exactly what the server sends: null → "—" (never 0); sign / side / emaStack / score as sent — the page
           computes no direction; side is INFO_ONLY (not a trade). Contract names in the owner format with the
           shared Copy + ↗ Broker buttons (contract-name.js). The server's definitions{} are the column tooltips.
@@ -35,6 +36,7 @@
   var API = '/api/watchlist/fo-live';
   var WS_PATH = '/ws/watchlist-fo';
   var LS = 'ag.foLive.v1';
+  var REFS_SEC = 300; // T243: refs / universe re-read while the WebSocket is live (deltas do not carry them)
   /* [label, definitions key for the tooltip] */
   var COLS = [['Stock'], ['LTP'], ['Chg %', 'chgPct'], ['Day low – high'], ['Vol × 20d', 'volVsAvg20'], ['Fut OI chg %', 'futOiChgPct'],
     ['CE (ATM strike)'], ['PE (ATM strike)'], ['Score', 'scannerScore'], ['±', 'sign'], ['Side', 'side'], ['EMA stack', 'emaStack'],
@@ -327,6 +329,9 @@
     }
     document.addEventListener('visibilitychange', function () { if (!document.hidden && S.prefs.on && !S.wsLive) load(S.ts); });
     setInterval(function () { if (!document.hidden && S.prefs.on) paintHead(); }, 10000);
+    // T243: WS deltas carry no refs / universe → while the socket is live one small ?since= GET every REFS_SEC
+    // keeps the "base = bhav <day>" chip on the server's current file (a bhav can land later the same day, S1 T237)
+    setInterval(function () { if (!document.hidden && S.prefs.on && S.wsLive) load(S.ts); }, REFS_SEC * 1000);
 
     paintChips(); paintToggle();
     if (S.prefs.on) start();
@@ -334,5 +339,5 @@
   }
 
   root.FoLive = { COLS: COLS, FILTERS: FILTERS, SORT_LABEL: SORT_LABEL, toggleFilter: toggleFilter, applyFilters: applyFilters, matches: matches,
-    sortRows: sortRows, mergeRows: mergeRows, cells: cells, rowHtml: rowHtml, cardHtml: cardHtml, newestAt: newestAt, prevWeekday: prevWeekday, bhavBase: bhavBase, mount: mount, API: API, WS_PATH: WS_PATH };
+    sortRows: sortRows, mergeRows: mergeRows, cells: cells, rowHtml: rowHtml, cardHtml: cardHtml, newestAt: newestAt, prevWeekday: prevWeekday, bhavBase: bhavBase, mount: mount, API: API, WS_PATH: WS_PATH, REFS_SEC: REFS_SEC };
 })(typeof window !== 'undefined' ? window : this);

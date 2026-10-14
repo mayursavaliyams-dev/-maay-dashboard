@@ -4040,3 +4040,27 @@ testing-rule + repo-integrity) green. Headless Edge live, GET only, 1366 dark / 
 Shots reports/ui/2026-10-14/t240/, script tmp/s2-t240-live.js.
 
 **Rollback.** git revert the T240 commit. Static files, no restart.
+
+## T243 — Watchlist F&O LIVE: refs / universe refresh while the WebSocket is live (S2 standing rule, 2026-10-14 23:3x)
+
+**Problem (Verified, code read).** The T240 chip reads refs.lastBhav, but WS /ws/watchlist-fo delta messages carry
+only {type, ts, rows} (watchlist-fo.js: refs/universe are in snapshot() only). With the socket live the page took refs
+once from the hello and never again, so a bhav that lands later the same day (S1 T237 schedule, T236 re-check
+<= 5 min) never reached the chip until a reload or a socket drop.
+
+**Fix.** public/js/fo-live.js: REFS_SEC = 300; while the socket is live and the tab is visible, one
+GET ?since=<last ts> every 300 s (the existing take() replaces refs + universe and merges any changed rows; merge is
+idempotent). Socket down → the existing poll fallback already re-reads them. watchlists.html fo-live.js
+?v=20261014t243. No new endpoint, GET only, 0 Dhan.
+
+**T236 shape.** After S1's T236 fix an after-close row can turn chgPct 0 → null in a delta: mergeRows applies null
+(a change, not skipped) and the cell shows "—", never "0.00 %".
+
+**Tests.** test/ui-fo-live.test.js 52 → 57 (REFS_SEC 300; the wsLive interval; refs + universe from a ?since=
+answer; delta 0 → null is a change; null chgPct → "—"); fails on the old file. 61 files (ui-* + perf-budget +
+fo-analyst + testing-rule + repo-integrity) green. Headless Edge live 1366/390, GET only, 300 s timer shortened to
+3 s in the page: "live (WebSocket)", ?since= GETs at 4/7/10 s, chip still "base = bhav 2026-10-12 (2-day change)"
+(the running bot predates T236/T237 — Verified expected), sideways 0, errors 0, 4xx/5xx 0, non-GET 0.
+Script tmp/s2-t243-live.js, shots reports/ui/2026-10-14/t243/.
+
+**Rollback.** git revert the T243 commit. Static files, no restart.
