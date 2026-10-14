@@ -332,3 +332,26 @@ run for 10-13 at 00:5x → 4 × `NOT_YET_PUBLISHED`, exit 0. `/api/highlow/zones
 Dhan rolling-option cache (`bt-data/phase4/cache/ro`, backtest window). Using the previous session's EOD OI from the
 F&O bhav (`stk-*.csv.gz` has per-strike OI) would change what the backtested zone means (§3 measured intraday OI), so it
 is a spec change for the owner / a new task, not part of this catch-up. Tests: test/bhav-daily.test.js (24).
+
+## §T237 — the bhav job actually runs every evening (S1, 2026-10-14 23:0x)
+
+**Problem (Measured 10-14 22:3x).** The "16:00 slot command" above was run by nobody: `schtasks` had no bhav job and
+no S1 loop ran it, so all four stores ended 2026-10-12. Effects: watchlist-fo `volVsAvg20` / `futOiChgPct` were a 2-day
+change (S2 showed "base = bhav 10-12", T240), High-Low PDH/PDL lagged a day.
+
+**Done.**
+- Catch-up 23:03 (0 Dhan, NSE public archive, 22 s): eq / stk / idx / nifty each added 2026-10-13 + 2026-10-14,
+  0 MISSING, 0 NOT_YET_PUBLISHED (`bt-data/bhav-daily-status.json`, log `tmp/s1-t237-bhav.log`).
+- Schedule with NO new Task Scheduler entry: `tools/outlook.bat` (task OUTLOOK-EVENING, 20:00 Sun-Fri) runs
+  `node tools\bhav-daily.js` after `outlook.js --job=evening`, only for the `evening` job, output to
+  `bt-data/logs/bhav-daily-evening.log`. NSE posts the day's files by ~19:00, so 20:00 normally gets TODAY; a late
+  posting is `NOT_YET_PUBLISHED` and the next evening fills it (30-day hole retry). The bat saves outlook.js's exit code
+  first and exits with it, so a bhav `MISSING` (exit 1) never turns the outlook job red and NSE never delays the
+  outlook edition. Sunday runs ask NSE nothing (weekend = HOLIDAY).
+- Simulated in a temp copy (outlook → exit 3, bhav → failing): `evening` rc 3 + bhav line ran; `morning` rc 3, no bhav.
+
+**Live effect, no restart needed.** watchlist-fo caches its bhav reference per session day (`refs(day)`); the 10-15
+session recomputes it and reads eq-20261014 → `refs.lastBhav` = eq-20261014.csv.gz, S2's T240 chip turns plain.
+The running bot keeps eq-20261012 for the rest of 10-14 only (after the close).
+
+Tests: test/bhav-schedule-t237.test.js (9, failed first), bhav-daily (24), outlook (81), outlook-missed-grade-t164 (14).
