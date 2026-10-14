@@ -15445,6 +15445,7 @@ try { require('./contract-name.mount').mount(app); console.log('[contract-name] 
 try { require('./running-strikes.mount').mount(app); console.log('[running-strikes] mounted — /api/running-strikes (+ /h5 /slots /status), INFO_ONLY, H5 LOG-ONLY'); } catch (e) { console.error('[running-strikes] mount failed:', e.message); }
 try { require('./reaction-ladder').mount(app); console.log('[reaction-ladder] mounted — results-day ATM ±N re-centred on the live price (config/reaction-ladder.json), /api/reaction-ladder/status'); } catch (e) { console.error('[reaction-ladder] mount failed:', e.message); }
 try { require('./watchlist-fo.mount.js').mount(app); console.log('[watchlist-fo] mounted — /api/watchlist/fo-live (+ ?since=, /status), WS /ws/watchlist-fo after listen, 0 Dhan calls'); } catch (e) { console.error('[watchlist-fo] mount failed:', e.message); }
+try { require('./subscription-manager.mount.js').mount(app); console.log('[subscriptions] mounted — dynamic WS option set (config/subscriptions.json; dryRun / killSwitch), /api/subscriptions/status|plan|report'); } catch (e) { console.error('[subscriptions] mount failed:', e.message); }
 /* <<< api-calls mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }

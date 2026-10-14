@@ -248,6 +248,37 @@ class DhanTickFeed extends EventEmitter {
     this._later(Math.max(ms, this.pausedUntil - this.now()));
   }
 
+  /**
+   * subscription-manager (docs/260): stop streaming these ids. Removed from `wanted`; ids subscribed on the open
+   * connection get Dhan's unsubscribe (RequestCode of their mode + 1: 15→16, 17→18, 21→22), ≤ 100 per message.
+   * → { removed, unsubscribed }. Nobody else's want is touched: an id another module wants again comes back.
+   */
+  unwant(seg, ids) {
+    seg = String(seg || '').toUpperCase();
+    const out = { removed: 0, unsubscribed: 0 };
+    const byMode = new Map();
+    for (const raw of ids || []) {
+      const id = Number(raw); if (!Number.isFinite(id)) continue;
+      const k = `${seg}:${id}`;
+      if (!this.wanted.delete(k)) continue;
+      out.removed++;
+      if (this.open && this.sent.has(k)) {
+        const md = this.sentMode.get(k) || this._modeOf({ seg, id, k });
+        if (!byMode.has(md)) byMode.set(md, []);
+        byMode.get(md).push({ seg, id, k });
+      }
+      this.sent.delete(k); this.sentMode.delete(k); this.seen.delete(k); this.last.delete(k);
+      if (this.full) this.full.delete(k);
+    }
+    for (const [md, items] of byMode) for (let i = 0; i < items.length; i += SUB_CHUNK) {
+      const part = items.slice(i, i + SUB_CHUNK);
+      const msg = { RequestCode: md + 1, InstrumentCount: part.length, InstrumentList: part.map((x) => ({ ExchangeSegment: x.seg, SecurityId: String(x.id) })) };
+      try { this.ws.send(JSON.stringify(msg)); out.unsubscribed += part.length; } catch (e) { this.stats.lastError = `unsubscribe: ${e.message}`; }
+    }
+    this.stats.unwanted = (this.stats.unwanted || 0) + out.removed;
+    return out;
+  }
+
   _subscribe(list) {
     if (!this.ws || !this.open || !list.length) return;
     const byMode = new Map();

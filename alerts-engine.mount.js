@@ -45,6 +45,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 function mount(app, deps = {}) {
   const E = deps.engine || new AlertsEngine(deps);
+  LIVE = E;   // peek(): other modules raise their P5 through the same engine (subscription-manager, docs/260)
   let json = null; try { json = require('express').json({ limit: '200kb' }); } catch (_) { json = null; }
 
   /* ?includeMuted=1 (audits / stats only): also list the alerts of types the owner switched OFF (held 'muted (owner)').
@@ -205,4 +206,5 @@ function mount(app, deps = {}) {
   return E;
 }
 
-module.exports = { mount };
+let LIVE = null;
+module.exports = { mount, peek: () => LIVE };

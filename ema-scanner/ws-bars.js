@@ -110,6 +110,18 @@ class WsBars {
     return added;
   }
 
+  /** subscription-manager (docs/260): stop building these option contracts (routes + builders + today's series).
+      → [{ seg, id }] of the removed ones, for the caller to unwant on the feed. */
+  unregisterOptions(keys) {
+    const out = [];
+    for (const k of keys || []) {
+      const o = this.opts.get(k); if (!o) continue;
+      this.opts.delete(k); this.routes.delete(`${o.seg}:${o.id}`); this.series.delete(k);
+      out.push({ seg: o.seg, id: o.id });
+    }
+    return out;
+  }
+
   /* ── the feed ── */
   attach() {
     const f = this.feedFn();
