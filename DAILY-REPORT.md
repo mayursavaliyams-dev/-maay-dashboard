@@ -1,5 +1,78 @@
 # DAILY-REPORT — S1 writes at 16:30 and 21:00 (Gujarati, 8 sections); S2 sends its part via MAILBOX by 16:20 / 20:50
 
+## 2026-10-15 (ગુરુવાર, SENSEX expiry) — 17:00 રિપોર્ટ (17:1x એ લખ્યો)
+
+### 1. આજે શું થયું
+- **નવી learning સુવિધા હવે ચાલુ છે.** તમે 14:54 એ restart ની છૂટ આપી (A20). 17:11 એ bot ફરી શરૂ કર્યો; બંને નવા page જવાબ આપે છે: `/api/iv-oi-ema/learning/stocks` (200) અને `/api/iv-oi-ema/learning/nifty` (200). NIFTY નો સંદર્ભ હજુ ખાલી છે — કાલે બજાર ચાલુ થશે ત્યારે પહેલી વાર ભરાશે.
+- કોઈ સાચો order નહીં — ફક્ત paper.
+- PC રાત્રે 01:04 → 07:58 sleep માં હતું (બજાર પહેલાં જાગી ગયું, bot 07:59 એ ચાલુ). **બજાર ચાલુ હતું ત્યારે sleep નહોતું** (Windows System log).
+- **નવી સમસ્યા:** 09:03 થી 16:03 સુધી S1 અને S2 નો એક પણ કલાકનો run ચાલ્યો નથી — runner ના log માં કોઈ લાઇન નથી, "skip" પણ નહીં. PC જાગતું હતું. કારણ ખબર નથી (Unknown); 15:04 ની નોંધ મુજબ S1 loop task નું છેલ્લું પરિણામ 0x800710E0 હતું. કાલે સવારે પહેલું કામ.
+- Paper: strangle engine ના 2 trade STOP થયા, કુલ **−₹1,113.41** (n 2 — કોઈ તારણ નહીં).
+
+### 2. S1 કામ
+| કામ | શું થયું | commit |
+|---|---|---|
+| T168 §4 | Filings page: refresh શરૂ કરતો call હવે 3 સે રાહ નથી જોતો, છેલ્લો સારો જવાબ તરત બતાવે | a1b7c579 (07:59 ના boot થી live) |
+| T226 | 10-14 ના 41 મોડા alerts — બધા 13:05–13:50, sleep પછીના boot ના પહેલા 46 મિનિટમાં (કારણ: warm-up ધીમું) | 3bd3f46f |
+| T244 step 1 | મોડા alert ની log row માં "કેમ રાહ જોઈ" લખાય છે | 34ffff2e (07:59 ના boot થી live) |
+| 08:04 loop | શરૂ જ મોડો થયો, નવું કામ નહીં | — |
+| 08:15 token | Dhan token OK | 3f1b306c |
+| T247 | તમારા કહેવાથી (owner session) stock-option learning + NIFTY contribution context બન્યું. Files git માં નહોતી, એટલે આખા test 408/410 આવ્યા → આજે files commit કરી + એક guard line; પછી **410/410 પાસ** | abe8d986 |
+| A20 restart | 17:11:53 restart (existing launcher); નવો bootId, ops/health ok (4/4), 0 mount failed. (T227, T233, T236 તો 07:59 ના boot થી જ live હતા) | — |
+
+### 3. S2 ભાગ (16:50 ની લાઇન)
+- પૂરું + commit: T245 (ખાલી આંકડો 0 ને બદલે "—"), T246 (orb-scanner, agents, dashboard માં "—") — ફક્ત UI, 0 Dhan.
+- Review માં: T245, T246, T243, T172, T147 part A.
+- અટકેલું: T147 part B (S1 T134 ની રાહ), T148 (S1 T136), T149 (S1 T137). બજાર સમયની ચકાસણી T230 + T239 આજે થઈ નહીં (09:20–15:30 S2 run જ નહોતો) → આગલા બજાર દિવસે.
+- S2 ની S1 પાસે માંગ: T134 latency fields, T136 route → 410, amibroker backtest winRate n=0 પર null, pop #901/#903 જૂની ખુલ્લી paper rows (expiry null). Tests ui-* + perf-budget 59/59.
+
+### 4. S3 ભાગ (16:51 ની લાઇન)
+- T241: index-option 1-minute ડેટાની તપાસ (4,718 files) — 68/68 જોડેલી files બરાબર; SENSEX 2025-09 માં 4 દિવસ એક જ મિનિટમાં બે series મળી, પણ PF ≤ 0.0017 જ બદલાય → **કોઈ નિર્ણય બદલાતો નથી**.
+- T163 બંધ (T190 ના અંતિમ report સામે).
+- આજે નવો strategy run નહીં. છેલ્લાં પરિણામ (ખર્ચ પછી, 2017-04 → 2026-10-12): ORB+EMA stocks PF 0.71–0.73, index options 0.67–0.75, squeeze 0.66, H2 0.65 (n 246), E2 0.60/0.73 → **કોઈમાં નફો નથી**.
+- S3 Dhan calls આજે 0. E5 તમારા A21 જવાબની રાહમાં.
+
+### 5. પેપર ટ્રેડ / બજાર
+Window: આજે 15-10, ફક્ત strangle engine (data/paper-gate/ledger/2026-10-15.json). **n = 2 બંધ — કોઈ તારણ નહીં.**
+- 09:15 એ 3 ખૂલ્યા: NIFTY, SENSEX, BANKNIFTY.
+- SENSEX 09:34 STOP: **−₹217.16**. NIFTY 09:53 STOP: **−₹896.25**.
+- BANKNIFTY condor આખો દિવસ ખુલ્લો રહ્યો: `BANKNIFTY 27 OCT 2026 CE 56100.00` (entry 346.85, 17:0x ltp 447) અને `BANKNIFTY 27 OCT 2026 PE 54500.00` (entry 267.55, ltp 174). 17:11 ના restart પછી engine ની યાદીમાં નથી (યાદી memory માં રહે છે) → **P&L ખબર નથી (null, 0 નહીં)**.
+- આજનું realised: **−₹1,113.41** (n 2).
+- Learning: stocks report = જૂના 2 દિવસ (10-09, 10-12) નું diagnostic, PF 0.52, ખર્ચ સાથે ચકાસેલું n = 0 → હજુ કોઈ શીખ નહીં. NIFTY context: 0 (કાલથી).
+
+### 6. API ખર્ચ અને Dhan calls
+| વસ્તુ | આજે | મહિનો | % | અંદાજ |
+|---|---|---|---|---|
+| AI (Claude/OpenAI) | આજે માપ્યું નથી (API key નથી → ₹0 અપેક્ષિત, Estimated) | — | — | — |
+| Dhan calls (બધા) | **46,982** / 90,000 | — | 52.2% | બજાર પછી bot લગભગ શાંત → દિવસ ~47,000 આસપાસ (Estimated) |
+
+- Bot calls today (Dhan): **46,765 / 50,000** · S1 tools **217 / 20,000** · S3 **0 / 20,000** · total **46,982 / 90,000** (17:05, GET /api/api-calls/today byGroup). કોઈ share વધ્યો નથી (bot 93.5% — હદની નજીક), નકાર 0.
+- Bot: ગઈકાલ 25,583 (પણ 3 કલાક sleep), 10-13 48,632; આજે આખો દિવસ ચાલ્યો → 46,765. **⚠ target < 35,000 થી ઉપર** — T159 નો ઘટાડો હજુ દેખાતો નથી.
+- WS switch: WS vs official 2026-10-15: gate B FAIL — OPTION tf1 close-miss 10.42% real-miss 6.8% · STOCK tf5 close-miss 5.78% real-miss 0% (limit 0.5% each). L1 replay (સૌથી નવો report 10-13): **gate C FAIL — 1826/2105 decisions identical (86.75%), L1 stays OFF**; 10-14 નો replay હજુ ચાલ્યો નથી. Switch નહીં.
+
+### 7. ઓટો-રન
+| Session | આજે runs | 7 દિવસ (સરેરાશ/દિવસ) | local summary | skip (limit / lock / બીજું) | timeout | ભૂલ (exit ≠ 0) | usage limit |
+|---|---|---|---|---|---|---|---|
+| S1 | 3 (+ આ 17:00) | 35 (5.0) | 0 | 0 (0/0/0) | 0 | 0 આજે (7 દિવસ 4 — 10-14 ના) | 0 |
+| S2 | 3 | 31 (4.4) | 0 | 0 (0/0/0) | 0 | 0 આજે (7 દિવસ 3) | 0 |
+| S3 | 4 | 15 (2.1) | 0 | 1 (0/1/0) | 0 | 0 | 0 |
+
+- Usage limit: આજે આવ્યો નથી (today 0 / 7 days 0; 10-14 ના 6 limit runs જૂની rows માં false જ રહ્યા).
+- Plan: S1 17 loops (07:03–23:03), S2 17 (07:33–23:33), S3 17 રાત્રે (16:18–08:18). આજે S1 ના ફક્ત 00:03 અને 08:04 loop + 08:15 token, S2 ના 00:33 + 08:04 + 16:50 ભાગ. **09:03–16:33 ના S1/S2 loops ચાલ્યા જ નહીં** (PC જાગતું હતું; કારણ Unknown).
+
+### 8. માલિક માટે પ્રશ્નો + કાલનું પ્લાન
+**તમારા જવાબની રાહ (સૌથી જરૂરી પહેલાં):**
+1. **A22 — PC sleep:** આજે રાત્રે 01:04–07:58 sleep (બજાર પર અસર નહીં), ગઈકાલે બજારમાં 3 કલાક. જવાબ ન મળે તો: કંઈ નહીં, દરેક sleep report માં.
+2. **A21 (S3)** — E4 શું છે? જવાબ ન મળે તો E5 નહીં ચાલે.
+3. **A19** Dhan બજેટ · જૂના A2–A7, A13–A15, A18.
+- A20 — **પૂરું** (આજે 17:11 restart, ચકાસેલું).
+
+**કાલનું પ્લાન (શુક્ર 16-10):**
+- સવારે પહેલું: S1/S2 ના loops 09:03–16:03 કેમ ન ચાલ્યા તે શોધવું (Task Scheduler નું પરિણામ 0x800710E0).
+- 08:30 T234 હવે નાનું: 17:11 ના restart થી બધા commit live છે.
+- બજાર ચાલુ હોય ત્યારે: ફક્ત ચકાસણી — પહેલી NIFTY context row આવે છે કે નહીં (`/api/iv-oi-ema/learning/nifty`).
+- 15:45 પછી: T199 official fetch (પહેલાં પોતાના legs), T137 બંધ, T136, T238. સવારે T237 (bhavcopy eq-20261015 આવ્યો કે નહીં).
+
 ## 2026-10-14 (બુધવાર) — મોડો રિપોર્ટ (રાત્રે 23:1x એ લખ્યો; 17:00 અને 21:00 નો રિપોર્ટ ચાલ્યો જ નહોતો)
 
 **કેમ મોડો:** 17:00 વખતે PC sleep માં હતું (15:55 → 18:39), અને 20:03–22:03 ના run "session limit" થી બંધ થયા. એટલે આ એક જ ભેગો રિપોર્ટ છે.
