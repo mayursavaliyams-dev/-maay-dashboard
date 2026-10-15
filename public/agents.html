@@ -397,7 +397,7 @@ async function load() {
     const a = d.agents[k]; if (!a) return '';
     let body = '';
     if (k==='news') { const o=a.output||{}; body = `${o.events??0} deal events (24h)` + (o.latest?`<br><span style="color:var(--blue)">${(o.latest.title||'').slice(0,58)}…</span>`:''); }
-    if (k==='impact') { const o=a.output||{}; const b=o.indexBias||{}; body = `${o.withStocks??0} events hit stocks · bias ${INSTS.map(x=>x[0]+' '+(b[x]??0)).join(' / ')}`; }
+    if (k==='impact') { const o=a.output||{}; const b=o.indexBias||{}; body = `${o.withStocks??0} events hit stocks · bias ${INSTS.map(x=>x[0]+' '+(b[x]??'—')).join(' / ')}`; }
     if (k==='signal') { const o=a.output||{}; body = INSTS.map(x=>{const s=o[x]||{};return `${x} <b>${s.decision||'—'}</b> ${s.probability!=null?s.probability+'%':''}`;}).join(' · '); }
     if (k==='risk') { const o=a.output||{}; body = INSTS.map(x=>{const g=o[x]||{};const s=(o.sell||{})[x]||{};return `${x}: buy ${g.go?'<b class="up">GO</b>':'NO'} · condor ${s.go?'<b class="up">GO</b>':'NO'}`;}).join('<br>'); }
     if (k==='executor') { const o=a.output||{}; body = `${(o.open||[]).length+(o.condors||[]).length} open · ${(o.closedToday||[]).length} closed · day ${inr(o.dayPnl)}`; }
@@ -433,7 +433,7 @@ async function load() {
     return `<div class="sigcard">
       <div class="in">${x}</div>
       <div class="dec ${cls}">${s.decision||'—'} ${s.probability!=null?'· '+s.probability+'%':''}</div>
-      <div class="meta">master ${s.masterProbability??'—'}% · news bias ${s.newsBias>0?'+':''}${s.newsBias??0}<br>${s.note||''}</div>
+      <div class="meta">master ${s.masterProbability??'—'}% · news bias ${s.newsBias>0?'+':''}${s.newsBias??'—'}<br>${s.note||''}</div>
     </div>`;
   }).join('');
 

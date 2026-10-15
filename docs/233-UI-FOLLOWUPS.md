@@ -4107,3 +4107,30 @@ caught. Two more pages:
   inr2Or ("—" when missing). Real 0 and negatives unchanged.
 test/ui-null-zero 44 → 56; old (HEAD) files 22 hits on 7 pages → 0; 62 UI files green; headless 1366/390 GET only
 (7 pages): errors 0, 5xx 0, sideways 0 (payoff's own compute POST blocked by the tool, as on every sweep).
+
+## T246 — missing number → "—", part 3 (2026-10-15 08:0x, S2 loop, no ready S2 TODO)
+
+**Problem.** A wider scan after T245 found four more places where an absent value was drawn as a number:
+- orb-scanner.html X9 result tooltip: `best ${o.maxPct ?? 0}% · last ${o.lastPct ?? 0}%` → "best 0% · last 0%"
+  for an alert whose move was never measured; candle count `|| 0` the same.
+- agents.html: signal card "news bias 0" and the impact agent's index bias "N 0 / B 0 / S 0" when the agent sent none.
+- dashboard.html: meta-label health "Samples 0" and gamma-blast "Trades 0" when the answer had no count;
+  gamma-blast config pills built `c.tpPct + '%'` → "undefined%" when a key was missing.
+
+**Fix.** orb-scanner x9Pct (null → "—", real 0 → "0%"), candles `?? '—'`; agents bias `?? '—'`;
+dashboard Samples / Trades `?? '—'`, new gbPct (null → null → the pill's existing `?? '—'`).
+Real zeros are unchanged everywhere.
+
+**Guard.** test/ui-null-zero 56 → 64: a third shape `${x ?? 0}%` / `${x || 0}%` (retired pages skipped —
+signals4.html has one, it is data-retired), plus behaviour checks of x9Pct and gbPct. Fails on the old files
+(orb-scanner.html:537). 62 UI files (ui-* + perf-budget + fo-analyst + testing-rule + repo-integrity) green.
+
+**Live.** Headless Edge 1366/390, GET only, dashboard / agents / orb-scanner, 08:07 (pre-open): errors 0, 5xx 0,
+non-GET 0, sideways 0, "undefined%" 0; gamma-blast pills show the real config (TP 60% · SL 35% · Trail@ 50% ·
+Giveback 35%). No X9 alert yet today, so the tooltip was checked by the unit test only.
+Script tmp/s2-t246-live.js, report reports/ui/2026-10-15/t246/. Backup backups/t246-nullzero_2026-10-15.
+
+**Not changed (on purpose).** `|| 0` used for sorting, bar widths, Math.max scales, and counts of things that
+are truly zero when the list is empty (e.g. `(o.open||[]).length`).
+
+**Rollback.** git revert the T246 commit. Static files, no restart.

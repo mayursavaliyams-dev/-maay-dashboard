@@ -534,7 +534,8 @@
   let X9S = [];
   /* result of an alert: SUCCESS = premium rose targetPct % before a close below EMA 21; FAILED = closed below EMA 21 first */
   const x9Res = (s) => { const o = s.outcome; if (!o) return '—'; const cls = o.result === 'SUCCESS' ? 'ok' : o.result === 'FAILED' ? 'bad' : 'pend';
-    const tip = `best ${o.maxPct ?? 0}% · last ${o.lastPct ?? 0}% · ${o.candles || 0} candles${o.doneAt ? ' · done ' + hmI(o.doneAt + 300000) : ''}${s.meta && s.meta.failed && s.meta.failed.length ? ' · not right: ' + s.meta.failed.join(', ') : ''}`;
+    const x9Pct = (v) => (v == null ? '—' : v + '%'); // T246: missing move → "—", not "0%"
+    const tip = `best ${x9Pct(o.maxPct)} · last ${x9Pct(o.lastPct)} · ${o.candles ?? '—'} candles${o.doneAt ? ' · done ' + hmI(o.doneAt + 300000) : ''}${s.meta && s.meta.failed && s.meta.failed.length ? ' · not right: ' + s.meta.failed.join(', ') : ''}`;
     return `<span class="pill ${cls}" title="${esc(tip)}">${esc(o.result)}</span> <span class="muted">${o.maxPct != null ? '+' + o.maxPct + '%' : ''}</span>`; };
   const aligned = (s) => s.trend && ((s.direction === 'BUY' && /BULLISH/.test(s.trend)) || (s.direction === 'SELL' && /BEARISH/.test(s.trend)));
   async function loadX9Sig(){

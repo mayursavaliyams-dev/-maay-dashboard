@@ -26,6 +26,7 @@ const read = (rel) => fs.readFileSync(path.join(PUB, rel), 'utf8');
 const BAD = new RegExp([
   /(\|\||\?\?)\s*0\s*\)\s*\)?\s*\.(toFixed|toLocaleString)\s*\(/.source,           // (x || 0).toFixed(…)
   /\b(fmt\w*|inr\w*|money|rupee\w*|pct)\(\s*(Math\.abs\()?[^()]*(\|\||\?\?)\s*0\s*\)/.source, // fmtN(x || 0), inr(Math.abs(x || 0))
+  /(\|\||\?\?)\s*0\s*\}\s*%/.source,                                                   // `${x ?? 0}%` (T246)
 ].join('|'));
 const files = [
   ...fs.readdirSync(PUB).filter((f) => f.endsWith('.html')),
@@ -139,6 +140,29 @@ ok(P.inr2Or(0) === '₹' + (0).toLocaleString('en-IN', { minimumFractionDigits: 
   'payoff: real 0 / negative costs as before');
 for (const k of ['buyAmount', 'entrySpread', 'charges', 'heldToExpiry', 'exitAtMarket']) {
   ok(new RegExp('\\$\\{inr2Or\\(c\\.' + k + '\\)\\}').test(pay), `payoff: cost table ${k} → "—" when missing`);
+}
+
+// ── 7. T246: orb-scanner X9 result tooltip, agents bias, dashboard health + gamma-blast cards ──
+ok(BAD.test('best ${o.maxPct ?? 0}% · last') && BAD.test('${b.confidence || 0}%') && !BAD.test('${o.maxPct ?? 0} pts'),
+  'the guard catches a template "${x ?? 0}%" (orb-scanner X9 tooltip shape)');
+const orb = read('orb-scanner.html');
+{
+  const l = orb.split('\n').find((x) => /const x9Pct = \(v\) =>/.test(x));
+  ok(!!l, 'orb-scanner: X9 tooltip has a percent helper');
+  // eslint-disable-next-line no-new-func
+  const pc = new Function(l.trim().replace(/;\s*\/\/.*$/, '').replace(/;$/, '') + '\nreturn x9Pct;')();
+  ok(pc(null) === '—' && pc(undefined) === '—' && pc(0) === '0%' && pc(12.5) === '12.5%', 'orb-scanner: missing best/last move → "—", a real 0 stays 0%');
+  ok(/\$\{o\.candles \?\? '—'\} candles/.test(orb), 'orb-scanner: missing candle count → "—"');
+}
+ok(!/\?\?\s*0\b/.test((agents.match(/news bias[^\n]*/) || [''])[0]) && /b\[x\]\?\?'—'/.test(agents), 'agents: missing news bias / index bias → "—", not 0');
+const dash = read('dashboard.html');
+ok(/\$\{rec\.n \?\? cal\.total \?\? '—'\}/.test(dash) && /\$\{t\.trades \?\? '—'\}/.test(dash), 'dashboard: missing Samples / gamma-blast Trades → "—"');
+ok(!/c\.(tpPct|slPct|trailAtPct|trailGiveback)\s*\+\s*'%'/.test(dash), 'dashboard: gamma-blast config pills never build "undefined%"');
+{
+  const l = dash.split('\n').find((x) => x.startsWith('const gbPct = '));
+  // eslint-disable-next-line no-new-func
+  const gbPct = new Function('return ' + l.replace(/^const gbPct = /, '').replace(/;\s*(\/\/.*)?$/, ''))();
+  ok(gbPct(undefined) === null && gbPct(null) === null && gbPct(0) === '0%' && gbPct(40) === '40%', 'dashboard: gbPct missing → null (pill "—"), real values as sent');
 }
 
 console.log(`\nui-null-zero: ${pass} passed`);

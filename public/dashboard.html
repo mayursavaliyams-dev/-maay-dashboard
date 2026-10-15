@@ -1545,6 +1545,7 @@ function linkStrike(s){
 const inr = v => (v < 0 ? '-' : '+') + '₹' + Math.abs(Math.round(v)).toLocaleString('en-IN');
 /* T111: money that may be missing — null/undefined/NaN is "₹—", never ₹0. */
 const inrN = v => (v == null || v === '' || !Number.isFinite(Number(v))) ? '₹—' : inr(Number(v));
+const gbPct = v => (v == null || v === '' ? null : v + '%'); // T246: null → pill shows "—" (was "undefined%")
 /* T111: a model probability is never a bare 100 % or 0 %. */
 function popPct(p, d){
   const n = Number(p);
@@ -1806,7 +1807,7 @@ async function loadSignalEngine() {
     document.getElementById('healthBox').innerHTML = `
       <span class="hbadge ${st}">${st==='healthy'?'✅':st==='degraded'?'⚠️':'⏳'} ${(h.status||'LEARNING')}</span>
       <div class="hmet">
-        <div class="m"><div class="l">Samples</div><div class="v">${rec.n ?? cal.total ?? 0}</div></div>
+        <div class="m"><div class="l">Samples</div><div class="v">${rec.n ?? cal.total ?? '—'}</div></div>
         <div class="m"><div class="l">Win rate</div><div class="v">${rec.winRate!=null?Math.round(rec.winRate*100)+'%':'—'}</div></div>
         <div class="m"><div class="l">Brier</div><div class="v">${cal.brier ?? '—'}</div></div>
       </div>
@@ -2838,12 +2839,13 @@ async function loadGammaBlast() {
     }).join('') : '<div class="flat" style="font-size:.72rem">no detection windows (non-expiry)</div>';
     const c = g.config || {};
     document.getElementById('gbCfg').innerHTML = [
-      ['TP', c.tpPct+'%'], ['SL', c.slPct+'%'], ['Trail@', c.trailAtPct+'%'], ['Giveback', c.trailGiveback+'%'],
+      // T246: missing % → null → "—" below (was "undefined%")
+      ['TP', gbPct(c.tpPct)], ['SL', gbPct(c.slPct)], ['Trail@', gbPct(c.trailAtPct)], ['Giveback', gbPct(c.trailGiveback)],
       ['Qty', c.qty], ['Sq-off', c.squareOff], ['Max/day', c.maxTradesPerDay],
     ].map(([l,v]) => `<span class="cfgpill">${l} <b>${v ?? '—'}</b></span>`).join('');
     const t = g.today || {};
     document.getElementById('gbToday').innerHTML = `
-      <div class="m"><div class="l">Trades</div><div class="v">${t.trades ?? 0}</div></div>
+      <div class="m"><div class="l">Trades</div><div class="v">${t.trades ?? '—'}</div></div>
       <div class="m"><div class="l">Win rate</div><div class="v">${t.trades?Math.round(t.winRate)+'%':'—'}</div></div>
       <div class="m"><div class="l">Net P&L</div><div class="v ${t.netPnl==null?'':t.netPnl>=0?'up':'dn'}">${inrN(t.netPnl)}</div></div>`;
   } catch (_) { document.getElementById('gbDetect').innerHTML = '<div class="flat" style="font-size:.72rem">unavailable</div>'; }
