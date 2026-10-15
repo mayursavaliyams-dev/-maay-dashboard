@@ -7,3 +7,7 @@ raw-fo/
 logs/
 probe-extra/
 daily/
+lake/raw/
+lake/parquet/
+lake/quality/
+lake/probe/
