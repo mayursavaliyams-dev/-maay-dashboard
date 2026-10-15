@@ -36,6 +36,55 @@ const minOfDay = (ms) => Math.floor(((ms + IST) % 864e5) / MIN);
 const dayStart = (day) => Date.parse(day + 'T00:00:00Z') - IST;
 const hashOf = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
 
+/** Additive, bounded decision metadata. Never infer a timeframe for historical H5 rows.
+ * Only known inputs are copied; future outcome fields cannot enter through object spread.
+ * The quote features were sampled after close grace, so evaluation time is separate from slotEnd.
+ */
+function learningSnapshot(row = {}, out = {}, slotEnd) {
+  const num = (x) => isNum(x) ? x : null;
+  const bool = (x) => typeof x === 'boolean' ? x : null;
+  const str = (x, max = 80) => typeof x === 'string' && x.length > 0 && x.length <= max ? x : null;
+  const time = (x) => { const t = typeof x === 'string' ? Date.parse(x) : x; return isNum(t) && Math.abs(t) <= 864e13 ? t : null; };
+  const iso = (x) => x === null ? null : new Date(x).toISOString();
+  const slot = time(slotEnd), observed = time(out.decisionAt);
+  const decision = observed !== null && slot !== null && observed >= slot ? observed : slot;
+  const closeAt = time(row.candleCloseAt), source = str(row.bars, 40);
+  const continuity = row.continuity || {}, liquidity = row.liquidity || {};
+  const features = {};
+  for (const key of ['runScore', 'rawPoints', 'close', 'runningSinceMinutes', 'multipleFromDayLow', 'multipleFromDayHigh',
+    'r2_30m', 'r2_60m', 'slope_30m', 'higherLows', 'lowerHighs', 'candlesRead', 'greenPct', 'vwap', 'oiChg', 'volRatio', 'barsUsed']) features[key] = num(row[key]);
+  features.direction = ['UP', 'DOWN', 'FLAT'].includes(row.direction) ? row.direction : null;
+  features.flow = ['BUYING', 'SHORT_COVERING', 'WRITING', 'LONG_UNWINDING', 'FLAT', 'UNKNOWN'].includes(row.flow) ? row.flow : null;
+  features.vwapSource = ['exchange-atp', 'computed-from-ws-bars'].includes(row.vwapSource) ? row.vwapSource : null;
+  features.ema9Above21 = bool(row.ema9Above21); features.aboveVwap = bool(row.aboveVwap);
+  features.continuity = { windowMin: num(continuity.windowMin), tradedMinutes: num(continuity.tradedMinutes), missingMinutes: num(continuity.missingMinutes), ok: bool(continuity.ok) };
+  features.liquidity = { spreadPct: num(liquidity.spreadPct), maxPct: num(liquidity.maxPct), known: bool(liquidity.known), ok: bool(liquidity.ok) };
+  let niftyContext = null;
+  const ctx = out.niftyContext;
+  if (ctx && ctx.ok === true && ctx.input && Array.isArray(ctx.input.rows) && ctx.input.rows.length <= 50 && decision !== null) {
+    const checked = require('./nifty-contribution').validateSnapshot(ctx.input, decision);
+    const contextAt = time(ctx.decisionAt);
+    if (checked.ok && contextAt !== null && contextAt <= decision && contextAt >= time(ctx.input.windowEnd)) {
+      niftyContext = { ...checked.snapshot, at: iso(decision), observedIndexPoints: num(ctx.observedIndexPoints),
+        source: str(ctx.source, 200), weightSource: str(ctx.weightSource, 1000) };
+    }
+  }
+  const snapshot = {
+    schema: 1, decisionAt: iso(decision), decisionAtSource: observed !== null && observed === decision ? 'evaluation-clock' : 'slot-boundary-fallback',
+    slotEnd: iso(slot), tfMin: Number.isInteger(out.tf) && out.tf > 0 && out.tf <= 1440 ? out.tf : null,
+    contract: { key: str(row.key, 256), securityId: str(row.securityId, 80), underlying: str(row.underlying),
+      optionType: ['CE', 'PE'].includes(row.optionType) ? row.optionType : null, strike: isNum(row.strike) && row.strike > 0 ? row.strike : null,
+      expiry: typeof row.expiry === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.expiry) ? row.expiry : null,
+      segment: ['STOCK', 'INDEX'].includes(row.segment) ? row.segment : null },
+    closedBar: { at: iso(closeAt), source, final: closeAt === null || source === null || slot === null ? null : source === 'ws-trades' && closeAt <= slot },
+    features, niftyContext,
+  };
+  // Clone the validated context as well: caller-owned objects never remain reachable.
+  const cloned = JSON.parse(JSON.stringify(snapshot));
+  const freeze = (x) => { if (x && typeof x === 'object') { Object.freeze(x); for (const v of Object.values(x)) freeze(v); } return x; };
+  return freeze(cloned);
+}
+
 function wilson(k, n, z = 1.96) {
   if (!n) return { p: null, lo: null, hi: null };
   const p = k / n, d = 1 + (z * z) / n, c = p + (z * z) / (2 * n), m = z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n));
@@ -43,12 +92,13 @@ function wilson(k, n, z = 1.96) {
 }
 
 class RunningLive {
-  constructor({ cfgFn, wsBarsFn, feedFn, nameOf, now, dir, timer = false, log = console } = {}) {
+  constructor({ cfgFn, wsBarsFn, feedFn, nameOf, now, dir, niftyContextFn, timer = false, log = console } = {}) {
     this.cfgFn = cfgFn || (() => require('./option-config').load().running);
     this.wsBarsFn = wsBarsFn || (() => { try { return require('./ema-scanner/ws-bars').peek(); } catch (e) { this._err('ws-bars', e); return null; } });
     this.feedFn = feedFn || (() => { try { return require('./dhan-tick-feed').peek(); } catch (e) { this._err('feed', e); return null; } });
     this.nameOf = nameOf || ((o) => require('./contract-name').nameOf(o));
     this.now = now || (() => Date.now());
+    this.niftyContextFn = niftyContextFn || ((o) => require('./stock-learning-context').captureNifty(o));
     this.dir = dir || dataDir('running-strikes', 'RUNNING_STRIKES_DIR');
     this.log = log;
     this.day = null;
@@ -137,6 +187,10 @@ class RunningLive {
     }
     const out = RS.build(input, { now: slotEnd, cfg });
     out.slot = new Date(slotEnd).toISOString(); out.tf = cfg.tf_min; out.contractsSeen = list.length; out.contractsWithBars = input.length;
+    const decisionAt = this.now();
+    out.decisionAt = new Date(decisionAt).toISOString();
+    try { out.niftyContext = this.niftyContextFn({ wsBars: this.wsBarsFn(), slotEnd, decisionAt }); }
+    catch (e) { this._err('learning context', e); out.niftyContext = null; }
     this.slots.set(slotEnd, out);
     this.latest = out;
     this.stats.slotRuns++; this.stats.lastSlot = out.slot; this.stats.contracts = input.length;
@@ -153,13 +207,15 @@ class RunningLive {
       const id = `${day}|${r.key}`;
       if (this.h5.open.has(id) || this._loggedToday(id)) continue;
       const ev = { type: 'open', kind: 'EVENT', id, day, at: out.slot, key: r.key, contractName: r.contractName, segment: r.segment, runScore: r.runScore, entry: r.close,
-        target: Math.round(r.close * cfg.h5_target_x * 100) / 100, stop: Math.round(r.close * (1 - cfg.h5_stop_pct / 100) * 100) / 100, rule: `TARGET ≥ ${cfg.h5_target_x}× · STOP ≤ −${cfg.h5_stop_pct}% · FINAL 1-min closes`, controlId: null };
+        target: Math.round(r.close * cfg.h5_target_x * 100) / 100, stop: Math.round(r.close * (1 - cfg.h5_stop_pct / 100) * 100) / 100, rule: `TARGET ≥ ${cfg.h5_target_x}× · STOP ≤ −${cfg.h5_stop_pct}% · FINAL 1-min closes`, controlId: null,
+        learning: learningSnapshot(r, out, slotEnd) };
       if (pool.length) {
         const k = pool[hashOf(out.slot + '|' + r.key) % pool.length];
         const cid = `${day}|${r.key}|control|${k.key}`;
         ev.controlId = cid;
         const cev = { type: 'open', kind: 'CONTROL', id: cid, day, at: out.slot, key: k.key, contractName: k.contractName, segment: k.segment, runScore: k.runScore, entry: k.close,
-          target: Math.round(k.close * cfg.h5_target_x * 100) / 100, stop: Math.round(k.close * (1 - cfg.h5_stop_pct / 100) * 100) / 100, forEvent: id };
+          target: Math.round(k.close * cfg.h5_target_x * 100) / 100, stop: Math.round(k.close * (1 - cfg.h5_stop_pct / 100) * 100) / 100, forEvent: id,
+          learning: learningSnapshot(k, out, slotEnd) };
         this._append(cev); this.h5.open.set(cid, cev);
       }
       this._append(ev); this.h5.open.set(id, ev);
@@ -304,4 +360,4 @@ function mount(app, opts = {}) {
   return L;
 }
 
-module.exports = { RunningLive, mount, wilson, peek: () => LIVE };
+module.exports = { RunningLive, learningSnapshot, mount, wilson, peek: () => LIVE };

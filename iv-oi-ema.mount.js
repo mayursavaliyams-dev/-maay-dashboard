@@ -102,6 +102,21 @@ function mount(app, deps = {}) {
   app.get('/api/iv-oi-ema/learning', (_req, res) => {
     try { res.json(E.learning()); } catch (e) { fail(res, e); }
   });
+  // Owner 15-Oct: stock-only evidence and NIFTY context. Separate from legacy mixed learning.
+  // Reader caches for one minute; GET never writes data or changes any learned weights.
+  const stockLearning = deps.stockLearning || require('./stock-learning-store').createReader({ now: deps.now });
+  app.get('/api/iv-oi-ema/learning/stocks', (_req, res) => {
+    try { res.json(stockLearning()); } catch (e) { fail(res, e); }
+  });
+  app.get('/api/iv-oi-ema/learning/nifty', (_req, res) => {
+    try {
+      const live = deps.runningLive ? deps.runningLive() : require('./running-strikes.mount').peek();
+      const context = live && live.latest && live.latest.niftyContext;
+      res.json({ ok: true, readOnly: true, info: 'CONTEXT_ONLY', context: context || null,
+        why: context ? null : 'No frozen three-minute NIFTY context yet; data not available.',
+        weights: require('./stock-learning-context').weights });
+    } catch (e) { fail(res, e); }
+  });
   app.get('/api/iv-oi-ema/status', (_req, res) => { try { res.json({ ...E.status(), sseClients: clients.size }); } catch (e) { fail(res, e); } });
   app.get('/api/iv-oi-ema/stream', (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' });

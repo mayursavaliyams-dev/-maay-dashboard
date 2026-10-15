@@ -441,7 +441,9 @@ console.log('\nrollback');
     /* watchlist-fo (owner 2026-10-14, docs/259): READS the scanner door's board() + cards() (read-only views added for it) */
     'watchlist-fo.js': 1,
     /* subscription-manager (owner 2026-10-14, docs/260): ADDS / DROPS option builders only through ws-bars registerOptions / unregisterOptions — the ladder's own doors */
-    'subscription-manager.js': 1 };
+    'subscription-manager.js': 1,
+    /* T247 (owner 2026-10-15, docs/learning/STOCK-LEARNING.md): the NIFTY-context test builds real CandleBuilder / WsBars inputs offline — read only, never registers */
+    [path.join('test', 'stock-learning-context.test.js')]: 2 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

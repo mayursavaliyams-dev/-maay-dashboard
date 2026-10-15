@@ -300,6 +300,9 @@ function tradeOn(series, a, ctx, refPx = null) {
   if (m.skipped) return { measured: false, why: m.skipped };
   return {
     measured: true, src: series.src, type: series.type, strike: series.strike, alertHm: hm(M), refFrom: useAlert ? 'the premium on the alert' : `stored price ${hm(sig.m)}`, ref: r2(ref), storedAtAlert: sig ? r2(sig.c) : null, fill: m.fill, spreadPct: r2(sp.pct), otmSteps: otm,
+    // Preserve what was actually priced; ctx.expiry is an intended-contract fallback, not series identity evidence.
+    expiry: series.expiry || null, measuredExpirySource: series.expiry ? 'selected-series' : null,
+    entryAt: args.entryMs, exitAt: isNum(m.exitAt) ? m.exitAt : null, chargesRs: zeroLot ? null : r2(r.chargesRs),
     lots: zeroLot ? 0 : r.lots, zeroLot, netRs: zeroLot ? null : r2(r.netRs), exitWhy: m.exitWhy,
     maxMult: r2(m.maxMult), reached40: m.maxMult >= 1.4 - 1e-9, sl: /^SL/.test(String(m.exitWhy || '')), reached2x: m.reached2x, reached5x: m.reached5x, min2x: m.min2x,
   };

@@ -1,0 +1,21 @@
+{
+  "index": "NIFTY50",
+  "weightsAsOf": "2026-09-30T10:00:00.000Z",
+  "weightsAvailableAt": "2026-10-15T08:57:04.000Z",
+  "source": "https://www.niftyindices.com/Factsheet/ind_nifty50.pdf",
+  "methodSource": "https://niftyindices.com/resources/tutorial/calculation-of-indices",
+  "universeComplete": false,
+  "note": "Published top ten only, rounded weights. Verified on 15 October; unavailable for earlier decision-time features. Remaining constituents are unknown, never assumed flat. Older weights give approximate attribution, not a forecast.",
+  "rows": [
+    {"symbol": "HDFCBANK", "member": true, "weightPct": 10.38},
+    {"symbol": "ICICIBANK", "member": true, "weightPct": 9.05},
+    {"symbol": "RELIANCE", "member": true, "weightPct": 7.58},
+    {"symbol": "BHARTIARTL", "member": true, "weightPct": 5.10},
+    {"symbol": "LT", "member": true, "weightPct": 4.20},
+    {"symbol": "SBIN", "member": true, "weightPct": 3.79},
+    {"symbol": "AXISBANK", "member": true, "weightPct": 3.37},
+    {"symbol": "INFY", "member": true, "weightPct": 3.35},
+    {"symbol": "KOTAKBANK", "member": true, "weightPct": 2.93},
+    {"symbol": "M&M", "member": true, "weightPct": 2.52}
+  ]
+}
