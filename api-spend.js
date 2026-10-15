@@ -153,7 +153,7 @@ function keyStatus(log = (m) => console.warn(m)) {
   let claude = null;
   try { claude = require('./claude-ai.js').aiAvailable().keyPresent === true; }
   catch (e) { log(`[api-spend] claude-ai key status unavailable: ${e.message}`); }
-  return { claude, openai: false };
+  return { claude, openai: require('./openai-stock-report.js').available() };
 }
 const keyLabel = (k) => (k.claude === null ? 'unknown' : [k.claude && 'Claude', k.openai && 'OpenAI'].filter(Boolean).join('+') || 'none');
 const inrFmt = (x) => '₹' + Number(x).toLocaleString('en-IN', { maximumFractionDigits: 2 });
@@ -166,6 +166,13 @@ function createSpend(o = {}) {
   const now = typeof o.now === 'function' ? o.now : () => Date.now();
   const log = o.log || ((m) => console.warn(m));
   const fileOf = (ym) => path.join(dir, `${ym}.jsonl`);
+  const reservationsFile = path.join(dir, 'reservations.json');
+  const budgetLock = path.join(dir, 'budget');
+  function reservations() {
+    const value = require('./safe-write').readJsonSync(reservationsFile, { fallback: {} });
+    if (!value || Array.isArray(value) || typeof value !== 'object' || Object.values(value).some(r => !r || !Number.isFinite(r.usd) || r.usd < 0 || !Number.isFinite(r.inr) || r.inr < 0 || !Number.isFinite(Date.parse(r.at)))) throw new Error('invalid API spend reservations');
+    return value;
+  }
   const rates = createRateResolver({ outlookDir: o.outlookDir, seriesFile: o.rateSeriesFile, stateFile: o.rateStateFile || path.join(dir, 'usdinr-last.json'), log });
   const keys = typeof o.keys === 'function' ? o.keys : () => keyStatus(log);
 
@@ -177,7 +184,8 @@ function createSpend(o = {}) {
     text.split('\n').forEach((l, i) => {
       if (!l.trim()) return;
       let r; try { r = JSON.parse(l); } catch (_) { throw new Error(`api-spend ledger ${ym}.jsonl line ${i + 1} is corrupt`); }
-      if (!r || !(Number(r.inr) >= 0)) throw new Error(`api-spend ledger ${ym}.jsonl line ${i + 1} has no ₹ value`);
+      if (!r || !Number.isFinite(Number(r.inr)) || !(Number(r.inr) >= 0)) throw new Error(`api-spend ledger ${ym}.jsonl line ${i + 1} has no ₹ value`);
+      if (r.purpose === 'stock-report' && (typeof r.usd !== 'number' || !Number.isFinite(r.usd) || r.usd < 0)) throw new Error(`api-spend ledger ${ym}.jsonl line ${i + 1} has invalid report USD cost`);
       rows.push(r);
     });
     return rows;
@@ -188,7 +196,10 @@ function createSpend(o = {}) {
     const inT = Math.max(0, Math.round(Number(inputTokens) || 0)), outT = Math.max(0, Math.round(Number(outputTokens) || 0));
     const cache = { cacheWriteTokens: Math.max(0, Number(opts.cacheWriteTokens) || 0), cacheReadTokens: Math.max(0, Number(opts.cacheReadTokens) || 0) };
     const prices = loadPrices(pricesFile);
-    const t = now();
+    // A bounded request that crosses midnight is charged to its reservation day;
+    // otherwise the daily cap could lose its hold during reconciliation.
+    const held = opts.reservationId ? reservations()[opts.reservationId] : null;
+    const t = held ? Date.parse(held.at) : now();
     const rate = rates.resolve(t, prices);
     const c = costOf(prices, provider, model, inT, outT, cache, rate.usdInr);
     const row = {
@@ -200,17 +211,31 @@ function createSpend(o = {}) {
       priceEvidence: c.priceVerified ? 'Verified' : c.priceKnown ? 'Unverified' : 'Unknown model', pricesAsOf: prices.pricesAsOf || null,
       priority: PRIORITIES.includes(opts.priority) ? opts.priority : null, purpose: opts.purpose ? String(opts.purpose).slice(0, 80) : null,
       tokensEstimated: opts.estimated === true,
+      ...(opts.reservationId ? { reservationId: String(opts.reservationId) } : {}),
+      ...(held ? { completedAt: new Date(now()).toISOString() } : {}),
     };
     const file = fileOf(istMonth(t));
-    withLock(file, () => { fs.appendFileSync(file, JSON.stringify(row) + '\n'); });
-    return row;
+    const recorded = withLock(budgetLock, () => {
+      const prior = opts.reservationId && readMonth(istMonth(t)).find(r => r.reservationId === opts.reservationId);
+      if (!prior) fs.appendFileSync(file, JSON.stringify(row) + '\n');
+      if (opts.reservationId) {
+        const rs = reservations(); delete rs[opts.reservationId];
+        require('./safe-write').writeJsonSync(reservationsFile, rs);
+      }
+      return prior || row;
+    });
+    return recorded;
   }
 
   function summary(at) {
     const t = at == null ? now() : (at instanceof Date ? at.getTime() : Number(at)), ym = istMonth(t), today = istDate(t);
     const rows = readMonth(ym);
     const sum = (rs) => rs.reduce((a, r) => a + Number(r.inr), 0);
-    const monthInr = sum(rows), todayRows = rows.filter((r) => istDate(Date.parse(r.at)) === today);
+    // An unknown request remains reserved across restart. A recorded reservation is
+    // excluded even if a crash occurred between ledger append and reserve removal.
+    const ids = new Set(rows.map(r => r.reservationId).filter(Boolean));
+    const held = Object.entries(reservations()).filter(([id,r]) => !ids.has(id) && istMonth(Date.parse(r.at)) === ym).map(([,r]) => r);
+    const reservedInr = sum(held), monthInr = sum(rows) + reservedInr, todayRows = rows.filter((r) => istDate(Date.parse(r.at)) === today);
     const elapsed = Number(today.slice(8, 10)), dim = daysInMonth(ym);
     const forecastInr = (monthInr / elapsed) * dim;
     const pct = (monthInr / budgetInr) * 100;
@@ -221,6 +246,7 @@ function createSpend(o = {}) {
       ok: true, month: ym, today, budgetInr,
       todayInr: r2(sum(todayRows)), todayCalls: todayRows.length,
       monthInr: r2(monthInr), monthCalls: rows.length, pct: r2(pct),
+      recordedMonthInr: r2(sum(rows)), reservedInr: r2(reservedInr),
       forecastInr: r2(forecastInr), forecastPct: r2((forecastInr / budgetInr) * 100), elapsedDays: elapsed, daysInMonth: dim,
       level: levelOf(pct), byModel, file: path.relative(ROOT, fileOf(ym)).replace(/\\/g, '/'),
       evidence: 'token counts from the provider response × list price from config/api-prices.json (each row says priceVerified) × USDINR of the call day (each row says rateSource / estimated)',
@@ -266,6 +292,36 @@ function createSpend(o = {}) {
     }
   }
 
+  /** Atomically reserve the maximum cost BEFORE a paid request. Shared guards
+      include reservations, so a report cannot hide its in-flight monthly cost. */
+  function reserve({ id, usd, purpose, priority = 'P3', dailyCapUsd = 5 }) {
+    if (!/^[a-zA-Z0-9_-]{8,100}$/.test(id || '') || !(usd > 0) || !Number.isFinite(usd)) throw new Error('invalid reservation');
+    return withLock(budgetLock, () => {
+      const rs = reservations();
+      if (rs[id]) return { allowed: false, reason: 'RESERVATION_ALREADY_EXISTS' };
+      const g = guard(priority);
+      if (!g.allowed) return g;
+      const t = now(), day = istDate(t), rows = readMonth(istMonth(t));
+      if(rows.some(r=>r.reservationId===id))return {allowed:false,reason:'RESERVATION_ALREADY_RECORDED'};
+      const recordedIds = new Set(rows.map(r => r.reservationId).filter(Boolean));
+      const dailyUsed = rows.filter(r => r.purpose === purpose && istDate(Date.parse(r.at)) === day).reduce((s,r) => s + Number(r.usd || 0),0)
+        + Object.entries(rs).filter(([rid,r]) => !recordedIds.has(rid) && r.purpose === purpose && istDate(Date.parse(r.at)) === day).reduce((s,[,r]) => s+r.usd,0);
+      if (dailyUsed + usd > dailyCapUsd + 1e-9) return { allowed:false, reason:'DAILY_USD_CAP', dailyUsed, dailyCapUsd };
+      const rate = rates.resolve(t, loadPrices(pricesFile)), inr = usd * rate.usdInr;
+      const ceiling = ['P0','P1'].includes(priority) ? budgetInr : budgetInr * .9;
+      if (g.monthInr + inr > ceiling) return { allowed:false, reason:'MONTHLY_RESERVATION_CAP' };
+      rs[id] = { at:new Date(t).toISOString(), usd, inr, purpose, priority, status:'RESERVED' };
+      require('./safe-write').writeJsonSync(reservationsFile, rs);
+      return { allowed:true, id, usd, inr, dailyUsed };
+    });
+  }
+  function release(id) {
+    return withLock(budgetLock, () => { const rs=reservations(); delete rs[id]; require('./safe-write').writeJsonSync(reservationsFile,rs); });
+  }
+  function markUnknown(id) {
+    return withLock(budgetLock, () => { const rs=reservations(); if(rs[id]) { rs[id].status='UNKNOWN_COST'; require('./safe-write').writeJsonSync(reservationsFile,rs); } });
+  }
+
   /** T66 — one Gujarati line for DAILY-REPORT:
       "AI ખર્ચ: આજે ₹X · મહિને ₹Y / ₹4,500 (Z%) · key: none|Claude|OpenAI|Claude+OpenAI" (key = presence only).
       An unreadable ledger is said so, never shown as ₹0. */
@@ -277,7 +333,7 @@ function createSpend(o = {}) {
     return `AI ખર્ચ: આજે ${inrFmt(s.todayInr)} · મહિને ${inrFmt(s.monthInr)} / ${inrFmt(s.budgetInr)} (${s.pct}%) · key: ${k}`;
   }
 
-  return { record, guard, summary, dailyReportLine, readMonth, readNotes, rates, dir, notesFile, pricesFile, budgetInr };
+  return { record, guard, summary, dailyReportLine, readMonth, readNotes, rates, dir, notesFile, pricesFile, budgetInr, reserve, release, markUnknown, reservations };
 }
 
 let _default = null;

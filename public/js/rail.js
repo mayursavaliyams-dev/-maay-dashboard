@@ -76,6 +76,7 @@
     /* STOCK — the equity side, kept apart from the index-option side because the
        instruments, the lot sizes and the strategies have nothing in common. */
     { h: '/stock.html',            i: '📊', t: 'Stock View',     k: 'stock' },
+    { h: '/stock-paper.html',      i: '▤',  t: 'Stock Paper',    k: 'stock', s: 'Paper · News + OI' },
     { h: '/universe.html',         i: '🗂️', t: 'Stock Universe', k: 'stock', s: 'Research' },
     { h: '/results-watch.html',    i: '📅', t: 'Results Watch',  k: 'stock', s: 'Research' },
 

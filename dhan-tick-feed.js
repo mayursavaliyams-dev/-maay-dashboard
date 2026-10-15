@@ -73,6 +73,7 @@ class DhanTickFeed extends EventEmitter {
     this.full = new Set();            // T152: non-F&O keys asked for in FULL mode (setFull)
     this.sentMode = new Map();        // T152: key → RequestCode it was subscribed with on the current connection
     this.lastMsgAt = 0; this.lastWantAt = 0; this.openedAt = 0;
+    this.connectionId = 0;          // field provenance: a reconnect must not revive an old book/OI
     this.retryTimer = null; this.attempt = 0; this.pausedUntil = 0; this.idleTimer = null;
     this.stats = { connects: 0, closes: 0, packets: 0, served: 0, fellBack: 0, lastDisconnect: null, lastError: null, lastClose: null, closesLog: [], overLimit: 0, noDepth: 0, depthRejected: 0, fullRefused: 0, fullResubscribed: 0 };
   }
@@ -138,6 +139,18 @@ class DhanTickFeed extends EventEmitter {
        whose order book failed the sanity check — the book is simply not handed over */
     if (FNO.has(String(seg).toUpperCase()) && !q.depthOk) { if (!opts.noDepth) { this.stats.noDepth++; return null; } return { ...q, depth: null }; }
     return q;
+  }
+
+  /** Read only. Individual fields retain their own packet time and connection;
+   * a ticker/OI/previous-close packet never refreshes a depth snapshot. */
+  snapshot(seg, id, t = this.now()) {
+    const q = this.last.get(`${String(seg).toUpperCase()}:${Number(id)}`);
+    if (!q) return null;
+    const connectionFresh = this.live(t);
+    const current = (field) => connectionFresh && q[`${field}Connection`] === this.connectionId;
+    return { ...q, ohlc: { ...q.ohlc }, connectionFresh, connectionId: this.connectionId,
+      priceCurrent: current('price'), oiCurrent: current('oi'), depthCurrent: current('depth'),
+      depth: q.depth ? { buy: q.depth.buy.map((x) => ({ ...x })), sell: q.depth.sell.map((x) => ({ ...x })) } : null };
   }
 
   /** Serve what the feed has; return { out, need } so the caller asks REST for the rest. */
@@ -212,6 +225,7 @@ class DhanTickFeed extends EventEmitter {
     ws.on('open', () => {
       if (this.ws !== ws) return;
       this.open = true; this.connecting = false; this.attempt = 0; this.openedAt = this.now(); this.lastMsgAt = this.now();
+      this.connectionId++;
       this.stats.connects++; this.sent.clear(); this.seen.clear();
       this._subscribe([...this.wanted.entries()].map(([k, v]) => ({ ...v, k })));
       this.emit('open');
@@ -318,10 +332,10 @@ class DhanTickFeed extends EventEmitter {
           price = true;
         } else if (code === 8 && len >= 62) {
           q.last_price = f32(b, 8); q.ltt = b.readUInt32LE(14); q.volume = b.readUInt32LE(22);
-          if (FNO.has(seg)) q.oi = b.readUInt32LE(34);            // T152: a stock in FULL mode has no OI — never stored as 0
+          if (FNO.has(seg)) { q.oi = b.readUInt32LE(34); q.oiAt = this.now(); q.oiConnection = this.connectionId; }
           q.atp = f32(b, 18);
           q.ohlc = { open: f32(b, 46), close: q.prevClose ?? f32(b, 50), high: f32(b, 54), low: f32(b, 58) };
-          q.depth = null; q.depthOk = false;
+          q.depth = null; q.depthOk = false; q.depthAt = null; q.depthConnection = null;
           if (len >= 162) {
             /* 5 levels x 20 bytes from byte 62: bid qty, ask qty (int32), bid orders, ask orders
                (int16), bid price, ask price (float32) */
@@ -339,12 +353,14 @@ class DhanTickFeed extends EventEmitter {
             const empty = !(bb > 0) && !(ba > 0);
             q.depthOk = empty || ((!(bb > 0) || near(bb)) && (!(ba > 0) || near(ba)) && (!(bb > 0 && ba > 0) || bb <= ba));
             if (!q.depthOk) this.stats.depthRejected++;
+            else { q.depthAt = this.now(); q.depthConnection = this.connectionId; }
           }
           price = true;
-        } else if (code === 5 && len >= 12) { q.oi = b.readUInt32LE(8); }
+        } else if (code === 5 && len >= 12) { q.oi = b.readUInt32LE(8); q.oiAt = this.now(); q.oiConnection = this.connectionId; }
         else if (code === 6 && len >= 12) { q.prevClose = f32(b, 8); q.prevCloseAt = this.now(); if (q.ohlc) q.ohlc.close = q.prevClose; }   // T236: after-close subscribe = today's close
         if (seg === 'IDX_I') q.volume = null;                     // an index has no volume — never a zero
         q.at = this.now();
+        if (price) { q.priceAt = this.now(); q.priceConnection = this.connectionId; }
         this.last.set(k, q);
         if (price && q.last_price > 0) { this.seen.add(k); this.stats.packets++; if (this.tap) this.tap(k, q, b); this.emit('tick', k, q); }   // tap: tick-archive.js (T85), queue-only, never throws
       }

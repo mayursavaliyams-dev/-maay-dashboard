@@ -49,6 +49,10 @@ const mtm = (mark, entry, units) => (isNum(num(mark)) && isNum(num(entry)) && is
 class BadShape extends Error {}
 const need = (v, what) => { if (!v) throw new BadShape(`unexpected shape: ${what}`); return v; };
 const BOOKS = [
+  { id: 'stock-paper', name: 'Stock Paper (manual stock CALL/PUT)', engine: 'stock-paper-engine.js', files: ['stock-paper/state.json'],
+    get: (read) => { const j = read('stock-paper/state.json') ?? { positions: [], closed: [] }; need(j && typeof j === 'object', 'stock-paper/state.json is not an object');
+      return { closed: need(arr(j.closed), 'stock-paper closed is not an array').map(t => ({ pnl: num(t && t.pnl), day: istDay(num(t && t.closedAt)) || istDay(isoMs(t && t.closedAt)) })),
+        open: need(arr(j.positions), 'stock-paper positions is not an array'), unrealized: p => p.status === 'UNRESOLVED' ? null : num(p.unrealized) }; } },
   { id: 'strangle-engine', name: 'Short strangle / condor (index selling)', engine: 'strangle-engine.js', files: ['strangle-trades.json'],
     get: (read) => ({ closed: need(arr(read('strangle-trades.json') ?? []), 'strangle-trades.json is not an array').map((t) => ({ pnl: num(t && t.pnlAbs), day: t && t.date })), open: null, openNote: NOT_PERSISTED }) },
   { id: 'gamma-blast', name: 'Gamma blast (expiry-day buying)', engine: 'gamma-blast-engine.js', files: ['gamma-blast-trades.json', 'gamma-blast-open.json'],

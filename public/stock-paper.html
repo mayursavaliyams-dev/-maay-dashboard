@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stock Paper · સમાચાર અને OI · Antigravity</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/stock-paper.css">
+  <style>[hidden]{display:none!important}</style>
+  <script src="/js/contract-name.js" defer></script>
+</head>
+<body>
+<main class="sp-wrap">
+  <header class="sp-heading">
+    <div><div class="sp-eyebrow">STOCK OPTIONS / MANUAL DESK</div><h1>Stock Paper <span class="sp-chip">PAPER ONLY</span></h1><p>F&O શેર પસંદ કરો. ભાવ જુઓ, કાગળ પર સોદો કરો અને સમાચાર સાથે OI સમજો.</p></div>
+    <div class="sp-head-actions"><span id="spUpdated" class="sp-muted">માહિતી લોડ થાય છે…</span><a class="sp-button" href="#spLedgerTitle">નોંધપોથી ↓</a><button id="spRefresh" class="sp-button" type="button">↻ ફરી જુઓ</button></div>
+  </header>
+  <div id="spMessage" class="sp-message" role="status" aria-live="polite" hidden></div>
+  <section class="sp-overview" aria-label="Paper સત્રની સ્થિતિ">
+    <div><span>સત્ર</span><strong id="spSession">—</strong></div><div><span>ખુલ્લા Paper સોદા</span><strong id="spOpenCount">—</strong></div><div><span>રાહ જોતા આદેશ</span><strong id="spPendingCount">—</strong></div><div><span>AI રિપોર્ટ</span><strong id="spAiStatus">—</strong></div>
+  </section>
+  <div class="sp-workspace">
+    <section class="sp-panel sp-ticket" aria-labelledby="spTicketTitle">
+      <div class="sp-section-head"><h2 id="spTicketTitle">01 <span>Paper સોદો</span></h2><span class="sp-muted">NSE · Stock options</span></div>
+      <form id="spOrderForm">
+        <div class="sp-form-grid">
+          <label class="sp-full" for="spSymbol">F&O શેર<select id="spSymbol" required disabled><option value="">લોડ થાય છે…</option></select></label>
+          <label class="sp-full" for="spExpiry">Expiry · સમાપ્તિ તારીખ<select id="spExpiry" required disabled><option value="">—</option></select></label>
+          <label for="spType">બાજુ<select id="spType"><option value="CE">CALL · CE</option><option value="PE">PUT · PE</option></select></label>
+          <label for="spStrike">Strike<select id="spStrike" required disabled><option value="">—</option></select></label>
+          <label for="spLots">Lots<input id="spLots" type="number" min="1" step="1" value="1" inputmode="numeric" required></label>
+          <div class="sp-lot-detail"><span>1 lot / કુલ જથ્થો</span><strong id="spQuantity">—</strong></div>
+        </div>
+        <div id="spContract" class="sp-contract">ચોક્કસ contract પસંદ કરો.</div>
+        <div class="sp-chart-links"><a id="spStockChart" class="sp-link" aria-disabled="true">↗ શેર · 3 મિનિટ</a><a id="spOptionChart" class="sp-link" aria-disabled="true">↗ Option · 3 મિનિટ</a></div>
+        <div class="sp-quote">
+          <div class="sp-quote-head"><span id="spQuoteBadge" class="sp-chip sp-warn">ભાવ મળ્યો નથી</span><button id="spWatch" type="button" class="sp-link-button" disabled>ભાવ માટે Watch</button></div>
+          <div class="sp-prices"><div><span>Bid · વેચવાનો ભાવ</span><strong id="spBid">—</strong><small id="spBidQty">જથ્થો —</small></div><div><span>Ask · ખરીદવાનો ભાવ</span><strong id="spAsk">—</strong><small id="spAskQty">જથ્થો —</small></div></div>
+          <div class="sp-quote-foot"><span>LTP <b id="spLtp">—</b></span><span id="spQuoteAge">Depth સમય —</span></div>
+        </div>
+        <fieldset class="sp-mode"><legend>Paper ખરીદીનો પ્રકાર</legend><label><input type="radio" name="spMode" value="LIVE" checked> <span>Live ભાવ</span></label><label><input type="radio" name="spMode" value="LIMIT"> <span>Limit ભાવ</span></label></fieldset>
+        <label id="spLimitField" class="sp-field" for="spLimit" hidden>મહત્તમ ખરીદ ભાવ ₹<input id="spLimit" type="number" min="0.01" step="0.05" inputmode="decimal" placeholder="તમારો Limit ભાવ"></label>
+        <p id="spModeNote" class="sp-note">હાલના Ask પર Paper ખરીદી. ભાવ વધે તો આદેશ સ્વીકારાશે નહીં.</p>
+        <div class="sp-estimate"><span>Premium ખર્ચનો અંદાજ</span><strong id="spEstimate">—</strong></div>
+        <button id="spBuy" type="submit" class="sp-button sp-primary sp-buy" disabled>Paper Buy</button>
+        <div id="spBuyReason" class="sp-note" aria-live="polite">ચોક્કસ contract અને તાજા ભાવની રાહ છે.</div>
+      </form>
+      <details class="sp-details"><summary>Paper જોખમ અને સમયની મર્યાદા</summary><div id="spLimits" class="sp-note">મર્યાદા લોડ થાય છે…</div><div id="spChecks" class="sp-note"></div><p class="sp-note">Entry: 09:30–14:00 IST · SL 30% · Target 60% · 15:15થી બંધ કરવાની પ્રક્રિયા. આખરી ચકાસણી server કરે છે.</p></details>
+      <details class="sp-details"><summary>દૂરથી ઉપયોગ માટે પ્રવેશ</summary><label class="sp-field" for="spControlToken">Control token <span class="sp-muted">ફક્ત જરૂર હોય ત્યારે</span><input id="spControlToken" type="password" autocomplete="off" spellcheck="false" placeholder="આ પેજ પૂરતો જ રાખવામાં આવે છે"></label><p class="sp-note">સ્થાનિક કમ્પ્યુટર અથવા admin sessionમાં સામાન્ય રીતે જરૂરી નથી. Token URL કે storageમાં સાચવાતો નથી.</p></details>
+      <p class="sp-paper-note">આ પેજ ફક્ત Paper સોદા નોંધે છે. Brokerને ખરીદી કે વેચાણનો આદેશ મોકલાતો નથી.</p>
+    </section>
+    <section class="sp-panel sp-report" aria-labelledby="spReportTitle">
+      <div class="sp-section-head"><h2 id="spReportTitle">02 <span>સમાચાર + OI રિપોર્ટ</span></h2><span id="spReportStatus" class="sp-chip">હજુ બનાવ્યો નથી</span></div>
+      <div class="sp-report-toolbar"><div><strong id="spReportSelection">શેર પસંદ કરો</strong><p class="sp-note">છેલ્લા 7 દિવસના સમાચાર · છેલ્લા 2 પૂર્ણ સત્ર · આજની ઉપલબ્ધ માહિતી</p></div><div class="sp-actions"><button id="spGenerate" type="button" class="sp-button sp-accent" disabled>રિપોર્ટ બનાવો</button><button id="spReportRefresh" type="button" class="sp-button sp-accent" hidden>↻ રિપોર્ટ Refresh</button><a id="spDownload" class="sp-button" hidden download>↓ Markdown</a><button id="spPrint" type="button" class="sp-button" hidden>Print</button></div></div>
+      <div id="spReportBody"><div class="sp-empty sp-report-empty"><span class="sp-empty-icon" aria-hidden="true">▤</span><h3>પહેલાં માહિતી, પછી નિર્ણય</h3><p>પસંદ કરેલા શેરના સમાચાર, Futures અને CE / PEનું Open Interest (ખુલ્લા contracts) સ્રોત સાથે એક જગ્યાએ.</p><p class="sp-note">રિપોર્ટ બનાવો દબાવ્યા પછી જ નવી તપાસ અને AI સારાંશ શરૂ થાય છે.</p></div></div>
+    </section>
+  </div>
+  <section class="sp-panel sp-ledger" aria-labelledby="spLedgerTitle">
+    <div class="sp-section-head"><h2 id="spLedgerTitle" style="scroll-margin-top:100px">03 <span>Paper આદેશ અને નોંધપોથી</span></h2><span class="sp-muted">સ્થિતિ serverમાંથી</span></div>
+    <div class="sp-tabs" role="tablist" aria-label="Paper નોંધપોથી"><button id="spTabOpen" role="tab" aria-selected="true" aria-controls="spBookOpen" data-book="Open">ખુલ્લા સોદા <span id="spTabOpenCount">—</span></button><button id="spTabOrders" role="tab" aria-selected="false" aria-controls="spBookOrders" data-book="Orders">રાહ જોતા <span id="spTabOrdersCount">—</span></button><button id="spTabHistory" role="tab" aria-selected="false" aria-controls="spBookHistory" data-book="History">ઇતિહાસ <span id="spTabHistoryCount">—</span></button></div>
+    <p id="spPnlBasis" class="sp-note">P&Lમાં broker fees સામેલ નથી. તાજો Bid ન હોય તો ખુલ્લા સોદાનો P&L અજ્ઞાત રહે છે.</p>
+    <div id="spBookOpen" role="tabpanel" aria-labelledby="spTabOpen"></div><div id="spBookOrders" role="tabpanel" aria-labelledby="spTabOrders" hidden></div><div id="spBookHistory" role="tabpanel" aria-labelledby="spTabHistory" hidden></div>
+  </section>
+  <footer class="sp-footer">Paper પરિણામ વાસ્તવિક executionનો પુરાવો નથી. OI વધવું એટલે ખરીદી કે writingનો પુરાવો નથી. માહિતી છે, સલાહ નથી.</footer>
+</main>
+<script src="/js/rail.js"></script><script src="/js/ui-kit.js?v=20261013f"></script><script src="/js/stock-paper.js"></script>
+</body>
+</html>

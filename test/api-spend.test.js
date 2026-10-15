@@ -178,7 +178,7 @@ const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
     fs.appendFileSync(path.join(ld, '2026-10.jsonl'), '{"inr":\n');
     ok(/ledger વંચાતું નથી/.test(spL.dailyReportLine(at)) && !/₹0/.test(spL.dailyReportLine(at)), 'corrupt ledger → the line says so (fail-closed), never a fake ₹0');
     const ks = S.keyStatus(() => {});
-    ok(typeof ks.claude === 'boolean' && ks.openai === false, 'keyStatus() reports booleans from claude-ai.aiAvailable(); OpenAI false (no module reports one)');
+    ok(typeof ks.claude === 'boolean' && ks.openai === require('../openai-stock-report').available(), 'keyStatus() reports boolean availability from both server AI adapters');
   }
 
   // ── wiring: every paid-call site asks the guard first and records usage

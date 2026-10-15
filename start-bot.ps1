@@ -70,20 +70,34 @@ function Start-IfMissing {
     # lived. Win32_Process.Create makes WmiPrvSE the parent, so the bot belongs to no
     # terminal, editor or task: it stops only when someone stops it. Same user, same
     # interactive session, same working directory, PATH and node verified the same way.
-    # ShowWindow 7 = minimized without focus, as before.
+    # ShowWindow 0 = hidden. Pass the existing OpenAI key in memory only to the
+    # server child: WMI does not inherit this shell's process environment.
     $line = 'cmd.exe /c {0} >> "{1}" 2>&1' -f $Command, $logPath
     $how = 'detached'
     try {
-        $si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]7 }
+        $startupProperties = @{ ShowWindow = [uint16]0 }
+        if ($Match -eq 'server.js') {
+            $reportKey = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY', 'Process')
+            if ([string]::IsNullOrWhiteSpace($reportKey)) { $reportKey = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY', 'User') }
+            if (-not [string]::IsNullOrWhiteSpace($reportKey)) {
+                $childEnvironment = @([Environment]::GetEnvironmentVariables('Process').GetEnumerator() | Where-Object { $_.Key -ne 'OPENAI_API_KEY' } | ForEach-Object { '{0}={1}' -f $_.Key, $_.Value })
+                $startupProperties.EnvironmentVariables = [string[]]($childEnvironment + ('OPENAI_API_KEY=' + $reportKey))
+            }
+        }
+        $si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property $startupProperties
         $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
             CommandLine = $line; CurrentDirectory = $Root; ProcessStartupInformation = $si }
         if ($r.ReturnValue -ne 0) { throw ("Win32_Process.Create returned {0}" -f $r.ReturnValue) }
     } catch {
         # Never refuse to start the bot over HOW it is started: fall back to the old
         # attached start, and say so, because an attached bot dies with its terminal.
-        $how = 'ATTACHED - dies if this terminal closes (' + $_.Exception.Message + ')'
-        Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', ('{0} >> "{1}" 2>&1' -f $Command, $logPath) `
-            -WorkingDirectory $Root -WindowStyle Minimized | Out-Null
+        $how = 'ATTACHED - dies if this terminal closes (' + $_.Exception.GetType().Name + ')'
+        $previousReportKey = [Environment]::GetEnvironmentVariable('OPENAI_API_KEY', 'Process')
+        try {
+            if ($Match -eq 'server.js' -and -not [string]::IsNullOrWhiteSpace($reportKey)) { [Environment]::SetEnvironmentVariable('OPENAI_API_KEY', $reportKey, 'Process') }
+            Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', ('{0} >> "{1}" 2>&1' -f $Command, $logPath) `
+                -WorkingDirectory $Root -WindowStyle Hidden | Out-Null
+        } finally { [Environment]::SetEnvironmentVariable('OPENAI_API_KEY', $previousReportKey, 'Process') }
     }
     Add-Content -Path $decisions -Value ("[start] {0}  ({1})" -f $Command, $how)
     Write-Host ("start  {0}  ({1})" -f $Command, $how)

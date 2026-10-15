@@ -1,0 +1,10 @@
+# Project continuity
+
+- For work on this project, read `MEMORY.md` to recover the saved S1 / S2 / S3 context, then consult only the source documents relevant to the task.
+- The owner confirmed on 2026-10-15 that "all three chats" means S1 (backend), S2 (UI), and S3 (backtests). Their saved Markdown records are indexed in `MEMORY.md`.
+- For stock / stock-option learning or analysis, also read the owner-supplied learning reference linked in `MEMORY.md`. The owner explicitly restricted trading study to **NSE F&O stocks and their stock CALL/PUT options only** on 2026-10-15. They subsequently explicitly included **NIFTY constituent contribution as market context** in bot learning; this does not include index-option trading. See `docs/learning/STOCK-LEARNING.md` for the implementation and activation boundary. Use Gujarati reporting preferences. Recheck dated market facts and research claims before relying on them for a current answer.
+- Treat the dated memory as history. Verify current task status and authorization against the latest user instructions, `TASKS.md`, `APPROVALS.md`, `TEAM-PROTOCOL.md`, `WORKLOCK.md`, and the relevant session log before acting. Saving a pending task does not authorize executing it.
+- Reply to the owner in Gujarati script; preserve code, paths, and identifiers in English.
+
+## 2026-10-15 — Codex independent owner-approved feature
+The owner explicitly instructed Codex to implement Stock Paper + Gujarati OpenAI News/OI reports independently in this same bot, including backend, UI, tests and after-close activation. For this feature Codex owns stock-paper*, stock-report*, openai-stock-report*, their tests, public/stock-paper.html and associated JS/CSS, plus scoped integration edits to server.js, rail.js, feed/subscription manager, paper-books, api-spend, pricing and launcher. This direct owner instruction supersedes S1/S2 handoff requirements for this feature only. Work occurs on codex/stock-paper-news in a separate worktree; existing work is preserved. No broker orders; shared risk limits and after-close <=1/hour restart checks remain. See PROGRESS-CODEX.md.

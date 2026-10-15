@@ -35,6 +35,10 @@ if (!files.length) { console.log('no test files found'); process.exit(0); }
  * `test/data-path-overrides.test.js` counts what is still unprotected. */
 const LEDGER_TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-test-ledgers-'));
 const LEDGER_ENV = {
+  STOCK_PAPER_DIR:        path.join(LEDGER_TMP, 'stock-paper'),
+  STOCK_REPORTS_DIR:      path.join(LEDGER_TMP, 'stock-reports'),
+  STOCK_REPORT_DATA_DIR:  path.join(LEDGER_TMP, 'stock-report-data'),
+  STOCK_REPORT_MASTER_FILE: path.join(LEDGER_TMP, 'dhan-master.csv'),
   POP_BOOK_FILE:          path.join(LEDGER_TMP, 'pop-book.json'),
   CONFIRMED_SIGNALS_FILE: path.join(LEDGER_TMP, 'confirmed-signals.json'),
   /* Belt and braces for the per-session books added 2026-09-08. Those engines

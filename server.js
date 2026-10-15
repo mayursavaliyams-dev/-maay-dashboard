@@ -15461,6 +15461,10 @@ catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:'
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
 /* <<< option-system mount <<< */
+// Owner-approved independent Codex Stock Paper + Gujarati news/OI reports.
+let _stockPaper = null;
+try { _stockPaper = require('./stock-paper.mount.js').mount(app, { control, gate: _paperGate }); console.log('[stock-paper] mounted — PAPER ONLY, route prefix /api/stock-paper'); }
+catch (e) { console.error('[stock-paper] mount failed:', e.message); }
 const _ndHttpServer = app.listen(PORT, '0.0.0.0', async () => {
   // Connect Redis + restore today's high/low data
   await redisStore.connect();
@@ -15521,6 +15525,7 @@ let _shuttingDown = false;
 function _gracefulShutdown(sig) {
   if (_shuttingDown) return;
   _shuttingDown = true;
+  try { if (_stockPaper) _stockPaper.stop(); } catch (e) { console.warn('[stock-paper] stop failed:', e.message); }
   try {
     console.log(`\n[shutdown] ${sig} received — flushing state before exit…`);
     // 1. Cancel any pending debounced write and flush market state immediately.

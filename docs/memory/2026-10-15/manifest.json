@@ -1,0 +1,29 @@
+{
+  "snapshotDateIST": "2026-10-15",
+  "timeZone": "Asia/Calcutta",
+  "capturedAtUtc": "2026-10-15T07:08:28.4526394Z",
+  "kind": "Existing S1/S2/S3 progress Markdown files, not full conversation exports",
+  "files": [
+    {
+      "source": "PROGRESS-S1.md",
+      "snapshot": "PROGRESS-S1.md",
+      "bytes": 163219,
+      "sourceLastWriteUtc": "2026-10-15T02:45:17.8014969Z",
+      "sha256": "498A5C1964A75578B8F8FD11F5E7F38731960FE2263F5E2D9186FBCE1936C4C2"
+    },
+    {
+      "source": "PROGRESS-S2.md",
+      "snapshot": "PROGRESS-S2.md",
+      "bytes": 86809,
+      "sourceLastWriteUtc": "2026-10-15T02:42:25.7828047Z",
+      "sha256": "FC586C474A2D53E888EC98E72B3863A6D08A9990CB61AD6380095793D72C2A99"
+    },
+    {
+      "source": "PROGRESS-S3.md",
+      "snapshot": "PROGRESS-S3.md",
+      "bytes": 24678,
+      "sourceLastWriteUtc": "2026-10-15T03:48:53.1346230Z",
+      "sha256": "4187103905D7FE99E7711D7AF1BD715F7A36BCAFD679FC0C9E062D49FCA7800B"
+    }
+  ]
+}

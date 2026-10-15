@@ -28,6 +28,7 @@
       "claude-opus-5-5": { "inputPerM": 4.0, "outputPerM": 20.0, "cacheWritePerM": 5.0, "cacheReadPerM": 0.2, "status": "verified", "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing", "checkedAt": "2026-10-12T10:09:54Z" }
     },
     "openai": {
+      "gpt-6.1-sol": { "inputPerM": 2, "outputPerM": 10, "cacheWritePerM": 2.5, "cacheReadPerM": 0.1, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/models/gpt-6.1-sol", "checkedAt": "2026-10-15T12:40:00Z" },
       "gpt-4o-mini": { "inputPerM": 0.15, "outputPerM": 0.6, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
       "gpt-4o": { "inputPerM": 2.5, "outputPerM": 10.0, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },
       "gpt-4.1-nano": { "inputPerM": 0.1, "outputPerM": 0.4, "status": "verified", "sourceUrl": "https://developers.openai.com/api/docs/pricing", "checkedAt": "2026-10-12T10:09:54Z" },

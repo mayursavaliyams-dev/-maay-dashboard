@@ -62,9 +62,27 @@ class SubscriptionManager {
     this.resync = { lastOpenAt: null, lastCheckAt: null, missing: null };
     this.stats = { plans: 0, planMs: null, triggerMoves: 0, errors: 0, lastError: null, alerts: 0, sentBatches: 0 };
     this._timers = [];
+    this.interests = new Map();    // exact contracts from manual paper/watch consumers; no direct feed.want
   }
   _err(where, e) { this.stats.errors++; this.stats.lastError = `${where}: ${String((e && e.message) || e).slice(0, 200)}`; if (this.stats.errors <= 5) this.log.warn(`[subscriptions] ${where}: ${e && e.message}`); }
   cfg() { const c = this.cfgFn(); if (!c) throw new Error('config/subscriptions.json missing'); return c; }
+
+  /** Register a consumer's complete set. Configuration and the existing paced
+   * queue still decide whether anything is sent; dry-run never subscribes. */
+  setInterests(owner, rows) {
+    if (!owner || !Array.isArray(rows) || rows.length > 100) return { ok: false, code: 'BAD_INTERESTS', reason: 'At most 100 exact contracts per consumer' };
+    const set = new Map();
+    for (const r of rows) {
+      if (!r || r.seg !== 'NSE_FNO' || r.kind !== 'STOCK' || !Number.isSafeInteger(r.id) || r.id <= 0 || !r.sym || !['CE','PE'].includes(r.type) || !(r.strike > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(r.expiry)) return { ok: false, code: 'BAD_INTERESTS', reason: 'Invalid stock option identity' };
+      set.set(`${r.seg}:${r.id}`, { ...r });
+    }
+    this.interests.set(owner, set);
+    const c = this.cfg(), f = this.feedFn();
+    const missing = [...set.keys()].filter((k) => !(f && f.sent && f.sent.has(k)));
+    if (!missing.length) return { ok: true, status: 'STREAMING', reason: 'Existing subscriptions reused', missing: [] };
+    const code = c.killSwitch ? 'SUBSCRIPTIONS_KILLED' : !c.enabled ? 'SUBSCRIPTIONS_OFF' : c.dryRun !== false ? 'SUBSCRIPTIONS_DRY_RUN' : 'WAIT_SUBSCRIPTION';
+    return { ok: false, code, status: 'WAIT', reason: `${code}: ${missing.length} contract(s) await the existing subscription manager; no budget/config change`, missing };
+  }
 
   /* ── inputs ── */
   underlyings() {
@@ -151,6 +169,18 @@ class SubscriptionManager {
         if (before - req.size > 0) trims.push({ tier: Object.keys(TIER).find((k) => TIER[k] === tier), to: n, removed: before - req.size });
       }
     }
+    // Manual paper interests never expand the budget or create a connection.
+    // Existing streams are always protected, even when new interests cannot fit.
+    const interestKeys = new Set(), interestDenied = [];
+    const actualCap = Math.min(perConn, c.perConnection); // this implementation still owns ONE connection
+    let extra = 0;
+    for (const set of this.interests.values()) for (const [k, v] of set) {
+      interestKeys.add(k);
+      if (req.has(k)) continue;
+      if (wanted.has(k)) { req.set(k, { ...v, tier: TIER.STOCK }); continue; }
+      if (req.size >= budget || wanted.size + extra >= actualCap) { interestDenied.push(k); continue; }
+      req.set(k, { ...v, tier: TIER.STOCK }); extra++;
+    }
     const over = req.size > budget;
     const needConnections = Math.ceil((other + req.size) / perConn);
     /* adds: required, nobody streams it */
@@ -170,7 +200,7 @@ class SubscriptionManager {
         if (!beyondSince.has(o.key)) beyondSince.set(o.key, t);
         const age = (t - beyondSince.get(o.key)) / 60e3;
         const pk = `${sym}|${o.meta.type}|${o.meta.strike}`;
-        const why = prot.unknown ? `protection unknown (${prot.unknown}) — no drop this tick` : prot.symbols.has(sym) ? 'results-day stock' : prot.positions.has(pk) ? 'open paper position' : prot.alerts.has(pk) ? 'active alert' : prot.running.has(pk) ? 'running strike' : null;
+        const why = interestKeys.has(fk) ? 'manual paper/watch interest' : prot.unknown ? `protection unknown (${prot.unknown}) — no drop this tick` : prot.symbols.has(sym) ? 'results-day stock' : prot.positions.has(pk) ? 'open paper position' : prot.alerts.has(pk) ? 'active alert' : prot.running.has(pk) ? 'running strike' : null;
         const row = { key: o.key, feedKey: fk, seg: o.seg, id: o.id, sym, type: o.meta.type, strike: o.meta.strike, expiry: o.meta.expiry || null, beyondStrikes: dist === Infinity ? 'expiry not required' : dist, ageMin: Math.round(age * 10) / 10, protectedBy: why };
         dropCandidates.push(row);
         if (age >= c.dropAfterMin && !why) drops.push(row);
@@ -189,6 +219,7 @@ class SubscriptionManager {
       budget: { perConnection: c.perConnection, budgetPct: c.budgetPct, perConnBudget: perConn, connectionsAllowed: conns, otherIds: other, available: budget, required: req.size, over, needConnections,
         report: over ? `required ${req.size} + other ${other} need ${needConnections} connection(s) of ${perConn}; ${c.allowExtraConnections ? `allowed up to ${c.maxConnections}` : 'extra connections are OFF (allowExtraConnections false) — owner decision after this report'}` : null },
       trims, missingRequired: missingSince.size, oldestMissingMin,
+      manualInterests: interestKeys.size, manualInterestDenied: interestDenied,
       protection: { positions: prot.positions.size, alerts: prot.alerts.size, running: prot.running.size, resultsDay: prot.symbols.size, unknown: prot.unknown },
       ...(preview ? { preview: true } : {}),
     };
@@ -234,8 +265,16 @@ class SubscriptionManager {
   }
   /** one paced batch (timer every 1000 / maxMsgPerSec ms) → ws-bars → the feed subscribes it */
   flush() {
+    const c = this.cfg();
+    if (!c.enabled || c.killSwitch || c.dryRun !== false) return 0;
     const W = this.wsBarsFn(); if (!W || !this.queue.length) return 0;
-    const batch = this.queue.shift();
+    const batch0 = this.queue.shift();
+    const F = this.feedFn();
+    // A queued add must still fit when sent; subscriptions may have changed
+    // since the plan. This never raises the connection/budget configuration.
+    const cap = Math.min(c.perConnection, Math.floor(c.perConnection * c.budgetPct / 100));
+    let slots = Math.max(0, cap - (F && F.wanted ? F.wanted.size : cap));
+    const batch = batch0.filter((a) => F && F.wanted && F.wanted.has(a.key) || slots-- > 0);
     const list = batch.map((a) => ({ key: a.kind === 'INDEX' && a.expiry === this._idxExpiry(a.sym) ? `${a.sym}|${a.type}|${a.strike}` : `${a.sym}|${a.type}|${a.strike}|${a.expiry}`, seg: a.seg, id: a.id, sym: a.sym, type: a.type, strike: a.strike, expiry: a.expiry, src: a.kind === 'INDEX' ? 'INDEX' : 'STOCK' }));
     let n = 0; try { n = W.registerOptions(list); } catch (e) { this._err('registerOptions', e); }
     this.stats.sentBatches++;
