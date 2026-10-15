@@ -6,7 +6,7 @@ You are **S1** (backend). This is an unattended scheduled run (no human is watch
    answers), IDEAS.md (new lines), TASKS.md.
 2. Do ONE run loop (TEAM-PROTOCOL §3), **max 45 minutes**, for S1 only:
    owner answers first → MAILBOX requests to S1 → highest-priority S1 TODO whose dependencies are DONE →
-   DOING → small steps → tests → local commit of S1's own files (selective `git add <file>`) → DONE/REVIEW.
+   DOING → small steps → tests → local commit (never the six shared files — TEAM-PROTOCOL §2) of S1's own files (selective `git add <file>`) → DONE/REVIEW.
    Needs S2/S3 → MAILBOX + BLOCKED. Needs owner → APPROVALS row (Gujarati, safe default) + WAITING-OWNER.
    Triage every new IDEAS line (task / approval / not possible + reason).
 3. End: update PROGRESS-S1.md and your own TASKS rows; leave tests passing; finish with a

@@ -15,6 +15,10 @@ Ownership details in WORKLOCK.md. Never edit a file you do not own — request i
 TASKS.md (task board) · MAILBOX.md (S1↔S2, append-only) · APPROVALS.md (owner yes/no) ·
 IDEAS.md (owner ideas) · PROGRESS-S1.md / PROGRESS-S2.md (own logs) ·
 DAILY-REPORT.md (S1 writes 16:30 + 21:00; S2 sends its part via MAILBOX)
+**Shared-files commit rule (owner 2026-10-15):** TASKS.md, MAILBOX.md, APPROVALS.md, IDEAS.md, WORKLOCK.md and
+DAILY-REPORT.md are committed ONLY by S1, once a day at the 21:00 push-gate job, only when no session lock is held
+(`node scripts/shared-snapshot.js` → message "[S1] shared files daily snapshot"; a held lock → skip to the next day).
+Sessions (S1 loops included) never `git add` / commit these six files themselves; they edit them and leave them uncommitted.
 TASKS row: | ID | Owner | Title | Depends on | Status | Priority | Est | Started | Done | Notes |
 Status: TODO → DOING → REVIEW → DONE, or BLOCKED / WAITING-OWNER / WAITING-MARKET.
 Priority: P0 safety/data loss > P1 phase gates > P2 features > P3 polish.

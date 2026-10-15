@@ -10,7 +10,7 @@ You are **S3** (backtest-only session). This is an unattended scheduled run (no 
    Dhan calls only 16:00–08:00 — a run outside that window does non-Dhan work).
    Never start background workers, timers or session crons; never ask a question (nobody answers):
    owner answers first → MAILBOX requests to S3 → highest-priority S3 TODO (T160+) whose dependencies are
-   DONE → DOING → small steps → test/s3 tests → local commit of S3's own files (selective
+   DONE → DOING → small steps → test/s3 tests → local commit (never the six shared files — TEAM-PROTOCOL §2) of S3's own files (selective
    `git add <file>`) → DONE/REVIEW. Needs S1/S2 → MAILBOX + BLOCKED. Needs owner → APPROVALS + WAITING-OWNER.
 3. End: update PROGRESS-S3.md and your own TASKS rows; leave tests passing; finish with a
    **3-line Gujarati summary** (Gujarati script, simple words).

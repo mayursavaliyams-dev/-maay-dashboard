@@ -6,7 +6,7 @@ You are **S2** (UI). This is an unattended scheduled run (no human is watching; 
    answers), IDEAS.md (new lines), TASKS.md.
 2. Do ONE run loop (TEAM-PROTOCOL §3), **max 45 minutes**, for S2 only:
    owner answers first → MAILBOX requests to S2 → highest-priority S2 TODO whose dependencies are DONE →
-   DOING → small steps → ui-* tests + perf-budget → local commit of S2's own files (selective
+   DOING → small steps → ui-* tests + perf-budget → local commit (never the six shared files — TEAM-PROTOCOL §2) of S2's own files (selective
    `git add <file>`) → DONE/REVIEW. Needs a backend change → MAILBOX "S2 → S1" + BLOCKED.
    Needs owner → APPROVALS row (Gujarati, safe default) + WAITING-OWNER.
 3. Latency watch (market hours 09:15–15:30 IST Mon–Fri only): read

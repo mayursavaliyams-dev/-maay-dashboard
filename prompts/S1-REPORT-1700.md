@@ -30,6 +30,6 @@ You are **S1**. Unattended scheduled run, max 30 minutes.
    8 sections: (1) આજે શું થયું (2) S1 કામ (3) S2 ભાગ (4) S3 ભાગ (5) પેપર ટ્રેડ / બજાર (numbers with
    n and window) (6) API ખર્ચ અને Dhan calls (today / month / % / forecast; S1 and S3 shares)
    (7) ઓટો-રન: runs/day per session, timeouts, usage limit (8) માલિક માટે પ્રશ્નો (APPROVALS waiting) + કાલનું પ્લાન.
-5. Local commit of DAILY-REPORT.md + PROGRESS-S1.md only. Finish with a 3-line Gujarati summary.
+5. Local commit of PROGRESS-S1.md only (DAILY-REPORT.md is a shared file: the 21:00 snapshot commits it, TEAM-PROTOCOL §2). Finish with a 3-line Gujarati summary.
 
 Rules: never read/print secrets; never live orders; never push; S1 files only; Telegram removed.

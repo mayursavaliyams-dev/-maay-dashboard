@@ -325,6 +325,8 @@ try {
   $ms = [int][Math]::Max(1000 * $WaitScale, [Math]::Ceiling($capMin * 60 * 1000 * $WaitScale))
   if (-not $p.WaitForExit($ms)) {
     $timedOut = $true
+  # the run's own lock name: scripts/shared-snapshot.js (21:00) counts every OTHER held lock (owner rule 2026-10-15)
+  $env:EF5X_OWN_LOCK = $(if ($myLock) { Split-Path -Leaf $myLock } else { '' })
     & taskkill.exe /PID $p.Id /T /F 2>&1 | Out-Null
     $p.WaitForExit(15000) | Out-Null
     $exitCode = 124
