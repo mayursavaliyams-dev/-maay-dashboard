@@ -5,6 +5,8 @@ The owner explicitly approved the complete Stock Paper + Gujarati OpenAI news/OI
 
 Older learning activation notes below are historical: S1's verified restart at 17:12 IST on 15 October loaded the earlier stock/NIFTY learning modules (PID 28980, bootId 1792064513716). Read PROGRESS-CODEX for the later Stock Paper activation; do not infer deployment from source files alone.
 
+Stock Paper activation verified by Codex at **19:10 IST on 15 October 2026**, feature commit `40d97eb8`, server PID 46092 / bootId 1792071621675. Paper UI, news/OI tables and exports are active; ops health and previous learning routes passed. The bounded HDFCBANK live report saved factual data but **Gujarati AI is blocked by the existing key's HTTP 401 / invalid_api_key**; no paid generation or report charge occurred. Key presence is not authentication. Secure credential setup and one successful live AI verification remain; see PROGRESS-CODEX for cache recovery and the restart limit (next restart no earlier than 20:10 IST). No broker orders were made.
+
 
 Saved: **2026-10-15, Asia/Calcutta**. The owner explicitly requested preserving the Markdown files for all three chats and confirmed **S1 / S2 / S3**.
 

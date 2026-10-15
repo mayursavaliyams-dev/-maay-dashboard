@@ -26,6 +26,8 @@ Before any paid request, the shared spend ledger locks and reserves its verified
 
 One durable report job runs at a time. Identical evidence/model/prompt version/key-availability reuses the saved result, including an unavailable result, without another paid call. Correcting key availability changes the cache context. A process interruption marks the report PARTIAL; no job is replayed automatically. Partial factual coverage remains PARTIAL even when Gujarati AI text is ready.
 
+Key availability means a nonempty server environment value, not successful authentication. Replacing one nonempty key with another requires an operator to invalidate only the matching failed-auth evidence-cache entry after configuration, under the index lock and with no active generation. Keep the saved report, request mapping and spend ledger; use a new manual request ID. This preserves the no-automatic-retry rule. Unknown-cost failures must retain their reservations.
+
 ## Files and verification
 
 - `data/stock-paper/state.json`: durable paper book (`STOCK_PAPER_DIR`).
