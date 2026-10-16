@@ -39,6 +39,19 @@ const poisonedMovement = { ...up, symbol: '<img src=x>', source: '<script>x</scr
 const movementHtml = UI.movementHtml(poisonedMovement, movementNow, movementNow);
 check(!movementHtml.includes('<script>') && !movementHtml.includes('<img ') && movementHtml.includes('&lt;svg'), 'movement identifiers, source, reasons and missing text are escaped');
 check(UI.movementHtml({ status: 'UNAVAILABLE', reasons: ['Detection માટે server update બાકી છે'] }, movementNow, null).includes('server update બાકી છે'), 'missing backend route remains an explicit update requirement');
+const nifty = FIX.indexMovement('NIFTY', 'UP', movementNow), bankNifty = FIX.indexMovement('BANKNIFTY', 'DOWN', movementNow);
+check(UI.movementView(nifty, movementNow, movementNow).studySide === 'CALL' && UI.movementView(bankNifty, movementNow, movementNow).studySide === 'PUT', 'fresh index price-only metadata retains the matching study side');
+const niftyHtml = UI.movementHtml(nifty, movementNow, movementNow);
+check(niftyHtml.includes('ભાવ આધારિત તપાસ') && niftyHtml.includes('VWAP / volume લાગુ પડતું નથી'), 'index observation explicitly states its price-only basis');
+check(niftyHtml.includes('VWAP · volume આધારિત ભાવ</span><b>લાગુ પડતું નથી') && niftyHtml.includes('સાપેક્ષ volume</span><b>લાગુ પડતું નથી'), 'non-applicable index VWAP and volume are distinct from missing stock data');
+check(!UI.movementHtml(up, movementNow, movementNow).includes('લાગુ પડતું નથી'), 'stock missing volume is not reclassified as inapplicable');
+for (const [field, value] of [['volumeApplicable', true], ['basis', 'STOCK_PRICE_VOLUME'], ['version', 'one-side-v1'], ['instrumentKind', 'OPTION']]) {
+  const view = UI.movementView({ ...nifty, [field]: value }, movementNow, movementNow);
+  check(view.status === 'UNAVAILABLE' && view.direction === null, 'inconsistent index ' + field + ' cannot become an active observation');
+}
+check(UI.movementView(nifty, movementNow + 76000, movementNow).status === 'WAIT', 'index observations inherit the client freshness expiry');
+const legacyStock = { ...up }; delete legacyStock.instrumentKind; delete legacyStock.volumeApplicable; delete legacyStock.basis;
+check(UI.movementView(legacyStock, movementNow, movementNow).status === 'DETECTED', 'older stock-only detector remains readable when index universe is not deployed');
 check(UI.safeUrl('javascript:alert(1)') === null && UI.safeUrl('https://user:pass@example.com') === null && UI.safeUrl('data:text/html,x') === null, 'unsafe or credential-bearing source links are refused');
 let html = UI.reportHtml(FIX.report());
 check(html.includes('સમાચાર અને OIને અલગ પુરાવા') && html.includes('https://www.nseindia.com/example') && html.includes('rel="noopener noreferrer"'), 'Gujarati narrative uses linked evidence with isolated external tabs');
@@ -66,4 +79,6 @@ check(/lang="gu" data-ui="v2"/.test(page) && page.includes('/js/contract-name.js
 check(rail.includes("h: '/stock-paper.html'") && rail.includes("t: 'Stock Paper'"), 'Stock Paper is reachable from the shared sidebar');
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]); check(new Set(ids).size === ids.length, 'page ids are unique');
 check(/id="spControlToken" type="password" autocomplete="off"/.test(page), 'optional control credential input is masked and not auto-saved');
+check(page.includes('id="spMovementSymbol"') && page.includes('value="__STOCK__"') && page.indexOf('id="spMovementSymbol"') < page.indexOf('id="spOrderForm"'), 'movement selector is separate from the paper-order form and defaults to following the stock');
+check(page.includes('/js/stock-paper.js?v=20261016b') && page.includes('/css/stock-paper.css?v=20261016b'), 'index UI has a fresh script and stylesheet cache version');
 console.log(`ui-stock-paper: ${n} passed`);

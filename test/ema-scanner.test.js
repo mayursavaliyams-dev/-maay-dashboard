@@ -445,7 +445,10 @@ console.log('\nrollback');
     /* T247 (owner 2026-10-15, docs/learning/STOCK-LEARNING.md): the NIFTY-context test builds real CandleBuilder / WsBars inputs offline — read only, never registers */
     [path.join('test', 'stock-learning-context.test.js')]: 2,
     /* Stock Paper one-direction observation reads held FINAL candles and shared indicators only; never registers a scanner. */
-    'stock-paper-movement.js': 3, [path.join('test', 'stock-paper-movement.test.js')]: 3 };
+    'stock-paper-movement.js': 3, [path.join('test', 'stock-paper-movement.test.js')]: 3,
+    // Existing optional exporter: held routes/metadata + candle utilities/cache paths only.
+    // These entries register dependencies, not exporter activation or subscriptions.
+    'ami-export.js': 8, [path.join('tools', 'ami-backfill.js')]: 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

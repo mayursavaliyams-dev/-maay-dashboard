@@ -11,6 +11,7 @@ function mount(app,o={}) {
   const reply=(res,result)=>res.status(result?.ok===false?(result.code==='GENERATION_BUSY'||result.code==='REQUEST_ID_CONFLICT'?409:400):200).json(result);
   const wrap=fn=>(req,res)=>{try{const r=fn(req,res);if(r&&typeof r.then==='function')r.catch(()=>res.status(500).json({ok:false,code:'STOCK_PAPER_UNAVAILABLE',reason:'Data or persistence unavailable'}));}catch(_){res.status(500).json({ok:false,code:'STOCK_PAPER_UNAVAILABLE',reason:'Data or persistence unavailable'});}};
   app.get(base+'/universe',wrap((req,res)=>reply(res,market.universe())));
+  app.get(base+'/movement/universe',wrap((req,res)=>{res.setHeader('Cache-Control','no-store');return reply(res,{ok:true,indices:movement.indices()});}));
   app.get(base+'/movement',wrap((req,res)=>{res.setHeader('Cache-Control','no-store');return reply(res,movement.read(req.query.symbol));}));
   app.get(base+'/contracts',wrap((req,res)=>reply(res,market.contracts(req.query.symbol,req.query.expiry))));
   app.get(base+'/quote',wrap((req,res)=>{

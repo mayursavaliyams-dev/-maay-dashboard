@@ -2,7 +2,7 @@
 /** @test:unit @test:integration @test:regression @test:failure
  * Synthetic finalized bars only; no broker, live bot, API, ledger or file writes. */
 const assert = require('assert');
-const { create, THRESHOLDS } = require('../stock-paper-movement');
+const { create, THRESHOLDS, SUPPORTED_INDICES } = require('../stock-paper-movement');
 const IND = require('../ema-scanner/indicators');
 let count = 0;
 function check(value, label) { assert.ok(value, label); count++; }
@@ -32,7 +32,7 @@ function fixture(options = {}) {
     return { state: 'FINAL', bar: upto.at(-1), bars: upto, gap: false, src: 'ws', decidedAt: t };
   });
   const api = create({ market, calendar, config, now: () => clock, finalAt: (...args) => { calls.push(args); return provider(...args); } });
-  return { read: s => api.read(s === undefined ? 'AAA' : s), calls, setTime: t => { clock = t; }, bars };
+  return { indices: api.indices, read: s => api.read(s === undefined ? 'AAA' : s), calls, setTime: t => { clock = t; }, bars };
 }
 const up = fixture(), a = up.read();
 check(a.ok && a.status === 'DETECTED' && a.direction === 'UP' && a.studySide === 'CALL', 'smooth bullish movement detected without a fresh cross');
@@ -48,6 +48,35 @@ a.thresholds.steps = 99; check(up.read().thresholds.steps === 6 && THRESHOLDS.st
 const down = fixture({ direction: -1 }).read();
 check(down.status === 'DETECTED' && down.direction === 'DOWN' && down.studySide === 'PUT', 'exact bearish mirror detected');
 check(Math.abs(down.metrics.efficiency - 1) < 1e-12 && down.metrics.structureFraction === 1, 'bearish efficiency and structure mirror');
+const indexConfig = { live: { enabled: true, indices: [...SUPPORTED_INDICES, 'UNKNOWN', 'BANKEX'] }, warmup: { minBars: 200 }, indicators: { emaSeed: 'sma' } };
+const noStockMarket = { universe: () => { throw Error('index must not read stock universe'); }, eligibility: () => { throw Error('index must not read stock eligibility'); } };
+function indexFixture(options = {}) { return fixture({ config: indexConfig, market: noStockMarket, ...options }); }
+check(indexFixture().indices().join(',') === SUPPORTED_INDICES.join(','), 'index list only supported and enabled symbols');
+check(indexFixture({ config: { ...indexConfig, live: { enabled: true, indices: ['nifty', 'nifty'] } } }).indices().join(',') === 'NIFTY', 'configured names normalize exactly like scanner and deduplicate');
+for (const direction of [1, -1]) for (const volume of [0, null, 12345]) {
+  const bars = candles(direction); bars.forEach(b => { b.v = volume; });
+  const r = indexFixture({ bars }).read('NIFTY');
+  check(r.status === 'DETECTED' && r.direction === (direction === 1 ? 'UP' : 'DOWN'), 'index price-only detects either direction without stock universe/eligibility');
+  check(r.version === 'one-side-index-v1' && r.instrumentKind === 'INDEX' && r.basis === 'INDEX_PRICE_ONLY' && r.volumeApplicable === false, 'index mode/version explicit');
+  check(r.metrics.vwap === null && r.metrics.relativeVolume === null && r.thresholds.vwapAlignedBars === null, 'index volume never manufactures VWAP even when vendor supplies a number');
+  check(r.reasonsGu.some(s => s.includes('volume') && s.includes('લાગુ પડતાં નથી')), 'index successful reason discloses missing volume basis in Gujarati');
+}
+check(a.instrumentKind === 'STOCK' && a.volumeApplicable && a.basis === 'STOCK_PRICE_VOLUME', 'stock still uses measured price and volume');
+for (const symbol of SUPPORTED_INDICES) check(indexFixture().read(symbol).status === 'DETECTED', `enabled index accepts held bars: ${symbol}`);
+for (const live of [{ enabled: false, indices: SUPPORTED_INDICES }, { enabled: true, indices: [] }, { enabled: true, indices: ['BANKEX'] }]) {
+  const f = indexFixture({ config: { ...indexConfig, live } });
+  check(!f.indices().length && f.read('NIFTY').code === 'INVALID_SYMBOL' && !f.calls.length, 'disabled/unsupported index never reads FINAL candles');
+}
+const listCopy = indexFixture().indices(); listCopy.length = 0; check(indexFixture().indices().length === 5, 'index list mutation cannot change supported set');
+const missingIndexCfg = indexFixture({ config: () => { throw Error('missing config'); } });
+check(!missingIndexCfg.indices().length && missingIndexCfg.read('NIFTY').status === 'UNAVAILABLE', 'missing index config fails closed');
+for (const mutation of [bs => bs.splice(-3, 1), bs => { bs.at(-1).full = false; }, bs => { bs.at(-1).t += TF; }, bs => bs.splice(-30, 1)]) {
+  const bars = candles(); mutation(bars);
+  const f = indexFixture({ bars, provider: () => ({ state: 'FINAL', bar: bars.at(-1), bars, gap: false, src: 'ws', decidedAt: end + 5000 }) });
+  check(f.read('NIFTY').status === 'WAIT' && f.read('NIFTY').direction === null, 'index incomplete/gap/future history remains WAIT');
+}
+const closedIndex = indexFixture({ time: open + 375 * MIN });
+check(closedIndex.read('NIFTY').status === 'WAIT' && !closedIndex.calls.length, 'index after-close never displays a current signal');
 const chop = candles(); chop.slice(-7).forEach((b, k) => { b.c = 101 + (k % 2 ? 0.08 : 0); b.o = b.c; b.h = b.c + 0.1; b.l = b.c - 0.1; });
 const ch = fixture({ bars: chop }).read(); check(ch.status === 'WAIT' && ch.direction === null && ch.studySide === 'WAIT' && ch.metrics.efficiency < 0.65, 'alternating chop is WAIT with no directional side');
 for (const symbol of ['NIFTY', 'BANKNIFTY', 'UNKNOWN', '', null, '../AAA', 'A'.repeat(41)]) check(fixture().read(symbol).code === 'INVALID_SYMBOL', `invalid/universe symbol refused: ${symbol}`);

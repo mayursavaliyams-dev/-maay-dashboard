@@ -4,6 +4,7 @@ All mutations are PAPER ONLY and wrapped by injected `control(action)`. GETs do 
 
 ## HTTP (root owns stock-paper.mount.js and server mount)
 - GET `/api/stock-paper/universe` => `{ok:true,symbols:[string]}`
+- GET `/api/stock-paper/movement/universe` => `{ok:true,indices:[string]}`. Supported/configured index observation only, no expansion of stock order/report universe; `Cache-Control: no-store`.
 - GET `/api/stock-paper/movement?symbol=` => `{ok:true,info:'INFO_ONLY',version,symbol,tfMin:3,status:'DETECTED'|'WAIT'|'UNAVAILABLE',direction:'UP'|'DOWN'|null,studySide:'CALL'|'PUT'|'WAIT',asOf,lastClosedAt,source,closedBars,metrics,reasons:[],missing:[],thresholds}`. Read-only held FINAL candles; no broker fetch or order side effect. Details in `docs/STOCK-PAPER-MOVEMENT.md`.
 - GET `/api/stock-paper/contracts?symbol=&expiry=` => `{ok:true,symbol,expiries:[string],expiry,spot,contracts:[Contract]}`
 - GET `/api/stock-paper/quote?symbol=&expiry=&strike=&type=&securityId=` => `{ok:true,contract,quote,checks,canBuy,reason}`; quote includes bid,ask,bidQty,askQty,ltp,depthAt,oi,oiAt,priceAt,ageMs,source. UI missing data => dash, never zero.
@@ -17,6 +18,8 @@ All mutations are PAPER ONLY and wrapped by injected `control(action)`. GETs do 
 - GET `/api/stock-paper/reports/:id/markdown` returns attachment text/markdown for saved report (root exports).
 
 Contract = `{symbol,securityId,segment:'NSE_FNO',instrument:'OPTSTK',expiry,strike,type:'CE'|'PE',lot,tick}`. Require exact identity matching authoritative master. Default selected expiry > today, ATM, one lot; user chooses CE/PE. All timestamps ms or explicit ISO, session dates YYYY-MM-DD IST.
+
+Movement additionally returns `instrumentKind:'STOCK'|'INDEX'`, `basis:'STOCK_PRICE_VOLUME'|'INDEX_PRICE_ONLY'`, `volumeApplicable:boolean`. Index version is `one-side-index-v1`; volume metrics and applicable thresholds are null. Calendar/session/FINAL/history/price rules still apply. Index observation never changes paper contracts, news report selection or order controls.
 
 ## Module boundaries
 - Paper agent owns `stock-paper-engine.js`, `stock-paper-market.js`, additive depth/OI/price freshness in `dhan-tick-feed.js`, subscription hooks in subscription-manager*.js and own tests. Exports `create(opts)` for both. Market: `universe()`, `contracts(symbol,expiry)`, `resolve(contract)`, `quote(contract)`, `eligibility(symbol,at)`, `watch(contract)`, `protect(contracts)`. Engine: `state()`, `createOrder(input)`, `cancel(id,input)`, `close(id,input)`, `tick()`, `start()`, `stop()`, `interests()`. Engine injected market/gate/config/clock/dir, default production wiring permitted. market.quote returns normalized quote with freshness independent of unrelated ticks. No timer until start().

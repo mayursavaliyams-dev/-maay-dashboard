@@ -84,6 +84,8 @@
     var ms = function (v) { return finite(v) ? v : typeof v === 'string' ? Date.parse(v) : NaN; };
     var asOf = ms(r.asOf), close = ms(r.lastClosedAt), received = ms(receivedAt), reasons = (arr(r.reasonsGu).length ? r.reasonsGu : arr(r.reasons)).slice();
     var valid = r.ok === true && r.info === 'INFO_ONLY' && r.tfMin === 3 && ['DETECTED', 'WAIT', 'UNAVAILABLE'].indexOf(r.status) >= 0;
+    if (r.instrumentKind === 'INDEX') valid = valid && r.version === 'one-side-index-v1' && r.volumeApplicable === false && r.basis === 'INDEX_PRICE_ONLY';
+    else if (r.instrumentKind != null) valid = valid && r.instrumentKind === 'STOCK' && r.volumeApplicable === true && r.basis === 'STOCK_PRICE_VOLUME';
     var status = valid ? r.status : 'UNAVAILABLE', direction = null;
     if (status === 'DETECTED') {
       var ist = new Date(now + 19800000), minute = ist.getUTCHours() * 60 + ist.getUTCMinutes();
@@ -98,13 +100,14 @@
     return { status: status, direction: direction, studySide: direction === 'UP' && r.studySide === 'CALL' ? 'CALL' : direction === 'DOWN' && r.studySide === 'PUT' ? 'PUT' : 'WAIT', reasons: reasons };
   }
   function movementHtml(r, now, receivedAt) {
-    if (!r) return '<p class="sp-note">પસંદ કરેલા શેરની ચાલ તપાસાય છે…</p>';
-    var v = movementView(r, now, receivedAt), m = r.metrics || {}, ratio = function (x) { return finite(x) ? num(x * 100, 0) + '%' : '—'; };
+    if (!r) return '<p class="sp-note">પસંદ કરેલા શેર / Indexની ચાલ તપાસાય છે…</p>';
+    var v = movementView(r, now, receivedAt), m = r.metrics || {}, index = r.instrumentKind === 'INDEX', ratio = function (x) { return finite(x) ? num(x * 100, 0) + '%' : '—'; };
     var heading = v.direction === 'UP' ? '↑ ઉપરની એકતરફી ચાલ' : v.direction === 'DOWN' ? '↓ નીચેની એકતરફી ચાલ' : v.status === 'WAIT' ? 'WAIT · સ્પષ્ટ એકતરફી ચાલની રાહ' : 'ડેટા મળ્યો નથી';
     var color = v.direction === 'UP' ? 'sp-positive' : v.direction === 'DOWN' ? 'sp-negative' : 'sp-muted';
-    var cells = [['છેલ્લાં 18 મિનિટની ચાલ', pct(m.movePct)], ['EMA 9 / 21', num(m.ema9) + ' / ' + num(m.ema21)], ['VWAP · volume આધારિત ભાવ', num(m.vwap)], ['સીધી ચાલનું પ્રમાણ', ratio(m.efficiency)], ['દિશામાં candles', ratio(m.directionalFraction)], ['દિશાનું માળખું', ratio(m.structureFraction)], ['પાછળ ખેંચાણ', finite(m.pullbackPct) ? num(m.pullbackPct) + '%' : '—'], ['ATR · સામાન્ય candle-rangeના ગુણાંક', finite(m.extensionAtr) ? num(m.extensionAtr) + '×' : '—'], ['સાપેક્ષ volume', finite(m.relativeVolume) ? num(m.relativeVolume) + '×' : '—']];
+    var cells = [['છેલ્લાં 18 મિનિટની ચાલ', pct(m.movePct)], ['EMA 9 / 21', num(m.ema9) + ' / ' + num(m.ema21)], ['VWAP · volume આધારિત ભાવ', index ? 'લાગુ પડતું નથી' : num(m.vwap)], ['સીધી ચાલનું પ્રમાણ', ratio(m.efficiency)], ['દિશામાં candles', ratio(m.directionalFraction)], ['દિશાનું માળખું', ratio(m.structureFraction)], ['પાછળ ખેંચાણ', finite(m.pullbackPct) ? num(m.pullbackPct) + '%' : '—'], ['ATR · સામાન્ય candle-rangeના ગુણાંક', finite(m.extensionAtr) ? num(m.extensionAtr) + '×' : '—'], ['સાપેક્ષ volume', index ? 'લાગુ પડતું નથી' : finite(m.relativeVolume) ? num(m.relativeVolume) + '×' : '—']];
     return '<div class="sp-movement-lead"><div><strong class="' + color + '" data-movement-status="' + v.status + '">' + heading + '</strong><span>' + esc(r.symbol || '—') + ' · અભ્યાસ: <b>' + v.studySide + '</b></span></div><span class="sp-muted">Indicator માટે પૂર્ણ candles: ' + num(r.closedBars, 0) + '</span></div>' +
       '<div class="sp-movement-meta">તપાસ: ' + esc(stamp(r.asOf)) + ' · છેલ્લી પૂર્ણ candle: ' + esc(stamp(r.lastClosedAt)) + ' · સ્રોત: ' + esc(r.source || 'ડેટા મળ્યો નથી') + '</div>' +
+      (index ? '<p class="sp-note sp-movement-basis">Index · ભાવ આધારિત તપાસ; VWAP / volume લાગુ પડતું નથી.</p>' : '') +
       '<div class="sp-movement-metrics">' + cells.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' +
       '<ul class="sp-movement-reasons">' + v.reasons.concat(arr(r.missing)).map(function (x) { return '<li>' + esc(textOf(x)) + '</li>'; }).join('') + '</ul>';
   }
@@ -124,7 +127,7 @@
   function start(win) {
     var doc = win.document, $ = function (id) { return doc.getElementById(id); };
     if (!$('spOrderForm')) return;
-    var state = { contracts: [], contract: null, quote: null, book: null, report: null, reportId: null, generation: 0, contractSeq: 0, quoteSeq: 0, movement: null, movementSeq: 0, movementAt: null, movementFlight: null, movementQueued: false, busy: false, actionBusy: false, reportBusy: false, pending: new Map(), stopped: false };
+    var state = { contracts: [], contract: null, quote: null, book: null, report: null, reportId: null, generation: 0, contractSeq: 0, quoteSeq: 0, movement: null, movementSeq: 0, movementAt: null, movementFlight: null, movementQueued: false, movementIndices: [], busy: false, actionBusy: false, reportBusy: false, pending: new Map(), stopped: false };
     var apiRoot = '/api/stock-paper';
     function inform(msg, bad) { $('spMessage').textContent = msg; $('spMessage').hidden = !msg; $('spMessage').className = 'sp-message' + (bad ? ' sp-bad' : ''); }
     function fail(e) { var s = String(e && e.message || e), token = $('spControlToken').value; if (token) s = s.split(token).join('[છુપાવ્યું]'); inform(s, true); }
@@ -150,25 +153,42 @@
       } finally { win.clearTimeout(timeout); }
     }
     function mode() { return doc.querySelector('input[name="spMode"]:checked').value; }
+    function movementSymbol() { var selected = $('spMovementSymbol').value; return selected === '__STOCK__' ? $('spSymbol').value : state.movementIndices.indexOf(selected) >= 0 ? selected : ''; }
+    async function loadMovementUniverse() {
+      try {
+        var result = await request(apiRoot + '/movement/universe');
+        if (state.stopped) return;
+        if (!Array.isArray(result.indices)) throw new Error('Movement universe unavailable');
+        state.movementIndices = Array.from(new Set(result.indices.filter(function (s) { return ['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'SENSEX'].indexOf(s) >= 0; })));
+        $('spMovementSymbol').innerHTML = '<option value="__STOCK__">પસંદ કરેલો F&O શેર</option>' + state.movementIndices.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + ' · Index</option>'; }).join('');
+        $('spMovementSymbol').disabled = !state.movementIndices.length;
+        $('spMovementUniverseStatus').textContent = state.movementIndices.length ? 'આ પસંદગી ફક્ત ચાલની તપાસ માટે છે. Paper સોદા અને news report પસંદ કરેલા F&O શેર માટે જ છે.' : 'હાલ કોઈ Indexની તપાસ ઉપલબ્ધ નથી; પસંદ કરેલા શેરની તપાસ ચાલુ છે.';
+      } catch (err) {
+        if (state.stopped) return;
+        $('spMovementUniverseStatus').textContent = err.status === 404 ? 'Index પસંદગી માટે server update બાકી છે. પસંદ કરેલા શેરની તપાસ ચાલુ છે.' : 'Indexની યાદી મળી નથી. પસંદ કરેલા શેરની તપાસ ચાલુ છે.';
+      } finally { if (!state.stopped) renderMovement(); }
+    }
     function renderMovement() {
+      $('spMovementSymbol').options[0].textContent = 'પસંદ કરેલો F&O શેર' + ($('spSymbol').value ? ' · ' + $('spSymbol').value : '');
       var html = movementHtml(state.movement, Date.now(), state.movementAt);
       if ($('spMovementBody').innerHTML !== html) $('spMovementBody').innerHTML = html;
-      $('spMovementRefresh').disabled = !$('spSymbol').value || !!state.movementFlight;
+      $('spMovementRefresh').disabled = !movementSymbol() || !!state.movementFlight;
       $('spMovementRefresh').textContent = state.movementFlight ? 'ચાલ તપાસાય છે…' : '↻ ચાલ ફરી તપાસો';
     }
     function refreshMovement() {
-      var symbol = $('spSymbol').value, seq = state.movementSeq;
+      var symbol = movementSymbol(), seq = state.movementSeq, index = $('spMovementSymbol').value !== '__STOCK__';
       if (!symbol || state.stopped) return Promise.resolve();
       if (state.movementFlight) return state.movementFlight;
       state.movementFlight = (async function () {
         try {
           var result = await request(apiRoot + '/movement?symbol=' + encodeURIComponent(symbol));
-          if (seq !== state.movementSeq || symbol !== $('spSymbol').value || state.stopped) return;
+          if (seq !== state.movementSeq || symbol !== movementSymbol() || state.stopped) return;
           if (result.symbol !== symbol || result.info !== 'INFO_ONLY' || result.tfMin !== 3 || ['DETECTED', 'WAIT', 'UNAVAILABLE'].indexOf(result.status) < 0) throw new Error('Movement response mismatch');
+          if (index ? result.instrumentKind !== 'INDEX' || result.volumeApplicable !== false || result.basis !== 'INDEX_PRICE_ONLY' || result.version !== 'one-side-index-v1' : result.instrumentKind != null && result.instrumentKind !== 'STOCK') throw new Error('Movement instrument mismatch');
           state.movement = result; state.movementAt = Date.now();
         } catch (err) {
-          if (seq !== state.movementSeq || symbol !== $('spSymbol').value || state.stopped) return;
-          state.movement = { symbol: symbol, status: 'UNAVAILABLE', reasons: [err.status === 404 ? 'Detection માટે server update બાકી છે' : 'ચાલની માહિતી મળી નથી. ફરી તપાસો.'], metrics: {} }; state.movementAt = null;
+          if (seq !== state.movementSeq || symbol !== movementSymbol() || state.stopped) return;
+          state.movement = { symbol: symbol, instrumentKind: index ? 'INDEX' : 'STOCK', volumeApplicable: !index, basis: index ? 'INDEX_PRICE_ONLY' : 'STOCK_PRICE_VOLUME', status: 'UNAVAILABLE', reasons: [err.status === 404 ? 'Detection માટે server update બાકી છે' : 'ચાલની માહિતી મળી નથી. ફરી તપાસો.'], metrics: {} }; state.movementAt = null;
         } finally {
           state.movementFlight = null;
           if (!state.stopped) { renderMovement(); if (state.movementQueued) { state.movementQueued = false; refreshMovement(); } }
@@ -266,7 +286,8 @@
     function resetReport() { state.generation++; state.reportId = null; state.reportBusy = false; state.report = null; $('spReportStatus').textContent = 'હજુ બનાવ્યો નથી'; $('spReportBody').innerHTML = '<div class="sp-empty sp-report-empty"><span class="sp-empty-icon" aria-hidden="true">▤</span><h3>આ શેરનો રિપોર્ટ બનાવો</h3><p>સમાચાર, Futures અને CE / PE OI સ્રોત સાથે.</p></div>'; $('spDownload').hidden = true; $('spPrint').hidden = true; $('spGenerate').hidden = false; $('spGenerate').textContent = 'રિપોર્ટ બનાવો'; $('spReportRefresh').hidden = true; }
     function showReport(r) { state.report = r; $('spReportBody').innerHTML = reportHtml(r); $('spReportStatus').textContent = { GENERATING: 'તૈયાર થાય છે…', COMPLETE: 'તૈયાર', PARTIAL: 'અંશતઃ માહિતી', FAILED: 'પૂર્ણ થયો નથી' }[r.status] || r.status || '—'; $('spReportStatus').className = 'sp-chip ' + (r.status === 'COMPLETE' ? 'sp-ok' : 'sp-warn'); var done = ['COMPLETE', 'PARTIAL', 'FAILED'].indexOf(r.status) >= 0; $('spDownload').hidden = !done; $('spPrint').hidden = !done; if (done) { $('spDownload').href = apiRoot + '/reports/' + encodeURIComponent(state.reportId) + '/markdown'; state.reportBusy = false; $('spGenerate').disabled = !$('spSymbol').value || !$('spExpiry').value; $('spGenerate').hidden = true; $('spReportRefresh').hidden = false; $('spReportRefresh').disabled = false; $('spReportRefresh').textContent = '↻ રિપોર્ટ Refresh'; } }
     async function pollReport() { var id = state.reportId, gen = state.generation; if (!id || !state.reportBusy) return; var j = await request(apiRoot + '/reports/' + encodeURIComponent(id)); if (gen === state.generation && id === state.reportId) showReport(j.report); }
-    $('spSymbol').addEventListener('change', function () { resetReport(); selectMovement(); contracts().catch(fail); });
+    $('spSymbol').addEventListener('change', function () { resetReport(); if ($('spMovementSymbol').value === '__STOCK__') selectMovement(); else renderMovement(); contracts().catch(fail); });
+    $('spMovementSymbol').addEventListener('change', selectMovement);
     $('spExpiry').addEventListener('change', function () { resetReport(); contracts($('spExpiry').value).catch(fail); });
     $('spType').addEventListener('change', function () { strikes(state.spot, $('spStrike').value); });
     $('spStrike').addEventListener('change', chooseContract);
@@ -289,7 +310,7 @@
     var ageTimer = win.setInterval(function () { if (!doc.hidden && !state.stopped) { renderQuote(); renderMovement(); } }, 1000);
     doc.addEventListener('visibilitychange', function () { if (!doc.hidden && !state.stopped) { renderMovement(); refreshMovement(); } });
     win.addEventListener('pagehide', function () { state.stopped = true; state.movementSeq++; [quoteTimer, stateTimer, reportTimer, movementTimer, ageTimer].forEach(win.clearInterval); $('spControlToken').value = ''; });
-    Promise.all([refreshState(), request(apiRoot + '/universe').then(function (j) { var symbols = arr(j.symbols).filter(function (x) { return typeof x === 'string'; }).sort(); $('spSymbol').innerHTML = symbols.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join(''); $('spSymbol').disabled = !symbols.length; if (symbols.length) return Promise.all([contracts(), selectMovement()]); inform('F&O શેરોની યાદી મળી નથી.', true); })]).catch(fail);
+    Promise.all([refreshState(), loadMovementUniverse(), request(apiRoot + '/universe').then(function (j) { var symbols = arr(j.symbols).filter(function (x) { return typeof x === 'string'; }).sort(); $('spSymbol').innerHTML = symbols.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join(''); $('spSymbol').disabled = !symbols.length; if (symbols.length) return Promise.all([contracts(), selectMovement()]); inform('F&O શેરોની યાદી મળી નથી.', true); })]).catch(fail);
   }
   return { esc: esc, num: num, money: money, pct: pct, stamp: stamp, safeUrl: safeUrl, charts: charts, contractHtml: contractHtml, movementView: movementView, movementHtml: movementHtml, citations: citations, reportHtml: reportHtml, bookHtml: bookHtml, start: start };
 });

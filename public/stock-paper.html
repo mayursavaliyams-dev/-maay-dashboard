@@ -7,7 +7,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/app.css">
-  <link rel="stylesheet" href="/css/stock-paper.css?v=20261016a">
+  <link rel="stylesheet" href="/css/stock-paper.css?v=20261016b">
   <style>[hidden]{display:none!important}</style>
   <script src="/js/contract-name.js" defer></script>
 </head>
@@ -22,8 +22,9 @@
     <div><span>સત્ર</span><strong id="spSession">—</strong></div><div><span>ખુલ્લા Paper સોદા</span><strong id="spOpenCount">—</strong></div><div><span>રાહ જોતા આદેશ</span><strong id="spPendingCount">—</strong></div><div><span>AI રિપોર્ટ</span><strong id="spAiStatus">—</strong></div>
   </section>
   <section class="sp-panel sp-movement" aria-labelledby="spMovementTitle">
-    <div class="sp-section-head"><h2 id="spMovementTitle"><span>પસંદ કરેલા શેરની એકતરફી ચાલ</span></h2><div class="sp-head-actions"><span class="sp-chip">3 મિનિટ · INFO_ONLY</span><button id="spMovementRefresh" class="sp-button" type="button" disabled>↻ ચાલ ફરી તપાસો</button></div></div>
-    <div id="spMovementBody" aria-live="polite"><p class="sp-note">શેર પસંદ કર્યા પછી પૂર્ણ થયેલી candlesની ચાલ તપાસાશે.</p></div>
+    <div class="sp-section-head"><h2 id="spMovementTitle"><span>શેર / Indexની એકતરફી ચાલ</span></h2><div class="sp-head-actions"><span class="sp-chip">3 મિનિટ · INFO_ONLY</span><button id="spMovementRefresh" class="sp-button" type="button" disabled>↻ ચાલ ફરી તપાસો</button></div></div>
+    <div class="sp-movement-selection"><label class="sp-field" for="spMovementSymbol">તપાસ માટે શેર / Index<select id="spMovementSymbol" disabled><option value="__STOCK__">પસંદ કરેલો F&O શેર</option></select></label><p id="spMovementUniverseStatus" class="sp-note" role="status">Indexની પસંદગી લોડ થાય છે…</p></div>
+    <div id="spMovementBody" aria-live="polite"><p class="sp-note">શેર અથવા Index પસંદ કર્યા પછી પૂર્ણ થયેલી candlesની ચાલ તપાસાશે.</p></div>
     <p class="sp-note sp-movement-note">CALL / PUT માત્ર અભ્યાસ માટે છે; ખરીદીનો સંકેત નથી. v1 નિયમોની સફળતા હજી માપેલી નથી. આ તપાસ Paper order કે પસંદ કરેલી CE / PE બાજુ બદલતી નથી.</p>
   </section>
   <div class="sp-workspace">
@@ -70,6 +71,6 @@
   </section>
   <footer class="sp-footer">Paper પરિણામ વાસ્તવિક executionનો પુરાવો નથી. OI વધવું એટલે ખરીદી કે writingનો પુરાવો નથી. માહિતી છે, સલાહ નથી.</footer>
 </main>
-<script src="/js/rail.js"></script><script src="/js/ui-kit.js?v=20261013f"></script><script src="/js/stock-paper.js?v=20261016a"></script>
+<script src="/js/rail.js"></script><script src="/js/ui-kit.js?v=20261013f"></script><script src="/js/stock-paper.js?v=20261016b"></script>
 </body>
 </html>

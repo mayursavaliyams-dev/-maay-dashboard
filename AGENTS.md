@@ -6,5 +6,8 @@
 - Treat the dated memory as history. Verify current task status and authorization against the latest user instructions, `TASKS.md`, `APPROVALS.md`, `TEAM-PROTOCOL.md`, `WORKLOCK.md`, and the relevant session log before acting. Saving a pending task does not authorize executing it.
 - Reply to the owner in Gujarati script; preserve code, paths, and identifiers in English.
 
+## 2026-10-16 — Index movement observation
+Owner explicitly requested “INDEX PAN ADD KARO” for the One-side movement panel. Codex may add configured NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY and SENSEX observations in the existing feature worktree and activate after close under the same restart checks. This extends detector observation only; paper orders/news reports remain F&O stocks. Indices use explicit price-only rules with volume/VWAP not applicable. See docs/STOCK-PAPER-MOVEMENT.md and PROGRESS-CODEX.md.
+
 ## 2026-10-15 — Codex independent owner-approved feature
 The owner explicitly instructed Codex to implement Stock Paper + Gujarati OpenAI News/OI reports independently in this same bot, including backend, UI, tests and after-close activation. For this feature Codex owns stock-paper*, stock-report*, openai-stock-report*, their tests, public/stock-paper.html and associated JS/CSS, plus scoped integration edits to server.js, rail.js, feed/subscription manager, paper-books, api-spend, pricing and launcher. This direct owner instruction supersedes S1/S2 handoff requirements for this feature only. Work occurs on codex/stock-paper-news in a separate worktree; existing work is preserved. No broker orders; shared risk limits and after-close <=1/hour restart checks remain. See PROGRESS-CODEX.md.

@@ -26,7 +26,7 @@ async function main() {
   try {
     browser = await puppeteer.launch({ executablePath: browserPath, headless: 'new', args: ['--no-first-run', '--disable-extensions'], userDataDir: path.join(output, 'profile') });
     const page = await browser.newPage(), errors = [], posts = [], quoteLots = [], movementRequests = [];
-    let movementMode = 'UP', releaseMovement = null, movementActive = 0, movementMaxActive = 0;
+    let movementMode = 'UP', releaseMovement = null, movementActive = 0, movementMaxActive = 0, movementUniverseCalls = 0, movementUniverse404 = false;
     let watched = false, stale = false, deny = false, poll = 0;
     const positions = [], orders = [], closed = [];
     await page.evaluateOnNewDocument(offset => { const realNow = Date.now; Date.now = () => realNow() + offset; }, fixtureOffset);
@@ -43,6 +43,7 @@ async function main() {
         if (deny) return reply({ ok: false, reason: 'Fixture access denied' }, 403);
       }
       if (u.pathname === '/api/stock-paper/universe') return reply({ ok: true, symbols: ['HDFCBANK', 'TCS'] });
+      if (u.pathname === '/api/stock-paper/movement/universe') { movementUniverseCalls++; return movementUniverse404 ? reply({ ok: false, reason: 'Missing index universe' }, 404) : reply({ ok: true, indices: FIX.movementIndices }); }
       if (u.pathname === '/api/stock-paper/movement') {
         const symbol = u.searchParams.get('symbol'), mode = movementMode;
         movementRequests.push({ symbol, method }); movementActive++; movementMaxActive = Math.max(movementMaxActive, movementActive);
@@ -50,7 +51,8 @@ async function main() {
           if (mode === 'DELAY') await new Promise(resolve => { releaseMovement = resolve; });
           if (mode === 'FAIL') return await reply({ ok: false, reason: 'Fixture unavailable' }, 503);
           if (mode === '404') return await reply({ ok: false, reason: 'Missing route' }, 404);
-          const movement = FIX.movement(symbol, mode === 'DOWN' ? 'DOWN' : 'UP', fixtureNow() - (mode === 'STALE' ? 80000 : 0));
+          const factory = FIX.movementIndices.includes(symbol) ? FIX.indexMovement : FIX.movement;
+          const movement = factory(symbol, mode === 'DOWN' ? 'DOWN' : 'UP', fixtureNow() - (mode === 'STALE' ? 80000 : 0));
           if (mode === 'WAIT') { movement.status = 'WAIT'; movement.direction = null; movement.studySide = 'WAIT'; movement.reasons = ['હજુ એકતરફી ચાલની શરતો પૂર્ણ નથી.']; }
           return await reply(movement);
         } finally { movementActive--; }
@@ -89,6 +91,30 @@ async function main() {
     check(await page.$eval('#spContract .ag-ctr-brk', e => e.getAttribute('data-sid')) === '12345', 'existing broker helper receives exact security id');
     await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('↑ ઉપરની'));
     check((await page.$eval('#spMovementBody', e => e.textContent)).includes('અભ્યાસ: CALL') && movementRequests[0].symbol === 'HDFCBANK', 'selected stock loads a fresh upward study with completed-candle metrics');
+    check(await page.$eval('#spMovementSymbol', e => e.value) === '__STOCK__' && await page.$$eval('#spMovementSymbol option', xs => xs.length) === 6, 'separate movement selector defaults to the stock and loads five enabled indices');
+    const stockOnlySymbols = await page.$$eval('#spSymbol option', xs => xs.map(x => x.value));
+    check(stockOnlySymbols.join(',') === 'HDFCBANK,TCS' && !stockOnlySymbols.some(x => FIX.movementIndices.includes(x)), 'index universe never enters the stock order/news selector');
+    await page.select('#spMovementSymbol', 'NIFTY');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('NIFTY') && document.querySelector('#spMovementBody').textContent.includes('ભાવ આધારિત તપાસ'));
+    check((await page.$eval('#spMovementBody', e => e.textContent)).includes('VWAP / volume લાગુ પડતું નથી') && await page.$eval('#spSymbol', e => e.value) === 'HDFCBANK' && await page.$eval('#spType', e => e.value) === 'CE' && await page.$eval('#spStrike', e => e.value) === '1700', 'index selection uses price-only labels without changing stock/CE/strike');
+    check((await page.$eval('#spReportSelection', e => e.textContent)).startsWith('HDFCBANK') && await page.$eval('#spBuy', e => e.disabled), 'index movement leaves report stock and paper eligibility unchanged');
+    movementMode = 'DOWN'; await page.select('#spMovementSymbol', 'BANKNIFTY');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('BANKNIFTY') && document.querySelector('#spMovementBody').textContent.includes('અભ્યાસ: PUT'));
+    const beforeStockChange = movementRequests.length;
+    await page.select('#spSymbol', 'TCS'); await page.waitForFunction(() => document.querySelector('#spReportSelection').textContent.startsWith('TCS'));
+    check(await page.$eval('#spMovementSymbol', e => e.value) === 'BANKNIFTY' && (await page.$eval('#spMovementBody', e => e.textContent)).includes('BANKNIFTY') && movementRequests.length === beforeStockChange, 'chosen index persists without refetching when the order/news stock changes');
+    await page.select('#spMovementSymbol', '__STOCK__');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('TCS') && !document.querySelector('#spMovementBody').textContent.includes('ભાવ આધારિત તપાસ'));
+    check(movementRequests.at(-1).symbol === 'TCS', 'returning to follow-stock mode uses the current order/news stock');
+    movementMode = 'DELAY'; await page.select('#spMovementSymbol', 'NIFTY');
+    for (let attempts = 0; !releaseMovement && attempts < 50; attempts++) await new Promise(resolve => setTimeout(resolve, 10));
+    check(typeof releaseMovement === 'function', 'fixture holds an index response for the index-to-stock race');
+    movementMode = 'UP'; await page.select('#spSymbol', 'HDFCBANK'); await page.select('#spMovementSymbol', '__STOCK__');
+    check(!(await page.$eval('#spMovementBody', e => e.textContent)).includes('અભ્યાસ: PUT'), 'changing movement target clears the previous observation while the request is pending');
+    releaseMovement(); releaseMovement = null;
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('HDFCBANK') && document.querySelector('#spMovementBody').textContent.includes('↑ ઉપરની'));
+    check(!(await page.$eval('#spMovementBody', e => e.textContent)).includes('ભાવ આધારિત તપાસ') && movementRequests.at(-1).symbol === 'HDFCBANK' && movementMaxActive === 1, 'late index response cannot overwrite the newer stock target or overlap a request');
+    check(posts.length === 0 && movementUniverseCalls === 1, 'index selection and stock changes use zero POSTs and only one universe load');
     movementMode = 'DOWN'; await page.click('#spMovementRefresh');
     await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('↓ નીચેની'));
     check((await page.$eval('#spMovementBody', e => e.textContent)).includes('અભ્યાસ: PUT') && await page.$eval('#spType', e => e.value) === 'CE' && await page.$eval('#spBuy', e => e.disabled), 'downward study changes neither option selection nor missing-quote buy eligibility');
@@ -158,6 +184,8 @@ async function main() {
     deny = true; await page.click('#spWatch'); await page.waitForFunction(() => document.querySelector('#spMessage').textContent.includes('પ્રવેશ મળ્યો નથી'));
     check(!(await page.$eval('#spMessage', e => e.textContent)).includes('fixture-control-only'), 'auth error remains readable without echoing credential'); deny = false;
     await page.click('#spRefresh'); await page.waitForFunction(() => document.querySelector('#spMessage').textContent === 'માહિતી ફરી મેળવી.');
+    await page.select('#spMovementSymbol', 'NIFTY'); await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('ભાવ આધારિત તપાસ'));
+    check((await page.$eval('#spReportSelection', e => e.textContent)).startsWith('HDFCBANK') && movementUniverseCalls === 1, 'later index refresh keeps the completed stock report and does not reload the universe');
     for (const width of [1366, 390]) {
       await page.setViewport({ width, height: 900 }); await page.evaluate(() => window.scrollTo(0, 0)); await new Promise(resolve => setTimeout(resolve, 200));
       const sizes = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
@@ -166,6 +194,11 @@ async function main() {
     }
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     await page.screenshot({ path: path.join(output, 'stock-paper-mobile-light.png'), fullPage: true });
+    const postsBeforeUniverseFailure = posts.length; movementUniverse404 = true;
+    await page.reload({ waitUntil: 'networkidle0' });
+    await page.waitForFunction(() => document.querySelector('#spMovementUniverseStatus').textContent.includes('server update બાકી છે') && document.querySelector('#spMovementBody').textContent.includes('HDFCBANK'));
+    check(await page.$eval('#spMovementSymbol', e => e.value) === '__STOCK__' && await page.$eval('#spMovementSymbol', e => e.disabled) && await page.$$eval('#spMovementSymbol option', xs => xs.length) === 1, 'missing index-universe route leaves a clear message and working stock-follow mode');
+    check(!(await page.$eval('#spWatch', e => e.disabled)) && (await page.$eval('#spReportSelection', e => e.textContent)).startsWith('HDFCBANK') && posts.length === postsBeforeUniverseFailure, 'universe404 does not block stock paper/report controls or create a mutation');
     check(errors.length === 0, 'no browser JavaScript errors: ' + errors.join('; '));
     check(apiReachedServer === 0 && externalRequests === 0, 'all API traffic intercepted; no production or external requests');
     console.log(`ui-stock-paper-browser: ${n} passed; screenshots: ${output}`);

@@ -1,14 +1,16 @@
 # Stock Paper: one-direction movement detection
 
-Owner request: 16 October 2026, “one side moevment detaction use karo”. This adds a selected-stock, three-minute observation panel to Stock Paper. It uses current NSE F&O stocks only. No OpenAI key, broker data request, new subscription, background strategy or order is needed for detection.
+Owner requests: 16 October 2026, “one side moevment detaction use karo”, then “INDEX PAN ADD KARO”. This adds a selected-stock/index, three-minute observation panel to Stock Paper. It uses current NSE F&O stocks and enabled NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY and SENSEX indices. No OpenAI key, broker data request, new subscription, background strategy or order is needed for detection. Index observation does not broaden the stock paper-order or news-report universe.
 
 ## What it measures
 
 `one-side-v1` is a disclosed rule hypothesis, not a validated trading strategy or probability score. It describes movement already visible in completed underlying-stock candles. It does not measure stock-option profitability and does not claim to catch the start of a move retrospectively. CALL/PUT means the side to study; choosing a contract and submitting a paper order remain manual.
 
+`one-side-index-v1` is a separate, unmeasured price-only variant. An index has no directly traded underlying volume here: VWAP and relative volume are explicitly null/not applicable, including when a vendor sends zero or a nonzero volume field. All price, session, finality, warm-up, structure, pullback and no-chase checks remain. The stock-only universe/eligibility/ban check is replaced by membership in the supported five indices intersected with the mounted scanner configuration (`live.enabled` and `live.indices`). No index-option entry or profitability claim is made.
+
 The detector reads the already mounted scanner through its `peek().finalAt()` interface. This uses the existing FINAL WebSocket candles with the official REST fallback; it never mounts another scanner or downloads history. The latest expected three-minute slot is anchored to 09:15 IST with five seconds of close grace. There is no fallback to a previous session or an older candle when the expected candle is missing.
 
-The source must have valid prices, enough indicator warm-up, complete three-minute bars, no quote-sampled minutes or gaps, and continuous current-session coverage from the open for session VWAP. Missing volume is not zero. Calendar coverage, today's F&O eligibility and ban status are checked. Unknown, stale, incomplete, closed-market or banned data produce WAIT with the reason.
+The source must have valid prices, enough indicator warm-up, complete three-minute bars, no quote-sampled minutes or gaps, and continuous current-session coverage from the open. Calendar coverage is checked for both kinds. Stocks additionally require measured volume for session VWAP, today's F&O eligibility and ban status. Missing volume is not zero. Unknown, stale, incomplete, closed-market or banned data produce WAIT with the reason.
 
 The six close-to-close steps cover 18 minutes and require seven completed current-session candles; the earliest observation is 09:36:05 IST when prior-session warm-up is already available. This rule does not detect a move before that window exists. A 30-second same-day universe cache avoids repeated full-master scans; current eligibility and ban status are still checked on every read.
 
@@ -18,12 +20,12 @@ All thresholds are versioned and returned by the endpoint. They have not been fi
 
 | Check | Rule |
 |---|---|
-| Timeframe | Completed three-minute stock candles |
+| Timeframe | Completed three-minute stock or index candles |
 | Indicator warm-up | At least 200 valid bars, including prior sessions |
 | Recent window | Six close-to-close steps, seven same-session candles |
 | EMA alignment | EMA 9 above EMA 21 for UP; reverse for DOWN |
 | EMA slopes | Both averages move in that direction over three bars |
-| VWAP | Latest three closes stay on that side of session VWAP |
+| VWAP | Stocks: latest three closes stay on that side of session VWAP; indices: not applicable |
 | Directional efficiency | Absolute net close movement / sum of absolute close changes ≥ 0.65 |
 | Direction consistency | At least five of six close changes agree |
 | Structure | At least four of six steps have both higher high/higher low, or the mirrored lower pattern |
@@ -36,9 +38,9 @@ A new EMA cross is not required: an aligned trend can continue without crossing 
 
 ## Interface and UI
 
-GET `/api/stock-paper/movement?symbol=HDFCBANK` returns an INFO_ONLY observation with symbol, timeframe, status, direction, study side, evaluation time, last closed candle time, source, metrics, English/Gujarati reasons, missing inputs and thresholds. Invalid or non-stock symbols are refused. The response is `Cache-Control: no-store`. It performs no mutation and does not generate an AI report.
+GET `/api/stock-paper/movement?symbol=HDFCBANK` (or `NIFTY`) returns an INFO_ONLY observation with symbol, timeframe, `instrumentKind` STOCK/INDEX, `basis` STOCK_PRICE_VOLUME/INDEX_PRICE_ONLY, `volumeApplicable`, status, direction, study side, evaluation time, last closed candle time, source, metrics, English/Gujarati reasons, missing inputs and thresholds. Invalid, unsupported or disabled symbols are refused. GET `/api/stock-paper/movement/universe` returns `{ok:true,indices:[...]}` for the movement selector only. Both responses are `Cache-Control: no-store`. Neither mutates anything or generates an AI report.
 
-The selected-stock panel refreshes without changing CE/PE, strike or any order setting. A symbol switch immediately clears the prior stock's result; stale responses and failed refreshes cannot leave an active direction visible. Refresh is limited to visible-page polling and stops when the page leaves. No browser request may fetch upstream history.
+The movement selector defaults to the selected F&O stock and separately offers enabled indices. Selecting an index keeps that selection when the stock order/news symbol changes. It refreshes without changing CE/PE, strike or any order setting. A movement-symbol switch immediately clears the prior result; stale responses and failed refreshes cannot leave an active direction visible. Refresh is limited to visible-page polling and stops when the page leaves. No browser request may fetch upstream history.
 
 ## Activation and evidence
 

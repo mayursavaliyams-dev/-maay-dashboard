@@ -1,5 +1,5 @@
 'use strict';
-/** One-direction stock movement, v1: descriptive, unmeasured, read-only.
+/** One-direction stock/index movement, v1: descriptive, unmeasured, read-only.
  * Uses the mounted scanner's existing FINAL three-minute bars. No API, timer,
  * orders, subscriptions or persistence. A fresh EMA cross is not required.
  */
@@ -9,7 +9,8 @@ const finite = x => typeof x === 'number' && Number.isFinite(x);
 const time = x => Number.isSafeInteger(x) && x >= 0 && x <= 8640000000000000 - IST;
 const dayOf = t => new Date(t + IST).toISOString().slice(0, 10);
 const at = (day, clock) => Date.parse(`${day}T${clock}:00+05:30`);
-const INDEX = new Set(['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'NIFTYNXT50', 'SENSEX', 'BANKEX']);
+const SUPPORTED_INDICES = Object.freeze(['NIFTY', 'BANKNIFTY', 'FINNIFTY', 'MIDCPNIFTY', 'SENSEX']);
+const INDEX = new Set([...SUPPORTED_INDICES, 'NIFTYNXT50', 'BANKEX']);
 const THRESHOLDS = Object.freeze({
   evidence: 'UNMEASURED_V1', tfMin: 3, closeGraceMs: 5000, steps: 6,
   efficiencyMin: 0.65, directionalFractionMin: 5 / 6, structureFractionMin: 4 / 6,
@@ -30,20 +31,33 @@ function create(o = {}) {
     return scanner && typeof scanner.finalAt === 'function' ? scanner.finalAt(symbol, tf, start, t) : null;
   });
   const config = o.config || (() => require('./ema-scanner/config').load());
+  const getConfig = () => typeof config === 'function' ? config() : config;
+  const enabledIndices = cfg => cfg?.live?.enabled === true && Array.isArray(cfg.live.indices)
+    ? SUPPORTED_INDICES.filter(symbol => cfg.live.indices.some(s => typeof s === 'string' && s.toUpperCase() === symbol)) : [];
+  const indices = () => { try { return enabledIndices(getConfig()); } catch (_) { return []; } };
   let universeCache = null;
 
   function read(input) {
     const t = now(), symbol = typeof input === 'string' ? input.trim().toUpperCase() : '';
-    const out = { ok: true, info: 'INFO_ONLY', version: 'one-side-v1', symbol, tfMin: 3,
+    const isIndex = INDEX.has(symbol);
+    const out = { ok: true, info: 'INFO_ONLY', version: isIndex ? 'one-side-index-v1' : 'one-side-v1', symbol, tfMin: 3,
+      instrumentKind: isIndex ? 'INDEX' : 'STOCK', volumeApplicable: !isIndex,
+      basis: isIndex ? 'INDEX_PRICE_ONLY' : 'STOCK_PRICE_VOLUME',
       status: 'WAIT', direction: null, studySide: 'WAIT', asOf: time(t) ? new Date(t).toISOString() : null,
       lastClosedAt: null, source: null, closedBars: 0, metrics: blankMetrics(), reasons: [], missing: [],
-      thresholds: { ...THRESHOLDS } };
+      thresholds: { ...THRESHOLDS, vwapAlignedBars: isIndex ? null : THRESHOLDS.vwapAlignedBars,
+        relativeVolumePeriod: isIndex ? null : THRESHOLDS.relativeVolumePeriod } };
     const wait = (reason, missing, status = 'WAIT') => {
       out.status = status; out.reasons.push(reason); if (missing) out.missing.push(missing); return out;
     };
-    if (!symbol || symbol.length > 40 || !/^[A-Z0-9&._-]+$/.test(symbol) || INDEX.has(symbol)) {
-      return { ...out, ok: false, code: 'INVALID_SYMBOL', reasons: ['Only an NSE F&O stock symbol is accepted'] };
+    if (!symbol || symbol.length > 40 || !/^[A-Z0-9&._-]+$/.test(symbol)) {
+      return { ...out, ok: false, code: 'INVALID_SYMBOL', reasons: ['Only an NSE F&O stock or enabled index symbol is accepted'] };
     }
+    let cfg;
+    if (isIndex) {
+      try { cfg = getConfig(); } catch (_) { return wait('Indicator configuration unavailable', 'configuration', 'UNAVAILABLE'); }
+      if (!enabledIndices(cfg).includes(symbol)) return { ...out, ok: false, code: 'INVALID_SYMBOL', reasons: ['Index is not enabled for movement observation'] };
+    } else {
     let universe;
     try {
       if (time(t) && universeCache && universeCache.day === dayOf(t) && t >= universeCache.at && t - universeCache.at < 30000) universe = universeCache.value;
@@ -54,12 +68,14 @@ function create(o = {}) {
     } catch (_) { return wait('F&O universe unavailable', 'universe', 'UNAVAILABLE'); }
     if (!universe || universe.ok !== true || !Array.isArray(universe.symbols)) return wait('F&O universe unavailable', 'universe', 'UNAVAILABLE');
     if (!universe.symbols.includes(symbol)) return { ...out, ok: false, code: 'INVALID_SYMBOL', reasons: ['Symbol is not in the NSE F&O stock universe'] };
+    }
     if (!time(t)) return wait('Invalid observation time', 'asOf', 'UNAVAILABLE');
     const day = dayOf(t), open = at(day, '09:15'), close = at(day, '15:30');
     try {
       if (calendar.yearCovered(day) !== true) return wait('Trading calendar does not cover today', 'calendar', 'UNAVAILABLE');
       if (calendar.isTradingDay(day) !== true || t < open || t >= close) return wait('Market closed; no current movement detection');
     } catch (_) { return wait('Trading calendar unavailable', 'calendar', 'UNAVAILABLE'); }
+    if (!isIndex) {
     let eligibility;
     try { eligibility = market.eligibility(symbol, t); } catch (_) { return wait('Current F&O eligibility unavailable', 'eligibility'); }
     if (!eligibility || eligibility.day !== day || eligibility.eligible !== true) return wait('Current-day F&O eligibility is not verified', 'eligibility');
@@ -67,11 +83,12 @@ function create(o = {}) {
       return wait('F&O eligibility timestamp is stale or invalid', 'eligibility');
     }
     if (eligibility.banned !== false) return wait(eligibility.banned === true ? 'Stock is in the current F&O ban list' : 'Current F&O ban status is unknown', 'banStatus');
+    }
     const slotEnd = open + Math.floor((t - open - THRESHOLDS.closeGraceMs) / TF) * TF;
     if (slotEnd < open + TF) return wait('First three-minute candle has not finalized', 'closedCandle');
     const barStart = slotEnd - TF;
-    let answer, cfg;
-    try { cfg = typeof config === 'function' ? config() : config; }
+    let answer;
+    try { if (!cfg) cfg = getConfig(); }
     catch (_) { return wait('Indicator configuration unavailable', 'configuration', 'UNAVAILABLE'); }
     if (!cfg || !cfg.warmup || !Number.isInteger(cfg.warmup.minBars) || cfg.warmup.minBars < 1 || cfg.warmup.minBars > 10000 ||
         !cfg.indicators || !['sma', 'first'].includes(cfg.indicators.emaSeed)) return wait('Indicator configuration invalid', 'configuration', 'UNAVAILABLE');
@@ -103,13 +120,13 @@ function create(o = {}) {
     out.lastClosedAt = new Date(slotEnd).toISOString(); out.source = answer.src === 'ws' ? 'FINAL WebSocket 3-minute bars' : 'FINAL exchange 1-minute bars → 3-minute';
     out.closedBars = bars.length;
     const today = bars.filter(b => b.day === day);
-    if (!today.length || today[0].t !== open || today.length !== (slotEnd - open) / TF) return wait('Complete current-session history from 09:15 is required for VWAP', 'sessionHistory');
-    if (today.some(b => !finite(b.v) || b.v < 0) || !today.some(b => b.v > 0)) return wait('Measured session volume is required for VWAP', 'volume');
+    if (!today.length || today[0].t !== open || today.length !== (slotEnd - open) / TF) return wait('Complete current-session history from 09:15 is required', 'sessionHistory');
+    if (!isIndex && (today.some(b => !finite(b.v) || b.v < 0) || !today.some(b => b.v > 0))) return wait('Measured session volume is required for VWAP', 'volume');
     if (bars.length < out.thresholds.warmupMinBars) return wait('Indicator warm-up is incomplete', 'warmup');
     if (today.length < THRESHOLDS.steps + 1) return wait('Seven completed session candles are required', 'structureWindow');
     const closes = bars.map(b => b.c), seed = cfg.indicators.emaSeed;
     // Fixed v1 periods: configuration cannot silently turn these into different EMAs.
-    const e9 = IND.ema(closes, 9, seed), e21 = IND.ema(closes, 21, seed), atr = IND.atr(bars, 14), vw = IND.vwap(today, 'hlc3');
+    const e9 = IND.ema(closes, 9, seed), e21 = IND.ema(closes, 21, seed), atr = IND.atr(bars, 14), vw = isIndex ? [] : IND.vwap(today, 'hlc3');
     const i = bars.length - 1, j = today.length - 1, a = atr[i], recent = today.slice(-7);
     if (![e9[i], e21[i], e9[i - 3], e21[i - 3], a, ...vw.slice(-3)].every(finite) || !(a > 0)) return wait('Required indicators are unavailable', 'indicators');
     const delta = recent.slice(1).map((b, k) => b.c - recent[k].c), net = last.c - recent[0].c;
@@ -118,10 +135,10 @@ function create(o = {}) {
     const structure = dir ? recent.slice(1).filter((b, k) => (b.h - recent[k].h) * dir > 0 && (b.l - recent[k].l) * dir > 0).length / 6 : 0;
     const hi = Math.max(...recent.map(b => b.h)), lo = Math.min(...recent.map(b => b.l));
     const pullback = hi > lo ? 100 * (dir > 0 ? hi - last.c : dir < 0 ? last.c - lo : hi - lo) / (hi - lo) : 0;
-    const previousVolumes = today.slice(-21, -1).map(b => b.v);
+    const previousVolumes = isIndex ? [] : today.slice(-21, -1).map(b => b.v);
     const averageVolume = previousVolumes.length === 20 ? previousVolumes.reduce((sum, v) => sum + v, 0) / 20 : null;
     const m = out.metrics;
-    Object.assign(m, { movePct: net / recent[0].c * 100, ema9: e9[i], ema21: e21[i], vwap: vw[j],
+    Object.assign(m, { movePct: net / recent[0].c * 100, ema9: e9[i], ema21: e21[i], vwap: isIndex ? null : vw[j],
       efficiency: path > 0 ? Math.abs(net) / path : 0, directionalFraction: directional, structureFraction: structure,
       pullbackPct: pullback, extensionAtr: Math.abs(last.c - e9[i]) / a,
       relativeVolume: averageVolume > 0 ? last.v / averageVolume : null });
@@ -132,16 +149,16 @@ function create(o = {}) {
     check(directional >= THRESHOLDS.directionalFractionMin, 'Fewer than five of six closes move in the direction');
     check(structure >= THRESHOLDS.structureFractionMin, 'Fewer than four of six candles have directional highs and lows');
     check(dir * (e9[i] - e21[i]) > 0 && dir * (e9[i] - e9[i - 3]) > 0 && dir * (e21[i] - e21[i - 3]) > 0, 'EMA9/21 alignment and slopes do not confirm the direction');
-    check(today.slice(-3).every((b, k) => dir * (b.c - vw[j - 2 + k]) > 0), 'Last three closes are not on the directional side of VWAP');
+    if (!isIndex) check(today.slice(-3).every((b, k) => dir * (b.c - vw[j - 2 + k]) > 0), 'Last three closes are not on the directional side of VWAP');
     check(Math.abs(net) >= THRESHOLDS.minMoveAtr * a, 'Six-step net movement is smaller than 0.5 ATR');
     check(pullback <= THRESHOLDS.maxPullbackPct, 'Pullback exceeds 35% of the seven-candle range');
     check(m.extensionAtr <= THRESHOLDS.maxExtensionAtr, 'NO_CHASE: price is more than 2 ATR from EMA9');
-    check(Math.abs((last.c / today[0].o - 1) * 100) <= THRESHOLDS.maxSessionMovePct, 'NO_CHASE: stock has moved more than 4% from the session open');
-    if (!out.reasons.length) { out.status = 'DETECTED'; out.studySide = dir > 0 ? 'CALL' : 'PUT'; out.reasons.push('One-direction stock movement confirmed by completed candles; unmeasured study only'); }
+    check(Math.abs((last.c / today[0].o - 1) * 100) <= THRESHOLDS.maxSessionMovePct, 'NO_CHASE: price has moved more than 4% from the session open');
+    if (!out.reasons.length) { out.status = 'DETECTED'; out.studySide = dir > 0 ? 'CALL' : 'PUT'; out.reasons.push(isIndex ? 'One-direction index movement confirmed by completed prices only; volume and VWAP not applicable; unmeasured study only' : 'One-direction stock movement confirmed by completed candles; unmeasured study only'); }
     else out.direction = null;
     return out;
   }
-  return { read: input => {
+  return { indices, read: input => {
     const out = read(input);
     out.reasonsGu = out.reasons.map(reason => {
       const direct = GU_REASONS[reason];
@@ -151,7 +168,8 @@ function create(o = {}) {
   } };
 }
 const GU_REASONS = Object.freeze({
-  'Only an NSE F&O stock symbol is accepted': 'ફક્ત NSE F&O શેરનો symbol સ્વીકારાય છે.',
+  'Only an NSE F&O stock or enabled index symbol is accepted': 'NSE F&O શેર અથવા સક્રિય indexનો symbol સ્વીકારાય છે.',
+  'Index is not enabled for movement observation': 'આ indexની ચાલની તપાસ સક્રિય નથી.',
   'Symbol is not in the NSE F&O stock universe': 'આ symbol NSE F&O શેરોની યાદીમાં નથી.',
   'F&O universe unavailable': 'F&O શેરોની યાદી મળી નથી.',
   'Invalid observation time': 'ચકાસણીનો સમય અમાન્ય છે.',
@@ -176,7 +194,7 @@ const GU_REASONS = Object.freeze({
   'Candle history contains future, malformed, incomplete or sampled bars': 'કેન્ડલ ઇતિહાસમાં ભવિષ્યનો, ખોટો, અધૂરો અથવા નમૂના પરથી બનેલો ડેટા છે.',
   'Candle timestamps are duplicated, out of order or discontinuous': 'કેન્ડલ સમય પુનરાવર્તિત, ખોટા ક્રમમાં અથવા વચ્ચે ખૂટતો છે.',
   'Latest expected completed candle is missing or inconsistent': 'અપેક્ષિત છેલ્લી પૂર્ણ કેન્ડલ ખૂટે છે અથવા ડેટા મેળ ખાતો નથી.',
-  'Complete current-session history from 09:15 is required for VWAP': 'VWAP માટે આજનો 09:15થી સતત પૂર્ણ ઇતિહાસ જરૂરી છે.',
+  'Complete current-session history from 09:15 is required': 'આજનો 09:15થી સતત પૂર્ણ ઇતિહાસ જરૂરી છે.',
   'Measured session volume is required for VWAP': 'VWAP માટે આજના સોદાનું માપેલું volume જરૂરી છે.',
   'Indicator warm-up is incomplete': 'સૂચકો ગણવા પૂરતો પૂર્ણ ઇતિહાસ મળ્યો નથી.',
   'Seven completed session candles are required': 'આજની ઓછામાં ઓછી 7 પૂર્ણ કેન્ડલ જરૂરી છે.',
@@ -190,7 +208,8 @@ const GU_REASONS = Object.freeze({
   'Six-step net movement is smaller than 0.5 ATR': 'છેલ્લા 6 ફેરફારની કુલ ચાલ 0.5 ATRથી ઓછી છે.',
   'Pullback exceeds 35% of the seven-candle range': 'ભાવનું પાછું ખેંચાણ 7 કેન્ડલની રેન્જના 35%થી વધારે છે.',
   'NO_CHASE: price is more than 2 ATR from EMA9': 'પાછળ ન દોડો: ભાવ EMA9થી 2 ATRથી વધારે દૂર છે.',
-  'NO_CHASE: stock has moved more than 4% from the session open': 'પાછળ ન દોડો: શેર આજના ખુલતા ભાવથી 4%થી વધારે ચાલી ગયો છે.',
+  'NO_CHASE: price has moved more than 4% from the session open': 'પાછળ ન દોડો: ભાવ આજના ખુલતા ભાવથી 4%થી વધારે ચાલી ગયો છે.',
+  'One-direction index movement confirmed by completed prices only; volume and VWAP not applicable; unmeasured study only': 'પૂર્ણ કેન્ડલના ભાવ પર indexની એક દિશાની ચાલ દેખાય છે; volume અને VWAP લાગુ પડતાં નથી; હજી નફાકારકતા ચકાસાયેલી નથી.',
   'One-direction stock movement confirmed by completed candles; unmeasured study only': 'પૂર્ણ કેન્ડલ પર શેરની એક દિશાની ચાલ દેખાય છે; હજી નફાકારકતા ચકાસાયેલી નથી.',
 });
-module.exports = { create, THRESHOLDS };
+module.exports = { create, THRESHOLDS, SUPPORTED_INDICES };
