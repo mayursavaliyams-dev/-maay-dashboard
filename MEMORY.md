@@ -1,4 +1,8 @@
 # Expiry-Friday-5x: session and stock-option learning memory
+## 16 October — owner report presentation preference
+
+For every future stock, stock-option or movement report, use simple Gujarati and avoid long paragraphs. Lead with a compact table containing `Prediction score 1–10`, direction `+ / − / ±`, and `CALL / PUT / WAIT`. Then show a small flow diagram in the form `જો આ થાય → તો આવું થઈ શકે → શું કરવું`, covering bullish, bearish and unclear/range outcomes. State the trigger, confirmation, invalidation/cancel level and no-chase condition. A score is an evidence-strength study score, not a guaranteed probability; if live price, IV, volume, OI or level data is missing, write `ડેટા મળ્યો નથી` and use `WAIT`. Keep the detailed evidence available below the diagram, but concise and source/date labelled. End with `આગળનું પગલું`. Owner explicitly requested this preference be saved in memory and used from the next report onward.
+
 ## 16 October — index movement scope
 
 Latest owner request “INDEX PAN ADD KARO” extends the One-side movement observation panel to the configured NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY and SENSEX indices. Their `one-side-index-v1` mode is explicitly price-only: no index volume/VWAP is fabricated. The original F&O stock detector retains volume/VWAP and eligibility/ban checks. Paper orders and news reports remain F&O stocks; no index-order authorization or strategy-validation claim follows from observation. Read PROGRESS-CODEX.md for verified activation, not the older pending note below.
