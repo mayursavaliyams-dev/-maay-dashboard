@@ -4,6 +4,7 @@ All mutations are PAPER ONLY and wrapped by injected `control(action)`. GETs do 
 
 ## HTTP (root owns stock-paper.mount.js and server mount)
 - GET `/api/stock-paper/universe` => `{ok:true,symbols:[string]}`
+- GET `/api/stock-paper/movement?symbol=` => `{ok:true,info:'INFO_ONLY',version,symbol,tfMin:3,status:'DETECTED'|'WAIT'|'UNAVAILABLE',direction:'UP'|'DOWN'|null,studySide:'CALL'|'PUT'|'WAIT',asOf,lastClosedAt,source,closedBars,metrics,reasons:[],missing:[],thresholds}`. Read-only held FINAL candles; no broker fetch or order side effect. Details in `docs/STOCK-PAPER-MOVEMENT.md`.
 - GET `/api/stock-paper/contracts?symbol=&expiry=` => `{ok:true,symbol,expiries:[string],expiry,spot,contracts:[Contract]}`
 - GET `/api/stock-paper/quote?symbol=&expiry=&strike=&type=&securityId=` => `{ok:true,contract,quote,checks,canBuy,reason}`; quote includes bid,ask,bidQty,askQty,ltp,depthAt,oi,oiAt,priceAt,ageMs,source. UI missing data => dash, never zero.
 - GET `/api/stock-paper/state` => `{ok:true,paper:true,now,session,limits,orders:[],positions:[],closed:[],aiStatus}`; engine state owns all except aiStatus.

@@ -14,6 +14,31 @@ check(UI.contractHtml(FIX.contract, {}).includes('HDFCBANK 2026-10-27 CE 1,700.0
 check(UI.contractHtml({ ...FIX.contract, symbol: '<img onerror=bad>' }, {}).includes('&lt;img onerror=bad&gt;'), 'missing shared helper still escapes contract text');
 let renderedContract;
 check(UI.contractHtml(FIX.contract, { agContract: { html(c) { renderedContract = c; return '<b>shared</b>'; } } }) === '<b>shared</b>' && renderedContract === FIX.contract, 'present shared helper receives unchanged exact contract identity');
+const movementNow = Date.parse('2026-10-16T11:00:10+05:30'), up = FIX.movement('HDFCBANK', 'UP', movementNow), down = FIX.movement('TCS', 'DOWN', movementNow);
+check(UI.movementView(up, movementNow, movementNow).studySide === 'CALL' && UI.movementView(down, movementNow, movementNow).studySide === 'PUT', 'fresh directions retain only their matching study side');
+check(typeof up.asOf === 'string' && up.asOf.endsWith('Z') && UI.movementView(up, movementNow, movementNow).status === 'DETECTED', 'backend ISO timestamps validate without numeric coercion');
+check(UI.movementHtml({ ...up, reasons: ['ENGLISH_FALLBACK'], reasonsGu: ['ગુજરાતી કારણ'] }, movementNow, movementNow).includes('ગુજરાતી કારણ') && !UI.movementHtml({ ...up, reasons: ['ENGLISH_FALLBACK'], reasonsGu: ['ગુજરાતી કારણ'] }, movementNow, movementNow).includes('ENGLISH_FALLBACK'), 'Gujarati backend explanations take precedence');
+check(UI.movementHtml(up, movementNow, movementNow).includes('↑ ઉપરની એકતરફી ચાલ') && UI.movementHtml(down, movementNow, movementNow).includes('↓ નીચેની એકતરફી ચાલ'), 'both directions have explicit Gujarati labels');
+check(UI.movementHtml(up, movementNow, movementNow).includes('80%') && UI.movementHtml(up, movementNow, movementNow).includes('સાપેક્ષ volume</span><b>—'), 'measured fractions render as percentages and missing volume stays missing');
+for (const [field, value] of [['asOf', movementNow - 75001], ['asOf', movementNow + 1], ['lastClosedAt', movementNow + 1], ['lastClosedAt', movementNow - 255001], ['lastClosedAt', null]]) {
+  const staleMovement = { ...up, [field]: value }, view = UI.movementView(staleMovement, movementNow, movementNow);
+  check(view.status === 'WAIT' && view.direction === null && view.studySide === 'WAIT', 'stale/future/missing ' + field + ' cannot display an active direction');
+}
+check(UI.movementView(up, movementNow + 76000, movementNow).status === 'WAIT', 'a previously successful direction expires without another fetch');
+check(UI.movementView({ ...up, asOf: movementNow + 76000 }, movementNow + 76000, movementNow).status === 'WAIT', 'recent server timestamp cannot extend the last successful fetch lifetime');
+check(UI.movementView({ ...up, status: 'WAIT' }, movementNow, movementNow).direction === null && UI.movementView({ ...up, status: 'UNAVAILABLE' }, movementNow, movementNow).direction === null, 'backend WAIT/unavailable ignores stray direction fields');
+check(UI.movementView({ ...up, tfMin: 5 }, movementNow, movementNow).status === 'UNAVAILABLE', 'wrong timeframe is never accepted as 3-minute movement');
+check(UI.movementView({ ...up, studySide: 'PUT' }, movementNow, movementNow).studySide === 'WAIT', 'inconsistent study side is withheld');
+const nextDay = Date.parse('2026-10-17T00:00:10+05:30');
+check(UI.movementView({ ...up, asOf: nextDay, lastClosedAt: nextDay - 20000 }, nextDay, nextDay).status === 'WAIT', 'prior IST day candle cannot stay active at midnight');
+for (const when of ['2026-10-16T09:14:59+05:30', '2026-10-16T15:30:00+05:30', '2026-10-17T11:00:10+05:30']) {
+  const at = Date.parse(when), view = UI.movementView(FIX.movement('HDFCBANK', 'UP', at), at, at);
+  check(view.status === 'WAIT' && view.direction === null && view.reasons[0].includes('સત્ર બંધ'), 'client withholds active movement outside the regular weekday session');
+}
+const poisonedMovement = { ...up, symbol: '<img src=x>', source: '<script>x</script>', reasons: ['<svg onload=x>'], missing: ['<iframe>'] };
+const movementHtml = UI.movementHtml(poisonedMovement, movementNow, movementNow);
+check(!movementHtml.includes('<script>') && !movementHtml.includes('<img ') && movementHtml.includes('&lt;svg'), 'movement identifiers, source, reasons and missing text are escaped');
+check(UI.movementHtml({ status: 'UNAVAILABLE', reasons: ['Detection માટે server update બાકી છે'] }, movementNow, null).includes('server update બાકી છે'), 'missing backend route remains an explicit update requirement');
 check(UI.safeUrl('javascript:alert(1)') === null && UI.safeUrl('https://user:pass@example.com') === null && UI.safeUrl('data:text/html,x') === null, 'unsafe or credential-bearing source links are refused');
 let html = UI.reportHtml(FIX.report());
 check(html.includes('સમાચાર અને OIને અલગ પુરાવા') && html.includes('https://www.nseindia.com/example') && html.includes('rel="noopener noreferrer"'), 'Gujarati narrative uses linked evidence with isolated external tabs');

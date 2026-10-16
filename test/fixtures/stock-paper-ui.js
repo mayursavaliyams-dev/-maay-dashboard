@@ -10,4 +10,8 @@ function report() {
     upcoming: [{ day: '2026-10-17', title: 'Results', sourceIds: ['n1'] }], missing: ['પહેલાંની IV માહિતી મળી નથી.'],
     ai: { status: 'READY', model: 'fixture', summary: { text: 'સમાચાર અને OIને અલગ પુરાવા તરીકે જુઓ.', sourceIds: ['n1', 'f1'] }, events: [{ text: 'જાહેરાત ચકાસાઈ છે.', sourceIds: ['n1'] }], oiExplanation: [{ text: 'OI વધ્યું છે; તે એકલું ખરીદીનો પુરાવો નથી.', sourceIds: ['f1'] }], positives: [{ text: 'માહિતી ઉપલબ્ધ છે.', sourceIds: ['n1'] }], negatives: [], uncertainties: [{ text: 'IV મળ્યું નથી.', sourceIds: [] }] } };
 }
-module.exports = { contract, report };
+function movement(symbol = 'HDFCBANK', direction = 'UP', now = Date.now()) {
+  return { ok: true, info: 'INFO_ONLY', version: 'one-side-v1', symbol, tfMin: 3, status: 'DETECTED', direction, studySide: direction === 'UP' ? 'CALL' : 'PUT', asOf: new Date(now).toISOString(), lastClosedAt: new Date(Math.floor(now / 180000) * 180000).toISOString(), source: 'FIXTURE_FINAL_1M', closedBars: 25,
+    metrics: { movePct: direction === 'UP' ? 0.85 : -0.85, ema9: 1702, ema21: 1699, vwap: 1700, efficiency: 0.8, directionalFraction: 0.83, structureFraction: 0.75, pullbackPct: 0.12, extensionAtr: 0.8, relativeVolume: null }, reasons: ['પૂર્ણ થયેલી candlesમાં એક દિશાની ચાલ દેખાય છે.'], missing: ['સાપેક્ષ volume માટે પૂરતો આધાર મળ્યો નથી.'], thresholds: {} };
+}
+module.exports = { contract, report, movement };

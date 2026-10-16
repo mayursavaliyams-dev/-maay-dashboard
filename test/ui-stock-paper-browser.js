@@ -11,6 +11,7 @@ if (!browserPath) throw new Error('Headless Edge/Chrome unavailable');
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'stock-paper-ui-'));
 let n = 0; const check = (condition, label) => { assert.ok(condition, label); n++; };
 const clone = x => JSON.parse(JSON.stringify(x));
+const fixtureOffset = Date.parse('2026-10-16T11:00:10+05:30') - Date.now(), fixtureNow = () => Date.now() + fixtureOffset;
 async function main() {
   let apiReachedServer = 0, externalRequests = 0;
   const server = http.createServer((req, res) => {
@@ -24,9 +25,11 @@ async function main() {
   let browser;
   try {
     browser = await puppeteer.launch({ executablePath: browserPath, headless: 'new', args: ['--no-first-run', '--disable-extensions'], userDataDir: path.join(output, 'profile') });
-    const page = await browser.newPage(), errors = [], posts = [], quoteLots = [];
+    const page = await browser.newPage(), errors = [], posts = [], quoteLots = [], movementRequests = [];
+    let movementMode = 'UP', releaseMovement = null, movementActive = 0, movementMaxActive = 0;
     let watched = false, stale = false, deny = false, poll = 0;
     const positions = [], orders = [], closed = [];
+    await page.evaluateOnNewDocument(offset => { const realNow = Date.now; Date.now = () => realNow() + offset; }, fixtureOffset);
     page.on('pageerror', e => errors.push(e.message));
     await page.setViewport({ width: 1366, height: 900 }); await page.setRequestInterception(true);
     page.on('request', async req => {
@@ -40,6 +43,18 @@ async function main() {
         if (deny) return reply({ ok: false, reason: 'Fixture access denied' }, 403);
       }
       if (u.pathname === '/api/stock-paper/universe') return reply({ ok: true, symbols: ['HDFCBANK', 'TCS'] });
+      if (u.pathname === '/api/stock-paper/movement') {
+        const symbol = u.searchParams.get('symbol'), mode = movementMode;
+        movementRequests.push({ symbol, method }); movementActive++; movementMaxActive = Math.max(movementMaxActive, movementActive);
+        try {
+          if (mode === 'DELAY') await new Promise(resolve => { releaseMovement = resolve; });
+          if (mode === 'FAIL') return await reply({ ok: false, reason: 'Fixture unavailable' }, 503);
+          if (mode === '404') return await reply({ ok: false, reason: 'Missing route' }, 404);
+          const movement = FIX.movement(symbol, mode === 'DOWN' ? 'DOWN' : 'UP', fixtureNow() - (mode === 'STALE' ? 80000 : 0));
+          if (mode === 'WAIT') { movement.status = 'WAIT'; movement.direction = null; movement.studySide = 'WAIT'; movement.reasons = ['હજુ એકતરફી ચાલની શરતો પૂર્ણ નથી.']; }
+          return await reply(movement);
+        } finally { movementActive--; }
+      }
       if (u.pathname === '/api/stock-paper/contracts') {
         const symbol = u.searchParams.get('symbol');
         return reply({ ok: true, symbol, spot: 1701, expiries: [FIX.contract.expiry], expiry: FIX.contract.expiry,
@@ -47,7 +62,7 @@ async function main() {
       }
       if (u.pathname === '/api/stock-paper/quote') { quoteLots.push(u.searchParams.get('lots')); return reply({ ok: true, canBuy: watched && !stale, reason: watched ? null : 'Watch the selected contract',
         contract: { ...FIX.contract, symbol: u.searchParams.get('symbol'), expiry: u.searchParams.get('expiry'), securityId: u.searchParams.get('securityId'), strike: +u.searchParams.get('strike'), type: u.searchParams.get('type') },
-        quote: watched ? { bid: 25, ask: 25.5, bidQty: 1100, askQty: 1100, ltp: 25.25, depthAt: Date.now() - (stale ? 20000 : 25), source: 'FIXTURE' } : { bid: null, ask: null, depthAt: null, ltp: null } }); }
+        quote: watched ? { bid: 25, ask: 25.5, bidQty: 1100, askQty: 1100, ltp: 25.25, depthAt: fixtureNow() - (stale ? 20000 : 25), source: 'FIXTURE' } : { bid: null, ask: null, depthAt: null, ltp: null } }); }
       if (u.pathname === '/api/stock-paper/state') return reply({ ok: true, paper: true, now: Date.now(), session: { open: true, entryOpen: true }, limits: { capitalPerTrade: 25000, slPct: 30, targetPct: 60 }, orders, positions, closed, aiStatus: { available: true, model: 'fixture-model', busy: false } });
       if (u.pathname === '/api/stock-paper/watch') { watched = true; return reply({ ok: true }); }
       if (u.pathname === '/api/stock-paper/orders') {
@@ -72,6 +87,40 @@ async function main() {
     const href = await page.$eval('#spOptionChart', e => e.getAttribute('href'));
     check(href.includes('tf=3') && href.includes('expiry=2026-10-27') && href.includes('type=CE') && href.includes('strike=1700'), 'browser exact option3m link preserves chosen identity');
     check(await page.$eval('#spContract .ag-ctr-brk', e => e.getAttribute('data-sid')) === '12345', 'existing broker helper receives exact security id');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('↑ ઉપરની'));
+    check((await page.$eval('#spMovementBody', e => e.textContent)).includes('અભ્યાસ: CALL') && movementRequests[0].symbol === 'HDFCBANK', 'selected stock loads a fresh upward study with completed-candle metrics');
+    movementMode = 'DOWN'; await page.click('#spMovementRefresh');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('↓ નીચેની'));
+    check((await page.$eval('#spMovementBody', e => e.textContent)).includes('અભ્યાસ: PUT') && await page.$eval('#spType', e => e.value) === 'CE' && await page.$eval('#spBuy', e => e.disabled), 'downward study changes neither option selection nor missing-quote buy eligibility');
+    movementMode = 'STALE'; await page.click('#spMovementRefresh');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('માહિતી જૂની છે'));
+    check((await page.$eval('#spMovementBody [data-movement-status]', e => e.dataset.movementStatus)) === 'WAIT', 'stale backend response loses its active direction');
+    movementMode = 'FAIL'; await page.click('#spMovementRefresh');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('ચાલની માહિતી મળી નથી'));
+    check((await page.$eval('#spMovementBody [data-movement-status]', e => e.dataset.movementStatus)) === 'UNAVAILABLE', 'failed refresh clears the prior movement');
+    movementMode = '404'; await page.click('#spMovementRefresh');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('server update બાકી છે'));
+    check((await page.$eval('#spMovementBody', e => e.textContent)).includes('Detection માટે server update બાકી છે'), 'old server route absence is explicit, not reported as no movement');
+    movementMode = 'DELAY'; const movementCount = movementRequests.length; await page.click('#spMovementRefresh');
+    for (let attempts = 0; !releaseMovement && attempts < 50; attempts++) await new Promise(resolve => setTimeout(resolve, 10));
+    check(typeof releaseMovement === 'function', 'fixture holds one movement response to exercise a selection race');
+    await page.click('#spRefresh'); await page.click('#spRefresh');
+    check(movementRequests.length === movementCount + 1, 'repeated refresh does not overlap the in-flight movement GET');
+    movementMode = 'DOWN'; await page.select('#spSymbol', 'TCS');
+    check(!(await page.$eval('#spMovementBody', e => e.textContent)).includes('અભ્યાસ: CALL'), 'new stock selection immediately clears the previous direction');
+    releaseMovement(); releaseMovement = null;
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('TCS') && document.querySelector('#spMovementBody').textContent.includes('અભ્યાસ: PUT'));
+    check(movementRequests.at(-1).symbol === 'TCS' && movementMaxActive === 1, 'late old-stock response is discarded and the latest selected stock is fetched once');
+    movementMode = 'UP'; await page.select('#spSymbol', 'HDFCBANK');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('HDFCBANK') && document.querySelector('#spMovementBody').textContent.includes('↑ ઉપરની'));
+    await page.evaluate(() => { const originalNow = Date.now; Date.now = () => originalNow() + 76000; window.fixtureResetMovementClock = () => { Date.now = originalNow; }; });
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('માહિતી જૂની છે'));
+    check(await page.$eval('#spMovementBody [data-movement-status]', e => e.dataset.movementStatus) === 'WAIT', 'displayed movement expires locally when no fresh response arrives for75seconds');
+    await page.evaluate(() => window.fixtureResetMovementClock());
+    movementMode = 'WAIT'; await page.click('#spMovementRefresh');
+    await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('હજુ એકતરફી ચાલની શરતો'));
+    check(posts.length === 0 && movementRequests.every(r => r.method === 'GET'), 'movement selection and refresh generate only read requests and no paper orders');
+    movementMode = 'UP'; await page.click('#spMovementRefresh'); await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('↑ ઉપરની'));
     await page.click('#spWatch'); await page.waitForFunction(() => !document.querySelector('#spBuy').disabled);
     check(posts[0].path.endsWith('/watch') && posts[0].body.contract.instrument === 'OPTSTK', 'Watch is an explicit exact-contract action');
     await page.$eval('#spControlToken', e => { e.value = 'fixture-control-only'; });
@@ -108,8 +157,9 @@ async function main() {
     check(await page.$eval('#spBuy', e => e.disabled), 'stale depth disables Live Paper Buy despite a displayed Ask');
     deny = true; await page.click('#spWatch'); await page.waitForFunction(() => document.querySelector('#spMessage').textContent.includes('પ્રવેશ મળ્યો નથી'));
     check(!(await page.$eval('#spMessage', e => e.textContent)).includes('fixture-control-only'), 'auth error remains readable without echoing credential'); deny = false;
+    await page.click('#spRefresh'); await page.waitForFunction(() => document.querySelector('#spMessage').textContent === 'માહિતી ફરી મેળવી.');
     for (const width of [1366, 390]) {
-      await page.setViewport({ width, height: 900 }); await new Promise(resolve => setTimeout(resolve, 200));
+      await page.setViewport({ width, height: 900 }); await page.evaluate(() => window.scrollTo(0, 0)); await new Promise(resolve => setTimeout(resolve, 200));
       const sizes = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
       check(sizes.scroll <= sizes.width + 1, `no page-level sideways overflow at ${width}px (${sizes.scroll}/${sizes.width})`);
       await page.screenshot({ path: path.join(output, `stock-paper-${width}.png`), fullPage: true });
