@@ -3,6 +3,8 @@
 
 Latest owner request “INDEX PAN ADD KARO” extends the One-side movement observation panel to the configured NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY and SENSEX indices. Their `one-side-index-v1` mode is explicitly price-only: no index volume/VWAP is fabricated. The original F&O stock detector retains volume/VWAP and eligibility/ban checks. Paper orders and news reports remain F&O stocks; no index-order authorization or strategy-validation claim follows from observation. Read PROGRESS-CODEX.md for verified activation, not the older pending note below.
 
+At 18:36 IST the owner reported saved report data was not visible after reopening the page. Data was intact; the UI had no reload restoration. Main2422ca38 is live on PID14576/boot1792155903105 and now restores the latest exact stock/expiry report with a read-only GET. Live desktop/mobile verified 360ONE's 14 news, 2 Futures and 78 Option rows with no POST/paid call. AI narrative remains unavailable because the existing key returns401; factual tables remain visible. See PROGRESS-CODEX.md.
+
 ## Latest owner direction — independent Codex work, 15 October
 
 The owner explicitly approved the complete Stock Paper + Gujarati OpenAI news/OI implementation plan and asked Codex to own backend, UI, tests and after-close activation in the **same bot**, independently of Claude. Use branch/worktree `codex/stock-paper-news`; preserve shared changes. Details: [feature documentation](docs/STOCK-PAPER-NEWS.md) and [Codex progress](PROGRESS-CODEX.md). No additional approval is needed for the approved feature or its after-close restart under the existing checks. Current key reuse and a $5/IST-day report cap are approved, alongside the ₹4,500/month/P3 guard. This authorizes paper stock options only, no broker orders.
