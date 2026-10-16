@@ -121,3 +121,5 @@ Source: saved S3 log, especially 2026-10-14 results and 2026-10-15 08:12 / 09:18
 ## Scope of this save
 
 The first save added the three-session archive, this index, and `AGENTS.md`. The follow-up added the owner's unchanged stock/stock-option learning reference and its index above. Neither save resolved approval rows, started scheduled tasks, ran backtests, restarted the bot, changed trading configuration, committed, or pushed. Future work should proceed from the user's next instruction and current evidence.
+
+16 October16:07 IST: index movement extension ACTIVATED in existing bot, main5d6a5c81, PID22308/boot1792147033186. Five configured index endpoints and desktop/mobile GET-only smoke passed; market-closed WAIT is correct, not missing activation. Next allowed restart17:08 IST. Detailed evidence in PROGRESS-CODEX.md supersedes older pending notes.
