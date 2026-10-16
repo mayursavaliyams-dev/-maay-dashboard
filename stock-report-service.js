@@ -21,6 +21,19 @@ function create(o={}) {
   const index=()=>sw.readJsonSync(indexFile,{fallback:{requests:{},hashes:{},active:null}});
   let current=null, storageError=null;
   function get(id) {if(!validId(id))return null;return sw.readJsonSync(file(id),{fallback:null});}
+  function latest(input={}) {
+    const symbol=typeof input.symbol==='string'?input.symbol.trim().toUpperCase():'', expiry=input.expiry;
+    if(!/^[A-Z0-9&-]{1,30}$/.test(symbol)||!/^\d{4}-\d{2}-\d{2}$/.test(expiry||''))return null;
+    const ix=index(), ids=new Set(Object.values(ix.requests||{}).map(x=>x&&x.id).filter(validId));
+    if(validId(ix.active?.id))ids.add(ix.active.id);
+    let best=null, bestAt=-1;
+    for(const id of [...ids].slice(-5000)){
+      const r=get(id);if(!r||r.symbol!==symbol||r.expiry!==expiry)continue;
+      const at=Date.parse(r.generatedAt||r.asOf||'');
+      if(!best||(Number.isFinite(at)?at:0)>=bestAt){best=r;bestAt=Number.isFinite(at)?at:0;}
+    }
+    return best;
+  }
   function persist(r){sw.writeJsonSync(file(r.id),r);return r;}
   const alive=pid=>{try{process.kill(pid,0);return true;}catch(_){return false;}};
   function recover() {
@@ -63,7 +76,7 @@ function create(o={}) {
     }catch(err){persist({...get(id),...(facts||{}),id,status:facts?'PARTIAL':'FAILED',ai:{status:'UNAVAILABLE',model:aiModule.MODEL,reason:'REPORT_DATA_OR_STORAGE_UNAVAILABLE'},missing:[...(facts?.missing||[]),'Report data could not be completed; no automatic paid retry.']});}
     finally {sw.withLock(indexFile,()=>{const ix=index();if(ix.active?.id===id)ix.active=null;sw.writeJsonSync(indexFile,ix);});current=null;}
   }
-  return {submit,get,status,recover,dir,markdown:id=>{const r=get(id);return r?markdown(r):null;}};
+  return {submit,get,latest,status,recover,dir,markdown:id=>{const r=get(id);return r?markdown(r):null;}};
 }
 const text=v=>String(v==null?'—':typeof v==='object'?JSON.stringify(v):v).replace(/[\r\n]+/g,' ').replace(/[\\`*_{}\[\]<>|]/g,'\\$&');
 const safeUrl=v=>{try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href.replace(/[()]/g,c=>encodeURIComponent(c)):null;}catch(_){return null;}};

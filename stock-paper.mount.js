@@ -27,6 +27,7 @@ function mount(app,o={}) {
   post('/orders/:id/cancel','cancel',req=>engine.cancel(req.params.id,req.body));
   post('/positions/:id/close','close',req=>engine.close(req.params.id,req.body));
   post('/reports','report',req=>reports.submit(req.body));
+  app.get(base+'/reports/latest',wrap((req,res)=>res.json({ok:true,report:reports.latest({symbol:req.query.symbol,expiry:req.query.expiry})})));
   app.get(base+'/reports/:id/markdown',wrap((req,res)=>{
     const md=reports.markdown(req.params.id);if(md==null)return res.status(404).json({ok:false,code:'REPORT_NOT_FOUND',reason:'Saved report not found'});
     res.setHeader('Content-Type','text/markdown; charset=utf-8');res.setHeader('Content-Disposition',`attachment; filename="${req.params.id}.md"`);res.send(md);

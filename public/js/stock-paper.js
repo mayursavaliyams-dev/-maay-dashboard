@@ -258,6 +258,7 @@
       // The server may return only its default expiry; explicitly request the selected future series.
       if (pick && j.expiry && pick !== j.expiry && !keepExpiry) return contracts(pick);
       strikes(j.spot);
+      await loadLatestReport();
     }
     async function refreshQuote() {
       var c = state.contract; if (!c) return;
@@ -284,7 +285,18 @@
     }
     async function refreshState() { var j = await request(apiRoot + '/state', undefined, undefined, true); if (!Array.isArray(j.positions) || !Array.isArray(j.orders) || !Array.isArray(j.closed)) throw new Error('Paper નોંધપોથીની માહિતી મળી નથી. જૂના આંકડા ફરી તપાસો.'); renderBook(j); if (j.ok === false || j.error) inform('Paper નોંધપોથી: ' + (j.error || j.reason || 'માહિતી અંશતઃ ઉપલબ્ધ છે.'), true); }
     function resetReport() { state.generation++; state.reportId = null; state.reportBusy = false; state.report = null; $('spReportStatus').textContent = 'હજુ બનાવ્યો નથી'; $('spReportBody').innerHTML = '<div class="sp-empty sp-report-empty"><span class="sp-empty-icon" aria-hidden="true">▤</span><h3>આ શેરનો રિપોર્ટ બનાવો</h3><p>સમાચાર, Futures અને CE / PE OI સ્રોત સાથે.</p></div>'; $('spDownload').hidden = true; $('spPrint').hidden = true; $('spGenerate').hidden = false; $('spGenerate').textContent = 'રિપોર્ટ બનાવો'; $('spReportRefresh').hidden = true; }
-    function showReport(r) { state.report = r; $('spReportBody').innerHTML = reportHtml(r); $('spReportStatus').textContent = { GENERATING: 'તૈયાર થાય છે…', COMPLETE: 'તૈયાર', PARTIAL: 'અંશતઃ માહિતી', FAILED: 'પૂર્ણ થયો નથી' }[r.status] || r.status || '—'; $('spReportStatus').className = 'sp-chip ' + (r.status === 'COMPLETE' ? 'sp-ok' : 'sp-warn'); var done = ['COMPLETE', 'PARTIAL', 'FAILED'].indexOf(r.status) >= 0; $('spDownload').hidden = !done; $('spPrint').hidden = !done; if (done) { $('spDownload').href = apiRoot + '/reports/' + encodeURIComponent(state.reportId) + '/markdown'; state.reportBusy = false; $('spGenerate').disabled = !$('spSymbol').value || !$('spExpiry').value; $('spGenerate').hidden = true; $('spReportRefresh').hidden = false; $('spReportRefresh').disabled = false; $('spReportRefresh').textContent = '↻ રિપોર્ટ Refresh'; } }
+    function showReport(r) { state.report = r; $('spReportBody').innerHTML = reportHtml(r); $('spReportStatus').textContent = { GENERATING: 'તૈયાર થાય છે…', COMPLETE: 'તૈયાર', PARTIAL: 'અંશતઃ માહિતી', FAILED: 'પૂર્ણ થયો નથી' }[r.status] || r.status || '—'; $('spReportStatus').className = 'sp-chip ' + (r.status === 'COMPLETE' ? 'sp-ok' : 'sp-warn'); var done = ['COMPLETE', 'PARTIAL', 'FAILED'].indexOf(r.status) >= 0; $('spDownload').hidden = !done; $('spPrint').hidden = !done; if (done) { $('spDownload').href = apiRoot + '/reports/' + encodeURIComponent(state.reportId) + '/markdown'; state.reportBusy = false; $('spGenerate').disabled = !$('spSymbol').value || !$('spExpiry').value; $('spGenerate').hidden = true; $('spReportRefresh').hidden = false; $('spReportRefresh').disabled = false; $('spReportRefresh').textContent = '↻ રિપોર્ટ Refresh'; } else { state.reportBusy = true; $('spGenerate').hidden = false; $('spGenerate').disabled = true; $('spGenerate').textContent = 'રિપોર્ટ તૈયાર થાય છે…'; $('spReportRefresh').hidden = true; } }
+    async function loadLatestReport() {
+      var gen = state.generation, symbol = $('spSymbol').value, expiry = $('spExpiry').value;
+      if (!symbol || !expiry || state.stopped) return;
+      try {
+        var j = await request(apiRoot + '/reports/latest?symbol=' + encodeURIComponent(symbol) + '&expiry=' + encodeURIComponent(expiry));
+        if (gen !== state.generation || symbol !== $('spSymbol').value || expiry !== $('spExpiry').value || state.stopped || !j.report) return;
+        if (j.report.symbol !== symbol || j.report.expiry !== expiry || typeof j.report.id !== 'string') throw new Error('Saved report response mismatch');
+        state.reportId = j.report.id; state.reportBusy = j.report.status === 'GENERATING'; showReport(j.report);
+        if (state.reportBusy) await pollReport();
+      } catch (err) { if (err.status !== 404) throw err; }
+    }
     async function pollReport() { var id = state.reportId, gen = state.generation; if (!id || !state.reportBusy) return; var j = await request(apiRoot + '/reports/' + encodeURIComponent(id)); if (gen === state.generation && id === state.reportId) showReport(j.report); }
     $('spSymbol').addEventListener('change', function () { resetReport(); if ($('spMovementSymbol').value === '__STOCK__') selectMovement(); else renderMovement(); contracts().catch(fail); });
     $('spMovementSymbol').addEventListener('change', selectMovement);

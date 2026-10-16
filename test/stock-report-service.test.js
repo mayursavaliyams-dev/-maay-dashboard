@@ -13,9 +13,11 @@ const done=async id=>{for(let i=0;i<100;i++){const r=service.get(id);if(r.status
   const first=service.submit(args);assert(first.ok);assert.equal(service.submit(args).id,first.id);assert.equal(service.submit({...args,symbol:'OTHER'}).code,'REQUEST_ID_CONFLICT');assert.equal(service.submit({...args,requestId:'different_req'}).code,'GENERATION_BUSY');
   const r=await done(first.id);assert.equal(r.status,'PARTIAL');assert.equal(r.news.length,1);assert.equal(calls,1);
   const second=service.submit({...args,requestId:'report_request_2'});await done(second.id);assert.equal(calls,1,'unchanged evidence never automatically retries paid failure');assert.equal(builds,2);assert.equal(service.get(second.id).reusedFrom,first.id);
+  assert.equal(service.latest({symbol:'TEST',expiry:'2026-10-27'}).id,second.id,'latest matching saved report is restored after reload');
+  assert.equal(service.latest({symbol:'OTHER',expiry:'2026-10-27'}),null);assert.equal(service.latest({symbol:'../TEST',expiry:'bad'}),null);
   const before=fs.statSync(path.join(temp,second.id+'.json')).mtimeMs;service.get(second.id);service.markdown(second.id);assert.equal(fs.statSync(path.join(temp,second.id+'.json')).mtimeMs,before,'GETs do not mutate');
   const md=service.markdown(first.id);assert(!md.includes('](javascript:'));assert(md.includes('\\<script\\>'));assert(md.includes('API\\_TIMEOUT')&&md.includes('history missing'));
   assert.equal(mod.evidenceHash(facts),mod.evidenceHash({...facts,asOf:'2026-10-15T11:00:00Z',newsWindow:{...facts.newsWindow,to:'2026-10-15T11:00:00Z'}}),'unchanged evidence time does not bust cache');assert.notEqual(mod.evidenceHash(facts),mod.evidenceHash({...facts,news:[]}));
   fs.writeFileSync(path.join(temp,'index.json'),JSON.stringify({requests:{},hashes:{},active:{id:first.id,pid:2147483647}}));fs.writeFileSync(path.join(temp,first.id+'.json'),JSON.stringify({...r,status:'GENERATING'}));service.recover();assert.equal(service.get(first.id).ai.reason,'RESTART_INTERRUPTED_NO_AUTOMATIC_RETRY');
-  console.log('stock-report-service: 21 checks PASS');
+  console.log('stock-report-service: 24 checks PASS');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>fs.rmSync(temp,{recursive:true,force:true}));

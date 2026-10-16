@@ -15,6 +15,7 @@ All mutations are PAPER ONLY and wrapped by injected `control(action)`. GETs do 
 - POST `/api/stock-paper/positions/:id/close` `{requestId}` => `{ok,...}`
 - POST `/api/stock-paper/reports` `{symbol,expiry,newsDays:7,requestId}` => `{ok:true,id,status}`; asynchronous saved job, existing identical evidence reused.
 - GET `/api/stock-paper/reports/:id` => `{ok:true,report}`. Report fields below. UI polls until COMPLETE/PARTIAL/FAILED, factual report retained when AI unavailable.
+- GET `/api/stock-paper/reports/latest?symbol=&expiry=` => `{ok:true,report|null}`. Read-only saved-report lookup; the UI restores the latest matching factual report after page reload or stock/expiry selection.
 - GET `/api/stock-paper/reports/:id/markdown` returns attachment text/markdown for saved report (root exports).
 
 Contract = `{symbol,securityId,segment:'NSE_FNO',instrument:'OPTSTK',expiry,strike,type:'CE'|'PE',lot,tick}`. Require exact identity matching authoritative master. Default selected expiry > today, ATM, one lot; user chooses CE/PE. All timestamps ms or explicit ISO, session dates YYYY-MM-DD IST.

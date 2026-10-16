@@ -80,5 +80,7 @@ check(rail.includes("h: '/stock-paper.html'") && rail.includes("t: 'Stock Paper'
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]); check(new Set(ids).size === ids.length, 'page ids are unique');
 check(/id="spControlToken" type="password" autocomplete="off"/.test(page), 'optional control credential input is masked and not auto-saved');
 check(page.includes('id="spMovementSymbol"') && page.includes('value="__STOCK__"') && page.indexOf('id="spMovementSymbol"') < page.indexOf('id="spOrderForm"'), 'movement selector is separate from the paper-order form and defaults to following the stock');
-check(page.includes('/js/stock-paper.js?v=20261016b') && page.includes('/css/stock-paper.css?v=20261016b'), 'index UI has a fresh script and stylesheet cache version');
+check(page.includes('/js/stock-paper.js?v=20261016c') && page.includes('/css/stock-paper.css?v=20261016c'), 'saved-report restore UI has a fresh script and stylesheet cache version');
+const source = fs.readFileSync(path.join(__dirname, '../public/js/stock-paper.js'), 'utf8');
+check(source.includes('/reports/latest?symbol=') && source.includes('await loadLatestReport()'), 'selected stock and expiry restore their latest saved report without a paid POST');
 console.log(`ui-stock-paper: ${n} passed`);

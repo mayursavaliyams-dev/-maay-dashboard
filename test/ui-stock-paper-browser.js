@@ -27,7 +27,7 @@ async function main() {
     browser = await puppeteer.launch({ executablePath: browserPath, headless: 'new', args: ['--no-first-run', '--disable-extensions'], userDataDir: path.join(output, 'profile') });
     const page = await browser.newPage(), errors = [], posts = [], quoteLots = [], movementRequests = [];
     let movementMode = 'UP', releaseMovement = null, movementActive = 0, movementMaxActive = 0, movementUniverseCalls = 0, movementUniverse404 = false;
-    let watched = false, stale = false, deny = false, poll = 0;
+    let watched = false, stale = false, deny = false, poll = 0, latestReport = null, latestCalls = 0;
     const positions = [], orders = [], closed = [];
     await page.evaluateOnNewDocument(offset => { const realNow = Date.now; Date.now = () => realNow() + offset; }, fixtureOffset);
     page.on('pageerror', e => errors.push(e.message));
@@ -73,8 +73,9 @@ async function main() {
       }
       if (u.pathname === '/api/stock-paper/positions/pos-1/close') { closed.push({ ...positions.shift(), status: 'CLOSED', exitPrice: 26, pnl: 550, closedAt: Date.now(), exitReason: 'MANUAL' }); return reply({ ok: true }); }
       if (u.pathname === '/api/stock-paper/orders/order-1/cancel') { orders[0].status = 'CANCELLED'; return reply({ ok: true }); }
+      if (u.pathname === '/api/stock-paper/reports/latest') { latestCalls++; return reply({ ok: true, report: latestReport && latestReport.symbol === u.searchParams.get('symbol') && latestReport.expiry === u.searchParams.get('expiry') ? latestReport : null }); }
       if (u.pathname === '/api/stock-paper/reports') { poll = 0; return reply({ ok: true, id: 'fixture-report', status: 'GENERATING' }); }
-      if (u.pathname === '/api/stock-paper/reports/fixture-report') { poll++; return reply({ ok: true, report: poll < 2 ? { symbol: 'HDFCBANK', expiry: FIX.contract.expiry, status: 'GENERATING', ai: { status: 'PENDING' } } : FIX.report() }); }
+      if (u.pathname === '/api/stock-paper/reports/fixture-report') { poll++; const report = poll < 2 ? { id: 'fixture-report', symbol: 'HDFCBANK', expiry: FIX.contract.expiry, status: 'GENERATING', ai: { status: 'PENDING' } } : { ...FIX.report(), id: 'fixture-report' }; if (report.status !== 'GENERATING') latestReport = report; return reply({ ok: true, report }); }
       if (u.pathname === '/api/market-calendar') return reply({ holidays: [], yearCovered: true });
       if (u.pathname === '/api/option-system') return reply({ ok: true, values: { brokerChart: {} } });
       if (u.pathname === '/api/chart/universe') return reply({ ok: true, stocks: ['HDFCBANK'], indices: [] });
@@ -196,9 +197,10 @@ async function main() {
     await page.screenshot({ path: path.join(output, 'stock-paper-mobile-light.png'), fullPage: true });
     const postsBeforeUniverseFailure = posts.length; movementUniverse404 = true;
     await page.reload({ waitUntil: 'networkidle0' });
-    await page.waitForFunction(() => document.querySelector('#spMovementUniverseStatus').textContent.includes('server update બાકી છે') && document.querySelector('#spMovementBody').textContent.includes('HDFCBANK'));
+    await page.waitForFunction(() => document.querySelector('#spMovementUniverseStatus').textContent.includes('server update બાકી છે') && document.querySelector('#spMovementBody').textContent.includes('HDFCBANK') && document.querySelector('#spReportStatus').textContent === 'તૈયાર');
     check(await page.$eval('#spMovementSymbol', e => e.value) === '__STOCK__' && await page.$eval('#spMovementSymbol', e => e.disabled) && await page.$$eval('#spMovementSymbol option', xs => xs.length) === 1, 'missing index-universe route leaves a clear message and working stock-follow mode');
     check(!(await page.$eval('#spWatch', e => e.disabled)) && (await page.$eval('#spReportSelection', e => e.textContent)).startsWith('HDFCBANK') && posts.length === postsBeforeUniverseFailure, 'universe404 does not block stock paper/report controls or create a mutation');
+    check((await page.$eval('#spReportBody', e => e.textContent)).includes('સમાચાર અને OIને અલગ પુરાવા') && latestCalls > 1, 'page reload automatically restores the latest matching saved factual report');
     check(errors.length === 0, 'no browser JavaScript errors: ' + errors.join('; '));
     check(apiReachedServer === 0 && externalRequests === 0, 'all API traffic intercepted; no production or external requests');
     console.log(`ui-stock-paper-browser: ${n} passed; screenshots: ${output}`);
