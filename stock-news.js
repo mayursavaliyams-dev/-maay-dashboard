@@ -69,6 +69,7 @@ function fromMedia(item, sourceHealth = {}) {
     source: item.source || null, sourceName: item.sourceName || (src && src.name) || item.source || null,
     publishedAt: iso(pub), capturedAt: iso(cap), lagMin: pub !== null && cap !== null ? r0((cap - pub) / 60000) : null,
     symbols: Array.isArray(item.stocks) ? item.stocks : [], sectors: Array.isArray(item.sectors) ? item.sectors : [],
+    impactScore: Number.isFinite(Number(item.impactScore)) ? Number(item.impactScore) : null,
     duplicateOf: item.duplicateOf || null,
     /* the outlet dated it well before we fetched it (news-engine BACKDATED_DAYS) */
     backdated: item.backdated ? { days: item.backdatedDays ?? null, why: 'the outlet\'s own publish date is days older than the moment we fetched it — the feed is serving an old article as new' } : null,

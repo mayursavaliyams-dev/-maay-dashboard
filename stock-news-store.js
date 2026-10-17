@@ -82,6 +82,7 @@ class StockNewsStore {
       v: SCHEMA, id: it.id, day: istDate(now), writtenAt: new Date(now).toISOString(),
       kind: it.kind, tier: it.tier, title: it.title, url: it.url || null,
       source: it.source || null, sourceName: it.sourceName || null, category: it.category || null,
+      impactScore: Number.isFinite(Number(it.impactScore)) ? Number(it.impactScore) : null,
       publishedAt: it.publishedAt || null, capturedAt: it.capturedAt || null, lagMin: it.lagMin ?? null,
       symbols: Array.isArray(it.symbols) ? it.symbols : [], sectors: Array.isArray(it.sectors) ? it.sectors : [],
       duplicateOf: it.duplicateOf || null,

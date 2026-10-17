@@ -10027,6 +10027,28 @@ function _loadSavedNews() {
 }
 try { console.log(`[stock-news] restored ${_loadSavedNews()} saved rows (${_stockNewsStore.status().days} days on disk)`); }
 catch (e) { console.warn(`[stock-news] could not read the saved rows: ${e.message} — the panel starts with live items only`); }
+/* The standalone All Stock News page needs up to seven calendar days. Read the
+   append-only stock-news store, then let the live copy win for matching ids. */
+function _allStockNewsItems({ hours = 168, now = Date.now() } = {}) {
+  const days = Math.min(8, Math.max(1, Math.ceil(hours / 24) + 1));
+  const byId = new Map(); let badLines = 0; let daysRead = 0;
+  for (let i = days - 1; i >= 0; i--) {
+    const day = new Date(now + 330 * 60000 - i * 86400000).toISOString().slice(0, 10);
+    const saved = _stockNewsStore.read(day); badLines += saved.badLines || 0;
+    if (saved.exists) daysRead++;
+    for (const row of saved.rows || []) if (row && row.id) byId.set(row.id, row);
+  }
+  const live = _stockNewsItems();
+  for (const row of live.items || []) if (row && row.id) byId.set(row.id, row);
+  let mediaSources = [], mediaError = null;
+  try { mediaSources = (newsEngine.silence(now).sources || []).map((x) => ({ id: x.id, name: x.name, status: x.status, lastOkAt: x.lastOkAt, lastNewItemAt: x.lastNewItemAt })); }
+  catch (e) { mediaError = e.message; }
+  const filingStatus = _nseRss.status();
+  return { items: [...byId.values()], coverage: { requestedDays: days, daysRead, badLines,
+    store: _stockNewsStore.status(), builtAt: live.at ? new Date(live.at).toISOString() : null,
+    mediaSources, mediaError, filings: { source: filingStatus.source, lastOkAt: filingStatus.lastOkAt ? new Date(filingStatus.lastOkAt).toISOString() : null, lastError: filingStatus.lastError || null },
+    note: daysRead < days ? `${days - daysRead} day(s) have no saved stock-news file; that means coverage is incomplete, not that there was no news.` : null } };
+}
 function _stockNewsItems() {
   const now = Date.now();
   if (now - _stockNewsCache.at < 60000) return _stockNewsCache;
@@ -15461,6 +15483,10 @@ catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:'
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
 /* <<< option-system mount <<< */
+try { require('./all-stock-news.mount.js').mount(app, {
+  getItems: (o) => _allStockNewsItems(o), getSymbols: () => _soStore.symbols(),
+}); console.log('[all-stock-news] mounted — GET /api/all-stock-news (F&O stocks, read only)'); }
+catch (e) { console.error('[all-stock-news] mount failed:', e.message); }
 // Owner-approved independent Codex Stock Paper + Gujarati news/OI reports.
 let _stockPaper = null;
 try { _stockPaper = require('./stock-paper.mount.js').mount(app, { control, gate: _paperGate }); console.log('[stock-paper] mounted — PAPER ONLY, route prefix /api/stock-paper'); }

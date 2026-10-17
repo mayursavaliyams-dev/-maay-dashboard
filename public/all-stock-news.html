@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>All Stock News | Antigravity Pro</title><link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/tokens.css"><link rel="stylesheet" href="/css/app.css">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,"Noto Sans Gujarati",sans-serif}main{max-width:1700px;padding:18px 18px 40px}h1{font-size:1.45rem;margin:0}.sub,.muted{color:var(--muted)}.sub{margin:5px 0 15px;font-size:.83rem;line-height:1.5}.notice{background:var(--warn-surface);border:1px solid var(--amber);border-radius:10px;padding:9px 12px;font-size:.8rem;margin-bottom:12px}.kpis{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:8px;margin:10px 0}.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}.kpi span{display:block;color:var(--muted);font-size:.7rem}.kpi b{font-size:1.25rem}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}input,select,button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:inherit;font-size:.8rem}input{min-width:190px}button{cursor:pointer;font-weight:800}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}table{width:100%;min-width:1080px;border-collapse:collapse;font-size:.78rem}th{position:sticky;top:0;background:var(--panel2);text-align:left;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.04em}th,td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}.time{white-space:nowrap}.headline{font-weight:750;font-size:.85rem;line-height:1.35;margin-top:6px}.why,.sources{font-size:.71rem;color:var(--muted);margin-top:5px;line-height:1.4}.sources a{color:var(--blue)}.tag{display:inline-block;border-radius:999px;padding:3px 7px;margin:1px;font-size:.66rem;font-weight:850;background:var(--panel2);border:1px solid var(--line)}.cat-COURT_LEGAL{color:#f59e0b}.cat-FRAUD_GOVERNANCE{color:#fb7185}.cat-CEO_MANAGEMENT{color:#60a5fa}.cat-EMPLOYEE_LABOUR{color:#c084fc}.low{background:#451a03;border-color:#f59e0b;color:#fbbf24}.multi{color:#34d399}.correction{color:#22d3ee}.empty{text-align:center;padding:34px;color:var(--muted)}#state{font-size:.75rem;color:var(--muted);margin-left:auto}.error{color:var(--red)}
+    @media(min-width:1900px){main{max-width:2400px}}@media(min-width:2560px){main{max-width:2800px}}
+    @media(max-width:850px){main{padding:12px 10px 30px}.kpis{grid-template-columns:repeat(2,1fr)}.bar>*{flex:1 1 145px}#state{flex-basis:100%}.table-wrap{max-width:100%;overflow:visible;border:0;background:transparent}table,tbody,tr,td{display:block;width:100%}table{min-width:0}thead{display:none}tr{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:9px;padding:8px}td{border:0;padding:5px 7px 5px 92px;min-height:27px;position:relative}td:before{position:absolute;left:7px;top:6px;width:78px;color:var(--muted);font-size:.64rem;text-transform:uppercase}td:nth-child(1):before{content:'સમય'}td:nth-child(2):before{content:'Stock'}td:nth-child(3):before{content:'વિભાગ'}td:nth-child(4):before{content:'સમાચાર'}td:nth-child(5):before{content:'Coverage'}td:nth-child(6):before{content:'Score'}.headline{margin-top:5px}.empty{padding:30px 8px}}
+  </style>
+</head>
+<body><main>
+  <h1>All Stock News</h1>
+  <div class="sub">માત્ર NSE F&amp;O stocks · Court, Fraud, CEO/Management, Employee/Labour અને ઓછી coverageવાળી મોટી news</div>
+  <div class="notice"><b>LOW SPREAD</b> = botના collectorsને material news માત્ર 1 independent sourceમાં મળી. તેનો અર્થ news છુપાવવામાં આવી છે, સાચી છે, અથવા ભાવ કઈ દિશામાં જશે એવો નથી.</div>
+  <div id="coverage" class="sub">Source coverage લોડ થઈ રહ્યું છે…</div>
+  <section class="kpis">
+    <div class="kpi"><span>કુલ stories</span><b id="kTotal">—</b></div><div class="kpi"><span>Official</span><b id="kOfficial">—</b></div>
+    <div class="kpi"><span>LOW SPREAD</span><b id="kLow">—</b></div><div class="kpi"><span>Court / Legal</span><b id="kCourt">—</b></div>
+    <div class="kpi"><span>Fraud / Governance</span><b id="kFraud">—</b></div><div class="kpi"><span>CEO + Employee</span><b id="kPeople">—</b></div>
+  </section>
+  <section class="bar">
+    <select id="hours"><option value="24">છેલ્લા 24 કલાક</option><option value="48">છેલ્લા 2 દિવસ</option><option value="168" selected>છેલ્લા 7 દિવસ</option></select>
+    <input id="symbol" list="symbols" placeholder="Stock symbol — ALL"><datalist id="symbols"></datalist>
+    <select id="category"><option value="ALL">બધી news</option><option value="COURT_LEGAL">Court / Legal</option><option value="FRAUD_GOVERNANCE">Fraud / Governance</option><option value="CEO_MANAGEMENT">CEO / Management</option><option value="EMPLOYEE_LABOUR">Employee / Labour</option><option value="GENERAL">General</option></select>
+    <select id="spread"><option value="ALL">બધી coverage</option><option value="LOW_SPREAD">LOW SPREAD</option><option value="MULTI_SOURCE">Multiple sources</option><option value="SINGLE_SOURCE">Single source</option></select>
+    <input id="search" placeholder="Headlineમાં શોધો"><button id="refresh" type="button">Refresh</button><span id="state">Loading…</span>
+  </section>
+  <div class="table-wrap"><table><thead><tr><th>સમય (IST)</th><th>Stock</th><th>વિભાગ</th><th>સમાચાર + સ્થિતિ</th><th>Coverage + Sources</th><th>Material score</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+  <p class="sub">Material score માત્ર prioritisation માટે છે; prediction probability કે CALL/PUT signal નથી. “ડેટા મળ્યો નથી” હોય તો source coverage અધૂરી માનવી.</p>
+  <datalist id="unused"></datalist>
+  <script src="/js/ui-kit.js?v=20261013f"></script><script src="/js/all-stock-news.js?v=20261017a"></script><script src="/js/rail.js"></script>
+  <script>
+  (function(){'use strict';var $=function(id){return document.getElementById(id)},last=null;
+    function val(id){return $(id).value.trim()}
+    function q(){var p=new URLSearchParams({hours:val('hours'),category:val('category'),spread:val('spread')});var s=val('symbol').toUpperCase();if(s)p.set('symbol',s);return p}
+    function metrics(d){var c=d.counts||{},v=d.coverage||{},src=v.mediaSources||[],bad=src.filter(function(x){return x.status==='SILENT'||x.status==='FAIL'}).length,unknown=src.filter(function(x){return x.status==='UNKNOWN'}).length;$('kTotal').textContent=d.total;$('kOfficial').textContent=c.official||0;$('kLow').textContent=c.lowSpread||0;$('kCourt').textContent=c.courtLegal||0;$('kFraud').textContent=c.fraudGovernance||0;$('kPeople').textContent=(c.management||0)+(c.employee||0);$('coverage').textContent='Coverage: '+src.length+' media feeds ('+bad+' problem, '+unknown+' unknown) · NSE filings '+(v.filings&&v.filings.lastOkAt?'checked':'ડેટા મળ્યો નથી')+' · saved days '+(v.daysRead==null?'—':v.daysRead+'/'+v.requestedDays)+(v.note?' · '+v.note:'')}
+    function filter(){if(!last)return;var s=val('search').toLowerCase();var rows=s?(last.rows||[]).filter(function(r){return ((r.symbols||[]).join(' ')+' '+r.title).toLowerCase().includes(s)}):last.rows;$('rows').innerHTML=AllStockNewsUI.render({rows:rows})}
+    async function load(){var b=$('refresh');b.disabled=true;$('state').className='';$('state').textContent='Loading…';try{var r=await fetch('/api/all-stock-news?'+q(),{cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||('HTTP '+r.status));last=d;metrics(d);$('symbols').innerHTML=(d.symbols||[]).map(function(x){return '<option value="'+AllStockNewsUI.esc(x)+'">'}).join('');filter();$('state').textContent=AllStockNewsUI.fmtTime(d.at)+' · '+d.hours+'h coverage'}catch(e){last={rows:[]};$('rows').innerHTML='<tr><td colspan="6" class="empty error">ડેટા મળ્યો નથી · '+AllStockNewsUI.esc(e.message)+'</td></tr>';$('state').className='error';$('state').textContent='Unavailable'}finally{b.disabled=false}}
+    ['hours','category','spread'].forEach(function(id){$(id).addEventListener('change',load)});$('symbol').addEventListener('change',load);$('search').addEventListener('input',filter);$('refresh').addEventListener('click',load);load();
+  })();
+  </script>
+</main></body></html>

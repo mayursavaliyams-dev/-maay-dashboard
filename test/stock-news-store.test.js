@@ -40,7 +40,7 @@ const store = new S.StockNewsStore({ dir: tmp, now: () => clock });
 /* ── §1 what is written ──────────────────────────────────────────────────── */
 console.log('  §1 — written once, on the day we first saw it');
 {
-  const items = N.collect({ media: [media('a'), media('b', { stocks: [] })],
+  const items = N.collect({ media: [media('a', { impactScore: 88 }), media('b', { stocks: [] })],
     filings: [{ company: 'AAA Limited', symbols: ['AAA'], category: 'Outcome of Board Meeting', text: 'results',
                 attachment: 'https://nsearchives.nseindia.com/corporate/AAA.pdf', at: Date.parse('2026-09-17T07:40:00Z') }] });
   const r = store.record(items);
@@ -56,7 +56,8 @@ console.log('  §1 — written once, on the day we first saw it');
     'the filing keeps its exchange time, its stock, and the fact that its link really is an NSE one');
   ok(filing.writtenAt === new Date(T0).toISOString() && filing.day === '2026-09-17', 'and when we wrote it');
   const m = day.rows.find((x) => x.kind === 'MEDIA');
-  ok(m.lagMin === 20 && m.sourceName === 'Mint Markets' && m.sectors.join() === 'IT', 'the media row keeps how late we saw it, the outlet and the sector');
+  ok(m.lagMin === 20 && m.sourceName === 'Mint Markets' && m.sectors.join() === 'IT' && m.impactScore === 88,
+    'the media row keeps how late we saw it, the outlet, sector and material-impact score');
 }
 
 /* ── §2 a government action is kept even with no F&O stock ───────────────── */
