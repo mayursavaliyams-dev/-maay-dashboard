@@ -84,6 +84,8 @@
   .card h3{ margin:0 0 9px; font-size:.76rem; font-weight:950; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:7px; }
   .card h3::before{ content:""; width:7px; height:7px; border-radius:2px; background:var(--cyan); opacity:.9; }
   .card h3 .tag{ margin-left:auto; font-size:.64rem; font-weight:850; letter-spacing:0; text-transform:none; padding:2px 6px; border-radius:4px; background:var(--sk-well); color:var(--muted); border:1px solid var(--border); }
+  .tableScroll{ width:100%; overflow-x:auto; }
+  .quarterTable{ min-width:940px; }
   .kv{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; font-size:.84rem; }
   .kv .k{ color:var(--muted); font-weight:650; padding:2px 0; min-width:0; }
   .kv .v{ font-family:var(--font-num); font-weight:800; text-align:right; padding:2px 0; }
@@ -606,9 +608,16 @@ function fundamental() {
     f.yearly.map(r => `<tr><td>${esc(r.period)}</td><td>${money(r.revenue) ?? '—'}</td><td>${money(r.profit) ?? '—'}</td></tr>`).join('')
   }</tbody></table>` : `<div class="prose">${NA}</div>`;
 
-  const quarterly = (f.quarterly||[]).length ? `<table><thead><tr><th>Quarter</th><th>Revenue</th><th>Profit</th></tr></thead><tbody>${
-    f.quarterly.map(r => `<tr><td>${esc(r.period)}</td><td>${money(r.revenue) ?? '—'}</td><td>${money(r.profit) ?? '—'}</td></tr>`).join('')
-  }</tbody></table>` : `<div class="prose">${NA}</div>`;
+  const quarterLabel = period => { const d = /^\d{4}-\d{2}-\d{2}$/.test(String(period||'')) ? new Date(period+'T00:00:00Z') : null;
+    return d && !isNaN(d) ? d.toLocaleDateString('en-IN',{month:'short',year:'numeric',timeZone:'UTC'}) : String(period||'—'); };
+  const qh = (f.quarterlyHistory||[]).slice(0,12);
+  const roiCoverage = qh.filter(r => isNum(r.roi)).length;
+  const quarterly = qh.length ? `<div class="tableScroll"><table class="quarterTable"><thead><tr><th>Quarter</th><th>Revenue</th><th>Profit / Loss</th><th>EPS</th><th>Profit margin</th><th>ROI</th><th>QoQ profit Δ</th><th>Profit / loss point</th></tr></thead><tbody>${
+    qh.map(r => { const deltaCls = !isNum(r.profitChange) ? '' : (r.profitChange>=0?'up':'dn');
+      const point = r.point === 'LOSS' ? ['LOSS','dn'] : r.point === 'PROFIT_DOWN' ? ['PROFIT ↓','dn'] : r.point === 'PROFIT_UP' ? ['PROFIT ↑','up'] : r.point === 'FLAT' ? ['FLAT','flat'] : ['—',''];
+      return `<tr><td>${esc(quarterLabel(r.period))}</td><td>${money(r.revenue) ?? '—'}</td><td class="${isNum(r.profit)&&r.profit<0?'dn':''}">${money(r.profit) ?? '—'}</td><td>${n(r.eps) ?? '—'}</td><td>${pc(r.profitMargin) ?? '—'}</td><td>${pc(r.roi) ?? '—'}</td><td class="${deltaCls}">${isNum(r.profitChange)?money(r.profitChange):'—'}${isNum(r.profitChangePct)?` (${r.profitChangePct>=0?'+':''}${n(r.profitChangePct)}%)`:''}</td><td><span class="pill ${point[1]}">${point[0]}</span></td></tr>`;
+    }).join('')
+  }</tbody></table></div><div class="note"><b>${qh.length}/12 quarters available.</b> Profit margin = net profit ÷ revenue. ROI = quarterly net profit ÷ invested capital at quarter end (derived, not annualised); invested capital is available for <b>${roiCoverage}/${qh.length}</b> quarters. Missing source values stay blank; quarters are never invented.${f.quarterlyHistorySource?` Source: ${f.quarterlyHistorySourceUrl?`<a href="${esc(f.quarterlyHistorySourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(f.quarterlyHistorySource)}</a>`:esc(f.quarterlyHistorySource)}.`:''}</div>` : `<div class="prose">${NA}</div>`;
 
   const eps = (f.quarterlyEps||[]).length ? `<table><thead><tr><th>Quarter</th><th>EPS</th><th>Estimate</th><th>Beat</th></tr></thead><tbody>${
     f.quarterlyEps.map(r => { const beat = isNum(r.eps) && isNum(r.estimate) ? r.eps - r.estimate : null;
@@ -663,10 +672,12 @@ function fundamental() {
     ]) + `<div class="note">The <b>indicated</b> rate, not the trailing one: a company that has declared a dividend but not yet paid a full year of them shows a trailing 0, which would read as paying nothing.</div>`)}
   </div>
 
-  <div class="cols c3" style="margin-top:10px">
+  <div class="cols c2" style="margin-top:10px">
     ${card('Yearly results', yearly, f.currency || 'INR')}
-    ${card('Quarterly results', quarterly, f.currency || 'INR')}
     ${card('Quarterly EPS vs estimate', eps)}
+  </div>
+  <div style="margin-top:10px">
+    ${card('Quarterly results · latest 12', quarterly, `${qh.length}/12 · ${f.currency || 'INR'}`)}
   </div>`;
 }
 

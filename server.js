@@ -12125,8 +12125,8 @@ app.get('/api/agents/stock', async (req, res) => {
     // ex-dividend dates, the analyst rating distribution, shareholding, insider
     // filings, forward estimates, a computed technical block and similar stocks.
     // Off by default — the agents pipeline polls this route and renders none of
-    // it, so the extra modules and the two extra calls would be paid for on a
-    // timer with no reader.
+    // it, so the extra modules and the three deep calls (quarter history,
+    // technical chart and peers) would be paid for on a timer with no reader.
     const deep = /^(1|true|yes)$/i.test(String(req.query.deep || ''));
     const out = await stockAnalyst.analyze(q, { newsItems: newsEngine.items, yf, deep });
     if (out.ok) agentsEngine.noteAnalyst(out);

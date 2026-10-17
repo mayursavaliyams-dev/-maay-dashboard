@@ -35,8 +35,35 @@ const SACODE = SA.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 // source with its line breaks flattened, or the test fails on a newline rather than
 // on a missing reason.
 const SAFLAT = SA.replace(/\s*\r?\n\s*(\/\/|\*)?\s*/g, ' ');
+const { buildQuarterlyHistory } = require(path.join(ROOT, 'stock-analyst.js'));
 
 console.log('stock-fundamentals');
+
+// ── @test:unit — latest 12 quarters and derived quarter metrics ─────────────
+{
+  const rows = Array.from({ length: 13 }, (_, i) => ({
+    date: new Date(Date.UTC(2023 + Math.floor(i / 4), (i % 4) * 3 + 2, 31)),
+    periodType: '3M', totalRevenue: 1000 + i * 100,
+    netIncome: i === 12 ? -120 : 100 + i * 10,
+    dilutedEPS: 2 + i / 10, investedCapital: i === 11 ? null : 2000 + i * 100,
+  }));
+  const q = buildQuarterlyHistory(rows);
+  assert.strictEqual(q.length, 12); n++;
+  assert.ok(q[0].period > q[11].period); n++;
+  assert.strictEqual(q[0].point, 'LOSS'); n++;
+  assert.strictEqual(q[0].profitMargin, -5.45); n++;
+  assert.strictEqual(q[0].roi, -3.75); n++;
+  assert.strictEqual(q[1].roi, null); n++;
+  assert.strictEqual(q[0].profitChange, -330); n++;
+  const merged = buildQuarterlyHistory([
+    { date: '2026-06-30', periodType: '3M', totalRevenue: 200, netIncome: 20, investedCapital: 400 },
+    { date: '2026-06-30', periodType: '3M', totalRevenue: null, netIncome: 22, dilutedEPS: 2.2 },
+  ]);
+  assert.strictEqual(merged[0].revenue, 200); n++;
+  assert.strictEqual(merged[0].profit, 22); n++;
+  assert.strictEqual(merged[0].investedCapital, 400); n++;
+  console.log('  ✓ latest 12 quarters are newest-first; margin, ROI and loss point are derived without filling missing inputs');
+}
 
 // ── @test:unit — the ROE rule, exercised directly ────────────────────────────
 {
@@ -108,15 +135,20 @@ console.log('stock-fundamentals');
     'the card says so, so a reader does not assume the probability moved');
 }
 
-// ── @test:performance — one extra call, and only on demand ─────────────────
+// ── @test:performance — history is one parallel deep-only call ─────────────
 {
   // Bounded at _deepPanels, which is where _getFundamentals now ends. Slicing to
   // `analyze` would sweep in the deep-mode fetchers below it and count their
   // calls as this function's.
   const f = SACODE.slice(SACODE.indexOf('async function _getFundamentals'),
                          SACODE.indexOf('function _deepPanels'));
-  const calls = (f.match(/await yf\./g) || []).length;
-  ok(calls === 1, `one quoteSummary call, not one per module (${calls})`);
+  const summaryCalls = (f.match(/yf\.quoteSummary\(/g) || []).length;
+  const historyCalls = (f.match(/yf\.fundamentalsTimeSeries\(/g) || []).length;
+  ok(summaryCalls === 1, `one quoteSummary call, not one per module (${summaryCalls})`);
+  ok(historyCalls === 1 && /deep && typeof yf\.fundamentalsTimeSeries/.test(f),
+    'one time-series history call is made only for the deep Stock View');
+  ok(/Promise\.allSettled\(\[summaryRequest, historyRequest, screenerRequest\]\)/.test(f),
+    'summary, invested capital and 12-quarter reported history run in parallel');
   ok(/const BASE_MODULES = \['defaultKeyStatistics', 'financialData', 'earnings', 'summaryDetail'\]/.test(SACODE),
     'the card still asks for its four modules');
   ok(/modules: deep \? BASE_MODULES\.concat\(DEEP_MODULES\) : BASE_MODULES/.test(SACODE),

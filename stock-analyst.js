@@ -22,6 +22,7 @@ const { detectDealEvents, computeImpact } = require('./agents-engine');
 const technicals = require('./stock-technicals');
 const universe = require('./stock-universe');
 const investingPro = require('./investing-pro');
+const screenerQuarterly = require('./screener-quarterly');
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const round = (v, d = 2) => +(+v).toFixed(d);
@@ -196,15 +197,90 @@ const BASE_MODULES = ['defaultKeyStatistics', 'financialData', 'earnings', 'summ
 const DEEP_MODULES = ['assetProfile', 'calendarEvents', 'recommendationTrend',
   'majorHoldersBreakdown', 'insiderHolders', 'netSharePurchaseActivity', 'earningsTrend'];
 
-async function _getFundamentals(yf, yahooSym, deep = false) {
+/* Build the latest twelve reported quarters from the time-series endpoint. The
+ * source can return separate financial and balance-sheet rows for the same date,
+ * so merge by reporting date before doing any arithmetic. A missing denominator
+ * stays null: neither margin nor ROI is allowed to turn absent data into zero. */
+function buildQuarterlyHistory(rows, limit = 12, fallback = []) {
+  const num = v => (v === null || v === undefined || !isFinite(Number(v))) ? null : Number(v);
+  const firstNum = (...values) => {
+    for (const value of values) { const n = num(value); if (n !== null) return n; }
+    return null;
+  };
+  const dateKey = value => {
+    const d = value instanceof Date ? value : new Date(value);
+    return Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 10) : null;
+  };
+  const merged = new Map();
+  for (const source of Array.isArray(rows) ? rows : []) {
+    if (!source || (source.periodType && source.periodType !== '3M')) continue;
+    const period = dateKey(source.date);
+    if (!period) continue;
+    const combined = { ...(merged.get(period) || {}) };
+    // A secondary row may omit one cell. Keep the earlier reported value rather
+    // than letting an explicit null erase it during the date merge.
+    for (const [key, value] of Object.entries(source))
+      if (value !== null && value !== undefined) combined[key] = value;
+    merged.set(period, { ...combined, period });
+  }
+
+  let ordered = [...merged.values()].map(r => ({
+      period: r.period,
+      revenue: firstNum(r.totalRevenue, r.operatingRevenue),
+      profit: firstNum(r.netIncomeCommonStockholders, r.netIncome,
+        r.netIncomeIncludingNoncontrollingInterests),
+      eps: firstNum(r.dilutedEPS, r.basicEPS),
+      investedCapital: firstNum(r.investedCapital),
+    })).filter(r => r.revenue !== null || r.profit !== null || r.eps !== null)
+      .sort((a, b) => a.period.localeCompare(b.period));
+  if (!ordered.length) {
+    ordered = (Array.isArray(fallback) ? fallback : []).map(r => ({
+      period: String(r.period || ''), revenue: num(r.revenue), profit: num(r.profit),
+      eps: num(r.eps), investedCapital: num(r.investedCapital),
+    })).filter(r => r.period && (r.revenue !== null || r.profit !== null || r.eps !== null));
+  }
+
+  for (let i = 0; i < ordered.length; i++) {
+    const r = ordered[i], previous = i ? ordered[i - 1] : null;
+    r.profitMargin = r.profit !== null && r.revenue !== null && r.revenue !== 0
+      ? round(r.profit / r.revenue * 100) : null;
+    // Quarterly ROI requested by the owner: reported net profit divided by the
+    // invested capital reported at that quarter end. It is not annualised.
+    r.roi = r.profit !== null && r.investedCapital !== null && r.investedCapital !== 0
+      ? round(r.profit / r.investedCapital * 100) : null;
+    r.profitChange = previous && r.profit !== null && previous.profit !== null
+      ? r.profit - previous.profit : null;
+    r.profitChangePct = previous && r.profit !== null && previous.profit !== null && previous.profit !== 0
+      ? round((r.profit - previous.profit) / Math.abs(previous.profit) * 100) : null;
+    r.point = r.profit !== null && r.profit < 0 ? 'LOSS'
+      : r.profitChange !== null && r.profitChange < 0 ? 'PROFIT_DOWN'
+      : r.profitChange !== null && r.profitChange > 0 ? 'PROFIT_UP'
+      : r.profitChange === 0 ? 'FLAT' : null;
+  }
+  return ordered.slice(-Math.max(1, Number(limit) || 12)).reverse();
+}
+
+async function _getFundamentals(yf, yahooSym, deep = false, symbol = null) {
   if (!yf || !yahooSym) return null;
-  let s;
+  let s, historyRows = [], screenerHistory = null;
   try {
-    s = await yf.quoteSummary(yahooSym, {
-      // Still ONE request. Deep mode lengthens the module list; it does not add
-      // a second round trip per panel.
+    const summaryRequest = yf.quoteSummary(yahooSym, {
+      // Still one quoteSummary request. Deep mode lengthens the module list; it
+      // does not add a separate summary request per panel.
       modules: deep ? BASE_MODULES.concat(DEEP_MODULES) : BASE_MODULES,
     }, NOVALIDATE);
+    const historyRequest = deep && typeof yf.fundamentalsTimeSeries === 'function'
+      ? yf.fundamentalsTimeSeries(yahooSym, {
+          period1: new Date(Date.now() - 5 * 366 * 86400000),
+          period2: new Date(), type: 'quarterly', module: 'all',
+        }, NOVALIDATE)
+      : Promise.resolve([]);
+    const screenerRequest = deep && symbol ? screenerQuarterly.fetchQuarterly(symbol) : Promise.resolve(null);
+    const [summaryResult, historyResult, screenerResult] = await Promise.allSettled([summaryRequest, historyRequest, screenerRequest]);
+    if (summaryResult.status !== 'fulfilled') return null;
+    s = summaryResult.value;
+    historyRows = historyResult.status === 'fulfilled' ? historyResult.value : [];
+    screenerHistory = screenerResult.status === 'fulfilled' ? screenerResult.value : null;
   } catch (_) { return null; }
   if (!s) return null;
 
@@ -240,6 +316,17 @@ async function _getFundamentals(yf, yahooSym, deep = false) {
   const institutions = pct(ks.heldPercentInstitutions);
   const other = (insiders !== null && institutions !== null)
     ? +(100 - insiders - institutions).toFixed(2) : null;
+  const quarterly = line(er.financialsChart?.quarterly);
+  const quarterlyEps = (er.earningsChart?.quarterly || [])
+    .map(q => ({ period: String(q.date), eps: num(q.actual), estimate: num(q.estimate) }))
+    .filter(q => q.eps !== null);
+  const epsByPeriod = new Map(quarterlyEps.map(q => [q.period, q.eps]));
+  // Screener supplies the full 12-quarter reported line. Yahoo rows are merged
+  // first so their invested-capital field survives on matching dates; Screener
+  // then supplies the consistent revenue, profit and EPS series in ₹ crore.
+  const combinedHistory = historyRows.concat(screenerHistory?.ok ? screenerHistory.rows : []);
+  const quarterlyHistory = buildQuarterlyHistory(combinedHistory, 12,
+    quarterly.map(q => ({ ...q, eps: epsByPeriod.get(q.period) ?? null })));
 
   return {
     currency: er.financialCurrency || fd.financialCurrency || 'INR',
@@ -314,10 +401,14 @@ async function _getFundamentals(yf, yahooSym, deep = false) {
     },
 
     yearly: line(er.financialsChart?.yearly),
-    quarterly: line(er.financialsChart?.quarterly),
-    quarterlyEps: (er.earningsChart?.quarterly || [])
-      .map(q => ({ period: String(q.date), eps: num(q.actual), estimate: num(q.estimate) }))
-      .filter(q => q.eps !== null),
+    quarterly,
+    quarterlyHistory,
+    quarterlyHistoryRequested: deep ? 12 : 0,
+    quarterlyHistorySource: !deep ? null : screenerHistory?.ok
+      ? 'Screener.in consolidated results + Yahoo invested capital'
+      : 'Yahoo fundamentals time-series',
+    quarterlyHistorySourceUrl: screenerHistory?.ok ? screenerHistory.url : null,
+    quarterlyEps,
     lastQuarter: ts(ks.mostRecentQuarter), fiscalYearEnd: ts(ks.lastFiscalYearEnd),
 
     holding: (insiders === null && institutions === null) ? null
@@ -537,7 +628,7 @@ async function analyze(query, { newsItems, yf, deep = false } = {}) {
   // Fundamentals are additive context, never an input to the verdict. The verdict is
   // a momentum-and-news heuristic with disclosed parameters; quietly folding a P/B or
   // an ROE into it would change what the number means without changing what it says.
-  const fundamentals = await _getFundamentals(yf, yahooSym, deep);
+  const fundamentals = await _getFundamentals(yf, yahooSym, deep, sym.symbol);
 
   /* Deep mode only. Run together rather than in sequence — they are independent
      calls to the same host and awaiting them one after the other doubles the
@@ -570,4 +661,4 @@ async function analyze(query, { newsItems, yf, deep = false } = {}) {
 }
 
 module.exports = { analyze, resolveLocal, newsForStock, aggregateNewsSentiment, momentumScore,
-  fuseVerdict, BASE_MODULES, DEEP_MODULES, NOT_AVAILABLE };
+  fuseVerdict, buildQuarterlyHistory, BASE_MODULES, DEEP_MODULES, NOT_AVAILABLE };

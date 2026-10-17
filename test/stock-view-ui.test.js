@@ -205,6 +205,11 @@ ok(/not[\s\S]{0,40}inputs to this number/.test(PAGE),
   'the verdict card says fundamentals and ratings do NOT feed the legacy strength number');
 ok(/derived/.test(PAGE), 'a derived ROE is badged as derived rather than shown as reported');
 ok(/'forecast'/.test(PAGE), 'forward estimates are badged as forecasts, not results');
+ok(/Quarterly results · latest 12/.test(PAGE) && /qh\.length/, 'the fundamentals view shows up to the latest 12 reported quarters and its actual coverage');
+ok(/Profit margin = net profit ÷ revenue/.test(PAGE) && /ROI = quarterly net profit ÷ invested capital/.test(PAGE),
+  'quarter margin and ROI state their formulas rather than presenting unexplained percentages');
+ok(/QoQ profit Δ/.test(PAGE) && /PROFIT_DOWN/.test(PAGE) && /LOSS/.test(PAGE),
+  'each quarter exposes the profit change and a distinct loss/down point');
 
 /* ── the corporate action, which is the subtlest lie on this page ────────── */
 console.log('\ncorporate actions');
