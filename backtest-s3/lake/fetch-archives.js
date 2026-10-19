@@ -16,8 +16,10 @@
  * Weekends: only `fo` is asked on a Saturday/Sunday (a real special session publishes an F&O file); the other kinds are
  * asked for a weekend date only when its `fo` file exists.
  *
- *   node backtest-s3/lake/fetch-archives.js --kinds fo,poi,ban --from 2012-01-01 --to 2026-10-14 [--pause 1200]
+ *   node backtest-s3/lake/fetch-archives.js --kinds fo,poi,ban --from 2012-01-01 --to 2026-10-14 [--pause 1200] [--stop-at HH:MM]
  *   node backtest-s3/lake/fetch-archives.js --kinds cm,mto --from 2012-01-01 --to 2014-08-31
+ * --stop-at HH:MM (IST): ask nothing after the next HH:MM (a scheduled run fetches in FOREGROUND chunks that end
+ * cleanly); a HH:MM more than 12 h ahead counts as already passed (09:05 with --stop-at 09:00 asks nothing).
  */
 const fs = require('fs');
 const path = require('path');
@@ -30,6 +32,7 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const KINDS = String(opt('--kinds', 'fo,poi,ban')).split(',');
 const FROM = opt('--from', '2012-01-01'), TO = opt('--to', new Date(Date.now() + 19800e3 - 86400e3).toISOString().slice(0, 10));
 const PAUSE = Number(opt('--pause', 1200));
+const STOP_AT = opt('--stop-at', null);
 const UDIFF_FROM = '2024-07-08';
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', Accept: '*/*', 'Accept-Language': 'en-US,en;q=0.9', Referer: 'https://www.nseindia.com/' };
@@ -66,9 +69,20 @@ const fileOf = (kind, d) => path.join(RAW, kind, d.slice(0, 4), path.basename(ne
 function days(from, to) { const out = []; for (let t = Date.parse(from + 'T00:00:00Z'); t <= Date.parse(to + 'T00:00:00Z'); t += 86400e3) out.push(new Date(t).toISOString().slice(0, 10)); return out; }
 const weekend = (d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6; };
 
+/** epoch ms of the next HH:MM IST at/after `now`; more than 12 h ahead → `now` (the stop time has passed); null → Infinity */
+function deadlineOf(hhmm, now = Date.now()) {
+  if (!hhmm) return Infinity;
+  const [h, m] = String(hhmm).split(':').map(Number);
+  const istMid = Math.floor((now + 19800e3) / 86400e3) * 86400e3 - 19800e3;
+  let t = istMid + (h * 60 + (m || 0)) * 60e3;
+  if (t < now) t += 86400e3;
+  return t - now > 12 * 3600e3 ? now : t;
+}
+
 async function main() {
   const absent = Object.fromEntries(KINDS.concat('fo').map((k) => [k, loadAbsent(k)]));
   const st = { asked: 0, stored: 0, absent: 0, skipped: 0, blocks: 0 };
+  const deadline = deadlineOf(STOP_AT);
   let blocksInRow = 0;
   /* fo first for every date (weekend sessions are discovered from it), then the other kinds of that date */
   for (const d of days(FROM, TO)) {
@@ -78,6 +92,7 @@ async function main() {
       if (weekend(d) && kind === 'fo' && !KINDS.includes('fo')) continue;
       const f = fileOf(kind, d);
       if (fs.existsSync(f) || absent[kind][d]) { st.skipped++; continue; }
+      if (Date.now() >= deadline) { console.log(`STOP-AT ${STOP_AT} IST reached at ${d} ${kind} — resume later`, JSON.stringify(st)); return; }
       st.asked++;
       let r = await get(url(kind, d));
       if (r.status === 0 || r.status === 429 || r.status === 403 || r.status >= 500) {
@@ -95,4 +110,5 @@ async function main() {
   }
   console.log('FINAL', JSON.stringify(st));
 }
-main().catch((e) => { console.error(e); process.exitCode = 1; });
+if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; });
+module.exports = { deadlineOf, url, weekend };
