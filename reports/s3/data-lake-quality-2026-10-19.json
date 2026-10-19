@@ -1,8 +1,8 @@
 {
  "ok": true,
- "asOf": "2026-10-19T18:55:10+05:30",
+ "asOf": "2026-10-19T19:02:08+05:30",
  "stale": true,
- "staleWhy": "T250/T251 in progress: fo asked through 2021-04-10 of 2026-10-14; cm asked through 2014-08-29 of 2014-08-31; mto asked through 2014-08-29 of 2014-08-31; poi asked through 2021-04-09 of 2026-10-14; ban asked through 2021-04-09 of 2026-10-14",
+ "staleWhy": "T250/T251 in progress: fo asked through 2021-06-28 of 2026-10-14; cm asked through 2014-08-29 of 2014-08-31; mto asked through 2014-08-29 of 2014-08-31; poi asked through 2021-06-28 of 2026-10-14; ban asked through 2021-06-25 of 2026-10-14",
  "asOfDay": "2026-10-19",
  "years": [
   2012,
@@ -36,8 +36,8 @@
    "layer": "raw",
    "lastUpdate": "2026-10-19",
    "rows": null,
-   "files": 2296,
-   "askedThrough": "2021-04-10",
+   "files": 2349,
+   "askedThrough": "2021-06-28",
    "coverage": {
     "2012": {
      "days": 251,
@@ -85,9 +85,9 @@
      "pct": 100
     },
     "2021": {
-     "days": 66,
-     "expected": 67,
-     "pct": 98.5
+     "days": 119,
+     "expected": 120,
+     "pct": 99.2
     },
     "2022": {
      "days": null,
@@ -308,8 +308,8 @@
    "layer": "raw",
    "lastUpdate": "2026-10-19",
    "rows": null,
-   "files": 2296,
-   "askedThrough": "2021-04-09",
+   "files": 2349,
+   "askedThrough": "2021-06-28",
    "coverage": {
     "2012": {
      "days": 251,
@@ -357,8 +357,8 @@
      "pct": 100
     },
     "2021": {
-     "days": 67,
-     "expected": 67,
+     "days": 120,
+     "expected": 120,
      "pct": 100
     },
     "2022": {
@@ -406,8 +406,8 @@
    "layer": "raw",
    "lastUpdate": "2026-10-19",
    "rows": null,
-   "files": 2298,
-   "askedThrough": "2021-04-09",
+   "files": 2350,
+   "askedThrough": "2021-06-25",
    "coverage": {
     "2012": {
      "days": 251,
@@ -455,8 +455,8 @@
      "pct": 100
     },
     "2021": {
-     "days": 67,
-     "expected": 67,
+     "days": 119,
+     "expected": 119,
      "pct": 100
     },
     "2022": {
