@@ -398,3 +398,26 @@ priority only; inside a priority the plan seeded-shuffle order is kept (stable),
 No `--order` = the old order. Example: `node tools/official-option-bars.js --days 2026-10-13 --reuse-plan --fetch
 --order own,mirror,census --max 1000 --deadline 18:36`. Test: official-bars-order-t199 11 (failed first: helpers missing).
 Backup: backups/s1-t199-1815_2026-10-19/. No server code; nothing to restart.
+
+## §66 — T136: /api/options/analytics retired → 410 ROUTE_RETIRED (S1, 2026-10-19 23:0x)
+
+**Why.** It was the last Sensibull route (§62): the vendor's own fetcher calls its data "last market close", so since
+T88 every answer carried `stale:true`. Its only readers were public/command.html + command-pro.html, both
+data-retired (T8). Step 1 (10-14 08:4x, grep of *.js / *.html / *.json / *.mjs / *.afl outside backups, archive,
+deprecated, dist, reports, tmp): **0 live callers** — no page, no server self-fetch, no AFL. Re-checked 10-19 23:0x:
+the only list entry left is public/_smoke-routes.json (S2-owned, T148). `/api/nifty/options/analytics` and
+`/api/banknifty/options/analytics` (Dhan) are different routes and unchanged.
+
+**What it answers now.** `GET /api/options/analytics` → **410** `{ ok:false, code:'ROUTE_RETIRED', reason, use:
+'/api/index-chain/latest', example: '/api/index-chain/latest?inst=SENSEX' }`. No chain, price or vendor field. The
+handler is synchronous and reads nothing (no Sensibull fetch, no live price, no option-analyzer, no H/L tracker).
+A 410 instead of deleting the route: a bare "Cannot GET" reads like a broken build (same rule as T223). The
+`getChainAroundATM` import in server.js now has no caller; left in place (no behaviour, smallest change).
+
+**Tests.** New `test/options-analytics-retired-t136.test.js` (10; cuts the handler out of server.js and runs it on a
+fake res) — failed first on the old route. The four suites that sliced the old route body changed in the same commit:
+data-truth (§7 code count + §8), spike-filter §3 (0 `_withLegHistory` calls now, was 2 read-only), alerts-sensex-chain
+(the last Sensibull route is retired), sensex-dhan-chain-t88 D. Backup: backups/s1-t136-2314_2026-10-19/.
+
+**Live** only at the next bot restart (after the close, ≤ 1/hour). S2 T148 can then swap the route-smoke entry to
+`/api/index-chain/latest` (before the restart the old route still answers 200 stale:true).

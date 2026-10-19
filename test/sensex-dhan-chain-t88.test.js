@@ -136,10 +136,10 @@ function mkLive(chain, calls) {
     ok(/oiUnavailable: analytics \? null : \(_psAnalyticsWhy\[inst\]/.test(route) && /oiSource:/.test(route), '/api/pattern-signals says where OI came from (oiSource) and why it is absent (oiUnavailable)');
   }
 
-  /* ── D. the one Sensibull route left says it is not live ── */
+  /* ── D. the one Sensibull route left said it was not live (stale:true); T136 (docs/198 §66) retired it ── */
   {
     const b = slice('app.get("/api/options/analytics"', '\n});');
-    ok(/source: 'sensibull-last-close'/.test(b) && /stale: true, staleReason: 'Sensibull serves the LAST MARKET CLOSE/.test(b), '/api/options/analytics (command pages) keeps Sensibull but answers stale:true + staleReason');
+    ok(/status\(410\)/.test(b) && /code: 'ROUTE_RETIRED'/.test(b) && /use: '\/api\/index-chain\/latest'/.test(b) && !/getChainAroundATM\(/.test(b), '/api/options/analytics (command pages, data-retired) answers 410 ROUTE_RETIRED + use /api/index-chain/latest, reads no Sensibull');
   }
   console.log(`\n${n} assertions passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

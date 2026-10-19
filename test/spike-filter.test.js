@@ -104,10 +104,12 @@ console.log('\n  §3 — the invented chain can no longer reach the tracker');
      _withLegHistory at all — it now returns 503 SIMULATED_DATA_REMOVED — so only the
      Sensibull branch's two calls remain. The assertion was about the invented chain
      never reaching the tracker; it now checks exactly that, more strictly. */
-  const writes = (route.match(/_withLegHistory\('SENSEX'[^)]*\)/g) || []);
-  ok(writes.length === 2 && writes.every((w) => /\{ write: false \}/.test(w)),
-    'the two remaining _withLegHistory calls in the SENSEX analytics route are read-only');
-  ok(!/optionAnalyzer\.initialize\(/.test(route) && /SIMULATED_DATA_REMOVED/.test(route),
+  /* T136 (docs/198 §66): the route is retired (410 ROUTE_RETIRED) — its two read-only Sensibull-branch
+     _withLegHistory calls went with it, so it now reaches the tracker in no way at all. */
+  const writes = (route.match(/_withLegHistory\(/g) || []);
+  ok(i > 0 && writes.length === 0,
+    'the retired SENSEX analytics route calls _withLegHistory nowhere');
+  ok(!/optionAnalyzer\.initialize\(/.test(route) && /ROUTE_RETIRED/.test(route),
     'and the simulated fallback is gone entirely — it refuses with a named code instead of building '
     + 'the chain the 5.00 lows came from');
 

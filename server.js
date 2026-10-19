@@ -3838,46 +3838,19 @@ app.get("/api/options/payoff", async (req, res) => {
   }
 });
 
-// Get Complete Analytics — real Sensibull chain + live price
-app.get("/api/options/analytics", async (req, res) => {
-  try {
-    const price = await getLivePrice();
-    // Try real Sensibull data first, fall back to simulated
-    /* READ-ONLY toward the H/L tracker, in BOTH branches. The simulated fallback
-       invents prices; the Sensibull branch is a second vendor whose own fetcher
-       describes its data as "last market close". SENSEX H/L is fed by the real
-       chain poll (INSTRUMENT_META.SENSEX.chainGetter → live.getOptionChain). */
-    try {
-      const realChain = await getChainAroundATM(price, null, 10);
-      optionAnalyzer.initializeFromRealData(realChain, price);
-      const analytics = optionAnalyzer.getCompleteAnalytics();
-      const optionChain = (analytics.optionChain || []).map(row => ({
-        ...row,
-        ce: _withLegHistory('SENSEX', row.strike, row.ce, 'CE', { write: false }),
-        pe: _withLegHistory('SENSEX', row.strike, row.pe, 'PE', { write: false })
-      }));
-      res.json({ ...analytics, optionChain, livePrice: price, priceAt: new Date().toISOString(),
-                 dataSource: 'Sensibull/BFO', expiry: realChain.expiry,
-                 /* T86 (docs/198 §61): label only — alerts-engine no longer reads this route */
-                 source: 'sensibull-last-close',
-                 /* T88 (docs/198 §62): not moved (command.html / command-pro.html read the full Sensibull analytics
-                    object) — so it says it is NOT live: stale:true on every answer, with the vendor's own stamp. */
-                 stale: true, staleReason: 'Sensibull serves the LAST MARKET CLOSE, not a live chain — the live SENSEX chain is /api/index-chain/latest?inst=SENSEX (Dhan)',
-                 /* A second vendor. Its fetcher describes the data as "last market close";
-                    SENSEX H/L and the chain page use the broker (live.getOptionChain). */
-                 priceSource: { vendor: 'sensibull', note: 'last market close per sensibull-fetcher.js, not the broker chain', writesTracker: false },
-                 lastUpdated: realChain.lastUpdated });
-    } catch (sbErr) {
-      /* No simulated fallback (docs/143). This branch served a random chain — every
-         OTM leg exactly 5.00 — to Pattern Signals every 30 seconds, and until the
-         same day wrote it into the H/L tracker. Refused instead. */
-      res.status(503).json({ ok: false, code: 'SIMULATED_DATA_REMOVED', livePrice: price,
-        optionChain: [], priceSource: null,
-        reason: 'Sensibull unavailable (' + sbErr.message + ') — no simulated chain is served in its place' });
-    }
-  } catch (error) {
-    res.status(500).json({ error: "Failed to fetch analytics" });
-  }
+/* T136 (docs/198 §66): RETIRED. This was the last Sensibull route — "last market close", stale:true on every
+   answer since T88 (docs/198 §62), read-only toward the H/L tracker. Its only readers were command.html /
+   command-pro.html (data-retired, T8); 10-14 grep: 0 live callers. A bare "Cannot GET" would read like a broken
+   build, so it answers 410 Gone with a named code and the live Dhan route (same rule as T223). The simulated
+   fallback it once had stays gone (docs/143). */
+app.get("/api/options/analytics", (_req, res) => {
+  res.status(410).json({
+    ok: false,
+    code: 'ROUTE_RETIRED',
+    reason: 'Retired (T136): it served Sensibull last market close data, not a live chain.',
+    use: '/api/index-chain/latest',
+    example: '/api/index-chain/latest?inst=SENSEX',
+  });
 });
 
 // Get NIFTY Option Chain Analytics

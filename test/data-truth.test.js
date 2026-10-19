@@ -131,16 +131,21 @@ console.log('\n  7 — option-analyzer\'s simulated chain is withdrawn');
   ok(/getGammaBlast: +\(\) => null,/.test(SRC),
     'and the SENSEX afternoon engine gets null, not a gamma level from random prices — it was scaling '
     + 'its conviction by up to ×1.4 from that');
-  ok((SRC.match(/SIMULATED_DATA_REMOVED/g) || []).length >= 4,
+  /* Was SIMULATED_DATA_REMOVED >= 4. T136 (docs/198 §66) retired /api/options/analytics, the 4th of those
+     refusals: it now answers 410 with its own named code — still a code on every withdrawn route. */
+  ok((SRC.match(/SIMULATED_DATA_REMOVED/g) || []).length >= 3
+     && /code: 'ROUTE_RETIRED'/.test(slice('app.get("/api/options/analytics"')),
     'refusals carry a named code, so a page can tell "withdrawn" from "broken"');
 }
 
 /* ── 8 — the second vendor is named ────────────────────────────────────────*/
 console.log('\n  8 — which vendor a SENSEX price came from');
 {
+  /* T136 (docs/198 §66): the analytics route was the second vendor's last door; it is retired (410) and reads
+     no vendor at all — the Sensibull label went with it. */
   const r = slice('app.get("/api/options/analytics"');
-  ok(/priceSource: \{ vendor: 'sensibull'/.test(r) && /writesTracker: false/.test(r),
-    'the analytics response names Sensibull, says it is last-market-close, and that it writes nothing');
+  ok(/status\(410\)/.test(r) && /ROUTE_RETIRED/.test(r) && !/getChainAroundATM\(|_withLegHistory\(/.test(r),
+    'the analytics route is retired (410 ROUTE_RETIRED): it reads no Sensibull chain and touches no tracker');
 }
 
 /* ── 9 — the coercion count is a ratchet ───────────────────────────────────*/
