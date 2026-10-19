@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Big Move Watch · Antigravity Pro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  BIG MOVE WATCH — T255 part 3 (owner MASTER PROMPT S2 2026-10-15; contract docs/261 §3; docs/233 §T255). READ ONLY, INFO ONLY.
+  Data: GET /api/big-move-watch?limit= (S1 T256). Until it is live (404 / 503) the page reads /fixtures/big-move-watch.json —
+  the docs/261 example row with score + side null — and says SAMPLE SHAPE. The score is shown as sent and never computed
+  here; with no score the rows sort by volume ratio and the page says the score waits for D1 (T253). Contract names use
+  the shared contract-name helper (Copy + ↗ Broker, docs/252 / docs/253). Missing → "—", never 0. GET only. Home top-5 card = later step.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  .sm{ font-size:var(--fs-xs); }
+  .nw{ white-space:nowrap; }
+  .up{ color:var(--up-text); } .dn{ color:var(--dn); }
+  [hidden]{ display:none !important; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .hd{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .hd .right{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; cursor:pointer; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+  .card h2{ margin:0 0 8px; font-size:var(--fs-md); font-weight:800; display:flex; gap:6px 10px; align-items:center; flex-wrap:wrap; }
+  .card h2 .muted{ font-weight:400; font-size:var(--fs-xs); }
+  .note{ color:var(--muted); font-size:var(--fs-sm); }
+  .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); }
+  .tag{ display:inline-block; border:1px solid var(--border2); border-radius:6px; padding:0 6px; font-size:var(--fs-xs); font-weight:800; }
+  .tag.dim{ color:var(--muted); font-weight:700; }
+  .why{ font-size:var(--fs-xs); color:var(--warn-text); overflow-wrap:anywhere; }
+  .sample{ border:1px dashed var(--amber-line); background:var(--amber-dim); color:var(--warn-text); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); font-weight:700; }
+  .wait{ font-size:var(--fs-sm); color:var(--warn-text); font-weight:700; }
+  .disc{ font-size:var(--fs-xs); color:var(--muted); overflow-wrap:anywhere; }
+  table.bt{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
+  .bt th, .bt td{ border-bottom:1px solid var(--border); padding:4px 6px; text-align:left; vertical-align:top; }
+  .bt thead th{ color:var(--muted); font-size:var(--fs-xs); font-weight:700; white-space:nowrap; }
+  .bt .num{ text-align:right; white-space:nowrap; }
+  .sd{ font-weight:800; }
+  .q-up{ color:var(--up-text); } .q-dn{ color:var(--dn); }
+  ol.rs{ margin:0; padding-left:18px; font-size:var(--fs-xs); }
+  .atm .leg{ margin-bottom:2px; overflow-wrap:anywhere; }
+  .bcards{ display:none; flex-direction:column; gap:8px; }
+  .bc{ border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; overflow-wrap:anywhere; }
+  .kv{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:var(--fs-xs); }
+  .foot{ color:var(--muted); font-size:var(--fs-xs); }
+  @media (max-width:1250px){ .btwrap{ display:none; } .bcards{ display:flex; } }
+  @media (max-width:600px){
+    .wrap{ padding:8px 12px; }
+    .hd h1{ font-size:var(--fs-lg); padding-left:44px; }
+    .hd .sub{ display:none; }
+    .hd .right{ margin-left:0; width:100%; }
+    .btn{ min-height:44px; }
+  }
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+<script src="/js/contract-name.js?v=20261013f"></script>
+</head>
+<body>
+<main class="wrap" id="page" aria-labelledby="hTitle">
+  <div class="hd">
+    <h1 id="hTitle">💥 Big Move Watch</h1>
+    <span class="sub">F&amp;O stocks with yesterday's values of the D1 conditions — context for the next session</span>
+    <span id="hdBadges"></span>
+    <div class="right">
+      <span id="conn" aria-live="polite">loading…</span>
+      <button type="button" class="btn" id="reload">Reload</button>
+    </div>
+  </div>
+  <div class="sample" id="sampleBanner" role="alert" hidden>SAMPLE SHAPE — not live data. The API is not built yet (S1 T256); the row below is the docs/261 example with no score.</div>
+  <div class="why" id="staleWhy" hidden></div>
+  <div class="disc">INFO ONLY · <span id="scoreIs">score = sum of CONFIRMED D1 cells that fire, −10…+10</span> · side CALL / PUT is information only, not a trade signal.</div>
+
+  <section class="card" aria-labelledby="hList">
+    <h2 id="hList">Stocks <span class="muted" id="meta"></span></h2>
+    <div class="wait" id="sortNote"></div>
+    <div class="btwrap" data-fit id="table"><div class="note">Loading…</div></div>
+    <div class="bcards" id="cards"></div>
+  </section>
+  <div class="foot">Read only · values as sent (docs/261 §3) · the page never computes a score · "—" = no number, never 0 · ↗ Broker copies the contract name and opens the broker chart; no order can be placed from this page.</div>
+</main>
+
+<script src="/js/links.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/big-move-watch.js?v=20261019a"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.UIKit || null, B = window.BigMoveWatch;
+  var catchOf = function (tag) { return function (e) { if (window.agCatch) window.agCatch(tag)(e); else console.warn(tag, e); }; };
+  var contract = function (input) { return window.agContract ? window.agContract.html(input) : null; };
+  var body = null, src = null;
+
+  /* GET only. API first; 404 / 503 → the stored sample (badged + banner). Anything else is an error, never data. */
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (txt) {
+        var b = null;
+        try { b = JSON.parse(txt); } catch (e) { b = null; }
+        return { status: res.status, ok: res.ok, body: b };
+      });
+    });
+  }
+  function render() {
+    var cf = window.agContract ? contract : null;
+    $('hdBadges').innerHTML = B.badges(body, src, K ? K.badge : null);
+    $('sampleBanner').hidden = !(src === 'fixture' || (body && body.sample === true));
+    $('staleWhy').hidden = !(body && body.stale === true && body.staleWhy);
+    $('staleWhy').textContent = body && body.staleWhy ? 'STALE — ' + body.staleWhy : '';
+    if (body && body.scoreIs) $('scoreIs').textContent = body.scoreIs;
+    $('meta').textContent = B.metaText(body) + (src === 'fixture' ? ' · FIXTURE' : '');
+    $('sortNote').textContent = B.sortNote(body);
+    $('table').innerHTML = B.tableHtml(body, cf);
+    $('cards').innerHTML = B.cardsHtml(body, cf);
+    $('conn').textContent = src === 'fixture' ? 'API not live — sample shown' : 'live answer';
+  }
+  function fail(msg) {
+    $('conn').textContent = 'error';
+    $('table').innerHTML = '<div class="errbox">' + B.esc(msg) + '</div>';
+    $('cards').innerHTML = '';
+  }
+  function load() {
+    $('conn').textContent = 'loading…';
+    getJson(B.API + '?limit=213').then(function (r) {
+      if (r.ok && r.body && r.body.ok !== false) { body = r.body; src = 'api'; render(); return null; }
+      if (B.useFixture(r.status)) return getJson(B.FIXTURE).then(function (f) {
+        if (f.ok && f.body) { body = f.body; src = 'fixture'; render(); }
+        else fail(B.API + ' answered ' + r.status + ' and the fixture could not be read (HTTP ' + f.status + ').');
+      });
+      fail(B.API + ' answered HTTP ' + r.status + (r.body && r.body.error ? ': ' + r.body.error : '') + ' — nothing shown.');
+      return null;
+    }).catch(function (e) { catchOf('big-move-watch.load')(e); fail('network error — ' + (e && e.message || e)); });
+  }
+  $('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

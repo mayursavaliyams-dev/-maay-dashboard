@@ -1,0 +1,39 @@
+{
+ "ok": true,
+ "asOf": "2026-10-19T08:20:00+05:30",
+ "stale": true,
+ "staleWhy": "GET /api/big-move-watch is not built yet (S1 T256 waits for S3 T251-T253). This file holds the docs/261 §3 EXAMPLE row only, with no score and no side, as the contract requires before D1 confirms a cell - a sample of the shape, NOT live data.",
+ "sample": true,
+ "session": null,
+ "basis": null,
+ "scoreIs": "INFO_ONLY: sum of CONFIRMED D1 cells that fire, signed by direction, scaled to -10..+10; null until D1 has confirmed cells",
+ "rows": [
+  {
+   "symbol": "ANGELONE",
+   "score": null,
+   "side": null,
+   "sideIs": "INFO_ONLY",
+   "reasons": [
+    "results 2026-10-15 -> reaction session",
+    "delivery % top quintile"
+   ],
+   "volRatio": 2.4,
+   "delivPct": 61.2,
+   "oiQuadrant": "LONG_BUILD",
+   "nr7": true,
+   "resultsFlag": true,
+   "atm": {
+    "strike": 315,
+    "expiry": "2026-10-27",
+    "ce": {
+     "contractName": "ANGELONE 27 OCT 2026 CE 315.00",
+     "ltp": 8.7
+    },
+    "pe": {
+     "contractName": "ANGELONE 27 OCT 2026 PE 315.00",
+     "ltp": 11.05
+    }
+   }
+  }
+ ]
+}

@@ -109,6 +109,7 @@
     { h: '/iv-oi-ema.html',        i: '⚡', t: 'IV · OI · EMA',  k: 'options', s: 'Score · 2X/5X' },
     { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options' },
     { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI' },
+    { h: '/big-move-watch.html',   i: '💥', t: 'Big Move Watch', k: 'options', s: 'D1 context · info only' },   // T255 part 3 (docs/261 §3)
 
     /* CHARTS — price, drawn. */
     { h: '/chart-any.html',        i: '🕯️', t: 'Any Chart',      k: 'charts', s: 'CE/PE' },

@@ -4194,3 +4194,34 @@ the filter toggled: page errors 0, non-GET 0, sideways 0, inner scroll 0 (shared
 15 "—" years, no "null/undefined/NaN" text; the only 4xx is the expected 404 of `/api/discovery/d1`.
 
 **Rollback.** git revert the T255 part 2 commit. Static files, no restart.
+
+## T255 part 3 — Big Move Watch page (contract docs/261 §3; S2 loop 2026-10-19 08:2x)
+
+**What.** New read-only page `/big-move-watch.html` (rail: Options group, "Big Move Watch", next to Move Watch).
+Columns: # / Stock (+ ATM strike · expiry) / Score ± / Side (+ INFO_ONLY) / Top reasons (≤ 3) / Vol × / Deliv % /
+OI quadrant (Long build, Short cover = green; Short build, Long unwind = red) / NR7 / Results / ATM contracts (CE + PE
+through the shared contract-name helper: exact name + Copy + ↗ Broker, then ₹ltp). Cards below 1251 px.
+
+**No invented score.** The score is shown exactly as sent (+6 / −4 / ±0) and never computed. While no row has a
+score (every row until D1 confirms a cell), rows sort by volume ratio (null last) and the page says "score waits for
+D1 confirmation (T253) — sorted by volume ratio". With scores: |score| descending, nulls last.
+
+**Data.** `GET /api/big-move-watch?limit=213` first (S1 T256, not built → 404). On 404 / 503 only:
+`/fixtures/big-move-watch.json` = the docs/261 §3 example row (ANGELONE) with score and side null and no D1-lift
+reason, `sample:true`; SAMPLE SHAPE banner + INFO_ONLY / FIXTURE / STALE badges. `scoreIs` text is shown as sent
+(its "null until D1 has confirmed cells" is the contract's own wording).
+
+**Guards hit and fixed during the build.** ui-contract-name: the header "ATM CE / PE" read as a short-form contract
+→ "ATM contracts"; the page now loads `/js/contract-name.js?v=20261013f` in <head> before any use; the module only
+receives the helper as a function argument (no global use).
+
+**Files.** `public/big-move-watch.html`, `public/js/big-move-watch.js` (pure), `public/fixtures/big-move-watch.json`,
+`public/js/rail.js` (one entry), `test/ui-big-move-watch.test.js` (33).
+
+**Checked.** 66 files (ui-* + perf-budget + testing-rule + repo-integrity + fo-analyst) green. Headless Edge GET only
+1366 dark / 1024 / 390 / 1366 light: page errors 0, non-GET 0, sideways 0, inner scroll 0 (shared rail only),
+8 Copy / ↗ Broker buttons (not clicked); the only 4xx is the expected 404 of the API.
+
+**Not done yet.** Home top-5 card (docs/261 §3 "Home card") — next S2 run; it reads the same API.
+
+**Rollback.** git revert the T255 part 3 commit. Static files, no restart.
