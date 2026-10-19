@@ -4283,3 +4283,8 @@ thead sits at top 74 px (transform by fit.js), box sideways 1,091 vs 1,058 px, u
 Shots reports/ui/2026-10-19/t259/alerts-1366-top.png + alerts-1366-scrolled.png.
 
 **Rollback.** git revert the T259 commit. Static file, no restart.
+
+**Part 2 (19:0x).** The same sweep at 1280 / 1024: 0 errors, 0 5xx, inner scroll only the rail; sideways only
+data-lake.html 10 px at 1280 (S2: grid table 985 px; cards now up to 1365 px, measured 0 at 1024 / 1280 / 1366;
+ui-data-lake 45 assertions, the breakpoint assertion now names 1365) and all-stock-news.html 53 px at 1024 (Codex-owned page,
+not edited by S2 -> MAILBOX FYI).

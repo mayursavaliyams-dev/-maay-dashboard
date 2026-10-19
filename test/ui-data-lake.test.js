@@ -120,7 +120,8 @@ console.log('ui-data-lake (T255 part 1: coverage grid, null → —, badges, fix
   ok(!/method\s*:\s*['"](POST|PUT|DELETE|PATCH)/i.test(page + mod) && !/\.send\(/.test(page), 'GET only — no POST / PUT / DELETE');
   ok(/\{ h: '\/data-lake\.html',[^}]*k: 'data'/.test(rail), 'rail entry in the data group');
   ok(!/max-height\s*:\s*(?!none)[^;]+;[^}]*overflow(-y)?\s*:\s*(auto|scroll)/.test(page) && !/overflow(-y)?\s*:\s*(auto|scroll)/.test(page), 'no inner scroll region (owner rule 2026-10-12)');
-  ok(/@media \(max-width:1100px\)\{ \.lk-gridwrap\{ display:none; \} \.lk-cards\{ display:flex; \} \}/.test(page), 'below 1100 px the grid becomes cards (no sideways page)');
+  // T259 (headless 2026-10-19 19:0x): at 1280 the grid table was 985 px -> page 10 px sideways; cards now up to 1365 px.
+  ok(/@media \(max-width:1365px\)\{ \.lk-gridwrap\{ display:none; \} \.lk-cards\{ display:flex; \} \}/.test(page), 'up to 1365 px the grid becomes cards (no sideways page at 1280)');
   ok(!/telegram/i.test(page + mod), 'no Telegram');
   ok(!/\|\|\s*0\)|\?\?\s*0\b/.test(page + mod), 'no (x || 0) / ?? 0 — missing never becomes 0');
 }
