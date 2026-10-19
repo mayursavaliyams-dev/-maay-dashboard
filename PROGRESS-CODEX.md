@@ -1,5 +1,7 @@
 # Codex — Stock Paper + Gujarati News/OI
 
+2026-10-19 — owner requested the All Stock News view show data in a Screener-like stock layout and be ready for PDF reports. Added a stock-wise aggregate table (news, official, low-spread, court, fraud, CEO, employee, max score and latest time), clickable stock drill-down, search-synchronised KPIs, report title/filter/coverage metadata and one-click browser Save-as-PDF/Print. The print contract is A4 landscape: summary first, detailed source-linked news on following pages; it is local/read-only and makes no paid request. Tightened false-positive rules for market settlement, investment conviction, digital-workplace products and unrelated external-CEO mentions. Verification: All Stock News 31, fixture Chrome 18 at desktop/mobile plus a rendered two-page PDF, repository integrity 7, testing rule 156, UI QA 150, UI shell 107, UI width 29 and performance 47 passed. No order or paid AI request was made.
+
 2026-10-15 18:27 IST: Owner approved independent implementation in the existing bot; backend, UI, tests and after-close activation are Codex-owned for this feature. Development branch `codex/stock-paper-news`, isolated worktree. Current base `610e962d`; shared dirty changes preserved. Existing OpenAI key reuse and $5/IST-day report budget approved; existing monthly/P3 guard applies. No live broker orders.
 
 Implementation complete in the isolated worktree; activation pending integration checks. Prior learning modules were activated by S1 at 17:12 IST.

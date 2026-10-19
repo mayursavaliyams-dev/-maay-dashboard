@@ -28,6 +28,27 @@
       + '<td>' + spread + '<div class="sources">' + sourceLinks(row) + '</div></td>'
       + '<td><b>' + esc(row.score) + '</b><span class="muted"> /100</span></td></tr>';
   }
+  function summaryRowHtml(row) {
+    return '<tr><td><button class="stock-link" type="button" data-stock="' + esc(row.symbol) + '">' + esc(row.symbol) + '</button></td>'
+      + '<td><b>' + esc(row.total) + '</b></td><td>' + esc(row.official) + '</td><td class="risk">' + esc(row.lowSpread) + '</td>'
+      + '<td>' + esc(row.courtLegal) + '</td><td>' + esc(row.fraudGovernance) + '</td><td>' + esc(row.management) + '</td><td>' + esc(row.employee) + '</td>'
+      + '<td><b>' + esc(row.maxScore) + '</b><span class="muted"> /100</span></td><td class="time">' + esc(fmtTime(row.latestAt)) + '</td></tr>';
+  }
+  function summarizeRows(rows) {
+    var map = {};
+    (rows || []).forEach(function (row) { (row.symbols || []).forEach(function (symbol) {
+      var x = map[symbol] || (map[symbol] = { symbol: symbol, total: 0, official: 0, lowSpread: 0, courtLegal: 0, fraudGovernance: 0, management: 0, employee: 0, maxScore: 0, latestAt: null });
+      x.total++; x.official += row.official ? 1 : 0; x.lowSpread += row.spread === 'LOW_SPREAD' ? 1 : 0;
+      x.courtLegal += (row.categories || []).indexOf('COURT_LEGAL') >= 0 ? 1 : 0;
+      x.fraudGovernance += (row.categories || []).indexOf('FRAUD_GOVERNANCE') >= 0 ? 1 : 0;
+      x.management += (row.categories || []).indexOf('CEO_MANAGEMENT') >= 0 ? 1 : 0;
+      x.employee += (row.categories || []).indexOf('EMPLOYEE_LABOUR') >= 0 ? 1 : 0;
+      x.maxScore = Math.max(x.maxScore, Number(row.score) || 0);
+      if (!x.latestAt || Date.parse(row.at) > Date.parse(x.latestAt)) x.latestAt = row.at;
+    }); });
+    return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.lowSpread - a.lowSpread || b.maxScore - a.maxScore || b.total - a.total || a.symbol.localeCompare(b.symbol); });
+  }
+  function renderSummaries(data) { return (data.stockSummaries || []).length ? data.stockSummaries.map(summaryRowHtml).join('') : '<tr><td colspan="10" class="empty">આ filter માટે stock summary મળ્યો નથી.</td></tr>'; }
   function render(data) { return (data.rows || []).length ? data.rows.map(rowHtml).join('') : '<tr><td colspan="6" class="empty">આ filter માટે સમાચાર મળ્યા નથી.</td></tr>'; }
-  return { esc: esc, safeUrl: safeUrl, fmtTime: fmtTime, rowHtml: rowHtml, render: render, CAT: CAT, STATUS: STATUS };
+  return { esc: esc, safeUrl: safeUrl, fmtTime: fmtTime, rowHtml: rowHtml, render: render, summarizeRows: summarizeRows, summaryRowHtml: summaryRowHtml, renderSummaries: renderSummaries, CAT: CAT, STATUS: STATUS };
 });

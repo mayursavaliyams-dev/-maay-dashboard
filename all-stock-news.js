@@ -13,9 +13,10 @@ const CATEGORY = Object.freeze({
 });
 const SPECIAL = new Set([CATEGORY.COURT_LEGAL, CATEGORY.FRAUD_GOVERNANCE, CATEGORY.CEO_MANAGEMENT, CATEGORY.EMPLOYEE_LABOUR]);
 const STOP = new Set('a an and are as at be by for from has have in into is its of on or says said the to under with'.split(' '));
-const COURT = /\b(?:supreme court|high court|district court|court case|court order|lawsuit|litigation|legal proceedings?|petition|writ petition|criminal case|civil case|arbitration|tribunal|nclat|nclt|fir\b|first information report|summons?|subpoena|prosecution|charge ?sheet|bail|convict(?:ed|ion)?|acquitt(?:ed|al)|settlement)\b/i;
-const MANAGEMENT = /\b(?:ceo|chief executive(?: officer)?|cfo|chief financial officer|managing director|whole[- ]time director|chair(?:man|person)|promoter|independent director|company secretary|senior management|key managerial personnel|kmp)\b/i;
-const EMPLOYEE = /\b(?:employees?|workforce|staff|workers?|labour|labor|layoffs?|laid off|retrenchment|workplace|factory accident|industrial accident|employee misconduct|employee fraud|wage dispute|trade union|workers? union|employee union|union action|union dispute|union members)\b|\b(?:workers?|employees?|labour|labor|union)\b[^.]{0,24}\bstrike\b|\bstrike\b[^.]{0,24}\b(?:by|of) (?:workers?|employees?|labour|labor|union)\b/i;
+const COURT = /\b(?:supreme court|high court|district court|court case|court order|lawsuit|litigation|legal proceedings?|petition|writ petition|criminal case|civil case|arbitration|tribunal|nclat|nclt|fir\b|first information report|summons?|subpoena|prosecution|charge ?sheet|bail|convicted|criminal conviction|acquitt(?:ed|al)|legal settlement|settlement agreement|settles? (?:a )?(?:lawsuit|case|dispute))\b/i;
+const MANAGEMENT_ROLE = /\b(?:ceo|chief executive(?: officer)?|cfo|chief financial officer|managing director|whole[- ]time director|chair(?:man|person)|promoter|independent director|company secretary|senior management|key managerial personnel|kmp)\b/i;
+const MANAGEMENT_ACTION = /\b(?:appoint(?:s|ed|ment)?|reappoint(?:s|ed|ment)?|name[sd]?|resign(?:s|ed|ation)?|steps? down|quit(?:s|ting)?|retires?|retirement|remove[sd]?|sack(?:s|ed)?|oust(?:s|ed|er)?|succession|elevat(?:e|es|ed|ion)|joins?|exit(?:s|ed)?|change(?:s|d)?|transition|stake sale|pledge[sd]?|dilut(?:e|es|ed|ion))\b/i;
+const EMPLOYEE = /\b(?:employees?|workforce|staff|workers?|labour|labor|layoffs?|laid off|retrenchment|factory accident|industrial accident|workplace (?:accident|safety|misconduct|harassment)|employee misconduct|employee fraud|wage dispute|trade union|workers? union|employee union|union action|union dispute|union members)\b|\b(?:workers?|employees?|labour|labor|union)\b[^.]{0,24}\bstrike\b|\bstrike\b[^.]{0,24}\b(?:by|of) (?:workers?|employees?|labour|labor|union)\b/i;
 const CORRECTION = /\b(?:correction|corrigendum|clarification|withdrawn?|retraction|revised disclosure|erratum)\b/i;
 
 function timeOf(x) {
@@ -38,7 +39,7 @@ function categoriesOf(item, redFlag) {
   const out = [];
   if (COURT.test(text) || (item.enforcement && item.enforcement.kind === 'OTHER_LEGAL')) out.push(CATEGORY.COURT_LEGAL);
   if (redFlag) out.push(CATEGORY.FRAUD_GOVERNANCE);
-  if (MANAGEMENT.test(text)) out.push(CATEGORY.CEO_MANAGEMENT);
+  if (MANAGEMENT_ROLE.test(text) && (MANAGEMENT_ACTION.test(text) || item.tier === 'A1' || item.kind === 'FILING')) out.push(CATEGORY.CEO_MANAGEMENT);
   if (EMPLOYEE.test(text)) out.push(CATEGORY.EMPLOYEE_LABOUR);
   return out.length ? [...new Set(out)] : [CATEGORY.GENERAL];
 }
@@ -129,7 +130,20 @@ function build(items, { symbols = [], now = Date.now(), hours = 168, category = 
   if (wantCategory !== 'ALL') rows = rows.filter((r) => r.categories.includes(wantCategory));
   if (wantSpread !== 'ALL') rows = rows.filter((r) => r.spread === wantSpread);
   rows.sort((a, b) => (b.spread === 'LOW_SPREAD') - (a.spread === 'LOW_SPREAD') || b.score - a.score || Date.parse(b.at) - Date.parse(a.at));
-  return { hours: safeHours, total: rows.length, counts: {
+  const stockMap = new Map();
+  for (const row of rows) for (const s of row.symbols) {
+    let x = stockMap.get(s);
+    if (!x) { x = { symbol: s, total: 0, official: 0, lowSpread: 0, courtLegal: 0, fraudGovernance: 0, management: 0, employee: 0, maxScore: 0, latestAt: null }; stockMap.set(s, x); }
+    x.total++; x.official += row.official ? 1 : 0; x.lowSpread += row.spread === 'LOW_SPREAD' ? 1 : 0;
+    x.courtLegal += row.categories.includes(CATEGORY.COURT_LEGAL) ? 1 : 0;
+    x.fraudGovernance += row.categories.includes(CATEGORY.FRAUD_GOVERNANCE) ? 1 : 0;
+    x.management += row.categories.includes(CATEGORY.CEO_MANAGEMENT) ? 1 : 0;
+    x.employee += row.categories.includes(CATEGORY.EMPLOYEE_LABOUR) ? 1 : 0;
+    x.maxScore = Math.max(x.maxScore, row.score || 0);
+    if (!x.latestAt || Date.parse(row.at) > Date.parse(x.latestAt)) x.latestAt = row.at;
+  }
+  const stockSummaries = [...stockMap.values()].sort((a, b) => b.lowSpread - a.lowSpread || b.maxScore - a.maxScore || b.total - a.total || a.symbol.localeCompare(b.symbol));
+  return { hours: safeHours, total: rows.length, stockCount: stockSummaries.length, stockSummaries, counts: {
     official: rows.filter((r) => r.official).length, lowSpread: rows.filter((r) => r.spread === 'LOW_SPREAD').length,
     courtLegal: rows.filter((r) => r.categories.includes(CATEGORY.COURT_LEGAL)).length,
     fraudGovernance: rows.filter((r) => r.categories.includes(CATEGORY.FRAUD_GOVERNANCE)).length,

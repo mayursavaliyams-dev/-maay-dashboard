@@ -6,7 +6,8 @@ function mount(app, deps = {}) {
   if (typeof deps.getItems !== 'function' || typeof deps.getSymbols !== 'function') throw new Error('getItems and getSymbols are required');
   app.get('/api/all-stock-news', (req, res) => {
     try {
-      const now = Date.now();
+      const now = typeof deps.now === 'function' ? Number(deps.now()) : Date.now();
+      if (!Number.isFinite(now)) throw new Error('Invalid clock');
       const hours = Math.max(1, Math.min(168, Number(req.query.hours) || 168));
       const category = String(req.query.category || 'ALL').toUpperCase();
       const spread = String(req.query.spread || 'ALL').toUpperCase();
