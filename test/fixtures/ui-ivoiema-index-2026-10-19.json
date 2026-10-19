@@ -1,0 +1,10 @@
+{
+  "_note": "T149 FIXTURE: iv fields of the 5 index rows as sent by GET /api/iv-oi-ema/table at 2026-10-19 16:12 IST (after the close, bot boot 15:53). Only symbol/kind/iv kept.",
+  "rows": [
+    { "symbol": "BANKNIFTY", "kind": "index", "iv": { "now": 13.82, "ce": 13.288584760468632, "pe": 14.346945407145316, "at": 1792403947088, "src": "dhan index chain (connector cache)", "dOpen": -1.67, "d30": 0, "vs7": -0.9128571428571419, "avg7": 14.732857142857142, "pct": 48.97959183673469, "pctDays": 98, "pctMinDays": 20, "rising": false, "level": 0, "history": null } },
+    { "symbol": "MIDCPNIFTY", "kind": "index", "iv": { "now": null, "ce": null, "pe": null, "at": null, "src": null, "dOpen": null, "d30": null, "vs7": null, "avg7": 17.62, "pct": null, "pctDays": 97, "pctMinDays": 20, "rising": null, "level": null, "history": "no live IV now (no chain captured; history 97/20 days is enough)" } },
+    { "symbol": "SENSEX", "kind": "index", "iv": { "now": 13.77, "ce": 12.574684119698246, "pe": 14.963331586043452, "at": 1792403973489, "src": "dhan index chain (connector cache)", "dOpen": -2.5700000000000003, "d30": 0, "vs7": -3.543571428571429, "avg7": 17.31357142857143, "pct": 48.97959183673469, "pctDays": 98, "pctMinDays": 20, "rising": false, "level": 0, "history": null } },
+    { "symbol": "NIFTY", "kind": "index", "iv": { "now": 1.45, "ce": 0.8490640777169035, "pe": 2.0499995908595787, "at": 1792403982534, "src": "dhan index chain (connector cache)", "dOpen": -25.11, "d30": 0, "vs7": -10.512857142857143, "avg7": 11.962857142857143, "pct": 2.0408163265306123, "pctDays": 98, "pctMinDays": 20, "rising": false, "level": 0, "history": null } },
+    { "symbol": "FINNIFTY", "kind": "index", "iv": { "now": null, "ce": null, "pe": null, "at": null, "src": null, "dOpen": null, "d30": null, "vs7": null, "avg7": 15.775000000000002, "pct": null, "pctDays": 97, "pctMinDays": 20, "rising": null, "level": null, "history": "no live IV now (no chain captured; history 97/20 days is enough)" } }
+  ]
+}

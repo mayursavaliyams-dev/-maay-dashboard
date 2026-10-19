@@ -200,5 +200,18 @@ const tick = () => new Promise((r) => setTimeout(r, 15));
   ok(/>—</.test(nd) && /— of 20 days needed/.test(nd) && !/has 0/.test(nd) && !/>short/.test(nd), 'pctDays null → "—", never 0 days, never "short"');
   ok(!/<img/.test(P({ now: null, pct: null, history: EVIL })), 'server history text escaped');
 
+  // ── 8. T149 INDEX tab: no blank row — "n/a — <reason>" in the cell, reason as sent ──
+  const IDX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'ui-ivoiema-index-2026-10-19.json'), 'utf8')).rows;
+  const txt = (h) => h.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&');
+  for (const r of IDX) {
+    const c = txt(P(r.iv));
+    ok(c.trim() !== '' && c.trim() !== '—', 'T149 ' + r.symbol + ' IV %ile cell is not blank / "—" (' + c + ')');
+    if (r.iv.pct === null) ok(c === 'n/a — ' + r.iv.history, 'T149 ' + r.symbol + ' → "n/a — " + the server reason as sent');
+    else ok(c === String(Math.round(r.iv.pct)), 'T149 ' + r.symbol + ' pct sent → the number only');
+  }
+  ok(/class="mut t149-why"/.test(P(IDX[1].iv)), 'T149 reason in its own wrapping span (.t149-why)');
+  ok(P({ now: null, pct: null, pctDays: 97, pctMinDays: 20, history: null }).indexOf('t149-why') < 0, 'T149 no server reason → plain "n/a", no empty " — "');
+  ok(/\.t149-why\{[^}]*white-space:normal/.test(fs.readFileSync(path.join(PUB, 'iv-oi-ema.html'), 'utf8')), 'T149 .t149-why wraps (the main table cells are nowrap)');
+
   console.log(`\n${pass} passed`);
 })().catch((e) => { console.error(e); process.exit(1); });

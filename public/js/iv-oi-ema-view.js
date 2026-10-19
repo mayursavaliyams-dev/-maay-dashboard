@@ -133,7 +133,9 @@
   /* T172: IV %ile — pct as sent. A null pct says "short" ONLY when the backend's own counts say so
      (pctDays < pctMinDays); no live IV reading now (iv.now null) → "n/a"; anything else → "—". The backend's
      iv.history text is always in the tooltip as sent; a null day count is "—", never 0.
-     (Live 2026-10-13: FINNIFTY/MIDCPNIFTY pct null, 93/20 days, iv.now null — the old cell said "short 93/20d".) */
+     (Live 2026-10-13: FINNIFTY/MIDCPNIFTY pct null, 93/20 days, iv.now null — the old cell said "short 93/20d".)
+     T149: "n/a" also shows the server's iv.history reason in the cell ("n/a — <reason>", as sent, wraps), so the
+     INDEX tab has no blank-looking row (live 2026-10-19: FINNIFTY / MIDCPNIFTY "no live IV now (no chain captured; …)"). */
   function ivPctCell(iv) {
     iv = iv || {};
     if (ok(iv.pct)) return f(iv.pct, 0);
@@ -141,7 +143,8 @@
     var days = (hasD ? iv.pctDays : '—') + ' of ' + (hasM ? iv.pctMinDays : '—') + ' days needed';
     var server = iv.history ? ' · server: ' + iv.history : '';
     if (hasD && hasM && iv.pctDays < iv.pctMinDays) return '<span class="mut" title="' + esc('IV history short (needs ' + iv.pctMinDays + ' days, has ' + iv.pctDays + ')' + server) + '">short ' + iv.pctDays + '/' + iv.pctMinDays + 'd</span>';
-    if (iv.now === null) return '<span class="mut" title="' + esc('no live IV reading now (IV Now is empty), so no percentile · history ' + days + server) + '">n/a</span>';
+    if (iv.now === null) return '<span class="mut" title="' + esc('no live IV reading now (IV Now is empty), so no percentile · history ' + days + server) + '">n/a</span>' +
+      (typeof iv.history === 'string' && iv.history ? '<span class="mut t149-why"> — ' + esc(iv.history) + '</span>' : '');
     return '<span class="mut" title="' + esc('percentile not sent · history ' + days + server) + '">—</span>';
   }
 

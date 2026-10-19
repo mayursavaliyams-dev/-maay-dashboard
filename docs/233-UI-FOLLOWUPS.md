@@ -4225,3 +4225,31 @@ receives the helper as a function argument (no global use).
 **Not done yet.** Home top-5 card (docs/261 §3 "Home card") — next S2 run; it reads the same API.
 
 **Rollback.** git revert the T255 part 3 commit. Static files, no restart.
+
+## T149 — iv-oi-ema INDEX tab: FINNIFTY / MIDCPNIFTY IV %ile reason in the cell (S2 loop 2026-10-19 16:1x)
+
+**Why now.** T149 waited on S1 T137 (FINNIFTY + MIDCPNIFTY in the 15:15 IV job). T137 went DONE 10-19 16:0x
+(the 15:45 job fills both IV history rows by itself). Live GET /api/iv-oi-ema/table 10-19 16:12 IST, INDEX rows:
+BANKNIFTY / SENSEX / NIFTY send pct (49 / 49 / 2); FINNIFTY and MIDCPNIFTY send pct null, iv.now null,
+pctDays 97 of 20, history "no live IV now (no chain captured; history 97/20 days is enough)". The T172 cell
+showed only "n/a" with that text hidden in the tooltip.
+
+**Change.** `ivPctCell` (public/js/iv-oi-ema-view.js): when pct is null and iv.now is null, the cell is
+"n/a" plus, when the server sent an iv.history string, a second muted line " — <history>" exactly as sent
+(escaped). No history string → plain "n/a" (no empty dash). pct sent → the number only, unchanged. "short x/yd"
+and "—" rules of T172 unchanged. CSS `.t149-why` in public/iv-oi-ema.html: block line, 26–34ch, wraps (the main
+table cells are nowrap; the first try as inline-block shrank to 61 px = 9 lines, seen in the screenshot,
+fixed before commit). The page computes nothing; when the bot captures a FINNIFTY / MIDCPNIFTY chain the
+number appears by itself.
+
+**Tests.** test/ui-ivoiema-cols.test.js 54 → 67 with fixture test/fixtures/ui-ivoiema-index-2026-10-19.json
+(the 5 live index rows' iv fields): every index cell non-blank, null pct → "n/a — " + history as sent, pct → number,
+no history → no " — ", .t149-why wraps. The new block fails on the old view file (measured: MIDCPNIFTY assertion).
+66 files (ui-* + perf-budget + fo-analyst + testing-rule + repo-integrity) + S1 iv-oi-ema 199 pass.
+
+**Checked.** Headless Edge /iv-oi-ema.html?tab=index GET only, 1366 dark / 390 / 1366 light: page errors 0,
+non-GET 0, sideways 0, 2 reason lines at 156 px (3 lines), NaN/undefined 0; the only 4xx is favicon.
+390 = cards, IV %ile sits in the folded part (same cell HTML). Shots reports/ui/2026-10-19/t149/,
+script tmp/s2-t149-live.js, backup backups/t149-ivpct_2026-10-19/.
+
+**Rollback.** git revert the T149 commit. Static files, no restart.
