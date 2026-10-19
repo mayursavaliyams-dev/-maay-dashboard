@@ -336,7 +336,7 @@ async function checkMixed() {
   catch (e) { agCatch('quant.mixed', e, 'badge shows UNVERIFIED'); }
   const b = mixedBadge(st), el = document.getElementById('vbadge');
   el.textContent = b.txt; el.title = b.why;
-  if (b.txt !== 'PAPER-VERIFIED') { el.style.background = 'var(--amber, #b7791f)'; el.style.color = '#000'; }
+  if (b.txt !== 'PAPER-VERIFIED') { el.style.background = 'var(--amber, #b7791f)'; el.style.color = 'var(--on-fill, #000)'; }
 }
 
 // count-up animation toward target

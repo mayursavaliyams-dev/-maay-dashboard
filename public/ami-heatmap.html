@@ -131,9 +131,10 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .hm-cell:hover{filter:brightness(1.3);transform:scale(1.02);z-index:2;}
 
 /* CE colors */
-.ce-100{background:rgba(0,230,118,.55);}
-.ce-95{background:rgba(0,230,118,.40);}
-.ce-90{background:rgba(0,230,118,.28);}
+/* dark top capped .40 (T260: words on .55 green measured 1.4-3.8:1; order + hue kept, as signal-heatmap) */
+.ce-100{background:rgba(0,230,118,.40);}
+.ce-95{background:rgba(0,230,118,.32);}
+.ce-90{background:rgba(0,230,118,.25);}
 .ce-85{background:rgba(0,230,118,.18);}
 .ce-80{background:rgba(0,230,118,.10);}
 .ce-70{background:rgba(0,230,118,.05);}
@@ -155,15 +156,15 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .cell-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1px;}
 .cell-ltp{font-size:.78rem;font-weight:800;}
 .cell-pop{font-size:.58rem;font-weight:800;padding:1px 4px;border-radius:2px;}
-.pop-hi{background:rgba(0,230,118,.3);color:var(--green);}
-.pop-mid{background:rgba(255,215,64,.2);color:var(--yellow);}
-.pop-lo{background:rgba(255,68,68,.2);color:var(--red);}
+.pop-hi{background:var(--up-surface);color:var(--green);}
+.pop-mid{background:var(--warn-surface);color:var(--yellow);}
+.pop-lo{background:var(--down-surface);color:var(--red);}
 /* Unknown is not a low probability and not a high one — it must not sit anywhere
    on the green-to-red ramp, because every colour on that ramp is a claim. Flat,
    muted, dashed:the cell reads as "no information", which is what it is. */
 .ce-unknown,.pe-unknown{background:repeating-linear-gradient(45deg,rgba(128,128,128,.06) 0 6px,transparent 6px 12px);}
-.pop-unknown{background:rgba(128,128,128,.15);color:var(--muted);}
-.cell-bot{display:flex;justify-content:space-between;font-size:.58rem;color:var(--muted);}
+.pop-unknown{background:rgba(128,128,128,.15);color:var(--ah-heat-sub);}
+.cell-bot{display:flex;justify-content:space-between;font-size:.58rem;color:var(--ah-heat-sub);}
 .oi-bar-bg{height:2px;border-radius:99px;background:var(--panel2);margin-top:2px;overflow:hidden;}
 .oi-bar-fill{height:100%;border-radius:99px;}
 
@@ -188,9 +189,9 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
   box-shadow:0 0 8px rgba(255,255,255,.7);}
 .hlm-range{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:.6rem;font-weight:800;}
 .hlm-range i{font-style:normal;font-weight:600;font-size:.5rem;opacity:.55;margin-left:2px;}
-.hlm-pts{color:var(--yellow);}
-.hlm-amt{color:var(--blue);}
-.hlm-from{margin-left:auto;color:var(--muted);font-weight:700;font-size:.54rem;white-space:nowrap;}
+.hlm-pts{color:var(--ah-heat-pts);}
+.hlm-amt{color:var(--ah-heat-amt);}
+.hlm-from{margin-left:auto;color:var(--ah-heat-sub);font-weight:700;font-size:.54rem;white-space:nowrap;}
 .hlm-dash{color:var(--muted);}
 
 /* Tooltip */
@@ -301,7 +302,7 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .hm-scroll{position:relative;}
 .jump-atm{padding:1px 7px;border-radius:5px;font-size:.62rem;font-weight:800;cursor:pointer;border:1px solid color-mix(in srgb,var(--yellow) 50%,transparent);background:transparent;color:var(--yellow);}
 .hm-strike.atm{font-size:.84rem;border-width:2px;}
-.atm-chip{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;font-size:.55rem;font-weight:900;letter-spacing:.04em;background:var(--yellow);color:#111;vertical-align:1px;}
+.atm-chip{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;font-size:.55rem;font-weight:900;letter-spacing:.04em;background:var(--yellow);color:var(--on-fill, #111);vertical-align:1px;}
 .hm-strike.mce{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--green) 55%,transparent);}
 .hm-strike.mpe{box-shadow:inset -3px 0 0 color-mix(in srgb,var(--red) 55%,transparent);}
 /* no quote on a side: grey "no data", unlike a real ₹0.5 premium */
@@ -317,7 +318,9 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 .ph-upd.stale{color:var(--amber);font-weight:800;}
 .iv-est{color:var(--amber);font-weight:800;}
 /* light theme (v2): the heat ladder is capped at .28 so words on the strongest cells keep contrast
-   (same rule as signal-heatmap, T53) */
+   (same rule as signal-heatmap, T53). Words on heat cells use page vars (T260, as signal-heatmap). */
+:root{ --ah-heat-sub:var(--text-2); --ah-heat-amt:var(--info-soft); --ah-heat-pts:var(--warn-soft); }
+:root[data-ui="v2"][data-theme="light"]{ --ah-heat-sub:var(--muted); --ah-heat-amt:var(--text-soft); --ah-heat-pts:var(--warn-text); }
 :root[data-ui="v2"][data-theme="light"] .ce-100{background:rgba(0,230,118,.28);}
 :root[data-ui="v2"][data-theme="light"] .ce-95{background:rgba(0,230,118,.22);}
 :root[data-ui="v2"][data-theme="light"] .ce-90{background:rgba(0,230,118,.17);}
@@ -328,6 +331,7 @@ html,body{background:var(--bg-wash);color:var(--text);font-family:'Segoe UI',mon
 :root[data-ui="v2"][data-theme="light"] .pe-85{background:rgba(255,68,68,.12);}
 :root[data-ui="v2"][data-theme="light"] .hlm-pin{background:#111;box-shadow:none;}
 @media (prefers-color-scheme: light){
+  :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]){ --ah-heat-sub:var(--muted); --ah-heat-amt:var(--text-soft); --ah-heat-pts:var(--warn-text); }
   :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-100{background:rgba(0,230,118,.28);}
   :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-95{background:rgba(0,230,118,.22);}
   :root[data-ui="v2"]:not([data-theme="dark"]):not([data-theme="high-contrast"]) .ce-90{background:rgba(0,230,118,.17);}

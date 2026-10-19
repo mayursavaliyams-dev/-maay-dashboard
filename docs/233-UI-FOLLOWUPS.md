@@ -4288,3 +4288,53 @@ Shots reports/ui/2026-10-19/t259/alerts-1366-top.png + alerts-1366-scrolled.png.
 data-lake.html 10 px at 1280 (S2: grid table 985 px; cards now up to 1365 px, measured 0 at 1024 / 1280 / 1366;
 ui-data-lake 45 assertions, the breakpoint assertion now names 1365) and all-stock-news.html 53 px at 1024 (Codex-owned page,
 not edited by S2 -> MAILBOX FYI).
+
+## T260 Contrast re-audit (T53 rule) — 2026-10-19 19:4x
+
+**Problem.** The T53 contrast audit (WCAG AA: 4.5:1 normal text, 3:1 large) last ran on 2026-10-12 00:5x over 58 pages.
+Since then ami-heatmap moved to the v2 shell (T112), and cards/pages were added (T139/T140/T229/T231/T255). None of that
+was measured again.
+
+**How it was measured.** tmp/s2-t260-a11y.js runs the SAME in-page audit as `test/ui-smoke-headless.js a11y` (the function
+`a11yInPage` is read from that file, not copied) over every data-ui="v2" page (64) x light/dark at 1440x900 against the
+live bot (bootId 1792408721988), GET only — every non-GET is aborted (the CLI tool has no interception; the only non-GET
+were the greeks/payoff compute POSTs). focus-visible was not re-run. tmp/s2-t260-diag.js prints each failing pair
+(css colour, composited background, ratio, size, ancestor chain), so every fix targets the measured pair.
+Rows: reports/ui/2026-10-19/t260/a11y-before.jsonl / a11y-after.jsonl (git-ignored).
+
+**Result before (Measured).** 128 page x theme, 11 failing contrast, every other audit passing:
+
+| page | theme | failing / text elements | cause (measured pair) |
+|---|---|---|---|
+| ami-heatmap | dark | 3,058 / 12,253 | --muted / --blue / --yellow words and PoP chips on .40-.55 heat tints (1.40-4.43) |
+| ami-heatmap | light | 116 / 12,253 | PoP chips on tints 4.36; ATM chip #111 on dark amber 2.66 |
+| signal-heatmap | dark | 112 / 586 | words on .55 green (3.04-3.81) |
+| news-panel | dark | 28 / 4,951 | "Not readable" link #71717a literal 3.82 |
+| strike-history | light | 14 / 284 | ▲ high arrow in --warn fill colour 1.95 |
+| fno-table | light | 9 / 6,818 | score 7-8 chip --warn 1.88 |
+| payoff | light | 2 / 97 | pricing flag --warn 1.93 |
+| quant | light | 1 / 154 | MIXED UNITS badge #000 on --amber (#92400e in light) 2.96 |
+| ema-scanner | dark | 1 / 448 | "Show the last session" link had no colour → browser #0000ee 1.93 |
+| all-stock-news | light / dark | 1,128 / 1 of 10,462 | Codex-owned page — span.tag 1.75, td.risk 2.15, #printPdf 2.75 → MAILBOX FYI, not edited |
+
+**Fix (same hue, tokens only — the T53 rule).**
+- ami-heatmap + signal-heatmap: the DARK CE ladder top capped .55/.40/.28 → .40/.32/.25 (order 100 > 95 > 90 > 85 kept;
+  red .55 already passes). ami-heatmap gets signal-heatmap's page vars for words on heat cells: `--ah-heat-sub` (dark
+  --text-2, light --muted) on .hlm-from / .cell-bot / .pop-unknown, `--ah-heat-amt` (--info-soft / --text-soft),
+  `--ah-heat-pts` (--warn-soft / --warn-text); PoP chips on the opaque --up/--warn/--down-surface; ATM chip words --on-fill.
+- fno-table .s7, payoff .flag, strike-history ▲: --warn → --warn-text (dark value is the same --amber, so dark is unchanged).
+- news-panel a.dt-no #71717a → --muted. quant MIXED UNITS badge #000 → --on-fill. ema-scanner .sess a → --info-text.
+
+**Result after (Measured).** All 8 S2 pages 0 failing in light and dark (ami-heatmap 0/12,253, signal-heatmap 0/586,
+fno-table 0/6,818, news-panel 0/4,975, strike-history 0/284, quant 0/154, payoff 0/97, ema-scanner 0/448). Left: the Codex page.
+
+**Tests.** New test/ui-contrast.test.js (14 assertions, fails on the backups — first failure signal-heatmap .ce-100 .55).
+The ema-scanner page fix is measured but not asserted: S1's scanner guard (test/ema-scanner.test.js SITES) allows only
+registered files to name that page, and S2 does not edit S1 tests. 68 files (ui-* + perf-budget + fo-analyst +
+testing-rule + repo-integrity) + ema-scanner, leg-absence, dashboard-rule, no-repaint pass.
+
+**Caveats.** Screening number, not a certificate: gradients count as their first stop and color-mix() as transparent
+(T53 caveat). Data-dependent cells (ce-100 / pe-100, the payoff flag when compute fails) only appear when the live data
+produces them; they did on 2026-10-19 evening.
+
+**Rollback.** git revert the T260 commit (backups/t260-contrast_2026-10-19/ holds the 8 old pages). Static files, no restart.
