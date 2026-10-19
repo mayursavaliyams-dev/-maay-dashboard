@@ -506,3 +506,6 @@ The generic unattended wrapper in scripts/run-session.ps1 still said never start
 - Session started at 08:06:52 IST with about 5 minutes left, and the wrapper said stop starting new work now, so NO new work was started: no MAILBOX/APPROVALS/IDEAS triage, no TASKS change, no code change. No tests run (nothing changed; a full suite does not fit before 08:12).
 - No restart, no config change, 0 Dhan calls, no push. Only this PROGRESS entry committed (selective `git add PROGRESS-S1.md`).
 - Note: this file has no S1 entry after 2026-10-15 17:00, so the next loop with time should first check what happened 10-16 → 10-19 (runner log, TASKS, MAILBOX) before picking work. Next queue otherwise unchanged (see 10-15 17:00 entry); IDEAS/MAILBOX triage owed to the next loop.
+
+## 2026-10-19 08:15 token check (scheduled, read-only)
+Token check 2026-10-19: OK, 23.78 h left (valid, connector dhan, expires 2026-10-20 08:02:11 IST). No refresh call, no credential file opened, no restart, 0 orders, no push.
