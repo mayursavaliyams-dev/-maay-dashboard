@@ -1,0 +1,969 @@
+{
+ "ok": true,
+ "asOf": "2026-10-15T18:21:14+05:30",
+ "stale": true,
+ "staleWhy": "T250/T251 in progress: fo asked through 2012-09-09 of 2026-10-14; cm asked through 2014-08-29 of 2014-08-31; mto asked through 2014-08-29 of 2014-08-31; poi asked through 2012-09-08 of 2026-10-14; ban asked through 2012-09-08 of 2026-10-14",
+ "asOfDay": "2026-10-15",
+ "years": [
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "sessionsSource": "NIFTY daily (Dhan) ∪ days with an NSE fo file",
+ "calendarCheck": {
+  "foOnly": [],
+  "calendarOnly": []
+ },
+ "datasets": [
+  {
+   "id": "fo",
+   "label": "F&O bhavcopy (raw)",
+   "layer": "raw",
+   "lastUpdate": "2026-10-15",
+   "rows": null,
+   "files": 176,
+   "askedThrough": "2012-09-09",
+   "coverage": {
+    "2012": {
+     "days": 176,
+     "expected": 176,
+     "pct": 100
+    },
+    "2013": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2014": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": []
+  },
+  {
+   "id": "cm",
+   "label": "Cash bhavcopy (raw, 2012-01 → 2014-08)",
+   "layer": "raw",
+   "lastUpdate": "2026-10-15",
+   "rows": null,
+   "files": 659,
+   "askedThrough": "2014-08-29",
+   "coverage": {
+    "2012": {
+     "days": 248,
+     "expected": 251,
+     "pct": 98.8
+    },
+    "2013": {
+     "days": 248,
+     "expected": 250,
+     "pct": 99.2
+    },
+    "2014": {
+     "days": 163,
+     "expected": 164,
+     "pct": 99.4
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": [
+    {
+     "from": "2012-03-03",
+     "to": "2012-03-03",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2012-04-28",
+     "to": "2012-04-28",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2012-09-08",
+     "to": "2012-09-08",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2013-05-11",
+     "to": "2013-05-11",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2013-11-03",
+     "to": "2013-11-03",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2014-03-22",
+     "to": "2014-03-22",
+     "why": "not asked (no file, no absent answer)"
+    }
+   ]
+  },
+  {
+   "id": "mto",
+   "label": "Delivery MTO (raw, 2012-01 → 2014-08)",
+   "layer": "raw",
+   "lastUpdate": "2026-10-15",
+   "rows": null,
+   "files": 659,
+   "askedThrough": "2014-08-29",
+   "coverage": {
+    "2012": {
+     "days": 248,
+     "expected": 251,
+     "pct": 98.8
+    },
+    "2013": {
+     "days": 248,
+     "expected": 250,
+     "pct": 99.2
+    },
+    "2014": {
+     "days": 163,
+     "expected": 164,
+     "pct": 99.4
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": [
+    {
+     "from": "2012-03-03",
+     "to": "2012-03-03",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2012-04-28",
+     "to": "2012-04-28",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2012-09-08",
+     "to": "2012-09-08",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2013-05-11",
+     "to": "2013-05-11",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2013-11-03",
+     "to": "2013-11-03",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2014-03-22",
+     "to": "2014-03-22",
+     "why": "not asked (no file, no absent answer)"
+    }
+   ]
+  },
+  {
+   "id": "poi",
+   "label": "Participant-wise OI (raw)",
+   "layer": "raw",
+   "lastUpdate": "2026-10-15",
+   "rows": null,
+   "files": 176,
+   "askedThrough": "2012-09-08",
+   "coverage": {
+    "2012": {
+     "days": 176,
+     "expected": 176,
+     "pct": 100
+    },
+    "2013": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2014": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": []
+  },
+  {
+   "id": "ban",
+   "label": "F&O ban list (raw)",
+   "layer": "raw",
+   "lastUpdate": "2026-10-15",
+   "rows": null,
+   "files": 176,
+   "askedThrough": "2012-09-08",
+   "coverage": {
+    "2012": {
+     "days": 176,
+     "expected": 176,
+     "pct": 100
+    },
+    "2013": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2014": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": []
+  },
+  {
+   "id": "cash_daily",
+   "label": "Cash daily (L1)",
+   "layer": "L1",
+   "lastUpdate": "2026-10-15",
+   "rows": 125084,
+   "builtThrough": "2012-05-09",
+   "coverage": {
+    "2012": {
+     "days": 88,
+     "expected": 90,
+     "pct": 97.8
+    },
+    "2013": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2014": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": [
+    {
+     "from": "2012-03-03",
+     "to": "2012-03-03",
+     "why": "not asked (no file, no absent answer)"
+    },
+    {
+     "from": "2012-04-28",
+     "to": "2012-04-28",
+     "why": "not asked (no file, no absent answer)"
+    }
+   ]
+  },
+  {
+   "id": "fut_daily",
+   "label": "Futures daily (L1)",
+   "layer": "L1",
+   "lastUpdate": "2026-10-15",
+   "rows": 4146,
+   "builtThrough": "2012-01-07",
+   "coverage": {
+    "2012": {
+     "days": 6,
+     "expected": 6,
+     "pct": 100
+    },
+    "2013": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2014": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": []
+  },
+  {
+   "id": "opt_daily",
+   "label": "Options daily, every strike (L1)",
+   "layer": "L1",
+   "lastUpdate": "2026-10-15",
+   "rows": 190248,
+   "builtThrough": "2012-01-07",
+   "coverage": {
+    "2012": {
+     "days": 6,
+     "expected": 6,
+     "pct": 100
+    },
+    "2013": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2014": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": []
+  },
+  {
+   "id": "participant_oi",
+   "label": "Participant OI (L1)",
+   "layer": "L1",
+   "lastUpdate": "2026-10-15",
+   "rows": 30,
+   "builtThrough": "2012-01-07",
+   "coverage": {
+    "2012": {
+     "days": 6,
+     "expected": 6,
+     "pct": 100
+    },
+    "2013": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2014": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2015": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2016": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2017": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2018": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2019": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2020": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2021": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2022": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2023": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2024": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2025": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    },
+    "2026": {
+     "days": null,
+     "expected": null,
+     "pct": null
+    }
+   },
+   "gaps": []
+  },
+  {
+   "id": "index_vix",
+   "label": "Index + VIX daily (L1, Dhan)",
+   "layer": "L1",
+   "lastUpdate": "2026-10-15",
+   "rows": 26431,
+   "builtThrough": "2026-10-09",
+   "coverage": {
+    "2012": {
+     "days": 251,
+     "expected": 251,
+     "pct": 100
+    },
+    "2013": {
+     "days": 250,
+     "expected": 250,
+     "pct": 100
+    },
+    "2014": {
+     "days": 244,
+     "expected": 244,
+     "pct": 100
+    },
+    "2015": {
+     "days": 248,
+     "expected": 248,
+     "pct": 100
+    },
+    "2016": {
+     "days": 247,
+     "expected": 247,
+     "pct": 100
+    },
+    "2017": {
+     "days": 248,
+     "expected": 248,
+     "pct": 100
+    },
+    "2018": {
+     "days": 246,
+     "expected": 246,
+     "pct": 100
+    },
+    "2019": {
+     "days": 245,
+     "expected": 245,
+     "pct": 100
+    },
+    "2020": {
+     "days": 252,
+     "expected": 252,
+     "pct": 100
+    },
+    "2021": {
+     "days": 248,
+     "expected": 248,
+     "pct": 100
+    },
+    "2022": {
+     "days": 248,
+     "expected": 248,
+     "pct": 100
+    },
+    "2023": {
+     "days": 246,
+     "expected": 246,
+     "pct": 100
+    },
+    "2024": {
+     "days": 249,
+     "expected": 249,
+     "pct": 100
+    },
+    "2025": {
+     "days": 249,
+     "expected": 249,
+     "pct": 100
+    },
+    "2026": {
+     "days": 191,
+     "expected": 191,
+     "pct": 100
+    }
+   },
+   "gaps": []
+  }
+ ]
+}

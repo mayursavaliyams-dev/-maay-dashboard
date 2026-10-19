@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Lake · Antigravity Pro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  DATA LAKE — T255 part 1 (owner MASTER PROMPT S2 2026-10-15; contract docs/261 §1; docs/233 §T255). READ ONLY.
+  Data: GET /api/lake/coverage (S1 T256, read-only from S3's quality report). Until that route is live (404 / 503)
+  the page reads /fixtures/lake-coverage.json = S3's real PARTIAL report of 2026-10-15 (T250 fetch running) and
+  says FIXTURE. Every missing number shows "—", never 0. GET only; no button changes anything.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  [hidden]{ display:none !important; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .hd{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .hd .right{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; cursor:pointer; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+  .card h2{ margin:0 0 8px; font-size:var(--fs-md); font-weight:800; display:flex; gap:6px 10px; align-items:center; flex-wrap:wrap; }
+  .card h2 .muted{ font-weight:400; font-size:var(--fs-xs); }
+  .note{ color:var(--muted); font-size:var(--fs-sm); }
+  .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); }
+  .tag{ display:inline-block; border:1px solid var(--border2); border-radius:6px; padding:0 6px; font-size:var(--fs-xs); font-weight:800; }
+  .why{ font-size:var(--fs-xs); color:var(--warn-text); overflow-wrap:anywhere; }
+
+  table.lk-grid{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
+  .lk-grid th, .lk-grid td{ border-bottom:1px solid var(--border); padding:4px 6px; text-align:left; vertical-align:middle; }
+  .lk-grid thead th{ color:var(--muted); font-size:var(--fs-xs); font-weight:700; white-space:nowrap; }
+  .lk-grid .num{ text-align:right; }
+  .lk-grid th.lk-ds{ min-width:200px; font-weight:400; }
+  .lk-id{ font-size:var(--fs-xs); overflow-wrap:anywhere; }
+  .lk-c{ text-align:center !important; font-weight:700; border-left:2px solid var(--panel); }
+  .b4{ background:var(--green-dim); color:var(--up-text); }
+  .b3{ background:transparent; color:var(--up-text); box-shadow:inset 0 0 0 1px var(--green-line); }   /* outlined = almost full; filled b4 = full */
+  .lk-grid .lk-d{ white-space:nowrap; }
+  .b2{ background:var(--amber-dim); color:var(--warn-text); }
+  .b1{ background:var(--red-dim); color:var(--dn); }
+  .b0{ background:var(--red-dim); color:var(--dn); outline:1px solid var(--red-line); outline-offset:-1px; }
+  .na{ color:var(--muted); }
+  .lk-cards{ display:none; flex-direction:column; gap:8px; }
+  .lk-card{ border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; }
+  .lk-ch{ overflow-wrap:anywhere; }
+  .lk-kv{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:var(--fs-xs); }
+  .lk-chips{ display:flex; flex-wrap:wrap; gap:4px; }
+  .lk-chip{ display:inline-flex; gap:4px; align-items:baseline; border:1px solid var(--border2); border-radius:6px; padding:1px 6px; font-size:var(--fs-xs); white-space:nowrap; }
+  .legend{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:var(--fs-xs); }
+  ol.lk-gaps{ margin:0; padding-left:22px; display:flex; flex-direction:column; gap:3px; font-size:var(--fs-sm); }
+  .lk-gd{ font-weight:700; }
+  .lk-gid{ font-family:var(--font-num); font-size:var(--fs-xs); border:1px solid var(--border2); border-radius:5px; padding:0 4px; }
+  .gbar{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:var(--fs-xs); }
+  .gbar select{ font:inherit; background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:6px; padding:2px 6px; }
+  .foot{ color:var(--muted); font-size:var(--fs-xs); }
+
+  /* below 1100 px the 20-column grid would push the page sideways → one card per dataset, year chips wrap */
+  @media (max-width:1100px){ .lk-gridwrap{ display:none; } .lk-cards{ display:flex; } }
+  @media (max-width:600px){
+    .wrap{ padding:8px 12px; }
+    .hd h1{ font-size:var(--fs-lg); padding-left:44px; }
+    .hd .sub{ display:none; }
+    .hd .right{ margin-left:0; width:100%; }
+    .btn, .gbar select{ min-height:44px; }
+  }
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+</head>
+<body>
+<main class="wrap" id="page" aria-labelledby="hTitle">
+  <div class="hd">
+    <h1 id="hTitle">🗄️ Data Lake</h1>
+    <span class="sub">What the history store holds — % of expected NSE sessions per dataset and year</span>
+    <span id="hdBadges"></span>
+    <div class="right">
+      <span id="conn" aria-live="polite">loading…</span>
+      <button type="button" class="btn" id="reload">Reload</button>
+    </div>
+  </div>
+  <div class="why" id="staleWhy" hidden></div>
+
+  <section class="card" aria-labelledby="hGrid">
+    <h2 id="hGrid">Coverage <span class="muted" id="gridSub"></span></h2>
+    <div class="legend" id="legend"></div>
+    <div class="lk-gridwrap" data-fit id="grid"><div class="note">Loading…</div></div>
+    <div class="lk-cards" id="cards"></div>
+  </section>
+
+  <section class="card" aria-labelledby="hGaps">
+    <h2 id="hGaps">Gaps <span class="muted">oldest first, as sent</span>
+      <span class="gbar"><label class="muted" for="gFilter">dataset</label><select id="gFilter" aria-label="Show gaps of one dataset"><option value="">All datasets</option></select></span>
+    </h2>
+    <div id="gaps"><div class="note">Loading…</div></div>
+  </section>
+  <div class="foot">Read only · coverage as sent by S3's quality report (docs/261 §1) · "—" = outside the dataset's measured span, never 0 · no order can be placed from this page.</div>
+</main>
+
+<script src="/js/links.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/data-lake.js?v=20261019b"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.UIKit || null, L = window.DataLake;
+  var catchOf = function (tag) { return function (e) { if (window.agCatch) window.agCatch(tag)(e); else console.warn(tag, e); }; };
+  var body = null;
+
+  function istText(iso) {
+    var ms = Date.parse(iso);
+    return isFinite(ms) ? new Date(ms + 330 * 60e3).toISOString().slice(0, 16).replace('T', ' ') + ' IST' : '—';
+  }
+  /* GET only. API first; 404 / 503 → the stored fixture (badged). Anything else is shown as an error, never as data. */
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (txt) {
+        var b = null;
+        try { b = JSON.parse(txt); } catch (e) { b = null; }
+        return { status: res.status, ok: res.ok, body: b };
+      });
+    });
+  }
+  function render(src) {
+    $('hdBadges').innerHTML = L.badges(body, src, K ? K.badge : null);
+    $('staleWhy').hidden = !(body && body.stale === true && body.staleWhy);
+    $('staleWhy').textContent = body && body.staleWhy ? 'STALE — ' + body.staleWhy : '';
+    $('gridSub').textContent = 'as of ' + istText(body && body.asOf) + (src === 'fixture' ? ' · FIXTURE' : '');
+    $('legend').innerHTML = L.legendHtml();
+    $('grid').innerHTML = L.gridHtml(body);
+    $('cards').innerHTML = L.cardsHtml(body);
+    var keep = $('gFilter').value;
+    $('gFilter').innerHTML = L.filterOptions(body);
+    if (keep && $('gFilter').querySelector('option[value="' + keep + '"]')) $('gFilter').value = keep;
+    $('gaps').innerHTML = L.gapsHtml(body, $('gFilter').value);
+    $('conn').textContent = src === 'fixture' ? 'API not live — sample shown' : 'live answer';
+  }
+  function fail(msg) {
+    $('conn').textContent = 'error';
+    $('grid').innerHTML = '<div class="errbox">' + L.esc(msg) + '</div>';
+    $('cards').innerHTML = '';
+    $('gaps').innerHTML = '';
+  }
+  function load() {
+    $('conn').textContent = 'loading…';
+    getJson(L.API).then(function (r) {
+      if (r.ok && r.body && r.body.ok !== false) { body = r.body; render('api'); return null; }
+      if (L.useFixture(r.status)) return getJson(L.FIXTURE).then(function (f) {
+        if (f.ok && f.body) { body = f.body; render('fixture'); }
+        else fail(L.API + ' answered ' + r.status + ' and the fixture could not be read (HTTP ' + f.status + ').');
+      });
+      fail(L.API + ' answered HTTP ' + r.status + (r.body && r.body.error ? ': ' + r.body.error : '') + ' — nothing shown.');
+      return null;
+    }).catch(function (e) { catchOf('data-lake.load')(e); fail('network error — ' + (e && e.message || e)); });
+  }
+  $('gFilter').addEventListener('change', function () { if (body) $('gaps').innerHTML = L.gapsHtml(body, $('gFilter').value); });
+  $('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

@@ -132,6 +132,7 @@
     { h: '/screener.html',         i: '🔍', t: 'Screener',      k: 'data' },
     { h: '/market-data.html',      i: '▦',  t: 'Market Data',   k: 'data' },
     { h: '/strike-history.html',   i: '🕘', t: 'Strike History', k: 'data' },
+    { h: '/data-lake.html',        i: '🗄️', t: 'Data Lake',      k: 'data', s: 'Coverage · history' },   // T255 part 1 (docs/261 §1)
     { h: '/help.html?doc=stockview', i: '🔎', t: 'Data Honesty', k: 'data' },
 
     /* RESEARCH — hypotheses and what the evidence says about them. */

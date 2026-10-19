@@ -4134,3 +4134,34 @@ Script tmp/s2-t246-live.js, report reports/ui/2026-10-15/t246/. Backup backups/t
 are truly zero when the list is empty (e.g. `(o.open||[]).length`).
 
 **Rollback.** git revert the T246 commit. Static files, no restart.
+
+## T255 part 1 — Data Lake coverage page (owner MASTER PROMPT S2 2026-10-15, contract docs/261 §1; S2 loop 2026-10-19 08:0x)
+
+**What.** New read-only page `/data-lake.html` (rail: Data group, "Data Lake"). It shows what the history store
+holds: one row per dataset (raw `fo cm mto poi ban` + L1 `cash_daily fut_daily opt_daily participant_oi index_vix`)
+× one column per year 2012–2026, each cell = `coverage[year].pct` (% of expected NSE sessions) as sent, plus
+layer, rows, last update, asked/built-through, and a gap count. A Gaps list below (oldest first, as sent) can be
+filtered by dataset.
+
+**Data.** `GET /api/lake/coverage` first (S1 T256, not live yet → 404). On 404 / 503 only, the page reads
+`/fixtures/lake-coverage.json` and shows a FIXTURE badge. The fixture is S3's REAL partial quality report
+(`reports/s3/data-lake-quality-2026-10-15.json`, copied unchanged): `stale:true` while the T250 fetch runs, so
+the page also shows STALE with `staleWhy` as sent. Any other HTTP error shows an error box, never data.
+
+**Rules kept.** `pct null` = outside the dataset's measured span → "—" (grey), never 0; a real 0 % stays "0.0"
+in its own red band. Rows / last update / gaps null → "—". Colour bands only: 100 filled green, 95–99.9 outlined
+green, 80–95 amber, under 80 red, 0 red outline. Below 1100 px the 20-column grid becomes one card per dataset
+with wrapping year chips (no sideways page, no inner scroll). GET only; nothing on the page changes anything.
+
+**Files.** `public/data-lake.html`, `public/js/data-lake.js` (pure, node-testable), `public/fixtures/lake-coverage.json`,
+`public/js/rail.js` (one entry), `test/ui-data-lake.test.js` (45 checks).
+
+**Checked.** ui-data-lake 45; 64 files (ui-* + perf-budget + testing-rule + repo-integrity + fo-analyst) green.
+Headless Edge GET only at 1366 dark / 1024 / 390 / 1366 light: page errors 0, non-GET 0, sideways 0, inner
+scroll boxes 0 (the shared rail aside only), FIXTURE + STALE badges, 10 rows / 10 cards, 122 "—" cells, 0 zero
+cells, 14 gaps; the only 4xx is the expected 404 of `/api/lake/coverage`. Shots `reports/ui/2026-10-19/t255/`.
+
+**Not done yet (T255 parts 2–3).** Discovery page (docs/261 §2) and Big Move Watch page + Home top-5 card (§3).
+The pages' rail.js `?v=` stays `20261005-restored`: a cached rail shows the new entry after the browser re-reads it.
+
+**Rollback.** git revert the T255 part 1 commit. Static files, no restart.
