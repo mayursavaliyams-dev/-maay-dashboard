@@ -8,11 +8,7 @@ if (!browserPath) throw new Error('Headless Chrome/Edge unavailable');
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'all-stock-news-ui-'));
 let n = 0; const ok = (v, m) => { assert.ok(v, m); n++; };
 const at = '2026-10-17T09:00:00.000Z';
-const fixture = { ok: true, at, hours: 168, total: 3, stockCount: 2, symbols: ['HDFCBANK', 'TCS'], counts: { official: 1, lowSpread: 1, courtLegal: 1, fraudGovernance: 1, management: 1, employee: 1 },
-  stockSummaries: [
-    { symbol: 'TCS', total: 2, official: 1, lowSpread: 1, courtLegal: 0, fraudGovernance: 1, management: 1, employee: 1, maxScore: 81, latestAt: at },
-    { symbol: 'HDFCBANK', total: 1, official: 0, lowSpread: 0, courtLegal: 1, fraudGovernance: 0, management: 0, employee: 0, maxScore: 62, latestAt: at },
-  ],
+const fixture = { ok: true, at, hours: 168, total: 3, symbols: ['HDFCBANK', 'TCS'], counts: { official: 1, lowSpread: 1, courtLegal: 1, fraudGovernance: 1, management: 1, employee: 1 },
   coverage: { requestedDays: 8, daysRead: 7, note: '1 day(s) have no saved stock-news file', mediaSources: [{ id: 'mint', name: 'Mint', status: 'UNKNOWN' }], filings: { lastOkAt: at } },
   rows: [
     { id: '1', at, title: 'TCS discloses fraud by an employee', symbols: ['TCS'], categories: ['FRAUD_GOVERNANCE', 'EMPLOYEE_LABOUR'], status: 'OFFICIAL_DISCLOSURE', official: true, correction: false, score: 81, material: true, spread: 'LOW_SPREAD', independentSources: 1, sources: [{ name: 'NSE', url: 'https://nseindia.com/a' }], redFlag: { name: 'fraud disclosed by company', severity: 'HIGH' } },
@@ -36,7 +32,7 @@ async function main() {
       await page.setViewport({ width, height: 900 }); await page.goto(base + '/all-stock-news.html', { waitUntil: 'networkidle0' });
       await page.waitForFunction(() => document.querySelectorAll('#rows tr').length === 3);
       ok((await page.$eval('#kLow', (e) => e.textContent)) === '1', 'LOW SPREAD KPI renders');
-      ok((await page.$eval('#kStocks', (e) => e.textContent)) === '2' && (await page.$$eval('#summaryRows tr', (x) => x.length)) === 2, 'stock-wise Screener summary renders');
+      ok((await page.$eval('#kStocks', (e) => e.textContent)) === '2' && (await page.$$eval('#summaryRows tr', (x) => x.length)) === 2, 'stock-wise Screener summary renders from rows when an older server omits summaries');
       ok((await page.$eval('#coverage', (e) => e.textContent)).includes('saved days 7/8'), 'coverage gap stays visible');
       ok((await page.$eval('#coverage', (e) => e.textContent)).includes('1 unknown'), 'unknown source health is not reported as healthy');
       ok((await page.$eval('#rows', (e) => e.textContent)).includes('બંધ / રદ') === false && (await page.$eval('#rows', (e) => e.textContent)).includes('Official filing'), 'claim/official state renders without inventing a closure');
