@@ -501,3 +501,8 @@ The generic unattended wrapper in scripts/run-session.ps1 still said never start
 - DAILY-REPORT 10-15 section (8 sections, Gujarati). Measured: Dhan 46,982 / 90,000 (bot 46,765 / 50,000 = 93.5%, tools 217, S3 0); paper realised −₹1,113.41 (n 2: SENSEX −217.16, NIFTY −896.25); gate B FAIL 10-15, gate C FAIL (10-13 lenient, 86.75%); PC slept 01:04–07:58 only. Unknown: no S1/S2 loop ran 09:03–16:33 (no runner log line, no skip) while the PC was awake.
 - No order / risk / config change, 0 Dhan calls by S1, no push. Temp (untracked): tmp/s1-t247-msg.txt, tmp/s1-a20-*.json, tmp/s1-npm-shard{0,1}.log.
 - Next queue: why the 09:03–16:03 loops did not fire (0x800710E0) · first NIFTY context row on 10-16 · T199 · T137 · T136 · T238 · T237 DONE check.
+
+## 2026-10-19 08:06 loop (scheduled, Mon, hard stop 08:12, stop-new-work = now; market opens 09:15)
+- Session started at 08:06:52 IST with about 5 minutes left, and the wrapper said stop starting new work now, so NO new work was started: no MAILBOX/APPROVALS/IDEAS triage, no TASKS change, no code change. No tests run (nothing changed; a full suite does not fit before 08:12).
+- No restart, no config change, 0 Dhan calls, no push. Only this PROGRESS entry committed (selective `git add PROGRESS-S1.md`).
+- Note: this file has no S1 entry after 2026-10-15 17:00, so the next loop with time should first check what happened 10-16 → 10-19 (runner log, TASKS, MAILBOX) before picking work. Next queue otherwise unchanged (see 10-15 17:00 entry); IDEAS/MAILBOX triage owed to the next loop.
