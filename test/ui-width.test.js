@@ -44,8 +44,11 @@ if (fs.existsSync(rep)) {
 }
 
 // T188 (headless 2026-10-13 18:5x): at 1280 the 12-column log table made alerts 81 px wider than the page (337 at 1024)
-ok(/@media \(min-width:601px\) and \(max-width:1365px\)\{ \[data-fit\]\{ overflow-x:auto; overflow-y:hidden; max-width:100%; \} \}/.test(alerts),
-  'alerts.html 601-1365 px: the data region is a sideways-only box (fit.js head + foot bar), 1366+ unchanged');
+// T259 (headless 2026-10-19 18:4x): at 1366 the same table measured 1,091 px from 16 px into the 1,090 px main column (news-lane rows) -> 17 px
+// sideways, so the width a table needs is set by its rows, not by the screen: the box covers every width from 601 px.
+ok(/@media \(min-width:601px\)\{ \[data-fit\]\{ overflow-x:auto; overflow-y:hidden; max-width:100%; \} \}/.test(alerts),
+  'alerts.html 601 px and wider: the data region is a sideways-only box (fit.js head + foot bar), no upper width limit');
+ok(!/max-width:1365px\)\{ \[data-fit\]/.test(alerts), 'alerts.html: the old 1365 px upper limit on the sideways box is gone');
 
 // T189 (headless 2026-10-13 19:3x, 1024 px): home 53 px, news-diagram 31 + 25 px, watchlists 92 px → 0 (1366 / 390 unchanged 0)
 {

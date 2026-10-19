@@ -92,8 +92,9 @@
   .qchip{ border:1px solid var(--border2); border-radius:999px; padding:2px 9px; font-size:var(--fs-xs); font-weight:700; white-space:nowrap; } .qchip.on{ border-color:var(--amber); color:var(--warn-text); }
   .tabbtns{ display:contents; }
   @media (max-width:700px){ .tabbtns{ display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; width:100%; scrollbar-width:none; } .tabbtns > .btn{ flex:none; } .qchip{ white-space:normal; } .sum-note{ display:none; } }
-  /* T188 (2026-10-13): 601-1365 px the 12-column log table is wider than the page (81 px at 1280, 337 at 1024) -> the same sideways-only box the phone uses; fit.js keeps its header readable + the foot bar. 1366+ unchanged. */
-  @media (min-width:601px) and (max-width:1365px){ [data-fit]{ overflow-x:auto; overflow-y:hidden; max-width:100%; } }
+  /* T188 (2026-10-13): 601-1365 px the 12-column log table is wider than the page (81 px at 1280, 337 at 1024) -> the same sideways-only box the phone uses; fit.js keeps its header readable + the foot bar.
+     T259 (2026-10-19): the table's narrowest width depends on the rows (10-19 news-lane alerts at 1366: a 1,091 px table starting 16 px into the 1,090 px main column -> page 17 px sideways), so the box now covers every width from 601 px; when the table fits it changes nothing. */
+  @media (min-width:601px){ [data-fit]{ overflow-x:auto; overflow-y:hidden; max-width:100%; } }
   .sum-nf{ font-weight:800; } .nocandle{ font-size:var(--fs-xs); white-space:nowrap; }
   .why{ font-size:var(--fs-xs); color:var(--muted); line-height:1.45; }
   .lock{ font-size:.85em; cursor:help; } input.mTog:disabled{ cursor:not-allowed; }

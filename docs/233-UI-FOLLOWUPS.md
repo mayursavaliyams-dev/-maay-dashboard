@@ -4253,3 +4253,33 @@ non-GET 0, sideways 0, 2 reason lines at 156 px (3 lines), NaN/undefined 0; the 
 script tmp/s2-t149-live.js, backup backups/t149-ivpct_2026-10-19/.
 
 **Rollback.** git revert the T149 commit. Static files, no restart.
+
+## T259 — evening live sweep after the 16:48 boot + alerts.html 17 px sideways at 1366 (S2 loop 2026-10-19 18:3x)
+
+**Why now.** No ready S2 TODO (T148 waits S1 T136, T257 waits T256, T147 BLOCKED, T230 / T239 need market hours).
+The bot booted again at ~16:48 IST (/healthz bootId 1792408721988) with Codex SuperTrend 9c1719d9 and the T255 pages
+on the rail, and no S2 sweep had run on that boot.
+
+**Sweep.** tmp/s2-t259-sweep.js (copy of the T246 sweep + an inner-scroll count): 64 live ui-kit pages x 1366 / 390,
+headless Edge, GET only (non-GET aborted). Page errors 0, HTTP 5xx 0, sideways 0 on 127 of 128 page-widths.
+Inner up/down scroll: only the shared rail (aside.agrail), as before. Text NaN/undefined/null only in copy: glossary
+("null -> —"), big-move-watch definition ("null until D1 has confirmed cells", docs/261 wording as sent), pop
+("undefined risk" for the two old S1 paper rows #901 / #903, MAILBOX 10-15 08:1x). Non-GET only greeks / payoff
+compute POSTs (aborted, as always). Rows: reports/ui/2026-10-19/t259/sweep-<width>.jsonl.
+
+**Found.** /alerts.html 17 px sideways at 1366. Measured (tmp/s2-t259-alerts.js, tmp/s2-t259-cols.js): the 12-column
+log table #uit1 is 1,091 px wide and starts 16 px into the 1,090 px main column (71 rows, incl. today's news-lane
+alerts "News 7/10 + CALL #18 News-lane score >= 7" and "DCM Shriram Limited — Record Date"). T188 had put the
+sideways-only box on 601-1365 px only; at 1366 the rows of 10-13 happened to fit, today's do not.
+
+**Change.** public/alerts.html: the T188 rule is now @media (min-width:601px) — no upper limit. When the table fits the
+box changes nothing; when it does not, fit.js keeps the head under the top bar and shows the foot bar (same as 601-1365).
+
+**Tests.** test/ui-width.test.js 31 -> 32: the new rule is present and the old 1365 px limit is gone (both fail on the
+old file, measured). 66 files (ui-* + perf-budget + fo-analyst + testing-rule + repo-integrity) pass.
+
+**Checked.** Live /alerts.html GET only: page sideways 0 at 1366 / 1440 / 1024 / 700 / 390; at 1366 scrolled 1,600 px the
+thead sits at top 74 px (transform by fit.js), box sideways 1,091 vs 1,058 px, up/down inner scroll 0, errors 0, non-GET 0.
+Shots reports/ui/2026-10-19/t259/alerts-1366-top.png + alerts-1366-scrolled.png.
+
+**Rollback.** git revert the T259 commit. Static file, no restart.
