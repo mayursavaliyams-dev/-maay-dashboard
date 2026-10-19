@@ -1,5 +1,8 @@
 # Project continuity
 
+## 2026-10-19 — SuperTrend with EMA
+Owner requested SuperTrend Length10/Factor2 with EMA. Codex owns the additional read-only `supertrendEma` observation under stock-paper movement and its UI/tests/docs. EMA9/21, finalized3m candles, stable new-signal identity, INFO_ONLY evidence score and no-chase apply. No change to global strategy parameters or order automation. See docs/STOCK-PAPER-MOVEMENT.md; activation follows existing after-close restart checks.
+
 - For work on this project, read `MEMORY.md` to recover the saved S1 / S2 / S3 context, then consult only the source documents relevant to the task.
 - The owner confirmed on 2026-10-15 that "all three chats" means S1 (backend), S2 (UI), and S3 (backtests). Their saved Markdown records are indexed in `MEMORY.md`.
 - For stock / stock-option learning or analysis, also read the owner-supplied learning reference linked in `MEMORY.md`. The owner explicitly restricted trading study to **NSE F&O stocks and their stock CALL/PUT options only** on 2026-10-15. They subsequently explicitly included **NIFTY constituent contribution as market context** in bot learning; this does not include index-option trading. See `docs/learning/STOCK-LEARNING.md` for the implementation and activation boundary. Use Gujarati reporting preferences. Recheck dated market facts and research claims before relying on them for a current answer.

@@ -53,6 +53,7 @@ async function main() {
           if (mode === '404') return await reply({ ok: false, reason: 'Missing route' }, 404);
           const factory = FIX.movementIndices.includes(symbol) ? FIX.indexMovement : FIX.movement;
           const movement = factory(symbol, mode === 'DOWN' ? 'DOWN' : 'UP', fixtureNow() - (mode === 'STALE' ? 80000 : 0));
+          movement.supertrendEma = { version: 'supertrend-ema-v1', length: 10, factor: 2, emaFast: 9, emaSlow: 21, status: 'SIGNAL', direction: mode === 'DOWN' ? 'DOWN' : 'UP', studySide: mode === 'DOWN' ? 'PUT' : 'CALL', signalId: symbol + ':fixture', score: 10, line: 1695, ema9: 1700, ema21: 1698, cancelLevel: 1700, reasonGu: 'પૂર્ણ candle પર બંનેની નવી પુષ્ટિ મળી.' };
           if (mode === 'WAIT') { movement.status = 'WAIT'; movement.direction = null; movement.studySide = 'WAIT'; movement.reasons = ['હજુ એકતરફી ચાલની શરતો પૂર્ણ નથી.']; }
           return await reply(movement);
         } finally { movementActive--; }
@@ -92,6 +93,7 @@ async function main() {
     check(await page.$eval('#spContract .ag-ctr-brk', e => e.getAttribute('data-sid')) === '12345', 'existing broker helper receives exact security id');
     await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('↑ ઉપરની'));
     check((await page.$eval('#spMovementBody', e => e.textContent)).includes('અભ્યાસ: CALL') && movementRequests[0].symbol === 'HDFCBANK', 'selected stock loads a fresh upward study with completed-candle metrics');
+    check(await page.$eval('[data-supertrend-side]', e => e.dataset.supertrendSide) === 'CALL', 'SuperTrend + EMA fresh signal renders with existing movement request');
     check(await page.$eval('#spMovementSymbol', e => e.value) === '__STOCK__' && await page.$$eval('#spMovementSymbol option', xs => xs.length) === 6, 'separate movement selector defaults to the stock and loads five enabled indices');
     const stockOnlySymbols = await page.$$eval('#spSymbol option', xs => xs.map(x => x.value));
     check(stockOnlySymbols.join(',') === 'HDFCBANK,TCS' && !stockOnlySymbols.some(x => FIX.movementIndices.includes(x)), 'index universe never enters the stock order/news selector');

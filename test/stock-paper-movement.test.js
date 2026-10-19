@@ -172,4 +172,33 @@ let allDetected = true; for (let k = 0; k < 100; k++) allDetected = measured.rea
 const elapsedMs = Number(process.hrtime.bigint() - begin) / 1e6;
 check(allDetected && JSON.stringify(measured.bars) === original, '100 repeated 270-bar evaluations remain correct and leave provider inputs unchanged');
 console.log(`stock-paper-movement measured: 100 x 270 bars in ${elapsedMs.toFixed(1)} ms (synthetic, not a live latency claim)`);
+// SuperTrend(10,2) + EMA is a separate observer using the same strict FINAL gates.
+const stUp = fixture().read().supertrendEma, stDown = fixture({ direction: -1 }).read().supertrendEma;
+check(stUp.length === 10 && stUp.factor === 2 && stUp.emaFast === 9 && stUp.emaSlow === 21, 'owner screenshot parameters fixed independently of global strategy settings');
+check(stUp.line === IND.supertrend(candles(), 10, 2).line.at(-1), 'actual ratcheted SuperTrend line reused, not a static ATR-band approximation');
+check(stUp.status === 'ALIGNED' && stUp.direction === 'UP' && stUp.studySide === 'WAIT' && stUp.signalId === null, 'ongoing bullish alignment does not emit another entry signal');
+check(stDown.status === 'ALIGNED' && stDown.direction === 'DOWN' && stDown.studySide === 'WAIT', 'ongoing bearish alignment also waits for a new transition');
+check(stUp.score === 10 && stUp.cancelLevel === Math.max(stUp.line, stUp.ema9), 'five checks score as evidence; bullish cancel level follows stricter price rule');
+check(stDown.cancelLevel === Math.min(stDown.line, stDown.ema9), 'bearish cancel level mirrors bullish rule');
+for (const direction of [1, -1]) {
+  // Flat first eight bars, then a smooth trend: transition is observable after warm-up.
+  const bs = candles(direction); bs.filter(b => b.day === day).forEach((b, k) => {
+    const c = 100 + direction * Math.max(0, k - 8) * 0.04;
+    Object.assign(b, { o: c - direction * 0.02, h: c + 0.10, l: c - 0.10, c });
+  });
+  const f = fixture({ bars: bs }), hits = [];
+  for (let k = 7; k <= 30; k++) { f.setTime(open + k * TF + 5000); const r = f.read(); if (r.supertrendEma?.status === 'SIGNAL') hits.push({ k, r }); }
+  check(hits.length === 1 && hits[0].r.supertrendEma.studySide === (direction > 0 ? 'CALL' : 'PUT'), 'one fresh combo transition per uninterrupted trend, mirrored');
+  const h = hits[0]; f.setTime(open + h.k * TF + 5000);
+  check(f.read().supertrendEma.signalId === h.r.supertrendEma.signalId, 'repeated reads of same signal have stable symbol/candle identity');
+  const poisoned = clone(bs); poisoned.filter(b => b.t > open + (h.k - 1) * TF).forEach(b => { b.c *= 10; b.h = b.c + 1; b.l = b.c - 1; b.o = b.c; });
+  check(JSON.stringify(fixture({ bars: poisoned, time: open + h.k * TF + 5000 }).read().supertrendEma) === JSON.stringify(h.r.supertrendEma), 'future price poison cannot change a prior signal');
+}
+for (const f of [fixture({ time: open - 1 }), fixture({ time: end + TF + 5000 }), fixture({ provider: () => ({ state: 'FORMING' }) }), fixture({ market: { universe: () => ({ ok: true, symbols: ['AAA'] }), eligibility: () => ({ day, eligible: true, banned: true }) } })]) {
+  check(f.read().supertrendEma === null, 'closed market, missing slot, forming candle and ban cannot expose a SuperTrend signal');
+}
+const chaseBars = candles(); Object.assign(chaseBars.at(-1), { o: 106, c: 106, h: 106.1, l: 105.9 });
+const chaseST = fixture({ bars: chaseBars }).read().supertrendEma;
+check(chaseST.status === 'WAIT' && chaseST.studySide === 'WAIT' && !chaseST.checks.noChase, 'extended price blocks SuperTrend entry regardless of EMA alignment');
+check(indexFixture().read('NIFTY').supertrendEma.direction === 'UP', 'enabled index has the same read-only price signal, no option-order scope');
 console.log(`stock-paper-movement: ${count} assertions passed`);

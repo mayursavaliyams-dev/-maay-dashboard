@@ -1,5 +1,17 @@
 # Stock Paper: one-direction movement detection
 
+## 19 October: SuperTrend (10, 2) + EMA 9/21
+
+Owner screenshot fixes ATR length 10 and factor 2. `supertrendEma` is an additional INFO_ONLY observer in the existing GET movement response, shown beneath the one-side panel. Existing one-side rules and global SuperTrend(10,3) strategy settings are unchanged. Reuses the audited Wilder-ATR/hl2 ratcheted SuperTrend implementation in `ema-scanner/indicators.js` and configured EMA seed.
+
+All existing universe, index-enable, calendar/session, stock eligibility/ban, 3-minute FINAL provenance, contiguous full-bar history, stock volume, >=200 warm bars, seven session candles and five-second close grace gates apply before the additional observer is calculated. Failed data gates return `supertrendEma:null`. It uses no additional feed/request, timer or order path.
+
+Five checks, each worth two evidence points (minimum displayed score 1, maximum 10): (1) close above/below SuperTrend in its UP/DOWN direction; (2) EMA9 above/below EMA21; (3) close beyond EMA9 in that direction; (4) both EMAs slope in that direction over three bars; (5) distance from EMA9 <=2 ATR(10) and absolute change from current session open <=4%. Score is rule agreement, never measured probability or a profitability result.
+
+All five true = aligned. `SIGNAL` occurs only when the preceding completed candle in the same session was not aligned in that direction. `signalId` is stable per symbol/candle/direction. Re-reading it is not a new event. Persistent alignment is `ALIGNED`, with studySide WAIT; failure is WAIT. On a fresh stock signal the study side is CALL/PUT; index labels remain price observations only. No order, notification pipeline or automatic entry is connected. A break then recovery of full alignment can produce a new signal; no fresh EMA cross is required.
+
+The displayed cancel level is max(SuperTrend, EMA9) for bullish and min for bearish; a completed close at/across it cancels the directional price confirmation. EMA order/slope reversal also removes alignment. Levels trail with each completed observation; this is not an executable option stop. Premium, IV and depth still need separate checks. Client clears active signals after 75 seconds without a fresh response, after close, for invalid/missing timestamps, and on symbol changes. UI includes compact score/side/level cells and Gujarati bullish/bearish/WAIT flow cards. Old servers explicitly show update/data pending.
+
 Owner requests: 16 October 2026, “one side moevment detaction use karo”, then “INDEX PAN ADD KARO”. This adds a selected-stock/index, three-minute observation panel to Stock Paper. It uses current NSE F&O stocks and enabled NIFTY, BANKNIFTY, FINNIFTY, MIDCPNIFTY and SENSEX indices. No OpenAI key, broker data request, new subscription, background strategy or order is needed for detection. Index observation does not broaden the stock paper-order or news-report universe.
 
 ## What it measures

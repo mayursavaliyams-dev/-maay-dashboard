@@ -22,6 +22,36 @@ const blankMetrics = () => ({ movePct: null, ema9: null, ema21: null, vwap: null
   efficiency: null, directionalFraction: null, structureFraction: null,
   pullbackPct: null, extensionAtr: null, relativeVolume: null });
 
+// Separate read-only study: never changes one-side-v1 or an order decision.
+function supertrendEma(bars, seed) {
+  const closes = bars.map(b => b.c), st = IND.supertrend(bars, 10, 2);
+  const fast = IND.ema(closes, 9, seed), slow = IND.ema(closes, 21, seed), atr = IND.atr(bars, 10);
+  function snapshot(i) {
+    const b = bars[i], direction = st.dir[i], sign = direction === 'UP' ? 1 : -1;
+    const opening = bars.find(x => x.day === b.day).o;
+    const checks = {
+      supertrend: sign * (b.c - st.line[i]) > 0,
+      emaOrder: sign * (fast[i] - slow[i]) > 0,
+      closeBeyondEma9: sign * (b.c - fast[i]) > 0,
+      emaSlopes: sign * (fast[i] - fast[i - 3]) > 0 && sign * (slow[i] - slow[i - 3]) > 0,
+      noChase: Math.abs(b.c - fast[i]) <= 2 * atr[i] && Math.abs((b.c / opening - 1) * 100) <= 4,
+    };
+    const ready = ['UP', 'DOWN'].includes(direction) && [st.line[i], fast[i], slow[i], fast[i - 3], slow[i - 3], atr[i]].every(finite) && atr[i] > 0;
+    return { ready, direction, checks, aligned: ready && Object.values(checks).every(Boolean) };
+  }
+  const i = bars.length - 1, cur = snapshot(i), prev = snapshot(i - 1);
+  const fresh = cur.aligned && bars[i].day === bars[i - 1].day && prev.ready && (!prev.aligned || prev.direction !== cur.direction);
+  const status = fresh ? 'SIGNAL' : cur.aligned ? 'ALIGNED' : 'WAIT';
+  return { version: 'supertrend-ema-v1', evidence: 'UNMEASURED_V1', length: 10, factor: 2, emaFast: 9, emaSlow: 21,
+    status, direction: cur.aligned ? cur.direction : null,
+    studySide: fresh ? (cur.direction === 'UP' ? 'CALL' : 'PUT') : 'WAIT',
+    signalId: fresh ? `${bars[i].day}:${bars[i].t}:${cur.direction}` : null,
+    score: cur.ready ? Math.max(1, Object.values(cur.checks).filter(Boolean).length * 2) : null,
+    checks: cur.checks, line: st.line[i], atr: atr[i], ema9: fast[i], ema21: slow[i], close: bars[i].c,
+    cancelLevel: cur.aligned ? (cur.direction === 'UP' ? Math.max(st.line[i], fast[i]) : Math.min(st.line[i], fast[i])) : null,
+    reasonGu: !cur.ready ? 'ડેટા મળ્યો નથી' : fresh ? 'પૂર્ણ candle પર બંનેની નવી પુષ્ટિ મળી.' : cur.aligned ? 'Trend પહેલેથી ચાલુ છે; આ candle પર નવો signal નથી.' : !cur.checks.noChase ? 'ભાવ EMA9થી 2 ATR અથવા session openથી 4%થી વધુ દૂર છે; પાછળ ન દોડો.' : 'SuperTrend અને EMAની તમામ શરતો મળતી નથી; રાહ જુઓ.' };
+}
+
 function create(o = {}) {
   const now = o.now || (() => Date.now());
   const market = o.market || require('./stock-paper-market').create({ now });
@@ -44,7 +74,7 @@ function create(o = {}) {
       instrumentKind: isIndex ? 'INDEX' : 'STOCK', volumeApplicable: !isIndex,
       basis: isIndex ? 'INDEX_PRICE_ONLY' : 'STOCK_PRICE_VOLUME',
       status: 'WAIT', direction: null, studySide: 'WAIT', asOf: time(t) ? new Date(t).toISOString() : null,
-      lastClosedAt: null, source: null, closedBars: 0, metrics: blankMetrics(), reasons: [], missing: [],
+      lastClosedAt: null, source: null, closedBars: 0, metrics: blankMetrics(), supertrendEma: null, reasons: [], missing: [],
       thresholds: { ...THRESHOLDS, vwapAlignedBars: isIndex ? null : THRESHOLDS.vwapAlignedBars,
         relativeVolumePeriod: isIndex ? null : THRESHOLDS.relativeVolumePeriod } };
     const wait = (reason, missing, status = 'WAIT') => {
@@ -129,6 +159,8 @@ function create(o = {}) {
     const e9 = IND.ema(closes, 9, seed), e21 = IND.ema(closes, 21, seed), atr = IND.atr(bars, 14), vw = isIndex ? [] : IND.vwap(today, 'hlc3');
     const i = bars.length - 1, j = today.length - 1, a = atr[i], recent = today.slice(-7);
     if (![e9[i], e21[i], e9[i - 3], e21[i - 3], a, ...vw.slice(-3)].every(finite) || !(a > 0)) return wait('Required indicators are unavailable', 'indicators');
+    out.supertrendEma = supertrendEma(bars, seed);
+    if (out.supertrendEma.signalId) out.supertrendEma.signalId = `${symbol}:${out.supertrendEma.signalId}`;
     const delta = recent.slice(1).map((b, k) => b.c - recent[k].c), net = last.c - recent[0].c;
     const dir = Math.sign(net), path = delta.reduce((sum, x) => sum + Math.abs(x), 0);
     const directional = dir ? delta.filter(x => x * dir > 0).length / 6 : 0;

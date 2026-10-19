@@ -99,6 +99,25 @@
     }
     return { status: status, direction: direction, studySide: direction === 'UP' && r.studySide === 'CALL' ? 'CALL' : direction === 'DOWN' && r.studySide === 'PUT' ? 'PUT' : 'WAIT', reasons: reasons };
   }
+  function supertrendHtml(r, now, receivedAt) {
+    r = r || {}; var s = r.supertrendEma, missing = !s || s.version !== 'supertrend-ema-v1' || s.length !== 10 || s.factor !== 2 || s.emaFast !== 9 || s.emaSlow !== 21;
+    // Reuse the existing session + freshness checks even when one-side itself is WAIT.
+    var proxy = Object.assign({}, r, { status: 'DETECTED', direction: 'UP', studySide: 'CALL' });
+    var fresh = !missing && r.status !== 'UNAVAILABLE' && movementView(proxy, now, receivedAt).status === 'DETECTED';
+    var aligned = fresh && ['SIGNAL', 'ALIGNED'].indexOf(s.status) >= 0 && ['UP', 'DOWN'].indexOf(s.direction) >= 0;
+    var side = aligned && s.status === 'SIGNAL' && typeof s.signalId === 'string' && s.signalId.length && finite(s.cancelLevel) && s.studySide === (s.direction === 'UP' ? 'CALL' : 'PUT') ? s.studySide : 'WAIT';
+    var sign = aligned ? (s.direction === 'UP' ? '+' : '−') : '±';
+    var score = fresh && finite(s.score) && s.score >= 1 && s.score <= 10 ? num(s.score, 0) + ' / 10' : 'ડેટા મળ્યો નથી';
+    var reason = missing ? 'SuperTrend માટે server update / પૂર્ણ candle ડેટાની રાહ છે.' : !fresh ? 'માહિતી જૂની છે અથવા સત્ર બંધ છે; હાલ WAIT.' : s.reasonGu;
+    var cells = [['Prediction score · નિયમોનો મેળ', score], ['દિશા / અભ્યાસ signal', sign + ' · ' + side], ['SuperTrend (10, 2)', fresh ? num(s.line) : '—'], ['EMA 9 / 21', fresh ? num(s.ema9) + ' / ' + num(s.ema21) : '—'], ['રદ-સ્તર · બંધ ભાવ', aligned ? num(s.cancelLevel) : '—']];
+    return '<section class="sp-st" aria-label="SuperTrend સાથે EMA"><h3>SuperTrend (10, 2) + EMA 9 / 21 <span class="sp-chip">3 મિનિટ</span></h3>' +
+      '<div class="sp-movement-metrics" data-supertrend-side="' + side + '">' + cells.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' +
+      '<p class="sp-note">' + esc(reason || 'ડેટા મળ્યો નથી') + '</p>' +
+      '<div class="sp-st-flow"><div><b>+ ઉપર</b><p>ST ઉપર + EMA9 &gt; EMA21 + ભાવ EMA9 ઉપર બંધ + બંને EMA ચઢે → નવી પુષ્ટિ પર CALL અભ્યાસ.</p><small>બંધ ભાવ રદ-સ્તર સુધી / નીચે આવે → signal રદ.</small></div>' +
+      '<div><b>− નીચે</b><p>ST નીચે + EMA9 &lt; EMA21 + ભાવ EMA9 નીચે બંધ + બંને EMA ઊતરે → નવી પુષ્ટિ પર PUT અભ્યાસ.</p><small>બંધ ભાવ રદ-સ્તર સુધી / ઉપર આવે → signal રદ.</small></div>' +
+      '<div><b>± WAIT</b><p>મતભેદ / અધૂરો ડેટા / ચાલુ trend → નવી entryની રાહ.</p><small>EMA9થી &gt;2 ATR અથવા session openથી &gt;4% → પાછળ ન દોડો.</small></div></div>' +
+      '<p class="sp-note">Score = 5 નિયમોમાં મેળ (1–10), સફળતાની probability નથી. Signal underlying ભાવ પર છે; option premium / IVની પુષ્ટિ અલગ જરૂરી છે. આગળનું પગલું: આગામી પૂર્ણ candle તપાસો.</p></section>';
+  }
   function movementHtml(r, now, receivedAt) {
     if (!r) return '<p class="sp-note">પસંદ કરેલા શેર / Indexની ચાલ તપાસાય છે…</p>';
     var v = movementView(r, now, receivedAt), m = r.metrics || {}, index = r.instrumentKind === 'INDEX', ratio = function (x) { return finite(x) ? num(x * 100, 0) + '%' : '—'; };
@@ -109,7 +128,7 @@
       '<div class="sp-movement-meta">તપાસ: ' + esc(stamp(r.asOf)) + ' · છેલ્લી પૂર્ણ candle: ' + esc(stamp(r.lastClosedAt)) + ' · સ્રોત: ' + esc(r.source || 'ડેટા મળ્યો નથી') + '</div>' +
       (index ? '<p class="sp-note sp-movement-basis">Index · ભાવ આધારિત તપાસ; VWAP / volume લાગુ પડતું નથી.</p>' : '') +
       '<div class="sp-movement-metrics">' + cells.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>' +
-      '<ul class="sp-movement-reasons">' + v.reasons.concat(arr(r.missing)).map(function (x) { return '<li>' + esc(textOf(x)) + '</li>'; }).join('') + '</ul>';
+      '<ul class="sp-movement-reasons">' + v.reasons.concat(arr(r.missing)).map(function (x) { return '<li>' + esc(textOf(x)) + '</li>'; }).join('') + '</ul>' + supertrendHtml(r, now, receivedAt);
   }
   function bookHtml(kind, rows) {
     rows = arr(rows);
@@ -324,5 +343,5 @@
     win.addEventListener('pagehide', function () { state.stopped = true; state.movementSeq++; [quoteTimer, stateTimer, reportTimer, movementTimer, ageTimer].forEach(win.clearInterval); $('spControlToken').value = ''; });
     Promise.all([refreshState(), loadMovementUniverse(), request(apiRoot + '/universe').then(function (j) { var symbols = arr(j.symbols).filter(function (x) { return typeof x === 'string'; }).sort(); $('spSymbol').innerHTML = symbols.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join(''); $('spSymbol').disabled = !symbols.length; if (symbols.length) return Promise.all([contracts(), selectMovement()]); inform('F&O શેરોની યાદી મળી નથી.', true); })]).catch(fail);
   }
-  return { esc: esc, num: num, money: money, pct: pct, stamp: stamp, safeUrl: safeUrl, charts: charts, contractHtml: contractHtml, movementView: movementView, movementHtml: movementHtml, citations: citations, reportHtml: reportHtml, bookHtml: bookHtml, start: start };
+  return { esc: esc, num: num, money: money, pct: pct, stamp: stamp, safeUrl: safeUrl, charts: charts, contractHtml: contractHtml, movementView: movementView, movementHtml: movementHtml, supertrendHtml: supertrendHtml, citations: citations, reportHtml: reportHtml, bookHtml: bookHtml, start: start };
 });

@@ -80,7 +80,13 @@ check(rail.includes("h: '/stock-paper.html'") && rail.includes("t: 'Stock Paper'
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]); check(new Set(ids).size === ids.length, 'page ids are unique');
 check(/id="spControlToken" type="password" autocomplete="off"/.test(page), 'optional control credential input is masked and not auto-saved');
 check(page.includes('id="spMovementSymbol"') && page.includes('value="__STOCK__"') && page.indexOf('id="spMovementSymbol"') < page.indexOf('id="spOrderForm"'), 'movement selector is separate from the paper-order form and defaults to following the stock');
-check(page.includes('/js/stock-paper.js?v=20261016c') && page.includes('/css/stock-paper.css?v=20261016c'), 'saved-report restore UI has a fresh script and stylesheet cache version');
+check(page.includes('/js/stock-paper.js?v=20261019st') && page.includes('/css/stock-paper.css?v=20261019st'), 'SuperTrend UI has fresh script and stylesheet cache versions');
 const source = fs.readFileSync(path.join(__dirname, '../public/js/stock-paper.js'), 'utf8');
 check(source.includes('/reports/latest?symbol=') && source.includes('await loadLatestReport()'), 'selected stock and expiry restore their latest saved report without a paid POST');
+const stPayload = { ...up, status: 'WAIT', direction: null, studySide: 'WAIT', supertrendEma: { version: 'supertrend-ema-v1', length: 10, factor: 2, emaFast: 9, emaSlow: 21, status: 'SIGNAL', direction: 'UP', studySide: 'CALL', signalId: 'HDFCBANK:bar:UP', score: 10, line: 100, ema9: 101, ema21: 99, cancelLevel: 101, reasonGu: 'નવી પુષ્ટિ' } };
+check(UI.supertrendHtml(stPayload, movementNow, movementNow).includes('data-supertrend-side="CALL"'), 'SuperTrend can confirm separately from one-side shape while reusing its freshness rules');
+for (const staleNow of [movementNow + 76000, Date.parse('2026-10-16T15:30:00+05:30')]) check(UI.supertrendHtml(stPayload, staleNow, movementNow).includes('data-supertrend-side="WAIT"'), 'stale or closed-session SuperTrend never displays CALL');
+check(UI.supertrendHtml({ ...stPayload, supertrendEma: { ...stPayload.supertrendEma, status: 'ALIGNED' } }, movementNow, movementNow).includes('data-supertrend-side="WAIT"'), 'continuing trend has no fresh entry side');
+check(UI.supertrendHtml(up, movementNow, movementNow).includes('server update'), 'old backend clearly reports signal awaiting deployment');
+check(UI.supertrendHtml({ ...stPayload, supertrendEma: { ...stPayload.supertrendEma, reasonGu: '<img onerror=bad>' } }, movementNow, movementNow).includes('&lt;img'), 'signal reason escapes untrusted text');
 console.log(`ui-stock-paper: ${n} passed`);
