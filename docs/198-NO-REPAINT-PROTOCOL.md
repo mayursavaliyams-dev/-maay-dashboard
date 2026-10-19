@@ -380,3 +380,21 @@ routes (`/api/alerts-engine/scorecard?bars=official`, `/api/alerts-engine/captur
 alerts-engine.mount.js and go live at S1's next restart. Reports (Gujarati): reports/alert-scorecard-official-2026-10-13.md,
 reports/capture-census-official-2026-10-13.md. Tests: alert-scorecard 59 (+11), capture-census 62 (+6),
 official-option-bars 11 (new), bars-labels 26 (scorecard label now read from the file). Backups: backups/T132_2026-10-13/.
+
+## §65 — T199: fetch order own → mirror → census + an evening deadline that works (S1, 2026-10-19 18:0x)
+
+**Why.** The 10-13 plan (`bt-data/official-opt-1min/plan-2026-10-13.json`, 1,612 contracts: census 926 / own 295 / mirror 391)
+is sorted census first, so any capped fetch (T132 used 400 per day) spent the whole cap on census legs and measured 0
+alerted contracts. Nightly 10-14 decision: own → mirror → census, cap ≤ 1,000 calls per session day (S1 tools share);
+census legs past the cap stay "not fetched" (unmeasured), never counted as misses.
+
+**Found while preparing it.** The fetch deadline test was `now >= deadline && now < 15:30`: right for the morning
+default (08:30 — an evening start runs through the night), but an EVENING deadline such as 18:36 could never be
+reached, so an evening fetch ran on past the loop stop time. Now: a deadline < 15:30 behaves as before; a deadline
+≥ 15:30 is reached at/after it or once past midnight.
+
+**How.** `--order own,mirror,census` (names: census | own | mirror; an unknown name is refused) re-sorts the plan by
+priority only; inside a priority the plan seeded-shuffle order is kept (stable), so a cap still drops a random subset.
+No `--order` = the old order. Example: `node tools/official-option-bars.js --days 2026-10-13 --reuse-plan --fetch
+--order own,mirror,census --max 1000 --deadline 18:36`. Test: official-bars-order-t199 11 (failed first: helpers missing).
+Backup: backups/s1-t199-1815_2026-10-19/. No server code; nothing to restart.

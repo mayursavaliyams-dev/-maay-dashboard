@@ -5,6 +5,8 @@
  *
  *   node tools/official-option-bars.js --days 2026-10-09,2026-10-12 --plan            what would be fetched (0 calls)
  *   node tools/official-option-bars.js --days 2026-10-09,2026-10-12 --fetch --max 1900
+ *   node tools/official-option-bars.js --days 2026-10-13 --reuse-plan --fetch --order own,mirror,census --max 1000 --deadline 18:36
+ *     (T199: --order = priority order for the fetch; --deadline IST HH:MM, morning or evening)
  *
  * WHY: the scorecard and the census priced every contract from SAMPLED minutes (index: data/opt-candles = REST
  * chain polls; stock: data/blast-watch/min = one LTP a minute). Phase 2 (10-12) measured sampled index-option OHLC
@@ -171,6 +173,24 @@ function plan(days) {
   return { perDay, list, byPrio: { census: list.filter((x) => x.prio === 1).length, own: list.filter((x) => x.prio === 2).length, mirror: list.filter((x) => x.prio === 3).length } };
 }
 
+/* T199: `--order own,mirror,census` re-sorts the plan by priority (named first, the rest in default order); inside a
+   priority the plan's seeded shuffle order is kept, so a cap still drops a random subset. No --order = 1 → 2 → 3. */
+const PRIO = { census: 1, own: 2, mirror: 3 };
+function orderList(list, order) {
+  const names = order ? String(order).split(',').map((s) => s.trim()).filter(Boolean) : [];
+  for (const k of names) if (!PRIO[k]) throw new Error(`--order: unknown priority "${k}" (census | own | mirror)`);
+  const rank = new Map(names.map((k, i) => [PRIO[k], i]));
+  const r = (p) => (rank.has(p) ? rank.get(p) : names.length + p);
+  return list.map((x, i) => [x, i]).sort((a, b) => r(a[0].prio) - r(b[0].prio) || a[1] - b[1]).map((a) => a[0]);
+}
+
+/* deadline as IST HH:MM. Morning (< 15:30): a run started in the evening goes on through the night and stops at it.
+   Evening (≥ 15:30): stops at/after it, or once past midnight (T199: the old test could never reach an evening one). */
+function deadlineReached(nowHm, deadlineIst) {
+  if (deadlineIst < '15:30') return nowHm >= deadlineIst && nowHm < '15:30';
+  return nowHm >= deadlineIst || nowHm < '15:30';
+}
+
 /* ─────────────── fetch (governed Dhan) ─────────────── */
 async function fetchAll(P, days, { max = 1900, gapMs = 1600, deadlineIst = '08:30' } = {}) {
   process.env.DHAN_CHART_MIN_GAP_MS = String(Math.max(1500, gapMs));
@@ -199,7 +219,7 @@ async function fetchAll(P, days, { max = 1900, gapMs = 1600, deadlineIst = '08:3
   const done = (n, d) => { const s = store.get(d); return !!(s.legs[n.key] || s.missing[n.key]); };
   let calls = 0, okN = 0, missN = 0, errN = 0, rateInRow = 0; const errors = [];
   const save = () => { for (const s of store.values()) { s.fetchedAt = new Date().toISOString(); writeDay(s); } };
-  const deadline = () => { const now = new Date(Date.now() + IST).toISOString().slice(11, 16); return now >= deadlineIst && now < '15:30'; };
+  const deadline = () => deadlineReached(hmOf(Date.now()), deadlineIst);
   for (const n of P.list) {
     const todo = [...n.days].filter((d) => !done(n, d)).sort();
     if (!todo.length) continue;
@@ -245,6 +265,7 @@ function main(argv) {
   }
   console.log(JSON.stringify({ perDay: P.perDay, contracts: P.list.length, byPrio: P.byPrio }, null, 1));
   if (!argv.includes('--fetch')) return Promise.resolve(P);
+  P = { ...P, list: orderList(P.list, arg('order', null)) };
   return fetchAll(P, days, { max: Number(arg('max', 1900)), gapMs: Number(arg('gap', 1600)), deadlineIst: arg('deadline', '08:30') }).then((r) => {
     const st = r.dhanStats || {};
     console.log(JSON.stringify({ calls: r.calls, ok: r.ok, missing: r.missing, errorCount: r.errorCount, errors: r.errors, dhan: { calls: st.calls, ok: st.ok, failed: st.failed, bars: st.bars, upstoxFallback: st.upstoxFallback || 0 } }, null, 1));
@@ -252,6 +273,6 @@ function main(argv) {
   });
 }
 
-module.exports = { loader, readDay, writeDay, plan, keyOf, OUT_DIR, fileOf };
+module.exports = { loader, readDay, writeDay, plan, keyOf, OUT_DIR, fileOf, orderList, deadlineReached };
 
 if (require.main === module) Promise.resolve(main(process.argv.slice(2))).catch((e) => { console.error('ERR', e && e.stack || e); process.exit(1); });
