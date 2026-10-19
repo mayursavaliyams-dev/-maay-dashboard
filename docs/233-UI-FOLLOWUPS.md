@@ -4338,3 +4338,26 @@ testing-rule + repo-integrity) + ema-scanner, leg-absence, dashboard-rule, no-re
 produces them; they did on 2026-10-19 evening.
 
 **Rollback.** git revert the T260 commit (backups/t260-contrast_2026-10-19/ holds the 8 old pages). Static files, no restart.
+
+## T148 — route-smoke list: /api/options/analytics → /api/index-chain/latest?inst=SENSEX (S2 loop 2026-10-19 23:3x)
+
+**Why.** S1 T136 (c4f67cb7, docs/198 §66) retires GET /api/options/analytics (the last Sensibull route, 0 live
+callers) → 410 ROUTE_RETIRED {use:'/api/index-chain/latest', example:'/api/index-chain/latest?inst=SENSEX'} at the
+NEXT restart. public/_smoke-routes.json was the only list that still named it (S1 MAILBOX 10-19 23:2x).
+
+**Change.** public/_smoke-routes.json: the old entry out, `/api/index-chain/latest?inst=SENSEX` in (sorted place, same
+one-line format, still 190 entries). The query is needed: without ?inst= the route answers 400 by design (it accepts
+NIFTY / BANKNIFTY / SENSEX). /api/nifty/options/analytics and /api/banknifty/options/analytics are NOT retired → kept.
+Retired pages (command.html, command-pro.html) untouched. Done before the restart on purpose: the new route is
+already live (Measured 23:3x: GET ?inst=SENSEX 200, 102 KB, 0.2 s; the route only peeks the chain cache, never
+fetches), so the list is right both before and after S1's restart.
+
+**Readers (Measured, grep).** No script or page reads the file by name today; test/route-smoke.test.js lists routes
+from server.js itself. The list is a static reference, so the swap cannot break a live page.
+
+**Tests.** New test/ui-smoke-routes.test.js (10 assertions: JSON array, /api/ paths, unique, sorted, old route absent,
+NIFTY/BANKNIFTY analytics kept, replacement present + mounted + accepts SENSEX, every listed path is a quoted route in
+server.js). Fails on the old file (Measured: "retired /api/options/analytics is not listed"). 68 files (ui-* +
+perf-budget + fo-analyst + testing-rule + repo-integrity) pass. 0 Dhan calls, 2 local GETs.
+
+**Rollback.** git revert the T148 commit (backups/t148-smoke_2026-10-19/ holds the old list). Static file, no restart.
