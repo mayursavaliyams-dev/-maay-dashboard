@@ -54,18 +54,40 @@ def snap_lot(x):
     m = round(x / 25) * 25
     return int(m) if m > 0 and abs(m - x) / x <= 0.02 else int(round(x))
 
+S, F, I = pa.string(), pa.float64(), pa.int64()
+FUT_SCHEMA = pa.schema([('date', S), ('sym', S), ('instrument', S), ('expiry', S), ('open', F), ('high', F), ('low', F), ('close', F), ('settle', F), ('oi', F), ('chg_oi', F), ('contracts', F), ('value_lakh', F), ('lot', I), ('lot_src', S), ('src', S)])
+OPT_SCHEMA = pa.schema([('date', S), ('sym', S), ('instrument', S), ('expiry', S), ('strike', F), ('type', S), ('open', F), ('high', F), ('low', F), ('close', F), ('settle', F), ('oi', F), ('chg_oi', F), ('contracts', F), ('value_lakh', F), ('underlying', F), ('src', S)])
+
+class DayWriter:
+    """One row group per session file, so a year (opt_daily 2020: ~1 crore rows) never sits in Python lists at once.
+    Written to part.parquet.tmp and renamed at close → a killed build never leaves a half part.parquet."""
+    def __init__(self, table, year, schema):
+        self.dir = os.path.join(OUT, table, f'year={year}'); self.schema = schema; self.w = None; self.rows = 0
+    def add(self, cols):
+        if not cols['date']: return
+        if self.w is None:
+            os.makedirs(self.dir, exist_ok=True); self.w = pq.ParquetWriter(os.path.join(self.dir, 'part.parquet.tmp'), self.schema, compression='zstd')
+        self.w.write_table(pa.table(cols, schema=self.schema)); self.rows += len(cols['date'])
+    def close(self):
+        if self.w is None: return 0
+        self.w.close(); os.replace(os.path.join(self.dir, 'part.parquet.tmp'), os.path.join(self.dir, 'part.parquet'))
+        return self.rows
+
 # ───────────────────────── F&O ─────────────────────────
 def build_fo(year):
-    fut = {k: [] for k in ['date', 'sym', 'instrument', 'expiry', 'open', 'high', 'low', 'close', 'settle', 'oi', 'chg_oi', 'contracts', 'value_lakh', 'lot', 'lot_src', 'src']}
-    opt = {k: [] for k in ['date', 'sym', 'instrument', 'expiry', 'strike', 'type', 'open', 'high', 'low', 'close', 'settle', 'oi', 'chg_oi', 'contracts', 'value_lakh', 'underlying', 'src']}
-    files = sorted(glob.glob(os.path.join(RAW, 'fo', str(year), '*')))
+    fw, ow = DayWriter('fut_daily', year, FUT_SCHEMA), DayWriter('opt_daily', year, OPT_SCHEMA)
+    files = sorted(glob.glob(os.path.join(RAW, 'fo', str(year), '*'))); bad = []
     for f in files:
+        fut = {k: [] for k in FUT_SCHEMA.names}
+        opt = {k: [] for k in OPT_SCHEMA.names}
         d = date_of(os.path.basename(f)); src = os.path.basename(f)
         rows = list(csv.DictReader(read_zip_csv(f)))
         if not rows: continue
         legacy = 'INSTRUMENT' in rows[0]
         futrows, lots = [], {}
         for r in rows:
+            if None in r.values():           # short / broken csv line: counted and printed, never guessed
+                bad.append((src, len([v for v in r.values() if v is not None]))); continue
             if legacy:
                 ins = r['INSTRUMENT'].strip(); sym = r['SYMBOL'].strip(); exp = iso_legacy(r['EXPIRY_DT'])
                 rec = dict(o=num(r['OPEN']), h=num(r['HIGH']), l=num(r['LOW']), c=num(r['CLOSE']), s=num(r['SETTLE_PR']), oi=num(r['OPEN_INT']), coi=num(r['CHG_IN_OI']), n=num(r['CONTRACTS']), v=num(r['VAL_INLAKH']), K=num(r['STRIKE_PR']), t=r['OPTION_TYP'].strip(), u=None, lot=None)
@@ -89,9 +111,9 @@ def build_fo(year):
             lot, lsrc = (int(rec['lot']), 'stated') if rec['lot'] else (inferred.get(sym), 'inferred' if inferred.get(sym) else None)
             for k, v in (('date', d), ('sym', sym), ('instrument', ins), ('expiry', exp), ('open', rec['o']), ('high', rec['h']), ('low', rec['l']), ('close', rec['c']), ('settle', rec['s']), ('oi', rec['oi']), ('chg_oi', rec['coi']), ('contracts', rec['n']), ('value_lakh', rec['v']), ('lot', lot), ('lot_src', lsrc), ('src', src)):
                 fut[k].append(v)
-    if fut['date']: write('fut_daily', year, fut)
-    if opt['date']: write('opt_daily', year, opt)
-    return len(files), len(fut['date']), len(opt['date'])
+        fw.add(fut); ow.add(opt)
+    if bad: print(year, 'fo broken csv lines skipped', len(bad), bad[:5], flush=True)
+    return len(files), fw.close(), ow.close()
 
 # ───────────────────────── cash (raw 2012-01 → 2014-08, bt-data/bhav-equity after) ─────────────────────────
 def build_cash(year):

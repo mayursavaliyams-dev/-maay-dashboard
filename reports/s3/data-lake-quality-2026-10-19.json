@@ -1,8 +1,8 @@
 {
  "ok": true,
- "asOf": "2026-10-19T19:02:08+05:30",
+ "asOf": "2026-10-19T23:56:42+05:30",
  "stale": true,
- "staleWhy": "T250/T251 in progress: fo asked through 2021-06-28 of 2026-10-14; cm asked through 2014-08-29 of 2014-08-31; mto asked through 2014-08-29 of 2014-08-31; poi asked through 2021-06-28 of 2026-10-14; ban asked through 2021-06-25 of 2026-10-14",
+ "staleWhy": "T250/T251 in progress: fo asked through 2024-05-16 of 2026-10-14; cm asked through 2014-08-29 of 2014-08-31; mto asked through 2014-08-29 of 2014-08-31; poi asked through 2024-05-16 of 2026-10-14; ban asked through 2024-05-16 of 2026-10-14",
  "asOfDay": "2026-10-19",
  "years": [
   2012,
@@ -36,8 +36,8 @@
    "layer": "raw",
    "lastUpdate": "2026-10-19",
    "rows": null,
-   "files": 2349,
-   "askedThrough": "2021-06-28",
+   "files": 3064,
+   "askedThrough": "2024-05-16",
    "coverage": {
     "2012": {
      "days": 251,
@@ -85,24 +85,24 @@
      "pct": 100
     },
     "2021": {
-     "days": 119,
-     "expected": 120,
-     "pct": 99.2
+     "days": 247,
+     "expected": 248,
+     "pct": 99.6
     },
     "2022": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 248,
+     "expected": 248,
+     "pct": 100
     },
     "2023": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 246,
+     "expected": 246,
+     "pct": 100
     },
     "2024": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 93,
+     "expected": 93,
+     "pct": 100
     },
     "2025": {
      "days": null,
@@ -308,8 +308,8 @@
    "layer": "raw",
    "lastUpdate": "2026-10-19",
    "rows": null,
-   "files": 2349,
-   "askedThrough": "2021-06-28",
+   "files": 3064,
+   "askedThrough": "2024-05-16",
    "coverage": {
     "2012": {
      "days": 251,
@@ -357,24 +357,24 @@
      "pct": 100
     },
     "2021": {
-     "days": 120,
-     "expected": 120,
+     "days": 248,
+     "expected": 248,
      "pct": 100
     },
     "2022": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 248,
+     "expected": 248,
+     "pct": 100
     },
     "2023": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 246,
+     "expected": 246,
+     "pct": 100
     },
     "2024": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 93,
+     "expected": 93,
+     "pct": 100
     },
     "2025": {
      "days": null,
@@ -406,8 +406,8 @@
    "layer": "raw",
    "lastUpdate": "2026-10-19",
    "rows": null,
-   "files": 2350,
-   "askedThrough": "2021-06-25",
+   "files": 3066,
+   "askedThrough": "2024-05-16",
    "coverage": {
     "2012": {
      "days": 251,
@@ -455,24 +455,24 @@
      "pct": 100
     },
     "2021": {
-     "days": 119,
-     "expected": 119,
+     "days": 248,
+     "expected": 248,
      "pct": 100
     },
     "2022": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 248,
+     "expected": 248,
+     "pct": 100
     },
     "2023": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 246,
+     "expected": 246,
+     "pct": 100
     },
     "2024": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 93,
+     "expected": 93,
+     "pct": 100
     },
     "2025": {
      "days": null,
@@ -588,49 +588,49 @@
    "id": "fut_daily",
    "label": "Futures daily (L1)",
    "layer": "L1",
-   "lastUpdate": "2026-10-15",
-   "rows": 4146,
-   "builtThrough": "2012-01-07",
+   "lastUpdate": "2026-10-19",
+   "rows": 1079781,
+   "builtThrough": "2019-12-31",
    "coverage": {
     "2012": {
-     "days": 6,
-     "expected": 6,
+     "days": 251,
+     "expected": 251,
      "pct": 100
     },
     "2013": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 249,
+     "expected": 250,
+     "pct": 99.6
     },
     "2014": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 244,
+     "expected": 244,
+     "pct": 100
     },
     "2015": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 248,
+     "expected": 248,
+     "pct": 100
     },
     "2016": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 247,
+     "expected": 247,
+     "pct": 100
     },
     "2017": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 248,
+     "expected": 248,
+     "pct": 100
     },
     "2018": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 246,
+     "expected": 246,
+     "pct": 100
     },
     "2019": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 245,
+     "expected": 245,
+     "pct": 100
     },
     "2020": {
      "days": null,
@@ -668,55 +668,61 @@
      "pct": null
     }
    },
-   "gaps": []
+   "gaps": [
+    {
+     "from": "2013-10-09",
+     "to": "2013-10-09",
+     "why": "not asked (no file, no absent answer)"
+    }
+   ]
   },
   {
    "id": "opt_daily",
    "label": "Options daily, every strike (L1)",
    "layer": "L1",
-   "lastUpdate": "2026-10-15",
-   "rows": 190248,
-   "builtThrough": "2012-01-07",
+   "lastUpdate": "2026-10-19",
+   "rows": 65468417,
+   "builtThrough": "2019-12-31",
    "coverage": {
     "2012": {
-     "days": 6,
-     "expected": 6,
+     "days": 251,
+     "expected": 251,
      "pct": 100
     },
     "2013": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 249,
+     "expected": 250,
+     "pct": 99.6
     },
     "2014": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 244,
+     "expected": 244,
+     "pct": 100
     },
     "2015": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 248,
+     "expected": 248,
+     "pct": 100
     },
     "2016": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 247,
+     "expected": 247,
+     "pct": 100
     },
     "2017": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 248,
+     "expected": 248,
+     "pct": 100
     },
     "2018": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 246,
+     "expected": 246,
+     "pct": 100
     },
     "2019": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 245,
+     "expected": 245,
+     "pct": 100
     },
     "2020": {
      "days": null,
@@ -754,7 +760,13 @@
      "pct": null
     }
    },
-   "gaps": []
+   "gaps": [
+    {
+     "from": "2013-10-09",
+     "to": "2013-10-09",
+     "why": "not asked (no file, no absent answer)"
+    }
+   ]
   },
   {
    "id": "participant_oi",
