@@ -1,0 +1,117 @@
+{
+ "ok": true,
+ "asOf": "2026-10-19T08:15:00+05:30",
+ "stale": true,
+ "staleWhy": "D1 has not run (S3 T253) - no per-year number exists yet, so every year shows —.",
+ "sample": true,
+ "feature": "nr7",
+ "bucket": "yes",
+ "label": "BIG",
+ "years": [
+  {
+   "year": 2012,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2013,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2014,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2015,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2016,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2017,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2018,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2019,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2020,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2021,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2022,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2023,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2024,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2025,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  },
+  {
+   "year": 2026,
+   "n": null,
+   "hits": null,
+   "lift": null,
+   "ci": null
+  }
+ ]
+}

@@ -142,6 +142,7 @@
     { h: '/help.html?doc=strategies', i: '🎯', t: 'Strategy Guide', k: 'research' },
     { h: '/big-multiplier.html',   i: '💥', t: 'Big Multiplier', k: 'research', s: '+400% / +2500%' },
     { h: '/reels.html',            i: '🎬', t: 'Reel Scripts',   k: 'research', s: 'Research' },
+    { h: '/discovery.html',        i: '🔬', t: 'Discovery',      k: 'research', s: 'D1 · before big moves' },   // T255 part 2 (docs/261 §2)
 
     /* LEARN */
     { h: '/help.html',             i: '📖', t: 'User Manual',    k: 'learn' },

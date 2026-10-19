@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discovery · Antigravity Pro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  DISCOVERY — T255 part 2 (owner MASTER PROMPT S2 2026-10-15; contract docs/261 §2; docs/233 §T255). READ ONLY, INFO ONLY.
+  Data: GET /api/discovery/d1 + /api/discovery/d1/cell?feature=&bucket=&label= (S1 T256, read-only from S3 T253's
+  reports/s3/d1-discovery-<date>.json, protocol STRATEGY-S3-D1 v1). Until they are live (404 / 503) the page reads
+  /fixtures/discovery-d1*.json: D1 has NOT run, so that is the docs/261 example row only — a SAMPLE SHAPE, never a
+  measurement — and the page says so in a banner. Every missing number shows "—", never 0. GET only.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:8px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  [hidden]{ display:none !important; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .hd{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .hd .right{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; cursor:pointer; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+  .card h2{ margin:0 0 8px; font-size:var(--fs-md); font-weight:800; display:flex; gap:6px 10px; align-items:center; flex-wrap:wrap; }
+  .card h2 .muted{ font-weight:400; font-size:var(--fs-xs); }
+  .note{ color:var(--muted); font-size:var(--fs-sm); }
+  .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); }
+  .tag{ display:inline-block; border:1px solid var(--border2); border-radius:6px; padding:0 6px; font-size:var(--fs-xs); font-weight:800; }
+  .why{ font-size:var(--fs-xs); color:var(--warn-text); overflow-wrap:anywhere; }
+  .sample{ border:1px dashed var(--amber-line); background:var(--amber-dim); color:var(--warn-text); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); font-weight:700; }
+  .disc{ font-size:var(--fs-xs); color:var(--muted); }
+  .tools{ display:flex; gap:8px 14px; align-items:center; flex-wrap:wrap; font-size:var(--fs-sm); }
+
+  table.dt{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
+  .dt th, .dt td{ border-bottom:1px solid var(--border); padding:4px 6px; text-align:left; vertical-align:middle; }
+  .dt thead th{ color:var(--muted); font-size:var(--fs-xs); font-weight:700; white-space:nowrap; }
+  .dt .num{ text-align:right; white-space:nowrap; }
+  .cellbtn{ background:none; border:0; padding:0; color:var(--blue); font:inherit; font-weight:700; cursor:pointer; text-decoration:underline dotted; }
+  .st{ display:inline-block; border-radius:6px; padding:0 6px; font-size:var(--fs-xs); font-weight:800; border:1px solid var(--border2); white-space:nowrap; }
+  .st-ok{ background:var(--green-dim); color:var(--up-text); border-color:var(--green-line); }
+  .st-bad{ background:var(--red-dim); color:var(--dn); border-color:var(--red-line); }
+  .st-warn{ background:var(--amber-dim); color:var(--warn-text); border-color:var(--amber-line); }
+  .st-dim{ color:var(--muted); }
+  svg.lb{ display:block; }
+  svg.yc{ display:block; width:100%; max-width:720px; height:auto; }   /* the viewBox scaled to a 1,000 px card made 1.5× text */
+  svg .bd{ fill:var(--blue); opacity:.55; }
+  svg .bc{ fill:var(--green); opacity:.75; }
+  svg .wh{ stroke:var(--text); stroke-width:1.2; }
+  svg .one{ stroke:var(--muted); stroke-dasharray:3 3; }
+  svg .na, svg .ax{ fill:var(--muted); font-size:10px; font-family:var(--font-num); }
+  svg .pt{ fill:var(--muted); }
+  svg .pt.up{ fill:var(--green); }
+  .legend{ display:flex; gap:10px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); align-items:center; }
+  .legend i{ display:inline-block; width:14px; height:6px; border-radius:2px; vertical-align:middle; margin-right:3px; }
+  .legend i.ld{ background:var(--blue); opacity:.55; } .legend i.lc{ background:var(--green); opacity:.75; }
+  .dcards{ display:none; flex-direction:column; gap:8px; }
+  .dc{ border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:6px; overflow-wrap:anywhere; }
+  .kv{ display:flex; flex-wrap:wrap; gap:4px 12px; font-size:var(--fs-xs); }
+  .yt{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+  .chip{ display:inline-flex; gap:4px; align-items:baseline; border:1px solid var(--border2); border-radius:6px; padding:1px 6px; font-size:var(--fs-xs); }
+  .foot{ color:var(--muted); font-size:var(--fs-xs); }
+
+  @media (max-width:1250px){ .dtwrap{ display:none; } .dcards{ display:flex; } }   /* 12-column table needs ~1000 px beside the rail: 1024 measured 188 px sideways */
+  @media (max-width:600px){
+    .wrap{ padding:8px 12px; }
+    .hd h1{ font-size:var(--fs-lg); padding-left:44px; }
+    .hd .sub{ display:none; }
+    .hd .right{ margin-left:0; width:100%; }
+    .btn, .cellbtn{ min-height:44px; }
+    .tools label{ min-height:44px; display:inline-flex; align-items:center; gap:6px; }
+    svg.yc{ display:none; }   /* 15 years in 340 px = 5 px text; the year chips below carry every number */
+  }
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+</head>
+<body>
+<main class="wrap" id="page" aria-labelledby="hTitle">
+  <div class="hd">
+    <h1 id="hTitle">🔬 Discovery</h1>
+    <span class="sub">D1 — which conditions came before big moves, measured 2012–2019 and re-checked 2020–2026</span>
+    <span id="hdBadges"></span>
+    <div class="right">
+      <span id="conn" aria-live="polite">loading…</span>
+      <button type="button" class="btn" id="reload">Reload</button>
+    </div>
+  </div>
+  <div class="sample" id="sampleBanner" role="alert" hidden>SAMPLE SHAPE — not a measurement. D1 (S3 T253) has not run yet; the row below is the docs/261 example.</div>
+  <div class="why" id="staleWhy" hidden></div>
+  <div class="disc">INFO ONLY · lift = how much more often a big move followed the condition than the base rate (1× = no difference). Only CONFIRMED cells may feed the Big Move Watch score. Not a trade signal.</div>
+
+  <section class="card" aria-labelledby="hCells">
+    <h2 id="hCells">Cells <span class="muted" id="meta"></span></h2>
+    <div class="tools">
+      <label><input type="checkbox" id="onlyConf"> CONFIRMED only</label>
+      <span class="legend"><span><i class="ld"></i>discovery 2012–2019</span><span><i class="lc"></i>confirm 2020–2026</span><span>whisker = CI · dashed line = 1×</span></span>
+    </div>
+    <div class="dtwrap" data-fit id="table"><div class="note">Loading…</div></div>
+    <div class="dcards" id="cards"></div>
+  </section>
+
+  <section class="card" id="cYear" aria-labelledby="hYear" hidden>
+    <h2 id="hYear">Per-year lift <span class="muted" id="yearSub"></span></h2>
+    <div id="year"></div>
+  </section>
+  <div class="foot">Read only · cells and lifts as sent (docs/261 §2, frozen protocol STRATEGY-S3-D1) · the page ranks and draws, it computes no lift · "—" = no number, never 0 · no order can be placed from this page.</div>
+</main>
+
+<script src="/js/links.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/discovery.js?v=20261019a"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.UIKit || null, D = window.Discovery;
+  var catchOf = function (tag) { return function (e) { if (window.agCatch) window.agCatch(tag)(e); else console.warn(tag, e); }; };
+  var body = null, src = null;
+
+  /* GET only. API first; 404 / 503 → the stored sample (badged + banner). Anything else is an error, never data. */
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (txt) {
+        var b = null;
+        try { b = JSON.parse(txt); } catch (e) { b = null; }
+        return { status: res.status, ok: res.ok, body: b };
+      });
+    });
+  }
+  function paint() {
+    var only = $('onlyConf').checked;
+    $('table').innerHTML = D.tableHtml(body, only);
+    $('cards').innerHTML = D.cardsHtml(body, only);
+  }
+  function render() {
+    $('hdBadges').innerHTML = D.badges(body, src, K ? K.badge : null);
+    $('sampleBanner').hidden = !(src === 'fixture' || (body && body.sample === true));
+    $('staleWhy').hidden = !(body && body.stale === true && body.staleWhy);
+    $('staleWhy').textContent = body && body.staleWhy ? 'STALE — ' + body.staleWhy : '';
+    $('meta').textContent = D.metaText(body) + (src === 'fixture' ? ' · FIXTURE' : '');
+    $('conn').textContent = src === 'fixture' ? 'API not live — sample shown' : 'live answer';
+    paint();
+  }
+  function fail(msg) {
+    $('conn').textContent = 'error';
+    $('table').innerHTML = '<div class="errbox">' + D.esc(msg) + '</div>';
+    $('cards').innerHTML = '';
+  }
+  function load() {
+    $('conn').textContent = 'loading…';
+    getJson(D.API).then(function (r) {
+      if (r.ok && r.body && r.body.ok !== false) { body = r.body; src = 'api'; render(); return null; }
+      if (D.useFixture(r.status)) return getJson(D.FIXTURE).then(function (f) {
+        if (f.ok && f.body) { body = f.body; src = 'fixture'; render(); }
+        else fail(D.API + ' answered ' + r.status + ' and the fixture could not be read (HTTP ' + f.status + ').');
+      });
+      fail(D.API + ' answered HTTP ' + r.status + (r.body && r.body.error ? ': ' + r.body.error : '') + ' — nothing shown.');
+      return null;
+    }).catch(function (e) { catchOf('discovery.load')(e); fail('network error — ' + (e && e.message || e)); });
+  }
+  function openCell(i) {
+    var r = body && body.rows ? body.rows[i] : null;
+    if (!r) return;
+    $('cYear').hidden = false;
+    $('yearSub').textContent = [r.feature, r.bucket, r.label, r.direction].map(function (v) { return v == null ? '—' : v; }).join(' · ') + (src === 'fixture' ? ' · FIXTURE' : '');
+    $('year').innerHTML = '<div class="note">Loading…</div>';
+    getJson(D.cellUrl(r, src === 'fixture')).then(function (c) {
+      if (c.ok && c.body) { $('year').innerHTML = D.yearChart(c.body) + D.yearTable(c.body) + (c.body.staleWhy ? '<div class="why">' + D.esc(c.body.staleWhy) + '</div>' : ''); return null; }
+      if (src !== 'fixture' && D.useFixture(c.status)) { $('year').innerHTML = '<div class="note">' + D.esc(D.CELL) + ' is not live yet (HTTP ' + c.status + ') — no per-year numbers.</div>'; return null; }
+      $('year').innerHTML = '<div class="errbox">' + D.esc(D.CELL) + ' answered HTTP ' + c.status + ' — nothing shown.</div>';
+      return null;
+    }).catch(function (e) { catchOf('discovery.cell')(e); $('year').innerHTML = '<div class="errbox">network error</div>'; });
+    $('cYear').scrollIntoView({ block: 'nearest' });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('.cellbtn') : null;
+    if (b) openCell(Number(b.getAttribute('data-i')));
+  });
+  $('onlyConf').addEventListener('change', function () { if (body) paint(); });
+  $('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

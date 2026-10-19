@@ -4165,3 +4165,32 @@ cells, 14 gaps; the only 4xx is the expected 404 of `/api/lake/coverage`. Shots 
 The pages' rail.js `?v=` stays `20261005-restored`: a cached rail shows the new entry after the browser re-reads it.
 
 **Rollback.** git revert the T255 part 1 commit. Static files, no restart.
+
+## T255 part 2 — Discovery page (D1 "what comes before big moves"; contract docs/261 §2; S2 loop 2026-10-19 08:1x)
+
+**What.** New read-only page `/discovery.html` (rail: Research group, "Discovery"). Ranked table of D1 cells:
+# / Feature (+ featureNo) / Bucket / Label / Dir / n / Base rate / Lift discovery [CI] (+ BH mark) / Lift confirm [CI] /
+Status / Use / a small lift bar per row (discovery blue, confirm green, CI whiskers, dashed line at 1×; the scale
+grows to the largest CI end). A "CONFIRMED only" box filters. Clicking a feature opens "Per-year lift": one dot +
+CI whisker per year from `/api/discovery/d1/cell?feature=&bucket=&label=`, a dashed line at 1×, and year chips
+with lift / CI / n / hits. Rank = status order (CONFIRMED, FAILED_CONFIRM, DISCOVERY_ONLY, NOT_SIGNIFICANT), then
+confirm lift, then discovery lift, high first, null last. The page computes no lift.
+
+**Data + honesty.** `GET /api/discovery/d1` first (S1 T256, not live → 404). On 404 / 503 only: the fixture
+`/fixtures/discovery-d1.json`. D1 (S3 T253) has NOT run, so the fixture holds ONLY the docs/261 §2 example row
+(`sample:true`, `runDate:null`, staleWhy "NOT a measurement"), and the cell fixture has 15 years with every number
+null ("—"). The page shows a SAMPLE SHAPE banner on the fixture plus INFO_ONLY / FIXTURE / STALE badges.
+liftConfirm null → "—", use null → "—", never 0.
+
+**Layout.** Table at ≥ 1251 px; below that one card per cell (1024 measured 188 px sideways with the table).
+Phone hides the per-year SVG (5 px text) — the year chips carry every number. No inner scroll.
+
+**Files.** `public/discovery.html`, `public/js/discovery.js` (pure), `public/fixtures/discovery-d1.json`,
+`public/fixtures/discovery-d1-cell.json`, `public/js/rail.js` (one entry), `test/ui-discovery.test.js` (46).
+
+**Checked.** ui-discovery 46; 65 files (ui-* + perf-budget + testing-rule + repo-integrity + fo-analyst) green.
+Headless Edge GET only 1366 dark / 1024 / 390 / 1366 light, cell button clicked (GET of the cell fixture) and
+the filter toggled: page errors 0, non-GET 0, sideways 0, inner scroll 0 (shared rail only), banner + 3 badges,
+15 "—" years, no "null/undefined/NaN" text; the only 4xx is the expected 404 of `/api/discovery/d1`.
+
+**Rollback.** git revert the T255 part 2 commit. Static files, no restart.
