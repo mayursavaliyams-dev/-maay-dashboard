@@ -9,6 +9,8 @@
  *        -> {action: run|skip|local, reason, until, shortRun, retry}   (retry policy: always run)
  *   node scripts/kit-usage.js detect --dir <logDir> --log <file> --exit <n> --now <..> --session S1 --prompt P --task T
  *        -> {limited, resetAt, resetSource, message}; writes <logDir>/usage-limit.json when limited
+ *           (T258: an "organization has disabled Claude subscription access" run -> {limited:false, accessBlocked:true,
+ *           message} + one row in <logDir>/access-blocked.jsonl; counted by stats and the local report)
  *   node scripts/kit-usage.js local  --dir <logDir> --job TOKEN|REPORT|PLAN --now <..> [--sim]
  *        -> writes a "usage-limited: local summary" WITHOUT calling Claude (bot status routes + files)
  *   node scripts/kit-usage.js stats  --dir <logDir> [--day yyyy-MM-dd] [--text]
@@ -47,6 +49,11 @@ const dayOf = (d) => fmtLocal(d).slice(0, 10);
 // (T242, 10-14). A bot/Dhan "daily limit" must NOT match.
 const CLAUDE_LIMIT_RE = /(claude(?: ai)? usage limit reached|usage limit reached|hit your (?:usage |session |weekly |5-hour |opus |sonnet )?limit|\b(?:5-hour|five-hour|weekly|session|opus|sonnet)(?: weekly)? limit reached)/i;
 const RATE_ERR_RE = /rate_limit_error/i;
+// T258: 10-15 20:18 → 10-17 20:18, 35 runs ended in ~5 s with "Your organization has disabled Claude subscription
+// access for Claude Code · Use an Anthropic API key instead, or ask your admin to enable access" and were counted as
+// plain failures. Not a usage limit (no reset time): recorded apart in access-blocked.jsonl, never in usage-limit.json.
+const CLAUDE_ACCESS_RE = /disabled Claude subscription access|ask your admin to enable access/i;
+const ACCESS_FILE = 'access-blocked.jsonl';
 
 // the agent's own output: the run log minus the kit header/end lines and CLI settings warnings
 function outputLines(text) {
@@ -105,7 +112,10 @@ function detectUsageLimit({ text, exitCode, now }) {
   const rateLine = tail.find((l) => RATE_ERR_RE.test(l)) || null;
   const failed = exitCode !== 0;
   const limited = Boolean((hitLine && (failed || lines.length <= 5)) || (rateLine && failed));
-  if (!limited) return { limited: false };
+  if (!limited) {
+    const accessLine = failed ? tail.find((l) => CLAUDE_ACCESS_RE.test(l)) : null;
+    return accessLine ? { limited: false, accessBlocked: true, message: accessLine.trim().slice(0, 240) } : { limited: false };
+  }
   const message = (hitLine || rateLine).trim().slice(0, 240);
   const r = parseResetAt(tail.join('\n'), now);
   const at = r ? r.at : defaultResetAt(now);
@@ -144,6 +154,16 @@ function readRuns(dir) {
   }
   return out;
 }
+function readAccessBlocked(dir) {
+  const f = path.join(dir, ACCESS_FILE);
+  if (!fs.existsSync(f)) return [];
+  const out = [];
+  for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    try { out.push(JSON.parse(line)); } catch (_) { /* a torn line is not a run */ }
+  }
+  return out;
+}
 const stampOf = (r) => String(r.start || r.queued || r.end || '');
 const reasonOf = (r) => r.skippedReason || r.skipReason || null;
 
@@ -163,7 +183,7 @@ function addRow(c, r) {
 }
 
 // rows = runs.jsonl objects; day = 'yyyy-MM-dd' (reference day). Dry-run (whatIf) and simulated rows excluded.
-function computeStats(rows, day) {
+function computeStats(rows, day, access = []) {
   const ref = parseLocal(day);
   const days = [];
   for (let k = 6; k >= 0; k--) days.push(dayOf(new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - k)));
@@ -179,7 +199,15 @@ function computeStats(rows, day) {
     if (!r.skipped && r.mode !== 'local') s.perDay[d]++;
     if (d === day) { addRow(s.today, r); addRow(total.today, r); }
   }
-  return { day, from: days[0], to: day, sessions, total, excludedDryRun: rows.length - real.length };
+  const accessBlocked = { today: 0, week: 0, bySession: { S1: 0, S2: 0, S3: 0 } };
+  for (const r of access) {
+    const d = String(r.at || '').slice(0, 10);
+    if (!days.includes(d)) continue;
+    accessBlocked.week++;
+    if (d === day) accessBlocked.today++;
+    if (r.session in accessBlocked.bySession) accessBlocked.bySession[r.session]++;
+  }
+  return { day, from: days[0], to: day, sessions, total, accessBlocked, excludedDryRun: rows.length - real.length };
 }
 
 function formatStatsText(st, state, now) {
@@ -197,6 +225,7 @@ function formatStatsText(st, state, now) {
     const active = now < parseLocal(state.resetAt);
     L.push(`  usage limit: ${active ? 'ACTIVE' : 'over'} - detected ${state.detectedAt} by ${state.session || '?'} ${state.prompt || ''}, reset ${state.resetAt} (${state.resetSource})`);
   } else L.push('  usage limit: never detected');
+  if (st.accessBlocked) L.push(`  claude access blocked (organization setting): today ${st.accessBlocked.today} run(s), 7 days ${st.accessBlocked.week}`);
   if (st.excludedDryRun) L.push(`  (${st.excludedDryRun} dry-run / simulated rows excluded)`);
   return L.join('\n');
 }
@@ -254,6 +283,7 @@ function buildReportSummary({ now, stats, state, token, health, parts, commits, 
   L.push(`- ઓટો-રન આજે (Claude runs): S1 ${s.S1.today.runs}, S2 ${s.S2.today.runs}, S3 ${s.S3.today.runs} · 7 દિવસ: S1 ${s.S1.week.runs}, S2 ${s.S2.week.runs}, S3 ${s.S3.week.runs}`);
   L.push(`- Usage limit: આજે ${stats.total.today.usageLimited} run limit માં, ${stats.total.today.skippedUsageLimit} loop skip · 7 દિવસ: ${stats.total.week.usageLimited} / ${stats.total.week.skippedUsageLimit}`);
   L.push(`- Timeout આજે: ${stats.total.today.timedOut} · ભૂલ (exit ≠ 0) આજે: ${stats.total.today.failed}`);
+  if (stats.accessBlocked) L.push(`- Claude access બંધ (organization setting, usage limit નહીં): આજે ${stats.accessBlocked.today} run, 7 દિવસ ${stats.accessBlocked.week}`);
   L.push(`- આજના local commits: ${commits == null ? '—' : commits}`);
   L.push('- S2 / S3 નો 16:50 ભાગ (MAILBOX, જેમ છે તેમ):');
   if (parts.length) for (const p of parts) L.push(`  - ${p.slice(0, 400)}`);
@@ -327,7 +357,7 @@ async function runLocal({ dir, job, now, sim }) {
     team('PROGRESS-S1.md', body);
     if (t.attention) team('MAILBOX.md', `${d} ${hm} | S1 → S1, S2 | token | ${MARK}: token ને ધ્યાન જોઈએ (${token ? `valid=${token.valid}, ${token.hoursLeft} h` : 'bot જવાબ નથી આપતું'}); bot પોતે token બદલે છે — credential ને હાથ નથી લગાડ્યો\n`);
   } else if (job === 'REPORT') {
-    const stats = computeStats(readRuns(dir), d);
+    const stats = computeStats(readRuns(dir), d, readAccessBlocked(dir));
     let mb = '';
     try { mb = fs.readFileSync(path.join(REPO, 'MAILBOX.md'), 'utf8'); } catch (_) { /* none */ }
     const callsRes = await getJson('http://localhost:3000/api/api-calls/today');
@@ -375,13 +405,17 @@ async function main() {
       fs.mkdirSync(dir, { recursive: true });
       const st = { limited: true, detectedAt: fmtLocal(now), session: a.session || null, prompt: a.prompt || null, task: a.task || null, log: a.log ? path.basename(a.log) : null, message: r.message, resetAt: r.resetAt, resetSource: r.resetSource };
       fs.writeFileSync(path.join(dir, STATE_FILE), JSON.stringify(st, null, 2) + '\n', 'utf8');
+    } else if (r.accessBlocked) {
+      fs.mkdirSync(dir, { recursive: true });
+      const row = { at: fmtLocal(now), session: a.session || null, prompt: a.prompt || null, task: a.task || null, log: a.log ? path.basename(a.log) : null, message: r.message };
+      fs.appendFileSync(path.join(dir, ACCESS_FILE), JSON.stringify(row) + '\n', 'utf8');
     }
     process.stdout.write(ascii(r) + '\n');
   } else if (cmd === 'local') {
     process.stdout.write(ascii(await runLocal({ dir, job: String(a.job || '').toUpperCase(), now, sim: a.sim === '1' })) + '\n');
   } else if (cmd === 'stats') {
     const day = a.day || dayOf(now);
-    const st = computeStats(readRuns(dir), day);
+    const st = computeStats(readRuns(dir), day, readAccessBlocked(dir));
     if (a.text) process.stdout.write(formatStatsText(st, readState(dir), now).replace(/[^\x00-\x7e]/g, '?') + '\n');
     else process.stdout.write(ascii(st) + '\n');
   } else {
@@ -395,7 +429,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  CLAUDE_LIMIT_RE, budgetLine, outputLines, parseResetAt, defaultResetAt, detectUsageLimit, decide,
+  CLAUDE_LIMIT_RE, CLAUDE_ACCESS_RE, readAccessBlocked, budgetLine, outputLines, parseResetAt, defaultResetAt, detectUsageLimit, decide,
   computeStats, formatStatsText, buildTokenSummary, buildReportSummary, buildPlanSummary,
   countTasks, mailboxParts, tokenFields, fmtLocal, parseLocal, MARK,
 };

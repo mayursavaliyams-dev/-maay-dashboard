@@ -392,3 +392,25 @@ Tests: test/auto-start-kit.test.js +2 checks (failed first) → 134/134.
 **Not changed.** runs.jsonl / usage-limit.json are not rewritten for the past (runtime logs, append-only); the six runs
 stay `usageLimited:false` there, so the 10-14 stats under-count by 6 — said in DAILY-REPORT 10-14. Policy stays `retry`:
 every next slot tries again (the 22:30 PLAN and 22:33 S2 runs did, after the 22:10 reset).
+
+## 20. T258 — "organization has disabled Claude subscription access" counted as a plain failure (S1, 2026-10-19 16:0x)
+
+**Measured.** From S3-LOOP 2026-10-15 20:18 to S3-LOOP 2026-10-17 20:18, 35 scheduled runs (S1 8, S2 7, S3 20)
+ended in about 5 s with exit 1 and the single output line
+`Your organization has disabled Claude subscription access for Claude Code · Use an Anthropic API key instead, or ask
+your admin to enable access`. runs.jsonl recorded them as `usageLimited:false` failures, so nothing said WHY no
+session worked for two days (no S1 PROGRESS entry 10-15 17:00 → 10-19 08:06). By 10-19 08:06 runs worked again
+(exit 0). The 10-19 11:36 S1 + 11:37 S2 runs hit `You've hit your session limit · resets 1pm` and were detected
+correctly (T242).
+
+**Fix (kit-usage.js only; run-session.ps1 untouched — it has another session's uncommitted edits).** `detect` returns
+`{limited:false, accessBlocked:true, message}` when a FAILED run's output has that line, and appends one row
+`{at, session, prompt, task, log, message}` to `<logDir>/access-blocked.jsonl`. It is not a usage limit: no reset
+time, `usage-limit.json` is not written, and the runner reads only `limited`, so its decision is unchanged.
+`stats` (`accessBlocked {today, week, bySession}` + a text line) and the local 17:00 report line
+"Claude access બંધ (organization setting, usage limit નહીં)" show the count. Test
+`test/kit-access-blocked-t258.test.js` 15/15 (failed first); auto-start-kit 134/134.
+
+**Not changed.** The 35 past runs are not back-filled into access-blocked.jsonl (runtime logs; the list above is the
+record). Who changed the organization setting, and why, is Unknown — an account matter for the owner. The fix only
+names the cause; it does not suggest an API key (the owner uses the subscription, no API key).
