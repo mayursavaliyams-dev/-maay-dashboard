@@ -104,3 +104,19 @@ On the real master with mid-strike prices (2026-10-14):
 - **Test:** `test/subscription-plan-preview-t233.test.js` (6) failed first on the old code. It checks that the preview leaves the state unchanged and reports the same counts as a real plan. It also checks that the next real plan, 13 h later, reports oldest-missing 0 min and drops nothing, and it has a control case that shows the old 780-min carry.
 - **Live:** at the next bot restart (the scheduled loop may not start servers). Until then, the 19:33 stamps stay in the running process. A restart before 09:15 on 15-Oct clears them.
 - Backup: `backups/s1-t233-2004_2026-10-14/`.
+
+## T238 — DRY-RUN days summary for the owner (2026-10-19 16:0x, S1)
+
+Read only: `GET /api/subscriptions/report?day=` and `data/subscriptions/<day>-plan.jsonl` (`tmp/s1-t238-read.js`). 0 Dhan calls, no config change, the manager stays DRY-RUN.
+
+| Session | Plan rows (add / drop) | Report totals (adds / drops / trims) | Unique keys asked to add | Unique keys asked to drop | Top drop stocks |
+|---|---|---|---|---|---|
+| 2026-10-15 | 553 / 512 | 237,229 / 23,455 / 0 | 1,112 | 105 | SENSEX, CANBK, NIFTY, NESTLEIND, BHEL |
+| 2026-10-16 | 475 / 390 | 159,359 / 4,297 / 0 | 933 | 16 | TECHM, TCS, WIPRO |
+| 2026-10-19 | 398 / 339 | 154,805 / 4,925 / 0 | 1,004 | 35 | PNB, CANBK, GODFRYPHLP, SENSEX, INOXWIND |
+
+- **Read the totals carefully (Measured):** in DRY-RUN nothing is subscribed, so every plan lists the same missing keys again. The report's `adds` (150k–237k a day) is the sum of repeats, not real churn. The unique-key columns are the better measure: about 930–1,110 keys a day would have been added and 16–105 dropped.
+- **Budget (Measured):** trims 0 on all three days, so the required set never went over the one-connection budget. After the 15:53 boot on 10-19: 478 of 5,000 subscribed (9.6 %).
+- **Plan rows are capped:** an add row stores at most 400 keys (`n` 445 / 471 with 400 rows). The unique-add counts are therefore a floor (Estimated: a little higher).
+- **Protection:** not in the plan log (only `status.plan.protection` of the running process, null after the boot). Past protection counts: Unknown.
+- **Decision:** owner only — APPROVALS A23 (default: stay DRY-RUN).
