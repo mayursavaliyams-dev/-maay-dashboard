@@ -57,6 +57,14 @@ def main():
                        'explainedWhy': 'a VERIFIED L2 corp_actions row that day (option re-pricing)' if ver is not None else 'L2 corp_actions (verified by option re-pricing) not built yet',
                        'unexplainedDown': sum(1 for x in rows if x['retPct'] < 0 and x['corpAction'] != 'VERIFIED') if ver is not None else None,
                        'rows': rows}
+    if ver is not None and os.path.isdir(os.path.join(PQ, 'cash_adjusted')):
+        # adjustment check: the ex-date open inside the previous session's range (± 10 %), raw vs adjusted prices
+        r = c.execute(f"""WITH ca AS (SELECT sym, ex_date FROM read_parquet('{ca}') WHERE verified),
+            j AS (SELECT r.date, r.sym, r.open, a.open AS aopen, lag(r.low) OVER w rl, lag(r.high) OVER w rh, lag(a.low) OVER w al, lag(a.high) OVER w ah, lag(r.date) OVER w pd
+                  FROM {P('cash_daily')} r JOIN {P('cash_adjusted')} a ON a.date = r.date AND a.sym = r.sym WINDOW w AS (PARTITION BY r.sym ORDER BY r.date))
+            SELECT count(*), count(*) FILTER (WHERE j.open BETWEEN rl * 0.9 AND rh * 1.1), count(*) FILTER (WHERE j.aopen BETWEEN al * 0.9 AND ah * 1.1)
+            FROM j JOIN ca ON ca.sym = j.sym AND ca.ex_date = j.date WHERE j.pd IS NOT NULL""").fetchone()
+        out['adjustmentCheck'] = {'rule': 'ex-date open inside [previous low x 0.9, previous high x 1.1]', 'actions': r[0], 'insideRaw': r[1], 'insideAdjusted': r[2]}
     if ver is not None:
         out['corpActions'] = {'rule': 'raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)', 'candidates': len(ver),
                               'counts': dict(c.execute(f"SELECT verdict, count(*) FROM read_parquet('{ca}') GROUP BY 1 ORDER BY 2 DESC").fetchall()),

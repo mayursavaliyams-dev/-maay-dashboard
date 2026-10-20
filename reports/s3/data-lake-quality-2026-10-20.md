@@ -1,6 +1,6 @@
 # DATA LAKE quality — coverage (T252) — 2026-10-20
 
-Generated 2026-10-20T19:42:53+05:30 by backtest-s3/lake/quality.js (read-only, 0 network, 0 Dhan calls). Same numbers as the .json next to this file (docs/261 §1 shape).
+Generated 2026-10-20T19:44:33+05:30 by backtest-s3/lake/quality.js (read-only, 0 network, 0 Dhan calls). Same numbers as the .json next to this file (docs/261 §1 shape).
 
 **complete**
 
@@ -43,7 +43,9 @@ Lot: legacy lot is INFERRED (value ÷ contracts × settle), UDiFF lot is STATED 
 
 **Outliers** (|close / previous own close - 1| >= 25 %, F&O stock-days, raw prices, previous close <= 5 calendar days back): 264 of 651534 stock-days (201 down, 63 up); 55 jumps not compared (previous close > 5 days back = stock re-entered F&O). Flagged only, never fixed; explained 121 of 264 (a VERIFIED L2 corp_actions row that day (option re-pricing)); unexplained down 80 = real moves or actions the rule could not verify; real moves are in the list too. Full list in the .json (checks.outliers.rows).
 
-**corp_actions (L2)** (raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)): 828 candidates → NOT_ADJUSTED 687, VERIFIED 131, UNCLEAR 10; VERIFIED factors: 0.5 ×55, 0.2 ×22, 0.6667 ×17, 0.1 ×12, 0.3333 ×8, 0.75 ×7, 0.8 ×4, 0.8145 ×1, 0.7692 ×1, 0.4 ×1, 0.25 ×1, 0.7501 ×1, 0.8333 ×1. kind (split / bonus) is NULL — a factor alone cannot tell them apart.
+**corp_actions (L2)** (raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)): 828 candidates → NOT_ADJUSTED 687, VERIFIED 131, UNCLEAR 10; VERIFIED factors: 0.5 ×55, 0.2 ×22, 0.6667 ×17, 0.1 ×12, 0.3333 ×8, 0.75 ×7, 0.8 ×4, 0.8145 ×1, 0.25 ×1, 0.7501 ×1, 0.4 ×1, 0.7692 ×1, 0.8333 ×1. kind (split / bonus) is NULL — a factor alone cannot tell them apart.
+
+**Adjustment check** (cash_adjusted = cash_daily × the VERIFIED factors after each date; ex-date open inside [previous low x 0.9, previous high x 1.1]): 131 verified actions — inside with RAW previous prices 0, with ADJUSTED 131.
 
 Notes:
 

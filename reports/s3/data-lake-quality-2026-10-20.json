@@ -1,6 +1,6 @@
 {
  "ok": true,
- "asOf": "2026-10-20T19:42:53+05:30",
+ "asOf": "2026-10-20T19:44:33+05:30",
  "stale": false,
  "staleWhy": null,
  "asOfDay": "2026-10-20",
@@ -1098,11 +1098,6 @@
      "to": "2026-03-30"
     },
     {
-     "sym": "PPLPHARMA",
-     "from": "2025-05-30",
-     "to": "2026-04-28"
-    },
-    {
      "sym": "TORNTPOWER",
      "from": "2016-09-30",
      "to": "2026-04-28"
@@ -1115,6 +1110,11 @@
     {
      "sym": "TATATECH",
      "from": "2025-02-28",
+     "to": "2026-04-28"
+    },
+    {
+     "sym": "PPLPHARMA",
+     "from": "2025-05-30",
      "to": "2026-04-28"
     },
     {
@@ -1292,16 +1292,6 @@
     },
     {
      "date": "2013-08-01",
-     "sym": "IRB",
-     "prevDate": "2013-07-31",
-     "prev": 72.7,
-     "close": 54.35,
-     "retPct": -25.24,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 0.75
-    },
-    {
-     "date": "2013-08-01",
      "sym": "FINANTECH",
      "prevDate": "2013-07-31",
      "prev": 539.85,
@@ -1309,6 +1299,16 @@
      "retPct": -64.5,
      "corpAction": "NOT_ADJUSTED",
      "factor": 0.3617
+    },
+    {
+     "date": "2013-08-01",
+     "sym": "IRB",
+     "prevDate": "2013-07-31",
+     "prev": 72.7,
+     "close": 54.35,
+     "retPct": -25.24,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.75
     },
     {
      "date": "2013-08-05",
@@ -1482,16 +1482,6 @@
     },
     {
      "date": "2015-06-03",
-     "sym": "ADANIENT",
-     "prevDate": "2015-06-02",
-     "prev": 637,
-     "close": 109.75,
-     "retPct": -82.77,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 0.1739
-    },
-    {
-     "date": "2015-06-03",
      "sym": "UNITECH",
      "prevDate": "2015-06-02",
      "prev": 13.45,
@@ -1499,6 +1489,16 @@
      "retPct": -35.69,
      "corpAction": "NOT_ADJUSTED",
      "factor": 0.6667
+    },
+    {
+     "date": "2015-06-03",
+     "sym": "ADANIENT",
+     "prevDate": "2015-06-02",
+     "prev": 637,
+     "close": 109.75,
+     "retPct": -82.77,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.1739
     },
     {
      "date": "2015-06-15",
@@ -1632,21 +1632,21 @@
     },
     {
      "date": "2015-09-23",
-     "sym": "DIVISLAB",
-     "prevDate": "2015-09-22",
-     "prev": 2209.1,
-     "close": 1114.7,
-     "retPct": -49.54,
-     "corpAction": "VERIFIED",
-     "factor": 0.5
-    },
-    {
-     "date": "2015-09-23",
      "sym": "COLPAL",
      "prevDate": "2015-09-22",
      "prev": 1926.15,
      "close": 940.3,
      "retPct": -51.18,
+     "corpAction": "VERIFIED",
+     "factor": 0.5
+    },
+    {
+     "date": "2015-09-23",
+     "sym": "DIVISLAB",
+     "prevDate": "2015-09-22",
+     "prev": 2209.1,
+     "close": 1114.7,
+     "retPct": -49.54,
      "corpAction": "VERIFIED",
      "factor": 0.5
     },
@@ -1982,21 +1982,21 @@
     },
     {
      "date": "2017-07-13",
-     "sym": "BPCL",
-     "prevDate": "2017-07-12",
-     "prev": 683.7,
-     "close": 458.55,
-     "retPct": -32.93,
-     "corpAction": "VERIFIED",
-     "factor": 0.6667
-    },
-    {
-     "date": "2017-07-13",
      "sym": "LT",
      "prevDate": "2017-07-12",
      "prev": 1739.55,
      "close": 1175.1,
      "retPct": -32.45,
+     "corpAction": "VERIFIED",
+     "factor": 0.6667
+    },
+    {
+     "date": "2017-07-13",
+     "sym": "BPCL",
+     "prevDate": "2017-07-12",
+     "prev": 683.7,
+     "close": 458.55,
+     "retPct": -32.93,
      "corpAction": "VERIFIED",
      "factor": 0.6667
     },
@@ -2042,16 +2042,6 @@
     },
     {
      "date": "2017-09-28",
-     "sym": "BHEL",
-     "prevDate": "2017-09-27",
-     "prev": 124.65,
-     "close": 82.65,
-     "retPct": -33.69,
-     "corpAction": "VERIFIED",
-     "factor": 0.6667
-    },
-    {
-     "date": "2017-09-28",
      "sym": "BHARATFORG",
      "prevDate": "2017-09-27",
      "prev": 1217,
@@ -2059,6 +2049,16 @@
      "retPct": -50.77,
      "corpAction": "VERIFIED",
      "factor": 0.5
+    },
+    {
+     "date": "2017-09-28",
+     "sym": "BHEL",
+     "prevDate": "2017-09-27",
+     "prev": 124.65,
+     "close": 82.65,
+     "retPct": -33.69,
+     "corpAction": "VERIFIED",
+     "factor": 0.6667
     },
     {
      "date": "2017-10-12",
@@ -2069,6 +2069,56 @@
      "retPct": -79.4,
      "corpAction": "VERIFIED",
      "factor": 0.2
+    },
+    {
+     "date": "2017-10-25",
+     "sym": "BANKBARODA",
+     "prevDate": "2017-10-24",
+     "prev": 143.15,
+     "close": 188.15,
+     "retPct": 31.44,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.25
+    },
+    {
+     "date": "2017-10-25",
+     "sym": "BANKINDIA",
+     "prevDate": "2017-10-24",
+     "prev": 140.55,
+     "close": 188.5,
+     "retPct": 34.12,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.3333
+    },
+    {
+     "date": "2017-10-25",
+     "sym": "PNB",
+     "prevDate": "2017-10-24",
+     "prev": 138.2,
+     "close": 202.05,
+     "retPct": 46.2,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.48
+    },
+    {
+     "date": "2017-10-25",
+     "sym": "ORIENTBANK",
+     "prevDate": "2017-10-24",
+     "prev": 119.1,
+     "close": 151.2,
+     "retPct": 26.95,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.25
+    },
+    {
+     "date": "2017-10-25",
+     "sym": "UNIONBANK",
+     "prevDate": "2017-10-24",
+     "prev": 131.4,
+     "close": 176.3,
+     "retPct": 34.17,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.3333
     },
     {
      "date": "2017-10-25",
@@ -2089,56 +2139,6 @@
      "retPct": 38.73,
      "corpAction": "NOT_ADJUSTED",
      "factor": 1.3929
-    },
-    {
-     "date": "2017-10-25",
-     "sym": "BANKBARODA",
-     "prevDate": "2017-10-24",
-     "prev": 143.15,
-     "close": 188.15,
-     "retPct": 31.44,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.25
-    },
-    {
-     "date": "2017-10-25",
-     "sym": "UNIONBANK",
-     "prevDate": "2017-10-24",
-     "prev": 131.4,
-     "close": 176.3,
-     "retPct": 34.17,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.3333
-    },
-    {
-     "date": "2017-10-25",
-     "sym": "PNB",
-     "prevDate": "2017-10-24",
-     "prev": 138.2,
-     "close": 202.05,
-     "retPct": 46.2,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.48
-    },
-    {
-     "date": "2017-10-25",
-     "sym": "BANKINDIA",
-     "prevDate": "2017-10-24",
-     "prev": 140.55,
-     "close": 188.5,
-     "retPct": 34.12,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.3333
-    },
-    {
-     "date": "2017-10-25",
-     "sym": "ORIENTBANK",
-     "prevDate": "2017-10-24",
-     "prev": 119.1,
-     "close": 151.2,
-     "retPct": 26.95,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.25
     },
     {
      "date": "2017-11-09",
@@ -2162,16 +2162,6 @@
     },
     {
      "date": "2017-12-21",
-     "sym": "M&M",
-     "prevDate": "2017-12-20",
-     "prev": 1541.75,
-     "close": 742.2,
-     "retPct": -51.86,
-     "corpAction": "VERIFIED",
-     "factor": 0.5
-    },
-    {
-     "date": "2017-12-21",
      "sym": "CASTROLIND",
      "prevDate": "2017-12-20",
      "prev": 419.1,
@@ -2187,6 +2177,16 @@
      "prev": 2509,
      "close": 1211.85,
      "retPct": -51.7,
+     "corpAction": "VERIFIED",
+     "factor": 0.5
+    },
+    {
+     "date": "2017-12-21",
+     "sym": "M&M",
+     "prevDate": "2017-12-20",
+     "prev": 1541.75,
+     "close": 742.2,
+     "retPct": -51.86,
      "corpAction": "VERIFIED",
      "factor": 0.5
     },
@@ -2282,16 +2282,6 @@
     },
     {
      "date": "2018-05-17",
-     "sym": "RCOM",
-     "prevDate": "2018-05-16",
-     "prev": 10.5,
-     "close": 16.4,
-     "retPct": 56.19,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.5
-    },
-    {
-     "date": "2018-05-17",
      "sym": "RNAVAL",
      "prevDate": "2018-05-16",
      "prev": 12.75,
@@ -2299,6 +2289,16 @@
      "retPct": 32.94,
      "corpAction": "NOT_ADJUSTED",
      "factor": 1.3333
+    },
+    {
+     "date": "2018-05-17",
+     "sym": "RCOM",
+     "prevDate": "2018-05-16",
+     "prev": 10.5,
+     "close": 16.4,
+     "retPct": 56.19,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.5
     },
     {
      "date": "2018-05-31",
@@ -2472,16 +2472,6 @@
     },
     {
      "date": "2019-01-25",
-     "sym": "DISHTV",
-     "prevDate": "2019-01-24",
-     "prev": 33.55,
-     "close": 22.4,
-     "retPct": -33.23,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 0.6667
-    },
-    {
-     "date": "2019-01-25",
      "sym": "ZEEL",
      "prevDate": "2019-01-24",
      "prev": 433.85,
@@ -2491,12 +2481,12 @@
      "factor": 0.746
     },
     {
-     "date": "2019-02-04",
-     "sym": "RCOM",
-     "prevDate": "2019-02-01",
-     "prev": 11.6,
-     "close": 7.55,
-     "retPct": -34.91,
+     "date": "2019-01-25",
+     "sym": "DISHTV",
+     "prevDate": "2019-01-24",
+     "prev": 33.55,
+     "close": 22.4,
+     "retPct": -33.23,
      "corpAction": "NOT_ADJUSTED",
      "factor": 0.6667
     },
@@ -2511,12 +2501,12 @@
      "factor": 0.6667
     },
     {
-     "date": "2019-02-05",
-     "sym": "RPOWER",
-     "prevDate": "2019-02-04",
-     "prev": 17.2,
-     "close": 12,
-     "retPct": -30.23,
+     "date": "2019-02-04",
+     "sym": "RCOM",
+     "prevDate": "2019-02-01",
+     "prev": 11.6,
+     "close": 7.55,
+     "retPct": -34.91,
      "corpAction": "NOT_ADJUSTED",
      "factor": 0.6667
     },
@@ -2529,6 +2519,16 @@
      "retPct": -26.49,
      "corpAction": "NOT_ADJUSTED",
      "factor": 0.75
+    },
+    {
+     "date": "2019-02-05",
+     "sym": "RPOWER",
+     "prevDate": "2019-02-04",
+     "prev": 17.2,
+     "close": 12,
+     "retPct": -30.23,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.6667
     },
     {
      "date": "2019-02-06",
@@ -2672,26 +2672,6 @@
     },
     {
      "date": "2019-06-20",
-     "sym": "RPOWER",
-     "prevDate": "2019-06-19",
-     "prev": 4.2,
-     "close": 5.25,
-     "retPct": 25,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.25
-    },
-    {
-     "date": "2019-06-20",
-     "sym": "RELINFRA",
-     "prevDate": "2019-06-19",
-     "prev": 42.65,
-     "close": 57.55,
-     "retPct": 34.94,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.3333
-    },
-    {
-     "date": "2019-06-20",
      "sym": "JETAIRWAYS",
      "prevDate": "2019-06-19",
      "prev": 33.1,
@@ -2702,11 +2682,31 @@
     },
     {
      "date": "2019-06-20",
+     "sym": "RPOWER",
+     "prevDate": "2019-06-19",
+     "prev": 4.2,
+     "close": 5.25,
+     "retPct": 25,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.25
+    },
+    {
+     "date": "2019-06-20",
      "sym": "RELCAPITAL",
      "prevDate": "2019-06-19",
      "prev": 54.2,
      "close": 69.15,
      "retPct": 27.58,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.3333
+    },
+    {
+     "date": "2019-06-20",
+     "sym": "RELINFRA",
+     "prevDate": "2019-06-19",
+     "prev": 42.65,
+     "close": 57.55,
+     "retPct": 34.94,
      "corpAction": "NOT_ADJUSTED",
      "factor": 1.3333
     },
@@ -2992,11 +2992,31 @@
     },
     {
      "date": "2020-03-23",
-     "sym": "BANDHANBNK",
+     "sym": "MFSL",
      "prevDate": "2020-03-20",
-     "prev": 231.6,
-     "close": 173.65,
-     "retPct": -25.02,
+     "prev": 407.75,
+     "close": 288.55,
+     "retPct": -29.23,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.7105
+    },
+    {
+     "date": "2020-03-23",
+     "sym": "CHOLAFIN",
+     "prevDate": "2020-03-20",
+     "prev": 193.25,
+     "close": 136.05,
+     "retPct": -29.6,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.7
+    },
+    {
+     "date": "2020-03-23",
+     "sym": "EQUITAS",
+     "prevDate": "2020-03-20",
+     "prev": 51.6,
+     "close": 38.2,
+     "retPct": -25.97,
      "corpAction": "NOT_ADJUSTED",
      "factor": 0.75
     },
@@ -3012,23 +3032,13 @@
     },
     {
      "date": "2020-03-23",
-     "sym": "EQUITAS",
+     "sym": "BANDHANBNK",
      "prevDate": "2020-03-20",
-     "prev": 51.6,
-     "close": 38.2,
-     "retPct": -25.97,
+     "prev": 231.6,
+     "close": 173.65,
+     "retPct": -25.02,
      "corpAction": "NOT_ADJUSTED",
      "factor": 0.75
-    },
-    {
-     "date": "2020-03-23",
-     "sym": "MFSL",
-     "prevDate": "2020-03-20",
-     "prev": 407.75,
-     "close": 288.55,
-     "retPct": -29.23,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 0.7105
     },
     {
      "date": "2020-03-23",
@@ -3051,16 +3061,6 @@
      "factor": 0.7615
     },
     {
-     "date": "2020-03-23",
-     "sym": "CHOLAFIN",
-     "prevDate": "2020-03-20",
-     "prev": 193.25,
-     "close": 136.05,
-     "retPct": -29.6,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 0.7
-    },
-    {
      "date": "2020-03-25",
      "sym": "ICICIPRULI",
      "prevDate": "2020-03-24",
@@ -3072,16 +3072,6 @@
     },
     {
      "date": "2020-03-26",
-     "sym": "BANDHANBNK",
-     "prevDate": "2020-03-25",
-     "prev": 154.75,
-     "close": 215.6,
-     "retPct": 39.32,
-     "corpAction": "NOT_ADJUSTED",
-     "factor": 1.3333
-    },
-    {
-     "date": "2020-03-26",
      "sym": "INDUSINDBK",
      "prevDate": "2020-03-25",
      "prev": 301.3,
@@ -3089,6 +3079,16 @@
      "retPct": 44.67,
      "corpAction": "NOT_ADJUSTED",
      "factor": 1.5
+    },
+    {
+     "date": "2020-03-26",
+     "sym": "BANDHANBNK",
+     "prevDate": "2020-03-25",
+     "prev": 154.75,
+     "close": 215.6,
+     "retPct": 39.32,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.3333
     },
     {
      "date": "2020-04-07",
@@ -3462,6 +3462,16 @@
     },
     {
      "date": "2024-06-21",
+     "sym": "BPCL",
+     "prevDate": "2024-06-20",
+     "prev": 626.25,
+     "close": 307.6,
+     "retPct": -50.88,
+     "corpAction": "VERIFIED",
+     "factor": 0.5
+    },
+    {
+     "date": "2024-06-21",
      "sym": "HINDPETRO",
      "prevDate": "2024-06-20",
      "prev": 523.8,
@@ -3471,12 +3481,12 @@
      "factor": 0.6667
     },
     {
-     "date": "2024-06-21",
-     "sym": "BPCL",
-     "prevDate": "2024-06-20",
-     "prev": 626.25,
-     "close": 307.6,
-     "retPct": -50.88,
+     "date": "2024-10-28",
+     "sym": "RELIANCE",
+     "prevDate": "2024-10-25",
+     "prev": 2655.7,
+     "close": 1334.35,
+     "retPct": -49.76,
      "corpAction": "VERIFIED",
      "factor": 0.5
     },
@@ -3489,16 +3499,6 @@
      "retPct": -79.87,
      "corpAction": "VERIFIED",
      "factor": 0.2
-    },
-    {
-     "date": "2024-10-28",
-     "sym": "RELIANCE",
-     "prevDate": "2024-10-25",
-     "prev": 2655.7,
-     "close": 1334.35,
-     "retPct": -49.76,
-     "corpAction": "VERIFIED",
-     "factor": 0.5
     },
     {
      "date": "2024-12-03",
@@ -3792,6 +3792,12 @@
     }
    ]
   },
+  "adjustmentCheck": {
+   "rule": "ex-date open inside [previous low x 0.9, previous high x 1.1]",
+   "actions": 131,
+   "insideRaw": 0,
+   "insideAdjusted": 131
+  },
   "corpActions": {
    "rule": "raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)",
    "candidates": 828,
@@ -3809,10 +3815,10 @@
     "0.75": 7,
     "0.8": 4,
     "0.8145": 1,
-    "0.7692": 1,
-    "0.4": 1,
     "0.25": 1,
     "0.7501": 1,
+    "0.4": 1,
+    "0.7692": 1,
     "0.8333": 1
    }
   }

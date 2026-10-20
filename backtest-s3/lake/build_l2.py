@@ -26,7 +26,7 @@ import duckdb
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LAKE = os.path.join(ROOT, 'data-s3', 'lake')
-TABLES = ['fo_membership', 'expiry_calendar', 'fut_summary', 'opt_summary']
+TABLES = ['fo_membership', 'expiry_calendar', 'fut_summary', 'opt_summary', 'cash_adjusted']   # cash_adjusted needs corp_actions first
 
 
 def pq(lake, table, year=None):
@@ -103,6 +103,15 @@ LEFT JOIN mx mce ON mce.date = agg.date AND mce.sym = agg.sym AND mce.type = 'CE
 LEFT JOIN mx mpe ON mpe.date = agg.date AND mpe.sym = agg.sym AND mpe.type = 'PE' AND mpe.rn = 1
 LEFT JOIN atm ON atm.date = agg.date AND atm.sym = agg.sym AND atm.rn = 1
 ORDER BY agg.date, agg.sym""",
+    'cash_adjusted': """
+WITH ca AS (SELECT sym, ex_date, factor FROM read_parquet('{ca}') WHERE verified AND factor > 0),
+     x AS (SELECT c.date, c.sym, c.open, c.high, c.low, c.close, c.volume,
+                  coalesce((SELECT exp(sum(ln(ca.factor))) FROM ca WHERE ca.sym = c.sym AND ca.ex_date > c.date), 1.0) AS adj
+           FROM read_parquet('{cash}') c)
+SELECT date, sym, round(open * adj, 4) AS open, round(high * adj, 4) AS high, round(low * adj, 4) AS low, round(close * adj, 4) AS close,
+       CASE WHEN adj > 0 THEN round(volume / adj) END AS volume, round(adj, 6) AS adj_factor,
+       'cash_daily x corp_actions VERIFIED' AS src
+FROM x ORDER BY date, sym""",
 }
 
 
@@ -118,6 +127,10 @@ def build(table, year, lake=LAKE, con=None):
         days = ban_days(lake, year)
         if days: con.executemany('INSERT INTO bandays VALUES (?)', [(d,) for d in days])
         sql = SQL[table].format(fut=fut, ban=f"read_parquet('{ban}')" if ban else '(SELECT NULL::VARCHAR AS date, NULL::VARCHAR AS sym WHERE false)')
+    elif table == 'cash_adjusted':
+        cash, ca = pq(lake, 'cash_daily', year), pq(lake, 'corp_actions')
+        if not (cash and ca): return None
+        sql = SQL[table].format(cash=cash, ca=ca)
     elif table == 'opt_summary':
         parts = []
         cash, idx = pq(lake, 'cash_daily', year), pq(lake, 'index_daily')
@@ -168,7 +181,9 @@ def selftest():
                           'close': [7.0, 1.0, 3.0, 2.5, 1.0, 5.0, 6.0, 4.0, 50.0, 80.0, 90.0, 120.0, 900.0, 300.0, 400.0, 500.0],
                           'oi': [10.0, 300.0, 400.0, 200.0, 400.0, 20.0, 5.0, 5.0] + [1.0] * 8,
                           'contracts': [1.0, 2.0, 5.0, 0.0, 3.0, 1.0, 1.0, 1.0] + [1.0] * 8})
-        put('cash_daily', {'date': [D1], 'sym': ['ABC'], 'close': [101.0]})
+        put('cash_daily', {'date': [D1, D2, D1], 'sym': ['ABC', 'ABC', 'XYZ'], 'open': [100.0, 50.0, 10.0], 'high': [102.0, 51.0, 10.0], 'low': [99.0, 49.0, 10.0],
+                           'close': [101.0, 50.0, 10.0], 'volume': [1000.0, 2100.0, 5.0]})
+        put('corp_actions', {'sym': ['ABC', 'XYZ'], 'ex_date': [D2, D2], 'factor': [0.5, 0.2], 'verified': [True, False]}, year=None)
         put('ban_list', {'date': [D1], 'sym': ['ABC']})
         os.makedirs(os.path.join(lake, 'raw', 'ban', '2024'), exist_ok=True)
         open(os.path.join(lake, 'raw', 'ban', '2024', 'fo_secban_01012024.csv'), 'w').write('x\n1,ABC\n')   # 2024-01-02: no ban file
@@ -199,6 +214,10 @@ def selftest():
         ok(s.atm_strike == 100.0 and s.ref_src == 'cash_daily' and na(s.atm_straddle_close) and na(s.straddle_pct), 'ATM 100 nearest 101; PE leg did not trade → straddle NULL')
         x = o[o.sym == 'NIFTY'].iloc[0]
         ok(x.expiry == '2024-01-04' and na(x.atm_strike) and x.src == 'opt_daily+no-ref', 'index with no reference close → ATM NULL, never guessed')
+        ca = rd('cash_adjusted'); g = lambda s, d: ca[(ca.sym == s) & (ca.date == d)].iloc[0]
+        ok(g('ABC', D1).close == 50.5 and g('ABC', D1).volume == 2000 and g('ABC', D1).adj_factor == 0.5, 'cash_adjusted: before a VERIFIED 0.5 action, prices × 0.5 and volume ÷ 0.5')
+        ok(g('ABC', D2).close == 50.0 and g('ABC', D2).adj_factor == 1.0, 'on / after the ex-date: unchanged')
+        ok(g('XYZ', D1).close == 10.0 and g('XYZ', D1).adj_factor == 1.0, 'an action that is NOT verified never adjusts')
         print(f'lake-l2 selftest: {n}/{n} passed')
     finally:
         shutil.rmtree(lake, ignore_errors=True)
