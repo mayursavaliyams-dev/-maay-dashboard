@@ -49,6 +49,7 @@ def render(report, destination, calendar_audit=None):
     if report.get('studyClass') == 'EXPLORATORY_UNREVIEWED_EVENT_CANDIDATES':
         lines.insert(2, '> **અચકાસેલી news candidates:** કંપનીનું attribution અને ઘટનાની વિગતો સંપૂર્ણ ચકાસેલી નથી. આને verified event પરિણામ ન ગણવું.\n')
     event_rows = []
+    contract_rows = []
     for entry in events:
         event = entry.get('event', {})
         for lag in ('2', '3', '5'):
@@ -127,6 +128,23 @@ def render(report, destination, calendar_audit=None):
                 if contract.get('status') != 'SPIKE':
                     continue
                 found = True
+                exported = dict(symbol=event.get('symbol'), eventId=event.get('id'),
+                                eventDate=event.get('eventDate'), reactionSession=entry.get('reactionSession'),
+                                lag=lag, signalDate=signal.get('date'),
+                                primaryComparable=signal.get('primaryComparable', True),
+                                eventKnownAtSignal=signal.get('eventKnownAtSignal', 'UNKNOWN'),
+                                calendarStatus=calendar_status)
+                for key in ('expiry', 'strike', 'option_type', 'oiChangePct', 'volumeRatio',
+                            'baselineCount', 'baselineVolumeMedian', 'previousOiDate',
+                            'previousOi', 'currentOi', 'currentVolume', 'source_id', 'previousOiSourceId'):
+                    exported[key] = contract.get(key)
+                exported['baselineDates'] = json.dumps(contract.get('volumeBaselineDates', []))
+                exported['baselineObservations'] = json.dumps(contract.get('volumeBaselineObservations', []))
+                for horizon in ('1', '3', '5'):
+                    forward = contract.get('optionCloseReturns', {}).get(horizon, {})
+                    exported['rawOptionReturn' + horizon] = forward.get('returnPct')
+                    exported['optionMissingReason' + horizon] = forward.get('reason')
+                contract_rows.append(exported)
                 ratio = contract.get('volumeRatio')
                 values = [
                     str(lag), cell(contract.get('expiry')), cell(contract.get('strike')),
@@ -152,6 +170,18 @@ def render(report, destination, calendar_audit=None):
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         writer.writerows(event_rows)
+    contract_fields = ['symbol', 'eventId', 'eventDate', 'reactionSession', 'lag', 'signalDate',
+                       'primaryComparable', 'eventKnownAtSignal', 'calendarStatus',
+                       'expiry', 'strike', 'option_type', 'oiChangePct', 'volumeRatio',
+                       'baselineCount', 'baselineVolumeMedian', 'previousOiDate', 'previousOi',
+                       'currentOi', 'currentVolume', 'source_id', 'previousOiSourceId',
+                       'baselineDates', 'baselineObservations',
+                       'rawOptionReturn1', 'optionMissingReason1', 'rawOptionReturn3',
+                       'optionMissingReason3', 'rawOptionReturn5', 'optionMissingReason5']
+    with (destination / 'spike-contracts.csv').open('w', newline='', encoding='utf-8-sig') as stream:
+        writer = csv.DictWriter(stream, fieldnames=contract_fields)
+        writer.writeheader()
+        writer.writerows(contract_rows)
     with (destination / 'investigation-queue.jsonl').open('w', encoding='utf-8') as stream:
         for row in census.get('rows', []):
             stream.write(json.dumps(dict(row, reviewStatus='PENDING_SOURCE_AND_CORPORATE_ACTION_REVIEW'),

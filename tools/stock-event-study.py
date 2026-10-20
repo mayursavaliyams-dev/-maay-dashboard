@@ -103,6 +103,11 @@ def evaluate_signal(options, sessions, index, verified_calendar=False):
             item['reasons'].append('INVALID_CONTRACT')
         current = by_key.get((date,) + identity)
         previous = by_key.get((sessions[index-1],) + identity) if index else None
+        item.update(previousOiDate=sessions[index-1] if index else None,
+                    previousOi=previous.get('oi') if previous else None,
+                    currentOi=current.get('oi') if current else None,
+                    currentVolume=current.get('volume') if current else None,
+                    previousOiSourceId=previous.get('source_id') if previous else None)
         if current is None or previous is None:
             item['reasons'].append('MISSING_OR_CONFLICTING_PREVIOUS_SESSION')
         if row.get('identity_quality') not in (None, 'EXACT') or row.get('coverage') in ('ROLLED', 'PARTIAL_INTRADAY'):
@@ -116,10 +121,14 @@ def evaluate_signal(options, sessions, index, verified_calendar=False):
         if not verified_calendar and has_weekday_hole(prior_days + [date]):
             item['reasons'].append('UNVERIFIED_CALENDAR_GAP')
         volumes = []
+        item['volumeBaselineObservations'] = []
         for prior_day in prior_days:
             prior = by_key.get((prior_day,) + identity)
             if prior and number(prior.get('volume')) and prior['volume'] >= 0:
                 volumes.append(prior['volume'])
+                item['volumeBaselineObservations'].append(dict(date=prior_day, volume=prior['volume'],
+                                                               source_id=prior.get('source_id')))
+        item['volumeBaselineDates'] = [r['date'] for r in item['volumeBaselineObservations']]
         item['baselineCount'] = len(volumes)
         baseline = statistics.median(volumes) if volumes else None
         item['baselineVolumeMedian'] = baseline

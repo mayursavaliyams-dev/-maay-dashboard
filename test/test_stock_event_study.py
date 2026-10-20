@@ -241,6 +241,20 @@ class StudyTest(unittest.TestCase):
         self.assertIsNone(result['0']['knownActionPriceFactor'])
         self.assertIsNone(result['0']['adjustedCloseReturnPct'])
 
+    def test_signal_baseline_audit_survives_compaction(self):
+        sessions, options, stocks, event = fixture()
+        signal = study.evaluate_signal(options,sessions,38,True)
+        contract = signal['contracts'][0]
+        self.assertEqual(contract['previousOiDate'], sessions[37])
+        self.assertEqual(contract['previousOi'], 100)
+        self.assertEqual(contract['currentOi'], 120)
+        self.assertEqual(contract['currentVolume'], 20)
+        self.assertEqual(contract['volumeBaselineDates'], sessions[18:38])
+        self.assertEqual(len(contract['volumeBaselineObservations']),20)
+        self.assertTrue(all(x['date'] < sessions[38] for x in contract['volumeBaselineObservations']))
+        result = study.compact_evidence({'lags':{'2':signal}})
+        self.assertEqual(result['lags']['2']['contracts'][0]['volumeBaselineDates'],sessions[18:38])
+
     def test_snake_case_ledger(self):
         event = dict(event_id='A', symbol='AAA', event_date='2025-01-01', category='COURT',
                      source_urls=['https://example.test/evidence'])
