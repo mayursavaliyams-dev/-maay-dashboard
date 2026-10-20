@@ -46,11 +46,21 @@ def main():
         WHERE pc > 0 AND abs(close / pc - 1) >= 0.25 AND date_diff('day', pd::DATE, date::DATE) <= 5 ORDER BY date""").fetchall()
     gap = c.execute(s + " SELECT count(*) FROM s WHERE pc > 0 AND abs(close / pc - 1) >= 0.25 AND date_diff('day', pd::DATE, date::DATE) > 5").fetchone()[0]
     n = c.execute(f"SELECT count(*) FROM {P('cash_daily')} x JOIN {P('fo_membership')} m ON m.date = x.date AND m.sym = x.sym").fetchone()[0]
+    ca = os.path.join(PQ, 'corp_actions', 'part.parquet')
+    ver = {(d, s): (v, f) for s, d, v, f in c.execute(f"SELECT sym, ex_date, verdict, factor FROM read_parquet('{ca}')").fetchall()} if os.path.exists(ca) else None
+    rows = [{'date': d, 'sym': s, 'prevDate': p, 'prev': pc, 'close': cl, 'retPct': r,
+             'corpAction': (ver.get((d, s)) or (None,))[0] if ver is not None else None, 'factor': (ver.get((d, s)) or (None, None))[1] if ver is not None else None} for d, s, p, pc, cl, r in o]
+    explained = sum(1 for x in rows if x['corpAction'] == 'VERIFIED') if ver is not None else None
     out['outliers'] = {'rule': '|close / previous own close - 1| >= 25 %, F&O stock-days, raw prices, previous close <= 5 calendar days back',
                        'stockDays': n, 'flagged': len(o), 'notComparedGap': gap,
-                       'down': sum(1 for r in o if r[5] < 0), 'up': sum(1 for r in o if r[5] > 0), 'explained': None,
-                       'explainedWhy': 'L2 corp_actions (verified by option re-pricing) not built yet',
-                       'rows': [{'date': d, 'sym': s, 'prevDate': p, 'prev': pc, 'close': cl, 'retPct': r} for d, s, p, pc, cl, r in o]}
+                       'down': sum(1 for r in o if r[5] < 0), 'up': sum(1 for r in o if r[5] > 0), 'explained': explained,
+                       'explainedWhy': 'a VERIFIED L2 corp_actions row that day (option re-pricing)' if ver is not None else 'L2 corp_actions (verified by option re-pricing) not built yet',
+                       'unexplainedDown': sum(1 for x in rows if x['retPct'] < 0 and x['corpAction'] != 'VERIFIED') if ver is not None else None,
+                       'rows': rows}
+    if ver is not None:
+        out['corpActions'] = {'rule': 'raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)', 'candidates': len(ver),
+                              'counts': dict(c.execute(f"SELECT verdict, count(*) FROM read_parquet('{ca}') GROUP BY 1 ORDER BY 2 DESC").fetchall()),
+                              'factors': {str(f): k for f, k in c.execute(f"SELECT factor, count(*) FROM read_parquet('{ca}') WHERE verified GROUP BY 1 ORDER BY 2 DESC").fetchall()}}
     sys.stdout.reconfigure(encoding='utf-8'); print(json.dumps(out, default=str))
 
 

@@ -4,6 +4,7 @@ backtest-s3/lake/build_l2.py — DATA LAKE L2 derived tables (data-s3/lake/DATA-
 DuckDB, one part.parquet per year (written to .tmp, then renamed → a killed build never leaves a half file). 0 network.
 
   python backtest-s3/lake/build_l2.py [--tables fo_membership,expiry_calendar,fut_summary,opt_summary] [--years 2012,2013]
+  python backtest-s3/lake/build_l2.py --tables corp_actions   (after node backtest-s3/lake/corp-actions-lake.js; one file)
   python backtest-s3/lake/build_l2.py --selftest        (tiny synthetic lake in a temp dir; exit 0 = every check passed)
 
 Readings fixed here (stated, not guessed):
@@ -133,6 +134,18 @@ def build(table, year, lake=LAKE, con=None):
     return con.execute(f"SELECT count(*) FROM read_parquet('{os.path.join(d, 'part.parquet')}')".replace('\\', '/')).fetchone()[0]
 
 
+def build_corp_actions(lake=LAKE):
+    """data-s3/lake/l2/corp_actions.json (backtest-s3/lake/corp-actions-lake.js) → parquet/corp_actions/part.parquet"""
+    import json, pyarrow as pa, pyarrow.parquet as pqw
+    src = os.path.join(lake, 'l2', 'corp_actions.json')
+    if not os.path.exists(src): return None
+    rows = json.load(open(src, encoding='utf-8'))['rows']
+    d = os.path.join(lake, 'parquet', 'corp_actions'); os.makedirs(d, exist_ok=True)
+    pqw.write_table(pa.Table.from_pylist(rows), os.path.join(d, 'part.parquet.tmp'), compression='zstd')
+    os.replace(os.path.join(d, 'part.parquet.tmp'), os.path.join(d, 'part.parquet'))
+    return len(rows)
+
+
 def selftest():
     import pyarrow as pa, pyarrow.parquet as pqw, pandas as pd
     na = lambda v: v is None or bool(pd.isna(v))
@@ -196,6 +209,7 @@ if __name__ == '__main__':
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')    # Windows console is cp1252
     if a.selftest: selftest(); sys.exit(0)
-    con = duckdb.connect()
-    for y in [int(v) for v in a.years.split(',')]:
-        print(y, {t: build(t, y, LAKE, con) for t in a.tables.split(',')}, flush=True)
+    con = duckdb.connect(); T = a.tables.split(',')
+    if 'corp_actions' in T: print('corp_actions', build_corp_actions(), flush=True); T = [t for t in T if t != 'corp_actions']
+    for y in [int(v) for v in a.years.split(',')] if T else []:
+        print(y, {t: build(t, y, LAKE, con) for t in T}, flush=True)

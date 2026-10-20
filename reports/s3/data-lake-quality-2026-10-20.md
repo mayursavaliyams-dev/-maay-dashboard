@@ -1,6 +1,6 @@
 # DATA LAKE quality — coverage (T252) — 2026-10-20
 
-Generated 2026-10-20T19:39:06+05:30 by backtest-s3/lake/quality.js (read-only, 0 network, 0 Dhan calls). Same numbers as the .json next to this file (docs/261 §1 shape).
+Generated 2026-10-20T19:42:53+05:30 by backtest-s3/lake/quality.js (read-only, 0 network, 0 Dhan calls). Same numbers as the .json next to this file (docs/261 §1 shape).
 
 **complete**
 
@@ -41,7 +41,9 @@ Lot: legacy lot is INFERRED (value ÷ contracts × settle), UDiFF lot is STATED 
 
 **Survivorship** (fo_membership to 2026-10-14): 450 stocks were ever in F&O; 237 LEFT (kept for their F&O dates, never dropped), 213 still in. A renamed symbol (e.g. MCDOWELL-N → UNITDSPR) counts as one left + one new — no rename map yet. Per year: 2012 230, 2013 157, 2014 148, 2015 166, 2016 179, 2017 218, 2018 211, 2019 202, 2020 153, 2021 197, 2022 203, 2023 192, 2024 231, 2025 258, 2026 225.
 
-**Outliers** (|close / previous own close - 1| >= 25 %, F&O stock-days, raw prices, previous close <= 5 calendar days back): 264 of 651534 stock-days (201 down, 63 up); 55 jumps not compared (previous close > 5 days back = stock re-entered F&O). Flagged only, never fixed; explained = NULL — L2 corp_actions (verified by option re-pricing) not built yet. Down jumps near −33 / −50 / −80 / −90 % match the usual split / bonus factors (0.67 / 0.5 / 0.2 / 0.1) but are NOT verified here; real moves are in the list too. Full list in the .json (checks.outliers.rows).
+**Outliers** (|close / previous own close - 1| >= 25 %, F&O stock-days, raw prices, previous close <= 5 calendar days back): 264 of 651534 stock-days (201 down, 63 up); 55 jumps not compared (previous close > 5 days back = stock re-entered F&O). Flagged only, never fixed; explained 121 of 264 (a VERIFIED L2 corp_actions row that day (option re-pricing)); unexplained down 80 = real moves or actions the rule could not verify; real moves are in the list too. Full list in the .json (checks.outliers.rows).
+
+**corp_actions (L2)** (raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)): 828 candidates → NOT_ADJUSTED 687, VERIFIED 131, UNCLEAR 10; VERIFIED factors: 0.5 ×55, 0.2 ×22, 0.6667 ×17, 0.1 ×12, 0.3333 ×8, 0.75 ×7, 0.8 ×4, 0.8145 ×1, 0.7692 ×1, 0.4 ×1, 0.25 ×1, 0.7501 ×1, 0.8333 ×1. kind (split / bonus) is NULL — a factor alone cannot tell them apart.
 
 Notes:
 
