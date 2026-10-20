@@ -9,5 +9,6 @@ probe-extra/
 daily/
 lake/raw/
 lake/parquet/
+lake/l2/
 lake/quality/
 lake/probe/
