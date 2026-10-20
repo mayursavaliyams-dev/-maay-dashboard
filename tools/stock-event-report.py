@@ -13,8 +13,12 @@ def percent(value):
     return f'{value:+.2f}%' if isinstance(value, (int, float)) else 'ડેટા મળ્યો નથી'
 
 
-def render(report, destination):
+def render(report, destination, calendar_audit=None):
     destination.mkdir(parents=True, exist_ok=True)
+    calendar_audit = calendar_audit or report.get('calendarAudit') or {}
+    calendar_status = calendar_audit.get('status', 'NOT_INDEPENDENTLY_CERTIFIED')
+    if 'INCOMPLETE' in calendar_status or calendar_status == 'INVALID_COMPLETENESS':
+        calendar_status = 'KNOWN_INCOMPLETE'
     events = report.get('events', [])
     census = report.get('moveCensus', {})
     lines = [
@@ -37,6 +41,13 @@ def render(report, destination):
         '| Stock | ઘટના | દિવસ પહેલાં | સ્થિતિ | ચકાસેલા contracts | અધૂરા contracts |',
         '|---|---|---|---|---|---|',
     ]
+    if calendar_status in ('KNOWN_INCOMPLETE', 'INVALID_COMPLETENESS'):
+        missing = ', '.join(calendar_audit.get('knownMissingSessions',
+                                             calendar_audit.get('known_missing_sessions', [])))
+        lines.insert(2, f"> **Calendar અધૂરું છે:** {missing or 'ખાસ sessionsની ચકાસણી બાકી'}. "
+                     "નજીકની lag/baseline ગણતરી ફરી કરવી જરૂરી છે. આ diagnostic પરિણામ છે.\n")
+    if report.get('studyClass') == 'EXPLORATORY_UNREVIEWED_EVENT_CANDIDATES':
+        lines.insert(2, '> **અચકાસેલી news candidates:** કંપનીનું attribution અને ઘટનાની વિગતો સંપૂર્ણ ચકાસેલી નથી. આને verified event પરિણામ ન ગણવું.\n')
     event_rows = []
     for entry in events:
         event = entry.get('event', {})
@@ -44,11 +55,19 @@ def render(report, destination):
             signal = entry.get('lags', {}).get(lag, {})
             row = dict(symbol=event.get('symbol'), eventDate=event.get('eventDate'),
                        eventId=event.get('id'), lag=lag, signalDate=signal.get('date'),
+                       reactionSession=entry.get('reactionSession'),
+                       eventReviewed=event.get('reviewed', False),
+                       eventKnownAtSignal=signal.get('eventKnownAtSignal', 'UNKNOWN'),
                        status=signal.get('status', 'MISSING'),
                        primaryComparable=signal.get('primaryComparable', True),
+                       calendarStatus=calendar_status,
                        evaluatedContracts=signal.get('evaluatedContracts', 0),
                        missingContracts=signal.get('missingContracts', 0),
                        sources=json.dumps(event.get('sourceUrls', []), ensure_ascii=False))
+            for horizon in ('0', '1', '3', '5'):
+                outcome = entry.get('outcomes', {}).get(horizon, {})
+                row['rawStockReturn'+horizon] = outcome.get('closeReturnPct')
+                row['actionStatus'+horizon] = outcome.get('corporateActionStatus', 'UNREVIEWED')
             event_rows.append(row)
             display_row = dict(row, status=row['status'] if row['primaryComparable'] else
                                row['status'] + ' (ખાસ session: મુખ્ય સરખામણી બહાર)')
@@ -124,7 +143,10 @@ def render(report, destination):
         lines.extend(['', 'કારણ: સમાચાર અને ભાવફેર વચ્ચેનો સંબંધ તપાસવાનો છે; ચોક્કસ કારણ હજી સ્થાપિત નથી.', ''])
     lines.extend(['', '**આગળનું પગલું:** અધૂરા contracts, તારીખો, split/bonus અને સંબંધિત સમાચાર ચકાસ્યા પછી જ અંતિમ ગણતરી આપવી.', ''])
     (destination / 'report-gu.md').write_text('\n'.join(lines), encoding='utf-8')
-    fields = ['symbol', 'eventDate', 'eventId', 'lag', 'signalDate', 'status', 'primaryComparable',
+    fields = ['symbol', 'eventDate', 'eventId', 'lag', 'signalDate', 'reactionSession',
+              'eventReviewed', 'eventKnownAtSignal', 'status', 'primaryComparable', 'calendarStatus',
+              'rawStockReturn0', 'actionStatus0', 'rawStockReturn1', 'actionStatus1',
+              'rawStockReturn3', 'actionStatus3', 'rawStockReturn5', 'actionStatus5',
               'evaluatedContracts', 'missingContracts', 'sources']
     with (destination / 'event-lags.csv').open('w', newline='', encoding='utf-8-sig') as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
@@ -140,5 +162,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--input', required=True)
     parser.add_argument('--out', required=True)
+    parser.add_argument('--calendar-audit', help='Independent calendar audit JSON; known gaps invalidate final inference')
     args = parser.parse_args()
-    render(json.loads(Path(args.input).read_text(encoding='utf-8-sig')), Path(args.out))
+    calendar_audit = json.loads(Path(args.calendar_audit).read_text(encoding='utf-8-sig')) if args.calendar_audit else None
+    render(json.loads(Path(args.input).read_text(encoding='utf-8-sig')), Path(args.out), calendar_audit)
