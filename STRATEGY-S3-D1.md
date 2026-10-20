@@ -74,3 +74,24 @@ the confirmation period uses the same edges. NULL feature values are their own b
 - Output `reports/s3/d1-discovery-<date>.md` (Gujarati, 8 sections): ranked table Feature | Bucket | Base rate | Lift
   discovery | Lift confirm | CI | Direction +/− | Use; plus "ideas for parameters" for Phase C (E7). CONFIRMED
   FILTER / CONTEXT cells → MAILBOX to S1 with the exact formulas.
+
+## 5. Addendum A1 (2026-10-20 20:2x IST) — readings fixed BEFORE any label, feature value or lift was computed
+
+v1 left these details open; they are fixed here before the first computation (as T205 did for SQUEEZE §E). Results
+carry the SHA-1 of this file with the addendum. Measured data facts used (structure only, no label / outcome):
+`cash_adjusted` has 3,656 dates 2012-01 → 2026-10-14; 11 `fo` days have no cash file (weekend special sessions
+after 2014-08, bhav-equity has none); 4 cash days have no `fo` file (archive 404s). `cash_adjusted` holds open /
+high / low / close / volume only; delivery % and turnover are in `cash_daily`.
+
+| # | Item | Reading (fixed) |
+|---|---|---|
+| R1 | Session calendar, d−1 | Sessions = dates with ≥ 1 `cash_adjusted` row. d−1 = the previous session. Stock-day (sym, d) is in the universe when `fo_membership` AND `cash_adjusted` both have it. |
+| R2 | Missing d−1 / segments | A stock's *segment* = a run of rows on consecutive sessions. No `cash_adjusted` row on d−1 (stock left and re-entered F&O — after 2014-08 cash holds F&O stocks only — or a one-day hole) → label and every feature NULL, counted as `no_prev`. Every window value (ATR14, EMA, BB, rolling means, 52-week) uses rows of the current segment only; fewer rows than it needs → NULL. (Replaces the "> 5 calendar days" idea in PROGRESS-S3 10-20 19:4x — exact instead of approximate.) |
+| R3 | Window definitions | TR = max(H−L, \|H−C₋₁\|, \|L−C₋₁\|) from the 2nd segment row. ATR14 (Wilder) = mean of the first 14 TRs, then (ATR₋₁ × 13 + TR) ÷ 14. EMA N = SMA of the first N closes, then α = 2 ÷ (N+1); NULL before the N-th row. F1 / F3 / F4 means = the 20 rows d−21 … d−2. BB(20, 2) width = 4 σ (population) ÷ SMA20; F16 = share of the last 120 widths (incl. d−1) ≤ width(d−1). 52-week = the 252 rows ending d−1, high / low of daily HIGH / LOW. nr4 / nr7: range(d−1) ≤ every range of the last 4 / 7 rows. F17 gaps \|open ÷ C₋₁ − 1\| ≥ 2 % over rows d−20 … d−1. A zero denominator → NULL. |
+| R4 | 25 % rule | On adjusted closes: \|close(d) ÷ close(d−1) − 1\| ≥ 25 % → every label NULL, counted `unexplained_25`. Features are not filtered. |
+| R5 | Label details | Close position = (close − low) ÷ (high − low); top 20 % = ≥ 0.8, bottom = ≤ 0.2; high = low → range rule false. BIG_UP and BIG_DOWN may both be true (both → BIG once). GAP3 on adjusted open(d) ÷ adjusted close(d−1). |
+| R6 | OPT2X | Expiry = the nearest option expiry E of the stock with E > d (d and ≥ 1 later session to E). Strike = nearest the **RAW** `cash_daily` close(d−1) (strikes are raw), among strikes of that type and expiry listed on d−1; ties → lower. Contract must have contracts > 0 and close > 0 on d−1 (else OPT2X NULL). Hit = high(d) ≥ 2 × close(d−1); no row / no trade on d → false (no print = no 2×). A VERIFIED corporate-action ex-date on d → OPT2X NULL (strikes re-priced that day). Labels OPT2X_CE, OPT2X_PE, OPT2X = either. |
+| R7 | Tested labels | 9: BIG, BIG_UP, BIG_DOWN, GAP3, GAP3_UP, GAP3_DOWN, OPT2X, OPT2X_CE, OPT2X_PE. Direction column: BIG / GAP3 / OPT2X = "±"; the rest as §4. |
+| R8 | Feature sources | F1 volume = `cash_adjusted` (÷ factor). F2 / F3 deliv_pct, F4 turnover = `cash_daily` (ratio / rupees, basis-free). F5 = `fut_summary.oi_sum`(d−1) ÷ oi_sum(d−2) − 1; NULL when either is missing or a VERIFIED ex-date is d−1. F6 = sign(adjusted close d−1 vs d−2) × sign(F5); a zero → NULL. F7 = `opt_summary.pcr_oi`(d−1). F8 = F7(d−1) − F7(d−2) only when both days use the same expiry, else NULL. F9 / F10 from `opt_daily` d−1, nearest expiry as `opt_summary`: max-OI CE strike with strike > RAW close (PE: strike < RAW close), OI > 0, ties → lower; distance = \|K − C_raw\| ÷ C_raw ÷ (ATR14 ÷ C_adj). F11 = `opt_summary.straddle_pct`(d−1). F23 / F24 = India VIX close on d−1 / d−2 (`data-s3/daily/INDIAVIX.json.gz` or the lake index table); F25 NIFTY the same way. F26 = sessions d−3 … d+3 (calendar days only beyond the last session); NULL before 2014-09. F27 = `fo_membership.in_ban` on d (NULL when that ban file is absent). F28 = the stock's next `monthly` expiry (`expiry_calendar`, ≥ d) is in d's ISO week. |
+| R9 | Quintiles | Edges = 20 / 40 / 60 / 80 % quantiles (continuous) of all non-NULL discovery stock-days pooled; Q1 ≤ e1 < Q2 ≤ e2 … Q5 > e4; equal edges merge buckets (reported). |
+| R10 | Order | Labels + features are computed for discovery 2012–2019 ONLY first; the confirmation period (2020-01-01 → 2026-10-14) is not computed until the discovery result file (edges + confirm list) is written and committed. |
