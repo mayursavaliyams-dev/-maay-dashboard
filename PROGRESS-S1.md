@@ -565,6 +565,6 @@ Token check 2026-10-19: OK, 23.78 h left (valid, connector dhan, expires 2026-10
 - Started 16:45:16 IST (Measured, PowerShell Get-Date +05:30) → only ~4 min before stop-new-work, so a status-only run.
 - Read S1-LOOP, A20 row (approved 10-15, no later revocation), MAILBOX tail (new: S2 14:0x BANKNIFTY 500s), PROGRESS-S1 tail.
 - **A20 already complete (10-15 17:13) → no restart.** The 1/hour gate would also fail: /healthz bootId 1792494622838, uptimeSec 307 at 16:45:30 → boot ~16:40 IST, not by S1 (starter Unknown, not checked in time). /api/ops/health 200.
-- S2 14:0x BANKNIFTY 500 re-measured: GET /api/banknifty → 500 on the ~16:40 boot. Not fixed (no time for change + tests + commit) → first item next loop.
+- S2 14:0x BANKNIFTY 500 re-measured: GET /api/banknifty → 500 on the ~16:40 boot. Not fixed (no time for change + tests + commit) → first item next loop. Lead: the 500 is the catch at server.js:3038 (`[banknifty] fetch error:` + err.message on the server console); the server console log file was not found under logs/ (only warehouse-*.log) → next loop find where the console goes, read that message, then decide 200 closed-state vs 503 + reason.
 - No code change, no tests needed (repo code unchanged by this run), no commit, no order / risk / config change, 0 Dhan calls by S1, no push. Shared file edited, not committed: MAILBOX 16:4x.
 - Next queue: BANKNIFTY 500 on holiday boot (S2 14:0x) · tools/official-compare.js 10-13/10-14 → DAILY-REPORT line · census 10-15 / 10-16 / 10-19 · T133 · T134 · T244 · T256 · A22 / A23.
