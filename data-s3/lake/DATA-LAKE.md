@@ -20,7 +20,7 @@ context only.
 | kind | File (NSE public archive, no login) | Span | Fetcher |
 |---|---|---|---|
 | fo | F&O bhavcopy: legacy `foDDMONYYYYbhav.csv.zip` / UDiFF `BhavCopy_NSE_FO_…` | 2012-01 → | `backtest-s3/lake/fetch-archives.js` |
-| cm | cash bhavcopy: legacy `cmDDMONYYYYbhav.csv.zip` / UDiFF `BhavCopy_NSE_CM_…` | 2012-01 → 2014-08 (raw); 2014-09 → from `bt-data/bhav-equity` (read-only, same NSE files, parsed by S1's tool) | same |
+| cm | cash bhavcopy: legacy `cmDDMONYYYYbhav.csv.zip` / UDiFF `BhavCopy_NSE_CM_…` | 2012-01 → 2014-08 (raw); 2014-09 → from `bt-data/bhav-equity` (read-only, same NSE files, parsed by S1's tool). **Two universes (measured 2026-10-20):** raw = every EQ symbol (~1,400/day); bhav-equity = F&O stocks only (~140–220/day, = fo_membership exactly in 2017); bhav-equity has no file for weekend special sessions (budget / muhurat / DR) | same |
 | mto | security-wise delivery `MTO_DDMMYYYY.DAT` | 2012-01 → 2014-08 (raw); 2014-09 → `bt-data/bhav-equity` | same |
 | poi | participant-wise OI `fao_participant_oi_DDMMYYYY.csv` | 2012-01 → | same |
 | ban | F&O ban list `fo_secban_DDMMYYYY.csv` | 2012-01 → | same |
@@ -47,10 +47,11 @@ context only.
 
 | Table | Key | Definition |
 |---|---|---|
-| `fo_membership` | date, sym | in_fo (a FUTSTK row that day), lot, lot_src, near_expiry, next_expiry, in_ban — removed / delisted stocks are KEPT for their F&O dates (survivorship) |
-| `expiry_calendar` | date, sym | every listed expiry of that day (futures + options), weekly / monthly flag (≥ 3 expiries in the month = weekly) |
-| `fut_summary` | date, sym | near / next future close, OI summed over all expiries, chg_oi summed, oi_chg_pct |
-| `opt_summary` | date, sym | expiry used (nearest), pcr_oi, pcr_vol (puts ÷ calls, all strikes), max_oi_ce_strike, max_oi_pe_strike, atm_strike (nearest the cash close), atm_straddle_close (CE + PE close, NULL if either leg did not trade), straddle_pct |
+| `fo_membership` | date, sym | in_fo (a FUTSTK row that day), lot, lot_src (of the NEAR future), near_expiry, next_expiry, in_ban (NULL when that day's raw ban file is absent, e.g. 2025-05-06) — removed / delisted stocks are KEPT for their F&O dates (survivorship) |
+| `expiry_calendar` | date, sym, expiry | every listed expiry of that day (futures + options), has_fut, has_opt, kind: per calendar month of the expiry — exactly ONE future listed in that month → that future's expiry = monthly, all others weekly (BANKNIFTY 2024-01-31 weekly falls after the 01-25 monthly); else (no future = beyond the futures horizon, or several = FINNIFTY weekly futures 2021-01 → 2021-10) the month's last listed expiry = monthly. *(v1 said "≥ 3 expiries in the month = weekly"; replaced 2026-10-20 before any study used it — it mislabels horizon months and weekly futures.)* Measured first weekly: BANKNIFTY 2016-05-27, NIFTY 2019-02-11, FINNIFTY 2021-01-11, MIDCPNIFTY 2022-01-24 |
+| `fut_summary` | date, sym | near / next future expiry + close, OI summed over all expiries, chg_oi summed, oi_chg_pct = chg ÷ (oi − chg) × 100, contracts summed, expiries |
+| `opt_summary` | date, sym | expiry used (nearest; on an expiry day = that day), pcr_oi, pcr_vol (puts ÷ calls, all strikes of that expiry), max_oi_ce_strike, max_oi_pe_strike (ties → lower strike), ref_close + ref_src (cash_daily close for stocks — raw, same basis as the raw strikes; index_daily close for NIFTY / BANKNIFTY / FINNIFTY / MIDCPNIFTY; other indices = NULL), atm_strike (nearest ref, ties → lower), atm_straddle_close (CE + PE close, NULL if either leg did not trade that day), straddle_pct |
+|  |  | Builder: `python backtest-s3/lake/build_l2.py [--tables …] [--years …]` (DuckDB, ~3 s a year); `--selftest` = synthetic checks (test/s3/lake-l2.test.js) |
 | `corp_actions` | sym, ex_date | factor, kind (split / bonus / other), verified (option re-pricing), src |
 | `cash_adjusted` | date, sym | open/high/low/close × cumulative factor of the VERIFIED actions after that date; volume ÷ factor; unadjusted kept in `cash_daily` |
 
