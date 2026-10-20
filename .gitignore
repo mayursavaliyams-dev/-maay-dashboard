@@ -274,3 +274,6 @@ data/running-strikes/
 bt-data/official-opt-1min/
 bt-data/logs/
 tmp/
+
+# Owner-authorized local stock/option minute backfill (20 Oct 2026)
+bt-data/stock-paper-1m-20261020/

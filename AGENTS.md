@@ -1,5 +1,8 @@
 # Project continuity
 
+## 2026-10-20 — Dhan backtest data download
+Owner explicitly requested downloading the discussed stock + CALL/PUT history using the existing Dhan subscription. Codex owns `tools/stock-paper-backfill.js`, its tests/docs and the isolated local `bt-data/stock-paper-1m-20261020/` job. Scope: current F&O stocks, five years ending19-Oct, one-minute underlying + monthly nearest rolling CE/PE ATM±3, no indices. Reuse existing1m stock caches; keep missing/failed data explicit. Existing budget/auth/window gates remain; no live bot restart, orders or S3 strategy/run change. See docs/STOCK-PAPER-BACKFILL.md.
+
 ## 2026-10-20 — SuperTrend / EMA match alerts
 Owner clarified that a matching SuperTrend + EMA signal must alert. Codex owns `stock-paper-alerts.js`, scoped mount lifecycle, Stock Paper alert history/toasts and tests/docs. New same-direction finalized3m confirmation emits one INFO_ONLY bot-inbox alert, with persisted per-symbol dedup across restart. All current F&O stocks and enabled index observations are scanned from held data only; no order or global strategy change. Activation remains after-close under existing restart checks.
 
