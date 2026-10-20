@@ -22,6 +22,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const LAKE = path.join(ROOT, 'data-s3', 'lake');
 const TARGET_END = '2026-10-14';                       // T250 range end (fo / poi / ban)
+const CM_RAW_TO = '2014-08-31';                        // raw cm / mto end; cash_daily after it = bt-data/bhav-equity
 const RAW_KINDS = [
   { id: 'fo', label: 'F&O bhavcopy (raw)', from: '2012-01-01', to: TARGET_END },
   { id: 'cm', label: 'Cash bhavcopy (raw, 2012-01 → 2014-08)', from: '2012-01-01', to: '2014-08-31' },
@@ -53,7 +54,8 @@ function dateOf(name) {
 }
 
 /** Coverage of one dataset. dates: Set of ISO dates it holds; sessions: sorted ISO dates; span {from, to} (to = last
- *  asked day, null = nothing asked yet); absent: {date: httpStatus}. → {coverage{year}, gaps[]} for the given years. */
+ *  asked day, null = nothing asked yet); absent: {date: httpStatus}, or a function date → reason (L1 tables).
+ *  → {coverage{year}, gaps[]} for the given years. */
 function coverage(dates, sessions, span, years, absent = {}) {
   const cov = {}, gaps = [];
   for (const y of years) cov[y] = { days: null, expected: null, pct: null };
@@ -66,13 +68,29 @@ function coverage(dates, sessions, span, years, absent = {}) {
     if (!cov[y]) continue;
     const c = cov[y]; c.expected = (c.expected || 0) + 1; c.days = c.days || 0;
     if (dates.has(d)) { c.days++; close(); continue; }
-    const why = absent[d] != null ? (absent[d] === 404 ? 'archive 404' : `archive HTTP ${absent[d]}`) : 'not asked (no file, no absent answer)';
+    const why = typeof absent === 'function' ? absent(d) : absentWhy(absent[d]) || 'not asked (no file, no absent answer)';
     if (run && run.why === why) run.to = d; else { close(); run = { from: d, to: d, why }; }
   }
   close();
   for (const y of years) { const c = cov[y]; if (c.expected) c.pct = Math.round((c.days / c.expected) * 1000) / 10; }
   return { coverage: cov, gaps };
 }
+
+const absentWhy = (s) => (s == null ? null : s === 404 ? 'archive 404' : `archive HTTP ${s}`);
+
+/** Why an L1 table has no row on a session: named from the raw source it is built from (raw maps kind → readRaw). */
+function l1Why(id, d, raws) {
+  const kind = { fut_daily: 'fo', opt_daily: 'fo', participant_oi: 'poi', cash_daily: d <= CM_RAW_TO ? 'cm' : null }[id];
+  if (id === 'cash_daily' && !kind) return 'no L1 row — no bt-data/bhav-equity file that day';
+  if (!kind) return 'no L1 row — not in the source';
+  const r = raws[kind];
+  if (r && absentWhy(r.absent[d])) return `no L1 row — raw ${kind} ${absentWhy(r.absent[d])}`;
+  if (r && r.dates.has(d)) return `no L1 row — raw ${kind} file present, 0 rows read`;
+  return `no L1 row — raw ${kind} not asked`;
+}
+
+/** The last session on or before `to` (a target end on a weekend/holiday is met by the session before it). */
+function lastSessionBy(sessions, to) { let m = null; for (const d of sessions) if (d <= to) m = d; return m; }
 
 /** Sessions = calendar ∪ fo days; also the days only one source has (inside the range both cover). */
 function sessionsOf(calendar, foDates, foTo) {
@@ -137,7 +155,7 @@ function build({ date, withL1 = true } = {}) {
   for (const k of RAW_KINDS) {
     const r = raws[k.id], asked = lastAsked(r);
     const to = asked ? (asked < k.to ? asked : k.to) : null;
-    if (!asked || asked < k.to) staleWhy.push(`${k.id} asked through ${asked || 'nothing'} of ${k.to}`);
+    if (!asked || asked < (lastSessionBy(cal.sessions, k.to) || k.to)) staleWhy.push(`${k.id} asked through ${asked || 'nothing'} of ${k.to}`);
     const c = coverage(r.dates, cal.sessions, to ? { from: k.from, to } : null, years, r.absent);
     for (const y of years) if (Number(y) > Number(k.to.slice(0, 4))) c.coverage[y] = { days: null, expected: null, pct: null };
     datasets.push({ id: k.id, label: k.label, layer: 'raw', lastUpdate: r.lastUpdate, rows: null, files: r.files, askedThrough: asked, coverage: c.coverage, gaps: c.gaps });
@@ -154,7 +172,7 @@ function build({ date, withL1 = true } = {}) {
       let newest = 0; (function walk(p) { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) walk(q); else newest = Math.max(newest, fs.statSync(q).mtimeMs); } })(pq);
       /* span = the L1 table's own first..last date (built so far); the build lag shows as stale, not as gaps */
       const span = { from: ds[0] > t.from ? ds[0] : t.from, to: ds[ds.length - 1] };
-      const c = coverage(dates, cal.sessions, span, years);
+      const c = coverage(dates, cal.sessions, span, years, (d) => l1Why(t.id, d, raws));
       datasets.push({ id: t.id, label: t.label, layer: 'L1', lastUpdate: newest ? istDay(newest) : null, rows: Object.values(byDate).reduce((a, b) => a + b, 0), builtThrough: span.to, coverage: c.coverage, gaps: c.gaps });
     }
     if (l1Error) staleWhy.push(`L1 not read: ${l1Error}`);
@@ -186,7 +204,9 @@ function toMd(j) {
   }
   if (!j.datasets.some((d) => d.gaps.length)) L.push('none');
   L.push('', 'Notes:', '');
-  L.push('- "not asked" on a weekend session: fetch-archives.js asks cm / mto / poi / ban for a weekend date only when that day\'s fo file already exists; cm / mto ran BEFORE fo reached those dates → re-run `--kinds cm,mto` once fo is complete (resume-safe: only the unasked days are requested).');
+  L.push('- "not asked" on a weekend session: fetch-archives.js asks cm / mto / poi / ban for a weekend date only when that day\'s fo file already exists (the 6 cm / mto weekend sessions 2012–2014 were asked 2026-10-19).');
+  L.push('- An archive 404 can be asked once more with `fetch-archives.js --kinds <k> --from D --to D --reask` (a file then → stored, absent row removed).');
+  L.push('- cash_daily has TWO universes: 2012-01 → 2014-08 raw cm = every EQ symbol (~1,400 a day); 2014-09 → = bt-data/bhav-equity, S1\'s parse = F&O stocks only (~140–220 a day). Fine for F&O-stock studies; a count across all listed stocks is not comparable across the seam. Its post-2014 gaps are sessions with no bhav-equity file (weekend special sessions: budget / muhurat / DR drills).');
   L.push('- index_vix is part of the session calendar (NIFTY daily) → 100 % by construction; it says nothing about other symbols in that table.');
   L.push('- Not in this report yet (DATA-LAKE.md §5, after T251 L2): outliers, adjustment check, UDiFF seam, survivorship.', '');
   return L.join('\n');
@@ -203,4 +223,4 @@ if (require.main === module) {
   for (const d of j.datasets) console.log(d.id.padEnd(15), d.layer.padEnd(4), String(d.askedThrough || d.builtThrough || '—').padEnd(11), j.years.map((y) => d.coverage[y].pct == null ? '—' : d.coverage[y].pct).join(' '));
 }
 
-module.exports = { dateOf, coverage, sessionsOf, toMd, build };
+module.exports = { dateOf, coverage, sessionsOf, toMd, build, l1Why, lastSessionBy };

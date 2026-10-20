@@ -17,4 +17,7 @@ ok(F.url('fo', '2017-11-13') === 'https://nsearchives.nseindia.com/content/histo
 ok(F.url('fo', '2024-07-08') === 'https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_20240708_F_0000.csv.zip', 'UDiFF fo URL from 2024-07-08');
 ok(F.url('poi', '2017-11-13') === 'https://nsearchives.nseindia.com/content/nsccl/fao_participant_oi_13112017.csv', 'poi URL');
 ok(F.weekend('2017-11-11') && !F.weekend('2017-11-13'), 'weekend check');
+ok(F.skip(true, undefined) && F.skip(true, 404, true), 'stored file → never asked again, even with --reask');
+ok(F.skip(false, 404) && F.skip(false, 'empty-200'), 'recorded absent → skipped without --reask');
+ok(!F.skip(false, 404, true) && !F.skip(false, undefined) && !F.skip(false, undefined, true), '--reask asks a recorded absent day; a new day is asked either way');
 console.log(`lake-fetch: ${n}/${n} passed`);

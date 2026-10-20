@@ -148,19 +148,28 @@ def build_cash(year):
     return len(c['date'])
 
 # ───────────────────────── participant OI, ban list ─────────────────────────
+POI_ROWS = ('CLIENT', 'DII', 'FII', 'PRO', 'TOTAL')
+
 def build_poi(year):
-    cols = None; out = None
+    cols = None; out = None; hdr = None; nohdr = []
     for f in sorted(glob.glob(os.path.join(RAW, 'poi', str(year), '*.csv'))):
         d = date_of(os.path.basename(f)); lines = open(f, encoding='utf-8', errors='replace').read().splitlines()
         hdr_i = next((i for i, l in enumerate(lines) if l.upper().startswith('CLIENT TYPE') or l.upper().startswith('CLIENT_TYPE')), None)
-        if hdr_i is None: continue
-        hdr = [h.strip().strip('"') for h in lines[hdr_i].split(',') if h.strip()]
+        if hdr_i is None:
+            # measured 2014-02-24: title line, then the data rows with NO header line. Read it with the header of the
+            # same year's earlier file only when the first data row has exactly that many cells; else skip + print.
+            row_i = next((i for i, l in enumerate(lines) if l.split(',')[0].strip().strip('"').upper() in POI_ROWS), None)
+            if hdr is None or row_i is None or len([x for x in lines[row_i].split(',') if x.strip()]) != len(hdr):
+                print(year, 'poi no header, skipped', os.path.basename(f), flush=True); continue
+            hdr_i = row_i - 1; nohdr.append(d)
+        else: hdr = [h.strip().strip('"') for h in lines[hdr_i].split(',') if h.strip()]
         if out is None: cols = ['date', 'client_type'] + [re.sub(r'[^a-z0-9]+', '_', h.lower()).strip('_') for h in hdr[1:]] + ['src']; out = {k: [] for k in cols}
         for l in lines[hdr_i + 1:]:
             p = [x.strip().strip('"') for x in l.split(',')]
             if not p or not p[0]: continue
             row = [d, p[0]] + [num(x) for x in p[1:len(hdr)]] + [os.path.basename(f)]
             for k, v in zip(cols, row + [None] * (len(cols) - len(row))): out[k].append(v)
+    if nohdr: print(year, 'poi files without a header line read with the year header', nohdr, flush=True)
     if out and out['date']: write('participant_oi', year, out)
     return len(out['date']) if out else 0
 

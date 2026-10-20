@@ -49,4 +49,16 @@ const S = ['2012-12-28', '2012-12-31', '2013-01-01', '2013-01-02', '2013-01-03',
       { id: 'cm', layer: 'raw', askedThrough: null, coverage: { 2012: { days: null, expected: null, pct: null } }, gaps: [] }] });
   ok(/PARTIAL — T250 in progress/.test(md) && /\| fo \| raw \| 2012-06-19 \| 75 \(3\/4\) \|/.test(md) && /\| cm \| raw \| — \| — \|/.test(md), 'md: PARTIAL banner, pct with n, null as —');
 }
+{
+  const s = ['2014-08-28', '2014-08-29', '2014-09-01'];
+  ok(Q.lastSessionBy(s, '2014-08-31') === '2014-08-29' && Q.lastSessionBy(s, '2014-08-27') === null, 'a weekend target end is met by the session before it (cm asked through 08-29 of 08-31 = complete)');
+}
+{
+  const raws = { fo: { dates: new Set(['2021-03-31']), absent: { '2021-03-30': 404 } }, poi: { dates: new Set(['2014-02-24']), absent: {} }, cm: { dates: new Set(), absent: {} } };
+  ok(Q.l1Why('opt_daily', '2021-03-30', raws) === 'no L1 row — raw fo archive 404' && Q.l1Why('fut_daily', '2021-03-30', raws) === 'no L1 row — raw fo archive 404', 'L1 gap named from its raw source (fo 404)');
+  ok(Q.l1Why('participant_oi', '2014-02-24', raws) === 'no L1 row — raw poi file present, 0 rows read', 'raw file present but no L1 row → a parse problem, said so');
+  ok(Q.l1Why('cash_daily', '2014-03-03', raws) === 'no L1 row — raw cm not asked' && Q.l1Why('cash_daily', '2015-02-28', raws) === 'no L1 row — no bt-data/bhav-equity file that day', 'cash_daily: raw cm to 2014-08, bhav-equity after');
+  const r = Q.coverage(new Set(['2021-03-31']), ['2021-03-30', '2021-03-31'], { from: '2021-01-01', to: '2021-03-31' }, [2021], (d) => Q.l1Why('opt_daily', d, raws));
+  ok(r.coverage[2021].pct === 50 && r.gaps[0].why === 'no L1 row — raw fo archive 404', 'coverage takes a reason function for L1 tables');
+}
 console.log(`lake-quality: ${n}/${n} passed`);

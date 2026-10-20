@@ -20,6 +20,9 @@
  *   node backtest-s3/lake/fetch-archives.js --kinds cm,mto --from 2012-01-01 --to 2014-08-31
  * --stop-at HH:MM (IST): ask nothing after the next HH:MM (a scheduled run fetches in FOREGROUND chunks that end
  * cleanly); a HH:MM more than 12 h ahead counts as already passed (09:05 with --stop-at 09:00 asks nothing).
+ * --reask: ask the recorded ABSENT days of the range once more (a stored file is never asked again); a file now → stored
+ * and its absent row removed, still absent → the row keeps the new status. Use with a one-day --from/--to.
+ *   node backtest-s3/lake/fetch-archives.js --kinds fo --from 2021-03-30 --to 2021-03-30 --reask
  */
 const fs = require('fs');
 const path = require('path');
@@ -33,6 +36,7 @@ const KINDS = String(opt('--kinds', 'fo,poi,ban')).split(',');
 const FROM = opt('--from', '2012-01-01'), TO = opt('--to', new Date(Date.now() + 19800e3 - 86400e3).toISOString().slice(0, 10));
 const PAUSE = Number(opt('--pause', 1200));
 const STOP_AT = opt('--stop-at', null);
+const REASK = args.includes('--reask');
 const UDIFF_FROM = '2024-07-08';
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const H = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', Accept: '*/*', 'Accept-Language': 'en-US,en;q=0.9', Referer: 'https://www.nseindia.com/' };
@@ -68,6 +72,8 @@ const fileOf = (kind, d) => path.join(RAW, kind, d.slice(0, 4), path.basename(ne
 
 function days(from, to) { const out = []; for (let t = Date.parse(from + 'T00:00:00Z'); t <= Date.parse(to + 'T00:00:00Z'); t += 86400e3) out.push(new Date(t).toISOString().slice(0, 10)); return out; }
 const weekend = (d) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6; };
+/** a stored file is never asked again; a recorded absent answer only with --reask */
+const skip = (haveFile, absentVal, reask = false) => haveFile || (absentVal != null && !reask);
 
 /** epoch ms of the next HH:MM IST at/after `now`; more than 12 h ahead → `now` (the stop time has passed); null → Infinity */
 function deadlineOf(hhmm, now = Date.now()) {
@@ -91,7 +97,8 @@ async function main() {
       if (weekend(d) && kind !== 'fo') { const foHave = fs.existsSync(fileOf('fo', d)); if (!foHave) continue; }
       if (weekend(d) && kind === 'fo' && !KINDS.includes('fo')) continue;
       const f = fileOf(kind, d);
-      if (fs.existsSync(f) || absent[kind][d]) { st.skipped++; continue; }
+      if (skip(fs.existsSync(f), absent[kind][d], REASK)) { st.skipped++; continue; }
+      if (absent[kind][d] != null) console.log(`${d} ${kind} re-ask (was absent ${absent[kind][d]})`);
       if (Date.now() >= deadline) { console.log(`STOP-AT ${STOP_AT} IST reached at ${d} ${kind} — resume later`, JSON.stringify(st)); return; }
       st.asked++;
       let r = await get(url(kind, d));
@@ -102,7 +109,8 @@ async function main() {
         if (r.status === 0 || r.status === 429 || r.status === 403 || r.status >= 500) { await sleep(PAUSE); continue; }   // not recorded → asked again next run
       }
       blocksInRow = 0;
-      if (r.status === 200 && r.body && r.body.length > 0) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', r.body); fs.renameSync(f + '.tmp', f); st.stored++; }
+      if (r.status === 200 && r.body && r.body.length > 0) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', r.body); fs.renameSync(f + '.tmp', f); st.stored++;
+        if (absent[kind][d] != null) { delete absent[kind][d]; saveAbsent(kind, absent[kind]); console.log(`${d} ${kind} re-ask → stored, absent row removed`); } }
       else { absent[kind][d] = r.status === 200 ? 'empty-200' : r.status; st.absent++; saveAbsent(kind, absent[kind]); }
       if (st.asked % 200 === 0) console.log(new Date().toISOString(), d, JSON.stringify(st));
       await sleep(PAUSE);
@@ -111,4 +119,4 @@ async function main() {
   console.log('FINAL', JSON.stringify(st));
 }
 if (require.main === module) main().catch((e) => { console.error(e); process.exitCode = 1; });
-module.exports = { deadlineOf, url, weekend };
+module.exports = { deadlineOf, url, weekend, skip };
