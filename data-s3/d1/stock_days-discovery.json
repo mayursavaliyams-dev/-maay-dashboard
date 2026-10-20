@@ -1,0 +1,58 @@
+{
+ "period": "discovery",
+ "window": [
+  "2012-01-01",
+  "2019-12-31"
+ ],
+ "spec_sha1": "f2bcc3b2497f24c8c7f3fc92192c274b18f387e0",
+ "stocks": 312,
+ "cash_rows": 418825,
+ "stock_days": 342197,
+ "excluded": {
+  "no_prev": 326,
+  "unexplained_25": 96
+ },
+ "results_meetings_used": 90429,
+ "label_non_null": {
+  "BIG": 337216,
+  "BIG_UP": 337216,
+  "BIG_DOWN": 337216,
+  "GAP3": 341775,
+  "GAP3_UP": 341775,
+  "GAP3_DOWN": 341775,
+  "OPT2X": 300812,
+  "OPT2X_CE": 288847,
+  "OPT2X_PE": 275538
+ },
+ "feature_non_null": {
+  "vol_ratio": 335369,
+  "deliv_pct": 341871,
+  "deliv_chg": 335369,
+  "turnover_ratio": 335369,
+  "fut_oi_chg_pct": 341166,
+  "oi_quadrant": 336809,
+  "pcr_oi": 334229,
+  "pcr_oi_chg": 317084,
+  "ce_wall_dist": 327582,
+  "pe_wall_dist": 321133,
+  "straddle_pct": 269049,
+  "nr4": 340894,
+  "nr7": 339916,
+  "inside_day": 341545,
+  "atr_contraction": 335369,
+  "bb_width_pctile": 298705,
+  "gap_count20": 335369,
+  "dist_52w_high": 268246,
+  "dist_52w_low": 268246,
+  "above_ema20": 335690,
+  "above_ema50": 326127,
+  "above_ema200": 280925,
+  "vix_level": 341871,
+  "vix_chg": 341545,
+  "nifty_ret": 341545,
+  "results_near": 234735,
+  "in_ban": 341871,
+  "expiry_week": 341564
+ },
+ "seconds": 211.6
+}
