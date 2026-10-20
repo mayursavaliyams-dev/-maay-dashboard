@@ -1,0 +1,125 @@
+"""Render offline study outputs; never upgrade partial coverage to a final result."""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+
+def cell(value):
+    return str(value if value is not None else 'ડેટા મળ્યો નથી').replace('|', '/').replace('\n', ' ')
+
+
+def percent(value):
+    return f'{value:+.2f}%' if isinstance(value, (int, float)) else 'ડેટા મળ્યો નથી'
+
+
+def render(report, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    events = report.get('events', [])
+    census = report.get('moveCensus', {})
+    lines = [
+        '# Stock event અભ્યાસ — પ્રાથમિક પરિણામ',
+        '',
+        '**આ સંપૂર્ણ પાંચ વર્ષનો અંતિમ અહેવાલ નથી.** સમાચારનું coverage અને corporate actions ચકાસવાના બાકી હોઈ શકે છે.',
+        '',
+        '| Prediction score 1–10 | દિશા | નિર્ણય |',
+        '|---|---|---|',
+        '| માપ્યો નથી | ± | WAIT |',
+        '',
+        'CALL OI અને volume વધે → ઘટના પહેલાં અસામાન્ય activity હોઈ શકે → ચોક્કસ contract અને સમાચારનો સમય ચકાસવો.',
+        '',
+        'પછી stock વધે → હકારાત્મક સંબંધ તપાસવો; ઘટે → નકારાત્મક સંબંધ તપાસવો; ડેટા અધૂરો હોય → નિર્ણય રોકવો.',
+        '',
+        'આ પાછલા ડેટાનો સંબંધ છે; ઘટનાએ જ ભાવ બદલ્યો અથવા અગાઉથી જાણ હતી એવું સાબિત થતું નથી.',
+        '',
+        f"Input events: {len(events)}. મોટા raw-price moves: {census.get('count', 0)}. આ movesમાં split/bonusની અસર હોઈ શકે.",
+        '',
+        '| Stock | ઘટના | દિવસ પહેલાં | સ્થિતિ | ચકાસેલા contracts | અધૂરા contracts |',
+        '|---|---|---|---|---|---|',
+    ]
+    event_rows = []
+    for entry in events:
+        event = entry.get('event', {})
+        for lag in ('2', '3', '5'):
+            signal = entry.get('lags', {}).get(lag, {})
+            row = dict(symbol=event.get('symbol'), eventDate=event.get('eventDate'),
+                       eventId=event.get('id'), lag=lag, signalDate=signal.get('date'),
+                       status=signal.get('status', 'MISSING'),
+                       primaryComparable=signal.get('primaryComparable', True),
+                       evaluatedContracts=signal.get('evaluatedContracts', 0),
+                       missingContracts=signal.get('missingContracts', 0),
+                       sources=json.dumps(event.get('sourceUrls', []), ensure_ascii=False))
+            event_rows.append(row)
+            display_row = dict(row, status=row['status'] if row['primaryComparable'] else
+                               row['status'] + ' (ખાસ session: મુખ્ય સરખામણી બહાર)')
+            lines.append('| ' + ' | '.join(cell(display_row[k]) for k in
+                         ('symbol', 'eventDate', 'lag', 'status', 'evaluatedContracts', 'missingContracts')) + ' |')
+    lines.extend(['', '## ઘટનાઓના sources', ''])
+    for entry in events:
+        event = entry.get('event', {})
+        lines.append(f"- {cell(event.get('symbol'))} · {cell(event.get('eventDate'))} · {cell(event.get('category'))}")
+        for url in event.get('sourceUrls', []):
+            if isinstance(url, str) and url.startswith(('https://', 'http://')):
+                lines.append(f"  - <{url.replace(chr(10), '').replace('>', '%3E')}>")
+    lines.extend(['', '## ઘટના પ્રમાણે વિગતો', ''])
+    for entry in events:
+        event = entry.get('event', {})
+        lines.extend([
+            f"### {cell(event.get('symbol'))} · {cell(event.get('eventDate'))}",
+            '',
+            cell(event.get('title') or event.get('summary')),
+            '',
+            f"ઘટનાની સ્થિતિ: {cell(event.get('status'))}. મૂળ પ્રકાશન: {cell(event.get('publishedAt'))}.",
+            f"પ્રતિભાવ સત્ર: {cell(entry.get('reactionSession'))}. સમયનો આધાર: {cell(entry.get('timingBasis'))}.",
+            '',
+            '| સમય | Stock close ફેરફાર | સૌથી ઊંચો ફેરફાર | સૌથી નીચો ફેરફાર | સ્થિતિ |',
+            '|---|---|---|---|---|',
+        ])
+        for horizon, outcome in entry.get('outcomes', {}).items():
+            label = 'ઘટનાનું સત્ર' if str(horizon) == '0' else f'+{horizon} સત્ર'
+            lines.append('| ' + ' | '.join([
+                label, percent(outcome.get('closeReturnPct')), percent(outcome.get('maxHighReturnPct')),
+                percent(outcome.get('minLowReturnPct')), cell(outcome.get('status'))]) + ' |')
+        lines.extend(['', 'ફેરફારનો આધાર ઘટનાના પ્રતિભાવ સત્રની પહેલાંનો close છે. High/Low પર trade મળ્યો હતો એવો અર્થ નથી.', '',
+                      '| પહેલાંના સત્ર | Expiry | Strike | CALL OI ફેરફાર | Volume / baseline | Option +1 | Option +3 | Option +5 |',
+                      '|---|---|---|---|---|---|---|---|'])
+        found = False
+        for lag, signal in entry.get('lags', {}).items():
+            for contract in signal.get('contracts', []):
+                if contract.get('status') != 'SPIKE':
+                    continue
+                found = True
+                ratio = contract.get('volumeRatio')
+                values = [
+                    str(lag), cell(contract.get('expiry')), cell(contract.get('strike')),
+                    percent(contract.get('oiChangePct')),
+                    f'{ratio:.2f}×' if isinstance(ratio, (int, float)) else 'ડેટા મળ્યો નથી']
+                for horizon in ('1', '3', '5'):
+                    option = contract.get('optionCloseReturns', {}).get(horizon, {})
+                    values.append(percent(option.get('returnPct')) if option.get('returnPct') is not None
+                                  else cell(option.get('reason', 'ડેટા મળ્યો નથી')))
+                lines.append('| ' + ' | '.join(values) + ' |')
+        if not found:
+            lines.append('| — | — | — | માપી શકાય એવો joint spike મળ્યો નથી | coverage ચકાસવું | — | — | — |')
+        lines.extend(['', 'Option ફેરફાર spike સત્રના closeથી માપ્યો છે; આ executable entry/exit અથવા net P&L નથી. Expiry, corporate action અથવા trade ન હોય તો ગણતરી ઉપલબ્ધ નથી.'])
+        lines.extend(['', 'કારણ: સમાચાર અને ભાવફેર વચ્ચેનો સંબંધ તપાસવાનો છે; ચોક્કસ કારણ હજી સ્થાપિત નથી.', ''])
+    lines.extend(['', '**આગળનું પગલું:** અધૂરા contracts, તારીખો, split/bonus અને સંબંધિત સમાચાર ચકાસ્યા પછી જ અંતિમ ગણતરી આપવી.', ''])
+    (destination / 'report-gu.md').write_text('\n'.join(lines), encoding='utf-8')
+    fields = ['symbol', 'eventDate', 'eventId', 'lag', 'signalDate', 'status', 'primaryComparable',
+              'evaluatedContracts', 'missingContracts', 'sources']
+    with (destination / 'event-lags.csv').open('w', newline='', encoding='utf-8-sig') as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(event_rows)
+    with (destination / 'investigation-queue.jsonl').open('w', encoding='utf-8') as stream:
+        for row in census.get('rows', []):
+            stream.write(json.dumps(dict(row, reviewStatus='PENDING_SOURCE_AND_CORPORATE_ACTION_REVIEW'),
+                                    ensure_ascii=False, allow_nan=False) + '\n')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--input', required=True)
+    parser.add_argument('--out', required=True)
+    args = parser.parse_args()
+    render(json.loads(Path(args.input).read_text(encoding='utf-8-sig')), Path(args.out))
