@@ -177,7 +177,9 @@ def outcomes(stocks, sessions, event_index, verified_calendar=False, actions=Non
         item['knownCorporateActions'] = crossed
         factor = math.prod(a['priceNormalizationFactor'] for a in crossed
                            if number(a.get('priceNormalizationFactor')) and a['priceNormalizationFactor'] > 0)
-        item['knownActionPriceFactor'] = factor
+        item['knownPartialActionPriceFactor'] = factor
+        item['knownActionPriceFactor'] = factor if all(number(a.get('priceNormalizationFactor')) and
+            a['priceNormalizationFactor'] > 0 for a in crossed) else None
         # A handful of verified splits does not prove the complete factor chain.
         complete = bool(crossed) and all(a.get('chainComplete') is True and
             str(a.get('status', '')).startswith('OFFICIAL_') and number(a.get('priceNormalizationFactor'))
@@ -342,7 +344,7 @@ def move_census(db, sessions, events, verified_calendar=False, actions=None, spe
                 stocks=len(set(row['symbol'] for row in queue)), rows=queue)
 
 
-def control_for(event, all_events, sessions):
+def control_for(event, all_events, sessions, eligible_dates=None):
     """Prior same-stock/weekday anchor, >=30 sessions away; exclude ±5 known events."""
     if event.get('joinEligible') is False:
         return None
@@ -353,6 +355,8 @@ def control_for(event, all_events, sessions):
                 for anchor, _, _ in [reaction_anchor(e, sessions)] if anchor is not None]
     weekday = dt.date.fromisoformat(sessions[idx]).weekday()
     for candidate in range(idx-30, 24, -1):
+        if eligible_dates is not None and sessions[candidate] not in eligible_dates:
+            continue
         if not ANALYSIS_START <= sessions[candidate] <= ANALYSIS_END:
             continue
         if dt.date.fromisoformat(sessions[candidate]).weekday() == weekday and all(abs(candidate-i) > 5 for i in occupied):
@@ -391,18 +395,42 @@ def run(db_path, events, calendar=None, actions=None, special_sessions=None, reu
     db.row_factory = sqlite3.Row
     sessions = sorted(set(calendar or [r[0] for r in db.execute('SELECT date FROM sessions ORDER BY date')]))
     events = [e for e in canonical_events(events) if ANALYSIS_START <= e['eventDate'] <= ANALYSIS_END]
-    rows, controls = [], []
+    rows, controls, scope_exclusions, control_missing = [], [], [], []
     for symbol in sorted(set(e['symbol'] for e in events)):
         options = prepare_options([dict(r) for r in db.execute("SELECT * FROM options WHERE symbol=? AND option_type='CE'", (symbol,))],
                                   [a for a in actions or [] if a['symbol'] == symbol], special_sessions)
         stocks = [dict(r) for r in db.execute('SELECT * FROM stocks WHERE symbol=?', (symbol,))]
+        # Regular stocks are daily FUTSTK/STF-filtered cash; special cash uses dated OPTSTK symbols.
+        # Use either side so a missing cash bar does not erase exact option evidence.
+        option_dates = {r[0] for r in db.execute('SELECT DISTINCT date FROM options WHERE symbol=?', (symbol,))}
+        stock_dates = {r['date'] for r in stocks}
+        eligible_dates = option_dates | stock_dates
         for event in (e for e in events if e['symbol'] == symbol):
+            anchor, timing, basis = reaction_anchor(event, sessions)
+            reaction_date = sessions[anchor] if anchor is not None else None
+            if reaction_date not in eligible_dates:
+                scope_exclusions.append(dict(event=event, reactionSession=reaction_date,
+                    reason=('UNKNOWN_OR_EXCLUDED_REACTION_SESSION' if anchor is None else
+                            'NO_DATED_FO_MEMBERSHIP_EVIDENCE'),
+                    joinExclusion=event.get('joinExclusion'), historicalSymbolObserved=bool(eligible_dates),
+                    timing=timing, timingBasis=basis))
+                continue
+            membership = dict(status='DATED_FO_MEMBERSHIP_EVIDENCED', date=reaction_date,
+                optionRecord=reaction_date in option_dates,
+                historicalFoFilteredStockRecord=reaction_date in stock_dates)
             result = study_event(event, options, stocks, sessions, calendar is not None)
+            result['historicalEligibility'] = membership
             rows.append(compact_evidence(result) if compact else result)
-            control = control_for(event, events, sessions)
+            control = control_for(event, events, sessions, eligible_dates)
             if control:
                 result = study_event(control, options, stocks, sessions, calendar is not None)
+                result['historicalEligibility'] = dict(status='DATED_FO_MEMBERSHIP_EVIDENCED',
+                    date=control['eventDate'], optionRecord=control['eventDate'] in option_dates,
+                    historicalFoFilteredStockRecord=control['eventDate'] in stock_dates)
                 controls.append(compact_evidence(result) if compact else result)
+            else:
+                control_missing.append(dict(eventId=event.get('id'), symbol=symbol,
+                    reason='NO_MATCHED_DATED_FO_CONTROL_WITHIN_PROTOCOL'))
     census = reuse_census if reuse_census is not None else move_census(db, sessions, events, calendar is not None, actions, special_sessions)
     db.close()
     def summarize(items):
@@ -453,6 +481,11 @@ def run(db_path, events, calendar=None, actions=None, special_sessions=None, reu
             rawMoveCount=len(cohort_moves), rawMoveStocks=len(set(r['symbol'] for r in cohort_moves)),
             thresholdFitted=False)
     return dict(protocol='stock-event-v1', scope='2021-10-20..2026-10-19', events=rows, controls=controls,
+                scopeEligibility=dict(basis='REACTION_SESSION_DATED_OPTSTK_OR_DAILY_FUTSTK_STF_FILTERED_CASH_RECORD',
+                    inputEventGroups=len(events), includedEventGroups=len(rows), excludedEventGroups=len(scope_exclusions),
+                    exclusionCounts=dict(collections.Counter(e['reason'] for e in scope_exclusions)),
+                    absenceMeaning='NO_EVIDENCE_NOT_PROOF_OF_INELIGIBILITY; NO_CURRENT_UNIVERSE_FILTER'),
+                scopeExclusions=scope_exclusions, unmatchedControls=control_missing,
                 inputSessionRange=dict(start=sessions[0] if sessions else None, end=sessions[-1] if sessions else None),
                 analysisRange=dict(start=ANALYSIS_START, end=ANALYSIS_END,
                     warmupUse='PRE_SCOPE_SESSIONS_ONLY_FOR_BASELINES; EXCLUDED_FROM_EVENTS_CONTROLS_AND_MOVE_CENSUS'),

@@ -152,9 +152,10 @@ class StudyTest(unittest.TestCase):
             db.commit()
             db.close()
             report = study.run(db_path, [event, dict(event,id='M',symbol='MISSING')], sessions)
-            self.assertEqual(report['summary']['2']['denominatorEvents'], 2)
+            self.assertEqual(report['summary']['2']['denominatorEvents'], 1)
             self.assertEqual(report['summary']['2']['SPIKE'], 1)
-            self.assertEqual(report['summary']['2']['MISSING'], 1)
+            self.assertEqual(report['scopeEligibility']['excludedEventGroups'], 1)
+            self.assertEqual(report['scopeExclusions'][0]['reason'], 'NO_DATED_FO_MEMBERSHIP_EVIDENCE')
             self.assertEqual(report['summary']['2']['outcomesBySignal']['SPIKE']['0']['upBigMove'], 1)
             self.assertEqual(report['moveCensus']['count'], 2)
             self.assertEqual(report['moveCensus']['rows'][0]['newsStatus'], 'LEDGER_LINKED')
@@ -163,7 +164,7 @@ class StudyTest(unittest.TestCase):
             self.assertEqual(report['moveCensus']['rows'][0]['lags']['2']['status'], 'SPIKE')
             self.assertEqual(len(report['moveCensus']['rows'][0]['lags']['2']['contracts']), 1)
             self.assertIn('OUTCOME_CONDITIONED', report['moveCensus']['selection'])
-            self.assertEqual(report['cohorts']['heldout']['eventSummary']['2']['denominatorEvents'], 2)
+            self.assertEqual(report['cohorts']['heldout']['eventSummary']['2']['denominatorEvents'], 1)
             self.assertEqual(report['cohorts']['discovery']['eventSummary']['2']['denominatorEvents'], 0)
             event.update(eventDate=sessions[39], eventAt=sessions[39]+'T17:00:00+05:30')
             shifted = study.run(db_path, [event], sessions)
@@ -203,6 +204,42 @@ class StudyTest(unittest.TestCase):
             joined = study.rejoin_census_events(report['moveCensus'], [moved], sessions)
             self.assertEqual(joined['rows'][0]['eventIds'], [])
             self.assertEqual(joined['rows'][1]['eventIds'], ['E'])
+
+    def test_dated_membership_excludes_old_symbol_and_accepts_pe_only_evidence(self):
+        sessions, options, stocks, event = fixture()
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / 'data.sqlite'
+            db = sqlite3.connect(path)
+            db.execute('CREATE TABLE sessions(date TEXT)')
+            db.executemany('INSERT INTO sessions VALUES (?)', [(d,) for d in sessions])
+            db.execute('CREATE TABLE stocks(date TEXT,symbol TEXT,close REAL,high REAL,low REAL)')
+            db.execute('CREATE TABLE options(date TEXT,symbol TEXT,expiry TEXT,strike REAL,option_type TEXT,oi REAL,volume REAL,close REAL,coverage TEXT)')
+            # OLD was in derivatives previously, but there is no dated evidence at the event.
+            db.execute('INSERT INTO stocks VALUES (?,?,?,?,?)', (sessions[0], 'OLD',100,101,99))
+            pe = dict(options[40], symbol='PEONLY', option_type='PE')
+            db.execute('INSERT INTO options VALUES (:date,:symbol,:expiry,:strike,:option_type,:oi,:volume,:close,:coverage)', pe)
+            db.commit(); db.close()
+            events = [dict(event,id='OLD',symbol='OLD'), dict(event,id='PE',symbol='PEONLY'),
+                      dict(event,id='EXCLUDED',symbol='PEONLY',eventGroupId='EXCLUDED',joinEligible=False)]
+            report = study.run(path, events, sessions, reuse_census={'rows':[]})
+            self.assertEqual(len(report['events']), 1)
+            self.assertEqual(report['events'][0]['event']['id'], 'PE')
+            self.assertTrue(report['events'][0]['historicalEligibility']['optionRecord'])
+            self.assertEqual(report['summary']['2']['denominatorEvents'], 1)
+            self.assertEqual(report['scopeEligibility']['excludedEventGroups'], 2)
+            self.assertTrue(next(x for x in report['scopeExclusions'] if x['event']['id']=='OLD')['historicalSymbolObserved'])
+            self.assertEqual(report['controls'], [])
+            self.assertEqual(len(report['unmatchedControls']), 1)
+
+    def test_control_requires_dated_membership_and_unknown_action_factor(self):
+        sessions, options, stocks, event = fixture()
+        event = dict(event,eventDate=sessions[65],eventAt=None)
+        self.assertIsNone(study.control_for(event,[event],sessions,{sessions[65]}))
+        action = dict(symbol='AAA',effectiveDate=sessions[40],priceNormalizationFactor=None,
+                      status='OFFICIAL_DEMERGER_NO_NORMALIZATION_FACTOR')
+        result = study.outcomes(stocks,sessions,40,True,[action])
+        self.assertIsNone(result['0']['knownActionPriceFactor'])
+        self.assertIsNone(result['0']['adjustedCloseReturnPct'])
 
     def test_snake_case_ledger(self):
         event = dict(event_id='A', symbol='AAA', event_date='2025-01-01', category='COURT',
