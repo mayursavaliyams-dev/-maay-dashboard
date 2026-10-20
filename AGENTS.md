@@ -1,5 +1,8 @@
 # Project continuity
 
+## 2026-10-20 — SuperTrend / EMA match alerts
+Owner clarified that a matching SuperTrend + EMA signal must alert. Codex owns `stock-paper-alerts.js`, scoped mount lifecycle, Stock Paper alert history/toasts and tests/docs. New same-direction finalized3m confirmation emits one INFO_ONLY bot-inbox alert, with persisted per-symbol dedup across restart. All current F&O stocks and enabled index observations are scanned from held data only; no order or global strategy change. Activation remains after-close under existing restart checks.
+
 ## 2026-10-19 — SuperTrend with EMA
 Owner requested SuperTrend Length10/Factor2 with EMA. Codex owns the additional read-only `supertrendEma` observation under stock-paper movement and its UI/tests/docs. EMA9/21, finalized3m candles, stable new-signal identity, INFO_ONLY evidence score and no-chase apply. No change to global strategy parameters or order automation. See docs/STOCK-PAPER-MOVEMENT.md; activation follows existing after-close restart checks.
 

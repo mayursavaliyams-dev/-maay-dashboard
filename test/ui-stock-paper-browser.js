@@ -28,8 +28,10 @@ async function main() {
     const page = await browser.newPage(), errors = [], posts = [], quoteLots = [], movementRequests = [];
     let movementMode = 'UP', releaseMovement = null, movementActive = 0, movementMaxActive = 0, movementUniverseCalls = 0, movementUniverse404 = false;
     let watched = false, stale = false, deny = false, poll = 0, latestReport = null, latestCalls = 0;
+    let matchRows = [];
     const positions = [], orders = [], closed = [];
     await page.evaluateOnNewDocument(offset => { const realNow = Date.now; Date.now = () => realNow() + offset; }, fixtureOffset);
+    await page.evaluateOnNewDocument(() => { const interval = window.setInterval; window.setInterval = (fn, ms, ...args) => interval(fn, ms === 15000 ? 1000 : ms, ...args); });
     page.on('pageerror', e => errors.push(e.message));
     await page.setViewport({ width: 1366, height: 900 }); await page.setRequestInterception(true);
     page.on('request', async req => {
@@ -43,6 +45,7 @@ async function main() {
         if (deny) return reply({ ok: false, reason: 'Fixture access denied' }, 403);
       }
       if (u.pathname === '/api/stock-paper/universe') return reply({ ok: true, symbols: ['HDFCBANK', 'TCS'] });
+      if (u.pathname === '/api/stock-paper/movement/alerts') return reply({ ok: true, running: true, marketOpen: true, ready: 1, universe: 2, lastScanAt: new Date(fixtureNow()).toISOString(), rows: matchRows });
       if (u.pathname === '/api/stock-paper/movement/universe') { movementUniverseCalls++; return movementUniverse404 ? reply({ ok: false, reason: 'Missing index universe' }, 404) : reply({ ok: true, indices: FIX.movementIndices }); }
       if (u.pathname === '/api/stock-paper/movement') {
         const symbol = u.searchParams.get('symbol'), mode = movementMode;
@@ -189,6 +192,11 @@ async function main() {
     await page.click('#spRefresh'); await page.waitForFunction(() => document.querySelector('#spMessage').textContent === 'માહિતી ફરી મેળવી.');
     await page.select('#spMovementSymbol', 'NIFTY'); await page.waitForFunction(() => document.querySelector('#spMovementBody').textContent.includes('ભાવ આધારિત તપાસ'));
     check((await page.$eval('#spReportSelection', e => e.textContent)).startsWith('HDFCBANK') && movementUniverseCalls === 1, 'later index refresh keeps the completed stock report and does not reload the universe');
+    await page.evaluate(() => { window.fixtureMatchToasts = []; window.UIKit.toast = x => window.fixtureMatchToasts.push(x); });
+    matchRows = [{ id: 'fixture-match', at: new Date(fixtureNow()).toISOString(), title: 'HDFCBANK · SuperTrend + EMA · CALL અભ્યાસ', body: 'નવી પૂર્ણ 3-minute candle પર પુષ્ટિ. INFO_ONLY.' }];
+    await page.waitForFunction(() => window.fixtureMatchToasts.length === 1 && document.querySelector('#spMatchAlerts').textContent.includes('HDFCBANK'));
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    check(await page.evaluate(() => window.fixtureMatchToasts.length === 1), 'new match toast exactly once over repeated polls');
     for (const width of [1366, 390]) {
       await page.setViewport({ width, height: 900 }); await page.evaluate(() => window.scrollTo(0, 0)); await new Promise(resolve => setTimeout(resolve, 200));
       const sizes = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));

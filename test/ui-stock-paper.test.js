@@ -80,7 +80,7 @@ check(rail.includes("h: '/stock-paper.html'") && rail.includes("t: 'Stock Paper'
 const ids = [...page.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]); check(new Set(ids).size === ids.length, 'page ids are unique');
 check(/id="spControlToken" type="password" autocomplete="off"/.test(page), 'optional control credential input is masked and not auto-saved');
 check(page.includes('id="spMovementSymbol"') && page.includes('value="__STOCK__"') && page.indexOf('id="spMovementSymbol"') < page.indexOf('id="spOrderForm"'), 'movement selector is separate from the paper-order form and defaults to following the stock');
-check(page.includes('/js/stock-paper.js?v=20261019st') && page.includes('/css/stock-paper.css?v=20261019st'), 'SuperTrend UI has fresh script and stylesheet cache versions');
+check(page.includes('/js/stock-paper.js?v=20261020alerts') && page.includes('/css/stock-paper.css?v=20261019st'), 'SuperTrend alerts UI has fresh script and unchanged stylesheet versions');
 const source = fs.readFileSync(path.join(__dirname, '../public/js/stock-paper.js'), 'utf8');
 check(source.includes('/reports/latest?symbol=') && source.includes('await loadLatestReport()'), 'selected stock and expiry restore their latest saved report without a paid POST');
 const stPayload = { ...up, status: 'WAIT', direction: null, studySide: 'WAIT', supertrendEma: { version: 'supertrend-ema-v1', length: 10, factor: 2, emaFast: 9, emaSlow: 21, status: 'SIGNAL', direction: 'UP', studySide: 'CALL', signalId: 'HDFCBANK:bar:UP', score: 10, line: 100, ema9: 101, ema21: 99, cancelLevel: 101, reasonGu: 'નવી પુષ્ટિ' } };

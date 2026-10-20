@@ -99,6 +99,12 @@
     }
     return { status: status, direction: direction, studySide: direction === 'UP' && r.studySide === 'CALL' ? 'CALL' : direction === 'DOWN' && r.studySide === 'PUT' ? 'PUT' : 'WAIT', reasons: reasons };
   }
+  function matchAlertsHtml(result) {
+    if (!result || !result.ok) return '<p class="sp-note">Alert service / ડેટા મળ્યો નથી. Server update અથવા તપાસની રાહ છે.</p>';
+    var status = result.error ? 'તપાસમાં ખામી: ' + result.error : result.running ? (result.marketOpen === false ? 'સત્ર બંધ / પૂર્ણ candlesની રાહ છે.' : 'Alert તપાસ ચાલુ છે.') : 'Alert service ચાલુ નથી.';
+    return '<p class="sp-note">' + esc(status) + ' પૂર્ણ ડેટા: ' + esc(result.ready || 0) + ' / ' + esc(result.universe || 0) + ' · છેલ્લી તપાસ: ' + esc(stamp(result.lastScanAt)) + '</p>' +
+      (arr(result.rows).length ? arr(result.rows).map(function (r) { return '<details><summary>' + esc(stamp(r.at)) + ' · ' + esc(r.title) + '</summary><p class="sp-note">' + esc(r.body) + '</p></details>'; }).join('') : '<p class="sp-note">હજુ કોઈ saved match alert નથી. ડેટા અધૂરો હોય તો alert નહીં આવે.</p>');
+  }
   function supertrendHtml(r, now, receivedAt) {
     r = r || {}; var s = r.supertrendEma, missing = !s || s.version !== 'supertrend-ema-v1' || s.length !== 10 || s.factor !== 2 || s.emaFast !== 9 || s.emaSlow !== 21;
     // Reuse the existing session + freshness checks even when one-side itself is WAIT.
@@ -173,6 +179,22 @@
     }
     function mode() { return doc.querySelector('input[name="spMode"]:checked').value; }
     function movementSymbol() { var selected = $('spMovementSymbol').value; return selected === '__STOCK__' ? $('spSymbol').value : state.movementIndices.indexOf(selected) >= 0 ? selected : ''; }
+    var matchSeen = new Set(), matchLoaded = false, matchFlight = false;
+    async function refreshMatchAlerts() {
+      if (state.stopped || matchFlight || !$('spMatchAlerts')) return;
+      matchFlight = true;
+      try {
+        var result = await request(apiRoot + '/movement/alerts');
+        if (state.stopped) return;
+        $('spMatchAlerts').innerHTML = matchAlertsHtml(result);
+        arr(result.rows).forEach(function (row) {
+          var age = Date.now() - Date.parse(row.at);
+          if (matchLoaded && !matchSeen.has(row.id) && age >= 0 && age <= 60000 && win.UIKit && typeof win.UIKit.toast === 'function') win.UIKit.toast({ title: row.title, body: row.body, priority: 'P4' });
+        });
+        matchSeen = new Set(arr(result.rows).map(function (row) { return row.id; })); matchLoaded = true;
+      } catch (_) { if (!state.stopped) $('spMatchAlerts').innerHTML = matchAlertsHtml(null); }
+      finally { matchFlight = false; }
+    }
     async function loadMovementUniverse() {
       try {
         var result = await request(apiRoot + '/movement/universe');
@@ -340,8 +362,10 @@
     var movementTimer = win.setInterval(function () { if (!doc.hidden && !state.stopped) refreshMovement(); }, 30000);
     var ageTimer = win.setInterval(function () { if (!doc.hidden && !state.stopped) { renderQuote(); renderMovement(); } }, 1000);
     doc.addEventListener('visibilitychange', function () { if (!doc.hidden && !state.stopped) { renderMovement(); refreshMovement(); } });
-    win.addEventListener('pagehide', function () { state.stopped = true; state.movementSeq++; [quoteTimer, stateTimer, reportTimer, movementTimer, ageTimer].forEach(win.clearInterval); $('spControlToken').value = ''; });
+    var matchTimer = win.setInterval(function () { if (!doc.hidden) refreshMatchAlerts(); }, 15000);
+    refreshMatchAlerts();
+    win.addEventListener('pagehide', function () { state.stopped = true; state.movementSeq++; [quoteTimer, stateTimer, reportTimer, movementTimer, ageTimer, matchTimer].forEach(win.clearInterval); $('spControlToken').value = ''; });
     Promise.all([refreshState(), loadMovementUniverse(), request(apiRoot + '/universe').then(function (j) { var symbols = arr(j.symbols).filter(function (x) { return typeof x === 'string'; }).sort(); $('spSymbol').innerHTML = symbols.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join(''); $('spSymbol').disabled = !symbols.length; if (symbols.length) return Promise.all([contracts(), selectMovement()]); inform('F&O શેરોની યાદી મળી નથી.', true); })]).catch(fail);
   }
-  return { esc: esc, num: num, money: money, pct: pct, stamp: stamp, safeUrl: safeUrl, charts: charts, contractHtml: contractHtml, movementView: movementView, movementHtml: movementHtml, supertrendHtml: supertrendHtml, citations: citations, reportHtml: reportHtml, bookHtml: bookHtml, start: start };
+  return { esc: esc, num: num, money: money, pct: pct, stamp: stamp, safeUrl: safeUrl, charts: charts, contractHtml: contractHtml, movementView: movementView, movementHtml: movementHtml, supertrendHtml: supertrendHtml, matchAlertsHtml: matchAlertsHtml, citations: citations, reportHtml: reportHtml, bookHtml: bookHtml, start: start };
 });

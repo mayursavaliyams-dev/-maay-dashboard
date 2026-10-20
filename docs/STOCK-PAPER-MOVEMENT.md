@@ -1,5 +1,17 @@
 # Stock Paper: one-direction movement detection
 
+## 20 October: owner-requested match alerts
+
+The owner clarified “SuperTrend સાથે EMAનો signal match થાય ત્યારે alert”. The observer above/below is now connected to `stock-paper-alerts.js`: every 15 seconds during the eligible session, it checks the current F&O universe plus enabled indices using held FINAL data. It yields between symbols, never creates a scanner/subscription or fetches bars. A successful observation is evaluated once per current candle; unavailable inputs can recover on a subsequent poll. All five existing confirmation/no-chase checks still apply; neither a fresh EMA crossover nor both indicators flipping on the identical candle is required.
+
+Only nested `supertrendEma.status === SIGNAL` sends; legacy one-side WAIT does not suppress it. ALIGNED/WAIT, missing/old/future timestamps, incorrect identity, or incomplete confirmation do not send. Exact current candle identity is checked again before delivery. Index titles describe direction only. Every alert is INFO_ONLY, includes the closed-candle time, evidence score and underlying cancel level, and states that option premium/IV require separate checks.
+
+Delivery uses the existing bot inbox (`kind: stock-paper-supertrend-ema`), also visible in Notifications → System / F&O Monitor inbox. Stock Paper now has “SuperTrend + EMA — નવા match Alerts” with the latest 25 matching inbox rows and a toast for newly received alerts while the page is open. First load does not replay old toasts. This does not add sound or OS notification permissions. The server runs independently of an open page. Saved rows are historical notices, never current entry instructions; current directional validity remains in the movement panel.
+
+`GET /api/stock-paper/movement/alerts` returns read-only status/coverage/history. GETs never scan or send. The mount starts/stops the worker with the paper engine. One in-flight scan and one timer are allowed. A daily per-symbol last-event ledger at `data/stock-paper-supertrend-alerts.json` (`STOCK_PAPER_ALERTS_FILE` override) plus inbox reconciliation prevents repeat delivery after restart, including recovery between delivery and ledger write. Delivery failure does not consume an event; malformed persistence fails closed. No historical backfill alerts are generated. Coverage is limited to held valid data, and this is not a promise that every universe symbol has live candles.
+
+The older “no timer / notification pipeline” statements below describe the original 19-October observer; this section supersedes them for the separate alert worker. The observer and all order/risk settings remain unchanged.
+
 ## 19 October: SuperTrend (10, 2) + EMA 9/21
 
 Owner screenshot fixes ATR length 10 and factor 2. `supertrendEma` is an additional INFO_ONLY observer in the existing GET movement response, shown beneath the one-side panel. Existing one-side rules and global SuperTrend(10,3) strategy settings are unchanged. Reuses the audited Wilder-ATR/hl2 ratcheted SuperTrend implementation in `ema-scanner/indicators.js` and configured EMA seed.
