@@ -61,4 +61,13 @@ const S = ['2012-12-28', '2012-12-31', '2013-01-01', '2013-01-02', '2013-01-03',
   const r = Q.coverage(new Set(['2021-03-31']), ['2021-03-30', '2021-03-31'], { from: '2021-01-01', to: '2021-03-31' }, [2021], (d) => Q.l1Why('opt_daily', d, raws));
   ok(r.coverage[2021].pct === 50 && r.gaps[0].why === 'no L1 row — raw fo archive 404', 'coverage takes a reason function for L1 tables');
 }
+{
+  ok(/not run \(--no-l1\)/.test(Q.checksMd(null).join('\n')) && /not run: boom/.test(Q.checksMd({ error: 'boom' }).join('\n')), 'L2 checks: missing → the reason, never an empty section');
+  const k = { seam: { legacyLast: '2024-07-05', udiffFirst: '2024-07-08', futstkBoth: 2, futstkOnlyLegacy: 0, futstkOnlyUdiff: 0, rows: { fut_daily: { '2024-07-05': 5, '2024-07-08': 5 }, opt_daily: { '2024-07-05': 9, '2024-07-08': 8 } },
+    lotCompared: 2, lotSame: 1, lotDiffer: ['ABC 5425→5400'], nearFutCloseMovePct: { median: 1, max: 2 } },
+  survivorship: { lastDay: '2026-10-14', symbolsEver: 3, left: 1, stillIn: 2, symbolsPerYear: { 2012: 3 } },
+  outliers: { rule: 'r', stockDays: 10, flagged: 1, down: 1, up: 0, notComparedGap: 0, explained: null, explainedWhy: 'no corp_actions' } };
+  const md = Q.checksMd(k).join('\n');
+  ok(/same on 1 of 2 stocks; differ: ABC 5425→5400/.test(md) && /3 stocks were ever in F&O; 1 LEFT/.test(md) && /explained = NULL — no corp_actions/.test(md), 'L2 checks md: lot inferred vs stated, survivorship kept, unexplained outliers say NULL + why');
+}
 console.log(`lake-quality: ${n}/${n} passed`);
