@@ -54,7 +54,21 @@ def render(report, destination):
                                row['status'] + ' (ખાસ session: મુખ્ય સરખામણી બહાર)')
             lines.append('| ' + ' | '.join(cell(display_row[k]) for k in
                          ('symbol', 'eventDate', 'lag', 'status', 'evaluatedContracts', 'missingContracts')) + ' |')
-    lines.extend(['', '## ઘટનાઓના sources', ''])
+    lines.extend(['', '## સરખામણીના દિવસો', '',
+                  'આ જ stocksના અલગ દિવસો પર પણ એ જ spike નિયમ તપાસ્યો છે. અધૂરી news યાદીને કારણે એ દિવસોમાં કોઈ ઘટના નહોતી એવું પ્રમાણિત નથી.',
+                  '',
+                  '| Lag | Event SPIKE / માપી શકાય એવા events | Control SPIKE / માપી શકાય એવા controls | Control missing / ખાસ session |',
+                  '|---|---|---|---|'])
+    for lag in ('2', '3', '5'):
+        event_stats = report.get('summary', {}).get(lag, {})
+        control = report.get('controlSummary', {}).get(lag, {})
+        event_valid = event_stats.get('SPIKE', 0) + event_stats.get('NO_SPIKE', 0)
+        control_valid = control.get('SPIKE', 0) + control.get('NO_SPIKE', 0)
+        lines.append(f"| {lag} | {event_stats.get('SPIKE', 0)} / {event_valid} | "
+                     f"{control.get('SPIKE', 0)} / {control_valid} | "
+                     f"{control.get('MISSING', 0)} / {control.get('EXCLUDED_SPECIAL_SESSION', 0)} |")
+    lines.extend(['', 'આ નાનું પસંદ કરેલું sample છે. ઘણા strikesમાંથી કોઈ એકમાં spike મળવો સામાન્ય હોઈ શકે; આ સરખામણીને accuracy અથવા સાબિત આગાહી ન ગણવી.',
+                  '', '## ઘટનાઓના sources', ''])
     for entry in events:
         event = entry.get('event', {})
         lines.append(f"- {cell(event.get('symbol'))} · {cell(event.get('eventDate'))} · {cell(event.get('category'))}")
@@ -72,14 +86,19 @@ def render(report, destination):
             f"ઘટનાની સ્થિતિ: {cell(event.get('status'))}. મૂળ પ્રકાશન: {cell(event.get('publishedAt'))}.",
             f"પ્રતિભાવ સત્ર: {cell(entry.get('reactionSession'))}. સમયનો આધાર: {cell(entry.get('timingBasis'))}.",
             '',
-            '| સમય | Stock close ફેરફાર | સૌથી ઊંચો ફેરફાર | સૌથી નીચો ફેરફાર | સ્થિતિ |',
+            '| સમય | Raw stock close ફેરફાર | Raw સૌથી ઊંચો ફેરફાર | Raw સૌથી નીચો ફેરફાર | સ્થિતિ |',
             '|---|---|---|---|---|',
         ])
         for horizon, outcome in entry.get('outcomes', {}).items():
             label = 'ઘટનાનું સત્ર' if str(horizon) == '0' else f'+{horizon} સત્ર'
+            status = cell(outcome.get('status'))
+            if outcome.get('knownCorporateActions'):
+                status += ' · split/અન્ય action અસરગ્રસ્ત: સીધો નફો/નુકસાન ન ગણવો'
+            else:
+                status += ' · corporate actionsની પૂર્ણ ચકાસણી બાકી'
             lines.append('| ' + ' | '.join([
                 label, percent(outcome.get('closeReturnPct')), percent(outcome.get('maxHighReturnPct')),
-                percent(outcome.get('minLowReturnPct')), cell(outcome.get('status'))]) + ' |')
+                percent(outcome.get('minLowReturnPct')), status]) + ' |')
         lines.extend(['', 'ફેરફારનો આધાર ઘટનાના પ્રતિભાવ સત્રની પહેલાંનો close છે. High/Low પર trade મળ્યો હતો એવો અર્થ નથી.', '',
                       '| પહેલાંના સત્ર | Expiry | Strike | CALL OI ફેરફાર | Volume / baseline | Option +1 | Option +3 | Option +5 |',
                       '|---|---|---|---|---|---|---|---|'])
