@@ -14,6 +14,17 @@ class DataTests(unittest.TestCase):
    p=Path(t);f=p/'input';f.write_text('original');c=m.connect(p/'out.sqlite');m.source(c,f,'test');f.write_text('changed')
    with self.assertRaisesRegex(ValueError,'Source changed'):m.source(c,f,'test')
    c.close()
+ def test_additional_raw_priority_and_provenance(self):
+  with tempfile.TemporaryDirectory() as t:
+   p=Path(t);old=p/'data-s3/lake/raw/fo';old.mkdir(parents=True);extra=p/'recovery';extra.mkdir()
+   header='INSTRUMENT,SYMBOL,EXPIRY_DT,STRIKE_PR,OPTION_TYP,CLOSE,OPEN_INT,CONTRACTS,TIMESTAMP\n'
+   for directory,price in [(old,3),(extra,9)]:
+    with zipfile.ZipFile(directory/'fo20OCT2021bhav.csv.zip','w') as z:z.writestr('a.csv',header+f'OPTSTK,OLD,28-Oct-2021,100,CE,{price},100,10,20-Oct-2021\n')
+   s=m.extract(p,p/'v2','2021-10-20','2021-10-20',additional_raw_dirs=[extra])
+   self.assertEqual(s['issues_by_kind']['RAW_SOURCE_OVERRIDE'],1)
+   c=sqlite3.connect(p/'v2/event-data.sqlite')
+   row=c.execute('SELECT o.close,s.path,s.sha256 FROM options o JOIN sources s ON s.id=o.source_id').fetchone();self.assertEqual(row[0],9);self.assertIn('recovery',row[1]);self.assertEqual(len(row[2]),64);c.close()
+   with self.assertRaisesRegex(ValueError,'different source/date request'):m.extract(p,p/'v2','2021-10-20','2021-10-20')
  def test_exact_identity(self):
   r={'INSTRUMENT':'OPTSTK','SYMBOL':'DELISTED','EXPIRY_DT':'28-Oct-2021','STRIKE_PR':'100','OPTION_TYP':'CE','OPEN_INT':'1200','CONTRACTS':'5','CLOSE':'4'}
   v=m.option(r,'2021-10-20',1,True);self.assertEqual(v[:5],('2021-10-20','DELISTED','2021-10-28',100,'CE'));self.assertEqual(v[10],1200);self.assertEqual(v[12],5);self.assertIsNone(v[13]);self.assertTrue(m.valid(v,'2021-10-20'));r['INSTRUMENT']='OPTIDX';self.assertIsNone(m.option(r,'2021-10-20',1,True))

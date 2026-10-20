@@ -1,5 +1,7 @@
 # Stock-event local data extraction
 
+**V1 calendar limitation discovered 20-Oct-2026:** the 1,238-session snapshot omitted the Saturday 01-Feb-2025 and Sunday 01-Feb-2026 Budget sessions. Its original calendar and study are preserved as diagnostic artifacts, not a fully validated five-year calendar. See `outputs/stock-event-study/calendar-v1-limitations.json` for official evidence and six held daily-index history crosschecks. V2 adds both sessions, all full-chain archives, and 33 pre-window warm-up sessions. V2 build/validation must complete before reporting corrected results.
+
 `tools/stock-event-data.py` reads existing local sources without changing S3 data, provider jobs, budgets or bot configuration. No network requests.
 
 ```powershell
@@ -63,3 +65,17 @@ python outputs/stock-event-study/enrich-special-cash.py
 The two fetch scripts use public NSE archives, reuse existing cached bytes and make no Dhan calls. No key required. Missing official documents remain explicit in the calendar source manifest; date classification uses successfully retrieved supporting official circulars only. Rebuilding the calendar resets its initial cash-gap list; run enrichment afterward to restore the final coverage record. Do not confuse the archived snapshot with future source updates.
 
 Final read-only SQLite verification: both indexes present; 1,238/1,238 sessions have cash and options; source count 3,150; PRAGMA quick_check returned ok. Five focused extraction tests passed.
+
+### Full-chain v2 rebuild
+
+The extractor now supports repeatable `--additional-raw-dir PATH`. Those raw archives take precedence over the base local raw directory; overridden source paths/hashes remain in the source ledger and `RAW_SOURCE_OVERRIDE` issues record that choice. The request identity includes additional directories. A different raw-input plan cannot resume an existing database, and additional raw inputs require a new directory when the older database has no request identity. Six extraction tests pass, including priority/provenance and immutable request checks.
+
+After archive recovery reports COMPLETE, build an isolated version (never point this command at v1):
+
+```powershell
+python tools/stock-event-data.py --root C:/Users/Admin/Downloads/Expiry-Friday-5x --additional-raw-dir C:/Users/Admin/Downloads/Expiry-Friday-5x/outputs/stock-event-study/full-fo-recovery/archives --out C:/Users/Admin/Downloads/Expiry-Friday-5x/outputs/stock-event-study/v2-full
+```
+
+The v2 output still needs its own symbol/date indexes, four-session cash enrichment, copied verified calendar, coverage checks and backtest. The v1 auxiliary scripts use the canonical v1 path, so **do not run them unchanged for v2**; prepare version-specific copies with the v2 database/output path first. Source calendars and downloaded cash ZIPs may be reused read-only.
+
+V2 execution uses `--from 2021-09-01` and two additional raw directories: `full-fo-recovery/archives` (560 dates) and `budget-fo-recovery/archives` (two newly recovered Budget sessions). The analysis window remains 20-Oct-2021 through 19-Oct-2026. `v2-full/input-manifest.json` binds all 1,273 full raw inputs to the corrected calendar. Version-specific helper scripts add all six missing cash sessions and publish separate `analysis_counts` after completion. The earlier example without warm-up is superseded by this execution plan.

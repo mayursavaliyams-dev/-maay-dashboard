@@ -70,13 +70,31 @@ def source(c,p,kind):
         return old[0]
     return c.execute('INSERT INTO sources(path,sha256,bytes,kind) VALUES(?,?,?,?)',(str(p),h,len(b),kind)).lastrowid
 
-def extract(root,out,start,end,limit=None):
+def extract(root,out,start,end,limit=None,additional_raw_dirs=None):
     out.mkdir(parents=True,exist_ok=True); c=connect(out/'event-data.sqlite')
-    request=json.dumps({'root':str(root),'from':start,'to':end},sort_keys=True)
+    additional_raw_dirs=list(additional_raw_dirs or [])
+    request_obj={'root':str(root),'from':start,'to':end}
+    if additional_raw_dirs: request_obj['additional_raw_dirs']=[str(p) for p in additional_raw_dirs]
+    request=json.dumps(request_obj,sort_keys=True)
     old=c.execute("SELECT value FROM metadata WHERE key='request'").fetchone()
-    if old and old[0]!=request: raise ValueError('Output belongs to a different source/date request')
+    if old and old[0]!=request:
+        c.close()
+        raise ValueError('Output belongs to a different source/date request')
+    if not old and additional_raw_dirs and c.execute('SELECT 1 FROM sessions LIMIT 1').fetchone():
+        c.close()
+        raise ValueError('Additional raw inputs require a new version directory for an existing unversioned database')
     c.execute("INSERT OR IGNORE INTO metadata VALUES('request',?)",(request,));c.commit()
     raw={raw_day(p):p for p in (root/'data-s3/lake/raw/fo').rglob('*.zip') if raw_day(p)}
+    overridden={}
+    for directory in additional_raw_dirs:
+        if not directory.is_dir():
+            c.close()
+            raise ValueError('Additional raw directory missing: '+str(directory))
+        for p in sorted(directory.rglob('*.zip')):
+            day=raw_day(p)
+            if not day: continue
+            if day in raw: overridden.setdefault(day,[]).append(raw[day])
+            raw[day]=p
     caches={p.name[4:8]+'-'+p.name[8:10]+'-'+p.name[10:12]:p for p in (root/'bt-data/bhav-stocks').glob('stk-*.csv.gz')}
     eq={p.name[3:7]+'-'+p.name[7:9]+'-'+p.name[9:11]:p for p in (root/'bt-data/bhav-equity').glob('eq-*.csv.gz')}
     days=sorted(d for d in raw.keys()|caches.keys()|eq.keys() if start<=d<=end)
@@ -84,6 +102,9 @@ def extract(root,out,start,end,limit=None):
     for n,day in enumerate(days):
         if c.execute('SELECT 1 FROM sessions WHERE date=?',(day,)).fetchone(): continue
         issues=[]; opts={}; scope=None
+        for previous in overridden.get(day,[]):
+            sid=source(c,previous,'raw_fo_overridden')
+            issues.append((day,'RAW_SOURCE_OVERRIDE',str(previous),json.dumps({'selected':str(raw[day]),'previous_source_id':sid})))
         for p,israw in [(raw.get(day),True),(caches.get(day),False)]:
             if p is None:continue
             sid=source(c,p,'raw_fo' if israw else 'filtered_options')
@@ -132,12 +153,12 @@ def extract(root,out,start,end,limit=None):
     return summary
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--from',dest='start',default='2021-10-20');p.add_argument('--to',dest='end',default='2026-10-19');p.add_argument('--limit-days',type=int)
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--from',dest='start',default='2021-10-20');p.add_argument('--to',dest='end',default='2026-10-19');p.add_argument('--limit-days',type=int);p.add_argument('--additional-raw-dir',type=Path,action='append',default=[])
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     import msvcrt
     with (a.out/'extract.lock').open('a+b') as lock:
         lock.seek(0);lock.write(b'1');lock.flush();lock.seek(0)
         msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-        extract(a.root.resolve(),a.out.resolve(),a.start,a.end,a.limit_days)
+        extract(a.root.resolve(),a.out.resolve(),a.start,a.end,a.limit_days,[p.resolve() for p in a.additional_raw_dir])
 
 
