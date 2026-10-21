@@ -1,5 +1,7 @@
 # WORKLOCK — who may edit what (two Claude Code sessions in one repo)
 
+2026-10-19: owner requested SuperTrend(10,2) + EMA9/21 signal. Codex owns this read-only stock-paper-movement observer, its existing UI and tests/docs under the independent feature. Implemented on codex/stock-paper-news; main integration preserves shared work. Backend activation pending permitted after-close restart; UI explicitly says update/data pending. No order/risk/global strategy configuration change. No edit lock held; leave this note for S1 shared snapshot.
+
 Created 2026-10-10 21:20 IST by S1 (backend session) for the owner's 10-hour work order. Both sessions read
 this before editing; a session that needs a file the other owns asks first (cross-session message) and waits.
 
@@ -34,3 +36,25 @@ this before editing; a session that needs a file the other owns asks first (cros
 | File / area | Held by | Since | Why |
 |---|---|---|---|
 | (none) | — | 2026-10-10 22:25 | S1 released server.js after the night work; bot restarted 22:17 IST (next restart allowed after 23:17) |
+
+## 2026-10-15 — Codex independent owner-approved feature
+The owner explicitly instructed Codex to implement Stock Paper + Gujarati OpenAI News/OI reports independently in this same bot, including backend, UI, tests and after-close activation. For this feature Codex owns stock-paper*, stock-report*, openai-stock-report*, their tests, public/stock-paper.html and associated JS/CSS, plus scoped integration edits to server.js, rail.js, feed/subscription manager, paper-books, api-spend, pricing and launcher. This direct owner instruction supersedes S1/S2 handoff requirements for this feature only. Work occurs on codex/stock-paper-news in a separate worktree; existing work is preserved. No broker orders; shared risk limits and after-close <=1/hour restart checks remain. See PROGRESS-CODEX.md.
+
+2026-10-16: owner requested one-side movement detection. Codex added stock-paper-movement.js, its read-only route and Gujarati Stock Paper panel in the same scoped worktree. Implementation integrated and focused checks recorded in PROGRESS-CODEX.md; no edit lock is held after this turn. Backend activation is pending an after-close Codex restart under the existing checks, not a Claude handoff. Main scanner guard additionally reports the pre-existing untracked AmiBroker consumers; those unrelated files remain untouched. No market-hours restart or automatic order. Leave this shared-file note for S1's existing daily snapshot rule.
+
+2026-10-16 15:58 IST: owner requested INDEX PAN ADD KARO for the One-side movement panel. Codex owns scoped index observation changes in the existing feature worktree, plus tests/docs and after-close activation. Trading/news universe remains F&O stocks. No index/broker orders. Shared AmiBroker scanner references were independently audited as held-data/utilities only; their dependency registration is reconciled, not exporter activation. Integration/restart rechecks in PROGRESS-CODEX.md. Leave this shared note uncommitted for S1 snapshot.
+
+2026-10-16 16:08 IST: index movement activation complete, main5d6a5c81, PID22308/boot1792147033186; health and five index endpoints + desktop/mobile passed. No lock held. Next restart not before17:08 IST. No orders/paid calls. Detailed tests and activation in PROGRESS-CODEX.md. Shared note remains for S1 snapshot.
+
+2026-10-16 18:34 IST: Codex scoped saved-report visibility fix main2422ca38 verified and ready for after-close activation. It restores an existing matching report with GET only; no generation, order, paid call or risk change. No edit lock is held; activation details go to PROGRESS-CODEX.md. Leave this shared note uncommitted for S1 snapshot.
+
+2026-10-16 18:36 IST: saved-report visibility fix activated, PID14576/boot1792155903105. Live desktop/mobile restored existing factual report; zero POST/order/paid call. No lock held. Next restart not before19:35 IST. Leave shared note uncommitted for S1 snapshot.
+
+2026-10-17: owner requested All Stock News for NSE F&O stocks. Codex owns `all-stock-news*`, `public/all-stock-news.html`, its tests, and scoped `stock-news*` / `server.js` / `rail.js` integration under the existing independent feature. Development commit `0a4a1767` was made in `codex/stock-paper-news`; unrelated dirty work remains untouched. No broker/order/AI path is involved. No edit lock remains after integration; activation follows the market-closed and <=1/hour restart checks.
+
+2026-10-20: owner clarified matching SuperTrend/EMA signal needs an alert. Codex implemented stock-paper-alerts.js + scoped mount, Stock Paper match alerts/toasts, tests/docs on codex/stock-paper-news (b0f51e01), integrated into same bot with shared changes preserved. Backend activation pending existing after-close/hourly checks; no restart or automatic restart job. No order/global strategy change. No edit lock remains; leave this note for S1 shared snapshot.
+
+2026-10-20: owner explicitly asked Codex to download Dhan stock + CALL/PUT history for backtesting. Codex owns new tools/stock-paper-backfill.js, tests/docs and isolated bt-data/stock-paper-1m-20261020 job, current F&O stocks only, 1m 2021-10-20 through2026-10-19 and monthly nearest rolling ATM±3. Existing tools20k/global90k quota, no token mint,16:00–08:00 window; no S3 dataset/strategy edits or bot restart. Background job authorized by this download request. No source edit lock remains after integration; leave this note for S1 snapshot.
+
+## 2026-10-20 — Five-year event study (in progress)
+Owner requested a separate-agent retrospective F&O stock/CALL OI-volume study for 2021-10-20..2026-10-19, lags 2/3/5 trading sessions, major moves and linked legal/governance/management news. Codex owns tools/stock-event-*.py, their tests, docs/STOCK-EVENT-*.md and isolated outputs/stock-event-study. Agents event_data/event_backtest/event_news own extraction/measurement/news respectively; root owns protocol/report/integration. No S3 frozen study, source archive or live trading changes. Frozen protocol: docs/STOCK-EVENT-STUDY.md. Extraction and minute download remain incomplete; seed news is not complete historical coverage. Do not infer completion from tests or running workers.
