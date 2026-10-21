@@ -54,6 +54,12 @@ eq(strip(FL.cells(Object.assign({}, nul, { chgPct: 0 }))[2]), '0.00 %', 'a real 
 eq(strip(FL.cells(Object.assign({}, nul, { chgPct: -1.5 }))[2]), '−1.50 %', 'negative change with a real minus sign');
 eq(strip(FL.cells(by('AMBUJACEM'))[14]), 'BAN', 'banFlag true → BAN');
 eq(strip(FL.cells(by('ABB'))[14]), 'no', 'banFlag false → no');
+// T230 (live 10-21): applyChanged rewrites a td only when td.innerHTML !== cells()[i]; the browser re-serialises a raw "&"
+// as "&amp;", so a raw "&" made that cell rewrite + flash on every delta with nothing changed → no raw "&" in any cell
+const rawAmp = /&(?!amp;|lt;|gt;|quot;|#\d+;)/;
+const ampBad = [];
+rows.concat([Object.assign({}, by('ABB'), { banFlag: true }), nul]).forEach((r) => FL.cells(r).forEach((h, i) => { if (rawAmp.test(h)) ampBad.push(r.symbol + ' col ' + i); }));
+ok(ampBad.length === 0, 'T230: no raw "&" in any cell (browser re-serialisation = a flash on every delta) ' + ampBad.slice(0, 3).join(', '));
 ok(/next · 2026-10-15/.test(strip(FL.cells(by('360ONE'))[13])), 'resultDate → "when · date" as sent');
 ok(/&lt;x&gt;/.test(FL.rowHtml(Object.assign({}, nul, { symbol: '<x>' }))), 'symbol escaped');
 

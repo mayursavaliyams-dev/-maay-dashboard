@@ -123,7 +123,9 @@
     return '<span class="fl-res" title="results board meeting ' + esc(rd.date) + '">' + esc(rd.when || '') + ' · ' + esc(rd.date) + '</span>';
   }
   function banHtml(b) {
-    if (b === true) return '<span class="fl-ban" title="in the NSE F&O ban list">BAN</span>';
+    // T230: "&amp;" — a raw "&" is re-serialised by the browser, so td.innerHTML never equalled this string and the
+    // BAN cell was rewritten + flashed on every delta with no change (measured live 10-21 09:20: 19 of 19 flashes)
+    if (b === true) return '<span class="fl-ban" title="in the NSE F&amp;O ban list">BAN</span>';
     if (b === false) return '<span class="fl-na">no</span>';
     return DASH;
   }
