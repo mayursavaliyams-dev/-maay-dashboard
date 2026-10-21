@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1060**
+**Total trials: 1070**
 
 | Study | Trials |
 |---|---|
@@ -13,6 +13,7 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | H2 stocks (T205) | 2 |
 | E2 expiry-day 5X | 3 |
 | D1 discovery | 972 |
+| D1 confirmation | 10 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
@@ -36,3 +37,4 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | ORB+EMA v1 | final-2026-10-14-nomock (sensitivity) | 12 | S3_DROP_MOCK=1, PF moves <= 0.004 | 2026-10-14 09:27 IST |
 | ORB+EMA v1 | final-2026-10-14-adjca (sensitivity) | 12 | S3_ADJUST_CA=1, PF moves <= 0.004 | 2026-10-14 09:27 IST |
 | D1 discovery | d1-discovery-2026-10-21 | 972 | every tested (feature,bucket,label) cell, BH q 0.05, window 2012-2019 | 2026-10-21 09:21 IST |
+| D1 confirmation | d1-confirm-2026-10-21 | 10 | frozen confirm list, date-cluster bootstrap 1000 seed 20261015, window 2020-01-01..2026-10-14 | 2026-10-21 09:28 IST |

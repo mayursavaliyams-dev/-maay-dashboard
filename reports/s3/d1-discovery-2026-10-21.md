@@ -1,47 +1,58 @@
-# D1 — મોટી ચાલ પહેલાં શું દેખાય છે? (DISCOVERY 2012–2019, ફ્રીઝ)
+# D1 — મોટી ચાલ પહેલાં શું દેખાય છે? (discovery 2012–2019 → confirmation 2020–2026)
 
-**સ્થિતિ:** DISCOVERY પૂરું અને ફ્રીઝ (2026-10-21 09:21 IST). Confirmation 2020-01-01 → 2026-10-14 હજી **ગણ્યું નથી**
-(R10: આ ફાઇલ + `data-s3/d1/discovery-cells.json` commit થયા પછી જ). એટલે નીચે "Lift confirm" અને "Use" ખાલી છે —
-આ discovery નો આંકડો **ફિલ્ટર નથી, signal નથી**.
+**સ્થિતિ:** પૂરું (2026-10-21). Discovery ફ્રીઝ 09:21 IST અને commit `f2c841c1` થયા **પછી** જ confirmation ગણ્યું (R10).
+10 માંથી **9 cell FILTER, 1 DROP**. આ **INFO_ONLY સંશોધન** છે: "મોટી ચાલની શક્યતા વધારે" — **નફાનો નિયમ નથી**
+(કોઈ trade નિયમ નથી → PF after costs માપ્યો નથી; random baseline = base rate p0 = કોઈ પણ stock-day).
 
-| વિગત | મૂલ્ય |
-|---|---|
-| Protocol | `STRATEGY-S3-D1.md` v1 + addendum A1, SHA-1 `f2bcc3b2497f24c8c7f3fc92192c274b18f387e0` |
-| Table | `data-s3/d1/stock_days-discovery.parquet` (local, 36 MB), SHA-1 `c31d397f3db9…` (પૂરું `discovery-cells.json` માં) |
-| Window | 2012-01-01 → 2019-12-31, ફક્ત NSE F&O stocks (એ દિવસે F&O માં હોય તે), 312 stocks |
-| Stock-days | 342,197 (બહાર: `no_prev` 326, `unexplained_25` 96) |
-| Cells | 972 tested (n ≥ 300, bucket ≠ NULL) · BH-FDR q 0.05 → 599 significant · confirm list 10 |
-| Trials ledger | +972 (`D1 discovery`, `d1-discovery-2026-10-21`) |
-
-## 1. Base rate (કેટલી વાર બને છે — discovery)
-
-| Label | અર્થ | Base rate p0 |
+| વિગત | Discovery | Confirmation |
 |---|---|---|
-| BIG | ±2 ATR બંધ, અથવા 2.5 ATR range + છેડે બંધ | 1.43 % |
-| BIG_UP / BIG_DOWN | ઉપર / નીચે | 0.86 % / 0.57 % |
-| GAP3 | ખૂલતાં ±3 % gap | 1.44 % |
-| GAP3_UP / GAP3_DOWN | ઉપર / નીચે | 0.71 % / 0.74 % |
-| OPT2X | ATM CE કે PE નો દિવસનો high ≥ 2 × ગઈકાલનો close | 9.73 % |
-| OPT2X_CE / OPT2X_PE | CALL / PUT | 5.10 % / 5.38 % |
+| Window | 2012-01-01 → 2019-12-31 | 2020-01-01 → 2026-10-14 |
+| Stocks / stock-days | 312 / 342,197 | 311 / 309,337 (1,677 તારીખ) |
+| બહાર રાખ્યા | `no_prev` 326, `unexplained_25` 96 | `no_prev` 176, `unexplained_25` 47 |
+| Cells | 972 tested, BH q 0.05 → 599 significant, confirm list 10 | ફક્ત એ 10, એ જ edges |
+| CI | Wilson 95 % | date-cluster bootstrap 95 % (1,000 draws, seed 20261015) + Wilson |
+| Trials ledger | +972 | +10 (કુલ 1,070) |
 
-## 2. Confirm list (ફ્રીઝ — આ 10 જ cell 2020–2026 પર ચકાસાશે)
+Protocol `STRATEGY-S3-D1.md` v1 + addendum A1, SHA-1 `f2bcc3b2497f24c8c7f3fc92192c274b18f387e0`. Scope: ફક્ત NSE F&O stocks
+(એ દિવસે F&O માં હોય તે; પછી નીકળી ગયેલા પણ રાખ્યા). Files: `data-s3/d1/discovery-cells.json` (edges + બધા cells + confirm list),
+`data-s3/d1/confirmation-cells.json` (દર વર્ષનું lift + hit-date concentration), `reports/s3/d1-discovery-2026-10-21.json` (docs/261 §2).
 
-Rule (§4): BH-significant, lift > 1, discovery lift CI ના નીચલા છેડાથી ક્રમ, એક feature ના ≤ 2 cell, ≤ 10 cell.
+## 1. પરિણામ (ક્રમ = discovery CI નો નીચલો છેડો)
 
-| # | Feature | Bucket | Label | n | Base rate | Rate | Lift discovery | Lift CI 95 % | Direction | Lift confirm | Use |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | F26 results_near | yes | BIG_DOWN | 23,836 | 0.57 % | 1.88 % | 3.28 | 2.99–3.59 | − | બાકી | બાકી |
-| 2 | F26 results_near | yes | BIG | 23,836 | 1.43 % | 4.17 % | 2.91 | 2.74–3.10 | ± | બાકી | બાકી |
-| 3 | F28 expiry_week | yes | OPT2X_PE | 49,563 | 5.38 % | 14.17 % | 2.64 | 2.58–2.69 | − | બાકી | બાકી |
-| 4 | F28 expiry_week | yes | OPT2X | 54,300 | 9.73 % | 24.80 % | 2.55 | 2.51–2.59 | ± | બાકી | બાકી |
-| 5 | F11 straddle_pct | Q5 (> 7.82 %) | GAP3_UP | 53,753 | 0.71 % | 1.75 % | 2.48 | 2.32–2.64 | + | બાકી | બાકી |
-| 6 | F27 in_ban | yes | GAP3 | 5,300 | 1.44 % | 3.75 % | 2.60 | 2.27–2.98 | ± | બાકી | બાકી |
-| 7 | F11 straddle_pct | Q5 (> 7.82 %) | GAP3 | 53,753 | 1.44 % | 3.42 % | 2.37 | 2.27–2.48 | ± | બાકી | બાકી |
-| 8 | F27 in_ban | yes | GAP3_DOWN | 5,300 | 0.74 % | 1.98 % | 2.69 | 2.23–3.25 | − | બાકી | બાકી |
-| 9 | F17 gap_count20 | 2+ | GAP3_UP | 55,474 | 0.71 % | 1.64 % | 2.32 | 2.18–2.48 | + | બાકી | બાકી |
-| 10 | F23 vix_level | > 20 | GAP3_UP | 56,409 | 0.71 % | 1.55 % | 2.19 | 2.05–2.34 | + | બાકી | બાકી |
+| # | Feature | Bucket | Label | +/− | Base rate (conf) | Lift discovery [CI] | Lift confirm [bootstrap CI] | Wilson CI | Use |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | F26 results_near | yes | BIG_DOWN | − | 0.70 % | 3.28 [2.99–3.59] | **2.79 [2.35–3.30]** | 2.58–3.01 | **FILTER** |
+| 2 | F26 results_near | yes | BIG | ± | 1.59 % | 2.91 [2.74–3.10] | **2.65 [2.42–2.91]** | 2.52–2.79 | **FILTER** |
+| 3 | F28 expiry_week | yes | OPT2X_PE | − | 5.85 % | 2.64 [2.58–2.69] | **2.40 [2.13–2.71]** | 2.34–2.45 | **FILTER** ⚠ યાંત્રિક |
+| 4 | F28 expiry_week | yes | OPT2X | ± | 11.21 % | 2.55 [2.51–2.59] | **2.53 [2.35–2.73]** | 2.49–2.56 | **FILTER** ⚠ યાંત્રિક |
+| 5 | F11 straddle_pct | Q5 (> 7.82 %) | GAP3_UP | + | 0.90 % | 2.48 [2.32–2.64] | **3.56 [2.99–4.15]** | 3.37–3.77 | **FILTER** |
+| 6 | F27 in_ban | yes | GAP3 | ± | 1.94 % | 2.60 [2.27–2.98] | **1.54 [1.25–1.90]** | 1.33–1.79 | **FILTER** (lift 1.544, ધાર પર) |
+| 7 | F11 straddle_pct | Q5 (> 7.82 %) | GAP3 | ± | 1.94 % | 2.37 [2.27–2.48] | **3.35 [2.97–3.75]** | 3.23–3.48 | **FILTER** |
+| 8 | F27 in_ban | yes | GAP3_DOWN | − | 1.04 % | 2.69 [2.23–3.25] | 1.24 [0.90–1.70] | 0.99–1.57 | **DROP** |
+| 9 | F17 gap_count20 | 2+ | GAP3_UP | + | 0.90 % | 2.32 [2.18–2.48] | **2.97 [2.44–3.40]** | 2.82–3.12 | **FILTER** |
+| 10 | F23 vix_level | > 20 | GAP3_UP | + | 0.90 % | 2.19 [2.05–2.34] | **2.98 [2.40–3.43]** | 2.84–3.12 | **FILTER** |
 
-## 3. Quintile edges (ફ્રીઝ — confirmation માં એ જ વપરાશે)
+Use (§4): FILTER = bootstrap CI નીચલો છેડો > 1 અને lift ≥ 1.5 · CONTEXT = CI > 1 અને lift < 1.5 · DROP = CI ≤ 1.
+
+## 2. સાદી ભાષામાં
+
+- **Results ની આસપાસ (d−3 … d+3)**: મોટી ચાલ લગભગ **2.7 ગણી**, નીચેની મોટી ચાલ **2.8 ગણી** — બંને સમયગાળામાં, દર વર્ષે (2014 સિવાય 1.7–4.1). સૌથી મજબૂત અને ફેલાયેલું (hits 552 જુદી તારીખોએ, ટોચની 5 તારીખ = ફક્ત 5 %).
+- **Expiry અઠવાડિયું → ATM option 2×** (2.5 ગણું): **યાંત્રિક** — expiry નજીક premium સસ્તું, નાની ચાલમાં પણ 2×. Stock ની દિશા કે નફો કહેતું નથી.
+- **મોંઘો straddle (> 7.8 %), છેલ્લા 20 દિવસમાં 2+ gap, VIX > 20** → 3 % gap-up લગભગ **3 ગણું**. પણ આ hits ના **~30 % ફક્ત 5 તારીખ**ના છે (2020-04/05 COVID ઉછાળા, 2024-06-03, 2026-04-01 / 04-08) = આખું બજાર એકસાથે gap. એટલે આ **બજાર-સ્તરનો સંદર્ભ** છે, એક stock નો signal નહીં. ત્રણેય "ઊંચી volatility" જ માપે છે — એકબીજાથી સ્વતંત્ર નથી, **સરવાળો ન કરો**.
+- **Ban list → gap**: 1.5 ગણું (ધાર પર); ban → gap-**down** confirmation માં પાસ ન થયું (DROP).
+
+## 3. ⚠ આ નફો નથી
+
+- વધુ શક્યતા ≠ નફો: બજાર આ બધું (results તારીખ, ban, VIX, straddle) પહેલેથી ભાવમાં લે છે. **E1 (2026-10-13)** માં results પહેલાં straddle ખરીદવું ખોટમાં હતું (implied 6.2 % vs realized 2.6 %, PF 0.55, n 3,999).
+- કોઈ trade નિયમ અહીં ચકાસ્યો નથી → **PF after costs: માપ્યો નથી**. વેપારમાં વાપરવા અલગ, પહેલાં-ફ્રીઝ કરેલો backtest (costs સાથે) જોઈએ (Phase C / E7 — E6 ની વ્યાખ્યા owner પાસે બાકી, T254).
+- Cells એકબીજા પર ચઢેલા છે (#1 ⊂ #2, #5 ⊂ #7, #3 ⊂ #4; #5 / #9 / #10 એ જ volatility) — score બનાવતાં **એક જ ઘટના બે વાર ન ગણાય**.
+
+## 4. Discovery નું વિતરણ
+
+972 tested cells: CONFIRMED 9 · FAILED_CONFIRM 1 · DISCOVERY_ONLY 589 · NOT_SIGNIFICANT 373. 599 significant દેખાય છે કારણ કે
+n બહુ મોટું (3 લાખ+ stock-days) — significant એટલે ઉપયોગી નહીં; એટલે જ ફક્ત 10 cell confirmation માં ગયા.
+
+## 5. Quintile edges (discovery પર ફ્રીઝ, confirmation માં એ જ)
 
 Q1 ≤ e1 < Q2 ≤ e2 < Q3 ≤ e3 < Q4 ≤ e4 < Q5 (R9).
 
@@ -64,30 +75,23 @@ Q1 ≤ e1 < Q2 ≤ e2 < Q3 ≤ e3 < Q4 ≤ e4 < Q5 (R9).
 | F24 vix_chg | −0.0326 | −0.0108 | 0.0076 | 0.0324 |
 | F25 nifty_ret | −0.0059 | −0.0010 | 0.0023 | 0.0069 |
 
-## 4. સાદી ભાષામાં શું દેખાયું (discovery જ — હજી સાબિત નથી)
+## 6. મર્યાદા / readings (Measured)
 
-- **Results ની આસપાસ (±3 દિવસ)** મોટી ચાલ લગભગ 3 ગણી વાર — ખાસ કરીને નીચે. આ જૂનું માપ (board-meeting calendar, ફક્ત એ દિવસ) સાથે મેળ ખાય છે.
-- **Expiry અઠવાડિયામાં** ATM option નો 2× લગભગ 2.5 ગણી વાર. આ મોટે ભાગે **યાંત્રિક** છે: expiry નજીક premium સસ્તું, એટલે નાની ચાલમાં પણ 2× થાય — stock ની દિશા વિશે કંઈ કહેતું નથી.
-- **મોંઘો straddle (implied move > 7.8 %)**, **ban list**, **છેલ્લા 20 દિવસમાં 2+ gap**, **VIX > 20** → 3 % gap 2–2.6 ગણી વાર. બજાર પોતે જ મોટી ચાલની અપેક્ષા રાખે છે ત્યાં gap વધુ.
-- 972 માંથી 599 cell "significant" છે કારણ કે n બહુ મોટું (3 લાખ+ stock-days) — significant એટલે ઉપયોગી નહીં; ઉપયોગ confirmation (2020–2026, date-cluster bootstrap) પછી જ નક્કી થશે.
-
-## 5. મર્યાદા / readings (Measured)
-
-- OPT2X = daily bhavcopy નો દિવસનો high: પાતળા strike નો એક જ ઊંચો સોદો પણ "2×" ગણાય (rule મુજબ; તેને hit તરીકે જ રાખ્યો, બદલ્યો નથી).
-- OPT2X NULL share: 2012 31.9 %, 2013 14.1 %, 2014–2019 6.5–9.9 % (ATM contract ગઈકાલે traded ન હતો). straddle_pct NULL 2012 45.1 % → 2019 13.5 %.
-- Sector index ઇતિહાસ disk પર નથી → sector UNMEASURED. results_near 2014-09 પહેલાં NULL.
+- OPT2X = daily bhavcopy નો દિવસનો high: પાતળા strike નો એક જ ઊંચો સોદો પણ "2×" ગણાય (નિયમ મુજબ રાખ્યું).
+- OPT2X NULL share: 2012 31.9 %, 2013 14.1 %, 2014–2019 6.5–9.9 %; straddle_pct NULL 2012 45.1 % → 2019 13.5 %.
+- results_near 2014-09 પહેલાં NULL (2012–2013 માં 0 hits, 2014 ફક્ત ભાગ). Sector index ઇતિહાસ disk પર નથી → sector UNMEASURED.
+- VIX > 20 વગરના વર્ષો: 2017, 2023 (0 cell-days) — એ વર્ષોમાં #10 માપી શકાય નહીં.
 - Feature check (outcome નહીં): RELIANCE 2015-06-15 નો vol_ratio 1.578 અને 52-week high distance −0.2146 lake માંથી સ્વતંત્ર રીતે ફરી ગણ્યા → મેળ.
+- Confirmation table 4 DuckDB threads પર બન્યું (બજાર સમય, bot ધીમો ન પડે); પરિણામ પર અસર નથી.
 
-## 6. Regime (descriptive, test નથી)
+## 7. Regime (descriptive, test નથી)
 
-VIX band અને NIFTY vs daily EMA 200 (d−1) મુજબ confirm-list cells ના આંકડા `data-s3/d1/discovery-cells.json` → `regimes` (48 rows) માં.
+Discovery માં VIX band અને NIFTY vs daily EMA 200 (d−1) મુજબ confirm-list cells: `data-s3/d1/discovery-cells.json` → `regimes` (48 rows).
+દર વર્ષનું lift (બંને સમયગાળા): `data-s3/d1/confirmation-cells.json` → `rows[].years` અને API JSON `rows[].years`.
 
-## 7. Confirmation (2020-01-01 → 2026-10-14)
+## 8. Phase C (E7) માટે parameter વિચારો — અને આગળનું પગલું
 
-બાકી. ઉપરના 10 cell જ, એ જ edges સાથે; lift + date-cluster bootstrap 95 % CI (1,000 draws, seed 20261015) + Wilson CI.
-Use: FILTER = CI નીચલો છેડો > 1 અને lift ≥ 1.5 · CONTEXT = CI નીચલો છેડો > 1 અને lift < 1.5 · DROP = CI નીચલો છેડો ≤ 1.
-
-## 8. આગળનું પગલું
-
-`python backtest-s3/d1-build.py --period confirmation` → confirmation cells → આ report માં Lift confirm / Use ભરવા +
-`reports/s3/d1-discovery-<date>.json` (docs/261 §2) → CONFIRMED FILTER / CONTEXT cells MAILBOX માં S1 ને ચોક્કસ formula સાથે.
+- Results-window (d−3 … d+3) ને **જોખમ-સંદર્ભ** તરીકે: સૌથી મજબૂત અને દર વર્ષે ટકેલું. Trade માટે અલગ backtest (costs સાથે) વગર ઉપયોગ નહીં.
+- Volatility-સંદર્ભ (straddle Q5 / VIX > 20 / 2+ gaps) ને **એક જ** "high-vol" flag તરીકે; બજાર-વ્યાપી દિવસો અલગ ગણો.
+- Expiry-week OPT2X ને signal ન ગણો (યાંત્રિક).
+- આગળનું પગલું: S1 T256 માટે JSON તૈયાર (MAILBOX). E7 (T254) owner ની E6 વ્યાખ્યા પર, E5 (T220) A21 પર અટકેલા.

@@ -6,6 +6,8 @@ the Gujarati result file reports/s3/d1-discovery-<date>.md is written from it; t
 edges + confirm list from it and never recomputes them.
 
   python backtest-s3/d1-lift.py --discovery       (adds one trials-ledger row: tested cells = trials)
+  python backtest-s3/d1-lift.py --confirmation    (frozen list only → data-s3/d1/confirmation-cells.json +
+                                                   reports/s3/d1-discovery-<date>.json in the docs/261 §2 shape)
   python backtest-s3/d1-lift.py --selftest
 
 Method (frozen): p0 = label share over non-NULL label stock-days; cell = (feature, bucket, label) on rows with the
@@ -30,6 +32,7 @@ QUINT = ['vol_ratio', 'deliv_pct', 'deliv_chg', 'turnover_ratio', 'fut_oi_chg_pc
          'vix_chg', 'nifty_ret']
 YESNO = ['nr4', 'nr7', 'inside_day', 'above_ema20', 'above_ema50', 'above_ema200', 'results_near', 'in_ban', 'expiry_week']
 MIN_N, Q_FDR, MAX_CONFIRM, MAX_PER_FEATURE = 300, 0.05, 10, 2
+BOOT_N, BOOT_SEED = 1000, 20261015
 
 
 def quint_edges(x):
@@ -166,6 +169,136 @@ def discovery():
     print(json.dumps({k: out[k] for k in ('stock_days', 'tested', 'bh_significant', 'seconds')}), 'confirm', len(conf))
 
 
+def clean(v):
+    """JSON-safe: NaN / inf → null (a JS reader cannot parse NaN), numpy → plain."""
+    if isinstance(v, dict): return {k: clean(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)): return [clean(x) for x in v]
+    if isinstance(v, (bool, np.bool_)): return bool(v)
+    if isinstance(v, (int, np.integer)): return int(v)
+    if isinstance(v, (float, np.floating)): return None if not np.isfinite(v) else float(v)
+    return v
+
+
+def use_of(ci_lo, lift):
+    """§4 Use as: FILTER = CI low > 1 and lift ≥ 1.5; CONTEXT = CI low > 1 and lift < 1.5; DROP = CI low ≤ 1."""
+    if ci_lo is None or not np.isfinite(ci_lo) or ci_lo <= 1: return 'DROP'
+    return 'FILTER' if lift >= 1.5 else 'CONTEXT'
+
+
+def boot_draws(dates, n_draw=BOOT_N, seed=BOOT_SEED):
+    """Date-cluster bootstrap: per draw, how many times each date is taken (whole dates resampled with replacement)."""
+    u, inv = np.unique(np.asarray(dates), return_inverse=True)
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(0, len(u), size=(n_draw, len(u)))
+    w = np.zeros((n_draw, len(u)), np.int32)
+    for i in range(n_draw): w[i] = np.bincount(pick[i], minlength=len(u))
+    return inv, w
+
+
+def boot_lift(inv, w, in_cell, hit, lab_ok):
+    """Lift per draw = (cell hits ÷ cell n) ÷ (label hits ÷ label n), all counted on the resampled dates."""
+    D = w.shape[1]
+    def per_date(mask): return np.bincount(inv[mask], minlength=D).astype(float)
+    nc, hc = per_date(lab_ok & in_cell), per_date(lab_ok & in_cell & hit)
+    nl, hl = per_date(lab_ok), per_date(lab_ok & hit)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        lift = ((w @ hc) / (w @ nc)) / ((w @ hl) / (w @ nl))
+    return lift[np.isfinite(lift)]
+
+
+def per_year(df, f, bname, lab, edges):
+    b = bucket(f, df[f], edges.get(f)); y = df[lab]; m = y.notna().to_numpy(); yy = y.fillna(False).astype(bool).to_numpy()
+    yr = df['d'].str[:4].to_numpy(); out = []
+    for Y in sorted(set(yr)):
+        s = (yr == Y) & m; c = s & (b == bname)
+        n, h = int(c.sum()), int((c & yy).sum()); p0 = (s & yy).sum() / s.sum() if s.sum() else np.nan
+        lo, hi = wilson(h, n)
+        out.append({'year': int(Y), 'n': n, 'hits': h, 'lift': (h / n / p0) if (n and p0) else None,
+                    'ci': [lo / p0, hi / p0] if (n and p0) else [None, None]})
+    return out
+
+
+FEATURE_NO = {f: f'F{i}' for i, f in enumerate(['vol_ratio', 'deliv_pct', 'deliv_chg', 'turnover_ratio', 'fut_oi_chg_pct',
+              'oi_quadrant', 'pcr_oi', 'pcr_oi_chg', 'ce_wall_dist', 'pe_wall_dist', 'straddle_pct', 'nr4', 'nr7', 'inside_day',
+              'atr_contraction', 'bb_width_pctile', 'gap_count20', 'dist_52w_high', 'dist_52w_low', 'above_ema20', 'above_ema50',
+              'above_ema200', 'vix_level', 'vix_chg', 'nifty_ret', 'results_near', 'in_ban', 'expiry_week'], start=1)}
+
+
+def confirmation():
+    """§4 confirmation on 2020-01-01 → 2026-10-14: ONLY the frozen confirm list, ONLY the frozen edges (read, never recomputed)."""
+    t0 = time.time()
+    disc = json.load(open(os.path.join(D1, 'discovery-cells.json'), encoding='utf8'))
+    edges, conf = disc['edges'], disc['confirm_list']
+    df = pd.read_parquet(os.path.join(D1, 'stock_days-confirmation.parquet'))
+    ddf = pd.read_parquet(os.path.join(D1, 'stock_days-discovery.parquet'))
+    inv, w = boot_draws(df['d'])
+    rows = []
+    for c in conf:
+        f, bname, lab = c['feature'], c['bucket'], c['label']
+        b = bucket(f, df[f], edges.get(f)); y = df[lab]
+        lab_ok = y.notna().to_numpy(); hit = y.fillna(False).astype(bool).to_numpy(); in_cell = b == bname
+        n, h = int((lab_ok & in_cell).sum()), int((lab_ok & in_cell & hit).sum())
+        p0 = (lab_ok & hit).sum() / lab_ok.sum()
+        lift = h / n / p0 if n else np.nan
+        lo, hi = wilson(h, n)
+        bl = boot_lift(inv, w, in_cell, hit, lab_ok)
+        bci = [float(np.percentile(bl, 2.5)), float(np.percentile(bl, 97.5))] if len(bl) else [np.nan, np.nan]
+        vc = df.loc[lab_ok & in_cell & hit, 'd'].value_counts()         # descriptive: are the hits a few market-wide dates?
+        conc = {'hit_dates': int(vc.size), 'cell_dates': int(df.loc[in_cell, 'd'].nunique()),
+                'top5_share': float(vc.head(5).sum() / h) if h else None, 'top5': list(vc.head(5).index)}
+        rows.append({'feature': f, 'bucket': bname, 'label': lab, 'direction': DIRECTION[lab],
+                     'disc': {k: c[k] for k in ('n', 'hits', 'rate', 'p0', 'lift', 'lift_ci')},
+                     'n': n, 'hits': h, 'rate': h / n if n else None, 'p0': p0, 'lift': lift,
+                     'lift_ci_boot': bci, 'boot_draws_used': int(len(bl)), 'lift_ci_wilson': [lo / p0, hi / p0],
+                     'use': use_of(bci[0], lift), 'concentration': conc,
+                     'years': per_year(ddf, f, bname, lab, edges) + per_year(df, f, bname, lab, edges)})
+    out = {'study': 'D1 confirmation', 'window': ['2020-01-01', '2026-10-14'], 'spec_sha1': hashlib.sha1(open(SPEC, 'rb').read()).hexdigest(),
+           'discovery_sha1': hashlib.sha1(open(os.path.join(D1, 'discovery-cells.json'), 'rb').read()).hexdigest(),
+           'table_sha1': hashlib.sha1(open(os.path.join(D1, 'stock_days-confirmation.parquet'), 'rb').read()).hexdigest(),
+           'stock_days': len(df), 'dates': int(w.shape[1]), 'bootstrap': {'draws': BOOT_N, 'seed': BOOT_SEED, 'unit': 'date'},
+           'rows': rows, 'seconds': round(time.time() - t0, 1)}
+    f = os.path.join(D1, 'confirmation-cells.json')
+    json.dump(clean(out), open(f + '.tmp', 'w', encoding='utf8'), indent=1, ensure_ascii=False)
+    os.replace(f + '.tmp', f)
+    js = ("require('./backtest-s3/trials.js').add({study:'D1 confirmation',run:'d1-confirm-" + time.strftime('%Y-%m-%d') +
+          "',rows:" + str(len(rows)) + ",note:'frozen confirm list, date-cluster bootstrap 1000 seed 20261015, window 2020-01-01..2026-10-14'})")
+    subprocess.run(['node', '-e', js], cwd=ROOT, check=True)
+    print(json.dumps({'stock_days': len(df), 'dates': int(w.shape[1]), 'seconds': out['seconds']}))
+    for r in rows:
+        print(r['feature'], r['bucket'], r['label'], 'n', r['n'], 'lift', round(r['lift'], 3), 'boot', [round(x, 3) for x in r['lift_ci_boot']], r['use'])
+    api_json(disc, out)
+
+
+def api_json(disc, confo):
+    """reports/s3/d1-discovery-<date>.json in the docs/261 §2 shape (every tested discovery cell + its status / use)."""
+    by = {(r['feature'], r['bucket'], r['label']): r for r in confo['rows']}
+    inlist = {(c['feature'], c['bucket'], c['label']) for c in disc['confirm_list']}
+    rows = []
+    for c in disc['cells']:
+        if not c['tested']: continue
+        k = (c['feature'], c['bucket'], c['label']); r = by.get(k)
+        if r: status = 'CONFIRMED' if (r['lift_ci_boot'][0] is not None and r['lift_ci_boot'][0] > 1) else 'FAILED_CONFIRM'
+        else: status = 'DISCOVERY_ONLY' if c['bh_sig'] else 'NOT_SIGNIFICANT'
+        rows.append({'feature': c['feature'], 'featureNo': FEATURE_NO[c['feature']], 'bucket': c['bucket'], 'label': c['label'],
+                     'direction': c['direction'], 'n': c['n'], 'baseRate': c['p0'], 'liftDiscovery': c['lift'],
+                     'liftDiscoveryCi': c['lift_ci'], 'bhSignificant': c['bh_sig'], 'inConfirmList': k in inlist,
+                     'liftConfirm': r['lift'] if r else None, 'liftConfirmCi': r['lift_ci_boot'] if r else None,
+                     'liftConfirmCiWilson': r['lift_ci_wilson'] if r else None, 'nConfirm': r['n'] if r else None,
+                     'status': status, 'use': r['use'] if r else None, 'years': r['years'] if r else None})
+    order = {'CONFIRMED': 0, 'FAILED_CONFIRM': 1, 'DISCOVERY_ONLY': 2, 'NOT_SIGNIFICANT': 3}
+    rows.sort(key=lambda x: (order[x['status']], -(x['liftDiscoveryCi'][0] or 0)))
+    day = time.strftime('%Y-%m-%d')
+    out = {'ok': True, 'asOf': time.strftime('%Y-%m-%dT%H:%M:%S+05:30'), 'stale': False, 'staleWhy': None,
+           'protocol': 'STRATEGY-S3-D1 v1 + addendum A1', 'specSha1': confo['spec_sha1'], 'runDate': day,
+           'discovery': '2012-2019', 'confirm': '2020-2026', 'confirmWindow': confo['window'],
+           'ciMethod': 'liftConfirmCi = date-cluster bootstrap 95 % (1,000 draws, seed 20261015); liftDiscoveryCi = Wilson 95 %',
+           'scope': 'NSE F&O stocks only; INFO_ONLY research, not a signal', 'rows': rows}
+    f = os.path.join(ROOT, 'reports', 's3', f'd1-discovery-{day}.json')
+    json.dump(clean(out), open(f + '.tmp', 'w', encoding='utf8'), indent=1, ensure_ascii=False)
+    os.replace(f + '.tmp', f)
+    print('wrote', os.path.relpath(f, ROOT), len(rows), 'rows')
+
+
 def selftest():
     res = []
     def ok(name, cond): res.append((name, bool(cond)))
@@ -205,6 +338,24 @@ def selftest():
     ok('label NULL rows not counted', sum(c['n'] for c in cells if c['label'] == 'BIG') == 3990)
     null_free = all(c['bucket'] != 'NULL' or not c['tested'] for c in cells)
     ok('NULL bucket never tested', null_free)
+    ok('use: FILTER / CONTEXT / DROP (§4)', [use_of(1.2, 1.6), use_of(1.01, 1.4), use_of(1.0, 3), use_of(None, 2), use_of(0.8, 1.6)] == ['FILTER', 'CONTEXT', 'DROP', 'DROP', 'DROP'])
+    ok('clean: NaN / inf → null, numpy → plain', clean({'a': np.float64('nan'), 'b': [np.int64(3), np.inf], 'c': np.bool_(True)}) == {'a': None, 'b': [3, None], 'c': True})
+    dates = np.repeat([f'd{i:03d}' for i in range(300)], 40)                       # 300 dates × 40 stocks
+    g = np.random.default_rng(3); cell = g.random(len(dates)) < 0.2
+    base = g.random(len(dates)) < 0.05
+    planted = base | (cell & (g.random(len(dates)) < 0.10))                          # cell rate ≈ 3× outside
+    inv, w = boot_draws(dates, 200, 11)
+    ok('bootstrap weights: every draw takes 300 whole dates', w.shape == (200, 300) and (w.sum(1) == 300).all())
+    inv2, w2 = boot_draws(dates, 200, 11)
+    ok('bootstrap is deterministic for one seed', (w == w2).all())
+    lab_ok = np.ones(len(dates), bool)
+    bl = boot_lift(inv, w, cell, planted, lab_ok)
+    ok('planted cell → bootstrap CI low > 1', np.percentile(bl, 2.5) > 1.3)
+    bl0 = boot_lift(inv, w, cell, base, lab_ok)
+    ok('no effect → bootstrap CI covers 1', np.percentile(bl0, 2.5) < 1 < np.percentile(bl0, 97.5))
+    full = np.ones((1, 300), np.int32)
+    l1 = boot_lift(inv, full, cell, planted, lab_ok)[0]
+    ok('weights all 1 = the plain lift', abs(l1 - (planted[cell].mean() / planted.mean())) < 1e-12)
     passed = sum(1 for _, c in res if c)
     for name, c in res:
         if not c: print('FAIL', name)
@@ -215,8 +366,10 @@ def selftest():
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--discovery', action='store_true')
+    ap.add_argument('--confirmation', action='store_true')
     ap.add_argument('--selftest', action='store_true')
     o = ap.parse_args()
     if o.selftest: sys.exit(0 if selftest() else 1)
     if o.discovery: discovery(); sys.exit(0)
-    sys.exit('give --discovery or --selftest')
+    if o.confirmation: confirmation(); sys.exit(0)
+    sys.exit('give --discovery, --confirmation or --selftest')

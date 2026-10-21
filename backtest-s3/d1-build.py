@@ -179,6 +179,8 @@ def build(period):
         sys.exit('R10: confirmation refused — the discovery result file (edges + confirm list) is not written yet')
     t0 = time.time()
     con = duckdb.connect()
+    if os.environ.get('S3_DUCKDB_THREADS'):                          # low CPU in market hours (never slow the bot)
+        con.execute(f"SET threads = {int(os.environ['S3_DUCKDB_THREADS'])}")
     y0, y1 = 2012, int(b[:4])
     years = list(range(y0, y1 + 1))
     sess = [r[0] for r in con.execute(f"SELECT DISTINCT date FROM read_parquet({pq_list('cash_adjusted', range(2012, 2027))}) ORDER BY 1").fetchall()]
