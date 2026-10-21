@@ -85,6 +85,19 @@
     <span class="chip" id="meta">—</span>
   </div>
 
+  <!-- tv.dhan.co overlay (owner, 2026-10-21): the user's own public Dhan TradingView
+       page for the selected contract, opened in a SEPARATE window. Nothing here is
+       posted or clicked for the user: S2 never clicks TV Open, and the iframe only
+       exists while the button is held — a read-only <iframe> of https://tv.dhan.co
+       does not authenticate, send orders or hold a market session. A blocked popup
+       shows its text; the page stays on the local chart, exactly as it is today.
+       The URL is the documented Dhan convention (tv.dhan.co/<SYMBOL>_OPTION_CHAIN)
+       — the owner knows it; no token/secret is ever put in it. -->
+  <div class="bar" id="tvBar" style="font-size:0.62rem; gap:8px">
+    <button id="tvBtn" style="padding:4px 12px;font-size:0.62rem;font-weight:800">Open tv.dhan.co in a new window</button>
+    <span class="chip" id="tvInfo">symbol: —</span>
+  </div>
+
   <div class="bar inds" id="wfBar">
     <label title="CALL / PUT writing from OI + premium (3m, 5m, 15m)"><input type="checkbox" id="wfOn"><b>OI writing</b></label>
     <span class="sub">
@@ -192,6 +205,80 @@ function say(text, warn) {
   if (!text) { m.style.display = 'none'; return; }
   m.style.display = 'flex'; m.className = 'msg' + (warn ? ' warn' : ''); m.textContent = text;
 }
+
+/* ── tv.dhan.co overlay, HOLD-TO-VIEW (owner instruction 2026-10-21) ────────
+ * The symbol is always the underlying the chart is showing: a stock (or the
+ * index, e.g. NIFTY) for the Spot case, and for Call / Put the underlying too —
+ * Dhan's option-chain page is per-underlying, so the chain for the selected
+ * strike is what the owner wants to look at, not a per-contract page.
+ *
+ * window.open(..., '_blank', 'noopener') — the new window gets NO opener
+ * reference and NO postMessage channel back; the Dhan page in it cannot see
+ * into this app. Nothing is auto-clicked there. The preview iframe is created
+ * only while the button is held (2 seconds of hold) and destroyed the moment
+ * it is released; a read-only iframe of https://tv.dhan.co carries no session
+ * and sends no order. */
+const TV = { timer: null, held: false, open: new Set(), frame: null, last: null };
+const $sym = document.getElementById('sym');
+const $kindOn = () => document.querySelector('#kindSeg button.on');
+function tvUrl() {
+  const sym = ($sym.value || '').trim().toUpperCase() || 'NIFTY';
+  return 'https://tv.dhan.co/' + sym + '_OPTION_CHAIN';
+}
+function tvIframe() {
+  if (TV.frame) { const p = TV.frame.parentElement; if (p) p.remove(); TV.frame = null; }
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999;width:min(1200px,88vw);height:min(640px,72vh);background:#0a111d;border:1px solid var(--border2);border-radius:10px;overflow:hidden';
+  const bar = document.createElement('div');
+  bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:0.62rem;font-weight:800;background:var(--panel);border-bottom:1px solid var(--border2)';
+  bar.textContent = 'PREVIEW · tv.dhan.co is shown below only while the button is held — use the NEW WINDOW button (or release the hold and click it) for the real page. No order, login or account action happens here.';
+  const fr = document.createElement('iframe');
+  fr.style.cssText = 'width:100%;height:calc(100% - 33px);border:0';
+  fr.src = tvUrl(); fr.title = 'tv.dhan.co read-only preview';
+  host.appendChild(bar); host.appendChild(fr);
+  document.body.appendChild(host);
+  TV.frame = fr;
+}
+function tvOpen() {
+  const w = window.open(tvUrl(), '_blank', 'noopener');
+  if (w) TV.open.add(w);
+  $('tvInfo').textContent = w ? 'opened in a new window · use it directly'
+    : 'popup blocked · allowed the site (or re-click the button, or open ' + tvUrl() + ' in your browser)';
+  return !!w;
+}
+function tvStart() {
+  if (TV.timer) return;
+  TV.timer = setTimeout(() => { TV.held = true; tvIframe(); }, 1200);
+  $('tvInfo').textContent = 'holding… release to close the preview';
+}
+function tvStop() {
+  if (TV.timer) { clearTimeout(TV.timer); TV.timer = null; }
+  if (TV.held) { TV.held = false; if (TV.frame) { TV.frame.parentElement.remove(); TV.frame = null; } }
+}
+(function () {
+  const btn = $('tvBtn');
+  const start = (e) => { e.preventDefault(); tvStart(); };
+  const finish = () => { if (!TV.held) tvOpen(); tvStop(); };
+  btn.addEventListener('mousedown', start);
+  btn.addEventListener('mouseup', finish);
+  btn.addEventListener('mouseleave', () => { if (TV.held) tvStop(); });
+  btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (TV.held) { tvStop(); tvOpen(); } else tvStart(); } });
+  btn.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') finish(); });
+  window.addEventListener('blur', tvStop);
+  /* keep the info chip named after every rebuild (cheap, no extra fetch) */
+  const $info = document.getElementById('tvInfo');
+  const paintTvInfo = () => {
+    const on = $kindOn();
+    $info.textContent = 'symbol: ' + ($sym.value || '').toUpperCase() + ' · '
+      + (on && on.dataset.v === 'spot' ? 'Spot chain' : (on ? on.dataset.v + ' chain' : '—'))
+      + ' · URL ' + tvUrl();
+  };
+  paintTvInfo();
+  const _tvPaintT = setInterval(paintTvInfo, 5000);
+  /* the existing page already has a 30 s refresh interval; one more 5 s timer is
+     just text updating — keep it named so it is never confused with the chart timer */
+  TV.paint = _tvPaintT;
+})();
 
 async function loadUniverse() {
   try {
