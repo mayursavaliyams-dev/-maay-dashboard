@@ -4380,3 +4380,31 @@ ok:false → instrument name (from the request), structure chip "—", text "No 
 503 shape → "BANKNIFTY — No plan — no quote yet"; sideways 0, page errors 0, non-GET 0. Shots reports/ui/2026-10-21/t264/.
 
 **Rollback.** git revert ec3151ce. Inline page script, no restart, 0 Dhan calls.
+
+## T230 + T239 — market-hours live checks, first trading day after the 10-20 holiday (S2 loop 2026-10-21 09:1x–09:3x)
+
+**T230 F&O LIVE (watchlists.html), headless Edge 1366, GET only (tmp/s2-t230-live.js, tmp/s2-t230-cols.js).**
+Measured 09:17–09:28 IST, bot bootId 1792552775600: 213 rows, "live (WebSocket)", chip "base = bhav 2026-10-19 (2-day change)".
+WS deltas 45 in 45 s (1 per second, design ≤ 2); time inside the page message handler per delta p50 18.9 / p90 25.1 /
+max 31.6 ms; 0 full redraws without a filter. Poll fallback: the page socket closed from the client side (server untouched)
+and reconnects pointed at a closed port for 23 s → head "polling every 10 s", GET ?since= at 10.3 / 20.3 / 30.3 s, then
+"live (WebSocket)" again by itself at 36 s. Filter: CALL side → 0 of 213 for 20 s (no stock had side CALL yet), 1 redraw.
+
+**Bug found and fixed (f4d89f9c).** Per column, every flash was a real text change (LTP 1,195 / CHG % 1,159 in 15 s,
+ATM CE/PE 48 each) EXCEPT the BAN cell: 19 of 19 flashes had the same text. Cause: banHtml() wrote a raw "&" in its
+title ("F&O"); the browser re-serialises it as "&amp;", so td.innerHTML never equalled cells()[i] and applyChanged()
+rewrote + flashed every banned row on every delta. Fix: "F&amp;O". Test ui-fo-live 57 → 58 (no raw "&" in any cell,
+fails on the old file: AMBUJACEM col 14). Re-measured live after the fix: same-text flashes 0.
+
+**T239 sweep, rules of T204 (tmp/s2-t239-sweep.js; GET only + GET /api/subscriptions/plan aborted).** 64 live ui-kit pages
+× 1366 (09:20–09:27) and × 390 (09:28–09:35): page errors 0, 5xx 0, sideways 0, inner scroll outside the rail 0. Non-GET
+only the payoff compute POST on greeks/payoff (aborted, as always). 404 only the three T256 routes not live yet
+(/api/big-move-watch, /api/lake/coverage, /api/discovery/d1 → the pages use their fixtures, as designed). NaN / undefined /
+null only in copy text (glossary, big-move-watch scoreIs, watchlists rule, pop #901/#903 old paper rows).
+
+**Data Panel 0d subscriptions card under the live DRY-RUN (tmp/s2-t239-subs.js).** 09:16: 3,619 / 5,000 (72.4 %), last
+hour adds 3,760 · drops 0 · trims 0, 12 plans. 09:35: 3,642 / 5,000 (72.8 %), adds 15,701 · drops 15 · trims 0, 49 plans,
+errors 0. Card text = GET /status answer number for number at 1366 and 390; DRY-RUN banner shown; sideways 0, card inner 0,
+NaN 0; /plan never asked (0 blocked). No change needed.
+
+**Latency watch 09:35.** ema-cross stockAlerts n 10, p90 1.86 s, max 1.86 s (all ws) → inside the rule, no S2 → S3 line.
