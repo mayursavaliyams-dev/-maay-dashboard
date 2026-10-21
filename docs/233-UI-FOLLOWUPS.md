@@ -4361,3 +4361,22 @@ server.js). Fails on the old file (Measured: "retired /api/options/analytics is 
 perf-budget + fo-analyst + testing-rule + repo-integrity) pass. 0 Dhan calls, 2 local GETs.
 
 **Rollback.** git revert the T148 commit (backups/t148-smoke_2026-10-19/ holds the old list). Static file, no restart.
+
+## T264 — dashboard plan card: a failed /api/trade-plan answer is not "NO TRADE" (S2 loop 2026-10-21 09:1x)
+
+**Why.** S1 T263 (06448aaa, docs/198 §67, MAILBOX 10-21 09:0x) makes /api/trade-plan/:inst answer 503
+{ok:false, error, code:"NO_QUOTE"} when no index quote is cached since boot (other failures stay 500 {ok:false, error}).
+dashboard.html loadSignalEngine() read every answer as a plan: with no plan the card fell to the default
+structure NO_TRADE + "No trade structure selected" and instrument "—" (the error body carries no instrument) —
+missing data shown as a trading decision (seen on the 10-20 holiday boots as 500).
+
+**Change.** public/dashboard.html: new planFailHtml(p, inst); plan cards take it first when the answer is missing or
+ok:false → instrument name (from the request), structure chip "—", text "No plan — no quote yet" for NO_QUOTE, else
+"No plan — <server error, escaped>", else "No plan — no answer". ok:true answers render exactly as before.
+
+**Tests.** test/ui-dash-trade 61 → 65 (cuts planFailHtml from the page; fails on the old file: function not found).
+68 files (ui-* + perf-budget + fo-analyst + testing-rule + repo-integrity) pass. Headless Edge 1366/390, GET only
+(tmp/s2-t264-live.js): live 3 plans unchanged; GET /api/trade-plan/banknifty answered IN THE BROWSER with the T263
+503 shape → "BANKNIFTY — No plan — no quote yet"; sideways 0, page errors 0, non-GET 0. Shots reports/ui/2026-10-21/t264/.
+
+**Rollback.** git revert ec3151ce. Inline page script, no restart, 0 Dhan calls.
