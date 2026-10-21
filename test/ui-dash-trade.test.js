@@ -127,8 +127,14 @@ console.log('ui-dash-trade (T114: dashboard + trade vs Part B/C)');
 /* ───────────────────────── dashboard.html ───────────────────────── */
 {
   const D = load('dashboard.html', ['inr', 'inrN', 'popPct', 'legPx', 'IND_TOTAL', 'indUnknown', 'escH', 'tradeLabel', 'bookTotalLabel',
-    'MQ_MAX_AGE_MS', 'MQ_BOOK', 'mqPrice', 'mqBuyPlan', 'tradeCheck', 'reconcileTrades']);
+    'MQ_MAX_AGE_MS', 'MQ_BOOK', 'mqPrice', 'mqBuyPlan', 'tradeCheck', 'reconcileTrades', 'planFailHtml']);
   const A = D.api;
+  // T264: a failed /api/trade-plan answer (S1 T263 503 NO_QUOTE / 500 / no answer) is not a "NO TRADE" decision
+  const f503 = A.planFailHtml({ ok: false, error: 'No recorded BANKNIFTY quote is available', code: 'NO_QUOTE' }, 'banknifty');
+  ok(/plan-inst">BANKNIFTY</.test(f503) && /No plan — no quote yet/.test(f503) && !/NO.TRADE|No trade structure/.test(f503), 'dashboard T264: 503 NO_QUOTE plan card says "No plan — no quote yet", never NO TRADE');
+  ok(/No plan — boom &lt;x&gt;/.test(A.planFailHtml({ ok: false, error: 'boom <x>' }, 'nifty')), 'dashboard T264: other failure shows the server error, escaped');
+  ok(/plan-inst">SENSEX</.test(A.planFailHtml({ ok: false, instrument: 'SENSEX' }, 'sensex')) && /No plan — no answer/.test(A.planFailHtml(null, 'sensex')), 'dashboard T264: no answer → instrument + "No plan — no answer"');
+  ok(/if \(!p \|\| p\.ok === false\) return planFailHtml\(p, insts\[k\]\);/.test(D.code), 'dashboard T264: plan cards take the failure path before the NO_TRADE default');
   ok(A.legPx(null) === '₹—' && A.legPx({ ltp: null }) === '₹—' && A.legPx({ ltp: 0 }) === '₹—', 'dashboard: linked CE/PE readout is "₹—" when missing (was "₹null" / "₹--")');
   ok(A.legPx({ ltp: 92.65 }) === '₹92.65', 'dashboard: linked readout shows a real price');
   // live 2026-10-12 14:0x /api/multiconfirm/nifty (trimmed)

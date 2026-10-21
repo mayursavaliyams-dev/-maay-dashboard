@@ -1768,13 +1768,26 @@ async function load() {
 
 const STRUCT_CLS = s => /CONDOR/.test(s)?'condor': /CREDIT/.test(s)?'credit': /DEBIT/.test(s)?'debit':'none';
 const STRUCT_LBL = s => (s||'').replace(/_/g,' ');
+/* T264: a failed /api/trade-plan answer ({ok:false, error[, code:'NO_QUOTE']} — 503 / 500, or no answer) is NOT a
+   "NO TRADE" decision: say there is no plan and why; the structure chip stays "—". */
+function planFailHtml(p, inst) {
+  const why = p && p.code === 'NO_QUOTE' ? 'no quote yet' : (p && (p.error || p.reason)) || 'no answer';
+  return `<div class="plan-card">
+        <div class="plan-top">
+          <div class="plan-inst">${escH((p && p.instrument) || String(inst || '').toUpperCase() || '—')}</div>
+          <span class="struct none">—</span>
+        </div>
+        <div class="plan-legs">No plan — ${escH(why)}</div>
+      </div>`;
+}
 async function loadSignalEngine() {
   // trade plans (heavy full-pass each) for the 3 indices + engine health
   try {
     const insts = ['nifty','sensex','banknifty'];
     const plans = await Promise.all(insts.map(i =>
       fetch(`${API}/api/trade-plan/${i}`, { cache: 'no-store' }).then(r => r.json()).catch(() => ({ ok:false, instrument:i.toUpperCase() }))));
-    const planCards = plans.map(p => {
+    const planCards = plans.map((p, k) => {
+      if (!p || p.ok === false) return planFailHtml(p, insts[k]);
       const pl = p.plan || {}; const st = pl.structure || 'NO_TRADE';
       const legs = (pl.strikes || []).join('  ');
       const meta = p.metaLabel || {}; const reg = p.regime || {};
