@@ -421,3 +421,38 @@ data-truth (§7 code count + §8), spike-filter §3 (0 `_withLegHistory` calls n
 
 **Live** only at the next bot restart (after the close, ≤ 1/hour). S2 T148 can then swap the route-smoke entry to
 `/api/index-chain/latest` (before the restart the old route still answers 200 stale:true).
+
+## §67 — T263: "no BANKNIFTY quote" → 503 NO_QUOTE, not 500 (S1, 2026-10-21 08:5x)
+
+**Why.** S2 14:0x (10-20 holiday sweep) saw three BANKNIFTY routes answer 500 on every page poll after the 13:15
+boot, while the NIFTY twins answered 200 MARKET_CLOSED_HOLIDAY. **Measured** (data/logs/server.log, the four boots
+10-19 22:47 → 10-21 08:49): after the 10-20 13:15 and 16:40 boots the `[banknifty] fetch error:` line says
+"Dhan returned no usable price for BANKNIFTY" 28 times and "no usable price" for NIFTY / SENSEX 0 times — Dhan's
+one IDX_I quote batch (dhan-connector `_allIndexPrices`) carried NIFTY + SENSEX but no usable BANKNIFTY price on the
+holiday, and nothing was cached since boot. Older lines in the same log: "quote timed out after 2500ms" 23, Dhan
+quote 429 7. After the 10-21 08:49 trading-day boot: 0 errors, `GET /api/banknifty` 200 (08:54). Why Dhan sent no
+BANKNIFTY price on the holiday: Unknown (not fetched again; 0 Dhan calls by this change).
+
+**What it answers now.**
+- `GET /api/banknifty`: no live quote AND no quote recorded since boot → **503** `{ error:'Failed to fetch BANKNIFTY
+  data', code:'NO_QUOTE', reason:'no BANKNIFTY quote from the feed and none recorded since boot (<feed message>)',
+  marketOpen, marketStatus }`. Same `error` text as before; no price field. A recorded quote still answers 200
+  `source:'cache'`; a live quote 200 `source:'dhan'` (unchanged). The console line is unchanged.
+- `GET /api/trade-plan/:inst`: an error whose message is exactly "No recorded <INDEX> quote is available" (thrown by
+  getLive*Price) → **503** `{ ok:false, error, code:'NO_QUOTE' }`; every other failure stays 500 (a real fault is not
+  hidden).
+- Not changed: `GET /api/options/snapshot?instrument=BANKNIFTY` (500 OPTION_SNAPSHOT_FAILED on the holiday) — its
+  failing step was not measured (chain vs price); left for a measured look on the next holiday/no-quote boot.
+
+**Tests.** New `test/banknifty-no-quote-t263.test.js` (14; cuts both handlers out of server.js and runs them on a
+fake res with stubbed free variables) — failed first on the old code ("no quote and no cache → 503"). Unchanged and
+passing: contract-expiry-t177, dashboard-data, fail-closed-t11, trade-planner, ui-dash-trade, ui-smoke-routes,
+testing-rule, repo-integrity, perf-budget, route-snapshot, data-path-overrides, doc-numbering. Backup:
+backups/s1-t263-0859_2026-10-21/server.js.
+
+**Live** only at the next bot restart (after the close, ≤ 1/hour; written before the 09:15 open, no market-hours
+restart). Pages: S2 said they stay error-free either way; a page may now show "no data yet" on `code:'NO_QUOTE'`.
+
+**Side fix in the same commit (full suite 09:01–09:05: 433/434).** test/docker-context failed: build context 18,075.6 MB
+(limit 40 MB) — outputs/ (offline research outputs, 18,052.8 MB) was not in .dockerignore. Added `outputs` (no root *.js
+reads outputs/ at runtime) → 22.8 MB, docker-context 25/25. No limit raised.

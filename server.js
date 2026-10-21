@@ -2997,7 +2997,15 @@ app.get("/api/banknifty", async (req, res) => {
         quote = { price: _bankNiftyLivePrice, volume: 0 };
         source = 'cache';
       } else {
-        throw _;
+        /* T263 (docs/198 §67): no live quote and none recorded since boot is "no data", not a server fault.
+           Measured 10-20 holiday: Dhan's IDX_I batch had NIFTY + SENSEX but no usable BANKNIFTY price 28 times. */
+        console.error('[banknifty] fetch error:', _ && _.message ? _.message : _);
+        const session = getMarketSession();
+        return res.status(503).json({
+          error: 'Failed to fetch BANKNIFTY data', code: 'NO_QUOTE',
+          reason: `no BANKNIFTY quote from the feed and none recorded since boot (${_ && _.message ? _.message : _})`,
+          marketOpen: session.inMarketHours, marketStatus: session.status,
+        });
       }
     }
     const price = Number(quote.price);
@@ -11788,7 +11796,11 @@ app.get('/api/trade-plan/:inst(nifty|sensex|banknifty)', async (req, res) => {
       vrp: vrpMonitor.assess(inst),
       expectedMove: ctx.em, plan,
     });
-  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  } catch (e) {
+    /* T263: getLive*Price() found no quote since boot → 503 NO_QUOTE; any other failure stays 500. */
+    if (/^No recorded [A-Z]+ quote is available$/.test(e.message)) return res.status(503).json({ ok: false, error: e.message, code: 'NO_QUOTE' });
+    res.status(500).json({ ok: false, error: e.message });
+  }
 });
 
 // Phase 5 — signal-engine health: calibration + edge-decay verdict

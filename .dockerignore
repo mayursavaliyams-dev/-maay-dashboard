@@ -86,3 +86,7 @@ data-s3
 # 2026-10-14 (S1): research artifacts, not runtime - S3 trade lists (reports/s3, 28 MB) and loop scratch files (tmp, ~15 MB) pushed the build context to 62 MB
 reports/s3
 tmp
+
+# 2026-10-21 (S1, T263 side fix): outputs/ = offline research outputs (Codex stock-event-study / stock-learning,
+# 18,053 MB measured) pushed the build context from < 40 MB to 18,076 MB; no root *.js reads outputs/ at runtime
+outputs
