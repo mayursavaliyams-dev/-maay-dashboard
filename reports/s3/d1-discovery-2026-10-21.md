@@ -83,6 +83,12 @@ Q1 ≤ e1 < Q2 ≤ e2 < Q3 ≤ e3 < Q4 ≤ e4 < Q5 (R9).
 - VIX > 20 વગરના વર્ષો: 2017, 2023 (0 cell-days) — એ વર્ષોમાં #10 માપી શકાય નહીં.
 - Feature check (outcome નહીં): RELIANCE 2015-06-15 નો vol_ratio 1.578 અને 52-week high distance −0.2146 lake માંથી સ્વતંત્ર રીતે ફરી ગણ્યા → મેળ.
 - Confirmation table 4 DuckDB threads પર બન્યું (બજાર સમય, bot ધીમો ન પડે); પરિણામ પર અસર નથી.
+- **Parity (2026-10-21 09:4x, trial નથી):** `backtest-s3/d1-parity.py` — spec પરથી અલગ લખેલો code (d1-build / d1-lift import નથી) — એ
+  confirm list ના **10 માંથી 10 cell** lake માંથી ફરી ગણ્યા, બંને સમયગાળા: stock-days, `no_prev`, `unexplained_25`, label / feature
+  non-NULL, base hits, straddle quintile edges, cell n / hits — **96 માંથી 96 આંકડા બરાબર** (`reports/s3/d1-parity-2026-10-21.json`).
+  ફરી ન ગણ્યું: opt_summary નો straddle ATM નિયમ અને expiry_calendar નો monthly નિયમ (L2 ના value એમ જ વાંચ્યા).
+  નાનો તફાવત (અસર 0): d1-build R4 વાળી હરોળો (discovery 79, confirmation 47) પર F26 results_near NULL રાખે છે, જ્યારે A1 R4
+  "features filter નહીં" કહે છે — એ હરોળોમાં દરેક label NULL છે, એટલે કોઈ cell નો n / hits / lift બદલાતો નથી.
 
 ## 7. Regime (descriptive, test નથી)
 

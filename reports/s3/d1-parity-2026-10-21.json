@@ -1,0 +1,757 @@
+{
+ "study": "T253 D1 parity (independent re-computation, not a trial)",
+ "cells": [
+  "results_near=yes->BIG",
+  "results_near=yes->BIG_DOWN",
+  "in_ban=yes->GAP3",
+  "in_ban=yes->GAP3_DOWN",
+  "gap_count20=2+->GAP3_UP",
+  "vix_level=>20->GAP3_UP",
+  "straddle_pct=Q5->GAP3",
+  "straddle_pct=Q5->GAP3_UP",
+  "expiry_week=yes->OPT2X",
+  "expiry_week=yes->OPT2X_PE"
+ ],
+ "spec_sha1": "f2bcc3b2497f24c8c7f3fc92192c274b18f387e0",
+ "windows": {
+  "discovery": [
+   "2012-01-01",
+   "2019-12-31"
+  ],
+  "confirmation": [
+   "2020-01-01",
+   "2026-10-14"
+  ]
+ },
+ "inputs": [
+  "data-s3/lake/parquet/cash_adjusted",
+  "data-s3/lake/parquet/fo_membership",
+  "data-s3/lake/parquet/index_daily (INDIAVIX)",
+  "data-s3/lake/parquet/opt_summary (straddle_pct value as stored; its ATM rule is not re-derived)",
+  "bt-data/board-meetings.json"
+ ],
+ "not_checked": [
+  "straddle_pct value itself (opt_summary ATM rule, L2 build_l2.py)",
+  "expiry_week monthly-expiry rule (expiry_calendar, L2)"
+ ],
+ "opt2x_meta": {
+  "cash_daily_join_extra_rows": 0,
+  "types": [
+   "CE",
+   "PE"
+  ]
+ },
+ "expiry_week_non_null_label_valid": {
+  "discovery": 341564,
+  "confirmation": 309114
+ },
+ "announcedAt_offsets": {
+  "+05:30": 90429
+ },
+ "all_match": true,
+ "findings": [
+  "discovery: F26 results_near is NULL in d1-build on the 79 R4 (unexplained_25) rows; A1 R4 says features are not filtered. Every label is NULL on those rows, so no cell n / hits / lift changes (0 effect).",
+  "confirmation: F26 results_near is NULL in d1-build on the 47 R4 (unexplained_25) rows; A1 R4 says features are not filtered. Every label is NULL on those rows, so no cell n / hits / lift changes (0 effect)."
+ ],
+ "rows": [
+  {
+   "period": "discovery",
+   "item": "edge straddle_pct e1",
+   "parity": 3.1834,
+   "published": 3.1834,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "edge straddle_pct e2",
+   "parity": 4.6956,
+   "published": 4.6956,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "edge straddle_pct e3",
+   "parity": 6.0713,
+   "published": 6.0713,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "edge straddle_pct e4",
+   "parity": 7.82384,
+   "published": 7.82384,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "stock_days",
+   "parity": 342197,
+   "published": 342197,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "no_prev",
+   "parity": 326,
+   "published": 326,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "unexplained_25",
+   "parity": 96,
+   "published": 96,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null BIG",
+   "parity": 337216,
+   "published": 337216,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null BIG_DOWN",
+   "parity": 337216,
+   "published": 337216,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null GAP3",
+   "parity": 341775,
+   "published": 341775,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null GAP3_UP",
+   "parity": 341775,
+   "published": 341775,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null GAP3_DOWN",
+   "parity": 341775,
+   "published": 341775,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null OPT2X",
+   "parity": 300812,
+   "published": 300812,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null OPT2X_CE",
+   "parity": 288847,
+   "published": 288847,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "label_non_null OPT2X_PE",
+   "parity": 275538,
+   "published": 275538,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "feature_non_null results_near (R4 rows excluded)",
+   "parity": 234735,
+   "published": 234735,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "feature_non_null in_ban",
+   "parity": 341871,
+   "published": 341871,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "feature_non_null gap_count20",
+   "parity": 335369,
+   "published": 335369,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "feature_non_null vix_level",
+   "parity": 341871,
+   "published": 341871,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "feature_non_null straddle_pct",
+   "parity": 269049,
+   "published": 269049,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell results_near=yes->BIG n",
+   "parity": 23836,
+   "published": 23836,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell results_near=yes->BIG hits",
+   "parity": 993,
+   "published": 993,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits BIG (p0 x non-NULL)",
+   "parity": 4824,
+   "published": 4824,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell results_near=yes->BIG_DOWN n",
+   "parity": 23836,
+   "published": 23836,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell results_near=yes->BIG_DOWN hits",
+   "parity": 449,
+   "published": 449,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits BIG_DOWN (p0 x non-NULL)",
+   "parity": 1938,
+   "published": 1938,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell in_ban=yes->GAP3 n",
+   "parity": 5300,
+   "published": 5300,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell in_ban=yes->GAP3 hits",
+   "parity": 199,
+   "published": 199,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits GAP3 (p0 x non-NULL)",
+   "parity": 4928,
+   "published": 4928,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell in_ban=yes->GAP3_DOWN n",
+   "parity": 5300,
+   "published": 5300,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell in_ban=yes->GAP3_DOWN hits",
+   "parity": 105,
+   "published": 105,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits GAP3_DOWN (p0 x non-NULL)",
+   "parity": 2514,
+   "published": 2514,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell gap_count20=2+->GAP3_UP n",
+   "parity": 55474,
+   "published": 55474,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell gap_count20=2+->GAP3_UP hits",
+   "parity": 910,
+   "published": 910,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits GAP3_UP (p0 x non-NULL)",
+   "parity": 2414,
+   "published": 2414,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell vix_level=>20->GAP3_UP n",
+   "parity": 56409,
+   "published": 56409,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell vix_level=>20->GAP3_UP hits",
+   "parity": 874,
+   "published": 874,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits GAP3_UP (p0 x non-NULL)",
+   "parity": 2414,
+   "published": 2414,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell straddle_pct=Q5->GAP3 n",
+   "parity": 53753,
+   "published": 53753,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell straddle_pct=Q5->GAP3 hits",
+   "parity": 1839,
+   "published": 1839,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits GAP3 (p0 x non-NULL)",
+   "parity": 4928,
+   "published": 4928,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell straddle_pct=Q5->GAP3_UP n",
+   "parity": 53753,
+   "published": 53753,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell straddle_pct=Q5->GAP3_UP hits",
+   "parity": 940,
+   "published": 940,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits GAP3_UP (p0 x non-NULL)",
+   "parity": 2414,
+   "published": 2414,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell expiry_week=yes->OPT2X n",
+   "parity": 54300,
+   "published": 54300,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell expiry_week=yes->OPT2X hits",
+   "parity": 13465,
+   "published": 13465,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits OPT2X (p0 x non-NULL)",
+   "parity": 29268,
+   "published": 29268,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell expiry_week=yes->OPT2X_PE n",
+   "parity": 49563,
+   "published": 49563,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "cell expiry_week=yes->OPT2X_PE hits",
+   "parity": 7023,
+   "published": 7023,
+   "match": true
+  },
+  {
+   "period": "discovery",
+   "item": "base hits OPT2X_PE (p0 x non-NULL)",
+   "parity": 14812,
+   "published": 14812,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "stock_days",
+   "parity": 309337,
+   "published": 309337,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "no_prev",
+   "parity": 176,
+   "published": 176,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "unexplained_25",
+   "parity": 47,
+   "published": 47,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null BIG",
+   "parity": 306665,
+   "published": 306665,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null BIG_DOWN",
+   "parity": 306665,
+   "published": 306665,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null GAP3",
+   "parity": 309114,
+   "published": 309114,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null GAP3_UP",
+   "parity": 309114,
+   "published": 309114,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null GAP3_DOWN",
+   "parity": 309114,
+   "published": 309114,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null OPT2X",
+   "parity": 299986,
+   "published": 299986,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null OPT2X_CE",
+   "parity": 294933,
+   "published": 294933,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "label_non_null OPT2X_PE",
+   "parity": 289227,
+   "published": 289227,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "feature_non_null results_near (R4 rows excluded)",
+   "parity": 309114,
+   "published": 309114,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "feature_non_null in_ban",
+   "parity": 308945,
+   "published": 308945,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "feature_non_null gap_count20",
+   "parity": 305674,
+   "published": 305674,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "feature_non_null vix_level",
+   "parity": 308451,
+   "published": 308451,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "feature_non_null straddle_pct",
+   "parity": 287269,
+   "published": 287269,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell results_near=yes->BIG n",
+   "parity": 32462,
+   "published": 32462,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell results_near=yes->BIG hits",
+   "parity": 1370,
+   "published": 1370,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits BIG (p0 x non-NULL)",
+   "parity": 4878,
+   "published": 4878,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell results_near=yes->BIG_DOWN n",
+   "parity": 32462,
+   "published": 32462,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell results_near=yes->BIG_DOWN hits",
+   "parity": 633,
+   "published": 633,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits BIG_DOWN (p0 x non-NULL)",
+   "parity": 2147,
+   "published": 2147,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell in_ban=yes->GAP3 n",
+   "parity": 5468,
+   "published": 5468,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell in_ban=yes->GAP3 hits",
+   "parity": 164,
+   "published": 164,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits GAP3 (p0 x non-NULL)",
+   "parity": 6003,
+   "published": 6003,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell in_ban=yes->GAP3_DOWN n",
+   "parity": 5468,
+   "published": 5468,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell in_ban=yes->GAP3_DOWN hits",
+   "parity": 71,
+   "published": 71,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits GAP3_DOWN (p0 x non-NULL)",
+   "parity": 3227,
+   "published": 3227,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell gap_count20=2+->GAP3_UP n",
+   "parity": 56665,
+   "published": 56665,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell gap_count20=2+->GAP3_UP hits",
+   "parity": 1509,
+   "published": 1509,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits GAP3_UP (p0 x non-NULL)",
+   "parity": 2776,
+   "published": 2776,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell vix_level=>20->GAP3_UP n",
+   "parity": 63472,
+   "published": 63472,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell vix_level=>20->GAP3_UP hits",
+   "parity": 1699,
+   "published": 1699,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits GAP3_UP (p0 x non-NULL)",
+   "parity": 2776,
+   "published": 2776,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell straddle_pct=Q5->GAP3 n",
+   "parity": 36815,
+   "published": 36815,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell straddle_pct=Q5->GAP3 hits",
+   "parity": 2397,
+   "published": 2397,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits GAP3 (p0 x non-NULL)",
+   "parity": 6003,
+   "published": 6003,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell straddle_pct=Q5->GAP3_UP n",
+   "parity": 36815,
+   "published": 36815,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell straddle_pct=Q5->GAP3_UP hits",
+   "parity": 1177,
+   "published": 1177,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits GAP3_UP (p0 x non-NULL)",
+   "parity": 2776,
+   "published": 2776,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell expiry_week=yes->OPT2X n",
+   "parity": 48774,
+   "published": 48774,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell expiry_week=yes->OPT2X hits",
+   "parity": 13816,
+   "published": 13816,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits OPT2X (p0 x non-NULL)",
+   "parity": 33637,
+   "published": 33637,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell expiry_week=yes->OPT2X_PE n",
+   "parity": 46913,
+   "published": 46913,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "cell expiry_week=yes->OPT2X_PE hits",
+   "parity": 6577,
+   "published": 6577,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "base hits OPT2X_PE (p0 x non-NULL)",
+   "parity": 16921,
+   "published": 16921,
+   "match": true
+  }
+ ],
+ "lift_parity": {
+  "discovery": {
+   "results_near=yes->BIG": 2.912170144411355,
+   "results_near=yes->BIG_DOWN": 3.2776861356178126,
+   "in_ban=yes->GAP3": 2.6040348949399656,
+   "in_ban=yes->GAP3_DOWN": 2.693323051290134,
+   "gap_count20=2+->GAP3_UP": 2.322495794995239,
+   "vix_level=>20->GAP3_UP": 2.1936435428410235,
+   "straddle_pct=Q5->GAP3": 2.372731601238324,
+   "straddle_pct=Q5->GAP3_UP": 2.47587190794507,
+   "expiry_week=yes->OPT2X": 2.5486408452175375,
+   "expiry_week=yes->OPT2X_PE": 2.635923978815463
+  },
+  "confirmation": {
+   "results_near=yes->BIG": 2.6531860799477935,
+   "results_near=yes->BIG_DOWN": 2.7852270507565193,
+   "in_ban=yes->GAP3": 1.5444209131717974,
+   "in_ban=yes->GAP3_DOWN": 1.243797135952163,
+   "gap_count20=2+->GAP3_UP": 2.965333609150905,
+   "vix_level=>20->GAP3_UP": 2.980646064451756,
+   "straddle_pct=Q5->GAP3": 3.352691249105856,
+   "straddle_pct=Q5->GAP3_UP": 3.560007158621991,
+   "expiry_week=yes->OPT2X": 2.5262578880686526,
+   "expiry_week=yes->OPT2X_PE": 2.396334515390215
+  }
+ },
+ "seconds": 268.7
+}
