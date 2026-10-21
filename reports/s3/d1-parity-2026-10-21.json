@@ -725,6 +725,223 @@
    "parity": 16921,
    "published": 16921,
    "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "bootstrap dates",
+   "parity": 1677,
+   "published": 1677,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo results_near=yes->BIG (tol 0.05)",
+   "parity": 2.418,
+   "published": 2.418,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi results_near=yes->BIG (tol 0.05)",
+   "parity": 2.911,
+   "published": 2.911,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use results_near=yes->BIG",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo results_near=yes->BIG_DOWN (tol 0.05)",
+   "parity": 2.349,
+   "published": 2.349,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi results_near=yes->BIG_DOWN (tol 0.05)",
+   "parity": 3.301,
+   "published": 3.301,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use results_near=yes->BIG_DOWN",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo in_ban=yes->GAP3 (tol 0.05)",
+   "parity": 1.25,
+   "published": 1.25,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi in_ban=yes->GAP3 (tol 0.05)",
+   "parity": 1.895,
+   "published": 1.895,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use in_ban=yes->GAP3",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo in_ban=yes->GAP3_DOWN (tol 0.05)",
+   "parity": 0.904,
+   "published": 0.904,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi in_ban=yes->GAP3_DOWN (tol 0.05)",
+   "parity": 1.699,
+   "published": 1.699,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use in_ban=yes->GAP3_DOWN",
+   "parity": "DROP",
+   "published": "DROP",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo gap_count20=2+->GAP3_UP (tol 0.05)",
+   "parity": 2.443,
+   "published": 2.443,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi gap_count20=2+->GAP3_UP (tol 0.05)",
+   "parity": 3.398,
+   "published": 3.398,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use gap_count20=2+->GAP3_UP",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo vix_level=>20->GAP3_UP (tol 0.05)",
+   "parity": 2.404,
+   "published": 2.404,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi vix_level=>20->GAP3_UP (tol 0.05)",
+   "parity": 3.43,
+   "published": 3.43,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use vix_level=>20->GAP3_UP",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo straddle_pct=Q5->GAP3 (tol 0.05)",
+   "parity": 2.968,
+   "published": 2.968,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi straddle_pct=Q5->GAP3 (tol 0.05)",
+   "parity": 3.753,
+   "published": 3.753,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use straddle_pct=Q5->GAP3",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo straddle_pct=Q5->GAP3_UP (tol 0.05)",
+   "parity": 2.993,
+   "published": 2.993,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi straddle_pct=Q5->GAP3_UP (tol 0.05)",
+   "parity": 4.151,
+   "published": 4.151,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use straddle_pct=Q5->GAP3_UP",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo expiry_week=yes->OPT2X (tol 0.05)",
+   "parity": 2.348,
+   "published": 2.348,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi expiry_week=yes->OPT2X (tol 0.05)",
+   "parity": 2.725,
+   "published": 2.725,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use expiry_week=yes->OPT2X",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI lo expiry_week=yes->OPT2X_PE (tol 0.05)",
+   "parity": 2.128,
+   "published": 2.128,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "boot CI hi expiry_week=yes->OPT2X_PE (tol 0.05)",
+   "parity": 2.711,
+   "published": 2.711,
+   "match": true
+  },
+  {
+   "period": "confirmation",
+   "item": "use expiry_week=yes->OPT2X_PE",
+   "parity": "FILTER",
+   "published": "FILTER",
+   "match": true
   }
  ],
  "lift_parity": {
@@ -753,5 +970,122 @@
    "expiry_week=yes->OPT2X_PE": 2.396334515390215
   }
  },
- "seconds": 268.7
+ "bootstrap_parity": {
+  "draws": 1000,
+  "seed": 20261015,
+  "rng": "numpy default_rng (own stream)",
+  "cells": {
+   "results_near=yes->BIG": {
+    "ci": [
+     2.4183,
+     2.9111
+    ],
+    "published_ci": [
+     2.4183,
+     2.9111
+    ],
+    "use": "FILTER"
+   },
+   "results_near=yes->BIG_DOWN": {
+    "ci": [
+     2.3489,
+     3.3008
+    ],
+    "published_ci": [
+     2.3489,
+     3.3008
+    ],
+    "use": "FILTER"
+   },
+   "in_ban=yes->GAP3": {
+    "ci": [
+     1.2497,
+     1.8947
+    ],
+    "published_ci": [
+     1.2497,
+     1.8947
+    ],
+    "use": "FILTER"
+   },
+   "in_ban=yes->GAP3_DOWN": {
+    "ci": [
+     0.9038,
+     1.6989
+    ],
+    "published_ci": [
+     0.9038,
+     1.6989
+    ],
+    "use": "DROP"
+   },
+   "gap_count20=2+->GAP3_UP": {
+    "ci": [
+     2.4429,
+     3.3978
+    ],
+    "published_ci": [
+     2.4429,
+     3.3978
+    ],
+    "use": "FILTER"
+   },
+   "vix_level=>20->GAP3_UP": {
+    "ci": [
+     2.4036,
+     3.43
+    ],
+    "published_ci": [
+     2.4036,
+     3.43
+    ],
+    "use": "FILTER"
+   },
+   "straddle_pct=Q5->GAP3": {
+    "ci": [
+     2.9685,
+     3.7534
+    ],
+    "published_ci": [
+     2.9685,
+     3.7534
+    ],
+    "use": "FILTER"
+   },
+   "straddle_pct=Q5->GAP3_UP": {
+    "ci": [
+     2.9933,
+     4.1509
+    ],
+    "published_ci": [
+     2.9933,
+     4.1509
+    ],
+    "use": "FILTER"
+   },
+   "expiry_week=yes->OPT2X": {
+    "ci": [
+     2.3477,
+     2.7246
+    ],
+    "published_ci": [
+     2.3477,
+     2.7246
+    ],
+    "use": "FILTER"
+   },
+   "expiry_week=yes->OPT2X_PE": {
+    "ci": [
+     2.1282,
+     2.7106
+    ],
+    "published_ci": [
+     2.1282,
+     2.7106
+    ],
+    "use": "FILTER"
+   }
+  }
+ },
+ "seconds": 253.6
 }

@@ -1,13 +1,16 @@
 #!/usr/bin/env python
 """
-backtest-s3/d1-parity.py — T253 parity check: 8 of the 10 D1 confirm-list cells re-computed straight from the data
+backtest-s3/d1-parity.py — T253 parity check: the 10 D1 confirm-list cells re-computed straight from the data
 lake with code written from STRATEGY-S3-D1.md v1 + addendum A1 only (d1-build.py / d1-lift.py are NOT imported):
   F26 results_near = yes -> BIG, BIG_DOWN · F27 in_ban = yes -> GAP3, GAP3_DOWN · F17 gap_count20 = 2+ -> GAP3_UP ·
-  F23 vix_level > 20 -> GAP3_UP · F11 straddle_pct Q5 -> GAP3, GAP3_UP (quintile edges re-computed, R9)
+  F23 vix_level > 20 -> GAP3_UP · F11 straddle_pct Q5 -> GAP3, GAP3_UP (quintile edges re-computed, R9) ·
+  F28 expiry_week = yes -> OPT2X, OPT2X_PE (R6 strike match on opt_daily)
 Compares universe size, exclusions, label / feature non-NULL counts, base-rate hits, edges and the cell n / hits with
-data-s3/d1/stock_days-<period>.json and data-s3/d1/{discovery,confirmation}-cells.json, both periods.
-(Not re-done: F28 expiry_week -> OPT2X / OPT2X_PE — the R6 strike match on opt_daily. straddle_pct is read as
-stored in opt_summary; its ATM rule is not re-derived.)
+data-s3/d1/stock_days-<period>.json and data-s3/d1/{discovery,confirmation}-cells.json, both periods; for the
+confirmation period also the date-cluster bootstrap (§4: 1,000 draws of whole dates, cell AND base rate per draw)
+CI bounds (tolerance 0.05) and the FILTER / CONTEXT / DROP verdict (must be equal).
+(Not re-done: straddle_pct is read as stored in opt_summary; its ATM rule and the expiry_calendar monthly rule are
+not re-derived.)
 
 Not a new trial: same cells, same data, same frozen rules -> nothing is added to the trials ledger.
 0 network, read-only on the lake.
@@ -91,6 +94,13 @@ def window_bounds(sess, i):
     return lo, hi
 
 
+def tally(bd, key, d, v):
+    """per-date [n, hits] for the confirmation date-cluster bootstrap."""
+    t = bd.setdefault((key, d), [0, 0])
+    t[0] += 1
+    t[1] += bool(v)
+
+
 def opt2x_value(ct1, close1, high_d, ct_d):
     """R6 for the chosen contract: not traded on d-1 -> NULL; no row / no trade on d -> False; else high(d) >= 2 x close(d-1)."""
     if ct1 is None or close1 is None or not (ct1 > 0 and close1 > 0):
@@ -153,6 +163,8 @@ def opt2x_cells(con, opt_rows, out):
             if v is not None:
                 st['label_non_null'][k] += 1
                 st['hits'][k] += v
+                if p == 'confirmation':
+                    tally(st['bd'], 'base:' + k, d, v)
         w = ew.get((sym, d))
         st['feature_non_null']['expiry_week (label-valid rows)'] += w is not None
         if w:
@@ -160,6 +172,8 @@ def opt2x_cells(con, opt_rows, out):
                 if v is not None:
                     st['cells'][k][0] += 1
                     st['cells'][k][1] += v
+                    if p == 'confirmation':
+                        tally(st['bd'], k, d, v)
     out['_opt2x_meta'] = {'cash_daily_join_extra_rows': dup, 'types': sorted({k[2] for k in val})}
 
 
@@ -196,7 +210,7 @@ def run():
         return {'stock_days': 0, 'no_prev': 0, 'unexplained_25': 0, 'results_near_on_r4_rows': 0,
                 'label_non_null': {x: 0 for x in LABELS}, 'hits': {x: 0 for x in LABELS},
                 'feature_non_null': {x: 0 for x in FEATS}, 'cells': {f'{f}={b}->{lab}': [0, 0] for f, b, lab in CELLS},
-                'strad_rows': []}
+                'strad_rows': [], 'bd': {}}
     out = {p: blank() for p in PERIODS}
 
     def period_of(d):
@@ -248,8 +262,10 @@ def run():
                     if lab[x] is not None:
                         st['label_non_null'][x] += 1
                         st['hits'][x] += lab[x]
+                        if p == 'confirmation':
+                            tally(st['bd'], 'base:' + x, d[k], lab[x])
                 if f['straddle_pct'] is not None:
-                    st['strad_rows'].append((f['straddle_pct'], lab['GAP3'], lab['GAP3_UP']))
+                    st['strad_rows'].append((f['straddle_pct'], lab['GAP3'], lab['GAP3_UP'], d[k]))
                 opt_rows.append((sym, d[k], sess[pos[k] - 1], p))
                 bucket = {'results_near': None if f['results_near'] is None else ('yes' if f['results_near'] else 'no'),
                           'in_ban': None if f['in_ban'] is None else ('yes' if f['in_ban'] else 'no'),
@@ -260,6 +276,8 @@ def run():
                         cell = st['cells'][f'{fe}={b}->{lb}']
                         cell[0] += 1
                         cell[1] += lab[lb]
+                        if p == 'confirmation':
+                            tally(st['bd'], f'{fe}={b}->{lb}', d[k], lab[lb])
             start = end
 
     # the published numbers (d1-build counts + d1-lift cells)
@@ -273,7 +291,12 @@ def run():
         rows.append({'period': 'discovery', 'item': f'edge straddle_pct e{j + 1}', 'parity': round(mine, 9),
                      'published': round(pub, 9), 'match': abs(mine - pub) < 1e-9})
     for p in PERIODS:
-        q5 = [(g3, g3u) for v, g3, g3u in out[p]['strad_rows'] if v > edges[3]]
+        q5 = [(g3, g3u) for v, g3, g3u, _ in out[p]['strad_rows'] if v > edges[3]]
+        if p == 'confirmation':
+            for v, g3, g3u, dd in out[p]['strad_rows']:
+                if v > edges[3]:
+                    tally(out[p]['bd'], 'straddle_pct=Q5->GAP3', dd, g3)
+                    tally(out[p]['bd'], 'straddle_pct=Q5->GAP3_UP', dd, g3u)
         out[p]['cells']['straddle_pct=Q5->GAP3'] = [len(q5), sum(1 for g3, _ in q5 if g3)]
         out[p]['cells']['straddle_pct=Q5->GAP3_UP'] = [len(q5), sum(1 for _, g3u in q5 if g3u)]
         del out[p]['strad_rows']
@@ -304,6 +327,37 @@ def run():
                             "A1 R4 says features are not filtered. Every label is NULL on those rows, so no cell n / hits / lift changes (0 effect).")
     lifts = {p: {f'{fe}={b}->{lb}': (out[p]['cells'][f'{fe}={b}->{lb}'][1] / out[p]['cells'][f'{fe}={b}->{lb}'][0]) /
                  (out[p]['hits'][lb] / out[p]['label_non_null'][lb]) for fe, b, lb in CELLS + Q5_CELLS + OPT_CELLS} for p in PERIODS}
+    # date-cluster bootstrap (§4) re-implemented: resample whole confirmation dates, cell rate AND base rate per draw.
+    # Same generator + seed as d1-lift (PCG64 20261015; 1,000 row-wise draws = its one (1000, n) call, same stream)
+    # -> measured 10-21: bounds equal exactly. The 0.05 tolerance only matters if the draw order changes; the Use
+    # verdict must be equal. So this checks the date grouping + per-draw cell / base arithmetic, not the RNG.
+    bd = out['confirmation']['bd']
+    dates = sorted({d for _, d in bd})
+    ix = {d: i for i, d in enumerate(dates)}
+    rng = np.random.default_rng(20261015)
+    W = np.stack([np.bincount(rng.integers(0, len(dates), len(dates)), minlength=len(dates)) for _ in range(1000)]).astype(float)
+    def vec(key):
+        n, h = np.zeros(len(dates)), np.zeros(len(dates))
+        for (k, d), (a, b) in bd.items():
+            if k == key:
+                n[ix[d]] += a; h[ix[d]] += b
+        return n, h
+    rows.append({'period': 'confirmation', 'item': 'bootstrap dates', 'parity': len(dates), 'published': conf['dates'], 'match': len(dates) == conf['dates']})
+    pub_rows = {(x['feature'], x['bucket'], x['label']): x for x in conf['rows']}
+    boot = {}
+    for fe, b, lb in CELLS + Q5_CELLS + OPT_CELLS:
+        nc, hc = vec(f'{fe}={b}->{lb}'); nb, hb = vec('base:' + lb)
+        with np.errstate(divide='ignore', invalid='ignore'):
+            lift = (W @ hc / (W @ nc)) / (W @ hb / (W @ nb))
+        lo, hi = (float(np.nanpercentile(lift, q)) for q in (2.5, 97.5))
+        pt = lifts['confirmation'][f'{fe}={b}->{lb}']
+        use = 'FILTER' if lo > 1 and pt >= 1.5 else ('CONTEXT' if lo > 1 else 'DROP')
+        pr_ = pub_rows[(fe, b, lb)]
+        boot[f'{fe}={b}->{lb}'] = {'ci': [round(lo, 4), round(hi, 4)], 'published_ci': [round(v, 4) for v in pr_['lift_ci_boot']], 'use': use}
+        for nm, mine, pub in (('lo', lo, pr_['lift_ci_boot'][0]), ('hi', hi, pr_['lift_ci_boot'][1])):
+            rows.append({'period': 'confirmation', 'item': f'boot CI {nm} {fe}={b}->{lb} (tol 0.05)', 'parity': round(mine, 3),
+                         'published': round(pub, 3), 'match': abs(mine - pub) <= 0.05})
+        rows.append({'period': 'confirmation', 'item': f'use {fe}={b}->{lb}', 'parity': use, 'published': pr_['use'], 'match': use == pr_['use']})
     all_match = all(r['match'] for r in rows)
     res = {'study': 'T253 D1 parity (independent re-computation, not a trial)',
            'cells': [f'{fe}={b}->{lb}' for fe, b, lb in CELLS + Q5_CELLS + OPT_CELLS],
@@ -314,6 +368,7 @@ def run():
            'not_checked': ['straddle_pct value itself (opt_summary ATM rule, L2 build_l2.py)', 'expiry_week monthly-expiry rule (expiry_calendar, L2)'],
            'opt2x_meta': out['_opt2x_meta'], 'expiry_week_non_null_label_valid': {p: out[p]['feature_non_null']['expiry_week (label-valid rows)'] for p in PERIODS},
            'announcedAt_offsets': tz, 'all_match': all_match, 'findings': findings, 'rows': rows, 'lift_parity': lifts,
+           'bootstrap_parity': {'draws': 1000, 'seed': 20261015, 'rng': 'numpy default_rng (own stream)', 'cells': boot},
            'seconds': round(time.time() - t0, 1)}
     f = os.path.join(ROOT, 'reports', 's3', f'd1-parity-{datetime.date.today().isoformat()}.json')
     with open(f + '.tmp', 'w', encoding='utf8') as fh:
@@ -365,6 +420,11 @@ def selftest():
     ok('window d-3 .. d+3 in sessions', window_bounds(s, 3) == ('2024-01-01', '2024-01-09'))
     ok('window beyond last session = calendar days', window_bounds(s, 5) == ('2024-01-03', '2024-01-11'))
     ok('window start before 3 sessions -> lo None', window_bounds(s, 2)[0] is None)
+    # bootstrap per-date tally
+    bd = {}
+    for d, v in (('2024-01-01', True), ('2024-01-01', False), ('2024-01-02', 1)):
+        tally(bd, 'k', d, v)
+    ok('tally per (key, date) = [n, hits]', bd == {('k', '2024-01-01'): [2, 1], ('k', '2024-01-02'): [1, 1]})
     passed = sum(1 for _, v in res if v)
     for n, v in res:
         if not v:
