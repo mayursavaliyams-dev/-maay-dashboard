@@ -92,6 +92,13 @@ Q1 ≤ e1 < Q2 ≤ e2 < Q3 ≤ e3 < Q4 ≤ e4 < Q5 (R9).
 - **Bootstrap parity (2026-10-21 16:2x, trial નથી):** એ જ script હવે confirmation ના date-cluster bootstrap (§4) પણ ફરી ગણે છે —
   1,677 તારીખ, 10 cell ના CI નીચો / ઊંચો છેડો અને FILTER / DROP નિર્ણય: **127 માંથી 127 બરાબર** (9 FILTER, 1 DROP). એક જ
   seed (20261015) અને એ જ ક્રમ → CI બરાબર એકસરખા (તફાવત 0); એટલે આ તારીખ-જૂથ અને ગણતરી તપાસે છે, random generator નહીં.
+- **Reproducibility (2026-10-21 20:5x, અનિયમિત સમયચક્ર, trial નથી):** `d1-build.py` ફરીથી બંને table — discovery
+  (342,197 stock-days, 312 stocks, 192 s) અને confirmation (309,337 stock-days, 311 stocks, 243 s) — બંને નવે
+  parquet નો SHA-1 published JSON માંthal frozen `table_sha1` બરાબર: discovery `c31d397f…` (બે ટેબલ, બંને
+  નિષ્ફળ), confirmation `b82a2e92…`. આદોના JSON માંthal ફાકટા તફાવત = વાપરેલો સમય (seconds) જ — દરેક અન્ય કી
+  (spec_sha1, stock_days, stocks, excluded, label/feature non-NULL, results_meetings_used) સમાન. `test/s3` 19/19 files
+  pass. `data-s3/d1/stock_days-*.parquet` (35 + 36 MB) અને `confirmation-concentration.json` (duplicate,
+  confirmation-cells માંthal rows[].concentration માંthal અમલગુજારા) untracked રહી છે — ગિત શાખામાંthal નહીં.
 
 ## 7. Regime (descriptive, test નથી)
 
