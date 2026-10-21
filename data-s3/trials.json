@@ -134,6 +134,13 @@
    "rows": 12,
    "note": "S3_ADJUST_CA=1, PF moves <= 0.004",
    "at": "2026-10-14 09:27 IST"
+  },
+  {
+   "study": "D1 discovery",
+   "run": "d1-discovery-2026-10-21",
+   "rows": 972,
+   "note": "every tested (feature,bucket,label) cell, BH q 0.05, window 2012-2019",
+   "at": "2026-10-21 09:21 IST"
   }
  ]
 }
