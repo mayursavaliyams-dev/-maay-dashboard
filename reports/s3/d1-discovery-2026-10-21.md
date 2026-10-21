@@ -89,6 +89,9 @@ Q1 ≤ e1 < Q2 ≤ e2 < Q3 ≤ e3 < Q4 ≤ e4 < Q5 (R9).
   ફરી ન ગણ્યું: opt_summary નો straddle ATM નિયમ અને expiry_calendar નો monthly નિયમ (L2 ના value એમ જ વાંચ્યા).
   નાનો તફાવત (અસર 0): d1-build R4 વાળી હરોળો (discovery 79, confirmation 47) પર F26 results_near NULL રાખે છે, જ્યારે A1 R4
   "features filter નહીં" કહે છે — એ હરોળોમાં દરેક label NULL છે, એટલે કોઈ cell નો n / hits / lift બદલાતો નથી.
+- **Bootstrap parity (2026-10-21 16:2x, trial નથી):** એ જ script હવે confirmation ના date-cluster bootstrap (§4) પણ ફરી ગણે છે —
+  1,677 તારીખ, 10 cell ના CI નીચો / ઊંચો છેડો અને FILTER / DROP નિર્ણય: **127 માંથી 127 બરાબર** (9 FILTER, 1 DROP). એક જ
+  seed (20261015) અને એ જ ક્રમ → CI બરાબર એકસરખા (તફાવત 0); એટલે આ તારીખ-જૂથ અને ગણતરી તપાસે છે, random generator નહીં.
 
 ## 7. Regime (descriptive, test નથી)
 
