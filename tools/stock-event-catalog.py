@@ -27,6 +27,7 @@ def build(source, destination, audit, database):
     study = json.loads(source.read_text(encoding='utf-8-sig'))
     db = sqlite3.connect(database.resolve().as_uri()+'?mode=ro', uri=True)
     eligible = set(db.execute('SELECT symbol,date FROM stocks'))
+    eligible.update(db.execute('SELECT DISTINCT symbol,date FROM options'))
     db.close()
     input_events = study.get('events', [])
     selected = [r for r in input_events if (r['event']['symbol'], r.get('reactionSession')) in eligible]
@@ -50,7 +51,8 @@ def build(source, destination, audit, database):
              '**પ્રાથમિક diagnostic અહેવાલ.** Calendar, news attribution અને corporate actionsની મર્યાદા દરેક reportમાં વાંચવી. આ validated prediction નથી.',
              '', '| Stock | Event groups | વિગત |', '|---|---:|---|']
     seen, exported = set(), 0
-    for symbol in sorted(grouped):
+    report_symbols = sorted(set(grouped) | set(moves))
+    for symbol in report_symbols:
         slug = re.sub(r'[^A-Za-z0-9_-]', '_', symbol)
         if not slug or slug.lower() in seen:
             raise ValueError('Unsafe/colliding symbol filename')
@@ -65,9 +67,9 @@ def build(source, destination, audit, database):
         exported += len(events)
     lines += ['', '**આગળનું પગલું:** source અને સુધારેલા dataset સાથે પરિણામ ચકાસવા.', '']
     (destination/'index-gu.md').write_text('\n'.join(lines), encoding='utf-8')
-    manifest = dict(source=str(source), symbols=len(grouped), exportedEvents=exported,
+    manifest = dict(source=str(source), symbols=len(report_symbols), symbolsWithEvents=sum(bool(grouped[s]) for s in report_symbols), exportedEvents=exported,
                     expectedEvents=len(selected), inputEvents=len(input_events), excludedEvents=len(excluded),
-                    eligibilityBasis='Dated historical F&O cash universe; no inference that excluded symbols never qualified',
+                    eligibilityBasis='Dated historical option or F&O-filtered cash records; no inference that excluded symbols never qualified',
                     studyClass=study.get('studyClass'),
                     countUnit='DISTINCT_SYMBOLS_NOT_UNIQUE_COMPANIES', final=False)
     assert exported == manifest['expectedEvents']
