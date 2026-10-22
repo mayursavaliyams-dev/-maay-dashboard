@@ -57,34 +57,21 @@ const addYm = (ym, k) => { const [y, m] = ym.split('-').map(Number); const t = m
 
 /** month-level kind per index instrument, from the L2 expiry_calendar table (T251): 'weekly' iff any expiry
     listed in the month carries kind 'weekly' (L2 rule: those exist only in a weeklies-only month), else
-    'monthly'. The L2 builder's old-horizon rows carry non-YYYY-MM ym keys ('12-05-3') — drop them; only
-    20xx months feed the plan. Cached in data-s3/e5opt-kinds.json. → { NIFTY: { '2024-03': 'weekly', … } } */
+    'monthly'. The L2 builder's old-horizon rows carry non-YYYY-MM ym keys ('12-05-3') — the helper drops
+    them; only 20xx months feed the plan. Cached in data-s3/e5opt-kinds.json. → { NIFTY: { '2024-03': 'weekly', … } }
+    The helper is the committed backtest-s3/lake/monthly-kinds.py (0 Dhan calls, lake source only). */
 function kindsFromL2() {
   if (fs.existsSync(KINDS)) return JSON.parse(fs.readFileSync(KINDS, 'utf8')).k;
   const dir = path.join(D.DS3, 'lake', 'parquet', 'expiry_calendar');
   if (!fs.existsSync(dir)) throw new Error('no data-s3/lake/parquet/expiry_calendar — build the lake first (T251)');
-  /* the Python helper is written to a .py file (multi-line `python -c` does not survive the Windows command
-     line) and run — the same DuckDB + lake source build_l2.py reads */
-  const pyScript = path.join(ROOT, 'data-s3', 'tmp-e5opt-kinds.py');
-  const py = `import duckdb, json, re
-con = duckdb.connect()
-sql = """
-SELECT sym, substr(expiry::VARCHAR, 1, 7) AS ym,
-       bool_or(kind = 'weekly') AS wk
-FROM read_parquet(${JSON.stringify(path.join(dir, '*', 'part.parquet').replace(/\\/g, '/'))})
-WHERE sym IN (${INDEX4.map((s) => `'${s}'`).join(', ')})
-GROUP BY sym, ym
-"""
-res = {}
-for sym, ym, wk in con.sql(sql).fetchall():
-    if not re.match(r'^20\\d\\d-', ym): continue        # drop the L2 builder's old-horizon '12-05-3'-style keys
-    res.setdefault(sym, {})[ym] = 'weekly' if wk else 'monthly'
-print(json.dumps(res))
-`;
-  fs.writeFileSync(pyScript, py);
-  const out = execSync(`python ${JSON.stringify(pyScript)}`, { maxBuffer: 1 << 29, encoding: 'utf8' });
+  const helper = path.join(ROOT, 'backtest-s3', 'lake', 'monthly-kinds.py');
+  const out = execSync(`python ${JSON.stringify(helper)} --symbols ${INDEX4.join(',')}`, { maxBuffer: 1 << 29, encoding: 'utf8' });
   const j = JSON.parse(out.trim().split('\n').pop());
-  fs.writeFileSync(KINDS, JSON.stringify({ builtAt: new Date().toISOString(), source: 'data-s3/lake/parquet/expiry_calendar (build_l2.py rule; kind of the LAST-LISTED expiry of the month)', k: j }, null, 1));
+  fs.writeFileSync(KINDS, JSON.stringify({
+    builtAt: new Date().toISOString(),
+    source: `python ${path.relative(ROOT, helper)} over data-s3/lake/parquet/expiry_calendar (build_l2.py rule; month kind = 'weekly' iff any expiry row of the month is weekly)`,
+    k: j,
+  }, null, 1));
   return j;
 }
 

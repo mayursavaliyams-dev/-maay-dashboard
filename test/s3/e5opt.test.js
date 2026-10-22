@@ -42,4 +42,25 @@ ok(JSON.stringify(P.STRIKES) === '[-2,-1,0,1,2]', 'strike offsets ATM−2 … AT
 ok(JSON.stringify(P.INDEX4) === '["NIFTY","BANKNIFTY","FINNIFTY","MIDCPNIFTY"]', 'index-only instruments per the frozen §4');
 ok(P.EXP_FROM.NIFTY === '2020-07' && P.EXP_FROM.MIDCPNIFTY === '2021-12', 'EXP_FROM = the measured index option starts (never signal months before them)');
 
+/* cached kinds map parity: the committed cache equals the committed lake helper's output (order-insensitive) —
+   the cache is what a later fetch run reads, so the two sources must agree (0 Dhan, DuckDB read only) */
+{
+  const fs = require('fs'), path = require('path');
+  const { execSync } = require('child_process');
+  const ROOT = path.join(__dirname, '..', '..');
+  const cache = path.join(ROOT, 'data-s3', 'e5opt-kinds.json');
+  if (fs.existsSync(cache)) {
+    const k1 = JSON.parse(fs.readFileSync(cache, 'utf8')).k;
+    const k2 = JSON.parse(execSync(`python "${path.join(ROOT, 'backtest-s3', 'lake', 'monthly-kinds.py').replace(/\\/g, '/')}"`, { maxBuffer: 1 << 29, encoding: 'utf8' }).trim());
+    const norm = (x) => { const o = {}; for (const s of Object.keys(x).sort()) { const d = {}; for (const kk of Object.keys(x[s]).sort()) d[kk] = x[s][kk]; o[s] = d; } return o; };
+    ok(JSON.stringify(norm(k1)) === JSON.stringify(norm(k2)), 'cached e5opt-kinds.json == backtest-s3/lake/monthly-kinds.py output (lake source, not bhavcopy)');
+    const spot = k1.NIFTY;
+    ok(spot && spot['2024-03'] === 'weekly' && spot['2026-04'] === 'weekly' && spot['2026-12'] === 'monthly', 'spot: NIFTY 2024-03 + 2026-04 WEEKLY months, 2026-12 MONTHLY (weekly era measured 2019 → 2026-11)');
+    const fspot = k1.FINNIFTY;
+    ok(fspot && fspot['2025-06'] === 'monthly' && fspot['2024-12'] === 'monthly' && fspot['2024-11'] === 'weekly', 'spot: FINNIFTY all-monthly from 2024-12 (2024-11 still weekly)');
+  } else {
+    ok(true, 'no cached kinds map present — parity check skipped (kindsFromL2 builds it on demand)');
+  }
+}
+
 console.log(`e5opt.test: ${n} passed`);
