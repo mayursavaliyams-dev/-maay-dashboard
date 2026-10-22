@@ -347,6 +347,16 @@ function futureOf(underlying, day) {
   return best;
 }
 
+/** the near-month NSE FUTURE rows (FUTSTK / FUTIDX) of an underlying, as the Dhan master lists them
+    (the exchange lists at most three contracts per underlying): [{ securityId, exchange, expiry }] */
+function futuresOf(underlying, day) {
+  const m = _loadMaster(); const u = normUnderlying(underlying); const d = isoDay(day);
+  if (!m || !u || !d) return [];
+  const out = new Map();
+  for (const e of m.expiries.get(u) || []) if (e >= d) for (const r of m.byKey.get(keyOf(u, e)) || []) if (r.t === 'FUT' && r.exch === 'NSE' && !out.has(e)) out.set(e, { securityId: r.sid, exchange: r.exch, expiry: e });
+  return [...out.values()].sort((x, y) => (x.expiry < y.expiry ? -1 : 1)).slice(0, 3);
+}
+
 /** the expiries the Dhan master lists for one underlying (options and futures), ascending. [] when unknown. */
 function expiriesOf(underlying) {
   const m = _loadMaster(); const u = normUnderlying(underlying);
@@ -493,7 +503,7 @@ function _useFiles({ master = null, store = null } = {}) { _resetForTests(); _fi
 function _resetForTests() { _persist = false; _m = null; _mCheckedAt = 0; _mError = null; _store = null; _storeDirty = false; _storeWrittenAt = 0; _warned = new Set(); byPath.clear(); byPathOverflow = 0; for (const k of Object.keys(stats)) stats[k] = k === 'lastTruncatedPath' ? null : 0; }
 
 module.exports = {
-  formatContract, resolveContract, nameOf, contractsOf, expiriesOf, foStocks, futureOf, enrich, noteExpiryList, expirySource, status, enablePersistence,
+  formatContract, resolveContract, nameOf, contractsOf, expiriesOf, foStocks, futureOf, futuresOf, enrich, noteExpiryList, expirySource, status, enablePersistence,
   normType, normUnderlying, isoDay, fmtDate, fmtStrike, DASH,
   _paths: { MASTER, STORE }, _resetForTests, _useFiles, _flushStore,
 };

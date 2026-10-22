@@ -110,7 +110,7 @@ class DhanHistory {
 
   _loadMap() {
     if (this._map) return this._map;
-    try { this._map = JSON.parse(fs.readFileSync(MAP_FILE(), 'utf8')).map || {}; }
+    try { this._map = (require('./safe-write').readJsonSync(MAP_FILE(), { fallback: null }) || {}).map || {}; }
     catch (e) { this._map = {}; this._stats.lastError = `instrument map unreadable: ${e.message}`; }
     return this._map;
   }

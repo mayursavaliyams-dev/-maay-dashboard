@@ -108,7 +108,7 @@ class UpstoxHistory {
     if (this._master && this._masterDay === today) return this._master;
     const file = this.dir ? path.join(this.dir, `upstox-instruments-${today}.json`) : null;
     if (file && fs.existsSync(file)) {
-      try { this._master = JSON.parse(fs.readFileSync(file, 'utf8')); this._masterDay = today; this.stats.masterRows = Object.keys(this._master.opt).length + Object.keys(this._master.eq).length; return this._master; } catch (_) { /* rebuilt below */ }
+      try { this._master = require('../safe-write').readJsonSync(file, { fallback: null }); this._masterDay = today; this.stats.masterRows = Object.keys(this._master.opt).length + Object.keys(this._master.eq).length; return this._master; } catch (_) { /* rebuilt below */ }
     }
     const rows = [];
     if (this.masterLoader) rows.push(...(await this.masterLoader()));

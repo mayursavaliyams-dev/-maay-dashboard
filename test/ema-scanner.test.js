@@ -448,7 +448,9 @@ console.log('\nrollback');
     'stock-paper-movement.js': 3, [path.join('test', 'stock-paper-movement.test.js')]: 3,
     // Existing optional exporter: held routes/metadata + candle utilities/cache paths only.
     // These entries register dependencies, not exporter activation or subscriptions.
-    'ami-export.js': 8, [path.join('tools', 'ami-backfill.js')]: 1 };
+    'ami-export.js': 8, [path.join('tools', 'ami-backfill.js')]: 1,
+    /* S3 backtest tools read the scanner's indicators module by path (read-only, never registers) */
+    [path.join('tools', 'bt-ema-st-12y.js')]: 3, [path.join('tools', 'bt-ema-vix-split.js')]: 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

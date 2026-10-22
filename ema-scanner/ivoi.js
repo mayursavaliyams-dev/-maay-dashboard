@@ -281,7 +281,7 @@ class IvOiStore {
       let c = this.closes.get(d);
       if (!c) {
         const cf = path.join(this.dir, `close-${d}.json`);
-        try { c = fs.existsSync(cf) ? JSON.parse(fs.readFileSync(cf, 'utf8')) : null; } catch (_) { c = null; }
+        try { c = fs.existsSync(cf) ? require('../safe-write').readJsonSync(cf, { fallback: null }) : null; } catch (_) { c = null; }
         if (!c) {
           c = {};
           try {

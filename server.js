@@ -1594,7 +1594,7 @@ function _loadOptCandles(inst, strike, type, days = 7) {
       const files = fs2.readdirSync(_optCandDir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(-days);
       for (const f of files) {
         if (f.slice(0, 10) === today) continue;                        // today comes from memory (fresher)
-        try { const j = JSON.parse(fs2.readFileSync(path2.join(_optCandDir, f), 'utf8')); if (j.series && j.series[key]) push(j.series[key]); } catch (_) {}
+        try { const j = require('./safe-write').readJsonSync(path2.join(_optCandDir, f), { fallback: null }); if (j && j.series && j.series[key]) push(j.series[key]); } catch (_) {}
       }
     }
   } catch (e) { _noteCatch('opt-candles-dir-unreadable', e); }   // absent dir never throws (existsSync); this is UNREADABLE
@@ -2552,7 +2552,7 @@ function _persistMarketState() {
 function _restoreMarketState() {
   try {
     if (!_persistFs.existsSync(_persistPath)) return;
-    const s = JSON.parse(_persistFs.readFileSync(_persistPath, 'utf8'));
+    const s = require('./safe-write').readJsonSync(_persistPath, { fallback: null });
     if (s.date !== todayDate) return;     // stale (yesterday or earlier)
     if (s.sensex) {
       orbHigh = s.sensex.orbHigh;  orbLow = s.sensex.orbLow;
@@ -5429,7 +5429,7 @@ function _loadConfigOverrides() {
   try {
     const fs = require('fs');
     if (fs.existsSync(CONFIG_OVERRIDE_PATH)) {
-      const data = JSON.parse(fs.readFileSync(CONFIG_OVERRIDE_PATH, 'utf8'));
+      const data = require('./safe-write').readJsonSync(CONFIG_OVERRIDE_PATH, { fallback: null });
       if (engine?.setConfig)      engine.setConfig(data);
       if (niftyEngine?.setConfig) niftyEngine.setConfig(data);
       console.log(`[config] Loaded overrides from ${CONFIG_OVERRIDE_PATH}`);
@@ -5498,7 +5498,7 @@ app.patch('/api/strategy-config', (req, res) => {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     let existing = {};
     if (fs.existsSync(CONFIG_OVERRIDE_PATH)) {
-      try { existing = JSON.parse(fs.readFileSync(CONFIG_OVERRIDE_PATH, 'utf8')); } catch(_) {}
+      try { existing = require('./safe-write').readJsonSync(CONFIG_OVERRIDE_PATH, { fallback: null }) || {}; } catch(_) {}
     }
     const merged = { ...existing, ...applied };
     fs.writeFileSync(CONFIG_OVERRIDE_PATH, JSON.stringify(merged, null, 2));
@@ -7195,7 +7195,7 @@ const _btState = { running: false, error: null, startedAt: null };
 app.get('/api/backtest/real', (req, res) => {
   try {
     if (!_btFs.existsSync(_btResultFile)) return res.json({ available: false });
-    const trades = JSON.parse(_btFs.readFileSync(_btResultFile, 'utf8')) || [];
+    const trades = require('./safe-write').readJsonSync(_btResultFile, { fallback: null }) || [];
     if (!Array.isArray(trades) || !trades.length) return res.json({ available: false });
     const n = trades.length;
     const wins = trades.filter(t => (+t.pnl || 0) > 0).length;
@@ -7254,7 +7254,7 @@ const _btStratFile = _btPath.join(__dirname, 'bt-data', 'result-strategies.json'
 app.get('/api/backtest/report', (req, res) => {
   try {
     if (!_btFs.existsSync(_btStratFile)) return res.json({ ok: false, available: false, reason: 'run bt-strategies.js first' });
-    const data = JSON.parse(_btFs.readFileSync(_btStratFile, 'utf8')) || {};
+    const data = require('./safe-write').readJsonSync(_btStratFile, { fallback: null }) || {};
     const trades = data.trades || {};
     const names = Object.keys(trades);
     if (!names.length) return res.json({ ok: false, available: false, reason: 'no strategy trades on file' });
@@ -11634,7 +11634,7 @@ function _recordGexVix(ctx, c, today) {
 const { SignalPaperEngine } = require('./signal-paper-engine');
 const _SIG_PAPER_PATH = _sigPath.join(__dirname, 'data', 'signal-paper-positions.json');
 const signalPaperEngine = new SignalPaperEngine({ enabled: String(process.env.SIGNAL_PAPER_ENABLED || 'true') !== 'false' });
-try { signalPaperEngine.load(JSON.parse(_sigFs.readFileSync(_SIG_PAPER_PATH, 'utf8'))); } catch (_) {}
+try { signalPaperEngine.load(require('./safe-write').readJsonSync(_SIG_PAPER_PATH, { fallback: null })); } catch (_) {}
 // apply persisted on/off from config-overrides if present
 try { if (_strangleCfg && typeof _strangleCfg.SIGNAL_PAPER_ENABLED === 'boolean') signalPaperEngine.enabled = _strangleCfg.SIGNAL_PAPER_ENABLED; } catch (_) {}
 function _persistSignalPaper() { try { _sigFs.writeFileSync(_SIG_PAPER_PATH, JSON.stringify(signalPaperEngine.toJSON(), null, 2)); } catch (_) {} }
@@ -12885,7 +12885,7 @@ app.get('/api/opthl-archive', (req, res) => {
       try { availableDates = fs2.readdirSync(_optHLDir).filter(f => f.endsWith('.json')).map(f => f.replace('.json', '')).sort(); } catch (_) {}
       return res.status(404).json({ error: 'no archive for ' + date, availableDates });
     }
-    const data = JSON.parse(fs2.readFileSync(file, 'utf8'));
+    const data = require('./safe-write').readJsonSync(file, { fallback: null });
     const inst = req.query.inst ? String(req.query.inst).toUpperCase() : null;
     if (inst) return res.json({ date: data.date, savedAt: data.savedAt, inst, strikes: (data.strikes || {})[inst] || {} });
     res.json(data);
@@ -13712,7 +13712,7 @@ app.get('/api/opt-at-low/verify', (req, res) => {
         note: 'This is an absence of evidence, not a clean bill of health.' });
     }
 
-    const series = JSON.parse(fs2.readFileSync(file, 'utf8')).series || {};
+    const series = (require('./safe-write').readJsonSync(file, { fallback: null }) || {}).series || {};
     let checked = 0, lowMismatch = 0, highMismatch = 0, notInCandles = 0;
     const detail = [];
     for (const r of rows) {
@@ -15459,6 +15459,9 @@ try { require('./running-strikes.mount').mount(app); console.log('[running-strik
 try { require('./reaction-ladder').mount(app); console.log('[reaction-ladder] mounted — results-day ATM ±N re-centred on the live price (config/reaction-ladder.json), /api/reaction-ladder/status'); } catch (e) { console.error('[reaction-ladder] mount failed:', e.message); }
 try { require('./watchlist-fo.mount.js').mount(app); console.log('[watchlist-fo] mounted — /api/watchlist/fo-live (+ ?since=, /status), WS /ws/watchlist-fo after listen, 0 Dhan calls'); } catch (e) { console.error('[watchlist-fo] mount failed:', e.message); }
 try { require('./subscription-manager.mount.js').mount(app); console.log('[subscriptions] mounted — dynamic WS option set (config/subscriptions.json; dryRun / killSwitch), /api/subscriptions/status|plan|report'); } catch (e) { console.error('[subscriptions] mount failed:', e.message); }
+/* >>> ami-export (owner 2026-10-15, docs/AMIBROKER-FREE-DATA.md) — free delayed data for AmiBroker: read-only, 0 new Dhan calls, no order code >>> */
+try { require('./ami-export.mount.js').mount(app, { fetch: (p, ms) => _stFetch(p, ms), now: () => Date.now() }); console.log('[ami-export] mounted — free AmiBroker feed: intraday closed 1-min (REST stocks/indices, WS options, futures tap) + EOD bhavcopy, /api/ami-export/*'); } catch (e) { console.error('[ami-export] mount failed:', e.message); }
+/* <<< ami-export <<< */
 /* <<< api-calls mount <<< */
 /* >>> boot-reasons (T36, docs/228 "T36") — one row per start in data/logs/boot-reasons.jsonl + GET /api/boot-reasons; read only, no order code >>> */
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
@@ -15496,6 +15499,9 @@ catch (e) { console.error('[all-stock-news] mount failed:', e.message); }
 let _stockPaper = null;
 try { _stockPaper = require('./stock-paper.mount.js').mount(app, { control, gate: _paperGate }); console.log('[stock-paper] mounted — PAPER ONLY, route prefix /api/stock-paper'); }
 catch (e) { console.error('[stock-paper] mount failed:', e.message); }
+/* VIX>20 + EMA9/21 daily cross → CE 20d paper forward-test (docs/EMA-ST-12Y-FULL-REPORT) */
+try { require('./ema-vix-forward')(app); console.log('[ema-vix-forward] mounted — /api/ema-vix-forward/status · VIX>20 gate · CE 20d · PAPER'); }
+catch (e) { console.error('[ema-vix-forward] mount failed:', e.message); }
 const _ndHttpServer = app.listen(PORT, '0.0.0.0', async () => {
   // Connect Redis + restore today's high/low data
   await redisStore.connect();

@@ -79,7 +79,7 @@ function takeLock(dir) {
   try { fs.writeFileSync(f, body, { flag: 'wx' }); HELD.add(f); return { ok: true, file: f }; }
   catch (e) { if (e.code !== 'EEXIST') return { ok: false, file: f, why: e.message }; }
   let j = null, age = Infinity;
-  try { j = JSON.parse(fs.readFileSync(f, 'utf8')); age = Date.now() - fs.statSync(f).mtimeMs; } catch (_) { /* unreadable = stale */ }
+  try { j = require('../safe-write').readJsonSync(f, { fallback: null }); age = Date.now() - fs.statSync(f).mtimeMs; } catch (_) { /* unreadable = stale */ }
   if (j && j.pid && j.pid !== process.pid && pidAlive(j.pid) && age < LOCK_STALE_MS) return { ok: false, file: f, why: `process ${j.pid} holds the ledger (since ${j.startedAt})` };
   try { fs.writeFileSync(f, body); HELD.add(f); return { ok: true, file: f, tookOver: j ? j.pid : null }; } catch (e) { return { ok: false, file: f, why: e.message }; }
 }
@@ -256,7 +256,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     } catch (_) { /* a cache that cannot be tidied is still a cache */ }
   }
   const warmFile = (key, kind) => (warmDir ? path.join(warmDir, `${String(key).replace(/[^A-Za-z0-9_-]/g, '_')}.${kind}.json`) : null);
-  const readJson = (f) => { try { return f && fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; } catch (_) { return null; } };
+  const readJson = (f) => { try { return f && fs.existsSync(f) ? require('../safe-write').readJsonSync(f, { fallback: null }) : null; } catch (_) { return null; } };
   async function intradayCached(key, id, from, today, desc = null) {
     const f = warmFile(key, '1m');
     const c = readJson(f);
@@ -1513,7 +1513,7 @@ module.exports = function mountEmaScanner(app, deps = {}) {
     ws,
   };
   return { tick, warmup, refreshBoard, report, writeReport, statusView, book, state: st, ivoi: ivs, ws, stop: () => { if (timer) clearInterval(timer); if (ws) ws.stop(); try { ivs.flush(); } catch (_) { /* best effort */ }
-    if (lock.file && writer && HELD.has(lock.file)) { HELD.delete(lock.file); try { const j = JSON.parse(fs.readFileSync(lock.file, 'utf8')); if (j.pid === process.pid) fs.unlinkSync(lock.file); } catch (_) { /* already gone */ } } for (const r of clients) { try { r.end(); } catch (_) { /* gone */ } } clients.clear(); } };
+    if (lock.file && writer && HELD.has(lock.file)) { HELD.delete(lock.file); try { const j = require('../safe-write').readJsonSync(lock.file, { fallback: null }); if (j && j.pid === process.pid) fs.unlinkSync(lock.file); } catch (_) { /* already gone */ } } for (const r of clients) { try { r.end(); } catch (_) { /* gone */ } } clients.clear(); } };
 };
 /* T77: the mounted scanner's FINAL-bar door for ema-cross (null until mounted) */
 module.exports.peek = () => LIVE.current;

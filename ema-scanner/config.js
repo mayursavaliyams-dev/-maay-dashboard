@@ -311,7 +311,7 @@ function load(file) {
   const f = file || process.env.EMA_SCANNER_CONFIG || DEFAULT_FILE;
   if (_cache && _cacheFile === f) return _cache;
   let raw;
-  try { raw = JSON.parse(fs.readFileSync(f, 'utf8')); }
+  try { raw = require('../safe-write').readJsonSync(f, { fallback: null }); }
   catch (e) { throw new Error(`ema-scanner config unreadable (${f}): ${e.message}`); }
   let layer;
   try { layer = applyOptionSystem(raw, OC.load()); }

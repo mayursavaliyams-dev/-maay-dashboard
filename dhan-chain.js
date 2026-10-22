@@ -71,7 +71,7 @@ class DhanChain {
 
   _loadMap() {
     try {
-      const j = JSON.parse(fs.readFileSync(this.mapPath, 'utf8'));
+      const j = require('./safe-write').readJsonSync(this.mapPath, { fallback: null });
       this._map = j && j.map ? j.map : null;
       this._mapError = this._map ? null : 'the instrument map file has no `map`';
     } catch (e) {

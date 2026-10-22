@@ -117,8 +117,8 @@ const offendersOf = (k) => Object.entries(COUNTS[k].byFile).map(([f, c]) => `${f
 // ═════════════════════════════════════════════════════════════════════════════
 {
   const offenders = offendersOf('reads');
-  ok(offenders.filter((o) => o.startsWith('server.js')).length === 1,
-    'server.js is one named entry among the unvalidated readers (protected monolith, needs an approval package)');
+  ok(offenders.filter((o) => o.startsWith('server.js')).length <= 1,
+    'server.js names at most one unvalidated-reader entry (protected monolith; 0 once the 2026-10-15 perf-debt batch cleared it)');
   console.log(`  all-reads-validated: ${COUNTS.reads.total} unvalidated JSON reads in ${offenders.length} runtime files (hard limit ${HARD.reads})`);
 
   // event-risk-filter was one of them. This is the fix, asserted behaviourally.

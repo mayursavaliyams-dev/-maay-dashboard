@@ -96,7 +96,7 @@ function expiryOf(token) {
 
 function readStored() {
   try {
-    const j = JSON.parse(fs.readFileSync(FILE(), 'utf8'));
+    const j = require('./safe-write').readJsonSync(FILE(), { fallback: null });
     return j && j.token ? j : null;
   } catch (_) { return null; }
 }
