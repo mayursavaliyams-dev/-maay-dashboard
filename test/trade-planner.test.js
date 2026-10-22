@@ -1,6 +1,7 @@
 /**
  * Trade planner (Phase 4) — unit tests. Run: node test/trade-planner.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const { planTrade, halfKelly, roundToStep } = require('../trade-planner');

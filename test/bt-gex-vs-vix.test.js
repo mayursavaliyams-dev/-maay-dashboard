@@ -2,6 +2,7 @@
  * GEX-vs-VIX harness (#4) — unit tests. Run: node test/bt-gex-vs-vix.test.js
  * Uses deterministic synthetic data with a KNOWN answer to validate the method.
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const B = require('../bt-gex-vs-vix');

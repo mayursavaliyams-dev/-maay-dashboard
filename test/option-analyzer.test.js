@@ -25,6 +25,7 @@
  *             request (`spotPrice`, `strikePitch`). Two concurrent chain requests for
  *             different instruments can interleave. C1c-9 does not deepen this: it passes
  *             `inst` as an ARGUMENT rather than adding `optionAnalyzer.inst`.
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

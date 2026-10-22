@@ -7,6 +7,7 @@
  *   2. it DETECTS drift when the broker disagrees — including the exact defect this whole
  *      migration series existed to kill (a lot size of 75 where the broker says 65)
  *   3. it distinguishes a broker OUTAGE from actual drift. Silence is not agreement.
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

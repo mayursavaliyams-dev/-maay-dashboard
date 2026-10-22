@@ -1,6 +1,7 @@
 /**
  * Signal paper engine — unit tests. Run: node test/signal-paper-engine.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const E = require('../signal-paper-engine');

@@ -12,6 +12,7 @@
  *   • a migrated page may never re-introduce a private --bg/--panel/... definition
  *   • tokens.css itself must stay complete and self-consistent
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const fs = require('fs');

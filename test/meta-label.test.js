@@ -1,5 +1,6 @@
 /**
  * Meta-label (Phase 3) — unit tests. Run: node test/meta-label.test.js
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

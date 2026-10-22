@@ -17,6 +17,7 @@
  *  P5  `minLot` forces ≥1 lot whenever one is affordable and fracKelly > 0
  *  P6  `R = |avgWin| / Math.max(1, |avgLoss|)` — the max(1,…) guard is a rupee-scale hack
  *  --  above the 25-lot cap, IV scaling has NO effect on the recommendation
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

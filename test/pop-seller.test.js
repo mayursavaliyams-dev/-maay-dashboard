@@ -37,6 +37,7 @@
  *           They are perfectly negatively correlated (spot cannot pierce both).
  *           The product understates true PoP.                                → backlog
  *  D8 :242  `_book` is module-global mutable state shared by every `require`.
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

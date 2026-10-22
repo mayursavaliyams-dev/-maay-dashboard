@@ -8,6 +8,7 @@
  * asserts "safe-write writes a file" proves nothing about the defect it exists to fix.
  *
  * Everything happens in a fresh OS temp directory. The project's own data/ is never touched.
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

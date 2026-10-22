@@ -5,6 +5,7 @@
  * lot multiplier and per-leg transaction costs, while every legacy record and the
  * legacy formula's value are preserved verbatim.
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const os = require('os'), path = require('path'), fs = require('fs');

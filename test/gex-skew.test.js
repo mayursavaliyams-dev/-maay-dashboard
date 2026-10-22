@@ -1,6 +1,7 @@
 /**
  * GEX/OI skew (Phase 2) — unit tests. Run: node test/gex-skew.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const { computeGEX, bsGamma } = require('../gex-skew');

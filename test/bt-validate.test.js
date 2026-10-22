@@ -1,6 +1,7 @@
 /**
  * Validation harness — unit tests (known-answer). Run: node test/bt-validate.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const V = require('../bt-validate');

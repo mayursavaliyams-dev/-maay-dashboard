@@ -18,6 +18,7 @@
  *      Excluding it is only safe BECAUSE docker-compose bind-mounts it — so this suite
  *      asserts the mount too. The exclusion and the mount are one change, not two.
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const fs = require('fs');

@@ -2,6 +2,7 @@
  * Smart Money Concepts engine — unit + integration tests.
  * Run: node test/smart-money.test.js   (plain assertions, no test framework)
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const smc = require('../smart-money');

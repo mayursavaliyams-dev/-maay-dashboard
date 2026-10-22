@@ -1,6 +1,7 @@
 /**
  * VRP monitor (#2) — unit tests. Run: node test/vrp-monitor.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const V = require('../vrp-monitor');

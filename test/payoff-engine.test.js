@@ -1,5 +1,6 @@
 /**
  * Payoff engine — unit tests. Run: node test/payoff-engine.test.js
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

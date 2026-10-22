@@ -1,6 +1,7 @@
 /**
  * Forward-test report (#9) — unit tests. Run: node test/forward-test-report.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const R = require('../forward-test-report');

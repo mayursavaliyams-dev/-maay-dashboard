@@ -1,6 +1,7 @@
 /**
  * Backtest Report engine — unit tests. Run: node test/backtest-report.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const { report } = require('../backtest-report');

@@ -1,6 +1,7 @@
 /**
  * Signal Engine — unit tests. Run: node test/signal-engine.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const { buildPlan } = require('../signal-engine');

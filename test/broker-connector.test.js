@@ -1,6 +1,7 @@
 /**
  * Broker connector interface (#7) — unit tests. Run: node test/broker-connector.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const B = require('../broker-connector');

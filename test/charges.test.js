@@ -24,6 +24,7 @@
  *      (migration C1c-0): a documentation file that is load-bearing in the money math.
  *      The live `.env` sets no CHARGE_* key today, so the code defaults are in force.
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const fs = require('fs');

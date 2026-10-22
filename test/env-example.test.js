@@ -14,6 +14,7 @@
  * Root cause: a documentation file was a load-bearing part of the money math.
  * These assertions make that impossible to reintroduce.
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const fs = require('fs');

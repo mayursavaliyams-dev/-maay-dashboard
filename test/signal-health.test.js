@@ -1,6 +1,7 @@
 /**
  * Signal health (Phase 5) — unit tests. Run: node test/signal-health.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const H = require('../signal-health');

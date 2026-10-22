@@ -19,6 +19,7 @@
  *   B. a CORRUPT ledger with a good .bak recovers, and the trades come back
  *   C. a CORRUPT ledger with NO .bak → engine marks itself corrupt, REFUSES to save,
  *      and the corrupt bytes are still on disk afterwards
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

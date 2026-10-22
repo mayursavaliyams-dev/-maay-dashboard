@@ -1,6 +1,7 @@
 /**
  * VIX-Kelly sizer (#3) — unit tests. Run: node test/vix-kelly-sizer.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const S = require('../vix-kelly-sizer');

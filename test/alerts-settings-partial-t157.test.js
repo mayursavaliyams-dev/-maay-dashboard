@@ -2,6 +2,7 @@
 /* T157: POST /api/alerts-engine/settings is a FULL replace. A body that leaves out a key the current config has must be
    refused (PARTIAL_BODY) and change nothing — 10-13 02:3x a rules-only body reset cap 30→0, emaCross off→on and
    3 infoOnly flags. A full body (GET config + change) still saves. Temp dirs only; no bot data touched. */
+// @test:unit @test:regression
 const assert = require('assert'); const fs = require('fs'); const os = require('os'); const path = require('path');
 const { AlertsEngine } = require('../alerts-engine.js');
 

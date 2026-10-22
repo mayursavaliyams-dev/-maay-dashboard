@@ -1,6 +1,7 @@
 /**
  * Stock Analyst agent — unit tests (no network). Run: node test/stock-analyst.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const sa = require('../stock-analyst');

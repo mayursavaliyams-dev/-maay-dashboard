@@ -1,6 +1,7 @@
 /**
  * Volatility Context engine — unit tests. Run: node test/vol-context.test.js
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const vc = require('../vol-context');

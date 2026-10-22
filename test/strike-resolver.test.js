@@ -5,6 +5,7 @@
  * `Math.round(spot / 50) * 50`. The headline case is MIDCPNIFTY: its strike interval is
  * 25, so every inlined /50 or /100 in the codebase snaps it to a strike that does not exist.
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 

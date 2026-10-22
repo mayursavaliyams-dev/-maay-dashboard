@@ -4,6 +4,7 @@
  * Guards the SINGLE SOURCE OF TRUTH for contract metadata. The lot sizes here are
  * broker-verified (Upstox contract master, 2026-07-09). If this suite ever fails,
  * a P&L somewhere is silently wrong.
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

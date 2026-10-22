@@ -15,6 +15,7 @@
  * Root cause: "the file exists on my machine" was never distinguished from "the file is in
  * the repository". A test that only checks `fs.existsSync` cannot see this class of defect.
  * These assertions check git, not the filesystem.
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');

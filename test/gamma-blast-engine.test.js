@@ -6,6 +6,7 @@
  * `LOT[inst] || 75`. The broker contract master says 65/30/20. Because P&L is
  * `units = qty × lot`, realized ₹P&L was overstated +15.4% (NIFTY) / +16.7% (BANKNIFTY).
  */
+// @test:unit @test:regression
 'use strict';
 const assert = require('assert');
 const fs = require('fs'), path = require('path'), os = require('os');

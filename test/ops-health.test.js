@@ -1,5 +1,6 @@
 /**
  * Ops health (#6) — unit tests. Run: node test/ops-health.test.js
+// @test:unit @test:regression
  */
 'use strict';
 const assert = require('assert');
