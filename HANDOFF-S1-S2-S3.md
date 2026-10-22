@@ -15,6 +15,9 @@ exactly as one run loop.
 For S1 replace `S2` with `S1` (backend) and `prompts/S1-LOOP.md`; for S3 replace with `S3`
 and `prompts/S3-LOOP.md` (backtest-only rules in that file always apply).
 Only ONE session type runs per chat; a chat must not mix S1/S2/S3 roles.
+If you open a chat with no session named, ASK which of S1/S2/S3 it is before doing any work —
+a new chat does not know it is S3 on its own (owner note 2026-10-22: "at least an S3 chat
+is not being handed over").
 
 ## 1. Who is who (from TEAM-PROTOCOL.md §1 + WORKLOCK.md)
 
