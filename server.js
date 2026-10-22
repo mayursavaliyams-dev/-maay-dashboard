@@ -15464,6 +15464,26 @@ try { require('./subscription-manager.mount.js').mount(app); console.log('[subsc
 try { const BR = require('./boot-reasons.js'); BR.mount(app); console.log(`[boot-reasons] boot ${BR.recordBoot()} pid ${process.pid} ppid ${process.ppid} — /api/boot-reasons`); }
 catch (e) { console.error('[boot-reasons] failed — this boot is NOT recorded:', e.message); }
 /* <<< boot-reasons <<< */
+/* >>> data-explorer-mount (T256, docs/261) — read-only Data Explorer + Big Move Watch APIs; no broker calls >>> */
+try {
+  const DEX = require('./data-explorer-mount.js');
+  app.get('/api/lake/coverage', async (req, res) => {
+    try { res.json(await DEX.lakeCoverage()); }
+    catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+  app.get('/api/discovery/d1', async (req, res) => {
+    try { res.json(await DEX.discoveryD1()); }
+    catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  });
+  app.get('/api/discovery/d1/cell', (req, res) => {
+    DEX.discoveryD1Cell(req, res);
+  });
+  app.get('/api/big-move-watch', async (req, res) => {
+    res.status(503).json(await DEX.bigMoveWatch());
+  });
+  console.log('[data-explorer] mounted — /api/lake/coverage, /api/discovery/d1 (+/cell), /api/big-move-watch (PENDING 503)');
+} catch (e) { console.error('[data-explorer] mount failed:', e.message); }
+/* <<< data-explorer-mount <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
