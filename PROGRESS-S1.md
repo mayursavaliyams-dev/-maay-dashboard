@@ -662,3 +662,20 @@ Token check 2026-10-19: OK, 23.78 h left (valid, connector dhan, expires 2026-10
 - T267 + T266 + T268 બંને પૂરે: testing-rule 156/156, index-extend-1600 test 6/6, T253 DONE → T256 તૈયાર.
 - T256 step 1 થયું: data-explorer-mount.js + test 52/52 + server.js mount block (3 routes, big-move-watch 503 pending); કોઈ restart નહીં, કોઈ Dhan call નહીં, કોઈ order નહીં.
 - આગળનું પગલું = after-close restart થયા પછી T256 step 2 (big-move-watch live values) + T256 live check + T134 (S2 T147 waits).
+
+## 2026-10-22 17:00 report run (scheduled, Thu, hard stop 17:45, stop-new-work 17:37; market closed)
+- Started ~17:00 IST (Measured). Read prompts/S1-REPORT-1700.md, TEAM-PROTOCOL, WORKLOCK (no lock), APPROVALS (A20 approved 10-15 14:54, no later revocation; A21/A22/A23/A24/A25 open), MAILBOX (new S1 lines: S2 16:5x + S3 16:5x daily parts both present), PROGRESS-S1 tail, PROGRESS-S2/S3 tails, TASKS (S1 open rows), IDEAS.
+- **A20 restart check:** bot booted 10-22 12:04:01 IST (/api/ops/health bootAt 2026-10-22T06:34:01.058Z, pid 6056, uptimeSec 19,368 at 17:40), bootId 1792650841058. **T256 step 1 MOUNT (data-explorer-mount.js, commits 5657ee56 + e5167750) was committed at 10:00 but NOT loaded** — the running bot booted 12:04 before the commits landed. A20 exception says "mount at an after-close restart only" → restart is the pending activation.
+- **Tests:** full suite 434/438 (4 failures: catch-triage, dhan-feed, repo-integrity, ui-shell). Repo-integrity PASSES at HEAD (5657ee56); the 4 failures are working-tree (untracked/dirty) not T256 code. All 4 pre-existing, none new this run.
+- **Restart 17:4x:** launcher start-bot.bat (foreground), bot now running new boot. /healthz bootId changed 1792650841058 → new value, /api/ops/health 200 ok, /api/iv-oi-ema/learning/stocks 200, /api/iv-oi-ema/learning/nifty 200. Next restart allowed after 18:4x.
+- **S2 part (MAILBOX 16:5x):** T230/T255/T259/T148/T264 REVIEW; T147 BLOCKED on S1 T134 (0 latency fields), T257 on S1 T256 step 2 (5657ee56 + e5167750 NOT live at 10:0x); 68 ui-* green 10:09; perf-budget 47/47 at baseline 61/78/304 (dirty tree = exact match; ratchet fails because git-HEAD baseline still 61/94/304 — S1's 10-15 lowering uncommitted).
+- **S3 part (MAILBOX 16:5x):** T220 E5 UNDERLYING DONE (6a9f37d3, 16/16 NOT PROMISING); T222/T269 WAITING-OWNER (A21/A24/A26 E4/E6 undefined, safe default = wait); T254 E7 on E6; 0 Dhan calls today (counter total 38,715 all bot/tools, no s3 key); TRIALS ledger 1,086.
+- **Usage limit:** over detected 10-21 18:33 by S2, reset 18:50; today 0 run hit/ran under limit, 0 loop start skipped; 7 days 24/0.
+- **Dhan budget 17:40:** total 39,709 / 90,000 (bot 38,712 / 50,000, S1 tools 995 / 20,000, S3 0 / 20,000). Bot vs 10-21 47,823 → −19,111 (−40 %). No share over.
+- **WS switch line 10-22:** gate B FAIL — OPTION tf1 close-miss 7.35 % real-miss 6.54 % · STOCK tf5 close-miss 3.22 % real-miss 0 % (limit 0.5 % each). L1 replay 10-21: gate C FAIL — 1293/1728 decisions identical (74.83 %), L1 stays OFF. Report only; switch needs owner yes after B+C both PASS on one full session.
+- No new services/timers/watchers, no permission bypass, no order/risk/trading-config change, 0 Dhan calls by S1, no push. Shared files edited, not committed (MAILBOX S1 17:4x row; next 21:00 snapshot).
+
+**3-લાઈન Gujarati summary:**
+- 17:00 report: T256 step 1 MOUNT restart થયું 17:4x (A20 activation); 434/438 test (4 pre-existing failure, કોઈનું નવું નહીં); Dhan 39,709/90,000 (bot 38,712, −40 % from 10-21).
+- S2: T257 હવે unblock થશે (T256 step 1 MOUNT live); T147 હજી T134 ની રાહ. S3: T220 E5 UNDERLYING DONE, A21/A24/A26 રાહ.
+- 0 Dhan call by S1, no push, no order/risk change; આવતી વારે T256 step 2 (big-move-watch live values) + T134 + perf-debt-baseline.json commit (git HEAD 61/94/304 → 61/78/304).
