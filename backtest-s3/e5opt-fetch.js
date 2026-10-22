@@ -13,6 +13,14 @@
  * pieces, then single days — the same ladder as fetch-options.js; the stitched answer stores one file.
  * 400s are expected on months before the series existed (MEASURED 2026-10-22: NIFTY PE 2020-11 'bad values')
  * — a failed task writes no file and is re-asked at the next run, 1 call each; the sim marks those unmeasured.
+ * MEASURED 2026-10-22 17:5x: the 400s are NOT confined to pre-series months — NIFTY 2021-04/2021-06 and
+ * BANKNIFTY 2021-09/2022-06/2024-06 answered 400 'bad values' on the whole month while 2020 months 200.
+ * A 400 is treated like a 504: re-asked in 3-day pieces, then single days (an empty piece = 0 bars, dropped
+ * from the stitch); only a 400 that survives all 31 single-day re-asks fails the task (re-asked next run,
+ * the sim marks it unmeasured). A 200 with 0 bars = the month is empty and is stored (resume-safe, no
+ * re-ask). Whole-month answers carry ~45,000 1-min bars (22 MB JSON) → they 504 through Dhan's gateway and
+ * the ladder is their normal path (MEASURED 2026-10-22: NIFTY 2020-08 ATM+2 month 504 → 10×3-day pieces OK,
+ * 7,875 bars stitched).
  */
 const fs = require('fs');
 const path = require('path');
@@ -29,6 +37,32 @@ const STOP_AT = opt('--stop-at', null);
 const LIMIT = Number(opt('--limit', 0));   /* 0 = no limit: stop-at / S3_STOP / end of plan govern */
 const label = (k) => (k === 0 ? 'ATM' : k > 0 ? `ATM+${k}` : `ATM${k}`);
 const fileOf = (t) => path.join(OUT, t.sym, `${t.type}_${t.off}_${t.ym}_c${t.code}.json.gz`);
+
+/**
+ * One task's answer, pure w.r.t. the network (the caller passes `ask`, a stub in the test):
+ * the whole month first; on a 504 (Dhan's 30 s gateway timeout) or a 400 ('bad values' on the month
+ * window) the SAME ladder runs — 3-calendar-day pieces, a failing piece → single days; a piece that
+ * answers 200 with 0 bars is empty and is dropped from the stitch (0 bars). Returns
+ * { z, split, r }: z = the stitched side (null when the task failed), split = the pieces used,
+ * r = the last failing answer (so the caller can log its status).
+ */
+async function fetchMonth(ask, type, from, to) {
+  const r0 = await ask(from, to);
+  if (r0.ok) return { z: sideOf(r0.json, type), split: null, r: r0 };
+  if ((r0.status !== 504 && r0.status !== 400) || pieces(from, to, 3).length <= 1) return { z: null, split: null, r: r0 };
+  const parts = [], used = [];
+  for (const [a, b] of pieces(from, to, 3)) {
+    const p = await ask(a, b);
+    if (p.ok) { parts.push(sideOf(p.json, type)); used.push([a, b]); continue; }
+    if ((p.status !== 504 && p.status !== 400) || a === b) return { z: null, split: null, r: p };
+    for (const [c] of pieces(a, b, 1)) {
+      const q = await ask(c, c);
+      if (!q.ok) return { z: null, split: null, r: q };
+      parts.push(sideOf(q.json, type)); used.push([c, c]);
+    }
+  }
+  return { z: parts.reduce((x, y) => joinSides(x, y)), split: used, r: r0 };
+}
 
 async function main() {
   const p = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
@@ -49,21 +83,12 @@ async function main() {
       fromDate: a, toDate: b,
     }, { key: `s3|e5opt|${t.sym}|${t.type}|${t.off}|${t.ym}|c${t.code}|${a}`, sym: t.sym });
     /* 504 = Dhan's 30 s gateway timeout on a whole month (MEASURED 2026-10-13; MEASURED again 2026-10-22: NIFTY
-       CE ATM+2 2020-07 month 504 while its neighbouring 2020-08 months 200 in ~40 s → Dhan's time varies by month).
-       Same ladder as fetch-options.js: 3-calendar-day pieces, a piece that still 504s → single days. */
-    let r = await ask(from, to), z = null, split = null;
-    if (!r.ok && r.status === 504 && pieces(from, to, 3).length > 1) {
-      const parts = [], used = [];
-      for (const [a, b] of pieces(from, to, 3)) {
-        const p = await ask(a, b);
-        if (p.ok) { parts.push(sideOf(p.json, t.type)); used.push([a, b]); continue; }
-        if (p.status !== 504 || a === b) { r = p; used.length = 0; break; }
-        let bad = null;
-        for (const [c] of pieces(a, b, 1)) { const q = await ask(c, c); if (!q.ok) { bad = q; break; } parts.push(sideOf(q.json, t.type)); used.push([c, c]); }
-        if (bad) { r = bad; used.length = 0; break; }
-      }
-      if (used.length) { z = parts.reduce((x, y) => joinSides(x, y)); split = used; }
-    } else if (r.ok) z = sideOf(r.json, t.type);
+       CE ATM+2 2020-07 month 504 while its neighbouring 2020-08 months 200 in ~40 s → Dhan's time varies by
+       month). 400 'bad values' = the month window itself is rejected (MEASURED 2026-10-22 17:5x: NIFTY 2021-04
+       and BANKNIFTY 2024-06 400 on the whole month while their neighbours 200). Either way the SAME ladder
+       runs (fetchMonth, tested with a stubbed ask): 3-calendar-day pieces, a failing piece → single days; a
+       piece that answers 200 with 0 bars is empty and is dropped from the stitch (0 bars). */
+    const { z, split, r } = await fetchMonth(ask, t.type, from, to);
     if (!z) {
       st.failed++;
       console.log(`  ${t.sym} ${t.type} ${label(t.off)} ${t.ym} FAILED ${r.status} ${String(r.error).slice(0, 80)}`);
@@ -90,4 +115,4 @@ if (require.main === module) main().catch((e) => {
   console.error(e); process.exitCode = 1;
 });
 
-module.exports = { sideOf, pieces, joinSides };   // the 504 ladder helpers (used by the test, 0 Dhan calls)
+module.exports = { sideOf, pieces, joinSides, fetchMonth };   // the 504/400 ladder helpers (used by the test, 0 Dhan calls)
