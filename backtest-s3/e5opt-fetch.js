@@ -2,9 +2,10 @@
 'use strict';
 /**
  * backtest-s3/e5opt-fetch.js — T222 E5 OPTIONS part, fetch (all calls through the shared counter, 16:00–08:00 IST only).
- * Reads data-s3/e5opt-plan.json (from e5opt-plan.js). One request per task: rollingoption 1-min, WEEK or MONTH
- * (task.flag), expiryCode task.code, ATM±2 (task.off), CE or PE (task.type). Resume-safe:
- * data-s3/e5opt/<SYM>/<TYPE>_<off>_<ym>.json.gz — a stored file is skipped. Foreground chunking:
+ * Reads data-s3/e5opt-plan.json (from e5opt-plan.js). One request per task: rollingoption 1-min, MONTH flag
+ * (§4 = the nearest monthly), expiryCode task.code (1 = the nearest monthly of the task's month, 2 = the next
+ * monthly, the re-centre target), ATM±2 (task.off), CE or PE (task.type). Resume-safe:
+ * data-s3/e5opt/<SYM>/<TYPE>_<off>_<ym>_<code>.json.gz — a stored file is skipped. Foreground chunking:
  *   node backtest-s3/e5opt-fetch.js [--stop-at HH:MM]   (stop-at within the night; S3_STOP → resumes next run)
  */
 const fs = require('fs');
@@ -20,7 +21,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const STOP_AT = opt('--stop-at', null);
 const label = (k) => (k === 0 ? 'ATM' : k > 0 ? `ATM+${k}` : `ATM${k}`);
-const fileOf = (t) => path.join(OUT, t.sym, `${t.type}_${t.off}_${t.ym}.json.gz`);
+const fileOf = (t) => path.join(OUT, t.sym, `${t.type}_${t.off}_${t.ym}_c${t.code}.json.gz`);
 
 async function main() {
   const p = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
@@ -35,11 +36,11 @@ async function main() {
     const from = t.ym + '-01', to = t.ym + '-31';
     const r = await S.post('/v2/charts/rollingoption', {
       exchangeSegment: t.sym === 'SENSEX' ? 'BSE_FNO' : 'NSE_FNO', interval: '1', securityId: String(ID[t.sym]),
-      instrument: 'OPTIDX', expiryFlag: t.flag, expiryCode: t.code, strike: label(t.off),
+      instrument: 'OPTIDX', expiryFlag: 'MONTH', expiryCode: t.code, strike: label(t.off),
       drvOptionType: t.type === 'CE' ? 'CALL' : 'PUT',
       requiredData: ['open', 'high', 'low', 'close', 'iv', 'volume', 'oi', 'spot', 'strike'],
       fromDate: from, toDate: to,
-    }, { key: `s3|e5opt|${t.sym}|${t.type}|${t.off}|${t.ym}`, sym: t.sym });
+    }, { key: `s3|e5opt|${t.sym}|${t.type}|${t.off}|${t.ym}|c${t.code}`, sym: t.sym });
     const sideOf = require('./fetch-options.js').sideOf;
     const z = r.ok ? sideOf(r.json, t.type) : null;
     if (!z) {
