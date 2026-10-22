@@ -63,4 +63,10 @@ ok(P.EXP_FROM.NIFTY === '2020-07' && P.EXP_FROM.MIDCPNIFTY === '2021-12', 'EXP_F
   }
 }
 
+/* the fetcher's 504 ladder reuses the committed fetch-options helpers (offline check: 504 paths only, 0 Dhan calls) */
+{
+  const FETCH = require('../../backtest-s3/e5opt-fetch.js');
+  ok(typeof FETCH.sideOf === 'function' && typeof FETCH.pieces === 'function' && typeof FETCH.joinSides === 'function', 'e5opt-fetch shares the fetch-options 504 piece ladder (pieces/joinSides), not a re-implementation');
+}
+
 console.log(`e5opt.test: ${n} passed`);

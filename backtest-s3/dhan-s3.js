@@ -4,10 +4,11 @@
  * is written to the shared day ledger bt-data/phase4/calls/<IST day>-s3-<job>.jsonl BEFORE it is sent, never mints
  * a token, refuses 08:55–15:35 on weekdays. S3 adds its own owner rules on top (TEAM-PROTOCOL API split, 2026-10-13):
  *   - only 16:00–08:00 IST (any day)
- *   - ≤ 15,000 S3 calls per NIGHT (16:00 day D → 08:00 day D+1), counted from the s3-* ledger lines
+ *   - ≤ 20,000 S3 calls per NIGHT (16:00 day D → 08:00 day D+1), the owner's S3 share of the 90,000 per-IST-day
+     pool (owner 2026-10-13: live bot 50,000 · S1 tools 20,000 · S3 20,000)
  *   - the shared day counter data/api-calls/<IST day>.json (S1 api-calls.js, docs/248) is asked BEFORE every request:
  *     source 's3', mustExist (no day file → 0 calls), prepay (phase4-dhan's lane gate then does not count it twice);
- *     a refusal (S3 cap 15,000/day, or the day total past 36,000 because the bot used it) stops the job
+ *     a refusal (S3 cap 20,000/day, or the day total past the tool limit because the bot used it) stops the job
  * A refusal throws { code: 'S3_STOP' } so a fetch job stops cleanly and resumes next night from its checkpoints.
  */
 const fs = require('fs');
@@ -16,7 +17,7 @@ const ROOT = path.join(__dirname, '..');
 const D = require(path.join(ROOT, 'tools', 'phase4-dhan.js'));
 
 const IST = 330 * 60000;
-const NIGHT_BUDGET = Number(process.env.S3_NIGHT_BUDGET || 15000);
+const NIGHT_BUDGET = Number(process.env.S3_NIGHT_BUDGET || 20000);   // owner 2026-10-13: S3 share of the 90,000 per-day pool = 20,000
 const STOP_MARGIN = 50;   // stop a little early so parallel jobs cannot overshoot
 
 const istParts = (ms = Date.now()) => { const d = new Date(ms + IST); return { day: d.toISOString().slice(0, 10), min: d.getUTCHours() * 60 + d.getUTCMinutes() }; };
