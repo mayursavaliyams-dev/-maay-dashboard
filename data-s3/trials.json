@@ -148,6 +148,13 @@
    "rows": 10,
    "note": "frozen confirm list, date-cluster bootstrap 1000 seed 20261015, window 2020-01-01..2026-10-14",
    "at": "2026-10-21 09:28 IST"
+  },
+  {
+   "study": "E5 EMA stack + pullback",
+   "run": "e5-2026-10-22 underlying (8 variants × index/stocks)",
+   "rows": 16,
+   "note": "STRATEGY-S3-E5 §5",
+   "at": "2026-10-22 16:38 IST"
   }
  ]
 }
