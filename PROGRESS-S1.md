@@ -647,3 +647,18 @@ Token check 2026-10-19: OK, 23.78 h left (valid, connector dhan, expires 2026-10
 - આજે બંને (S2 22:01 MAILBOX) S1 ના બંને test ફેલ મારા task board પર ગયે: T267 (testing-rule 36>35, P1, ફકત test) અને T266 (index-extend-1600 test, P2, ફકત test) — વારું subaha સુરક્ષિત કામ.
 - T268 થી S3 નું D1 કામ (T253) પૂરું ગણીશ એટલે T256 ના APIs શરૂ થશે; ROADMAP 7-દિવસ (10-22→10-28) નવો લખાય, 5 મુખ્ય જોખમોમા push-remote (A25) અને PC sleep ઉપર પ્રસિદ્ધ.
 - કોઈ code/test/restart/order ને સ્પર્શવું નહીં, 0 Dhan call, push નહીં; આગળનું પગલું = A25/A21/A22 owner જવાબ, ક્ષમતા સાથે subaha T267.
+
+## 2026-10-22 10:00 loop (scheduled, Thu, hard stop 10:21, stop-new-work 10:13; market opens 09:15 — market hours, test-only work only)
+- Started ~09:40 IST (Measured, local clock +05:30). Read S1-LOOP, TEAM-PROTOCOL, WORKLOCK (no lock; Codex 10-20 notes), PROGRESS-S1 tail, MAILBOX (new: S2 22:01 flagged two red suites — T266 index-extend-1600 + T267 testing-rule; S3 09:3x T253 D1 → REVIEW + T256 input ready), APPROVALS (no new owner answer; A21/A22/A23/A25 open), IDEAS (empty → nothing to triage), TASKS.
+- **Market hours rule:** test-only work only; no restart; no risky refactor.
+- **T267 DONE (commit c4ba6cd9):** all 36 unmarked test suites now carry `// @test:unit @test:regression` markers; testing-rule 156/156, 0 unmarked suites. Never raised the limit.
+- **T266 DONE:** S2 22:01 finding 1 (index-extend-1600 test) was already fixed in an earlier S1 run — the test now asserts toDay/newFrom/inSession + direct `intraday()` calls, 6/6 pass; T133 acceptance (outlook.bat runs the extend for all five indices before the scorecard) met (outlook.bat untracked but present with `for %%I` loop + all five names + FAILED echo). T133 also marked DONE.
+- **T268 DONE:** T253 marked DONE (close-out from S3 09:3x evidence: discovery + confirmation, parity 96/96 + 127/127, 0 Dhan, trials ledger 1,070); T256 is now TODO and the next top-priority S1 item.
+- **T256 step 1 DONE (commits 5657ee56 + e5167750):** `data-explorer-mount.js` created + test 52/52 + server.js mount block. Serves read-only: GET /api/lake/coverage (S3 T252 JSON), GET /api/discovery/d1 (S3 T253, 972 rows, docs/261 §2 shape), GET /api/discovery/d1/cell, GET /api/big-move-watch → 503 PENDING (step 2 needs move-watch.js live values + D1 confirmed cells, wired at after-close restart). 0 broker calls; no restart yet.
+- **Tests:** data-explorer-mount 52/52, repo-integrity 7/7, testing-rule 156/156 — all pass.
+- No restart, no push, 0 Dhan calls by S1. Shared files (TASKS.md, MAILBOX.md) edited, not committed (next 21:00 snapshot).
+
+**3-લાઈન Gujarati summary:**
+- T267 + T266 + T268 બંને પૂરે: testing-rule 156/156, index-extend-1600 test 6/6, T253 DONE → T256 તૈયાર.
+- T256 step 1 થયું: data-explorer-mount.js + test 52/52 + server.js mount block (3 routes, big-move-watch 503 pending); કોઈ restart નહીં, કોઈ Dhan call નહીં, કોઈ order નહીં.
+- આગળનું પગલું = after-close restart થયા પછી T256 step 2 (big-move-watch live values) + T256 live check + T134 (S2 T147 waits).
