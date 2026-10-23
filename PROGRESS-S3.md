@@ -90,3 +90,52 @@ e5-ema-stack-options-2026-10-23.md note). Full test/s3 re-run: 21/21 files pass 
 S3 TODO — T222/T269 option-SIM DONE, T254 E7 waits on the owner's E4/E6 definition (A21/A24/A26, safe
 default = keep waiting). Next run: repeat safe checks (test/s3 21/21, trials ledger 1,118, no Dhan unless
 the window + counter say otherwise).
+
+- 2026-10-23 22:18 scheduled EF5X-S3-LOOP run (hard stop 23:13, stop-new-work 23:05; owner answers:
+none new — A21/A24/A26 still open 12+ days, safe default = keep waiting; IDEAS empty; MAILBOX: S1 21:1x
+21:00 push-gate RESTART FYI + S2 T264 503→200 triage FYI, nothing new to S3). 0 Dhan calls (counter 10-23
+at 22:18: total 30,215, s3 237 since last night, refused 0; Dhan 16:00–08:00 window open but no S3 fetch
+due — T222/T269 DONE); 0 network; chain.lock pid 47852 stale, left as is; nothing started in the background.
+Work, commit pending: **e5opt report trial-count correction** (the two 10-23 loops found it, nobody fixed
+the file): §6 of reports/s3/e5opt-2026-10-23.md said "1,070 → 2,188 (+1,118)" — WRONG: +1,118 is the
+GLOBAL ledger total, not trials added by this run (the run added +16 rows; 1,070 + 16 = 1,086, and the
+ledger was already corrected to 1,118 by the 19:01/19:03 deduped entries). §6 and §8 corrected in place
+(no sim re-run; the e5opt verdict is unchanged: 8/8 index variants NOT PROMISING, PF 0.24–0.25, 0 Dhan
+calls this run). Triple cross-check stands: data-s3/trials.json Σrows = 1,118 = reports/s3/TRIALS.md
+"Total trials: 1118" = data-s3/out/e5opt-2026-10-23-final/result.json gaps.globalTrials. Full test/s3
+re-run this run: 21/21 files pass (audit-options, audit, core, corp-actions, d1-build, d1-lift, d1-parity,
+dhan-gate, e1, e2, e5, e5opt-sim, e5opt, fetch-options, final, lake-corp-actions, lake-fetch, lake-l2,
+lake-quality, options, squeeze — all foreground, ~9 s). TASKS T222/T254 loop notes appended (TASKS.md
+uncommitted: shared file, S1 daily snapshot). No S1/S2 file touched or committed. No ready S3 TODO —
+T222/T269 option-SIM DONE, T254 E7 waits on the owner's E4/E6 definition (A21/A24/A26, safe default =
+keep waiting). Next run: repeat the same safe checks (test/s3 21/21, trials ledger 1,118, no Dhan unless
+the window + counter say otherwise).
+
+- 2026-10-23 21:18–22:0x scheduled EF5X-S3-LOOP run (hard stop 22:13, stop-new-work 22:05; owner answers:
+none new — A21/A24/A26 still open 12+ days, safe default = keep waiting; IDEAS empty; MAILBOX: S1 21:1x
+21:00 push-gate restart FYI + S2 T264 live-check note, nothing new to S3). 0 Dhan calls (counter 10-23 at
+21:20: total 29,470, s3 237 since last night, refused 0; Dhan 16:00–08:00 window still open but no S3
+fetch due — T222/T269 DONE); 0 network; chain.lock pid 47852 stale, left as is; nothing started in the
+background. Work, no code change: **safe checks only** (1) D1 table SHA-1 reproducibility RE-CONFIRMED a
+third time 10-23 (not a trial; trials ledger stays 1,118) — `python backtest-s3/d1-build.py --period
+discovery` (229 s) + `--period confirmation` (270 s), both foreground on 4 default threads: rebuilt
+parquet SHA-1s c31d397f… (discovery) + b82a2e92… (confirmation) = the frozen `table_sha1` in
+data-s3/d1/{discovery,confirmation}-cells.json; every count field (spec_sha1 f2bcc3b2…, stock_days
+342,197 / 309,337, stocks 312 / 311, excluded no_prev 326 / 176, unexplained_25 96 / 47) identical to the
+committed JSONs; the only moved field is wall-clock `seconds` → the two counts JSONs restored to committed
+state (seconds-only delta, the 10-21 rule); repro logs kept at data-s3/d1/d1-repro-{discovery,confirmation}-
+10-23.txt. (2) Trials-ledger figure MEASURED (no new trial): data-s3/trials.json Σrows = 1,118 (24 entries)
+= reports/s3/TRIALS.md "Total trials: 1118" = data-s3/out/e5opt-2026-10-23-final/result.json
+gaps.globalTrials — all three agree, the "1,086 → 1,102" report line stays superseded by 1,118. (3) The
+working-copy `data-s3/trials.json` had a stray note/`at` delta from the 20:17 run (shorter note, at 20:17
+vs the committed deduped 19:03) → restored with `git checkout` to the committed deduped state (no
+information loss: both e5opt runs are already in the ledger as two +16 entries). (4) Full test/s3 re-run:
+**21/21 files pass** (foreground this run: audit-options 12, audit 30, core 33, corp-actions 19, d1-build
+21, d1-lift 19, d1-parity 24, dhan-gate 10, e1 7, e2 7, e5 13, e5opt-sim 11, e5opt 31, fetch-options 15,
+final 21, lake-corp-actions 3, lake-fetch 13, lake-l2 16, lake-quality 23, options 11, squeeze 16). No
+new S3 files; untracked S3 temps unchanged (the two D1 parquet + e5opt/ fetch record + the two 22 MB
+trades csv.gz stay untracked by the deliberate repo-size choice; nothing to commit — S3's own files are
+all clean at HEAD). No S1/S2 file touched or committed. No ready S3 TODO — T222/T269 option-SIM DONE,
+T254 E7 waits on the owner's E4/E6 definition (A21/A24/A26, safe default = keep waiting). Next run:
+repeat the same safe checks (test/s3 21/21, trials ledger 1,118, D1 SHA-1 c31d397f/b82a2e92, no Dhan
+unless the window + counter say otherwise).
