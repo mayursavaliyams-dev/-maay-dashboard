@@ -1,0 +1,2 @@
+{"period":"discovery","rebuilt_sha1":"c31d397f","frozen_table_sha1_prefix":"c31d397f","match":true,"seconds":271.6,"stock_days":342197,"stocks":312,"spec_sha1_prefix":"f2bcc3b2","at":"2026-10-24 01:0x"}
+{"period":"confirmation","rebuilt_sha1":"b82a2e92","frozen_table_sha1_prefix":"b82a2e92","match":true,"seconds":262.2,"stock_days":309337,"stocks":311,"at":"2026-10-24 01:0x"}
