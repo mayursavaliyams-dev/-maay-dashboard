@@ -6,9 +6,11 @@ import json
 from pathlib import Path
 
 
-def export(study_path, cases_path, destination):
+def export(study_path, cases_path, destination, breadth_path=None, contexts_path=None):
     study = json.loads(study_path.read_text(encoding='utf-8'))
     cases = json.loads(cases_path.read_text(encoding='utf-8'))
+    breadth = json.loads(breadth_path.read_text(encoding='utf-8'))['dates'] if breadth_path else {}
+    contexts = {r['date']: r for r in (json.loads(line) for line in contexts_path.read_text(encoding='utf-8-sig').splitlines() if line.strip())} if contexts_path else {}
     linked = {}
     for case in cases.get('cases', []):
         for reaction in case.get('reactionEvidence', []):
@@ -19,6 +21,13 @@ def export(study_path, cases_path, destination):
         context = linked.get((move['symbol'], move['date']), [])
         common = {key: move.get(key) for key in ('symbol', 'date', 'rawCloseReturnPct',
                   'previousClose', 'currentClose', 'previousCloseMismatch', 'corporateActionStatus', 'source_id')}
+        market = breadth.get(move['date'], {})
+        common.update(marketComparableStocks=market.get('comparableStocks'),
+                      marketRawDownAtLeast5=market.get('downAtLeast5'),
+                      marketRawUpAtLeast5=market.get('upAtLeast5'),
+                      macroContext=contexts.get(move['date'], {}).get('title'),
+                      macroContextSource=contexts.get(move['date'], {}).get('sourceUrl'),
+                      macroInterpretation='COINCIDENT_CONTEXT_ONLY; RAW_COUNTS_NOT_INDEX_RETURN')
         common.update(caseIds=json.dumps([c['caseGroupId'] for c in context]),
                       newsStatus='REVIEWED_CONTEXT_ASSOCIATION_ONLY' if context else 'UNKNOWN_NOT_PROOF_OF_NO_NEWS',
                       sourceLinks=json.dumps(sorted({url for c in context for s in c.get('stages', []) for url in s.get('sources', [])})),
@@ -45,7 +54,7 @@ def export(study_path, cases_path, destination):
                     distinctSymbols=len({r['symbol'] for r in rows}),
                     reviewedContextStockDays=len({(r['symbol'], r['date']) for r in rows if r['caseIds'] != '[]'}),
                     unmatchedMeaning='UNKNOWN; NO AUTOMATIC CAUSAL ATTRIBUTION',
-                    sourceHashes={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (study_path, cases_path)})
+                    sourceHashes={str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (study_path, cases_path, breadth_path, contexts_path) if p})
     (destination/'large-moves-manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     print(json.dumps(manifest))
 
@@ -55,5 +64,7 @@ if __name__ == '__main__':
     p.add_argument('--study', required=True, type=Path)
     p.add_argument('--cases', required=True, type=Path)
     p.add_argument('--out', required=True, type=Path)
+    p.add_argument('--breadth', type=Path)
+    p.add_argument('--contexts', type=Path)
     a = p.parse_args()
-    export(a.study, a.cases, a.out)
+    export(a.study, a.cases, a.out, a.breadth, a.contexts)
