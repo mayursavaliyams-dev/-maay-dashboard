@@ -554,6 +554,34 @@ def case_rows():
          "RBI lifts Asirvad sanction and disbursal restrictions",
          "https://www.manappuram.com/sites/default/files/2025-01/Intimation.pdf",
          "8 જાન્યુઆરીના company filing મુજબ RBIએ Asirvadની loan sanction/disbursal restriction તાત્કાલિક દૂર કરી. આ પછીની ખબરને ઑક્ટોબરની entryમાં વાપરી શકાતી નથી.", "MANAPPURAM_ASIRVAD", "LATER_OUTCOME"),
+        ("IDEA", "2022-01-11", "CAPITAL_STRUCTURE", "CONVERSION_OPTION_APPROVED",
+         "Vodafone Idea discloses decision to convert deferred interest into equity",
+         "https://www.myvi.in/content/dam/microsite/pdfs/stock-exchange-submission/FY2021-22/mail3/Outcome_of_Board_Meeting_11-jan-2022.pdf",
+         "10 જાન્યુઆરીના Board નિર્ણયનું 11 જાન્યુઆરીએ disclosure: deferred spectrum/AGR interestને equityમાં ફેરવવાનો વિકલ્પ સ્વીકાર્યો. Existing shareholders માટે dilutionનું જોખમ; એ દિવસે allotment પૂર્ણ થયેલું નહોતું.", "IDEA_CONVERSION", "INITIAL"),
+        ("IDEA", "2023-02-07", "CAPITAL_STRUCTURE", "ALLOTMENT_RETROSPECTIVE_CONFIRMATION",
+         "Quarterly results confirm government share allotment",
+         "https://www.myvi.in/content/dam/microsite/pdfs/Results/FY2022-23/Q32023/Unaudited_Results_Q3FY23.pdf",
+         "14 ફેબ્રુઆરીના results મુજબ 7 ફેબ્રુઆરીએ Governmentને shares allot થયા. Conversion અને promoter warrants બાદ Government shareholding 33.1%; જૂના 2022ના અંદાજને final holding ન ગણવી.", "IDEA_CONVERSION", "LATER_OUTCOME"),
+        ("OFSS", "2024-01-17", "RESULTS", "EARNINGS_RELEASE",
+         "OFSS reports strong Q3 FY24 income and revenue growth",
+         "https://www.oracle.com/in/a/ocom/docs/industries/financial-services/ofss-q3fy24-pr.pdf",
+         "OFSSએ quarterly revenue ₹1,824 કરોડ (+26% YoY), net income ₹741 કરોડ (+69%) અને operating margin 46.1% જાહેર કર્યા. Growthનો પુરાવો છે; આટલા ટકા ભાવ વધશે તેની ખાતરી નથી.", "OFSS_Q3FY24", "INITIAL"),
+        ("CYIENT", "2025-01-23", "RESULTS_MANAGEMENT", "EARNINGS_AND_CEO_DEPARTURE",
+         "Cyient discloses DET profit decline and CEO departure",
+         "https://nsearchives.nseindia.com/corporate/CYIENT_23012025170120_PRSigned.pdf",
+         "DET PAT ₹124 કરોડ, −28.3% YoY; EBIT margin 13.5%. સાથે Karthikeyan Natarajanએ CEO પદ છોડ્યું અને Krishna Bodanapuએ interim operations લીધા. બંને સમાચાર હોવાથી એકલ કારણ નક્કી નથી.", "CYIENT_Q3FY25", "INITIAL"),
+        ("CYIENT", "2025-04-24", "RESULTS_MANAGEMENT", "LATER_QUARTER_UPDATE",
+         "Cyient subsequent results discuss profit recovery and new leadership",
+         "https://www.cyient.com/news/2025/4/cyient-announces-q4-and-annual-fy25-results-profit-up-32-per-cent-qoq-cash-position-strongest",
+         "પછીના April resultsમાં profit recovery અને નવા CEO Sukamal Banerjeeનું સ્વાગત જાહેર થયું. આ પછીનો વિકાસ Januaryની entryમાં ઉપલબ્ધ નહોતો.", "CYIENT_Q3FY25", "FOLLOWUP"),
+        ("POLICYBZR", "2026-09-24", "REGULATORY_POLICY", "MEDIA_REPORT_OF_DRAFT_POLICY",
+         "Captured media report discusses proposed insurance distribution reform",
+         "https://economictimes.indiatimes.com/markets/stocks/news/why-pb-fintech-sbi-life-hdfc-life-other-insurance-stocks-could-face-pressure-on-thursday/articleshow/134450720.cms",
+         "Collectorમાં IRDAI distribution proposal અંગે સમાચાર 09:27:49 IST સુધી capture થયા. આ capture market open પછી છે; તેને pre-open signal ગણવો નહીં. પ્રસ્તાવને final regulation ન માનવું.", "POLICYBZR_DISTRIBUTION", "INITIAL"),
+        ("POLICYBZR", "2026-09-24", "REGULATORY_POLICY", "COMPANY_DRAFT_POLICY_RESPONSE",
+         "PB Fintech transcript distinguishes draft consultation from final rules",
+         "https://nsearchives.nseindia.com/corporate/POLICYBZR_25092026141226_TrancriptofAnalystCall25092026.pdf",
+         "24 સપ્ટેમ્બરના callની 25 સપ્ટેમ્બરે પ્રકાશિત transcriptમાં managementએ industry-wide draft અને હજી અસ્પષ્ટ implementation જણાવ્યું. Business impact અંગે managementના estimates ખાતરી નથી.", "POLICYBZR_DISTRIBUTION", "RESPONSE"),
     ]
     rows = []
     for symbol, day, category, status, title, url, summary, case_id, stage in specs:
@@ -606,6 +634,25 @@ def case_rows():
             row.update(managementCommentsScheduledAt="2022-04-13T16:30:00+05:30",
                        scheduleSourceUrl="https://www.infosys.com/investors/reports-filings/quarterly-results/2021-2022/q4.html",
                        missing=["Verified contemporaneous consensus estimate", "Exact first results publication time"])
+        if case_id == "IDEA_CONVERSION" and stage == "LATER_OUTCOME":
+            row.update(publicationDate="2023-02-14", available_at=available("2023-02-14", None),
+                       timing="RETROSPECTIVE", availabilityPrecision="LATER_RESULTS_NEXT_DAY")
+        if case_id == "POLICYBZR_DISTRIBUTION":
+            if stage == "INITIAL":
+                pub, captured = "2026-09-24T03:48:59+00:00", "2026-09-24T03:57:49.556+00:00"
+                row.update(sourceType="MEDIA", publishedAt=pub, firstSeenAt=captured,
+                           available_at=captured, collectorAvailableAt=captured, publicAvailabilityAt=pub,
+                           availabilityPrecision="LOCAL_CAPTURE_TIMESTAMP",
+                           localSource="data/stock-news/2026-09-24.jsonl",
+                           localRecordId="m:6fbb7aea29b04c7a",
+                           missing=["Original September23 regulator paper and exact first publication time"],
+                           summaryVersion="FIRST_CAPTURED_HEADLINE_ONLY")
+            else:
+                pub, captured = "2026-09-25T14:14:41+05:30", "2026-09-25T08:45:49.826+00:00"
+                row.update(publicationDate="2026-09-25", publishedAt=pub, firstSeenAt=captured,
+                           available_at=captured, collectorAvailableAt=captured, publicAvailabilityAt=pub,
+                           timing="RETROSPECTIVE", availabilityPrecision="LOCAL_CAPTURE_TIMESTAMP",
+                           localSource="data/nse-filings/2026-09-25.jsonl")
         rows.append(row)
     return rows
 
@@ -620,7 +667,11 @@ def write_case_pack(out):
                  "RBL_LEADERSHIP": [("RBLBANK", "2021-12-27")],
                  "INFY_FY22": [("INFY", "2022-04-18")],
                  "IIFL_GOLD": [("IIFL", "2024-03-05")],
-                 "MANAPPURAM_ASIRVAD": [("MANAPPURAM", "2024-10-18"), ("MANAPPURAM", "2025-01-09")]}
+                 "MANAPPURAM_ASIRVAD": [("MANAPPURAM", "2024-10-18"), ("MANAPPURAM", "2025-01-09")],
+                 "IDEA_CONVERSION": [("IDEA", "2022-01-11")],
+                 "OFSS_Q3FY24": [("OFSS", "2024-01-18")],
+                 "CYIENT_Q3FY25": [("CYIENT", "2025-01-24")],
+                 "POLICYBZR_DISTRIBUTION": [("POLICYBZR", "2026-09-24")]}
     alternatives = {
         "ZEEL_SONY": "Merger value expectations, company response, concurrent market weakness; exact intraday causal share unknown.",
         "ADANI_HINDENBURG": "FPO financing context, group contagion, market/sector risk and liquidity; allegations alone do not identify causal magnitude.",
@@ -629,7 +680,11 @@ def write_case_pack(out):
         "RBL_LEADERSHIP": "Leadership uncertainty, regulator appointment and concurrent banking sentiment; no inferred undisclosed fraud.",
         "INFY_FY22": "Margin/guidance expectations, IT-sector repricing and intervening holiday/global market moves; no verified consensus miss.",
         "IIFL_GOLD": "Gold-loan business restriction, financing/liquidity and remedial costs; historical F&O eligibility absent in database.",
-        "MANAPPURAM_ASIRVAD": "Subsidiary earnings/loan pricing, microfinance sector stress and parent valuation; no automatic ban on parent's gold business."
+        "MANAPPURAM_ASIRVAD": "Subsidiary earnings/loan pricing, microfinance sector stress and parent valuation; no automatic ban on parent's gold business.",
+        "IDEA_CONVERSION": "Dilution, financing survival, debt relief and telecom competition; announcement is not completed allotment.",
+        "OFSS_Q3FY24": "Earnings repricing, license-revenue variability, liquidity and IT-sector sentiment; no verified consensus benchmark.",
+        "CYIENT_Q3FY25": "Profit/margin developments and CEO departure coincide; attribution between them is unresolved.",
+        "POLICYBZR_DISTRIBUTION": "Industry-wide draft commission/cost concerns, market weakness and liquidity; draft is not final law and current revenue loss is not established."
     }
     db = out / "event-data.sqlite"
     conn = sqlite3.connect(f"{db.as_uri()}?mode=ro", uri=True) if db.exists() else None

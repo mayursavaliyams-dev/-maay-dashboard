@@ -135,8 +135,8 @@ class LedgerTests(unittest.TestCase):
 
     def test_case_stages_and_timezone_do_not_create_lookahead(self):
         rows = news.case_rows()
-        self.assertEqual(len(rows), 19)
-        self.assertEqual(len({r["eventGroupId"] for r in rows}), 19)
+        self.assertEqual(len(rows), 26)
+        self.assertEqual(len({r["eventGroupId"] for r in rows}), 26)
         self.assertTrue(all(r["predictiveValidationEligible"] is False for r in rows))
         initial = next(r for r in rows if r["caseGroupId"] == "ADANI_US" and r["caseStage"] == "INITIAL")
         self.assertEqual(news.date_of(initial["timestampSourceUtc"]), "2024-11-21")
@@ -147,7 +147,7 @@ class LedgerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             news.write_case_pack(Path(folder))
             pack = json.loads((Path(folder) / "news-case-pack.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(pack["cases"]), 8)
+            self.assertEqual(len(pack["cases"]), 12)
             self.assertFalse(pack["completeLegalHistory"])
         lifted = next(r for r in rows if r["caseGroupId"] == "IIFL_GOLD" and r["caseStage"] == "LATER_OUTCOME")
         self.assertEqual(lifted["event_date"], "2024-09-19")
@@ -156,6 +156,10 @@ class LedgerTests(unittest.TestCase):
         asirvad = next(r for r in rows if r["caseGroupId"] == "MANAPPURAM_ASIRVAD" and r["caseStage"] == "INITIAL")
         self.assertEqual(asirvad["available_at"][:10], "2024-10-19")
         self.assertFalse(asirvad["initialReactionExecutable"])
+        policy = next(r for r in rows if r["caseGroupId"] == "POLICYBZR_DISTRIBUTION" and r["caseStage"] == "INITIAL")
+        self.assertEqual(policy["available_at"], policy["firstSeenAt"])
+        self.assertGreater(news.dt.datetime.fromisoformat(policy["available_at"]),
+                           news.dt.datetime.fromisoformat("2026-09-24T09:15:00+05:30"))
 
     def test_query_plan_requires_source_and_valid_period(self):
         with tempfile.TemporaryDirectory() as folder:
