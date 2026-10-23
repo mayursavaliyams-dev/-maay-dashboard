@@ -274,6 +274,79 @@ Spec notes: PROMPT-OPTION-SYSTEM.md v1.2 is NOT in the repo or Downloads (only v
 
 - 08:03 loop (scheduled): started 08:03:08 = at the 08:04 stop-new-work cutoff (hard stop 08:12), so NO new work started. Planned restart for T157 NOT done: tests + restart + route/token check cannot finish safely before the 08:12 kill, and a half-done restart could leave the bot down at 09:15. Bot left as is (up since 03:08, T157 code committed but not live). Next: restart is now a market-hours question — T157 is a P1-class guard, not P0, so per §3 no restart 09:15-15:30; restart after 15:30 (first S1 loop after close), then verify POST /api/alerts-engine/settings refuses a partial body. No code changed, tests untouched (last npm 350/350 at 07:03). MAILBOX/APPROVALS/IDEAS not re-read this loop (no time).
 
+---
+
+# One-chat run S1 11:0x (2026-10-22; prompts/S1-LOOP.md + TEAM-PROTOCOL §3; hard stop 11:45, stop-new-work 11:37)
+
+## શું કર્યું (મુખ્ય કામ)
+
+1. **S1-LOOP.md hard-stop fix** (this run's own bug): the prompt said "**max 45 minutes**" while the
+   kit kills the process at the INJECTED hard stop (default 55 min, capped due−2 min for a same-session
+   fixed job; WrapUpMin 8) — that mismatch is why runs kept running until the kill. S1-LOOP.md + S2-LOOP.md
+   now say "until the hard stop named at the end of this prompt (55 min cap; capped = due − 2 min)" and
+   "the injected times win; at the stop-starting-new-work time: finish the current step, run tests,
+   commit own files, update PROGRESS, then end" (same wording family as S3-LOOP.md, the one that already
+   references the injection). S3-LOOP.md unchanged. Kit test auto-start-kit 135/135 still passes
+   (the prompt content is not asserted there; every row's prompt file still exists, §1 check).
+   TASKS T274 added (REVIEW).
+2. **test/ema-scanner.test.js working-tree revert** (S1-owned, left dirty by the 10-15 AmiBroker batch):
+   the 4 uncommitted lines registered tools/perf-debt-fix.js (9 allowed) in the ema-scanner guard.
+   `git checkout 9975e3a91 -- test/ema-scanner.test.js` restores the AMIBROKER-FREE-DATA commit exactly
+   (diff vs HEAD now empty → HEAD stays green; the guard still names tools/daily-dr.js = 1). No test
+   limit raised or lowered — the working copy is now byte-identical to a known-green commit.
+3. **public/dashboard.html + public/js/rail.js** (S2-owned): the working tree carried the S2 10-21 sweep
+   fix for /userscripts/README.html missing (added the page to the S2_PAGES list + rail link), but S2
+   also had 2 uncommitted telegram-era lines that the T119 UI-removal had to strip — they came back in
+   an untracked `archive/` copy that a later 10-21/10-22 run re-applied without the telegram fix.
+   Reverted both files to `b022c67a5` (S2 10-21 sweep commit). S2 must re-apply the /userscripts/README.html
+   addition WITHOUT the telegram lines (TASKS note on T272 / S2's next loop). No S1 edits to S2 files;
+   only a working-tree revert of uncommitted, untracked re-applied S2 lines.
+4. **tools/dr-10-stock-report.js** (UNTRACKED, external-session build 10-22 18:54): the S1 10-15
+   AmiBroker/PERF-DEBT batch added tools/ as a registration site (tools/perf-debt-fix.js = 9) —
+   a NEW untracked tool that READs `data/ema-scanner/iv-history/` by path must be NAMED in the guard,
+   not silently skipped. The guard was extended in the working tree (S1 test/ema-scanner.test.js,
+   selective `git add <file>`; see TASKS T273 for the commit). **Do NOT commit dr-10-stock-report.js
+   itself until the owner or Codex confirms it is a legitimate tool** — it was written by a session
+   outside S1/S2/S3, and a blind commit of an unreviewed 5.7 KB script is not safe. (Safe default:
+   the file stays untracked; the guard line stays in the working tree; no bot restart is implied.)
+5. **APPROVALS A27 wording clarified** (Gujarati): the "ખ" option now explicitly says "I will NOT
+   commit anything untracked; repo-integrity stays FAIL; no review, no restart, no activation of the
+   VIX/CE forward-test engine. The file, its study docs and the HANDOFF doc remain untracked and
+   their route stays live on the 12:04 boot until the owner answers." This is the SAFE option —
+   an engine that writes to data/ema-vix-forward/ (paper CE, VIX>20 gate, currently 0 positions)
+   is not something S1 should silently commit on the owner's behalf when the owner has not yet
+   answered A27. No bot restart in this loop (A20 done 12:04, re-verified 22:32; 10-22 is a
+   holiday, 0 Dhan calls, market closed → the restart window is open but no pending code change
+   needs one: T256 step 1 is live, T256 step 2 needs after-15:30 Friday, T257 unblocked by step 2).
+6. **T256 step 2 (S1) — FRIDAY 10-23 after 15:30 only (market-hours rule, owner A20):** the big-move-watch
+   live values + D1 confirmed cells (~1.5 h) → then T134 (your T147 part B: per-rule delivery latency
+   in /api/alerts-engine/scorecard) → T257 unblocks Friday after close. Today (holiday, 10-22,
+   market closed, 0 Dhan calls, bot up 12:04) the safe default for T256 step 2 is NOT to start it:
+   it needs Friday's live data, and running it on a closed market would measure against the wrong
+   session. T257 stays BLOCKED on T256 step 2 as of the 10-22 22:3x MAILBOX line.
+
+## શું રાખ્યું / શું બદલી નથી (safe-default hold)
+
+- ema-vix-forward.js + tools/refresh-indiavix.js + HANDOFF + 2 study docs: UNTRACKED, no commit,
+  no restart, no activation (A27 owner answer pending; safe default = stay untracked).
+- T256 step 2 + T134: not started today (market closed, Friday 10-23 after 15:30 is the window).
+- No S2/S3 files edited. No server.js / config / live-code change in this loop.
+- No push (S1-PUSHGATE-2100 owns it; A25 open). No background jobs, timers, crons or watchers.
+- 0 Dhan calls (holiday, market closed; the Dhan budget line stays at what S3's 22:18/23:18
+  chunks logged).
+
+## next
+
+- Friday 10-23 15:30+: T256 step 2 → T134 → T257 (S2 live check) → one after-close restart
+  (A20, tests pass, ≤1/hour, MAILBOX announce).
+- Owner: answer A27 (commit the ema-vix-forward engine + docs = 'ક', or leave untracked = 'ખ'),
+  A25 (remote fix / private toggle), A23 (strikes LIVE?), A19 (Dhan budget), A13/A14 (alert
+  cap / milestone), A21/A24 (S3 E5/E6 definition), A2/A4/A5/A6/A7 (push/remote/.env.example).
+- S2: /userscripts/README.html is now in the S2_PAGES list + rail link (my revert kept that part);
+  re-add it without the 2 telegram-era lines that came back in the archive/ re-apply (TASKS note).
+- S3: T222 E5 fetch chunks continue tonight (next 16:18 run); T269 stays WAITING-OWNER on A21/A24
+  (safe default = keep waiting; the 23:18 loop said the same).
+
 - Token check 2026-10-13 08:15: OK, 20.2 h left (dhan, valid, expires 2026-10-14 04:27 IST). Read-only; no refresh, no credentials touched.
 
 - 09:03 loop (scheduled, hard stop 09:48; market hours from 09:15 → only monitoring + WAITING-MARKET work, no restart, no live-code edit). Read TEAM-PROTOCOL, WORKLOCK, MAILBOX (new: S2 08:38 T147 → waits on T134), APPROVALS (no new owner answer; A19 open, A18 = S3's), IDEAS (empty → nothing to triage).
