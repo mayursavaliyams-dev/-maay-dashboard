@@ -61,6 +61,7 @@ def build(source, destination, audit, database):
         partial = dict(studyClass=study.get('studyClass'), events=events, controls=controls[symbol],
                        summary=summarize(events), controlSummary=summarize(controls[symbol]),
                        calendarAudit=study.get('calendarAudit'),
+                       calendarEvidence=study.get('calendarEvidence'),
                        moveCensus=dict(count=len(moves[symbol]), rows=moves[symbol]))
         renderer.render(partial, destination/slug, audit)
         lines.append(f'| {symbol.replace("|", "/")} | {len(events)} | [Report]({slug}/report-gu.md) · [CSV]({slug}/event-lags.csv) |')

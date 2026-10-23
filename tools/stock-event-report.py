@@ -15,7 +15,7 @@ def percent(value):
 
 def render(report, destination, calendar_audit=None):
     destination.mkdir(parents=True, exist_ok=True)
-    calendar_audit = calendar_audit or report.get('calendarAudit') or {}
+    calendar_audit = calendar_audit or report.get('calendarAudit') or report.get('calendarEvidence') or {}
     calendar_status = calendar_audit.get('status', 'NOT_INDEPENDENTLY_CERTIFIED')
     if 'INCOMPLETE' in calendar_status or calendar_status == 'INVALID_COMPLETENESS':
         calendar_status = 'KNOWN_INCOMPLETE'
@@ -46,6 +46,8 @@ def render(report, destination, calendar_audit=None):
                                              calendar_audit.get('known_missing_sessions', [])))
         lines.insert(2, f"> **Calendar અધૂરું છે:** {missing or 'ખાસ sessionsની ચકાસણી બાકી'}. "
                      "નજીકની lag/baseline ગણતરી ફરી કરવી જરૂરી છે. આ diagnostic પરિણામ છે.\n")
+    if calendar_status == 'VERIFIED_WITH_DOCUMENTED_CROSSCHECK':
+        lines.insert(2, '> Calendar: VERIFIED_WITH_DOCUMENTED_CROSSCHECK — નોંધેલા sources સાથે ચકાસેલું; દરેક exchange circularની સંપૂર્ણ તપાસનો દાવો નથી.\n')
     if report.get('studyClass') == 'EXPLORATORY_UNREVIEWED_EVENT_CANDIDATES':
         lines.insert(2, '> **અચકાસેલી news candidates:** કંપનીનું attribution અને ઘટનાની વિગતો સંપૂર્ણ ચકાસેલી નથી. આને verified event પરિણામ ન ગણવું.\n')
     event_rows = []
