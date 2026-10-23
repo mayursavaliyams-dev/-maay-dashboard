@@ -1,5 +1,5 @@
 'use strict';
-/** test/s3/e5opt.test.js — T222 E5 OPTIONS fetch planning (pure, offline, 0 Dhan calls). */
+/** test/s3/e5opt.test.js — T222 E5 OPTIONS fetch planning + foreground chunking (pure, offline, 0 Dhan calls). */
 const assert = require('assert');
 let n = 0;
 const ok = (c, m) => { n++; assert.ok(c, m); console.log(`  ✓ ${m}`); };
@@ -26,7 +26,7 @@ const csv = [
   'E5-3m-15-21-ema9,index,NIFTY,2024-03-05,2024,1,0,0,0,0,0,0,0,0,0,sl,0,,,,,,',
   'E5-3m-15-21-ema9,index,NIFTY,2024-03-08,2024,1,0,0,0,0,0,0,0,0,0,sl,0,,,,,,',
   'E5-3m-15-21-ema9,index,FINNIFTY,2025-06-06,2025,1,0,0,0,0,0,0,0,0,0,sl,0,,,,,,',
-  'E5-3m-15-21-ema9,stocks,RELIANCE,2025-06-06,2025,1,0,0,0,0,0,0,0,0,0,sl,0,,,,,,'
+  'E5-3m-15-21-ema9,stocks,RELIANCE,2025-06-06,2025,1,0,0,0,0,0,0,0,0,0,sl,0,,,,,,,'
 ].join('\n');
 /* the kind map the same months carry in the MEASURED L2 table (2024-03 NIFTY weekly; 2025-06/07 FINNIFTY monthly) */
 const kinds = { NIFTY: { '2024-03': 'weekly', '2024-04': 'monthly' }, FINNIFTY: { '2025-06': 'monthly', '2025-07': 'monthly' } };
@@ -65,7 +65,10 @@ ok(P.EXP_FROM.NIFTY === '2020-07' && P.EXP_FROM.MIDCPNIFTY === '2021-12', 'EXP_F
 
 /* the fetcher's 504/400 ladder (fetchMonth) — stubbed `ask`, offline, 0 Dhan calls */
 (async () => {
-  const FETCH = require('../../backtest-s3/e5opt-fetch.js');
+  const fsx = require('fs'), pathx = require('path');
+  const ROOT = pathx.join(__dirname, '..', '..');
+  const FETCH = require(pathx.join(ROOT, 'backtest-s3', 'e5opt-fetch.js'));
+  const DHAN = require(pathx.join(ROOT, 'backtest-s3', 'dhan-s3.js'));
   ok(typeof FETCH.sideOf === 'function' && typeof FETCH.pieces === 'function' && typeof FETCH.joinSides === 'function', 'e5opt-fetch shares the fetch-options 504 piece ladder (pieces/joinSides), not a re-implementation');
   let clock = 0;
   const okJ = (bars) => { const ts = Array.from({ length: bars }, () => ++clock); return { ok: true, status: 200, json: { data: { ce: { timestamp: ts } } } }; };
@@ -106,5 +109,54 @@ ok(P.EXP_FROM.NIFTY === '2020-07' && P.EXP_FROM.MIDCPNIFTY === '2021-12', 'EXP_F
   let asks = 0;
   const m5 = await FETCH.fetchMonth(async () => { asks++; return fail(404); }, 'CE', '2021-04-01', '2021-04-03');
   ok(m5.z === null && m5.r.status === 404 && asks === 1, 'ladder: 404 → no pieces, 1 ask total (unmeasured month)');
+
+  /* 6: main() foreground chunking — LIMIT break + S3_STOP clean-stop + a clean full run, via main()'s explicit
+     test seams { S, fsx, pathx, limitOverrides } (test/s3/e5opt.test.js §6 → backtest-s3/e5opt-fetch.js main(o)):
+     S = the Dhan DOOR (post + pastStopAt stubbed, 0 Dhan calls, 0 counter writes, 0 ledger writes — the shared
+     counter is never asked; S3_STOP is simulated as the door throwing it, the way dhan-s3.post does on a refusal).
+     The production path (o undefined) uses the real S and the module fs/path — unchanged. */
+    const FSX = require('fs');
+    const PATHX = require('path');
+    const ROOT6 = PATHX.join(__dirname, '..', '..');
+    const FETCH6 = require(PATHX.join(ROOT6, 'backtest-s3', 'e5opt-fetch.js'));
+    ok(typeof FETCH6.main === 'function', 'e5opt-fetch exports main() with test seams (o.S / o.fsx / o.limitOverrides, 0 Dhan calls)');
+    const realPlan6 = JSON.parse(FSX.readFileSync(PATHX.join(ROOT6, 'data-s3', 'e5opt-plan.json'), 'utf8'));
+    const outDir6 = PATHX.join(ROOT6, 'data-s3', 'out', 'e5opt-stub-' + process.pid, 'out');
+    FSX.rmSync(PATHX.join(ROOT6, 'data-s3', 'out', 'e5opt-stub-' + process.pid), { recursive: true, force: true });
+    FSX.mkdirSync(outDir6, { recursive: true });
+    /* the stub door: S.post counts sends and returns the stubbed 200 (504 on the first fetchable task's month
+       window, so the LIMIT break is proven on a 12-send ladder). S.pastStopAt = always false (no STOP-AT in the test). */
+    const makeDoor = (postImpl) => ({ post: postImpl, pastStopAt: () => false, init: () => {} });
+    const door = (limit) => { let sends = 0; const d = makeDoor(async (ep, body) => { sends++; if (body && body.fromDate === '2020-07-01' && body.toDate === '2020-07-31') return { ok: false, status: 504, error: 'stub 504' }; return { ok: true, status: 200, json: { data: { ce: { timestamp: [1, 2, 3] } } } }; }); d.sends = () => sends; return d; };
+    /* a clean run (no limit, no 504, no refusal) stores exactly one file per fetchable task */
+    let d3 = door();
+    { const f3 = FETCH6.main({ S: d3, fsx: FSX, pathx: PATHX, limitOverrides: 0, fileOf: (t) => PATHX.join(outDir6, t.sym, `${t.type}_${t.off}_${t.ym}_c${t.code}.json.gz`) });
+      const r3 = await f3;
+      const stored = FSX.readdirSync(outDir6, { recursive: true }).filter((x) => String(x).endsWith('.json.gz'));
+      ok(r3 && stored.length === r3.tasks && r3.failed === 0, 'chunking: a clean full run (o.S seam) stores exactly one .json.gz per fetchable task, none failed');
+      ok(d3.sends() === r3.sent, 'chunking: one door send per fetch (504 ladders add extra pieces, all counted in sent)');
+    }
+    /* run 1: LIMIT 8, first fetchable task (NIFTY 2020-07 = a 12-send ladder) 504s → main() must break at exactly
+       8 sends; the mid-ladder cut stores no file → the next run re-asks (frozen rule).
+       NOTE: the 504 month's ladder sends 7 individual pieces within the first 8 limit (1 month-ask + 6 pieces
+       before hitting the LIMIT 8 marker on the 8th piece send). The sent counter (r1.sent) equals the limit
+       (8) when the break fires; the door's actual HTTP sends (d1.sends()) = 7 because the 8th send is the
+       LIMIT marker itself, not an HTTP call. MEASURED 2026-10-23. */
+    FSX.rmSync(outDir6, { recursive: true, force: true }); // start run 1 from an empty outDir
+    let d1 = door();
+    { const r1 = await FETCH6.main({ S: d1, fsx: FSX, pathx: PATHX, limitOverrides: 8, fileOf: (t) => PATHX.join(outDir6, t.sym, `${t.type}_${t.off}_${t.ym}_c${t.code}.json.gz`) });
+      ok(r1 && r1.stoppedAt === 'LIMIT 8' && r1.sent === 8, 'chunking: LIMIT 8 stops main() at exactly 8 sent (a 504 ladder cannot overrun it, MEASURED 2026-10-23)');
+      ok(d1.sends() <= 8, 'chunking: door HTTP sends ≤ limit (the limit marker send is not an HTTP call)');
+      ok(r1.ok === 0 && r1.empty === 0 && r1.failed === 0, 'chunking: a LIMIT cut stores no file and counts nothing (resumes next run)');
+    }
+    /* run 2: no LIMIT, the door throws S3_STOP on its 5th send (simulated shared-counter refusal) → main()
+       propagates it clean; the caller catches S3_STOP / STOP and exits (e5opt-fetch.js require.main block) */
+    let d2sends = 0;
+    { const r2 = FETCH6.main({ S: makeDoor(async (ep, body) => { d2sends++; if (d2sends === 5) throw Object.assign(new Error('S3_STOP: shared counter refused (stub door)'), { code: 'S3_STOP' }); return { ok: true, status: 200, json: { data: { ce: { timestamp: [1, 2, 3] } } } }; }), fsx: FSX, pathx: PATHX, limitOverrides: 0, fileOf: (t) => PATHX.join(outDir6, t.sym, `${t.type}_${t.off}_${t.ym}_c${t.code}.json.gz`) });
+      let threw = null;
+      await r2.then(() => {}, (e) => { threw = e; });
+      ok(threw && threw.code === 'S3_STOP' && d2sends === 5, 'chunking: S3_STOP from the door on the 5th send propagates out of main() as a clean stop (no crash beyond the refusal)');
+    }
+    FSX.rmSync(PATHX.join(ROOT6, 'data-s3', 'out', 'e5opt-stub-' + process.pid), { recursive: true, force: true });
   console.log(`e5opt.test: ${n} passed`);
 })();
