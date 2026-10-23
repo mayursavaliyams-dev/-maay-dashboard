@@ -93,9 +93,12 @@ function writeScratchRoot() {
 
 /* ── loadYear: off 0 files only, the ATM strike column, a year with no files → files 0 ── */
 {
-  const root = writeScratchRoot();
-  const P = loadYear('NIFTY', 'CE', 2024, writeScratchRoot().dir);
-  ok(P.files === 2, 'loadYear reads the CE + PE off-0 files (2 synthetic files written)');
+  const PCE = loadYear('NIFTY', 'CE', 2024, writeScratchRoot().dir);
+  const PPE = loadYear('NIFTY', 'PE', 2024, writeScratchRoot().dir);
+  ok(PCE.files === 1 && PPE.files === 1, 'loadYear reads the CE off-0 file AND the PE off-0 file (2 files written, one per type)');
+  /* T0=0 → IST epoch 1970-01-01 05:30 IST (minute 330). Loop m=10 bar has t=600 s → IST min 340.
+     The days map is keyed by IST date + IST minute. dEntry = 1970-01-01 (all 361 bars fit in one day). */
+  const P = PCE;
   /* T0=0 → IST epoch 1970-01-01 05:30 IST (minute 330). Loop m=10 bar has t=600 s → IST min 340.
      The days map is keyed by IST date + IST minute. dEntry = 1970-01-01 (all 361 bars fit in one day). */
   const dEntry = M.istDate(T0 + 10 * 60);
