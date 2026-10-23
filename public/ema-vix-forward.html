@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="gu" data-ui="v2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EMA + VIX Forward Test | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/contract-name.js?v=20261013f"></script>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{padding:14px 16px 30px;max-width:1600px}
+    @media (min-width:1900px){ main{ max-width:2400px; } }
+    @media (min-width:2560px){ main{ max-width:2800px; } }
+    h1{margin:0;font-size:1.3rem;font-weight:900}
+    .sub{color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.5}
+    h2{font-size:1rem;margin:20px 0 4px}
+    .note{font-size:.76rem;color:var(--muted);margin:0 0 6px;line-height:1.5}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+    .card b{display:block;font-size:1.25rem;margin-top:2px}
+    .card span{font-size:.74rem;color:var(--muted)}
+    .card.above{background:color-mix(in srgb,var(--green) 8%,var(--panel));border-color:var(--green)}
+    .card.wait{background:color-mix(in srgb,var(--blue) 8%,var(--panel))}
+    .card.bad{background:color-mix(in srgb,var(--red) 8%,var(--panel))}
+    .tw{overflow:visible;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+    .tw{overflow-x:auto;overflow-y:hidden}
+    table{border-collapse:collapse;width:100%;font-size:.8rem;font-variant-numeric:tabular-nums}
+    th{position:sticky;top:0;background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--text);text-align:right;padding:8px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
+    th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+    td{padding:7px 9px;border-bottom:1px solid rgba(148,163,184,.08);text-align:right;white-space:nowrap}
+    .up{color:var(--green)} .dn{color:var(--red)} .mut{color:var(--blue)}
+    .badge{display:inline-block;min-width:44px;text-align:center;border-radius:6px;padding:2px 6px;font-weight:800;font-size:.74rem}
+    .b-open{background:color-mix(in srgb,var(--green) 10%,var(--panel));color:var(--green)}
+    .b-closed{background:var(--panel2);color:var(--muted)}
+    .b-wait{background:color-mix(in srgb,var(--blue) 8%,var(--panel));color:var(--blue)}
+    .b-win{background:color-mix(in srgb,var(--green) 8%,var(--panel));color:var(--green)}
+    .b-loss{background:color-mix(in srgb,var(--red) 8%,var(--panel));color:var(--red)}
+    .rule{font-size:.74rem;color:var(--blue);line-height:1.55;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-top:8px}
+  </style>
+  <script src="/js/bars-chip.js"></script>
+</head>
+<body>
+<main data-fit-phone>
+  <h1>EMA 9/21 + VIX Forward Test (Paper)</h1>
+  <div class="sub">
+    12-year study થી શોધાયેલું સ્ટ્રેટજી: દિવસેના close પર EMA 9 &gt; EMA 21 (bull cross) + India VIX &gt; 20 →
+    CE ખરીદો, 20 trading days સુધી hold કરો. PAPER ONLY — કોઈ order નહીં.
+    Study: <a href="/docs/EMA-ST-12Y-FULL-REPORT-2026-10-22.md">docs/EMA-ST-12Y-FULL-REPORT-2026-10-22.md</a>
+  </div>
+
+  <div class="cards" id="cards"><div class="card"><span>loading…</span></div></div>
+
+  <h2>Open Positions</h2>
+  <div class="note">VIX &gt; 20 + bull cross થાય ત્યારે આ table ભરશે. હવે VIX gate નીચે છે એટલે empty.</div>
+  <div class="tw"><table class="sortable" id="open"><thead><tr>
+    <th>Symbol</th><th>Open Date</th><th>Entry (close)</th><th>VIX @ fire</th><th>Age (days)</th><th>Target (20d)</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <h2>Closed Trades (Ledger)</h2>
+  <div class="tw"><table class="sortable" id="closed"><thead><tr>
+    <th>Symbol</th><th>Open → Close</th><th>Entry</th><th>Exit</th><th>P&amp;L %</th><th>Reason</th><th>VIX</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <div class="rule" id="rule"></div>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '—').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n2 = (x) => x == null ? '—' : Number(x).toFixed(2);
+
+async function load() {
+  let s, led;
+  try { s = await (await fetch('/api/ema-vix-forward/status', { cache: 'no-store' })).json(); }
+  catch (_) { $('cards').innerHTML = '<div class="card bad"><span>bot not reachable</span></div>'; return setTimeout(load, 30000); }
+  if (!s.ok) { $('cards').innerHTML = `<div class="card bad"><span>${esc(s.error || 'error')}</span></div>`; return setTimeout(load, 30000); }
+  try { led = await (await fetch('/api/ema-vix-forward/ledger', { cache: 'no-store' })).json(); } catch (_) { led = { rows: [] }; }
+
+  const vixAbove = s.vix.above;
+  const openN = s.openPositions;
+  const closedN = led.rows ? led.rows.length : 0;
+  const wins = led.rows ? led.rows.filter(r => (r.pnlPct ?? 0) > 0).length : 0;
+
+  $('cards').innerHTML = [
+    ['VIX last', n2(s.vix.last), (s.vix.date || 'stale'), vixAbove ? 'above' : 'wait'],
+    ['Gate', String(s.vixGateConfig.vixAbove), '> એટલે fire થશે', vixAbove ? 'above' : 'wait'],
+    ['Open positions', String(openN), 'EMA cross + VIX>20', openN ? 'above' : 'wait'],
+    ['Closed trades', String(closedN), `win ${wins}/${closedN}`, closedN ? '' : 'wait'],
+  ].map(([a, b, c, k]) => `<div class="card ${k}"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join('');
+
+  // Open positions table
+  const openObjs = s.state && s.state.open ? Object.entries(s.state.open).map(([sym, p]) => ({ sym, ...p })) : [];
+  const today = new Date().toISOString().slice(0, 10);
+  $('open').tBodies[0].innerHTML = openObjs.map((p) => {
+    const age = Math.round((Date.parse(today) - Date.parse(p.openDate)) / 86400e3);
+    const target = new Date(Date.parse(p.openDate) + 20 * 86400e3).toISOString().slice(0, 10);
+    return `<tr>
+      <td>${esc(p.sym)}</td><td>${esc(p.openDate)}</td><td>${n2(p.entryPrice)}</td>
+      <td>${n2(p.vixAt)}</td><td>${age}d</td><td>${esc(target)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="mut">કોઈ open position નથી — VIX gate નીચે છે અથવા bull cross થયો નથી.</td></tr>';
+
+  // Closed trades table (newest first)
+  const rows = (led.rows || []).slice().reverse();
+  $('closed').tBodies[0].innerHTML = rows.map((r) => {
+    const win = (r.pnlPct ?? 0) > 0;
+    return `<tr>
+      <td>${esc(r.sym)}</td>
+      <td>${esc(r.openDate)} → ${esc(r.closeDate)}</td>
+      <td>${n2(r.entry)}</td><td>${n2(r.exit)}</td>
+      <td class="${win ? 'up' : 'dn'}">${r.pnlPct != null ? (win ? '+' : '') + r.pnlPct + '%' : '—'}</td>
+      <td>${esc(r.reason || '—')}</td><td>${n2(r.vixAt)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" class="mut">કોઈ closed trade નથી — engine ચાલું છે, પણ VIX &gt; 20 થાય પહેલાં કોઈ position open થતી નથી.</td></tr>';
+
+  $('rule').textContent =
+    'Strategy: EMA 9/21 daily bull cross AND India VIX > 20 → ખરીદો CE, ~20 trading days hold. ' +
+    '12-year study (docs/EMA-ST-12Y-FULL-REPORT-2026-10-22.md): VIX>20 + UP @20d = +5.05% net (64% win, n=1149). ' +
+    'PE/short direction બંકારવું નથી — 12-year study માં બધી DOWN cells negative. ' +
+    'PAPER ONLY: કોઈ order place થતું નથી. data/ema-vix-forward/ માં state + ledger save થાય છે. ' +
+    'VIX file: data-s3/daily/INDIAVIX.json.gz (roze refresh: node tools/refresh-indiavix.js).';
+
+  setTimeout(load, vixAbove ? 30000 : 60000);
+}
+load();
+</script>
+<script src="/js/table-sort.js"></script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

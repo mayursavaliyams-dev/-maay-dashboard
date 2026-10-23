@@ -106,6 +106,7 @@
     { h: '/fno-table.html',        i: '▤',  t: 'F&O Table 210', k: 'options', s: 'Live' },
     { h: '/orb-scanner.html',      i: '⏱', t: 'ORB · EMA-X · BTST', k: 'options', s: 'Live' },
     { h: '/ema-scanner.html',      i: '〽', t: 'EMA 9/21 Scanner', k: 'options', s: 'Stocks 3/5/15m' },
+    { h: '/ema-vix-forward.html',  i: '📈', t: 'EMA + VIX Forward', k: 'options', s: 'Paper · VIX>20 · CE 20d' },
     { h: '/iv-oi-ema.html',        i: '⚡', t: 'IV · OI · EMA',  k: 'options', s: 'Score · 2X/5X' },
     { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options' },
     { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI' },

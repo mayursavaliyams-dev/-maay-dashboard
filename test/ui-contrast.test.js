@@ -52,4 +52,22 @@ ok(/el\.style\.color = 'var\(--on-fill/.test(read('quant.html')), 'quant: MIXED 
 // The EMA scanner page fix (.sess a → --info-text) is measured in the T260 audit but not asserted here: S1's scanner guard
 // allows only registered files to name that page (TEAM-PROTOCOL: S2 does not edit S1 tests).
 
+/* T272 (S1 MAILBOX 2026-10-22 22:3x): the untracked ema-vix-forward.html page is S2's to test + commit.
+   Same-hue token rule (T260): the state tints mix the page vars, words use the tokens, so the contrast
+   pair is already measured by the light/dark in-page audit when it next runs. */
+{
+  const c = css(read('ema-vix-forward.html'));
+  ok(/\.card\{background:var\(--panel\)/.test(c) && /\.card\.above\{background:color-mix\(in srgb,var\(--green\) 8%,var\(--panel\)\)/.test(c)
+     && /\.card\.wait\{background:color-mix\(in srgb,var\(--blue\) 8%,var\(--panel\)\)/.test(c)
+     && /\.card\.bad\{background:color-mix\(in srgb,var\(--red\) 8%,var\(--panel\)\)/.test(c),
+    'ema-vix-forward: the state cards tint the panel token at 8 %, never a literal');
+  ok(/\.up\{color:var\(--green\)/.test(c) && /\.dn\{color:var\(--red\)/.test(c) && /\.mut\{color:var\(--blue\)/.test(c),
+    'ema-vix-forward: P&L up/down/neutral words use the token colours, not literals');
+  ok(/\.b-open\{[^}]*color:var\(--green\)/.test(c) && /\.b-wait\{[^}]*color:var\(--blue\)/.test(c)
+     && /\.b-loss\{[^}]*color:var\(--red\)/.test(c) && /\.b-closed\{[^}]*color:var\(--muted\)/.test(c),
+    'ema-vix-forward: the open/wait/loss/closed badges carry their token word colours on 8–10 % tints');
+  ok(!/color:#[0-9a-fA-F]{3,8}\b/.test(c) && !/background:#[0-9a-fA-F]{3,8}\b/.test(c) && !/background-color:#[0-9a-fA-F]{3,8}\b/.test(c),
+    'ema-vix-forward: no hex colour literal in the page CSS (rgba() and token mixes only)');
+}
+
 console.log(`\nui-contrast: ${pass} passed`);
