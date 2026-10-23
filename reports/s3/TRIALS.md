@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1086**
+**Total trials: 1118**
 
 | Study | Trials |
 |---|---|
@@ -14,7 +14,7 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | E2 expiry-day 5X | 3 |
 | D1 discovery | 972 |
 | D1 confirmation | 10 |
-| E5 EMA stack + pullback | 16 |
+| E5 EMA stack + pullback | 48 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
@@ -40,3 +40,5 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | D1 discovery | d1-discovery-2026-10-21 | 972 | every tested (feature,bucket,label) cell, BH q 0.05, window 2012-2019 | 2026-10-21 09:21 IST |
 | D1 confirmation | d1-confirm-2026-10-21 | 10 | frozen confirm list, date-cluster bootstrap 1000 seed 20261015, window 2020-01-01..2026-10-14 | 2026-10-21 09:28 IST |
 | E5 EMA stack + pullback | e5-2026-10-22 underlying (8 variants × index/stocks) | 16 | STRATEGY-S3-E5 §5 | 2026-10-22 16:38 IST |
+| E5 EMA stack + pullback | e5opt-2026-10-23-final options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule) | 16 | STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM) | 2026-10-23 19:01 IST |
+| E5 EMA stack + pullback | e5opt-2026-10-23 options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule) | 16 | STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM); 22,445 measured / 26,773 index trades; PF 0.24–0.25 after costs, DSR ≈ 0, 0/7 WF OOS years positive → NOT PROMISING | 2026-10-23 19:03 IST |
