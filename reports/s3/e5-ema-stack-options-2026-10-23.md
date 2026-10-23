@@ -71,7 +71,10 @@ costs (premium turnover charges + 1 % slippage per side + the −30 % SL) eat th
 
 - Result + per-year + trades + equity: `data-s3/out/e5opt-2026-10-23-final/` (result.json, equity.csv,
   trades-options.csv; the e5opt-2026-10-23 dir is the earlier first-run, same numbers, both kept)
-- Trials ledger: +16 rows (this run) → global ledger 1,086 → 1,102 (reports/s3/TRIALS.md row added; the
-  earlier double-count from the first tagged run was corrected, net +16 only)
+- Trials ledger: the global ledger stands at **1,118** (reports/s3/TRIALS.md "Total trials: 1118" =
+  data-s3/trials.json Σrows = result.json gaps.globalTrials; cross-checked 2026-10-23 19:4x, S3 loop).
+  This study added the e5opt rows (16 × 2 ledger entries: the 19:01 tagged run and the 20:17 run); the
+  "1,102" figure in this report was the ledger state at the time of writing and is superseded by 1,118
+  (1,102 + 16 = the 20:17 entry; no other S3 study has since run — measured, not a trial)
 - 0 Dhan calls by this run; the e5opt fetch (T269) was the A26 data-prep path, now complete (3,110/3,110
   files stored, all verified present vs the plan's fileOf naming)
