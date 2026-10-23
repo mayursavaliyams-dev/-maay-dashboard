@@ -1,0 +1,391 @@
+{
+  "day": "2026-10-23",
+  "anyFail": false,
+  "results": [
+    {
+      "day": "2026-10-12",
+      "manifest": {
+        "rows": 1717,
+        "raw": 203119,
+        "bytes": 42211,
+        "same": 9133,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1791815631399,
+        "lastAt": 1791829615318,
+        "closedAll": false,
+        "fileCount": 7,
+        "fileRowsSum": 1717,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-23-p2.jsonl.gz",
+        "sampleLines": 430,
+        "of": 430,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 0,
+        "distinctIds": 429
+      }
+    },
+    {
+      "day": "2026-10-13",
+      "manifest": {
+        "rows": 23958710,
+        "raw": 2759715609,
+        "bytes": 508249007,
+        "same": 12482426,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1791830230762,
+        "lastAt": 1791914923637,
+        "closedAll": false,
+        "fileCount": 53,
+        "fileRowsSum": 23958710,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-10.jsonl.gz",
+        "sampleLines": 50000,
+        "of": 3153090,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 0,
+        "distinctIds": 2892
+      }
+    },
+    {
+      "day": "2026-10-14",
+      "manifest": {
+        "rows": 3147178,
+        "raw": 359344529,
+        "bytes": 66392264,
+        "same": 1004775,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1791916430078,
+        "lastAt": 1791989808909,
+        "closedAll": false,
+        "fileCount": 20,
+        "fileRowsSum": 3147178,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-20.jsonl.gz",
+        "sampleLines": 645,
+        "of": 645,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 0,
+        "distinctIds": 645
+      }
+    },
+    {
+      "day": "2026-10-15",
+      "manifest": {
+        "rows": 26699736,
+        "raw": 3091213274,
+        "bytes": 580399568,
+        "same": 16802277,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792031406350,
+        "lastAt": 1792072411269,
+        "closedAll": false,
+        "fileCount": 37,
+        "fileRowsSum": 26699736,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-10.jsonl.gz",
+        "sampleLines": 50000,
+        "of": 3589863,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 2,
+        "distinctIds": 3170
+      }
+    },
+    {
+      "day": "2026-10-16",
+      "manifest": {
+        "rows": 23586678,
+        "raw": 2722256778,
+        "bytes": 512535513,
+        "same": 15705186,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792118362437,
+        "lastAt": 1792156684302,
+        "closedAll": false,
+        "fileCount": 45,
+        "fileRowsSum": 23586678,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-09.jsonl.gz",
+        "sampleLines": 50000,
+        "of": 3214027,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 11,
+        "distinctIds": 3304
+      }
+    },
+    {
+      "day": "2026-10-17",
+      "manifest": {
+        "rows": 2576,
+        "raw": 286258,
+        "bytes": 61285,
+        "same": 0,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792175672822,
+        "lastAt": 1792235706091,
+        "closedAll": false,
+        "fileCount": 8,
+        "fileRowsSum": 2576,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-16-p2.jsonl.gz",
+        "sampleLines": 645,
+        "of": 645,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 0,
+        "distinctIds": 645
+      }
+    },
+    {
+      "day": "2026-10-19",
+      "manifest": {
+        "rows": 22030913,
+        "raw": 2548551586,
+        "bytes": 480423776,
+        "same": 14960092,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792377136277,
+        "lastAt": 1792431062509,
+        "closedAll": false,
+        "fileCount": 42,
+        "fileRowsSum": 22030913,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-09.jsonl.gz",
+        "sampleLines": 50000,
+        "of": 3313244,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 7,
+        "distinctIds": 3326
+      }
+    },
+    {
+      "day": "2026-10-21",
+      "manifest": {
+        "rows": 27124213,
+        "raw": 3137706067,
+        "bytes": 577926418,
+        "same": 13620095,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792552793965,
+        "lastAt": 1792605206659,
+        "closedAll": false,
+        "fileCount": 41,
+        "fileRowsSum": 27124213,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-10.jsonl.gz",
+        "sampleLines": 50000,
+        "of": 3630296,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 3,
+        "distinctIds": 3124
+      }
+    },
+    {
+      "day": "2026-10-22",
+      "manifest": {
+        "rows": 24548201,
+        "raw": 2842862754,
+        "bytes": 526664844,
+        "same": 12858972,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792641816546,
+        "lastAt": 1792673143740,
+        "closedAll": false,
+        "fileCount": 36,
+        "fileRowsSum": 24548201,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-10.jsonl.gz",
+        "sampleLines": 50000,
+        "of": 3724565,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 2,
+        "distinctIds": 3126
+      }
+    },
+    {
+      "day": "2026-10-23",
+      "manifest": {
+        "rows": 19377436,
+        "raw": 2238116629,
+        "bytes": 409517571,
+        "same": 9606869,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792733188856,
+        "lastAt": 1792771481842,
+        "closedAll": true,
+        "fileCount": 31,
+        "fileRowsSum": 19377436,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-14.jsonl.gz",
+        "sampleLines": 50000,
+        "of": 3684613,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 0,
+        "distinctIds": 3283
+      }
+    },
+    {
+      "day": "2026-10-24",
+      "manifest": {
+        "rows": 853,
+        "raw": 94636,
+        "bytes": 19977,
+        "same": 0,
+        "drops": {
+          "queueFull": 0,
+          "backpressure": 0,
+          "diskFloor": 0,
+          "writeError": 0,
+          "shutdown": 0
+        },
+        "totalDrops": 0,
+        "notWriter": 0,
+        "firstAt": 1792780900937,
+        "lastAt": 1792781823661,
+        "closedAll": true,
+        "fileCount": 2,
+        "fileRowsSum": 853,
+        "rowsMatch": true,
+        "healthy": true
+      },
+      "tickCheck": {
+        "file": "NSE_FNO-00.jsonl.gz",
+        "sampleLines": 640,
+        "of": 640,
+        "badJson": 0,
+        "badFields": 0,
+        "badLtp": 0,
+        "perIdRegressions": 0,
+        "distinctIds": 640
+      }
+    }
+  ]
+}
