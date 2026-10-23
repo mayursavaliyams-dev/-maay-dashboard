@@ -1,5 +1,64 @@
 # DAILY-REPORT — S1 writes at 16:30 and 21:00 (Gujarati, 8 sections); S2 sends its part via MAILBOX by 16:20 / 20:50
 
+## 2026-10-23 (શુક્રવાર) — 17:00 રિપોર્ટ (17:3x એ લખ્યો)
+
+### 1. આજે શું થયું
+- **Bot 10:55:59 એ restart થયો (launcher.log LAUNCH)** — S1 ને નહીં, કોઈ અન્ય સેશન / owner એ કર્યું. bootId `1792733161942`, /api/ops/health 200 ok, બધા learning routes 200. A20 નો restart આજે જરૂર નથી (1/hour gate પણ pass થત).
+- **PC 10:5x થી 10:55 સુધી bandh** (boot 10:55, uptime માપ્યું) — એટલે સવારના S1/S2 loop slots (07:03, 08:03, 09:03, 10:03) ચાલ્યા નથી (runs.jsonl માં આજે 1 row જ, = આ રિપોર્ટ રન).
+- **BANKNIFTY કોઈપણ boot પર ભાવ નથી:** `/api/banknifty` માં `price "54287.35"` પણ `dayHigh/dayLow "--"`, `volume 0` — `/api/trade-plan/banknifty` **503 NO_QUOTE** ને બદલે આજે **200 plan (regime SELL-ON 83, metaLabel 92, CLEAR)** અપાવે છે. T264 નો 11:2x live check 503 બતાવેલો — 10:55 ના boot પછી વર્તન બદલાયું (દિવસના high/low ના ડેટા વગરનું plan = ડેટા મળ્યો નથી, ફક્ત બંધ ભાવ પર આધાર). **કોઈ code ફેરફાર નહીં, કોઈ commit નહીં** (T263/T264 S2 ની નજીકના loop માં triage કરશે).
+- **VIX refresh આજે 17:3x (આ run):** `node tools/refresh-indiavix.js` → **VIX 2026-10-16 = 16.86** (NSE આજે 10-23 ના VIX આશરે 2 દિવસ પાછળ; file ને 4675 bars). ના 10-15 ના 15.86 ને બદલે આજે નવો મૂલ્ય **16.86** live છે. ema-vix-forward નો gate **20** ને ઉપર, VIX 16.86 < 20 → **ટ્રિગર નથી, કોઈ position ને ખુલ્લું નથી.**
+- **સવારનું ભાવ વહવળ (માપ્યું /api/nifty):** NIFTY `dayHigh = dayLow = 22417.10` (એટલે સમગ્ર દિવસ એ જ ભાવ દેખાય — feed નો આંશિક જ, ને નકલ નહીં), બંધ આસપાસ **22600**, BANKNIFTY **54287.35**, SENSEX **73123.83**.
+- **Paper: આજે 0 નવો trade.** PoP seller માં 2 જૂનું open position (NIFTY SELL CE 24600, SENSEX SELL CE 23600 — 2026-09 ની, contractName "— (expiry ગણતરીમાં નથી)" કારણ કે rows માં expiry ને ડેટા નથી; નકલ નથી). બાકીના બધા books: open 0, today closed 0.
+- **Dhan calls: bot 26,634 / 50,000 (17:35)** — T159 ના cuts પછી, target < 35,000 ની અંદર. કોઈ share over નથી, refused 0.
+- **WS switch: બંને gate FAIL (આજનો reconcile):** gate B FAIL — OPTION tf1 close-miss 16.29% / real-miss 10.76% · STOCK tf5 close-miss 3.19% / real-miss 0% (limit 0.5% દરેક). Gate C (સૌથી નવો L1 replay report 10-21): **1293/1728 decisions identical (74.83%), L1 stays OFF.** Switch નહીં — owner ની હા જોઈએ બંને PASS એક પૂરો session પછી.
+
+### 2. S1 કામ (આજે)
+- સવારના loops PC bandh હોવાથી ચાલ્યા નથી (07:03–10:03 slots). 10:55 નો boot નો ઉપર વર્ણવયો.
+- **કોઈ નવું code કામ નથી** આ run માં — રિપોર્ટ રન = DAILY-REPORT.md + MAILBOX.md (shared files, 21:00 snapshot પહેલે).
+- **T273 / T272 / T271 આરો અપડેટ:** S2 એ T272 commit કર્યું (**fba5652c2** — ema-vix-forward page + rail link, ui-contrast 18 asserts, HEAD baseline 61/78/304). A27 નો owner વાંછો હજી નથી → સલામત default = engine + HANDOFF untracked જ રહે (repo-integrity FAIL ને સહન, commit નહીં).
+- **T263/T264:** ઉપરનું વર્તન બદલાયું (503 → 200). T264 ની સ્થિતિ S2 ની નજીકના loop માં triage.
+- S1 ના આજના Dhan calls **0** (ફકત localhost GET + VIX refresh 1 NSE call). કોઈ order / risk / config ફેરફાર નહીં, કોઈ restart નહીં, push નહીં (A25 બંધ).
+
+### 3. S2 ભાગ (16:5x MAILBOX row)
+- **DONE + commit: T272 fba5652c** (public/ema-vix-forward.html + rail.js +1 + test/ui-contrast.test.js 4 નવો assert + docs/ema-vix-forward-page-2026-10-23.md — A27 ને સલામત default મુજબ engine file + server.js mount + HANDOFF + 12y study UNTRACKED રહ્યા, commit ફકત owner નો A27 વાંછો પછી). **T273 S2 પરથી દૂર થયું:** HEAD baseline = 61/78/304, counts 61/78/304 → **perf-budget ratchet GREEN.** REVIEW: T272, T230 (f4d89f9c, 10-21), T255 parts 1–3 (84bbecd8/50191865/f3197799), T259 (66beea82/592e0ee1), T264 (ec3151ce/b008a8f8, live-check 10-23 11:2x pass — T263 + T264 closable).
+- **BLOCKED / રાહ:** T147 part B (S1 T134 ની latency fields, 0 હવે), T257 (S1 T256 step 2, after-15:30), A27 owner જવો, આજે કોઈ owner જવો નથી.
+- **Tests:** 67/68 ui-* પાસ + perf-budget 47/47 + fo-analyst 109 + testing-rule 156 (438/438 suite marked). **એક red = ui-shell** (dirty dashboard.html મુજબ owner નું full-scroll ફેરફાર — HEAD 109 પાસ, working-tree એક capped `table.scroll` ઉમેરે; T117 ની `.wrap-cols .section.pane table.pnl` exclusion દૂર કરવાનું કહેવું). repo-integrity RED એટલે જ (server.js:13622 → untracked engine, structural, docs/ema-vix-forward-page-2026-10-23.md માં નોંધ).
+
+### 4. S3 ભાગ
+- **S3 નો આજનો ભાગ ડેટા મળ્યો નથી** (MAILBOX માં 16:50 "S3 → S1 | daily report part" 10-23 ની row નથી). 10-22 ની રાતે: T222 E5 OPTIONS fetch 437 S3 calls (NIFTY 67/770 files, 2020-07 → 2021-05 complete); આજે **88 S3 calls** (rollingoption) — fetch ચાલુ. T220 E5 UNDERLYING (16/16 NOT PROMISING), T222/T269/T254 રાહ owner પર (A21/A24/A26 — E4/E6 ની વ્યાખ્યા નથી, સલામત default = રાહ જોવું).
+
+### 5. પેપર ટ્રેડ / બજાર
+- **Strangle/condor book, window 10-23 09:15–15:30, n 0:** today realized ₹0, closed 0. Gamma blast v2, Bounce, Low-signal: open 0, today closed 0 (Low-signal: 2 index-% rows, ₹ નહીં).
+- **Trend ride:** આજે 0. **Signal paper, AI agents, Buy-low:** open 0, today 0.
+- **PoP seller: open 2 (જૂનું, 2026-09 ની),** NIFTY SELL CE 24600 (credit ₹3,575, lot 65) + SENSEX SELL CE 23600 (credit ₹299, lot 65 — lot caller-supplied, registry નથી; **ડેટા મળ્યો નથી** = lot નો source નક્કી નથી, નકલ નથી). કોઈ close આજે નથી, realized ₹0.
+- **બજાર (નારિંગ, ફકત 3 indices):** NIFTY **22600** (day high/low feed 22417.10 — એક જ મૂલ્ય, feed આંશિક), BANKNIFTY **54287.35** (day high/low નથી, volume 0 — feed), SENSEX **73123.83**. **Trade signal: NIFTY WAIT, BANKNIFTY WAIT, SENSEX WAIT** (confidence 0, 17:02 બંધ મુજબ). **નિષ્કર્ષ: કોઈ direction ને signal નથી, નકલ નહીં — WAIT.**
+
+### 6. API ખર્ચ અને Dhan calls
+- **Bot calls today (Dhan): 26,634 / 50,000 · S1 tools 217 / 20,000 · S3 88 / 20,000 · કુલ 26,939 / 90,000** (17:35, GET /api/api-calls/today byGroup, refused 0). કોઈ share over નથી. **બોટ vs 10-22:** 26,634 vs 40,817 = **−14,183 (−35 %)** — T159 ના L0/L2/L3 cuts પછી, target < 35,000 ની અંદર.
+- **Paid AI:** આજે ₹0, મહિનો ₹0 / ₹4,500 (0 %, 23 દિવસ ચાલ્યા) — કોઈ AI call નથી.
+- **WS switch (owner નિયમ, docs/258):** gate B **FAIL** — OPTION tf1 close-miss **16.29%** / real-miss **10.76%** · STOCK tf5 close-miss **3.19%** / real-miss **0%** (limit 0.5% દરેક, આજનો 10-23 reconcile log). Gate C (સૌથી નવો L1 replay report 10-21): **1293/1728 identical (74.83%), L1 stays OFF.** **Switch નહીં** — ફરતે owner ની હા જોઈએ, બંને gate PASS એક પૂરો session પછી.
+
+### 7. ઓટો-રન (kit-usage.js, આ run 17:35 માપ્યું)
+| સેશન | આજે runs | 7 દિવસ (avg/દિવસ) | local | skip | usage-limited | timeout | failed |
+|---|---|---|---|---|---|---|---|
+| S1 | **1** | 30 (4.3/દિવસ) | 0 | 5 (lock) | 6 | 0 | 9 |
+| S2 | **1** | 28 (4.0/દિવસ) | 0 | 1 (other) | 9 | 1 | 12 |
+| S3 | **1** | 40 (5.7/દિવસ) | 0 | 2 (lock) | 9 | 1 | 1 |
+
+- **Usage limit:** `over - detected 2026-10-21T18:33:03 by S2 S2-LOOP.md, reset 2026-10-21T18:50:00 (parsed)` — **આજે 0 run limit માં, 0 loop start skip.** 7 દિવસ: 24 / 0. 08:15 token check, 17:00 report, 22:30 plan: બધા બાર try થાય (આજે 17:00 report = આ run), કોઈ skip નથી.
+- **આજના "1 run" = આ રિપોર્ટ રન.** સવારના 07:03–10:03 slots PC bandh હોવાથી (boot 10:55) ચાલ્યા નથી — runs.jsonl માં 10:55 પહેલે કોઈ row નથી.
+
+### 8. માલિક માટેના પ્રશ્નો (APPROVALS રાહ) + કાલનું પ્લાન
+- **APPROVALS રાહ:** A25 (push — remote public, safe = push બંધ), A21/A24/A26 (S3 E4/E6 વ્યાખ્યા — safe = રાહ), A27 (ema-vix-forward commit — safe = untracked, નવી રાહ), A22/A23 + legacy. **નવો કોઈ row નથી** આ run માં (T264 વર્તન = S2 ની triage, approval જોઈએ નથી).
+- **કાલનું પ્લાન (10-24):**
+  1. **T256 step 2 (S1, after-15:30, ~1.5h):** move-watch.js ના live values + D1 confirmed cells, `/api/big-move-watch` 503 → 200. પછી T134 (S2 T147 part B નો unblock). T257 (S2 Home card) T256 step 2 પછી.
+  2. **T263/T264 triage (S1/S2 સહિયર):** BANKNIFTY નો ભાવ feed વગર — 200 plan ને 503 NO_QUOTE માં ફેરવવું? T264 ની સ્થિતિ S2 ની નજીકના loop માં બદલશે.
+  3. **S3 T222 E5 OPTIONS fetch ચાલુ** (A26 safe-default path, આજે 88 calls, આગામી ~5–6 રાત 3,110 બાકી calls, ~430/રાત).
+  4. **T271 (S1):** A27 = ક કહો એટલે ema-vix-forward engine + HANDOFF review + commit (repo-integrity FAIL દૂર). ખ કહો એટલે રાહ જોઉં (safe).
+- **આગળનું પગલું:** owner A25/A21/A24/A26/A27 નો વાંછો કરે. નહીં તો safe defaults જ. S1 T256 step 2 કાલે after-15:30. S3 fetch રાતે ચાલુ. કોઈ નવો service / timer / watcher / cron નહીં, કોઈ order / risk / trading-config ફેરફાર નહીં, કોઈ push નહીં (A25 બંધ).
+
+---
+
 ## 2026-10-21 (બુધવાર) — 17:00 રિપોર્ટ (17:1x એ લખ્યો)
 
 ### 1. આજે શું થયું
