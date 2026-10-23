@@ -15482,9 +15482,12 @@ try {
     DEX.discoveryD1Cell(req, res);
   });
   app.get('/api/big-move-watch', async (req, res) => {
-    res.status(503).json(await DEX.bigMoveWatch());
+    try {
+      const r = await DEX.bigMoveWatch({ limit: Math.max(1, Math.min(200, Number(req.query.limit) || 100)) });
+      res.status(r.ok ? 200 : 503).json(r);
+    } catch (e) { res.status(500).json({ ok: false, error: String(e.message || e).slice(0, 200) }); }
   });
-  console.log('[data-explorer] mounted — /api/lake/coverage, /api/discovery/d1 (+/cell), /api/big-move-watch (PENDING 503)');
+  console.log('[data-explorer] mounted — /api/lake/coverage, /api/discovery/d1 (+/cell), /api/big-move-watch (docs/261 §3; F26/F27/F28/F11, 0 broker calls)');
 } catch (e) { console.error('[data-explorer] mount failed:', e.message); }
 /* <<< data-explorer-mount <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */

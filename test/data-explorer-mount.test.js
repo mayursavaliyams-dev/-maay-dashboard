@@ -102,11 +102,34 @@ console.log('data-explorer-mount');
     eq(body400.error, 'feature required', 'missing feature error message');
   }
 
-  // ── bigMoveWatch (PENDING) ───────────────────────────────────────────────────
+  // ── bigMoveWatch (docs/261 §3 — wired T256 step 2: F26 results meetings, F27 today's ban list,
+  //    F28 this-week monthly expiry, F11 ATM straddle ≥ 5 %; 0 broker calls, reads disk + memory only) ──
   const bmw = await M.bigMoveWatch();
-  eq(bmw.ok, false, 'bigMoveWatch ok:false (PENDING)');
-  eq(bmw.error, 'PENDING', 'bigMoveWatch error = PENDING');
-  ok(typeof bmw.hint === 'string' && bmw.hint.length > 0, 'bigMoveWatch has a hint string');
+  if (bmw.ok) {
+    eq(bmw.ok, true, 'bigMoveWatch ok:true (D1 confirmed cells present)');
+    ok(Array.isArray(bmw.rows), 'bigMoveWatch rows is an array');
+    ok(typeof bmw.scoreIs === 'string' && bmw.scoreIs.includes('INFO_ONLY'),
+      'bigMoveWatch scoreIs says INFO_ONLY');
+    ok(typeof bmw.limit === 'number' && bmw.limit >= 1, 'bigMoveWatch carries the limit');
+    // every row: score is an int in −10…+10 OR null, side is CALL/PUT/null, reasons ≤ 3
+    for (const r of bmw.rows.slice(0, 20)) {
+      ok(r.score === null || Number.isInteger(r.score) && r.score >= -10 && r.score <= 10,
+        `row ${r.symbol} score is int −10…+10 or null`);
+      ok(r.side === null || r.side === 'CALL' || r.side === 'PUT', `row ${r.symbol} side is CALL/PUT/null`);
+      ok(Array.isArray(r.reasons) && r.reasons.length <= 3, `row ${r.symbol} reasons ≤ 3`);
+      // nulls stay null, never 0
+      if (r.resultsFlag !== null) ok(typeof r.resultsFlag === 'boolean', `row ${r.symbol} resultsFlag is boolean`);
+    }
+    // sorted by |score| desc, nulls last
+    const scored = bmw.rows.filter((r) => r.score !== null);
+    for (let i = 1; i < scored.length; i++) {
+      ok(Math.abs(scored[i - 1].score) >= Math.abs(scored[i].score),
+        'rows are sorted by |score| descending');
+    }
+  } else {
+    eq(bmw.ok, false, 'bigMoveWatch ok:false (no D1 report yet)');
+    ok(bmw.error, 'bigMoveWatch carries an error code');
+  }
 
   console.log(N + ' assertions passed');
 })().catch((e) => { console.error(e); process.exit(1); });
