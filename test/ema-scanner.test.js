@@ -450,7 +450,11 @@ console.log('\nrollback');
     // These entries register dependencies, not exporter activation or subscriptions.
     'ami-export.js': 8, [path.join('tools', 'ami-backfill.js')]: 1,
     /* S3 backtest tools read the scanner's indicators module by path (read-only, never registers) */
-    [path.join('tools', 'bt-ema-st-12y.js')]: 3, [path.join('tools', 'bt-ema-vix-split.js')]: 1 };
+    [path.join('tools', 'bt-ema-st-12y.js')]: 3, [path.join('tools', 'bt-ema-vix-split.js')]: 1,
+    /* perf-debt tool (2026-10-15): converts unvalidated reads to safe-write in named runtime files; the PLAN strings name ema-scanner/ modules — tooling only, never registers */
+    [path.join('tools', 'perf-debt-fix.js')]: 9,
+    /* deep-research report (10-22, T134-era DR batch): reads data/ema-scanner/iv-history + stored OI/IV files by path, write-its-own-.md — read-only, never registers the scanner */
+    [path.join('tools', 'dr-10-stock-report.js')]: 1 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

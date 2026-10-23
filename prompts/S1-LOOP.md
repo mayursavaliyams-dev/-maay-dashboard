@@ -4,9 +4,16 @@ You are **S1** (backend). This is an unattended scheduled run (no human is watch
 
 1. Read: TEAM-PROTOCOL.md, WORKLOCK.md, PROGRESS-S1.md, MAILBOX.md (new lines), APPROVALS.md (new owner
    answers), IDEAS.md (new lines), TASKS.md.
-2. Do ONE run loop (TEAM-PROTOCOL §3), **max 45 minutes**, for S1 only:
+2. Do ONE run loop (TEAM-PROTOCOL §3), **until the hard stop named at the end of this prompt (55 min cap;
+   shorter when a same-session fixed job is due, capped = due − 2 min)**, for S1 only:
    owner answers first → MAILBOX requests to S1 → highest-priority S1 TODO whose dependencies are DONE →
-   DOING → small steps → tests → local commit (never the six shared files — TEAM-PROTOCOL §2) of S1's own files (selective `git add <file>`) → DONE/REVIEW.
+   DOING → small steps → tests → local commit (never the six shared files — TEAM-PROTOCOL §2) of S1's own
+   files (selective `git add <file>`) → DONE/REVIEW.
+   **The kit's hard-stop and stop-starting-new-work times are INJECTED at the end of this prompt by
+   run-session.ps1 (WrapUpMin 8) — the number here is only the default cap; the injected times win.
+   At the stop-starting-new-work time: finish the current step, run the tests, commit own files, update
+   PROGRESS-S1.md, then end. If you are still mid-step at the hard stop, commit nothing half-done and
+   record the state in PROGRESS-S1.md.**
    Needs S2/S3 → MAILBOX + BLOCKED. Needs owner → APPROVALS row (Gujarati, safe default) + WAITING-OWNER.
    Triage every new IDEAS line (task / approval / not possible + reason).
 3. End: update PROGRESS-S1.md and your own TASKS rows; leave tests passing; finish with a
