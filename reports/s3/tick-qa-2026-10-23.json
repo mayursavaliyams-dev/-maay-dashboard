@@ -355,10 +355,10 @@
     {
       "day": "2026-10-24",
       "manifest": {
-        "rows": 853,
-        "raw": 94636,
-        "bytes": 19977,
-        "same": 0,
+        "rows": 1704,
+        "raw": 189071,
+        "bytes": 39852,
+        "same": 2,
         "drops": {
           "queueFull": 0,
           "backpressure": 0,
@@ -369,10 +369,10 @@
         "totalDrops": 0,
         "notWriter": 0,
         "firstAt": 1792780900937,
-        "lastAt": 1792781823661,
-        "closedAll": true,
-        "fileCount": 2,
-        "fileRowsSum": 853,
+        "lastAt": 1792792257370,
+        "closedAll": false,
+        "fileCount": 4,
+        "fileRowsSum": 1704,
         "rowsMatch": true,
         "healthy": true
       },

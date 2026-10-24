@@ -105,12 +105,20 @@ LEFT JOIN atm ON atm.date = agg.date AND atm.sym = agg.sym AND atm.rn = 1
 ORDER BY agg.date, agg.sym""",
     'cash_adjusted': """
 WITH ca AS (SELECT sym, ex_date, factor FROM read_parquet('{ca}') WHERE verified AND factor > 0),
-     x AS (SELECT c.date, c.sym, c.open, c.high, c.low, c.close, c.volume,
-                  coalesce((SELECT exp(sum(ln(ca.factor))) FROM ca WHERE ca.sym = c.sym AND ca.ex_date > c.date), 1.0) AS adj
+     x AS (SELECT c.date, c.sym, c.open, c.high, c.low, c.close, c.volume, c.deliv_qty, c.deliv_pct, c.src,
+                  coalesce((SELECT exp(sum(ln(ca.factor))) FROM ca WHERE ca.sym = c.sym AND ca.ex_date > c.date), 1.0) AS adj,
+                  coalesce(c.src LIKE 'cm%', false) AS is_cm
            FROM read_parquet('{cash}') c)
-SELECT date, sym, round(open * adj, 4) AS open, round(high * adj, 4) AS high, round(low * adj, 4) AS low, round(close * adj, 4) AS close,
-       CASE WHEN adj > 0 THEN round(volume / adj) END AS volume, round(adj, 6) AS adj_factor,
-       'cash_daily x corp_actions VERIFIED' AS src
+SELECT date, sym,
+       CASE WHEN is_cm THEN round(open * adj, 4) END AS open,
+       CASE WHEN is_cm THEN round(high * adj, 4) END AS high,
+       CASE WHEN is_cm THEN round(low * adj, 4) END AS low,
+       round(close * adj, 4) AS close,
+       CASE WHEN is_cm AND adj > 0 THEN round(volume / adj) END AS volume,
+       CASE WHEN is_cm THEN round(adj, 6) END AS adj_factor,
+       CASE WHEN is_cm AND deliv_qty IS NOT NULL AND adj > 0 THEN round(deliv_qty / adj, 1) END AS deliv_qty,
+       CASE WHEN deliv_pct IS NOT NULL AND adj > 0 THEN round(deliv_pct / adj, 4) END AS deliv_pct,
+       src
 FROM x ORDER BY date, sym""",
 }
 
@@ -182,7 +190,9 @@ def selftest():
                           'oi': [10.0, 300.0, 400.0, 200.0, 400.0, 20.0, 5.0, 5.0] + [1.0] * 8,
                           'contracts': [1.0, 2.0, 5.0, 0.0, 3.0, 1.0, 1.0, 1.0] + [1.0] * 8})
         put('cash_daily', {'date': [D1, D2, D1], 'sym': ['ABC', 'ABC', 'XYZ'], 'open': [100.0, 50.0, 10.0], 'high': [102.0, 51.0, 10.0], 'low': [99.0, 49.0, 10.0],
-                           'close': [101.0, 50.0, 10.0], 'volume': [1000.0, 2100.0, 5.0]})
+                           'close': [101.0, 50.0, 10.0], 'volume': [1000.0, 2100.0, 5.0],
+                           'deliv_qty': [400.0, 800.0, None], 'deliv_pct': [40.0, 80.0, None],
+                           'src': ['cm01JAN2024bhav.csv.zip', 'bt-data/bhav-equity/eq-20240102.csv.gz', 'bt-data/bhav-equity/eq-20240101.csv.gz']})
         put('corp_actions', {'sym': ['ABC', 'XYZ'], 'ex_date': [D2, D2], 'factor': [0.5, 0.2], 'verified': [True, False]}, year=None)
         put('ban_list', {'date': [D1], 'sym': ['ABC']})
         os.makedirs(os.path.join(lake, 'raw', 'ban', '2024'), exist_ok=True)
@@ -216,8 +226,11 @@ def selftest():
         ok(x.expiry == '2024-01-04' and na(x.atm_strike) and x.src == 'opt_daily+no-ref', 'index with no reference close → ATM NULL, never guessed')
         ca = rd('cash_adjusted'); g = lambda s, d: ca[(ca.sym == s) & (ca.date == d)].iloc[0]
         ok(g('ABC', D1).close == 50.5 and g('ABC', D1).volume == 2000 and g('ABC', D1).adj_factor == 0.5, 'cash_adjusted: before a VERIFIED 0.5 action, prices × 0.5 and volume ÷ 0.5')
-        ok(g('ABC', D2).close == 50.0 and g('ABC', D2).adj_factor == 1.0, 'on / after the ex-date: unchanged')
-        ok(g('XYZ', D1).close == 10.0 and g('XYZ', D1).adj_factor == 1.0, 'an action that is NOT verified never adjusts')
+        ok(na(g('ABC', D2).open) and na(g('ABC', D2).high) and na(g('ABC', D2).low), 'post-seam bhav-equity row: O/H/L NULL, never guessed')
+        ok(g('ABC', D2).close == 50.0 and na(g('ABC', D2).adj_factor) and na(g('ABC', D2).volume), 'on / after the ex-date: close unchanged, cm-only fields NULL')
+        ok(g('XYZ', D1).close == 10.0 and na(g('XYZ', D1).adj_factor) and na(g('XYZ', D1).deliv_pct),
+           'an action that is NOT verified never adjusts (close raw; deliv columns, being scaled by the unknown factor, are NULL — never guessed)')
+        ok(g('ABC', D1).deliv_qty == 800.0 and abs(g('ABC', D1).deliv_pct - 80.0) < 1e-9, 'cm-era deliv columns scaled by the same factor (400/0.5, 40/0.5)')
         print(f'lake-l2 selftest: {n}/{n} passed')
     finally:
         shutil.rmtree(lake, ignore_errors=True)
