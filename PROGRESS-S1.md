@@ -870,4 +870,4 @@ Token check 2026-10-19: OK, 23.78 h left (valid, connector dhan, expires 2026-10
 - 21:00 push-gate: push not done - (1) remote = mayursavaliyams-dev/-maay-dashboard, protocol needs ajaysavaliya8 private;
   (2) repo is public (private:false); (3) npm test 407/438, 31 suites fail.
 - A28 written to APPROVALS (safe default = push stays blocked; owner must answer: allow the failing tests, or fix-all then re-gate).
-- Agya nu paglu = owner answers A25 + A28; 31 test failures get their own T-row if the owner wants them fixed before the next gate.
+- આગળનું પગલું = owner એ A25 + A28 નો જવાબ આપવો; 31 test failures ને owner દ્વારા T-row મળશે તો જ ટ્રાયલ પહેલા ફિક્સ થશે.
