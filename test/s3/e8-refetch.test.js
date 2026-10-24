@@ -52,3 +52,13 @@ ok(R.ID.NIFTY === 13 && R.ID.BANKNIFTY === 25 && R.ID.FINNIFTY === 27, 'index se
 ok(R.ID.MIDCPNIFTY === 442 && R.ID.SENSEX === 51, 'MIDCPNIFTY + SENSEX ids correct');
 
 console.log(`e8-refetch: ${n} checks passed, 0 Dhan calls, 0 network`);
+
+/* 90-day piece ladder (Dhan intraday 90-day limit, MEASURED 2026-10-24 19:2x):
+   piecesWindows cuts a quarter into [from, +89d] windows, last piece ending at the
+   quarter's own end; sub-90-day windows are unchanged (resume-safe, 0 Dhan). */
+ok(JSON.stringify(R.piecesWindows('2017-01-01','2017-03-31')) === JSON.stringify([['2017-01-01','2017-03-31']]), 'piecesWindows: 90-day quarter is a single piece');
+ok(JSON.stringify(R.piecesWindows('2025-10-01','2025-12-31')) === JSON.stringify([['2025-10-01','2025-12-29'],['2025-12-30','2025-12-31']]), 'piecesWindows: 91-day quarter cuts into 89 + 2');
+ok(R.piecesWindows('2025-07-01','2025-08-31').length === 1, 'piecesWindows: clipped 2025-Q3 stays one piece');
+ok(R.shiftDays('2017-04-01', 89) === '2017-06-29', 'shiftDays: 89-day step');
+ok(R.shiftDays('2017-06-30', 0) === '2017-06-30', 'shiftDays: 0-day step');
+ok(R.piecesWindows('2017-04-01','2017-06-29').every(([a,b]) => a <= b), 'piecesWindows: pieces never inverted');

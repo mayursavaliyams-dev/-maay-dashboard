@@ -88,6 +88,20 @@ const todayIst = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0,
 /* 2026-08 → today in one rollingoption MONTH window (Dhan serves only the last 60 days, MEASURED) */
 const bridgeWindow = () => [ '2026-08-01', todayIst() ];
 
+/** shift a YYYY-MM-DD by n days */
+function shiftDays(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10); }
+
+/** 90-day [from,to] pieces of a window (the Dhan intraday 90-day limit, MEASURED 2026-10-24 19:2x) */
+function piecesWindows(from, to) {
+  const out = [];
+  for (;;) {
+    const b = shiftDays(from, 89);
+    if (b >= to) { out.push([from, to]); break; }
+    out.push([from, b]);
+    from = nextDay(b);
+  }
+  return out;
+}
 function writeGzAtomic(file, obj) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = file + '.tmp';
@@ -115,12 +129,35 @@ async function fetchQuarter(sym, y, n, stats) {
   if (DRY) { stats.asked++; return; }
   stats.asked++;
   const [a, b] = qWindow(y, n);
-  const r = await S.post('/v2/charts/intraday', { securityId: String(ID[sym]), exchangeSegment: 'IDX_I',
-    instrument: 'INDEX', interval: '1', oi: false, fromDate: a, toDate: nextDay(b) }, { key: 's3|e8|min1|' + sym + '|' + y + '-Q' + n, sym });
+  const askWin = (fa, fb, tag) => S.post('/v2/charts/intraday', { securityId: String(ID[sym]), exchangeSegment: 'IDX_I',
+    instrument: 'INDEX', interval: '1', oi: false, fromDate: fa, toDate: nextDay(fb) }, { key: 's3|e8|min1|' + sym + '|' + tag, sym });
+  let r = await askWin(a, b, y + '-Q' + n);
   if (r.ok) {
     const z = compact(r.json);
     writeGzAtomic(file, { sym, securityId: String(ID[sym]), from: a, to: b, interval: 1, fetchedAt: new Date().toISOString(), ...z });
     if (z.bars) { stats.ok++; stats.bars = (stats.bars || 0) + z.bars; } else stats.empty++;
+    return;
+  }
+  /* the quarter ask is a 90-day-limit 400 -> re-ask in 90-day pieces, stored under each piece own
+     [from,to] name (resume-safe; a stored piece is skipped on resume). The quarter file stays
+     ABSENT - the pieces ARE the data. */
+  if (r.status === 400 && /90 days/i.test(String(r.error))) {
+    for (const [fa, fb] of piecesWindows(a, b)) {
+      if (S.pastStopAt(STOP_AT)) { stats.stoppedAt = STOP_AT; return; }
+      const pf = path.join(MIN1, sym, fa + '_' + fb + '.json.gz');
+      if (fs.existsSync(pf)) { stats.skipped++; continue; }
+      stats.asked++;
+      const p = await askWin(fa, fb, y + '-Q' + n + '|' + fa);
+      if (!p.ok) {
+        if (p.status === 429 || p.rate) { console.log('  ' + sym + ' ' + fa + ' rate limit, back off 60 s'); await new Promise((w) => setTimeout(w, 60000)); }
+        stats.failed++;
+        console.log('  ' + sym + ' ' + y + '-Q' + n + ' piece ' + fa + ' FAILED ' + p.status + ' ' + String(p.error).slice(0, 100));
+        break;
+      }
+      const z = compact(p.json);
+      writeGzAtomic(pf, { sym, securityId: String(ID[sym]), from: fa, to: fb, interval: 1, fetchedAt: new Date().toISOString(), pieces: true, ...z });
+      if (z.bars) { stats.ok++; stats.bars = (stats.bars || 0) + z.bars; } else stats.empty++;
+    }
     return;
   }
   if (r.status === 429 || r.rate) { console.log('  ' + sym + ' ' + y + '-Q' + n + ' rate limit, back off 60 s'); await new Promise((w) => setTimeout(w, 60000)); }
@@ -192,4 +229,4 @@ if (require.main === module) main().catch((e) => {
   if (e && (e.code === 'S3_STOP' || e.code === 'STOP')) { console.log('STOP:', e.message, '- resumes from the stored files next run'); return; }
   console.error(e); process.exitCode = 1;
 });
-module.exports = { ID, START, qWindow, quartersOf, min1File, bridgeFile, bridgeWindow, fetchQuarter, fetchBridge };
+module.exports = { ID, START, qWindow, quartersOf, min1File, bridgeFile, bridgeWindow, fetchQuarter, fetchBridge, piecesWindows, shiftDays };
