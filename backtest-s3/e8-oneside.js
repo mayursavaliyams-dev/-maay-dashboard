@@ -335,6 +335,7 @@ function main() {
           allPF: pfOf(withOut),
           posTestYearPct: testYears.length ? +(posTest / testYears.length).toFixed(2) : null,
           coveredInstruments: [...new Set(withOut.map(e => e.sym))],
+          years: [...new Set(withOut.map(e => e.day.slice(0, 4)))].sort(),
         });
       }
     }

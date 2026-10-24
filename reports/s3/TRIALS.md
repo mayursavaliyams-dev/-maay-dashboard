@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1118**
+**Total trials: 1158**
 
 | Study | Trials |
 |---|---|
@@ -15,10 +15,12 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | D1 discovery | 972 |
 | D1 confirmation | 10 |
 | E5 EMA stack + pullback | 48 |
+| S3-E8 oneside | 40 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
 | ORB+EMA v1 | interim-index-2026-10-13 underlying index | 6 | 6 variants (ORB 3/15/30 × A/B), index group | 2026-10-13 (seeded from the run folders) |
+| S3-E8 oneside | e8-oneside-2026-10-24-v2 (frozen spec 6eff70a8; re-runs on the wiped-then-restored 12y data, S3_DROP_MOCK=1, 0 Dhan; STRATEGY-S3-E8 v2) | 40 | 4 ledger entries of +10 (seq 1-4: the 15:03/15:05 0-coverage runs + the 21:0x re-run + this 21:0x x2 push = one study, no double-count of NEW readings — the re-runs re-read the same frozen 10 rows; total 1,118 -> 1,158; the 21:0x loop set seq 1 = 14:58 UTC as the 0-coverage run and this re-run is seq 3/4; K3/K4 PROMISING (n 2480-2627 / 674-935, PF 1.335-1.598, test yrs 2024-26 all positive), K1/K2 n below 30 not measurable, K5 NO_EDGE; prevalence base: NIFTY 0.04 % / BANKNIFTY 0.17 % / FINNIFTY 0.10 % / MIDCPNIFTY 0.11 % / SENSEX 0.25 % one-side days | 2026-10-24 21:0x (seq 1-4 in data-s3/trials.json; seq 5 = dedup note) |
 | Squeeze A | squeeze-A-2026-10-13 underlying | 4 | tf 5 / tf 3 × 5 indices / live-3 subset | 2026-10-13 (seeded from the run folders) |
 | Squeeze A | squeeze-A-2026-10-13 options | 4 | same rows, ATM options 2020+ (partial premiums) | 2026-10-13 (seeded from the run folders) |
 | Squeeze A | squeeze-A-2026-10-13-nomock (sensitivity) | 4 | weekend mock sessions dropped | 2026-10-13 (seeded from the run folders) |

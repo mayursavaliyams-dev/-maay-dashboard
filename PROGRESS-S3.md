@@ -183,3 +183,6 @@ no strategy outcome read; no ledger write this run). No S1/S2 file touched. No p
 Next S3 window (16:00–08:00, ~60 calls/chunk): e8-refetch foreground chunks for
 BANKNIFTY → FINNIFTY → MIDCPNIFTY → SENSEX (quarterly only; bridges all stored),
 then `node backtest-s3/e8-oneside.js` with S3_DROP_MOCK=1 = the 12-year verdict + trials row.
+  (run ended 19:46: TASKS T254 row note + MAILBOX FYI line added uncommitted — shared files,
+  S1 daily snapshot rule; the 4 remaining symbols' quarters stay for the next 16:00–08:00
+  window; e5opt.test.js lake-parquet failure is pre-existing, untouched this run.)

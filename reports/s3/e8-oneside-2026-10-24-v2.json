@@ -12,122 +12,122 @@
  "stop": 0.0075,
  "slipPt": 1,
  "expiryExcluded": "UNMEASURED (plan file missing — rule NOT applied; said in report)",
- "mockSessionsDropped": false,
+ "mockSessionsDropped": true,
  "coverage": {
-  "NIFTY": 197,
-  "BANKNIFTY": 197,
-  "FINNIFTY": 0,
-  "MIDCPNIFTY": 0,
-  "SENSEX": 197
+  "NIFTY": 2272,
+  "BANKNIFTY": 1199,
+  "FINNIFTY": 1003,
+  "MIDCPNIFTY": 885,
+  "SENSEX": 1199
  },
  "prevalence": {
   "base": {
    "NIFTY": {
-    "sessions": 197,
-    "oneSide": 0,
-    "pct": 0
+    "sessions": 2272,
+    "oneSide": 1,
+    "pct": 0.04
    },
    "BANKNIFTY": {
-    "sessions": 197,
-    "oneSide": 0,
-    "pct": 0
+    "sessions": 1199,
+    "oneSide": 2,
+    "pct": 0.17
    },
    "FINNIFTY": {
-    "sessions": 0,
-    "oneSide": 0,
-    "pct": null
+    "sessions": 1003,
+    "oneSide": 1,
+    "pct": 0.1
    },
    "MIDCPNIFTY": {
-    "sessions": 0,
-    "oneSide": 0,
-    "pct": null
+    "sessions": 885,
+    "oneSide": 1,
+    "pct": 0.11
    },
    "SENSEX": {
-    "sessions": 197,
-    "oneSide": 0,
-    "pct": 0
+    "sessions": 1199,
+    "oneSide": 3,
+    "pct": 0.25
    }
   },
   "sens": [
    {
     "onePct": 0.01,
     "dmin": 0.6,
-    "pct": 0.68
+    "pct": 0.49
    },
    {
     "onePct": 0.01,
     "dmin": 0.65,
-    "pct": 0.17
+    "pct": 0.24
    },
    {
     "onePct": 0.01,
     "dmin": 0.7,
-    "pct": 0
+    "pct": 0.21
    },
    {
     "onePct": 0.01,
     "dmin": 0.75,
-    "pct": 0
+    "pct": 0.2
    },
    {
     "onePct": 0.01,
     "dmin": 0.8,
-    "pct": 0
+    "pct": 0.12
    },
    {
     "onePct": 0.015,
     "dmin": 0.6,
-    "pct": 0.51
+    "pct": 0.24
    },
    {
     "onePct": 0.015,
     "dmin": 0.65,
-    "pct": 0
+    "pct": 0.12
    },
    {
     "onePct": 0.015,
     "dmin": 0.7,
-    "pct": 0
+    "pct": 0.12
    },
    {
     "onePct": 0.015,
     "dmin": 0.75,
-    "pct": 0
+    "pct": 0.12
    },
    {
     "onePct": 0.015,
     "dmin": 0.8,
-    "pct": 0
+    "pct": 0.06
    },
    {
     "onePct": 0.02,
     "dmin": 0.6,
-    "pct": 0
+    "pct": 0.08
    },
    {
     "onePct": 0.02,
     "dmin": 0.65,
-    "pct": 0
+    "pct": 0.05
    },
    {
     "onePct": 0.02,
     "dmin": 0.7,
-    "pct": 0
+    "pct": 0.05
    },
    {
     "onePct": 0.02,
     "dmin": 0.75,
-    "pct": 0
+    "pct": 0.05
    },
    {
     "onePct": 0.02,
     "dmin": 0.8,
-    "pct": 0
+    "pct": 0.02
    },
    {
     "onePct": 0.03,
     "dmin": 0.6,
-    "pct": 0
+    "pct": 0.02
    },
    {
     "onePct": 0.03,
@@ -151,17 +151,133 @@
    }
   ],
   "perYear": {
-   "2025": {
+   "2017": {
     "NIFTY": {
-     "n": 83,
+     "n": 185,
+     "one": 0
+    }
+   },
+   "2018": {
+    "NIFTY": {
+     "n": 245,
+     "one": 0
+    }
+   },
+   "2019": {
+    "NIFTY": {
+     "n": 244,
+     "one": 0
+    }
+   },
+   "2020": {
+    "NIFTY": {
+     "n": 251,
+     "one": 0
+    }
+   },
+   "2021": {
+    "NIFTY": {
+     "n": 247,
      "one": 0
     },
     "BANKNIFTY": {
-     "n": 83,
+     "n": 99,
+     "one": 0
+    },
+    "FINNIFTY": {
+     "n": 99,
      "one": 0
     },
     "SENSEX": {
-     "n": 83,
+     "n": 99,
+     "one": 0
+    }
+   },
+   "2022": {
+    "NIFTY": {
+     "n": 247,
+     "one": 1
+    },
+    "BANKNIFTY": {
+     "n": 247,
+     "one": 2
+    },
+    "FINNIFTY": {
+     "n": 247,
+     "one": 1
+    },
+    "MIDCPNIFTY": {
+     "n": 228,
+     "one": 1
+    },
+    "SENSEX": {
+     "n": 247,
+     "one": 3
+    }
+   },
+   "2023": {
+    "NIFTY": {
+     "n": 245,
+     "one": 0
+    },
+    "BANKNIFTY": {
+     "n": 245,
+     "one": 0
+    },
+    "FINNIFTY": {
+     "n": 245,
+     "one": 0
+    },
+    "MIDCPNIFTY": {
+     "n": 245,
+     "one": 0
+    },
+    "SENSEX": {
+     "n": 245,
+     "one": 0
+    }
+   },
+   "2024": {
+    "NIFTY": {
+     "n": 246,
+     "one": 0
+    },
+    "BANKNIFTY": {
+     "n": 246,
+     "one": 0
+    },
+    "FINNIFTY": {
+     "n": 246,
+     "one": 0
+    },
+    "MIDCPNIFTY": {
+     "n": 246,
+     "one": 0
+    },
+    "SENSEX": {
+     "n": 246,
+     "one": 0
+    }
+   },
+   "2025": {
+    "NIFTY": {
+     "n": 248,
+     "one": 0
+    },
+    "BANKNIFTY": {
+     "n": 248,
+     "one": 0
+    },
+    "FINNIFTY": {
+     "n": 166,
+     "one": 0
+    },
+    "MIDCPNIFTY": {
+     "n": 166,
+     "one": 0
+    },
+    "SENSEX": {
+     "n": 248,
      "one": 0
     }
    },
@@ -186,30 +302,43 @@
    "det": "K1",
    "side": "UP",
    "grp": "group",
-   "n": 0,
+   "n": 7,
    "hit": 0,
-   "hitRate": null,
+   "hitRate": 0,
    "medianLeadMin": null,
-   "trainPF": null,
+   "trainPF": 0.258,
    "testPF": null,
-   "allPF": null,
+   "allPF": 0.258,
    "posTestYearPct": null,
-   "coveredInstruments": [],
+   "coveredInstruments": [
+    "NIFTY",
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY"
+   ],
+   "years": [
+    "2022"
+   ],
    "verdict": "—"
   },
   {
    "det": "K1",
    "side": "UP",
    "grp": "SENSEX",
-   "n": 0,
+   "n": 2,
    "hit": 0,
-   "hitRate": null,
+   "hitRate": 0,
    "medianLeadMin": null,
-   "trainPF": null,
+   "trainPF": 2.817,
    "testPF": null,
-   "allPF": null,
+   "allPF": 2.817,
    "posTestYearPct": null,
-   "coveredInstruments": [],
+   "coveredInstruments": [
+    "SENSEX"
+   ],
+   "years": [
+    "2022"
+   ],
    "verdict": "SHOWN_NOT_GATED"
   },
   {
@@ -225,6 +354,7 @@
    "allPF": null,
    "posTestYearPct": null,
    "coveredInstruments": [],
+   "years": [],
    "verdict": "—"
   },
   {
@@ -240,40 +370,63 @@
    "allPF": null,
    "posTestYearPct": null,
    "coveredInstruments": [],
+   "years": [],
    "verdict": "SHOWN_NOT_GATED"
   },
   {
    "det": "K3",
    "side": "UP",
    "grp": "group",
-   "n": 202,
-   "hit": 2,
-   "hitRate": 0.0099,
-   "medianLeadMin": 317.5,
-   "trainPF": null,
-   "testPF": 1.339,
-   "allPF": 1.339,
-   "posTestYearPct": 0.5,
+   "n": 2627,
+   "hit": 19,
+   "hitRate": 0.0072,
+   "medianLeadMin": 305,
+   "trainPF": 1.422,
+   "testPF": 1.447,
+   "allPF": 1.433,
+   "posTestYearPct": 1,
    "coveredInstruments": [
     "NIFTY",
-    "BANKNIFTY"
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY"
    ],
-   "verdict": "NO_EDGE"
+   "years": [
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "verdict": "PROMISING"
   },
   {
    "det": "K3",
    "side": "UP",
    "grp": "SENSEX",
-   "n": 100,
-   "hit": 2,
-   "hitRate": 0.02,
-   "medianLeadMin": 346,
-   "trainPF": null,
-   "testPF": 1.899,
-   "allPF": 1.899,
-   "posTestYearPct": 0.5,
+   "n": 596,
+   "hit": 3,
+   "hitRate": 0.005,
+   "medianLeadMin": 338,
+   "trainPF": 1.33,
+   "testPF": 1.64,
+   "allPF": 1.482,
+   "posTestYearPct": 1,
    "coveredInstruments": [
     "SENSEX"
+   ],
+   "years": [
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
    ],
    "verdict": "SHOWN_NOT_GATED"
   },
@@ -281,34 +434,56 @@
    "det": "K4",
    "side": "UP",
    "grp": "group",
-   "n": 48,
-   "hit": 0,
-   "hitRate": 0,
-   "medianLeadMin": null,
-   "trainPF": null,
-   "testPF": 1.694,
-   "allPF": 1.694,
+   "n": 674,
+   "hit": 38,
+   "hitRate": 0.0564,
+   "medianLeadMin": 299,
+   "trainPF": 1.395,
+   "testPF": 1.817,
+   "allPF": 1.598,
    "posTestYearPct": 1,
    "coveredInstruments": [
     "NIFTY",
-    "BANKNIFTY"
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY"
    ],
-   "verdict": "NO_EDGE"
+   "years": [
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "verdict": "PROMISING"
   },
   {
    "det": "K4",
    "side": "UP",
    "grp": "SENSEX",
-   "n": 16,
-   "hit": 0,
-   "hitRate": 0,
-   "medianLeadMin": null,
-   "trainPF": null,
-   "testPF": 1.24,
-   "allPF": 1.24,
-   "posTestYearPct": 0.5,
+   "n": 129,
+   "hit": 2,
+   "hitRate": 0.0155,
+   "medianLeadMin": 319,
+   "trainPF": 1.206,
+   "testPF": 1.423,
+   "allPF": 1.33,
+   "posTestYearPct": 0.33,
    "coveredInstruments": [
     "SENSEX"
+   ],
+   "years": [
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
    ],
    "verdict": "SHOWN_NOT_GATED"
   },
@@ -316,34 +491,51 @@
    "det": "K5",
    "side": "UP",
    "grp": "group",
-   "n": 6,
-   "hit": 0,
-   "hitRate": 0,
-   "medianLeadMin": null,
-   "trainPF": null,
-   "testPF": 0.65,
-   "allPF": 0.65,
-   "posTestYearPct": 0.5,
+   "n": 44,
+   "hit": 1,
+   "hitRate": 0.0227,
+   "medianLeadMin": 276,
+   "trainPF": 1.827,
+   "testPF": 0.849,
+   "allPF": 1.2,
+   "posTestYearPct": 0.33,
    "coveredInstruments": [
     "NIFTY",
-    "BANKNIFTY"
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY"
    ],
-   "verdict": "—"
+   "years": [
+    "2019",
+    "2020",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "verdict": "NO_EDGE"
   },
   {
    "det": "K5",
    "side": "UP",
    "grp": "SENSEX",
-   "n": 1,
+   "n": 5,
    "hit": 0,
    "hitRate": 0,
    "medianLeadMin": null,
    "trainPF": null,
-   "testPF": 0,
-   "allPF": 0,
-   "posTestYearPct": 0,
+   "testPF": 0.012,
+   "allPF": 0.282,
+   "posTestYearPct": 0.33,
    "coveredInstruments": [
     "SENSEX"
+   ],
+   "years": [
+    "2022",
+    "2024",
+    "2025",
+    "2026"
    ],
    "verdict": "SHOWN_NOT_GATED"
   },
@@ -360,6 +552,7 @@
    "allPF": null,
    "posTestYearPct": null,
    "coveredInstruments": [],
+   "years": [],
    "verdict": "—"
   },
   {
@@ -375,6 +568,7 @@
    "allPF": null,
    "posTestYearPct": null,
    "coveredInstruments": [],
+   "years": [],
    "verdict": "SHOWN_NOT_GATED"
   },
   {
@@ -390,6 +584,7 @@
    "allPF": null,
    "posTestYearPct": null,
    "coveredInstruments": [],
+   "years": [],
    "verdict": "—"
   },
   {
@@ -405,23 +600,38 @@
    "allPF": null,
    "posTestYearPct": null,
    "coveredInstruments": [],
+   "years": [],
    "verdict": "SHOWN_NOT_GATED"
   },
   {
    "det": "K3",
    "side": "DOWN",
    "grp": "group",
-   "n": 182,
-   "hit": 0,
-   "hitRate": 0,
-   "medianLeadMin": null,
-   "trainPF": null,
-   "testPF": 1.534,
-   "allPF": 1.534,
+   "n": 2480,
+   "hit": 37,
+   "hitRate": 0.0149,
+   "medianLeadMin": 331,
+   "trainPF": 1.325,
+   "testPF": 1.35,
+   "allPF": 1.335,
    "posTestYearPct": 1,
    "coveredInstruments": [
     "NIFTY",
-    "BANKNIFTY"
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY"
+   ],
+   "years": [
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
    ],
    "verdict": "PROMISING"
   },
@@ -429,16 +639,24 @@
    "det": "K3",
    "side": "DOWN",
    "grp": "SENSEX",
-   "n": 92,
-   "hit": 0,
-   "hitRate": 0,
-   "medianLeadMin": null,
-   "trainPF": null,
-   "testPF": 2.618,
-   "allPF": 2.618,
+   "n": 543,
+   "hit": 2,
+   "hitRate": 0.0037,
+   "medianLeadMin": 343.5,
+   "trainPF": 1.298,
+   "testPF": 1.882,
+   "allPF": 1.586,
    "posTestYearPct": 1,
    "coveredInstruments": [
     "SENSEX"
+   ],
+   "years": [
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
    ],
    "verdict": "SHOWN_NOT_GATED"
   },
@@ -446,81 +664,125 @@
    "det": "K4",
    "side": "DOWN",
    "grp": "group",
-   "n": 50,
-   "hit": 3,
-   "hitRate": 0.06,
-   "medianLeadMin": 196,
-   "trainPF": null,
-   "testPF": 1.451,
-   "allPF": 1.451,
-   "posTestYearPct": 0.5,
+   "n": 935,
+   "hit": 78,
+   "hitRate": 0.0834,
+   "medianLeadMin": 282,
+   "trainPF": 1.618,
+   "testPF": 1.437,
+   "allPF": 1.534,
+   "posTestYearPct": 1,
    "coveredInstruments": [
     "NIFTY",
-    "BANKNIFTY"
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY"
+   ],
+   "years": [
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "verdict": "PROMISING"
+  },
+  {
+   "det": "K4",
+   "side": "DOWN",
+   "grp": "SENSEX",
+   "n": 150,
+   "hit": 5,
+   "hitRate": 0.0333,
+   "medianLeadMin": 281,
+   "trainPF": 1.608,
+   "testPF": 1.28,
+   "allPF": 1.418,
+   "posTestYearPct": 0.67,
+   "coveredInstruments": [
+    "SENSEX"
+   ],
+   "years": [
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K5",
+   "side": "DOWN",
+   "grp": "group",
+   "n": 67,
+   "hit": 8,
+   "hitRate": 0.1194,
+   "medianLeadMin": 298,
+   "trainPF": 2.076,
+   "testPF": 2.292,
+   "allPF": 2.199,
+   "posTestYearPct": 0.67,
+   "coveredInstruments": [
+    "NIFTY",
+    "BANKNIFTY",
+    "FINNIFTY",
+    "MIDCPNIFTY"
+   ],
+   "years": [
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
    ],
    "verdict": "NO_EDGE"
   },
   {
-   "det": "K4",
+   "det": "K5",
    "side": "DOWN",
    "grp": "SENSEX",
-   "n": 21,
-   "hit": 1,
-   "hitRate": 0.0476,
-   "medianLeadMin": 196,
-   "trainPF": null,
-   "testPF": 1.869,
-   "allPF": 1.869,
-   "posTestYearPct": 0.5,
+   "n": 10,
+   "hit": 2,
+   "hitRate": 0.2,
+   "medianLeadMin": 291.5,
+   "trainPF": 25.468,
+   "testPF": 0,
+   "allPF": 1.906,
+   "posTestYearPct": 0,
    "coveredInstruments": [
     "SENSEX"
    ],
-   "verdict": "SHOWN_NOT_GATED"
-  },
-  {
-   "det": "K5",
-   "side": "DOWN",
-   "grp": "group",
-   "n": 4,
-   "hit": 0,
-   "hitRate": 0,
-   "medianLeadMin": null,
-   "trainPF": null,
-   "testPF": 3.339,
-   "allPF": 3.339,
-   "posTestYearPct": 1,
-   "coveredInstruments": [
-    "BANKNIFTY"
+   "years": [
+    "2022",
+    "2023",
+    "2024",
+    "2025"
    ],
-   "verdict": "—"
-  },
-  {
-   "det": "K5",
-   "side": "DOWN",
-   "grp": "SENSEX",
-   "n": 0,
-   "hit": 0,
-   "hitRate": null,
-   "medianLeadMin": null,
-   "trainPF": null,
-   "testPF": null,
-   "allPF": null,
-   "posTestYearPct": null,
-   "coveredInstruments": [],
    "verdict": "SHOWN_NOT_GATED"
   }
  ],
  "randomBySide": {
   "UP": {
-   "sims": 394,
-   "meanRPt": -1.918
+   "sims": 5359,
+   "meanRPt": 0.165
   },
   "DOWN": {
-   "sims": 394,
-   "meanRPt": -4.309
+   "sims": 5359,
+   "meanRPt": -2.154
   }
  },
  "trials": 10,
  "trialNote": "e8-oneside-2026-10-24-v2 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha 6eff70a8…; IST-epoch bug of the v1 run fixed)",
- "seconds": 0.9
+ "seconds": 4.7
 }
