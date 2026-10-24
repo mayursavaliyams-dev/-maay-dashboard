@@ -1,0 +1,526 @@
+{
+ "study": "E8 one-side detection (v2, IST-epoch corrected)",
+ "day": "2026-10-24",
+ "tool": "backtest-s3/e8-oneside.js",
+ "brokerCalls": 0,
+ "frozenStrategySha1": "6eff70a875b013e250bd36a43bce34704c45cc6d",
+ "base": {
+  "ONE_PCT": 0.015,
+  "DMIN": 0.65
+ },
+ "target": 0.015,
+ "stop": 0.0075,
+ "slipPt": 1,
+ "expiryExcluded": "UNMEASURED (plan file missing — rule NOT applied; said in report)",
+ "mockSessionsDropped": false,
+ "coverage": {
+  "NIFTY": 197,
+  "BANKNIFTY": 197,
+  "FINNIFTY": 0,
+  "MIDCPNIFTY": 0,
+  "SENSEX": 197
+ },
+ "prevalence": {
+  "base": {
+   "NIFTY": {
+    "sessions": 197,
+    "oneSide": 0,
+    "pct": 0
+   },
+   "BANKNIFTY": {
+    "sessions": 197,
+    "oneSide": 0,
+    "pct": 0
+   },
+   "FINNIFTY": {
+    "sessions": 0,
+    "oneSide": 0,
+    "pct": null
+   },
+   "MIDCPNIFTY": {
+    "sessions": 0,
+    "oneSide": 0,
+    "pct": null
+   },
+   "SENSEX": {
+    "sessions": 197,
+    "oneSide": 0,
+    "pct": 0
+   }
+  },
+  "sens": [
+   {
+    "onePct": 0.01,
+    "dmin": 0.6,
+    "pct": 0.68
+   },
+   {
+    "onePct": 0.01,
+    "dmin": 0.65,
+    "pct": 0.17
+   },
+   {
+    "onePct": 0.01,
+    "dmin": 0.7,
+    "pct": 0
+   },
+   {
+    "onePct": 0.01,
+    "dmin": 0.75,
+    "pct": 0
+   },
+   {
+    "onePct": 0.01,
+    "dmin": 0.8,
+    "pct": 0
+   },
+   {
+    "onePct": 0.015,
+    "dmin": 0.6,
+    "pct": 0.51
+   },
+   {
+    "onePct": 0.015,
+    "dmin": 0.65,
+    "pct": 0
+   },
+   {
+    "onePct": 0.015,
+    "dmin": 0.7,
+    "pct": 0
+   },
+   {
+    "onePct": 0.015,
+    "dmin": 0.75,
+    "pct": 0
+   },
+   {
+    "onePct": 0.015,
+    "dmin": 0.8,
+    "pct": 0
+   },
+   {
+    "onePct": 0.02,
+    "dmin": 0.6,
+    "pct": 0
+   },
+   {
+    "onePct": 0.02,
+    "dmin": 0.65,
+    "pct": 0
+   },
+   {
+    "onePct": 0.02,
+    "dmin": 0.7,
+    "pct": 0
+   },
+   {
+    "onePct": 0.02,
+    "dmin": 0.75,
+    "pct": 0
+   },
+   {
+    "onePct": 0.02,
+    "dmin": 0.8,
+    "pct": 0
+   },
+   {
+    "onePct": 0.03,
+    "dmin": 0.6,
+    "pct": 0
+   },
+   {
+    "onePct": 0.03,
+    "dmin": 0.65,
+    "pct": 0
+   },
+   {
+    "onePct": 0.03,
+    "dmin": 0.7,
+    "pct": 0
+   },
+   {
+    "onePct": 0.03,
+    "dmin": 0.75,
+    "pct": 0
+   },
+   {
+    "onePct": 0.03,
+    "dmin": 0.8,
+    "pct": 0
+   }
+  ],
+  "perYear": {
+   "2025": {
+    "NIFTY": {
+     "n": 83,
+     "one": 0
+    },
+    "BANKNIFTY": {
+     "n": 83,
+     "one": 0
+    },
+    "SENSEX": {
+     "n": 83,
+     "one": 0
+    }
+   },
+   "2026": {
+    "NIFTY": {
+     "n": 114,
+     "one": 0
+    },
+    "BANKNIFTY": {
+     "n": 114,
+     "one": 0
+    },
+    "SENSEX": {
+     "n": 114,
+     "one": 0
+    }
+   }
+  }
+ },
+ "decisionRows": [
+  {
+   "det": "K1",
+   "side": "UP",
+   "grp": "group",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "—"
+  },
+  {
+   "det": "K1",
+   "side": "UP",
+   "grp": "SENSEX",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K2",
+   "side": "UP",
+   "grp": "group",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "—"
+  },
+  {
+   "det": "K2",
+   "side": "UP",
+   "grp": "SENSEX",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K3",
+   "side": "UP",
+   "grp": "group",
+   "n": 202,
+   "hit": 2,
+   "hitRate": 0.0099,
+   "medianLeadMin": 317.5,
+   "trainPF": null,
+   "testPF": 1.339,
+   "allPF": 1.339,
+   "posTestYearPct": 0.5,
+   "coveredInstruments": [
+    "NIFTY",
+    "BANKNIFTY"
+   ],
+   "verdict": "NO_EDGE"
+  },
+  {
+   "det": "K3",
+   "side": "UP",
+   "grp": "SENSEX",
+   "n": 100,
+   "hit": 2,
+   "hitRate": 0.02,
+   "medianLeadMin": 346,
+   "trainPF": null,
+   "testPF": 1.899,
+   "allPF": 1.899,
+   "posTestYearPct": 0.5,
+   "coveredInstruments": [
+    "SENSEX"
+   ],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K4",
+   "side": "UP",
+   "grp": "group",
+   "n": 48,
+   "hit": 0,
+   "hitRate": 0,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": 1.694,
+   "allPF": 1.694,
+   "posTestYearPct": 1,
+   "coveredInstruments": [
+    "NIFTY",
+    "BANKNIFTY"
+   ],
+   "verdict": "NO_EDGE"
+  },
+  {
+   "det": "K4",
+   "side": "UP",
+   "grp": "SENSEX",
+   "n": 16,
+   "hit": 0,
+   "hitRate": 0,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": 1.24,
+   "allPF": 1.24,
+   "posTestYearPct": 0.5,
+   "coveredInstruments": [
+    "SENSEX"
+   ],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K5",
+   "side": "UP",
+   "grp": "group",
+   "n": 6,
+   "hit": 0,
+   "hitRate": 0,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": 0.65,
+   "allPF": 0.65,
+   "posTestYearPct": 0.5,
+   "coveredInstruments": [
+    "NIFTY",
+    "BANKNIFTY"
+   ],
+   "verdict": "—"
+  },
+  {
+   "det": "K5",
+   "side": "UP",
+   "grp": "SENSEX",
+   "n": 1,
+   "hit": 0,
+   "hitRate": 0,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": 0,
+   "allPF": 0,
+   "posTestYearPct": 0,
+   "coveredInstruments": [
+    "SENSEX"
+   ],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K1",
+   "side": "DOWN",
+   "grp": "group",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "—"
+  },
+  {
+   "det": "K1",
+   "side": "DOWN",
+   "grp": "SENSEX",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K2",
+   "side": "DOWN",
+   "grp": "group",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "—"
+  },
+  {
+   "det": "K2",
+   "side": "DOWN",
+   "grp": "SENSEX",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K3",
+   "side": "DOWN",
+   "grp": "group",
+   "n": 182,
+   "hit": 0,
+   "hitRate": 0,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": 1.534,
+   "allPF": 1.534,
+   "posTestYearPct": 1,
+   "coveredInstruments": [
+    "NIFTY",
+    "BANKNIFTY"
+   ],
+   "verdict": "PROMISING"
+  },
+  {
+   "det": "K3",
+   "side": "DOWN",
+   "grp": "SENSEX",
+   "n": 92,
+   "hit": 0,
+   "hitRate": 0,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": 2.618,
+   "allPF": 2.618,
+   "posTestYearPct": 1,
+   "coveredInstruments": [
+    "SENSEX"
+   ],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K4",
+   "side": "DOWN",
+   "grp": "group",
+   "n": 50,
+   "hit": 3,
+   "hitRate": 0.06,
+   "medianLeadMin": 196,
+   "trainPF": null,
+   "testPF": 1.451,
+   "allPF": 1.451,
+   "posTestYearPct": 0.5,
+   "coveredInstruments": [
+    "NIFTY",
+    "BANKNIFTY"
+   ],
+   "verdict": "NO_EDGE"
+  },
+  {
+   "det": "K4",
+   "side": "DOWN",
+   "grp": "SENSEX",
+   "n": 21,
+   "hit": 1,
+   "hitRate": 0.0476,
+   "medianLeadMin": 196,
+   "trainPF": null,
+   "testPF": 1.869,
+   "allPF": 1.869,
+   "posTestYearPct": 0.5,
+   "coveredInstruments": [
+    "SENSEX"
+   ],
+   "verdict": "SHOWN_NOT_GATED"
+  },
+  {
+   "det": "K5",
+   "side": "DOWN",
+   "grp": "group",
+   "n": 4,
+   "hit": 0,
+   "hitRate": 0,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": 3.339,
+   "allPF": 3.339,
+   "posTestYearPct": 1,
+   "coveredInstruments": [
+    "BANKNIFTY"
+   ],
+   "verdict": "—"
+  },
+  {
+   "det": "K5",
+   "side": "DOWN",
+   "grp": "SENSEX",
+   "n": 0,
+   "hit": 0,
+   "hitRate": null,
+   "medianLeadMin": null,
+   "trainPF": null,
+   "testPF": null,
+   "allPF": null,
+   "posTestYearPct": null,
+   "coveredInstruments": [],
+   "verdict": "SHOWN_NOT_GATED"
+  }
+ ],
+ "randomBySide": {
+  "UP": {
+   "sims": 394,
+   "meanRPt": -1.918
+  },
+  "DOWN": {
+   "sims": 394,
+   "meanRPt": -4.309
+  }
+ },
+ "trials": 10,
+ "trialNote": "e8-oneside-2026-10-24-v2 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha 6eff70a8…; IST-epoch bug of the v1 run fixed)",
+ "seconds": 0.9
+}
