@@ -392,18 +392,26 @@ function main() {
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'e8-oneside-2026-10-24-v2.json'), JSON.stringify(result, null, 1));
 
-  /* trials ledger: +10 (one per detector-side, group rows only) */
+  /* trials ledger: +10 (one per detector-side, group rows only), 10-24 dedup rule */
   const LJ = path.join(ROOT, 'data-s3', 'trials.json');
   const ledger = JSON.parse(fs.readFileSync(LJ, 'utf8'));
   const nextBase = ledger.entries.length ? Math.max(...ledger.entries.map(e => e.seq || 0)) + 1 : 1;
   const groupRows = decisionRows.filter(r => r.grp === 'group');
+  /* FIRST e8-oneside-2026-10-24-v2 run: rows:10.
+   * Re-runs on the same frozen data (no new study, same min1 source): rows:0 + DEDUP note,
+   * so the 10 group rows are counted once only - the 10-23 e5opt rule. */
+  const prevE8 = ledger.entries.filter(e => e.run && e.run.startsWith('e8-oneside-2026-10-24-v2') && (e.rows || 0) > 0);
+  const isRerun = prevE8.length > 0;
   ledger.entries.push({
     seq: nextBase,
     at: new Date().toISOString(),
     source: 's3-e8',
     run: trialNote,
-    rows: trials,
-    note: 'e8 oneside 5det x 2side: ' + groupRows.map(r => `${r.det}${r.side} PF(all) ${r.allPF ?? '—'} n ${r.n} → ${r.verdict}`).join('; ') +
+    rows: isRerun ? 0 : trials,
+    note: (isRerun
+      ? 'DEDUP: re-run of e8-oneside-2026-10-24-v2 (the first e8 run counted the 10 group rows; this re-run re-reads the same frozen data - no new study, rows:0 per the 10-24 dedup rule). Numbers re-checked: '
+      : 'e8 oneside 5det x 2side: ') +
+      groupRows.map(r => `${r.det}${r.side} PF(all) ${r.allPF ?? '—'} n ${r.n} → ${r.verdict}`).join('; ') +
       ' | prevalence base: ' + IDX_GROUP.map(s => `${s} ${prevalence.base[s]?.pct}%`).join(', '),
   });
   fs.writeFileSync(LJ, JSON.stringify(ledger, null, 2));

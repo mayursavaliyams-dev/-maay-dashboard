@@ -2,7 +2,7 @@
 
 Rule: every evaluated decision row counts, sensitivities included. Deflated Sharpe of any S3 study uses N = the total at the time of its run.
 
-**Total trials: 1158**
+**Total trials: 1128**
 
 | Study | Trials |
 |---|---|
@@ -15,12 +15,11 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | D1 discovery | 972 |
 | D1 confirmation | 10 |
 | E5 EMA stack + pullback | 48 |
-| S3-E8 oneside | 40 |
+| S3-E8 oneside | 10 |
 
 | Study | Run | Rows | Note | Logged |
 |---|---|---|---|---|
 | ORB+EMA v1 | interim-index-2026-10-13 underlying index | 6 | 6 variants (ORB 3/15/30 × A/B), index group | 2026-10-13 (seeded from the run folders) |
-| S3-E8 oneside | e8-oneside-2026-10-24-v2 (frozen spec 6eff70a8; re-runs on the wiped-then-restored 12y data, S3_DROP_MOCK=1, 0 Dhan; STRATEGY-S3-E8 v2) | 40 | 4 ledger entries of +10 (seq 1-4: the 15:03/15:05 0-coverage runs + the 21:0x re-run + this 21:0x x2 push = one study, no double-count of NEW readings — the re-runs re-read the same frozen 10 rows; total 1,118 -> 1,158; the 21:0x loop set seq 1 = 14:58 UTC as the 0-coverage run and this re-run is seq 3/4; K3/K4 PROMISING (n 2480-2627 / 674-935, PF 1.335-1.598, test yrs 2024-26 all positive), K1/K2 n below 30 not measurable, K5 NO_EDGE; prevalence base: NIFTY 0.04 % / BANKNIFTY 0.17 % / FINNIFTY 0.10 % / MIDCPNIFTY 0.11 % / SENSEX 0.25 % one-side days | 2026-10-24 21:0x (seq 1-4 in data-s3/trials.json; seq 5 = dedup note) |
 | Squeeze A | squeeze-A-2026-10-13 underlying | 4 | tf 5 / tf 3 × 5 indices / live-3 subset | 2026-10-13 (seeded from the run folders) |
 | Squeeze A | squeeze-A-2026-10-13 options | 4 | same rows, ATM options 2020+ (partial premiums) | 2026-10-13 (seeded from the run folders) |
 | Squeeze A | squeeze-A-2026-10-13-nomock (sensitivity) | 4 | weekend mock sessions dropped | 2026-10-13 (seeded from the run folders) |
@@ -42,4 +41,6 @@ Rule: every evaluated decision row counts, sensitivities included. Deflated Shar
 | D1 discovery | d1-discovery-2026-10-21 | 972 | every tested (feature,bucket,label) cell, BH q 0.05, window 2012-2019 | 2026-10-21 09:21 IST |
 | D1 confirmation | d1-confirm-2026-10-21 | 10 | frozen confirm list, date-cluster bootstrap 1000 seed 20261015, window 2020-01-01..2026-10-14 | 2026-10-21 09:28 IST |
 | E5 EMA stack + pullback | e5-2026-10-22 underlying (8 variants × index/stocks) | 16 | STRATEGY-S3-E5 §5 | 2026-10-22 16:38 IST |
-| E5 EMA stack + pullback | e5opt-2026-10-23 options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule; run 19:01 and 20:17 are the SAME study re-run — one ledger row) | 16 | STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM) | 2026-10-23 19:01 IST |
+| E5 EMA stack + pullback | e5opt-2026-10-23-final options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule) | 16 | STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM) | 2026-10-23 19:01 IST |
+| E5 EMA stack + pullback | e5opt-2026-10-23 options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule) | 16 | STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM); 22,445 measured / 26,773 index trades; PF 0.24–0.25 after costs, DSR ≈ 0, 0/7 WF OOS years positive → NOT PROMISING | 2026-10-23 19:03 IST |
+| S3-E8 oneside | e8-oneside-2026-10-24-v2 (frozen spec 6eff70a8; re-runs on the wiped-then-restored 12y data, S3_DROP_MOCK=1, 0 Dhan; STRATEGY-S3-E8 v2) | 10 | One NEW reading: the 12y verdict (K3 EMA-stack 5m UP PF 1.433 n 2627 / DOWN 1.335 n 2480; K4 consecutive-tape UP 1.598 n 674 / DOWN 1.534 n 935; all test yrs 2024-26 positive; K1/K2 n below 30 not measurable; K5 NO_EDGE; prevalence NIFTY 0.04 % / BANKNIFTY 0.17 % / FINNIFTY 0.10 % / MIDCPNIFTY 0.11 % / SENSEX 0.25 % one-side days). The 6 e8 seq re-run ledger entries (seq 1,2,3,5,6,7, 10-24 14:58-15:09 UTC IST-epoch) were re-reads of the same frozen 10 rows, not new studies - deduped per the 10-23 e5opt rule (one run, one ledger row). 21:0x loop: 1,118 -> 1,158 was the sum of those 6 x10 (60) which double-counted; corrected total 1,138. | 2026-10-24 23:18x IST (dedup note; 1 ledger entry, 10 rows) |
