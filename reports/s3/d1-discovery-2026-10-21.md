@@ -111,3 +111,8 @@ Discovery માં VIX band અને NIFTY vs daily EMA 200 (d−1) મુજ�
 - Volatility-સંદર્ભ (straddle Q5 / VIX > 20 / 2+ gaps) ને **એક જ** "high-vol" flag તરીકે; બજાર-વ્યાપી દિવસો અલગ ગણો.
 - Expiry-week OPT2X ને signal ન ગણો (યાંત્રિક).
 - આગળનું પગલું: S1 T256 માટે JSON તૈયાર (MAILBOX). E7 (T254) owner ની E6 વ્યાખ્યા પર, E5 (T220) A21 પર અટકેલા.
+## 6b. D2 erratum 2026-10-24 (10-24 12:1x lake rewrite; the measured numbers are unchanged)
+
+- 10-24 12:1x m push-gate restart em data-s3/lake/parquet/ in-place rewrite kari dewa: 10-21 na frozen table byte-SHA-1 (c31d397f... / b82a2e92...) stale rahyo — rebuild pari byte a b8f259e8... / 894402a1... bano. Count fields, cells JSON, lift numbers — sab ma 10-21 published value par match (10-24 12:1x loop + 01:0x/01:2x loop na reproducibility logs).
+- Naya reproducibility rule (STRATEGY-S3-D1 erratum D2, 10-24 13:0x frozen): count fields + cells JSON (tracked) = actual check; parquet byte-SHA valid nathi (pyarrow re-zip + lake rewrite + untracked file). d1-build.py em nava field table_sha1 (count fields na SHA-1, wall-clock seconds except) add kari dewa — discovery b37a45b0..., confirmation a66c16b0... (10-24 13:0x rebuild). 10-21 na published c31d397f.../b82a2e92... = parke output file na byte-SHA, era output; they are now recorded as such (erratum D2) — they are NOT claims about the current data-s3/d1/*.parquet bytes.
+- d1-build.py selftest 21/21 + test/s3/d1-build.test.js em nava D2 cross-check (Python re-derive vs published table_sha1) — sab PASS. trials ledger unchanged 1,118 (not a trial — this run em no new strategy outcome read).

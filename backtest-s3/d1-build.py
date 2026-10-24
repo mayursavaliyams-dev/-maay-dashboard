@@ -319,8 +319,27 @@ def build(period):
     for k in FEATURES:
         if k not in ('in_ban', 'results_near', 'expiry_week', 'oi_quadrant'): sd[k] = pd.to_numeric(sd[k], errors='coerce')
     sd.to_parquet(f + '.tmp', index=False); os.replace(f + '.tmp', f)
-    json.dump(counts, open(os.path.join(OUT, f'stock_days-{period}.json'), 'w'), indent=1, default=str)
-    print(json.dumps({k: counts[k] for k in ('period', 'window', 'stocks', 'stock_days', 'excluded', 'seconds')}, default=str))
+    # Erratum D2 (2026-10-24, STRATEGY-S3-D1 §erratum): the 10-21 frozen check was a SHA-1 of this parquet's BYTES — a valid check only
+    # while the lake parquet inputs keep their exact bytes (the 10-24 12:1x push-gate rewrite broke that:
+    # c31d397f… / b82a2e92… → b8f259e8… / 894402a1…, every MEASURED count field identical). Byte SHA-1 of a
+    # pyarrow output file is not stable across a lake rewrite / zstd change, and the parquet stays untracked
+    # (106b2633 "parquet stays local"). The reproducibility check is therefore the COUNT fields + the cells
+    # files (d1-lift output, tracked): the SHA-1 of this table's COUNTS (spec + all count fields, excluding the
+    # wall-clock seconds) is written into the counts JSON as table_sha1 (the value d1-lift publishes unchanged).
+    cfile = os.path.join(OUT, f'stock_days-{period}.json')
+    ccounts = {k: counts[k] for k in counts if k != 'seconds'}
+    # Fingerprint = SHA-1 of json.dumps(ccounts, sort_keys=True, default=str) — canonical (independent of
+    # key order). test/s3/d1-build.test.js re-derives the SAME value by running this exact one-liner
+    # against the committed counts JSON (no lake read; seconds is the only wall-clock field excluded):
+    #   python -c "import json,hashlib; o=json.load(open('<stock_days-<period>.json>'));
+    #               o.pop('table_sha1',None); o.pop('seconds',None);
+    #               print(hashlib.sha1(json.dumps(o,sort_keys=True,default=str).encode()).hexdigest())"
+    # The 01:2x cross-check that a JS JSON.stringify re-hash matches this form FAILED (numpy int64
+    # default=str vs JSON.stringify diverge) → the canonical Python form, re-derived via Python, is the
+    # byte-stable one.
+    counts['table_sha1'] = hashlib.sha1(json.dumps(ccounts, sort_keys=True, default=str).encode()).hexdigest()
+    json.dump(counts, open(cfile, 'w'), indent=1, default=str)
+    print(json.dumps({k: counts[k] for k in ('period', 'window', 'stocks', 'stock_days', 'excluded', 'table_sha1', 'seconds')}, default=str))
 
 
 # ---------- selftest ----------

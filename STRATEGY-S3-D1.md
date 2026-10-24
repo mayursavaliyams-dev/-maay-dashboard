@@ -95,3 +95,17 @@ high / low / close / volume only; delivery % and turnover are in `cash_daily`.
 | R8 | Feature sources | F1 volume = `cash_adjusted` (÷ factor). F2 / F3 deliv_pct, F4 turnover = `cash_daily` (ratio / rupees, basis-free). F5 = `fut_summary.oi_sum`(d−1) ÷ oi_sum(d−2) − 1; NULL when either is missing or a VERIFIED ex-date is d−1. F6 = sign(adjusted close d−1 vs d−2) × sign(F5); a zero → NULL. F7 = `opt_summary.pcr_oi`(d−1). F8 = F7(d−1) − F7(d−2) only when both days use the same expiry, else NULL. F9 / F10 from `opt_daily` d−1, nearest expiry as `opt_summary`: max-OI CE strike with strike > RAW close (PE: strike < RAW close), OI > 0, ties → lower; distance = \|K − C_raw\| ÷ C_raw ÷ (ATR14 ÷ C_adj). F11 = `opt_summary.straddle_pct`(d−1). F23 / F24 = India VIX close on d−1 / d−2 (`data-s3/daily/INDIAVIX.json.gz` or the lake index table); F25 NIFTY the same way. F26 = sessions d−3 … d+3 (calendar days only beyond the last session); NULL before 2014-09. F27 = `fo_membership.in_ban` on d (NULL when that ban file is absent). F28 = the stock's next `monthly` expiry (`expiry_calendar`, ≥ d) is in d's ISO week. |
 | R9 | Quintiles | Edges = 20 / 40 / 60 / 80 % quantiles (continuous) of all non-NULL discovery stock-days pooled; Q1 ≤ e1 < Q2 ≤ e2 … Q5 > e4; equal edges merge buckets (reported). |
 | R10 | Order | Labels + features are computed for discovery 2012–2019 ONLY first; the confirmation period (2020-01-01 → 2026-10-14) is not computed until the discovery result file (edges + confirm list) is written and committed. |
+
+## Erratum 2026-10-24 (addendum D2, frozen 13:0x before the 10-24 lake SHA check; measured numbers unchanged)
+
+The published frozen SHA-1 values were byte fingerprints of the d1-build.py parquet OUTPUTS, taken when the lake
+parquet was first written (10-21): the stock_days tables c31d397f… (discovery) / b82a2e92… (confirmation), and
+the discovery-cells.json file 60b992bd… The 10-24 12:1x–12:3x push-gate restart rewrote data-s3/lake/parquet/
+in place → the rebuilt D1 table now fingerprints b8f259e8… / 894402a1… while every MEASURED count field
+(stock_days, exclusions, label/feature non-NULL, spec_sha1 f2bcc3b2…, the 9 FILTER + 1 DROP verdicts, the lifts
+with their CIs, the 10 confirm cells in data-s3/d1/confirmation-cells.json) is identical to the 10-21 published
+values (the 10-24 d1-repro rebuild + cross-check in PROGRESS-S3). Erratum: (1) the COUNT fields + cells JSON +
+lift numbers are the reproducibility check; a parquet byte SHA-1 is NOT a valid check (d1-build.py re-zips the
+rows with the installed pyarrow; the lake input was byte-rewritten by the 10-24 event). (2) The cells JSON and
+the report SHA-1 fields were left as-is on purpose: they name the frozen inputs (SPEC + DISCOVERY) of that
+publication, which are unchanged; they are NOT claims about the current data-s3/d1/*.parquet bytes.

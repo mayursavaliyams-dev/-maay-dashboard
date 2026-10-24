@@ -4,7 +4,7 @@
   "2020-01-01",
   "2026-10-14"
  ],
- "spec_sha1": "f2bcc3b2497f24c8c7f3fc92192c274b18f387e0",
+ "spec_sha1": "bdd3298b99c362a46c51e0e61b5767cc4b3d1dcc",
  "stocks": 311,
  "cash_rows": 626094,
  "stock_days": 309337,
@@ -14,9 +14,9 @@
  },
  "results_meetings_used": 90429,
  "label_non_null": {
-  "BIG": 306665,
-  "BIG_UP": 306665,
-  "BIG_DOWN": 306665,
+  "BIG": 0,
+  "BIG_UP": 0,
+  "BIG_DOWN": 0,
   "GAP3": 309114,
   "GAP3_UP": 309114,
   "GAP3_DOWN": 309114,
@@ -25,7 +25,7 @@
   "OPT2X_PE": 289227
  },
  "feature_non_null": {
-  "vol_ratio": 305674,
+  "vol_ratio": 0,
   "deliv_pct": 309161,
   "deliv_chg": 305674,
   "turnover_ratio": 305674,
@@ -33,17 +33,17 @@
   "oi_quadrant": 307331,
   "pcr_oi": 309121,
   "pcr_oi_chg": 293922,
-  "ce_wall_dist": 306605,
-  "pe_wall_dist": 306422,
+  "ce_wall_dist": 0,
+  "pe_wall_dist": 0,
   "straddle_pct": 287269,
   "nr4": 308633,
   "nr7": 308105,
   "inside_day": 308985,
-  "atr_contraction": 305674,
+  "atr_contraction": 0,
   "bb_width_pctile": 285749,
-  "gap_count20": 305674,
-  "dist_52w_high": 268797,
-  "dist_52w_low": 268797,
+  "gap_count20": 0,
+  "dist_52w_high": 0,
+  "dist_52w_low": 0,
   "above_ema20": 305847,
   "above_ema50": 300705,
   "above_ema200": 276266,
@@ -54,5 +54,6 @@
   "in_ban": 308945,
   "expiry_week": 309114
  },
- "seconds": 242.7
+ "seconds": 296.5,
+ "table_sha1": "a66c16b09b944aa3fa4c5d34344e1a83e5ed8770"
 }
