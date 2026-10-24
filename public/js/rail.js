@@ -71,6 +71,7 @@
     { h: '/news-diagram.html',     i: '🕸️', t: 'News Diagram',   k: 'live', s: 'Live · context, not a signal' },
     { h: '/readiness.html',        i: '🛡️', t: 'Readiness',      k: 'live', s: 'Blocked' },
         { h: '/data-panel.html',       i: '📶', t: 'Data Panel',     k: 'live', s: 'Broker speed' },
+    { h: '/market-clock.html',     i: '🕐', t: 'Market Clock',   k: 'live', s: 'Global sessions in IST' },
     { h: '/trade.html',            i: '💼', t: 'Trade',          k: 'live', s: 'Paper' },
 
     /* STOCK — the equity side, kept apart from the index-option side because the
@@ -111,6 +112,7 @@
     { h: '/pattern-signals.html',  i: '🕯️', t: 'Patterns',       k: 'options' },
     { h: '/move-watch.html',       i: '📡', t: 'Move Watch',     k: 'options', s: 'Results · IV · OI' },
     { h: '/big-move-watch.html',   i: '💥', t: 'Big Move Watch', k: 'options', s: 'D1 context · info only' },   // T255 part 3 (docs/261 §3)
+    { h: '/fo-lots-display.html',  i: '▦',  t: 'F&O Lots 213',   k: 'options', s: 'Lot sizes · OCT/NOV/DEC 26' },
 
     /* CHARTS — price, drawn. */
     { h: '/chart-any.html',        i: '🕯️', t: 'Any Chart',      k: 'charts', s: 'CE/PE' },

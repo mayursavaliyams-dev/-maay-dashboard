@@ -34,9 +34,24 @@ function cutter(src) {
   return function cut(name) {
     let i = src.indexOf('function ' + name + '(');
     if (i < 0) {
-      const m = new RegExp('(const|let|var) ' + name + '\\s*=').exec(src);
+      /* match `const inr = ...` including an arrow function RHS (`v => ...`) */
+      const m = new RegExp('(const|let|var)\\s+' + name + '\\b\\s*=').exec(src);
       if (!m) throw new Error('not found: ' + name);
-      i = m.index; const e = src.indexOf(';\n', i); return src.slice(i, e + 1);
+      i = m.index;
+      /* find the end of the statement: the first `;\n` that is not inside the arrow body */
+      const start = i + m[0].length;
+      /* count braces and find the line containing the closing `)` of the arrow, then `;\n` */
+      let d = 0, j = start;
+      while (j < src.length && (d === 0 || j < start + 200)) {
+        if (src[j] === '{') d++;
+        else if (src[j] === '}') { d--; if (d === 0 && j > start + 5) { j++; break; } }
+        j++;
+      }
+      if (j >= src.length || src[j] !== '\n') {
+        const e = src.indexOf(';\n', start);
+        return src.slice(i, e + 1);
+      }
+      return src.slice(i, j + 1);
     }
     let d = 0, j = src.indexOf('{', src.indexOf(')', i));
     for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}') { d--; if (!d) break; } }

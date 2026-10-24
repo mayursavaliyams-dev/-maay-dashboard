@@ -45,7 +45,7 @@ ok(cards.every((c) => new RegExp('id="' + c + '"').test(home)), 'home has the ni
 const goLinks = [...home.matchAll(/<a class="go" href="([^"]+)"/g)].map((m) => m[1].split('?')[0].replace(/^\//, ''));
 ok(goLinks.length >= 10 && goLinks.every((f) => fs.existsSync(path.join(PUB, f))), `every home card links to a page that exists (${goLinks.length} links)`);
 const homeApis = [...new Set([...strip(inline(home).join('\n')).matchAll(/'\/api\/([a-z0-9\-/]+)/g)].map((m) => m[1].replace(/\/$/, '')))];
-const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream', 'outlook/latest', 'boot-reasons', 'api-spend', 'paper/books', 'api-calls/today'];  // boot-reasons: T59 (S1 T36, boot-reasons.js); api-spend: T60 (S1 T15, api-spend.js via alerts-engine.mount.js); paper/books: T57 (S1 T44, docs/242); api-calls/today: T152 (S1 T158, docs/248)
+const allowed = ['indices', 'vix', 'stock-hl', 'iv-oi-ema/table', 'iv-oi-ema/boards/multiplier', 'news-diagram/days', 'news-report', 'buzz/view', 'ops/health', 'signal-paper/status', 'risk', 'results-watch', 'catalyst-calendar', 'move-watch', 'alerts-engine/stream', 'outlook/latest', 'boot-reasons', 'api-spend', 'paper/books', 'api-calls/today', 'big-move-watch'];  // big-move-watch: T257 (S1 T256 step 2, docs/261 §3, the Home card reads GET /api/big-move-watch)
 const unknown = homeApis.filter((u) => !allowed.some((a) => u === a || u.indexOf(a + '/') === 0 || u.indexOf(a + '?') === 0 || u === a.split('/')[0]));
 ok(unknown.length === 0, `home reads only existing endpoints (${homeApis.join(', ')})${unknown.length ? ' — unexpected: ' + unknown.join(', ') : ''}`);
 ok(/badge\('info_only'/.test(home) && /docs\/218/.test(home), 'top signals carry INFO_ONLY with the Phase-4 reason (docs/218)');
@@ -281,6 +281,18 @@ ok(/\.uik-help:focus-visible\{outline:2px solid var\(--info\)/.test(css) && /\.u
   const cn = wl.search(/<script src="\/js\/contract-name\.js/), rs = wl.indexOf('/js/running-strikes.js');
   ok(cn > 0 && cn < wl.indexOf('</head>') && rs > cn, 'watchlists: contract-name.js loads in <head>, before running-strikes.js renders any contract');
   ok(/window\.agContract \?/.test(rsJs) && /\{ broker: false \}/.test(rsJs) && /class="ag-ctr-brk"/.test(rsJs), 'running-strikes.js: names through the shared formatter (guarded), Broker = the shared T176 button');
+}
+
+// ── T278 (10-24): fo-lots-display.html — v2 page, full-page scroll, no invented numbers ──
+{
+  const fl = read('fo-lots-display.html');
+  ok(/<html[^>]*data-ui="v2"/.test(fl) && /\/js\/rail\.js/.test(fl) && /\/js\/ui-kit\.js\?v=\d{8}[a-z]?"/.test(fl) && /\/js\/fit\.js/.test(fl),
+    'fo-lots-display: v2 page with rail, ui-kit shell and fit.js (same wiring as T255/T272 pages)');
+  ok(!/overflow(-x)?\s*:\s*(auto|scroll)/.test(fl) && !/height\s*:\s*100vh|height\s*:\s*calc\(.+vh/.test(fl),
+    'fo-lots-display: no inner scrollbar (owner full-page-scroll rule 2026-10-12)');
+  ok(!/\bCALL\b|\bPUT\b|\bWAIT\b/.test(fl), 'fo-lots-display: no CALL / PUT / WAIT word anywhere on the page (lot table is a static reference)');
+  ok(/function lot\(v\)/.test(fl) && /'—'/.test(fl), 'fo-lots-display: lot() helper maps missing → "—"');
+  ok(/\{ h: '\/fo-lots-display\.html',[^}]*k: 'options'/.test(rail), 'fo-lots-display: rail entry in the Options group');
 }
 
 console.log(`\nui-qa: ${pass} passed`);

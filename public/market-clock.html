@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Clock | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+body{margin:0;background:var(--bg-wash);background-color:var(--bg);color:var(--text);font-family:var(--font-ui)}
+.mc{padding:var(--sp-4);max-width:960px;margin:0 auto;min-width:0}
+.mc h1{font-size:var(--fs-20);font-weight:900;margin:0 0 4px}
+.mc .sub{color:var(--muted);font-size:var(--fs-12);margin-bottom:16px}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:768px){.mc-grid{grid-template-columns:1fr}}
+.mc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;min-width:0}
+.mc-card h2{font-size:var(--fs-14);font-weight:800;margin:0 0 8px}
+.mc-card .now{font-size:var(--fs-20);font-weight:900;font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.mc-card .status{font-size:var(--fs-12);font-weight:700;margin-top:4px}
+.mc-card .status.open{color:var(--up-text)}
+.mc-card .status.closed{color:var(--down-text)}
+.mc-table{width:100%;border-collapse:collapse;font-size:var(--fs-12);margin-top:12px}
+.mc-table th,.mc-table td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.mc-table th{font-weight:700;color:var(--muted);font-size:11px}
+.mc-table .sym{font-weight:800;font-family:var(--font-num)}
+.mc-table .loc{color:var(--muted);font-size:11px}
+.mc-table .time{font-family:var(--font-num);font-variant-numeric:tabular-nums;text-align:right}
+.mc-table .st{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;display:inline-block}
+.mc-table .st.open{background:var(--green-dim);color:var(--up-text)}
+.mc-table .st.closed{background:var(--surface-2);color:var(--muted)}
+.mc-table .st.pre{background:var(--amber-dim);color:var(--warn-text)}
+.mc-table .st.post{background:var(--surface-2);color:var(--text)}
+.mc-section{margin-top:24px}
+.mc-section h2{font-size:var(--fs-14);font-weight:800;margin:0 0 8px;border-bottom:1px solid var(--border);padding-bottom:4px}
+/* ── Radial 24h clock diagram ───────────────────────────────────────────── */
+.mc-clock-wrap{position:relative;width:100%;max-width:520px;margin:0 auto 24px;aspect-ratio:1/1}
+.mc-clock-wrap svg{width:100%;height:100%;display:block}
+.mc-clock-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:var(--fs-12);color:var(--muted);font-weight:700;pointer-events:none}
+.mc-clock-label .clock-hist{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:var(--fs-14);font-weight:900;color:var(--text);margin-bottom:2px}
+.mc-legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:var(--fs-11)}
+.mc-legend span{display:inline-flex;align-items:center;gap:4px}
+.mc-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+/* ── Animation keyframes ─────────────────────────────────────────────────── */
+@keyframes pulse{0%,100%{opacity:1;r:6}50%{opacity:0.4;r:9}}
+@keyframes needleSweep{from{opacity:0;stroke-dasharray:400;stroke-dashoffset:400}to{opacity:1;stroke-dashoffset:0}}
+.mc-dot{animation:pulse 2s ease-in-out infinite}
+.mc-needle-anim{animation:needleSweep 1.5s ease-out forwards}
+.mc-card .countdown{font-size:11px;color:var(--muted);font-family:var(--font-num);font-variant-numeric:tabular-nums;margin-top:4px}
+.mc-card .countdown.open{color:var(--up-text)}
+.mc-card .countdown.closed{color:var(--down-text)}
+</style>
+</head>
+<body>
+<div class="mc" id="main">
+  <div>
+    <h1>Market Clock</h1>
+    <div class="sub">Global market sessions in IST. Static schedule — no live price data, no Dhan calls.</div>
+  </div>
+
+  <div class="mc-grid">
+    <section class="mc-card" id="cardNse">
+      <h2>NSE (India)</h2>
+      <div class="now" id="nseNow">—</div>
+      <div class="status" id="nseStatus">—</div>
+      <div class="countdown" id="nseCD">—</div>
+    </section>
+    <section class="mc-card" id="cardBse">
+      <h2>BSE (India)</h2>
+      <div class="now" id="bseNow">—</div>
+      <div class="status" id="bseStatus">—</div>
+      <div class="countdown" id="bseCD">—</div>
+    </section>
+  </div>
+
+  <div class="mc-section">
+    <h2>Market Clock — 24h Radial View</h2>
+    <div class="mc-clock-wrap" id="clockWrap">
+      <svg id="clockSvg" viewBox="0 0 520 520" role="img" aria-label="24-hour world market clock, sessions shown as arcs"></svg>
+      <div class="mc-clock-label">
+        <div class="clock-hist" id="clockIST">—</div>
+        IST now
+      </div>
+    </div>
+    <div class="mc-legend">
+      <span><i style="background:var(--up)"></i> OPEN</span>
+      <span><i style="background:var(--warn-solid,var(--warn-text))"></i> PRE-MARKET</span>
+      <span><i style="background:var(--border)"></i> CLOSED</span>
+      <span><i style="background:var(--muted)"></i> POST-MARKET</span>
+    </div>
+  </div>
+
+  <div class="mc-section">
+    <h2>All Markets — Table</h2>
+    <table class="mc-table" id="mcTable">
+      <thead>
+        <tr>
+          <th>Market</th>
+          <th>Location</th>
+          <th>Session (local)</th>
+          <th>IST Now</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="mcBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="/js/rail.js"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/fit.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // Static market schedules — all times in local market time, converted to IST for display.
+  // No Dhan calls, no live data. null → "—".
+  var MARKETS = [
+    // India
+    { id: 'NSE',   name: 'NSE',         loc: 'Mumbai, IN',  tz: 'Asia/Kolkata',      open: '09:15', close: '15:30', pre: '09:00',  post: '15:30' },
+    { id: 'BSE',   name: 'BSE',         loc: 'Mumbai, IN',  tz: 'Asia/Kolkata',      open: '09:15', close: '15:30', pre: '09:00',  post: '15:30' },
+    { id: 'MEX',   name: 'MCX',         loc: 'Mumbai, IN',  tz: 'Asia/Kolkata',      open: '09:00', close: '15:30', pre: '08:45',  post: '15:30' },
+    // US
+    { id: 'NYSE',  name: 'NYSE',        loc: 'New York, US', tz: 'America/New_York', open: '09:30', close: '16:00', pre: '04:00',  post: '20:00' },
+    { id: 'NASDAQ',name: 'NASDAQ',      loc: 'New York, US', tz: 'America/New_York', open: '09:30', close: '16:00', pre: '04:00',  post: '20:00' },
+    // Europe
+    { id: 'LSE',   name: 'LSE',         loc: 'London, UK',   tz: 'Europe/London',     open: '08:00', close: '16:30', pre: '07:45',  post: '16:50' },
+    { id: 'XETRA', name: 'XETRA',       loc: 'Frankfurt, DE',tz: 'Europe/Berlin',    open: '09:00', close: '17:30', pre: '08:00',  post: '17:45' },
+    { id: 'Euronext',name:'Euronext',   loc: 'Paris, FR',    tz: 'Europe/Paris',     open: '09:00', close: '17:30', pre: '08:45',  post: '17:45' },
+    // Asia
+    { id: 'TSE',   name: 'TSE',         loc: 'Tokyo, JP',    tz: 'Asia/Tokyo',        open: '09:00', close: '15:00', pre: '08:00',  post: '16:00' },
+    { id: 'HKG',   name: 'HKG',         loc: 'Hong Kong',    tz: 'Asia/Hong_Kong',    open: '09:30', close: '16:00', pre: '09:00',  post: '16:15' },
+    { id: 'SHA',   name: 'SHA',         loc: 'Shanghai, CN', tz: 'Asia/Shanghai',      open: '09:30', close: '15:00', pre: '09:15',  post: '15:00' },
+    { id: 'SSE',   name: 'SSE',         loc: 'Shenzhen, CN', tz: 'Asia/Shanghai',      open: '09:30', close: '15:00', pre: '09:15',  post: '15:00' },
+    { id: 'KOS',   name: 'KOS',         loc: 'Seoul, KR',    tz: 'Asia/Seoul',         open: '09:00', close: '15:30', pre: '08:30',  post: '16:00' },
+    { id: 'TWSE',  name: 'TWSE',        loc: 'Taipei, TW',   tz: 'Asia/Taipei',        open: '09:00', close: '13:30', pre: '08:30',  post: '13:30' },
+    { id: 'KLI',   name: 'KLI',         loc: 'Kuala Lumpur, MY', tz: 'Asia/Kuala_Lumpur', open: '09:00', close: '17:00', pre: '08:30', post: '17:30' },
+    { id: 'IDX',   name: 'IDX',         loc: 'Jakarta, ID',  tz: 'Asia/Jakarta',       open: '09:00', close: '15:00', pre: '08:30',  post: '16:00' },
+    { id: 'SAP',   name: 'SAP',         loc: 'Singapore, SG',tz: 'Asia/Singapore',     open: '09:00', close: '16:00', pre: '08:45',  post: '16:30' },
+    // Australia
+    { id: 'ASX',   name: 'ASX',         loc: 'Sydney, AU',   tz: 'Australia/Sydney',   open: '10:00', close: '16:00', pre: '09:30',  post: '16:15' },
+    // Middle East / Africa
+    { id: 'TAD',   name: 'TADAWUL',     loc: 'Riyadh, SA',   tz: 'Asia/Riyadh',        open: '10:00', close: '14:50', pre: '09:30',  post: '15:00' },
+    { id: 'DUBAI', name: 'DFM',         loc: 'Dubai, AE',    tz: 'Asia/Dubai',         open: '10:00', close: '14:00', pre: '09:30',  post: '14:30' },
+    { id: 'NBI',   name: 'NBI',         loc: 'Nairobi, KE',  tz: 'Africa/Nairobi',     open: '10:00', close: '14:00', pre: '09:30',  post: '14:30' },
+    // South America
+    { id: 'MEX',   name: 'BMV',         loc: 'Mexico City, MX', tz: 'America/Mexico_City', open: '11:00', close: '15:00', pre: '09:00', post: '15:30' },
+    { id: 'SAO',   name: 'B3',          loc: 'São Paulo, BR', tz: 'America/Sao_Paulo',  open: '10:00', close: '17:00', pre: '09:30',  post: '17:30' },
+    { id: 'BUE',   name: 'BYMA',        loc: 'Buenos Aires, AR', tz: 'America/Argentina/Buenos_Aires', open: '09:00', close: '16:00', pre: '08:30', post: '16:30' }
+  ];
+
+  // Get current IST time components for a given Date
+  function istNow() {
+    var now = new Date();
+    // IST = UTC+5:30, no DST
+    var ist = new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
+    return ist;
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmtTime(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+
+  // Convert a market's local open/close to IST by computing the current offset difference.
+  // Static — no live data. We use the market's timezone name to compute current offset.
+  function marketStatus(m) {
+    // Try to get the market's local time via a Date object with the tz offset applied.
+    // We compute: what is the current time in m.tz, and is it within [pre, post]?
+    // For a static schedule, we use Intl.DateTimeFormat with timeZone to get the local hour/minute.
+    var now = new Date();
+    var fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: m.tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    var parts = fmt.formatToParts(now);
+    var h = 0, mn = 0;
+    parts.forEach(function (p) {
+      if (p.type === 'hour') h = parseInt(p.value, 10);
+      if (p.type === 'minute') mn = parseInt(p.value, 10);
+    });
+    var localHM = pad(h) + ':' + pad(mn);
+
+    function cmp(a, b) {
+      var A = a.split(':'), B = b.split(':');
+      var ah = parseInt(A[0], 10), am = parseInt(A[1], 10);
+      var bh = parseInt(B[0], 10), bm = parseInt(B[1], 10);
+      var av = ah * 60 + am, bv = bh * 60 + bm;
+      return av < bv ? -1 : av > bv ? 1 : 0;
+    }
+
+    var status;
+    if (cmp(localHM, m.open) < 0 && cmp(localHM, m.pre) >= 0) status = 'pre';
+    else if (cmp(localHM, m.open) < 0) status = 'pre';
+    else if (cmp(localHM, m.close) <= 0) status = 'open';
+    else if (cmp(localHM, m.post) <= 0) status = 'post';
+    else status = 'closed';
+
+    // Also compute the IST time
+    var istFmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    var istParts = istFmt.formatToParts(now);
+    var ih = 0, im = 0;
+    istParts.forEach(function (p) {
+      if (p.type === 'hour') ih = parseInt(p.value, 10);
+      if (p.type === 'minute') im = parseInt(p.value, 10);
+    });
+    var istHM = pad(ih) + ':' + pad(im);
+
+    return { status: status, localHM: localHM, istHM: istHM };
+  }
+
+  /* ── Radial 24h clock SVG ─────────────────────────────────────────────── */
+  // Center 260,260; radius ~180. 24 hours on a 0–360° circle, 00:00 at top (12 o'clock).
+  // Each market gets 3 arcs at concentric radii: pre (inner), open (middle), post (outer).
+  var CX = 260, CY = 260, R0 = 110, R1 = 145, R2 = 180;
+  var HOURS = 24, TAU = Math.PI * 2;
+  var COLORS = { open: 'var(--up)', pre: 'var(--warn-solid,var(--warn-text))', closed: 'var(--border)', post: 'var(--muted)' };
+
+  function polar(cx, cy, r, angleDeg) {
+    // 0° = top (12 o'clock), clockwise
+    var rad = (angleDeg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function arcPath(cx, cy, r, startAngle, endAngle) {
+    var large = (endAngle - startAngle) > 180 ? 1 : 0;
+    var p1 = polar(cx, cy, r, startAngle), p2 = polar(cx, cy, r, endAngle);
+    return 'M ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) +
+      ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+  }
+
+  function hmToAngle(hm) {
+    var p = hm.split(':');
+    return ((parseInt(p[0], 10) * 60 + parseInt(p[1], 10)) / (HOURS * 60)) * 360;
+  }
+
+  function renderClock() {
+    var svg = document.getElementById('clockSvg');
+    if (!svg) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    svg.innerHTML = '';
+
+    // Hour ring ticks (0–23)
+    var tickGroup = document.createElementNS(ns, 'g');
+    for (var h = 0; h < HOURS; h++) {
+      var ang = h * 15;
+      var p1 = polar(CX, CY, 195, ang), p2 = polar(CX, CY, 200, ang);
+      var line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', p1[0]); line.setAttribute('y1', p1[1]);
+      line.setAttribute('x2', p2[0]); line.setAttribute('y2', p2[1]);
+      line.setAttribute('stroke', 'var(--border)');
+      line.setAttribute('stroke-width', h % 6 === 0 ? 2 : 1);
+      tickGroup.appendChild(line);
+      // Hour label every 3 hours
+      if (h % 3 === 0) {
+        var lp = polar(CX, CY, 212, ang);
+        var txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', lp[0]); txt.setAttribute('y', lp[1]);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('dominant-baseline', 'central');
+        txt.setAttribute('font-size', '11');
+        txt.setAttribute('fill', 'var(--muted)');
+        txt.setAttribute('font-family', 'var(--font-num)');
+        txt.textContent = pad(h);
+        tickGroup.appendChild(txt);
+      }
+    }
+    svg.appendChild(tickGroup);
+
+    // Market arcs — each market gets 3 concentric arcs
+    // Distribute markets around the 3 rings: pre inner, open middle, post outer
+    // Use 3 radii: pre=R0, open=R1, post=R2
+    var rings = [
+      { r: R0, key: 'pre' },
+      { r: R1, key: 'open' },
+      { r: R2, key: 'post' }
+    ];
+
+    // For each market, we need its pre/open/post/post-close arcs in IST.
+    // Static: compute each market's session in its local tz, then map to IST.
+    // For simplicity we pre-compute the angle spans.
+    var marketArcs = MARKETS.map(function (m) {
+      var st = marketStatus(m);
+      // Convert local session boundaries to "clock angle" based on local time (0–24h)
+      var preAngle = hmToAngle(m.pre || m.open);
+      var openAngle = hmToAngle(m.open);
+      var closeAngle = hmToAngle(m.close);
+      var postAngle = hmToAngle(m.post || m.close);
+      return { m: m, st: st, preAngle: preAngle, openAngle: openAngle, closeAngle: closeAngle, postAngle: postAngle };
+    });
+
+    rings.forEach(function (ring, ri) {
+      var g = document.createElementNS(ns, 'g');
+      marketArcs.forEach(function (ma, mi) {
+        var key = ring.key;
+        var startA, endA;
+        if (key === 'pre') {
+          startA = ma.preAngle; endA = ma.openAngle;
+        } else if (key === 'open') {
+          startA = ma.openAngle; endA = ma.closeAngle;
+        } else {
+          startA = ma.closeAngle; endA = ma.postAngle;
+        }
+        // Skip zero-length arcs
+        if (endA - startA < 1) return;
+
+        var path = document.createElementNS(ns, 'path');
+        var d;
+        if (endA - startA >= 360) {
+          // Full circle
+          d = 'M ' + (CX + ring.r) + ' ' + CY + ' A ' + ring.r + ' ' + ring.r + ' 0 1 1 ' + (CX - ring.r) + ' ' + CY +
+              ' A ' + ring.r + ' ' + ring.r + ' 0 1 1 ' + (CX + ring.r) + ' ' + CY;
+        } else {
+          d = arcPath(CX, CY, ring.r, startA, endA);
+        }
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', COLORS[key] || 'var(--border)');
+        path.setAttribute('stroke-width', key === 'open' ? 4 : 2);
+        path.setAttribute('stroke-linecap', key === 'open' ? 'round' : 'butt');
+        // Dim non-active arcs
+        var active = key === 'open' && ma.st.status === 'open';
+        path.setAttribute('opacity', active ? '1' : (key === 'open' ? '0.25' : '0.35'));
+        // Title for hover
+        var title = document.createElementNS(ns, 'title');
+        title.textContent = ma.m.name + ' (' + ma.m.loc + ') — ' + key.toUpperCase() +
+          ' ' + ma.m.open + '–' + ma.m.close + ' local';
+        path.appendChild(title);
+        g.appendChild(path);
+      });
+      svg.appendChild(g);
+    });
+
+    // IST now marker (needle from center to outer ring) — animated sweep on first render
+    // Includes seconds so the needle moves smoothly every 1 s tick.
+    var now = new Date();
+    var istFmt2 = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    var istParts2 = istFmt2.formatToParts(now);
+    var ih2 = 0, im2 = 0, is2 = 0;
+    istParts2.forEach(function (p) { if (p.type === 'hour') ih2 = parseInt(p.value, 10); if (p.type === 'minute') im2 = parseInt(p.value, 10); if (p.type === 'second') is2 = parseInt(p.value, 10); });
+    var istHM2 = pad(ih2) + ':' + pad(im2) + ':' + pad(is2);
+    var istAngle = ((ih2 * 3600 + im2 * 60 + is2) / 86400) * 360;  // smooth angle including seconds
+    var needleEnd = polar(CX, CY, R2 + 8, istAngle);
+    var needle = document.createElementNS(ns, 'line');
+    needle.setAttribute('x1', CX); needle.setAttribute('y1', CY);
+    needle.setAttribute('x2', needleEnd[0]); needle.setAttribute('y2', needleEnd[1]);
+    needle.setAttribute('stroke', 'var(--info)');
+    needle.setAttribute('stroke-width', 2);
+    // Animated sweep on first render
+    if (renderClock._firstRun !== false) {
+      needle.classList.add('mc-needle-anim');
+      renderClock._firstRun = false;
+    }
+    svg.appendChild(needle);
+
+    // Center dot on the needle (visual anchor)
+    var centerDot = document.createElementNS(ns, 'circle');
+    centerDot.setAttribute('cx', CX); centerDot.setAttribute('cy', CY);
+    centerDot.setAttribute('r', 4);
+    centerDot.setAttribute('fill', 'var(--info)');
+    centerDot.setAttribute('stroke', 'var(--bg)');
+    centerDot.setAttribute('stroke-width', 1.5);
+    svg.appendChild(centerDot);
+
+    // Numeric pulsing dots on every OPEN market's arc end (the "now" position within the open session)
+    marketArcs.forEach(function (ma) {
+      if (ma.st.status !== 'open') return;
+      // Compute current position within the open session (fraction)
+      var openMin = hmToMinutes(ma.m.open), closeMin = hmToMinutes(ma.m.close);
+      var curMin = localMinutesOf(ma.m.tz);
+      // Wrap handling
+      var frac;
+      if (closeMin > openMin) frac = (curMin - openMin) / (closeMin - openMin);
+      else {
+        // wraps past midnight
+        var span = (1440 - openMin) + closeMin;
+        var pos = curMin >= openMin ? curMin - openMin : (1440 - openMin) + curMin;
+        frac = pos / span;
+      }
+      if (frac < 0 || frac > 1) return;
+      var curAngle = ma.openAngle + frac * (ma.closeAngle - ma.openAngle);
+      var dp = polar(CX, CY, R1, curAngle);
+      var dot = document.createElementNS(ns, 'circle');
+      dot.setAttribute('cx', dp[0].toFixed(1)); dot.setAttribute('cy', dp[1].toFixed(1));
+      dot.setAttribute('r', 6);
+      dot.setAttribute('class', 'mc-dot');
+      dot.setAttribute('fill', 'var(--info)');
+      dot.setAttribute('stroke', 'var(--bg)');
+      dot.setAttribute('stroke-width', 2);
+      var dt = document.createElementNS(ns, 'title');
+      dt.textContent = ma.m.name + ' — ' + Math.round(frac * 100) + '% through session, closes at ' + ma.m.close + ' local';
+      dot.appendChild(dt);
+      svg.appendChild(dot);
+    });
+
+    document.getElementById('clockIST').textContent = istHM2;
+  }
+
+  function hmToMinutes(hm) { var p = hm.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+  function localMinutesOf(tz) {
+    var now = new Date();
+    var fmt = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+    var parts = fmt.formatToParts(now);
+    var h = 0, mn = 0;
+    parts.forEach(function (p) { if (p.type === 'hour') h = parseInt(p.value, 10); if (p.type === 'minute') mn = parseInt(p.value, 10); });
+    return h * 60 + mn;
+  }
+
+  function nextSessionTime(m) {
+    // Return a human-readable string: "closes in 2h 15m" or "opens in 1h 05m" etc.
+    var now = new Date();
+    var curMin = localMinutesOf(m.tz);
+    var openMin = hmToMinutes(m.open), closeMin = hmToMinutes(m.close);
+    function diffMin(target) {
+      var d = target - curMin;
+      if (d < 0) d += 1440;
+      var h = Math.floor(d / 60), mm = d % 60;
+      return (h > 0 ? h + 'h ' : '') + mm + 'm';
+    }
+    if (curMin < openMin) {
+      return { label: 'opens in ' + diffMin(openMin), type: 'closed' };
+    } else if (curMin >= openMin && curMin < closeMin) {
+      return { label: 'closes in ' + diffMin(closeMin), type: 'open' };
+    } else {
+      // past close — next open is tomorrow
+      var d2 = (1440 - curMin) + openMin;
+      var h2 = Math.floor(d2 / 60), mm2 = d2 % 60;
+      return { label: 'opens in ' + (h2 > 0 ? h2 + 'h ' : '') + mm2 + 'm (tomorrow)', type: 'closed' };
+    }
+  }
+
+  function render() {
+    renderClock();
+    // NSE card
+    var nse = marketStatus(MARKETS[0]);
+    var nseCD = nextSessionTime(MARKETS[0]);
+    document.getElementById('nseNow').textContent = nse.istHM + ' IST';
+    var nseEl = document.getElementById('nseStatus');
+    nseEl.textContent = nse.status === 'open' ? 'OPEN' : nse.status === 'closed' ? 'CLOSED' : nse.status === 'pre' ? 'PRE-MARKET' : 'POST-MARKET';
+    nseEl.className = 'status ' + (nse.status === 'open' ? 'open' : 'closed');
+    var nseCDel = document.getElementById('nseCD');
+    if (nseCDel) { nseCDel.textContent = nseCD.label; nseCDel.className = 'countdown ' + nseCD.type; }
+
+    var bse = marketStatus(MARKETS[1]);
+    var bseCD = nextSessionTime(MARKETS[1]);
+    document.getElementById('bseNow').textContent = bse.istHM + ' IST';
+    var bseEl = document.getElementById('bseStatus');
+    bseEl.textContent = bse.status === 'open' ? 'OPEN' : bse.status === 'closed' ? 'CLOSED' : bse.status === 'pre' ? 'PRE-MARKET' : 'POST-MARKET';
+    bseEl.className = 'status ' + (bse.status === 'open' ? 'open' : 'closed');
+    var bseCDel = document.getElementById('bseCD');
+    if (bseCDel) { bseCDel.textContent = bseCD.label; bseCDel.className = 'countdown ' + bseCD.type; }
+
+    // Table
+    var body = document.getElementById('mcBody');
+    body.innerHTML = MARKETS.map(function (m) {
+      var st = marketStatus(m);
+      var stLabel = st.status === 'open' ? 'OPEN' : st.status === 'closed' ? 'CLOSED' : st.status === 'pre' ? 'PRE' : 'POST';
+      return '<tr>' +
+        '<td class="sym">' + m.name + '</td>' +
+        '<td class="loc">' + m.loc + '</td>' +
+        '<td>' + m.open + '–' + m.close + ' local</td>' +
+        '<td class="time">' + st.istHM + ' IST</td>' +
+        '<td><span class="st ' + st.status + '">' + stLabel + '</span></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  render();
+  setInterval(render, 1000); // 1 s — the needle includes seconds; static data, 0 Dhan calls
+})();
+</script>
+</body>
+</html>

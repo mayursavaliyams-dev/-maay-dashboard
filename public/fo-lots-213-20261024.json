@@ -1,0 +1,1494 @@
+{
+ "source": "NSE F&O market lots CSV",
+ "asOf": "2026-10-24",
+ "count": 213,
+ "stocks": [
+  {
+   "name": "ADANI ENERGY SOLUTION LTD",
+   "symbol": "ADANIENSOL",
+   "OCT-26": 675,
+   "NOV-26": 675,
+   "DEC-26": 675
+  },
+  {
+   "name": "ALKEM LABORATORIES LTD.",
+   "symbol": "ALKEM",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "ABB INDIA LIMITED",
+   "symbol": "ABB",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "APL APOLLO TUBES LTD",
+   "symbol": "APLAPOLLO",
+   "OCT-26": 350,
+   "NOV-26": 350,
+   "DEC-26": 350
+  },
+  {
+   "name": "ADANI POWER LTD",
+   "symbol": "ADANIPOWER",
+   "OCT-26": 3550,
+   "NOV-26": 3550,
+   "DEC-26": 3550
+  },
+  {
+   "name": "APOLLO HOSPITALS ENTER. L",
+   "symbol": "APOLLOHOSP",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "ADITYA BIRLA CAPITAL LTD.",
+   "symbol": "ABCAPITAL",
+   "OCT-26": 3100,
+   "NOV-26": 3100,
+   "DEC-26": 3100
+  },
+  {
+   "name": "ASIAN PAINTS LIMITED",
+   "symbol": "ASIANPAINT",
+   "OCT-26": 250,
+   "NOV-26": 250,
+   "DEC-26": 250
+  },
+  {
+   "name": "ANAND RATHI WEALTH LTD",
+   "symbol": "ANANDRATHI",
+   "OCT-26": 250,
+   "NOV-26": 250,
+   "DEC-26": 250
+  },
+  {
+   "name": "ATHER ENERGY LIMITED",
+   "symbol": "ATHERENERG",
+   "OCT-26": 375,
+   "NOV-26": 375,
+   "DEC-26": 375
+  },
+  {
+   "name": "BAJAJ AUTO LIMITED",
+   "symbol": "BAJAJ-AUTO",
+   "OCT-26": 75,
+   "NOV-26": 75,
+   "DEC-26": 75
+  },
+  {
+   "name": "BANK OF BARODA",
+   "symbol": "BANKBARODA",
+   "OCT-26": 2925,
+   "NOV-26": 2925,
+   "DEC-26": 2925
+  },
+  {
+   "name": "BHARAT ELECTRONICS LTD",
+   "symbol": "BEL",
+   "OCT-26": 1425,
+   "NOV-26": 1425,
+   "DEC-26": 1425
+  },
+  {
+   "name": "BRITANNIA INDUSTRIES LTD",
+   "symbol": "BRITANNIA",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "BHARAT FORGE LTD",
+   "symbol": "BHARATFORG",
+   "OCT-26": 500,
+   "NOV-26": 500,
+   "DEC-26": 500
+  },
+  {
+   "name": "AU SMALL FINANCE BANK LTD",
+   "symbol": "AUBANK",
+   "OCT-26": 1000,
+   "NOV-26": 1000,
+   "DEC-26": 1000
+  },
+  {
+   "name": "AXIS BANK LIMITED",
+   "symbol": "AXISBANK",
+   "OCT-26": 625,
+   "NOV-26": 625,
+   "DEC-26": 625
+  },
+  {
+   "name": "BHARTI AIRTEL LIMITED",
+   "symbol": "BHARTIARTL",
+   "OCT-26": 475,
+   "NOV-26": 475,
+   "DEC-26": 475
+  },
+  {
+   "name": "ADANI PORT & SEZ LTD",
+   "symbol": "ADANIPORTS",
+   "OCT-26": 475,
+   "NOV-26": 475,
+   "DEC-26": 475
+  },
+  {
+   "name": "BAJAJ FINSERV LTD.",
+   "symbol": "BAJAJFINSV",
+   "OCT-26": 300,
+   "NOV-26": 300,
+   "DEC-26": 300
+  },
+  {
+   "name": "BAJAJ FINANCE LIMITED",
+   "symbol": "BAJFINANCE",
+   "OCT-26": 750,
+   "NOV-26": 750,
+   "DEC-26": 750
+  },
+  {
+   "name": "BANK OF INDIA",
+   "symbol": "BANKINDIA",
+   "OCT-26": 5200,
+   "NOV-26": 5200,
+   "DEC-26": 5200
+  },
+  {
+   "name": "BANDHAN BANK LIMITED",
+   "symbol": "BANDHANBNK",
+   "OCT-26": 3600,
+   "NOV-26": 3600,
+   "DEC-26": 3600
+  },
+  {
+   "name": "CHOLAMANDALAM IN & FIN CO",
+   "symbol": "CHOLAFIN",
+   "OCT-26": 625,
+   "NOV-26": 625,
+   "DEC-26": 625
+  },
+  {
+   "name": "CIPLA LTD",
+   "symbol": "CIPLA",
+   "OCT-26": 425,
+   "NOV-26": 425,
+   "DEC-26": 425
+  },
+  {
+   "name": "AMBUJA CEMENTS LTD",
+   "symbol": "AMBUJACEM",
+   "OCT-26": 1200,
+   "NOV-26": 1200,
+   "DEC-26": 1200
+  },
+  {
+   "name": "COFORGE LIMITED",
+   "symbol": "COFORGE",
+   "OCT-26": 475,
+   "NOV-26": 475,
+   "DEC-26": 475
+  },
+  {
+   "name": "COLGATE PALMOLIVE LTD.",
+   "symbol": "COLPAL",
+   "OCT-26": 275,
+   "NOV-26": 275,
+   "DEC-26": 275
+  },
+  {
+   "name": "BSE LIMITED",
+   "symbol": "BSE",
+   "OCT-26": 200,
+   "NOV-26": 200,
+   "DEC-26": 200
+  },
+  {
+   "name": "CROMPT GREA CON ELEC LTD",
+   "symbol": "CROMPTON",
+   "OCT-26": 2150,
+   "NOV-26": 2150,
+   "DEC-26": 2150
+  },
+  {
+   "name": "CANARA BANK",
+   "symbol": "CANBK",
+   "OCT-26": 6750,
+   "NOV-26": 6750,
+   "DEC-26": 6750
+  },
+  {
+   "name": "DABUR INDIA LTD",
+   "symbol": "DABUR",
+   "OCT-26": 1250,
+   "NOV-26": 1250,
+   "DEC-26": 1250
+  },
+  {
+   "name": "DIVI S LABORATORIES LTD",
+   "symbol": "DIVISLAB",
+   "OCT-26": 100,
+   "NOV-26": 100,
+   "DEC-26": 100
+  },
+  {
+   "name": "DIXON TECHNO (INDIA) LTD",
+   "symbol": "DIXON",
+   "OCT-26": 50,
+   "NOV-26": 50,
+   "DEC-26": 50
+  },
+  {
+   "name": "DLF LIMITED",
+   "symbol": "DLF",
+   "OCT-26": 950,
+   "NOV-26": 950,
+   "DEC-26": 950
+  },
+  {
+   "name": "CUMMINS INDIA LTD",
+   "symbol": "CUMMINSIND",
+   "OCT-26": 200,
+   "NOV-26": 200,
+   "DEC-26": 200
+  },
+  {
+   "name": "FORTIS HEALTHCARE LTD",
+   "symbol": "FORTIS",
+   "OCT-26": 775,
+   "NOV-26": 775,
+   "DEC-26": 775
+  },
+  {
+   "name": "ANGEL ONE LIMITED",
+   "symbol": "ANGELONE",
+   "OCT-26": 2500,
+   "NOV-26": 2500,
+   "DEC-26": 2500
+  },
+  {
+   "name": "GLENMARK PHARMACEUTICALS",
+   "symbol": "GLENMARK",
+   "OCT-26": 375,
+   "NOV-26": 375,
+   "DEC-26": 375
+  },
+  {
+   "name": "HAVELLS INDIA LIMITED",
+   "symbol": "HAVELLS",
+   "OCT-26": 500,
+   "NOV-26": 500,
+   "DEC-26": 500
+  },
+  {
+   "name": "ETERNAL LIMITED",
+   "symbol": "ETERNAL",
+   "OCT-26": 2425,
+   "NOV-26": 2425,
+   "DEC-26": 2425
+  },
+  {
+   "name": "DR. REDDY S LABORATORIES",
+   "symbol": "DRREDDY",
+   "OCT-26": 625,
+   "NOV-26": 625,
+   "DEC-26": 625
+  },
+  {
+   "name": "ASHOK LEYLAND LTD",
+   "symbol": "ASHOKLEY",
+   "OCT-26": 5000,
+   "NOV-26": 5000,
+   "DEC-26": 5000
+  },
+  {
+   "name": "AUROBINDO PHARMA LTD",
+   "symbol": "AUROPHARMA",
+   "OCT-26": 550,
+   "NOV-26": 550,
+   "DEC-26": 550
+  },
+  {
+   "name": "THE INDIAN HOTELS CO. LTD",
+   "symbol": "INDHOTEL",
+   "OCT-26": 1000,
+   "NOV-26": 1000,
+   "DEC-26": 1000
+  },
+  {
+   "name": "BAJAJ HOLDINGS & INVS LTD",
+   "symbol": "BAJAJHLDNG",
+   "OCT-26": 75
+  },
+  {
+   "name": "INDUSIND BANK LIMITED",
+   "symbol": "INDUSINDBK",
+   "OCT-26": 700,
+   "NOV-26": 700,
+   "DEC-26": 700
+  },
+  {
+   "name": "ADANI ENTERPRISES LIMITED",
+   "symbol": "ADANIENT",
+   "OCT-26": 309,
+   "NOV-26": 309,
+   "DEC-26": 309
+  },
+  {
+   "name": "GRASIM INDUSTRIES LTD",
+   "symbol": "GRASIM",
+   "OCT-26": 250,
+   "NOV-26": 250,
+   "DEC-26": 250
+  },
+  {
+   "name": "JIO FIN SERVICES LTD",
+   "symbol": "JIOFIN",
+   "OCT-26": 2350,
+   "NOV-26": 2350,
+   "DEC-26": 2350
+  },
+  {
+   "name": "BHARAT DYNAMICS LIMITED",
+   "symbol": "BDL",
+   "OCT-26": 425,
+   "NOV-26": 425,
+   "DEC-26": 425
+  },
+  {
+   "name": "BIOCON LIMITED.",
+   "symbol": "BIOCON",
+   "OCT-26": 2500,
+   "NOV-26": 2500,
+   "DEC-26": 2500
+  },
+  {
+   "name": "HINDALCO  INDUSTRIES  LTD",
+   "symbol": "HINDALCO",
+   "OCT-26": 700,
+   "NOV-26": 700,
+   "DEC-26": 700
+  },
+  {
+   "name": "HDFC AMC LIMITED",
+   "symbol": "HDFCAMC",
+   "OCT-26": 300,
+   "NOV-26": 300,
+   "DEC-26": 300
+  },
+  {
+   "name": "HERO MOTOCORP LIMITED",
+   "symbol": "HEROMOTOCO",
+   "OCT-26": 150,
+   "NOV-26": 150,
+   "DEC-26": 150
+  },
+  {
+   "name": "HINDUSTAN UNILEVER LTD.",
+   "symbol": "HINDUNILVR",
+   "OCT-26": 300,
+   "NOV-26": 300,
+   "DEC-26": 300
+  },
+  {
+   "name": "KEI INDUSTRIES LTD.",
+   "symbol": "KEI",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "HYUNDAI MOTOR INDIA LTD",
+   "symbol": "HYUNDAI",
+   "OCT-26": 275,
+   "NOV-26": 275,
+   "DEC-26": 275
+  },
+  {
+   "name": "ICICI LOMBARD GIC LIMITED",
+   "symbol": "ICICIGI",
+   "OCT-26": 325,
+   "NOV-26": 325,
+   "DEC-26": 325
+  },
+  {
+   "name": "KOTAK MAHINDRA BANK LTD",
+   "symbol": "KOTAKBANK",
+   "OCT-26": 2000,
+   "NOV-26": 2000,
+   "DEC-26": 2000
+  },
+  {
+   "name": "LAURUS LABS LIMITED",
+   "symbol": "LAURUSLABS",
+   "OCT-26": 850,
+   "NOV-26": 850,
+   "DEC-26": 850
+  },
+  {
+   "name": "LIFE INSURA CORP OF INDIA",
+   "symbol": "LICI",
+   "OCT-26": 1400,
+   "NOV-26": 1400,
+   "DEC-26": 1400
+  },
+  {
+   "name": "INDIAN ENERGY EXC LTD",
+   "symbol": "IEX",
+   "OCT-26": 4350,
+   "NOV-26": 4350
+  },
+  {
+   "name": "INDIAN BANK",
+   "symbol": "INDIANB",
+   "OCT-26": 1000,
+   "NOV-26": 1000,
+   "DEC-26": 1000
+  },
+  {
+   "name": "LARSEN & TOUBRO LTD.",
+   "symbol": "LT",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "INTERGLOBE AVIATION LTD",
+   "symbol": "INDIGO",
+   "OCT-26": 150,
+   "NOV-26": 150,
+   "DEC-26": 150
+  },
+  {
+   "name": "CENTRAL DEPO SER (I) LTD",
+   "symbol": "CDSL",
+   "OCT-26": 475,
+   "NOV-26": 475,
+   "DEC-26": 475
+  },
+  {
+   "name": "INOX WIND LIMITED",
+   "symbol": "INOXWIND",
+   "OCT-26": 6400,
+   "NOV-26": 6400,
+   "DEC-26": 6400
+  },
+  {
+   "name": "JINDAL STEEL LIMITED",
+   "symbol": "JINDALSTEL",
+   "OCT-26": 625,
+   "NOV-26": 625,
+   "DEC-26": 625
+  },
+  {
+   "name": "MANKIND PHARMA LIMITED",
+   "symbol": "MANKIND",
+   "OCT-26": 250,
+   "NOV-26": 250,
+   "DEC-26": 250
+  },
+  {
+   "name": "MARICO LIMITED",
+   "symbol": "MARICO",
+   "OCT-26": 1200,
+   "NOV-26": 1200,
+   "DEC-26": 1200
+  },
+  {
+   "name": "MARUTI SUZUKI INDIA LTD.",
+   "symbol": "MARUTI",
+   "OCT-26": 50,
+   "NOV-26": 50,
+   "DEC-26": 50
+  },
+  {
+   "name": "CG POWER AND IND SOL LTD",
+   "symbol": "CGPOWER",
+   "OCT-26": 850,
+   "NOV-26": 850,
+   "DEC-26": 850
+  },
+  {
+   "name": "INDIAN OIL CORP LTD",
+   "symbol": "IOC",
+   "OCT-26": 4875,
+   "NOV-26": 4875,
+   "DEC-26": 4875
+  },
+  {
+   "name": "MAX HEALTHCARE INS LTD",
+   "symbol": "MAXHEALTH",
+   "OCT-26": 525,
+   "NOV-26": 525,
+   "DEC-26": 525
+  },
+  {
+   "name": "AMBER ENTERPRISES (I) LTD",
+   "symbol": "AMBER",
+   "OCT-26": 100,
+   "NOV-26": 100,
+   "DEC-26": 100
+  },
+  {
+   "name": "JSW STEEL LIMITED",
+   "symbol": "JSWSTEEL",
+   "OCT-26": 675,
+   "NOV-26": 675,
+   "DEC-26": 675
+  },
+  {
+   "name": "MULTI COMMODITY EXCHANGE",
+   "symbol": "MCX",
+   "OCT-26": 225,
+   "NOV-26": 225,
+   "DEC-26": 225
+  },
+  {
+   "name": "KALYAN JEWELLERS IND LTD",
+   "symbol": "KALYANKJIL",
+   "OCT-26": 1350,
+   "NOV-26": 1350,
+   "DEC-26": 1350
+  },
+  {
+   "name": "MPHASIS LIMITED",
+   "symbol": "MPHASIS",
+   "OCT-26": 275,
+   "NOV-26": 275,
+   "DEC-26": 275
+  },
+  {
+   "name": "INFO EDGE (I) LTD",
+   "symbol": "NAUKRI",
+   "OCT-26": 550,
+   "NOV-26": 550,
+   "DEC-26": 550
+  },
+  {
+   "name": "NESTLE INDIA LIMITED",
+   "symbol": "NESTLEIND",
+   "OCT-26": 500,
+   "NOV-26": 500,
+   "DEC-26": 500
+  },
+  {
+   "name": "LIC HOUSING FINANCE LTD",
+   "symbol": "LICHSGFIN",
+   "OCT-26": 1000,
+   "NOV-26": 1000,
+   "DEC-26": 1000
+  },
+  {
+   "name": "DELHIVERY LIMITED",
+   "symbol": "DELHIVERY",
+   "OCT-26": 2075,
+   "NOV-26": 2075,
+   "DEC-26": 2075
+  },
+  {
+   "name": "L&T FINANCE LIMITED",
+   "symbol": "LTF",
+   "OCT-26": 2250,
+   "NOV-26": 2250,
+   "DEC-26": 2250
+  },
+  {
+   "name": "KAYNES TECHNOLOGY IND LTD",
+   "symbol": "KAYNES",
+   "OCT-26": 150,
+   "NOV-26": 150,
+   "DEC-26": 150
+  },
+  {
+   "name": "AVENUE SUPERMARTS LIMITED",
+   "symbol": "DMART",
+   "OCT-26": 150,
+   "NOV-26": 150,
+   "DEC-26": 150
+  },
+  {
+   "name": "ORACLE FIN SERV SOFT LTD.",
+   "symbol": "OFSS",
+   "OCT-26": 100,
+   "NOV-26": 100,
+   "DEC-26": 100
+  },
+  {
+   "name": "OIL AND NATURAL GAS CORP.",
+   "symbol": "ONGC",
+   "OCT-26": 2250,
+   "NOV-26": 2250,
+   "DEC-26": 2250
+  },
+  {
+   "name": "PERSISTENT SYSTEMS LTD",
+   "symbol": "PERSISTENT",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "PG ELECTROPLAST LTD",
+   "symbol": "PGEL",
+   "OCT-26": 950,
+   "NOV-26": 950,
+   "DEC-26": 950
+  },
+  {
+   "name": "POWER GRID CORP. LTD.",
+   "symbol": "POWERGRID",
+   "OCT-26": 1900,
+   "NOV-26": 1900,
+   "DEC-26": 1900
+  },
+  {
+   "name": "MAZAGON DOCK SHIPBUIL LTD",
+   "symbol": "MAZDOCK",
+   "OCT-26": 225,
+   "NOV-26": 225,
+   "DEC-26": 225
+  },
+  {
+   "name": "HITACHI ENERGY INDIA LTD",
+   "symbol": "POWERINDIA",
+   "OCT-26": 25,
+   "NOV-26": 25,
+   "DEC-26": 25
+  },
+  {
+   "name": "PREMIER ENERGIES LIMITED",
+   "symbol": "PREMIERENE",
+   "OCT-26": 650,
+   "NOV-26": 650,
+   "DEC-26": 650
+  },
+  {
+   "name": "CONTAINER CORP OF IND LTD",
+   "symbol": "CONCOR",
+   "OCT-26": 1250,
+   "NOV-26": 1250,
+   "DEC-26": 1250
+  },
+  {
+   "name": "MAHINDRA & MAHINDRA LTD",
+   "symbol": "M&M",
+   "OCT-26": 200,
+   "NOV-26": 200,
+   "DEC-26": 200
+  },
+  {
+   "name": "RADICO KHAITAN LTD",
+   "symbol": "RADICO",
+   "OCT-26": 150,
+   "NOV-26": 150,
+   "DEC-26": 150
+  },
+  {
+   "name": "SAMVRDHNA MTHRSN INTL LTD",
+   "symbol": "MOTHERSON",
+   "OCT-26": 6150,
+   "NOV-26": 6150,
+   "DEC-26": 6150
+  },
+  {
+   "name": "REC LIMITED",
+   "symbol": "RECLTD",
+   "OCT-26": 1575,
+   "NOV-26": 1575,
+   "DEC-26": 1575
+  },
+  {
+   "name": "RELIANCE INDUSTRIES LTD",
+   "symbol": "RELIANCE",
+   "OCT-26": 500,
+   "NOV-26": 500,
+   "DEC-26": 500
+  },
+  {
+   "name": "NATIONAL ALUMINIUM CO LTD",
+   "symbol": "NATIONALUM",
+   "OCT-26": 1875,
+   "NOV-26": 1875,
+   "DEC-26": 1875
+  },
+  {
+   "name": "ASTRAL LIMITED",
+   "symbol": "ASTRAL",
+   "OCT-26": 425,
+   "NOV-26": 425,
+   "DEC-26": 425
+  },
+  {
+   "name": "NBCC (INDIA) LIMITED",
+   "symbol": "NBCC",
+   "OCT-26": 6500,
+   "NOV-26": 6500,
+   "DEC-26": 6500
+  },
+  {
+   "name": "NHPC LTD",
+   "symbol": "NHPC",
+   "OCT-26": 6950,
+   "NOV-26": 6950,
+   "DEC-26": 6950
+  },
+  {
+   "name": "NMDC LTD.",
+   "symbol": "NMDC",
+   "OCT-26": 6750,
+   "NOV-26": 6750,
+   "DEC-26": 6750
+  },
+  {
+   "name": "SHRIRAM FINANCE LIMITED",
+   "symbol": "SHRIRAMFIN",
+   "OCT-26": 825,
+   "NOV-26": 825,
+   "DEC-26": 825
+  },
+  {
+   "name": "FSN E COMMERCE VENTURES",
+   "symbol": "NYKAA",
+   "OCT-26": 3125,
+   "NOV-26": 3125,
+   "DEC-26": 3125
+  },
+  {
+   "name": "SOLAR INDUSTRIES (I) LTD",
+   "symbol": "SOLARINDS",
+   "OCT-26": 50,
+   "NOV-26": 50,
+   "DEC-26": 50
+  },
+  {
+   "name": "OIL INDIA LTD",
+   "symbol": "OIL",
+   "OCT-26": 1400,
+   "NOV-26": 1400,
+   "DEC-26": 1400
+  },
+  {
+   "name": "PATANJALI FOODS LIMITED",
+   "symbol": "PATANJALI",
+   "OCT-26": 1075,
+   "NOV-26": 1075,
+   "DEC-26": 1075
+  },
+  {
+   "name": "SUN PHARMACEUTICAL IND L",
+   "symbol": "SUNPHARMA",
+   "OCT-26": 350,
+   "NOV-26": 350,
+   "DEC-26": 350
+  },
+  {
+   "name": "TATA CONSULTANCY SERV LT",
+   "symbol": "TCS",
+   "OCT-26": 225,
+   "NOV-26": 225,
+   "DEC-26": 225
+  },
+  {
+   "name": "ONE 97 COMMUNICATIONS LTD",
+   "symbol": "PAYTM",
+   "OCT-26": 725,
+   "NOV-26": 725,
+   "DEC-26": 725
+  },
+  {
+   "name": "TORRENT PHARMACEUTICALS L",
+   "symbol": "TORNTPHARM",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "UNITED SPIRITS LIMITED",
+   "symbol": "UNITDSPR",
+   "OCT-26": 400,
+   "NOV-26": 400,
+   "DEC-26": 400
+  },
+  {
+   "name": "PETRONET LNG LIMITED",
+   "symbol": "PETRONET",
+   "OCT-26": 1900,
+   "NOV-26": 1900,
+   "DEC-26": 1900
+  },
+  {
+   "name": "GMR AIRPORTS LIMITED",
+   "symbol": "GMRAIRPORT",
+   "OCT-26": 6975,
+   "NOV-26": 6975,
+   "DEC-26": 6975
+  },
+  {
+   "name": "VARUN BEVERAGES LIMITED",
+   "symbol": "VBL",
+   "OCT-26": 1275,
+   "NOV-26": 1275,
+   "DEC-26": 1275
+  },
+  {
+   "name": "PI INDUSTRIES LTD",
+   "symbol": "PIIND",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "PUNJAB NATIONAL BANK",
+   "symbol": "PNB",
+   "OCT-26": 8000,
+   "NOV-26": 8000,
+   "DEC-26": 8000
+  },
+  {
+   "name": "VOLTAS LTD",
+   "symbol": "VOLTAS",
+   "OCT-26": 375,
+   "NOV-26": 375,
+   "DEC-26": 375
+  },
+  {
+   "name": "THE PHOENIX MILLS LTD",
+   "symbol": "PHOENIXLTD",
+   "OCT-26": 350,
+   "NOV-26": 350,
+   "DEC-26": 350
+  },
+  {
+   "name": "PIDILITE INDUSTRIES LTD",
+   "symbol": "PIDILITIND",
+   "OCT-26": 500,
+   "NOV-26": 500,
+   "DEC-26": 500
+  },
+  {
+   "name": "YES BANK LIMITED",
+   "symbol": "YESBANK",
+   "OCT-26": 31100,
+   "NOV-26": 31100,
+   "DEC-26": 31100
+  },
+  {
+   "name": "ZYDUS LIFESCIENCES LTD",
+   "symbol": "ZYDUSLIFE",
+   "OCT-26": 900,
+   "NOV-26": 900,
+   "DEC-26": 900
+  },
+  {
+   "name": "RAIL VIKAS NIGAM LIMITED",
+   "symbol": "RVNL",
+   "OCT-26": 1925,
+   "NOV-26": 1925,
+   "DEC-26": 1925
+  },
+  {
+   "name": "FEDERAL BANK LTD",
+   "symbol": "FEDERALBNK",
+   "OCT-26": 2500,
+   "NOV-26": 2500,
+   "DEC-26": 2500
+  },
+  {
+   "name": "GODREJ PROPERTIES LTD",
+   "symbol": "GODREJPROP",
+   "OCT-26": 325,
+   "NOV-26": 325,
+   "DEC-26": 325
+  },
+  {
+   "name": "GAIL (INDIA) LTD",
+   "symbol": "GAIL",
+   "OCT-26": 3550,
+   "NOV-26": 3550,
+   "DEC-26": 3550
+  },
+  {
+   "name": "RBL BANK LIMITED",
+   "symbol": "RBLBANK",
+   "OCT-26": 3175,
+   "NOV-26": 3175,
+   "DEC-26": 3175
+  },
+  {
+   "name": "GODFREY PHILLIPS INDIA LT",
+   "symbol": "GODFRYPHLP",
+   "OCT-26": 275,
+   "NOV-26": 275,
+   "DEC-26": 275
+  },
+  {
+   "name": "SONA BLW PRECISION FRGS L",
+   "symbol": "SONACOMS",
+   "OCT-26": 1225,
+   "NOV-26": 1225,
+   "DEC-26": 1225
+  },
+  {
+   "name": "SRF LTD",
+   "symbol": "SRF",
+   "OCT-26": 200,
+   "NOV-26": 200,
+   "DEC-26": 200
+  },
+  {
+   "name": "SUPREME INDUSTRIES LTD",
+   "symbol": "SUPREMEIND",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "HCL TECHNOLOGIES LTD",
+   "symbol": "HCLTECH",
+   "OCT-26": 400,
+   "NOV-26": 400,
+   "DEC-26": 400
+  },
+  {
+   "name": "SWIGGY LIMITED",
+   "symbol": "SWIGGY",
+   "OCT-26": 1825,
+   "NOV-26": 1825,
+   "DEC-26": 1825
+  },
+  {
+   "name": "TITAN COMPANY LIMITED",
+   "symbol": "TITAN",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "HINDUSTAN PETROLEUM CORP",
+   "symbol": "HINDPETRO",
+   "OCT-26": 2025,
+   "NOV-26": 2025,
+   "DEC-26": 2025
+  },
+  {
+   "name": "UJJIVAN SMALL FINANC BANK",
+   "symbol": "UJJIVANSFB",
+   "OCT-26": 8000,
+   "NOV-26": 8000,
+   "DEC-26": 8000
+  },
+  {
+   "name": "HINDUSTAN ZINC LIMITED",
+   "symbol": "HINDZINC",
+   "OCT-26": 1225,
+   "NOV-26": 1225,
+   "DEC-26": 1225
+  },
+  {
+   "name": "ICICI LIFE INSURANCE LTD",
+   "symbol": "ICICILIFE",
+   "OCT-26": 925,
+   "NOV-26": 925,
+   "DEC-26": 925
+  },
+  {
+   "name": "VISHAL MEGA MART LIMITED",
+   "symbol": "VMM",
+   "OCT-26": 4850,
+   "NOV-26": 4850,
+   "DEC-26": 4850
+  },
+  {
+   "name": "INDIAN RAILWAY FIN CORP L",
+   "symbol": "IRFC",
+   "OCT-26": 5425,
+   "NOV-26": 5425,
+   "DEC-26": 5425
+  },
+  {
+   "name": "HDFC LIFE INS CO LTD",
+   "symbol": "HDFCLIFE",
+   "OCT-26": 1100,
+   "NOV-26": 1100,
+   "DEC-26": 1100
+  },
+  {
+   "name": "WAAREE ENERGIES LIMITED",
+   "symbol": "WAAREEENER",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "BLUE STAR LIMITED",
+   "symbol": "BLUESTARCO",
+   "OCT-26": 325,
+   "NOV-26": 325,
+   "DEC-26": 325
+  },
+  {
+   "name": "BOSCH LIMITED",
+   "symbol": "BOSCHLTD",
+   "OCT-26": 25,
+   "NOV-26": 25,
+   "DEC-26": 25
+  },
+  {
+   "name": "LODHA DEVELOPERS LIMITED",
+   "symbol": "LODHA",
+   "OCT-26": 625,
+   "NOV-26": 625,
+   "DEC-26": 625
+  },
+  {
+   "name": "LUPIN LIMITED",
+   "symbol": "LUPIN",
+   "OCT-26": 425,
+   "NOV-26": 425,
+   "DEC-26": 425
+  },
+  {
+   "name": "COMPUTER AGE MNGT SER LTD",
+   "symbol": "CAMS",
+   "OCT-26": 825,
+   "NOV-26": 825,
+   "DEC-26": 825
+  },
+  {
+   "name": "KPIT TECHNOLOGIES LIMITED",
+   "symbol": "KPITTECH",
+   "OCT-26": 775,
+   "NOV-26": 775,
+   "DEC-26": 775
+  },
+  {
+   "name": "BANK OF MAHARASHTRA",
+   "symbol": "MAHABANK",
+   "OCT-26": 6500,
+   "NOV-26": 6500,
+   "DEC-26": 6500
+  },
+  {
+   "name": "MANAPPURAM FINANCE LTD",
+   "symbol": "MANAPPURAM",
+   "OCT-26": 3000,
+   "NOV-26": 3000,
+   "DEC-26": 3000
+  },
+  {
+   "name": "COAL INDIA LTD",
+   "symbol": "COALINDIA",
+   "OCT-26": 1350,
+   "NOV-26": 1350,
+   "DEC-26": 1350
+  },
+  {
+   "name": "COCHIN SHIPYARD LIMITED",
+   "symbol": "COCHINSHIP",
+   "OCT-26": 400,
+   "NOV-26": 400,
+   "DEC-26": 400
+  },
+  {
+   "name": "MAX FINANCIAL SERV LTD",
+   "symbol": "MFSL",
+   "OCT-26": 400,
+   "NOV-26": 400,
+   "DEC-26": 400
+  },
+  {
+   "name": "MUTHOOT FINANCE LIMITED",
+   "symbol": "MUTHOOTFIN",
+   "OCT-26": 275,
+   "NOV-26": 275,
+   "DEC-26": 275
+  },
+  {
+   "name": "NIPPON L I A M LTD",
+   "symbol": "NAM-INDIA",
+   "OCT-26": 625,
+   "NOV-26": 625,
+   "DEC-26": 625
+  },
+  {
+   "name": "OBEROI REALTY LIMITED",
+   "symbol": "OBEROIRLTY",
+   "OCT-26": 350,
+   "NOV-26": 350,
+   "DEC-26": 350
+  },
+  {
+   "name": "NTPC LTD",
+   "symbol": "NTPC",
+   "OCT-26": 1500,
+   "NOV-26": 1500,
+   "DEC-26": 1500
+  },
+  {
+   "name": "POWER FIN CORP LTD.",
+   "symbol": "PFC",
+   "OCT-26": 1300,
+   "NOV-26": 1300,
+   "DEC-26": 1300
+  },
+  {
+   "name": "PNB HOUSING FIN LTD.",
+   "symbol": "PNBHOUSING",
+   "OCT-26": 650,
+   "NOV-26": 650,
+   "DEC-26": 650
+  },
+  {
+   "name": "EICHER MOTORS LTD",
+   "symbol": "EICHERMOT",
+   "OCT-26": 100,
+   "NOV-26": 100,
+   "DEC-26": 100
+  },
+  {
+   "name": "SIEMENS ENERGY INDIA LTD",
+   "symbol": "ENRIN",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "SBI CARDS & PAY SER LTD",
+   "symbol": "SBICARD",
+   "OCT-26": 800,
+   "NOV-26": 800,
+   "DEC-26": 800
+  },
+  {
+   "name": "STATE BANK OF INDIA",
+   "symbol": "SBIN",
+   "OCT-26": 750,
+   "NOV-26": 750,
+   "DEC-26": 750
+  },
+  {
+   "name": "SHREE CEMENT LIMITED",
+   "symbol": "SHREECEM",
+   "OCT-26": 25,
+   "NOV-26": 25,
+   "DEC-26": 25
+  },
+  {
+   "name": "TATA CONSUMER PRODUCT LTD",
+   "symbol": "TATACONSUM",
+   "OCT-26": 550,
+   "NOV-26": 550,
+   "DEC-26": 550
+  },
+  {
+   "name": "GODREJ CONSUMER PRODUCTS",
+   "symbol": "GODREJCP",
+   "OCT-26": 500,
+   "NOV-26": 500,
+   "DEC-26": 500
+  },
+  {
+   "name": "POLYCAB INDIA LIMITED",
+   "symbol": "POLYCAB",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "TATA ELXSI LIMITED",
+   "symbol": "TATAELXSI",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "TECH MAHINDRA LIMITED",
+   "symbol": "TECHM",
+   "OCT-26": 600,
+   "NOV-26": 600,
+   "DEC-26": 600
+  },
+  {
+   "name": "GE VERNOVA T&D INDIA LTD",
+   "symbol": "GVT&D",
+   "OCT-26": 125,
+   "NOV-26": 125,
+   "DEC-26": 125
+  },
+  {
+   "name": "HINDUSTAN AERONAUTICS LTD",
+   "symbol": "HAL",
+   "OCT-26": 150,
+   "NOV-26": 150,
+   "DEC-26": 150
+  },
+  {
+   "name": "PRESTIGE ESTATE LTD",
+   "symbol": "PRESTIGE",
+   "OCT-26": 450,
+   "NOV-26": 450,
+   "DEC-26": 450
+  },
+  {
+   "name": "TVS MOTOR COMPANY  LTD",
+   "symbol": "TVSMOTOR",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "UNION BANK OF INDIA",
+   "symbol": "UNIONBANK",
+   "OCT-26": 4425,
+   "NOV-26": 4425,
+   "DEC-26": 4425
+  },
+  {
+   "name": "HDFC BANK LTD",
+   "symbol": "HDFCBANK",
+   "OCT-26": 650,
+   "NOV-26": 650,
+   "DEC-26": 650
+  },
+  {
+   "name": "SBI LIFE INSURANCE CO LTD",
+   "symbol": "SBILIFE",
+   "OCT-26": 375,
+   "NOV-26": 375,
+   "DEC-26": 375
+  },
+  {
+   "name": "ICICI BANK LTD.",
+   "symbol": "ICICIBANK",
+   "OCT-26": 700,
+   "NOV-26": 700,
+   "DEC-26": 700
+  },
+  {
+   "name": "IDFC FIRST BANK LIMITED",
+   "symbol": "IDFCFIRSTB",
+   "OCT-26": 9275,
+   "NOV-26": 9275,
+   "DEC-26": 9275
+  },
+  {
+   "name": "TUBE INVEST OF INDIA LTD",
+   "symbol": "TIINDIA",
+   "OCT-26": 200,
+   "NOV-26": 200,
+   "DEC-26": 200
+  },
+  {
+   "name": "INDUS TOWERS LIMITED",
+   "symbol": "INDUSTOWER",
+   "OCT-26": 1700,
+   "NOV-26": 1700,
+   "DEC-26": 1700
+  },
+  {
+   "name": "INFOSYS LIMITED",
+   "symbol": "INFY",
+   "OCT-26": 400,
+   "NOV-26": 400,
+   "DEC-26": 400
+  },
+  {
+   "name": "ITC LTD",
+   "symbol": "ITC",
+   "OCT-26": 1725,
+   "NOV-26": 1725,
+   "DEC-26": 1725
+  },
+  {
+   "name": "JSW ENERGY LIMITED",
+   "symbol": "JSWENERGY",
+   "OCT-26": 1075,
+   "NOV-26": 1075,
+   "DEC-26": 1075
+  },
+  {
+   "name": "JUBILANT FOODWORKS LTD",
+   "symbol": "JUBLFOOD",
+   "OCT-26": 1250,
+   "NOV-26": 1250,
+   "DEC-26": 1250
+  },
+  {
+   "name": "KFIN TECHNOLOGIES LIMITED",
+   "symbol": "KFINTECH",
+   "OCT-26": 575,
+   "NOV-26": 575,
+   "DEC-26": 575
+  },
+  {
+   "name": "PAGE INDUSTRIES LTD",
+   "symbol": "PAGEIND",
+   "OCT-26": 20,
+   "NOV-26": 20,
+   "DEC-26": 20
+  },
+  {
+   "name": "PB FINTECH LIMITED",
+   "symbol": "POLICYBZR",
+   "OCT-26": 350,
+   "NOV-26": 350,
+   "DEC-26": 350
+  },
+  {
+   "name": "ULTRATECH CEMENT LIMITED",
+   "symbol": "ULTRACEMCO",
+   "OCT-26": 50,
+   "NOV-26": 50,
+   "DEC-26": 50
+  },
+  {
+   "name": "SAGILITY LIMITED",
+   "symbol": "SAGILITY",
+   "OCT-26": 12000,
+   "NOV-26": 12000,
+   "DEC-26": 12000
+  },
+  {
+   "name": "STEEL AUTHORITY OF INDIA",
+   "symbol": "SAIL",
+   "OCT-26": 4700,
+   "NOV-26": 4700,
+   "DEC-26": 4700
+  },
+  {
+   "name": "SIEMENS LTD",
+   "symbol": "SIEMENS",
+   "OCT-26": 175,
+   "NOV-26": 175,
+   "DEC-26": 175
+  },
+  {
+   "name": "SUZLON ENERGY LIMITED",
+   "symbol": "SUZLON",
+   "OCT-26": 12700,
+   "NOV-26": 12700,
+   "DEC-26": 12700
+  },
+  {
+   "name": "UPL LIMITED",
+   "symbol": "UPL",
+   "OCT-26": 1355,
+   "NOV-26": 1355,
+   "DEC-26": 1355
+  },
+  {
+   "name": "TATA POWER CO LTD",
+   "symbol": "TATAPOWER",
+   "OCT-26": 1450,
+   "NOV-26": 1450,
+   "DEC-26": 1450
+  },
+  {
+   "name": "TATA STEEL LIMITED",
+   "symbol": "TATASTEEL",
+   "OCT-26": 2750,
+   "NOV-26": 2750,
+   "DEC-26": 2750
+  },
+  {
+   "name": "360 ONE WAM LIMITED",
+   "symbol": "360ONE",
+   "OCT-26": 500,
+   "NOV-26": 500,
+   "DEC-26": 500
+  },
+  {
+   "name": "ADANI GREEN ENERGY LTD",
+   "symbol": "ADANIGREEN",
+   "OCT-26": 600,
+   "NOV-26": 600,
+   "DEC-26": 600
+  },
+  {
+   "name": "UNO MINDA LIMITED",
+   "symbol": "UNOMINDA",
+   "OCT-26": 550,
+   "NOV-26": 550,
+   "DEC-26": 550
+  },
+  {
+   "name": "VEDANTA LIMITED",
+   "symbol": "VEDL",
+   "OCT-26": 1150,
+   "NOV-26": 1150,
+   "DEC-26": 1150
+  },
+  {
+   "name": "WIPRO LTD",
+   "symbol": "WIPRO",
+   "OCT-26": 3000,
+   "NOV-26": 3000,
+   "DEC-26": 3000
+  },
+  {
+   "name": "BHEL",
+   "symbol": "BHEL",
+   "OCT-26": 2625,
+   "NOV-26": 2625,
+   "DEC-26": 2625
+  },
+  {
+   "name": "BHARAT PETROLEUM CORP  LT",
+   "symbol": "BPCL",
+   "OCT-26": 1975,
+   "NOV-26": 1975,
+   "DEC-26": 1975
+  },
+  {
+   "name": "FORCE MOTORS LIMITED",
+   "symbol": "FORCEMOT",
+   "OCT-26": 25,
+   "NOV-26": 25,
+   "DEC-26": 25
+  },
+  {
+   "name": "INDIAN RENEWABLE ENERGY",
+   "symbol": "IREDA",
+   "OCT-26": 4525,
+   "NOV-26": 4525
+  },
+  {
+   "name": "TATA MOTORS PASS VEH LTD",
+   "symbol": "TMPV",
+   "OCT-26": 1600,
+   "NOV-26": 1600,
+   "DEC-26": 1600
+  },
+  {
+   "name": "VODAFONE IDEA LIMITED",
+   "symbol": "IDEA",
+   "OCT-26": 71475,
+   "NOV-26": 71475,
+   "DEC-26": 71475
+  },
+  {
+   "name": "LTM LIMITED",
+   "symbol": "LTM",
+   "OCT-26": 150,
+   "NOV-26": 150,
+   "DEC-26": 150
+  },
+  {
+   "name": "MOTILAL OSWAL FIN LTD",
+   "symbol": "MOTILALOFS",
+   "OCT-26": 775,
+   "NOV-26": 775,
+   "DEC-26": 775
+  },
+  {
+   "name": "TRENT LTD",
+   "symbol": "TRENT",
+   "OCT-26": 225,
+   "NOV-26": 225,
+   "DEC-26": 225
+  }
+ ]
+}

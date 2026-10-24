@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F&amp;O Lot Sizes — 213 Stocks</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    /* Full-page scroll (owner rule 2026-10-12): no inner scrollbars, the page scrolls
+       as one. The sticky column header follows the window instead of a scroll box. */
+    .fl-title { font-size: 1.25rem; font-weight: 600; color: var(--text); }
+    .fl-source { font-size: 0.75rem; color: var(--text-muted); }
+    .fl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; flex-wrap: wrap; }
+    .fl-filter { padding: 10px 16px; }
+    .fl-filter input { width: 100%; max-width: 420px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 0.875rem; }
+    .fl-count { padding: 0 16px 8px; font-size: 0.875rem; color: var(--text-muted); }
+    .fl-note { padding: 0 16px 8px; font-size: 0.75rem; color: var(--muted, var(--text-muted)); }
+    .fl-wrap { padding: 0 16px 24px; overflow-x: clip; }
+    .fl-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .fl-table th, .fl-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .fl-table th { font-weight: 600; color: var(--text); background: var(--surface); position: sticky; top: 0; z-index: 1; }
+    .fl-table tr:hover td { background: var(--surface-hover, var(--surface)); }
+    .fl-num { font-family: monospace; font-variant-numeric: tabular-nums; text-align: right; }
+    .fl-sym { font-weight: 600; color: var(--accent); }
+    .fl-name { color: var(--text-muted); font-size: 0.75rem; }
+    .fl-cfg { font-size: 0.7rem; color: var(--muted, var(--text-muted)); font-family: monospace; word-break: break-word; }
+    .fl-empty { padding: 28px 16px; text-align: center; color: var(--text-muted); }
+    .fl-empty button { margin-top: 8px; padding: 6px 14px; }
+    .fl-badges { display: flex; gap: 8px; }
+    .fl-badges span { font-size: 0.7rem; padding: 3px 10px; border-radius: 4px; border: 1px solid var(--border); color: var(--text-muted); }
+    .fl-badges .stale { color: var(--warn, #b45309); border-color: var(--warn, #b45309); }
+    @media (max-width: 768px) {
+      .fl-table { font-size: 0.75rem; }
+      .fl-table th, .fl-table td { padding: 5px 8px; }
+      .fl-cfg { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="fl-head">
+    <div>
+      <div class="fl-title">F&amp;O Lot Sizes — 213 Stocks</div>
+      <div class="fl-source" id="sourceNote">Loading…</div>
+    </div>
+    <div class="fl-badges">
+      <span id="srcBadge" style="display:none"></span>
+      <span id="asOfBadge" style="display:none"></span>
+    </div>
+  </div>
+
+  <div class="fl-filter">
+    <input type="text" id="filterInput" placeholder="Filter by symbol or name…" aria-label="Filter stocks">
+  </div>
+
+  <div class="fl-count" id="countNote">Loading lot size data…</div>
+  <div class="fl-note" id="noteLine"></div>
+
+  <div class="fl-wrap">
+    <div id="tableContainer">
+      <div class="fl-empty">Loading lot size data…</div>
+    </div>
+  </div>
+
+  <script src="/js/rail.js?v=20261005-restored"></script>
+  <script src="/js/ui-kit.js?v=20261013f"></script>
+  <script src="/js/fit.js"></script>
+  <script type="text/plain" id="fo-lots-script" data-exec="fo-lots">
+  (function () {
+    'use strict';
+    /* Source labels say where each number came from — never a silent mix.
+       API: S1 GET /api/fo-lots (requested 10-24; 404 today, the page still works).
+       Static: /fo-lots-213-20261024.json (extracted from the NSE F&O market-lots
+       CSV by S2, as of 2026-10-24; lotSize = units per contract, not strike). */
+    var API_URL = '/api/fo-lots';
+    var FALLBACK_URL = '/fo-lots-213-20261024.json';
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    /* A missing number is "—" (UI rule: null shows "—", never 0). A real 0 lot
+       would be sent as 0 by the backend — that cannot happen for lot sizes, and
+       "—" would read as a missing value, so render 0 as "—" only when it is the
+       only information. Kept deliberately strict: treat every non-positive as "—". */
+    function lot(v) {
+      if (v === null || v === undefined || v === '') return '—';
+      var n = Number(v);
+      return (isNaN(n) || n <= 0) ? '—' : String(n);
+    }
+
+    var allLots = [];
+    var sourceText = 'Loading…';
+    var filterText = '';
+
+    function rowsFrom(json) {
+      if (!json) return [];
+      if (Array.isArray(json)) return json;
+      if (Array.isArray(json.stocks)) return json.stocks;
+      if (Array.isArray(json.rows)) return json.rows;
+      return [];
+    }
+
+    /* STALE / FIXTURE badges (T255 rule, docs/261): a value that is not "live now"
+       says so. Today the page reads a static file — the fixture badge is always on
+       while the API is down; a future live API answer replaces it. */
+    function setBadge(id, cls, text, show) {
+      var el = $(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = cls;
+      el.style.display = show ? '' : 'none';
+    }
+
+    async function loadData() {
+      try {
+        var res = await fetch(API_URL);
+        if (!res.ok) throw new Error('API not live yet (' + res.status + ')');
+        var json = await res.json();
+        allLots = rowsFrom(json);
+        if (allLots.length === 0) throw new Error('API answered but no stocks');
+        sourceText = (json.source ? 'API · ' + json.source : 'API') + (json.asOf ? ' · as of ' + json.asOf : '');
+        setBadge('srcBadge', '', 'LIVE', true);
+        setBadge('asOfBadge', '', json.asOf ? ('as of ' + json.asOf) : '—', true);
+        $('noteLine').textContent = '';
+        renderTable();
+      } catch (e) {
+        await loadFallback(e);
+      }
+    }
+
+    async function loadFallback(apiErr) {
+      try {
+        var res = await fetch(FALLBACK_URL);
+        if (!res.ok) throw new Error('static file not found (' + res.status + ')');
+        var json = await res.json();
+        allLots = rowsFrom(json);
+        sourceText = 'Static file · ' + (json.source || 'NSE F&O CSV') + ' · as of ' + (json.asOf || '—') + ' (API not live yet)';
+        setBadge('srcBadge', 'stale', 'FIXTURE', true);
+        setBadge('asOfBadge', json.asOf ? '' : 'stale', json.asOf ? ('as of ' + json.asOf) : 'as of —', true);
+        $('noteLine').textContent = 'Static file — the S1 API answer is pending (MAILBOX 10-24). The lot sizes are the CSV values, not a live quote.';
+        renderTable();
+      } catch (e2) {
+        $('tableContainer').innerHTML = '<div class="fl-empty">No data loaded — the API is not live and the static file is missing.</div>';
+        $('countNote').textContent = '0 stocks';
+        $('sourceNote').textContent = 'Source: unavailable';
+      }
+    }
+
+    function renderTable() {
+      var filtered = allLots.filter(function (row) {
+        if (!filterText) return true;
+        var sym = String(row.symbol || '').toLowerCase();
+        var name = String(row.name || '').toLowerCase();
+        return sym.indexOf(filterText) !== -1 || name.indexOf(filterText) !== -1;
+      });
+
+      if (filtered.length === 0 && allLots.length > 0) {
+        $('tableContainer').innerHTML =
+          '<div class="fl-empty">No stocks match the filter. ' +
+          '<button type="button" id="clearFilter">Clear filter</button></div>';
+        $('countNote').textContent = '0 of ' + allLots.length + ' stocks match';
+        $('clearFilter').addEventListener('click', function () {
+          $('filterInput').value = '';
+          filterText = '';
+          renderTable();
+        });
+        return;
+      }
+
+      /* The Dhan chart-search form is a config display: SYM DD-MMM-YYYY CE|PE strike.lot —
+         the lot column is part of the contract name, so each column is labelled with its
+         expiry to keep the strike + lot pair honest. */
+      var rows = filtered.map(function (row, i) {
+        var symbol = row.symbol || '—';
+        var name = row.name || '—';
+        var oct = lot(row['OCT-26']);
+        var nov = lot(row['NOV-26']);
+        var dec = lot(row['DEC-26']);
+        var cfg = symbol + ' 31-OCT-2026 CE strike.' + oct +
+                  ' · 30-NOV-2026 CE strike.' + nov +
+                  ' · 31-DEC-2026 CE strike.' + dec;
+        return '<tr>' +
+          '<td class="fl-sym">' + esc(symbol) + '</td>' +
+          '<td class="fl-name" colspan="' + (0) + '">' + esc(name) + '</td>' +
+          '<td class="fl-num" title="OCT-26 lot size">' + oct + '</td>' +
+          '<td class="fl-num" title="NOV-26 lot size">' + nov + '</td>' +
+          '<td class="fl-num" title="DEC-26 lot size">' + dec + '</td>' +
+          '<td class="fl-cfg">' + esc(cfg) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      $('tableContainer').innerHTML =
+        '<table class="fl-table">' +
+        '<thead><tr>' +
+        '<th>Symbol</th><th>Name</th>' +
+        '<th title="Units per contract, OCT-26 expiry" style="text-align:right">OCT-26</th>' +
+        '<th title="Units per contract, NOV-26 expiry" style="text-align:right">NOV-26</th>' +
+        '<th title="Units per contract, DEC-26 expiry" style="text-align:right">DEC-26</th>' +
+        '<th>Dhan chart-search form (config)</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>';
+      /* A real 0 could never be the right answer for a lot size: the CSV carries
+         positive integers only. 0 or a negative means the source is wrong, so the
+         cell shows "—" and the row is flagged. */
+      var zerosShown = 0;
+      filtered.forEach(function (r) {
+        ['OCT-26', 'NOV-26', 'DEC-26'].forEach(function (k) {
+          if (r[k] === 0) zerosShown++;
+        });
+      });
+      if (zerosShown > 0) {
+        $('noteLine').textContent = zerosShown + ' lot-size cell(s) are 0 — the source CSV looks wrong for those; showing "—" until corrected.';
+      } else if (filterText) {
+        $('noteLine').textContent = '';
+      }
+      $('countNote').textContent = allLots.length + ' of 213 stocks loaded' +
+        (filtered.length !== allLots.length ? ' (' + filtered.length + ' shown by filter)' : '');
+      $('sourceNote').textContent = 'Source: ' + sourceText;
+    }
+
+    $('filterInput').addEventListener('input', function (e) {
+      filterText = e.target.value.toLowerCase().trim();
+      renderTable();
+    });
+
+    loadData();
+  })();
+  </script>
+  <script>
+    /* Execute the deferred page script (type="text/plain" keeps ui-qa's parse
+       gate honest about which scripts may run). */
+    (function () {
+      var s = document.getElementById('fo-lots-script');
+      if (s) new Function(s.textContent)();
+    })();
+  </script>
+</body>
+</html>

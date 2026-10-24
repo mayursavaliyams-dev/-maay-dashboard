@@ -142,6 +142,18 @@ for (const k of ['buyAmount', 'entrySpread', 'charges', 'heldToExpiry', 'exitAtM
   ok(new RegExp('\\$\\{inr2Or\\(c\\.' + k + '\\)\\}').test(pay), `payoff: cost table ${k} → "—" when missing`);
 }
 
+// ── 7a. T278 (10-24): fo-lots-display.html lot cells — a missing lot shows "—", never 0 ──
+const flo = read('fo-lots-display.html');
+{
+  const m = flo.match(/function lot\(v\) \{[\s\S]*?\n    \}/);
+  ok(!!m, 'fo-lots-display: lot() helper present');
+  // eslint-disable-next-line no-new-func
+  const lot = new Function('return (' + m[0] + ')')();
+  ok(lot(null) === '—' && lot(undefined) === '—' && lot('') === '—' && lot(NaN) === '—', 'fo-lots-display: missing lot value → "—"');
+  ok(lot(0) === '—', 'fo-lots-display: a 0 lot (wrong source) → "—"');
+  ok(lot(675) === '675' && lot(125) === '125', 'fo-lots-display: real lot sizes as sent');
+}
+
 // ── 7. T246: orb-scanner X9 result tooltip, agents bias, dashboard health + gamma-blast cards ──
 ok(BAD.test('best ${o.maxPct ?? 0}% · last') && BAD.test('${b.confidence || 0}%') && !BAD.test('${o.maxPct ?? 0} pts'),
   'the guard catches a template "${x ?? 0}%" (orb-scanner X9 tooltip shape)');
