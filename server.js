@@ -15490,6 +15490,13 @@ try {
   console.log('[data-explorer] mounted — /api/lake/coverage, /api/discovery/d1 (+/cell), /api/big-move-watch (docs/261 §3; F26/F27/F28/F11, 0 broker calls)');
 } catch (e) { console.error('[data-explorer] mount failed:', e.message); }
 /* <<< data-explorer-mount <<< */
+/* >>> best-of-best-mount (owner 2026-10-24) — "BEST OF BEST" dashboard facilities:
+   no-repaint scorecard (S3 census + S1 alerts-engine per-rule PF vs B0),
+   raw tick archive browser (S3 tick-qa), AI Agents 5-pipeline visualizer (S3 ai-agents-bt + params).
+   Read-only, 0 Dhan calls. S3 owns the report files; S1 owns this API layer. >>> */
+try { require('./best-of-best.mount.js').mount(app); }
+catch (e) { console.error('[best-of-best] mount failed:', e.message); }
+/* <<< best-of-best-mount <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
