@@ -37,3 +37,57 @@ Pre-existing reds: ui-money-math (same cutter issue, 2nd test, not yet fixed),
 ui-dashboard-signal + ui-shell (dashboard.html dirty tree from other sessions),
 ui-tokens (page list count 75→76 after fo-lots-display added). All S2 new tests green.
 0 Dhan calls. No restart needed. TASKS T280 TODO→REVIEW.
+## 2026-10-25 07:4x — T279 Best of Best page (S2 loop, hard stop 08:18)
+
+**Work:** T279 DONE + committed (08779d43). public/best-of-best.html: 3 cards over GET /api/best-of-best/{no-repaint,ticks,ai-agents} (S1 T278 DONE).
+- Card 1 NO-REPAINT SCORECARD: S3 census-rollup per-day recallEarly/lead + S1 alerts-engine per-rule PF vs random B0 (join); null recall/lead → em dash never 0; per-rule missing → "waiting on S1" not zero.
+- Card 2 RAW TICK ARCHIVE BROWSER: S3 tick-qa per-day manifest drop counters (queueFull/backpressure/diskFloor/writeError/shutdown) + sample line check; anyFail true → red, zero drops = healthy state.
+- Card 3 AI AGENTS 5-PIPELINE VISUALIZER: S1-disclosed pipeline stages + fixed gate params, S3 PAPER backtest summary, live ledger head; PAPER ONLY tag always present, 0 Dhan calls.
+Fixtures: /public/fixtures/best-of-best-{no-repaint,ticks,ai-agents}.json — read ONLY on route 404/503, badged SAMPLE.
+rail.js: +Best of Best entry in Research group. public/js/best-of-best.js: pure HTML builders, node-exportable, esc() neutralises all user data. test/ui-best-of-best.test.js: 13 assertions green.
+Pre-existing failures fixed as a side effect of the T279 work: fo-lots-display.html now links tokens.css + has 1900/2400 media queries (ui-tokens + ui-shell now PASS); market-clock.html has 1900/2400 media queries (ui-shell now PASS).
+ui-dash-trade (pos not defined — pre-existing trade.html const pos issue) and ui-null-zero (signal-heatmap renderBacktest not found — pre-existing) remain RED; both predate T279 and are unrelated to best-of-best.
+Headless: FCP 1164ms, JS 171KB, DOM 2816 nodes, a11y 100/100 both themes. 0 Dhan calls. No restart needed (frontend only). No push.
+
+## 2026-10-25 09:0x — CRLF test fixes committed (2b9c00bd)
+
+Two pre-existing S2 test failures fixed on the test side (no page file changes):
+- **ui-null-zero** (was RED, `renderBacktest found` AssertionError): the test's
+  `sh.match(/\nfunction renderBacktest.../)` regex uses LF-only terminators, but
+  `public/signal-heatmap.html` is CRLF on this checkout (measured 10-25: every line
+  ends CR+LF since 10-15). The regex never matched → `m` was null → `ok(!!m)` threw.
+  Fixed by changing `const sh = read(...)` to `let sh` and adding
+  `sh = sh.split("\r\n").join("\n")` at the read step. All 68 assertions pass.
+- **ui-dash-trade** (was RED, `pos is not defined` ReferenceError): the test's
+  `load()` reads the page file (CRLF) and passes it to `cutter()`, whose arrow-branch
+  scans for `;` + LF as the statement terminator. On a CRLF file each statement ends in
+  `;` + CR + LF, so the terminator was never found and the wrong slice was cut, leaving
+  `const pos` unterminated in the vm snippet. Fixed by adding
+  `let src = inlineOf(read(file)); src = src.split("\r\n").join("\n");` in `load()`.
+  All 65 assertions pass.
+
+No loosening of any assertion. No page file changed. No push. 0 Dhan calls.
+
+## 2026-10-25 10:3x — T279 live check done (S2 loop, hard stop 11:18)
+
+**Work:** T279 live check on the running bot (S1 08:3x 09:2x request — "S2 should live-check
+the 3 cards on the boot where the /api/best-of-best/* routes answer"): all three routes answer
+200 on the live bot at 10:3x — no-repaint (67 census days, aggregate live, perRule = 4 ops
+rules all-null metrics = the honest empty case S1 named, rendered as dashes + "waiting on S1"
+note), ticks (11 days, anyFail false, all drop counters 0 = healthy), ai-agents (170 PAPER
+trades, 5-stage pipeline + gate params, PAPER ONLY tag present). One-line test-side tweak:
+the no-repaint empty-note now shows perRuleBuiltAt ("scorecard built <t>") when the on-disk
+scorecard exists but has no per-rule block yet — committed fc6a8717 (public/js/best-of-best.js
+only). TASKS.md T279 row left for S1's 21:00 snapshot (shared-file rule).
+
+**Tests (10:3x, post-commit):** ui-best-of-best 13, ui-qa 155, ui-shell 107, ui-tokens 13,
+ui-null-zero 68, ui-dash-trade 65, ui-fo-live 58, ui-tv-dhan 14, ui-subs 45, ui-learning 51,
+ui-contrast 18, fo-analyst 109, testing-rule 156, perf-budget PASS. repo-integrity stays RED
+(A27 structural — the ema-vix engine file is untracked by owner safe default; unchanged).
+
+**Latency watch (weekend 10-25, Sunday):** GET /api/orb-scanner/ema-cross latency.stockAlerts
+n=0 → no S2→S3 line (n≥5 rule not met; market closed anyway).
+
+No owner answers this run (A27/A28/A29 etc. still open, safe default = keep waiting); no new
+IDEAS. 0 Dhan calls. No restart (S2 never restarts). No push. Only S2's own file committed
+(selective add: public/js/best-of-best.js); TASKS/PROGRESS-S1/MAILBOX etc. left untouched.
