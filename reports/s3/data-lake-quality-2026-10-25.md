@@ -1,22 +1,22 @@
 # DATA LAKE quality — coverage (T252) — 2026-10-25
 
-Generated 2026-10-25T14:00:16+05:30 by backtest-s3/lake/quality.js (read-only, 0 network, 0 Dhan calls). Same numbers as the .json next to this file (docs/261 §1 shape).
+Generated 2026-10-25T14:50:58+05:30 by backtest-s3/lake/quality.js (read-only, 0 network, 0 Dhan calls). Same numbers as the .json next to this file (docs/261 §1 shape).
 
-**PARTIAL — T250/T251 in progress: cm asked through nothing of 2014-08-31; mto asked through nothing of 2014-08-31; ban asked through 2026-10-07 of 2026-10-14**
+**complete**
 
 Sessions = NIFTY daily (Dhan) ∪ days with an NSE fo file. A dataset is measured only from its start to the last day already asked / built; later days are "not fetched yet", not gaps. pct = days ÷ expected × 100; "—" = outside the dataset's measured span.
 
 | Dataset | Layer | Through | 2012 | 2013 | 2014 | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | fo | raw | 2026-10-08 | 100 (251/251) | 100 (137/137) | 100 (80/80) | 100 (248/248) | 100 (247/247) | 100 (185/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 100 (249/249) | 100 (190/190) |
-| cm | raw | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| mto | raw | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| cm | raw | 2014-08-29 | 0 (0/251) | 100 (137/137) | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| mto | raw | 2014-08-29 | 0 (0/251) | 100 (137/137) | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | poi | raw | 2026-10-08 | 100 (251/251) | 100 (137/137) | 100 (80/80) | 100 (248/248) | 99.6 (246/247) | 99.5 (184/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 100 (249/249) | 100 (190/190) |
-| ban | raw | 2026-10-07 | 100 (251/251) | 100 (137/137) | 100 (80/80) | 100 (248/248) | 100 (247/247) | 98.9 (183/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 99.6 (248/249) | 100 (189/189) |
-| cash_daily | L1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| ban | raw | 2026-10-14 | 100 (251/251) | 100 (137/137) | 100 (80/80) | 100 (248/248) | 100 (247/247) | 98.9 (183/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 99.6 (248/249) | 100 (190/190) |
+| cash_daily | L1 | 2014-08-28 | — | 100 (137/137) | — | — | — | — | — | — | — | — | — | — | — | — | — |
 | fut_daily | L1 | 2026-10-08 | 100 (251/251) | 100 (137/137) | 100 (80/80) | 100 (248/248) | 100 (247/247) | 100 (185/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 100 (249/249) | 100 (190/190) |
 | opt_daily | L1 | 2026-10-08 | 100 (251/251) | 100 (137/137) | 100 (80/80) | 100 (248/248) | 100 (247/247) | 100 (185/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 100 (249/249) | 100 (190/190) |
-| participant_oi | L1 | 2026-10-08 | 100 (251/251) | 67.2 (92/137) | 100 (80/80) | 100 (248/248) | 99.6 (246/247) | 99.5 (184/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 100 (249/249) | 100 (190/190) |
+| participant_oi | L1 | 2026-10-08 | 100 (251/251) | 100 (137/137) | 100 (80/80) | 100 (248/248) | 99.6 (246/247) | 99.5 (184/185) | — | 100 (80/80) | 100 (252/252) | 100 (247/247) | 100 (248/248) | 100 (246/246) | 100 (249/249) | 100 (249/249) | 100 (190/190) |
 | index_vix | L1 | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — | — |
 
 ## Calendar check (inside the range both sources cover)
@@ -26,13 +26,24 @@ Sessions = NIFTY daily (Dhan) ∪ days with an NSE fo file. A dataset is measure
 
 ## Gaps (sessions without data, oldest first)
 
+- **cm** (1): 2012-01-02→2012-12-31 not asked (no file, no absent answer)
+- **mto** (1): 2012-01-02→2012-12-31 not asked (no file, no absent answer)
 - **poi** (2): 2016-02-10 archive 404; 2017-04-27 not asked (no file, no absent answer)
 - **ban** (3): 2017-04-27 not asked (no file, no absent answer); 2017-11-17 not asked (no file, no absent answer); 2025-05-06 archive 404
-- **participant_oi** (3): 2013-05-15→2013-07-16 no L1 row — raw poi file present, 0 rows read; 2016-02-10 no L1 row — raw poi archive 404; 2017-04-27 no L1 row — raw poi not asked
+- **participant_oi** (2): 2016-02-10 no L1 row — raw poi archive 404; 2017-04-27 no L1 row — raw poi not asked
 
 ## L2 checks (seam, survivorship, outliers — backtest-s3/lake/l2_checks.py)
 
-not run:                                     ^
+**Legacy → UDiFF seam** (2024-07-05 vs 2024-07-08): FUTSTK symbols on both days 181, only legacy 0, only UDiFF 0; rows fut_daily 557 → 557, opt_daily 33373 → 33833; near-future close move median 1.07 %, max 4.79 %.
+Lot: legacy lot is INFERRED (value ÷ contracts × settle), UDiFF lot is STATED — same on 157 of 181 stocks; differ: ABCAPITAL 5425→5400, ABFRL 2625→2600, ASHOKLEY 4975→5000, ASTRAL 366→367, BANKBARODA 2900→2925, BERGEPAINT 1325→1320, BIOCON 2475→2500, CANBK 6725→6750, FEDERALBNK 4950→5000, GAIL 4550→4575, GMRINFRA 11275→11250, GUJGASLTD 1225→1250, HINDCOPPER 2625→2650, IDEA 40225→40000, IDFCFIRSTB 7525→7500, INDUSTOWER 3425→3400, LAURUSLABS 1675→1700, LTF 4425→4462, MOTHERSON 7075→7100, NATIONALUM 3725→3750 …. → an inferred lot is close, not exact: use it for size only, never as a key.
+
+**Survivorship** (fo_membership to 2026-10-08): 449 stocks were ever in F&O; 236 LEFT (kept for their F&O dates, never dropped), 213 still in. A renamed symbol (e.g. MCDOWELL-N → UNITDSPR) counts as one left + one new — no rename map yet. Per year: 2012 230, 2013 150, 2014 146, 2015 166, 2016 179, 2017 218, 2019 161, 2020 153, 2021 197, 2022 203, 2023 192, 2024 231, 2025 258, 2026 225.
+
+**Outliers** (|close / previous own close - 1| >= 25 %, F&O stock-days, raw prices, previous close <= 5 calendar days back): 6 of 19890 stock-days (5 down, 1 up); 0 jumps not compared (previous close > 5 days back = stock re-entered F&O). Flagged only, never fixed; explained 1 of 6 (a VERIFIED L2 corp_actions row that day (option re-pricing)); unexplained down 4 = real moves or actions the rule could not verify; real moves are in the list too. Full list in the .json (checks.outliers.rows).
+
+**corp_actions (L2)** (raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)): 23 candidates → NOT_ADJUSTED 22, VERIFIED 1; VERIFIED factors: 0.6667 ×1. kind (split / bonus) is NULL — a factor alone cannot tell them apart.
+
+**Adjustment check** (cash_adjusted = cash_daily × the VERIFIED factors after each date; ex-date open inside [previous low x 0.9, previous high x 1.1]): 1 verified actions — inside with RAW previous prices 0, with ADJUSTED 1.
 
 Notes:
 

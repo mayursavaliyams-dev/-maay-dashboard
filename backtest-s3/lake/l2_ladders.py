@@ -23,7 +23,7 @@ def main():
     c.execute('CREATE TEMP TABLE cand (date VARCHAR, sym VARCHAR)'); c.executemany('INSERT INTO cand VALUES (?, ?)', [(d, s) for d, s, _, _ in cand])
     # previous opt_daily session of that stock (a mock / missing day never counts: it has no rows)
     prev = dict(((d, s), p) for d, s, p in c.execute(f"""SELECT cand.date, cand.sym, (SELECT max(o.date) FROM {P('opt_daily')} o WHERE o.sym = cand.sym AND o.date < cand.date
-                                                         AND o.year IN (substr(cand.date, 1, 4)::INT, substr(cand.date, 1, 4)::INT - 1)) FROM cand""").fetchall())
+                                                         AND o.year BETWEEN (substr(cand.date, 1, 4)::INT - 1) AND (substr(cand.date, 1, 4)::INT + 1)) FROM cand""").fetchall())
     want = {(d, s) for d, s, _, _ in cand} | {(p, s) for (d, s), p in prev.items() if p}
     c.execute('CREATE TEMP TABLE want (date VARCHAR, sym VARCHAR)'); c.executemany('INSERT INTO want VALUES (?, ?)', list(want))
     lad = {}

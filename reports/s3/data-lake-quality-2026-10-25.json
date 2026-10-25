@@ -1,8 +1,8 @@
 {
  "ok": true,
- "asOf": "2026-10-25T14:00:16+05:30",
- "stale": true,
- "staleWhy": "T250/T251 in progress: cm asked through nothing of 2014-08-31; mto asked through nothing of 2014-08-31; ban asked through 2026-10-07 of 2026-10-14",
+ "asOf": "2026-10-25T14:50:58+05:30",
+ "stale": false,
+ "staleWhy": null,
  "asOfDay": "2026-10-25",
  "years": [
   2012,
@@ -3028,20 +3028,20 @@
    "id": "cm",
    "label": "Cash bhavcopy (raw, 2012-01 → 2014-08)",
    "layer": "raw",
-   "lastUpdate": null,
+   "lastUpdate": "2026-10-25",
    "rows": null,
-   "files": 0,
-   "askedThrough": null,
+   "files": 412,
+   "askedThrough": "2014-08-29",
    "coverage": {
     "2012": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 0,
+     "expected": 251,
+     "pct": 0
     },
     "2013": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 137,
+     "expected": 137,
+     "pct": 100
     },
     "2014": {
      "days": null,
@@ -3109,26 +3109,32 @@
      "pct": null
     }
    },
-   "gaps": []
+   "gaps": [
+    {
+     "from": "2012-01-02",
+     "to": "2012-12-31",
+     "why": "not asked (no file, no absent answer)"
+    }
+   ]
   },
   {
    "id": "mto",
    "label": "Delivery MTO (raw, 2012-01 → 2014-08)",
    "layer": "raw",
-   "lastUpdate": null,
+   "lastUpdate": "2026-10-25",
    "rows": null,
-   "files": 0,
-   "askedThrough": null,
+   "files": 412,
+   "askedThrough": "2014-08-29",
    "coverage": {
     "2012": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 0,
+     "expected": 251,
+     "pct": 0
     },
     "2013": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 137,
+     "expected": 137,
+     "pct": 100
     },
     "2014": {
      "days": null,
@@ -3196,7 +3202,13 @@
      "pct": null
     }
    },
-   "gaps": []
+   "gaps": [
+    {
+     "from": "2012-01-02",
+     "to": "2012-12-31",
+     "why": "not asked (no file, no absent answer)"
+    }
+   ]
   },
   {
    "id": "poi",
@@ -3302,8 +3314,8 @@
    "layer": "raw",
    "lastUpdate": "2026-10-25",
    "rows": null,
-   "files": 3051,
-   "askedThrough": "2026-10-07",
+   "files": 3056,
+   "askedThrough": "2026-10-14",
    "coverage": {
     "2012": {
      "days": 251,
@@ -3376,8 +3388,8 @@
      "pct": 99.6
     },
     "2026": {
-     "days": 189,
-     "expected": 189,
+     "days": 190,
+     "expected": 190,
      "pct": 100
     }
    },
@@ -3403,8 +3415,9 @@
    "id": "cash_daily",
    "label": "Cash daily (L1)",
    "layer": "L1",
-   "lastUpdate": null,
-   "rows": null,
+   "lastUpdate": "2026-10-25",
+   "rows": 538342,
+   "builtThrough": "2014-08-28",
    "coverage": {
     "2012": {
      "days": null,
@@ -3412,9 +3425,9 @@
      "pct": null
     },
     "2013": {
-     "days": null,
-     "expected": null,
-     "pct": null
+     "days": 137,
+     "expected": 137,
+     "pct": 100
     },
     "2014": {
      "days": null,
@@ -3661,7 +3674,7 @@
    "label": "Participant OI (L1)",
    "layer": "L1",
    "lastUpdate": "2026-10-25",
-   "rows": 14315,
+   "rows": 15265,
    "builtThrough": "2026-10-08",
    "coverage": {
     "2012": {
@@ -3670,9 +3683,9 @@
      "pct": 100
     },
     "2013": {
-     "days": 92,
+     "days": 137,
      "expected": 137,
-     "pct": 67.2
+     "pct": 100
     },
     "2014": {
      "days": 80,
@@ -3741,11 +3754,6 @@
     }
    },
    "gaps": [
-    {
-     "from": "2013-05-15",
-     "to": "2013-07-16",
-     "why": "no L1 row — raw poi file present, 0 rows read"
-    },
     {
      "from": "2016-02-10",
      "to": "2016-02-10",
@@ -3845,6 +3853,214 @@
   }
  ],
  "checks": {
-  "error": "                                    ^"
+  "seam": {
+   "legacyLast": "2024-07-05",
+   "udiffFirst": "2024-07-08",
+   "futstkBoth": 181,
+   "futstkOnlyLegacy": 0,
+   "futstkOnlyUdiff": 0,
+   "rows": {
+    "fut_daily": {
+     "2024-07-05": 557,
+     "2024-07-08": 557
+    },
+    "opt_daily": {
+     "2024-07-05": 33373,
+     "2024-07-08": 33833
+    }
+   },
+   "lotCompared": 181,
+   "lotSame": 157,
+   "lotDiffer": [
+    "ABCAPITAL 5425→5400",
+    "ABFRL 2625→2600",
+    "ASHOKLEY 4975→5000",
+    "ASTRAL 366→367",
+    "BANKBARODA 2900→2925",
+    "BERGEPAINT 1325→1320",
+    "BIOCON 2475→2500",
+    "CANBK 6725→6750",
+    "FEDERALBNK 4950→5000",
+    "GAIL 4550→4575",
+    "GMRINFRA 11275→11250",
+    "GUJGASLTD 1225→1250",
+    "HINDCOPPER 2625→2650",
+    "IDEA 40225→40000",
+    "IDFCFIRSTB 7525→7500",
+    "INDUSTOWER 3425→3400",
+    "LAURUSLABS 1675→1700",
+    "LTF 4425→4462",
+    "MOTHERSON 7075→7100",
+    "NATIONALUM 3725→3750"
+   ],
+   "nearFutCloseMovePct": {
+    "median": 1.07,
+    "max": 4.79
+   }
+  },
+  "survivorship": {
+   "lastDay": "2026-10-08",
+   "symbolsEver": 449,
+   "symbolsPerYear": {
+    "2012": 230,
+    "2013": 150,
+    "2014": 146,
+    "2015": 166,
+    "2016": 179,
+    "2017": 218,
+    "2019": 161,
+    "2020": 153,
+    "2021": 197,
+    "2022": 203,
+    "2023": 192,
+    "2024": 231,
+    "2025": 258,
+    "2026": 225
+   },
+   "left": 236,
+   "stillIn": 213,
+   "leftSample": [
+    {
+     "sym": "LTIM",
+     "from": "2022-12-05",
+     "to": "2026-02-26"
+    },
+    {
+     "sym": "SYNGENE",
+     "from": "2021-08-27",
+     "to": "2026-03-30"
+    },
+    {
+     "sym": "HUDCO",
+     "from": "2024-11-29",
+     "to": "2026-04-28"
+    },
+    {
+     "sym": "TATATECH",
+     "from": "2025-02-28",
+     "to": "2026-04-28"
+    },
+    {
+     "sym": "PPLPHARMA",
+     "from": "2025-05-30",
+     "to": "2026-04-28"
+    },
+    {
+     "sym": "TORNTPOWER",
+     "from": "2016-09-30",
+     "to": "2026-04-28"
+    },
+    {
+     "sym": "SAMMAANCAP",
+     "from": "2025-08-29",
+     "to": "2026-06-30"
+    },
+    {
+     "sym": "EXIDEIND",
+     "from": "2012-01-02",
+     "to": "2026-07-28"
+    },
+    {
+     "sym": "NUVAMA",
+     "from": "2025-08-01",
+     "to": "2026-07-28"
+    },
+    {
+     "sym": "DALBHARAT",
+     "from": "2021-10-01",
+     "to": "2026-08-25"
+    }
+   ]
+  },
+  "outliers": {
+   "rule": "|close / previous own close - 1| >= 25 %, F&O stock-days, raw prices, previous close <= 5 calendar days back",
+   "stockDays": 19890,
+   "flagged": 6,
+   "notComparedGap": 0,
+   "down": 5,
+   "up": 1,
+   "explained": 1,
+   "explainedWhy": "a VERIFIED L2 corp_actions row that day (option re-pricing)",
+   "unexplainedDown": 4,
+   "rows": [
+    {
+     "date": "2013-02-28",
+     "sym": "SUZLON",
+     "prevDate": "2013-02-27",
+     "prev": 24.25,
+     "close": 16,
+     "retPct": -34.02,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.6667
+    },
+    {
+     "date": "2013-05-31",
+     "sym": "OPTOCIRCUI",
+     "prevDate": "2013-05-30",
+     "prev": 50.8,
+     "close": 31.65,
+     "retPct": -37.7,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.625
+    },
+    {
+     "date": "2013-06-13",
+     "sym": "APOLLOTYRE",
+     "prevDate": "2013-06-12",
+     "prev": 91.95,
+     "close": 68.55,
+     "retPct": -25.45,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.75
+    },
+    {
+     "date": "2013-06-21",
+     "sym": "FRL",
+     "prevDate": "2013-06-20",
+     "prev": 147,
+     "close": 98.6,
+     "retPct": -32.93,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 0.6667
+    },
+    {
+     "date": "2013-07-11",
+     "sym": "LT",
+     "prevDate": "2013-07-10",
+     "prev": 1413.7,
+     "close": 964.85,
+     "retPct": -31.75,
+     "corpAction": "VERIFIED",
+     "factor": 0.6667
+    },
+    {
+     "date": "2013-07-15",
+     "sym": "OPTOCIRCUI",
+     "prevDate": "2013-07-12",
+     "prev": 22.8,
+     "close": 30.65,
+     "retPct": 34.43,
+     "corpAction": "NOT_ADJUSTED",
+     "factor": 1.3333
+    }
+   ]
+  },
+  "adjustmentCheck": {
+   "rule": "ex-date open inside [previous low x 0.9, previous high x 1.1]",
+   "actions": 1,
+   "insideRaw": 0,
+   "insideAdjusted": 1
+  },
+  "corpActions": {
+   "rule": "raw close moved >= 15 %; option ladder re-priced by the factor with OI carried (corp-actions.js judge)",
+   "candidates": 23,
+   "counts": {
+    "NOT_ADJUSTED": 22,
+    "VERIFIED": 1
+   },
+   "factors": {
+    "0.6667": 1
+   }
+  }
  }
 }

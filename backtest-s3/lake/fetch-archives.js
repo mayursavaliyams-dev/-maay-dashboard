@@ -86,7 +86,7 @@ function deadlineOf(hhmm, now = Date.now()) {
 }
 
 async function main() {
-  const absent = Object.fromEntries(KINDS.concat('fo').map((k) => [k, loadAbsent(k)]));
+  const absent = Object.fromEntries(KINDS.concat('fo', 'cm', 'mto').map((k) => [k, loadAbsent(k)]));
   const st = { asked: 0, stored: 0, absent: 0, skipped: 0, blocks: 0 };
   const deadline = deadlineOf(STOP_AT);
   let blocksInRow = 0;
