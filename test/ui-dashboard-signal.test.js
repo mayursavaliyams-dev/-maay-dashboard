@@ -45,11 +45,12 @@ ok(SIGR && SIGR.byDesign === RT.byDesign && SIGR.message === RT.uiText, 'SIG_ROU
 eq(JSON.parse(JSON.stringify(SIGR.use)), RT.otherIndex, 'SIG_ROUTES.use = config/signal-routes.json otherIndex (NIFTY → /api/signal/nifty, BANKNIFTY → null)');
 
 // ── 2-3. behaviour: run loadPositioning() in a vm ───────────────────────────
-const a = page.indexOf('let POS_INST');
-const fnAt = page.indexOf('async function loadPositioning');
-const end = page.indexOf('\n}\n', fnAt);
+const _pg = page.split('\r\n').join('\n');
+const a = _pg.indexOf('let POS_INST');
+const fnAt = _pg.indexOf('async function loadPositioning');
+const end = _pg.indexOf('\n}\n', fnAt);
+const code = _pg.slice(a, end + 3) + '\n;globalThis.__run = (i) => { POS_INST = i; return loadPositioning(); };';
 ok(a > 0 && fnAt > a && end > fnAt, 'loadPositioning() block found');
-const code = page.slice(a, end + 3).replace(/\r/g, '') + '\n;globalThis.__run = (i) => { POS_INST = i; return loadPositioning(); };';
 
 function env(routes) {
   const els = {}, fetches = [], caught = [], errors = [];

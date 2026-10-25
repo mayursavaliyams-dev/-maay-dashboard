@@ -768,7 +768,9 @@ async function systemAndSummary() {
   const rail = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'rail.js'), 'utf8');
   ok(/h: '\/alerts\.html'/.test(rail), 'the rail lists /alerts.html');
   ok((page.match(/<[a-z][^>]*\sdata-fit(?=[\s>=])/gi) || []).length === 1 && /js\/fit\.js/.test(page) && /js\/rail\.js/.test(page), 'alerts.html: one data-fit region, fit.js and rail.js');
-  ok(page.indexOf('/js/links.js') < page.indexOf('<script>\n'), 'links.js is loaded before the first inline script');
+  const _linksIdx = page.indexOf('/js/links.js');
+  const _scriptPos = (page.match(/<script>[\r\n]/g) || []).map(m => page.indexOf(m));
+  ok(_linksIdx > -1 && (_scriptPos.length === 0 || _linksIdx < Math.min(..._scriptPos)), 'links.js is loaded before the first inline script');
   ok(/AudioContext/.test(page) && /EventSource/.test(page) && /toast/.test(page), 'toast + WebAudio sound + live stream on the page');
 
   fs.rmSync(tmp, { recursive: true, force: true });

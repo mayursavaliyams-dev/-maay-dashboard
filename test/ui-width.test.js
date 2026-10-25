@@ -66,7 +66,8 @@ ok(!/max-width:1365px\)\{ \[data-fit\]/.test(alerts), 'alerts.html: the old 1365
 
 // T196 (headless 2026-10-13 20:4x): top-bar tabs past the edge (1024: 11 tabs need ~876 px, get 468) → "More ▾" menu
 {
-  const kit = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'ui-kit.js'), 'utf8');
+  let kit = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'ui-kit.js'), 'utf8');
+  kit = kit.split('\r\n').join('\n');
   const app = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'app.css'), 'utf8');
   const fit = kit.slice(kit.indexOf('function fitTabs'), kit.indexOf('function openTabMenu'));
   ok(/id="uikTMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="uikTMenu">More ▾</.test(kit) && /id="uikTMenu" role="menu"[^>]*hidden/.test(kit),

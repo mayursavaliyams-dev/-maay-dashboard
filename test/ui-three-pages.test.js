@@ -55,7 +55,7 @@ function cutter(src) {
   };
 }
 function load(file, names, pre, extra) {
-  const src = inlineOf(read(file)); const cut = cutter(src);
+  const src = inlineOf(read(file)).split('\r\n').join('\n'); const cut = cutter(src);
   const ctx = Object.assign({ Number, Math, String, Object, Array, Set, isFinite, parseFloat, console, Date, JSON, Intl, window: {} }, extra || {});
   vm.createContext(ctx);
   vm.runInContext((pre || '') + '\n' + names.map(cut).join('\n') + '\nthis.api = {' + names.join(',') + '};', ctx);
