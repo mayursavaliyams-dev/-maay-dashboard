@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best of Best - Antigravity Pro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  BEST OF BEST - T279 (over the S1 T278 API layer). Three cards over
+  GET /api/best-of-best/{no-repaint,ticks,ai-agents}.
+  READ ONLY, INFO ONLY + PAPER ONLY. Values are shown exactly as sent and never computed
+  here; null / missing -> em dash, never 0. If a route answers 404/503 (or the report is
+  not on disk yet) the page reads /fixtures/best-of-best-*.json and badges it SAMPLE -
+  a sample shape, not a measurement. No order, no enable/disable control; the page
+  places nothing. GET only, 0 Dhan calls.
+-->
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{ background:var(--bg-wash); background-color:var(--bg); color:var(--text); font-family:var(--font-ui); font-size:var(--fs-md); }
+  .wrap{ padding:10px 16px 8px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .num{ font-family:var(--font-num); font-variant-numeric:tabular-nums; }
+  .muted{ color:var(--muted); }
+  .sm{ font-size:var(--fs-xs); }
+  .up{ color:var(--up-text); } .dn{ color:var(--dn); }
+  [hidden]{ display:none !important; }
+  .hd{ display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; }
+  .hd h1{ margin:0; font-size:var(--fs-xl); font-weight:800; }
+  .hd .sub{ color:var(--muted); font-size:var(--fs-sm); }
+  .hd .right{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:var(--fs-xs); color:var(--muted); }
+  .btn{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:4px 10px; font:inherit; cursor:pointer; }
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
+  .card h2{ margin:0 0 8px; font-size:var(--fs-md); font-weight:800; display:flex; gap:6px 10px; align-items:center; flex-wrap:wrap; }
+  .card h2 .muted{ font-weight:400; font-size:var(--fs-xs); }
+  .card h3{ margin:12px 0 4px; font-size:var(--fs-sm); font-weight:800; color:var(--muted); }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px 10px; font-size:var(--fs-xs); margin:4px 0; }
+  .chip{ background:var(--panel2); border:1px solid var(--border2); border-radius:7px; padding:2px 8px; }
+  .chip.dim b{ color:var(--muted); font-weight:600; }
+  .chip b{ font-weight:800; }
+  .tag{ display:inline-block; border:1px solid var(--border2); border-radius:6px; padding:0 6px; font-size:var(--fs-xs); font-weight:800; }
+  .tag.dim{ color:var(--muted); font-weight:700; }
+  .tag.ok{ color:var(--up-text); }
+  .tag.err{ color:var(--dn); }
+  .tag.amber{ color:var(--warn-text); border-color:var(--amber-line); }
+  .tag.paper{ color:var(--warn-text); border-color:var(--amber-line); background:var(--amber-dim); }
+  .note{ color:var(--muted); font-size:var(--fs-xs); margin:2px 0; overflow-wrap:anywhere; }
+  .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); }
+  .sample{ border:1px dashed var(--amber-line); background:var(--amber-dim); color:var(--warn-text); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); font-weight:700; }
+  table.bt{ border-collapse:collapse; width:100%; font-size:var(--fs-sm); }
+  .bt th,.bt td{ border-bottom:1px solid var(--border); padding:4px 6px; text-align:left; vertical-align:top; }
+  .bt thead th{ color:var(--muted); font-size:var(--fs-xs); font-weight:700; white-space:nowrap; }
+  .bt .num{ text-align:right; white-space:nowrap; }
+  ol.stages{ margin:6px 0; padding-left:18px; font-size:var(--fs-sm); display:flex; flex-direction:column; gap:4px; }
+  ol.stages li{ display:flex; flex-direction:column; gap:2px; }
+  ol.stages b{ font-size:var(--fs-sm); }
+  ol.stages span{ color:var(--muted); font-size:var(--fs-xs); }
+  .foot{ color:var(--muted); font-size:var(--fs-xs); overflow-wrap:anywhere; }
+  @media (max-width:600px){
+    .wrap{ padding:8px 12px; }
+    .hd h1{ font-size:var(--fs-lg); }
+    .hd .sub{ display:none; }
+    .hd .right{ margin-left:0; width:100%; }
+    .btn{ min-height:44px; }
+  }
+  @media (min-width:1900px){ html{ font-size:18px; } }
+  @media (min-width:2400px){ html{ font-size:19px; } }
+</style>
+<script src="/js/links.js"></script>
+</head>
+<body>
+<main class="wrap" id="page" aria-labelledby="hTitle">
+  <div class="hd">
+    <h1 id="hTitle">BEST OF BEST</h1>
+    <span class="sub">the strongest measured evidence in one view: alert no-repaint, the raw tick archive, and the AI Agents PAPER pipeline</span>
+    <div class="right">
+      <span id="conn" aria-live="polite">loading</span>
+      <button type="button" class="btn" id="reload">Reload</button>
+    </div>
+  </div>
+  <div class="note">Every card is <b>INFO ONLY</b> + <b>PAPER ONLY</b>: values are shown exactly as the route sends them, the page computes nothing, and no order / enable / save control exists here. An em dash means the number was not measured, never zero.</div>
+
+  <section class="card" id="cNr" aria-labelledby="hNr">
+    <h2 id="hNr">No-Repaint Scorecard <span class="muted">recall + lead (S3 census) | PF vs random B0 (S1 scorecard)</span> <span id="bNr"></span></h2>
+    <div id="nr"></div>
+  </section>
+
+  <section class="card" id="cTick" aria-labelledby="hTick">
+    <h2 id="hTick">Raw Tick Archive <span class="muted">per-day drop counters + sample line check (S3 tick-qa)</span> <span id="bTick"></span></h2>
+    <div id="tick"></div>
+  </section>
+
+  <section class="card" id="cAi" aria-labelledby="hAi">
+    <h2 id="hAi">AI Agents - 5-Pipeline <span class="muted">stage + gate disclosure | PAPER backtest | live ledger head (S3 ai-agents-bt)</span> <span id="bAi"></span></h2>
+    <div id="ai"></div>
+  </section>
+
+  <div class="foot">Read only | GET only | 0 Dhan calls | the routes serve the newest S3 report JSON plus the S1 scorecard join; a card showing SAMPLE is the stored sample shape, not live data. No live order was ever placed from any of this.</div>
+</main>
+
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/best-of-best.js?v=20261025"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var B = window.BestOfBest;
+  function catchOf(tag) { return function (e) { if (window.agCatch) window.agCatch(tag)(e); else console.warn(tag, e); }; }
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (txt) {
+        var b = null; try { b = JSON.parse(txt); } catch (e) { b = null; }
+        return { status: res.status, ok: res.ok, body: b };
+      });
+    });
+  }
+  function one(ro) {
+    return getJson(ro.path).then(function (r) {
+      if (r.ok && r.body && r.body.ok !== false) return { body: r.body, src: 'api' };
+      if (B.useFixture(r.status)) {
+        return getJson(ro.fixture).then(function (f) {
+          if (f.ok && f.body) return { body: f.body, src: 'fixture' };
+          return { body: { ok: false, error: ro.code, why: 'fixture unreadable' }, src: 'none' };
+        });
+      }
+      return { body: r.body || { ok: false, error: 'HTTP ' + r.status }, src: 'none' };
+    });
+  }
+  function load() {
+    $('conn').textContent = 'loading';
+    Promise.all(B.RO.map(one)).then(function (res) {
+      var rs = {}; var srcOf = {};
+      B.RO.forEach(function (ro, i) { rs[ro.key] = res[i]; srcOf[ro.key] = res[i].src; });
+      $('nr').innerHTML = B.cardBody('no-repaint', rs['no-repaint'].body, srcOf['no-repaint']);
+      $('tick').innerHTML = B.cardBody('ticks', rs['ticks'].body, srcOf['ticks']);
+      $('ai').innerHTML = B.cardBody('ai-agents', rs['ai-agents'].body, srcOf['ai-agents']);
+      $('bNr').innerHTML = B.badgeHtml(srcOf['no-repaint']);
+      $('bTick').innerHTML = B.badgeHtml(srcOf['ticks']);
+      $('bAi').innerHTML = B.badgeHtml(srcOf['ai-agents']);
+      var n = B.RO.filter(function (ro, i) { return res[i].src === 'api'; }).length;
+      $('conn').textContent = n === B.RO.length ? 'all three live' : (n > 0 ? n + ' of 3 live, ' + (B.RO.length - n) + ' sample' : 'all sample - routes not answering');
+      if (window.UIKit && window.UIKit.layout) window.UIKit.layout();
+    }).catch(function (e) { catchOf('best-of-best.load')(e); $('conn').textContent = 'error'; });
+  }
+  $('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+<script src="/js/fit.js"></script>
+</body>
+</html>

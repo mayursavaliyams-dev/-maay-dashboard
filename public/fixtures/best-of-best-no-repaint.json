@@ -1,0 +1,42 @@
+{
+ "sample": true,
+ "note": "FIXTURE — sample rows showing the census-rollup shape (2 of 67 days). The live route GET /api/best-of-best/no-repaint carries the full census + S1 scorecard join. Until the route is live the page reads this file; it is a SAMPLE, not a measurement.",
+ "day": "2026-10-23",
+ "censusDays": 67,
+ "alerts1009": {
+  "totalRows": 1495,
+  "p1p2": 1290
+ },
+ "rows": [
+  {
+   "day": "2026-07-06",
+   "bars": "unknown",
+   "moves2x": 0,
+   "recallEarly": null,
+   "medianLeadMin": null,
+   "leadP25": null,
+   "leadP75": null,
+   "random2xMean": null,
+   "random2xP95": null,
+   "beatsRandom": null
+  },
+  {
+   "day": "2026-07-07",
+   "bars": "unknown",
+   "moves2x": 30,
+   "recallEarly": null,
+   "medianLeadMin": null,
+   "leadP25": null,
+   "leadP75": null,
+   "random2xMean": null,
+   "random2xP95": null,
+   "beatsRandom": null
+  }
+ ],
+ "aggregate": {
+  "totalMoves2x": 5274,
+  "daysWithBeatsRandom": 5,
+  "daysWithBelowRandom": 3,
+  "meanRecallEarly": 0.21088749999999998
+ }
+}

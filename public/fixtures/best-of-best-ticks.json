@@ -1,0 +1,113 @@
+{
+ "sample": true,
+ "note": "FIXTURE — sample days of the tick-qa manifest check (3 of 11). The live route carries all days.",
+ "day": "2026-10-23",
+ "anyFail": false,
+ "days": [
+  {
+   "day": "2026-10-12",
+   "manifest": {
+    "rows": 1717,
+    "raw": 203119,
+    "bytes": 42211,
+    "same": 9133,
+    "drops": {
+     "queueFull": 0,
+     "backpressure": 0,
+     "diskFloor": 0,
+     "writeError": 0,
+     "shutdown": 0
+    },
+    "totalDrops": 0,
+    "notWriter": 0,
+    "firstAt": 1791815631399,
+    "lastAt": 1791829615318,
+    "closedAll": false,
+    "fileCount": 7,
+    "fileRowsSum": 1717,
+    "rowsMatch": true,
+    "healthy": true
+   },
+   "tickCheck": {
+    "file": "NSE_FNO-23-p2.jsonl.gz",
+    "sampleLines": 430,
+    "of": 430,
+    "badJson": 0,
+    "badFields": 0,
+    "badLtp": 0,
+    "perIdRegressions": 0,
+    "distinctIds": 429
+   }
+  },
+  {
+   "day": "2026-10-13",
+   "manifest": {
+    "rows": 23958710,
+    "raw": 2759715609,
+    "bytes": 508249007,
+    "same": 12482426,
+    "drops": {
+     "queueFull": 0,
+     "backpressure": 0,
+     "diskFloor": 0,
+     "writeError": 0,
+     "shutdown": 0
+    },
+    "totalDrops": 0,
+    "notWriter": 0,
+    "firstAt": 1791830230762,
+    "lastAt": 1791914923637,
+    "closedAll": false,
+    "fileCount": 53,
+    "fileRowsSum": 23958710,
+    "rowsMatch": true,
+    "healthy": true
+   },
+   "tickCheck": {
+    "file": "NSE_FNO-10.jsonl.gz",
+    "sampleLines": 50000,
+    "of": 3153090,
+    "badJson": 0,
+    "badFields": 0,
+    "badLtp": 0,
+    "perIdRegressions": 0,
+    "distinctIds": 2892
+   }
+  },
+  {
+   "day": "2026-10-14",
+   "manifest": {
+    "rows": 3147178,
+    "raw": 359344529,
+    "bytes": 66392264,
+    "same": 1004775,
+    "drops": {
+     "queueFull": 0,
+     "backpressure": 0,
+     "diskFloor": 0,
+     "writeError": 0,
+     "shutdown": 0
+    },
+    "totalDrops": 0,
+    "notWriter": 0,
+    "firstAt": 1791916430078,
+    "lastAt": 1791989808909,
+    "closedAll": false,
+    "fileCount": 20,
+    "fileRowsSum": 3147178,
+    "rowsMatch": true,
+    "healthy": true
+   },
+   "tickCheck": {
+    "file": "NSE_FNO-20.jsonl.gz",
+    "sampleLines": 645,
+    "of": 645,
+    "badJson": 0,
+    "badFields": 0,
+    "badLtp": 0,
+    "perIdRegressions": 0,
+    "distinctIds": 645
+   }
+  }
+ ]
+}
