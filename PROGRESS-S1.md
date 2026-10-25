@@ -1295,3 +1295,33 @@ the bot does, not the perf-debt raw-write pattern).
   ab tier-4 data-writer ke 0 silent catches reh che. 0 Dhan calls, no push.
 - Aaaglu: T21 NSE backfill + T22 Dhan shim (A29 = b safe default = NSE-only),
   baaki S1 TODOs owner decisions par (A25/A27/A28).
+
+---
+
+# 2026-10-25 21:00 push-gate run (scheduled, S1-PUSHGATE-2100, hard stop 21:45, stop-new-work 21:37; market closed, Sunday)
+
+## Push GATE FAIL at step 1 (remote check) — push not done
+
+- Started 21:00:24 IST. Step 0 `node scripts/shared-snapshot.js` -> SKIP exit 2
+  (session lock held: S1.lock, 0.7 min) — no snapshot today, reason logged here.
+- **Step 1 FAIL:** `git remote -v` = `https://github.com/mayursavaliyams-dev/-maay-dashboard.git`
+  (fetch+push). TEAM-PROTOCOL §5 requires the existing `github.com/ajaysavaliya8` private repo.
+  Remote NOT added or changed. No push attempted; steps 2–8 not run.
+- Re-probes this run (GET only, unauthenticated, 0 Dhan calls):
+  - `mayursavaliyams-dev/-maay-dashboard` -> API 200, `private:false` (still public).
+  - `ajaysavaliya8/-maay-dashboard` -> API 404 (repo does not exist under that owner).
+- A25 (10-21, which remote / make private) and A28 (10-24, 31 failing suites at push time)
+  remain open, no owner answer -> safe default = no push. No new APPROVALS row needed
+  (A25 already asks exactly this; A28 is subsumed by A25 until the remote is settled).
+  MAILBOX not touched (no unexpected commit found; gate stopped at step 1, commit audit not reached).
+- State at stop: HEAD detached at c8ad6e7bb; origin/main ref = 258aadfb4; 16 local commits ahead.
+  No push today (no `Push 2026-10-25` line exists in this file).
+
+### 3-line Gujarati summary
+- Aaj 21:00 push-gate: push NAHI huyu — step 1 fail (remote = mayursavaliyams-dev/-maay-dashboard,
+  protocol mangi che ajaysavaliya8 private repo). API re-probe 21:0x: repo aju bhi public (private:false),
+  ajaysavaliya8 repo 404.
+- A25 + A28 ne jawaab nathay -> safe default = no push, remote n badlavo, no force, 0 Dhan calls,
+  no restart, no snapshot (S1.lock held — step 0 skip, reason yahaan lekhyu che).
+- Aaglunon paglon: owner ke A25 no jawaab (mayursavaliyams-dev repo private karo athva
+  ajaysavaliya8 private repo do), tab 21:00 push-gate pheri prayatn kari.
