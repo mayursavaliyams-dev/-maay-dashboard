@@ -91,3 +91,32 @@ n=0 → no S2→S3 line (n≥5 rule not met; market closed anyway).
 No owner answers this run (A27/A28/A29 etc. still open, safe default = keep waiting); no new
 IDEAS. 0 Dhan calls. No restart (S2 never restarts). No push. Only S2's own file committed
 (selective add: public/js/best-of-best.js); TASKS/PROGRESS-S1/MAILBOX etc. left untouched.
+
+## 2026-10-25 12:3x — fo-lots-display.html clean-base restore + test fixes (S2 loop, hard stop 13:18)
+
+**Work:** Committed 11899a1f (public/fo-lots-display.html only).
+
+- Restored `public/fo-lots-display.html` to the clean `c3d26a044` base (the working tree had drifted:
+  a `tokens.css` link was added on top of `c3d26a044` but without the wide-display media queries that
+  `ui-shell` requires for any page that caps `max-width`).
+- Added `@media (min-width:1900px)` / `@media (min-width:2400px)` base-type-lift queries (same pattern
+  as `ema-vix-forward.html` + `market-clock.html` from T272), which fixed both pre-existing failures:
+  - `ui-tokens` (was RED: "all 76 pages link the shared sheet — missing: fo-lots-display.html")
+  - `ui-shell` (was RED: "every capped page lifts its cap for a wide display — still laptop-only:
+    fo-lots-display.html")
+- Updated the fallback note text (removed the stale "MAILBOX 10-24" wording since the S1 API is now
+  live and answering 200).
+
+**Tests (12:3x):** `ui-tokens` 13, `ui-shell` 107, `ui-qa` 155, `ui-null-zero` 68, `ui-fo-live` 58,
+`ui-tv-dhan` 14, `ui-subs` 45, `ui-learning` 51, `ui-contrast` 18, `ui-dash-trade` 65,
+`fo-analyst` 109, `testing-rule` 156, `perf-budget` 47/47 PASS.
+`repo-integrity` stays RED on the known structural issue (server.js:13635 → require('./ema-vix-forward')
+resolves to nothing — the untracked engine file, A27 safe default = keep untracked).
+
+**Live API check (GET only, 0 Dhan calls):** `/api/fo-lots` and `/api/earnings-calendar` both answer
+200 on the live bot. The page's `loadData()` will now use the live API path and show the LIVE badge.
+
+**Latency watch (Sunday 10-25, market closed):** `GET /api/orb-scanner/ema-cross` latency.stockAlerts
+n=0 → no S2→S3 line this hour (n≥5 rule not met).
+
+No restart, no push. Only `public/fo-lots-display.html` committed (selective add). 0 Dhan calls.
