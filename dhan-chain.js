@@ -73,7 +73,7 @@ class DhanChain {
     try {
       const j = require('./safe-write').readJsonSync(this.mapPath, { fallback: null });
       this._map = j && j.map ? j.map : null;
-      this._mapError = this._map ? null : 'the instrument map file has no `map`';
+      this._mapError = this._map ? null : 'the instrument map file has no `map` — run: node tools/dhan-map-instruments.js --write';
     } catch (e) {
       this._map = null;
       this._mapError = `${e.message} — run: node tools/dhan-map-instruments.js --write`;
