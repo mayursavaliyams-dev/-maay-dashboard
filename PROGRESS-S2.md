@@ -120,3 +120,33 @@ resolves to nothing — the untracked engine file, A27 safe default = keep untra
 n=0 → no S2→S3 line this hour (n≥5 rule not met).
 
 No restart, no push. Only `public/fo-lots-display.html` committed (selective add). 0 Dhan calls.
+
+## 2026-10-25 13:3x — T281 ui-money-math CRLF fix (S2 loop, hard stop 14:18, stop-new-work 14:10)
+
+**Work:** Committed c99294b2 (test/ui-money-math.test.js only, S2-owned).
+
+- The CRLF checkout (every public/*.html is CRLF in this tree) broke the
+  ui-money-math test the same way ui-dash-trade was broken: the cutter scans
+  for `;` + LF as the statement terminator. On a CRLF file each statement
+  ends in `;` + CR + LF, so the wrong slice was cut and `const inr` was
+  lost from the vm snippet — `ReferenceError: inr is not defined`.
+- Fix: normalize the inline script to LF in `load()` before cutting
+  (`src = src.split("\r\n").join("\n")`), identical pattern to the
+  ui-dash-trade fix at 2b9c00bd. No assertion loosened, no page file changed.
+- ui-money-math now passes all 71 (was RED since the CRLF conversion).
+
+**Tests (13:4x):** ui-null-zero 68, ui-qa 155, ui-shell 107, ui-tokens 13,
+ui-fo-live 58, ui-tv-dhan 14, ui-subs 45, ui-learning 51, ui-contrast 18,
+ui-dash-trade 65, fo-analyst 109, testing-rule 156, ui-best-of-best 13,
+ui-big-move-watch 33, ui-money-math 71 (new green), perf-budget 47 PASS.
+repo-integrity stays RED (A27 structural + tools/perf-debt-fix.js untracked
+safe-write refs — unchanged, S1-owned, not fixed by this commit).
+
+**Latency watch (Sunday 10-25, market closed):** GET /api/orb-scanner/ema-cross
+latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
+
+**MAILBOX:** S2→S1 test-only FYI line appended (left uncommitted for S1
+21:00 snapshot per shared-file rule).
+
+No restart, no push. Only test/ui-money-math.test.js committed (selective
+add, c99294b2). 0 Dhan calls. tmp/patch-ui-money-math.js deleted (own temp).
