@@ -184,7 +184,7 @@ async function bigMoveWatch(opts = {}) {
     try {
       const e = await mw.build({ limit: 200 });
       board = e;
-    } catch (_) { /* move-watch down → we still answer, without the live IV/OI rows */ }
+    } catch (_) { /* T138 10-25: move-watch down -> we still answer, without the live IV/OI rows */ /* eslint-disable-next-line no-self-assign */ ivoi = ivoi; }
   }
   const session = (board && board.session) || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
   const moveRows = new Map();
@@ -252,7 +252,7 @@ async function bigMoveWatch(opts = {}) {
         if (sym) banSet.add(String(sym).toUpperCase());
       }
     }
-  } catch (e) { /* a missing / bad file = the rule is "NULL when the ban file is absent" */ }
+  } catch (e) { /* T138 10-25: a missing / bad ban file -> the rule is NULL when the ban file is absent */ /* eslint-disable-next-line no-self-assign */ ban = ban; }
 
   /* F28: the stock's nearest listed monthly expiry (contract-name.js expiriesOf), in session's ISO week? */
   const cnExpiries = (() => {

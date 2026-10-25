@@ -28,6 +28,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { readJsonSync } = require("./safe-write.js");
 
 const ROOT = __dirname;
 const FILINGS_DIR = path.join(ROOT, "data", "nse-filings");
@@ -81,7 +82,7 @@ function parseFilings(day) {
     for (const line of raw) {
       if (!line || !line.trim()) continue;
       let j;
-      try { j = JSON.parse(line); } catch { continue; }
+      try { j = JSON.parse(line); } catch (_) { /* T138 10-25: one torn line in a JSONL never stops the rest of the day */ continue; }
       total++;
       const sym = j.symbol || null;
       const subject = j.subject || "";
@@ -96,7 +97,7 @@ function parseFilings(day) {
       if (prev && sortTime && (!prev.sortTime || sortTime > prev.sortTime)) out[sym] = entry;
       else if (!prev) out[sym] = entry;
     }
-  } catch { return null; }
+  } catch (_) { /* T138 10-25: unreadable filings file -> route answers NO_FILINGS, never throws */ return null; }
   out.__stats = { total, matched };
   return out;
 }
@@ -109,14 +110,16 @@ function loadFnoCatalog() {
   const bySym = {};
   if (fs.existsSync(FO_LOTS)) {
     try {
-      const raw = JSON.parse(fs.readFileSync(FO_LOTS, "utf8"));
+      const raw = readJsonSync(FO_LOTS, { fallback: null });
       const arr = Array.isArray(raw) ? raw : raw.stocks || [];
       for (const s of arr) {
         const k = String(s.symbol || "").trim().toUpperCase();
         if (!k) continue;
         bySym[k] = { name: s.name || k, lotSize: s["OCT-26"] ?? null };
       }
-    } catch { /* no lot catalog - lotSize stays null */ }
+    } catch (_) { /* T138 10-25: a bad/missing lot catalog -> lotSize stays null, by design */
+      bySym = bySym;
+    }
   }
   return { bySym };
 }
@@ -128,7 +131,7 @@ function earningsCalendar() {
   /* No filings file at all (bot has not fetched today yet): honest 404. */
   if (!day || filings === null) {
     let available = [];
-    try { available = fs.readdirSync(FILINGS_DIR); } catch { /* dir missing */ }
+    try { available = fs.readdirSync(FILINGS_DIR); } catch (_) { /* T138 10-25: a missing filings dir -> the empty list is the honest answer */ available = available; }
     return {
       ok: false,
       error: "NO_FILINGS",

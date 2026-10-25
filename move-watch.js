@@ -208,7 +208,7 @@ function createMoveWatch(opts = {}) {
   const stats = { builds: 0, cacheHits: 0, amiFetches: 0 };
 
   function statKey(f) { try { const s = fs.statSync(f); return s.size + ':' + s.mtimeMs; } catch (_) { return null; } }
-  function readJson(f) { return JSON.parse(fs.readFileSync(f, 'utf8')); }
+  function readJson(f) { return require('./safe-write.js').readJsonSync(f, { fallback: null }); }
 
   function boardMeetings() {
     const f = path.join(btDir, 'board-meetings.json'), k = statKey(f);

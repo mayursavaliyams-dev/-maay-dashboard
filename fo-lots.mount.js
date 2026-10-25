@@ -16,6 +16,7 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { readJsonSync } = require("./safe-write.js");
 
 const ROOT = __dirname;
 
@@ -31,7 +32,7 @@ function foLots() {
   }
   let raw;
   try {
-    raw = JSON.parse(fs.readFileSync(f, "utf8"));
+    raw = readJsonSync(f, { fallback: null });
   } catch (e) {
     return { ok: false, error: "BAD_FO_LOTS", message: String(e.message || e).slice(0, 200) };
   }

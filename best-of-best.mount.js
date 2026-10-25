@@ -51,7 +51,7 @@ function newest(dir, prefix) {
 
 function readJson(file) {
   if (!file) return null;
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+  try { return require('./safe-write.js').readJsonSync(file, { fallback: null }); } catch { return null; }
 }
 
 /* ── Route 1: no-repaint alert scorecard ─────────────────────────────────── */
@@ -217,7 +217,7 @@ function aiAgents() {
   let ledgerLive = null;
   try {
     const lf = path.join(ROOT, 'data', 'ai-agents-trades.json');
-    const arr = JSON.parse(fs.readFileSync(lf, 'utf8'));
+    const arr = readJsonSync(lf, { fallback: null });
     if (Array.isArray(arr)) {
       ledgerLive = {
         file: 'data/ai-agents-trades.json',
