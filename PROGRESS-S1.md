@@ -1137,3 +1137,32 @@ ui-width, watchlist-fo-prevclose-t236, watchlist-fo, writing-flow.
 - T46 batch 3: 5 data-writer files ma 14 tier-4 silent catches + unvalidated reads + raw writes fix kari, baseline 61/77/300 → 59/73/287 lower kari, ek commit (1501f9b7).
 - iv-snapshot-reason-t137 pre-existing FAIL (tools/iv-backfill-dhan.js order assertion, unrelated). npm test 437/439 ma 2 pre-existing FAILs.
 - Aaaglu: Mon 10-26 16:00 ma T138 tier-4 next 21 sites; T21 NSE backfill; T22 Dhan shim. 0 Dhan calls, no push.
+
+---
+
+# 2026-10-25 15:00 loop (hard stop 15:48, stop-new-work 15:40)
+
+## T46 batch 4 COMPLETE — commit 6f6f4d38
+
+**12 tier-4 silent catches named across 5 S1 files (the last 12 non-server.js tier-4 sites):**
+
+| File | Sites | Fix |
+|---|---|---|
+| safe-write.js | 6 | _noteCatch helper added (docs/094 pattern, count + log first, throttle at 600); unlink-quiet, fsyncDir-close, atomicStat-new, chmod-noop, atomicFfClose, cleanupTempUnlink all named |
+| forward-test-logger.js | 1 | _ensureDirFails counter on the instance; logs only the first failure |
+| redis-store.js | 1 | client._optHlParseErrors counter; logs only the first failure |
+| dhan-history.js | 1 | this._stats.jsonParseErrors counter; logs only the first failure |
+| ema-scanner/candles.js | 3 | this._lateLogErrors counter on the builder; logs only the first failure per builder |
+
+**Baseline:** catches 287 → 275 (lower only, same commit). PERF-DEBT.md regenerated. perf-budget PASSES (47 assertions).
+
+**Also committed:** test/ema-scanner.test.js SITES allow-list updated (t46-batch4-fix.js: 2 lines referencing scanner/candles.js). tools/t46-batch4-fix.js committed as the one-time apply script (idempotent, re-run throws).
+
+**Targeted tests all pass:** safe-write 49, forward-test-report 18, dhan-history-upstox-fallback 17, ema-scanner 79, ema-scanner-live 178, ema-scanner-ta-parity 8, ws-candles 70, daily-candles (clean).
+
+**0 Dhan calls, no restart (market-hours 09:15-15:30 rule), no push (A25+A28 open, safe default = no push).
+
+### 3-line Gujarati summary
+- T46 batch 4: 5 files ma 12 tier-4 silent catches naam kariye (safe-write x6 _noteCatch, forward-test-logger x1, redis-store x1, dhan-history x1, ema-scanner/candles x3); baseline catches 287→275 lower kariye, ek commit (6f6f4d38), perf-budget PASS.
+- Targeted tests sab pass (safe-write 49, ema-scanner 79, dhan-history 17, forward-test-report 18, ws-candles 70). 0 Dhan calls, no restart (market hours), no push (A25/A28 open).
+- Aaaglu: Mon 10-26 16:00 ma T46 batch 5 (server.js 38 tier-4 sites); T21 NSE backfill; T22 Dhan shim (A29 = b = NSE-only, Dhan fetchers paused).
