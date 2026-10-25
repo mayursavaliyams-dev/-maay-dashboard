@@ -884,3 +884,74 @@ Token check 2026-10-19: OK, 23.78 h left (valid, connector dhan, expires 2026-10
 - બે નવો row ઉમેર્યા: T278 (S1, DONE — BEST OF BEST API layer, 3 GET routes, test 43/43, next after-close restart પર live થશે) + T279 (S2, P2 — ત્રણ cards ની UI, fixture = reports/s3 ના JSON shapes, કોઈ પણ રાતે build કરી શકે). T134 + T132 bandh (બંને S3 e5opt + S1 કામથી પૂરા થયાં).
 - ROADMAP 10-24..30 અપડેટ: Mon 26-10 = T138 PERF batch 4 + census (≤ 400 Dhan) + T22/T21 · Sun 25-10 = T135 + T154 · S2 T279 બાફર રાતે બનાવે. A28 (નવો — 31 suites FAIL) + A25 + A27 + A21/A24/A26 = owner રાહ.
 - Planning-only run: કોઈ code change નહીં, કોઈ commit નહીં (S1 files uncommitted — next 21:00 snapshot), 0 Dhan calls, કોઈ nવો service/timer; આગળનું પગલું = Mon 26-10: T138 + T22/T21 (S1), T279 build (S2), S3 = કોઈ નવું નથી (owner જવોબ સુધી safe default).
+
+## 2026-10-25 07:0x S1 loop (hard stop 07:27, stop-new-work 07:19)
+
+### What was done
+1. **S2 request 10-24 01:1x: GET /api/fo-lots + GET /api/earnings-calendar built + committed.**
+   - `fo-lots.mount.js` (new): static route over `public/fo-lots-213-20261024.json` (S2's NSE F&O CSV extract, 213 entries). Maps `OCT-26/NOV-26/DEC-26` keys to `OCT_26/NOV_26/DEC_26` per S2's spec. 0 Dhan calls, 0 network. `foLots()` returns `{ok, source, asOf, count, stocks[]}`. 3 of 213 rows have one null expiry lot (the source file itself); route passes nulls through honestly.
+   - `earnings-calendar.mount.js` (new): reads `data/nse-filings/<day>.jsonl` (the NSE corporate-calendar JSONL the bot fetches after each session close; the 10-24 file has 107 rows). Filters rows whose `subject` matches `EARNINGS_SUBJECT_RE` (result/financial/earnings/quarterly, case-insensitive). Joins to the 213-stock F&O lot catalog (`public/fo-lots-213-20261024.json`). Two-pass: pass 1 = filing rows that matched; pass 2 = F&O stocks with no matching filing (earningsDate: null + reason). 10-24 file had 0 earnings rows (all subjects were Board/AGM/General-Updates type), so all 213 stocks get null date + honest reason — not a failure, a genuine empty calendar day. `filingStats: {total, matched}` makes this measurable.
+   - `server.js`: mount block for both routes inserted after `best-of-best-mount`, before `option-system mount` (standard guarded `try { require().mount(app) } catch` pattern; brace balance verified 0).
+   - **Commit `dbf66406e`** (local only, no push): 3 files, +294 lines. S1-owned files only (per WORKLOCK; server.js is S1, mount files are new S1 files).
+
+### Pre-existing issues observed (not fixed this run — recorded for the next loop)
+- **`test/dhan-rate-backoff.test.js` FAILED** when run standalone (the `--only=` filter ran all suites, not just the named ones; the test ran as part of the full suite and failed in that run too). Pre-existing: the `dhan-rate` backoff test expects 3 consecutive refusals → 4 s rest, but the last assertion line before the failure marker ran without context. Not caused by this run's changes (the 3 new files are independent modules).
+- **Repo test baseline (per A28):** 407/438 suites passing, 31 FAIL. No change expected from this commit; the 31 failures are all pre-existing (A28 open = owner must approve push with failures OR fix all then re-gate).
+
+### Restart status
+- Bot NOT restarted (market closed is OK, but both routes are new mount files that need a restart to load into the live server; the running server bootId 1792848141057 was started at 03:08 10-25 and predates this commit). Per the hard-stop rules, no restart before 09:15 is required but a restart to make these live is safe at any time after 15:30 today (market closed). The owner can restart whenever; the routes will be 404 on the live server until then.
+
+### 0 Dhan calls, 0 new services, 0 timers, no push (A25+A28 open)
+
+**3-line Gujarati summary:**
+- Nવે API બંને banavyo + commit `dbf66406e`: `GET /api/fo-lots` (213 F&O lot size, S2 static JSON se) + `GET /api/earnings-calendar` (Q2 FY27 NSE announcement dates, `data/nse-filings/` se, 0 Dhan). S2 ની request 10-24 01:1x complete.
+- `earnings-calendar` 10-24 file માં 0 earnings row (107 filing, sabhi Board/AGM type) — 213 stock ની null date + honest reason, `filingStats: {total:107, matched:0}` દાખલ. Route next restart પછી live.
+- આગળનું પગલું = 15:30 પછી bot restart → બંને route live; dhan-rate-backoff pre-existing fail રેકોર્ડ કર્યું, next loop માં fix.
+## 2026-10-25 07:30 S1 morning note (S1-NOTE-0730, unattended, hard stop 08:15)
+
+### Read-only checks (curl GET only, 0 Dhan calls by S1)
+- **Bot: UP** — /healthz ok, bootId 1792848141057, pid 9972, bootAt 2026-10-24 13:22:21.057Z (= 10-25 03:08 IST, launcher), uptime ~12.7 h, authEnabled false. /api/ops/health overall ATTENTION, every check ok except forward-test verdict FAIL (trades 65 — standing INFO-ONLY forward test, not a P0; market closed so not actionable).
+- **Token: VALID** — /api/broker/token-status: connector dhan, source data/dhan-token.json, valid true, hoursLeft 11.34 (expires 2026-10-25 18:52:25 IST — inside Mon 10-26's market hours; the bot auto-renews, nothing to touch). servedFingerprint = sameAsServed true. LEGACY_ENV_SET still true (owner-side .env matter, the P5 alert repeats at every boot since 10-24 17:43; not S1 to fix — .env is owner-only).
+- **Feed: WEEKEND-CLOSED** — /api/feed/index-chains: NIFTY/SENSEX/BANKNIFTY lastChainAt ≈ 10-24 18:24–18:30 IST (age ~7 h = since close, correct for a weekend); lane calls 814, refusals 2, no queued work. /api/ops/health says feed OUTAGE 'market closed; not actionable' — expected, not a fault.
+- **Today: SUNDAY 10-25 = NOT a trading day** (market closed; next session Mon 10-26). So the market-hours-safe-first plan below is all after-close / weekend-safe work; nothing starts in 09:15–15:30.
+- **Dhan budget today: 2,731 / 90,000** (bot 2,723, s3 6, phase4 1, tool:unknown 1; refused 0). S1 made 0 calls this run.
+
+### Overnight S2/S3 MAILBOX items since 10-24 21:00
+- **S3 10-24 20:0x**: E8 NIFTY min1 refetch COMPLETE (62 quarters, 859,943 bars) + all 5 e8-bridge files; measured fix: Dhan /v2/charts/intraday serves 90-day windows only (400 on 91-day) → e8-refetch.js falls back to 90-day pieces (commit b95182fc9).
+- **S3 10-24 21:18x**: E8 12-year verdict PUBLISHED — 4 of 10 group rows PROMISING (K3 EMA-stack 5m PF 1.433 UP / 1.335 DOWN, K4 consecutive-tape 1.598 / 1.534, all 2024–2026 years positive), K1/K2 n < 30 not measurable, K5 NO_EDGE; trials ledger 1,118 → 1,158. S3 Dhan 549 today (bot 2,343, refused 0).
+- **S3 10-25 06:18x**: **MEASURED — the live Dhan lane is now on a FREE plan**: /v2/charts/intraday + rollingoption both answer 401 'PLUS required' → every S3 Dhan fetcher (e8-refetch / e5opt-fetch / ro1 / fetch-options / fetch-underlying) is BLOCKED at the door; the 10-25 tree wipe left data-s3 unrecoverable from Dhan as-is (lake 5 of 15 year groups, e5opt 0/3,110, ro1 gone, min1 186/874). **New APPROVALS A29 posted (owner: re-subscribe PLUS, or S3 keeps only the NSE-archive lake re-fetch path, 0 Dhan); safe default = b (NSE-only lake path).** S3 work: e5opt.test.js fixed (test/s3 25/25), e5opt-kinds.json regenerated PARTIAL, L2 rebuilt, T250 lake re-fetch resumed in foreground (fo → 2023-04, poi/ban → 2023-08, ~2,400 asks left, 0 Dhan).
+- **S1 10-24 22:3x**: nightly plan — T278/T279 rows, T134+T132 closed, ROADMAP 10-24..30, 0 Dhan, no restart, no push.
+- No S2 overnight lines since the 10-24 20:0x S3 latency note; S2 queue = T279 (build any night).
+
+### Owner answers waiting (new + open)
+- **A29 (NEW, 10-25 06:18x, S3): Dhan FREE-plan 401 — re-subscribe PLUS or S3 NSE-only lake path? Default = b.**
+- A28 (10-24 21:0x push-gate): npm test 407/438, 31 suites FAIL + remote mismatch — allow push or fix-all-then-gate? Default = push stays blocked.
+- A25 (remote = mayursavaliyams-dev/-maay-dashboard public vs protocol's ajaysavaliya8 private) — open.
+- A21 / A24 / A26 (S3 E4/E6 definition, E5-now vs wait) — open; safe default = keep waiting.
+- A27 (ema-vix-forward.js untracked per owner 'leave untracked') · A22 (PC sleep in market hours) · A23 (subscriptions LIVE vs DRY-RUN) · A13 / A14 — open.
+- **A19 note: with the Dhan lane now FREE-plan (A29), all Dhan-budget questions are moot until the owner answers A29.**
+
+### Today's S1 plan (weekend; market-hours-safe first = everything, since no 09:15–15:30 work happens on a Sunday)
+1. **T138 PERF-DEBT batch 4** (P2, 40 m): 4 tier-3 silent catches left in server.js + next 21 tier-4 sites (tier 4 was 79 after T46/T14); counter strictly lower, baseline lowered only, PERF-DEBT.md regenerated, npm pass count unchanged (note: the 31-suite A28 FAIL baseline — record the before/after diff honestly, never raise limits). ROADMAP's Mon 16:00 slot; a weekend run may do the code+tests now so Mon 16:00 only verifies.
+2. **T22** stock-quote-circuit-52w Dhan /v2/marketfeed/quote shim (P2, 30 m, market-data only) — BLOCKED AT THE DOOR if the 401 FREE-plan holds (A29): probe read-only first; if 401, mark BLOCKED(WAITING-A29) instead of building on a dead door.
+3. **T21** results-watch quality→direction backfill (~65 NSE requests, capped 3 runs) — free public NSE, 0 Dhan, weekend-safe.
+4. **T278/T279 handoff check**: S2 T279 builds on fixtures now; after Mon's after-close restart the /api/best-of-best/* routes must be live on the boot — note the expected restart in ROADMAP (no restart today: A20 rule + 1/hour + no code to activate on weekends beyond what's already committed).
+5. **dhan-rate-backoff pre-existing suite FAIL** (recorded 07:0x): find the timing dependency, make the test deterministic (never raise a limit); this is one of the 31 A28 suites — fixing it shrinks the list the owner has to bless.
+
+### Rule notes for this run
+- No restart (A20: after-close restarts are S1's right, but there is no pending code to activate on a Sunday and the 07:0x loop just committed dbf66406e to a 03:08 boot — waiting for Mon's after-close restart is the safe default).
+- No push (A25 + A28 open). 0 Dhan calls by S1 this run. No new timers/jobs/services.
+
+**3-line Gujarati summary:**
+
+### 07:3x extra step — T278 per-rule PF fallback (committed 3ea75c2a)
+- **Found while writing this note**: test/best-of-best.mount FAILED — the no-repaint card has perRule: null. Cause (Measured): data/alerts-engine/scorecard.json is a build artefact of alert-scorecard.js; the whole data/alerts-engine/ dir is git-ignored (.gitignore line 268), so after the 10-25 tree wipe the file the route reads was ABSENT. Honest, but the reason was unnamed.
+- **Two defects fixed (S1-owned files only):**
+  1. best-of-best.mount.js now reads scorecard.json first, falls back to scorecard-official.json, and names the source (perRuleSource + perRuleSources).
+  2. The per-rule mapping used the wrong field names (v.trades, v.random) — the scorecard actually stores trades, pf, and the random stats under verdict (beatsRandom, b0, p95). pf was therefore always null. Now mapped from the real fields.
+- **Honest empty case pinned**: rebuilt scorecard.json from the only stored alert file (alerts-2026-10-24.jsonl: 14 alerts, 4 ops rules — news / tokenSourceMismatch / pcRestart / buzzHealth; all 4 have 0 entry alerts → n=0, PF=null). That is the truth (no tradeable alert has fired since the data was wiped), not a defect to paper over. test/best-of-best.mount now pins: a rule with 0 trades must have pf === null (never 0, never fabricated); a rule with trades must carry pf / randomB0 / pct2x / pct5x. 47/47 pass.
+- **Note for S2 (T279)**: the no-repaint card will show perRule: null with perRuleSource = the scorecard build and a note saying "rules all have 0 entry alerts yet". The UI must render that as a labelled empty state (like the other null → "—" cases), not as an error and not as a zero.
+
+- Bot ચાલુ છે (bootId 1792848141057, 03:08 IST, 12.7 h), token VALID 11.3 h (18:52 IST સુધી, bot પોતે refresh કરે); આજે રવિવાર = બજાર બંધ, feed OUTAGE = weekend normal.
+- A29 (નવો, S3): Dhan FREE-plan 401 → બધા S3 Dhan fetchers બંધ, NSE-lake re-fetch જ ચાલુ (safe default = b); A28 (31 test suites FAIL) + A25 (remote public) = push bandh.
+- આગળનું પગલું = આજે (રવિ): T138 PERF batch 4 + T21 NSE backfill + dhan-rate-backoff test fix (બધું 0 Dhan / weekend-safe); T22 ફક્ટ A29 જવોબ પછી; Mon 26-10: T279 boot ના સમયે live check + census 10-26 (≤ 400 Dhan).
