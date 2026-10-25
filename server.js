@@ -15497,6 +15497,15 @@ try {
 try { require('./best-of-best.mount.js').mount(app); }
 catch (e) { console.error('[best-of-best] mount failed:', e.message); }
 /* <<< best-of-best-mount <<< */
+/* >>> fo-lots + earnings-calendar (S1 10-25, S2 request 10-24 01:1x) -
+   GET /api/fo-lots: 213 F&O lot sizes OCT/NOV/DEC-26 (static NSE CSV extract).
+   GET /api/earnings-calendar: Q2 FY27 NSE announcement-date calendar (0 Dhan).
+   Both read-only, 0 Dhan calls. */
+try { require('./fo-lots.mount.js').mount(app); }
+catch (e) { console.error('[fo-lots] mount failed:', e.message); }
+try { require('./earnings-calendar.mount.js').mount(app); }
+catch (e) { console.error('[earnings-calendar] mount failed:', e.message); }
+/* <<< fo-lots + earnings-calendar <<< */
 /* >>> option-system mount (docs/206-OPTION-SYSTEM-CONFIG.md) — config/option-system.json; settings only, no order code >>> */
 try { const OSC = require('./option-config.js'); OSC.load(); OSC.mount(app); console.log('[option-system] mounted — /option-system.html, GET/POST /api/option-system, GET /api/option-system/changes'); }
 catch (e) { console.error('[option-system] config INVALID — modules that read it refuse to start:', e.message); try { require('./option-config.js').mount(app); } catch (e2) { console.error('[option-system] fallback mount ALSO failed — /api/option-system is absent:', e2.message); } }
