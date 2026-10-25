@@ -34,7 +34,11 @@ class ForwardTestLogger {
   }
 
   _ensureDir() {
-    try { fs.mkdirSync(this.dataDir, { recursive: true }); } catch (_) {}
+    try { fs.mkdirSync(this.dataDir, { recursive: true }); } catch (e) {
+      if (this._ensureDirFails === undefined) this._ensureDirFails = 0;
+      this._ensureDirFails++;
+      if (this._ensureDirFails === 1) console.error("[forward-test] _ensureDir mkdir failed: " + (e && e.message));
+    }
   }
 
   _loadStats() {

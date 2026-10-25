@@ -212,7 +212,11 @@ class DhanHistory {
       });
       const text = await r.text();
       let json = null;
-      try { json = JSON.parse(text); } catch (_) { /* reported below with the status */ }
+      try { json = JSON.parse(text); } catch (e) {
+        this._stats.jsonParseErrors = (this._stats.jsonParseErrors || 0) + 1;
+        if (this._stats.jsonParseErrors === 1) console.error("[dhan-history] JSON.parse failed: " + (e && e.message));
+        /* reported below with the status */
+      }
       if (r.status < 200 || r.status >= 300) {
         const why = (json && (json.errorMessage || json.message)) || text.slice(0, 160);
         this._stats.failed++;

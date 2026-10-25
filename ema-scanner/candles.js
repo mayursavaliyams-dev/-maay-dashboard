@@ -300,6 +300,7 @@ class CandleBuilder {
     this._lateSeen = new Set();       // LATE_TICK reported once per distinct revision
     this._lastTickTs = null;          // out-of-order guard for quotes
     this.onLate = null;               // (event) => void — set by the live loop (late-ticks log)
+   this._lateLogErrors = 0;          // count of onLate call failures (docs/094)
     /* T83/T84: the WebSocket trade store — separate from the REST minutes and the quote samples */
     this._ws = { day: null, armed: false, lastCum: null, lastLtp: null, lastExch: null, sealed: -Infinity, cov: [], min: new Map(), fin: new Map(),
       ptr: new Map(), stats: { trades: 0, baselines: 0, noTrade: 0, late: 0, anomalies: 0, ignored: 0, breaks: 0 } };
@@ -495,7 +496,7 @@ class CandleBuilder {
         if (!this._lateSeen.has(key)) {
           this._lateSeen.add(key);
           this.stats.lateRefused = (this.stats.lateRefused || 0) + 1;
-          if (this.onLate) { try { this.onLate({ kind: 'REST_REVISION', minute: b.t, old: old ? { o: old.o, h: old.h, l: old.l, c: old.c, v: old.v, src: old.src } : null, new: { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v } }); } catch (_) { /* a logger never stops the builder */ } }
+          if (this.onLate) { try { this.onLate({ kind: 'REST_REVISION', minute: b.t, old: old ? { o: old.o, h: old.h, l: old.l, c: old.c, v: old.v, src: old.src } : null, new: { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v } }); } catch (e) { this._lateLogErrors++; if (this._lateLogErrors === 1) console.error('[candles] onLate REST_REVISION failed: ' + (e && e.message)); } }
         }
         continue;
       }
@@ -568,13 +569,13 @@ class CandleBuilder {
        reported through onLate as LATE_TICK. */
     if (this._lastTickTs !== null && t0 < this._lastTickTs) {
       this.stats.tickLate = (this.stats.tickLate || 0) + 1;
-      if (this.onLate) { try { this.onLate({ kind: 'OUT_OF_ORDER_TICK', minute: t, ts: t0, lastTs: this._lastTickTs, ltp: price }); } catch (_) { /* never stops the builder */ } }
+      if (this.onLate) { try { this.onLate({ kind: 'OUT_OF_ORDER_TICK', minute: t, ts: t0, lastTs: this._lastTickTs, ltp: price }); } catch (e) { this._lateLogErrors++; if (this._lateLogErrors === 1) console.error('[candles] onLate OUT_OF_ORDER_TICK failed: ' + (e && e.message)); } }
       return;
     }
     this._lastTickTs = t0;
     if (t < this._frozenThrough) {
       this.stats.tickLate = (this.stats.tickLate || 0) + 1;
-      if (this.onLate) { try { this.onLate({ kind: 'TICK_ON_FROZEN_MINUTE', minute: t, ts: t0, ltp: price }); } catch (_) { /* never stops the builder */ } }
+      if (this.onLate) { try { this.onLate({ kind: 'TICK_ON_FROZEN_MINUTE', minute: t, ts: t0, ltp: price }); } catch (e) { this._lateLogErrors++; if (this._lateLogErrors === 1) console.error('[candles] onLate TICK_ON_FROZEN_MINUTE failed: ' + (e && e.message)); } }
       return;
     }
     const existing = this._bars.get(t);

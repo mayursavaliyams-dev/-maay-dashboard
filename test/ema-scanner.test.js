@@ -454,7 +454,8 @@ console.log('\nrollback');
     /* perf-debt tool (2026-10-15): converts unvalidated reads to safe-write in named runtime files; the PLAN strings name ema-scanner/ modules — tooling only, never registers */
     [path.join('tools', 'perf-debt-fix.js')]: 9,
     /* deep-research report (10-22, T134-era DR batch): reads data/ema-scanner/iv-history + stored OI/IV files by path, write-its-own-.md — read-only, never registers the scanner */
-    [path.join('tools', 'dr-10-stock-report.js')]: 1 };
+    [path.join('tools', 'dr-10-stock-report.js')]: 1, /* T46 batch 4 fix tool: names the 5 tier-4 files (candles.js included) */
+    [path.join('tools', 't46-batch4-fix.js')]: 2 };
   const offenders = [];
   const walk = (dir, rel = '') => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -483,3 +484,4 @@ console.log('\nrollback');
 }
 
 console.log(`\n${n} assertions passed`);
+

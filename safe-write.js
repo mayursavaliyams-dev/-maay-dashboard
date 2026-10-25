@@ -85,8 +85,18 @@ function _tmpName(file) {
   return path.join(path.dirname(file), `.${path.basename(file)}.tmp-${process.pid}-${Date.now().toString(36)}-${_tmpSeq++}`);
 }
 
+/** silent catch bookkeeping (docs/094 pattern) */
+const _noteCatchLog = {};
+function _noteCatch(tag, err) {
+  _noteCatchLog[tag] = (_noteCatchLog[tag] || 0) + 1;
+  const n = _noteCatchLog[tag];
+  if (n === 1 || (n % 600 === 0)) {
+    console.error("[safe-write] " + tag + ": " + String(err && (err.message || err)) + " (count " + n + ")");
+  }
+}
+
 function _unlinkQuiet(p) {
-  try { fs.unlinkSync(p); } catch (_) { /* already gone */ }
+  try { fs.unlinkSync(p); } catch (e) { _noteCatch("unlink-quiet", e); }
 }
 
 /**
@@ -99,7 +109,7 @@ function _fsyncDir(dir) {
   try { fd = fs.openSync(dir, 'r'); } catch (_) { return false; }
   try { fs.fsyncSync(fd); return true; }
   catch (_) { return false; }          // EPERM / EISDIR / EINVAL — platform does not allow it
-  finally { try { fs.closeSync(fd); } catch (_) {} }
+  finally { try { fs.closeSync(fd); } catch (e) { _noteCatch("fsyncDir-close", e); } }
 }
 
 /**
@@ -128,7 +138,7 @@ function writeFileAtomicSync(file, data, opts = {}) {
   let mode = opts.mode;
   let existed = false;
   try { const st = fs.statSync(file); existed = true; if (mode == null) mode = st.mode & 0o777; }
-  catch (_) { /* new file */ }
+  catch (_) { /* new file */ _noteCatch("atomicStat-new", null); }
   if (mode == null) mode = 0o644;
 
   // Preserve the last known good copy BEFORE we touch anything (requirement 8).
@@ -150,11 +160,11 @@ function writeFileAtomicSync(file, data, opts = {}) {
     fd = undefined;
 
     // openSync's mode is subject to umask; set it explicitly.
-    try { fs.chmodSync(tmp, mode); } catch (_) { /* e.g. Windows: no-op */ }
+    try { fs.chmodSync(tmp, mode); } catch (e) { _noteCatch("chmod-noop", e); /* e.g. Windows: no-op */ }
 
     _renameWithRetry(tmp, file);            // ← the atomic step (see the function: Windows sharing)
   } catch (e) {
-    if (fd !== undefined) { try { fs.closeSync(fd); } catch (_) {} }
+    if (fd !== undefined) { try { fs.closeSync(fd); } catch (e) { _noteCatch("atomicFfClose", e); } }
     _unlinkQuiet(tmp);                      // never leave a partial file behind (requirement 4)
     throw e;                                // fail closed (requirement 7)
   }
@@ -251,7 +261,7 @@ function cleanupTemp(dir) {
   for (const n of names) {
     if (!/\.tmp-\d+-[a-z0-9]+-\d+$/.test(n)) continue;
     const p = path.join(dir, n);
-    try { fs.unlinkSync(p); removed.push(p); } catch (_) {}
+    try { fs.unlinkSync(p); removed.push(p); } catch (e) { _noteCatch("cleanupTempUnlink", e); }
   }
   return removed;
 }

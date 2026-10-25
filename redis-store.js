@@ -140,7 +140,11 @@ async function loadAllOptHL() {
                 const parts = k.split(':');
                 out.push({ inst: parts[2], strike: parts[3], type: parts[4], rec });
               }
-            } catch (_) {}
+            } catch (e) {
+              if (!client._optHlParseErrors) client._optHlParseErrors = 0;
+              client._optHlParseErrors++;
+              if (client._optHlParseErrors === 1) console.warn("[redis] loadAllOptHL JSON.parse failed: " + (e && e.message));
+            }
           }
           if (--pending === 0) resolve(out);
         });
