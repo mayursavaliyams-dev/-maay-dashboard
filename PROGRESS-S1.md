@@ -1272,3 +1272,26 @@ All 6 rules are non-P3; all logged rows carry a `reason`. Suite now passes 59/59
 - Aaj 19:0x loop ma 2 S1 test fix: news-details (scanned-PDF fixture — pdf.js byte-patch no-op thay che, ab real empty-text PDF fixture se 'scanned' path test thayo) 10/10 pass; alert-scorecard (T38/T72/T155 no 6 INFO_ONLY config-changes.jsonl row reconstruct karyu che) 59/59 pass.
 - 2 fix commit 32ae139b; 0 Dhan calls, no restart, no push (A25+A28 open). Pre-existing failures (estate-boundary §4, charges, alerts-engine S2, repo-integrity A27) unchanged.
 - Aaaglu: Mon 10-26 16:00 ma T138 tier-4 remaining + T21 NSE backfill + T22 Dhan shim (A29 = b safe default = NSE-only).
+
+---
+
+# 2026-10-25 19:5x S1 loop (hard stop 20:48, stop-new-work 20:40)
+
+## T138 batch 5 — commit affcd28e
+
+Named the 28 tier-4 silent catches left in server.js (the last of the 79 tier-4 sites
+identified at the 10-25 09:0x loop). Each  → 
+using the T138-tier-3 pattern. The 9 raw writes in tier 4 stay as-is (they are disk writes
+the bot does, not the perf-debt raw-write pattern).
+
+**Baseline:** catches 275 → 247 (lower only, same commit). PERF-DEBT.md regenerated.
+**Test:** perf-budget 47/47 PASS. server.js syntax OK. 0 Dhan calls, no push.
+
+### 3-line Gujarati summary
+- Aaj 19:5x loop ma T138 batch 5: server.js ma 28 tier-4 silent catches naam karu che
+  (_noteCatch pattern, T138-tier-3). Baseline catches 275→247 lower kiya, PERF-DEBT.md
+  regenerate kariya, perf-budget 47/47 PASS. Commit affcd28e.
+- Tier-4 kaam poora che: 79 sites (3 non-server.js + 28 server.js catches + 9 raw writes),
+  ab tier-4 data-writer ke 0 silent catches reh che. 0 Dhan calls, no push.
+- Aaaglu: T21 NSE backfill + T22 Dhan shim (A29 = b safe default = NSE-only),
+  baaki S1 TODOs owner decisions par (A25/A27/A28).
