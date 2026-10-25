@@ -1594,7 +1594,7 @@ function _loadOptCandles(inst, strike, type, days = 7) {
       const files = fs2.readdirSync(_optCandDir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().slice(-days);
       for (const f of files) {
         if (f.slice(0, 10) === today) continue;                        // today comes from memory (fresher)
-        try { const j = require('./safe-write').readJsonSync(path2.join(_optCandDir, f), { fallback: null }); if (j && j.series && j.series[key]) push(j.series[key]); } catch (_) {}
+        try { const j = require('./safe-write').readJsonSync(path2.join(_optCandDir, f), { fallback: null }); if (j && j.series && j.series[key]) push(j.series[key]); } catch (e) { _noteCatch('opt-cand-file-read', e); }
       }
     }
   } catch (e) { _noteCatch('opt-candles-dir-unreadable', e); }   // absent dir never throws (existsSync); this is UNREADABLE
@@ -1629,7 +1629,7 @@ async function _recordOiSnap(inst) {
     const arr = _oiSnaps[inst] || (_oiSnaps[inst] = []);
     arr.push({ t: Date.now(), atm: Number(chain.atmStrike) || 0, spot: Number(spot) || 0, byStrike });
     if (arr.length > 450) arr.shift();   // ~7.5 hrs of 1-min snapshots
-  } catch (_) {}
+  } catch (e) { _noteCatch('oi-snap-tick', e); }
 }
 setInterval(() => { if (getMarketSession().inMarketHours) ['NIFTY', 'SENSEX', 'BANKNIFTY'].forEach(i => _recordOiSnap(i)); }, 60 * 1000);
 setTimeout(() => { if (getMarketSession().inMarketHours) ['NIFTY', 'SENSEX', 'BANKNIFTY'].forEach(i => _recordOiSnap(i)); }, 8000); // baseline on boot
@@ -2384,7 +2384,7 @@ async function getLivePrice() {
     const quote = await _withTimeout(live.getSensexPrice(), QUOTE_TIMEOUT_MS, 'SENSEX quote');
     const p = Number(quote.price);
     if (p > 10000) { _livePrice = p; _livePriceAt = Date.now(); _observeIndexQuote('SENSEX', quote); _updateHL('SENSEX', p); return _livePrice; }
-  } catch (_) { /* fall through */ }
+  } catch (e) { _noteCatch('sensex-quote', e); /* fall through */ }
   // Fallback: Yahoo Finance real-time quote
   const yp = await _fetchYahooPrice();
   if (yp > 10000) { _livePrice = yp; _livePriceAt = _yahooPriceAt; _observeIndexQuote('SENSEX', { price: yp, at: _yahooPriceAt }, 'yahoo_fallback'); _updateHL('SENSEX', yp); }
@@ -2416,7 +2416,7 @@ async function getLiveBankNiftyPrice() {
       _updateHL('BANKNIFTY', p);
       return _bankNiftyLivePrice;
     }
-  } catch (_) { /* use cached */ }
+  } catch (e) { _noteCatch('banknifty-quote', e); /* use cached */ }
   if (!_bankNiftyLivePriceAt) throw new Error('No recorded BANKNIFTY quote is available');
   return _bankNiftyLivePrice;
 }
@@ -2542,7 +2542,7 @@ function _writeMarketState() {
       sensex: { orbHigh, orbLow, dayHigh, dayLow },
       nifty:  { orbHigh: niftyOrbHigh, orbLow: niftyOrbLow, dayHigh: niftyDayHigh, dayLow: niftyDayLow }
     }));
-  } catch (_) { /* best-effort */ }
+  } catch (e) { _noteCatch('market-state-persist', e); /* best-effort */ }
 }
 function _persistMarketState() {
   // Debounced — multiple calls within 2s collapse into one disk write
@@ -3492,7 +3492,7 @@ async function _buildOptionSnapshot(instrument = 'NIFTY') {
         try {
           const sig = optionAnalyzer._impliedVol(spot, strike, _bsmT, 0.065, ltp, type);
           if (sig > 0.001 && sig < 5) { iv = +(sig * 100).toFixed(2); bsm = optionAnalyzer._rawGreeks(spot, strike, _bsmT, 0.065, sig, type); }
-        } catch (_) {}
+        } catch (e) { _noteCatch('bsm-iv-solve', e); }
       }
       // C1c-9: pass `inst` so the fallback greeks use THIS instrument's real expiry
       // calendar. Previously getTimeToExpiry() hardcoded a "next Tuesday" ladder (SENSEX
@@ -5136,7 +5136,7 @@ gb2Engine.onTrade = (event, d) => {
 let _gb2ProbeAt = 0;
 app.get('/api/gamma-blast/v2', async (req, res) => {
   let session = null;
-  try { session = getMarketSession(); } catch (_) {}
+  try { session = getMarketSession(); } catch (e) { _noteCatch('gamma-blast-session', e); }
   const closed = !!(session && !session.inMarketHours);
   if (closed && Date.now() - _gb2ProbeAt > 60000) {
     _gb2ProbeAt = Date.now();
@@ -5498,12 +5498,12 @@ app.patch('/api/strategy-config', (req, res) => {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     let existing = {};
     if (fs.existsSync(CONFIG_OVERRIDE_PATH)) {
-      try { existing = require('./safe-write').readJsonSync(CONFIG_OVERRIDE_PATH, { fallback: null }) || {}; } catch(_) {}
+      try { existing = require('./safe-write').readJsonSync(CONFIG_OVERRIDE_PATH, { fallback: null }) || {}; } catch(e) { _noteCatch('config-overrides-read', e); }
     }
     const merged = { ...existing, ...applied };
     fs.writeFileSync(CONFIG_OVERRIDE_PATH, JSON.stringify(merged, null, 2));
     console.log('[config] persisted overrides:', applied);
-  } catch (err) {
+  } catch (err) { _noteCatch('config-overrides-persist', err);
     console.error('[config] persist failed:', err.message);
   }
 
@@ -6205,7 +6205,7 @@ setInterval(() => {
       _persistEod(dayStr, false);
       _writeMarketState();
     }
-  } catch (_) { /* never crash */ }
+  } catch (e) { _noteCatch('eod-tick', e); /* never crash */ }
 }, 60 * 1000);
 
 // ==================== EMA STACK (9/15/21/50/200) ====================
@@ -10735,7 +10735,7 @@ app.post('/api/stock-agents/run', express.json(), async (req, res) => {
     const mod = require('yahoo-finance2');
     const YF = mod.default || mod;
     const yf = (typeof YF === 'function') ? new YF() : YF;
-    try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (_) {}
+    try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (e) { _noteCatch('yahoo-suppress', e); }
     /* Required here rather than relying on the const declared ~1,100 lines below.
        It only ever runs at request time so the ordering is fine today, but a
        route that moved would fail with a TDZ ReferenceError and be reported as a
@@ -11271,8 +11271,8 @@ app.get('/api/quant', async (req, res) => {
   try {
     const A = agentsEngine.status();
     let S = {}, G = {};
-    try { S = strangleEngine.status(); } catch (_) {}
-    try { G = gammaBlastEngine.status(); } catch (_) {}
+    try { S = strangleEngine.status(); } catch (e) { _noteCatch('quant-strangle-status', e); }
+    try { G = gammaBlastEngine.status(); } catch (e) { _noteCatch('quant-gamma-status', e); }
     const num = v => Number(v) || 0;
 
     const engines = [
@@ -11583,7 +11583,7 @@ let _signalTracker;
 try { _signalTracker = signalHealth.loadState(_sigFs, _SIG_HEALTH_PATH, { window: 300, minSamples: 30 }); }
 catch (_) { _signalTracker = signalHealth.newTracker({ window: 300, minSamples: 30 }); }
 // seed the meta-calibrator from any persisted outcomes so calibration survives restarts
-try { for (const o of _signalTracker.outcomes) metaLabel.recordOutcome(_metaCalibrator, o.rawP, o.won); } catch (_) {}
+try { for (const o of _signalTracker.outcomes) metaLabel.recordOutcome(_metaCalibrator, o.rawP, o.won); } catch (e) { _noteCatch('seed-calibrator', e); }
 
 // ── Scheduled-Event Exclusion Filter (research #1: cut event/vol-spike tail risk) ──
 const eventRiskFilter = require('./event-risk-filter');
@@ -11616,7 +11616,7 @@ function _recordVRP(ctx) {
   if (_vrpLastRecord[ctx.inst] === today) return;               // one IV-vs-realized sample per trading day
   vrpMonitor.record(ctx.inst, c.ivImplied, c.realizedVol, Date.now());
   _vrpLastRecord[ctx.inst] = today;
-  try { _sigFs.writeFileSync(_VRP_PATH, JSON.stringify(vrpMonitor.toJSON(), null, 2)); } catch (_) {}
+  try { _sigFs.writeFileSync(_VRP_PATH, JSON.stringify(vrpMonitor.toJSON(), null, 2)); } catch (e) { _noteCatch('vrp-persist', e); }
   _recordGexVix(ctx, c, today);
 }
 
@@ -11634,10 +11634,10 @@ function _recordGexVix(ctx, c, today) {
 const { SignalPaperEngine } = require('./signal-paper-engine');
 const _SIG_PAPER_PATH = _sigPath.join(__dirname, 'data', 'signal-paper-positions.json');
 const signalPaperEngine = new SignalPaperEngine({ enabled: String(process.env.SIGNAL_PAPER_ENABLED || 'true') !== 'false' });
-try { signalPaperEngine.load(require('./safe-write').readJsonSync(_SIG_PAPER_PATH, { fallback: null })); } catch (_) {}
+try { signalPaperEngine.load(require('./safe-write').readJsonSync(_SIG_PAPER_PATH, { fallback: null })); } catch (e) { _noteCatch('signal-paper-load', e); }
 // apply persisted on/off from config-overrides if present
-try { if (_strangleCfg && typeof _strangleCfg.SIGNAL_PAPER_ENABLED === 'boolean') signalPaperEngine.enabled = _strangleCfg.SIGNAL_PAPER_ENABLED; } catch (_) {}
-function _persistSignalPaper() { try { _sigFs.writeFileSync(_SIG_PAPER_PATH, JSON.stringify(signalPaperEngine.toJSON(), null, 2)); } catch (_) {} }
+try { if (_strangleCfg && typeof _strangleCfg.SIGNAL_PAPER_ENABLED === 'boolean') signalPaperEngine.enabled = _strangleCfg.SIGNAL_PAPER_ENABLED; } catch (e) { _noteCatch('signal-paper-cfg', e); }
+function _persistSignalPaper() { try { _sigFs.writeFileSync(_SIG_PAPER_PATH, JSON.stringify(signalPaperEngine.toJSON(), null, 2)); } catch (e) { _noteCatch('signal-paper-persist', e); } }
 
 // One forward-test tick: open new defined-risk paper positions from the live plan,
 // mark open ones to market, close on target/stop/expiry, and feed realized outcomes
@@ -11708,7 +11708,7 @@ async function _assembleSignalContext(inst) {
 
   // days to expiry (gamma-blast detector, fallback 3)
   let dte = 3;
-  try { const exp = (gammaBlastEngine.status().detect || {})[inst]?.expiry; if (exp) dte = Math.max(0.5, (Date.parse(exp + 'T15:30:00+05:30') - Date.now()) / 86400000); } catch (_) {}
+  try { const exp = (gammaBlastEngine.status().detect || {})[inst]?.expiry; if (exp) dte = Math.max(0.5, (Date.parse(exp + 'T15:30:00+05:30') - Date.now()) / 86400000); } catch (e) { _noteCatch('gb-expiry-dte', e); }
 
   // regime (Phase 1)
   const regime = await _computeRegime(inst);
@@ -11727,7 +11727,7 @@ async function _assembleSignalContext(inst) {
 
   // direction head (master signal) — no learner pollution here
   let master = null;
-  try { master = await gatherMasterSignal(inst, { track: false }); } catch (_) {}
+  try { master = await gatherMasterSignal(inst, { track: false }); } catch (e) { _noteCatch('master-signal', e); }
 
   // live leg-quote fn for the paper executor (falls back to 0 for strikes outside the fetched chain)
   const quote = (strike, type) => { const r = rows.find(x => Number(x.strike) === Number(strike)); return r ? (type === 'CE' ? r.ceLtp : r.peLtp) : 0; };
@@ -11867,7 +11867,7 @@ app.get('/api/gex-vs-vix', (req, res) => {
 const { BrokerRegistry: _BrokerRegistry, CORE: _BROKER_CORE } = require('./broker-connector');
 app.get('/api/brokers', (req, res) => {
   const reg = new _BrokerRegistry();
-  try { reg.register((live && live.constructor && live.constructor.name) || 'active', live, { activate: true }); } catch (_) {}
+  try { reg.register((live && live.constructor && live.constructor.name) || 'active', live, { activate: true }); } catch (e) { _noteCatch('broker-register', e); }
   res.json({ ok: true, active: reg.activeName, contract: _BROKER_CORE, connectors: reg.list(), generatedAt: new Date().toISOString() });
 });
 
@@ -12127,7 +12127,7 @@ app.get('/api/agents/stock', async (req, res) => {
     const mod = require('yahoo-finance2');
     const YF = mod.default || mod;
     const yf = (typeof YF === 'function') ? new YF() : YF;
-    try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (_) {}
+    try { yf.suppressNotices && yf.suppressNotices(['yahooSurvey']); } catch (e) { _noteCatch('yahoo-suppress', e); }
     // ?deep=1 adds the broker-page panels: company profile, next earnings and
     // ex-dividend dates, the analyst rating distribution, shareholding, insider
     // filings, forward estimates, a computed technical block and similar stocks.
@@ -12158,21 +12158,21 @@ async function agentsTick() {
     const session = getMarketSession();
     const deps = { newsItems: newsEngine.items, masters: {}, chains: {}, expiries: {}, inMarketHours: session.inMarketHours };
     try { deps.vix = await eventEngine.getVix(); } catch (e) { _noteCatch('agents-vix', e); }
-    try { deps.eventRisk = (await eventEngine.eventRiskScore(5)).score; } catch (_) {}
+    try { deps.eventRisk = (await eventEngine.eventRiskScore(5)).score; } catch (e) { _noteCatch('agents-event-risk', e); }
     // IVP of India VIX vs its 1y range — gates the selling play (sell only rich premium)
     try {
       const hist = await eventEngine.getVixHistory(365);
       const ivp = volContext.ivRankPercentile(deps.vix?.value, hist);
       if (ivp.available) deps.ivp = ivp.ivPercentile;
-    } catch (_) {}
+    } catch (e) { _noteCatch('agents-ivp', e); }
     // Phase-1 VRP regime per instrument → the condor sell gate only fires on SELL-ON
     deps.regimes = {};
     if (session.inMarketHours) {
       for (const inst of agentsEngine.instruments) {
-        try { deps.regimes[inst] = (await _computeRegime(inst)).verdict; } catch (_) {}
+        try { deps.regimes[inst] = (await _computeRegime(inst)).verdict; } catch (e) { _noteCatch('agents-regime', e); }
       }
     }
-    try { const det = gammaBlastEngine.status().detect || {}; for (const i of agentsEngine.instruments) deps.expiries[i] = det[i]?.expiry || null; } catch (_) {}
+    try { const det = gammaBlastEngine.status().detect || {}; for (const i of agentsEngine.instruments) deps.expiries[i] = det[i]?.expiry || null; } catch (e) { _noteCatch('agents-expiry', e); }
     // masters (and their chains) for every instrument the agents run on (NIFTY,
     // SENSEX, BANKNIFTY) — only when the market is open. Outside hours the
     // pipeline still runs news → impact so the dashboard stays informative.
@@ -12182,7 +12182,7 @@ async function agentsTick() {
           const ms = await gatherMasterSignal(inst, { track: false });   // don't pollute the learner
           deps.masters[inst] = ms;
           if (ms._chain) deps.chains[inst] = { atm: ms._chain.atm, rows: ms._chain.strikes, step: ms._chain.step };
-        } catch (_) {}
+        } catch (e) { _noteCatch('agents-master', e); }
       }
     }
     const out = agentsEngine.tick(deps);
@@ -12882,7 +12882,7 @@ app.get('/api/opthl-archive', (req, res) => {
     const file = path2.join(_optHLDir, `${date}.json`);
     if (!fs2.existsSync(file)) {
       let availableDates = [];
-      try { availableDates = fs2.readdirSync(_optHLDir).filter(f => f.endsWith('.json')).map(f => f.replace('.json', '')).sort(); } catch (_) {}
+      try { availableDates = fs2.readdirSync(_optHLDir).filter(f => f.endsWith('.json')).map(f => f.replace('.json', '')).sort(); } catch (e) { _noteCatch('opt-hl-available-dates', e); }
       return res.status(404).json({ error: 'no archive for ' + date, availableDates });
     }
     const data = require('./safe-write').readJsonSync(file, { fallback: null });
@@ -14029,7 +14029,7 @@ app.get('/api/option-strike-history', async (req, res) => {
     }
     // days-to-expiry from the gamma-blast detector (falls back to 3) for greeks
     let dte = 3;
-    try { const exp = (gammaBlastEngine.status().detect || {})[inst]?.expiry; if (exp) dte = Math.max(0.5, (Date.parse(exp + 'T15:30:00+05:30') - Date.now()) / 86400000); } catch (_) {}
+    try { const exp = (gammaBlastEngine.status().detect || {})[inst]?.expiry; if (exp) dte = Math.max(0.5, (Date.parse(exp + 'T15:30:00+05:30') - Date.now()) / 86400000); } catch (e) { _noteCatch('gb-expiry-dte', e); }
     const buildLeg = (leg, type) => {
       if (!leg) return null;
       const ltp = +Number(leg.ltp || 0).toFixed(2), iv = +Number(leg.iv || 0).toFixed(2);
