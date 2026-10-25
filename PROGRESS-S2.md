@@ -238,3 +238,38 @@ latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
 No restart, no push. 4 S2 test files committed (selective add, 2f115ad6).
 0 Dhan calls. No background jobs / timers / crons / servers / watchers started.
 tmp/patch-alerts-crlf.js + tmp/patch-dash-signal.js removed (own temp).
+## 2026-10-25 20:3x — 4 CRLF test failures fixed (ui-broker-chart, ui-sensex-failclosed, ui-pop, ui-strategy) (S2 loop, hard stop 21:18, stop-new-work 21:10)
+
+**Work:** Committed 89d97c92f (4 S2-owned test files; same class as 2b9c00bd + 2f115ad6 — CRLF checkout breaks
+LF-only inline-script cutting in the tests, not the page files):
+
+- **ui-broker-chart** (was RED, "option-system.html parse() found"): the test read
+  `public/option-system.html` (CRLF) and ran the LF-anchored
+  `/function parse\(k, text\) \{[\s\S]*?\n  \}\n/` over it → never matched → `pm` null.
+  Fixed: `read('option-system.html').split('\r\n').join('\n')` before the regex. 182 passed.
+- **ui-sensex-failclosed** (was RED, "loadLiveTrades does not throw / catch" — trade.html cutter):
+  the LF-only `cutter` lost `pos` etc. from the vm snippet. Fixed: LF-normalize the trade.html
+  inline before `cutter(src)` (const→let + normalize). 48 passed.
+- **ui-pop** (was RED at compile, "has is not defined"): same cutter class on the pop.html
+  inline (`;\n` terminator scan over CRLF). Fixed: LF-normalize the matched inline string. 49 passed.
+- **ui-strategy** (was RED at compile, "esc is not defined"): same cutter class on the
+  strategy.html inline. Fixed: LF-normalize the matched inline string. 51 passed.
+
+No assertion loosened, no page file changed. All 26 S2 test files now green:
+ui-null-zero 68, ui-qa 155, ui-shell 107, ui-tokens 13, ui-contrast 18, ui-dash-trade 65,
+ui-fo-live 58, ui-tv-dhan 14, ui-subs 45, ui-learning 51, ui-best-of-best 13, ui-money-math 71,
+ui-links 70, ui-smoke-routes 10, ui-three-pages 98, ui-no-telegram 15, ui-width 30,
+ui-dashboard-signal 36, **ui-broker-chart 182, ui-sensex-failclosed 48, ui-pop 49,
+ui-strategy 51 (the 4 former reds)**, alerts-engine 175, perf-budget 47, fo-analyst 109,
+testing-rule 156.
+
+**Latency watch (Sunday 10-25, market closed):** GET /api/orb-scanner/ema-cross
+latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
+
+**MAILBOX:** S2→S1 FYI line appended for this batch (left uncommitted for S1's 21:00
+snapshot per the shared-file rule). No TASKS row needed — the 4 suites were already
+logged as "remaining reds" on the 19:3x line (no T-id ever assigned).
+
+No restart, no push, 0 Dhan calls, no background jobs / timers / crons / servers /
+watchers started. Only S2's own files touched: 4 test files + PROGRESS-S2.md committed;
+tmp/ patch scripts deleted (own temp).
