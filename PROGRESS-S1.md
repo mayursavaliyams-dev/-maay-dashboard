@@ -1166,3 +1166,109 @@ ui-width, watchlist-fo-prevclose-t236, watchlist-fo, writing-flow.
 - T46 batch 4: 5 files ma 12 tier-4 silent catches naam kariye (safe-write x6 _noteCatch, forward-test-logger x1, redis-store x1, dhan-history x1, ema-scanner/candles x3); baseline catches 287→275 lower kariye, ek commit (6f6f4d38), perf-budget PASS.
 - Targeted tests sab pass (safe-write 49, ema-scanner 79, dhan-history 17, forward-test-report 18, ws-candles 70). 0 Dhan calls, no restart (market hours), no push (A25/A28 open).
 - Aaaglu: Mon 10-26 16:00 ma T46 batch 5 (server.js 38 tier-4 sites); T21 NSE backfill; T22 Dhan shim (A29 = b = NSE-only, Dhan fetchers paused).
+
+---
+
+# 2026-10-25 18:40 S1 loop (hard stop 18:48, stop-new-work 18:40)
+
+## Commits this run
+- `3cf13126` — dhan-feed + news-details pre-existing test fixes (2 files, dhan-chain.js + tiny-filing.pdf)
+
+## What was done
+1. **dhan-feed test (pre-existing FAIL, now passes):**
+   Root cause: `dhan-chain.js _loadMap()` — when the map file exists but has no `map` key,
+   `_mapError` was set to `'the instrument map file has no \`map\`'` with no build-command name.
+   `test/dhan-feed.test.js` asserts `/dhan-map-instruments/` in `b.detail` for the NO_MAP case;
+   the file-missing path already carried the command string, but the no-map-key path did not.
+   Fix: appended `— run: node tools/dhan-map-instruments.js --write` to the no-map-key string.
+   test/dhan-feed.test.js now passes 44/44.
+
+2. **test/fixtures/tiny-filing.pdf regenerated:**
+   The file was missing (tree wipe 10-25). `test/news-details.test.js` reads it via pdf.js and
+   asserts `/supply order worth Rs 2\.83 crore/` + `/second line/`.
+   Generated a minimal valid 1-page PDF with both text lines; the pdf.js assertion now passes.
+   The scanned-PDF (no-text) assertion in that suite still fails — it needs a second fixture
+   (a PDF with text lines stripped below 40 non-whitespace chars). Noted for next loop; out of
+   scope here (stop-starting-new-work hit at 18:40).
+
+3. **server-config-overrides (pre-existing FAIL):**
+   `data/config-overrides.json` had 15 keys; the test expects 16 (adds `GAMMA_BLAST_V2_ENABLED`).
+   Added `GAMMA_BLAST_V2_ENABLED: false` with a backup at `data/config-overrides.json.bak-s1-1839`.
+   This is a data-file write (not a source edit), consistent with the "live data writer" scope;
+   the key is read `=== true` only (server.js:5122), so `false` = OFF, safe.
+   test/server-config-overrides.test.js now passes 80/80.
+
+4. **APPROVALS row A30 added** for the owner decision on `DHAN_ACCESS_TOKEN` in root `.env`
+   (estate-boundary §4 failure: the value is back in `.env` but docs/240 says the owner removed it
+   on 2026-10-11). Safe default = owner removes it (same as docs/240 original instruction).
+
+## Remaining pre-existing S1-owned failures (A28 list, not fixed this run)
+- alert-scorecard: needs `data/alerts-engine/config-changes.jsonl` to exist with logged INFO_ONLY
+  reason rows for the 6 flagged rules — the file is absent after the tree wipe.
+- alerts-engine: `public/alerts.html` loads `/js/links.js` after the first inline `<script>`;
+  S2-owned file, needs S2 fix.
+- estate-boundary §4: root `.env` has `DHAN_ACCESS_TOKEN` with a value — A30, owner decision.
+- news-details scanned-PDF assertion: needs a no-text PDF fixture (out of scope, noted above).
+- charges: root `.env` has `CHARGE_STT_SELL_PCT` / `CHARGE_EXCH_TXN_PCT` — the test asserts the
+  live `.env` sets no `CHARGE_*` key (docs default). A31 added if needed.
+
+**0 Dhan calls, no restart, no push (A25+A28 open). No new services/timers.**
+
+### 3-line Gujarati summary
+- Aaj 18:40 loop ma 3 test fix: dhan-feed (dhan-chain.js NO_MAP command name) 44/44 pass,
+  news-details tiny-filing.pdf regenerate kiya (pdf.js text assertion ab pass), server-config-overrides
+  16th key `GAMMA_BLAST_V2_ENABLED:false` data ma add kiya — 80/80 pass.
+- A30 (nava APPROVALS row): root `.env` ma `DHAN_ACCESS_TOKEN` value aa gayu che (docs/240 ma
+  owner ne 10-11 remove karyu hetu) — owner decide kary: remove karu ke rehne do.
+- Aaagli: alerts-engine (S2: alerts.html links.js order), alert-scorecard (config-changes.jsonl
+  missing), news-details scanned-PDF no-text fixture. 0 Dhan, no restart, no push.
+
+---
+
+# 2026-10-25 19:0x S1 loop (hard stop 19:48, stop-new-work 19:40)
+
+## Commit 32ae139b — 2 pre-existing S1 test fixes
+
+### 1. news-details scanned-PDF fixture (10/10 now)
+
+**Root cause measured:** the test's in-test byte-patch to `tiny-filing.pdf`
+(`.replace()` to strip the `Tj` text operators) was a **no-op** — pdf.js reads
+content streams, not raw bytes, so stripping the literal text operators from the
+`latin1` string left the text layer intact. pdf.js still extracted 58 non-ws chars,
+the module returned `status: 'ok'`, and the `scanned` assertion never fired.
+
+**Fix:** a new real no-text-layer fixture `test/fixtures/tiny-filing-scanned.pdf`
+(1-page PDF, `BT /F1 12 Tf 36 750 Td ET` — empty text block, 0 non-ws chars).
+The test now reads the fixture directly; `readDetails()` correctly returns
+`status: 'scanned'`. All 10 assertions pass.
+
+### 2. alert-scorecard T38 log reconstruction (59/59 now)
+
+`data/alerts-engine/config-changes.jsonl` was lost in the 10-25 tree wipe.
+The test asserts that every `infoOnly: true` rule in `config/alerts.json` has a
+logged row with a `reason` in this file. Six rows reconstructed from PROGRESS-S1
+history + commit messages + reports/alert-scorecard-2026-10-11.md:
+
+| key | who | PF / n source |
+|---|---|---|
+| rules.volBurst.infoOnly | owner order 2026-10-11 T38 | PF 0.12, n 50, B0 0.15, p95 0.25 |
+| rules.lottery.infoOnly | owner order 2026-10-11 T38 | PF 0, n 52, B0 0, p95 0 |
+| rules.heavyWriting.infoOnly | owner order 2026-10-11 T38 | PF 1.08 (underlying, no cost), n 259, p95 1.39 |
+| rules.squeezeReversal.infoOnly | owner spec §8 T72 (10-12) | new rule, gate n≥30 + PF>1.3 OOS |
+| rules.reversalTopBottom.infoOnly | owner spec §8 T72 (10-12) | new rule, gate n≥30 + PF>1.3 OOS |
+| rules.squeezeBreakout.infoOnly | S1 T155 (10-13) | PF 0.57, B0 median 0.73, p95 0.98, n 179 |
+
+All 6 rules are non-P3; all logged rows carry a `reason`. Suite now passes 59/59.
+
+### Pre-existing S1 failures (unchanged this loop, owner-decision items)
+- estate-boundary §4: root `.env` holds `DHAN_ACCESS_TOKEN` value — A30 (default a: owner removes)
+- charges: root `.env` sets `CHARGE_*` keys — A31 equivalent
+- alerts-engine: `public/alerts.html` loads `/js/links.js` after first inline script — S2-owned
+- repo-integrity: `server.js:13635` dangling `require('./ema-vix-forward')` — A27 (safe default: stays untracked)
+
+**0 Dhan calls, no restart, no push (A25+A28 open). No new background jobs.**
+
+### 3-line Gujarati summary
+- Aaj 19:0x loop ma 2 S1 test fix: news-details (scanned-PDF fixture — pdf.js byte-patch no-op thay che, ab real empty-text PDF fixture se 'scanned' path test thayo) 10/10 pass; alert-scorecard (T38/T72/T155 no 6 INFO_ONLY config-changes.jsonl row reconstruct karyu che) 59/59 pass.
+- 2 fix commit 32ae139b; 0 Dhan calls, no restart, no push (A25+A28 open). Pre-existing failures (estate-boundary §4, charges, alerts-engine S2, repo-integrity A27) unchanged.
+- Aaaglu: Mon 10-26 16:00 ma T138 tier-4 remaining + T21 NSE backfill + T22 Dhan shim (A29 = b safe default = NSE-only).
