@@ -54,7 +54,10 @@ function cutter(src) {
   };
 }
 function load(file, names, pre, extraCtx) {
-  const src = inlineOf(read(file)); const cut = cutter(src);
+  // CRLF checkout (every public/*.html is CRLF): normalize to LF before cutting, same as ui-dash-trade 2b9c00bd.
+  // Without this the `;` + LF terminator is never found and the wrong slice is cut (const inr lost -> inr is not defined).
+  let src = inlineOf(read(file)); src = src.split("\r\n").join("\n");
+  const cut = cutter(src);
   const ctx = Object.assign({ Number, Math, String, Object, Array, isFinite, parseFloat, console, Date, JSON, window: {} }, extraCtx || {});
   vm.createContext(ctx);
   vm.runInContext((pre || '') + '\n' + names.map(cut).join('\n') + '\nthis.api = {' + names.join(',') + '};', ctx);
