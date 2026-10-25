@@ -109,7 +109,7 @@ const numbersIn = html => (html.replace(/<[^>]+>/g, ' ').match(/\d[\d,]*\.?\d*/g
 
 /* ───────── 2. trade.html: PRICE_STALE card ───────── */
 (async () => {
-  const src = inlineOf(read('trade.html')); const cut = cutter(src);
+  let src = inlineOf(read('trade.html')); src = src.split('\r\n').join('\n'); const cut = cutter(src);   // CRLF checkout: normalize before the LF-only cutter (2b9c00bd class)
   ok(/sensex-failclosed\.js/.test(read('trade.html')), 'trade.html loads /js/sensex-failclosed.js');
   const doc = stubDom();
   const caught = [];

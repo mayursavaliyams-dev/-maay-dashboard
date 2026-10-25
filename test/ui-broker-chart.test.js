@@ -385,7 +385,7 @@ eq(C.brokerFromApi({ keys: [{ key: 'brokerChart.name', value: 'Angel One' }, { k
   eq(P7.posts[1] && P7.posts[1].body.patch, { 'brokerChart.broker': 'Dhan', 'brokerChart.baseUrl': 'https://tv.dhan.co' }, 'live: owner value → dotted patch, strings as typed, only the changed keys');
 
   // ── 7. generic Save form parse(): S1's new 'text' / 'url' kinds (the main table skips brokerChart.*, future keys use these) ──
-  const OS = read('option-system.html');
+  const OS = read('option-system.html').split('\r\n').join('\n');   // CRLF checkout: LF-only terminator scan (same as 2b9c00bd)
   const pm = /function parse\(k, text\) \{[\s\S]*?\n  \}\n/.exec(OS);
   ok(!!pm, 'option-system.html parse() found');
   const parse = vm.runInNewContext('var HHMM = /^([01]\\d|2[0-3]):[0-5]\\d$/;' + pm[0] + ';parse', {});

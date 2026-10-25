@@ -27,7 +27,7 @@ let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
 const PUB = path.join(__dirname, '..', 'public');
 const page = fs.readFileSync(path.join(PUB, 'strategy.html'), 'utf8');
-const inline = (page.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '';
+const inline = ((page.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '').split('\r\n').join('\n');   // CRLF checkout: LF-only cutter (2b9c00bd class)
 // comments may quote the old bug (the lot table, `|| 75`); assertions about CODE read this
 const code = inline.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const EVIL = '<img src=x onerror=alert(1)>';
