@@ -134,7 +134,10 @@ class StockNewsStore {
          forget the ids so the next tick tries again rather than losing them. */
       this.stats.written -= lines.length; this.stats.writeErrors++;
       this.stats.lastWriteError = e.message;
-      for (const l of lines) { try { this._seen.delete(JSON.parse(l).id); } catch (_) { /* the line we just built */ } }
+      for (const l of lines) {
+        try { this._seen.delete(JSON.parse(l).id); }
+        catch (e) { this.stats.writeErrors++; this.stats.lastWriteError = e.message; }  // T46: undo failure named and counted
+      }
       return { written: 0, skipped, day, error: e.message };
     }
   }
@@ -181,7 +184,12 @@ class StockNewsStore {
     const day = istDate(this._now());
     const all = this.days();
     let bytes = 0;
-    for (const d of all) { try { bytes += fs.statSync(this.file(d)).size; } catch (_) { /* a file removed under us */ } }
+    let statMiss = null;
+    for (const d of all) {
+      try { bytes += fs.statSync(this.file(d)).size; }
+      catch (e) { statMiss = d + ': ' + (e.code || e.message); }  // T46: a file removed under us — named, not silent
+    }
+    if (statMiss) this.stats.statMiss = statMiss;
     return { dir: this.dir, schema: SCHEMA, today: day, todayRows: this.read(day).rows.length,
              days: all.length, firstDay: all[0] || null, lastDay: all[all.length - 1] || null, bytes,
              ...this.stats,

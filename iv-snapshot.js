@@ -64,16 +64,27 @@ function emptyRow(date, underlying, kind, reason) {
 }
 const hasValues = (r) => !!r && [r.atmCeIv, r.atmPeIv, r.atmStraddle, r.spot].some((v) => v != null);
 
+// T46: torn lines are counted and named, never silently skipped
 function readLines(file) {
   let txt; try { txt = fs.readFileSync(file, 'utf8'); } catch (_) { return null; }
   const out = [];
-  for (const l of txt.split('\n')) { if (!l.trim()) continue; try { out.push(JSON.parse(l)); } catch (_) { /* torn line — skipped */ } }
+  let bad = 0, lastBad = null;
+  for (const l of txt.split('\n')) {
+    if (!l.trim()) continue;
+    try { out.push(JSON.parse(l)); }
+    catch (e) { bad++; lastBad = path.basename(file) + ': ' + e.message; }
+  }
+  readLines.lastBadLine = lastBad;
+  readLines.badLines = bad;
   return out;
 }
 
 function universe() {
-  try { const j = JSON.parse(fs.readFileSync(P.universe(), 'utf8')); return (j.stocks || []).filter((r) => r && r.f === 1).map((r) => String(r.s).toUpperCase()).sort(); }
-  catch (_) { return []; }
+  let j;
+  try { j = require('./safe-write.js').readJsonSync(P.universe(), { fallback: null }); }
+  catch (e) { console.warn('[iv-snapshot] universe unreadable (' + e.message + ') — no F&O symbols'); return []; }
+  if (!j) return [];
+  return (j.stocks || []).filter((r) => r && r.f === 1).map((r) => String(r.s).toUpperCase()).sort();
 }
 
 /** stock rows from data/stock-options/<day>.jsonl */

@@ -145,17 +145,21 @@ function archive({ dir = srcDir(), to = archiveDir(), keep = KEEP, today = istDa
 function readDay(day, { dir = srcDir(), to = archiveDir() } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day))) return null;
   const live = path.join(dir, `${day}.json`);
-  if (fs.existsSync(live)) return JSON.parse(fs.readFileSync(live, 'utf8'));
+  if (fs.existsSync(live)) return require('./safe-write.js').readJsonSync(live, { fallback: null });
   const gz = path.join(to, day.slice(0, 7), `${day}.json.gz`);
-  if (fs.existsSync(gz)) return JSON.parse(zlib.gunzipSync(fs.readFileSync(gz)).toString('utf8'));
+  if (fs.existsSync(gz)) { const raw = zlib.gunzipSync(fs.readFileSync(gz)).toString('utf8'); try { return JSON.parse(raw); } catch (e) { console.warn('[opt-candles-archive] corrupt gz ' + gz + ': ' + e.message); return null; } }
   return null;
 }
 
 /** Every day available in either place, sorted. */
 function listDays({ dir = srcDir(), to = archiveDir() } = {}) {
   const s = new Set();
-  try { for (const f of fs.readdirSync(dir)) if (DATED.test(f)) s.add(f.slice(0, 10)); } catch (_) {}
-  try { for (const m of fs.readdirSync(to)) { if (!/^\d{4}-\d{2}$/.test(m)) continue; for (const f of fs.readdirSync(path.join(to, m))) if (/^\d{4}-\d{2}-\d{2}\.json\.gz$/.test(f)) s.add(f.slice(0, 10)); } } catch (_) {}
+  let miss = null;
+  try { for (const f of fs.readdirSync(dir)) if (DATED.test(f)) s.add(f.slice(0, 10)); }
+  catch (e) { miss = 'live dir: ' + (e.code || e.message); }
+  try { for (const m of fs.readdirSync(to)) { if (!/^\d{4}-\d{2}$/.test(m)) continue; for (const f of fs.readdirSync(path.join(to, m))) if (/^\d{4}-\d{2}-\d{2}\\.json\\.gz$/.test(f)) s.add(f.slice(0, 10)); } }
+  catch (e) { miss = (miss ? miss + '; ' : '') + 'archive: ' + (e.code || e.message); }
+  if (miss) console.warn('[opt-candles-archive] listDays partial — ' + miss + '; a missing dir means no days, not an empty dir');
   return [...s].sort();
 }
 
@@ -167,7 +171,7 @@ function restoreAll(outDir, { to = archiveDir(), dir = srcDir() } = {}) {
   for (const day of listDays({ dir: path.join(outDir, '__none__'), to })) {
     const target = path.join(outDir, `${day}.json`);
     if (fs.existsSync(target)) continue;
-    fs.writeFileSync(target, zlib.gunzipSync(fs.readFileSync(path.join(to, day.slice(0, 7), `${day}.json.gz`))));
+    require('./safe-write.js').writeFileAtomicSync(target, zlib.gunzipSync(fs.readFileSync(path.join(to, day.slice(0, 7), `${day}.json.gz`))));  // T46: atomic write
     n++;
   }
   return n;

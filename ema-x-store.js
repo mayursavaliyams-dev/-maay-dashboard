@@ -26,6 +26,20 @@ const TABLES = {
 };
 const SIGNAL_COLS = TABLES.signals.split(',').map((s) => s.trim().split(' ')[0]);
 
+// T46 (PERF-DEBT tier-4): name every silent catch — count it, log first occurrence + at most one per 10 min, keep the fallback.
+const _catchNotes = Object.create(null);
+function _noteCatch(tag, e, fallback) {
+  const m = _catchNotes[tag] || (_catchNotes[tag] = { n: 0, last: 0 });
+  m.n++;
+  const now = Date.now();
+  if (now - m.last > 600000) {
+    m.last = now;
+    console.warn('[ema-x-store] ' + tag + ' (' + (e && e.message || String(e)) + ') — ' + (fallback || 'kept') + ', n=' + m.n);
+  }
+}
+
+module.exports._catchNotes = _catchNotes;  // test-observable; the store keeps its fallbacks
+
 function sqliteOrNull() {
   try {
     const orig = process.emitWarning;
@@ -41,10 +55,10 @@ class Store {
     if (SQ && SQ.DatabaseSync) {
       this.kind = 'sqlite';
       this.db = new SQ.DatabaseSync(path.join(dir, 'ema-x.db'));
-      try { this.db.exec('PRAGMA journal_mode = WAL'); } catch (_) {}
+      try { this.db.exec('PRAGMA journal_mode = WAL'); } catch (e) { _noteCatch('pragma-wal', e, 'journal mode kept as-is'); }
       for (const [t, cols] of Object.entries(TABLES)) this.db.exec(`CREATE TABLE IF NOT EXISTS ${t} (${cols})`);
       this.db.exec('CREATE INDEX IF NOT EXISTS signals_day ON signals (day, candle_start)');
-      for (const [t, col] of [['signals', 'ema100 REAL'], ['ema_values', 'ema100 REAL'], ['signals', 'outcome TEXT']]) { try { this.db.exec(`ALTER TABLE ${t} ADD COLUMN ${col}`); } catch (_) {} }   // 02-10: EMA 100 + alert outcome (older files lack the columns)
+      for (const [t, col] of [['signals', 'ema100 REAL'], ['ema_values', 'ema100 REAL'], ['signals', 'outcome TEXT']]) { try { this.db.exec(`ALTER TABLE ${t} ADD COLUMN ${col}`); } catch (e) { _noteCatch('alter-add-column', e, 'column already present'); } }   // T46: named; 02-10: EMA 100 + alert outcome (older files lack the columns)
     } else {
       this.kind = 'jsonl';
       this.keys = new Set(); this.sig = [];
@@ -63,7 +77,7 @@ class Store {
     if (this.kind !== 'sqlite' || this._txDepth) { this._txDepth = (this._txDepth || 0) + 1; try { return fn(); } finally { this._txDepth--; } }
     this._txDepth = 1; this.db.exec('BEGIN');
     try { const v = fn(); this.db.exec('COMMIT'); return v; }
-    catch (e) { try { this.db.exec('ROLLBACK'); } catch (_) {} throw e; }
+    catch (e) { try { this.db.exec('ROLLBACK'); } catch (e2) { _noteCatch('tx-rollback', e2, 'transaction left for next statement'); } throw e; }
     finally { this._txDepth = 0; }
   }
   counts(day) {
@@ -155,13 +169,13 @@ class Store {
   }
   log(level, what, detail) {
     const row = { at: Date.now(), level, what, detail: detail === undefined ? null : typeof detail === 'string' ? detail : JSON.stringify(detail) };
-    try { if (this.kind === 'sqlite') this.db.prepare('INSERT INTO system_logs (at, level, what, detail) VALUES (?, ?, ?, ?)').run(row.at, row.level, row.what, row.detail); else this._append('system_logs', row); } catch (_) {}
+    try { if (this.kind === 'sqlite') this.db.prepare('INSERT INTO system_logs (at, level, what, detail) VALUES (?, ?, ?, ?)').run(row.at, row.level, row.what, row.detail); else this._append('system_logs', row); } catch (e) { _noteCatch('system-log-write', e, 'log row dropped'); }
   }
   logs(limit = 50) {
     if (this.kind === 'sqlite') return this.db.prepare('SELECT * FROM system_logs ORDER BY id DESC LIMIT ?').all(limit).map((r) => ({ ...r }));
     return this._read('system_logs').slice(-limit).reverse();
   }
-  close() { try { if (this.db) this.db.close(); } catch (_) {} }
+  close() { try { if (this.db) this.db.close(); } catch (e) { _noteCatch('db-close', e, 'process exit still clean'); } }
 }
 
 module.exports = { Store, TABLES, SIGNAL_COLS };

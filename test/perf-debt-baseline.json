@@ -1,9 +1,9 @@
 {
   "rule": "LOWER ONLY. test/perf-budget.test.js fails if a count goes above this baseline, if this baseline is above the committed one (git HEAD), or if a count drops below it without the baseline being lowered in the same commit. Never raise a number here; never raise the hard limits in the test (writes 10, reads 13, catches 112). Sites: PERF-DEBT.md (node tools/perf-debt-report.js).",
   "scope": "server.js require graph + public/js (test/perf-scan.js)",
-  "writes": 61,
-  "reads": 77,
-  "catches": 300,
+  "writes": 59,
+  "reads": 73,
+  "catches": 287,
   "updatedAt": "2026-10-25",
-  "updatedBy": "S1 2026-10-15: AmiBroker free-data build (docs/AMIBROKER-FREE-DATA.md) + perf-debt batch 1: 18 unvalidated JSON.parse(readFileSync) sites converted to safe-write readJsonSync (server.js 9, dhan-history/chain/auth 3, ema-scanner/config+ivoi+upstox-history+index 6) via tools/perf-debt-fix.js — reads 96 -> 78 (count 94 on a dirty tree). Earlier: 61/94/304 by S1 T77. · 2026-10-25 T138: fixed unvalidated JSON.parse in 3 new mount files (best-of-best, earnings-calendar, fo-lots) + data-explorer-mount + move-watch; reads 82->77, catches 308->304 (all sites named, no empty catches). · 2026-10-25 T138 tier-3: named the 4 tier-3 silent catches in server.js (crash-guard-log, confluence-bias, early-signals-analytics, hl-accuracy-analytics) via _noteCatch — catches 304 -> 300."
+  "updatedBy": "S1 2026-10-15: AmiBroker free-data build (docs/AMIBROKER-FREE-DATA.md) + perf-debt batch 1: 18 unvalidated JSON.parse(readFileSync) sites converted to safe-write readJsonSync (server.js 9, dhan-history/chain/auth 3, ema-scanner/config+ivoi+upstox-history+index 6) via tools/perf-debt-fix.js — reads 96 -> 78 (count 94 on a dirty tree). Earlier: 61/94/304 by S1 T77. · 2026-10-25 T138: fixed unvalidated JSON.parse in 3 new mount files (best-of-best, earnings-calendar, fo-lots) + data-explorer-mount + move-watch; reads 82->77, catches 308->304 (all sites named, no empty catches). · 2026-10-25 T138 tier-3: named the 4 tier-3 silent catches in server.js (crash-guard-log, confluence-bias, early-signals-analytics, hl-accuracy-analytics) via _noteCatch — catches 304 -> 300. - 2026-10-25 T46 batch 3: 14 tier-4 data-writer sites fixed across ema-x-store, iv-snapshot, opt-candles-archive, upstox-candles, stock-news-store; writes 61->59, reads 77->73, catches 300->287."
 }

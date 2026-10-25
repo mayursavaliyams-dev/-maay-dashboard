@@ -53,7 +53,7 @@ class UpstoxHistory {
     this.masterLoader = o.masterLoader || null;
     this._q = Promise.resolve(); this._last = 0; this._calls = [];
     this._master = null; this._masterDay = null;
-    this.stats = { calls: 0, ok: 0, failed: 0, refusedBudget: 0, rate429: 0, lastError: null, masterRows: null };
+    this.stats = { calls: 0, ok: 0, failed: 0, refusedBudget: 0, rate429: 0, lastError: null, masterRows: null, masterRebuiltReason: null, masterCacheError: null, lastParseError: null };
   }
 
   enabled() { return !!String(this._token || '').trim(); }
@@ -85,7 +85,7 @@ class UpstoxHistory {
       const r = await this.fetchImpl(url, { headers: { Authorization: `Bearer ${String(this._token).trim()}`, Accept: 'application/json' },
         signal: AbortSignal.timeout(Number(process.env.UPSTOX_TIMEOUT_MS) || 15000) });
       const text = await r.text();
-      let j = null; try { j = JSON.parse(text); } catch (_) { /* reported below */ }
+      let j = null; try { j = JSON.parse(text); } catch (e) { this.stats.lastParseError = e.message; }  // T46: named, reported below with the status
       if (r.status < 200 || r.status >= 300 || (j && j.status === 'error')) {
         this.stats.failed++;
         const why = (j && j.errors && j.errors[0] && (j.errors[0].message || j.errors[0].errorCode)) || text.slice(0, 160);
@@ -104,7 +104,12 @@ class UpstoxHistory {
     if (this._master && this._masterDay === today) return this._master;
     const file = this.dir ? path.join(this.dir, `upstox-instruments-${today}.json`) : null;
     if (file && fs.existsSync(file)) {
-      try { this._master = JSON.parse(fs.readFileSync(file, 'utf8')); this._masterDay = today; this.stats.masterRows = Object.keys(this._master.opt).length + Object.keys(this._master.eq).length; return this._master; } catch (_) { /* rebuilt below */ }
+      let jm; let jmErr = null;
+      try { jm = require('./safe-write.js').readJsonSync(file, { fallback: null }); }
+      catch (e) { jmErr = e.message; }
+      if (jmErr) this.stats.masterRebuiltReason = 'corrupt cache ' + file + ': ' + jmErr;  // T46: named, shown in status()
+      if (jm) { this._master = jm; this._masterDay = today; this.stats.masterRows = Object.keys(this._master.opt).length + Object.keys(this._master.eq).length; return this._master; }
+      // cache missing or corrupt — rebuilt below
     }
     const rows = [];
     if (this.masterLoader) rows.push(...(await this.masterLoader()));
@@ -130,7 +135,7 @@ class UpstoxHistory {
     this._master = { day: today, eq, opt };
     this._masterDay = today;
     this.stats.masterRows = Object.keys(eq).length + Object.keys(opt).length;
-    if (file) { try { fs.mkdirSync(this.dir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(this._master)); } catch (_) { /* memory copy still serves */ } }
+    if (file) { try { fs.mkdirSync(this.dir, { recursive: true }); require('./safe-write.js').writeJsonSync(file, this._master); } catch (e) { this.stats.masterCacheError = e.message; } }  // T46: atomic + validated write; error named, memory copy still serves
     return this._master;
   }
 
