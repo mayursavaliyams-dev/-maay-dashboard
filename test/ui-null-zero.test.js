@@ -83,7 +83,9 @@ ok(cfgTxt(0, String) === '0' && cfgTxt(1.5, (n) => n.toFixed(1) + 'x') === '1.5x
 ok(/iv\.iv == null \|\| !Number\.isFinite\(Number\(iv\.iv\)\) \? '—'/.test(sm), 'strangle-monitor: missing live IV → "—"');
 
 // ── 4. signal-heatmap.html Day BT strip ──
-const sh = read('signal-heatmap.html');
+let sh = read('signal-heatmap.html');
+// CRLF-normalize so the LF-only regexes below match this checkout's CRLF files
+sh = sh.split("\r\n").join("\n");
 for (const id of ['btMode', 'btSignals', 'btTrades', 'btClosed', 'btPoints', 'btWin', 'btOpen']) {
   ok(new RegExp('id="' + id + '">—</div>').test(sh), `signal-heatmap: #${id} starts as "—"`);
 }

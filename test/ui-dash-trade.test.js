@@ -34,32 +34,47 @@ function cutter(src) {
   return function cut(name) {
     let i = src.indexOf('function ' + name + '(');
     if (i < 0) {
-      /* match `const inr = ...` including an arrow function RHS (`v => ...`) */
-      const m = new RegExp('(const|let|var)\\s+' + name + '\\b\\s*=').exec(src);
+      /* match `const name = ...` (arrow, function, object, number) or `let/var name = ...` */
+      const m = new RegExp('\\b(const|let|var)\\s+' + name + '\\b\\s*=').exec(src);
       if (!m) throw new Error('not found: ' + name);
       i = m.index;
-      /* find the end of the statement: the first `;\n` that is not inside the arrow body */
       const start = i + m[0].length;
-      /* count braces and find the line containing the closing `)` of the arrow, then `;\n` */
-      let d = 0, j = start;
-      while (j < src.length && (d === 0 || j < start + 200)) {
-        if (src[j] === '{') d++;
-        else if (src[j] === '}') { d--; if (d === 0 && j > start + 5) { j++; break; } }
+      /* Brace-counting terminator scan: count { } depth; when depth returns
+         to 0 at a position > start (i.e. a closing brace), the statement ends
+         at the next ';'.  For non-brace forms (number, arrow without braces,
+         object literal that is a single line), depth stays 0 and we look for
+         the first ';'+newline.  This handles both `const X = 13;` and
+         `const X = { a: 1 };` and `const X = v => { ... };` */
+      let depth = 0, j = start, foundTerm = -1;
+      while (j < src.length) {
+        const ch = src[j];
+        if (ch === '{') depth++;
+        else if (ch === '}') {
+          depth--;
+          if (depth === 0 && j > start) { /* found the closing brace of the RHS */
+            /* look for the ';' after this '}' */
+            const e = src.indexOf(';', j);
+            foundTerm = (e >= 0 ? e + 1 : j + 1);
+            break;
+          }
+        }
+        else if (ch === ';' && depth === 0) { foundTerm = j + 1; break; }
         j++;
       }
-      if (j >= src.length || src[j] !== '\n') {
-        const e = src.indexOf(';\n', start);
-        return src.slice(i, e + 1);
-      }
-      return src.slice(i, j + 1);
-    }
-    let d = 0, j = src.indexOf('{', src.indexOf(')', i));
+      if (foundTerm < 0) foundTerm = src.length;
+      return src.slice(i, foundTerm);
+    }let d = 0, j = src.indexOf('{', src.indexOf(')', i));
     for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}') { d--; if (!d) break; } }
     return src.slice(i, j + 1);
   };
 }
 function load(file, names, pre, extra) {
-  const src = inlineOf(read(file)); const cut = cutter(src);
+  let src = inlineOf(read(file));
+// CRLF-normalize: page files are CRLF on this checkout; cutter() and the vm
+// snippet work correctly on LF.  String.fromCharCode avoids heredoc backslash
+// stripping that would break the regex literals above.
+src = src.split(String.fromCharCode(13) + String.fromCharCode(10)).join(String.fromCharCode(10));
+const cut = cutter(src);
   const ctx = Object.assign({ Number, Math, String, Object, Array, Set, isFinite, parseFloat, console, Date, JSON, window: {} }, extra || {});
   vm.createContext(ctx);
   vm.runInContext((pre || '') + '\n' + names.map(cut).join('\n') + '\nthis.api = {' + names.join(',') + '};', ctx);
