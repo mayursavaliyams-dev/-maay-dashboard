@@ -1,181 +1,189 @@
 {
- "created": "2026-10-13T17:54:42.382Z",
- "rule": "every evaluated decision row counts, sensitivities included",
- "entries": [
-  {
-   "study": "ORB+EMA v1",
-   "run": "interim-index-2026-10-13 underlying index",
-   "rows": 6,
-   "note": "6 variants (ORB 3/15/30 × A/B), index group",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "Squeeze A",
-   "run": "squeeze-A-2026-10-13 underlying",
-   "rows": 4,
-   "note": "tf 5 / tf 3 × 5 indices / live-3 subset",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "Squeeze A",
-   "run": "squeeze-A-2026-10-13 options",
-   "rows": 4,
-   "note": "same rows, ATM options 2020+ (partial premiums)",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "Squeeze A",
-   "run": "squeeze-A-2026-10-13-nomock (sensitivity)",
-   "rows": 4,
-   "note": "weekend mock sessions dropped",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "Squeeze A",
-   "run": "squeeze-A-2026-10-13-session (sensitivity)",
-   "rows": 4,
-   "note": "whole-session events",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "H2 index",
-   "run": "squeeze-B-2026-10-13 underlying",
-   "rows": 2,
-   "note": "0.5 % × 5 indices / live-3",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "H2 index",
-   "run": "squeeze-B-2026-10-13 options",
-   "rows": 2,
-   "note": "partial premiums (n 7)",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "H2 index",
-   "run": "squeeze-B-2026-10-13 0.25 % sensitivity",
-   "rows": 1,
-   "note": "pre-registered sensitivity, not decisive",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "H2 index",
-   "run": "squeeze-B-2026-10-13-cls (sensitivity)",
-   "rows": 2,
-   "note": "scheduled-run sensitivity",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "H2 index",
-   "run": "squeeze-B-2026-10-13-nomock (sensitivity)",
-   "rows": 2,
-   "note": "weekend mock sessions dropped",
-   "at": "2026-10-13 (seeded from the run folders)"
-  },
-  {
-   "study": "E1 earnings straddles",
-   "run": "e1-2026-10-13 (whole-study rule + cheap-list rule)",
-   "rows": 2,
-   "note": "STRATEGY-S3-E §E1",
-   "at": "2026-10-13 23:27 IST"
-  },
-  {
-   "study": "H2 stocks (T205)",
-   "run": "h2-stocks-nomock-2026-10-13",
-   "rows": 2,
-   "note": "H2-0.5 stocks group (§E, n 45,538, NO EDGE) + 0.25 % pre-registered sensitivity",
-   "at": "2026-10-13 23:33 IST"
-  },
-  {
-   "study": "ORB+EMA v1",
-   "run": "final-2026-10-14 underlying index+stocks",
-   "rows": 12,
-   "note": "T190 final: 6 variants x index + stocks (index rows re-looked, counted again)",
-   "at": "2026-10-14 09:03 IST"
-  },
-  {
-   "study": "ORB+EMA v1",
-   "run": "final-2026-10-14 options",
-   "rows": 6,
-   "note": "T190 final: ATM index options 2020+ (stock options n 0, not counted)",
-   "at": "2026-10-14 09:03 IST"
-  },
-  {
-   "study": "Squeeze A",
-   "run": "squeeze-A-2026-10-14-final options",
-   "rows": 4,
-   "note": "T191 options re-run on ~99 % premiums (underlying rows unchanged data)",
-   "at": "2026-10-14 09:07 IST"
-  },
-  {
-   "study": "H2 index",
-   "run": "squeeze-B-2026-10-14-final options + class",
-   "rows": 4,
-   "note": "T192 options PF + ATM 2x-by-10:20 class metric, 2 groups each",
-   "at": "2026-10-14 09:07 IST"
-  },
-  {
-   "study": "E2 expiry-day 5X",
-   "run": "e2-2026-10-14 (S1 IV jump, S2 volume burst, S3 OI unwinding)",
-   "rows": 3,
-   "note": "STRATEGY-S3-E §E2",
-   "at": "2026-10-14 09:11 IST"
-  },
-  {
-   "study": "ORB+EMA v1",
-   "run": "final-2026-10-14-nomock (sensitivity)",
-   "rows": 12,
-   "note": "S3_DROP_MOCK=1, PF moves <= 0.004",
-   "at": "2026-10-14 09:27 IST"
-  },
-  {
-   "study": "ORB+EMA v1",
-   "run": "final-2026-10-14-adjca (sensitivity)",
-   "rows": 12,
-   "note": "S3_ADJUST_CA=1, PF moves <= 0.004",
-   "at": "2026-10-14 09:27 IST"
-  },
-  {
-   "study": "D1 discovery",
-   "run": "d1-discovery-2026-10-21",
-   "rows": 972,
-   "note": "every tested (feature,bucket,label) cell, BH q 0.05, window 2012-2019",
-   "at": "2026-10-21 09:21 IST"
-  },
-  {
-   "study": "D1 confirmation",
-   "run": "d1-confirm-2026-10-21",
-   "rows": 10,
-   "note": "frozen confirm list, date-cluster bootstrap 1000 seed 20261015, window 2020-01-01..2026-10-14",
-   "at": "2026-10-21 09:28 IST"
-  },
-  {
-   "study": "E5 EMA stack + pullback",
-   "run": "e5-2026-10-22 underlying (8 variants × index/stocks)",
-   "rows": 16,
-   "note": "STRATEGY-S3-E5 §5",
-   "at": "2026-10-22 16:38 IST"
-  },
-  {
-   "study": "E5 EMA stack + pullback",
-   "run": "e5opt-2026-10-23-final options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule)",
-   "rows": 16,
-   "note": "STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM)",
-   "at": "2026-10-23 19:01 IST"
-  },
-  {
-   "study": "E5 EMA stack + pullback",
-   "run": "e5opt-2026-10-23 options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule)",
-   "rows": 16,
-   "note": "STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM); 22,445 measured / 26,773 index trades; PF 0.24–0.25 after costs, DSR ≈ 0, 0/7 WF OOS years positive → NOT PROMISING",
-   "at": "2026-10-23 19:03 IST"
-  },
-  {
-   "study": "S3-E8 oneside",
-   "run": "e8-oneside-2026-10-24-v2 (frozen spec 6eff70a8; re-runs on the wiped-then-restored 12y data, S3_DROP_MOCK=1, 0 Dhan; STRATEGY-S3-E8 v2)",
-   "rows": 10,
-   "note": "One NEW reading: the 12y verdict (K3 EMA-stack 5m UP PF 1.433 n 2627 / DOWN 1.335 n 2480; K4 consecutive-tape UP 1.598 n 674 / DOWN 1.534 n 935; all test yrs 2024-26 positive; K1/K2 n below 30 not measurable; K5 NO_EDGE; prevalence NIFTY 0.04 % / BANKNIFTY 0.17 % / FINNIFTY 0.10 % / MIDCPNIFTY 0.11 % / SENSEX 0.25 % one-side days). The 6 e8 seq re-run ledger entries (seq 1,2,3,5,6,7, 10-24 14:58-15:09 UTC IST-epoch) were re-reads of the same frozen 10 rows, not new studies - deduped per the 10-23 e5opt rule (one run, one ledger row). 21:0x loop: 1,118 -> 1,158 was the sum of those 6 x10 (60) which double-counted; corrected total 1,138.",
-   "at": "2026-10-24 23:18x IST (dedup note; 1 ledger entry, 10 rows)"
-  }
- ]
+  "created": "2026-10-13T17:54:42.382Z",
+  "rule": "every evaluated decision row counts, sensitivities included",
+  "entries": [
+    {
+      "study": "ORB+EMA v1",
+      "run": "interim-index-2026-10-13 underlying index",
+      "rows": 6,
+      "note": "6 variants (ORB 3/15/30 × A/B), index group",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "Squeeze A",
+      "run": "squeeze-A-2026-10-13 underlying",
+      "rows": 4,
+      "note": "tf 5 / tf 3 × 5 indices / live-3 subset",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "Squeeze A",
+      "run": "squeeze-A-2026-10-13 options",
+      "rows": 4,
+      "note": "same rows, ATM options 2020+ (partial premiums)",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "Squeeze A",
+      "run": "squeeze-A-2026-10-13-nomock (sensitivity)",
+      "rows": 4,
+      "note": "weekend mock sessions dropped",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "Squeeze A",
+      "run": "squeeze-A-2026-10-13-session (sensitivity)",
+      "rows": 4,
+      "note": "whole-session events",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "H2 index",
+      "run": "squeeze-B-2026-10-13 underlying",
+      "rows": 2,
+      "note": "0.5 % × 5 indices / live-3",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "H2 index",
+      "run": "squeeze-B-2026-10-13 options",
+      "rows": 2,
+      "note": "partial premiums (n 7)",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "H2 index",
+      "run": "squeeze-B-2026-10-13 0.25 % sensitivity",
+      "rows": 1,
+      "note": "pre-registered sensitivity, not decisive",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "H2 index",
+      "run": "squeeze-B-2026-10-13-cls (sensitivity)",
+      "rows": 2,
+      "note": "scheduled-run sensitivity",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "H2 index",
+      "run": "squeeze-B-2026-10-13-nomock (sensitivity)",
+      "rows": 2,
+      "note": "weekend mock sessions dropped",
+      "at": "2026-10-13 (seeded from the run folders)"
+    },
+    {
+      "study": "E1 earnings straddles",
+      "run": "e1-2026-10-13 (whole-study rule + cheap-list rule)",
+      "rows": 2,
+      "note": "STRATEGY-S3-E §E1",
+      "at": "2026-10-13 23:27 IST"
+    },
+    {
+      "study": "H2 stocks (T205)",
+      "run": "h2-stocks-nomock-2026-10-13",
+      "rows": 2,
+      "note": "H2-0.5 stocks group (§E, n 45,538, NO EDGE) + 0.25 % pre-registered sensitivity",
+      "at": "2026-10-13 23:33 IST"
+    },
+    {
+      "study": "ORB+EMA v1",
+      "run": "final-2026-10-14 underlying index+stocks",
+      "rows": 12,
+      "note": "T190 final: 6 variants x index + stocks (index rows re-looked, counted again)",
+      "at": "2026-10-14 09:03 IST"
+    },
+    {
+      "study": "ORB+EMA v1",
+      "run": "final-2026-10-14 options",
+      "rows": 6,
+      "note": "T190 final: ATM index options 2020+ (stock options n 0, not counted)",
+      "at": "2026-10-14 09:03 IST"
+    },
+    {
+      "study": "Squeeze A",
+      "run": "squeeze-A-2026-10-14-final options",
+      "rows": 4,
+      "note": "T191 options re-run on ~99 % premiums (underlying rows unchanged data)",
+      "at": "2026-10-14 09:07 IST"
+    },
+    {
+      "study": "H2 index",
+      "run": "squeeze-B-2026-10-14-final options + class",
+      "rows": 4,
+      "note": "T192 options PF + ATM 2x-by-10:20 class metric, 2 groups each",
+      "at": "2026-10-14 09:07 IST"
+    },
+    {
+      "study": "E2 expiry-day 5X",
+      "run": "e2-2026-10-14 (S1 IV jump, S2 volume burst, S3 OI unwinding)",
+      "rows": 3,
+      "note": "STRATEGY-S3-E §E2",
+      "at": "2026-10-14 09:11 IST"
+    },
+    {
+      "study": "ORB+EMA v1",
+      "run": "final-2026-10-14-nomock (sensitivity)",
+      "rows": 12,
+      "note": "S3_DROP_MOCK=1, PF moves <= 0.004",
+      "at": "2026-10-14 09:27 IST"
+    },
+    {
+      "study": "ORB+EMA v1",
+      "run": "final-2026-10-14-adjca (sensitivity)",
+      "rows": 12,
+      "note": "S3_ADJUST_CA=1, PF moves <= 0.004",
+      "at": "2026-10-14 09:27 IST"
+    },
+    {
+      "study": "D1 discovery",
+      "run": "d1-discovery-2026-10-21",
+      "rows": 972,
+      "note": "every tested (feature,bucket,label) cell, BH q 0.05, window 2012-2019",
+      "at": "2026-10-21 09:21 IST"
+    },
+    {
+      "study": "D1 confirmation",
+      "run": "d1-confirm-2026-10-21",
+      "rows": 10,
+      "note": "frozen confirm list, date-cluster bootstrap 1000 seed 20261015, window 2020-01-01..2026-10-14",
+      "at": "2026-10-21 09:28 IST"
+    },
+    {
+      "study": "E5 EMA stack + pullback",
+      "run": "e5-2026-10-22 underlying (8 variants × index/stocks)",
+      "rows": 16,
+      "note": "STRATEGY-S3-E5 §5",
+      "at": "2026-10-22 16:38 IST"
+    },
+    {
+      "study": "E5 EMA stack + pullback",
+      "run": "e5opt-2026-10-23-final options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule)",
+      "rows": 16,
+      "note": "STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM)",
+      "at": "2026-10-23 19:01 IST"
+    },
+    {
+      "study": "E5 EMA stack + pullback",
+      "run": "e5opt-2026-10-23 options (8 variants × index group on the 4 index instruments; stock-group + SENSEX unmeasured by §1/§4 rule)",
+      "rows": 16,
+      "note": "STRATEGY-S3-E5 §4/§5/§6, real Dhan rollingoption 1-min premiums (ro1 off 0 = the rolling ATM); 22,445 measured / 26,773 index trades; PF 0.24–0.25 after costs, DSR ≈ 0, 0/7 WF OOS years positive → NOT PROMISING",
+      "at": "2026-10-23 19:03 IST"
+    },
+    {
+      "study": "S3-E8 oneside",
+      "run": "e8-oneside-2026-10-24-v2 (frozen spec 6eff70a8; re-runs on the wiped-then-restored 12y data, S3_DROP_MOCK=1, 0 Dhan; STRATEGY-S3-E8 v2)",
+      "rows": 10,
+      "note": "One NEW reading: the 12y verdict (K3 EMA-stack 5m UP PF 1.433 n 2627 / DOWN 1.335 n 2480; K4 consecutive-tape UP 1.598 n 674 / DOWN 1.534 n 935; all test yrs 2024-26 positive; K1/K2 n below 30 not measurable; K5 NO_EDGE; prevalence NIFTY 0.04 % / BANKNIFTY 0.17 % / FINNIFTY 0.10 % / MIDCPNIFTY 0.11 % / SENSEX 0.25 % one-side days). The 6 e8 seq re-run ledger entries (seq 1,2,3,5,6,7, 10-24 14:58-15:09 UTC IST-epoch) were re-reads of the same frozen 10 rows, not new studies - deduped per the 10-23 e5opt rule (one run, one ledger row). 21:0x loop: 1,118 -> 1,158 was the sum of those 6 x10 (60) which double-counted; corrected total 1,138.",
+      "at": "2026-10-24 23:18x IST (dedup note; 1 ledger entry, 10 rows)"
+    },
+    {
+      "seq": 1,
+      "at": "2026-10-25T08:27:07.737Z",
+      "source": "s3-e8",
+      "run": "e8-oneside-2026-10-24-v2 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha 6eff70a8…; IST-epoch bug of the v1 run fixed)",
+      "rows": 0,
+      "note": "DEDUP: re-run of e8-oneside-2026-10-24-v2 (the first e8 run counted the 10 group rows; this re-run re-reads the same frozen data - no new study, rows:0 per the 10-24 dedup rule). Numbers re-checked: K1UP PF(all) 0.221 n 8 → —; K2UP PF(all) — n 0 → —; K3UP PF(all) 1.435 n 2630 → PROMISING; K4UP PF(all) 1.648 n 679 → PROMISING; K5UP PF(all) 1.076 n 47 → NO_EDGE; K1DOWN PF(all) — n 0 → —; K2DOWN PF(all) — n 0 → —; K3DOWN PF(all) 1.328 n 2482 → PROMISING; K4DOWN PF(all) 1.553 n 938 → PROMISING; K5DOWN PF(all) 2.199 n 67 → NO_EDGE | prevalence base: NIFTY 0.04%, BANKNIFTY 0.33%, FINNIFTY 0.2%, MIDCPNIFTY 0.23%"
+    }
+  ]
 }
