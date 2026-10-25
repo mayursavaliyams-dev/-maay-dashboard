@@ -174,3 +174,28 @@ summary.json not written (process killed at hard stop); all data complete in row
 Sweep script + v2pages.json left uncommitted (reports/ui/ is git-ignored by design, same as 10-25 09:3x sweep).
 
 No restart, no push. 0 Dhan calls. No new page file edits this run.
+
+## 2026-10-25 18:3x — ema-vix-forward.html wide-display fix (S2 loop, hard stop 19:18)
+
+**Work:** Committed 1482477a (public/ema-vix-forward.html only, S2-owned).
+
+- The page's wide-display queries used 1900 → cap 2400 + 2560 → cap 2800 with no type lift.
+  The ui-shell standing rule (capped pages must lift base type at 1900/2400) wants 1900/2400 with
+  `body{font-size:15px}` / `18px`, same as the already-fixed market-clock.html + fo-lots-display.html
+  (11899a1f). Changed the two @media lines accordingly; no other page change.
+- The page itself is T272's committed file (fba5652c); the change stays in S2's lane. The A27
+  structural repo-integrity RED (untracked ema-vix-forward.js engine) is unchanged and not touched.
+
+**Tests (18:4x):** ui-shell 107, ui-tokens 13, ui-contrast 18, ui-qa 155, ui-null-zero 68,
+ui-dash-trade 65, ui-fo-live 58, ui-tv-dhan 14, ui-subs 45, ui-learning 51, ui-best-of-best 13,
+ui-money-math 71, ui-feed-state, ui-big-move-watch, ui-no-telegram, ui-smoke-routes,
+ui-three-pages, ui-links, fo-analyst 109, testing-rule 156, perf-budget PASS.
+repo-integrity FAILS on the known A27 structural issue (server.js:13635 → untracked engine;
+owner safe default = keep untracked) — unchanged by this commit.
+
+**Latency watch (Sunday 10-25, market closed):** GET /api/orb-scanner/ema-cross
+latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
+
+No new owner answers (A27-A30 stay open, safe defaults = keep waiting). No new IDEAS. No new
+MAILBOX request needed this run. No restart, no push. Only public/ema-vix-forward.html committed
+(selective add, 1482477a). 0 Dhan calls. No background jobs / timers / crons / servers / watchers started.
