@@ -75,25 +75,36 @@ function noRepaint() {
     };
   }
 
-  const scorecardFile = path.join(ALERTS_DIR, 'scorecard.json');
-  const scorecard = readJson(scorecardFile);
+  /* Per-rule PF after costs vs random B0 (the S1 alerts-engine scorecard).
+     The scorecard is a build artefact under data/alerts-engine/ (git-ignored):
+     read the sampled-bar build first and fall back to the official-bar build.
+     A file exists but carries no measurable rule (every rule has 0 trades) is
+     the honest empty case - perRule stays null, and perRuleNote says why:
+     the build is up to day X and those rules fired 0 entry alerts yet. */
   const perRule = {};
+  const perRuleSources = [];
   let scorecardBuiltAt = null;
-  if (scorecard && scorecard.byRule) {
-    scorecardBuiltAt = scorecard.builtAt || null;
-    for (const [k, v] of Object.entries(scorecard.byRule)) {
-      perRule[k] = {
-        key: v.key,
-        alerts: v.alerts,
-        pct2x: v.pct2x,
-        pct5x: v.pct5x,
-        medianMin2x: v.medianMin2x,
-        pf: v.pf,
-        netRs: v.netRs,
-        n: v.trades,
-        beatsRandom: v.random ? v.random.beats : null,
-        randomB0: v.random ? v.random.b0 : null,
-        randomP95: v.random ? v.random.p95 : null,
+  for (const scorecardName of ['scorecard.json', 'scorecard-official.json']) {
+    const scorecardFile = path.join(ALERTS_DIR, scorecardName);
+    const scorecard = readJson(scorecardFile);
+    if (!(scorecard && scorecard.byRule)) continue;
+    if (Object.keys(perRule).length === 0) {
+      scorecardBuiltAt = scorecard.builtAt || null;
+      perRuleSources.push(path.relative(ROOT, scorecardFile));
+    }
+    for (const [kk, g] of Object.entries(scorecard.byRule)) {
+      perRule[kk] = {
+        key: g.key,
+        alerts: g.alerts,
+        pct2x: g.pct2x,
+        pct5x: g.pct5x,
+        medianMin2x: g.medianMin2x,
+        pf: g.pf,
+        netRs: g.netRs,
+        n: g.trades,
+        beatsRandom: g.verdict ? g.verdict.beatsRandom : null,
+        randomB0: g.verdict ? g.verdict.b0 : null,
+        randomP95: g.verdict ? g.verdict.p95 : null,
       };
     }
   }
@@ -109,11 +120,10 @@ function noRepaint() {
     source: path.relative(ROOT, censusFile),
     /* Per-rule PF after costs vs random B0 (the S1 alerts-engine scorecard) */
     perRule: Object.keys(perRule).length ? perRule : null,
-    perRuleSource: scorecard ? path.relative(ROOT, scorecardFile) : null,
+    perRuleSource: perRuleSources.length ? perRuleSources[0] : null,
+    perRuleSources,
     perRuleBuiltAt: scorecardBuiltAt,
-    perRuleNote: 'per-rule 2X/5X reach + PF vs random B0 comes from the S1 ' +
-      'alerts-engine scorecard (a rolling window, not per-day). Census rows ' +
-      'give per-day recallEarly + lead minutes; both are INFO_ONLY.',
+    perRuleNote: 'per-rule 2X/5X reach + PF vs random B0 comes from the S1 alerts-engine scorecard (a rolling window, not per-day). Census rows give per-day recallEarly + lead minutes; both are INFO_ONLY. A scorecard whose rules all have 0 entry alerts yet is the honest empty case: perRule stays null, perRuleSource + perRuleBuiltAt name the build.',
   };
 }
 

@@ -32,12 +32,21 @@ if (nr.ok) {
   }
   if (nr.perRule) {
     const keys = Object.keys(nr.perRule);
-    ok(keys.length >= 1, 'perRule has ≥ 1 rule');
-    const k0 = keys[0];
-    ok(nr.perRule[k0].pf != null, 'perRule rule pf present (PF after costs)');
-    ok(nr.perRule[k0].randomB0 != null, 'perRule rule randomB0 present');
-    ok(nr.perRule[k0].pct2x != null, 'perRule rule pct2x present (2X reach)');
-    ok(nr.perRule[k0].pct5x != null, 'perRule rule pct5x present (5X reach)');
+    ok(keys.length >= 1, 'perRule has >= 1 rule');
+    /* A rule with no measured trade has NO PF - null, never 0. The empty
+       build (only ops rules fired, all 0 trades) is the honest case. */
+    for (const k of keys) {
+      const g = nr.perRule[k];
+      ok(g.n != null, 'perRule rule n present (trades)');
+      if (g.n > 0) {
+        ok(g.pf != null, 'perRule rule pf present when it has trades');
+        ok(g.randomB0 != null, 'perRule rule randomB0 present');
+        ok(g.pct2x != null, 'perRule rule pct2x present (2X reach)');
+        ok(g.pct5x != null, 'perRule rule pct5x present (5X reach)');
+      } else {
+        ok(g.pf === null, 'perRule rule with 0 trades has pf = null');
+      }
+    }
   }
 } else {
   ok(typeof nr.error === 'string', 'no-repaint 404 carries an error code');
