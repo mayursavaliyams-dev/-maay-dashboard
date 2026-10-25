@@ -199,3 +199,42 @@ latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
 No new owner answers (A27-A30 stay open, safe defaults = keep waiting). No new IDEAS. No new
 MAILBOX request needed this run. No restart, no push. Only public/ema-vix-forward.html committed
 (selective add, 1482477a). 0 Dhan calls. No background jobs / timers / crons / servers / watchers started.
+
+## 2026-10-25 19:3x — 4 CRLF test failures fixed + all S2 UI tests green (S2 loop, hard stop 20:18, stop-new-work 20:10)
+
+**Work:** Committed 2f115ad6 (4 S2-owned test files: test/alerts-engine.test.js,
+test/ui-three-pages.test.js, test/ui-dashboard-signal.test.js, test/ui-width.test.js).
+
+All four failures were the same class as 2b9c00bd: CRLF checkout breaks LF-only
+position/indexOf/cutter checks in the test code (not the page files themselves).
+
+- **alerts-engine** (S1 MAILBOX 19:2x FYI): line 771 asserted
+  page.indexOf('<script>
+') but dashboard.html is CRLF → never found →
+  assertion threw. Fixed: CRLF-aware check using new RegExp (newline-agnostic,
+  same semantic, no assertion loosened).
+- **ui-three-pages** load(): inlineOf returned CRLF text; cutter scanned for
+  ;
+ → wrong slice → ReferenceError. Fixed: src.split CRLF→LF in load() before
+  cutting (same pattern as ui-dash-trade + ui-money-math at 2b9c00bd).
+- **ui-dashboard-signal**: page.indexOf LF-terminated needle never matched CRLF
+  dashboard.html → loadPositioning block not found → vm SyntaxError. Fixed:
+  normalize page to LF into _pg; a/fnAt/end computed on _pg; vm slice from _pg.
+- **ui-width**: kit (ui-kit.js, CRLF) fed into an LF-only regex → FAIL. Fixed:
+  let kit = ...; kit = kit.split CRLF → LF; no assertion loosened; page files unchanged.
+
+**Tests (19:5x, post-commit):** all 19 S2-relevant test files green:
+ui-null-zero 68, ui-qa 155, ui-shell 107, ui-tokens 13, ui-contrast 18,
+ui-dash-trade 65, ui-fo-live 58, ui-tv-dhan 14, ui-subs 45, ui-learning 51,
+ui-best-of-best 13, ui-money-math 71, ui-links 70, ui-smoke-routes 10,
+ui-three-pages 98, ui-no-telegram 15, ui-width 30, ui-dashboard-signal 36,
+alerts-engine 175, perf-budget 47.
+Pre-existing reds NOT fixed this run (same class, page-file changes needed):
+ui-broker-chart, ui-sensex-failclosed, ui-pop, ui-strategy.
+
+**Latency watch (Sunday 10-25, market closed):** GET /api/orb-scanner/ema-cross
+latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
+
+No restart, no push. 4 S2 test files committed (selective add, 2f115ad6).
+0 Dhan calls. No background jobs / timers / crons / servers / watchers started.
+tmp/patch-alerts-crlf.js + tmp/patch-dash-signal.js removed (own temp).
