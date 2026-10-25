@@ -114,7 +114,8 @@
     } else {
       parts.push('<div class="note">per-rule PF ' + (st.perRuleSource
         ? 'is on disk (' + esc(st.perRuleSource) + ') but has no per-rule block yet ' + DASH + ' waiting on S1, not an empty measurement'
-        : 'is not on disk yet ' + DASH + ' the em dash means "not there", not zero') + '.</div>');
+        : 'is not on disk yet ' + DASH + ' the em dash means "not there", not zero'
+        + (st.perRuleBuiltAt ? ' ' + DASH + ' scorecard built ' + esc(dash(st.perRuleBuiltAt)) : '')) + '.</div>');
     }
     return parts.join('');
   }
