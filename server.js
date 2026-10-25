@@ -111,7 +111,7 @@ const alerter = new Alerts();
     const ts = new Date().toISOString();
     const msg = (err && (err.stack || err.message)) || String(err);
     console.error(`\n[CRASH-GUARD] ${kind} @ ${ts}\n${msg}\n`);
-    try { fsCrash.appendFileSync(crashLog, `[${ts}] ${kind}\n${msg}\n\n`); } catch {}
+    try { fsCrash.appendFileSync(crashLog, `[${ts}] ${kind}\n${msg}\n\n`); } catch (e) { _noteCatch('crash-guard-log', e); } // T138 tier-3: named catch, append kept
     const now = Date.now();
     recent = recent.filter(t => now - t < 60000);
     recent.push(now);
@@ -6938,7 +6938,7 @@ async function _confluenceBias(inst) {
       const sig = candlestickPatterns.analyzeTimeframe({ oneMin, minutesPerBar: 15, analytics, lot: 1 });
       if (sig) bias = sig.confluence.bias;
     }
-  } catch (_) {}
+  } catch (e) { _noteCatch('confluence-bias', e); } // T138 tier-3: named catch, bias stays
   _earlyBiasCache[inst] = bias; _earlyBiasAt[inst] = now;
   return bias;
 }
@@ -6955,7 +6955,7 @@ app.get('/api/early-signals', async (req, res) => {
     const out = [];
     for (const inst of insts) {
       let atm = 0, step = 50;
-      try { const a = await _psFetchAnalytics(inst); if (a) { atm = a.atm; step = a.step; } } catch (_) {}
+      try { const a = await _psFetchAnalytics(inst); if (a) { atm = a.atm; step = a.step; } } catch (e) { _noteCatch('early-signals-analytics', e); } // T138 tier-3: named catch, defaults kept
       const bias = await _confluenceBias(inst);
       const near = atm ? EARLY_NEAR_ATM * step : Infinity;
       const seen = new Set();
@@ -7008,7 +7008,7 @@ app.get('/api/hl-accuracy', async (req, res) => {
     const out = { ok: true, horizonMin, minMove, generatedAt: new Date().toISOString(), perInst: {}, byKind: {}, total: { correct: 0, wrong: 0, pending: 0 } };
 
     for (const inst of insts) {
-      let atm = 0, step = 50; try { const a = await _psFetchAnalytics(inst); if (a) { atm = a.atm; step = a.step; } } catch (_) {}
+      let atm = 0, step = 50; try { const a = await _psFetchAnalytics(inst); if (a) { atm = a.atm; step = a.step; } } catch (e) { _noteCatch('hl-accuracy-analytics', e); } // T138 tier-3: named catch, defaults kept
       const snaps = (_oiSnaps[inst] || []).filter(s => Number(s.spot) > 0);
       const spotAtOrBefore = target => { let best = null; for (const s of snaps) { if (s.t <= target) best = s; else break; } return best ? Number(best.spot) : (snaps[0] ? Number(snaps[0].spot) : null); };
       const spotAtOrAfter = target => { for (const s of snaps) { if (s.t >= target) return Number(s.spot); } return null; };

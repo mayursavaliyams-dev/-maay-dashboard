@@ -3,7 +3,7 @@
   "scope": "server.js require graph + public/js (test/perf-scan.js)",
   "writes": 61,
   "reads": 77,
-  "catches": 304,
+  "catches": 300,
   "updatedAt": "2026-10-25",
-  "updatedBy": "S1 2026-10-15: AmiBroker free-data build (docs/AMIBROKER-FREE-DATA.md) + perf-debt batch 1: 18 unvalidated JSON.parse(readFileSync) sites converted to safe-write readJsonSync (server.js 9, dhan-history/chain/auth 3, ema-scanner/config+ivoi+upstox-history+index 6) via tools/perf-debt-fix.js — reads 96 -> 78 (count 94 on a dirty tree). Earlier: 61/94/304 by S1 T77. · 2026-10-25 T138: fixed unvalidated JSON.parse in 3 new mount files (best-of-best, earnings-calendar, fo-lots) + data-explorer-mount + move-watch; reads 82->77, catches 308->304 (all sites named, no empty catches)."
+  "updatedBy": "S1 2026-10-15: AmiBroker free-data build (docs/AMIBROKER-FREE-DATA.md) + perf-debt batch 1: 18 unvalidated JSON.parse(readFileSync) sites converted to safe-write readJsonSync (server.js 9, dhan-history/chain/auth 3, ema-scanner/config+ivoi+upstox-history+index 6) via tools/perf-debt-fix.js — reads 96 -> 78 (count 94 on a dirty tree). Earlier: 61/94/304 by S1 T77. · 2026-10-25 T138: fixed unvalidated JSON.parse in 3 new mount files (best-of-best, earnings-calendar, fo-lots) + data-explorer-mount + move-watch; reads 82->77, catches 308->304 (all sites named, no empty catches). · 2026-10-25 T138 tier-3: named the 4 tier-3 silent catches in server.js (crash-guard-log, confluence-bias, early-signals-analytics, hl-accuracy-analytics) via _noteCatch — catches 304 -> 300."
 }
