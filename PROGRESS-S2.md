@@ -150,3 +150,27 @@ latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
 
 No restart, no push. Only test/ui-money-math.test.js committed (selective
 add, c99294b2). 0 Dhan calls. tmp/patch-ui-money-math.js deleted (own temp).
+
+## 2026-10-25 17:3x — Live sweep clean, latency watch n=0, all UI tests green (S2 loop, hard stop 18:18)
+
+**Work:** GET-only live sweep of all 68 v2 live pages (1366 + 390, 136 page rows + 1 API row = 137 rows total).
+All 136 page rows http=200, zero 5xx, zero NaN/undefined/null/[object Object] rendered text.
+API checks: fo-lots 200, earnings-calendar 200.
+6 pages show textBytes=0 at both widths (alerts, ema-scanner, gamma-blast, help, home, iv-oi-ema, news-diagram)
+— these are JS-rendered pages that need more than the 2500 ms virtual-time budget; known from the 09:3x sweep.
+No new page files edited this run (sweep read-only).
+
+**Tests (17:5x):** ui-null-zero 68, ui-qa 155, ui-shell 107, ui-tokens 13,
+ui-fo-live 58, ui-tv-dhan 14, ui-subs 45, ui-learning 51, ui-contrast 18,
+ui-dash-trade 65, fo-analyst 109, testing-rule 156, ui-best-of-best 13,
+ui-money-math 71, perf-budget 47/47 PASS.
+repo-integrity stays RED (A27 structural + S1-owned untracked safe-write refs — unchanged this run).
+
+**Latency watch (Sunday 10-25, market closed):** GET /api/orb-scanner/ema-cross
+latency.stockAlerts n=0 → no S2→S3 line (n≥5 rule not met).
+
+**Sweep artefacts:** reports/ui/2026-10-25/sweep-t282/{rows.jsonl(137 lines), v2pages.json, dump-sweep.js}.
+summary.json not written (process killed at hard stop); all data complete in rows.jsonl.
+Sweep script + v2pages.json left uncommitted (reports/ui/ is git-ignored by design, same as 10-25 09:3x sweep).
+
+No restart, no push. 0 Dhan calls. No new page file edits this run.
