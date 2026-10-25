@@ -16,7 +16,10 @@ const a2 = D.articleText(html2); ok(a2.how === 'paragraphs' && /^Tata Trusts/.te
   const fakeFetch = (bodyBuf, type, status = 200) => async () => ({ ok: status === 200, status, headers: { get: () => type }, arrayBuffer: async () => bodyBuf, text: async () => String(bodyBuf) });
   const ok1 = await D.readDetails({ link: 'https://nsearchives.nseindia.com/corporate/X.pdf' }, { fetch: fakeFetch(pdf, 'application/pdf') });
   ok(ok1.status === 'ok' && ok1.how === 'pdf' && ok1.chars > 50, 'filing link → PDF read, status ok');
-  const sc = await D.readDetails({ link: 'https://x/y.pdf' }, { fetch: fakeFetch(Buffer.from(fs.readFileSync(path.join(__dirname, 'fixtures', 'tiny-filing.pdf'), 'latin1').replace(/\(Supreme[^)]*\) Tj 0 -16 Td \(This is the second line of the filing\.\) Tj/, '() Tj'), 'latin1'), 'application/pdf') });
+  /* a real no-text-layer PDF (empty text stream), not a byte-patched one: pdf.js still reads the
+     patched file text out of its content stream, so the old in-test patch never reached the scanned branch. */
+  const scannedPdf = fs.readFileSync(path.join(__dirname, 'fixtures', 'tiny-filing-scanned.pdf'));
+  const sc = await D.readDetails({ link: 'https://x/y.pdf' }, { fetch: fakeFetch(scannedPdf, 'application/pdf') });
   ok(sc.status === 'scanned' && /open the PDF/.test(sc.note), 'a PDF with no text layer is said to be scanned — never guessed');
   const pw = await D.readDetails({ link: 'https://www.livemint.com/x.html' }, { fetch: fakeFetch(Buffer.from('<p>Short teaser paragraph of a premium story that continues behind the wall for subscribers only.</p> This is a premium article'), 'text/html') });
   ok(pw.status === 'partial' && /paywalled/.test(pw.note), 'paywalled story: kept as partial, said so');
