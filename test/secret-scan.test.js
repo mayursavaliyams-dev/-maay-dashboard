@@ -22,8 +22,8 @@ ok(S.scanText("  token: req.body.token,\n  tokenStatus: '/api/health (field: tok
   'code is not a secret: identifiers, routes, prose, env-var NAMES and templates are ignored');
 ok(S.scanText(`  apiKey: '${FAKE}',`, 'lib.js').length === 1, 'a quoted literal secret in code IS found');
 /* fixtures are assembled at run time so this file never holds a whole token shape (the tree scan reads this file too) */
-const JWT = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'c2lnbmF0dXJlLXZhbHVl'].join('.');
-const PEM = '-----BEGIN RSA ' + 'PRIVATE KEY-----';
+const JWT = ['eyJhbG' + 'ciOiJIUzI1NiJ9', 'eyJzdWIi' + 'OiIxMjM0NTY3ODkwIn0', 'c2lnbm' + 'F0dXJlLXZhbHVl'].join('.');
+const PEM = '-----BEGIN ' + 'RSA PRIVATE KEY' + '-----';
 ok(S.scanText(`const t = "${JWT}";`, 'x.js').some((f) => f.kind === 'jwt'), 'a JWT shape anywhere is found');
 ok(S.scanText(PEM, 'k.pem').some((f) => f.kind === 'private-key'), 'a PEM private-key header is found');
 ok(S.scanText('https://example.com/sk-international-export-limited-company', 'a.csv').length === 0, 'an "sk-" slug without digits/capitals is not a key');
