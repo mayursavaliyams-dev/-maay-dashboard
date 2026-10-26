@@ -273,3 +273,20 @@ logged as "remaining reds" on the 19:3x line (no T-id ever assigned).
 No restart, no push, 0 Dhan calls, no background jobs / timers / crons / servers /
 watchers started. Only S2's own files touched: 4 test files + PROGRESS-S2.md committed;
 tmp/ patch scripts deleted (own temp).
+
+## 2026-10-26 loop — T147 part B: per-rule latency column, payload-ready
+
+**Work:** T147 part B REVIEW. public/alerts.html Scorecard tab gains the 11th column "Latency p50/p90/>30s"
+(between Random p95 and Gate): `scLat(r)` renders `rule.latency {p50Sec,p90Sec,over30s}` as sent; absent or
+all-null → "— not measured by the server yet" (never a number); over30s > 0 → red flag chip; foot text
+switches "does not measure it yet" ↔ "from the backend, as sent" by anyLat; colspan 10→11. T134 stays S1's
+backend measurement — when it ships, the column reads the payload, no UI change. Test page read now normalizes
+CRLF→LF (core.autocrlf=true checkout; the anchor-string checks were failing on line endings, not logic).
+
+**Tests:** test/ui-alert-scorecard 38→46; all 66 test/ui-* suites green; perf-budget 47 green.
+Headless Edge 1366/390 `/alerts.html?tab=scorecard` (official fixture, latency stripped): no horizontal
+overflow, column + "—" cells render, 22 GET-only API calls, 0 JS errors.
+
+**Files:** public/alerts.html, test/ui-alert-scorecard.test.js, docs/233-UI-FOLLOWUPS.md §T147B,
+backups/t147b_2026-10-26/ (incl. headless check script). TASKS.md T147 row → REVIEW (shared file,
+not committed per §2 owner rule). No restart needed (frontend only), 0 Dhan calls, no live Save/Enable.

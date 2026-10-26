@@ -222,7 +222,7 @@
         <button class="btn" type="button" data-scbars="sampled" aria-pressed="true" title="the bot's own live candles, built from price samples (highs/lows can be missed)">Sampled (live)</button>
         <button class="btn" type="button" data-scbars="official" aria-pressed="false" title="the exchange's official 1-min candles, where the backend holds them (coverage per day below)">Official 1-min</button></div>
       <div class="note" id="scHead">Loading the alert scorecard…</div>
-      <table><thead><tr><th title="byRule[].key">Alert type</th><th title="byRule[].priority">Pri</th><th title="byRule[].measuredPremium — alerts with a measured option premium path (the n behind 2X % and SL %)">n</th><th title="byRule[].pct2x — % of n whose option reached 2X on a 1-min high before square-off">2X %</th><th title="byRule[].pctSL — % of n that hit the −30% stop">SL %</th><th title="byRule[].trades / byRule[].pf — trades with lots after costs, and their profit factor">PF after costs (trades)</th><th title="random.pairedPF on byRule[].paired alerts that also have a random entry at the same minute">PF paired (n)</th><th title="random.b0 — median PF of 2000 random-side draws at the same minutes">Random B0</th><th title="random.p95 — the 95th percentile of the random draws; the gate is PF &gt; p95">Random p95</th><th title="verdict — the backend gate: beatsRandom (PF &gt; random p95, n ≥ 30)">Gate (backend)</th></tr></thead><tbody id="sc"></tbody></table>
+      <table><thead><tr><th title="byRule[].key">Alert type</th><th title="byRule[].priority">Pri</th><th title="byRule[].measuredPremium — alerts with a measured option premium path (the n behind 2X % and SL %)">n</th><th title="byRule[].pct2x — % of n whose option reached 2X on a 1-min high before square-off">2X %</th><th title="byRule[].pctSL — % of n that hit the −30% stop">SL %</th><th title="byRule[].trades / byRule[].pf — trades with lots after costs, and their profit factor">PF after costs (trades)</th><th title="random.pairedPF on byRule[].paired alerts that also have a random entry at the same minute">PF paired (n)</th><th title="random.b0 — median PF of 2000 random-side draws at the same minutes">Random B0</th><th title="random.p95 — the 95th percentile of the random draws; the gate is PF &gt; p95">Random p95</th><th title="per-rule delivery latency (T147 part B): p50 / p90 / over-30-s from the backend; the server does not send it yet → '—', never a number">Latency p50/p90/&gt;30s</th><th title="verdict — the backend gate: beatsRandom (PF &gt; random p95, n ≥ 30)">Gate (backend)</th></tr></thead><tbody id="sc"></tbody></table>
       <div class="note" id="scFoot"></div>
     </section>
     <section class="pane" id="pane-capture">
@@ -888,6 +888,20 @@
   function scMin(j) { var m = j && j.method && j.method.minN; return typeof m === 'number' && m > 0 ? m : 30; }
   function scNum(v, d) { return v === 'inf' ? '∞' : (v == null || isNaN(v) ? '—' : Number(v).toFixed(d == null ? 2 : d)); }
   function scFew(n, minN) { return '<span class="dim" title="only ' + esc(n == null ? 0 : n) + ' measured — fewer than ' + esc(minN) + ', too few to show a rate">— <small class="few">n&lt;' + esc(minN) + '</small></span>'; }
+  /* T147 part B: per-rule delivery latency. The backend sends `latency` on a rule row only when it measures
+     it (p50Sec / p90Sec / over30s, the ema-cross-latency JSONL shape, S1 T134). Until then the row carries no
+     latency → "—", never a number, and the foot says the server does not measure it yet. */
+  function scLat(r) {
+    var L = r && r.latency;
+    if (!L || L.p50Sec == null && L.p90Sec == null && L.over30s == null)
+      return '<span class="dim">—</span><small class="dim"> not measured by the server yet</small>';
+    var p50 = L.p50Sec == null ? '—' : scNum(L.p50Sec);
+    var p90 = L.p90Sec == null ? '—' : scNum(L.p90Sec);
+    var o30 = L.over30s == null ? '—' : String(L.over30s);
+    var hot = L.over30s != null && L.over30s > 0;
+    return 'p50 ' + esc(p50) + ' s · p90 ' + esc(p90) + ' s · &gt;30s ' + esc(o30)
+      + (hot ? ' <span class="err" data-latch="over30">flag</span>' : '');
+  }
   function scRate(v, n, minN) { if (!(n >= minN)) return scFew(n, minN); return v == null ? '<span class="dim">—</span>' : esc(scNum(v, 1)) + '%'; }
   function scPf(v, n, minN) { if (!(n >= minN)) return scFew(n, minN); return v == null ? '<span class="dim">—</span>' : esc(scNum(v)); }
   function scGate(r, info, minN) {
@@ -913,8 +927,9 @@
         + '<td class="num">' + scPf(r.pf, r.trades, minN) + ' <small class="dim">(' + esc(r.trades == null ? '—' : r.trades) + ')</small></td>'
         + '<td class="num">' + scPf(R.pairedPF, r.paired, minN) + ' <small class="dim">(' + esc(r.paired == null ? '—' : r.paired) + ')</small></td>'
         + '<td class="num">' + scPf(R.b0, r.paired, minN) + '</td><td class="num">' + scPf(R.p95, r.paired, minN) + '</td>'
+        + '<td class="num sc-lat">' + scLat(r) + '</td>'
         + '<td class="sc-gate">' + scGate(r, info, minN) + '</td></tr>';
-    }).join('') || '<tr><td colspan="10" class="muted">The scorecard has no alert type with alerts yet.</td></tr>';
+    }).join('') || '<tr><td colspan="11" class="muted">The scorecard has no alert type with alerts yet.</td></tr>';
   }
   function scHead(j) {
     var m = j.method || {}, x = m.exits || {}, h = j.headline || {}, R = h.random || {};
@@ -943,8 +958,10 @@
         if (asked !== SC.bars) return;   // T147: the user switched bars while this read was in flight
         $('scHead').innerHTML = scHead(j) + BarsChip.of(j) + scBars(j, asked) + scUnmeasured(j);   // T141: payload bars label
         $('sc').innerHTML = scRows(j);
+        var anyLat = (j.byRule || []).some(function (r) { return r.latency && (r.latency.p50Sec != null || r.latency.p90Sec != null || r.latency.over30s != null); });
         $('scFoot').innerHTML = 'n = alerts with a measured option premium; PF paired / random use only alerts that also have a random entry at the same minute. A rate or PF with fewer than ' + esc(scMin(j)) + ' behind it is "—". Random baselines exist for PF only (the backend gives no random 2X % / SL %).'
-          + ' Delivery latency per rule (p50 / p90 / over 30 s): <span class="dim">— not measured by the server yet</span>.';
+          + ' Latency per rule (p50 / p90 / over 30 s): ' + (anyLat ? 'from the backend, as sent' : '<span class="dim">the server does not measure it yet, so each row reads "—" (never a number).</span>')
+          + ' A rule with over-30 s &gt; 0 is flagged, not coloured good.';
       });
     }).catch(function (e) { SC.at = 0; $('scHead').innerHTML = scUnavailable('not reachable: ' + ((e && e.message) || e)); if (window.agCatch) agCatch('alerts.scorecard', e, 'shown in the scorecard note'); });
   }

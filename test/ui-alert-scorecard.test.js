@@ -19,7 +19,7 @@ const vm = require('vm');
 
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); console.log('  ✓ ' + m); pass++; };
-const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'alerts.html'), 'utf8');
+const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'alerts.html'), 'utf8').replace(/\r\n/g, '\n');   // CRLF checkout-safe (core.autocrlf=true)
 const ESC = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 console.log('ui-alert-scorecard (T54: n<30 rule, vs random, backend gate only, escaping, 404)');
@@ -27,7 +27,7 @@ console.log('ui-alert-scorecard (T54: n<30 rule, vs random, backend gate only, e
 // ── source ──────────────────────────────────────────────────────────────────
 ok(/data-tab="scorecard"[^>]*>Scorecard<\/button>/.test(page) && /id="pane-scorecard"/.test(page), 'a Scorecard tab and pane exist');
 ok(/if \(TAB === 'scorecard'\) loadScorecard\(false\);/.test(page) && !/loadFeed\(\)\.then\([^\n]*loadScorecard/.test(page), 'the scorecard is read when its tab opens, not on page load');
-ok(/<th[^>]*>Random B0<\/th><th[^>]*>Random p95<\/th><th[^>]*>Gate \(backend\)<\/th>/.test(page) && /<th[^>]*>PF paired \(n\)<\/th>/.test(page), 'vs-random columns: PF paired (n), Random B0, Random p95, Gate (backend)');
+ok(/<th[^>]*>Random B0<\/th><th[^>]*>Random p95<\/th><th[^>]*>Latency p50\/p90\/&gt;30s<\/th><th[^>]*>Gate \(backend\)<\/th>/.test(page) && /<th[^>]*>PF paired \(n\)<\/th>/.test(page), 'vs-random columns: PF paired (n), Random B0, Random p95, Latency p50/p90/>30s (T147B), Gate (backend)');
 ok(/UIKit\.table\(\$\('sc'\)\.closest\('table'\), \{ key: 'alerts-scorecard', sort: 'dom'/.test(page), 'sortable through UIKit.table (sort: dom)');
 ok(/agCatch\('alerts\.scorecard'/.test(page), 'a failed read is not silent (agCatch)');
 
@@ -38,7 +38,7 @@ const els = {};
 const $ = (id) => (els[id] = els[id] || { innerHTML: '', textContent: '' });
 const SB = { BarsChip: require('../public/js/bars-chip.js'),  esc: ESC, $, Promise, Date, isNaN, Number, String, window: {}, fetch: null };
 vm.createContext(SB);
-vm.runInContext(page.slice(A, B) + '; this.__ = { scRows, scHead, scGate, scRate, scPf, loadScorecard, SC, scUrl, scBars, scUnmeasured };', SB);
+vm.runInContext(page.slice(A, B) + '; this.__ = { scRows, scHead, scGate, scRate, scPf, scLat, loadScorecard, SC, scUrl, scBars, scUnmeasured };', SB);
 const T = SB.__;
 
 const fixture = {
@@ -103,6 +103,17 @@ const um = T.scUnmeasured(FX);
 ok(/Not measured: 210 alerts · 10 reasons/.test(um) && /<li>101 × no option candle after the signal before square-off<\/li>/.test(um) && (um.match(/<li>/g) || []).length === 8 && /\+ 2 more reasons/.test(um), 'T147: not-measured n (210) + reasons as sent, top 8 then "+ 2 more"');
 ok(/&lt;x&gt;/.test(T.scUnmeasured({ headline: { unmeasured: 1 }, unmeasuredReasons: [{ n: 1, why: '<x>' }] })) && T.scUnmeasured({ headline: {} }) === '' && /Not measured: — alerts/.test(T.scUnmeasured({ unmeasuredReasons: [{ n: 2, why: 'a' }] })), 'T147: reasons escaped; nothing sent → nothing drawn; unknown total → "—"');
 
+// T147 part B: per-rule delivery latency column (S1 T134 shape: rule.latency {p50Sec,p90Sec,over30s})
+ok(/<th[^>]*>Latency p50\/p90\/&gt;30s<\/th>/.test(page), 'T147B: a "Latency p50/p90/>30s" column header exists before the Gate column');
+ok(/<span class="dim">—<\/span><small class="dim"> not measured by the server yet<\/small>/.test(T.scLat({ key: 'x' })), 'T147B: a rule with no latency field → "— not measured by the server yet", never a number');
+ok(/<span class="dim">—<\/span>/.test(T.scLat({ key: 'x', latency: {} })) && /not measured/.test(T.scLat({ key: 'x', latency: {} })), 'T147B: latency present but all fields null → still "—", never 0 s');
+const latRow = T.scLat({ key: 'emaCross', latency: { p50Sec: 1.84, p90Sec: 4629.72, over30s: 183 } });
+ok(/p50 1\.84 s · p90 4629.72 s · &gt;30s 183/.test(latRow) && /data-latch="over30"/.test(latRow), 'T147B: latency as sent (p50 1.84 s / p90 4629.72 s / over-30s 183) with the over-30 s flag');
+const cleanRow = T.scLat({ key: 'z', latency: { p50Sec: 2.1, p90Sec: 4.6, over30s: 0 } });
+ok(/p50 2\.10 s · p90 4\.60 s · &gt;30s 0/.test(cleanRow) && !/data-latch/.test(cleanRow), 'T147B: over-30s = 0 → no flag, numbers as sent (scNum 2 decimals)');
+ok(/sc-lat/.test(T.scRows(Object.assign({}, fixture, { byRule: [{ key: 'x', alerts: 5, measuredPremium: 5, trades: 5, paired: 5, pf: 1, latency: { p50Sec: 1, p90Sec: 2, over30s: 1 } }] }))), 'T147B: the latency cell is rendered inside the rule row');
+ok(/<td colspan="11"/.test(T.scRows({ ok: true, byRule: [{ key: 'news', alerts: 0 }] })), 'T147B: the empty note spans all 11 columns (old colspan 10 would cut the new column off)');
+
 // 404 + error, fetch mocked
 function mock(status, body) { SB.fetch = () => Promise.resolve({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) }); }
 (async () => {
@@ -124,7 +135,10 @@ function mock(status, body) { SB.fetch = () => Promise.resolve({ status, ok: sta
   T.SC.bars = 'official'; T.SC.at = 0; await vm.runInContext('loadScorecard(true)', SB);
   ok(urls.length === 1 && urls[0][0] === '/api/alerts-engine/scorecard?bars=official' && urls[0][1] == null, 'T147: Official reads GET ?bars=official (no method = GET)');
   ok(/Official 1-min coverage/.test(els.scHead.innerHTML) && /Not measured: 210 alerts/.test(els.scHead.innerHTML) && /data-rule="/.test(els.sc.innerHTML), 'T147: head carries coverage + not-measured list, rows drawn');
-  ok(/Delivery latency per rule \(p50 \/ p90 \/ over 30 s\): <span class="dim">— not measured by the server yet<\/span>/.test(els.scFoot.innerHTML), 'T147: latency per rule says "— not measured" (S1 T134 not built), no invented number');
+  ok(/Latency per rule \(p50 \/ p90 \/ over 30 s\): <span class="dim">the server does not measure it yet, so each row reads "—" \(never a number\)\.<\/span>/.test(els.scFoot.innerHTML) && !/from the backend, as sent/.test(els.scFoot.innerHTML), 'T147B: foot says the server does not measure latency yet (fixture has none), so every row reads "—" — never a number');
+  SB.fetch = () => Promise.resolve({ status: 200, ok: true, json: () => Promise.resolve(Object.assign({}, FX, { byRule: [Object.assign({}, FX.byRule[0], { latency: { p50Sec: 1.8, p90Sec: 9.2, over30s: 0 } })] })) });
+  T.SC.at = 0; await vm.runInContext('loadScorecard(true)', SB);
+  ok(/Latency per rule \(p50 \/ p90 \/ over 30 s\): from the backend, as sent/.test(els.scFoot.innerHTML), 'T147B: when any rule carries latency, the foot switches to "from the backend, as sent"');
   let release; SB.fetch = () => new Promise((res) => { release = () => res({ status: 200, ok: true, json: () => Promise.resolve({ ok: true, bars: 'sampled', byRule: [], headline: {} }) }); });
   els.scHead.innerHTML = 'KEEP'; T.SC.bars = 'sampled'; T.SC.at = 0; const p = vm.runInContext('loadScorecard(true)', SB);
   T.SC.bars = 'official'; release(); await p;

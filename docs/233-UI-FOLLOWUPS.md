@@ -3009,6 +3009,32 @@ Script + shots `reports/ui/2026-10-13/t147/`.
 **Rollback.** `git checkout <parent> -- public/alerts.html test/ui-alert-scorecard.test.js`; delete the fixture.
 Static file, no restart. Backup `backups/t147-scorecard_2026-10-13/`.
 
+## §T147 (part B) — per-rule delivery latency column (2026-10-26 loop, S2)
+
+**Why.** T132/T134 closed on the S1 side of the data plumbing; the live `/api/alerts-engine/scorecard` payload
+still carries no `latency` on `byRule[]` rows (S1 T134 = the measurement itself). The UI must be READY and
+payload-driven: add the column now, show "—" until the backend measures, and flip to real numbers the day
+T134 ships — with zero further UI work.
+
+**What changed (public/alerts.html, Scorecard tab only).**
+- New 11th `<th>` "Latency p50/p90/&gt;30s" between "Random p95" and "Gate (backend)"; empty-state colspan 10 → 11.
+- `scLat(r)` renders `rule.latency {p50Sec,p90Sec,over30s}` **as sent** (scNum, 2 decimals): absent or
+  all-null → `<span class="dim">—</span> not measured by the server yet` (never a number, never 0);
+  `over30s > 0` → red `data-latch="over30"` flag chip ("flagged, not coloured good").
+- Foot is conditional on `anyLat` (some row carries latency): "from the backend, as sent" ↔
+  "the server does not measure it yet, so each row reads "—" (never a number)."
+- The test's page read normalizes `\r\n` → `\n` first (core.autocrlf=true checkout), so the sandbox-anchor
+  checks stay line-ending-agnostic.
+
+**Tests.** test/ui-alert-scorecard 38 → 46 (scLat header/absent/all-null/as-sent/over30-flag/in-row/colspan,
+foot both states; fails on the old file). All test/ui-* + perf-budget green. Headless Edge 1366/390 on
+`/alerts.html?tab=scorecard` with the official fixture (latency stripped): no horizontal overflow, the column
+renders, every latency cell reads "—", 22 GET-only API calls, 0 JS errors (check script
+`backups/t147b_2026-10-26/t147b-headless-check.js`).
+
+**Rollback.** `git checkout <parent> -- public/alerts.html test/ui-alert-scorecard.test.js`.
+Static file, no restart. Backup `backups/t147b_2026-10-26/`.
+
 ## T169 — feed chips keep DEGRADED / DEAD_UPSTREAM as sent (2026-10-13 10:4x, market hours, S2)
 
 **Problem.** S1 will add two new source states after 15:30 today: T166 `DEAD_UPSTREAM` (NSE Financial_Results RSS
