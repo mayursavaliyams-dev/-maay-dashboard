@@ -1,0 +1,29 @@
+{
+ "ok": true,
+ "source": "NSE filings feed (S1)",
+ "asOf": "2026-10-26",
+ "count": 3,
+ "stocks": [
+  {
+   "symbol": "RENTOMOJO",
+   "name": "Rentomojo Limited",
+   "earningsDate": "2026-10-26",
+   "subject": "Extension of Financial Year",
+   "sourceUrl": "https://nsearchives.nseindia.com/content/edbc/abcd"
+  },
+  {
+   "symbol": "AXISBANK",
+   "name": "Axis Bank",
+   "earningsDate": null,
+   "subject": "Board meeting (date not announced)",
+   "sourceUrl": null
+  },
+  {
+   "symbol": "SUNPHARMA",
+   "name": "Sun Pharmaceutical",
+   "earningsDate": "2026-11-05",
+   "subject": "Q2 FY27 results",
+   "sourceUrl": "https://nsearchives.nseindia.com/content/edbc/sunpharma"
+  }
+ ]
+}

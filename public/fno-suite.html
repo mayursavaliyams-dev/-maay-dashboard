@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F&amp;O Suite — Screener + AI Bot | Antigravity Pro</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<!--
+  FNO SUITE (owner order 2026-10-26: "all feature screener edit + AI bot" over the InvestingPro-style
+  feature sheet). ONE page, the bot's own held data — no vendor, no Dhan calls:
+    SCREEN        GET /api/iv-oi-ema/table   (11-factor scanner rows; filter/sort client-side on sent values)
+    LOTS & EXPIRY GET /api/fo-lots           (213 F&O stocks × OCT/NOV/DEC lots, S1 static, 0 Dhan)
+    EARNINGS      GET /api/earnings-calendar (NSE filings-based result dates, S1 read-only)
+    AI AGENTS     GET /api/agents + /api/agents/trades (5-stage pipeline, disclosed params, PAPER ledger)
+  The natural-language screener (POST /api/screener/run, vendor-backed) is LINKED from the feature map,
+  not re-built. Vendor-only InvestingPro features are named as vendor-only, not claimed.
+  Values are shown exactly as sent; null → "—" (never 0); PAPER ONLY — no live order exists here.
+-->
+<style>
+.fno{max-width:1200px;margin:0 auto;padding:16px 20px 40px}
+.fno h1{font-size:20px;margin:0 0 4px}
+.fno .sub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.fno-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fno-tab{padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);cursor:pointer;font-size:13px;font-weight:600}
+.fno-tab[aria-selected="true"]{border-color:var(--info);color:var(--info-text);background:var(--info-dim)}
+.fno-tab:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.fno-pane{display:none}
+.fno-pane[aria-hidden="false"]{display:block}
+.fno-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.fno-filter select,.fno-filter input{padding:6px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);font-size:12px;min-height:32px}
+.fno-filter input[type="search"]{min-width:200px}
+.fno-filter label{font-size:12px;color:var(--muted)}
+.fno-tblwrap{overflow-x:auto}
+.fno-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.fno-tbl th,.fno-tbl td{padding:6px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.fno-tbl th{position:sticky;top:0;background:var(--surface);color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
+.fno-tbl .sym{font-weight:800;font-family:var(--font-num)}
+.fno-tbl .sym button{all:unset;cursor:pointer;font-weight:800;font-family:inherit}
+.fno-tbl .sym button:hover{color:var(--info-text);text-decoration:underline}
+.fno-tbl .sym button:focus-visible{outline:2px solid var(--info);outline-offset:1px}
+.fno-tbl .right{text-align:right}
+.fno-tbl td.num,.fno-tbl .kvlike .v{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+.fno-ai{display:flex;flex-direction:column;gap:10px}
+.fno-ai-hd{font-size:12px}
+.fno-stages{display:flex;flex-wrap:wrap;gap:8px}
+.fno-stage{border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--surface);font-size:12px;display:flex;gap:6px;align-items:center}
+.fno-stage.on{border-color:var(--up)}
+.fno-ai-p{font-size:12px;color:var(--muted)}
+.fno-ai-ledger .kvlike{display:flex;gap:12px;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px}
+.fno-fmap{display:flex;flex-direction:column;gap:6px;margin-top:18px}
+.fmap-row{border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;background:var(--surface)}
+.fmap-row .go{font-size:12px;font-weight:700;color:var(--info-text);text-decoration:none;margin-left:6px}
+.fmap-row .go:hover{text-decoration:underline}
+.fno-foot{margin-top:24px;font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px}
+.errbox{border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--surface);font-size:12px;margin:8px 0}
+.mut{color:var(--muted)}
+@media (max-width:600px){ .fno{padding:12px} .fno-filter input[type="search"]{min-width:0;flex:1} }
+/* the owner's wide display is a first-class target (ui-shell rule): lift the cap */
+@media (min-width:1900px){ .fno{max-width:1600px} }
+@media (min-width:2400px){ .fno{max-width:2000px} }
+</style>
+</head>
+<body>
+<main class="fno" id="main">
+  <h1>F&amp;O Suite — screener + AI bot</h1>
+  <div class="sub">Every feature on one page, over the bot's own held data · 0 Dhan calls · PAPER ONLY — no live order exists here.
+    "—" means not measured, never zero.</div>
+
+  <div class="fno-tabs" role="tablist">
+    <button type="button" class="fno-tab" role="tab" aria-selected="true" data-pane="pScreen">Screener</button>
+    <button type="button" class="fno-tab" role="tab" aria-selected="false" data-pane="pLots">Lots &amp; Expiry</button>
+    <button type="button" class="fno-tab" role="tab" aria-selected="false" data-pane="pEarn">Earnings</button>
+    <button type="button" class="fno-tab" role="tab" aria-selected="false" data-pane="pAgents">AI Agents</button>
+  </div>
+
+  <section class="fno-pane" id="pScreen" role="tabpanel" aria-hidden="false">
+    <h2>Signal screener <span class="mut" style="font-weight:400;font-size:12px">GET /api/iv-oi-ema/table — filter/sort runs in the browser on the sent values; the natural-language screener is a separate page</span></h2>
+    <div id="screen"></div>
+  </section>
+  <section class="fno-pane" id="pLots" role="tabpanel" aria-hidden="true">
+    <h2>F&amp;O lot sizes <span class="mut" style="font-weight:400;font-size:12px">GET /api/fo-lots — 213 stocks × OCT/NOV/DEC, NSE market-lots sheet, 0 Dhan calls</span></h2>
+    <div id="lots"></div>
+  </section>
+  <section class="fno-pane" id="pEarn" role="tabpanel" aria-hidden="true">
+    <h2>Earnings &amp; filings <span class="mut" style="font-weight:400;font-size:12px">GET /api/earnings-calendar — NSE filings, read-only</span></h2>
+    <div id="earn"></div>
+  </section>
+  <section class="fno-pane" id="pAgents" role="tabpanel" aria-hidden="true">
+    <h2>AI agents — 5-stage pipeline <span class="mut" style="font-weight:400;font-size:12px">GET /api/agents + /api/agents/trades — PAPER ledger, disclosed gate params</span></h2>
+    <div id="agents"></div>
+  </section>
+
+  <section style="margin-top:26px">
+    <h2 style="font-size:15px">Feature map — what the bot covers vs the vendor sheet</h2>
+    <div class="mut" style="font-size:12px;margin-bottom:8px">InvestingPro-style rows from the owner's feature screenshot. "in the bot" = already here; "vendor-only" = it is not rebuilt, and the page says so.</div>
+    <div id="fmap"></div>
+  </section>
+
+  <div class="fno-foot" id="foot">Read only · GET only · 0 Dhan calls · PAPER ONLY. A card showing SAMPLE is the stored fixture shape, not a measurement.</div>
+</main>
+
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/fno-suite.js?v=20261026"></script>
+<script>
+(function () {
+  'use strict';
+  var B = window.FnoSuite;
+  var $ = function (id) { return document.getElementById(id); };
+  function catchOf(tag) { return function (e) { if (window.agCatch) window.agCatch(tag)(e); else console.warn(tag, e); }; }
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
+      return res.text().then(function (txt) { var b = null; try { b = JSON.parse(txt); } catch (e) { b = null; } return { status: res.status, ok: res.ok, body: b }; });
+    });
+  }
+  function one(ro, withFixture) {
+    return getJson(ro.path).then(function (r) {
+      if (r.ok && r.body && r.body.ok !== false) return { body: r.body, src: 'api' };
+      if (B.useFixture(r.status) && withFixture) {
+        return getJson(ro.fixture).then(function (f) {
+          if (f.ok && f.body) return { body: f.body, src: 'fixture' };
+          return { body: { ok: false, error: ro.code, why: 'fixture unreadable' }, src: 'none' };
+        });
+      }
+      return { body: r.body || { ok: false, error: 'HTTP ' + r.status }, src: 'none' };
+    });
+  }
+  var state = { screen: null, screenSrc: 'none', lots: null, lotsSrc: 'none', earn: null, earnSrc: 'none', ag: null, agSrc: 'none', trades: null };
+  var filter = {};
+
+  function paint() {
+    $('screen').innerHTML = B.screenHtml(state.screen, state.screenSrc, filter);
+    $('lots').innerHTML = B.lotsHtml(state.lots, state.lotsSrc);
+    $('earn').innerHTML = B.earnHtml(state.earn, state.earnSrc);
+    $('agents').innerHTML = B.agentsHtml(state.ag, state.trades, state.agSrc);
+    $('fmap').innerHTML = B.featureMapHtml();
+    var live = [state.screenSrc, state.lotsSrc, state.earnSrc, state.agSrc].filter(function (s) { return s === 'api'; }).length;
+    $('foot').textContent = (live === 4 ? 'all four routes live' : live + ' of 4 live, ' + (4 - live) + ' sample/not answering')
+      + ' · Read only · GET only · 0 Dhan calls · PAPER ONLY. A SAMPLE card is the stored fixture shape, not a measurement.';
+    wireFilters();
+  }
+  function wireFilters() {
+    var side = $('fsSide'), kind = $('fsKind'), sec = $('fsSector'), min = $('fsMin'), q = $('fsQ');
+    function apply() {
+      filter = { side: side && side.value, kind: kind && kind.value, sector: sec && sec.value, minScore: min && min.value, q: q && q.value };
+      paint();
+    }
+    if (side) side.addEventListener('change', apply);
+    if (kind) kind.addEventListener('change', apply);
+    if (sec) sec.addEventListener('change', apply);
+    if (min) min.addEventListener('input', apply);
+    if (q) q.addEventListener('input', apply);
+    var fl = $('flQ'); if (fl) fl.addEventListener('input', function () { state.lotsFilter = fl.value; paintLots(); });
+    var fe = $('feQ'); if (fe) fe.addEventListener('input', function () { state.earnFilter = fe.value; paintEarn(); });
+    var up = $('feUpcoming'); if (up) up.addEventListener('change', function () { paintEarn(); });
+  }
+  /* lots + earnings search narrow the table client-side (values already sent by the route) */
+  function paintLots() {
+    var q = (state.lotsFilter || '').trim().toUpperCase();
+    var raw = B.lotsHtml(state.lots, state.lotsSrc);
+    if (!q) { $('lots').innerHTML = raw; return; }
+    var rows = state.lots && state.lots.stocks ? state.lots.stocks : [];
+    var hit = rows.filter(function (r) { return String(r.symbol || '').toUpperCase().indexOf(q) >= 0 || String(r.name || '').toUpperCase().indexOf(q) >= 0; });
+    var body = { ok: true, asOf: state.lots && state.lots.asOf, stocks: hit };
+    $('lots').innerHTML = B.lotsHtml(body, state.lotsSrc) + '<div class="mut">filtered to ' + hit.length + ' of ' + rows.length + '</div>';
+  }
+  function paintEarn() {
+    var q = (state.earnFilter || '').trim().toUpperCase();
+    var upcoming = $('feUpcoming') && $('feUpcoming').checked;
+    var rows = state.earn && state.earn.stocks ? state.earn.stocks.slice() : [];
+    if (q) rows = rows.filter(function (r) { return String(r.symbol || '').toUpperCase().indexOf(q) >= 0 || String(r.subject || '').toUpperCase().indexOf(q) >= 0; });
+    if (upcoming) { var t = new Date().toISOString().slice(0, 10); rows = rows.filter(function (r) { return r.earningsDate && r.earningsDate >= t; }); }
+    var body = { ok: true, asOf: state.earn && state.earn.asOf, stocks: rows };
+    $('earn').innerHTML = B.earnHtml(body, state.earnSrc) + '<div class="mut">showing ' + rows.length + ' of ' + (state.earn && state.earn.stocks ? state.earn.stocks.length : 0) + '</div>';
+  }
+
+  /* tabs */
+  Array.prototype.forEach.call(document.querySelectorAll('.fno-tab'), function (btn) {
+    btn.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.fno-tab'), function (b) { b.setAttribute('aria-selected', 'false'); });
+      Array.prototype.forEach.call(document.querySelectorAll('.fno-pane'), function (p) { p.setAttribute('aria-hidden', 'true'); });
+      btn.setAttribute('aria-selected', 'true');
+      $(btn.getAttribute('data-pane')).setAttribute('aria-hidden', 'false');
+    });
+  });
+
+  /* symbol buttons → the shared chart drawer, exactly like home.html */
+  $('main').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-sym]');
+    if (!b) return;
+    if (window.UIKit && window.UIKit.openChart) window.UIKit.openChart(b.getAttribute('data-sym'), '5', null, null, { source: 'fno-suite' }).catch(function () {});
+  });
+
+  function load() {
+    $('foot').textContent = 'loading…';
+    Promise.all([
+      one(B.RO[0], true),
+      one(B.RO[1], true),
+      one(B.RO[2], true),
+      one(B.RO[3], true),
+      getJson('/api/agents/trades').then(function (r) { return { body: r.body, src: r.ok ? 'api' : 'none' }; })
+    ]).then(function (res) {
+      state.screen = res[0].body; state.screenSrc = res[0].src;
+      state.lots = res[1].body; state.lotsSrc = res[1].src;
+      state.earn = res[2].body; state.earnSrc = res[2].src;
+      state.ag = res[3].body; state.agSrc = res[3].src;
+      state.trades = res[4].body;
+      paint();
+      if (window.UIKit && window.UIKit.layout) window.UIKit.layout();
+    }).catch(function (e) { catchOf('fno-suite.load')(e); $('foot').textContent = 'error loading — see console'; });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

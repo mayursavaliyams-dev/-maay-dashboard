@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "source": "NSE market-lots sheet",
+ "asOf": "2026-10-24",
+ "count": 5,
+ "stocks": [
+  {
+   "name": "RELIANCE INDUSTRIES LTD",
+   "symbol": "RELIANCE",
+   "OCT_26": 500,
+   "NOV_26": 500,
+   "DEC_26": 500
+  },
+  {
+   "name": "AXIS BANK LIMITED",
+   "symbol": "AXISBANK",
+   "OCT_26": 625,
+   "NOV_26": 625,
+   "DEC_26": 625
+  },
+  {
+   "name": "BAJAJ HOLDINGS & INVS LTD",
+   "symbol": "BAJAJHLDNG",
+   "OCT_26": 75,
+   "NOV_26": null,
+   "DEC_26": null
+  },
+  {
+   "name": "INDIAN ENERGY EXC LTD",
+   "symbol": "IEX",
+   "OCT_26": 4350,
+   "NOV_26": 4350,
+   "DEC_26": null
+  },
+  {
+   "name": "KAYNES TECHNOLOGY IND LTD",
+   "symbol": "KAYNES",
+   "OCT_26": 150,
+   "NOV_26": 150,
+   "DEC_26": 150
+  }
+ ]
+}

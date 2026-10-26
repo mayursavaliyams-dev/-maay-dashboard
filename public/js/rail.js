@@ -136,6 +136,7 @@
        is an honest reflection of the fact that the warehouse has no UI yet, not
        a placeholder to be padded out. */
     { h: '/screener.html',         i: '🔍', t: 'Screener',      k: 'data' },
+    { h: '/fno-suite.html',        i: '🧮', t: 'F&O Suite',     k: 'data', s: 'Screener · lots · AI' },   // owner 2026-10-26 "all feature screener + AI bot"
     { h: '/market-data.html',      i: '▦',  t: 'Market Data',   k: 'data' },
     { h: '/strike-history.html',   i: '🕘', t: 'Strike History', k: 'data' },
     { h: '/data-lake.html',        i: '🗄️', t: 'Data Lake',      k: 'data', s: 'Coverage · history' },   // T255 part 1 (docs/261 §1)

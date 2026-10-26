@@ -1,0 +1,114 @@
+{
+ "ok": true,
+ "day": "2026-10-26",
+ "bars": "sampled",
+ "rows": [
+  {
+   "symbol": "INDUSTOWER",
+   "kind": "stock",
+   "side": "CALL",
+   "time": "10:42",
+   "spot": 412.1,
+   "score": {
+    "shown": 8,
+    "sign": "+",
+    "raw": 11,
+    "rawMax": 15,
+    "has": 8,
+    "of": 12
+   },
+   "iv": {
+    "pctile": 62,
+    "deltaOpenPts": 1.2
+   },
+   "oi": {
+    "pct": 3.4,
+    "improving": true
+   },
+   "volX": {
+    "value": 2.1
+   },
+   "vwap": {
+    "side": "above",
+    "value": 410.8
+   },
+   "sector": "Infrastructure",
+   "potential": 3.1,
+   "flags": [
+    "iv_rising"
+   ],
+   "waitReasons": [],
+   "stale": false,
+   "ageSec": 45
+  },
+  {
+   "symbol": "NIFTY",
+   "kind": "index",
+   "side": "PUT",
+   "time": "11:05",
+   "spot": 25912,
+   "score": {
+    "shown": 6,
+    "sign": "-",
+    "raw": 9,
+    "rawMax": 15,
+    "has": 7,
+    "of": 12
+   },
+   "iv": {
+    "pctile": null
+   },
+   "oi": {
+    "pct": -1.2
+   },
+   "volX": {
+    "value": 1.4
+   },
+   "vwap": {
+    "side": "below"
+   },
+   "sector": null,
+   "potential": null,
+   "flags": [],
+   "waitReasons": [
+    "iv %ile not measured"
+   ],
+   "stale": false,
+   "ageSec": 30
+  },
+  {
+   "symbol": "M&M",
+   "kind": "stock",
+   "side": "WAIT",
+   "time": "11:15",
+   "spot": 3120,
+   "score": {
+    "shown": 4,
+    "sign": "±",
+    "raw": 5,
+    "rawMax": 15,
+    "has": 5,
+    "of": 12
+   },
+   "iv": {
+    "pctile": 41
+   },
+   "oi": {
+    "pct": null
+   },
+   "volX": null,
+   "vwap": null,
+   "sector": "Automobiles",
+   "potential": null,
+   "flags": [
+    "no_cross"
+   ],
+   "waitReasons": [
+    "EMA cross not in side",
+    "volume below 1.5×"
+   ],
+   "stale": true,
+   "ageSec": 4253
+  }
+ ]
+}

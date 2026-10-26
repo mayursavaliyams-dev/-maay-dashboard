@@ -1,0 +1,104 @@
+{
+ "ok": true,
+ "enabled": true,
+ "mode": "PAPER",
+ "config": {
+  "tpPct": 40,
+  "slPct": 22,
+  "trailAtPct": 1.4,
+  "trailGiveback": 60,
+  "minProb": 65,
+  "maxTradesPerDay": 2,
+  "maxDailyLoss": 5000
+ },
+ "agents": {
+  "news": {
+   "key": "news",
+   "emoji": "📰",
+   "name": "News Scout",
+   "state": "ACTIVE",
+   "lastRun": "2026-10-26T11:11:53Z",
+   "output": {
+    "events": 58,
+    "latest": {
+     "title": "sample event",
+     "type": "RESULTS"
+    }
+   }
+  },
+  "impact": {
+   "key": "impact",
+   "emoji": "🎯",
+   "name": "Impact Analyst",
+   "state": "ACTIVE",
+   "lastRun": "2026-10-26T11:14:08Z",
+   "output": {
+    "analyzed": 25,
+    "withStocks": 12,
+    "indexBias": {
+     "NIFTY": -5,
+     "SENSEX": -8.08
+    }
+   }
+  },
+  "signal": {
+   "key": "signal",
+   "emoji": "🧠",
+   "name": "Signal Agent",
+   "state": "ACTIVE",
+   "lastRun": "2026-10-26T11:14:08Z",
+   "output": {
+    "NIFTY": {
+     "dir": "DOWN",
+     "prob": 50
+    },
+    "SENSEX": {
+     "dir": "DOWN",
+     "prob": 47
+    }
+   }
+  },
+  "risk": {
+   "key": "risk",
+   "emoji": "🛡️",
+   "name": "Risk Manager",
+   "state": "HOLDING",
+   "lastRun": "2026-10-26T11:14:08Z",
+   "output": {
+    "NIFTY": {
+     "go": false,
+     "checks": [
+      {
+       "name": "Market hours",
+       "pass": true
+      },
+      {
+       "name": "Probability ≥ 65%",
+       "pass": false,
+       "note": "50%"
+      }
+     ]
+    },
+    "SENSEX": {
+     "go": false
+    }
+   }
+  },
+  "executor": {
+   "key": "executor",
+   "emoji": "⚡",
+   "name": "Executor",
+   "state": "STANDBY",
+   "lastRun": "2026-10-26T11:14:08Z",
+   "output": {
+    "open": [],
+    "condors": [],
+    "closedToday": [],
+    "dayPnl": 0,
+    "tradesToday": {},
+    "sellsToday": {},
+    "actions": []
+   }
+  }
+ }
+}
