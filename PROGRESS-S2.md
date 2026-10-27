@@ -306,3 +306,17 @@ REVIEW (shared file, not committed per §2 owner rule).
 **S2 board state:** no open TODO rows left (T285 now REVIEW); next market-hours items already DONE on
 10-14/10-21; nothing new to build → the loop stays GET-only checks until S1 T134 latency lands in the
 payload, then T147B needs a live re-look only.
+
+## 2026-10-27 09:4x — T282/T284 live-verification on the new boot (GET-only, 0 Dhan)
+
+**Work:** No code change. The 10-26 12:1x mailbox asked S2 to live-check the VWAP routes + the dashboard VWAP
+cell on the after-close boot — done on the current boot: /api/banknifty + /api/sensex + /api/nifty all
+`vwap:null, vwapSrc:'none'` (the old LTP-as-VWAP answer on banknifty is GONE); /api/vwap now
+`{value:null, available:false}` (was "0.00"); dashboard H/L panel VWAP cells all read **"not available"**
+(NIFTY/SENSEX/BANKNIFTY, 0 JS errors — the earlier ambiguous text-slice showing a number was the indicator
+card label, not the `.hl .vw` cell). T284 spot===strike ATM both-sides: live /api/oi-change ATM row carries
+BOTH `ce` and `pe` objects (NIFTY atm 22750, spot 22741) + atm-classify.js wired at server.js 3489/3592/3906.
+**T282 + T284 acceptance MET live; T283 (index-outages weekend exclusion) is server-side, not S2-verifiable
+from UI.** Check scripts: backups/t147b_2026-10-26/s2-vwap-live-check.js + s2-vwap-dom.js; shots tmp s2-vwap-*.
+
+**Board:** still 0 open S2 TODO rows (T285 = REVIEW since e50ec99ce). No restart, no push, shared files uncommitted.
