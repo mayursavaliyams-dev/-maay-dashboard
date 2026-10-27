@@ -290,3 +290,19 @@ overflow, column + "—" cells render, 22 GET-only API calls, 0 JS errors.
 **Files:** public/alerts.html, test/ui-alert-scorecard.test.js, docs/233-UI-FOLLOWUPS.md §T147B,
 backups/t147b_2026-10-26/ (incl. headless check script). TASKS.md T147 row → REVIEW (shared file,
 not committed per §2 owner rule). No restart needed (frontend only), 0 Dhan calls, no live Save/Enable.
+- 2026-10-26 15:3x S2 loop: T285 F&O Suite page DONE (owner 2026-10-26 "all feature screener + AI bot" over the InvestingPro feature sheet) → commit e50ec99ce, 8 S2-owned files (public/fno-suite.html, public/js/fno-suite.js, 4 fixtures, rail entry, test/ui-fno-suite.test.js). 4 tabs over EXISTING read-only routes (0 Dhan calls): Screener = /api/iv-oi-ema/table (client-side filter/sort on sent values, NL screener LINKED not rebuilt) · Lots & Expiry = /api/fo-lots · Earnings = /api/earnings-calendar · AI Agents = /api/agents + /api/agents/trades (5-stage pipeline + disclosed gate + PAPER ledger). Feature map: covered / vendor-only / not-available (push = not available, removed from the program). null → "—", PAPER ONLY. Checks: ui-fno-suite 10/10, ui-shell 107/107 (added the wide-display media lift), ui-qa 155, headless smoke fno-suite.html load PASS 0 console errors. No push, shared board files uncommitted (21:00 snapshot), no restart, no config change. TASKS T285 row added (shared file, uncommitted).
+
+## 2026-10-27 09:3x — market-hours live check (trading day, after 09:20) + T285 row fix
+
+**Work:** No code change. Live GET-only sweep at 09:34 (T211/T230/T239 window rule): all four
+F&O Suite routes 200 (/api/agents 9.4 KB, /api/fo-lots 19.6 KB, /api/earnings-calendar 55.5 KB,
+/api/iv-oi-ema via the page), /api/alerts-engine/scorecard 200 with latency STILL ABSENT from
+byRule[] → T147B column correctly shows 5 "— not measured by the server yet" cells on live data
+(will flip to numbers when S1 T134 ships). Headless Edge 1366/390 on the LIVE bot:
+/alerts.html?tab=scorecard + /fno-suite.html — overflow 0, JS errors 0, non-GET 0 (shots tmp s2-live-*).
+TASKS T285 row was stale-TODO (work already DONE+committed e50ec99ce 10-26, MAILBOX 15:3x) → row set to
+REVIEW (shared file, not committed per §2 owner rule).
+
+**S2 board state:** no open TODO rows left (T285 now REVIEW); next market-hours items already DONE on
+10-14/10-21; nothing new to build → the loop stays GET-only checks until S1 T134 latency lands in the
+payload, then T147B needs a live re-look only.
