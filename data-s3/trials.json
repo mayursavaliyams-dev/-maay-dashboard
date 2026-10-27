@@ -184,6 +184,22 @@
       "run": "e8-oneside-2026-10-24-v2 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha 6eff70a8…; IST-epoch bug of the v1 run fixed)",
       "rows": 0,
       "note": "DEDUP: re-run of e8-oneside-2026-10-24-v2 (the first e8 run counted the 10 group rows; this re-run re-reads the same frozen data - no new study, rows:0 per the 10-24 dedup rule). Numbers re-checked: K1UP PF(all) 0.221 n 8 → —; K2UP PF(all) — n 0 → —; K3UP PF(all) 1.435 n 2630 → PROMISING; K4UP PF(all) 1.648 n 679 → PROMISING; K5UP PF(all) 1.076 n 47 → NO_EDGE; K1DOWN PF(all) — n 0 → —; K2DOWN PF(all) — n 0 → —; K3DOWN PF(all) 1.328 n 2482 → PROMISING; K4DOWN PF(all) 1.553 n 938 → PROMISING; K5DOWN PF(all) 2.199 n 67 → NO_EDGE | prevalence base: NIFTY 0.04%, BANKNIFTY 0.33%, FINNIFTY 0.2%, MIDCPNIFTY 0.23%"
+    },
+    {
+      "seq": 2,
+      "at": "2026-10-27T04:21:45.580Z",
+      "source": "s3-e8",
+      "run": "e8-oneside-2026-10-24-v2 CANONICAL-RERUN 10-26 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha 6eff70a8…; S3_DROP_MOCK=1 (mock Saturdays dropped); NIFTY own-expiry-day excluded (NSE bhavcopy nifty-*.csv; SENSEX UNMEASURED); IST-epoch bug of the v1 run fixed)",
+      "rows": 0,
+      "note": "DEDUP: re-run of e8-oneside-2026-10-24-v2 (the first e8 run counted the 10 group rows; this re-run re-reads the same frozen data - no new study, rows:0 per the 10-24 dedup rule). Numbers re-checked: K1UP PF(all) 0.258 n 7 → —; K2UP PF(all) — n 0 → —; K3UP PF(all) 1.433 n 2627 → PROMISING; K4UP PF(all) 1.598 n 674 → PROMISING; K5UP PF(all) 1.2 n 44 → NO_EDGE; K1DOWN PF(all) — n 0 → —; K2DOWN PF(all) — n 0 → —; K3DOWN PF(all) 1.335 n 2480 → PROMISING; K4DOWN PF(all) 1.534 n 935 → PROMISING; K5DOWN PF(all) 2.199 n 67 → NO_EDGE | prevalence base: NIFTY 0.04%, BANKNIFTY 0.17%, FINNIFTY 0.1%, MIDCPNIFTY 0.11%"
+    },
+    {
+      "seq": 3,
+      "at": "2026-10-27T04:31:00.451Z",
+      "source": "s3-e8",
+      "run": "e8-oneside-2026-10-24-v2 CANONICAL-RERUN 10-26 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha 6eff70a8…; S3_DROP_MOCK=1 (mock Saturdays dropped); NIFTY own-expiry-day excluded (NSE bhavcopy nifty-*.csv; SENSEX UNMEASURED); IST-epoch bug of the v1 run fixed)",
+      "rows": 0,
+      "note": "DEDUP: re-run of e8-oneside-2026-10-24-v2 (the first e8 run counted the 10 group rows; this re-run re-reads the same frozen data - no new study, rows:0 per the 10-24 dedup rule). Numbers re-checked: K1UP PF(all) 0.258 n 7 → —; K2UP PF(all) — n 0 → —; K3UP PF(all) 1.425 n 2430 → PROMISING; K4UP PF(all) 1.582 n 636 → PROMISING; K5UP PF(all) 1.179 n 43 → NO_EDGE; K1DOWN PF(all) — n 0 → —; K2DOWN PF(all) — n 0 → —; K3DOWN PF(all) 1.31 n 2282 → PROMISING; K4DOWN PF(all) 1.515 n 875 → PROMISING; K5DOWN PF(all) 2.102 n 62 → NO_EDGE | prevalence base: NIFTY 0.04%, BANKNIFTY 0.17%, FINNIFTY 0.1%, MIDCPNIFTY 0.11%"
     }
   ]
 }

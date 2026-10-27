@@ -102,19 +102,48 @@ function groupByDay(map) {
   return [...days.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1);
 }
 
-/* expiry-day set (STRATEGY-S3 v1: no entry on the instrument's own expiry day) */
-function loadExpirySet() {
-  const p = path.join(ROOT, 'data-s3', 'e5opt-plan.json');
-  if (!fs.existsSync(p)) return null;
-  const j = JSON.parse(fs.readFileSync(p, 'utf8'));
-  const set = new Set();
-  const walk = (o) => {
-    if (!o || typeof o !== 'object') return;
-    if (typeof o.expiry === 'string' && /^\d{4}-/.test(o.expiry)) set.add(o.expiry);
-    for (const v of Object.values(o)) walk(v);
-  };
-  walk(j);
-  return set.size ? set : null;
+/* expiry-day sets, PER INSTRUMENT (STRATEGY-S3 v1: no entry on the instrument's own
+   expiry day). Source = NSE bhavcopy per-session files (bt-data/bhav/nifty-*.csv,
+   0 Dhan — the NSE archive on disk), cached to data-s3/cache/index-expiries.json.
+   An expiry day for sym = the session whose IST date equals the day's nearest listed
+   expiry (the E2 rule, applied per instrument). SENSEX is excluded: not in the NSE
+   bhavcopy → its rows say UNMEASURED, never 0. */
+function loadIndexExpirySets() {
+  const cache = path.join(ROOT, 'data-s3', 'cache', 'index-expiries.json');
+  if (fs.existsSync(cache)) {
+    const j = JSON.parse(fs.readFileSync(cache, 'utf8'));
+    if (j && j.generatedAt && j.bySym) {
+      const out = {};
+      for (const [k, v] of Object.entries(j.bySym)) out[k] = new Set(v);
+      return out;
+    }
+  }
+  const bhavDir = path.join(ROOT, 'bt-data', 'bhav');
+  if (!fs.existsSync(bhavDir)) return null;
+  const files = fs.readdirSync(bhavDir).filter(f => /^nifty-\d{8}\.csv$/.test(f));
+  if (!files.length) return null;
+  /* Measured layout (nifty-20240401.csv, 0 Dhan — NSE archive on disk):
+     c[0]=tradeDate, c[1]=bhavDate, c[2]=FO, c[3]=NSE, c[4]=series, c[5]=cin, c[7]=sym,
+     c[8]='', c[9]=expiry date (per row, the listed expiries of that session).
+     A session D is a NIFTY expiry day ⇔ D appears among c[9] in its own file
+     (the day's listed set includes the expiring contract) — the E2 rule
+     ("a session equal to the nearest listed expiry"), applied per instrument. */
+  const expDays = {};
+  for (const f of files) {
+    // filename nifty-YYYYMMDD.csv → 6,7=year-tail? no: "nifty-" is 6 chars, so the date is f.slice(6,14)=YYYYMMDD
+    const d = f.slice(6, 14);
+    const day = d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8);
+    const txt = fs.readFileSync(path.join(bhavDir, f), 'utf8');
+    for (const line of txt.split('\n')) {
+      const c = line.split(',');
+      if (c.length > 9 && c[9] === day) { expDays[day] = true; break; } // first match enough; break = cheap
+    }
+  }
+  const out = { NIFTY: expDays };
+  const j2 = { generatedAt: new Date().toISOString(), source: 'bt-data/bhav nifty-*.csv (NSE archive, 0 Dhan)', bySym: { NIFTY: Object.keys(out.NIFTY).sort() } };
+  fs.mkdirSync(path.dirname(cache), { recursive: true });
+  fs.writeFileSync(cache, JSON.stringify(j2, null, 1));
+  return { NIFTY: new Set(j2.bySym.NIFTY) };
 }
 
 /* ── session measures ─────────────────────────────────────────────────── */
@@ -251,7 +280,8 @@ const leadMin = hm => { const [a, b] = String(hm).split(':').map(Number); return
 
 function main() {
   const t0 = Date.now();
-  const expirySet = loadExpirySet();
+  const expirySets = loadIndexExpirySets(); // { NIFTY: Set } or null (UNMEASURED, said in report)
+  const isExpDay = (sym, day) => expirySets ? !!(expirySets[sym] && expirySets[sym].has(day)) : false;
   const all = {};
   for (const sym of ALL_IDX) {
     const map = loadSymBars(sym);
@@ -261,7 +291,7 @@ function main() {
       if (isMock(day)) continue;
       const st = sessionStats(dayBars);
       if (!st) continue;
-      const { fires } = runDetectors(st, expirySet && expirySet.has(day));
+      const { fires } = runDetectors(st, isExpDay(sym, day));
       for (const [k, f] of Object.entries(fires)) {
         const eBar = st.bars.find(([t]) => t >= f.t);
         const entry = eBar ? eBar[1].o : null;
@@ -311,8 +341,10 @@ function main() {
           list.push({ sym, day: s.day, side, det, fKey, ...f, grp: sym === 'SENSEX' ? 'SENSEX' : 'group', train: s.day < '2024-01-01' });
         }
       }
-      for (const grp of ['group', 'SENSEX']) {
-        const inGrp = list.filter(e => e.grp === grp);
+      for (const grp of ['group', 'SENSEX', 'NIFTY']) {
+        const inGrp = grp === 'NIFTY'
+          ? list.filter(e => e.sym === 'NIFTY')
+          : grp === 'SENSEX' ? list.filter(e => e.grp === 'SENSEX') : list.filter(e => e.grp === 'group');
         const withOut = inGrp; // already filtered to outcome != UNCLOSED
         const hits = withOut.filter(e => e.outcome.result === 'HIT');
         const pfOf = (arr) => {
@@ -341,7 +373,7 @@ function main() {
     }
   }
   for (const row of decisionRows) {
-    if (row.grp === 'SENSEX') { row.verdict = 'SHOWN_NOT_GATED'; continue; }
+    if (row.grp === 'SENSEX' || row.grp === 'NIFTY') { row.verdict = 'SHOWN_NOT_GATED'; continue; }
     if (row.n < 30) { row.verdict = '—'; continue; }
     row.verdict = (row.allPF !== null && row.allPF >= 1.3 && row.n >= 100 &&
       row.posTestYearPct !== null && row.posTestYearPct >= 0.7) ? 'PROMISING' : 'NO_EDGE';
@@ -369,7 +401,12 @@ function main() {
     randomBySide[side] = { sims: pool.length, meanRPt: pool.length ? +(pool.reduce((a, r) => a + r, 0) / pool.length).toFixed(3) : null };
   }
 
-  const trialNote = `e8-oneside-2026-10-24-v2 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha ${crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'STRATEGY-S3-E8.md'))).digest('hex').slice(0, 8)}…; IST-epoch bug of the v1 run fixed)`;
+  const sha8 = crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'STRATEGY-S3-E8.md'))).digest('hex').slice(0, 8);
+  const mockFlag = DROP_MOCK ? 'S3_DROP_MOCK=1 (mock Saturdays dropped)' : 'mock NOT dropped';
+  const expFlag = expirySets ? 'NIFTY own-expiry-day excluded (NSE bhavcopy nifty-*.csv; SENSEX UNMEASURED)' : 'expiry-day UNMEASURED (no bhavcopy)';
+  /* keep the "e8-oneside-2026-10-24-v2" prefix so the ledger DEDUP rule (the 10 group
+     rows counted once on the first e8 run) still applies to this canonical re-run. */
+  const trialNote = `e8-oneside-2026-10-24-v2 CANONICAL-RERUN 10-26 (5 detectors x 2 sides, index group, 12y 1-min underlying, 0 Dhan; STRATEGY-S3-E8 v2 sha ${sha8}…; ${mockFlag}; ${expFlag}; IST-epoch bug of the v1 run fixed)`;
   const trials = 10;
 
   const result = {
@@ -379,7 +416,7 @@ function main() {
     brokerCalls: 0,
     frozenStrategySha1: crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'STRATEGY-S3-E8.md'))).digest('hex'),
     base: BASE, target: TARGET, stop: STOP, slipPt: SLIP_PT,
-    expiryExcluded: expirySet ? 'applied (data-s3/e5opt-plan.json)' : 'UNMEASURED (plan file missing — rule NOT applied; said in report)',
+    expiryExcluded: expirySets ? 'NIFTY: applied (NSE bhavcopy nifty-*.csv, per-instrument own-expiry-day rule; cached data-s3/cache/index-expiries.json) | SENSEX: UNMEASURED (not in NSE bhavcopy — said in report)' : 'UNMEASURED for all (bhavcopy dir missing — rule NOT applied; said in report)',
     mockSessionsDropped: DROP_MOCK,
     coverage: Object.fromEntries(ALL_IDX.map(s => [s, all[s].length])),
     prevalence,
@@ -445,7 +482,11 @@ function renderMd(r, groupRows) {
   for (const row of groupRows) {
     md += `| ${row.det} | ${row.side} | ${row.n} | ${row.hit} | ${row.hitRate != null ? (row.hitRate * 100).toFixed(1) + '%' : '—'} | ${row.medianLeadMin ?? '—'} | ${row.trainPF ?? '—'} | ${row.testPF ?? '—'} | **${row.allPF ?? '—'}** | ${row.posTestYearPct != null ? (row.posTestYearPct * 100).toFixed(0) + '%' : '—'} | ${row.verdict} |\n`;
   }
-  md += `\nSENSEX (shown, not gated):\n\n| det | side | n | hit% | PF all |\n|---|---|---|---|---|\n`;
+  md += `\nNIFTY (shown, not gated — carries the NSE bhavcopy own-expiry-day exclusion, so the cleanest single-instrument read):\n\n| det | side | n | hit% | PF all |\n|---|---|---|---|---|\n`;
+  for (const row of r.decisionRows.filter(x => x.grp === 'NIFTY')) {
+    md += `| ${row.det} | ${row.side} | ${row.n} | ${row.hitRate != null ? (row.hitRate * 100).toFixed(1) + '%' : '—'} | ${row.allPF ?? '—'} |\n`;
+  }
+  md += `\nSENSEX (shown, not gated — own expiry-day rule UNMEASURED, not in NSE bhavcopy):\n\n| det | side | n | hit% | PF all |\n|---|---|---|---|---|\n`;
   for (const row of r.decisionRows.filter(x => x.grp === 'SENSEX')) {
     md += `| ${row.det} | ${row.side} | ${row.n} | ${row.hitRate != null ? (row.hitRate * 100).toFixed(1) + '%' : '—'} | ${row.allPF ?? '—'} |\n`;
   }

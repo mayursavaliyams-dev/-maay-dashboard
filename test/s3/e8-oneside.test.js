@@ -15,7 +15,10 @@ assert.strictEqual(r.target, 0.015, 'frozen TARGET');
 assert.strictEqual(r.stop, 0.0075, 'frozen STOP');
 assert.strictEqual(r.slipPt, 1, 'frozen 1 pt/side slippage');
 assert(Array.isArray(r.decisionRows), 'decisionRows is an array');
-assert.strictEqual(r.decisionRows.length, 20, '10 group + 10 SENSEX rows');
+assert.strictEqual(r.decisionRows.length, 30, '10 group + 10 SENSEX + 10 NIFTY-shown rows');
+assert.strictEqual(r.decisionRows.filter(x => x.grp === 'group').length, 10, '10 group rows');
+assert.strictEqual(r.decisionRows.filter(x => x.grp === 'NIFTY').length, 10, '10 NIFTY-shown rows');
+assert.strictEqual(r.decisionRows.filter(x => x.grp === 'SENSEX').length, 10, '10 SENSEX-shown rows');
 for (const row of r.decisionRows) {
   assert(['UP', 'DOWN'].includes(row.side), 'side is UP/DOWN');
   assert(typeof row.n === 'number', 'n is a number');
