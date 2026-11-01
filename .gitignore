@@ -70,6 +70,12 @@ data/fii-dii.json
 data/gamma-blast-trades.json
 data/ai-agents-trades.json
 data/ai-agents-open.json
+# P0 TASK C (2026-10-27): encrypted AI-provider key store — AES-256-GCM keys.json +
+# the .secret key-encryption-key (KEK, 0600) + masked audit.jsonl. The KEK must never
+# reach git: with it, committed ciphertext is decryptable. S1's ROLLBACK planned this
+# entry; it was lost in the 10-29 tree reset that wiped the P0 files, so S2 restores it.
+data/ai-keys/
+data/ai-agent/
 data/watchdog.ps1
 backtest-tv-sell-results-*.json
 
@@ -190,6 +196,10 @@ data/ema-scanner/
 # The daily 5paisa access token + scrip master the bot keeps for itself. A credential: never in git.
 data/5paisa/
 
+# The Google mailbox credential (AES-256-GCM encrypted service-account / OAuth token set)
+# + its KEK (.secret), the dedupe/state ledger and the audit log. Never in git.
+data/google-mailbox/
+
 # All-time-low history per option contract (option-atl.js). A cache of Dhan daily bars,
 # rebuilt by the server one contract at a time; nothing here is a source file.
 data/option-atl/
@@ -277,3 +287,6 @@ tmp/
 
 # Owner-authorized local stock/option minute backfill (20 Oct 2026)
 bt-data/stock-paper-1m-20261020/
+
+# generated backfill status mirror (poll target for /backfill-board.html)
+public/stock-paper-backfill-status.json
