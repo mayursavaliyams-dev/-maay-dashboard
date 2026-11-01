@@ -45,33 +45,70 @@ const SKIP = /^(node_modules|deprecated|backups|stock|antigravity-py)\//;
 const sources = [...tracked].filter((f) => f.endsWith('.js') && !SKIP.test(f));
 ok(sources.length > 20, `scanning ${sources.length} tracked .js files`);
 
-// Comments must be stripped: a migration note quoting `require('./forward-test-logger.js')`
-// is prose, not an edge in the dependency graph. (This exact false positive appears in
-// test/strangle-engine.test.js:192.)
-const stripComments = (src) =>
-  src
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .split('\n')
-    .map((l) => l.replace(/^\s*\/\/.*$/, ''))
-    .join('\n');
+/* ── comment stripping, done right (2026-10-28) ───────────────────────────────
+   1. A require() that appears only inside a comment is PROSE, not a dependency edge
+      (the 2026-09 forward-test-logger incident: migration notes that quoted the call).
+      The old whole-line strip ALSO deleted DATA string literals that legitimately name
+      modules (the PLAN rows in tools/perf-debt-fix.js) — so we now blank ONLY comment
+      characters and keep string contents intact.
+   2. A require() inside a string literal that is DATA (installer hunks, batch-fix PLAN
+      rows) IS a real edge: if the module it names is missing, that is exactly the bug
+      this test exists to catch. */
+const maskComments = (src) => {
+  const blankRe = /[\w.:'"\\/{}\[\];,=&|!<>+*-]/g;  /* every character a require() edge needs, blanked inside comments */
+  let out = '';
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (c === '/' && src[i + 1] === '*') {                       /* block comment */
+      const close = src.indexOf('*/', i + 2);
+      const end = close === -1 ? n : close + 2;
+      out += src.slice(i, end).replace(blankRe, ' ');            /* newlines are kept — line numbers survive */
+      i = end;
+    } else if (c === '/' && src[i + 1] === '/') {                /* line comment */
+      const nl = src.indexOf('\n', i);
+      const end = nl === -1 ? n : nl;
+      out += src.slice(i, end).replace(blankRe, ' ');
+      i = end;
+    } else if (c === "'" || c === '"' || c === '`') {            /* string literal: keep its content */
+      const q = c;
+      out += c;
+      i += 1;
+      while (i < n) {
+        const d = src[i];
+        out += d;
+        i += 1;
+        if (d === '\\' && i < n) { out += src[i]; i += 1; }
+        else if (d === q) break;
+      }
+    } else {
+      out += c;
+      i += 1;
+    }
+  }
+  return out;
+};
 
-const REQUIRE_RX = /require\(\s*['"](\.\.?\/[^'"]+)['"]\s*\)/g;
+const REQUIRE_RX = new RegExp('require\(\s*[' + String.fromCharCode(39, 34) + '](\.\.?\/[^' + String.fromCharCode(39, 34) + ']+)' + String.fromCharCode(39, 34) + '\s*\)', 'g');
 
 const untrackedEdges = [];
 const danglingEdges = [];
 
 /* INSTALLERS: FILES WHOSE require() TEXT IS DESTINED FOR server.js.
    A tools/<name>-install.js carries a hunk of code as a string and inserts it into
-   server.js; the require('./...') lines inside that hunk are written for server.js's
+   server.js; the require( ) lines inside that hunk are written for server.js's
    directory, not for tools/. Scanned from tools/ they "resolve to NOTHING" — a false
    alarm measured on 2026-10-07. Resolving them from where they will actually run keeps
    the check WORKING: if a hunk ever names a module that is missing or untracked, this
-   still fails. (Matched by the naming rule, not by name, so this file names no module.) */
+   still fails. (Matched by the naming rule, not by name, so this file names no module.)
+   tools/perf-debt-fix.js is NOT an installer: its PLAN rows are data that names modules,
+   and those edges keep being checked against the root. */
 const INSTALLER = /^tools\/[^/]+-install\.js$/;
 
 for (const file of sources) {
-  const code = stripComments(fs.readFileSync(path.join(ROOT, file), 'utf8'));
-  const dir = INSTALLER.test(file) ? '' : path.posix.dirname(file);           // '' = the repository root
+  const code = maskComments(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+  const dir = INSTALLER.test(file) ? '' : path.posix.dirname(file);
   let m;
   REQUIRE_RX.lastIndex = 0;
   while ((m = REQUIRE_RX.exec(code))) {
@@ -110,7 +147,7 @@ for (const file of sources) {
 
 // ══ boot-critical requires of server.js specifically ══
 {
-  const server = stripComments(fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8'));
+  const server = maskComments(fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8'));
   const bad = [];
   REQUIRE_RX.lastIndex = 0;
   let m;

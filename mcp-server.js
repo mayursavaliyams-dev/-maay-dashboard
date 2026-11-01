@@ -29,8 +29,19 @@
 
 'use strict';
 
+/* The desktop app launches this file from the project root, so .env resolves
+ * there. Load it BEFORE the mailbox module so GOOGLE_MAILBOX_DOC_URL is seen
+ * (dotenv never overrides variables already set in the environment). */
+try { require('dotenv').config(); } catch (_) { /* dotenv optional for the bot tools */ }
+
 const BASE = process.env.BOT_BASE || 'http://127.0.0.1:3000';
 const TIMEOUT_MS = Number(process.env.MCP_TIMEOUT_MS || 20000);
+
+/* Mailbox (ChatGPT ↔ Claude Google Doc) tools live in google-mailbox.js — a
+ * separate write-capable surface. Read-only discipline above applies to the
+ * bot's own endpoints; the mailbox module is append-only on ONE fixed doc,
+ * deduped, and only active when the owner has stored a Google credential. */
+const M = (() => { try { return require('./google-mailbox.js')({}); } catch (_) { return null; } })();
 
 /* The whole read surface, enumerated. Adding a tool means adding a path here,
  * which is a visible diff — the same reason route-guard keeps an allowlist
@@ -217,6 +228,63 @@ const TOOLS = {
           verdict: 'the AI-agents probabilities scored WORSE than a coin flip; the calibration gate is UNEVALUABLE until 200 outcomes',
         },
       };
+    },
+  },
+
+  /* ── ChatGPT ↔ Claude Google Doc mailbox (google-mailbox.js core, in-process) ──
+   * Read is safe and always available. Writes are append-only on the one fixed
+   * doc, guarded by the three-layer dedupe, and are a no-op (NOT_CONFIGURED)
+   * until the owner stores a Google credential. Nothing here touches the bot,
+   * its endpoints, Dhan, or trading config. */
+  mailbox_read: {
+    description: 'Read the shared ChatGPT↔Claude Google Doc mailbox (AGP markers, most recent first). '
+      + 'Returns the doc id tail, marker count, and parsed messages with status. '
+      + 'Safe: read-only on the doc. NOT_CONFIGURED until a Google credential is set up.',
+    schema: { type: 'object', properties: {} },
+    async run() {
+      const r = await M.read();
+      return r.ok ? { status: 'OK', doc: r.docIdTail, markerCount: r.markerCount, messages: r.messages, docUpdatedAt: r.docUpdatedAt }
+        : { status: r.status, detail: r.error || r.note || 'mailbox not reachable yet', hint: r.status === 'NOT_CONFIGURED' ? 'run `node google-mailbox.js setup <service-account.json>` and set GOOGLE_MAILBOX_DOC_URL in .env' : undefined };
+    },
+  },
+
+  mailbox_ack: {
+    description: 'Append a CLAUDE_ACK reply to the Google Doc mailbox for a given replyTo message id '
+      + '(e.g. AGP-LINK-20261030-01). Appends ONLY; never edits existing text. Skips with DUPLICATE_SKIPPED '
+      + 'if an identical ACK is already in the doc or inside the cooldown window. No-op when not configured.',
+    schema: {
+      type: 'object',
+      properties: {
+        replyTo: { type: 'string', description: 'message id being replied to, e.g. AGP-LINK-20261030-01' },
+        note: { type: 'string', description: 'optional short one-line note' },
+      },
+      required: ['replyTo'],
+    },
+    async run(a = {}) {
+      const r = await M.ack({ replyTo: String(a.replyTo || ''), note: a.note ? String(a.note) : undefined });
+      return r.ok ? { status: 'APPENDED', messageId: r.messageId, at: r.tsIst, bytes: r.bytes }
+        : { status: r.status, detail: r.error || r.detail || r.reason, skipNote: r.status === 'DUPLICATE_SKIPPED' ? 'already handled — nothing written this time (dedupe held)' : undefined };
+    },
+  },
+
+  mailbox_append: {
+    description: 'Append a free-form AGP message to the Google Doc mailbox under a status tag '
+      + '(default NOTE). Append-only, deduped, bounded to the one configured doc. '
+      + 'Never alters existing lines; no-op when not configured.',
+    schema: {
+      type: 'object',
+      properties: {
+        replyTo: { type: 'string', description: 'message id this replies to, or empty for a new thread' },
+        body: { type: 'string', description: 'message body (markdown allowed, kept short)' },
+        status: { type: 'string', description: 'tag for the marker: NOTE (default), QUESTION, RESOLVED…' },
+      },
+      required: ['replyTo', 'body'],
+    },
+    async run(a = {}) {
+      if (!a.body || !String(a.body).trim()) return { status: 'BAD_INPUT', detail: 'body is required' };
+      const r = await M.append({ replyTo: String(a.replyTo || ''), body: String(a.body), status: a.status ? String(a.status) : 'NOTE' });
+      return r.ok ? { status: 'APPENDED', messageId: r.messageId, at: r.tsIst, bytes: r.bytes }
+        : { status: r.status, detail: r.error || r.detail || r.reason, skipNote: r.status === 'DUPLICATE_SKIPPED' ? 'dedupe held — nothing written this time' : undefined };
     },
   },
 };

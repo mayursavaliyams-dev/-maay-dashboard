@@ -29,8 +29,6 @@
         "keys": [
           "ca32f1766efb#0",
           "015e7f7e598b#0",
-          "002d39d6bf76#0",
-          "0734416e0eec#0",
           "0ad129c6b125#0",
           "039dbb3a948a#0"
         ]
@@ -40,19 +38,7 @@
         "keys": [
           "ecc568fffc77#0",
           "338aeab7587e#0",
-          "30d33c3e49f4#0",
-          "1b431205cc69#0",
           "192390dce322#0",
-          "ebee0c92d876#0",
-          "ca77d9bbed70#0",
-          "36bcdc5e6516#0",
-          "64627f70ff15#0",
-          "8f5d7fdfbbc8#0",
-          "2e657f80dcb4#0",
-          "f5c9831a7216#0",
-          "d61d17b3128a#0",
-          "d796ff904cb3#0",
-          "36bcdc5e6516#1",
           "3454a011e194#0",
           "1ebd8fd7b490#0",
           "bd429c5f8c20#0"
@@ -61,21 +47,17 @@
       "derivedDataWithDocumentedFallback": {
         "why": "a derivation whose fallback is stated beside it — previous day, default DTE, default step.",
         "keys": [
-          "c146211b3718#1",
           "ee1876a3cf5b#0",
           "bfae92a36049#0",
           "8b2c18c01559#0",
           "8b2c18c01559#1",
-          "769f79f2487a#0",
           "d7d8973996cd#0",
           "c146211b3718#0"
         ]
       },
       "crashGuardOwnLog": {
         "why": "server.js:70 writes the crash log from inside the crash handler. A failure here must not throw, or the process loses the original error to a second one about logging it.",
-        "keys": [
-          "9cc81e07e175#0"
-        ]
+        "keys": []
       },
       "monitorLoopGuard": {
         "why": "the outer guard of the Dhan token-expiry check that runs on a 60-second interval. It only prints a console banner; one bad tick must never throw out of setInterval and stop the check for the rest of the process. The inner Telegram send it once also wrapped was removed on 2026-09-14, which is why this catch has a new fingerprint.",
@@ -94,27 +76,20 @@
         "why": "an optional require or capability probe. Absence is the answer being asked for. Added 2026-09-08: yahoo-finance2.suppressNotices() on the stock-agents run route — the same line, for the same reason, as the one on /api/agents/stock. It silences a vendor console notice. The guard already checks the method exists; this catch covers the library throwing from inside it, which would be a cosmetic failure with no effect on the report being built. If it threw every time, nothing would break except a noisier log.",
         "keys": [
           "238f0d5e9c5b#0",
-          "45bb5aa08d6c#0",
           "494620188de7#0",
-          "759edfb5123f#0",
-          "3e7948602c67#0",
-          "759edfb5123f#1"
+          "3e7948602c67#0"
         ]
       },
       "fileMissingIsNormal": {
         "why": "a per-day archive file that does not exist yet. ENOENT is the expected state on the first run of any day.",
         "keys": [
-          "334e30dc0f94#0",
           "dd965432d97f#0",
-          "ec68bfdf66aa#0",
           "cd309641a5d7#0"
         ]
       },
       "numericDerivation": {
         "why": "an IV solve, a vol calculation or an OI sum that legitimately has no answer for some inputs. Each already yields null rather than a number.",
         "keys": [
-          "afb787ee76d8#0",
-          "4d321b57389d#0",
           "bd674fce85be#0",
           "0c3ae623948d#0",
           "825502b87a4d#0",
@@ -123,10 +98,7 @@
       },
       "bestEffortCacheWrite": {
         "why": "a redis or market-state write whose only consumer re-derives the value anyway.",
-        "keys": [
-          "47f0f69f0ca5#0",
-          "5f8215f76eef#0"
-        ]
+        "keys": []
       },
       "perEngineIndependence": {
         "why": "RESOLVED 2026-10-10 (S1 step 1): every catch in this group now calls _noteCatch (counted, logged, throttled) or console.error, and keeps its old fallback; keys moved to `retired`. Original reason: emergency-stop disables each engine in its own try, so one missing engine cannot stop the others being stopped. That independence is the point.",
@@ -143,13 +115,7 @@
       "persistedStateSilentlyReverts": {
         "why": "THE GROUP THAT MATTERS. Each of these reads or writes a file that carries state across restarts — engine config, VRP history, paper positions, signal-health calibration. A failure here does not lose a tick; it reverts a setting the operator chose, silently, and the system then runs a configuration nobody selected. This is the same shape as the trade counter resetting on restart (docs/089 s1C).",
         "keys": [
-          "faa6b966e009#0",
-          "f5b4c22c3794#0",
-          "b67395f3afe9#0",
-          "2059cea37161#0",
-          "fcaeea565733#0",
-          "675e0b0c9b4b#0",
-          "b1ebd55b8fd8#0"
+          "f5b4c22c3794#0"
         ]
       },
       "backgroundWorkThatCanStop": {
@@ -398,6 +364,198 @@
       "was": "EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback",
       "retiredOn": "2026-10-11",
       "reason": "ORDINAL SHIFT, not a code change: the catch this key named is unchanged and is now c146211b3718#1 (same group), because the #0 sibling (/api/nifty/position) stopped being silent on 2026-10-11."
+    },
+    {
+      "key": "002d39d6bf76#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/priceReadWithCachedFallback)"
+    },
+    {
+      "key": "0734416e0eec#0",
+      "was": "EXPECTED-OPTIONAL/priceReadWithCachedFallback",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/priceReadWithCachedFallback)"
+    },
+    {
+      "key": "30d33c3e49f4#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "1b431205cc69#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "ebee0c92d876#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "ca77d9bbed70#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "36bcdc5e6516#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "64627f70ff15#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "8f5d7fdfbbc8#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "2e657f80dcb4#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "f5c9831a7216#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "d61d17b3128a#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "d796ff904cb3#0",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "36bcdc5e6516#1",
+      "was": "EXPECTED-OPTIONAL/optionalEngineStatus",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/optionalEngineStatus)"
+    },
+    {
+      "key": "c146211b3718#1",
+      "was": "EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback)"
+    },
+    {
+      "key": "769f79f2487a#0",
+      "was": "EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/derivedDataWithDocumentedFallback)"
+    },
+    {
+      "key": "9cc81e07e175#0",
+      "was": "EXPECTED-OPTIONAL/crashGuardOwnLog",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/crashGuardOwnLog)"
+    },
+    {
+      "key": "45bb5aa08d6c#0",
+      "was": "EXPECTED-OPTIONAL/featureDetection",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/featureDetection)"
+    },
+    {
+      "key": "759edfb5123f#0",
+      "was": "EXPECTED-OPTIONAL/featureDetection",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/featureDetection)"
+    },
+    {
+      "key": "759edfb5123f#1",
+      "was": "EXPECTED-OPTIONAL/featureDetection",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/featureDetection)"
+    },
+    {
+      "key": "334e30dc0f94#0",
+      "was": "EXPECTED-OPTIONAL/fileMissingIsNormal",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/fileMissingIsNormal)"
+    },
+    {
+      "key": "ec68bfdf66aa#0",
+      "was": "EXPECTED-OPTIONAL/fileMissingIsNormal",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/fileMissingIsNormal)"
+    },
+    {
+      "key": "afb787ee76d8#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/numericDerivation)"
+    },
+    {
+      "key": "4d321b57389d#0",
+      "was": "EXPECTED-OPTIONAL/numericDerivation",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/numericDerivation)"
+    },
+    {
+      "key": "47f0f69f0ca5#0",
+      "was": "EXPECTED-OPTIONAL/bestEffortCacheWrite",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/bestEffortCacheWrite)"
+    },
+    {
+      "key": "5f8215f76eef#0",
+      "was": "EXPECTED-OPTIONAL/bestEffortCacheWrite",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was EXPECTED-OPTIONAL/bestEffortCacheWrite)"
+    },
+    {
+      "key": "faa6b966e009#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was LOGGED/persistedStateSilentlyReverts)"
+    },
+    {
+      "key": "b67395f3afe9#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was LOGGED/persistedStateSilentlyReverts)"
+    },
+    {
+      "key": "2059cea37161#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was LOGGED/persistedStateSilentlyReverts)"
+    },
+    {
+      "key": "fcaeea565733#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was LOGGED/persistedStateSilentlyReverts)"
+    },
+    {
+      "key": "675e0b0c9b4b#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was LOGGED/persistedStateSilentlyReverts)"
+    },
+    {
+      "key": "b1ebd55b8fd8#0",
+      "was": "LOGGED/persistedStateSilentlyReverts",
+      "retiredOn": "2026-10-30",
+      "reason": "FIXED — T138 batch 5 (affcd28e6) converted this silent catch in server.js to a logged _noteCatch; the fingerprint no longer matches a silent catch. Category retired, not deleted. (was LOGGED/persistedStateSilentlyReverts)"
     }
   ],
   "_retiredReadme": "Keys that no longer match a silent catch. Never deleted: each says what happened to the catch it described (FIXED = now logs; DRIFT = code changed). scripts/catch-triage.js reads only `categories`."

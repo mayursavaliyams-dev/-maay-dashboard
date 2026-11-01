@@ -112,9 +112,30 @@ async function fetchTask(t, o) {
   const ref = reference(t, o.sources);
   if (ref) { saveCache(file, ref); return ref; }
   if (!o.allowed()) throw Object.assign(Error('DOWNLOAD_WINDOW'), { code: 'WAIT' });
+  // Dhan (since 2026-10-28, measured 2026-10-29): rollingoption serves at most ONE trading day per
+  // request. Fetching a multi-day window first wastes one 400 "probe" per internal split node, so for
+  // any options task spanning more than one day, go straight to single-day pieces (no probe requests).
+  if (t.kind !== 'stock' && t.from !== t.to) {
+    const parts = [];
+    for (let d = t.from;; d = addDays(d, 1)) {
+      const child = { ...t, from: d, to: d, id: `${t.symbol}_${t.type + '_' + label(t.offset)}_${d}_${d}` };
+      parts.push(materialize(await fetchTask(child, o)));
+      if (d === t.to) break;
+    }
+    const merged = { ...parts[0], taskId: t.id, request: t, splitRequests: true, fetchedAt: new Date(Date.now()).toISOString() };
+    for (const k of ['t', 'o', 'h', 'l', 'c', 'v', 'oi', 'iv', 'spot', 'strike']) merged[k] = parts.flatMap(p => p[k]);
+    merged.bars = merged.t.length; merged.status = merged.bars ? 'DATA' : 'EMPTY';
+    merged.coverage = { first: merged.t[0] ?? null, last: merged.t.at(-1) ?? null, missingOI: merged.oi.filter(x => x === null).length, missingIV: merged.iv.filter(x => x === null).length, note: parts[0].coverage?.note };
+    saveCache(file, merged); return merged;
+  }
   const r = await o.post(t.kind === 'stock' ? '/v2/charts/intraday' : '/v2/charts/rollingoption', body(t), { key: t.id, sym: t.symbol });
   if (!r.ok) {
-    const slow = r.status === 504 || /timeout|aborted/i.test(r.error || '');
+    // Dhan since 2026-10-28: rollingoption serves at most ~1 trading day per request; wider windows
+    // fail with 400 DH-905 ("Missing required fields, bad values for parameters etc."). Measured
+    // 2026-10-29: 14-day and 3-day options windows -> 400, single-day windows -> 200. So a 400 on an
+    // options request is a "window too wide" signal, not a dead window: split it like the 504 path.
+    const wide = t.kind !== 'stock' && r.status === 400;
+    const slow = r.status === 504 || /timeout|aborted/i.test(r.error || '') || wide;
     if (slow && t.from !== t.to) {
       const mid = addDays(t.from, Math.floor((Date.parse(t.to) - Date.parse(t.from)) / DAY / 2));
       const child = (from, to) => ({ ...t, from, to, id: `${t.symbol}_${t.kind === 'stock' ? 'EQ' : t.type + '_' + label(t.offset)}_${from}_${to}` });
@@ -198,7 +219,16 @@ async function run(dir = JOB) {
   let stop = false, gate = null, streak = 0;
   const onStop = () => { stop = true; };
   process.on('SIGINT', onStop); process.on('SIGTERM', onStop);
-  const update = (status, detail = null) => { Object.assign(state, { status, detail, pid: process.pid, at: new Date().toISOString(), nextTask: state.cursor < total ? taskAt(plan, state.cursor).id : null }); writeJsonSync(stateFile, state); };
+  const update = (status, detail = null) => { Object.assign(state, { status, detail, pid: process.pid, at: new Date().toISOString(), nextTask: state.cursor < total ? taskAt(plan, state.cursor).id : null }); writeJsonSync(stateFile, state);
+    // Live board mirror: the bot serves public/ statically, so copy the (small, no-credentials)
+    // checkpoint there each update and the /backfill-board.html page can poll it with 0 Dhan calls.
+    try { const pub = path.join(ROOT, 'public', 'stock-paper-backfill-status.json');
+      let budget = null;
+      try { const ist = new Date(Date.now() + IST).toISOString().slice(0, 10);
+        const c = readJsonSync(path.join(ROOT, 'data', 'api-calls', ist + '.json'), { fallback: null });
+        if (c) budget = { day: c.day, limit: c.limit, total: c.total, refused: c.refused?.total ?? 0, bySource: c.bySource || {} }; } catch (_) {}
+      fs.writeFileSync(pub, JSON.stringify({ ...state, budget, scope: `${plan.symbols.length} F&O stocks · ${plan.from}..${plan.to} · 1m stock + rolling CE/PE ATM±3 · Dhan 1-day/request (since 2026-10-28)`,
+        pct: +((state.cursor / total) * 100).toFixed(4), generatedAt: state.at }, 1) + '\n'); } catch (_) { /* mirror is convenience only; the job never fails because it is missing */ } };
   try {
     while (state.cursor < total && !stop) {
       if (fs.existsSync(path.join(dir, 'STOP'))) { update('PAUSED_BY_STOP_FILE'); break; }

@@ -1,5 +1,50 @@
 # Project continuity
 
+## 2026-11-01 — Backfill session view (portable report for cross-chat review)
+Owner asked for a standalone overview of this chat's work so another chat can review/approve.
+Full portable report: `docs/STOCK-PAPER-BACKFILL-SESSION-2026-11-01.md`. Snapshot at write time
+(2026-11-01 12:34 IST): worker PID 7924 LIVE, `WAITING_WINDOW` (0 Dhan calls until 16:00 IST),
+checkpoint cursor 81/428,370, 282,993 bars, failed 0, stale lock ARCHIVED (pid 27120, never deleted).
+No code/config/live-strategy change this session; all work isolated in
+`bt-data/stock-paper-1m-20261020/` + one disposable monitor `data/_probe/backfill-window-monitor.js`.
+
+## 2026-10-29 — Backfill resumed: Dhan rollingoption now 1-day-per-request
+Owner-authorized resume of the 10-20 stock-paper backfill, executed from the VM by the owner's direct "start" order.
+Findings: (1) the Windows task `Codex-StockPaper-Backfill-1m` never ran since 10-20 — the job dir
+`bt-data/stock-paper-1m-20261020` had been lost (owner rule DO NOT DELETE FILE: flag, do not re-delete).
+(2) Map rebuild: `node tools/dhan-map-instruments.js --refresh --write` maps 210/210 static-universe symbols;
+the 10 paper-universe extras were merged additively into `data/dhan/instrument-map.json`
+(backup `data/dhan/instrument-map.json.bak-pre-backfill-merge-20261029`), now 218/218 mappable; `prepare` frozen
+218 symbols × 428,370 task windows. (3) Measured 2026-10-29: `/v2/charts/intraday` 14-day windows work;
+`/v2/charts/rollingoption` returns 400 DH-905 for any multi-day window (3-day, 14-day, full month, 2021 and 2026
+all 400 with the exact S3-10-24 shape that returned 200 on 10-24). Dhan support (MadeForTrade forum thread by
+Vipul_Goswami, 10-28; Dhan reply 10-29): expired-options handling changed — rollingoption now serves up to 1
+trading day per request; iterate day-by-day. Confirmed by probe: single-day windows return 200 (NIFTY OPTIDX and
+360ONE OPTSTK). Final patch in `tools/stock-paper-backfill.js`: any multi-day OPTIONS task fetches STRAIGHT to
+single-day pieces (no wasted 400 probe; the 504-split path is kept for stocks only; an intermediate 400-split
+variant was also written and superseded — both kept at
+`backups/claude-backfill-1daycap-20261029/stock-paper-backfill.js`); test/stock-paper-backfill.test.js
+call-count expectations updated to the day-piece model; 36/36 tests PASS. Verified live: option day-requests now
+return 200, 0 failures, cursor advancing (last measured cursor 19/428,370, 60,901 bars).
+CHECKPOINT / RESUME: `bt-data/stock-paper-1m-20261020/status.json` (cursor) + per-day cache files; a new run
+continues from the cursor and re-uses cached days (0 refetch). Stale VM locks are ARCHIVED, never deleted.
+SCALE (measured): the 1-day cap turns the 428,370-task plan into ≈1.9 M option day-requests ≈ 96 nonstop days at
+the tools 20k/day share (stock 1m windows stay 14-day chunks). No budget raised. The VM reaps any backgrounded
+node process when a tool call ends, so sustained/overnight progress must run on the owner's Windows machine:
+`node tools\stock-paper-backfill.js run --yes-call-dhan` (market-closed window only, as before) — it resumes from
+the checkpoint. `phase4-dhan.js` hardcodes the Windows ROOT, so the VM side needs its root-shim for direct runs;
+on the PC that path is already correct and no shim is needed.
+BOARD (same session): the worker now mirrors its checkpoint + the shared Dhan counter (budget) to
+`public/stock-paper-backfill-status.json` on every update (0 Dhan, static-served, gitignored as a
+generated artifact). New page `public/backfill-board.html` (rail entry added under "stock") polls ONLY
+that mirror — 0 broker calls — and shows: progress band (pct/cursor/bars/failed/measured pace+ETA), an
+AI-diagram pipeline with live per-stage tint (universe→window-gate→1-day-requests→validate/cache→checkpoint),
+budget lanes (tools 20k + global 90k with a bySource table), and a day-long bars sparkline persisted in
+localStorage (missing fields show "—"; STALE/PAUSED/GATED states named, not hidden). ui-shell + backfill
+36/36 tests PASS. Static only: NO server.js/restart needed — the running bot serves public/ already. Note:
+stale `worker.lock` files were ARCHIVED (copied to `.stale-*`), not deleted, per the project's DO-NOT-DELETE
+rule; no data, cache, or source file was removed.
+
 ## 2026-10-20 — Dhan backtest data download
 Owner explicitly requested downloading the discussed stock + CALL/PUT history using the existing Dhan subscription. Codex owns `tools/stock-paper-backfill.js`, its tests/docs and the isolated local `bt-data/stock-paper-1m-20261020/` job. Scope: current F&O stocks, five years ending19-Oct, one-minute underlying + monthly nearest rolling CE/PE ATM±3, no indices. Reuse existing1m stock caches; keep missing/failed data explicit. Existing budget/auth/window gates remain; no live bot restart, orders or S3 strategy/run change. See docs/STOCK-PAPER-BACKFILL.md.
 

@@ -15519,8 +15519,47 @@ let _stockPaper = null;
 try { _stockPaper = require('./stock-paper.mount.js').mount(app, { control, gate: _paperGate }); console.log('[stock-paper] mounted — PAPER ONLY, route prefix /api/stock-paper'); }
 catch (e) { console.error('[stock-paper] mount failed:', e.message); }
 /* VIX>20 + EMA9/21 daily cross → CE 20d paper forward-test (docs/EMA-ST-12Y-FULL-REPORT) */
-try { require('./ema-vix-forward')(app); console.log('[ema-vix-forward] mounted — /api/ema-vix-forward/status · VIX>20 gate · CE 20d · PAPER'); }
-catch (e) { console.error('[ema-vix-forward] mount failed:', e.message); }
+try {
+  if (fs.existsSync(path.join(__dirname, 'ema-vix-forward.js'))) {
+    require('./ema-vix-forward')(app);
+    console.log('[ema-vix-forward] mounted — /api/ema-vix-forward/status · VIX>20 gate · CE 20d · PAPER');
+  }
+} catch (e) { console.error('[ema-vix-forward] mount failed (module missing or crashed — PAPER gate stays OFF, not ON):', e.message); }
+/* >>> master-trades (TASK A, owner 2026-10-27) — ONE read-only view of every PAPER trade across all
+   engines, on top of paper-books.js (T44). No broker call, no write; strangle/condor stay ONE position
+   (legs[]), open rows carry their last saved mark (null when unknown, never 0); gate refusals listed as
+   "rejected", never as trades. <<< */
+try { require('./master-trades.js').mount(app, { gate: _paperGate }); console.log('[master-trades] mounted — GET /api/master-trades (+ /api/master-trades/engine/:id), PAPER only'); }
+catch (e) { console.error('[master-trades] mount failed:', e.message); }
+/* >>> ai-keys (TASK C, owner 2026-10-27) — secure AI provider key manager (Anthropic/OpenAI/Gemini):
+   AES-256-GCM at rest, separate 32-byte KEK in data/ai-keys/.secret (git-ignored), masked-only reads,
+   owner gate = auth admin when AUTH_ENABLED else loopback-only (fail-closed), rate-limited writes,
+   audited (masked). 0 broker calls; no trading path. Dhan credentials stay separate. <<< */
+try { const AKeys = require('./ai-keys.js'); AKeys.mount(app, { auth }); console.log('[ai-keys] mounted — GET /api/ai-keys (+ /health /test /save /rotate /enable /disable /delete /default), owner-gated, encrypted at rest'); }
+catch (e) { console.error('[ai-keys] mount failed:', e.message); }
+/* >>> google-mailbox (owner 2026-10-31) — ChatGPT↔Claude private Google Doc bridge:
+   credential AES-256-GCM at rest (data/google-mailbox/), Docs-API-only scope bound to ONE
+   fixed doc, APPEND-only writes (never edits existing lines), 3-layer dedupe, secrets
+   never in logs/audit, doc stays private. No Dhan / order / trading path. Inactive until
+   the owner stores a credential (`node google-mailbox.js setup <service-account.json>`). <<< */
+try { const GMail = require('./google-mailbox.js'); GMail.mount(app, { auth }); console.log('[google-mailbox] mounted — GET /api/google-mailbox/{health,state,read,poll}, POST /api/google-mailbox/{setup,ack,append}, owner-gated, append-only'); }
+catch (e) { console.error('[google-mailbox] mount failed:', e.message); }
+/* >>> ai-agent (TASK B, owner 2026-10-27) — READ-ONLY AI research runner:
+   prompt → provider (keys from the ai-keys encrypted store / env) → fixed GET-only
+   research tools → report. Task ledger + usage + estimated cost via api-spend.js.
+   NO live orders, NO file modification beyond its task ledger, NO shell.
+   Gate 1 EMA no-repaint status is attached as evidence (best-of-best route), NEVER bypassed.
+   0 Dhan calls. <<< */
+try { require('./ai-agent.js').mount(app, {
+  gate1: async () => {
+    try {
+      const r = await _stFetch('/api/best-of-best/no-repaint', 8000);
+      if (!r || r.ok !== true) return { status: 'UNAVAILABLE', note: 'no-repaint route: ' + (r && r.error || 'no answer') };
+      return { status: 'REPORTED', asOf: r.asOf || null, censusDay: r.censusDay || null, censusDays: r.censusDays || null, alerts1009: r.alerts1009 ?? null, aggregate: r.aggregate || null, source: r.source || null, note: 'Gate 1 evidence context only — a research answer is not a strategy PASS/FAIL' };
+    } catch (_) { return { status: 'UNAVAILABLE', note: 'no-repaint route did not answer in time' }; }
+  },
+}); console.log('[ai-agent] mounted — GET /api/ai-agent (+ /health /task/:id), POST /api/ai-agent/{run,cancel,retry}, PAPER read-only research'); }
+catch (e) { console.error('[ai-agent] mount failed:', e.message); }
 const _ndHttpServer = app.listen(PORT, '0.0.0.0', async () => {
   // Connect Redis + restore today's high/low data
   await redisStore.connect();

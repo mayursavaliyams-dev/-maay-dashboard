@@ -1,4 +1,4 @@
-# MASTER RESEARCH PROMPT — Antigravity F&O Bot (as of 04-10-2026) — FOCUS: F&O STOCKS ONLY
+# MASTER RESEARCH PROMPT — Antigravity F&O Bot (as of 01-11-2026) — FOCUS: F&O STOCKS ONLY
 
 > Paste this whole file at the start of a new Claude session to continue the research exactly where it stopped.
 > Everything below marked **[MEASURED]** comes from real data (NSE bhavcopy / the bot's own files). Nothing is guessed.
@@ -38,7 +38,7 @@
 | Brokers / feeds | Upstox feed first, Dhan for the rest, Dhan REST rate-limited. 5paisa cancelled. |
 | Main live modules | `ema-cross.js` (prices of the 2940 contracts), `btst.js`, `oi-panel.js`, `news-panel.js` + `news-details.js`, `news-speed.js` (06:00 report), `blast-watch.js`, `ami-feed.js`, `expiry-roll.js`, `data-panel.js` |
 | Research scripts | `bt-big-multiplier.js` (+400 / +2500 % study), result `data/research/big-multiplier.json`, page `/big-multiplier.html` |
-| Watchlist ("2940") | `config/ema-cross-watchlist.json` — **213 stocks** × 7 strikes (ATM ±3) × CE+PE = **2982 contracts**, current expiry **27-10-2026**; 17 lists — list "17 NEW F&O" holds ANANDRATHI, ENRIN, UJJIVANSFB (new in F&O, added 04-10). Rolls itself to **23-11-2026** on 27-10 from 17:30 and from now on adds any stock NSE newly puts in F&O to "17 NEW F&O". |
+| Watchlist ("2940") | `config/ema-cross-watchlist.json` — **214 stocks** × 7 strikes (ATM ±3, main step, listed strikes only) × CE+PE = **2984 contracts**, current expiry **2026-11-23** (auto re-centred by `blast-ladder.js` on 30-10 for the 02-11 session; built 30-10, rolled from 27-10). 17 lists — list "17 NEW F&O" holds stocks NSE newly adds to F&O. Rebuilt **before every session** (never mid-session); the list it replaced is kept in `data/blast-watch/ladder/`. |
 
 Data source for all history: NSE F&O UDiFF bhavcopy
 `https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_YYYYMMDD_F_0000.csv.zip`
@@ -103,14 +103,27 @@ Gamma Blast v2, Strangle, AI Agents, the index part of Option ORB and the SENSEX
 - **Blast Watch** (`/blast-watch.html`): every minute of market hours records all 2940 contracts (`data/blast-watch/min/DAY.jsonl.gz`); lists any premium ×2 in 15 min with a 1–10 score (rule, not backtest); Telegram at 7+ and at 3x / 5x of the day's first price; after 15:35 saves which contract hit 2x/3x/5x and at **which minute** → "At which hour" table.
 - **Master Task** page with live checks; **Big Multiplier** page; News Panel; OI Panel; AMI × Bot; Data Panel; expiry roll.
 
+## 6a. Current-state snapshot (measured 01-11-2026, disk, 0 Dhan)
+Everything below re-checked against disk this run — nothing from memory. Sections §5/§6 above remain the historical "measured so far" record; this block is **what is live / waiting now**.
+
+| Item | Measured state (source) |
+|---|---|
+| Market sessions | **30-10, 31-10, 01-11 all closed** (`data/eod-2026-10-31.json`, `data/eod-2026-11-01.json` = 0 trades, market-closed window per the 3-day restart plan). Next live session **02-11-2026** (watchlist already re-centred to it, §3). |
+| Backfill worker | **Paused at cursor 81 / 428,370**, 282,993 bars, `public/stock-paper-backfill-status.json`. Needs one Windows foreground run (`node tools\stock-paper-backfill.js run --yes-call-dhan`) to resume. |
+| T42 Phase-8 learning | **Done** — `reports/phase-8-learning-2026-10-30.md` (5,398 `learning.jsonl` lines; proposals A29–A32). |
+| Google mailbox (ChatGPT↔Claude) | **NOT_CONFIGURED** — `google-mailbox.js` built + 42/42 tests green, but no Google credential yet. Waiting on owner to add it; then `node google-mailbox.js test`. |
+| .env blocker | **Open** — root `.env` still holds `DHAN_ACCESS_TOKEN` (303 chars). Owner must blank it to pass the restart-gate (`estate-boundary` test). Claude never touches it. |
+| Blast Watch latest | Recorded through **30-10** (`data/blast-watch/min/2026-10-30.jsonl.gz`); 31-10 & 01-11 closed → no new minutes. |
+
 ## 7. Next research — in this order
-1. **After expiry week 21–27 Oct 2026:** read Blast Watch "At which hour"; test the Blast score rule on the recorded minutes (does 7+ beat the rest?).
+1. **Blast "At which hour"** — data is **already saved** (`data/blast-watch/days/DAY.json`, through 30-10: `reached2x/3x/5x` + events with the minute). **Remaining:** test the Blast 7+ score rule on the recorded minutes (does 7+ beat the rest?).
 2. **Step 2 — big-move days for F&O stocks:** what was visible the evening before the days when many **stock** options made 5x? Stock-level first (results / filings / news, OI build-up, delivery %, sector moves), then market context (Nifty gap, India VIX, FII/DII, global markets, US close, crude). Can such a day — and the stocks — be flagged early?
-3. **BTST changes (after my OK):** event rule fix, ≥ 5 sessions to expiry filter, ≥ 1000 trades liquidity filter, "sell at open" reminder; then measure live picks each morning (09:20 / 09:45 outcomes already saved).
+3. **BTST changes (after my OK):** event rule fix (`btst.js` rule 7 — a missing `config/btst-events.json` makes it FALSE → bot rarely gives CALL/PUT; propose "event against the side" instead of "event required"), ≥ 5 sessions to expiry filter, ≥ 1000 trades liquidity filter, "sell at open" reminder; then measure live picks each morning (09:20 / 09:45 outcomes already saved). **Status: still waiting on my decision.**
 4. Fix AI Agents fake rows (show separately, never delete) and EMA Cross flood (only direction-confirmed, fewer alerts).
 5. Weekly scorecard of every signal (BTST, AMI × Bot, Blast, News 7+).
 6. News Telegram alert for score 7+ with CALL/PUT/WAIT.
 7. OI ideas 2–8 (index OI, FII participant OI, build-up streak, delivery %, S/R alerts, OI spike, rollover / max pain); UCL/LCL; ITC strikes check.
+8. **(new, 01-11) T42 Phase-8 learning report is DONE** (`reports/phase-8-learning-2026-10-30.md`, proposals A29–A32) — but `TASKS.md` still lists **T42 as TODO** (log lag). **Action:** close T42 and add A29–A32 to `APPROVALS.md` when I OK them.
 
 ## 8. How to start a new session
 1. Read this file. 2. Open `/master-task.html` (or `GET /api/master-task`) for the live state. 3. Ask me nothing that is answered here. 4. Continue with section 7, item 1 not yet done; say which one in one line, then work. 5. Every finding: numbers + method + caveats, in Gujarati, tables, no invented values.

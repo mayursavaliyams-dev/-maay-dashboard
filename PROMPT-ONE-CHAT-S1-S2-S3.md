@@ -21,14 +21,27 @@ S2 (UI), S3 (backtest). Read these standing files before acting:
   another lane's files, write a `MAILBOX.md` line — never edit them.
 - If the owner opens the chat without naming a lane, ask which of S1/S2/S3 to run first.
 
-### 1. Repo state at hand-off (2026-10-22 11:4x — verify with git, do not assume)
-- Latest commits then: S3 `3cf8fb75` (A21/A24 open), S2 `77488bf9` (verification, latency OK),
-  S1 `bff99a27` (T267/T266/T268 DONE, T256 step 1 DONE). Run `git log --oneline -8` now.
-- Open owner decisions: `A21`, `A24` in `APPROVALS.md` — safe default **wait**; read them.
-- Top-priority open work (verify against TASKS.md): S1 `T256` step 2 (APIs for T255);
-  S2 `T257` (Home Big Move Watch card, waits on T256 live); S3: keep waiting (10-21 night).
+### 1. Repo state at hand-off (first handed 2026-10-22 — **re-verified against disk 01-11-2026**)
+Original 10-22 hand-off notes are superseded below; run `git log --oneline -8` on the PC (VM:
+`.git → E:/.git`, unreachable from the VM — git-only checks settle on the PC).
+- **S1:** `T256` (T255 APIs) = **DONE, LIVE since the 21:21:37 boot** (`/api/big-move-watch` joins
+  move-watch.js live memory + D1-confirmed cells; step 1 `121d1ff2e` step 2 committed;
+  S2 T257 unblocked). Open owner decisions now `A25` + `A28` (push-gate: remote =
+  `mayursavaliyams-dev` public vs protocol's `ajaysavaliya8` private + 31 suite failures
+  10-24) — safe default: **no push, wait**. `A26` (S3) + `A27` (untracked ema-vix-forward.js
+  commit ownership) also open; `A21/A24` answered via A26 (E5 underlying part running,
+  options part waits on E4/E6 explanation).
+- **S2:** `T257` (Home Big Move Watch card) = **REVIEW** (cc0ea2b10; unblocked by T256 live).
+- **S3:** `T222` = **WAITING-OWNER**; K3/K4 read-only INFO-ONLY observation hand-off still on
+  the owner's go-ahead (PROGRESS-S3).
+- **Lane DOING items (S1):** T127, T128, T170, T177, T183 (measure-only / re-verify loops).
+- **Market:** 30-10, 31-10, **01-11 all CLOSED** (3-day closed window; next live session
+  **02-11-2026**). Backfill worker **paused at cursor 81/428,370** (board =
+  `public/stock-paper-backfill-status.json`). Restart-gate blocker: root `.env` still holds
+  `DHAN_ACCESS_TOKEN` (owner-only removal).
 - Uncommitted shared files are normal: the six shared board files are committed only by
-  S1's 21:00 push-gate (`TEAM-PROTOCOL.md` §2, owner rule 2026-10-15).
+  S1's 21:00 push-gate (`TEAM-PROTOCOL.md` §2, owner rule 2026-10-15) — currently **blocked
+  by A25/A28**, so expect them to stay local until the owner answers.
 
 ### 2. What is running (do not double-schedule)
 - Bot: Node server on `:3000`, **paper only** — never give it the ability to place a real order.
@@ -82,7 +95,11 @@ an if-this-then-that flow). Label missing data `ડેટા મળ્યો ન
 ---
 
 ## If the owner asks "next command"
-Pick the highest-priority open item across the three lanes, name the lane + task ID
-(e.g. "S1 T256 step 2", "S2 T257", "S3 T160+"), read that task's dependency files, then run
-the loop for that lane per §3–§6. If the top item is BLOCKED on the owner, say so in one
-line and move to the next-ready item.
+Pick the highest-priority open item across the three lanes, name the lane + task ID,
+read that task's dependency files, then run the loop for that lane per §3–§6.
+If the top item is BLOCKED on the owner, say so in one line and move to the next-ready item.
+Current top items as verified 01-11-2026 (from TASKS.md / APPROVALS.md, re-check on run):
+**S1** T159 (bot Dhan-lane polling cut, P1 follow-up) / T42 close-out (T42 Phase-8 report
+is DONE — `reports/phase-8-learning-2026-10-30.md`; the row is still TODO, a log lag) ·
+**S2** T257 REVIEW wrap-up (live check of the Home Big Move Watch card) · **S3** T222
+(WAITING-OWNER — do not start E5 options / E4-E6 parts until the owner answers A26).

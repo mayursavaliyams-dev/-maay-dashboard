@@ -365,6 +365,13 @@ console.log('\nrollback');
   /* iv-oi-ema.js + its test (docs/212): the Phase 1 page READS the scanner (board / symbol routes, cards and IV
      files) and is removed with its own files — deleting them leaves the scanner untouched */
   const SITES = { 'server.js': 1 /* T79: one read-only ws-bars peek() in /api/feed/index-chains (outside the mount block) */, [path.join('public', 'js', 'rail.js')]: 1, [path.join('test', 'testing-rule.test.js')]: 3,
+    /* Gate 1 A3 (owner 2026-10-28): the EMA-80 restore touched these display files —
+       named here so a future regression test doesn't silently allow a new reference. */
+    'ema-x-engine.js': 1, [path.join('public', 'js', 'autochart-pack.js')]: 1, [path.join('test', 'click-to-chart-headless.test.js')]: 7,
+    /* master-trades.js names 'ema-scanner-paper' as a book id in its normalizer table
+       and source-file mapping — read-only references to the paper ledger, not the
+       scanner engine. Named here so a new EMA-scanner reference in that file is caught. */
+    'master-trades.js': 2,
     'iv-oi-ema.js': 12, [path.join('test', 'iv-oi-ema.test.js')]: 3,
     /* research that drives the scanner's own code (docs/208-209, docs/211) and the read-only risk view (docs/213):
        they READ the scanner, never register it — counted here so a new reference still has to be named */

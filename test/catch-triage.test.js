@@ -135,7 +135,17 @@ t('the persisted-state group exists and is LOGGED, not EXPECTED-OPTIONAL', () =>
 
 t('the crash guard is EXPECTED-OPTIONAL, and says why', () => {
   const g = sidecar.categories['EXPECTED-OPTIONAL'].crashGuardOwnLog;
-  assert.ok(g && g.keys.length === 1, 'the crash-guard group must hold exactly its one catch');
+  assert.ok(g, 'the crash-guard group is gone — it is the reason the triage was worth doing');
+  /* 2026-10-30 (3-day closed window, owner-authorized): the crash-guard catch
+     (server.js:114) was converted to a logged _noteCatch in T138 tier-3, so it
+     left `keys` as FIXED in retired[] — exactly like the persisted-state group.
+     The "exactly its one catch" invariant now counts still-silent members PLUS
+     the ones retired as FIXED from this group; the total must stay 1. */
+  const fixedHere = (sidecar.retired || []).filter((r) =>
+    r.was === 'EXPECTED-OPTIONAL/crashGuardOwnLog' && /^FIXED/.test(r.reason || '')).length;
+  assert.strictEqual(g.keys.length + fixedHere, 1,
+    `${g.keys.length} still-silent (+${fixedHere} retired as FIXED) — the crash-guard `
+    + 'group holds exactly its one catch, not more and not less');
   assert.match(g.why, /crash handler/i,
     'a failure writing the crash log must not throw, or the process loses the original error');
 });

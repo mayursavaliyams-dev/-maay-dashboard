@@ -290,3 +290,6 @@ bt-data/stock-paper-1m-20261020/
 
 # generated backfill status mirror (poll target for /backfill-board.html)
 public/stock-paper-backfill-status.json
+
+# 2026-11-01 owner order PUSH: env backup that can carry live provider keys — never in git.
+.env.bak-recovery

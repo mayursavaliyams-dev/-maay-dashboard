@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en" data-ui="v2">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Backfill Board | Antigravity Pro</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <!--
+    ALL-IN-ONE BACKFILL BOARD — one source of truth, polled, no Dhan calls.
+
+    The worker (tools/stock-paper-backfill.js) mirrors its checkpoint to
+    /stock-paper-backfill-status.json every update. This page polls THAT file
+    only (0 broker calls), animates every change, and shows:
+      • progress band (cursor / bars / failed / pace)
+      • an AI-diagram style pipeline: universe → window → 1-day request → validate → cache → board
+        with live state per node (green running / amber gated / red failed / grey idle)
+      • budget lanes (tools 20k + global 90k) with bars
+      • a growth sparkline (bars over time, kept in localStorage so a reload
+        still shows the curve for this day)
+      • ETA at the measured pace + the hard budget ceiling (~96 nonstop days at 20k/day)
+
+    Honesty rules (docs/233): a number that is missing shows "—", STALE/NO-ACTIVITY
+    states are explicit, pace is measured not promised, and the STOP-marker pause is
+    named on the page.
+  -->
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg-wash);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    main{max-width:1180px;margin:0 auto;padding:20px 18px 24px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap}
+    h1{margin:0;font-size:1.5rem;font-weight:950}
+    .sub{color:var(--muted);font-size:.86rem;margin-top:5px;max-width:84ch;line-height:1.5}
+    .chip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:900;letter-spacing:.05em;
+      text-transform:uppercase;border:1px solid var(--line)}
+    .chip.live{color:var(--up-soft);border-color:color-mix(in srgb,var(--up) 40%,transparent);background:color-mix(in srgb,var(--up) 10%,transparent)}
+    .chip.stale{color:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 40%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+    .chip.dead{color:var(--down-soft);border-color:color-mix(in srgb,var(--down) 40%,transparent);background:color-mix(in srgb,var(--down) 10%,transparent)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px;min-width:0}
+    .card h2{margin:0 0 9px;font-size:.9rem;font-weight:900}
+    .muted{color:var(--muted);font-size:.83rem;line-height:1.5}
+    code{color:var(--info-soft);font-size:.8rem}
+
+    .band{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px}
+    .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
+    .stat .n{font-size:1.4rem;font-weight:950;line-height:1.15;font-variant-numeric:tabular-nums;transition:color .4s}
+    .stat .l{color:var(--muted);font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+    .stat .d{color:var(--muted);font-size:.74rem;margin-top:2px;font-variant-numeric:tabular-nums}
+
+    .pbar{height:12px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:8px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+    .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--up),var(--info));transition:width .8s cubic-bezier(.2,.8,.2,1);border-radius:8px}
+
+    /* pipeline diagram (AI-diagram style) */
+    .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+    .node{flex:1 1 150px;min-width:140px;background:var(--panel2,transparent);border:1px solid var(--line);border-radius:9px;padding:10px 11px;position:relative;transition:border-color .4s,box-shadow .4s}
+    .node .t{font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+    .node .s{font-size:.75rem;color:var(--muted);margin-top:4px;line-height:1.45}
+    .node .dot{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--dim)}
+    .node.run .dot{background:var(--up);animation:pulse 1.4s ease-in-out infinite}
+    .node.warn .dot{background:var(--warn)}
+    .node.bad .dot{background:var(--down)}
+    .node.run{border-color:color-mix(in srgb,var(--up) 45%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--up) 12%,transparent)}
+    .node.warn{border-color:color-mix(in srgb,var(--warn) 55%,var(--line))}
+    .node.bad{border-color:color-mix(in srgb,var(--down) 55%,var(--line))}
+    .arrow{align-self:center;padding:0 8px;color:var(--dim);font-size:1.1rem}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+    @media(max-width:900px){.flow{flex-direction:column}.arrow{transform:rotate(90deg);align-self:center;padding:4px 0}}
+
+    .split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+    @media(max-width:1100px){.split{grid-template-columns:1fr}}
+    .bbar{margin:9px 0}
+    .bbar .l2{display:flex;justify-content:space-between;font-size:.76rem;color:var(--muted);font-weight:800}
+    .bbar .l2 b{color:var(--text);font-variant-numeric:tabular-nums}
+    .bbar .tr{height:9px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:6px;overflow:hidden;margin-top:4px;border:1px solid var(--line)}
+    .bbar .tr i{display:block;height:100%;width:0;transition:width .8s cubic-bezier(.2,.8,.2,1);background:var(--info)}
+    .bbar .tr i.hot{background:var(--warn)}
+    .eta .n{font-size:1.25rem;font-weight:950;font-variant-numeric:tabular-nums}
+    svg.spark{width:100%;height:120px;display:block}
+    .spark .line{fill:none;stroke:var(--up);stroke-width:2}
+    .spark .area{fill:url(#spkgrad);opacity:.5}
+    .foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.78rem;line-height:1.6}
+    .logbox{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.76rem;color:var(--muted);white-space:pre-wrap;background:var(--panel2,transparent);border:1px solid var(--line);border-radius:8px;padding:10px}
+    td,th{padding:6px 8px;border-bottom:1px solid rgba(128,128,128,.14);font-size:.82rem}
+    th{text-align:left;color:var(--muted);font-weight:900;font-size:.73rem;text-transform:uppercase;letter-spacing:.04em}
+    td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    @media(max-width:600px){.band{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:1920px){main{max-width:1700px}body{font-size:16px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Backfill Board — Stock + CALL/PUT 1-minute</h1>
+      <div class="sub">2021-10-20 → 2026-10-19 · 218 F&O stocks · rolling CE/PE ATM±3 · Dhan 1-day-per-request (since 2026-10-28).
+        This page polls one mirrored status file — <b>0 Dhan calls</b>. Pause: create <code>bt-data\stock-paper-1m-20261020\STOP</code>; resume: remove it and run the worker again.</div>
+    </div>
+    <span class="chip dead" id="state-chip">…</span>
+  </div>
+
+  <div class="band">
+    <div class="stat"><div class="n" id="s-pct">—</div><div class="l">progress</div><div class="pbar"><i id="s-pct-bar"></i></div></div>
+    <div class="stat"><div class="n" id="s-cursor">—</div><div class="l">cursor / tasks</div><div class="d" id="s-cursor-d">—</div></div>
+    <div class="stat"><div class="n" id="s-bars">—</div><div class="l">bars stored</div><div class="d" id="s-bars-d">—</div></div>
+    <div class="stat"><div class="n" id="s-pace">—</div><div class="l">pace (measured)</div><div class="d" id="s-pace-d">—</div></div>
+    <div class="stat"><div class="n" id="s-failed">—</div><div class="l">failed windows</div><div class="d" id="s-req">—</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2>Pipeline — AI diagram (live state per stage)</h2>
+    <div class="flow">
+      <div class="node" id="n-uni"><span class="dot"></span><div class="t">Universe · Manifest</div><div class="s">218 stocks frozen · 428,370 task windows · 14-day spans, options fetched as 1-day pieces</div></div>
+      <div class="arrow">→</div>
+      <div class="node" id="n-win"><span class="dot"></span><div class="t">Window Gate</div><div class="s">Dhan calls only 16:00–08:00 IST · market-hours lockout</div></div>
+      <div class="arrow">→</div>
+      <div class="node" id="n-req"><span class="dot"></span><div class="t">1-Day Requests</div><div class="s">2.5 s gap · 20k/day tools share · timeout→split</div></div>
+      <div class="arrow">→</div>
+      <div class="node" id="n-val"><span class="dot"></span><div class="t">Validate + Cache</div><div class="s">OHLC/OI/IV structure check → gzip per-day files, resume-safe</div></div>
+      <div class="arrow">→</div>
+      <div class="node" id="n-ckp"><span class="dot"></span><div class="t">Checkpoint → Board</div><div class="s">status.json mirrored here on every update · you are looking at it</div></div>
+    </div>
+    <div class="muted" id="flow-note" style="margin-top:10px">—</div>
+  </div>
+
+  <div class="split" style="margin-bottom:12px">
+    <div class="card">
+      <h2>Today’s Dhan budget (from the shared counter)</h2>
+      <div class="bbar"><div class="l2"><span>tools lane (bot-excluded share, 20,000/day)</span><b id="b-tools">—</b></div><div class="tr"><i id="b-tools-bar"></i></div></div>
+      <div class="bbar"><div class="l2"><span>global account (90,000/day cap)</span><b id="b-global">—</b></div><div class="tr"><i id="b-global-bar"></i></div></div>
+      <table style="margin-top:10px"><tr><th>source</th><th class="num">calls today</th></tr><tbody id="b-src"></tbody></table>
+      <div class="muted" id="b-refused" style="margin-top:8px">—</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px">
+        <h2>Growth — bars stored (this browser, this day)</h2>
+        <svg class="spark" id="spark" viewBox="0 0 520 120" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="spkgrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--up)" stop-opacity=".35"/><stop offset="1" stop-color="var(--up)" stop-opacity="0"/>
+          </linearGradient></defs>
+          <path class="area" id="spk-area" d=""/><path class="line" id="spk-line" d=""/>
+        </svg>
+        <div class="eta" style="margin-top:8px"><span id="s-eta">—</span> <span class="muted" id="s-eta-d">ETA at measured pace (nonstop)</span></div>
+      </div>
+      <div class="card">
+        <h2>Worker state</h2>
+        <div class="logbox" id="wlog">no data yet</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    1-day/request ceiling: Dhan now serves at most one trading day of rolling options per call (support reply, 2026-10-29).
+    Full scope ≈ 1.9 M option day-requests ≈ <b>~96 nonstop days</b> at the 20k/day tools share. Pace and ETA are measured from the
+    mirror, not promised. Missing fields show “—”. No broker orders, no paid calls, no config changes — download job only.
+  </div>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const SRC='/stock-paper-backfill-status.json';
+  const POLL=5000;
+  const HKEY='bpfb-history-2026';           // localStorage: bars history for the sparkline
+  const LSTAMP=Date.now(), IST=19800000;
+  const ist=ms=>new Date(ms+IST).toISOString().slice(11,16);
+  const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US');
+
+  // sparkline history: {t:ms, bars:number} — persisted so a reload keeps the curve.
+  function loadHist(){ try{return JSON.parse(localStorage.getItem(HKEY)||'[]');}catch(e){return [];} }
+  function pushHist(bars){
+    let h=loadHist().filter(p=>Date.now()-p.t<36*36e5);
+    const last=h[h.length-1];
+    if(last&&last.bars===bars&&Date.now()-last.t<POLL*4) h[h.length-1]={t:Date.now(),bars}; // refresh timestamp, avoid flat noise
+    else h.push({t:Date.now(),bars});
+    if(h.length>1500) h=h.slice(-1500);
+    try{localStorage.setItem(HKEY,JSON.stringify(h));}catch(e){}
+    return h;
+  }
+  function drawSpark(h){
+    const W=520,H=120;
+    if(h.length<2){$('spk-line').setAttribute('d','');$('spk-area').setAttribute('d','');return;}
+    const t0=h[0].t,t1=h[h.length-1].t;
+    const b0=Math.min(...h.map(p=>p.bars)), b1=Math.max(...h.map(p=>p.bars));
+    const span=Math.max(1,b1-b0);
+    const pts=h.map(p=>[ (W-8)*(p.t-t0)/Math.max(1,t1-t0)+4, H-6-((p.bars-b0)/span)*(H-14) ]);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    $('spk-line').setAttribute('d',line);
+    $('spk-area').setAttribute('d',line+` L${pts[pts.length-1][0].toFixed(1)} ${H-6} L${pts[0][0].toFixed(1)} ${H-6} Z`);
+  }
+
+  function render(j,nowMs){
+    const age=Date.now()-Date.parse(j.generatedAt||j.at||'1970');
+    const chip=$('state-chip');
+    const running=j.status==='DOWNLOADING'||j.status==='RETRYING'||j.status==='DOWNLOADING_WITH_GAPS';
+    const gated=j.status==='WAITING_GATE'||j.status==='WAITING_WINDOW'||j.status==='WAITING_BUDGET'||j.status==='WAITING_DISK';
+    if(running&&age<90e3){chip.textContent='LIVE';chip.className='chip live';}
+    else if(j.status==='PAUSED_BY_STOP_FILE'||j.status==='STOPPED_RESUMABLE'){chip.textContent='PAUSED (resume-safe)';chip.className='chip stale';}
+    else if(gated&&age<180e3){chip.textContent='GATED ('+j.status.replace('WAITING_','')+')';chip.className='chip stale';}
+    else {chip.textContent=age>600e3?'NO ACTIVITY '+ist(Date.parse(j.at||'1970')):'STALE (last write '+ist(Date.parse(j.at||'1970'))+')';chip.className='chip '+(age>600e3?'dead':'stale');}
+
+    $('s-pct').textContent=j.pct!=null?j.pct.toFixed(3)+'%':'—';
+    $('s-pct-bar').style.width=Math.max(0.4,j.pct||0)+'%';
+    $('s-cursor').textContent=fmt(j.cursor);
+    $('s-cursor-d').textContent='of '+fmt(j.total);
+    $('s-bars').textContent=fmt(j.bars);
+    $('s-bars-d').textContent=(j.data||0)+' windows done · '+(j.empty||0)+' empty';
+    $('s-failed').textContent=fmt(j.failed);
+    $('s-failed').style.color=(j.failed>0)?'var(--down-soft)':'';
+    $('s-req').textContent=(j.requestAttempts||0)+' requests · next: '+(j.nextTask||'done');
+
+    // pipeline node tints
+    $('n-uni').classList.toggle('run',running);
+    $('n-win').classList.toggle('warn',gated&&/WINDOW/.test(j.status));
+    $('n-win').classList.toggle('run',running);
+    $('n-req').classList.toggle('run',running);
+    $('n-req').classList.toggle('bad',(j.failed||0)>0&&!running);
+    $('n-val').classList.toggle('run',running);
+    $('n-ckp').classList.add('run'); // we're literally rendering it
+    let note;
+    if (j.status==='PAUSED_BY_STOP_FILE') note='STOP marker present — the worker will pause before the next request.';
+    else if (j.status==='WAITING_GATE') note='Worker is gated: '+String(j.detail||'budget/window').replace(/_/g,' ').toLowerCase()+' — it resumes on the next update cycle; no requests in the meantime.';
+    else if (j.status==='STOPPED_RESUMABLE') note='Worker stopped cleanly — next run resumes from cursor '+fmt(j.cursor)+', cached days are never refetched.';
+    else if (running) note='All stages moving: each option window now fetches its days one Dhan request at a time (2026-10-28 cap).';
+    else note='Idle — start a worker run (market-closed window) to resume from the checkpoint.';
+    $('flow-note').textContent=note;
+
+    // budget
+    const b=j.budget;
+    if(b){
+      const tools=(b.bySource['tool:iv-backfill-dhan']||0)+(b.bySource['tool:opening-drive-forward']||0)+(b.bySource['phase4']||0);
+      $('b-tools').textContent=fmt(tools)+' / 20,000';
+      $('b-tools-bar').style.width=Math.min(100,tools/200)+'%';
+      $('b-tools-bar').classList.toggle('hot',tools>16000);
+      $('b-global').textContent=fmt(b.total)+' / '+fmt(b.limit);
+      $('b-global-bar').style.width=Math.min(100,b.total/b.limit*100)+'%';
+      $('b-global-bar').classList.toggle('hot',b.total>b.limit*0.9);
+      $('b-refused').textContent='refused today: '+(b.refused==null?'—':b.refused);
+      const tb=$('b-src'); tb.innerHTML='';
+      Object.entries(b.bySource||{}).forEach(([k,v])=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML='<td>'+k+'</td><td class="num">'+fmt(v)+'</td>'; tb.appendChild(tr);
+      });
+    } else { $('b-tools').textContent='—';$('b-global').textContent='—';$('b-refused').textContent='budget counter not mirrored yet (worker not running this browser day)';}
+
+    // worker log box (plain facts, last lines of state)
+    $('wlog').textContent=[
+      'status      : '+j.status+(j.detail?' ('+j.detail+')':''),
+      'at          : '+ist(Date.parse(j.at||'1970'))+' IST · pid '+(j.pid||'—'),
+      'cursor      : '+fmt(j.cursor)+' / '+fmt(j.total)+'  ('+(j.pct!=null?j.pct.toFixed(3):'—')+' %)',
+      'data/empty  : '+(j.data||0)+' / '+(j.empty||0),
+      'reused      : '+(j.reused||0)+' (local cache)',
+      'failed      : '+(j.failed||0),
+      'bars        : '+fmt(j.bars),
+      'requests    : '+fmt(j.requestAttempts),
+      'next task   : '+(j.nextTask||'done')
+    ].join('\n');
+
+    // pace + ETA from the sparkline history (measured, not promised)
+    const h=pushHist(j.bars||0);
+    drawSpark(h);
+    if(h.length>=3){
+      const a=h[0],z=h[h.length-1]; const dt=(z.t-a.t)/1000; // sec
+      if(dt>=20){
+        const dB=z.bars-a.bars;
+        const barsPerMin=Math.max(0,dB/dt)*60;
+        $('s-pace').textContent=barsPerMin>0?(Math.round(barsPerMin).toLocaleString('en-US')+' bars/min'):'—';
+        $('s-pace-d').textContent='from this browser’s samples ('+Math.round(dt/60)+' min span)';
+        // ETA: remaining option day-requests ≈ (total-cursor)*~10 avg day-pieces; at tools share 20k/day
+        const remainingTasks=(j.total-j.cursor);
+        const estReqLeft=remainingTasks*10;
+        const days=estReqLeft/20000;
+        $('s-eta').textContent=days>=30?('~'+Math.round(days/30*10)/10+' months'):'~'+Math.round(days)+' days';
+        $('s-eta-d').textContent='ETA at the 20k/day tools share · ~10 day-requests per remaining task';
+      }
+    }
+  }
+  async function tick(){
+    try{
+      const r=await fetch(SRC,{cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      render(await r.json(),Date.now());
+    }catch(e){
+      $('state-chip').textContent='NO MIRROR FILE'; $('state-chip').className='chip dead';
+      $('wlog').textContent='mirror missing — run the worker once (market-closed window):\n  node tools\\stock-paper-backfill.js run --yes-call-dhan\n\n('+(e.message)+')';
+      document.querySelectorAll('.node').forEach(n=>n.classList.remove('run','warn','bad'));
+    }
+  }
+  tick(); setInterval(tick,POLL);
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>
