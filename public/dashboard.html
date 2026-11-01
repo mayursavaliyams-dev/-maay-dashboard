@@ -645,8 +645,8 @@
     --gaps: 30px;  /* body padding-top + the three gaps between them */
   }
   .cmdbar{
-    display:flex; align-items:center; gap:12px; flex-wrap:nowrap;
-    min-height:var(--bar); padding:0 12px; margin:0 0 8px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap; row-gap:6px;
+    min-height:var(--bar); padding:6px 12px; margin:0 0 8px;
     background:linear-gradient(180deg,var(--panel),var(--bg2));
     border:1px solid var(--line2); border-radius:12px;
     box-shadow:0 6px 20px rgba(0,0,0,.35);
@@ -655,7 +655,7 @@
   .cmdbar::-webkit-scrollbar{ display:none; }
   .cmdbar .dtabs{ margin:0; flex:0 0 auto; }
   .cmdbar .clock{ margin-left:auto; flex:0 0 auto; text-align:right; }
-  .linkgrp{ display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0;
+  .linkgrp{ display:flex; align-items:center; gap:8px; flex:0 1 auto; min-width:auto;
     padding-left:12px; border-left:1px solid var(--line2); }
   /* MEASURED 2026-09-09, after a seventh tab was added: the bar ran 518px past
      the window at 1663px wide and 741px at 1440px, carrying the clock and the
@@ -666,10 +666,21 @@
      thing on the row and the only one repeated elsewhere on the page; the clock,
      the market state and the tabs are not. Below 1600px the bar wraps to two
      rows rather than push anything out of sight. */
-  /* T173: the readout now carries two full contract names — it wraps instead of being cut (owner rule: never cut text). */
-  .linkgrp .lpx{ min-width:0; white-space:normal; overflow-wrap:anywhere; }
-  /* T114 (Part C hierarchy): the four readouts ran together ("SPOT22350 CE ₹92.9522350 PE ₹74.1dte") — space them. */
-  .linkgrp .lpx > span + span{ margin-left:12px; }
+  /* T173: the readout now carries two full contract names — it wraps instead of being cut (owner rule: never cut text).
+     P0 UI FIX (owner 01-11 "PREMIUM SETUP"): .lpx must NEVER collapse to 0 width. The old
+     min-width:0 + overflow-wrap:anywhere let the flex row squeeze it to a 0px used width, so each
+     CE/PE contract name char-stacked one glyph per line into a ~1300px column pinned over the clock.
+     min-width:auto (the principled default, no magic number) keeps the word-floor; break-word wraps
+     at SPACES, not mid-token; the three readouts stack as tidy lines instead of one over-wide strip. */
+  /* .lpx is the LAST flex item, so it absorbs all the squeeze — that is exactly how it
+     collapsed to 0 width and char-stacked. Give it a content floor (min-width:auto) and let it
+     shrink only down to that floor, so it yields the clock its space but never folds to one
+     glyph per line. break-word wraps at spaces; the three readouts stack as tidy lines. */
+  .linkgrp .lpx{ display:flex; flex-direction:column; gap:2px; white-space:normal;
+    overflow-wrap:break-word; word-break:normal; min-width:auto; }
+  /* T114 (Part C hierarchy): the SPOT / CE / PE readouts stack vertically, one line each, spaced. */
+  .linkgrp .lpx > span{ display:block; }
+  .linkgrp .lpx > span + span{ margin-top:2px; }
   @media(max-width:1600px){
     .cmdbar{ flex-wrap:wrap; row-gap:6px; padding:6px 12px; }
     .cmdbar .clock{ margin-left:auto; }
@@ -1052,7 +1063,7 @@
   }
 </style>
 <style>/* T31 phone pass (2026-10-11, docs/233): phone width only, desktop untouched. */
-  @media (max-width:600px){ .wrap-cols section.pane > .pane-x{min-height:32px !important} .stkside .hd .nm[onclick]{display:inline-flex;align-items:center;min-height:32px} .indhead{flex-wrap:wrap}.stkside{overflow-x:auto}#hlAlertBox{left:8px;right:8px;bottom:66px;max-width:none !important;flex-wrap:wrap} }
+  @media (max-width:600px){ .wrap-cols section.pane > .pane-x{min-height:32px !important} .stkside .hd .nm[onclick]{display:inline-flex;align-items:center;min-height:32px} .indhead{flex-wrap:wrap}.stkside{overflow-x:auto}#hlAlertBox{left:8px;right:8px;bottom:66px;max-width:none !important;flex-wrap:wrap} .linkgrp{ flex-wrap:wrap; row-gap:4px; } }
 </style>
 </head>
 <body>
