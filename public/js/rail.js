@@ -81,6 +81,7 @@
     { h: '/all-stock-news.html',   i: '🗞️', t: 'All Stock News', k: 'stock', s: 'Court · Fraud · People' },
     { h: '/universe.html',         i: '🗂️', t: 'Stock Universe', k: 'stock', s: 'Research' },
     { h: '/results-watch.html',    i: '📅', t: 'Results Watch',  k: 'stock', s: 'Research' },
+    { h: '/backfill-board.html',    i: '⛏️', t: 'Backfill Board', k: 'stock', s: 'Live · 0 Dhan calls' },
 
     /* OPTIONS — every page whose subject is a strike, a chain or a Greek.
        These were previously scattered across Live, Research and Charts, so
@@ -121,6 +122,8 @@
 
     /* ENGINES — the things that decide, as opposed to the things that display. */
     { h: '/agents.html',           i: '🤖', t: 'AI Agents',      k: 'engines' },
+    { h: '/all-trades.html',       i: '🧾', t: 'All Trades',     k: 'engines', s: 'Paper · every engine' },   // P0 2026-10-27 — master view of every paper engine book/ledger
+    { h: '/ai-agent.html',         i: '🧠', t: 'AI Agent',       k: 'engines', s: 'Prompt · keys · PAPER' },  // P0 2026-10-27 — read-only research runner + AI API keys panel
     { h: '/gamma-blast.html',      i: '⚡', t: 'Gamma Blast v2', k: 'engines', s: 'Paper' },
     { h: '/ai-report.html',        i: '▣',  t: 'AI Report',      k: 'engines', s: 'Deep' },
     { h: '/quant.html',            i: '⚡', t: 'Quant Center',   k: 'engines' },

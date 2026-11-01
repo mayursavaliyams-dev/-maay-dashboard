@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-ui="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antigravity · AI Agent</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  /* P0 TASK B + C — AI Agent workbench + API keys panel.
+     Full-page scroll, no inner scrollbars (owner standing rule). Tables wrap
+     in a scroll-x div only where the column set genuinely exceeds 390px. */
+  #aiAgent h1{font-size:16px;font-weight:700;letter-spacing:.4px}
+  #aiAgent .sub{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.5}
+  #aiAgent .sub .mock{color:var(--amber);font-weight:700;letter-spacing:.3px}
+  #aiAgent .sec{margin-top:20px}
+  #aiAgent .sec h2{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  #aiAgent .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+  @media (max-width:600px){ #aiAgent .grid2{grid-template-columns:1fr} }
+  #aiAgent .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  #aiAgent textarea{width:100%;min-height:90px;resize:vertical;font:inherit;font-size:13px;
+    background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px}
+  #aiAgent select,#aiAgent input[type=text]{font:inherit;font-size:12.5px;background:var(--bg);color:var(--txt);
+    border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+  #aiAgent .krow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  #aiAgent .krow label{font-size:10.5px;color:var(--dim);letter-spacing:.3px;min-width:90px}
+  /* 390 px: selects / the key input / the button row wrap instead of forcing sideways scroll */
+  #aiAgent .krow select,#aiAgent .krow input[type=password]{flex:1 1 140px;min-width:0}
+  #aiAgent .krow.kbtns{row-gap:6px}
+  #aiAgent .kbtn{font:inherit;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--txt);
+    border:1px solid var(--line2);border-radius:8px;padding:7px 12px;cursor:pointer}
+  #aiAgent .kbtn:disabled{opacity:.4;cursor:not-allowed}
+  #aiAgent .kbtn.danger{color:var(--red);border-color:var(--red)}
+  #aiAgent .kmini{font-size:10px;background:none;border:1px solid var(--line);border-radius:6px;
+    color:var(--dim);padding:2px 7px;cursor:pointer}
+  #aiAgent .knote{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.45}
+  #aiAgent .kbanner{background:#3a2d10;border:1px solid #8a6d1f;color:#ffd479;border-radius:8px;
+    padding:9px 12px;font-size:11.5px;font-weight:600;margin-bottom:12px}
+  #aiAgent .kchip{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.4px;border-radius:5px;
+    padding:2px 8px;text-transform:uppercase}
+  #aiAgent .kchip.ok{background:var(--greenbg);color:var(--green)}
+  #aiAgent .kchip.warn{background:#3a2d10;color:var(--amber)}
+  #aiAgent .kchip.err{background:var(--redbg);color:var(--red)}
+  #aiAgent .kchip.dim{background:var(--panel2);color:var(--dim)}
+  #aiAgent .kpi-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  #aiAgent .kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px}
+  #aiAgent .kpi .k{display:block;font-size:9.5px;color:var(--dim);letter-spacing:.3px;margin-bottom:3px}
+  #aiAgent .kpi .v{font-weight:700;font-variant-numeric:tabular-nums}
+  #aiAgent .ktab{width:100%;border-collapse:collapse;font-size:11.5px}
+  /* the 6-column key table is the one data table too wide for 390 px: it wraps in
+     its own horizontal scroll (allowed for genuinely wide data tables — owner rule
+     2026-10-12: the page itself stays full-page scroll, no inner scrollbars) */
+  #aiAgent .ktab-wide{min-width:560px}
+  @media (max-width:600px){ #aiAgent .tblwrap-w{overflow-x:auto} }
+  #aiAgent .ktab th{font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;
+    text-align:left;padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+  #aiAgent .ktab td{padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+  #aiAgent .ktab .num{text-align:right;font-variant-numeric:tabular-nums}
+  #aiAgent .ktab .dim{color:var(--dim)}
+  #aiAgent .trow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #aiAgent .trow .st{font-size:9.5px;font-weight:700;letter-spacing:.4px;border-radius:5px;padding:2px 7px}
+  #aiAgent .st.pending{background:var(--panel2);color:var(--dim)}
+  #aiAgent .st.running{background:#0d2b46;color:var(--blue)}
+  #aiAgent .st.done{background:var(--greenbg);color:var(--green)}
+  #aiAgent .st.failed{background:var(--redbg);color:var(--red)}
+  #aiAgent .out{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;
+    font-size:12px;line-height:1.55;max-width:640px}
+  #aiAgent .out table{border-collapse:collapse;font-size:11px}
+  #aiAgent .out td,#aiAgent .out th{border:1px solid var(--line);padding:3px 7px}
+  #aiAgent .evline{font-size:10.5px;color:var(--dim);margin-top:6px;font-variant-numeric:tabular-nums}
+  #aiAgent .tblwrap{overflow-x:auto}
+  @media (min-width:1900px){ body{max-width:1600px} }
+  @media (min-width:2400px){ body{max-width:2000px} }
+</style>
+</head>
+<body>
+<script src="/js/links.js"></script>
+<div id="aiAgent">
+  <h1>AI Agent <span class="sub">Read-only research + paper-evidence runner · PAPER ONLY — no live orders, no risk settings</span></h1>
+
+  <div class="sec">
+    <h2>1 · Prompt + run</h2>
+    <div class="grid2">
+      <div class="card">
+        <textarea id="aPrompt" placeholder="Example: 'Which of the 213 F&O stocks is showing the strongest call-side OI buildup this week, with the data source and timestamp of each figure?'"></textarea>
+        <div class="krow" style="margin-top:8px">
+          <label>Provider</label>
+          <select id="aProv">
+            <option value="claude">Claude</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+            <option value="auto">Auto (default provider)</option>
+          </select>
+          <select id="aModel"><option value="">default model</option></select>
+        </div>
+        <div class="krow">
+          <label>Allowed tools</label>
+          <span style="font-size:11px;color:var(--dim)">GET-only read routes: chain, OI, candle archive, bhavcopy, scorecards, this page's own history. No order, no config write, no key read-out. Tools are listed as chips because the allowed-set is fixed by the backend — this UI cannot widen it.</span>
+        </div>
+        <div class="krow">
+          <button class="kbtn" id="aRun" type="button">Run research</button>
+          <button class="kbtn" id="aCancel" type="button" disabled>Cancel task</button>
+          <span id="aStatus" class="trow" style="margin-left:6px"></span>
+        </div>
+        <div class="knote" id="aNote">The research runner needs S1's <b>/api/ai-agent</b> routes. Until they exist, Run stays MOCK — the prompt runs against no provider, and the output below is clearly labelled as such, never as a live result.</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--dim);text-transform:uppercase;margin-bottom:8px">Output</h3>
+        <div id="aOut" class="out" aria-live="polite">No research run yet this session.</div>
+        <div class="evline" id="aEv"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>2 · Task history + usage</h2>
+    <div class="card">
+      <div class="tblwrap">
+      <table class="ktab">
+        <thead><tr><th>Task</th><th>Provider / Model</th><th>Status</th><th>Started (IST)</th><th>Duration</th><th>Tokens (in/out)</th><th class="num">Cost</th><th>Error / Note</th></tr></thead>
+        <tbody id="aHistBody"><tr><td colspan="8" class="dim">No history yet — completed runs appear here, newest first.</td></tr></tbody>
+      </table>
+      </div>
+      <div class="knote" id="aHistNote">History is read from S1's task ledger route; with no backend, this table stays empty (never seeded with sample rows).</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>3 · AI API keys (S1 secure storage)</h2>
+    <div class="card" id="aiKeysPanel">Loading key status…</div>
+  </div>
+
+  <div class="knote" style="margin-top:18px">
+    This page is VIEW + PROMPT ONLY: it holds no key value in the browser beyond the submit moment,
+    it cannot place or cancel a live order, and it cannot change risk limits. Save / Test / Rotate /
+    Delete act through S1's <b>/api/ai-keys</b> routes when they exist; before that, the panel above is in
+    MOCK MODE and the buttons are disabled, not grey-decorations.
+  </div>
+</div>
+
+<script src="/js/ui-kit.js?v=20261013f"></script>
+<script src="/js/ai-keys.js"></script>
+<script>
+/* P0 TASK B — the agent runner. MOCK-MODE HONESTY: the page probes
+   /api/ai-agent/health once. While that route is a 404 the Run button still
+   "works" locally (fills the status row, shows pending→done in memory) but
+   the OUTPUT is explicitly labelled "MOCK — no provider was called" and the
+   Cancel button is the only thing that can stop it. No fake provider text is
+   ever rendered as a live result. */
+(function () {
+  'use strict';
+  var mockMode = true;
+  var running = null;
+  function setSt(cls, txt) {
+    var s = document.getElementById('aStatus');
+    if (s) s.innerHTML = '<span class="st ' + cls + '">' + txt + '</span>';
+  }
+  function setOut(html, ev) {
+    var o = document.getElementById('aOut'); if (o) o.innerHTML = html;
+    var e = document.getElementById('aEv'); if (e) e.textContent = ev || '';
+  }
+  function renderHist(rows) {
+    var b = document.getElementById('aHistBody');
+    if (!b) return;
+    if (!rows || !rows.length) {
+      b.innerHTML = '<tr><td colspan="8" class="dim">No history yet — completed runs appear here, newest first.</td></tr>';
+      return;
+    }
+    b.innerHTML = rows.map(function (r) {
+      /* S1 ledger row: { taskId, prompt, provider, model, status: running|done|failed|cancelled,
+         startedAt, endedAt, durationSec?, tokensIn/Out?, costInr?, error?, report? } —
+         anything absent renders "—", never 0. */
+      var st = r.status || 'unknown';
+      var cls = st === 'done' || st === 'ok' ? 'done' : st === 'failed' ? 'failed' : st === 'running' ? 'running' : st === 'cancelled' ? 'pending' : 'pending';
+      var dur = r.durationSec == null ? '—' : (r.durationSec < 60 ? r.durationSec + 's' : Math.round(r.durationSec / 60) + 'm');
+      var tok = (r.tokensIn == null && r.tokensOut == null) ? '—' : (r.tokensIn == null ? '—' : r.tokensIn) + ' / ' + (r.tokensOut == null ? '—' : r.tokensOut);
+      var cost = r.costInr == null ? '—' : '₹' + Number(r.costInr).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      return '<tr><td>' + esc(r.prompt || r.task || '—') + '</td><td>' + esc((r.provider || '—') + ' / ' + (r.model || '—')) + '</td>' +
+        '<td><span class="st ' + cls + '">' + esc(st) + '</span></td>' +
+        '<td>' + (r.startedAt ? new Date(r.startedAt).toLocaleString('en-IN') : '—') + '</td>' +
+        '<td>' + dur + '</td><td class="num">' + tok + '</td><td class="num">' + cost + '</td>' +
+        '<td class="dim">' + esc(r.error || (st === 'running' ? 'in progress — report appears on completion' : r.note || '—')) + '</td></tr>';
+    }).join('');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function run() {
+    if (running) return;
+    var p = document.getElementById('aPrompt').value.trim();
+    if (!p) { setSt('pending', 'enter a prompt'); return; }
+    var prov = document.getElementById('aProv').value;
+    running = { t0: Date.now(), provider: prov };
+    setSt('running', 'running' + (mockMode ? ' (mock)' : ''));
+    document.getElementById('aCancel').disabled = false;
+    if (mockMode) {
+      /* no provider call — an honest local echo, clearly labelled */
+      setTimeout(function () {
+        setSt('done', 'done (mock)');
+        setOut('<b>MOCK — no provider was called.</b><br><br>Request would have been: ' + esc(p) +
+          '<br>Provider/model picked: ' + esc(prov) + ' / default<br><br>Until S1 ships <code>/api/ai-agent/run</code>, ' +
+          'this box only confirms the request shape. It is not a result and must not be quoted as one.',
+          'no backend call · nothing billed · no tokens used');
+        renderHist([{ task: p.slice(0, 60), provider: prov, status: 'done', startedAt: new Date(running.t0).toISOString(),
+          durationSec: 0, tokensIn: null, tokensOut: null, costInr: null, note: 'MOCK — backend not built' }]);
+        running = null;
+        document.getElementById('aCancel').disabled = true;
+      }, 350);
+    } else {
+      fetch('/api/ai-agent/run', { method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: p, provider: prov }) }).then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) {
+            running.taskId = j.taskId;   /* keep the id so Cancel can reach the backend */
+            setSt('running', 'running' + (j.taskId ? ' · task ' + j.taskId : ''));
+            setOut('<b>Running</b> — the provider is working on the request.<br><br>Prompt: ' + esc(p) +
+              '<br>Provider: ' + esc(prov) + '. The result appears here when the run finishes; Cancel stops it.',
+              'started ' + new Date().toLocaleTimeString('en-IN'));
+            pollTask(j.taskId);
+          } else {
+            setSt('failed', 'failed');
+            setOut('<b>Failed</b><br><br>' + esc(j && j.error || 'the backend answered not-ok'),
+              j && j.taskId ? 'task ' + j.taskId : 'no task id returned');
+            running = null; document.getElementById('aCancel').disabled = true;
+          }
+        })
+        .catch(function (e) { setSt('failed', 'unreachable'); setOut('Backend not reachable: ' + esc(e.message)); running = null; document.getElementById('aCancel').disabled = true; });
+    }
+  }
+  /* the run returns a taskId; the report is read back through a GET, never
+     held open on one long POST. Stops when the task reaches a final state. */
+  function pollTask(taskId) {
+    if (!taskId) return;
+    var t0 = Date.now();
+    var iv = setInterval(function () {
+      if (Date.now() - t0 > 100000) { clearInterval(iv); setSt('failed', 'timed out'); setOut('The run did not finish within 100 s — the task is still in the ledger; retry it from History.', 'task ' + taskId); running = null; document.getElementById('aCancel').disabled = true; return; }
+      fetch('/api/ai-agent/task/' + encodeURIComponent(taskId), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) return;
+        var t = j.task || j;
+        if (t.status === 'done' || t.status === 'ok') {
+          clearInterval(iv); setSt('done', 'done');
+          var rep = t.report || t.output || '';
+          setOut('<b>Result</b><br><br>' + (rep ? esc(typeof rep === 'string' ? rep : JSON.stringify(rep)) : '(no report text returned)') +
+            '<br><small>Gate 1 EMA no-repaint evidence is attached to the run record, never a verdict.</small>',
+            'task ' + taskId + ' · ' + (t.durationSec != null ? t.durationSec + ' s' : '—') + ' · tokens ' + (t.tokensIn != null ? t.tokensIn : '—') + ' in / ' + (t.tokensOut != null ? t.tokensOut : '—') + ' out');
+          if (window.__aiKeys) window.__aiKeys.load(true).catch(function () {});
+          running = null; document.getElementById('aCancel').disabled = true;
+        } else if (t.status === 'failed' || t.status === 'cancelled') {
+          clearInterval(iv); setSt('failed', t.status); setOut('<b>' + esc(t.status) + '</b><br><br>' + esc(t.error || t.note || ''), 'task ' + taskId);
+          running = null; document.getElementById('aCancel').disabled = true;
+        }
+      }).catch(function () {});
+    }, 2000);
+  }
+  function cancel() {
+    if (!running) return;
+    var taskId = running.taskId;
+    running = null;
+    document.getElementById('aCancel').disabled = true;
+    if (mockMode) { setSt('pending', 'cancelled locally'); setOut('<b>Cancelled</b> — no provider call completed.', 'cancel is local; nothing to bill'); return; }
+    /* live: ask the backend to stop the run (owner-rule: Cancel is a real verb) */
+    setSt('pending', 'cancelling…');
+    fetch('/api/ai-agent/cancel', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ taskId: taskId || '' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        setSt('pending', 'cancelled');
+        setOut('<b>Cancelled</b>' + (j && j.ok ? ' — the backend stopped the run.' : ' — the backend answered ' + (j && j.error || 'not-ok') + '.'),
+          'cancelled task: ' + (taskId || 'no id yet'));
+      })
+      .catch(function (e) { setSt('failed', 'cancel unreachable'); setOut('Cancel request did not reach the backend: ' + esc(e.message)); });
+  }
+  document.getElementById('aRun').addEventListener('click', run);
+  document.getElementById('aCancel').addEventListener('click', cancel);
+  fetch('/api/ai-agent/health', { cache: 'no-store', signal: AbortSignal.timeout(5000) })
+    .then(function (r) {
+      mockMode = !r.ok;
+      if (mockMode) document.getElementById('aNote').innerHTML =
+        '<span style="color:var(--amber);font-weight:700">MOCK MODE</span> — /api/ai-agent is not built by S1 yet. ' +
+        'Run here confirms the request shape only; no provider is called, nothing is billed, and the output is labelled as such.';
+    })
+    .catch(function () {
+      mockMode = true;
+      document.getElementById('aNote').innerHTML =
+        '<span style="color:var(--amber);font-weight:700">MOCK MODE</span> — /api/ai-agent unreachable. ' +
+        'Run here confirms the request shape only; no provider is called, nothing is billed.';
+    });
+  /* keys panel bootstrap — the panel renders itself on load; nothing here touches a key */
+  if (window.__aiKeys) {
+    window.__aiKeys.load(true).then(function () {
+      /* TASK B history comes from the panel's GET /api/ai-agent read (out.history):
+         a live task list renders; no list / no backend → the honest empty state stays. */
+      var d = window.__aiKeys.state && window.__aiKeys.state._lastData;
+      if (d && d.history && d.history.length) renderHist(d.history);
+    }).catch(function (e) { if (window.agCatch) agCatch('aiKeys.load', e, 'panel shows unreachable note'); });
+  }
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+</body>
+</html>
