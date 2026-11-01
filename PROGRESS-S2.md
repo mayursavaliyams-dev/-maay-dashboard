@@ -320,3 +320,36 @@ BOTH `ce` and `pe` objects (NIFTY atm 22750, spot 22741) + atm-classify.js wired
 from UI.** Check scripts: backups/t147b_2026-10-26/s2-vwap-live-check.js + s2-vwap-dom.js; shots tmp s2-vwap-*.
 
 **Board:** still 0 open S2 TODO rows (T285 = REVIEW since e50ec99ce). No restart, no push, shared files uncommitted.
+
+## 2026-10-29 — P0 TASK A+B+C UI (owner 10-27 order): All Trades + AI Agent + AI API Keys, committed
+
+**Work:** P0 implementation on the live S1 backend (ai-agent.js / ai-keys.js /
+master-trades.js mounts now return 200 on the running boot). S2 UI:
+- TASK A `public/all-trades.html` + `js/all-trades.js` — one read-only master view of
+  every PAPER engine: KPI strip (today / all-time / current unrealized, unknown legs
+  counted separately not folded in), per-engine LIVE/STALE/OFFLINE cards, master table
+  (engine/date/symbol/status filters + Rejected-only toggle), multi-leg rows, evidence
+  drawer; "Signal != Execution" always visible; 30 s poll, one engine dead never blanks
+  the others or zeroes a KPI.
+- TASK B `public/ai-agent.html` — prompt + provider/model, Run (reads the task back via
+  GET), Cancel (reaches the backend), history + usage; labelled MOCK MODE until the
+  backend answers; no live-order / risk control on the page.
+- TASK C `public/js/ai-keys.js` — masked key panel (Save / Test / Rotate / Delete /
+  Set-default) wired to the live encrypted store routes; MOCK MODE with disabled
+  mutating buttons when the routes are absent; status chips from the backend only.
+- rail.js: All Trades + AI Agent under Engines. ui-kit.js version tag added to
+  ai-agent.html.
+
+**Tests / checks:** test/ui-all-trades 24, test/ui-ai-agent 25 (bot-off, vm-sliced);
+headless Edge 1366/390 on both pages: 0 overflow, 0 JS errors, 0 non-GET. Swept all
+test/ui-*: only pre-existing non-S2 reds remain (ui-qa + ui-bars-chip, caused by the
+10-29 backfill-board.html page not loading ui-kit.js — that page is another
+session's, flagged not fixed here).
+
+**Commit:** P0 S2 UI committed locally (6 files: all-trades.html, js/all-trades.js,
+ai-agent.html, js/ai-keys.js, both tests, rail.js). No push (owner rule), no restart,
+0 Dhan calls, no live Save/Enable clicked.
+
+**Note for S1:** backend files ai-agent.js / ai-keys.js / master-trades.js + their
+server.js mounts are still UNTRACKED — S1 lane owns committing them (or S1's 21:00
+push-gate). data/ai-keys/ is git-ignored (encrypted key store + KEK, never committed).
