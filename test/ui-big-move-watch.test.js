@@ -77,6 +77,35 @@ console.log('ui-big-move-watch (T255 part 3: no invented score, sort rules, null
   ok((B.cardsHtml(F, null).match(/<article class="bc"/g) || []).length === 1, 'one phone card per stock');
 }
 
+// ── side filter (owner 2026-11-05): All / UP side (CALL) / DOWN side (PUT) ──
+{
+  const body = clone(F);
+  body.rows = [mk({ symbol: 'A', side: 'CALL' }), mk({ symbol: 'B', side: 'PUT' }), mk({ symbol: 'C', side: 'CALL' }), mk({ symbol: 'D', side: null })];
+  ok(JSON.stringify(B.sideCounts(body)) === JSON.stringify({ total: 4, call: 2, put: 1 }), 'sideCounts from the rows as sent; a null side counts under "All" only');
+  ok(B.withSide(body, 'call').rows.map((r) => r.symbol).join(',') === 'A,C' && B.withSide(body, 'put').rows.map((r) => r.symbol).join(',') === 'B', 'withSide keeps only that side; a null-side row is dropped from both');
+  ok(B.withSide(body, 'call').session === F.session && B.withSide(body, 'all') === body, 'withSide copies the non-row fields; "all" returns the body untouched (no re-render of the whole payload)');
+  ok(B.withSide(body, 'weird') === body, 'an unknown filter value → the body untouched (All)');
+  const ctl = B.sideFilterHtml(B.sideCounts(body), 'call');
+  ok(/data-sf="all"/.test(ctl) && /class="sfb act" data-sf="call"/.test(ctl) && /data-sf="put"/.test(ctl) && /aria-pressed="true"/.test(ctl), 'segmented control: All / UP (CALL) / DOWN (PUT); the active one is marked');
+  ok(/n=2/.test(ctl) && /n=1/.test(ctl), 'per-side counts shown on the buttons');
+  const allBtn = ctl.split(/data-sf="all"/)[1].split('</button>')[0];
+  ok(/<b class="sm">4<\/b>/.test(allBtn) && !/n=4/.test(allBtn), '"All" shows the bare total (4 rows), not "n=4" (only a side is labelled n=)');
+  ok(/UP side \(CALL\)/.test(ctl) && /DOWN side \(PUT\)/.test(ctl), 'button labels name the side');
+  ok(/No DOWN side \(PUT\) rows/.test(B.noSideNote('put')) && /No UP side \(CALL\) rows/.test(B.noSideNote('call')), 'honest empty note names the missing side and that a side is "—" until D1 confirms one');
+  const empty = clone(F); empty.rows = [mk({ symbol: 'Z', side: 'CALL' })];
+  ok(B.sideCounts(B.withSide(empty, 'put')).total === 0 && /n=0/.test(B.sideFilterHtml(B.sideCounts(empty), 'put')), 'a side with no rows → n=0 (count, not hidden)');
+}
+
+// ── page wiring for the side filter ──
+{
+  ok(/id="sideFilter"/.test(page) && /id="noSide"[^>]*hidden/.test(page), 'filter + honest-empty controls present on the page');
+  ok(/B\.withSide\(body, sf\)/.test(page) && /B\.sideCounts\(body\)/.test(page) && /B\.sideFilterHtml\(B\.sideCounts\(body\), sf\)/.test(page), 'render drives the control, the counts and the filtered table from the module');
+  ok(/B\.withSide\(body, sf\)/.test(page) && /noSide'\)\.hidden = !\(sf !== 'all' && empty\)/.test(page), 'the empty note only appears for a chosen side that has no rows');
+  ok(/localStorage\.getItem\(SF_KEY\)/.test(page) && /localStorage\.setItem\(SF_KEY, f\)/.test(page) && /SIDES = { all: 1, call: 1, put: 1 }/.test(page), 'the choice persists; an unknown stored value falls back to "all"');
+  ok(/closest\('\.sfb'\)/.test(page) && /setSide\(b\.getAttribute\('data-sf'\), true\)/.test(page), 'buttons are wired by event delegation (the control is re-rendered on every load)');
+  ok(!/method\s*:\s*['"](POST|PUT|DELETE|PATCH)/i.test(page + mod), 'GET only — the filter changes nothing server-side');
+}
+
 // ── badges, fixture rule, escaping ──
 {
   const b = B.badges(F, 'fixture', null);

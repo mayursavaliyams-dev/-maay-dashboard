@@ -34,6 +34,13 @@
   .card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
   .card h2{ margin:0 0 8px; font-size:var(--fs-md); font-weight:800; display:flex; gap:6px 10px; align-items:center; flex-wrap:wrap; }
   .card h2 .muted{ font-weight:400; font-size:var(--fs-xs); }
+  /* side filter (owner 2026-11-05): All / UP side (CALL) / DOWN side (PUT) — buttons, no POST */
+  .sidef{ display:inline-flex; gap:4px 6px; align-items:center; margin-left:2px; }
+  .sfb{ background:var(--panel2); color:var(--text); border:1px solid var(--border2); border-radius:7px; padding:3px 9px; font:inherit; font-size:var(--fs-xs); font-weight:700; cursor:pointer; min-height:30px; }
+  .sfb b{ color:var(--muted); font-weight:400; }
+  .sfb.act{ background:var(--accent-dim,var(--panel2)); border-color:var(--accent,var(--border2)); color:var(--accent-text,var(--text)); }
+  .sfb.act b{ color:var(--accent-text,var(--text)); }
+  @media (max-width:600px){ .sfb{ min-height:44px; } }
   .note{ color:var(--muted); font-size:var(--fs-sm); }
   .errbox{ border:1px solid var(--red-line); background:var(--red-dim); border-radius:8px; padding:6px 10px; font-size:var(--fs-sm); }
   .tag{ display:inline-block; border:1px solid var(--border2); border-radius:6px; padding:0 6px; font-size:var(--fs-xs); font-weight:800; }
@@ -84,6 +91,8 @@
 
   <section class="card" aria-labelledby="hList">
     <h2 id="hList">Stocks <span class="muted" id="meta"></span></h2>
+    <div class="note" id="noSide" hidden></div>
+    <div id="sideFilter"></div>
     <div class="wait" id="sortNote"></div>
     <div class="btwrap" data-fit id="table"><div class="note">Loading…</div></div>
     <div class="bcards" id="cards"></div>
@@ -104,6 +113,17 @@
   var contract = function (input) { return window.agContract ? window.agContract.html(input) : null; };
   var body = null, src = null;
 
+  /* side filter (owner 2026-11-05): All / UP side (CALL) / DOWN side (PUT). The side is the API's field
+     (INFO_ONLY) — filtering only hides rows, nothing is computed. The choice persists in localStorage. */
+  var SF_KEY = 'big-move-watch.side', SIDES = { all: 1, call: 1, put: 1 }, sf = 'all';
+  try { var sf0 = localStorage.getItem(SF_KEY); if (SIDES[sf0]) sf = sf0; } catch (e) {}
+  function setSide(f, persist) {
+    if (!SIDES[f]) f = 'all';
+    sf = f;
+    if (persist) { try { localStorage.setItem(SF_KEY, f); } catch (e) {} }
+    render();
+  }
+
   /* GET only. API first; 404 / 503 → the stored sample (badged + banner). Anything else is an error, never data. */
   function getJson(url) {
     return fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then(function (res) {
@@ -122,15 +142,23 @@
     $('staleWhy').textContent = body && body.staleWhy ? 'STALE — ' + body.staleWhy : '';
     if (body && body.scoreIs) $('scoreIs').textContent = body.scoreIs;
     $('meta').textContent = B.metaText(body) + (src === 'fixture' ? ' · FIXTURE' : '');
-    $('sortNote').textContent = B.sortNote(body);
-    $('table').innerHTML = B.tableHtml(body, cf);
-    $('cards').innerHTML = B.cardsHtml(body, cf);
+    /* side filter: counts come from the UNFILTERED rows; the table + cards get only the chosen side */
+    var fbody = B.withSide(body, sf);
+    $('sideFilter').innerHTML = B.sideFilterHtml(B.sideCounts(body), sf);
+    var empty = B.sideCounts(fbody).total === 0;
+    $('noSide').hidden = !(sf !== 'all' && empty);
+    $('noSide').textContent = sf !== 'all' && empty ? B.noSideNote(sf) : '';
+    $('sortNote').textContent = B.sortNote(fbody) + (sf !== 'all' ? ' · ' + B.SIDE_FILTERS.filter(function (f) { return f.id === sf; })[0].label.toLowerCase() + ' only' : '');
+    $('table').innerHTML = B.tableHtml(fbody, cf);
+    $('cards').innerHTML = B.cardsHtml(fbody, cf);
     $('conn').textContent = src === 'fixture' ? 'API not live — sample shown' : 'live answer';
   }
   function fail(msg) {
     $('conn').textContent = 'error';
     $('table').innerHTML = '<div class="errbox">' + B.esc(msg) + '</div>';
     $('cards').innerHTML = '';
+    $('sideFilter').innerHTML = '';
+    $('noSide').hidden = true;
   }
   function load() {
     $('conn').textContent = 'loading…';
@@ -145,6 +173,11 @@
     }).catch(function (e) { catchOf('big-move-watch.load')(e); fail('network error — ' + (e && e.message || e)); });
   }
   $('reload').addEventListener('click', load);
+  /* side filter buttons (event delegation — the control is re-rendered on every data load) */
+  document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('.sfb') : null;
+    if (b && b.getAttribute('data-sf')) setSide(b.getAttribute('data-sf'), true);
+  });
   load();
 })();
 </script>

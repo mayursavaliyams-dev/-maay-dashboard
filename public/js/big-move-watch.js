@@ -113,9 +113,50 @@
     return 'session ' + dash(body.session) + ' · basis ' + dash(body.basis);
   }
 
+  /* ── side filter (owner order 2026-11-05): All / UP side (CALL) / DOWN side (PUT).
+       The side is the backend's field, shown as sent; filtering only hides rows, it never
+       computes a side. Counts are rows with that side, so a null side is under "All" only. ── */
+  var SIDE_FILTERS = [
+    { id: 'all', label: 'All' },
+    { id: 'call', label: 'UP side (CALL)' },
+    { id: 'put', label: 'DOWN side (PUT)' }
+  ];
+  /** { total, call, put } from the rows as sent; a null side counts under "All" only */
+  function sideCounts(body) {
+    var n = { total: rows(body).length, call: 0, put: 0 };
+    rows(body).forEach(function (r) { if (r && r.side === 'CALL') n.call++; else if (r && r.side === 'PUT') n.put++; });
+    return n;
+  }
+  /** the answer with only the wanted side's rows; 'all' (or anything unknown) → the body untouched */
+  function withSide(body, f) {
+    if (f !== 'call' && f !== 'put') return body;
+    var want = f === 'call' ? 'CALL' : 'PUT';
+    var b = {};
+    for (var k in body) if (Object.prototype.hasOwnProperty.call(body, k) && k !== 'rows') b[k] = body[k];
+    b.rows = rows(body).filter(function (r) { return r && r.side === want; });
+    return b;
+  }
+  /** the segmented control; the active choice comes from the page (persisted by it) */
+  function sideFilterHtml(counts, active) {
+    var c = counts || { total: 0, call: 0, put: 0 };
+    return '<div class="sidef" role="group" aria-label="Side filter" data-sf="' + esc(active || 'all') + '">'
+      + SIDE_FILTERS.map(function (f) {
+        var n = f.id === 'all' ? c.total : c[f.id];
+        var known = f.id === 'all' ? n : 'n=' + n;
+        return '<button type="button" class="sfb' + ((active || 'all') === f.id ? ' act' : '') + '" data-sf="' + f.id + '" '
+          + 'aria-pressed="' + ((active || 'all') === f.id ? 'true' : 'false') + '"><span>' + esc(f.label) + '</span> <b class="sm">' + esc(known) + '</b></button>';
+      }).join('') + '</div>';
+  }
+  /** honest empty state for a side with no rows yet */
+  function noSideNote(f) {
+    var want = f === 'put' ? 'DOWN side (PUT)' : 'UP side (CALL)';
+    return 'No ' + want + ' rows in this answer. The side is the API\'s own field (INFO_ONLY) — a row carries a side only once D1 confirms one; until then every side stays "—", so a side filter can be empty while All is not.';
+  }
+
   return {
     API: API, FIXTURE: FIXTURE, WAIT_TEXT: WAIT_TEXT, esc: esc, useFixture: useFixture, anyScore: anyScore, ranked: ranked,
     scoreHtml: scoreHtml, sideHtml: sideHtml, quadHtml: quadHtml, reasonsHtml: reasonsHtml, legHtml: legHtml,
-    badges: badges, sortNote: sortNote, tableHtml: tableHtml, cardsHtml: cardsHtml, metaText: metaText
+    badges: badges, sortNote: sortNote, tableHtml: tableHtml, cardsHtml: cardsHtml, metaText: metaText,
+    SIDE_FILTERS: SIDE_FILTERS, sideCounts: sideCounts, withSide: withSide, sideFilterHtml: sideFilterHtml, noSideNote: noSideNote
   };
 }));
