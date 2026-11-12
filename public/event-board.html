@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F&amp;O Event Board</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:22px 0 8px}
+.sub{color:var(--muted);font-size:12px}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);white-space:nowrap}
+.pill.warn{color:var(--warn-text);border-color:var(--amber-line)}
+.pill.p{color:var(--up-text);border-color:var(--green-line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:10px 12px}
+.tile b{display:block;font:600 20px/1.2 var(--font-num,inherit)}
+.tile span{color:var(--muted);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--radius-sm,6px);padding:8px 12px;margin-top:12px;color:var(--text-soft,var(--text))}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm,6px);padding:8px 10px}
+.flow b{display:block;margin-bottom:2px}
+.wrap{border:1px solid var(--line);border-radius:var(--radius,8px);overflow-x:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+select,input[type=search]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--muted)}
+button{background:var(--panel-2,var(--panel));color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
+a{color:var(--info-text,var(--info))}
+td.h{min-width:260px;max-width:520px;overflow-wrap:anywhere}
+.closes{color:var(--muted);font-size:12px;font-family:var(--font-num,inherit)}
+#more{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>F&amp;O Event Board</h1>
+    <span class="pill warn">INFO_ONLY · research</span>
+    <span class="pill" id="gen">—</span>
+    <span class="pill" id="stale" hidden>જૂનો snapshot</span>
+  </div>
+  <div class="sub">F&amp;O શેરના મોટા સમાચાર / NSE filings અને ત્યાર પછીના 3 અને 5 trading દિવસની શેરની ચાલ. ફક્ત શેરના દૈનિક close; option P&amp;L નથી, આગાહી નથી.</div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="note" id="note">ડેટા લોડ થાય છે…</div>
+
+  <h2>જો આમ, તો આમ</h2>
+  <div class="flow">
+    <div><b class="up">▲ કડક ઉપર</b>દરેક close આગલા close થી ઉપર → ફક્ત નોંધ. CALL નો વિચાર ત્યારે જ, જ્યારે live chart પર અલગ પુષ્ટિ મળે.</div>
+    <div><b class="dn">▼ કડક નીચે</b>દરેક close આગલા close થી નીચે → ફક્ત નોંધ. PUT નો વિચાર ત્યારે જ, જ્યારે live chart પર અલગ પુષ્ટિ મળે.</div>
+    <div><b class="mu">± મિશ્ર / overlap / અધૂરું</b>WAIT. Overlap = એ જ શેરનો બીજો event window ની અંદર, એટલે કયા સમાચારની અસર તે કહી શકાતું નથી.</div>
+    <div><b class="mu">નમૂનો નાનો</b>10 થી ઓછા સાફ events હોય તો median બતાવાતો નથી ("—"). ચાલ પછી પીછો ન કરવો (no-chase).</div>
+  </div>
+
+  <h2>પ્રકાર પ્રમાણે (ફક્ત સાફ windows)</h2>
+  <div class="wrap"><table id="types"><thead><tr>
+    <th>પ્રકાર</th><th class="n">Events</th><th class="n">સાફ (3d)</th><th class="n">Median 3d</th><th class="n">3d ઉપર</th><th class="n">કડક ▲ / ▼ (3d)</th><th class="n">સાફ (5d)</th><th class="n">Median 5d</th><th class="n">કડક ▲ / ▼ (5d)</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <h2>Events</h2>
+  <div class="filters">
+    <input type="search" id="q" placeholder="શેર અથવા શબ્દ…" aria-label="શેર અથવા શબ્દ શોધો">
+    <select id="fType" aria-label="પ્રકાર"><option value="">બધા પ્રકાર</option></select>
+    <select id="fStatus" aria-label="સ્થિતિ"><option value="">બધી સ્થિતિ</option></select>
+    <label class="chk"><input type="checkbox" id="fPrimary"> ફક્ત NSE filing</label>
+    <span class="sub" id="shown"></span>
+  </div>
+  <div class="wrap"><table id="events"><thead><tr>
+    <th>સમય (IST)</th><th>શેર</th><th>પ્રકાર</th><th>Headline</th><th>પુરાવો</th><th class="n">Score</th><th>સ્થિતિ</th><th class="n">3d</th><th class="n">5d</th><th>દિશા 3d / 5d</th>
+  </tr></thead><tbody></tbody></table></div>
+  <button id="more" hidden>વધુ બતાવો</button>
+
+  <p class="sub">Score = keyword નિયમનો અંદાજ (1–10), સંભાવના નથી; filing માટે score ખાલી છે. "પુરાવો": P = NSE filing (primary), S = ફક્ત media (ઓછો ભરોસો). ખાલી ખાનું "—" = ડેટા મળ્યો નથી.
+  Snapshot બનાવવા: <code>node tools/event-db.js board</code>.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var STATUS_GU = { COMPLETE_5: 'સાફ · 5 દિવસ', COMPLETE_3: 'સાફ · 3 દિવસ', OVERLAP: 'Overlap', IMMATURE: 'દિવસો બાકી', MISSING_PRICE: 'ભાવ ખૂટે છે', CORP_ACTION: 'Split/bonus શંકા', TIME_UNCERTAIN: 'સમય અનિશ્ચિત' };
+  var DIR_GU = { UP: '▲ કડક ઉપર', DOWN: '▼ કડક નીચે', MIXED: '± મિશ્ર' };
+  var PAGE = 150, limit = PAGE, data = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function pct(x) { return x == null ? '—' : (x > 0 ? '+' : '') + x.toFixed(2) + '%'; }
+  function cls(x) { return x == null || x === 0 ? 'mu' : x > 0 ? 'up' : 'dn'; }
+  function safeUrl(u) { return typeof u === 'string' && /^https?:\/\//i.test(u) ? u : null; }
+  function tile(v, label) { var t = el('div', 'tile'); t.appendChild(el('b', null, v)); t.appendChild(el('span', null, label)); return t; }
+
+  function renderTop() {
+    var d = data, s = d.status || {}, clean = (s.COMPLETE_5 || 0) + (s.COMPLETE_3 || 0);
+    $('gen').textContent = 'Snapshot ' + String(d.generatedAt || '—').replace('T', ' ').slice(0, 16) + ' IST';
+    var ageH = (Date.now() - Date.parse(d.generatedAt)) / 3.6e6;
+    $('stale').hidden = !(ageH > 26);
+    var t = $('tiles'); t.textContent = '';
+    t.appendChild(tile(String(d.counts.events), 'events · ' + d.counts.symbolsWithEvents + ' શેર'));
+    t.appendChild(tile(String((d.verification || {}).PRIMARY_VERIFIED || 0), 'NSE filing પરથી (primary)'));
+    t.appendChild(tile(String((d.verification || {}).SECONDARY_ONLY || 0), 'ફક્ત media (ઓછો ભરોસો)'));
+    t.appendChild(tile(String(clean), 'સાફ windows'));
+    t.appendChild(tile(String(s.OVERLAP || 0), 'overlap (બાકાત)'));
+    t.appendChild(tile(String(s.IMMATURE || 0), 'દિવસો બાકી'));
+    t.appendChild(tile(pct(d.all.d3.median), 'median 3 દિવસ · n=' + d.all.d3.n));
+    t.appendChild(tile(pct(d.all.d5.median), 'median 5 દિવસ · n=' + d.all.d5.n));
+    var n = $('note'); n.textContent = '';
+    n.appendChild(document.createTextNode('Events ' + String(d.eventRange.first || '—').slice(0, 10) + ' થી ' + String(d.eventRange.last || '—').slice(0, 10) +
+      ' · ભાવ ' + (d.prices.last || '—') + ' સુધી · છેલ્લો import ' + (d.lastImportAt ? String(d.lastImportAt).replace('T', ' ').slice(0, 16) : 'ડેટા મળ્યો નથી') +
+      ' · છેલ્લો backup ' + (d.lastBackupAt ? String(d.lastBackupAt).replace('T', ' ').slice(0, 16) + (d.lastBackupRestoreOk ? ' (restore test પાસ)' : ' (restore test બાકી)') : 'નથી') +
+      '. આ ' + d.all.d3.n + ' સાફ events નું માપ છે, edge કે આગાહી નથી. Media events માં ખોટો શેર જોડાયેલો હોઈ શકે — headline ખોલીને ચકાસો.'));
+  }
+
+  function renderTypes() {
+    var tb = $('types').tBodies[0]; tb.textContent = '';
+    data.byType.forEach(function (g) {
+      var tr = el('tr');
+      tr.appendChild(el('td', null, g.key));
+      tr.appendChild(el('td', 'n', String(g.events)));
+      tr.appendChild(el('td', 'n', String(g.d3.n)));
+      tr.appendChild(el('td', 'n ' + cls(g.d3.median), pct(g.d3.median)));
+      tr.appendChild(el('td', 'n', g.d3.n ? g.d3.up + ' / ' + g.d3.n : '—'));
+      tr.appendChild(el('td', 'n', g.d3.n ? g.d3.strictUp + ' / ' + g.d3.strictDown : '—'));
+      tr.appendChild(el('td', 'n', String(g.d5.n)));
+      tr.appendChild(el('td', 'n ' + cls(g.d5.median), pct(g.d5.median)));
+      tr.appendChild(el('td', 'n', g.d5.n ? g.d5.strictUp + ' / ' + g.d5.strictDown : '—'));
+      tb.appendChild(tr);
+    });
+  }
+
+  function filtered() {
+    var q = $('q').value.trim().toLowerCase(), ty = $('fType').value, st = $('fStatus').value, pr = $('fPrimary').checked;
+    return data.events.filter(function (e) {
+      if (ty && e.type !== ty) return false;
+      if (st && (e.status || 'NOT_COMPUTED') !== st) return false;
+      if (pr && !e.primary) return false;
+      if (q && e.sym.toLowerCase() !== q && (e.sym + ' ' + e.headline).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  function renderEvents() {
+    var rows = filtered(), tb = $('events').tBodies[0]; tb.textContent = '';
+    rows.slice(0, limit).forEach(function (e) {
+      var tr = el('tr');
+      tr.appendChild(el('td', 'n', e.at ? String(e.at).replace('T', ' ').slice(0, 16) : '—'));
+      tr.appendChild(el('td', null, e.sym));
+      var ty = el('td', null, e.type); if (e.stage) { ty.appendChild(el('br')); ty.appendChild(el('span', 'pill warn', e.stage)); } tr.appendChild(ty);
+      var h = el('td', 'h'), u = safeUrl(e.url);
+      if (u) { var a = el('a', null, e.headline); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; h.appendChild(a); } else h.appendChild(document.createTextNode(e.headline));
+      if (e.closes && e.pre != null) { h.appendChild(el('div', 'closes', 'આધાર ' + e.pre + ' → ' + e.closes.join(' · ') + (e.anchor ? '  (પહેલું સત્ર ' + e.anchor + ')' : ''))); }
+      else if (e.why) h.appendChild(el('div', 'closes', e.why));
+      tr.appendChild(h);
+      var ev = el('td'); ev.appendChild(el('span', 'pill' + (e.primary ? ' p' : ''), (e.primary ? 'P' : 'S') + ' · ' + e.sources)); if (e.sourceName) { ev.appendChild(el('br')); ev.appendChild(el('span', 'sub', e.sourceName)); } tr.appendChild(ev);
+      tr.appendChild(el('td', 'n', e.score == null ? '—' : String(e.score)));
+      tr.appendChild(el('td', null, STATUS_GU[e.status] || e.status || 'ગણતરી નથી'));
+      tr.appendChild(el('td', 'n ' + cls(e.ret3), pct(e.ret3)));
+      tr.appendChild(el('td', 'n ' + cls(e.ret5), pct(e.ret5)));
+      var clean = e.status === 'COMPLETE_5' || e.status === 'COMPLETE_3';
+      tr.appendChild(el('td', null, clean ? (DIR_GU[e.strict3] || '—') + ' / ' + (e.status === 'COMPLETE_5' ? (DIR_GU[e.strict5] || '—') : '—') : '—'));
+      tb.appendChild(tr);
+    });
+    if (!rows.length) { var tr = el('tr'), td = el('td', 'mu', 'આ filter માં કોઈ event નથી.'); td.colSpan = 10; tr.appendChild(td); tb.appendChild(tr); }
+    $('shown').textContent = Math.min(limit, rows.length) + ' / ' + rows.length + ' બતાવ્યા';
+    $('more').hidden = rows.length <= limit;
+  }
+
+  function fillFilters() {
+    data.byType.forEach(function (g) { var o = el('option', null, g.key + ' (' + g.events + ')'); o.value = g.key; $('fType').appendChild(o); });
+    Object.keys(data.status).sort().forEach(function (k) { var o = el('option', null, (STATUS_GU[k] || k) + ' (' + data.status[k] + ')'); o.value = k; $('fStatus').appendChild(o); });
+    var sym = new URLSearchParams(location.search).get('q'); if (sym) $('q').value = sym;
+  }
+
+  ['q', 'fType', 'fStatus', 'fPrimary'].forEach(function (id) { $(id).addEventListener(id === 'q' ? 'input' : 'change', function () { limit = PAGE; renderEvents(); }); });
+  $('more').addEventListener('click', function () { limit += PAGE; renderEvents(); });
+
+  fetch('/event-board.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { data = d; fillFilters(); renderTop(); renderTypes(); renderEvents(); })
+    .catch(function (e) { $('note').textContent = 'Snapshot મળ્યો નથી (' + e.message + '). બનાવવા: node tools/event-db.js board'; });
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>
