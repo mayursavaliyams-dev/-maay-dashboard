@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/css/tokens.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Radar</title>
+<style>
+:root{--nr-bg:#0f1115;--nr-panel:#171a21;--line:#262b36;--text:#e6e8ee;--mute:#8a92a6;--pos:#22c55e;--neg:#ef4444;--wait:#a1a1aa;--hi:#f59e0b;--link:#60a5fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nr-bg);color:var(--text);font:13px/1.4 system-ui,Segoe UI,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--nr-panel);position:sticky;top:0;z-index:2}
+h1{font-size:16px;margin:0 8px 0 0}
+.badge{font-size:11px;padding:2px 8px;border:1px solid var(--hi);color:var(--hi);border-radius:10px}
+label{color:var(--mute);font-size:12px}
+select,input[type=text],input:not([type]){height:28px}
+select,input{background:var(--nr-bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+#health{margin-left:auto;color:var(--mute);font-size:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0}
+@media(max-width:1000px){main{grid-template-columns:1fr}#detail{border-left:none;border-top:1px solid var(--line)}}
+.wrap{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:var(--nr-panel);color:var(--mute);font-weight:600;font-size:12px;white-space:nowrap}
+tr:hover td{background:#1c2029;cursor:pointer}
+.sc{font-weight:700;text-align:center;border-radius:4px;padding:1px 6px;display:inline-block;min-width:28px}
+.s-hi{background:#7c2d12;color:#fed7aa}.s-md{background:#3f3f46}.s-lo{color:var(--mute)}
+.CALL{color:var(--pos);font-weight:700}.PUT{color:var(--neg);font-weight:700}.WAIT{color:var(--wait)}
+.dpos{color:var(--pos);font-weight:700}.dneg{color:var(--neg);font-weight:700}
+.sym{font-weight:700;white-space:nowrap}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+.kw{color:var(--mute);font-size:11px}
+.fresh{white-space:nowrap}.f-new{color:var(--hi);font-weight:700}
+#detail{border-left:1px solid var(--line);padding:12px 14px;min-height:60vh}
+#detail h2{font-size:15px;margin:0 0 8px}
+.n{border-bottom:1px solid var(--line);padding:8px 0}
+.mute{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>NEWS RADAR</h1><span class="badge">INFO_ONLY – estimate</span>
+  <label>Min score <select id="minScore"><option>1</option><option>4</option><option selected>6</option><option>8</option></select></label>
+  <label>Side <select id="side"><option value="">All</option><option>CALL</option><option>PUT</option><option>WAIT</option></select></label>
+  <label>Window <select id="since"><option value="1">1h</option><option value="6" selected>6h</option><option value="24">24h</option></select></label>
+  <label>Symbol <input id="q" placeholder="e.g. RELIANCE" size="10"></label>
+  <label><input type="checkbox" id="mkt"> Show market (no symbol)</label>
+  <span id="health">loading…</span>
+</header>
+<main>
+  <div class="wrap"><table>
+    <thead><tr><th>Published (IST)</th><th>Fresh</th><th>Symbol</th><th>Score</th><th>+/−</th><th>Side</th><th>Headline</th><th>Sources</th><th>Keywords</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="9" class="mute">loading…</td></tr></tbody>
+  </table></div>
+  <aside id="detail"><h2>Symbol detail</h2><div class="mute">Click a row to see all news for that symbol (last 48h).</div></aside>
+</main>
+<script>
+window.NEWS_API='/api/fno-news';
+const NEWS_API = window.NEWS_API || '/api/news';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ist=t=>t?new Date(t).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}):'—';
+const istD=t=>t?new Date(t).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+function age(t){if(!t)return'<span class="mute" title="no publish time in feed">—</span>';const m=Math.round((Date.now()-Date.parse(t))/6e4);const s=m<60?m+'m':m<1440?Math.round(m/60)+'h':Math.round(m/1440)+'d';return `<span class="${m<=30?'f-new':''}">${s}</span>`}
+const scCls=s=>s>=8?'s-hi':s>=6?'s-md':'s-lo';
+const dir=d=>d==='+'?'<span class="dpos">+</span>':d==='-'?'<span class="dneg">−</span>':'<span class="mute" title="tone unclear">—</span>';
+async function load(){
+  const p=new URLSearchParams({minScore:$('minScore').value,sinceH:$('since').value});
+  try{
+    const r=await fetch(NEWS_API+'/top?'+p);const j=await r.json();
+    let it=j.items;const q=$('q').value.trim().toUpperCase();const side=$('side').value;
+    if(!$('mkt').checked)it=it.filter(x=>x.symbol!=='MARKET');
+    if(q)it=it.filter(x=>x.symbol.includes(q));
+    if(side)it=it.filter(x=>x.side===side);
+    $('rows').innerHTML=it.length?it.map(x=>`<tr data-s="${esc(x.symbol)}">
+      <td title="seen ${ist(x.firstSeenAt)}">${ist(x.publishedAt||x.firstSeenAt)}</td><td class="fresh">${age(x.publishedAt)}</td>
+      <td class="sym">${esc(x.symbol)}</td><td><span class="sc ${scCls(x.score)}">${x.score}</span></td>
+      <td>${dir(x.direction)}</td><td class="${x.side}">${x.side}</td>
+      <td>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</td>
+      <td class="kw">${esc((x.sources||[]).length)} src</td><td class="kw">${esc((x.matchedKeywords||[]).join(', ')||'—')}</td></tr>`).join('')
+      :'<tr><td colspan="9" class="mute">No news at this score in this window.</td></tr>';
+  }catch(e){$('rows').innerHTML=`<tr><td colspan="9" class="mute">— API not reachable (${esc(e.message)})</td></tr>`}
+  try{const h=await (await fetch(NEWS_API+'/health')).json();$('health').textContent=`Feeds ${h.feeds} · ok ${h.ok} · blocked ${h.blocked} · error ${h.error} · pending ${h.pending}${h.inWindow?'':' · outside 08:30–23:30'}`}catch(_){}
+}
+$('rows').addEventListener('click',async e=>{
+  const tr=e.target.closest('tr[data-s]');if(!tr||e.target.closest('a'))return;
+  const s=tr.dataset.s;if(s==='MARKET')return;
+  const j=await (await fetch(NEWS_API+'?sinceH=48&symbol='+encodeURIComponent(s))).json();
+  $('detail').innerHTML=`<h2>${esc(s)} <span class="mute">(${j.items.length} in 48h)</span></h2>`+
+    (window.openBroker?`<div><a href="#" onclick="openBroker('${esc(s)}');return false">↗ Broker</a></div>`:'')+
+    j.items.map(x=>`<div class="n"><span class="sc ${scCls(x.score)}">${x.score}</span> ${dir(x.direction)} <span class="${x.side}">${x.side}</span> <span class="mute">${istD(x.publishedAt||x.firstSeenAt)}</span><br>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>`:esc(x.title)}</div>`).join('');
+});
+['minScore','side','since','mkt'].forEach(id=>$(id).addEventListener('change',load));$('q').addEventListener('input',load);
+load();setInterval(load,60000);
+</script>
+</body>
+</html>

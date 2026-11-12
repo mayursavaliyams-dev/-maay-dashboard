@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>F&amp;O News Feeds - Ajay</title></head>
+  <body>
+    <outline text="1 NSE Official (fastest)" title="1 NSE Official (fastest)">
+      <outline type="rss" text="NSE Announcements" xmlUrl="https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml"/>
+      <outline type="rss" text="NSE Insider Trading" xmlUrl="https://nsearchives.nseindia.com/content/RSS/InsiderTrading.xml"/>
+      <outline type="rss" text="NSE Corporate Action" xmlUrl="https://nsearchives.nseindia.com/content/RSS/Corporate_action.xml"/>
+    </outline>
+    <outline text="2 Market News" title="2 Market News">
+      <outline type="rss" text="ET Markets Stocks" xmlUrl="https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"/>
+      <outline type="rss" text="Moneycontrol Buzzing Stocks" xmlUrl="https://www.moneycontrol.com/rss/buzzingstocks.xml"/>
+      <outline type="rss" text="Moneycontrol Market Reports" xmlUrl="https://www.moneycontrol.com/rss/marketreports.xml"/>
+      <outline type="rss" text="Business Standard Markets" xmlUrl="https://www.business-standard.com/rss/markets-106.rss"/>
+      <outline type="rss" text="Livemint Markets" xmlUrl="https://www.livemint.com/rss/markets"/>
+    </outline>
+    <outline text="3 Google News - Big Move Keywords" title="3 Google News - Big Move Keywords">
+      <outline type="rss" text="GN Order Win" xmlUrl="https://news.google.com/rss/search?q=%22bags+order%22+OR+%22order+win%22+NSE+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+      <outline type="rss" text="GN Block Deal" xmlUrl="https://news.google.com/rss/search?q=%22block+deal%22+OR+%22bulk+deal%22+NSE+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+      <outline type="rss" text="GN USFDA" xmlUrl="https://news.google.com/rss/search?q=USFDA+(%22warning+letter%22+OR+approval+OR+observations)+India+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+      <outline type="rss" text="GN Upgrade Downgrade" xmlUrl="https://news.google.com/rss/search?q=(upgrade+OR+downgrade+OR+%22target+price%22)+stock+India+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+      <outline type="rss" text="GN SEBI RBI Action" xmlUrl="https://news.google.com/rss/search?q=(SEBI+OR+RBI)+(order+OR+penalty+OR+ban)+company+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+      <outline type="rss" text="GN Fraud Raid Resign" xmlUrl="https://news.google.com/rss/search?q=(raid+OR+fraud+OR+resigns+OR+%22income+tax%22)+NSE+listed+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+      <outline type="rss" text="GN Results Surprise" xmlUrl="https://news.google.com/rss/search?q=(%22Q3+results%22+OR+%22net+profit%22)+(jumps+OR+falls+OR+beats+OR+misses)+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+    </outline>
+    <outline text="4 Global" title="4 Global">
+      <outline type="rss" text="GN Crude Oil" xmlUrl="https://news.google.com/rss/search?q=crude+oil+price+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+      <outline type="rss" text="GN US Fed Market" xmlUrl="https://news.google.com/rss/search?q=Fed+OR+%22Wall+Street%22+OR+Nasdaq+when:1d&amp;hl=en-IN&amp;gl=IN&amp;ceid=IN:en"/>
+    </outline>
+  </body>
+</opml>

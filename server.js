@@ -10691,6 +10691,24 @@ app.post('/api/alerts/test', express.json(), async (req, res) => {
   res.status(out.delivered ? 200 : 503).json({ ok: out.delivered, ...out, status: alerter.status() });
 });
 
+/* F&O NEWS RADAR (news-engine/): polls the same public RSS feeds itself, matches each item to an NSE F&O
+   symbol and scores it 1-10 with +/- and CALL/PUT/WAIT. INFO_ONLY, paper only, no AI call, no Dhan call.
+   Mounted under /api/fno-news so the existing /api/news routes are untouched. Alerts go to the bot inbox.
+   Off with NEWS_RADAR=0. The Feeder webhook stays 404 unless FEEDER_WEBHOOK_SECRET is set (APPROVALS row). */
+try {
+  if (process.env.NEWS_RADAR !== '0') {
+    const { createNewsEngine } = require('./news-engine/engines/news');
+    const _radar = createNewsEngine({
+      watchlist: require('./news-engine/config/news/watchlist.json'),
+      getPrice: () => null,   // no stock quote cache exists to read; priceAtSeen stays null (null is not 0)
+      alert: (msg, item) => { alerter.send({ id: `fno-news:${item && item.key}`, kind: 'fno-news', title: String(msg).slice(0, 120), body: String(msg) }).catch(() => {}); },
+    });
+    app.use(_radar.router(express, { prefix: '/api/fno-news' }));
+    _radar.start();
+    console.log('[news-radar] started — /news-radar.html, /api/fno-news/*');
+  }
+} catch (e) { console.error('[news-radar] NOT started:', e.message); }
+
 app.get('/api/stock-agents', (_req, res) => _saGuard(res, () => {
   const store = stockAgents.load();
   const ai = require('./claude-ai').aiAvailable();

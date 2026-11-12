@@ -1,0 +1,8 @@
+{
+  "name": "fno-news-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F&O news engine: RSS -> symbol match -> score (INFO_ONLY). No dependencies.",
+  "scripts": { "start": "node scripts/news-server.js", "test": "node --test test/news.test.js" },
+  "engines": { "node": ">=18" }
+}

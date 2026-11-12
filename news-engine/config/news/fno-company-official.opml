@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>F&amp;O Company Official RSS (found by tools/rss-discover.js, 2026-11-11)</title></head>
+  <body>
+    <outline text="5 Company Official" title="5 Company Official">
+      <outline type="rss" text="RBLBANK - RBL Bank official" xmlUrl="https://www.rbl.bank.in/rss.xml"/>
+      <outline type="rss" text="FORTIS - Fortis Healthcare official" xmlUrl="https://www.fortishealthcare.com/rss.xml"/>
+      <outline type="rss" text="BHEL - BHEL official" xmlUrl="https://www.bhel.com/rss.xml"/>
+      <outline type="rss" text="CIPLA - Cipla official" xmlUrl="https://www.cipla.com/rss.xml"/>
+      <outline type="rss" text="SUNPHARMA - Sun Pharma official" xmlUrl="https://sunpharma.com/feed/"/>
+      <outline type="rss" text="BANDHANBNK - Bandhan Bank official" xmlUrl="https://www.bandhan.bank.in/rss.xml"/>
+      <outline type="rss" text="LODHA - Lodha official" xmlUrl="https://www.lodhagroup.com/rss.xml"/>
+      <outline type="rss" text="KPITTECH - KPIT official" xmlUrl="https://www.kpit.com/feed/"/>
+      <outline type="rss" text="SAGILITY - Sagility official" xmlUrl="https://sagility.com/feed/"/>
+      <outline type="rss" text="VBL - Varun Beverages official" xmlUrl="https://www.varunbeverages.com/feed/"/>
+      <outline type="rss" text="ASTRAL - Astral official" xmlUrl="https://www.astralltd.com/feed/"/>
+      <outline type="rss" text="GVT&amp;D - GE Vernova (parent) official" xmlUrl="https://www.gevernova.com/rss.xml"/>
+      <outline type="rss" text="HINDALCO - Novelis (subsidiary) official" xmlUrl="https://novelis.com/feed/"/>
+    </outline>
+  </body>
+</opml>
