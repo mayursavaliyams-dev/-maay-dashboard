@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One-Side Tracking</title>
+<link rel="stylesheet" href="/css/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 var(--font-ui,system-ui,Segoe UI,Arial,sans-serif)}
+main{max-width:1280px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:18px;margin:0}
+h2{font-size:14px;margin:22px 0 8px}
+.sub{color:var(--muted);font-size:12px}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--muted);white-space:nowrap}
+.pill.warn{color:var(--warn-text);border-color:var(--amber-line)}
+.pill.p{color:var(--up-text);border-color:var(--green-line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,8px);padding:10px 12px}
+.tile b{display:block;font:600 20px/1.2 var(--font-num,inherit)}
+.tile span{color:var(--muted);font-size:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--radius-sm,6px);padding:8px 12px;margin-top:12px;color:var(--text-soft,var(--text))}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm,6px);padding:8px 10px}
+.flow b{display:block;margin-bottom:2px}
+.wrap{border:1px solid var(--line);border-radius:var(--radius,8px);overflow-x:auto;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--font-num,inherit);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.up{color:var(--up-text)}.dn{color:var(--down-text)}.mu{color:var(--muted)}.wn{color:var(--warn-text)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+select,input[type=search]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+select:focus-visible,input:focus-visible{outline:2px solid var(--focus,var(--info));outline-offset:1px}
+td.w{min-width:200px;max-width:420px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <h1>One-Side Tracking</h1>
+    <span class="pill warn">INFO_ONLY · research</span>
+    <span class="pill" id="gen">—</span>
+    <span class="pill warn" id="stale" hidden>જૂનો snapshot</span>
+  </div>
+  <div class="sub">દરેક NSE F&amp;O શેર માટે: one-side ચાલ પકડવા જરૂરી data આવે છે કે નહીં, હાલ detector શું કહે છે, અને bot નો ભાવ NSE ના સત્તાવાર ભાવ સાથે મળે છે કે નહીં. ફક્ત શેરના ભાવની વાત છે; આગાહી કે option નો નફો નથી.</div>
+
+  <div class="tiles" id="tiles"></div>
+  <div class="note" id="note">ડેટા લોડ થાય છે…</div>
+
+  <h2>જો આમ, તો આમ</h2>
+  <div class="flow">
+    <div><b class="up">▲ ઉપર તરફ one-side</b>ફક્ત નોંધ. CALL નો વિચાર ત્યારે જ, જ્યારે ભાવ EMA9 ની ઉપર ટકે. Open થી 4% થી વધુ દૂર હોય તો પીછો ન કરવો.</div>
+    <div><b class="dn">▼ નીચે તરફ one-side</b>ફક્ત નોંધ. PUT નો વિચાર ત્યારે જ, જ્યારે ભાવ EMA9 ની નીચે ટકે. પીછો ન કરવો.</div>
+    <div><b class="mu">± ચાલ સ્પષ્ટ નથી</b>WAIT. Detector એ candle તપાસી છે, પણ સતત એક દિશા નથી.</div>
+    <div><b class="wn">Track નથી થતો</b>Candle ખૂટે, gap, ban કે warm-up બાકી હોય તો તે શેર READY નથી. કારણ ટેબલમાં લખેલું છે.</div>
+  </div>
+
+  <h2>ભાવની ચકાસણી (bot ની 1 મિનિટની candles સામે NSE ની સત્તાવાર ફાઇલ)</h2>
+  <div class="note" id="pnote">—</div>
+
+  <h2>શેર પ્રમાણે</h2>
+  <div class="filters">
+    <input type="search" id="q" placeholder="શેર…" aria-label="શેર શોધો">
+    <select id="fState" aria-label="Tracking સ્થિતિ"><option value="">બધી tracking સ્થિતિ</option></select>
+    <select id="fPrice" aria-label="ભાવની ચકાસણી"><option value="">બધા ભાવ પરિણામ</option></select>
+    <select id="fDir" aria-label="દિશા"><option value="">બધી દિશા</option><option value="UP">▲ ઉપર</option><option value="DOWN">▼ નીચે</option></select>
+    <span class="sub" id="shown"></span>
+  </div>
+  <div class="wrap"><table id="rows"><thead><tr>
+    <th>શેર</th><th>Tracking</th><th>ચાલ</th><th class="n">ચાલ %</th><th class="n">સીધાપણું</th><th>છેલ્લી FINAL candle</th><th>ભાવ ચકાસણી</th><th class="n">Open ફરક</th><th class="n">High ફરક</th><th class="n">Low ફરક</th><th class="n">Bot ની છેલ્લી મિનિટ</th><th>કારણ</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <p class="sub">સીધાપણું (efficiency) = કુલ ચાલમાંથી કેટલી એક દિશામાં ગઈ (0–1); 0.65 કે વધુ જોઈએ. તે પુરાવાની મજબૂતી છે, સંભાવના નથી. ભાવનો ફરક = bot − NSE (₹); એક tick (0.05) સુધી "મળે છે".
+  Snapshot બનાવવા: <code>node tools/one-side-coverage.js</code> (ચાલતા bot ને ફક્ત memory માંથી પૂછે છે; 0 Dhan call).</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var STATE_GU = { TRACKED: 'Track થાય છે', MARKET_CLOSED: 'બજાર બંધ', NO_CANDLE_SOURCE: 'Candle source નથી', WARMING: 'Warm-up બાકી', BLOCKED: 'અટકેલું', UNKNOWN: 'જવાબ નથી' };
+  var PRICE_GU = { MATCH: 'મળે છે', PARTIAL: 'અધૂરો મેળ', MISMATCH: 'ખોટો', NO_BOT_CANDLES: 'Bot ની candles નથી', NO_NSE_ROW: 'NSE ની લીટી નથી' };
+  var data = null, price = {};
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function tile(v, label) { var t = el('div', 'tile'); t.appendChild(el('b', null, v)); t.appendChild(el('span', null, label)); return t; }
+  function num(x, d) { return x == null ? '—' : x.toFixed(d == null ? 2 : d); }
+  function diff(x) { return x == null ? '—' : (x > 0 ? '+' : '') + x.toFixed(2); }
+  function ist(iso) { if (!iso) return '—'; var t = Date.parse(iso); if (!isFinite(t)) return '—'; return new Date(t + 19800000).toISOString().slice(11, 16); }
+
+  function renderTop() {
+    var d = data, s = d.summary, b = s.byState || {}, p = d.prices, pv = p && p.summary ? p.summary.byVerdict || {} : {};
+    $('gen').textContent = 'Snapshot ' + String(d.generatedAt || '—').replace('T', ' ').slice(0, 16) + ' IST';
+    $('stale').hidden = !((Date.now() - Date.parse(d.generatedAt)) / 60000 > 10);
+    var t = $('tiles'); t.textContent = '';
+    t.appendChild(tile(String(d.list.count), 'NSE F&O શેર · યાદી ' + d.list.day + (d.list.stale ? ' (જૂની)' : '')));
+    t.appendChild(tile(s.inScanner + ' / ' + s.total, 'candle source હાજર'));
+    t.appendChild(tile(String(b.TRACKED || 0), 'હાલ track થાય છે'));
+    t.appendChild(tile(String(s.total - (b.TRACKED || 0) - (b.MARKET_CLOSED || 0)), 'track નથી થતા (કારણ સાથે)'));
+    t.appendChild(tile(s.up + ' ▲ / ' + s.down + ' ▼', 'one-side ચાલ મળી'));
+    t.appendChild(tile(p && p.day ? (pv.MATCH || 0) + ' / ' + p.summary.total : '—', 'ભાવ NSE સાથે મળે છે' + (p && p.day ? ' · ' + p.day : '')));
+    t.appendChild(tile(p && p.day ? String(pv.MISMATCH || 0) : '—', 'ખોટા ભાવ'));
+    var n = $('note'); n.textContent = '';
+    var parts = [];
+    if (b.MARKET_CLOSED) parts.push('બજાર બંધ છે, એટલે detector હાલ કોઈ શેર તપાસતું નથી (' + b.MARKET_CLOSED + '). Tracking ની ખરી ગણતરી ચાલુ બજારમાં snapshot લેવાથી મળશે.');
+    if (d.list.missingInBot && d.list.missingInBot.length) parts.push('Bot ની યાદીમાં નથી: ' + d.list.missingInBot.join(', ') + '.');
+    if (s.notInScanner && s.notInScanner.length) parts.push('Candle source નથી: ' + s.notInScanner.join(', ') + '.');
+    (s.notTrackedReasons || []).slice(0, 4).forEach(function (r) { if (!/market closed/i.test(r.reason)) parts.push(r.n + ' શેર: ' + r.reason); });
+    parts.push('Bot ને ' + d.rows.length + ' શેર માટે memory માંથી પૂછ્યું; Dhan calls ' + d.source.dhanCalls + '.');
+    n.textContent = parts.join(' ');
+    var pn = $('pnote');
+    if (!p || !p.day) { pn.textContent = 'ચકાસણી થઈ શકી નથી: ' + (p && p.reason ? p.reason : 'ડેટા મળ્યો નથી') + '.'; return; }
+    var lb = Object.keys(p.summary.lastBarTimes || {}).sort().pop();
+    pn.textContent = p.day + ' માટે ' + p.summary.total + ' માંથી ' + (pv.MATCH || 0) + ' શેરમાં open, high અને low ત્રણેય NSE સાથે એક tick ની અંદર મળે છે. Open ' + p.summary.openOk + ', high ' + p.summary.highOk + ', low ' + p.summary.lowOk + ' શેરમાં મળે છે. ' +
+      (pv.PARTIAL ? pv.PARTIAL + ' શેરમાં અધૂરો મેળ: bot ની candles ' + (lb || '—') + ' સુધી જ છે, એટલે તે પછી બનેલો high/low bot પાસે ન હોય (દરેક કેસ મિનિટ પ્રમાણે ચકાસ્યો નથી). ' : '') +
+      (pv.MISMATCH ? pv.MISMATCH + ' શેરમાં bot નો high/low NSE ની હદ બહાર છે: આ ખોટો ભાવ છે. ' : 'NSE ની હદ બહારનો કોઈ ભાવ નથી. ') +
+      (pv.NO_BOT_CANDLES ? pv.NO_BOT_CANDLES + ' શેરની candles bot પાસે નથી. ' : '') +
+      'આ ચકાસણી છેલ્લા પૂરા થયેલા દિવસની છે; આજના live ભાવની નથી.';
+  }
+
+  function filtered() {
+    var q = $('q').value.trim().toLowerCase(), st = $('fState').value, pr = $('fPrice').value, dr = $('fDir').value;
+    return data.rows.filter(function (r) {
+      var p = price[r.sym];
+      if (q && r.sym.toLowerCase().indexOf(q) < 0) return false;
+      if (st && r.state !== st) return false;
+      if (pr && (!p || p.verdict !== pr)) return false;
+      if (dr && r.direction !== dr) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    var rows = filtered(), tb = $('rows').tBodies[0]; tb.textContent = '';
+    rows.forEach(function (r) {
+      var p = price[r.sym] || null, tr = el('tr');
+      var s = el('td', null, r.sym); if (r.banned === true) { s.appendChild(document.createTextNode(' ')); s.appendChild(el('span', 'pill warn', 'ban')); } tr.appendChild(s);
+      tr.appendChild(el('td', r.state === 'TRACKED' ? 'up' : r.state === 'MARKET_CLOSED' ? 'mu' : 'wn', STATE_GU[r.state] || r.state));
+      var mv = r.status === 'DETECTED' ? (r.direction === 'UP' ? '▲ ઉપર · ' + (r.side || '') : r.direction === 'DOWN' ? '▼ નીચે · ' + (r.side || '') : 'મળી') : r.state === 'TRACKED' ? '± WAIT' : '—';
+      tr.appendChild(el('td', r.direction === 'UP' ? 'up' : r.direction === 'DOWN' ? 'dn' : 'mu', mv));
+      tr.appendChild(el('td', 'n ' + (r.movePct == null ? 'mu' : r.movePct > 0 ? 'up' : r.movePct < 0 ? 'dn' : 'mu'), r.movePct == null ? '—' : (r.movePct > 0 ? '+' : '') + r.movePct.toFixed(2) + '%'));
+      tr.appendChild(el('td', 'n', num(r.efficiency)));
+      tr.appendChild(el('td', 'n', r.lastClosedAt ? ist(r.lastClosedAt) + ' · ' + (r.closedBars == null ? '—' : r.closedBars) + ' bars' : '—'));
+      tr.appendChild(el('td', !p ? 'mu' : p.verdict === 'MATCH' ? 'up' : p.verdict === 'MISMATCH' ? 'dn' : 'wn', p ? PRICE_GU[p.verdict] || p.verdict : '—'));
+      tr.appendChild(el('td', 'n', p ? diff(p.dOpen) : '—'));
+      tr.appendChild(el('td', 'n', p ? diff(p.dHigh) : '—'));
+      tr.appendChild(el('td', 'n', p ? diff(p.dLow) : '—'));
+      tr.appendChild(el('td', 'n', p && p.bot ? p.bot.last + ' · ' + p.bot.bars : '—'));
+      tr.appendChild(el('td', 'w mu', r.state === 'TRACKED' ? (r.status === 'DETECTED' ? '' : (r.whyGu || '')) : (r.whyGu || r.why || '')));
+      tb.appendChild(tr);
+    });
+    if (!rows.length) { var tr = el('tr'), td = el('td', 'mu', 'આ filter માં કોઈ શેર નથી.'); td.colSpan = 12; tr.appendChild(td); tb.appendChild(tr); }
+    $('shown').textContent = rows.length + ' / ' + data.rows.length + ' બતાવ્યા';
+  }
+
+  function fillFilters() {
+    Object.keys(data.summary.byState).forEach(function (k) { var o = el('option', null, (STATE_GU[k] || k) + ' (' + data.summary.byState[k] + ')'); o.value = k; $('fState').appendChild(o); });
+    var pv = data.prices && data.prices.summary ? data.prices.summary.byVerdict || {} : {};
+    Object.keys(pv).forEach(function (k) { var o = el('option', null, (PRICE_GU[k] || k) + ' (' + pv[k] + ')'); o.value = k; $('fPrice').appendChild(o); });
+    var sym = new URLSearchParams(location.search).get('q'); if (sym) $('q').value = sym;
+  }
+
+  ['q', 'fState', 'fPrice', 'fDir'].forEach(function (id) { $(id).addEventListener(id === 'q' ? 'input' : 'change', render); });
+
+  fetch('/one-side-coverage.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (d) { data = d; ((d.prices && d.prices.rows) || []).forEach(function (p) { price[p.sym] = p; }); fillFilters(); renderTop(); render(); })
+    .catch(function (e) { $('note').textContent = 'Snapshot મળ્યો નથી (' + e.message + '). બનાવવા: node tools/one-side-coverage.js'; });
+})();
+</script>
+<script src="/js/rail.js?v=20261005-restored"></script>
+<script src="/js/ui-kit.js?v=20261013f"></script>
+</body>
+</html>
